@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Меню · розбір сезону (батч 1.1)</title>
+<style>
+/* ═══════════════════════════════════════════════════════════════════════
+   БАТЧ 1.1 · КАРКАС І МЕНЮ
+
+   Показує дві речі:
+
+   1. «Розбір сезону» лягає в НАЯВНИЙ етап №9 «Аналітика». Новий етап не
+      заводиться — міняється лише ряд функцій під ним.
+   2. Перелік етапів стає ОДИН на всю програму. Зверху видно, як той самий
+      перелік малюється вертикально (головна) і горизонтально (решта
+      сторінок). Зараз це два різні переліки, і вони розійшлися.
+
+   Кольори й розміри взяті з `app/web/стиль.css` без змін.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root{
+  --тло:#15181c; --смуга:#12151a; --картка:#1b1f24; --картка2:#20252b;
+  --лінія:#2b323a;
+  --текст:#dfe6ea; --тихий:#8b97a3;
+  --акцент:#4ea8ff; --акцент-темний:#7cc0ff; --акцент-світлий:rgba(78,168,255,.13);
+  --на-акценті:#0f1216;
+  --зелень:#57c96a; --увага:#e3b341; --тривога:#ff7a59;
+  --радіус:7px; --радіус-дрібний:5px;
+  --шрифт:"Segoe UI",system-ui,-apple-system,sans-serif;
+  --числа:"Cascadia Mono",Consolas,"SF Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d1013;color:var(--текст);font:13px/1.45 var(--шрифт);
+     padding:22px 24px 40px}
+
+h1{font-size:16px;font-weight:700;letter-spacing:-.01em;margin-bottom:3px}
+.підзаг{color:var(--тихий);font-size:12.5px;margin-bottom:22px;max-width:78ch}
+
+.розділ{font-size:10.5px;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--тихий);margin:26px 0 9px}
+.розділ:first-of-type{margin-top:0}
+
+/* рамка навколо «екрана», щоб було видно межі того, що ми малюємо */
+.екран{border:1px solid var(--лінія);border-radius:var(--радіус);
+  overflow:hidden;background:var(--тло)}
+
+/* ─────────────────────────────────────────── шапка (спільна для обох) */
+.шапка{background:var(--картка);border-bottom:1px solid var(--лінія);padding:0 12px}
+.шапка-ряд{display:flex;align-items:center;gap:14px;height:44px}
+.знак{width:26px;height:26px;border-radius:50%;background:var(--акцент-світлий);
+  border:1px solid var(--акцент);flex:none}
+.назва{font-size:14px;font-weight:700;letter-spacing:-.01em;line-height:1.1;
+  white-space:nowrap}
+.гасло{font-size:10px;color:var(--тихий);letter-spacing:.04em}
+.жетони{display:flex;align-items:center;gap:6px;margin-left:14px}
+.жетон{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;
+  border-radius:12px;border:1px solid var(--лінія);background:var(--картка2);
+  color:var(--тихий);font-size:12px;white-space:nowrap}
+.жетон.обране{border-color:var(--акцент);color:var(--текст)}
+.жетон small{font:10px var(--числа);opacity:.75}
+.шапка-права{margin-left:auto;display:flex;align-items:center;gap:2px;height:44px}
+.до-методу{display:flex;align-items:center;height:44px;padding:0 13px;
+  font-size:13px;color:var(--тихий);text-decoration:none;
+  border-bottom:2px solid transparent}
+
+/* ─────────────────────────────────────────── 1. головна: рейка */
+.сітка{display:grid;grid-template-columns:198px 244px 1fr;min-height:430px}
+.рейка{background:var(--смуга);border-right:1px solid var(--лінія);
+  display:flex;flex-direction:column;padding:8px 0}
+.рейка-шапка{font-size:9.5px;text-transform:uppercase;letter-spacing:.09em;
+  color:var(--тихий);font-weight:700;padding:6px 14px 8px}
+.етап{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;
+  color:var(--текст);text-decoration:none;border-left:2px solid transparent}
+.етап.тут{background:var(--акцент-світлий);border-left-color:var(--акцент)}
+.етап.тут .назва-етапу{color:var(--акцент);font-weight:650}
+.етап i{width:20px;height:20px;border-radius:50%;background:var(--картка2);
+  display:grid;place-items:center;font-style:normal;flex:none;
+  font:700 10px var(--числа);color:var(--тихий);margin-top:1px}
+.етап.тут i{background:var(--акцент);color:var(--на-акценті)}
+.етап.зроблено i{background:rgba(87,201,106,.22);color:var(--зелень)}
+.етап.чекає i{background:rgba(227,179,65,.2);color:var(--увага)}
+.етап.тьмяно{opacity:.45}
+.етап-текст{display:flex;flex-direction:column;gap:2px;min-width:0}
+.назва-етапу{font-size:12.5px}
+.стан-етапу{font:10px var(--числа);color:var(--тихий)}
+.етап.чекає .стан-етапу{color:var(--увага)}
+.рейка-розрив{height:1px;background:var(--лінія);margin:8px 14px;flex:none}
+/* підпис до розриву — тільки в макеті, у програмі його не буде */
+.розрив-підпис{font-size:9.5px;color:var(--тихий);padding:0 14px 6px;
+  font-style:italic;opacity:.8}
+
+.колонка{background:var(--картка);border-right:1px solid var(--лінія);
+  display:flex;flex-direction:column}
+.колонка-шапка{display:flex;align-items:center;justify-content:space-between;
+  padding:8px 12px;border-bottom:1px solid var(--лінія);
+  font-size:10.5px;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--тихий)}
+.дерево{padding:8px 6px;font-size:12.5px;color:var(--тихий)}
+.дерево b{display:block;color:var(--текст);font-weight:600;padding:4px 8px}
+.дерево span{display:block;padding:3px 8px 3px 20px}
+
+.центр{display:flex;flex-direction:column;min-width:0}
+.функції{flex:none;height:32px;display:flex;align-items:stretch;padding:0 10px;
+  background:var(--тло);border-bottom:1px solid var(--лінія)}
+.функція{display:flex;align-items:center;padding:0 13px;font-size:12.5px;
+  color:var(--тихий);text-decoration:none;border-bottom:2px solid transparent;
+  white-space:nowrap}
+.функція.тут{color:var(--текст);border-bottom-color:var(--акцент);font-weight:650}
+
+.робоче{padding:16px 18px;flex:1;min-width:0}
+.робоче h2{font-size:14px;font-weight:650;margin-bottom:4px}
+.робоче p{color:var(--тихий);font-size:12.5px;max-width:70ch}
+
+/* проста таблиця-натяк, що буде на «Сезонах» */
+table{border-collapse:collapse;margin-top:14px;font-size:12px;width:100%;
+  max-width:640px}
+th{text-align:left;font-size:10px;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--тихий);font-weight:700;padding:6px 10px 6px 0;
+  border-bottom:1px solid var(--лінія)}
+td{padding:5px 10px 5px 0;border-bottom:1px solid rgba(43,50,58,.55);
+  color:var(--текст)}
+td.ч,th.ч{font-family:var(--числа);text-align:right;padding-right:16px}
+td.тиха{color:var(--тихий)}
+
+/* ─────────────────────────────────────────── 2. решта сторінок: ряд
+   ДЕСЯТЬ ПОВНИХ ПІДПИСІВ У РЯД НЕ ВЛАЗЯТЬ. Перевірено на макеті: при
+   ширині 1280 ряд ламається на два рядки, «Звіти» стоять самі, а гасло
+   під назвою розповзається на три рядки. Це той самий дефект, через який
+   головне меню колись стало вертикальною рейкою.
+
+   Тому горизонтальний ряд компактний: номер несе кожен етап, підпис —
+   лише поточний. Решта підписів живе у підказці, яку й так уже малює
+   `меню.js` із поля `пояснення`. Другого набору назв не заводимо. */
+.пайплайн{display:flex;align-items:center;gap:1px;flex-wrap:nowrap;min-width:0}
+.крок{display:flex;align-items:center;gap:6px;padding:5px 7px;
+  border-radius:var(--радіус-дрібний);color:var(--тихий);
+  font-size:12px;white-space:nowrap;text-decoration:none}
+.крок.тут{background:var(--акцент-світлий);color:var(--акцент);font-weight:650;
+  padding:5px 11px}
+.крок i{width:17px;height:17px;border-radius:50%;background:var(--картка2);
+  display:grid;place-items:center;font-style:normal;flex:none;
+  font:700 9px var(--числа);color:var(--тихий)}
+.крок.тут i{background:var(--акцент);color:var(--на-акценті)}
+.крок .підпис-кроку{display:none}
+.крок.тут .підпис-кроку{display:inline}
+.стрілка{color:var(--тихий);opacity:.35;font-size:10px}
+.шапка-ряд.з-пайплайном{height:44px}
+
+/* Порівняльна смуга: як це виглядало з повними підписами */
+.зламане .крок .підпис-кроку{display:inline}
+.зламане .пайплайн{flex-wrap:wrap}
+.зламане{max-width:1280px}
+
+/* ─────────────────────────────────────────── примітки під макетом */
+.примітка{margin-top:12px;color:var(--тихий);font-size:12.5px;max-width:82ch}
+.примітка b{color:var(--текст)}
+.перелік{margin:10px 0 0 18px;color:var(--тихий);font-size:12.5px;max-width:82ch}
+.перелік li{margin-bottom:5px}
+.перелік b{color:var(--текст)}
+code{font:11.5px var(--числа);background:var(--картка2);padding:1px 5px;
+  border-radius:3px;color:var(--акцент-темний)}
+</style>
+</head>
+<body>
+
+<h1>Меню · розбір сезону</h1>
+<p class="підзаг">
+  Батч 1.1. Два рішення на одному аркуші: «Розбір сезону» лягає в наявний
+  етап №9 «Аналітика», і перелік етапів стає один на всю програму.
+</p>
+
+<!-- ═══════════════════════════════════ 1 · ГОЛОВНА -->
+<div class="розділ">1 · Головна — вертикальна рейка</div>
+<div class="екран">
+
+  <header class="шапка">
+    <div class="шапка-ряд">
+      <div class="знак"></div>
+      <div>
+        <div class="назва"><b>Field</b>Factor</div>
+        <div class="гасло">Data. Insight. Growth.</div>
+      </div>
+      <div class="жетони">
+        <span class="жетон обране">Господарство 1 <small>177 · 4 210 га</small></span>
+        <span class="жетон">Господарство 2 <small>54 · 1 380 га</small></span>
+        <span class="жетон">Господарство 3 <small>20 · 610 га</small></span>
+      </div>
+      <div class="шапка-права">
+        <a class="до-методу" href="#">довідники</a>
+        <a class="до-методу" href="#">метод</a>
+        <a class="до-методу" href="#">налаштування</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="сітка">
+
+    <nav class="рейка">
+      <div class="рейка-шапка">Хід роботи</div>
+
+      <a class="етап зроблено" href="#"><i>1</i><span class="етап-текст">
+        <span class="назва-етапу">Початок роботи</span>
+        <span class="стан-етапу">177 полів</span></span></a>
+
+      <a class="етап чекає" href="#"><i>2</i><span class="етап-текст">
+        <span class="назва-етапу">Нормалізація</span>
+        <span class="стан-етапу">чекає карт</span></span></a>
+
+      <a class="етап чекає" href="#"><i>3</i><span class="етап-текст">
+        <span class="назва-етапу">Зонування</span>
+        <span class="стан-етапу">чекає карт</span></span></a>
+
+      <a class="етап" href="#"><i>4</i><span class="етап-текст">
+        <span class="назва-етапу">Планування</span>
+        <span class="стан-етапу">планів немає</span></span></a>
+
+      <a class="етап" href="#"><i>5</i><span class="етап-текст">
+        <span class="назва-етапу">Відбір зразків</span></span></a>
+
+      <a class="етап" href="#"><i>6</i><span class="етап-текст">
+        <span class="назва-етапу">Карти внесення</span></span></a>
+
+      <a class="етап тьмяно" href="#"><i>7</i><span class="етап-текст">
+        <span class="назва-етапу">Скаутинг</span>
+        <span class="стан-етапу">у розробці</span></span></a>
+
+      <a class="етап тьмяно" href="#"><i>8</i><span class="етап-текст">
+        <span class="назва-етапу">Виконання</span>
+        <span class="стан-етапу">у розробці</span></span></a>
+
+      <!-- ТУТ закінчується робота в полі й починається розмова з клієнтом.
+           У коді розрив уже задуманий, але не малюється: умова стоїть на
+           ключі 'гроші', якого серед етапів немає. -->
+      <div class="рейка-розрив"></div>
+      <div class="розрив-підпис">розбір сезону</div>
+
+      <a class="етап тут" href="#"><i>9</i><span class="етап-текст">
+        <span class="назва-етапу">Аналітика</span>
+        <span class="стан-етапу">1 034 сезони</span></span></a>
+
+      <a class="етап" href="#"><i>10</i><span class="етап-текст">
+        <span class="назва-етапу">Звіти</span>
+        <span class="стан-етапу">у розробці</span></span></a>
+    </nav>
+
+    <aside class="колонка">
+      <div class="колонка-шапка"><span>Картотека</span><span>+</span></div>
+      <div class="дерево">
+        <b>Господарство 1</b>
+        <span>Круглик 1 · 42 га</span>
+        <span>Круглик 2 · 68 га</span>
+        <span>За фермою · 31 га</span>
+        <span>Довге · 115 га</span>
+        <span>…ще 173 поля</span>
+      </div>
+    </aside>
+
+    <section class="центр">
+      <!-- ОСЬ РІШЕННЯ: етап той самий, ряд функцій новий -->
+      <nav class="функції">
+        <a class="функція тут" href="#">Сезони</a>
+        <a class="функція" href="#">Розрізи</a>
+        <a class="функція" href="#">Гроші</a>
+      </nav>
+
+      <div class="робоче">
+        <h2>Сезони</h2>
+        <p>
+          Усі поле-сезони господарства в одній таблиці. Фільтр за роком і
+          культурою, сортування, підсумок полів і площі внизу.
+        </p>
+
+        <table>
+          <thead><tr>
+            <th>Поле</th><th>Рік</th><th>Культура</th><th>Гібрид</th>
+            <th class="ч">Площа, га</th><th class="ч">Урожай, т/га</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>Круглик 1</td><td class="ч">2025</td><td>Кукурудза</td>
+                <td>DKC 4014</td><td class="ч">42,0</td><td class="ч">9,84</td></tr>
+            <tr><td>Круглик 2</td><td class="ч">2025</td><td>Кукурудза</td>
+                <td>DKC 4014</td><td class="ч">68,0</td><td class="ч">10,21</td></tr>
+            <tr><td>За фермою</td><td class="ч">2025</td><td>Соняшник</td>
+                <td>P64LE25</td><td class="ч">31,0</td><td class="ч">3,42</td></tr>
+            <tr><td>Довге</td><td class="ч">2025</td><td>Пшениця озима</td>
+                <td class="тиха">—</td><td class="ч">115,0</td><td class="ч">6,08</td></tr>
+            <tr><td>Круглик 1</td><td class="ч">2024</td><td>Соя</td>
+                <td class="тиха">—</td><td class="ч">42,0</td><td class="ч тиха">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<ul class="перелік">
+  <li><b>Нового етапу немає.</b> №9 «Аналітика» вже стояла в рейці й вела
+    на <code>/гроші</code>. Вона й є розбір сезону — міняється ряд функцій
+    під нею.</li>
+  <li><b>Розрив перед «Аналітикою» нарешті видно.</b> У коді він задуманий,
+    але умова стоїть на ключі <code>'гроші'</code>, якого серед етапів
+    немає, тож не малювався ніколи.</li>
+  <li><b>Номери етапів не зсуваються</b>, «Звіти» лишаються десятими.</li>
+</ul>
+
+<!-- ═══════════════════════════════════ 2 · РЕШТА СТОРІНОК -->
+<div class="розділ" id="ряд">2 · Решта сторінок — той самий перелік горизонтально</div>
+<div class="екран">
+  <header class="шапка">
+    <div class="шапка-ряд з-пайплайном">
+      <div class="знак"></div>
+      <div>
+        <div class="назва"><b>Field</b>Factor</div>
+        <div class="гасло">Data. Insight. Growth.</div>
+      </div>
+      <!-- Номер несе кожен етап, підпис — лише поточний. Повна назва й
+           пояснення живуть у підказці при наведенні. -->
+      <nav class="пайплайн">
+        <a class="крок" href="#" title="Початок роботи — картотека, контури й межі"><i>1</i><span class="підпис-кроку">Початок роботи</span></a><span class="стрілка">→</span>
+        <a class="крок" href="#" title="Нормалізація — карта врожайності з монітора комбайна"><i>2</i><span class="підпис-кроку">Нормалізація</span></a><span class="стрілка">→</span>
+        <a class="крок" href="#" title="Зонування — поле ділиться на зони керування"><i>3</i><span class="підпис-кроку">Зонування</span></a><span class="стрілка">→</span>
+        <a class="крок" href="#" title="Планування — ротація, культура, живлення, захист, обробіток, бюджет"><i>4</i><span class="підпис-кроку">Планування</span></a><span class="стрілка">→</span>
+        <a class="крок" href="#" title="Відбір зразків — куди їхати по зразки, приймання протоколу"><i>5</i><span class="підпис-кроку">Відбір зразків</span></a><span class="стрілка">→</span>
+        <a class="крок" href="#" title="Карти внесення — зони з нормою у файл для монітора"><i>6</i><span class="підпис-кроку">Карти внесення</span></a><span class="стрілка">→</span>
+        <a class="крок" href="#" title="Скаутинг — обстеження посівів у сезоні"><i>7</i><span class="підпис-кроку">Скаутинг</span></a><span class="стрілка">→</span>
+        <a class="крок" href="#" title="Виконання — що фактично зроблено на полі"><i>8</i><span class="підпис-кроку">Виконання</span></a><span class="стрілка">→</span>
+        <a class="крок тут" href="#" title="Аналітика — розбір сезону: сезони, розрізи, гроші"><i>9</i><span class="підпис-кроку">Аналітика</span></a><span class="стрілка">→</span>
+        <a class="крок" href="#" title="Звіти — документи для господарства"><i>10</i><span class="підпис-кроку">Звіти</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <nav class="функції">
+    <a class="функція" href="#">Сезони</a>
+    <a class="функція тут" href="#">Розрізи</a>
+    <a class="функція" href="#">Гроші</a>
+  </nav>
+
+  <div class="робоче">
+    <h2>Розрізи · урожайність за гібридом</h2>
+    <p>
+      Кукурудза, господарство 1. Середнє зважене на площу; поруч медіана,
+      щоб було видно перекіс, і кількість спостережень.
+    </p>
+    <table>
+      <thead><tr>
+        <th>Гібрид</th><th class="ч">Середнє, т/га</th><th class="ч">Медіана</th>
+        <th class="ч">Га</th><th class="ч">Поле-сезонів</th><th class="ч">Полів</th>
+        <th class="ч">Років</th>
+      </tr></thead>
+      <tbody>
+        <tr><td>DKC 4014</td><td class="ч">10,05</td><td class="ч">10,12</td>
+            <td class="ч">742</td><td class="ч">11</td><td class="ч">7</td><td class="ч">3</td></tr>
+        <tr><td>P9903</td><td class="ч">9,61</td><td class="ч">9,40</td>
+            <td class="ч">318</td><td class="ч">5</td><td class="ч">4</td><td class="ч">2</td></tr>
+        <tr><td>MAS 30.K</td><td class="ч">9,18</td><td class="ч">9,18</td>
+            <td class="ч">12</td><td class="ч">1</td><td class="ч">1</td><td class="ч">1</td></tr>
+      </tbody>
+    </table>
+    <p class="примітка">
+      Останній рядок стоїть на одному 12-гектарному полі за один рік — і це
+      видно з таблиці, а не ховається за середнім.
+    </p>
+  </div>
+</div>
+
+<ul class="перелік">
+  <li><b>Це той самий перелік.</b> Зараз їх два: на головній десять етапів,
+    на решті сторінок сім інших. Після батча список лежить у
+    <code>app/web/етапи.js</code>, а рейка й горизонтальний ряд — просто
+    два способи його намалювати.</li>
+  <li><b>«Планування» перестає бути дірою.</b> Зараз адреси
+    <code>/планування</code> в горизонтальному переліку немає взагалі, тож
+    на тому екрані не підсвічений жоден етап і ряд функцій порожній.</li>
+  <li><b>Одна сторінка — одна назва.</b> Сьогодні <code>/гроші</code>
+    зветься «Аналітика 9 з 10» на головній і «Гроші 6 з 7» на решті.</li>
+  <li><b>Підпис у ряду несе лише поточний етап.</b> Причина нижче — вона
+    знайшлась на самому макеті, а не в міркуваннях про нього.</li>
+</ul>
+
+<div class="розділ" id="зламане">2б · Чому підписи згорнуті — те, що видно на екрані</div>
+<p class="примітка" style="margin-bottom:10px">
+  Ось той самий ряд із повними підписами, обрізаний до 1280 точок —
+  звичайний ноутбук. Ряд ламається надвоє, «Звіти» стоять самі, а гасло під
+  назвою розповзається на три рядки. Це той самий дефект, через який головне
+  меню колись стало вертикальною рейкою.
+</p>
+<div class="екран зламане">
+  <header class="шапка">
+    <div class="шапка-ряд з-пайплайном" style="height:auto;padding:8px 0">
+      <div class="знак"></div>
+      <div>
+        <div class="назва"><b>Field</b>Factor</div>
+        <div class="гасло">Data. Insight. Growth.</div>
+      </div>
+      <nav class="пайплайн">
+        <a class="крок" href="#"><i>1</i><span class="підпис-кроку">Початок роботи</span></a><span class="стрілка">→</span>
+        <a class="крок" href="#"><i>2</i><span class="підпис-кроку">Нормалізація</span></a><span class="стрілка">→</span>
+        <a class="крок" href="#"><i>3</i><span class="підпис-кроку">Зонування</span></a><span class="стрілка">→</span>
+        <a class="крок" href="#"><i>4</i><span class="підпис-кроку">Планування</span></a><span class="стрілка">→</span>
+        <a class="крок" href="#"><i>5</i><span class="підпис-кроку">Відбір зразків</span></a><span class="стрілка">→</span>
+        <a class="крок" href="#"><i>6</i><span class="підпис-кроку">Карти внесення</span></a><span class="стрілка">→</span>
+        <a class="крок" href="#"><i>7</i><span class="підпис-кроку">Скаутинг</span></a><span class="стрілка">→</span>
+        <a class="крок" href="#"><i>8</i><span class="підпис-кроку">Виконання</span></a><span class="стрілка">→</span>
+        <a class="крок тут" href="#"><i>9</i><span class="підпис-кроку">Аналітика</span></a><span class="стрілка">→</span>
+        <a class="крок" href="#"><i>10</i><span class="підпис-кроку">Звіти</span></a>
+      </nav>
+    </div>
+  </header>
+</div>
+<p class="примітка">
+  Скорочувати назви для горизонтального ряду не можна: це знову два набори
+  імен для тих самих етапів — рівно те, що ми в цьому батчі прибираємо.
+</p>
+
+<!-- ═══════════════════════════════════ 3 · ЗВІТИ -->
+<div class="розділ" id="звіти">3 · Етап 10 «Звіти» — три документи тижня 3</div>
+<div class="екран">
+  <nav class="функції">
+    <a class="функція тут" href="#">По полю</a>
+    <a class="функція" href="#">По господарству</a>
+    <a class="функція" href="#">По культурі</a>
+  </nav>
+  <div class="робоче">
+    <h2>Звіти</h2>
+    <p>
+      Три функції заводяться в перелік одразу, поки всі три ведуть на
+      наявну сторінку «Звіти» з чесним підписом «у розробці». Так ухвалений
+      макет і жива навігація не розійдуться.
+    </p>
+  </div>
+</div>
+
+<p class="примітка">
+  <b>Чого в цьому макеті свідомо немає.</b> Самих екранів «Сезони» й
+  «Розрізи» — таблиці тут лише натяк на те, що там стоятиме; їх робимо в
+  батчах 1.2 і 1.4. Грошей — тиждень 2. Зон, ротації, геопростору — не
+  цього місяця.
+</p>
+
+</body>
+</html>
