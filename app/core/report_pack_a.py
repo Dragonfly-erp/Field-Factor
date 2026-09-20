@@ -65,6 +65,7 @@ from . import farm_report as FR
      ("farm_factor_profile.різнорідність",
       "farm_factor_profile.підтверджені_обмеження",
       "farm_factor_profile.що_лишається_нерозвʼязаним",
+      "farm_factor_profile.погодна_однорідність",
       "farm_factor_profile.причинна_історія")),
     ("A19_NUTRIENT_DIAGNOSTICS",
      "Чи вистачає полю елементів живлення, окрім кальцію?",
