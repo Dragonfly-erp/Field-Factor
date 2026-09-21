@@ -3,9 +3,26 @@
   "configurations": [
     {
       "name": "FieldFactor",
-      "runtimeExecutable": "runtime\python.exe",
-      "runtimeArgs": ["-X", "utf8", "start.py", "--без-браузера"],
+      "runtimeExecutable": "runtime/python.exe",
+      "runtimeArgs": [
+        "-X",
+        "utf8",
+        "start.py",
+        "--без-браузера"
+      ],
       "port": 8757
+    },
+    {
+      "name": "звіт-АІК",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8741",
+        "--directory",
+        "робота/_АІК_звіт/report"
+      ],
+      "port": 8741
     }
   ]
 }
