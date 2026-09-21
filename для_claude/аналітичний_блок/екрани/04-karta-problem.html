@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Екран 04 · Карта проблем і карта рішень</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- ============================================================
+     БЛОК 1 · data-tokens
+     Побайтово однаковий в УСІХ екранах. Джерело — report/tokens.css,
+     синхронізує report/токени.py. Руками не правиться.
+     ============================================================ -->
+<style data-tokens>
+/* tokens.css — ЄДИНЕ джерело токенів звіту АІК.
+   Цей файл і блок <style data-tokens> у кожному екрані — одне й те саме.
+   Екран про тему не знає: він знає лише токени. Перемикач теми живе
+   в обгортці автономного перегляду й у збірнику, не в самому екрані.
+
+   Три речі, які тут не можна зламати:
+   1) @media (prefers-color-scheme:light) стоїть із селектором
+      :root:not([data-theme="dark"]) — щоб явний вибір теми мав
+      пріоритет над системним;
+   2) окремий блок :root[data-theme="light"] з тими самими значеннями —
+      для примусового перемикання;
+   3) color-scheme перевизначається всередині КОЖНОГО набору, інакше
+      браузер намалює скролбари й поля вводу від іншої теми.
+*/
+:root{
+ --ink:#E8E9EA; --ink2:#9BA1A6; --ink3:#6B7176;
+ --ground:#1A1D1F; --panel:#212528; --sunk:rgba(0,0,0,.18);
+ --line:#32373B; --line2:#454B50;
+ --amber:#D9A441; --amberd:#8A6B2C; --amber-soft:rgba(П110,164,65,.07);
+ --lo:#B4442E; --mid:#C98A32; --hi:#3A5F48;
+ --lo-soft:rgba(180,68,46,.05); --mid-soft:rgba(201,138,50,.05); --hi-soft:rgba(58,95,72,.07);
+ --sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+ --mono:"IBM Plex Mono",ui-monospace,monospace;
+ --maxw:1320px;
+ /* шкала рівня, шість кроків. Спільна для стовпчиків, матриці й
+    карти. Світлий набір — не той самий колір «як є»: на кремовому
+    тлі темні значення не тримають 3:1 за WCAG 1.4.11. */
+ --lvl0:#9B624E; --lvl1:#9B7752; --lvl2:#9C8E54; --lvl3:#93A65B; --lvl4:#7EC168; --lvl5:#79D598;
+ /* три сили екранів 3–4: погода · ґрунт · технологія.
+    Категорійні, не шкала: порядок між ними не читається як більше-менше. */
+ --pl-w:#7FA0C0; --pl-s:#B39A74; --pl-t:#A193CC;
+ --lvl-fill:.42;
+ color-scheme:dark;
+}
+@media (prefers-color-scheme:light){
+ :root:not([data-theme="dark"]){
+  --ink:#1D2124; --ink2:#555D63; --ink3:#868E94;
+  --ground:#F6F3ED; --panel:#FFFDF9; --sunk:rgba(0,0,0,.035);
+  --line:#E2DCD2; --line2:#CFC7BA;
+  --amber:#9A6B12; --amberd:#B8913C; --amber-soft:rgba(П078,П037,18,.07);
+  --lo:#9B3826; --mid:#9A6B12; --hi:#2F5240;
+  --lo-soft:rgba(155,56,38,.04); --mid-soft:rgba(П078,П037,18,.045); --hi-soft:rgba(47,82,64,.055);
+  --lvl0:#A87D6E; --lvl1:#987655; --lvl2:#837332; --lvl3:#5D7415; --lvl4:#2D7515; --lvl5:#09702B;
+  --pl-w:#3E6B96; --pl-s:#7A6238; --pl-t:#5E4E96;
+  --lvl-fill:.62;
+  color-scheme:light;
+ }
+}
+:root[data-theme="light"]{
+ --ink:#1D2124; --ink2:#555D63; --ink3:#868E94;
+ --ground:#F6F3ED; --panel:#FFFDF9; --sunk:rgba(0,0,0,.035);
+ --line:#E2DCD2; --line2:#CFC7BA;
+ --amber:#9A6B12; --amberd:#B8913C; --amber-soft:rgba(П078,П037,18,.07);
+ --lo:#9B3826; --mid:#9A6B12; --hi:#2F5240;
+ --lo-soft:rgba(155,56,38,.04); --mid-soft:rgba(П078,П037,18,.045); --hi-soft:rgba(47,82,64,.055);
+  --lvl0:#A87D6E; --lvl1:#987655; --lvl2:#837332; --lvl3:#5D7415; --lvl4:#2D7515; --lvl5:#09702B;
+  --pl-w:#3E6B96; --pl-s:#7A6238; --pl-t:#5E4E96;
+ --lvl-fill:.62;
+ color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+ font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;
+ padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+/* --- спільні компонентні класи звіту --- */
+.screen{max-width:var(--maxw);margin:0 auto;border:1px solid var(--line);background:var(--panel);
+ border-radius:3px;padding:20px}
+.sh{display:flex;gap:11px;align-items:flex-start;margin-bottom:6px}
+.badge{flex:none;font-family:var(--mono);font-size:11px;line-height:1.75;padding:0 7px;
+ border:1px solid var(--line2);border-radius:2px;color:var(--ink2)}
+.q{margin:0;font-size:18px;font-weight:500;letter-spacing:-.01em}
+.a{margin:3px 0 13px;color:var(--ink2);font-size:14px;max-width:66ch}
+.scopes{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.sc{font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;padding:2px 8px;
+ border-radius:2px;border:1px solid;background:var(--sunk)}
+.sc.farm{border-color:var(--line2);color:var(--ink2)}
+.sc.deep{border-color:var(--amberd);color:var(--amber)}
+.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);margin-bottom:16px}
+@media(min-width:640px){.nums{grid-template-columns:repeat(4,1fr)}}
+.num{background:var(--panel);padding:14px 13px}
+.num .v{font-family:var(--mono);font-size:23px;line-height:1.15;color:var(--ink)}
+.num .v.hi{color:var(--amber)}
+.num .k{font-size:12px;color:var(--ink2);margin-top:3px}
+.src{font-family:var(--mono);font-size:11px;color:var(--ink3);margin:14px 0 0}
+.src b{color:var(--ink2);font-weight:400}
+.take{margin:14px 0 0;padding:12px 14px;border-left:2px solid var(--amberd);background:var(--amber-soft)}
+.take p{margin:0;font-size:12.5px;color:var(--ink2)}
+.take ul{margin:6px 0 0;padding-left:17px;font-size:12.5px;color:var(--ink3)}
+.take li{margin:3px 0}
+/* --- каркас сторінки звіту: спільний для всіх екранів, не для одного --- */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:30px 28px 60px}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;
+ border-bottom:1px solid var(--line);padding-bottom:14px}
+.hd h1{margin:0;font-size:25px;font-weight:600;letter-spacing:-.015em}
+/* .meta, а не .sc: .sc вище — це жетони області, і два сенси на одне імʼя
+   вже коштували нам амброї рамки на екрані 1 */
+.hd .meta{font-family:var(--mono);font-size:11.5px;color:var(--ink3);
+ text-align:right;line-height:1.85}
+.hd .meta b{color:var(--amber);font-weight:500}
+.lead{color:var(--ink2);font-size:14.5px;max-width:90ch;margin:15px 0 0}
+.sec{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+.sec h2{margin:0 0 2px;font-size:12px;font-family:var(--mono);letter-spacing:.08em;
+ color:var(--ink2);font-weight:500}
+.sec .cap{color:var(--ink3);font-size:12px;margin-bottom:12px}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}</style>
+
+<!-- ============================================================
+     БЛОК 2 · data-shared
+     Побайтово однаковий в УСІХ екранах. Джерело — report/shared.js.
+     ============================================================ -->
+<script data-shared>
+/* shared.js — ЄДИНЕ джерело спільних помічників звіту АІК.
+   Цей файл і блок <script data-shared> у кожному екрані — одне й те саме,
+   рівно як tokens.css і <style data-tokens>. */
+window.FF = (function(){
+ /* Вузький нерозривний пробіл U+202F. Звичайний пробіл у моноширинному
+    шрифті займає повну ширину знака, і «6 435» розривається навпіл. */
+ var ТОНКИЙ = '\u202F';
+ function число(x, знаків){
+  var n = (знаків === undefined) ? 3 : знаків;
+  var s = Math.abs(x).toFixed(n);
+  var ч = s.split('.');
+  ч[0] = ч[0].replace(/\B(?=(\d{3})+(?!\d))/g, ТОНКИЙ);
+  return (x < 0 ? '−' : '') + ч.join(',');
+ }
+ /* Українські форми. 1 поле · 2-4 поля · 5 і більше полів;
+    11-14 — завжди множина, попри те, що закінчуються на 1-4. */
+ function форма(n, одна, дві, багато){
+  var a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return багато;
+  if (b > 1 && b < 5) return дві;
+  if (b === 1) return одна;
+  return багато;
+ }
+ /* Дієслово при числі: одне поле НЕ ОКУПАЄТЬСЯ, два і більше НЕ ОКУПАЮТЬСЯ.
+    Однина тільки при числах, що закінчуються на 1, крім 11. */
+ function дієслово(n, одн, мн){
+  var a = Math.abs(n) % 100, b = a % 10;
+  return (b === 1 && a !== 11) ? одн : мн;
+ }
+ return {
+  тонкий: ТОНКИЙ,
+  дієслово: дієслово,
+  окупається: function(n){ return дієслово(n, 'не окупається', 'не окупаються'); },
+  число: число,
+  ціле: function(x){ return число(x, 0); },
+  поле: function(n){ return форма(n, 'поле', 'поля', 'полів'); },
+  гектар: function(n){ return форма(n, 'гектар', 'гектари', 'гектарів'); },
+  сезон: function(n){ return форма(n, 'сезон', 'сезони', 'сезонів'); },
+  рік: function(n){ return форма(n, 'рік', 'роки', 'років'); },
+  полеРік: function(n){ return форма(n, 'поле-рік', 'поле-роки', 'поле-років'); }
+ };
+})();</script>
+
+<!-- ============================================================
+     БЛОК 3 · стилі екрана. Тільки під префіксом s04-.
+     ============================================================ -->
+<style data-screen="04">
+.s04-wrap{max-width:var(--maxw,1320px);margin:0 auto;padding:0 20px}
+.s04-hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px;padding:26px 0 11px;border-bottom:1px solid var(--line)}
+.s04-hd h1{margin:0;font-size:21px;font-weight:600;letter-spacing:-.01em}
+.s04-meta{font-family:var(--mono);font-size:12px;color:var(--ink3)}
+.s04-meta b{color:var(--ink2);font-weight:500}
+.s04-lead{margin:14px 0 18px;max-width:80ch;color:var(--ink2);font-size:14px}
+
+.s04-maps{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:1000px){.s04-maps{grid-template-columns:1fr 1fr}}
+.s04-card{border:1px solid var(--line);background:var(--panel);border-radius:3px;padding:14px 14px 12px;display:flex;flex-direction:column}
+.s04-card .s04-map{margin-top:auto}
+.s04-ch{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.s04-ch h2{margin:0;font-size:16px;font-weight:600}
+.s04-chsub{font-size:12px;color:var(--ink3)}
+.s04-reset{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink2);border:1px solid var(--line2);border-radius:2px;padding:1px 8px;background:none;cursor:pointer}
+.s04-row{display:grid;grid-template-columns:100px 1fr;gap:8px;align-items:start;padding:5px 0;border-top:1px solid var(--line)}
+.s04-row:first-child{border-top:none}
+.s04-pl{font-size:12px;color:var(--ink2);padding-top:3px;display:flex;align-items:center;gap:6px}
+.s04-pl i{width:3px;height:14px;background:var(--pc);border-radius:1px;flex:none}
+.s04-pl small{display:block;font-size:10.5px;color:var(--ink3);overflow-wrap:anywhere}
+.s04-rowchips{display:flex;flex-wrap:wrap;gap:5px}
+.s04-chip{border:1px solid var(--line2);border-radius:2px;padding:3px 8px;font-size:12px;color:var(--ink2);display:inline-flex;gap:6px;align-items:baseline;line-height:1.35;text-align:left;background:none;cursor:pointer}
+.s04-chip b{font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--ink3)}
+.s04-chip:hover{color:var(--ink);border-color:var(--ink3)}
+.s04-chip[data-linked="1"]{border-style:dashed;border-color:var(--amberd);color:var(--ink)}
+.s04-chip[aria-pressed="true"]{border-color:var(--amber);border-style:solid;color:var(--amber);background:var(--amber-soft)}
+.s04-chip[aria-pressed="true"] b{color:var(--amber)}
+.s04-sel{min-height:36px;margin:8px 0 6px;font-size:12px;color:var(--ink2)}
+.s04-sel b{color:var(--ink);font-weight:500}
+.s04-sel .s04-w{font-family:var(--mono);font-size:11px;color:var(--ink3);display:block;margin-top:2px}
+.s04-sel .s04-w em{font-style:normal;color:var(--ink2)}
+.s04-map{display:block;width:100%;height:auto}
+.s04-map .s04-hit{cursor:pointer}
+.s04-legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:10px 0 16px;font-size:11.5px;color:var(--ink2)}
+.s04-legend span{display:inline-flex;align-items:center;gap:6px}
+
+.s04-farm{margin-bottom:16px}
+/* auto-fit, а не auto-fill: auto-fill лишає порожні доріжки, і праворуч
+   від останньої картки висів сірий прямокутник ні про що. */
+.s04-farmgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:2px;overflow:hidden;margin-top:4px}
+.s04-fc{background:var(--panel);padding:10px 12px}
+.s04-fc .v{font-family:var(--mono);font-size:17px;color:var(--ink)}
+.s04-fc .v small{font-size:11px;color:var(--ink3)}
+.s04-fc .k{font-size:12px;color:var(--ink2);margin-top:2px}
+/* Числа в рядку стану — моноширинним, як у шапці: у пропорційному шрифті
+   вузький нерозривний пробіл між тисячами майже не видно, і «5 810,0»
+   читалось як «5810,0». Сам пробіл правильний, його виміряно. */
+.s04-status .s04-num{font-family:var(--mono)}
+
+.s04-tcard{border:1px solid var(--line);background:var(--panel);border-radius:3px;padding:14px 0 0}
+.s04-tcard>.s04-ch{padding:0 14px}
+.s04-fbar{padding:0 14px;display:flex;flex-direction:column;gap:9px;margin-bottom:12px}
+.s04-frow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.s04-fl{font-size:11.5px;color:var(--ink3);min-width:74px}
+.s04-fgrp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
+.s04-tg{border:1px solid var(--line2);border-radius:2px;padding:2px 8px;font-size:12px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px;background:none;cursor:pointer}
+.s04-tg i{width:8px;height:8px;border-radius:2px;flex:none}
+.s04-tg[aria-pressed="true"]{border-color:var(--amber);color:var(--amber);background:var(--amber-soft)}
+.s04-sel2{background:var(--ground);border:1px solid var(--line2);border-radius:2px;padding:2px 6px;font-size:12px;color:var(--ink2)}
+.s04-chk{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--ink2);cursor:pointer}
+.s04-sliders{display:flex;flex-direction:column;gap:6px}
+.s04-sl{display:grid;grid-template-columns:170px minmax(200px,420px) 200px auto;gap:12px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:2px}
+.s04-sl.s04-lead{border-color:var(--amber)}
+.s04-sln{font-size:12.5px;color:var(--ink)}
+.s04-sln small{display:block;font-size:10.5px;color:var(--ink3)}
+.s04-slv{font-family:var(--mono);font-size:11.5px;color:var(--amber)}
+.s04-slv small{display:block;color:var(--ink3);font-size:10.5px}
+.s04-dual{position:relative;height:30px}
+.s04-dual .trk{position:absolute;left:0;right:0;top:10px;height:4px;border-radius:2px;background:var(--line2)}
+.s04-dual .rng{position:absolute;top:9px;height:6px;border:1px solid var(--amber);border-radius:2px;background:var(--amber-soft)}
+.s04-dual input{position:absolute;left:0;width:100%;top:2px;height:20px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.s04-dual input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:12px;height:18px;border-radius:2px;background:var(--ink);border:1px solid var(--ground);cursor:pointer}
+.s04-dual input::-moz-range-thumb{pointer-events:auto;width:12px;height:18px;border-radius:2px;background:var(--ink);border:1px solid var(--ground);cursor:pointer}
+.s04-dual input::-webkit-slider-runnable-track{background:none}
+.s04-dual .mk{position:absolute;top:18px;font-family:var(--mono);font-size:9.5px;color:var(--ink3);transform:translateX(-50%);white-space:nowrap}
+.s04-dual .mk::before{content:"";position:absolute;left:50%;top:-6px;width:1px;height:5px;background:var(--line2)}
+.s04-x{justify-self:start;font-family:var(--mono);font-size:11px;color:var(--ink3);border:1px solid var(--line2);border-radius:2px;padding:0 6px;background:none;cursor:pointer}
+.s04-status{font-size:12.5px;color:var(--ink2);padding:0 14px 10px}
+.s04-status b{color:var(--amber);font-weight:500}
+
+.s04-tscroll{overflow:auto;max-height:78vh;border-top:1px solid var(--line)}
+.s04-t{border-collapse:separate;border-spacing:0;font-size:12px}
+.s04-t th,.s04-t td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);background:var(--panel)}
+.s04-t thead th{position:sticky;background:var(--panel);z-index:2;font-weight:500;color:var(--ink3);font-size:11px;padding:4px 5px;text-align:center;white-space:nowrap}
+.s04-t thead tr:nth-child(1) th{top:0;height:26px}
+.s04-t thead tr:nth-child(2) th{top:26px;height:24px}
+.s04-t thead tr:nth-child(3) th{top:50px}
+.s04-t thead th.s04-big{font-size:11.5px;color:var(--ink);letter-spacing:.02em}
+.s04-t thead th.s04-plh{border-bottom:2px solid var(--pc);color:var(--ink2)}
+.s04-t thead th.s04-col{padding:0;vertical-align:bottom}
+.s04-t thead th.s04-col button{display:block;width:100%;padding:5px 3px 6px;font-size:11px;color:var(--ink2);line-height:1.2;white-space:normal;background:none;border:none;cursor:pointer}
+.s04-t thead th.s04-col button:hover{color:var(--ink)}
+.s04-t thead th.s04-col button[aria-pressed="true"]{color:var(--amber);box-shadow:inset 0 -2px 0 var(--amber)}
+.s04-t thead th.s04-col button .ct{display:block;font-family:var(--mono);font-size:9.5px;color:var(--ink3)}
+.s04-t .s04-fx{position:sticky;z-index:1;text-align:left}
+.s04-t thead .s04-fx{z-index:3;text-align:left;vertical-align:bottom;padding-bottom:6px}
+.s04-t td{padding:0;height:34px;text-align:center;vertical-align:middle}
+.s04-t td.s04-fx{padding:4px 7px;white-space:nowrap}
+.s04-t .c0{left:0;min-width:56px}.s04-t .c1{left:56px;min-width:60px}.s04-t .c2{left:116px;min-width:98px}
+.s04-t .c3{left:214px;min-width:54px;text-align:right}.s04-t .c4{left:268px;min-width:138px}
+.s04-t .c5{left:406px;min-width:36px;text-align:center;box-shadow:inset -1px 0 0 var(--line2)}
+.s04-t td.s04-c{min-width:50px;max-width:62px;font-family:var(--mono);font-size:10.5px;color:var(--ink2);cursor:pointer}
+.s04-t td.s04-c .in{display:flex;align-items:center;justify-content:center;gap:3px;height:100%;padding:0 3px}
+.s04-t td.s04-c.s04-nm{color:var(--ink3)}
+/* Ознака є, ваги ще немає: число повної яскравості. Бліде тут означало б
+   «проблеми немає», а проблема є — невиміряний лише тип поля. */
+.s04-t td.s04-c.s04-ознака-без-ваги{color:var(--ink)}
+.s04-t td.s04-psep{border-left:2px solid var(--line2)}
+.s04-t tbody tr{cursor:pointer}
+.s04-t tbody tr.s04-on td{box-shadow:inset 0 1px 0 var(--amber),inset 0 -1px 0 var(--amber)}
+.s04-t tbody tr.s04-on td.c0{box-shadow:inset 2px 0 0 var(--amber),inset 0 1px 0 var(--amber),inset 0 -1px 0 var(--amber)}
+.s04-num{font-family:var(--mono);font-size:11.5px}
+.s04-dim{color:var(--ink3)}
+.s04-gc{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11px}
+.s04-gc i{width:9px;height:9px;border-radius:2px;flex:none}
+.s04-tag{display:inline-block;font-size:10px;color:var(--ink3);border:1px solid var(--line2);border-radius:2px;padding:0 4px;margin-left:4px}
+.s04-g{display:block;flex:none}
+.s04-empty-t{padding:26px 14px;color:var(--ink3);font-size:13px}
+.s04-foot{margin:22px 0 60px;font-size:12px;color:var(--ink3);max-width:100ch}
+.s04-foot p{margin:4px 0}
+.s04-foot code{font-family:var(--mono);color:var(--ink2);font-size:11.5px}
+@media(max-width:760px){
+  .s04-sl{grid-template-columns:1fr}
+  .s04-t .s04-fx{position:static}
+  .s04-row{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     БЛОК 4 · дані. Вшиває pipeline/inline_data.py з
+     pipeline/out/screen_04.json. Руками не правиться.
+     ============================================================ -->
+<script>
+/* ДАНІ ТУТ — ЗНЕОСОБЛЕНИЙ ЗРАЗОК, А НЕ ПОВНИЙ НАБІР.
+   З кожного довгого переліку лишено по два елементи; коди полів
+   і назви населених пунктів замінені на П001… і МАСИВ_1…
+   у ВСЬОМУ файлі, разом із докрядками коду.
+   Робочий файл із повними даними: робота/_АІК_звіт/report/screens/04-karta-problem.html
+   Дані туди вшиває pipeline/inline_data.py зі screen_04.json. */
+const D04 = {
+ "мета": {
+  "полів": 105,
+  "га": 5810.0,
+  "з_аналізом": 22,
+  "сезонів": "2021–2026"
+ },
+ "групи": [
+  {
+   "код": "НН",
+   "назва": "Низькі нестабільні",
+   "токен": "--lvl0",
+   "полів": 22,
+   "га": 1061.4
+  },
+  {
+   "код": "СН",
+   "назва": "Стабільно низькі",
+   "токен": "--lvl1",
+   "полів": 13,
+   "га": 811.5
+  },
+  "… ще 4, повний перелік — у pipeline/out/"
+ ],
+ "порядок_груп": [
+  "НН",
+  "СН",
+  "… ще 4, повний перелік — у pipeline/out/"
+ ],
+ "клітинки": [
+  {
+   "stab": 0,
+   "рів": 0,
+   "група": "СН",
+   "полів": 3,
+   "га": 163.1
+  },
+  {
+   "stab": 0,
+   "рів": 1,
+   "група": "Ср",
+   "полів": 15,
+   "га": 706.9
+  },
+  "… ще 7, повний перелік — у pipeline/out/"
+ ],
+ "осі": {
+  "рівень": [
+   "нижче",
+   "на рівні",
+   "вище"
+  ],
+  "стабільність": [
+   "стабільні",
+   "середні",
+   "нестабільні"
+  ]
+ },
+ "осі_межі": {
+  "x": [
+   0.58,
+   1.4
+  ],
+  "y": [
+   0.0,
+   0.52
+  ]
+ },
+ "шкали": {
+  "pH": [
+   5.4,
+   5.75,
+   "… ще 2, повний перелік — у pipeline/out/"
+  ],
+  "P": [
+   5.45,
+   15.45,
+   "… ще 2, повний перелік — у pipeline/out/"
+  ],
+  "K": [
+   50.45,
+   100.45,
+   "… ще 2, повний перелік — у pipeline/out/"
+  ],
+  "Mg": [
+   25.45,
+   50.45,
+   "… ще 2, повний перелік — у pipeline/out/"
+  ],
+  "S": [
+   2.445,
+   5.545,
+   "… ще 2, повний перелік — у pipeline/out/"
+  ],
+  "OM": [
+   1.1,
+   2.05,
+   "… ще 2, повний перелік — у pipeline/out/"
+  ]
+ },
+ "межі": {
+  "рівень": [
+   0.9516,
+   1.0883
+  ],
+  "стабільність": [
+   0.1356,
+   0.227
+  ]
+ },
+ "площини": [
+  {
+   "id": "погода",
+   "name": "Погода",
+   "sub": "пристосовуємось"
+  },
+  {
+   "id": "ґрунт",
+   "name": "Ґрунт",
+   "sub": "змінюємо"
+  },
+  {
+   "id": "технологія",
+   "name": "Технологія",
+   "sub": "керуємо"
+  }
+ ],
+ "проблеми": [
+  {
+   "id": "pw1",
+   "площина": "погода",
+   "назва": "реакція на погоду",
+   "важіль": "w1",
+   "також": [
+    "w2",
+    "w3",
+    "… ще 2, повний перелік — у pipeline/out/"
+   ],
+   "val": {
+    "kind": "ord",
+    "steps": [
+     "стійке",
+     "середнє",
+     "чутливе"
+    ],
+    "col": "реакція"
+   },
+   "полів": 5
+  },
+  {
+   "id": "ps0",
+   "площина": "ґрунт",
+   "назва": "ґрунт не виміряно",
+   "важіль": "s8",
+   "також": [],
+   "val": {
+    "kind": "none",
+    "col": "аналіз"
+   },
+   "полів": 83
+  },
+  "… ще 15, повний перелік — у pipeline/out/"
+ ],
+ "інструменти": [
+  {
+   "id": "x_seed",
+   "площина": "погода",
+   "назва": "норма висіву",
+   "колонка": "норма",
+   "важелі": [
+    "w2"
+   ],
+   "полів": 5
+  },
+  {
+   "id": "x_hyb",
+   "площина": "погода",
+   "назва": "гібрид: посухостійкість, ФАО, урожайність",
+   "колонка": "гібрид",
+   "важелі": [
+    "w3",
+    "t7"
+   ],
+   "полів": 5
+  },
+  "… ще 13, повний перелік — у pipeline/out/"
+ ],
+ "важелі": {
+  "w1": {
+   "назва": "обробіток на збереження вологи",
+   "площина": "погода",
+   "горизонт": "сезон",
+   "джерело": "Environment, Development and Sustainability 2023 — піщані ґрунти: вода, no-till, сівозміна",
+   "ваги": {
+    "Л-к": 3,
+    "Л-н": 3,
+    "С-к": 2,
+    "С-н": 2,
+    "Б-к": 1,
+    "Б-н": 1
+   },
+   "усім": null,
+   "за_рівнем": null,
+   "поправки": null,
+   "рівень_господарства": false
+  },
+  "w2": {
+   "назва": "норма висіву під запас вологи",
+   "площина": "погода",
+   "горизонт": "сезон",
+   "джерело": "SuperAgronom, квітень 2026 — густота кукурудзи на піщаних ґрунтах Житомирщини",
+   "ваги": {
+    "Л-к": 3,
+    "Л-н": 3,
+    "С-к": 2,
+    "С-н": 2,
+    "Б-к": 1,
+    "Б-н": 1
+   },
+   "усім": null,
+   "за_рівнем": null,
+   "поправки": null,
+   "рівень_господарства": false
+  },
+  "w3": {
+   "назва": "гібрид: посухостійкість, коротше ФАО",
+   "площина": "погода",
+   "горизонт": "сезон",
+   "джерело": "SuperAgronom, квітень 2026 — густота кукурудзи на піщаних ґрунтах Житомирщини",
+   "ваги": {
+    "Л-к": 3,
+    "Л-н": 3,
+    "С-к": 2,
+    "С-н": 2,
+    "Б-к": 1,
+    "Б-н": 1
+   },
+   "усім": null,
+   "за_рівнем": null,
+   "поправки": null,
+   "рівень_господарства": false
+  },
+  "w4": {
+   "назва": "розміщення за критичним вікном",
+   "площина": "погода",
+   "горизонт": "сезон",
+   "джерело": "ЕКРАН_04_принципи_пріоритетів.md, розділ 3",
+   "ваги": {
+    "Л-к": 3,
+    "Л-н": 3,
+    "С-к": 2,
+    "С-н": 1,
+    "Б-к": 0,
+    "Б-н": 0
+   },
+   "усім": null,
+   "за_рівнем": null,
+   "поправки": {
+    "кукурудза": 1,
+    "соя": 1
+   },
+   "рівень_господарства": false
+  },
+  "w5": {
+   "назва": "строки сівби",
+   "площина": "погода",
+   "горизонт": "сезон",
+   "джерело": "ЕКРАН_04_принципи_пріоритетів.md, розділ 3",
+   "ваги": {
+    "Л-к": 2,
+    "Л-н": 2,
+    "С-к": 1,
+    "С-н": 1,
+    "Б-к": 1,
+    "Б-н": 1
+   },
+   "усім": null,
+   "за_рівнем": null,
+   "поправки": {
+    "ріпак": 1
+   },
+   "рівень_господарства": false
+  },
+  "s1": {
+   "назва": "вапнування",
+   "площина": "ґрунт",
+   "горизонт": "2–3 роки",
+   "джерело": "Wenyika et al. 2025; J. Plant Nutr. Soil Sci. 2017 — вапнування перед P і K",
+   "ваги": {
+    "Л-к": 3,
+    "Л-н": 3,
+    "С-к": 3,
+    "С-н": 3,
+    "Б-к": 3,
+    "Б-н": 3
+   },
+   "усім": null,
+   "за_рівнем": null,
+   "поправки": {
+    "ріпак": 1,
+    "кукурудза": 1,
+    "соя": 1,
+    "жито": -1
+   },
+   "рівень_господарства": false
+  },
+  "s2": {
+   "назва": "калій",
+   "площина": "ґрунт",
+   "горизонт": "2–3 роки",
+   "джерело": "Nigon et al. 2025, SSSAJ — вимивання K на піщаних ґрунтах; ICL — Mg на легких",
+   "ваги": {
+    "Л-к": 3,
+    "Л-н": 3,
+    "С-к": 2,
+    "С-н": 2,
+    "Б-к": 3,
+    "Б-н": 3
+   },
+   "усім": null,
+   "за_рівнем": null,
+   "поправки": {
+    "ріпак": 1,
+    "кукурудза": 1,
+    "соняшник": 1
+   },
+   "рівень_господарства": false
+  },
+  "s3": {
+   "назва": "фосфор після корекції pH",
+   "площина": "ґрунт",
+   "горизонт": "2–3 роки",
+   "джерело": "Wenyika et al. 2025; J. Plant Nutr. Soil Sci. 2017 — вапнування перед P і K",
+   "ваги": {
+    "Л-к": 2,
+    "Л-н": 1,
+    "С-к": 2,
+    "С-н": 2,
+    "Б-к": 3,
+    "Б-н": 3
+   },
+   "усім": null,
+   "за_рівнем": null,
+   "поправки": null,
+   "рівень_господарства": false
+  },
+  "s4": {
+   "назва": "сірка",
+   "площина": "ґрунт",
+   "горизонт": "сезон",
+   "джерело": "Grant et al. 2012, Field Crops Research; Zhao et al. 1997 — сірка для ріпаку",
+   "ваги": {
+    "Л-к": 2,
+    "Л-н": 2,
+    "С-к": 2,
+    "С-н": 2,
+    "Б-к": 3,
+    "Б-н": 3
+   },
+   "усім": null,
+   "за_рівнем": null,
+   "поправки": {
+    "ріпак": 1
+   },
+   "рівень_господарства": false
+  },
+  "s5": {
+   "назва": "магній",
+   "площина": "ґрунт",
+   "горизонт": "2–3 роки",
+   "джерело": "Nigon et al. 2025, SSSAJ — вимивання K на піщаних ґрунтах; ICL — Mg на легких",
+   "ваги": {
+    "Л-к": 2,
+    "Л-н": 2,
+    "С-к": 1,
+    "С-н": 1,
+    "Б-к": 1,
+    "Б-н": 1
+   },
+   "усім": null,
+   "за_рівнем": null,
+   "поправки": null,
+   "рівень_господарства": false
+  },
+  "s6": {
+   "назва": "органічна речовина",
+   "площина": "ґрунт",
+   "горизонт": "5+ років",
+   "джерело": "Environment, Development and Sustainability 2023 — піщані ґрунти: вода, no-till, сівозміна",
+   "ваги": {
+    "Л-к": 2,
+    "Л-н": 2,
+    "С-к": 1,
+    "С-н": 1,
+    "Б-к": 1,
+    "Б-н": 1
+   },
+   "усім": null,
+   "за_рівнем": null,
+   "поправки": null,
+   "рівень_господарства": false
+  },
+  "s7": {
+   "назва": "структура, ущільнення, строки операцій",
+   "площина": "ґрунт",
+   "горизонт": "5+ років",
+   "джерело": "ЕКРАН_04_принципи_пріоритетів.md, розділ 3",
+   "ваги": {
+    "Л-к": 0,
+    "Л-н": 0,
+    "С-к": 1,
+    "С-н": 1,
+    "Б-к": 2,
+    "Б-н": 2
+   },
+   "усім": null,
+   "за_рівнем": null,
+   "поправки": null,
+   "рівень_господарства": false
+  },
+  "s8": {
+   "назва": "агрохімічне обстеження",
+   "площина": "ґрунт",
+   "горизонт": "сезон",
+   "джерело": "ЕКРАН_04_принципи_пріоритетів.md, розділ 3",
+   "ваги": null,
+   "усім": 3,
+   "за_рівнем": null,
+   "поправки": null,
+   "рівень_господарства": false
+  },
+  "t1": {
+   "назва": "розміщення культур по масивах",
+   "площина": "технологія",
+   "горизонт": "сезон",
+   "джерело": "ЕКРАН_04_принципи_пріоритетів.md, розділ 3",
+   "ваги": null,
+   "усім": 3,
+   "за_рівнем": null,
+   "поправки": null,
+   "рівень_господарства": false
+  },
+  "t2": {
+   "назва": "ротація, повернення культур",
+   "площина": "технологія",
+   "горизонт": "сезон",
+   "джерело": "ЕКРАН_04_принципи_пріоритетів.md, розділ 3",
+   "ваги": null,
+   "усім": 3,
+   "за_рівнем": null,
+   "поправки": null,
+   "рівень_господарства": false
+  },
+  "t3": {
+   "назва": "інтенсивність фунгіцидної програми",
+   "площина": "технологія",
+   "горизонт": "сезон",
+   "джерело": "Canadian Journal of Plant Science 2021; дані Pioneer; PMC 2023 — віддача фунгіциду росте з рівнем урожаю",
+   "ваги": {
+    "Л-к": 1,
+    "Л-н": 1,
+    "С-к": 2,
+    "С-н": 2,
+    "Б-к": 3,
+    "Б-н": 3
+   },
+   "усім": null,
+   "за_рівнем": {
+    "Н": 1,
+    "Ср": 2,
+    "В": 3
+   },
+   "поправки": null,
+   "рівень_господарства": false
+  },
+  "t4": {
+   "назва": "чергування механізмів дії FRAC/HRAC",
+   "площина": "технологія",
+   "горизонт": "сезон",
+   "джерело": "FRAC SBI Working Group; NZPPS — межі DMI і MBC за сезон; ІФРГ НАН 2019–2020; HRAC; Ukravit — резистентність до ALS в Україні",
+   "ваги": null,
+   "усім": null,
+   "за_рівнем": null,
+   "поправки": null,
+   "рівень_господарства": true
+  },
+  "t5": {
+   "назва": "післядія гербіцидів",
+   "площина": "технологія",
+   "горизонт": "сезон",
+   "джерело": "Ball, Yenish, Alby 2003, Weed Technology — післядія імазамоксу: сухо й кисло",
+   "ваги": {
+    "Л-к": 2,
+    "Л-н": 1,
+    "С-к": 2,
+    "С-н": 1,
+    "Б-к": 1,
+    "Б-н": 1
+   },
+   "усім": null,
+   "за_рівнем": null,
+   "поправки": null,
+   "рівень_господарства": false
+  },
+  "t6": {
+   "назва": "живлення на відшкодування виносу",
+   "площина": "технологія",
+   "горизонт": "2–3 роки",
+   "джерело": "ЕКРАН_04_принципи_пріоритетів.md, розділ 3",
+   "ваги": {
+    "Л-к": 2,
+    "Л-н": 2,
+    "С-к": 2,
+    "С-н": 2,
+    "Б-к": 3,
+    "Б-н": 3
+   },
+   "усім": null,
+   "за_рівнем": null,
+   "поправки": null,
+   "рівень_господарства": false
+  },
+  "t7": {
+   "назва": "гібрид під високий урожай",
+   "площина": "технологія",
+   "горизонт": "сезон",
+   "джерело": "Canadian Journal of Plant Science 2021; дані Pioneer; PMC 2023 — віддача фунгіциду росте з рівнем урожаю",
+   "ваги": {
+    "Л-к": 1,
+    "Л-н": 1,
+    "С-к": 2,
+    "С-н": 2,
+    "Б-к": 3,
+    "Б-н": 3
+   },
+   "усім": null,
+   "за_рівнем": {
+    "Н": 1,
+    "Ср": 2,
+    "В": 3
+   },
+   "поправки": null,
+   "рівень_господарства": false
+  },
+  "t8": {
+   "назва": "система обробітку",
+   "площина": "технологія",
+   "горизонт": "сезон",
+   "джерело": "Environment, Development and Sustainability 2023 — піщані ґрунти: вода, no-till, сівозміна",
+   "ваги": {
+    "Л-к": 3,
+    "Л-н": 3,
+    "С-к": 2,
+    "С-н": 2,
+    "Б-к": 2,
+    "Б-н": 2
+   },
+   "усім": null,
+   "за_рівнем": null,
+   "поправки": null,
+   "рівень_господарства": false
+  }
+ },
+ "поля": [
+  {
+   "id": "П106",
+   "масив": "МАСИВ_5",
+   "ha": 12.6,
+   "група": "НН",
+   "рівень": "Н",
+   "ix": 0.756,
+   "cv": 0.498,
+   "паспорт": {
+    "тип": "Л",
+    "тип_назва": "легке",
+    "тип_джерело": "вимір",
+    "частки": {
+     "Л": 1.0
+    },
+    "два_ґрунти": false,
+    "pH": 5.44,
+    "кислотність": "ПК",
+    "кисле": true,
+    "кислотність_джерело": "вимір"
+   },
+   "проблеми": {
+    "pw1": {
+     "стан": "є",
+     "зн": "чутливе",
+     "символ": "●",
+     "вага": 3,
+     "чому": "просідання 18.5 %",
+     "рівень_господарства": false
+    },
+    "ps0": {
+     "стан": "немає",
+     "зн": false,
+     "символ": "—",
+     "вага": 3,
+     "чому": "аналіз ґрунту є",
+     "рівень_господарства": false
+    },
+    "ps1": {
+     "стан": "є",
+     "зн": 5.44,
+     "символ": "●",
+     "вага": 3,
+     "чому": "pH 5.44, помірно кисле",
+     "рівень_господарства": false
+    },
+    "ps2": {
+     "стан": "немає",
+     "зн": 32.95,
+     "символ": "—",
+     "вага": 2,
+     "чому": "32.95 проти межі 15.45",
+     "рівень_господарства": false
+    },
+    "ps3": {
+     "стан": "немає",
+     "зн": 161.3,
+     "символ": "—",
+     "вага": 3,
+     "чому": "161.3 проти межі 100.45",
+     "рівень_господарства": false
+    },
+    "ps4": {
+     "стан": "немає",
+     "зн": 9.88,
+     "символ": "—",
+     "вага": 2,
+     "чому": "9.88 проти межі 5.545",
+     "рівень_господарства": false
+    },
+    "ps5": {
+     "стан": "немає",
+     "зн": 93.5,
+     "символ": "—",
+     "вага": 2,
+     "чому": "93.5 проти межі 25.45",
+     "рівень_господарства": false
+    },
+    "ps6": {
+     "стан": "немає",
+     "зн": 3.36,
+     "символ": "—",
+     "вага": 2,
+     "чому": "3.36 проти межі 2.05",
+     "рівень_господарства": false
+    },
+    "pt1": {
+     "стан": "немає",
+     "зн": 1,
+     "символ": "—",
+     "вага": 3,
+     "чому": "1 роки поспіль",
+     "рівень_господарства": false
+    },
+    "pt2": {
+     "стан": "є",
+     "зн": true,
+     "символ": "●",
+     "вага": 3,
+     "чому": "повернення частіше разу на 4 роки",
+     "рівень_господарства": false
+    },
+    "pt3": {
+     "стан": "є",
+     "зн": 6,
+     "символ": "●",
+     "вага": 3,
+     "чому": "6 років поспіль",
+     "рівень_господарства": false
+    },
+    "pt4": {
+     "стан": "є",
+     "зн": 50,
+     "символ": "●",
+     "вага": 3,
+     "чому": "2 із 4 сезонів із культурою",
+     "рівень_господарства": false
+    },
+    "pt5": {
+     "стан": "є",
+     "зн": 1,
+     "символ": "○",
+     "вага": 1,
+     "чому": "1 сезонів із 3 і більше проходами",
+     "рівень_господарства": false
+    },
+    "pt6": {
+     "стан": "є",
+     "зн": 4,
+     "символ": "▪",
+     "вага": null,
+     "чому": "4 сезонів із шести",
+     "рівень_господарства": true
+    },
+    "pt7": {
+     "стан": "є",
+     "зн": 4,
+     "символ": "▪",
+     "вага": null,
+     "чому": "4 сезонів із шести",
+     "рівень_господарства": true
+    },
+    "pt8": {
+     "стан": "є",
+     "зн": true,
+     "символ": "◐",
+     "вага": 2,
+     "чому": "імідазолінони на кислому",
+     "рівень_господарства": false
+    },
+    "pt9": {
+     "стан": "є",
+     "зн": -8,
+     "символ": "◐",
+     "вага": 2,
+     "чому": "P₂O₅ -7 · K₂O -1 кг/га",
+     "рівень_господарства": false
+    }
+   },
+   "інструменти": {
+    "x_seed": {
+     "символ": "●",
+     "сила": 3,
+     "вага": 3,
+     "через": "pw1",
+     "важіль": "w2",
+     "рівень_господарства": false
+    },
+    "x_hyb": {
+     "символ": "●",
+     "сила": 3,
+     "вага": 3,
+     "через": "pw1",
+     "важіль": "w3",
+     "рівень_господарства": false
+    },
+    "x_win": {
+     "символ": "●",
+     "сила": 3,
+     "вага": 3,
+     "через": "pw1",
+     "важіль": "w4",
+     "рівень_господарства": false
+    },
+    "x_lime": {
+     "символ": "●",
+     "сила": 3,
+     "вага": 3,
+     "через": "ps1",
+     "важіль": "s1",
+     "рівень_господарства": false
+    },
+    "x_K": {
+     "символ": "—",
+     "сила": null
+    },
+    "x_P": {
+     "символ": "—",
+     "сила": null
+    },
+    "x_SMg": {
+     "символ": "—",
+     "сила": null
+    },
+    "x_om": {
+     "символ": "—",
+     "сила": null
+    },
+    "x_lab": {
+     "символ": "—",
+     "сила": null
+    },
+    "x_rot": {
+     "символ": "●",
+     "сила": 3,
+     "вага": 3,
+     "через": "pt2",
+     "важіль": "t1",
+     "рівень_господарства": false
+    },
+    "x_till": {
+     "символ": "●",
+     "сила": 3,
+     "вага": 3,
+     "через": "pw1",
+     "важіль": "w1",
+     "рівень_господарства": false
+    },
+    "x_fung": {
+     "символ": "○",
+     "сила": 1,
+     "вага": 1,
+     "через": "pt5",
+     "важіль": "t3",
+     "рівень_господарства": false
+    },
+    "x_herb": {
+     "символ": "◐",
+     "сила": 2,
+     "вага": 2,
+     "через": "pt8",
+     "важіль": "t5",
+     "рівень_господарства": false
+    },
+    "x_rem": {
+     "символ": "◐",
+     "сила": 2,
+     "вага": 2,
+     "через": "pt9",
+     "важіль": "t6",
+     "рівень_господарства": false
+    },
+    "x_moa": {
+     "символ": "▪",
+     "сила": null,
+     "вага": null,
+     "через": "pt5",
+     "важіль": "t4",
+     "рівень_господарства": true
+    }
+   },
+   "повних_проблем": 5,
+   "повних_інструментів": 6
+  },
+  {
+   "id": "П125",
+   "масив": "МАСИВ_15",
+   "ha": 60.4,
+   "група": "НН",
+   "рівень": "Н",
+   "ix": 0.721,
+   "cv": 0.34,
+   "паспорт": {
+    "тип": "Л",
+    "тип_назва": "легке",
+    "тип_джерело": "вимір",
+    "частки": {
+     "Л": 0.65,
+     "С": 0.35
+    },
+    "два_ґрунти": true,
+    "pH": 5.13,
+    "кислотність": "СК",
+    "кисле": true,
+    "кислотність_джерело": "вимір"
+   },
+   "проблеми": {
+    "pw1": {
+     "стан": "немає",
+     "зн": "стійке",
+     "символ": "—",
+     "вага": 3,
+     "чому": "просідання -4.9 %",
+     "рівень_господарства": false
+    },
+    "ps0": {
+     "стан": "немає",
+     "зн": false,
+     "символ": "—",
+     "вага": 3,
+     "чому": "аналіз ґрунту є",
+     "рівень_господарства": false
+    },
+    "ps1": {
+     "стан": "є",
+     "зн": 5.13,
+     "символ": "●",
+     "вага": 3,
+     "чому": "pH 5.13, сильнокисле",
+     "рівень_господарства": false
+    },
+    "ps2": {
+     "стан": "немає",
+     "зн": 15.62,
+     "символ": "—",
+     "вага": 2,
+     "чому": "15.62 проти межі 15.45",
+     "рівень_господарства": false
+    },
+    "ps3": {
+     "стан": "є",
+     "зн": 90.93,
+     "символ": "●",
+     "вага": 3,
+     "чому": "90.93 проти межі 100.45",
+     "рівень_господарства": false
+    },
+    "ps4": {
+     "стан": "немає",
+     "зн": 8.72,
+     "символ": "—",
+     "вага": 2,
+     "чому": "8.72 проти межі 5.545",
+     "рівень_господарства": false
+    },
+    "ps5": {
+     "стан": "немає",
+     "зн": 113.36,
+     "символ": "—",
+     "вага": 2,
+     "чому": "113.36 проти межі 25.45",
+     "рівень_господарства": false
+    },
+    "ps6": {
+     "стан": "немає",
+     "зн": 2.32,
+     "символ": "—",
+     "вага": 2,
+     "чому": "2.32 проти межі 2.05",
+     "рівень_господарства": false
+    },
+    "pt1": {
+     "стан": "немає",
+     "зн": 1,
+     "символ": "—",
+     "вага": 3,
+     "чому": "1 роки поспіль",
+     "рівень_господарства": false
+    },
+    "pt2": {
+     "стан": "немає",
+     "зн": false,
+     "символ": "—",
+     "вага": 3,
+     "чому": "повернення не частіше разу на 4 роки",
+     "рівень_господарства": false
+    },
+    "pt3": {
+     "стан": "є",
+     "зн": 6,
+     "символ": "●",
+     "вага": 3,
+     "чому": "6 років поспіль",
+     "рівень_господарства": false
+    },
+    "pt4": {
+     "стан": "є",
+     "зн": 60,
+     "символ": "●",
+     "вага": 3,
+     "чому": "3 із 5 сезонів із культурою",
+     "рівень_господарства": false
+    },
+    "pt5": {
+     "стан": "є",
+     "зн": 1,
+     "символ": "○",
+     "вага": 1,
+     "чому": "1 сезонів із 3 і більше проходами",
+     "рівень_господарства": false
+    },
+    "pt6": {
+     "стан": "є",
+     "зн": 4,
+     "символ": "▪",
+     "вага": null,
+     "чому": "4 сезонів із шести",
+     "рівень_господарства": true
+    },
+    "pt7": {
+     "стан": "є",
+     "зн": 3,
+     "символ": "▪",
+     "вага": null,
+     "чому": "3 сезонів із шести",
+     "рівень_господарства": true
+    },
+    "pt8": {
+     "стан": "немає",
+     "зн": false,
+     "символ": "—",
+     "вага": 2,
+     "чому": "імідазолінонів не було",
+     "рівень_господарства": false
+    },
+    "pt9": {
+     "стан": "є",
+     "зн": -14,
+     "символ": "◐",
+     "вага": 2,
+     "чому": "P₂O₅ -6 · K₂O -8 кг/га",
+     "рівень_господарства": false
+    }
+   },
+   "інструменти": {
+    "x_seed": {
+     "символ": "—",
+     "сила": null
+    },
+    "x_hyb": {
+     "символ": "—",
+     "сила": null
+    },
+    "x_win": {
+     "символ": "—",
+     "сила": null
+    },
+    "x_lime": {
+     "символ": "●",
+     "сила": 3,
+     "вага": 3,
+     "через": "ps1",
+     "важіль": "s1",
+     "рівень_господарства": false
+    },
+    "x_K": {
+     "символ": "●",
+     "сила": 3,
+     "вага": 3,
+     "через": "ps3",
+     "важіль": "s2",
+     "рівень_господарства": false
+    },
+    "x_P": {
+     "символ": "—",
+     "сила": null
+    },
+    "x_SMg": {
+     "символ": "—",
+     "сила": null
+    },
+    "x_om": {
+     "символ": "—",
+     "сила": null
+    },
+    "x_lab": {
+     "символ": "—",
+     "сила": null
+    },
+    "x_rot": {
+     "символ": "●",
+     "сила": 3,
+     "вага": 3,
+     "через": "pt3",
+     "важіль": "t1",
+     "рівень_господарства": false
+    },
+    "x_till": {
+     "символ": "●",
+     "сила": 3,
+     "вага": 3,
+     "через": "pt4",
+     "важіль": "w1",
+     "рівень_господарства": false
+    },
+    "x_fung": {
+     "символ": "○",
+     "сила": 1,
+     "вага": 1,
+     "через": "pt5",
+     "важіль": "t3",
+     "рівень_господарства": false
+    },
+    "x_herb": {
+     "символ": "—",
+     "сила": null
+    },
+    "x_rem": {
+     "символ": "◐",
+     "сила": 2,
+     "вага": 2,
+     "через": "ps3",
+     "важіль": "t6",
+     "рівень_господарства": false
+    },
+    "x_moa": {
+     "символ": "▪",
+     "сила": null,
+     "вага": null,
+     "через": "pt5",
+     "важіль": "t4",
+     "рівень_господарства": true
+    }
+   },
+   "повних_проблем": 4,
+   "повних_інструментів": 4
+  },
+  "… ще 103, повний перелік — у pipeline/out/"
+ ],
+ "господарський_рівень": {
+  "заголовок": "Рівень господарства",
+  "підзаголовок": "Факт господарства і проблема поля — не те саме. Ознака, що є на дев'яти полях із десяти й більше, різниці між полями не пояснює: вона описує господарство. Такий факт стоїть тут карткою, а на полях — сірим квадратом без ваги. Але не кожен факт господарства перестає бути проблемою поля: тріазол тричі за сезон лишається проблемою з вагою за рівнем урожаю, бо віддача фунгіцидної програми на полях різна — і його картка тут стоїть саме як факт, а не замість проблеми.",
+  "підзаголовок_короткий": "що однакове по господарству",
+  "порожньо": "Ознак рівня господарства не набралось.",
+  "рядки": [
+   {
+    "код": "pt6",
+    "назва": "ALS-гербіциди ≥ 4 сезони",
+    "є": 21,
+    "виміряно": 22,
+    "частка": 0.955,
+    "рівень": "господарство"
+   },
+   {
+    "код": "pt7",
+    "назва": "тіофанат-метил ≥ 3 сезони",
+    "є": 20,
+    "виміряно": 22,
+    "частка": 0.909,
+    "рівень": "господарство"
+   },
+   "… ще 2, повний перелік — у pipeline/out/"
+  ]
+ },
+ "тексти": {
+  "_про": "Тексти екрана 4. Числа підставляються плейсхолдерами зі screen_04.json.",
+  "заголовок": "Карта проблем і карта рішень",
+  "мета": "{полів} · {га} га · аналіз ґрунту — {аналіз}",
+  "лід": "Ліворуч — що показує поле: ознаки екрана 3 за трьома силами. Праворуч — чим із цим працювати. У таблиці кожна проблема й кожен інструмент стоять окремою колонкою: у клітинці проблеми — вимір поля, у клітинці інструмента — вага × доказ. Що яскравіша клітинка, то більша вага для поля такого типу. В одне число нічого не складається.",
+  "карти": {
+   "проблеми": "Проблеми",
+   "проблеми_під": "що показує поле",
+   "інструменти": "Рішення",
+   "інструменти_під": "чим працювати",
+   "скинути": "скинути",
+   "порожньо": "Виберіть проблему ліворуч або інструмент праворуч — друга карта підсвітить пару."
+  },
+  "таблиця": {
+   "заголовок": "Поля",
+   "підзаголовок": "рядок — поле · клітинка — одна проблема чи один інструмент",
+   "проблеми": "ПРОБЛЕМИ",
+   "проблеми_під": "вимір поля",
+   "інструменти": "ІНСТРУМЕНТИ",
+   "інструменти_під": "вага × доказ",
+   "скинути": "скинути всі фільтри",
+   "колонки": {
+    "група": "група",
+    "поле": "поле",
+    "масив": "масив",
+    "га": "га",
+    "паспорт": "паспорт",
+    "повних": "●"
+   },
+   "порожньо": "Під ці фільтри не потрапляє жодне поле. Послабте бігунок або скиньте фільтри.",
+   "показано": "показано {полів} · {га} га",
+   "за_колонкою": "колонка: {назва}",
+   "за_бігунком": "сортування за бігунком «{назва}», найсерйозніші вгорі",
+   "ґрунтовий_бігунок": "поля без аналізу сховано, бо ввімкнено ґрунтовий бігунок",
+   "без_ваги": "ознака є · вагу дасть обстеження"
+  },
+  "паспорт": {
+   "два_ґрунти": "2 ґрунти",
+   "за_масивом": "масив",
+   "не_виміряно": "не виміряно",
+   "кисле": "кисле",
+   "нейтральне": "нейтральне",
+   "підказка": "{тип} · {кислотність} · ЄКО {єко} · пісок {пісок} % · {текстура}"
+  },
+  "фільтри": {
+   "групи": "групи",
+   "масив": "масив",
+   "масив_усі": "усі масиви",
+   "тип": "тип поля",
+   "кислотність": "кислотність",
+   "лише_аналіз": "лише поля з аналізом ґрунту",
+   "показати": "показати",
+   "сили": "сили",
+   "бігунок_додати": "+ бігунок за проблемою",
+   "бігунок_прибрати": "прибрати бігунок",
+   "бігунок_нижче": "нижче — серйозніше",
+   "бігунок_полів": "{полів} у діапазоні",
+   "типи": {
+    "Л": "легке",
+    "С": "середнє",
+    "Б": "буферне",
+    "масив": "за масивом",
+    "нв": "не виміряно"
+   },
+   "кислотності": {
+    "СК": "сильнокисле",
+    "ПК": "помірно кисле",
+    "СлК": "слабокисле",
+    "Н": "нейтральне"
+   }
+  },
+  "легенда": {
+   "заголовок": "позначки",
+   "повна": "ознака є, вага 3",
+   "половина": "ознака є при вазі 2 або кандидат при вазі 3",
+   "кільце": "менша вага або кандидат",
+   "крапка": "слабка ознака",
+   "коло": "не виміряно — вагу дасть обстеження",
+   "квадрат": "рівень господарства",
+   "риска": "ознаки немає"
+  },
+  "господарський_рівень": {
+   "заголовок": "Рівень господарства",
+   "підзаголовок_короткий": "що однакове по господарству",
+   "підзаголовок": "Факт господарства і проблема поля — не те саме. Ознака, що є на дев'яти полях із десяти й більше, різниці між полями не пояснює: вона описує господарство. Такий факт стоїть тут карткою, а на полях — сірим квадратом без ваги. Але не кожен факт господарства перестає бути проблемою поля: тріазол тричі за сезон лишається проблемою з вагою за рівнем урожаю, бо віддача фунгіцидної програми на полях різна — і його картка тут стоїть саме як факт, а не замість проблеми.",
+   "порожньо": "Ознак рівня господарства не набралось."
+  },
+  "підвал": {
+   "джерела": "Критерії — зі screen_03.json і критерії.py · ваги — з params/priority_04.json, кожна з джерелом · межі груп — з groups.py, ті самі, що на екранах 1–3.",
+   "баланс": "Баланс живлення подано середнім за сезон журналу, кг/га: поле з шістьма сезонами й поле з двома порівнюються на одній мірі.",
+   "норм": "Норм внесення на цьому екрані немає."
+  },
+  "важелі": {
+   "усім": "вага {вага} для всіх типів",
+   "за_рівнем": "за рівнем поля:",
+   "поправки": "поправки культур:",
+   "господарство": "рівень господарства — ваги за типом поля немає"
+  }
+ }
+};
+</script>
+
+<section class="screen s04-wrap">
+  <header class="s04-hd"><h1 id="s04-h1"></h1><span class="s04-meta" id="s04-meta"></span></header>
+  <p class="s04-lead" id="s04-lead"></p>
+
+  <div class="s04-maps">
+    <div class="s04-card">
+      <div class="s04-ch"><h2 id="s04-hp"></h2><span class="s04-chsub" id="s04-hps"></span><button class="s04-reset" id="s04-resetP"></button></div>
+      <div id="s04-chipsP"></div>
+      <div class="s04-sel" id="s04-selP"></div>
+      <svg class="s04-map" id="s04-mapP" viewBox="0 0 620 404" role="img" aria-label="Карта проблем: поля на сітці рівень × стабільність"></svg>
+    </div>
+    <div class="s04-card">
+      <div class="s04-ch"><h2 id="s04-hi"></h2><span class="s04-chsub" id="s04-his"></span><button class="s04-reset" id="s04-resetI"></button></div>
+      <div id="s04-chipsI"></div>
+      <div class="s04-sel" id="s04-selI"></div>
+      <svg class="s04-map" id="s04-mapI" viewBox="0 0 620 404" role="img" aria-label="Карта рішень: поля на сітці рівень × стабільність"></svg>
+    </div>
+  </div>
+  <div class="s04-legend" id="s04-legend"></div>
+
+  <section class="s04-card s04-farm" id="s04-farm"></section>
+
+  <section class="s04-tcard">
+    <div class="s04-ch"><h2 id="s04-ht"></h2><span class="s04-chsub" id="s04-hts"></span><button class="s04-reset" id="s04-resetAll"></button></div>
+    <div class="s04-fbar" id="s04-fbar"></div>
+    <div class="s04-status" id="s04-status"></div>
+    <div class="s04-tscroll" id="s04-tscroll"><table class="s04-t" id="s04-tbl"></table></div>
+  </section>
+
+  <footer class="s04-foot" id="s04-foot"></footer>
+</section>
+
+<!-- ============================================================
+     БЛОК 5 · екран. Чисел немає — усе з D04.
+     ============================================================ -->
+<script data-screen="04">
+(function(){
+"use strict";
+const D = D04, T = D.тексти;
+const ФФ = window.FF;
+const ч = (v, d) => ФФ.число(v, d === undefined ? 1 : d);
+/* «105 полів»: число й іменник разом, щоб форма не писалась руками. */
+const пол = n => ФФ.число(n, 0) + " " + ФФ.поле(n);
+const ПЛОЩИНИ = D.площини.map(p => p.id);
+const ПР = {}; D.проблеми.forEach(p => ПР[p.id] = p);
+const ІН = {}; D.інструменти.forEach(t => ІН[t.id] = t);
+const ГРУПА = {}; D.групи.forEach(g => ГРУПА[g.код] = g);
+
+/* колір площини й групи — з токенів, не з власних значень */
+const КП = {"погода":"--pl-w","ґрунт":"--pl-s","технологія":"--pl-t"};
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+/* Прозорість заливки кружечка — токен екрана 2, не власне число. */
+const ЗАЛИВКА = parseFloat(tok("--lvl-fill")) || 0.42;
+const цвіт = pl => tok(КП[pl]) || tok("--ink2");
+const ЦГ = к => tok(ГРУПА[к].токен) || tok("--ink3");
+
+/* ── стан ─────────────────────────────────────────────────────────── */
+let вибір = {p:null, i:null, останній:null, f:null};
+let бігунки = [], провідний = null;
+let фільтр = {групи:{}, масив:"", типи:{}, кислотність:{}, лишеАналіз:false,
+              показП:true, показІ:true, площини:{"погода":1,"ґрунт":1,"технологія":1}};
+
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+                          .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const зн = (v,d) => v===null||v===undefined ? "" : ч(v,d===undefined?1:d);
+
+/* ── гліфи ────────────────────────────────────────────────────────── */
+function гліф(с, колір, r){
+  r = r || 10;
+  const c = r/2, rr = r*0.34;
+  if (с === "—") return '<svg class="s04-g" width="'+r+'" height="'+r+'" viewBox="0 0 '+r+' '+r+'" aria-hidden="true"><line x1="'+(c-rr)+'" y1="'+c+'" x2="'+(c+rr)+'" y2="'+c+'" stroke="'+колір+'" stroke-width="1.2"/></svg>';
+  if (с === "▪") return '<svg class="s04-g" width="'+r+'" height="'+r+'" viewBox="0 0 '+r+' '+r+'" aria-hidden="true"><rect x="'+(c-rr*0.8)+'" y="'+(c-rr*0.8)+'" width="'+(rr*1.6)+'" height="'+(rr*1.6)+'" fill="'+колір+'"/></svg>';
+  if (с === "·") return '<svg class="s04-g" width="'+r+'" height="'+r+'" viewBox="0 0 '+r+' '+r+'" aria-hidden="true"><circle cx="'+c+'" cy="'+c+'" r="'+(rr*0.35)+'" fill="'+колір+'"/></svg>';
+  if (с === "◌") return '<svg class="s04-g" width="'+r+'" height="'+r+'" viewBox="0 0 '+r+' '+r+'" aria-hidden="true"><circle cx="'+c+'" cy="'+c+'" r="'+rr+'" fill="none" stroke="'+колір+'" stroke-width="1" stroke-dasharray="1.6 1.4"/></svg>';
+  if (с === "○") return '<svg class="s04-g" width="'+r+'" height="'+r+'" viewBox="0 0 '+r+' '+r+'" aria-hidden="true"><circle cx="'+c+'" cy="'+c+'" r="'+rr+'" fill="none" stroke="'+колір+'" stroke-width="1.2"/></svg>';
+  if (с === "◐") return '<svg class="s04-g" width="'+r+'" height="'+r+'" viewBox="0 0 '+r+' '+r+'" aria-hidden="true"><circle cx="'+c+'" cy="'+c+'" r="'+rr+'" fill="none" stroke="'+колір+'" stroke-width="1.2"/><path d="M '+c+' '+(c-rr)+' A '+rr+' '+rr+' 0 0 1 '+c+' '+(c+rr)+' Z" fill="'+колір+'"/></svg>';
+  return '<svg class="s04-g" width="'+r+'" height="'+r+'" viewBox="0 0 '+r+' '+r+'" aria-hidden="true"><circle cx="'+c+'" cy="'+c+'" r="'+rr+'" fill="'+колір+'"/></svg>';
+}
+
+/* ── сітка 3×3 ────────────────────────────────────────────────────── */
+const ВБ = {w:620, h:404, l:44, r:12, t:12, b:30};
+const X = D.осі_межі ? D.осі_межі.x : [0.58,1.40];
+const Y = D.осі_межі ? D.осі_межі.y : [0.0,0.52];
+const sx = v => ВБ.l + (v-X[0])/(X[1]-X[0])*(ВБ.w-ВБ.l-ВБ.r);
+const sy = v => ВБ.t + (v-Y[0])/(Y[1]-Y[0])*(ВБ.h-ВБ.t-ВБ.b);
+
+/* Сітка повторює матрицю екрана 2 і живе за її законом: поле побудови
+   одного тону (--sunk), поділи --line2, підписи осей великими літерами
+   моноширинним у --amberd. Клітинки кольором ГРУПИ не заливаються — на
+   екрані 2 їх теж не заливають, а групу читають із кольору точки. Дві
+   мови фарбування на одну сітку зробили б звіт таким, що суперечить сам
+   собі. Підпис у кутку клітинки — код групи й кількість полів, як на
+   екрані 2 стоїть «полів · га». */
+function сітка(){
+  const мр = D.межі.рівень, мс = D.межі.стабільність;
+  const cx = [ВБ.l, sx(мр[0]), sx(мр[1]), ВБ.w-ВБ.r];
+  const cy = [ВБ.t, sy(мс[0]), sy(мс[1]), ВБ.h-ВБ.b];
+  let h = '<rect x="'+ВБ.l+'" y="'+ВБ.t+'" width="'+(ВБ.w-ВБ.l-ВБ.r)+'" height="'+
+          (ВБ.h-ВБ.t-ВБ.b)+'" fill="'+tok("--sunk")+'" stroke="'+tok("--line")+'"/>';
+  мр.forEach(v => h += '<line x1="'+sx(v).toFixed(1)+'" y1="'+ВБ.t+'" x2="'+sx(v).toFixed(1)+
+    '" y2="'+(ВБ.h-ВБ.b)+'" stroke="'+tok("--line2")+'" stroke-width="1"/>');
+  мс.forEach(v => h += '<line x1="'+ВБ.l+'" y1="'+sy(v).toFixed(1)+'" x2="'+(ВБ.w-ВБ.r)+
+    '" y2="'+sy(v).toFixed(1)+'" stroke="'+tok("--line2")+'" stroke-width="1"/>');
+  /* ПІДПИС ОСІ Y СТАВИТЬСЯ ОДНИМ СПОСОБОМ, А НЕ ДВОМА. Раніше вузол ніс і
+     x/y, і transform="translate(x,y)" — атрибути дублювались, перший
+     вигравав, а зсув накладався ще раз згори, і підпис опинявся посеред
+     поля побудови поверх точок. Тепер повернутий підпис має x=0 y=0, а
+     все положення задає єдиний transform. */
+  const гориз = (x,y,т) => '<text class="s04-ax" x="'+x+'" y="'+y+
+    '" text-anchor="middle" fill="'+tok("--amberd")+'" font-family="'+tok("--mono")+
+    '" font-size="9" letter-spacing=".07em">'+esc(т.toUpperCase())+'</text>';
+  const верт = (x,y,т) => '<text class="s04-ax" x="0" y="0" text-anchor="middle" fill="'+
+    tok("--amberd")+'" font-family="'+tok("--mono")+'" font-size="9" letter-spacing=".07em"'+
+    ' transform="translate('+x+','+y+') rotate(-90)">'+esc(т.toUpperCase())+'</text>';
+  D.осі.рівень.forEach((назва,i) =>
+    h += гориз(((cx[i]+cx[i+1])/2).toFixed(1), ВБ.t-4, назва));
+  D.осі.стабільність.forEach((назва,i) =>
+    h += верт(11, ((cy[i]+cy[i+1])/2).toFixed(1), назва));
+  /* Підпис клітинки стоїть ЗАВЖДИ у верхньому лівому куті: місце, що
+     залежить від даних, читач шукав би заново дев'ять разів. */
+  /* Під підпис лягає підкладка кольору тла — як на екрані 2: підпис може
+     накрити точку, і тоді читається ані підпис, ані точка. Точка лишається
+     на місці, підкладка лише прибирає з-під тексту те, що заважає. */
+  D.клітинки.forEach(k => {
+    const x = cx[k.рів]+7, y = cy[k.stab]+6;
+    const ш = Math.max(String(k.група).length*6.5, пол(k.полів).length*5.9) + 6;
+    h += '<rect x="'+(x-3)+'" y="'+y+'" width="'+ш.toFixed(1)+'" height="24" '+
+         'fill="'+tok("--ground")+'" opacity="0.82"/>'+
+         '<text x="'+x+'" y="'+(y+9)+'" font-family="'+tok("--mono")+
+         '" font-size="10" fill="'+ЦГ(k.група)+'">'+esc(k.група)+'</text>'+
+         '<text x="'+x+'" y="'+(y+20)+'" font-family="'+tok("--mono")+
+         '" font-size="9.5" fill="'+tok("--ink3")+'">'+пол(k.полів)+'</text>';
+  });
+  return h;
+}
+
+/* ── карта ────────────────────────────────────────────────────────── */
+const МАКС = {
+  проблем: Math.max.apply(null, D.поля.map(f => f.повних_проблем)),
+  інструментів: Math.max.apply(null, D.поля.map(f => f.повних_інструментів))};
+function карта(id, вид){
+  const el = document.getElementById(id);
+  const показані = new Set(D.поля.filter(проходить).map(f => f.id));
+  let h = сітка();
+  D.поля.forEach(function(f){
+    const x = sx(Math.min(Math.max(f.ix,X[0]),X[1])), y = sy(Math.min(Math.max(f.cv,Y[0]),Y[1]));
+    const тьмяно = показані.has(f.id) ? 1 : 0.22;
+    const обрано = (вид === "p" && вибір.p) || (вид === "i" && вибір.i);
+    const лічба = вид === "p" ? f.повних_проблем : f.повних_інструментів;
+    if (!обрано){
+      /* БЕЗ ВИБОРУ карта говорить двома каналами й жодного не витрачає
+         даремно: РОЗМІР — кількість ●, КОЛІР — група зі шкали екрана 2.
+         Закон кружечка той самий, що на екрані 2: заливка кольором на
+         --lvl-fill, обвідка тим самим кольором. Поле без жодного ● —
+         мала приглушена точка: воно теж на карті, але не кричить. */
+      const макс = вид === "p" ? МАКС.проблем : МАКС.інструментів;
+      const r = вибір.f === f.id ? 9.5
+              : лічба ? 3.4 + (макс ? 5.2 * лічба / макс : 0) : 2.2;
+      const к = ЦГ(f.група);
+      const тьм = лічба ? 1 : 0.45;
+      h += '<g class="s04-hit" data-f="'+esc(f.id)+'" opacity="'+(тьмяно*тьм)+'">'
+         + '<title>'+esc(f.id+" · "+f.масив+" · "+ч(f.ha,1)+" га · "+f.група+" · "+
+                        (вид==="p" ? пол(лічба)+" з ●" : "інструментів з ● "+лічба))+'</title>'
+         + '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(1)+
+           '" fill="'+к+'" fill-opacity="'+ЗАЛИВКА+'" stroke="'+к+'" stroke-width="1.1"/></g>';
+      return;
+    }
+    const pid = вибір.p, tid = вибір.i;
+    const с = вид === "p" ? f.проблеми[pid].символ : f.інструменти[tid].символ;
+    const колір = вид === "p" ? цвіт(ПР[pid].площина) : цвіт(ІН[tid].площина);
+    const r = вибір.f === f.id ? 15 : 10;
+    h += '<g class="s04-hit" data-f="'+esc(f.id)+'" opacity="'+тьмяно+'" transform="translate('+(x-r/2).toFixed(1)+','+(y-r/2).toFixed(1)+')">'
+       + '<title>'+esc(f.id+" · "+f.масив+" · "+ч(f.ha,1)+" га")+'</title>'
+       + гліф(с, колір, r) + '</g>';
+  });
+  el.innerHTML = h;
+  el.querySelectorAll(".s04-hit").forEach(n =>
+    n.addEventListener("click", () => обратиПоле(n.getAttribute("data-f"), true)));
+}
+
+/* ── чипи ─────────────────────────────────────────────────────────── */
+function лічбаП(pid){
+  const c = {"є":0,"кандидат":0,"не виміряно":0}; let га = 0;
+  D.поля.forEach(f => { const s = f.проблеми[pid];
+    if (c[s.стан] !== undefined) c[s.стан]++;
+    if (s.стан === "є") га += f.ha; });
+  return {c:c, га:га};
+}
+function лічбаІ(tid){
+  /* Інструмент рівня господарства не має ●: він стоїть сірим квадратом на
+     кожному полі, де доказ є. Лічити в ньому ● означало б завжди нуль —
+     саме так чип «чергування механізмів дії» і показував порожньо. */
+  let повних = 0;
+  D.поля.forEach(f => { const с = f.інструменти[tid].символ;
+    if (с === "●" || с === "▪") повних++; });
+  return повних;
+}
+function пов(pid){                       /* інструменти, що працюють із проблемою */
+  return D.інструменти.filter(t => t.важелі.indexOf(ПР[pid].важіль) >= 0 ||
+    (ПР[pid].також || []).some(l => t.важелі.indexOf(l) >= 0)).map(t => t.id);
+}
+function проблемиІнструмента(tid){
+  return D.проблеми.filter(p => ІН[tid].важелі.indexOf(p.важіль) >= 0 ||
+    (p.також || []).some(l => ІН[tid].важелі.indexOf(l) >= 0)).map(p => p.id);
+}
+function рядкиЧипів(вид){
+  let h = "";
+  ПЛОЩИНИ.forEach(pl => {
+    const пункти = (вид === "p" ? D.проблеми : D.інструменти).filter(x => x.площина === pl);
+    if (!пункти.length) return;
+    const опис = D.площини.find(x => x.id === pl);
+    h += '<div class="s04-row" style="--pc:'+цвіт(pl)+'"><div class="s04-pl"><i></i><span>'+
+         esc(опис.name)+'<small>'+esc(опис.sub)+'</small></span></div><div class="s04-rowchips">';
+    пункти.forEach(x => {
+      const обрано = вид === "p" ? вибір.p === x.id : вибір.i === x.id;
+      let звязок = "0";
+      if (вид === "i" && вибір.p && пов(вибір.p).indexOf(x.id) >= 0) звязок = "1";
+      if (вид === "p" && вибір.i && проблемиІнструмента(вибір.i).indexOf(x.id) >= 0) звязок = "1";
+      const n = вид === "p" ? лічбаП(x.id).c["є"] : лічбаІ(x.id);
+      h += '<button class="s04-chip" data-'+вид+'="'+esc(x.id)+'" data-linked="'+звязок+
+           '" aria-pressed="'+обрано+'">'+esc(x.назва)+' <b>'+n+'</b></button>';
+    });
+    h += "</div></div>";
+  });
+  return h;
+}
+
+/* ── підпис під картою ────────────────────────────────────────────── */
+function підписи(){
+  const p = document.getElementById("s04-selP"), i = document.getElementById("s04-selI");
+  if (!вибір.p && !вибір.i){ p.textContent = T.карти.порожньо; i.textContent = ""; return; }
+  if (вибір.p){
+    const s = лічбаП(вибір.p), pr = ПР[вибір.p];
+    p.innerHTML = "<b>" + esc(pr.назва) + "</b> · " + пол(s.c["є"]) + " · " + ч(s.га,1) +
+      " га<span class=\"s04-w\">кандидат " + s.c["кандидат"] + " · не виміряно " + s.c["не виміряно"] + "</span>";
+  } else p.textContent = T.карти.порожньо;
+  if (вибір.i){
+    const t = ІН[вибір.i];
+    /* Рядок ваг на КОЖЕН важіль колонки: колонка «сірка й магній» несе два
+       важелі з різними вагами, і показати один означало б збрехати про
+       другий. Вага без походження — прихований рейтинг, тому поруч стоять
+       і поправки культур, і джерело. */
+    i.innerHTML = "<b>" + esc(t.назва) + "</b> · " + пол(лічбаІ(вибір.i)) +
+      t.важелі.map(lid => '<span class="s04-w">' + рядокВаг(lid) + "</span>").join("");
+  } else i.textContent = "";
+}
+
+const ТИПИ_ВАГ = ["Л-к","Л-н","С-к","С-н","Б-к","Б-н"];
+function рядокВаг(lid){
+  const l = D.важелі[lid];
+  let ваги;
+  if (l.рівень_господарства && !l.ваги && l.усім === null)
+    ваги = T.важелі.господарство;
+  else if (l.усім !== null && l.усім !== undefined)
+    ваги = T.важелі.усім.replace("{вага}", l.усім);
+  else if (l.за_рівнем)
+    ваги = T.важелі.за_рівнем + " " +
+      ["Н","Ср","В"].map(k => k + " " + l.за_рівнем[k]).join(" · ");
+  else if (ТИПИ_ВАГ.every(k => l.ваги[k] === l.ваги["Л-к"]))
+    /* Шість однакових чисел — це одне рішення, а не шість. Вапнування має
+       вагу 3 на всіх типах саме тому, що кислотність уже стоїть доказом,
+       і розписувати її шістьма стовпцями означало б удавати різницю. */
+    ваги = T.важелі.усім.replace("{вага}", l.ваги["Л-к"]);
+  else
+    ваги = ТИПИ_ВАГ.map(k => k + " " + (l.ваги[k] ? l.ваги[k] : "—")).join(" · ");
+  const попр = l.поправки
+    ? " · " + T.важелі.поправки + " " +
+      Object.keys(l.поправки).map(k => k + " " + (l.поправки[k] > 0 ? "+" : "") +
+        l.поправки[k]).join(" · ")
+    : "";
+  return "<em>" + esc(l.назва) + "</em> · " + esc(ваги) + esc(попр) +
+         (l.джерело ? "<br>" + esc(l.джерело) : "");
+}
+
+/* ── легенда ──────────────────────────────────────────────────────── */
+function легенда(){
+  const L = T.легенда, к = tok("--ink2");
+  const пари = [["●",L.повна],["◐",L.половина],["○",L.кільце],["·",L.крапка],
+                ["◌",L.коло],["▪",L.квадрат],["—",L.риска]];
+  document.getElementById("s04-legend").innerHTML =
+    '<span class="s04-dim">'+esc(L.заголовок)+'</span>' +
+    пари.map(([с,т]) => '<span>'+гліф(с,к,11)+esc(т)+'</span>').join("");
+}
+
+/* ── рівень господарства ──────────────────────────────────────────── */
+function господарство(){
+  const g = D.господарський_рівень, рядки = g.рядки.filter(r => r.рівень === "господарство");
+  let h = '<div class="s04-ch"><h2>'+esc(g.заголовок)+'</h2>' +
+          '<span class="s04-chsub">'+esc(g.підзаголовок_короткий)+'</span></div>' +
+          '<p class="s04-chsub" style="margin:0 0 6px;max-width:100ch">'+esc(g.підзаголовок)+'</p>';
+  if (!рядки.length) return void (document.getElementById("s04-farm").innerHTML =
+    h + '<p class="s04-dim">'+esc(g.порожньо)+'</p>');
+  h += '<div class="s04-farmgrid">' + рядки.map(r =>
+    '<div class="s04-fc"><div class="v">'+r.є+' <small>з '+r.виміряно+'</small></div>' +
+    '<div class="k">'+esc(r.назва)+
+      (r.друге ? '<span class="s04-dim"> · '+esc(r.друге)+'</span>' : '') +
+      (r.одиниця ? '<span class="s04-dim"> · '+esc(r.одиниця)+'</span>' : '') +
+    '</div></div>'
+  ).join("") + "</div>";
+  document.getElementById("s04-farm").innerHTML = h;
+}
+
+/* ── фільтр рядків ────────────────────────────────────────────────── */
+const єЩось = o => Object.keys(o).some(k => o[k]);
+function ключТипу(f){
+  const п = f.паспорт;
+  if (п.тип_джерело === "вимір") return п.тип;
+  if (п.тип_джерело === "масив") return "масив";
+  return "нв";
+}
+/* Чотири градації лабораторії, а не дві. Поділ «кисле / нейтральне» —
+   це робоча межа ваг (5,75), і вона лишається в ній; фільтр же показує
+   те, що справді виміряно: СК · ПК · СлК · Н. Поле без аналізу, яке
+   успадкувало кислотність від масиву, точної градації не має — воно
+   в «не виміряно», бо вимірювання не було. */
+function ключКислотності(f){
+  const п = f.паспорт;
+  if (п.кислотність_джерело === "вимір" && п.кислотність) return п.кислотність;
+  return "нв";
+}
+const ґрунтовийБігунок = () => бігунки.some(s => ПР[s.pid].площина === "ґрунт");
+function проходить(f){
+  if (єЩось(фільтр.групи) && !фільтр.групи[f.група]) return false;
+  if (фільтр.масив && f.масив !== фільтр.масив) return false;
+  if (єЩось(фільтр.типи) && !фільтр.типи[ключТипу(f)]) return false;
+  if (єЩось(фільтр.кислотність) && !фільтр.кислотність[ключКислотності(f)]) return false;
+  if (фільтр.лишеАналіз && f.паспорт.тип_джерело !== "вимір") return false;
+  if (ґрунтовийБігунок() && f.паспорт.тип_джерело !== "вимір") return false;
+  for (const s of бігунки){
+    const v = f.проблеми[s.pid].зн;
+    if (v === null || v === undefined) return false;
+    const x = серйозність(s.pid, v);
+    if (x < s.lo - 1e-9 || x > s.hi + 1e-9) return false;
+  }
+  if (вибір.останній === "p" && вибір.p && !["є","кандидат"].includes(f.проблеми[вибір.p].стан)) return false;
+  if (вибір.останній === "i" && вибір.i && f.інструменти[вибір.i].символ === "—") return false;
+  return true;
+}
+function числоЗн(pid, v){
+  const q = ПР[pid].val;
+  if (typeof v === "number") return v;
+  if (q.kind === "ord") return Math.max(0, q.steps.indexOf(v));
+  if (typeof v === "boolean") return v ? 1 : 0;
+  return null;
+}
+function серйозність(pid, v){
+  const x = числоЗн(pid, v);
+  return ПР[pid].val.dir === "low" ? -x : x;
+}
+function сортувати(rows){
+  const ПОР = {}; D.порядок_груп.forEach((к,i) => ПОР[к] = i);
+  if (провідний) return rows.slice().sort((a,b) =>
+    серйозність(провідний, b.проблеми[провідний].зн) - серйозність(провідний, a.проблеми[провідний].зн));
+  return rows.slice().sort((a,b) =>
+    (ПОР[a.група]-ПОР[b.група]) || (b.повних_проблем-a.повних_проблем) || (b.ha-a.ha));
+}
+
+/* ── смуга фільтрів ───────────────────────────────────────────────── */
+function масиви(){
+  const m = {}; D.поля.forEach(f => m[f.масив] = 1);
+  return Object.keys(m).sort((a,b) => a.localeCompare(b,"uk"));
+}
+function межіБігунка(pid){
+  let lo = Infinity, hi = -Infinity, цілі = true;
+  D.поля.forEach(f => { const v = числоЗн(pid, f.проблеми[pid].зн);
+    if (v === null || v === undefined) return;
+    const s = ПР[pid].val.dir === "low" ? -v : v;
+    lo = Math.min(lo,s); hi = Math.max(hi,s);
+    if (Math.round(v) !== v) цілі = false; });
+  return {lo:lo, hi:hi, цілі:цілі};
+}
+function крок(pid, r){
+  const q = ПР[pid].val;
+  if (q.kind !== "num" || q.int || r.цілі) return 1;
+  return Math.pow(10, -(q.d || 0));
+}
+function смуга(){
+  const T4 = T.фільтри;
+  let h = '<div class="s04-frow"><span class="s04-fl">'+esc(T4.групи)+'</span><span class="s04-fgrp">';
+  D.групи.forEach(g => h += '<button class="s04-tg" data-g="'+esc(g.код)+'" aria-pressed="'+
+    (!!фільтр.групи[g.код])+'"><i style="background:'+ЦГ(g.код)+'"></i>'+esc(g.код)+'</button>');
+  h += '</span><span class="s04-fl">'+esc(T4.масив)+'</span><select class="s04-sel2" id="s04-massif"><option value="">'+
+       esc(T4.масив_усі)+'</option>' + масиви().map(m =>
+       '<option value="'+esc(m)+'"'+(фільтр.масив===m?" selected":"")+'>'+esc(m)+'</option>').join("") + '</select></div>';
+
+  h += '<div class="s04-frow"><span class="s04-fl">'+esc(T4.тип)+'</span><span class="s04-fgrp">';
+  [["Л",T4.типи["Л"]],["С",T4.типи["С"]],["Б",T4.типи["Б"]],["масив",T4.типи["масив"]],["нв",T4.типи["нв"]]]
+    .forEach(([k,n]) => h += '<button class="s04-tg" data-t="'+k+'" aria-pressed="'+(!!фільтр.типи[k])+'">'+esc(n)+'</button>');
+  h += '</span><span class="s04-fl">'+esc(T4.кислотність)+'</span><span class="s04-fgrp">';
+  [["СК",T4.кислотності["СК"]],["ПК",T4.кислотності["ПК"]],
+   ["СлК",T4.кислотності["СлК"]],["Н",T4.кислотності["Н"]],["нв",T4.типи["нв"]]]
+    .forEach(([k,n]) => h += '<button class="s04-tg" data-a="'+k+'" aria-pressed="'+(!!фільтр.кислотність[k])+'">'+esc(n)+'</button>');
+  h += '</span><label class="s04-chk"><input type="checkbox" id="s04-onlysoil"'+(фільтр.лишеАналіз?" checked":"")+'>'+esc(T4.лише_аналіз)+'</label></div>';
+
+  h += '<div class="s04-frow"><span class="s04-fl">'+esc(T4.показати)+'</span><span class="s04-fgrp">'+
+       '<button class="s04-tg" data-s="p" aria-pressed="'+фільтр.показП+'">'+esc(T.таблиця.проблеми)+'</button>'+
+       '<button class="s04-tg" data-s="i" aria-pressed="'+фільтр.показІ+'">'+esc(T.таблиця.інструменти)+'</button></span>'+
+       '<span class="s04-fl">'+esc(T4.сили)+'</span><span class="s04-fgrp">';
+  D.площини.forEach(pl => h += '<button class="s04-tg" data-pl="'+esc(pl.id)+'" aria-pressed="'+
+    (!!фільтр.площини[pl.id])+'"><i style="background:'+цвіт(pl.id)+'"></i>'+esc(pl.name)+'</button>');
+  h += '</span></div>';
+
+  const вільні = D.проблеми.filter(p => p.val && p.val.kind !== "none" &&
+                 !бігунки.some(s => s.pid === p.id));
+  h += '<div class="s04-frow"><span class="s04-fl">'+esc(T4.бігунок_додати)+'</span><select class="s04-sel2" id="s04-addsl"><option value="">—</option>'+
+       вільні.map(p => '<option value="'+esc(p.id)+'">'+esc(p.назва)+'</option>').join("") + '</select></div>';
+  h += '<div class="s04-sliders" id="s04-slist"></div>';
+  document.getElementById("s04-fbar").innerHTML = h;
+
+  const bar = document.getElementById("s04-fbar");
+  bar.querySelectorAll("[data-g]").forEach(b => b.onclick = () => {
+    const k = b.getAttribute("data-g"); фільтр.групи[k] = !фільтр.групи[k]; смуга(); все(); });
+  bar.querySelectorAll("[data-t]").forEach(b => b.onclick = () => {
+    const k = b.getAttribute("data-t"); фільтр.типи[k] = !фільтр.типи[k]; смуга(); все(); });
+  bar.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
+    const k = b.getAttribute("data-a"); фільтр.кислотність[k] = !фільтр.кислотність[k]; смуга(); все(); });
+  bar.querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
+    const k = b.getAttribute("data-s");
+    if (k === "p") фільтр.показП = !фільтр.показП; else фільтр.показІ = !фільтр.показІ;
+    смуга(); все(); });
+  bar.querySelectorAll("[data-pl]").forEach(b => b.onclick = () => {
+    const k = b.getAttribute("data-pl"); фільтр.площини[k] = !фільтр.площини[k]; смуга(); все(); });
+  document.getElementById("s04-massif").onchange = e => { фільтр.масив = e.target.value; все(); };
+  document.getElementById("s04-onlysoil").onchange = e => { фільтр.лишеАналіз = e.target.checked; все(); };
+  document.getElementById("s04-addsl").onchange = e => {
+    const pid = e.target.value; if (!pid) return;
+    const r = межіБігунка(pid);
+    бігунки.push({pid:pid, min:r.lo, max:r.hi, lo:r.lo, hi:r.hi, step:крок(pid,r)});
+    провідний = pid; смуга(); все(); };
+  малюватиБігунки();
+}
+function підписБігунка(s){
+  const q = ПР[s.pid].val;
+  const наЗн = x => q.dir === "low" ? -x : x;
+  const ф = v => q.kind === "ord" ? q.steps[Math.round(v)] : ч(v, q.d === undefined ? 1 : q.d);
+  const a = ф(наЗн(s.lo)), b = ф(наЗн(s.hi));
+  const n = D.поля.filter(f => {
+    const v = числоЗн(s.pid, f.проблеми[s.pid].зн);
+    if (v === null || v === undefined) return false;
+    const x = q.dir === "low" ? -v : v;
+    return x >= s.lo - 1e-9 && x <= s.hi + 1e-9; }).length;
+  return (q.dir === "low" ? b + " … " + a : a + " … " + b) +
+         "<small>" + T.фільтри.бігунок_полів.replace("{полів}", пол(n)) + "</small>";
+}
+function малюватиБігунки(){
+  const el = document.getElementById("s04-slist"); if (!el) return;
+  el.innerHTML = бігунки.map((s,idx) => {
+    const p = ПР[s.pid], q = p.val;
+    const поз = v => s.max === s.min ? 50 : 100*(v-s.min)/(s.max-s.min);
+    let мітки = "";
+    if (q.marks && D.шкали && D.шкали[q.marks])
+      D.шкали[q.marks].forEach(m => { const sv = q.dir==="low"?-m:m;
+        if (sv >= s.min && sv <= s.max)
+          мітки += '<span class="mk" style="left:'+поз(sv).toFixed(1)+'%">'+ч(m, q.d===undefined?1:q.d)+'</span>'; });
+    if (q.kind === "ord") q.steps.forEach((st,i) =>
+      мітки += '<span class="mk" style="left:'+поз(q.dir==="low"?-i:i).toFixed(1)+'%">'+esc(st)+'</span>');
+    const L = поз(s.lo), R = поз(s.hi);
+    return '<div class="s04-sl'+(провідний===s.pid?" s04-lead":"")+'">'+
+      '<div class="s04-sln">'+esc(p.назва)+'<small>'+esc(q.unit||"")+
+        (q.dir==="low"?" · "+T.фільтри.бігунок_нижче:"")+'</small></div>'+
+      '<div class="s04-dual"><div class="trk"></div><div class="rng" style="left:'+L.toFixed(1)+
+        '%;width:'+Math.max(0,R-L).toFixed(1)+'%"></div>'+
+      '<input type="range" data-si="'+idx+'" data-e="lo" min="'+s.min+'" max="'+s.max+'" step="'+s.step+'" value="'+s.lo+'" aria-label="'+esc(p.назва)+'">'+
+      '<input type="range" data-si="'+idx+'" data-e="hi" min="'+s.min+'" max="'+s.max+'" step="'+s.step+'" value="'+s.hi+'" aria-label="'+esc(p.назва)+'">'+мітки+'</div>'+
+      '<div class="s04-slv">'+підписБігунка(s)+'</div>'+
+      '<button class="s04-x" data-sx="'+idx+'" title="'+esc(T.фільтри.бігунок_прибрати)+'">×</button></div>';
+  }).join("");
+  el.querySelectorAll("input[type=range]").forEach(inp => inp.oninput = () => {
+    const idx = +inp.getAttribute("data-si"), s = бігунки[idx], v = +inp.value;
+    if (inp.getAttribute("data-e") === "lo"){ s.lo = Math.min(v, s.hi); inp.value = s.lo; }
+    else { s.hi = Math.max(v, s.lo); inp.value = s.hi; }
+    провідний = s.pid;
+    const рядок = inp.closest(".s04-sl");
+    рядок.querySelector(".rng").style.left = (s.max===s.min?50:100*(s.lo-s.min)/(s.max-s.min)).toFixed(1)+"%";
+    рядок.querySelector(".rng").style.width = Math.max(0,(s.max===s.min?0:100*(s.hi-s.lo)/(s.max-s.min))).toFixed(1)+"%";
+    рядок.querySelector(".s04-slv").innerHTML = підписБігунка(s);
+    карта("s04-mapP","p"); карта("s04-mapI","i"); таблиця();
+  });
+  el.querySelectorAll("[data-sx]").forEach(b => b.onclick = () => {
+    const s = бігунки.splice(+b.getAttribute("data-sx"),1)[0];
+    if (провідний === s.pid) провідний = бігунки.length ? бігунки[бігунки.length-1].pid : null;
+    смуга(); все(); });
+}
+
+/* ── таблиця ──────────────────────────────────────────────────────── */
+function колонки(){
+  const out = [];
+  if (фільтр.показП) ПЛОЩИНИ.forEach(pl => { if (!фільтр.площини[pl]) return;
+    D.проблеми.forEach(p => { if (p.площина === pl) out.push({k:"p", id:p.id, площина:pl}); }); });
+  if (фільтр.показІ) ПЛОЩИНИ.forEach(pl => { if (!фільтр.площини[pl]) return;
+    D.інструменти.forEach(t => { if (t.площина === pl) out.push({k:"i", id:t.id, площина:pl}); }); });
+  return out;
+}
+function фонКлітинки(в, стан, площина){
+  if (в === null || в === undefined || в === 0) return "";
+  let a = в >= 3 ? 0.30 : (в === 2 ? 0.15 : 0.06);
+  if (стан === "кандидат") a *= 0.6;
+  const c = цвіт(площина);
+  return "background:color-mix(in srgb, " + c + " " + Math.round(a*100) + "%, transparent)";
+}
+function значенняКлітинки(pid, v){
+  const q = ПР[pid].val;
+  if (v === null || v === undefined) return "";
+  if (q.kind === "ord") return String(v).slice(0,3);
+  if (typeof v === "boolean") return v ? "так" : "";
+  if (typeof v === "number") return ч(v, q.d === undefined ? 1 : q.d);
+  return String(v);
+}
+function клітинка(f, c){
+  let cls = "s04-c", стиль = "", всередині = "", підказка = "";
+  if (c.k === "p"){
+    const s = f.проблеми[c.id], p = ПР[c.id];
+    підказка = p.назва + " · " + s.стан + (s.чому ? " · " + s.чому : "") +
+      (s.рівень_господарства ? " · рівень господарства"
+        : (s.вага === null ? " · " + T.таблиця.без_ваги : " · вага " + s.вага));
+    /* ◌ живе лише в клітинці ІНСТРУМЕНТА, де означає «вагу дасть
+       обстеження». У клітинці проблеми воно зливалося з ○ «менша вага або
+       кандидат» — два різні стани виглядали однаково. Тут бліда крапка. */
+    if (s.стан === "не виміряно"){
+      cls += " s04-nm"; всередині = '<span style="opacity:.45">·</span>'; }
+    else if (s.вага === null && !s.рівень_господарства
+             && (s.стан === "є" || s.стан === "кандидат")){
+      /* Ознака на полі Є, а ваги ще немає: тип поля не виміряний. Гліф тут
+         не ставимо взагалі — ◌ «вагу дасть обстеження» є твердженням про
+         ВАГУ, і його місце в клітинці інструмента. Клітинка проблеми
+         показує вимір, і вимір тут якраз є.
+         ЧИСЛО ЗВИЧАЙНОЇ ЯСКРАВОСТІ, не бліде: блідим у цій таблиці
+         позначено «проблеми немає», і «чутливе» на полі без аналізу
+         читалося б як благополуччя. Рішення Власника 2026-09-21. */
+      cls += " s04-ознака-без-ваги";
+      всередині = "<span>" + esc(значенняКлітинки(c.id, s.зн)) + "</span>";
+    }
+    else if (s.символ !== "—"){
+      всередині = гліф(s.символ, s.рівень_господарства ? tok("--ink3") : цвіт(c.площина), 10) +
+                  "<span>" + esc(значенняКлітинки(c.id, s.зн)) + "</span>";
+      стиль = s.рівень_господарства ? "" : фонКлітинки(s.вага, s.стан, c.площина);
+    } else if (s.зн !== null && s.зн !== undefined){
+      всередині = '<span class="s04-dim">' + esc(значенняКлітинки(c.id, s.зн)) + "</span>";
+    }
+  } else {
+    const s = f.інструменти[c.id], t = ІН[c.id];
+    підказка = t.назва + (s.через ? " · через «" + ПР[s.через].назва + "»" : "") +
+      (s.вага === null || s.вага === undefined ? "" : " · вага " + s.вага) +
+      (s.сила ? " · сила " + ч(s.сила,1) : "");
+    if (s.символ === "—"){ cls += " s04-nm"; всередині = гліф("—", tok("--ink3"), 10); }
+    else {
+      всередині = гліф(s.символ, s.рівень_господарства ? tok("--ink3") : цвіт(c.площина), 10) +
+                  (s.сила ? "<span>" + ч(s.сила,1) + "</span>" : "");
+      стиль = s.рівень_господарства ? "" : фонКлітинки(s.вага, s.символ === "◐" ? "кандидат" : "є", c.площина);
+    }
+  }
+  return '<td class="'+cls+'" style="'+стиль+'" title="'+esc(підказка)+'"><div class="in">'+всередині+"</div></td>";
+}
+function паспортКлітинка(f){
+  const п = f.паспорт, T4 = T.паспорт;
+  if (п.тип_джерело === "вимір"){
+    let h = "<span>" + esc(п.тип + " · pH " + ч(п.pH,2)) + "</span>";
+    if (п.два_ґрунти){
+      const частки = Object.keys(п.частки).map(k => k + " " + Math.round(п.частки[k]*100) + " %").join(" · ");
+      h += '<span class="s04-tag" title="'+esc(частки)+'">'+esc(T4.два_ґрунти)+"</span>";
+    }
+    return h;
+  }
+  if (п.тип_джерело === "масив" || п.кислотність_джерело === "масив"){
+    const кис = п.кисле === true ? T4.кисле : (п.кисле === false ? T4.нейтральне : "");
+    return '<span class="s04-dim">' + esc([п.тип, кис].filter(Boolean).join(" · ")) +
+           '</span><span class="s04-tag">' + esc(T4.за_масивом) + "</span>";
+  }
+  return '<span class="s04-dim">' + esc(T4.не_виміряно) + "</span>";
+}
+function таблиця(){
+  const cols = колонки(), rows = сортувати(D.поля.filter(проходить));
+  const К = T.таблиця.колонки;
+  const nP = cols.filter(c => c.k === "p").length, nI = cols.length - nP;
+  let h = "<thead><tr>";
+  [К.група,К.поле,К.масив,К.га,К.паспорт,К.повних].forEach((n,i) =>
+    h += '<th rowspan="3" class="s04-fx c'+i+'">'+esc(n)+"</th>");
+  if (nP) h += '<th colspan="'+nP+'" class="s04-big">'+esc(T.таблиця.проблеми)+
+               ' <span class="s04-dim" style="font-weight:400">'+esc(T.таблиця.проблеми_під)+"</span></th>";
+  if (nI) h += '<th colspan="'+nI+'" class="s04-big" style="border-left:2px solid var(--line2)">'+
+               esc(T.таблиця.інструменти)+' <span class="s04-dim" style="font-weight:400">'+
+               esc(T.таблиця.інструменти_під)+"</span></th>";
+  h += "</tr><tr>";
+  let попер = null;
+  cols.forEach((c,i) => {
+    const key = c.k + c.площина; if (key === попер) return; попер = key;
+    const n = cols.filter(x => x.k + x.площина === key).length;
+    const назва = D.площини.find(x => x.id === c.площина).name;
+    h += '<th colspan="'+n+'" class="s04-plh" style="--pc:'+цвіт(c.площина)+
+         (c.k === "i" && (i === 0 || cols[i-1].k === "p") ? ";border-left:2px solid var(--line2)" : "") +
+         '">'+esc(назва)+"</th>";
+  });
+  h += "</tr><tr>";
+  cols.forEach((c,i) => {
+    const коротке = c.k === "p" ? (ПР[c.id].val.col || ПР[c.id].назва) : ІН[c.id].колонка;
+    const повне = c.k === "p" ? ПР[c.id].назва : ІН[c.id].назва;
+    let n = 0, фарм = false;
+    rows.forEach(f => { const s = c.k === "p" ? f.проблеми[c.id] : f.інструменти[c.id];
+      if (s.символ === "●") n++;
+      if (s.рівень_господарства && s.символ === "▪"){ фарм = true; n++; } });
+    const тиснуто = (c.k === "p" && вибір.останній === "p" && вибір.p === c.id) ||
+                    (c.k === "i" && вибір.останній === "i" && вибір.i === c.id);
+    h += '<th class="s04-col"'+(c.k === "i" && (i === 0 || cols[i-1].k === "p")
+          ? ' style="border-left:2px solid var(--line2)"' : "")+
+         '><button data-hk="'+c.k+'" data-hid="'+esc(c.id)+'" aria-pressed="'+тиснуто+'" title="'+esc(повне)+
+         '">'+esc(коротке)+'<span class="ct">'+(фарм?"▪ ":"● ")+n+"</span></button></th>";
+  });
+  h += "</tr></thead><tbody>";
+  if (!rows.length)
+    h += '<tr><td colspan="'+(6+cols.length)+'" class="s04-empty-t" style="text-align:left">'+
+         esc(T.таблиця.порожньо)+"</td></tr>";
+  rows.forEach(f => {
+    h += '<tr tabindex="0" data-f="'+esc(f.id)+'"'+(вибір.f === f.id ? ' class="s04-on"' : "")+">"+
+      '<td class="s04-fx c0"><span class="s04-gc"><i style="background:'+ЦГ(f.група)+'"></i>'+esc(f.група)+"</span></td>"+
+      '<td class="s04-fx c1 s04-num">'+esc(f.id)+'</td><td class="s04-fx c2">'+esc(f.масив)+"</td>"+
+      '<td class="s04-fx c3 s04-num">'+ч(f.ha,1)+'</td><td class="s04-fx c4">'+паспортКлітинка(f)+"</td>"+
+      '<td class="s04-fx c5 s04-num">'+f.повних_проблем+"</td>";
+    cols.forEach((c,i) => { let td = клітинка(f,c);
+      if (c.k === "i" && (i === 0 || cols[i-1].k === "p")) td = td.replace('class="s04-c','class="s04-psep s04-c');
+      h += td; });
+    h += "</tr>";
+  });
+  h += "</tbody>";
+  document.getElementById("s04-tbl").innerHTML = h;
+
+  let га = 0; rows.forEach(f => га += f.ha);
+  га = Math.round(га * 10) / 10;
+  let ст = T.таблиця.показано
+    .replace("{полів}", '<b class="s04-num">'+пол(rows.length)+"</b>")
+    .replace("{га}", '<span class="s04-num">'+ч(га,1)+"</span>");
+  if (вибір.останній) ст += " · " + T.таблиця.за_колонкою.replace("{назва}",
+    "<b>"+esc(вибір.останній === "p" ? ПР[вибір.p].назва : ІН[вибір.i].назва)+"</b>");
+  if (провідний && !вибір.останній) ст += " · " + T.таблиця.за_бігунком.replace("{назва}", esc(ПР[провідний].назва));
+  if (ґрунтовийБігунок() && !фільтр.лишеАналіз) ст += " · " + T.таблиця.ґрунтовий_бігунок;
+  document.getElementById("s04-status").innerHTML = ст;
+
+  document.querySelectorAll("#s04-tbl thead button[data-hk]").forEach(b => b.onclick = () => {
+    if (b.getAttribute("data-hk") === "p") обратиП(b.getAttribute("data-hid"));
+    else обратиІ(b.getAttribute("data-hid")); });
+  document.querySelectorAll("#s04-tbl tbody tr[data-f]").forEach(tr => {
+    tr.onclick = () => обратиПоле(tr.getAttribute("data-f"), false);
+    tr.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault();
+      обратиПоле(tr.getAttribute("data-f"), false); } }; });
+}
+
+/* ── вибір ────────────────────────────────────────────────────────── */
+function звязатиЧипи(root){
+  root.querySelectorAll("[data-p]").forEach(b => b.onclick = () => обратиП(b.getAttribute("data-p")));
+  root.querySelectorAll("[data-i]").forEach(b => b.onclick = () => обратиІ(b.getAttribute("data-i")));
+}
+function обратиП(id){
+  if (вибір.p === id && вибір.останній === "p"){ вибір.p = null; вибір.останній = null; все(); return; }
+  вибір.p = id; вибір.останній = "p";
+  const пари = пов(id); вибір.i = пари.length ? пари[0] : null;
+  все();
+}
+function обратиІ(id){
+  if (вибір.i === id && вибір.останній === "i"){ вибір.i = null; вибір.останній = null; все(); return; }
+  вибір.i = id; вибір.останній = "i";
+  const пари = проблемиІнструмента(id);
+  if (пари.length){
+    let найкраще = пари[0], n = -1;
+    пари.forEach(pid => { const k = лічбаП(pid).c["є"]; if (k > n){ n = k; найкраще = pid; } });
+    вибір.p = найкраще;
+  }
+  все();
+}
+function обратиПоле(id, гортати){
+  вибір.f = вибір.f === id ? null : id;
+  карта("s04-mapP","p"); карта("s04-mapI","i"); таблиця();
+  if (гортати && вибір.f){
+    const tr = document.querySelector('#s04-tbl tbody tr[data-f="'+вибір.f+'"]');
+    if (tr) tr.scrollIntoView({block:"center", behavior:"smooth"});
+  }
+}
+function все(){
+  document.getElementById("s04-chipsP").innerHTML = рядкиЧипів("p");
+  document.getElementById("s04-chipsI").innerHTML = рядкиЧипів("i");
+  звязатиЧипи(document.getElementById("s04-chipsP"));
+  звязатиЧипи(document.getElementById("s04-chipsI"));
+  підписи(); господарство();
+  карта("s04-mapP","p"); карта("s04-mapI","i"); таблиця(); малюватиБігунки();
+}
+
+/* ── старт ────────────────────────────────────────────────────────── */
+document.getElementById("s04-h1").textContent = T.заголовок;
+document.getElementById("s04-meta").innerHTML = T.мета
+  .replace("{полів}", "<b>"+пол(D.мета.полів)+"</b>")
+  .replace("{га}", "<b>"+ч(D.мета.га,1)+"</b>")
+  .replace("{аналіз}", "<b>"+D.мета.з_аналізом+"</b>");
+document.getElementById("s04-lead").textContent = T.лід;
+document.getElementById("s04-hp").textContent = T.карти.проблеми;
+document.getElementById("s04-hps").textContent = T.карти.проблеми_під;
+document.getElementById("s04-hi").textContent = T.карти.інструменти;
+document.getElementById("s04-his").textContent = T.карти.інструменти_під;
+document.getElementById("s04-ht").textContent = T.таблиця.заголовок;
+document.getElementById("s04-hts").textContent = T.таблиця.підзаголовок;
+document.getElementById("s04-resetP").textContent = T.карти.скинути;
+document.getElementById("s04-resetI").textContent = T.карти.скинути;
+document.getElementById("s04-resetAll").textContent = T.таблиця.скинути;
+document.getElementById("s04-foot").innerHTML =
+  "<p>" + esc(T.підвал.джерела) + "</p><p>" + esc(T.підвал.баланс) + "</p><p>" + esc(T.підвал.норм) + "</p>";
+document.getElementById("s04-resetP").onclick = () => {
+  вибір.p = null; if (вибір.останній === "p") вибір.останній = null; все(); };
+document.getElementById("s04-resetI").onclick = () => {
+  вибір.i = null; if (вибір.останній === "i") вибір.останній = null; все(); };
+document.getElementById("s04-resetAll").onclick = () => {
+  вибір = {p:null,i:null,останній:null,f:null}; бігунки = []; провідний = null;
+  фільтр = {групи:{},масив:"",типи:{},кислотність:{},лишеАналіз:false,
+            показП:true,показІ:true,площини:{"погода":1,"ґрунт":1,"технологія":1}};
+  смуга(); все(); };
+
+легенда(); смуга(); все();
+
+/* Прапорець готовності для знімків: сторінка домалювала й дочекалась шрифту.
+   Без нього знімок ловить розкладку на системному шрифті. */
+if (document.fonts && document.fonts.ready)
+  document.fonts.ready.then(() => document.body.setAttribute("data-gotovo", "1"));
+else document.body.setAttribute("data-gotovo", "1");
+window.S04 = {D:D, проходить:проходить, обратиП:обратиП, обратиІ:обратиІ,
+              обратиПоле:обратиПоле, бігунки:() => бігунки, фільтр:() => фільтр,
+              додатиБігунок:pid => { const r = межіБігунка(pid);
+                бігунки.push({pid:pid,min:r.lo,max:r.hi,lo:r.lo,hi:r.hi,step:крок(pid,r)});
+                провідний = pid; смуга(); все(); },
+              межіБігунка:межіБігунка, серйозність:серйозність,
+              лишеБезАналізу: () => { фільтр.типи = {"нв":1}; смуга(); все(); }};
+})();
+</script>
+</body>
+</html>

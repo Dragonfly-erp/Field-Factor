@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Екран 02 · Рейтинг і стабільність полів</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- ============================================================
+     БЛОК 1 · data-tokens
+     Побайтово однаковий в УСІХ екранах. Джерело — report/tokens.css,
+     синхронізує report/токени.py. Руками не правиться.
+     ============================================================ -->
+<style data-tokens>
+/* tokens.css — ЄДИНЕ джерело токенів звіту АІК.
+   Цей файл і блок <style data-tokens> у кожному екрані — одне й те саме.
+   Екран про тему не знає: він знає лише токени. Перемикач теми живе
+   в обгортці автономного перегляду й у збірнику, не в самому екрані.
+
+   Три речі, які тут не можна зламати:
+   1) @media (prefers-color-scheme:light) стоїть із селектором
+      :root:not([data-theme="dark"]) — щоб явний вибір теми мав
+      пріоритет над системним;
+   2) окремий блок :root[data-theme="light"] з тими самими значеннями —
+      для примусового перемикання;
+   3) color-scheme перевизначається всередині КОЖНОГО набору, інакше
+      браузер намалює скролбари й поля вводу від іншої теми.
+*/
+:root{
+ --ink:#E8E9EA; --ink2:#9BA1A6; --ink3:#6B7176;
+ --ground:#1A1D1F; --panel:#212528; --sunk:rgba(0,0,0,.18);
+ --line:#32373B; --line2:#454B50;
+ --amber:#D9A441; --amberd:#8A6B2C; --amber-soft:rgba(П110,164,65,.07);
+ --lo:#B4442E; --mid:#C98A32; --hi:#3A5F48;
+ --lo-soft:rgba(180,68,46,.05); --mid-soft:rgba(201,138,50,.05); --hi-soft:rgba(58,95,72,.07);
+ --sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+ --mono:"IBM Plex Mono",ui-monospace,monospace;
+ --maxw:1320px;
+ /* шкала рівня, шість кроків. Спільна для стовпчиків, матриці й
+    карти. Світлий набір — не той самий колір «як є»: на кремовому
+    тлі темні значення не тримають 3:1 за WCAG 1.4.11. */
+ --lvl0:#9B624E; --lvl1:#9B7752; --lvl2:#9C8E54; --lvl3:#93A65B; --lvl4:#7EC168; --lvl5:#79D598;
+ /* три сили екранів 3–4: погода · ґрунт · технологія.
+    Категорійні, не шкала: порядок між ними не читається як більше-менше. */
+ --pl-w:#7FA0C0; --pl-s:#B39A74; --pl-t:#A193CC;
+ --lvl-fill:.42;
+ color-scheme:dark;
+}
+@media (prefers-color-scheme:light){
+ :root:not([data-theme="dark"]){
+  --ink:#1D2124; --ink2:#555D63; --ink3:#868E94;
+  --ground:#F6F3ED; --panel:#FFFDF9; --sunk:rgba(0,0,0,.035);
+  --line:#E2DCD2; --line2:#CFC7BA;
+  --amber:#9A6B12; --amberd:#B8913C; --amber-soft:rgba(П078,П037,18,.07);
+  --lo:#9B3826; --mid:#9A6B12; --hi:#2F5240;
+  --lo-soft:rgba(155,56,38,.04); --mid-soft:rgba(П078,П037,18,.045); --hi-soft:rgba(47,82,64,.055);
+  --lvl0:#A87D6E; --lvl1:#987655; --lvl2:#837332; --lvl3:#5D7415; --lvl4:#2D7515; --lvl5:#09702B;
+  --pl-w:#3E6B96; --pl-s:#7A6238; --pl-t:#5E4E96;
+  --lvl-fill:.62;
+  color-scheme:light;
+ }
+}
+:root[data-theme="light"]{
+ --ink:#1D2124; --ink2:#555D63; --ink3:#868E94;
+ --ground:#F6F3ED; --panel:#FFFDF9; --sunk:rgba(0,0,0,.035);
+ --line:#E2DCD2; --line2:#CFC7BA;
+ --amber:#9A6B12; --amberd:#B8913C; --amber-soft:rgba(П078,П037,18,.07);
+ --lo:#9B3826; --mid:#9A6B12; --hi:#2F5240;
+ --lo-soft:rgba(155,56,38,.04); --mid-soft:rgba(П078,П037,18,.045); --hi-soft:rgba(47,82,64,.055);
+  --lvl0:#A87D6E; --lvl1:#987655; --lvl2:#837332; --lvl3:#5D7415; --lvl4:#2D7515; --lvl5:#09702B;
+  --pl-w:#3E6B96; --pl-s:#7A6238; --pl-t:#5E4E96;
+ --lvl-fill:.62;
+ color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+ font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;
+ padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+/* --- спільні компонентні класи звіту --- */
+.screen{max-width:var(--maxw);margin:0 auto;border:1px solid var(--line);background:var(--panel);
+ border-radius:3px;padding:20px}
+.sh{display:flex;gap:11px;align-items:flex-start;margin-bottom:6px}
+.badge{flex:none;font-family:var(--mono);font-size:11px;line-height:1.75;padding:0 7px;
+ border:1px solid var(--line2);border-radius:2px;color:var(--ink2)}
+.q{margin:0;font-size:18px;font-weight:500;letter-spacing:-.01em}
+.a{margin:3px 0 13px;color:var(--ink2);font-size:14px;max-width:66ch}
+.scopes{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.sc{font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;padding:2px 8px;
+ border-radius:2px;border:1px solid;background:var(--sunk)}
+.sc.farm{border-color:var(--line2);color:var(--ink2)}
+.sc.deep{border-color:var(--amberd);color:var(--amber)}
+.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);margin-bottom:16px}
+@media(min-width:640px){.nums{grid-template-columns:repeat(4,1fr)}}
+.num{background:var(--panel);padding:14px 13px}
+.num .v{font-family:var(--mono);font-size:23px;line-height:1.15;color:var(--ink)}
+.num .v.hi{color:var(--amber)}
+.num .k{font-size:12px;color:var(--ink2);margin-top:3px}
+.src{font-family:var(--mono);font-size:11px;color:var(--ink3);margin:14px 0 0}
+.src b{color:var(--ink2);font-weight:400}
+.take{margin:14px 0 0;padding:12px 14px;border-left:2px solid var(--amberd);background:var(--amber-soft)}
+.take p{margin:0;font-size:12.5px;color:var(--ink2)}
+.take ul{margin:6px 0 0;padding-left:17px;font-size:12.5px;color:var(--ink3)}
+.take li{margin:3px 0}
+/* --- каркас сторінки звіту: спільний для всіх екранів, не для одного --- */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:30px 28px 60px}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;
+ border-bottom:1px solid var(--line);padding-bottom:14px}
+.hd h1{margin:0;font-size:25px;font-weight:600;letter-spacing:-.015em}
+/* .meta, а не .sc: .sc вище — це жетони області, і два сенси на одне імʼя
+   вже коштували нам амброї рамки на екрані 1 */
+.hd .meta{font-family:var(--mono);font-size:11.5px;color:var(--ink3);
+ text-align:right;line-height:1.85}
+.hd .meta b{color:var(--amber);font-weight:500}
+.lead{color:var(--ink2);font-size:14.5px;max-width:90ch;margin:15px 0 0}
+.sec{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+.sec h2{margin:0 0 2px;font-size:12px;font-family:var(--mono);letter-spacing:.08em;
+ color:var(--ink2);font-weight:500}
+.sec .cap{color:var(--ink3);font-size:12px;margin-bottom:12px}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<!-- ============================================================
+     БЛОК 2 · data-shared
+     Побайтово однаковий в УСІХ екранах. Джерело — report/shared.js.
+     ============================================================ -->
+<script data-shared>
+/* shared.js — ЄДИНЕ джерело спільних помічників звіту АІК.
+   Цей файл і блок <script data-shared> у кожному екрані — одне й те саме,
+   рівно як tokens.css і <style data-tokens>. */
+window.FF = (function(){
+ /* Вузький нерозривний пробіл U+202F. Звичайний пробіл у моноширинному
+    шрифті займає повну ширину знака, і «6 435» розривається навпіл. */
+ var ТОНКИЙ = '\u202F';
+ function число(x, знаків){
+  var n = (знаків === undefined) ? 3 : знаків;
+  var s = Math.abs(x).toFixed(n);
+  var ч = s.split('.');
+  ч[0] = ч[0].replace(/\B(?=(\d{3})+(?!\d))/g, ТОНКИЙ);
+  return (x < 0 ? '−' : '') + ч.join(',');
+ }
+ /* Українські форми. 1 поле · 2-4 поля · 5 і більше полів;
+    11-14 — завжди множина, попри те, що закінчуються на 1-4. */
+ function форма(n, одна, дві, багато){
+  var a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return багато;
+  if (b > 1 && b < 5) return дві;
+  if (b === 1) return одна;
+  return багато;
+ }
+ /* Дієслово при числі: одне поле НЕ ОКУПАЄТЬСЯ, два і більше НЕ ОКУПАЮТЬСЯ.
+    Однина тільки при числах, що закінчуються на 1, крім 11. */
+ function дієслово(n, одн, мн){
+  var a = Math.abs(n) % 100, b = a % 10;
+  return (b === 1 && a !== 11) ? одн : мн;
+ }
+ return {
+  тонкий: ТОНКИЙ,
+  дієслово: дієслово,
+  окупається: function(n){ return дієслово(n, 'не окупається', 'не окупаються'); },
+  число: число,
+  ціле: function(x){ return число(x, 0); },
+  поле: function(n){ return форма(n, 'поле', 'поля', 'полів'); },
+  гектар: function(n){ return форма(n, 'гектар', 'гектари', 'гектарів'); },
+  сезон: function(n){ return форма(n, 'сезон', 'сезони', 'сезонів'); },
+  рік: function(n){ return форма(n, 'рік', 'роки', 'років'); },
+  полеРік: function(n){ return форма(n, 'поле-рік', 'поле-роки', 'поле-років'); }
+ };
+})();
+</script>
+
+<!-- ============================================================
+     БЛОК 3 · стилі цього екрана. Усе під префіксом s02-.
+     Каркас (.wrap .hd .lead .sec) живе в токенах: він спільний для
+     звіту, а не для екрана.
+     ============================================================ -->
+<style data-screen="02">
+.s02-pw{position:relative}
+.s02-pop{position:absolute;z-index:30;background:var(--ground);border:1px solid var(--line2);
+ padding:10px 12px;width:270px;display:none;pointer-events:none}
+.s02-pop.on{display:block}
+.s02-pop .s02-ph{font-family:var(--mono);font-size:10px;color:var(--amber);
+ letter-spacing:.06em;margin-bottom:6px}
+.s02-pop .s02-pr{display:flex;justify-content:space-between;font-family:var(--mono);
+ font-size:11px;color:var(--ink2);padding:1px 0}
+.s02-pop .s02-pr span.s02-px{color:var(--ink3)}
+.s02-pop .s02-pr.s02-no{color:var(--lo)}
+.s02-note{font-family:var(--mono);font-size:10.5px;color:var(--ink3);margin-top:10px;line-height:1.6}
+.s02-seg{cursor:pointer}
+.s02-seg:hover rect,.s02-seg:hover circle{stroke:var(--ink);stroke-width:1.4}
+.s02-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.s02-tg{display:flex;gap:0;flex:none}
+.s02-tg button{font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;
+ padding:3px 11px;border:1px solid var(--line2);color:var(--ink3);background:var(--sunk)}
+.s02-tg button+button{border-left:none}
+.s02-tg button[aria-pressed="true"]{color:var(--amber);border-color:var(--amberd);
+ background:var(--amber-soft)}
+.s02-sum{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.s02-legend{display:grid;grid-template-columns:1fr;gap:18px;margin-bottom:14px}
+@media(min-width:900px){.s02-legend{grid-template-columns:repeat(3,1fr)}}
+.s02-lgh{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+ color:var(--amber);margin-bottom:7px}
+.s02-lgp{color:var(--ink3);letter-spacing:0}
+.s02-lgr{display:grid;grid-template-columns:132px 1fr;gap:9px;padding:3px 0;
+ font-size:12px;line-height:1.45}
+.s02-lgt{font-family:var(--mono);font-size:11px;color:var(--ink)}
+.s02-lgd{color:var(--ink3)}
+.s02-lgnote{font-size:11.5px;color:var(--ink3);margin-bottom:20px}
+.s02-sh2{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.s02-sh{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;
+ text-transform:uppercase;color:var(--ink3);margin-bottom:10px}
+.s02-srow{display:grid;grid-template-columns:1fr 90px 110px;gap:10px;
+ align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+.s02-st{font-size:13px;color:var(--ink)}
+.s02-sp{font-size:12px;color:var(--ink3);margin-top:3px;line-height:1.45}
+.s02-sn{font-family:var(--mono);font-size:12.5px;color:var(--ink);text-align:right;
+ white-space:nowrap}
+.s02-out{margin-top:13px;padding:11px 14px;border-left:2px solid var(--amberd);
+ background:var(--amber-soft);font-size:13px;color:var(--ink2);line-height:1.5}
+.s02-zone{fill:none;stroke:var(--amberd);stroke-width:1.1}
+.s02-zlab{font-family:var(--mono);font-size:9.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+ <div class="hd">
+  <h1>Рейтинг і стабільність полів</h1>
+  <div class="meta" id="s02-scope"></div>
+ </div>
+ <p class="lead">Екран 1 показав, скільки коштує різниця між полями, і не назвав жодного.
+  Тут поля названі. Рівень — середній індекс поля за його сезони; стабільність — наскільки
+  цей рівень тримається з року в рік. Це дві різні речі, і поле може бути сильним та
+  ненадійним водночас.</p>
+
+ <!-- ── РЕЙТИНГ ────────────────────────────────────────────────────────── -->
+ <div class="sec">
+  <h2>РЕЙТИНГ · ШІСТЬ СМУГ ЗА РІВНЕМ, ТРИ ПІДГРУПИ ЗА СТАБІЛЬНІСТЮ</h2>
+  <div class="cap">висота стовпчика — площа полів смуги · колір — рівень · насиченість
+   і штриховка — стабільність · наведення розкриває склад</div>
+  <div class="s02-pw"><svg id="s02-rank" viewBox="0 0 1264 340" style="width:100%;height:auto"></svg>
+   <div class="s02-pop" id="s02-p1"></div></div>
+  <div class="s02-note" id="s02-cvnote"></div>
+ </div>
+
+ <!-- ── МАТРИЦЯ ────────────────────────────────────────────────────────── -->
+ <div class="sec">
+  <div class="s02-head">
+   <div>
+    <h2>РІВЕНЬ × СТАБІЛЬНІСТЬ · ДЕВʼЯТЬ ГРУП</h2>
+    <div class="cap" id="s02-mxcap"></div>
+   </div>
+   <div class="s02-tg" role="group" aria-label="показ агрохімічного обстеження">
+    <button type="button" id="s02-tg-all" aria-pressed="true">усі поля</button>
+    <button type="button" id="s02-tg-an" aria-pressed="false">з агрохімічним обстеженням</button>
+   </div>
+  </div>
+  <div class="s02-pw"><svg id="s02-mx" viewBox="0 0 1264 820" style="width:100%;height:auto"></svg>
+   <div class="s02-pop" id="s02-p2"></div></div>
+  <div class="s02-note" id="s02-mxleg"></div>
+  <div class="s02-sum" id="s02-sum"></div>
+ </div>
+
+ <!-- ── КАРТА ──────────────────────────────────────────────────────────── -->
+ <div class="sec">
+  <h2>ДЕ ЦІ ПОЛЯ СТОЯТЬ · ПО НАСЕЛЕНИХ ПУНКТАХ</h2>
+  <div class="cap">одна точка — одне поле, ті самі 105 · колір, насиченість і кільце
+   означають те саме, що в матриці · підписано село, номер поля — при наведенні</div>
+  <div class="s02-pw"><svg id="s02-map" viewBox="0 0 1264 560" style="width:100%;height:auto"></svg>
+   <div class="s02-pop" id="s02-p3"></div></div>
+  <div class="s02-note" id="s02-mapnote"></div>
+ </div>
+
+ <p class="src">джерело: <b>index_field · fields_all · index · prices</b></p>
+</div>
+
+<script data-screen="02">
+/* ДАНІ ТУТ — ЗНЕОСОБЛЕНИЙ ЗРАЗОК, А НЕ ПОВНИЙ НАБІР.
+   З кожного довгого переліку лишено по два елементи; коди полів
+   і назви населених пунктів замінені на П001… і МАСИВ_1…
+   у ВСЬОМУ файлі, разом із докрядками коду.
+   Робочий файл із повними даними: робота/_АІК_звіт/report/screens/02-reytyng-stabilnist.html
+   Дані туди вшиває pipeline/inline_data.py зі screen_02.json. */
+const D02 = {
+ "екран": "02",
+ "назва": "Рейтинг і стабільність полів",
+ "джерело": "C:\\WORK D\\FieldFactor\\робота\\_АІК_звіт\\pipeline\\src\\АІК_база_2026-09-20.xlsx",
+ "i1": 0.9516,
+ "i2": 1.0883,
+ "c1": 0.1356,
+ "c2": 0.227,
+ "витрати": 35188.0,
+ "шкала": [
+  "#9B624E",
+  "#9B7752",
+  "… ще 4, повний перелік — у pipeline/out/"
+ ],
+ "шкала_світла": [
+  "#A87D6E",
+  "#987655",
+  "… ще 4, повний перелік — у pipeline/out/"
+ ],
+ "tot": {
+  "n": 105,
+  "ha": 5810.0
+ },
+ "поза": {
+  "n": 28,
+  "ha": 625.1
+ },
+ "kml": 44,
+ "вісь": {
+  "x": [
+   0.58,
+   1.4
+  ],
+  "y": [
+   0.0,
+   0.52
+  ]
+ },
+ "bands": [
+  {
+   "lab": "до 0,80",
+   "lo": 0,
+   "hi": 0.8,
+   "n": 11,
+   "ha": 662.6,
+   "no": 8,
+   "sub": [
+    {
+     "lab": "стабільне",
+     "n": 0,
+     "ha": 0.0,
+     "f": []
+    },
+    {
+     "lab": "середнє",
+     "n": 1,
+     "ha": 26.5,
+     "f": [
+      {
+       "id": "П127",
+       "m": "МАСИВ_15",
+       "ha": 26.5,
+       "ix": 0.708,
+       "cv": 0.192,
+       "no": true,
+       "an": true,
+       "band": 0,
+       "stab": 1,
+       "зона": "D",
+       "cell": "1-0"
+      }
+     ]
+    },
+    {
+     "lab": "нестабільне",
+     "n": 10,
+     "ha": 636.1,
+     "f": [
+      {
+       "id": "П102",
+       "m": "МАСИВ_1",
+       "ha": 36.8,
+       "ix": 0.619,
+       "cv": 0.436,
+       "no": true,
+       "an": false,
+       "band": 0,
+       "stab": 2,
+       "зона": "E",
+       "cell": "2-0"
+      },
+      {
+       "id": "П082",
+       "m": "МАСИВ_7",
+       "ha": 24.1,
+       "ix": 0.678,
+       "cv": 0.343,
+       "no": true,
+       "an": false,
+       "band": 0,
+       "stab": 2,
+       "зона": "E",
+       "cell": "2-0"
+      },
+      "… ще 8, повний перелік — у pipeline/out/"
+     ]
+    }
+   ]
+  },
+  {
+   "lab": "0,80–0,90",
+   "lo": 0.8,
+   "hi": 0.9,
+   "n": 15,
+   "ha": 669.8,
+   "no": 1,
+   "sub": [
+    {
+     "lab": "стабільне",
+     "n": 3,
+     "ha": 163.1,
+     "f": [
+      {
+       "id": "П059",
+       "m": "МАСИВ_6",
+       "ha": 90.0,
+       "ix": 0.811,
+       "cv": 0.133,
+       "no": false,
+       "an": false,
+       "band": 1,
+       "stab": 0,
+       "зона": "D",
+       "cell": "0-0"
+      },
+      {
+       "id": "П121",
+       "m": "МАСИВ_21",
+       "ha": 16.8,
+       "ix": 0.85,
+       "cv": 0.048,
+       "no": false,
+       "an": false,
+       "band": 1,
+       "stab": 0,
+       "зона": "D",
+       "cell": "0-0"
+      },
+      {
+       "id": "П115",
+       "m": "МАСИВ_3",
+       "ha": 56.3,
+       "ix": 0.879,
+       "cv": 0.113,
+       "no": false,
+       "an": false,
+       "band": 1,
+       "stab": 0,
+       "зона": "D",
+       "cell": "0-0"
+      }
+     ]
+    },
+    {
+     "lab": "середнє",
+     "n": 4,
+     "ha": 214.4,
+     "f": [
+      {
+       "id": "П088",
+       "m": "МАСИВ_10",
+       "ha": 105.3,
+       "ix": 0.87,
+       "cv": 0.224,
+       "no": false,
+       "an": true,
+       "band": 1,
+       "stab": 1,
+       "зона": "D",
+       "cell": "1-0"
+      },
+      {
+       "id": "П107",
+       "m": "МАСИВ_12",
+       "ha": 63.4,
+       "ix": 0.878,
+       "cv": 0.161,
+       "no": false,
+       "an": false,
+       "band": 1,
+       "stab": 1,
+       "зона": "D",
+       "cell": "1-0"
+      },
+      "… ще 2, повний перелік — у pipeline/out/"
+     ]
+    },
+    {
+     "lab": "нестабільне",
+     "n": 8,
+     "ha": 292.3,
+     "f": [
+      {
+       "id": "П043",
+       "m": "МАСИВ_10",
+       "ha": 21.5,
+       "ix": 0.805,
+       "cv": 0.299,
+       "no": false,
+       "an": false,
+       "band": 1,
+       "stab": 2,
+       "зона": "E",
+       "cell": "2-0"
+      },
+      {
+       "id": "П086",
+       "m": "МАСИВ_7",
+       "ha": 42.0,
+       "ix": 0.81,
+       "cv": 0.496,
+       "no": false,
+       "an": false,
+       "band": 1,
+       "stab": 2,
+       "зона": "E",
+       "cell": "2-0"
+      },
+      "… ще 6, повний перелік — у pipeline/out/"
+     ]
+    }
+   ]
+  },
+  "… ще 4, повний перелік — у pipeline/out/"
+ ],
+ "cells": [
+  [
+   {
+    "n": 3,
+    "ha": 163.1,
+    "no": 0,
+    "f": [
+     {
+      "id": "П059",
+      "m": "МАСИВ_6",
+      "ha": 90.0,
+      "ix": 0.811,
+      "cv": 0.133,
+      "no": false,
+      "an": false,
+      "band": 1,
+      "stab": 0,
+      "зона": "D",
+      "cell": "0-0"
+     },
+     {
+      "id": "П121",
+      "m": "МАСИВ_21",
+      "ha": 16.8,
+      "ix": 0.85,
+      "cv": 0.048,
+      "no": false,
+      "an": false,
+      "band": 1,
+      "stab": 0,
+      "зона": "D",
+      "cell": "0-0"
+     },
+     {
+      "id": "П115",
+      "m": "МАСИВ_3",
+      "ha": 56.3,
+      "ix": 0.879,
+      "cv": 0.113,
+      "no": false,
+      "an": false,
+      "band": 1,
+      "stab": 0,
+      "зона": "D",
+      "cell": "0-0"
+     }
+    ]
+   },
+   {
+    "n": 15,
+    "ha": 706.9,
+    "no": 1,
+    "f": [
+     {
+      "id": "П091",
+      "m": "МАСИВ_10",
+      "ha": 47.3,
+      "ix": 0.952,
+      "cv": 0.108,
+      "no": false,
+      "an": false,
+      "band": 2,
+      "stab": 0,
+      "зона": "C",
+      "cell": "0-1"
+     },
+     {
+      "id": "П005",
+      "m": "МАСИВ_14",
+      "ha": 44.5,
+      "ix": 0.961,
+      "cv": 0.098,
+      "no": false,
+      "an": false,
+      "band": 2,
+      "stab": 0,
+      "зона": "C",
+      "cell": "0-1"
+     },
+     "… ще 13, повний перелік — у pipeline/out/"
+    ]
+   },
+   {
+    "n": 17,
+    "ha": 1078.0,
+    "no": 0,
+    "f": [
+     {
+      "id": "П112",
+      "m": "МАСИВ_3",
+      "ha": 77.5,
+      "ix": 1.089,
+      "cv": 0.112,
+      "no": false,
+      "an": false,
+      "band": 3,
+      "stab": 0,
+      "зона": "A",
+      "cell": "0-2"
+     },
+     {
+      "id": "П070",
+      "m": "МАСИВ_20",
+      "ha": 36.7,
+      "ix": 1.091,
+      "cv": 0.052,
+      "no": false,
+      "an": false,
+      "band": 3,
+      "stab": 0,
+      "зона": "A",
+      "cell": "0-2"
+     },
+     "… ще 15, повний перелік — у pipeline/out/"
+    ]
+   }
+  ],
+  [
+   {
+    "n": 10,
+    "ha": 648.4,
+    "no": 2,
+    "f": [
+     {
+      "id": "П127",
+      "m": "МАСИВ_15",
+      "ha": 26.5,
+      "ix": 0.708,
+      "cv": 0.192,
+      "no": true,
+      "an": true,
+      "band": 0,
+      "stab": 1,
+      "зона": "D",
+      "cell": "1-0"
+     },
+     {
+      "id": "П088",
+      "m": "МАСИВ_10",
+      "ha": 105.3,
+      "ix": 0.87,
+      "cv": 0.224,
+      "no": false,
+      "an": true,
+      "band": 1,
+      "stab": 1,
+      "зона": "D",
+      "cell": "1-0"
+     },
+     "… ще 8, повний перелік — у pipeline/out/"
+    ]
+   },
+   {
+    "n": 13,
+    "ha": 927.5,
+    "no": 1,
+    "f": [
+     {
+      "id": "П084",
+      "m": "МАСИВ_7",
+      "ha": 54.0,
+      "ix": 0.96,
+      "cv": 0.174,
+      "no": false,
+      "an": false,
+      "band": 2,
+      "stab": 1,
+      "зона": "C",
+      "cell": "1-1"
+     },
+     {
+      "id": "П078",
+      "m": "МАСИВ_10",
+      "ha": 129.9,
+      "ix": 0.964,
+      "cv": 0.164,
+      "no": false,
+      "an": false,
+      "band": 2,
+      "stab": 1,
+      "зона": "C",
+      "cell": "1-1"
+     },
+     "… ще 11, повний перелік — у pipeline/out/"
+    ]
+   },
+   {
+    "n": 12,
+    "ha": 505.8,
+    "no": 0,
+    "f": [
+     {
+      "id": "П101",
+      "m": "МАСИВ_1",
+      "ha": 19.2,
+      "ix": 1.103,
+      "cv": 0.16,
+      "no": false,
+      "an": false,
+      "band": 4,
+      "stab": 1,
+      "зона": "B",
+      "cell": "1-2"
+     },
+     {
+      "id": "П122",
+      "m": "МАСИВ_19",
+      "ha": 82.9,
+      "ix": 1.106,
+      "cv": 0.155,
+      "no": false,
+      "an": false,
+      "band": 4,
+      "stab": 1,
+      "зона": "B",
+      "cell": "1-2"
+     },
+     "… ще 10, повний перелік — у pipeline/out/"
+    ]
+   }
+  ],
+  [
+   {
+    "n": 22,
+    "ha": 1061.4,
+    "no": 8,
+    "f": [
+     {
+      "id": "П102",
+      "m": "МАСИВ_1",
+      "ha": 36.8,
+      "ix": 0.619,
+      "cv": 0.436,
+      "no": true,
+      "an": false,
+      "band": 0,
+      "stab": 2,
+      "зона": "E",
+      "cell": "2-0"
+     },
+     {
+      "id": "П082",
+      "m": "МАСИВ_7",
+      "ha": 24.1,
+      "ix": 0.678,
+      "cv": 0.343,
+      "no": true,
+      "an": false,
+      "band": 0,
+      "stab": 2,
+      "зона": "E",
+      "cell": "2-0"
+     },
+     "… ще 20, повний перелік — у pipeline/out/"
+    ]
+   },
+   {
+    "n": 7,
+    "ha": 225.0,
+    "no": 1,
+    "f": [
+     {
+      "id": "П050",
+      "m": "МАСИВ_17",
+      "ha": 54.3,
+      "ix": 0.96,
+      "cv": 0.237,
+      "no": true,
+      "an": false,
+      "band": 2,
+      "stab": 2,
+      "зона": "C",
+      "cell": "2-1"
+     },
+     {
+      "id": "П065",
+      "m": "МАСИВ_6",
+      "ha": 14.5,
+      "ix": 0.967,
+      "cv": 0.251,
+      "no": false,
+      "an": false,
+      "band": 2,
+      "stab": 2,
+      "зона": "C",
+      "cell": "2-1"
+     },
+     "… ще 5, повний перелік — у pipeline/out/"
+    ]
+   },
+   {
+    "n": 6,
+    "ha": 493.9,
+    "no": 0,
+    "f": [
+     {
+      "id": "П081",
+      "m": "МАСИВ_7",
+      "ha": 23.5,
+      "ix": 1.089,
+      "cv": 0.24,
+      "no": false,
+      "an": false,
+      "band": 3,
+      "stab": 2,
+      "зона": "B",
+      "cell": "2-2"
+     },
+     {
+      "id": "П113",
+      "m": "МАСИВ_3",
+      "ha": 26.8,
+      "ix": 1.092,
+      "cv": 0.334,
+      "no": false,
+      "an": false,
+      "band": 3,
+      "stab": 2,
+      "зона": "B",
+      "cell": "2-2"
+     },
+     "… ще 4, повний перелік — у pipeline/out/"
+    ]
+   }
+  ]
+ ],
+ "map": [
+  {
+   "id": "П102",
+   "m": "МАСИВ_1",
+   "lat": 49.875721,
+   "lon": 28.249347,
+   "ha": 36.8,
+   "ix": 0.619,
+   "cv": 0.436,
+   "no": true,
+   "an": false,
+   "k": false,
+   "band": 0,
+   "stab": 2
+  },
+  {
+   "id": "П082",
+   "m": "МАСИВ_7",
+   "lat": 50.102563,
+   "lon": 28.282836,
+   "ha": 24.1,
+   "ix": 0.678,
+   "cv": 0.343,
+   "no": true,
+   "an": false,
+   "k": true,
+   "band": 0,
+   "stab": 2
+  },
+  "… ще 103, повний перелік — у pipeline/out/"
+ ],
+ "зони": [
+  {
+   "код": "A",
+   "назва": "ЕТАЛОН",
+   "порядок": 5,
+   "клітинки": {
+    "stab": [
+     0,
+     0
+    ],
+    "рів": [
+     2,
+     2
+    ]
+   },
+   "n": 17,
+   "ha": 1078.0,
+   "лабораторія": 4,
+   "не_окуп": 0,
+   "досягали": 17,
+   "розмах": 0.3,
+   "без_жодного_низького": 9,
+   "ніколи_не_дотягнули": 0
+  },
+  {
+   "код": "B",
+   "назва": "ПОТЕНЦІАЛ ЗРИВАЄТЬСЯ",
+   "порядок": 3,
+   "клітинки": {
+    "stab": [
+     1,
+     2
+    ],
+    "рів": [
+     2,
+     2
+    ]
+   },
+   "n": 18,
+   "ha": 999.7,
+   "лабораторія": 4,
+   "не_окуп": 0,
+   "досягали": 18,
+   "розмах": 0.54,
+   "без_жодного_низького": 3,
+   "ніколи_не_дотягнули": 0
+  },
+  "… ще 3, повний перелік — у pipeline/out/"
+ ],
+ "квадранти": [
+  [
+   {
+    "мета": "виміряти",
+    "площина": "ґрунт",
+    "рівень": "поле",
+    "підпис": "виміряти · ґрунт · поле"
+   },
+   {
+    "мета": "підняти",
+    "площина": "живлення і строки",
+    "рівень": "господарство",
+    "підпис": "підняти · живлення і строки · господарство"
+   },
+   {
+    "мета": "порівнювати",
+    "площина": "еталон",
+    "рівень": "—",
+    "підпис": "порівнювати · еталон · —"
+   }
+  ],
+  [
+   {
+    "мета": "виміряти",
+    "площина": "ґрунт",
+    "рівень": "поле",
+    "підпис": "виміряти · ґрунт · поле"
+   },
+   {
+    "мета": "підняти",
+    "площина": "загальна технологія",
+    "рівень": "господарство",
+    "підпис": "підняти · загальна технологія · господарство"
+   },
+   {
+    "мета": "утримати",
+    "площина": "культура і захист",
+    "рівень": "масив",
+    "підпис": "утримати · культура і захист · масив"
+   }
+  ],
+  [
+   {
+    "мета": "підняти",
+    "площина": "культура і захист",
+    "рівень": "масив і поле",
+    "підпис": "підняти · культура і захист · масив і поле"
+   },
+   {
+    "мета": "підняти",
+    "площина": "культура і захист",
+    "рівень": "масив",
+    "підпис": "підняти · культура і захист · масив"
+   },
+   {
+    "мета": "утримати",
+    "площина": "культура і захист",
+    "рівень": "масив",
+    "підпис": "утримати · культура і захист · масив"
+   }
+  ]
+ ],
+ "легенда": {
+  "заголовок": "ЯК ЧИТАТИ ПІДПИС КВАДРАНТА",
+  "групи": [
+   {
+    "назва": "МЕТА",
+    "про": "що ми хочемо від цих полів",
+    "поле": 0,
+    "терміни": [
+     [
+      "виміряти",
+      "причина стала й невидима, поки немає аналізу ґрунту"
+     ],
+     [
+      "підняти",
+      "поле дає менше, ніж здатне"
+     ],
+     "… ще 2, повний перелік — у pipeline/out/"
+    ]
+   },
+   {
+    "назва": "ПЛОЩИНА ДІЇ",
+    "про": "де шукати причину й чим діяти",
+    "поле": 1,
+    "терміни": [
+     [
+      "ґрунт",
+      "кислотність, забезпеченість, механічний склад"
+     ],
+     [
+      "культура і захист",
+      "що сіяли на полі, після чого, і чим обробляли"
+     ],
+     "… ще 3, повний перелік — у pipeline/out/"
+    ]
+   },
+   {
+    "назва": "РІВЕНЬ РІШЕННЯ",
+    "про": "хто і як часто це вирішує",
+    "поле": 2,
+    "терміни": [
+     [
+      "господарство",
+      "одне рішення на всі поля"
+     ],
+     [
+      "масив",
+      "рішення на групу полів одного села"
+     ],
+     [
+      "поле",
+      "рішення по кожному полю окремо"
+     ]
+    ]
+   }
+  ],
+  "підпис": "Що саме стоїть за кожною площиною — розбираємо далі, екран за екраном."
+ },
+ "підсумок": [
+  {
+   "текст": "Змінюємо рішення, не витрачаємо гроші",
+   "пояснення": "Інша культура на полі, інший попередник, інше чергування препаратів. Діє вже наступного сезону.",
+   "зони": [
+    "B",
+    "E"
+   ],
+   "n": 40,
+   "ha": 2061.1
+  },
+  {
+   "текст": "Потрібні вкладення і час",
+   "пояснення": "Вапнування або перебудова технології під той ґрунт, який є. Горизонт два-три роки.",
+   "зони": [
+    "D"
+   ],
+   "n": 13,
+   "ha": 811.5
+  },
+  {
+   "текст": "Окремої роботи не потребують",
+   "пояснення": "Реагують на загальні рішення по господарству.",
+   "зони": [
+    "A",
+    "C"
+   ],
+   "n": 52,
+   "ha": 2937.4
+  }
+ ],
+ "підписи": {
+  "кільце": "пунктирне кільце — поле не окупає повні витрати 35 188 грн/га",
+  "карта": "44 полів мають контур KML, решта показана в межах свого села. Це схема розташування, а не карта меж.",
+  "cv": "Групи за стабільністю — третини самих 105 полів: стабільні до 0,1356, середні до 0,2270, решта нестабільні."
+ },
+ "підсумок_заголовок": "ЩО З ЦЬОГО МОЖНА ЗМІНИТИ ВЖЕ НАСТУПНОГО СЕЗОНУ",
+ "підсумок_висновок": "2 061,1 га — більше третини господарства — виправляється тим, що і де сіяти та чим захищати. Це не коштує нічого, крім рішення."
+};
+
+(function(){
+"use strict";
+var NS = "http://www.w3.org/2000/svg";
+var D = D02, Ч = window.FF;
+var ШКАЛА = [], ЗАЛИВКА = 0.42;           // заповнюється з токенів теми
+var НАСИЧ = [0.62, 0.34, 0.15];          // стабільне · середнє · нестабільне
+var АГРО = false;                         // спільний стан перемикача
+// Варіант §8: контур повної насиченості на наймінливішому сегменті.
+// Вимикається атрибутом data-kontur="0" — щоб зняти обидва знімки.
+var КОНТУР = document.documentElement.getAttribute("data-kontur") !== "0";
+var агроТочки = [];                       // усі крапки обстеження, матриця й карта
+
+function el(t, a){
+ var e = document.createElementNS(NS, t);
+ for (var k in a) e.setAttribute(k, a[k]);
+ return e;
+}
+function текст(a, з){ var t = el("text", a); t.textContent = з; return t; }
+function прозоро(hex, a){
+ var n = parseInt(hex.slice(1), 16);
+ return "rgba(" + (n >> 16) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")";
+}
+function га(n){ return Ч.число(n, 1) + " га"; }
+function полів(n){ return Ч.ціле(n) + " " + Ч.поле(n); }
+function радіус(площа){ return 2.4 + Math.sqrt(площа) * 0.62; }
+
+function показати(box, вузол, заголовок, список){
+ var b = вузол.getBoundingClientRect(), w = box.parentNode.getBoundingClientRect();
+ box.innerHTML = '<div class="s02-ph">' + заголовок + "</div>" +
+  список.slice(0, 15).map(function(f){
+   return '<div class="s02-pr' + (f.no ? " s02-no" : "") + '"><span>' + f.id +
+    ' <span class="s02-px">' + f.m + "</span></span><span>" +
+    Ч.число(f.ix, 2) + " · " + га(f.ha) + "</span></div>";
+  }).join("") +
+  (список.length > 15 ? '<div class="s02-pr"><span class="s02-px">… ще ' +
+    (список.length - 15) + "</span></div>" : "");
+ box.style.left = Math.min(Math.max(b.left - w.left + b.width / 2 - 135, 4), w.width - 278) + "px";
+ box.style.top = Math.max(4, b.top - w.top - box.offsetHeight - 8) + "px";
+ box.classList.add("on");
+}
+function картка(box, вузол, f){
+ box.innerHTML = '<div class="s02-ph">ZH_01_' + f.id + " · " + f.m + "</div>" +
+  '<div class="s02-pr"><span class="s02-px">площа</span><span>' + га(f.ha) + "</span></div>" +
+  '<div class="s02-pr"><span class="s02-px">середній індекс</span><span>' + Ч.число(f.ix, 3) + "</span></div>" +
+  '<div class="s02-pr"><span class="s02-px">CV</span><span>' + Ч.число(f.cv, 3) + "</span></div>" +
+  '<div class="s02-pr' + (f.no ? " s02-no" : "") + '"><span class="s02-px">окупність</span><span>' +
+   (f.no ? "не окупається" : "окупається") + "</span></div>" +
+  '<div class="s02-pr"><span class="s02-px">агрохімія</span><span>' +
+   (f.an ? "є" : "немає") + "</span></div>";
+ var b = вузол.getBoundingClientRect(), w = box.parentNode.getBoundingClientRect();
+ box.style.left = Math.min(Math.max(b.left - w.left - 100, 4), w.width - 278) + "px";
+ box.style.top = Math.max(4, b.top - w.top - 126) + "px";
+ box.classList.add("on");
+}
+function ховати(id){ document.getElementById(id).classList.remove("on"); }
+
+/* Кружечок поля: кільце неокупності, заливка рівня, крапка обстеження.
+   Один закон на матрицю й карту — інакше два блоки почнуть розходитись. */
+function кружечок(g, x, y, f){
+ var r = радіус(f.ha);
+ if (f.no) g.appendChild(el("circle", {cx: x, cy: y, r: r + 3.4, fill: "none",
+   stroke: "var(--ink)", "stroke-width": 1, "stroke-dasharray": "2 2",
+   "class": "s02-ring"}));
+ g.appendChild(el("circle", {cx: x, cy: y, r: r, "class": "s02-dot",
+   "data-id": f.id, "data-band": f.band, "data-stab": f.stab,
+   fill: прозоро(ШКАЛА[f.band], ЗАЛИВКА), stroke: ШКАЛА[f.band], "stroke-width": 1.1}));
+ if (f.an){
+  var крапка = el("circle", {cx: x, cy: y, r: 2.2, fill: "var(--ink)",
+    "class": "s02-an", display: АГРО ? "inline" : "none"});
+  g.appendChild(крапка);
+  агроТочки.push(крапка);
+ }
+ return r;
+}
+
+/* ── підписи, що читають дані, а не повторюють їх руками ───────────────── */
+document.getElementById("s02-scope").innerHTML =
+ "РЕЙТИНГ · <b>" + Ч.ціле(D.tot.n) + "</b> " + Ч.поле(D.tot.n) +
+ " · <b>" + Ч.число(D.tot.ha, 1) + "</b> га · n ≥ 3 " + Ч.сезон(3) +
+ "<br>поза рейтингом " + полів(D["поза"].n) + " · " + га(D["поза"].ha);
+document.getElementById("s02-cvnote").textContent = D["підписи"]["cv"];
+document.getElementById("s02-mxcap").textContent =
+ "кожна точка — поле, розмір — площа, колір — рівень · межі рівня " +
+ Ч.число(D.i1, 4) + " і " + Ч.число(D.i2, 4) + " · межі стабільності " +
+ Ч.число(D.c1, 4) + " і " + Ч.число(D.c2, 4);
+document.getElementById("s02-mxleg").textContent = D["підписи"]["кільце"];
+document.getElementById("s02-mapnote").textContent = D["підписи"]["карта"];
+
+/* Розкладка підписів міряє текст, а текст без свого шрифту має інші розміри.
+   Малювати до завантаження шрифту означає розкласти підписи по запасному
+   шрифту й лишити їх так. На теплому кеші цього не видно, на холодному —
+   підписи налазять. Тому все малювання чекає на шрифт. */
+function малювати(){
+
+ /* Шкала береться з ТОКЕНІВ, а не з даних: у світлій темі кольори інші.
+    На кремовому тлі темний набір не тримає 3:1 за WCAG 1.4.11, тому в
+    токенах лежать два набори, і екран про це не знає — він знає токени. */
+ var стиль = getComputedStyle(document.documentElement);
+ ШКАЛА.length = 0;
+ for (var л = 0; л < 6; л++) ШКАЛА.push(стиль.getPropertyValue("--lvl" + л).trim());
+ ЗАЛИВКА = parseFloat(стиль.getPropertyValue("--lvl-fill")) || 0.42;
+
+
+/* ── 1 · РЕЙТИНГ ───────────────────────────────────────────────────────── */
+(function(){
+ var s = document.getElementById("s02-rank");
+ var L = 52, R = 14, T = 26, B = 52, W = 1264, H = 340, PW = W - L - R, PH = H - T - B;
+ var defs = el("defs", {});
+ var pt = el("pattern", {id: "s02-hatch", width: 6, height: 6,
+   patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)"});
+ pt.appendChild(el("line", {x1: 0, y1: 0, x2: 0, y2: 6,
+   stroke: "var(--line2)", "stroke-width": 1.4}));
+ defs.appendChild(pt); s.appendChild(defs);
+
+ var mx = Math.max.apply(null, D.bands.map(function(b){ return b.ha; }));
+ var bw = PW / 6 * 0.72, крок = PW / 6;
+ var Y = function(v){ return T + PH - v / mx * PH; };
+ [0, 500, 1000, 1500].filter(function(v){ return v <= mx; }).forEach(function(v){
+  s.appendChild(el("line", {x1: L, x2: L + PW, y1: Y(v), y2: Y(v), stroke: "var(--line)"}));
+  s.appendChild(текст({x: L - 8, y: Y(v) + 3, fill: "var(--ink3)",
+    "font-family": "var(--mono)", "font-size": 9.5, "text-anchor": "end"},
+    v ? Ч.ціле(v) : "0"));
+ });
+ s.appendChild(текст({x: L - 8, y: T - 8, fill: "var(--ink3)", "font-family": "var(--mono)",
+   "font-size": 9.5, "text-anchor": "end"}, "га"));
+
+ D.bands.forEach(function(b, i){
+  var x = L + крок * i + (крок - bw) / 2, y = T + PH;
+  [2, 1, 0].forEach(function(k){
+   var sb = b.sub[k];
+   if (!sb.n) return;
+   var h = sb.ha / mx * PH; y -= h;
+   var g = el("g", {"class": "s02-seg"});
+   /* Найтривожніший сегмент — наймінливі поля — намальований найблідішим,
+      бо насиченість несе сталість. Щоб він не був найтихішим елементом
+      екрана, даємо йому контур повної насиченості. Логіку «щільне =
+      надійне» це не ламає: заливка лишається блідою. */
+   g.appendChild(el("rect", {x: x, y: y, width: bw, height: h,
+     fill: прозоро(ШКАЛА[i], НАСИЧ[k]), stroke: ШКАЛА[i],
+     "class": k === 2 ? "s02-band s02-band-min" : "s02-band",
+     "data-band": i, "data-stab": k,
+     "stroke-width": k === 2 && КОНТУР ? 1.8 : (k === 0 ? 1.2 : 0.7)}));
+   if (k === 2) g.appendChild(el("rect", {x: x, y: y, width: bw, height: h,
+     fill: "url(#s02-hatch)", stroke: "none"}));
+   if (h > 15) g.appendChild(текст({x: x + bw / 2, y: y + h / 2 + 4, fill: "var(--ink)",
+     "font-family": "var(--mono)", "font-size": 11.5, "text-anchor": "middle"},
+     Ч.ціле(sb.n)));
+   g.addEventListener("mouseenter", function(){
+    показати(document.getElementById("s02-p1"), g,
+      "ІНДЕКС " + b.lab.toUpperCase() + " · " + sb.lab.toUpperCase() + " · " +
+      полів(sb.n) + " · " + га(sb.ha), sb.f);
+   });
+   g.addEventListener("mouseleave", function(){ ховати("s02-p1"); });
+   s.appendChild(g);
+  });
+  s.appendChild(текст({x: x + bw / 2, y: T + PH + 18, fill: "var(--ink)",
+    "font-family": "var(--mono)", "font-size": 11, "text-anchor": "middle"}, b.lab));
+  s.appendChild(текст({x: x + bw / 2, y: T + PH + 32, fill: "var(--ink3)",
+    "font-family": "var(--mono)", "font-size": 9.5, "text-anchor": "middle"},
+    полів(b.n) + " · " + га(b.ha)));
+  if (b.no) s.appendChild(текст({x: x + bw / 2, y: T + PH + 45, fill: ШКАЛА[0],
+    "font-family": "var(--mono)", "font-size": 9.5, "text-anchor": "middle"},
+    Ч.ціле(b.no) + " " + Ч.окупається(b.no)));
+ });
+ ["стабільні", "середні", "нестабільні"].forEach(function(підпис, i){
+  var x = L + i * 112;
+  s.appendChild(el("rect", {x: x, y: T - 18, width: 9, height: 9,
+    fill: прозоро("#9BA1A6", НАСИЧ[i]), stroke: "var(--ink2)"}));
+  if (i === 2) s.appendChild(el("rect", {x: x, y: T - 18, width: 9, height: 9,
+    fill: "url(#s02-hatch)"}));
+  s.appendChild(текст({x: x + 14, y: T - 10, fill: "var(--ink3)",
+    "font-family": "var(--mono)", "font-size": 9.5}, підпис));
+ });
+})();
+
+/* ── 2 · МАТРИЦЯ, на всю ширину ────────────────────────────────────────── */
+(function(){
+ var s = document.getElementById("s02-mx");
+ var L = 58, R = 18, T = 44, B = 46, W = 1264, H = 820, PW = W - L - R, PH = H - T - B;
+ var x0 = D["вісь"].x[0], x1 = D["вісь"].x[1], y0 = D["вісь"].y[0], y1 = D["вісь"].y[1];
+ // Без затискання: пайплайн доводить, що жодне поле за вісь не виходить.
+ var X = function(v){ return L + (v - x0) / (x1 - x0) * PW; };
+ var Y = function(v){ return T + (v - y0) / (y1 - y0) * PH; };
+
+ s.appendChild(el("rect", {x: L, y: T, width: PW, height: PH,
+   fill: "var(--sunk)", stroke: "var(--line)"}));
+ [D.i1, D.i2].forEach(function(v){
+  s.appendChild(el("line", {x1: X(v), x2: X(v), y1: T, y2: T + PH,
+    stroke: "var(--line2)", "class": "s02-gx"})); });
+ [D.c1, D.c2].forEach(function(v){
+  s.appendChild(el("line", {x1: L, x2: L + PW, y1: Y(v), y2: Y(v),
+    stroke: "var(--line2)", "class": "s02-gy"})); });
+
+ var cx = [L, X(D.i1), X(D.i2), L + PW], cy = [T, Y(D.c1), Y(D.c2), T + PH];
+ var зайнятіКлітинками = [];
+ [["РІВЕНЬ НИЖЧЕ", (cx[0] + cx[1]) / 2], ["СЕРЕДНІЙ", (cx[1] + cx[2]) / 2],
+  ["ВИЩЕ", (cx[2] + cx[3]) / 2]].forEach(function(q){
+  s.appendChild(текст({x: q[1], y: T - 14, fill: "var(--amberd)",
+    "font-family": "var(--mono)", "font-size": 10, "text-anchor": "middle",
+    "letter-spacing": ".07em"}, q[0])); });
+ [["СТАБІЛЬНІ", (cy[0] + cy[1]) / 2], ["СЕРЕДНІ", (cy[1] + cy[2]) / 2],
+  ["НЕСТАБІЛЬНІ", (cy[2] + cy[3]) / 2]].forEach(function(q){
+  s.appendChild(текст({x: 0, y: 0, fill: "var(--amberd)", "font-family": "var(--mono)",
+    "font-size": 10, "text-anchor": "middle", "letter-spacing": ".07em",
+    transform: "translate(18," + q[1] + ") rotate(-90)"}, q[0])); });
+ [0.7, 0.9, 1.1, 1.3].forEach(function(v){
+  s.appendChild(текст({x: X(v), y: T + PH + 16, fill: "var(--ink3)",
+    "font-family": "var(--mono)", "font-size": 9.5, "text-anchor": "middle"},
+    Ч.число(v, 1))); });
+ [0.1, 0.2, 0.3, 0.4].forEach(function(v){
+  s.appendChild(текст({x: L - 8, y: Y(v) + 3, fill: "var(--ink3)",
+    "font-family": "var(--mono)", "font-size": 9.5, "text-anchor": "end"},
+    Ч.число(v, 1))); });
+ s.appendChild(текст({x: L + PW, y: T + PH + 32, fill: "var(--ink3)",
+   "font-family": "var(--mono)", "font-size": 9.5, "text-anchor": "end"},
+   "середній рівень поля →"));
+ // Донизу осі, а не до її середини: посередині стоїть підпис смуги
+ // «СТАБІЛЬНІ», і два тексти налазили один на одного.
+ s.appendChild(текст({x: 0, y: 0, fill: "var(--ink3)", "font-family": "var(--mono)",
+   "font-size": 9.5, "text-anchor": "start",
+   transform: "translate(16," + (T + PH) + ") rotate(-90)"}, "← більший розкид по роках"));
+
+ var усі = [];
+ D.cells.forEach(function(рядок){ рядок.forEach(function(кл){
+  кл.f.forEach(function(f){ усі.push(f); }); }); });
+ усі.sort(function(a, b){ return b.ha - a.ha || (a.id < b.id ? -1 : 1); });
+
+ var точки = усі.map(function(f){
+  return {f: f, x: X(f.ix), y: Y(f.cv), r: радіус(f.ha)}; });
+
+ // Рамки беремо ВИМІРЯНІ з DOM, а не оцінені за кількістю знаків. Оцінка
+ // вже дала три накладання, яких перевірка не бачила: моноширинний шрифт
+ // із вузьким нерозривним пробілом займає не ту ширину, яку рахуєш.
+ function перетин(a, b){
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+ }
+ function вільно(r){
+  if (r.x < L || r.x + r.w > L + PW || r.y < T || r.y + r.h > T + PH) return false;
+  for (var i = 0; i < зайняті.length; i++) if (перетин(r, зайняті[i])) return false;
+  for (var j = 0; j < точки.length; j++){
+   var p = точки[j];
+   if (перетин(r, {x: p.x - p.r, y: p.y - p.r, w: p.r * 2, h: p.r * 2})) return false;
+  }
+  return true;
+ }
+
+ /* Підпис клітинки стоїть ЗАВЖДИ у верхньому лівому куті. Пошук вільного
+    місця скасовано: місце залежало від даних, тому в кожній клітинці
+    підпис опинявся в іншому кутку, і читач шукав його заново девʼять
+    разів. Якщо підпис накриває точку — під нього лягає підкладка кольору
+    тла, а точка лишається на місці.
+    Рядок міток переїхав у дзеркальну сітку під матрицею. */
+ for (var r_ = 0; r_ < 3; r_++) for (var c_ = 0; c_ < 3; c_++){
+  var кл = D.cells[r_][c_];
+  var вузолПідпису = текст({x: cx[c_] + 8, y: cy[r_] + 16, fill: "var(--ink3)",
+    "class": "s02-cell", "data-r": r_, "data-c": c_,
+    "font-family": "var(--mono)", "font-size": 10.5},
+    полів(кл.n) + " · " + га(кл.ha));
+  s.appendChild(вузолПідпису);
+  var рм = вузолПідпису.getBBox();
+  var рк = {x: рм.x - 3, y: рм.y - 2, w: рм.width + 6, h: рм.height + 4};
+  var накрив = false;
+  for (var т_ = 0; т_ < точки.length; т_++){
+   var p_ = точки[т_];
+   if (рк.x < p_.x + p_.r && рк.x + рк.w > p_.x - p_.r &&
+       рк.y < p_.y + p_.r && рк.y + рк.h > p_.y - p_.r){ накрив = true; break; }
+  }
+  if (накрив){
+   var підкладка = el("rect", {x: рк.x, y: рк.y, width: рк.w, height: рк.h,
+     fill: "var(--ground)", "fill-opacity": 0.85, "class": "s02-cellbg"});
+   s.insertBefore(підкладка, вузолПідпису);
+  }
+  зайнятіКлітинками.push(рк);
+ }
+
+ var зайняті = зайнятіКлітинками.slice();
+ var безпідпису = [];
+ точки.forEach(function(p){
+  var f = p.f, g = el("g", {"class": "s02-seg", "data-zona": f["зона"],
+    "data-cell": f["cell"]});
+  s.appendChild(g);                     // у дереві — інакше getBBox не працює
+  кружечок(g, p.x, p.y, f);
+  var rr = p.r, d = rr * 0.71;
+  var поз = [[p.x + rr + 3, p.y + 3.5, 0], [p.x - rr - 3, p.y + 3.5, 1],
+             [p.x, p.y - rr - 3, 0.5], [p.x, p.y + rr + 12, 0.5],
+             [p.x + d + 3, p.y - d - 3, 0], [p.x - d - 3, p.y + d + 12, 1]];
+  [9, 16, 24, 34, 46].forEach(function(крок){
+   for (var к = 0; к < 8; к++){
+    var кут = Math.PI * 2 * к / 8, cos = Math.cos(кут);
+    поз.push([p.x + cos * (rr + крок), p.y + Math.sin(кут) * (rr + крок) + 3.5,
+              cos < -0.3 ? 1 : (cos > 0.3 ? 0 : 0.5)]);
+   }
+  });
+  var вузол = текст({x: 0, y: 0, "class": "s02-lab", "data-id": f.id,
+    fill: f.no ? "var(--ink)" : "var(--ink2)",
+    "font-family": "var(--mono)", "font-size": 9}, f.id);
+  g.appendChild(вузол);
+  var поставлено = false;
+  for (var i = 0; i < поз.length; i++){
+   вузол.setAttribute("x", поз[i][0]);
+   вузол.setAttribute("y", поз[i][1]);
+   вузол.setAttribute("text-anchor", поз[i][2] === 0 ? "start"
+     : (поз[i][2] === 1 ? "end" : "middle"));
+   var b = вузол.getBBox();
+   var r = {x: b.x - 1, y: b.y - 1, w: b.width + 2, h: b.height + 2};
+   if (вільно(r)){ зайняті.push(r); поставлено = true; break; }
+  }
+  if (!поставлено){ g.removeChild(вузол); безпідпису.push(f.id); }
+  g.addEventListener("mouseenter", function(){
+   картка(document.getElementById("s02-p2"), g, f); });
+  g.addEventListener("mouseleave", function(){ ховати("s02-p2"); });
+ });
+ s.setAttribute("data-bez-pidpysu", безпідпису.join(" "));
+
+ /* ── шар зон поверх клітинок ─────────────────────────────────────────────
+    Девʼять клітинок лишаються видимими — вони показують градацію всередині
+    зони. Але читається екран зонами: пʼять рішень, не девʼять квадратів. */
+ var зРамки = [];
+ D["зони"].forEach(function(z){
+  var к = z["клітинки"];
+  var x1_ = cx[к["рів"][0]], x2_ = cx[к["рів"][1] + 1];
+  var y1_ = cy[к["stab"][0]], y2_ = cy[к["stab"][1] + 1];
+  s.appendChild(el("rect", {x: x1_ + 1.5, y: y1_ + 1.5,
+    width: x2_ - x1_ - 3, height: y2_ - y1_ - 3,
+    "class": "s02-zone", "data-zona": z["код"]}));
+  зРамки.push({z: z, x1: x1_, x2: x2_, y1: y1_, y2: y2_});
+ });
+
+ /* Перенос по словах: рядки хінтів довші за ширину зони, і різати їх
+    посеред слова не можна. Міряємо справжню довжину тексту, не оцінюємо. */
+ function перенести(рядок, ширина, зразок){
+  var слова = рядок.split(" "), готові = [], поточний = "";
+  слова.forEach(function(сл){
+   var спроба = поточний ? поточний + " " + сл : сл;
+   зразок.textContent = спроба;
+   if (зразок.getComputedTextLength() > ширина && поточний){
+    готові.push(поточний); поточний = сл;
+   } else поточний = спроба;
+  });
+  if (поточний) готові.push(поточний);
+  return готові;
+ }
+
+ /* У матриці лишається ТІЛЬКИ назва зони. Весь текст переїхав у картки
+    під матрицею: пʼять абзаців поверх поля з точками зʼїдали простір і
+    конкурували з підписами клітинок. Літери A–E на екран не виводяться —
+    це наші робочі ключі, для власника вони порожні. */
+ var зБезМісця = [];
+ зРамки.forEach(function(р){
+  var z = р.z, g = el("g", {"class": "s02-zg", "data-zona": z["код"]});
+  s.appendChild(g);
+  var вузол = текст({x: 0, y: 0, "class": "s02-zlab", "data-zona": z["код"],
+    fill: "var(--amberd)", "font-size": 10, "letter-spacing": ".08em"}, z["назва"]);
+  g.appendChild(вузол);
+  var ш = вузол.getComputedTextLength(), стало = null;
+  var кути = [[р.x1 + 9, р.y1 + 15, "start"], [р.x2 - 9, р.y1 + 15, "end"],
+              [р.x1 + 9, р.y2 - 7, "start"], [р.x2 - 9, р.y2 - 7, "end"]];
+  for (var зy = р.y1 + 15; зy <= р.y2 - 7 && !стало; зy += 7)
+   for (var зx = р.x1 + 9; зx <= р.x2 - ш - 9; зx += 9)
+    кути.push([зx, зy, "start"]);
+  for (var к = 0; к < кути.length; к++){
+   вузол.setAttribute("x", кути[к][0]);
+   вузол.setAttribute("y", кути[к][1]);
+   вузол.setAttribute("text-anchor", кути[к][2]);
+   var b = вузол.getBBox();
+   var рамка = {x: b.x - 3, y: b.y - 3, w: b.width + 6, h: b.height + 6};
+   if (рамка.y < р.y1 || рамка.y + рамка.h > р.y2) continue;
+   if (вільно(рамка)){ зайняті.push(рамка); стало = true; break; }
+  }
+  if (!стало) зБезМісця.push(z["код"]);
+ });
+ s.setAttribute("data-zony-bez-mistsya", зБезМісця.join(" "));
+})();
+
+/* ── дзеркальна сітка, легенда й підсумок ──────────────────────────────── */
+(function(){
+ var к = document.getElementById("s02-sum");
+ var Л = D["легенда"];
+ // Сітка малюється тим САМИМ viewBox і тими самими межами стовпців, що
+ // й матриця: збіг колонок тоді не «на око», а за побудовою.
+ var W = 1264, L = 58, R = 18, PW = W - L - R;
+ var x0 = D["вісь"].x[0], x1 = D["вісь"].x[1];
+ var X = function(v){ return L + (v - x0) / (x1 - x0) * PW; };
+ var cx = [L, X(D.i1), X(D.i2), L + PW];
+ /* Середня колонка вузька — вона повторює матрицю, і це вимога. Якщо
+    підпис одним рядком не влазить бодай в одну клітинку, розкладаємо
+    його на три рядки В УСІХ девʼятьох: сітка має виглядати однаково,
+    інакше ми повертаємо ту саму строкатість, заради усунення якої
+    підписи звідти й виносили. */
+ var ПРОБА = document.createElementNS(NS, "svg");
+ ПРОБА.setAttribute("style", "position:absolute;left:-9999px;width:1px;height:1px");
+ document.body.appendChild(ПРОБА);
+ var проба = текст({x: 0, y: 0, "font-family": "var(--mono)", "font-size": 11}, "");
+ ПРОБА.appendChild(проба);
+ var триРядки = false;
+ for (var пр = 0; пр < 3 && !триРядки; пр++)
+  for (var пc = 0; пc < 3; пc++){
+   проба.textContent = D["квадранти"][пр][пc]["підпис"];
+   if (проба.getComputedTextLength() > (cx[пc + 1] - cx[пc]) - 24){ триРядки = true; break; }
+  }
+ document.body.removeChild(ПРОБА);
+ var ВИС = триРядки ? 92 : 74, ВЕРХ = 26, H = ВЕРХ + ВИС * 3 + 6;
+ var ч = ['<svg id="s02-grid" viewBox="0 0 ' + W + " " + H +
+          '" style="width:100%;height:auto">'];
+ var стовпці = ["РІВЕНЬ НИЖЧЕ", "СЕРЕДНІЙ", "ВИЩЕ"];
+ var рядки3 = ["СТАБІЛЬНІ", "СЕРЕДНІ", "НЕСТАБІЛЬНІ"];
+ стовпці.forEach(function(п, i){
+  ч.push('<text x="' + ((cx[i] + cx[i + 1]) / 2) + '" y="14" text-anchor="middle" ' +
+   'fill="var(--amberd)" font-family="var(--mono)" font-size="10" ' +
+   'letter-spacing=".07em">' + п + "</text>");
+ });
+ рядки3.forEach(function(п, r){
+  var cy0 = ВЕРХ + ВИС * r;
+  ч.push('<text x="0" y="0" text-anchor="middle" fill="var(--amberd)" ' +
+   'font-family="var(--mono)" font-size="10" letter-spacing=".07em" ' +
+   'transform="translate(18,' + (cy0 + ВИС / 2) + ') rotate(-90)">' + п + "</text>");
+  for (var c = 0; c < 3; c++){
+   var кл = D.cells[r][c], кв = D["квадранти"][r][c];
+   ч.push('<rect class="s02-gcell" data-r="' + r + '" data-c="' + c + '" x="' +
+    cx[c] + '" y="' + cy0 + '" width="' + (cx[c + 1] - cx[c]) + '" height="' + ВИС +
+    '" fill="var(--sunk)" stroke="var(--line)"/>');
+   ч.push('<text class="s02-gn" data-r="' + r + '" data-c="' + c + '" x="' +
+    (cx[c] + 12) + '" y="' + (cy0 + 26) + '" fill="var(--ink)" ' +
+    'font-family="var(--mono)" font-size="12">' +
+    полів(кл.n) + " · " + га(кл.ha) + "</text>");
+   var частини = триРядки ? [кв["мета"], кв["площина"], кв["рівень"]]
+                          : [кв["підпис"]];
+   частини.forEach(function(ч_, і_){
+    ч.push('<text class="s02-gq" data-r="' + r + '" data-c="' + c + '" x="' +
+     (cx[c] + 12) + '" y="' + (cy0 + 46 + і_ * 15) + '" fill="var(--ink2)" ' +
+     'font-family="var(--mono)" font-size="11">' + ч_ + "</text>");
+   });
+  }
+ });
+ ч.push("</svg>");
+
+ var групи = Л["групи"].map(function(гр){
+  return '<div class="s02-lg"><div class="s02-lgh">' + гр["назва"] +
+   ' <span class="s02-lgp">· ' + гр["про"] + "</span></div>" +
+   гр["терміни"].map(function(т){
+    return '<div class="s02-lgr"><span class="s02-lgt">' + т[0] +
+     '</span><span class="s02-lgd">' + т[1] + "</span></div>";
+   }).join("") + "</div>";
+ }).join("");
+ var рядкиП = D["підсумок"].map(function(р){
+  return '<div class="s02-srow"><div class="s02-st">' + р["текст"] +
+   '<div class="s02-sp">' + р["пояснення"] + "</div></div>" +
+   '<div class="s02-sn">' + полів(р.n) + "</div>" +
+   '<div class="s02-sn">' + га(р.ha) + "</div></div>";
+ }).join("");
+ к.innerHTML = ч.join("") +
+   '<div class="s02-sh s02-sh2">' + Л["заголовок"] + "</div>" +
+   '<div class="s02-legend">' + групи + "</div>" +
+   '<div class="s02-lgnote">' + Л["підпис"] + "</div>" +
+   '<div class="s02-sh s02-sh2">' + D["підсумок_заголовок"] + "</div>" + рядкиП +
+   '<div class="s02-out">' + D["підсумок_висновок"] + "</div>";
+
+ /* Клітинка сітки підсвічує свою клітинку матриці, решта гасне. */
+ var обрана = null, mx = document.getElementById("s02-mx");
+ function ключ(e){ return e.getAttribute("data-r") + "-" + e.getAttribute("data-c"); }
+ [].forEach.call(к.querySelectorAll(".s02-gcell"), function(е){
+  е.style.cursor = "pointer";
+  е.addEventListener("click", function(){
+   var к_ = ключ(е);
+   обрана = (обрана === к_) ? null : к_;
+   [].forEach.call(к.querySelectorAll(".s02-gcell"), function(г){
+    г.setAttribute("fill", обрана === ключ(г) ? "var(--amber-soft)" : "var(--sunk)"); });
+   [].forEach.call(mx.querySelectorAll(".s02-seg"), function(г){
+    г.setAttribute("opacity",
+      обрана === null || г.getAttribute("data-cell") === обрана ? 1 : 0.15); });
+   [].forEach.call(mx.querySelectorAll(".s02-zone, .s02-zg, .s02-cell, .s02-cellbg"),
+    function(г){ г.setAttribute("opacity", обрана === null ? 1 : 0.15); });
+  });
+ });
+})();
+
+/* ── 3 · КАРТА: одна точка — одне поле, кластер — село ─────────────────── */
+(function(){
+ var s = document.getElementById("s02-map");
+ var W = 1264, H = 560;
+
+ /* Компактна спіраль кільцями. Жодної випадковості: вхід — самі радіуси в
+    заданому порядку, вихід однозначний. Крок кільця — найбільший радіус
+    цього кільця плюс 3 px понад попереднє. */
+ function спіраль(rs){
+  var поз = [{x: 0, y: 0}];
+  if (rs.length < 2) return поз;
+  var i = 1, Rвнутр = rs[0];
+  while (i < rs.length){
+   var rк = rs[i], R = Rвнутр + rк + 3;
+   var кут = Math.asin(Math.min(1, (rк + 1.5) / R));
+   var місць = Math.max(1, Math.floor(Math.PI / кут));
+   var n = Math.min(місць, rs.length - i);
+   for (var t = 0; t < n; t++) rк = Math.max(rк, rs[i + t]);
+   R = Rвнутр + rк + 3;
+   for (var t2 = 0; t2 < n; t2++){
+    var a = -Math.PI / 2 + 2 * Math.PI * t2 / n;
+    поз.push({x: R * Math.cos(a), y: R * Math.sin(a)});
+   }
+   Rвнутр = R + rк;
+   i += n;
+  }
+  return поз;
+ }
+
+ var села = {};
+ D.map.forEach(function(p){
+  var k = p.m || "—";
+  if (!села[k]) села[k] = {m: k, lat: 0, lon: 0, поля: []};
+  села[k].lat += p.lat; села[k].lon += p.lon; села[k].поля.push(p);
+ });
+ var A = Object.keys(села).sort().map(function(k){
+  var v = села[k];
+  v.lat /= v.поля.length; v.lon /= v.поля.length;
+  v.поля.sort(function(a, b){ return b.ha - a.ha || (a.id < b.id ? -1 : 1); });
+  v.розклад = спіраль(v.поля.map(function(f){ return радіус(f.ha); }));
+  v.r = Math.max.apply(null, v.розклад.map(function(т, i){
+   return Math.sqrt(т.x * т.x + т.y * т.y) + радіус(v.поля[i].ha); }));
+  return v;
+ });
+
+ var відступ = Math.max.apply(null, A.map(function(v){ return v.r; })) + 26;
+ var la = A.map(function(v){ return v.lat; }), lo = A.map(function(v){ return v.lon; });
+ var la0 = Math.min.apply(null, la), la1 = Math.max.apply(null, la);
+ var lo0 = Math.min.apply(null, lo), lo1 = Math.max.apply(null, lo);
+ var X = function(v){ return відступ + (v - lo0) / (lo1 - lo0) * (W - 2 * відступ); };
+ var Y = function(v){ return відступ + (la1 - v) / (la1 - la0) * (H - 2 * відступ - 14); };
+
+ // Спершу всі точки, потім усі підписи: інакше підпис не знає про кластери,
+ // які ще не намальовані, і накриває сусіда. Саме так злиплись
+ // «МАСИВ_11» і «МАСИВ_13».
+ var центри = [], усіТочки = [];
+ A.forEach(function(v){
+  var cx = X(v.lon), cy = Y(v.lat);
+  var gк = el("g", {"class": "s02-cluster", "data-masyv": v.m, "data-n": v.поля.length});
+  v.поля.forEach(function(f, i){
+   var g = el("g", {"class": "s02-seg", "data-zona": f["зона"]});
+   var тx = cx + v.розклад[i].x, тy = cy + v.розклад[i].y;
+   кружечок(g, тx, тy, f);
+   усіТочки.push({x: тx, y: тy, r: радіус(f.ha)});
+   g.addEventListener("mouseenter", function(){
+    картка(document.getElementById("s02-p3"), g, f); });
+   g.addEventListener("mouseleave", function(){ ховати("s02-p3"); });
+   gк.appendChild(g);
+  });
+  s.appendChild(gк);
+  центри.push({v: v, cx: cx, cy: cy, g: gк});
+ });
+
+ var зайнятіК = [], безПідпису = [];
+ function перетинК(a, b){
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+ }
+ function вільноК(r){
+  if (r.x < 2 || r.y < 2 || r.x + r.w > W - 2 || r.y + r.h > H - 18) return false;
+  for (var i = 0; i < зайнятіК.length; i++) if (перетинК(r, зайнятіК[i])) return false;
+  for (var j = 0; j < усіТочки.length; j++){
+   var p = усіТочки[j];
+   if (перетинК(r, {x: p.x - p.r, y: p.y - p.r, w: p.r * 2, h: p.r * 2})) return false;
+  }
+  return true;
+ }
+ // більші кластери підписуємо першими: їм важче знайти місце
+ центри.sort(function(a, b){ return b.v.поля.length - a.v.поля.length; });
+ центри.forEach(function(ц){
+  var v = ц.v;
+  var вузол = текст({x: 0, y: 0, fill: "var(--ink2)", "class": "s02-maslab",
+    "data-masyv": v.m, "font-size": 9}, v.m);
+  ц.g.appendChild(вузол);
+  var поз = [[ц.cx, ц.cy - v.r - 5, "middle"], [ц.cx, ц.cy + v.r + 12, "middle"],
+             [ц.cx + v.r + 5, ц.cy + 3, "start"], [ц.cx - v.r - 5, ц.cy + 3, "end"]];
+  var стало = false;
+  for (var i = 0; i < поз.length; i++){
+   вузол.setAttribute("x", поз[i][0]);
+   вузол.setAttribute("y", поз[i][1]);
+   вузол.setAttribute("text-anchor", поз[i][2]);
+   var b = вузол.getBBox();
+   var рамка = {x: b.x - 2, y: b.y - 2, w: b.width + 4, h: b.height + 4};
+   if (вільноК(рамка)){ зайнятіК.push(рамка); стало = true; break; }
+  }
+  // Місця немає — підпис не малюємо взагалі. Мовчки накрити сусіда не можна.
+  if (!стало){ ц.g.removeChild(вузол); безПідпису.push(v.m); }
+ });
+ s.setAttribute("data-masyvy-bez-pidpysu", безПідпису.join("|"));
+ // Масштабної лінійки немає свідомо: на геокодах центру села вона брехала б.
+ s.appendChild(текст({x: 12, y: H - 8, fill: "var(--ink3)",
+   "font-family": "var(--mono)", "font-size": 9}, "схема розташування · північ угорі"));
+})();
+
+/* ── перемикач обстеження: стан спільний для матриці й карти ───────────── */
+(function(){
+ var усі = document.getElementById("s02-tg-all"), зі = document.getElementById("s02-tg-an");
+ function застосувати(увімк){
+  АГРО = увімк;
+  усі.setAttribute("aria-pressed", String(!увімк));
+  зі.setAttribute("aria-pressed", String(увімк));
+  // Нічого не гасимо: решта 83 точки лишаються як є, зʼявляється лише крапка.
+  агроТочки.forEach(function(т){ т.setAttribute("display", увімк ? "inline" : "none"); });
+ }
+ усі.addEventListener("click", function(){ застосувати(false); });
+ зі.addEventListener("click", function(){ застосувати(true); });
+ застосувати(false);
+})();
+
+ document.body.setAttribute("data-gotovo", "1");
+}
+
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(малювати);
+else addEventListener("load", малювати);
+})();
+</script>
+</body>
+</html>

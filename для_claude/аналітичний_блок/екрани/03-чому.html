@@ -1,0 +1,3317 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Екран 03 · Чому поля стоять там, де стоять</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- ============================================================
+     БЛОК 1 · data-tokens
+     Побайтово однаковий в УСІХ екранах. Джерело — report/tokens.css,
+     синхронізує report/токени.py. Руками не правиться.
+     ============================================================ -->
+<style data-tokens>
+/* tokens.css — ЄДИНЕ джерело токенів звіту АІК.
+   Цей файл і блок <style data-tokens> у кожному екрані — одне й те саме.
+   Екран про тему не знає: він знає лише токени. Перемикач теми живе
+   в обгортці автономного перегляду й у збірнику, не в самому екрані.
+
+   Три речі, які тут не можна зламати:
+   1) @media (prefers-color-scheme:light) стоїть із селектором
+      :root:not([data-theme="dark"]) — щоб явний вибір теми мав
+      пріоритет над системним;
+   2) окремий блок :root[data-theme="light"] з тими самими значеннями —
+      для примусового перемикання;
+   3) color-scheme перевизначається всередині КОЖНОГО набору, інакше
+      браузер намалює скролбари й поля вводу від іншої теми.
+*/
+:root{
+ --ink:#E8E9EA; --ink2:#9BA1A6; --ink3:#6B7176;
+ --ground:#1A1D1F; --panel:#212528; --sunk:rgba(0,0,0,.18);
+ --line:#32373B; --line2:#454B50;
+ --amber:#D9A441; --amberd:#8A6B2C; --amber-soft:rgba(П110,164,65,.07);
+ --lo:#B4442E; --mid:#C98A32; --hi:#3A5F48;
+ --lo-soft:rgba(180,68,46,.05); --mid-soft:rgba(201,138,50,.05); --hi-soft:rgba(58,95,72,.07);
+ --sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+ --mono:"IBM Plex Mono",ui-monospace,monospace;
+ --maxw:1320px;
+ /* шкала рівня, шість кроків. Спільна для стовпчиків, матриці й
+    карти. Світлий набір — не той самий колір «як є»: на кремовому
+    тлі темні значення не тримають 3:1 за WCAG 1.4.11. */
+ --lvl0:#9B624E; --lvl1:#9B7752; --lvl2:#9C8E54; --lvl3:#93A65B; --lvl4:#7EC168; --lvl5:#79D598;
+ /* три сили екранів 3–4: погода · ґрунт · технологія.
+    Категорійні, не шкала: порядок між ними не читається як більше-менше. */
+ --pl-w:#7FA0C0; --pl-s:#B39A74; --pl-t:#A193CC;
+ --lvl-fill:.42;
+ color-scheme:dark;
+}
+@media (prefers-color-scheme:light){
+ :root:not([data-theme="dark"]){
+  --ink:#1D2124; --ink2:#555D63; --ink3:#868E94;
+  --ground:#F6F3ED; --panel:#FFFDF9; --sunk:rgba(0,0,0,.035);
+  --line:#E2DCD2; --line2:#CFC7BA;
+  --amber:#9A6B12; --amberd:#B8913C; --amber-soft:rgba(П078,П037,18,.07);
+  --lo:#9B3826; --mid:#9A6B12; --hi:#2F5240;
+  --lo-soft:rgba(155,56,38,.04); --mid-soft:rgba(П078,П037,18,.045); --hi-soft:rgba(47,82,64,.055);
+  --lvl0:#A87D6E; --lvl1:#987655; --lvl2:#837332; --lvl3:#5D7415; --lvl4:#2D7515; --lvl5:#09702B;
+  --pl-w:#3E6B96; --pl-s:#7A6238; --pl-t:#5E4E96;
+  --lvl-fill:.62;
+  color-scheme:light;
+ }
+}
+:root[data-theme="light"]{
+ --ink:#1D2124; --ink2:#555D63; --ink3:#868E94;
+ --ground:#F6F3ED; --panel:#FFFDF9; --sunk:rgba(0,0,0,.035);
+ --line:#E2DCD2; --line2:#CFC7BA;
+ --amber:#9A6B12; --amberd:#B8913C; --amber-soft:rgba(П078,П037,18,.07);
+ --lo:#9B3826; --mid:#9A6B12; --hi:#2F5240;
+ --lo-soft:rgba(155,56,38,.04); --mid-soft:rgba(П078,П037,18,.045); --hi-soft:rgba(47,82,64,.055);
+  --lvl0:#A87D6E; --lvl1:#987655; --lvl2:#837332; --lvl3:#5D7415; --lvl4:#2D7515; --lvl5:#09702B;
+  --pl-w:#3E6B96; --pl-s:#7A6238; --pl-t:#5E4E96;
+ --lvl-fill:.62;
+ color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+ font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;
+ padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+/* --- спільні компонентні класи звіту --- */
+.screen{max-width:var(--maxw);margin:0 auto;border:1px solid var(--line);background:var(--panel);
+ border-radius:3px;padding:20px}
+.sh{display:flex;gap:11px;align-items:flex-start;margin-bottom:6px}
+.badge{flex:none;font-family:var(--mono);font-size:11px;line-height:1.75;padding:0 7px;
+ border:1px solid var(--line2);border-radius:2px;color:var(--ink2)}
+.q{margin:0;font-size:18px;font-weight:500;letter-spacing:-.01em}
+.a{margin:3px 0 13px;color:var(--ink2);font-size:14px;max-width:66ch}
+.scopes{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.sc{font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;padding:2px 8px;
+ border-radius:2px;border:1px solid;background:var(--sunk)}
+.sc.farm{border-color:var(--line2);color:var(--ink2)}
+.sc.deep{border-color:var(--amberd);color:var(--amber)}
+.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);margin-bottom:16px}
+@media(min-width:640px){.nums{grid-template-columns:repeat(4,1fr)}}
+.num{background:var(--panel);padding:14px 13px}
+.num .v{font-family:var(--mono);font-size:23px;line-height:1.15;color:var(--ink)}
+.num .v.hi{color:var(--amber)}
+.num .k{font-size:12px;color:var(--ink2);margin-top:3px}
+.src{font-family:var(--mono);font-size:11px;color:var(--ink3);margin:14px 0 0}
+.src b{color:var(--ink2);font-weight:400}
+.take{margin:14px 0 0;padding:12px 14px;border-left:2px solid var(--amberd);background:var(--amber-soft)}
+.take p{margin:0;font-size:12.5px;color:var(--ink2)}
+.take ul{margin:6px 0 0;padding-left:17px;font-size:12.5px;color:var(--ink3)}
+.take li{margin:3px 0}
+/* --- каркас сторінки звіту: спільний для всіх екранів, не для одного --- */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:30px 28px 60px}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;
+ border-bottom:1px solid var(--line);padding-bottom:14px}
+.hd h1{margin:0;font-size:25px;font-weight:600;letter-spacing:-.015em}
+/* .meta, а не .sc: .sc вище — це жетони області, і два сенси на одне імʼя
+   вже коштували нам амброї рамки на екрані 1 */
+.hd .meta{font-family:var(--mono);font-size:11.5px;color:var(--ink3);
+ text-align:right;line-height:1.85}
+.hd .meta b{color:var(--amber);font-weight:500}
+.lead{color:var(--ink2);font-size:14.5px;max-width:90ch;margin:15px 0 0}
+.sec{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+.sec h2{margin:0 0 2px;font-size:12px;font-family:var(--mono);letter-spacing:.08em;
+ color:var(--ink2);font-weight:500}
+.sec .cap{color:var(--ink3);font-size:12px;margin-bottom:12px}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<!-- ============================================================
+     БЛОК 2 · стилі екрана, префікс s03-
+     Жодних глобальних селекторів. Чисел тут немає.
+     ============================================================ -->
+<style>
+.s03-tabs{display:flex;gap:1px;background:var(--line);margin:18px 0 0;flex-wrap:wrap}
+.s03-tab{flex:1 1 170px;background:var(--panel);padding:10px 13px 11px;text-align:left;
+ border-bottom:2px solid transparent;font-size:14.5px;color:var(--ink2);line-height:1.25}
+.s03-tab .n{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.07em;
+ color:var(--ink3)}
+.s03-tab small{display:block;font-size:11.5px;color:var(--ink3);margin-top:1px}
+.s03-tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--amber);
+ background:var(--panel)}
+.s03-tab[aria-selected="true"] .n{color:var(--amber)}
+.s03-pane{display:none}
+.s03-pane.on{display:block}
+
+/* ── смуги влади ─────────────────────────────────────────── */
+.s03-pw{display:grid;gap:1px;background:var(--line)}
+.s03-pw .r{background:var(--panel);display:grid;grid-template-columns:152px 1fr 210px;
+ gap:15px;align-items:center;padding:13px 15px}
+@media(max-width:860px){.s03-pw .r{grid-template-columns:1fr;row-gap:7px}}
+.s03-pw .nm b{display:block;font-size:15.5px;font-weight:600;letter-spacing:.01em}
+.s03-pw .nm span{font-size:12px;color:var(--ink3)}
+.s03-pw .bar{display:flex;height:28px;border:1px solid var(--line)}
+.s03-pw .bar>div{display:flex;align-items:center;padding:0 9px;font-size:12px;
+ white-space:nowrap;overflow:hidden}
+.s03-pw .no{background:var(--sunk);color:var(--ink3);
+ background-image:repeating-linear-gradient(45deg,transparent,transparent 4px,
+ var(--line) 4px,var(--line) 5px)}
+.s03-pw .yes{background:var(--amber-soft);box-shadow:inset 0 0 0 1px var(--amberd);
+ color:var(--amber)}
+.s03-pw .hint{font-size:12px;color:var(--ink2);line-height:1.45}
+.s03-pw .r.w .nm b{color:var(--ink2)} .s03-pw .r.s .nm b{color:var(--mid)}
+.s03-pw .r.t .nm b{color:var(--amber)}
+
+/* ── сітка груп 3×3 ──────────────────────────────────────── */
+.s03-gr{display:grid;grid-template-columns:96px repeat(3,1fr);gap:1px;background:var(--line)}
+.s03-gr>*{background:var(--panel);padding:10px 11px}
+.s03-gr .h{font-size:11.5px;color:var(--ink3);text-align:center}
+.s03-gr .rh{font-size:11.5px;color:var(--ink3);display:flex;align-items:center}
+.s03-gr .c{text-align:center;position:relative}
+.s03-gr .c em{display:block;font-style:normal;font-size:11.5px;margin-bottom:3px;
+ line-height:1.2}
+.s03-gr .c b{font-family:var(--mono);font-size:17px;font-weight:400;color:var(--ink)}
+.s03-gr .c i{display:block;font-style:normal;font-family:var(--mono);font-size:10px;
+ color:var(--ink3)}
+.s03-gr .c{box-shadow:inset 0 0 0 1px transparent}
+
+/* ── плитки покриття ─────────────────────────────────────── */
+.s03-cov{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));
+ gap:1px;background:var(--line)}
+.s03-cov .t{background:var(--panel);padding:12px 13px}
+.s03-cov .v{font-family:var(--mono);font-size:21px;color:var(--ink)}
+.s03-cov .v.zero{color:var(--ink3)}
+.s03-cov .k{font-size:12px;color:var(--ink2);margin-top:2px;line-height:1.3}
+.s03-cov .track{height:4px;background:var(--sunk);margin-top:7px}
+.s03-cov .track i{display:block;height:100%;background:var(--amber);opacity:.55}
+
+/* ── таблиця «сила × групи» і «критерій × групи» ─────────── */
+.s03-tb{width:100%;border-collapse:collapse;font-size:12.5px}
+.s03-tb th{font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:var(--ink3);
+ font-weight:400;padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}
+.s03-tb th:first-child{text-align:left}
+.s03-tb td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:center;
+ vertical-align:top}
+.s03-tb td:first-child{text-align:left}
+.s03-tb .nm{color:var(--ink);font-size:12.5px}
+.s03-tb .nm small{display:block;color:var(--ink3);font-size:10.5px;font-family:var(--mono)}
+.s03-tb .nm a{color:var(--amber);text-decoration:none;border-bottom:1px solid var(--amberd)}
+.s03-tb .v{font-family:var(--mono);font-size:12px;color:var(--ink)}
+.s03-tb .track{height:4px;background:var(--sunk);margin-top:4px}
+.s03-tb .track i{display:block;height:100%;background:var(--lo);opacity:.65}
+.s03-tb .nd{font-family:var(--mono);font-size:10px;color:var(--line2);margin-top:2px}
+.s03-tb tr.off td{opacity:.45}
+.s03-tb tr.all{background:var(--amber-soft)}
+.s03-tb tr.all .nm{color:var(--amber)}
+
+/* ── панель критеріїв ────────────────────────────────────── */
+.s03-cgroup{margin-top:11px}
+.s03-cgroup>h4{margin:0 0 6px;font-family:var(--mono);font-size:10px;letter-spacing:.07em;
+ color:var(--ink3);font-weight:400}
+.s03-chips{display:flex;flex-wrap:wrap;gap:6px}
+.s03-chip{display:inline-flex;align-items:stretch;border:1px solid var(--line2);
+ border-radius:3px;overflow:hidden;background:var(--panel)}
+.s03-chip .body{display:flex;align-items:center;gap:7px;padding:5px 9px;font-size:12.5px;
+ color:var(--ink2)}
+.s03-chip .tick{font-family:var(--mono);font-size:11px;color:var(--line2)}
+.s03-chip .thr{font-family:var(--mono);font-size:10.5px;color:var(--ink3)}
+.s03-chip .cnt{font-family:var(--mono);font-size:11px;color:var(--ink3);
+ padding-left:7px;border-left:1px solid var(--line)}
+.s03-chip .edit{padding:5px 8px;border-left:1px solid var(--line2);
+ font-family:var(--mono);font-size:10.5px;color:var(--ink3)}
+.s03-chip.on{border-color:var(--lo);background:var(--lo-soft)}
+.s03-chip.on .body{color:var(--ink)} .s03-chip.on .tick{color:var(--lo)}
+.s03-chip.on .cnt{color:var(--lo)}
+.s03-chip.dead{opacity:.5}
+.s03-chip .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;
+ color:var(--amber);border:1px solid var(--amberd);border-radius:2px;padding:0 4px}
+
+.s03-thr{margin:7px 0 0;padding:10px 12px;border:1px solid var(--line2);background:var(--sunk)}
+.s03-thr .lv{display:flex;gap:1px;background:var(--line);margin-bottom:6px;flex-wrap:wrap}
+.s03-thr .lv button{flex:1 1 92px;background:var(--panel);padding:7px 8px;text-align:center;
+ font-size:11.5px;color:var(--ink2);line-height:1.3}
+.s03-thr .lv button small{display:block;font-family:var(--mono);font-size:9.5px;
+ color:var(--ink3)}
+.s03-thr .lv button[aria-pressed="true"]{background:var(--lo-soft);
+ box-shadow:inset 0 0 0 1px var(--lo);color:var(--ink)}
+.s03-thr .src{font-family:var(--mono);font-size:10.5px;color:var(--ink3)}
+.s03-thr input[type=range]{width:100%;margin:2px 0 6px}
+
+.s03-res{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 9px;
+ padding:9px 11px;border-left:2px solid var(--amberd);background:var(--amber-soft)}
+.s03-res .lab{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--ink3)}
+.s03-tagx{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--amberd);
+ border-radius:2px;padding:2px 6px;font-size:12px;color:var(--amber)}
+.s03-tagx b{font-weight:400}
+.s03-tagx span{font-family:var(--mono);font-size:12px}
+.s03-res .sum{margin-left:auto;font-size:13px;color:var(--ink)}
+.s03-res .sum b{font-family:var(--mono);font-weight:500}
+.s03-res .reset{font-family:var(--mono);font-size:11px;color:var(--ink3);
+ text-decoration:underline}
+
+/* ── сітка полів і профіль ───────────────────────────────── */
+.s03-two{display:grid;grid-template-columns:1fr 372px;gap:1px;background:var(--line)}
+@media(max-width:1000px){.s03-two{grid-template-columns:1fr}}
+.s03-two>div{background:var(--panel);padding:13px 14px}
+.s03-plot{display:block;width:100%;height:auto}
+.s03-plot .ax{stroke:var(--line);stroke-width:1}
+.s03-plot .axd{stroke:var(--line2);stroke-width:1;stroke-dasharray:3 3}
+.s03-plot .lb{fill:var(--ink3);font-family:var(--mono);font-size:7px}
+.s03-plot .dot{fill:none;stroke:var(--line2);stroke-width:1.1;cursor:pointer}
+.s03-plot .dot.hit{fill:var(--lo);stroke:var(--lo)}
+.s03-plot .dot.cand{fill:var(--amber);stroke:var(--amber)}
+.s03-plot .dot.nd{stroke:var(--line2);stroke-dasharray:2 2}
+.s03-plot .dot.sel{stroke:var(--ink);stroke-width:2}
+.s03-plot .ring{fill:none;stroke:var(--ink3);stroke-width:.8;stroke-dasharray:2 2}
+.s03-plot .zone{fill:none;stroke-width:1;opacity:.55}
+.s03-plot .zlab{font-family:var(--mono);font-size:7.5px;opacity:.85}
+.s03-legend{font-family:var(--mono);font-size:10.5px;color:var(--ink3);margin:8px 0 0}
+
+.s03-prof h4{margin:0 0 1px;font-size:15px;font-weight:600}
+.s03-prof .sub{font-family:var(--mono);font-size:11px;color:var(--ink3);margin-bottom:9px}
+.s03-prof dl{display:grid;grid-template-columns:auto auto;gap:2px 10px;margin:0 0 10px;
+ font-family:var(--mono);font-size:11px}
+.s03-prof dt{color:var(--ink3)} .s03-prof dd{margin:0;color:var(--ink2);text-align:right}
+.s03-tr{display:block;width:100%;height:auto;margin:4px 0 8px}
+.s03-tr .base{stroke:var(--amberd);stroke-width:1;stroke-dasharray:3 3}
+.s03-tr .ln{fill:none;stroke:var(--line2);stroke-width:1.3}
+.s03-tr .pt{stroke:var(--panel);stroke-width:1.2;fill:var(--ink2)}
+.s03-tr .cu,.s03-tr .yr{fill:var(--ink3);font-family:var(--mono);font-size:7.5px;
+ text-anchor:middle}
+.s03-prof .force{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.s03-prof .force>b{font-family:var(--mono);font-size:10px;letter-spacing:.07em;
+ color:var(--ink3)}
+.s03-prof .force.act>b{color:var(--amber)}
+.s03-prof .row{display:grid;grid-template-columns:1fr auto auto;gap:8px;
+ font-size:11.5px;padding:2px 0}
+.s03-prof .row .st{font-family:var(--mono);font-size:10.5px}
+.s03-prof .row .st.є{color:var(--lo)} .s03-prof .row .st.немає{color:var(--ink3)}
+.s03-prof .row .st.кандидат{color:var(--amber)}
+.s03-prof .row .st.невиміряно{color:var(--line2)}
+.s03-prof .row .val{font-family:var(--mono);font-size:10.5px;color:var(--ink2)}
+
+.s03-tip{position:fixed;pointer-events:none;z-index:9;max-width:290px;padding:8px 10px;
+ border:1px solid var(--line2);background:var(--panel);font-size:11.5px;color:var(--ink2);
+ box-shadow:0 4px 14px var(--sunk);opacity:0;transition:opacity .08s}
+.s03-tip.on{opacity:1}
+.s03-tip b{color:var(--ink);font-weight:500}
+.s03-tip ul{margin:5px 0 0;padding-left:15px}
+
+.s03-note{margin-top:13px;padding:11px 13px;border-left:2px solid var(--line2);
+ background:var(--sunk)}
+.s03-note p{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.5}
+.s03-note p+p{margin-top:6px}
+.s03-note.hot{border-left-color:var(--amberd);background:var(--amber-soft)}
+.s03-note.hot p{color:var(--ink)}
+.s03-note b{color:var(--ink);font-weight:500}
+.s03-src{font-family:var(--mono);font-size:10.5px;color:var(--ink3);margin:12px 0 0;
+ line-height:1.6}
+.s03-src a{color:var(--ink2)}
+.s03-farm li{font-size:13px;color:var(--ink2);margin:5px 0;line-height:1.5}
+.s03-farm li b{color:var(--ink);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div>
+      <h1 id="s03-h1"></h1>
+      <p class="lead" id="s03-lead"></p>
+    </div>
+    <div class="meta" id="s03-meta"></div>
+  </div>
+
+  <nav class="s03-tabs" id="s03-tabs" role="tablist"></nav>
+  <div class="s03-pane on" id="t0"></div>
+  <div class="s03-pane" id="t1"></div>
+  <div class="s03-pane" id="t2"></div>
+  <div class="s03-pane" id="t3"></div>
+</div>
+<div class="s03-tip" id="s03-tip"></div>
+
+<!-- ============================================================
+     БЛОК 3 · спільні функції
+     Побайтово однаковий в усіх екранах. Джерело — report/shared.js.
+     ============================================================ -->
+<script data-shared>
+/* shared.js — ЄДИНЕ джерело спільних помічників звіту АІК.
+   Цей файл і блок <script data-shared> у кожному екрані — одне й те саме,
+   рівно як tokens.css і <style data-tokens>. */
+window.FF = (function(){
+ /* Вузький нерозривний пробіл U+202F. Звичайний пробіл у моноширинному
+    шрифті займає повну ширину знака, і «6 435» розривається навпіл. */
+ var ТОНКИЙ = '\u202F';
+ function число(x, знаків){
+  var n = (знаків === undefined) ? 3 : знаків;
+  var s = Math.abs(x).toFixed(n);
+  var ч = s.split('.');
+  ч[0] = ч[0].replace(/\B(?=(\d{3})+(?!\d))/g, ТОНКИЙ);
+  return (x < 0 ? '−' : '') + ч.join(',');
+ }
+ /* Українські форми. 1 поле · 2-4 поля · 5 і більше полів;
+    11-14 — завжди множина, попри те, що закінчуються на 1-4. */
+ function форма(n, одна, дві, багато){
+  var a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return багато;
+  if (b > 1 && b < 5) return дві;
+  if (b === 1) return одна;
+  return багато;
+ }
+ /* Дієслово при числі: одне поле НЕ ОКУПАЄТЬСЯ, два і більше НЕ ОКУПАЮТЬСЯ.
+    Однина тільки при числах, що закінчуються на 1, крім 11. */
+ function дієслово(n, одн, мн){
+  var a = Math.abs(n) % 100, b = a % 10;
+  return (b === 1 && a !== 11) ? одн : мн;
+ }
+ return {
+  тонкий: ТОНКИЙ,
+  дієслово: дієслово,
+  окупається: function(n){ return дієслово(n, 'не окупається', 'не окупаються'); },
+  число: число,
+  ціле: function(x){ return число(x, 0); },
+  поле: function(n){ return форма(n, 'поле', 'поля', 'полів'); },
+  гектар: function(n){ return форма(n, 'гектар', 'гектари', 'гектарів'); },
+  сезон: function(n){ return форма(n, 'сезон', 'сезони', 'сезонів'); },
+  рік: function(n){ return форма(n, 'рік', 'роки', 'років'); },
+  полеРік: function(n){ return форма(n, 'поле-рік', 'поле-роки', 'поле-років'); }
+ };
+})();
+</script>
+
+<!-- ============================================================
+     БЛОК 4 · дані. Вшиває pipeline/inline_data.py з
+     pipeline/out/screen_03.json. Руками не правиться.
+     ============================================================ -->
+<script>
+/* ДАНІ ТУТ — ЗНЕОСОБЛЕНИЙ ЗРАЗОК, А НЕ ПОВНИЙ НАБІР.
+   З кожного довгого переліку лишено по два елементи; коди полів
+   і назви населених пунктів замінені на П001… і МАСИВ_1…
+   у ВСЬОМУ файлі, разом із докрядками коду.
+   Робочий файл із повними даними: робота/_АІК_звіт/report/screens/03-чому.html
+   Дані туди вшиває pipeline/inline_data.py зі screen_03.json. */
+const D03 = {
+ "мета": {
+  "екран": "03",
+  "заголовок": "Чому поля стоять там, де стоять",
+  "джерело": "АІК_база_2026-09-20 · протокол ХАНЗЕ АГРІ · шаблон",
+  "лід": "На кожне поле діють три сили — погода, ґрунт і технологія господарства. Вони різняться тим, скільки в них влади у господарства. Ми перебираємо їх у цьому порядку: до чого пристосовуємось, що частково змінюємо, чим керуємо повністю. Дій і норм тут немає — тільки де що проявляється.",
+  "полів": 105,
+  "га": 5810.0,
+  "витрати": 35188.0,
+  "межі": {
+   "рівень": [
+    0.9516,
+    1.0883
+   ],
+   "стабільність": [
+    0.1356,
+    0.227
+   ]
+  }
+ },
+ "таби": [
+  {
+   "id": "t0",
+   "номер": "3.1",
+   "назва": "Три сили",
+   "під": "влада · групи · покриття"
+  },
+  {
+   "id": "t1",
+   "номер": "3.2",
+   "назва": "Погода",
+   "під": "пристосовуємось"
+  },
+  "… ще 2, повний перелік — у pipeline/out/"
+ ],
+ "групи": [
+  {
+   "код": "НН",
+   "назва": "Низькі нестабільні",
+   "токен": "--lvl0",
+   "полів": 22,
+   "га": 1061.4
+  },
+  {
+   "код": "СН",
+   "назва": "Стабільно низькі",
+   "токен": "--lvl1",
+   "полів": 13,
+   "га": 811.5
+  },
+  "… ще 4, повний перелік — у pipeline/out/"
+ ],
+ "клітинки": [
+  {
+   "stab": 0,
+   "рів": 0,
+   "група": "СН",
+   "полів": 3,
+   "га": 163.1
+  },
+  {
+   "stab": 0,
+   "рів": 1,
+   "група": "Ср",
+   "полів": 15,
+   "га": 706.9
+  },
+  "… ще 7, повний перелік — у pipeline/out/"
+ ],
+ "осі": {
+  "рівень": [
+   "нижче",
+   "на рівні",
+   "вище"
+  ],
+  "стабільність": [
+   "стабільні",
+   "середні",
+   "нестабільні"
+  ]
+ },
+ "сили": {
+  "погода": {
+   "назва": "Погода",
+   "влада": "пристосовуємось",
+   "поза_владою": 0.95,
+   "підказка": "Лишається волога: пожнивні рештки, мінімізація обробітку, покривні культури.",
+   "праворуч": "волога",
+   "стартовий": "гранулометрія",
+   "summary_keys": [
+    "гранулометрія",
+    "ЄКО",
+    "… ще 2, повний перелік — у pipeline/out/"
+   ]
+  },
+  "ґрунт": {
+   "назва": "Ґрунт",
+   "влада": "змінюємо частково",
+   "поза_владою": 0.7,
+   "підказка": "Більшість приймаємо. Змінюємо хімію — і тільки вона підіймає стелю поля.",
+   "праворуч": "кислотність, забезпеченість",
+   "стартовий": "pH",
+   "summary_keys": [
+    "pH",
+    "P",
+    "… ще 3, повний перелік — у pipeline/out/"
+   ]
+  },
+  "технологія": {
+   "назва": "Технологія",
+   "влада": "керуємо повністю",
+   "поза_владою": 0.0,
+   "підказка": "Тут немає даності — тільки рішення.",
+   "праворуч": "",
+   "стартовий": "провали_під_слабкою",
+   "summary_keys": [
+    "провали_під_слабкою",
+    "невідповідність",
+    "… ще 7, повний перелік — у pipeline/out/"
+   ]
+  }
+ },
+ "порядок_сил": [
+  "погода",
+  "ґрунт",
+  "технологія"
+ ],
+ "групи_фішок": {
+  "погода": [
+   {
+    "код": "все",
+    "назва": ""
+   }
+  ],
+  "ґрунт": [
+   {
+    "код": "даність",
+    "назва": "даність"
+   },
+   {
+    "код": "змінюємо",
+    "назва": "що змінюємо"
+   }
+  ],
+  "технологія": [
+   {
+    "код": "розміщення",
+    "назва": "розміщення і ротація"
+   },
+   {
+    "код": "захист",
+    "назва": "захист"
+   },
+   "… ще 3, повний перелік — у pipeline/out/"
+  ]
+ },
+ "покриття": [
+  {
+   "назва": "урожайність і розміщення",
+   "є": 105,
+   "усього": 105
+  },
+  {
+   "назва": "реакція на важкі роки",
+   "є": 104,
+   "усього": 105
+  },
+  "… ще 4, повний перелік — у pipeline/out/"
+ ],
+ "зведення": {
+  "погода": {
+   "НН": {
+    "є": 14,
+    "виміряно": 22,
+    "усього": 22,
+    "без_даних": 0
+   },
+   "СН": {
+    "є": 5,
+    "виміряно": 12,
+    "усього": 13,
+    "без_даних": 1
+   },
+   "СрН": {
+    "є": 1,
+    "виміряно": 7,
+    "усього": 7,
+    "без_даних": 0
+   },
+   "Ср": {
+    "є": 9,
+    "виміряно": 28,
+    "усього": 28,
+    "без_даних": 0
+   },
+   "ВН": {
+    "є": 3,
+    "виміряно": 18,
+    "усього": 18,
+    "без_даних": 0
+   },
+   "СВ": {
+    "є": 0,
+    "виміряно": 17,
+    "усього": 17,
+    "без_даних": 0
+   }
+  },
+  "ґрунт": {
+   "НН": {
+    "є": 2,
+    "виміряно": 3,
+    "усього": 22,
+    "без_даних": 19
+   },
+   "СН": {
+    "є": 4,
+    "виміряно": 4,
+    "усього": 13,
+    "без_даних": 9
+   },
+   "СрН": {
+    "є": 0,
+    "виміряно": 1,
+    "усього": 7,
+    "без_даних": 6
+   },
+   "Ср": {
+    "є": 5,
+    "виміряно": 6,
+    "усього": 28,
+    "без_даних": 22
+   },
+   "ВН": {
+    "є": 4,
+    "виміряно": 4,
+    "усього": 18,
+    "без_даних": 14
+   },
+   "СВ": {
+    "є": 4,
+    "виміряно": 4,
+    "усього": 17,
+    "без_даних": 13
+   }
+  },
+  "технологія": {
+   "НН": {
+    "є": 15,
+    "виміряно": 22,
+    "усього": 22,
+    "без_даних": 0
+   },
+   "СН": {
+    "є": 7,
+    "виміряно": 13,
+    "усього": 13,
+    "без_даних": 0
+   },
+   "СрН": {
+    "є": 3,
+    "виміряно": 7,
+    "усього": 7,
+    "без_даних": 0
+   },
+   "Ср": {
+    "є": 8,
+    "виміряно": 28,
+    "усього": 28,
+    "без_даних": 0
+   },
+   "ВН": {
+    "є": 6,
+    "виміряно": 18,
+    "усього": 18,
+    "без_даних": 0
+   },
+   "СВ": {
+    "є": 4,
+    "виміряно": 17,
+    "усього": 17,
+    "без_даних": 0
+   }
+  }
+ },
+ "критерії": {
+  "гранулометрія": {
+   "назва": "Гранулометрія",
+   "сила": [
+    "погода",
+    "ґрунт"
+   ],
+   "фішки": "даність",
+   "тип": "гранулометрія",
+   "покриття": "аналіз",
+   "source": "текстурні градації USDA з протоколу ХАНЗЕ АГРІ",
+   "статус": "",
+   "не_розрізняє": false,
+   "підпис_порогу": "супіщаний суглинок і легше",
+   "формула": "",
+   "поріг": 2
+  },
+  "органіка": {
+   "назва": "Органічна речовина",
+   "сила": [
+    "погода",
+    "ґрунт"
+   ],
+   "фішки": "даність",
+   "тип": "шкала",
+   "покриття": "аналіз",
+   "source": "протокол ХАНЗЕ АГРІ, аркуш «Діаграма»",
+   "статус": "",
+   "не_розрізняє": false,
+   "підпис_порогу": "",
+   "формула": "",
+   "шкала": "орг_речовина",
+   "поріг": 2
+  },
+  "ЄКО": {
+   "назва": "Ємність катіонного обміну",
+   "сила": [
+    "погода",
+    "ґрунт"
+   ],
+   "фішки": "даність",
+   "тип": "шкала",
+   "покриття": "аналіз",
+   "source": "Yara UK, «Understanding Cation Exchange Capacity»",
+   "статус": "",
+   "не_розрізняє": false,
+   "підпис_порогу": "",
+   "формула": "",
+   "шкала": "ЄКО",
+   "поріг": 2
+  },
+  "просідання": {
+   "назва": "Просідання у важкі роки",
+   "сила": [
+    "погода"
+   ],
+   "фішки": "все",
+   "тип": "число",
+   "покриття": "просідання",
+   "source": "робочий, підтвердити",
+   "статус": "кандидат",
+   "не_розрізняє": false,
+   "підпис_порогу": "",
+   "формула": "",
+   "поріг": 15,
+   "одиниця": "%",
+   "повзунок": {
+    "від": 0,
+    "до": 40,
+    "крок": 1
+   },
+   "чому_кандидат": "Важкі роки 2022 і 2024, легкі 2021 і 2025 — так визначено в базі. Визначення важкого року треба закріпити за дефіцитом вологи в критичне вікно культури."
+  },
+  "pH": {
+   "назва": "Кислотність, pH H₂O",
+   "сила": [
+    "ґрунт"
+   ],
+   "фішки": "змінюємо",
+   "тип": "шкала",
+   "покриття": "аналіз",
+   "source": "протокол ХАНЗЕ АГРІ, аркуш «Діаграма»",
+   "статус": "",
+   "не_розрізняє": false,
+   "підпис_порогу": "",
+   "формула": "",
+   "шкала": "pH_H2O",
+   "поріг": 2
+  },
+  "P": {
+   "назва": "Рухомий фосфор",
+   "сила": [
+    "ґрунт"
+   ],
+   "фішки": "змінюємо",
+   "тип": "шкала",
+   "покриття": "аналіз",
+   "source": "протокол ХАНЗЕ АГРІ, аркуш «Діаграма»",
+   "статус": "",
+   "не_розрізняє": false,
+   "підпис_порогу": "",
+   "формула": "",
+   "шкала": "P_Bray",
+   "поріг": 2
+  },
+  "K": {
+   "назва": "Обмінний калій",
+   "сила": [
+    "ґрунт"
+   ],
+   "фішки": "змінюємо",
+   "тип": "шкала",
+   "покриття": "аналіз",
+   "source": "протокол ХАНЗЕ АГРІ, аркуш «Діаграма»",
+   "статус": "",
+   "не_розрізняє": false,
+   "підпис_порогу": "",
+   "формула": "",
+   "шкала": "K",
+   "поріг": 2
+  },
+  "Mg": {
+   "назва": "Обмінний магній",
+   "сила": [
+    "ґрунт"
+   ],
+   "фішки": "змінюємо",
+   "тип": "шкала",
+   "покриття": "аналіз",
+   "source": "протокол ХАНЗЕ АГРІ, аркуш «Діаграма»",
+   "статус": "",
+   "не_розрізняє": false,
+   "підпис_порогу": "",
+   "формула": "",
+   "шкала": "Mg",
+   "поріг": 2
+  },
+  "S": {
+   "назва": "Сірка",
+   "сила": [
+    "ґрунт"
+   ],
+   "фішки": "змінюємо",
+   "тип": "шкала",
+   "покриття": "аналіз",
+   "source": "протокол ХАНЗЕ АГРІ, аркуш «Діаграма»",
+   "статус": "",
+   "не_розрізняє": false,
+   "підпис_порогу": "",
+   "формула": "",
+   "шкала": "S",
+   "поріг": 2
+  },
+  "провали_під_слабкою": {
+   "назва": "Провали під культурою, слабкою на масиві",
+   "сила": [
+    "технологія"
+   ],
+   "фішки": "розміщення",
+   "тип": "розрахунок",
+   "покриття": "усі",
+   "source": "робочий, підтвердити",
+   "статус": "",
+   "не_розрізняє": false,
+   "підпис_порогу": "",
+   "формула": "індекс < 0,80 під культурою з індексом масиву < 0,90 при n ≥ 3"
+  },
+  "невідповідність": {
+   "назва": "Невідповідність культури полю",
+   "сила": [
+    "технологія"
+   ],
+   "фішки": "розміщення",
+   "тип": "розрахунок",
+   "покриття": "усі",
+   "source": "робочий, підтвердити",
+   "статус": "",
+   "не_розрізняє": false,
+   "підпис_порогу": "",
+   "формула": "нижче інших культур поля на 0,25, жодного року ≥ 0,95"
+  },
+  "соняшник_повернення": {
+   "назва": "Соняшник: повернення раніше 4 років",
+   "сила": [
+    "технологія"
+   ],
+   "фішки": "розміщення",
+   "тип": "прапорець_бази",
+   "покриття": "усі",
+   "source": "rotation_metrics, розраховано при збірці бази",
+   "статус": "",
+   "не_розрізняє": false,
+   "підпис_порогу": "",
+   "формула": "повернення соняшнику раніше ніж через 4 роки"
+  },
+  "монокультура_3": {
+   "назва": "Монокультура 3+ роки",
+   "сила": [
+    "технологія"
+   ],
+   "фішки": "розміщення",
+   "тип": "число",
+   "покриття": "усі",
+   "source": "rotation_metrics, розраховано при збірці бази",
+   "статус": "",
+   "не_розрізняє": false,
+   "підпис_порогу": "",
+   "формула": "",
+   "поріг": 3,
+   "одиниця": "роки",
+   "повзунок": null
+  },
+  "тріазоли_років": {
+   "назва": "Тріазоли",
+   "сила": [
+    "технологія"
+   ],
+   "фішки": "захист",
+   "тип": "захист_роки",
+   "покриття": "журнал",
+   "source": "робочий, підтвердити",
+   "статус": "",
+   "не_розрізняє": false,
+   "підпис_порогу": "≥ 4 років із 6",
+   "формула": "",
+   "поріг": 4,
+   "повзунок": {
+    "від": 1,
+    "до": 6,
+    "крок": 1
+   },
+   "механізм": "DMI",
+   "механізм_назва": "DMI — інгібітори деметилювання (тріазоли)",
+   "код_механізму": "FRAC 3",
+   "ризик": {
+    "рівень": "середній",
+    "джерело": "FRAC Code List 2025 (оновлення березня 2025)",
+    "url": "https://www.frac.info/media/ljsi3qrv/frac-code-list-2025.pdf"
+   }
+  },
+  "тіофанат_років": {
+   "назва": "Тіофанат-метил",
+   "сила": [
+    "технологія"
+   ],
+   "фішки": "захист",
+   "тип": "захист_роки",
+   "покриття": "журнал",
+   "source": "робочий, підтвердити",
+   "статус": "",
+   "не_розрізняє": false,
+   "підпис_порогу": "≥ 4 років із 6",
+   "формула": "",
+   "поріг": 4,
+   "повзунок": {
+    "від": 1,
+    "до": 6,
+    "крок": 1
+   },
+   "механізм": "MBC",
+   "механізм_назва": "MBC — бензімідазоли (тіофанат-метил)",
+   "код_механізму": "FRAC 1",
+   "ризик": {
+    "рівень": "високий",
+    "джерело": "FRAC Code List 2025 (оновлення березня 2025)",
+    "url": "https://www.frac.info/media/ljsi3qrv/frac-code-list-2025.pdf"
+   }
+  },
+  "стробілурини_років": {
+   "назва": "Стробілурини",
+   "сила": [
+    "технологія"
+   ],
+   "фішки": "захист",
+   "тип": "захист_роки",
+   "покриття": "журнал",
+   "source": "робочий, підтвердити",
+   "статус": "",
+   "не_розрізняє": false,
+   "підпис_порогу": "≥ 3 років із 6",
+   "формула": "",
+   "поріг": 3,
+   "повзунок": {
+    "від": 1,
+    "до": 6,
+    "крок": 1
+   },
+   "механізм": "QoI",
+   "механізм_назва": "QoI — стробілурини",
+   "код_механізму": "FRAC 11",
+   "ризик": {
+    "рівень": "високий",
+    "джерело": "FRAC Code List 2025 (оновлення березня 2025)",
+    "url": "https://www.frac.info/media/ljsi3qrv/frac-code-list-2025.pdf"
+   }
+  },
+  "accase_років": {
+   "назва": "ACCase-гербіциди",
+   "сила": [
+    "технологія"
+   ],
+   "фішки": "захист",
+   "тип": "захист_роки",
+   "покриття": "журнал",
+   "source": "робочий, підтвердити",
+   "статус": "",
+   "не_розрізняє": false,
+   "підпис_порогу": "≥ 3 років із 6",
+   "формула": "",
+   "поріг": 3,
+   "повзунок": {
+    "від": 1,
+    "до": 6,
+    "крок": 1
+   },
+   "механізм": "ACCase",
+   "механізм_назва": "ACCase — інгібітори ацетил-КоА-карбоксилази",
+   "код_механізму": "HRAC 1",
+   "ризик": null
+  },
+  "als_років": {
+   "назва": "ALS-гербіциди",
+   "сила": [
+    "технологія"
+   ],
+   "фішки": "захист",
+   "тип": "захист_роки",
+   "покриття": "журнал",
+   "source": "робочий, підтвердити",
+   "статус": "",
+   "не_розрізняє": true,
+   "підпис_порогу": "≥ 4 років із 6",
+   "формула": "",
+   "поріг": 4,
+   "повзунок": {
+    "від": 1,
+    "до": 6,
+    "крок": 1
+   },
+   "механізм": "ALS",
+   "механізм_назва": "ALS — інгібітори ацетолактатсинтази",
+   "код_механізму": "HRAC 2",
+   "ризик": null
+  },
+  "тріазоли_за_сезон": {
+   "назва": "Тріазоли кілька разів за сезон",
+   "сила": [
+    "технологія"
+   ],
+   "фішки": "захист",
+   "тип": "захист_за_сезон",
+   "покриття": "журнал",
+   "source": "робочий, підтвердити",
+   "статус": "",
+   "не_розрізняє": true,
+   "підпис_порогу": "≥ 3 обробок за один сезон",
+   "формула": "",
+   "поріг": 3,
+   "повзунок": {
+    "від": 1,
+    "до": 4,
+    "крок": 1
+   },
+   "механізм": "DMI",
+   "механізм_назва": "DMI — інгібітори деметилювання (тріазоли)",
+   "код_механізму": "FRAC 3",
+   "ризик": {
+    "рівень": "середній",
+    "джерело": "FRAC Code List 2025 (оновлення березня 2025)",
+    "url": "https://www.frac.info/media/ljsi3qrv/frac-code-list-2025.pdf"
+   }
+  },
+  "післядія": {
+   "назва": "Післядія перед чутливою культурою",
+   "сила": [
+    "технологія"
+   ],
+   "фішки": "захист",
+   "тип": "розрахунок",
+   "покриття": "журнал",
+   "source": "робочий, підтвердити",
+   "статус": "кандидат",
+   "не_розрізняє": false,
+   "підпис_порогу": "",
+   "формула": "післядія ≥ 12 міс перед ріпаком, соняшником, соєю, горохом"
+  },
+  "баланс_відємний": {
+   "назва": "Від'ємний баланс P₂O₅ або K₂O",
+   "сила": [
+    "технологія"
+   ],
+   "фішки": "живлення",
+   "тип": "розрахунок",
+   "покриття": "журнал",
+   "source": "винос — аркуш removal; внесено — agronomy",
+   "статус": "",
+   "не_розрізняє": true,
+   "підпис_порогу": "",
+   "формула": "внесено мінус винос урожаєм, середнє за роки з повними даними"
+  },
+  "баланс_при_низькому": {
+   "назва": "Від'ємний баланс при низькому вмісті в ґрунті",
+   "сила": [
+    "технологія"
+   ],
+   "фішки": "живлення",
+   "тип": "розрахунок",
+   "покриття": "журнал_і_аналіз",
+   "source": "винос — аркуш removal; рівні — протокол ХАНЗЕ АГРІ",
+   "статус": "",
+   "не_розрізняє": false,
+   "підпис_порогу": "",
+   "формула": "(K ≤ низький і баланс K₂O < 0) або (P ≤ низький і баланс P₂O₅ < 0)"
+  },
+  "фао": {
+   "назва": "Група стиглості (ФАО)",
+   "сила": [
+    "технологія"
+   ],
+   "фішки": "гібрид",
+   "тип": "не_оцінено",
+   "покриття": "немає",
+   "source": "—",
+   "статус": "",
+   "не_розрізняє": false,
+   "підпис_порогу": "",
+   "формула": "",
+   "чому": "Назви гібридів у журналі не нормалізовані, довідника груп стиглості немає."
+  },
+  "оранка_3": {
+   "назва": "Оранка 3 і більше сезонів із шести",
+   "сила": [
+    "технологія"
+   ],
+   "фішки": "обробіток",
+   "тип": "розрахунок",
+   "покриття": "журнал",
+   "source": "робочий, підтвердити",
+   "статус": "",
+   "не_розрізняє": false,
+   "підпис_порогу": "",
+   "формула": "оранка у 3 і більше сезонах із шести"
+  },
+  "оранка_на_легкому": {
+   "назва": "Оранка 3 і більше сезонів на легкому ґрунті",
+   "сила": [
+    "технологія"
+   ],
+   "фішки": "обробіток",
+   "тип": "розрахунок",
+   "покриття": "журнал_і_аналіз",
+   "source": "робочий, підтвердити",
+   "статус": "",
+   "не_розрізняє": false,
+   "підпис_порогу": "",
+   "формула": "легкий — супіщаний суглинок і легше або ЄКО ≤ трохи знижена"
+  }
+ },
+ "по_групах": {
+  "гранулометрія": {
+   "НН": {
+    "є": 0,
+    "виміряно": 3,
+    "усього": 22,
+    "без_даних": 19
+   },
+   "СН": {
+    "є": 1,
+    "виміряно": 4,
+    "усього": 13,
+    "без_даних": 9
+   },
+   "СрН": {
+    "є": 0,
+    "виміряно": 1,
+    "усього": 7,
+    "без_даних": 6
+   },
+   "Ср": {
+    "є": 1,
+    "виміряно": 6,
+    "усього": 28,
+    "без_даних": 22
+   },
+   "ВН": {
+    "є": 1,
+    "виміряно": 4,
+    "усього": 18,
+    "без_даних": 14
+   },
+   "СВ": {
+    "є": 0,
+    "виміряно": 4,
+    "усього": 17,
+    "без_даних": 13
+   }
+  },
+  "органіка": {
+   "НН": {
+    "є": 0,
+    "виміряно": 3,
+    "усього": 22,
+    "без_даних": 19
+   },
+   "СН": {
+    "є": 0,
+    "виміряно": 4,
+    "усього": 13,
+    "без_даних": 9
+   },
+   "СрН": {
+    "є": 0,
+    "виміряно": 1,
+    "усього": 7,
+    "без_даних": 6
+   },
+   "Ср": {
+    "є": 0,
+    "виміряно": 6,
+    "усього": 28,
+    "без_даних": 22
+   },
+   "ВН": {
+    "є": 1,
+    "виміряно": 4,
+    "усього": 18,
+    "без_даних": 14
+   },
+   "СВ": {
+    "є": 0,
+    "виміряно": 4,
+    "усього": 17,
+    "без_даних": 13
+   }
+  },
+  "ЄКО": {
+   "НН": {
+    "є": 2,
+    "виміряно": 3,
+    "усього": 22,
+    "без_даних": 19
+   },
+   "СН": {
+    "є": 3,
+    "виміряно": 4,
+    "усього": 13,
+    "без_даних": 9
+   },
+   "СрН": {
+    "є": 0,
+    "виміряно": 1,
+    "усього": 7,
+    "без_даних": 6
+   },
+   "Ср": {
+    "є": 4,
+    "виміряно": 6,
+    "усього": 28,
+    "без_даних": 22
+   },
+   "ВН": {
+    "є": 1,
+    "виміряно": 4,
+    "усього": 18,
+    "без_даних": 14
+   },
+   "СВ": {
+    "є": 0,
+    "виміряно": 4,
+    "усього": 17,
+    "без_даних": 13
+   }
+  },
+  "просідання": {
+   "НН": {
+    "є": 13,
+    "виміряно": 22,
+    "усього": 22,
+    "без_даних": 0
+   },
+   "СН": {
+    "є": 3,
+    "виміряно": 12,
+    "усього": 13,
+    "без_даних": 1
+   },
+   "СрН": {
+    "є": 1,
+    "виміряно": 7,
+    "усього": 7,
+    "без_даних": 0
+   },
+   "Ср": {
+    "є": 7,
+    "виміряно": 28,
+    "усього": 28,
+    "без_даних": 0
+   },
+   "ВН": {
+    "є": 2,
+    "виміряно": 18,
+    "усього": 18,
+    "без_даних": 0
+   },
+   "СВ": {
+    "є": 0,
+    "виміряно": 17,
+    "усього": 17,
+    "без_даних": 0
+   }
+  },
+  "pH": {
+   "НН": {
+    "є": 2,
+    "виміряно": 3,
+    "усього": 22,
+    "без_даних": 19
+   },
+   "СН": {
+    "є": 4,
+    "виміряно": 4,
+    "усього": 13,
+    "без_даних": 9
+   },
+   "СрН": {
+    "є": 0,
+    "виміряно": 1,
+    "усього": 7,
+    "без_даних": 6
+   },
+   "Ср": {
+    "є": 2,
+    "виміряно": 6,
+    "усього": 28,
+    "без_даних": 22
+   },
+   "ВН": {
+    "є": 2,
+    "виміряно": 4,
+    "усього": 18,
+    "без_даних": 14
+   },
+   "СВ": {
+    "є": 0,
+    "виміряно": 4,
+    "усього": 17,
+    "без_даних": 13
+   }
+  },
+  "P": {
+   "НН": {
+    "є": 0,
+    "виміряно": 3,
+    "усього": 22,
+    "без_даних": 19
+   },
+   "СН": {
+    "є": 1,
+    "виміряно": 4,
+    "усього": 13,
+    "без_даних": 9
+   },
+   "СрН": {
+    "є": 0,
+    "виміряно": 1,
+    "усього": 7,
+    "без_даних": 6
+   },
+   "Ср": {
+    "є": 0,
+    "виміряно": 6,
+    "усього": 28,
+    "без_даних": 22
+   },
+   "ВН": {
+    "є": 1,
+    "виміряно": 4,
+    "усього": 18,
+    "без_даних": 14
+   },
+   "СВ": {
+    "є": 1,
+    "виміряно": 4,
+    "усього": 17,
+    "без_даних": 13
+   }
+  },
+  "K": {
+   "НН": {
+    "є": 1,
+    "виміряно": 3,
+    "усього": 22,
+    "без_даних": 19
+   },
+   "СН": {
+    "є": 2,
+    "виміряно": 4,
+    "усього": 13,
+    "без_даних": 9
+   },
+   "СрН": {
+    "є": 0,
+    "виміряно": 1,
+    "усього": 7,
+    "без_даних": 6
+   },
+   "Ср": {
+    "є": 3,
+    "виміряно": 6,
+    "усього": 28,
+    "без_даних": 22
+   },
+   "ВН": {
+    "є": 1,
+    "виміряно": 4,
+    "усього": 18,
+    "без_даних": 14
+   },
+   "СВ": {
+    "є": 2,
+    "виміряно": 4,
+    "усього": 17,
+    "без_даних": 13
+   }
+  },
+  "Mg": {
+   "НН": {
+    "є": 0,
+    "виміряно": 3,
+    "усього": 22,
+    "без_даних": 19
+   },
+   "СН": {
+    "є": 0,
+    "виміряно": 4,
+    "усього": 13,
+    "без_даних": 9
+   },
+   "СрН": {
+    "є": 0,
+    "виміряно": 1,
+    "усього": 7,
+    "без_даних": 6
+   },
+   "Ср": {
+    "є": 0,
+    "виміряно": 6,
+    "усього": 28,
+    "без_даних": 22
+   },
+   "ВН": {
+    "є": 0,
+    "виміряно": 4,
+    "усього": 18,
+    "без_даних": 14
+   },
+   "СВ": {
+    "є": 0,
+    "виміряно": 4,
+    "усього": 17,
+    "без_даних": 13
+   }
+  },
+  "S": {
+   "НН": {
+    "є": 0,
+    "виміряно": 3,
+    "усього": 22,
+    "без_даних": 19
+   },
+   "СН": {
+    "є": 0,
+    "виміряно": 4,
+    "усього": 13,
+    "без_даних": 9
+   },
+   "СрН": {
+    "є": 0,
+    "виміряно": 1,
+    "усього": 7,
+    "без_даних": 6
+   },
+   "Ср": {
+    "є": 3,
+    "виміряно": 6,
+    "усього": 28,
+    "без_даних": 22
+   },
+   "ВН": {
+    "є": 2,
+    "виміряно": 4,
+    "усього": 18,
+    "без_даних": 14
+   },
+   "СВ": {
+    "є": 3,
+    "виміряно": 4,
+    "усього": 17,
+    "без_даних": 13
+   }
+  },
+  "провали_під_слабкою": {
+   "НН": {
+    "є": 11,
+    "виміряно": 22,
+    "усього": 22,
+    "без_даних": 0
+   },
+   "СН": {
+    "є": 3,
+    "виміряно": 13,
+    "усього": 13,
+    "без_даних": 0
+   },
+   "СрН": {
+    "є": 2,
+    "виміряно": 7,
+    "усього": 7,
+    "без_даних": 0
+   },
+   "Ср": {
+    "є": 2,
+    "виміряно": 28,
+    "усього": 28,
+    "без_даних": 0
+   },
+   "ВН": {
+    "є": 0,
+    "виміряно": 18,
+    "усього": 18,
+    "без_даних": 0
+   },
+   "СВ": {
+    "є": 0,
+    "виміряно": 17,
+    "усього": 17,
+    "без_даних": 0
+   }
+  },
+  "невідповідність": {
+   "НН": {
+    "є": 10,
+    "виміряно": 22,
+    "усього": 22,
+    "без_даних": 0
+   },
+   "СН": {
+    "є": 1,
+    "виміряно": 13,
+    "усього": 13,
+    "без_даних": 0
+   },
+   "СрН": {
+    "є": 1,
+    "виміряно": 7,
+    "усього": 7,
+    "без_даних": 0
+   },
+   "Ср": {
+    "є": 2,
+    "виміряно": 28,
+    "усього": 28,
+    "без_даних": 0
+   },
+   "ВН": {
+    "є": 1,
+    "виміряно": 18,
+    "усього": 18,
+    "без_даних": 0
+   },
+   "СВ": {
+    "є": 0,
+    "виміряно": 17,
+    "усього": 17,
+    "без_даних": 0
+   }
+  },
+  "соняшник_повернення": {
+   "НН": {
+    "є": 4,
+    "виміряно": 22,
+    "усього": 22,
+    "без_даних": 0
+   },
+   "СН": {
+    "є": 4,
+    "виміряно": 13,
+    "усього": 13,
+    "без_даних": 0
+   },
+   "СрН": {
+    "є": 1,
+    "виміряно": 7,
+    "усього": 7,
+    "без_даних": 0
+   },
+   "Ср": {
+    "є": 3,
+    "виміряно": 28,
+    "усього": 28,
+    "без_даних": 0
+   },
+   "ВН": {
+    "є": 2,
+    "виміряно": 18,
+    "усього": 18,
+    "без_даних": 0
+   },
+   "СВ": {
+    "є": 0,
+    "виміряно": 17,
+    "усього": 17,
+    "без_даних": 0
+   }
+  },
+  "монокультура_3": {
+   "НН": {
+    "є": 5,
+    "виміряно": 22,
+    "усього": 22,
+    "без_даних": 0
+   },
+   "СН": {
+    "є": 3,
+    "виміряно": 13,
+    "усього": 13,
+    "без_даних": 0
+   },
+   "СрН": {
+    "є": 2,
+    "виміряно": 7,
+    "усього": 7,
+    "без_даних": 0
+   },
+   "Ср": {
+    "є": 12,
+    "виміряно": 28,
+    "усього": 28,
+    "без_даних": 0
+   },
+   "ВН": {
+    "є": 9,
+    "виміряно": 18,
+    "усього": 18,
+    "без_даних": 0
+   },
+   "СВ": {
+    "є": 7,
+    "виміряно": 17,
+    "усього": 17,
+    "без_даних": 0
+   }
+  },
+  "тріазоли_років": {
+   "НН": {
+    "є": 2,
+    "виміряно": 3,
+    "усього": 22,
+    "без_даних": 19
+   },
+   "СН": {
+    "є": 2,
+    "виміряно": 4,
+    "усього": 13,
+    "без_даних": 9
+   },
+   "СрН": {
+    "є": 1,
+    "виміряно": 1,
+    "усього": 7,
+    "без_даних": 6
+   },
+   "Ср": {
+    "є": 6,
+    "виміряно": 6,
+    "усього": 28,
+    "без_даних": 22
+   },
+   "ВН": {
+    "є": 3,
+    "виміряно": 4,
+    "усього": 18,
+    "без_даних": 14
+   },
+   "СВ": {
+    "є": 4,
+    "виміряно": 4,
+    "усього": 17,
+    "без_даних": 13
+   }
+  },
+  "тіофанат_років": {
+   "НН": {
+    "є": 1,
+    "виміряно": 3,
+    "усього": 22,
+    "без_даних": 19
+   },
+   "СН": {
+    "є": 2,
+    "виміряно": 4,
+    "усього": 13,
+    "без_даних": 9
+   },
+   "СрН": {
+    "є": 1,
+    "виміряно": 1,
+    "усього": 7,
+    "без_даних": 6
+   },
+   "Ср": {
+    "є": 2,
+    "виміряно": 6,
+    "усього": 28,
+    "без_даних": 22
+   },
+   "ВН": {
+    "є": 3,
+    "виміряно": 4,
+    "усього": 18,
+    "без_даних": 14
+   },
+   "СВ": {
+    "є": 3,
+    "виміряно": 4,
+    "усього": 17,
+    "без_даних": 13
+   }
+  },
+  "стробілурини_років": {
+   "НН": {
+    "є": 0,
+    "виміряно": 3,
+    "усього": 22,
+    "без_даних": 19
+   },
+   "СН": {
+    "є": 0,
+    "виміряно": 4,
+    "усього": 13,
+    "без_даних": 9
+   },
+   "СрН": {
+    "є": 0,
+    "виміряно": 1,
+    "усього": 7,
+    "без_даних": 6
+   },
+   "Ср": {
+    "є": 3,
+    "виміряно": 6,
+    "усього": 28,
+    "без_даних": 22
+   },
+   "ВН": {
+    "є": 2,
+    "виміряно": 4,
+    "усього": 18,
+    "без_даних": 14
+   },
+   "СВ": {
+    "є": 4,
+    "виміряно": 4,
+    "усього": 17,
+    "без_даних": 13
+   }
+  },
+  "accase_років": {
+   "НН": {
+    "є": 2,
+    "виміряно": 3,
+    "усього": 22,
+    "без_даних": 19
+   },
+   "СН": {
+    "є": 0,
+    "виміряно": 4,
+    "усього": 13,
+    "без_даних": 9
+   },
+   "СрН": {
+    "є": 1,
+    "виміряно": 1,
+    "усього": 7,
+    "без_даних": 6
+   },
+   "Ср": {
+    "є": 1,
+    "виміряно": 6,
+    "усього": 28,
+    "без_даних": 22
+   },
+   "ВН": {
+    "є": 2,
+    "виміряно": 4,
+    "усього": 18,
+    "без_даних": 14
+   },
+   "СВ": {
+    "є": 3,
+    "виміряно": 4,
+    "усього": 17,
+    "без_даних": 13
+   }
+  },
+  "als_років": {
+   "НН": {
+    "є": 3,
+    "виміряно": 3,
+    "усього": 22,
+    "без_даних": 19
+   },
+   "СН": {
+    "є": 4,
+    "виміряно": 4,
+    "усього": 13,
+    "без_даних": 9
+   },
+   "СрН": {
+    "є": 1,
+    "виміряно": 1,
+    "усього": 7,
+    "без_даних": 6
+   },
+   "Ср": {
+    "є": 5,
+    "виміряно": 6,
+    "усього": 28,
+    "без_даних": 22
+   },
+   "ВН": {
+    "є": 4,
+    "виміряно": 4,
+    "усього": 18,
+    "без_даних": 14
+   },
+   "СВ": {
+    "є": 4,
+    "виміряно": 4,
+    "усього": 17,
+    "без_даних": 13
+   }
+  },
+  "тріазоли_за_сезон": {
+   "НН": {
+    "є": 3,
+    "виміряно": 3,
+    "усього": 22,
+    "без_даних": 19
+   },
+   "СН": {
+    "є": 3,
+    "виміряно": 4,
+    "усього": 13,
+    "без_даних": 9
+   },
+   "СрН": {
+    "є": 1,
+    "виміряно": 1,
+    "усього": 7,
+    "без_даних": 6
+   },
+   "Ср": {
+    "є": 6,
+    "виміряно": 6,
+    "усього": 28,
+    "без_даних": 22
+   },
+   "ВН": {
+    "є": 3,
+    "виміряно": 4,
+    "усього": 18,
+    "без_даних": 14
+   },
+   "СВ": {
+    "є": 4,
+    "виміряно": 4,
+    "усього": 17,
+    "без_даних": 13
+   }
+  },
+  "післядія": {
+   "НН": {
+    "є": 1,
+    "виміряно": 3,
+    "усього": 22,
+    "без_даних": 19
+   },
+   "СН": {
+    "є": 2,
+    "виміряно": 4,
+    "усього": 13,
+    "без_даних": 9
+   },
+   "СрН": {
+    "є": 1,
+    "виміряно": 1,
+    "усього": 7,
+    "без_даних": 6
+   },
+   "Ср": {
+    "є": 4,
+    "виміряно": 6,
+    "усього": 28,
+    "без_даних": 22
+   },
+   "ВН": {
+    "є": 1,
+    "виміряно": 4,
+    "усього": 18,
+    "без_даних": 14
+   },
+   "СВ": {
+    "є": 1,
+    "виміряно": 4,
+    "усього": 17,
+    "без_даних": 13
+   }
+  },
+  "баланс_відємний": {
+   "НН": {
+    "є": 3,
+    "виміряно": 3,
+    "усього": 22,
+    "без_даних": 19
+   },
+   "СН": {
+    "є": 4,
+    "виміряно": 4,
+    "усього": 13,
+    "без_даних": 9
+   },
+   "СрН": {
+    "є": 1,
+    "виміряно": 1,
+    "усього": 7,
+    "без_даних": 6
+   },
+   "Ср": {
+    "є": 6,
+    "виміряно": 6,
+    "усього": 28,
+    "без_даних": 22
+   },
+   "ВН": {
+    "є": 4,
+    "виміряно": 4,
+    "усього": 18,
+    "без_даних": 14
+   },
+   "СВ": {
+    "є": 4,
+    "виміряно": 4,
+    "усього": 17,
+    "без_даних": 13
+   }
+  },
+  "баланс_при_низькому": {
+   "НН": {
+    "є": 1,
+    "виміряно": 3,
+    "усього": 22,
+    "без_даних": 19
+   },
+   "СН": {
+    "є": 2,
+    "виміряно": 4,
+    "усього": 13,
+    "без_даних": 9
+   },
+   "СрН": {
+    "є": 0,
+    "виміряно": 1,
+    "усього": 7,
+    "без_даних": 6
+   },
+   "Ср": {
+    "є": 3,
+    "виміряно": 6,
+    "усього": 28,
+    "без_даних": 22
+   },
+   "ВН": {
+    "є": 2,
+    "виміряно": 4,
+    "усього": 18,
+    "без_даних": 14
+   },
+   "СВ": {
+    "є": 3,
+    "виміряно": 4,
+    "усього": 17,
+    "без_даних": 13
+   }
+  },
+  "фао": {
+   "НН": {
+    "є": 0,
+    "виміряно": 0,
+    "усього": 22,
+    "без_даних": 22
+   },
+   "СН": {
+    "є": 0,
+    "виміряно": 0,
+    "усього": 13,
+    "без_даних": 13
+   },
+   "СрН": {
+    "є": 0,
+    "виміряно": 0,
+    "усього": 7,
+    "без_даних": 7
+   },
+   "Ср": {
+    "є": 0,
+    "виміряно": 0,
+    "усього": 28,
+    "без_даних": 28
+   },
+   "ВН": {
+    "є": 0,
+    "виміряно": 0,
+    "усього": 18,
+    "без_даних": 18
+   },
+   "СВ": {
+    "є": 0,
+    "виміряно": 0,
+    "усього": 17,
+    "без_даних": 17
+   }
+  },
+  "оранка_3": {
+   "НН": {
+    "є": 1,
+    "виміряно": 3,
+    "усього": 22,
+    "без_даних": 19
+   },
+   "СН": {
+    "є": 4,
+    "виміряно": 4,
+    "усього": 13,
+    "без_даних": 9
+   },
+   "СрН": {
+    "є": 1,
+    "виміряно": 1,
+    "усього": 7,
+    "без_даних": 6
+   },
+   "Ср": {
+    "є": 5,
+    "виміряно": 6,
+    "усього": 28,
+    "без_даних": 22
+   },
+   "ВН": {
+    "є": 4,
+    "виміряно": 4,
+    "усього": 18,
+    "без_даних": 14
+   },
+   "СВ": {
+    "є": 4,
+    "виміряно": 4,
+    "усього": 17,
+    "без_даних": 13
+   }
+  },
+  "оранка_на_легкому": {
+   "НН": {
+    "є": 1,
+    "виміряно": 3,
+    "усього": 22,
+    "без_даних": 19
+   },
+   "СН": {
+    "є": 3,
+    "виміряно": 4,
+    "усього": 13,
+    "без_даних": 9
+   },
+   "СрН": {
+    "є": 0,
+    "виміряно": 1,
+    "усього": 7,
+    "без_даних": 6
+   },
+   "Ср": {
+    "є": 3,
+    "виміряно": 6,
+    "усього": 28,
+    "без_даних": 22
+   },
+   "ВН": {
+    "є": 1,
+    "виміряно": 4,
+    "усього": 18,
+    "без_даних": 14
+   },
+   "СВ": {
+    "є": 0,
+    "виміряно": 4,
+    "усього": 17,
+    "без_даних": 13
+   }
+  }
+ },
+ "шкали": {
+  "pH_H2O": {
+   "показник": "pH водної витяжки",
+   "метод": "1:1",
+   "одиниця": "",
+   "межі": [
+    5.4,
+    5.75,
+    "… ще 2, повний перелік — у pipeline/out/"
+   ],
+   "рівні": [
+    "сильнокислі",
+    "помірно кислі",
+    "… ще 3, повний перелік — у pipeline/out/"
+   ],
+   "лічба": [
+    8,
+    2,
+    "… ще 3, повний перелік — у pipeline/out/"
+   ],
+   "source": "протокол ХАНЗЕ АГРІ, аркуш «Діаграма», умовне форматування"
+  },
+  "орг_речовина": {
+   "показник": "органічна речовина",
+   "метод": "Ox-Red",
+   "одиниця": "%",
+   "межі": [
+    1.1,
+    2.05,
+    "… ще 2, повний перелік — у pipeline/out/"
+   ],
+   "рівні": [
+    "дуже низька",
+    "низька",
+    "… ще 3, повний перелік — у pipeline/out/"
+   ],
+   "лічба": [
+    0,
+    1,
+    "… ще 3, повний перелік — у pipeline/out/"
+   ],
+   "source": "протокол ХАНЗЕ АГРІ, аркуш «Діаграма», умовне форматування"
+  },
+  "P_Bray": {
+   "показник": "рухомий фосфор",
+   "метод": "Bray",
+   "одиниця": "мг/кг",
+   "межі": [
+    5.45,
+    15.45,
+    "… ще 2, повний перелік — у pipeline/out/"
+   ],
+   "рівні": [
+    "дуже низький",
+    "низький",
+    "… ще 3, повний перелік — у pipeline/out/"
+   ],
+   "лічба": [
+    0,
+    3,
+    "… ще 3, повний перелік — у pipeline/out/"
+   ],
+   "source": "протокол ХАНЗЕ АГРІ, аркуш «Діаграма», умовне форматування"
+  },
+  "K": {
+   "показник": "обмінний калій",
+   "метод": "NH₄Ac",
+   "одиниця": "мг/кг",
+   "межі": [
+    50.45,
+    100.45,
+    "… ще 2, повний перелік — у pipeline/out/"
+   ],
+   "рівні": [
+    "дуже низький",
+    "низький",
+    "… ще 3, повний перелік — у pipeline/out/"
+   ],
+   "лічба": [
+    0,
+    9,
+    "… ще 3, повний перелік — у pipeline/out/"
+   ],
+   "source": "протокол ХАНЗЕ АГРІ, аркуш «Діаграма», умовне форматування"
+  },
+  "Mg": {
+   "показник": "обмінний магній",
+   "метод": "NH₄Ac",
+   "одиниця": "мг/кг",
+   "межі": [
+    25.45,
+    50.45,
+    "… ще 2, повний перелік — у pipeline/out/"
+   ],
+   "рівні": [
+    "дуже низький",
+    "низький",
+    "… ще 3, повний перелік — у pipeline/out/"
+   ],
+   "лічба": [
+    0,
+    0,
+    "… ще 3, повний перелік — у pipeline/out/"
+   ],
+   "source": "протокол ХАНЗЕ АГРІ, аркуш «Діаграма», умовне форматування"
+  },
+  "S": {
+   "показник": "сірка",
+   "метод": "",
+   "одиниця": "мг/кг",
+   "межі": [
+    2.445,
+    5.545,
+    "… ще 2, повний перелік — у pipeline/out/"
+   ],
+   "рівні": [
+    "дуже низька",
+    "низька",
+    "… ще 3, повний перелік — у pipeline/out/"
+   ],
+   "лічба": [
+    0,
+    8,
+    "… ще 3, повний перелік — у pipeline/out/"
+   ],
+   "source": "протокол ХАНЗЕ АГРІ, аркуш «Діаграма», умовне форматування"
+  },
+  "ЄКО": {
+   "показник": "ємність катіонного обміну",
+   "метод": "",
+   "одиниця": "мг-екв/100 г",
+   "межі": [
+    10.5,
+    15.5,
+    40
+   ],
+   "рівні": [
+    "дуже низька",
+    "трохи знижена",
+    "… ще 2, повний перелік — у pipeline/out/"
+   ],
+   "лічба": [
+    2,
+    8,
+    "… ще 2, повний перелік — у pipeline/out/"
+   ],
+   "source": "Yara UK, «Understanding Cation Exchange Capacity»"
+  }
+ },
+ "гранулометрія": {
+  "порядок": [
+   {
+    "код": "SAND",
+    "назва": "пісок",
+    "полів": 0
+   },
+   {
+    "код": "LOAMY SAND",
+    "назва": "зв'язний пісок",
+    "полів": 0
+   },
+   "… ще 10, повний перелік — у pipeline/out/"
+  ],
+  "поріг": 2,
+  "source": "текстурні градації USDA з протоколу ХАНЗЕ АГРІ"
+ },
+ "поля": [
+  {
+   "id": "П102",
+   "масив": "МАСИВ_1",
+   "ha": 36.8,
+   "група": "НН",
+   "ix": 0.619,
+   "cv": 0.436,
+   "n": 5,
+   "поріг": 27048,
+   "no": true,
+   "лаб": false,
+   "журнал": false,
+   "тр": [
+    {
+     "рік": 2021,
+     "культура": "Кукурудза на зерно",
+     "ix": 0.459
+    },
+    {
+     "рік": 2022,
+     "культура": "Кукурудза на зерно",
+     "ix": 0.275
+    },
+    "… ще 3, повний перелік — у pipeline/out/"
+   ],
+   "зн": {
+    "органіка": null,
+    "ЄКО": null,
+    "pH": null,
+    "P": null,
+    "K": null,
+    "Mg": null,
+    "S": null,
+    "гранулометрія": null,
+    "тріазоли_років": null,
+    "тіофанат_років": null,
+    "стробілурини_років": null,
+    "accase_років": null,
+    "als_років": null,
+    "тріазоли_за_сезон": null,
+    "просідання": 35.2,
+    "монокультура_3": 2.0,
+    "провали_під_слабкою": true,
+    "невідповідність": true,
+    "соняшник_повернення": false,
+    "післядія": null,
+    "баланс_відємний": null,
+    "баланс_при_низькому": null,
+    "фао": null,
+    "оранка_3": null,
+    "оранка_на_легкому": null
+   },
+   "сир": {}
+  },
+  {
+   "id": "П082",
+   "масив": "МАСИВ_7",
+   "ha": 24.1,
+   "група": "НН",
+   "ix": 0.678,
+   "cv": 0.343,
+   "n": 5,
+   "поріг": 29287,
+   "no": true,
+   "лаб": false,
+   "журнал": false,
+   "тр": [
+    {
+     "рік": 2022,
+     "культура": "Пшениця озима",
+     "ix": 0.9
+    },
+    {
+     "рік": 2023,
+     "культура": "Ріпак озимий",
+     "ix": 0.357
+    },
+    "… ще 3, повний перелік — у pipeline/out/"
+   ],
+   "зн": {
+    "органіка": null,
+    "ЄКО": null,
+    "pH": null,
+    "P": null,
+    "K": null,
+    "Mg": null,
+    "S": null,
+    "гранулометрія": null,
+    "тріазоли_років": null,
+    "тіофанат_років": null,
+    "стробілурини_років": null,
+    "accase_років": null,
+    "als_років": null,
+    "тріазоли_за_сезон": null,
+    "просідання": -36.3,
+    "монокультура_3": 1.0,
+    "провали_під_слабкою": true,
+    "невідповідність": true,
+    "соняшник_повернення": false,
+    "післядія": null,
+    "баланс_відємний": null,
+    "баланс_при_низькому": null,
+    "фао": null,
+    "оранка_3": null,
+    "оранка_на_легкому": null
+   },
+   "сир": {}
+  },
+  "… ще 103, повний перелік — у pipeline/out/"
+ ],
+ "рамки": [
+  {
+   "код": "НН",
+   "назва": "Низькі нестабільні",
+   "токен": "--lvl0",
+   "x1": 0.58,
+   "x2": 0.9516,
+   "y1": 0.227,
+   "y2": 0.52
+  },
+  {
+   "код": "СН",
+   "назва": "Стабільно низькі",
+   "токен": "--lvl1",
+   "x1": 0.58,
+   "x2": 0.9516,
+   "y1": 0.0,
+   "y2": 0.227
+  },
+  "… ще 4, повний перелік — у pipeline/out/"
+ ],
+ "осі_межі": {
+  "x": [
+   0.58,
+   1.4
+  ],
+  "y": [
+   0.0,
+   0.52
+  ]
+ },
+ "стартове_поле": {
+  "погода": "П126",
+  "ґрунт": "П088",
+  "технологія": "П099"
+ },
+ "господарський_рівень": {
+  "заголовок": "ОЗНАКИ РІВНЯ ГОСПОДАРСТВА",
+  "підзаголовок": "Ознака, що є на 90 % і більше полів із журналом, груп не пояснює: вона описує господарство, а не поле.",
+  "рядки": [
+   {
+    "код": "als",
+    "текст": "ALS-гербіциди — на 21 полях із 22, під культури: жито озиме, кукурудза на зерно, пшениця озима, ріпак озимий, соняшник, соя. Горох — лише в записі з прапорцем якості даних."
+   },
+   {
+    "код": "тріазол",
+    "текст": "Тріазол тричі й більше за сезон — на 20 полях із 22, у 44 поле-сезонах зі 100."
+   },
+   "… ще 2, повний перелік — у pipeline/out/"
+  ]
+ },
+ "тексти": {
+  "сили": {
+   "заголовок": "ТРИ СИЛИ, І РІЗНА ВЛАДА НАД НИМИ",
+   "підзаголовок": "Ліва частина смуги — те, що станеться незалежно від рішень. Права — де рішення щось міняє.",
+   "ліва": "не в наших руках"
+  },
+  "групи": {
+   "заголовок": "ЗВІДКИ ГРУПИ",
+   "підзаголовок": "Сітка екрана 2: рівень урожайності поля відносно господарства × стабільність по роках.",
+   "чому_шість": "Шість груп, бо кожна веде до свого набору інструментів. Середня колонка розділена: **середні нестабільні** поводяться як інші нестабільні поля — причину шукаємо в розміщенні й ротації на масиві; **середні стабільні** рухаються разом із загальною технологією господарства. Різницю видно в розміщенні: 1 з 7 проти 2 з 28."
+  },
+  "покриття": {
+   "заголовок": "ПОКРИТТЯ ДАНИМИ",
+   "підзаголовок": "Скільки полів рейтингу взагалі можна судити кожним джерелом."
+  },
+  "зведення": {
+   "заголовок": "ДЕ ЯКА СИЛА ПРОЯВЛЯЄТЬСЯ",
+   "підзаголовок": "Скільки полів групи мають хоча б одну ознаку сили за порогами замовчування — з тих, де є дані. Смуга — частка полів з ознакою серед виміряних; «без даних» — скільки полів групи не виміряно. Назва сили відкриває її таб."
+  },
+  "шаблон": {
+   "заголовок": "ЧОМУ ЦЕ ШАБЛОН, А НЕ ЗВІТ ПРО ОДНЕ ГОСПОДАРСТВО",
+   "абзаци": [
+    "Сітка стала: **три сили × шість груп полів**. Критерії ґрунту й шкали — з протоколу лабораторії; для іншої лабораторії змінюються шкали, а не екран. Порядок сил — від найменш керованої до повністю керованої — той самий завжди.",
+    "Змінюється тільки те, **що засвітилось**. Господарство без аналізів отримає той самий екран, майже весь сліпий, — і це чесна відповідь, а не порожня сторінка."
+   ]
+  },
+  "панель": {
+   "заголовок": "КРИТЕРІЇ",
+   "підзаголовок": "натиснути — увімкнути; підсвічуються поля, де сходяться всі увімкнені",
+   "порожньо": "Увімкніть критерій, щоб підсвітити поля.",
+   "збіг": "Збігаються всі:",
+   "скинути": "скинути все",
+   "нуль": "Жодне поле не відповідає всім {n} критеріям одночасно.",
+   "нуль_відсікає": "Найбільше відсікає: {критерій}.",
+   "поріг_кнопка": "поріг",
+   "поріг_шкала": "натиснути рівень — поріг «до нього включно»",
+   "поріг_текстура": "текстурні градації USDA з протоколу лабораторії, від легких до важчих · поріг «до градації включно» · пісок у % — у профілі поля",
+   "поріг_просідання": "просідання індексу у важкі роки (2022, 2024) проти легких (2021, 2025), аркуш weather_sensitivity",
+   "поріг_роки": "скільки років із шести на полі був цей механізм",
+   "поріг_за_сезон": "найбільше обробок цим механізмом за один сезон",
+   "не_оцінено": "не оцінено",
+   "кандидат": "кандидат",
+   "легенда": "● усі увімкнені критерії збігаються · ○ ні · ◌ бракує даних · пунктирне кільце — поле не окупає повні витрати 35188 грн/га"
+  },
+  "таблиця": {
+   "заголовок": "КРИТЕРІЇ ПО ГРУПАХ",
+   "підзаголовок": "скільки полів групи відповідає критерію, з тих, де є дані",
+   "разом": "Усі увімкнені разом",
+   "разом_під": "{n} критерії, збіг усіх"
+  },
+  "профіль": {
+   "заголовок": "ПРОФІЛЬ ПОЛЯ",
+   "порожньо": "Натисніть точку на сітці, щоб побачити поле повністю.",
+   "траєкторія": "Індекс по роках; літера над точкою — культура; пунктир — середнє по господарству в тій самій культурі того самого року.",
+   "стан": {
+    "є": "є",
+    "немає": "немає",
+    "кандидат": "кандидат",
+    "невиміряно": "не виміряно"
+   }
+  },
+  "вступи": {
+   "погода": "Погоду не змінити — до неї пристосовуються. Тому одне питання: **на яких полях погода б'є сильніше**. Відповідь дає не сама погода, а ґрунт: легка гранулометрія, мала ємність катіонного обміну й мало органіки означають менший запас вологи. Виміряно 22 полів із 105.",
+   "ґрунт": "Ґрунт — паритет. Ліва частина — **даність**: гранулометрія, органічна речовина, ємність катіонного обміну. Під неї підбирають технологію. Права — **що змінюємо**: кислотність і забезпеченість фосфором, калієм, магнієм, сіркою, разом. Шкали — рівні забезпеченості з протоколу лабораторії. Мікроелементи не включаємо. Виміряно 22 полів; серед низьких нестабільних — 3 з 22.",
+   "технологія": "Технологія — п'ять напрямів: розміщення і ротація, захист, живлення, гібрид і норма, обробіток. Розміщення і ротацію бачимо на всіх 105 полях; захист, живлення й обробіток — на 22 з журналом; гібрид — ніде, критерій чекає на довідник груп стиглості."
+  },
+  "пояснення": {
+   "olsen": "**Olsen → Bray:** лабораторія дає окремі шкали для обох методів; значення Olsen переводимо в Bray кусково-лінійно між відповідними межами (3.44→5.45 · 9.44→15.45 · 16.44→35.45 · 30→50), тобто рівень забезпечення зберігається. Для довідки: Manitoba Agriculture — Bray P1 ≈ Olsen × 1,23; робочий множник ×1,4. Застосовано до 4 проб на полях П066, 1406.",
+   "phбуф": "pH буферного розчину (Sikora) показуємо в профілі поля як значення: лабораторія не дає для нього рівнів, він потрібен на екрані 4 для потреби у вапні.",
+   "захист": "Резистентність — це відбір. Кожна обробка тим самим механізмом лишає живими тих бур'янів і ті гриби, яких він не бере. Господарство міняє назви препаратів, а не діючі речовини: тебуконазол пройшов під 9 назвами, тіофанат-метил — під 8. Тому рахунок іде на рівні діючої речовини й механізму. Журнал є на 22 полях; серед низьких нестабільних — на 3."
+  },
+  "джерела": {
+   "погода": "**Джерела порогів:** органічна речовина — протокол ХАНЗЕ АГРІ; ємність катіонного обміну — Yara UK, «Understanding Cation Exchange Capacity»; гранулометрія — текстурні градації USDA з протоколу; просідання — робочий поріг, кандидат.",
+   "ґрунт": "**Джерела порогів:** pH, органічна речовина, P, K, Mg, S — протокол ХАНЗЕ АГРІ; ємність катіонного обміну — Yara UK; гранулометрія — текстурні градації USDA з протоколу.",
+   "технологія": "**Робочі пороги, підтвердити:** провал — індекс < 0,80 під культурою з індексом масиву < 0,90 при n ≥ 3 · невідповідність — нижче інших культур поля на 0,25, жодного року ≥ 0,95 · соняшник — повернення раніше ніж через 4 роки · тріазоли й тіофанат-метил ≥ 4 років із 6 · стробілурини й ACCase ≥ 3 років із 6 · післядія — ґрунтовий гербіцид ≥ 12 міс перед ріпаком, соняшником, соєю, горохом · від'ємний баланс при низькому вмісті — K ≤ низький і баланс K₂O < 0 або P ≤ низький і баланс P₂O₅ < 0 · оранка ≥ 3 із 6 · легкий ґрунт — супіщаний суглинок і легше або ємність катіонного обміну ≤ трохи знижена.",
+   "frac": "Рівень ризику резистентності фунгіцидів — FRAC Code List 2025 (оновлення березня 2025), frac.info. Гербіцидам рівень не проставляється: єдиної шкали HRAC немає."
+  }
+ },
+ "instruments_preview": {
+  "розміщення культур": {
+   "НН": {
+    "є": 13,
+    "виміряно": 22
+   },
+   "СН": {
+    "є": 3,
+    "виміряно": 13
+   },
+   "СрН": {
+    "є": 3,
+    "виміряно": 7
+   },
+   "Ср": {
+    "є": 4,
+    "виміряно": 28
+   },
+   "ВН": {
+    "є": 1,
+    "виміряно": 18
+   },
+   "СВ": {
+    "є": 0,
+    "виміряно": 17
+   }
+  },
+  "ротація і попередник": {
+   "НН": {
+    "є": 9,
+    "виміряно": 22
+   },
+   "СН": {
+    "є": 7,
+    "виміряно": 13
+   },
+   "СрН": {
+    "є": 3,
+    "виміряно": 7
+   },
+   "Ср": {
+    "є": 18,
+    "виміряно": 28
+   },
+   "ВН": {
+    "є": 11,
+    "виміряно": 18
+   },
+   "СВ": {
+    "є": 8,
+    "виміряно": 17
+   }
+  },
+  "обробіток": {
+   "НН": {
+    "є": 1,
+    "виміряно": 3
+   },
+   "СН": {
+    "є": 4,
+    "виміряно": 4
+   },
+   "СрН": {
+    "є": 1,
+    "виміряно": 1
+   },
+   "Ср": {
+    "є": 5,
+    "виміряно": 6
+   },
+   "ВН": {
+    "є": 4,
+    "виміряно": 4
+   },
+   "СВ": {
+    "є": 4,
+    "виміряно": 4
+   }
+  },
+  "живлення": {
+   "НН": {
+    "є": 3,
+    "виміряно": 3
+   },
+   "СН": {
+    "є": 4,
+    "виміряно": 4
+   },
+   "СрН": {
+    "є": 1,
+    "виміряно": 1
+   },
+   "Ср": {
+    "є": 6,
+    "виміряно": 6
+   },
+   "ВН": {
+    "є": 4,
+    "виміряно": 4
+   },
+   "СВ": {
+    "є": 4,
+    "виміряно": 4
+   }
+  },
+  "захист": {
+   "НН": {
+    "є": 3,
+    "виміряно": 3
+   },
+   "СН": {
+    "є": 4,
+    "виміряно": 4
+   },
+   "СрН": {
+    "є": 1,
+    "виміряно": 1
+   },
+   "Ср": {
+    "є": 6,
+    "виміряно": 6
+   },
+   "ВН": {
+    "є": 4,
+    "виміряно": 4
+   },
+   "СВ": {
+    "є": 4,
+    "виміряно": 4
+   }
+  },
+  "гібрид, сорт, норма висіву": {
+   "НН": {
+    "є": 14,
+    "виміряно": 22
+   },
+   "СН": {
+    "є": 5,
+    "виміряно": 12
+   },
+   "СрН": {
+    "є": 1,
+    "виміряно": 7
+   },
+   "Ср": {
+    "є": 9,
+    "виміряно": 28
+   },
+   "ВН": {
+    "є": 3,
+    "виміряно": 18
+   },
+   "СВ": {
+    "є": 0,
+    "виміряно": 17
+   }
+  }
+ }
+};
+</script>
+
+<!-- ============================================================
+     БЛОК 5 · екран. Чисел немає — усе з D03.
+     ============================================================ -->
+<script>
+(function () {
+"use strict";
+const D = D03, T = D.тексти, ГР = D.групи.map(g => g.код);
+const ПОЛЯ = D.поля, КР = D.критерії;
+const Ч = window.FF;
+const ц = v => Ч.ціле(v);          /* лічильники, гривні */
+const ч1 = v => Ч.число(v, 1);     /* гектари, відсотки */
+const ч2 = v => Ч.число(v, 2);     /* межі шкал, pH */
+const ч3 = v => Ч.число(v, 3);     /* індекс і стабільність */
+/* Числівник із іменником — ЗАВЖДИ через спільний помічник shared.js.
+   «22 поля», «5 полів», «3 роки». Писати «полів» руками не можна:
+   на іншому господарстві число буде інше. */
+const полів = n => ц(n) + ' ' + Ч.поле(n);
+const років = n => ц(n) + ' ' + Ч.рік(n);
+const сезонів = n => ц(n) + ' ' + Ч.сезон(n);
+const $ = (s, p) => (p || document).querySelector(s);
+const el = (t, c, h) => { const e = document.createElement(t);
+  if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const жирний = s => String(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+/* Підпис правої, керованої частини смуги: відсоток і чим саме керуємо. */
+const праворуч = f => Math.round((1 - f.поза_владою) * 100) + " %"
+  + (f.праворуч ? " · " + f.праворуч : "");
+
+/* Пороги живуть тут і тільки тут. Панель їх міняє, усе інше читає. */
+const пороги = {};
+Object.keys(КР).forEach(k => { if ("поріг" in КР[k]) пороги[k] = КР[k].поріг; });
+const увімкнено = new Set();
+let активнаСила = null, вибранеПоле = null;
+
+/* ПРАВИЛО. Те саме, що в pipeline/критерії.py. Якщо міняти — то в обох. */
+function стан(поле, код) {
+  const c = КР[код], v = поле.зн[код];
+  if (v === null || v === undefined) return null;
+  switch (c.тип) {
+    case "шкала": return v <= пороги[код];
+    case "гранулометрія": return v <= пороги[код];
+    case "число": case "захист_роки": case "захист_за_сезон": return v >= пороги[код];
+    default: return v === true;
+  }
+}
+function лічильник(код) {
+  let є = 0, м = 0;
+  ПОЛЯ.forEach(p => { const s = стан(p, код); if (s !== null) { м++; if (s) є++; } });
+  return { є, м };
+}
+function поГрупах(код) {
+  const out = {};
+  ГР.forEach(g => out[g] = { "є": 0, м: 0, усього: 0 });
+  ПОЛЯ.forEach(p => {
+    const r = out[p.група];
+    r.усього++;
+    const s = стан(p, код);
+    if (s !== null) { r.м++; if (s) r["є"]++; }
+  });
+  return out;
+}
+function збігУсіх(p) {
+  const ключі = [...увімкнено];
+  if (!ключі.length) return "none";
+  let бракує = false, лишеКандидати = true;
+  for (const k of ключі) {
+    const s = стан(p, k);
+    if (s === null) бракує = true;
+    else if (!s) return "no";
+    if (КР[k].статус !== "кандидат") лишеКандидати = false;
+  }
+  if (бракує) return "nd";
+  return лишеКандидати ? "cand" : "yes";
+}
+
+/* ── шапка й таби ─────────────────────────────────────────── */
+$("#s03-h1").textContent = D.мета.заголовок;
+$("#s03-lead").innerHTML = жирний(D.мета.лід);
+$("#s03-meta").innerHTML = "ЕКРАН " + D.мета.екран + "<br><b>" + полів(D.мета.полів)
+  + "</b> · " + ч1(D.мета.га) + " га<br>" + D.мета.джерело;
+const tabs = $("#s03-tabs");
+D.таби.forEach((t, i) => {
+  const b = el("button", "s03-tab",
+    "<span class='n'>" + t.номер + "</span>" + t.назва + "<small>" + t.під + "</small>");
+  b.setAttribute("role", "tab");
+  b.setAttribute("aria-selected", i === 0 ? "true" : "false");
+  b.dataset.t = t.id;
+  b.onclick = () => показати(t.id);
+  tabs.appendChild(b);
+});
+function показати(id) {
+  document.querySelectorAll(".s03-pane").forEach(p => p.classList.toggle("on", p.id === id));
+  document.querySelectorAll(".s03-tab").forEach(b =>
+    b.setAttribute("aria-selected", String(b.dataset.t === id)));
+  const сила = { t1: "погода", t2: "ґрунт", t3: "технологія" }[id];
+  if (сила && сила !== активнаСила) відкритиСилу(сила);
+}
+
+/* ── таб 3.1 ──────────────────────────────────────────────── */
+function секція(батько, заг, під) {
+  const s = el("section", "sec");
+  s.appendChild(el("h2", null, заг));
+  if (під) s.appendChild(el("div", "cap", жирний(під)));
+  батько.appendChild(s);
+  return s;
+}
+(function табТриСили() {
+  const p = $("#t0");
+  const s1 = секція(p, T.сили.заголовок, T.сили.підзаголовок);
+  const pw = el("div", "s03-pw");
+  D.порядок_сил.forEach(к => {
+    const f = D.сили[к], поза = Math.round(f.поза_владою * 100);
+    const r = el("div", "r " + к[0].replace("п", "w").replace("ґ", "s").replace("т", "t"));
+    r.innerHTML =
+      "<div class='nm'><b>" + f.назва.toUpperCase() + "</b><span>" + f.влада + "</span></div>"
+      + "<div class='bar'>"
+      + (поза ? "<div class='no' style='width:" + поза + "%'>" + T.сили.ліва + "</div>" : "")
+      + "<div class='yes' style='width:" + (100 - поза) + "%'>"
+      + праворуч(f) + "</div></div>"
+      + "<div class='hint'>" + жирний(f.підказка) + "</div>";
+    pw.appendChild(r);
+  });
+  s1.appendChild(pw);
+
+  const s2 = секція(p, T.групи.заголовок, T.групи.підзаголовок);
+  const g = el("div", "s03-gr");
+  g.appendChild(el("div"));
+  D.осі.рівень.forEach(x => g.appendChild(el("div", "h", x)));
+  [0, 1, 2].forEach(st => {
+    g.appendChild(el("div", "rh", D.осі.стабільність[st]));
+    [0, 1, 2].forEach(rv => {
+      const c = D.клітинки.find(x => x.stab === st && x["рів"] === rv);
+      const гр = D.групи.find(x => x.код === c.група);
+      const d = el("div", "c",
+        "<em style='color:var(" + гр.токен + ")'>" + гр.назва + "</em><b>"
+        + c["полів"] + "</b><i>" + ч1(c.га) + " га</i>");
+      d.style.boxShadow = "inset 0 0 0 1px var(" + гр.токен + ")";
+      g.appendChild(d);
+    });
+  });
+  s2.appendChild(g);
+  s2.appendChild(el("p", "s03-src", жирний(T.групи.чому_шість)));
+
+  const s3 = секція(p, T.покриття.заголовок, T.покриття.підзаголовок);
+  const cov = el("div", "s03-cov");
+  D.покриття.forEach(t => {
+    const ч = t.усього ? Math.round(t["є"] / t.усього * 100) : 0;
+    cov.appendChild(el("div", "t",
+      "<div class='v" + (t["є"] ? "" : " zero") + "'>" + ц(t["є"]) + " / " + ц(t.усього) + "</div>"
+      + "<div class='k'>" + t.назва + "</div>"
+      + "<div class='track'><i style='width:" + ч + "%'></i></div>"));
+  });
+  s3.appendChild(cov);
+
+  const s4 = секція(p, T.зведення.заголовок, T.зведення.підзаголовок);
+  const tb = el("table", "s03-tb");
+  tb.innerHTML = "<thead><tr><th>сила</th>"
+    + D.групи.map(g2 => "<th>" + g2.назва + "</th>").join("") + "</tr></thead>";
+  const tbody = el("tbody");
+  D.порядок_сил.forEach((к, i) => {
+    const r = el("tr");
+    r.appendChild(el("td", "nm", "<a href='#' data-go='t" + (i + 1) + "'>"
+      + D.сили[к].назва + "</a><small>" + D.сили[к].влада + "</small>"));
+    ГР.forEach(g2 => {
+      const v = D.зведення[к][g2];
+      r.appendChild(el("td", null,
+        "<span class='v'>" + v["є"] + " з " + v.виміряно + "</span>"
+        + "<div class='track'><i style='width:"
+        + (v.виміряно ? Math.round(v["є"] / v.виміряно * 100) : 0) + "%'></i></div>"
+        + (v.без_даних ? "<div class='nd'>" + v.без_даних + " без даних</div>" : "")));
+    });
+    tbody.appendChild(r);
+  });
+  tb.appendChild(tbody);
+  s4.appendChild(tb);
+  s4.querySelectorAll("[data-go]").forEach(a =>
+    a.onclick = e => { e.preventDefault(); показати(a.dataset.go); });
+
+  const s5 = секція(p, T.шаблон.заголовок);
+  const n = el("div", "s03-note hot");
+  T.шаблон.абзаци.forEach(a => n.appendChild(el("p", null, жирний(a))));
+  s5.appendChild(n);
+})();
+
+/* ── таби сил: один компонент на три ──────────────────────── */
+function відкритиСилу(сила) {
+  активнаСила = сила;
+  const id = { погода: "t1", ґрунт: "t2", технологія: "t3" }[сила];
+  const p = document.getElementById(id);
+  p.innerHTML = "";
+  const f = D.сили[сила], поза = Math.round(f.поза_владою * 100);
+
+  const s0 = el("section", "sec");
+  s0.appendChild(el("h2", null, f.назва.toUpperCase() + " · " + f.влада));
+  const mini = el("div", "s03-pw");
+  const r = el("div", "r");
+  r.innerHTML = "<div class='nm'><b>" + f.назва.toUpperCase() + "</b><span>"
+    + f.влада + "</span></div><div class='bar'>"
+    + (поза ? "<div class='no' style='width:" + поза + "%'>" + T.сили.ліва + "</div>" : "")
+    + "<div class='yes' style='width:" + (100 - поза) + "%'>" + праворуч(f) + "</div></div>"
+    + "<div class='hint'>" + жирний(f.підказка) + "</div>";
+  mini.appendChild(r);
+  s0.appendChild(mini);
+  s0.appendChild(el("p", "lead", жирний(T.вступи[сила])));
+  p.appendChild(s0);
+
+  /* панель критеріїв */
+  const s1 = el("section", "sec");
+  s1.appendChild(el("h2", null, T.панель.заголовок));
+  s1.appendChild(el("div", "cap", T.панель.підзаголовок));
+  const holder = el("div", "s03-panel-holder");
+  s1.appendChild(holder);
+  const res = el("div", "s03-res");
+  s1.appendChild(res);
+  p.appendChild(s1);
+
+  /* сітка + профіль */
+  const s2 = el("section", "sec");
+  const two = el("div", "s03-two");
+  const left = el("div", "s03-grid-holder"), right = el("div", "s03-prof");
+  two.appendChild(left); two.appendChild(right);
+  s2.appendChild(two);
+  s2.appendChild(el("p", "s03-legend", T.панель.легенда));
+  p.appendChild(s2);
+
+  /* таблиця критерій × група */
+  const s3 = el("section", "sec");
+  s3.appendChild(el("h2", null, T.таблиця.заголовок));
+  s3.appendChild(el("div", "cap", T.таблиця.підзаголовок));
+  const tblHolder = el("div", "s03-tbl-holder");
+  s3.appendChild(tblHolder);
+  p.appendChild(s3);
+
+  /* пояснення табу */
+  if (сила === "ґрунт") {
+    const s4 = el("section", "sec");
+    const n1 = el("div", "s03-note"); n1.appendChild(el("p", null, жирний(T.пояснення.olsen)));
+    const n2 = el("div", "s03-note"); n2.appendChild(el("p", null, жирний(T.пояснення.phбуф)));
+    s4.appendChild(n1); s4.appendChild(n2);
+    s4.appendChild(el("p", "s03-src", жирний(T.джерела.ґрунт)));
+    p.appendChild(s4);
+  }
+  if (сила === "погода") {
+    const s4 = el("section", "sec");
+    s4.appendChild(el("p", "s03-src", жирний(T.джерела.погода)));
+    p.appendChild(s4);
+  }
+  if (сила === "технологія") {
+    const s4 = el("section", "sec");
+    const nz = el("div", "s03-note"); nz.appendChild(el("p", null, жирний(T.пояснення.захист)));
+    s4.appendChild(nz);
+    s4.appendChild(el("h2", null, D.господарський_рівень.заголовок));
+    s4.appendChild(el("div", "cap", жирний(D.господарський_рівень.підзаголовок)));
+    const ul = el("ul", "s03-farm");
+    D.господарський_рівень.рядки.forEach(x =>
+      ul.appendChild(el("li", null, жирний(x.текст))));
+    s4.appendChild(ul);
+    s4.appendChild(el("p", "s03-src", жирний(T.джерела.технологія)));
+    s4.appendChild(el("p", "s03-src", жирний(T.джерела.frac)));
+    p.appendChild(s4);
+  }
+
+  /* стартовий стан: один критерій, щоб екран не відкривався порожнім */
+  увімкнено.clear();
+  увімкнено.add(f.стартовий);
+  /* Профіль відкривається на живому полі, а не порожній: порожній стан —
+     це наслідок «скинути все», а не те, чим екран зустрічає читача. */
+  вибранеПоле = D.стартове_поле[сила] || null;
+  малюватиПанель(holder, res, сила);
+  малюватиСітку(left, right, сила);
+  малюватиТаблицю(tblHolder, сила);
+}
+
+/* Назва критерію із механізмом і рівнем ризику: «Тіофанат-метил · FRAC 1,
+   високий». Гербіцидам рівень не проставляється — єдиної шкали HRAC немає,
+   тому в них лишається тільки код. */
+function назваКритерію(код) {
+  const c = КР[код];
+  if (!c.код_механізму) return c.назва;
+  return c.назва + " · " + c.код_механізму
+    + (c.ризик ? ", " + c.ризик.рівень : "");
+}
+
+function критеріїСили(сила) {
+  return Object.keys(КР).filter(k => КР[k].сила.indexOf(сила) >= 0);
+}
+
+function перемалювати(сила) {
+  /* Селектори за КЛАСОМ, не за порядком секцій. Порядок секцій різний на
+     різних табах (у ґрунту й технології є додаткові пояснення), і
+     nth-of-type влучав у підзаголовок — панель мовчки не оновлювалась. */
+  const p = document.getElementById(
+    { погода: "t1", ґрунт: "t2", технологія: "t3" }[сила]);
+  малюватиПанель($(".s03-panel-holder", p), $(".s03-res", p), сила);
+  малюватиСітку($(".s03-grid-holder", p), $(".s03-prof", p), сила);
+  малюватиТаблицю($(".s03-tbl-holder", p), сила);
+}
+
+/* ── фішки ────────────────────────────────────────────────── */
+function малюватиПанель(holder, res, сила) {
+  holder.innerHTML = "";
+  const групи = D.групи_фішок[сила] || [{ код: "все", назва: "" }];
+  групи.forEach(гф => {
+    const коди = критеріїСили(сила).filter(k =>
+      (КР[k].фішки || "все") === гф.код || гф.код === "все");
+    if (!коди.length) return;
+    const box = el("div", "s03-cgroup");
+    if (гф.назва) box.appendChild(el("h4", null, гф.назва));
+    const row = el("div", "s03-chips");
+    коди.forEach(k => row.appendChild(фішка(k, сила)));
+    box.appendChild(row);
+    holder.appendChild(box);
+  });
+  малюватиРезультат(res, сила);
+}
+
+function фішка(код, сила) {
+  const c = КР[код], мертва = c.тип === "не_оцінено";
+  const on = увімкнено.has(код);
+  const { є, м } = мертва ? { є: 0, м: 0 } : лічильник(код);
+  const ч = el("div", "s03-chip" + (on ? " on" : "") + (мертва ? " dead" : ""));
+  ч.dataset.k = код;
+  /* Обчислений підпис має пріоритет над записаним у параметрах:
+     записаний застигає, а поріг змінний. */
+  /* Коротке — на фішці, повне — у підказці й у рядку робочих порогів
+     унизу табу. Формула на фішці розсуває ряд і робить його нечитним. */
+  const підпис = мертва ? T.панель.не_оцінено : порігПідпис(код);
+  const body = el("button", "body",
+    "<span class='tick'>" + (on ? "✓" : "○") + "</span>"
+    + "<span>" + назваКритерію(код) + "</span>"
+    + "<span class='thr'>" + підпис + "</span>"
+    + (c.статус === "кандидат" ? "<span class='tag'>" + T.панель.кандидат + "</span>" : "")
+    + (c.не_розрізняє ? "<span class='tag'>рівень господарства</span>" : "")
+    + "<span class='cnt'>" + (мертва ? "—" : є) + "</span>");
+  body.type = "button";
+  if (c.формула) body.title = c.назва + " — " + c.формула;
+  if (!мертва) body.onclick = () => {
+    увімкнено.has(код) ? увімкнено.delete(код) : увімкнено.add(код);
+    перемалювати(сила);
+  };
+  ч.appendChild(body);
+  if (!мертва && ("поріг" in c)) {
+    const e = el("button", "edit", T.панель.поріг_кнопка + " ▾");
+    e.type = "button";
+    e.onclick = () => {
+      const вже = ч.parentNode.parentNode.querySelector(".s03-thr[data-for='" + код + "']");
+      ч.parentNode.parentNode.querySelectorAll(".s03-thr").forEach(x => x.remove());
+      if (!вже) ч.parentNode.parentNode.appendChild(редакторПорогу(код, сила));
+    };
+    ч.appendChild(e);
+  }
+  return ч;
+}
+
+function порігПідпис(код) {
+  const c = КР[код], v = пороги[код];
+  /* Критерій без порога (розрахунок, прапорець, не оцінено) числового
+     підпису не має. Без цієї гілки в таблиці стояло «≥ undefined». */
+  if (v === undefined) return "";
+  if (c.тип === "шкала") return "≤ " + D.шкали[c.шкала].рівні[v - 1];
+  if (c.тип === "гранулометрія") return "≤ " + D.гранулометрія.порядок[v].назва + " і легше";
+  if (c.тип === "захист_роки") return "≥ " + v + " з 6";
+  if (c.тип === "число" && c.одиниця === "роки") return "≥ " + років(v);
+  if (c.тип === "захист_за_сезон") return "≥ " + v + " за сезон";
+  return "≥ " + v + (c.одиниця ? " " + c.одиниця : "");
+}
+
+function редакторПорогу(код, сила) {
+  const c = КР[код];
+  const box = el("div", "s03-thr");
+  box.dataset.for = код;
+  if (c.тип === "шкала" || c.тип === "гранулометрія") {
+    const lv = el("div", "lv");
+    const список = c.тип === "шкала"
+      ? D.шкали[c.шкала].рівні.map((назва, i) => ({
+          назва, n: D.шкали[c.шкала].лічба[i], межа: межаПідпис(c.шкала, i), val: i + 1 }))
+      : D.гранулометрія.порядок.map((g, i) => ({ назва: g.назва, n: g.полів, межа: "", val: i }));
+    список.forEach(x => {
+      const b = el("button", null, x.назва + "<small>" + (x.межа ? x.межа + " · " : "")
+        + x.n + "</small>");
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(x.val === пороги[код]));
+      b.onclick = () => { пороги[код] = x.val; увімкнено.add(код); перемалювати(сила); };
+      lv.appendChild(b);
+    });
+    box.appendChild(lv);
+    box.appendChild(el("div", "src",
+      (c.тип === "шкала" ? T.панель.поріг_шкала : T.панель.поріг_текстура)
+      + " · джерело: " + (c.тип === "шкала" ? D.шкали[c.шкала].source : D.гранулометрія.source)));
+  } else {
+    const пв = c.повзунок || { від: 0, до: 40, крок: 1 };
+    const inp = el("input");
+    inp.type = "range"; inp.min = пв.від; inp.max = пв.до; inp.step = пв.крок;
+    inp.value = пороги[код];
+    inp.oninput = () => { пороги[код] = +inp.value; увімкнено.add(код); перемалювати(сила); };
+    box.appendChild(inp);
+    const п = c.тип === "число" ? T.панель.поріг_просідання
+      : (c.тип === "захист_роки" ? T.панель.поріг_роки : T.панель.поріг_за_сезон);
+    box.appendChild(el("div", "src", п + " · поточний поріг: " + порігПідпис(код)
+      + " · джерело: " + c.source
+      + (c.ризик ? " · ризик резистентності " + c.ризик.рівень
+          + " (" + c.ризик.джерело + ", <a href='" + c.ризик.url
+          + "' target='_blank' rel='noopener'>frac.info</a>)" : "")));
+  }
+  return box;
+}
+function межаПідпис(шкала, i) {
+  const s = D.шкали[шкала], м = s.межі;
+  const од = s.одиниця ? " " + s.одиниця : "";
+  if (i === 0) return "до " + ч2(м[0]) + од;
+  if (i >= м.length) return "від " + ч2(м[м.length - 1]) + од;
+  return ч2(м[i - 1]) + "–" + ч2(м[i]) + од;
+}
+
+/* ── рядок результату ─────────────────────────────────────── */
+function малюватиРезультат(res, сила) {
+  res.innerHTML = "";
+  res.appendChild(el("span", "lab", "УВІМКНЕНО"));
+  if (!увімкнено.size) {
+    res.appendChild(el("span", null, T.панель.порожньо));
+    return;
+  }
+  [...увімкнено].forEach(k => {
+    const t = el("span", "s03-tagx",
+      "<b>" + назваКритерію(k) + "</b> <span>" + порігПідпис(k) + "</span>");
+    const x = el("button", null, "×"); x.type = "button";
+    x.onclick = () => { увімкнено.delete(k); перемалювати(сила); };
+    t.appendChild(x);
+    res.appendChild(t);
+  });
+  const rst = el("button", "reset", T.панель.скинути); rst.type = "button";
+  rst.onclick = () => { увімкнено.clear(); вибранеПоле = null; перемалювати(сила); };
+  res.appendChild(rst);
+  const влучили = ПОЛЯ.filter(p => { const s = збігУсіх(p); return s === "yes" || s === "cand"; });
+  const га = влучили.reduce((a, p) => a + p.ha, 0);
+  const sum = el("span", "sum");
+  if (влучили.length) {
+    sum.innerHTML = T.панель.збіг + " <b>" + полів(влучили.length)
+      + "</b> · <b>" + ч1(Math.round(га * 10) / 10) + " га</b>";
+  } else {
+    const відсік = [...увімкнено].map(k => {
+      const { є, м } = лічильник(k); return { k, частка: м ? є / м : 1 };
+    }).sort((a, b) => a.частка - b.частка)[0];
+    sum.innerHTML = T.панель.нуль.replace("{n}", увімкнено.size) + " "
+      + T.панель.нуль_відсікає.replace("{критерій}", назваКритерію(відсік.k));
+  }
+  res.appendChild(sum);
+}
+
+/* ── сітка полів ──────────────────────────────────────────── */
+const W = 560, H = 380, PX = [46, W - 12], PY = [26, H - 30];
+const [X0, X1] = D.осі_межі.x, [Y0, Y1] = D.осі_межі.y;
+const sx = v => PX[0] + (v - X0) / (X1 - X0) * (PX[1] - PX[0]);
+/* Стабільні ВГОРІ — так на екрані 2 і в «Звідки групи». Вісь росте
+   вниз: менший CV — вище. Перевернути її означало б показати ту саму
+   матрицю дзеркально й змусити читача перекладати. */
+const sy = v => PY[0] + (v - Y0) / (Y1 - Y0) * (PY[1] - PY[0]);
+
+function малюватиСітку(host, prof, сила) {
+  host.innerHTML = "";
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.setAttribute("class", "s03-plot");
+  const мк = (t, a) => { const e = document.createElementNS(ns, t);
+    for (const k in a) e.setAttribute(k, a[k]); return e; };
+  /* Шість рамок груп — ті самі межі, що в «Звідки групи». Координати
+     приходять із JSON: верстка не має права вдруге вирішувати, де межа. */
+  D.рамки.forEach(р => {
+    const x = sx(р.x1), y = sy(р.y1), w = sx(р.x2) - x, h = sy(р.y2) - y;
+    const rc = мк("rect", { class: "zone", x: x, y: y, width: w, height: h });
+    rc.style.stroke = "var(" + р.токен + ")";
+    svg.appendChild(rc);
+    const lb = мк("text", { class: "zlab", x: x + 5, y: y + 11 });
+    lb.textContent = р.назва;
+    lb.style.fill = "var(" + р.токен + ")";
+    svg.appendChild(lb);
+  });
+  svg.appendChild(мк("line", { class: "ax", x1: PX[0], y1: PY[1], x2: PX[1], y2: PY[1] }));
+  svg.appendChild(мк("line", { class: "ax", x1: PX[0], y1: PY[0], x2: PX[0], y2: PY[1] }));
+  [0.6, 0.8, 1.0, 1.2, 1.4].forEach(v => {
+    const t = мк("text", { class: "lb", x: sx(v), y: H - 16, "text-anchor": "middle" });
+    t.textContent = ч1(v); svg.appendChild(t);
+  });
+  [0, 0.2, 0.4].forEach(v => {
+    const t = мк("text", { class: "lb", x: PX[0] - 6, y: sy(v) + 3, "text-anchor": "end" });
+    t.textContent = ч1(v); svg.appendChild(t);
+  });
+  const tx = мк("text", { class: "lb", x: (PX[0] + PX[1]) / 2, y: H - 4, "text-anchor": "middle" });
+  tx.textContent = "рівень урожайності"; svg.appendChild(tx);
+  const ty = мк("text", { class: "lb", x: 12, y: (PY[0] + PY[1]) / 2,
+    "text-anchor": "middle", transform: "rotate(-90 12 " + (PY[0] + PY[1]) / 2 + ")" });
+  ty.textContent = "стабільність"; svg.appendChild(ty);
+
+  ПОЛЯ.forEach(p => {
+    const с = збігУсіх(p), r = Math.max(3, Math.min(9, Math.sqrt(p.ha) * 0.62));
+    if (p.no) svg.appendChild(мк("circle",
+      { class: "ring", cx: sx(p.ix), cy: sy(p.cv), r: r + 3 }));
+    const кл = "dot" + (с === "yes" ? " hit" : с === "cand" ? " cand" : с === "nd" ? " nd" : "")
+      + (вибранеПоле === p.id ? " sel" : "");
+    const c = мк("circle", { class: кл, cx: sx(p.ix), cy: sy(p.cv), r: r });
+    c.addEventListener("mouseenter", e => підказка(e, p));
+    c.addEventListener("mousemove", e => рухТіп(e));
+    c.addEventListener("mouseleave", сховатиТіп);
+    c.addEventListener("click", () => { вибранеПоле = p.id; перемалювати(сила); });
+    svg.appendChild(c);
+  });
+  host.appendChild(svg);
+  малюватиПрофіль(prof, сила);
+}
+
+/* ── профіль поля ─────────────────────────────────────────── */
+function малюватиПрофіль(host, сила) {
+  host.innerHTML = "";
+  const p = ПОЛЯ.find(x => x.id === вибранеПоле);
+  host.appendChild(el("h2", null, T.профіль.заголовок));
+  if (!p) { host.appendChild(el("p", "cap", T.профіль.порожньо)); return; }
+  const гр = D.групи.find(g => g.код === p.група);
+  host.appendChild(el("h4", null, "поле " + p.id));
+  host.appendChild(el("div", "sub", p.масив + " · " + ч1(p.ha) + " га · " + гр.назва));
+  const dl = el("dl");
+  const пари = [["індекс", ч3(p.ix)], ["стабільність", ч3(p.cv)],
+    ["сезонів", сезонів(p.n)], ["поріг окупності", ц(p["поріг"]) + " грн/га"],
+    ["окупність", p.no ? "нижче повних витрат" : "покриває"],
+    ["аналіз ґрунту", p.лаб ? "є" : "немає"], ["журнал операцій", p.журнал ? "є" : "немає"]];
+  if (p.сир && p.сир.pH_буф != null) пари.push(["pH буферний", ч2(p.сир.pH_буф)]);
+  if (p.сир && p.сир.пісок != null) пари.push(["пісок, %", ч1(p.сир.пісок)]);
+  пари.forEach(([k, v]) => { dl.appendChild(el("dt", null, k)); dl.appendChild(el("dd", null, v)); });
+  host.appendChild(dl);
+  host.appendChild(траєкторія(p));
+  host.appendChild(el("p", "s03-legend", T.профіль.траєкторія));
+  D.порядок_сил.forEach(с => {
+    const box = el("div", "force" + (с === сила ? " act" : ""));
+    box.appendChild(el("b", null, D.сили[с].назва.toUpperCase()));
+    критеріїСили(с).forEach(k => {
+      const s = стан(p, k), c = КР[k];
+      const ст = s === null ? (c.тип === "не_оцінено" ? "немає" : "невиміряно")
+        : (s ? (c.статус === "кандидат" ? "кандидат" : "є") : "немає");
+      const мітка = T.профіль.стан[ст === "невиміряно" ? "невиміряно" : ст];
+      box.appendChild(el("div", "row",
+        "<span>" + назваКритерію(k) + "</span><span class='val'>" + значенняПоля(p, k)
+        + "</span><span class='st " + ст + "'>" + мітка + "</span>"));
+    });
+    host.appendChild(box);
+  });
+}
+function значенняПоля(p, код) {
+  const c = КР[код], v = p.зн[код];
+  if (v === null || v === undefined) return "—";
+  if (c.тип === "шкала") {
+    const s = D.шкали[c.шкала];
+    const сире = p.сир && p.сир[c.шкала] != null ? ч2(p.сир[c.шкала]) + " " : "";
+    return сире + s.рівні[v - 1];
+  }
+  if (c.тип === "гранулометрія") return D.гранулометрія.порядок[v].назва;
+  if (c.тип === "захист_роки") return v + " з 6";
+  if (c.тип === "захист_за_сезон") return "макс " + v + " за сезон";
+  if (c.тип === "число")
+    return c.одиниця === "роки" ? років(v)
+      : ч1(v) + (c.одиниця ? " " + c.одиниця : "");
+  return v === true ? "так" : "ні";
+}
+function траєкторія(p) {
+  const ns = "http://www.w3.org/2000/svg", W2 = 330, H2 = 96, X = [30, W2 - 8], Y = [14, H2 - 22];
+  const роки = [2021, 2022, 2023, 2024, 2025, 2026];
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 " + W2 + " " + H2);
+  svg.setAttribute("class", "s03-tr");
+  const мк = (t, a) => { const e = document.createElementNS(ns, t);
+    for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const ys = v => Y[1] - (Math.max(0.2, Math.min(1.6, v)) - 0.2) / 1.4 * (Y[1] - Y[0]);
+  const xs = y => X[0] + (y - 2021) / 5 * (X[1] - X[0]);
+  svg.appendChild(мк("line", { class: "base", x1: X[0] - 4, y1: ys(1), x2: X[1] + 4, y2: ys(1) }));
+  const t1 = мк("text", { class: "yr", x: X[0] - 8, y: ys(1) + 3, "text-anchor": "end" });
+  t1.textContent = ч3(1); svg.appendChild(t1);
+  const точки = p.тр.map(t => [xs(t.рік), ys(t.ix)]);
+  if (точки.length > 1) svg.appendChild(мк("polyline",
+    { class: "ln", points: точки.map(t => t.join(",")).join(" ") }));
+  роки.forEach(y => {
+    const t = мк("text", { class: "yr", x: xs(y), y: H2 - 4 });
+    t.textContent = String(y).slice(2); svg.appendChild(t);
+  });
+  p.тр.forEach(t => {
+    svg.appendChild(мк("circle", { class: "pt", cx: xs(t.рік), cy: ys(t.ix), r: 3.6 }));
+    const c = мк("text", { class: "cu", x: xs(t.рік), y: ys(t.ix) - 7 });
+    c.textContent = t.культура.slice(0, 3).toLowerCase(); svg.appendChild(c);
+  });
+  return svg;
+}
+
+/* ── підказка ─────────────────────────────────────────────── */
+const tip = $("#s03-tip");
+function підказка(e, p) {
+  const гр = D.групи.find(g => g.код === p.група);
+  let h = "<b>поле " + p.id + "</b> · " + p.масив + " · " + ч1(p.ha) + " га<br>"
+    + гр.назва + " · індекс " + ч3(p.ix) + " · стабільність " + ч3(p.cv);
+  if (увімкнено.size) {
+    h += "<ul>";
+    [...увімкнено].forEach(k => {
+      const s = стан(p, k);
+      h += "<li>" + (s === null ? "— " : s ? "✓ " : "✗ ") + назваКритерію(k)
+        + (s === null ? " · немає даних" : "") + "</li>";
+    });
+    h += "</ul>";
+  }
+  tip.innerHTML = h; tip.classList.add("on"); рухТіп(e);
+}
+function рухТіп(e) {
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px";
+  tip.style.top = Math.min(e.clientY + 14, innerHeight - 120) + "px";
+}
+function сховатиТіп() { tip.classList.remove("on"); }
+
+/* ── таблиця критерій × група ─────────────────────────────── */
+function малюватиТаблицю(host, сила) {
+  host.innerHTML = "";
+  const tb = el("table", "s03-tb");
+  tb.innerHTML = "<thead><tr><th>критерій</th>"
+    + D.групи.map(g => "<th>" + g.назва + "</th>").join("") + "</tr></thead>";
+  const body = el("tbody");
+  if (увімкнено.size >= 2) {
+    const r = el("tr", "all");
+    r.appendChild(el("td", "nm", "<b>" + T.таблиця.разом + "</b><small>"
+      + T.таблиця.разом_під.replace("{n}", увімкнено.size) + "</small>"));
+    ГР.forEach(g => {
+      let є = 0, м = 0;
+      ПОЛЯ.filter(p => p.група === g).forEach(p => {
+        const s = збігУсіх(p);
+        if (s !== "nd") { м++; if (s === "yes" || s === "cand") є++; }
+      });
+      r.appendChild(клітинка(є, м, ПОЛЯ.filter(p => p.група === g).length - м));
+    });
+    body.appendChild(r);
+  }
+  критеріїСили(сила).forEach(k => {
+    const c = КР[k], on = увімкнено.has(k);
+    const r = el("tr", on ? "" : "off");
+    r.appendChild(el("td", "nm", назваКритерію(k) + "<small>"
+      + (c.тип === "не_оцінено" ? T.панель.не_оцінено
+         : (порігПідпис(k) || c.формула || "")) + "</small>"));
+    const г = поГрупах(k);
+    ГР.forEach(g => r.appendChild(клітинка(г[g]["є"], г[g].м, г[g].усього - г[g].м)));
+    body.appendChild(r);
+  });
+  tb.appendChild(body);
+  host.appendChild(tb);
+}
+function клітинка(є, м, без) {
+  return el("td", null, "<span class='v'>" + (м ? є + " з " + м : "—") + "</span>"
+    + "<div class='track'><i style='width:" + (м ? Math.round(є / м * 100) : 0) + "%'></i></div>"
+    + (без ? "<div class='nd'>" + без + " без даних</div>" : ""));
+}
+
+відкритиСилу("погода");
+показати("t0");
+/* Сторожа для перевірки малюнка: ставимо після того, як приїхав шрифт.
+   Міряти раніше — міряти запасний шрифт. */
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => document.body.setAttribute("data-gotovo", "1"));
+} else { document.body.setAttribute("data-gotovo", "1"); }
+window.S03 = { показати, відкритиСилу, перемалювати, стан, збігУсіх,
+               увімкнено, пороги, КР, ПОЛЯ };
+})();
+</script>
+</body>
+</html>
