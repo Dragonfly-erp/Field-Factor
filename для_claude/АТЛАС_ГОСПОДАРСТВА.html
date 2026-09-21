@@ -158,6 +158,16 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 :root[data-theme="light"]{--atl-map:#E7E2D8}
 
 .wrap{padding:22px 20px 48px}
+/* Вкладки стоять на місці заголовка: вибрана читається як заголовок
+   сторінки, невибрана — як приглушений сусід. Це один файл і два екрани,
+   а не дві сторінки, тому підкреслення, а не рамка: вкладка нікуди не
+   веде, вона міняє видиме. */
+.atl-tabs{display:flex;gap:22px;align-items:baseline;flex-wrap:wrap}
+.atl-tab{font-size:25px;font-weight:600;letter-spacing:-.015em;color:var(--ink3);
+ padding:0 0 6px;border-bottom:2px solid transparent;line-height:1.2}
+.atl-tab:hover{color:var(--ink2)}
+.atl-tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--amber)}
+@media(max-width:620px){.atl-tab{font-size:19px}}
 .atl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 0}
 .atl-seg{display:flex;border:1px solid var(--line2);border-radius:2px;overflow:hidden}
 .atl-seg button{font-family:var(--mono);font-size:11px;letter-spacing:.04em;
@@ -312,7 +322,12 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 
 <header class="hd">
  <div>
-  <h1>Атлас господарства</h1>
+  <!-- Дві вкладки замість заголовка: один файл, два екрани. Вкладка —
+       це кнопка, а не посилання: нікуди не веде, лише міняє видиме. -->
+  <div class="atl-tabs" role="tablist">
+   <button class="atl-tab" data-вкладка="атлас" role="tab" aria-selected="true">Атлас господарства</button>
+   <button class="atl-tab" data-вкладка="ґрунт" role="tab" aria-selected="false">Аналіз ґрунту</button>
+  </div>
  </div>
  <div class="meta">
   ТОВ «Агроінвестконтакт» · 2021–2026<br>
@@ -321,6 +336,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
  </div>
 </header>
 
+<div id="atl-вкл-атлас" role="tabpanel">
 <p class="lead">Карта проблем і карта рішень на справжніх контурах. Ознаки
 накопичуються: увімкнена ознака лишається ввімкненою, доки її не вимкнути, а
 поле, на якому зійшлося кілька, світиться сильніше й несе цифру збігу.
@@ -381,6 +397,23 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
  <div class="atl-splits" id="atl-splits"></div>
 </section>
 
+
+<section class="sec">
+ <h2>ЩО ЗАРАЗ НА КАРТІ</h2>
+ <div class="cap" id="atl-tcap"></div>
+ <div class="atl-tbl" id="atl-table"></div>
+</section>
+
+<p class="src" id="atl-src"></p>
+</div>
+
+<div id="atl-вкл-ґрунт" role="tabpanel" hidden>
+<p class="lead">Агрохімічне обстеження так, як його зробила лабораторія:
+двадцять девʼять показників на 63 зонових пробах із 22 полів. Тут немає
+ні проблем, ні інструментів, ні ваг — лише виміряні числа й рівні, які
+дала лабораторія. Перемикається між зоною і полем: поле — середнє своїх
+зон, зважене за їхньою площею.</p>
+
 <section class="sec">
  <h2>АНАЛІЗ ҐРУНТУ</h2>
  <div class="cap" id="atl-gcap"></div>
@@ -412,14 +445,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
  <div class="atl-tbl" id="atl-gtable"></div>
  <p class="src" id="atl-gsrc"></p>
 </section>
-
-<section class="sec">
- <h2>ЩО ЗАРАЗ НА КАРТІ</h2>
- <div class="cap" id="atl-tcap"></div>
- <div class="atl-tbl" id="atl-table"></div>
-</section>
-
-<p class="src" id="atl-src"></p>
+</div>
 
 </div>
 
@@ -1649,15 +1675,42 @@ document.getElementById("atl-gsrc").innerHTML =
  "машинної похибки. Тут немає ні проблем, ні інструментів, ні ваг — лише те, " +
  "що виміряла лабораторія.";
 
+/* ── вкладки ────────────────────────────────────────────────────────────
+   Leaflet у прихованому контейнері має нульовий розмір: карта, створена
+   під `hidden`, дістає масштаб 19 замість 11 — рівно та вада, що вже
+   траплялась на першому кадрі. Тому карта другої вкладки не чіпається,
+   доки вкладку не відкрито, а після відкриття блок перемальовується. */
+function вкладка(імʼя){
+ var кн = document.querySelectorAll(".atl-tab");
+ for (var i = 0; i < кн.length; i++)
+  кн[i].setAttribute("aria-selected", String(кн[i].dataset["вкладка"] === імʼя));
+ document.getElementById("atl-вкл-атлас").hidden = імʼя !== "атлас";
+ document.getElementById("atl-вкл-ґрунт").hidden = імʼя !== "ґрунт";
+ if (імʼя === "ґрунт") ґ_перемалювати();
+ else Object.keys(карти).forEach(function(k){ карти[k].invalidateSize({animate:false}); });
+ document.documentElement.scrollTop = 0;
+}
+(function(){
+ var кн = document.querySelectorAll(".atl-tab");
+ for (var i = 0; i < кн.length; i++){
+  (function(b){ b.onclick = function(){ вкладка(b.dataset["вкладка"]); }; })(кн[i]);
+ }
+})();
+
 шапка();
 оновити_палітру();
 перемалювати();
-ґ_перемалювати();
+/* Блок ґрунту малюється при першому відкритті його вкладки, а не тут:
+   поки вкладка прихована, у його карти нульовий розмір. Панель і
+   таблицю заповнюємо одразу — вони від розміру не залежать, і перевірка
+   малюнка бачить їх без перемикання. */
+ґ_панель(); ґ_легенда(); ґ_таблиця();
 
 /* Прапорець готовності для перевірки малюнка: фігури вже в DOM. Плитки
    підкладки сюди не входять — вони чужі, і чекати на них означало б
    ставити власну перевірку в залежність від чужого сервера. */
-window.ATL = {стан: стан, перемалювати: перемалювати, навести: навести};
+window.ATL = {стан: стан, перемалювати: перемалювати, навести: навести,
+              вкладка: вкладка, ҐРУНТ: ҐРУНТ};
 document.body.setAttribute("data-gotovo", "1");
 })();
 </script>
