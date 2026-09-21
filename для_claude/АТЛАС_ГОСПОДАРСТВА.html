@@ -125,10 +125,15 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 /* Шкала збігів. Це НЕ шкала рівня врожаю (--lvl0…--lvl5) і не кольори
    трьох сил: вона каже, скільки увімкнених ознак зійшлося на цьому полі,
    і нічого не каже про те, наскільки погано. Дві мови фарбування на одну
-   карту зробили б атлас таким, що суперечить сам собі. */
+   карту зробили б атлас таким, що суперечить сам собі.
+
+   Обидві шкали йдуть від світлого до глибокого в один бік: один збіг —
+   найпомітніший відтінок, пʼять — найглибший. Перша спроба розвернула
+   зелену навпаки, і при одній увімкненій ознаці вся карта рішень стояла
+   найтемнішим зеленим, якого на супутниковому знімку просто не видно. */
 :root{
  --atl-p1:#D9A441; --atl-p2:#D4893C; --atl-p3:#C96E36; --atl-p4:#BE5330; --atl-p5:#B4442E;
- --atl-s1:#3A5F48; --atl-s2:#46915D; --atl-s3:#53AF72; --atl-s4:#66C285; --atl-s5:#79D598;
+ --atl-s1:#79D598; --atl-s2:#5FC589; --atl-s3:#49AC77; --atl-s4:#3A8A63; --atl-s5:#2E6B4F;
  --atl-mute:#8A9096;      /* поле в кадрі, але жодна увімкнена ознака не зійшлась */
  --atl-none:#5E6468;      /* не виміряно */
  --atl-pick:#FFFFFF;      /* обведення вибраного */
@@ -181,7 +186,9 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .atl-grip::after{content:"";position:absolute;top:50%;left:1px;width:5px;height:34px;
  margin-top:-17px;border-radius:3px;background:var(--ink3)}
 .atl-grip:hover{background:var(--amberd)}
-.atl-tag{position:absolute;top:8px;left:8px;z-index:800;font-family:var(--mono);font-size:10px;
+/* Мітка панелі стоїть праворуч: ліворуч живе керування масштабом, і
+   перша спроба поставила її під плюс-мінус — від «ПРОБЛЕМИ» лишалось «ЛЕМИ». */
+.atl-tag{position:absolute;top:8px;right:8px;z-index:800;font-family:var(--mono);font-size:10px;
  letter-spacing:.08em;padding:3px 8px;border-radius:2px;background:rgba(0,0,0,.62);color:#fff}
 
 .atl-legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0 0;
