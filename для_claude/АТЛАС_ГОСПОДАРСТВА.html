@@ -212,7 +212,11 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .atl-chip.cand{border-style:dashed}
 .atl-chip.nd{color:var(--ink3);border-style:dotted}
 .atl-znav{margin-top:9px;font-size:12px;color:var(--ink2)}
-.atl-znav table{width:100%;border-collapse:collapse;margin-top:5px}
+/* На вузькому екрані колонка текстурних градацій не влазить, і без цього
+   таблиця не прокручувалась, а обрізалась: «текстур…» і чорна межа. */
+.atl-znav .sc{overflow-x:auto;margin-top:5px}
+.atl-znav table{width:100%;border-collapse:collapse;min-width:420px}
+.atl-znav th,.atl-znav td{white-space:nowrap}
 .atl-znav th,.atl-znav td{text-align:right;padding:2px 6px;font-family:var(--mono);font-size:11px;
  border-bottom:1px solid var(--line)}
 .atl-znav th:first-child,.atl-znav td:first-child{text-align:left}
@@ -239,10 +243,12 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .atl-tbl .cnt{display:inline-block;min-width:17px;text-align:center;border-radius:2px;
  color:#12161A;font-weight:500}
 .atl-empty{padding:22px 14px;color:var(--ink3);font-size:13px}
-.atl-splits{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:1px;
- background:var(--line);border:1px solid var(--line)}
+/* Тло сітки — панель, а межі малює сама клітинка. Через проміжок у 1 px
+   на тлі лінії недобраний останній рядок ставав суцільною сірою плямою. */
+.atl-splits{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));
+ background:var(--panel);border:1px solid var(--line)}
 .atl-sp{background:var(--panel);padding:7px 10px;text-align:left;display:flex;gap:9px;
- align-items:baseline}
+ align-items:baseline;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .atl-sp:hover{background:var(--sunk)}
 .atl-sp .f{font-family:var(--mono);font-size:12.5px;color:var(--ink);flex:none}
 .atl-sp .p{font-size:12px;color:var(--ink2);flex:1 1 auto}
@@ -738,7 +744,7 @@ function вибране_вниз(){
    "<span class='fid'>поле " + f.id + "</span>",
    "<span class='sub'>" + (f.масив || "без масиву") + " · " + F.число(f.га || 0, 1) + Т + "га" +
     (f.група ? " · група " + f.група : "") +
-    (f.паспорт ? " · ґрунт " + f.паспорт.тип_назва : "") + "</span>",
+    (f.паспорт ? " · ґрунт: " + f.паспорт.тип_назва : "") + "</span>",
    "<button class='close' id='atl-unpick'>зняти вибір</button></div>"];
 
  if (f.примітка) h.push("<div class='sub' style='margin-top:4px'>" + f.примітка + "</div>");
@@ -760,7 +766,7 @@ function вибране_вниз(){
  if (виміряні.length){
   var коди = D.зонові_проблеми;
   var t = ["<div class='atl-znav'>зони поля — виміряно " + виміряні.length + " з " +
-    f.зони.length + "<table><thead><tr><th>зона</th><th>га</th>"];
+    f.зони.length + "<div class='sc'><table><thead><tr><th>зона</th><th>га</th>"];
   коди.forEach(function(k){
    t.push("<th title='" + ЗА_КОДОМ[k].назва + "'>" +
      ((ЗА_КОДОМ[k].val && ЗА_КОДОМ[k].val.col) || k) + "</th>"); });
@@ -776,7 +782,7 @@ function вибране_вниз(){
    });
    t.push("<td class='" + (z.текстура ? "" : "nd") + "'>" + (z.текстура || "—") + "</td></tr>");
   });
-  t.push("</tbody></table></div>");
+  t.push("</tbody></table></div></div>");
   h.push(t.join(""));
  } else if (f.зони.length){
   h.push("<div class='atl-znav'>зон " + f.зони.length + ", аналізу немає в жодній</div>");
