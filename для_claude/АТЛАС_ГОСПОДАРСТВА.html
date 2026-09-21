@@ -168,6 +168,62 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .atl-tab:hover{color:var(--ink2)}
 .atl-tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--amber)}
 @media(max-width:620px){.atl-tab{font-size:19px}}
+/* ── легенда НА карті, праворуч угорі ────────────────────────────────
+   Під картою вона не читалась разом із нею: око мусило їздити вниз і
+   назад. Тут вона лежить поверх полотна, з власною підкладкою, щоб не
+   зливатися ні зі знімком, ні зі схемою. */
+.atl-onmap{position:absolute;top:10px;right:10px;z-index:850;max-width:290px;
+ background:rgba(16,19,21,.88);border:1px solid #4A5055;border-radius:3px;
+ padding:9px 11px;font-family:var(--mono);font-size:10.5px;line-height:1.75;
+ color:#E8E9EA;pointer-events:none}
+.atl-onmap .t{color:#9BA1A6;letter-spacing:.05em;margin-bottom:5px}
+.atl-onmap .k{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.atl-onmap .k i{flex:none;width:11px;height:11px;border-radius:2px;display:block}
+.atl-onmap .k i.dash{border:1px dashed #7E858A;background:transparent}
+.atl-onmap .k s{color:#8A9096;text-decoration:none;margin-left:auto;padding-left:10px}
+.atl-onmap .note{color:#E9B75A;white-space:normal;margin-bottom:4px}
+
+/* Підпис значення просто на зоні: число й площа там, де вони зміряні. */
+.atl-mlab{font-family:var(--mono);font-size:10px;line-height:1.25;color:#fff;
+ text-align:center;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000;
+ white-space:nowrap;pointer-events:none;font-weight:500}
+.atl-mlab s{display:block;font-size:9px;color:#DCE0E3;text-decoration:none}
+
+/* Вибране поле обводимо самі. Клік по фігурі дає їй фокус, а рамка фокуса
+   малюється по ПРЯМОКУТНИКУ обгортки — на карті це виглядало як біла
+   коробка навколо поля. Рамку прибираємо, обведення робимо по контуру. */
+.leaflet-interactive:focus{outline:none}
+
+/* ── випадний фільтр сіл ─────────────────────────────────────────────── */
+.atl-drop{position:relative}
+.atl-drop-btn{font-family:var(--mono);font-size:11px;letter-spacing:.04em;
+ padding:5px 11px;border:1px solid var(--line2);border-radius:2px;color:var(--ink2)}
+.atl-drop-btn:hover{color:var(--ink)}
+.atl-drop-btn[aria-expanded="true"]{background:var(--amber-soft);color:var(--amber);
+ border-color:var(--amberd)}
+.atl-drop-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:950;
+ min-width:236px;max-height:320px;overflow:auto;background:var(--panel);
+ border:1px solid var(--line2);border-radius:3px;padding:6px;
+ box-shadow:0 6px 20px rgba(0,0,0,.28)}
+.atl-drop-menu label{display:flex;gap:8px;align-items:center;padding:4px 7px;
+ font-size:12.5px;color:var(--ink2);border-radius:2px;cursor:pointer}
+.atl-drop-menu label:hover{background:var(--sunk);color:var(--ink)}
+.atl-drop-menu label .ct{margin-left:auto;font-family:var(--mono);font-size:10.5px;
+ color:var(--ink3)}
+.atl-drop-menu hr{border:none;border-top:1px solid var(--line);margin:5px 2px}
+
+/* ── широка таблиця повного аналізу ──────────────────────────────────── */
+.atl-wide{max-height:640px}
+.atl-wide table{font-size:11.5px}
+.atl-wide th,.atl-wide td{padding:3px 7px}
+.atl-wide tbody td.v{text-align:right;font-family:var(--mono);color:#12161A}
+.atl-wide thead th{writing-mode:horizontal-tb;font-size:10px}
+.atl-wide thead th.grp2{background:var(--sunk);color:var(--ink3);text-align:center;
+ border-bottom:1px solid var(--line2)}
+.atl-wide tbody td.nm{position:sticky;left:0;background:var(--panel);z-index:1}
+.atl-wide tbody tr:hover td.nm{background:var(--sunk)}
+.atl-wide thead th.nm{position:sticky;left:0;z-index:3}
+
 .atl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 0}
 .atl-seg{display:flex;border:1px solid var(--line2);border-radius:2px;overflow:hidden}
 .atl-seg button{font-family:var(--mono);font-size:11px;letter-spacing:.04em;
@@ -409,17 +465,17 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 
 <div id="atl-вкл-ґрунт" role="tabpanel" hidden>
 <p class="lead">Агрохімічне обстеження так, як його зробила лабораторія:
-двадцять девʼять показників на 63 зонових пробах із 22 полів. Тут немає
-ні проблем, ні інструментів, ні ваг — лише виміряні числа й рівні, які
-дала лабораторія. Перемикається між зоною і полем: поле — середнє своїх
-зон, зважене за їхньою площею.</p>
+двадцять девʼять показників на 63 зонових пробах із 22 полів. Ні проблем,
+ні інструментів, ні ваг — виміряні числа й рівні, які дала лабораторія.
+Перемикається між зоною і полем: поле — середнє своїх зон, зважене за
+їхньою площею.</p>
 
 <section class="sec">
- <h2>АНАЛІЗ ҐРУНТУ</h2>
+ <h2>КАРТА ОБСТЕЖЕННЯ</h2>
  <div class="cap" id="atl-gcap"></div>
 
  <div class="atl-bar">
-  <span class="atl-lab">ПОКАЗНИК</span>
+  <span class="atl-lab">РОЗДІЛЬНІСТЬ</span>
   <div class="atl-seg" id="atl-gres">
    <button data-v="зона" aria-pressed="true">по зонах</button>
    <button data-v="поле" aria-pressed="false">по полях</button>
@@ -430,21 +486,35 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
    <button data-v="схема" aria-pressed="false">схема</button>
    <button data-v="без" aria-pressed="false">без</button>
   </div>
-  <span class="atl-lab" style="margin-left:6px">ГРУПУВАТИ</span>
-  <div class="atl-seg" id="atl-ggroup">
-   <button data-v="нема" aria-pressed="true">не групувати</button>
-   <button data-v="масив" aria-pressed="false">за селом</button>
+  <span class="atl-lab" style="margin-left:6px">ПІДПИСИ</span>
+  <div class="atl-seg" id="atl-glabels">
+   <button data-v="є" aria-pressed="true">значення й га</button>
+   <button data-v="нема" aria-pressed="false">без підписів</button>
+  </div>
+  <span class="atl-grow"></span>
+  <div class="atl-drop" id="atl-gvil">
+   <button class="atl-drop-btn" id="atl-gvil-btn" aria-expanded="false">села: всі ▾</button>
+   <div class="atl-drop-menu" id="atl-gvil-menu" hidden></div>
   </div>
  </div>
 
  <div class="atl-main">
   <aside class="atl-side" id="atl-gfilters"></aside>
-  <div class="atl-maps"><div class="atl-pane"><div class="atl-map" id="atl-map-g"></div></div></div>
+  <div class="atl-maps">
+   <div class="atl-pane"><div class="atl-map" id="atl-map-g"></div></div>
+   <div class="atl-onmap" id="atl-glegend"></div>
+  </div>
  </div>
- <div class="atl-legend" id="atl-glegend"></div>
- <div class="atl-tbl" id="atl-gtable"></div>
  <p class="src" id="atl-gsrc"></p>
 </section>
+
+<section class="sec">
+ <h2>ПОВНИЙ АНАЛІЗ</h2>
+ <div class="cap" id="atl-gtcap"></div>
+ <div class="atl-tbl atl-wide" id="atl-gtable"></div>
+</section>
+</div>
+
 </div>
 
 </div>
@@ -674,9 +744,14 @@ var ПІДКЛАДКИ = {
  супутник: function(){ return L.tileLayer(
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
   {maxZoom:19, maxNativeZoom:18, attribution:"Знімок — Esri World Imagery"}); },
+ /* Було OpenStreetMap — і він відповідав «Access blocked: app is not
+    following the tile usage policy». Плитки OSM роздає волонтерська
+    інфраструктура з власними правилами, і сторонньому застосунку туди
+    ходити не можна. Беремо схему в того самого постачальника, чий знімок
+    уже стоїть підкладкою, а не шукаємо, як обійти чуже правило. */
  схема: function(){ return L.tileLayer(
-  "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-  {maxZoom:19, maxNativeZoom:19, attribution:"© OpenStreetMap"}); },
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+  {maxZoom:19, maxNativeZoom:19, attribution:"Схема — Esri World Street Map"}); },
  без: function(){ return null; }
 };
 
@@ -1372,37 +1447,56 @@ document.getElementById("atl-theme").onclick = function(){
 
 
 /* ══════════════════════════════════════════════════════════════════════
-   АНАЛІЗ ҐРУНТУ — окремий блок
+   АНАЛІЗ ҐРУНТУ — друга вкладка, окремий екран
 
-   Власник: «аналіз ґрунту — це просто аналіз ґрунту, візуалізація їхніх
-   даних по полях і по зонах, не треба її ні з чим поєднувати». Перша
-   редакція зробила з нього ще один показ атласу проблем: спільна карта,
-   спільна таблиця, а внизу перелік розколів про зовсім інше. Це і є
-   поєднання, якого просили не робити.
+   Просто аналіз ґрунту: те, що виміряла лабораторія, по полях і по зонах.
+   Ні проблем, ні інструментів, ні ваг.
 
-   Тому тут власна карта, власна панель, власна таблиця й власний стан.
-   Жодної проблеми, жодного інструмента, жодного «збігу» — лише те, що
-   виміряла лабораторія, і рівні, які вона ж і дала.
+   Карта відповідає на питання «де скільки»: значення й площа підписані
+   просто на зоні, легенда стоїть на самій карті праворуч угорі, а не під
+   нею — під картою око мусило їздити вниз і назад.
+
+   Таблиця внизу карту НЕ дублює. Вона відповідає на інше питання —
+   «покажи все одразу»: усі двадцять девʼять показників поруч, розфарбовані
+   за рівнями, з фільтром по селах і сортуванням по будь-якій колонці.
    ══════════════════════════════════════════════════════════════════════ */
 var ҐРУНТ = {
  показник: ЗАБ[0].код, роздільність: "зона", підкладка: "супутник",
- групування: "нема", сорт: {кол: "рівень", напрям: -1}
+ підписи: "є", села: null, вибране: null,
+ сорт: {кол: ЗАБ[0].код, напрям: -1}
 };
 var карта_ґ = null, шари_ґ = null, кадровано_ґ = false;
 
+/* Села, у яких є обстеження. Перелік не пишеться руками: він виводиться
+   з самих даних, і якщо завтра обстежать ще одне село, фільтр про це
+   дізнається сам. */
+var СЕЛА_Ґ = (function(){
+ var м = {};
+ ПОЛЯ.forEach(function(f){
+  if (!f.агрохімія) return;
+  var к = f.масив || "без масиву";
+  м[к] = (м[к] || 0) + 1;
+ });
+ return Object.keys(м).sort(function(a, b){ return м[b] - м[a] || a.localeCompare(b); })
+   .map(function(к){ return {назва: к, полів: м[к]}; });
+})();
+
+function ґ_село_видно(f){
+ return ҐРУНТ.села === null || ҐРУНТ.села.indexOf(f.масив || "без масиву") >= 0;
+}
+
 function ґ_дані(f, z){
- /* Зона знає своє, поле — середнє своїх зон за площею. Це одна величина
-    на двох одиницях аналізу, а не дві різні. */
  if (ҐРУНТ.роздільність === "зона") return z && z.виміряно ? z.забезпеченість : null;
  return f.агрохімія || null;
 }
 
-function ґ_рядки(){
- var п = ЗАБ_ЗА[ҐРУНТ.показник], вих = [];
+function ґ_рядки(код){
+ var п = ЗАБ_ЗА[код || ҐРУНТ.показник], вих = [];
  ПОЛЯ.forEach(function(f){
+  if (!ґ_село_видно(f)) return;
   if (ҐРУНТ.роздільність === "поле"){
    var дп = f.агрохімія && f.агрохімія[п.код];
-   if (дп) вих.push({f: f, z: null, зн: дп.зн, рів: дп.рів, зон: дп.зон});
+   if (дп) вих.push({f: f, z: null, зн: дп.зн, рів: дп.рів});
    return;
   }
   f.зони.forEach(function(z){
@@ -1414,13 +1508,7 @@ function ґ_рядки(){
  return вих;
 }
 
-function ґ_рядки_для(код){
- var було = ҐРУНТ.показник;
- ҐРУНТ.показник = код;
- var р = ґ_рядки();
- ҐРУНТ.показник = було;
- return р;
-}
+/* ── карта ──────────────────────────────────────────────────────────── */
 
 function ґ_підказка(f, z){
  var д = ґ_дані(f, z);
@@ -1439,36 +1527,91 @@ function ґ_підказка(f, z){
   var зн = д[о.код];
   if (!зн) return;
   var обране = о.код === ҐРУНТ.показник;
-  var підпис = о.ґатунок === "лабораторія" ? о.рівні[зн.рів] : місце(о, зн.зн);
+  var підпис = о.ґатунок === "лабораторія" ? о.рівні[зн.рів] : "";
   рядки.push("<span class='" + (обране ? "on" : "") + "'>" + (обране ? "◆ " : "· ") +
    о.показник + " <b>" + F.число(зн.зн, о.знаків) + "</b>" +
-   (о.одиниця ? " " + о.одиниця : "") + " <span class='r'>" + підпис + "</span></span>");
+   (о.одиниця ? " " + о.одиниця : "") +
+   (підпис ? " <span class='r'>" + підпис + "</span>" : "") + "</span>");
  });
  if (z && z.текстура) рядки.push("<span class='r'>текстурні градації USDA: " +
                                  z.текстура + "</span>");
  return шапка + рядки.join("<br>");
 }
 
+var черга_підписів = [];
+
+/* Підпис ставиться, лише якщо фігура на екрані не менша за нього самого.
+   Міряємо готову фігуру в пікселях, а не вгадуємо за площею в гектарах:
+   те саме поле на 11-му масштабі й на 15-му — це різні розміри. */
+/* Два ступені підпису, і межі виміряні, а не вгадані. На загальному
+   плані господарства найбільша зона займає 28×15 px — двом рядкам там
+   немає де стати, і перша редакція чесно не ставила жодного підпису, що
+   читалось як «не працює». Тому: велика фігура дістає значення й площу,
+   середня — саме значення, дрібна не дістає нічого, і воно зʼявляється,
+   щойно читач наблизиться. */
+var ПОВНИЙ_Ш = 46, ПОВНИЙ_В = 22;    // значення + площа
+var КОРОТКИЙ_Ш = 22, КОРОТКИЙ_В = 11; // саме значення
+var видимих_підписів = 0;
+
+function ґ_підписи_поставити(){
+ if (!шари_ґ) return;
+ шари_ґ.підписи.clearLayers();
+ видимих_підписів = 0;
+ if (ҐРУНТ.підписи !== "є") return;
+ черга_підписів.forEach(function(п){
+  var в = п.шар.getElement && п.шар.getElement();
+  if (!в || !в.getBoundingClientRect) return;
+  var р = в.getBoundingClientRect();
+  var повний = р.width >= ПОВНИЙ_Ш && р.height >= ПОВНИЙ_В;
+  if (!повний && (р.width < КОРОТКИЙ_Ш || р.height < КОРОТКИЙ_В)) return;
+  var html = повний
+    ? "<div class='atl-mlab'>" + п.текст + "<s>" + п.га + Т + "га</s></div>"
+    : "<div class='atl-mlab' style='font-size:9px'>" + п.текст + "</div>";
+  L.marker(п.центр, {
+   icon: L.divIcon({className: "", html: html,
+    iconSize: [78, 26], iconAnchor: [39, 13]}),
+   interactive: false, keyboard: false
+  }).addTo(шари_ґ.підписи);
+  видимих_підписів++;
+ });
+}
+
 function ґ_малювати(){
  var п = ЗАБ_ЗА[ҐРУНТ.показник];
  шари_ґ.фігури.clearLayers();
+ шари_ґ.підписи.clearLayers();
+ черга_підписів = [];
  var край = ҐРУНТ.підкладка === "без" ? токен("--ink") : "#F2F4F5";
+
  ПОЛЯ.forEach(function(f){
+  var видно = ґ_село_видно(f);
+  var вибране = ҐРУНТ.вибране === f.id;
+
   function фігуру(коло, кільце, z){
    var д = ґ_дані(f, z);
    var зн = д && д[п.код];
-   var колір = колір_показника(п, зн);
+   var колір = видно ? колір_показника(п, зн) : null;
    var ст = {
-    color: колір || край, weight: колір ? 1.6 : 1.1,
-    opacity: колір ? 0.98 : 0.45,
+    color: вибране ? токен("--atl-pick") : (колір || край),
+    weight: вибране ? 3 : (колір ? 1.6 : 1.1),
+    opacity: вибране ? 1 : (колір ? .98 : (видно ? .45 : .15)),
     fillColor: колір || токен("--atl-mute"),
-    fillOpacity: колір ? 0.72 : 0.05,
+    fillOpacity: колір ? .74 : (видно ? .05 : .02),
     dashArray: колір ? null : "4,3"
    };
    var шар = коло
      ? L.circle([f.центр[1], f.центр[0]], Object.assign({radius: f.радіус_м}, ст))
      : L.polygon(кільце, ст);
    шар.bindTooltip(ґ_підказка(f, z), {className: "atl-tip", sticky: true});
+   шар.on("click", function(e){
+    /* Зупиняємо спливання ПО-LEAFLET'івськи. Перша редакція гасила подію
+       через originalEvent, і клік усе одно доходив до карти: фігура
+       вибирала поле, карта одразу знімала вибір, і назовні це виглядало
+       як «натиск не працює». */
+    L.DomEvent.stopPropagation(e);
+    ҐРУНТ.вибране = ҐРУНТ.вибране === f.id ? null : f.id;
+    ґ_малювати(); ґ_таблиця();
+   });
    шар.addTo(шари_ґ.фігури);
    var в = шар.getElement && шар.getElement();
    if (в){
@@ -1476,149 +1619,206 @@ function ґ_малювати(){
     в.setAttribute("data-вид", коло ? "кружок" : (z ? "зона" : "поле"));
     if (z) в.setAttribute("data-z", z.n);
     в.setAttribute("data-є", зн ? "1" : "0");
+    if (вибране) в.setAttribute("data-вибране", "1");
+   }
+
+   /* Підпис: значення І площа тієї фігури, якій цей аналіз належить.
+      Малюється тільки там, де фігура його ВМІЩАЄ: на загальному плані
+      господарства зони дрібні, і шість десятків підписів злипались у
+      кашу. Тому збираємо їх у чергу, а ставимо після, коли відомі
+      екранні розміри — і перемальовуємо на кожну зміну масштабу. */
+   if (зн && видно && ҐРУНТ.підписи === "є" && !коло){
+    черга_підписів.push({
+     шар: шар,
+     центр: z ? [z.центр[1], z.центр[0]] : [f.центр[1], f.центр[0]],
+     текст: F.число(зн.зн, п.знаків),
+     га: F.число(z ? z.га : (f.га || 0), 1)
+    });
    }
   }
+
   if (ҐРУНТ.роздільність === "зона" && f.зони.length)
    f.зони.forEach(function(z){
     фігуру(false, [z.контур.map(function(p){ return [p[1], p[0]]; })], z); });
   else if (f.контур_є) кільця(f.контур).forEach(function(к){ фігуру(false, к, null); });
   else фігуру(true, null, null);
  });
-}
-
-function ґ_панель(){
- var вих = ["<h3>АГРОХІМІЧНЕ ОБСТЕЖЕННЯ</h3>"];
- D.групи_показників.forEach(function(г){
-  вих.push("<div class='atl-plane'>" + г.назва + "</div>");
-  г.показники.forEach(function(код){
-   var о = ЗАБ_ЗА[код], on = ҐРУНТ.показник === код, хвіст;
-   if (о.ґатунок === "лабораторія"){
-    var низьких = 0, усього = 0;
-    ґ_рядки_для(код).forEach(function(р){ усього++; if (р.рів <= 1) низьких++; });
-    хвіст = низьких + Т + "з" + Т + усього;
-   } else хвіст = "розмах";
-   вих.push("<button class='atl-f atl-p" +
-    (о.ґатунок === "розмах" ? " atl-rozmah" : "") + "' data-показник='" + код +
-    "' aria-pressed='" + (on ? "true" : "false") + "' title='" + о.показник +
-    (о.одиниця ? ", " + о.одиниця : "") + " · " +
-    (о.ґатунок === "лабораторія" ? "межі " + о.межі.join(" · ")
-      : "лабораторія рівнів не дає; відтінок — місце числа між " +
-        о.розмах[0] + " і " + о.розмах[1]) +
-    " · джерело: " + о.джерело + "'>" +
-    "<span class='sw' style='background:" + (on ? токен("--amber") : "transparent") +
-    "'></span><span class='nm'>" + о.показник + "</span>" +
-    "<span class='ct'>" + хвіст + "</span></button>");
-  });
- });
- вих.push("<div class='atl-plane' style='margin-top:14px;line-height:1.5'>" +
-  "лічба — скільки нижче середнього рівня.<br>«розмах» означає, що шкали " +
-  "забезпеченості лабораторія для цього показника не дає, і відтінок показує " +
-  "лише місце числа серед виміряних.</div>");
- document.getElementById("atl-gfilters").innerHTML = вих.join("");
- var кн = document.querySelectorAll("#atl-gfilters .atl-p");
- for (var i = 0; i < кн.length; i++){
-  (function(e){ e.onclick = function(){
-   ҐРУНТ.показник = e.dataset["показник"]; ґ_перемалювати(); }; })(кн[i]);
- }
+ ґ_підписи_поставити();
 }
 
 function ґ_легенда(){
  var п = ЗАБ_ЗА[ҐРУНТ.показник];
- var r = ["<span style='color:var(--ink3)'>" + п.показник +
-          (п.одиниця ? ", " + п.одиниця : "") + "</span>"];
+ var r = ["<div class='t'>" + п.показник + (п.одиниця ? ", " + п.одиниця : "") + "</div>"];
  if (п.ґатунок === "лабораторія"){
-  for (var i = 0; i <= п.межі.length; i++){
+  for (var i = п.межі.length; i >= 0; i--){
    var від = i === 0 ? null : п.межі[i - 1];
    var до = i === п.межі.length ? null : п.межі[i];
    var д = від === null ? ("< " + F.число(до, п.знаків))
      : (до === null ? ("≥ " + F.число(від, п.знаків))
         : (F.число(від, п.знаків) + "–" + F.число(до, п.знаків)));
-   r.push("<span class='atl-key'><i style='background:" + фарба_рівня(п, i) +
-          ";border-color:transparent'></i>" + п.рівні[i] +
-          " <span style='color:var(--ink3)'>" + д + "</span></span>");
+   r.push("<div class='k'><i style='background:" + фарба_рівня(п, i) + "'></i>" +
+          п.рівні[i] + "<s>" + д + "</s></div>");
   }
  } else {
-  r.push("<span style='color:var(--amber)'>шкали забезпеченості лабораторія " +
-         "для цього показника не дає</span>");
+  r.push("<div class='note'>шкали забезпеченості лабораторія не дає</div>");
   var від0 = п.розмах[0], до0 = п.розмах[1];
-  for (var j = 0; j < 5; j++){
+  for (var j = 4; j >= 0; j--){
    var a = від0 + (до0 - від0) * j / 5, b = від0 + (до0 - від0) * (j + 1) / 5;
-   r.push("<span class='atl-key'><i style='background:" +
-     токен("--atl-z" + (п.бажано === "нижче" ? 5 - j : j + 1)) +
-     ";border-color:transparent'></i>" + F.число(a, п.знаків) + "–" +
-     F.число(b, п.знаків) + "</span>");
+   r.push("<div class='k'><i style='background:" +
+     токен("--atl-z" + (п.бажано === "нижче" ? 5 - j : j + 1)) + "'></i>" +
+     F.число(a, п.знаків) + "–" + F.число(b, п.знаків) + "</div>");
   }
-  r.push("<span class='atl-key'>відтінок — місце серед виміряних, не рівень</span>");
  }
- r.push("<span class='atl-key'><i class='dash' style='border-color:var(--atl-none)'></i>обстеження немає</span>");
+ r.push("<div class='k'><i class='dash'></i>обстеження немає</div>");
  document.getElementById("atl-glegend").innerHTML = r.join("");
 }
 
-function ґ_рядок(р){
- var п = ЗАБ_ЗА[ҐРУНТ.показник], зонова = ҐРУНТ.роздільність === "зона";
- return "<tr data-f='" + р.f.id + "'><td class='nm'>" + р.f.id + "</td>" +
-  "<td class='nm'>" + (р.f.масив || "—") + "</td>" +
-  (зонова ? "<td>" + р.z.n + "</td>" : "") +
-  "<td>" + F.число(р.z ? р.z.га : (р.f.га || 0), 1) + "</td>" +
-  "<td class='hit'>" + F.число(р.зн, п.знаків) + "</td>" +
-  "<td><span class='cnt' style='background:" +
-  колір_показника(п, {зн: р.зн, рів: р.рів}) + "'>&nbsp;</span> " +
-  (п.ґатунок === "лабораторія" ? п.рівні[р.рів] : місце(п, р.зн)) + "</td></tr>";
+/* ── перелік показників ─────────────────────────────────────────────── */
+
+function ґ_панель(){
+ var вих = ["<h3>ПОКАЗНИК</h3>"];
+ D.групи_показників.forEach(function(г){
+  вих.push("<div class='atl-plane'>" + г.назва + "</div>");
+  г.показники.forEach(function(код){
+   var о = ЗАБ_ЗА[код], on = ҐРУНТ.показник === код;
+   вих.push("<button class='atl-f atl-p' data-показник='" + код +
+    "' aria-pressed='" + (on ? "true" : "false") + "' title='" + о.показник +
+    (о.одиниця ? ", " + о.одиниця : "") + " · " +
+    (о.ґатунок === "лабораторія" ? "межі " + о.межі.join(" · ")
+      : "шкали забезпеченості лабораторія не дає") +
+    " · джерело: " + о.джерело + "'>" +
+    "<span class='sw' style='background:" + (on ? токен("--amber") : "transparent") +
+    "'></span><span class='nm'>" + о.показник + "</span>" +
+    "<span class='ct'>" + (о.одиниця || "") + "</span></button>");
+  });
+ });
+ document.getElementById("atl-gfilters").innerHTML = вих.join("");
+ var кн = document.querySelectorAll("#atl-gfilters .atl-p");
+ for (var i = 0; i < кн.length; i++){
+  (function(e){ e.onclick = function(){
+   ҐРУНТ.показник = e.dataset["показник"];
+   ҐРУНТ.сорт = {кол: ҐРУНТ.показник, напрям: -1};
+   ґ_перемалювати();
+  }; })(кн[i]);
+ }
 }
 
-function ґ_групами(рядки, колонок){
- var по = {}, порядок = [];
- рядки.forEach(function(р){
-  var k = р.f.масив || "без масиву";
-  if (!по[k]){ по[k] = []; порядок.push(k); }
-  по[k].push(р);
- });
- порядок.sort(function(a, b){ return по[b].length - по[a].length || a.localeCompare(b); });
- var вих = [];
- порядок.forEach(function(k){
-  var га = по[k].reduce(function(с, р){ return с + ((р.z ? р.z.га : р.f.га) || 0); }, 0);
-  вих.push("<tr class='grp'><td colspan='" + колонок + "'>" + k + " · " +
-   по[k].length + " · " + F.число(га, 1) + Т + "га</td></tr>");
-  по[k].forEach(function(р){ вих.push(ґ_рядок(р)); });
- });
- return вих.join("");
+/* ── фільтр сіл ─────────────────────────────────────────────────────── */
+
+function ґ_села_підпис(){
+ if (ҐРУНТ.села === null) return "села: всі ▾";
+ if (!ҐРУНТ.села.length) return "села: жодного ▾";
+ if (ҐРУНТ.села.length === 1) return "село: " + ҐРУНТ.села[0] + " ▾";
+ return "села: " + ҐРУНТ.села.length + " з " + СЕЛА_Ґ.length + " ▾";
 }
+
+function ґ_села_меню(){
+ var м = document.getElementById("atl-gvil-menu");
+ var усі = ҐРУНТ.села === null;
+ var h = ["<label><input type='checkbox' data-всі='1'" + (усі ? " checked" : "") +
+          "> <span>усі села</span><span class='ct'>" +
+          СЕЛА_Ґ.reduce(function(с, в){ return с + в.полів; }, 0) + "</span></label>",
+          "<hr>"];
+ СЕЛА_Ґ.forEach(function(в){
+  var on = усі || ҐРУНТ.села.indexOf(в.назва) >= 0;
+  h.push("<label><input type='checkbox' data-село='" + в.назва + "'" +
+   (on ? " checked" : "") + "> <span>" + в.назва + "</span>" +
+   "<span class='ct'>" + в.полів + Т + F.поле(в.полів) + "</span></label>");
+ });
+ м.innerHTML = h.join("");
+ м.querySelectorAll("input").forEach(function(вх){
+  вх.onchange = function(){
+   if (вх.dataset["всі"]){
+    ҐРУНТ.села = вх.checked ? null : [];
+   } else {
+    // Перший вибір із «усіх» означає «лише це село», а не «усі мінус це»:
+    // інакше натиск на одне село нічого б не змінив.
+    var поточні = ҐРУНТ.села === null
+      ? СЕЛА_Ґ.map(function(в){ return в.назва; }) : ҐРУНТ.села.slice();
+    var і = поточні.indexOf(вх.dataset["село"]);
+    if (вх.checked){ if (і < 0) поточні.push(вх.dataset["село"]); }
+    else if (і >= 0) поточні.splice(і, 1);
+    ҐРУНТ.села = поточні.length === СЕЛА_Ґ.length ? null : поточні;
+   }
+   document.getElementById("atl-gvil-btn").textContent = ґ_села_підпис();
+   ґ_села_меню();
+   ґ_малювати(); ґ_таблиця(); ґ_підпис();
+  };
+ });
+}
+
+/* ── таблиця: усі показники поруч ───────────────────────────────────── */
 
 function ґ_таблиця(){
- var п = ЗАБ_ЗА[ҐРУНТ.показник], рядки = ґ_рядки();
- var зонова = ҐРУНТ.роздільність === "зона", с = ҐРУНТ.сорт;
+ var зонова = ҐРУНТ.роздільність === "зона";
+ var рядки = [];
+ ПОЛЯ.forEach(function(f){
+  if (!ґ_село_видно(f)) return;
+  if (!зонова){
+   if (f.агрохімія) рядки.push({f: f, z: null, д: f.агрохімія});
+   return;
+  }
+  f.зони.forEach(function(z){
+   if (z.виміряно) рядки.push({f: f, z: z, д: z.забезпеченість}); });
+ });
+
+ var с = ҐРУНТ.сорт;
  рядки.sort(function(a, b){
   var va, vb;
-  if (с.кол === "рівень" || с.кол === "значення"){ va = a.зн; vb = b.зн; }
-  else if (с.кол === "га"){ va = a.z ? a.z.га : (a.f.га || 0); vb = b.z ? b.z.га : (b.f.га || 0); }
+  if (с.кол === "поле"){ va = a.f.id; vb = b.f.id; }
   else if (с.кол === "масив"){ va = a.f.масив || "яяя"; vb = b.f.масив || "яяя"; }
   else if (с.кол === "зона"){ va = a.z ? +a.z.n : 0; vb = b.z ? +b.z.n : 0; }
-  else { va = a.f.id; vb = b.f.id; }
+  else if (с.кол === "га"){ va = a.z ? a.z.га : (a.f.га || 0); vb = b.z ? b.z.га : (b.f.га || 0); }
+  else {
+   va = a.д[с.кол] ? a.д[с.кол].зн : -Infinity;
+   vb = b.д[с.кол] ? b.д[с.кол].зн : -Infinity;
+  }
   if (va < vb) return -с.напрям;
   if (va > vb) return с.напрям;
   return String(a.f.id).localeCompare(String(b.f.id));
  });
- var шапка = "<th data-c='поле'>поле</th><th data-c='масив'>масив</th>" +
-   (зонова ? "<th data-c='зона'>зона</th>" : "") +
-   "<th data-c='га'>га</th><th data-c='значення'>" + (п.одиниця || "значення") + "</th>" +
-   "<th data-c='рівень'>" + (п.ґатунок === "лабораторія"
-     ? "рівень забезпеченості" : "місце серед виміряних") + "</th>";
- var колонок = зонова ? 6 : 5;
- var тіло = ҐРУНТ.групування === "нема" ? рядки.map(ґ_рядок).join("")
-   : ґ_групами(рядки, колонок);
- document.getElementById("atl-gtable").innerHTML =
-  "<table><thead><tr>" + шапка + "</tr></thead><tbody>" + тіло + "</tbody></table>";
 
- var усього = зонова ? 63 : 22;
- var хвіст = п.ґатунок === "лабораторія"
-   ? ("нижче середнього рівня: " + рядки.filter(function(р){ return р.рів <= 1; }).length +
-      " · рівні за протоколом лабораторії")
-   : ("розмах " + F.число(п.розмах[0], п.знаків) + "–" +
-      F.число(п.розмах[1], п.знаків) + (п.одиниця ? " " + п.одиниця : "") +
-      " · рівнів забезпеченості лабораторія для цього показника не дає");
- document.getElementById("atl-gcap").textContent =
-  п.показник + " · " + рядки.length + (зонова ? " зон" : " полів") + " з " +
-  усього + " обстежених · " + хвіст;
+ var шапка = ["<tr><th class='nm' data-c='поле'>поле</th>" +
+   "<th data-c='масив'>масив</th>" + (зонова ? "<th data-c='зона'>зона</th>" : "") +
+   "<th data-c='га'>га</th>"];
+ D.групи_показників.forEach(function(г){
+  г.показники.forEach(function(код){
+   var о = ЗАБ_ЗА[код];
+   шапка.push("<th data-c='" + код + "' title='" + о.показник +
+    (о.одиниця ? ", " + о.одиниця : "") + "'>" + ґ_коротко(о) + "</th>");
+  });
+ });
+ шапка.push("</tr>");
+
+ var тіло = рядки.map(function(р){
+  var т = ["<tr" + (ҐРУНТ.вибране === р.f.id ? " class='pick'" : "") +
+   " data-f='" + р.f.id + "'>",
+   "<td class='nm'>" + р.f.id + "</td>",
+   "<td>" + (р.f.масив || "—") + "</td>"];
+  if (зонова) т.push("<td class='v'>" + р.z.n + "</td>");
+  т.push("<td class='v'>" + F.число(р.z ? р.z.га : (р.f.га || 0), 1) + "</td>");
+  D.групи_показників.forEach(function(г){
+   г.показники.forEach(function(код){
+    var о = ЗАБ_ЗА[код], зн = р.д[код];
+    if (!зн){ т.push("<td class='nd'>—</td>"); return; }
+    т.push("<td class='v' style='background:" + колір_показника(о, зн) +
+     "' title='" + о.показник +
+     (о.ґатунок === "лабораторія" ? " · " + о.рівні[зн.рів] : "") + "'>" +
+     F.число(зн.зн, о.знаків) + "</td>");
+   });
+  });
+  т.push("</tr>");
+  return т.join("");
+ }).join("");
+
+ document.getElementById("atl-gtable").innerHTML =
+  "<table><thead>" + шапка.join("") + "</thead><tbody>" + тіло + "</tbody></table>";
+
+ var усіх = зонова ? 63 : 22;
+ document.getElementById("atl-gtcap").textContent =
+  рядки.length + (зонова ? " зон" : " полів") + " з " + усіх + " обстежених · " +
+  ЗАБ.length + " показників · колір клітинки — рівень лабораторії там, де " +
+  "вона його дає, інакше місце числа серед виміряних";
 
  var th = document.querySelectorAll("#atl-gtable thead th");
  for (var i = 0; i < th.length; i++){
@@ -1632,23 +1832,66 @@ function ґ_таблиця(){
    };
   })(th[i]);
  }
+ var tr = document.querySelectorAll("#atl-gtable tbody tr[data-f]");
+ for (var j = 0; j < tr.length; j++){
+  (function(e){ e.onclick = function(){
+   ҐРУНТ.вибране = ҐРУНТ.вибране === e.dataset.f ? null : e.dataset.f;
+   ґ_малювати(); ґ_таблиця();
+  }; })(tr[j]);
+ }
 }
 
+/* Коротке імʼя показника в шапку широкої таблиці. Беремо позначення там,
+   де воно є (pH, P, K), інакше перше слово назви: «обʼємна щільність» у
+   шапці на тридцять три колонки не вміщається ніяк. */
+function ґ_коротко(о){
+ var прямі = {pH_H2O: "pH H₂O", pH_KCl: "pH KCl", "pH_буф": "pH буф",
+  P_Bray: "P", K: "K", Mg: "Mg", S: "S", "ЄКО": "ЄКО", B: "B", Cu: "Cu",
+  Fe: "Fe", Mn: "Mn", Zn: "Zn", Ca: "Ca", Na: "Na", NO3_N: "N-NO₃",
+  BS: "BS", ESP: "ESP", H_percent: "H %", Ca_percent: "Ca %",
+  Mg_percent: "Mg %", K_percent: "K %", Na_percent: "Na %",
+  "орг_речовина": "орг. %", "засоленість": "солі", "пісок": "пісок",
+  "глина": "глина", "мул": "мул", bulk_density: "щільн."};
+ return прямі[о.код] || о.показник.split(" ")[0];
+}
+
+function ґ_підпис(){
+ var п = ЗАБ_ЗА[ҐРУНТ.показник], рядки = ґ_рядки();
+ var зонова = ҐРУНТ.роздільність === "зона";
+ var хвіст = п.ґатунок === "лабораторія"
+   ? "рівні за протоколом лабораторії"
+   : "рівнів забезпеченості лабораторія для цього показника не дає";
+ document.getElementById("atl-gcap").textContent =
+  п.показник + " · " + рядки.length + (зонова ? " зон" : " полів") +
+  (ҐРУНТ.села === null ? "" : " у вибраних селах") +
+  " · підписано на карті " + видимих_підписів + " з " + рядки.length +
+  (видимих_підписів < рядки.length
+    ? " — решті бракує місця для тексту, наблизьте" : "") +
+  " · " + хвіст;
+}
+
+/* ── збірка ─────────────────────────────────────────────────────────── */
+
 function ґ_перемалювати(){
- if (typeof L === "undefined"){ ґ_панель(); ґ_таблиця(); return; }
+ if (typeof L === "undefined"){ ґ_панель(); ґ_таблиця(); ґ_підпис(); return; }
  if (!карта_ґ){
   карта_ґ = L.map("atl-map-g", {zoomControl: true, preferCanvas: false, renderer: L.svg()});
   карта_ґ.setView([(D.межі.lat[0] + D.межі.lat[1]) / 2,
                    (D.межі.lon[0] + D.межі.lon[1]) / 2], 11);
-  шари_ґ = {підкладка: null, фігури: L.layerGroup().addTo(карта_ґ)};
+  шари_ґ = {підкладка: null, фігури: L.layerGroup().addTo(карта_ґ),
+            підписи: L.layerGroup().addTo(карта_ґ)};
+  // Натиск повз фігуру знімає вибір: інакше вибране поле нічим не зняти.
+  карта_ґ.on("click", function(){
+   if (ҐРУНТ.вибране){ ҐРУНТ.вибране = null; ґ_малювати(); ґ_таблиця(); } });
+  // Масштаб змінився — змінились і екранні розміри фігур, а з ними й те,
+  // куди підпис влазить, а куди ні.
+  карта_ґ.on("zoomend", function(){ ґ_підписи_поставити(); ґ_підпис(); });
  }
  if (шари_ґ.підкладка){ карта_ґ.removeLayer(шари_ґ.підкладка); шари_ґ.підкладка = null; }
  var t = ПІДКЛАДКИ[ҐРУНТ.підкладка]();
  if (t){ t.addTo(карта_ґ); t.bringToBack(); шари_ґ.підкладка = t; }
  карта_ґ.invalidateSize({animate: false});
  if (!кадровано_ґ && карта_ґ.getSize().y > 40){
-  /* Кадр по ОБСТЕЖЕНИХ полях: решта 111 у цьому блоці порожні, і
-     відкривати блок на них означало б відкривати його на порожнечі. */
   var м = null;
   ПОЛЯ.forEach(function(f){
    if (!f.агрохімія || !f.контур_є) return;
@@ -1660,20 +1903,36 @@ function ґ_перемалювати(){
   if (м) карта_ґ.fitBounds(м, {padding: [18, 18], animate: false});
   кадровано_ґ = true;
  }
- ґ_малювати(); ґ_панель(); ґ_легенда(); ґ_таблиця();
+ ґ_малювати(); ґ_панель(); ґ_легенда(); ґ_таблиця(); ґ_підпис(); ґ_підпис();
 }
 
-сегмент("atl-gres", null, function(v){ ҐРУНТ.роздільність = v; ґ_перемалювати(); });
+сегмент("atl-gres", null, function(v){
+ ҐРУНТ.роздільність = v; ҐРУНТ.вибране = null; ґ_перемалювати(); });
 сегмент("atl-gbase", null, function(v){ ҐРУНТ.підкладка = v; ґ_перемалювати(); });
-сегмент("atl-ggroup", null, function(v){ ҐРУНТ.групування = v; ґ_таблиця(); });
+сегмент("atl-glabels", null, function(v){ ҐРУНТ.підписи = v; ґ_підписи_поставити(); });
+
+(function(){
+ var кн = document.getElementById("atl-gvil-btn");
+ var м = document.getElementById("atl-gvil-menu");
+ кн.onclick = function(e){
+  e.stopPropagation();
+  var відкрито = кн.getAttribute("aria-expanded") === "true";
+  кн.setAttribute("aria-expanded", String(!відкрито));
+  м.hidden = відкрито;
+  if (!відкрито) ґ_села_меню();
+ };
+ м.onclick = function(e){ e.stopPropagation(); };
+ document.addEventListener("click", function(){
+  кн.setAttribute("aria-expanded", "false"); м.hidden = true; });
+ кн.textContent = ґ_села_підпис();
+})();
 
 document.getElementById("atl-gsrc").innerHTML =
  "<b>Джерело:</b> протоколи ХАНЗЕ АГРІ — " + D.мета.зон_з_аналізом +
  " зонових проб на 22 полях. Фосфор зведений до Bray кусково-лінійно, як на " +
  "екранах 3 і 4. Поле — середнє своїх зон, зважене за їхньою площею; те саме " +
  "число рахує <b>шкали.py</b>, і збірка звіряє два рахунки між собою до " +
- "машинної похибки. Тут немає ні проблем, ні інструментів, ні ваг — лише те, " +
- "що виміряла лабораторія.";
+ "машинної похибки.";
 
 /* ── вкладки ────────────────────────────────────────────────────────────
    Leaflet у прихованому контейнері має нульовий розмір: карта, створена
@@ -1704,13 +1963,18 @@ function вкладка(імʼя){
    поки вкладка прихована, у його карти нульовий розмір. Панель і
    таблицю заповнюємо одразу — вони від розміру не залежать, і перевірка
    малюнка бачить їх без перемикання. */
-ґ_панель(); ґ_легенда(); ґ_таблиця();
+ґ_панель(); ґ_легенда(); ґ_таблиця(); ґ_підпис();
 
 /* Прапорець готовності для перевірки малюнка: фігури вже в DOM. Плитки
    підкладки сюди не входять — вони чужі, і чекати на них означало б
    ставити власну перевірку в залежність від чужого сервера. */
+/* Точка, куди дотягується мірило. Не публічний інтерфейс: перевірка
+   малюнка мусить уміти стати на конкретне поле й на конкретний масштаб,
+   інакше вона перевірятиме лише те, що видно з висоти господарства. */
 window.ATL = {стан: стан, перемалювати: перемалювати, навести: навести,
-              вкладка: вкладка, ҐРУНТ: ҐРУНТ};
+              вкладка: вкладка, ҐРУНТ: ҐРУНТ,
+              карта_ґрунту: function(){ return карта_ґ; },
+              підписів: function(){ return видимих_підписів; }};
 document.body.setAttribute("data-gotovo", "1");
 })();
 </script>
