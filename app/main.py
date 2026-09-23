@@ -29,6 +29,14 @@ from app.core.state import Журнал, Сеанс, безпечна_назва
 
 МЕЖА_ТІЛА = 2 * 1024 ** 3  # 2 ГБ на один запит
 
+
+def _тека_колій():
+    """Блок «Точне землеробство» (етап 11) живе в сусідньому репозиторії
+    `Field-Factor-Tracks`: продукт віддає його сторінку як свою і кличе
+    його служби тим самим викликом, що й Vercel-функції блоку. Теки може
+    не бути — тоді сторінка чесно каже, чого бракує, а не падає."""
+    return os.path.normpath(os.path.join(БАЗА, "..", "Field-Factor-Tracks"))
+
 # Браузер обриває з'єднання щоразу, коли користувач іде зі сторінки посеред
 # завантаження. Це не помилка програми, але в лозі воно виглядало як три
 # екрани трасування — і за ним не було видно справжніх помилок.
@@ -190,6 +198,18 @@ class Обробник(BaseHTTPRequestHandler):
             if шлях == "/нормалізація":
                 return self._файл_з_диска(
                     os.path.join(БАЗА, "app", "web", "нормалізація.html"))
+            if шлях == "/точне":
+                return self._файл_з_диска(
+                    os.path.join(БАЗА, "app", "web", "точне.html"))
+            if шлях == "/колії":
+                # відносні адреси всередині застосунку колій рахуються
+                # від "/колії/" — без слеша в кінці вони били б у корінь
+                self.send_response(301)
+                self.send_header("Location", "/колії/")
+                self.end_headers()
+                return None
+            if шлях.startswith("/колії/"):
+                return self._колії_файл(шлях[len("/колії/"):])
             if шлях.startswith("/api/"):
                 return self._api_get(шлях[5:], запит)
             if шлях == "/завантажити":
@@ -225,6 +245,8 @@ class Обробник(BaseHTTPRequestHandler):
         тіло = self.rfile.read(довжина) if довжина else b""
         тип = self.headers.get("Content-Type") or ""
         try:
+            if шлях.startswith("/колії/api/"):
+                return self._колії_api(шлях[len("/колії/api/"):], тіло, тип)
             if тип.startswith("multipart/form-data"):
                 поля, файли = розібрати_multipart(тіло, тип)
                 return self._api_post(шлях[5:], поля, файли)
@@ -235,6 +257,55 @@ class Обробник(BaseHTTPRequestHandler):
         except Exception as помилка:
             traceback.print_exc()
             return self._збій(str(помилка), 500)
+
+    # --- блок «Точне землеробство»: статика і служби колій ---
+
+    def _колії_файл(self, віднос):
+        корінь = os.path.normpath(os.path.join(_тека_колій(), "public"))
+        if not os.path.isdir(корінь):
+            return self._збій(
+                "Поруч із програмою немає теки Field-Factor-Tracks — "
+                "блок колій не встановлено: " + _тека_колій(), 404)
+        повний = os.path.normpath(os.path.join(корінь, віднос or "index.html"))
+        if повний != корінь and not повний.startswith(корінь + os.sep):
+            return self._збій("Немає такої сторінки", 404)
+        if os.path.isdir(повний):
+            повний = os.path.join(повний, "index.html")
+        return self._файл_з_диска(повний)
+
+    def _колії_api(self, дія, сире, тип):
+        """Служби колій. Той самий виклик (код, тіло-словник), що в
+        `перевірки/сервер.py` блоку і в його функціях Vercel; продукт
+        нічого не перетлумачує."""
+        корінь = _тека_колій()
+        if not os.path.isdir(корінь):
+            return self._збій("Блок колій не встановлено", 404)
+        if корінь not in sys.path:
+            sys.path.insert(0, корінь)
+        try:
+            if дія == "import":
+                from tracks.імпорт.служба import обробити
+                код, тіло_відп = обробити(сире, тип)
+            elif дія == "plan":
+                from tracks.план_служба import обробити
+                код, тіло_відп = обробити(сире)
+            elif дія == "search":
+                from tracks.пошук_служба import обробити
+                код, тіло_відп = обробити(сире)
+            elif дія == "export":
+                from tracks.видача.служба import експорт
+                код, тіло_відп = експорт(сире)
+            elif дія == "project/open":
+                from tracks.видача.служба import відкрити_проєкт
+                код, тіло_відп = відкрити_проєкт(сире)
+            else:
+                код, тіло_відп = 404, {"код": "METHOD_NOT_ALLOWED",
+                                       "пояснення": "немає такої адреси"}
+        except Exception as п:                      # noqa: BLE001
+            traceback.print_exc()
+            код, тіло_відп = 500, {"код": "UNEXPECTED",
+                                   "пояснення": "%s: %s" % (type(п).__name__, п)}
+        return self._віддати(тіло_відп, код)
 
     # --- GET api ---
 
