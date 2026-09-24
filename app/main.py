@@ -10,7 +10,9 @@ import mimetypes
 import os
 import shutil
 import socket
+import subprocess
 import sys
+import tempfile
 import threading
 import traceback
 import webbrowser
@@ -39,11 +41,62 @@ def _тека_колій():
 
 
 def _тека_компаса():
-    """Звіт «Компас поля» групи Агроінвест: зібрані екрани лежать у
-    картотеці поруч із даними господарств і в git не їдуть. Продукт їх
-    лише подає — числа рахує тільки pipeline звіту."""
+    """Звіт групи Агроінвест: зібрані екрани лежать у картотеці поруч із
+    даними господарств і в git не їдуть. Продукт їх лише подає — числа
+    рахує тільки pipeline звіту."""
     return os.path.normpath(
         os.path.join(КАРТОТЕКА.корінь, "_АІК_звіт", "report"))
+
+
+# Екрани звіту в тому порядку, в якому їх читають. Той самий перелік — у
+# вкладках (аналітика-компас.html) і в книзі (звіти-книга.html).
+ЕКРАНІВ_У_ЗВІТІ = 11
+
+# Де може стояти браузер, який уміє друкувати сторінку в PDF. Програма
+# локальна, тому це браузер Власника, а не наш. Немає жодного — чесна
+# відмова з поясненням, не порожній файл.
+БРАУЗЕРИ_ДЛЯ_PDF = (
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+)
+
+
+def _зріз_звіту():
+    """Дата зрізу даних — з голови `картка.json`, без читання 4 МБ."""
+    шлях = os.path.join(_тека_компаса(), "..", "pipeline", "out", "картка.json")
+    try:
+        with open(шлях, encoding="utf-8") as ф:
+            голова = ф.read(600)
+    except OSError:
+        return None
+    мітка = '"data_snapshot":"'
+    і = голова.find(мітка)
+    return голова[і + len(мітка):і + len(мітка) + 10] if і >= 0 else None
+
+
+def _перелік_звітів():
+    """Господарства зі звітами. Поки звіт один — по групі Агроінвест: його
+    паспорт несе ключ `компас`. Звіти інших господарств зʼявляться тут
+    же, коли будуть зібрані."""
+    перелік = []
+    є_екрани = os.path.isdir(os.path.join(_тека_компаса(), "screens"))
+    for імʼя in sorted(os.listdir(КАРТОТЕКА.корінь)):
+        тека = os.path.join(КАРТОТЕКА.корінь, імʼя)
+        if not os.path.isdir(тека) or імʼя.startswith((".", "_")):
+            continue
+        паспорт = прочитати_json(os.path.join(тека, "господарство.json"))
+        if not паспорт.get("компас"):
+            continue
+        звіти = []
+        if є_екрани:
+            зріз = _зріз_звіту()
+            звіти.append({"ключ": "звіт-2026", "назва": "Звіт 2026",
+                          "зріз": зріз, "екранів": ЕКРАНІВ_У_ЗВІТІ})
+        перелік.append({"ключ": імʼя, "назва": паспорт.get("назва") or імʼя,
+                         "звіти": звіти})
+    return перелік
 
 # Браузер обриває з'єднання щоразу, коли користувач іде зі сторінки посеред
 # завантаження. Це не помилка програми, але в лозі воно виглядало як три
@@ -218,9 +271,17 @@ class Обробник(BaseHTTPRequestHandler):
                 return None
             if шлях.startswith("/колії/"):
                 return self._колії_файл(шлях[len("/колії/"):])
-            if шлях == "/аналітика-компас":
+            # Звіти по господарству: вкладки для роботи, книга для читання,
+            # PDF на руки (рішення Власника 24.09). Стара адреса
+            # /аналітика-компас лишається робочою — на неї ведуть закладки.
+            if шлях in ("/аналітика-компас", "/звіти/переглянути"):
                 return self._файл_з_диска(
                     os.path.join(БАЗА, "app", "web", "аналітика-компас.html"))
+            if шлях == "/звіти/книга":
+                return self._файл_з_диска(
+                    os.path.join(БАЗА, "app", "web", "звіти-книга.html"))
+            if шлях == "/звіти/pdf":
+                return self._звіти_pdf(запит)
             if шлях.startswith("/звіт-аік/"):
                 return self._звіт_аік_файл(шлях[len("/звіт-аік/"):])
             if шлях.startswith("/api/"):
@@ -299,6 +360,63 @@ class Обробник(BaseHTTPRequestHandler):
             return self._збій("Немає такої сторінки", 404)
         return self._файл_з_диска(повний)
 
+    def _звіти_pdf(self, запит):
+        """Книга звіту в PDF. Браузер Власника відкриває ту саму сторінку
+        книги, що й на екрані, тільки з диска (екрани — файлами, без
+        мережі), і друкує її в PDF. Числа не перераховуються ніде."""
+        ключ = запит.get("господарство") or ""
+        госп = next((г for г in _перелік_звітів() if г["ключ"] == ключ), None)
+        if not госп or not госп["звіти"]:
+            return self._збій("По цьому господарству звіту немає", 404)
+        браузер = next((б for б in БРАУЗЕРИ_ДЛЯ_PDF if os.path.exists(б)), None)
+        if not браузер:
+            return self._збій("На цій машині немає Edge або Chrome — PDF "
+                              "зібрати нічим. Книгу можна читати на екрані.", 501)
+        шаблон = os.path.join(БАЗА, "app", "web", "звіти-книга.html")
+        with open(шаблон, encoding="utf-8") as ф:
+            сторінка = ф.read()
+        екрани = os.path.join(_тека_компаса(), "screens")
+        база_файлів = "file:///" + екрани.replace("\\", "/").rstrip("/") + "/"
+        попередньо = json.dumps({"господарство": госп, "звіт": госп["звіти"][0]},
+                                ensure_ascii=False)
+        сторінка = (сторінка
+                    .replace("var БАЗА = '/звіт-аік/screens/';",
+                             "var БАЗА = " + json.dumps(база_файлів) + ";")
+                    .replace("var ПОПЕРЕДНЬО = null;",
+                             "var ПОПЕРЕДНЬО = " + попередньо + ";"))
+        with tempfile.TemporaryDirectory() as тимч:
+            книга = os.path.join(тимч, "книга.html")
+            pdf = os.path.join(тимч, "книга.pdf")
+            with open(книга, "w", encoding="utf-8") as ф:
+                ф.write(сторінка)
+            # Окремий профіль браузера: спільний з відкритим вікном Edge
+            # headless-запуск часом не стартує взагалі.
+            профіль = os.path.join(тимч, "профіль")
+            команда = [браузер, "--headless=new", "--disable-gpu", "--no-first-run",
+                       "--no-default-browser-check", "--allow-file-access-from-files",
+                       "--user-data-dir=" + профіль, "--virtual-time-budget=30000",
+                       "--no-pdf-header-footer", "--print-to-pdf=" + pdf,
+                       "file:///" + книга.replace("\\", "/")]
+            try:
+                subprocess.run(команда, capture_output=True, timeout=300)
+            except subprocess.TimeoutExpired:
+                return self._збій("Браузер не встиг зібрати PDF за 5 хвилин", 504)
+            if not os.path.isfile(pdf) or os.path.getsize(pdf) < 1000:
+                return self._збій("Браузер не віддав PDF — перевірте, чи "
+                                  "зібраний звіт на цій машині", 500)
+            with open(pdf, "rb") as ф:
+                тіло = ф.read()
+        назва = "Звіт_%s_%s.pdf" % (безпечна_назва(госп["назва"]),
+                                     (госп["звіти"][0].get("зріз") or "2026")[:4])
+        self.send_response(200)
+        self.send_header("Content-Type", "application/pdf")
+        self.send_header("Content-Length", str(len(тіло)))
+        self.send_header("Content-Disposition",
+                         "attachment; filename*=UTF-8''" + quote(назва, safe=""))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(тіло)
+
     def _колії_api(self, дія, сире, тип):
         """Служби колій. Той самий виклик (код, тіло-словник), що в
         `перевірки/сервер.py` блоку і в його функціях Vercel; продукт
@@ -336,6 +454,10 @@ class Обробник(BaseHTTPRequestHandler):
     # --- GET api ---
 
     def _api_get(self, дія, запит):
+        if дія == "звіти":
+            # Звіти по кожному господарству — сторінка /звіти, шапки
+            # вкладок і книги. Читаються лише паспорти господарств.
+            return self._віддати({"господарства": _перелік_звітів()})
         if дія == "компаси":
             # Господарства, по яких зібрано звіт «Компас поля»: меню
             # показує функцію лише для них (рішення Власника 24.09).

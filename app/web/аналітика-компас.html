@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FieldFactor · компас поля</title>
+<title>FieldFactor · звіт</title>
 <link rel="stylesheet" href="/web/стиль.css">
 <style>
   /* Обгортка звіту «Компас поля»: шапка продукту, ряд сторінок звіту,
@@ -42,13 +42,13 @@
     </svg>
     <div>
       <div class="назва"><b>Field</b>Factor</div>
-      <div class="гасло">Аналітика · Компас поля</div>
+      <div class="гасло" id="гасло">Звіти · вкладки для роботи</div>
     </div>
     <div class="шапка-права">
-      <a class="до-методу" href="/">← на головну</a>
-      <a class="до-методу" href="/гроші">гроші</a>
-      <a class="до-методу" href="/довідники">довідники</a>
-      <a class="до-методу" href="/метод">метод</a>
+      <a class="до-методу" href="/звіти">← звіти</a>
+      <a class="до-методу" id="до-книги" href="/звіти/книга">книга</a>
+      <a class="до-методу" id="до-pdf" href="/звіти/pdf">завантажити PDF</a>
+      <a class="до-методу" href="/">на головну</a>
     </div>
   </div>
 </header>
@@ -83,6 +83,23 @@
   // Пряме відкриття зі сторінки поля: ?сторінка=картка-поля.html&поле=001
   // Хеш — це імʼя картки в компасі (header.name), його ріже pipeline.
   var запит = new URLSearchParams(location.search);
+  // Господарство — з адреси; книга і PDF ведуть на нього ж, гасло — його назва.
+  var ключ = запит.get('господарство') || '';
+  document.getElementById('до-книги').href = '/звіти/книга?господарство=' + encodeURIComponent(ключ);
+  document.getElementById('до-pdf').href = '/звіти/pdf?господарство=' + encodeURIComponent(ключ);
+  fetch('/api/звіти').then(function (в) { return в.json(); }).then(function (д) {
+    var усі = д['господарства'] || [];
+    var госп = усі.find(function (г) { return г['ключ'] === ключ; }) || (усі.length === 1 ? усі[0] : null);
+    if (госп) {
+      document.getElementById('гасло').textContent = 'Звіти · ' + госп['назва']
+        + (госп['звіти'] && госп['звіти'][0] ? ' · ' + госп['звіти'][0]['назва'] : '');
+      document.title = 'FieldFactor · ' + госп['назва'] + ' · звіт';
+      if (!ключ) {
+        document.getElementById('до-книги').href = '/звіти/книга?господарство=' + encodeURIComponent(госп['ключ']);
+        document.getElementById('до-pdf').href = '/звіти/pdf?господарство=' + encodeURIComponent(госп['ключ']);
+      }
+    }
+  }).catch(function () {});
   var задана = запит.get('сторінка');
   СТОРІНКИ.forEach(function (с, і) { if (с.файл === задана) поточна = і; });
   if (задана && поточна >= 0 && СТОРІНКИ[поточна].файл === задана) {
