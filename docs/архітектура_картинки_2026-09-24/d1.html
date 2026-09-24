@@ -1,0 +1,35 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><link rel="stylesheet" href="стиль.css"></head><body>
+<div class="аркуш">
+ <div class="шапка">
+  <div class="літера тихо">Д1</div>
+  <div class="назва">Три простори<small>Джон · запечатано до пакета дизайнера · правило: робота лишає артефакт у даних, аналітика лише читає</small></div>
+  <div class="бал"><div class="к">поточне · 60 %<b>4,2</b></div><div class="к">перспектива · 40 %<b>4,0</b></div><div class="сума"><b>4,12</b><span>з 5</span></div></div>
+ </div>
+ <div class="нав">
+  <div class="пункт обʼєкт">Дані<small>господарства, поля, шари, історія</small></div>
+  <div class="пункт головний">Роботи<small>цехи: нормалізація, зонування, внесення, колії</small></div>
+  <div class="пункт аналітика">Аналітика<small>компас, фактор поля, економіка</small></div>
+  <div class="пункт сервіс">Сервіс<small>прийом схований тут</small></div>
+ </div>
+ <div class="тіло">
+  <div class="ряд росте" style="grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch">
+   <div class="панель процес"><h3>Роботи</h3><div class="картка синя">нормалізація</div><div class="картка синя">зонування</div><div class="картка синя">внесення</div><div class="картка синя">колії · навігація</div><div class="картка" style="margin-top:auto"><small>список цехів — меню, без черги і стану</small></div></div>
+   <div class="стрілка" style="align-self:center">→<small>лишає артефакт</small></div>
+   <div class="панель обʼєкт"><h3>Дані</h3><div class="картка зелена">господарства</div><div class="картка зелена">поля · контури · шари</div><div class="картка зелена">паспорт · історія</div><div class="картка зелена">результати робіт</div></div>
+   <div class="стрілка" style="align-self:center;color:var(--увага)">→<small>лише читає</small></div>
+   <div class="панель аналітика"><h3>Аналітика</h3><div class="картка жовта">компас поля</div><div class="картка жовта">фактор поля</div><div class="картка жовта">економіка</div><div class="картка" style="margin-top:auto"><small>публікації сховані всередині аналітики</small></div></div>
+  </div>
+  <div class="ряд" style="grid-template-columns:1fr 1fr 1fr">
+   <div class="слабке">«Роботи» без черги — це меню, а не стан: день консультанта не організований, ворота не двигун.</div>
+   <div class="слабке">Прийом і публікації сховані в Сервіс і в Аналітику. Дизайнер правий: це наскрізні сутності верхнього рівня.</div>
+   <div class="сильне">Рольова межа збігається з межею просторів: клієнт не бачить Аналітику взагалі (К3 сильний). Тривіальний перехід зі старого. Масштабується очевидно.</div>
+  </div>
+  <div class="ролі">
+   <div class="роль так-собі"><b>Консультант</b>Три силоси без якісних переходів між ними. Кожна задача — стрибки Роботи ⇄ Дані ⇄ Аналітика.</div>
+   <div class="роль так-собі"><b>Клієнт</b>Бачить Дані і дозволені Роботи. Перший екран цінності треба будувати окремо.</div>
+   <div class="роль так-собі"><b>Дистрибʼютор</b>Четвертий простір «Продажі». Працює, але кампанія по 30 господарствах — знову без черги.</div>
+  </div>
+ </div>
+ <div class="низ"><div class="легенда"><span><i style="border-color:var(--акцент)"></i>процес, робота</span><span><i style="border-color:var(--зелень)"></i>обʼєкт: господарство, поле</span><span><i style="border-color:var(--ґрунт)"></i>прийом, джерела</span><span><i style="border-color:var(--увага)"></i>аналітика — кухня консультанта</span><span><i style="border-color:var(--тривога)"></i>слабке місце</span></div><div>FieldFactor · порівняння архітектур · 24.09.2026</div></div>
+</div>
+</body></html>

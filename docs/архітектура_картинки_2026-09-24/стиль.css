@@ -1,0 +1,102 @@
+:root{--тло:#15181c;--панель:#1b1f24;--вкладена:#20252b;--рамка:#2b323a;--рамка2:#3a444f;--текст:#dfe6ea;--тихий:#8b97a3;--слабкий:#6a7581;--акцент:#4ea8ff;--на-акценті:#0f1216;--зелень:#57c96a;--увага:#e3b341;--тривога:#ff7a59;--ґрунт:#b9946a}
+*{box-sizing:border-box}
+html,body{margin:0;width:1200px;height:800px;overflow:hidden;background:var(--тло);color:var(--текст);font:14px/1.35 "Segoe UI",system-ui,sans-serif}
+.аркуш{width:1200px;height:800px;padding:24px 30px 20px;display:flex;flex-direction:column;gap:13px}
+.шапка{display:flex;align-items:center;gap:14px}
+.літера{flex:none;min-width:46px;height:46px;padding:0 10px;border-radius:7px;display:grid;place-items:center;font-weight:700;font-size:22px;background:var(--акцент);color:var(--на-акценті)}
+.літера.зелень{background:var(--зелень)}
+.літера.тихо{background:var(--вкладена);color:var(--текст);border:1px solid var(--рамка2)}
+.назва{font-size:23px;font-weight:600;line-height:1.15}
+.назва small{display:block;font-size:13px;font-weight:400;color:var(--тихий);margin-top:3px}
+.бал{margin-left:auto;display:flex;gap:18px;align-items:center}
+.бал .к{text-align:right;color:var(--тихий);font-size:12px;line-height:1.3;white-space:nowrap}
+.бал{flex:none}
+.бал .к b{display:block;color:var(--текст);font:600 17px "Cascadia Mono",Consolas,monospace}
+.бал .сума{border:1px solid var(--рамка2);border-radius:7px;padding:5px 14px;text-align:center;background:var(--панель)}
+.бал .сума b{display:block;font:700 30px/1.1 "Cascadia Mono",Consolas,monospace}
+.бал .сума span{font-size:11px;color:var(--тихий)}
+.бал .сума.краще{border-color:var(--зелень)}
+.бал .сума.краще b{color:var(--зелень)}
+.нав{display:flex;gap:10px}
+.пункт{flex:1;padding:9px 13px;border:1px solid var(--рамка2);border-radius:7px;background:var(--панель);font-weight:600;font-size:16px;line-height:1.2}
+.пункт small{display:block;font-weight:400;color:var(--тихий);font-size:12px;margin-top:3px}
+.пункт.головний{border-color:var(--акцент);box-shadow:inset 0 0 0 1px var(--акцент)}
+.пункт.обʼєкт{border-color:var(--зелень)}
+.пункт.головний.обʼєкт{box-shadow:inset 0 0 0 1px var(--зелень)}
+.пункт.прийом{border-color:var(--ґрунт)}
+.пункт.аналітика{border-color:var(--увага)}
+.пункт.сервіс{color:var(--тихий);border-style:dashed;flex:.55}
+.пункт.тонкий{flex:.75}
+.пункт.широкий{flex:2.2}
+.пункт.нема{opacity:.35;border-style:dashed}
+.тіло{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.ряд{display:grid;gap:12px;min-height:0}
+.ряд.росте{flex:1}
+.панель{border:1px solid var(--рамка);border-radius:7px;background:var(--панель);padding:11px 13px;display:flex;flex-direction:column;gap:7px;min-height:0}
+.панель h3{margin:0 0 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--тихий);font-weight:600}
+.панель h3 em{font-style:normal;color:var(--текст);text-transform:none;letter-spacing:0;font-weight:400}
+.панель.обʼєкт{border-color:rgba(87,201,106,.6)}
+.панель.процес{border-color:rgba(78,168,255,.6)}
+.панель.прийом{border-color:rgba(185,148,106,.6)}
+.панель.аналітика{border-color:rgba(227,179,65,.6)}
+.панель.тьмяна{opacity:.45;border-style:dashed}
+.картка{border:1px solid var(--рамка);border-radius:5px;background:var(--вкладена);padding:6px 10px;font-size:13px;line-height:1.3}
+.картка b{font-weight:600}
+.картка small{color:var(--тихий);display:block;font-size:12px}
+.картка.жовта{border-color:rgba(227,179,65,.6)}
+.картка.зелена{border-color:rgba(87,201,106,.6)}
+.картка.синя{border-color:rgba(78,168,255,.6)}
+.картка.ґрунт{border-color:rgba(185,148,106,.6)}
+.картка.нема{opacity:.4;border-style:dashed}
+.рядок{display:flex;gap:8px;align-items:center}
+.рядок>*{flex:1}
+.стрілка{flex:none!important;color:var(--акцент);font-size:22px;line-height:1;text-align:center;min-width:24px}
+.стрілка small{display:block;font-size:11px;color:var(--тихий);line-height:1.1;white-space:nowrap}
+.стрілка.тихо{color:var(--слабкий)}
+.вкладки{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.вкладки span{font-size:12px;padding:2px 8px;border-radius:5px;border:1px solid var(--рамка2);color:var(--тихий);line-height:1.3}
+.вкладки span.акт{color:var(--текст);border-color:var(--акцент)}
+.вкладки span.жов{border-color:var(--увага);color:var(--увага)}
+.вкладки span.зел{border-color:var(--зелень);color:var(--зелень)}
+.вкладки span.ґр{border-color:var(--ґрунт);color:var(--ґрунт)}
+.слабке{border:1px dashed var(--тривога);color:var(--тривога);border-radius:5px;padding:6px 10px;font-size:12.5px;background:rgba(255,122,89,.07);line-height:1.3}
+.слабке::before{content:"слабке місце · ";font-weight:600;letter-spacing:.04em;font-size:11px;text-transform:uppercase}
+.сильне{border:1px dashed var(--зелень);color:var(--зелень);border-radius:5px;padding:6px 10px;font-size:12.5px;background:rgba(87,201,106,.07);line-height:1.3}
+.сильне::before{content:"сильна сторона · ";font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.ролі{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.роль{border:1px solid var(--рамка);border-radius:5px;padding:7px 10px;font-size:12.5px;background:var(--вкладена);line-height:1.3}
+.роль b{display:block;font-size:11.5px;color:var(--тихий);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;font-weight:600}
+.роль.добре{border-color:rgba(87,201,106,.65)}
+.роль.добре b{color:var(--зелень)}
+.роль.погано{border-color:rgba(255,122,89,.65)}
+.роль.погано b{color:var(--тривога)}
+.роль.так-собі{border-color:rgba(227,179,65,.65)}
+.роль.так-собі b{color:var(--увага)}
+.низ{display:flex;justify-content:space-between;align-items:center;color:var(--тихий);font-size:12px}
+.легенда{display:flex;gap:14px}
+.легенда i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid}
+.контекст{border:1px solid rgba(87,201,106,.6);border-radius:5px;padding:6px 12px;font-size:13px;color:var(--зелень);background:rgba(87,201,106,.06)}
+.мітка{font-size:11px;padding:1px 7px;border-radius:5px;border:1px solid var(--рамка2);color:var(--тихий);vertical-align:middle;margin-left:6px;font-weight:400;letter-spacing:0;text-transform:none;white-space:nowrap}
+.мітка.акц{border-color:var(--акцент);color:var(--акцент)}
+.мітка.жов{border-color:var(--увага);color:var(--увага)}
+.мітка.зел{border-color:var(--зелень);color:var(--зелень)}
+.мітка.чер{border-color:var(--тривога);color:var(--тривога)}
+.таблиця{display:grid;grid-template-columns:1.1fr .8fr 1.5fr .9fr;font-size:13px;border:1px solid var(--рамка);border-radius:5px;overflow:hidden;background:var(--вкладена)}
+.таблиця>div{padding:6px 9px;border-bottom:1px solid var(--рамка)}
+.таблиця>div:nth-last-child(-n+4){border-bottom:0}
+.таблиця .з{color:var(--тихий);font-size:11px;text-transform:uppercase;letter-spacing:.05em;background:var(--панель)}
+.таблиця .далі{color:var(--акцент)}
+.ланцюг{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.ланцюг span{padding:3px 9px;border-radius:5px;border:1px solid var(--рамка2);background:var(--вкладена)}
+.ланцюг i{font-style:normal;color:var(--тривога)}
+.дошка{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:1;min-height:0}
+.колонка{border:1px solid var(--рамка);border-radius:5px;padding:7px;display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.12)}
+.колонка h4{margin:0;font-size:11.5px;color:var(--тихий);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.дерево{font-size:13px;line-height:1.5}
+.дерево div{padding-left:14px;border-left:1px solid var(--рамка2);margin-left:6px}
+.дерево .акт{color:var(--зелень);font-weight:600}
+.шапка-поля{border:1px solid var(--увага);border-radius:5px;padding:7px 10px;background:rgba(227,179,65,.07);display:flex;gap:12px;align-items:center;font-size:13px}
+.шапка-поля b{color:var(--увага)}
+.радар{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--увага);position:relative;opacity:.9}
+.радар::before,.радар::after{content:"";position:absolute;inset:6px;border-radius:50%;border:1px solid rgba(227,179,65,.55)}
+.радар::after{inset:13px}
