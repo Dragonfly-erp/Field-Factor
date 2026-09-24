@@ -239,6 +239,16 @@ button.дрібна {
 }
 button.дрібна:hover { background: var(--лінія); border-color: var(--лінія); filter: none; }
 
+/* Посилання у вигляді дрібної кнопки: «Картка в компасі →» веде на іншу
+   сторінку, тож це <a>, а не <button>. */
+a.дрібна {
+  display: inline-block; font: 600 12px var(--шрифт); line-height: 1.35;
+  padding: 3px 9px; border-radius: var(--радіус-дрібний);
+  background: var(--картка2); color: var(--текст);
+  border: 1px solid var(--лінія); text-decoration: none; cursor: pointer;
+}
+a.дрібна:hover { background: var(--лінія); }
+
 /* ═══════════════════════════════════════════ ЗВІТИ Й ТАБЛИЦІ */
 
 .звіт {

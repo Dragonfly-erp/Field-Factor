@@ -80,6 +80,16 @@
   var рамка = document.getElementById('рамка');
   var поточна = 0;
 
+  // Пряме відкриття зі сторінки поля: ?сторінка=картка-поля.html&поле=001
+  // Хеш — це імʼя картки в компасі (header.name), його ріже pipeline.
+  var запит = new URLSearchParams(location.search);
+  var задана = запит.get('сторінка');
+  СТОРІНКИ.forEach(function (с, і) { if (с.файл === задана) поточна = і; });
+  if (задана && поточна >= 0 && СТОРІНКИ[поточна].файл === задана) {
+    рамка.src = '/звіт-аік/screens/' + encodeURIComponent(задана)
+      + (запит.get('поле') ? '#' + encodeURIComponent(запит.get('поле')) : '');
+  }
+
   function намалювати() {
     місце.innerHTML = '';
     СТОРІНКИ.forEach(function (с, і) {
