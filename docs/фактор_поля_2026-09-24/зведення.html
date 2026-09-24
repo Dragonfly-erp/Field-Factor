@@ -1,0 +1,65 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><title>Фактор поля · зведення</title>
+<style>
+:root{--тло:#15181c;--панель:#1b1f24;--вкладена:#20252b;--рамка:#2b323a;--рамка2:#3a444f;--текст:#dfe6ea;--тихий:#8b97a3;--слабкий:#6a7581;--акцент:#4ea8ff;--зелень:#57c96a;--увага:#e3b341;--тривога:#ff7a59;--ґрунт:#b9946a}
+*{box-sizing:border-box}
+html,body{margin:0;width:1400px;height:1060px;overflow:hidden;background:var(--тло);color:var(--текст);font:13px/1.32 "Segoe UI",system-ui,sans-serif}
+.аркуш{width:1400px;height:1060px;padding:24px 30px 18px;display:flex;flex-direction:column;gap:10px}
+h1{margin:0;font-size:21px;font-weight:600}
+h1 small{display:block;font-size:12.5px;color:var(--тихий);font-weight:400;margin-top:3px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--тихий);text-align:left;padding:6px 8px;border-bottom:1px solid var(--рамка2);font-weight:600;vertical-align:bottom}
+td{padding:5px 8px;border-bottom:1px solid var(--рамка);vertical-align:top;font-size:12.3px}
+tr.група td{background:var(--вкладена);color:var(--тихий);font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:4px 8px;font-weight:600}
+td.н{font-weight:600}
+td.н small{display:block;color:var(--слабкий);font:11px "Cascadia Mono",Consolas,monospace;font-weight:400}
+.чип{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:9px;border:1px solid var(--рамка2);color:var(--тихий);white-space:nowrap;margin:0 4px 2px 0;line-height:1.35}
+.чип.зел{border-color:rgba(87,201,106,.65);color:var(--зелень)}
+.чип.жов{border-color:rgba(227,179,65,.65);color:var(--увага)}
+.чип.ґр{border-color:rgba(185,148,106,.65);color:var(--ґрунт)}
+.чип.син{border-color:rgba(78,168,255,.65);color:var(--акцент)}
+.чип.сір{border-color:var(--рамка2);color:var(--слабкий)}
+.чип.чер{border-color:rgba(255,122,89,.65);color:var(--тривога)}
+td .м{color:var(--тихий);font-size:11.5px}
+.низ{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:auto}
+.легенда{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--тихий)}
+.підсумок{display:flex;gap:10px}
+.плитка{border:1px solid var(--рамка);border-radius:7px;background:var(--панель);padding:7px 12px;min-width:150px}
+.плитка b{display:block;font:600 18px/1.2 "Cascadia Mono",Consolas,monospace}
+.плитка small{color:var(--тихий);font-size:11.5px}
+.плитка.зел b{color:var(--зелень)}.плитка.жов b{color:var(--увага)}.плитка.сір b{color:var(--слабкий)}.плитка.син b{color:var(--акцент)}
+</style></head><body>
+<div class="аркуш">
+ <h1>Фактор поля: два світи на одній карті з 16 сигналів<small>Agroplace Field Factor v1 — закон і реєстр (16 сигналів, 0 реальних рядків). АІК компас-поля/1.0 — жива математика на 133 полях (22 з агрохімією). Права колонка — що буде у спільному знаменнику на даних рівня АІК.</small></h1>
+ <table>
+  <colgroup><col style="width:17%"><col style="width:24%"><col style="width:22%"><col style="width:15%"><col style="width:22%"></colgroup>
+  <tr><th>Сигнал (закон AW)</th><th>Що вимагає закон Agroplace</th><th>Що вже рахує АІК (яка вісь · параметр)</th><th>Дані звичайного господарства</th><th>У спільному знаменнику</th></tr>
+  <tr class="група"><td colspan="5">Ядро поля · CORE — «що поле є»</td></tr>
+  <tr><td class="н">Текстура і фізика<small>CORE_A_TEXTURE</small></td><td>гранулометрія, щільність по шарах, пенетрація, кірка, корені; глибше вивченого шару — невідомо</td><td>щільність 0–30 в «буферності»; тип поля Л/С/Б з аналізів</td><td><span class="чип зел">агрохімія 0–30</span><span class="чип сір">глибше — ні</span></td><td><span class="чип зел">виміряно 0–30</span><span class="чип сір">профіль невідомо</span></td></tr>
+  <tr><td class="н">Водна поведінка<small>CORE_B_WATER_BEHAVIOUR</small></td><td>пряме утримання води або PTF як «змодельовано» з межами домену; ЄКО — проксі; перезволоження — спостереження</td><td>вологоємність Saxton–Rawls по зонах (параметр 23) → «буферність», процентиль</td><td><span class="чип сір">прямих вимірів ніколи</span><span class="чип син">супутник — самі</span></td><td><span class="чип жов">оцінено · модель з позначкою домену</span><span class="чип ґр">перезволоження — заявлено</span></td></tr>
+  <tr><td class="н">Кислотність<small>CORE_C_PH</small></td><td>pH H₂O і KCl окремо, метод, історія, готовність механізмів</td><td>вісь «кислотність» (класи, кредити · параметри 1–2)</td><td><span class="чип зел">лабораторія</span></td><td><span class="чип зел">виміряно</span></td></tr>
+  <tr><td class="н">Обмінний комплекс<small>CORE_C_BASE_SATURATION</small></td><td>ЄКО, частки катіонів, ESP лише з методом; жодних «ідеальних» співвідношень</td><td>ЄКО в «буферності» й «однорідності»</td><td><span class="чип зел">лабораторія</span></td><td><span class="чип зел">виміряно · ЄКО</span></td></tr>
+  <tr><td class="н">Органічна речовина<small>CORE_C_ORGANIC_MATTER</small></td><td>який аналіт (гумус / SOC), метод, відносне положення, історія</td><td>вісь «органічна речовина», процентиль у господарстві</td><td><span class="чип зел">лабораторія</span></td><td><span class="чип зел">виміряно</span><span class="чип жов">+ абсолютний клас (Р4)</span></td></tr>
+  <tr><td class="н">Забезпеченість елементами<small>CORE_C_NUTRIENT_SUPPLY</small></td><td>P · K · Mg · S окремо: низько за методом / не низько / невідомо за методом; без зведеного бала</td><td>вісь «лімітуючі елементи»: пороги лабораторії (22), клас за часткою площі (26), «доведено лімітує» тестом на господарстві (25)</td><td><span class="чип зел">лабораторія</span></td><td><span class="чип зел">виміряно</span><span class="чип син">вердикти АІК = названа проєкція (Р3)</span></td></tr>
+  <tr><td class="н">Пакет аналізів · готовність<small>CORE_C_SOIL_ANALYSIS</small></td><td>ідентичність проби, привʼязка до поля, метод, дата, конфлікти; не сила, а готовність</td><td>ворота перед розрахунком, статуси «даних немає», зони поза реєстром</td><td><span class="чип зел">є</span><span class="чип жов">метод часто неповний</span></td><td><span class="чип зел">рахується завжди</span></td></tr>
+  <tr><td class="н">Рельєф<small>CORE_D_RELIEF</small></td><td>геометрія → DEM → схил, експозиція, положення, TWI, западини; DEM = стандарт, RTK = преміум</td><td>немає</td><td><span class="чип сір">господарство не дає</span><span class="чип син">публічний DEM — самі</span></td><td><span class="чип син">нове · оцінено з DEM для всіх полів з контуром</span></td></tr>
+  <tr><td class="н">Операбельність<small>CORE_E_OPERABILITY</small></td><td>вʼїзди, розворотні смуги, проїзність у мокре, повторювані затримки — з журналу операцій/телеметрії</td><td>немає · геометрія і розворотні є в модулі колій</td><td><span class="чип сір">журналу операцій немає</span></td><td><span class="чип сір">невідомо</span><span class="чип син">геометрія — з колій</span></td></tr>
+  <tr class="група"><td colspan="5">Памʼять поля · MEMORY — «що з полем було»</td></tr>
+  <tr><td class="н">Сівозміна · факти<small>MEM_A_ROTATION_PATTERN</small></td><td>культура на кожен сезон, невідомі роки як невідомі; лише факти, без «добре/погано»</td><td>історія культур, попередник, повернення (параметри 5–7 — це вже інтерпретація)</td><td><span class="чип зел">історія від господарства</span></td><td><span class="чип зел">виміряно · факти</span><span class="чип жов">штрафи — у проєкції (Р5)</span></td></tr>
+  <tr><td class="н">Хвороби<small>MEM_B_DISEASE</small></td><td>спостереження з покриттям; «не записано» ≠ «не було»</td><td>немає</td><td><span class="чип сір">скаутингу немає</span></td><td><span class="чип сір">невідомо · принести: скаутинг</span></td></tr>
+  <tr><td class="н">Шкідники<small>MEM_B_PEST</small></td><td>обʼєкт, стадія, метод обліку, покриття</td><td>немає</td><td><span class="чип сір">скаутингу немає</span></td><td><span class="чип сір">невідомо · принести: скаутинг</span></td></tr>
+  <tr><td class="н">Бурʼяни<small>MEM_B_WEED</small></td><td>види, щільність, роки, банк насіння окремо від гербіцидів</td><td>немає</td><td><span class="чип сір">скаутингу немає</span></td><td><span class="чип сір">невідомо · принести: скаутинг</span></td></tr>
+  <tr><td class="н">Гербіцидна спадщина<small>MEM_C_HERBICIDE_MOA_LEGACY</small></td><td>експозиція механізмів дії, готовність до післядії, докази резистентності</td><td>серії МД (8), навантаження (9), післядія за хімією д. р. (28) — дати внесення оцінені</td><td><span class="чип зел">журнал ЗЗР</span><span class="чип жов">дат внесення немає</span></td><td><span class="чип жов">оцінено · з позначкою «дата оцінена»</span></td></tr>
+  <tr><td class="н">Спостережена продуктивність<small>MEM_D_YIELD_PERFORMANCE</small></td><td>історичний результат без прогнозу; відносні групи лише з версією референсу</td><td>індекс (геометричне середнє), стабільність, реакція на важкий рік (16), affinity з історії (13)</td><td><span class="чип зел">історія врожаїв</span></td><td><span class="чип зел">виміряно · ядро АІК</span><span class="чип син">імʼя — «індекс спостереженої продуктивності» (Р1)</span></td></tr>
+  <tr><td class="н">Відгук на менеджмент<small>MEM_E_MANAGEMENT_RESPONSE</small></td><td>причинний відгук саме цього поля на втручання; практика ≠ відгук</td><td>радар Б міряє практику проти правила (не відгук); тести доведеності на господарстві — відгук на рівні господарства</td><td><span class="чип зел">журнал</span><span class="чип сір">контрольованих порівнянь немає</span></td><td><span class="чип жов">частково · доведеність</span><span class="чип ґр">радар Б — окремий блок поза 16 (Р7)</span></td></tr>
+ </table>
+ <div class="низ">
+  <div class="легенда"><span class="чип зел">виміряно</span><span class="чип жов">оцінено / за правилом</span><span class="чип ґр">заявлено</span><span class="чип сір">невідомо + що принести</span><span class="чип син">нове або рішення</span><span style="margin-left:6px">Р1–Р7 — рішення Власника, перелік у чаті.</span></div>
+  <div class="підсумок">
+   <div class="плитка зел"><b>8</b><small>виміряно на даних АІК</small></div>
+   <div class="плитка жов"><b>4</b><small>оцінено з позначкою</small></div>
+   <div class="плитка сір"><b>4</b><small>невідомо: 3 скаутинг · 1 операції</small></div>
+   <div class="плитка син"><b>2 · 1 · 13</b><small>бідне господарство (контури + врожаї): виміряно · оцінено (DEM) · невідомо — і воно теж працює</small></div>
+  </div>
+ </div>
+</div>
+</body></html>
