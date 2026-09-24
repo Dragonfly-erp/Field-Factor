@@ -1,0 +1,40 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><title>Карта екранів</title>
+<style>
+:root{--тло:#15181c;--панель:#1b1f24;--рамка:#2b323a;--рамка2:#3a444f;--текст:#dfe6ea;--тихий:#8b97a3;--акцент:#4ea8ff;--зелень:#57c96a;--увага:#e3b341}
+*{box-sizing:border-box}
+html,body{margin:0;width:1280px;height:800px;overflow:hidden;background:var(--тло);color:var(--текст);font:13px/1.35 "Segoe UI",system-ui,sans-serif}
+.аркуш{position:relative;width:1280px;height:800px}
+h1{position:absolute;left:40px;top:22px;margin:0;font-size:20px;font-weight:600}
+h1 small{display:block;font-size:12.5px;color:var(--тихий);font-weight:400;margin-top:3px}
+.е{position:absolute;width:360px}
+.е img{display:block;width:360px;height:225px;object-fit:cover;object-position:top left;border:1px solid var(--рамка2);border-radius:6px;background:var(--панель)}
+.е.гол img{border-color:var(--акцент);box-shadow:0 0 0 1px var(--акцент)}
+.е .п{display:flex;gap:8px;align-items:flex-start;margin-top:7px}
+.е .п i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--акцент);color:#0f1216;font-style:normal;font-weight:700;font-size:12px;display:grid;place-items:center}
+.е .п b{display:block;font-size:13.5px}
+.е .п small{color:var(--тихий);font-size:12px;line-height:1.3}
+svg{position:absolute;left:0;top:0;width:1280px;height:800px;pointer-events:none}
+.підп{fill:#8b97a3;font-size:11.5px;font-family:"Segoe UI",sans-serif}
+.низ{position:absolute;left:40px;bottom:14px;color:var(--тихий);font-size:12px}
+</style></head><body>
+<div class="аркуш">
+ <h1>Як воно ходить: шість екранів, один маршрут<small>А2 дизайнера (господарство з картою і подіями) + Б2 (каталог робіт) + В2 (картка поля) + дерево полів. Синя рамка — куди потрапляєш найчастіше.</small></h1>
+ <div class="е" style="left:40px;top:84px"><img src="1_Господарства.png"><div class="п"><i>1</i><div><b>Господарства</b><small>вхід консультанта: список зі станами; «чекає сьогодні» — бічна панель, не головна</small></div></div></div>
+ <div class="е гол" style="left:460px;top:84px"><img src="2_Господарство_огляд.png"><div class="п"><i>2</i><div><b>Господарство · Огляд</b><small>дерево полів · карта · події · що чекає. Вкладки: Поля · Дані · Роботи · Аналітика · Випуск · Кабінет</small></div></div></div>
+ <div class="е" style="left:880px;top:84px"><img src="4_Картка_поля.png"><div class="п"><i>4</i><div><b>Картка поля</b><small>фактор поля в шапці · карта з зонами і пробами · швидкі дії</small></div></div></div>
+ <div class="е" style="left:40px;top:454px"><img src="6_Кабінет_клієнта.png"><div class="п"><i>6</i><div><b>Кабінет клієнта</b><small>той самий екран 2 без кухні: свої поля, опубліковане, дозволені модулі</small></div></div></div>
+ <div class="е" style="left:460px;top:454px"><img src="3_Господарство_роботи.png"><div class="п"><i>3</i><div><b>Господарство · Роботи</b><small>каталог картками: що можна зробити для цього господарства зараз</small></div></div></div>
+ <div class="е" style="left:880px;top:454px"><img src="5_Робота_схема_живлення.png"><div class="п"><i>5</i><div><b>Робота · майстер</b><small>кроки · ворота · результат → у картку поля і у Випуск клієнту</small></div></div></div>
+ <svg viewBox="0 0 1280 800">
+  <defs><marker id="с" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4ea8ff"/></marker><marker id="з" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#57c96a"/></marker></defs>
+  <line x1="402" y1="196" x2="456" y2="196" stroke="#4ea8ff" stroke-width="1.8" marker-end="url(#с)"/><text x="404" y="188" class="підп">клік по господарству</text>
+  <line x1="822" y1="196" x2="876" y2="196" stroke="#4ea8ff" stroke-width="1.8" marker-end="url(#с)"/><text x="826" y="188" class="підп">поле в дереві</text>
+  <line x1="640" y1="360" x2="640" y2="450" stroke="#4ea8ff" stroke-width="1.8" marker-end="url(#с)"/><text x="648" y="412" class="підп">вкладка Роботи</text>
+  <line x1="822" y1="566" x2="876" y2="566" stroke="#4ea8ff" stroke-width="1.8" marker-end="url(#с)"/><text x="826" y="558" class="підп">картка роботи</text>
+  <line x1="1060" y1="360" x2="1060" y2="450" stroke="#4ea8ff" stroke-width="1.8" marker-end="url(#с)"/><text x="1068" y="412" class="підп">швидка дія з картки поля</text>
+  <path d="M460,300 L446,300 L446,412 L232,412 L232,450" fill="none" stroke="#57c96a" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#з)"/><text x="240" y="404" class="підп" fill="#57c96a">«Кабінет клієнта →» — зріз клієнта</text>
+  <path d="M1225,450 C1266,410 1266,358 1225,318" fill="none" stroke="#57c96a" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#з)"/><text x="1252" y="372" text-anchor="end" class="підп" fill="#57c96a"><tspan x="1250" dy="0">результат →</tspan><tspan x="1250" dy="14">у картку поля</tspan></text>
+ </svg>
+ <div class="низ">Прийом даних, Аналітика, Випуск, Сервіс — у лівому меню, а не на головній. Аналітику бачить лише консультант. FieldFactor · 24.09.2026</div>
+</div>
+</body></html>
