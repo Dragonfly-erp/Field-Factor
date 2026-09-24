@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FieldFactor · компас поля</title>
+<link rel="stylesheet" href="/web/стиль.css">
+<style>
+  /* Обгортка звіту «Компас поля»: шапка продукту, ряд сторінок звіту,
+     рамка на всю висоту. Самі екрани — готові файли з
+     робота/_АІК_звіт/report, продукт їх не змінює. */
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; }
+  main.рамка-блока { max-width: none; margin: 0; padding: 0;
+    flex: 1; min-height: 0; display: flex; }
+  .рамка-блока iframe { flex: 1; border: 0; background: #fff; }
+  /* Сторінок одинадцять — ряд мусить уміти їхати, а не ламатись. */
+  nav.функції { overflow-x: auto; }
+</style>
+</head>
+<body>
+
+<header class="шапка">
+  <div class="шапка-ряд">
+    <svg class="знак" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="47" fill="none" stroke="var(--акцент-темний)"
+              stroke-width="1" stroke-dasharray="5 4" opacity=".45"/>
+      <circle cx="50" cy="50" r="38" fill="none" stroke="var(--акцент)"
+              stroke-width="1" opacity=".35"/>
+      <circle cx="50" cy="3.5" r="4" fill="var(--акцент-темний)"/>
+      <circle cx="93" cy="62" r="3.4" fill="var(--акцент)"/>
+      <circle cx="30" cy="95" r="3.4" fill="var(--ґрунт)"/>
+      <circle cx="6" cy="34" r="3" fill="var(--акцент-темний)"/>
+      <g clip-path="url(#поле)">
+        <rect x="20" y="20" width="60" height="60" fill="var(--акцент-світлий)"/>
+        <path d="M20 44q30-16 60 0v5q-30-16-60 0z" fill="#6faf4a"/>
+        <path d="M20 55q30-16 60 0v5q-30-16-60 0z" fill="#4e9a3e"/>
+        <path d="M20 66q30-16 60 0v5q-30-16-60 0z" fill="#3b7a34"/>
+        <path d="M20 77q30-16 60 0v6q-30-16-60 0z" fill="var(--ґрунт)"/>
+      </g>
+      <defs><clipPath id="поле"><circle cx="50" cy="50" r="30"/></clipPath></defs>
+    </svg>
+    <div>
+      <div class="назва"><b>Field</b>Factor</div>
+      <div class="гасло">Аналітика · Компас поля</div>
+    </div>
+    <div class="шапка-права">
+      <a class="до-методу" href="/">← на головну</a>
+      <a class="до-методу" href="/гроші">гроші</a>
+      <a class="до-методу" href="/довідники">довідники</a>
+      <a class="до-методу" href="/метод">метод</a>
+    </div>
+  </div>
+</header>
+
+<nav class="функції" id="сторінки-звіту"></nav>
+
+<main class="рамка-блока">
+  <iframe id="рамка" src="/звіт-аік/screens/01-rozryv-diagnoz.html"
+          title="Компас поля — екран звіту"></iframe>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var СТОРІНКИ = [
+    { файл: '01-rozryv-diagnoz.html',     підпис: '01 Розрив' },
+    { файл: '02-reytyng-stabilnist.html', підпис: '02 Рейтинг' },
+    { файл: '03-чому.html',               підпис: '03 Чому' },
+    { файл: '04-karta-problem.html',      підпис: '04 Карта проблем' },
+    { файл: '05-shcho-robyty.html',       підпис: '05 Що робити' },
+    { файл: '06-rishennia.html',          підпис: '06 Рішення' },
+    { файл: '07-pogoda.html',             підпис: '07 Погода' },
+    { файл: '08-vysnovky.html',           підпис: '08 Висновки' },
+    { файл: '09-polia-zseredyny.html',    підпис: '09 Поля зсередини' },
+    { файл: 'картка-поля.html',           підпис: 'Картки полів' },
+    { файл: 'атлас.html',                 підпис: 'Атлас' }
+  ];
+  var місце = document.getElementById('сторінки-звіту');
+  var рамка = document.getElementById('рамка');
+  var поточна = 0;
+
+  function намалювати() {
+    місце.innerHTML = '';
+    СТОРІНКИ.forEach(function (с, і) {
+      var а = document.createElement('a');
+      а.className = 'функція' + (і === поточна ? ' тут' : '');
+      а.href = '#' + с.файл;
+      а.textContent = с.підпис;
+      а.addEventListener('click', function (п) {
+        п.preventDefault();
+        if (і === поточна) return;
+        поточна = і;
+        рамка.src = '/звіт-аік/screens/' + encodeURIComponent(с.файл);
+        намалювати();
+      });
+      місце.appendChild(а);
+    });
+  }
+  намалювати();
+})();
+</script>
+</body>
+</html>
