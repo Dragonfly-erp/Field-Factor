@@ -2,6 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
+<link rel="icon" type="image/png" href="/web/знак.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FieldFactor · звіт · книга</title>
 <style>
@@ -17,7 +18,8 @@
   .верх { position: sticky; top: 0; z-index: 2; display: flex; gap: 12px; align-items: center;
     padding: 10px 24px; background: var(--панель); border-bottom: 1px solid var(--рамка); }
   .верх b { color: var(--акцент); }
-  .верх .назва { font-size: 16px; font-weight: 600; margin-right: auto; }
+  .верх .назва { font-size: 16px; font-weight: 600; margin-right: auto; display: flex; align-items: center; gap: 8px; }
+  .верх .назва img { width: 26px; height: 26px; }
   .верх a { color: var(--текст); text-decoration: none; padding: 6px 12px; border-radius: 5px;
     border: 1px solid var(--рамка2); font-size: 13px; }
   .верх a.акц { background: var(--акцент); color: var(--на-акценті); border-color: var(--акцент); font-weight: 600; }
@@ -55,7 +57,7 @@
 <body>
 
 <div class="верх">
-  <span class="назва"><b>Field</b>Factor · звіт · книга</span>
+  <span class="назва"><img src="/web/логотип.png" alt=""><span><b>Field</b>Factor · звіт · книга</span></span>
   <a id="до-вкладок" href="/звіти">← вкладки</a>
   <a id="до-pdf" class="акц" href="#">Завантажити PDF</a>
 </div>
