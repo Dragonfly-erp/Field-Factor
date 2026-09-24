@@ -23,6 +23,17 @@
         "робота/_АІК_звіт/report"
       ],
       "port": 8741
+    },
+    {
+      "name": "колії",
+      "runtimeExecutable": "C:\\WORK D\\Field-Factor-Tracks\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": [
+        "-X",
+        "utf8",
+        "C:\\WORK D\\Field-Factor-Tracks\\перевірки\\сервер.py",
+        "3100"
+      ],
+      "port": 3100
     }
   ]
 }
