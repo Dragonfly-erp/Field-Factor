@@ -539,7 +539,7 @@ function екран_09(д) {
       ${панель('Що виміряти далі', 'у порядку кількості висновків, які кожен вимір змінює',
         `<table class="реєстр">
           <tr><th>#</th><th>вимір</th><th>чого зараз бракує</th>
-              <th>який висновок це змінить</th><th>стан даних</th><th>ціна</th></tr>
+              <th>який висновок це змінить</th><th>звідки знаємо про брак</th><th>ціна</th></tr>
           ${рядки}
         </table>`)}
     </div>`,
@@ -652,7 +652,10 @@ function оновити_лічильник() {
   const основні = РОЗДІЛИ.filter(р => !р.додаток);
   const і = основні.findIndex(р => р.к === С.екран);
   const всього = основні.length;
-  const підпис = `<b>${С.екран}</b> / ${String(всього).padStart(2, '0')}`;
+  const це_додаток = (РОЗДІЛИ.find(р => р.к === С.екран) || {}).додаток;
+  const підпис = це_додаток
+    ? `<b>${С.екран}</b> · додаток`
+    : `<b>${С.екран}</b> / ${String(всього).padStart(2, '0')}`;
   document.getElementById('лічильник').innerHTML = підпис;
   const у_рейці = document.getElementById('лічильник-рейки');
   if (у_рейці) у_рейці.innerHTML = підпис;
@@ -723,6 +726,9 @@ document.addEventListener('keydown', п => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
+  // ?показ=1 — щоб відкрити показ одним посиланням, без зайвого кліку
+  // перед людьми в залі.
+  if (new URLSearchParams(location.search).has('показ')) режим_показу(true);
   const к = location.hash.replace('#', '');
   if (к && МАЛЯРІ[к]) С.екран = к;
   document.getElementById('кн-показ').onclick = () => режим_показу();
