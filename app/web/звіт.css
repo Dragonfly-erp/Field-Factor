@@ -299,6 +299,11 @@ body.показ .зона-рядок span.ч{font-size:13.5px}
 body.показ .рівні-доказу .рівень b{font-size:20px}
 body.показ .рівні-доказу .рівень span{font-size:13px}
 
+/* Рядок походження: звідки взялось те, що вище. Дрібний навмисно — у
+   показі він майже невидимий, бо його місце в доказі, а не на полотні. */
+.походження{margin-top:8px;font-size:11px;line-height:1.45;color:var(--ff-text-muted)}
+body.показ .походження{font-size:11.5px;opacity:.8}
+
 /* ── таблиця ────────────────────────────────────────────────────────────*/
 table.реєстр{width:100%;border-collapse:collapse;font-size:12px}
 table.реєстр th{
@@ -527,7 +532,10 @@ body.показ table.реєстр{font-size:13.5px}
 body.показ table.реєстр th{font-size:10.5px}
 body.показ table.реєстр td{padding:7px 10px}
 body.показ .стан{font-size:12.5px;padding:3px 11px}
-body.показ .матриця .клітина b{font-size:30px}
+/* у показі клітинка трохи щільніша: інакше третій рядок матриці
+   зрізається смужкою глибини й числами вгорі */
+body.показ .матриця .клітина{padding:7px 9px}
+body.показ .матриця .клітина b{font-size:28px}
 body.показ .матриця .шапка,body.показ .матриця .бік{font-size:11.5px}
 body.показ .стрічка .крок span{font-size:17px}
 body.показ .стрічка .крок em{font-size:13px}
