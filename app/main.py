@@ -294,6 +294,35 @@ class Обробник(BaseHTTPRequestHandler):
             if шлях in ("/звіт", "/аналітика/звіт"):
                 return self._файл_з_диска(
                     os.path.join(БАЗА, "app", "web", "звіт.html"))
+            # Карта агрохімії (Аналітика → Дослідити → Ґрунт). Одна
+            # географічна поверхня, багато шарів: щоб не заводити окрему
+            # карту під кожен показник.
+            if шлях in ("/карта-ґрунту", "/дослідити/ґрунт"):
+                return self._файл_з_диска(
+                    os.path.join(БАЗА, "app", "web", "карта-ґрунту.html"))
+            # Плитка підкладки. Кеш свій: качаємо раз, далі віддаємо з диска,
+            # тому карта працює і без інтернету — так само, як підкладки полів.
+            if шлях.startswith("/плитка/"):
+                from app.core import tiles
+
+                частини = шлях[len("/плитка/"):].split("/")
+                if len(частини) != 4:
+                    return self._збій("Погана адреса плитки", 404)
+                джерело, z, x, y = частини
+                if джерело not in tiles.ДЖЕРЕЛА:
+                    return self._збій("Невідоме джерело плиток", 404)
+                try:
+                    дані = tiles._взяти_плитку(
+                        БАЗА, джерело, int(z), int(x), int(y.split(".")[0]))
+                except (ValueError, OSError, RuntimeError) as помилка:
+                    return self._збій(str(помилка), 502)
+                self.send_response(200)
+                self.send_header("Content-Type", "image/png")
+                self.send_header("Content-Length", str(len(дані)))
+                self.send_header("Cache-Control", "max-age=86400")
+                self.end_headers()
+                self.wfile.write(дані)
+                return None
             if шлях == "/звіт-карта":
                 from app.core import звіт_дані
 
@@ -479,6 +508,13 @@ class Обробник(BaseHTTPRequestHandler):
     # --- GET api ---
 
     def _api_get(self, дія, запит):
+        if дія == "карта-ґрунту":
+            # Геометрія і зональні значення для карти агрохімії. Читає той
+            # самий атлас, що вже зібраний конвеєром звіту, — нічого не
+            # рахує наново.
+            from app.core import звіт_дані
+
+            return self._віддати(звіт_дані.карта_ґрунту(КАРТОТЕКА.корінь))
         if дія == "звіт-дані":
             # Зріз для виконавчого звіту. Нічого не рахує: читає те, що
             # порахував конвеєр звіту, і чесно каже, чого не знайшло.

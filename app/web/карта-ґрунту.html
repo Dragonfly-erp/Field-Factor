@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="/web/знак.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FieldFactor · Дослідити · Ґрунт · Карта агрохімії</title>
+<link rel="stylesheet" href="/web/leaflet.css">
+<link rel="stylesheet" href="/web/звіт.css">
+<link rel="stylesheet" href="/web/карта-ґрунту.css">
+</head>
+<!-- Аналітика → Дослідити → Ґрунт → Карта агрохімії.
+
+     Одна географія — багато шарів. Окремої карти під pH, окремої під калій
+     і третьої під урожай не буде: є одна поверхня, а користувач міняє шар.
+     Тому в рейці шарів поруч із показниками стоять і майбутні накладки
+     (проблеми · рішення · врожайність) — місце під них тримається з
+     першого дня.
+
+     Геометрію й значення малює карта-ґрунту.js із /api/карта-ґрунту;
+     у цьому файлі немає жодного числа. -->
+<body class="ґрунт">
+
+<header class="продукт">
+  <div class="шапка-ряд">
+    <img class="знак" src="/web/логотип.png" alt="">
+    <span class="марка">Field<i>Factor</i></span>
+  </div>
+  <span class="шлях" id="шлях">Аналітика · Дослідити · Ґрунт · <b>Карта агрохімії</b></span>
+  <span class="право">
+    <button class="кн" onclick="location.href='/звіт'">До звіту</button>
+    <button class="кн" onclick="location.href='/'">Робочий простір</button>
+  </span>
+</header>
+
+<main class="ґрунт-рама">
+  <aside class="рейка-шарів" id="рейка-шарів"></aside>
+  <section class="полотно-карти">
+    <div id="карта"></div>
+    <div class="над-картою" id="підкладки"></div>
+    <div class="легенда-карти" id="легенда-карти"></div>
+  </section>
+  <aside class="панель-зони" id="панель-зони"></aside>
+</main>
+
+<footer class="підвал">
+  <span><b>Геометрія:</b> <span class="мітка" id="джерело-геометрії"></span></span>
+  <span><b>Хімія:</b> <span class="мітка" id="джерело-хімії"></span></span>
+  <span><b>Метод:</b> <span class="мітка" id="редакція"></span></span>
+  <span style="margin-left:auto" id="покриття-карти"></span>
+</footer>
+
+<script src="/web/leaflet.js"></script>
+<script src="/web/карта-ґрунту.js"></script>
+</body>
+</html>
