@@ -377,7 +377,9 @@ function таблиця_полів(поля) {
 
 function чіпляти_поля() {
   document.querySelectorAll('[data-поле]').forEach(е => е.onclick = () => {
-    location.href = '/?господарство=' + encodeURIComponent(Е.обране.ключ) +
+    // Картка поля за макетом ще не зроблена; поки веде в робоче місце,
+    // яке і є карткою поля з картою, шарами, аналізами і бюджетом.
+    location.href = '/робоче?господарство=' + encodeURIComponent(Е.обране.ключ) +
                     '&поле=' + encodeURIComponent(е.dataset.поле);
   });
 }
