@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="/web/знак.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FieldFactor · Аналітика · Звіт</title>
+<link rel="stylesheet" href="/web/звіт.css">
+</head>
+<!-- Виконавча поверхня звіту. Робоче місце не чіпається: воно лишається
+     операційним інструментом на /робоче, а це — шар над ним, для власника,
+     керівника і захисту звіту вголос. Розмітка порожня навмисно: усе
+     малює звіт.js із даних, і жодного числа в цьому файлі немає. -->
+<body class="звіт">
+
+<header class="продукт">
+  <div class="шапка-ряд">
+    <img class="знак" src="/web/логотип.png" alt="">
+    <span class="марка">Field<i>Factor</i></span>
+  </div>
+  <span class="шлях" id="шлях">Аналітика · <b>Звіт</b></span>
+  <span class="право">
+    <span class="лічильник" id="лічильник"></span>
+    <button class="кн" onclick="location.href='/'">Робочий простір</button>
+    <button class="кн головна" id="кн-показ">Режим презентації</button>
+  </span>
+</header>
+
+<nav class="рейка" id="рейка"></nav>
+<div class="смуга-показу"><i style="width:12%"></i></div>
+
+<main class="екран" id="екран"></main>
+
+<footer class="підвал">
+  <span><b>Метод:</b> <span class="мітка" id="редакція"></span></span>
+  <span><b>Дані:</b> <span class="мітка" id="зріз"></span></span>
+  <span><b>Джерела:</b> <span class="мітка" id="бракує"></span></span>
+  <span style="margin-left:auto">← → екрани · F показ · Esc вихід</span>
+</footer>
+
+<!-- Шухляда доказу. Відкривається поверх екрана і закривається назад, щоб
+     у режимі презентації не губилась позиція показу. -->
+<aside class="доказ-шухляда" id="шухляда">
+  <header>
+    <div>
+      <h3 id="доказ-назва">Доказ</h3>
+      <p id="доказ-під"></p>
+    </div>
+    <button class="кн" id="доказ-закрити" style="margin-left:auto">Закрити</button>
+  </header>
+  <div class="тіло" id="доказ-тіло"></div>
+</aside>
+<div class="затемнення" id="затемнення"></div>
+
+<script src="/web/звіт.js"></script>
+</body>
+</html>

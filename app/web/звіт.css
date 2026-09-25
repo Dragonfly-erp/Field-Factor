@@ -1,0 +1,401 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   FieldFactor Analytics · Звіт — виконавча поверхня
+   Візуальний напрям прийнято Власником 25.09.2026 (промт VISUAL V1 і
+   доповнення про архітектуру).
+
+   Чим це НЕ є: не дашборд для щоденного нагляду і не друга версія
+   робочого місця. Робоче місце лишається густим — там працюють.
+   Тут показують і захищають звіт уголос, тому правила протилежні:
+
+   1. ОДИН ЕКРАН — ОДНЕ ПИТАННЯ. Одна теза, до п'яти чисел, одна-три
+      сильні візуальні структури. Стіна тексту заборонена.
+   2. ПОВІТРЯ ВАЖЛИВІШЕ ЗА ЩІЛЬНІСТЬ. Те, що не влазить в один екран,
+      не викидається — воно йде в «Дослідити», а не дрібнішає тут.
+   3. БІЛЯ КОЖНОГО ЧИСЛА — СЛОВО ПРО ПОХОДЖЕННЯ. Виміряно · за правилом ·
+      модель · невідомо. Колір значення не несе: стан завжди написаний
+      словом, бо на проєкторі колір бреше.
+
+   Токени --ff-* навмисно окремі від токенів робочого місця (стиль.css):
+   поверхня виконавча, тепліша, і колись її візьме решта продукту. Поки
+   не взяла — робоче місце не чіпаємо.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root{
+  /* поверхні: тепла слонова кістка, не біле і не зелене */
+  --ff-bg:            #F6F3EA;
+  --ff-surface:       #FFFDFC;
+  --ff-surface-sage:  #EDF2E7;
+  --ff-sidebar-sage:  #E7EDD9;
+
+  --ff-text:          #17231A;
+  --ff-text-muted:    #617064;
+  --ff-border:        #D8DDCE;
+
+  /* зелень бренду й зелень карти — РІЗНІ поняття. Ця — бренд і «стабільно»;
+     шкала карти живе своєю палітрою і сюди не залазить. */
+  --ff-forest:        #355A31;
+  --ff-forest-deep:   #294629;
+
+  --ff-bronze:        #9C7628;   /* обране · дія · погодження */
+  --ff-amber:         #D5A13B;   /* увага · гіпотеза */
+  --ff-red:           #C75547;   /* проблема */
+  --ff-blue:          #4E82AE;   /* модель · оцінка */
+
+  --ff-bronze-soft:   rgba(156,118,40,.12);
+  --ff-forest-soft:   rgba(53,90,49,.10);
+  --ff-amber-soft:    rgba(213,161,59,.15);
+  --ff-red-soft:      rgba(199,85,71,.12);
+  --ff-blue-soft:     rgba(78,130,174,.12);
+
+  /* Шрифт продукту, не новий бренд-шрифт: зовнішньої залежності заради
+     схожості з макетом не заводимо. */
+  --ff-шрифт: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --ff-числа: "Cascadia Mono", Consolas, "SF Mono", monospace;
+
+  --ff-радіус: 8px;
+  --ff-радіус-дрібний: 5px;
+  --ff-рамка: 1px solid var(--ff-border);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body.звіт{
+  margin:0;background:var(--ff-bg);color:var(--ff-text);
+  font-family:var(--ff-шрифт);font-size:14px;line-height:1.45;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.ч{font-family:var(--ff-числа);font-variant-numeric:tabular-nums}
+
+/* ── чрома продукту ─────────────────────────────────────────────────────
+   Звіт лишається частиною FieldFactor, а не окремою презентацією: зверху
+   марка, господарство і сезон. У режимі презентації чрома ховається. */
+.продукт{
+  flex:none;display:flex;align-items:center;gap:14px;
+  padding:8px 20px;background:var(--ff-surface);border-bottom:var(--ff-рамка);
+}
+.продукт .шапка-ряд{display:flex;align-items:center;gap:9px}
+.продукт .знак{width:24px;height:24px;display:block}
+.продукт .марка{font-size:14.5px;font-weight:600;letter-spacing:-.01em}
+.продукт .марка i{font-style:normal;color:var(--ff-bronze)}
+.продукт .шлях{font-size:12.5px;color:var(--ff-text-muted)}
+.продукт .шлях b{color:var(--ff-text);font-weight:600}
+.продукт .право{margin-left:auto;display:flex;align-items:center;gap:8px}
+.кн{
+  border:var(--ff-рамка);background:var(--ff-surface);color:var(--ff-text);
+  border-radius:var(--ff-радіус-дрібний);padding:5px 11px;font:inherit;
+  font-size:12.5px;cursor:pointer;
+}
+.кн:hover{border-color:var(--ff-bronze);color:var(--ff-bronze)}
+.кн.головна{background:var(--ff-bronze);border-color:var(--ff-bronze);color:#fff}
+.кн.головна:hover{background:var(--ff-forest);border-color:var(--ff-forest);color:#fff}
+
+/* ── рейка розділів ─────────────────────────────────────────────────────
+   Один перелік на всі екрани: малюється з конфігурації, не руками на
+   кожній сторінці. Саме через ручне дублювання в макетах розʼїхались
+   назви розділів. */
+.рейка{
+  flex:none;display:flex;align-items:stretch;gap:2px;
+  padding:0 20px;background:var(--ff-surface);border-bottom:var(--ff-рамка);
+  overflow-x:auto;scrollbar-width:none;
+}
+.рейка::-webkit-scrollbar{display:none}
+.рейка a{
+  display:flex;align-items:center;gap:7px;white-space:nowrap;
+  padding:9px 11px;border-bottom:2px solid transparent;cursor:pointer;
+  color:var(--ff-text-muted);font-size:12.5px;text-decoration:none;
+}
+.рейка a span.н{
+  font-family:var(--ff-числа);font-size:10.5px;padding:1px 5px;border-radius:3px;
+  background:var(--ff-surface-sage);color:var(--ff-text-muted);
+}
+.рейка a:hover{color:var(--ff-text)}
+.рейка a.є{color:var(--ff-forest-deep);font-weight:600;border-bottom-color:var(--ff-bronze)}
+.рейка a.є span.н{background:var(--ff-forest);color:#fff}
+.рейка .додаток{margin-left:auto;display:flex;align-items:center;gap:12px}
+.у-показі{display:none;padding-right:4px}
+body.показ .у-показі{display:flex}
+
+/* ── екран ──────────────────────────────────────────────────────────────
+   Рядки сітки: заголовок · покриття · числа · основне · низ. Основне
+   тягнеться, решта — по вмісту. Так екран лишається одним екраном і на
+   ноутбуці, і на проєкторі. */
+/* Колонка, а не сітка з названими рядками: екрани мають різний набір
+   блоків (де немає числової смуги — там її немає), і позиційна сітка
+   щоразу віддавала гнучкий рядок не тому блоку. */
+.екран{
+  flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;
+  padding:14px 20px 12px;overflow:hidden;
+}
+.заголовок{display:flex;align-items:flex-start;gap:14px;flex:none}
+.заголовок .номер{
+  font-family:var(--ff-числа);font-size:12px;font-weight:600;
+  background:var(--ff-forest);color:#fff;border-radius:var(--ff-радіус-дрібний);
+  padding:4px 8px;margin-top:3px;flex:none;
+}
+.заголовок .питання{
+  font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ff-bronze);font-weight:600;margin-bottom:2px;
+}
+.заголовок h1{margin:0;font-size:25px;font-weight:650;letter-spacing:-.02em;line-height:1.15}
+.заголовок .теза{margin:4px 0 0;font-size:13.5px;color:var(--ff-text-muted);max-width:80ch}
+.заголовок .право{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+
+/* смужка глибини: на скількох полях це правда */
+.покриття{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:none}
+.покриття .шматок{
+  display:inline-flex;align-items:center;gap:7px;
+  border:var(--ff-рамка);border-radius:20px;padding:3px 11px;
+  background:var(--ff-surface);font-size:11.5px;color:var(--ff-text-muted);
+}
+.покриття .шматок b{
+  font-family:var(--ff-числа);font-size:11.5px;color:var(--ff-text);font-weight:600;
+}
+.покриття .шматок.головний{border-color:var(--ff-forest);background:var(--ff-forest-soft)}
+
+/* числа вгорі: до п'яти, не більше */
+.числа{display:grid;gap:1px;flex:none;background:var(--ff-border);
+  border:var(--ff-рамка);border-radius:var(--ff-радіус);overflow:hidden}
+.числа.n2{grid-template-columns:repeat(2,1fr)}
+.числа.n3{grid-template-columns:repeat(3,1fr)}
+.числа.n4{grid-template-columns:repeat(4,1fr)}
+.числа.n5{grid-template-columns:repeat(5,1fr)}
+.кпі{background:var(--ff-surface);padding:10px 14px;min-width:0}
+.кпі b{
+  display:block;font-family:var(--ff-числа);font-size:26px;font-weight:600;
+  line-height:1.1;letter-spacing:-.02em;
+}
+.кпі.головне b{color:var(--ff-bronze)}
+.кпі > span{display:block;margin-top:3px;font-size:11.5px;color:var(--ff-text-muted);line-height:1.3}
+.кпі .доказ{margin-top:5px}
+.кпі.порожнє b{color:var(--ff-text-muted);font-size:19px}
+
+/* основне поле: головна візуалізація + вузька колонка читання */
+.основне{display:grid;gap:12px;flex:1;min-height:0}
+.основне.з_колонкою{grid-template-columns:minmax(0,1fr) 300px}
+.основне.вдвох{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.панель{
+  background:var(--ff-surface);border:var(--ff-рамка);border-radius:var(--ff-радіус);
+  padding:12px 14px;display:flex;flex-direction:column;min-height:0;min-width:0;
+}
+.панель h2{
+  margin:0 0 9px;font-size:10px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--ff-text-muted);font-weight:600;display:flex;align-items:baseline;gap:8px;
+}
+.панель h2 em{font-style:normal;letter-spacing:0;text-transform:none;font-weight:400;font-size:11px}
+.панель .вміст{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.панель.тиха{background:var(--ff-surface-sage)}
+
+/* колонка читання: пронумеровані думки, не абзаци */
+.думки{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.думки li{display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:12.5px;line-height:1.4}
+.думки li i{
+  font-style:normal;font-family:var(--ff-числа);font-size:11px;font-weight:600;
+  color:var(--ff-forest);background:var(--ff-forest-soft);border-radius:4px;
+  height:19px;display:flex;align-items:center;justify-content:center;
+}
+.думки li b{display:block;font-weight:600}
+.думки li span{color:var(--ff-text-muted)}
+
+/* низ екрана: три висновки або таблиця рішень */
+.низ{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);flex:none}
+.висновок{
+  background:var(--ff-surface);border:var(--ff-рамка);border-left:3px solid var(--ff-forest);
+  border-radius:var(--ff-радіус-дрібний);padding:9px 13px;
+}
+.висновок.увага{border-left-color:var(--ff-amber)}
+.висновок.стоп{border-left-color:var(--ff-red)}
+.висновок.модель{border-left-color:var(--ff-blue)}
+.висновок b{display:block;font-size:12.5px;margin-bottom:2px}
+.висновок span{font-size:11.5px;color:var(--ff-text-muted);line-height:1.4}
+
+/* ── слово про походження ───────────────────────────────────────────────
+   Колір тут — підказка, а не носій змісту: стан завжди написаний. */
+.доказ{
+  display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:3px;
+  border:1px solid transparent;white-space:nowrap;
+}
+.доказ::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.доказ.виміряно{color:var(--ff-forest);background:var(--ff-forest-soft);border-color:rgba(53,90,49,.25)}
+.доказ.правило{color:var(--ff-bronze);background:var(--ff-bronze-soft);border-color:rgba(156,118,40,.25)}
+.доказ.модель{color:var(--ff-blue);background:var(--ff-blue-soft);border-color:rgba(78,130,174,.28)}
+.доказ.заявлено{color:#8A6718;background:var(--ff-amber-soft);border-color:rgba(213,161,59,.35)}
+.доказ.перевірити{color:var(--ff-amber);background:var(--ff-amber-soft);border-color:rgba(213,161,59,.35)}
+.доказ.невідомо{color:var(--ff-text-muted);background:var(--ff-surface-sage);border-color:var(--ff-border)}
+
+/* пігулка стану дії */
+.стан{
+  display:inline-flex;align-items:center;font-size:11px;font-weight:600;
+  padding:2px 8px;border-radius:11px;white-space:nowrap;
+}
+.стан.лікуємо{background:var(--ff-red-soft);color:var(--ff-red)}
+.стан.тримаємо{background:var(--ff-forest-soft);color:var(--ff-forest)}
+.стан.спостерігаємо{background:var(--ff-blue-soft);color:var(--ff-blue)}
+.стан.адаптуємось{background:var(--ff-amber-soft);color:#8A6718}
+.стан.порожній{background:var(--ff-surface-sage);color:var(--ff-text-muted)}
+
+/* стрічка логіки: факт → модель → сценарій. Видно, де кінчається виміряне
+   і починається припущення — це головне на екрані економіки. */
+.стрічка{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:none}
+.стрічка .крок{display:flex;align-items:center;gap:10px;padding:8px 13px;
+  border:var(--ff-рамка);border-radius:var(--ff-радіус);background:var(--ff-surface)}
+.стрічка .крок b{font-family:var(--ff-числа);font-size:13px;width:24px;height:24px;
+  display:flex;align-items:center;justify-content:center;border-radius:50%;
+  background:var(--ff-forest);color:#fff;flex:none}
+.стрічка .крок span{display:flex;flex-direction:column;font-size:13px;font-weight:600}
+.стрічка .крок em{font-style:normal;font-weight:400;font-size:11.5px;color:var(--ff-text-muted)}
+.стрічка .крок.чекає{border-style:dashed;border-color:var(--ff-bronze);background:var(--ff-bronze-soft)}
+.стрічка .крок.чекає b{background:var(--ff-bronze)}
+
+/* ── таблиця ────────────────────────────────────────────────────────────*/
+table.реєстр{width:100%;border-collapse:collapse;font-size:12px}
+table.реєстр th{
+  position:sticky;top:0;background:var(--ff-surface);z-index:1;
+  text-align:left;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ff-text-muted);font-weight:600;padding:6px 9px;
+  border-bottom:var(--ff-рамка);
+}
+table.реєстр td{padding:5px 9px;border-bottom:1px solid rgba(216,221,206,.55);vertical-align:top}
+table.реєстр tr:last-child td{border-bottom:none}
+table.реєстр td.ч{font-family:var(--ff-числа);text-align:right;font-variant-numeric:tabular-nums}
+table.реєстр tr:hover td{background:var(--ff-surface-sage)}
+table.реєстр td .тихо{color:var(--ff-text-muted)}
+.заповнити{color:var(--ff-bronze);font-weight:600;border-bottom:1px dashed var(--ff-bronze);cursor:help}
+
+/* ── гістограма й матриця ───────────────────────────────────────────────*/
+.гістограма{display:flex;align-items:stretch;gap:2px;flex:1;min-height:150px;padding-top:14px}
+.гістограма .стовпчик{flex:1;display:flex;flex-direction:column;justify-content:flex-end;
+  align-items:center;gap:3px;min-width:0}
+.гістограма .стовпчик i{
+  width:100%;border-radius:2px 2px 0 0;background:var(--ff-forest);display:block;
+}
+.гістограма .стовпчик.низ i{background:var(--ff-red)}
+.гістограма .стовпчик.сер i{background:var(--ff-amber)}
+.гістограма .стовпчик small{font-family:var(--ff-числа);font-size:9px;color:var(--ff-text-muted)}
+.вісь{display:flex;justify-content:space-between;font-family:var(--ff-числа);
+  font-size:10px;color:var(--ff-text-muted);margin-top:5px;border-top:var(--ff-рамка);padding-top:4px}
+
+.матриця{display:grid;grid-template-columns:auto repeat(3,1fr);gap:1px;background:var(--ff-border);
+  border:var(--ff-рамка);border-radius:var(--ff-радіус-дрібний);overflow:hidden}
+.матриця .шапка,.матриця .бік{background:var(--ff-surface-sage);padding:6px 9px;
+  font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ff-text-muted);
+  display:flex;align-items:center}
+.матриця .бік{writing-mode:horizontal-tb;justify-content:flex-end;text-align:right}
+.матриця .клітина{background:var(--ff-surface);padding:9px;display:flex;flex-direction:column;gap:2px}
+.матриця .клітина b{font-family:var(--ff-числа);font-size:19px;font-weight:600;line-height:1}
+.матриця .клітина span{font-size:10.5px;color:var(--ff-text-muted)}
+.матриця .клітина.порожня b{color:var(--ff-text-muted)}
+.матриця .клітина.увага{background:var(--ff-red-soft)}
+.матриця .клітина.добре{background:var(--ff-forest-soft)}
+
+/* смуга-прилад: значення проти середнього */
+.прилад{display:grid;grid-template-columns:155px 1fr 62px;gap:9px;align-items:center;font-size:12px;
+  padding:3px 0}
+.прилад .жолоб{height:9px;background:var(--ff-surface-sage);border-radius:5px;position:relative;
+  border:1px solid rgba(216,221,206,.8)}
+.прилад .жолоб i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--ff-forest)}
+.прилад .жолоб i.низ{background:var(--ff-red)}
+.прилад .жолоб i.сер{background:var(--ff-amber)}
+.прилад .жолоб u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ff-text)}
+.прилад .число{font-family:var(--ff-числа);text-align:right;font-size:12px}
+
+/* ── карта як доказ ─────────────────────────────────────────────────────*/
+.карти{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;min-height:0}
+.карта{background:var(--ff-surface);border:var(--ff-рамка);border-radius:var(--ff-радіус);
+  overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
+.карта:hover{border-color:var(--ff-bronze)}
+.карта .полотно{aspect-ratio:4/3;background:var(--ff-surface-sage);display:flex;
+  align-items:center;justify-content:center;overflow:hidden}
+.карта .полотно img{width:100%;height:100%;object-fit:cover;display:block}
+.карта .полотно.чекає{
+  border-bottom:var(--ff-рамка);color:var(--ff-text-muted);font-size:11px;text-align:center;
+  padding:10px;background:repeating-linear-gradient(45deg,var(--ff-surface-sage),
+    var(--ff-surface-sage) 9px,var(--ff-surface) 9px,var(--ff-surface) 18px);
+}
+.карта .підпис{padding:7px 10px;display:flex;flex-direction:column;gap:2px}
+.карта .підпис b{font-size:12.5px}
+.карта .підпис span{font-size:11px;color:var(--ff-text-muted);font-family:var(--ff-числа)}
+
+/* ── гачок доказу ───────────────────────────────────────────────────────
+   Це не «детальніше». Це адреса: скільки полів, за які роки, і куди
+   натиснути, щоб побачити те саме глибше. */
+.гачок{
+  display:inline-flex;align-items:center;gap:7px;border:1px dashed var(--ff-bronze);
+  background:var(--ff-bronze-soft);color:var(--ff-bronze);border-radius:20px;
+  padding:4px 12px;font-size:11.5px;font-weight:600;cursor:pointer;
+}
+.гачок:hover{background:var(--ff-bronze);color:#fff;border-style:solid}
+.гачок::after{content:"→";font-weight:400}
+
+/* бічна шухляда доказу: відкривається поверх, не збиває позицію показу */
+.доказ-шухляда{
+  position:fixed;inset:0 0 0 auto;width:min(460px,92vw);background:var(--ff-surface);
+  border-left:var(--ff-рамка);box-shadow:-14px 0 40px rgba(23,35,26,.13);
+  transform:translateX(100%);transition:transform .18s ease;z-index:40;
+  display:flex;flex-direction:column;
+}
+.доказ-шухляда.відкрита{transform:none}
+.доказ-шухляда header{padding:13px 16px;border-bottom:var(--ff-рамка);display:flex;
+  align-items:flex-start;gap:10px}
+.доказ-шухляда header h3{margin:0;font-size:15px;font-weight:650}
+.доказ-шухляда header p{margin:3px 0 0;font-size:12px;color:var(--ff-text-muted)}
+.доказ-шухляда .тіло{padding:14px 16px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.доказ-шухляда .блок h4{margin:0 0 6px;font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ff-text-muted)}
+.доказ-шухляда .блок p{margin:0;font-size:12.5px;line-height:1.45}
+.доказ-шухляда .артефакт{display:flex;flex-direction:column;gap:2px;padding:8px 10px;
+  border:var(--ff-рамка);border-radius:var(--ff-радіус-дрібний);background:var(--ff-bg);
+  font-size:12px;text-decoration:none;color:inherit}
+.доказ-шухляда .артефакт:hover{border-color:var(--ff-bronze)}
+.доказ-шухляда .артефакт b{font-size:12.5px}
+.доказ-шухляда .артефакт span{color:var(--ff-text-muted);font-size:11.5px}
+.доказ-шухляда .артефакт em{font-style:normal;font-family:var(--ff-числа);font-size:10.5px;
+  color:var(--ff-bronze)}
+.затемнення{position:fixed;inset:0;background:rgba(23,35,26,.22);z-index:39;display:none}
+.затемнення.є{display:block}
+
+/* ── підвал: звідки все це ──────────────────────────────────────────────*/
+.підвал{
+  flex:none;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:6px 20px;border-top:var(--ff-рамка);background:var(--ff-surface);
+  font-size:10.5px;color:var(--ff-text-muted);
+}
+.підвал b{font-weight:600;color:var(--ff-text-muted)}
+.підвал .мітка{font-family:var(--ff-числа)}
+
+/* ── порожній стан ──────────────────────────────────────────────────────
+   Порожнє показується прочерком і словом, ніколи нулем і ніколи
+   вигаданим числом. */
+.порожньо{
+  border:1px dashed var(--ff-border);border-radius:var(--ff-радіус);
+  background:var(--ff-surface);padding:16px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:5px;text-align:center;height:100%;
+  color:var(--ff-text-muted);font-size:12.5px;
+}
+.порожньо b{font-size:13px;color:var(--ff-text)}
+.порожньо .риска{font-family:var(--ff-числа);font-size:24px;color:var(--ff-border)}
+
+/* ── режим презентації ──────────────────────────────────────────────────
+   Чрома продукту зникає, екран лишається той самий. Позиція показу не
+   губиться: шухляда доказу відкривається поверх і закривається назад. */
+body.показ .продукт{display:none}
+body.показ .рейка{padding:0 26px;background:transparent;border-bottom-color:transparent}
+body.показ .рейка a{padding:7px 9px;font-size:11.5px}
+body.показ .екран{padding:16px 26px 12px}
+body.показ .заголовок h1{font-size:29px}
+body.показ .кпі b{font-size:30px}
+body.показ .підвал{padding:6px 26px}
+.лічильник{font-family:var(--ff-числа);font-size:12px;color:var(--ff-text-muted);
+  display:flex;align-items:center;gap:7px}
+.лічильник b{color:var(--ff-forest-deep)}
+.смуга-показу{flex:none;height:3px;background:var(--ff-surface-sage);display:none}
+body.показ .смуга-показу{display:block}
+.смуга-показу i{display:block;height:100%;background:var(--ff-bronze);transition:width .18s}
+
+/* ── вузькі екрани: не ціль ітерації, але не ламаємось ──────────────────*/
+@media (max-width:1180px){
+  .основне.з_колонкою,.основне.вдвох{grid-template-columns:1fr}
+  .карти{grid-template-columns:repeat(2,1fr)}
+  .низ{grid-template-columns:1fr}
+  .екран{overflow:auto}
+}
