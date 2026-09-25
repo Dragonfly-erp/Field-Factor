@@ -72,6 +72,19 @@ def _відс(x):
     return "%d %%" % round(x * 100)
 
 
+def _сезонів(n):
+    """«1 сезон · 3 сезони · 6 сезонів». Число підставляє той, хто кличе.
+
+    Доти на кожній картці з журналом стояло «DMI 6 сезони поспіль».
+    Дрібниця, але це те перше, за що око чіпляється у клієнта.
+    """
+    n = abs(int(n))
+    if 11 <= n % 100 <= 14:
+        return "сезонів"
+    останнє = n % 10
+    return "сезон" if останнє == 1 else ("сезони" if 2 <= останнє <= 4 else "сезонів")
+
+
 def _профіль(поле):
     ґрунт = поле["radar_A"]["buffer"].get("score") is not None
     журнал = поле["radar_B"]["protection"].get("score") is not None
@@ -129,11 +142,22 @@ def _концентрат(поле, профіль):
             як.append("у важкий рік %s%s %%" % ("+" if р["value"] >= 0 else "", _число(р["value"], 0)))
     else:
         як.append(поле["core_A"].get("status") or "історії замало")
+    # Два ряди — два різні питання, і в концентраті вони теж розведені.
+    # «Схильне проти господарства» і «схильне проти власного рівня» — не
+    # одне й те саме: на 41 парі з 68 вердикти різні. Одне слово на два
+    # питання дає читачеві впевненість, якої в даних немає.
+    власний = {a["crop"]: a for a in (h.get("affinity_vs_own_level") or [])}
     for a in h.get("affinity_line") or []:
-        if a.get("status") in ("схильне", "несхильне") and a.get("delta_pct") is not None:
-            як.append("%s: поле %s, %s%s %%" % (a["crop"].lower(), a["status"],
-                                               "+" if a["delta_pct"] >= 0 else "−",
-                                               _число(abs(a["delta_pct"]), 1)))
+        if a.get("status") not in ("схильне", "несхильне") or a.get("delta_pct") is None:
+            continue
+        рядок = "%s: проти господарства %s%s %%" % (
+            a["crop"].lower(), "+" if a["delta_pct"] >= 0 else "−",
+            _число(abs(a["delta_pct"]), 1))
+        в = власний.get(a["crop"])
+        if в and в.get("delta_pct") is not None:
+            рядок += ", проти власного рівня %s%s %%" % (
+                "+" if в["delta_pct"] >= 0 else "−", _число(abs(в["delta_pct"]), 1))
+        як.append(рядок)
     # 3 · де його межі
     межі = []
     if ґрунт:
@@ -150,7 +174,8 @@ def _концентрат(поле, профіль):
     if B["protection"].get("score") is not None:
         for м, r in (B["protection"]["atoms"].get("runs") or {}).items():
             if (r.get("longest_run") or 0) >= (r.get("threshold") or 3):
-                межі.append("%s %d сезони поспіль" % (м, r["longest_run"]))
+                межі.append("%s %d %s поспіль" % (м, r["longest_run"],
+                                            _сезонів(r["longest_run"])))
     if not межі:
         межі.append("без агрохімії й журналу межі не видно")
     # 4 · що потребує уваги — поки з компаса як є; крок 5 замінить на дії
