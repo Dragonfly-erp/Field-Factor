@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FieldFactor · робочий простір</title>
+<link rel="icon" href="/web/знак.png">
+<link rel="stylesheet" href="/web/стиль.css">
+<style>
+/* Каркас за рішенням Власника 24.09.2026 (docs/РІШЕННЯ_ЕКРАНИ_2026-09-24.md)
+   і прототипом docs/екрани_2026-09-24/прототип.html.
+
+   Композиція, а не косметика: вхід — ГОСПОДАРСТВА; усередині господарства —
+   робочий простір із пунктами Огляд · Поля · Дані · Роботи · Аналітика ·
+   Випуск; перемикач господарства внизу сайдбара; роль — зріз того самого
+   меню, а не окремий застосунок.
+
+   Власних кольорів тут немає: усе з токенів стиль.css. */
+body{display:flex;height:100vh;overflow:hidden}
+
+/* ── сайдбар ─────────────────────────────────────────────────────────── */
+.бік{width:236px;flex:none;background:var(--смуга);border-right:1px solid var(--лінія);
+ display:flex;flex-direction:column}
+.бік .марка{display:flex;align-items:center;gap:9px;padding:11px 13px;
+ border-bottom:1px solid var(--лінія)}
+.бік .марка img{width:26px;height:26px}
+.бік .марка b{font-size:15px;letter-spacing:-.01em}
+.бік .марка b i{font-style:normal;color:var(--акцент)}
+.нав{flex:1;overflow-y:auto;padding:8px 0}
+.гр{padding:11px 13px 5px;font:600 9.5px var(--шрифт);letter-spacing:.13em;
+ text-transform:uppercase;color:var(--тихий)}
+.гр.простір{color:var(--акцент)}
+.п{display:flex;align-items:center;gap:8px;padding:6px 13px;cursor:pointer;
+ font-size:13.5px;color:var(--текст);border-left:2px solid transparent}
+.п:hover{background:var(--картка2)}
+.п.є{background:var(--акцент-світлий);border-left-color:var(--акцент);
+ color:var(--акцент-темний);font-weight:600}
+.п .лічба{margin-left:auto;font:11.5px var(--числа);color:var(--тихий)}
+.п.є .лічба{color:var(--акцент-темний)}
+.роздільник{height:1px;background:var(--лінія);margin:8px 13px}
+.шапка-простору{padding:3px 13px 7px}
+.шапка-простору b{font-size:13.5px;display:block}
+.шапка-простору span{font-size:11px;color:var(--тихий)}
+.низ{border-top:1px solid var(--лінія);padding:9px 13px}
+.перемикач{width:100%;text-align:left;background:var(--картка);
+ border:1px solid var(--лінія);border-radius:var(--радіус-дрібний);
+ padding:6px 9px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.перемикач small{display:block;font-size:9.5px;letter-spacing:.12em;
+ text-transform:uppercase;color:var(--тихий)}
+.перемикач b{font-size:13px}
+.перемикач .стріл{margin-left:auto;color:var(--тихий)}
+.роль{display:flex;align-items:center;gap:8px;margin-top:9px}
+.роль .знак{width:23px;height:23px;border-radius:50%;background:var(--акцент);
+ color:var(--на-акценті);display:flex;align-items:center;justify-content:center;
+ font:600 11px var(--шрифт);flex:none}
+.роль b{font-size:12.5px;display:block}
+.роль span{font-size:10.5px;color:var(--тихий)}
+
+/* ── робоча частина ──────────────────────────────────────────────────── */
+.поле-екрана{flex:1;overflow-y:auto;background:var(--тло)}
+.верх{background:var(--картка);border-bottom:1px solid var(--лінія);
+ padding:13px 22px;display:flex;align-items:baseline;gap:14px;position:sticky;top:0;z-index:5}
+.верх h1{margin:0;font-size:19px;font-weight:650;letter-spacing:-.015em}
+.верх .під{font-size:12.5px;color:var(--тихий)}
+.верх .права{margin-left:auto;display:flex;gap:8px}
+.кн{border:1px solid var(--лінія);background:var(--картка);border-radius:var(--радіус-дрібний);
+ padding:5px 11px;font-size:12.5px;cursor:pointer;color:var(--текст)}
+.кн.головна{background:var(--акцент);border-color:var(--акцент);color:var(--на-акценті)}
+.тіло{padding:18px 22px 60px}
+.смужка{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+ gap:1px;background:var(--лінія);border:1px solid var(--лінія);
+ border-radius:var(--радіус);overflow:hidden;margin-bottom:18px}
+.кпі{background:var(--картка);padding:12px 14px}
+.кпі b{font:650 21px var(--числа);display:block;line-height:1.2}
+.кпі span{font-size:11.5px;color:var(--тихий)}
+h2.розділ{font:600 10px var(--шрифт);letter-spacing:.13em;text-transform:uppercase;
+ color:var(--тихий);margin:22px 0 9px}
+.сітка{display:grid;gap:11px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.картка{background:var(--картка);border:1px solid var(--лінія);
+ border-radius:var(--радіус);padding:13px 15px;cursor:pointer}
+.картка:hover{border-color:var(--акцент)}
+.картка h3{margin:0 0 3px;font-size:14.5px;font-weight:650}
+.картка .мета{font:11.5px var(--числа);color:var(--тихий)}
+.картка p{margin:7px 0 0;font-size:12.5px;color:var(--тихий);line-height:1.45}
+table.список{width:100%;border-collapse:collapse;font-size:13px;
+ background:var(--картка);border:1px solid var(--лінія);border-radius:var(--радіус)}
+table.список th{text-align:left;font:600 9.5px var(--шрифт);letter-spacing:.1em;
+ text-transform:uppercase;color:var(--тихий);padding:9px 12px;
+ border-bottom:1px solid var(--лінія)}
+table.список td{padding:7px 12px;border-bottom:1px solid var(--лінія-тиха)}
+table.список tr:last-child td{border-bottom:none}
+table.список tr:hover td{background:var(--картка2);cursor:pointer}
+table.список td.ч{font-family:var(--числа);text-align:right}
+.мітка{display:inline-block;font:600 10px var(--шрифт);padding:1px 7px;
+ border-radius:3px;background:var(--акцент-світлий);color:var(--акцент-темний)}
+.мітка.тиха{background:var(--картка2);color:var(--тихий)}
+.порожньо{color:var(--тихий);font-size:13px;padding:22px;text-align:center;
+ background:var(--картка);border:1px dashed var(--лінія);border-radius:var(--радіус)}
+.чому{margin-top:13px;padding:11px 13px;border-left:2px solid var(--акцент);
+ background:var(--акцент-світлий);border-radius:0 var(--радіус-дрібний) var(--радіус-дрібний) 0;
+ font-size:12.5px;color:var(--текст);line-height:1.5;max-width:74ch}
+dialog.вибір{border:1px solid var(--лінія);border-radius:var(--радіус);
+ background:var(--картка);color:var(--текст);padding:0;min-width:320px}
+dialog.вибір::backdrop{background:rgba(34,51,26,.34)}
+dialog.вибір h3{margin:0;padding:12px 15px;border-bottom:1px solid var(--лінія);font-size:14px}
+dialog.вибір .рядок{padding:9px 15px;cursor:pointer;font-size:13.5px;
+ display:flex;align-items:center;gap:9px}
+dialog.вибір .рядок:hover{background:var(--картка2)}
+dialog.вибір .рядок .лічба{margin-left:auto;font:11.5px var(--числа);color:var(--тихий)}
+</style>
+</head>
+<body>
+
+<aside class="бік">
+  <div class="марка">
+    <img src="/web/логотип.png" alt="">
+    <b>Field<i>Factor</i></b>
+  </div>
+  <nav class="нав" id="нав"></nav>
+  <div class="низ">
+    <button class="перемикач" id="перемикач">
+      <span>
+        <small>господарство</small>
+        <b id="назва-господарства">—</b>
+      </span>
+      <span class="стріл">▾</span>
+    </button>
+    <div class="роль">
+      <span class="знак">К</span>
+      <span>
+        <b>Консультант</b>
+        <span>бачить усі господарства</span>
+      </span>
+    </div>
+  </div>
+</aside>
+
+<main class="поле-екрана">
+  <div class="верх">
+    <h1 id="заголовок">Господарства</h1>
+    <span class="під" id="підзаголовок"></span>
+    <span class="права" id="дії-верху"></span>
+  </div>
+  <div class="тіло" id="тіло"></div>
+</main>
+
+<dialog class="вибір" id="діалог">
+  <h3>Обрати господарство</h3>
+  <div id="діалог-список"></div>
+</dialog>
+
+<script>
+'use strict';
+/* Дані живі: /api/картотека. Порожнє господарство лишається порожнім і так і
+   пишеться — вигаданих чисел на екрані немає. */
+const Е = {господарства: [], обране: null, екран: 'господарства'};
+
+/* Площа має ТРИ різні стани, і змішувати їх не можна:
+   виміряна з контуру · заявлена з майстер-таблиці · немає взагалі.
+   Показати заявлену як виміряну означало б вигадати гектари; показати
+   нуль означало б стерти те, що господарство назвало. */
+const га_виміряна = п => Number(п['площа_га']) || 0;
+const га_заявлена = п => (га_виміряна(п) ? 0 : Number(п['площа_заявлена_га']) || 0);
+const га = п => га_виміряна(п) || га_заявлена(п);
+const площа = г => г.поля.reduce((с, п) => с + га(п), 0);
+const ч = n => Math.round(n || 0).toLocaleString('uk-UA');
+
+function розклад_площі(поля) {
+  return {
+    виміряних: поля.filter(п => га_виміряна(п)).length,
+    заявлених: поля.filter(п => га_заявлена(п)).length,
+    без_площі: поля.filter(п => !га(п)).length,
+    га_виміряно: поля.reduce((с, п) => с + га_виміряна(п), 0),
+    га_заявлено: поля.reduce((с, п) => с + га_заявлена(п), 0),
+  };
+}
+
+function підпис_площі(поля) {
+  const р = розклад_площі(поля);
+  const ч_ = [];
+  if (р.га_виміряно) ч_.push(ч(р.га_виміряно) + ' га з контуру');
+  if (р.га_заявлено) ч_.push(ч(р.га_заявлено) + ' га заявлено');
+  if (!ч_.length) return 'площі немає';
+  if (р.без_площі) ч_.push(р.без_площі + ' полів без площі');
+  return ч_.join(' · ');
+}
+
+const РОБОТИ = [
+  ['Нормалізація', '/нормалізація', 'звести межі, назви і роки до одного вигляду'],
+  ['Зонування', '/карта', 'поділити поле на зони за врожаєм, рельєфом і ґрунтом'],
+  ['Планування', '/планування', 'ротація, культури і бюджет на сезон'],
+  ['Відбір зразків', '/відбір', 'де і скільки проб брати'],
+  ['Карти внесення', '/точне', 'норми по зонах і файли для техніки'],
+  ['Гроші', '/гроші', 'витрати, прибуток гектара, точка беззбитковості'],
+];
+
+async function завантажити() {
+  const дані = await fetch('/api/картотека').then(r => r.json());
+  Е.господарства = (дані.господарства || []).map(г => ({...г, поля: г.поля || []}));
+  Е.обране = Е.господарства[0] || null;
+  намалювати();
+}
+
+function намалювати() {
+  малювати_нав();
+  const екрани = {
+    господарства: екран_господарства,
+    огляд: екран_огляд,
+    поля: екран_поля,
+    дані: екран_дані,
+    роботи: екран_роботи,
+    аналітика: екран_аналітика,
+    випуск: екран_випуск,
+  };
+  (екрани[Е.екран] || екран_господарства)();
+}
+
+function малювати_нав() {
+  const г = Е.обране;
+  const пункт = (ключ, підпис, лічба) =>
+    `<div class="п ${Е.екран === ключ ? 'є' : ''}" data-екран="${ключ}">${підпис}` +
+    (лічба === undefined ? '' : `<span class="лічба">${лічба}</span>`) + '</div>';
+
+  let h = '<div class="гр">FieldFactor</div>';
+  h += пункт('господарства', 'Господарства', Е.господарства.length);
+  h += пункт('дані', 'Прийом даних');
+  h += '<div class="роздільник"></div>';
+  if (г) {
+    h += '<div class="гр простір">Робочий простір</div>';
+    h += `<div class="шапка-простору"><b>${г.назва}</b>` +
+         `<span>${г.поля.length} полів · ${ч(площа(г))} га</span></div>`;
+    h += пункт('огляд', 'Огляд');
+    h += пункт('поля', 'Поля', г.поля.length);
+    h += пункт('роботи', 'Роботи', РОБОТИ.length);
+    h += пункт('аналітика', 'Аналітика');
+    h += пункт('випуск', 'Випуск');
+  }
+  document.getElementById('нав').innerHTML = h;
+  document.getElementById('назва-господарства').textContent = г ? г.назва : '—';
+  document.querySelectorAll('.п').forEach(е => е.onclick = () => {
+    Е.екран = е.dataset.екран;
+    намалювати();
+  });
+}
+
+function шапка(заголовок, під, дії) {
+  document.getElementById('заголовок').textContent = заголовок;
+  document.getElementById('підзаголовок').textContent = під || '';
+  document.getElementById('дії-верху').innerHTML = дії || '';
+}
+const тіло = h => document.getElementById('тіло').innerHTML = h;
+
+/* ── екрани ──────────────────────────────────────────────────────────── */
+function екран_господарства() {
+  const усього_полів = Е.господарства.reduce((с, г) => с + г.поля.length, 0);
+  шапка('Господарства', `${Е.господарства.length} у картотеці · ${усього_полів} полів`);
+  const картки = Е.господарства.map(г => `
+    <div class="картка" data-ключ="${г.ключ}">
+      <h3>${г.назва}</h3>
+      <div class="мета">${г.поля.length} полів · ${підпис_площі(г.поля)}</div>
+      <p>${г.поля.filter(п => (п.шарів || 0) > 0).length} полів із шарами ·
+         ${г.поля.filter(п => (п.проб || 0) > 0).length} з пробами</p>
+    </div>`).join('');
+  тіло(`<div class="сітка">${картки}</div>
+    <div class="чому">Вхід у продукт — господарства, а не робочий стіл. Обране
+    господарство відкриває свій робочий простір: Огляд, Поля, Роботи, Аналітика,
+    Випуск. Це рішення від 24.09.2026 за макетами.</div>`);
+  document.querySelectorAll('.картка').forEach(е => е.onclick = () => {
+    Е.обране = Е.господарства.find(г => г.ключ === е.dataset.ключ);
+    Е.екран = 'огляд';
+    намалювати();
+  });
+}
+
+function екран_огляд() {
+  const г = Е.обране;
+  if (!г) return тіло('<div class="порожньо">Господарство не обране.</div>');
+  const р = розклад_площі(г.поля);
+  const з_шарами = г.поля.filter(п => (п.шарів || 0) > 0).length;
+  const з_пробами = г.поля.filter(п => (п.проб || 0) > 0).length;
+  const з_планом = г.поля.filter(п => (п.бюджетів || 0) > 0).length;
+  шапка(г.назва, 'огляд господарства',
+        '<button class="кн">Події</button><button class="кн головна">Нова робота</button>');
+  тіло(`
+    <div class="смужка">
+      <div class="кпі"><b>${г.поля.length}</b><span>полів</span></div>
+      <div class="кпі"><b>${ч(р.га_виміряно)}</b><span>га з контуру · ${р.виміряних} полів</span></div>
+      <div class="кпі"><b>${ч(р.га_заявлено)}</b><span>га заявлено · ${р.заявлених} полів</span></div>
+      <div class="кпі"><b>${р.без_площі}</b><span>полів без площі</span></div>
+      <div class="кпі"><b>${з_шарами}</b><span>із шарами</span></div>
+      <div class="кпі"><b>${з_пробами}</b><span>з пробами ґрунту</span></div>
+      <div class="кпі"><b>${з_планом}</b><span>з бюджетом</span></div>
+    </div>
+    <h2 class="розділ">Що чекає в цьому господарстві</h2>
+    ${черга(г)}
+    <h2 class="розділ">Поля</h2>
+    ${таблиця_полів(г.поля.slice(0, 12))}
+    ${г.поля.length > 12 ? `<div class="чому">Показано 12 із ${г.поля.length}.
+      Повний перелік — у пункті «Поля».</div>` : ''}`);
+  чіпляти_поля();
+}
+
+function черга(г) {
+  const без_межі = г.поля.filter(п => String(п.межа || '').startsWith('немає'));
+  const без_проб = г.поля.filter(п => !(п.проб > 0));
+  const рядки = [];
+  if (без_межі.length) рядки.push(['Звірити межі', `${без_межі.length} полів заведено з таблиці, контур не звірено`, '/нормалізація']);
+  if (без_проб.length) рядки.push(['Відбір зразків', `${без_проб.length} полів без проб ґрунту`, '/відбір']);
+  const без_площі = г.поля.filter(п => !га(п));
+  if (без_площі.length) рядки.push(['Завести контури', `${без_площі.length} полів не мають ні виміряної, ні заявленої площі — заведені з таблиці самими назвами`, '/нормалізація']);
+  if (!рядки.length) return '<div class="порожньо">У цьому господарстві нічого не чекає.</div>';
+  return `<table class="список"><tr><th>що</th><th>чому</th><th></th></tr>` +
+    рядки.map(([що, чому, куди]) =>
+      `<tr onclick="location.href='${куди}'"><td><b>${що}</b></td>
+       <td style="color:var(--тихий)">${чому}</td>
+       <td class="ч"><span class="мітка">відкрити</span></td></tr>`).join('') +
+    '</table>';
+}
+
+function таблиця_полів(поля) {
+  if (!поля.length) return '<div class="порожньо">Полів немає.</div>';
+  return `<table class="список">
+    <tr><th>поле</th><th>площа</th><th class="ч">шарів</th><th class="ч">проб</th>
+    <th class="ч">років</th></tr>` +
+    поля.map(п => `<tr data-поле="${п.ключ}">
+      <td><b>${п.назва}</b></td>
+      <td>${га_виміряна(п)
+        ? `<span class="m">${га_виміряна(п)}</span> га`
+        : (га_заявлена(п)
+          ? `<span class="m">${га_заявлена(п)}</span> га <span class="мітка тиха">заявлена</span>`
+          : '<span class="мітка тиха">немає</span>')}</td>
+      <td class="ч">${п.шарів || 0}</td><td class="ч">${п.проб || 0}</td>
+      <td class="ч">${(п.роки || []).length}</td></tr>`).join('') + '</table>';
+}
+
+function чіпляти_поля() {
+  document.querySelectorAll('[data-поле]').forEach(е => е.onclick = () => {
+    location.href = '/?господарство=' + encodeURIComponent(Е.обране.ключ) +
+                    '&поле=' + encodeURIComponent(е.dataset.поле);
+  });
+}
+
+function екран_поля() {
+  const г = Е.обране;
+  шапка(г.назва + ' · поля', `${г.поля.length} полів · ${підпис_площі(г.поля)}`);
+  тіло(таблиця_полів(г.поля) + `<div class="чому">Клік по полю відкриває картку поля
+    в робочому місці — з паспортом, історією, шарами, аналізами і бюджетом.</div>`);
+  чіпляти_поля();
+}
+
+function екран_дані() {
+  шапка('Прийом даних', 'звідки приходять межі, аналізи і карти');
+  тіло(`<div class="сітка">
+    <div class="картка" onclick="location.href='/нормалізація'">
+      <h3>Нормалізація</h3><div class="мета">межі · назви · роки</div>
+      <p>Звести те, що прийшло з таблиць і shapefile, до одного вигляду.</p></div>
+    <div class="картка" onclick="location.href='/аналізи'">
+      <h3>Аналізи ґрунту</h3><div class="мета">протоколи лабораторій</div>
+      <p>Завантажити протокол і звірити методи витяжок.</p></div>
+    <div class="картка" onclick="location.href='/довідники'">
+      <h3>Довідники</h3><div class="мета">культури · продукти · ціни</div>
+      <p>Те, з чого рахуються норми й гроші.</p></div>
+  </div>
+  <div class="чому">Прийом даних — пункт меню, а не головна сторінка.
+  Рішення від 24.09.2026.</div>`);
+}
+
+function екран_роботи() {
+  const г = Е.обране;
+  шапка(г.назва + ' · роботи', 'каталог робіт картками');
+  тіло('<div class="сітка">' + РОБОТИ.map(([назва, куди, про]) => `
+    <div class="картка" onclick="location.href='${куди}'">
+      <h3>${назва}</h3><div class="мета">${куди}</div><p>${про}</p></div>`).join('') +
+    `</div><div class="чому">Каталог робіт картками — як на макеті Б2.
+    Кожна картка веде в ту саму сторінку, яка вже працює: каркас міняє
+    композицію, а не ламає інструмент.</div>`);
+}
+
+function екран_аналітика() {
+  const г = Е.обране;
+  шапка(г.назва + ' · аналітика', 'фактор поля, компас, звіти');
+  тіло(`<div class="сітка">
+    <div class="картка" onclick="location.href='/звіти'">
+      <h3>Звіти</h3><div class="мета">вкладки · книга · PDF</div>
+      <p>Зібрані звіти по господарству.</p></div>
+    <div class="картка" onclick="location.href='/метод'">
+      <h3>Метод</h3><div class="мета">норми · пороги · джерела</div>
+      <p>Що саме лежить у програмі й звідки взяте кожне число.</p></div>
+  </div>`);
+}
+
+function екран_випуск() {
+  const г = Е.обране;
+  шапка(г.назва + ' · випуск', 'що віддаємо господарству');
+  тіло(`<div class="сітка">
+    <div class="картка" onclick="location.href='/точне'">
+      <h3>Карти внесення</h3><div class="мета">shapefile для техніки</div>
+      <p>Норми по зонах у форматі монітора.</p></div>
+    <div class="картка" onclick="location.href='/колії/'">
+      <h3>Технологічні колії</h3><div class="мета">навігація · невисів</div>
+      <p>Колії під обприскувач і карта відключення сошників.</p></div>
+    <div class="картка" onclick="location.href='/звіти/pdf'">
+      <h3>Звіт PDF</h3><div class="мета">на руки клієнту</div>
+      <p>Той самий звіт, який читається без застосунку.</p></div>
+  </div>`);
+}
+
+/* ── перемикач господарства ──────────────────────────────────────────── */
+document.getElementById('перемикач').onclick = () => {
+  const д = document.getElementById('діалог');
+  document.getElementById('діалог-список').innerHTML = Е.господарства.map(г =>
+    `<div class="рядок" data-ключ="${г.ключ}">${г.назва}
+     <span class="лічба">${г.поля.length} полів</span></div>`).join('');
+  д.showModal();
+  д.querySelectorAll('.рядок').forEach(е => е.onclick = () => {
+    Е.обране = Е.господарства.find(г => г.ключ === е.dataset.ключ);
+    if (Е.екран === 'господарства') Е.екран = 'огляд';
+    д.close();
+    намалювати();
+  });
+};
+document.getElementById('діалог').onclick = е => {
+  if (е.target.id === 'діалог') е.target.close();
+};
+
+завантажити();
+</script>
+</body>
+</html>
