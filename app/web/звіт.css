@@ -290,9 +290,10 @@ body.показ .рішення{padding:14px 16px}
 body.показ .зона-рядок span.ч{font-size:13.5px}
 
 .рівні-доказу{display:flex;flex-direction:column;gap:6px}
-.рівні-доказу .рівень{display:grid;grid-template-columns:34px 1fr auto;gap:8px;
+.рівні-доказу .рівень{display:grid;grid-template-columns:32px 1fr;gap:4px 8px;
   align-items:center;padding:5px 8px;border:var(--ff-рамка);border-radius:var(--ff-радіус-дрібний);
   background:var(--ff-bg)}
+.рівні-доказу .рівень .доказ{grid-column:2;justify-self:start}
 .рівні-доказу .рівень b{font-size:17px;font-weight:600;text-align:right}
 .рівні-доказу .рівень span{font-size:12px;line-height:1.25}
 body.показ .рівні-доказу .рівень b{font-size:20px}
