@@ -978,14 +978,108 @@ body.показ .смуга-показу{display:block}
   .екран{overflow:auto}
 }
 
-/* Портрет полів: фактор поля у виконавчому звіті. Не рейтинг, а типи. */
-.портрет{margin:18px 0 0;padding:16px 18px;border:1px solid var(--ff-line);
- border-radius:3px;background:var(--ff-sunk)}
-.портрет h2{margin:0 0 4px}
-.портрет>p{margin:0 0 12px;line-height:1.6}
-.архетипи{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
-.архетип{display:flex;flex-direction:column;gap:2px;padding:10px 12px;
- background:var(--ff-panel);border:1px solid var(--ff-line);border-radius:3px}
-.архетип b{font-family:var(--ff-mono);font-size:26px;line-height:1.1;color:var(--ff-amber)}
-.архетип .назва{font-weight:600;font-size:13px}
-.архетип .тихо{font-size:11.5px;line-height:1.5}
+/* ── екран 02 · типи полів ───────────────────────────────────────────────
+   Колір несе рівень, штрих несе стабільність. Дві ознаки — дві мови, і
+   вони не змішуються в один градієнт із шести відтінків: шість кольорів
+   читались як шість не повʼязаних речей. */
+/* Екран гортається цілком (клас «гортається» на .екран), тому внутрішній
+   скрол тут зайвий: два скроли один в одному — це коли читач губить
+   половину сітки причин і не знає, що вона там була. */
+.основне.е02{grid-template-columns:1fr;grid-auto-rows:min-content;overflow:visible}
+.основне.е02 .панель{overflow:visible}
+.основне.е02 .панель .вміст{overflow:visible}
+.панель .дії .ключ{display:inline-flex;align-items:center;gap:6px;
+ font-size:11px;color:var(--ff-text-muted);font-weight:400}
+.панель .дії .ключ i{width:18px;height:11px;border-radius:2px;
+ background:#8A9585;display:inline-block}
+.панель .дії .ключ i.штрих{background:repeating-linear-gradient(45deg,
+ #8A9585,#8A9585 2px,#8A958533 2px,#8A958533 6px)}
+
+.типи-смуга{display:flex;gap:2px;height:46px;margin:2px 0 12px}
+.типи-смуга .шматок{position:relative;border-radius:3px;min-width:22px;
+ display:flex;align-items:center;justify-content:center}
+.типи-смуга .шматок b{font-family:var(--ff-числа);font-size:13px;
+ background:var(--ff-surface);color:var(--ff-text);padding:2px 7px;
+ border-radius:10px;white-space:nowrap}
+
+.типи-картки{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.тип{position:relative;padding:14px 12px 11px;border:1px solid var(--ff-border);
+ border-radius:var(--ff-радіус-дрібний);background:var(--ff-surface);overflow:hidden}
+.тип .шапка{position:absolute;inset:0 0 auto;height:5px;display:block}
+.тип .назва{display:block;font-size:13px;line-height:1.25;margin-bottom:8px;
+ min-height:32px}
+.тип .число{display:flex;align-items:baseline;gap:5px}
+.тип .число b{font-family:var(--ff-числа);font-size:30px;line-height:1;font-weight:600}
+.тип .число span{font-size:11.5px;color:var(--ff-text-muted)}
+.тип .га{font-family:var(--ff-числа);font-size:13px;margin-top:6px}
+.тип .тихо{font-size:11.5px;color:var(--ff-text-muted)}
+.тип .тренд{display:flex;gap:12px;margin-top:9px;padding-top:8px;
+ border-top:1px solid var(--ff-border);font-family:var(--ff-числа);font-size:12.5px}
+.тип .тренд .вгору{color:#47862F}
+.тип .тренд .вниз{color:var(--ff-red)}
+.тип .дрібне{font-size:10.5px;margin-top:3px}
+
+.панель .межа{margin:0 0 8px;font-size:12px;line-height:1.5;
+ color:var(--ff-text-muted)}
+.графік-роки{width:100%;height:auto;max-height:340px;display:block}
+.графік-роки .вісь-сітка{stroke:var(--ff-border);stroke-width:1}
+.графік-роки .вісь-головна{stroke:#96A091;stroke-width:1.6}
+.графік-роки .вісь-число{font-size:11px;fill:var(--ff-text-muted);
+ font-family:var(--ff-числа)}
+.графік-роки .вісь-дрібне{font-size:9.5px;fill:var(--ff-text-muted)}
+.графік-роки .неповний{fill:#EFECE0}
+.графік-роки .розрив{stroke:#DED7C4;stroke-width:14;stroke-linecap:butt}
+.графік-роки .розрив-підпис{font-size:11px;fill:#8C7640;font-weight:600}
+.графік-роки .ряд-підпис{font-size:11.5px;font-weight:600}
+
+.сітка-причин{width:100%;border-collapse:separate;border-spacing:3px 3px;
+ font-family:var(--ff-числа)}
+.сітка-причин th{font-weight:400;font-family:var(--ff-шрифт)}
+.сітка-причин .смуги .смуга{font-size:10px;letter-spacing:.06em;
+ text-transform:uppercase;color:var(--ff-text-muted);
+ border-bottom:2px solid #D0CBBC;padding-bottom:4px}
+.сітка-причин .смуги .смуга.бронза{color:var(--ff-bronze);
+ border-bottom-color:#DCCFAE}
+.сітка-причин .шапка th{font-size:11.5px;line-height:1.25;vertical-align:bottom;
+ padding:6px 2px 4px;color:var(--ff-text)}
+.сітка-причин .шапка .довіра{display:block;margin-top:3px;font-style:normal;
+ font-size:10px;color:#AAA593;font-family:var(--ff-числа)}
+.сітка-причин .шапка .довіра.є{color:var(--ff-bronze);font-weight:600}
+.сітка-причин th.тип{text-align:left;font-size:12.5px;white-space:nowrap;
+ padding-right:10px}
+.сітка-причин th.тип i{display:inline-block;width:11px;height:11px;
+ border-radius:2px;margin-right:7px;vertical-align:-1px}
+.сітка-причин th.тип .тихо{color:var(--ff-text-muted);font-size:11px}
+.сітка-причин .роздільник{width:18px;background:none}
+.сітка-причин .кл{text-align:center;font-size:12.5px;padding:6px 4px;
+ border-radius:4px;min-width:38px}
+.сітка-причин .кл.темна{color:#fff;font-weight:600}
+.сітка-причин .кл.нуль,.сітка-причин .кл.порожня{background:#FAF9F5;
+ color:#C0C2B6;border:1px solid #E9E9DF}
+
+.низ.підходи{grid-template-columns:repeat(6,1fr);margin-bottom:10px}
+.висновок.підхід{border-left:none;border-top:3px solid transparent;
+ position:relative;padding-top:12px}
+.висновок.підхід i{position:absolute;inset:0 0 auto;height:3px;display:block}
+.знахідки{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+ margin-bottom:10px;flex:none}
+.знахідка{padding:11px 14px;border:1px solid var(--ff-border);
+ border-left:4px solid var(--кол);border-radius:var(--ff-радіус-дрібний);
+ background:var(--ff-surface)}
+.знахідка b{display:block;font-family:var(--ff-числа);font-size:24px;
+ line-height:1.1;color:var(--кол)}
+.знахідка span{display:block;margin-top:5px;font-size:11.5px;line-height:1.45;
+ color:var(--ff-text-muted)}
+.перехід{display:flex;align-items:center;gap:16px;padding:12px 16px;
+ background:var(--ff-surface-sage);border:1px solid var(--ff-border);
+ border-radius:var(--ff-радіус-дрібний);flex:none}
+.перехід>div{flex:1}
+.перехід b{display:block;font-size:14px}
+.перехід span{font-size:12px;color:var(--ff-text-muted);line-height:1.45}
+.перехід .далі{background:var(--ff-forest);color:#fff;border-color:var(--ff-forest);
+ white-space:nowrap}
+
+@media (max-width:1280px){
+  .типи-картки{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .низ.підходи{grid-template-columns:repeat(3,1fr)}
+}
