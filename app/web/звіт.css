@@ -590,6 +590,52 @@ svg.роки .ряд-руху path{stroke-width:2.2;stroke-linejoin:round}
 svg.роки .ряд-підпис{font-family:var(--ff-числа);font-size:10.5px;font-weight:600}
 body.показ svg.роки .ряд-підпис{font-size:12px}
 
+/* ── екран 01 · роки: як мінялись витрати ──────────────────────────────
+   Одна смуга на рік: уся площа того року, зелене окупилось, червоне ні.
+   Рік, якому не можна вірити, не малюється нарівні з рештою — він
+   блідий, обведений пунктиром і підписаний причиною. */
+.панель.роки .вміст{gap:10px}
+.легенда-років{display:flex;gap:16px;font-size:11px;color:var(--ff-text-muted);
+  flex:none}
+.легенда-років span{display:inline-flex;align-items:center;gap:6px}
+.легенда-років i{width:11px;height:11px;border-radius:2px;display:block}
+.легенда-років i.ок{background:#36B14A}
+.легенда-років i.ні{background:#E8402A}
+.легенда-років i.сумнів{background:rgba(156,118,40,.22);
+  border:1px dashed var(--ff-bronze)}
+
+.роки-смуги{display:flex;flex-direction:column;gap:9px;flex:none}
+.рік{display:grid;grid-template-columns:120px minmax(0,1fr) 160px;gap:12px;
+  align-items:center}
+.рік .підпис{display:flex;flex-direction:column;line-height:1.25}
+.рік .підпис b{font-family:var(--ff-числа);font-size:15px;font-weight:600}
+.рік .підпис > span{font-family:var(--ff-числа);font-size:10.5px;
+  color:var(--ff-text-muted)}
+.рік .смуга{display:flex;height:26px;border-radius:4px;overflow:hidden;
+  background:var(--ff-surface-sage);border:var(--ff-рамка)}
+.рік .смуга i{display:block;height:100%;position:relative}
+.рік .смуга i.ок{background:#36B14A}
+.рік .смуга i.ні{background:#E8402A}
+.рік .смуга i b{position:absolute;top:50%;transform:translateY(-50%);
+  font-family:var(--ff-числа);font-size:11px;color:#fff;font-weight:600;
+  white-space:nowrap}
+.рік .смуга i.ок b{left:8px}
+.рік .смуга i.ні b{right:8px}
+.рік .право{display:flex;flex-direction:column;align-items:flex-end;
+  line-height:1.25}
+.рік .право b{font-family:var(--ff-числа);font-size:15px;font-weight:600}
+.рік .право span{font-family:var(--ff-числа);font-size:10.5px;
+  color:var(--ff-text-muted)}
+.рік.сумнівний .смуга{border-color:var(--ff-bronze);border-style:dashed}
+.рік.сумнівний .смуга i{opacity:.42}
+.рік.сумнівний .смуга i b{color:var(--ff-text)}
+.рік .мітка{grid-column:2 / 4;justify-self:start;margin-top:-3px;
+  font-size:10.5px;color:#7A5C1E;background:var(--ff-bronze-soft);
+  border-radius:3px;padding:2px 8px}
+
+.панель.роки .факт{margin-top:2px}
+.панель.роки .ремарка{margin-top:0}
+
 /* ── карта екрана 01 ────────────────────────────────────────────────────
    Другий вид тієї самої панелі. Два шари навмисно різні на вигляд:
    полігон — це поле, у якого є контур; пунктирне коло — це масив, у
