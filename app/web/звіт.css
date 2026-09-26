@@ -1300,11 +1300,16 @@ table.фп td.кл i{display:block;width:26px;height:17px;margin:0 auto;
 table.фп td.кл.нема{font-family:var(--ff-числа);font-size:10.5px;
   color:#C9D2B8;text-align:center}
 table.фп td.кл.тип i{box-shadow:inset 0 0 0 1px rgba(23,35,26,.18)}
-/* Права половина — друга матриця: ранг напрямку, 1 = куди йти першим.
-   Бронза, а не зелень: ліворуч стан, праворуч черга дій, і змішувати
-   дві мови в одній таблиці не можна. */
+/* Права половина — друга матриця: КЛАС ДІЇ, не ранг. Бронза, а не
+   зелень: ліворуч стан, праворуч що з цим робити, і змішувати дві мови
+   в одній таблиці не можна. Густота бронзи — близькість до дії, а не
+   місце в черзі: черги більше немає (рішення Р2). */
 table.фп td.кл.перший,table.фп th.ос.перший{border-left:1px solid var(--ff-border)}
-table.фп td.кл.ранг i{box-shadow:inset 0 0 0 1px rgba(156,118,40,.30)}
+table.фп td.кл.клас i{box-shadow:inset 0 0 0 1px rgba(156,118,40,.30);
+  font-family:var(--ff-текст);font-weight:600}
+/* «·» — не перевіряли. «—» — перевірили, підстав немає. Точка блідіша за
+   риску навмисно: відсутність даних мусить читатись тихіше за висновок. */
+table.фп td.кл.нема .тчк{color:#D8DECF;font-size:13px;line-height:1}
 table.фп tr.смуга td.підхід{font-size:11px;color:var(--ff-text-muted);
   font-style:italic;padding-left:12px;border-left:1px solid var(--ff-border);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}
