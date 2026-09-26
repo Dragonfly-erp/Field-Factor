@@ -1300,27 +1300,29 @@ table.фп td.кл i{display:block;width:26px;height:17px;margin:0 auto;
 table.фп td.кл.нема{font-family:var(--ff-числа);font-size:10.5px;
   color:#C9D2B8;text-align:center}
 table.фп td.кл.тип i{box-shadow:inset 0 0 0 1px rgba(23,35,26,.18)}
-/* Правий край — драбина, а не один рядок тексту: сходинка · напрямок ·
-   предмет · коли. Інструмента тут немає навмисно. */
-table.фп td.сходинка,table.фп th.сходинка{width:78px;padding-left:12px;
+/* Правий край — три напрямки в порядку важливості. Не інструмент:
+   назва площини дії, пофарбована режимом свого провідного важеля. */
+table.фп td.напрямок,table.фп th.напрямок{width:150px;font-size:11.5px;
+  padding-left:10px;white-space:nowrap}
+table.фп td.напрямок.перший,table.фп th.напрямок.перший{padding-left:12px;
   border-left:1px solid var(--ff-border)}
-table.фп td.сходинка b{font-weight:400;font-size:11px;padding:1px 6px;
-  border-radius:3px;white-space:nowrap}
-table.фп td.сходинка b.міряти{color:var(--ff-text-muted);
-  background:rgba(34,51,26,.05);border:1px solid var(--ff-border)}
-table.фп td.сходинка b.рішення{color:var(--ff-bronze);
-  background:var(--ff-bronze-soft);border:1px solid rgba(156,118,40,.35)}
-table.фп td.напрямок,table.фп th.напрямок{width:104px;font-size:11.5px;
-  color:var(--ff-text);padding-left:10px;white-space:nowrap}
-table.фп td.предмет,table.фп th.предмет{width:240px;font-size:11.5px;
-  color:var(--ff-text-muted);padding-left:10px}
-/* Останній стовпець порожній і забирає вільну ширину: інакше «коли»
-   відлітає до правого краю і відривається від предмета. */
-table.фп td.хвіст,table.фп th.хвіст{width:auto}
-table.фп td.предмет em{font-family:var(--ff-числа);font-size:10px;
-  font-style:normal;opacity:.7}
-table.фп td.коли,table.фп th.коли{width:86px;font-family:var(--ff-числа);
-  font-size:10.5px;color:var(--ff-text-muted);padding-left:10px;white-space:nowrap}
+table.фп td.напрямок b{font-weight:400;padding:1px 7px;border-radius:3px;
+  border:1px solid transparent}
+table.фп td.напрямок b.приймаємо{color:var(--ff-text-muted);
+  background:rgba(34,51,26,.045);border-color:var(--ff-border)}
+table.фп td.напрямок b.міняємо{color:var(--ff-text);
+  background:rgba(156,118,40,.10);border-color:rgba(156,118,40,.30)}
+table.фп td.напрямок b.керуємо{color:var(--ff-bronze);
+  background:var(--ff-bronze-soft);border-color:rgba(156,118,40,.45)}
+table.фп td.напрямок .нема{color:#C9D2B8;font-family:var(--ff-числа)}
+.фп-легенда b.приймаємо,.фп-легенда b.міняємо,.фп-легенда b.керуємо{
+  font-weight:400;padding:0 5px;border-radius:3px}
+.фп-легенда b.приймаємо{background:rgba(34,51,26,.045);
+  border:1px solid var(--ff-border)}
+.фп-легенда b.міняємо{background:rgba(156,118,40,.10);
+  border:1px solid rgba(156,118,40,.30)}
+.фп-легенда b.керуємо{color:var(--ff-bronze);background:var(--ff-bronze-soft);
+  border:1px solid rgba(156,118,40,.45)}
 table.фп tr.смуга td.підхід{font-size:11px;color:var(--ff-text-muted);
   font-style:italic;padding-left:12px;border-left:1px solid var(--ff-border);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}
