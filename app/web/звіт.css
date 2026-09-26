@@ -517,6 +517,19 @@ body.показ .факт{font-size:14px}
 .ремарка u{display:block;margin-top:4px;padding-top:4px;text-decoration:none;
   border-top:1px solid rgba(216,221,206,.8);color:#7A5C1E;font-weight:600}
 
+/* Розбіжність сторінки і програми. Це не помилка даних — це стан, у
+   якому екран не має права малювати числа. */
+.розбіжність{margin:auto;max-width:56ch;text-align:center;
+  border:var(--ff-рамка);border-left:3px solid var(--ff-bronze);
+  border-radius:var(--ff-радіус);background:var(--ff-surface);padding:22px 26px}
+.розбіжність b{display:block;font-size:19px;margin-bottom:8px}
+.розбіжність p{margin:0 0 10px;font-size:13px;line-height:1.55;
+  color:var(--ff-text-muted)}
+.розбіжність p:last-child{margin-bottom:0}
+.розбіжність .дрібно{font-size:11px}
+.розбіжність code{font-family:var(--ff-числа);font-size:11px;
+  background:var(--ff-surface-sage);padding:1px 5px;border-radius:3px}
+
 /* ── екран 01 · що з полями відбувалось ────────────────────────────────
    Три прості картинки замість одного полотна зі 105 шляхами: потік між
    шістьма групами, тенденція кожної групи і роки, коли поля ламались. */
