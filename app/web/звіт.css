@@ -1161,28 +1161,42 @@ body.показ .смуга-показу{display:block}
 .тенденція .тихо{display:block;font-size:11px;color:var(--ff-text-muted)}
 .графік-фаз .норма-фаз{stroke-width:1.4;stroke-dasharray:5 4}
 
-.проблеми{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
- gap:11px}
-.проблема .верх{display:flex;justify-content:space-between;align-items:baseline;
- gap:8px}
-.проблема .верх b{font-size:12.5px}
-.проблема .верх .ч{font-family:var(--ff-числа);font-size:13px}
-.проблема .жолоб{position:relative;height:16px;background:#EDEEE5;
- border-radius:3px;margin:5px 0 4px}
-.проблема .жолоб i{display:block;height:100%;background:var(--ff-bronze);
- border-radius:3px}
-.проблема .жолоб em{position:absolute;right:6px;top:1px;font-style:normal;
- font-size:10.5px;font-family:var(--ff-числа);color:var(--ff-text)}
-.проблема .низ{font-size:10.5px;color:var(--ff-text-muted);line-height:1.4}
-.проблема .кандидат{color:var(--ff-amber)}
-.проблеми .походження{grid-column:1/-1;margin:0}
+.діапазон{display:flex;align-items:center;gap:10px;margin-bottom:10px;
+ font-size:12px;color:var(--ff-text-muted)}
+.діапазон input[type=range]{flex:1;max-width:320px;accent-color:var(--ff-bronze)}
+.діапазон b{font-family:var(--ff-числа);font-size:15px;color:var(--ff-text)}
+.діапазон .коротко{font-style:normal;color:var(--ff-amber);font-size:11.5px}
+.тенденція.хитка{opacity:.62;border-left-style:dashed}
+
+.родини{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.родина-блок{border:1px solid var(--ff-border);border-radius:var(--ff-радіус-дрібний);
+ padding:10px 12px;background:var(--ff-surface)}
+.родина-блок .шапка{display:flex;justify-content:space-between;align-items:baseline;
+ gap:10px;margin-bottom:6px}
+.родина-блок .шапка b{font-size:13px}
+.родина-блок .шапка .тихо{font-size:11px;color:var(--ff-text-muted)}
+.родина{width:100%;height:auto;display:block}
+.родина .стовп-число{font-size:11px;fill:var(--ff-text);font-family:var(--ff-числа)}
+.родина .стовп-підпис{font-size:9.5px;fill:var(--ff-text-muted)}
+.розподіл{margin-bottom:7px}
+.розподіл .смужка{display:flex;gap:2px;height:18px}
+.розподіл .смужка i{display:flex;align-items:center;justify-content:center;
+ background:#C9CDBE;border-radius:2px;font-style:normal;min-width:12px}
+.розподіл .смужка i.чисто{background:#DDE3D4}
+.розподіл .смужка i b{font-family:var(--ff-числа);font-size:10px;color:#3C4638}
+.розподіл .підпис{margin-top:3px;font-size:10.5px;color:var(--ff-text-muted)}
+.ключ-частин{display:flex;gap:12px;margin-top:4px;font-size:10.5px;
+ color:var(--ff-text-muted)}
+.ключ-частин i{display:inline-block;width:11px;height:11px;border-radius:2px;
+ margin-right:5px;vertical-align:-1px}
+
 .гран,.обробіток{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .зерно{display:inline-flex;align-items:baseline;gap:6px;padding:5px 10px;
  background:var(--ff-surface-sage);border-radius:12px;font-size:11.5px;
  color:var(--ff-text-muted)}
 .зерно b{font-family:var(--ff-числа);font-size:14px;color:var(--ff-text)}
 
-.фактори{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.фактори{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .фактор-тип{border:1px solid var(--ff-border);border-radius:var(--ff-радіус-дрібний);
  padding:10px;background:var(--ff-surface)}
 .фактор-тип.тонко{background:#FBF8F1;border-style:dashed}
@@ -1211,5 +1225,5 @@ body.показ .смуга-показу{display:block}
 @media (max-width:1280px){
   .погода-верх,.вікна{grid-template-columns:1fr}
   .сили,.тенденції{grid-template-columns:1fr}
-  .фактори{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .фактори,.родини{grid-template-columns:1fr}
 }
