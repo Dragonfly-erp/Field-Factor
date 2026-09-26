@@ -1083,3 +1083,98 @@ body.показ .смуга-показу{display:block}
   .типи-картки{grid-template-columns:repeat(3,minmax(0,1fr))}
   .низ.підходи{grid-template-columns:repeat(3,1fr)}
 }
+
+/* ── екран 03 · що діє на поля ───────────────────────────────────────────
+   Три блоки сил і зведення. Кожен блок несе свій знаменник у шапці: у
+   погоди 105 полів, у ґрунту й журналу — 22. */
+.основне.е03{grid-template-columns:1fr;grid-auto-rows:min-content;overflow:visible}
+.основне.е03 .панель,.основне.е03 .панель .вміст{overflow:visible}
+.підзаголовок{margin:0 0 6px;font-size:11px;letter-spacing:.1em;
+ text-transform:uppercase;color:var(--ff-text-muted);font-weight:600}
+
+.погода-верх{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;
+ align-items:start}
+.погода-низ{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ gap:18px;margin-top:14px;padding-top:12px;border-top:1px solid var(--ff-border)}
+.смуга-років{width:100%;height:auto;display:block}
+.смуга-років .рік{cursor:pointer}
+.смуга-років .рік:hover{opacity:.75}
+.смуга-років .рік.обраний{stroke:var(--ff-text);stroke-width:1.5}
+.смуга-років .рік.неповний{opacity:.45}
+.смуга-років .вісь-головна{stroke:#96A091;stroke-width:1.4}
+.смуга-років .вісь-число{font-size:10px;fill:var(--ff-text-muted);
+ font-family:var(--ff-числа)}
+
+.рік-картка{border:1px solid var(--ff-border);border-radius:var(--ff-радіус-дрібний);
+ padding:11px 13px;background:var(--ff-surface)}
+.рік-картка.сухий{border-left:4px solid #B3462F}
+.рік-картка.вологий{border-left:4px solid #4E82AE}
+.рік-картка h3{margin:0 0 9px;font-size:24px;font-family:var(--ff-числа);
+ font-weight:600;display:flex;align-items:baseline;gap:8px}
+.рік-картка h3 em{font-style:normal;font-size:11.5px;font-weight:400;
+ font-family:var(--ff-шрифт);color:var(--ff-text-muted)}
+.рік-картка .пара{display:grid;grid-template-columns:1fr auto;gap:2px 8px;
+ padding:5px 0;border-top:1px solid var(--ff-border)}
+.рік-картка .пара span{font-size:11.5px;color:var(--ff-text-muted)}
+.рік-картка .пара b{font-family:var(--ff-числа);font-size:14px;text-align:right}
+.рік-картка .пара b em{font-style:normal;font-size:10.5px;color:var(--ff-text-muted)}
+.рік-картка .пара i{grid-column:1/-1;font-style:normal;font-size:10.5px;
+ color:var(--ff-text-muted)}
+.рік-картка .пара i.більше{color:#4E82AE}
+.рік-картка .пара i.менше{color:#B3462F}
+
+.профіль{width:100%;height:auto;display:block}
+.профіль .оп-норма{fill:#C7D2BE}
+.профіль .оп-останні{fill:#5E7A52}
+.профіль .т-норма{stroke:#D5A13B;stroke-width:1.6;stroke-dasharray:5 4}
+.профіль .т-останні{stroke:#C75547;stroke-width:2}
+.профіль .вісь-число{font-size:10px;fill:var(--ff-text-muted);
+ font-family:var(--ff-числа)}
+.профіль .вісь-дрібне{font-size:9.5px;fill:var(--ff-text-muted)}
+.важкі .межа{margin:0 0 8px;font-size:12px;line-height:1.5;
+ color:var(--ff-text-muted)}
+
+.шкали{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px}
+.шкала .верх{display:flex;justify-content:space-between;align-items:baseline;
+ gap:8px;margin-bottom:4px}
+.шкала .верх b{font-size:12.5px}
+.шкала .верх .тихо{font-size:10.5px;color:var(--ff-text-muted)}
+.шкала .сходинки{display:flex;gap:2px;height:22px}
+.шкала .сходинки i{font-style:normal;display:flex;align-items:center;
+ justify-content:center;font-family:var(--ff-числа);font-size:11px;color:#fff;
+ border-radius:2px;min-width:14px}
+.шкала .сходинки .с0{background:#B3462F}
+.шкала .сходинки .с1{background:#C98A3E}
+.шкала .сходинки .с2{background:#9AA48F}
+.шкала .сходинки .с3{background:#5E8A44}
+.шкала .сходинки .с4{background:#2E6B24}
+.шкала .сходинки .нуль{background:#EDEDE3}
+.шкала .підписи{display:flex;justify-content:space-between;margin-top:3px;
+ font-size:10px;color:var(--ff-text-muted)}
+.гран,.обробіток{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.зерно{display:inline-flex;align-items:baseline;gap:6px;padding:5px 10px;
+ background:var(--ff-surface-sage);border-radius:12px;font-size:11.5px;
+ color:var(--ff-text-muted)}
+.зерно b{font-family:var(--ff-числа);font-size:14px;color:var(--ff-text)}
+
+.технологія{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+
+.радари{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:18px;
+ align-items:start}
+.радар{margin:0}
+.радар svg{width:300px;height:216px;display:block}
+.радар .сітка{fill:none;stroke:var(--ff-border);stroke-width:1}
+.радар .промінь{stroke:var(--ff-border);stroke-width:1}
+.радар .вісь-осі{font-size:9px;fill:var(--ff-text-muted)}
+.радар figcaption{margin-top:4px;font-size:11px;color:var(--ff-text-muted);
+ text-align:center;max-width:300px}
+.радар-ключ{display:flex;flex-direction:column;gap:6px;padding-top:6px}
+.ключ-тип{display:flex;align-items:center;gap:8px;font-size:12px}
+.ключ-тип i{width:18px;height:0;border-top:2.5px solid;display:inline-block}
+.ключ-тип em{font-style:normal;font-family:var(--ff-числа);font-size:11px;
+ color:var(--ff-text-muted);margin-left:auto}
+
+@media (max-width:1280px){
+  .погода-верх,.погода-низ,.технологія{grid-template-columns:1fr}
+  .радари{grid-template-columns:1fr}
+}
