@@ -1144,6 +1144,19 @@ body.показ .смуга-показу{display:block}
  border-color:var(--ff-bronze)}
 .вікна{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .підпис-вікна{font-size:11px;color:var(--ff-text-muted);margin-top:2px}
+.сума-вікна{margin-top:3px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.сума-вікна b{font-family:var(--ff-числа);font-size:17px}
+.сума-вікна b em{font-style:normal;font-size:11px;color:var(--ff-text-muted)}
+.сума-вікна span{font-size:11px;color:var(--ff-text-muted)}
+.вікно .мітка-дати{stroke-width:2;stroke-dasharray:4 3}
+.вікно .мітка-підпис{font-size:10px;font-family:var(--ff-числа)}
+.вікно-сівби{width:100%;height:auto;display:block}
+.вікно-сівби .вісь-сітка{stroke:var(--ff-border);stroke-width:1}
+.вікно-сівби .проміжок{stroke:#CBD6C2;stroke-width:7;stroke-linecap:round}
+.вікно-сівби .лінія-вікно{stroke:#5E8A44;stroke-width:2.4}
+.вікно-сівби .лінія-ґрунт{stroke:#7E8438;stroke-width:1.5;stroke-dasharray:5 4}
+.вікно-сівби .лінія-мороз{stroke:#8A6B2C;stroke-width:1.5;stroke-dasharray:5 4}
+.вікно-сівби .ряд-підпис{font-size:11px;font-weight:600}
 .вікно .медіана{stroke:var(--ff-bronze);stroke-width:1.6;stroke-dasharray:6 4}
 .вікно .медіана-підпис{font-size:10px;fill:var(--ff-bronze);
  font-family:var(--ff-числа)}
@@ -1197,9 +1210,10 @@ body.показ .смуга-показу{display:block}
 .зерно b{font-family:var(--ff-числа);font-size:14px;color:var(--ff-text)}
 
 .фактори{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.фактор-тип{border:1px solid var(--ff-border);border-radius:var(--ff-радіус-дрібний);
- padding:10px;background:var(--ff-surface)}
-.фактор-тип.тонко{background:#FBF8F1;border-style:dashed}
+.фактор-тип{border:1px solid var(--кол);border-top:7px solid var(--кол);
+ border-radius:var(--ff-радіус-дрібний);padding:10px;
+ background:color-mix(in srgb, var(--кол) 17%, var(--ff-surface))}
+.фактор-тип.тонко{border-style:dashed;border-top-style:solid}
 .фактор-тип .шапка{display:flex;align-items:center;gap:7px;margin-bottom:2px}
 .фактор-тип .шапка i{width:12px;height:12px;border-radius:2px;flex:none}
 .фактор-тип .шапка b{font-size:13px}
