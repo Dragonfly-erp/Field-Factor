@@ -412,29 +412,45 @@ body.показ .розрив span{font-size:12.5px}
   color:var(--ff-text-muted);padding:4px 10px;cursor:pointer}
 .підкладки-01 button + button{border-left:var(--ff-рамка)}
 .підкладки-01 button.є{background:var(--ff-forest);color:#fff;font-weight:600}
+/* Легенда — не перелік слів, а відповідь «скільки чого я бачу»: колір,
+   діапазон Індексу, кількість полів і площа. Рахується під поточний
+   відбір. Стоїть угорі ліворуч; керування зумом пішло вниз. */
 .легенда-карти{
-  position:absolute;left:10px;bottom:10px;z-index:500;pointer-events:none;
-  display:flex;flex-wrap:wrap;gap:4px 12px;max-width:calc(100% - 20px);
-  background:rgba(255,253,252,.93);border:var(--ff-рамка);
-  border-radius:var(--ff-радіус-дрібний);padding:6px 10px;
-  font-size:11px;color:var(--ff-text);
+  position:absolute;left:10px;top:10px;z-index:500;width:216px;
+  background:rgba(255,253,252,.95);border:var(--ff-рамка);
+  border-radius:var(--ff-радіус-дрібний);padding:7px 9px;
+  box-shadow:0 3px 10px rgba(23,35,26,.14);
 }
-.легенда-карти span{display:inline-flex;align-items:center;gap:6px}
-.легенда-карти i{width:11px;height:11px;border-radius:2px;display:block;
-  border:1px solid rgba(23,35,26,.35)}
-.легенда-карти i.згусток{border-radius:50%;background:rgba(156,118,40,.16);
-  border:1.5px dashed var(--ff-bronze)}
+.легенда-карти .шапка{
+  font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ff-text-muted);font-weight:600;margin-bottom:5px;
+}
+.легенда-карти .ряд{display:grid;grid-template-columns:13px 1fr auto;
+  gap:7px;align-items:center;padding:3px 0}
+.легенда-карти .ряд.окремий{border-top:1px solid rgba(216,221,206,.8);
+  margin-top:3px;padding-top:5px}
+.легенда-карти i{width:13px;height:13px;border-radius:2px;display:block;
+  border:1px solid rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(23,35,26,.3)}
+.легенда-карти i.коло{border-radius:50%;background:rgba(255,138,0,.42);
+  border:2px dashed #FF8A00;box-shadow:none}
+.легенда-карти .назва{display:flex;flex-direction:column;font-size:11.5px;
+  font-weight:600;line-height:1.2}
+.легенда-карти .назва em{font-style:normal;font-weight:400;font-size:10px;
+  color:var(--ff-text-muted);font-family:var(--ff-числа)}
+.легенда-карти .число{display:flex;flex-direction:column;align-items:flex-end;
+  font-family:var(--ff-числа);font-size:13px;font-weight:600;line-height:1.2}
+.легенда-карти .число em{font-style:normal;font-weight:400;font-size:10px;
+  color:var(--ff-text-muted)}
 
-/* Облік карти. Два різні факти, і вони стоять поруч навмисно: усі поля
-   враховані — але точна геометрія відома не для всіх. */
-.облік-карти{flex:none;margin-top:8px;display:flex;flex-wrap:wrap;
-  align-items:baseline;gap:4px 12px;font-size:11.5px;color:var(--ff-text-muted)}
-.облік-карти b{font-size:11.5px;color:var(--ff-text)}
-.облік-карти span{font-family:var(--ff-числа);font-size:11.5px;color:var(--ff-text)}
-.облік-карти em{flex-basis:100%;font-style:normal;font-size:10.5px;line-height:1.45}
-.облік-карти .підсвічено{font-family:var(--ff-шрифт);color:#7A5C1E;
-  background:var(--ff-bronze-soft);border:1px solid rgba(156,118,40,.3);
-  border-radius:20px;padding:1px 9px;font-size:11px}
+/* Числа карти стоять у верхньому рядку, поруч із розривом. */
+.розрив .карта-числа{display:inline-flex;align-items:baseline;gap:5px;
+  flex-wrap:wrap;font-size:11.5px;color:var(--ff-text-muted)}
+.розрив .карта-числа b{font-family:var(--ff-числа);font-size:13px;
+  font-weight:600;color:var(--ff-text)}
+.розрив .карта-числа u{display:inline-block;width:1px;height:11px;
+  background:var(--ff-border);text-decoration:none;margin:0 3px}
+body.показ .розрив .карта-числа{font-size:13px}
+body.показ .розрив .карта-числа b{font-size:15px}
 
 .leaflet-tooltip.карта-підказка-01{
   font-family:var(--ff-шрифт);font-size:11.5px;line-height:1.4;
@@ -473,7 +489,12 @@ body.показ .розрив span{font-size:12.5px}
 .поля-список{margin-top:8px;flex:1;min-height:0;overflow:auto;
   border-top:var(--ff-рамка);padding-top:5px}
 .поле-ряд{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:baseline;
-  font-size:11.5px;padding:3px 0;border-bottom:1px solid rgba(216,221,206,.45)}
+  font-size:11.5px;padding:3px 4px;border:0;border-bottom:1px solid rgba(216,221,206,.45);
+  width:100%;background:none;font-family:inherit;text-align:left;cursor:pointer;
+  border-radius:3px;color:var(--ff-text)}
+.поле-ряд:hover{background:var(--ff-bronze-soft)}
+.поле-ряд.обране{background:var(--ff-bronze);color:#fff}
+.поле-ряд.обране .ч,.поле-ряд.обране .ін{color:#fff}
 .поле-ряд:last-child{border-bottom:0}
 .поле-ряд .ч{font-size:11px;color:var(--ff-text-muted)}
 .поле-ряд .ін{color:var(--ff-text);min-width:38px;text-align:right}
