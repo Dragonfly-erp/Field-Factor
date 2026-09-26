@@ -1223,6 +1223,9 @@ body.показ .смуга-показу{display:block}
 .пара-радарів svg{width:100%;height:auto;display:block}
 .пара-радарів .сітка{fill:none;stroke:var(--ff-border);stroke-width:1}
 .пара-радарів .вісь-осі{font-size:8px;fill:var(--ff-text-muted)}
+.пара-радарів .оцінка-тло{fill:var(--ff-surface);stroke:var(--кол);stroke-width:1.2}
+.пара-радарів .оцінка{font-size:10px;font-weight:700;fill:var(--ff-text);
+ font-family:var(--ff-числа)}
 .підпис-радарів{display:grid;grid-template-columns:1fr 1fr;
  font-size:10px;color:var(--ff-text-muted);text-align:center}
 .застереження{margin-top:5px;font-size:10.5px;color:var(--ff-amber)}
