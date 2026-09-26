@@ -1253,3 +1253,68 @@ body.показ .смуга-показу{display:block}
   .сили,.тенденції{grid-template-columns:1fr}
   .фактори,.родини{grid-template-columns:1fr}
 }
+
+/* ── екран 04 · фактор поля: таблиця поле × вісь ───────────────────────
+   Сітка на дванадцять осей і сто з гаком рядків. Рядок низький навмисно:
+   екран мусить показати всю когорту, а не перші двадцять полів. Порожній
+   рядок приглушений, але НЕ прихований — він і є повідомлення. */
+.фп-панель .вміст{overflow:visible}
+table.фп{width:100%;border-collapse:separate;border-spacing:0;font-size:12px}
+table.фп th,table.фп td{padding:0;text-align:left;font-weight:400;
+  vertical-align:middle}
+table.фп thead th{font-size:10.5px;color:var(--ff-text-muted);
+  border-bottom:1px solid var(--ff-border);padding-bottom:5px;
+  vertical-align:bottom;position:sticky;top:0;background:var(--ff-surface);z-index:2}
+table.фп thead tr.блоки th{font-family:var(--ff-числа);font-size:10px;
+  letter-spacing:.04em;color:var(--ff-text-muted);text-transform:uppercase;
+  border-bottom:none;padding-bottom:3px;top:0}
+table.фп thead tr:last-child th{top:18px}
+table.фп thead th.рамка{border-left:1px solid var(--ff-border)}
+table.фп th.ос{width:30px}
+table.фп th.ос span{writing-mode:vertical-rl;transform:rotate(180deg);
+  white-space:nowrap;font-size:10.5px;line-height:1;color:var(--ff-text-muted)}
+table.фп th.ос.нейтр span{opacity:.72}
+table.фп tbody th,table.фп tbody td{height:21px;
+  border-bottom:1px solid rgba(216,221,206,.6)}
+table.фп th.поле{font-family:var(--ff-числа);font-size:11.5px;
+  color:var(--ff-text);padding-right:8px;width:54px}
+table.фп td.масив{font-size:11.5px;color:var(--ff-text-muted);width:98px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}
+table.фп td.ч,table.фп th.ч{font-family:var(--ff-числа);font-size:11px;
+  color:var(--ff-text-muted);text-align:right;padding-right:10px;
+  white-space:nowrap;width:64px}
+table.фп td.кл{width:30px;text-align:center}
+table.фп td.кл i{display:block;width:26px;height:17px;margin:0 auto;
+  border-radius:2px;font-family:var(--ff-числа);font-size:10.5px;
+  line-height:17px;font-style:normal}
+table.фп td.кл.нема{font-family:var(--ff-числа);font-size:10.5px;
+  color:#C9D2B8;text-align:center}
+table.фп td.кл.тип i{box-shadow:inset 0 0 0 1px rgba(23,35,26,.18)}
+table.фп td.крок{font-size:11.5px;color:var(--ff-text-muted);padding-left:12px;
+  border-left:1px solid var(--ff-border)}
+table.фп td.крок em{font-family:var(--ff-числа);font-size:10px;
+  font-style:normal;opacity:.7}
+table.фп tr.порожній th.поле,table.фп tr.порожній td.масив,
+table.фп tr.порожній td.ч{opacity:.62}
+table.фп tbody tr:hover td,table.фп tbody tr:hover th{background:var(--ff-surface-sage)}
+table.фп tr.смуга th,table.фп tr.смуга td{background:var(--ff-surface-sage);
+  border-top:1px solid var(--ff-border);border-bottom:1px solid var(--ff-border);
+  height:27px}
+table.фп tr.смуга th.поле{font-family:var(--ff-шрифт);font-size:12.5px;
+  color:var(--ff-text);white-space:nowrap}
+table.фп tr.смуга th.поле i{display:inline-block;width:9px;height:9px;
+  border-radius:2px;margin-right:7px;vertical-align:-1px}
+table.фп tr.смуга th.поле b{font-family:var(--ff-числа);font-weight:400;
+  margin-right:6px}
+table.фп tr.смуга .тихо{color:var(--ff-text-muted);font-size:11px}
+table.фп tr.смуга td.крок{font-style:italic;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:300px}
+.фп-легенда{display:flex;gap:16px;align-items:center;flex-wrap:wrap;
+  margin-top:12px;font-size:11.5px;color:var(--ff-text-muted)}
+.фп-легенда .ряд{display:flex;gap:2px}
+.фп-легенда .ряд i{display:block;width:22px;height:16px;border-radius:2px;
+  font-family:var(--ff-числа);font-size:10px;line-height:16px;
+  text-align:center;font-style:normal}
+.фп-легенда b.нема{font-family:var(--ff-числа);color:#C9D2B8;font-weight:400}
+/* Екран без смуги покриття не лишає порожньої планки. */
+.покриття:empty{display:none}
