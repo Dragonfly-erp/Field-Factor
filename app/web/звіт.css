@@ -397,6 +397,93 @@ body.показ .розрив span{font-size:12.5px}
 .кн.дрібна{padding:3px 9px;font-size:11px;text-transform:none;letter-spacing:0}
 .кн.дрібна:disabled{opacity:.45;cursor:default;border-color:var(--ff-border);color:var(--ff-text-muted)}
 
+/* ── екран 01 · нижній блок: Індекс × витрати ───────────────────────────
+   Другий сюжет однієї історії, і він НИЖЧЕ по гортанню, а не збоку:
+   верх відповідає «як розподілені поля», низ — «що це означає для
+   грошей». Змішувати їх в одному полі зору не можна. */
+.екран.гортається{overflow:auto}
+.екран.гортається .основне{flex:none;min-height:min(56vh,500px)}
+.низ-01{flex:none;display:flex}
+.низ-01 .панель{flex:1}
+.економіка-сітка{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;
+  flex:1;min-height:0}
+.економіка-графік{min-width:0;display:flex;flex-direction:column}
+.економіка-бік{display:flex;flex-direction:column;gap:10px;min-width:0}
+
+.графік-обгортка{position:relative;flex:1;min-height:300px}
+svg.розсів{width:100%;height:100%;display:block;overflow:visible}
+svg.розсів .сітка{stroke:rgba(216,221,206,.85);stroke-width:1}
+svg.розсів .вісь-лінія{stroke:var(--ff-border);stroke-width:1}
+svg.розсів .межа-третини{stroke:var(--ff-text-muted);stroke-width:1;
+  stroke-dasharray:4 4;opacity:.5}
+svg.розсів .вісь-ч{font-family:var(--ff-числа);font-size:10px;fill:var(--ff-text-muted)}
+svg.розсів .вісь-др{font-family:var(--ff-шрифт);font-size:9px;fill:var(--ff-text-muted)}
+svg.розсів .вісь-назва{font-family:var(--ff-шрифт);font-size:10.5px;
+  fill:var(--ff-text-muted);letter-spacing:.04em}
+svg.розсів .лінія-сценарію{stroke:var(--ff-bronze);stroke-width:2}
+svg.розсів .підпис-сценарію{font-family:var(--ff-числа);font-size:11px;
+  font-weight:600;fill:var(--ff-bronze);
+  /* Білий обвід під підписом: він лежить над точками, і без обводу
+     цифри зливаються з полем. */
+  paint-order:stroke;stroke:var(--ff-surface);stroke-width:3.5px;
+  stroke-linejoin:round}
+svg.розсів .точка{stroke:#FFFFFF;stroke-width:1.1;cursor:pointer}
+svg.розсів .точка:hover{stroke:var(--ff-text);stroke-width:1.8}
+svg.розсів .точка.тьмяна{opacity:.22}
+svg.розсів .точка.виділена{stroke:var(--ff-text);stroke-width:2.4}
+
+.підказка-точки{position:absolute;transform:translate(-50%,-100%);z-index:6;
+  width:232px;background:var(--ff-surface);border:var(--ff-рамка);
+  border-radius:var(--ff-радіус);box-shadow:0 6px 18px rgba(23,35,26,.15);
+  padding:8px 10px;pointer-events:none}
+.підказка-точки[hidden]{display:none}
+.підказка-точки b{display:block;font-size:12.5px}
+.підказка-точки > span{display:block;font-family:var(--ff-числа);font-size:11px;
+  color:var(--ff-text-muted);margin-bottom:5px}
+.підказка-точки .рядки{border-top:1px solid rgba(216,221,206,.7);padding-top:5px;
+  display:flex;flex-direction:column;gap:2px}
+.підказка-точки .рядки div{display:flex;justify-content:space-between;gap:10px;
+  font-size:11px}
+.підказка-точки em{font-style:normal;font-weight:600}
+.підказка-точки .плюс em{color:var(--ff-forest)}
+.підказка-точки .мінус em{color:var(--ff-red)}
+
+/* Повзунок сценарних витрат. Діапазон — середні витрати ±15 000 грн/га;
+   він не зобовʼязаний накривати всі пороги полів, бо це діапазон
+   сценарію, а не розмах порогів. */
+.сценарій{flex:none;border:var(--ff-рамка);border-radius:var(--ff-радіус-дрібний);
+  background:var(--ff-surface);padding:9px 11px}
+.сценарій-верх{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.сценарій-верх .підпис{font-size:10px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--ff-text-muted);font-weight:600;flex-basis:100%}
+.сценарій-верх .значення{font-family:var(--ff-числа);font-size:24px;font-weight:600;
+  color:var(--ff-bronze);line-height:1.1}
+.сценарій-верх .одиниця{font-size:11.5px;color:var(--ff-text-muted)}
+.сценарій input[type=range]{width:100%;margin:8px 0 4px;accent-color:var(--ff-bronze)}
+.сценарій-низ{display:flex;align-items:center;justify-content:space-between;gap:6px;
+  font-family:var(--ff-числа);font-size:10px;color:var(--ff-text-muted)}
+.сценарій-низ .кн{font-family:var(--ff-шрифт)}
+
+.факт{flex:none;font-size:12.5px;line-height:1.5;border-left:3px solid var(--ff-bronze);
+  background:var(--ff-bronze-soft);border-radius:var(--ff-радіус-дрібний);
+  padding:8px 11px}
+.факт b{font-family:var(--ff-числа);font-weight:600}
+body.показ .факт{font-size:14px}
+
+.стан-ряд{display:flex;flex-direction:column;gap:5px;flex:none}
+.стан-плитка{display:grid;grid-template-columns:11px auto 1fr;gap:8px;
+  align-items:center;border:var(--ff-рамка);border-radius:var(--ff-радіус-дрібний);
+  background:var(--ff-surface);padding:5px 9px}
+.стан-плитка i{width:11px;height:11px;border-radius:50%;display:block}
+.стан-плитка.нема i{background:var(--ff-surface-sage);border:1px solid var(--ff-border)}
+.стан-плитка b{font-family:var(--ff-числа);font-size:17px;font-weight:600;line-height:1}
+.стан-плитка span{display:flex;flex-direction:column;font-size:11px;
+  color:var(--ff-text-muted);line-height:1.25}
+.стан-плитка em{font-style:normal;font-family:var(--ff-числа);font-size:10.5px}
+
+.економіка-бік .дрібне{font-size:10.5px;line-height:1.45;color:var(--ff-text-muted);
+  border-top:var(--ff-рамка);padding-top:6px;margin-top:auto}
+
 /* ── карта екрана 01 ────────────────────────────────────────────────────
    Другий вид тієї самої панелі. Два шари навмисно різні на вигляд:
    полігон — це поле, у якого є контур; пунктирне коло — це масив, у
@@ -726,6 +813,8 @@ body.показ .смуга-показу{display:block}
      а стовпчики лізли на сусідню панель. */
   .основне{flex:none;min-height:auto}
   .панель.розподіл .вміст{min-height:290px}
+  .економіка-сітка{grid-template-columns:1fr}
+  .графік-обгортка{min-height:320px}
   .панель.відбір .поля-список{max-height:260px}
   .карти{grid-template-columns:repeat(2,1fr)}
   .низ{grid-template-columns:1fr}
