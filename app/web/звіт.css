@@ -1045,6 +1045,9 @@ body.показ .смуга-показу{display:block}
 .сітка-причин .шапка .довіра{display:block;margin-top:3px;font-style:normal;
  font-size:10px;color:#AAA593;font-family:var(--ff-числа)}
 .сітка-причин .шапка .довіра.є{color:var(--ff-bronze);font-weight:600}
+.сітка-причин .шапка .розкид{display:block;margin-top:2px;font-style:normal;
+ font-size:9.5px;color:var(--ff-text-muted)}
+.сітка-причин .шапка .розкид.вузький{color:var(--ff-amber)}
 .сітка-причин th.тип{text-align:left;font-size:12.5px;white-space:nowrap;
  padding-right:10px}
 .сітка-причин th.тип i{display:inline-block;width:11px;height:11px;
@@ -1152,11 +1155,17 @@ body.показ .смуга-показу{display:block}
 .вікно .мітка-підпис{font-size:10px;font-family:var(--ff-числа)}
 .вікно-сівби{width:100%;height:auto;display:block}
 .вікно-сівби .вісь-сітка{stroke:var(--ff-border);stroke-width:1}
-.вікно-сівби .проміжок{stroke:#CBD6C2;stroke-width:7;stroke-linecap:round}
-.вікно-сівби .лінія-вікно{stroke:#5E8A44;stroke-width:2.4}
-.вікно-сівби .лінія-ґрунт{stroke:#7E8438;stroke-width:1.5;stroke-dasharray:5 4}
-.вікно-сівби .лінія-мороз{stroke:#8A6B2C;stroke-width:1.5;stroke-dasharray:5 4}
-.вікно-сівби .ряд-підпис{font-size:11px;font-weight:600}
+.вікно-сівби .смуга{stroke-width:16;stroke-linecap:round}
+.вікно-сівби .смуга.норма{stroke:#C9CDBE}
+.вікно-сівби .смуга.обране{stroke:#5E8A44}
+.вікно-сівби .медіана-риска{stroke:var(--ff-text);stroke-width:2.5}
+.вікно-сівби .дата-медіани{font-size:12px;font-weight:700;fill:var(--ff-text);
+ font-family:var(--ff-числа)}
+.вікно-сівби .край{font-size:10.5px;fill:var(--ff-text-muted);
+ font-family:var(--ff-числа)}
+.вікно-сівби .ряд-назва{font-size:12px;fill:var(--ff-text)}
+.графік-фаз .стовп-число{font-size:11px;fill:var(--ff-text);
+ font-family:var(--ff-числа)}
 .вікно .медіана{stroke:var(--ff-bronze);stroke-width:1.6;stroke-dasharray:6 4}
 .вікно .медіана-підпис{font-size:10px;fill:var(--ff-bronze);
  font-family:var(--ff-числа)}
