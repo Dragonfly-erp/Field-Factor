@@ -86,7 +86,7 @@ def _сезонів(n):
 
 
 def _профіль(поле):
-    ґрунт = поле["radar_A"]["buffer"].get("score") is not None
+    ґрунт = поле["radar_A"]["acidity"].get("score") is not None
     # Рельєф — «оцінено», не «виміряно»: модель 30 м, не прилад на полі.
     рельєф = bool((поле.get("terrain") or {}).get("пікселів"))
     журнал = поле["radar_B"]["protection"].get("score") is not None
@@ -117,7 +117,7 @@ def _профіль(поле):
 
 def _концентрат(поле, профіль):
     h, A, B = поле["header"], поле["radar_A"], поле["radar_B"]
-    ґрунт = A["buffer"].get("score") is not None
+    ґрунт = A["acidity"].get("score") is not None
     # 1 · яке це поле
     яке = []
     тип = h["soil_type"]
@@ -128,7 +128,7 @@ def _концентрат(поле, профіль):
         частка = a["area_share"].get("< 5,0", 0) or 0
         яке.append("pH KCl %s" % _число(a["ph_kcl"], 2) +
                    (" · нижче 5,0 на %s площі" % _відс(частка) if частка else ""))
-        яке.append("ЄКО %s" % _число(A["buffer"]["atoms"]["cec"], 1))
+        яке.append("ЄКО %s" % _число(A["limiting_elements"]["atoms"]["ЄКО"], 1))
         яке.append("органіка %s %%" % _число(A["organic_matter"]["atoms"]["om_pct"], 2))
         яке.append("зон відбору: %d" % a["zones"])
     else:
@@ -195,7 +195,7 @@ def _концентрат(поле, профіль):
                 межі.append("%s низький на %s площі · %s"
                             % (ЕЛЕМЕНТ.get(е, е), _відс(x.get("area_below_threshold") or 0),
                                x.get("verdict") or "—"))
-        межі.append("запас води 0–30 — %s · оцінка" % _число(A["buffer"]["atoms"]["awc"], 2))
+        межі.append("запас води 0–30 — %s · оцінка" % _число(A["water"]["atoms"]["awc"], 2))
     if B["protection"].get("score") is not None:
         for м, r in (B["protection"]["atoms"].get("runs") or {}).items():
             if (r.get("longest_run") or 0) >= (r.get("threshold") or 3):
@@ -263,13 +263,14 @@ def зібрати(поля=None):
         "soil_reference": ff["soil_reference"],
         "journal_reference": ff["journal_reference"],
         "порядок": {
-            "radar_A": ["buffer", "acidity", "limiting_elements",
+            "radar_A": ["water", "physics", "acidity", "limiting_elements",
                         "organic_matter", "zone_uniformity"],
             "radar_B": ["rotation", "nutrition", "protection", "tillage", "sowing"],
             "compass": ["rotation", "nutrition", "protection", "tillage", "sowing"]},
         "назви": {
-            "buffer": "Запас води й ємність · оцінка 0–30", "acidity": "Кислотність",
-            "limiting_elements": "Забезпеченість P·K·Mg·S",
+            "water": "Робота з вологою", "physics": "Фізика ґрунту",
+            "acidity": "Кислотність",
+            "limiting_elements": "Живлення · P·K·Mg·S і ємність",
             "organic_matter": "Органічна речовина",
             "zone_uniformity": "Однорідність зон",
             "rotation": "Сівозміна", "nutrition": "Живлення",
@@ -375,7 +376,7 @@ def записати():
     # Атлас показує картку лише під сторінкою поля з агрохімією: у нього
     # своїх два мегабайти, і порожні картки там ні до чого.
     лише_ґрунт = {f: п for f, п in картка["fields"].items()
-                  if п["radar_A"]["buffer"]["score"] is not None}
+                  if п["radar_A"]["acidity"]["score"] is not None}
     атлас = dict(картка, fields=лише_ґрунт)
     io.open(вихід / "картка_атлас.json", "w", encoding="utf-8").write(
         json.dumps(атлас, ensure_ascii=False, separators=(",", ":")))
