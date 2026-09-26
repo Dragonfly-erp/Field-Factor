@@ -397,6 +397,54 @@ body.показ .розрив span{font-size:12.5px}
 .кн.дрібна{padding:3px 9px;font-size:11px;text-transform:none;letter-spacing:0}
 .кн.дрібна:disabled{opacity:.45;cursor:default;border-color:var(--ff-border);color:var(--ff-text-muted)}
 
+/* ── карта екрана 01 ────────────────────────────────────────────────────
+   Другий вид тієї самої панелі. Два шари навмисно різні на вигляд:
+   полігон — це поле, у якого є контур; пунктирне коло — це масив, у
+   полів якого контуру немає. Колір землі в коло взято саме тому, що
+   він НЕ з палітри третин: згусток не має Індексу, він має склад. */
+.карта-обгортка{position:relative;flex:1;min-height:280px;display:flex;
+  border:var(--ff-рамка);border-radius:var(--ff-радіус-дрібний);overflow:hidden}
+#карта-01{flex:1;min-height:260px;background:var(--ff-surface-sage)}
+.підкладки-01{position:absolute;right:10px;top:10px;z-index:500;display:flex;
+  border:var(--ff-рамка);border-radius:var(--ff-радіус-дрібний);overflow:hidden;
+  background:var(--ff-surface);box-shadow:0 2px 8px rgba(23,35,26,.12)}
+.підкладки-01 button{border:0;background:none;font:inherit;font-size:11px;
+  color:var(--ff-text-muted);padding:4px 10px;cursor:pointer}
+.підкладки-01 button + button{border-left:var(--ff-рамка)}
+.підкладки-01 button.є{background:var(--ff-forest);color:#fff;font-weight:600}
+.легенда-карти{
+  position:absolute;left:10px;bottom:10px;z-index:500;pointer-events:none;
+  display:flex;flex-wrap:wrap;gap:4px 12px;max-width:calc(100% - 20px);
+  background:rgba(255,253,252,.93);border:var(--ff-рамка);
+  border-radius:var(--ff-радіус-дрібний);padding:6px 10px;
+  font-size:11px;color:var(--ff-text);
+}
+.легенда-карти span{display:inline-flex;align-items:center;gap:6px}
+.легенда-карти i{width:11px;height:11px;border-radius:2px;display:block;
+  border:1px solid rgba(23,35,26,.35)}
+.легенда-карти i.згусток{border-radius:50%;background:rgba(156,118,40,.16);
+  border:1.5px dashed var(--ff-bronze)}
+
+/* Облік карти. Два різні факти, і вони стоять поруч навмисно: усі поля
+   враховані — але точна геометрія відома не для всіх. */
+.облік-карти{flex:none;margin-top:8px;display:flex;flex-wrap:wrap;
+  align-items:baseline;gap:4px 12px;font-size:11.5px;color:var(--ff-text-muted)}
+.облік-карти b{font-size:11.5px;color:var(--ff-text)}
+.облік-карти span{font-family:var(--ff-числа);font-size:11.5px;color:var(--ff-text)}
+.облік-карти em{flex-basis:100%;font-style:normal;font-size:10.5px;line-height:1.45}
+.облік-карти .підсвічено{font-family:var(--ff-шрифт);color:#7A5C1E;
+  background:var(--ff-bronze-soft);border:1px solid rgba(156,118,40,.3);
+  border-radius:20px;padding:1px 9px;font-size:11px}
+
+.leaflet-tooltip.карта-підказка-01{
+  font-family:var(--ff-шрифт);font-size:11.5px;line-height:1.4;
+  color:var(--ff-text);background:var(--ff-surface);border:var(--ff-рамка);
+  border-radius:var(--ff-радіус-дрібний);box-shadow:0 4px 12px rgba(23,35,26,.14);
+  padding:6px 9px;
+}
+.leaflet-tooltip.карта-підказка-01.згусток{border-color:var(--ff-bronze)}
+.leaflet-tooltip.карта-підказка-01 i{color:var(--ff-bronze);font-style:normal}
+
 /* ── відбір полів ───────────────────────────────────────────────────────
    Стоїть там, де раніше був блок читання. Фільтрів рівно стільки,
    скільки ознак реально є в даних: масив і номер поля. Третій спосіб —
