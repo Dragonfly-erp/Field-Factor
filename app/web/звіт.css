@@ -487,6 +487,21 @@ body.показ .факт{font-size:14px}
   color:var(--ff-text-muted);line-height:1.25}
 .стан-плитка em{font-style:normal;font-family:var(--ff-числа);font-size:10.5px}
 
+/* Плитка легенди тенденції — орган відбору, а не підпис. */
+.стан-плитка.тиснута{cursor:pointer;font:inherit;text-align:left;
+  color:var(--ff-text);width:100%}
+.стан-плитка.тиснута:hover{border-color:var(--ff-bronze)}
+.стан-плитка.обрана{border-color:var(--ff-bronze);background:var(--ff-bronze-soft)}
+.перелік-тенденції{flex:1;min-height:0;display:flex;flex-direction:column;
+  border:var(--ff-рамка);border-radius:var(--ff-радіус-дрібний);
+  background:var(--ff-surface);padding:7px 9px;gap:4px}
+.перелік-тенденції .шапка{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.перелік-тенденції .шапка b{font-size:12.5px}
+.перелік-тенденції .шапка span{font-family:var(--ff-числа);font-size:11px;
+  color:var(--ff-text-muted)}
+.перелік-тенденції .шапка .кн{margin-left:auto}
+.перелік-тенденції .поля-список{margin-top:2px;max-height:200px}
+
 /* Ремарка стоїть одразу під плитками кольору, а не в кінці колонки:
    без неї поріг читається як фактична собівартість поля. */
 .ремарка{flex:none;font-size:10.5px;line-height:1.5;color:var(--ff-text-muted);
