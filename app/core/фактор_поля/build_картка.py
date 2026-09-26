@@ -264,14 +264,14 @@ def зібрати(поля=None):
         "journal_reference": ff["journal_reference"],
         "порядок": {
             "radar_A": ["water", "physics", "acidity", "limiting_elements",
-                        "organic_matter", "zone_uniformity"],
+                        "organic_matter", "zone_uniformity", "relief"],
             "radar_B": ["rotation", "nutrition", "protection", "tillage", "sowing"],
             "compass": ["rotation", "nutrition", "protection", "tillage", "sowing"]},
         "назви": {
             "water": "Робота з вологою", "physics": "Фізика ґрунту",
             "acidity": "Кислотність",
             "limiting_elements": "Живлення · P·K·Mg·S і ємність",
-            "organic_matter": "Органічна речовина",
+            "organic_matter": "Органічна речовина", "relief": "Рельєф",
             "zone_uniformity": "Однорідність зон",
             "rotation": "Сівозміна", "nutrition": "Живлення",
             "protection": "Захист", "tillage": "Обробіток ґрунту",
