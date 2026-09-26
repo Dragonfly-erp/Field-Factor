@@ -497,76 +497,65 @@ body.показ .факт{font-size:14px}
 .ремарка u{display:block;margin-top:4px;padding-top:4px;text-decoration:none;
   border-top:1px solid rgba(216,221,206,.8);color:#7A5C1E;font-weight:600}
 
-/* ── екран 01 · траєкторія ─────────────────────────────────────────────
-   Четвертий блок: що з полями відбувалось. Те саме полотно квадрантів,
-   що й на графіку витрат, але точка тут — не поле, а шлях поля. */
-.траєкторія-сітка{display:grid;grid-template-columns:minmax(0,1fr) 300px;
-  gap:12px;flex:1;min-height:0}
-.траєкторія-полотно{min-width:0;display:flex;flex-direction:column}
-.траєкторія-бік{display:flex;flex-direction:column;gap:9px;min-width:0}
-.полотно-обгортка{position:relative;flex:1;min-height:300px;max-height:400px}
-svg.траєкторії{width:100%;height:100%;display:block}
-svg.траєкторії .сітка{stroke:rgba(216,221,206,.85);stroke-width:1}
-svg.траєкторії .межа-третини{stroke:var(--ff-text-muted);stroke-width:1;
-  stroke-dasharray:4 4;opacity:.55}
-svg.траєкторії .вісь-ч{font-family:var(--ff-числа);font-size:10px;fill:var(--ff-text-muted)}
-svg.траєкторії .вісь-др{font-family:var(--ff-шрифт);font-size:9.5px;fill:var(--ff-text-muted)}
-svg.траєкторії .вісь-назва{font-family:var(--ff-шрифт);font-size:10.5px;
+/* ── екран 01 · що з полями відбувалось ────────────────────────────────
+   Три прості картинки замість одного полотна зі 105 шляхами: потік між
+   шістьма групами, тенденція кожної групи і роки, коли поля ламались. */
+.трійка{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;
+  flex:1;min-height:0}
+.трійка-потік{min-width:0;display:flex;flex-direction:column}
+.трійка-тенденція{display:flex;flex-direction:column;gap:8px;min-width:0}
+.підзаголовок{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ff-text-muted);font-weight:600}
+
+/* Потік. Стрічка завтовшки в гектари; колір каже напрям, а не групу. */
+.потік-обгортка{position:relative;flex:1;min-height:300px;display:flex;
+  flex-direction:column}
+svg.потік{width:100%;flex:1;min-height:0;display:block}
+svg.потік .смуга{fill:var(--ff-forest);opacity:.85}
+svg.потік .смуга-підпис{font-family:var(--ff-числа);font-size:10px;
+  fill:var(--ff-text)}
+svg.потік .вісь-др{font-family:var(--ff-шрифт);font-size:9.5px;
+  fill:var(--ff-text-muted);letter-spacing:.08em;text-transform:uppercase}
+svg.потік .стрічка{opacity:.5;cursor:pointer}
+svg.потік .стрічка.трималось{opacity:.22}
+svg.потік .стрічка:hover{opacity:.85}
+.потік-підсумок{flex:none;margin-top:6px;font-size:12px;color:var(--ff-text-muted);
+  border-top:var(--ff-рамка);padding-top:6px}
+.потік-підсумок b{font-family:var(--ff-числа);font-size:22px;font-weight:600;
+  color:var(--ff-bronze);margin-right:4px}
+.потік-підсумок span{display:block;font-family:var(--ff-числа);font-size:10.5px}
+body.показ .потік-підсумок b{font-size:26px}
+
+/* Тенденція: одна смуга на групу, у ній частки напрямів. */
+.тенденція{display:flex;flex-direction:column;gap:6px;flex:none}
+.тенд-ряд{display:grid;grid-template-columns:104px 1fr auto;gap:8px;
+  align-items:center}
+.тенд-ряд .назва{display:flex;flex-direction:column;font-size:10px;
+  color:var(--ff-text-muted);line-height:1.2}
+.тенд-ряд .назва b{font-family:var(--ff-числа);font-size:11.5px;
+  color:var(--ff-text)}
+.тенд-ряд .смуга{display:flex;height:16px;border-radius:3px;overflow:hidden;
+  background:var(--ff-surface-sage)}
+.тенд-ряд .смуга i{display:block;height:100%}
+.тенд-ряд .число{font-family:var(--ff-числа);font-size:11px;text-align:right;
+  display:flex;flex-direction:column;line-height:1.2}
+.тенд-ряд .число em{font-style:normal;font-size:10px;color:var(--ff-text-muted)}
+
+/* Роки: три долі однією картинкою. */
+.роки-обгортка{flex:1;min-height:230px;max-height:300px;display:flex}
+svg.роки{width:100%;height:100%;display:block}
+svg.роки .сітка{stroke:rgba(216,221,206,.85);stroke-width:1}
+svg.роки .середнє-лінія{stroke:var(--ff-text-muted);stroke-width:1;
+  stroke-dasharray:5 4;opacity:.7}
+svg.роки .важкий-рік{fill:var(--ff-bronze);opacity:.08}
+svg.роки .вісь-ч{font-family:var(--ff-числа);font-size:10px;fill:var(--ff-text-muted)}
+svg.роки .вісь-др{font-family:var(--ff-шрифт);font-size:9px;fill:var(--ff-bronze);
+  letter-spacing:.06em}
+svg.роки .вісь-назва{font-family:var(--ff-шрифт);font-size:10px;
   fill:var(--ff-text-muted);letter-spacing:.04em}
-svg.траєкторії .шлях{cursor:pointer}
-svg.траєкторії .шлях path{stroke-width:1.6;stroke-linejoin:round;opacity:.75}
-svg.траєкторії .шлях .кінець{stroke:#fff;stroke-width:1}
-svg.траєкторії .шлях.тьмяний{opacity:.13}
-svg.траєкторії .шлях.виділений path{stroke-width:3.4;opacity:1}
-svg.траєкторії .шлях.виділений .кінець{stroke:var(--ff-text);stroke-width:2}
-svg.траєкторії .шлях:hover path{stroke-width:3;opacity:1}
-
-/* Рейтинг руху: скільки полів і скільки гектарів куди пішло. */
-.групи-траєкторії{display:flex;flex-direction:column;gap:5px;flex:none}
-.група-ряд{display:grid;grid-template-columns:11px 1fr auto;gap:8px;
-  align-items:center;border:var(--ff-рамка);border-radius:var(--ff-радіус-дрібний);
-  background:var(--ff-surface);padding:5px 9px;cursor:pointer;
-  font:inherit;text-align:left;color:var(--ff-text)}
-.група-ряд:hover{border-color:var(--ff-bronze)}
-.група-ряд.обрана{border-color:var(--ff-bronze);background:var(--ff-bronze-soft)}
-.група-ряд i{width:11px;height:11px;border-radius:50%;display:block}
-.група-ряд .назва{display:flex;flex-direction:column;font-size:11.5px;
-  font-weight:600;line-height:1.2}
-.група-ряд .назва em{font-style:normal;font-weight:400;font-size:10px;
-  color:var(--ff-text-muted)}
-.група-ряд .число{display:flex;flex-direction:column;align-items:flex-end;
-  font-family:var(--ff-числа);font-size:15px;font-weight:600;line-height:1.2}
-.група-ряд .число em{font-style:normal;font-weight:400;font-size:10px;
-  color:var(--ff-text-muted)}
-
-/* Ряд сезонів обраного поля: тут видно рік, у якому поле зламалось, і
-   чи був той рік важким для всіх. */
-.поле-траєкторія{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;
-  border:var(--ff-рамка);border-radius:var(--ff-радіус-дрібний);
-  background:var(--ff-bg);padding:8px 10px}
-.поле-траєкторія .шапка b{display:block;font-size:12.5px}
-.поле-траєкторія .шапка span{font-size:10.5px;color:var(--ff-text-muted);
-  font-family:var(--ff-числа)}
-.рух-рядок{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;
-  border-top:1px solid rgba(216,221,206,.7);padding-top:5px}
-.рух-рядок i{font-style:normal;color:var(--ff-bronze);font-weight:700}
-.рух-рядок em{font-style:normal;margin-left:auto;font-family:var(--ff-числа);
-  font-size:10px;color:var(--ff-text-muted)}
-.рух-рядок.тихо{color:var(--ff-text-muted)}
-.сезони{display:flex;gap:4px;align-items:flex-end;flex:1;min-height:110px}
-.сезон{flex:1;display:flex;flex-direction:column;justify-content:flex-end;
-  align-items:center;gap:2px;min-width:0;position:relative}
-.сезон b{font-family:var(--ff-числа);font-size:9.5px;color:var(--ff-text)}
-.сезон i{width:100%;border-radius:2px 2px 0 0;display:block;background:var(--ff-forest)}
-.сезон i.низ{background:var(--ff-red)}
-.сезон i.сер{background:var(--ff-amber)}
-.сезон span{font-family:var(--ff-числа);font-size:9.5px;color:var(--ff-text-muted)}
-.сезон em{font-style:normal;font-size:8.5px;color:var(--ff-text-muted);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.сезон u{position:absolute;top:-2px;font-size:0;text-decoration:none;
-  width:7px;height:7px;border-radius:50%;background:var(--ff-bronze);
-  border:1.5px solid var(--ff-surface)}
-.сезон.важкий i{opacity:.55}
+svg.роки .ряд-руху path{stroke-width:2.2;stroke-linejoin:round}
+svg.роки .ряд-підпис{font-family:var(--ff-числа);font-size:10.5px;font-weight:600}
+body.показ svg.роки .ряд-підпис{font-size:12px}
 
 /* ── карта екрана 01 ────────────────────────────────────────────────────
    Другий вид тієї самої панелі. Два шари навмисно різні на вигляд:
@@ -897,7 +886,7 @@ body.показ .смуга-показу{display:block}
      а стовпчики лізли на сусідню панель. */
   .основне{flex:none;min-height:auto}
   .панель.розподіл .вміст{min-height:290px}
-  .економіка-сітка,.траєкторія-сітка{grid-template-columns:1fr}
+  .економіка-сітка,.трійка{grid-template-columns:1fr}
   .графік-обгортка{min-height:320px}
   .панель.відбір .поля-список{max-height:260px}
   .карти{grid-template-columns:repeat(2,1fr)}
