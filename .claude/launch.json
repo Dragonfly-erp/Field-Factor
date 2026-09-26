@@ -24,6 +24,17 @@
       "port": 8757
     },
     {
+      "name": "FieldFactor · перевірка",
+      "runtimeExecutable": "runtime/python.exe",
+      "runtimeArgs": [
+        "-X",
+        "utf8",
+        "start.py",
+        "--без-браузера"
+      ],
+      "port": 8758
+    },
+    {
       "name": "звіт-АІК",
       "runtimeExecutable": "python",
       "runtimeArgs": [

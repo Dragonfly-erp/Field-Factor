@@ -319,16 +319,117 @@ table.реєстр tr:hover td{background:var(--ff-surface-sage)}
 table.реєстр td .тихо{color:var(--ff-text-muted)}
 .заповнити{color:var(--ff-bronze);font-weight:600;border-bottom:1px dashed var(--ff-bronze);cursor:help}
 
-/* ── гістограма й матриця ───────────────────────────────────────────────*/
+/* ── гістограма екрана 01 ───────────────────────────────────────────────
+   Стовпчик — кнопка, а не малюнок: по ньому клікають і на нього стають
+   з клавіатури. Висота = площа або кількість полів, усередині — частки
+   третин, тому кошик на межі видно як кошик на межі, а не як одну
+   рівну фарбу. */
 .гістограма{display:flex;align-items:stretch;gap:2px;flex:1;min-height:150px;padding-top:14px}
-.гістограма .стовпчик{flex:1;display:flex;flex-direction:column;justify-content:flex-end;
-  align-items:center;gap:3px;min-width:0}
-.гістограма .стовпчик i{
-  width:100%;border-radius:2px 2px 0 0;background:var(--ff-forest);display:block;
+.гістограма .стовпчик{
+  flex:1;display:flex;flex-direction:column;justify-content:flex-end;
+  align-items:center;gap:3px;min-width:0;
+  background:none;border:0;padding:0 0 2px;font:inherit;cursor:pointer;
+  border-bottom:2px solid transparent;
 }
-.гістограма .стовпчик.низ i{background:var(--ff-red)}
-.гістограма .стовпчик.сер i{background:var(--ff-amber)}
+.гістограма .стовпчик i{
+  width:100%;border-radius:2px 2px 0 0;display:block;overflow:hidden;
+  display:flex;flex-direction:column-reverse;
+}
+.гістограма .стовпчик u{display:block;width:100%;text-decoration:none}
+.гістограма .стовпчик u.низ{background:var(--ff-red)}
+.гістограма .стовпчик u.сер{background:var(--ff-amber)}
+.гістограма .стовпчик u.верх{background:var(--ff-forest)}
 .гістограма .стовпчик small{font-family:var(--ff-числа);font-size:9px;color:var(--ff-text-muted)}
+.гістограма .стовпчик:hover i,.гістограма .стовпчик:focus-visible i{filter:brightness(1.08)}
+.гістограма .стовпчик:focus-visible{outline:2px solid var(--ff-bronze);outline-offset:2px}
+.гістограма .стовпчик.обраний{border-bottom-color:var(--ff-bronze)}
+.гістограма .стовпчик.обраний small{color:var(--ff-bronze);font-weight:600}
+.гістограма .стовпчик:not(.обраний) u{opacity:1}
+.гістограма.є-вибір .стовпчик:not(.обраний) u{opacity:.45}
+.гістограма .стовпчик.пустий{cursor:default}
+
+.гістограма-обгортка{position:relative;flex:1;min-height:120px;display:flex;
+  flex-direction:column;overflow:hidden}
+
+/* Підказка кошика: відповідає на питання «які саме це поля?». Ріжеться
+   навмисно — повний перелік дає відбір, а не підказка. */
+.підказка-кошика{
+  position:absolute;top:0;transform:translateX(-50%);z-index:5;width:266px;
+  background:var(--ff-surface);border:var(--ff-рамка);border-radius:var(--ff-радіус);
+  box-shadow:0 6px 18px rgba(23,35,26,.13);padding:8px 10px;pointer-events:none;
+}
+.підказка-кошика[hidden]{display:none}
+.підказка-кошика b{display:block;font-size:12.5px}
+.підказка-кошика > span{display:block;font-family:var(--ff-числа);font-size:11.5px;
+  color:var(--ff-bronze);margin-bottom:5px}
+.підказка-кошика .рядки{display:flex;flex-direction:column;gap:2px;
+  border-top:1px solid rgba(216,221,206,.7);padding-top:5px}
+.підказка-кошика .рядки div{display:flex;justify-content:space-between;gap:8px;
+  font-size:11px;color:var(--ff-text);align-items:baseline}
+.підказка-кошика .рядки div > span{flex:1;min-width:0;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.підказка-кошика .рядки em{font-style:normal;font-size:10.5px;color:var(--ff-text-muted);
+  white-space:nowrap}
+.підказка-кошика .ще{color:var(--ff-text-muted);font-size:10.5px;padding-top:2px}
+
+/* Розрив третин: відповідь гістограми, тому стоїть над нею, а не в шапці
+   екрана. Популяція названа поруч — без неї число не число. */
+.розрив{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;flex:none;
+  padding-bottom:4px;cursor:help}
+.розрив b{font-size:14px;font-weight:650}
+.розрив span{font-size:11px;color:var(--ff-text-muted)}
+body.показ .розрив b{font-size:19px}
+body.показ .розрив span{font-size:12.5px}
+
+.третини-ряд{margin-top:10px;flex:none}
+
+/* Органи керування самою панеллю: перемикач висоти, скидання відбору. */
+.панель h2 .дії{margin-left:auto;display:flex;align-items:center;gap:6px}
+.перемикач{display:inline-flex;border:var(--ff-рамка);border-radius:var(--ff-радіус-дрібний);
+  overflow:hidden;background:var(--ff-surface)}
+.перемикач button{
+  border:0;background:none;font:inherit;font-size:11px;letter-spacing:0;
+  text-transform:none;color:var(--ff-text-muted);padding:3px 10px;cursor:pointer;
+}
+.перемикач button + button{border-left:var(--ff-рамка)}
+.перемикач button.є{background:var(--ff-forest);color:#fff;font-weight:600}
+.перемикач button:not(.є):hover{color:var(--ff-bronze)}
+.кн.дрібна{padding:3px 9px;font-size:11px;text-transform:none;letter-spacing:0}
+.кн.дрібна:disabled{opacity:.45;cursor:default;border-color:var(--ff-border);color:var(--ff-text-muted)}
+
+/* ── відбір полів ───────────────────────────────────────────────────────
+   Стоїть там, де раніше був блок читання. Фільтрів рівно стільки,
+   скільки ознак реально є в даних: масив і номер поля. Третій спосіб —
+   клік по стовпчику гістограми. */
+.відбір{display:flex;flex-direction:column;gap:8px;flex:none}
+.відбір label{display:flex;flex-direction:column;gap:3px;font-size:10px;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--ff-text-muted);font-weight:600}
+.відбір select,.відбір input{
+  font:inherit;font-size:12.5px;letter-spacing:0;text-transform:none;font-weight:400;
+  color:var(--ff-text);background:var(--ff-surface);border:var(--ff-рамка);
+  border-radius:var(--ff-радіус-дрібний);padding:5px 8px;width:100%;
+}
+.відбір select:focus,.відбір input:focus{outline:2px solid var(--ff-bronze);outline-offset:-1px}
+.відбір .мітки{display:flex;flex-wrap:wrap;gap:5px}
+.відбір .мітка{
+  font:inherit;font-size:11px;cursor:pointer;
+  border:1px solid var(--ff-bronze);background:var(--ff-bronze-soft);color:#7A5C1E;
+  border-radius:20px;padding:2px 9px;
+}
+.відбір .мітка:hover{background:var(--ff-bronze);color:#fff}
+.відбір .обрано{font-size:12px;color:var(--ff-text-muted);
+  border-top:var(--ff-рамка);padding-top:7px}
+.відбір .обрано b{font-size:16px;color:var(--ff-text);font-weight:600}
+.відбір .обрано .тихо{display:block;font-size:10.5px;margin-top:2px}
+
+.поля-список{margin-top:8px;flex:1;min-height:0;overflow:auto;
+  border-top:var(--ff-рамка);padding-top:5px}
+.поле-ряд{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:baseline;
+  font-size:11.5px;padding:3px 0;border-bottom:1px solid rgba(216,221,206,.45)}
+.поле-ряд:last-child{border-bottom:0}
+.поле-ряд .ч{font-size:11px;color:var(--ff-text-muted)}
+.поле-ряд .ін{color:var(--ff-text);min-width:38px;text-align:right}
+
 .вісь{display:flex;justify-content:space-between;font-family:var(--ff-числа);
   font-size:10px;color:var(--ff-text-muted);margin-top:5px;border-top:var(--ff-рамка);padding-top:4px}
 
@@ -551,6 +652,12 @@ body.показ .смуга-показу{display:block}
 /* ── вузькі екрани: не ціль ітерації, але не ламаємось ──────────────────*/
 @media (max-width:1180px){
   .основне.з_колонкою,.основне.вдвох{grid-template-columns:1fr}
+  /* Одна колонка: сітка більше не ділить залишок висоти, а росте за
+     вмістом — гортається екран. Без цього гістограма стискалась до нуля,
+     а стовпчики лізли на сусідню панель. */
+  .основне{flex:none;min-height:auto}
+  .панель.розподіл .вміст{min-height:290px}
+  .панель.відбір .поля-список{max-height:260px}
   .карти{grid-template-columns:repeat(2,1fr)}
   .низ{grid-template-columns:1fr}
   .екран{overflow:auto}
