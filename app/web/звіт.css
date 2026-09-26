@@ -1371,3 +1371,14 @@ table.фп td.кл.косяк i{background:rgba(160,92,51,.82);color:#fff;
 .косяки-04 .кос-ч{font-family:var(--ff-числа);min-width:46px;text-align:right}
 .косяки-04 .кос-га{font-family:var(--ff-числа);min-width:64px;text-align:right;
   color:var(--ff-text-muted)}
+
+
+/* ── ЕКРАН 05 · карта агрохімії всередині звіту ─────────────────────────
+   Карта живе окремою сторінкою продукту й тут показується нею ж. Рамка
+   тримає висоту, щоб карта не стрибала, поки вантажиться Leaflet. */
+.ґрунт-карта{margin-top:10px;border:1px solid var(--ff-border);
+  border-radius:8px;overflow:hidden;background:var(--ff-surface)}
+.ґрунт-карта iframe{display:block;width:100%;height:min(74vh,780px);
+  border:0}
+.ґрунт-джерела{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;
+  font-size:11px;color:var(--ff-text-muted)}
