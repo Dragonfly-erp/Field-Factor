@@ -494,6 +494,8 @@ body.показ .факт{font-size:14px}
   background:var(--ff-bg);padding:7px 9px}
 .ремарка b{display:block;font-size:9.5px;letter-spacing:.11em;
   text-transform:uppercase;color:var(--ff-text);margin-bottom:3px}
+.ремарка u{display:block;margin-top:4px;padding-top:4px;text-decoration:none;
+  border-top:1px solid rgba(216,221,206,.8);color:#7A5C1E;font-weight:600}
 
 /* ── карта екрана 01 ────────────────────────────────────────────────────
    Другий вид тієї самої панелі. Два шари навмисно різні на вигляд:
