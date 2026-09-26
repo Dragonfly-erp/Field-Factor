@@ -324,7 +324,11 @@ table.реєстр td .тихо{color:var(--ff-text-muted)}
    з клавіатури. Висота = площа або кількість полів, усередині — частки
    третин, тому кошик на межі видно як кошик на межі, а не як одну
    рівну фарбу. */
-.гістограма{display:flex;align-items:stretch;gap:2px;flex:1;min-height:150px;padding-top:14px}
+/* Висота гістограми обмежена зверху: коли під екраном зʼявився другий
+   блок, вона розтягувалась на пів сторінки, і стовпчики читались як інша
+   картинка. Це та сама гістограма — просто не тягнеться. */
+.гістограма{display:flex;align-items:stretch;gap:2px;flex:1;
+  min-height:150px;max-height:210px;padding-top:14px}
 .гістограма .стовпчик{
   flex:1;display:flex;flex-direction:column;justify-content:flex-end;
   align-items:center;gap:3px;min-width:0;
@@ -402,7 +406,9 @@ body.показ .розрив span{font-size:12.5px}
    верх відповідає «як розподілені поля», низ — «що це означає для
    грошей». Змішувати їх в одному полі зору не можна. */
 .екран.гортається{overflow:auto}
-.екран.гортається .основне{flex:none;min-height:min(56vh,500px)}
+/* Верхній блок більше не бере «залишок висоти»: він рівно такий, як його
+   вміст. Інакше сама поява нижнього блоку міняла пропорції верхнього. */
+.екран.гортається .основне{flex:none}
 .низ-01{flex:none;display:flex}
 .низ-01 .панель{flex:1}
 .економіка-сітка{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;
@@ -410,7 +416,7 @@ body.показ .розрив span{font-size:12.5px}
 .економіка-графік{min-width:0;display:flex;flex-direction:column}
 .економіка-бік{display:flex;flex-direction:column;gap:10px;min-width:0}
 
-.графік-обгортка{position:relative;flex:1;min-height:300px}
+.графік-обгортка{position:relative;flex:1;min-height:300px;max-height:400px}
 svg.розсів{width:100%;height:100%;display:block;overflow:visible}
 svg.розсів .сітка{stroke:rgba(216,221,206,.85);stroke-width:1}
 svg.розсів .вісь-лінія{stroke:var(--ff-border);stroke-width:1}
@@ -481,15 +487,20 @@ body.показ .факт{font-size:14px}
   color:var(--ff-text-muted);line-height:1.25}
 .стан-плитка em{font-style:normal;font-family:var(--ff-числа);font-size:10.5px}
 
-.економіка-бік .дрібне{font-size:10.5px;line-height:1.45;color:var(--ff-text-muted);
-  border-top:var(--ff-рамка);padding-top:6px;margin-top:auto}
+/* Ремарка стоїть одразу під плитками кольору, а не в кінці колонки:
+   без неї поріг читається як фактична собівартість поля. */
+.ремарка{flex:none;font-size:10.5px;line-height:1.5;color:var(--ff-text-muted);
+  border:var(--ff-рамка);border-radius:var(--ff-радіус-дрібний);
+  background:var(--ff-bg);padding:7px 9px}
+.ремарка b{display:block;font-size:9.5px;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--ff-text);margin-bottom:3px}
 
 /* ── карта екрана 01 ────────────────────────────────────────────────────
    Другий вид тієї самої панелі. Два шари навмисно різні на вигляд:
    полігон — це поле, у якого є контур; пунктирне коло — це масив, у
    полів якого контуру немає. Колір землі в коло взято саме тому, що
    він НЕ з палітри третин: згусток не має Індексу, він має склад. */
-.карта-обгортка{position:relative;flex:1;min-height:280px;display:flex;
+.карта-обгортка{position:relative;flex:1;min-height:360px;display:flex;
   border:var(--ff-рамка);border-radius:var(--ff-радіус-дрібний);overflow:hidden}
 #карта-01{flex:1;min-height:260px;background:var(--ff-surface-sage)}
 .підкладки-01{position:absolute;right:10px;top:10px;z-index:500;display:flex;
@@ -573,7 +584,7 @@ body.показ .розрив .карта-числа b{font-size:15px}
 .відбір .обрано b{font-size:16px;color:var(--ff-text);font-weight:600}
 .відбір .обрано .тихо{display:block;font-size:10.5px;margin-top:2px}
 
-.поля-список{margin-top:8px;flex:1;min-height:0;overflow:auto;
+.поля-список{margin-top:8px;flex:1;min-height:0;max-height:250px;overflow:auto;
   border-top:var(--ff-рамка);padding-top:5px}
 .поле-ряд{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:baseline;
   font-size:11.5px;padding:3px 4px;border:0;border-bottom:1px solid rgba(216,221,206,.45);
