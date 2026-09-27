@@ -995,29 +995,28 @@ body.показ .смуга-показу{display:block}
 .панель .дії .ключ i.штрих{background:repeating-linear-gradient(45deg,
  #8A9585,#8A9585 2px,#8A958533 2px,#8A958533 6px)}
 
-.типи-смуга{display:flex;gap:2px;height:46px;margin:2px 0 12px}
-.типи-смуга .шматок{position:relative;border-radius:3px;min-width:22px;
- display:flex;align-items:center;justify-content:center}
-.типи-смуга .шматок b{font-family:var(--ff-числа);font-size:13px;
- background:var(--ff-surface);color:var(--ff-text);padding:2px 7px;
- border-radius:10px;white-space:nowrap}
-
-.типи-картки{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
-.тип{position:relative;padding:14px 12px 11px;border:1px solid var(--ff-border);
- border-radius:var(--ff-радіус-дрібний);background:var(--ff-surface);overflow:hidden}
-.тип .шапка{position:absolute;inset:0 0 auto;height:5px;display:block}
-.тип .назва{display:block;font-size:13px;line-height:1.25;margin-bottom:8px;
- min-height:32px}
-.тип .число{display:flex;align-items:baseline;gap:5px}
-.тип .число b{font-family:var(--ff-числа);font-size:30px;line-height:1;font-weight:600}
-.тип .число span{font-size:11.5px;color:var(--ff-text-muted)}
-.тип .га{font-family:var(--ff-числа);font-size:13px;margin-top:6px}
-.тип .тихо{font-size:11.5px;color:var(--ff-text-muted)}
-.тип .тренд{display:flex;gap:12px;margin-top:9px;padding-top:8px;
- border-top:1px solid var(--ff-border);font-family:var(--ff-числа);font-size:12.5px}
-.тип .тренд .вгору{color:#47862F}
-.тип .тренд .вниз{color:var(--ff-red)}
-.тип .дрібне{font-size:10.5px;margin-top:3px}
+/* Прямокутник шести типів: висота рядка і ширина клітинки — гектари.
+   Підписи білі поверх заливки, тому кожен має тінь: на проєкторі
+   світла клітинка «середніх» з'їдає тонкий текст. */
+.типи-прямокутник{margin:2px 0 4px}
+.типи-прямокутник .шапка-стовпців{display:flex;margin-left:74px;margin-bottom:6px}
+.типи-прямокутник .шапка-стовпців span{flex:1;text-align:center;font-size:11.5px;
+ letter-spacing:.06em;text-transform:uppercase;color:var(--ff-text-muted)}
+.типи-прямокутник .сітка{display:flex;flex-direction:column;gap:6px;height:392px}
+.типи-прямокутник .ряд{display:flex;align-items:stretch}
+.типи-прямокутник .підпис{width:74px;display:flex;align-items:center;
+ font-size:13px;color:var(--ff-text-muted)}
+.типи-прямокутник .клітинки{flex:1;display:flex;gap:6px}
+.типи-прямокутник .кл{flex:1;min-width:0;overflow:hidden;color:#fff;
+ border-radius:var(--ff-радіус-дрібний);padding:11px 13px;display:flex;
+ flex-direction:column;justify-content:center;gap:3px}
+.типи-прямокутник .кл>*{text-shadow:0 1px 3px rgba(0,0,0,.38)}
+.типи-прямокутник .кл .назва{font-size:15px;line-height:1.2;font-weight:600}
+.типи-прямокутник .кл .полів{font-family:var(--ff-числа);font-size:21px;
+ line-height:1.1;font-weight:600}
+.типи-прямокутник .кл .га{font-family:var(--ff-числа);font-size:12.5px;opacity:.95}
+.типи-прямокутник .кл .тренд{font-family:var(--ff-числа);font-size:11.5px;
+ opacity:.9;margin-top:4px;padding-top:5px;border-top:1px solid rgba(255,255,255,.3)}
 
 .панель .межа{margin:0 0 8px;font-size:12px;line-height:1.5;
  color:var(--ff-text-muted)}
@@ -1059,6 +1058,13 @@ body.показ .смуга-показу{display:block}
 .сітка-причин .кл.темна{color:#fff;font-weight:600}
 .сітка-причин .кл.нуль,.сітка-причин .кл.порожня{background:#FAF9F5;
  color:#C0C2B6;border:1px solid #E9E9DF}
+/* Без правої половини стовпців лишилось пʼять, і вони мають зайняти всю
+   ширину: вузька таблиця під широким прямокутником читалась би як
+   недороблена. Ширина колонки типу фіксована, решта ділиться порівну. */
+.сітка-причин.широка{table-layout:fixed}
+.сітка-причин.широка th.тип{width:200px}
+.сітка-причин.широка .шапка th{font-size:12.5px}
+.сітка-причин.широка .кл{font-size:14.5px;padding:13px 6px}
 
 .низ.підходи{grid-template-columns:repeat(6,1fr);margin-bottom:10px}
 .висновок.підхід{border-left:none;border-top:3px solid transparent;
