@@ -1755,3 +1755,65 @@ ul.межі-сп{margin:0;padding-left:17px;font-size:12.5px;line-height:1.55}
 ul.межі-сп li{margin-bottom:4px}
 p.прав{font-size:12px;line-height:1.5;margin:9px 0 0}
 p.прав.важливо{color:#8C2F22}
+
+/* ── 08 · перемикач видів і два нові види ───────────────────────────────
+   Власник дивиться три розкладки того самого й обирає. */
+.вид-08{margin-left:auto;display:flex;gap:2px;background:var(--ff-surface-sage);
+  border-radius:6px;padding:2px}
+.вид-08 button{border:0;background:none;cursor:pointer;font:inherit;
+  font-size:11.5px;padding:4px 11px;border-radius:5px;color:var(--ff-text-muted)}
+.вид-08 button.обрано{background:var(--ff-surface);color:var(--ff-text);
+  font-weight:600;box-shadow:0 1px 2px rgba(23,35,26,.08)}
+
+/* вид «черга» — порядок денний зустрічі, а не таблиця */
+.черга-08{display:flex;flex-direction:column;gap:11px}
+.чк{display:grid;grid-template-columns:46px minmax(0,1fr) 150px;
+  background:var(--ff-surface);border:1px solid var(--ff-border);
+  border-radius:9px;padding:14px 16px;gap:4px}
+.чк-д{border-left:5px solid var(--ff-forest)}
+.чк-п{border-left:5px solid var(--ff-amber)}
+.чк-номер{display:inline-flex;align-items:center;justify-content:center;
+  width:30px;height:30px;border-radius:50%;background:var(--ff-forest);color:#fff;
+  font-family:var(--ff-числа);font-size:15px;font-weight:700}
+.чк-шапка{display:flex;align-items:baseline;gap:12px;margin-bottom:5px}
+.чк-шапка b{font-size:18px}
+.чк-обсяг{font-family:var(--ff-числа);font-size:12px;color:var(--ff-text-muted)}
+.чк-обсяг u{text-decoration:none;font-size:15px;color:var(--ff-text);font-weight:600}
+.чк-дія{font-size:13.5px;line-height:1.45;margin-bottom:8px;max-width:760px}
+.чк-де{display:flex;flex-wrap:wrap;gap:6px}
+.чк-тип{display:inline-flex;flex-direction:column;padding:4px 9px;border-radius:5px;
+  background:var(--ff-surface-sage);min-width:96px}
+.чк-тип.чк-д{background:var(--ff-forest-soft);border-left:0}
+.чк-тип.чк-п{background:var(--ff-amber-soft);border-left:0}
+.чк-тип em{font-style:normal;font-size:10px;color:var(--ff-text-muted)}
+.чк-тип b{font-family:var(--ff-числа);font-size:13px}
+.чк-стоп,.чк-взяти{margin-top:7px;font-size:11.5px;line-height:1.45}
+.чк-стоп{color:#8C2F22} .чк-взяти{color:#33607f}
+.чк-стоп u,.чк-взяти u{text-decoration:none;font-size:9px;letter-spacing:.09em;
+  text-transform:uppercase;font-weight:700;margin-right:6px}
+.чк-право{text-align:right}
+.чк-зв{font-size:10.5px;color:var(--ff-text-muted);line-height:1.4;display:block}
+
+/* вид «по типах полів» — перевернута матриця */
+table.матриця-т{width:100%;border-collapse:separate;border-spacing:3px;
+  table-layout:fixed}
+table.матриця-т tr.шапка-блоків th{width:14.4%;vertical-align:bottom;
+  padding:0 4px 7px;text-align:left;border-bottom:2px solid var(--ff-earth)}
+table.матриця-т tr.шапка-блоків th:first-child{width:13.6%}
+table.матриця-т tr.шапка-блоків b{display:block;font-size:12px;line-height:1.25}
+.шб-черга{display:inline-flex;align-items:center;justify-content:center;
+  width:17px;height:17px;border-radius:50%;background:var(--ff-forest);color:#fff;
+  font-family:var(--ff-числа);font-size:10px;font-weight:700;margin-bottom:3px}
+table.матриця-т th.тр-бік{text-align:left;vertical-align:top;padding:9px 8px 9px 0}
+table.матриця-т th.тр-бік b{display:block;font-size:13.5px}
+table.матриця-т th.тр-бік span{display:block;font-family:var(--ff-числа);
+  font-size:10px;color:var(--ff-text-muted)}
+table.матриця-т th.тр-бік em{display:block;font-style:normal;font-size:10px;
+  color:#4E82AE;margin-top:2px;line-height:1.3}
+table.матриця-т td{vertical-align:top;padding:8px 9px;border-radius:6px}
+table.матриця-т .кл-ч{font-family:var(--ff-числа);font-size:10px;
+  color:var(--ff-text-muted);margin-bottom:4px}
+table.матриця-т .кл-ч b{display:block;font-size:15px;color:var(--ff-text);
+  font-weight:600}
+table.матриця-т .кл-суть{font-size:11px;line-height:1.35}
+table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-muted)}
