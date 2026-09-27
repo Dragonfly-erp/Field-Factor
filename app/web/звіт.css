@@ -1873,3 +1873,35 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .ряд-відхилень .клітина em{font-size:10px;font-style:normal;
  color:var(--ff-text-muted)}
 .ряд-відхилень .клітина b{font-family:var(--ff-числа);font-size:12.5px}
+
+/* Готовність до сівби під культуру. Крапка — рік, велика крапка — обраний,
+   бліда смуга — міжквартильний розмах норми. Колір доріжки несе величину,
+   а не оцінку: «пізно» чи «рано» каже висновок словом, не відтінок. */
+.сівба .перемикач.культури{margin-bottom:12px}
+.сівба .перемикач.культури button em{font-style:normal;margin-left:6px;
+ opacity:.65;font-family:var(--ff-числа)}
+.сівба-тіло{display:grid;grid-template-columns:1fr 330px;gap:18px;
+ align-items:start}
+.вісь-сівби{width:100%;height:auto;display:block}
+.вісь-сівби .вісь-сітка{stroke:var(--ff-border);stroke-width:1}
+.вісь-сівби .норма-смуга{stroke:#D5D9CA;stroke-width:16;stroke-linecap:round}
+.вісь-сівби .рік-крапка{opacity:.5}
+.вісь-сівби .обраний-рік{stroke:var(--ff-surface);stroke-width:2.5}
+.вісь-сівби .ряд-назва{font-size:13px;font-weight:600;fill:var(--ff-text)}
+.вісь-сівби .край{font-size:11px;fill:var(--ff-text-muted)}
+.вісь-сівби .дата-медіани{font-size:12px;font-weight:700;fill:var(--ff-text);
+ font-family:var(--ff-числа)}
+.висновок-сівби{border:1px solid var(--ff-border);border-left:4px solid var(--ff-forest);
+ border-radius:var(--ff-радіус-дрібний);background:var(--ff-surface);padding:14px 16px}
+.висновок-сівби.увага{border-left-color:var(--ff-red)}
+.висновок-сівби .шапка{display:block;font-size:15px;margin-bottom:10px}
+.висновок-сівби .рядок{display:flex;justify-content:space-between;
+ align-items:baseline;gap:10px;padding:5px 0;border-top:1px solid var(--ff-border);
+ font-size:12.5px;color:var(--ff-text-muted)}
+.висновок-сівби .рядок b{font-size:14px;color:var(--ff-text)}
+.висновок-сівби .рядок.головний b{font-size:20px}
+.висновок-сівби .рядок.червоний b{color:var(--ff-red)}
+.висновок-сівби .дрібне{font-size:11px;color:var(--ff-text-muted);margin-top:4px}
+.висновок-сівби .засторога{font-size:12px;line-height:1.45;margin-top:8px;
+ padding:8px 10px;border-radius:var(--ff-радіус-дрібний);
+ background:var(--ff-red-soft);color:var(--ff-text)}
