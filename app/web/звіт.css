@@ -1644,3 +1644,27 @@ ul.як-читати li{margin-bottom:5px}
 .метод-05{margin-top:10px;padding-top:9px;border-top:1px solid var(--ff-border);
   font-family:var(--ff-числа);font-size:10px;color:var(--ff-text-muted);
   line-height:1.6}
+
+/* Стеля по типах поля — таблиця під картками культур. */
+table.стелі{width:100%;border-collapse:collapse;font-size:12.5px}
+table.стелі thead th,table.стелі thead td{font-size:9.5px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--ff-text-muted);font-weight:700;
+  text-align:left;padding:0 8px 6px 0}
+table.стелі tr.смуга-к th{text-align:left;padding:12px 8px 5px 0;font-size:11px;
+  letter-spacing:.09em;text-transform:uppercase;font-weight:700;
+  border-bottom:2px solid var(--ff-earth)}
+table.стелі tbody th{text-align:left;font-weight:600;padding:7px 8px 7px 0;
+  border-top:1px solid var(--ff-border)}
+table.стелі td{padding:7px 8px;border-top:1px solid var(--ff-border);
+  vertical-align:middle}
+table.стелі td.ч{font-family:var(--ff-числа);text-align:right;
+  white-space:nowrap;width:74px}
+table.стелі td.ст{font-weight:600}
+table.стелі td.рек{color:var(--ff-text-muted)}
+table.стелі td.борг{color:var(--ff-red);font-weight:600}
+table.стелі td.борг small{display:block;font-size:10px;font-weight:400}
+table.стелі td.чст{width:230px}
+table.стелі .тсм{display:flex;height:11px;border-radius:3px;overflow:hidden}
+table.стелі .тсм i{display:block;height:100%}
+table.стелі td.чст span{display:block;margin-top:3px;font-family:var(--ff-числа);
+  font-size:9.5px;color:#8b978d}
