@@ -1678,75 +1678,80 @@ table.стелі .мітка-хитке{display:block;font-size:9.5px;font-weigh
 table.стелі td.борг small{line-height:1.35}
 
 /* Клас «матриця» вже зайнятий екраном 04 і робить із елемента CSS-сітку.
-   Тому тут «матриця-в». Перевірено на живому екрані: без перейменування
-   таблиця розсипається на блоки, що стоять поруч, а не один під одним. */
+   Тому тут «матриця-в». */
 /* ── 08 · матриця висновків ─────────────────────────────────────────────
-   Спільне для всіх типів стоїть у смузі блоку один раз; у клітинці —
-   тільки те, чого немає в сусідній. Смуга широка навмисно: правило,
-   дія, стоп і джерело мусять читатись раніше за клітинки. */
+   Розкладка спокійна навмисно. Перша версія друкувала в кожній клітинці
+   весь контракт — статус, площу, епізод, чотири факти дрібним моно і
+   посилання. Тридцять шість таких клітинок читати неможливо.
+   Тепер у клітинці три речі: колір статусу, число і один рядок суті.
+   Решта під розгортанням блоку. */
 .висновки-основне{display:block;flex:none}
 table.матриця-в{width:100%;border-collapse:collapse;table-layout:fixed}
-table.матриця-в tr.шапка-типів th{width:15.6%;vertical-align:bottom;
-  padding:0 7px 8px;border-bottom:2px solid var(--ff-earth);text-align:left}
-table.матриця-в tr.шапка-типів th:first-child{width:6.4%}
-table.матриця-в tr.шапка-типів b{display:block;font-size:12.5px}
+table.матриця-в tr.шапка-типів th{width:15.8%;vertical-align:bottom;
+  padding:0 8px 7px;border-bottom:2px solid var(--ff-earth);text-align:left}
+/* Перша колонка — лише відступ під смугою блоку: назва блоку
+   стоїть у смузі, дублювати її збоку ні до чого. */
+table.матриця-в tr.шапка-типів th:first-child{width:5%}
+table.матриця-в tr.шапка-типів b{display:block;font-size:13px}
 table.матриця-в tr.шапка-типів span{display:block;font-family:var(--ff-числа);
   font-size:10px;color:var(--ff-text-muted)}
-table.матриця-в tr.шапка-типів em{display:block;font-style:normal;font-size:10px;
-  color:#4E82AE;margin-top:2px}
-tr.смуга-блоку th{text-align:left;padding:15px 8px 10px 0;font-weight:400}
-.сб-верх{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+
+tr.смуга-блоку{cursor:pointer}
+tr.смуга-блоку:hover th{background:var(--ff-surface-sage)}
+tr.смуга-блоку th{text-align:left;padding:14px 8px 11px 0;font-weight:400;
+  border-top:1px solid var(--ff-border)}
 .сб-черга{display:inline-flex;align-items:center;justify-content:center;
-  width:21px;height:21px;border-radius:50%;background:var(--ff-forest);
-  color:#fff;font-family:var(--ff-числа);font-size:12px;font-weight:700;flex:none}
-.сб-верх b{font-size:16px}
-.сб-верх em{font-style:normal;font-size:11px;color:var(--ff-text-muted)}
-.сб-правило{font-size:12.5px;line-height:1.5;max-width:960px;
-  color:var(--ff-text)}
-.сб-дії,.сб-стоп{margin-top:5px;font-size:12px;line-height:1.5;max-width:960px}
-.сб-дії u,.сб-стоп u{display:inline-block;font-size:9px;letter-spacing:.1em;
-  text-transform:uppercase;text-decoration:none;font-weight:700;
-  margin-right:8px;vertical-align:1px}
-.сб-дії u{color:var(--ff-forest)} .сб-стоп u{color:var(--ff-red)}
-.сб-дії span{display:inline}
-.сб-дії span+span::before{content:" · ";color:var(--ff-text-muted)}
-.сб-стоп{color:#8C2F22}
-.сб-дж{margin-top:5px;font-family:var(--ff-числа);font-size:10px;
-  color:var(--ff-text-muted);max-width:960px}
-tr.рядок-клітинок th.кл-бік{font-size:0}
-tr.рядок-клітинок td{vertical-align:top;padding:8px;border-top:1px solid var(--ff-border);
-  border-left:1px solid var(--ff-border)}
-tr.рядок-клітинок td.кл-д{background:var(--ff-forest-soft)}
-tr.рядок-клітинок td.кл-п{background:var(--ff-amber-soft)}
-tr.рядок-клітинок td.кл-н{background:var(--ff-blue-soft)}
-.кл-верх{margin-bottom:6px}
-.кл-статус{display:block;font-size:9.5px;letter-spacing:.07em;
-  text-transform:uppercase;font-weight:700}
-td.кл-д .кл-статус{color:var(--ff-forest-deep)}
-td.кл-п .кл-статус{color:#8a6a1e}
-td.кл-н .кл-статус{color:#33607f}
-.кл-число{display:block;font-family:var(--ff-числа);font-size:11px;
+  width:22px;height:22px;border-radius:50%;background:var(--ff-forest);
+  color:#fff;font-family:var(--ff-числа);font-size:12px;font-weight:700;
+  margin-right:10px;vertical-align:-4px}
+tr.смуга-блоку b{font-size:16.5px;margin-right:12px}
+.сб-рядок{font-size:12.5px;color:var(--ff-text-muted)}
+.сб-роз{float:right;font-size:10.5px;color:var(--ff-blue);
+  font-family:var(--ff-числа);padding-top:5px}
+
+tr.рядок-клітинок th.кл-бік{vertical-align:top;padding:0 8px 0 0}
+tr.рядок-клітинок th.кл-бік span{display:none}
+tr.рядок-клітинок td{vertical-align:top;padding:9px 10px;border-radius:6px;
+  border:3px solid var(--ff-bg)}
+td.кл-д{background:var(--ff-forest-soft)}
+td.кл-п{background:var(--ff-amber-soft)}
+td.кл-н{background:var(--ff-blue-soft)}
+td.кл-с{background:var(--ff-surface-sage)}
+.кл-ч{font-family:var(--ff-числа);font-size:10.5px;color:var(--ff-text-muted);
+  margin-bottom:5px}
+.кл-ч b{display:block;font-size:17px;color:var(--ff-text);font-weight:600}
+.кл-суть{font-size:12px;line-height:1.4}
+.кл-суть em{font-style:normal;font-family:var(--ff-числа);font-size:10.5px;
   color:var(--ff-text-muted)}
-.кл-еп{margin-bottom:7px}
-.кл-еп b{font-size:11.5px}
-.кл-еп b i{font-style:normal;font-size:9px;color:#8a6a1e;margin-left:5px}
-.кл-га{display:block;font-family:var(--ff-числа);font-size:9.5px;
-  color:var(--ff-text-muted)}
-.кл-еп ul{margin:3px 0 0;padding-left:13px}
-.кл-еп li{font-family:var(--ff-числа);font-size:10px;line-height:1.4;
-  color:var(--ff-text);margin-bottom:2px}
-.кл-еп li em{font-style:normal;color:var(--ff-text-muted)}
-.кл-нема{font-size:11px;line-height:1.45;color:var(--ff-text-muted)}
-.кл-дж{margin-top:6px;display:flex;flex-wrap:wrap;gap:3px 7px}
-.кл-дж a{font-size:9.5px;color:var(--ff-blue);text-decoration:none;
-  border-bottom:1px dotted currentColor;white-space:nowrap}
+.кл-ще{margin-top:3px;font-size:10.5px;color:var(--ff-text-muted)}
+.кл-нема{font-size:12px;color:var(--ff-text-muted);font-style:italic}
+
+tr.блок-деталі{display:none}
+tbody.відкрито tr.блок-деталі{display:table-row}
+tr.блок-деталі>td{background:var(--ff-surface);border:1px solid var(--ff-border);
+  border-radius:8px;padding:14px 16px}
+.бд-сітка{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:12px}
+.бд-сітка h5{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--ff-text-muted);margin:0 0 5px}
+.бд-сітка ul{margin:0;padding-left:16px;font-size:12.5px;line-height:1.5}
+.бд-сітка p{font-size:12.5px;line-height:1.5;margin:0 0 5px}
+.бд-стоп{color:#8C2F22} .бд-взяти{color:#33607f}
+.бд-стоп u,.бд-взяти u{text-decoration:none;font-size:9px;letter-spacing:.1em;
+  text-transform:uppercase;font-weight:700;margin-right:6px}
+.бд-дж{font-family:var(--ff-числа);font-size:10px;color:var(--ff-text-muted)}
+.бд-нема{color:var(--ff-text-muted);font-style:italic}
+table.бд-поля{width:100%;border-collapse:collapse;font-size:11.5px}
+table.бд-поля thead th{font-size:9px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ff-text-muted);text-align:left;padding:0 7px 5px 0}
+table.бд-поля tbody th{text-align:left;font-weight:600;width:150px;
+  padding:5px 7px 5px 0;border-top:1px solid var(--ff-border)}
+table.бд-поля td{padding:5px 7px;border-top:1px solid var(--ff-border);
+  font-family:var(--ff-числа);font-size:10.5px;line-height:1.45}
+table.бд-поля td.ч{text-align:right;width:56px;font-size:11.5px}
+table.бд-поля i{font-style:normal;color:#8a6a1e}
+
 .висновки-низ{margin-top:8px}
-.дві-колонки{display:grid;grid-template-columns:1.4fr 1fr;gap:22px}
-.дві-колонки h5,.межі-заг{font-size:9.5px;letter-spacing:.09em;
-  text-transform:uppercase;color:var(--ff-text-muted);margin:0 0 6px}
-.межі-заг{margin-top:14px;padding-top:12px;border-top:1px solid var(--ff-border)}
-ol.контракт{margin:0 0 9px;padding-left:17px;font-size:12px;line-height:1.5}
-p.прав{font-size:12px;line-height:1.5;margin:0 0 7px;color:var(--ff-text-muted)}
-p.прав.важливо{color:#8C2F22}
-ul.межі-сп{margin:0;padding-left:17px;font-size:12px;line-height:1.55}
+ul.межі-сп{margin:0;padding-left:17px;font-size:12.5px;line-height:1.55}
 ul.межі-сп li{margin-bottom:4px}
+p.прав{font-size:12px;line-height:1.5;margin:9px 0 0}
+p.прав.важливо{color:#8C2F22}
