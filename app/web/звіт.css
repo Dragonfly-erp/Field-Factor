@@ -1193,6 +1193,7 @@ body.показ .смуга-показу{display:block}
 .тенденція b{display:block;font-family:var(--ff-числа);font-size:22px;
  line-height:1.2;color:var(--кол)}
 .тенденція b em{font-style:normal;font-size:11px;color:var(--ff-text-muted);
+ margin-left:7px;
  font-family:var(--ff-шрифт)}
 .тенденція .тихо{display:block;font-size:11px;color:var(--ff-text-muted)}
 
@@ -1852,3 +1853,23 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .ризик .склад b{color:var(--ff-text);font-size:13px}
 .ризик .тихо{font-size:11.5px;color:var(--ff-text-muted);margin-top:8px;
  line-height:1.4}
+
+/* Сезон проти медіани: три показники × дванадцять місяців. Клітинка несе
+   різницю з медіаною того ж місяця, колір — бік і силу розходження.
+   Місяці поза вегетаційним сезоном лишаються видимими, але притишені:
+   без них не видно, з чим сезон прийшов. */
+.відхилення{display:flex;flex-direction:column;gap:10px}
+.ряд-відхилень .шапка{display:flex;align-items:baseline;gap:9px;margin-bottom:4px}
+.ряд-відхилень .шапка .назва{font-size:13px;font-weight:600;min-width:170px}
+.ряд-відхилень .шапка b{font-family:var(--ff-числа);font-size:19px}
+.ряд-відхилень .шапка b.плюс{color:#2E6B24}
+.ряд-відхилень .шапка b.мінус{color:var(--ff-red)}
+.ряд-відхилень .шапка .тихо{font-size:11.5px;color:var(--ff-text-muted)}
+.ряд-відхилень .місяці{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+.ряд-відхилень .клітина{border:1px solid var(--ff-border);border-radius:4px;
+ padding:5px 2px;text-align:center;display:flex;flex-direction:column;gap:2px;
+ opacity:.45}
+.ряд-відхилень .клітина.сезон{opacity:1}
+.ряд-відхилень .клітина em{font-size:10px;font-style:normal;
+ color:var(--ff-text-muted)}
+.ряд-відхилень .клітина b{font-family:var(--ff-числа);font-size:12.5px}
