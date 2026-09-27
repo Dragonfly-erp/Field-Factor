@@ -2615,3 +2615,273 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
   border:var(--ff-рамка);border-radius:99px;background:var(--ff-bg);
   color:var(--ff-text-muted)}
 .пф-керування button:hover{color:var(--ff-bronze);border-color:var(--ff-bronze)}
+
+/* ── ЕКРАН 03 · ПОГОДА → ПОСІВ → УРОЖАЙ ───────────────────────────────
+   Три типи свідчень розрізняються не лише кольором: коридор — бліда
+   підкладка без обведення, придатні доби — смуга з обведенням, сівба —
+   кругла точка з літерою класу всередині. Хто не розрізняє кольорів,
+   читає форму й літеру. */
+
+.керування-погодою.широке { flex-wrap: wrap; row-gap: 10px; }
+.керування-погодою.широке label { min-width: 0; }
+.керування-погодою.широке select { max-width: 190px; }
+.керування-погодою .кн-скид,
+.доба-список .кн-закрити {
+  border: 1px solid var(--лінія); background: transparent; border-radius: 8px;
+  padding: 5px 11px; font: inherit; font-size: 12px; cursor: pointer;
+  color: var(--текст-тихо);
+}
+.керування-погодою .кн-скид:hover,
+.доба-список .кн-закрити:hover { border-color: var(--акцент); color: var(--акцент); }
+.керування-погодою .роки-джерела,
+.керування-погодою .попередження03 {
+  flex-basis: 100%; font-size: 12px; line-height: 1.5;
+  color: var(--текст-тихо); margin: 0;
+}
+.керування-погодою .попередження03 {
+  background: #F6EFE2; border-left: 3px solid #D5A13B; border-radius: 6px;
+  padding: 8px 12px; color: var(--текст);
+}
+
+/* головний графік */
+.таймлайн.посівний .придатні {
+  fill: #7FB069; stroke: #4C7C3A; stroke-width: .8; opacity: .9;
+}
+.таймлайн.посівний .придатні.поза { fill: #C9D8BE; stroke: #9FB394; }
+.таймлайн.посівний .посів-точка circle { stroke: #F7F4EC; stroke-width: 2; }
+.таймлайн.посівний .посів-точка { cursor: pointer; }
+.таймлайн.посівний .посів-точка:hover circle { stroke: #17231A; }
+.таймлайн.посівний .посів-знак {
+  font-size: 9px; font-weight: 700; fill: #fff; pointer-events: none;
+}
+.таймлайн.посівний .урожай-смуга { fill: #C79A3A; }
+.таймлайн.посівний .урожай-нема {
+  fill: none; stroke: var(--лінія); stroke-width: 1; stroke-dasharray: 3 3;
+}
+.таймлайн.посівний .урожай-число { font-size: 12px; font-weight: 700; fill: var(--текст); }
+.таймлайн.посівний .урожай-дрібне { font-size: 10.5px; fill: var(--текст-тихо); }
+.таймлайн.посівний .рік-хвіст { font-size: 10px; fill: var(--текст-тихо); }
+
+.легенда-вікна i.крапка { border-radius: 50%; width: 11px; height: 11px; }
+.легенда-вікна i.урожай { background: #C79A3A; }
+
+/* підсумок класів */
+.кп-підсумок {
+  background: var(--картка); border: 1px solid var(--лінія);
+  border-radius: 12px; padding: 14px 16px; min-width: 290px;
+}
+.кп-підсумок .шапка { display: block; margin-bottom: 10px; font-size: 14px; }
+.кп-ряд {
+  display: grid; grid-template-columns: 12px minmax(0, 1fr) auto;
+  gap: 4px 9px; align-items: baseline; padding: 5px 0;
+  border-bottom: 1px dotted var(--лінія);
+}
+.кп-ряд i { width: 11px; height: 11px; border-radius: 50%; }
+.кп-ряд span { font-size: 12.5px; line-height: 1.35; }
+.кп-ряд b { font-size: 15px; }
+.кп-ряд em {
+  grid-column: 2 / -1; font-size: 11.5px; color: var(--текст-тихо);
+  font-style: normal;
+}
+.кп-разом { padding-top: 9px; font-size: 13px; }
+.кп-підсумок .дрібне { font-size: 11.5px; color: var(--текст-тихо); line-height: 1.5; }
+
+/* перелік полів однієї доби */
+.доба-список {
+  margin-top: 14px; border: 1px solid var(--акцент); border-radius: 12px;
+  padding: 12px 14px; background: var(--картка);
+}
+.доба-список .шапка {
+  display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.доба-список .кн-закрити { margin-left: auto; }
+.клас-мітка {
+  border-left: 4px solid var(--кол, var(--лінія)); padding-left: 8px;
+  font-size: 12px;
+}
+.доба-таблиця { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.доба-таблиця th, .доба-таблиця td {
+  padding: 5px 8px; border-bottom: 1px solid var(--лінія);
+  font-size: 12.5px; text-align: left;
+}
+.доба-таблиця th { font-size: 11px; color: var(--текст-тихо); font-weight: 600; }
+.доба-таблиця .ч, .кп-ряд b.ч { text-align: right; font-variant-numeric: tabular-nums; }
+.кн-мале {
+  border: 1px solid var(--лінія); background: transparent; border-radius: 7px;
+  padding: 3px 9px; font: inherit; font-size: 11.5px; cursor: pointer;
+}
+.кн-мале:hover { border-color: var(--акцент); color: var(--акцент); }
+
+/* один сезон */
+.сезон-деталь .опад { fill: #4E82AE; }
+.сезон-деталь .лінія-темп { fill: none; stroke: #C75547; stroke-width: 1.4; }
+.сезон-деталь .без-даних {
+  fill: repeating-linear-gradient(45deg, #E8E3D6, #E8E3D6 3px, transparent 3px, transparent 7px);
+  fill: #ECE7DA; opacity: .55;
+}
+.сезон-деталь .придатні { fill: #7FB069; stroke: #4C7C3A; stroke-width: .7; }
+.сезон-деталь .фаза-смуга { fill: #D9CFB6; opacity: .55; }
+.сезон-деталь .фаза-смуга.ф1 { fill: #C7D6BC; }
+.сезон-деталь .фаза-смуга.ф2 { fill: #E0D3B4; }
+.сезон-деталь .фаза-підпис { font-size: 9.5px; fill: #5B5A4E; }
+.сезон-деталь .робота-стрижень { stroke: #17231A; stroke-width: 1; stroke-dasharray: 2 2; }
+.сезон-деталь .робота { cursor: pointer; }
+.сезон-деталь .робота circle { stroke: #F7F4EC; stroke-width: 1.6; }
+.сезон-деталь .робота.є circle { stroke: #17231A; stroke-width: 2.4; }
+.сд-легенда {
+  display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 11.5px;
+  color: var(--текст-тихо); margin: 4px 0 2px;
+}
+.сд-легенда span { display: inline-flex; align-items: center; gap: 6px; }
+.сд-легенда em { font-style: normal; opacity: .75; }
+.сд-легенда i { width: 15px; height: 10px; border-radius: 3px; display: inline-block; }
+.сд-легенда i.опад { background: #4E82AE; }
+.сд-легенда i.темп { background: #C75547; height: 3px; }
+.сд-легенда i.коридор { background: #E3DAC4; }
+.сд-легенда i.придатні { background: #7FB069; border: 1px solid #4C7C3A; }
+.сд-легенда i.фаза { background: #D9CFB6; }
+.сд-легенда i.сівба { background: #2E6B24; border-radius: 50%; width: 11px; height: 11px; }
+.сд-низ {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 16px; margin-top: 14px;
+}
+.сд-група, .сд-поле {
+  background: var(--картка); border: 1px solid var(--лінія);
+  border-radius: 12px; padding: 13px 15px;
+}
+.сд-група .шапка, .сд-поле .шапка { display: block; margin-bottom: 9px; }
+.сд-ряд {
+  display: flex; justify-content: space-between; gap: 14px; align-items: baseline;
+  padding: 5px 0; border-bottom: 1px dotted var(--лінія); font-size: 12.5px;
+}
+.сд-ряд b { text-align: right; }
+.сд-ряд em { font-style: normal; color: var(--текст-тихо); font-weight: 400; font-size: 11.5px; }
+.сд-ряд.тихо { color: var(--текст-тихо); }
+.сд-вибір { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; }
+.кн-поле {
+  border: 1px solid var(--лінія); background: transparent; border-radius: 7px;
+  padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer;
+}
+.кн-поле.є { background: var(--акцент); color: #fff; border-color: var(--акцент); }
+.кн-поле.скид { border-style: dashed; color: var(--текст-тихо); }
+.сд-роботи ul { list-style: none; padding: 0; margin: 8px 0; }
+.сд-роботи li {
+  display: flex; align-items: baseline; gap: 8px; font-size: 12.5px;
+  padding: 3px 0;
+}
+.сд-роботи li i {
+  width: 9px; height: 9px; border-radius: 2px; flex: none;
+}
+.сд-група .дрібне, .сд-поле .дрібне, .сд-роботи .дрібне {
+  font-size: 11.5px; color: var(--текст-тихо); line-height: 1.5;
+}
+
+/* матриця фаз */
+.мф-шапка {
+  display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.мф-шапка .орієнтовна {
+  background: #F6EFE2; border: 1px solid #E0CFA8; border-radius: 20px;
+  padding: 3px 12px; font-size: 11.5px; color: #7A6330;
+}
+.мф-таблиця { width: 100%; border-collapse: collapse; }
+.мф-таблиця th {
+  text-align: left; font-size: 11px; font-weight: 600; color: var(--текст-тихо);
+  padding: 6px 8px; border-bottom: 1px solid var(--лінія); vertical-align: bottom;
+}
+.мф-таблиця th em { display: block; font-style: normal; opacity: .7; }
+.мф-таблиця td { padding: 6px 8px; border-bottom: 1px solid var(--лінія); }
+.мф-таблиця tr.є { background: #EDF2E8; }
+.мф-таблиця tr[data-рік-рядок] { cursor: pointer; }
+.мф-таблиця tr[data-рік-рядок]:hover { background: #F1EDE2; }
+.мф-рік { white-space: nowrap; }
+.мф-к { min-width: 108px; }
+.мф-смуга {
+  display: block; height: 9px; border-radius: 3px; background: #EAE5D8;
+  overflow: hidden; margin-bottom: 3px;
+}
+.мф-смуга i { display: block; height: 100%; }
+.мф-к b { font-size: 12px; font-variant-numeric: tabular-nums; }
+.мф-нема { color: var(--текст-тихо); font-size: 11.5px; }
+
+/* розподіл полів */
+.рп { margin-top: 16px; }
+.рп .шапка { display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.рп-точка { stroke: #F7F4EC; stroke-width: 1.2; }
+.рп-точка.з-датою { stroke-width: 1.6; }
+.рп .дрібне { font-size: 11.5px; color: var(--текст-тихо); line-height: 1.5; }
+
+/* інсайти */
+.інсайти {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px; margin: 0 0 18px;
+}
+.інс {
+  background: var(--картка); border: 1px solid var(--лінія);
+  border-left: 4px solid #7FB069; border-radius: 12px; padding: 13px 15px;
+}
+.інс.увага { border-left-color: #D5A13B; }
+.інс.прогалина { border-left-color: #8A8778; background: #F3F0E7; }
+.інс-шапка { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.інс-стан { font-size: 11px; color: var(--текст-тихо); white-space: nowrap; }
+.інс-текст { margin: 8px 0 4px; font-size: 13.5px; line-height: 1.45; }
+.інс-під { margin: 0 0 10px; font-size: 11.5px; color: var(--текст-тихо); line-height: 1.5; }
+.інсайти .походження { grid-column: 1 / -1; margin: 0; }
+
+.історія-тіло.друге { margin-top: 14px; }
+
+@media (max-width: 1180px) {
+  .інсайти { grid-template-columns: minmax(0, 1fr); }
+  .сд-низ { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .керування-погодою.широке select { max-width: 150px; }
+  .мф-к { min-width: 74px; }
+  .мф-таблиця th, .мф-таблиця td { padding: 5px 4px; }
+}
+
+/* Строк сівби у таблиці наборів робіт. Значок і слово разом: значок
+   тримає щільність, слово знімає потребу вгадувати, що він означає. */
+.строк-мітка {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px;
+  white-space: nowrap;
+}
+.строк-мітка i {
+  width: 16px; height: 16px; border-radius: 50%; flex: none;
+  background: var(--кол, #8A8778); color: #fff; font-style: normal;
+  font-size: 10px; font-weight: 700; display: inline-flex;
+  align-items: center; justify-content: center;
+}
+.ф03-таблиця .кн-мале { margin-left: 6px; }
+
+.мф-таблиця tr.неповний td { opacity: .62; }
+.мф-рік em {
+  display: block; font-style: normal; font-size: 10px; color: #8A6A2E;
+}
+.мф-таблиця tr.неповний .мф-смуга i {
+  background-image: repeating-linear-gradient(45deg,
+    rgba(255,255,255,.55) 0 3px, transparent 3px 6px);
+}
+.історія-тіло.друге .підсумок-вікна { max-width: 560px; }
+
+/* Головний графік потребує ширини: на вузькому екрані підсумок класів
+   іде ПІД нього, а не забирає третину осі. Стиснута до 340 px шкала
+   березень–червень не читається взагалі, і показувати її такою — гірше,
+   ніж перенести підсумок нижче. */
+@media (max-width: 1180px) {
+  .історія-тіло { grid-template-columns: minmax(0, 1fr); }
+  .кп-підсумок { min-width: 0; }
+}
+@media (max-width: 900px) {
+  .таймлайн.посівний { min-width: 680px; }
+  .історія-вікна > .історія-тіло > div:first-child { overflow-x: auto; }
+  .сезон-деталь > svg { min-width: 680px; }
+  .сезон-деталь { overflow-x: auto; }
+}
+
+/* Коридор у розгортанні сезону. Без власного правила rect лишався
+   чорним: `.коридор-фон` стилізований лише всередині `.таймлайн`, а тут
+   інший svg. Чорна смуга читалась як ще один стан, якого не існує. */
+.сезон-деталь .коридор-фон { fill: #5E8A44; opacity: .16; }
