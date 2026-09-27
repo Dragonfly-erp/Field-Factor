@@ -2013,3 +2013,66 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
  font-weight:600}
 .місячна .тіло-деталізації{margin-top:12px}
 .озимі .перемикач.культури{margin-bottom:12px}
+
+/* Історія погодного вікна: один рядок — один рік. Головний інструмент
+   екрана, тому він великий і клікабельний. Колір несе шар, не оцінку. */
+.історія-тіло{display:grid;grid-template-columns:1fr 320px;gap:18px;
+ align-items:start}
+.таймлайн{width:100%;height:auto;display:block}
+.таймлайн .вісь-сітка{stroke:var(--ff-border);stroke-width:1}
+.таймлайн .вісь-дрібне{font-size:10.5px;fill:var(--ff-text-muted)}
+.таймлайн .коридор-фон{fill:#5E8A44;opacity:.10}
+.таймлайн .коридор-підпис{font-size:11px;fill:#4A6B36;font-weight:600}
+.таймлайн .рядок-року .підкладка{fill:transparent;cursor:pointer}
+.таймлайн .рядок-року:hover .підкладка{fill:rgba(0,0,0,.035)}
+.таймлайн .рядок-року.є .підкладка{fill:var(--ff-bronze-soft)}
+.таймлайн .рік{font-size:12.5px;fill:var(--ff-text-muted);
+ font-family:var(--ff-числа)}
+.таймлайн .рядок-року.є .рік{font-weight:700;fill:var(--ff-text)}
+.таймлайн .вікно-смуга{fill:#5E8A44;opacity:.85}
+.таймлайн .вікно-смуга.озиме{fill:#8A6B2C;opacity:.8}
+.таймлайн .маркер{stroke-width:2.4}
+.таймлайн .маркер.прогрів{stroke:#8A6B2C}
+.таймлайн .маркер.мороз{stroke:#4E82AE}
+.таймлайн .маркер.зупинка{stroke:#C75547}
+.таймлайн .праворуч{font-size:11.5px;fill:var(--ff-text-muted);
+ font-family:var(--ff-числа)}
+.таймлайн .рядок-року.є .праворуч{fill:var(--ff-text);font-weight:600}
+.легенда-вікна{display:flex;gap:18px;flex-wrap:wrap;font-size:11.5px;
+ color:var(--ff-text-muted);margin-top:8px}
+.легенда-вікна i{display:inline-block;width:12px;height:10px;margin-right:6px;
+ border-radius:2px;vertical-align:middle}
+.легенда-вікна i.коридор{background:#5E8A44;opacity:.25}
+.легенда-вікна i.вікно{background:#5E8A44}
+.легенда-вікна i.прогрів{background:#8A6B2C;width:3px;height:14px}
+.легенда-вікна i.мороз{background:#4E82AE;width:3px;height:14px}
+.легенда-вікна i.зупинка{background:#C75547;width:3px;height:14px}
+.підсумок-вікна{border:1px solid var(--ff-border);border-left:4px solid var(--ff-bronze);
+ border-radius:var(--ff-радіус-дрібний);background:var(--ff-surface);padding:14px 16px}
+.підсумок-вікна .шапка{display:block;font-size:14px;margin-bottom:8px}
+.підсумок-вікна .рядок{display:flex;justify-content:space-between;
+ align-items:baseline;gap:10px;flex-wrap:wrap;padding:6px 0;
+ border-top:1px solid var(--ff-border);font-size:12.5px;
+ color:var(--ff-text-muted)}
+.підсумок-вікна .рядок b{font-size:14px;color:var(--ff-text)}
+.підсумок-вікна .рядок.хиткий b{color:var(--ff-text-muted)}
+.підсумок-вікна .рядок .дрібне{flex-basis:100%;font-size:11px}
+.підсумок-вікна .дрібне{font-size:11px;color:var(--ff-text-muted);margin-top:8px;
+ line-height:1.4}
+
+/* Декадний розподіл опадів усередині фази */
+.декади{margin-top:16px;border:1px solid var(--ff-border);
+ border-radius:var(--ff-радіус-дрібний);background:var(--ff-surface);padding:14px 16px}
+.декади .шапка b{font-size:14px}
+.декади .шапка span{display:block;font-size:11.5px;color:var(--ff-text-muted);
+ margin:3px 0 8px}
+.декади svg{width:100%;height:auto;display:block;max-width:760px}
+.декади .стовп{fill:#4E82AE}
+.декади .стовп.сухо{fill:var(--ff-red)}
+.декади .норма-риска{stroke:var(--ff-text-muted);stroke-width:1.6;
+ stroke-dasharray:4 3}
+.декади .вісь-головна{stroke:#96A091;stroke-width:1.2}
+.декади .вісь-число{font-size:10.5px;fill:var(--ff-text);
+ font-family:var(--ff-числа)}
+.декади .вісь-дрібне{font-size:10px;fill:var(--ff-text-muted)}
+.декади .одиниця{font-size:11px;color:var(--ff-text-muted);margin-top:6px}
