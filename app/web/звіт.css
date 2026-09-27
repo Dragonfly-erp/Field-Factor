@@ -2076,3 +2076,42 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
  font-family:var(--ff-числа)}
 .декади .вісь-дрібне{font-size:10px;fill:var(--ff-text-muted)}
 .декади .одиниця{font-size:11px;color:var(--ff-text-muted);margin-top:6px}
+
+/* Профіль сезону: вісь завжди роки, зріз каже яке вікно підсумовується. */
+.профіль .ряд-перемикачів{display:flex;gap:16px;align-items:center;
+ flex-wrap:wrap;margin-bottom:12px}
+.профіль .ряд-перемикачів label{display:flex;align-items:center;gap:6px;
+ font-size:12px;color:var(--ff-text-muted)}
+.профіль .ряд-перемикачів select{font-family:var(--ff-числа);font-size:13px;
+ padding:4px 7px;border:1px solid var(--ff-border);border-radius:6px;
+ background:var(--ff-surface);color:var(--ff-text)}
+.профіль-тіло{display:grid;grid-template-columns:1fr 300px;gap:18px;
+ align-items:start}
+.профіль-роки{width:100%;height:auto;display:block;max-width:820px}
+.профіль-роки .стовп{fill:#6E8FA8;opacity:.6}
+.профіль-роки .стовп.обраний{opacity:1;fill:#2F6E8F;stroke:var(--ff-text);
+ stroke-width:1.2}
+.профіль-роки .норма-риска{stroke:var(--ff-text-muted);stroke-width:1.5;
+ stroke-dasharray:5 4}
+.профіль-роки .вісь-головна{stroke:#96A091;stroke-width:1.2}
+.профіль-роки .вісь-число{font-size:10.5px;fill:var(--ff-text-muted);
+ font-family:var(--ff-числа)}
+.профіль-роки .вісь-число.є{fill:var(--ff-text);font-weight:700}
+.профіль-роки .стовп-число{font-size:11.5px;font-weight:700;
+ fill:var(--ff-text);font-family:var(--ff-числа)}
+.профіль .одиниця{font-size:11.5px;color:var(--ff-text-muted);margin-top:6px}
+.підсумок-профілю{border:1px solid var(--ff-border);
+ border-left:4px solid #6E8FA8;border-radius:var(--ff-радіус-дрібний);
+ background:var(--ff-surface);padding:14px 16px}
+.підсумок-профілю .шапка{display:block;font-size:14px;margin-bottom:8px}
+.підсумок-профілю .рядок{display:flex;justify-content:space-between;
+ align-items:baseline;gap:10px;flex-wrap:wrap;padding:6px 0;
+ border-top:1px solid var(--ff-border);font-size:12.5px;
+ color:var(--ff-text-muted)}
+.підсумок-профілю .рядок b{font-size:15px;color:var(--ff-text);
+ font-family:var(--ff-числа)}
+.підсумок-профілю .рядок b.плюс{color:#2E6B24}
+.підсумок-профілю .рядок b.мінус{color:var(--ff-red)}
+.підсумок-профілю .рядок b.тихо{font-size:12px;color:var(--ff-text-muted);
+ font-family:var(--ff-шрифт);text-align:right}
+.підсумок-профілю .рядок .дрібне{flex-basis:100%;font-size:11px}
