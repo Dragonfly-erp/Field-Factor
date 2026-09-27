@@ -1467,3 +1467,35 @@ table.розбір td.статус .бракує-мало{margin:4px 0 0;padding
   font-size:10px;color:#4A7BA8;line-height:1.35}
 table.розбір th.кос .нап{font-size:10px;font-weight:400;
   color:var(--ff-text-muted)}
+
+/* ── екран 07: згруповані знахідки ───────────────────────────────────── */
+table.розбір tbody.зн{border-bottom:1px solid var(--ff-border)}
+table.розбір tr.голова{cursor:pointer}
+table.розбір tr.голова:hover{background:var(--ff-surface-sage)}
+table.розбір .розгорт{display:inline-block;width:12px;color:var(--ff-text-muted);
+  font-size:10px;margin-right:4px}
+table.розбір tr.деталі{display:none}
+table.розбір tbody.відкрито tr.деталі{display:table-row}
+table.розбір tr.деталі>td{background:var(--ff-surface);padding:9px 12px 12px}
+table.поля-зн{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px}
+table.поля-зн thead th{font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--ff-text-muted);text-align:left;padding:2px 7px;font-weight:600;
+  border-bottom:1px solid var(--ff-border)}
+table.поля-зн td,table.поля-зн th{padding:4px 7px;vertical-align:top;text-align:left;
+  border-bottom:1px solid rgba(216,221,206,.5)}
+table.поля-зн th{font-family:var(--ff-числа);font-weight:600;width:56px}
+table.поля-зн td.факт{font-family:var(--ff-числа);font-size:10.5px;
+  color:var(--ff-text-muted)}
+table.поля-зн .чому-саме{margin-top:3px;font-family:var(--ff-шрифт);font-size:10px;
+  color:var(--ff-text);line-height:1.4}
+.тип-мітка{font-family:var(--ff-числа);font-size:9.5px;padding:1px 5px;
+  border-radius:3px;background:var(--ff-surface-sage);color:var(--ff-text-muted)}
+.бракує-блок{font-size:11px;color:#4A7BA8;margin-bottom:6px}
+table.розбір td.вплив{width:110px}
+.вп-док b,.вп-пот b,.вп-ні b{display:block;font-family:var(--ff-числа);font-size:14px}
+.вп-док em,.вп-пот em,.вп-ні em{font-style:normal;font-size:9px;letter-spacing:.06em;
+  text-transform:uppercase}
+.вп-док{color:#2E5A1E}.вп-пот{color:#7A5A12}.вп-ні{color:var(--ff-text-muted)}
+.вп-нема{color:var(--ff-text-muted)}
+table.розбір td.статус .порог{display:block;font-size:9.5px;
+  color:var(--ff-text-muted);margin-top:2px}
