@@ -1383,3 +1383,37 @@ table.фп td.кл.косяк i{background:rgba(160,92,51,.82);color:#fff;
 .ґрунт-джерела{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;
   font-size:11px;color:var(--ff-text-muted)}
 .ґрунт-карта.висока iframe{height:min(78vh,860px)}
+
+/* ── ЕКРАН 07 · РОЗБІР КОСЯКІВ ─────────────────────────────────────────
+   Реєстр, а не полотно: тут читають рядок за рядком, тому таблиця вузька
+   в першій колонці й широка в двох останніх. */
+.розбір-основне{display:block;overflow-y:auto}
+.панель.розбір-тип{margin-bottom:14px}
+.панель.розбір-тип h2 i{display:inline-block;width:10px;height:10px;
+  border-radius:2px;margin-right:7px;vertical-align:middle}
+.підхід-типу{margin:0 0 10px;font-size:12px;font-style:italic;
+  color:var(--ff-text-muted)}
+.розбір-поле{margin-bottom:12px;border-top:1px solid var(--ff-border);
+  padding-top:9px}
+.розбір-поле:first-child{border-top:0;padding-top:0}
+.розбір-шапка{display:flex;align-items:baseline;gap:9px;margin-bottom:5px}
+.розбір-шапка b{font-family:var(--ff-числа);font-size:14px}
+.розбір-шапка span{font-size:11.5px;color:var(--ff-text-muted)}
+table.розбір{width:100%;border-collapse:collapse;font-size:12px}
+table.розбір thead th{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ff-text-muted);font-weight:600;text-align:left;
+  padding:3px 8px 4px;border-bottom:1px solid var(--ff-border)}
+table.розбір th.кос{width:96px;font-weight:600;font-size:12px;text-align:left;
+  vertical-align:top;padding:7px 8px;color:var(--ff-text)}
+table.розбір td{vertical-align:top;padding:7px 8px;line-height:1.45;
+  border-bottom:1px solid rgba(216,221,206,.55)}
+table.розбір td.факт{width:24%;font-family:var(--ff-числа);font-size:11.5px;
+  color:var(--ff-text-muted)}
+table.розбір ul{margin:0;padding-left:15px}
+table.розбір li{margin-bottom:4px}
+table.розбір a.дж{font-size:10.5px;white-space:nowrap;color:var(--ff-blue)}
+table.розбір .без-дж{font-size:10.5px;color:#B0762A;font-style:normal}
+.нема-пояснення{font-size:11.5px;color:var(--ff-text-muted);font-style:italic}
+.розбір-низ{margin-top:8px}
+table.джерела td{padding:5px 8px;vertical-align:top;font-size:12px}
+.бракує{margin:0;padding-left:16px;font-size:12.5px;line-height:1.5}
