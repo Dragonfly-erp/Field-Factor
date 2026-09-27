@@ -2233,3 +2233,329 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .легенда-вікна i.волога{background:linear-gradient(90deg,#C75547 0 33%,
  #D5A13B 33% 66%,#4E82AE 66% 100%);width:22px}
 .легенда-вікна em{font-style:normal;opacity:.7}
+
+
+/* ── екран 04 · режим «Поле» ───────────────────────────────────────────
+   Третій вид тієї самої таблиці. Правила поверхні ті самі, що на решті
+   звіту: тепла кістка, великі картки, слово біля кожного числа.
+
+   Головна відмінність від таблиці — КОМПОНУВАННЯ ВЕРТИКАЛЬНЕ. Таблиця
+   має право на горизонтальне прокручування, бо вона матриця; профіль
+   одного поля прокручуватись убік не повинен ніколи, інакше половина
+   доказу просто не побачена.                                           */
+
+/* Режим «Поле» гортається ТІЛЬКИ вниз. Спільне правило панелей ставить
+   `overflow:auto`, бо більшість екранів звіту — матриці, яким бічне
+   прокручування законне. Профілю одного поля воно заборонене: половина
+   доказу за краєм означає, що її не побачили. */
+.пп .панель,.пп .панель .вміст{overflow:visible}
+.пп{display:block}
+.пп-шапка{display:flex;justify-content:flex-end;margin-bottom:10px}
+
+.пп-рама{display:grid;grid-template-columns:238px minmax(0,1fr);gap:16px;
+  align-items:start}
+.пп-тіло{min-width:0}
+
+/* ── перелік полів ──────────────────────────────────────────────────── */
+.пп-бік{position:sticky;top:6px;background:var(--ff-surface);
+  border:var(--ff-рамка);border-radius:var(--ff-радіус);overflow:hidden}
+.пп-пошук{display:block;padding:11px 12px 9px;border-bottom:var(--ff-рамка)}
+.пп-пошук span{display:block;font-size:11px;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ff-text-muted);margin-bottom:5px}
+.пп-пошук input{width:100%;font:inherit;font-size:13px;padding:6px 9px;
+  border:var(--ff-рамка);border-radius:var(--ff-радіус-дрібний);
+  background:var(--ff-bg);color:var(--ff-text)}
+.пп-пошук input:focus{outline:2px solid var(--ff-forest);outline-offset:-1px}
+.пп-перелік{max-height:min(62vh,640px);overflow-y:auto}
+.пп-масив{position:sticky;top:0;z-index:1;display:flex;gap:6px;
+  justify-content:space-between;padding:6px 12px 5px;
+  background:var(--ff-surface-sage);font-size:11px;font-weight:600;
+  letter-spacing:.03em;color:var(--ff-forest-deep)}
+.пп-масив span{color:var(--ff-text-muted);font-weight:400}
+.пп-рядок{display:flex;align-items:baseline;gap:8px;width:100%;
+  padding:5px 12px;border:0;background:none;font:inherit;font-size:12.5px;
+  cursor:pointer;text-align:left;color:var(--ff-text);
+  border-bottom:1px solid rgba(216,221,206,.5)}
+.пп-рядок:hover{background:var(--ff-forest-soft)}
+.пп-рядок.є{background:var(--ff-forest);color:#fff}
+.пп-рядок.є .пп-га,.пп-рядок.є .пп-осі{color:rgba(255,255,255,.82)}
+.пп-н{flex:1;font-weight:600}
+.пп-га{font-size:11.5px;color:var(--ff-text-muted)}
+.пп-осі{font-size:11px;color:var(--ff-text-muted);min-width:30px;
+  text-align:right}
+/* Поле без жодної виміряної осі не ховається і не фарбується тривожно:
+   воно просто тихіше. Порожній профіль факторів — це стан даних, а не
+   погане поле. */
+.пп-рядок.порожнє .пп-н{font-weight:400;color:var(--ff-text-muted)}
+.пп-рядок.порожнє.є .пп-н{color:#fff}
+.пп-пусто,.пп-низ{padding:9px 12px;font-size:11.5px;
+  color:var(--ff-text-muted)}
+.пп-низ{border-top:var(--ff-рамка);background:var(--ff-bg)}
+
+/* ── заголовок поля ─────────────────────────────────────────────────── */
+.пп-заголовок{margin-bottom:12px}
+.пп-заголовок h1{margin:0;font-size:27px;line-height:1.15;font-weight:700;
+  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.пп-імʼя-масиву{font-size:15px;font-weight:400;
+  color:var(--ff-text-muted);letter-spacing:0}
+.пп-стрічка{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+/* Мітка покриття НЕ фарбується тривожно: «немає» — це стан даних, який
+   читають, а не помилка, за яку сварять. Різниця між «є» і «немає»
+   тримається на заливці І на самому слові, не лише на кольорі. */
+.пп-мітка{font-size:11.5px;padding:3px 9px;border-radius:99px;
+  border:var(--ff-рамка);background:var(--ff-bg);color:var(--ff-text-muted)}
+.пп-мітка.є{background:var(--ff-forest-soft);border-color:#B9CBB2;
+  color:var(--ff-forest-deep)}
+
+/* ── паспорт ────────────────────────────────────────────────────────── */
+.пп-паспорт{display:grid;grid-template-columns:230px minmax(0,1.15fr) minmax(0,1fr);
+  gap:16px;align-items:start}
+.пп-контур{text-align:center}
+.пп-контур svg{width:100%;max-width:190px;height:auto;display:block;
+  margin:0 auto}
+.пп-контур-п{display:block;margin-top:6px;font-size:10.5px;line-height:1.4;
+  color:var(--ff-text-muted)}
+.пп-контур.нема{border:1px dashed var(--ff-border);border-radius:var(--ff-радіус);
+  padding:22px 14px;background:var(--ff-bg)}
+.пп-контур.нема .риска{font-size:24px;color:var(--ff-border);line-height:1}
+.пп-контур.нема b{display:block;margin:5px 0 3px;font-size:13px}
+.пп-контур.нема span{font-size:11px;color:var(--ff-text-muted)}
+.пп-факти{margin-top:12px;text-align:left}
+.пп-факти .пп-рядок{display:flex;justify-content:space-between;gap:8px;
+  padding:4px 0;border:0;font-size:12px;cursor:default;background:none}
+.пп-факти .пп-рядок:hover{background:none}
+.пп-факти .пп-рядок span{color:var(--ff-text-muted)}
+.пп-кроки{margin-top:8px;font-size:11.5px}
+.пп-кроки>span{display:block;color:var(--ff-text-muted);
+  text-transform:uppercase;letter-spacing:.04em;font-size:10.5px}
+.пп-кроки ul{margin:4px 0 0;padding-left:16px}
+.пп-кроки li{margin:2px 0}
+
+.пп-стани{display:flex;flex-direction:column;gap:9px}
+.пп-стан{border:var(--ff-рамка);border-left-width:4px;
+  border-radius:var(--ff-радіус-дрібний);padding:9px 11px;
+  background:var(--ff-surface)}
+/* Три стани — три різні твердження, і кожне має свій край, свою заливку
+   і свій підзаголовок. Розрізняти їх лише кольором не можна: саме на
+   цій межі гіпотеза й перетворюється на факт. */
+.пп-стан.факт{border-left-color:var(--ff-forest);background:var(--ff-forest-soft)}
+.пп-стан.гіпотеза{border-left-color:var(--ff-amber);background:var(--ff-amber-soft)}
+.пп-стан.перевірка{border-left-color:var(--ff-blue);background:var(--ff-blue-soft)}
+.пп-стан b{display:block;font-size:13.5px}
+.пп-стан em{display:block;font-style:normal;font-size:11px;
+  color:var(--ff-text-muted);margin-bottom:5px}
+.пп-стан ul{margin:0;padding-left:16px;font-size:12.5px;line-height:1.45}
+.пп-стан li{margin:2px 0}
+.пп-стан p{margin:0;font-size:12px}
+
+.пп-напрям{border:var(--ff-рамка);border-radius:var(--ff-радіус-дрібний);
+  padding:11px 12px;background:var(--ff-surface)}
+.пп-напрям b{display:flex;align-items:center;gap:7px;font-size:14.5px;
+  margin-bottom:4px}
+.пп-напрям>span{display:block;font-size:12px;color:var(--ff-text-muted)}
+.пп-напрям em{display:block;font-style:normal;font-size:12px;margin-top:5px;
+  padding-top:5px;border-top:var(--ff-рамка)}
+.пп-напрям p{margin:7px 0 0;font-size:11px;line-height:1.45}
+.пп-напрям.нема{border-style:dashed;background:var(--ff-bg)}
+.пп-напрям.нема b{display:block}
+.пп-напрям.нема span{margin-top:4px;font-size:12px}
+
+/* ── значки станів ──────────────────────────────────────────────────── */
+.ст{display:inline-flex;align-items:center;gap:4px;font-size:11px;
+  white-space:nowrap;color:var(--ff-text-muted)}
+.ст i{font-style:normal;font-size:12px;line-height:1}
+.ст.виміряно{color:var(--ff-forest-deep)}
+.ст.виміряно i{color:var(--ff-forest)}
+.ст.оцінено{color:#3E6A8E}
+.ст.оцінено i{color:var(--ff-blue)}
+.ст.правило{color:#7A5C1F}
+.ст.правило i{color:var(--ff-bronze)}
+.ст.нема{color:#8C9389}
+.ст.чисто{color:var(--ff-text-muted)}
+.ст.контекст{color:#7A5C1F}
+.ст.контекст i{color:var(--ff-amber)}
+.дія{display:inline-flex;align-items:center;justify-content:center;
+  width:17px;height:17px;border-radius:4px;font-style:normal;
+  font-size:11px;font-weight:700;flex:none}
+.дія.чисто{background:none;border:1px solid var(--ff-border);
+  color:var(--ff-text-muted);font-weight:400}
+
+/* Смуга оцінки. Штрихування для «немає даних» — щоб порожнє читалось
+   порожнім навіть чорно-білим друком. */
+.ос-смуга{display:block;height:9px;border-radius:3px;
+  background:#E7E9DE;overflow:hidden;position:relative}
+.ос-смуга i{display:block;height:100%;border-radius:3px}
+.ос-смуга.мʼяка i{opacity:.72}
+.ос-смуга.нема{background:repeating-linear-gradient(135deg,
+  #E7E9DE 0 4px,#F4F5EE 4px 8px)}
+
+/* ── розріз ─────────────────────────────────────────────────────────── */
+.рз{display:flex;flex-direction:column;gap:2px}
+.рз-шар{display:grid;grid-template-columns:212px minmax(0,1fr);gap:14px;
+  padding:11px 0;border-top:var(--ff-рамка)}
+.рз-шар:first-child{border-top:0;padding-top:2px}
+.рз-лівий b{display:block;font-size:14.5px}
+.рз-лівий em{display:block;font-style:normal;font-size:11.5px;line-height:1.4;
+  color:var(--ff-text-muted);margin-top:2px}
+.рз-лічба{display:inline-block;margin-top:6px;font-size:11px;padding:2px 7px;
+  border-radius:99px;background:var(--ff-bg);border:var(--ff-рамка);
+  color:var(--ff-text-muted)}
+/* auto-FILL, не auto-fit: у шарі «Середовище» всього дві осі, і під
+   auto-fit вони розтягувались на всю ширину — дві величезні смуги проти
+   пʼяти нормальних у сусідньому шарі читались як різні шкали. */
+.рз-осі{display:grid;grid-template-columns:repeat(auto-fill,minmax(214px,1fr));
+  gap:7px 12px}
+/* Клітинка осі мусить УМІТИ СТИСКАТИСЬ: перша колонка на `1fr` без
+   `minmax(0,…)` тримає ширину свого тексту, і сітка тихо вилазить за
+   панель. Тут це заборонено — режим не гортається вбік. */
+.рз-вісь{padding:6px 9px;border-radius:var(--ff-радіус-дрібний);
+  background:var(--ff-bg);border:1px solid transparent;min-width:0}
+.рз-ряд{display:grid;grid-template-columns:minmax(42px,1fr) 20px auto auto;
+  gap:8px;align-items:center;margin-top:5px}
+.рз-вісь.виміряно{background:var(--ff-forest-soft);border-color:#C6D6BF}
+.рз-вісь.оцінено{background:var(--ff-blue-soft);border-color:#C3D6E4}
+.рз-вісь.правило{background:var(--ff-bronze-soft);border-color:#E0D1AE}
+.рз-вісь.нема{background:var(--ff-bg);border-style:dashed;
+  border-color:var(--ff-border)}
+/* Назва осі ПЕРЕНОСИТЬСЯ, а не обрізається трьома крапками: «Живлення ·
+   P·K·Mg·S і ємність» під трикрапкою стає «Живлення · P·K…», і читач
+   бачить не те. Два рядки дешевші за втрачений сенс. */
+.рз-назва{display:block;font-size:12.5px;line-height:1.3}
+.рз-оцінка{font-size:13px;font-weight:600;text-align:right}
+.рз-вісь.нема .рз-назва,.рз-вісь.нема .рз-оцінка{color:var(--ff-text-muted)}
+.рз-межа,.лн-межа{margin:12px 0 0;padding-top:10px;
+  border-top:var(--ff-рамка);font-size:11.5px;line-height:1.5;
+  color:var(--ff-text-muted);max-width:92ch}
+
+/* ── дві діаграми поруч ─────────────────────────────────────────────── */
+.пп-двійка{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:14px;align-items:start}
+.пп-двійка .панель{margin:0}
+
+.пф-група{margin-bottom:11px}
+.пф-загл{font-size:11px;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--ff-forest-deep);padding-bottom:3px;margin-bottom:5px;
+  border-bottom:var(--ff-рамка)}
+.пф-рядок{display:grid;grid-template-columns:164px minmax(56px,1fr) 74px auto;
+  gap:9px;align-items:center;padding:4px 0;font-size:12.5px}
+.пф-назва{line-height:1.25}
+.пф-оцінка{font-size:13px;font-weight:600;text-align:right;
+  white-space:nowrap}
+.пф-рядок .пф-оцінка:not(.ч){font-weight:400}
+.пф-джерело,.пф-про{display:none}
+.пф-легенда{margin-top:10px;padding-top:9px;border-top:var(--ff-рамка);
+  display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:1.45;
+  color:var(--ff-text-muted)}
+.пф-легенда>span:last-child{display:flex;flex-wrap:wrap;gap:10px}
+
+/* Джерело осі й те, що вона вирішує, показуються, коли панель має
+   місце: на вузькому вікні вони йдуть у підказку, а не тиснуть смугу. */
+@media (min-width:1500px){
+  .пф-рядок{grid-template-columns:148px minmax(56px,1fr) 70px auto 92px}
+  .пф-джерело{display:block;font-size:11px;color:var(--ff-text-muted);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+
+.пі-графік{width:100%;height:auto;display:block}
+.пі-вісь{font-size:10px;fill:var(--ff-text-muted);
+  font-family:var(--ff-числа)}
+/* Обведення кольором тла: підпис стовпця, близького до одиниці, інакше
+   лягає просто на пунктир базової лінії і не читається ні він, ні вона. */
+.пі-значення{font-size:11.5px;font-weight:600;fill:var(--ff-text);
+  font-family:var(--ff-числа);paint-order:stroke;stroke:var(--ff-surface);
+  stroke-width:3px;stroke-linejoin:round}
+.пі-рік{font-size:11.5px;fill:var(--ff-text);font-family:var(--ff-числа)}
+.пі-культура{font-size:10.5px;fill:var(--ff-text-muted)}
+.пі-погода{font-size:10px;fill:#8C9389}
+.пі-погода.сухо{fill:#B3462F}
+.пі-погода.волого{fill:#4E82AE}
+.пі-воєнний{font-size:9.5px;fill:#8C9389}
+.пі-база{font-size:10.5px;fill:var(--ff-forest-deep)}
+.пі-стовпець rect{transition:opacity .12s}
+.пі-стовпець:hover rect{opacity:.82}
+.пі-підпис{margin-top:9px;padding-top:9px;border-top:var(--ff-рамка);
+  display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:1.5;
+  color:var(--ff-text-muted)}
+.пі-тренд{margin:9px 0 0;font-size:12px;line-height:1.45}
+
+/* ── ланцюг ─────────────────────────────────────────────────────────── */
+/* Картки ланцюга ростуть по СВОЄМУ вмісту. Під розтягуванням на
+   найвищу сусідку поле без виміряних осей діставало порожню картку на
+   пів екрана — і порожнеча читалась як недомальований екран. */
+.лн{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+  align-items:start}
+.лн-картка{border:var(--ff-рамка);border-radius:var(--ff-радіус-дрібний);
+  padding:11px 12px;background:var(--ff-surface)}
+.лн-крок{display:grid;grid-template-columns:22px 1fr;gap:3px 8px;
+  align-items:center;margin-bottom:7px;padding-bottom:6px;
+  border-bottom:var(--ff-рамка)}
+.лн-крок i{grid-row:span 2;display:flex;align-items:center;
+  justify-content:center;width:22px;height:22px;border-radius:50%;
+  background:var(--ff-forest);color:#fff;font-style:normal;
+  font-size:12px;font-weight:700}
+.лн-крок b{font-size:13.5px}
+.лн-крок em{font-style:normal;font-size:11px;color:var(--ff-text-muted)}
+.лн-картка ul{margin:0;padding:0;list-style:none;display:flex;
+  flex-direction:column;gap:7px}
+.лн-картка li{font-size:12.5px;line-height:1.4;display:flex;
+  flex-wrap:wrap;align-items:baseline;gap:5px}
+.лн-картка li b{font-weight:600}
+.лн-картка li>span{color:var(--ff-text-muted)}
+.лн-картка li em{flex-basis:100%;font-style:normal;font-size:11px;
+  color:var(--ff-text-muted)}
+.лн-картка li p{flex-basis:100%;margin:2px 0 0;font-size:11px;line-height:1.4}
+.лн-картка .тихо{margin:0;font-size:12px;color:var(--ff-text-muted)}
+
+/* ── звідки висновок ────────────────────────────────────────────────── */
+.дж{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));
+  gap:10px}
+.дж-картка{border:var(--ff-рамка);border-radius:var(--ff-радіус-дрібний);
+  padding:10px 11px;background:var(--ff-surface);display:flex;
+  flex-direction:column;gap:3px}
+.дж-картка.нема{background:var(--ff-bg);border-style:dashed}
+.дж-картка b{font-size:13px}
+.дж-покриття{font-size:11.5px;line-height:1.4;color:var(--ff-text-muted)}
+.дж-період{font-size:11.5px}
+.дж-стан{margin-top:3px;display:flex;gap:6px;align-items:baseline;
+  flex-wrap:wrap}
+.дж-стан em{font-style:normal;font-size:10.5px;color:var(--ff-text-muted)}
+
+/* ── нижні блоки таблиці під розкриття ──────────────────────────────── */
+.розкрити-04{margin:16px 0 6px;border:var(--ff-рамка);
+  border-radius:var(--ff-радіус);background:var(--ff-surface);overflow:hidden}
+.розкрити-04>summary{cursor:pointer;padding:11px 16px;font-size:14.5px;
+  font-weight:600;background:var(--ff-surface-sage);
+  display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.розкрити-04>summary span{font-size:11.5px;font-weight:400;
+  color:var(--ff-text-muted)}
+.розкрити-04>summary::marker{color:var(--ff-forest)}
+.розкрити-04[open]>summary{border-bottom:var(--ff-рамка)}
+.розкрити-про{margin:12px 16px 0;font-size:11.5px;line-height:1.5;
+  color:var(--ff-text-muted);max-width:92ch}
+.косяки-04.розкрити-04{padding:0;display:block}
+.косяки-04.розкрити-04 .кос-шапка{margin:12px 16px 10px}
+.косяки-04.розкрити-04 .кос-тип{margin:0 16px 12px}
+.кос-знаменник{font-size:11px;color:var(--ff-text-muted);margin-bottom:5px;
+  padding-bottom:4px;border-bottom:1px solid rgba(216,221,206,.6)}
+.сили-04-рама .сили-04{padding:12px 16px 14px}
+
+/* Рядок таблиці стає дверима в профіль — і про це видно, а не
+   здогадуються: курсор і підсвітка є, стрибків розмітки немає. */
+.фп tbody tr.відкривна{cursor:pointer}
+.фп tbody tr.відкривна:hover>*{background:var(--ff-forest-soft)}
+
+/* ── вузьке вікно ───────────────────────────────────────────────────── */
+@media (max-width:1280px){
+  .пп-двійка{grid-template-columns:minmax(0,1fr)}
+  .пп-паспорт{grid-template-columns:200px minmax(0,1fr)}
+  .пп-праворуч{grid-column:1 / -1}
+  .лн{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:1040px){
+  .пп-рама{grid-template-columns:minmax(0,1fr)}
+  .пп-бік{position:static}
+  .пп-перелік{max-height:220px}
+  .пп-паспорт{grid-template-columns:minmax(0,1fr)}
+  .рз-шар{grid-template-columns:minmax(0,1fr);gap:8px}
+  .пф-рядок{grid-template-columns:120px minmax(46px,1fr) 66px auto}
+}
