@@ -67,6 +67,17 @@
         "--без-браузера"
       ],
       "port": 8759
+    },
+    {
+      "name": "FieldFactor · екран 03",
+      "runtimeExecutable": "runtime/python.exe",
+      "runtimeArgs": [
+        "-X",
+        "utf8",
+        "start.py",
+        "--без-браузера"
+      ],
+      "port": 8760
     }
   ]
 }
