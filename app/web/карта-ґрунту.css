@@ -98,7 +98,10 @@ body.ґрунт{
    top явно, спрацюють обидва набори й коробку розтягне на весь екран —
    що й сталося 27.09.2026. */
 .легенда-карти{
-  position:absolute;left:auto;top:auto;right:12px;bottom:22px;
+  /* Ліворуч унизу, а не праворуч: праворуч спливає картка поля, і вони
+     б накладались. Рейка шарів займає ліву смугу поза картою, тому тут
+     легенда нікому не заважає. */
+  position:absolute;right:auto;top:auto;left:12px;bottom:22px;
   z-index:500;width:186px;
   background:rgba(255,253,252,.95);border:var(--ff-рамка);border-radius:var(--ff-радіус);
   padding:9px 11px 10px;box-shadow:0 2px 12px rgba(23,35,26,.12);
@@ -185,3 +188,26 @@ html.вбудовано body.ґрунт{min-height:100vh}
 /* значків «класи / розмах» у переліку показників більше немає */
 .шар .зон{display:none}
 .шар{grid-template-columns:1fr}
+.рейка-шарів .про-групу{margin:0 0 6px;font-size:10.5px;line-height:1.4;
+  color:var(--ff-text-muted)}
+
+/* ── зведений фактор поля в панелі ──────────────────────────────────── */
+.ф-плитки{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ф-плитка{background:var(--ff-surface-sage);border-radius:4px;padding:5px 7px;
+  display:flex;flex-direction:column;gap:1px}
+.ф-плитка em{font-style:normal;font-size:9.5px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--ff-text-muted)}
+.ф-плитка b{font-family:var(--ff-числа);font-size:13px}
+.ф-осі{display:flex;flex-wrap:wrap;gap:3px 8px;margin-top:8px}
+.ф-ось{display:flex;align-items:center;gap:4px;font-size:10.5px;
+  color:var(--ff-text-muted)}
+.ф-ось i{width:9px;height:9px;border-radius:2px;display:block;
+  border:1px solid rgba(23,35,26,.18)}
+.ф-класи,.ф-косяки{display:flex;flex-direction:column;gap:3px}
+.ф-клас{display:grid;grid-template-columns:11px 1fr auto;gap:6px;
+  align-items:center;font-size:11.5px}
+.ф-клас i{width:11px;height:11px;border-radius:2px;display:block}
+.ф-клас em{font-style:normal;font-size:10.5px;color:var(--ff-text-muted)}
+.ф-косяк{font-size:11px;border-left:2px solid #C0392B;padding-left:7px}
+.ф-косяк b{display:block;font-size:11.5px}
+.ф-косяк span{display:block;color:var(--ff-text-muted);line-height:1.35}
