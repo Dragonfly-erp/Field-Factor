@@ -2559,3 +2559,33 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
   .рз-шар{grid-template-columns:minmax(0,1fr);gap:8px}
   .пф-рядок{grid-template-columns:120px minmax(46px,1fr) 66px auto}
 }
+
+
+/* ── стан даних: несе / зламалось ─────────────────────────────────────
+   Порожній каркас — не стан. Доти сторінка малювала порожнечу, поки
+   їхав зріз, і ту саму порожнечу, коли зріз не приїхав узагалі; людина
+   не могла відрізнити «чекай» від «полагодь». Тепер це два різні
+   екрани, і другий має кнопку. */
+.стан-даних{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:9px;text-align:center;min-height:52vh;padding:40px 24px;
+  color:var(--ff-text-muted);
+}
+.стан-даних b{font-size:17px;color:var(--ff-text)}
+.стан-даних span{font-size:13px;line-height:1.5;max-width:54ch}
+.стан-даних .дрібно{font-size:11.5px}
+.стан-даних .риска{font-size:30px;color:var(--ff-border);line-height:1}
+.крутилка{width:26px;height:26px;border-radius:50%;
+  border:2.5px solid var(--ff-border);border-top-color:var(--ff-forest);
+  animation:обертання .9s linear infinite}
+@keyframes обертання{to{transform:rotate(360deg)}}
+/* Рух — не єдиний сигнал: тим, у кого анімація вимкнена, лишається
+   слово «Збираю зріз звіту» і сама рамка. */
+@media (prefers-reduced-motion:reduce){
+  .крутилка{animation:none;border-top-color:var(--ff-forest)}
+}
+.кн-повтор{margin-top:6px;font:inherit;font-size:13px;padding:7px 16px;
+  border:1px solid var(--ff-forest);border-radius:var(--ff-радіус-дрібний);
+  background:var(--ff-forest);color:#fff;cursor:pointer}
+.кн-повтор:hover{background:var(--ff-forest-deep)}
+.стан-даних.збій .риска{color:var(--ff-red)}
