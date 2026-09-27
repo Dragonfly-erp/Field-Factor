@@ -1972,3 +1972,44 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
  border-radius:20px;background:var(--ff-red-soft);color:var(--ff-red);
  display:inline-block;font-weight:600}
 .графік-фази .вісь-число.є{font-weight:700;fill:var(--ff-text)}
+
+/* Спільне керування погодним кутком: рік, проміжок, нерухома норма. */
+.керування-погодою{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;
+ padding:12px 14px;margin-bottom:12px;background:var(--ff-surface-sage);
+ border:1px solid var(--ff-border);border-radius:var(--ff-радіус-дрібний)}
+.керування-погодою label{display:flex;flex-direction:column;gap:4px;
+ font-size:11.5px;color:var(--ff-text-muted)}
+.керування-погодою select{font-family:var(--ff-числа);font-size:14px;
+ padding:5px 8px;border:1px solid var(--ff-border);border-radius:6px;
+ background:var(--ff-surface);color:var(--ff-text)}
+.керування-погодою .нерухоме{font-size:12.5px;color:var(--ff-text);
+ display:flex;flex-direction:column;gap:2px}
+.керування-погодою .нерухоме em{font-style:normal;font-size:11px;
+ color:var(--ff-text-muted)}
+
+/* Шкала фаз: клік по фазі перераховує все нижче. */
+.шкала-фаз{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.шкала-фаз button{text-align:left;padding:8px 12px;border:1px solid var(--ff-border);
+ border-radius:var(--ff-радіус-дрібний);background:var(--ff-surface);
+ cursor:pointer;color:var(--ff-text)}
+.шкала-фаз button.є{background:var(--ff-forest);border-color:var(--ff-forest);
+ color:#fff}
+.шкала-фаз button b{display:block;font-size:13px}
+.шкала-фаз button em{display:block;font-style:normal;font-size:11px;opacity:.7;
+ font-family:var(--ff-числа);margin-top:2px}
+
+.фази-тіло,.озимі-тіло{display:grid;grid-template-columns:1fr 330px;gap:18px;
+ align-items:start}
+.фази-тіло .три-графіки,.озимі-тіло .три-графіки{grid-template-columns:repeat(3,minmax(0,1fr));
+ margin-top:0}
+.висновок-фази .діагноз{margin-top:10px;padding-top:9px;
+ border-top:1px solid var(--ff-border)}
+.висновок-фази .діагноз b{display:block;font-size:13px;line-height:1.45}
+.висновок-фази .діагноз span{display:block;font-size:12px;
+ color:var(--ff-text-muted);margin-top:5px;line-height:1.45}
+
+.місячна{margin-top:14px;border-top:1px solid var(--ff-border);padding-top:10px}
+.місячна summary{cursor:pointer;font-size:13px;color:var(--ff-forest);
+ font-weight:600}
+.місячна .тіло-деталізації{margin-top:12px}
+.озимі .перемикач.культури{margin-bottom:12px}
