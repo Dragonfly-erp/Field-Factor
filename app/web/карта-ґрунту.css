@@ -17,7 +17,11 @@ body.ґрунт{
   display:flex;flex-direction:column;height:100vh;overflow:hidden;
 }
 
-.ґрунт-рама{flex:1;min-height:0;display:grid;grid-template-columns:288px 1fr 320px}
+/* ЧИСТА КАРТА. Рішення Власника 27.09.2026: ліворуч тільки перелік
+   показників, решта екрана — карта. Панель поля більше не займає третину
+   ширини постійно: вона спливає карткою поверх карти, коли клацнули по
+   полю, і зникає, коли не треба. */
+.ґрунт-рама{flex:1;min-height:0;display:grid;grid-template-columns:212px 1fr}
 
 /* ── рейка шарів ────────────────────────────────────────────────────────*/
 .рейка-шарів{
@@ -89,8 +93,13 @@ body.ґрунт{
 }
 .leaflet-tooltip.ґрунт-підказка b{font-family:var(--ff-числа)}
 
+/* УВАГА: `.легенда-карти` оголошена ще й у звіт.css, який ця сторінка
+   теж вантажить. Там вона стоїть ліворуч угорі. Якщо не погасити left і
+   top явно, спрацюють обидва набори й коробку розтягне на весь екран —
+   що й сталося 27.09.2026. */
 .легенда-карти{
-  position:absolute;left:12px;bottom:22px;z-index:500;width:232px;
+  position:absolute;left:auto;top:auto;right:12px;bottom:22px;
+  z-index:500;width:186px;
   background:rgba(255,253,252,.95);border:var(--ff-рамка);border-radius:var(--ff-радіус);
   padding:9px 11px 10px;box-shadow:0 2px 12px rgba(23,35,26,.12);
 }
@@ -127,9 +136,16 @@ body.ґрунт{
 
 /* ── панель зони ────────────────────────────────────────────────────────*/
 .панель-зони{
-  border-left:var(--ff-рамка);background:var(--ff-surface);overflow-y:auto;
-  padding:12px 14px 20px;display:flex;flex-direction:column;gap:11px;
+  position:absolute;top:58px;right:12px;z-index:520;width:300px;
+  max-height:calc(100% - 140px);overflow-y:auto;
+  background:var(--ff-surface);border:var(--ff-рамка);
+  border-radius:var(--ff-радіус);box-shadow:0 4px 18px rgba(23,35,26,.16);
+  padding:12px 14px 16px;display:none;flex-direction:column;gap:11px;
 }
+body.є-панель .панель-зони{display:flex}
+.панель-зони .закрити{position:absolute;top:8px;right:10px;border:0;
+  background:transparent;font-size:16px;line-height:1;cursor:pointer;
+  color:var(--ff-text-muted)}
 .панель-зони h3{margin:0;font-size:16px;font-weight:650}
 .панель-зони .мета{font-size:12px;color:var(--ff-text-muted);font-family:var(--ff-числа)}
 .панель-зони h4{margin:8px 0 5px;font-size:9.5px;letter-spacing:.12em;
@@ -156,3 +172,16 @@ body.ґрунт{
 html.вбудовано body.ґрунт > header.продукт,
 html.вбудовано body.ґрунт > footer.підвал{display:none}
 html.вбудовано body.ґрунт{min-height:100vh}
+
+
+/* легенда стала короткою: класи й «не виміряно», без абзацу методики */
+.легенда-карти .рядок{display:grid;grid-template-columns:14px 1fr auto;gap:6px;
+  align-items:center;font-size:11px;padding:1px 0}
+.легенда-карти .рядок .зразок{width:14px;height:10px;border-radius:2px;
+  border:1px solid rgba(23,35,26,.22)}
+.легенда-карти .рядок .межа{font-family:var(--ff-числа);font-size:10.5px;
+  color:var(--ff-text-muted)}
+.легенда-карти .рядок.немає .зразок{background:#EDF2E7}
+/* значків «класи / розмах» у переліку показників більше немає */
+.шар .зон{display:none}
+.шар{grid-template-columns:1fr}
