@@ -1417,3 +1417,9 @@ table.розбір .без-дж{font-size:10.5px;color:#B0762A;font-style:normal
 .розбір-низ{margin-top:8px}
 table.джерела td{padding:5px 8px;vertical-align:top;font-size:12px}
 .бракує{margin:0;padding-left:16px;font-size:12.5px;line-height:1.5}
+.панель.розходження{margin-bottom:14px}
+.розх-блок{margin-bottom:11px;padding-left:10px;
+  border-left:3px solid var(--ff-accent,#9C7628)}
+.розх-блок b{display:block;font-size:12.5px;margin-bottom:3px}
+.розх-блок p{margin:0 0 5px;font-size:12px;line-height:1.5;
+  color:var(--ff-text-muted)}
