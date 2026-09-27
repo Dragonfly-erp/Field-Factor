@@ -1112,15 +1112,23 @@ body.показ .смуга-показу{display:block}
 .сила .жолоб i{display:block;height:100%;background:var(--ff-bronze)}
 .сила .низ{font-size:11.5px;color:var(--ff-text-muted)}
 .сила .низ b{font-family:var(--ff-числа);font-size:13px;color:var(--ff-text)}
+.сила .розкид{font-size:11px;margin-top:3px;line-height:1.35}
 .сили .походження{grid-column:1/-1;margin:0}
 
 .погода-верх{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;
  align-items:start}
-.смуга-років,.вікно,.графік-фаз{width:100%;height:auto;display:block}
+.смуга-років,.вікно{width:100%;height:auto;display:block}
 .смуга-років .рік,.вікно .стовп{cursor:pointer}
 .смуга-років .рік:hover,.вікно .стовп:hover{opacity:.75}
 .смуга-років .рік.обраний,.вікно .стовп.обраний{stroke:var(--ff-text);stroke-width:1.5}
 .смуга-років .рік.неповний{opacity:.45}
+/* Роки поза обраним проміжком лишаються видимими, але тьмяними: викидати
+   їх не можна — зникне контекст, у якому цей проміжок читається. */
+.смуга-років .рік.поза-вікном{opacity:.28}
+.смуга-років .тренд{stroke:var(--ff-text);stroke-width:2.2;stroke-linecap:round}
+.смуга-років .тренд.хиткий{stroke-dasharray:6 4;stroke:var(--ff-text-muted)}
+.смуга-років .тренд-підпис{font-size:11.5px;font-weight:600;
+ fill:var(--ff-text);font-family:var(--ff-числа)}
 .смуга-років .вісь-головна{stroke:#96A091;stroke-width:1.4}
 .вісь-число{font-size:10px;fill:var(--ff-text-muted);font-family:var(--ff-числа)}
 .вісь-дрібне{font-size:9.5px;fill:var(--ff-text-muted)}
@@ -1170,8 +1178,6 @@ body.показ .смуга-показу{display:block}
 .вікно-сівби .край{font-size:10.5px;fill:var(--ff-text-muted);
  font-family:var(--ff-числа)}
 .вікно-сівби .ряд-назва{font-size:12px;fill:var(--ff-text)}
-.графік-фаз .стовп-число{font-size:11px;fill:var(--ff-text);
- font-family:var(--ff-числа)}
 .вікно .медіана{stroke:var(--ff-bronze);stroke-width:1.6;stroke-dasharray:6 4}
 .вікно .медіана-підпис{font-size:10px;fill:var(--ff-bronze);
  font-family:var(--ff-числа)}
@@ -1187,7 +1193,6 @@ body.показ .смуга-показу{display:block}
 .тенденція b em{font-style:normal;font-size:11px;color:var(--ff-text-muted);
  font-family:var(--ff-шрифт)}
 .тенденція .тихо{display:block;font-size:11px;color:var(--ff-text-muted)}
-.графік-фаз .норма-фаз{stroke-width:1.4;stroke-dasharray:5 4}
 
 .діапазон{display:flex;align-items:center;gap:10px;margin-bottom:10px;
  font-size:12px;color:var(--ff-text-muted)}
