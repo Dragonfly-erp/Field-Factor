@@ -1382,3 +1382,4 @@ table.фп td.кл.косяк i{background:rgba(160,92,51,.82);color:#fff;
   border:0}
 .ґрунт-джерела{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;
   font-size:11px;color:var(--ff-text-muted)}
+.ґрунт-карта.висока iframe{height:min(78vh,860px)}
