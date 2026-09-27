@@ -1671,3 +1671,8 @@ table.стелі td.чст span{display:block;margin-top:3px;font-family:var(--f
 table.стелі tr.хитке{opacity:.72}
 table.стелі .мітка-хитке{display:block;font-size:9.5px;font-weight:400;
   color:#B0762A;font-family:var(--ff-числа)}
+.поза-типами{margin-top:13px;padding:10px 13px;border-left:4px solid var(--ff-amber);
+  background:var(--ff-amber-soft);border-radius:0 6px 6px 0;font-size:12px;
+  line-height:1.5}
+.сітка-05 .кч .бр small{line-height:1.35}
+table.стелі td.борг small{line-height:1.35}
