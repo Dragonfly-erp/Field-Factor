@@ -1549,14 +1549,6 @@ table.розбір .прим-джерела.нема{color:#B0762A;font-size:10.
    стискались до слова в рядок, а примітка розповзалась. Читається таблиця
    очима зліва направо, і проблема з дією мусять бути найширшими. */
 table.розбір{table-layout:fixed}
-table.розбір thead th:nth-child(1){width:10%}
-table.розбір thead th:nth-child(2){width:9%}
-table.розбір thead th:nth-child(3){width:4.5%}
-table.розбір thead th:nth-child(4){width:6%}
-table.розбір thead th:nth-child(5){width:8.5%}
-table.розбір thead th:nth-child(6){width:21%}
-table.розбір thead th:nth-child(7){width:21%}
-table.розбір thead th:nth-child(8){width:20%}
 table.розбір td.кор{max-width:none}
 table.розбір td.прим{width:auto}
 table.розбір td.статус{width:auto}
@@ -1572,3 +1564,29 @@ table.розбір .прим-джерела a{max-width:100%;overflow:hidden;
   text-overflow:ellipsis}
 table.розбір .прим-джерела a.дж-продавець{color:#B0762A;
   border-bottom-style:dashed}
+
+/* Девʼять колонок: проблема (шкодочинний обʼєкт) стоїть перед
+   обґрунтуванням. Найширші — три текстові, службові стиснуті. */
+table.розбір thead th:nth-child(1){width:8.5%}
+table.розбір thead th:nth-child(2){width:7%}
+table.розбір thead th:nth-child(3){width:4%}
+table.розбір thead th:nth-child(4){width:6.5%}
+table.розбір thead th:nth-child(5){width:8.5%}
+table.розбір thead th:nth-child(6){width:16.5%}
+table.розбір thead th:nth-child(7){width:16%}
+table.розбір thead th:nth-child(8){width:16%}
+table.розбір thead th:nth-child(9){width:17%}
+table.розбір td.обʼєкт{font-size:11.5px;line-height:1.4}
+table.розбір ul.обʼєкти{margin:0;padding-left:13px;list-style:square}
+table.розбір ul.обʼєкти li{margin-bottom:5px;font-weight:600}
+table.розбір ul.обʼєкти li::marker{color:#8C2F22}
+table.розбір ul.обʼєкти .уточн{display:block;font-weight:400;font-size:10.5px;
+  font-family:var(--ff-числа);color:var(--ff-text-muted)}
+.обʼєкти-повні{margin-bottom:9px}
+.обʼєкти-повні h5{margin:0 0 4px;font-size:9.5px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--ff-text-muted)}
+.обʼєкти-повні ul{margin:0;padding-left:15px;font-size:12px;line-height:1.5}
+.обʼєкти-повні li{margin-bottom:3px}
+.обʼєкти-повні em{font-family:var(--ff-числа);font-size:11px;font-style:normal;
+  color:var(--ff-text-muted)}
+table.розбір td.ч{white-space:nowrap}
