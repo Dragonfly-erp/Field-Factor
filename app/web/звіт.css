@@ -1526,3 +1526,49 @@ table.розх-табл tr.розх-деталі td{padding:4px 8px 10px 138px;
   background:var(--ff-surface)}
 table.розх-табл tr.розх-деталі p{margin:0 0 6px;font-size:11.5px;line-height:1.5;
   color:var(--ff-text-muted)}
+
+/* ── 07 · згруповано за типом знахідки, примітка праворуч ───────────────
+   Слово Власника 27.09.2026: знахідки групуються за типом; «чому так не
+   можна» стає ПРОБЛЕМОЮ на два-три рядки; праворуч примітка з джерелами. */
+table.розбір tbody.гр-тип{border:0}
+table.розбір tr.смуга-тип th{text-align:left;padding:13px 8px 5px;
+  font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  font-weight:700;color:var(--ff-text);border-bottom:2px solid var(--ff-earth)}
+table.розбір tr.смуга-тип th span{margin-left:10px;font-family:var(--ff-числа);
+  font-size:11px;font-weight:400;letter-spacing:0;text-transform:none;
+  color:var(--ff-text-muted)}
+table.розбір td.кор{max-width:210px}
+table.розбір td.прим{width:180px;font-size:11px;line-height:1.4}
+table.розбір .прим-текст{color:var(--ff-text-muted)}
+table.розбір .прим-джерела{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 8px}
+table.розбір .прим-джерела a{font-size:10.5px;white-space:nowrap;
+  color:var(--ff-blue);text-decoration:none;border-bottom:1px dotted currentColor}
+table.розбір .прим-джерела.нема{color:#B0762A;font-size:10.5px}
+
+/* Ширини колонок 07 задані жорстко: у вільній розкладці текстові колонки
+   стискались до слова в рядок, а примітка розповзалась. Читається таблиця
+   очима зліва направо, і проблема з дією мусять бути найширшими. */
+table.розбір{table-layout:fixed}
+table.розбір thead th:nth-child(1){width:10%}
+table.розбір thead th:nth-child(2){width:9%}
+table.розбір thead th:nth-child(3){width:4.5%}
+table.розбір thead th:nth-child(4){width:6%}
+table.розбір thead th:nth-child(5){width:8.5%}
+table.розбір thead th:nth-child(6){width:21%}
+table.розбір thead th:nth-child(7){width:21%}
+table.розбір thead th:nth-child(8){width:20%}
+table.розбір td.кор{max-width:none}
+table.розбір td.прим{width:auto}
+table.розбір td.статус{width:auto}
+table.розбір td.вплив{width:auto}
+table.розбір th.кос{width:auto;overflow-wrap:anywhere;hyphens:auto}
+table.розбір .прим-джерела a:not(:last-child)::after{content:"·";
+  margin-left:7px;color:var(--ff-text-muted);border:0}
+/* Усередині розгортання таблиця полів своя — жорстка ширина туди не йде. */
+table.поля-зн{table-layout:auto}
+/* Джерело-продавець у примітці стоїть останнім і виглядає інакше: за
+   правилом Власника етикетка виробника не доказ, а декларація продавця. */
+table.розбір .прим-джерела a{max-width:100%;overflow:hidden;
+  text-overflow:ellipsis}
+table.розбір .прим-джерела a.дж-продавець{color:#B0762A;
+  border-bottom-style:dashed}
