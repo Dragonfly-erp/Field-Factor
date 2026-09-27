@@ -2115,3 +2115,11 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .підсумок-профілю .рядок b.тихо{font-size:12px;color:var(--ff-text-muted);
  font-family:var(--ff-шрифт);text-align:right}
 .підсумок-профілю .рядок .дрібне{flex-basis:100%;font-size:11px}
+.таймлайн .післямороз{fill:none;stroke:var(--ff-red);stroke-width:1.6;
+ stroke-dasharray:4 3}
+.таймлайн .волога-мітка{stroke:var(--ff-surface);stroke-width:1}
+.легенда-вікна i.післямороз{background:transparent;
+ border:1.5px dashed var(--ff-red);height:12px}
+.легенда-вікна i.волога{background:linear-gradient(90deg,#C75547 0 33%,
+ #D5A13B 33% 66%,#4E82AE 66% 100%);width:22px}
+.легенда-вікна em{font-style:normal;opacity:.7}
