@@ -1436,3 +1436,34 @@ table.джерела td{padding:5px 8px;vertical-align:top;font-size:12px}
 .кл-етикетка{background:#F3D9D4;color:#8C2F22;font-weight:600}
 table.джерела tr.продавець td{background:rgba(199,85,71,.05)}
 .застереження{font-size:10.5px;color:#8C2F22;line-height:1.4}
+
+/* ── статуси знахідок ──────────────────────────────────────────────────
+   Не все, що спрацювало за правилом, є косяком. Колір каже, наскільки
+   твердо ми стоїмо: зелений — поріг має незалежне джерело; бурштин —
+   судження; синій — бракує даних; сірий — підстави немає. */
+.статуси-04{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  margin-bottom:12px;padding:10px 12px;border:1px solid var(--ff-border);
+  border-radius:8px;background:var(--ff-surface)}
+.статуси-04 span{font-size:11.5px;padding:3px 9px;border-radius:4px}
+.статуси-04 span b{font-family:var(--ff-числа);font-size:14px;margin-right:6px}
+.статуси-04 .про-статуси{flex:1;min-width:260px;background:none;padding:0;
+  color:var(--ff-text-muted);line-height:1.45}
+.ст-підтверджена{background:#DCE9CF;color:#2E5A1E}
+.ст-умовний{background:#F5E6C8;color:#7A5A12}
+.ст-неперевірюваний{background:#D9E4EE;color:#274A66}
+.ст-хибне{background:#ECECE6;color:#6B6B62}
+table.розбір tr.ст-підтверджена th.кос{border-left:3px solid #2E5A1E}
+table.розбір tr.ст-умовний th.кос{border-left:3px solid #C99A21}
+table.розбір tr.ст-неперевірюваний th.кос{border-left:3px solid #4A7BA8}
+table.розбір tr.ст-хибне th.кос{border-left:3px solid #A8A8A0;opacity:.7}
+table.розбір td.статус{width:150px}
+table.розбір td.статус .мітка{display:block;font-size:11px;font-weight:600;
+  margin-bottom:3px}
+table.розбір td.статус .порог{display:block;font-size:10px;
+  color:var(--ff-text-muted);cursor:help;border-bottom:1px dotted currentColor}
+table.розбір td.статус .оцінено{display:block;font-size:10px;color:#8C2F22;
+  margin-top:3px}
+table.розбір td.статус .бракує-мало{margin:4px 0 0;padding-left:13px;
+  font-size:10px;color:#4A7BA8;line-height:1.35}
+table.розбір th.кос .нап{font-size:10px;font-weight:400;
+  color:var(--ff-text-muted)}
