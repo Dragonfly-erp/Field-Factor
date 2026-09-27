@@ -1590,3 +1590,57 @@ table.розбір ul.обʼєкти .уточн{display:block;font-weight:400;f
 .обʼєкти-повні em{font-family:var(--ff-числа);font-size:11px;font-style:normal;
   color:var(--ff-text-muted)}
 table.розбір td.ч{white-space:nowrap}
+
+/* ── 05 · фактор господарства ───────────────────────────────────────────
+   Картка на культуру: факт → стеля → борг, під ними розклад на три сили,
+   а в підвалі картки той самий розклад по типах полів. */
+.госп-основне{display:block;flex:none}
+.сітка-05{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.сітка-05 .кк{background:var(--ff-surface);border:1px solid var(--ff-border);
+  border-radius:9px;padding:14px 16px}
+.сітка-05 .кш b{font-size:15.5px}
+.сітка-05 .кш span{display:block;font-family:var(--ff-числа);font-size:10.5px;
+  color:var(--ff-text-muted);margin:1px 0 10px}
+.сітка-05 .кч{display:flex;gap:16px;margin-bottom:10px}
+.сітка-05 .кч div{flex:1}
+.сітка-05 .кч em{display:block;font-style:normal;font-size:9.5px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--ff-text-muted)}
+.сітка-05 .кч i{font-style:normal;font-family:var(--ff-числа);font-size:19px;
+  font-weight:600}
+.сітка-05 .кч .бр i{color:var(--ff-red)}
+.сітка-05 .кч small{display:block;font-family:var(--ff-числа);font-size:10.5px;
+  color:var(--ff-red)}
+.сітка-05 .ксм{display:flex;height:26px;border-radius:5px;overflow:hidden;
+  margin-bottom:8px}
+.сітка-05 .ксм i{display:flex;align-items:center;justify-content:center;
+  height:100%;color:#fff;font-style:normal;font-size:12px;font-weight:600;
+  font-family:var(--ff-числа)}
+.сітка-05 .кл{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;
+  margin-bottom:7px;font-family:var(--ff-числа)}
+.сітка-05 .кл u{display:inline-block;width:8px;height:8px;border-radius:2px;
+  margin-right:5px;text-decoration:none}
+.сітка-05 .кв{font-size:10.5px;color:var(--ff-text-muted);
+  font-family:var(--ff-числа);padding-top:7px;
+  border-top:1px solid var(--ff-border);margin-bottom:7px}
+.сітка-05 .кв b{color:var(--ff-text)}
+.сітка-05 .ат{display:block;font-size:10.5px;line-height:1.45;padding:6px 8px;
+  border-radius:5px;margin-bottom:9px}
+.сітка-05 .ат.так{background:var(--ff-forest-soft);color:var(--ff-forest-deep)}
+.сітка-05 .ат.ні{background:var(--ff-amber-soft);color:#8a6a1e}
+.сітка-05 .ат.нема{background:var(--ff-surface-sage);color:var(--ff-text-muted)}
+.сітка-05 .кт{border-top:1px solid var(--ff-border);padding-top:8px}
+.сітка-05 .кт>div{display:flex;align-items:center;gap:6px;margin-bottom:4px;
+  height:13px}
+.сітка-05 .кт em{font-style:normal;font-size:10px;width:112px;flex:none;
+  color:var(--ff-text-muted)}
+.сітка-05 .кт i{display:block;height:9px}
+.сітка-05 .кт i:first-of-type{border-radius:2px 0 0 2px}
+.сітка-05 .кт i:last-of-type{border-radius:0 2px 2px 0}
+.сітка-05 .кт small{font-family:var(--ff-числа);font-size:9.5px;flex:none;
+  margin-left:auto;color:#8b978d}
+.госп-низ{margin-top:8px}
+ul.як-читати{margin:0;padding-left:17px;font-size:12.5px;line-height:1.55}
+ul.як-читати li{margin-bottom:5px}
+.метод-05{margin-top:10px;padding-top:9px;border-top:1px solid var(--ff-border);
+  font-family:var(--ff-числа);font-size:10px;color:var(--ff-text-muted);
+  line-height:1.6}
