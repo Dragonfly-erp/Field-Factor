@@ -170,6 +170,21 @@
      "коли": "ріпак",
      "джерело": "ahdb_osr_early",
      "теза": "Занижена норма частково компенсується галуженням, але нижче 30–40 рослин/м² урожай осідає вже без компенсації."
+    },
+    {
+     "коли": "соняшник",
+     "джерело": "ndsu_a1995",
+     "теза": "Легкий ґрунт тримає мало доступної вологи, а соняшник найчутливіший до водного стресу у фазах R2–R5.9: виснаження запасу саме тоді коштує до половини врожаю."
+    },
+    {
+     "коли": "соняшник",
+     "джерело": "desanlis2013",
+     "теза": "Із загущенням рослина витягується, діаметр стебла й кошика падає, маса 1000 насінин і озерненість знижуються. Густіший покрив підіймає вологість у стеблостої й прямо підживлює епідемію фомопсису."
+    },
+    {
+     "коли": "соняшник",
+     "джерело": "hrabovskyi",
+     "теза": "Українські дані по Лісостепу: оптимум 50 тис./га дав 2,75 т/га, а 60, 70 і 80 тис. — 2,59, 2,51 і 2,30. Маса 1000 насінин упала з 78,4 до 56,7 г, пустозерність зросла з 11,0 до 21,9 %."
     }
    ],
    "що_робити": [
@@ -186,11 +201,23 @@
     {
      "джерело": "ahdb_wheat_rate",
      "теза": "Для озимої пшениці єдиного числа немає: оптимум від 70 рослин/м² на ранніх вересневих сівбах до 250 на півночі."
+    },
+    {
+     "коли": "соняшник",
+     "джерело": "ndsu_a1995",
+     "теза": "Густоту підбирати від вологозабезпеченості й водоутримної здатності: нижчі густоти — для ґрунтів з меншою водоутримною здатністю і там, де опади непостійні. Кондитерські гібриди ще нижче за олійні."
+    },
+    {
+     "коли": "соняшник",
+     "джерело": "debaeke2003",
+     "теза": "Якщо вже посіяно загущено — НЕ додавати азот: він множить щільність покриву й хворобу. Планувати фунгіцид проти фомопсису в фазі закладання кошика при висоті 50–70 см і збирати без затримки."
     }
    ],
    "числа": [],
    "розходження": [
-    "НАШЕ ВЛАСНЕ ПРАВИЛО ПІД ПИТАННЯМ. Правило господарства — 500–600 тис./га для ріпаку при міжрядді 12,5–15 см. AHDB дає ціль 250–400 тис./га, тобто наше правило приблизно в півтора раза вище. А китайські досліди (Li et al. 2017) дають оптимум 585 тис./га зі зниженням від 690 тис. — там 592 і 605 тис. стоять В ОПТИМУМІ. Ці девʼять полів порушують не природу, а наше вужче за природу правило; переглядати треба саме правило."
+    "НАШЕ ВЛАСНЕ ПРАВИЛО ПІД ПИТАННЯМ. Правило господарства — 500–600 тис./га для ріпаку при міжрядді 12,5–15 см. AHDB дає ціль 250–400 тис./га, тобто наше правило приблизно в півтора раза вище. А китайські досліди (Li et al. 2017) дають оптимум 585 тис./га зі зниженням від 690 тис. — там 592 і 605 тис. стоять В ОПТИМУМІ. Ці девʼять полів порушують не природу, а наше вужче за природу правило; переглядати треба саме правило.",
+    "СОНЯШНИК: 61–74 тис./га перевищує верхню межу ВСІХ знайдених рекомендацій — навіть максимум NDSU для олійних гібридів (59,3 тис./га), і то на кращих ґрунтах, а не на легких. На пісках Міннесоти максимум брався вже при 24,7 тис./га без поливу, а з поливом ≥49,4. Наше правило «не більше 60 на легкому» тут не занадто суворе — воно радше мʼяке.",
+    "Розходження всередині теми: Robinson (1982) на пісках не побачив ПАДІННЯ врожаю до 61,8 тис./га — просто зʼїдалася маса насінини. Українські дані на чорноземі показують саме падіння врожаю від 60 тис./га. Точного порогу для легких ґрунтів ЄКО 7–15 у нашій зоні не знайшли."
    ]
   },
   "protection": {
@@ -363,329 +390,459 @@
    "рік": 2024,
    "назва": "Canola Diseases: Sclerotinia Stem Rot",
    "вид": "університетський extension",
-   "url": "https://www.ndsu.edu/agriculture/extension/publications/canola-diseases-sclerotinia-stem-rot"
+   "url": "https://www.ndsu.edu/agriculture/extension/publications/canola-diseases-sclerotinia-stem-rot",
+   "клас": "наукова установа"
   },
   "ahdb_clubroot": {
    "установа": "AHDB",
    "рік": 2023,
    "назва": "Clubroot management in oilseed rape: cropping factors",
    "вид": "галузевий інститут",
-   "url": "https://ahdb.org.uk/knowledge-library/clubroot-management-in-oilseed-rape-cropping-factors"
+   "url": "https://ahdb.org.uk/knowledge-library/clubroot-management-in-oilseed-rape-cropping-factors",
+   "клас": "наукова установа"
   },
   "ahdb_verticillium": {
    "установа": "AHDB",
    "рік": 2022,
    "назва": "Relevance of verticillium wilt in winter oilseed rape in the UK",
    "вид": "галузевий інститут",
-   "url": "https://ahdb.org.uk/relevance-of-verticillium-wilt-verticillium-longisporum-in-winter-oilseed-rape-in-the-uk"
+   "url": "https://ahdb.org.uk/relevance-of-verticillium-wilt-verticillium-longisporum-in-winter-oilseed-rape-in-the-uk",
+   "клас": "наукова установа"
   },
   "ccc_rotation": {
    "установа": "Canola Council of Canada",
    "рік": 2023,
    "назва": "Canola Encyclopedia: Crop rotation",
    "вид": "галузева асоціація",
-   "url": "https://www.canolacouncil.org/canola-encyclopedia/field-characteristics/crop-rotation/"
+   "url": "https://www.canolacouncil.org/canola-encyclopedia/field-characteristics/crop-rotation/",
+   "клас": "галузева асоціація"
   },
   "kutcher2013": {
    "установа": "Kutcher et al., Can. J. Plant Pathology",
    "рік": 2013,
    "назва": "Blackleg disease of canola mitigated by resistant cultivars and four-year crop rotations",
    "вид": "рецензований журнал",
-   "url": "https://www.tandfonline.com/doi/full/10.1080/07060661.2013.775600"
+   "url": "https://www.tandfonline.com/doi/full/10.1080/07060661.2013.775600",
+   "клас": "дослідження"
   },
   "ndsu_sunflower": {
    "установа": "NDSU Extension",
    "рік": 2023,
    "назва": "Sunflower Production Guide",
    "вид": "університетський extension",
-   "url": "https://www.ndsu.edu/agriculture/extension/publications/sunflower-production-guide"
+   "url": "https://www.ndsu.edu/agriculture/extension/publications/sunflower-production-guide",
+   "клас": "наукова установа"
   },
   "unl_continuous": {
    "установа": "University of Nebraska–Lincoln, CropWatch",
    "рік": 2020,
    "назва": "Yield Penalties for Continuous Corn and Soybean in the Midwest US",
    "вид": "університетський extension",
-   "url": "https://cropwatch.unl.edu/2020/yield-penalties-continuous-corn-and-soybean-midwest-us"
+   "url": "https://cropwatch.unl.edu/2020/yield-penalties-continuous-corn-and-soybean-midwest-us",
+   "клас": "наукова установа"
   },
   "ahdb_takeall": {
    "установа": "AHDB",
    "рік": 2023,
    "назва": "Take-all disease in cereals: prevent, detect, control",
    "вид": "галузевий інститут",
-   "url": "https://ahdb.org.uk/knowledge-library/take-all-disease-in-cereals-prevent-detect-control"
+   "url": "https://ahdb.org.uk/knowledge-library/take-all-disease-in-cereals-prevent-detect-control",
+   "клас": "наукова установа"
   },
   "preissel2015": {
    "установа": "Preissel et al., Field Crops Research 175:64–79",
    "рік": 2015,
    "назва": "Magnitude and farm-economic value of grain legume pre-crop benefits in Europe",
    "вид": "рецензований журнал",
-   "url": "https://www.sciencedirect.com/science/article/pii/S0378429015000301"
+   "url": "https://www.sciencedirect.com/science/article/pii/S0378429015000301",
+   "клас": "дослідження"
   },
   "zhao2022": {
    "установа": "Zhao et al., Nature Communications",
    "рік": 2022,
    "назва": "Global systematic review with meta-analysis reveals yield advantage of legume-based rotations",
    "вид": "рецензований журнал",
-   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9395539/"
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9395539/",
+   "клас": "дослідження"
   },
   "psu_aglime": {
    "установа": "Penn State Extension",
    "рік": 2014,
    "назва": "Soil Acidity and Aglime",
    "вид": "університетський extension",
-   "url": "https://extension.psu.edu/soil-acidity-and-aglime"
+   "url": "https://extension.psu.edu/soil-acidity-and-aglime",
+   "клас": "наукова установа"
   },
   "kochian_al": {
    "установа": "Kochian et al.",
    "рік": 2009,
    "назва": "Aluminum stress signaling in plants",
    "вид": "рецензований огляд",
-   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2710549/"
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2710549/",
+   "клас": "дослідження"
   },
   "enesi2023": {
    "установа": "Enesi et al., Frontiers in Agronomy 5:1194896",
    "рік": 2023,
    "назва": "Вапнування кислих ґрунтів: метааналіз 29 дослідів",
    "вид": "рецензований журнал",
-   "url": "https://www.frontiersin.org/journals/agronomy/articles/10.3389/fagro.2023.1194896/full"
+   "url": "https://www.frontiersin.org/journals/agronomy/articles/10.3389/fagro.2023.1194896/full",
+   "клас": "дослідження"
   },
   "msu_lime": {
    "установа": "Michigan State University Extension, E-471",
    "рік": 2019,
    "назва": "Lime for Michigan Soils",
    "вид": "університетський extension",
-   "url": "https://www.canr.msu.edu/uploads/resources/pdfs/lime-for-mi-soils-e-471.pdf"
+   "url": "https://www.canr.msu.edu/uploads/resources/pdfs/lime-for-mi-soils-e-471.pdf",
+   "клас": "наукова установа"
   },
   "han2023": {
    "установа": "Han et al., CATENA 232:107408",
    "рік": 2023,
    "назва": "Вплив вапнування на обмінний калій: метааналіз і довгий дослід",
    "вид": "рецензований журнал",
-   "url": "https://www.sciencedirect.com/science/article/abs/pii/S034181622300499X"
+   "url": "https://www.sciencedirect.com/science/article/abs/pii/S034181622300499X",
+   "клас": "дослідження"
   },
   "nutrien_k": {
    "установа": "Nutrien eKonomics (за Mallarino et al., PM 1688)",
    "рік": 2013,
    "назва": "Soil pH Effects on Potassium and Phosphorus Availability",
    "вид": "галузеве видання за даними extension",
-   "url": "https://nutrien-ekonomics.com/news/soil-ph-effects-potassium-and-phosphorus-fertilizer-availability-and-management/"
+   "url": "https://nutrien-ekonomics.com/news/soil-ph-effects-potassium-and-phosphorus-fertilizer-availability-and-management/",
+   "клас": "галузева асоціація"
   },
   "ccc_populations": {
    "установа": "Canola Council of Canada",
    "рік": 2023,
    "назва": "Canola Encyclopedia: Plant Populations",
    "вид": "галузева асоціація",
-   "url": "https://www.canolacouncil.org/canola-encyclopedia/plant-establishment/plant-populations/"
+   "url": "https://www.canolacouncil.org/canola-encyclopedia/plant-establishment/plant-populations/",
+   "клас": "галузева асоціація"
   },
   "ccc_seedrate": {
    "установа": "Canola Council of Canada",
    "рік": 2023,
    "назва": "Canola Encyclopedia: Seeding Rate",
    "вид": "галузева асоціація",
-   "url": "https://www.canolacouncil.org/canola-encyclopedia/plant-establishment/seeding-rate/"
+   "url": "https://www.canolacouncil.org/canola-encyclopedia/plant-establishment/seeding-rate/",
+   "клас": "галузева асоціація"
   },
   "ahdb_osr_early": {
    "установа": "AHDB",
    "рік": 2022,
    "назва": "Early growth stages of oilseed rape",
    "вид": "галузевий інститут",
-   "url": "https://ahdb.org.uk/knowledge-library/early-growth-stages-of-oilseed-rape-gs0-gs2"
+   "url": "https://ahdb.org.uk/knowledge-library/early-growth-stages-of-oilseed-rape-gs0-gs2",
+   "клас": "наукова установа"
   },
   "li2017_osr": {
    "установа": "Li et al., BioMed Research International 8581072",
    "рік": 2017,
    "назва": "Густота стояння озимого ріпаку: корінь і врожай",
    "вид": "рецензований журнал",
-   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5559922"
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5559922",
+   "клас": "дослідження"
   },
   "ahdb_wheat_rate": {
    "установа": "AHDB",
    "рік": 2021,
    "назва": "Target drilling rate for winter wheat: вплив місця й господарювання",
    "вид": "галузевий інститут",
-   "url": "https://ahdb.org.uk/the-effect-of-location-and-management-on-the-target-drilling-rate-for-winter-wheat"
+   "url": "https://ahdb.org.uk/the-effect-of-location-and-management-on-the-target-drilling-rate-for-winter-wheat",
+   "клас": "наукова установа"
   },
   "unl_residue": {
    "установа": "University of Nebraska–Lincoln, CropWatch",
    "рік": 2018,
    "назва": "Building Resilient Soil Systems: Residue, No-till and Cover Crops",
    "вид": "університетський extension",
-   "url": "https://cropwatch.unl.edu/2018/building-resilient-soil-systems-using-residue-no-till-and-cover-crops/"
+   "url": "https://cropwatch.unl.edu/2018/building-resilient-soil-systems-using-residue-no-till-and-cover-crops/",
+   "клас": "наукова установа"
   },
   "unl_irrig": {
    "установа": "University of Nebraska–Lincoln, Water",
    "рік": 2019,
    "назва": "Reduce Need for Irrigation by Maintaining Crop Residue",
    "вид": "університетський extension",
-   "url": "https://water.unl.edu/article/agricultural-irrigation/reduce-need-irrigation-maintaining-crop-residue-and-reducing-soil"
+   "url": "https://water.unl.edu/article/agricultural-irrigation/reduce-need-irrigation-maintaining-crop-residue-and-reducing-soil",
+   "клас": "наукова установа"
   },
   "isu_tillage": {
    "установа": "Al-Kaisi et al., Iowa State University",
    "рік": 2004,
    "назва": "Frequent tillage and its impact on soil quality",
    "вид": "університетський extension",
-   "url": "https://crops.extension.iastate.edu/encyclopedia/frequent-tillage-and-its-impact-soil-quality"
+   "url": "https://crops.extension.iastate.edu/encyclopedia/frequent-tillage-and-its-impact-soil-quality",
+   "клас": "наукова установа"
   },
   "nrcs_wind": {
    "установа": "USDA NRCS",
    "рік": 2024,
    "назва": "Wind Erosion and Soils Factors",
    "вид": "державна служба",
-   "url": "https://www.nrcs.usda.gov/sites/default/files/2024-06/Wind_Erosion-FS-24.pdf"
+   "url": "https://www.nrcs.usda.gov/sites/default/files/2024-06/Wind_Erosion-FS-24.pdf",
+   "клас": "наукова установа"
   },
   "luo2010": {
    "установа": "Luo, Wang & Sun, Agriculture, Ecosystems & Environment",
    "рік": 2010,
    "назва": "Метааналіз 69 парних дослідів: обробіток і запас вуглецю",
    "вид": "рецензований журнал",
-   "url": "https://www.sciencedirect.com/science/article/abs/pii/S0167880910002094"
+   "url": "https://www.sciencedirect.com/science/article/abs/pii/S0167880910002094",
+   "клас": "дослідження"
   },
   "wsu_som": {
    "установа": "Washington State University, CSANR",
    "рік": 2017,
    "назва": "Putting numbers to the difficult task of increasing soil organic matter",
    "вид": "університетський extension",
-   "url": "https://csanr.wsu.edu/putting-numbers-to-the-difficult-task-of-increasing-soil-organic-matter/"
+   "url": "https://csanr.wsu.edu/putting-numbers-to-the-difficult-task-of-increasing-soil-organic-matter/",
+   "клас": "наукова установа"
   },
   "ksu_canola": {
    "установа": "Kansas State University, Agronomy eUpdate",
    "рік": 2020,
    "назва": "Winter canola planting considerations",
    "вид": "університетський extension",
-   "url": "https://eupdate.agronomy.ksu.edu/article_new/winter-canola-planting-considerations-560-2"
+   "url": "https://eupdate.agronomy.ksu.edu/article_new/winter-canola-planting-considerations-560-2",
+   "клас": "наукова установа"
   },
   "ahdb_phoma": {
    "установа": "AHDB",
    "рік": 2023,
    "назва": "How to manage phoma in oilseed rape",
    "вид": "галузевий інститут",
-   "url": "https://ahdb.org.uk/knowledge-library/how-to-manage-phoma-in-oilseed-rape"
+   "url": "https://ahdb.org.uk/knowledge-library/how-to-manage-phoma-in-oilseed-rape",
+   "клас": "наукова установа"
   },
   "naan_osr": {
    "установа": "Інститут сільського господарства Карпатського регіону НААН",
    "рік": 2018,
    "назва": "Продуктивність озимого ріпаку залежно від строків і норм сівби",
    "вид": "українська наукова установа",
-   "url": "https://www.agronom.com.ua/produktyvnist-ozymogo-ripaku-zalezhno-vid-strokiv-sposobiv-sivby-za-norm-vysivu-nasinnya/"
+   "url": "https://www.agronom.com.ua/produktyvnist-ozymogo-ripaku-zalezhno-vid-strokiv-sposobiv-sivby-za-norm-vysivu-nasinnya/",
+   "клас": "наукова установа"
   },
   "sun2020": {
    "установа": "Sun et al., European Journal of Agronomy",
    "рік": 2020,
    "назва": "Компенсація запізнення сівби нормою висіву",
    "вид": "рецензований журнал",
-   "url": "https://www.sciencedirect.com/science/article/abs/pii/S1161030120301271"
+   "url": "https://www.sciencedirect.com/science/article/abs/pii/S1161030120301271",
+   "клас": "дослідження"
   },
   "ismav_naan": {
    "установа": "Інститут с.-г. мікробіології та АПВ НААН",
    "рік": 2023,
    "назва": "Рекомендації з проведення сівби озимих",
    "вид": "українська наукова установа",
-   "url": "https://ismav.com.ua/rekomendaciyi-z-provedennya-sivbi-ozim/"
+   "url": "https://ismav.com.ua/rekomendaciyi-z-provedennya-sivbi-ozim/",
+   "клас": "наукова установа"
   },
   "gaines2020": {
    "установа": "Gaines et al., Journal of Biological Chemistry",
    "рік": 2020,
    "назва": "Механізми стійкості до гербіцидів: target-site і metabolic",
    "вид": "рецензований журнал",
-   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7383398/"
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7383398/",
+   "клас": "дослідження"
   },
   "fpls2021_als": {
    "установа": "Frontiers in Plant Science",
    "рік": 2021,
    "назва": "Мутації гена ALS/AHAS: 29 замін у 8 позиціях",
    "вид": "рецензований журнал",
-   "url": "https://www.frontiersin.org/articles/10.3389/fpls.2021.626702/full"
+   "url": "https://www.frontiersin.org/articles/10.3389/fpls.2021.626702/full",
+   "клас": "дослідження"
   },
   "weedscience_db": {
    "установа": "International Herbicide-Resistant Weed Database",
    "рік": 2026,
    "назва": "Стійкість за механізмами дії: зведення",
    "вид": "міжнародна база даних",
-   "url": "https://www.weedscience.org/summary/SOASummary.aspx"
+   "url": "https://www.weedscience.org/summary/SOASummary.aspx",
+   "клас": "база даних"
   },
   "norsworthy2012": {
    "установа": "Norsworthy et al., Weed Science 60(sp1):31–62",
    "рік": 2012,
    "назва": "Reducing the Risks of Herbicide Resistance: Best Management Practices",
    "вид": "рецензований журнал",
-   "url": "https://bioone.org/journals/weed-science/volume-60/issue-sp1/WS-D-11-00155.1/Reducing-the-Risks-of-Herbicide-Resistance--Best-Management-Practices/10.1614/WS-D-11-00155.1.full"
+   "url": "https://bioone.org/journals/weed-science/volume-60/issue-sp1/WS-D-11-00155.1/Reducing-the-Risks-of-Herbicide-Resistance--Best-Management-Practices/10.1614/WS-D-11-00155.1.full",
+   "клас": "дослідження"
   },
   "neve2005": {
    "установа": "Neve & Powles, Heredity",
    "рік": 2005,
    "назва": "Занижені дози прискорюють еволюцію стійкості",
    "вид": "рецензований журнал",
-   "url": "https://www.nature.com/articles/6800751"
+   "url": "https://www.nature.com/articles/6800751",
+   "клас": "дослідження"
   },
   "hrac_bmp": {
    "установа": "HRAC (Herbicide Resistance Action Committee)",
    "рік": 2024,
    "назва": "Best Management Practices",
    "вид": "міжнародний комітет",
-   "url": "https://hracglobal.com/prevention-management/best-management-practices"
+   "url": "https://hracglobal.com/prevention-management/best-management-practices",
+   "клас": "комітет"
   },
   "frac_soy": {
    "установа": "FRAC (Fungicide Resistance Action Committee)",
    "рік": 2024,
    "назва": "Summary of FRAC recommendations for soybean",
    "вид": "міжнародний комітет",
-   "url": "https://www.frac.info/media/0ijpjd4o/summary-of-frac-recommendations-for-soybean.pdf"
+   "url": "https://www.frac.info/media/0ijpjd4o/summary-of-frac-recommendations-for-soybean.pdf",
+   "клас": "комітет"
   },
   "psu_persist": {
    "установа": "Penn State Extension (Curran)",
    "рік": 1999,
    "назва": "Persistence of Herbicides in Soil",
    "вид": "університетський extension",
-   "url": "https://extension.psu.edu/persistence-of-herbicides-in-soil"
+   "url": "https://extension.psu.edu/persistence-of-herbicides-in-soil",
+   "клас": "наукова установа"
   },
   "sarmah2002": {
    "установа": "Sarmah & Sabadie, J. Agric. Food Chem. 50:6253–65",
    "рік": 2002,
    "назва": "Гідроліз сульфонілсечовин: залежність від pH",
    "вид": "рецензований журнал",
-   "url": "https://pubmed.ncbi.nlm.nih.gov/12381100/"
+   "url": "https://pubmed.ncbi.nlm.nih.gov/12381100/",
+   "клас": "дослідження"
   },
   "loux1993": {
    "установа": "Loux & Reese, Weed Technology 7(2):452–458",
    "рік": 1993,
    "назва": "Effect of soil type and pH on persistence and carryover of imidazolinone herbicides",
    "вид": "рецензований журнал",
-   "url": "https://www.cambridge.org/core/journals/weed-technology/article/abs/effect-of-soil-type-and-ph-on-persistence-and-carryover-of-imidazolinone-herbicides/6E3E696C2FC6921AF7F309BB7D5EB49D"
+   "url": "https://www.cambridge.org/core/journals/weed-technology/article/abs/effect-of-soil-type-and-ph-on-persistence-and-carryover-of-imidazolinone-herbicides/6E3E696C2FC6921AF7F309BB7D5EB49D",
+   "клас": "дослідження"
   },
   "python_label": {
    "установа": "AMVAC, етикетка препарату Python (флуметсулам)",
    "рік": 2023,
    "назва": "Ротаційні обмеження: ріпак 26 місяців + польовий біотест",
    "вид": "офіційна етикетка",
-   "url": "https://assets.greenbook.net/00-51-31-18-10-2023-Python_Label.pdf"
+   "url": "https://assets.greenbook.net/00-51-31-18-10-2023-Python_Label.pdf",
+   "клас": "етикетка виробника",
+   "застереження": "Заява виробника. Число взяте як нижня межа обережності, поки незалежного джерела не знайдено; в основу правила не ставиться."
   },
   "arsenal_label": {
    "установа": "BASF, етикетка препарату Arsenal (імазапір)",
    "рік": 2022,
    "назва": "Ротаційні обмеження: 12 місяців + обовʼязковий польовий біотест",
    "вид": "офіційна етикетка",
-   "url": "https://extension.rwfm.tamu.edu/wp-content/uploads/sites/7/2018/08/Arsenal-Label.pdf"
+   "url": "https://extension.rwfm.tamu.edu/wp-content/uploads/sites/7/2018/08/Arsenal-Label.pdf",
+   "клас": "етикетка виробника",
+   "застереження": "Заява виробника. Число взяте як нижня межа обережності, поки незалежного джерела не знайдено; в основу правила не ставиться."
   },
   "uw_rotation": {
    "установа": "UW-Madison Extension",
    "рік": 2024,
    "назва": "Herbicide Rotational Restrictions",
    "вид": "університетський extension",
-   "url": "https://cropsandsoils.extension.wisc.edu/files/2024/03/RotationalRestrictions_2024_digital.pdf"
+   "url": "https://cropsandsoils.extension.wisc.edu/files/2024/03/RotationalRestrictions_2024_digital.pdf",
+   "клас": "наукова установа"
   },
   "pnw_biotest": {
    "установа": "PNW Pest Management Handbooks",
    "рік": 2025,
    "назва": "Testing and deactivating herbicide residues",
    "вид": "університетський extension",
-   "url": "https://pnwhandbooks.org/weed/agrichemicals/testing-and-deactivating-herbicide-residues"
+   "url": "https://pnwhandbooks.org/weed/agrichemicals/testing-and-deactivating-herbicide-residues",
+   "клас": "наукова установа"
   },
   "ppdb_terbutylazine": {
    "установа": "PPDB, University of Hertfordshire",
    "рік": 2024,
    "назва": "Тербутилазин: DT50 поле 21,8 д, DT90 лаб 353 д",
    "вид": "довідкова база",
-   "url": "https://sitem.herts.ac.uk/aeru/ppdb/en/Reports/623.htm"
+   "url": "https://sitem.herts.ac.uk/aeru/ppdb/en/Reports/623.htm",
+   "клас": "база даних"
+  },
+  "ndsu_a1995": {
+   "установа": "NDSU Extension, Sunflower Production Guide A1995",
+   "рік": 2020,
+   "назва": "Густота, волога й хвороби соняшнику",
+   "вид": "університетський extension",
+   "клас": "наукова установа",
+   "url": "https://www.sunflowernsa.com/uploads/30/NDSUA1995SunflowerProductionGuide_2020HighRes.pdf"
+  },
+  "desanlis2013": {
+   "установа": "Desanlis, Aubertot, Mestries, Debaeke, Field Crops Research 149:63–75",
+   "рік": 2013,
+   "назва": "Густота стеблостою і епідемія Phomopsis на соняшнику",
+   "вид": "рецензований журнал",
+   "клас": "дослідження",
+   "url": "https://www.sciencedirect.com/science/article/abs/pii/S037842901300141X"
+  },
+  "debaeke2003": {
+   "установа": "Debaeke & Estragnat, Field Crops Research 83:139–155",
+   "рік": 2003,
+   "назва": "Прогноз і керування Phomopsis на соняшнику",
+   "вид": "рецензований журнал",
+   "клас": "дослідження",
+   "url": "https://www.sciencedirect.com/science/article/abs/pii/S0378429003000716"
+  },
+  "minnesota1982": {
+   "установа": "Robinson et al., University of Minnesota AES, Report 180-1982",
+   "рік": 1982,
+   "назва": "Густота соняшнику на піщаних ґрунтах: богара і полив",
+   "вид": "університетський extension",
+   "клас": "наукова установа",
+   "url": "https://conservancy.umn.edu/server/api/core/bitstreams/ce51c88b-9df9-4a43-926b-bd22e9e97a41/content"
+  },
+  "hrabovskyi": {
+   "установа": "Грабовський М. Б., Білоцерківський НАУ; Бюлетень Інституту зернового господарства НААН, вип. 38",
+   "рік": 2012,
+   "назва": "Густота соняшнику в Лісостепу: урожай і якість насіння",
+   "вид": "українська наукова установа",
+   "клас": "наукова установа",
+   "url": "https://institut-zerna.com/library/pdf38/18.pdf"
+  },
+  "shokalo2023": {
+   "установа": "Шокало, Свистун; Таврійський науковий вісник № 134, Полтавський ДАУ",
+   "рік": 2023,
+   "назва": "Маса 1000 насінин соняшнику залежно від густоти",
+   "вид": "українська наукова установа",
+   "клас": "наукова установа",
+   "url": "https://tnv-agro.ksauniv.ks.ua/archives/134_2023/26.pdf"
   }
- }
+ },
+ "класи_джерел": [
+  {
+   "клас": "дослідження",
+   "вага": 1,
+   "про": "рецензований журнал або метааналіз: незалежна перевірка, метод описаний"
+  },
+  {
+   "клас": "комітет",
+   "вага": 2,
+   "про": "FRAC · HRAC · IRAC і подібні міжнародні комітети: галузевий консенсус про механізми, не про продукт"
+  },
+  {
+   "клас": "наукова установа",
+   "вага": 3,
+   "про": "університетський extension і державні інститути: рекомендації, відкалібровані на дослідах регіону"
+  },
+  {
+   "клас": "база даних",
+   "вага": 3,
+   "про": "довідкові бази (PPDB, weedscience.org): зведення чужих вимірів"
+  },
+  {
+   "клас": "галузева асоціація",
+   "вага": 4,
+   "про": "асоціації виробників культури: спираються на досліди, але мають власний інтерес у культурі"
+  },
+  {
+   "клас": "етикетка виробника",
+   "вага": 9,
+   "про": "ЗАЯВА ПРОДАВЦЯ, не доказ. Береться лише як нижня межа обережності й лише коли незалежного джерела не знайдено. Ніколи не ставиться в основу правила."
+  }
+ ],
+ "правило_джерел": "Виробники — продавці. Етикетка не є доказом і не може бути основою правила. Порядок пошуку: рецензоване дослідження → міжнародний комітет (FRAC, HRAC, IRAC) → університетський extension і державні інститути → довідкові бази. Якщо норми немає ніде — шукаємо вузьке дослідження і беремо НАЙЖОРСТКІШЕ з того, що витримує перевірку. Рішення Власника 27.09.2026."
 }
