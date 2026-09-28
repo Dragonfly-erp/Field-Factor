@@ -78,6 +78,17 @@
         "--без-браузера"
       ],
       "port": 8760
+    },
+    {
+      "name": "FieldFactor · жива сторінка",
+      "runtimeExecutable": "runtime/python.exe",
+      "runtimeArgs": [
+        "-X",
+        "utf8",
+        "start.py",
+        "--без-браузера"
+      ],
+      "port": 8762
     }
   ]
 }
