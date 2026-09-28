@@ -3915,3 +3915,146 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
   .др-пд{grid-template-columns:1fr}
   .рз-пд{grid-template-columns:1fr}
 }
+
+/* ═══ 03-2 · КАРКАС ГО-2/ГО-3 ═════════════════════════════════════════
+   ЗАКОН СТОРІНКИ — три колонки на весь екран, без винятків: ліворуч ЩО,
+   посередині ДОКАЗ, праворуч ГРОШІ. Права колонка має однакову
+   x-позицію від першого блока до останнього; усі гроші вирівняні по
+   правому краю, моноширинним, по розряду. Головна причина, чому раніше
+   було важко дивитись: числа стояли в різних місцях, і око щоразу
+   шукало заново. */
+.е032{--Л:196px;--П:292px}
+.г032{display:grid;grid-template-columns:var(--Л) 1fr var(--П);align-items:center}
+.г032-л{font-size:13px;padding-right:14px;min-width:0}
+.г032-ц{min-width:0;padding-right:20px}
+.г032-п{text-align:right;border-left:var(--ff-рамка);padding-left:18px}
+/* Три рівні ваги чисел. Рівень 1 не може зʼявитись у центрі. */
+.гроші032{font-size:21px;font-weight:700;color:var(--ff-red);line-height:1;
+  display:block}
+.гроші032.нуль{color:var(--ff-text-muted)}
+.г032-п > span{font-size:11px;color:var(--ff-text-muted);display:block;
+  margin-top:4px}
+.тихо032{font-size:11px;color:var(--ff-text-muted)}
+
+/* Шапка екрана. */
+.ш032н{padding:18px 0 4px}
+.ш032н-над{margin:0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ff-bronze);font-weight:700}
+.ш032н h1{margin:5px 0 0;font-size:25px;line-height:1.2}
+
+/* Блок голови. */
+.бл032н{background:var(--ff-bg);border:var(--ff-рамка);margin-top:14px}
+.бл032н-ш{display:flex;align-items:baseline;gap:12px;padding:15px 22px 13px;
+  border-bottom:var(--ff-рамка)}
+.бл032н-ш h2{margin:0;font-size:15.5px}
+.бл032н-под{font-size:12.5px;color:var(--ff-text-muted)}
+.бл032н-п{margin-left:auto;font-size:12.5px;font-family:var(--ff-числа)}
+.бл032н-т{padding:18px 22px 20px}
+.розділ032{height:1px;background:var(--ff-border);margin:16px 0}
+
+/* Смуга сил — один компонент на всі рівні. */
+.фх032{display:flex;height:38px;gap:2px}
+.фх032 > div{display:flex;flex-direction:column;align-items:center;
+  justify-content:center;color:#fff;line-height:1.15;overflow:hidden}
+.фх032 b{font-family:var(--ff-числа);font-size:13.5px}
+.фх032 span{font-size:10.5px;opacity:.9}
+.фх032-л{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:7px}
+.фх032-л > div{font-size:11.5px;color:var(--ff-text-muted);display:flex;
+  align-items:center;gap:7px}
+.фх032-л i{width:9px;height:9px;flex:none}
+.фх032-л b{font-family:var(--ff-числа);color:var(--ff-text)}
+.фх032-л span{font-family:var(--ff-числа);margin-left:auto}
+
+/* Закон сторінки — тиха підказка, не декор. */
+.закон032{display:flex;gap:22px;flex-wrap:wrap;margin:14px 0 0;
+  background:#fdf8ec;border:1px solid #e6d7b4;color:#6f6136;font-size:12.5px;
+  padding:10px 16px}
+.закон032 em{font-style:italic;margin-left:auto;opacity:.8}
+.далі032{margin:26px 0 0}
+.далі032 span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ff-bronze);font-weight:700}
+.далі032 h2{margin:4px 0 0;font-size:21px}
+
+/* Секція сили. */
+.сек032с{margin-top:26px}
+.сек032н{display:flex;align-items:baseline;gap:13px;
+  border-bottom:2px solid var(--ff-text);padding-bottom:8px}
+.сек032н-ix{font-family:var(--ff-числа);font-size:11.5px;color:#fff;
+  padding:2px 7px}
+.сек032н h2{margin:0;font-size:19px}
+.сек032н-под{font-size:12.5px;color:var(--ff-text-muted)}
+.сек032н-п{margin-left:auto;text-align:right}
+.сек032н-п b{font-family:var(--ff-числа);font-size:19px;display:block;
+  line-height:1}
+.сек032н-п span{font-size:11px;color:var(--ff-text-muted)}
+.сек032с-куди{display:flex;gap:10px;align-items:baseline;margin-top:9px;
+  font-size:12.5px;color:var(--ff-text-muted);max-width:880px}
+.сек032с-куди b{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--ff-bronze);flex:none}
+
+/* Рядок механізму. */
+.мх032{border:var(--ff-рамка);background:var(--ff-bg);margin-top:8px}
+.мх032-р{padding:13px 20px;cursor:pointer}
+.мх032-р:hover{background:var(--ff-surface)}
+.мх032.відкритий{box-shadow:inset 3px 0 0 var(--ff-bronze)}
+.мх032-код{font-family:var(--ff-числа);font-size:10.5px;background:var(--ff-text);
+  color:#fff;padding:2px 5px;margin-right:9px}
+.мх032-назва{font-size:13.5px}
+.мх032-крит{display:block;font-size:11px;color:var(--ff-text-muted);margin-top:3px}
+.смуга032{height:9px;background:var(--ff-surface-sage)}
+.смуга032 i{display:block;height:9px}
+.смуга032-п{display:flex;justify-content:space-between;gap:10px;
+  font-family:var(--ff-числа);font-size:10.5px;color:var(--ff-text-muted);
+  margin-top:5px}
+.мст032{margin-left:8px;padding:1px 6px;font-family:var(--ff-текст,inherit);
+  font-size:10px;letter-spacing:.03em;text-transform:uppercase}
+.мст032.оцінка{background:var(--ff-bronze-soft);color:var(--ff-bronze)}
+.мст032.нема{background:var(--ff-surface-sage);color:var(--ff-text-muted)}
+
+/* Розгорнутий механізм. */
+.мх032-нутро{border-top:1px dashed var(--ff-border);padding:16px 20px 18px;
+  background:var(--ff-surface)}
+.дет032{padding:9px 0;border-bottom:1px dashed var(--ff-border)}
+.дет032:last-child{border-bottom:0}
+.дет032-к{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--ff-text-muted)}
+.дет032-з{font-size:13px}
+.дет032-з p{margin:0}
+.дет032-ч{font-family:var(--ff-числа);font-size:13px}
+.дет032-ч b{font-size:16px;display:block}
+.дет032-ч .мінус{color:var(--ff-red)}
+
+/* Портрет сили — другий рівень розкриття, ПІД механізмами. */
+.пс032{margin-top:8px;border:var(--ff-рамка);background:var(--ff-surface)}
+.пс032-смуга{display:flex;align-items:baseline;gap:10px;padding:11px 20px;
+  cursor:pointer;font-size:13px}
+.пс032-смуга:hover{background:var(--ff-surface-sage)}
+.пс032-тр{color:var(--ff-bronze);font-size:11px}
+.пс032-про{margin-left:auto;font-size:11.5px;color:var(--ff-text-muted)}
+.пс032-нутро{border-top:1px dashed var(--ff-border);padding:18px 20px 20px;
+  background:var(--ff-bg)}
+
+/* Фінал. */
+.фін032-р{padding:14px 0;border-bottom:var(--ff-рамка)}
+.фін032-р:last-of-type{border-bottom:0}
+.фбар032{height:26px;display:flex;gap:2px}
+.фбар032 > div{display:flex;align-items:center;justify-content:center;
+  font-family:var(--ff-числа);font-size:11.5px;color:#fff;overflow:hidden}
+.фбар032 .не{background:var(--ff-surface-sage);color:var(--ff-text-muted)}
+.фін032-сума{border-top:2px solid var(--ff-text);margin-top:6px}
+.фін032-сума p{margin:0;font-size:12.5px;line-height:1.55;
+  color:var(--ff-text-muted)}
+@media (max-width:1280px){
+  .е032{--Л:150px;--П:220px}
+}
+
+/* Права колонка мусить мати ОДНАКОВУ x-позицію від першого блока до
+   останнього — інакше око щоразу шукає гроші заново, а саме через це
+   екран і було важко читати. Блоки мають рамку, рядки фіналу — ні, тому
+   відступи різні на той самий піксель рамки. */
+.е032 .бл032н-т{padding:18px 20px 20px}
+.е032 .мх032-р{padding:13px 20px}
+.е032 .фін032-р{padding:14px 21px}
+.е032 .пс032-смуга{padding:11px 21px}
+.е032 .мх032-нутро{padding:16px 20px 18px}
+.е032 .дет032{padding-left:0;padding-right:0}
