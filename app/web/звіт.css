@@ -1050,6 +1050,12 @@ body.показ .смуга-показу{display:block}
 .сітка-причин .шапка .розкид{display:block;margin-top:2px;font-style:normal;
  font-size:9.5px;color:var(--ff-text-muted)}
 .сітка-причин .шапка .розкид.вузький{color:var(--ff-amber)}
+/* Знаменник стовпця. Стоїть біля кожної колонки, бо в одній таблиці
+   колонки міряні на різній кількості полів, і без підпису вужча
+   вибірка читалась би так само впевнено, як ширша. */
+.сітка-причин .шапка .знаменник{display:block;margin-top:4px;
+ font-style:normal;font-size:9.5px;color:#AAA593;
+ font-family:var(--ff-числа)}
 .сітка-причин th.тип{text-align:left;font-size:12.5px;white-space:nowrap;
  padding-right:10px}
 .сітка-причин th.тип i{display:inline-block;width:11px;height:11px;
