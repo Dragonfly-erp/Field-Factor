@@ -2999,12 +2999,15 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
    Одна складена смуга, а не три в стовпчик, як на 03: вона каже інше
    твердження — «оці три разом і є весь недобір». Та сама форма в обох
    місцях читалась би як копія. */
-.смуга-сил{margin-top:14px;padding:14px 18px;background:var(--ff-surface);
-  border:var(--ff-рамка);border-radius:var(--ff-радіус)}
-.сс-шапка{display:flex;align-items:center;gap:10px;margin-bottom:9px}
-.сс-шапка b{font-size:14px}
-.сс-смуга{display:flex;height:30px;border-radius:5px;overflow:hidden;
-  font-family:var(--ff-числа);font-size:13px;font-weight:600}
+/* Це ПІДСУМОК екрана, а не ще одна панель, тому вона важча за решту:
+   ширша рамка, більший заголовок, товста смуга. Слово Власника 28.09.2026.
+   Читач має впертись у неї поглядом, а не проминути. */
+.смуга-сил{margin-top:16px;padding:18px 22px 16px;background:var(--ff-surface);
+  border:2px solid var(--ff-forest);border-radius:var(--ff-радіус)}
+.сс-шапка{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+.сс-шапка b{font-size:17px;color:var(--ff-forest-deep)}
+.сс-смуга{display:flex;height:46px;border-radius:6px;overflow:hidden;
+  font-family:var(--ff-числа);font-size:17px;font-weight:700}
 .сс-смуга i{display:flex;align-items:center;justify-content:center;
   color:#fff;font-style:normal;white-space:nowrap;overflow:hidden}
 .сс-ключ{display:flex;gap:16px;margin-top:7px;font-size:12px;
