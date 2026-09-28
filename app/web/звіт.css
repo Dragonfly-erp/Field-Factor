@@ -2959,3 +2959,38 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .основа-часток summary { cursor: pointer; color: var(--текст-тихо); }
 .основа-часток ul { margin: 6px 0; padding-left: 18px; }
 .основа-часток li { margin: 3px 0; line-height: 1.45; }
+
+/* ── гроші під силою (екран 03) ────────────────────────────────────────
+   Число стоїть під часткою тієї самої сили, а не окремим блоком: інакше
+   читач складає відсотки з однієї таблиці й гривні з іншої й не бачить,
+   що це одне й те саме число, помножене на ціну. */
+.сила-гроші{margin-top:7px;padding-top:7px;border-top:var(--ff-рамка);
+  display:flex;align-items:baseline;gap:7px}
+.сила-гроші b{font-size:17px;color:var(--ff-bronze)}
+.сила-гроші span{font-size:11.5px;color:var(--ff-text-muted)}
+.гроші-межа{margin-top:10px}
+/* Стеля типів — довідка, а не крок розмови: закрита, відкривається за
+   словом. */
+.стеля-типів{margin-top:14px;border:var(--ff-рамка);border-radius:var(--ff-радіус);
+  background:var(--ff-surface)}
+.стеля-типів > summary{padding:11px 16px;cursor:pointer;font-weight:600;
+  font-size:13px;color:var(--ff-forest-deep);list-style:none}
+.стеля-типів > summary::-webkit-details-marker{display:none}
+.стеля-типів > summary::before{content:'▸ ';color:var(--ff-bronze)}
+.стеля-типів[open] > summary::before{content:'▾ '}
+.стеля-типів .госп-низ{padding:0 6px 6px}
+
+/* ── грубі проблеми під силою (екран 03) ───────────────────────────────
+   Один рядок — одна вісь. Тут навмисно немає ні полів, ні гектарів:
+   поіменний розбір живе на «Розборі косяків», а цей блок відповідає на
+   інше питання — де з боку сили найтісніше і чи тісно однаково скрізь. */
+.грубі{display:flex;flex-direction:column;gap:6px}
+.груба{display:grid;grid-template-columns:190px 92px 1fr;gap:12px;
+  align-items:baseline;padding:8px 11px;border-radius:var(--ff-радіус-дрібний);
+  background:var(--ff-bg);border:1px solid transparent}
+.груба.скрізь{background:var(--ff-red-soft);border-color:#E7C4BD}
+.груба b{font-size:13.5px}
+.груба .ч{font-family:var(--ff-числа);font-size:13px;color:var(--ff-text-muted)}
+.груба em{font-style:normal;font-size:12px;color:var(--ff-text-muted)}
+.груба.скрізь em{color:var(--ff-red)}
+.груба-нема{color:var(--ff-text-muted);font-size:12.5px;margin:0}
