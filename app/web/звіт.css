@@ -2885,3 +2885,38 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
    чорним: `.коридор-фон` стилізований лише всередині `.таймлайн`, а тут
    інший svg. Чорна смуга читалась як ще один стан, якого не існує. */
 .сезон-деталь .коридор-фон { fill: #5E8A44; opacity: .16; }
+
+/* ПОХОДЖЕННЯ ДАТИ СІВБИ. Форма, а не лише колір: контурна точка —
+   дата, відновлена за аналогією; суцільна — запис із первинної
+   таблиці. Хто не розрізняє кольорів, розрізняє заливку. */
+.таймлайн.посівний .посів-точка circle { stroke-width: 2; }
+.таймлайн.посівний .посів-точка.оцінена circle { stroke-width: 1.8; }
+.таймлайн.посівний .посів-знак.темний { fill: #17231A; }
+.легенда-вікна i.крапка.контур {
+  background: transparent; border: 2px dashed #6B6A5C;
+}
+.дата-стан { font-size: 11.5px; }
+.дата-стан.оцінена {
+  color: #8A6A2E; border-bottom: 1px dashed #B8912F;
+}
+.дата-стан em {
+  display: block; font-style: normal; font-size: 10.5px;
+  color: var(--текст-тихо); font-weight: 400;
+}
+.сд-ряд.увага { background: #FBF6EA; }
+.кп-ряд.оцінені i.контур {
+  background: transparent; border: 2px dashed #8A6A2E;
+  width: 11px; height: 11px; border-radius: 50%;
+}
+.без-дати {
+  margin-top: 12px; border: 1px dashed var(--лінія); border-radius: 10px;
+  padding: 10px 13px; background: #FAF8F1;
+}
+.без-дати b { font-size: 12.5px; }
+.без-дати .тихо { font-size: 11.5px; margin-left: 8px; }
+.бд-роки { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 7px; }
+.бд-рік { font-size: 11.5px; }
+.бд-рік em {
+  display: block; font-style: normal; color: var(--текст-тихо);
+  font-size: 10.5px;
+}
