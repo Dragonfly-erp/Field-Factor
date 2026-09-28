@@ -2920,3 +2920,33 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
   display: block; font-style: normal; color: var(--текст-тихо);
   font-size: 10.5px;
 }
+
+/* Строки з реєстру рішень агронома. ІНША ФОРМА, ніж у розрахованого
+   вікна: не смуга, а риска. Це різні сутності, і виглядати однаково
+   вони не мають права. */
+.таймлайн.посівний .сітка-агронома {
+  stroke: #8A6A2E; stroke-width: 1; stroke-dasharray: 1 5; opacity: .75;
+}
+.легенда-вікна i.риска-агронома {
+  width: 2px; height: 14px; background: repeating-linear-gradient(
+    to bottom, #8A6A2E 0 1px, transparent 1px 6px);
+  border-radius: 0;
+}
+.розбіжність-реєстрів {
+  margin-top: 10px; padding: 9px 13px; border-radius: 9px;
+  background: #FBF4E6; border-left: 3px solid #D5A13B;
+  font-size: 11.5px; line-height: 1.5; color: var(--текст);
+}
+/* Походження частки трьох сил. «46 % недобраного» читається як вимір,
+   хоч це розклад моделі — і слово про це стоїть поруч із числом. */
+.сила .стан-частки {
+  margin-left: 8px; font-size: 10.5px; padding: 1px 7px; border-radius: 20px;
+  background: #EFEAE0; color: #7A6330; white-space: nowrap;
+}
+.сила .низ em {
+  font-style: normal; color: var(--текст-тихо); font-size: 11px;
+}
+.основа-часток { margin-top: 8px; font-size: 11.5px; }
+.основа-часток summary { cursor: pointer; color: var(--текст-тихо); }
+.основа-часток ul { margin: 6px 0; padding-left: 18px; }
+.основа-часток li { margin: 3px 0; line-height: 1.45; }
