@@ -3022,7 +3022,27 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
   padding:2px 6px 5px;border-bottom:2px solid var(--ff-surface-sage);
   text-align:center}
 
-/* ═══ ЕКРАН 03-1 · причини ════════════════════════════════════════════ */
+
+/* ═══ ЕКРАН 03-1 · причини ════════════════════════════════════════════
+   Оглядові графіки вгорі, компактні діагностичні картки внизу. Кожна
+   картка мусить за пʼять секунд відповісти: що сталося · скільки полів ·
+   яка площа · яка різниця · яка сума · наскільки повні дані. */
+.нота31{margin:0 0 12px;font-size:12.5px;color:var(--ff-text-muted);
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.як31{display:inline-block}
+.як31 > summary{cursor:pointer;font-size:12px;font-weight:600;
+  color:var(--ff-forest-deep);list-style:none}
+.як31 > summary::-webkit-details-marker{display:none}
+.як31 > summary::before{content:'\25B8 ';color:var(--ff-bronze)}
+.як31[open] > summary::before{content:'\25BE ';}
+.як31-т{margin-top:8px;padding:12px 16px;background:var(--ff-surface);
+  border:var(--ff-рамка);border-radius:var(--ff-радіус);max-width:880px}
+.як31-т p{margin:0 0 8px;font-size:12.5px;line-height:1.5}
+.як31-т p:last-child{margin-bottom:0}
+/* Два рівні читання: контекст культури і обраний рік. */
+.рівень31{margin:18px 0 10px;font-size:11.5px;letter-spacing:.09em;
+  text-transform:uppercase;font-weight:700;color:var(--ff-forest-deep);
+  border-bottom:2px solid var(--ff-surface-sage);padding-bottom:5px}
 .ф031{display:flex;align-items:flex-end;gap:14px;margin-bottom:12px;
   padding:10px 14px;background:var(--ff-surface);border:var(--ff-рамка);
   border-radius:var(--ff-радіус)}
@@ -3044,62 +3064,78 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .с31-низ{display:flex;align-items:baseline;gap:6px}
 .с31-низ b{font-size:15px}
 .с31-низ span{font-size:11.5px;color:var(--ff-text-muted)}
-.с31-межа{margin-top:10px}
-/* Профіль року проти норми. */
-.пр31{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+/* Чотири типи. */
+.типи31{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.тип31{padding:9px 12px;background:var(--ff-bg);border:var(--ff-рамка);
+  border-radius:var(--ff-радіус-дрібний);font-size:13px}
+.тип31 span{display:block;font-size:11.5px;color:var(--ff-text-muted);
+  margin-top:2px;font-family:var(--ff-числа)}
+.тип31.нема{opacity:.5}
+/* Оглядові графіки сезону. */
+.пр31{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .пр31-к{border:var(--ff-рамка);border-radius:var(--ff-радіус-дрібний);
-  padding:8px 10px;background:var(--ff-bg)}
-.пр31-назва{font-size:11.5px;font-weight:600;margin-bottom:4px}
+  padding:10px 12px;background:var(--ff-bg)}
+.пр31-назва{font-size:12px;font-weight:600}
 .пр31-назва em{font-style:normal;color:var(--ff-text-muted);font-weight:400;
   margin-left:5px}
-.пр31-к svg{width:100%;height:74px;display:block}
+.пр31-сума{display:flex;align-items:baseline;gap:7px;margin:3px 0 5px}
+.пр31-сума b{font-size:18px}
+.пр31-сума span{font-size:11.5px}
+.пр31-сума .мінус{color:var(--ff-red)}
+.пр31-сума .плюс{color:var(--ff-blue)}
+.пр31-к svg{width:100%;height:120px;display:block}
 .пр31-коридор{fill:var(--ff-surface-sage)}
 .пр31-медіана{fill:none;stroke:var(--ff-text-muted);stroke-width:1;
   stroke-dasharray:3 3}
 .пр31-рік{fill:none;stroke:var(--ff-forest);stroke-width:2}
-/* Шкала температури ґрунту. */
-.шк-т{padding:4px 2px}
-.шк-смуга{position:relative;height:34px;border-radius:5px;overflow:visible;
-  background:var(--ff-surface-sage)}
-.шк-ризик{position:absolute;left:0;top:0;bottom:0;background:var(--ff-red-soft);
+.пр31-вісь{display:flex;justify-content:space-between;font-size:10px;
+  color:var(--ff-text-muted);margin-top:2px}
+/* Температура сівби. */
+.тс-числа{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+  margin-bottom:12px}
+.тс-числа div{background:var(--ff-bg);border-radius:var(--ff-радіус-дрібний);
+  padding:8px 11px}
+.тс-числа b{display:block;font-size:19px;font-weight:700}
+.тс-числа b.мінус{color:var(--ff-red)}
+.тс-числа span{font-size:11px;color:var(--ff-text-muted)}
+.тс-смуга{position:relative;height:22px;border-radius:5px;
+  background:var(--ff-forest-soft)}
+.тс-ризик{position:absolute;left:0;top:0;bottom:0;background:var(--ff-red-soft);
   border-radius:5px 0 0 5px}
-.шк-норма{position:absolute;top:0;bottom:0;background:var(--ff-forest-soft);
-  border-radius:0 5px 5px 0}
-.шк-розмах{position:absolute;top:11px;height:12px;background:var(--ff-bronze-soft);
-  border-left:1px solid var(--ff-bronze);border-right:1px solid var(--ff-bronze)}
-.шк-точка{position:absolute;top:14px;width:2px;height:6px;
-  background:var(--ff-text-muted);opacity:.55;text-decoration:none}
-.шк-поріг{position:absolute;top:-17px;transform:translateX(-50%);font-size:11px;
-  color:var(--ff-red);font-family:var(--ff-числа);white-space:nowrap}
-.шк-поріг::after{content:'';position:absolute;left:50%;top:15px;width:1px;
-  height:34px;background:var(--ff-red)}
-.шк-медіана{position:absolute;bottom:-18px;transform:translateX(-50%);
-  font-size:12px;font-family:var(--ff-числа);color:var(--ff-forest-deep)}
-.шк-підпис{display:flex;justify-content:space-between;margin-top:24px;
+.тс-розмах{position:absolute;top:5px;height:12px;background:var(--ff-bronze-soft);
+  border-left:2px solid var(--ff-bronze);border-right:2px solid var(--ff-bronze)}
+.тс-поріг{position:absolute;top:-3px;width:2px;height:28px;
+  background:var(--ff-red)}
+.тс-мед{position:absolute;top:1px;width:2px;height:20px;
+  background:var(--ff-forest-deep)}
+.тс-підпис{display:flex;justify-content:space-between;margin-top:7px;
   font-size:11.5px;color:var(--ff-text-muted)}
-/* Картка причини. */
-.причини31{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
+/* Діагностична картка. */
+.причини31{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));
   gap:12px}
-.причина{border:var(--ff-рамка);border-radius:var(--ff-радіус-дрібний);
-  padding:12px 14px;background:var(--ff-bg)}
-.причина.немає{opacity:.72;background:var(--ff-surface)}
-.пч-шапка{display:flex;align-items:baseline;gap:9px}
-.пч-шапка b{font-size:14px}
-.пч-база{font-size:10px;letter-spacing:.05em;text-transform:uppercase;
-  color:var(--ff-text-muted);border:1px dashed var(--ff-border);
-  border-radius:99px;padding:1px 7px;white-space:nowrap}
+.причина{border:var(--ff-рамка);border-left:3px solid var(--ff-red);
+  border-radius:var(--ff-радіус-дрібний);padding:12px 14px;background:var(--ff-bg)}
+.причина.без-втрати{border-left-color:var(--ff-border)}
+.пч-шапка{display:flex;align-items:baseline;gap:9px;justify-content:space-between}
+.пч-шапка b{font-size:14.5px}
+.пч-мітка{font-size:10px;letter-spacing:.05em;text-transform:uppercase;
+  border-radius:99px;padding:2px 8px;white-space:nowrap;font-weight:700}
+.пч-мітка.втрата{background:var(--ff-red-soft);color:var(--ff-red)}
+.пч-мітка.нема{background:var(--ff-surface-sage);color:var(--ff-text-muted)}
 .пч-механізм{margin:6px 0 0;font-size:12.5px;color:var(--ff-text-muted);
   line-height:1.45}
 .пч-застереження{margin:5px 0 0;font-size:11.5px;color:var(--ff-bronze);
   font-weight:600}
-.пч-числа{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.пч-числа{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 .пч-числа div{background:var(--ff-surface);border-radius:var(--ff-радіус-дрібний);
-  padding:6px 8px}
-.пч-числа b{display:block;font-size:16px;font-weight:700}
+  padding:7px 9px}
+.пч-числа b{display:block;font-size:17px;font-weight:700}
 .пч-числа b.мінус{color:var(--ff-red)}
-.пч-числа b.плюс{color:var(--ff-forest-deep)}
+.пч-числа b.плюс{color:var(--ff-text-muted)}
 .пч-числа span{font-size:10.5px;color:var(--ff-text-muted)}
-.пч-дані{margin-top:8px;font-size:11.5px;color:var(--ff-text-muted)}
+.пч-дані{display:flex;justify-content:space-between;gap:10px;margin-top:8px;
+  font-size:11.5px;color:var(--ff-text-muted);flex-wrap:wrap}
+.пч-повнота{white-space:nowrap}
 .пч-типи{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-top:9px}
 .пч-тип{display:flex;align-items:baseline;gap:6px;font-size:11.5px;
   padding:4px 7px;background:var(--ff-surface);border-radius:4px}
@@ -3107,19 +3143,32 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .пч-тип b.мінус{color:var(--ff-red)}
 .пч-тип b.плюс{color:var(--ff-forest-deep)}
 .пч-тип em{font-style:normal;font-size:10.5px;color:var(--ff-text-muted)}
-.пч-тип.нема em{color:var(--ff-text-muted);opacity:.8}
-.пч-нема{margin-top:10px;padding:9px 11px;background:var(--ff-surface);
-  border-radius:var(--ff-радіус-дрібний);border:1px dashed var(--ff-border)}
-.пч-нема b{display:block;font-size:13px;color:var(--ff-bronze)}
-.пч-нема span{display:block;font-size:11.5px;color:var(--ff-text-muted);
-  margin-top:3px}
-/* Низ: де найбільша спостережувана втрата. */
+.пч-типи-нема,.пч-типи-решта{margin-top:9px;font-size:11.5px;
+  color:var(--ff-text-muted);font-style:italic}
+.пч-типи-решта{grid-column:1/-1;margin-top:2px}
+/* Що поки не можемо оцінити. */
+.немо{margin-top:16px;border:var(--ff-рамка);border-radius:var(--ff-радіус);
+  background:var(--ff-surface)}
+.немо > summary{padding:11px 16px;cursor:pointer;font-weight:600;font-size:13px;
+  color:var(--ff-text-muted);list-style:none}
+.немо > summary::-webkit-details-marker{display:none}
+.немо > summary::before{content:'\25B8 ';color:var(--ff-bronze)}
+.немо[open] > summary::before{content:'\25BE ';}
+.немо-т{width:calc(100% - 32px);border-collapse:collapse;font-size:12px;
+  margin:0 16px 12px}
+.немо-т th{text-align:left;font-size:10.5px;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--ff-text-muted);font-weight:700;
+  padding:4px 10px;border-bottom:var(--ff-рамка)}
+.немо-т td{padding:5px 10px;border-bottom:1px solid var(--ff-bg)}
+.немо-т .ч{text-align:right;font-family:var(--ff-числа);white-space:nowrap}
+.немо-т .тихо{color:var(--ff-text-muted)}
+/* Підсумок. */
 .низ31{margin-top:16px;padding:16px 20px;background:var(--ff-surface);
   border:2px solid var(--ff-forest);border-radius:var(--ff-радіус)}
 .низ31 h3{margin:0 0 12px;font-size:16px;color:var(--ff-forest-deep)}
 .низ31-ряд{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.низ31-к{display:flex;gap:11px;background:var(--ff-bg);border-radius:var(--ff-радіус-дрібний);
-  padding:11px 13px}
+.низ31-к{display:flex;gap:11px;background:var(--ff-bg);
+  border-radius:var(--ff-радіус-дрібний);padding:11px 13px}
 .низ31-н{font-family:var(--ff-числа);font-size:22px;font-weight:700;
   color:var(--ff-bronze);line-height:1}
 .низ31-к b{font-size:13.5px}
@@ -3128,12 +3177,3 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .низ31-ч b.мінус{color:var(--ff-red)}
 .низ31-ч span{font-size:10.5px;color:var(--ff-text-muted)}
 .низ31-к em{font-style:normal;font-size:11px;color:var(--ff-text-muted)}
-.межа31-верх{margin:0 0 12px;font-size:12px}
-.межа31{margin-top:14px;padding:10px 14px;background:var(--ff-amber-soft);
-  border-radius:var(--ff-радіус-дрібний)}
-.типи31{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.тип31{padding:9px 12px;background:var(--ff-bg);border:var(--ff-рамка);
-  border-radius:var(--ff-радіус-дрібний);font-size:13px}
-.тип31 span{display:block;font-size:11.5px;color:var(--ff-text-muted);margin-top:2px;
-  font-family:var(--ff-числа)}
-.тип31.нема{opacity:.55}
