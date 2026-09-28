@@ -3103,22 +3103,97 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .вс31 .ч{font-size:19px;font-weight:700}
 .вс31 .мінус{color:var(--ff-red)}
 
-/* 5 · температура ґрунту */
-.тш31{width:100%;height:auto;display:block}
-.тш31-ризик{fill:var(--ff-red-soft)}
-.тш31-норма{fill:var(--ff-forest-soft)}
-.тш31-вуса{stroke:var(--ff-text-muted);stroke-width:1.2}
-.тш31-коробка{fill:var(--ff-bronze-soft);stroke:var(--ff-bronze);stroke-width:1.2}
-.тш31-мед{stroke:var(--ff-forest-deep);stroke-width:2.5}
-.тш31-поріг{stroke:var(--ff-red);stroke-width:2}
-.тш31-п{font-size:11px;fill:var(--ff-red);text-anchor:middle;font-weight:600}
-.тш31-м{font-size:11px;fill:var(--ff-forest-deep);text-anchor:middle;
+/* Поля на часових осях: холодний ґрунт, сухий старт, спека, вікна */
+/* Легенда типів полів — одна на графік, поруч із ним, а не внизу
+   екрана: інакше читач шукає її щоразу заново. */
+.лг31{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:9px 0 0;
+  font-size:11.5px;color:var(--ff-text-muted)}
+.лг31 span{display:inline-flex;align-items:center;gap:6px}
+.лг31 i.крапка{width:11px;height:11px;border-radius:50%;
+  background:var(--кол);border:2px solid var(--кол)}
+.лг31 i.крапка.нест{background:var(--ff-bg)}
+.лг31 i.смуга{width:22px;height:9px;border-radius:2px;background:var(--кол)}
+.лг31 i.смуга.нест{background-image:repeating-linear-gradient(45deg,
+  rgba(255,255,255,.35) 0 3px,rgba(255,255,255,0) 3px 7px)}
+.лг31-про{font-style:italic;opacity:.85}
+.кп31{}
+
+/* Холодний ґрунт під час сівби. */
+.хґ31{width:100%;height:auto;display:block}
+.хґ31-холод{fill:var(--ff-red-soft)}
+.хґ31-тепло{fill:var(--ff-forest-soft)}
+.хґ31-поріг{stroke:var(--ff-red);stroke-width:2}
+.хґ31-пп{font-size:11px;fill:var(--ff-red);font-weight:700}
+.хґ31-зона{font-size:10.5px;letter-spacing:.04em;text-transform:uppercase}
+.хґ31-зона.холод{fill:var(--ff-red);opacity:.75}
+.хґ31-зона.тепло{fill:var(--ff-forest-deep);opacity:.65}
+.хґ31-вісь{stroke:var(--ff-border);stroke-width:1}
+.хґ31-под{stroke:var(--ff-border);stroke-width:1}
+.хґ31-цифра{font-size:9.5px;fill:var(--ff-text-muted);text-anchor:middle;
   font-family:var(--ff-числа)}
-.тш31-риз{font-size:10px;fill:var(--ff-red);opacity:.8}
-.тш31-вісь{font-size:9px;fill:var(--ff-text-muted);text-anchor:middle;
+.хґ31-од{font-size:9.5px;fill:var(--ff-text-muted);text-anchor:middle}
+.хґ31-п{margin:6px 0 0;font-size:12.5px;color:var(--ff-text-muted)}
+.хґ31-п b{color:var(--ff-text)}
+
+/* Сухий старт після сівби: рядок на поле. */
+.сс31{width:100%;height:auto;display:block}
+.сс31-межа{stroke:var(--ff-bronze);stroke-width:1.6;stroke-dasharray:4 3}
+.сс31-вп{font-size:10px;fill:var(--ff-bronze);font-weight:600}
+.сс31-сітка{stroke:var(--ff-border);stroke-width:.8}
+.сс31-цифра{font-size:9.5px;fill:var(--ff-text-muted);text-anchor:middle;
   font-family:var(--ff-числа)}
-.тш31-підпис{margin:6px 0 0;font-size:12.5px;color:var(--ff-text-muted)}
-.тш31-підпис b{color:var(--ff-text)}
+.сс31-вісь-п{font-size:10.5px;fill:var(--ff-text-muted)}
+.сс31-поле{font-size:9.5px;fill:var(--ff-text-muted);
+  font-family:var(--ff-числа)}
+.сс31-ч{font-size:10px;fill:var(--ff-text-muted);font-family:var(--ff-числа)}
+.сс31-ч.сухий{fill:var(--ff-red);font-weight:700}
+.сс31-п{margin:6px 0 0;font-size:12.5px;color:var(--ff-text-muted)}
+.сс31-п b{color:var(--ff-text)}
+
+/* Високі температури. */
+.сп31{width:100%;height:auto;display:block}
+.сп31-зона{fill:var(--ff-red-soft)}
+.сп31-доба{fill:var(--ff-red);opacity:.55}
+.сп31-лінія{fill:none;stroke:var(--ff-forest-deep);stroke-width:1.3}
+.сп31-поріг{stroke:var(--ff-red);stroke-width:1.6;stroke-dasharray:5 3}
+.сп31-пп{font-size:11px;fill:var(--ff-red);font-weight:700}
+.сп31-вікно{fill:var(--ff-bronze);opacity:.45;rx:2}
+.сп31-вп{font-size:10.5px;fill:var(--ff-bronze)}
+.сп31-сітка{stroke:var(--ff-border);stroke-width:.8}
+.сп31-міс{font-size:9.5px;fill:var(--ff-text-muted)}
+.сп31-мітка{font-size:9.5px;fill:var(--ff-text-muted);
+  font-family:var(--ff-числа)}
+.сп31-п{margin:6px 0 0;font-size:12.5px;color:var(--ff-text-muted)}
+.сп31-п b{color:var(--ff-text)}
+
+/* Критичні вікна полів — головний графік екрана. */
+.вп31{width:100%;height:auto;display:block}
+.вп31-спека{fill:var(--ff-red);opacity:.16}
+.вп31-дощ{fill:var(--ff-blue);opacity:.8}
+.вп31-змочує{stroke:var(--ff-blue);stroke-width:1;stroke-dasharray:3 3;
+  opacity:.7}
+.вп31-вісь{stroke:var(--ff-border);stroke-width:1}
+.вп31-сітка{stroke:var(--ff-border);stroke-width:.8}
+.вп31-міс{font-size:9.5px;fill:var(--ff-text-muted)}
+.вп31-підпис-осі{font-size:10.5px;fill:var(--ff-text-muted)}
+.вп31-поле{font-size:9.5px;fill:var(--ff-text-muted);
+  font-family:var(--ff-числа)}
+.вп31-вікно{stroke:none}
+.вп31-вікно.зачеплене{stroke:var(--ff-red);stroke-width:1}
+.вп31-суха{font-size:9.5px;fill:var(--ff-text-muted);
+  font-family:var(--ff-числа)}
+.вп31-п{margin:6px 0 0;font-size:12.5px;color:var(--ff-text-muted)}
+
+/* Коли сіяли. */
+.сн31{width:100%;height:auto;display:block}
+.сн31-вісь{stroke:var(--ff-border);stroke-width:1}
+.сн31-под{stroke:var(--ff-border);stroke-width:1}
+.сн31-д{font-size:10px;fill:var(--ff-text-muted);text-anchor:middle;
+  font-family:var(--ff-числа)}
+/* Оцінена дата не має права виглядати як виміряна. */
+.сн31-оцінена{opacity:.45}
+.сн31-п{margin:6px 0 0;font-size:12.5px;color:var(--ff-text-muted)}
+.сн31-п b{color:var(--ff-text)}
 
 /* 6 · головна причина: механізм */
 .гм31{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:start}
