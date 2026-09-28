@@ -2400,9 +2400,9 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .рз-лічба{display:inline-block;margin-top:6px;font-size:11px;padding:2px 7px;
   border-radius:99px;background:var(--ff-bg);border:var(--ff-рамка);
   color:var(--ff-text-muted)}
-/* auto-FILL, не auto-fit: у шарі «Середовище» всього дві осі, і під
-   auto-fit вони розтягувались на всю ширину — дві величезні смуги проти
-   пʼяти нормальних у сусідньому шарі читались як різні шкали. */
+/* auto-FILL, не auto-fit: у найкоротшому шарі три осі, і під auto-fit
+   вони розтягувались на всю ширину — три величезні смуги проти пʼяти
+   нормальних у сусідньому шарі читались як різні шкали. */
 .рз-осі{display:grid;grid-template-columns:repeat(auto-fill,minmax(214px,1fr));
   gap:7px 12px}
 /* Клітинка осі мусить УМІТИ СТИСКАТИСЬ: перша колонка на `1fr` без
