@@ -3860,3 +3860,58 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .нк032-різниця b{margin-left:auto;font-size:14px}
 .нк032-різниця .мінус{color:var(--ff-red)}
 .нк032-різниця .плюс{color:var(--ff-forest-deep)}
+
+/* ── ЕКРАН «ПОГОДА В ДЕТАЛЯХ» ────────────────────────────────────────
+   Довідковий, не клієнтський: ромбик замість номера, у Режимі
+   презентації його немає. Токени ті самі, що на 03-2. */
+.е-пд{max-width:1240px;margin:0 auto;padding:0 2px;align-content:start}
+.е-пд .ч{font-family:var(--ff-числа);font-variant-numeric:tabular-nums}
+.пд-шапка{border-bottom:2px solid var(--ff-surface-sage)}
+.пд-знак{background:var(--ff-bronze);font-size:18px}
+.пд-сел{margin-bottom:16px}
+.пд-сел .сел032-п{line-height:1.2}
+.чіп032.вимкнений{opacity:.5;cursor:default;text-decoration:line-through;
+  text-decoration-color:var(--ff-text-muted)}
+.пд-межа{margin-left:auto;font-size:11.5px;color:var(--ff-bronze);font-style:italic}
+.пд-вивід{margin:10px 0 0;font-size:13px;line-height:1.55;max-width:880px;
+  border-left:3px solid var(--ff-bronze);padding-left:12px}
+.пд-вивід b{font-family:var(--ff-числа)}
+/* А · три драйвери */
+.др-пд{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.др-пд-к svg{width:100%;height:auto;display:block}
+.др-пд-с{fill:var(--ff-surface-sage)}
+.др-пд-с.поза{fill:var(--ff-red);opacity:.85}
+.др-пд-норма{stroke:var(--ff-text-muted);stroke-width:1.2;stroke-dasharray:4 3}
+.др-пд-вісь{stroke:var(--ff-border);stroke-width:1}
+.лег032 i.др-в{background:var(--ff-surface-sage)}
+.лег032 i.др-п{background:var(--ff-red);opacity:.85}
+.лег032 i.др-м{background:repeating-linear-gradient(90deg,var(--ff-text-muted) 0 4px,
+  transparent 4px 7px);height:2px;width:22px}
+/* Б · строки */
+.стр-пд{width:100%;height:auto;display:block}
+.стр-пд-сітка{stroke:#efece2;stroke-width:1}
+.стр-пд-рік{font-size:12.5px;fill:var(--ff-text);font-family:var(--ff-числа)}
+.стр-пд-фаза{fill:var(--ff-blue);opacity:.85}
+.стр-пд-діб{font-size:11px;fill:#fff;text-anchor:middle;font-family:var(--ff-числа)}
+.стр-пд-сівба line{stroke:var(--ff-forest-deep);stroke-width:1.6}
+.стр-пд-сівба polygon{fill:var(--ff-forest-deep)}
+.стр-пд-сівба.оцінена line{stroke-dasharray:3 2}
+.стр-пд-сівба.оцінена polygon{fill:var(--ff-bg);stroke:var(--ff-forest-deep);
+  stroke-width:1.6}
+.стр-пд-тренд{fill:none;stroke:var(--ff-red);stroke-width:1.6;stroke-dasharray:4 3}
+.стр-пд-тренд-п{font-size:11px;fill:var(--ff-red);font-family:var(--ff-числа)}
+/* В · ризики */
+.рз-пд{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.рз-пд-к svg{width:100%;height:auto;display:block}
+.рз-пд-нуль{stroke:var(--ff-border);stroke-width:1.2}
+.рз-пд-с{fill:var(--ff-bronze);opacity:.85}
+.рз-пд-с.гірше{fill:var(--ff-red);opacity:.9}
+.рз-пд-ч{font-size:11px;fill:var(--ff-text);text-anchor:middle;
+  font-family:var(--ff-числа)}
+/* Ромбик у рейці замість номера. */
+#рейка a.поза-чергою .н{background:var(--ff-bronze-soft);color:var(--ff-bronze);
+  font-size:9px;letter-spacing:0}
+@media (max-width:1280px){
+  .др-пд{grid-template-columns:1fr}
+  .рз-пд{grid-template-columns:1fr}
+}
