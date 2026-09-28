@@ -2994,3 +2994,27 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .груба em{font-style:normal;font-size:12px;color:var(--ff-text-muted)}
 .груба.скрізь em{color:var(--ff-red)}
 .груба-нема{color:var(--ff-text-muted);font-size:12.5px;margin:0}
+
+/* ── смуга трьох сил унизу екрана 02 ───────────────────────────────────
+   Одна складена смуга, а не три в стовпчик, як на 03: вона каже інше
+   твердження — «оці три разом і є весь недобір». Та сама форма в обох
+   місцях читалась би як копія. */
+.смуга-сил{margin-top:14px;padding:14px 18px;background:var(--ff-surface);
+  border:var(--ff-рамка);border-radius:var(--ff-радіус)}
+.сс-шапка{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.сс-шапка b{font-size:14px}
+.сс-смуга{display:flex;height:30px;border-radius:5px;overflow:hidden;
+  font-family:var(--ff-числа);font-size:13px;font-weight:600}
+.сс-смуга i{display:flex;align-items:center;justify-content:center;
+  color:#fff;font-style:normal;white-space:nowrap;overflow:hidden}
+.сс-ключ{display:flex;gap:16px;margin-top:7px;font-size:12px;
+  color:var(--ff-text-muted)}
+.сс-ключ u{display:inline-block;width:10px;height:10px;border-radius:2px;
+  margin-right:6px;vertical-align:-1px;text-decoration:none}
+.сс-межа{margin:8px 0 0;font-size:11.5px;line-height:1.45;
+  color:var(--ff-text-muted)}
+/* Групуюча шапка дашбордів: проблема зверху, ознака під нею. */
+.сітка-причин .групи th.група{font-size:10.5px;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--ff-forest-deep);font-weight:700;
+  padding:2px 6px 5px;border-bottom:2px solid var(--ff-surface-sage);
+  text-align:center}
