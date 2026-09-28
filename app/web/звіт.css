@@ -3830,3 +3830,33 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
   .ш032{flex-direction:column;gap:14px}
   .ш032-база{border-left:none;padding-left:0}
 }
+
+/* ── ҐРУНТ · кореляція замість групового порогу ──────────────────────── */
+.пл032.кор-видно{background:var(--ff-red-soft);color:var(--ff-red)}
+.пл032.кор-напрям{background:var(--ff-bronze-soft);color:var(--ff-bronze)}
+.пл032.кор-нема{background:var(--ff-surface-sage);color:var(--ff-text-muted)}
+.пл032.кор-замало{background:var(--ff-bronze-soft);color:var(--ff-bronze)}
+.рс032{width:100%;height:auto;display:block;max-width:700px}
+.рс032-сітка{stroke:#efece2;stroke-width:1}
+.рс032-ризик{fill:var(--ff-red-soft);opacity:.5}
+.рс032-поріг{stroke:var(--ff-red);stroke-width:1.4;stroke-dasharray:4 3}
+.рс032-поріг-п{font-size:10px;fill:var(--ff-red);font-weight:700}
+.рс032-тренд{fill:none;stroke:var(--ff-bronze);stroke-width:2.4}
+.рс032-проба{stroke:#fff;stroke-width:2}
+.лег032 i.тренд{background:var(--ff-bronze);height:3px;width:22px}
+.нк032{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.нк032-числа{flex:1;min-width:260px;display:grid;gap:8px}
+.нк032-пара{flex:none;min-width:250px;border-left:var(--ff-рамка);padding-left:18px}
+.нк032-п{margin:0 0 6px;font-size:10.5px;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--ff-text-muted);font-weight:700}
+.нк032-р{display:flex;align-items:baseline;gap:9px;padding:3px 0;
+  border-bottom:1px solid var(--ff-bg)}
+.нк032-р span{font-size:12px;display:flex;align-items:center;gap:6px}
+.нк032-р span i{width:10px;height:10px;flex:none}
+.нк032-р em{font-style:normal;font-size:11.5px;color:var(--ff-text-muted)}
+.нк032-р b{margin-left:auto;font-size:13px}
+.нк032-різниця{margin:6px 0 0;font-size:11.5px;color:var(--ff-text-muted);
+  display:flex;align-items:baseline;gap:8px}
+.нк032-різниця b{margin-left:auto;font-size:14px}
+.нк032-різниця .мінус{color:var(--ff-red)}
+.нк032-різниця .плюс{color:var(--ff-forest-deep)}
