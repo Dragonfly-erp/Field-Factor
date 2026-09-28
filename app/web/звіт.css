@@ -93,15 +93,20 @@ body.звіт{
    Один перелік на всі екрани: малюється з конфігурації, не руками на
    кожній сторінці. Саме через ручне дублювання в макетах розʼїхались
    назви розділів. */
+/* ДВА РЯДИ, а не гортання вбік (слово Власника 28.09.2026). Пʼятнадцять
+   пунктів в один рядок не влазять, і рейка їхала за край екрана: другої
+   половини звіту людина просто не бачила, а стрічка гортання під
+   вкладками не читається як «там ще щось є». Ряди — рядки колонки;
+   всередині ряду лишився `wrap` на випадок зовсім вузького вікна. */
 .рейка{
-  flex:none;display:flex;align-items:stretch;gap:2px;
+  flex:none;display:flex;flex-direction:column;
   padding:0 20px;background:var(--ff-surface);border-bottom:var(--ff-рамка);
-  overflow-x:auto;scrollbar-width:none;
 }
-.рейка::-webkit-scrollbar{display:none}
+.рейка .ряд{display:flex;align-items:stretch;gap:2px;flex-wrap:wrap}
+.рейка .ряд + .ряд{border-top:1px solid var(--ff-bg)}
 .рейка a{
   display:flex;align-items:center;gap:7px;white-space:nowrap;
-  padding:9px 11px;border-bottom:2px solid transparent;cursor:pointer;
+  padding:7px 11px;border-bottom:2px solid transparent;cursor:pointer;
   color:var(--ff-text-muted);font-size:12.5px;text-decoration:none;
 }
 .рейка a span.н{
@@ -112,8 +117,6 @@ body.звіт{
 .рейка a.є{color:var(--ff-forest-deep);font-weight:600;border-bottom-color:var(--ff-bronze)}
 .рейка a.є span.н{background:var(--ff-forest);color:#fff}
 .рейка .додаток{margin-left:auto;display:flex;align-items:center;gap:12px}
-.у-показі{display:none;padding-right:4px}
-body.показ .у-показі{display:flex}
 
 /* ── екран ──────────────────────────────────────────────────────────────
    Рядки сітки: заголовок · покриття · числа · основне · низ. Основне
