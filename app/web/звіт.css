@@ -4330,6 +4330,54 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
    відміну від екранів господарства, де механізми розходяться в
    сімнадцять тисяч разів і де розмір заборонений. */
 
+/* ── обличчя поля в шапці ─────────────────────────────────────────── */
+.пп-заголовок.з-обличчям {
+  display: grid; grid-template-columns: 92px minmax(0, 1fr) auto;
+  gap: 18px; align-items: center;
+}
+@media (max-width: 1000px) {
+  .пп-заголовок.з-обличчям { grid-template-columns: 72px 1fr; }
+  .пш-сезони { grid-column: 1 / -1; }
+}
+.пш-контур {
+  width: 92px; height: 92px; border-radius: var(--ff-радіус);
+  background: var(--ff-surface); border: var(--ff-рамка);
+  display: flex; align-items: center; justify-content: center; padding: 7px;
+}
+.пш-контур svg { width: 100%; height: 100%; display: block; }
+.пп-шапка-текст { min-width: 0; }
+
+.пш-сезони {
+  display: flex; align-items: flex-end; gap: 6px; position: relative;
+  padding: 0 0 22px;
+}
+.пш-сезон {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  width: 58px; cursor: default; min-width: 0;
+}
+.пш-сезон i {
+  display: block; width: 100%; border-radius: 2px 2px 0 0;
+  background: var(--ff-forest); opacity: .75;
+}
+.пш-сезон.нижче i { background: var(--ff-bronze); }
+.пш-сезон.нема i {
+  background: repeating-linear-gradient(135deg,
+    var(--ff-border) 0 3px, transparent 3px 6px);
+  height: 4px !important;
+}
+.пш-сезон b {
+  font-size: 10px; font-weight: 600; line-height: 1.1; max-width: 100%;
+  color: var(--ff-text-muted); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.пш-сезон span {
+  font-family: var(--ff-числа); font-size: 10px; color: var(--ff-text-muted);
+}
+.пш-сезони-п {
+  position: absolute; left: 0; right: 0; bottom: 0; text-align: right;
+  font-size: 10px; color: var(--ff-text-muted); line-height: 1.3;
+}
+
 /* Сторінка поля одна, згори вниз: гроші → що це за поле → звідки
    знаємо. Розділова смужка каже, де закінчується рішення і починається
    біографія. */
@@ -4378,6 +4426,11 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
   font-size: 12px; margin-top: 3px;
 }
 .профіт-шапка.тихо .пг-межі { color: var(--ff-text-muted); }
+.пг-межа {
+  margin: 10px 0 0; max-width: 64ch; font-size: 11.5px; line-height: 1.5;
+  color: var(--ff-text-muted);
+}
+.пг-межа i { font-style: normal; color: var(--ff-bronze); }
 
 /* ── що робити першим ─────────────────────────────────────────────── */
 .профіт-крок {
@@ -4584,6 +4637,16 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 }
 .кб-підсумок .увага { background: var(--ff-bronze-soft); border-color: var(--ff-bronze); }
 
+.кб-що-це {
+  margin: 0 0 14px; max-width: 104ch; font-size: 12px; line-height: 1.55;
+  color: var(--ff-text-muted);
+}
+.кб-що-це b { color: var(--ff-text); }
+.кб-що-це i { font-style: normal; color: var(--ff-bronze); }
+.кб-таблиця thead th em {
+  display: block; font-style: normal; font-weight: 600; font-size: 9.5px;
+  letter-spacing: .04em; text-transform: none; opacity: .85; margin-top: 2px;
+}
 .кб-фільтри {
   display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end;
   padding: 11px 13px; border: var(--ff-рамка);
