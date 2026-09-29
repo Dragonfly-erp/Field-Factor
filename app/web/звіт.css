@@ -4141,6 +4141,48 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
   color:var(--ff-text-muted)}
 .внески032-т b{color:var(--ff-text-2)}
 
+/* ── екран 00 «Резюме власника» ───────────────────────────────────── */
+.рез00-числа{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:1px;background:var(--ff-border)}
+.рез00-ч{background:var(--ff-surface);padding:14px 16px 12px;
+  display:flex;flex-direction:column;gap:3px}
+.рез00-ч-п{margin:0;font-size:10.5px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ff-text-muted)}
+.рез00-ч-в{font-size:26px;line-height:1.15;color:var(--ff-red)}
+.рез00-ч-в:empty{display:none}
+.рез00-ч-б{margin:0;font-size:12.5px;line-height:1.45}
+.рез00-ч-з{margin:0;font-size:10.5px;color:var(--ff-text-muted)}
+.рез00-далі{margin-top:auto;padding-top:8px;font-size:11px;
+  color:var(--ff-bronze);cursor:pointer;white-space:nowrap}
+.рез00-далі:hover{color:var(--ff-text);text-decoration:underline}
+
+.рез00-висновки,.рез00-рішення{display:flex;flex-direction:column}
+.рез00-в,.рез00-р{display:grid;grid-template-columns:auto 1fr auto;
+  gap:14px;align-items:baseline;padding:13px 0;
+  border-bottom:1px dashed var(--ff-border)}
+.рез00-в:last-child,.рез00-р:last-child{border-bottom:0}
+.рез00-в-ix,.рез00-р-ix{font-family:var(--ff-числа);font-size:12px;
+  color:#fff;background:var(--ff-text);padding:2px 7px}
+.рез00-в-т b{font-size:14px;line-height:1.45}
+.рез00-в-т p{margin:5px 0 0;font-size:12px;line-height:1.55;
+  color:var(--ff-text-muted)}
+.рез00-р b{font-size:14px;line-height:1.45}
+.рез00-межа{margin:18px 0 0;font-size:11.5px;line-height:1.55;
+  color:var(--ff-text-muted)}
+
+/* Місток «Далі →» — під кожним екраном звіту. */
+.місток00{display:flex;align-items:center;justify-content:space-between;
+  gap:16px;margin:28px 0 0;padding:14px 0 0;
+  border-top:1px solid var(--ff-border)}
+.місток00-назад{font-size:12px;color:var(--ff-text-muted);cursor:pointer}
+.місток00-назад:hover{color:var(--ff-text)}
+.місток00-далі{display:inline-flex;align-items:baseline;gap:9px;
+  padding:9px 16px;background:var(--ff-surface-2);border:var(--ff-рамка);
+  cursor:pointer;font-size:13px}
+.місток00-далі:hover{background:var(--ff-surface-sage)}
+.місток00-далі span{font-size:10.5px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ff-text-muted)}
+
 /* Що сила є насправді — прямо під її назвою. */
 .щосила032{margin:0 0 10px;padding:11px 21px;background:var(--ff-surface-2);
   border-left:3px solid var(--кол,var(--ff-border))}
