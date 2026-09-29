@@ -4058,3 +4058,20 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .е032 .пс032-смуга{padding:11px 21px}
 .е032 .мх032-нутро{padding:16px 20px 18px}
 .е032 .дет032{padding-left:0;padding-right:0}
+
+/* ── коментар під механізмом (03-2) ───────────────────────────────── */
+.ком032{border-left:3px solid var(--ком-колір);background:var(--ff-surface-2);
+  border-radius:0 6px 6px 0;margin:0 0 12px;padding:0}
+.ком032-шапка{display:grid;grid-template-columns:auto 1fr auto;gap:10px;
+  align-items:baseline;padding:10px 14px;cursor:pointer}
+.ком032-шапка:hover{background:var(--ff-surface-3)}
+.ком032-тон{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ком-колір);font-weight:600;white-space:nowrap}
+.ком032-головне{margin:0;font-size:14px;line-height:1.45;font-weight:500}
+.ком032-ще{font-size:11px;color:var(--ff-text-muted);white-space:nowrap}
+.ком032-список{margin:0;padding:0 14px 12px 32px;list-style:none}
+.ком032-список li{position:relative;font-size:12.5px;line-height:1.55;
+  padding:4px 0;color:var(--ff-text-2)}
+.ком032-список li::before{content:'';position:absolute;left:-14px;top:11px;
+  width:5px;height:5px;border-radius:50%;background:var(--ком-колір);
+  opacity:.55}
