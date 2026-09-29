@@ -4330,21 +4330,20 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
    відміну від екранів господарства, де механізми розходяться в
    сімнадцять тисяч разів і де розмір заборонений. */
 
-.пп-таби {
-  display: flex; gap: 2px; margin: 14px 0 16px;
-  border-bottom: 1px solid var(--ff-border);
+/* Сторінка поля одна, згори вниз: гроші → що це за поле → звідки
+   знаємо. Розділова смужка каже, де закінчується рішення і починається
+   біографія. */
+.пп-межа-розділу {
+  display: flex; align-items: center; gap: 12px;
+  margin: 26px 0 14px; color: var(--ff-text-muted);
+  font-size: 10px; text-transform: uppercase; letter-spacing: .12em;
+  font-weight: 800;
 }
-.пп-таби button {
-  appearance: none; background: none; border: 0; cursor: pointer;
-  padding: 9px 14px 10px; font: inherit; font-size: 13.5px;
-  color: var(--ff-text-muted); border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
+.пп-межа-розділу::after {
+  content: ""; flex: 1; height: 1px; background: var(--ff-border);
 }
-.пп-таби button:hover { color: var(--ff-text); }
-.пп-таби button.є {
-  color: var(--ff-text); font-weight: 650;
-  border-bottom-color: var(--ff-forest);
-}
+.профіт-панель { border-color: var(--ff-forest); }
+.профіт-панель > h2 { background: var(--ff-forest-soft); }
 
 .профіт-рама {
   display: grid; grid-template-columns: minmax(480px, 1.6fr) minmax(300px, .75fr);
@@ -4655,12 +4654,8 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .кб-вибір { width: 26px; }
 .кб-вибір input { cursor: pointer; }
 .кб-поле { white-space: nowrap; }
-.кб-поле button {
-  appearance: none; border: 0; background: none; cursor: pointer;
-  font: inherit; font-weight: 700; color: var(--ff-text);
-  text-decoration: underline; text-underline-offset: 2px; padding: 0;
-}
-.кб-поле button:hover { color: var(--ff-forest); }
+.кб-поле b { font-weight: 700; }
+.кб-таблиця tbody tr { cursor: pointer; }
 .кб-поле em {
   display: block; font-style: normal; font-size: 10.5px;
   color: var(--ff-text-muted); margin-top: 1px;
