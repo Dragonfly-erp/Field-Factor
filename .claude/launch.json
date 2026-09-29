@@ -89,6 +89,18 @@
         "--без-браузера"
       ],
       "port": 8762
+    },
+    {
+      "name": "FieldFactor · профіт",
+      "runtimeExecutable": "runtime/python.exe",
+      "runtimeArgs": [
+        "-X",
+        "utf8",
+        "start.py",
+        "--без-браузера"
+      ],
+      "port": 8790,
+      "autoPort": true
     }
   ]
 }
