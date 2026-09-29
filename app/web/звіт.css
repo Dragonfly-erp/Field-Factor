@@ -4391,6 +4391,12 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
   display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.5;
   color: var(--ff-text-muted); max-width: 62ch;
 }
+.пк-друге {
+  display: block; margin-top: 7px; padding-top: 7px;
+  border-top: 1px dashed var(--ff-border); font-size: 12.5px;
+  line-height: 1.5; color: var(--ff-text-muted); max-width: 62ch;
+}
+.пк-друге b { display: inline; font-size: 12.5px; color: var(--ff-bronze); }
 .профіт-крок.тихо {
   border-left-color: var(--ff-border);
   background: linear-gradient(90deg, rgba(97,112,100,.06), transparent 70%);
@@ -4553,4 +4559,181 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .пд-межа {
   margin: 12px 0 0; font-size: 11.5px; line-height: 1.5;
   color: var(--ff-text-muted);
+}
+
+/* ── екран 04 · вид «Кабінет» ───────────────────────────────────────────
+   Портфель полів. Дві лінійки грошей стоять завжди обидві: грн/га каже,
+   наскільки погано полю, грн усього — скільки це коштує господарству.
+   Перемикач міняє лише те, за якою з них малюється смужка. */
+
+.кабінет { padding-top: 4px; }
+
+.кб-підсумок {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  margin: 14px 0 16px;
+}
+.кб-підсумок > div {
+  border: var(--ff-рамка); border-radius: var(--ff-радіус);
+  background: var(--ff-surface); padding: 11px 13px;
+}
+.кб-підсумок b {
+  display: block; font-size: 25px; font-weight: 800; letter-spacing: -.03em;
+}
+.кб-підсумок span {
+  display: block; font-size: 11.5px; color: var(--ff-text-muted);
+  line-height: 1.35; margin-top: 2px;
+}
+.кб-підсумок .увага { background: var(--ff-bronze-soft); border-color: var(--ff-bronze); }
+
+.кб-фільтри {
+  display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end;
+  padding: 11px 13px; border: var(--ff-рамка);
+  border-radius: var(--ff-радіус); background: var(--ff-surface-sage);
+}
+.кб-ф { display: flex; flex-direction: column; gap: 3px; }
+.кб-ф span {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--ff-text-muted); font-weight: 700;
+}
+.кб-ф select {
+  font: inherit; font-size: 12.5px; padding: 5px 7px;
+  border: 1px solid var(--ff-border); border-radius: var(--ff-радіус-дрібний);
+  background: var(--ff-surface); color: var(--ff-text); min-width: 148px;
+}
+.кб-скинути {
+  appearance: none; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 12px; color: var(--ff-text-muted);
+  text-decoration: underline; padding: 6px 0;
+}
+.кб-скинути:hover { color: var(--ff-text); }
+
+.кб-керування {
+  display: flex; flex-wrap: wrap; gap: 20px; align-items: center;
+  padding: 11px 2px 9px;
+}
+.кб-група { display: flex; align-items: center; gap: 5px; }
+.кб-група > span {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--ff-text-muted); font-weight: 700; margin-right: 3px;
+}
+.кб-група button {
+  appearance: none; font: inherit; font-size: 12.5px; cursor: pointer;
+  padding: 5px 10px; border: 1px solid var(--ff-border);
+  border-radius: 999px; background: var(--ff-surface);
+  color: var(--ff-text-muted);
+}
+.кб-група button:hover { color: var(--ff-text); }
+.кб-група button.є {
+  background: var(--ff-forest); border-color: var(--ff-forest);
+  color: #fff; font-weight: 650;
+}
+
+.кб-рама {
+  display: grid; grid-template-columns: minmax(600px, 1fr) 274px;
+  gap: 16px; align-items: start;
+}
+@media (max-width: 1150px) { .кб-рама { grid-template-columns: 1fr; } }
+
+.кб-таблиця-обгортка {
+  border: var(--ff-рамка); border-radius: var(--ff-радіус);
+  background: var(--ff-surface); overflow: hidden;
+}
+.кб-таблиця { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.кб-таблиця thead th {
+  text-align: left; font-size: 10px; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--ff-text-muted); font-weight: 700;
+  padding: 9px 8px; border-bottom: 1px solid var(--ff-border);
+  background: var(--ff-surface-sage); position: sticky; top: 0; z-index: 1;
+}
+.кб-таблиця td {
+  padding: 7px 8px; border-bottom: 1px solid var(--ff-border);
+  vertical-align: middle;
+}
+.кб-таблиця tr:hover td { background: var(--ff-surface-sage); }
+.кб-таблиця tr.є td { background: var(--ff-forest-soft); }
+.кб-таблиця tr.тихо td { color: var(--ff-text-muted); }
+.кб-вибір { width: 26px; }
+.кб-вибір input { cursor: pointer; }
+.кб-поле { white-space: nowrap; }
+.кб-поле button {
+  appearance: none; border: 0; background: none; cursor: pointer;
+  font: inherit; font-weight: 700; color: var(--ff-text);
+  text-decoration: underline; text-underline-offset: 2px; padding: 0;
+}
+.кб-поле button:hover { color: var(--ff-forest); }
+.кб-поле em {
+  display: block; font-style: normal; font-size: 10.5px;
+  color: var(--ff-text-muted); margin-top: 1px;
+}
+.кб-га, .кб-гр { text-align: right; font-family: var(--ff-числа); white-space: nowrap; }
+th.кб-га, th.кб-гр { text-align: right; }
+.кб-гр small { font-size: 10px; color: var(--ff-text-muted); }
+.кб-гр i, .кб-лідер i { font-style: normal; color: var(--ff-text-muted); }
+.кб-бар { width: 34%; }
+.кб-смужка {
+  display: flex; height: 16px; border-radius: 3px; overflow: hidden;
+  min-width: 3px; gap: 1px;
+}
+.кб-смужка.порожня {
+  background: repeating-linear-gradient(135deg,
+    var(--ff-border) 0 3px, transparent 3px 6px);
+  width: 34px; opacity: .6;
+}
+.кб-смужка i { display: block; }
+.кб-смужка i.штрих {
+  background-image: repeating-linear-gradient(135deg,
+    var(--ff-bronze) 0 3px, transparent 3px 7px) !important;
+  background-color: var(--ff-surface) !important;
+  box-shadow: inset 0 0 0 1px var(--ff-bronze);
+}
+.кб-лідер { font-size: 11.5px; white-space: nowrap; }
+.кб-проба {
+  font-style: normal; font-size: 10px; font-weight: 700;
+  color: var(--ff-bronze); border: 1px solid var(--ff-bronze);
+  border-radius: 3px; padding: 1px 4px; margin-left: 5px;
+}
+
+.кб-таця {
+  border: var(--ff-рамка); border-radius: var(--ff-радіус);
+  background: var(--ff-surface); padding: 14px; position: sticky; top: 14px;
+}
+.кб-таця.порожня { background: var(--ff-surface-sage); }
+.кб-т-шапка {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .11em;
+  color: var(--ff-text-muted); font-weight: 800;
+}
+.кб-т-число {
+  font-size: 32px; font-weight: 800; letter-spacing: -.03em; margin: 4px 0 8px;
+}
+.кб-т-число small {
+  font-size: 12px; font-weight: 600; letter-spacing: 0;
+  color: var(--ff-text-muted); margin-left: 6px;
+}
+.кб-т-ряд {
+  display: flex; justify-content: space-between; gap: 8px;
+  padding: 5px 0; font-size: 12.5px; border-top: 1px solid var(--ff-border);
+}
+.кб-т-ряд b { color: var(--ff-text-muted); font-weight: 600; }
+.кб-т-ряд span { font-family: var(--ff-числа); }
+.кб-т-склад { margin-top: 10px; }
+.кб-т-склад > div {
+  display: flex; align-items: center; gap: 7px; padding: 3px 0;
+  font-size: 11.5px;
+}
+.кб-т-склад i {
+  width: 10px; height: 10px; border-radius: 2px; flex: 0 0 auto;
+}
+.кб-т-склад i.штрих {
+  background-image: repeating-linear-gradient(135deg,
+    var(--ff-bronze) 0 3px, transparent 3px 6px) !important;
+  border: 1px solid var(--ff-bronze);
+}
+.кб-т-склад b { margin-left: auto; font-family: var(--ff-числа); }
+.кб-т-межа {
+  margin: 11px 0 0; font-size: 11px; line-height: 1.5;
+  color: var(--ff-text-muted);
+}
+.кб-межа {
+  margin: 12px 2px 0; font-size: 11.5px; line-height: 1.5;
+  color: var(--ff-text-muted); max-width: 90ch;
 }
