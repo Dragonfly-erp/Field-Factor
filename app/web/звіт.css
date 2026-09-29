@@ -4322,12 +4322,13 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .норма032-звідки{margin:6px 0 0}
 
 /* ── екран 04 · таб «Profit-Loss Фактор поля» ───────────────────────────
-   Два таби однієї картки поля. Рейка й номер екрана не змінюються.
+   Дві вкладки однієї картки поля. Рейка й номер екрана не змінюються.
 
-   Кольори тут означають ПОХОДЖЕННЯ грошей, а не стан: синє — погода,
-   бронза — ґрунт, зелень — технологія. Стан кодується формою вузла
-   (заповнений · галочка · пунктир), бо два сенси на одному каналі
-   читач не розбере. */
+   Колір каже ПОХОДЖЕННЯ грошей: синє — погода, бронза — ґрунт, зелень —
+   технологія. Ширина сегмента каже, СКІЛЬКИ їх. На картці поля площини
+   розходяться в півтора раза, тому розмір тут нічого не зʼїдає — на
+   відміну від екранів господарства, де механізми розходяться в
+   сімнадцять тисяч разів і де розмір заборонений. */
 
 .пп-таби {
   display: flex; gap: 2px; margin: 14px 0 16px;
@@ -4346,106 +4347,166 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 }
 
 .профіт-рама {
-  display: grid; grid-template-columns: minmax(420px, 1.5fr) minmax(280px, .8fr);
-  gap: 18px; align-items: start;
+  display: grid; grid-template-columns: minmax(480px, 1.6fr) minmax(300px, .75fr);
+  gap: 20px; align-items: start;
 }
 @media (max-width: 1080px) { .профіт-рама { grid-template-columns: 1fr; } }
 
-.профіт-кільце { width: 100%; height: auto; display: block; }
-.пм-ядро-коло {
-  fill: var(--ff-surface); stroke: var(--ff-border); stroke-width: 1;
+/* ── шапка: наскільки погано і чи можна вірити числу ─────────────── */
+.профіт-шапка { padding: 2px 0 18px; }
+.пг-кікер {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .11em;
+  color: var(--ff-text-muted); font-weight: 800;
 }
-.пм-сектор, .пм-вузол { cursor: pointer; }
-.пм-сектор path, .пм-вузол circle { transition: .14s; }
-.пм-сектор:hover path { fill-opacity: .62; }
-.пм-сектор:focus-visible, .пм-вузол:focus-visible { outline: none; }
-.пм-сектор:focus-visible path, .пм-вузол:focus-visible circle {
-  stroke-width: 2.6;
+.пг-число {
+  font-size: 46px; font-weight: 800; letter-spacing: -.035em;
+  line-height: 1.05; margin-top: 6px;
 }
-.пм-назва {
-  font-size: 12.5px; font-weight: 650; fill: var(--ff-text);
-  pointer-events: none;
+.пг-число small {
+  font-size: 14px; font-weight: 600; letter-spacing: 0;
+  color: var(--ff-text-muted); margin-left: 10px;
 }
-.пм-грн {
-  font-family: var(--ff-числа); font-size: 12px; font-weight: 600;
-  fill: var(--ff-text-muted);
+.пг-слово {
+  font-size: 24px; font-weight: 700; letter-spacing: -.02em;
+  line-height: 1.2; margin-top: 6px; color: var(--ff-text);
 }
-.пм-нема { font-size: 11.5px; font-style: italic; fill: var(--ff-text-muted); }
-.пм-код {
-  font-family: var(--ff-числа); font-size: 9.5px; font-weight: 700;
-  pointer-events: none;
+.пг-межі {
+  margin-top: 6px; font-family: var(--ff-числа); font-size: 13px;
+  color: var(--ff-text-muted);
 }
-.пм-ядро-текст { pointer-events: none; }
-.пм-ядро {
-  font-family: var(--ff-числа); font-size: 30px; font-weight: 800;
-  fill: var(--ff-text); letter-spacing: -.02em;
+.пг-межі em {
+  display: block; font-family: var(--ff-шрифт); font-style: normal;
+  font-size: 12px; margin-top: 3px;
 }
-.пм-ядро-під { font-size: 12px; fill: var(--ff-text-muted); }
-.пм-ядро-нема { font-size: 14px; font-weight: 650; fill: var(--ff-text); }
-.пм-межі {
-  font-family: var(--ff-числа); font-size: 11.5px; fill: var(--ff-text-muted);
+.профіт-шапка.тихо .пг-межі { color: var(--ff-text-muted); }
+
+/* ── що робити першим ─────────────────────────────────────────────── */
+.профіт-крок {
+  border-left: 3px solid var(--ff-forest); padding: 10px 0 10px 13px;
+  margin-bottom: 20px; background: linear-gradient(90deg,
+    var(--ff-forest-soft), transparent 70%);
+}
+.профіт-крок b { display: block; font-size: 15px; }
+.профіт-крок span {
+  display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.5;
+  color: var(--ff-text-muted); max-width: 62ch;
+}
+.профіт-крок.тихо {
+  border-left-color: var(--ff-border);
+  background: linear-gradient(90deg, rgba(97,112,100,.06), transparent 70%);
+}
+
+/* ── дві смуги в одному масштабі ──────────────────────────────────── */
+.профіт-смуги { margin-bottom: 18px; }
+.пс-ряд {
+  display: grid; grid-template-columns: 168px 1fr; gap: 14px;
+  align-items: center; margin-bottom: 9px;
+}
+.пс-шапка b { display: block; font-size: 12.5px; }
+.пс-шапка span {
+  display: block; font-family: var(--ff-числа); font-size: 11.5px;
+  color: var(--ff-text-muted); margin-top: 2px;
+}
+.пс-смуга {
+  display: flex; gap: 2px; height: 54px; min-width: 24px;
+  border-radius: var(--ff-радіус-дрібний); overflow: hidden;
+}
+.пс-смуга.рік {
+  height: 34px; border: 1px solid var(--ff-border);
+  background: repeating-linear-gradient(135deg,
+    rgba(97,112,100,.10) 0 7px, transparent 7px 14px);
+}
+.пс-сег {
+  appearance: none; border: 0; cursor: pointer; padding: 6px 8px;
+  font: inherit; text-align: left; overflow: hidden; min-width: 0;
+  background: currentColor; color: var(--ff-forest);
+  display: flex; flex-direction: column; justify-content: center;
+  transition: .14s; position: relative;
+}
+/* Без адреси — блідіше за повнокровну площину, і це чесно: гроші є,
+   підстави покласти їх у площину немає. Текст тут темний, бо світлий на
+   штрихуванні не читається. */
+.пс-сег.штрих {
+  background: var(--ff-surface);
+  background-image: repeating-linear-gradient(135deg,
+    var(--ff-bronze-soft) 0 7px, transparent 7px 14px);
+  box-shadow: inset 0 0 0 1px var(--ff-bronze);
+}
+.пс-сег:hover { filter: brightness(1.08); }
+.пс-сег.є { box-shadow: inset 0 0 0 2.5px var(--ff-text); }
+.пс-підпис {
+  color: #fff; font-size: 11.5px; font-weight: 650; line-height: 1.15;
+  white-space: nowrap; overflow: hidden;
+}
+.пс-грн {
+  color: rgba(255, 255, 255, .92); font-family: var(--ff-числа);
+  font-size: 12px; font-weight: 700; margin-top: 2px;
+}
+.пс-сег.штрих .пс-підпис { color: var(--ff-text); }
+.пс-сег.штрих .пс-грн { color: var(--ff-text-muted); }
+.пс-сег.штрих.є { box-shadow: inset 0 0 0 2.5px var(--ff-text); }
+.пс-масштаб {
+  grid-column: 2; font-size: 11px; color: var(--ff-text-muted);
+  margin-left: 182px;
+}
+
+/* ── рядки: тут видно ВСІ пʼять площин, зокрема ті, що без ширини ── */
+.профіт-рядки {
+  border-top: 1px solid var(--ff-border); margin-bottom: 14px;
+}
+.пр-рядок {
+  appearance: none; background: none; border: 0; width: 100%;
+  cursor: pointer; font: inherit; text-align: left;
+  display: grid; grid-template-columns: 10px 1fr auto 52px;
+  gap: 11px; align-items: center; padding: 9px 6px;
+  border-bottom: 1px solid var(--ff-border);
+}
+.пр-рядок:hover { background: var(--ff-surface-sage); }
+.пр-рядок.є { background: var(--ff-surface-sage); font-weight: 600; }
+.пр-мітка { width: 10px; height: 26px; border-radius: 3px; display: block; }
+.пр-мітка.штрих {
+  background: repeating-linear-gradient(135deg,
+    var(--ff-bronze) 0 4px, transparent 4px 8px);
+  border: 1px solid var(--ff-bronze);
+}
+.пр-назва { font-size: 13px; line-height: 1.2; }
+.пр-назва em {
+  display: block; font-style: normal; font-size: 11px;
+  color: var(--ff-text-muted); margin-top: 2px;
+}
+.пр-знач { font-family: var(--ff-числа); text-align: right; }
+.пр-знач b { font-size: 15px; font-weight: 700; }
+.пр-знач small { font-size: 11px; color: var(--ff-text-muted); }
+.пр-тихо, .пр-нуль {
+  font-style: italic; font-size: 12px; color: var(--ff-text-muted);
+}
+.пр-частка {
+  font-family: var(--ff-числа); font-size: 12px; text-align: right;
+  color: var(--ff-text-muted);
+}
+.пр-рядок.службовий { background: var(--ff-bronze-soft); }
+
+.профіт-поділ {
+  font-size: 11.5px; color: var(--ff-text-muted); padding: 0 0 12px;
 }
 
 .профіт-легенда {
   display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center;
-  font-size: 11.5px; color: var(--ff-text-muted); padding: 2px 4px 10px;
+  font-size: 11.5px; color: var(--ff-text-muted);
+  padding-top: 10px; border-top: 1px solid var(--ff-border);
 }
 .профіт-легенда span { display: inline-flex; align-items: center; gap: 6px; }
 .профіт-легенда em {
-  flex: 1 1 100%; font-style: normal; line-height: 1.45;
-  padding-top: 4px; border-top: 1px dashed var(--ff-border);
+  flex: 1 1 100%; font-style: normal; line-height: 1.5; padding-top: 2px;
 }
 .пл-кв { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
-.пл-кол {
-  width: 12px; height: 12px; border-radius: 50%; display: inline-block;
-  border: 1.5px solid var(--ff-text-muted);
-}
-.пл-кол.є { background: var(--ff-text-muted); }
-.пл-кол.чисто { background: var(--ff-surface); }
-.пл-кол.нема { background: var(--ff-surface); border-style: dashed; }
-
-.профіт-поділ {
-  font-size: 11.5px; color: var(--ff-text-muted); padding: 0 4px 10px;
+.пл-кв.штрих {
+  background: repeating-linear-gradient(135deg,
+    var(--ff-bronze) 0 3px, transparent 3px 6px);
+  border: 1px solid var(--ff-bronze);
 }
 
-/* Річний контекст не конкурує з площинами ні кольором, ні розміром:
-   штрихування і фіксована ширина. Його 39 % не кодуються довжиною. */
-.профіт-рік {
-  border: 1px solid var(--ff-border); border-radius: var(--ff-радіус);
-  padding: 12px 14px;
-  background: repeating-linear-gradient(45deg,
-    rgba(97, 112, 100, .07) 0 6px, transparent 6px 13px);
-}
-.пр-голова { display: flex; align-items: baseline; gap: 8px; }
-.пр-голова b {
-  font-family: var(--ff-числа); font-size: 19px; letter-spacing: -.02em;
-}
-.пр-голова span {
-  font-size: 12px; text-transform: uppercase; letter-spacing: .08em;
-  color: var(--ff-text-muted); font-weight: 700;
-}
-.пр-число {
-  font-family: var(--ff-числа); font-size: 13px; color: var(--ff-text-muted);
-  margin-top: 2px;
-}
-.профіт-рік p {
-  margin: 8px 0 0; font-size: 12px; line-height: 1.5;
-  color: var(--ff-text-muted);
-}
-
-.профіт-залишок {
-  margin-top: 10px; padding: 11px 13px; border-radius: var(--ff-радіус);
-  border: 1px dashed var(--ff-bronze); background: var(--ff-bronze-soft);
-}
-.профіт-залишок b {
-  font-family: var(--ff-числа); font-size: 16px; margin-right: 8px;
-}
-.профіт-залишок span { font-size: 12.5px; }
-.профіт-залишок em {
-  display: block; margin-top: 6px; font-style: normal; font-size: 11.5px;
-  line-height: 1.5; color: var(--ff-text-muted);
-}
-
+/* ── панель доказу ────────────────────────────────────────────────── */
 .профіт-доказ {
   border: var(--ff-рамка); border-radius: var(--ff-радіус);
   background: var(--ff-surface); padding: 15px 16px; position: sticky; top: 14px;
@@ -4457,7 +4518,7 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .профіт-доказ h3 { margin: 7px 0 3px; font-size: 18px; line-height: 1.2; }
 .пд-під { font-size: 12px; color: var(--ff-text-muted); }
 .пд-число {
-  font-family: var(--ff-числа); font-size: 27px; font-weight: 800;
+  font-family: var(--ff-числа); font-size: 25px; font-weight: 800;
   letter-spacing: -.03em; margin: 12px 0 2px;
 }
 .пд-число small {
@@ -4487,6 +4548,8 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .пд-механізми em {
   font-style: normal; font-size: 11px; color: var(--ff-text-muted);
 }
+.пд-механізми em.є { color: var(--ff-red); font-weight: 600; }
+.пд-механізми em.чисто { color: var(--ff-forest); }
 .пд-межа {
   margin: 12px 0 0; font-size: 11.5px; line-height: 1.5;
   color: var(--ff-text-muted);
