@@ -4120,6 +4120,17 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .пвн032-замок{margin:8px 21px 0;padding:10px 12px;font-size:12.5px;
   line-height:1.55;background:var(--ff-bronze-soft);color:var(--ff-text)}
 
+/* ── друга думка: що кажуть поля господарства ─────────────────────── */
+.клб032{margin-top:12px;padding:10px 12px;background:var(--ff-surface-2);
+  border-left:2px solid var(--ff-border)}
+.клб032-ш{margin:0 0 4px;font-size:10.5px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--ff-text-muted);
+  display:flex;justify-content:space-between;gap:10px}
+.клб032-ш b{font-size:14px;letter-spacing:0;color:var(--ff-text)}
+.клб032-т{margin:0;font-size:12px;line-height:1.55;color:var(--ff-text-2)}
+.клб032-межа{margin:6px 0 0;font-size:11px;line-height:1.5;
+  color:var(--ff-text-muted)}
+
 /* ── екран 03-1 «детально»: механізм → поля поіменно ──────────────── */
 .мх031{border:var(--ff-рамка);background:var(--ff-surface);margin-bottom:8px;
   border-left:3px solid var(--кол)}
