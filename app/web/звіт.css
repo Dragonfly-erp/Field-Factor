@@ -4075,3 +4075,35 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .ком032-список li::before{content:'';position:absolute;left:-14px;top:11px;
   width:5px;height:5px;border-radius:50%;background:var(--ком-колір);
   opacity:.55}
+
+/* ── колишній екран 03 під розбором причин ────────────────────────── */
+.старе03{margin:40px 0 0;border-top:1px solid var(--ff-border)}
+.старе03-шапка{display:grid;grid-template-columns:auto 1fr auto;gap:14px;
+  align-items:baseline;padding:18px 0 16px;cursor:pointer}
+.старе03-шапка:hover .старе03-знак{color:var(--ff-text)}
+.старе03-шапка b{font-size:15px}
+.старе03-п{font-size:12px;color:var(--ff-text-muted);line-height:1.5}
+.старе03-знак{font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--ff-text-muted);white-space:nowrap}
+.старе03-нутро{padding-top:4px}
+.старе03-кпі{display:flex;flex-wrap:wrap;gap:18px 34px;margin:0 0 22px;
+  padding:14px 16px;background:var(--ff-surface-2);border-radius:8px}
+.старе03-кпі span{display:flex;flex-direction:column;gap:2px;font-size:11px;
+  color:var(--ff-text-muted)}
+.старе03-кпі b{font-family:var(--ff-числа);font-size:19px;color:var(--ff-text)}
+
+/* ── поле проти своєї норми (03-2, ґрунт) ─────────────────────────── */
+.норма032{padding:6px 0 2px}
+.норма032-вісь{position:relative;height:34px;border-bottom:1px solid var(--ff-border)}
+.норма032-межа{position:absolute;top:0;bottom:0;width:1px;
+  background:var(--ff-red);opacity:.5}
+.норма032-підпис{position:absolute;top:-2px;transform:translateX(4px);
+  font-size:9.5px;color:var(--ff-red);white-space:nowrap}
+.норма032-точка{position:absolute;bottom:4px;width:8px;height:8px;
+  margin-left:-4px;border-radius:50%;cursor:default}
+.норма032-точка.нижче{background:var(--ff-red)}
+.норма032-точка.ок{background:var(--ff-forest);opacity:.7}
+.норма032-краї{display:flex;justify-content:space-between;
+  font-family:var(--ff-числа);font-size:10px;color:var(--ff-text-muted);
+  padding-top:3px}
+.норма032-звідки{margin:6px 0 0}
