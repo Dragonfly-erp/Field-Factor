@@ -4120,6 +4120,17 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .пвн032-замок{margin:8px 21px 0;padding:10px 12px;font-size:12.5px;
   line-height:1.55;background:var(--ff-bronze-soft);color:var(--ff-text)}
 
+/* ЗА ПРАВИЛОМ — ПОЗА ПІДСУМКОМ. Навмисно тьмяніше за виміряні рядки:
+   це число не з цих полів, і воно не має важити на око стільки ж. */
+.прав032{margin:10px 0 4px;padding:14px 0 6px;
+  border-top:1px dashed var(--ff-border)}
+.прав032-р{padding:10px 21px;border-bottom:1px dashed var(--ff-border)}
+.прав032-р:last-of-type{border-bottom:0}
+.прав032-р .гроші032{color:var(--ff-text-muted)}
+.прав032-мітка{margin-left:8px;padding:1px 7px;font-size:10.5px;
+  letter-spacing:.06em;text-transform:uppercase;
+  background:var(--ff-bronze-soft);color:var(--ff-text-muted)}
+
 /* Різниця всередині типів, і пулене число поруч. */
 .зваж032-г{margin:0 0 6px;font-size:13px}
 .зваж032-г b{font-size:19px;color:var(--ff-red);margin-right:6px}
