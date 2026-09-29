@@ -4010,6 +4010,16 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
   font-size:10px;letter-spacing:.03em;text-transform:uppercase}
 .мст032.оцінка{background:var(--ff-bronze-soft);color:var(--ff-bronze)}
 .мст032.нема{background:var(--ff-surface-sage);color:var(--ff-text-muted)}
+.мст032.чисто{background:var(--ff-surface-sage);color:var(--ff-forest)}
+.мст032.сезон{background:var(--ff-surface-2);color:var(--ff-text-muted)}
+
+/* ВИРОК У ЗГОРНУТОМУ РЯДКУ. Коментар читається зі списку, без кліка;
+   подробиці лишаються під розгортанням. */
+.вир032{margin:0;padding:8px 20px 11px;font-size:13px;line-height:1.5;
+  border-left:3px solid var(--ком-колір);background:var(--ff-surface-2)}
+.вир032-тон{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ком-колір);font-weight:600;margin-right:9px;white-space:nowrap}
+.мх032.відкритий > .вир032{display:none}
 
 /* Розгорнутий механізм. */
 .мх032-нутро{border-top:1px dashed var(--ff-border);padding:16px 20px 18px;
@@ -4075,6 +4085,40 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .ком032-список li::before{content:'';position:absolute;left:-14px;top:11px;
   width:5px;height:5px;border-radius:50%;background:var(--ком-колір);
   opacity:.55}
+
+/* ── сезонний механізм: роки, а не поля ───────────────────────────── */
+.сез032{display:flex;flex-direction:column;gap:12px}
+.сез032-к{margin:0 0 5px;font-size:11.5px;color:var(--ff-text-muted);
+  display:flex;justify-content:space-between;gap:12px}
+.сез032-к em{font-style:normal;font-family:var(--ff-числа);font-size:11px}
+.сез032-роки{display:flex;gap:6px;align-items:flex-end;
+  border-bottom:1px solid var(--ff-border);padding-bottom:3px}
+.сез032-рік{flex:1;min-width:0;display:flex;flex-direction:column;
+  align-items:center;gap:3px;height:92px;justify-content:flex-end}
+.сез032-рік i{display:block;width:46%;max-width:34px;
+  background:var(--ff-surface-sage)}
+.сез032-рік.гірший i{background:var(--ff-red)}
+.сез032-рік b{font-family:var(--ff-числа);font-size:10.5px}
+.сез032-рік span{font-family:var(--ff-числа);font-size:10px;
+  color:var(--ff-text-muted)}
+.сез032-рік.звичайний b{color:var(--ff-text-muted)}
+.сез032-ключ{margin:2px 0 0;font-size:10.5px;color:var(--ff-text-muted);
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.сез032-ключ i{display:inline-block;width:10px;height:10px}
+.сез032-ключ i.гірший{background:var(--ff-red)}
+.сез032-ключ i.звичайний{background:var(--ff-surface-sage);
+  margin-left:10px}
+.сез032-ключ em{font-style:normal;margin-left:auto}
+
+/* ── перевірили — втрати не знайшли ───────────────────────────────── */
+.пвн032{margin:10px 0 4px;padding:14px 0 6px;
+  border-top:1px dashed var(--ff-border)}
+.пвн032-р{padding:10px 21px;border-bottom:1px dashed var(--ff-border)}
+.пвн032-р:last-of-type{border-bottom:0}
+.пвн032-ч{margin:0;font-size:12px;line-height:1.5;color:var(--ff-text-muted)}
+.пвн032 .гроші032.нуль{color:var(--ff-text-muted)}
+.пвн032-замок{margin:8px 21px 0;padding:10px 12px;font-size:12.5px;
+  line-height:1.55;background:var(--ff-bronze-soft);color:var(--ff-text)}
 
 /* ── колишній екран 03 під розбором причин ────────────────────────── */
 .старе03{margin:40px 0 0;border-top:1px solid var(--ff-border)}
