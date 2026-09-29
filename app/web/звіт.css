@@ -4120,6 +4120,18 @@ table.матриця-т .кл-суть em{font-style:normal;color:var(--ff-text-
 .пвн032-замок{margin:8px 21px 0;padding:10px 12px;font-size:12.5px;
   line-height:1.55;background:var(--ff-bronze-soft);color:var(--ff-text)}
 
+/* Різниця всередині типів, і пулене число поруч. */
+.зваж032-г{margin:0 0 6px;font-size:13px}
+.зваж032-г b{font-size:19px;color:var(--ff-red);margin-right:6px}
+.зваж032-п{margin:0 0 5px;font-size:11.5px;line-height:1.55;
+  color:var(--ff-text-muted)}
+.зваж032-п b{color:var(--ff-text-2)}
+
+/* Межа сили: на яких типах полів стоять числа, що нижче. */
+.межа032{margin:0 0 10px;padding:9px 21px;font-size:12px;line-height:1.55;
+  color:var(--ff-text-2);background:var(--ff-bronze-soft)}
+.межа032 b{color:var(--ff-text)}
+
 /* ── друга думка: що кажуть поля господарства ─────────────────────── */
 .клб032{margin-top:12px;padding:10px 12px;background:var(--ff-surface-2);
   border-left:2px solid var(--ff-border)}
