@@ -1,6 +1,9 @@
-# FIELDFACTOR · Canonical Catalog Extension v1.1 — DRAFT
+# FIELDFACTOR · Canonical Catalog Extension v1.1
 
-Status: OWNER-DIRECTED / REVIEW_READY / NOT OWNER-LOCKED  
+Status: OWNER-APPROVED / LOCKED  
+Locked: 2026-09-30 · Owner decision after independent VERIFY_ONLY  
+Locked at review head: `b5f27895dcad558d5722f218b130bc52195e796b`  
+File name keeps the `_DRAFT` suffix from the review branch; the content is locked.  
 Date: 2026-09-30  
 Implementation: NOT IMPLEMENTED  
 Parent: `docs/FIELDFACTOR_CANONICAL_CATALOG_V1_0.md` at Product `69e38de5426043618a1d9fdd7b716e8640733b58`.
