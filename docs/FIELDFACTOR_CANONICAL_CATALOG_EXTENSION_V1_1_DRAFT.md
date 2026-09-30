@@ -19,7 +19,7 @@ Parent: `docs/FIELDFACTOR_CANONICAL_CATALOG_V1_0.md` at Product `69e38de54260436
 
 Загальна кількість сутностей не є метою чи показником якості. Порівнювати домени за кількістю рядків неправильно. Перевіряємо, чи система розрізняє практично різні випадки.
 
-**Нові ID в цьому доповненні: 53.** Це не 53 нових причин: лише 4 нові Cause slots. Інші — показники, стани, практики, порушення, сигнали та дії. Усі Cause slots мають лише потенційну допустимість; сам факт включення не дає історичних грошей.
+**Нові ID в цьому доповненні: 55.** Це не 55 нових причин: лише 4 нові Cause slots. Інші — показники, стани, практики, порушення, сигнали та дії. Усі Cause slots мають лише потенційну допустимість; сам факт включення не дає історичних грошей.
 
 ## 2. Що вже існує і не створюється повторно
 
@@ -128,6 +128,8 @@ actual operation passes → indicator.tillage_pass_count
 | `indicator.spray_target_coverage` | Покриття цільової поверхні краплями | INDICATOR | Перевірити доставку робочого розчину й потребу калібрування. |
 | `indicator.spray_water_ph` | pH води для робочого розчину | INDICATOR | Перевірити застосовність вимог до конкретного продукту/суміші. |
 | `indicator.spray_water_hardness` | Жорсткість води-носія | INDICATOR | Оцінити сумісність води з конкретною діючою речовиною та сумішшю. |
+| `indicator.spray_water_alkalinity` | Лужність води-носія | INDICATOR | Відділити буферну здатність води від pH і від жорсткості. |
+| `indicator.spray_mixture_ph` | pH готового робочого розчину | INDICATOR | Відділити хімію джерельної води від хімії фактично приготованої суміші. |
 | `indicator.moa_seasons_with_use` | Кількість сезонів із застосуванням MOA | INDICATOR | Відокремити накопичену частоту використання від безперервної серії. |
 | `signal.insufficient_target_control` | Сигнал недостатнього контролю цілі | SIGNAL | Розпочати диференційну діагностику: ціль, строк, доза, доставка, нова хвиля, резистентність. |
 | `signal.suspected_resistance` | Підозра на резистентність | SIGNAL | Відділити підозру й необхідність тесту від встановленого стану резистентності. |
@@ -267,6 +269,34 @@ actual operation passes → indicator.tillage_pass_count
 **Зв’язки:** practice.protection_application; action.adjust_protection_program.
 
 **Гроші:** `NOT_A_HISTORICAL_LOSS_OWNER`. **Підстава:** [N4; design distinction, no new agronomic threshold].
+
+#### `indicator.spray_water_alkalinity`
+
+**Значення:** Кислотонейтралізуюча, буферна здатність конкретної проби або партії води-носія.
+
+**Одиниця:** mg/L as CaCO3 equivalent, or explicit convertible original laboratory unit. **Grain:** water sample/source/batch × time.
+
+**Входи / provenance:** measured source; analytical method where available; original unit; water source/batch identity; relation to the intended application, коли показник використовується діагностично.
+
+**Межа твердження:** Лужність не є pH і не є жорсткістю. Сама по собі не доводить невдалий захист. Не створює універсальної команди підкислювати воду. Порогів для поливної води тут не переносимо на пестицидне внесення.
+
+**Зв’язки:** indicator.spray_water_ph; indicator.spray_water_hardness; indicator.spray_mixture_ph; practice.protection_application; action.adjust_protection_program.
+
+**Гроші:** `NOT_A_HISTORICAL_LOSS_OWNER`. **Підстава:** [N4,A8; хімічне розведення понять, без нового агрономічного порога].
+
+#### `indicator.spray_mixture_ph`
+
+**Значення:** Вимір pH приготованого робочого розчину після внесення відповідних препаратів, кондиціонерів, буферів, AMS, підкислювачів чи інших компонентів суміші.
+
+**Одиниця:** pH. **Grain:** application batch × mixture × time.
+
+**Входи / provenance:** actual prepared mixture or representative test; mixture/batch identity; measurement time; relevant components where known; measurement method/device where available.
+
+**Межа твердження:** pH джерельної води не є pH готової суміші. pH суміші сам по собі не встановлює ні ефективності, ні пошкодження культури. Універсальної цільової величини pH тут не створюємо; чинною лишається етикетка та доказ по конкретному продукту.
+
+**Зв’язки:** indicator.spray_water_ph; indicator.spray_water_alkalinity; practice.protection_application; violation.protection_application_conditions_rule.
+
+**Гроші:** `NOT_A_HISTORICAL_LOSS_OWNER`. **Підстава:** [N4,A7,A9; розведення джерельної води й готової суміші, без універсального цільового pH].
 
 #### `indicator.moa_seasons_with_use`
 
@@ -961,6 +991,8 @@ Purdue/NCH-36 розрізняють дефіцит густоти і нерів
 
 Pesticide Environmental Stewardship відділяє доставку на ціль від заносу та описує окрему роль умов робочої суміші. Це підтримує окремі записи delivery/context та crop-contact injury, але не встановлює універсальні параметри для українського господарства [A6,A7].
 
+Матеріали Penn State Extension тримають pH, лужність і жорсткість води як три окремі параметри якості води й описують окремо приготування бакової суміші з буферами та кондиціонерами. Це підстава мати окремі `indicator.spray_water_alkalinity` та `indicator.spray_mixture_ph` [A8,A9]. Числових діапазонів pH з цих матеріалів у FieldFactor не переносимо: [A8] описаний для теплиць і розсадників, а [A9] дає продуктозалежні орієнтири й відсилає до етикетки. Обидва ID додані за результатом незалежного огляду (REVIEW-R01): мова приймання вже вимагала не зливати ці твердження, а канонічних ID під них у чернетці не було.
+
 **ID, кількість сутностей, правила їхнього зв’язування і запропоновані тест-кейси — наш дизайн для FieldFactor. Це не цитата і не готова онтологія із цих публікацій.**
 
 - [N1] Semantic Contract v1.1. https://github.com/Dragonfly-erp/Field-Factor/blob/69e38de5426043618a1d9fdd7b716e8640733b58/docs/FIELDFACTOR_SEMANTIC_CONTRACT_V1_1.md
@@ -975,3 +1007,5 @@ Pesticide Environmental Stewardship відділяє доставку на ці�
 - [A5] Purdue, R. L. Nielsen: Requirements for Uniform Germination and Emergence of Corn, April 2020. https://agry.purdue.edu/ext/corn/news/timeless/GermEmergReq.html
 - [A6] Pesticide Environmental Stewardship: Pesticide Drift, Jim Wilson / SDSU. https://pesticidestewardship.org/pesticide-drift/
 - [A7] Pesticide Environmental Stewardship: Terminology, water / spray mixture definitions. https://pesticidestewardship.org/terms/terminology/
+- [A8] Penn State Extension: A Water Quality Toolkit for Greenhouse and Nursery Production. https://extension.psu.edu/a-water-quality-toolkit-for-greenhouse-and-nursery-production
+- [A9] Penn State Extension: Proper Tank Mixing Procedures. https://extension.psu.edu/proper-tank-mixing-procedures

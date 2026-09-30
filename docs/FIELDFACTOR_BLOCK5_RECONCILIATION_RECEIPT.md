@@ -232,11 +232,12 @@ gate that counts from the Report origin assertion would read 17 and pass falsely
 ### Extension ID audit
 
 ```
-new IDs proposed               53   (table rows §5 = 53, #### headings = 53, union = 53)
+new IDs proposed               55   (table rows §5 = 55, #### headings = 55, union = 55)
 duplicates inside extension     0
 collisions with base Catalog    0   (base catalog carries 183 distinct IDs)
-by type   indicator 21 · action 11 · violation 7 · state 5 · cause 4
+by type   indicator 23 · action 11 · violation 7 · state 5 · cause 4
           signal 2 · practice 2 · exposure 1
+by domain protection 24 · tillage 19 · sowing 12
 new CAUSE slots                 4
    cause.non_carryover_pesticide_phytotoxicity
    cause.mechanical_root_restriction
@@ -245,6 +246,38 @@ new CAUSE slots                 4
 reuse list (§2)                45 IDs, all present in base Catalog v1.0
 generic cause.protection_failure present   NO
 ```
+
+#### REVIEW-R01 · spray water alkalinity / final mixture pH canonical closure
+
+Незалежний огляд знайшов один вузький внутрішній розрив повноти. Мова приймання вже
+вимагала, щоб water pH, hardness, alkalinity і water-vs-final-mixture не зливалися, але
+чернетка v1.1 несла канонічні ID лише під два з цих понять — `indicator.spray_water_ph`
+і `indicator.spray_water_hardness`. Отже онтологія забороняла злиття, не давши machine
+identity двом claims із чотирьох.
+
+```
+REVIEW-R01 · spray water alkalinity / final mixture pH canonical closure
+reason      acceptance language already required the concepts to remain distinct,
+            but v1.1 review draft lacked two corresponding canonical indicator IDs
+
+added       indicator.spray_water_alkalinity   INDICATOR
+            indicator.spray_mixture_ph         INDICATOR
+new Causes added                        0
+generic cause.protection_failure        still absent
+money eligibility changed               NO · both NOT_A_HISTORICAL_LOSS_OWNER
+universal thresholds introduced         NO
+default PRESENT/ABSENT/0/effect coefficients   NO
+counts      53 → 55 · indicator 21 → 23 · protection 22 → 24
+            tillage 19 unchanged · sowing 12 unchanged · Cause slots 4 unchanged
+sources     [A8] Penn State Extension · Water Quality Toolkit — pH ≠ alkalinity ≠ hardness
+            [A9] Penn State Extension · Proper Tank Mixing Procedures — source water
+                 vs prepared tank mixture with buffers/conditioners
+source limit  both verified reachable; [A8] is greenhouse/nursery scope and [A9] gives
+              product-dependent label-referred figures — no numeric pH range from either
+              is carried into FieldFactor
+```
+
+D00 та висновки про 12 локальних Report-комітів цим ремонтом не переписані.
 
 Five MOA criteria keep distinct `механізм` dimensions in the source configuration —
 `DMI`, `MBC`, `QoI`, `ACCase`, `ALS` with thresholds 4, 4, 3, 3, 4 — and are **not**
