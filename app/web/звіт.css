@@ -4795,3 +4795,38 @@ th.кб-га, th.кб-гр { text-align: right; }
   margin: 12px 2px 0; font-size: 11.5px; line-height: 1.5;
   color: var(--ff-text-muted); max-width: 90ch;
 }
+
+
+/* ── Резюме 00 · підстава і рівень доказу ───────────────────────────────
+   Покриття показується парами «є / немає»: число без свого доповнення
+   читається як ціле господарство. Мітка рівня стоїть біля числа, бо в
+   підвалі її ніхто не читає, а без неї розрахунок видає себе за вимір. */
+.рез00-пк{width:100%;border-collapse:collapse;font-size:13px}
+.рез00-пк th{text-align:left;font-weight:600;padding:7px 10px 7px 0;
+vertical-align:top}
+.рез00-пк td{padding:7px 10px 7px 0;border-bottom:1px solid var(--лінія);
+vertical-align:top}
+.рез00-пк th em{display:block;font-style:normal;font-weight:400;
+color:var(--текст-тихо);font-size:11px}
+.рез00-пк i{display:block;font-style:normal;font-weight:400;
+color:var(--текст-тихо);font-size:11px}
+.рез00-пк-є{font-weight:600}
+.рез00-пк-нема{color:var(--цегла,#A8452B);font-weight:600}
+.рез00-пк-ч{font-weight:600}
+.рез00-пк-повне .рез00-пк-нема{color:var(--текст-тихо);font-weight:400}
+.рез00-ч-сума{border-left:3px solid var(--текст);padding-left:12px}
+.рез00-рів{display:inline-block;font-size:10px;font-weight:600;
+padding:1px 7px;border-radius:3px;margin-left:8px;vertical-align:middle;
+letter-spacing:.02em;background:#EDE7DB;color:#6B6358}
+.рез00-рів-1{background:#E8F0E3;color:#356522}
+.рез00-рів-2{background:#E4EDF3;color:#2E5570}
+.рез00-ч-з{color:var(--текст-тихо);font-size:11.5px;margin:4px 0 0}
+.рез00-нп{width:100%;border-collapse:collapse;font-size:12.5px}
+.рез00-нп th{text-align:left;font-weight:600;padding:6px 10px 6px 0;
+vertical-align:top}
+.рез00-нп td{padding:6px 10px 6px 0;border-bottom:1px solid var(--лінія);
+vertical-align:top}
+.рез00-нп th em{display:block;font-style:normal;font-weight:400;
+color:var(--текст-тихо);font-size:11px}
+.рез00-нп-с{font-weight:600}
+.рез00-нп-б{color:#8A6A3A}
