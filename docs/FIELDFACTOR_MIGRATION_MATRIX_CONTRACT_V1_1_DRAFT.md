@@ -1,6 +1,9 @@
-# FIELDFACTOR · Migration Matrix Contract v1.1 — DRAFT
+# FIELDFACTOR · Migration Matrix Contract v1.1
 
-Status: OWNER-DIRECTED / REVIEW_READY / NOT OWNER-LOCKED  
+Status: OWNER-APPROVED / LOCKED  
+Locked: 2026-09-30 · Owner decision after independent VERIFY_ONLY  
+Locked at review head: `b5f27895dcad558d5722f218b130bc52195e796b`  
+File name keeps the `_DRAFT` suffix from the review branch; the content is locked.  
 Date: 2026-09-30  
 Implementation: NOT IMPLEMENTED  
 Supersedes: попередню чернетку Block 5 v1.0 у розмові — не locked Blocks 1–4.
@@ -491,7 +494,7 @@ Product `field_factor_params.json` v1.1 і Report v1.0-кандидат; Product
 
 ## 17. Що не виконується в цьому блоці
 
-Не змінюємо runtime, formulas, coefficients, actual JSON configs, datasets, UI, tests in repository, calculated money або deployment. Не інтегруємо local pending commits. Не перейменовуємо locked canonical IDs. Не видаємо цей DRAFT за затверджений стандарт. Поточний дозвіл — підготовка нормативного пакета й локального receipt у відокремленій docs-only гілці.
+Не змінюємо runtime, formulas, coefficients, actual JSON configs, datasets, UI, tests in repository, calculated money або deployment. Не інтегруємо local pending commits. Не перейменовуємо locked canonical IDs. Документ затверджений Власником як нормативний контракт Block 5 v1.1, але це затвердження **контракту**, не реалізації: runtime лишається непереключеним, і жоден дозвіл на впровадження з цього lock не випливає.
 
 ## 18. Статус завершення
 

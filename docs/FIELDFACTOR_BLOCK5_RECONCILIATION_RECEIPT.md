@@ -1,6 +1,9 @@
 # FIELDFACTOR · Block 5 reconciliation receipt
 
-Status: REMOTE_BASELINE_VERIFIED / LOCAL_RECEIPT_COMPLETED
+Status: OWNER-APPROVED / LOCKED
+Block 5 v1.1: OWNER-APPROVED / LOCKED · 2026-09-30, after independent VERIFY_ONLY
+Locked at review head: b5f27895dcad558d5722f218b130bc52195e796b
+Baseline: REMOTE_BASELINE_VERIFIED / LOCAL_RECEIPT_COMPLETED
 Date: 2026-09-30
 Prepared by: ChatGPT (template) + CodeCode (local verification from actual working copies).
 
