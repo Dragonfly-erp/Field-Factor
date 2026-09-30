@@ -96,7 +96,7 @@ chk("3 кожен parameter_id має рівно одного автора", not
 for а in PA.all_authorities():
     спільні.setdefault(а.owner_path, []).append(а)
 розділені = all(
-    len({x.json_pointer for x in група}) == len(група)
+    len({x.json_pointers for x in група}) == len(група)
     for група in спільні.values() if len(група) > 1)
 chk("4 спільний файл-автор розділений явними областями", розділені,
     " · ".join("%s: %d областей" % (pathlib.Path(k).name, len(v))
@@ -134,13 +134,68 @@ chk("10 версія НЕ вигадана, де джерело її не нес
 
 # Стан затвердження збережений дослівно, а не піднятий.
 стани = {s.parameter_id: s.approval_state for s in знімки}
-chk("11 стан затвердження не піднятий",
-    стани.get("priority_04") == PA.ApprovalState.DRAFT
-    and стани.get("soil_response") == PA.ApprovalState.PROVISIONAL
-    and стани.get("field_loss_envelope") == PA.ApprovalState.PROVISIONAL,
-    "priority_04=%s · soil=%s · envelope=%s"
-    % (стани.get("priority_04"), стани.get("soil_response"),
-       стани.get("field_loss_envelope")))
+ОЧІКУВАНІ_СТАНИ = {
+    "field_factor_params": PA.ApprovalState.MIXED,
+    "priority_04": PA.ApprovalState.DRAFT,
+    "field_loss_envelope": PA.ApprovalState.MIXED,
+    "soil_response": PA.ApprovalState.PROVISIONAL,
+    "water_balance_fao56": PA.ApprovalState.MIXED,
+    "water_effect_fao33_ky": PA.ApprovalState.MIXED,
+}
+розійшлись = {k: (стани.get(k), v) for k, v in ОЧІКУВАНІ_СТАНИ.items()
+              if стани.get(k) != v}
+chk("11 стани точно ті, що дають джерела", not розійшлись, str(розійшлись))
+
+# ── R01-C · ЖОДНА РІЗНОРІДНА РОДИНА НЕ ПІДНЯТА ───────────────────────
+підняті = [pid for pid in PA.РОДИНИ_ДОВЕДЕНО_РІЗНОРІДНІ
+           if стани.get(pid) == PA.ApprovalState.OWNER_APPROVED]
+chk("11a доведено різнорідні родини НЕ мають OWNER_APPROVED",
+    not підняті, str(підняті))
+chk("11b MIXED є у словнику станів і не є рівнем затвердження",
+    PA.ApprovalState.MIXED in PA.ДОЗВОЛЕНІ_СТАНИ
+    and PA.ApprovalState.MIXED != PA.ApprovalState.OWNER_APPROVED)
+
+# Різнорідність ДОВЕДЕНА з джерел, а не оголошена на слово.
+import json as _json
+_ff = _json.load(io.open(
+    КОРІНЬ / "app/core/фактор_поля/params/field_factor_params.json",
+    encoding="utf-8"))
+_верх = [v.get("approved") for v in (_ff.get("параметри") or {}).values()
+         if isinstance(v, dict) and "approved" in v]
+chk("11c field_factor_params різнорідний ДОВЕДЕНО з джерела",
+    len(_верх) == 28 and _верх.count(True) == 2
+    and _верх.count("provisional") == 21 and _верх.count(False) == 5,
+    "усього %d · true %d · provisional %d · false %d"
+    % (len(_верх), _верх.count(True), _верх.count("provisional"),
+       _верх.count(False)))
+
+_стеля = _json.load(io.open(
+    КОРІНЬ / "app/core/фактор_поля/params/стеля_врожаю.json", encoding="utf-8"))
+_без_ky = [к for к, v in _стеля["культури"].items()
+           if "ДЖЕРЕЛА НЕМА" in str(v.get("ky_джерело") or "").upper()]
+chk("11d Ky різнорідний ДОВЕДЕНО: є культури без джерела",
+    len(_без_ky) == 2, "без джерела Ky: %d культури" % len(_без_ky))
+
+# ── R01-D · ОБЛАСТІ ОГОЛОШЕНІ ПОВНО Й БЕЗ СУПЕРЕЧНОСТІ ──────────────
+_вб = PA.authority("water_balance_fao56")
+chk("11e область water_balance_fao56 повна",
+    set(_вб.json_pointers) == {"/педотрансфер", "/культури/*/kc",
+                               "/культури/*/фази", "/культури/*/zr",
+                               "/культури/*/p"},
+    str(_вб.json_pointers))
+_ky = PA.authority("water_effect_fao33_ky")
+chk("11f область Ky названа окремо від балансу",
+    _ky.json_pointers == ("/культури/*/ky",)
+    and "/культури/*/ky" not in _вб.json_pointers,
+    "Ky=%s" % (_ky.json_pointers,))
+chk("11g жодна родина не має порожнього переліку областей",
+    all(а.json_pointers for а in PA.all_authorities()))
+# Слова області й машинні вказівники мусять казати те саме: перша редакція
+# писала «Kc, фази, глибина кореня, педотрансфер», а вказівник мала один.
+chk("11h опис області не обіцяє більше, ніж вказівники",
+    all(("педотрансфер" not in а.scope.lower()
+         or any("педотрансфер" in p for p in а.json_pointers))
+        for а in PA.all_authorities()))
 
 # В індексі не лежить жодного значення параметра.
 джерело_модуля = io.open(КОРІНЬ / "app" / "core" / "parameter_authority.py",
@@ -239,6 +294,43 @@ try:
 
     червоний("вставка у незмінний індекс авторитетів", _мутація_індексу)
 
+    # ── R01-C · ПІДВИЩЕННЯ РІЗНОРІДНОЇ РОДИНИ МУСИТЬ ЛОВИТИСЬ ───────
+    #
+    # Ворота 11a кажуть лише «зараз не піднято». Цей контроль доводить, що
+    # якби підняли — валідація це побачила б. Підміна робиться на КОПІЇ
+    # кортежу оголошень і повертається в `finally`.
+    _справжні = PA._ОГОЛОШЕННЯ
+    try:
+        import dataclasses as _dc
+        _піднятий = tuple(
+            _dc.replace(а, approval_state=PA.ApprovalState.OWNER_APPROVED)
+            if а.parameter_id == "water_effect_fao33_ky" else а
+            for а in _справжні)
+        PA._ОГОЛОШЕННЯ = _піднятий
+        _знайдено = PA.validate_authorities()
+        chk("RED підвищення різнорідної родини до OWNER_APPROVED ловиться",
+            any("water_effect_fao33_ky" in b and "заборонений" in b
+                for b in _знайдено),
+            str(_знайдено[:2]))
+    finally:
+        PA._ОГОЛОШЕННЯ = _справжні
+    chk("RED оголошення повернуті після підміни",
+        PA._ОГОЛОШЕННЯ is _справжні
+        and not PA.validate_authorities(),
+        "індекс знову чистий")
+
+    # Порожній перелік областей теж мусить ловитись.
+    try:
+        import dataclasses as _dc2
+        PA._ОГОЛОШЕННЯ = tuple(
+            _dc2.replace(а, json_pointers=()) if а.parameter_id == "priority_04"
+            else а for а in _справжні)
+        _пусті = PA.validate_authorities()
+        chk("RED порожній перелік областей ловиться",
+            any("порожній перелік" in b for b in _пусті), str(_пусті[:2]))
+    finally:
+        PA._ОГОЛОШЕННЯ = _справжні
+
     # Валідація на синтетичному корені з відсутнім файлом мусить називати біду.
     порожній = тимчасова / "порожньо"
     порожній.mkdir()
@@ -263,7 +355,8 @@ for s in знімки:
     print("  %-24s %-14s версія=%-28s sha=%s"
           % (s.parameter_id, s.approval_state,
              (s.version_value or "None")[:28], s.content_sha256[:16]))
-    print("  %24s область=%s ptr=%s" % ("", s.scope[:44], s.json_pointer))
+    print("  %24s область=%s" % ("", s.scope[:60]))
+    print("  %24s вказівники=%s" % ("", " ".join(s.json_pointers)))
 
 if біди:
     print()
