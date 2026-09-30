@@ -25,7 +25,15 @@
 заборонена: вона видавала б здогад за оголошення.
 
 Статус затвердження також не вигадуємо: якщо джерело каже «чернетка» або
-«попереднє», цей стан зберігається дослівно.
+«попереднє», цей стан зберігається дослівно. А якщо всередині області стани
+РІЗНІ — родина дістає `MIXED`, і це не рівень затвердження, а ознака «дивись
+поіменно». Виправлення R01-C: перша редакція ставила трьом родинам
+`OWNER_APPROVED`, чого джерела не дають.
+
+ХЕШ — ЦІЛОГО ФАЙЛА-АВТОРА, НЕ ПІДДЕРЕВА. `content_sha256` рахується по всіх
+байтах файла, тому три родини, що живуть у `стеля_врожаю.json`, мають однаковий
+хеш. Яка саме частина належить родині — каже `json_pointers`. Плутати одне з
+одним не можна: зміна будь-де у файлі зрушить хеш усіх трьох родин.
 """
 import hashlib
 import io
@@ -42,6 +50,7 @@ __all__ = [
     "authority", "all_authorities", "parameter_ids",
     "snapshot_parameter_authorities", "content_sha256", "read_internal_version",
     "validate_authorities", "check_version_drift",
+    "ДОЗВОЛЕНІ_СТАНИ", "РОДИНИ_ДОВЕДЕНО_РІЗНОРІДНІ",
 ]
 
 КОРІНЬ = pathlib.Path(__file__).resolve().parents[2]
@@ -66,15 +75,45 @@ class VersionDriftError(AuthorityError):
 class ApprovalState:
     """Стан затвердження, як його оголошує САМЕ джерело.
 
-    OWNER_APPROVED — затверджено Власником;
+    OWNER_APPROVED — затверджено Власником, і це стосується ВСІХ значень
+                     області. Ставиться лише там, де джерело це справді дає;
+    MIXED          — область містить дочірні параметри з РІЗНИМИ станами.
+                     Це НЕ рівень затвердження й НЕ дозвіл на використання:
+                     це інженерна ознака «всередині різне, дивись поіменно»;
     PROVISIONAL    — попереднє / стартове / не каліброване;
     DRAFT          — джерело прямо зве себе чернеткою;
     UNDECLARED     — джерело про свій стан не каже нічого.
+
+    ЧОМУ ЗʼЯВИВСЯ MIXED (виправлення R01-C). Перша редакція ставила
+    родинам `field_factor_params`, `water_balance_fao56` і
+    `water_effect_fao33_ky` стан `OWNER_APPROVED`. Джерела цього не дають:
+    у `field_factor_params.json` із 28 параметрів верхнього рівня 21
+    `provisional`, 5 `false` і лише 2 `true`; у `стеля_врожаю.json` Ky
+    ріпаку й гречки прямо позначені «ДЖЕРЕЛА НЕМАЄ … число розробника».
+    Затвердження версії ПРАВИЛА не затверджує кожного значення в родині —
+    і видавати одне за інше цей модуль більше не має права.
     """
     OWNER_APPROVED = "OWNER_APPROVED"
+    MIXED = "MIXED"
     PROVISIONAL = "PROVISIONAL"
     DRAFT = "DRAFT"
     UNDECLARED = "UNDECLARED"
+
+
+ДОЗВОЛЕНІ_СТАНИ: frozenset = frozenset({
+    ApprovalState.OWNER_APPROVED, ApprovalState.MIXED,
+    ApprovalState.PROVISIONAL, ApprovalState.DRAFT, ApprovalState.UNDECLARED,
+})
+
+# Родини, чиї джерела ДОВЕДЕНО різнорідні. Сторожа падає, якщо котрійсь із
+# них присвоїти OWNER_APPROVED: це єдиний спосіб не дати підвищенню
+# повернутись тихо.
+РОДИНИ_ДОВЕДЕНО_РІЗНОРІДНІ: frozenset = frozenset({
+    "field_factor_params",
+    "field_loss_envelope",
+    "water_balance_fao56",
+    "water_effect_fao33_ky",
+})
 
 
 class MethodId:
@@ -96,7 +135,7 @@ class ParameterAuthority:
     parameter_id: str
     owner_path: str                   # відносно кореня репозиторію
     scope: str                        # людський опис області
-    json_pointer: Optional[str]       # RFC 6901; None = весь файл
+    json_pointers: Tuple[str, ...]    # RFC 6901; порожньо = весь файл
     version_key: Optional[str]        # ключ внутрішньої версії у джерелі
     approval_state: str
     method_id: Optional[str]
@@ -109,9 +148,9 @@ class AuthoritySnapshot:
     parameter_id: str
     owner_path: str
     scope: str
-    json_pointer: Optional[str]
+    json_pointers: Tuple[str, ...]
     version_value: Optional[str]
-    content_sha256: str
+    content_sha256: str               # хеш ЦІЛОГО файла-автора, не піддерева
     approval_state: str
     method_id: Optional[str]
 
@@ -124,67 +163,87 @@ _ОГОЛОШЕННЯ: Tuple[ParameterAuthority, ...] = (
         parameter_id="field_factor_params",
         owner_path=_ПАРАМИ + "/field_factor_params.json",
         scope="правило фактора поля: кроки, картка, класи",
-        json_pointer=None,
+        json_pointers=("",),
         version_key="версія",
-        approval_state=ApprovalState.OWNER_APPROVED,
+        approval_state=ApprovalState.MIXED,
         method_id=MethodId.FIELD_FACTOR,
-        source_note="версія 1.1 затверджена 24.09.2026; крок 5 (класи дії) "
+        source_note="ВЕРСІЯ ПРАВИЛА затверджена 24.09.2026, але ЗНАЧЕННЯ "
+                    "різнорідні: із 28 записів /параметри/* — 21 "
+                    "approved=provisional, 5 approved=false, 2 approved=true "
+                    "(9_штрафи_захисту, 20_розбір_протоколів_по_сірці). "
+                    "Глибше по файлу 45 записів: 36/6/3. Крок 5 (класи дії) "
                     "відкрито названий незробленим у самому джерелі",
     ),
     ParameterAuthority(
         parameter_id="priority_04",
         owner_path=_ПАРАМИ + "/priority_04.json",
         scope="контракт інструмента пріоритетів екрана 04",
-        json_pointer=None,
+        json_pointers=("",),
         version_key="version",
         approval_state=ApprovalState.DRAFT,
         method_id=MethodId.FIELD_FACTOR,
-        source_note="джерело зве себе чернеткою; стан збережено дослівно",
+        source_note="джерело зве себе чернеткою: version = «чернетка "
+                    "2026-09-26 · контракт інструмента»; стан дослівний",
     ),
     ParameterAuthority(
         parameter_id="field_loss_envelope",
         owner_path=_ПАРАМИ + "/стеля_врожаю.json",
-        scope="стеля врожаю й пороги розробника під конверт втрати поля",
-        json_pointer="/пороги_розробника",
+        scope="пороги під конверт втрати поля й перевірка стелі",
+        json_pointers=("/пороги_розробника", "/атлас_потенціалу"),
         version_key="версія",
-        approval_state=ApprovalState.PROVISIONAL,
+        approval_state=ApprovalState.MIXED,
         method_id=MethodId.FIELD_FACTOR,
-        source_note="пороги названі розробницькими в самому джерелі; "
-                    "D01/P02 забороняє підіймати їх до OWNER_APPROVED молчки",
+        source_note="область різнорідна: досяжна_частка_потенціалу 0,8 — "
+                    "Owner-approved (Каталог §15: «свій тип + 80 % "
+                    "exploitable distance»), тоді як діб_старту 10 і "
+                    "дощ_змочує_мм 5,0 несуть у джерелі «НЕ ПІДТВЕРДЖЕНО», "
+                    "а решта порогів названі розробницькими. D01/P02 "
+                    "забороняє підіймати розробницький поріг молчки",
     ),
     ParameterAuthority(
         parameter_id="soil_response",
         owner_path=_ПАРАМИ + "/відгук_на_рівень.json",
         scope="криві відгуку ґрунту: pH, P, K, Mg, S, органіка, N",
-        json_pointer=None,
+        json_pointers=("",),
         version_key=None,          # внутрішньої версії немає — не вигадуємо
         approval_state=ApprovalState.PROVISIONAL,
         method_id=None,            # метод не названий у джерелі
-        source_note="джерело: «попереднє. Числа взяті з дослідів іншої "
-                    "широти й інших ґрунтів»; за D01 ґрунт money-ready = 0",
+        source_note="джерело однорідно попереднє: «попереднє. Числа взяті з "
+                    "дослідів іншої широти й інших ґрунтів»; за D01 ґрунт "
+                    "money-ready = 0",
     ),
     ParameterAuthority(
         parameter_id="water_balance_fao56",
         owner_path=_ПАРАМИ + "/стеля_врожаю.json",
-        scope="FAO-56: Kc, фази, глибина кореня, педотрансфер Saxton & Rawls",
-        json_pointer="/педотрансфер",
+        scope="FAO-56: педотрансфер Saxton & Rawls плюс покультурні "
+              "Kc, фази, глибина кореня Zr і частка вичерпання p",
+        json_pointers=("/педотрансфер", "/культури/*/kc", "/культури/*/фази",
+                       "/культури/*/zr", "/культури/*/p"),
         version_key="версія",
-        approval_state=ApprovalState.OWNER_APPROVED,
+        approval_state=ApprovalState.MIXED,
         method_id=MethodId.WATER_BALANCE_FAO56,
-        source_note="той самий автор, що field_loss_envelope, інша область; "
-                    "споживач — app/core/водний_баланс.py",
+        source_note="область різнорідна: kc/фази/zr мають джерела FAO-56 на "
+                    "шести культурах, жито взяте за аналогією з озимої "
+                    "пшениці, гречка несе явні числа розробника; "
+                    "педотрансфер має власне застереження про розбіжність "
+                    "коефіцієнтів у переказах. Споживач — "
+                    "app/core/водний_баланс.py",
     ),
     ParameterAuthority(
         parameter_id="water_effect_fao33_ky",
         owner_path=_ПАРАМИ + "/стеля_врожаю.json",
         scope="FAO-33: Ky на культуру · 1 − Ya/Yx = Ky × (1 − ETa/ETx)",
-        json_pointer="/культури",
+        json_pointers=("/культури/*/ky",),
         version_key="версія",
-        approval_state=ApprovalState.OWNER_APPROVED,
+        approval_state=ApprovalState.MIXED,
         method_id=MethodId.WATER_EFFECT_FAO33,
-        source_note="Ky живе покультурно в тому самому файлі; D01 тримає "
-                    "cause.water_stress як TRANSFERRED_EXTERNAL_CANDIDATE, "
-                    "і множення на кліматичний персентиль заборонене",
+        source_note="область різнорідна: FAO-33 табл. 1 дає Ky кукурудзі, "
+                    "пшениці, соняшнику, сої й гороху; жито взяте за "
+                    "аналогією з озимої пшениці; РІПАК і ГРЕЧКА несуть у "
+                    "джерелі «ДЖЕРЕЛА НЕМАЄ … число розробника» (обидва "
+                    "ky=1,0). Ріпак — чинна культура господарства, тому це "
+                    "не теоретична дірка. D01 тримає cause.water_stress як "
+                    "TRANSFERRED_EXTERNAL_CANDIDATE, не затверджені гроші",
     ),
 )
 
@@ -265,7 +324,7 @@ def snapshot_parameter_authorities(корінь=None) -> Tuple[AuthoritySnapshot
             parameter_id=а.parameter_id,
             owner_path=а.owner_path,
             scope=а.scope,
-            json_pointer=а.json_pointer,
+            json_pointers=а.json_pointers,
             version_value=read_internal_version(шлях, а.version_key),
             content_sha256=content_sha256(шлях),
             approval_state=а.approval_state,
@@ -295,10 +354,16 @@ def validate_authorities(корінь=None) -> Tuple[str, ...]:
             except (ValueError, json.JSONDecodeError) as e:
                 біди.append("джерело не читається як JSON: %s (%s)"
                             % (а.owner_path, e))
-        if а.approval_state not in (
-                ApprovalState.OWNER_APPROVED, ApprovalState.PROVISIONAL,
-                ApprovalState.DRAFT, ApprovalState.UNDECLARED):
+        if а.approval_state not in ДОЗВОЛЕНІ_СТАНИ:
             біди.append("невідомий approval_state у %s" % а.parameter_id)
+        # ЄДИНИЙ СПОСІБ НЕ ДАТИ ПІДВИЩЕННЮ ПОВЕРНУТИСЬ ТИХО.
+        if (а.parameter_id in РОДИНИ_ДОВЕДЕНО_РІЗНОРІДНІ
+                and а.approval_state == ApprovalState.OWNER_APPROVED):
+            біди.append(
+                "родина %s доведено різнорідна, OWNER_APPROVED заборонений"
+                % а.parameter_id)
+        if not а.json_pointers:
+            біди.append("порожній перелік областей у %s" % а.parameter_id)
     return tuple(біди)
 
 

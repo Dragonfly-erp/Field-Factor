@@ -32,7 +32,8 @@ from typing import Dict, Optional, Tuple
 
 __all__ = [
     "SemanticType", "LifecycleState", "MoneyRole", "CanonicalEntity",
-    "UnknownCanonicalId", "get_entity", "find_entity", "has_entity",
+    "UnknownCanonicalId", "DuplicateCanonicalId", "build_registry",
+    "get_entity", "find_entity", "has_entity",
     "all_entities", "entities_by_type", "canonical_ids", "registry_counts",
     "БАЗОВИЙ_КАТАЛОГ", "РОЗШИРЕННЯ_БЛОКУ_5", "ДОЗВОЛЕНІ_ТИПИ",
     "ДОЗВОЛЕНІ_СТАНИ", "ДОЗВОЛЕНІ_РОЛІ", "ТИПИ_БЕЗ_ГРОШЕЙ",
@@ -45,10 +46,21 @@ class UnknownCanonicalId(KeyError):
 
 # ── СЕМАНТИЧНІ ТИПИ ──────────────────────────────────────────────────
 #
-# Рівно ті, що в Семантичному контракті v1.1. `PLANE` тут немає і бути не
-# може: площина — не канонічна семантична сутність, а презентаційне
-# групування. `DOMAIN_TAG` — багато-до-багатьох метадані показу й рішення,
-# і грошей не отримує ніколи.
+# Словник Семантичного контракту v1.1. `PLANE` тут немає і бути не може:
+# площина — не канонічна семантична сутність, а презентаційне групування.
+# `DOMAIN_TAG` — багато-до-багатьох метадані показу й рішення, і грошей не
+# отримує ніколи.
+#
+# `EVIDENCE` внесений виправленням R01-A: Блок 1 §11 називає його
+# канонічним семантичним типом («Evidence — підстава довіри до твердження
+# або relationship»), а перша редакція цього модуля його пропустила.
+# Канонічних `evidence.*` ID у каталогах НЕМА, тому тип існує в словнику,
+# але жодної сутності не додає: 238 лишається 238.
+#
+# ЩО ЩЕ ЗНАЄ БЛОК 1 І ЧОГО ТУТ НЕМА. Під `PRACTICE` контракт називає
+# підвид `OBSERVED`. Канонічних `observed.*` ID так само немає, і R01
+# його не вимагав, тому він тут не зʼявляється. Це названо вголос, щоб
+# наступний читач не прийняв цей словник за повний перелік Блоку 1.
 class SemanticType:
     FORCE = "FORCE"
     INDICATOR = "INDICATOR"
@@ -60,6 +72,7 @@ class SemanticType:
     PRACTICE = "PRACTICE"
     VIOLATION = "VIOLATION"
     ACTION = "ACTION"
+    EVIDENCE = "EVIDENCE"
     UNATTRIBUTED_LOSS = "UNATTRIBUTED_LOSS"
     DOMAIN_TAG = "DOMAIN_TAG"
 
@@ -68,8 +81,8 @@ class SemanticType:
     SemanticType.FORCE, SemanticType.INDICATOR, SemanticType.STATE,
     SemanticType.CONDITION, SemanticType.EXPOSURE, SemanticType.CAUSE,
     SemanticType.SIGNAL, SemanticType.PRACTICE, SemanticType.VIOLATION,
-    SemanticType.ACTION, SemanticType.UNATTRIBUTED_LOSS,
-    SemanticType.DOMAIN_TAG,
+    SemanticType.ACTION, SemanticType.EVIDENCE,
+    SemanticType.UNATTRIBUTED_LOSS, SemanticType.DOMAIN_TAG,
 })
 
 
@@ -120,7 +133,8 @@ class MoneyRole:
 ТИПИ_БЕЗ_ГРОШЕЙ: frozenset = frozenset({
     SemanticType.INDICATOR, SemanticType.STATE, SemanticType.CONDITION,
     SemanticType.EXPOSURE, SemanticType.PRACTICE, SemanticType.VIOLATION,
-    SemanticType.SIGNAL, SemanticType.ACTION, SemanticType.DOMAIN_TAG,
+    SemanticType.SIGNAL, SemanticType.ACTION, SemanticType.EVIDENCE,
+    SemanticType.DOMAIN_TAG,
 })
 
 BASE_CONTRACT = "FIELDFACTOR_CANONICAL_CATALOG_V1_0"
@@ -397,6 +411,9 @@ _ТИП_ЗА_ПРЕФІКСОМ: Dict[str, str] = {
     "practice": SemanticType.PRACTICE,
     "violation": SemanticType.VIOLATION,
     "action": SemanticType.ACTION,
+    # `evidence` відображений на випадок майбутніх канонічних ID;
+    # станом на цей коміт таких ID у каталогах немає жодного.
+    "evidence": SemanticType.EVIDENCE,
     "force": SemanticType.FORCE,
     "loss": SemanticType.UNATTRIBUTED_LOSS,
     "domain": SemanticType.DOMAIN_TAG,
@@ -438,20 +455,36 @@ def _запис(canonical_id: str, contract: str, lifecycle: str) -> CanonicalEn
     )
 
 
-def _зібрати() -> Dict[str, CanonicalEntity]:
+class DuplicateCanonicalId(ValueError):
+    """Один канонічний ID оголошено двічі. Двох тожсамостей бути не може."""
+
+
+def build_registry(база, розширення) -> Dict[str, CanonicalEntity]:
+    """Чиста збірка реєстру з двох переліків ID.
+
+    Виділена з `_зібрати()` виправленням R01-B. Причина: червоний контроль
+    першої редакції називався «дубль ID», а насправді викликав `_запис()` із
+    невідомим префіксом — тобто перевіряв зовсім інше правило. Перевірку на
+    дубль ніхто не проганяв ні разу. Тепер вона стоїть у чистій функції, яку
+    сторожа кличе на СИНТЕТИЧНИХ переліках, не чіпаючи ні реєстру, ні даних.
+    """
     вихід: Dict[str, CanonicalEntity] = {}
     # БАЗА — ACTIVE: ці сутності описують чинний продукт.
-    for i in _БАЗА:
+    for i in база:
         if i in вихід:
-            raise ValueError("дубль канонічного ID у базі: %s" % i)
+            raise DuplicateCanonicalId("дубль канонічного ID у базі: %s" % i)
         вихід[i] = _запис(i, BASE_CONTRACT, LifecycleState.ACTIVE)
     # РОЗШИРЕННЯ — REGISTER_ONLY: тожсамість залочена, до рантайму не
     # підключена. Наявність ID не активує числового ефекту (D01).
-    for i in _РОЗШИРЕННЯ:
+    for i in розширення:
         if i in вихід:
-            raise ValueError("колізія розширення з базою: %s" % i)
+            raise DuplicateCanonicalId("колізія розширення з базою: %s" % i)
         вихід[i] = _запис(i, EXTENSION_CONTRACT, LifecycleState.REGISTER_ONLY)
     return вихід
+
+
+def _зібрати() -> Dict[str, CanonicalEntity]:
+    return build_registry(_БАЗА, _РОЗШИРЕННЯ)
 
 
 _РЕЄСТР = types.MappingProxyType(_зібрати())

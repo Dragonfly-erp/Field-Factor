@@ -225,6 +225,22 @@ chk("21 усі стани життєвого циклу дозволені", not
                if e.historical_money_role not in R.ДОЗВОЛЕНІ_РОЛІ]
 chk("22 усі фінансові ролі дозволені", not погані_ролі, str(погані_ролі[:5]))
 
+# ── R01-A · EVIDENCE — канонічний тип Блоку 1 ────────────────────────
+chk("23 EVIDENCE — дозволений канонічний семантичний тип",
+    R.SemanticType.EVIDENCE == "EVIDENCE"
+    and "EVIDENCE" in R.ДОЗВОЛЕНІ_ТИПИ)
+chk("24 EVIDENCE ніколи не власник історичних причинних грошей",
+    "EVIDENCE" in R.ТИПИ_БЕЗ_ГРОШЕЙ)
+chk("25 EVIDENCE не додав жодної сутності — лічба 238 незмінна",
+    len(R.entities_by_type(R.SemanticType.EVIDENCE)) == 0
+    and len(R.canonical_ids()) == 238,
+    "evidence.* сутностей 0, усього %d" % len(R.canonical_ids()))
+# Блок 1 справді називає EVIDENCE — доводимо з документа, не з пам'яті
+_сем = ДОКИ / "FIELDFACTOR_SEMANTIC_CONTRACT_V1_1.md"
+chk("26 Блок 1 справді називає EVIDENCE канонічним типом",
+    _сем.is_file() and "EVIDENCE" in _текст(_сем),
+    "прочитано з %s" % _сем.name)
+
 
 # ── ЧЕРВОНИЙ РОЗДІЛ · синтетика, репозиторій не чіпаємо ──────────────
 
@@ -243,8 +259,41 @@ def червоний(назва, дія):
          lambda: R.get_entity("cause.вигадана_причина"))
 червоний("невідомий семантичний тип у фільтрі",
          lambda: R.entities_by_type("PLANE"))
-червоний("дубль ID у складанні реєстру",
-         lambda: R._зібрати.__globals__["_запис"]("bad.prefix", "X", "ACTIVE"))
+# ── R01-B · ДУБЛЬ І НЕВІДОМИЙ ПРЕФІКС — ДВА РІЗНІ ПРАВИЛА ────────────
+#
+# Перша редакція звала «дублем» виклик `_запис("bad.prefix", …)`, тобто
+# перевіряла невідомий префікс і НІ РАЗУ не проганяла перевірку на дубль.
+# Тепер обидва правила перевіряються окремо, на СИНТЕТИЧНИХ переліках:
+# реєстр і дані не чіпаються.
+червоний("дубль канонічного ID у базі",
+         lambda: R.build_registry(("cause.water_stress",
+                                   "cause.water_stress"), ()))
+червоний("колізія розширення з базою",
+         lambda: R.build_registry(("cause.water_stress",),
+                                  ("cause.water_stress",)))
+червоний("невідомий префікс (ОКРЕМЕ правило, не дубль)",
+         lambda: R.build_registry(("bad.prefix",), ()))
+
+# Дубль мусить давати СВІЙ клас помилки, інакше два правила знову зливаються.
+try:
+    R.build_registry(("cause.water_stress", "cause.water_stress"), ())
+    _клас_дубля = None
+except Exception as e:  # noqa: BLE001
+    _клас_дубля = type(e)
+try:
+    R.build_registry(("bad.prefix",), ())
+    _клас_префікса = None
+except Exception as e:  # noqa: BLE001
+    _клас_префікса = type(e)
+chk("RED дубль і префікс дають РІЗНІ класи помилок",
+    _клас_дубля is R.DuplicateCanonicalId
+    and _клас_префікса is not R.DuplicateCanonicalId,
+    "дубль=%s · префікс=%s"
+    % (getattr(_клас_дубля, "__name__", None),
+       getattr(_клас_префікса, "__name__", None)))
+chk("RED синтетична збірка не зачепила справжній реєстр",
+    len(R.canonical_ids()) == 238 and R.has_entity("cause.water_stress"),
+    "усього %d" % len(R.canonical_ids()))
 
 
 def _мутація_запису():
