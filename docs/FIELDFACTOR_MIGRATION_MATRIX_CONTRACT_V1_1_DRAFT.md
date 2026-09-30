@@ -472,7 +472,7 @@ Product `field_factor_params.json` v1.1 і Report v1.0-кандидат; Product
 45. Control efficacy не прирівнюється до yield effect; before/after лише з належним method class.
 46. Poor control не підтверджує resistance; MOA repetition не підтверджує failure.
 47. Spray leaf coverage не плутається з field application footprint.
-48. Water pH/hardness/alkalinity та water-vs-final-mixture source distinctions не зливаються.
+48. Water pH/hardness/alkalinity та water-vs-final-mixture source distinctions не зливаються. Машинно це чотири окремі claims — `indicator.spray_water_ph`, `indicator.spray_water_hardness`, `indicator.spray_water_alkalinity`, `indicator.spray_mixture_ph`, — і вони НЕ мають тихо згортатися в одну метрику. Універсальних порогів жоден із них не отримує, money eligibility не змінюється.
 49. Поточна pesticide phytotoxicity scope не дублює carryover.
 50. Назва системи обробітку не дає автоматичного порушення чи знака effect.
 51. Compaction/penetration evidence містить layer+measurement conditions; bulk density не стає direct proof of compaction.
