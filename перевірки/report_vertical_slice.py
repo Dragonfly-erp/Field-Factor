@@ -84,6 +84,11 @@ def червоний(назва, дія, очікуваний=Exception):
     valuation_method="revenue-gap", price_source="synthetic price list",
     price_date="2026-09-20")
 ВІДБИТОК = {"synthetic_input.json": "f" * 64}
+# §6 · тип поля приходить ЗЗОВНІ, із того самого мапу, що й у продюсера.
+ТИПИ = {ПОЛЕ1: "A1", ПОЛЕ2: "B2"}
+# §4 · джерельне населення: ті самі 4 поле-роки плюс один, що не дійшов.
+ДЖЕРЕЛО_НАС = {"field_years": 5, "fields": 2, "crops": 1,
+               "hectare_years": 350.0}
 
 
 def _сезон(рік, досяжний, розрив=None):
@@ -118,7 +123,7 @@ def payload(**kw):
     базово = dict(producer=продюсер(), prices=ЦІНИ, areas=ПЛОЩІ,
                   yields=ВРОЖАЙ, legacy_mechanisms=(), method=МЕТОД,
                   run=ПРОГІН, input_fingerprint=ВІДБИТОК,
-                  completed_years=РОКИ)
+                  completed_years=РОКИ, field_types=ТИПИ)
     базово.update(kw)
     return V.build_payload(**базово)
 
@@ -213,6 +218,7 @@ _заявка = V.envelope_claim(
      "envelope_uah_ha": D("1000"), "reference_source": "кращі поля свого типу",
      "reference_cohort": 12},
     V.valuation_from_prices(ЦІНИ, КУЛЬТУРА), МЕТОД, ПРОГІН)
+_заявка2 = _заявка
 chk("14 носій конверта лишається INDICATOR із роллю ALLOCATION_ENVELOPE",
     _заявка.semantic_type == R.SemanticType.INDICATOR
     and _заявка.historical_money_role == R.MoneyRole.ALLOCATION_ENVELOPE
@@ -716,6 +722,161 @@ chk("RED проба не зачепила фундаменту",
     and V.FORCE_BRIDGE["state"]
     == "RESOLVED_BY_EXISTING_PRODUCER_SEMANTICS",
     "реєстр 238 · місток закритий семантикою продюсера")
+
+
+# ══ 9 · R2 · ПОКРИТТЯ, ПРОВЕНАНС, ЧАС · §10 A–N ══════════════════════
+
+# A · зведення трьох населень замикається арифметично
+_дж = {(ПОЛЕ1, КУЛЬТУРА, 2024), (ПОЛЕ1, КУЛЬТУРА, 2025),
+       (ПОЛЕ2, КУЛЬТУРА, 2024), (ПОЛЕ2, КУЛЬТУРА, 2025),
+       (ПОЛЕ2, КУЛЬТУРА, 2023)}          # 2023 не дійшов до продюсера
+_пр = {(р["field_id"], р["crop"], р["year"]) for р in P["base_rows"]}
+_мр = {(р["field_id"], р["crop"], р["year"]) for р in P["base_rows"]
+       if р["money_ready"]}
+_зв = V.reconcile_population(
+    _дж, _пр, _мр, ПЛОЩІ,
+    reason_for={(ПОЛЕ2, КУЛЬТУРА, 2023): "CROP_BELOW_MIN_FIELD_YEARS"})
+chk("A 60 зведення джерело → продюсер → гроші замикається",
+    _зв["closes"] and _зв["source_field_years"] == 5
+    and _зв["money_ready_field_years"] == 4
+    and _зв["omitted_source_to_producer"] == 1
+    and _зв["unexpected_in_producer_not_in_source"] == 0,
+    "5 = 4 + 1 + 0")
+
+chk("B 61 випалий рядок лишається явним, із причиною й гектарами",
+    "CROP_BELOW_MIN_FIELD_YEARS" in _зв["omissions"]
+    and _зв["omissions"]["CROP_BELOW_MIN_FIELD_YEARS"]["field_years"] == 1
+    and _зв["omissions"]["CROP_BELOW_MIN_FIELD_YEARS"]["hectare_years"] == 50.0
+    and _зв["omissions"]["CROP_BELOW_MIN_FIELD_YEARS"]["by_crop"],
+    "культура, рік, гектари й причина названі")
+
+chk("B 62 причина без джерела НЕ вгадується",
+    V.reconcile_population(_дж, _пр, _мр, ПЛОЩІ)["omissions"]
+    [V.ПРИЧИНА_ВИПАДАННЯ_НЕВІДОМА]["field_years"] == 1,
+    "без reason_for причина зветься ABSENT_FROM_PRODUCER_OUTPUT")
+
+# C · відсотки на ГЕКТАРО-РОКАХ
+_PS = payload(source_population=ДЖЕРЕЛО_НАС)
+_c = _PS["coverage"]
+chk("C 63 покриття рахується на гектаро-роках, база названа",
+    _c["coverage_base"] == "source_completed_history"
+    and _c["source_hectare_years"] == 350.0
+    and _c["money_ready_hectare_years"] == 300.0
+    and _c["coverage_hectare_year_pct"] == 85.7
+    and _c["coverage_field_year_pct"] == 80.0,
+    "300 / 350 га-років = 85,7 % · 4 / 5 поле-років = 80 %")
+
+chk("C 64 покриті гектари на рік НЕ звуться площею господарства",
+    "covered_ha_per_year" in _c
+    and "eligible_area_ha_per_year" not in _c
+    and "господарства" in _c["covered_ha_per_year_is_not"],
+    "назва прямо каже, чим це НЕ є")
+
+chk("C 65 три населення лежать окремо",
+    all("%s_field_years" % р in _c
+        for р in ("source", "producer", "money_ready"))
+    and _c["producer_field_years"] == 4,
+    "source · producer · money_ready")
+
+# D · заголовне число несе межу свого населення
+chk("D 66 при покритті < 100 % заголовне число помічене",
+    _PS["headline"]["coverage_limited"] is True
+    and "ПОКРИТОМУ НАСЕЛЕННІ" in _PS["headline"]["means"]
+    and _PS["headline"]["must_not_be_read_as"]
+    == "загальна втрата господарства",
+    "85,7 % покриття → coverage_limited=true")
+
+chk("D 67 при повному покритті мітки немає",
+    payload(source_population={"field_years": 4, "fields": 2, "crops": 1,
+                               "hectare_years": 300.0}
+            )["headline"]["coverage_limited"] is False,
+    "100 % → coverage_limited=false")
+
+# E · жодної екстраполяції
+chk("E 68 непокриті рядки не домножуються й не оцінюються",
+    D(_PS["headline"]["canonical_envelope_uah"]) == _сума_рядків
+    and "НЕ робиться" in _PS["headline"]["extrapolation"],
+    "конверт = Σ покритих рядків, і нічого більше")
+
+# F / G / H / I · провенанс рядка
+chk("F 69 кожен money-ready рядок має тип поля",
+    all(р["field_type"] for р in P["base_rows"] if р["money_ready"]),
+    "тип із авторитетного входу")
+
+chk("G 70 тип поля — ОБОВʼЯЗКОВИЙ вхід, не показовий підпис",
+    _insp.signature(V.build_payload).parameters["field_types"].default
+    is _insp.Parameter.empty
+    and "field_types.get" in _код_модуля,
+    "`контекст` більше не джерело типу")
+
+_PT = payload(field_types={ПОЛЕ1: "A1"})      # ПОЛЕ2 без типу
+chk("H 71 рядок без типу поля НЕ лишається money-ready",
+    all(not р["money_ready"] for р in _PT["base_rows"]
+        if р["field_id"] == ПОЛЕ2)
+    and _PT["coverage"]["rows_missing_field_type"] == 2
+    and any(в["reason"] == "MISSING_FIELD_TYPE" for в in _PT["exclusions"]),
+    "конверт залежить від типу — без типу він не аудитований")
+
+chk("I 72 еталон і когорта присутні на money-ready рядках",
+    all(р["reference_source"] and р["reference_cohort"] is not None
+        for р in P["base_rows"] if р["money_ready"]),
+    "кращі поля свого типу · когорта 12")
+
+червоний("build_payload без field_types",
+         lambda: V.build_payload(
+             producer=продюсер(), prices=ЦІНИ, areas=ПЛОЩІ, yields=ВРОЖАЙ,
+             method=МЕТОД, run=ПРОГІН, input_fingerprint=ВІДБИТОК,
+             completed_years=РОКИ),
+         TypeError)
+
+# J / K · часове вікно історичного сезону
+_в = V.historical_year_window(2024)
+chk("J 73 вікно року: AGE_KNOWN_VALIDITY_UNASSESSED, без вигаданої дати",
+    _в.temporal_state == E.TemporalState.AGE_KNOWN_VALIDITY_UNASSESSED
+    and _в.valid_from == "2024-01-01" and _в.valid_to == "2024-12-31"
+    and _в.observed_at is None,
+    "вік відомий, придатність не оцінена, дня збирання не вигадано")
+
+_урожай_claim = V.yield_claim(
+    {"field_id": ПОЛЕ1, "crop": КУЛЬТУРА, "year": 2024,
+     "actual_yield_c_ha": 80.0}, МЕТОД, ПРОГІН)
+chk("J 74 claim урожаю несе історичне вікно, не NOT_TIME_SENSITIVE",
+    _урожай_claim.temporal.temporal_state
+    == E.TemporalState.AGE_KNOWN_VALIDITY_UNASSESSED
+    and _урожай_claim.temporal.valid_from == "2024-01-01")
+
+chk("K 75 claim конверта несе ТЕ САМЕ вікно року",
+    _заявка2.temporal.temporal_state
+    == E.TemporalState.AGE_KNOWN_VALIDITY_UNASSESSED
+    and _заявка2.temporal.valid_from == "2024-01-01"
+    and _заявка2.temporal.valid_to == "2024-12-31",
+    "урожай і конверт того самого сезону — те саме вікно")
+
+chk("K 76 НЕГАТИВНИЙ КОНТРОЛЬ · жоден звітний claim не NOT_TIME_SENSITIVE",
+    all(c.temporal.temporal_state != E.TemporalState.NOT_TIME_SENSITIVE
+        for c in (_урожай_claim, _заявка2)),
+    "поле × культура × рік — завжди часово привʼязаний")
+
+# L / M / N · нічого не відкотилось
+chk("L 77 стара сума досі лише в audit_only",
+    _PL["audit_only"]["display_allowed"] is False
+    and "29290450" not in json.dumps(
+        {к: в for к, в in _PL.items() if к != "audit_only"},
+        ensure_ascii=False, default=str))
+
+chk("M 78 місток до сил і тожсамості леджера не зрушені",
+    V.FORCE_BRIDGE["state"] == "RESOLVED_BY_EXISTING_PRODUCER_SEMANTICS"
+    and D(_сили1[V.СИЛА_ПОГОДА]["amount_uah"]) == 0
+    and sum(D(_сили1[к]["amount_uah"]) for к in
+            (V.СИЛА_ПОГОДА, V.СИЛА_ҒРУНТ, V.СИЛА_ТЕХНОЛОГІЯ))
+    == D(_р1["envelope_uah"]),
+    "R1 не відкочений")
+
+chk("N 79 перестановка входу досі дає побайтово той самий payload",
+    json.dumps(payload(producer=_перевернутий), sort_keys=True,
+               ensure_ascii=False, default=str)
+    == json.dumps(P, sort_keys=True, ensure_ascii=False, default=str),
+    "детермінізм після R2 збережений")
 
 
 # ── ВИСНОВОК ─────────────────────────────────────────────────────────
