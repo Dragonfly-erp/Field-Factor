@@ -394,32 +394,83 @@ chk("25 покриття не губить жодного поле-року",
     str(dict(P["coverage"])))
 
 
-# ══ 4 · ШАР СИЛ · МІСТОК ЗАБЛОКОВАНИЙ ════════════════════════════════
+# ══ 4 · ШАР СИЛ · МІСТОК ЗАКРИТО · §12 A–I ═══════════════════════════
 
-chk("26 §8 · містка до сил немає, і це оголошено явно",
-    P["force_model"]["state"]
-    == "FORCE_REBINDING_METHOD_DECISION_REQUIRED"
-    and P["force_model"]["existing_rule_found"] is False
-    and P["force_model"]["deterministic_relation_applicable"] is False,
-    "жодного правила розподілу не вигадано")
+_сили1 = _р1["forces"]
+_ст = D(_р1["envelope_parts"]["стійке"] and str(_р1["envelope_parts"]["стійке"]))
+_сз = D(str(_р1["envelope_parts"]["сезон"]))
 
-chk("27 §8 · блокування обґрунтоване рядками продюсера, не міркуванням",
-    "534" in str(P["force_model"]["producer_lines"])
-    and "526–528" in str(P["force_model"]["producer_lines"])
-    and P["force_model"]["raw_components_exist"] is True
-    and P["force_model"]["common_non_money_scale"] is True,
-    "A і B так, C ні — із посиланнями на рядки")
+chk("A 26 конверт = стійке + сезон, точно в Decimal",
+    D(_р1["envelope_uah_ha_from_components"]) == _ст + _сз
+    and D(_р1["envelope_uah"]) == (_ст + _сз) * D("100"),
+    "%s + %s = %s" % (_ст, _сз, _р1["envelope_uah_ha_from_components"]))
 
-chk("28 §8 · названий конфлікт двох залочених авторитетів",
-    set(P["force_model"]["contract_conflict"])
-    == {"Блок 3 §24", "МАРШРУТ ред.5 §2.5 Р-22"},
-    "вибір між ними — методне рішення")
+chk("A 27 розбіжність із продюсерським `досяжний` — лише числова",
+    D(_р1["producer_total_numeric_diff"]) < D("1e-9")
+    and D(P["provenance"]["max_component_sum_vs_producer_total"])
+    < D("1e-9"),
+    "макс по всіх рядках: %s"
+    % P["provenance"]["max_component_sum_vs_producer_total"])
 
-chk("29 сил у базових рядках немає жодних канонічних",
-    not any("force_canonical" in к or к == "forces"
-            for р in P["base_rows"] for к in р),
-    "порожнього розподілу теж не підставлено")
+chk("B 28 force.weather = 0 в цьому конверті",
+    D(_сили1[V.СИЛА_ПОГОДА]["amount_uah"]) == 0
+    and D(_сили1[V.СИЛА_ПОГОДА]["unattributed_uah"]) == 0,
+    "вода й рік скорочуються в базисі конверта")
 
+chk("C 29 нуль погоди підписаний «поза базисом», НЕ «немає ефекту»",
+    _сили1[V.СИЛА_ПОГОДА]["state"] == "OUT_OF_ENVELOPE_BASIS"
+    and "ПОЗА базисом" in _сили1[V.СИЛА_ПОГОДА]["zero_means"]
+    and "НЕ означає" in _сили1[V.СИЛА_ПОГОДА]["zero_means"]
+    and _сили1[V.СИЛА_ПОГОДА]["must_not_be_read_as"]
+    == "погода не дала втрат",
+    "заборонене читання назване прямо, щоб його не підставили")
+
+chk("D 30 force.soil = стійка компонента",
+    D(_сили1[V.СИЛА_ҒРУНТ]["amount_uah"]) == _ст * D("100"),
+    "%s × 100 га" % _ст)
+
+chk("E 31 force.technology = сезонна компонента",
+    D(_сили1[V.СИЛА_ТЕХНОЛОГІЯ]["amount_uah"]) == _сз * D("100"),
+    "%s × 100 га" % _сз)
+
+chk("F 32 Σ сил = конверт, точно",
+    sum(D(_сили1[к]["amount_uah"]) for к in
+        (V.СИЛА_ПОГОДА, V.СИЛА_ҒРУНТ, V.СИЛА_ТЕХНОЛОГІЯ))
+    == D(_р1["envelope_uah"]),
+    "Блок 3 §24 · на кожному рядку")
+
+chk("G 33 використаний СПРАВЖНІЙ book_allocation, не ручні нулі",
+    all("exclusions" in _сили1[к] and "bookings" in _сили1[к]
+        for к in (V.СИЛА_ПОГОДА, V.СИЛА_ҒРУНТ, V.СИЛА_ТЕХНОЛОГІЯ))
+    and V.FORCE_BRIDGE["state"]
+    == "RESOLVED_BY_EXISTING_PRODUCER_SEMANTICS",
+    "вихід леджера, зі станом виключень на кожній силі")
+
+chk("H 34 нуль претензій → booked 0 і UNATTRIBUTED = конверт",
+    D(_р1["booked_uah"]) == 0
+    and D(_р1["unattributed_uah"]) == D(_р1["envelope_uah"])
+    and _сили1[V.СИЛА_ҒРУНТ]["state"] == "FULLY_UNATTRIBUTED"
+    and _сили1[V.СИЛА_ТЕХНОЛОГІЯ]["state"] == "FULLY_UNATTRIBUTED",
+    "D01 §13")
+
+chk("35 сила названа МОДЕЛЬНИМ КОШИКОМ, не чистою причиною",
+    all(_сили1[к]["force_is_model_bucket"] for к in
+        (V.СИЛА_ПОГОДА, V.СИЛА_ҒРУНТ, V.СИЛА_ТЕХНОЛОГІЯ))
+    and "модельний" in P["force_model"]["force_is_model_bucket"],
+    "Блок 3 §7")
+
+chk("36 підсумки сил = СУМА базових рядків, не перерахунок",
+    sum(D(P["force_model"]["totals"][к]["amount_uah"]) for к in
+        (V.СИЛА_ПОГОДА, V.СИЛА_ҒРУНТ, V.СИЛА_ТЕХНОЛОГІЯ))
+    == _сума_рядків
+    and "SUM(base rows)" in P["force_model"]["totals_are"],
+    "Σ сил по господарству == Σ конвертів базових рядків")
+
+chk("37 місток не є ні Шеплі, ні нормалізацією, і це записано",
+    set(P["force_model"]["not_this"]) >= {"Shapley"}
+    and P["force_model"]["existing_rule_found"] is True
+    and "198–212" in str(P["force_model"]["producer_lines"]),
+    "пряме відображення компонент, із рядками продюсера")
 
 # ══ 5 · ДІАГНОСТИЧНИЙ ШАР ТА LEGACY-АДАПТЕР ══════════════════════════
 
@@ -436,11 +487,11 @@ _PL = payload(legacy_mechanisms=ЛЕГАСІ)
 _діаг = {д["legacy_id"]: д
          for д in _PL["diagnostic_summary"]["legacy_mechanisms"]}
 
-chk("30 усі три legacy-механізми розвʼязані адаптером B6.4",
+chk("48 усі три legacy-механізми розвʼязані адаптером B6.4",
     len(_діаг) == 3 and all(д["canonical"]["resolved"] for д in _діаг.values()),
     str(sorted(_діаг)))
 
-chk("31 T1 → SIGNAL_ONLY, нуль канонічних грошей",
+chk("49 T1 → SIGNAL_ONLY, нуль канонічних грошей",
     _діаг["Т1 / невідповідність"]["canonical"]["migration_action"]
     == "SIGNAL_ONLY"
     and _діаг["Т1 / невідповідність"]["canonical"]["money_permission"]
@@ -448,58 +499,128 @@ chk("31 T1 → SIGNAL_ONLY, нуль канонічних грошей",
     and _діаг["Т1 / невідповідність"]["canonical_cause_money_uah"] == 0,
     "стара сума 21 290 450 лишилась діагностикою")
 
-chk("32 G2 не стає азотною Cause, і заборона оголошена",
+chk("50 G2 не стає азотною Cause, і заборона оголошена",
     "cause.nitrogen_limitation"
     not in _діаг["Г2 / N"]["canonical"]["targets"]
     and "cause.nitrogen_limitation"
     in _діаг["Г2 / N"]["canonical"]["forbidden_targets"],
     "борг D10")
 
-chk("33 CONTEXT_REQUIRED лишається context-required",
+chk("51 CONTEXT_REQUIRED лишається context-required",
     _діаг["Г1 / pH"]["canonical"]["ambiguity"] == "CONTEXT_REQUIRED"
     and _діаг["Г1 / pH"]["canonical"]["requires_context"] is True
     and len(_діаг["Г1 / pH"]["canonical"]["targets"]) == 5,
     "пʼять цілей pH, перший таргет не віддається")
 
-chk("34 гроші legacy-механізмів НЕ входять у канонічні суми",
-    sum(д["canonical_cause_money_uah"] for д in _діаг.values()) == 0
-    and D(_PL["aggregates"]["farm"]["ГОСПОДАРСТВО"]["booked_uah"]) == 0
-    and sum(д["diagnostic_money_uah"] for д in _діаг.values()) == 29290450,
-    "29 290 450 грн діагностики · 0 грн канонічних Cause")
+# ── M · §10 · СТАРІ 111,5 МЛН — ЛИШЕ ДЛЯ АУДИТУ ─────────────────────
 
-chk("35 кожен діагностичний рядок несе клас доказу, не загальний статус",
-    all(д["effect_evidence_class"] in E.ДОЗВОЛЕНІ_КЛАСИ_ЕФЕКТУ
-        for д in _діаг.values())
-    and all(д["user_label"] for д in _діаг.values())
-    and not any("status" in к for д in _діаг.values() for к in д),
-    "спостережене · асоціація · правило розведені")
+_аудит = _PL["audit_only"]
+_грошові_поля = {к for д in _діаг.values() for к in д
+                 if "money" in к or "грн" in к}
+chk("M 38 у показовій діагностиці немає НЕнульових легасі-сум",
+    _грошові_поля == {"canonical_cause_money_uah"}
+    and all(д["canonical_cause_money_uah"] == 0 for д in _діаг.values())
+    and not any("грн" in д or "diagnostic_money_uah" in д
+                for д in _діаг.values()),
+    "єдине грошове поле — канонічний нуль; стара сума прибрана")
 
-chk("36 контраст і кореляція не стають причинним алокатором",
-    _діаг["Т1 / невідповідність"]["effect_evidence_class"]
-    == E.EffectEvidenceClass.ASSOCIATION_ONLY
-    and _діаг["Г1 / pH"]["effect_evidence_class"]
-    == E.EffectEvidenceClass.ASSOCIATION_ONLY
-    and _діаг["Г2 / N"]["effect_evidence_class"]
-    == E.EffectEvidenceClass.RULE_ONLY,
-    "Блок 3 §21")
+chk("M 39 стара сума живе лише в audit_only, з двома прапорцями",
+    _аудит["display_allowed"] is False
+    and _аудит["canonical_money"] is False
+    and _аудит["legacy_noncanonical_money"]["total_uah"] == 29290450,
+    "29 290 450 грн · display_allowed=False · canonical_money=False")
+
+chk("M 40 корисна діагностика лишилась: контраст, кореляція, покриття",
+    _діаг["Т1 / невідповідність"]["observed_contrast_c_ha"] == -4.6
+    and _діаг["Г1 / pH"]["correlation"] == -0.56
+    and all("crops" in д for д in _діаг.values()),
+    "гроші пішли, спостережене лишилось")
+
+chk("M 41 аудитна сума не входить ні в канонічні суми, ні в сили",
+    D(_PL["aggregates"]["farm"]["ГОСПОДАРСТВО"]["booked_uah"]) == 0
+    and sum(D(_PL["force_model"]["totals"][к]["booked_uah"]) for к in
+            (V.СИЛА_ПОГОДА, V.СИЛА_ҒРУНТ, V.СИЛА_ТЕХНОЛОГІЯ)) == 0
+    and D(_аудит["legacy_noncanonical_money"]["total_uah"])
+    != D(_PL["aggregates"]["farm"]["ГОСПОДАРСТВО"]["envelope_uah"]),
+    "ні в Cause, ні в Force, ні в конверті")
+
+_плоско = json.dumps({к: в for к, в in _PL.items() if к != "audit_only"},
+                     ensure_ascii=False, default=str)
+chk("M 42 жодного legacy-грошового числа поза audit_only",
+    "29290450" not in _плоско and "21290450" not in _плоско,
+    "показовий payload старих сум не містить узагалі")
+
+
+# ── J / K · ПРОВЕНАНС ЦІНИ НЕ ВИГАДУЄТЬСЯ ───────────────────────────
+
+chk("J 43 відсутнє ДЖЕРЕЛО ціни → оцінювання недоступне",
+    V.valuation_from_prices(
+        [{"культура": КУЛЬТУРА, "ціна_грн_т": 7000, "дата": "2026-09-20"}],
+        КУЛЬТУРА) is None
+    and V.valuation_from_prices(
+        [{"культура": КУЛЬТУРА, "ціна_грн_т": 7000, "джерело": "  ",
+          "дата": "2026-09-20"}], КУЛЬТУРА) is None,
+    "заглушки «не названо» більше немає")
+
+chk("K 44 відсутня ДАТА ціни → оцінювання недоступне",
+    V.valuation_from_prices(
+        [{"культура": КУЛЬТУРА, "ціна_грн_т": 7000,
+          "джерело": "synthetic"}], КУЛЬТУРА) is None,
+    "MISSING != VALUE")
+
+_PJ = payload(prices=[{"культура": КУЛЬТУРА, "ціна_грн_т": 7000,
+                       "дата": "2026-09-20"}])
+chk("J 45 рядок без провенансу ціни НЕ money-ready",
+    all(not р["money_ready"] for р in _PJ["base_rows"])
+    and _PJ["coverage"]["rows_missing_price"] == 4
+    and not _PJ["aggregates"]["farm"],
+    "у канонічні гроші такий рядок не входить")
+
+
+# ── L · ЗАВЕРШЕНІ РОКИ НЕ ДУБЛЮЮТЬСЯ ────────────────────────────────
+
+import inspect as _insp
+_підпис = _insp.signature(V.build_payload)
+chk("L 46 `completed_years` — обовʼязковий вхід, не власна константа",
+    _підпис.parameters["completed_years"].default is _insp.Parameter.empty
+    and not hasattr(V, "ПЕРІОД_ЗАВЕРШЕНИХ_СЕЗОНІВ"),
+    "авторитет один: `фактор_господарства.ПОВНІ`")
+
+_дж_модуля = io.open(КОРІНЬ / "app" / "core" / "report_vertical_slice.py",
+                     encoding="utf-8").read()
+_тіло_модуля = _дж_модуля.split('"""', 2)[2]
+_код_модуля = chr(10).join(р for р in _тіло_модуля.splitlines()
+                           if not р.lstrip().startswith("#"))
+chk("L 47 кортежу років у КОДІ модуля немає",
+    "2021" not in _код_модуля and "2025" not in _код_модуля
+    and "ПЕРІОД_ЗАВЕРШЕНИХ" not in _код_модуля
+    and "def build_payload" in _код_модуля,
+    "комментар, що пояснює зняття, лишається; анкер доводить, що зріз "
+    "не порожній")
+
+червоний("build_payload без completed_years",
+         lambda: V.build_payload(
+             producer=продюсер(), prices=ЦІНИ, areas=ПЛОЩІ, yields=ВРОЖАЙ,
+             method=МЕТОД, run=ПРОГІН, input_fingerprint=ВІДБИТОК),
+         TypeError)
 
 
 # ══ 6 · §13 · ЧОМУ ГРОШІ ЛИШИЛИСЬ НЕПРИПИСАНИМИ ══════════════════════
 
 _причини = {р["reason"]: р for р in _PL["unattributed_reasons"]}
-chk("37 payload явно каже, ЧОМУ гроші неприписані",
+chk("52 payload явно каже, ЧОМУ гроші неприписані",
     _причини and all(р["label"] and р["count"] > 0
                      for р in _причини.values()),
     "причин: %s" % sorted(_причини))
 
-chk("38 «що розблокує» лише там, де це дає D01",
+chk("53 «що розблокує» лише там, де це дає D01",
     all(р["what_data_or_evidence_would_unlock"] is None
         or "D01" in р["what_data_or_evidence_would_unlock"]
         or "Блок" in р["what_data_or_evidence_would_unlock"]
         for р in _PL["unattributed_reasons"]),
     "жодної вигаданої рекомендації")
 
-chk("39 кожна причина виключення — зі словника леджера",
+chk("54 кожна причина виключення — зі словника леджера",
     all(р["reason"] in L.ДОЗВОЛЕНІ_ПРИЧИНИ_ВИКЛЮЧЕННЯ
         or р["reason"] in ("MISSING_PRICE", "MISSING_AREA",
                            "MISSING_ENVELOPE")
@@ -510,7 +631,7 @@ chk("39 кожна причина виключення — зі словника
 # ══ 7 · ПРОВЕНАНС · §15 ══════════════════════════════════════════════
 
 _пров = P["provenance"]
-chk("40 провенанс несе всі поля D01 §12",
+chk("55 провенанс несе всі поля D01 §12",
     all(_пров["method"][к] for к in
         ("method_id", "method_version", "parameter_set_id",
          "parameter_version", "parameter_hash"))
@@ -520,24 +641,24 @@ chk("40 провенанс несе всі поля D01 §12",
              "price_source", "price_date")),
     "пʼять полів методу + девʼять прогону")
 
-chk("41 оцінювання несе валюту, ціну, дату й джерело",
+chk("56 оцінювання несе валюту, ціну, дату й джерело",
     all(_р1["valuation"][к] for к in
         ("currency", "price", "price_date", "price_source",
          "valuation_method"))
     and _р1["valuation"]["price"] == "7000",
     str(_р1["valuation"]))
 
-chk("42 снапшот даних — відбиток ВМІСТУ, не mtime",
+chk("57 снапшот даних — відбиток ВМІСТУ, не mtime",
     len(_пров["data_snapshot_id"]) == 32
     and _пров["input_fingerprint"] == ВІДБИТОК,
     "SHA-256 по вмісту входів")
 
 _інший = payload(input_fingerprint={"synthetic_input.json": "e" * 64})
-chk("43 інший вміст входу → інший снапшот",
+chk("58 інший вміст входу → інший снапшот",
     _інший["provenance"]["data_snapshot_id"] != _пров["data_snapshot_id"],
     "відбиток реагує на зміну даних")
 
-chk("44 fingerprint() рахує SHA-256 по справжніх файлах",
+chk("59 fingerprint() рахує SHA-256 по справжніх файлах",
     V.fingerprint([КОРІНЬ / "app" / "core" / "report_vertical_slice.py"])
     and len(list(V.fingerprint(
         [КОРІНЬ / "app" / "core" / "report_vertical_slice.py"]).values())[0])
@@ -593,8 +714,8 @@ chk("RED відсутня ціна в даних не підставляє ну�
 chk("RED проба не зачепила фундаменту",
     len(R.canonical_ids()) == 238
     and V.FORCE_BRIDGE["state"]
-    == "FORCE_REBINDING_METHOD_DECISION_REQUIRED",
-    "реєстр 238 · місток досі заблокований")
+    == "RESOLVED_BY_EXISTING_PRODUCER_SEMANTICS",
+    "реєстр 238 · місток закритий семантикою продюсера")
 
 
 # ── ВИСНОВОК ─────────────────────────────────────────────────────────
@@ -622,6 +743,6 @@ if біди:
     sys.exit(1)
 
 print()
-print("ЗЕЛЕНО · наскрізний шлях працює · конверт канонічний · "
-      "неприписане назване · сили заблоковані явно")
+print("ЗЕЛЕНО · наскрізний шлях працює · конверт = стійке + сезон · "
+      "Σ сил = конверт · неприписане назване · старі гроші лише в аудиті")
 sys.exit(0)
