@@ -41,6 +41,29 @@
     окремо**, а не список у коді;
   * **округлення на користь найбільшої Cause.** D01 §8 це прямо скасовує.
 
+РЕМОНТ B6.3-R1 · ТРИ ГЕЙТИ НА МЕЖІ ДОКАЗ → ГРОШІ. Перша редакція леджера
+перевіряла все про власника, клас доказу, зерно, перетин і cap — але три
+речі пропускала, і кожна з них давала забронювати гроші, нічого не
+довівши:
+
+  * **R1-A · родовід не доводився.** Претензія несла `exposure_claim_ids`,
+    і непорожній перелік приймався за доказ. Вигадана експозиція
+    (`"does-not-exist"`), відсутній батько, невиміряна експозиція й
+    неоголошений перехід зерна проходили. Тепер `book_force` вимагає
+    СПРАВЖНІЙ набір claims і прогоняє `validate_claim_lineage` B6.2 — свою
+    другу реалізацію родоводу леджер не має;
+  * **R1-B · підставу оцінювання задавала ПЕРША претензія.** Отже вона
+    залежала від порядку списку: на `[USD, UAH]` авторитетом ставав USD,
+    на перевернутому — UAH. Тепер підставу приносить конверт, а
+    `force_valuation()` знято;
+  * **R1-D · провенанс D01 §12 був необовʼязковий.** `method` і `run`
+    могли бути `None` або напівпорожні, і гроші все одно бронювались.
+    Тепер це тверді ворота — і в `book_force`, і на самому `Booking`.
+
+Плюс **R1-C**: `ValuationBasis` не зберігала `price`, хоч Блок 3 §5
+перелічує її серед пʼяти обовʼязкових полів. Тепер зберігає, і
+розбіжність ціни ловиться зіставленням підстав.
+
 Джерела влади · Product `0d4e9ce`:
   docs/FIELDFACTOR_MONEY_ATTRIBUTION_CONTRACT_V1_0.md   §1 §4 §6 §15 §16 §17 §24
   docs/FIELDFACTOR_D01_METHOD_DECISIONS_LOCK_V1_0.md    §4 §6 §7 §8 §9 §13
@@ -66,6 +89,11 @@ __all__ = [
     "Booking", "ExcludedCandidate", "ForceLedger", "AllocationLedger",
     "book_force", "book_allocation", "round_for_presentation",
 ]
+
+# ЗНЯТО B6.3-R1 · `force_valuation()`. Вона виводила підставу оцінювання
+# сили з ПЕРШОЇ претензії, тобто робила авторитетом того, хто випадково
+# стоїть першим у списку. Підставу тепер приносить конверт, і функції, що
+# могла б її вивести знизу, у модулі більше немає.
 
 # Блок 3 §4 · базовий grain історичної причинної атрибуції залочений.
 БАЗОВЕ_ЗЕРНО_ГРОШЕЙ = E.Grain.FIELD_CROP_YEAR
@@ -152,6 +180,17 @@ class ExclusionReason:
     # дозволяє `force_loss >= 0`. Причина називається, щоб претензія не
     # зникла безслідно й читач бачив, що її розглядали.
     ZERO_ENVELOPE = "ZERO_ENVELOPE"
+    # ── ДОДАНО B6.3-R1 ──────────────────────────────────────────────
+    # Родовід claim не розвʼязується проти справжнього набору claims:
+    # вигадана експозиція, відсутній батько, невідома експозиція або
+    # неоголошений перехід зерна. Гроші лишаються неприписаними, і це НЕ
+    # нульовий причинний ефект (R1-A).
+    INVALID_CLAIM_LINEAGE = "INVALID_CLAIM_LINEAGE"
+    # Провенанс D01 §12 неповний або суперечить підставі оцінювання.
+    # `MISSING_VALUATION_PROVENANCE` лишається для прогалин саме в трійці
+    # оцінювання; ця причина — для методу, параметра, коду, снапшоту,
+    # когорти й вікна (R1-D).
+    INCOMPLETE_MONEY_PROVENANCE = "INCOMPLETE_MONEY_PROVENANCE"
 
 
 ДОЗВОЛЕНІ_ПРИЧИНИ_ВИКЛЮЧЕННЯ: frozenset = frozenset({
@@ -164,6 +203,8 @@ class ExclusionReason:
     ExclusionReason.DUPLICATE_EFFECT_CLAIM, ExclusionReason.DUPLICATE_SCOPE,
     ExclusionReason.MISSING_VALUATION_PROVENANCE,
     ExclusionReason.ZERO_ENVELOPE,
+    ExclusionReason.INVALID_CLAIM_LINEAGE,
+    ExclusionReason.INCOMPLETE_MONEY_PROVENANCE,
 })
 
 
@@ -200,11 +241,22 @@ class ValuationBasis:
     Блок 3 §5 прямо каже: це **НЕ** втрачений прибуток, не вартість дії,
     не очікуваний виграш, не ROI і не окупність. Тому `valuation_method`
     обовʼязковий і називається словом, а не припускається.
+
+    ДОДАНО B6.3-R1 · `price`. Блок 3 §5 перелічує пʼять обовʼязкових
+    полів оцінювання, і `price` серед них. Перша редакція його не
+    зберігала: валюта, джерело й дата ціни стояли, а сама ціна — ні.
+    Це означало, що два прогони з РІЗНОЮ ціною за ту саму дату виглядали
+    сумісними. Тепер ціна є частиною підстави, тому розбіжність ціни
+    ловиться порівнянням підстав, а не лишається непоміченою.
+
+    Ціна — `Decimal`, не float: леджер зводить копійки точно. Нуля не
+    заборонено (ціна може бути нульовою в синтетиці), відʼємної — так.
     """
     currency: str
     valuation_method: str
     price_source: str
     price_date: str
+    price: decimal.Decimal
 
     def __post_init__(self):
         for назва in ("currency", "valuation_method", "price_source",
@@ -213,6 +265,111 @@ class ValuationBasis:
                 raise LedgerError(
                     "%s порожнє: число без валюти й без дати ціни — не число "
                     "(Блок 3 §5)" % назва)
+        if not isinstance(self.price, decimal.Decimal):
+            raise LedgerError(
+                "price мусить бути Decimal, а не %s: підстановки за "
+                "замовчуванням і нуля замість невідомої ціни не буває "
+                "(Блок 3 §5)" % type(self.price).__name__)
+        if self.price < 0:
+            raise LedgerError("price = %s: відʼємної ціни не буває"
+                              % self.price)
+
+
+# ── ЗІСТАВЛЕННЯ ПІДСТАВ ОЦІНЮВАННЯ · B6.3-R1 ─────────────────────────
+
+# Поля оцінювання, які несе `RunProvenance`. Валюти й ціни він не несе,
+# тому зіставляється саме ця трійка, а не вся підстава.
+_ПОЛЯ_ОЦІНЮВАННЯ_ПРОГОНУ: Tuple[str, ...] = (
+    "valuation_method", "price_source", "price_date")
+
+# Повна підстава оцінювання Блоку 3 §5 · пʼять полів.
+_ПОЛЯ_ПІДСТАВИ: Tuple[str, ...] = (
+    "currency", "valuation_method", "price_source", "price_date", "price")
+
+
+def _розбіжність_підстав(a: "ValuationBasis",
+                         b: "ValuationBasis") -> Tuple[str, ...]:
+    """Які саме поля підстав оцінювання розійшлися.
+
+    Повертається ПЕРЕЛІК ПОЛІВ, а не `True/False`: виключена претензія
+    мусить сказати, ЧИМ саме вона несумісна, інакше читач звіту побачить
+    «не збіглося» без можливості перевірити.
+    """
+    return tuple(п for п in _ПОЛЯ_ПІДСТАВИ
+                 if getattr(a, п) != getattr(b, п))
+
+
+def _розбіжність_із_прогоном(basis: "ValuationBasis",
+                             run) -> Tuple[str, ...]:
+    """Чи трійка оцінювання прогону збігається з підставою."""
+    if run is None:
+        return _ПОЛЯ_ОЦІНЮВАННЯ_ПРОГОНУ
+    return tuple(п for п in _ПОЛЯ_ОЦІНЮВАННЯ_ПРОГОНУ
+                 if getattr(run, п) != getattr(basis, п))
+
+
+# ── ГЕЙТ ПРОВЕНАНСУ ГРОШЕЙ · D01 §12 · B6.3-R1 ───────────────────────
+#
+# УВАГА НА МЕЖУ. Цей гейт стосується ЛИШЕ claim, із якого створюються
+# історичні причинні гроші. Виміряний pH не зобовʼязаний нести ціну,
+# когорту й хеш параметрів тільки для того, щоб існувати: Блок 4 §E1
+# прямо каже, що не всі поля заповнюються для кожного claim. Тому гейт
+# живе в леджері, а не в `CanonicalClaim`.
+
+_ПОЛЯ_МЕТОДУ: Tuple[str, ...] = (
+    "method_id", "method_version", "parameter_set_id", "parameter_version",
+    "parameter_hash")
+
+_ПОЛЯ_ПРОГОНУ: Tuple[str, ...] = (
+    "product_code_sha", "report_code_sha", "data_snapshot", "cohort",
+    "time_window")
+
+
+def _порожнє(значення) -> bool:
+    return значення is None or not str(значення).strip()
+
+
+def _перевірити_провенанс_грошей(claim, basis: "ValuationBasis"):
+    """`(причина, деталь)` або `(None, "")`, якщо провенанс повний.
+
+    Повний означає рівно перелік D01 §12, і нічого з нього не
+    виводиться за замовчуванням: `parameter_id` лишається додатковими
+    метаданими й тут не вимагається, бо D01 §12 його не вимагає, а
+    вигадувати поля виконавець права не має.
+    """
+    м = claim.method
+    if м is None:
+        return (ExclusionReason.INCOMPLETE_MONEY_PROVENANCE,
+                "method відсутній: грошова атрибуція без походження методу "
+                "невалідна (D01 §12)")
+    бракує = [п for п in _ПОЛЯ_МЕТОДУ if _порожнє(getattr(м, п, None))]
+    if бракує:
+        return (ExclusionReason.INCOMPLETE_MONEY_PROVENANCE,
+                "у провенансі методу бракує: %s" % ", ".join(бракує))
+
+    r = claim.run
+    if r is None:
+        return (ExclusionReason.INCOMPLETE_MONEY_PROVENANCE,
+                "run відсутній: грошова атрибуція без провенанса прогону "
+                "невалідна (D01 §12)")
+    бракує = [п for п in _ПОЛЯ_ПРОГОНУ if _порожнє(getattr(r, п, None))]
+    if бракує:
+        return (ExclusionReason.INCOMPLETE_MONEY_PROVENANCE,
+                "у провенансі прогону бракує: %s" % ", ".join(бракує))
+
+    # Трійка оцінювання — окрема причина, бо це прогалина саме в
+    # оцінюванні, а не в коді чи даних.
+    бракує = [п for п in _ПОЛЯ_ОЦІНЮВАННЯ_ПРОГОНУ
+              if _порожнє(getattr(r, п, None))]
+    if бракує:
+        return (ExclusionReason.MISSING_VALUATION_PROVENANCE,
+                "у прогоні бракує полів оцінювання: %s" % ", ".join(бракує))
+    розбіг = _розбіжність_із_прогоном(basis, r)
+    if розбіг:
+        return (ExclusionReason.MISSING_VALUATION_PROVENANCE,
+                "прогін суперечить підставі оцінювання по %s"
+                % ", ".join(розбіг))
+    return (None, "")
 
 
 # ── КОНВЕРТИ · Блок 3 §2, §8, §24 ────────────────────────────────────
@@ -252,6 +409,14 @@ class AllocationEnvelope:
         if not self.run.has_valuation:
             raise LedgerError(
                 "конверт без провенанса оцінювання в прогоні (D01 §12)")
+        # ДОДАНО B6.3-R1. Конверт — ВЕРХНЯ підстава оцінювання, тому він
+        # мусить бути узгоджений сам із собою: інакше діти зіставлялися б
+        # із підставою, яка суперечить власному прогону конверта.
+        розбіг = _розбіжність_із_прогоном(self.valuation, self.run)
+        if розбіг:
+            raise LedgerError(
+                "підстава оцінювання конверта розходиться з його прогоном "
+                "по %s (Блок 3 §24, D01 §12)" % ", ".join(розбіг))
 
 
 @dataclass(frozen=True)
@@ -392,8 +557,12 @@ class Booking:
     cap_factor: decimal.Decimal
     capped_by_envelope: bool
     valuation: ValuationBasis
-    method: Optional[E.MethodProvenance]
-    run: Optional[E.RunProvenance]
+    # ЗМІНЕНО B6.3-R1 · більше НЕ `Optional`. Запис грошової атрибуції без
+    # провенанса методу й прогону не має права існувати (D01 §12), і це
+    # перевіряється тут, а не лише в `book_force`: якби хтось зібрав
+    # `Booking` напряму, гейт леджера він би обійшов, а цей — ні.
+    method: E.MethodProvenance
+    run: E.RunProvenance
 
     def __post_init__(self):
         # Блок 3 §16 · тверде правило, яке не має винятків.
@@ -426,6 +595,23 @@ class Booking:
                 % self.evidence_money_class)
         E.ensure_in_vocabulary(self.effect_scope, E.ДОЗВОЛЕНІ_ОБЛАСТІ_ЕФЕКТУ,
                                "effect_scope")
+        # ДОДАНО B6.3-R1 · провенанс D01 §12 обовʼязковий на самому записі.
+        if self.method is None or self.run is None:
+            raise LedgerInvariantViolated(
+                "запис атрибуції без провенанса методу або прогону (D01 §12)")
+        бракує = [п for п in _ПОЛЯ_МЕТОДУ
+                  if _порожнє(getattr(self.method, п, None))]
+        бракує += [п for п in _ПОЛЯ_ПРОГОНУ + _ПОЛЯ_ОЦІНЮВАННЯ_ПРОГОНУ
+                   if _порожнє(getattr(self.run, п, None))]
+        if бракує:
+            raise LedgerInvariantViolated(
+                "у провенансі запису атрибуції бракує: %s (D01 §12)"
+                % ", ".join(бракує))
+        розбіг = _розбіжність_із_прогоном(self.valuation, self.run)
+        if розбіг:
+            raise LedgerInvariantViolated(
+                "провенанс прогону суперечить підставі оцінювання запису "
+                "по %s" % ", ".join(розбіг))
 
 
 @dataclass(frozen=True)
@@ -566,31 +752,116 @@ def _пара_розвʼязана(pair, покажчик) -> Tuple[bool, str]:
 
 # ── БРОНЮВАННЯ СИЛИ ──────────────────────────────────────────────────
 
-def book_force(force: ForceEnvelope, candidates, overlaps=(),
+def _нормалізувати_покажчик(claim_index):
+    """Покажчик claims, проти якого розвʼязується родовід (R1-A).
+
+    Приймається або готовий покажчик `CC.build_claim_index(...)`, або
+    перелік claims. Переліку достатньо, бо покажчик будується тією самою
+    функцією B6.2 — другої реалізації тожсамості claim тут немає.
+    """
+    if claim_index is None:
+        raise LedgerError(
+            "book_force без claim_index: родовід не можна довести, маючи "
+            "лише претензію. Непорожній exposure_claim_ids доказом НЕ є "
+            "(B6.3-R1, R1-A)")
+    if hasattr(claim_index, "items"):
+        for cid, claim in claim_index.items():
+            if not isinstance(claim, CC.CanonicalClaim):
+                raise LedgerError(
+                    "у claim_index не CanonicalClaim під ключем %r" % (cid,))
+            if claim.claim_id != cid:
+                raise LedgerError(
+                    "claim_index зіпсований: ключ %r проти claim_id %r"
+                    % (cid, claim.claim_id))
+        return claim_index
+    return CC.build_claim_index(claim_index)
+
+
+def _перевірити_родовід(c, покажчик_claims):
+    """`(причина, деталь)` або `(None, "")`, якщо родовід розвʼязується.
+
+    Доводиться рівно три речі (R1-A):
+
+      1. claim претензії СПРАВДІ є в наборі канонічних claims;
+      2. той самий `claim_id` розвʼязується в ТОЙ САМИЙ claim;
+      3. `validate_claim_lineage` для нього і для кожної його експозиції
+         порожній.
+
+    Третє покриває вигадану експозицію, відсутнього батька, недоступну
+    експозицію, `finding_state = UNKNOWN` і неоголошений перехід зерна —
+    усе це вже реалізовано в B6.2, і дублювати його логіку тут заборонено.
+    """
+    cid = c.effect_claim_id
+    у_наборі = покажчик_claims.get(cid)
+    if у_наборі is None:
+        return (ExclusionReason.INVALID_CLAIM_LINEAGE,
+                "claim %s у канонічному наборі відсутній" % cid)
+    if у_наборі != c.claim:
+        return (ExclusionReason.INVALID_CLAIM_LINEAGE,
+                "claim_id %s у наборі розвʼязується в ІНШИЙ claim" % cid)
+
+    біди = list(CC.validate_claim_lineage(c.claim, покажчик_claims))
+    # «Родовід батька розвʼязується» — батьки експозиції теж перевіряються,
+    # інакше ефект стояв би на експозиції зі зламаним власним родоводом.
+    for pid in c.claim.exposure_claim_ids:
+        p = покажчик_claims.get(pid)
+        if p is None:
+            біди.append("експозиції %s у наборі немає" % pid)
+            continue
+        біди.extend(CC.validate_claim_lineage(p, покажчик_claims))
+    if біди:
+        return (ExclusionReason.INVALID_CLAIM_LINEAGE,
+                " | ".join(dict.fromkeys(біди))[:400])
+    return (None, "")
+
+
+def book_force(force: ForceEnvelope, candidates, overlaps=(), *,
+               claim_index, valuation_authority,
                unattributed_carrier_id="loss.unattributed",
                attribution_prefix="attr") -> ForceLedger:
     """Побудувати леджер однієї сили з претензій.
+
+    `claim_index` і `valuation_authority` — **обовʼязкові й іменовані**.
+    Це не стиль, а межа: обидва закривають дефекти, через які леджер
+    бронював гроші, нічого не довівши.
+
+      * `claim_index` — справжній набір канонічних claims. Родовід
+        доводиться проти нього, а не з самої претензії: непорожній
+        `exposure_claim_ids` доказом не є (R1-A);
+      * `valuation_authority` — підстава оцінювання **КОНВЕРТА**. Перша
+        претензія підставою більше не є (R1-B).
 
     Порядок кроків — рівно передумови D01 §7, і жоден не переставлений:
 
       1. придатність доказу по кожному claim (Блок 4 §E4);
       2. власник — придатна Cause (Блок 3 §6);
       3. зерно базове й ключ той самий (Блок 3 §4);
-      4. та сама підстава оцінювання (Блок 3 §24);
-      5. дублі `effect_claim_id` і дублі `Cause × scope` усунені;
-      6. перетини доказово розвʼязані — ІНАКШЕ претензія не бронюється;
-      7. і лише тепер — низхідний cap.
+      4. підстава оцінювання збігається з КОНВЕРТОМ (Блок 3 §24);
+      5. провенанс D01 §12 повний і не суперечить підставі;
+      6. родовід розвʼязується проти справжніх claims (R1-A);
+      7. дублі `effect_claim_id` і дублі `Cause × scope` усунені;
+      8. перетини доказово розвʼязані — ІНАКШЕ претензія не бронюється;
+      9. і лише тепер — низхідний cap.
 
     Нормалізації вгору немає ні на якому кроці. Якщо `Σ raw < envelope`,
     залишок лишається `UNATTRIBUTED` (D01 §6).
+
+    РЕЗУЛЬТАТ НЕ ЗАЛЕЖИТЬ ВІД ПОРЯДКУ ПРЕТЕНЗІЙ. Три місця, де порядок
+    колись важив, закриті: підстава оцінювання тепер приходить із
+    конверта; `attribution_record_id` виводиться з `effect_claim_id`, а не
+    з позиції; дублі виключають **усіх** учасників, а не «всіх, крім
+    першого». Виходи відсортовані, тому леджери з перевернутим входом
+    порівнюються на рівність безпосередньо.
     """
     if not isinstance(force, ForceEnvelope):
         raise LedgerError("book_force вимагає ForceEnvelope")
+    if not isinstance(valuation_authority, ValuationBasis):
+        raise LedgerError(
+            "valuation_authority мусить бути ValuationBasis конверта: "
+            "підстава оцінювання спускається згори, а не знизу (R1-B)")
     candidates = tuple(candidates)
     покажчик = _покажчик_перетинів(overlaps)
-    # Еталон оцінювання беремо ОДИН раз: перша претензія цієї сили задає
-    # підставу, решта з нею зіставляється (Блок 3 §24).
-    еталон_оцінювання = force_valuation(force, candidates)
+    покажчик_claims = _нормалізувати_покажчик(claim_index)
 
     придатні = []
     виключені = []
@@ -602,7 +873,7 @@ def book_force(force: ForceEnvelope, candidates, overlaps=(),
             raw_effect_estimate=c.raw_effect.amount,
             reason=причина, detail=деталь))
 
-    # ── 1–4 · гейти по одній претензії
+    # ── 1–6 · гейти по одній претензії
     for c in candidates:
         if not isinstance(c, CauseBookingCandidate):
             raise LedgerError("претензія не є CauseBookingCandidate")
@@ -648,33 +919,79 @@ def book_force(force: ForceEnvelope, candidates, overlaps=(),
             викинути(c, ExclusionReason.GRAIN_KEY_MISMATCH,
                      "ключ претензії не той, що в сили")
             continue
-        if c.valuation != еталон_оцінювання:
+        # ── 4 · ПІДСТАВА ОЦІНЮВАННЯ ПРИХОДИТЬ ІЗ КОНВЕРТА (R1-B).
+        розбіг = _розбіжність_підстав(c.valuation, valuation_authority)
+        if розбіг:
             викинути(c, ExclusionReason.BASIS_MISMATCH,
-                     "інша підстава оцінювання")
+                     "підстава претензії розходиться з конвертом по %s"
+                     % ", ".join(розбіг))
+            continue
+        # ── 5 · ПРОВЕНАНС D01 §12 (R1-D).
+        причина, деталь = _перевірити_провенанс_грошей(
+            c.claim, valuation_authority)
+        if причина is not None:
+            викинути(c, причина, деталь)
+            continue
+        # ── 6 · РОДОВІД ПРОТИ СПРАВЖНІХ CLAIMS (R1-A).
+        причина, деталь = _перевірити_родовід(c, покажчик_claims)
+        if причина is not None:
+            викинути(c, причина, деталь)
             continue
         придатні.append(c)
 
-    # ── 5 · дублі
-    бачені_claim = {}
-    бачені_scope = {}
-    без_дублів = []
+    # ── 7 · ДУБЛІ · виключається ВСЯ група, не «всі, крім першого»
+    #
+    # ЧОМУ ТАК (ЗМІНЕНО B6.3-R1). Перша редакція лишала першу претензію
+    # групи й виключала решту. Це робило результат залежним від порядку:
+    # на `[локальна 30, перенесена 40]` бронювалось 30, на перевернутому
+    # вході — 40. Але D01 §5 прямо каже: «якщо захищуваного primary немає
+    # — спірні гроші лишаються UNATTRIBUTED. Система показує розбіжність,
+    # а не обирає улюблене число молчки». Леджер обрати primary не може:
+    # це вимагає послідовності арбітражу Блоку 4, тобто методного
+    # рішення. Отже обидві претензії лишаються незаброньованими, а гроші —
+    # неприписаними. Це і правильніше, і не залежить від порядку.
+    за_claim = {}
     for c in придатні:
-        if c.effect_claim_id in бачені_claim:
-            викинути(c, ExclusionReason.DUPLICATE_EFFECT_CLAIM,
-                     "той самий effect_claim_id уже в леджері")
-            continue
-        ключ = (c.cause_canonical_id, c.effect_scope)
-        if ключ in бачені_scope:
-            викинути(c, ExclusionReason.DUPLICATE_SCOPE,
-                     "та сама Cause × effect_scope уже забронована: одна "
-                     "оцінка primary, решта support / validation "
-                     "(Блок 3 §19)")
-            continue
-        бачені_claim[c.effect_claim_id] = c
-        бачені_scope[ключ] = c
-        без_дублів.append(c)
+        за_claim.setdefault(c.effect_claim_id, []).append(c)
+    унікальні = []
+    for cid in sorted(за_claim):
+        група = за_claim[cid]
+        if len(група) > 1:
+            # Той самий claim двічі. Якщо претензії ідентичні, це просто
+            # повтор одного запису — беремо один. Якщо різні (інша сира
+            # сума), обрати нема підстав: виключаються всі.
+            відмінні = {(g.raw_effect.amount, g.valuation, g.grain_key)
+                        for g in група}
+            if len(відмінні) > 1:
+                for g in група:
+                    викинути(g, ExclusionReason.DUPLICATE_EFFECT_CLAIM,
+                             "той самий effect_claim_id несе %d різних "
+                             "претензій — обрати нема підстав (Блок 3 §24)"
+                             % len(відмінні))
+                continue
+        унікальні.append(група[0])
 
-    # ── 6 · перетини. Жодного здогаду про незалежність.
+    за_scope = {}
+    for c in унікальні:
+        за_scope.setdefault((c.cause_canonical_id, c.effect_scope),
+                            []).append(c)
+    без_дублів = []
+    for ключ in sorted(за_scope):
+        група = за_scope[ключ]
+        if len(група) > 1:
+            for g in група:
+                викинути(g, ExclusionReason.DUPLICATE_SCOPE,
+                         "та сама Cause × effect_scope несе %d придатних "
+                         "оцінок (%s). Захищуваного primary леджер обрати "
+                         "не може, тому спірні гроші лишаються "
+                         "UNATTRIBUTED (Блок 3 §19, D01 §5)"
+                         % (len(група),
+                            ", ".join(sorted(g2.effect_claim_id
+                                             for g2 in група))))
+            continue
+        без_дублів.append(група[0])
+
+    # ── 8 · перетини. Жодного здогаду про незалежність.
     заблоковані = {}
     for i, a in enumerate(без_дублів):
         for b in без_дублів[i + 1:]:
@@ -692,7 +1009,7 @@ def book_force(force: ForceEnvelope, candidates, overlaps=(),
             continue
         до_cap.append(c)
 
-    # ── 7 · НИЗХІДНИЙ CAP · D01 §7
+    # ── 9 · НИЗХІДНИЙ CAP · D01 §7
     #
     # У знаменнику стоять ЛИШЕ дійсні, доказово неперетинні оцінки
     # причинного ефекту. Діагностичні й `RULE_ONLY` претензії до нього не
@@ -716,13 +1033,18 @@ def book_force(force: ForceEnvelope, candidates, overlaps=(),
         обрізано = False
 
     bookings = []
-    for n, c in enumerate(до_cap, 1):
+    for c in до_cap:
         booked = c.raw_effect.amount * cap
         bookings.append(Booking(
-            attribution_record_id="%s-%s-%d"
+            # ЗМІНЕНО B6.3-R1 · тожсамість запису виводиться з
+            # `effect_claim_id`, а не з ПОЗИЦІЇ претензії у вході. Раніше
+            # перевернутий вхід давав ті самі гроші під іншими номерами
+            # записів; тепер запис тієї самої атрибуції має ту саму назву
+            # незалежно від порядку.
+            attribution_record_id="%s-%s-%s"
                                   % (attribution_prefix,
                                      force.force_canonical_id.split(".")[-1],
-                                     n),
+                                     c.effect_claim_id),
             envelope_id=force.envelope_id,
             force_canonical_id=force.force_canonical_id,
             owner_cause_id=c.cause_canonical_id,
@@ -741,38 +1063,28 @@ def book_force(force: ForceEnvelope, candidates, overlaps=(),
 
     заброньовано = sum((b.booked_amount for b in bookings),
                        decimal.Decimal(0))
+    # СТАБІЛЬНЕ СОРТУВАННЯ ВИХОДУ (B6.3-R1). Порядок входу на економіку не
+    # впливає, але й у серіалізації він не має лишатись видимим: інакше
+    # два прогони з тими самими грошима давали б різні файли. Сортування
+    # оголошене тут, тому леджери порівнюються на рівність прямо.
     return ForceLedger(
         force_canonical_id=force.force_canonical_id,
         envelope_id=force.envelope_id,
         grain_key=force.grain_key,
         force_amount=force.amount,
-        bookings=tuple(bookings),
-        excluded=tuple(виключені),
+        bookings=tuple(sorted(bookings,
+                              key=lambda b: b.attribution_record_id)),
+        excluded=tuple(sorted(виключені,
+                              key=lambda x: (x.reason, x.effect_claim_id))),
         unattributed_amount=force.amount - заброньовано,
         unattributed_carrier_id=unattributed_carrier_id,
         cap_factor=cap,
         capped_by_envelope=обрізано)
 
 
-def force_valuation(force: ForceEnvelope, candidates) -> Optional[
-        ValuationBasis]:
-    """Підстава оцінювання сили — та сама, що в її претензій.
-
-    Функція існує, щоб «та сама підстава» (Блок 3 §24) перевірялась одним
-    місцем. Якщо претензії несуть РІЗНІ підстави, перша задає еталон, а
-    решта виключаються з причиною `BASIS_MISMATCH` — мовчазного зведення
-    двох валют в одну не буває (правило «дві різні валюти ніколи не
-    складаються»).
-    """
-    for c in candidates:
-        if isinstance(c, CauseBookingCandidate) \
-                and c.force_canonical_id == force.force_canonical_id:
-            return c.valuation
-    return None
-
-
 def book_allocation(envelope: AllocationEnvelope, force_amounts,
-                    candidates_by_force, overlaps_by_force=None,
+                    candidates_by_force, overlaps_by_force=None, *,
+                    claim_index,
                     unattributed_carrier_id="loss.unattributed"
                     ) -> AllocationLedger:
     """Побудувати леджер конверта з кількох сил.
@@ -780,6 +1092,12 @@ def book_allocation(envelope: AllocationEnvelope, force_amounts,
     `force_amounts` — `{force_canonical_id: Decimal}`. Їхня сума мусить
     дорівнювати конверту (Блок 3 §24); леджер цього не «підганяє», а
     падає, якщо не сходиться.
+
+    Підставу оцінювання кожній силі передає **конверт** — саме тут видно,
+    що влада оцінювання спускається згори: `AllocationEnvelope → Force →
+    Booking`, і ніде не піднімається від першої претензії (R1-B). Другого
+    змінного джерела підстави не створюється: силі передається той самий
+    обʼєкт `envelope.valuation`.
     """
     overlaps_by_force = overlaps_by_force or {}
     сили = []
@@ -791,6 +1109,8 @@ def book_allocation(envelope: AllocationEnvelope, force_amounts,
         сили.append(book_force(
             f, candidates_by_force.get(fid, ()),
             overlaps_by_force.get(fid, ()),
+            claim_index=claim_index,
+            valuation_authority=envelope.valuation,
             unattributed_carrier_id=unattributed_carrier_id))
     return AllocationLedger(envelope=envelope, forces=tuple(сили))
 
