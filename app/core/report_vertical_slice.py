@@ -48,7 +48,22 @@ from app.core import canonical_registry as R
 from app.core import evidence_runtime as E
 from app.core import legacy_canonical_adapter as A
 
+def historical_year_window(year) -> E.TemporalValidity:
+    """Часове вікно відомого історичного сезону · §7.
+
+    `NOT_TIME_SENSITIVE` для `поле × культура × рік` було хибним: і врожай,
+    і конверт привʼязані до конкретного сезону. Але дати збирання тут немає,
+    і вигадувати її заборонено. Тому кодується ВІДОМЕ вікно року зі станом
+    `AGE_KNOWN_VALIDITY_UNASSESSED`: вік відомий, придатність не оцінена
+    (Блок 4 A15 — без правила чинності з джерела старість `STALE` не дає).
+    """
+    return E.TemporalValidity(
+        temporal_state=E.TemporalState.AGE_KNOWN_VALIDITY_UNASSESSED,
+        valid_from="%d-01-01" % int(year), valid_to="%d-12-31" % int(year))
+
+
 __all__ = [
+    "historical_year_window", "reconcile_population",
     "FORCE_BRIDGE", "ForceBridgeBlocked",
     "БАЗОВЕ_ЗЕРНО", "СИЛА_ПОГОДА", "СИЛА_ҒРУНТ", "СИЛА_ТЕХНОЛОГІЯ",
     "КОНВЕРТ_НОСІЙ", "ПРИЧИНИ_НЕПРИПИСАНОГО",
@@ -212,6 +227,65 @@ FORCE_BRIDGE = {
 ПРИЧИНИ_НЕПРИПИСАНОГО = frozenset(ПРИЧИНИ_НЕПРИПИСАНОГО_ДОВІДКА)
 
 
+# ══ ЗВЕДЕННЯ НАСЕЛЕННЯ · §2 ═════════════════════════════════════════
+
+ПРИЧИНА_ВИПАДАННЯ_НЕВІДОМА = "ABSENT_FROM_PRODUCER_OUTPUT"
+
+
+def reconcile_population(source_keys, producer_keys, money_ready_keys,
+                         areas, reason_for=None):
+    """Арифметичне зведення трьох населень · §2.
+
+    `source_keys` / `producer_keys` / `money_ready_keys` — множини
+    `(field_id, crop, year)`. `reason_for` — відображення ключа на причину
+    випадання; його подає запускач, бо тільки він бачить внутрішні етапи
+    продюсера (водний баланс, поріг культури). Без нього причина
+    називається `ABSENT_FROM_PRODUCER_OUTPUT`, а не вгадується.
+
+    Повертає зведення, у якому кожне випале поле-рік має культуру, рік,
+    гектари й причину. Тожсамість замикається:
+
+        джерело = money-ready + випало(джерело→продюсер) + випало(→гроші)
+    """
+    s, pr, mr = set(source_keys), set(producer_keys), set(money_ready_keys)
+    випало_продюсер = sorted(s - pr)
+    випало_гроші = sorted(pr - mr)
+    зайве = sorted(pr - s)
+
+    def _га(k):
+        return float(areas.get(k[0]) or 0)
+
+    def _звести(ключі, стадія):
+        по_причині = collections.defaultdict(
+            lambda: {"field_years": 0, "hectare_years": 0.0,
+                     "crops": collections.Counter()})
+        for k in ключі:
+            причина = ((reason_for or {}).get(k)
+                       or ПРИЧИНА_ВИПАДАННЯ_НЕВІДОМА)
+            c = по_причині[причина]
+            c["field_years"] += 1
+            c["hectare_years"] += _га(k)
+            c["crops"][k[1]] += 1
+        return {пр: {"stage": стадія, "field_years": в["field_years"],
+                     "hectare_years": round(в["hectare_years"], 1),
+                     "by_crop": dict(в["crops"])}
+                for пр, в in sorted(по_причині.items())}
+
+    омісії = _звести(випало_продюсер, "source→producer")
+    омісії.update(_звести(випало_гроші, "producer→money_ready"))
+    return {
+        "closes": len(mr) + len(випало_продюсер) + len(випало_гроші) == len(s),
+        "source_field_years": len(s),
+        "money_ready_field_years": len(mr),
+        "omitted_source_to_producer": len(випало_продюсер),
+        "omitted_producer_to_money_ready": len(випало_гроші),
+        "unexpected_in_producer_not_in_source": len(зайве),
+        "omissions": омісії,
+        "omitted_hectare_years_total": round(
+            sum(_га(k) for k in випало_продюсер + випало_гроші), 1),
+    }
+
+
 # ══ ВІДБИТОК ВХОДІВ · §15 ════════════════════════════════════════════
 
 def fingerprint(paths) -> Dict[str, str]:
@@ -266,7 +340,8 @@ def valuation_from_prices(prices, crop: str, currency="UAH",
 
 # ══ БАЗОВІ РЯДКИ · §4, §5 ════════════════════════════════════════════
 
-def base_rows_from_producer(producer, areas, yields, completed_years):
+def base_rows_from_producer(producer, areas, yields, completed_years,
+                            field_types):
     """Рядки `FIELD × CROP × YEAR` із виходу `розклад_полів`.
 
     Конверт береться ГОТОВИМ числом із `сезони[*]["досяжний"]` — це
@@ -298,7 +373,10 @@ def base_rows_from_producer(producer, areas, yields, completed_years):
             конверт_га = с.get("досяжний")
             рядок = {
                 "field_id": поле, "crop": культура, "year": рік,
-                "field_type": (з.get("контекст") or {}).get("тип"),
+                # §6 · тип поля — із ТОГО САМОГО мапу, що пішов у
+                # `розклад_полів`, а не з показового підпису `контекст`:
+                # `контекст` заповнений лише для полів з одним сезоном.
+                "field_type": field_types.get(поле),
                 "area_ha": None if площа is None else D(str(площа)),
                 "actual_yield_c_ha": (yields or {}).get(ключ),
                 "envelope_uah_ha": (None if конверт_га is None
@@ -343,8 +421,7 @@ def yield_claim(row, method, run) -> CC.CanonicalClaim:
         strength_basis="облік господарства · залікова вага",
         conflict_state=E.ConflictState.NO_CONFLICT,
         approval_state=E.ApprovalState.OWNER_APPROVED,
-        temporal=E.TemporalValidity(
-            temporal_state=E.TemporalState.NOT_TIME_SENSITIVE),
+        temporal=historical_year_window(row["year"]),
         method=method, run=run,
         limit="факт урожаю; сам собою ні розриву, ні причини не встановлює")
 
@@ -379,8 +456,7 @@ def envelope_claim(row, valuation, method, run,
                        % (row["reference_source"], row["reference_cohort"]),
         conflict_state=E.ConflictState.NO_CONFLICT,
         approval_state=E.ApprovalState.PROVISIONAL,
-        temporal=E.TemporalValidity(
-            temporal_state=E.TemporalState.NOT_TIME_SENSITIVE),
+        temporal=historical_year_window(row["year"]),
         coverage=None, method=method, run=run,
         input_claim_ids=батьки, exposure_claim_ids=(),
         limit="конверт — межа розподілу, не причинна втрата; старий повний "
@@ -502,7 +578,8 @@ def aggregate(rows):
 def build_payload(*, producer, prices, areas, yields=None,
                   legacy_mechanisms=(), method, run, input_fingerprint,
                   producer_reported_field_years=None,
-                  completed_years,
+                  completed_years, field_types,
+                  source_population=None, population_reconciliation=None,
                   force_bridge=FORCE_BRIDGE):
     """Повний канонічний payload. Нічого не пише на диск.
 
@@ -512,7 +589,7 @@ def build_payload(*, producer, prices, areas, yields=None,
     і це дійсний стан, не збій (D01 §13).
     """
     рядки, відкинуті = base_rows_from_producer(
-        producer, areas, yields, completed_years)
+        producer, areas, yields, completed_years, field_types)
 
     базові, виключення = [], []
     claims = []
@@ -543,6 +620,18 @@ def build_payload(*, producer, prices, areas, yields=None,
         if р["envelope_uah_ha"] is None:
             бракує.append("MISSING_ENVELOPE")
             покриття["rows_missing_envelope"] += 1
+        # §6 · КОНВЕРТ ЗАЛЕЖИТЬ ВІД ТИПУ ПОЛЯ, тому рядок без відомого
+        # типу або без провенансу еталона канонічно НЕ аудитований і
+        # money-ready лишатися не має права.
+        if not р.get("field_type"):
+            бракує.append("MISSING_FIELD_TYPE")
+            покриття["rows_missing_field_type"] += 1
+        if not р.get("reference_source"):
+            бракує.append("MISSING_REFERENCE_SOURCE")
+            покриття["rows_missing_reference_source"] += 1
+        if р.get("reference_cohort") is None:
+            бракує.append("MISSING_REFERENCE_COHORT")
+            покриття["rows_missing_reference_cohort"] += 1
         if р["actual_yield_c_ha"] is None:
             # Конверт похідний від урожаю; без батька claim не будується
             # (B6.2, E5-13). Нуль замість урожаю не підставляється.
@@ -667,6 +756,51 @@ def build_payload(*, producer, prices, areas, yields=None,
             покриття["eligible_hectare_years"] / len(_роки_у_рядках), 1)
         покриття["years_in_money_ready_rows"] = len(_роки_у_рядках)
 
+    # ══ §4 · НАСЕЛЕННЯ Й ПОКРИТТЯ · ТРИ РІВНІ, ЗВЕДЕНІ АРИФМЕТИЧНО ═══
+    def _нас(рядки_):
+        return {
+            "field_years": len(рядки_),
+            "fields": len({r[0] for r in рядки_}),
+            "crops": len({r[1] for r in рядки_}),
+            "hectare_years": round(sum(
+                float(areas.get(r[0]) or 0) for r in рядки_), 1),
+        }
+
+    _гр = [(р["field_id"], р["crop"], р["year"]) for р in базові]
+    _мр = [(р["field_id"], р["crop"], р["year"]) for р in базові
+           if р.get("money_ready")]
+    населення = {
+        "producer": _нас(_гр),
+        "money_ready": _нас(_мр),
+    }
+    if source_population is not None:
+        населення["source"] = dict(source_population)
+    for рівень, дані in населення.items():
+        for к, в in дані.items():
+            покриття["%s_%s" % (рівень, к)] = в
+
+    # Відсотки — від ДЖЕРЕЛА, якщо воно подане; інакше від продюсера, і
+    # це сказано полем `coverage_base`.
+    база_покриття = населення.get("source") or населення["producer"]
+    покриття["coverage_base"] = ("source_completed_history"
+                                 if "source" in населення
+                                 else "producer_output")
+    покриття["coverage_field_year_pct"] = (
+        round(100.0 * населення["money_ready"]["field_years"]
+              / база_покриття["field_years"], 1)
+        if база_покриття["field_years"] else None)
+    покриття["coverage_hectare_year_pct"] = (
+        round(100.0 * населення["money_ready"]["hectare_years"]
+              / база_покриття["hectare_years"], 1)
+        if база_покриття["hectare_years"] else None)
+
+    # §4 · покриті гектари НА РІК — це НЕ площа господарства. Прибрана
+    # площа господарства тут не рахується й так не зветься.
+    покриття["covered_ha_per_year"] = покриття.get("eligible_area_ha_per_year")
+    покриття["covered_ha_per_year_is_not"] = (
+        "прибрана площа господарства за рік · це лише покрита частина")
+    покриття.pop("eligible_area_ha_per_year", None)
+
     причини = collections.Counter(в["reason"] for в in виключення)
     причини.update(діаг_підсумок)
     неприписані_причини = []
@@ -690,6 +824,26 @@ def build_payload(*, producer, prices, areas, yields=None,
                                 "TRANSFERRED_EXTERNAL_CANDIDATE, не активована",
         },
         "coverage": dict(покриття),
+        "population_reconciliation": population_reconciliation,
+        # ══ §5 · ЗАГОЛОВНЕ ЧИСЛО НЕСЕ МЕЖУ СВОГО НАСЕЛЕННЯ ════════════
+        "headline": {
+            "canonical_envelope_uah": str(sum(
+                (р["envelope_uah"] for р in базові if р.get("money_ready")),
+                D(0))),
+            "coverage_limited": bool(
+                (покриття.get("coverage_field_year_pct") or 0) < 100.0),
+            "means": ("канонічний конверт НА ПОКРИТОМУ НАСЕЛЕННІ"
+                      if (покриття.get("coverage_field_year_pct") or 0) < 100.0
+                      else "канонічний конверт на всьому авторизованому "
+                           "населенні"),
+            "must_not_be_read_as": "загальна втрата господарства",
+            "extrapolation": "НЕ робиться: непокриті рядки не домножуються "
+                            "й не оцінюються за покритими",
+            "coverage_field_year_pct":
+                покриття.get("coverage_field_year_pct"),
+            "coverage_hectare_year_pct":
+                покриття.get("coverage_hectare_year_pct"),
+        },
         "base_rows": [_серіалізувати(р) for р in базові],
         "force_model": dict(
             force_bridge,
