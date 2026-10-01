@@ -57,6 +57,16 @@
   --ff-рамка: 1px solid var(--ff-border);
 }
 
+/* ═══════════════════════════════════════════════════════════════════════
+   02 · Типи полів — шапка всередині власницької рами. Решта полотна
+   екрана живе одним блоком у кінці файла; тут лише те, що мусить стояти
+   до загальних правил. Селектори навмисно звужені до .екран-02: цей
+   контракт не має перефарбовувати 00, 01 чи пізніші екрани. */
+body.власницька-рама .екран-02{overflow:auto}
+body.власницька-рама .екран-02 .заголовок{position:relative;min-height:74px;padding:3px 4px;isolation:isolate}
+body.власницька-рама .екран-02 .заголовок::after{content:"";position:absolute;z-index:-1;right:0;top:-18px;width:46%;height:92px;opacity:.55;pointer-events:none;background:repeating-linear-gradient(158deg,transparent 0 12px,rgba(116,151,87,.18) 13px 14px,transparent 15px 27px),linear-gradient(90deg,transparent,rgba(219,234,202,.75));mask-image:linear-gradient(90deg,transparent,#000 34%,#000 85%,transparent)}
+body.власницька-рама .екран-02 .заголовок h1{font-size:33px;color:#142D22}body.власницька-рама .екран-02 .заголовок .теза{font-size:15px;color:#52665A}body.власницька-рама .екран-02 .заголовок .номер{width:57px;height:57px;font-size:20px}
+
 *{box-sizing:border-box}
 html,body{height:100%}
 body.звіт{
@@ -5204,6 +5214,173 @@ body.власницька-рама .е01-низ-аналіз .рік .право
 body.власницька-рама .е01-низ-аналіз .рік .мітка{grid-column:2;margin-top:0;font-size:8px}
 body.власницька-рама .е01-низ-аналіз .факт{font-size:10px;padding:7px 8px}.е01-низ-аналіз .ремарка{font-size:9px}
 body.власницька-рама .е01-висновок{margin-top:0}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   02 · Типи полів — контрактне полотно.  Верхня і нижня частини
+   затвердженого макета є одним scrollable screen; внутрішніх скролів немає. */
+.екран-02{gap:10px;padding:15px 20px 18px;overflow:auto;background:
+  radial-gradient(ellipse 32% 44% at 72% 0%,rgba(214,231,197,.72),transparent 70%),
+  linear-gradient(164deg,#F7FAF0 0%,#FBFCF8 22%,#F7FAF4 100%)}
+.екран-02 .заголовок{min-height:66px;align-items:center;position:relative}
+.екран-02 .заголовок .номер{width:54px;height:54px;display:grid;place-items:center;padding:0;
+  border-radius:8px;font-size:19px;background:linear-gradient(135deg,#3C7040,#234C2B)}
+.екран-02 .заголовок h1{font-size:31px;letter-spacing:-.035em;color:#142D22}
+.екран-02 .заголовок .теза{font-size:15px;color:#526357;max-width:850px}
+.е02-наступний{display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  min-width:164px;padding:10px 14px;border:1px solid #E7D6B8;border-radius:8px;
+  background:#FFF8EB;color:#9A5C12;font:600 12px var(--ff-шрифт);cursor:pointer}
+.е02-наступний b{font-size:13px}.е02-наступний:hover{border-color:#B9822D}
+.е02-контекст{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:7px;
+  border:var(--ff-рамка);border-radius:9px;background:rgba(255,255,255,.7)}
+.е02-контекст article{display:grid;grid-template-columns:64px 1fr;gap:11px;min-height:80px;
+  padding:12px 14px;border-radius:7px;align-items:center}
+.е02-контекст article i{display:grid;place-items:center;width:50px;height:50px;border-radius:12px;
+  background:rgba(255,255,255,.7);font-style:normal;font-size:30px}
+.е02-контекст article b{display:block;margin-bottom:3px;font-size:16px}
+.е02-контекст article span{display:block;font-size:11.5px;line-height:1.35;color:#53645A}
+.е02-контекст .погода{background:#F0F7FE;color:#165C99}.е02-контекст .технологія{background:#FFF7ED;color:#A85E10}.е02-контекст .ґрунт{background:#F1F8EF;color:#286426}
+.е02-макет{display:flex;flex-direction:column;gap:10px}
+.е02-охоплення{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.е02-охоплення span{display:flex;align-items:center;gap:8px;padding:9px 13px;background:#fff;
+  border:var(--ff-рамка);border-radius:7px;color:#506152;font-size:12px}
+.е02-охоплення i{font-style:normal;color:#286426;font-size:19px}.е02-охоплення b{font:700 14px var(--ff-числа);color:#1F5530}.е02-охоплення em{font-style:normal;color:#718071;font-size:10.5px}
+.е02-верх{display:grid;grid-template-columns:minmax(330px,0.92fr) minmax(430px,1.15fr);background:#fff;border:var(--ff-рамка);border-radius:9px;overflow:hidden}
+.е02-типи-блок,.е02-роки-блок{padding:12px 13px}.е02-роки-блок{border-left:1px solid var(--ff-border)}
+.е02-верх header,.е02-блок>header{display:flex;align-items:baseline;gap:11px;margin-bottom:8px}
+.е02-верх h2,.е02-блок h2{margin:0;font-size:16px;letter-spacing:-.02em;color:#172D20}.е02-верх p,.е02-блок>header p{margin:0;font-size:11px;color:#66766B}
+.е02-типи-сітка{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.е02-тип{position:relative;display:grid;grid-template-columns:48px 1fr;gap:8px;min-height:98px;padding:12px 13px;color:#fff;border-radius:4px;overflow:hidden;background:#286E35}
+.е02-тип::after{content:"";position:absolute;inset:0;opacity:.24;background:repeating-linear-gradient(135deg,transparent 0 9px,rgba(255,255,255,.4) 10px 13px,transparent 14px 24px);pointer-events:none}.е02-тип:not(.штрих)::after{display:none}
+.е02-тип.низ{background:#C9432F}.е02-тип i{position:relative;z-index:1;display:grid;place-items:center;font-style:normal;font-size:31px}.е02-тип div{position:relative;z-index:1}.е02-тип b,.е02-тип strong,.е02-тип span,.е02-тип small{display:block}.е02-тип b{font-size:13px}.е02-тип strong{margin:2px 0;font:700 23px/1 var(--ff-числа)}.е02-тип span{font:11px var(--ff-числа)}.е02-тип small{margin-top:7px;font-size:10px;line-height:1.2}
+.е02-роки-блок .графік-роки{height:225px;max-height:none}.е02-роки-блок .вісь-дрібне{display:none}
+.е02-блок{padding:12px 13px;border:var(--ff-рамка);border-radius:9px;background:#fff}.е02-блок>header>span{margin-left:auto;padding:4px 8px;background:#EDF5E8;color:#43613E;border-radius:5px;font-size:10px;white-space:nowrap}
+.е02-матриця{width:100%;border-collapse:separate;border-spacing:2px;table-layout:fixed;font-size:11px}.е02-матриця th,.е02-матриця td{border-radius:3px;text-align:center;padding:6px 3px;background:#F7F9F5}.е02-матриця thead .групи th{background:transparent;border-bottom:1px solid #DCE6D7;color:#324A37;font-size:11px}.е02-матриця thead tr:last-child th{font-size:9px;line-height:1.15;color:#53645A}.е02-матриця th:first-child{text-align:left;width:135px}.е02-матриця tbody th{font-size:11px;color:#354938}.е02-матриця tbody th i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:#2D792E}.е02-матриця tbody th i.черв{background:#D24036}.е02-матриця tbody th i.штрих{background:repeating-linear-gradient(45deg,#4E9A3D,#4E9A3D 2px,#fff 2px,#fff 4px)}.е02-матриця td.сигнал{font:700 13px var(--ff-числа);background:#EEF5EA;color:#2B562B}.е02-матриця td.сигнал:nth-child(3n){background:#FFF2D9;color:#835E16}.е02-матриця td.сигнал small{font-size:9px;color:#728073}.е02-матриця td.порожня{color:#A9B0A5}
+.е02-рекомендації{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.е02-рекомендації article{min-height:122px;padding:12px 13px;border:1px solid #D7E5D1;border-radius:6px;background:#F6FBF3}.е02-рекомендації article.черв{border-color:#F0D8D3;background:#FFF8F7}.е02-рекомендації h3{margin:0 0 9px;font-size:13px;color:#24572B}.е02-рекомендації .черв h3{color:#A92E26}.е02-рекомендації p,.е02-рекомендації li{margin:0;font-size:11px;line-height:1.45;color:#526257}.е02-рекомендації ul{margin:0;padding-left:16px}.е02-рекомендації li+li{margin-top:6px}.е02-рекомендації.нижні article{min-height:135px}
+.е02-продовження{display:flex;justify-content:center;align-items:center;gap:12px;color:#5A6E60;font-size:11px}.е02-продовження::before,.е02-продовження::after{content:"";height:1px;flex:1;background:#CBD8C6}.е02-продовження i{display:grid;place-items:center;width:38px;height:38px;border:1px solid #D4DED0;border-radius:50%;background:#fff;font-size:19px;font-style:normal;color:#355A31}
+.е02-характеристики{width:100%;border-collapse:separate;border-spacing:2px;font-size:11px}.е02-характеристики th,.е02-характеристики td{padding:6px 9px;text-align:center;background:#F7F9F6;border-radius:3px}.е02-характеристики thead th{font-size:12px;color:#24572B;background:#F0F7EC}.е02-характеристики thead th.черв{color:#AD3027;background:#FFF1F0}.е02-характеристики thead th:first-child{text-align:left;background:#fff;color:#283B2D;width:19%}.е02-характеристики th small{display:block;margin-top:2px;font-weight:400;color:#607166}.е02-характеристики tbody th{text-align:left;color:#4B5D50}.е02-характеристики td{font:600 11px var(--ff-числа);color:#304D38}
+.е02-фактори{display:grid;grid-template-columns:1fr 1fr;gap:12px}.е02-структура,.е02-оцінка{padding:11px;border:1px solid #E0E6DB;border-radius:6px;background:#FCFDFB}.е02-фактори h3{margin:0 0 10px;font-size:13px}.е02-смуга{display:grid;grid-template-columns:145px 1fr;gap:8px;align-items:center;margin:8px 0}.е02-смуга>b{font-size:11px}.е02-смуга>div{display:flex;height:23px;overflow:hidden;border-radius:3px;background:#EEF1EC}.е02-смуга i{display:grid;place-items:center;font:700 11px var(--ff-числа);font-style:normal;color:#fff}.е02-смуга i.погода,.е02-структура p i.погода{background:#4380B7}.е02-смуга i.ґрунт,.е02-структура p i.ґрунт{background:#B48A30}.е02-смуга i.технологія,.е02-структура p i.технологія{background:#3B7B42}.е02-структура p{margin:13px 0 0;font-size:11px;color:#66766B}.е02-структура p i{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 4px 0 12px}.е02-оцінка table{width:100%;border-collapse:separate;border-spacing:2px;font-size:11px}.е02-оцінка th,.е02-оцінка td{padding:6px;text-align:center;background:#F4F7F2;border-radius:3px}.е02-оцінка th:first-child{text-align:left}.е02-оцінка td{font:700 12px var(--ff-числа);color:#9BA69B}.е02-оцінка small{display:block;margin-top:8px;font-size:10px;color:#7A867B}
+.е02-смуга i.очікує{background:repeating-linear-gradient(45deg,#E6ECE1,#E6ECE1 6px,#F5F8F2 6px,#F5F8F2 12px);color:#6E7E70;font-size:10px}
+/* Господарська смуга сил і підписи під нею. Кольори ті самі, що в легенді
+   сил на 03: одна сила — один колір на весь звіт, інакше читач звіряє
+   кольори замість того, щоб читати числа. */
+.е02-смуга.господарська{grid-template-columns:1fr;display:flex;height:26px;margin:4px 0 8px;
+  border-radius:4px;overflow:hidden}
+.е02-смуга.господарська i{display:grid;place-items:center;font-style:normal;
+  font:700 11px var(--ff-числа);color:#fff}
+.е02-смуга.господарська i.погода{background:#4E82AE}
+.е02-смуга.господарська i.ґрунт{background:#9C7628}
+.е02-смуга.господарська i.технологія{background:#355A31}
+.е02-знаменник{margin:0 0 9px;font-size:10.5px;color:#6E7E70}
+.е02-крайні{display:grid;grid-template-columns:118px 1fr;gap:8px;align-items:baseline;
+  padding:5px 0;border-top:1px dotted #E2E8DC;font-size:11px}
+.е02-крайні b{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#2C3F31}
+.е02-крайні b i{width:9px;height:9px;border-radius:2px;font-style:normal}
+.е02-крайні b i.погода{background:#4E82AE}
+.е02-крайні b i.ґрунт{background:#9C7628}
+.е02-крайні b i.технологія{background:#355A31}
+.е02-крайні span{color:#63736A}
+/* Межа читання блока — не виноска дрібним унизу, а рядок на місці: саме
+   через неї блок не читається як розклад по типах. */
+.е02-межа{margin:9px 0 0;padding-top:8px;border-top:1px solid #EAEFE6;
+  font-size:10.5px;line-height:1.45;color:#66766B}
+/* «Очікує конвеєр» — не прочерк. Прочерк означає «перевірили, немає»,
+   а тут не рахували взагалі, і клітинка мусить це сказати. */
+.е02-чекає{display:inline-block;padding:1px 7px;border-radius:9px;
+  background:#F1F3EE;color:#8A978D;font-size:10px;white-space:nowrap}
+.е02-оцінка td .е02-чекає{background:none;padding:0;color:#AAB4AC;font-size:12px}
+
+/* ── 02 · дискретна шкала матриці ──────────────────────────────────────
+   Чотири смуги, і кожна має слово в легенді під таблицею. Напрямок один
+   на всі стовпці: ознака — це проблема, тому менше її — зеленіше. */
+.е02-кл{border-radius:3px;text-align:center;padding:5px 4px;font:600 11px var(--ff-числа);
+  line-height:1.15;vertical-align:middle}
+.е02-кл small{display:block;font-weight:400;font-size:9px;opacity:.72}
+.е02-кл.немає{background:#EDF4E8;color:#4A6B45}
+.е02-кл.низька{background:#DCEBD2;color:#3B5F35}
+.е02-кл.середня{background:#FBE8C8;color:#8A5A14}
+.е02-кл.висока{background:#F6D2C8;color:#9A3721}
+.е02-кл.не-міряно{background:#F6F7F4;color:#B2BAB2;font-weight:400}
+.е02-ключ{display:flex;flex-wrap:wrap;gap:4px 14px;margin:9px 0 0;font-size:10.5px;color:#66766B}
+.е02-ключ span{display:flex;align-items:center;gap:6px}
+.е02-ключ i{width:13px;height:13px;border-radius:3px;padding:0;display:inline-block}
+.е02-ключ.смуги{padding-top:8px;border-top:1px solid #EAEFE6}
+
+/* ── 02 · легенда динаміки: стабільність і тенденція ───────────────── */
+.е02-роки-тіло{display:grid;grid-template-columns:minmax(0,1fr) 196px;gap:10px;align-items:start}
+.е02-роки-графік{min-width:0}
+.е02-легенда{border-left:1px solid #EAEFE6;padding-left:10px}
+.е02-легенда-шапка{display:grid;grid-template-columns:1fr 62px 58px;gap:5px;
+  padding-bottom:4px;border-bottom:1px solid #EAEFE6;font-size:9px;
+  text-transform:uppercase;letter-spacing:.05em;color:#90999180}
+.е02-легенда-шапка span:nth-child(n+2){text-align:center}
+.е02-легенда-ряд{display:grid;grid-template-columns:1fr 62px 58px;gap:5px;
+  align-items:center;padding:6px 0;border-bottom:1px dotted #EDF1E9}
+.е02-легенда-ряд b{display:flex;align-items:center;gap:6px;font-size:10.5px;
+  font-weight:600;color:#2C3F31;line-height:1.2}
+.е02-легенда-ряд b i{flex:none;width:11px;height:11px;border-radius:3px}
+.е02-стійкість{display:block;text-align:center}
+.е02-стійкість u{display:block;height:5px;border-radius:3px;background:#5E8A44;
+  margin:0 auto 2px;max-width:100%}
+.е02-стійкість em,.е02-тенденція em{display:block;font-style:normal;font-size:8.5px;
+  color:#8A938B;line-height:1.2}
+.е02-тенденція{text-align:center;font:700 11px var(--ff-числа)}
+.е02-тенденція.вгору{color:#3C7040}
+.е02-тенденція.вниз{color:#B3462F}
+.е02-тенденція.рівно{color:#8A938B}
+.е02-легенда-межа{margin:7px 0 0;font-size:9px;line-height:1.35;color:#8A938B}
+
+/* ── 02 · тиск сил по типах ────────────────────────────────────────── */
+.е02-тиск{width:100%;border-collapse:separate;border-spacing:2px;font-size:11px}
+.е02-тиск thead th{padding:6px 8px;background:#F4F7F1;border-radius:3px;
+  font-size:10.5px;font-weight:600;color:#4A5A4E}
+.е02-тиск tbody th{text-align:left;padding:6px 9px;background:#FAFBF8;border-radius:3px;
+  font-size:11px;font-weight:600;color:#2C3F31}
+.е02-тиск tbody th i{display:inline-block;width:11px;height:11px;border-radius:3px;
+  margin-right:7px;vertical-align:-1px}
+.е02-тиск .е02-кл b{font-size:12.5px}
+
+/* ── 02 · комплексна оцінка · ДЕМО ─────────────────────────────────────
+   Власне тло і мітка: числа в цьому блоці метод не рахує, і жодне з них
+   не має поїхати у звіт клієнта як вимір. */
+.е02-демо{background:
+  repeating-linear-gradient(135deg,transparent 0 16px,rgba(154,92,18,.035) 16px 32px),#fff;
+  border-color:#E8DCC2}
+.е02-мітка-демо{margin-left:auto;padding:3px 9px;border-radius:9px;
+  background:#F6E7C9;color:#8A5A14;font:700 9.5px var(--ff-шрифт);
+  text-transform:uppercase;letter-spacing:.06em}
+.е02-комплекс{display:grid;grid-template-columns:1fr 1.05fr;gap:12px;margin-top:4px}
+.е02-комплекс>div{padding:11px 12px;border:1px solid #E6EDE0;border-radius:6px;background:#FCFDFB}
+.е02-комплекс h3{margin:0;font-size:12.5px;color:#22412C}
+.е02-підзаголовок{margin:1px 0 9px;font-size:10px;color:#7B857D}
+.е02-стек{display:flex;height:22px;border-radius:4px;overflow:hidden}
+.е02-стек i{display:grid;place-items:center;font-style:normal;
+  font:700 10px var(--ff-числа);color:#fff}
+.е02-стек i.погода{background:#4E82AE}
+.е02-стек i.ґрунт{background:#9C7628}
+.е02-стек i.технологія{background:#355A31}
+.е02-ключ i.погода{background:#4E82AE}
+.е02-ключ i.ґрунт{background:#9C7628}
+.е02-ключ i.технологія{background:#355A31}
+.е02-комплекс .е02-смуга{display:grid;grid-template-columns:150px 1fr;gap:8px;
+  align-items:center;margin:0 0 6px}
+.е02-комплекс .е02-смуга b{display:flex;align-items:center;gap:6px;font-size:11px;
+  font-weight:600;color:#2C3F31}
+.е02-комплекс .е02-смуга b i{flex:none;width:11px;height:11px;border-radius:3px}
+.е02-оцінка table{width:100%;border-collapse:separate;border-spacing:2px;font-size:11px}
+.е02-оцінка thead th{padding:5px 6px;background:#F4F7F1;border-radius:3px;
+  font-size:10px;font-weight:600;color:#4A5A4E;line-height:1.2}
+.е02-оцінка tbody th{text-align:left;padding:5px 8px;background:#FAFBF8;border-radius:3px;
+  font-size:10.5px;font-weight:600;color:#2C3F31;white-space:nowrap}
+.е02-оцінка tbody th i{display:inline-block;width:10px;height:10px;border-radius:3px;
+  margin-right:6px;vertical-align:-1px}
+.е02-оцінка .е02-кл{font-size:12.5px}
+.е02-внесок{text-align:center;padding:5px;border-radius:3px;background:#EDF4E8;
+  font:700 11.5px var(--ff-числа);color:#3B5F35}
+@media(max-width:1100px){.е02-комплекс{grid-template-columns:1fr}
+  .е02-роки-тіло{grid-template-columns:1fr}
+  .е02-легенда{border-left:0;border-top:1px solid #EAEFE6;padding:9px 0 0}}
+.е02-висновок{display:grid;grid-template-columns:180px 1fr auto;gap:12px;align-items:center;padding:10px 13px;border:var(--ff-рамка);border-radius:7px;background:#fff}.е02-висновок b{font-size:14px}.е02-висновок span{font-size:11px;color:#65756A}.е02-висновок button{border:0;border-radius:5px;padding:10px 14px;background:#2E632E;color:#fff;font:700 12px var(--ff-шрифт);cursor:pointer}
+@media(max-width:1100px){.е02-верх,.е02-фактори{grid-template-columns:1fr}.е02-роки-блок{border-left:0;border-top:1px solid var(--ff-border)}.е02-рекомендації{grid-template-columns:1fr 1fr}.е02-контекст{grid-template-columns:1fr}.е02-охоплення{grid-template-columns:1fr}}
 
 /* У Chrome на цьому комп'ютері сторінка віддається у широкому CSS-полотні
    (3072 px при фізичних 1876 px). Без цього коригування весь report UI
