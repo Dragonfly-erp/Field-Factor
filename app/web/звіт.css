@@ -4834,3 +4834,403 @@ color:var(--текст-тихо);font-size:11px}
 /* Прочерк у стовпці «даних НЕМАЄ» читався як «даних немає». Для рядка з
    повним покриттям пишемо словом, інакше перший рядок екрана бреше. */
 .рез00-пк-жодного{color:var(--текст-тихо);font-weight:400}
+
+/* ── OWNER-APPROVED · 00 + 01 · 01.10.2026 ────────────────────────────
+   Два перші екрани використовують одну сімʼю карток і один ритм. Тут
+   тільки presentation: числа як і раніше приходять із report payload. */
+.покриття.приховано{display:none}
+
+/* 00 · Резюме власника */
+.е00-власника{grid-template-columns:1fr;grid-auto-rows:min-content;gap:12px;
+  overflow:visible}
+.е00-дані,.е00-моделі{background:var(--ff-surface);border:var(--ff-рамка);
+  border-radius:var(--ff-радіус);padding:14px 16px}
+.е00-дані>header{display:flex;align-items:baseline;gap:14px;margin-bottom:10px}
+.е00-дані h2,.е00-моделі>h2{margin:0;font-size:17px;line-height:1.2;font-weight:700}
+.е00-дані>header p{margin:0;font-size:11.5px;color:var(--ff-text-muted)}
+.е00-дані-сітка{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.е00-дані-сітка article{min-width:0}
+.е00-дані-сітка article{border:var(--ff-рамка);border-radius:var(--ff-радіус-дрібний);
+  padding:10px 11px;display:grid;grid-template-columns:38px 1fr;gap:9px;
+  align-items:start;background:linear-gradient(135deg,var(--ff-surface),var(--ff-bg))}
+.е00-дані-ік,.е00-headline-ік{display:flex;align-items:center;justify-content:center;
+  width:38px;height:38px;border-radius:9px;background:var(--ff-forest-soft);
+  color:var(--ff-forest);font-family:var(--ff-числа);font-size:22px;font-weight:700}
+.е00-дані-сітка h3{margin:0 0 5px;font-size:11.5px;line-height:1.25}
+.е00-дані-сітка b{display:block;font-family:var(--ff-числа);font-size:14px;
+  line-height:1.2;white-space:normal}
+.е00-дані-сітка p{margin:3px 0 0;font-size:9.5px;line-height:1.3;color:var(--ff-text-muted)}
+
+.е00-headline{display:grid;grid-template-columns:minmax(410px,1.45fr) minmax(240px,.78fr)
+  minmax(270px,.9fr);border:1px solid rgba(196,43,24,.32);border-radius:var(--ff-радіус);
+  background:linear-gradient(105deg,#FFF0EA 0%,#FFF8F4 56%,var(--ff-surface) 100%);
+  overflow:hidden}
+.е00-headline>div{padding:19px 20px;min-width:0}
+.е00-headline>div+div{border-left:1px solid rgba(196,43,24,.22)}
+.е00-headline-головне{display:flex;align-items:center;gap:17px}
+.е00-headline-головне .е00-headline-ік{width:58px;height:58px;flex:none;
+  background:#F7D9D3;color:var(--ff-red);font-size:30px}
+.е00-headline h2{margin:0 0 6px;font-size:13px;color:#8D211B;line-height:1.3}
+.е00-headline-головне strong{display:block;font-family:var(--ff-числа);
+  font-size:46px;line-height:1;letter-spacing:-.045em;color:#991B1B}
+.е00-headline-покриття{display:flex;flex-direction:column;justify-content:center;gap:5px}
+.е00-headline-покриття b{font-family:var(--ff-числа);font-size:19px;color:var(--ff-forest)}
+.е00-headline-покриття span{font-family:var(--ff-числа);font-size:13px;
+  color:var(--ff-text-muted)}
+.е00-headline-покриття small{font-size:10.5px;
+  color:var(--ff-text-muted)}
+.е00-headline-доказ{display:flex;flex-direction:column;justify-content:center;gap:6px}
+.е00-headline-доказ>b{font-size:12px;color:#8D211B}
+.е00-headline-доказ strong{font-family:var(--ff-числа);font-size:17px}
+.е00-headline-доказ p{margin:3px 0 0;font-size:10.5px;line-height:1.4;color:var(--ff-text-muted)}
+.е00-залежність{grid-column:1/-1;margin:0;padding:6px 14px;background:#FFF0D8;
+  border-top:1px dashed var(--ff-bronze);font-size:10.5px;color:#7A5C1E}
+.е00-headline.немає-канону .е00-headline-головне strong,
+.е00-headline.немає-канону .е00-headline-покриття b,
+.е00-headline.немає-канону .е00-headline-доказ strong{color:var(--ff-text-muted)}
+
+.е00-моделі-шапка{display:flex;align-items:end;justify-content:space-between;gap:16px;
+  margin:0 0 11px;padding-left:2px}
+.е00-моделі h2{margin:0;font-size:18px;line-height:1.2;font-weight:700}
+.е00-моделі-шапка p{margin:3px 0 0;font-size:11px;color:var(--ff-text-muted)}
+.е00-моделі-сітка{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.е00-модель{padding:14px 15px;border-radius:var(--ff-радіус-дрібний);
+  border:1px solid var(--ff-border);min-width:0}
+.е00-модель.погода{background:#F2F7FC;border-color:#C8DDEC;color:#18557E}
+.е00-модель.технологія{background:#FFF8F0;border-color:#EBD1AE;color:#9B5610}
+.е00-модель.ґрунт{background:#F3F8F0;border-color:#CBDDC3;color:#285F25}
+.е00-модель header{display:flex;align-items:center;gap:12px}
+.е00-модель header>span{font-size:30px;width:45px;height:45px;display:flex;
+  align-items:center;justify-content:center;border-radius:10px;background:rgba(255,255,255,.62)}
+.е00-модель header div{display:flex;flex-direction:column;gap:2px}
+.е00-модель header b{font-size:15px}.е00-модель header strong{font-family:var(--ff-числа);
+  font-size:30px;line-height:1}
+.е00-модель-межа{margin:9px 0 0;min-height:28px;font-size:9.5px;line-height:1.35;
+  color:var(--ff-text-muted)}
+.е00-модель h3{margin:10px 0 5px;padding-top:8px;border-top:1px solid currentColor;
+  font-size:10.5px;letter-spacing:.03em;opacity:.9}
+.е00-модель ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;
+  gap:5px 14px;color:var(--ff-text-muted);font-size:10.5px}
+.е00-модель li:before{content:"·";font-weight:900;color:currentColor;margin-right:6px}
+
+/* 01 · Реальна картина */
+.е01-контекст{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+  background:var(--ff-surface);border:var(--ff-рамка);border-radius:var(--ff-радіус);
+  padding:9px 10px 24px;position:relative;flex:none}
+.е01-контекст-картка{display:grid;grid-template-columns:50px 1fr;gap:10px;
+  align-items:start;border-radius:var(--ff-радіус-дрібний);padding:10px 12px}
+.е01-контекст-картка.погода{background:#F2F7FC;color:#18557E}
+.е01-контекст-картка.технологія{background:#FFF8F0;color:#A05A12}
+.е01-контекст-картка.ґрунт{background:#F3F8F0;color:#285F25}
+.е01-іконка{display:flex;align-items:center;justify-content:center;width:48px;height:48px;
+  border-radius:10px;background:rgba(255,255,255,.65);font-size:29px}
+.е01-контекст-картка b{font-size:15px}.е01-контекст-картка p{margin:4px 0 0;
+  font-size:11px;line-height:1.4;color:var(--ff-text-muted)}
+.е01-контекст-межа{position:absolute;left:0;right:0;bottom:4px;margin:0;text-align:center;
+  font-size:10px;color:var(--ff-text-muted)}
+.е01-швидке{display:grid;grid-template-columns:minmax(330px,.7fr) minmax(560px,1.3fr);
+  gap:10px;flex:none}
+.е01-охоплення{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.е01-охоплення-картка{background:var(--ff-surface);border:var(--ff-рамка);
+  border-radius:var(--ff-радіус);padding:9px 13px;display:flex;flex-direction:column;gap:2px}
+.е01-охоплення-картка span{font-size:10px;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--ff-text-muted)}
+.е01-охоплення-картка b{font-family:var(--ff-числа);font-size:16px}
+.е01-охоплення-картка.головна{background:var(--ff-forest-soft);border-color:#BFD2B5}
+.е01-фільтри-компакт{position:relative;background:var(--ff-surface);border:var(--ff-рамка);
+  border-radius:var(--ff-радіус);padding:7px 9px;min-width:0}
+.е01-відбір{display:grid;grid-template-columns:minmax(160px,.7fr) minmax(210px,1fr) auto;
+  gap:8px;align-items:end}
+.е01-відбір label{font-size:9px}.е01-відбір .мітки,.е01-обрано{grid-column:1/-1}
+.е01-відбір .мітки:empty,.е01-обрано{display:none}
+.е01-розгорнути{height:29px;white-space:nowrap}
+.е01-фільтри-деталі{display:none;position:absolute;z-index:25;left:0;right:0;top:calc(100% + 5px);
+  max-height:330px;background:var(--ff-surface);border:var(--ff-рамка);
+  border-radius:var(--ff-радіус);box-shadow:0 10px 24px rgba(23,35,26,.16);padding:10px}
+.е01-фільтри-деталі.відкриті{display:block}
+.е01-фільтри-шапка{display:flex;align-items:center;justify-content:space-between;
+  font-size:11px;color:var(--ff-text-muted)}
+.е01-фільтри-деталі .поля-список{max-height:245px}
+.е01-сітка{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;flex:none}
+.е01-сітка>.панель{min-height:430px}
+.е01-сітка>.панель h2{font-size:14px;letter-spacing:0;text-transform:none;color:var(--ff-text)}
+.е01-сітка>.панель.економіка .економіка-сітка{grid-template-columns:minmax(0,1fr) 215px;
+  gap:9px}.е01-сітка .графік-обгортка{min-height:280px}
+.е01-сітка .економіка-бік{gap:7px}.е01-сітка .сценарій{padding:8px 9px}
+.е01-сітка .сценарій-верх .значення{font-size:21px}
+.е01-сітка .ремарка{font-size:9.5px}.е01-сітка .стан-плитка{padding:4px 7px}
+.е01-сітка .стан-плитка b{font-size:15px}.е01-сітка .стан-плитка span{font-size:10px}
+.е01-сітка .гістограма-обгортка{min-height:190px}
+.е01-сітка .карта-обгортка{min-height:350px}
+.е01-сітка .розрив{background:var(--ff-red-soft);border-radius:var(--ff-радіус-дрібний);
+  padding:6px 9px;margin-bottom:7px}
+.е01-сітка .карта-числа{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.е01-сітка .карта-числа span{font-size:10px}
+
+.низ-01{margin-top:0}.низ-01 .панель.роки{width:100%}
+.панель.роки h2{font-size:14px;letter-spacing:0;text-transform:none;color:var(--ff-text)}
+.роки-смуги{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px}
+.рік{grid-template-columns:118px minmax(0,1fr) 125px;gap:8px}
+.рік .підпис .гривня{display:none}.рік .мітка{grid-column:2/4;margin-top:-5px}
+.рік.неповний .смуга{background:repeating-linear-gradient(135deg,#EEF3EB 0 7px,#FAFBF8 7px 14px);
+  border-style:dashed}.рік.неповний .смуга i{opacity:.62}
+.е01-висновок{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;
+  align-items:center;background:linear-gradient(90deg,var(--ff-forest-soft),var(--ff-surface));
+  border:var(--ff-рамка);border-radius:var(--ff-радіус);padding:11px 14px;flex:none}
+.е01-висновок-іконка{display:flex;align-items:center;justify-content:center;width:44px;height:44px;
+  border-radius:50%;background:var(--ff-forest);color:#fff;font-size:24px;font-weight:700}
+.е01-висновок p{margin:0;font-size:12.5px;line-height:1.45}.е01-висновок p b{font-size:13.5px}
+.е01-висновок button{border:0;border-radius:var(--ff-радіус-дрібний);background:var(--ff-forest);
+  color:#fff;padding:10px 15px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.е01-висновок button:hover{background:#245A24}
+
+@media(max-width:1180px){
+  .е00-дані-сітка{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .е00-headline{grid-template-columns:1fr 1fr}.е00-headline-доказ{grid-column:1/-1;
+    border-left:0!important;border-top:1px solid rgba(196,43,24,.22)}
+  .е01-швидке{grid-template-columns:1fr}.е01-сітка{grid-template-columns:1fr}
+  .е01-сітка>.панель{min-height:420px}.роки-смуги{grid-template-columns:1fr}
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   00 + 01 · затверджені макети
+   Це не нова тема звіту. Нижче — точне відтворення їхньої режисури:
+   щільна смуга джерел → один герой → гілки; контекст → паспорт → доказ
+   неоднорідності. Дані й інтерактиви лишаються живими.                 */
+.екран-00,.екран-01{gap:13px;padding:15px 20px 12px}
+.екран-00 .заголовок,.екран-01 .заголовок{min-height:66px;align-items:center}
+.екран-00 .заголовок .номер,.екран-01 .заголовок .номер{width:54px;height:54px;
+  display:flex;align-items:center;justify-content:center;padding:0;border-radius:8px;
+  font-size:19px;background:linear-gradient(135deg,#3C7040,#234C2B);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.екран-00 .заголовок h1,.екран-01 .заголовок h1{font-size:31px;letter-spacing:-.035em}
+.екран-00 .заголовок .теза,.екран-01 .заголовок .теза{font-size:15px;color:#526357}
+.екран-01 .заголовок .теза{font-size:17px;color:#243329}
+
+/* 00 · смуга даних з approved mockup */
+.е00-власника{gap:13px;overflow:auto;padding-right:2px}
+.е00-дані{padding:14px 16px;border-radius:9px;box-shadow:0 5px 15px rgba(47,72,43,.035)}
+.е00-дані>header{gap:16px;margin-bottom:11px}.е00-дані h2{font-size:21px;letter-spacing:-.025em}
+.е00-дані>header p{font-size:12.5px}.е00-дані-сітка{gap:10px}
+.е00-дані-сітка article{grid-template-columns:58px 1fr;gap:11px;padding:12px 12px;
+  min-height:91px;background:linear-gradient(135deg,#FFF 0%,#FAFCF7 100%);box-shadow:0 2px 7px rgba(39,61,37,.025)}
+.е00-дані-ік{width:52px;height:52px;border-radius:12px;font-size:27px}
+.е00-кільце{--п:0;position:relative;display:grid;place-items:center;width:52px;height:52px;
+  border-radius:50%;background:conic-gradient(var(--ff-forest) calc(var(--п) * 1%),#DFE7D9 0)}
+.е00-кільце::before{content:"";position:absolute;inset:5px;border-radius:inherit;background:#fff}
+.е00-кільце i{position:relative;font:700 10px var(--ff-числа);font-style:normal;color:var(--ff-forest)}
+.е00-дані-сітка h3{font-size:12px;margin:2px 0 5px}.е00-дані-sітка b{font-size:14px}
+.е00-дані-сітка b{font-size:14px}.е00-дані-сітка p{font-size:10px}
+
+/* 00 · герой і три причини — та сама сітка, що у макеті: герой зліва
+   займає два ряди, а кожна причина має свою картку та свій список нижче. */
+.е00-каскад{display:grid;grid-template-columns:minmax(310px,1.02fr) repeat(3,minmax(185px,1fr));
+  gap:10px;align-items:stretch}
+.е00-каскад-герой{display:flex;flex-direction:column;padding:20px 20px 17px;
+  border:1px solid #EABDB5;border-radius:9px;background:linear-gradient(145deg,#FFF8F5 0%,#FFF0EC 100%);
+  color:#852820;box-shadow:0 7px 18px rgba(135,40,32,.045)}
+.е00-каскад-герой header{display:flex;align-items:center;gap:12px}.е00-каскад-герой header h2{margin:0;
+  font-size:16px;line-height:1.22}.е00-каскад-герой .е00-headline-ік{width:48px;height:48px;
+  flex:none;border-radius:12px;background:#F9DCD6;color:#B63A30;font-size:25px}
+.е00-каскад-герой>strong{display:block;margin:14px 0 4px;font:700 42px/1 var(--ff-числа);
+  letter-spacing:-.065em;color:#9F211A}.е00-герой-під{margin:0;font-size:12px;color:#9A443B}
+.е00-герой-покриття{display:flex;align-items:baseline;gap:9px;margin:16px 0 9px;padding:9px 10px;
+  border-radius:6px;background:rgba(255,255,255,.62)}
+.е00-герой-покриття b{font:700 16px/1.2 var(--ff-числа);color:var(--ff-forest)}
+.е00-герой-покриття span{font:12px var(--ff-числа);color:var(--ff-text-muted)}
+.е00-герой-доказ{display:grid;gap:4px;padding:2px 0 10px;border-bottom:1px solid rgba(159,33,26,.16)}
+.е00-герой-доказ b{font-size:11px}.е00-герой-доказ strong{font:700 14px var(--ff-числа)}
+.е00-герой-модель{margin:auto 0 0;padding:11px 12px;border-radius:7px;background:#F9DCD6;
+  font-size:10.5px;line-height:1.38;color:#7E2A23}.е00-герой-модель b{font-size:12px}
+.е00-залежність{margin:8px 0 0;padding:6px 8px;grid-column:auto;font-size:10px}
+.е00-гілка,.е00-сигнали{border-radius:8px;border:1px solid var(--ff-border);min-width:0}
+.е00-гілка-колонка{display:grid;grid-template-rows:minmax(166px,1.1fr) minmax(137px,.9fr);gap:7px;min-width:0}
+.е00-гілка{padding:16px 15px 13px;min-height:166px}.е00-гілка.погода,.е00-сигнали.погода{background:#F1F7FD;border-color:#C7DCEB;color:#1B5986}
+.е00-гілка.технологія,.е00-сигнали.технологія{background:#FFF8EE;border-color:#E9D1AF;color:#9B5A12}
+.е00-гілка.ґрунт,.е00-сигнали.ґрунт{background:#F2F8EF;border-color:#C7DBBE;color:#2B6429}
+.е00-гілка header{display:flex;align-items:center;gap:11px}.е00-гілка-ік{display:grid;place-items:center;
+  width:50px;height:50px;flex:none;border-radius:12px;background:rgba(255,255,255,.7);font-size:30px}
+.е00-гілка h2{margin:0 0 3px;font-size:17px}.е00-гілка strong{display:block;font:700 29px/1 var(--ff-числа)}
+.е00-гілка p{margin:13px 0 0;font-size:11.5px;line-height:1.4;color:var(--ff-text-muted)}
+.е00-сигнали{padding:12px 14px;min-height:137px}.е00-сигнали h3{margin:0 0 8px;padding-bottom:7px;
+  border-bottom:1px solid currentColor;font-size:11.5px;letter-spacing:0}
+.е00-сигнали ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:11px;color:var(--ff-text-muted)}
+.е00-сигнали li::before{content:"·";font-size:17px;line-height:8px;color:currentColor;margin-right:6px}
+.е00-сигнали-межа{margin:0 0 7px;font-size:9.5px;line-height:1.3;color:var(--ff-text-muted)}
+.е00-сигнали-межа+ul{gap:4px}
+
+/* 01 · велика шапка, три контекстні гілки, паспорт і два сильні графіки */
+.е01-фільтри-компакт{position:relative;z-index:30;min-width:154px;padding:0;border-color:#DACDAE;background:#FFFDF7}
+.е01-фільтри-компакт>button{display:block;width:100%;border:0;background:transparent;cursor:pointer;
+  padding:9px 13px;color:#885D13;text-align:left;font:700 12px var(--ff-шрифт)}
+.е01-фільтри-компакт>button i{float:right;font-style:normal;transition:transform .16s ease}
+.е01-фільтри-компакт.відкрита>button{border-bottom:var(--ff-рамка)}
+.е01-фільтри-компакт.відкрита>button i{transform:rotate(180deg)}
+.е01-панель-фільтрів{display:none;position:absolute;right:0;top:calc(100% + 5px);width:min(560px,calc(100vw - 44px));
+  background:var(--ff-surface);border:var(--ff-рамка);border-radius:8px;box-shadow:0 10px 24px rgba(23,35,26,.16)}
+.е01-фільтри-компакт.відкрита .е01-панель-фільтрів{display:block}
+.е01-фільтри-компакт .е01-відбір{padding:10px;grid-template-columns:minmax(150px,.7fr) minmax(190px,1fr) auto}
+.е01-фільтри-компакт .е01-фільтри-деталі{top:calc(100% + 5px)}
+.екран-01 .заголовок .право{align-self:center}.е01-контекст{padding:10px 10px 32px;gap:9px;border-radius:9px}
+.е01-контекст-картка{grid-template-columns:62px 1fr;min-height:116px;padding:15px 17px;border-radius:8px}
+.е01-іконка{width:57px;height:57px;border-radius:14px;font-size:34px}.е01-контекст-картка b{font-size:19px}
+.е01-контекст-картка p{font-size:12.5px;line-height:1.38}.е01-контекст-межа{bottom:7px;font-size:12px}
+.е01-контекст-межа i{display:inline-block;margin:0 54px;color:#66865F;font-size:22px;line-height:10px;font-style:normal}
+.е01-швидке{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:none}
+.е01-охоплення-kартка{min-height:95px}.е01-охоплення-картка{min-height:94px;padding:13px 15px;border-radius:8px;box-shadow:0 3px 9px rgba(40,63,38,.025)}
+.е01-охоплення-картка span{font-size:10.5px}.е01-охоплення-картка b{font-size:22px;line-height:1.18;letter-spacing:-.035em}
+.е01-охоплення-картка small{display:block;margin-top:4px;font-size:10.5px;line-height:1.25;color:var(--ff-text-muted)}
+.е01-охоплення-картка.розрив b{color:var(--ff-forest)}.е01-охоплення-картка.висновок{background:linear-gradient(135deg,#FFF,#F1F6ED)}
+.е01-охоплення-картка.висновок b{font-family:var(--ff-шрифт);font-size:14px;letter-spacing:0;color:var(--ff-text)}
+.е01-сітка{grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr);gap:11px}
+.е01-сітка>.панель{min-height:420px;border-radius:8px;padding:12px 14px;box-shadow:0 4px 11px rgba(40,63,38,.025)}
+.е01-сітка>.панель h2{font-size:17px;font-weight:700}.е01-сітка .графік-обгортка{min-height:275px}
+.е01-сітка .розрив{padding:9px 11px;margin-bottom:9px}.е01-сітка .розрив b{font-size:13px}
+.панель.роки{border-radius:8px;box-shadow:0 4px 11px rgba(40,63,38,.025)}
+.е01-висновок{grid-template-columns:56px minmax(0,1fr) auto;padding:14px 17px;border-radius:8px}
+.е01-висновок-іконка{width:48px;height:48px}.е01-висновок p{font-size:13.5px}.е01-висновок p b{font-size:15px}
+
+@media(max-width:1180px){
+  .екран-00 .заголовок h1,.екран-01 .заголовок h1{font-size:27px}
+  .е00-дані-сітка{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .е00-каскад{grid-template-columns:minmax(280px,.9fr) 1fr 1fr}
+  .е00-гілка-колонка.ґрунт{grid-column:2 / span 2}
+  .е01-швидке{grid-template-columns:repeat(2,minmax(0,1fr))}.е01-сітка{grid-template-columns:1fr}
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Власницька оболонка 00 / 01
+   В approved макетах це не абстрактний dashboard: звіт живе в конкретній
+   FieldFactor-рамці. Тому перші два екрани мають ту саму ліву панель,
+   коротку рейку і широке полотно. Решту звіту ця оболонка не зачіпає. */
+.звіт-ліворуч{display:none}
+body.власницька-рама .продукт{display:none}
+body.власницька-рама .звіт-ліворуч{display:flex;position:fixed;z-index:40;inset:0 auto 0 0;
+  width:210px;flex-direction:column;padding:18px 16px 14px;background:linear-gradient(165deg,#F2F8EA 0%,#E9F1DF 100%);
+  border-right:1px solid #D7E1CC;color:#27392D}
+body.власницька-рама .рейка,body.власницька-рама .екран,body.власницька-рама .підвал{margin-left:210px}
+body.власницька-рама .рейка{height:74px;display:flex;align-items:stretch;overflow:hidden;
+  padding:0 18px;background:rgba(255,255,253,.97);box-shadow:0 2px 9px rgba(44,73,37,.05);border-bottom:1px solid #E4E9E0}
+body.власницька-рама .рейка .ряд{width:100%;flex-wrap:nowrap;gap:7px;align-items:center;overflow:hidden}
+body.власницька-рама .рейка a{height:100%;padding:0 6px;border-bottom:3px solid transparent;gap:7px;
+  font-size:12px;color:#56635A;flex:none}
+body.власницька-рама .рейка a span.н{font-size:10px;padding:3px 6px;border-radius:5px;background:#EEF3E9;color:#64715F}
+body.власницька-рама .рейка a.є{color:#173C21;border-bottom-color:#A9761D;font-weight:700}
+body.власницька-рама .рейка a.є span.н{background:#255630;color:#fff}
+.вл-рік{margin-left:auto;display:flex;align-items:center;gap:5px;align-self:center;white-space:nowrap;
+  padding:10px 13px;border:1px solid #E0E5D9;border-radius:8px;background:#fff;color:#32473A;font:600 12px var(--ff-числа)}
+.вл-рік i{margin-left:7px;font-style:normal;color:#6F816F}
+.вл-марка{display:flex;align-items:center;gap:9px;margin:3px 7px 26px;color:#173425;font-size:20px;letter-spacing:-.04em}
+.вл-марка img{width:29px;height:29px;object-fit:contain}.вл-марка i{font-style:normal;color:#9B7428}
+.вл-службове,.вл-пункт{display:flex;justify-content:space-between;align-items:center;padding:8px 8px;
+  font-size:13px;color:#4E6053}.вл-службове small{font:12px var(--ff-числа);color:#677A6C}
+.вл-розділювач{height:1px;background:#D5DFC9;margin:10px 2px 16px}.вл-заголовок{margin:0 8px 8px;
+  font-size:9px;font-weight:800;letter-spacing:.16em;color:#617363}.вл-господарство{display:block;padding:5px 8px 8px;font-size:14px;color:#183325}
+.вл-пункт.є{margin:1px -16px 0;padding:9px 24px;background:rgba(173,193,151,.25);color:#173B27}
+.вл-низ{margin-top:auto;border-top:1px solid #D6E0CA;padding-top:13px}.вл-селектор{display:flex;flex-direction:column;gap:2px;
+  padding:8px 10px;background:#fff;border:1px solid #DDE5D5;border-radius:7px}.вл-селектор small{font-size:8px;letter-spacing:.12em;color:#73816E}.вл-селектор b{font-size:12px;color:#263D2C}
+.вл-користувач{display:flex;gap:8px;align-items:center;margin:13px 1px}.вл-користувач i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#A27729;color:#fff;font-style:normal;font-weight:700}
+.вл-користувач span{display:flex;flex-direction:column;font-size:11px}.вл-користувач small{margin-top:1px;color:#778378;font-size:9px}.вл-низ em{display:block;margin:14px 2px 0;color:#879186;font-size:10px;font-style:normal}
+.вл-верх-користувач{display:flex;align-items:center;gap:7px;margin-left:10px;white-space:nowrap;color:#334437}
+.вл-верх-користувач>i{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;background:#9A7129;color:#fff;font-style:normal;font-weight:700}
+.вл-верх-користувач>span{display:flex;flex-direction:column;font-size:10px;line-height:1.25}.вл-верх-користувач small{font-size:9px;color:#718071}
+
+/* Верх екрану має той самий світлий пейзажний простір, що й у макетах:
+   він відділяє заголовок від аналітики, але не додає нового змісту. */
+body.власницька-рама .екран{padding:20px 26px 14px;gap:13px;background:
+  radial-gradient(ellipse 32% 44% at 72% 0%,rgba(214,231,197,.72),transparent 70%),
+  linear-gradient(164deg,#F7FAF0 0%,#FBFCF8 22%,#F7FAF4 100%)}
+body.власницька-рама .екран-00 .заголовок,body.власницька-рама .екран-01 .заголовок{position:relative;min-height:74px;padding:3px 4px;isolation:isolate}
+body.власницька-рама .екран-00 .заголовок::after,body.власницька-рама .екран-01 .заголовок::after{content:"";position:absolute;z-index:-1;right:0;top:-18px;width:46%;height:92px;opacity:.55;pointer-events:none;
+  background:repeating-linear-gradient(158deg,transparent 0 12px,rgba(116,151,87,.18) 13px 14px,transparent 15px 27px),linear-gradient(90deg,transparent,rgba(219,234,202,.75));mask-image:linear-gradient(90deg,transparent,#000 34%,#000 85%,transparent)}
+body.власницька-рама .екран-00 .заголовок h1,body.власницька-рама .екран-01 .заголовок h1{font-size:33px;color:#142D22}
+body.власницька-рама .екран-00 .заголовок .теза,body.власницька-рама .екран-01 .заголовок .теза{font-size:15px;color:#6B786E}
+body.власницька-рама .екран-01 .заголовок .теза{font-size:17px;color:#26382C}
+body.власницька-рама .екран-00 .заголовок .номер,body.власницька-рама .екран-01 .заголовок .номер{width:57px;height:57px;font-size:20px}
+body.власницька-рама .екран-00{overflow:auto}body.власницька-рама .екран-01{overflow:auto}
+body.власницька-рама .підвал{padding:6px 26px;background:#F9FBF6;border-top-color:#DFE8D9}
+
+@media(max-width:1220px){
+  body.власницька-рама .звіт-ліворуч{width:178px;padding-left:12px;padding-right:12px}
+  body.власницька-рама .рейка,body.власницька-рама .екран,body.власницька-рама .підвал{margin-left:178px}
+  body.власницька-рама .рейка a{font-size:11px;padding:0 4px}.вл-марка{font-size:18px}.вл-верх-користувач{display:none}
+}
+@media(max-width:920px){
+  body.власницька-рама .звіт-ліворуч{display:none}
+  body.власницька-рама .рейка,body.власницька-рама .екран,body.власницька-рама .підвал{margin-left:0}
+  body.власницька-рама .рейка{height:auto;min-height:57px;overflow:auto}.вл-рік{display:none}
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Точна композиція затверджених полотен
+   Тут не «адаптація старої сітки»: порядок двох аналітичних рядів на 01
+   і висота каскаду на 00 повторюють макети. Інтерактиви лишаються в тих
+   самих блоках, але більше не визначають їхню візуальну вагу. */
+body.власницька-рама .е00-каскад{grid-template-columns:minmax(330px,1.02fr) repeat(3,minmax(205px,1fr));gap:11px}
+body.власницька-рама .е00-гілка-колонка{grid-template-rows:minmax(204px,1.08fr) minmax(184px,.92fr);gap:8px}
+body.власницька-рама .е00-каскад-герой{min-height:396px;padding:23px 22px 19px}
+body.власницька-рама .е00-гілка{min-height:204px;padding:19px 17px 15px}
+body.власницька-рама .е00-сигнали{min-height:184px;padding:14px 16px}
+body.власницька-рама .е00-каскад-герой>strong{font-size:47px}
+
+body.власницька-рама .е01-макет{display:flex;flex-direction:column;gap:12px;flex:none}
+body.власницька-рама .е01-верх-аналіз{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(360px,.98fr);gap:11px}
+body.власницька-рама .е01-верх-аналіз>.панель{min-height:325px;margin:0}
+body.власницька-рама .е01-верх-аналіз .гістограма-обгортка{min-height:165px}
+body.власницька-рама .е01-верх-аналіз .третини-ряд{margin-top:8px}
+body.власницька-рама .е01-групи-панель{display:grid;grid-template-columns:minmax(0,1fr) 148px;grid-template-rows:auto 1fr;
+  column-gap:14px;min-height:325px;padding:14px 15px;border:var(--ff-рамка);border-radius:8px;background:var(--ff-surface);box-shadow:0 4px 11px rgba(40,63,38,.025)}
+body.власницька-рама .е01-групи-панель h2{grid-column:1/-1;margin:0 0 9px;font-size:17px;line-height:1.2;color:var(--ff-text)}
+body.власницька-рама .е01-групи-панель h2 em{float:right;font-style:normal;font:600 11px var(--ff-числа);color:var(--ff-text-muted)}
+body.власницька-рама .е01-групи-діаграма{height:230px;display:flex;align-items:end;justify-content:space-around;gap:12px;padding:11px 5px 23px;border-bottom:1px solid #DCE4D7}
+body.власницька-рама .е01-група{position:relative;display:grid;grid-template-rows:auto 1fr auto;width:31%;height:100%;align-items:end;text-align:center}
+body.власницька-рама .е01-група b{position:relative;z-index:2;margin-bottom:5px;font:700 21px/1 var(--ff-числа);color:#172C20}
+body.власницька-рама .е01-група i{align-self:end;display:block;width:72%;margin:0 auto;border-radius:2px 2px 0 0;background:#2F6A36;min-height:10px}
+body.власницька-рама .е01-група.низ i{background:#D05241}.е01-група.сер i{background:#D9A739}
+body.власницька-рама .е01-група span{position:absolute;top:calc(100% + 7px);left:50%;width:130px;transform:translateX(-50%);font-size:11px;line-height:1.2}
+body.власницька-рама .е01-група small{display:block;margin-top:2px;font-size:9px;color:var(--ff-text-muted)}
+body.власницька-рама .е01-групи-панель aside{align-self:center;padding:14px 13px;border-radius:7px;background:#EFF6EA;color:#31552C;line-height:1.35}
+body.власницька-рама .е01-групи-панель aside b{display:block;font-size:11px}.е01-групи-панель aside strong{display:block;margin:6px 0 3px;font:700 37px/1 var(--ff-числа)}
+body.власницька-рама .е01-групи-панель aside span{font-size:10px;color:#4B634B}
+
+body.власницька-рама .е01-низ-аналіз{display:grid;grid-template-columns:minmax(0,1.31fr) minmax(330px,.69fr);gap:11px;align-items:stretch}
+body.власницька-рама .е01-низ-аналіз>.панель{min-height:350px;margin:0}
+body.власницька-рама .е01-низ-аналіз .економіка-сітка{grid-template-columns:minmax(0,1fr) 205px;gap:10px}
+body.власницька-рама .е01-низ-аналіз .графік-обгортка{min-height:235px}
+body.власницька-рама .е01-низ-аналіз .низ-01{display:flex;margin:0}.е01-низ-аналіз .низ-01>.панель{width:100%;margin:0;min-height:350px;padding:12px 13px}
+body.власницька-рама .е01-низ-аналіз .панель.роки h2{font-size:15px;line-height:1.25}
+body.власницька-рама .е01-низ-аналіз .роки-смуги{grid-template-columns:1fr;gap:6px}
+body.власницька-рама .е01-низ-аналіз .рік{grid-template-columns:54px minmax(0,1fr);gap:6px;padding:2px 0}
+body.власницька-рама .е01-низ-аналіз .рік .право{grid-column:2;font-size:9px}.е01-низ-аналіз .рік .підпис{font-size:10px}
+body.власницька-рама .е01-низ-аналіз .рік .мітка{grid-column:2;margin-top:0;font-size:8px}
+body.власницька-рама .е01-низ-аналіз .факт{font-size:10px;padding:7px 8px}.е01-низ-аналіз .ремарка{font-size:9px}
+body.власницька-рама .е01-висновок{margin-top:0}
+
+/* У Chrome на цьому комп'ютері сторінка віддається у широкому CSS-полотні
+   (3072 px при фізичних 1876 px). Без цього коригування весь report UI
+   стає у півтора раза дрібнішим за затверджений макет. */
+@media(min-width:2500px){
+  body.власницька-рама .звіт-ліворуч{width:330px;padding:29px 25px 22px}
+  body.власницька-рама .рейка,body.власницька-рама .екран,body.власницька-рама .підвал{margin-left:330px}
+  body.власницька-рама .рейка{height:116px;padding:0 29px}
+  body.власницька-рама .рейка a{font-size:19px;padding:0 9px;gap:10px;border-bottom-width:4px}
+  body.власницька-рама .рейка a span.н{font-size:15px;padding:4px 9px;border-radius:6px}
+  body.власницька-рама .вл-рік{padding:15px 19px;font-size:18px;border-radius:10px}.вл-верх-користувач{margin-left:15px;gap:10px}
+  body.власницька-рама .вл-верх-користувач>i{width:47px;height:47px;font-size:18px}.вл-верх-користувач>span{font-size:15px}.вл-верх-користувач small{font-size:12px}
+  body.власницька-рама .вл-марка{font-size:31px;margin:5px 10px 41px}.вл-марка img{width:45px;height:45px}
+  body.власницька-рама .вл-службове,body.власницька-рама .вл-пункт{padding:12px 12px;font-size:20px}.вл-службове small{font-size:17px}
+  body.власницька-рама .вл-розділювач{margin:15px 3px 24px}.вл-заголовок{font-size:13px;margin:0 12px 12px}.вл-господарство{padding:8px 12px 13px;font-size:21px}
+  body.власницька-рама .вл-пункт.є{margin-left:-25px;margin-right:-25px;padding:14px 37px}.вл-селектор{padding:13px 15px;border-radius:10px}.вл-селектор small{font-size:11px}.вл-селектор b{font-size:18px}
+  body.власницька-рама .вл-користувач{gap:12px;margin:21px 2px}.вл-користувач i{width:48px;height:48px;font-size:18px}.вл-користувач span{font-size:17px}.вл-користувач small,.вл-низ em{font-size:13px}
+  body.власницька-рама .екран{padding:31px 42px 22px;gap:20px}
+  body.власницька-рама .екран-00 .заголовок,body.власницька-рама .екран-01 .заголовок{min-height:116px;padding:5px 6px}
+  body.власницька-рама .екран-00 .заголовок .номер,body.власницька-рама .екран-01 .заголовок .номер{width:88px;height:88px;border-radius:12px;font-size:31px}
+  body.власницька-рама .екран-00 .заголовок h1,body.власницька-рама .екран-01 .заголовок h1{font-size:52px}.екран-00 .заголовок .теза,.екран-01 .заголовок .теза{font-size:23px!important}
+  body.власницька-рама .е00-дані{padding:22px 25px;border-radius:14px}.е00-дані h2{font-size:32px!important}.е00-дані>header p{font-size:18px!important}.е00-дані-сітка{gap:14px}
+  body.власницька-рама .е00-дані-сітка{gap:15px}.е00-дані-сітка article{grid-template-columns:88px 1fr;gap:17px;padding:19px;min-height:146px;border-radius:10px}.е00-дані-ік,.е00-кільце{width:78px;height:78px}.е00-дані-ік{font-size:40px}.е00-кільце::before{inset:8px}.е00-кільце i{font-size:15px}.е00-дані-сітка h3{font-size:19px;margin:3px 0 8px}.е00-дані-сітка b{font-size:22px}.е00-дані-сітка p{font-size:15px}
+  body.власницька-рама .е00-каскад{gap:16px}.е00-гілка-колонка{gap:12px!important;grid-template-rows:minmax(290px,1.08fr) minmax(258px,.92fr)!important}.е00-каскад-герой{min-height:560px!important;padding:32px 31px 27px!important;border-radius:14px}.е00-каскад-герой header h2{font-size:25px}.е00-каскад-герой .е00-headline-ік{width:74px;height:74px;font-size:39px}.е00-каскад-герой>strong{font-size:67px!important}.е00-герой-під{font-size:18px}.е00-герой-покриття{margin:23px 0 14px;padding:14px 16px;border-radius:9px}.е00-герой-покриття b{font-size:24px}.е00-герой-покриття span{font-size:18px}.е00-герой-доказ b{font-size:17px}.е00-герой-доказ strong{font-size:22px}.е00-герой-модель{padding:16px 18px;font-size:15px}.е00-герой-модель b{font-size:17px}
+  body.власницька-рама .е00-гілка{min-height:290px;padding:27px 24px 20px;border-radius:12px}.е00-гілка-ік{width:74px;height:74px;border-radius:15px;font-size:43px}.е00-гілка h2{font-size:26px}.е00-гілка strong{font-size:44px}.е00-гілка p{font-size:17px;margin-top:21px}.е00-сигнали{min-height:258px;padding:20px 23px;border-radius:12px}.е00-сигнали h3{font-size:17px;margin-bottom:13px;padding-bottom:11px}.е00-сигнали ul{gap:9px;font-size:16px}.е00-сигнали-межа{font-size:14px}
+  body.власницька-рама .е01-контекст{padding:16px 16px 50px;gap:14px;border-radius:14px}.е01-контекст-картка{grid-template-columns:95px 1fr;min-height:184px;padding:24px 27px;border-radius:12px}.е01-іконка{width:86px;height:86px;border-radius:19px;font-size:51px}.е01-контекст-картка b{font-size:29px}.е01-контекст-картка p{font-size:18px}.е01-контекст-межа{font-size:17px;bottom:11px}.е01-контекст-межа i{font-size:31px;margin:0 86px}
+  body.власницька-рама .е01-швидке{gap:16px}.е01-охоплення-картка{min-height:145px;padding:20px 23px;border-radius:12px}.е01-охоплення-картка span{font-size:16px}.е01-охоплення-картка b{font-size:35px}.е01-охоплення-картка small{font-size:15px}.е01-охоплення-картка.висновок b{font-size:22px}
+  body.власницька-рама .е01-верх-аналіз,body.власницька-рама .е01-низ-аналіз{gap:17px}.е01-верх-аналіз>.панель{min-height:500px!important;padding:20px 23px!important}.е01-верх-аналіз>.панель h2{font-size:25px!important}.е01-верх-аналіз .гістограма-обгортка{min-height:250px!important}.е01-групи-панель{min-height:500px!important;padding:23px 24px!important;grid-template-columns:minmax(0,1fr) 230px!important;column-gap:22px!important;border-radius:12px!important}.е01-групи-панель h2{font-size:25px!important;margin-bottom:14px!important}.е01-групи-панель h2 em{font-size:16px!important}.е01-групи-діаграма{height:355px!important;padding:17px 8px 36px!important}.е01-група b{font-size:31px!important;margin-bottom:8px!important}.е01-група span{width:190px;font-size:16px!important;top:calc(100% + 10px)!important}.е01-група small{font-size:13px!important}.е01-групи-панель aside{padding:22px 20px!important;border-radius:10px!important}.е01-групи-панель aside b{font-size:16px!important}.е01-групи-панель aside strong{font-size:58px!important}.е01-групи-панель aside span{font-size:14px!important}
+  body.власницька-рама .е01-низ-аналіз>.панель{min-height:545px!important;padding:20px 23px!important}.е01-низ-аналіз .економіка-сітка{grid-template-columns:minmax(0,1fr) 320px!important;gap:16px!important}.е01-низ-аналіз .графік-обгортка{min-height:370px!important}.е01-низ-аналіз .низ-01>.панель{min-height:545px!important;padding:20px 22px!important}.е01-низ-аналіз .панель.роки h2{font-size:22px!important}.е01-низ-аналіз .роки-смуги{gap:10px!important}.е01-низ-аналіз .рік{grid-template-columns:85px minmax(0,1fr)!important;gap:10px!important}.е01-низ-аналіз .рік .право{font-size:13px!important}.е01-низ-аналіз .рік .підпис{font-size:15px!important}.е01-низ-аналіз .рік .мітка{font-size:12px!important}.е01-низ-аналіз .факт{font-size:14px!important;padding:11px 13px!important}.е01-низ-аналіз .ремарка{font-size:12px!important}.е01-висновок{padding:22px 27px!important;border-radius:12px!important}.е01-висновок p{font-size:20px!important}.е01-висновок p b{font-size:22px!important}.е01-висновок button{font-size:18px!important;padding:14px 20px!important}
+}
