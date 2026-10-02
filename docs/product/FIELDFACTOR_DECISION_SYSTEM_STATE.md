@@ -26,18 +26,24 @@
 |---|---|
 | репозиторій | `Dragonfly-erp/Field-Factor` |
 | дата знімка | 2026-10-02 |
-| `origin/main` на момент написання | `3ed0a214a9129e9c2cb3291b4b3fa9f502394292` |
+| `origin/main` на момент написання | `dd17a83bb81070a694fc494946b4df2308c30bae` |
 | останній злитий архітектурний PR | **#13** · `docs: lock FieldFactor decision architecture v1` · злито 2026-10-02T08:25:44Z |
+| остання злита поправка авторитету | **#16** · `docs: correct action registry authority in architecture` · злито 2026-10-02T09:16:51Z · merge `dd17a83b` |
 | останні злиті UI-чекпойнти | **#11** екрани 00/01 · **#12** екран 02 |
 
 Ланцюг злиттів у `main` (перевірено в Git, не з памʼяті):
 
 ```
-3ed0a21  PR #13  архітектура рішень      head 707fc21d
-ce7cd2f  PR #12  екран 02                head bd2145c5
-66e157d  PR #11  екрани 00 і 01          head 509b1e0e
+dd17a83  PR #16  поправка авторитету дій  head 54c2057b
+3ed0a21  PR #13  архітектура рішень       head 707fc21d
+ce7cd2f  PR #12  екран 02                 head bd2145c5
+66e157d  PR #11  екрани 00 і 01           head 509b1e0e
 8d9355a  PR #10  Блок 6 · B6.5A-R2
 ```
+
+> **PR #16 — фактична поправка, а не нове продуктове рішення.** Він не
+> додав і не змінив жодного рішення Власника, тому в журналі рішень запису
+> не має.
 
 > Цей документ **не** знає SHA власного злиття і його не вигадує.
 
@@ -58,6 +64,18 @@ ce7cd2f  PR #12  екран 02                head bd2145c5
 | `product/FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1` | OWNER-APPROVED / ACTIVE |
 | `product/FIELDFACTOR_CONTRACT_RECONCILIATION_V1` | **PROPOSED / REVIEW REQUIRED** |
 | `CANONICAL_CATALOG_EXTENSION_V1_1_DRAFT` · `MIGRATION_MATRIX_CONTRACT_V1_1_DRAFT` | DRAFT |
+
+### Видимість реєстру `ACTION`
+
+| джерело | скільки `action.*` | статус |
+|---|---|---|
+| `FIELDFACTOR_CANONICAL_CATALOG_V1_0` | **17** | OWNER-APPROVED / LOCKED |
+| `CANONICAL_CATALOG_EXTENSION_V1_1_DRAFT` | **11** додаткових | DRAFT |
+| **разом видимих у реєстрі** | **28** | — |
+
+> **REGISTERED ≠ OWNER-APPROVED.** Як залочений авторитет трактуються
+> **тільки** 17 ID каталогу v1.0. Присутність ID у реєстрі чи в коді не
+> робить його ухваленим. Закріплено PR #16.
 
 > **Зведення авторитету нічого не скасовує.** Доти, доки Власник не ухвалив
 > його окремо, жодна його пропозиція (`SUPERSEDE`, `AMEND`,
@@ -222,7 +240,8 @@ ACTION   ≠ CAUSE
 
 ```
 CURRENT:
-  архітектурний пакет злитий (PR #13, main 3ed0a214)
+  архітектурний пакет злитий (PR #13)
+  поправка авторитету дій злита (PR #16, main dd17a83b)
   екрани 00 · 01 · 02 — ухвалені візуальні чекпойнти
   оперативна памʼять — цей чекпойнт управління
 
