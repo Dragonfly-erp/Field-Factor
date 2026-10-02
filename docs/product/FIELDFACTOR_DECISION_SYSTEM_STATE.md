@@ -26,11 +26,12 @@
 |---|---|
 | репозиторій | `Dragonfly-erp/Field-Factor` |
 | дата знімка | 2026-10-02 · **оновлено** |
-| `origin/main` на момент написання | **`2f3dd3d4230d0690a589022376f44b156394f9e7`** |
+| `origin/main` на момент написання | **`56c124ac4c86f56f7196f4ddecf2f1103da60b1e`** (після PR #18) |
 | останній злитий архітектурний PR | **#13** · `docs: lock FieldFactor decision architecture v1` · злито 2026-10-02T08:25:44Z |
 | остання злита поправка авторитету | **#16** · `docs: correct action registry authority in architecture` · злито 2026-10-02T09:16:51Z · merge `dd17a83b` |
 | остання злита оперативна памʼять | **#14** · `docs: add FieldFactor operational memory v1` · злито 2026-10-02T09:21:13Z · merge `c755725e` |
 | остання злита трасованість | **#15** · `docs: add FieldFactor decision traceability v1` · злито 2026-10-02T09:27:38Z · merge `2f3dd3d4` |
+| остання злита робоча угода | **#18** · `docs: add FieldFactor governance working agreement` · merge `56c124ac` |
 | останні злиті UI-чекпойнти | **#11** екрани 00/01 · **#12** екран 02 |
 
 Ланцюг злиттів у `main` (перевірено в Git, не з памʼяті):
@@ -70,7 +71,9 @@ ce7cd2f  PR #12  екран 02                  head bd2145c5
 | `product/FIELDFACTOR_PRODUCT_DECISION_ARCHITECTURE_V1` | OWNER-APPROVED / LOCKED |
 | `product/FIELDFACTOR_DECISION_CASE_CONTRACT_V1` | OWNER-APPROVED / LOCKED · **v1.1** · §9 просторова опора **ґрунту** (умовна), §10 відкладений шов |
 | `product/FIELDFACTOR_REPORT_DECISION_FLOW_V1` | OWNER-APPROVED / LOCKED |
-| `product/FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1` | OWNER-APPROVED / ACTIVE · **v1.1** (ворота P4) |
+| `product/FIELDFACTOR_P4_REAL_CASE_AND_DATA_READINESS_PROTOCOL_V1` | **OWNER-APPROVED / LOCKED** · R3 · вибір ОСНОВНОГО й умовного ДОПОМІЖНОГО Case |
+| `product/FIELDFACTOR_P4_ACIDITY_LIMING_VERTICAL_SLICE_CONTRACT_V1` | **OWNER-APPROVED / LOCKED** · R3 · виконання Case · ворота `PASS` / `HOLD` / `FAIL` |
+| `product/FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1` | OWNER-APPROVED / ACTIVE · **v1.2** (ворота P4 · `DEC-018`) |
 | `product/FIELDFACTOR_DECISION_TRACEABILITY_V1` | **PROPOSED / REVIEW REQUIRED** · злито PR #15 |
 | `product/FIELDFACTOR_CONTRACT_RECONCILIATION_V1` | **PROPOSED / REVIEW REQUIRED** |
 | `CANONICAL_CATALOG_EXTENSION_V1_1_DRAFT` · `MIGRATION_MATRIX_CONTRACT_V1_1_DRAFT` | DRAFT |
@@ -156,7 +159,7 @@ ce7cd2f  PR #12  екран 02                  head bd2145c5
 | **P1 · зведення авторитету** | документ існує, але **PROPOSED / REVIEW REQUIRED** — фаза **не закрита** |
 | **P2 · контракт справи рішення** | **ЗРОБЛЕНО** · PR #13 |
 | **P3 · фіксація потоку звіту** | **ЗРОБЛЕНО** · PR #13 |
-| **P4 · кислотність / вапнування** | **НАСТУПНА ФАЗА РЕАЛІЗАЦІЇ** · не почата · **ворота входу й виходу залочені** (`DEC-016`, `DEC-017`) |
+| **P4 · кислотність / вапнування** | **НАСТУПНА ФАЗА РЕАЛІЗАЦІЇ** · не почата · **контракти залочені** (R3) · ворота `DEC-016`, `DEC-017`, `DEC-018` |
 
 ### Ворота P4 · стисло
 
@@ -176,6 +179,21 @@ P4 = АРХІТЕКТУРНИЙ ВЕРТИКАЛЬНИЙ ЗРІЗ
 
 P4 НЕ віддає фінального ZONAL
 P4 НЕ вимагає зональності: композитна проба на поле — дійсний вхід
+
+DEC-018 · ДВІ РОЛІ CASE
+  ОСНОВНИЙ    обовʼязковий · обраний НЕЙТРАЛЬНО · ніколи не заміняється
+              через результат · правильний NO ACTION — дійсний результат
+  ДОПОМІЖНИЙ  умовний · лише коли ОСНОВНИЙ лишив незадіяними обовʼязкові
+              активні шви · відкрито ненейтральний ЗАРАДИ ПОКРИТТЯ ТЕСТОМ ·
+              справжній · НЕ поле для рекомендації господарству ·
+              НЕ змінює агрономічного висновку ОСНОВНОГО
+  обидва обирає ПРОТОКОЛ ГОТОВНОСТІ; контракт зрізу — жодного
+
+P4 PASS = ОСНОВНИЙ пройшов чесно
+        І шви(ОСНОВНИЙ) ∪ шви(ДОПОМІЖНИЙ) ⊇ обовʼязкові активні шви P4
+ДОПОМІЖНИЙ мусить покрити ВСІ незадіяні шви; часткове покриття не годиться
+немає повного доповнення → P4 = HOLD
+екран 03 і P5 закриті до ОСТАТОЧНОГО проходження P4
 ```
 
 Повний перелік умов входу й виходу — `DECISION_SYSTEM_ROADMAP_V1` §1 · P4
@@ -322,14 +340,20 @@ CURRENT:
   поправка авторитету дій злита (PR #16)
   оперативна памʼять злита (PR #14)
   трасованість рішення злита (PR #15, main 2f3dd3d4) — PROPOSED
+  робоча угода злита (PR #18, main 56c124ac)
   екрани 00 · 01 · 02 — ухвалені візуальні чекпойнти
   ворота P4 залочені: DEC-016 · DEC-017
+  контракти P4 залочені (R3): ПРОТОКОЛ ГОТОВНОСТІ + КОНТРАКТ ЗРІЗУ · DEC-018
 
 NEXT:
-  P4 · ВЕРТИКАЛЬНИЙ ЗРІЗ КИСЛОТНІСТЬ / ВАПНУВАННЯ
-  один реальний Case наскрізь: вимір → індикатор → стан → доказ →
-  кандидат-причина → альтернативи → action.liming → реостат →
-  просторова застосовність → ВАРТІСТЬ дії → план перевірки
+  РЕАЛІЗАЦІЯ P4 ЗА ДВОМА ЗАЛОЧЕНИМИ КОНТРАКТАМИ
+  P4_REAL_CASE_AND_DATA_READINESS_PROTOCOL_V1 — обирає Case і ролі
+  P4_ACIDITY_LIMING_VERTICAL_SLICE_CONTRACT_V1 — проводить Case і судить ворота
+  ОСНОВНИЙ Case обовʼязковий і нейтральний; ДОПОМІЖНИЙ — лише коли
+  ОСНОВНИЙ лишив незадіяними обовʼязкові активні шви (DEC-018)
+  наскрізь: вимір → індикатор → стан → доказ → кандидат-причина →
+  альтернативи → action.liming → реостат → просторова застосовність →
+  ВАРТІСТЬ дії → план перевірки
   вигода / чисте покращення — типізований блокер, власник P10
   фінального ZONAL P4 не віддає; зональності не вимагає
 
@@ -341,27 +365,33 @@ BLOCKED:
 
 OWNER_DECISIONS:
   10 відкритих · перелік у §F.1
+  OD-3 ЗАКРИТО: ухвалено як DEC-018 (основний + умовний допоміжний Case)
   ЖОДЕН не блокує вхід у P4 · таблиця на початку §F
   рішення ПЕРЕД UX: п. 1а Блоку 6
   відкладено до P8: п. 10 · OD-2 параметри вапнування
   УХВАЛЕНО 2026-10-02: DEC-016 ворота P4 · DEC-017 просторова опора ґрунту
+                       DEC-018 основний + умовний допоміжний Case (OD-3)
 
 DO_NOT_START:
-  редизайн екрана 03 — до воріт P4
+  редизайн екрана 03 — до ОСТАТОЧНОГО проходження P4
   розширення на 25 факторів
   промоцію DEMO-чисел екрана 02 у звіт
   трактування Зведення як чинного авторитету
   вимогу зональності як умови входу в P4
   читання однієї композитної проби як доказу однорідності поля
   підвищення параметрів вапнування до універсальної методної істини
+  заміну ОСНОВНОГО Case через небажаний результат
+  подання ДОПОМІЖНОГО Case як рекомендації господарству
 
 FIRST_READ_NEXT_SESSION:
   1. docs/product/FIELDFACTOR_DECISION_SYSTEM_STATE.md         (цей файл)
-  2. docs/product/FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1.md    (v1.1 · ворота P4)
+  2. docs/product/FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1.md    (v1.2 · ворота P4 · DEC-018)
   3. docs/product/FIELDFACTOR_PRODUCT_DECISION_ARCHITECTURE_V1.md
   4. docs/product/FIELDFACTOR_DECISION_CASE_CONTRACT_V1.md     (v1.1 · §9, §10)
   5. docs/product/FIELDFACTOR_REPORT_DECISION_FLOW_V1.md
   6. docs/product/FIELDFACTOR_DECISION_TRACEABILITY_V1.md      (злито PR #15 · PROPOSED)
   7. docs/product/FIELDFACTOR_CONTRACT_RECONCILIATION_V1.md    (PROPOSED)
-  8. docs/product/FIELDFACTOR_OWNER_DECISION_LOG.md            (DEC-001…DEC-017)
+  8. docs/product/FIELDFACTOR_OWNER_DECISION_LOG.md            (DEC-001…DEC-018)
+  9. docs/product/FIELDFACTOR_P4_REAL_CASE_AND_DATA_READINESS_PROTOCOL_V1.md   (LOCKED)
+ 10. docs/product/FIELDFACTOR_P4_ACIDITY_LIMING_VERTICAL_SLICE_CONTRACT_V1.md  (LOCKED)
 ```
