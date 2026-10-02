@@ -1,0 +1,1387 @@
+{
+ "версія": "2026-10-02 · Пакет 2 · чернетка на поблочне погодження",
+ "про": [
+  "Каталог перевірок як ПОКАЖЧИК: DOMAIN -> РОДИНА -> ПЕРЕВІРКА.",
+  "Нових канонічних ID не створює: усі цілі — із ЗАЛОЧЕНИХ каталогів.",
+  "Порогів не тримає. Тримає rule_ref — посилання на авторитет правила.",
+  "Чисел господарства не тримає: тримає ПРАВИЛА популяції.",
+  "ТОЖСАМІСТЬ і РАНТАЙМ — різні речі: REGISTER_ONLY означає ЗАЛОЧЕНУ",
+  "тожсамість без підключення до рантайму, а не незалочену тожсамість.",
+  "Форма виходу: ВСТАНОВЛЕНО тільки там, де її назвала програма §15."
+ ],
+ "авторитети": {
+  "тожсамість_база": "FIELDFACTOR_CANONICAL_CATALOG_V1_0 · LOCKED · 183 ID",
+  "тожсамість_розширення": "FIELDFACTOR_CANONICAL_CATALOG_EXTENSION_V1_1 · OWNER-APPROVED / LOCKED 2026-09-30 · 55 ID · суфікс _DRAFT у назві файла — слід гілки огляду, зміст залочений",
+  "міграція": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 · OWNER-APPROVED / LOCKED 2026-09-30",
+  "форми_виходу": "FIELDFACTOR_MASTER_EXECUTION_PLAN_TO_ZONING_V1 §15",
+  "життєвий_цикл": "app/core/canonical_registry.py · LifecycleState",
+  "числа_складу_бази": "робота/.../params/склад_бази.json · поза git · ЄДИНЕ джерело чисел; каталог їх не дублює"
+ },
+ "перевірки": [
+  {
+   "код": "C01",
+   "legacy_ключ": "гранулометрія",
+   "назва": "Гранулометрія",
+   "домени": [
+    "force.weather",
+    "force.soil"
+   ],
+   "родина": "даність",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "state.soil_texture",
+     "semantic_type": "STATE",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    },
+    {
+     "canonical_id": "indicator.soil_sand_fraction",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    },
+    {
+     "canonical_id": "indicator.soil_clay_fraction",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "CONTEXT_REQUIRED",
+    "потрібен_контекст": true,
+    "дія_міграції": "SPLIT",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [
+     "state.soil_texture",
+     "indicator.soil_sand_fraction",
+     "indicator.soil_clay_fraction"
+    ],
+    "цілі_REGISTER_ONLY": []
+   },
+   "rule_ref": "текстурні градації USDA з протоколу ХАНЗЕ АГРІ",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "аналіз",
+    "правило_популяції": "полів_із_аналізом_ґрунту",
+    "джерело_покриття": "лабораторний протокол кампанії відбору",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "кампанія відбору ґрунту"
+   },
+   "форма_виходу": {
+    "форма": "B",
+    "статус": "ВСТАНОВЛЕНО",
+    "підстава": "MASTER_EXECUTION_PLAN §15 · названо поіменно"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C02",
+   "legacy_ключ": "органіка",
+   "назва": "Органічна речовина",
+   "домени": [
+    "force.weather",
+    "force.soil"
+   ],
+   "родина": "даність",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "indicator.organic_matter",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    },
+    {
+     "canonical_id": "state.soil_organic_matter",
+     "semantic_type": "STATE",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "CONTEXT_REQUIRED",
+    "потрібен_контекст": true,
+    "дія_міграції": "SPLIT",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [
+     "indicator.organic_matter",
+     "state.soil_organic_matter"
+    ],
+    "цілі_REGISTER_ONLY": []
+   },
+   "rule_ref": "протокол ХАНЗЕ АГРІ, аркуш «Діаграма»",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "аналіз",
+    "правило_популяції": "полів_із_аналізом_ґрунту",
+    "джерело_покриття": "лабораторний протокол кампанії відбору",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "кампанія відбору ґрунту"
+   },
+   "форма_виходу": {
+    "форма": null,
+    "статус": "НЕ_ВСТАНОВЛЕНО",
+    "підстава": "типи цілей INDICATOR·STATE форму однозначно не визначають; класифікація КОНТЕКСТ -> застосовне правило -> знахідка робиться окремо, по перевірці"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C03",
+   "legacy_ключ": "ЄКО",
+   "назва": "Ємність катіонного обміну",
+   "домени": [
+    "force.weather",
+    "force.soil"
+   ],
+   "родина": "даність",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "indicator.cec",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    },
+    {
+     "canonical_id": "state.soil_cec",
+     "semantic_type": "STATE",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "CONTEXT_REQUIRED",
+    "потрібен_контекст": true,
+    "дія_міграції": "SPLIT",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [
+     "indicator.cec",
+     "state.soil_cec"
+    ],
+    "цілі_REGISTER_ONLY": []
+   },
+   "rule_ref": "Yara UK, «Understanding Cation Exchange Capacity»",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "аналіз",
+    "правило_популяції": "полів_із_аналізом_ґрунту",
+    "джерело_покриття": "лабораторний протокол кампанії відбору",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "кампанія відбору ґрунту"
+   },
+   "форма_виходу": {
+    "форма": "B",
+    "статус": "ВСТАНОВЛЕНО",
+    "підстава": "MASTER_EXECUTION_PLAN §15 · названо поіменно"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C04",
+   "legacy_ключ": "просідання",
+   "назва": "Просідання у важкі роки",
+   "домени": [
+    "force.weather"
+   ],
+   "родина": "все",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "signal.weather_sensitivity",
+     "semantic_type": "SIGNAL",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "RESOLVED_SINGLE",
+    "потрібен_контекст": false,
+    "дія_міграції": "SIGNAL_ONLY",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [
+     "signal.weather_sensitivity"
+    ],
+    "цілі_REGISTER_ONLY": []
+   },
+   "rule_ref": "робочий, підтвердити",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "просідання",
+    "правило_популяції": "полів_із_метрикою_просідання",
+    "джерело_покриття": "аркуш weather_sensitivity",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "роки історії врожайності"
+   },
+   "форма_виходу": {
+    "форма": "A",
+    "статус": "ПРОПОЗИЦІЯ",
+    "підстава": "залочений семантичний тип цілі · SIGNAL: сигнал або є, або немає"
+   },
+   "легасі_статус": "кандидат"
+  },
+  {
+   "код": "C05",
+   "legacy_ключ": "pH",
+   "назва": "Кислотність, pH H₂O",
+   "домени": [
+    "force.soil"
+   ],
+   "родина": "змінюємо",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "indicator.ph_kcl",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    },
+    {
+     "canonical_id": "indicator.ph_h2o",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    },
+    {
+     "canonical_id": "indicator.buffer_ph",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    },
+    {
+     "canonical_id": "state.soil_acidity",
+     "semantic_type": "STATE",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "CONTEXT_REQUIRED",
+    "потрібен_контекст": true,
+    "дія_міграції": "SPLIT",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [
+     "indicator.ph_kcl",
+     "indicator.ph_h2o",
+     "indicator.buffer_ph",
+     "state.soil_acidity"
+    ],
+    "цілі_REGISTER_ONLY": []
+   },
+   "rule_ref": "протокол ХАНЗЕ АГРІ, аркуш «Діаграма»",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "аналіз",
+    "правило_популяції": "полів_із_аналізом_ґрунту",
+    "джерело_покриття": "лабораторний протокол кампанії відбору",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "кампанія відбору ґрунту"
+   },
+   "форма_виходу": {
+    "форма": null,
+    "статус": "НЕ_ВСТАНОВЛЕНО",
+    "підстава": "типи цілей INDICATOR·STATE форму однозначно не визначають; класифікація КОНТЕКСТ -> застосовне правило -> знахідка робиться окремо, по перевірці"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C06",
+   "legacy_ключ": "P",
+   "назва": "Рухомий фосфор",
+   "домени": [
+    "force.soil"
+   ],
+   "родина": "змінюємо",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "indicator.soil_phosphorus",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    },
+    {
+     "canonical_id": "state.soil_phosphorus_supply",
+     "semantic_type": "STATE",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "CONTEXT_REQUIRED",
+    "потрібен_контекст": true,
+    "дія_міграції": "SPLIT",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [
+     "indicator.soil_phosphorus",
+     "state.soil_phosphorus_supply"
+    ],
+    "цілі_REGISTER_ONLY": []
+   },
+   "rule_ref": "протокол ХАНЗЕ АГРІ, аркуш «Діаграма»",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "аналіз",
+    "правило_популяції": "полів_із_аналізом_ґрунту",
+    "джерело_покриття": "лабораторний протокол кампанії відбору",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "кампанія відбору ґрунту"
+   },
+   "форма_виходу": {
+    "форма": null,
+    "статус": "НЕ_ВСТАНОВЛЕНО",
+    "підстава": "типи цілей INDICATOR·STATE форму однозначно не визначають; класифікація КОНТЕКСТ -> застосовне правило -> знахідка робиться окремо, по перевірці"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C07",
+   "legacy_ключ": "K",
+   "назва": "Обмінний калій",
+   "домени": [
+    "force.soil"
+   ],
+   "родина": "змінюємо",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "indicator.soil_potassium",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    },
+    {
+     "canonical_id": "state.soil_potassium_supply",
+     "semantic_type": "STATE",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "CONTEXT_REQUIRED",
+    "потрібен_контекст": true,
+    "дія_міграції": "SPLIT",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [
+     "indicator.soil_potassium",
+     "state.soil_potassium_supply"
+    ],
+    "цілі_REGISTER_ONLY": []
+   },
+   "rule_ref": "протокол ХАНЗЕ АГРІ, аркуш «Діаграма»",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "аналіз",
+    "правило_популяції": "полів_із_аналізом_ґрунту",
+    "джерело_покриття": "лабораторний протокол кампанії відбору",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "кампанія відбору ґрунту"
+   },
+   "форма_виходу": {
+    "форма": null,
+    "статус": "НЕ_ВСТАНОВЛЕНО",
+    "підстава": "типи цілей INDICATOR·STATE форму однозначно не визначають; класифікація КОНТЕКСТ -> застосовне правило -> знахідка робиться окремо, по перевірці"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C08",
+   "legacy_ключ": "Mg",
+   "назва": "Обмінний магній",
+   "домени": [
+    "force.soil"
+   ],
+   "родина": "змінюємо",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "indicator.soil_magnesium",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    },
+    {
+     "canonical_id": "state.soil_magnesium_supply",
+     "semantic_type": "STATE",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "CONTEXT_REQUIRED",
+    "потрібен_контекст": true,
+    "дія_міграції": "SPLIT",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [
+     "indicator.soil_magnesium",
+     "state.soil_magnesium_supply"
+    ],
+    "цілі_REGISTER_ONLY": []
+   },
+   "rule_ref": "протокол ХАНЗЕ АГРІ, аркуш «Діаграма»",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "аналіз",
+    "правило_популяції": "полів_із_аналізом_ґрунту",
+    "джерело_покриття": "лабораторний протокол кампанії відбору",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "кампанія відбору ґрунту"
+   },
+   "форма_виходу": {
+    "форма": null,
+    "статус": "НЕ_ВСТАНОВЛЕНО",
+    "підстава": "типи цілей INDICATOR·STATE форму однозначно не визначають; класифікація КОНТЕКСТ -> застосовне правило -> знахідка робиться окремо, по перевірці"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C09",
+   "legacy_ключ": "S",
+   "назва": "Сірка",
+   "домени": [
+    "force.soil"
+   ],
+   "родина": "змінюємо",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "indicator.soil_sulfur",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    },
+    {
+     "canonical_id": "state.soil_sulfur_supply",
+     "semantic_type": "STATE",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "CONTEXT_REQUIRED",
+    "потрібен_контекст": true,
+    "дія_міграції": "SPLIT",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [
+     "indicator.soil_sulfur",
+     "state.soil_sulfur_supply"
+    ],
+    "цілі_REGISTER_ONLY": []
+   },
+   "rule_ref": "протокол ХАНЗЕ АГРІ, аркуш «Діаграма»",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "аналіз",
+    "правило_популяції": "полів_із_аналізом_ґрунту",
+    "джерело_покриття": "лабораторний протокол кампанії відбору",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "кампанія відбору ґрунту"
+   },
+   "форма_виходу": {
+    "форма": null,
+    "статус": "НЕ_ВСТАНОВЛЕНО",
+    "підстава": "типи цілей INDICATOR·STATE форму однозначно не визначають; класифікація КОНТЕКСТ -> застосовне правило -> знахідка робиться окремо, по перевірці"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C10",
+   "legacy_ключ": "провали_під_слабкою",
+   "назва": "Провали під культурою, слабкою на масиві",
+   "домени": [
+    "force.technology"
+   ],
+   "родина": "розміщення",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "signal.crop_massif_underperformance",
+     "semantic_type": "SIGNAL",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "RESOLVED_SINGLE",
+    "потрібен_контекст": false,
+    "дія_міграції": "SIGNAL_ONLY",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [
+     "signal.crop_massif_underperformance"
+    ],
+    "цілі_REGISTER_ONLY": []
+   },
+   "rule_ref": "робочий, підтвердити",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "усі",
+    "правило_популяції": "типізована_когорта",
+    "джерело_покриття": "реєстр полів + класифікація типу поля",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "роки історії культур"
+   },
+   "форма_виходу": {
+    "форма": "A",
+    "статус": "ПРОПОЗИЦІЯ",
+    "підстава": "залочений семантичний тип цілі · SIGNAL: сигнал або є, або немає"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C11",
+   "legacy_ключ": "невідповідність",
+   "назва": "Невідповідність культури полю",
+   "домени": [
+    "force.technology"
+   ],
+   "родина": "розміщення",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "signal.crop_field_mismatch",
+     "semantic_type": "SIGNAL",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "RESOLVED_SINGLE",
+    "потрібен_контекст": false,
+    "дія_міграції": "SIGNAL_ONLY",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [
+     "signal.crop_field_mismatch"
+    ],
+    "цілі_REGISTER_ONLY": []
+   },
+   "rule_ref": "робочий, підтвердити",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "усі",
+    "правило_популяції": "типізована_когорта",
+    "джерело_покриття": "реєстр полів + класифікація типу поля",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "роки історії культур"
+   },
+   "форма_виходу": {
+    "форма": "A",
+    "статус": "ПРОПОЗИЦІЯ",
+    "підстава": "залочений семантичний тип цілі · SIGNAL: сигнал або є, або немає"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C12",
+   "legacy_ключ": "соняшник_повернення",
+   "назва": "Соняшник: повернення раніше 4 років",
+   "домени": [
+    "force.technology"
+   ],
+   "родина": "розміщення",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "violation.crop_return_interval",
+     "semantic_type": "VIOLATION",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "RESOLVED_SINGLE",
+    "потрібен_контекст": false,
+    "дія_міграції": "RENAME",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [
+     "violation.crop_return_interval"
+    ],
+    "цілі_REGISTER_ONLY": []
+   },
+   "rule_ref": "rotation_metrics, розраховано при збірці бази",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "усі",
+    "правило_популяції": "типізована_когорта",
+    "джерело_покриття": "реєстр полів + класифікація типу поля",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "роки історії культур"
+   },
+   "форма_виходу": {
+    "форма": "C",
+    "статус": "ПРОПОЗИЦІЯ",
+    "підстава": "залочений семантичний тип цілі · VIOLATION: порушення — це результат правила"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C13",
+   "legacy_ключ": "монокультура_3",
+   "назва": "Монокультура 3+ роки",
+   "домени": [
+    "force.technology"
+   ],
+   "родина": "розміщення",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "violation.consecutive_same_crop",
+     "semantic_type": "VIOLATION",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "RESOLVED_SINGLE",
+    "потрібен_контекст": false,
+    "дія_міграції": "RENAME",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [
+     "violation.consecutive_same_crop"
+    ],
+    "цілі_REGISTER_ONLY": []
+   },
+   "rule_ref": "rotation_metrics, розраховано при збірці бази",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "усі",
+    "правило_популяції": "типізована_когорта",
+    "джерело_покриття": "реєстр полів + класифікація типу поля",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "роки історії культур"
+   },
+   "форма_виходу": {
+    "форма": "C",
+    "статус": "ПРОПОЗИЦІЯ",
+    "підстава": "залочений семантичний тип цілі · VIOLATION: порушення — це результат правила"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C14",
+   "legacy_ключ": "тріазоли_років",
+   "назва": "Тріазоли",
+   "домени": [
+    "force.technology"
+   ],
+   "родина": "захист",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "indicator.moa_seasons_with_use",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "REGISTER_ONLY",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_EXTENSION_V1_1",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "RESOLVED_SINGLE",
+    "потрібен_контекст": false,
+    "дія_міграції": "MERGE",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [],
+    "цілі_REGISTER_ONLY": [
+     "indicator.moa_seasons_with_use"
+    ]
+   },
+   "rule_ref": "робочий, підтвердити",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "журнал",
+    "правило_популяції": "полів_із_журналом_операцій",
+    "джерело_покриття": "журнал операцій господарства",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "сезони журналу операцій"
+   },
+   "форма_виходу": {
+    "форма": null,
+    "статус": "НЕ_ВСТАНОВЛЕНО",
+    "підстава": "типи цілей INDICATOR форму однозначно не визначають; класифікація КОНТЕКСТ -> застосовне правило -> знахідка робиться окремо, по перевірці"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C15",
+   "legacy_ключ": "тіофанат_років",
+   "назва": "Тіофанат-метил",
+   "домени": [
+    "force.technology"
+   ],
+   "родина": "захист",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "indicator.moa_seasons_with_use",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "REGISTER_ONLY",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_EXTENSION_V1_1",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "RESOLVED_SINGLE",
+    "потрібен_контекст": false,
+    "дія_міграції": "MERGE",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [],
+    "цілі_REGISTER_ONLY": [
+     "indicator.moa_seasons_with_use"
+    ]
+   },
+   "rule_ref": "робочий, підтвердити",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "журнал",
+    "правило_популяції": "полів_із_журналом_операцій",
+    "джерело_покриття": "журнал операцій господарства",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "сезони журналу операцій"
+   },
+   "форма_виходу": {
+    "форма": null,
+    "статус": "НЕ_ВСТАНОВЛЕНО",
+    "підстава": "типи цілей INDICATOR форму однозначно не визначають; класифікація КОНТЕКСТ -> застосовне правило -> знахідка робиться окремо, по перевірці"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C16",
+   "legacy_ключ": "стробілурини_років",
+   "назва": "Стробілурини",
+   "домени": [
+    "force.technology"
+   ],
+   "родина": "захист",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "indicator.moa_seasons_with_use",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "REGISTER_ONLY",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_EXTENSION_V1_1",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "RESOLVED_SINGLE",
+    "потрібен_контекст": false,
+    "дія_міграції": "MERGE",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [],
+    "цілі_REGISTER_ONLY": [
+     "indicator.moa_seasons_with_use"
+    ]
+   },
+   "rule_ref": "робочий, підтвердити",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "журнал",
+    "правило_популяції": "полів_із_журналом_операцій",
+    "джерело_покриття": "журнал операцій господарства",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "сезони журналу операцій"
+   },
+   "форма_виходу": {
+    "форма": null,
+    "статус": "НЕ_ВСТАНОВЛЕНО",
+    "підстава": "типи цілей INDICATOR форму однозначно не визначають; класифікація КОНТЕКСТ -> застосовне правило -> знахідка робиться окремо, по перевірці"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C17",
+   "legacy_ключ": "accase_років",
+   "назва": "ACCase-гербіциди",
+   "домени": [
+    "force.technology"
+   ],
+   "родина": "захист",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "indicator.moa_seasons_with_use",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "REGISTER_ONLY",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_EXTENSION_V1_1",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "RESOLVED_SINGLE",
+    "потрібен_контекст": false,
+    "дія_міграції": "MERGE",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [],
+    "цілі_REGISTER_ONLY": [
+     "indicator.moa_seasons_with_use"
+    ]
+   },
+   "rule_ref": "робочий, підтвердити",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "журнал",
+    "правило_популяції": "полів_із_журналом_операцій",
+    "джерело_покриття": "журнал операцій господарства",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "сезони журналу операцій"
+   },
+   "форма_виходу": {
+    "форма": null,
+    "статус": "НЕ_ВСТАНОВЛЕНО",
+    "підстава": "типи цілей INDICATOR форму однозначно не визначають; класифікація КОНТЕКСТ -> застосовне правило -> знахідка робиться окремо, по перевірці"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C18",
+   "legacy_ключ": "als_років",
+   "назва": "ALS-гербіциди",
+   "домени": [
+    "force.technology"
+   ],
+   "родина": "захист",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "indicator.moa_seasons_with_use",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "REGISTER_ONLY",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_EXTENSION_V1_1",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "RESOLVED_SINGLE",
+    "потрібен_контекст": false,
+    "дія_міграції": "MERGE",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [],
+    "цілі_REGISTER_ONLY": [
+     "indicator.moa_seasons_with_use"
+    ]
+   },
+   "rule_ref": "робочий, підтвердити",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "журнал",
+    "правило_популяції": "полів_із_журналом_операцій",
+    "джерело_покриття": "журнал операцій господарства",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "сезони журналу операцій"
+   },
+   "форма_виходу": {
+    "форма": null,
+    "статус": "НЕ_ВСТАНОВЛЕНО",
+    "підстава": "типи цілей INDICATOR форму однозначно не визначають; класифікація КОНТЕКСТ -> застосовне правило -> знахідка робиться окремо, по перевірці"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C19",
+   "legacy_ключ": "тріазоли_за_сезон",
+   "назва": "Тріазоли кілька разів за сезон",
+   "домени": [
+    "force.technology"
+   ],
+   "родина": "захист",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "indicator.same_moa_applications_per_season",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    },
+    {
+     "canonical_id": "violation.moa_rotation_rule",
+     "semantic_type": "VIOLATION",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "CONTEXT_REQUIRED",
+    "потрібен_контекст": true,
+    "дія_міграції": "SPLIT",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [
+     "indicator.same_moa_applications_per_season",
+     "violation.moa_rotation_rule"
+    ],
+    "цілі_REGISTER_ONLY": []
+   },
+   "rule_ref": "робочий, підтвердити",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "журнал",
+    "правило_популяції": "полів_із_журналом_операцій",
+    "джерело_покриття": "журнал операцій господарства",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "сезони журналу операцій"
+   },
+   "форма_виходу": {
+    "форма": null,
+    "статус": "НЕ_ВСТАНОВЛЕНО",
+    "підстава": "типи цілей INDICATOR·VIOLATION форму однозначно не визначають; класифікація КОНТЕКСТ -> застосовне правило -> знахідка робиться окремо, по перевірці"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C20",
+   "legacy_ключ": "післядія",
+   "назва": "Післядія перед чутливою культурою",
+   "домени": [
+    "force.technology"
+   ],
+   "родина": "захист",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "exposure.herbicide_carryover",
+     "semantic_type": "EXPOSURE",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    },
+    {
+     "canonical_id": "cause.herbicide_carryover_phytotoxicity",
+     "semantic_type": "CAUSE",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "CAUSE_ELIGIBLE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "CONTEXT_REQUIRED",
+    "потрібен_контекст": true,
+    "дія_міграції": "SPLIT",
+    "дозвіл_на_гроші": "CAUSE_TARGET_PRESENT",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [
+     "exposure.herbicide_carryover",
+     "cause.herbicide_carryover_phytotoxicity"
+    ],
+    "цілі_REGISTER_ONLY": []
+   },
+   "rule_ref": "робочий, підтвердити",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "журнал",
+    "правило_популяції": "полів_із_журналом_операцій",
+    "джерело_покриття": "журнал операцій господарства",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "сезони журналу операцій"
+   },
+   "форма_виходу": {
+    "форма": null,
+    "статус": "НЕ_ВСТАНОВЛЕНО",
+    "підстава": "типи цілей CAUSE·EXPOSURE форму однозначно не визначають; класифікація КОНТЕКСТ -> застосовне правило -> знахідка робиться окремо, по перевірці"
+   },
+   "легасі_статус": "кандидат"
+  },
+  {
+   "код": "C21",
+   "legacy_ключ": "баланс_відємний",
+   "назва": "Від'ємний баланс P₂O₅ або K₂O",
+   "домени": [
+    "force.technology"
+   ],
+   "родина": "живлення",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "indicator.phosphorus_balance",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    },
+    {
+     "canonical_id": "indicator.potassium_balance",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "CONTEXT_REQUIRED",
+    "потрібен_контекст": true,
+    "дія_міграції": "SPLIT",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [
+     "indicator.phosphorus_balance",
+     "indicator.potassium_balance"
+    ],
+    "цілі_REGISTER_ONLY": []
+   },
+   "rule_ref": "винос — аркуш removal; внесено — agronomy",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "журнал",
+    "правило_популяції": "полів_із_журналом_операцій",
+    "джерело_покриття": "журнал операцій господарства",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "сезони журналу операцій"
+   },
+   "форма_виходу": {
+    "форма": null,
+    "статус": "НЕ_ВСТАНОВЛЕНО",
+    "підстава": "типи цілей INDICATOR форму однозначно не визначають; класифікація КОНТЕКСТ -> застосовне правило -> знахідка робиться окремо, по перевірці"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C22",
+   "legacy_ключ": "баланс_при_низькому",
+   "назва": "Від'ємний баланс при низькому вмісті в ґрунті",
+   "домени": [
+    "force.technology"
+   ],
+   "родина": "живлення",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "signal.nutrient_balance_at_low_supply",
+     "semantic_type": "SIGNAL",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "RESOLVED_SINGLE",
+    "потрібен_контекст": false,
+    "дія_міграції": "SIGNAL_ONLY",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [
+     "signal.nutrient_balance_at_low_supply"
+    ],
+    "цілі_REGISTER_ONLY": []
+   },
+   "rule_ref": "винос — аркуш removal; рівні — протокол ХАНЗЕ АГРІ",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "журнал_і_аналіз",
+    "правило_популяції": "перетин_журналу_й_аналізу",
+    "джерело_покриття": "журнал операцій ∩ лабораторний протокол",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "сезони журналу ∩ кампанія відбору"
+   },
+   "форма_виходу": {
+    "форма": "A",
+    "статус": "ПРОПОЗИЦІЯ",
+    "підстава": "залочений семантичний тип цілі · SIGNAL: сигнал або є, або немає"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C23",
+   "legacy_ключ": "фао",
+   "назва": "Група стиглості (ФАО)",
+   "домени": [
+    "force.technology"
+   ],
+   "родина": "гібрид",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "indicator.hybrid_maturity_group",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "RESOLVED_SINGLE",
+    "потрібен_контекст": false,
+    "дія_міграції": "RENAME",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [
+     "indicator.hybrid_maturity_group"
+    ],
+    "цілі_REGISTER_ONLY": []
+   },
+   "rule_ref": "—",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "немає",
+    "правило_популяції": "порожня_популяція",
+    "джерело_покриття": "придатного джерела немає",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": null
+   },
+   "форма_виходу": {
+    "форма": null,
+    "статус": "НЕ_ВСТАНОВЛЕНО",
+    "підстава": "типи цілей INDICATOR форму однозначно не визначають; класифікація КОНТЕКСТ -> застосовне правило -> знахідка робиться окремо, по перевірці"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C24",
+   "legacy_ключ": "оранка_3",
+   "назва": "Оранка 3 і більше сезонів із шести",
+   "домени": [
+    "force.technology"
+   ],
+   "родина": "обробіток",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "indicator.ploughing_season_count",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "REGISTER_ONLY",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_EXTENSION_V1_1",
+     "historical_money_role": "NONE"
+    },
+    {
+     "canonical_id": "indicator.ploughing_share",
+     "semantic_type": "INDICATOR",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    },
+    {
+     "canonical_id": "violation.frequent_inversion_tillage",
+     "semantic_type": "VIOLATION",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "CONTEXT_REQUIRED",
+    "потрібен_контекст": true,
+    "дія_міграції": "SPLIT",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [
+     "indicator.ploughing_share",
+     "violation.frequent_inversion_tillage"
+    ],
+    "цілі_REGISTER_ONLY": [
+     "indicator.ploughing_season_count"
+    ]
+   },
+   "rule_ref": "робочий, підтвердити",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "журнал",
+    "правило_популяції": "полів_із_журналом_операцій",
+    "джерело_покриття": "журнал операцій господарства",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "сезони журналу операцій"
+   },
+   "форма_виходу": {
+    "форма": null,
+    "статус": "НЕ_ВСТАНОВЛЕНО",
+    "підстава": "типи цілей INDICATOR·VIOLATION форму однозначно не визначають; класифікація КОНТЕКСТ -> застосовне правило -> знахідка робиться окремо, по перевірці"
+   },
+   "легасі_статус": null
+  },
+  {
+   "код": "C25",
+   "legacy_ключ": "оранка_на_легкому",
+   "назва": "Оранка 3 і більше сезонів на легкому ґрунті",
+   "домени": [
+    "force.technology"
+   ],
+   "родина": "обробіток",
+   "канонічні_цілі": [
+    {
+     "canonical_id": "state.soil_texture",
+     "semantic_type": "STATE",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    },
+    {
+     "canonical_id": "practice.tillage_system",
+     "semantic_type": "PRACTICE",
+     "lifecycle": "ACTIVE",
+     "identity_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0",
+     "historical_money_role": "NONE"
+    }
+   ],
+   "тожсамість": {
+    "однозначність": "CONTEXT_REQUIRED",
+    "потрібен_контекст": true,
+    "дія_міграції": "SPLIT",
+    "дозвіл_на_гроші": "NONE",
+    "авторитет": "FIELDFACTOR_MIGRATION_MATRIX_CONTRACT_V1_1 §7.3"
+   },
+   "рантайм": {
+    "цілі_ACTIVE": [
+     "state.soil_texture",
+     "practice.tillage_system"
+    ],
+    "цілі_REGISTER_ONLY": []
+   },
+   "rule_ref": "робочий, підтвердити",
+   "знаменник": {
+    "зерно_чисельника": "FIELD",
+    "зерно_знаменника": "FIELD",
+    "правило_покриття": "журнал_і_аналіз",
+    "правило_популяції": "перетин_журналу_й_аналізу",
+    "джерело_покриття": "журнал операцій ∩ лабораторний протокол",
+    "джерело_універсуму": "реєстр полів господарства",
+    "показана_когорта": "типізована_когорта",
+    "m_checked": "полів, де обчислювач віддав не-None",
+    "період": "сезони журналу ∩ кампанія відбору"
+   },
+   "форма_виходу": {
+    "форма": null,
+    "статус": "НЕ_ВСТАНОВЛЕНО",
+    "підстава": "типи цілей PRACTICE·STATE форму однозначно не визначають; класифікація КОНТЕКСТ -> застосовне правило -> знахідка робиться окремо, по перевірці"
+   },
+   "легасі_статус": null
+  }
+ ]
+}
