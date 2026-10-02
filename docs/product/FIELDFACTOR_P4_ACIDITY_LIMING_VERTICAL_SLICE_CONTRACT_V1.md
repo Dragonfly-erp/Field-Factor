@@ -2,6 +2,10 @@
 
 **Revision:** R3
 **Status:** OWNER-APPROVED / LOCKED
+**Amendment 1.1 (`DEC-019`, 2026-10-02):** the downstream gate is narrowed to
+`P5B` / Screen 03 / Screen 03.1. `P5A` — factor-system foundation and approved
+Screen 02 changes — is **not** held by the P4 gate. **No P4 PASS / HOLD / FAIL
+requirement of this contract is changed or weakened.** See §16.1 and §17.6.
 **Document class:** PRODUCT / METHOD / IMPLEMENTATION EXECUTION CONTRACT
 **Phase:** P4
 **Scope:** one `ACIDITY → LIMING` vertical architecture validated through a mandatory neutral PRIMARY CASE and, only when required, one real AUXILIARY COVERAGE CASE
@@ -1075,7 +1079,7 @@ Before PRIMARY execution:
 - runtime construction contract fixed;
 - parameter scope/status honest;
 - status meanings mapped to existing vocabulary;
-- Screen 03 closed.
+- Screen 03 and Screen 03.1 closed (`DEC-019`); `P5A` is not gated.
 
 ## 16.2 PRIMARY execution
 
@@ -1223,7 +1227,18 @@ FAIL includes:
 
 ## 17.6 Downstream gate
 
-Screen 03 / P5 remains closed until final P4 PASS.
+**Amended by `DEC-019`.**
+
+```
+P4 PASS is NOT required to execute P5A
+   (factor-system foundation, approved Screen 02 changes)
+
+P4 PASS IS required before approval and implementation of
+   P5B / Screen 03 / Screen 03.1
+```
+
+Untested PR functionality is **not** a source of production truth. The PASS /
+HOLD / FAIL requirements of §17.1–§17.5 are **unchanged**.
 
 ---
 
