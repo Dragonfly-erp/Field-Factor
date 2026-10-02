@@ -26,7 +26,7 @@
 |---|---|
 | репозиторій | `Dragonfly-erp/Field-Factor` |
 | дата знімка | 2026-10-02 · **оновлено** |
-| `origin/main` на момент написання | **`d5baa4446ab52034f821edd302df5d6013efc148`** (після PR #19) |
+| `origin/main` на момент написання | **`3b27f795e31ab34ba1b3d83d4eddff30282cbc8d`** (після PR #20) |
 | останній злитий архітектурний PR | **#13** · `docs: lock FieldFactor decision architecture v1` · злито 2026-10-02T08:25:44Z |
 | остання злита поправка авторитету | **#16** · `docs: correct action registry authority in architecture` · злито 2026-10-02T09:16:51Z · merge `dd17a83b` |
 | остання злита оперативна памʼять | **#14** · `docs: add FieldFactor operational memory v1` · злито 2026-10-02T09:21:13Z · merge `c755725e` |
@@ -71,9 +71,10 @@ ce7cd2f  PR #12  екран 02                  head bd2145c5
 | `product/FIELDFACTOR_PRODUCT_DECISION_ARCHITECTURE_V1` | OWNER-APPROVED / LOCKED |
 | `product/FIELDFACTOR_DECISION_CASE_CONTRACT_V1` | OWNER-APPROVED / LOCKED · **v1.1** · §9 просторова опора **ґрунту** (умовна), §10 відкладений шов |
 | `product/FIELDFACTOR_REPORT_DECISION_FLOW_V1` | OWNER-APPROVED / LOCKED |
+| `product/FIELDFACTOR_MASTER_EXECUTION_PLAN_TO_ZONING_V1` | **OWNER-APPROVED / ACTIVE WORK PROGRAM** · програма виконання до чотирьох просторово-економічних кейсів |
 | `product/FIELDFACTOR_P4_REAL_CASE_AND_DATA_READINESS_PROTOCOL_V1` | **OWNER-APPROVED / LOCKED** · R3 · вибір ОСНОВНОГО й умовного ДОПОМІЖНОГО Case |
 | `product/FIELDFACTOR_P4_ACIDITY_LIMING_VERTICAL_SLICE_CONTRACT_V1` | **OWNER-APPROVED / LOCKED** · R3 · виконання Case · ворота `PASS` / `HOLD` / `FAIL` |
-| `product/FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1` | OWNER-APPROVED / ACTIVE · **v1.2** (ворота P4 · `DEC-018`) |
+| `product/FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1` | OWNER-APPROVED / ACTIVE · **v1.3** (`P5A`/`P5B` · `DEC-019`) |
 | `product/FIELDFACTOR_DECISION_TRACEABILITY_V1` | **PROPOSED / REVIEW REQUIRED** · злито PR #15 |
 | `product/FIELDFACTOR_CONTRACT_RECONCILIATION_V1` | **PROPOSED / REVIEW REQUIRED** |
 | `CANONICAL_CATALOG_EXTENSION_V1_1_DRAFT` · `MIGRATION_MATRIX_CONTRACT_V1_1_DRAFT` | DRAFT |
@@ -193,7 +194,7 @@ P4 PASS = ОСНОВНИЙ пройшов чесно
         І шви(ОСНОВНИЙ) ∪ шви(ДОПОМІЖНИЙ) ⊇ обовʼязкові активні шви P4
 ДОПОМІЖНИЙ мусить покрити ВСІ незадіяні шви; часткове покриття не годиться
 немає повного доповнення → P4 = HOLD
-екран 03 і P5 закриті до ОСТАТОЧНОГО проходження P4
+DEC-019: закриті P5B · екран 03 · екран 03.1; P5A НЕ стримується
 ```
 
 Повний перелік умов входу й виходу — `DECISION_SYSTEM_ROADMAP_V1` §1 · P4
@@ -205,6 +206,11 @@ P4 PASS = ОСНОВНИЙ пройшов чесно
 
 > **MUST NOT.** Редизайн екрана 03 **не починається** раніше за ворота P4:
 > доки один реальний Case не пройде наскрізь чесно, перебудова 03 заборонена.
+
+> **Поправлено `DEC-019`.** Та сама заборона діє на екран **03.1** і на решту
+> `P5B`. **`P5A`** — фундамент системи факторів і погоджені зміни екрана 02 —
+> воротами P4 **не стримується** й виконується паралельно з прийманням P4.
+> Неперевірена функціональність PR #21 джерелом готовності **не є**.
 
 ---
 
@@ -344,18 +350,35 @@ CURRENT:
   екрани 00 · 01 · 02 — ухвалені візуальні чекпойнти
   ворота P4 залочені: DEC-016 · DEC-017
   контракти P4 залочені (R3): ПРОТОКОЛ ГОТОВНОСТІ + КОНТРАКТ ЗРІЗУ · DEC-018
+  реалізація P4 подана PR #21 — ВІДКРИТИЙ, НЕ ЗЛИТИЙ, не є правдою main
+  майстер-план ухвалено: MASTER_EXECUTION_PLAN_TO_ZONING_V1 · DEC-020
+  ворота звужено: P5A не стримується P4 · DEC-019
 
-NEXT:
-  РЕАЛІЗАЦІЯ P4 ЗА ДВОМА ЗАЛОЧЕНИМИ КОНТРАКТАМИ
-  P4_REAL_CASE_AND_DATA_READINESS_PROTOCOL_V1 — обирає Case і ролі
-  P4_ACIDITY_LIMING_VERTICAL_SLICE_CONTRACT_V1 — проводить Case і судить ворота
-  ОСНОВНИЙ Case обовʼязковий і нейтральний; ДОПОМІЖНИЙ — лише коли
-  ОСНОВНИЙ лишив незадіяними обовʼязкові активні шви (DEC-018)
-  наскрізь: вимір → індикатор → стан → доказ → кандидат-причина →
-  альтернативи → action.liming → реостат → просторова застосовність →
-  ВАРТІСТЬ дії → план перевірки
-  вигода / чисте покращення — типізований блокер, власник P10
-  фінального ZONAL P4 не віддає; зональності не вимагає
+АКТИВНА ПРОГРАМА РОБІТ:
+  docs/product/FIELDFACTOR_MASTER_EXECUTION_PLAN_TO_ZONING_V1.md
+  межа циклу: 00 → 01 → 02 → 03 → 03.1 → Фактор поля → простір
+              → ЧОТИРИ кейси → S0/S1/S2 → портфель рішень
+
+ПАКЕТ 0 — ВИКОНАНО цим пакетом:
+  майстер-план у git · DEC-019 ворота · DEC-020 програма
+  синхронізовано: ROADMAP · STATE · контракт зрізу · покажчик контексту
+
+NEXT — паралельно:
+  ПАКЕТ 1 · закрити P4: незалежна перевірка PR #21, лише дефекти P4,
+           відсутній horizon у блокері P10, тести, реальний прогін,
+           приватність; merge тільки окремим Owner GO
+  ПАКЕТ 2 · фундамент факторів (P5A, воротами P4 не стримується):
+           каталог DOMAIN → РОДИНА → ПЕРЕВІРКА над ЗАЛОЧЕНИМИ ID,
+           форми виходу, знаменник на рівні ПЕРЕВІРКИ, дефініція ≠ випадок,
+           карта «старе → нове», короткий список дій, розвідка дослідження
+  ПАКЕТ 3A/3B/3C/3E · гроші: Блок 6 1а+1в, контейнер гало, каркас вартості,
+           цінові бази й ПДВ
+  ПАКЕТ 4 · продуктизація входу: контракт входу, адаптер, чек приймання,
+           версіонований знімок, фікстура ненавʼязаності господарства
+
+  P4 лишається: ОСНОВНИЙ Case нейтральний; ДОПОМІЖНИЙ — лише коли ОСНОВНИЙ
+  лишив незадіяними обовʼязкові активні шви (DEC-018); вигода — блокер P10;
+  фінального ZONAL P4 не віддає
 
 BLOCKED:
   розрив на тип поля в грн/га — методу не існує
@@ -371,9 +394,12 @@ OWNER_DECISIONS:
   відкладено до P8: п. 10 · OD-2 параметри вапнування
   УХВАЛЕНО 2026-10-02: DEC-016 ворота P4 · DEC-017 просторова опора ґрунту
                        DEC-018 основний + умовний допоміжний Case (OD-3)
+                       DEC-019 P5A/P5B · ворота P4 не стримують P5A
 
 DO_NOT_START:
-  редизайн екрана 03 — до ОСТАТОЧНОГО проходження P4
+  редизайн екрана 03 · екран 03.1 · решта P5B — до ОСТАТОЧНОГО проходження P4
+    (DEC-019; P5A — фундамент факторів і погоджені зміни екрана 02 — НЕ стримується)
+  використання неперевіреної функціональності відкритого PR як production truth
   розширення на 25 факторів
   промоцію DEMO-чисел екрана 02 у звіт
   трактування Зведення як чинного авторитету
@@ -385,13 +411,14 @@ DO_NOT_START:
 
 FIRST_READ_NEXT_SESSION:
   1. docs/product/FIELDFACTOR_DECISION_SYSTEM_STATE.md         (цей файл)
-  2. docs/product/FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1.md    (v1.2 · ворота P4 · DEC-018)
-  3. docs/product/FIELDFACTOR_PRODUCT_DECISION_ARCHITECTURE_V1.md
-  4. docs/product/FIELDFACTOR_DECISION_CASE_CONTRACT_V1.md     (v1.1 · §9, §10)
-  5. docs/product/FIELDFACTOR_REPORT_DECISION_FLOW_V1.md
-  6. docs/product/FIELDFACTOR_DECISION_TRACEABILITY_V1.md      (злито PR #15 · PROPOSED)
-  7. docs/product/FIELDFACTOR_CONTRACT_RECONCILIATION_V1.md    (PROPOSED)
-  8. docs/product/FIELDFACTOR_OWNER_DECISION_LOG.md            (DEC-001…DEC-018)
-  9. docs/product/FIELDFACTOR_P4_REAL_CASE_AND_DATA_READINESS_PROTOCOL_V1.md   (LOCKED)
- 10. docs/product/FIELDFACTOR_P4_ACIDITY_LIMING_VERTICAL_SLICE_CONTRACT_V1.md  (LOCKED)
+  2. docs/product/FIELDFACTOR_MASTER_EXECUTION_PLAN_TO_ZONING_V1.md (АКТИВНА ПРОГРАМА РОБІТ)
+  3. docs/product/FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1.md    (v1.3 · P5A/P5B · DEC-019)
+  4. docs/product/FIELDFACTOR_PRODUCT_DECISION_ARCHITECTURE_V1.md
+  5. docs/product/FIELDFACTOR_DECISION_CASE_CONTRACT_V1.md     (v1.1 · §9, §10)
+  6. docs/product/FIELDFACTOR_REPORT_DECISION_FLOW_V1.md
+  7. docs/product/FIELDFACTOR_DECISION_TRACEABILITY_V1.md      (злито PR #15 · PROPOSED)
+  8. docs/product/FIELDFACTOR_CONTRACT_RECONCILIATION_V1.md    (PROPOSED)
+  9. docs/product/FIELDFACTOR_OWNER_DECISION_LOG.md            (DEC-001…DEC-020)
+ 10. docs/product/FIELDFACTOR_P4_REAL_CASE_AND_DATA_READINESS_PROTOCOL_V1.md   (LOCKED)
+ 11. docs/product/FIELDFACTOR_P4_ACIDITY_LIMING_VERTICAL_SLICE_CONTRACT_V1.md  (LOCKED · поправка 1.1)
 ```

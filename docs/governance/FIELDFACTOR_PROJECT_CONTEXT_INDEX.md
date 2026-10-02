@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Статус** | **OPERATIONAL / LIVING INDEX** |
-| **Версія** | 1.1 |
+| **Версія** | 1.2 |
 | **Дата** | 2026-10-02 |
-| **Знімок `origin/main`** | `d5baa4446ab52034f821edd302df5d6013efc148` (після PR #19) |
+| **Знімок `origin/main`** | `3b27f795e31ab34ba1b3d83d4eddff30282cbc8d` (після PR #20) |
 | **Авторитет** | **навігація.** Це карта, а не контракт |
 | **Не змінює** | нічого |
 
@@ -28,6 +28,7 @@ Decision Case, ворота P4, ролі Case і зональні ворота �
 | 2 | `product/FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1.md` | порядок робіт і ворота фаз |
 | 3 | `product/FIELDFACTOR_PRODUCT_DECISION_ARCHITECTURE_V1.md` | що будуємо на рівні продукту |
 | 4 | `product/FIELDFACTOR_DECISION_CASE_CONTRACT_V1.md` | як спостереження стає дією |
+| 4в | `product/FIELDFACTOR_MASTER_EXECUTION_PLAN_TO_ZONING_V1.md` | **що робимо далі, у якому порядку й за яких воріт** |
 | 4а | `product/FIELDFACTOR_P4_REAL_CASE_AND_DATA_READINESS_PROTOCOL_V1.md` | як обирається реальний Case P4 і його роль |
 | 4б | `product/FIELDFACTOR_P4_ACIDITY_LIMING_VERTICAL_SLICE_CONTRACT_V1.md` | як Case P4 проводиться і судиться |
 | 5 | `product/FIELDFACTOR_REPORT_DECISION_FLOW_V1.md` | роль кожного екрана й закон навігації |
@@ -118,7 +119,7 @@ Decision Case, ворота P4, ролі Case і зональні ворота �
 
 ## 6. ПОТОЧНИЙ ФРОНТ
 
-Станом на знімок `d5baa444`:
+Станом на знімок `3b27f795`:
 
 ```
 НАСТУПНИЙ ФРОНТ РЕАЛІЗАЦІЇ:  P4 · кислотність / вапнування
@@ -127,8 +128,11 @@ Decision Case, ворота P4, ролі Case і зональні ворота �
 РОЛІ CASE:                   DEC-018 · ОСНОВНИЙ обовʼязковий і нейтральний
                              ДОПОМІЖНИЙ умовний — лише щоб покрити
                              незадіяні обовʼязкові активні шви
-ВОРОТА:                      редизайн екрана 03 не починається,
-                             доки P4 не пройде ОСТАТОЧНО
+ВОРОТА:                      DEC-019 · закриті P5B · екран 03 · екран 03.1
+                             доки P4 не пройде ОСТАТОЧНО;
+                             P5A (фундамент факторів + екран 02) НЕ стримується
+ПРОГРАМА ВИКОНАННЯ:          MASTER_EXECUTION_PLAN_TO_ZONING_V1
+                             активний пакет — у STATE
 P1 (зведення авторитету):    НЕ закрита — документ досі PROPOSED
 ```
 
