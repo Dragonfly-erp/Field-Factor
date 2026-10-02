@@ -61,6 +61,7 @@ __all__ = [
     "ProductConversion", "CostComponent", "ActionCost", "Alternative",
     "VerificationPlan", "SpatialSeam", "ZoneResult", "DecisionCase",
     "canonical_json", "ФАЗА",
+    "ЕКОНОМІЧНІ_ВХОДИ_ОБОВʼЯЗКОВІ", "назвав_величину",
 ]
 
 _перевір = E.ensure_in_vocabulary
@@ -138,6 +139,18 @@ class Шов:
 ЕКОНОМІЧНІ_ВХОДИ_ОБОВʼЯЗКОВІ: Tuple[str, ...] = (
     "low", "central", "high", "horizon",
 )
+
+# Величина мусить бути названа ОКРЕМИМ токеном. Перевірка підрядком пускала б
+# `workflow` за `low`, `centrality` за `central`, `highlight` за `high` і
+# `horizontal` за `horizon` — тобто звітувала б про виконання §8 там, де
+# жодної з чотирьох величин не названо.
+_ТОКЕН = re.compile(r"[^a-z0-9]+")
+
+
+def назвав_величину(величина: str, рядки) -> bool:
+    """Чи названа економічна величина окремим токеном, а не підрядком."""
+    return any(величина in _ТОКЕН.split((рядок or "").lower())
+               for рядок in рядки)
 
 _ФАЗА = re.compile(r"^P(?:[0-9]|1[0-2])$")
 
@@ -662,8 +675,9 @@ class DecisionCase:
             raise CaseError(
                 "шов очікуваного відгуку мусить належати P10 (§13, §17.2)")
         # 6a. Блокер економіки називає ВСІ ЧОТИРИ входи (§8 контракту справи).
-        назване = " ".join(self.economics_seam.required_inputs).lower()
-        бракує = [x for x in ЕКОНОМІЧНІ_ВХОДИ_ОБОВʼЯЗКОВІ if x not in назване]
+        бракує = [x for x in ЕКОНОМІЧНІ_ВХОДИ_ОБОВʼЯЗКОВІ
+                  if not назвав_величину(
+                      x, self.economics_seam.required_inputs)]
         if бракує:
             raise CaseError(
                 "блокер економіки не назвав обовʼязкових входів %s: вимога "
