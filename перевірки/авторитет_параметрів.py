@@ -52,6 +52,7 @@ from app.core import parameter_authority as PA  # noqa: E402
     "soil_response",
     "water_balance_fao56",
     "water_effect_fao33_ky",
+    "liming_method",
 )
 
 біди = []
@@ -141,6 +142,7 @@ chk("10 версія НЕ вигадана, де джерело її не нес
     "soil_response": PA.ApprovalState.PROVISIONAL,
     "water_balance_fao56": PA.ApprovalState.MIXED,
     "water_effect_fao33_ky": PA.ApprovalState.MIXED,
+    "liming_method": PA.ApprovalState.MIXED,
 }
 розійшлись = {k: (стани.get(k), v) for k, v in ОЧІКУВАНІ_СТАНИ.items()
               if стани.get(k) != v}
