@@ -43,6 +43,7 @@
 25. ФІНАЛЬНИЙ ZONAL ІЗ P4.
 26. ВИНЕСЕННЯ КОНСТАНТ ЗМІНИЛО ЧИСЛО МЕТОДУ.
 """
+import dataclasses
 import decimal
 import io
 import json
@@ -558,6 +559,14 @@ chk("23a блокери P4 говорять словником Блоку 4, а 
     all(б.blocker_reason in E.ДОЗВОЛЕНІ_ПРИЧИНИ_ВІДСУТНОСТІ
         and б.data_state in E.ДОЗВОЛЕНІ_СТАНИ_ДАНИХ
         for б in (VS.ЕКОНОМІЧНИЙ_БЛОКЕР_P10,)))
+chk("ECON-G1 блокер економіки називає ВСІ ЧОТИРИ входи §8",
+    all(т in " ".join(VS.ЕКОНОМІЧНИЙ_БЛОКЕР_P10.required_inputs).lower()
+        for т in DC.ЕКОНОМІЧНІ_ВХОДИ_ОБОВʼЯЗКОВІ),
+    "обовʼязкові: %s" % ", ".join(DC.ЕКОНОМІЧНІ_ВХОДИ_ОБОВʼЯЗКОВІ))
+chk("ECON-G1a горизонт названий ОКРЕМИМ входом, не хвостом діапазону",
+    any("horizon" in x.lower()
+        for x in VS.ЕКОНОМІЧНИЙ_БЛОКЕР_P10.required_inputs))
+
 chk("23b нові словники P4 — це роль, опора й шов, і вони не статусні",
     DC.ДОЗВОЛЕНІ_РОЛІ == {"PRIMARY", "AUXILIARY_COVERAGE"}
     and len(DC.ДОЗВОЛЕНІ_ОПОРИ) == 4
@@ -898,6 +907,21 @@ for поле, порожнє in (("claims", ()), ("units", ()), ("parameters", (
           **dict({f: getattr(с_арифм.units[0], f) for f in
                   DC.ZoneResult.__dataclass_fields__},
                  rheostat=None)))
+
+
+def _шов_без(токен):
+    """Економічний шов, у якого вилучено названий обовʼязковий вхід §8."""
+    лишок = tuple(x for x in VS.ЕКОНОМІЧНИЙ_БЛОКЕР_P10.required_inputs
+                  if токен not in x.lower())
+    return dataclasses.replace(VS.ЕКОНОМІЧНИЙ_БЛОКЕР_P10,
+                               required_inputs=лишок)
+
+
+for _т in DC.ЕКОНОМІЧНІ_ВХОДИ_ОБОВʼЯЗКОВІ:
+    падає("RED ECON-%s шов економіки без входу «%s» не будується"
+          % (_т, _т),
+          lambda т=_т: dataclasses.replace(с_арифм,
+                                           economics_seam=_шов_без(т)))
 
 # ── ТРИ НАЗВАНІ СТОРОЖІ ДАНИХ І МЕТОДУ · окремо, поіменно ────────────
 chk("DATA-G1 хімія довідника цін НЕ перекриває CCE канонічного паспорта",
