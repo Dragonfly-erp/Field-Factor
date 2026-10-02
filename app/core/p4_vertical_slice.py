@@ -879,7 +879,14 @@ class ExitGate:
             "uncovered_seams": sorted(self.uncovered_seams),
             "coverage_complement_holds": self.coverage_complement_holds,
             "later_phase_blockers_allowed_by": "DEC-016 · §17.2",
-            "screen_03_and_p5": "закриті до ОСТАТОЧНОГО проходження P4 (§17.6)",
+            # Поправлено DEC-019: ворота звужені. Старе формулювання казало
+            # «P5» цілком і тепер суперечило б ухваленому рішенню.
+            "downstream_gate": {
+                "closed_until_final_p4_pass": ["P5B", "screen_03",
+                                               "screen_03_1"],
+                "not_held_by_p4_gate": ["P5A"],
+                "authority": "DEC-019 · §17.6 поправка 1.1",
+            },
             "full_total_action_cost_declared": False,
             "final_zonal_issued": False,
             "farm_aggregation_of_two_roles": False,
