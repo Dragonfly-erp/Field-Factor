@@ -26,7 +26,7 @@
 |---|---|
 | репозиторій | `Dragonfly-erp/Field-Factor` |
 | дата знімка | 2026-10-02 · **оновлено** |
-| `origin/main` на момент написання | **`56c124ac4c86f56f7196f4ddecf2f1103da60b1e`** (після PR #18) |
+| `origin/main` на момент написання | **`d5baa4446ab52034f821edd302df5d6013efc148`** (після PR #19) |
 | останній злитий архітектурний PR | **#13** · `docs: lock FieldFactor decision architecture v1` · злито 2026-10-02T08:25:44Z |
 | остання злита поправка авторитету | **#16** · `docs: correct action registry authority in architecture` · злито 2026-10-02T09:16:51Z · merge `dd17a83b` |
 | остання злита оперативна памʼять | **#14** · `docs: add FieldFactor operational memory v1` · злито 2026-10-02T09:21:13Z · merge `c755725e` |
