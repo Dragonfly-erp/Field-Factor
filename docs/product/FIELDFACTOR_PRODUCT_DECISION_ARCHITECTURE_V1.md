@@ -100,10 +100,25 @@
 
 ### C · ІНСТРУМЕНТИ / ACTIONS
 
-Конкретні канонічні варіанти дії (`ACTION`). У каталозі станом на цю дату
-вже існує **28 `action.*` ID**, серед них `action.liming`,
-`action.adjust_seeding_rate`, `action.adjust_sowing_date`,
-`action.adjust_nitrogen_rate`.
+Конкретні канонічні варіанти дії (`ACTION`).
+
+Реєстр станом на цю дату показує **28 унікальних `action.*` ID**, і вони
+**не рівні за авторитетом**:
+
+| джерело | скільки | статус |
+|---|---|---|
+| `FIELDFACTOR_CANONICAL_CATALOG_V1_0` | **17** | OWNER-APPROVED / LOCKED |
+| `CANONICAL_CATALOG_EXTENSION_V1_1_DRAFT` | **11** додаткових | **DRAFT** |
+
+> **REGISTERED ≠ OWNER-APPROVED.**
+> **MUST.** Як залочений авторитет трактуються **тільки** 17 ID каталогу v1.0.
+> **MUST NOT.** 11 ID розширення **не** вважаються залоченими, доки Власник
+> не ухвалив розширення окремо. Присутність ID у реєстрі чи в коді не робить
+> його ухваленим.
+
+Чотири приклади реостатів, названі в `DECISION_CASE_CONTRACT_V1` §6 —
+`action.liming`, `action.adjust_seeding_rate`, `action.adjust_sowing_date`,
+`action.adjust_nitrogen_rate` — належать до **залоченого** набору.
 
 > **MUST NOT.** `ДІЯ ≠ ПРИЧИНА`. Наявність дії не доводить причину, і
 > причина не зобовʼязує до дії.
