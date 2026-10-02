@@ -26,6 +26,7 @@
 | `SUPERSEDE` | замінене повністю |
 | `PARTIAL_SUPERSEDE` | частина чинна, частина замінена |
 | `PRESENTATION_ONLY` | лишається як подача, авторитетом не є |
+| `KEEP / PARTIALLY SUPERSEDED` | ширша роль чинна; конкретні твердження замінені пізнішими залоченими контрактами |
 | `LEGACY_REFERENCE` | історична довідка, не авторитет |
 
 **Пріоритет джерел** (з GO): залочені чинні контракти → остання злита
@@ -40,7 +41,7 @@
 | `FIELDFACTOR_SEMANTIC_CONTRACT_V1_1` | OWNER-APPROVED / LOCKED | **KEEP** | уся онтологія: типи, межі між ними | — | — | продуктова архітектура не додає типів |
 | `FIELDFACTOR_CANONICAL_CATALOG_V1_0` | OWNER-APPROVED / LOCKED | **KEEP** | канонічні ID, crosswalk 19 legacy-механізмів | — | — | `action.*` (28 ID) — основа реостатів |
 | `FIELDFACTOR_MONEY_ATTRIBUTION_CONTRACT_V1_0` | OWNER-APPROVED / LOCKED | **KEEP** | конверт, причинне володіння, `UNATTRIBUTED`, анти-подвоєння | — | — | економіка дії будується **поруч**, не всередині |
-| `FIELDFACTOR_EVIDENCE_DATA_STATE_CONTRACT_V1_0` | OWNER-APPROVED / LOCKED | **KEEP** | `MISSING ≠ ZERO`, `UNKNOWN ≠ FALSE`, драбина рівня | — | — | кожне поле Case успадковує рівень числа |
+| `FIELDFACTOR_EVIDENCE_DATA_STATE_CONTRACT_V1_0` | OWNER-APPROVED / LOCKED | **KEEP** | нормативні координати доказу: `data_state`, `origin_type`, `finding_state`, `effect_evidence_class`; `MISSING ≠ ZERO`, `UNKNOWN ≠ FALSE`, `MODEL ≠ MEASUREMENT` | — | — | кожне твердження Case несе ці координати; власної ієрархії доказу продукт не вводить |
 | `FIELDFACTOR_D01_METHOD_DECISIONS_LOCK_V1_0` | OWNER-APPROVED / LOCKED | **KEEP** | рішення методу, зокрема нуль money-ready `CAUSE` по ґрунту | — | — | P4 не активує нових грошей `CAUSE` |
 | `CANONICAL_CATALOG_EXTENSION_V1_1_DRAFT` | DRAFT | **KEEP (draft)** | 55 додаткових ID | — | — | лишається чернеткою до окремого ухвалення |
 | `MIGRATION_MATRIX_CONTRACT_V1_1_DRAFT` | DRAFT | **KEEP (draft)** | 127 рядків матриці | — | — | реалізована в `legacy_canonical_adapter.py` |
@@ -109,11 +110,44 @@
 **Стає нечинним:** грошові претензії екрана 03.1 у legacy-формі;
 «зірочка» як носій грошей, доки її числа не прийдуть із Блоку 3.
 
-### `docs/policy_v2/01_КОНТРАКТ.md` → **LEGACY_REFERENCE**
+### `docs/policy_v2/01_КОНТРАКТ.md` → **KEEP / PARTIALLY SUPERSEDED**
 
-Присутній у репозиторії (`docs/policy_v2/`, не `policy_v2/` як у GO).
-Авторитетом для продуктової архітектури не є. Детального аудиту потребує
-окремо — цей GO його не виконував.
+Присутній у репозиторії за шляхом `docs/policy_v2/`, не `policy_v2/` як у GO.
+
+**Класифікацію виправлено.** Попередня редакція ставила `LEGACY_REFERENCE`,
+і це суперечило чинному залоченому контракту. `FIELDFACTOR_EVIDENCE_DATA_
+STATE_CONTRACT_V1_0` §0.1 прямо каже:
+
+```
+Block 4 is the normative definition of the evidence / data-state /
+provenance coordinates of the canonical atom.
+
+01_КОНТРАКТ.md remains the broader structural / policy contract.
+```
+
+Там же: «`01_КОНТРАКТ.md` цим документом **не редагується**», і зберігаються
+без змін поля атома, яких Блок 4 не переозначає (`decision`, `limit`,
+`method_version`, `parameter_version`).
+
+**Лишається чинним:** ширша структурна й політична роль — усе, чому пізніші
+залочені контракти не суперечать.
+
+**Замінене в конкретних місцях:**
+
+- координати доказу, стану даних і провенансу — нормативний **Блок 4**.
+  Зокрема поле `state (виміряно · за правилом · оцінено · заявлено ·
+  невідомо)` змішує кілька понять і розкладається на `data_state`,
+  `origin_type`, `finding_state`, `effect_evidence_class`;
+- твердження, які пізніші контракти задокументували як застарілі, авторитетом
+  не є. Блок 4 називає одне таке прямо: «у структурі точки відбору немає
+  жодного поля з датою» — перевірено 30.09.2026, **63 / 63** zone records
+  несуть `дата_відбору`.
+
+> **MUST NOT.** Цей документ **не** стає авторитетом над новішими залоченими
+> контрактами. Де вони суперечать — чинні вони.
+
+**Повний аудит документа лишається окремим пунктом.** Цей GO його не виконував:
+перевірено лише те, що каже про нього Блок 4.
 
 ---
 
