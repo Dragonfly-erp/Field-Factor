@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Статус** | **OPERATIONAL / LIVING INDEX** |
-| **Версія** | 1.0 |
+| **Версія** | 1.1 |
 | **Дата** | 2026-10-02 |
-| **Знімок `origin/main`** | `a48f8e51b57d6baabe4438a057aecd9c822e74c3` (після PR #17) |
+| **Знімок `origin/main`** | `56c124ac4c86f56f7196f4ddecf2f1103da60b1e` (після PR #18) |
 | **Авторитет** | **навігація.** Це карта, а не контракт |
 | **Не змінює** | нічого |
 
@@ -14,7 +14,7 @@
 > Він каже, **що читати й де воно лежить**, а не що є правдою.
 
 Покажчик **не переказує** контрактів. Формули грошей, онтологія, схема
-Decision Case, ворота P4 і зональні ворота живуть у своїх документах.
+Decision Case, ворота P4, ролі Case і зональні ворота живуть у своїх документах.
 
 ---
 
@@ -28,6 +28,8 @@ Decision Case, ворота P4 і зональні ворота живуть у 
 | 2 | `product/FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1.md` | порядок робіт і ворота фаз |
 | 3 | `product/FIELDFACTOR_PRODUCT_DECISION_ARCHITECTURE_V1.md` | що будуємо на рівні продукту |
 | 4 | `product/FIELDFACTOR_DECISION_CASE_CONTRACT_V1.md` | як спостереження стає дією |
+| 4а | `product/FIELDFACTOR_P4_REAL_CASE_AND_DATA_READINESS_PROTOCOL_V1.md` | як обирається реальний Case P4 і його роль |
+| 4б | `product/FIELDFACTOR_P4_ACIDITY_LIMING_VERTICAL_SLICE_CONTRACT_V1.md` | як Case P4 проводиться і судиться |
 | 5 | `product/FIELDFACTOR_REPORT_DECISION_FLOW_V1.md` | роль кожного екрана й закон навігації |
 | 6 | `product/FIELDFACTOR_DECISION_TRACEABILITY_V1.md` | звідки взялося кожне число |
 | 7 | `product/FIELDFACTOR_CONTRACT_RECONCILIATION_V1.md` | що чинне, а що пропонується замінити |
@@ -68,6 +70,8 @@ Decision Case, ворота P4 і зональні ворота живуть у 
 | `FIELDFACTOR_PRODUCT_DECISION_ARCHITECTURE_V1` | OWNER-APPROVED / LOCKED | як канонічні сутності рухаються продуктом |
 | `FIELDFACTOR_DECISION_CASE_CONTRACT_V1` | OWNER-APPROVED / LOCKED | логічний контейнер спостереження → дія |
 | `FIELDFACTOR_REPORT_DECISION_FLOW_V1` | OWNER-APPROVED / LOCKED | ролі стадій звіту, закон навігації |
+| `FIELDFACTOR_P4_REAL_CASE_AND_DATA_READINESS_PROTOCOL_V1` | **OWNER-APPROVED / LOCKED** | вибір реального Case P4 і ролі: ОСНОВНИЙ · ДОПОМІЖНИЙ |
+| `FIELDFACTOR_P4_ACIDITY_LIMING_VERTICAL_SLICE_CONTRACT_V1` | **OWNER-APPROVED / LOCKED** | проведення Case P4 і ворота `PASS` / `HOLD` / `FAIL` |
 | `FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1` | OWNER-APPROVED / ACTIVE | один операційний маршрут команди |
 | `FIELDFACTOR_CONTRACT_RECONCILIATION_V1` | **PROPOSED / REVIEW REQUIRED** | аудит чинності; **нічого не скасовує** |
 | `FIELDFACTOR_DECISION_TRACEABILITY_V1` | **PROPOSED / REVIEW REQUIRED** | аудит трасування чисел; **нічого не змінює** |
@@ -114,14 +118,17 @@ Decision Case, ворота P4 і зональні ворота живуть у 
 
 ## 6. ПОТОЧНИЙ ФРОНТ
 
-Станом на знімок `a48f8e51`:
+Станом на знімок `56c124ac`:
 
 ```
 НАСТУПНИЙ ФРОНТ РЕАЛІЗАЦІЇ:  P4 · кислотність / вапнування
                              реалізація НЕ почата — main цього не доводить
 МЕЖА P4:                     DEC-016 · архітектурний вертикальний зріз
+РОЛІ CASE:                   DEC-018 · ОСНОВНИЙ обовʼязковий і нейтральний
+                             ДОПОМІЖНИЙ умовний — лише щоб покрити
+                             незадіяні обовʼязкові активні шви
 ВОРОТА:                      редизайн екрана 03 не починається,
-                             доки P4 не пройде за своєю межею
+                             доки P4 не пройде ОСТАТОЧНО
 P1 (зведення авторитету):    НЕ закрита — документ досі PROPOSED
 ```
 
@@ -131,8 +138,13 @@ P1 (зведення авторитету):    НЕ закрита — доку�
 `product/FIELDFACTOR_DECISION_CASE_CONTRACT_V1.md` і
 `product/FIELDFACTOR_OWNER_DECISION_LOG.md` — тут він **не переказується**.
 
-> **MUST NOT.** Не вважати чернетки виконання чи готовності P4 авторитетом,
-> доки вони не пройшли огляд і не злиті.
+Два контракти виконання P4 **залочені** Власником (`DEC-018`): протокол
+готовності обирає Case і роль, контракт зрізу проводить Case і судить ворота.
+Зміст живе в них — тут він **не переказується**.
+
+> **MUST NOT.** Не вважати авторитетом чернетку виконання чи готовності P4,
+> яка не має статусу `OWNER-APPROVED / LOCKED` і не злита. Два залочені
+> контракти P4 — авторитет; ревізії до них — ні.
 
 > **MUST.** Поточний фронт читається з
 > `product/FIELDFACTOR_DECISION_SYSTEM_STATE.md`, а не з цього покажчика:
