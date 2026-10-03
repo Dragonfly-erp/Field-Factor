@@ -10,6 +10,18 @@ import math
 import statistics as st
 
 
+# Рішення Власника 03.10.2026: урожай 2026 ще неповний. Він видимий окремо
+# в річних діаграмах, але не формує історичний характер поля (рівень,
+# стабільність, тенденцію, тип і середній поріг окупності).
+ОСТАННІЙ_ПОВНИЙ_РІК = 2025
+
+
+def історичні_рядки(рядки):
+    """Поле-роки завершених сезонів для історичних розрахунків."""
+    return [р for р in рядки if р.get("рік") is not None
+            and int(р["рік"]) <= ОСТАННІЙ_ПОВНИЙ_РІК]
+
+
 def розбиття_на_три(n):
     """Розміри трьох майже рівних груп для n спостережень.
 
@@ -105,9 +117,9 @@ def індекс_поля(відносні):
 
 
 def індекс_полів(рядки_index):
-    """{field_id: індекс} з поле-сезонних рядків аркуша `index`."""
+    """{field_id: індекс} лише із завершених поле-сезонів аркуша `index`."""
     по_полю = {}
-    for р in рядки_index:
+    for р in історичні_рядки(рядки_index):
         if р.get("індекс"):
             по_полю.setdefault(р["field_id"], []).append(р["індекс"])
     return {f: індекс_поля(v) for f, v in по_полю.items()}
@@ -123,12 +135,24 @@ def index_field_геометричний(джерело):
     2а була можливою будь-коли, а не лише в день перерахунку.
     """
     import pandas as pd
-    idf = pd.read_excel(pd.ExcelFile(джерело), "index_field").copy()
-    гео = індекс_полів(
-        pd.read_excel(pd.ExcelFile(джерело), "index").to_dict("records"))
-    idf["індекс_арифметичний"] = idf["індекс_середній"]
+    x = pd.ExcelFile(джерело)
+    idf = pd.read_excel(x, "index_field").copy()
+    рядки = історичні_рядки(pd.read_excel(x, "index").to_dict("records"))
+    гео = індекс_полів(рядки)
+    по_полю = {}
+    for р in рядки:
+        if р.get("індекс") is not None:
+            по_полю.setdefault(р["field_id"], []).append(float(р["індекс"]))
+    idf["індекс_арифметичний"] = [
+        round(st.mean(по_полю[f]), 4) if f in по_полю else None
+        for f in idf["field_id"]]
     idf["індекс_середній"] = [
         round(гео[f], 4) if гео.get(f) is not None else None
+        for f in idf["field_id"]]
+    idf["n_сезонів"] = [len(по_полю.get(f, ())) for f in idf["field_id"]]
+    idf["індекс_CV"] = [
+        round(st.stdev(по_полю[f]) / st.mean(по_полю[f]), 4)
+        if len(по_полю.get(f, ())) >= 2 else None
         for f in idf["field_id"]]
     return idf
 
@@ -149,7 +173,7 @@ def поріг_окупності(рядки_index, ціни):
     Повертає {field_id: поріг}.
     """
     по_полю = {}
-    for р in рядки_index:
+    for р in історичні_рядки(рядки_index):
         ціна = ціни.get(р["культура"])
         if ціна is None or р.get("індекс") is None:
             continue
