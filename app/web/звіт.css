@@ -5052,33 +5052,21 @@ color:var(--текст-тихо);font-size:11px}
 .е00-герой-модель{margin:auto 0 0;padding:11px 12px;border-radius:7px;background:#F9DCD6;
   font-size:10.5px;line-height:1.38;color:#7E2A23}.е00-герой-модель b{font-size:12px}
 
-/* 00 · дві картки героя. Вони НЕ симетричні навмисно: підтверджена
-   більша й темніша, оцінена — світліша й меншим кеглем. Око має за пів
-   секунди побачити, що це два різні сорти знання, ще до того, як людина
-   прочитає підписи. Між ними стоїть рядок «не складаються» — він тут
-   елемент числа, а не примітка, тому його не можна згортати. */
-.е00-картка{padding:14px 15px 12px;border-radius:8px;border:1px solid}
-.е00-картка+.е00-картка{margin-top:0}
-.е00-картка h2{margin:0;font-size:13px;line-height:1.25;font-weight:700}
-.е00-картка>strong{display:block;margin:7px 0 0;font:700 34px/1 var(--ff-числа);
-  letter-spacing:-.055em}
-.е00-картка>strong small{display:block;margin-top:4px;
+/* 00 · одиниця при великому числі. Злита в один рядок, вона на вузькій
+   колонці рветься посеред «грн/рік», тому стоїть окремим рядком меншим
+   кеглем. Викинути її не можна: §4.1 — число без валюти не число. */
+.е00-каскад-герой>strong small,.е00-гілка strong small{display:block;margin-top:4px;
   font:600 11.5px/1.2 var(--ff-шрифт);letter-spacing:.01em;opacity:.78}
-.е00-картка-читання{margin:6px 0 0;font-size:11px;line-height:1.38}
-.е00-картка-низ{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;
-  margin-top:10px;padding-top:8px;border-top:1px solid currentColor}
-.е00-картка-низ b{font:700 12px var(--ff-числа)}
-.е00-картка-низ span{font-size:10.5px;opacity:.85}
-.е00-картка.підтверджено{border-color:#C0D9B6;background:#F1F8EE;color:#2A5F27}
-.е00-картка.підтверджено>strong{color:#2B6429}
-.е00-картка.оцінено{border-color:#E4D2AE;background:#FFFBF2;color:#7D5612}
-.е00-картка.оцінено>strong{font-size:27px;color:#9B5A12}
-.е00-картка-межа{margin:7px 0 11px;font-size:10.5px;line-height:1.35;color:#8A4B3F}
-.е00-не-складати{margin:11px 0 0;padding:9px 11px;border-radius:7px;
-  border:1px dashed rgba(135,40,32,.32);background:rgba(255,255,255,.6);
-  font-size:10.5px;line-height:1.4;color:#7E2A23}
-.е00-не-складати b{font-size:11.5px}
-.е00-залежність{margin:8px 0 0;padding:6px 8px;grid-column:auto;font-size:10px}
+.е00-гілка strong small{font-size:10.5px;margin-top:3px}
+
+/* Підпора під числом сили: покриття й доказ. Вони не примітка — без них
+   число сили читати не можна, бо сили стоять на різній землі. */
+.е00-гілка-підпора{display:grid;gap:2px;margin:11px 0 0;padding:8px 10px;
+  border-radius:6px;background:rgba(255,255,255,.62)}
+.е00-гілка-підпора b{font:700 11.5px var(--ff-числа)}
+.е00-гілка-підпора span{font-size:10px;line-height:1.35;opacity:.85}
+.е00-гілка p{margin-top:10px}
+
 .е00-гілка,.е00-сигнали{border-radius:8px;border:1px solid var(--ff-border);min-width:0}
 .е00-гілка-колонка{display:grid;grid-template-rows:minmax(166px,1.1fr) minmax(137px,.9fr);gap:7px;min-width:0}
 .е00-гілка{padding:16px 15px 13px;min-height:166px}.е00-гілка.погода,.е00-сигнали.погода{background:#F1F7FD;border-color:#C7DCEB;color:#1B5986}
