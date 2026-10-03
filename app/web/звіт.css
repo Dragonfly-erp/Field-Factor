@@ -5566,3 +5566,69 @@ body.власницька-рама .е01-висновок{margin-top:0}
 /* Маркер «·» зі старого списку сигналів у сітці стає ще одним елементом
    сітки і зсуває колонки на одну. Для списку з грошима він не потрібен. */
 .е00-сигнали-гроші li::before{content:none}
+
+/* 00 · два рівні оцінки A і B. B стоїть окремим блоком, а не «із них»:
+   це інше прочитання того самого періоду, не доданок до A. */
+.е00-герой-що{margin:6px 0 0;font-size:11.5px;line-height:1.4;color:#8A4B3F}
+.е00-герой-B{margin:13px 0 0;padding:10px 12px;border-radius:7px;
+  border:1px dashed rgba(135,40,32,.3);background:rgba(255,255,255,.55)}
+.е00-герой-B b{display:block;font-size:11px;color:#8D211B}
+.е00-герой-B>strong{display:block;margin:3px 0 2px;font:700 22px/1 var(--ff-числа);
+  letter-spacing:-.04em;color:#9F211A}
+.е00-герой-B span{font-size:10.5px;line-height:1.35;color:var(--ff-text-muted)}
+/* Групи під карткою сили: назва · гроші · покриття. Три стани різні на
+   вигляд, щоб нуль не читався як відсутність проблеми. */
+.е00-групи{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.е00-групи li{display:grid;grid-template-columns:1fr auto;gap:1px 8px;
+  align-items:baseline}
+.е00-групи li::before{content:none}
+.е00-гр-назва{font-size:12px;line-height:1.3}
+.е00-групи li b{font:700 12.5px var(--ff-числа);white-space:nowrap}
+.е00-групи li b i{font-style:normal;opacity:.45}
+.е00-групи li em{grid-column:1/-1;font:400 10.5px var(--ff-шрифт);
+  font-style:normal;opacity:.7}
+.е00-групи li.без-грошей .е00-гр-назва{opacity:.8}
+.е00-групи li.не-оцінено{opacity:.55}
+.е00-групи li.не-оцінено b{font-weight:400}
+/* 01 · підпис під третинами: вони не є чотирма типами з екрана 02. */
+.е01-третини-межа{grid-column:1/-1;margin:9px 0 0;padding-top:8px;
+  border-top:1px solid var(--ff-border);font-size:11.5px;line-height:1.4;
+  color:var(--ff-text-muted)}
+
+/* 02 · транспонована матриця: чотири колонки типів, рядки — групи. */
+.е02-матриця-режими{display:flex;gap:6px;margin:0 0 11px}
+.е02-матриця-режими button{padding:6px 13px;border:1px solid var(--ff-border);
+  border-radius:6px;background:#fff;cursor:pointer;font:600 12.5px var(--ff-шрифт);
+  color:var(--ff-text-muted)}
+.е02-матриця-режими button.активний{background:var(--ff-forest);border-color:var(--ff-forest);color:#fff}
+.е02-матриця-т{width:100%;border-collapse:collapse;font-size:13px}
+.е02-матриця-т th,.е02-матриця-т td{border:1px solid var(--ff-border);padding:8px 10px;text-align:left}
+.е02-матриця-т thead th{font-size:12.5px;vertical-align:bottom}
+.е02-матриця-т thead th small{display:block;font-weight:400;font-size:11px;opacity:.7}
+.е02-сила-рядок th{background:#F4F1E8;font-size:12.5px;letter-spacing:.02em;text-transform:uppercase}
+.е02-сила-рядок.погода th{background:#EDF4FB;color:#1B5986}
+.е02-сила-рядок.технологія th{background:#FDF6EC;color:#9B5A12}
+.е02-сила-рядок.ґрунт th{background:#F0F6ED;color:#2B6429}
+.е02-гр-рядок th{font-weight:600;font-size:13px}
+.е02-гр-рядок th small{display:block;font-weight:400;font-size:11.5px;opacity:.7}
+.е02-розгорт{border:0;background:transparent;cursor:pointer;font-size:11px;
+  margin-right:5px;color:var(--ff-text-muted);padding:0;width:12px}
+.е02-матриця-т td.е02-кл{text-align:center}
+.е02-кл b{font:700 14px var(--ff-числа)}
+.е02-кл small{display:block;font-size:10.5px;opacity:.7}
+.е02-кл.не-міряно{color:var(--ff-text-muted);font-size:11.5px}
+.е02-кл.госп{color:var(--ff-text-muted);font-size:16px}
+.е02-кл.гроші b{font-size:14px}
+.е02-гр-деталь td{background:#FBFAF6;padding:9px 12px}
+.е02-деталь-тіло{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px}
+.е02-деталь-тіло b{font-family:var(--ff-числа);font-size:11px;opacity:.75}
+.е02-деталь-тіло p{flex-basis:100%;margin:5px 0 0;font-size:11.5px;
+  line-height:1.4;color:var(--ff-text-muted)}
+.е02-матриця-межа{margin:10px 0 0;font-size:11.5px;line-height:1.45;color:var(--ff-text-muted)}
+.е02-масштаб{width:100%;border-collapse:collapse;font-size:13px}
+.е02-масштаб th,.е02-масштаб td{border:1px solid var(--ff-border);padding:8px 10px;text-align:left}
+.е02-масштаб tbody td{font-family:var(--ff-числа)}
+.е02-масштаб tbody td b{font-size:15px}
+/* `hidden` на рядку таблиці перебивається типовим display:table-row,
+   тому деталі групи лишались видимими попри атрибут. */
+.е02-гр-деталь[hidden]{display:none}
