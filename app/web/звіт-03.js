@@ -327,8 +327,13 @@ window.Фактор03 = (() => {
     if(!raw)return {state:'identified'};
     const delta=numeric(raw.conditional_delta_y_per_ha) && raw.delta_y_supported===true
       ? Number(raw.conditional_delta_y_per_ha) : null;
-    const price=numeric(raw.reference_price) && raw.reference_price_source && raw.reference_price_date
-      ? Number(raw.reference_price) : null;
+    // PREPLANNING_GROSS accepts only the current price of the SAME crop.
+    // No crop identity or price provenance means ΔY may remain visible, but
+    // gross UAH stays not calculated; there is intentionally no maize fallback.
+    const crop=raw.crop || null;
+    const price=numeric(raw.price_uah_t) && crop && raw.as_of_date && raw.source
+      && raw.VAT_status && raw.price_basis
+      ? Number(raw.price_uah_t) : null;
     const horizon=raw.horizon || null;
     const gross=delta!==null && price!==null ? delta*price : null;
     const eligible=numeric(raw.eligible_area) && raw.spatial_support_valid===true
@@ -336,7 +341,7 @@ window.Фактор03 = (() => {
     const fieldGross=gross!==null && eligible!==null ? gross*eligible : null;
     const threshold=gross!==null && horizon && raw.break_even_other_changes_assumption
       ? gross : null;
-    return {state:delta===null?'identified':'response_estimated',raw,delta,price,horizon,gross,eligible,fieldGross,threshold};
+    return {state:delta===null?'identified':'response_estimated',raw,crop,delta,price,horizon,gross,eligible,fieldGross,threshold};
   }
   function assessmentStateLabel(a) {
     return a.state==='response_estimated' ? 'Відгук оцінено' : 'Напрям визначено';
@@ -375,7 +380,7 @@ window.Фактор03 = (() => {
     const gross=assessment.gross===null ? 'Не розраховано' : `${num(assessment.gross)} грн/га`;
     const fieldGross=assessment.fieldGross===null ? '' : ` · ${num(assessment.fieldGross)} грн на ${num(assessment.eligible,1)} га`;
     const threshold=assessment.threshold===null ? 'Не встановлено' : `${num(assessment.threshold)} грн/га`;
-    const priceNote=assessment.price===null ? 'Потрібні підтриманий ΔY і reference price з джерелом та датою.' : `Reference price: ${num(assessment.price)} грн/т · ${esc(detail.reference_price_source)} · ${esc(detail.reference_price_date)}${fieldGross}`;
+    const priceNote=assessment.price===null ? 'Потрібні підтриманий ΔY та поточна ціна тієї самої культури з датою, джерелом, ПДВ і базисом.' : `Reference price: ${esc(assessment.crop)} · ${num(assessment.price)} грн/т · ${esc(detail.source)} · ${esc(detail.as_of_date)} · ${esc(detail.VAT_status)} · ${esc(detail.price_basis)}${detail.version_or_snapshot?` · ${esc(detail.version_or_snapshot)}`:''}${fieldGross}`;
     const nextStep=detail.next_step || 'Уточнити відгук: локальне зіставлення, зовнішній доказ або обмежений дослід.';
     const evidenceNote=detail.evidence || 'Оцінка напряму ще не має придатної кількісної моделі відгуку.';
     const conditionNote=detail.conditions || 'Умови застосування потребують окремої перевірки в плануванні.';
@@ -415,13 +420,14 @@ window.Фактор03 = (() => {
     const visible=sortedFields();
     if(visible.length && !visible.some(f=>f.id===state.field)){state.field=visible[0].id;remember();}
     const gate=d.вхід_03 || {};
-    const pilotCount=Number(gate.полів ?? pilotFields().length);
-    const historyCount=Number(gate.історична_когорта ?? (d.лічба||{}).когорта ?? 0);
-    const yieldHistoryCount=historyFields().length;
+    const productCount=Number(gate.поля_продукту ?? allFields().length);
+    const yieldHistoryCount=Number(gate.поля_з_історією_врожайності ?? historyFields().length);
+    const historyCount=Number(gate.ядро_індексу_й_типу ?? (d.лічба||{}).когорта ?? 0);
+    const pilotCount=Number(gate.поглиблений_профіль ?? pilotFields().length);
     const strictCount=Number(gate.основні_блоки_всі_сезони ?? 0);
     return {питання:'',назва:'Фактор поля',підказка:'Що обмежує поле, що можна змінити і як оцінити рішення.',
       праворуч:`<span class="е03-heading-meta">${esc(С.дані?.господарство?.назва||'Господарство')}<br><small>Усі завершені сезони історії</small></span>`,
-      паспорт_даних:{назва:'Дані екрана',шари:['реєстр усіх полів', 'історія врожайності', 'лабораторний протокол ґрунту', 'часткова операційна історія', 'погода як сезонний контекст', 'похідні осі поля зі статусами'],охоплення:[{назва:'усі поля продукту',значення:`${allFields().length} ${fieldWord(allFields().length)}`},{назва:'є історія врожайності',значення:`${yieldHistoryCount} ${fieldWord(yieldHistoryCount)}`},{назва:'ядро індексу й типу',значення:`${historyCount} ${fieldWord(historyCount)}`},{назва:'поглиблений профіль',значення:`${pilotCount} ${fieldWord(pilotCount)} · ${num(gate.га,1)} га`},{назва:'основні блоки щосезону',значення:`${strictCount} ${fieldWord(strictCount)}`}],період:'завершені історичні сезони 2021–2025; 2026 не входить у історичний індекс',походження:'профіль поля з вимірами, записами та похідними осями; кожен сигнал має власний статус',межа:'відсутній шар обмежує лише залежний від нього висновок. Поглиблений профіль потребує історії, лабораторного ґрунту й часткової операційної історії; це не повний журнал',зріз:С.дані?.зріз || null},
+      паспорт_даних:{назва:'Дані екрана',шари:['реєстр усіх полів', 'історія врожайності', 'лабораторний протокол ґрунту', 'часткова операційна історія', 'погода як сезонний контекст', 'похідні осі поля зі статусами'],охоплення:[{назва:'усі поля продукту',значення:`${productCount} ${fieldWord(productCount)}`},{назва:'є історія врожайності',значення:`${yieldHistoryCount} ${fieldWord(yieldHistoryCount)}`},{назва:'ядро індексу й типу',значення:`${historyCount} ${fieldWord(historyCount)}`},{назва:'поглиблений профіль',значення:`${pilotCount} ${fieldWord(pilotCount)} · ${num(gate.га_поглибленого_профілю,1)} га`},{назва:'основні блоки щосезону',значення:`${strictCount} ${fieldWord(strictCount)}`}],період:'завершені історичні сезони 2021–2025; 2026 не входить у історичний індекс',походження:'профіль поля з вимірами, записами та похідними осями; кожен сигнал має власний статус',межа:'відсутній шар обмежує лише залежний від нього висновок. Поглиблений профіль потребує історії, лабораторного ґрунту й часткової операційної історії; це не повний журнал',зріз:С.дані?.зріз || null},
       без_охоплення:true,без_містка:true,
       стрічка:`<div class="е03-context"><div class="е03-context-card weather"><i>☁</i><div><b>Погода</b><p>Сезонний контекст. До умов пристосовуємось.</p></div></div><div class="е03-context-card tech"><i>⚙</i><div><b>Технологія</b><p>Сівозміна, живлення, захист, обробіток і сівба.</p></div></div><div class="е03-context-card soil"><i>♧</i><div><b>Ґрунт</b><p>Властивості поля й поточний стан ґрунту перевіряємо окремо.</p></div></div></div>`,
       основне:`<div class="е03-body ${state.fieldListCollapsed?'is-field-list-collapsed':''}">${matrix()}${dossier()}<div class="е03-footer">03 · Фактор поля · робочі дані господарства<span>Сигнал → перевірка → сценарій, не автоматична причинність</span></div></div>`};
