@@ -3,9 +3,10 @@
 | | |
 |---|---|
 | **Статус** | **OPERATIONAL / LIVING INDEX** |
-| **Версія** | 1.2 |
-| **Дата** | **2026-10-03** |
-| **Знімок `origin/main`** | `e268f3cd163957d77a0c141b8c4f0a81f5206878` (після PR #24) |
+| **Версія** | 1.3 |
+| **Дата** | **2026-10-06** |
+| **Поточний `origin/main`** | `e0937e57ee9c12987a968e96983188d6123fa910` |
+| **Відкрита реалізація** | PR #29 · Screen 03 pre-planning boundary · OPEN; не є частиною `main` до merge |
 | **Авторитет** | **навігація.** Це карта, а не контракт |
 | **Не змінює** | нічого |
 
@@ -25,6 +26,9 @@ Decision Case, ворота P4, ролі Case і зональні ворота �
 | # | документ | нащо |
 |---|---|---|
 | 1 | `product/FIELDFACTOR_DECISION_SYSTEM_STATE.md` | де ми зараз · що відкрито · що далі |
+| 1a | `product/FIELDFACTOR_OWNER_CORE_INTENT_2026-10-06.md` | Owner source: продуктова мета під невизначеністю |
+| 1b | `product/FIELDFACTOR_WORK_EXECUTION_CONTEXT_V1.md` | межа Work до planning layer і правило gross ≠ net |
+| 1c | `product/FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1.md` | Y0–Y5 та єдине авторитетне визначення PAA |
 | 2 | `product/FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1.md` | порядок робіт і ворота фаз |
 | 3 | `product/FIELDFACTOR_PRODUCT_DECISION_ARCHITECTURE_V1.md` | що будуємо на рівні продукту |
 | 4 | `product/FIELDFACTOR_DECISION_CASE_CONTRACT_V1.md` | як спостереження стає дією |
