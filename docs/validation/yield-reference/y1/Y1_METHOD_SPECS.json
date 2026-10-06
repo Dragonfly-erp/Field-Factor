@@ -1,38 +1,61 @@
 {
-  "internal_loo_median": {
-    "method_version": "v1",
-    "target_quantity": "same-crop completed-yield internal comparator",
-    "training_population": "completed factual yield rows only; same crop and target season where available",
-    "target_exclusion": "all rows for target field are excluded from its comparator",
-    "applicability": "crop cohorts with at least three non-target completed observations",
-    "short_history_behavior": "does not require target history; broader crop pool fallback or REFERENCE_NOT_ESTABLISHED",
-    "fallback": "same-crop broader completed pool, excluding target field",
-    "uncertainty": "cohort IQR and support count",
-    "missing_state": "REFERENCE_NOT_ESTABLISHED_INSUFFICIENT_SUPPORT",
-    "provenance": "Y0 factual completed rows; no price input"
+  "empirical_same_season_crop_median": {
+    "status": "BASELINE_ONLY",
+    "estimand": "same-season/crop empirical median",
+    "training": "completed same-season/crop rows excluding target field",
+    "target_exclusion": "entire target field",
+    "minimum_support": 3,
+    "missing": "INSUFFICIENT_SAME_SEASON_CROP_SUPPORT"
   },
-  "own_field_trajectory": {
-    "method_version": "v1",
-    "target_quantity": "prior own-field same-crop completed-yield trajectory",
-    "training_population": "completed rows for target field/crop from seasons strictly before target season",
-    "target_exclusion": "target yield and any later season are excluded",
-    "applicability": "field/crop histories with at least two earlier completed observations",
-    "short_history_behavior": "REFERENCE_NOT_ESTABLISHED; no artificial zero residual",
-    "fallback": "none; candidate stays unavailable rather than borrowing another estimand",
-    "uncertainty": "prior-history IQR and support count",
-    "missing_state": "REFERENCE_NOT_ESTABLISHED_SHORT_HISTORY",
-    "provenance": "Y0 factual completed rows; no price input"
+  "type_crop_loo_analogue": {
+    "status": "EXPERIMENTAL",
+    "estimand": "internal type×crop analogue",
+    "training": "completed type×crop rows excluding target field",
+    "target_exclusion": "entire target field",
+    "minimum_support": 5,
+    "fallback": "BROADER_CROP_POOL then REFERENCE_NOT_ESTABLISHED",
+    "type_identity": "current approved producer only; absent/unmapped identity is never inferred"
   },
-  "conditional_seasonal_upper": {
-    "method_version": "v1",
-    "target_quantity": "same-crop, actual-season internal upper comparator (empirical P90)",
-    "training_population": "weather-linked completed same-crop rows in target season where available",
-    "target_exclusion": "all rows for target field are excluded from its cohort",
-    "applicability": "weather-linked crop cohorts with at least three non-target completed observations",
-    "short_history_behavior": "does not use target history; broader weather-linked crop pool fallback or REFERENCE_NOT_ESTABLISHED",
-    "fallback": "same-crop broader completed weather-linked pool, excluding target field",
-    "uncertainty": "cohort IQR, support count and explicit weather-link dependency",
-    "missing_state": "REFERENCE_NOT_ESTABLISHED_WEATHER_OR_SUPPORT",
-    "provenance": "Y0 factual rows plus weather linkage; not a persistent physical-ceiling model"
+  "raw_own_field_trajectory": {
+    "status": "BASELINE_ONLY",
+    "estimand": "unshrunk prior own-field/crop median",
+    "training": "only completed seasons before target",
+    "target_exclusion": "target and future observations",
+    "minimum_support": 2,
+    "missing": "INSUFFICIENT_OWN_HISTORY"
+  },
+  "partial_pooled_own_field_trajectory": {
+    "status": "EXPERIMENTAL",
+    "estimand": "prior own trajectory cautiously shrunk to prior internal crop/type pool",
+    "training": "only seasons before target",
+    "target_exclusion": "target and future observations",
+    "pooling_rule": "own_weight=n/(n+3); n=1 remains strongly pooled",
+    "minimum_pool_support": 5,
+    "fallback": "PRIOR_INTERNAL_ANALOGUE then REFERENCE_NOT_ESTABLISHED"
+  },
+  "empirical_same_season_crop_p90": {
+    "status": "BASELINE_ONLY",
+    "estimand": "same-season/crop empirical P90",
+    "training": "completed same-season/crop rows excluding target field",
+    "target_exclusion": "entire target field",
+    "minimum_support": 3,
+    "warning": "not weather conditioning"
+  },
+  "conditional_weather_physical_upper": {
+    "status": "EXPERIMENTAL",
+    "estimand": "actual-weather nearest-neighbour upper comparator with persistent context where available",
+    "weather_variables": [
+      "опади_сума_мм",
+      "ET0_сума_мм",
+      "дефіцит_вологи_мм",
+      "радіація_сума_МДж"
+    ],
+    "persistent_context": "source-linked USDA soil texture; unavailable context never removes a factual row",
+    "training": "completed same-crop, weather-complete rows excluding target field",
+    "target_exclusion": "entire target field",
+    "minimum_support": 5,
+    "fallback": "BROADER_CROP_POOL → PRIOR_INTERNAL_ANALOGUE → EXTERNAL_SCENARIO_NOT_AVAILABLE → REFERENCE_NOT_ESTABLISHED",
+    "uncertainty": "neighbour IQR and support count",
+    "non_applicable": "missing weather features or insufficient support"
   }
 }

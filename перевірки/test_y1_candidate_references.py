@@ -1,109 +1,97 @@
 # -*- coding: utf-8 -*-
-"""Synthetic non-private guards for Y1 experimental candidates."""
-
+"""Synthetic non-private guards for Y1 candidate semantics."""
 from __future__ import annotations
-
 import importlib.util
-import json
 import pathlib
 import unittest
-from unittest import mock
-
 
 path = pathlib.Path(__file__).with_name("y1_candidate_references.py")
-spec = importlib.util.spec_from_file_location("fieldfactor_y1_test", path)
+spec = importlib.util.spec_from_file_location("y1_test", path)
 assert spec and spec.loader
-y1 = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(y1)
+y1 = importlib.util.module_from_spec(spec); spec.loader.exec_module(y1)
 
 
-def r(field, crop="CROP", season=2025, yield_value=30, weather=True):
-    return {"source_row": field + str(season), "field": field, "crop": crop, "season": season,
-            "yield": float(yield_value), "weather_linked": weather}
+def row(field, crop="CROP", season=2025, yield_t=3.0, field_type="A", weather=1.0, area=10.0):
+    return {"field": field, "crop": crop, "season": season, "source_row": field + str(season),
+            "yield_source_c_ha": yield_t * 10, "yield_t_ha": yield_t, "area": area, "field_type": field_type,
+            "physical_context": "LOAM" if field_type == "A" else "SAND",
+            "weather": {key: (weather * (i + 1) if weather is not None else None) for i, key in enumerate(y1.WEATHER_FEATURES)}, "weather_complete": weather is not None}
 
 
-class CandidateSemanticsTests(unittest.TestCase):
+class Y1Candidates(unittest.TestCase):
     def setUp(self):
-        self.rows = [r("A", yield_value=10), r("B", yield_value=20), r("C", yield_value=30), r("D", yield_value=40)]
+        self.rows = [row("A", yield_t=1), row("B", yield_t=2), row("C", yield_t=3), row("D", yield_t=4), row("E", yield_t=5), row("F", field_type="B", yield_t=6), row("G", yield_t=4.5)]
 
-    def test_internal_loo_excludes_target_field(self):
+    def test_type_crop_loo_excludes_entire_target_field(self):
         target = self.rows[0]
-        first = y1.internal_loo(target, self.rows)
-        changed = [dict(row) for row in self.rows]
-        changed[0]["yield"] = 9999
-        second = y1.internal_loo(changed[0], changed)
-        self.assertEqual(first["reference_value_centner_per_hectare"], second["reference_value_centner_per_hectare"])
-        self.assertTrue(first["target_excluded"])
+        before = y1.type_crop_loo(target, self.rows)
+        extra = row("A", season=2024, yield_t=999)
+        after = y1.type_crop_loo(target, self.rows + [extra])
+        self.assertEqual(before["reference_t_ha"], after["reference_t_ha"])
+        self.assertTrue(before["target_field_completely_excluded"])
 
-    def test_internal_loo_transparent_broader_fallback(self):
-        rows = [r("A", season=2025), r("B", season=2024), r("C", season=2024), r("D", season=2023)]
-        result = y1.internal_loo(rows[0], rows)
-        self.assertEqual(result["fallback"], "BROADER_CROP_POOL")
-        self.assertIsNotNone(result["reference_value_centner_per_hectare"])
+    def test_type_crop_cohort_and_broader_crop_fallback_are_explicit(self):
+        self.assertEqual(y1.type_crop_loo(self.rows[0], self.rows)["fallback_step"], "TYPE_CROP_ANALOGUE")
+        sparse = row("Z", field_type="Z")
+        self.assertEqual(y1.type_crop_loo(sparse, self.rows + [sparse])["fallback_step"], "BROADER_CROP_POOL")
 
-    def test_trajectory_uses_only_prior_history(self):
-        target = r("A", season=2025, yield_value=100)
-        rows = [r("A", season=2023, yield_value=10), r("A", season=2024, yield_value=20), target,
-                r("A", season=2026, yield_value=999)]
-        result = y1.own_trajectory(target, rows)
-        self.assertEqual(result["training_support"], 2)
-        self.assertEqual(result["reference_value_centner_per_hectare"], 15.0)
+    def test_missing_type_is_not_invented(self):
+        target = row("Z", field_type=None)
+        result = y1.type_crop_loo(target, self.rows + [target])
+        self.assertEqual(result["type_availability"], "MISSING")
+        self.assertEqual(result["training_cohort_class"], "crop")
 
-    def test_short_trajectory_is_honestly_not_established(self):
-        target = r("A", season=2025)
-        result = y1.own_trajectory(target, [r("A", season=2024), target])
-        self.assertEqual(result["missing_state"], "REFERENCE_NOT_ESTABLISHED_SHORT_HISTORY")
-        self.assertIsNone(result["reference_value_centner_per_hectare"])
+    def test_raw_trajectory_uses_only_prior_observations(self):
+        target = row("A", season=2025, yield_t=100)
+        rows = [row("A", season=2023, yield_t=2), row("A", season=2024, yield_t=4), target, row("A", season=2026, yield_t=999)]
+        self.assertEqual(y1.raw_trajectory(target, rows)["reference_t_ha"], 3.0)
 
-    def test_missing_weather_makes_only_conditional_candidate_unavailable(self):
+    def test_partial_pooling_n_one_is_not_zero_or_certain(self):
+        target = row("A", season=2025, yield_t=4); rows = [row("A", season=2024, yield_t=2)] + [row(chr(66+i), season=2024, yield_t=4+i) for i in range(5)] + [target]
+        result = y1.pooled_trajectory(target, rows)
+        self.assertEqual(result["own_history_support"], 1)
+        self.assertGreater(result["pooling_weight"], 0); self.assertLess(result["pooling_weight"], 1)
+        self.assertIsNotNone(result["reference_t_ha"])
+
+    def test_larger_history_gets_more_own_weight(self):
+        target = row("A", season=2026); rows = [row("A", season=2023), row("A", season=2024), row("A", season=2025)] + [row(chr(66+i), season=2024) for i in range(5)] + [target]
+        self.assertGreater(y1.pooled_trajectory(target, rows)["pooling_weight"], 0.45)
+
+    def test_conditional_is_weather_sensitive(self):
+        target_low = row("T", weather=1.1); target_high = row("T", weather=9.9)
+        training = [row(chr(65+i), yield_t=2 + i/10, weather=1+i) for i in range(5)] + [row(chr(70+i), yield_t=5 + i/10, weather=9+i) for i in range(5)]
+        self.assertNotEqual(y1.conditional_weather_physical(target_low, training + [target_low])["reference_t_ha"], y1.conditional_weather_physical(target_high, training + [target_high])["reference_t_ha"])
+
+    def test_missing_weather_falls_back_without_harming_analogue(self):
+        target = row("T", weather=None); target["weather"] = {key: None for key in y1.WEATHER_FEATURES}; target["weather_complete"] = False
+        conditional = y1.conditional_weather_physical(target, self.rows + [target])
+        self.assertEqual(conditional["fallback_step"], "PRIOR_INTERNAL_ANALOGUE")
+        self.assertIsNotNone(y1.type_crop_loo(target, self.rows + [target])["reference_t_ha"])
+
+    def test_context_participates_in_conditional_structure(self):
         target = self.rows[0]
-        result = y1.conditional_seasonal_upper(target, self.rows, weather_available=False)
-        self.assertEqual(result["weather_dependency"], "UNAVAILABLE")
-        self.assertEqual(result["missing_state"], "REFERENCE_NOT_ESTABLISHED_WEATHER_UNAVAILABLE")
-        self.assertIsNotNone(y1.internal_loo(target, self.rows)["reference_value_centner_per_hectare"])
+        result = y1.conditional_weather_physical(target, self.rows)
+        self.assertIn("soil texture", result["persistent_context"])
 
-    def test_conditional_candidate_excludes_target(self):
-        result = y1.conditional_seasonal_upper(self.rows[0], self.rows, weather_available=True)
-        self.assertEqual(result["training_support"], 3)
-        self.assertTrue(result["target_excluded"])
+    def test_units_and_tonnes_use_explicit_area_role(self):
+        result = y1.type_crop_loo(self.rows[0], self.rows)
+        self.assertEqual(result["source_unit"], "centner_per_hectare")
+        self.assertEqual(result["conversion"], "1 t/ha = 10 ц/га")
+        self.assertEqual(result["reference_tonnes"], result["reference_t_ha"] * 10.0)
+        no_area = row("Z", area=None); missing = y1.type_crop_loo(no_area, self.rows + [no_area])
+        self.assertEqual(missing["tonnes_missing_reason"], "AREA_UNAVAILABLE")
 
+    def test_cutoff_prevents_future_training_leakage(self):
+        target = row("T", season=2025); future = row("F", season=2026, yield_t=999)
+        result = y1.type_crop_loo(target, self.rows + [target, future], cutoff=2025)
+        self.assertLess(result["training_support"], len(self.rows))
 
-class PrivateSourceIntegrationTests(unittest.TestCase):
-    def source_inventory(self, include_weather=True, include_yields=True):
-        inventory = {role: {"state": "MISSING", "sha256": None} for role in y1.y0.SOURCES}
-        inventory["field_registry"] = {"state": "AVAILABLE", "sha256": "fields"}
-        loaded = {"field_registry": [{y1.y0.FIELD: field} for field in ("A", "B", "C", "D")]}
-        if include_yields:
-            yields = [{y1.y0.FIELD: field, y1.y0.CROP: "CROP", y1.y0.YEAR: 2025,
-                       y1.y0.YIELD: value, y1.y0.HARVEST_DATE: "2025-09-01"}
-                      for field, value in (("A", 10), ("B", 20), ("C", 30), ("D", 40))]
-            inventory["yield_history"] = {"state": "AVAILABLE", "sha256": "yields"}
-            loaded["yield_history"] = yields
-            if include_weather:
-                inventory["weather_season"] = {"state": "AVAILABLE", "sha256": "weather"}
-                loaded["weather_season"] = yields
-        return inventory, loaded
+    def test_fallback_ladder_has_external_unavailable_state(self):
+        lone = row("T", weather=None); lone["weather"] = {k:None for k in y1.WEATHER_FEATURES}; lone["weather_complete"] = False
+        result = y1.conditional_weather_physical(lone, [lone])
+        self.assertEqual(result["missing_reason"], "EXTERNAL_SCENARIO_NOT_AVAILABLE")
 
-    def test_no_price_source_is_not_a_y1_physical_gate(self):
-        with mock.patch.object(y1.y0, "source_inventory", return_value=self.source_inventory()):
-            snapshot, _ = y1.build_candidates(pathlib.Path("SYNTHETIC"))
-        self.assertEqual(snapshot["completed_physical_targets"], 4)
-        self.assertEqual(snapshot["source_states"]["prices"]["state"], "MISSING")
-        self.assertFalse(snapshot["price_is_input"])
+    def test_no_price_input(self):
+        self.assertNotIn("price", str(y1.METHOD_SPECS["type_crop_loo_analogue"]).lower())
 
-    def test_weather_absence_keeps_factual_targets_but_blocks_conditional_candidate(self):
-        with mock.patch.object(y1.y0, "source_inventory", return_value=self.source_inventory(include_weather=False)):
-            snapshot, results = y1.build_candidates(pathlib.Path("SYNTHETIC"))
-        self.assertEqual(snapshot["completed_physical_targets"], 4)
-        conditional = [result for result in results if result["method_id"] == "conditional_seasonal_upper"]
-        self.assertEqual(len(conditional), 4)
-        self.assertTrue(all(result["missing_state"] == "REFERENCE_NOT_ESTABLISHED_WEATHER_UNAVAILABLE" for result in conditional))
-
-    def test_missing_yield_core_source_fails_honestly(self):
-        with mock.patch.object(y1.y0, "source_inventory", return_value=self.source_inventory(include_yields=False)):
-            with self.assertRaises(FileNotFoundError):
-                y1.build_candidates(pathlib.Path("SYNTHETIC"))
-
-
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
+if __name__ == "__main__": unittest.main(verbosity=2)

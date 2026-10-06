@@ -1,15 +1,17 @@
 {
-  "schema": "fieldfactor.y1-candidate-references/v1",
-  "status": "VALIDATION / EXPERIMENTAL CANDIDATES / NOT CANONICAL METHOD / NO MONEY / NO RAW PRIVATE DATA",
-  "snapshot_id": "y1-5aa9b5a1f78a34e11c49",
-  "snapshot_identity_meaning": "input source hashes plus Y1 schema; code SHA and method version identify implementation revision",
-  "calculated_at_utc": "2026-10-06T18:47:36.955050+00:00",
-  "git_sha": "188c22d190fd2dc0eeb15a8a10539b66f5e5be9f",
-  "method_version": "Y1 experimental candidates v1",
+  "schema": "fieldfactor.y1-candidate-references/v2",
+  "status": "VALIDATION / EXPERIMENTAL / NOT CANONICAL / NO MONEY",
+  "snapshot_id": "y1-6231d9d8c3a5d0310dc0",
+  "calculated_at_utc": "2026-10-06T19:08:36.230989+00:00",
+  "git_sha": "8efb497237ad7271096c157e6ae278a040b2fdb3",
+  "method_version": "Y1 experimental candidates v2",
   "input_y0_snapshot": "y0-8da514d392c68dbd322a",
-  "factual_grain": "FIELD × CROP × HARVEST SEASON",
-  "completed_physical_targets": 569,
-  "weather_linked_completed_targets": 569,
+  "training_cutoff": null,
+  "physical_units": {
+    "source": "ц/га",
+    "normalized": "t/ha",
+    "tonnes": "t using explicitly labelled registry/accounting area only"
+  },
   "source_states": {
     "field_registry": {
       "state": "AVAILABLE",
@@ -42,97 +44,189 @@
     "prices": {
       "state": "AVAILABLE",
       "sha256": "d93dd8ab0d96a8de6a426a8d0481f1af412b24cca5e133a5971be808432674d3"
+    },
+    "approved_field_type": {
+      "state": "UNMAPPED_TO_Y0_FIELD_IDS",
+      "logical_source": "_АІК_звіт/pipeline/out/screen_02.json",
+      "sha256": "d22659b405a123e44f0932fa065e460fdc3aebb18d0fe460030f03d1aa729624",
+      "approved_identity": "Screen 02 current field-type band",
+      "typed_fields": 89,
+      "reason": "no approved direct identity join; use broader-crop fallback"
     }
   },
+  "completed_targets": 569,
+  "weather_complete_targets": 558,
+  "typed_targets": 0,
+  "physical_context_targets": 122,
   "price_is_input": false,
-  "legacy_comparators": {
-    "legacy_80_percent": "comparison baseline only",
-    "p90": "comparison baseline/candidate statistic only"
-  },
+  "fallback_ladder": [
+    "conditional reference",
+    "broader crop pooling",
+    "prior internal analogue",
+    "EXTERNAL_SCENARIO_NOT_AVAILABLE",
+    "REFERENCE_NOT_ESTABLISHED"
+  ],
   "methods": {
-    "internal_loo_median": {
-      "specification": {
-        "method_version": "v1",
-        "target_quantity": "same-crop completed-yield internal comparator",
-        "training_population": "completed factual yield rows only; same crop and target season where available",
-        "target_exclusion": "all rows for target field are excluded from its comparator",
-        "applicability": "crop cohorts with at least three non-target completed observations",
-        "short_history_behavior": "does not require target history; broader crop pool fallback or REFERENCE_NOT_ESTABLISHED",
-        "fallback": "same-crop broader completed pool, excluding target field",
-        "uncertainty": "cohort IQR and support count",
-        "missing_state": "REFERENCE_NOT_ESTABLISHED_INSUFFICIENT_SUPPORT",
-        "provenance": "Y0 factual completed rows; no price input"
+    "empirical_same_season_crop_median": {
+      "purpose": {
+        "status": "BASELINE_ONLY",
+        "estimand": "same-season/crop empirical median",
+        "training": "completed same-season/crop rows excluding target field",
+        "target_exclusion": "entire target field",
+        "minimum_support": 3,
+        "missing": "INSUFFICIENT_SAME_SEASON_CROP_SUPPORT"
       },
       "targets": 569,
-      "reference_established": 569,
-      "missing_states": {},
+      "established": 569,
+      "direct_weather_physical_established": 0,
+      "missing": {},
       "fallbacks": {
-        "TARGET_SEASON_CROP_COHORT": 569
+        "BASELINE_ONLY": 569
       },
-      "support": {
+      "support_range": {
         "min": 3,
         "max": 55
       }
     },
-    "own_field_trajectory": {
-      "specification": {
-        "method_version": "v1",
-        "target_quantity": "prior own-field same-crop completed-yield trajectory",
-        "training_population": "completed rows for target field/crop from seasons strictly before target season",
-        "target_exclusion": "target yield and any later season are excluded",
-        "applicability": "field/crop histories with at least two earlier completed observations",
-        "short_history_behavior": "REFERENCE_NOT_ESTABLISHED; no artificial zero residual",
-        "fallback": "none; candidate stays unavailable rather than borrowing another estimand",
-        "uncertainty": "prior-history IQR and support count",
-        "missing_state": "REFERENCE_NOT_ESTABLISHED_SHORT_HISTORY",
-        "provenance": "Y0 factual completed rows; no price input"
+    "type_crop_loo_analogue": {
+      "purpose": {
+        "status": "EXPERIMENTAL",
+        "estimand": "internal type×crop analogue",
+        "training": "completed type×crop rows excluding target field",
+        "target_exclusion": "entire target field",
+        "minimum_support": 5,
+        "fallback": "BROADER_CROP_POOL then REFERENCE_NOT_ESTABLISHED",
+        "type_identity": "current approved producer only; absent/unmapped identity is never inferred"
       },
       "targets": 569,
-      "reference_established": 107,
-      "missing_states": {
-        "REFERENCE_NOT_ESTABLISHED_SHORT_HISTORY": 462
+      "established": 565,
+      "direct_weather_physical_established": 0,
+      "missing": {
+        "INSUFFICIENT_CROP_SUPPORT": 4
       },
       "fallbacks": {
-        "NONE": 462,
-        "PRIOR_OWN_FIELD_HISTORY": 107
+        "BROADER_CROP_POOL": 565,
+        "REFERENCE_NOT_ESTABLISHED": 4
       },
-      "support": {
+      "support_range": {
+        "min": 3,
+        "max": 190
+      }
+    },
+    "raw_own_field_trajectory": {
+      "purpose": {
+        "status": "BASELINE_ONLY",
+        "estimand": "unshrunk prior own-field/crop median",
+        "training": "only completed seasons before target",
+        "target_exclusion": "target and future observations",
+        "minimum_support": 2,
+        "missing": "INSUFFICIENT_OWN_HISTORY"
+      },
+      "targets": 569,
+      "established": 107,
+      "direct_weather_physical_established": 0,
+      "missing": {
+        "INSUFFICIENT_OWN_HISTORY": 462
+      },
+      "fallbacks": {
+        "RAW_PRIOR_HISTORY": 569
+      },
+      "support_range": {
         "min": 0,
         "max": 4
       }
     },
-    "conditional_seasonal_upper": {
-      "specification": {
-        "method_version": "v1",
-        "target_quantity": "same-crop, actual-season internal upper comparator (empirical P90)",
-        "training_population": "weather-linked completed same-crop rows in target season where available",
-        "target_exclusion": "all rows for target field are excluded from its cohort",
-        "applicability": "weather-linked crop cohorts with at least three non-target completed observations",
-        "short_history_behavior": "does not use target history; broader weather-linked crop pool fallback or REFERENCE_NOT_ESTABLISHED",
-        "fallback": "same-crop broader completed weather-linked pool, excluding target field",
-        "uncertainty": "cohort IQR, support count and explicit weather-link dependency",
-        "missing_state": "REFERENCE_NOT_ESTABLISHED_WEATHER_OR_SUPPORT",
-        "provenance": "Y0 factual rows plus weather linkage; not a persistent physical-ceiling model"
+    "partial_pooled_own_field_trajectory": {
+      "purpose": {
+        "status": "EXPERIMENTAL",
+        "estimand": "prior own trajectory cautiously shrunk to prior internal crop/type pool",
+        "training": "only seasons before target",
+        "target_exclusion": "target and future observations",
+        "pooling_rule": "own_weight=n/(n+3); n=1 remains strongly pooled",
+        "minimum_pool_support": 5,
+        "fallback": "PRIOR_INTERNAL_ANALOGUE then REFERENCE_NOT_ESTABLISHED"
       },
       "targets": 569,
-      "reference_established": 569,
-      "missing_states": {},
-      "fallbacks": {
-        "TARGET_SEASON_WEATHER_LINKED_CROP_COHORT": 569
+      "established": 261,
+      "direct_weather_physical_established": 0,
+      "missing": {
+        "INSUFFICIENT_POOL_SUPPORT": 5,
+        "NO_OWN_HISTORY": 303
       },
-      "support": {
+      "fallbacks": {
+        "PARTIAL_POOLING": 261,
+        "PRIOR_INTERNAL_ANALOGUE": 303,
+        "REFERENCE_NOT_ESTABLISHED": 5
+      },
+      "support_range": {
+        "min": 0,
+        "max": 135
+      }
+    },
+    "empirical_same_season_crop_p90": {
+      "purpose": {
+        "status": "BASELINE_ONLY",
+        "estimand": "same-season/crop empirical P90",
+        "training": "completed same-season/crop rows excluding target field",
+        "target_exclusion": "entire target field",
+        "minimum_support": 3,
+        "warning": "not weather conditioning"
+      },
+      "targets": 569,
+      "established": 569,
+      "direct_weather_physical_established": 0,
+      "missing": {},
+      "fallbacks": {
+        "BASELINE_ONLY": 569
+      },
+      "support_range": {
         "min": 3,
         "max": 55
+      }
+    },
+    "conditional_weather_physical_upper": {
+      "purpose": {
+        "status": "EXPERIMENTAL",
+        "estimand": "actual-weather nearest-neighbour upper comparator with persistent context where available",
+        "weather_variables": [
+          "опади_сума_мм",
+          "ET0_сума_мм",
+          "дефіцит_вологи_мм",
+          "радіація_сума_МДж"
+        ],
+        "persistent_context": "source-linked USDA soil texture; unavailable context never removes a factual row",
+        "training": "completed same-crop, weather-complete rows excluding target field",
+        "target_exclusion": "entire target field",
+        "minimum_support": 5,
+        "fallback": "BROADER_CROP_POOL → PRIOR_INTERNAL_ANALOGUE → EXTERNAL_SCENARIO_NOT_AVAILABLE → REFERENCE_NOT_ESTABLISHED",
+        "uncertainty": "neighbour IQR and support count",
+        "non_applicable": "missing weather features or insufficient support"
+      },
+      "targets": 569,
+      "established": 565,
+      "direct_weather_physical_established": 96,
+      "missing": {
+        "CONDITIONAL_FEATURES_MISSING": 11,
+        "EXTERNAL_SCENARIO_NOT_AVAILABLE": 4
+      },
+      "fallbacks": {
+        "BROADER_CROP_POOL": 458,
+        "CONDITIONAL_WEATHER_PHYSICAL_CONTEXT": 96,
+        "PRIOR_INTERNAL_ANALOGUE": 11,
+        "REFERENCE_NOT_ESTABLISHED": 4
+      },
+      "support_range": {
+        "min": 0,
+        "max": 5
       }
     }
   },
   "warnings": [
-    "These experimental references do not establish factual counterfactual yield or causal loss.",
-    "Conditional seasonal upper candidate is weather-link dependent and is not a persistent physical-ceiling model.",
-    "No candidate has been selected as canonical; Y4 is the Owner decision gate."
+    "Candidate estimates are not factual counterfactuals, loss, cause or money.",
+    "Legacy 80% and empirical P90 remain comparison baselines; Y4 selects no method automatically."
   ],
   "privacy": {
-    "contains": "aggregate candidate counts, source hashes and method specifications only",
-    "does_not_contain": "field IDs, raw yields, geometries, operation rows, private paths or target-level candidates"
+    "contains": "aggregate counts, source hashes and specifications",
+    "does_not_contain": "field IDs, raw yields, geometry, private paths or target-level results"
   }
 }
