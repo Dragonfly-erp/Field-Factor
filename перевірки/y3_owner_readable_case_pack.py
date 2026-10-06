@@ -27,7 +27,10 @@ sys.modules[_spec.name] = y1
 _spec.loader.exec_module(y1)
 y0 = y1.y0
 
-SCHEMA_VERSION = "fieldfactor.y3-owner-readable-case-pack/v2"
+SCHEMA_VERSION = "fieldfactor.y3-owner-readable-case-pack/v3"
+PRODUCER_PATH = pathlib.Path(__file__)
+VALIDATOR_TEST_PATH = pathlib.Path(__file__).with_name("test_y3_owner_readable_case_pack.py")
+Y2_SUMMARY_RELATIVE = pathlib.Path("docs") / "validation" / "yield-reference" / "y2" / "Y2_VALIDATION_SUMMARY.json"
 CASE_TYPES = (
     "FAVOURABLE_RAPESEED_SEASON_UNDERPERFORMANCE",
     "ONE_CROP_OBSERVATION",
@@ -49,6 +52,88 @@ def git_sha() -> str:
         return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, text=True, encoding="utf-8").strip()
     except Exception:
         return "UNKNOWN"
+
+
+class InputIdentityMismatch(ValueError):
+    """The Y0/Y1/Y2 chain this execution reads is not mutually consistent."""
+
+
+def file_sha256(path: pathlib.Path) -> str | None:
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
+
+
+def producer_identity() -> dict[str, Any]:
+    """Exact code identity of the selector that produced a pack.
+
+    A pack generated before the final selector correction must not be able to
+    look current, so the producer bytes are named, not only the Git revision.
+    """
+    return {
+        "producer_path": PRODUCER_PATH.relative_to(REPO_ROOT).as_posix(),
+        "producer_sha256": file_sha256(PRODUCER_PATH),
+        "validator_test_path": VALIDATOR_TEST_PATH.relative_to(REPO_ROOT).as_posix(),
+        "validator_test_sha256": file_sha256(VALIDATOR_TEST_PATH),
+        "git_sha": git_sha(),
+    }
+
+
+def y2_validation_identity(repo_root: pathlib.Path | None = None) -> dict[str, Any]:
+    """Real identity of the merged Y2 validation that accompanies this pack.
+
+    Y2 has no snapshot id of its own, so the strongest existing identity is the
+    exact summary bytes plus the identities Y2 already publishes. Y2 is review
+    provenance here; it never selects, ranks or weights a Y3 case.
+    """
+    path = (repo_root or REPO_ROOT) / Y2_SUMMARY_RELATIVE
+    if not path.exists():
+        raise InputIdentityMismatch("Y2 validation summary is missing: {}".format(Y2_SUMMARY_RELATIVE.as_posix()))
+    summary = json.loads(path.read_text(encoding="utf-8"))
+    return {
+        "path": Y2_SUMMARY_RELATIVE.as_posix(),
+        "summary_sha256": file_sha256(path),
+        "schema": summary.get("schema"),
+        "git_sha": summary.get("git_sha"),
+        "method_version": summary.get("method_version"),
+        "validator_sha256": summary.get("validator_sha256"),
+        "input_y0_snapshot": summary.get("input_y0_snapshot"),
+        "input_y1_method_version": summary.get("input_y1_method_version"),
+        "role": "REVIEW_PROVENANCE_ONLY; Y2 does not select, rank or weight Y3 cases",
+        "source_states": summary.get("source_states") or {},
+    }
+
+
+def input_identity_report(y1_snapshot: dict[str, Any], y2_identity: dict[str, Any]) -> dict[str, Any]:
+    """Fail closed when the validation chain this pack claims is not the real one."""
+    y0_used = y1_snapshot.get("input_y0_snapshot")
+    y1_method = y1_snapshot.get("method_version")
+    problems = []
+    if y2_identity.get("input_y0_snapshot") != y0_used:
+        problems.append("Y2 input_y0_snapshot {!r} != Y0 identity used by this execution {!r}".format(
+            y2_identity.get("input_y0_snapshot"), y0_used))
+    if y2_identity.get("input_y1_method_version") != y1_method:
+        problems.append("Y2 input_y1_method_version {!r} != Y1 method identity {!r}".format(
+            y2_identity.get("input_y1_method_version"), y1_method))
+    # Reuse the existing non-identifying source fingerprints; never hash sources again here.
+    compared = []
+    y1_sources = y1_snapshot.get("source_states") or {}
+    y2_sources = y2_identity.get("source_states") or {}
+    for role in sorted(set(y1_sources) & set(y2_sources)):
+        left, right = y1_sources[role], y2_sources[role]
+        if not isinstance(left, dict) or not isinstance(right, dict):
+            continue
+        compared.append(role)
+        if left.get("sha256") != right.get("sha256"):
+            problems.append("source {!r} fingerprint differs between this execution and Y2".format(role))
+    if problems:
+        raise InputIdentityMismatch("INPUT_IDENTITY_MISMATCH: " + "; ".join(problems))
+    return {
+        "state": "CONSISTENT",
+        "y0_snapshot": y0_used,
+        "y1_method_version": y1_method,
+        "y2_summary_sha256": y2_identity.get("summary_sha256"),
+        "compared_source_roles": compared,
+        "meaning": "Y0/Y1/Y2 identities this pack names were verified against each other before the pack was built.",
+    }
 
 
 def private_rows(private_root: pathlib.Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
@@ -226,6 +311,11 @@ def select_cases(completed: list[dict[str, Any]], factual: list[dict[str, Any]],
 
 def build_case_pack(private_root: pathlib.Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     y1_snapshot, results = y1.build_candidates(private_root)
+    # Reproducibility identities are resolved before any case is selected, so an
+    # inconsistent chain fails closed instead of producing a plausible pack.
+    producer = producer_identity()
+    y2_identity = y2_validation_identity()
+    consistency = input_identity_report(y1_snapshot, y2_identity)
     completed, factual, population_context = private_rows(private_root)
     views_by_target = candidate_views(results)
     selected = select_cases(completed, factual, views_by_target, population_context)
@@ -248,14 +338,32 @@ def build_case_pack(private_root: pathlib.Path) -> tuple[dict[str, Any], list[di
         }
         cases.append(owner_case(case_type, row, row_views, selection_note=notes[case_type], factual_status=factual_status))
     availability = {case["case_type"]: ("AVAILABLE" if case.get("FACT") else "NOT_AVAILABLE_IN_CURRENT_SNAPSHOT") for case in cases}
+    # The id must change when the selector changes, so it is content-addressed
+    # over every non-private reproducibility identity, not over the schema and
+    # the Y1 snapshot alone.
+    execution_identity = {
+        "schema": SCHEMA_VERSION,
+        "input_y0_snapshot": y1_snapshot["input_y0_snapshot"],
+        "input_y1_snapshot": y1_snapshot["snapshot_id"],
+        "input_y1_method_version": y1_snapshot.get("method_version"),
+        "y2_summary_sha256": y2_identity.get("summary_sha256"),
+        "y2_validator_sha256": y2_identity.get("validator_sha256"),
+        "y3_producer_sha256": producer.get("producer_sha256"),
+    }
     pack = {
         "schema": SCHEMA_VERSION,
         "status": "VALIDATION / EXPERIMENTAL / NOT CANONICAL / PRIVATE CASE IDENTITIES",
-        "case_pack_id": "y3-" + digest({"schema": SCHEMA_VERSION, "input_y1_snapshot": y1_snapshot["snapshot_id"]})[:20],
+        "case_pack_id": "y3-" + digest(execution_identity)[:20],
         "calculated_at_utc": datetime.now(timezone.utc).isoformat(), "git_sha": git_sha(),
+        "producer_identity": producer,
         "input_y1_snapshot": y1_snapshot["snapshot_id"], "input_y0_snapshot": y1_snapshot["input_y0_snapshot"],
+        "input_y1_method_version": y1_snapshot.get("method_version"),
+        "y2_validation_identity": {k: v for k, v in y2_identity.items() if k != "source_states"},
+        "input_identity_consistency": consistency,
+        "execution_identity_inputs": sorted(execution_identity),
         "case_types": list(CASE_TYPES), "availability": availability,
-        "boundaries": ["No canonical method is selected.", "No causal attribution, action, price, money or Planning output is produced.", "Y4 remains the Owner decision gate."],
+        "readiness": "Y3_REPRODUCIBLE_INPUT_READY_FOR_Y4_REVIEW",
+        "boundaries": ["No canonical method is selected.", "No causal attribution, action, price, money or Planning output is produced.", "Y4 remains the Owner decision gate.", "Y2 identity is review provenance; it does not select, rank or weight any Y3 case."],
     }
     return pack, cases
 
