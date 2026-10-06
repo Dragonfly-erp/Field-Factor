@@ -508,6 +508,7 @@ DO_NOT_START:
 
 FIRST_READ_NEXT_SESSION:
   1. docs/product/FIELDFACTOR_DECISION_SYSTEM_STATE.md         (цей файл)
+  1a. docs/product/FIELDFACTOR_OWNER_CORE_INTENT_2026-10-06.md (OWNER SOURCE · продуктова мета під невизначеністю)
   2. docs/product/FIELDFACTOR_MASTER_EXECUTION_PLAN_TO_ZONING_V1.md (АКТИВНА ПРОГРАМА РОБІТ)
   3. docs/product/FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1.md    (v1.3 · P5A/P5B · DEC-019)
   4. docs/product/FIELDFACTOR_PRODUCT_DECISION_ARCHITECTURE_V1.md
