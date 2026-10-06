@@ -4,7 +4,10 @@
 |---|---|
 | **Статус** | **OPERATIONAL / LIVING CHECKPOINT** |
 | **Версія** | 1.0 |
-| **Дата знімка** | **2026-10-04** |
+| **Дата знімка** | **2026-10-06 · PR #29 correction pass** |
+| **Поточний `origin/main`** | **`e0937e57ee9c12987a968e96983188d6123fa910`** |
+| **Відкрита реалізація поза `main`** | **PR #29 OPEN** · `work/screen03-preplanning-r2-2026-10-06` · head `1270caca86b3ec8c06872d405e2e9f58fb734102` на початок correction pass |
+| **Статус PR #29** | запропоновано/реалізовано в гілці; **не є правдою `main` до окремого merge** |
 | **Авторитет** | **оперативний.** Це памʼять про стан, а не контракт |
 | **Залежить від** | усіх залочених контрактів нижче |
 | **Не змінює** | нічого. Жодного контракту, методу, екрана чи даних |
@@ -20,7 +23,7 @@
 
 ---
 
-## A. Ідентичність знімка
+## A. Історична ідентичність попереднього знімка
 
 | | |
 |---|---|
@@ -450,8 +453,8 @@ CURRENT:
 АКТИВНИЙ ДОСЛІДНИЙ ПАКЕТ · DEC-025 · 2026-10-06:
   Програма перевірки еталона врожайності та резерву:
   docs/product/FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1.md
-  V0 знімок / статуси → V1 еталони → V2 валідація → V3 контрольні кейси
-  → V4 Owner-рішення. Runtime, UI, locked-контракти, планування й зонування
+  Y0 знімок / статуси → Y1 еталони → Y2 валідація → Y3 контрольні кейси
+  → Y4 Owner-рішення. Runtime, UI, locked-контракти, планування й зонування
   не змінюються в межах цього пакета.
 
   Попередні LOO-P90 числа з FIELDFACTOR_FIELD_CROP_YEAR_RESERVE_DATA_AUDIT_V1
@@ -459,7 +462,7 @@ CURRENT:
   Незалежний аудит зафіксував дефекти старого шляху: весь 2026 виключено,
   самопорівняння поля, нульовий залишок за одного спостереження, обрізання
   різних розривів і залежність фізичного шляху від ціни. Вони перевіряються
-  у V0–V3; заміна формули можлива тільки після V4.
+  у Y0–Y3; заміна формули можлива тільки після Y4.
 
 АКТИВНА ПРОДУКТОВА МЕЖА · DEC-026 / DEC-027 · 2026-10-06:
   намір Власника: docs/product/FIELDFACTOR_OWNER_CORE_INTENT_2026-10-06.md
@@ -469,6 +472,10 @@ CURRENT:
   → доказ / умови / ризик / наступний крок. Він НЕ імпутує execution cost,
   НЕ рахує net improvement чи probability of profitability і НЕ створює
   product / rate / budget / prescription.
+  PAA працює лише паралельно Y1–Y3 за наявності доказу; це не дозвіл на Y5
+  причинну атрибуцію, не історичні гроші й не планування.
+  Runtime `app/core/p4_decision_case.py` ще НЕ має авторитетного backend-шва
+  `PREPLANNING_GROSS`; UI-адаптер не приймає вигадані значення.
 
 NEXT — блок рішень · у цьому кроці НЕ закривається:
   1 остаточна таксономія родин факторів
@@ -529,6 +536,7 @@ FIRST_READ_NEXT_SESSION:
   9a. docs/product/FIELDFACTOR_WORK_EXECUTION_CONTEXT_V1.md    (межа Work до planning layer)
   9b. docs/product/FIELDFACTOR_DECISION_CASE_CONTRACT_AMENDMENT_1_2_PREPLANNING_ECONOMICS.md
   9c. docs/product/FIELDFACTOR_SCREEN_03_SEMANTIC_UI_CONTRACT_R1.md
+  9d. docs/product/FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1.md (Y0–Y5 + PAA)
  10. docs/product/FIELDFACTOR_P4_REAL_CASE_AND_DATA_READINESS_PROTOCOL_V1.md   (LOCKED)
  11. docs/product/FIELDFACTOR_P4_ACIDITY_LIMING_VERTICAL_SLICE_CONTRACT_V1.md  (LOCKED · поправка 1.1)
 ```
