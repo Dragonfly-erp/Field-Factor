@@ -1,0 +1,292 @@
+{
+  "schema": "fieldfactor.y1-candidate-references/v2",
+  "status": "VALIDATION / EXPERIMENTAL / NOT CANONICAL / NO MONEY",
+  "snapshot_id": "y1-6231d9d8c3a5d0310dc0",
+  "calculated_at_utc": "2026-10-06T19:25:15.180393+00:00",
+  "git_sha": "c948f307b39c0694f9037576c3dee2eb2c2efdab",
+  "method_version": "Y1 experimental candidates v2",
+  "input_y0_snapshot": "y0-8da514d392c68dbd322a",
+  "training_cutoff": null,
+  "physical_units": {
+    "source": "ц/га",
+    "normalized": "t/ha",
+    "tonnes": "t using explicitly labelled registry/accounting area only"
+  },
+  "source_states": {
+    "field_registry": {
+      "state": "AVAILABLE",
+      "sha256": "f4286aa0c560e169421d4d73029cc2c40b24bcbc541154143e8bdcfcda70defb"
+    },
+    "yield_history": {
+      "state": "AVAILABLE",
+      "sha256": "71b168ccfe9699ad5edd250c87a1a26a81923bd243b80e40426524fa01ce1fd7"
+    },
+    "composition_parameter": {
+      "state": "AVAILABLE",
+      "sha256": "18f1b4f0efe24e72f2c047870f504fe6847553682454bbd33f0338a8f6770f6b"
+    },
+    "weather_season": {
+      "state": "AVAILABLE",
+      "sha256": "560ebc6f0b486e7c2d27c98fce05186500d5f97f8504446cc09a8c63a411bc77"
+    },
+    "operations": {
+      "state": "AVAILABLE",
+      "sha256": "4b8508029797ab5094a843a24f01eee018081656a700ff83435149399908f3ae"
+    },
+    "soil_context": {
+      "state": "AVAILABLE",
+      "sha256": "0d2ca8456da044139830c3d0fa69d10e9737cab0e449e35c7fe263b2ef7d64f9"
+    },
+    "protection_events": {
+      "state": "AVAILABLE",
+      "sha256": "f1f41e80cb3ec79cd7168bce3bea3de67aa2214fd034dcc254068ed8cee4b6c4"
+    },
+    "prices": {
+      "state": "AVAILABLE",
+      "sha256": "d93dd8ab0d96a8de6a426a8d0481f1af412b24cca5e133a5971be808432674d3"
+    },
+    "approved_field_type": {
+      "state": "UNMAPPED_TO_Y0_FIELD_IDS",
+      "logical_source": "_АІК_звіт/pipeline/out/screen_02.json",
+      "sha256": "d22659b405a123e44f0932fa065e460fdc3aebb18d0fe460030f03d1aa729624",
+      "approved_identity": "Screen 02 current field-type band",
+      "typed_fields": 89,
+      "reason": "no approved direct identity join; use broader-crop fallback"
+    }
+  },
+  "completed_targets": 569,
+  "weather_complete_targets": 558,
+  "typed_targets": 0,
+  "physical_context_targets": 122,
+  "price_is_input": false,
+  "fallback_ladder": [
+    "conditional reference",
+    "broader crop pooling",
+    "prior internal analogue",
+    "EXTERNAL_SCENARIO_NOT_AVAILABLE",
+    "REFERENCE_NOT_ESTABLISHED"
+  ],
+  "methods": {
+    "empirical_same_season_crop_median": {
+      "purpose": {
+        "status": "BASELINE_ONLY",
+        "estimand": "same-season/crop empirical median",
+        "training": "completed same-season/crop rows excluding target field",
+        "target_exclusion": "entire target field",
+        "minimum_support": 3,
+        "missing": "INSUFFICIENT_SAME_SEASON_CROP_SUPPORT"
+      },
+      "targets": 569,
+      "established": 569,
+      "path_counts": {
+        "targets": 569,
+        "direct_established": 569,
+        "reference_not_established": 0,
+        "fallback_distribution": {},
+        "path_counts_sum_to_targets": true
+      },
+      "direct_path_blockers": {},
+      "missing": {},
+      "fallbacks": {
+        "BASELINE_ONLY": 569
+      },
+      "support_range": {
+        "min": 3,
+        "max": 55
+      }
+    },
+    "type_crop_loo_analogue": {
+      "purpose": {
+        "status": "EXPERIMENTAL",
+        "estimand": "internal type×crop analogue",
+        "training": "completed type×crop rows excluding target field",
+        "target_exclusion": "entire target field",
+        "minimum_support": 5,
+        "fallback": "BROADER_CROP_POOL then REFERENCE_NOT_ESTABLISHED",
+        "type_identity": "current approved producer only; absent/unmapped identity is never inferred"
+      },
+      "targets": 569,
+      "established": 565,
+      "path_counts": {
+        "targets": 569,
+        "direct_established": 0,
+        "broader_crop_fallback_established": 565,
+        "reference_not_established": 4,
+        "fallback_distribution": {
+          "BROADER_CROP_POOL": 565
+        },
+        "path_counts_sum_to_targets": true
+      },
+      "direct_path_blockers": {
+        "TYPE_IDENTITY_JOIN_UNAVAILABLE": 569
+      },
+      "missing": {
+        "INSUFFICIENT_CROP_SUPPORT": 4
+      },
+      "fallbacks": {
+        "BROADER_CROP_POOL": 565,
+        "REFERENCE_NOT_ESTABLISHED": 4
+      },
+      "support_range": {
+        "min": 3,
+        "max": 190
+      }
+    },
+    "raw_own_field_trajectory": {
+      "purpose": {
+        "status": "BASELINE_ONLY",
+        "estimand": "unshrunk prior own-field/crop median",
+        "training": "only completed seasons before target",
+        "target_exclusion": "target and future observations",
+        "minimum_support": 2,
+        "missing": "INSUFFICIENT_OWN_HISTORY"
+      },
+      "targets": 569,
+      "established": 107,
+      "path_counts": {
+        "targets": 569,
+        "direct_established": 107,
+        "reference_not_established": 462,
+        "fallback_distribution": {},
+        "path_counts_sum_to_targets": true
+      },
+      "direct_path_blockers": {},
+      "missing": {
+        "INSUFFICIENT_OWN_HISTORY": 462
+      },
+      "fallbacks": {
+        "RAW_PRIOR_HISTORY": 569
+      },
+      "support_range": {
+        "min": 0,
+        "max": 4
+      }
+    },
+    "partial_pooled_own_field_trajectory": {
+      "purpose": {
+        "status": "EXPERIMENTAL",
+        "estimand": "prior own trajectory cautiously shrunk to prior internal crop/type pool",
+        "training": "only seasons before target",
+        "target_exclusion": "target and future observations",
+        "pooling_rule": "own_weight=n/(n+3); n=1 remains strongly pooled",
+        "minimum_pool_support": 5,
+        "fallback": "PRIOR_INTERNAL_ANALOGUE then REFERENCE_NOT_ESTABLISHED"
+      },
+      "targets": 569,
+      "established": 453,
+      "path_counts": {
+        "targets": 569,
+        "direct_partial_pooling_established": 261,
+        "prior_analogue_fallback_established": 192,
+        "reference_not_established": 116,
+        "fallback_distribution": {
+          "PRIOR_INTERNAL_ANALOGUE": 192
+        },
+        "path_counts_sum_to_targets": true
+      },
+      "direct_path_blockers": {
+        "NO_OWN_HISTORY": 303
+      },
+      "missing": {
+        "INSUFFICIENT_POOL_SUPPORT": 5,
+        "NO_OWN_HISTORY_AND_INSUFFICIENT_POOL": 111
+      },
+      "fallbacks": {
+        "PARTIAL_POOLING": 261,
+        "PRIOR_INTERNAL_ANALOGUE": 192,
+        "REFERENCE_NOT_ESTABLISHED": 116
+      },
+      "support_range": {
+        "min": 0,
+        "max": 135
+      }
+    },
+    "empirical_same_season_crop_p90": {
+      "purpose": {
+        "status": "BASELINE_ONLY",
+        "estimand": "same-season/crop empirical P90",
+        "training": "completed same-season/crop rows excluding target field",
+        "target_exclusion": "entire target field",
+        "minimum_support": 3,
+        "warning": "not weather conditioning"
+      },
+      "targets": 569,
+      "established": 569,
+      "path_counts": {
+        "targets": 569,
+        "direct_established": 569,
+        "reference_not_established": 0,
+        "fallback_distribution": {},
+        "path_counts_sum_to_targets": true
+      },
+      "direct_path_blockers": {},
+      "missing": {},
+      "fallbacks": {
+        "BASELINE_ONLY": 569
+      },
+      "support_range": {
+        "min": 3,
+        "max": 55
+      }
+    },
+    "conditional_weather_physical_upper": {
+      "purpose": {
+        "status": "EXPERIMENTAL",
+        "estimand": "actual-weather nearest-neighbour upper comparator with persistent context where available",
+        "weather_variables": [
+          "опади_сума_мм",
+          "ET0_сума_мм",
+          "дефіцит_вологи_мм",
+          "радіація_сума_МДж"
+        ],
+        "persistent_context": "source-linked USDA soil texture; unavailable context never removes a factual row",
+        "training": "completed same-crop, weather-complete rows excluding target field",
+        "target_exclusion": "entire target field",
+        "minimum_support": 5,
+        "fallback": "BROADER_CROP_POOL → PRIOR_INTERNAL_ANALOGUE → EXTERNAL_SCENARIO_NOT_AVAILABLE → REFERENCE_NOT_ESTABLISHED",
+        "uncertainty": "neighbour IQR and support count",
+        "non_applicable": "missing weather features or insufficient support"
+      },
+      "targets": 569,
+      "established": 565,
+      "path_counts": {
+        "targets": 569,
+        "direct_weather_physical_established": 96,
+        "weather_crop_fallback_established": 458,
+        "prior_analogue_fallback_established": 11,
+        "external_scenario_fallback_established": 0,
+        "reference_not_established": 4,
+        "fallback_distribution": {
+          "BROADER_CROP_POOL": 458,
+          "PRIOR_INTERNAL_ANALOGUE": 11
+        },
+        "path_counts_sum_to_targets": true
+      },
+      "direct_path_blockers": {
+        "CONDITIONAL_FEATURES_MISSING": 11,
+        "INSUFFICIENT_CONDITIONAL_SUPPORT": 4
+      },
+      "missing": {
+        "EXTERNAL_SCENARIO_NOT_AVAILABLE": 4
+      },
+      "fallbacks": {
+        "BROADER_CROP_POOL": 458,
+        "CONDITIONAL_WEATHER_PHYSICAL_CONTEXT": 96,
+        "PRIOR_INTERNAL_ANALOGUE": 11,
+        "REFERENCE_NOT_ESTABLISHED": 4
+      },
+      "support_range": {
+        "min": 0,
+        "max": 5
+      }
+    }
+  },
+  "warnings": [
+    "Candidate estimates are not factual counterfactuals, loss, cause or money.",
+    "Legacy 80% and empirical P90 remain comparison baselines; Y4 selects no method automatically."
+  ],
+  "privacy": {
+    "contains": "aggregate counts, source hashes and specifications",
+    "does_not_contain": "field IDs, raw yields, geometry, private paths or target-level results"
+  }
+}
