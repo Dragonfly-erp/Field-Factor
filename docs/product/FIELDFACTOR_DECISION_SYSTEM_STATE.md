@@ -4,10 +4,10 @@
 |---|---|
 | **Статус** | **OPERATIONAL / LIVING CHECKPOINT** |
 | **Версія** | 1.0 |
-| **Дата знімка** | **2026-10-06 · після merge PR #29** |
-| **Поточний `origin/main`** | **`ce5c7489edc0fdd10a3b870f34efc0b66a8268a6`** |
-| **Останній злитий пакет** | **PR #29 MERGED** · reviewed head `969c2cb681eab51965baa53a71807f107a227a5f` · merge / current `origin/main` `ce5c7489edc0fdd10a3b870f34efc0b66a8268a6` |
-| **Поточна межа роботи** | post-merge stabilization: governance + data hygiene перед Y0; Y0 і `PREPLANNING_GROSS` backend ще не починалися |
+| **Дата знімка** | **2026-10-06 · після merge PR #30** |
+| **Поточний `origin/main`** | **`3f8a2990e7cc034f7392555772d636c66c667e77`** |
+| **Останній злитий пакет** | **PR #30 MERGED** · reviewed head `9f3f0a287dc93dc00da7dc5434a924440fa35869` · merge / current `origin/main` `3f8a2990e7cc034f7392555772d636c66c667e77` |
+| **Поточна межа роботи** | `DEC-029`: current cycle завершується `G · ГОТОВНІСТЬ ДО ПЛАНУВАННЯ → STOP`; Y0–Y4 validation і PAA за власними воротами; Y5 та Planning — майбутні окремі GO |
 | **Авторитет** | **оперативний.** Це памʼять про стан, а не контракт |
 | **Залежить від** | усіх залочених контрактів нижче |
 | **Не змінює** | нічого. Жодного контракту, методу, екрана чи даних |
@@ -25,15 +25,16 @@
 
 ## A. Поточний post-merge receipt
 
-`PR #29 · Screen 03: pre-planning decision boundary` злитий у `main`.
-Його reviewed head — `969c2cb681eab51965baa53a71807f107a227a5f`; merge commit і
-поточний `origin/main` — `ce5c7489edc0fdd10a3b870f34efc0b66a8268a6`.
+`PR #30 · Post-merge stabilization before Y0` злитий у `main`.
+Його reviewed head — `9f3f0a287dc93dc00da7dc5434a924440fa35869`; merge commit і
+поточний `origin/main` — `3f8a2990e7cc034f7392555772d636c66c667e77`.
 
-У `main` тепер є: Owner Core Intent, `DEC-026`, `DEC-027`, Amendment 1.2
-лише для `PREPLANNING_GROSS`, PAA як паралельний трек, семантична межа
-Screen 03 і чотири робочі вкладки з collapsible навігатором полів. Це не
-означає, що існує authoritative runtime backend для `PREPLANNING_GROSS`:
-він відкладений до окремої розрахункової задачі.
+У `main` є: Owner Core Intent, `DEC-025`–`DEC-028`, Amendment 1.2 лише для
+`PREPLANNING_GROSS`, PAA як паралельний трек, семантична межа Screen 03,
+чотири робочі вкладки з collapsible навігатором та source-required
+acceptance guard composition manifest. `DEC-029` фіксує порядок current
+cycle, а не створює authoritative runtime backend для
+`PREPLANNING_GROSS`: він належить окремій розрахунковій задачі.
 
 ## A1. Історична ідентичність попереднього знімка
 
@@ -103,7 +104,7 @@ ce7cd2f  PR #12  екран 02                  head bd2145c5
 | `product/FIELDFACTOR_DECISION_CASE_CONTRACT_V1` | OWNER-APPROVED / LOCKED · **v1.1** · §9 просторова опора **ґрунту** (умовна), §10 відкладений шов |
 | `product/FIELDFACTOR_REPORT_DECISION_FLOW_V1` | OWNER-APPROVED / LOCKED |
 | `product/FIELDFACTOR_MASTER_EXECUTION_PLAN_TO_ZONING_V1` | **OWNER-APPROVED / ACTIVE WORK PROGRAM** · програма виконання до чотирьох просторово-економічних кейсів |
-| `product/FIELDFACTOR_REPORT_TO_PLANNING_EXECUTION_AMENDMENT_V1` | **OWNER-AUTHORIZED / ACTIVE EXECUTION AMENDMENT** · прозорість даних, картка поля, маршрут до готовності планування, стоп перед зонуванням |
+| `product/FIELDFACTOR_REPORT_TO_PLANNING_EXECUTION_AMENDMENT_V1` | **OWNER-AUTHORIZED / ACTIVE EXECUTION AMENDMENT** · прозорість даних, картка поля, маршрут до готовності планування, стоп перед зонуванням; §§12–14 + `DEC-029` узгоджують legacy, Y0–Y4 і PAA |
 | `product/FIELDFACTOR_P4_REAL_CASE_AND_DATA_READINESS_PROTOCOL_V1` | **OWNER-APPROVED / LOCKED** · R3 · вибір ОСНОВНОГО й умовного ДОПОМІЖНОГО Case |
 | `product/FIELDFACTOR_P4_ACIDITY_LIMING_VERTICAL_SLICE_CONTRACT_V1` | **OWNER-APPROVED / LOCKED** · R3 · виконання Case · ворота `PASS` / `HOLD` / `FAIL` |
 | `product/FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1` | OWNER-APPROVED / ACTIVE · **v1.3** (`P5A`/`P5B` · `DEC-019`) |
@@ -489,17 +490,32 @@ CURRENT:
   Runtime `app/core/p4_decision_case.py` ще НЕ має авторитетного backend-шва
   `PREPLANNING_GROSS`; UI-адаптер не приймає вигадані значення.
 
+ПОТОЧНИЙ ROUTE RECONCILIATION · DEC-029 · 2026-10-06:
+  джерело межі: REPORT_TO_PLANNING_EXECUTION_AMENDMENT_V1 §§12–14
+  Y0–Y4 — активний validation route фізичного еталона.
+  CURRENT CYCLE FINAL: G · ГОТОВНІСТЬ ДО ПЛАНУВАННЯ → STOP.
+  Y5 — future: лише після Y4 + окремого Owner GO; не current-cycle prerequisite.
+  Planning — future: лише після окремого Planning GO; поза current cycle.
+  legacy GO-3/GO-4 не запускати для нових або розширених канонічних
+    історичних втрат, резервів чи причинних сум до Y4 + окремого Y5 GO.
+  legacy 80 %, runtime і receipts не скасовані; вони є baseline/comparator.
+  factual паспорти, картка поля, evidence work, merged Screen 03 parts і PAA
+    не заморожуються самим Y4. PAA лише паралельно Y1–Y3 за власними воротами;
+    numeric PAA optional per supported case, не global exit gate. Direction-only
+    + evidence + conditions/uncertainty + unknowns + planning input є валідним.
+  cleanup потребує окремого exact-ref Owner GO і не є математичною залежністю Y0.
+
 NEXT — блок рішень · у цьому кроці НЕ закривається:
   1 остаточна таксономія родин факторів
   2 форма виходу решти 28 перевірок: 12 ПРОПОЗИЦІЯ · 16 НЕ_ВСТАНОВЛЕНО
   3 напрям дослідження для WORKING_UNCONFIRMED і NO_RULE_AUTHORITY
   4 чи авторизоване дослідження C23 — зіставлення групи стиглості гібридів
 
-NEXT — пакети, не вибрані й не стартовані:
-  ПАКЕТ 3A/3B/3C/3E · гроші: Блок 6 1а+1в, контейнер гало, каркас вартості,
-           цінові бази й ПДВ
-  ПАКЕТ 4 · продуктизація входу: контракт входу, адаптер, чек приймання,
-           версіонований знімок, фікстура ненавʼязаності господарства
+NEXT — незавершені historical deliverables не зникають:
+  їхній точний destination, gate і потреба receipt audit — у
+  REPORT_TO_PLANNING_EXECUTION_AMENDMENT_V1 §14. Зокрема 3A–3E, Package 4,
+  A–H і P5B–P12 не трактуються як один пакет і не вважаються завершеними
+  без merged/verified proof.
 
   P4 ПРОЙДЕНИЙ, і його закони лишаються чинними для всього, що на ньому
   стоїть: ОСНОВНИЙ Case нейтральний; ДОПОМІЖНИЙ — лише коли ОСНОВНИЙ лишив
@@ -544,11 +560,14 @@ FIRST_READ_NEXT_SESSION:
   6. docs/product/FIELDFACTOR_REPORT_DECISION_FLOW_V1.md
   7. docs/product/FIELDFACTOR_DECISION_TRACEABILITY_V1.md      (злито PR #15 · PROPOSED)
   8. docs/product/FIELDFACTOR_CONTRACT_RECONCILIATION_V1.md    (PROPOSED)
-  9. docs/product/FIELDFACTOR_OWNER_DECISION_LOG.md            (DEC-001…DEC-027)
-  9a. docs/product/FIELDFACTOR_WORK_EXECUTION_CONTEXT_V1.md    (межа Work до planning layer)
-  9b. docs/product/FIELDFACTOR_DECISION_CASE_CONTRACT_AMENDMENT_1_2_PREPLANNING_ECONOMICS.md
-  9c. docs/product/FIELDFACTOR_SCREEN_03_SEMANTIC_UI_CONTRACT_R1.md
-  9d. docs/product/FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1.md (Y0–Y5 + PAA)
+  9. docs/product/FIELDFACTOR_OWNER_DECISION_LOG.md            (DEC-001…DEC-029)
+  9a. docs/product/FIELDFACTOR_REPORT_TO_PLANNING_EXECUTION_AMENDMENT_V1.md
+      (чинна межа §§12–14 · legacy/Y0–Y4/PAA crosswalk)
+  9b. docs/product/FIELDFACTOR_WORK_EXECUTION_CONTEXT_V1.md    (межа Work до planning layer)
+  9c. docs/product/FIELDFACTOR_DECISION_CASE_CONTRACT_AMENDMENT_1_2_PREPLANNING_ECONOMICS.md
+  9d. docs/product/FIELDFACTOR_SCREEN_03_SEMANTIC_UI_CONTRACT_R1.md
+  9e. docs/product/FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1.md (Y0–Y5 + PAA)
+  9f. docs/звіт/МАРШРУТ.md (legacy method/receipt, не самостійний current route)
  10. docs/product/FIELDFACTOR_P4_REAL_CASE_AND_DATA_READINESS_PROTOCOL_V1.md   (LOCKED)
  11. docs/product/FIELDFACTOR_P4_ACIDITY_LIMING_VERTICAL_SLICE_CONTRACT_V1.md  (LOCKED · поправка 1.1)
 ```
