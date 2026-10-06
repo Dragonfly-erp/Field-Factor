@@ -619,6 +619,13 @@
 - **Формули:**
   `gross_effect_per_ha = conditional_delta_y_per_ha × reference_price`;
   `gross_effect_field = gross_effect_per_ha × eligible_area`.
+- **Reference price:** для `PREPLANNING_GROSS` це поточна ціна **тієї самої
+  культури**, для якої є умовний ΔY, станом на дату розрахунку. Зберігати
+  `crop`, `price_uah_t`, `as_of_date`, `source`, `VAT_status`,
+  `price_basis / delivery_basis` і, де застосовно, `version_or_snapshot`.
+  Мовчазна підстановка ціни кукурудзи для іншої культури заборонена. Якщо
+  ΔY підтриманий, а ціни тієї самої культури з провенансом немає, ΔY
+  показується, а валовий ефект має статус `NOT CALCULATED`.
 - **Без авторитетних господарських витрат:**
   `net_improvement = NOT CALCULATED` та
   `probability_of_profitability = NOT CALCULATED`. Це не блокує напрям,
