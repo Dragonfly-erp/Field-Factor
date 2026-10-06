@@ -8,6 +8,7 @@ const fs = require('node:fs');
 
 const screen = fs.readFileSync('app/web/звіт-03.js', 'utf8');
 const css = fs.readFileSync('app/web/звіт-03.css', 'utf8');
+const reportScreen = fs.readFileSync('app/web/звіт.js', 'utf8');
 const contract = fs.readFileSync(
   'docs/product/FIELDFACTOR_DECISION_CASE_CONTRACT_AMENDMENT_1_2_PREPLANNING_ECONOMICS.md',
   'utf8',
@@ -34,6 +35,10 @@ contains('raw.source');
 contains('raw.VAT_status');
 contains('raw.price_basis');
 contains('spatial_support_valid===true');
+contains('FIELD_COMPOSITE');
+contains('ZONE_SAMPLED');
+contains('GRID_OR_POINT_SAMPLED');
+contains('Той самий сценарний валовий ефект як межа додаткової вартості');
 contains('state:\'identified\'');
 contains("delta===null?'identified':'response_estimated'");
 assert.ok(!screen.includes('reference_price_source'), 'obsolete price provenance key must not calculate gross effect');
@@ -43,6 +48,10 @@ assert.ok(!screen.includes('профіт'), 'Screen 03 must not reuse legacy pro
 assert.ok(!screen.includes('Чистий ефект обраного заходу'), 'Screen 03 must not label a direction as net effect');
 assert.ok(!screen.includes('Вартість заходу'), 'Screen 03 must not imply an actual farm execution cost');
 assert.ok(!screen.includes('Очікуваний чистий прибуток'), 'Screen 03 must not render net profit');
+assert.ok(!screen.includes('raw.eligible_area) && raw.spatial_support_valid===true\n      ?'),
+  'a boolean spatial-support flag alone must not authorize a field gross effect');
+assert.ok(!reportScreen.includes('(дс.частка_досяжного || 0.8)'),
+  'legacy yield-gap UI must not inject a 0.8 fallback in place of the authoritative parameter');
 
 assert.ok(!/ZH_\d+_\d+/.test(screen), 'Screen 03 must not ship a hard-coded farm field code');
 

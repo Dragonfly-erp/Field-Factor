@@ -336,7 +336,13 @@ window.Фактор03 = (() => {
       ? Number(raw.price_uah_t) : null;
     const horizon=raw.horizon || null;
     const gross=delta!==null && price!==null ? delta*price : null;
+    // A boolean alone cannot establish what area may receive a field gross
+    // effect. Reuse the authoritative Decision Case soil-support classes;
+    // the producer must also bind the declared eligible area to that support.
+    const spatialSupport=raw.soil_spatial_support || raw.spatial_support || null;
+    const validSpatialSupport=new Set(['FIELD_COMPOSITE','ZONE_SAMPLED','GRID_OR_POINT_SAMPLED']);
     const eligible=numeric(raw.eligible_area) && raw.spatial_support_valid===true
+      && validSpatialSupport.has(spatialSupport)
       ? Number(raw.eligible_area) : null;
     const fieldGross=gross!==null && eligible!==null ? gross*eligible : null;
     const threshold=gross!==null && horizon && raw.break_even_other_changes_assumption
@@ -389,7 +395,7 @@ window.Фактор03 = (() => {
       <div class="е03-decision-layout"><section class="е03-decision-board" aria-label="Групи напрямів дії">${decisionGraph(f,p,selected)}<div class="е03-decision-legend"><span><i class="е03-dot red"></i>Відносна потреба перевірки</span><span><i class="е03-decision-legend-halo"></i>Погода · технологія · ґрунт</span><span>Напрями не складаються автоматично</span><span>Порожнє коло — даних недостатньо</span></div></section>
       <aside class="е03-decision-detail"><div class="е03-decision-detail-head"><h3>${esc(selected.label)}</h3><small>${esc(assessmentStateLabel(assessment))} · ${selected.children.length} можливих інструментів</small></div><div class="е03-decision-chips">${selected.children.map(child=>`<button type="button" data-f03-child="${esc(child)}" aria-pressed="${chosen===child}">${esc(child)}</button>`).join('')}</div><p class="е03-decision-selected">${chosen?`Обраний напрям перевірки: <strong>${esc(chosen)}</strong>`:'Оберіть напрям для перевірки умов і доказу.'}</p><div class="е03-decision-domains">${domains}</div>
       <h4>Чому напрям розглядається</h4><ul class="е03-decision-evidence">${evidence||'<li><span>Польового сигналу немає</span><small>Не прирівнюємо брак даних до низької потреби.</small></li>'}</ul>
-      <div class="е03-decision-money"><div class="loss"><span>Історичний / модельний розрив</span><strong>Не встановлено</strong><small>Еталон урожайності валідовується окремо. Це не бюджет дії і не обіцянка повернення.</small></div><div class="gain"><span>Умовний фізичний відгук</span><strong>${esc(response)}</strong><small>${esc(conditionNote)}</small></div></div><div class="е03-decision-money"><div class="gain"><span>Валовий ефект за reference price</span><strong>${esc(gross)}</strong><small>${esc(priceNote)}</small></div><div class="loss"><span>Поріг беззбиткової додаткової вартості</span><strong>${esc(threshold)}</strong><small>${assessment.threshold===null?'Не показано без підтриманого сценарію та припущення про інші економічні зміни.':'Поріг, а не фактична вартість виконання, бюджет чи рекомендація витратити суму.'}</small></div></div><p class="е03-decision-note">Чиста економіка, ймовірність прибутковості, продукти, дози, норми, строки, техніка й бюджет тут не формуються. Без авторитетних витрат господарства вони не розраховуються.</p><div class="е03-decision-provenance"><strong>Доказ і наступний крок</strong><div><span>Доказ<small>${esc(evidenceNote)}</small></span><span>Виробничий ризик<small>${esc(riskNote)}</small></span><span>Далі<small>${esc(nextStep)}</small></span></div></div></aside></div>
+      <div class="е03-decision-money"><div class="loss"><span>Історичний / модельний розрив</span><strong>Не встановлено</strong><small>Еталон урожайності валідовується окремо. Це не бюджет дії і не обіцянка повернення.</small></div><div class="gain"><span>Умовний фізичний відгук</span><strong>${esc(response)}</strong><small>${esc(conditionNote)}</small></div></div><div class="е03-decision-money"><div class="gain"><span>Валовий ефект за reference price</span><strong>${esc(gross)}</strong><small>${esc(priceNote)}</small></div><div class="loss"><span>Поріг беззбиткової додаткової вартості</span><strong>${esc(threshold)}</strong><small>${assessment.threshold===null?'Не показано без підтриманого сценарію та припущення про інші економічні зміни.':'Той самий сценарний валовий ефект як межа додаткової вартості: не друга вигода, не фактична вартість, бюджет чи рекомендація витратити суму.'}</small></div></div><p class="е03-decision-note">Чиста економіка, ймовірність прибутковості, продукти, дози, норми, строки, техніка й бюджет тут не формуються. Без авторитетних витрат господарства вони не розраховуються.</p><div class="е03-decision-provenance"><strong>Доказ і наступний крок</strong><div><span>Доказ<small>${esc(evidenceNote)}</small></span><span>Виробничий ризик<small>${esc(riskNote)}</small></span><span>Далі<small>${esc(nextStep)}</small></span></div></div></aside></div>
       <div class="е03-decision-next"><strong>Першими перевірити за наявними сигналами</strong><div>${priority.length?priority.map((x,i)=>`<button type="button" data-f03-group="${x.g.key}"><b>${i+1}</b>${esc(x.g.label)} <span>перевірити дані →</span></button>`).join(''):'Недостатньо зіставних польових сигналів для ранжування.'}</div></div>
       <p class="е03-money-footnote">Червона точка — відносний діагностичний сигнал, не причинна гривня. Кількісний відгук і валовий ефект зʼявляються тільки з авторитетного передпланувального входу.</p>`;
   }
@@ -447,7 +453,8 @@ window.Фактор03 = (() => {
     const top=host.scrollTop;
     const listTop=resetList?0:target.querySelector('.е03-table-scroll')?.scrollTop||0;
     target.innerHTML=rows();
-    target.querySelector('.е03-table-scroll').scrollTop=listTop;
+    const list=target.querySelector('.е03-table-scroll');
+    if(list)list.scrollTop=listTop;
     host.scrollTop=top;
   }
   function revealSelectedInNavigator() {
