@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | **Статус** | **OPERATIONAL / LIVING INDEX** |
-| **Версія** | 1.3 |
-| **Дата** | **2026-10-06** |
-| **Поточний `origin/main`** | `e0937e57ee9c12987a968e96983188d6123fa910` |
-| **Відкрита реалізація** | PR #29 · Screen 03 pre-planning boundary · OPEN; не є частиною `main` до merge |
+| **Версія** | 1.4 |
+| **Дата** | **2026-10-06 · post-merge PR #29** |
+| **Поточний `origin/main`** | `ce5c7489edc0fdd10a3b870f34efc0b66a8268a6` |
+| **Останнє злиття** | PR #29 · Screen 03 pre-planning decision boundary · MERGED; reviewed head `969c2cb681eab51965baa53a71807f107a227a5f` |
 | **Авторитет** | **навігація.** Це карта, а не контракт |
 | **Не змінює** | нічого |
 
@@ -29,6 +29,7 @@ Decision Case, ворота P4, ролі Case і зональні ворота �
 | 1a | `product/FIELDFACTOR_OWNER_CORE_INTENT_2026-10-06.md` | Owner source: продуктова мета під невизначеністю |
 | 1b | `product/FIELDFACTOR_WORK_EXECUTION_CONTEXT_V1.md` | межа Work до planning layer і правило gross ≠ net |
 | 1c | `product/FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1.md` | Y0–Y5 та єдине авторитетне визначення PAA |
+| 1d | `product/data/FIELDFACTOR_DATASET_COMPOSITION_MANIFEST_V1.json` | версійований безособовий знімок популяцій; звіряти через `перевірки/склад_набору_даних.py` |
 | 2 | `product/FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1.md` | порядок робіт і ворота фаз |
 | 3 | `product/FIELDFACTOR_PRODUCT_DECISION_ARCHITECTURE_V1.md` | що будуємо на рівні продукту |
 | 4 | `product/FIELDFACTOR_DECISION_CASE_CONTRACT_V1.md` | як спостереження стає дією |
@@ -42,8 +43,9 @@ Decision Case, ворота P4, ролі Case і зональні ворота �
 | 9 | `governance/FIELDFACTOR_WORKING_AGREEMENT.md` | хто що вирішує і в якому порядку |
 
 Поруч, у корені репозиторію: **`CLAUDE.md`** — правила роботи
-(приватність полів, єдине джерело складу бази, портативний рантайм,
-«один GO — один коміт», читання `docs/звіт/МАРШРУТ.md` перед пакетом GO).
+(приватність полів, межа між приватним джерелом і tracked composition
+manifest, портативний рантайм, «один GO — один коміт», читання
+`docs/звіт/МАРШРУТ.md` перед пакетом GO).
 
 ---
 
@@ -137,33 +139,22 @@ Decision Case, ворота P4, ролі Case і зональні ворота �
 
 ## 6. ПОТОЧНИЙ ФРОНТ
 
-Станом на знімок `e268f3cd` (після PR #24):
+Станом на `ce5c7489` після merge PR #29:
 
 ```
-НАСТУПНИЙ ФРОНТ РЕАЛІЗАЦІЇ:  НЕ ВИБРАНО
-                             наступне — блок рішень / review;
-                             новий пакет реалізації вимагає рішення Власника
-МЕЖА P4:                     DEC-016 · архітектурний вертикальний зріз
-РОЛІ CASE:                   DEC-018 · ОСНОВНИЙ обовʼязковий і нейтральний
-                             ДОПОМІЖНИЙ умовний — лише щоб покрити
-                             незадіяні обовʼязкові активні шви
-ВОРОТА P4:                   ПРОЙДЕНО 2026-10-02 · PR #21 злитий у f2360ef7
-                             ворота DEC-019 на P5B · 03 · 03.1 знято.
-                             ЗАДОВОЛЕНІ ВОРОТА != ВИДАНИЙ ДОЗВІЛ: реалізація
-                             P5B / 03 / 03.1 цим НЕ авторизована
-ПАКЕТ 1 / P4:                ЗАКРИТО / PASS · PR #21 · merge f2360ef7
-ПАКЕТ 2 / P5A:               MERGED / PASS · PR #24 · merge e268f3cd
-АКТИВНИЙ ПАКЕТ РЕАЛІЗАЦІЇ:   немає · далі блок рішень і огляду
-ПРОГРАМА ВИКОНАННЯ:          MASTER_EXECUTION_PLAN_TO_ZONING_V1
-                             активний пакет — у STATE
-P1 (зведення авторитету):    НЕ закрита — документ досі PROPOSED
+ПОТОЧНА РОБОТА:               post-merge stabilization перед Y0
+ОСТАННЄ ЗЛИТТЯ:               PR #29 · Screen 03 pre-planning boundary
+                              reviewed head 969c2cb · merge ce5c748
+ЩО В MAIN:                    межа PREPLANNING_GROSS ≠ FINAL_NET_ECONOMICS;
+                              Screen 03 з чотирма робочими вкладками
+ЩО НЕ ПОЧИНАЛИ:               Y0 calculation; PREPLANNING_GROSS backend;
+                              планування, prescription, бюджет і зонування
+НАСТУПНЕ ПІСЛЯ STABILIZATION: Owner review → merge → salvage research → Y0
 ```
 
-Останнє злиття, що зрушило продуктовий авторитет: **PR #17** — ворота P4 і
-просторова опора ґрунту (`DEC-016`, `DEC-017`). Зміст воріт і опор живе в
-`product/FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1.md`,
-`product/FIELDFACTOR_DECISION_CASE_CONTRACT_V1.md` і
-`product/FIELDFACTOR_OWNER_DECISION_LOG.md` — тут він **не переказується**.
+Оперативна позиція, деталі поточних меж і фактів — у
+`product/FIELDFACTOR_DECISION_SYSTEM_STATE.md`. Зміст P4, P5A та історичні
+чеки зберігаються нижче як історія й не є описом поточного фронту.
 
 Два контракти виконання P4 **залочені** Власником (`DEC-018`): протокол
 готовності обирає Case і роль, контракт зрізу проводить Case і судить ворота.
