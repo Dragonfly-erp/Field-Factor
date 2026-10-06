@@ -1,0 +1,11 @@
+{
+  "yield_rows": 657,
+  "weather_rows": 657,
+  "operation_rows": 132,
+  "operation_fields": 22,
+  "soil_cards": 24,
+  "soil_fields": 24,
+  "price_is_physical_eligibility_gate": false,
+  "y1_eligible_completed_rows": 569,
+  "paa_local_input_eligibility": "NOT_CALCULATED; factual availability only"
+}
