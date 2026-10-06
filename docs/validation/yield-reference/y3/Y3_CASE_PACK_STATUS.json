@@ -1,9 +1,9 @@
 {
-  "schema": "fieldfactor.y3-owner-readable-case-pack/v1",
+  "schema": "fieldfactor.y3-owner-readable-case-pack/v2",
   "status": "VALIDATION / EXPERIMENTAL / NOT CANONICAL / PRIVATE CASE IDENTITIES",
-  "case_pack_id": "y3-b988c8974659dc3ad460",
-  "calculated_at_utc": "2026-10-06T21:21:20.444946+00:00",
-  "git_sha": "6825bd8144625da4171dda8399f92b29e7db3e1d",
+  "case_pack_id": "y3-825d9aff308a783a4f6b",
+  "calculated_at_utc": "2026-10-06T21:40:02.588786+00:00",
+  "git_sha": "8e95e0653b8d8aafb523dcecf6a15326cb7f364a",
   "input_y1_snapshot": "y1-6231d9d8c3a5d0310dc0",
   "input_y0_snapshot": "y0-8da514d392c68dbd322a",
   "case_types": [
@@ -16,7 +16,13 @@
     "HISTORY_ONLY_FIELD"
   ],
   "availability": {
-    "AVAILABLE": 7
+    "FAVOURABLE_RAPESEED_SEASON_UNDERPERFORMANCE": "AVAILABLE",
+    "ONE_CROP_OBSERVATION": "AVAILABLE",
+    "CHRONICALLY_WEAK_FIELD": "AVAILABLE",
+    "COMPLETED_YIELD_WITHOUT_PRICE": "AVAILABLE",
+    "UNFINISHED_SEASON": "AVAILABLE",
+    "DEEP_PROFILE_FIELD": "AVAILABLE",
+    "HISTORY_ONLY_FIELD": "AVAILABLE"
   },
   "boundaries": [
     "No canonical method is selected.",
