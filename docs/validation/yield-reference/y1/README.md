@@ -1,4 +1,4 @@
-# Y1 · Candidate physical references
+# Y1 — Candidate physical references
 
 **Status:** VALIDATION / EXPERIMENTAL / NOT CANONICAL METHOD / NO RAW PRIVATE DATA
 
@@ -15,16 +15,22 @@ physical reference.
 | `type_crop_loo_analogue` | Approved current type × crop internal analogue | Every row of the target field | 5 non-target rows | broader crop → not established |
 | `raw_own_field_trajectory` | Earlier same-field/crop median baseline | Target and later seasons | 2 earlier rows | unavailable, not zero |
 | `partial_pooled_own_field_trajectory` | Earlier own history cautiously shrunk toward prior internal pool | Target and later seasons | 5 pool rows | prior analogue → not established |
-| `conditional_weather_physical_upper` | Actual-weather nearest-neighbour upper comparator using Screen 02 field-type context | Every row of the target field | 5 weather-complete rows | broader crop → analogue → external unavailable → not established |
+| `conditional_weather_physical_upper` | Actual-weather nearest-neighbour upper comparator using source-linked persistent USDA soil texture where available | Every row of the target field | 5 weather-complete rows | weather/crop fallback → prior analogue → external unavailable → not established |
 | `empirical_same_season_crop_p90` | Same-season/crop P90 baseline | Every row of target field | 3 non-target rows | baseline only |
 
 The actual conditional candidate uses source weather variables (precipitation,
 ET0, water deficit and radiation) and source-linked persistent USDA soil
 texture where it is available. The current private Screen 02 type payload has
-no approved direct join to Y0 field IDs, so type×crop uses its explicit broader
+no approved direct join to Y0 field IDs, so type × crop uses its explicit broader
 crop fallback rather than guessing a mapping. The P90 baseline is explicitly
-*not* weather conditioning. Deep soil cards are not a gate for the 569 factual
+*not* weather conditioning. Deep soil cards are not a gate for the factual
 rows.
+
+The aggregate candidate summary separates **direct-established** references,
+**fallback-established** references and **reference-not-established** cases.
+It also records direct-path blockers separately: a fallback is not reported as
+either a direct type × crop result or a missing reference. This path accounting
+is validation metadata for Y2/Y4, not a canonical selection.
 
 Candidate values are normalized from source **ц/га** to **t/ha**. Total tonnes
 are reported only with the explicitly named registry/accounting area role;

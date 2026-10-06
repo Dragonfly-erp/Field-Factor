@@ -117,7 +117,8 @@ def train(rows: list[dict[str, Any]], target: dict[str, Any], predicate: Callabl
 
 def result(method: str, target: dict[str, Any], cohort: list[dict[str, Any]], reference: float | None, fallback: str, missing: str | None = None, **extra: Any) -> dict[str, Any]:
     tonnes = reference * target["area"] if reference is not None and target["area"] is not None else None
-    return {"method_id": method, "method_version": METHOD_VERSION, "candidate_status": "EXPERIMENTAL_NOT_CANONICAL",
+    candidate_status = extra.pop("candidate_status", "EXPERIMENTAL_NOT_CANONICAL")
+    return {"method_id": method, "method_version": METHOD_VERSION, "candidate_status": candidate_status,
             "target_grain": "FIELD × CROP × HARVEST SEASON", "target": {"field": target["field"], "crop": target["crop"], "season": target["season"], "source_row": target["source_row"]},
             "target_field_completely_excluded": extra.pop("target_field_completely_excluded", True), "target_observation_excluded": True,
             "training_support": len(cohort), "training_cohort_class": extra.pop("training_cohort_class", None),
@@ -137,7 +138,8 @@ def type_crop_loo(target, rows, cutoff=None):
     if len(cohort) >= MIN_SUPPORT:
         return result("type_crop_loo_analogue", target, cohort, stats(cohort)["median_t_ha"], "TYPE_CROP_ANALOGUE", training_cohort_class="type_x_crop", type_availability="AVAILABLE")
     broad = train(rows, target, lambda r: r["crop"] == target["crop"], cutoff)
-    return result("type_crop_loo_analogue", target, broad, stats(broad)["median_t_ha"] if len(broad) >= MIN_SUPPORT else None, "BROADER_CROP_POOL" if len(broad) >= MIN_SUPPORT else "REFERENCE_NOT_ESTABLISHED", None if len(broad) >= MIN_SUPPORT else "INSUFFICIENT_CROP_SUPPORT", training_cohort_class="crop", type_availability="MISSING" if not target["field_type"] else "INSUFFICIENT_SUPPORT")
+    direct_blocker = "TYPE_IDENTITY_JOIN_UNAVAILABLE" if not target["field_type"] else "INSUFFICIENT_TYPE_CROP_SUPPORT"
+    return result("type_crop_loo_analogue", target, broad, stats(broad)["median_t_ha"] if len(broad) >= MIN_SUPPORT else None, "BROADER_CROP_POOL" if len(broad) >= MIN_SUPPORT else "REFERENCE_NOT_ESTABLISHED", None if len(broad) >= MIN_SUPPORT else "INSUFFICIENT_CROP_SUPPORT", training_cohort_class="crop", type_availability="MISSING" if not target["field_type"] else "INSUFFICIENT_SUPPORT", direct_path_blocker=direct_blocker)
 
 
 def own_history(target, rows, cutoff=None):
@@ -153,7 +155,9 @@ def pooled_trajectory(target, rows, cutoff=None):
     own = own_history(target, rows, cutoff)
     pool = train(rows, target, lambda r: r["crop"] == target["crop"] and r["season"] < target["season"] and (not target["field_type"] or r["field_type"] == target["field_type"]), cutoff)
     if not own:
-        return result("partial_pooled_own_field_trajectory", target, pool, None, "PRIOR_INTERNAL_ANALOGUE", "NO_OWN_HISTORY", training_cohort_class="prior_type_x_crop_pool", own_history_support=0, pooling_weight=0.0, pooled_estimate_t_ha=None, target_field_completely_excluded=False)
+        if len(pool) >= MIN_SUPPORT:
+            return result("partial_pooled_own_field_trajectory", target, pool, stats(pool)["median_t_ha"], "PRIOR_INTERNAL_ANALOGUE", training_cohort_class="prior_type_x_crop_pool", own_history_support=0, pooling_weight=0.0, pooled_estimate_t_ha=stats(pool)["median_t_ha"], candidate_status="EXPERIMENTAL_FALLBACK", direct_path_blocker="NO_OWN_HISTORY", target_field_completely_excluded=False)
+        return result("partial_pooled_own_field_trajectory", target, pool, None, "REFERENCE_NOT_ESTABLISHED", "NO_OWN_HISTORY_AND_INSUFFICIENT_POOL", training_cohort_class="prior_type_x_crop_pool", own_history_support=0, pooling_weight=0.0, pooled_estimate_t_ha=None, direct_path_blocker="NO_OWN_HISTORY", target_field_completely_excluded=False)
     if len(pool) < MIN_SUPPORT:
         return result("partial_pooled_own_field_trajectory", target, pool, None, "REFERENCE_NOT_ESTABLISHED", "INSUFFICIENT_POOL_SUPPORT", training_cohort_class="prior_type_x_crop_pool", own_history_support=len(own), pooling_weight=None, pooled_estimate_t_ha=None, target_field_completely_excluded=False)
     own_estimate, pool_estimate = stats(own)["median_t_ha"], stats(pool)["median_t_ha"]
@@ -179,18 +183,39 @@ def conditional_weather_physical(target, rows, cutoff=None):
     common = dict(weather_variables=list(WEATHER_FEATURES), persistent_context="source-linked USDA soil texture where available; never a universal gate")
     if not target["weather_complete"]:
         analogue = type_crop_loo(target, rows, cutoff)
-        return result("conditional_weather_physical_upper", target, [], analogue["reference_t_ha"], "PRIOR_INTERNAL_ANALOGUE" if analogue["reference_t_ha"] is not None else "REFERENCE_NOT_ESTABLISHED", "CONDITIONAL_FEATURES_MISSING" if analogue["reference_t_ha"] is not None else "EXTERNAL_SCENARIO_NOT_AVAILABLE", training_cohort_class="none", conditional_status="FALLBACK" if analogue["reference_t_ha"] is not None else "UNAVAILABLE", **common)
+        established = analogue["reference_t_ha"] is not None
+        return result("conditional_weather_physical_upper", target, [], analogue["reference_t_ha"], "PRIOR_INTERNAL_ANALOGUE" if established else "REFERENCE_NOT_ESTABLISHED", None if established else "EXTERNAL_SCENARIO_NOT_AVAILABLE", training_cohort_class="none", conditional_status="FALLBACK_PRIOR_INTERNAL_ANALOGUE" if established else "UNAVAILABLE", direct_path_blocker="CONDITIONAL_FEATURES_MISSING", **common)
     all_crop = train(rows, target, lambda r: r["crop"] == target["crop"] and r["weather_complete"], cutoff)
     same_context = [r for r in all_crop if target["physical_context"] and r["physical_context"] == target["physical_context"]]
     cohort, fallback = (same_context, "CONDITIONAL_WEATHER_PHYSICAL_CONTEXT") if len(same_context) >= MIN_SUPPORT else (all_crop, "BROADER_CROP_POOL")
     if len(cohort) < MIN_SUPPORT:
         analogue = type_crop_loo(target, rows, cutoff)
-        return result("conditional_weather_physical_upper", target, [], analogue["reference_t_ha"], "PRIOR_INTERNAL_ANALOGUE" if analogue["reference_t_ha"] is not None else "REFERENCE_NOT_ESTABLISHED", "INSUFFICIENT_CONDITIONAL_SUPPORT" if analogue["reference_t_ha"] is not None else "EXTERNAL_SCENARIO_NOT_AVAILABLE", training_cohort_class="none", conditional_status="FALLBACK" if analogue["reference_t_ha"] is not None else "UNAVAILABLE", **common)
+        established = analogue["reference_t_ha"] is not None
+        return result("conditional_weather_physical_upper", target, [], analogue["reference_t_ha"], "PRIOR_INTERNAL_ANALOGUE" if established else "REFERENCE_NOT_ESTABLISHED", None if established else "EXTERNAL_SCENARIO_NOT_AVAILABLE", training_cohort_class="none", conditional_status="FALLBACK_PRIOR_INTERNAL_ANALOGUE" if established else "UNAVAILABLE", direct_path_blocker="INSUFFICIENT_CONDITIONAL_SUPPORT", **common)
     nearest = sorted(cohort, key=lambda r: weather_distance(target, r, cohort))[:MIN_SUPPORT]
     return result("conditional_weather_physical_upper", target, nearest, stats(nearest)["p80_t_ha"], fallback, training_cohort_class="weather_nearest_crop_x_physical_context" if fallback == "CONDITIONAL_WEATHER_PHYSICAL_CONTEXT" else "weather_nearest_crop", conditional_status="DIRECT_WEATHER_PHYSICAL" if fallback == "CONDITIONAL_WEATHER_PHYSICAL_CONTEXT" else "FALLBACK_WEATHER_CROP", type_availability="AVAILABLE" if target["field_type"] else "MISSING", physical_context_availability="AVAILABLE" if target["physical_context"] else "MISSING", **common)
 
 
 METHODS = (same_season_median, type_crop_loo, raw_trajectory, pooled_trajectory, same_season_p90, conditional_weather_physical)
+
+
+def path_accounting(method_id: str, rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Expose intended direct path separately from fallback-established reference."""
+    def count(step: str) -> int:
+        return sum(r["reference_t_ha"] is not None and r["fallback_step"] == step for r in rows)
+    unavailable = sum(r["reference_t_ha"] is None for r in rows)
+    if method_id == "type_crop_loo_analogue":
+        paths = {"direct_established": count("TYPE_CROP_ANALOGUE"), "broader_crop_fallback_established": count("BROADER_CROP_POOL")}
+    elif method_id == "partial_pooled_own_field_trajectory":
+        paths = {"direct_partial_pooling_established": count("PARTIAL_POOLING"), "prior_analogue_fallback_established": count("PRIOR_INTERNAL_ANALOGUE")}
+    elif method_id == "conditional_weather_physical_upper":
+        paths = {"direct_weather_physical_established": count("CONDITIONAL_WEATHER_PHYSICAL_CONTEXT"), "weather_crop_fallback_established": count("BROADER_CROP_POOL"), "prior_analogue_fallback_established": count("PRIOR_INTERNAL_ANALOGUE"), "external_scenario_fallback_established": count("EXTERNAL_SCENARIO")}
+    else:
+        paths = {"direct_established": sum(r["reference_t_ha"] is not None for r in rows)}
+    established_by_path = sum(paths.values())
+    return {"targets": len(rows), **paths, "reference_not_established": unavailable,
+            "fallback_distribution": dict(sorted(Counter(r["fallback_step"] for r in rows if r["reference_t_ha"] is not None and r["fallback_step"] not in ("TYPE_CROP_ANALOGUE", "PARTIAL_POOLING", "CONDITIONAL_WEATHER_PHYSICAL_CONTEXT", "BASELINE_ONLY", "RAW_PRIOR_HISTORY")).items())),
+            "path_counts_sum_to_targets": established_by_path + unavailable == len(rows)}
 
 
 def build_candidates(private_root: pathlib.Path, training_cutoff: int | None = None):
@@ -199,7 +224,7 @@ def build_candidates(private_root: pathlib.Path, training_cutoff: int | None = N
     methods = {}
     for method_id in METHOD_SPECS:
         subset = [r for r in results if r["method_id"] == method_id]
-        methods[method_id] = {"purpose": METHOD_SPECS[method_id], "targets": len(subset), "established": sum(r["reference_t_ha"] is not None for r in subset), "direct_weather_physical_established": sum(r.get("conditional_status") == "DIRECT_WEATHER_PHYSICAL" for r in subset), "missing": dict(sorted(Counter(r["missing_reason"] for r in subset if r["missing_reason"]).items())), "fallbacks": dict(sorted(Counter(r["fallback_step"] for r in subset).items())), "support_range": {"min": min((r["training_support"] for r in subset), default=0), "max": max((r["training_support"] for r in subset), default=0)}}
+        methods[method_id] = {"purpose": METHOD_SPECS[method_id], "targets": len(subset), "established": sum(r["reference_t_ha"] is not None for r in subset), "path_counts": path_accounting(method_id, subset), "direct_path_blockers": dict(sorted(Counter(r.get("direct_path_blocker") for r in subset if r.get("direct_path_blocker")).items())), "missing": dict(sorted(Counter(r["missing_reason"] for r in subset if r["missing_reason"] and r["reference_t_ha"] is None).items())), "fallbacks": dict(sorted(Counter(r["fallback_step"] for r in subset).items())), "support_range": {"min": min((r["training_support"] for r in subset), default=0), "max": max((r["training_support"] for r in subset), default=0)}}
     source_hashes = {role: value.get("sha256") for role, value in inventory.items()}
     snapshot = {"schema": SCHEMA_VERSION, "status": "VALIDATION / EXPERIMENTAL / NOT CANONICAL / NO MONEY", "snapshot_id": "y1-" + sha({"schema": SCHEMA_VERSION, "sources": source_hashes})[:20], "calculated_at_utc": datetime.now(timezone.utc).isoformat(), "git_sha": git_sha(), "method_version": METHOD_VERSION, "input_y0_snapshot": "y0-8da514d392c68dbd322a", "training_cutoff": training_cutoff, "physical_units": {"source": "ц/га", "normalized": "t/ha", "tonnes": "t using explicitly labelled registry/accounting area only"}, "source_states": {**{k: {"state": v["state"], "sha256": v.get("sha256")} for k,v in inventory.items()}, "approved_field_type": type_source}, "completed_targets": len(rows), "weather_complete_targets": sum(r["weather_complete"] for r in rows), "typed_targets": sum(bool(r["field_type"]) for r in rows), "physical_context_targets": sum(bool(r["physical_context"]) for r in rows), "price_is_input": False, "fallback_ladder": ["conditional reference", "broader crop pooling", "prior internal analogue", "EXTERNAL_SCENARIO_NOT_AVAILABLE", "REFERENCE_NOT_ESTABLISHED"], "methods": methods, "warnings": ["Candidate estimates are not factual counterfactuals, loss, cause or money.", "Legacy 80% and empirical P90 remain comparison baselines; Y4 selects no method automatically."]}
     return snapshot, results
