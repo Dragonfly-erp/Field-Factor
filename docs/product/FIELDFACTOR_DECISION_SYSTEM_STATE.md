@@ -7,7 +7,7 @@
 | **Дата знімка** | **2026-10-06 · після merge PR #30** |
 | **Поточний `origin/main`** | **`3f8a2990e7cc034f7392555772d636c66c667e77`** |
 | **Останній злитий пакет** | **PR #30 MERGED** · reviewed head `9f3f0a287dc93dc00da7dc5434a924440fa35869` · merge / current `origin/main` `3f8a2990e7cc034f7392555772d636c66c667e77` |
-| **Поточна межа роботи** | `DEC-029`: route reconciliation, потім Y0–Y4 validation; PAA лише паралельно Y1–Y3 за власними воротами; Y0 і numeric `PREPLANNING_GROSS` backend ще не починалися |
+| **Поточна межа роботи** | `DEC-029`: current cycle завершується `G · ГОТОВНІСТЬ ДО ПЛАНУВАННЯ → STOP`; Y0–Y4 validation і PAA за власними воротами; Y5 та Planning — майбутні окремі GO |
 | **Авторитет** | **оперативний.** Це памʼять про стан, а не контракт |
 | **Залежить від** | усіх залочених контрактів нижче |
 | **Не змінює** | нічого. Жодного контракту, методу, екрана чи даних |
@@ -493,11 +493,16 @@ CURRENT:
 ПОТОЧНИЙ ROUTE RECONCILIATION · DEC-029 · 2026-10-06:
   джерело межі: REPORT_TO_PLANNING_EXECUTION_AMENDMENT_V1 §§12–14
   Y0–Y4 — активний validation route фізичного еталона.
+  CURRENT CYCLE FINAL: G · ГОТОВНІСТЬ ДО ПЛАНУВАННЯ → STOP.
+  Y5 — future: лише після Y4 + окремого Owner GO; не current-cycle prerequisite.
+  Planning — future: лише після окремого Planning GO; поза current cycle.
   legacy GO-3/GO-4 не запускати для нових або розширених канонічних
     історичних втрат, резервів чи причинних сум до Y4 + окремого Y5 GO.
   legacy 80 %, runtime і receipts не скасовані; вони є baseline/comparator.
   factual паспорти, картка поля, evidence work, merged Screen 03 parts і PAA
-    не заморожуються самим Y4. PAA лише паралельно Y1–Y3 за власними воротами.
+    не заморожуються самим Y4. PAA лише паралельно Y1–Y3 за власними воротами;
+    numeric PAA optional per supported case, не global exit gate. Direction-only
+    + evidence + conditions/uncertainty + unknowns + planning input є валідним.
   cleanup потребує окремого exact-ref Owner GO і не є математичною залежністю Y0.
 
 NEXT — блок рішень · у цьому кроці НЕ закривається:
