@@ -30,14 +30,17 @@ import collections
 import datetime as dt
 import io
 import json
+import os
 import pathlib
 import sys
 
 sys.stdout.reconfigure(encoding="utf-8")
 
 КОРІНЬ = pathlib.Path(__file__).resolve().parent.parent
-БАЗА = КОРІНЬ / "робота" / "_АІК_база" / "проміжне"
-ПАРАМЕТРИ = (КОРІНЬ / "робота" / "_АІК_звіт" / "pipeline" / "params"
+РОБОЧИЙ_КОРІНЬ = pathlib.Path(os.environ.get("FIELDFACTOR_WORK_ROOT") or
+                              (КОРІНЬ / "робота"))
+БАЗА = РОБОЧИЙ_КОРІНЬ / "_АІК_база" / "проміжне"
+ПАРАМЕТРИ = (РОБОЧИЙ_КОРІНЬ / "_АІК_звіт" / "pipeline" / "params"
              / "склад_бази.json")
 
 # Роки, за якими рахується недобір. 2026 недобраний і в склад не входить:
@@ -51,6 +54,13 @@ sys.stdout.reconfigure(encoding="utf-8")
 def _json(шлях):
     with io.open(шлях, encoding="utf-8") as ф:
         return json.load(ф)
+
+
+def _показати_шлях(шлях):
+    try:
+        return шлях.relative_to(КОРІНЬ)
+    except ValueError:
+        return шлях
 
 
 def порахувати():
@@ -288,13 +298,13 @@ def main():
             "Номери полів масковані — позиція в fields_all.json, від 1.")
         io.open(ПАРАМЕТРИ, "w", encoding="utf-8").write(
             json.dumps(вантаж, ensure_ascii=False, indent=1))
-        print("записано: %s" % ПАРАМЕТРИ.relative_to(КОРІНЬ))
+        print("записано: %s" % _показати_шлях(ПАРАМЕТРИ))
         for к, в in числа.items():
             print("  %-34s %s" % (к, в["значення"]))
         return 0
 
     if not ПАРАМЕТРИ.exists():
-        print("  ЗЛАМАНО  немає %s" % ПАРАМЕТРИ.relative_to(КОРІНЬ))
+        print("  ЗЛАМАНО  немає %s" % _показати_шлях(ПАРАМЕТРИ))
         print("склад бази не зафіксований: запустити з --записати")
         return 1
 
