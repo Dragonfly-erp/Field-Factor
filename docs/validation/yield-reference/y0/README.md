@@ -37,6 +37,24 @@ Each factual yield record has exactly one status:
 A numerical zero alone is never silently treated as a documented failure.
 Price availability is not a physical-row eligibility gate.
 
+## Source requirement model
+
+- `CORE_REQUIRED`: field registry and yield history. If either is unavailable,
+  Y0 cannot establish factual row truth and stops honestly.
+- `COMPOSITION_ACCEPTANCE`: the private composition parameter. It is required
+  by the separate source-required composition guard; Y0 never invents it.
+- `OPTIONAL_DEPENDENT`: weather, operations, soil, protection and prices.
+  Missing context stays `MISSING`, blocks only its dependent claim, and never
+  removes a factual yield row or becomes a successful zero-match join.
+
+Y0 reports completed physical rows available for later candidate evaluation
+separately from weather-linked readiness, trajectory/history readiness and
+candidate-specific future requirements. It does not implement Y1 eligibility.
+
+The snapshot ID identifies the input-source snapshot. The manifest separately
+records `git_sha`, schema and method version so the same source snapshot can be
+distinguished across validation-code revisions.
+
 ## Tracked outputs
 
 - `Y0_INPUT_SNAPSHOT_MANIFEST.json` — input identity, hashes and aggregate results;

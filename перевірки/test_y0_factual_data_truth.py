@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import pathlib
+import tempfile
 import unittest
 
 
@@ -88,6 +90,100 @@ class GrainAndJoinTests(unittest.TestCase):
         joins, _ = y0.join_summaries(
             [row()], [row()], [], [], [row(event_id="a"), row(event_id="b")])
         self.assertEqual(joins["yield_to_protection"]["row_multiplication"], 0)
+
+
+class OptionalSourceIntegrationTests(unittest.TestCase):
+    def private_root(self, present=()):
+        temp = tempfile.TemporaryDirectory()
+        root = pathlib.Path(temp.name)
+
+        def write(role, payload):
+            relative = y0.SOURCES[role][0]
+            path = root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+
+        write("field_registry", [{"field_id": "SYNTHETIC_FIELD", "площа_га": 1.0}])
+        write("yield_history", [row()])
+        for role in present:
+            write(role, [])
+        return temp, root
+
+    def test_missing_price_does_not_fail_factual_snapshot(self):
+        temp, root = self.private_root()
+        with temp:
+            snapshot, _ = y0.build_snapshot(root)
+        self.assertEqual(snapshot["yield_status"]["total_accounted_rows"], 1)
+        self.assertEqual(snapshot["sources"]["prices"]["state"], "MISSING")
+        self.assertFalse(snapshot["coverage"]["price_is_physical_eligibility_gate"])
+
+    def test_missing_optional_sources_keep_factual_rows_and_mark_unavailable(self):
+        temp, root = self.private_root()
+        with temp:
+            snapshot, _ = y0.build_snapshot(root)
+        self.assertEqual(snapshot["yield_status"]["total_accounted_rows"], 1)
+        self.assertEqual(snapshot["joins"]["yield_to_weather"]["source_state"], "MISSING")
+        self.assertEqual(snapshot["joins"]["yield_to_weather"]["readiness"], "UNAVAILABLE")
+        self.assertEqual(snapshot["joins"]["yield_to_operations"]["source_state"], "MISSING")
+        self.assertEqual(snapshot["joins"]["yield_to_soil_context"]["source_state"], "MISSING")
+        self.assertEqual(snapshot["joins"]["yield_to_protection"]["source_state"], "MISSING")
+
+    def test_missing_weather_keeps_rows_but_weather_readiness_is_unavailable(self):
+        temp, root = self.private_root()
+        with temp:
+            snapshot, _ = y0.build_snapshot(root)
+        self.assertEqual(snapshot["yield_status"]["total_accounted_rows"], 1)
+        self.assertEqual(snapshot["coverage"]["y1_weather_linked_completed_rows"], 0)
+        self.assertEqual(snapshot["joins"]["yield_to_weather"]["readiness"], "UNAVAILABLE")
+
+    def test_missing_operations_keeps_rows_and_marks_operation_join_unavailable(self):
+        temp, root = self.private_root()
+        with temp:
+            snapshot, _ = y0.build_snapshot(root)
+        self.assertEqual(snapshot["yield_status"]["total_accounted_rows"], 1)
+        self.assertEqual(snapshot["joins"]["yield_to_operations"]["readiness"], "UNAVAILABLE")
+
+    def test_missing_soil_keeps_rows_and_marks_soil_context_unavailable(self):
+        temp, root = self.private_root()
+        with temp:
+            snapshot, _ = y0.build_snapshot(root)
+        self.assertEqual(snapshot["yield_status"]["total_accounted_rows"], 1)
+        self.assertEqual(snapshot["joins"]["yield_to_soil_context"]["readiness"], "UNAVAILABLE")
+
+    def test_missing_protection_keeps_rows_and_marks_linkage_unavailable(self):
+        temp, root = self.private_root()
+        with temp:
+            snapshot, _ = y0.build_snapshot(root)
+        self.assertEqual(snapshot["yield_status"]["total_accounted_rows"], 1)
+        self.assertEqual(snapshot["joins"]["yield_to_protection"]["readiness"], "UNAVAILABLE")
+
+    def test_present_source_with_zero_matches_is_not_missing(self):
+        temp, root = self.private_root(present=("weather_season",))
+        with temp:
+            snapshot, _ = y0.build_snapshot(root)
+        self.assertEqual(snapshot["sources"]["weather_season"]["state"], "AVAILABLE")
+        self.assertEqual(snapshot["joins"]["yield_to_weather"]["readiness"], "PRESENT_ZERO_MATCHES")
+
+    def test_missing_core_yield_source_fails_honestly(self):
+        temp = tempfile.TemporaryDirectory()
+        root = pathlib.Path(temp.name)
+        try:
+            relative = y0.SOURCES["field_registry"][0]
+            path = root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps([{"field_id": "SYNTHETIC_FIELD", "площа_га": 1.0}]), encoding="utf-8")
+            with self.assertRaises(FileNotFoundError):
+                y0.build_snapshot(root)
+        finally:
+            temp.cleanup()
+
+    def test_soil_card_identity_is_not_product_field_population(self):
+        temp, root = self.private_root(present=("soil_context",))
+        with temp:
+            snapshot, _ = y0.build_snapshot(root)
+        self.assertIn("soil_source_identities", snapshot["coverage"])
+        self.assertIn("deep_profile_product_fields", snapshot["coverage"])
+        self.assertNotIn("soil_fields", snapshot["coverage"])
 
 
 if __name__ == "__main__":

@@ -6,7 +6,10 @@
 
 - `snapshot_id`: `y0-8da514d392c68dbd322a`
 - factual source period: completed history 2021–2025; partial season 2026
-- code revision: `bfa8c738167944230d490062d21b6dfa8c661013`
+- Git revision at run: `68331ee72239ea9e159649e4440e7104073faa2d`
+- corrected validator version: `Y0 factual status, partial-source coverage and
+  join-safety validation v2`; its byte SHA-256 is recorded in the generated
+  input manifest.
 - source identity: SHA-256 values and logical roles are in
   `Y0_INPUT_SNAPSHOT_MANIFEST.json`; no private path or source row is tracked.
 
@@ -38,6 +41,24 @@ dataset-composition manifest. 2026 is row-level: completed crop results are
 - yield ↔ soil: context-only relationship; Y0 does not treat later soil cards
   as historical measurements;
 - price availability was not used to remove or alter any physical yield row.
+
+## Coverage semantics
+
+The current private source has **24 soil cards / source identities** and **22
+deep-profile product fields**. These are different populations: source-side
+cards are not published as a product-field count. The corrected coverage output
+therefore reports `soil_cards`, `soil_source_identities`,
+`deep_profile_product_fields`, and `yield_rows_with_soil_context` separately.
+
+Y0 has 569 completed physical rows available for later candidate-reference
+evaluation. All 569 are weather-linked in this source snapshot, but this is not
+a global Y1 eligibility claim: trajectory/history and other candidate-specific
+requirements remain separately unassessed by Y0.
+
+Each source inventory entry now has aggregate temporal coverage. The current
+registry is `NOT_APPLICABLE`; soil context and composition parameter dates are
+`NOT_DECLARED` where their sources expose no usable date; present row-based
+sources state their observed season/date range.
 
 ## Scope boundary
 
