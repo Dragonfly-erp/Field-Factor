@@ -461,6 +461,15 @@ CURRENT:
   різних розривів і залежність фізичного шляху від ціни. Вони перевіряються
   у V0–V3; заміна формули можлива тільки після V4.
 
+АКТИВНА ПРОДУКТОВА МЕЖА · DEC-026 / DEC-027 · 2026-10-06:
+  намір Власника: docs/product/FIELDFACTOR_OWNER_CORE_INTENT_2026-10-06.md
+  Work-контекст: docs/product/FIELDFACTOR_WORK_EXECUTION_CONTEXT_V1.md
+  передпланувальна валова економіка: поправка 1.2 до Decision Case §8
+  Screen 03 показує напрям → умовний ΔY → валовий ефект за reference price
+  → доказ / умови / ризик / наступний крок. Він НЕ імпутує execution cost,
+  НЕ рахує net improvement чи probability of profitability і НЕ створює
+  product / rate / budget / prescription.
+
 NEXT — блок рішень · у цьому кроці НЕ закривається:
   1 остаточна таксономія родин факторів
   2 форма виходу решти 28 перевірок: 12 ПРОПОЗИЦІЯ · 16 НЕ_ВСТАНОВЛЕНО
@@ -516,7 +525,10 @@ FIRST_READ_NEXT_SESSION:
   6. docs/product/FIELDFACTOR_REPORT_DECISION_FLOW_V1.md
   7. docs/product/FIELDFACTOR_DECISION_TRACEABILITY_V1.md      (злито PR #15 · PROPOSED)
   8. docs/product/FIELDFACTOR_CONTRACT_RECONCILIATION_V1.md    (PROPOSED)
-  9. docs/product/FIELDFACTOR_OWNER_DECISION_LOG.md            (DEC-001…DEC-020)
+  9. docs/product/FIELDFACTOR_OWNER_DECISION_LOG.md            (DEC-001…DEC-027)
+  9a. docs/product/FIELDFACTOR_WORK_EXECUTION_CONTEXT_V1.md    (межа Work до planning layer)
+  9b. docs/product/FIELDFACTOR_DECISION_CASE_CONTRACT_AMENDMENT_1_2_PREPLANNING_ECONOMICS.md
+  9c. docs/product/FIELDFACTOR_SCREEN_03_SEMANTIC_UI_CONTRACT_R1.md
  10. docs/product/FIELDFACTOR_P4_REAL_CASE_AND_DATA_READINESS_PROTOCOL_V1.md   (LOCKED)
  11. docs/product/FIELDFACTOR_P4_ACIDITY_LIMING_VERTICAL_SLICE_CONTRACT_V1.md  (LOCKED · поправка 1.1)
 ```
