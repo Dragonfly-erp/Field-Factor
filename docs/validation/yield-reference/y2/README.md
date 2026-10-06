@@ -46,6 +46,20 @@ own past changes their declared estimand.
 - weather completeness, direct-path blockers and chronic-low-field subgroup
   diagnostics.
 
+For the conditional weather/physical candidate it also reports:
+
+- leave-one-weather-feature-out sensitivity for precipitation, ET0, water
+  deficit and radiation;
+- ablation of the persistent USDA-texture cohort restriction where that direct
+  context path is actually available;
+- performance stratified by the actual direct, fallback or unavailable path.
+
+Sensitivity is a robustness diagnostic only: it is neither causal weather or
+soil contribution nor generic feature importance. The small `1e-12` tolerance
+in the output is solely floating-point equality bookkeeping, not an agronomic
+threshold. Direct and fallback paths are intentionally not hidden inside one
+aggregate performance number.
+
 These are diagnostics, not observed counterfactual loss errors. Factual yield
 data cannot identify a causal false-positive or false-negative rate, so both
 remain explicitly `NOT_OBSERVED_COUNTERFACTUAL`.
