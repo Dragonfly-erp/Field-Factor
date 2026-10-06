@@ -2,8 +2,8 @@
   "schema": "fieldfactor.y1-candidate-references/v2",
   "status": "VALIDATION / EXPERIMENTAL / NOT CANONICAL / NO MONEY",
   "snapshot_id": "y1-6231d9d8c3a5d0310dc0",
-  "calculated_at_utc": "2026-10-06T19:08:36.230989+00:00",
-  "git_sha": "8efb497237ad7271096c157e6ae278a040b2fdb3",
+  "calculated_at_utc": "2026-10-06T19:25:15.180393+00:00",
+  "git_sha": "c948f307b39c0694f9037576c3dee2eb2c2efdab",
   "method_version": "Y1 experimental candidates v2",
   "input_y0_snapshot": "y0-8da514d392c68dbd322a",
   "training_cutoff": null,
@@ -78,7 +78,14 @@
       },
       "targets": 569,
       "established": 569,
-      "direct_weather_physical_established": 0,
+      "path_counts": {
+        "targets": 569,
+        "direct_established": 569,
+        "reference_not_established": 0,
+        "fallback_distribution": {},
+        "path_counts_sum_to_targets": true
+      },
+      "direct_path_blockers": {},
       "missing": {},
       "fallbacks": {
         "BASELINE_ONLY": 569
@@ -100,7 +107,19 @@
       },
       "targets": 569,
       "established": 565,
-      "direct_weather_physical_established": 0,
+      "path_counts": {
+        "targets": 569,
+        "direct_established": 0,
+        "broader_crop_fallback_established": 565,
+        "reference_not_established": 4,
+        "fallback_distribution": {
+          "BROADER_CROP_POOL": 565
+        },
+        "path_counts_sum_to_targets": true
+      },
+      "direct_path_blockers": {
+        "TYPE_IDENTITY_JOIN_UNAVAILABLE": 569
+      },
       "missing": {
         "INSUFFICIENT_CROP_SUPPORT": 4
       },
@@ -124,7 +143,14 @@
       },
       "targets": 569,
       "established": 107,
-      "direct_weather_physical_established": 0,
+      "path_counts": {
+        "targets": 569,
+        "direct_established": 107,
+        "reference_not_established": 462,
+        "fallback_distribution": {},
+        "path_counts_sum_to_targets": true
+      },
+      "direct_path_blockers": {},
       "missing": {
         "INSUFFICIENT_OWN_HISTORY": 462
       },
@@ -147,16 +173,28 @@
         "fallback": "PRIOR_INTERNAL_ANALOGUE then REFERENCE_NOT_ESTABLISHED"
       },
       "targets": 569,
-      "established": 261,
-      "direct_weather_physical_established": 0,
+      "established": 453,
+      "path_counts": {
+        "targets": 569,
+        "direct_partial_pooling_established": 261,
+        "prior_analogue_fallback_established": 192,
+        "reference_not_established": 116,
+        "fallback_distribution": {
+          "PRIOR_INTERNAL_ANALOGUE": 192
+        },
+        "path_counts_sum_to_targets": true
+      },
+      "direct_path_blockers": {
+        "NO_OWN_HISTORY": 303
+      },
       "missing": {
         "INSUFFICIENT_POOL_SUPPORT": 5,
-        "NO_OWN_HISTORY": 303
+        "NO_OWN_HISTORY_AND_INSUFFICIENT_POOL": 111
       },
       "fallbacks": {
         "PARTIAL_POOLING": 261,
-        "PRIOR_INTERNAL_ANALOGUE": 303,
-        "REFERENCE_NOT_ESTABLISHED": 5
+        "PRIOR_INTERNAL_ANALOGUE": 192,
+        "REFERENCE_NOT_ESTABLISHED": 116
       },
       "support_range": {
         "min": 0,
@@ -174,7 +212,14 @@
       },
       "targets": 569,
       "established": 569,
-      "direct_weather_physical_established": 0,
+      "path_counts": {
+        "targets": 569,
+        "direct_established": 569,
+        "reference_not_established": 0,
+        "fallback_distribution": {},
+        "path_counts_sum_to_targets": true
+      },
+      "direct_path_blockers": {},
       "missing": {},
       "fallbacks": {
         "BASELINE_ONLY": 569
@@ -204,9 +249,24 @@
       },
       "targets": 569,
       "established": 565,
-      "direct_weather_physical_established": 96,
-      "missing": {
+      "path_counts": {
+        "targets": 569,
+        "direct_weather_physical_established": 96,
+        "weather_crop_fallback_established": 458,
+        "prior_analogue_fallback_established": 11,
+        "external_scenario_fallback_established": 0,
+        "reference_not_established": 4,
+        "fallback_distribution": {
+          "BROADER_CROP_POOL": 458,
+          "PRIOR_INTERNAL_ANALOGUE": 11
+        },
+        "path_counts_sum_to_targets": true
+      },
+      "direct_path_blockers": {
         "CONDITIONAL_FEATURES_MISSING": 11,
+        "INSUFFICIENT_CONDITIONAL_SUPPORT": 4
+      },
+      "missing": {
         "EXTERNAL_SCENARIO_NOT_AVAILABLE": 4
       },
       "fallbacks": {

@@ -41,6 +41,15 @@ class Y1Candidates(unittest.TestCase):
         self.assertEqual(result["type_availability"], "MISSING")
         self.assertEqual(result["training_cohort_class"], "crop")
 
+    def test_type_crop_fallback_is_not_counted_as_direct(self):
+        target = row("Z", field_type=None)
+        result = y1.type_crop_loo(target, self.rows + [target])
+        paths = y1.path_accounting("type_crop_loo_analogue", [result])
+        self.assertEqual(result["direct_path_blocker"], "TYPE_IDENTITY_JOIN_UNAVAILABLE")
+        self.assertEqual(paths["direct_established"], 0)
+        self.assertEqual(paths["broader_crop_fallback_established"], 1)
+        self.assertTrue(paths["path_counts_sum_to_targets"])
+
     def test_raw_trajectory_uses_only_prior_observations(self):
         target = row("A", season=2025, yield_t=100)
         rows = [row("A", season=2023, yield_t=2), row("A", season=2024, yield_t=4), target, row("A", season=2026, yield_t=999)]
@@ -57,6 +66,22 @@ class Y1Candidates(unittest.TestCase):
         target = row("A", season=2026); rows = [row("A", season=2023), row("A", season=2024), row("A", season=2025)] + [row(chr(66+i), season=2024) for i in range(5)] + [target]
         self.assertGreater(y1.pooled_trajectory(target, rows)["pooling_weight"], 0.45)
 
+    def test_no_own_history_uses_real_prior_analogue_when_supported(self):
+        target = row("T", season=2025)
+        pool = [row(chr(65 + i), season=2024, yield_t=2 + i) for i in range(5)]
+        result = y1.pooled_trajectory(target, pool + [target])
+        self.assertEqual(result["fallback_step"], "PRIOR_INTERNAL_ANALOGUE")
+        self.assertIsNotNone(result["reference_t_ha"])
+        self.assertEqual(result["pooling_weight"], 0.0)
+        self.assertEqual(result["candidate_status"], "EXPERIMENTAL_FALLBACK")
+
+    def test_no_own_history_without_pool_is_unavailable(self):
+        target = row("T", season=2025)
+        pool = [row("A", season=2024), row("B", season=2024)]
+        result = y1.pooled_trajectory(target, pool + [target])
+        self.assertEqual(result["fallback_step"], "REFERENCE_NOT_ESTABLISHED")
+        self.assertIsNone(result["reference_t_ha"])
+
     def test_conditional_is_weather_sensitive(self):
         target_low = row("T", weather=1.1); target_high = row("T", weather=9.9)
         training = [row(chr(65+i), yield_t=2 + i/10, weather=1+i) for i in range(5)] + [row(chr(70+i), yield_t=5 + i/10, weather=9+i) for i in range(5)]
@@ -66,6 +91,11 @@ class Y1Candidates(unittest.TestCase):
         target = row("T", weather=None); target["weather"] = {key: None for key in y1.WEATHER_FEATURES}; target["weather_complete"] = False
         conditional = y1.conditional_weather_physical(target, self.rows + [target])
         self.assertEqual(conditional["fallback_step"], "PRIOR_INTERNAL_ANALOGUE")
+        self.assertIsNone(conditional["missing_reason"])
+        self.assertEqual(conditional["direct_path_blocker"], "CONDITIONAL_FEATURES_MISSING")
+        paths = y1.path_accounting("conditional_weather_physical_upper", [conditional])
+        self.assertEqual(paths["prior_analogue_fallback_established"], 1)
+        self.assertEqual(paths["reference_not_established"], 0)
         self.assertIsNotNone(y1.type_crop_loo(target, self.rows + [target])["reference_t_ha"])
 
     def test_context_participates_in_conditional_structure(self):
@@ -93,5 +123,14 @@ class Y1Candidates(unittest.TestCase):
 
     def test_no_price_input(self):
         self.assertNotIn("price", str(y1.METHOD_SPECS["type_crop_loo_analogue"]).lower())
+
+    def test_path_counts_sum_exactly_to_targets(self):
+        direct = y1.type_crop_loo(self.rows[0], self.rows)
+        fallback_target = row("Z", field_type=None)
+        fallback = y1.type_crop_loo(fallback_target, self.rows + [fallback_target])
+        unavailable = y1.type_crop_loo(row("L", crop="LONE", field_type=None), [row("L", crop="LONE", field_type=None)])
+        paths = y1.path_accounting("type_crop_loo_analogue", [direct, fallback, unavailable])
+        self.assertTrue(paths["path_counts_sum_to_targets"])
+        self.assertEqual(paths["direct_established"] + paths["broader_crop_fallback_established"] + paths["reference_not_established"], paths["targets"])
 
 if __name__ == "__main__": unittest.main(verbosity=2)
