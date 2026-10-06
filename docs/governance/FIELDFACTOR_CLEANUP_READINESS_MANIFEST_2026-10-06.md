@@ -67,7 +67,9 @@
 | `C:\workspace\ff-yield-reference-pr` | `docs/yield-reference-validation-v1-2026-10-06` / `c3b2025` | CLEAN | merged PR #28 | PRUNABLE_AFTER_OWNER_GO |
 | `C:\workspace\fieldfactor-route-reconciliation-r2` | `docs/fieldfactor-route-reconciliation-r2` / `c090738` | CLEAN | merged PR #31 | PRUNABLE_AFTER_OWNER_GO |
 | `C:\workspace\fieldfactor-screen03-r2` | `chore/post-merge-stabilization-2026-10-06` / `9f3f0a2` | CLEAN | merged PR #30 | PRUNABLE_AFTER_OWNER_GO |
-| `C:\workspace\fieldfactor-preservation-salvage-2026-10-06` | `chore/fieldfactor-preservation-salvage-2026-10-06` / `805fce6` | active PR S worktree | this PR | ACTIVE_CLEAN_KEEP |
+| `C:\workspace\fieldfactor-preservation-salvage-2026-10-06` | `chore/fieldfactor-preservation-salvage-2026-10-06` / `5e006e4` | DIRTY | First local preservation attempt; three copied documents triggered the privacy guard. Useful archive/receipt content is represented by actual PR #32; prohibited identifiers are not preserved in Git. | QUARANTINE_KEEP |
+| `C:\workspace\fieldfactor-preservation-salvage-2026-10-06-privacy-safe` | `chore/fieldfactor-preservation-salvage-2026-10-06-privacy-safe` / `5a5f9f7` | CLEAN | Second local attempt; one audit document still contains privacy-rejected field-code tails. All useful content is represented by actual PR #32 with identifiers redacted. | QUARANTINE_KEEP |
+| `C:\workspace\fieldfactor-preservation-salvage-2026-10-06-privacy-safe-r2` | `chore/fieldfactor-preservation-salvage-2026-10-06-privacy-safe-r2` / `d33a590` | CLEAN | **Actual open PR #32**: privacy-safe preservation archive, receipt and cleanup manifest. | ACTIVE_KEEP |
 | 5 stale `Temp/claude/.../scratchpad` records | detached / historical refs | missing path; Git marks `prunable` | no source path exists; verify exact refs before any owner-approved prune | PRUNABLE_AFTER_OWNER_GO |
 
 No branch or worktree is deleted by this manifest or by PR S.

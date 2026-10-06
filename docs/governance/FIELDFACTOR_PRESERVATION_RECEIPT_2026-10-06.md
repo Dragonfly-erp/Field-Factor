@@ -53,6 +53,8 @@
 
 ## Privacy, no-loss and scope controls
 
+- **Actual PR #32 identity:** branch `chore/fieldfactor-preservation-salvage-2026-10-06-privacy-safe-r2`, worktree `C:\workspace\fieldfactor-preservation-salvage-2026-10-06-privacy-safe-r2`, head `d33a5904af5da7aeb2a4932e673ef9e185b26687`.
+- **Quarantine local refs/worktrees retained, not deleted:** `chore/fieldfactor-preservation-salvage-2026-10-06` / `C:\workspace\fieldfactor-preservation-salvage-2026-10-06` / `5e006e4c07e14b93fad77ae8490365b3533b1ab0` is DIRTY and has three privacy-rejected copied documents; `chore/fieldfactor-preservation-salvage-2026-10-06-privacy-safe` / `C:\workspace\fieldfactor-preservation-salvage-2026-10-06-privacy-safe` / `5a5f9f701bf944db22c64224da64c61ca3870cc1` is CLEAN and has one remaining privacy-rejected audit document. Neither ref was pushed or deleted. Neither contains useful material not already preserved in actual PR #32; prohibited identifiers are intentionally not preserved in Git.
 - The two preserved archives contain only documents/CSV assessed as privacy-safe; the repository privacy guards are the acceptance gate.
 - No runtime, UI, Screen 03, calculations, data manifest, raw private data, canonical contract, DEC entry, Owner decision log, Planning, Zones, CEC/K13 or Y-stage method definition is changed.
 - No branch, remote branch, worktree, file, source commit or private source was deleted, reset, cleaned, stashed, rebased or overwritten.
