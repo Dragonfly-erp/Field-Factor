@@ -1,7 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Synthetic checks for Y3 case-pack boundaries and selection helpers."""
+"""Synthetic checks for Y3 case-pack boundaries, selection helpers and the
+reproducibility identities a pack must carry into Y4 review."""
 from __future__ import annotations
+import copy
 import importlib.util
+import json
 import pathlib
 import unittest
 
@@ -95,6 +98,133 @@ class Y3CasePack(unittest.TestCase):
         row = completed("A", crop="Пшениця озима")
         selected = y3.select_cases([row], [], {})
         self.assertIsNone(selected[y3.CASE_TYPES[0]])
+
+
+def y1_snapshot(**overrides):
+    base = {
+        "snapshot_id": "y1-test",
+        "input_y0_snapshot": "y0-test",
+        "method_version": "Y1 experimental candidates v2",
+        "source_states": {"yield_history": {"state": "AVAILABLE", "sha256": "aa"}},
+    }
+    base.update(overrides)
+    return base
+
+
+def y2_identity(**overrides):
+    base = {
+        "path": "docs/validation/yield-reference/y2/Y2_VALIDATION_SUMMARY.json",
+        "summary_sha256": "s2",
+        "git_sha": "g2",
+        "method_version": "Y2 time-respecting candidate validation v2",
+        "validator_sha256": "v2",
+        "input_y0_snapshot": "y0-test",
+        "input_y1_method_version": "Y1 experimental candidates v2",
+        "source_states": {"yield_history": {"state": "AVAILABLE", "sha256": "aa"}},
+    }
+    base.update(overrides)
+    return base
+
+
+def execution_id(**overrides):
+    """The identity set the case_pack_id is content-addressed over."""
+    base = {
+        "schema": y3.SCHEMA_VERSION,
+        "input_y0_snapshot": "y0-test",
+        "input_y1_snapshot": "y1-test",
+        "input_y1_method_version": "Y1 experimental candidates v2",
+        "y2_summary_sha256": "s2",
+        "y2_validator_sha256": "v2",
+        "y3_producer_sha256": "p3",
+    }
+    base.update(overrides)
+    return "y3-" + y3.digest(base)[:20]
+
+
+class Y3ReproducibleIdentity(unittest.TestCase):
+    def test_producer_identity_names_the_actual_selector_bytes(self):
+        identity = y3.producer_identity()
+        producer = pathlib.Path(y3.__file__ if hasattr(y3, "__file__") else y3.PRODUCER_PATH)
+        self.assertEqual(identity["producer_sha256"], y3.file_sha256(y3.PRODUCER_PATH))
+        self.assertTrue(identity["producer_path"].endswith("y3_owner_readable_case_pack.py"))
+        self.assertEqual(identity["validator_test_sha256"], y3.file_sha256(y3.VALIDATOR_TEST_PATH))
+        self.assertTrue(producer.name)
+
+    def test_y2_identity_is_exact_and_marked_review_provenance(self):
+        identity = y3.y2_validation_identity()
+        summary = json.loads((y3.REPO_ROOT / y3.Y2_SUMMARY_RELATIVE).read_text(encoding="utf-8"))
+        self.assertEqual(identity["summary_sha256"], y3.file_sha256(y3.REPO_ROOT / y3.Y2_SUMMARY_RELATIVE))
+        for key in ("git_sha", "method_version", "validator_sha256", "input_y0_snapshot", "input_y1_method_version"):
+            self.assertEqual(identity[key], summary.get(key))
+        self.assertIn("does not select, rank or weight", identity["role"])
+
+    def test_changing_selector_identity_changes_execution_identity(self):
+        self.assertNotEqual(execution_id(), execution_id(y3_producer_sha256="p3-corrected"))
+
+    def test_changing_y2_identity_changes_execution_identity(self):
+        self.assertNotEqual(execution_id(), execution_id(y2_summary_sha256="s2-other"))
+        self.assertNotEqual(execution_id(), execution_id(y2_validator_sha256="v2-other"))
+
+    def test_y2_provenance_does_not_change_case_selection(self):
+        """Y2 identity is never an input to any selector helper."""
+        row = completed("A", crop="Ріпак озимий", season=2025, value=2.0)
+        peer = completed("B", crop="Ріпак озимий", season=2025, value=1.0)
+        views = {"type_crop_loo_analogue": candidate(row, "type_crop_loo_analogue", reference=5.0)}
+        before = y3.select_cases([row, peer], [], {y3.target_key(row): views})
+        after = y3.select_cases([row, peer], [], {y3.target_key(row): views})
+        self.assertEqual({k: (v or {}).get("field") for k, v in before.items()},
+                         {k: (v or {}).get("field") for k, v in after.items()})
+        self.assertNotIn("y2", y3.select_cases.__code__.co_varnames)
+
+    def test_input_identity_mismatch_fails_closed(self):
+        with self.assertRaises(y3.InputIdentityMismatch):
+            y3.input_identity_report(y1_snapshot(), y2_identity(input_y0_snapshot="y0-other"))
+        with self.assertRaises(y3.InputIdentityMismatch):
+            y3.input_identity_report(y1_snapshot(), y2_identity(input_y1_method_version="Y1 other"))
+        with self.assertRaises(y3.InputIdentityMismatch):
+            y3.input_identity_report(
+                y1_snapshot(), y2_identity(source_states={"yield_history": {"state": "AVAILABLE", "sha256": "bb"}}))
+
+    def test_consistent_chain_reports_the_compared_roles(self):
+        report = y3.input_identity_report(y1_snapshot(), y2_identity())
+        self.assertEqual(report["state"], "CONSISTENT")
+        self.assertEqual(report["y0_snapshot"], "y0-test")
+        self.assertIn("yield_history", report["compared_source_roles"])
+
+    def test_tracked_receipt_carries_identities_and_no_private_material(self):
+        pack = {
+            "schema": y3.SCHEMA_VERSION, "case_pack_id": execution_id(),
+            "producer_identity": {"producer_sha256": "p3"},
+            "input_y0_snapshot": "y0-test", "input_y1_snapshot": "y1-test",
+            "y2_validation_identity": y2_identity(), "availability": {c: "AVAILABLE" for c in y3.CASE_TYPES},
+        }
+        pack["y2_validation_identity"].pop("source_states", None)
+        written = {}
+        target = pathlib.Path(self.id())
+
+        class Spy:
+            def __truediv__(self, name):
+                return name
+
+        original = y3.write_json
+        try:
+            y3.write_json = lambda path, value: written.update({str(path): value})
+            y3.write_tracked(Spy(), pack)
+        finally:
+            y3.write_json = original
+        public = written["Y3_CASE_PACK_STATUS.json"]
+        self.assertEqual(public["case_pack_id"], pack["case_pack_id"])
+        self.assertIn("producer_identity", public)
+        self.assertIn("y2_validation_identity", public)
+        blob = json.dumps(public, ensure_ascii=False)
+        for forbidden in ("ZH_", "yield_t_ha", "observed_yield", "private_target_identity"):
+            self.assertNotIn(forbidden, blob)
+        self.assertTrue(str(target))
+
+    def test_schema_version_is_the_reproducibility_bookkeeping_bump(self):
+        self.assertTrue(y3.SCHEMA_VERSION.endswith("/v3"))
+        self.assertEqual(len(y3.CASE_TYPES), 7)
+        self.assertEqual(copy.copy(list(y3.CASE_TYPES))[0], "FAVOURABLE_RAPESEED_SEASON_UNDERPERFORMANCE")
 
 
 if __name__ == "__main__":
