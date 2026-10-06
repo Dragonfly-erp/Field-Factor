@@ -4,9 +4,9 @@
 |---|---|
 | **Статус** | **OPERATIONAL / LIVING INDEX** |
 | **Версія** | 1.4 |
-| **Дата** | **2026-10-06 · post-merge PR #29** |
-| **Поточний `origin/main`** | `ce5c7489edc0fdd10a3b870f34efc0b66a8268a6` |
-| **Останнє злиття** | PR #29 · Screen 03 pre-planning decision boundary · MERGED; reviewed head `969c2cb681eab51965baa53a71807f107a227a5f` |
+| **Дата** | **2026-10-06 · post-merge PR #30** |
+| **Поточний `origin/main`** | `3f8a2990e7cc034f7392555772d636c66c667e77` |
+| **Останнє злиття** | PR #30 · Post-merge stabilization before Y0 · MERGED; reviewed head `9f3f0a287dc93dc00da7dc5434a924440fa35869` |
 | **Авторитет** | **навігація.** Це карта, а не контракт |
 | **Не змінює** | нічого |
 
@@ -30,6 +30,7 @@ Decision Case, ворота P4, ролі Case і зональні ворота �
 | 1b | `product/FIELDFACTOR_WORK_EXECUTION_CONTEXT_V1.md` | межа Work до planning layer і правило gross ≠ net |
 | 1c | `product/FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1.md` | Y0–Y5 та єдине авторитетне визначення PAA |
 | 1d | `product/data/FIELDFACTOR_DATASET_COMPOSITION_MANIFEST_V1.json` | версійований безособовий знімок популяцій; звіряти через `перевірки/склад_набору_даних.py` |
+| 1e | `product/FIELDFACTOR_REPORT_TO_PLANNING_EXECUTION_AMENDMENT_V1.md` §§12–14 | чинна межа legacy/Y0–Y4/PAA і crosswalk `DEC-029` |
 | 2 | `product/FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1.md` | порядок робіт і ворота фаз |
 | 3 | `product/FIELDFACTOR_PRODUCT_DECISION_ARCHITECTURE_V1.md` | що будуємо на рівні продукту |
 | 4 | `product/FIELDFACTOR_DECISION_CASE_CONTRACT_V1.md` | як спостереження стає дією |
@@ -44,8 +45,8 @@ Decision Case, ворота P4, ролі Case і зональні ворота �
 
 Поруч, у корені репозиторію: **`CLAUDE.md`** — правила роботи
 (приватність полів, межа між приватним джерелом і tracked composition
-manifest, портативний рантайм, «один GO — один коміт», читання
-`docs/звіт/МАРШРУТ.md` перед пакетом GO).
+manifest, портативний рантайм, current route перед пакетом і legacy
+`docs/звіт/МАРШРУТ.md` як метод/receipt, а не самостійний current order).
 
 ---
 
@@ -139,17 +140,20 @@ manifest, портативний рантайм, «один GO — один ко
 
 ## 6. ПОТОЧНИЙ ФРОНТ
 
-Станом на `ce5c7489` після merge PR #29:
+Станом на `3f8a2990` після merge PR #30:
 
 ```
-ПОТОЧНА РОБОТА:               post-merge stabilization перед Y0
-ОСТАННЄ ЗЛИТТЯ:               PR #29 · Screen 03 pre-planning boundary
-                              reviewed head 969c2cb · merge ce5c748
+ПОТОЧНА РОБОТА:               route reconciliation за DEC-029
+ОСТАННЄ ЗЛИТТЯ:               PR #30 · post-merge stabilization before Y0
+                              reviewed head 9f3f0a2 · merge 3f8a299
 ЩО В MAIN:                    межа PREPLANNING_GROSS ≠ FINAL_NET_ECONOMICS;
                               Screen 03 з чотирма робочими вкладками
 ЩО НЕ ПОЧИНАЛИ:               Y0 calculation; PREPLANNING_GROSS backend;
                               планування, prescription, бюджет і зонування
-НАСТУПНЕ ПІСЛЯ STABILIZATION: Owner review → merge → salvage research → Y0
+АКТИВНИЙ ПОРЯДОК:             current route → Y0 → Y1–Y3 / PAA → Y4
+LEGACY МЕЖА:                  GO-3/GO-4 не розширюють canonical losses/reserve
+                              до Y4 + окремого GO Y5; 80 % не скасовано
+ПРИБИРАННЯ:                   окремий exact-ref Owner GO; не залежність Y0
 ```
 
 Оперативна позиція, деталі поточних меж і фактів — у
@@ -165,8 +169,8 @@ manifest, портативний рантайм, «один GO — один ко
 > контракти P4 — авторитет; ревізії до них — ні.
 
 > **MUST.** Поточний фронт читається з
-> `product/FIELDFACTOR_DECISION_SYSTEM_STATE.md`, а не з цього покажчика:
-> `STATE` оновлюється щоразу, покажчик — рідше.
+> `product/FIELDFACTOR_DECISION_SYSTEM_STATE.md` разом із
+> `REPORT_TO_PLANNING_EXECUTION_AMENDMENT_V1` §§12–14; покажчик лише веде до них.
 
 > **MUST NOT.** Не вважати майбутній стан доведеним. Якщо `main` зрушив
 > після цього знімка — перевірити `STATE` і злиті PR, перш ніж діяти.
