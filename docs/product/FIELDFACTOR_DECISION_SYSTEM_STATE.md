@@ -23,6 +23,20 @@
 
 ---
 
+## A0. Current execution receipt · 2026-10-06
+
+- `origin/main`: `bbbc395274faaf8824d8e9075dbeaf0ac8e0bafd` after true merge of PR #34.
+- Y0 factual snapshot is merged: `y0-8da514d392c68dbd322a`.
+- Y1 experimental candidates are merged through PR #34; no candidate and no
+  legacy 80% rule has been selected or changed.
+- Y2 time-respecting validation has run against the same authoritative private
+  source. Its aggregate, privacy-safe result is
+  `docs/validation/yield-reference/y2/Y2_VALIDATION_SUMMARY.json`; target-level
+  outputs remain private. It validates candidates only and does not create a
+  physical gap, cause, money or Planning output.
+- Current next validation deliverable: Y3 owner-readable real cases. Y4 remains
+  the mandatory Owner choice for any future canonical physical reference.
+
 ## A. Поточний post-merge receipt
 
 `PR #30 · Post-merge stabilization before Y0` злитий у `main`.
