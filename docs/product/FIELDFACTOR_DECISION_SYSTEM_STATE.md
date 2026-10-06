@@ -4,10 +4,10 @@
 |---|---|
 | **Статус** | **OPERATIONAL / LIVING CHECKPOINT** |
 | **Версія** | 1.0 |
-| **Дата знімка** | **2026-10-06 · PR #29 correction pass** |
-| **Поточний `origin/main`** | **`e0937e57ee9c12987a968e96983188d6123fa910`** |
-| **Відкрита реалізація поза `main`** | **PR #29 OPEN** · `work/screen03-preplanning-r2-2026-10-06` · head `1270caca86b3ec8c06872d405e2e9f58fb734102` на початок correction pass |
-| **Статус PR #29** | запропоновано/реалізовано в гілці; **не є правдою `main` до окремого merge** |
+| **Дата знімка** | **2026-10-06 · після merge PR #29** |
+| **Поточний `origin/main`** | **`ce5c7489edc0fdd10a3b870f34efc0b66a8268a6`** |
+| **Останній злитий пакет** | **PR #29 MERGED** · reviewed head `969c2cb681eab51965baa53a71807f107a227a5f` · merge / current `origin/main` `ce5c7489edc0fdd10a3b870f34efc0b66a8268a6` |
+| **Поточна межа роботи** | post-merge stabilization: governance + data hygiene перед Y0; Y0 і `PREPLANNING_GROSS` backend ще не починалися |
 | **Авторитет** | **оперативний.** Це памʼять про стан, а не контракт |
 | **Залежить від** | усіх залочених контрактів нижче |
 | **Не змінює** | нічого. Жодного контракту, методу, екрана чи даних |
@@ -23,7 +23,19 @@
 
 ---
 
-## A. Історична ідентичність попереднього знімка
+## A. Поточний post-merge receipt
+
+`PR #29 · Screen 03: pre-planning decision boundary` злитий у `main`.
+Його reviewed head — `969c2cb681eab51965baa53a71807f107a227a5f`; merge commit і
+поточний `origin/main` — `ce5c7489edc0fdd10a3b870f34efc0b66a8268a6`.
+
+У `main` тепер є: Owner Core Intent, `DEC-026`, `DEC-027`, Amendment 1.2
+лише для `PREPLANNING_GROSS`, PAA як паралельний трек, семантична межа
+Screen 03 і чотири робочі вкладки з collapsible навігатором полів. Це не
+означає, що існує authoritative runtime backend для `PREPLANNING_GROSS`:
+він відкладений до окремої розрахункової задачі.
+
+## A1. Історична ідентичність попереднього знімка
 
 | | |
 |---|---|
@@ -41,7 +53,7 @@
 
 Ланцюг злиттів у `main` (перевірено в Git, не з памʼяті):
 
-Поточна верхівка ланцюга (виведено з Git, не з памʼяті):
+Попередня верхівка ланцюга до PR #29 (виведено з Git, не з памʼяті):
 
 ```
 e268f3c  PR #24  Пакет 2 · фундамент факторів   head 2f241ef
