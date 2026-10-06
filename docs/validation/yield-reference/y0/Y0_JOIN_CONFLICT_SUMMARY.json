@@ -6,7 +6,10 @@
     "matched_left": 657,
     "unmatched_left": 0,
     "duplicate_right_keys": 0,
-    "row_multiplication": 0
+    "row_multiplication": 0,
+    "source_role": "weather_season",
+    "source_state": "AVAILABLE",
+    "readiness": "READY"
   },
   "yield_to_operations": {
     "left_grain": "FIELD × CROP × HARVEST SEASON",
@@ -16,7 +19,10 @@
     "unmatched_left": 537,
     "duplicate_right_keys": 0,
     "row_multiplication": 0,
-    "quarantined_crop_identity_conflicts": 1
+    "quarantined_crop_identity_conflicts": 1,
+    "source_role": "operations",
+    "source_state": "AVAILABLE",
+    "readiness": "READY"
   },
   "yield_to_soil_context": {
     "left_grain": "FIELD × CROP × HARVEST SEASON",
@@ -25,7 +31,12 @@
     "fields_with_context": 24,
     "yield_rows_with_context": 122,
     "right_fields_with_multiple_cards": 0,
-    "row_multiplication": 0
+    "row_multiplication": 0,
+    "source_role": "soil_context",
+    "source_state": "AVAILABLE",
+    "readiness": "READY",
+    "soil_cards": 24,
+    "soil_source_identities": 24
   },
   "yield_to_protection": {
     "left_grain": "FIELD × CROP × HARVEST SEASON",
@@ -33,6 +44,9 @@
     "expected_cardinality": "zero_or_many events; aggregate-only future linkage",
     "yield_rows_with_exact_event_key": 117,
     "right_keys_with_multiple_events": 117,
-    "row_multiplication": 0
+    "row_multiplication": 0,
+    "source_role": "protection_events",
+    "source_state": "AVAILABLE",
+    "readiness": "READY"
   }
 }

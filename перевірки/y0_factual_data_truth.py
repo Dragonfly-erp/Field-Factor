@@ -24,20 +24,20 @@ from typing import Any, Iterable
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 SCHEMA_VERSION = "fieldfactor.y0-factual-data-truth/v1"
-METHOD_VERSION = "Y0 factual status and join-safety validation v1"
+METHOD_VERSION = "Y0 factual status, partial-source coverage and join-safety validation v2"
 
 DATA_RELATIVE = pathlib.Path("_АІК_база") / "проміжне"
 COMPOSITION_RELATIVE = pathlib.Path("_АІК_звіт") / "pipeline" / "params" / "склад_бази.json"
 
 SOURCES = {
-    "field_registry": (DATA_RELATIVE / "fields_all.json", "field registry, registry area and linkage flags"),
-    "yield_history": (DATA_RELATIVE / "yields_all.json", "factual yield/result history"),
-    "weather_season": (DATA_RELATIVE / "weather_season_all.json", "field-crop-season weather linkage"),
-    "operations": (DATA_RELATIVE / "agronomy.json", "partial agronomy operation journal"),
-    "soil_context": (DATA_RELATIVE / "soil_field.json", "laboratory/soil context cards"),
-    "protection_events": (DATA_RELATIVE / "protection_events.json", "protection event journal"),
-    "prices": (DATA_RELATIVE / "prices.json", "price records; not a physical eligibility gate"),
-    "composition_parameter": (COMPOSITION_RELATIVE, "private dataset-composition parameter"),
+    "field_registry": (DATA_RELATIVE / "fields_all.json", "field registry, registry area and linkage flags", "CORE_REQUIRED"),
+    "yield_history": (DATA_RELATIVE / "yields_all.json", "factual yield/result history", "CORE_REQUIRED"),
+    "composition_parameter": (COMPOSITION_RELATIVE, "private dataset-composition parameter", "COMPOSITION_ACCEPTANCE"),
+    "weather_season": (DATA_RELATIVE / "weather_season_all.json", "field-crop-season weather linkage", "OPTIONAL_DEPENDENT"),
+    "operations": (DATA_RELATIVE / "agronomy.json", "partial agronomy operation journal", "OPTIONAL_DEPENDENT"),
+    "soil_context": (DATA_RELATIVE / "soil_field.json", "laboratory/soil context cards", "OPTIONAL_DEPENDENT"),
+    "protection_events": (DATA_RELATIVE / "protection_events.json", "protection event journal", "OPTIONAL_DEPENDENT"),
+    "prices": (DATA_RELATIVE / "prices.json", "price records; not a physical eligibility gate", "OPTIONAL_DEPENDENT"),
 }
 
 FIELD = "field_id"
@@ -70,15 +70,38 @@ def git_sha() -> str:
         return "UNKNOWN"
 
 
+def validator_sha256() -> str:
+    return sha256_bytes(pathlib.Path(__file__).read_bytes())
+
+
+def temporal_coverage(role: str, value: Any) -> dict[str, Any]:
+    """Return only aggregate, source-declared time coverage; never infer dates."""
+    if role == "field_registry":
+        return {"state": "NOT_APPLICABLE", "reason": "current registry snapshot has no time grain"}
+    if role in {"yield_history", "weather_season", "operations", "protection_events"}:
+        years = sorted({row.get(YEAR) for row in value if isinstance(row.get(YEAR), int)})
+        if not years:
+            return {"state": "NOT_DECLARED", "grain": "season"}
+        return {"state": "PRESENT", "grain": "season", "min": years[0], "max": years[-1]}
+    if role == "prices":
+        dates = sorted(str(row.get("дата")) for row in value if row.get("дата"))
+        return ({"state": "PRESENT", "grain": "as_of_date", "min": dates[0], "max": dates[-1]}
+                if dates else {"state": "NOT_DECLARED", "grain": "as_of_date"})
+    if role in {"soil_context", "composition_parameter"}:
+        return {"state": "NOT_DECLARED", "reason": "source exposes no usable aggregate date field"}
+    return {"state": "NOT_DECLARED"}
+
+
 def source_inventory(private_root: pathlib.Path) -> tuple[dict[str, Any], dict[str, Any]]:
     inventory: dict[str, Any] = {}
     loaded: dict[str, Any] = {}
-    for role, (relative, meaning) in SOURCES.items():
+    for role, (relative, meaning, requirement) in SOURCES.items():
         path = private_root / relative
         if not path.exists():
             inventory[role] = {
                 "logical_source": relative.as_posix(), "purpose": meaning,
-                "state": "MISSING", "record_count": None,
+                "requirement": requirement, "state": "MISSING", "record_count": None,
+                "temporal_coverage": {"state": "NOT_AVAILABLE"},
             }
             continue
         raw = path.read_bytes()
@@ -87,12 +110,14 @@ def source_inventory(private_root: pathlib.Path) -> tuple[dict[str, Any], dict[s
         inventory[role] = {
             "logical_source": relative.as_posix(),
             "purpose": meaning,
+            "requirement": requirement,
             "state": "AVAILABLE",
             "sha256": sha256_bytes(raw),
             "source_modified_at_utc": datetime.fromtimestamp(
                 path.stat().st_mtime, timezone.utc).isoformat(),
             "record_count": len(value) if isinstance(value, (list, dict)) else None,
             "read_method": "utf-8 JSON",
+            "temporal_coverage": temporal_coverage(role, value),
         }
     return inventory, loaded
 
@@ -267,6 +292,63 @@ def join_summaries(yields: list[dict[str, Any]], weather: list[dict[str, Any]],
     return joins, operation_conflicts
 
 
+def missing_join(source_role: str, left_grain: str, right_grain: str) -> dict[str, Any]:
+    return {
+        "source_role": source_role,
+        "source_state": "MISSING",
+        "readiness": "UNAVAILABLE",
+        "left_grain": left_grain,
+        "right_grain": right_grain,
+        "matched_left": None,
+        "unmatched_left": None,
+        "row_multiplication": 0,
+        "meaning": "source missing; dependent claim is unavailable, factual yield rows are retained",
+    }
+
+
+def optional_join_summaries(
+    yields: list[dict[str, Any]], weather: list[dict[str, Any]] | None,
+    operations: list[dict[str, Any]] | None, soil: list[dict[str, Any]] | None,
+    protection: list[dict[str, Any]] | None,
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Keep factual rows when context is absent; never call absence a valid join."""
+    factual_grain = "FIELD × CROP × HARVEST SEASON"
+    joins, conflicts = join_summaries(
+        yields, weather or [], operations or [], soil or [], protection or [])
+    if weather is None:
+        joins["yield_to_weather"] = missing_join("weather_season", factual_grain, factual_grain)
+    else:
+        joins["yield_to_weather"].update({
+            "source_role": "weather_season", "source_state": "AVAILABLE",
+            "readiness": "READY" if joins["yield_to_weather"]["matched_left"] else "PRESENT_ZERO_MATCHES",
+        })
+    if operations is None:
+        joins["yield_to_operations"] = missing_join("operations", factual_grain, "FIELD × SEASON")
+        conflicts = []
+    else:
+        joins["yield_to_operations"].update({
+            "source_role": "operations", "source_state": "AVAILABLE",
+            "readiness": "READY" if joins["yield_to_operations"]["matched_left"] else "PRESENT_ZERO_MATCHES",
+        })
+    if soil is None:
+        joins["yield_to_soil_context"] = missing_join("soil_context", factual_grain, "FIELD × LAB_CARD")
+    else:
+        joins["yield_to_soil_context"].update({
+            "source_role": "soil_context", "source_state": "AVAILABLE",
+            "readiness": "READY" if joins["yield_to_soil_context"]["yield_rows_with_context"] else "PRESENT_ZERO_MATCHES",
+            "soil_cards": len(soil),
+            "soil_source_identities": len(grouped(soil, lambda value: value.get(FIELD))),
+        })
+    if protection is None:
+        joins["yield_to_protection"] = missing_join("protection_events", factual_grain, "FIELD × CROP × SEASON × EVENT")
+    else:
+        joins["yield_to_protection"].update({
+            "source_role": "protection_events", "source_state": "AVAILABLE",
+            "readiness": "READY" if joins["yield_to_protection"]["yield_rows_with_exact_event_key"] else "PRESENT_ZERO_MATCHES",
+        })
+    return joins, conflicts
+
+
 def composition_populations() -> dict[str, Any]:
     manifest_path = REPO_ROOT / "docs" / "product" / "data" / "FIELDFACTOR_DATASET_COMPOSITION_MANIFEST_V1.json"
     manifest = read_json(manifest_path)
@@ -275,14 +357,15 @@ def composition_populations() -> dict[str, Any]:
 
 def build_snapshot(private_root: pathlib.Path) -> tuple[dict[str, Any], dict[str, Any]]:
     inventory, loaded = source_inventory(private_root)
-    missing = [name for name, value in inventory.items() if value["state"] != "AVAILABLE"]
-    if missing:
-        raise FileNotFoundError("required Y0 private sources are unavailable: " + ", ".join(missing))
+    missing_core = [name for name, value in inventory.items()
+                    if value["requirement"] == "CORE_REQUIRED" and value["state"] != "AVAILABLE"]
+    if missing_core:
+        raise FileNotFoundError("required Y0 core factual sources are unavailable: " + ", ".join(missing_core))
     yields = loaded["yield_history"]
-    weather = loaded["weather_season"]
-    operations = loaded["operations"]
-    soil = loaded["soil_context"]
-    protection = loaded["protection_events"]
+    weather = loaded.get("weather_season")
+    operations = loaded.get("operations")
+    soil = loaded.get("soil_context")
+    protection = loaded.get("protection_events")
     fields = loaded["field_registry"]
     areas = {row.get(FIELD): row.get(REGISTRY_AREA) for row in fields}
 
@@ -309,7 +392,7 @@ def build_snapshot(private_root: pathlib.Path) -> tuple[dict[str, Any], dict[str
         })
 
     duplicates = duplicate_summary(yields)
-    joins, conflicts = join_summaries(yields, weather, operations, soil, protection)
+    joins, conflicts = optional_join_summaries(yields, weather, operations, soil, protection)
     historical_completed = sum(
         1 for row in normalized_rows
         if row["result_status"] == "COMPLETED" and 2021 <= row["harvest_season"] <= 2025
@@ -320,12 +403,12 @@ def build_snapshot(private_root: pathlib.Path) -> tuple[dict[str, Any], dict[str
         row["normalized_field_identity"] for row in normalized_rows
         if row["result_status"] == "COMPLETED" and 2021 <= row["harvest_season"] <= 2025
     })
-    operation_fields = {row.get(FIELD) for row in operations}
-    soil_fields = {row.get(FIELD) for row in soil}
+    operation_fields = {row.get(FIELD) for row in operations or []}
+    soil_source_identities = {row.get(FIELD) for row in soil or []}
     deep_profile_rederived = len({
         row["normalized_field_identity"] for row in normalized_rows
         if row["result_status"] == "COMPLETED" and 2021 <= row["harvest_season"] <= 2025
-    } & operation_fields & soil_fields)
+    } & operation_fields & soil_source_identities)
     populations = composition_populations()
     populations["total_product_fields_rederived"] = len(fields)
     populations["fields_with_yield_history_rederived"] = historical_fields
@@ -344,11 +427,18 @@ def build_snapshot(private_root: pathlib.Path) -> tuple[dict[str, Any], dict[str
         "schema": SCHEMA_VERSION,
         "status": "VALIDATION / NOT CANONICAL METHOD / NO RAW PRIVATE DATA IN TRACKED OUTPUTS",
         "snapshot_id": "y0-" + snapshot_identity,
+        "snapshot_identity_meaning": "input-source hashes plus Y0 schema; implementation revision is recorded separately",
         "calculated_at_utc": datetime.now(timezone.utc).isoformat(),
         "git_sha": git_sha(),
+        "validator_sha256": validator_sha256(),
         "method_version": METHOD_VERSION,
         "period": {"completed_history": "2021-2025", "partial_season": 2026},
         "sources": inventory,
+        "composition_acceptance": {
+            "source_state": inventory["composition_parameter"]["state"],
+            "authority": "перевірки/склад_набору_даних.py --вимагати-джерело",
+            "meaning": "composition guard is separate from core factual-row truth",
+        },
         "populations": populations,
         "yield_status": {
             "counts": dict(sorted(status_counts.items())),
@@ -366,13 +456,28 @@ def build_snapshot(private_root: pathlib.Path) -> tuple[dict[str, Any], dict[str
         "joins": joins,
         "coverage": {
             "yield_rows": len(normalized_rows),
-            "weather_rows": len(weather),
-            "operation_rows": len(operations),
-            "operation_fields": len(operation_fields),
-            "soil_cards": len(soil),
-            "soil_fields": len(soil_fields),
+            "weather_source_state": inventory["weather_season"]["state"],
+            "weather_rows": len(weather) if weather is not None else 0,
+            "operations_source_state": inventory["operations"]["state"],
+            "operation_rows": len(operations) if operations is not None else 0,
+            "operation_source_identities": len(operation_fields),
+            "soil_source_state": inventory["soil_context"]["state"],
+            "soil_cards": len(soil) if soil is not None else 0,
+            "soil_source_identities": len(soil_source_identities),
+            "deep_profile_product_fields": populations["deep_profile"],
+            "yield_rows_with_soil_context": joins["yield_to_soil_context"].get("yield_rows_with_context", 0),
+            "soil_coverage_semantics": "soil cards/source identities are source-side records and are not the deep-profile product-field population",
+            "protection_source_state": inventory["protection_events"]["state"],
+            "protection_rows": len(protection) if protection is not None else 0,
+            "price_source_state": inventory["prices"]["state"],
             "price_is_physical_eligibility_gate": False,
-            "y1_eligible_completed_rows": historical_completed + len(completed_2026),
+            "y1_completed_physical_rows_available": historical_completed + len(completed_2026),
+            "y1_weather_linked_completed_rows": (
+                sum(1 for row in normalized_rows if row["result_status"] == "COMPLETED"
+                    and row_key({FIELD: row["normalized_field_identity"], CROP: row["normalized_crop_identity"], YEAR: row["harvest_season"]})
+                    in grouped(weather or [], row_key)) if weather is not None else 0),
+            "y1_trajectory_history_readiness": "NOT_EVALUATED_BY_Y0",
+            "y1_candidate_specific_requirements": "NOT_A_GLOBAL_ELIGIBILITY_GATE; inspect candidate dependencies separately",
             "paa_local_input_eligibility": "NOT_CALCULATED; factual availability only",
         },
         "units_and_area": {
