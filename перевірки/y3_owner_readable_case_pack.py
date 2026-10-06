@@ -27,7 +27,7 @@ sys.modules[_spec.name] = y1
 _spec.loader.exec_module(y1)
 y0 = y1.y0
 
-SCHEMA_VERSION = "fieldfactor.y3-owner-readable-case-pack/v1"
+SCHEMA_VERSION = "fieldfactor.y3-owner-readable-case-pack/v2"
 CASE_TYPES = (
     "FAVOURABLE_RAPESEED_SEASON_UNDERPERFORMANCE",
     "ONE_CROP_OBSERVATION",
@@ -51,7 +51,7 @@ def git_sha() -> str:
         return "UNKNOWN"
 
 
-def private_rows(private_root: pathlib.Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+def private_rows(private_root: pathlib.Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
     completed, _, _ = y1.load_rows(private_root)
     _, loaded = y0.source_inventory(private_root)
     factual = []
@@ -62,7 +62,22 @@ def private_rows(private_root: pathlib.Path) -> tuple[list[dict[str, Any]], list
             "source_row": source_row, "status": status,
             "yield_t_ha": (y0.number(raw.get(y0.YIELD)) or 0.0) / 10.0,
         })
-    return completed, factual
+    historical_yield_fields = {
+        row["field"] for row in factual
+        if row["status"] == "COMPLETED" and isinstance(row["season"], int) and 2021 <= row["season"] <= 2025
+    }
+    operation_fields = {row.get(y0.FIELD) for row in loaded.get("operations") or [] if row.get(y0.FIELD)}
+    soil_fields = {row.get(y0.FIELD) for row in loaded.get("soil_context") or [] if row.get(y0.FIELD)}
+    return completed, factual, {
+        # This is the existing Y0 re-derived deep-profile population semantics:
+        # completed historical yield history AND operation identity AND soil identity.
+        "deep_profile_fields": historical_yield_fields & operation_fields & soil_fields,
+        # A strict yield-history-only example must not silently carry either deeper
+        # operations or soil context layer.
+        "history_only_fields": historical_yield_fields - operation_fields - soil_fields,
+        "price_records": loaded.get("prices") or [],
+        "price_source_state": (_["prices"]["state"] if "prices" in _ else "MISSING"),
+    }
 
 
 def target_key(row: dict[str, Any]) -> tuple[Any, Any, Any, Any]:
@@ -98,7 +113,7 @@ def owner_case(case_type: str, row: dict[str, Any], views: dict[str, dict[str, A
     factual = {
         "crop": row.get("crop"), "harvest_season": row.get("season"), "result_status": factual_status,
         "observed_yield_t_ha": row.get("yield_t_ha") if factual_status == "COMPLETED" else None,
-        "price_state": "NOT_BOUND_TO_Y0_PHYSICAL_FACT" if factual_status == "COMPLETED" else "NOT_APPLICABLE",
+        "price_state": row.get("price_state", "NOT_EVALUATED_FOR_THIS_CASE") if factual_status == "COMPLETED" else "NOT_APPLICABLE",
     }
     return {
         "case_type": case_type,
@@ -123,7 +138,52 @@ def _first(rows: list[dict[str, Any]], predicate) -> dict[str, Any] | None:
     return sorted(candidates, key=lambda row: (str(row.get("crop")), row.get("season") or 0, str(row.get("field"))))[0] if candidates else None
 
 
-def select_cases(completed: list[dict[str, Any]], factual: list[dict[str, Any]], views_by_target) -> dict[str, dict[str, Any] | None]:
+def applicable_price_records(row: dict[str, Any], price_records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Apply the existing PREPLANNING_GROSS same-crop price carrier requirements.
+
+    This is used only to select a diagnostic no-price Y3 case. It is never a
+    factual-yield or physical-reference eligibility gate.
+    """
+    required = ("культура", "ціна_грн_т", "дата", "джерело", "VAT_status", "price_basis")
+    return [
+        price for price in price_records
+        if price.get("культура") == row.get("crop") and all(price.get(key) not in (None, "") for key in required)
+    ]
+
+
+def season_median(rows: list[dict[str, Any]]) -> float | None:
+    values = sorted(float(row["yield_t_ha"]) for row in rows)
+    return values[len(values) // 2] if values else None
+
+
+def favourable_rapeseed_seasons(completed: list[dict[str, Any]]) -> set[tuple[Any, Any]]:
+    """Farm-level descriptive selection context independent from target gaps."""
+    rapeseed = [row for row in completed if "ріпак" in str(row["crop"]).casefold()]
+    by_crop: dict[Any, list[dict[str, Any]]] = defaultdict(list)
+    by_crop_season: dict[tuple[Any, Any], list[dict[str, Any]]] = defaultdict(list)
+    for row in rapeseed:
+        by_crop[row["crop"]].append(row)
+        by_crop_season[(row["crop"], row["season"])].append(row)
+    favourable = set()
+    for crop, values in by_crop.items():
+        crop_median = season_median(values)
+        for key, season_rows in by_crop_season.items():
+            if key[0] == crop and len(season_rows) >= 5 and crop_median is not None and (season_median(season_rows) or 0) >= crop_median:
+                favourable.add(key)
+    return favourable
+
+
+def has_experimental_underperformance(row: dict[str, Any], views_by_target) -> bool:
+    views = views_by_target.get(target_key(row), {})
+    return any(
+        view.get("reference_t_ha") is not None and float(view["reference_t_ha"]) > float(row["yield_t_ha"])
+        for view in views.values()
+        if view.get("method_id") in {"type_crop_loo_analogue", "partial_pooled_own_field_trajectory", "conditional_weather_physical_upper"}
+    )
+
+
+def select_cases(completed: list[dict[str, Any]], factual: list[dict[str, Any]], views_by_target, population_context: dict[str, Any] | None = None) -> dict[str, dict[str, Any] | None]:
+    population_context = population_context or {"deep_profile_fields": set(), "history_only_fields": set(), "price_records": [], "price_source_state": "MISSING"}
     by_field_crop: dict[tuple[Any, Any], list[dict[str, Any]]] = defaultdict(list)
     by_crop_season: dict[tuple[Any, Any], list[dict[str, Any]]] = defaultdict(list)
     by_field: dict[Any, list[dict[str, Any]]] = defaultdict(list)
@@ -132,13 +192,8 @@ def select_cases(completed: list[dict[str, Any]], factual: list[dict[str, Any]],
         by_crop_season[(row["crop"], row["season"])].append(row)
         by_field[row["field"]].append(row)
 
-    def conditional_gap(row):
-        conditional = views_by_target.get(target_key(row), {}).get("conditional_weather_physical_upper", {})
-        reference = conditional.get("reference_t_ha")
-        return (reference - row["yield_t_ha"]) if reference is not None else None
-
-    rapeseed = [r for r in completed if "ріпак" in str(r["crop"]).casefold() and conditional_gap(r) is not None and conditional_gap(r) > 0 and r.get("weather_complete")]
-    favourable = max(rapeseed, key=conditional_gap) if rapeseed else None
+    favourable_context = favourable_rapeseed_seasons(completed)
+    favourable = _first(completed, lambda r: (r["crop"], r["season"]) in favourable_context and has_experimental_underperformance(r, views_by_target))
     one_observation = _first(completed, lambda r: len(by_field_crop[(r["field"], r["crop"])]) == 1)
 
     chronic = None
@@ -156,10 +211,12 @@ def select_cases(completed: list[dict[str, Any]], factual: list[dict[str, Any]],
     if chronic_candidates:
         chronic = sorted(chronic_candidates, key=lambda pair: str(pair[0]))[0][1][-1]
 
-    completed_no_price = _first(completed, lambda r: True)
+    completed_no_price = _first(completed, lambda r: not applicable_price_records(r, population_context["price_records"]))
+    if completed_no_price:
+        completed_no_price = {**completed_no_price, "price_state": "NO_APPLICABLE_SAME_CROP_PRICE_WITH_REQUIRED_PROVENANCE"}
     unfinished = _first(factual, lambda r: r["status"] == "UNFINISHED")
-    deep_profile = _first(completed, lambda r: bool(r.get("physical_context")))
-    history_only = _first(completed, lambda r: not bool(r.get("physical_context")))
+    deep_profile = _first(completed, lambda r: r["field"] in population_context["deep_profile_fields"])
+    history_only = _first(completed, lambda r: r["field"] in population_context["history_only_fields"])
     return {
         CASE_TYPES[0]: favourable, CASE_TYPES[1]: one_observation, CASE_TYPES[2]: chronic,
         CASE_TYPES[3]: completed_no_price, CASE_TYPES[4]: unfinished, CASE_TYPES[5]: deep_profile,
@@ -169,9 +226,9 @@ def select_cases(completed: list[dict[str, Any]], factual: list[dict[str, Any]],
 
 def build_case_pack(private_root: pathlib.Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     y1_snapshot, results = y1.build_candidates(private_root)
-    completed, factual = private_rows(private_root)
+    completed, factual, population_context = private_rows(private_root)
     views_by_target = candidate_views(results)
-    selected = select_cases(completed, factual, views_by_target)
+    selected = select_cases(completed, factual, views_by_target, population_context)
     cases = []
     for case_type in CASE_TYPES:
         row = selected[case_type]
@@ -181,23 +238,23 @@ def build_case_pack(private_root: pathlib.Path) -> tuple[dict[str, Any], list[di
         factual_status = row.get("status", "COMPLETED")
         row_views = views_by_target.get(target_key(row), {}) if factual_status == "COMPLETED" else {}
         notes = {
-            CASE_TYPES[0]: "Completed rapeseed row with weather linkage and an experimental conditional reference above observed yield; 'favourable' is a selection proxy, not a causal claim.",
+            CASE_TYPES[0]: "Completed rapeseed row in a farm-level favourable crop-season context (season median at least the crop history median) with an experimental reference above observed yield; favourable is descriptive, not causal proof.",
             CASE_TYPES[1]: "Field/crop has one completed observation; trajectory uncertainty and fallback are visible.",
             CASE_TYPES[2]: "Field has at least three completed observations each below its same-season/crop peer median; this is a descriptive persistence proxy only.",
-            CASE_TYPES[3]: "Completed physical yield fact intentionally remains valid without a price attached to the row.",
+            CASE_TYPES[3]: "Completed factual yield whose crop has no price record meeting the current same-crop, dated, sourced, VAT-status and basis provenance requirements. Price does not gate the physical fact.",
             CASE_TYPES[4]: "Unfinished factual row is shown without candidate references and is not treated as completed yield.",
-            CASE_TYPES[5]: "Completed target with source-linked persistent texture context; source card count is not a product-field count.",
-            CASE_TYPES[6]: "Completed history target without source-linked deep-profile context; missing context does not become favourable evidence.",
+            CASE_TYPES[5]: "Completed target from the existing deep-profile product population: historical yield history plus operation and soil source identity. Soil card count is not a product-field count.",
+            CASE_TYPES[6]: "Completed yield-history target without either soil or operation context membership. Missing deeper context does not become favourable evidence.",
         }
         cases.append(owner_case(case_type, row, row_views, selection_note=notes[case_type], factual_status=factual_status))
-    counts = Counter("AVAILABLE" if case.get("FACT") else "NOT_AVAILABLE" for case in cases)
+    availability = {case["case_type"]: ("AVAILABLE" if case.get("FACT") else "NOT_AVAILABLE_IN_CURRENT_SNAPSHOT") for case in cases}
     pack = {
         "schema": SCHEMA_VERSION,
         "status": "VALIDATION / EXPERIMENTAL / NOT CANONICAL / PRIVATE CASE IDENTITIES",
         "case_pack_id": "y3-" + digest({"schema": SCHEMA_VERSION, "input_y1_snapshot": y1_snapshot["snapshot_id"]})[:20],
         "calculated_at_utc": datetime.now(timezone.utc).isoformat(), "git_sha": git_sha(),
         "input_y1_snapshot": y1_snapshot["snapshot_id"], "input_y0_snapshot": y1_snapshot["input_y0_snapshot"],
-        "case_types": list(CASE_TYPES), "availability": dict(counts),
+        "case_types": list(CASE_TYPES), "availability": availability,
         "boundaries": ["No canonical method is selected.", "No causal attribution, action, price, money or Planning output is produced.", "Y4 remains the Owner decision gate."],
     }
     return pack, cases
@@ -208,10 +265,55 @@ def write_json(path: pathlib.Path, value: Any) -> None:
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def markdown_view(title: str, view: dict[str, Any]) -> list[str]:
+    if view["state"] == "NOT_AVAILABLE":
+        return [f"### {title}", f"Стан: {view['state']}; причина: {view['reason']}", ""]
+    reference = "не встановлено" if view.get("reference_t_ha") is None else f"{view['reference_t_ha']:.2f} т/га"
+    return [
+        f"### {title}",
+        f"Стан: {view['state']}; еталон: {reference}; шлях: {view.get('fallback_step') or '—'}; підтримка: {view.get('support') or 0}.",
+        f"Невизначеність: {json.dumps(view.get('uncertainty'), ensure_ascii=False)}.",
+        f"Обмеження шляху: {view.get('direct_path_blocker') or view.get('missing_reason') or '—'}.",
+        "",
+    ]
+
+
+def owner_markdown(pack: dict[str, Any], cases: list[dict[str, Any]]) -> str:
+    lines = [
+        "# Y3 · Реальні кейси для перегляду Власником",
+        "", f"Пакет: {pack['case_pack_id']}. Статус: експериментальна валідація; не канонічний метод.",
+        "Цей файл приватний. Він не є розрахунком втрати, причини, рекомендації, ціни чи грошей.",
+        "",
+    ]
+    for case in cases:
+        lines.extend([f"## {case['case_type']}", ""])
+        if not case.get("FACT"):
+            lines.extend([f"Стан: {case['state']}. Причина: {case['reason']}.", ""])
+            continue
+        fact = case["FACT"]
+        lines.extend([
+            f"Приватна ідентичність поля: {case['private_target_identity']['field']}.",
+            f"**Факт.** {fact['crop']}, сезон {fact['harvest_season']}, стан {fact['result_status']}; спостережений урожай: {fact['observed_yield_t_ha'] if fact['observed_yield_t_ha'] is not None else 'не завершено'} т/га.",
+            f"**Чому відібрано.** {case['selection_note']}",
+            "",
+        ])
+        lines.extend(markdown_view("Внутрішній аналог", case["INTERNAL_ANALOG_VIEW"]))
+        lines.extend(markdown_view("Власна траєкторія", case["OWN_TRAJECTORY_VIEW"]))
+        lines.extend(markdown_view("Умовний еталон", case["CONDITIONAL_REFERENCE_VIEW"]))
+        lines.extend([
+            f"**Невизначеність.** {case['UNCERTAINTY']}",
+            "**Альтернативні пояснення.** " + " ".join(case["ALTERNATIVE_EXPLANATIONS"]),
+            f"**Межа твердження.** {case['LIMIT_OF_CLAIM']}",
+            "",
+        ])
+    return "\n".join(lines)
+
+
 def write_private(private_root: pathlib.Path, pack: dict[str, Any], cases: list[dict[str, Any]]) -> None:
     target = private_root / "_приватне" / "validation" / "y3" / pack["case_pack_id"]
     write_json(target / "case_pack_metadata.json", pack)
     write_json(target / "owner_readable_real_cases.json", cases)
+    (target / "owner_readable_real_cases.md").write_text(owner_markdown(pack, cases), encoding="utf-8")
 
 
 def write_tracked(output: pathlib.Path, pack: dict[str, Any]) -> None:
