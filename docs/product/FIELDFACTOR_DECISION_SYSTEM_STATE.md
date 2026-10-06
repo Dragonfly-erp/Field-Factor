@@ -392,6 +392,22 @@ ACTION   ≠ CAUSE
 
 ## I. NEXT
 
+### Y0 factual data truth · PR #33 · validation complete
+
+- validation package: `docs/validation/yield-reference/y0/`;
+- snapshot: `y0-8da514d392c68dbd322a` · privacy-safe aggregate receipt only;
+- private-source result: 524 completed yield rows for 2021–2025 **matches**
+  the tracked composition manifest; 2026 is row-level: 45 completed and 88
+  unfinished, with no documented zero/failure and no unknown rows;
+- factual safeguards: 0 duplicate factual grains; weather join 657/657 with
+  no multiplication; 1 incompatible operation-crop join quarantined while
+  retaining the factual yield;
+- required source composition guard: PASS. No canonical reference, 80% rule,
+  money, PAA calculation, runtime or UI was changed.
+
+Next: Y1 candidate references. Parallel work remains limited to independent
+FieldFactor/Report completion and PAA evidence preparation where useful.
+
 ```
 CURRENT:
   архітектурний пакет злитий (PR #13)

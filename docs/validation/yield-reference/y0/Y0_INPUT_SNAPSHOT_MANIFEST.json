@@ -1,0 +1,282 @@
+{
+  "schema": "fieldfactor.y0-factual-data-truth/v1",
+  "status": "VALIDATION / NOT CANONICAL METHOD / NO RAW PRIVATE DATA IN TRACKED OUTPUTS",
+  "snapshot_id": "y0-8da514d392c68dbd322a",
+  "snapshot_identity_meaning": "input-source hashes plus Y0 schema; implementation revision is recorded separately",
+  "calculated_at_utc": "2026-10-06T18:23:40.434808+00:00",
+  "git_sha": "68331ee72239ea9e159649e4440e7104073faa2d",
+  "validator_sha256": "7410ccf8e69e068acf3bfb212a8f9ad34246d32e4ba38517f7e54be52c39d625",
+  "method_version": "Y0 factual status, partial-source coverage and join-safety validation v2",
+  "period": {
+    "completed_history": "2021-2025",
+    "partial_season": 2026
+  },
+  "sources": {
+    "field_registry": {
+      "logical_source": "_АІК_база/проміжне/fields_all.json",
+      "purpose": "field registry, registry area and linkage flags",
+      "requirement": "CORE_REQUIRED",
+      "state": "AVAILABLE",
+      "sha256": "f4286aa0c560e169421d4d73029cc2c40b24bcbc541154143e8bdcfcda70defb",
+      "source_modified_at_utc": "2026-09-20T16:34:29.765567+00:00",
+      "record_count": 133,
+      "read_method": "utf-8 JSON",
+      "temporal_coverage": {
+        "state": "NOT_APPLICABLE",
+        "reason": "current registry snapshot has no time grain"
+      }
+    },
+    "yield_history": {
+      "logical_source": "_АІК_база/проміжне/yields_all.json",
+      "purpose": "factual yield/result history",
+      "requirement": "CORE_REQUIRED",
+      "state": "AVAILABLE",
+      "sha256": "71b168ccfe9699ad5edd250c87a1a26a81923bd243b80e40426524fa01ce1fd7",
+      "source_modified_at_utc": "2026-09-20T16:34:29.771084+00:00",
+      "record_count": 657,
+      "read_method": "utf-8 JSON",
+      "temporal_coverage": {
+        "state": "PRESENT",
+        "grain": "season",
+        "min": 2021,
+        "max": 2026
+      }
+    },
+    "composition_parameter": {
+      "logical_source": "_АІК_звіт/pipeline/params/склад_бази.json",
+      "purpose": "private dataset-composition parameter",
+      "requirement": "COMPOSITION_ACCEPTANCE",
+      "state": "AVAILABLE",
+      "sha256": "18f1b4f0efe24e72f2c047870f504fe6847553682454bbd33f0338a8f6770f6b",
+      "source_modified_at_utc": "2026-09-30T14:56:11.991989+00:00",
+      "record_count": 4,
+      "read_method": "utf-8 JSON",
+      "temporal_coverage": {
+        "state": "NOT_DECLARED",
+        "reason": "source exposes no usable aggregate date field"
+      }
+    },
+    "weather_season": {
+      "logical_source": "_АІК_база/проміжне/weather_season_all.json",
+      "purpose": "field-crop-season weather linkage",
+      "requirement": "OPTIONAL_DEPENDENT",
+      "state": "AVAILABLE",
+      "sha256": "560ebc6f0b486e7c2d27c98fce05186500d5f97f8504446cc09a8c63a411bc77",
+      "source_modified_at_utc": "2026-09-28T20:51:46.714639+00:00",
+      "record_count": 657,
+      "read_method": "utf-8 JSON",
+      "temporal_coverage": {
+        "state": "PRESENT",
+        "grain": "season",
+        "min": 2021,
+        "max": 2026
+      }
+    },
+    "operations": {
+      "logical_source": "_АІК_база/проміжне/agronomy.json",
+      "purpose": "partial agronomy operation journal",
+      "requirement": "OPTIONAL_DEPENDENT",
+      "state": "AVAILABLE",
+      "sha256": "4b8508029797ab5094a843a24f01eee018081656a700ff83435149399908f3ae",
+      "source_modified_at_utc": "2026-09-20T16:34:29.773096+00:00",
+      "record_count": 132,
+      "read_method": "utf-8 JSON",
+      "temporal_coverage": {
+        "state": "PRESENT",
+        "grain": "season",
+        "min": 2021,
+        "max": 2026
+      }
+    },
+    "soil_context": {
+      "logical_source": "_АІК_база/проміжне/soil_field.json",
+      "purpose": "laboratory/soil context cards",
+      "requirement": "OPTIONAL_DEPENDENT",
+      "state": "AVAILABLE",
+      "sha256": "0d2ca8456da044139830c3d0fa69d10e9737cab0e449e35c7fe263b2ef7d64f9",
+      "source_modified_at_utc": "2026-09-20T17:58:12.328360+00:00",
+      "record_count": 24,
+      "read_method": "utf-8 JSON",
+      "temporal_coverage": {
+        "state": "NOT_DECLARED",
+        "reason": "source exposes no usable aggregate date field"
+      }
+    },
+    "protection_events": {
+      "logical_source": "_АІК_база/проміжне/protection_events.json",
+      "purpose": "protection event journal",
+      "requirement": "OPTIONAL_DEPENDENT",
+      "state": "AVAILABLE",
+      "sha256": "f1f41e80cb3ec79cd7168bce3bea3de67aa2214fd034dcc254068ed8cee4b6c4",
+      "source_modified_at_utc": "2026-09-20T17:37:51.450133+00:00",
+      "record_count": 964,
+      "read_method": "utf-8 JSON",
+      "temporal_coverage": {
+        "state": "PRESENT",
+        "grain": "season",
+        "min": 2021,
+        "max": 2026
+      }
+    },
+    "prices": {
+      "logical_source": "_АІК_база/проміжне/prices.json",
+      "purpose": "price records; not a physical eligibility gate",
+      "requirement": "OPTIONAL_DEPENDENT",
+      "state": "AVAILABLE",
+      "sha256": "d93dd8ab0d96a8de6a426a8d0481f1af412b24cca5e133a5971be808432674d3",
+      "source_modified_at_utc": "2026-09-20T17:58:12.370536+00:00",
+      "record_count": 9,
+      "read_method": "utf-8 JSON",
+      "temporal_coverage": {
+        "state": "PRESENT",
+        "grain": "as_of_date",
+        "min": "2026-09-18",
+        "max": "2026-09-20"
+      }
+    }
+  },
+  "composition_acceptance": {
+    "source_state": "AVAILABLE",
+    "authority": "перевірки/склад_набору_даних.py --вимагати-джерело",
+    "meaning": "composition guard is separate from core factual-row truth"
+  },
+  "populations": {
+    "total_product_fields": 133,
+    "fields_with_yield_history": 132,
+    "index_type_core": 105,
+    "deep_profile": 22,
+    "strict_all_season_operations": 19,
+    "total_product_fields_rederived": 133,
+    "fields_with_yield_history_rederived": 132,
+    "deep_profile_rederived": 22,
+    "strict_all_season_operations_verification": "delegated to existing source-required dataset-composition producer; not independently redefined by Y0"
+  },
+  "yield_status": {
+    "counts": {
+      "COMPLETED": 569,
+      "DOCUMENTED_ZERO_OR_FAILURE": 0,
+      "UNFINISHED": 88,
+      "UNKNOWN": 0
+    },
+    "total_accounted_rows": 657,
+    "completed_2021_2025": 524,
+    "completed_2026": 45,
+    "unfinished_2026": 88,
+    "completed_2026_by_crop": {
+      "Горох": 4,
+      "Пшениця озима": 19,
+      "Ріпак озимий": 22
+    },
+    "unfinished_2026_by_crop": {
+      "Кукурудза на зерно": 48,
+      "Соняшник": 17,
+      "Соя": 23
+    },
+    "row_status_warnings": {
+      "current_season_null_without_final_harvest_evidence": 88,
+      "historical_completed_value_has_no_harvest_date": 1
+    }
+  },
+  "duplicates": {
+    "factual_grain": "FIELD × CROP × HARVEST SEASON",
+    "source_rows": 657,
+    "collision_grains": 0,
+    "exact_duplicate_rows": 0,
+    "potential_duplicate_rows": 0,
+    "identity_conflict_field_years": 0,
+    "resolution": "NO_SILENT_AGGREGATION"
+  },
+  "joins": {
+    "yield_to_weather": {
+      "relationship": "one_to_one",
+      "left_rows": 657,
+      "right_rows": 657,
+      "matched_left": 657,
+      "unmatched_left": 0,
+      "duplicate_right_keys": 0,
+      "row_multiplication": 0,
+      "source_role": "weather_season",
+      "source_state": "AVAILABLE",
+      "readiness": "READY"
+    },
+    "yield_to_operations": {
+      "left_grain": "FIELD × CROP × HARVEST SEASON",
+      "right_grain": "FIELD × SEASON",
+      "expected_cardinality": "zero_or_one operation summary per field-season",
+      "matched_left": 120,
+      "unmatched_left": 537,
+      "duplicate_right_keys": 0,
+      "row_multiplication": 0,
+      "quarantined_crop_identity_conflicts": 1,
+      "source_role": "operations",
+      "source_state": "AVAILABLE",
+      "readiness": "READY"
+    },
+    "yield_to_soil_context": {
+      "left_grain": "FIELD × CROP × HARVEST SEASON",
+      "right_grain": "FIELD × LAB_CARD",
+      "expected_cardinality": "zero_or_many context cards; never materialized onto factual yield grain",
+      "fields_with_context": 24,
+      "yield_rows_with_context": 122,
+      "right_fields_with_multiple_cards": 0,
+      "row_multiplication": 0,
+      "source_role": "soil_context",
+      "source_state": "AVAILABLE",
+      "readiness": "READY",
+      "soil_cards": 24,
+      "soil_source_identities": 24
+    },
+    "yield_to_protection": {
+      "left_grain": "FIELD × CROP × HARVEST SEASON",
+      "right_grain": "FIELD × CROP × SEASON × EVENT",
+      "expected_cardinality": "zero_or_many events; aggregate-only future linkage",
+      "yield_rows_with_exact_event_key": 117,
+      "right_keys_with_multiple_events": 117,
+      "row_multiplication": 0,
+      "source_role": "protection_events",
+      "source_state": "AVAILABLE",
+      "readiness": "READY"
+    }
+  },
+  "coverage": {
+    "yield_rows": 657,
+    "weather_source_state": "AVAILABLE",
+    "weather_rows": 657,
+    "operations_source_state": "AVAILABLE",
+    "operation_rows": 132,
+    "operation_source_identities": 22,
+    "soil_source_state": "AVAILABLE",
+    "soil_cards": 24,
+    "soil_source_identities": 24,
+    "deep_profile_product_fields": 22,
+    "yield_rows_with_soil_context": 122,
+    "soil_coverage_semantics": "soil cards/source identities are source-side records and are not the deep-profile product-field population",
+    "protection_source_state": "AVAILABLE",
+    "protection_rows": 964,
+    "price_source_state": "AVAILABLE",
+    "price_is_physical_eligibility_gate": false,
+    "y1_completed_physical_rows_available": 569,
+    "y1_weather_linked_completed_rows": 569,
+    "y1_trajectory_history_readiness": "NOT_EVALUATED_BY_Y0",
+    "y1_candidate_specific_requirements": "NOT_A_GLOBAL_ELIGIBILITY_GATE; inspect candidate dependencies separately",
+    "paa_local_input_eligibility": "NOT_CALCULATED; factual availability only"
+  },
+  "units_and_area": {
+    "yield_unit": "centner_per_hectare (source key: врожайність_ц_га)",
+    "yield_basis": "source does not declare moisture basis at row level; no correction applied",
+    "area_roles": {
+      "registry_area": "fields_all.json / площа_га",
+      "measured_contour_area": "not asserted by Y0",
+      "eligible_analysis_area": "not calculated by Y0"
+    }
+  },
+  "warnings": [
+    "soil cards are context measurements; Y0 does not treat later soil sampling as historical soil state",
+    "operation coverage is partial and a successful field join is not complete operation history",
+    "price records are inventoried only and do not gate physical eligibility"
+  ],
+  "privacy": {
+    "contains": "aggregate counts, source hashes and logical source names only",
+    "does_not_contain": "field IDs, geometries, raw yield/operation/lab rows or private paths"
+  }
+}

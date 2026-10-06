@@ -1,0 +1,9 @@
+{
+  "factual_grain": "FIELD × CROP × HARVEST SEASON",
+  "source_rows": 657,
+  "collision_grains": 0,
+  "exact_duplicate_rows": 0,
+  "potential_duplicate_rows": 0,
+  "identity_conflict_field_years": 0,
+  "resolution": "NO_SILENT_AGGREGATION"
+}

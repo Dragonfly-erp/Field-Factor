@@ -1,0 +1,23 @@
+{
+  "yield_rows": 657,
+  "weather_source_state": "AVAILABLE",
+  "weather_rows": 657,
+  "operations_source_state": "AVAILABLE",
+  "operation_rows": 132,
+  "operation_source_identities": 22,
+  "soil_source_state": "AVAILABLE",
+  "soil_cards": 24,
+  "soil_source_identities": 24,
+  "deep_profile_product_fields": 22,
+  "yield_rows_with_soil_context": 122,
+  "soil_coverage_semantics": "soil cards/source identities are source-side records and are not the deep-profile product-field population",
+  "protection_source_state": "AVAILABLE",
+  "protection_rows": 964,
+  "price_source_state": "AVAILABLE",
+  "price_is_physical_eligibility_gate": false,
+  "y1_completed_physical_rows_available": 569,
+  "y1_weather_linked_completed_rows": 569,
+  "y1_trajectory_history_readiness": "NOT_EVALUATED_BY_Y0",
+  "y1_candidate_specific_requirements": "NOT_A_GLOBAL_ELIGIBILITY_GATE; inspect candidate dependencies separately",
+  "paa_local_input_eligibility": "NOT_CALCULATED; factual availability only"
+}
