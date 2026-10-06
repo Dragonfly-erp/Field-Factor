@@ -1,0 +1,30 @@
+{
+  "schema": "fieldfactor.y3-owner-readable-case-pack/v1",
+  "status": "VALIDATION / EXPERIMENTAL / NOT CANONICAL / PRIVATE CASE IDENTITIES",
+  "case_pack_id": "y3-b988c8974659dc3ad460",
+  "calculated_at_utc": "2026-10-06T21:21:20.444946+00:00",
+  "git_sha": "6825bd8144625da4171dda8399f92b29e7db3e1d",
+  "input_y1_snapshot": "y1-6231d9d8c3a5d0310dc0",
+  "input_y0_snapshot": "y0-8da514d392c68dbd322a",
+  "case_types": [
+    "FAVOURABLE_RAPESEED_SEASON_UNDERPERFORMANCE",
+    "ONE_CROP_OBSERVATION",
+    "CHRONICALLY_WEAK_FIELD",
+    "COMPLETED_YIELD_WITHOUT_PRICE",
+    "UNFINISHED_SEASON",
+    "DEEP_PROFILE_FIELD",
+    "HISTORY_ONLY_FIELD"
+  ],
+  "availability": {
+    "AVAILABLE": 7
+  },
+  "boundaries": [
+    "No canonical method is selected.",
+    "No causal attribution, action, price, money or Planning output is produced.",
+    "Y4 remains the Owner decision gate."
+  ],
+  "privacy": {
+    "contains": "case-type availability and validation boundaries only",
+    "does_not_contain": "field identifiers, observed yields, target-level references, geometry, raw source rows or private paths"
+  }
+}

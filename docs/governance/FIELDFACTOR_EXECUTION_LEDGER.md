@@ -9,6 +9,8 @@ or approved amendments.
 | --- | --- | --- | --- | --- | --- | --- |
 | Y | Y0 factual data truth | MERGED | `188c22d` / `y0-8da514d392c68dbd322a` | None | None | Y1 evidence review is complete in #34 |
 | Y | Y1 candidate physical references | MERGED | PR #34 | None | Y4 only; no canonical selection here | Time-respecting Y2 validation, separately scoped |
-| PRODUCT | Screen 03 passport: population denominators | PR_READY | PR #35 / `ab6d4fe` | Independent PR review | — | Merge checkpoint, then remaining factual-profile seams |
+| Y | Y2 time-respecting candidate validation | MERGED | PR #36 | None | Y4 only; validation selects no winner | Y3 real case pack, separately scoped |
+| Y | Y3 owner-readable real case pack | IN_PROGRESS | `y3-b988c8974659dc3ad460` | None | Y4 only after a reviewable case pack; do not enter automatically | Complete private case output and bounded PR |
+| PRODUCT | Screen 03 passport: population denominators | MERGED | PR #35 | None | - | Compact passport presentation and then factual-profile seams |
 | PAA | Evidence and conditional-response directions | IN_PROGRESS | No PR yet | Select evidence-supported case | No numeric claim without supported response | Classify transferable evidence and retain direction-only results where appropriate |
 | CURRENT CYCLE | Planning Readiness handoff | NOT_STARTED | — | Depends on factual/product/evidence outputs | Stop at Planning Readiness; Planning is outside the cycle | Build only after independent inputs are reviewable |
