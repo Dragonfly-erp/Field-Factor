@@ -16,6 +16,7 @@ const validation = fs.readFileSync(
   'docs/product/FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1.md',
   'utf8',
 );
+const producer = fs.readFileSync('app/core/звіт_дані.py', 'utf8');
 
 function contains(text, message) {
   assert.ok(screen.includes(text), message || `missing: ${text}`);
@@ -26,11 +27,17 @@ contains('Це не бюджет дії і не обіцянка поверне�
 contains('Валовий ефект за reference price');
 contains('Поріг беззбиткової додаткової вартості');
 contains('conditional_delta_y_per_ha');
-contains('reference_price_source');
-contains('reference_price_date');
+contains('price_uah_t');
+contains('raw.crop');
+contains('raw.as_of_date');
+contains('raw.source');
+contains('raw.VAT_status');
+contains('raw.price_basis');
 contains('spatial_support_valid===true');
 contains('state:\'identified\'');
 contains("delta===null?'identified':'response_estimated'");
+assert.ok(!screen.includes('reference_price_source'), 'obsolete price provenance key must not calculate gross effect');
+assert.ok(!screen.includes('reference_price_date'), 'obsolete price date key must not calculate gross effect');
 
 assert.ok(!screen.includes('профіт'), 'Screen 03 must not reuse legacy profit payload as an action value');
 assert.ok(!screen.includes('Чистий ефект обраного заходу'), 'Screen 03 must not label a direction as net effect');
@@ -78,8 +85,21 @@ assert.ok(!/state\.(field|type|query|tab|factorTab|factorSeason)\s*=/.test(colla
 assert.ok(contract.includes('net_improvement = NOT CALCULATED'));
 assert.ok(contract.includes('probability_of_profitability = NOT CALCULATED'));
 assert.ok(contract.includes('MUST NOT.** Шар не імпутує техніку'));
+assert.ok(contract.includes('лише до\n> `PREPLANNING_GROSS`'), 'Amendment 1.2 must be PREPLANNING_GROSS-only');
+assert.ok(contract.includes('не послаблює `FINAL_NET_ECONOMICS`'), 'Amendment 1.2 must leave FINAL_NET intact');
+assert.ok(contract.includes('ціну кукурудзи для іншої'), 'same-crop reference-price rule must be explicit');
 assert.ok(validation.includes('PAA · Parallel Action Assessment'));
 assert.ok(validation.includes('### Y0') && validation.includes('### Y5'), 'yield stages must use Y0…Y5');
 assert.ok(!validation.includes('### V0') && !validation.includes('### V5A'), 'PAA must not be a V-stage');
+
+for (const key of ['врожайність_є', 'ґрунт', 'операційна_історія_є',
+  'операційні_блоки_всі_сезони', 'сезонів', 'сезонів_із_блоками']) {
+  assert.ok(producer.includes(`"${key}"`), `backend must emit ${key}`);
+}
+for (const key of ['поля_продукту', 'поля_з_історією_врожайності',
+  'ядро_індексу_й_типу', 'поглиблений_профіль']) {
+  assert.ok(producer.includes(`"${key}"`), `backend must emit population identity ${key}`);
+  assert.ok(screen.includes(`gate.${key}`), `frontend must consume population identity ${key}`);
+}
 
 console.log('PASS screen03 pre-planning economics and field-list guards');
