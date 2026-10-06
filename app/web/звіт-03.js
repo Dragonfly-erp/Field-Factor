@@ -4,7 +4,7 @@
 window.Фактор03 = (() => {
   const params = new URLSearchParams(location.search);
   const state = {
-    field: params.get('поле') || 'поле №124 бази', tab: 'profile',
+    field: params.get('поле') || null, tab: 'profile',
     type: 'all', query: '', soil: true, operations: true,
     reading: false, handoff: false, reserveProfileHeight: 0,
     decisionGroup: 'nutrition', decisionChild: null, fieldListCollapsed: false,
