@@ -430,7 +430,18 @@ window.Фактор03 = (() => {
     const clientCoverage = passport["\u043e\u0445\u043e\u043f\u043b\u0435\u043d\u043d\u044f"].slice(0, 4).map(item =>
       `<span>${asText(item["\u043d\u0430\u0437\u0432\u0430"])} <b>${asText(item["\u0437\u043d\u0430\u0447\u0435\u043d\u043d\u044f"])}</b></span>`
     ).join('<i aria-hidden="true">\u00b7</i>');
-    return `<section class="ff-screen-data-passport-wrap" data-screen03-passport="1"><div class="ff-screen-data-line"><strong>${asText(passport["\u043d\u0430\u0437\u0432\u0430"] || '\u0414\u0430\u043d\u0456 \u0435\u043a\u0440\u0430\u043d\u0430')}</strong><div>${clientCoverage}</div></div><details class="\u043503-panel ff-screen-data-passport"><summary><strong>\u0414\u0430\u043d\u0456 \u0439 \u0434\u043e\u043a\u0430\u0437</strong><span>\u0414\u0435\u0442\u0430\u043b\u044c\u043d\u0456\u0448\u0435 \u043f\u0440\u043e \u0434\u0436\u0435\u0440\u0435\u043b\u0430, \u043f\u043e\u043a\u0440\u0438\u0442\u0442\u044f \u0442\u0430 \u043c\u0435\u0436\u0456</span></summary><div class="ff-screen-data-details"><p>${layers}</p><ul>${coverage}</ul>${passport["\u043f\u0435\u0440\u0456\u043e\u0434"] ? `<p><strong>\u041f\u0435\u0440\u0456\u043e\u0434:</strong> ${asText(passport["\u043f\u0435\u0440\u0456\u043e\u0434"])}</p>` : ''}${passport["\u043f\u043e\u0445\u043e\u0434\u0436\u0435\u043d\u043d\u044f"] ? `<p><strong>\u041f\u043e\u0445\u043e\u0434\u0436\u0435\u043d\u043d\u044f:</strong> ${asText(passport["\u043f\u043e\u0445\u043e\u0434\u0436\u0435\u043d\u043d\u044f"])}</p>` : ''}${passport["\u043c\u0435\u0436\u0430"] ? `<p><strong>\u041c\u0435\u0436\u0430:</strong> ${asText(passport["\u043c\u0435\u0436\u0430"])}</p>` : ''}</div></details></section>`;
+    const compactValue = item => String(item?.["\u0437\u043d\u0430\u0447\u0435\u043d\u043d\u044f"] || '').match(/\d[\d\s\u00a0]*\/\s*\d+/)?.[0] || '';
+    const compactCoverage = [
+      ['\u0456\u0441\u0442\u043e\u0440\u0456\u044f \u0432\u0440\u043e\u0436\u0430\u0439\u043d\u043e\u0441\u0442\u0456', compactValue(passport["\u043e\u0445\u043e\u043f\u043b\u0435\u043d\u043d\u044f"][1])],
+      ['\u043f\u043e\u0433\u043b\u0438\u0431\u043b\u0435\u043d\u0456 \u0434\u0430\u043d\u0456', compactValue(passport["\u043e\u0445\u043e\u043f\u043b\u0435\u043d\u043d\u044f"][3])]
+    ].filter(([, value]) => value).map(([label, value]) =>
+      '<span>' + asText(label) + ' <b>' + asText(value) + '</b></span>'
+    ).join('<i aria-hidden="true">\u00b7</i>');
+    const expanded = '<div class="ff-screen-data-details"><p>' + layers + '</p><ul>' + coverage + '</ul>' +
+      (passport["\u043f\u0435\u0440\u0456\u043e\u0434"] ? '<p><strong>\u041f\u0435\u0440\u0456\u043e\u0434:</strong> ' + asText(passport["\u043f\u0435\u0440\u0456\u043e\u0434"]) + '</p>' : '') +
+      (passport["\u043f\u043e\u0445\u043e\u0434\u0436\u0435\u043d\u043d\u044f"] ? '<p><strong>\u041f\u043e\u0445\u043e\u0434\u0436\u0435\u043d\u043d\u044f:</strong> ' + asText(passport["\u043f\u043e\u0445\u043e\u0434\u0436\u0435\u043d\u043d\u044f"]) + '</p>' : '') +
+      (passport["\u043c\u0435\u0436\u0430"] ? '<p><strong>\u041c\u0435\u0436\u0430:</strong> ' + asText(passport["\u043c\u0435\u0436\u0430"]) + '</p>' : '') + '</div>';
+    return '<section class="ff-screen-data-passport-wrap" data-screen03-passport="1"><details class="\u043503-panel ff-screen-data-passport"><summary class="ff-screen-data-line"><strong>\u0414\u0430\u043d\u0456:</strong><span class="ff-screen-data-coverage">' + compactCoverage + '</span><span class="ff-screen-data-more">\u0414\u0435\u0442\u0430\u043b\u044c\u043d\u0456\u0448\u0435</span></summary>' + expanded + '</details></section>';
   }
   function render(d) {
     source=d;
