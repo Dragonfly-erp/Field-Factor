@@ -4,9 +4,9 @@
 |---|---|
 | **Статус** | **OPERATIONAL / LIVING INDEX** |
 | **Версія** | 1.4 |
-| **Дата** | **2026-10-06 · post-merge PR #30** |
-| **Поточний `origin/main`** | `3f8a2990e7cc034f7392555772d636c66c667e77` |
-| **Останнє злиття** | PR #30 · Post-merge stabilization before Y0 · MERGED; reviewed head `9f3f0a287dc93dc00da7dc5434a924440fa35869` |
+| **Дата** | **2026-10-06 · post-merge PR #32** |
+| **Поточний `origin/main`** | `ebb270219071738d07c52d62c8cbb54ec0bc892e` |
+| **Останнє злиття** | PR #32 · Preserve unique FieldFactor work before Y0 · MERGED; reviewed head `2eab5b23e6b1dea1c39baf8c9d578f6fec986ee8` |
 | **Авторитет** | **навігація.** Це карта, а не контракт |
 | **Не змінює** | нічого |
 
@@ -31,6 +31,7 @@ Decision Case, ворота P4, ролі Case і зональні ворота �
 | 1c | `product/FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1.md` | Y0–Y5 та єдине авторитетне визначення PAA |
 | 1d | `product/data/FIELDFACTOR_DATASET_COMPOSITION_MANIFEST_V1.json` | версійований безособовий знімок популяцій; звіряти через `перевірки/склад_набору_даних.py` |
 | 1e | `product/FIELDFACTOR_REPORT_TO_PLANNING_EXECUTION_AMENDMENT_V1.md` §§12–14 | чинна межа legacy/Y0–Y4/PAA і crosswalk `DEC-029` |
+| 1f | `validation/yield-reference/y0/` | Y0 factual snapshot: privacy-safe validation receipt; not a canonical reference method |
 | 2 | `product/FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1.md` | порядок робіт і ворота фаз |
 | 3 | `product/FIELDFACTOR_PRODUCT_DECISION_ARCHITECTURE_V1.md` | що будуємо на рівні продукту |
 | 4 | `product/FIELDFACTOR_DECISION_CASE_CONTRACT_V1.md` | як спостереження стає дією |
