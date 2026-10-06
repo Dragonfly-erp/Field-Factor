@@ -1,0 +1,26 @@
+{
+  "counts": {
+    "COMPLETED": 569,
+    "DOCUMENTED_ZERO_OR_FAILURE": 0,
+    "UNFINISHED": 88,
+    "UNKNOWN": 0
+  },
+  "total_accounted_rows": 657,
+  "completed_2021_2025": 524,
+  "completed_2026": 45,
+  "unfinished_2026": 88,
+  "completed_2026_by_crop": {
+    "Горох": 4,
+    "Пшениця озима": 19,
+    "Ріпак озимий": 22
+  },
+  "unfinished_2026_by_crop": {
+    "Кукурудза на зерно": 48,
+    "Соняшник": 17,
+    "Соя": 23
+  },
+  "row_status_warnings": {
+    "current_season_null_without_final_harvest_evidence": 88,
+    "historical_completed_value_has_no_harvest_date": 1
+  }
+}
