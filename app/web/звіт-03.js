@@ -7,7 +7,7 @@ window.Фактор03 = (() => {
     field: params.get('поле') || 'поле №124 бази', tab: 'profile',
     type: 'all', query: '', soil: true, operations: true,
     reading: false, handoff: false, reserveProfileHeight: 0,
-    decisionGroup: 'nutrition', decisionChild: null,
+    decisionGroup: 'nutrition', decisionChild: null, fieldListCollapsed: false,
     bound: false,
   };
   let source = null;
@@ -31,13 +31,6 @@ window.Фактор03 = (() => {
     {key:'water',label:'Водний режим',domains:['weather','technology','soil'],axes:['water'],children:['Збереження вологи','Водовідведення','Покривні культури']},
     {key:'precision',label:'Точне управління',domains:['technology','soil'],axes:['zone_uniformity'],children:['Зональний відбір проб','Диференційоване внесення','Моніторинг зон']},
   ];
-  // These are existing MODEL PLANES, not a causal allocation to an action.
-  // Shared planes may appear at more than one decision node and must never be summed.
-  const decisionPlane = {
-    hybrid:'культура_сівозміна', rotation:'культура_сівозміна',
-    nutrition:'живлення', liming:'ґрунтове_середовище',
-    water:'сезонне_вікно', sowing:'сезонне_вікно',
-  };
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const num = (v, digits=0) => Number.isFinite(Number(v)) ? Number(v).toLocaleString('uk-UA', {minimumFractionDigits:digits,maximumFractionDigits:digits}) : '—';
   const fieldWord = n => n%100>=11 && n%100<=14 ? 'полів' : n%10===1 ? 'поле' : n%10>=2 && n%10<=4 ? 'поля' : 'полів';
@@ -89,11 +82,11 @@ window.Фактор03 = (() => {
     const fields=source?.поля||[];
     const soilCount=fields.filter(f=>f.доступність_03?.ґрунт).length;
     const operationCount=fields.filter(f=>f.доступність_03?.операційні_блоки_всі_сезони).length;
-    return `<section class="е03-panel е03-matrix-panel"><div class="е03-panel-head"><div><h2>Що може обмежувати поля</h2><p>Тип поля — відправна точка. Сигнал — привід перевірити конкретне обмеження.</p></div><button class="е03-quiet" data-f03-reading="1" aria-expanded="${state.reading}">Як читати</button></div>
-      <div class="е03-tools"><div class="е03-filters"><select data-f03-type aria-label="Тип полів"><option value="all">Усі типи полів</option>${Object.entries(types).map(([k,v])=>`<option value="${k}" ${state.type===k?'selected':''}>${esc(v)}</option>`).join('')}</select><input data-f03-query aria-label="Знайти поле" placeholder="Номер або масив" value="${esc(state.query)}"></div><span>${fields.length} полів у розрахунку</span></div>
+    return `<section class="е03-panel е03-matrix-panel ${state.fieldListCollapsed?'is-collapsed':''}"><div class="е03-panel-head"><div><h2>Що може обмежувати поля</h2><p>Тип поля — відправна точка. Сигнал — привід перевірити конкретне обмеження.</p></div><div class="е03-panel-actions"><button class="е03-quiet" data-f03-list-toggle="1" aria-expanded="${!state.fieldListCollapsed}">${state.fieldListCollapsed?'Показати список полів':'Згорнути список полів'}</button><button class="е03-quiet" data-f03-reading="1" aria-expanded="${state.reading}">Як читати</button></div></div>
+      <div class="е03-list-content"><div class="е03-tools"><div class="е03-filters"><select data-f03-type aria-label="Тип полів"><option value="all">Усі типи полів</option>${Object.entries(types).map(([k,v])=>`<option value="${k}" ${state.type===k?'selected':''}>${esc(v)}</option>`).join('')}</select><input data-f03-query aria-label="Знайти поле" placeholder="Номер або масив" value="${esc(state.query)}"></div><span>${fields.length} полів у розрахунку</span></div>
       <div class="е03-data-filters" role="group" aria-label="Доступні дані для порівняння"><span>Показати поля з даними:</span><button data-f03-soil="1" aria-pressed="${state.soil}">Аналіз ґрунту <b>${soilCount}</b></button><button data-f03-operations="1" aria-pressed="${state.operations}">Практика за всі сезони <b>${operationCount}</b></button><small>Якщо ввімкнено обидва — поля з одним АБО другим джерелом, без вимоги перетину.</small></div>
       <div id="е03-rows">${rows()}</div>
-      <div class="е03-legend"><span><i class="е03-dot red"></i>Сильний сигнал</span><span><i class="е03-dot amber"></i>Перевірити практику</span><span><i class="е03-dot grey"></i>Даних бракує</span></div>
+      <div class="е03-legend"><span><i class="е03-dot red"></i>Сильний сигнал</span><span><i class="е03-dot amber"></i>Перевірити практику</span><span><i class="е03-dot grey"></i>Даних бракує</span></div></div>
       ${state.reading?`<div class="е03-reading"><div><b>Серйозність</b>Вода: шкала 1–10, вище = сприятливіше. Інші сигнали читаємо за класом та джерелом, а не складаємо в один бал.</div><div><b>Покриття</b>Фільтр практики вимагає загальне, живлення, захист і обробіток за кожен завершений сезон поля. Поопераційна повнота з датами й нормами джерелом не підтверджена.</div><div><b>Доказовість</b>Модель, правило й вимір — різні рівні. Сигнал не дорівнює причині недобору.</div></div>`:''}</section>`;
   }
 
@@ -157,21 +150,27 @@ window.Фактор03 = (() => {
   function pilotEligible(f) {
     return Boolean(f?.доступність_03?.ґрунт && Number(f.доступність_03.сезонів)>=3);
   }
-  function decisionMoney(group,f,p) {
-    if(!pilotEligible(f))return {status:'outside'};
-    const profit=p?.профіт;
-    if(!profit?.гроші_читаються)return {status:'unestablished'};
-    const plane=decisionPlane[group.key];
-    const entry=(profit.площини||[]).find(x=>x.код===plane);
-    if(!entry || !numeric(entry.грн_га))return {status:'unallocated'};
-    return {status:'model_plane',amount:Number(entry.грн_га),plane:entry.назва,
-      shared:decisionGroups.filter(x=>decisionPlane[x.key]===plane).length>1};
+  // The adapter is intentionally opt-in. Current payloads do not expose this
+  // object, so Screen 03 renders an honest direction without synthetic tonnes
+  // or money. A later backend seam may provide this exact named object.
+  function actionAssessment(group,p) {
+    const raw=(p?.передпланувальні_напрями||[]).find(x=>x?.ключ===group.key);
+    if(!raw)return {state:'identified'};
+    const delta=numeric(raw.conditional_delta_y_per_ha) && raw.delta_y_supported===true
+      ? Number(raw.conditional_delta_y_per_ha) : null;
+    const price=numeric(raw.reference_price) && raw.reference_price_source && raw.reference_price_date
+      ? Number(raw.reference_price) : null;
+    const horizon=raw.horizon || null;
+    const gross=delta!==null && price!==null ? delta*price : null;
+    const eligible=numeric(raw.eligible_area) && raw.spatial_support_valid===true
+      ? Number(raw.eligible_area) : null;
+    const fieldGross=gross!==null && eligible!==null ? gross*eligible : null;
+    const threshold=gross!==null && horizon && raw.break_even_other_changes_assumption
+      ? gross : null;
+    return {state:delta===null?'identified':'response_estimated',raw,delta,price,horizon,gross,eligible,fieldGross,threshold};
   }
-  function compactDecisionMoney(m) {
-    if(m.status==='outside')return 'Поза пілотом';
-    if(m.status==='unestablished')return 'Не встановлено';
-    if(m.status==='unallocated')return 'Без оцінки';
-    return `${num(m.amount)} ₴/га`;
+  function assessmentStateLabel(a) {
+    return a.state==='response_estimated' ? 'Відгук оцінено' : 'Напрям визначено';
   }
   function decisionHalo(group) {
     const colors={weather:'#268bc5',technology:'#dc941c',soil:'#4b963e'};
@@ -188,8 +187,8 @@ window.Фактор03 = (() => {
     const leaves=selected.children.map((_,i)=>{const y=185+i*(Math.min(5,selected.children.length)>4?65:80);return y;});
     const lines=`<path d="M ${parent[0]} ${parent[1]} L 680 325" fill="none" stroke="#86aa7b" stroke-width="2"/><line x1="680" y1="${leaves[0]}" x2="680" y2="${leaves.at(-1)}" stroke="#b9d2b3" stroke-width="2"/>`+leaves.map(y=>`<line x1="680" y1="${y}" x2="${leafX-23}" y2="${y}" stroke="#b9d2b3" stroke-width="1.5"/>`).join('');
     const svg=`<svg viewBox="0 0 880 600" role="img" aria-label="Дев’ять груп рішень навколо поля; червоні точки — відносна потреба в перевірці, вибрана група розгорнута на інструменти"><circle cx="${cx}" cy="${cy}" r="192" fill="#f7faf5"/>${rings}${spokes}${marks}${lines}</svg>`;
-    const parents=decisionGroups.map((g,i)=>{const q=point(i,r),money=decisionMoney(g,f,p),need=decisionNeed(g,p);return `<button type="button" class="е03-decision-parent" data-f03-group="${g.key}" style="left:${(q[0]/880*100).toFixed(2)}%;top:${(q[1]/600*100).toFixed(2)}%" aria-pressed="${g.key===selected.key}" aria-label="Розгорнути: ${esc(g.label)}. Потреба ${need===null?'не оцінена':num(need,1)+' з 10'}. ${money.status==='model_plane'?'Модельна площина: ':''}${esc(compactDecisionMoney(money))}. Чистий ефект заходу не оцінено"><i class="е03-decision-halo" style="${decisionHalo(g)}"></i><span>${esc(g.label)}<small>${need===null?'Потреба —':`Потреба ${num(need,1)}/10`}</small><small class="е03-decision-parent-money">${esc(compactDecisionMoney(money))}</small></span><em>+${g.children.length}</em></button>`;}).join('');
-    const satellites=selected.children.map((child,i)=>`<button type="button" class="е03-decision-leaf" data-f03-child="${esc(child)}" style="left:${(leafX/880*100).toFixed(2)}%;top:${(leaves[i]/600*100).toFixed(2)}%" aria-pressed="${state.decisionChild===child}"><i></i><span>${esc(child)}</span><small>₴ —</small></button>`).join('');
+    const parents=decisionGroups.map((g,i)=>{const q=point(i,r),assessment=actionAssessment(g,p),need=decisionNeed(g,p);return `<button type="button" class="е03-decision-parent" data-f03-group="${g.key}" style="left:${(q[0]/880*100).toFixed(2)}%;top:${(q[1]/600*100).toFixed(2)}%" aria-pressed="${g.key===selected.key}" aria-label="Розгорнути: ${esc(g.label)}. Потреба ${need===null?'не оцінена':num(need,1)+' з 10'}. ${esc(assessmentStateLabel(assessment))}"><i class="е03-decision-halo" style="${decisionHalo(g)}"></i><span>${esc(g.label)}<small>${need===null?'Потреба —':`Потреба ${num(need,1)}/10`}</small><small class="е03-decision-parent-money">${esc(assessmentStateLabel(assessment))}</small></span><em>+${g.children.length}</em></button>`;}).join('');
+    const satellites=selected.children.map((child,i)=>`<button type="button" class="е03-decision-leaf" data-f03-child="${esc(child)}" style="left:${(leafX/880*100).toFixed(2)}%;top:${(leaves[i]/600*100).toFixed(2)}%" aria-pressed="${state.decisionChild===child}"><i></i><span>${esc(child)}</span><small>перевірити</small></button>`).join('');
     return `<div class="е03-decision-graph">${svg}<div class="е03-decision-center"><strong>ІНСТРУМЕНТИ<br>ДЛЯ ПОЛЯ</strong><small>9 груп рішень<br>для перевірки</small></div>${parents}${satellites}</div>`;
   }
   function groupedMoney(f,p) {
@@ -201,23 +200,24 @@ window.Фактор03 = (() => {
     const domainClass={weather:'weather',technology:'technology',soil:'soil'};
     const domains=selected.domains.map(key=>`<span class="е03-decision-domain ${domainClass[key]}">${domainNames[key]}</span>`).join('');
     const priority=decisionGroups.map(g=>({g,need:decisionNeed(g,p)})).filter(x=>x.need!==null).sort((a,b)=>b.need-a.need).slice(0,3);
-    const money=decisionMoney(selected,f,p);
-    const pilotFields=(source?.поля||[]).filter(pilotEligible);
-    const pilot=pilotFields.length;
-    const portfolio=new Map((source?.портфель||[]).map(x=>[x.id,x]));
-    const withModelGap=pilotFields.filter(x=>numeric(portfolio.get(x.id)?.грн_га)).length;
-    const current=money.status==='model_plane'?`${num(money.amount)} грн/га`:'Не встановлено';
-    const currentNote=money.status==='model_plane'
-      ? `${money.plane}${money.shared?' · спільна площина для кількох вузлів':''}; це не доведена втрата від обраного інструмента`
-      : money.status==='outside'?'Поле поза пілотом із аналізом ґрунту й історією':
-        money.status==='unestablished'?'Інтервал польового розриву охоплює нуль; це не означає відсутності проблеми':'Немає окремої оцінки для цієї площини';
-    return `<div class="е03-decision-heading"><div><h3>Інструменти для поля</h3><p>Пілот: ${pilot} ${fieldWord(pilot)} з аналізом ґрунту й ≥3 завершеними сезонами; модельний розрив встановлено для ${withModelGap}, для ${pilot-withModelGap} — ні. Числа на вузлах — контекст модельної площини, не ефект інструмента.</p></div>${tag('Гроші за рішеннями · в роботі','rule')}</div>
-      <div class="е03-decision-layout"><section class="е03-decision-board" aria-label="Групи рішень і розгорнуті інструменти">${decisionGraph(f,p,selected)}<div class="е03-decision-legend"><span><i class="е03-dot red"></i>Відносна потреба перевірки</span><span><i class="е03-decision-legend-halo"></i>Погода · технологія · ґрунт</span><span>Гроші площини можуть повторюватись і не додаються</span><span>Порожнє коло — даних недостатньо</span></div></section>
-      <aside class="е03-decision-detail"><div class="е03-decision-detail-head"><h3>${esc(selected.label)}</h3><small>Група рішень · ${selected.children.length} інструментів</small></div><div class="е03-decision-chips">${selected.children.map(child=>`<button type="button" data-f03-child="${esc(child)}" aria-pressed="${chosen===child}">${esc(child)}</button>`).join('')}</div><p class="е03-decision-selected">${chosen?`Обраний інструмент: <strong>${esc(chosen)}</strong>`:'Оберіть інструмент для перевірки ефекту.'}</p><div class="е03-decision-domains">${domains}</div>
-      <h4>Сигнали цього поля для перевірки</h4><ul class="е03-decision-evidence">${evidence||'<li><span>Польового сигналу немає</span><small>Не прирівнюємо брак даних до низької потреби.</small></li>'}</ul>
-      <div class="е03-decision-money"><div class="loss"><span>Наявний модельний розрив площини</span><strong>${esc(current)}</strong><small>${esc(currentNote)}</small></div><div class="gain"><span>+ Чистий ефект обраного заходу</span><strong>Не розраховано</strong><small>грн/га · потрібні відгук і додаткова вартість заходу</small></div></div><p class="е03-decision-note">Число площини — не причинна втрата від конкретної сівби, добрива чи обробітку. Спільні площини повторюються біля вузлів і не додаються. Плюс не підміняємо загальним досяжним розривом поля.</p><div class="е03-decision-provenance"><strong>Підтвердження ефективності</strong><div><span>Локальні аналоги<small>очікують зіставлення</small></span><span>Зовнішні досліди<small>не зіставлено</small></span><span>Вартість заходу<small>не передано</small></span></div></div></aside></div>
+    const assessment=actionAssessment(selected,p);
+    const detail=assessment.raw||{};
+    const response=assessment.delta===null ? 'Не встановлено' : `${num(assessment.delta,2)} т/га`;
+    const gross=assessment.gross===null ? 'Не розраховано' : `${num(assessment.gross)} грн/га`;
+    const fieldGross=assessment.fieldGross===null ? '' : ` · ${num(assessment.fieldGross)} грн на ${num(assessment.eligible,1)} га`;
+    const threshold=assessment.threshold===null ? 'Не встановлено' : `${num(assessment.threshold)} грн/га`;
+    const priceNote=assessment.price===null ? 'Потрібні підтриманий ΔY і reference price з джерелом та датою.' : `Reference price: ${num(assessment.price)} грн/т · ${esc(detail.reference_price_source)} · ${esc(detail.reference_price_date)}${fieldGross}`;
+    const nextStep=detail.next_step || 'Уточнити відгук: локальне зіставлення, зовнішній доказ або обмежений дослід.';
+    const evidenceNote=detail.evidence || 'Оцінка напряму ще не має придатної кількісної моделі відгуку.';
+    const conditionNote=detail.conditions || 'Умови застосування потребують окремої перевірки в плануванні.';
+    const riskNote=detail.production_risk || 'Виробничий ризик не оцінено: брак даних не означає безпечність.';
+    return `<div class="е03-decision-heading"><div><h3>Напрями дій перед плануванням</h3><p>Умовний фізичний відгук і валовий ефект — не бюджет і не чистий прибуток. Кожен напрям перевіряється окремо; альтернативи не додаються.</p></div>${tag('Передпланувальний шар','rule')}</div>
+      <div class="е03-decision-layout"><section class="е03-decision-board" aria-label="Групи напрямів дії">${decisionGraph(f,p,selected)}<div class="е03-decision-legend"><span><i class="е03-dot red"></i>Відносна потреба перевірки</span><span><i class="е03-decision-legend-halo"></i>Погода · технологія · ґрунт</span><span>Напрями не складаються автоматично</span><span>Порожнє коло — даних недостатньо</span></div></section>
+      <aside class="е03-decision-detail"><div class="е03-decision-detail-head"><h3>${esc(selected.label)}</h3><small>${esc(assessmentStateLabel(assessment))} · ${selected.children.length} можливих інструментів</small></div><div class="е03-decision-chips">${selected.children.map(child=>`<button type="button" data-f03-child="${esc(child)}" aria-pressed="${chosen===child}">${esc(child)}</button>`).join('')}</div><p class="е03-decision-selected">${chosen?`Обраний напрям перевірки: <strong>${esc(chosen)}</strong>`:'Оберіть напрям для перевірки умов і доказу.'}</p><div class="е03-decision-domains">${domains}</div>
+      <h4>Чому напрям розглядається</h4><ul class="е03-decision-evidence">${evidence||'<li><span>Польового сигналу немає</span><small>Не прирівнюємо брак даних до низької потреби.</small></li>'}</ul>
+      <div class="е03-decision-money"><div class="loss"><span>Історичний / модельний розрив</span><strong>Не встановлено</strong><small>Еталон урожайності валідовується окремо. Це не бюджет дії і не обіцянка повернення.</small></div><div class="gain"><span>Умовний фізичний відгук</span><strong>${esc(response)}</strong><small>${esc(conditionNote)}</small></div></div><div class="е03-decision-money"><div class="gain"><span>Валовий ефект за reference price</span><strong>${esc(gross)}</strong><small>${esc(priceNote)}</small></div><div class="loss"><span>Поріг беззбиткової додаткової вартості</span><strong>${esc(threshold)}</strong><small>${assessment.threshold===null?'Не показано без підтриманого сценарію та припущення про інші економічні зміни.':'Поріг, а не фактична вартість виконання, бюджет чи рекомендація витратити суму.'}</small></div></div><p class="е03-decision-note">Чиста економіка, ймовірність прибутковості, продукти, дози, норми, строки, техніка й бюджет тут не формуються. Без авторитетних витрат господарства вони не розраховуються.</p><div class="е03-decision-provenance"><strong>Доказ і наступний крок</strong><div><span>Доказ<small>${esc(evidenceNote)}</small></span><span>Виробничий ризик<small>${esc(riskNote)}</small></span><span>Далі<small>${esc(nextStep)}</small></span></div></div></aside></div>
       <div class="е03-decision-next"><strong>Першими перевірити за наявними сигналами</strong><div>${priority.length?priority.map((x,i)=>`<button type="button" data-f03-group="${x.g.key}"><b>${i+1}</b>${esc(x.g.label)} <span>перевірити дані →</span></button>`).join(''):'Недостатньо зіставних польових сигналів для ранжування.'}</div></div>
-      <p class="е03-money-footnote">Червона точка — відносний діагностичний сигнал, не причинна гривня. Грошовий орієнтир поля й чистий ефект кожного заходу з’являться після погодження методу та перевірки витрат.</p>`;
+      <p class="е03-money-footnote">Червона точка — відносний діагностичний сигнал, не причинна гривня. Кількісний відгук і валовий ефект зʼявляються тільки з авторитетного передпланувального входу.</p>`;
   }
   function dossier() {
     const f=field(); if(!f)return `<section class="е03-panel е03-empty">Поле не знайдено в поточній базі.</section>`;
@@ -306,7 +306,7 @@ window.Фактор03 = (() => {
     const host=document.getElementById('екран');
     host.addEventListener('click',e=>{
       if(С.екран!=='03')return;
-      const b=e.target.closest('[data-f03-field],[data-f03-step],[data-f03-tab],[data-f03-group],[data-f03-child],[data-f03-soil],[data-f03-operations],[data-f03-reading],[data-f03-next]');
+      const b=e.target.closest('[data-f03-field],[data-f03-step],[data-f03-tab],[data-f03-group],[data-f03-child],[data-f03-soil],[data-f03-operations],[data-f03-reading],[data-f03-next],[data-f03-list-toggle]');
       if(!b)return;
       if(b.dataset.f03Field){selectField(b.dataset.f03Field);}
       else if(b.dataset.f03Step){stepField(Number(b.dataset.f03Step));}
@@ -316,6 +316,7 @@ window.Фактор03 = (() => {
       else if(b.dataset.f03Soil){state.soil=!state.soil;b.setAttribute('aria-pressed',String(state.soil));refreshRows(true);keepSelectionInFilter();}
       else if(b.dataset.f03Operations){state.operations=!state.operations;b.setAttribute('aria-pressed',String(state.operations));refreshRows(true);keepSelectionInFilter();}
       else if(b.dataset.f03Reading){state.reading=!state.reading;repaint();}
+      else if(b.dataset.f03ListToggle){state.fieldListCollapsed=!state.fieldListCollapsed;repaint();}
       else if(b.dataset.f03Next){if(state.tab==='profile')state.tab='money';else state.handoff=!state.handoff;repaint();}
     });
     host.addEventListener('change',e=>{if(С.екран!=='03')return;if(e.target.matches('[data-f03-type]')){state.type=e.target.value;refreshRows(true);keepSelectionInFilter();}});
