@@ -1,11 +1,57 @@
 {
-  "schema": "fieldfactor.y3-owner-readable-case-pack/v2",
+  "schema": "fieldfactor.y3-owner-readable-case-pack/v3",
   "status": "VALIDATION / EXPERIMENTAL / NOT CANONICAL / PRIVATE CASE IDENTITIES",
-  "case_pack_id": "y3-825d9aff308a783a4f6b",
-  "calculated_at_utc": "2026-10-06T21:40:02.588786+00:00",
-  "git_sha": "8e95e0653b8d8aafb523dcecf6a15326cb7f364a",
+  "case_pack_id": "y3-fb8c9ba7d9ad31c38de7",
+  "calculated_at_utc": "2026-10-06T22:47:21.341543+00:00",
+  "git_sha": "1fd2b0733ef422e5a47bfab93bd9e77935adeb3f",
+  "producer_identity": {
+    "producer_path": "перевірки/y3_owner_readable_case_pack.py",
+    "producer_sha256": "130fc32a0e9cb78aca66c425f57b19b8cf187cfd2a82c39cfe7c3ccc580bd5f0",
+    "validator_test_path": "перевірки/test_y3_owner_readable_case_pack.py",
+    "validator_test_sha256": "dd7fd4398de6543fb5505e14414baf85f06ea7bbc5ff58d6aa3dbefefd74153c",
+    "git_sha": "1fd2b0733ef422e5a47bfab93bd9e77935adeb3f"
+  },
   "input_y1_snapshot": "y1-6231d9d8c3a5d0310dc0",
   "input_y0_snapshot": "y0-8da514d392c68dbd322a",
+  "input_y1_method_version": "Y1 experimental candidates v2",
+  "y2_validation_identity": {
+    "path": "docs/validation/yield-reference/y2/Y2_VALIDATION_SUMMARY.json",
+    "summary_sha256": "1e6cbc016468cda51b05fe1563e6fa0d0dd77a54155d12d2871af709722b47f2",
+    "schema": "fieldfactor.y2-time-respecting-validation/v2",
+    "git_sha": "b3dff25c20e9cf82ef700a738d3ac013feea41d2",
+    "method_version": "Y2 time-respecting candidate validation v2",
+    "validator_sha256": "c2465dcc342f5dc48acddf57939f79817a476869d6f90cf7c3ead472976b6c30",
+    "input_y0_snapshot": "y0-8da514d392c68dbd322a",
+    "input_y1_method_version": "Y1 experimental candidates v2",
+    "role": "REVIEW_PROVENANCE_ONLY; Y2 does not select, rank or weight Y3 cases"
+  },
+  "input_identity_consistency": {
+    "state": "CONSISTENT",
+    "y0_snapshot": "y0-8da514d392c68dbd322a",
+    "y1_method_version": "Y1 experimental candidates v2",
+    "y2_summary_sha256": "1e6cbc016468cda51b05fe1563e6fa0d0dd77a54155d12d2871af709722b47f2",
+    "compared_source_roles": [
+      "approved_field_type",
+      "composition_parameter",
+      "field_registry",
+      "operations",
+      "prices",
+      "protection_events",
+      "soil_context",
+      "weather_season",
+      "yield_history"
+    ],
+    "meaning": "Y0/Y1/Y2 identities this pack names were verified against each other before the pack was built."
+  },
+  "execution_identity_inputs": [
+    "input_y0_snapshot",
+    "input_y1_method_version",
+    "input_y1_snapshot",
+    "schema",
+    "y2_summary_sha256",
+    "y2_validator_sha256",
+    "y3_producer_sha256"
+  ],
   "case_types": [
     "FAVOURABLE_RAPESEED_SEASON_UNDERPERFORMANCE",
     "ONE_CROP_OBSERVATION",
@@ -24,10 +70,12 @@
     "DEEP_PROFILE_FIELD": "AVAILABLE",
     "HISTORY_ONLY_FIELD": "AVAILABLE"
   },
+  "readiness": "Y3_REPRODUCIBLE_INPUT_READY_FOR_Y4_REVIEW",
   "boundaries": [
     "No canonical method is selected.",
     "No causal attribution, action, price, money or Planning output is produced.",
-    "Y4 remains the Owner decision gate."
+    "Y4 remains the Owner decision gate.",
+    "Y2 identity is review provenance; it does not select, rank or weight any Y3 case."
   ],
   "privacy": {
     "contains": "case-type availability and validation boundaries only",
