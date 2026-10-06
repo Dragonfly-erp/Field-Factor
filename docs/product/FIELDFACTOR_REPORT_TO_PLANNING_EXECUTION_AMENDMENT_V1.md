@@ -244,3 +244,82 @@ Assessment` з авторитетного визначення у
 
 PAA не є входом у `Y5`, не бронює історичні причинні гроші, не використовує
 історичний конверт як бюджет дії та не створює prescription або planning.
+
+## 13. Ухвалена межа поточного циклу · DEC-029
+
+`DEC-029` узгоджує цей маршрут із legacy `docs/звіт/МАРШРУТ.md` без
+скасування історичних receipts, залочених контрактів або чинного runtime.
+
+1. У `Y0–Y4` єдиним активним дослідним маршрутом перевірки **фізичного
+   еталона** є `FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1`.
+2. Незавершені legacy `GO-3` і `GO-4` не запускаються для створення або
+   розширення **нових канонічних** історичних втрат, резервів чи причинних
+   сум до Owner-рішення `Y4` і окремого GO на `Y5`.
+3. Legacy-реалізація, результати, 80 % і historical receipts лишаються
+   відтворюваними baseline/compatibility evidence. Це не є скасуванням 80 %
+   і не є тихим перемиканням runtime.
+4. Фактичні пакети A–D цього доповнення, доказова метаданість, картка поля,
+   вже реалізовані частини поточного Screen 03 та PAA не блокуються лише
+   через те, що `Y4` ще не відбувся. Їхні власні контракти, приймання і
+   межі UI лишаються обов'язковими.
+5. PAA може йти паралельно `Y1–Y3` тільки як conditional response path:
+   доказ → сценарій → умовний ΔY → ціна тієї самої культури →
+   PREPLANNING_GROSS. Він не створює історичної причинної атрибуції,
+   FINAL_NET, prescription або Planning.
+6. Дослідний код, тести та безпечні результати можуть версіонуватися лише
+   в межі окремо погодженого майбутнього пакета. Їхня наявність не робить
+   модель production-методом або канонічним правилом.
+7. Збереження унікального матеріалу і безпечний чистий execution-worktree
+   потрібні до виконання. Власне видалення branch/worktree — окремий
+   destructive GO з exact ref і не є залежністю Y0.
+
+## 14. Crosswalk чинного маршруту
+
+Таблиця є навігаційним receipt, а не новим методом і не заявою, що локальна
+робота вже merged або verified. «Receipt audit» означає: перевірити merged
+PR, guard або інший відтворюваний доказ перед зміною статусу.
+
+| Попередній deliverable | Стан на цьому маршруті | Точне місце / gate тепер |
+|---|---|---|
+| GO-0 · склад і приватність | legacy baseline | manifest + Y0 input identity; source-required guard |
+| GO-1 · normal-year / water investigation | historical evidence | зберігається для порівняння; не є новим canonical reference |
+| GO-2 · field number, 80 %, λ | legacy baseline | порівняння у Y1–Y4; доля 80 % тільки в Y4 |
+| GO-2a · audited figures | historical receipt | відтворюваний receipt, не нова формула |
+| GO-3 · synthesis / waterfall | не стартувати як canonical expansion | factual metadata/presentation окремо; canonical claim після Y4/Y5 |
+| GO-4 · forces / mechanisms | не стартувати як historical causal expansion | evidence inventory/PAA окремо; causal attribution після належного GO |
+| GO-5 · Screen 00 | historical completed receipt | не перевідкривати за старим номером |
+| GO-6 · old Screen 03 | legacy package не є current screen spec | audit поточного чотиривкладкового Screen 03; без нового екрана |
+| GO-7 · Screen 03.1 | не має current completion receipt | функціональне зіставлення за потреби й окремий UI GO |
+| GO-8 · old Factor Field | не є дозволом на другий Field Factor | один current Factor Field / Decision Case owner |
+| GO-9 · cabinet cleanup | deferred | лише exact-ref destructive GO |
+| 3A · canonical money/container | незавершено | canonical money після Y4/Y5; non-canonical carrier лише окремим scope |
+| 3B · evidence/coverage | незавершено | shared Y0/PAA evidence foundation |
+| 3C · factual cost / FINAL_NET | не є current work | Planning only; P4 receipts не послаблюються |
+| 3D · response models | незавершено | один PAA conditional-response producer, пізніше споживач Planning |
+| 3E · price/VAT semantics | незавершено | same-crop dated price для PAA; пізніше Planning |
+| Package 4 · input productization | частково покрито manifest, не завершено | Y0: source identity, isolation, normalized row status, reproducibility |
+| A · карта продукту | inventory/receipt audit | current Screen 03 functions, без resurrecting old numbering |
+| B · паспорт даних | незалежна factual work | чинний пакет B і його transparency guard |
+| C · картка поля | незалежна factual work | чинний пакет C і його data-card guard |
+| D · correct populations | частково / receipt audit | Y0 coverage, eligibility і denominator disclosure |
+| E · physical gap | не canonical | Y1–Y4 only |
+| F · explanatory evidence | частково / receipt audit | evidence foundation і Y3 cases; не причина за замовчуванням |
+| G · planning readiness | майбутній handoff | hints, limits, evidence, risk; не сам Planning |
+| H · zoning | deferred | separate Owner GO |
+| P4 | merged historical contract/receipt | зберігається; його gates не послаблюються |
+| P5A | merged historical receipt | зберігається як completed |
+| P5B | components require receipt audit | merged / local / absent / reference-dependent класифікуються окремо |
+| P6 · Screen 03.1 | не має blanket completion receipt | current function only after explicit need |
+| P7 · Field Factor | partial/receipt audit | one-owner seam review; не другий продукт |
+| P8 · Rheostats | deferred | separate action-parameterization GO |
+| P9 · Zones | deferred | separate spatial/product GO |
+| P10 · economics | split | PAA PREPLANNING_GROSS may proceed; FINAL_NET is Planning |
+| P11 · executable plan | deferred | Planning GO |
+| P12 · feedback/learning | deferred | після виконаних outcomes |
+
+Відкриті записи `STATE` — родини факторів, 28 форм виходу,
+`WORKING_UNCONFIRMED` / `NO_RULE_AUTHORITY`, C23, малі культури, походження
+типу поля, coverage by signal і legacy producer debt — не вважаються
+закритими через цю таблицю. Їхні destinations лишаються: route/receipt audit,
+Y0 coverage/provenance, evidence research або окремий Owner gate залежно від
+предмета.
