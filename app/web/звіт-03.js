@@ -4,8 +4,10 @@
 window.Фактор03 = (() => {
   const params = new URLSearchParams(location.search);
   const state = {
-    field: params.get('поле') || null, tab: 'profile',
-    type: 'all', query: '', soil: true, operations: true,
+    // Без параметра URL поле обирається з поточного зрізу в render().
+    // Жоден конкретний код поля не має бути зашитий у фронтенд.
+    field: params.get('поле') || null, tab: 'nature', factorTab: 'weather', factorSeason: null,
+    type: 'all', query: '', soil: false, operations: false,
     reading: false, handoff: false, reserveProfileHeight: 0,
     decisionGroup: 'nutrition', decisionChild: null, fieldListCollapsed: false,
     bound: false,
@@ -19,7 +21,7 @@ window.Фактор03 = (() => {
     tillage:'Обробіток', sowing:'Сівба',
   };
   // Screen 03 decision map is a catalogue, not an attribution of the field gap.
-  // A child receives money only after a field-specific net-effect calculation.
+  // A child may show only a supported conditional response and gross pre-planning value; net economics stays in planning.
   const decisionGroups = [
     {key:'hybrid',label:'Культура і гібрид',domains:['weather','technology','soil'],axes:['rotation'],children:['Відповідність культури полю','Підбір гібриду / сорту','Група стиглості']},
     {key:'sowing',label:'Сівба',domains:['weather','technology'],axes:['sowing'],children:['Строк сівби','Норма висіву','Глибина й рівномірність']},
@@ -31,22 +33,47 @@ window.Фактор03 = (() => {
     {key:'water',label:'Водний режим',domains:['weather','technology','soil'],axes:['water'],children:['Збереження вологи','Водовідведення','Покривні культури']},
     {key:'precision',label:'Точне управління',domains:['technology','soil'],axes:['zone_uniformity'],children:['Зональний відбір проб','Диференційоване внесення','Моніторинг зон']},
   ];
+  // These are existing MODEL PLANES, not a causal allocation to an action.
+  // Shared planes may appear at more than one decision node and must never be summed.
+  const decisionPlane = {
+    hybrid:'культура_сівозміна', rotation:'культура_сівозміна',
+    nutrition:'живлення', liming:'ґрунтове_середовище',
+    water:'сезонне_вікно', sowing:'сезонне_вікно',
+  };
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const num = (v, digits=0) => Number.isFinite(Number(v)) ? Number(v).toLocaleString('uk-UA', {minimumFractionDigits:digits,maximumFractionDigits:digits}) : '—';
   const fieldWord = n => n%100>=11 && n%100<=14 ? 'полів' : n%10===1 ? 'поле' : n%10>=2 && n%10<=4 ? 'поля' : 'полів';
   const numeric = v => v !== null && v !== undefined && Number.isFinite(Number(v));
   const field = () => (source?.поля || []).find(x => x.id === state.field);
   const profile = () => Ф04.профілі[state.field] || null;
-  const typeLabel = k => types[k] || 'Тип звіряється';
+  const typeLabel = k => types[k] || 'Тип ще не визначено';
   const tag = (label, cls='') => `<span class="е03-tag ${cls}">${esc(label)}</span>`;
   const mini = (title, value, foot='', cls='') => `<div class="е03-fact ${cls}"><span>${esc(title)}</span><strong>${esc(value)}</strong><small>${esc(foot)}</small></div>`;
+  const coverage = f => f?.доступність_03 || {};
+  const allFields = () => source?.поля || [];
+  // Вхід детального пілота затвердив Owner: історія врожайності,
+  // лабораторний ґрунт плюс хоча б один документований операційний запис.
+  // Це не «повний журнал».
+  function pilotEligible(f) {
+    const c=coverage(f);
+    return Boolean(c.врожайність_є && c.ґрунт && c.операційна_історія_є);
+  }
+  function pilotFields() { return (source?.поля || []).filter(pilotEligible); }
+  function historyFields() { return allFields().filter(f => coverage(f).врожайність_є); }
+  function profileLevel(f) {
+    const c=coverage(f);
+    if(pilotEligible(f)) return {key:'deep',label:'Поглиблений профіль'};
+    if(f.тип) return {key:'history',label:'Історичний профіль'};
+    if(c.врожайність_є) return {key:'partial',label:'Часткова історія'};
+    return {key:'card',label:'Картка даних'};
+  }
 
   function sortedFields() {
-    const rows=(source?.поля || []).filter(f => (state.type === 'all' || f.тип === state.type) &&
+    const rows=allFields().filter(f => (state.type === 'all' || f.тип === state.type) &&
       (!state.query || `${f.н} ${f.масив} ${f.id}`.toLocaleLowerCase('uk').includes(state.query.toLocaleLowerCase('uk'))) &&
       (!(state.soil || state.operations) ||
-        (state.soil && f.доступність_03?.ґрунт) ||
-        (state.operations && f.доступність_03?.операційні_блоки_всі_сезони)));
+        (state.soil && coverage(f).ґрунт) ||
+        (state.operations && coverage(f).операційні_блоки_всі_сезони)));
     // Порядок визначений зрізом, не вибором. Клік не пересуває рядок.
     return rows;
   }
@@ -61,11 +88,12 @@ window.Фактор03 = (() => {
     const tech=(f.напрямки || []).filter(x => ['nutrition','rotation','protection','tillage','sowing'].includes(x.ключ) &&
       (x.клас === 'діяти' || x.клас === 'планувати')).sort((a,b)=>(Number(b.довіра?.includes('виміряно'))-Number(a.довіра?.includes('виміряно'))) ||
       (Number(b.доказ||0)-Number(a.доказ||0)))[0];
-    const coverage=f.доступність_03||{};
+    const c=coverage(f);
     const soil= numeric(ph) ? `<span class="е03-signal"><i class="е03-dot ${pf?.паспорт?.кисле===true?'red':'green'}"></i>pH H₂O ${num(ph,2)}</span><small>Лабораторний вимір · клас із джерела</small>`
-      : coverage.ґрунт ? `<span class="е03-signal"><i class="е03-dot green"></i>Є аналіз ґрунту</span><small>Відкрити поле для показників</small>`
+      : c.ґрунт ? `<span class="е03-signal"><i class="е03-dot green"></i>Є аналіз ґрунту</span><small>Відкрити поле для показників</small>`
       : `<span class="е03-missing">Аналізу немає</span><small>Стан не встановлено</small>`;
-    const badges=`${coverage.ґрунт?'<em title="Є лабораторна проба ґрунту">Ґрунт</em>':''}${coverage.операційні_блоки_всі_сезони?'<em title="Основні блоки практики є в кожному завершеному сезоні; це не доказ повного поопераційного журналу">Практика</em>':''}`;
+    const level=profileLevel(f);
+    const badges=`<em class="level ${level.key}" title="${esc(level.label)}">${esc(level.label)}</em>${c.ґрунт?'<em title="Є лабораторна проба ґрунту">Ґрунт</em>':''}${c.операційна_історія_є?'<em title="Є щонайменше один документований операційний запис; це не повний журнал">Опер. історія</em>':''}${c.операційні_блоки_всі_сезони?'<em title="Основні блоки практики є в кожному завершеному сезоні; це не доказ повного поопераційного журналу">Блоки щосезону</em>':''}`;
     return `<tr data-f03-row="${esc(f.id)}" ${f.id===state.field?'aria-selected="true"':''}>
       <td><button class="е03-row" data-f03-field="${esc(f.id)}" aria-current="${f.id===state.field?'true':'false'}"><strong>${esc(f.н)} · ${num(f.га,1)} га</strong><small>${esc(typeLabel(f.тип))} · ${esc(f.масив || '')}</small><span class="е03-row-badges">${badges}</span></button></td>
       <td>${weather}</td>
@@ -74,20 +102,25 @@ window.Фактор03 = (() => {
   }
   function rows() {
     const all=sortedFields();
+    const pilot=pilotFields();
+    const history=historyFields();
     return `<div class="е03-table-scroll"><table class="е03-matrix"><thead><tr><th>Поле / тип</th><th>Погода</th><th>Технологія</th><th>Ґрунт</th><th>Далі</th></tr></thead>
       <tbody>${all.map(rowMarkup).join('') || '<tr><td colspan="5">Поля за таким відбором немає</td></tr>'}</tbody></table></div>
-      <div class="е03-table-foot"><span>Показано ${all.length} із ${(source?.поля||[]).length} полів · сигнали ≠ доведені причини</span><span>Прокручуйте список; вибір поля не змінює позицію екрана.</span></div>`;
+      <div class="е03-table-foot"><span>Показано ${all.length} із ${allFields().length} полів продукту · ${history.length} з історією · ${pilot.length} поглиблених</span><span>Сигнали ≠ доведені причини. Вибір поля не змінює позицію екрана.</span></div>`;
   }
   function matrix() {
-    const fields=source?.поля||[];
-    const soilCount=fields.filter(f=>f.доступність_03?.ґрунт).length;
-    const operationCount=fields.filter(f=>f.доступність_03?.операційні_блоки_всі_сезони).length;
+    const fields=allFields();
+    const history=historyFields();
+    const pilot=pilotFields();
+    const gate=source?.вхід_03 || {};
+    const soilCount=fields.filter(f=>coverage(f).ґрунт).length;
+    const operationCount=fields.filter(f=>coverage(f).операційні_блоки_всі_сезони).length;
     return `<section class="е03-panel е03-matrix-panel ${state.fieldListCollapsed?'is-collapsed':''}"><div class="е03-panel-head"><div><h2>Що може обмежувати поля</h2><p>Тип поля — відправна точка. Сигнал — привід перевірити конкретне обмеження.</p></div><div class="е03-panel-actions"><button class="е03-quiet" data-f03-list-toggle="1" aria-expanded="${!state.fieldListCollapsed}">${state.fieldListCollapsed?'Показати список полів':'Згорнути список полів'}</button><button class="е03-quiet" data-f03-reading="1" aria-expanded="${state.reading}">Як читати</button></div></div>
-      <div class="е03-list-content"><div class="е03-tools"><div class="е03-filters"><select data-f03-type aria-label="Тип полів"><option value="all">Усі типи полів</option>${Object.entries(types).map(([k,v])=>`<option value="${k}" ${state.type===k?'selected':''}>${esc(v)}</option>`).join('')}</select><input data-f03-query aria-label="Знайти поле" placeholder="Номер або масив" value="${esc(state.query)}"></div><span>${fields.length} полів у розрахунку</span></div>
-      <div class="е03-data-filters" role="group" aria-label="Доступні дані для порівняння"><span>Показати поля з даними:</span><button data-f03-soil="1" aria-pressed="${state.soil}">Аналіз ґрунту <b>${soilCount}</b></button><button data-f03-operations="1" aria-pressed="${state.operations}">Практика за всі сезони <b>${operationCount}</b></button><small>Якщо ввімкнено обидва — поля з одним АБО другим джерелом, без вимоги перетину.</small></div>
+      <div class="е03-list-content"><div class="е03-tools"><div class="е03-filters"><select data-f03-type aria-label="Тип полів"><option value="all">Усі типи полів</option>${Object.entries(types).map(([k,v])=>`<option value="${k}" ${state.type===k?'selected':''}>${esc(v)}</option>`).join('')}</select><input data-f03-query aria-label="Знайти поле" placeholder="Номер або масив" value="${esc(state.query)}"></div><span>${fields.length} ${fieldWord(fields.length)} у продукті · ${history.length} з історією · ${pilot.length} поглиблених</span></div>
+      <div class="е03-data-filters" role="group" aria-label="Уточнити дані в усіх полях"><span>Уточнити вибір:</span><button data-f03-soil="1" aria-pressed="${state.soil}">Лабораторний ґрунт <b>${soilCount}</b></button><button data-f03-operations="1" aria-pressed="${state.operations}">Основні блоки щосезону <b>${operationCount}</b></button><small>Усі поля лишаються видимими. Поглиблений профіль потребує історії врожайності + ґрунту + часткової операційної історії; увімкнені обидва фільтри працюють як АБО.</small></div>
       <div id="е03-rows">${rows()}</div>
-      <div class="е03-legend"><span><i class="е03-dot red"></i>Сильний сигнал</span><span><i class="е03-dot amber"></i>Перевірити практику</span><span><i class="е03-dot grey"></i>Даних бракує</span></div></div>
-      ${state.reading?`<div class="е03-reading"><div><b>Серйозність</b>Вода: шкала 1–10, вище = сприятливіше. Інші сигнали читаємо за класом та джерелом, а не складаємо в один бал.</div><div><b>Покриття</b>Фільтр практики вимагає загальне, живлення, захист і обробіток за кожен завершений сезон поля. Поопераційна повнота з датами й нормами джерелом не підтверджена.</div><div><b>Доказовість</b>Модель, правило й вимір — різні рівні. Сигнал не дорівнює причині недобору.</div></div>`:''}</section>`;
+      <div class="е03-legend"><span><i class="е03-dot red"></i>Сильний сигнал</span><span><i class="е03-dot amber"></i>Перевірити практику</span><span><i class="е03-dot grey"></i>Даних бракує</span></div>
+      ${state.reading?`<div class="е03-reading"><div><b>Три рівні</b>Усі 133 поля лишаються в продукті. Історичний профіль потребує достатньої завершеної врожайності; поглиблений — також ґрунту й практики.</div><div><b>Поглиблення</b>22 поля мають лабораторний ґрунт і хоча б один документований операційний запис. Вужчий фільтр вимагає чотири блоки в кожному завершеному сезоні; це все одно не повний журнал.</div><div><b>Доказовість</b>Модель, правило й вимір — різні рівні. Сигнал не дорівнює причині недобору.</div></div>`:''}</div></section>`;
   }
 
   function farmAxis(key, selected=null) {
@@ -120,7 +153,7 @@ window.Фактор03 = (() => {
     if(coords.length<3)return `<span>Контур не передано</span>`;
     return `<svg viewBox="0 0 100 100" role="img" aria-label="Контур поля"><polygon points="${coords.map(q=>`${num(Number(q[0])*96+2,2).replace(',','.')},${num(Number(q[1])*96+2,2).replace(',','.')}`).join(' ')}" fill="#dbe8d1" stroke="#648448" stroke-width="1.3"/></svg>`;
   }
-  function combined(f,p) {
+  function combined(f,p,focus='all') {
     const nature=(p.осі||[]).filter(x=>['water','physics','relief','acidity','limiting_elements','organic_matter'].includes(x.ключ));
     const practice=(p.осі||[]).filter(x=>['rotation','nutrition','protection','tillage','sowing'].includes(x.ключ));
     const passport=p.паспорт||{};
@@ -131,15 +164,157 @@ window.Фактор03 = (() => {
       return `<div class="е03-practice-signal"><span>${esc(axisNames[a.ключ]||a.ключ)}</span><strong>${numeric(ref.rank)?`${num(ref.rank,1)} / 10`:'—'}</strong><small>${esc(comparison)} · ${ref.count} полів</small></div>`;}).join('');
     const sources=(p.джерела||[]).filter(x=>x.є).map(x=>x.назва).join(' · ');
     return `<div class="е03-combined-intro"><strong>Це поле проти інших полів господарства</strong><span>Усі наявні завершені сезони історії · суцільна лінія — внутрішній ранг поля, пунктир — середина полів із даними для відповідної осі. Порівнянь зі світовою нормою тут немає.</span></div>
-      <div class="е03-combined"><section class="е03-combined-card"><div class="е03-subhead"><h3>Природа й стан</h3>${tag('Внутрішнє порівняння')}</div><div class="е03-combined-top"><div><h4>Природний профіль</h4><div class="е03-chart">${radar(nature,'Природний профіль')}</div></div><div><h4>Що маємо в натурі</h4><div class="е03-fact-grid compact">
+      <div class="е03-combined ${esc(focus)}"><section class="е03-combined-card nature-card"><div class="е03-subhead"><h3>Природа й стан</h3>${tag('Внутрішнє порівняння')}</div><div class="е03-combined-top"><div><h4>Природний профіль</h4><div class="е03-chart">${radar(nature,'Природний профіль')}</div></div><div><h4>Що маємо в натурі</h4><div class="е03-fact-grid compact">
       ${mini('Кислотність · pH H₂O',numeric(passport.pH)?num(passport.pH,2):'—',numeric(passport.pH)?'Лабораторний вимір':'Не виміряно',passport.кисле===true?'alert':'')}
       ${mini('Тип ґрунту',passport.тип_назва||'—',passport.тип_джерело||'Джерело не передано')}
       ${mini('Зональні дані',(p.джерела||[]).find(x=>x.ключ==='зони')?.покриття||'—','Поточний стан')}
       ${mini('Виміряні сигнали',`${num(p.покриття?.виміряно)} / ${num(p.покриття?.з)}`,'решта — модель або немає')}
       </div></div></div><div class="е03-outline">${outline(p)}<div><strong>${num(f.га,1)} га · ${esc(f.масив||'')}</strong><p>Контур поля. Ґрунтова проба описує дату відбору, не всі минулі сезони. Однорідність зон — окрема нейтральна характеристика, не вісь «краще / гірше».</p></div></div></section>
-      <section class="е03-combined-card"><div class="е03-subhead"><h3>Результат і практика</h3>${tag(`${hist.length} сезонів`)}</div><div class="е03-performance compact">${mini('Індекс урожайності',num(f.індекс,2),'та сама культура × рік')}${mini('Мінливість',`${num(f.стабільність,1)}%`,'історичний ряд')}</div><div class="е03-combined-top"><div><h4>Профіль практики</h4><div class="е03-chart">${radar(practice,'Профіль практики')}</div></div><div><h4>Чим практика різниться</h4><div class="е03-practice-list">${signals}</div></div></div><div class="е03-history-compact"><h4>Усі сезони поля в історії</h4><div class="е03-history">${bars||'<p>Завершених сезонів для порівняння немає.</p>'}</div></div></section></div>
+      <section class="е03-combined-card practice-card"><div class="е03-subhead"><h3>Результат і практика</h3>${tag(`${hist.length} сезонів`)}</div><div class="е03-performance compact">${mini('Індекс урожайності',num(f.індекс,2),'та сама культура × рік')}${mini('Мінливість',`${num(f.стабільність,1)}%`,'історичний ряд')}</div><div class="е03-combined-top"><div><h4>Профіль практики</h4><div class="е03-chart">${radar(practice,'Профіль практики')}</div></div><div><h4>Чим практика різниться</h4><div class="е03-practice-list">${signals}</div></div></div><div class="е03-history-compact"><h4>Усі сезони поля в історії</h4><div class="е03-history">${bars||'<p>Завершених сезонів для порівняння немає.</p>'}</div></div></section></div>
       <p class="е03-chart-note">Радар показує ранг наявної оцінки серед полів господарства: далі від центру — сприятливіша відносна позиція, не агрономічна норма й не доведений вплив на гроші. Практика оцінена за правилами; окремі причинні гривні тут не показуємо. Неповний 2026 не входить у історичний індекс. 2024 залишається в урожаї, але його ненадійні витрати не використовуємо для висновку про окупність.</p>
       <details class="е03-source"><summary>Походження і межі порівняння</summary><p>${esc(sources||'Джерела не передані')}. Ранг кожної осі обчислено лише серед полів цього господарства, де є відповідна оцінка; вибірка залежить від осі. Погода й рельєф можуть бути модельними, ґрунтова проба — виміром, практика — оцінкою за правилом. Жодна з них сама не доводить причину різниці врожаїв.</p></details>`;
+  }
+  function паспортДоказів(p) {
+    const coverage=p?.покриття;
+    const signals=Array.isArray(coverage?.сигнали)?coverage.сигнали:[];
+    if(!signals.length)return '';
+    const groups=[
+      {key:'result',label:'Результат',match:s=>/продуктивність|відгук на менеджмент/u.test(s)},
+      {key:'weather',label:'Погода',match:s=>/вода/u.test(s)},
+      {key:'technology',label:'Технологія',match:s=>/операбельність|сівозміна|хвороби|шкідники|бур[’ʼ']?яни|гербіцид/u.test(s)},
+      {key:'soil',label:'Ґрунт',match:()=>true},
+    ];
+    const stateLabel={виміряно:'виміряно',оцінено:'оцінено / модель',невідомо:'немає даних'};
+    const remaining=[...signals];
+    const take=match=>{
+      const found=[];
+      for(let i=remaining.length-1;i>=0;i--)if(match(String(remaining[i].signal||'')))found.unshift(...remaining.splice(i,1));
+      return found;
+    };
+    const groupRows=groups.map(g=>{
+      const items=g.key==='soil'?remaining.splice(0):take(g.match);
+      const states={виміряно:0,оцінено:0,невідомо:0};
+      items.forEach(x=>states[x.state]=(states[x.state]||0)+1);
+      return `<section class="е03-evidence-group ${g.key}"><h4>${g.label}</h4><p>${states.виміряно||0} виміряно · ${states.оцінено||0} оцінено · ${states.невідомо||0} немає</p><div>${items.map(x=>`<span class="${esc(x.state||'невідомо')}">${esc(x.signal||'сигнал не названо')}<small>${esc(stateLabel[x.state]||x.state||'стан не передано')}</small></span>`).join('')||'<em>Сигнали не передані</em>'}</div></section>`;
+    }).join('');
+    return `<details class="е03-evidence-passport"><summary><span>Паспорт доказів поля</span><b>${num(coverage?.виміряно)} виміряно · ${num(coverage?.оцінено)} оцінено · ${num(coverage?.невідомо)} немає</b></summary><p>Кожна вкладка використовує лише відповідні сигнали. Відсутній запис обмежує висновок, але не означає нульову операцію чи поганий стан.</p><div class="е03-evidence-groups">${groupRows}</div></details>`;
+  }
+  function факториДетально(f,p) {
+    const c=coverage(f);
+    const allAxes=p?.осі||[];
+    const tabs=[
+      {key:'weather',label:'Погода',desc:'сезонний контекст і вода',axes:['water'],has:true,
+        limit:'Погодний сигнал пояснює контекст року; сам по собі не доводить причину результату поля.'},
+      {key:'technology',label:'Технологія',desc:'практики й операційні записи',axes:['rotation','nutrition','protection','tillage','sowing'],has:c.операційна_історія_є,
+        limit:'Відсутній запис не означає, що операції не було; наявний запис не дорівнює повному журналу.'},
+      {key:'soil',label:'Ґрунт',desc:'виміри й ґрунтові сигнали',axes:['physics','relief','acidity','limiting_elements','organic_matter','zone_uniformity'],has:c.ґрунт,
+        limit:'Висновок про ґрунт робимо лише для виміряного поля та в межах дати й способу відбору проби.'},
+    ];
+    const active=tabs.find(t=>t.key===state.factorTab)||tabs[0];
+    const axes=allAxes.filter(a=>active.axes.includes(a.ключ));
+    const source=active.key==='weather'?'модельований сезонний контекст':active.key==='technology'
+      ?(c.операційна_історія_є?'часткова операційна історія':'операційного журналу немає')
+      :(c.ґрунт?'лабораторний протокол ґрунту':'лабораторного виміру немає');
+    const rows=axes.map(a=>{
+      const rank=farmAxis(a.ключ,a.оцінка);
+      const value=numeric(rank.rank)?`${num(rank.rank,1)} / 10`:'—';
+      const note=numeric(rank.rank)?`внутрішній ранг · ${rank.count} полів із даними`:'зіставного виміру немає';
+      return `<div class="е03-factor-row"><span>${esc(axisNames[a.ключ]||a.ключ)}</span><strong>${value}</strong><small>${esc(note)}</small></div>`;
+    }).join('');
+    const availability=active.has?'Дані наявні для цього шару':'Цього шару даних немає';
+    const missing=active.has?'Показуємо лише доступні сигнали та їхнє походження.':'Поле лишається в картці; цей висновок просто не будується.';
+    const factorScreen=С.дані?.екрани?.['погода-деталі']||{};
+    const weatherScreen=factorScreen.погода||{};
+    const seasons=(p.сезони||[]).filter(s=>s.культура).slice().sort((a,b)=>Number(b.рік)-Number(a.рік));
+    const selectedSeason=seasons.find(s=>String(s.рік)===String(state.factorSeason))||seasons[0]||{};
+    const cropName=selectedSeason.культура||'';
+    const normal=v=>String(v||'').toLocaleLowerCase('uk').replace(/[^a-zа-яіїєґ0-9]+/gu,' ').trim();
+    const crops=weatherScreen.культури||[];
+    const crop=crops.find(x=>normal(x.назва)===normal(cropName))||null;
+    // If this crop is not modelled, show a farm-wide weather context only. It
+    // is visibly marked as such and is never substituted for a field crop row.
+    const byYear={};
+    crops.forEach(x=>(x.ризики||[]).forEach(r=>{
+      const row=byYear[r.рік]||(byYear[r.рік]={рік:r.рік,опади_мм:0,дефіцит_мм:0,n:0});
+      row.опади_мм+=Number(r.опади_мм)||0; row.дефіцит_мм+=Number(r.дефіцит_мм)||0; row.n+=1;
+    }));
+    const farmRisks=Object.values(byYear).map(r=>({рік:r.рік,опади_мм:r.опади_мм/r.n,дефіцит_мм:r.дефіцит_мм/r.n}));
+    const risks=(crop?.ризики||farmRisks).filter(r=>numeric(r.опади_мм)||numeric(r.дефіцит_мм));
+    const selectedRisk=(crop?.ризики||[]).find(r=>String(r.рік)===String(selectedSeason.рік))||null;
+    const seasonLabel=selectedSeason.культура?`${selectedSeason.рік} · ${selectedSeason.культура}`:'Сезон поля не обрано';
+    const weatherSvg=()=>{
+      if(!risks.length)return '<p class="е03-factor-empty">Для культури цього поля немає погодного ряду критичних вікон.</p>';
+      const maxRain=Math.max(...risks.map(x=>Number(x.опади_мм)||0),1);
+      const maxGap=Math.max(...risks.map(x=>Math.abs(Number(x.дефіцит_мм)||0)),1);
+      const w=640,h=230,left=42,right=14,top=26,bottom=32,base=h-bottom,inner=w-left-right;
+      const step=inner/risks.length;
+      const points=risks.map((x,i)=>{
+        const x0=left+step*i+step/2;
+        const y=top+(base-top)*(1-Math.abs(Number(x.дефіцит_мм)||0)/maxGap);
+        return `${num(x0,1).replace(',','.')},${num(y,1).replace(',','.')}`;
+      }).join(' ');
+      const bars=risks.map((x,i)=>{
+        const value=Number(x.опади_мм)||0, bh=(base-top)*value/maxRain, bx=left+step*i+step*.22;
+        return `<rect class="${String(x.рік)===String(selectedSeason.рік)?'selected':''}" x="${num(bx,1).replace(',','.')}" y="${num(base-bh,1).replace(',','.')}" width="${num(step*.56,1).replace(',','.')}" height="${num(bh,1).replace(',','.')}" rx="2"/><text x="${num(left+step*i+step/2,1).replace(',','.')}" y="${h-11}" text-anchor="middle">${esc(x.рік)}</text>`;
+      }).join('');
+      return `<figure class="е03-weather-figure"><figcaption><span><i class="rain"></i>Опади у критичне вікно, мм</span><span><i class="gap"></i>Водний дисбаланс, мм</span></figcaption><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Довідковий ряд опадів та водного дисбалансу за роками"><line x1="${left}" y1="${base}" x2="${w-right}" y2="${base}"/><line x1="${left}" y1="${top}" x2="${left}" y2="${base}"/>${bars}<polyline points="${points}"/><g class="dots">${risks.map((x,i)=>{const x0=left+step*i+step/2,y=top+(base-top)*(1-Math.abs(Number(x.дефіцит_мм)||0)/maxGap);return `<circle class="${String(x.рік)===String(selectedSeason.рік)?'selected':''}" cx="${num(x0,1).replace(',','.')}" cy="${num(y,1).replace(',','.')}" r="4"/>`;}).join('')}</g></svg><p>${crop?`Модельний ряд <b>${esc(crop.назва)}</b> для господарства. Виділено ${esc(String(selectedSeason.рік||'обраний'))} рік. Кількість точок — не кількість років цієї культури на полі.`:`Модель усереднює доступні культури господарства. Вона не є погодним рядом ${esc(cropName||'цього')} поля і не використовується як доказ причини результату.`}</p></figure>`;
+    };
+    const weatherOverview=active.key==='weather'?`<section class="е03-factor-card е03-weather-card"><div class="е03-factor-card-head"><div><h4>Погодні умови обраного сезону поля</h4><p>${esc(seasonLabel)} · сезон належить історії цього поля; погода — контекст господарства, не мікроклімат.</p></div>${tag(crop?'контекст господарства':'ряд відсутній','rule')}</div>${selectedRisk?`<div class="е03-season-metrics"><div><span>Опади у критичне вікно</span><strong>${num(selectedRisk.опади_мм,1)} мм</strong></div><div><span>Водний дисбаланс</span><strong>${num(selectedRisk.дефіцит_мм,1)} мм</strong></div><div><span>Діб спеки ≥ ${num(selectedRisk.поріг_спеки_C)} °C</span><strong>${num(selectedRisk.діб_спеки)}</strong></div></div>`:`<p class="е03-factor-empty">Для ${esc(seasonLabel)} немає модельного рядка критичного вікна. Це не означає, що погодних умов не було.</p>`}<div class="е03-weather-reference"><h4>Довідковий ряд господарства для ${esc(crop?.назва||cropName||'культури')}</h4><p>${crop?`${risks.length} річних рядків моделі культури; це не історія культури вибраного поля.`:'Для культури обраного сезону окремого модельного ряду немає.'}</p>${weatherSvg()}</div></section>`:'';
+    const comparisonRows=axes.map(a=>{
+      const rank=farmAxis(a.ключ,a.бал);
+      const value=numeric(rank.rank)?Math.max(0,Math.min(10,rank.rank)):null;
+      return `<div class="е03-factor-bar"><span>${esc(axisNames[a.ключ]||a.ключ)}</span><div><i style="width:${value===null?0:value*10}%"></i></div><strong>${value===null?'—':`${num(value,1)} / 10`}</strong></div>`;
+    }).join('');
+    const comparisonTitle=active.key==='technology'?'Практика у контексті господарства':'Ґрунтові сигнали у контексті господарства';
+    const cardBody=active.key==='weather'?weatherOverview:`<section class="е03-factor-card е03-factor-compare"><div class="е03-factor-card-head"><div><h4>${comparisonTitle}</h4><p>${esc(source)}</p></div>${tag(active.has?'є дані':'шар відсутній',active.has?'ok':'rule')}</div>${comparisonRows||`<p class="е03-factor-empty">${esc(missing)}</p>`}<p class="е03-factor-compare-note">Внутрішній ранг серед полів із наявним показником. Це орієнтир для перевірки, не оцінка якості операції.</p></section>`;
+    const seasonPicker=active.key==='weather'?`<section class="е03-season-picker" aria-label="Вибір сезону поля"><div><b>Сезони цього поля</b><span>Оберіть сезон, для якого читаємо погодний контекст.</span></div><div>${seasons.map(s=>`<button type="button" data-f03-season="${esc(s.рік)}" aria-pressed="${String(s.рік)===String(selectedSeason.рік)}"><b>${esc(s.рік)}</b><small>${esc(s.культура)}</small></button>`).join('')||'<span class="е03-missing">Історія сезонів не передана</span>'}</div></section>`:'';
+    return `<div class="е03-factor-detail"><div class="е03-factor-intro"><div><h3>Фактори в деталях</h3><p>Для поля ${esc(f.н)}: від сигналу — до перевірки та межі висновку.</p></div>${tag(availability,active.has?'ok':'rule')}</div>
+      <div class="е03-factor-tabs" role="tablist" aria-label="Деталізація факторів поля">${tabs.map(t=>`<button type="button" role="tab" data-f03-factor-tab="${t.key}" aria-selected="${t.key===active.key}"><b>${esc(t.label)}</b><small>${esc(t.desc)}</small></button>`).join('')}</div>${seasonPicker}
+      <div class="е03-factor-grid"><section class="е03-factor-card е03-factor-signals"><div class="е03-factor-card-head"><div><h4>Що видно по полю</h4><p>Ключові сигнали та їхнє походження для цього поля.</p></div></div>${rows||`<p class="е03-factor-empty">${esc(missing)}</p>`}${active.key==='weather'?`<div class="е03-factor-row"><span>Історія культур саме цього поля</span><strong>${esc(seasons.map(s=>`${s.рік} · ${s.культура}`).join(' · ')||'не вказано')}</strong><small>${seasons.length?`${seasons.length} завершених сезонів у картці поля`:'історія поля не завантажена'}</small></div><div class="е03-factor-row"><span>Обраний сезон поля</span><strong>${esc(seasonLabel)}</strong><small>Лише для нього показано погодний контекст праворуч.</small></div><div class="е03-factor-row ${crop?'':'gap'}"><span>Довідковий ряд господарства</span><strong>${crop?'є':'немає'}</strong><small>${crop?`модель культури «${esc(crop.назва)}», а не перелік її років на цьому полі`:`для «${esc(cropName||'культури поля')}» ряду поки немає`}</small></div>`:''}</section>${cardBody}</div>
+      ${паспортДоказів(p)}<div class="е03-factor-limit"><b>Межа висновку</b><span>${esc(active.limit)}</span></div></div>`;
+  }
+  function compactProfile(f,p) {
+    const c=coverage(f), level=profileLevel(f);
+    const seasons=(p?.сезони||[]).filter(x=>numeric(x.індекс)).sort((a,b)=>Number(a.рік)-Number(b.рік));
+    const seasonRows=seasons.map(s=>`<div class="е03-compact-season"><b>${esc(s.рік)}</b><span>${esc(s.культура||'Культура не передана')}</span><strong>${numeric(s.ц_га)?`${num(s.ц_га,1)} ц/га`:'Урожай не передано'}</strong></div>`).join('');
+    const known=p?.покриття?.виміряно, total=p?.покриття?.з;
+    return `<div class="е03-compact-profile"><div class="е03-compact-head"><div><span>Рівень цього поля</span><h3>${esc(level.label)}</h3><p>Показуємо лише дані цього поля. Відсутній шар не замінюємо середнім по господарству й не читаємо як нуль.</p></div>${tag(level.label,level.key)}</div>
+      <div class="е03-fact-grid compact">${mini('Історія врожайності',c.врожайність_є?`${num(c.сезонів)} сезонів`:'Немає','Індекс і тип не встановлюємо без достатнього ряду')}${mini('Лабораторний ґрунт',c.ґрунт?'Є':'Немає',c.ґрунт?'Використовується лише у пов’язаних висновках':'Потрібен протокол / відбір')}${mini('Операційна історія',c.операційна_історія_є?'Є':'Немає',c.операційна_історія_є?`${num(c.сезонів_із_операційними_записами)} сезонів із записами`:'Відсутність запису ≠ нуль операцій')}${mini('Виміряні сигнали',numeric(known)&&numeric(total)?`${num(known)} / ${num(total)}`:'—',numeric(known)?'Решта — модель або невідомо':'Профіль сигналів ще не сформовано')}</div>
+      <div class="е03-compact-grid"><section><h4>Що можна прочитати зараз</h4><ul><li>${c.врожайність_є?'Наявні сезони та їхній сезонний контекст.':'Реєстр поля, площу й доступні шари даних.'}</li><li>${c.ґрунт?'Лабораторні показники — лише у межах дати й проби.':'Статус «ґрунт не виміряно», а не висновок про ґрунт.'}</li><li>${c.операційна_історія_є?'Документовані практики у наявних сезонах.':'Статус «практика не задокументована», а не оцінка технології.'}</li></ul></section><section><h4>Що поки не можна стверджувати</h4><ul><li>Повний факторний профіль поля.</li><li>Причину різниці врожаю або гривні конкретного рішення.</li><li>Висновок із відсутнього запису як із нульової операції.</li></ul></section></div>
+      <section class="е03-compact-history"><h4>Наявні завершені сезони</h4>${seasonRows||'<p>Для історичного порівняння тут недостатньо завершених сезонів. Це не означає, що поле не працювало.</p>'}</section><p class="е03-compact-note">Щоб перейти до поглибленого профілю, треба додати саме відсутній первинний шар: історію врожайності, лабораторний протокол або документовані операції.</p></div>`;
+  }
+  function fieldStatusStrip(f,p) {
+    const c=coverage(f);
+    const profileData=p||Ф04.профілі?.[f.id];
+    const ph=profileData?.паспорт?.pH;
+    const water=Array.isArray(f.о)?f.о[0]:null;
+    const waterStatus=Array.isArray(f.с)?f.с[0]:null;
+    const waterRank=farmAxis('water',water);
+    const tech=(f.напрямки||[]).filter(x=>['nutrition','rotation','protection','tillage','sowing'].includes(x.ключ) && (x.клас==='діяти'||x.клас==='планувати')).sort((a,b)=>(Number(b.довіра?.includes('виміряно'))-Number(a.довіра?.includes('виміряно'))) || (Number(b.доказ||0)-Number(a.доказ||0)))[0];
+    const result=c.врожайність_є
+      ? `${num(c.сезонів)} сезонів${numeric(f.індекс)?` · індекс ${num(f.індекс,2)}`:''}`
+      : 'Історії немає';
+    const resultNote=c.врожайність_є
+      ? (f.тип ? `${typeLabel(f.тип)} · історичний ряд` : 'Недостатньо ряду для типу')
+      : 'Індекс і тип не встановлюємо';
+    const weather=numeric(waterRank.rank)?`Вода ${num(waterRank.rank,1)} / 10`:'Не оцінено';
+    const weatherNote=numeric(waterRank.rank)?`Внутрішній ранг · ${waterRank.count} полів · ${waterStatus==='в'?'вимір':waterStatus==='м'?'модель':'правило'}`:'Немає польової осі води';
+    const technology=tech?tech.назва:(c.операційна_історія_є?'Є часткова історія':'Журналу немає');
+    const technologyNote=tech?`${tech.клас} · ${tech.довіра||'сигнал'}`:(c.операційна_історія_є?'Відсутність запису ≠ нуль операцій':'Потрібен журнал / перевірка');
+    const soil=numeric(ph)?`pH H₂O ${num(ph,2)}`:(c.ґрунт?'Є аналіз ґрунту':'Аналізу немає');
+    const soilNote=numeric(ph)?'Лабораторний вимір':(c.ґрунт?'Відкрити поле для показників':'Стан не встановлено');
+    const item=(kind,label,value,note)=>`<section class="е03-field-status ${kind}"><span>${label}</span><strong>${esc(value)}</strong><small>${esc(note)}</small></section>`;
+    return `<div class="е03-field-status-strip" aria-label="Статус даних вибраного поля">${item('result','Результат',result,resultNote)}${item('weather','Погода / вода',weather,weatherNote)}${item('technology','Технологія',technology,technologyNote)}${item('soil','Ґрунт',soil,soilNote)}</div>`;
+  }
+  function syncFieldStatusStrip() {
+    const host=document.getElementById('екран');
+    const dossier=host?.querySelector('.е03-dossier');
+    const head=dossier?.querySelector('.е03-field-head');
+    const f=field();
+    if(!dossier||!head||!f)return;
+    let strip=dossier.querySelector('.е03-field-status-strip');
+    if(!strip){strip=document.createElement('div');strip.className='е03-field-status-strip';head.insertAdjacentElement('afterend',strip);}
+    strip.outerHTML=fieldStatusStrip(f,profile());
   }
   function decisionNeed(group,p) {
     const axes=(p.осі||[]).filter(a=>group.axes.includes(a.ключ));
@@ -147,12 +322,6 @@ window.Фактор03 = (() => {
     if(!ranks.length)return null;
     return Math.max(...ranks.map(a=>10-Number(a.rank)));
   }
-  function pilotEligible(f) {
-    return Boolean(f?.доступність_03?.ґрунт && Number(f.доступність_03.сезонів)>=3);
-  }
-  // The adapter is intentionally opt-in. Current payloads do not expose this
-  // object, so Screen 03 renders an honest direction without synthetic tonnes
-  // or money. A later backend seam may provide this exact named object.
   function actionAssessment(group,p) {
     const raw=(p?.передпланувальні_напрями||[]).find(x=>x?.ключ===group.key);
     if(!raw)return {state:'identified'};
@@ -223,27 +392,39 @@ window.Фактор03 = (() => {
     const f=field(); if(!f)return `<section class="е03-panel е03-empty">Поле не знайдено в поточній базі.</section>`;
     const visible=sortedFields(), position=visible.findIndex(x=>x.id===f.id);
     const p=profile();
-    const evidence=p?.покриття ? `${num(p.покриття.виміряно)} із ${num(p.покриття.з)} сигналів виміряно` : 'Профіль завантажується';
-    const body=!p?`<div class="е03-empty">${Ф04.збій?.поле===f.id?`Не вдалося завантажити профіль: ${esc(Ф04.збій.чому)}`:'Завантажуємо виміри, історію та польову оцінку…'}</div>`
-      : state.tab==='profile'?combined(f,p):groupedMoney(f,p);
-    return `<section class="е03-panel е03-dossier" id="е03-dossier" ${state.tab==='profile'&&state.reserveProfileHeight?`style="min-height:${Math.ceil(state.reserveProfileHeight)}px"`:''}><div class="е03-field-head"><div class="е03-field-icon">⌗</div><div><h2>Поле ${esc(f.н)}</h2><div class="е03-field-sub">${num(f.га,1)} га · ${esc(f.масив||'')} ${tag(typeLabel(f.тип),f.тип==='СВ'||f.тип==='ВН'?'high':'')}</div></div><div class="е03-field-nav" aria-label="Швидке порівняння полів"><button data-f03-step="-1" ${position<=0?'disabled':''} aria-label="Попереднє поле">←</button><span>${position<0?'—':`${position+1} / ${visible.length}`}</span><button data-f03-step="1" ${position<0||position===visible.length-1?'disabled':''} aria-label="Наступне поле">→</button></div><div class="е03-evidence"><strong>${evidence}</strong><span>Модель і правила позначені окремо</span></div></div>
-      <div class="е03-tabs" role="tablist" aria-label="Два профілі поля"><button data-f03-tab="profile" role="tab" aria-selected="${state.tab==='profile'}">♧ &nbsp;Природа, стан, результат і практика</button><button data-f03-tab="money" role="tab" aria-selected="${state.tab==='money'}">◉ &nbsp;Гроші й рішення</button></div>
-      <div class="е03-tab-body" role="tabpanel">${body}${state.tab==='money'&&state.handoff?`<div class="е03-handoff"><b>Місток до наступного екрана</b><p>Для вибраного поля уточнити конкретний захід, зону його застосування, повні витрати й локальний відгук. Лише тоді порівняти чистий ефект із варіантом адаптації або зменшення інтенсивності. Екран 05 ще не реалізовано.</p></div>`:''}</div><div class="е03-bottom"><p>Таблиця → порівняння поля з господарством → перевірка рішень. Детальні інструменти й зони — наступний крок.</p><button class="е03-primary" data-f03-next="1">${state.tab==='profile'?'До грошей →':'Що потрібно для 05 →'}</button></div></section>`;
+    const deep=pilotEligible(f);
+    const evidence=deep && p?.покриття ? `${num(p.покриття.виміряно)} із ${num(p.покриття.з)} сигналів виміряно` : profileLevel(f).label;
+    const body=!p?`<div class="е03-empty">${Ф04.збій?.поле===f.id?`Не вдалося завантажити профіль: ${esc(Ф04.збій.чому)}`:'Завантажуємо доступні дані поля…'}</div>`
+      : state.tab==='nature'?combined(f,p,'nature')
+      : state.tab==='practice'?combined(f,p,'practice')
+      : state.tab==='factors'?факториДетально(f,p)
+      : groupedMoney(f,p);
+    const tabs=`<div class="е03-tabs" role="tablist" aria-label="Робочі вкладки картки поля"><button data-f03-tab="nature" role="tab" aria-selected="${state.tab==='nature'}">♧ &nbsp;Природа й стан</button><button data-f03-tab="practice" role="tab" aria-selected="${state.tab==='practice'}">▤ &nbsp;Результат і практика</button><button data-f03-tab="factors" role="tab" aria-selected="${state.tab==='factors'}">◌ &nbsp;Фактори в деталях</button><button data-f03-tab="money" role="tab" aria-selected="${state.tab==='money'}">◉ &nbsp;Гроші й рішення</button></div>`;
+    const handoff=state.tab==='money'&&state.handoff?`<div class="е03-handoff"><b>Місток до наступного екрана</b><p>Для вибраного поля уточнити конкретний захід, зону його застосування, повні витрати й локальний відгук. Лише тоді порівняти чистий ефект із варіантом адаптації або зменшення інтенсивності. Екран 05 ще не реалізовано.</p></div>`:'';
+    const nextLabel=state.tab==='nature'?'До результату й практики →':state.tab==='practice'?'До факторів →':state.tab==='factors'?'До грошей і рішень →':'Що потрібно для 05 →';
+    const bottom=`<div class="е03-bottom"><p>Поле → доступні шари → фактори й межі висновку → рішення. Планування та зонування ще не починаємо.</p><button class="е03-primary" data-f03-next="1">${nextLabel}</button></div>`;
+    return `<section class="е03-panel е03-dossier" id="е03-dossier" ${state.tab==='nature'&&state.reserveProfileHeight?`style="min-height:${Math.ceil(state.reserveProfileHeight)}px"`:''}><div class="е03-field-head"><div class="е03-field-icon">⌗</div><div><h2>Поле ${esc(f.н)}</h2><div class="е03-field-sub">${num(f.га,1)} га · ${esc(f.масив||'')} ${tag(typeLabel(f.тип),f.тип==='СВ'||f.тип==='ВН'?'high':'')}</div></div><div class="е03-field-nav" aria-label="Швидке порівняння полів"><button data-f03-step="-1" ${position<=0?'disabled':''} aria-label="Попереднє поле">←</button><span>${position<0?'—':`${position+1} / ${visible.length}`}</span><button data-f03-step="1" ${position<0||position===visible.length-1?'disabled':''} aria-label="Наступне поле">→</button></div><div class="е03-evidence"><strong>${evidence}</strong><span>${deep?'Модель і правила позначені окремо':'Глибина визначається наявними шарами'}</span></div></div>${tabs}<div class="е03-tab-body" role="tabpanel">${body}${handoff}</div>${bottom}</section>`;
   }
   function render(d) {
     source=d;
     const fieldInUrl=new URLSearchParams(location.search).get('поле');
-    if(fieldInUrl && fieldInUrl!==state.field && (d.поля||[]).some(x=>x.id===fieldInUrl)) {
-      state.field=fieldInUrl; state.tab='profile'; state.handoff=false;
+    if(fieldInUrl && fieldInUrl!==state.field && allFields().some(x=>x.id===fieldInUrl)) {
+      state.field=fieldInUrl; state.tab='nature'; state.handoff=false;
     }
-    if(!(d.поля||[]).some(x=>x.id===state.field))state.field=(d.поля||[]).slice().sort((a,b)=>(b.з_оцінкою||0)-(a.з_оцінкою||0))[0]?.id||null;
+    if(!allFields().some(x=>x.id===state.field))state.field=(pilotFields().slice().sort((a,b)=>(b.з_оцінкою||0)-(a.з_оцінкою||0))[0]||allFields()[0])?.id||null;
     const visible=sortedFields();
     if(visible.length && !visible.some(f=>f.id===state.field)){state.field=visible[0].id;remember();}
+    const gate=d.вхід_03 || {};
+    const pilotCount=Number(gate.полів ?? pilotFields().length);
+    const historyCount=Number(gate.історична_когорта ?? (d.лічба||{}).когорта ?? 0);
+    const yieldHistoryCount=historyFields().length;
+    const strictCount=Number(gate.основні_блоки_всі_сезони ?? 0);
     return {питання:'',назва:'Фактор поля',підказка:'Що обмежує поле, що можна змінити і як оцінити рішення.',
       праворуч:`<span class="е03-heading-meta">${esc(С.дані?.господарство?.назва||'Господарство')}<br><small>Усі завершені сезони історії</small></span>`,
+      паспорт_даних:{назва:'Дані екрана',шари:['реєстр усіх полів', 'історія врожайності', 'лабораторний протокол ґрунту', 'часткова операційна історія', 'погода як сезонний контекст', 'похідні осі поля зі статусами'],охоплення:[{назва:'усі поля продукту',значення:`${allFields().length} ${fieldWord(allFields().length)}`},{назва:'є історія врожайності',значення:`${yieldHistoryCount} ${fieldWord(yieldHistoryCount)}`},{назва:'ядро індексу й типу',значення:`${historyCount} ${fieldWord(historyCount)}`},{назва:'поглиблений профіль',значення:`${pilotCount} ${fieldWord(pilotCount)} · ${num(gate.га,1)} га`},{назва:'основні блоки щосезону',значення:`${strictCount} ${fieldWord(strictCount)}`}],період:'завершені історичні сезони 2021–2025; 2026 не входить у історичний індекс',походження:'профіль поля з вимірами, записами та похідними осями; кожен сигнал має власний статус',межа:'відсутній шар обмежує лише залежний від нього висновок. Поглиблений профіль потребує історії, лабораторного ґрунту й часткової операційної історії; це не повний журнал',зріз:С.дані?.зріз || null},
       без_охоплення:true,без_містка:true,
       стрічка:`<div class="е03-context"><div class="е03-context-card weather"><i>☁</i><div><b>Погода</b><p>Сезонний контекст. До умов пристосовуємось.</p></div></div><div class="е03-context-card tech"><i>⚙</i><div><b>Технологія</b><p>Сівозміна, живлення, захист, обробіток і сівба.</p></div></div><div class="е03-context-card soil"><i>♧</i><div><b>Ґрунт</b><p>Властивості поля й поточний стан ґрунту перевіряємо окремо.</p></div></div></div>`,
-      основне:`<div class="е03-body">${matrix()}${dossier()}<div class="е03-footer">03 · Фактор поля · робочі дані господарства<span>Сигнал → перевірка → сценарій, не автоматична причинність</span></div></div>`};
+      основне:`<div class="е03-body ${state.fieldListCollapsed?'is-field-list-collapsed':''}">${matrix()}${dossier()}<div class="е03-footer">03 · Фактор поля · робочі дані господарства<span>Сигнал → перевірка → сценарій, не автоматична причинність</span></div></div>`};
   }
   function repaint() {
     if(С.екран!=='03')return;
@@ -263,6 +444,14 @@ window.Фактор03 = (() => {
     target.querySelector('.е03-table-scroll').scrollTop=listTop;
     host.scrollTop=top;
   }
+  function revealSelectedInNavigator() {
+    const host=document.getElementById('екран');
+    const list=host?.querySelector('.е03-matrix-panel .е03-table-scroll');
+    const selected=list?.querySelector('tr[data-f03-row][aria-selected="true"]');
+    if(!list||!selected)return;
+    const target=selected.offsetTop-(list.clientHeight-selected.offsetHeight)/2;
+    list.scrollTop=Math.max(0,target);
+  }
   function keepSelectionInFilter() {
     const visible=sortedFields();
     if(visible.length && !visible.some(f=>f.id===state.field))selectField(visible[0].id);
@@ -272,17 +461,18 @@ window.Фактор03 = (() => {
     const host=document.getElementById('екран');
     const current=host?.querySelector('#е03-dossier');
     if(!current)return;
-    if(state.tab==='profile' && current.querySelector('.е03-combined'))
+    if(state.tab==='nature' && current.querySelector('.е03-combined'))
       state.reserveProfileHeight=Math.max(state.reserveProfileHeight,current.getBoundingClientRect().height);
     const top=host.scrollTop;
     current.outerHTML=dossier();
+    syncFieldStatusStrip();
     host.scrollTop=top;
     if(state.field && !profile() && Ф04.вантажиться!==state.field && Ф04.збій?.поле!==state.field)
       підтягнути_профіль(state.field);
   }
   function selectField(id) {
     if(state.field===id)return;
-    state.field=id;state.decisionChild=null;state.handoff=false;
+    state.field=id;state.factorSeason=null;state.decisionChild=null;state.handoff=false;
     remember();
     const host=document.getElementById('екран');
     host?.querySelectorAll('[data-f03-row]').forEach(row=>{
@@ -301,23 +491,33 @@ window.Фактор03 = (() => {
   function remember() {const p=new URLSearchParams(location.search);p.set('екран','03');if(state.field)p.set('поле',state.field);history.replaceState(null,'',`${location.pathname}?${p}`);}
   function afterRender() {
     if(state.field && !profile() && Ф04.вантажиться!==state.field && Ф04.збій?.поле!==state.field) підтягнути_профіль(state.field);
+    revealSelectedInNavigator();
+    syncFieldStatusStrip();
     if(state.bound)return;
     state.bound=true;
     const host=document.getElementById('екран');
     host.addEventListener('click',e=>{
       if(С.екран!=='03')return;
-      const b=e.target.closest('[data-f03-field],[data-f03-step],[data-f03-tab],[data-f03-group],[data-f03-child],[data-f03-soil],[data-f03-operations],[data-f03-reading],[data-f03-next],[data-f03-list-toggle]');
+      const b=e.target.closest('[data-f03-field],[data-f03-step],[data-f03-tab],[data-f03-factor-tab],[data-f03-season],[data-f03-group],[data-f03-child],[data-f03-soil],[data-f03-operations],[data-f03-reading],[data-f03-next],[data-f03-list-toggle]');
       if(!b)return;
       if(b.dataset.f03Field){selectField(b.dataset.f03Field);}
       else if(b.dataset.f03Step){stepField(Number(b.dataset.f03Step));}
-      else if(b.dataset.f03Tab){state.tab=b.dataset.f03Tab;repaint();}
+      else if(b.dataset.f03Tab){state.tab=b.dataset.f03Tab;state.handoff=false;repaint();}
+      else if(b.dataset.f03FactorTab){state.factorTab=b.dataset.f03FactorTab;refreshProfile();}
+      else if(b.dataset.f03Season){state.factorSeason=b.dataset.f03Season;refreshProfile();}
       else if(b.dataset.f03Group){state.decisionGroup=b.dataset.f03Group;state.decisionChild=null;refreshProfile();}
       else if(b.dataset.f03Child){state.decisionChild=b.dataset.f03Child;refreshProfile();}
       else if(b.dataset.f03Soil){state.soil=!state.soil;b.setAttribute('aria-pressed',String(state.soil));refreshRows(true);keepSelectionInFilter();}
       else if(b.dataset.f03Operations){state.operations=!state.operations;b.setAttribute('aria-pressed',String(state.operations));refreshRows(true);keepSelectionInFilter();}
       else if(b.dataset.f03Reading){state.reading=!state.reading;repaint();}
       else if(b.dataset.f03ListToggle){state.fieldListCollapsed=!state.fieldListCollapsed;repaint();}
-      else if(b.dataset.f03Next){if(state.tab==='profile')state.tab='money';else state.handoff=!state.handoff;repaint();}
+      else if(b.dataset.f03Next){
+        if(state.tab==='nature')state.tab='practice';
+        else if(state.tab==='practice')state.tab='factors';
+        else if(state.tab==='factors')state.tab='money';
+        else state.handoff=!state.handoff;
+        repaint();
+      }
     });
     host.addEventListener('change',e=>{if(С.екран!=='03')return;if(e.target.matches('[data-f03-type]')){state.type=e.target.value;refreshRows(true);keepSelectionInFilter();}});
     host.addEventListener('input',e=>{if(С.екран!=='03'||!e.target.matches('[data-f03-query]'))return;state.query=e.target.value;refreshRows(true);});
