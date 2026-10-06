@@ -1,0 +1,38 @@
+{
+  "internal_loo_median": {
+    "method_version": "v1",
+    "target_quantity": "same-crop completed-yield internal comparator",
+    "training_population": "completed factual yield rows only; same crop and target season where available",
+    "target_exclusion": "all rows for target field are excluded from its comparator",
+    "applicability": "crop cohorts with at least three non-target completed observations",
+    "short_history_behavior": "does not require target history; broader crop pool fallback or REFERENCE_NOT_ESTABLISHED",
+    "fallback": "same-crop broader completed pool, excluding target field",
+    "uncertainty": "cohort IQR and support count",
+    "missing_state": "REFERENCE_NOT_ESTABLISHED_INSUFFICIENT_SUPPORT",
+    "provenance": "Y0 factual completed rows; no price input"
+  },
+  "own_field_trajectory": {
+    "method_version": "v1",
+    "target_quantity": "prior own-field same-crop completed-yield trajectory",
+    "training_population": "completed rows for target field/crop from seasons strictly before target season",
+    "target_exclusion": "target yield and any later season are excluded",
+    "applicability": "field/crop histories with at least two earlier completed observations",
+    "short_history_behavior": "REFERENCE_NOT_ESTABLISHED; no artificial zero residual",
+    "fallback": "none; candidate stays unavailable rather than borrowing another estimand",
+    "uncertainty": "prior-history IQR and support count",
+    "missing_state": "REFERENCE_NOT_ESTABLISHED_SHORT_HISTORY",
+    "provenance": "Y0 factual completed rows; no price input"
+  },
+  "conditional_seasonal_upper": {
+    "method_version": "v1",
+    "target_quantity": "same-crop, actual-season internal upper comparator (empirical P90)",
+    "training_population": "weather-linked completed same-crop rows in target season where available",
+    "target_exclusion": "all rows for target field are excluded from its cohort",
+    "applicability": "weather-linked crop cohorts with at least three non-target completed observations",
+    "short_history_behavior": "does not use target history; broader weather-linked crop pool fallback or REFERENCE_NOT_ESTABLISHED",
+    "fallback": "same-crop broader completed weather-linked pool, excluding target field",
+    "uncertainty": "cohort IQR, support count and explicit weather-link dependency",
+    "missing_state": "REFERENCE_NOT_ESTABLISHED_WEATHER_OR_SUPPORT",
+    "provenance": "Y0 factual rows plus weather linkage; not a persistent physical-ceiling model"
+  }
+}

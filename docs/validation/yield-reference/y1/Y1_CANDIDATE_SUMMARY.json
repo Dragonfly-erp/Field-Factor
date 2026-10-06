@@ -1,0 +1,138 @@
+{
+  "schema": "fieldfactor.y1-candidate-references/v1",
+  "status": "VALIDATION / EXPERIMENTAL CANDIDATES / NOT CANONICAL METHOD / NO MONEY / NO RAW PRIVATE DATA",
+  "snapshot_id": "y1-5aa9b5a1f78a34e11c49",
+  "snapshot_identity_meaning": "input source hashes plus Y1 schema; code SHA and method version identify implementation revision",
+  "calculated_at_utc": "2026-10-06T18:47:36.955050+00:00",
+  "git_sha": "188c22d190fd2dc0eeb15a8a10539b66f5e5be9f",
+  "method_version": "Y1 experimental candidates v1",
+  "input_y0_snapshot": "y0-8da514d392c68dbd322a",
+  "factual_grain": "FIELD × CROP × HARVEST SEASON",
+  "completed_physical_targets": 569,
+  "weather_linked_completed_targets": 569,
+  "source_states": {
+    "field_registry": {
+      "state": "AVAILABLE",
+      "sha256": "f4286aa0c560e169421d4d73029cc2c40b24bcbc541154143e8bdcfcda70defb"
+    },
+    "yield_history": {
+      "state": "AVAILABLE",
+      "sha256": "71b168ccfe9699ad5edd250c87a1a26a81923bd243b80e40426524fa01ce1fd7"
+    },
+    "composition_parameter": {
+      "state": "AVAILABLE",
+      "sha256": "18f1b4f0efe24e72f2c047870f504fe6847553682454bbd33f0338a8f6770f6b"
+    },
+    "weather_season": {
+      "state": "AVAILABLE",
+      "sha256": "560ebc6f0b486e7c2d27c98fce05186500d5f97f8504446cc09a8c63a411bc77"
+    },
+    "operations": {
+      "state": "AVAILABLE",
+      "sha256": "4b8508029797ab5094a843a24f01eee018081656a700ff83435149399908f3ae"
+    },
+    "soil_context": {
+      "state": "AVAILABLE",
+      "sha256": "0d2ca8456da044139830c3d0fa69d10e9737cab0e449e35c7fe263b2ef7d64f9"
+    },
+    "protection_events": {
+      "state": "AVAILABLE",
+      "sha256": "f1f41e80cb3ec79cd7168bce3bea3de67aa2214fd034dcc254068ed8cee4b6c4"
+    },
+    "prices": {
+      "state": "AVAILABLE",
+      "sha256": "d93dd8ab0d96a8de6a426a8d0481f1af412b24cca5e133a5971be808432674d3"
+    }
+  },
+  "price_is_input": false,
+  "legacy_comparators": {
+    "legacy_80_percent": "comparison baseline only",
+    "p90": "comparison baseline/candidate statistic only"
+  },
+  "methods": {
+    "internal_loo_median": {
+      "specification": {
+        "method_version": "v1",
+        "target_quantity": "same-crop completed-yield internal comparator",
+        "training_population": "completed factual yield rows only; same crop and target season where available",
+        "target_exclusion": "all rows for target field are excluded from its comparator",
+        "applicability": "crop cohorts with at least three non-target completed observations",
+        "short_history_behavior": "does not require target history; broader crop pool fallback or REFERENCE_NOT_ESTABLISHED",
+        "fallback": "same-crop broader completed pool, excluding target field",
+        "uncertainty": "cohort IQR and support count",
+        "missing_state": "REFERENCE_NOT_ESTABLISHED_INSUFFICIENT_SUPPORT",
+        "provenance": "Y0 factual completed rows; no price input"
+      },
+      "targets": 569,
+      "reference_established": 569,
+      "missing_states": {},
+      "fallbacks": {
+        "TARGET_SEASON_CROP_COHORT": 569
+      },
+      "support": {
+        "min": 3,
+        "max": 55
+      }
+    },
+    "own_field_trajectory": {
+      "specification": {
+        "method_version": "v1",
+        "target_quantity": "prior own-field same-crop completed-yield trajectory",
+        "training_population": "completed rows for target field/crop from seasons strictly before target season",
+        "target_exclusion": "target yield and any later season are excluded",
+        "applicability": "field/crop histories with at least two earlier completed observations",
+        "short_history_behavior": "REFERENCE_NOT_ESTABLISHED; no artificial zero residual",
+        "fallback": "none; candidate stays unavailable rather than borrowing another estimand",
+        "uncertainty": "prior-history IQR and support count",
+        "missing_state": "REFERENCE_NOT_ESTABLISHED_SHORT_HISTORY",
+        "provenance": "Y0 factual completed rows; no price input"
+      },
+      "targets": 569,
+      "reference_established": 107,
+      "missing_states": {
+        "REFERENCE_NOT_ESTABLISHED_SHORT_HISTORY": 462
+      },
+      "fallbacks": {
+        "NONE": 462,
+        "PRIOR_OWN_FIELD_HISTORY": 107
+      },
+      "support": {
+        "min": 0,
+        "max": 4
+      }
+    },
+    "conditional_seasonal_upper": {
+      "specification": {
+        "method_version": "v1",
+        "target_quantity": "same-crop, actual-season internal upper comparator (empirical P90)",
+        "training_population": "weather-linked completed same-crop rows in target season where available",
+        "target_exclusion": "all rows for target field are excluded from its cohort",
+        "applicability": "weather-linked crop cohorts with at least three non-target completed observations",
+        "short_history_behavior": "does not use target history; broader weather-linked crop pool fallback or REFERENCE_NOT_ESTABLISHED",
+        "fallback": "same-crop broader completed weather-linked pool, excluding target field",
+        "uncertainty": "cohort IQR, support count and explicit weather-link dependency",
+        "missing_state": "REFERENCE_NOT_ESTABLISHED_WEATHER_OR_SUPPORT",
+        "provenance": "Y0 factual rows plus weather linkage; not a persistent physical-ceiling model"
+      },
+      "targets": 569,
+      "reference_established": 569,
+      "missing_states": {},
+      "fallbacks": {
+        "TARGET_SEASON_WEATHER_LINKED_CROP_COHORT": 569
+      },
+      "support": {
+        "min": 3,
+        "max": 55
+      }
+    }
+  },
+  "warnings": [
+    "These experimental references do not establish factual counterfactual yield or causal loss.",
+    "Conditional seasonal upper candidate is weather-link dependent and is not a persistent physical-ceiling model.",
+    "No candidate has been selected as canonical; Y4 is the Owner decision gate."
+  ],
+  "privacy": {
+    "contains": "aggregate candidate counts, source hashes and method specifications only",
+    "does_not_contain": "field IDs, raw yields, geometries, operation rows, private paths or target-level candidates"
+  }
+}
