@@ -35,6 +35,8 @@ assert.ok(!screen.includes('Чистий ефект обраного заход�
 assert.ok(!screen.includes('Вартість заходу'), 'Screen 03 must not imply an actual farm execution cost');
 assert.ok(!screen.includes('Очікуваний чистий прибуток'), 'Screen 03 must not render net profit');
 
+assert.ok(!/ZH_\d+_\d+/.test(screen), 'Screen 03 must not ship a hard-coded farm field code');
+
 contains('fieldListCollapsed: false');
 contains('data-f03-list-toggle');
 contains('state.fieldListCollapsed=!state.fieldListCollapsed;repaint();');
