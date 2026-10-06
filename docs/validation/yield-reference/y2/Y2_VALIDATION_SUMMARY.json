@@ -1,0 +1,2341 @@
+{
+  "schema": "fieldfactor.y2-time-respecting-validation/v2",
+  "status": "VALIDATION / EXPERIMENTAL / NOT CANONICAL / NO MONEY",
+  "calculated_at_utc": "2026-10-06T20:30:29.361253+00:00",
+  "git_sha": "b3dff25c20e9cf82ef700a738d3ac013feea41d2",
+  "method_version": "Y2 time-respecting candidate validation v2",
+  "validator_sha256": "c2465dcc342f5dc48acddf57939f79817a476869d6f90cf7c3ead472976b6c30",
+  "input_y0_snapshot": "y0-8da514d392c68dbd322a",
+  "input_y1_method_version": "Y1 experimental candidates v2",
+  "source_states": {
+    "field_registry": {
+      "state": "AVAILABLE",
+      "sha256": "f4286aa0c560e169421d4d73029cc2c40b24bcbc541154143e8bdcfcda70defb"
+    },
+    "yield_history": {
+      "state": "AVAILABLE",
+      "sha256": "71b168ccfe9699ad5edd250c87a1a26a81923bd243b80e40426524fa01ce1fd7"
+    },
+    "composition_parameter": {
+      "state": "AVAILABLE",
+      "sha256": "18f1b4f0efe24e72f2c047870f504fe6847553682454bbd33f0338a8f6770f6b"
+    },
+    "weather_season": {
+      "state": "AVAILABLE",
+      "sha256": "560ebc6f0b486e7c2d27c98fce05186500d5f97f8504446cc09a8c63a411bc77"
+    },
+    "operations": {
+      "state": "AVAILABLE",
+      "sha256": "4b8508029797ab5094a843a24f01eee018081656a700ff83435149399908f3ae"
+    },
+    "soil_context": {
+      "state": "AVAILABLE",
+      "sha256": "0d2ca8456da044139830c3d0fa69d10e9737cab0e449e35c7fe263b2ef7d64f9"
+    },
+    "protection_events": {
+      "state": "AVAILABLE",
+      "sha256": "f1f41e80cb3ec79cd7168bce3bea3de67aa2214fd034dcc254068ed8cee4b6c4"
+    },
+    "prices": {
+      "state": "AVAILABLE",
+      "sha256": "d93dd8ab0d96a8de6a426a8d0481f1af412b24cca5e133a5971be808432674d3"
+    },
+    "approved_field_type": {
+      "state": "UNMAPPED_TO_Y0_FIELD_IDS",
+      "logical_source": "_АІК_звіт/pipeline/out/screen_02.json",
+      "sha256": "d22659b405a123e44f0932fa065e460fdc3aebb18d0fe460030f03d1aa729624",
+      "approved_identity": "Screen 02 current field-type band",
+      "typed_fields": 89,
+      "reason": "no approved direct identity join; use broader-crop fallback"
+    }
+  },
+  "physical_units": "t/ha only; no money or price inputs",
+  "spatial_group_source": {
+    "state": "AVAILABLE",
+    "grouping": "existing registry field massif",
+    "groups_with_completed_rows": 24,
+    "contains_group_labels": false
+  },
+  "folds": [
+    {
+      "split_id": "train_2021_2023_test_2024",
+      "training_seasons_through": 2023,
+      "test_season": 2024,
+      "random_shuffle_used": false,
+      "target_count": 97,
+      "methods": {
+        "empirical_same_season_crop_median": {
+          "targets": 97,
+          "reference_established": 0,
+          "reference_not_established": 97,
+          "reference_vs_observed_mae_t_ha": null,
+          "reference_vs_observed_bias_t_ha": null,
+          "upper_reference_calibration_proxy": {
+            "observed_at_or_below_reference": 0,
+            "observed_above_reference": 0,
+            "share_observed_at_or_below_reference": null,
+            "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+          },
+          "uncertainty_iqr_proxy": {
+            "applicable_targets": 0,
+            "observed_within_reference_plus_minus_iqr": 0,
+            "coverage_share": null,
+            "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+          },
+          "underperformance_signal_proxy": {
+            "observed_below_reference": 0,
+            "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+            "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+          },
+          "chronic_low_field_proxy": {
+            "established_targets": 0,
+            "mean_reference_minus_observed_t_ha": null,
+            "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+          },
+          "fallback_distribution": {},
+          "direct_path_blockers": {},
+          "weather_complete_test_targets": 97,
+          "path_stratified": {
+            "paths": {
+              "REFERENCE_NOT_ESTABLISHED": {
+                "targets": 97,
+                "reference_established": 0,
+                "reference_not_established": 97,
+                "reference_vs_observed_mae_t_ha": null,
+                "reference_vs_observed_bias_t_ha": null,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 0,
+                  "observed_above_reference": 0,
+                  "share_observed_at_or_below_reference": null,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 0,
+                  "observed_within_reference_plus_minus_iqr": 0,
+                  "coverage_share": null,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 0,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {},
+                "direct_path_blockers": {},
+                "weather_complete_test_targets": 97
+              }
+            },
+            "path_target_count": 97,
+            "path_counts_sum_to_targets": true,
+            "meaning": "Performance is shown by actual candidate path; direct and fallback paths are not pooled into a hidden metric."
+          }
+        },
+        "type_crop_loo_analogue": {
+          "targets": 97,
+          "reference_established": 97,
+          "reference_not_established": 0,
+          "reference_vs_observed_mae_t_ha": 0.9265979381443298,
+          "reference_vs_observed_bias_t_ha": 0.6160824742268041,
+          "upper_reference_calibration_proxy": {
+            "observed_at_or_below_reference": 68,
+            "observed_above_reference": 29,
+            "share_observed_at_or_below_reference": 0.7010309278350515,
+            "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+          },
+          "uncertainty_iqr_proxy": {
+            "applicable_targets": 97,
+            "observed_within_reference_plus_minus_iqr": 78,
+            "coverage_share": 0.8041237113402062,
+            "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+          },
+          "underperformance_signal_proxy": {
+            "observed_below_reference": 68,
+            "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+            "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+          },
+          "chronic_low_field_proxy": {
+            "established_targets": 0,
+            "mean_reference_minus_observed_t_ha": null,
+            "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+          },
+          "fallback_distribution": {
+            "BROADER_CROP_POOL": 97
+          },
+          "direct_path_blockers": {
+            "TYPE_IDENTITY_JOIN_UNAVAILABLE": 97
+          },
+          "weather_complete_test_targets": 97,
+          "path_stratified": {
+            "paths": {
+              "BROADER_CROP_POOL": {
+                "targets": 97,
+                "reference_established": 97,
+                "reference_not_established": 0,
+                "reference_vs_observed_mae_t_ha": 0.9265979381443298,
+                "reference_vs_observed_bias_t_ha": 0.6160824742268041,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 68,
+                  "observed_above_reference": 29,
+                  "share_observed_at_or_below_reference": 0.7010309278350515,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 97,
+                  "observed_within_reference_plus_minus_iqr": 78,
+                  "coverage_share": 0.8041237113402062,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 68,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {
+                  "BROADER_CROP_POOL": 97
+                },
+                "direct_path_blockers": {
+                  "TYPE_IDENTITY_JOIN_UNAVAILABLE": 97
+                },
+                "weather_complete_test_targets": 97
+              }
+            },
+            "path_target_count": 97,
+            "path_counts_sum_to_targets": true,
+            "meaning": "Performance is shown by actual candidate path; direct and fallback paths are not pooled into a hidden metric."
+          }
+        },
+        "raw_own_field_trajectory": {
+          "targets": 97,
+          "reference_established": 20,
+          "reference_not_established": 77,
+          "reference_vs_observed_mae_t_ha": 0.7092499999999999,
+          "reference_vs_observed_bias_t_ha": 0.53125,
+          "upper_reference_calibration_proxy": {
+            "observed_at_or_below_reference": 15,
+            "observed_above_reference": 5,
+            "share_observed_at_or_below_reference": 0.75,
+            "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+          },
+          "uncertainty_iqr_proxy": {
+            "applicable_targets": 20,
+            "observed_within_reference_plus_minus_iqr": 20,
+            "coverage_share": 1.0,
+            "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+          },
+          "underperformance_signal_proxy": {
+            "observed_below_reference": 15,
+            "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+            "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+          },
+          "chronic_low_field_proxy": {
+            "established_targets": 0,
+            "mean_reference_minus_observed_t_ha": null,
+            "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+          },
+          "fallback_distribution": {
+            "RAW_PRIOR_HISTORY": 20
+          },
+          "direct_path_blockers": {},
+          "weather_complete_test_targets": 97,
+          "path_stratified": {
+            "paths": {
+              "RAW_PRIOR_HISTORY": {
+                "targets": 20,
+                "reference_established": 20,
+                "reference_not_established": 0,
+                "reference_vs_observed_mae_t_ha": 0.7092499999999999,
+                "reference_vs_observed_bias_t_ha": 0.53125,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 15,
+                  "observed_above_reference": 5,
+                  "share_observed_at_or_below_reference": 0.75,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 20,
+                  "observed_within_reference_plus_minus_iqr": 20,
+                  "coverage_share": 1.0,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 15,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {
+                  "RAW_PRIOR_HISTORY": 20
+                },
+                "direct_path_blockers": {},
+                "weather_complete_test_targets": 20
+              },
+              "REFERENCE_NOT_ESTABLISHED": {
+                "targets": 77,
+                "reference_established": 0,
+                "reference_not_established": 77,
+                "reference_vs_observed_mae_t_ha": null,
+                "reference_vs_observed_bias_t_ha": null,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 0,
+                  "observed_above_reference": 0,
+                  "share_observed_at_or_below_reference": null,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 0,
+                  "observed_within_reference_plus_minus_iqr": 0,
+                  "coverage_share": null,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 0,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {},
+                "direct_path_blockers": {},
+                "weather_complete_test_targets": 77
+              }
+            },
+            "path_target_count": 97,
+            "path_counts_sum_to_targets": true,
+            "meaning": "Performance is shown by actual candidate path; direct and fallback paths are not pooled into a hidden metric."
+          }
+        },
+        "partial_pooled_own_field_trajectory": {
+          "targets": 97,
+          "reference_established": 97,
+          "reference_not_established": 0,
+          "reference_vs_observed_mae_t_ha": 0.8582731958762886,
+          "reference_vs_observed_bias_t_ha": 0.6663350515463917,
+          "upper_reference_calibration_proxy": {
+            "observed_at_or_below_reference": 73,
+            "observed_above_reference": 24,
+            "share_observed_at_or_below_reference": 0.7525773195876289,
+            "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+          },
+          "uncertainty_iqr_proxy": {
+            "applicable_targets": 97,
+            "observed_within_reference_plus_minus_iqr": 78,
+            "coverage_share": 0.8041237113402062,
+            "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+          },
+          "underperformance_signal_proxy": {
+            "observed_below_reference": 73,
+            "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+            "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+          },
+          "chronic_low_field_proxy": {
+            "established_targets": 0,
+            "mean_reference_minus_observed_t_ha": null,
+            "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+          },
+          "fallback_distribution": {
+            "PARTIAL_POOLING": 61,
+            "PRIOR_INTERNAL_ANALOGUE": 36
+          },
+          "direct_path_blockers": {
+            "NO_OWN_HISTORY": 36
+          },
+          "weather_complete_test_targets": 97,
+          "path_stratified": {
+            "paths": {
+              "PARTIAL_POOLING": {
+                "targets": 61,
+                "reference_established": 61,
+                "reference_not_established": 0,
+                "reference_vs_observed_mae_t_ha": 0.7111885245901638,
+                "reference_vs_observed_bias_t_ha": 0.4748278688524589,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 46,
+                  "observed_above_reference": 15,
+                  "share_observed_at_or_below_reference": 0.7540983606557377,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 61,
+                  "observed_within_reference_plus_minus_iqr": 55,
+                  "coverage_share": 0.9016393442622951,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 46,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {
+                  "PARTIAL_POOLING": 61
+                },
+                "direct_path_blockers": {},
+                "weather_complete_test_targets": 61
+              },
+              "PRIOR_INTERNAL_ANALOGUE": {
+                "targets": 36,
+                "reference_established": 36,
+                "reference_not_established": 0,
+                "reference_vs_observed_mae_t_ha": 1.1075,
+                "reference_vs_observed_bias_t_ha": 0.9908333333333333,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 27,
+                  "observed_above_reference": 9,
+                  "share_observed_at_or_below_reference": 0.75,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 36,
+                  "observed_within_reference_plus_minus_iqr": 23,
+                  "coverage_share": 0.6388888888888888,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 27,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {
+                  "PRIOR_INTERNAL_ANALOGUE": 36
+                },
+                "direct_path_blockers": {
+                  "NO_OWN_HISTORY": 36
+                },
+                "weather_complete_test_targets": 36
+              }
+            },
+            "path_target_count": 97,
+            "path_counts_sum_to_targets": true,
+            "meaning": "Performance is shown by actual candidate path; direct and fallback paths are not pooled into a hidden metric."
+          }
+        },
+        "empirical_same_season_crop_p90": {
+          "targets": 97,
+          "reference_established": 0,
+          "reference_not_established": 97,
+          "reference_vs_observed_mae_t_ha": null,
+          "reference_vs_observed_bias_t_ha": null,
+          "upper_reference_calibration_proxy": {
+            "observed_at_or_below_reference": 0,
+            "observed_above_reference": 0,
+            "share_observed_at_or_below_reference": null,
+            "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+          },
+          "uncertainty_iqr_proxy": {
+            "applicable_targets": 0,
+            "observed_within_reference_plus_minus_iqr": 0,
+            "coverage_share": null,
+            "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+          },
+          "underperformance_signal_proxy": {
+            "observed_below_reference": 0,
+            "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+            "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+          },
+          "chronic_low_field_proxy": {
+            "established_targets": 0,
+            "mean_reference_minus_observed_t_ha": null,
+            "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+          },
+          "fallback_distribution": {},
+          "direct_path_blockers": {},
+          "weather_complete_test_targets": 97,
+          "path_stratified": {
+            "paths": {
+              "REFERENCE_NOT_ESTABLISHED": {
+                "targets": 97,
+                "reference_established": 0,
+                "reference_not_established": 97,
+                "reference_vs_observed_mae_t_ha": null,
+                "reference_vs_observed_bias_t_ha": null,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 0,
+                  "observed_above_reference": 0,
+                  "share_observed_at_or_below_reference": null,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 0,
+                  "observed_within_reference_plus_minus_iqr": 0,
+                  "coverage_share": null,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 0,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {},
+                "direct_path_blockers": {},
+                "weather_complete_test_targets": 97
+              }
+            },
+            "path_target_count": 97,
+            "path_counts_sum_to_targets": true,
+            "meaning": "Performance is shown by actual candidate path; direct and fallback paths are not pooled into a hidden metric."
+          }
+        },
+        "conditional_weather_physical_upper": {
+          "targets": 97,
+          "reference_established": 97,
+          "reference_not_established": 0,
+          "reference_vs_observed_mae_t_ha": 1.6080412371134019,
+          "reference_vs_observed_bias_t_ha": 1.335463917525773,
+          "upper_reference_calibration_proxy": {
+            "observed_at_or_below_reference": 74,
+            "observed_above_reference": 23,
+            "share_observed_at_or_below_reference": 0.7628865979381443,
+            "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+          },
+          "uncertainty_iqr_proxy": {
+            "applicable_targets": 97,
+            "observed_within_reference_plus_minus_iqr": 29,
+            "coverage_share": 0.29896907216494845,
+            "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+          },
+          "underperformance_signal_proxy": {
+            "observed_below_reference": 74,
+            "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+            "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+          },
+          "chronic_low_field_proxy": {
+            "established_targets": 0,
+            "mean_reference_minus_observed_t_ha": null,
+            "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+          },
+          "fallback_distribution": {
+            "BROADER_CROP_POOL": 90,
+            "CONDITIONAL_WEATHER_PHYSICAL_CONTEXT": 7
+          },
+          "direct_path_blockers": {},
+          "weather_complete_test_targets": 97,
+          "path_stratified": {
+            "paths": {
+              "BROADER_CROP_POOL": {
+                "targets": 90,
+                "reference_established": 90,
+                "reference_not_established": 0,
+                "reference_vs_observed_mae_t_ha": 1.5324444444444443,
+                "reference_vs_observed_bias_t_ha": 1.2386666666666664,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 67,
+                  "observed_above_reference": 23,
+                  "share_observed_at_or_below_reference": 0.7444444444444445,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 90,
+                  "observed_within_reference_plus_minus_iqr": 29,
+                  "coverage_share": 0.32222222222222224,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 67,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {
+                  "BROADER_CROP_POOL": 90
+                },
+                "direct_path_blockers": {},
+                "weather_complete_test_targets": 90
+              },
+              "CONDITIONAL_WEATHER_PHYSICAL_CONTEXT": {
+                "targets": 7,
+                "reference_established": 7,
+                "reference_not_established": 0,
+                "reference_vs_observed_mae_t_ha": 2.5799999999999996,
+                "reference_vs_observed_bias_t_ha": 2.5799999999999996,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 7,
+                  "observed_above_reference": 0,
+                  "share_observed_at_or_below_reference": 1.0,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 7,
+                  "observed_within_reference_plus_minus_iqr": 0,
+                  "coverage_share": 0.0,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 7,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {
+                  "CONDITIONAL_WEATHER_PHYSICAL_CONTEXT": 7
+                },
+                "direct_path_blockers": {},
+                "weather_complete_test_targets": 7
+              }
+            },
+            "path_target_count": 97,
+            "path_counts_sum_to_targets": true,
+            "meaning": "Performance is shown by actual candidate path; direct and fallback paths are not pooled into a hidden metric."
+          }
+        }
+      },
+      "conditional_sensitivity": {
+        "weather_leave_one_feature_out": {
+          "features": {
+            "опади_сума_мм": {
+              "applicable_targets": 97,
+              "median_absolute_change_t_ha": 0.0,
+              "mean_absolute_change_t_ha": 0.11525773195876288,
+              "maximum_absolute_change_t_ha": 8.739999999999998,
+              "reference_changed_above_floating_tolerance": 30,
+              "share_reference_changed_above_floating_tolerance": 0.30927835051546393,
+              "nearest_neighbour_set_changed": 64,
+              "nearest_neighbour_set_change_share": 0.6597938144329897,
+              "floating_equality_tolerance_t_ha": 1e-12
+            },
+            "ET0_сума_мм": {
+              "applicable_targets": 97,
+              "median_absolute_change_t_ha": 0.0,
+              "mean_absolute_change_t_ha": 0.15412371134020625,
+              "maximum_absolute_change_t_ha": 1.7300000000000004,
+              "reference_changed_above_floating_tolerance": 40,
+              "share_reference_changed_above_floating_tolerance": 0.41237113402061853,
+              "nearest_neighbour_set_changed": 69,
+              "nearest_neighbour_set_change_share": 0.711340206185567,
+              "floating_equality_tolerance_t_ha": 1e-12
+            },
+            "дефіцит_вологи_мм": {
+              "applicable_targets": 97,
+              "median_absolute_change_t_ha": 0.0,
+              "mean_absolute_change_t_ha": 0.0184536082474227,
+              "maximum_absolute_change_t_ha": 0.20000000000000018,
+              "reference_changed_above_floating_tolerance": 15,
+              "share_reference_changed_above_floating_tolerance": 0.15463917525773196,
+              "nearest_neighbour_set_changed": 56,
+              "nearest_neighbour_set_change_share": 0.5773195876288659,
+              "floating_equality_tolerance_t_ha": 1e-12
+            },
+            "радіація_сума_МДж": {
+              "applicable_targets": 97,
+              "median_absolute_change_t_ha": 0.0,
+              "mean_absolute_change_t_ha": 0.08752577319587633,
+              "maximum_absolute_change_t_ha": 0.9299999999999997,
+              "reference_changed_above_floating_tolerance": 39,
+              "share_reference_changed_above_floating_tolerance": 0.4020618556701031,
+              "nearest_neighbour_set_changed": 74,
+              "nearest_neighbour_set_change_share": 0.7628865979381443,
+              "floating_equality_tolerance_t_ha": 1e-12
+            }
+          },
+          "meaning": "Reference sensitivity to weather input choice, not causal weather contribution or feature importance."
+        },
+        "persistent_physical_context_ablation": {
+          "applicable_targets": 7,
+          "median_absolute_change_t_ha": 1.2999999999999994,
+          "mean_absolute_change_t_ha": 0.7814285714285711,
+          "maximum_absolute_change_t_ha": 1.2999999999999994,
+          "reference_changed_above_floating_tolerance": 7,
+          "share_reference_changed_above_floating_tolerance": 1.0,
+          "nearest_neighbour_set_changed": 7,
+          "nearest_neighbour_set_change_share": 1.0,
+          "floating_equality_tolerance_t_ha": 1e-12,
+          "full_context_applicable_targets": 7,
+          "mean_full_minus_weather_only_t_ha": 0.7042857142857138,
+          "meaning": "Robustness to the persistent USDA-texture cohort restriction; not a causal soil effect."
+        }
+      },
+      "spatial_holdout": {
+        "state": "AVAILABLE",
+        "grouping": "existing registry field massif",
+        "groups": 24,
+        "test_targets": 97,
+        "target_group_excluded_from_training": true,
+        "methods": {
+          "type_crop_loo_analogue": {
+            "targets": 97,
+            "reference_established": 97,
+            "reference_not_established": 0,
+            "reference_vs_observed_mae_t_ha": 0.9128865979381442,
+            "reference_vs_observed_bias_t_ha": 0.5891752577319588,
+            "upper_reference_calibration_proxy": {
+              "observed_at_or_below_reference": 68,
+              "observed_above_reference": 29,
+              "share_observed_at_or_below_reference": 0.7010309278350515,
+              "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+            },
+            "uncertainty_iqr_proxy": {
+              "applicable_targets": 97,
+              "observed_within_reference_plus_minus_iqr": 77,
+              "coverage_share": 0.7938144329896907,
+              "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+            },
+            "underperformance_signal_proxy": {
+              "observed_below_reference": 68,
+              "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+              "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+            },
+            "chronic_low_field_proxy": {
+              "established_targets": 0,
+              "mean_reference_minus_observed_t_ha": null,
+              "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+            },
+            "fallback_distribution": {
+              "BROADER_CROP_POOL": 97
+            },
+            "direct_path_blockers": {
+              "TYPE_IDENTITY_JOIN_UNAVAILABLE": 97
+            },
+            "weather_complete_test_targets": 97
+          },
+          "conditional_weather_physical_upper": {
+            "targets": 97,
+            "reference_established": 97,
+            "reference_not_established": 0,
+            "reference_vs_observed_mae_t_ha": 1.6236082474226803,
+            "reference_vs_observed_bias_t_ha": 1.359484536082474,
+            "upper_reference_calibration_proxy": {
+              "observed_at_or_below_reference": 74,
+              "observed_above_reference": 23,
+              "share_observed_at_or_below_reference": 0.7628865979381443,
+              "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+            },
+            "uncertainty_iqr_proxy": {
+              "applicable_targets": 97,
+              "observed_within_reference_plus_minus_iqr": 31,
+              "coverage_share": 0.31958762886597936,
+              "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+            },
+            "underperformance_signal_proxy": {
+              "observed_below_reference": 74,
+              "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+              "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+            },
+            "chronic_low_field_proxy": {
+              "established_targets": 0,
+              "mean_reference_minus_observed_t_ha": null,
+              "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+            },
+            "fallback_distribution": {
+              "BROADER_CROP_POOL": 90,
+              "CONDITIONAL_WEATHER_PHYSICAL_CONTEXT": 7
+            },
+            "direct_path_blockers": {},
+            "weather_complete_test_targets": 97
+          }
+        },
+        "scope": "auxiliary external-reference test; own-trajectory candidates excluded by declared estimand"
+      }
+    },
+    {
+      "split_id": "train_2021_2024_test_2025",
+      "training_seasons_through": 2024,
+      "test_season": 2025,
+      "random_shuffle_used": false,
+      "target_count": 132,
+      "methods": {
+        "empirical_same_season_crop_median": {
+          "targets": 132,
+          "reference_established": 0,
+          "reference_not_established": 132,
+          "reference_vs_observed_mae_t_ha": null,
+          "reference_vs_observed_bias_t_ha": null,
+          "upper_reference_calibration_proxy": {
+            "observed_at_or_below_reference": 0,
+            "observed_above_reference": 0,
+            "share_observed_at_or_below_reference": null,
+            "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+          },
+          "uncertainty_iqr_proxy": {
+            "applicable_targets": 0,
+            "observed_within_reference_plus_minus_iqr": 0,
+            "coverage_share": null,
+            "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+          },
+          "underperformance_signal_proxy": {
+            "observed_below_reference": 0,
+            "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+            "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+          },
+          "chronic_low_field_proxy": {
+            "established_targets": 0,
+            "mean_reference_minus_observed_t_ha": null,
+            "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+          },
+          "fallback_distribution": {},
+          "direct_path_blockers": {},
+          "weather_complete_test_targets": 130,
+          "path_stratified": {
+            "paths": {
+              "REFERENCE_NOT_ESTABLISHED": {
+                "targets": 132,
+                "reference_established": 0,
+                "reference_not_established": 132,
+                "reference_vs_observed_mae_t_ha": null,
+                "reference_vs_observed_bias_t_ha": null,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 0,
+                  "observed_above_reference": 0,
+                  "share_observed_at_or_below_reference": null,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 0,
+                  "observed_within_reference_plus_minus_iqr": 0,
+                  "coverage_share": null,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 0,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {},
+                "direct_path_blockers": {},
+                "weather_complete_test_targets": 130
+              }
+            },
+            "path_target_count": 132,
+            "path_counts_sum_to_targets": true,
+            "meaning": "Performance is shown by actual candidate path; direct and fallback paths are not pooled into a hidden metric."
+          }
+        },
+        "type_crop_loo_analogue": {
+          "targets": 132,
+          "reference_established": 132,
+          "reference_not_established": 0,
+          "reference_vs_observed_mae_t_ha": 1.713371212121212,
+          "reference_vs_observed_bias_t_ha": -1.0997348484848481,
+          "upper_reference_calibration_proxy": {
+            "observed_at_or_below_reference": 30,
+            "observed_above_reference": 102,
+            "share_observed_at_or_below_reference": 0.22727272727272727,
+            "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+          },
+          "uncertainty_iqr_proxy": {
+            "applicable_targets": 132,
+            "observed_within_reference_plus_minus_iqr": 75,
+            "coverage_share": 0.5681818181818182,
+            "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+          },
+          "underperformance_signal_proxy": {
+            "observed_below_reference": 30,
+            "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+            "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+          },
+          "chronic_low_field_proxy": {
+            "established_targets": 8,
+            "mean_reference_minus_observed_t_ha": -1.4512500000000004,
+            "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+          },
+          "fallback_distribution": {
+            "BROADER_CROP_POOL": 132
+          },
+          "direct_path_blockers": {
+            "TYPE_IDENTITY_JOIN_UNAVAILABLE": 132
+          },
+          "weather_complete_test_targets": 130,
+          "path_stratified": {
+            "paths": {
+              "BROADER_CROP_POOL": {
+                "targets": 132,
+                "reference_established": 132,
+                "reference_not_established": 0,
+                "reference_vs_observed_mae_t_ha": 1.713371212121212,
+                "reference_vs_observed_bias_t_ha": -1.0997348484848481,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 30,
+                  "observed_above_reference": 102,
+                  "share_observed_at_or_below_reference": 0.22727272727272727,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 132,
+                  "observed_within_reference_plus_minus_iqr": 75,
+                  "coverage_share": 0.5681818181818182,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 30,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 8,
+                  "mean_reference_minus_observed_t_ha": -1.4512500000000004,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {
+                  "BROADER_CROP_POOL": 132
+                },
+                "direct_path_blockers": {
+                  "TYPE_IDENTITY_JOIN_UNAVAILABLE": 132
+                },
+                "weather_complete_test_targets": 130
+              }
+            },
+            "path_target_count": 132,
+            "path_counts_sum_to_targets": true,
+            "meaning": "Performance is shown by actual candidate path; direct and fallback paths are not pooled into a hidden metric."
+          }
+        },
+        "raw_own_field_trajectory": {
+          "targets": 132,
+          "reference_established": 47,
+          "reference_not_established": 85,
+          "reference_vs_observed_mae_t_ha": 1.758085106382979,
+          "reference_vs_observed_bias_t_ha": -1.2208510638297871,
+          "upper_reference_calibration_proxy": {
+            "observed_at_or_below_reference": 10,
+            "observed_above_reference": 37,
+            "share_observed_at_or_below_reference": 0.2127659574468085,
+            "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+          },
+          "uncertainty_iqr_proxy": {
+            "applicable_targets": 47,
+            "observed_within_reference_plus_minus_iqr": 27,
+            "coverage_share": 0.574468085106383,
+            "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+          },
+          "underperformance_signal_proxy": {
+            "observed_below_reference": 10,
+            "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+            "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+          },
+          "chronic_low_field_proxy": {
+            "established_targets": 8,
+            "mean_reference_minus_observed_t_ha": -3.354375,
+            "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+          },
+          "fallback_distribution": {
+            "RAW_PRIOR_HISTORY": 47
+          },
+          "direct_path_blockers": {},
+          "weather_complete_test_targets": 130,
+          "path_stratified": {
+            "paths": {
+              "RAW_PRIOR_HISTORY": {
+                "targets": 47,
+                "reference_established": 47,
+                "reference_not_established": 0,
+                "reference_vs_observed_mae_t_ha": 1.758085106382979,
+                "reference_vs_observed_bias_t_ha": -1.2208510638297871,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 10,
+                  "observed_above_reference": 37,
+                  "share_observed_at_or_below_reference": 0.2127659574468085,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 47,
+                  "observed_within_reference_plus_minus_iqr": 27,
+                  "coverage_share": 0.574468085106383,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 10,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 8,
+                  "mean_reference_minus_observed_t_ha": -3.354375,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {
+                  "RAW_PRIOR_HISTORY": 47
+                },
+                "direct_path_blockers": {},
+                "weather_complete_test_targets": 47
+              },
+              "REFERENCE_NOT_ESTABLISHED": {
+                "targets": 85,
+                "reference_established": 0,
+                "reference_not_established": 85,
+                "reference_vs_observed_mae_t_ha": null,
+                "reference_vs_observed_bias_t_ha": null,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 0,
+                  "observed_above_reference": 0,
+                  "share_observed_at_or_below_reference": null,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 0,
+                  "observed_within_reference_plus_minus_iqr": 0,
+                  "coverage_share": null,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 0,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {},
+                "direct_path_blockers": {},
+                "weather_complete_test_targets": 83
+              }
+            },
+            "path_target_count": 132,
+            "path_counts_sum_to_targets": true,
+            "meaning": "Performance is shown by actual candidate path; direct and fallback paths are not pooled into a hidden metric."
+          }
+        },
+        "partial_pooled_own_field_trajectory": {
+          "targets": 132,
+          "reference_established": 132,
+          "reference_not_established": 0,
+          "reference_vs_observed_mae_t_ha": 1.6908492965367963,
+          "reference_vs_observed_bias_t_ha": -1.1066945346320343,
+          "upper_reference_calibration_proxy": {
+            "observed_at_or_below_reference": 30,
+            "observed_above_reference": 102,
+            "share_observed_at_or_below_reference": 0.22727272727272727,
+            "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+          },
+          "uncertainty_iqr_proxy": {
+            "applicable_targets": 132,
+            "observed_within_reference_plus_minus_iqr": 77,
+            "coverage_share": 0.5833333333333334,
+            "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+          },
+          "underperformance_signal_proxy": {
+            "observed_below_reference": 30,
+            "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+            "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+          },
+          "chronic_low_field_proxy": {
+            "established_targets": 8,
+            "mean_reference_minus_observed_t_ha": -2.284821428571429,
+            "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+          },
+          "fallback_distribution": {
+            "PARTIAL_POOLING": 68,
+            "PRIOR_INTERNAL_ANALOGUE": 64
+          },
+          "direct_path_blockers": {
+            "NO_OWN_HISTORY": 64
+          },
+          "weather_complete_test_targets": 130,
+          "path_stratified": {
+            "paths": {
+              "PARTIAL_POOLING": {
+                "targets": 68,
+                "reference_established": 68,
+                "reference_not_established": 0,
+                "reference_vs_observed_mae_t_ha": 1.3998839285714284,
+                "reference_vs_observed_bias_t_ha": -1.0250540966386552,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 12,
+                  "observed_above_reference": 56,
+                  "share_observed_at_or_below_reference": 0.17647058823529413,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 68,
+                  "observed_within_reference_plus_minus_iqr": 41,
+                  "coverage_share": 0.6029411764705882,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 12,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 8,
+                  "mean_reference_minus_observed_t_ha": -2.284821428571429,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {
+                  "PARTIAL_POOLING": 68
+                },
+                "direct_path_blockers": {},
+                "weather_complete_test_targets": 66
+              },
+              "PRIOR_INTERNAL_ANALOGUE": {
+                "targets": 64,
+                "reference_established": 64,
+                "reference_not_established": 0,
+                "reference_vs_observed_mae_t_ha": 1.9999999999999998,
+                "reference_vs_observed_bias_t_ha": -1.1934374999999993,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 18,
+                  "observed_above_reference": 46,
+                  "share_observed_at_or_below_reference": 0.28125,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 64,
+                  "observed_within_reference_plus_minus_iqr": 36,
+                  "coverage_share": 0.5625,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 18,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {
+                  "PRIOR_INTERNAL_ANALOGUE": 64
+                },
+                "direct_path_blockers": {
+                  "NO_OWN_HISTORY": 64
+                },
+                "weather_complete_test_targets": 64
+              }
+            },
+            "path_target_count": 132,
+            "path_counts_sum_to_targets": true,
+            "meaning": "Performance is shown by actual candidate path; direct and fallback paths are not pooled into a hidden metric."
+          }
+        },
+        "empirical_same_season_crop_p90": {
+          "targets": 132,
+          "reference_established": 0,
+          "reference_not_established": 132,
+          "reference_vs_observed_mae_t_ha": null,
+          "reference_vs_observed_bias_t_ha": null,
+          "upper_reference_calibration_proxy": {
+            "observed_at_or_below_reference": 0,
+            "observed_above_reference": 0,
+            "share_observed_at_or_below_reference": null,
+            "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+          },
+          "uncertainty_iqr_proxy": {
+            "applicable_targets": 0,
+            "observed_within_reference_plus_minus_iqr": 0,
+            "coverage_share": null,
+            "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+          },
+          "underperformance_signal_proxy": {
+            "observed_below_reference": 0,
+            "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+            "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+          },
+          "chronic_low_field_proxy": {
+            "established_targets": 0,
+            "mean_reference_minus_observed_t_ha": null,
+            "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+          },
+          "fallback_distribution": {},
+          "direct_path_blockers": {},
+          "weather_complete_test_targets": 130,
+          "path_stratified": {
+            "paths": {
+              "REFERENCE_NOT_ESTABLISHED": {
+                "targets": 132,
+                "reference_established": 0,
+                "reference_not_established": 132,
+                "reference_vs_observed_mae_t_ha": null,
+                "reference_vs_observed_bias_t_ha": null,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 0,
+                  "observed_above_reference": 0,
+                  "share_observed_at_or_below_reference": null,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 0,
+                  "observed_within_reference_plus_minus_iqr": 0,
+                  "coverage_share": null,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 0,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {},
+                "direct_path_blockers": {},
+                "weather_complete_test_targets": 130
+              }
+            },
+            "path_target_count": 132,
+            "path_counts_sum_to_targets": true,
+            "meaning": "Performance is shown by actual candidate path; direct and fallback paths are not pooled into a hidden metric."
+          }
+        },
+        "conditional_weather_physical_upper": {
+          "targets": 132,
+          "reference_established": 132,
+          "reference_not_established": 0,
+          "reference_vs_observed_mae_t_ha": 1.861212121212121,
+          "reference_vs_observed_bias_t_ha": -0.4843939393939395,
+          "upper_reference_calibration_proxy": {
+            "observed_at_or_below_reference": 45,
+            "observed_above_reference": 87,
+            "share_observed_at_or_below_reference": 0.3409090909090909,
+            "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+          },
+          "uncertainty_iqr_proxy": {
+            "applicable_targets": 130,
+            "observed_within_reference_plus_minus_iqr": 48,
+            "coverage_share": 0.36923076923076925,
+            "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+          },
+          "underperformance_signal_proxy": {
+            "observed_below_reference": 45,
+            "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+            "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+          },
+          "chronic_low_field_proxy": {
+            "established_targets": 8,
+            "mean_reference_minus_observed_t_ha": -1.2587499999999998,
+            "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+          },
+          "fallback_distribution": {
+            "BROADER_CROP_POOL": 116,
+            "CONDITIONAL_WEATHER_PHYSICAL_CONTEXT": 14,
+            "PRIOR_INTERNAL_ANALOGUE": 2
+          },
+          "direct_path_blockers": {
+            "CONDITIONAL_FEATURES_MISSING": 2
+          },
+          "weather_complete_test_targets": 130,
+          "path_stratified": {
+            "paths": {
+              "BROADER_CROP_POOL": {
+                "targets": 116,
+                "reference_established": 116,
+                "reference_not_established": 0,
+                "reference_vs_observed_mae_t_ha": 1.8086206896551724,
+                "reference_vs_observed_bias_t_ha": -0.48982758620689665,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 38,
+                  "observed_above_reference": 78,
+                  "share_observed_at_or_below_reference": 0.3275862068965517,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 116,
+                  "observed_within_reference_plus_minus_iqr": 45,
+                  "coverage_share": 0.3879310344827586,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 38,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 8,
+                  "mean_reference_minus_observed_t_ha": -1.2587499999999998,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {
+                  "BROADER_CROP_POOL": 116
+                },
+                "direct_path_blockers": {},
+                "weather_complete_test_targets": 116
+              },
+              "CONDITIONAL_WEATHER_PHYSICAL_CONTEXT": {
+                "targets": 14,
+                "reference_established": 14,
+                "reference_not_established": 0,
+                "reference_vs_observed_mae_t_ha": 2.4614285714285713,
+                "reference_vs_observed_bias_t_ha": -0.40714285714285736,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 7,
+                  "observed_above_reference": 7,
+                  "share_observed_at_or_below_reference": 0.5,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 14,
+                  "observed_within_reference_plus_minus_iqr": 3,
+                  "coverage_share": 0.21428571428571427,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 7,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {
+                  "CONDITIONAL_WEATHER_PHYSICAL_CONTEXT": 14
+                },
+                "direct_path_blockers": {},
+                "weather_complete_test_targets": 14
+              },
+              "PRIOR_INTERNAL_ANALOGUE": {
+                "targets": 2,
+                "reference_established": 2,
+                "reference_not_established": 0,
+                "reference_vs_observed_mae_t_ha": 0.7099999999999997,
+                "reference_vs_observed_bias_t_ha": -0.7099999999999997,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 0,
+                  "observed_above_reference": 2,
+                  "share_observed_at_or_below_reference": 0.0,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 0,
+                  "observed_within_reference_plus_minus_iqr": 0,
+                  "coverage_share": null,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 0,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {
+                  "PRIOR_INTERNAL_ANALOGUE": 2
+                },
+                "direct_path_blockers": {
+                  "CONDITIONAL_FEATURES_MISSING": 2
+                },
+                "weather_complete_test_targets": 0
+              }
+            },
+            "path_target_count": 132,
+            "path_counts_sum_to_targets": true,
+            "meaning": "Performance is shown by actual candidate path; direct and fallback paths are not pooled into a hidden metric."
+          }
+        }
+      },
+      "conditional_sensitivity": {
+        "weather_leave_one_feature_out": {
+          "features": {
+            "опади_сума_мм": {
+              "applicable_targets": 130,
+              "median_absolute_change_t_ha": 0.0,
+              "mean_absolute_change_t_ha": 0.1555384615384616,
+              "maximum_absolute_change_t_ha": 2.070000000000001,
+              "reference_changed_above_floating_tolerance": 20,
+              "share_reference_changed_above_floating_tolerance": 0.15384615384615385,
+              "nearest_neighbour_set_changed": 48,
+              "nearest_neighbour_set_change_share": 0.36923076923076925,
+              "floating_equality_tolerance_t_ha": 1e-12
+            },
+            "ET0_сума_мм": {
+              "applicable_targets": 130,
+              "median_absolute_change_t_ha": 0.0,
+              "mean_absolute_change_t_ha": 0.16069230769230775,
+              "maximum_absolute_change_t_ha": 4.539999999999999,
+              "reference_changed_above_floating_tolerance": 37,
+              "share_reference_changed_above_floating_tolerance": 0.2846153846153846,
+              "nearest_neighbour_set_changed": 65,
+              "nearest_neighbour_set_change_share": 0.5,
+              "floating_equality_tolerance_t_ha": 1e-12
+            },
+            "дефіцит_вологи_мм": {
+              "applicable_targets": 130,
+              "median_absolute_change_t_ha": 0.0,
+              "mean_absolute_change_t_ha": 0.044,
+              "maximum_absolute_change_t_ha": 1.1400000000000006,
+              "reference_changed_above_floating_tolerance": 16,
+              "share_reference_changed_above_floating_tolerance": 0.12307692307692308,
+              "nearest_neighbour_set_changed": 41,
+              "nearest_neighbour_set_change_share": 0.3153846153846154,
+              "floating_equality_tolerance_t_ha": 1e-12
+            },
+            "радіація_сума_МДж": {
+              "applicable_targets": 130,
+              "median_absolute_change_t_ha": 0.0,
+              "mean_absolute_change_t_ha": 0.5586153846153847,
+              "maximum_absolute_change_t_ha": 2.709999999999999,
+              "reference_changed_above_floating_tolerance": 62,
+              "share_reference_changed_above_floating_tolerance": 0.47692307692307695,
+              "nearest_neighbour_set_changed": 116,
+              "nearest_neighbour_set_change_share": 0.8923076923076924,
+              "floating_equality_tolerance_t_ha": 1e-12
+            }
+          },
+          "meaning": "Reference sensitivity to weather input choice, not causal weather contribution or feature importance."
+        },
+        "persistent_physical_context_ablation": {
+          "applicable_targets": 14,
+          "median_absolute_change_t_ha": 0.26000000000000023,
+          "mean_absolute_change_t_ha": 0.3864285714285714,
+          "maximum_absolute_change_t_ha": 1.13,
+          "reference_changed_above_floating_tolerance": 14,
+          "share_reference_changed_above_floating_tolerance": 1.0,
+          "nearest_neighbour_set_changed": 14,
+          "nearest_neighbour_set_change_share": 1.0,
+          "floating_equality_tolerance_t_ha": 1e-12,
+          "full_context_applicable_targets": 14,
+          "mean_full_minus_weather_only_t_ha": 0.23785714285714268,
+          "meaning": "Robustness to the persistent USDA-texture cohort restriction; not a causal soil effect."
+        }
+      },
+      "spatial_holdout": {
+        "state": "AVAILABLE",
+        "grouping": "existing registry field massif",
+        "groups": 24,
+        "test_targets": 131,
+        "target_group_excluded_from_training": true,
+        "methods": {
+          "type_crop_loo_analogue": {
+            "targets": 131,
+            "reference_established": 131,
+            "reference_not_established": 0,
+            "reference_vs_observed_mae_t_ha": 1.7681679389312976,
+            "reference_vs_observed_bias_t_ha": -1.1571755725190835,
+            "upper_reference_calibration_proxy": {
+              "observed_at_or_below_reference": 32,
+              "observed_above_reference": 99,
+              "share_observed_at_or_below_reference": 0.24427480916030533,
+              "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+            },
+            "uncertainty_iqr_proxy": {
+              "applicable_targets": 131,
+              "observed_within_reference_plus_minus_iqr": 73,
+              "coverage_share": 0.5572519083969466,
+              "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+            },
+            "underperformance_signal_proxy": {
+              "observed_below_reference": 32,
+              "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+              "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+            },
+            "chronic_low_field_proxy": {
+              "established_targets": 0,
+              "mean_reference_minus_observed_t_ha": null,
+              "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+            },
+            "fallback_distribution": {
+              "BROADER_CROP_POOL": 131
+            },
+            "direct_path_blockers": {
+              "TYPE_IDENTITY_JOIN_UNAVAILABLE": 131
+            },
+            "weather_complete_test_targets": 129
+          },
+          "conditional_weather_physical_upper": {
+            "targets": 131,
+            "reference_established": 131,
+            "reference_not_established": 0,
+            "reference_vs_observed_mae_t_ha": 1.8576717557251907,
+            "reference_vs_observed_bias_t_ha": -0.48270992366412224,
+            "upper_reference_calibration_proxy": {
+              "observed_at_or_below_reference": 47,
+              "observed_above_reference": 84,
+              "share_observed_at_or_below_reference": 0.35877862595419846,
+              "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+            },
+            "uncertainty_iqr_proxy": {
+              "applicable_targets": 129,
+              "observed_within_reference_plus_minus_iqr": 50,
+              "coverage_share": 0.3875968992248062,
+              "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+            },
+            "underperformance_signal_proxy": {
+              "observed_below_reference": 47,
+              "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+              "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+            },
+            "chronic_low_field_proxy": {
+              "established_targets": 0,
+              "mean_reference_minus_observed_t_ha": null,
+              "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+            },
+            "fallback_distribution": {
+              "BROADER_CROP_POOL": 118,
+              "CONDITIONAL_WEATHER_PHYSICAL_CONTEXT": 11,
+              "PRIOR_INTERNAL_ANALOGUE": 2
+            },
+            "direct_path_blockers": {
+              "CONDITIONAL_FEATURES_MISSING": 2
+            },
+            "weather_complete_test_targets": 129
+          }
+        },
+        "scope": "auxiliary external-reference test; own-trajectory candidates excluded by declared estimand"
+      }
+    },
+    {
+      "split_id": "train_2021_2025_test_2026_completed",
+      "training_seasons_through": 2025,
+      "test_season": 2026,
+      "random_shuffle_used": false,
+      "target_count": 45,
+      "methods": {
+        "empirical_same_season_crop_median": {
+          "targets": 45,
+          "reference_established": 0,
+          "reference_not_established": 45,
+          "reference_vs_observed_mae_t_ha": null,
+          "reference_vs_observed_bias_t_ha": null,
+          "upper_reference_calibration_proxy": {
+            "observed_at_or_below_reference": 0,
+            "observed_above_reference": 0,
+            "share_observed_at_or_below_reference": null,
+            "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+          },
+          "uncertainty_iqr_proxy": {
+            "applicable_targets": 0,
+            "observed_within_reference_plus_minus_iqr": 0,
+            "coverage_share": null,
+            "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+          },
+          "underperformance_signal_proxy": {
+            "observed_below_reference": 0,
+            "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+            "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+          },
+          "chronic_low_field_proxy": {
+            "established_targets": 0,
+            "mean_reference_minus_observed_t_ha": null,
+            "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+          },
+          "fallback_distribution": {},
+          "direct_path_blockers": {},
+          "weather_complete_test_targets": 45,
+          "path_stratified": {
+            "paths": {
+              "REFERENCE_NOT_ESTABLISHED": {
+                "targets": 45,
+                "reference_established": 0,
+                "reference_not_established": 45,
+                "reference_vs_observed_mae_t_ha": null,
+                "reference_vs_observed_bias_t_ha": null,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 0,
+                  "observed_above_reference": 0,
+                  "share_observed_at_or_below_reference": null,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 0,
+                  "observed_within_reference_plus_minus_iqr": 0,
+                  "coverage_share": null,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 0,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {},
+                "direct_path_blockers": {},
+                "weather_complete_test_targets": 45
+              }
+            },
+            "path_target_count": 45,
+            "path_counts_sum_to_targets": true,
+            "meaning": "Performance is shown by actual candidate path; direct and fallback paths are not pooled into a hidden metric."
+          }
+        },
+        "type_crop_loo_analogue": {
+          "targets": 45,
+          "reference_established": 41,
+          "reference_not_established": 4,
+          "reference_vs_observed_mae_t_ha": 1.0964634146341463,
+          "reference_vs_observed_bias_t_ha": 0.7676829268292681,
+          "upper_reference_calibration_proxy": {
+            "observed_at_or_below_reference": 29,
+            "observed_above_reference": 12,
+            "share_observed_at_or_below_reference": 0.7073170731707317,
+            "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+          },
+          "uncertainty_iqr_proxy": {
+            "applicable_targets": 41,
+            "observed_within_reference_plus_minus_iqr": 34,
+            "coverage_share": 0.8292682926829268,
+            "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+          },
+          "underperformance_signal_proxy": {
+            "observed_below_reference": 29,
+            "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+            "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+          },
+          "chronic_low_field_proxy": {
+            "established_targets": 3,
+            "mean_reference_minus_observed_t_ha": 1.18,
+            "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+          },
+          "fallback_distribution": {
+            "BROADER_CROP_POOL": 41
+          },
+          "direct_path_blockers": {
+            "TYPE_IDENTITY_JOIN_UNAVAILABLE": 45
+          },
+          "weather_complete_test_targets": 45,
+          "path_stratified": {
+            "paths": {
+              "BROADER_CROP_POOL": {
+                "targets": 41,
+                "reference_established": 41,
+                "reference_not_established": 0,
+                "reference_vs_observed_mae_t_ha": 1.0964634146341463,
+                "reference_vs_observed_bias_t_ha": 0.7676829268292681,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 29,
+                  "observed_above_reference": 12,
+                  "share_observed_at_or_below_reference": 0.7073170731707317,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 41,
+                  "observed_within_reference_plus_minus_iqr": 34,
+                  "coverage_share": 0.8292682926829268,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 29,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 3,
+                  "mean_reference_minus_observed_t_ha": 1.18,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {
+                  "BROADER_CROP_POOL": 41
+                },
+                "direct_path_blockers": {
+                  "TYPE_IDENTITY_JOIN_UNAVAILABLE": 41
+                },
+                "weather_complete_test_targets": 41
+              },
+              "REFERENCE_NOT_ESTABLISHED": {
+                "targets": 4,
+                "reference_established": 0,
+                "reference_not_established": 4,
+                "reference_vs_observed_mae_t_ha": null,
+                "reference_vs_observed_bias_t_ha": null,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 0,
+                  "observed_above_reference": 0,
+                  "share_observed_at_or_below_reference": null,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 0,
+                  "observed_within_reference_plus_minus_iqr": 0,
+                  "coverage_share": null,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 0,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {},
+                "direct_path_blockers": {
+                  "TYPE_IDENTITY_JOIN_UNAVAILABLE": 4
+                },
+                "weather_complete_test_targets": 4
+              }
+            },
+            "path_target_count": 45,
+            "path_counts_sum_to_targets": true,
+            "meaning": "Performance is shown by actual candidate path; direct and fallback paths are not pooled into a hidden metric."
+          }
+        },
+        "raw_own_field_trajectory": {
+          "targets": 45,
+          "reference_established": 17,
+          "reference_not_established": 28,
+          "reference_vs_observed_mae_t_ha": 0.5082352941176471,
+          "reference_vs_observed_bias_t_ha": 0.18705882352941183,
+          "upper_reference_calibration_proxy": {
+            "observed_at_or_below_reference": 11,
+            "observed_above_reference": 6,
+            "share_observed_at_or_below_reference": 0.6470588235294118,
+            "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+          },
+          "uncertainty_iqr_proxy": {
+            "applicable_targets": 17,
+            "observed_within_reference_plus_minus_iqr": 8,
+            "coverage_share": 0.47058823529411764,
+            "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+          },
+          "underperformance_signal_proxy": {
+            "observed_below_reference": 11,
+            "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+            "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+          },
+          "chronic_low_field_proxy": {
+            "established_targets": 3,
+            "mean_reference_minus_observed_t_ha": 0.1266666666666666,
+            "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+          },
+          "fallback_distribution": {
+            "RAW_PRIOR_HISTORY": 17
+          },
+          "direct_path_blockers": {},
+          "weather_complete_test_targets": 45,
+          "path_stratified": {
+            "paths": {
+              "RAW_PRIOR_HISTORY": {
+                "targets": 17,
+                "reference_established": 17,
+                "reference_not_established": 0,
+                "reference_vs_observed_mae_t_ha": 0.5082352941176471,
+                "reference_vs_observed_bias_t_ha": 0.18705882352941183,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 11,
+                  "observed_above_reference": 6,
+                  "share_observed_at_or_below_reference": 0.6470588235294118,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 17,
+                  "observed_within_reference_plus_minus_iqr": 8,
+                  "coverage_share": 0.47058823529411764,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 11,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 3,
+                  "mean_reference_minus_observed_t_ha": 0.1266666666666666,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {
+                  "RAW_PRIOR_HISTORY": 17
+                },
+                "direct_path_blockers": {},
+                "weather_complete_test_targets": 17
+              },
+              "REFERENCE_NOT_ESTABLISHED": {
+                "targets": 28,
+                "reference_established": 0,
+                "reference_not_established": 28,
+                "reference_vs_observed_mae_t_ha": null,
+                "reference_vs_observed_bias_t_ha": null,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 0,
+                  "observed_above_reference": 0,
+                  "share_observed_at_or_below_reference": null,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 0,
+                  "observed_within_reference_plus_minus_iqr": 0,
+                  "coverage_share": null,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 0,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {},
+                "direct_path_blockers": {},
+                "weather_complete_test_targets": 28
+              }
+            },
+            "path_target_count": 45,
+            "path_counts_sum_to_targets": true,
+            "meaning": "Performance is shown by actual candidate path; direct and fallback paths are not pooled into a hidden metric."
+          }
+        },
+        "partial_pooled_own_field_trajectory": {
+          "targets": 45,
+          "reference_established": 41,
+          "reference_not_established": 4,
+          "reference_vs_observed_mae_t_ha": 0.9754817073170731,
+          "reference_vs_observed_bias_t_ha": 0.694701219512195,
+          "upper_reference_calibration_proxy": {
+            "observed_at_or_below_reference": 31,
+            "observed_above_reference": 10,
+            "share_observed_at_or_below_reference": 0.7560975609756098,
+            "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+          },
+          "uncertainty_iqr_proxy": {
+            "applicable_targets": 41,
+            "observed_within_reference_plus_minus_iqr": 35,
+            "coverage_share": 0.8536585365853658,
+            "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+          },
+          "underperformance_signal_proxy": {
+            "observed_below_reference": 31,
+            "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+            "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+          },
+          "chronic_low_field_proxy": {
+            "established_targets": 3,
+            "mean_reference_minus_observed_t_ha": 0.7586666666666667,
+            "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+          },
+          "fallback_distribution": {
+            "PARTIAL_POOLING": 23,
+            "PRIOR_INTERNAL_ANALOGUE": 18
+          },
+          "direct_path_blockers": {
+            "NO_OWN_HISTORY": 22
+          },
+          "weather_complete_test_targets": 45,
+          "path_stratified": {
+            "paths": {
+              "PARTIAL_POOLING": {
+                "targets": 23,
+                "reference_established": 23,
+                "reference_not_established": 0,
+                "reference_vs_observed_mae_t_ha": 0.7371630434782609,
+                "reference_vs_observed_bias_t_ha": 0.4001195652173914,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 17,
+                  "observed_above_reference": 6,
+                  "share_observed_at_or_below_reference": 0.7391304347826086,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 23,
+                  "observed_within_reference_plus_minus_iqr": 21,
+                  "coverage_share": 0.9130434782608695,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 17,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 3,
+                  "mean_reference_minus_observed_t_ha": 0.7586666666666667,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {
+                  "PARTIAL_POOLING": 23
+                },
+                "direct_path_blockers": {},
+                "weather_complete_test_targets": 23
+              },
+              "PRIOR_INTERNAL_ANALOGUE": {
+                "targets": 18,
+                "reference_established": 18,
+                "reference_not_established": 0,
+                "reference_vs_observed_mae_t_ha": 1.2799999999999998,
+                "reference_vs_observed_bias_t_ha": 1.071111111111111,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 14,
+                  "observed_above_reference": 4,
+                  "share_observed_at_or_below_reference": 0.7777777777777778,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 18,
+                  "observed_within_reference_plus_minus_iqr": 14,
+                  "coverage_share": 0.7777777777777778,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 14,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {
+                  "PRIOR_INTERNAL_ANALOGUE": 18
+                },
+                "direct_path_blockers": {
+                  "NO_OWN_HISTORY": 18
+                },
+                "weather_complete_test_targets": 18
+              },
+              "REFERENCE_NOT_ESTABLISHED": {
+                "targets": 4,
+                "reference_established": 0,
+                "reference_not_established": 4,
+                "reference_vs_observed_mae_t_ha": null,
+                "reference_vs_observed_bias_t_ha": null,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 0,
+                  "observed_above_reference": 0,
+                  "share_observed_at_or_below_reference": null,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 0,
+                  "observed_within_reference_plus_minus_iqr": 0,
+                  "coverage_share": null,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 0,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {},
+                "direct_path_blockers": {
+                  "NO_OWN_HISTORY": 4
+                },
+                "weather_complete_test_targets": 4
+              }
+            },
+            "path_target_count": 45,
+            "path_counts_sum_to_targets": true,
+            "meaning": "Performance is shown by actual candidate path; direct and fallback paths are not pooled into a hidden metric."
+          }
+        },
+        "empirical_same_season_crop_p90": {
+          "targets": 45,
+          "reference_established": 0,
+          "reference_not_established": 45,
+          "reference_vs_observed_mae_t_ha": null,
+          "reference_vs_observed_bias_t_ha": null,
+          "upper_reference_calibration_proxy": {
+            "observed_at_or_below_reference": 0,
+            "observed_above_reference": 0,
+            "share_observed_at_or_below_reference": null,
+            "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+          },
+          "uncertainty_iqr_proxy": {
+            "applicable_targets": 0,
+            "observed_within_reference_plus_minus_iqr": 0,
+            "coverage_share": null,
+            "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+          },
+          "underperformance_signal_proxy": {
+            "observed_below_reference": 0,
+            "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+            "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+          },
+          "chronic_low_field_proxy": {
+            "established_targets": 0,
+            "mean_reference_minus_observed_t_ha": null,
+            "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+          },
+          "fallback_distribution": {},
+          "direct_path_blockers": {},
+          "weather_complete_test_targets": 45,
+          "path_stratified": {
+            "paths": {
+              "REFERENCE_NOT_ESTABLISHED": {
+                "targets": 45,
+                "reference_established": 0,
+                "reference_not_established": 45,
+                "reference_vs_observed_mae_t_ha": null,
+                "reference_vs_observed_bias_t_ha": null,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 0,
+                  "observed_above_reference": 0,
+                  "share_observed_at_or_below_reference": null,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 0,
+                  "observed_within_reference_plus_minus_iqr": 0,
+                  "coverage_share": null,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 0,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {},
+                "direct_path_blockers": {},
+                "weather_complete_test_targets": 45
+              }
+            },
+            "path_target_count": 45,
+            "path_counts_sum_to_targets": true,
+            "meaning": "Performance is shown by actual candidate path; direct and fallback paths are not pooled into a hidden metric."
+          }
+        },
+        "conditional_weather_physical_upper": {
+          "targets": 45,
+          "reference_established": 41,
+          "reference_not_established": 4,
+          "reference_vs_observed_mae_t_ha": 1.9185365853658538,
+          "reference_vs_observed_bias_t_ha": 1.7126829268292685,
+          "upper_reference_calibration_proxy": {
+            "observed_at_or_below_reference": 37,
+            "observed_above_reference": 4,
+            "share_observed_at_or_below_reference": 0.9024390243902439,
+            "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+          },
+          "uncertainty_iqr_proxy": {
+            "applicable_targets": 41,
+            "observed_within_reference_plus_minus_iqr": 7,
+            "coverage_share": 0.17073170731707318,
+            "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+          },
+          "underperformance_signal_proxy": {
+            "observed_below_reference": 37,
+            "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+            "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+          },
+          "chronic_low_field_proxy": {
+            "established_targets": 3,
+            "mean_reference_minus_observed_t_ha": 2.516666666666667,
+            "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+          },
+          "fallback_distribution": {
+            "BROADER_CROP_POOL": 25,
+            "CONDITIONAL_WEATHER_PHYSICAL_CONTEXT": 16
+          },
+          "direct_path_blockers": {
+            "INSUFFICIENT_CONDITIONAL_SUPPORT": 4
+          },
+          "weather_complete_test_targets": 45,
+          "path_stratified": {
+            "paths": {
+              "BROADER_CROP_POOL": {
+                "targets": 25,
+                "reference_established": 25,
+                "reference_not_established": 0,
+                "reference_vs_observed_mae_t_ha": 1.7120000000000002,
+                "reference_vs_observed_bias_t_ha": 1.5240000000000002,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 24,
+                  "observed_above_reference": 1,
+                  "share_observed_at_or_below_reference": 0.96,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 25,
+                  "observed_within_reference_plus_minus_iqr": 3,
+                  "coverage_share": 0.12,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 24,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 2,
+                  "mean_reference_minus_observed_t_ha": 2.7550000000000003,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {
+                  "BROADER_CROP_POOL": 25
+                },
+                "direct_path_blockers": {},
+                "weather_complete_test_targets": 25
+              },
+              "CONDITIONAL_WEATHER_PHYSICAL_CONTEXT": {
+                "targets": 16,
+                "reference_established": 16,
+                "reference_not_established": 0,
+                "reference_vs_observed_mae_t_ha": 2.2412500000000004,
+                "reference_vs_observed_bias_t_ha": 2.0075000000000003,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 13,
+                  "observed_above_reference": 3,
+                  "share_observed_at_or_below_reference": 0.8125,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 16,
+                  "observed_within_reference_plus_minus_iqr": 4,
+                  "coverage_share": 0.25,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 13,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 1,
+                  "mean_reference_minus_observed_t_ha": 2.04,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {
+                  "CONDITIONAL_WEATHER_PHYSICAL_CONTEXT": 16
+                },
+                "direct_path_blockers": {},
+                "weather_complete_test_targets": 16
+              },
+              "REFERENCE_NOT_ESTABLISHED": {
+                "targets": 4,
+                "reference_established": 0,
+                "reference_not_established": 4,
+                "reference_vs_observed_mae_t_ha": null,
+                "reference_vs_observed_bias_t_ha": null,
+                "upper_reference_calibration_proxy": {
+                  "observed_at_or_below_reference": 0,
+                  "observed_above_reference": 0,
+                  "share_observed_at_or_below_reference": null,
+                  "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+                },
+                "uncertainty_iqr_proxy": {
+                  "applicable_targets": 0,
+                  "observed_within_reference_plus_minus_iqr": 0,
+                  "coverage_share": null,
+                  "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+                },
+                "underperformance_signal_proxy": {
+                  "observed_below_reference": 0,
+                  "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+                  "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+                },
+                "chronic_low_field_proxy": {
+                  "established_targets": 0,
+                  "mean_reference_minus_observed_t_ha": null,
+                  "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+                },
+                "fallback_distribution": {},
+                "direct_path_blockers": {
+                  "INSUFFICIENT_CONDITIONAL_SUPPORT": 4
+                },
+                "weather_complete_test_targets": 4
+              }
+            },
+            "path_target_count": 45,
+            "path_counts_sum_to_targets": true,
+            "meaning": "Performance is shown by actual candidate path; direct and fallback paths are not pooled into a hidden metric."
+          }
+        }
+      },
+      "conditional_sensitivity": {
+        "weather_leave_one_feature_out": {
+          "features": {
+            "опади_сума_мм": {
+              "applicable_targets": 41,
+              "median_absolute_change_t_ha": 0.0,
+              "mean_absolute_change_t_ha": 0.12195121951219512,
+              "maximum_absolute_change_t_ha": 1.6600000000000001,
+              "reference_changed_above_floating_tolerance": 13,
+              "share_reference_changed_above_floating_tolerance": 0.3170731707317073,
+              "nearest_neighbour_set_changed": 27,
+              "nearest_neighbour_set_change_share": 0.6585365853658537,
+              "floating_equality_tolerance_t_ha": 1e-12
+            },
+            "ET0_сума_мм": {
+              "applicable_targets": 41,
+              "median_absolute_change_t_ha": 0.0,
+              "mean_absolute_change_t_ha": 0.13560975609756104,
+              "maximum_absolute_change_t_ha": 2.0699999999999994,
+              "reference_changed_above_floating_tolerance": 12,
+              "share_reference_changed_above_floating_tolerance": 0.2926829268292683,
+              "nearest_neighbour_set_changed": 26,
+              "nearest_neighbour_set_change_share": 0.6341463414634146,
+              "floating_equality_tolerance_t_ha": 1e-12
+            },
+            "дефіцит_вологи_мм": {
+              "applicable_targets": 41,
+              "median_absolute_change_t_ha": 0.0,
+              "mean_absolute_change_t_ha": 0.1846341463414634,
+              "maximum_absolute_change_t_ha": 1.7000000000000002,
+              "reference_changed_above_floating_tolerance": 16,
+              "share_reference_changed_above_floating_tolerance": 0.3902439024390244,
+              "nearest_neighbour_set_changed": 28,
+              "nearest_neighbour_set_change_share": 0.6829268292682927,
+              "floating_equality_tolerance_t_ha": 1e-12
+            },
+            "радіація_сума_МДж": {
+              "applicable_targets": 41,
+              "median_absolute_change_t_ha": 0.03000000000000025,
+              "mean_absolute_change_t_ha": 0.1865853658536586,
+              "maximum_absolute_change_t_ha": 1.089999999999999,
+              "reference_changed_above_floating_tolerance": 23,
+              "share_reference_changed_above_floating_tolerance": 0.5609756097560976,
+              "nearest_neighbour_set_changed": 36,
+              "nearest_neighbour_set_change_share": 0.8780487804878049,
+              "floating_equality_tolerance_t_ha": 1e-12
+            }
+          },
+          "meaning": "Reference sensitivity to weather input choice, not causal weather contribution or feature importance."
+        },
+        "persistent_physical_context_ablation": {
+          "applicable_targets": 16,
+          "median_absolute_change_t_ha": 1.3400000000000007,
+          "mean_absolute_change_t_ha": 1.2281250000000004,
+          "maximum_absolute_change_t_ha": 1.79,
+          "reference_changed_above_floating_tolerance": 15,
+          "share_reference_changed_above_floating_tolerance": 0.9375,
+          "nearest_neighbour_set_changed": 16,
+          "nearest_neighbour_set_change_share": 1.0,
+          "floating_equality_tolerance_t_ha": 1e-12,
+          "full_context_applicable_targets": 16,
+          "mean_full_minus_weather_only_t_ha": 0.27062500000000034,
+          "meaning": "Robustness to the persistent USDA-texture cohort restriction; not a causal soil effect."
+        }
+      },
+      "spatial_holdout": {
+        "state": "AVAILABLE",
+        "grouping": "existing registry field massif",
+        "groups": 24,
+        "test_targets": 44,
+        "target_group_excluded_from_training": true,
+        "methods": {
+          "type_crop_loo_analogue": {
+            "targets": 44,
+            "reference_established": 40,
+            "reference_not_established": 4,
+            "reference_vs_observed_mae_t_ha": 1.0611249999999999,
+            "reference_vs_observed_bias_t_ha": 0.7133749999999999,
+            "upper_reference_calibration_proxy": {
+              "observed_at_or_below_reference": 28,
+              "observed_above_reference": 12,
+              "share_observed_at_or_below_reference": 0.7,
+              "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+            },
+            "uncertainty_iqr_proxy": {
+              "applicable_targets": 40,
+              "observed_within_reference_plus_minus_iqr": 34,
+              "coverage_share": 0.85,
+              "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+            },
+            "underperformance_signal_proxy": {
+              "observed_below_reference": 28,
+              "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+              "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+            },
+            "chronic_low_field_proxy": {
+              "established_targets": 0,
+              "mean_reference_minus_observed_t_ha": null,
+              "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+            },
+            "fallback_distribution": {
+              "BROADER_CROP_POOL": 40
+            },
+            "direct_path_blockers": {
+              "TYPE_IDENTITY_JOIN_UNAVAILABLE": 44
+            },
+            "weather_complete_test_targets": 44
+          },
+          "conditional_weather_physical_upper": {
+            "targets": 44,
+            "reference_established": 40,
+            "reference_not_established": 4,
+            "reference_vs_observed_mae_t_ha": 1.9042500000000002,
+            "reference_vs_observed_bias_t_ha": 1.7417500000000001,
+            "upper_reference_calibration_proxy": {
+              "observed_at_or_below_reference": 37,
+              "observed_above_reference": 3,
+              "share_observed_at_or_below_reference": 0.925,
+              "meaning": "diagnostic only; observed yield is not an observed attainable counterfactual"
+            },
+            "uncertainty_iqr_proxy": {
+              "applicable_targets": 40,
+              "observed_within_reference_plus_minus_iqr": 6,
+              "coverage_share": 0.15,
+              "meaning": "cohort-IQR diagnostic, not a calibrated confidence interval"
+            },
+            "underperformance_signal_proxy": {
+              "observed_below_reference": 37,
+              "false_positive_rate": "NOT_OBSERVED_COUNTERFACTUAL",
+              "false_negative_rate": "NOT_OBSERVED_COUNTERFACTUAL"
+            },
+            "chronic_low_field_proxy": {
+              "established_targets": 0,
+              "mean_reference_minus_observed_t_ha": null,
+              "meaning": "subgroup diagnostic; no causal or permanent-ceiling claim"
+            },
+            "fallback_distribution": {
+              "BROADER_CROP_POOL": 28,
+              "CONDITIONAL_WEATHER_PHYSICAL_CONTEXT": 12
+            },
+            "direct_path_blockers": {
+              "INSUFFICIENT_CONDITIONAL_SUPPORT": 4
+            },
+            "weather_complete_test_targets": 44
+          }
+        },
+        "scope": "auxiliary external-reference test; own-trajectory candidates excluded by declared estimand"
+      }
+    }
+  ],
+  "limitations": [
+    "Temporal splits are the primary proof; random row shuffle is never used.",
+    "Reference-vs-observed errors are diagnostics, not observed counterfactual loss errors.",
+    "False-positive and false-negative causal rates are not observable from factual yields alone.",
+    "Weather and persistent-context sensitivity are robustness diagnostics, not causal contributions or feature importance.",
+    "Y4 remains the Owner gate for canonical physical-reference choice; Y2 selects no winner."
+  ],
+  "privacy": {
+    "contains": "aggregate diagnostics and source hashes only",
+    "does_not_contain": "field IDs, massif labels, raw yields, coordinates, geometries or target-level results"
+  }
+}
