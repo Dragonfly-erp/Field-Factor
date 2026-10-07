@@ -8,6 +8,14 @@ Date: 2026-09-30
 Implementation: NOT IMPLEMENTED  
 Supersedes: попередню чернетку Block 5 v1.0 у розмові — не locked Blocks 1–4.
 
+> **Amended 2026-10-07 by completed Y4 Owner decision (`DEC-030`).**
+> The canonical envelope input is no longer
+> `same-type×crop reachable gap ×80%`. The universal 80% rule is now a
+> `LEGACY COMPARATOR` kept for historical reproducibility, audit and
+> sensitivity comparison. The parameter-provenance requirements of this
+> contract are unchanged. See
+> `FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1` §9.
+
 ## 0. Норматив і зафіксований зріз
 
 | Репозиторій | Перевірений remote `main` |
@@ -97,7 +105,8 @@ runtime/dependency_lock_ref; random_seed when stochastic
 
 Кожен attribution record несе `run_id`, `method_id`, `method_version`, `parameter_version`, `effect_claim_id` і посилання на immutable effective parameter set. Прямі version-поля мусять збігатися з manifest. Усі derived claims також зберігають свої method/parameter refs за Block 4; це не тільки money gate.
 
-Початковий інвентар параметрів: approved 80% exploitable-distance rule [N3]; реалізація reference/`Z90`; `МІН_ПОЛІВ_У_КОМІРЦІ`; fallback cohort; Ky; soil response curves; threshold families; sample-adequacy gates; clipping/capping/rounding; price/area/aggregation bases. Для `Z90`, мінімумів і кривих документувати фактичний local/origin source, а не вгадувати значення чи оголошувати їх approved.
+Початковий інвентар параметрів: 80% exploitable-distance rule [N3] —
+**LEGACY COMPARATOR після Y4 (`DEC-030`), не approved канонічне правило еталона**; реалізація reference/`Z90`; `МІН_ПОЛІВ_У_КОМІРЦІ`; fallback cohort; Ky; soil response curves; threshold families; sample-adequacy gates; clipping/capping/rounding; price/area/aggregation bases. Для `Z90`, мінімумів і кривих документувати фактичний local/origin source, а не вгадувати значення чи оголошувати їх approved.
 
 ### 4.3. Незмінність і відтворюваність
 
@@ -129,7 +138,7 @@ MOA/елемент/вид/подія/шар не губляться при MERGE
 | C | Report pipeline/params/criteria_03.json + критерії.py | build_03/build_04: typed findings, not causes |
 | A/B | Product радар_а.py / радар_б.py; Report wrappers | presentation axis IDs зберегти; inputs/claims/evidence canonical |
 | L/P/T | Product priority_04.json levers/problems/tools | many-to-many entity/action links; own action evidence |
-| Field loss | Product фактор_господарства.py | reference+reachable gap+80% → base-grain canonical envelope |
+| Field loss | Product фактор_господарства.py | legacy reference+reachable gap+80% → **амендовано `DEC-030`:** canonical attainable reference (field×crop×season) → non-negative physical_shortfall → base-grain canonical envelope, без універсального ×0,8 |
 | Legacy 03-2 money | Report build_розбір_причин.py, local revised paths | replace non-compliant allocator; keep diagnostic contrasts |
 | Planes | Product площини_поля.py; механізми.py plane tables; screen04 fields | no semantic entity/second ledger; optional display grouping only |
 | Generated outputs | Report pipeline/out/*.json and consuming presentation paths | rebuild from one run manifest; no manual semantic patch |
@@ -336,7 +345,7 @@ MOA/елемент/вид/подія/шар не губляться при MERGE
 
 ## 10. Гроші, planes і той самий envelope
 
-Historical loss = value of yield gap, не profit, не resource overspend і не ROI. Канонічний envelope — reachable same-type×crop gap ×80% з [N3]; старий broad/full gap не фінансує новий ledger. Базовий grain FIELD×CROP×YEAR, вищі гроші — сума унікальних сумісних base rows.
+Historical loss = value of yield gap, не profit, не resource overspend і не ROI. **Амендовано 2026-10-07 (`DEC-030`):** канонічний envelope — оцінювання підтриманого невід'ємного `physical_shortfall_t_ha = max(reference − actual, 0)` за канонічним досяжним еталоном `field × crop × season`, **без** універсального множника 0,8; `reachable same-type×crop gap ×80%` з [N3] лишається legacy comparator. Старий broad/full gap не фінансує новий ledger. Базовий grain FIELD×CROP×YEAR, вищі гроші — сума унікальних сумісних base rows.
 
 Force — модельні кошики, не чисті причини: shared-year effect не є автоматично погодною Cause; soil component не дорівнює лабораторній хімії; residual не дорівнює виміряному ефекту технології.
 
@@ -448,7 +457,7 @@ Product `field_factor_params.json` v1.1 і Report v1.0-кандидат; Product
 18. Hash не змінюється під тією самою незмінною version identity.
 19. Run manifest містить product/report/data snapshots, cohort, window і valuation basis.
 20. Effective overrides матеріалізовані у параметричному hash; прихованих UI defaults немає.
-21. Канонічний envelope — approved same-type×crop reachable gap ×80%; старий full gap не джерело нового ledger.
+21. Канонічний envelope — **амендовано `DEC-030` (2026-10-07):** оцінювання підтриманого невід'ємного physical shortfall за канонічним досяжним еталоном `field × crop × season`, без універсального ×0,8; `same-type×crop reachable gap ×80%` — legacy comparator. Старий full gap не джерело нового ledger.
 22. Force totals і Cause rows мають той самий canonical base/valuation basis.
 23. Вищий grain складає лише унікальні сумісні base rows FIELD×CROP×YEAR.
 24. Force = valid Cause bookings + unattributed; unsupported booking не роздуває envelope.
