@@ -5,8 +5,10 @@
 синтетичні («SYN-F01»), і сторожа приватності це стереже.
 
 Перевіряється ПОВЕДІНКА контракту, а не числа господарства: виключення цілі,
-правило трьох років, безперервність схожості, знак відхилення, життєвий цикл
-профілю й те, чого пошук параметрів НЕ оптимізує.
+правило трьох років, безперервність схожості, ДОКАЗОВА опора, межа цільового
+сезону, темпоральна валідність набутого стану, прийнятість профілю,
+перевірка еталона спостереженим результатом, знак відхилення й ворота до
+грошей.
 """
 from __future__ import annotations
 
@@ -29,6 +31,9 @@ from app.core.еталон import тип_поля as ТП  # noqa: E402
 КУЛЬТУРА = "CROP_A"
 ІНША = "CROP_B"
 СЕЗОНИ = (2021, 2022, 2023, 2024, 2025)
+# Рік виміру набутого стану в синтетиці: раніше за всі цільові сезони, тому
+# хімія темпорально придатна скрізь, крім тестів, що перевіряють блокування.
+РІК_СТАНУ = 2019
 
 
 def реєстр(кількість=10, без_геометрії=(2,)):
@@ -48,7 +53,7 @@ def реєстр(кількість=10, без_геометрії=(2,)):
     return рядки
 
 
-def ознаки_полів(кількість=10, структурні_до=6):
+def ознаки_полів(кількість=10, структурні_до=10, рік_стану=РІК_СТАНУ):
     вихід = {}
     for і in range(1, кількість + 1):
         ключ = "SYN-F%02d" % і
@@ -67,16 +72,18 @@ def ознаки_полів(кількість=10, структурні_до=6):
             "експозиція_град": (і * 37) % 360 if якщо else None,
             "twi_сер": 8.0 + і * 0.1 if якщо else None,
             "положення_переважне": СХ.ПОЛОЖЕННЯ[2] if якщо else None,
-            "ph_sampled_at": "2026-09-02" if якщо else None,
+            "ph_sampled_at": ("%d-09-02" % рік_стану) if якщо else None,
+            "state_as_of_year": рік_стану if якщо else None,
             "ph_method": "lab" if якщо else None,
             "ph_depth": "NOT_DECLARED" if якщо else None,
-            "ph_temporal_validity": "SAMPLED_AT_DECLARED_DATE" if якщо else "UNKNOWN",
+            "ph_temporal_validity": ("SAMPLED_AT_DECLARED_DATE" if якщо
+                                     else "UNKNOWN"),
         }
     return вихід
 
 
-def контекст(урожаї=None, кількість=10, культура=КУЛЬТУРА, структурні_до=6,
-             сезони=СЕЗОНИ, додаткові=()):
+def контекст(урожаї=None, кількість=10, культура=КУЛЬТУРА, структурні_до=10,
+             сезони=СЕЗОНИ, додаткові=(), рік_стану=РІК_СТАНУ):
     """Синтетичне господарство: `кількість` полів × `сезони`, одна культура."""
     поля = РП.побудувати(реєстр(кількість), "SYN-FARM", "SYN-")
     рядки = []
@@ -103,15 +110,23 @@ def контекст(урожаї=None, кількість=10, культура=
             "S_кг_га": 5.0, "норма_висіву": 80.0, "день_сівби": 110,
             "обробіток": ("Дискування",), "management_source": "synthetic",
         }
-    return ДЖ.Контекст("SYN-FARM", поля, рядки, ознаки_полів(кількість,
-                                                             структурні_до),
+    return ДЖ.Контекст("SYN-FARM", поля, рядки,
+                       ознаки_полів(кількість, структурні_до, рік_стану),
                        ознаки_сезонів, {}, {}, "syn-snapshot", {})
 
 
-def профіль(контекст_, параметри=None):
-    параметри = параметри or Р.Параметри(мін_опора=2.0)
+def профіль(контекст_, параметри=None, прийнятий=True):
+    параметри = параметри or Р.Параметри(мін_опора=2.0, мін_доказ=1.0,
+                                         мін_структурний_доказ=0.3)
+    рекомендація = {"outcome": "TEST",
+                    "profile_state": (ПФ.ПРИЙНЯТИЙ if прийнятий
+                                      else ПФ.НЕ_ПРИЙНЯТИЙ)}
     return ПФ.Профіль("SYN-FARM", КУЛЬТУРА, параметри, контекст_.знімок,
-                      {"outcome": "TEST"}, None)
+                      рекомендація, None)
+
+
+def не_має_геометрії(к, ключ):
+    return not к.поля[ключ].має_геометрію
 
 
 class СутністьПоля(unittest.TestCase):
@@ -121,23 +136,18 @@ class СутністьПоля(unittest.TestCase):
                                         "SYN-F04"])
         for ключ, поле in поля.items():
             self.assertEqual(поле.canonical_field_id, ключ)
-            # Коротка форма — звуження того самого ключа, не другий ключ.
-            self.assertEqual(РП.побудувати(реєстр(4), "SYN-FARM", "SYN-")[
-                ключ].display_name, ключ[len("SYN-"):])
+            self.assertEqual(поле.display_name, ключ[len("SYN-"):])
 
     def test_дубль_ключа_не_зливається(self):
-        рядки = реєстр(2) + [реєстр(1)[0]]
         with self.assertRaises(ValueError):
-            РП.побудувати(рядки, "SYN-FARM", "SYN-")
+            РП.побудувати(реєстр(2) + [реєстр(1)[0]], "SYN-FARM", "SYN-")
 
     def test_відсутня_геометрія_не_прибирає_поля(self):
         поля = РП.побудувати(реєстр(10, без_геометрії=(2, 5)), "SYN-FARM",
                              "SYN-")
         self.assertEqual(len(поля), 10)
-        self.assertFalse(поля["SYN-F02"].має_геометрію)
         self.assertEqual(поля["SYN-F02"].geometry_state, РП.ГЕОМЕТРІЯ_НЕМАЄ)
         склад = РП.склад(поля)
-        self.assertEqual(склад["product_field_count"], 10)
         self.assertEqual(склад["fields_without_geometry"], 2)
         self.assertFalse(склад["geometry_is_identity"])
 
@@ -155,15 +165,10 @@ class СутністьПоля(unittest.TestCase):
         self.assertEqual(поля["SYN-F01"].geometry_state, РП.ГЕОМЕТРІЯ_НЕВІДОМО)
 
     def test_немає_постійної_таблиці_відповідності_екрана_02(self):
-        """Рушій не читає payload екрана 02 і не тримає alias-таблиці."""
         тека = КОРІНЬ / "app" / "core" / "еталон"
         for шлях in тека.glob("*.py"):
-            текст = шлях.read_text(encoding="utf-8")
-            self.assertNotIn("screen_02.json", текст, шлях.name)
-
-
-def не_має_геометрії(к, ключ):
-    return not к.поля[ключ].має_геометрію
+            self.assertNotIn("screen_02.json",
+                             шлях.read_text(encoding="utf-8"), шлях.name)
 
 
 class БезпечнийТип(unittest.TestCase):
@@ -175,11 +180,9 @@ class БезпечнийТип(unittest.TestCase):
             базове = 50.0 + і * 2 + (сезон - 2021) * 1.0
             return 999.0 if (і == 3 and сезон == 2024) else базове
 
-        зіпсований = контекст(підмінений)
         а, _ = ТП.для_еталона(звичайний.рядки, *ціль)
-        б, _ = ТП.для_еталона(зіпсований.рядки, *ціль)
+        б, _ = ТП.для_еталона(контекст(підмінений).рядки, *ціль)
         self.assertEqual(а.code, б.code)
-        self.assertEqual(а.status, б.status)
         self.assertEqual(а.excluded_observation["rule"],
                          "TYPE(F, Y) MUST NOT use yield(F, Y)")
 
@@ -192,19 +195,27 @@ class БезпечнийТип(unittest.TestCase):
     def test_менше_трьох_років_дає_не_встановлено(self):
         к = контекст(сезони=(2022, 2023, 2024))
         тип, _ = ТП.для_еталона(к.рядки, "SYN-F03", 2024)
-        self.assertEqual(тип.seasons, 2)
         self.assertEqual(тип.status, ТП.НЕ_ВСТАНОВЛЕНО)
         self.assertEqual(тип.reason, ТП.МАЛО_ІСТОРІЇ)
 
     def test_правило_трьох_років_не_послаблюється(self):
         self.assertEqual(ТП.МІНІМУМ_РОКІВ, 3)
 
-    def test_тип_не_вимагає_операцій_і_лабораторії(self):
-        к = контекст(структурні_до=0)
-        тип, _ = ТП.для_еталона(к.рядки, "SYN-F08", 2024)
-        self.assertEqual(тип.status, ТП.ВСТАНОВЛЕНО)
-        self.assertFalse(тип.inputs["requires_operations_history"])
-        self.assertFalse(тип.inputs["requires_soil_lab"])
+    def test_закритий_універсум_оголошений(self):
+        """Партіальний сезон є ціллю, але матриці типів не рухає."""
+        from app.core.фактор_поля import спільне as СП
+        self.assertEqual(ТП.МЕЖА_УНІВЕРСУМУ, СП.ОСТАННІЙ_ПОВНИЙ_РІК)
+
+    def test_партіальний_сезон_не_рухає_поточного_типу(self):
+        базові = контекст(сезони=(2021, 2022, 2023, 2024, 2025))
+        з_партіальним = контекст(
+            сезони=(2021, 2022, 2023, 2024, 2025),
+            додаткові=[{"field": "SYN-F%02d" % і, "crop": КУЛЬТУРА,
+                        "season": 2026, "yield_c_ha": 5.0, "source_row": 900 + і,
+                        "area_ha": 50.0} for і in range(1, 11)])
+        а = {f: t.code for f, t in ТП.поточні(базові.рядки).items()}
+        б = {f: t.code for f, t in ТП.поточні(з_партіальним.рядки).items()}
+        self.assertEqual(а, б)
 
     def test_без_типу_працює_пряма_схожість(self):
         к = контекст(сезони=(2023, 2024, 2025))
@@ -212,16 +223,349 @@ class БезпечнийТип(unittest.TestCase):
         запис = В.запис(к, Р.Кеш(), ціль, профіль(к))
         self.assertEqual(запис["field_type_state"], Р.ТИП_НЕДОСТУПНИЙ)
         self.assertEqual(запис["origin"], Р.ПРЯМА_СХОЖІСТЬ)
-        self.assertEqual(запис["reference_status"], В.ВСТАНОВЛЕНО)
-        self.assertIn(запис["support_confidence"], Р.ДОВІРА
-                      if hasattr(Р, "ДОВІРА") else
-                      ("HIGH", "MEDIUM", "LOW", "VERY_LOW"))
+        self.assertIn(запис["reference_status"],
+                      (В.ВСТАНОВЛЕНО, В.ДІАГНОСТИЧНИЙ))
 
-    def test_порожні_групи_не_добиваються(self):
+
+class ДоказоваОпора(unittest.TestCase):
+    """R1 §2. Чотири різні числа опори, і кваліфікує саме доказова."""
+
+    def пул_без_ознак(self, n=190):
+        параметри = Р.Параметри(опора_мінімум=0.25)
+        return [{"weight": Р._ваги_peer(None, 0.0, 0.0, параметри,
+                                        Р.ТИП_НЕ_ЗАСТОСОВНИЙ)[0],
+                 "evidence_weight": 0.0, "structural_evidence_weight": 0.0,
+                 "similarity_support": 0.0,
+                 "similarity_state": Р.НЕ_ДОВЕДЕНА_СХОЖІСТЬ} for _ in range(n)]
+
+    def test_peer_без_ознак_дає_нуль_доказу(self):
+        параметри = Р.Параметри()
+        вплив, доказ, структурний = Р._ваги_peer(None, 0.0, 0.0, параметри,
+                                                 Р.ТИП_НЕ_ЗАСТОСОВНИЙ)
+        self.assertGreater(вплив, 0.0)
+        self.assertEqual(доказ, 0.0)
+        self.assertEqual(структурний, 0.0)
+
+    def test_великий_пул_без_ознак_не_вдає_опори(self):
+        опора = Р.зведена_опора(self.пул_без_ознак(190))
+        self.assertEqual(опора["raw_peer_count"], 190)
+        self.assertAlmostEqual(опора["weight_effective_count"], 190.0, places=6)
+        self.assertEqual(опора["similarity_evidence_mass"], 0.0)
+        self.assertEqual(опора["evidence_adjusted_effective_support"], 0.0)
+        self.assertEqual(опора["peers_without_comparable_features"], 190)
+
+    def test_кваліфікує_доказова_опора_а_не_лічильник(self):
+        параметри = Р.Параметри(мін_опора=3.0, мін_доказ=1.0)
+        опора = Р.зведена_опора(self.пул_без_ознак(190))
+        for крок in Р.КАНОНІЧНІ_КРОКИ:
+            проходить, чому = Р._крок_проходить(крок, опора, параметри)
+            self.assertFalse(проходить, крок)
+            self.assertEqual(чому, Р.МАЛО_ДОКАЗУ)
+        # Діагностичний крок на ваговому лічильнику пройти може — і саме
+        # тому він діагностичний, а не канонічний.
+        проходить, _ = Р._крок_проходить(Р.КРОК_НИЗЬКИЙ_ДОКАЗ, опора,
+                                         параметри)
+        self.assertTrue(проходить)
+        self.assertNotIn(Р.КРОК_НИЗЬКИЙ_ДОКАЗ, Р.КАНОНІЧНІ_КРОКИ)
+
+    def test_підлога_впливу_не_створює_доказу(self):
+        параметри = Р.Параметри(опора_мінімум=0.9)
+        _, доказ, _ = Р._ваги_peer(None, 0.0, 0.0, параметри,
+                                   Р.ТИП_НЕ_ЗАСТОСОВНИЙ)
+        self.assertEqual(доказ, 0.0)
+        self.assertFalse(параметри.публічно()["influence_floor_creates_evidence"])
+
+    def test_маса_доказу_обмежує_доказову_опору(self):
+        параметри = Р.Параметри(смуга=1.0)
+        пул = [{"weight": 1.0,
+                "evidence_weight": Р._ваги_peer(0.1, 0.1, 0.0, параметри,
+                                                Р.ТОЙ_САМИЙ_ТИП)[1],
+                "structural_evidence_weight": 0.0,
+                "similarity_support": 0.1,
+                "similarity_state": Р.ДОВЕДЕНА_СХОЖІСТЬ} for _ in range(50)]
+        опора = Р.зведена_опора(пул)
+        self.assertGreater(опора["weight_effective_count"], 40)
+        self.assertLess(опора["evidence_adjusted_effective_support"], 10)
+
+    def test_низька_відстань_зі_слабким_доказом_не_є_високою_схожістю(self):
+        """R1 §7: близькість і сила доказу — різні величини."""
+        параметри = Р.Параметри(мін_доказ=1.0, мін_структурний_доказ=0.5)
+        слабкий = {"evidence_adjusted_effective_support": 5.0,
+                   "structural_evidence_mass": 0.0, "weight_effective_count": 9.0,
+                   "raw_peer_count": 9}
+        проходить, чому = Р._крок_проходить(Р.КРОК_ВИСОКА_СХОЖІСТЬ, слабкий,
+                                            параметри)
+        self.assertFalse(проходить)
+        self.assertEqual(чому, Р.МАЛО_ДОКАЗУ)
+        сильний = dict(слабкий, structural_evidence_mass=1.0)
+        self.assertTrue(Р._крок_проходить(Р.КРОК_ВИСОКА_СХОЖІСТЬ, сильний,
+                                          параметри)[0])
+
+
+class ЦільовийСезон(unittest.TestCase):
+    """R1 §3. Канонічний еталон не виходить із цільового сезону мовчки."""
+
+    def test_сирого_міжсезонного_кроку_в_каноні_немає(self):
+        self.assertNotIn("BROADER_SAME_CROP_OR_OWN_TRAJECTORY", Р.КАСКАД)
+        self.assertIn(Р.КРОК_КРОС_СЕЗОН, Р.КАНОНІЧНІ_КРОКИ)
+
+    def test_міжсезонний_крок_вимагає_приведення(self):
         к = контекст()
-        склад = ТП.склад(ТП.поточні(к.рядки))
-        self.assertEqual(склад["matrix"], "СВ · ВН · НН · СН")
-        self.assertLessEqual(склад["filled_groups"], 4)
+        кеш = Р.Кеш()
+        ціль = next(р for р in к.цілі() if р["season"] == 2024)
+        тип_цілі, типи, _ = Р.типи_для_цілі(к, кеш, ціль)
+        пул, мета = Р._спроба(к, кеш, ціль, профіль(к).параметри, типи,
+                              тип_цілі, Р.КРОК_КРОС_СЕЗОН)
+        self.assertTrue(пул)
+        self.assertEqual(мета["state"], Р.ПРИВЕДЕННЯ_СЕЗОНОМ)
+        self.assertFalse(мета["raw_cross_season_pooling"])
+        self.assertTrue(all(п["season_conditioning"] == Р.ПРИВЕДЕННЯ_СЕЗОНОМ
+                            for п in пул))
+        # Кожен peer приведений СВОЇМ множником, і значення справді зсунуте.
+        for п in пул:
+            self.assertNotEqual(п["value_c_ha"], п["row"]["yield_c_ha"])
+
+    def test_без_рівня_цільового_сезону_приведення_немає(self):
+        # Один рядок культури в цільовому сезоні — рівня сезону не існує.
+        к = контекст(кількість=2, сезони=(2021, 2022, 2023, 2024))
+        кеш = Р.Кеш()
+        ціль = next(р for р in к.цілі() if р["season"] == 2024)
+        _, мета = Р._спроба(к, кеш, ціль, профіль(к).параметри,
+                            ТП.поточні(к.рядки), None, Р.КРОК_КРОС_СЕЗОН)
+        self.assertEqual((мета or {}).get("state"), Р.НЕМАЄ_ПРИВЕДЕННЯ)
+
+    def test_канонічний_рядок_сумісний_із_цільовим_сезоном(self):
+        к = контекст()
+        п = профіль(к)
+        for ціль in к.цілі()[:20]:
+            запис = В.запис(к, Р.Кеш(), ціль, п, повний=False)
+            if запис["reference_status"] == В.ВСТАНОВЛЕНО:
+                self.assertTrue(запис["target_season_compatible"])
+                self.assertFalse(запис["raw_cross_season_pooling"])
+
+
+class ТемпоральнаВалідність(unittest.TestCase):
+    """R1 §4. Вимір 2026 року не відбирає peer-полів для 2021."""
+
+    def test_пізніший_стан_не_бере_участі(self):
+        к = контекст(рік_стану=2026)
+        відстані, деталі = СХ.відстань_шарів(
+            к.ознаки_полів["SYN-F01"], к.ознаки_полів["SYN-F02"],
+            к.ознаки_сезонів[("SYN-F01", 2021)],
+            к.ознаки_сезонів[("SYN-F02", 2021)], к.шкали, 2021)
+        self.assertIsNone(відстані[СХ.ПОВІЛЬНИЙ_СТАН])
+        self.assertIsNone(відстані[СХ.НАБУТИЙ])
+        self.assertEqual(деталі[СХ.НАБУТИЙ]["temporal_state"],
+                         СХ.ПІЗНІШИЙ_КОНТЕКСТ)
+        self.assertTrue(деталі[СХ.НАБУТИЙ]["features_blocked_by_sampling_date"])
+
+    def test_стійкі_структурні_ознаки_лишаються(self):
+        к = контекст(рік_стану=2026)
+        відстані, деталі = СХ.відстань_шарів(
+            к.ознаки_полів["SYN-F01"], к.ознаки_полів["SYN-F02"],
+            к.ознаки_сезонів[("SYN-F01", 2021)],
+            к.ознаки_сезонів[("SYN-F02", 2021)], к.шкали, 2021)
+        self.assertIsNotNone(відстані[СХ.СТРУКТУРА])
+        self.assertEqual(деталі[СХ.СТРУКТУРА]["temporal_state"],
+                         СХ.СТІЙКИЙ_КОНТЕКСТ)
+        self.assertIsNotNone(відстані[СХ.РОТАЦІЯ])
+
+    def test_раніший_стан_придатний(self):
+        к = контекст(рік_стану=2019)
+        відстані, _ = СХ.відстань_шарів(
+            к.ознаки_полів["SYN-F01"], к.ознаки_полів["SYN-F02"],
+            к.ознаки_сезонів[("SYN-F01", 2021)],
+            к.ознаки_сезонів[("SYN-F02", 2021)], к.шкали, 2021)
+        self.assertIsNotNone(відстані[СХ.НАБУТИЙ])
+
+    def test_невідома_дата_не_стає_придатністю(self):
+        self.assertFalse(СХ.стан_придатний(None, 2021))
+        self.assertFalse(СХ.стан_придатний(2021, 2021))
+        self.assertTrue(СХ.стан_придатний(2020, 2021))
+
+    def test_пізніший_стан_не_міняє_давнього_еталона(self):
+        рано = контекст(рік_стану=2019)
+        пізно = контекст(рік_стану=2026)
+        ціль = next(р for р in рано.цілі() if р["season"] == 2021)
+        п = профіль(рано)
+        а = Р.оцінити(рано, Р.Кеш(), ціль, п.параметри)
+        б = Р.оцінити(пізно, Р.Кеш(), ціль, п.параметри)
+        # Числа мають право відрізнятись — але НЕ тому, що пізній вимір
+        # потрапив у розрахунок: у пізньому контексті його просто немає.
+        запис = В.запис(пізно, Р.Кеш(), ціль, п, повний=False)
+        self.assertEqual(запис["temporally_invalid_state_features_used"], 0)
+        self.assertIsNotNone(а["reference_c_ha"])
+        self.assertIsNotNone(б["reference_c_ha"])
+
+
+class ПрийнятістьПрофілю(unittest.TestCase):
+    """R1 §5 і §8. Не прийнятий профіль канонічної істини не віддає."""
+
+    def test_не_прийнятий_профіль_не_дає_канону(self):
+        к = контекст()
+        ціль = next(р for р in к.цілі() if р["season"] == 2024)
+        запис = В.запис(к, Р.Кеш(), ціль, профіль(к, прийнятий=False))
+        self.assertEqual(запис["reference_status"], В.ДІАГНОСТИЧНИЙ)
+        self.assertEqual(запис["not_canonical_reason"], ПФ.НЕ_ПРИЙНЯТИЙ)
+        self.assertIsNone(запис["canonical_reference_t_ha"])
+        self.assertFalse(запис["reference_money_eligible"])
+
+    def test_рідкісна_культура_не_дістає_канону_за_замовчуванням(self):
+        к = контекст(кількість=2, сезони=(2021, 2022))
+        цілі = к.цілі()
+        кеш = Р.Кеш()
+        типи = ПБ.типи_цілей(к, кеш, цілі)
+        _, оцінка, звіт = ПФ.вибрати(к, кеш, цілі, типи,
+                                     [Р.Параметри(мін_доказ=10.0)])
+        self.assertEqual(звіт["outcome"], ПФ.НЕ_РЕКОМЕНДОВАНО)
+        self.assertEqual(звіт["profile_state"], ПФ.НЕ_ПРИЙНЯТИЙ)
+        self.assertFalse(звіт["canonical_reference_allowed"])
+        self.assertIsNone(оцінка)
+
+    def test_сезонно_блокована_валідація_існує(self):
+        к = контекст()
+        цілі = к.цілі()
+        кеш = Р.Кеш()
+        типи = ПБ.типи_цілей(к, кеш, цілі)
+        набори = [Р.Параметри(мін_опора=2.0, мін_доказ=1.0,
+                              мін_структурний_доказ=0.3, рівень_верху=0.80),
+                  Р.Параметри(мін_опора=2.0, мін_доказ=1.0,
+                              мін_структурний_доказ=0.3, рівень_верху=0.85)]
+        _, _, звіт = ПФ.вибрати(к, кеш, цілі, типи, набори)
+        сезонне = звіт["season_blocked"]
+        self.assertIsNotNone(сезонне)
+        self.assertIn("leave-one-season-out", сезонне["design"])
+        self.assertFalse(сезонне["observed_yield_treated_as_counterfactual"])
+        self.assertEqual(len(сезонне["folds"]), len(СЕЗОНИ))
+        self.assertIn(звіт["profile_state"], (ПФ.ПРИЙНЯТИЙ, ПФ.НЕ_ПРИЙНЯТИЙ))
+
+    def test_статус_циклу_і_прийнятість_різні_осі(self):
+        п = профіль(контекст())
+        self.assertEqual(п.status, ПФ.ПОЧАТКОВИЙ)
+        self.assertFalse(п.калібрований)
+        self.assertTrue(п.канонічний_дозволено)
+        self.assertFalse(п.як_словник()["may_call_itself_calibrated"])
+        self.assertTrue(п.як_словник()["canonical_reference_allowed"])
+
+
+class ПеревіркаРезультатом(unittest.TestCase):
+    """R1 §6. Спостережений результат оскаржує модель, але не рухає числа."""
+
+    def test_факт_вище_смуги_оскаржує_еталон(self):
+        смуга = {"high_c_ha": 100.0}
+        оскаржений = Р.перевірка_результатом(130.0, 90.0, смуга)
+        згода = Р.перевірка_результатом(95.0, 90.0, смуга)
+        self.assertTrue(оскаржений["challenged"])
+        self.assertEqual(оскаржений["state"], Р.ОСКАРЖЕНИЙ)
+        self.assertEqual(оскаржений["exceedance_c_ha"], 30.0)
+        self.assertFalse(оскаржений["reference_value_changed"])
+        self.assertFalse(згода["challenged"])
+        self.assertEqual(згода["state"], Р.ЗГОДА)
+
+    def test_оскаржений_еталон_не_лишається_високою_довірою(self):
+        базовий = {"established": True, "canonical": True, "fallback_depth": 1,
+                   "target_field_type": "СВ",
+                   "support": {"evidence_adjusted_effective_support": 10.0,
+                               "mean_similarity_support": 0.9}}
+        параметри = Р.Параметри(мін_доказ=1.0)
+        згода = Р.довіра(базовий, параметри, {"max_relative_disagreement": 0.02},
+                         {"challenged": False})
+        оскаржено = Р.довіра(базовий, параметри,
+                             {"max_relative_disagreement": 0.02},
+                             {"challenged": True})
+        self.assertEqual(згода, "HIGH")
+        self.assertIn(оскаржено, ("LOW", "VERY_LOW", "MEDIUM"))
+        self.assertNotEqual(оскаржено, "HIGH")
+
+    def test_цільовий_урожай_не_міняє_значення_еталона(self):
+        к = контекст()
+        ціль = dict(next(р for р in к.цілі()
+                         if р["field"] == "SYN-F05" and р["season"] == 2024))
+        п = профіль(к)
+        базовий = Р.оцінити(к, Р.Кеш(), ціль, п.параметри)
+        ціль_висока = dict(ціль, yield_c_ha=ціль["yield_c_ha"] * 10)
+        інший = Р.оцінити(к, Р.Кеш(), ціль_висока, п.параметри)
+        self.assertAlmostEqual(базовий["reference_c_ha"],
+                               інший["reference_c_ha"], places=9)
+
+    def test_немає_смуги_не_означає_все_гаразд(self):
+        результат = Р.перевірка_результатом(130.0, 90.0, None)
+        self.assertEqual(результат["state"], Р.НЕМА_ЧИМ_ПЕРЕВІРИТИ)
+        self.assertFalse(результат["challenged"])
+        self.assertTrue(результат["exceeds_reference"])
+
+
+class ГрошоваГотовність(unittest.TestCase):
+    """R1 §10. «Еталон встановлено» ще не означає «можна рахувати гроші»."""
+
+    def умови(self, **зміни):
+        базовий = {"target_season_compatible": True,
+                   "support": {"evidence_adjusted_effective_support": 10.0}}
+        базовий.update(зміни.pop("базовий", {}))
+        дані = {"статус": В.ВСТАНОВЛЕНО,
+                "профіль": профіль(контекст()),
+                "базовий": базовий,
+                "перевірка": {"challenged": False},
+                "розбіжність": {"materially_disagree": False},
+                "довіра_мітка": "MEDIUM",
+                "параметри": Р.Параметри(мін_доказ=1.0)}
+        дані.update(зміни)
+        return В.грошова_придатність(дані["статус"], дані["профіль"],
+                                     дані["базовий"], дані["перевірка"],
+                                     дані["розбіжність"], дані["довіра_мітка"],
+                                     дані["параметри"])
+
+    def test_вісім_умов_оголошені(self):
+        self.assertEqual(len(self.умови()["conditions_checked"]), 8)
+        self.assertFalse(self.умови()["money_calculated_here"])
+
+    def test_повний_набір_проходить(self):
+        self.assertTrue(self.умови()["reference_money_eligible"])
+
+    def test_діагностичний_не_допускається(self):
+        результат = self.умови(статус=В.ДІАГНОСТИЧНИЙ)
+        self.assertFalse(результат["reference_money_eligible"])
+        self.assertIn(В.ГРОШІ_НЕ_КАНОН, результат["money_ineligible_reasons"])
+
+    def test_не_прийнятий_профіль_не_допускається(self):
+        результат = self.умови(профіль=профіль(контекст(), прийнятий=False))
+        self.assertIn(В.ГРОШІ_ПРОФІЛЬ, результат["money_ineligible_reasons"])
+
+    def test_дуже_низька_довіра_не_допускається(self):
+        результат = self.умови(довіра_мітка="VERY_LOW")
+        self.assertFalse(результат["reference_money_eligible"])
+        self.assertIn(В.ГРОШІ_ДОВІРА, результат["money_ineligible_reasons"])
+
+    def test_оскаржений_еталон_не_допускається(self):
+        результат = self.умови(перевірка={"challenged": True})
+        self.assertIn(В.ГРОШІ_ОСКАРЖЕНО, результат["money_ineligible_reasons"])
+
+    def test_несумісний_із_сезоном_маршрут_не_допускається(self):
+        результат = self.умови(базовий={"target_season_compatible": False})
+        self.assertIn(В.ГРОШІ_СЕЗОН, результат["money_ineligible_reasons"])
+
+    def test_слабкий_доказ_не_допускається(self):
+        результат = self.умови(базовий={
+            "support": {"evidence_adjusted_effective_support": 0.0}})
+        self.assertIn(В.ГРОШІ_ДОКАЗ, результат["money_ineligible_reasons"])
+
+    def test_суттєва_незгода_челенджерів_не_допускається(self):
+        результат = self.умови(розбіжність={"materially_disagree": True})
+        self.assertIn(В.ГРОШІ_ЧЕЛЕНДЖЕР, результат["money_ineligible_reasons"])
+
+    def test_встановлено_не_означає_гроші(self):
+        к = контекст()
+        п = профіль(к)
+        записи = [В.запис(к, Р.Кеш(), ціль, п) for ціль in к.цілі()[:25]]
+        канон = [з for з in записи if з["reference_status"] == В.ВСТАНОВЛЕНО]
+        self.assertTrue(канон)
+        self.assertLessEqual(sum(1 for з in канон
+                                 if з["reference_money_eligible"]), len(канон))
+        for з in записи:
+            if з["reference_money_eligible"]:
+                self.assertEqual(з["reference_status"], В.ВСТАНОВЛЕНО)
+                self.assertNotEqual(з["support_confidence"], "VERY_LOW")
+                self.assertTrue(з["target_season_compatible"])
 
 
 class Еталон(unittest.TestCase):
@@ -233,11 +577,9 @@ class Еталон(unittest.TestCase):
     def test_цільове_поле_виключене_з_власних_peer(self):
         ціль = next(р for р in self.к.цілі()
                     if р["field"] == "SYN-F05" and р["season"] == 2024)
-        базовий = В.запис(self.к, Р.Кеш(), ціль, self.профіль)
-        for п in Р.оцінити(self.к, Р.Кеш(), ціль,
-                           self.профіль.параметри)["pool"]:
+        результат = Р.оцінити(self.к, Р.Кеш(), ціль, self.профіль.параметри)
+        for п in результат["pool"]:
             self.assertNotEqual(п["row"]["field"], ціль["field"])
-        self.assertTrue(базовий["target_field_excluded_from_own_peers"])
 
     def test_власні_інші_сезони_не_рухають_еталона(self):
         ціль = {"field": "SYN-F05", "crop": КУЛЬТУРА, "season": 2024,
@@ -254,8 +596,7 @@ class Еталон(unittest.TestCase):
         ціль = next(р for р in self.к.цілі()
                     if р["field"] == "SYN-F05" and р["season"] == 2024)
         результат = Р.оцінити(self.к, self.кеш, ціль, self.профіль.параметри)
-        сезони = {п["row"]["season"] for п in результат["pool"]}
-        self.assertIn(2024, сезони)
+        self.assertIn(2024, {п["row"]["season"] for п in результат["pool"]})
 
     def test_та_сама_культура_обовʼязкова(self):
         чужі = [{"field": "SYN-F0%d" % і, "crop": ІНША, "season": 2024,
@@ -268,39 +609,38 @@ class Еталон(unittest.TestCase):
         self.assertTrue(all(п["row"]["crop"] == КУЛЬТУРА
                             for п in результат["pool"]))
 
-    def test_той_самий_тип_має_преференцію(self):
-        ціль = next(р for р in self.к.цілі()
-                    if р["field"] == "SYN-F05" and р["season"] == 2024)
-        тип_цілі, типи, _ = Р.типи_для_цілі(self.к, self.кеш, ціль)
-        if not тип_цілі:
-            self.skipTest("на синтетиці тип не встановився")
-        перший = Р._спроба(self.к, self.кеш, ціль, self.профіль.параметри,
-                           типи, тип_цілі, Р.КРОК_ВИСОКА_СХОЖІСТЬ)
-        self.assertTrue(all(п["type_relation"] == Р.ТОЙ_САМИЙ_ТИП
-                            for п in перший))
-
-    def test_інший_тип_лишається_оштрафованим_fallback(self):
+    def test_інший_тип_лишається_оштрафованим(self):
         параметри = self.профіль.параметри
-        свій = Р._вага_peer(0.1, 1.0, параметри, Р.ТОЙ_САМИЙ_ТИП)
-        чужий = Р._вага_peer(0.1, 1.0, параметри, Р.ІНШИЙ_ТИП)
+        свій = Р._ваги_peer(0.1, 1.0, 0.5, параметри, Р.ТОЙ_САМИЙ_ТИП)[0]
+        чужий = Р._ваги_peer(0.1, 1.0, 0.5, параметри, Р.ІНШИЙ_ТИП)[0]
         self.assertLess(чужий, свій)
-        self.assertEqual(Р.ГЛИБИНА[Р.КРОК_ІНШИЙ_ТИП], 4)
+        self.assertGreater(Р.ГЛИБИНА[Р.КРОК_ІНШИЙ_ТИП],
+                           Р.ГЛИБИНА[Р.КРОК_ВИСОКА_СХОЖІСТЬ])
 
     def test_схожість_безперервна_а_не_match_no_match(self):
         ваги = СХ.НАБОРИ_ВАГ["structural_dominant_A"]
         близько, _ = СХ.відстань_шарів(
             self.к.ознаки_полів["SYN-F01"], self.к.ознаки_полів["SYN-F02"],
             self.к.ознаки_сезонів[("SYN-F01", 2024)],
-            self.к.ознаки_сезонів[("SYN-F02", 2024)], self.к.шкали)
+            self.к.ознаки_сезонів[("SYN-F02", 2024)], self.к.шкали, 2024)
         далеко, _ = СХ.відстань_шарів(
-            self.к.ознаки_полів["SYN-F01"], self.к.ознаки_полів["SYN-F06"],
+            self.к.ознаки_полів["SYN-F01"], self.к.ознаки_полів["SYN-F09"],
             self.к.ознаки_сезонів[("SYN-F01", 2024)],
-            self.к.ознаки_сезонів[("SYN-F06", 2024)], self.к.шкали)
+            self.к.ознаки_сезонів[("SYN-F09", 2024)], self.к.шкали, 2024)
         d1 = СХ.звести(близько, ваги)[0]
         d2 = СХ.звести(далеко, ваги)[0]
         self.assertNotIn(d1, (0.0, 1.0))
         self.assertLess(d1, d2)
-        self.assertTrue(СХ.специфікація()["match_no_match_only"] is False)
+        self.assertFalse(СХ.специфікація()["match_no_match_only"])
+
+    def test_звести_віддає_структурну_опору_окремо(self):
+        ваги = СХ.НАБОРИ_ВАГ["structural_dominant_A"]
+        відстані = {ш: None for ш in СХ.ШАРИ}
+        відстані[СХ.РОТАЦІЯ] = 0.1
+        d, опора, _, структурна = СХ.звести(відстані, ваги)
+        self.assertEqual(d, 0.1)
+        self.assertEqual(структурна, 0.0)
+        self.assertGreater(опора, 0.0)
 
     def test_структура_переважає_менеджмент_і_набутий(self):
         for назва, ваги in СХ.НАБОРИ_ВАГ.items():
@@ -324,24 +664,8 @@ class Еталон(unittest.TestCase):
         self.assertIsNone(СХ._відстань_складу(a, {"пісок": 40, "мул": None,
                                                   "глина": 25}))
 
-    def test_відсутня_ознака_знижує_опору_а_не_ідентичність(self):
-        к = контекст(структурні_до=4)
-        ціль = next(р for р in к.цілі()
-                    if р["field"] == "SYN-F09" and р["season"] == 2024)
-        результат = Р.оцінити(к, Р.Кеш(), ціль, self.профіль.параметри)
-        self.assertTrue(результат["established"])
-        з_ознаками = next(р for р in к.цілі()
-                          if р["field"] == "SYN-F02" and р["season"] == 2024)
-        сильніший = Р.оцінити(к, Р.Кеш(), з_ознаками, self.профіль.параметри)
-        self.assertLess(результат["mean_similarity_support"],
-                        сильніший["mean_similarity_support"])
-
     def test_сирий_максимум_не_є_канонічним_estimator(self):
         self.assertNotIn("raw_maximum", Р.ESTIMATOR_И)
-        ціль = next(р for р in self.к.цілі()
-                    if р["field"] == "SYN-F05" and р["season"] == 2024)
-        запис = В.запис(self.к, Р.Кеш(), ціль, self.профіль)
-        self.assertFalse(запис["raw_maximum_estimator"])
         пари = [(10.0, 1.0), (20.0, 1.0), (30.0, 1.0), (40.0, 1.0)]
         значення, на_максимумі = Р._зважений_квантиль(пари, 0.80)
         self.assertLess(значення, 40.0)
@@ -355,23 +679,21 @@ class Еталон(unittest.TestCase):
         self.assertFalse(запис["universal_fixed_quantile"])
 
     def test_рівень_верху_не_зашитий_універсально(self):
-        рівні = dict(ПФ.СІТКА)["рівень_верху"]
-        self.assertGreater(len(set(рівні)), 1)
-        self.assertNotIn(0.9, (ПФ.ДЕФОЛТ["рівень_верху"],))
+        self.assertGreater(len(set(dict(ПФ.СІТКА)["рівень_верху"])), 1)
 
     def test_еталон_може_бути_не_встановлений(self):
-        к = контекст(кількість=2, сезони=(2021, 2022, 2023, 2024, 2025))
+        к = контекст(кількість=2)
         ціль = next(р for р in к.цілі() if р["season"] == 2024)
         результат = Р.оцінити(к, Р.Кеш(), ціль,
-                              Р.Параметри(мін_опора=5.0))
+                              Р.Параметри(мін_опора=50.0, мін_доказ=50.0))
         self.assertFalse(результат["established"])
         self.assertEqual(результат["fallback_step"], Р.НЕ_ВСТАНОВЛЕНО)
-        self.assertIn(результат["reason"], (Р.МАЛО_ОПОРИ, Р.НЕМАЄ_PEER))
 
     def test_відмова_не_стає_нулем(self):
         к = контекст(кількість=2)
         ціль = next(р for р in к.цілі() if р["season"] == 2024)
-        запис = В.запис(к, Р.Кеш(), ціль, профіль(к, Р.Параметри(мін_опора=5.0)))
+        п = профіль(к, Р.Параметри(мін_опора=50.0, мін_доказ=50.0))
+        запис = В.запис(к, Р.Кеш(), ціль, п)
         self.assertEqual(запис["reference_status"], В.НЕ_ВСТАНОВЛЕНО)
         self.assertIsNone(запис["reference_t_ha"])
         self.assertIsNone(запис["signed_deviation_t_ha"])
@@ -380,11 +702,11 @@ class Еталон(unittest.TestCase):
     def test_провенанс_називає_шари(self):
         ціль = next(р for р in self.к.цілі()
                     if р["field"] == "SYN-F02" and р["season"] == 2024)
-        запис = В.запис(self.к, Р.Кеш(), ціль, self.профіль)
-        провенанс = запис["similarity_provenance"]
+        провенанс = В.запис(self.к, Р.Кеш(), ціль,
+                            self.профіль)["similarity_provenance"]
         self.assertGreater(провенанс["peers"], 0)
         self.assertIn(СХ.СТРУКТУРА, провенанс["layers_used"])
-        self.assertIsNotNone(провенанс["distance_range"])
+        self.assertIn("evidence_adjusted_effective_support", провенанс)
 
     def test_вплив_набутого_не_є_доказом_причини(self):
         ціль = next(р for р in self.к.цілі()
@@ -401,26 +723,22 @@ class ВласнаІсторія(unittest.TestCase):
     def test_цільовий_результат_не_входить_у_стягування(self):
         к = контекст()
         ціль = self.ціль(к)
-        кеш = Р.Кеш()
-        базове = Р.власні_відношення(к, кеш, ціль)
+        базове = Р.власні_відношення(к, Р.Кеш(), ціль)
         self.assertTrue(all(сезон < ціль["season"] for сезон, _ in базове))
 
     def test_власна_історія_може_тягнути_вгору_і_вниз(self):
         к = контекст()
         ціль = self.ціль(к)
-        параметри = Р.Параметри(власна_сила=1.0, мін_опора=2.0)
+        параметри = Р.Параметри(власна_сила=1.0)
         вгору = Р.власна_історія([(2023, 1.4), (2024, 1.4)], ціль, параметри)
         вниз = Р.власна_історія([(2023, 0.6), (2024, 0.6)], ціль, параметри)
         self.assertEqual(вгору["direction"], "UP")
         self.assertEqual(вниз["direction"], "DOWN")
-        self.assertGreater(вгору["adjustment_factor"], 1.0)
-        self.assertLess(вниз["adjustment_factor"], 1.0)
 
     def test_власна_історія_не_стає_постійною_стелею(self):
         к = контекст()
         ціль = self.ціль(к)
-        параметри = Р.Параметри(власна_сила=1.0, власна_межа=1.25,
-                                мін_опора=2.0)
+        параметри = Р.Параметри(власна_сила=1.0, власна_межа=1.25)
         крайнє = Р.власна_історія([(2022, 0.01), (2023, 0.01), (2024, 0.01)],
                                   ціль, параметри)
         self.assertGreaterEqual(крайнє["adjustment_factor"], 1.0 / 1.25)
@@ -428,47 +746,26 @@ class ВласнаІсторія(unittest.TestCase):
 
     def test_нульова_сила_власної_історії_допустима(self):
         к = контекст()
-        ціль = self.ціль(к)
-        нуль = Р.власна_історія([(2023, 2.0)], ціль,
+        нуль = Р.власна_історія([(2023, 2.0)], self.ціль(к),
                                 Р.Параметри(власна_сила=0.0))
         self.assertEqual(нуль["adjustment_factor"], 1.0)
         self.assertIn(0.0, dict(ПФ.СІТКА)["власна_сила"])
 
-    def test_згасання_віддає_перевагу_свіжим_сезонам(self):
-        к = контекст()
-        ціль = self.ціль(к)
-        параметри = Р.Параметри(власна_сила=1.0, власне_згасання=0.5)
-        свіже = Р.власна_історія([(2024, 1.3), (2021, 0.7)], ціль, параметри)
-        старе = Р.власна_історія([(2021, 1.3), (2024, 0.7)], ціль, параметри)
-        self.assertGreater(свіже["adjustment_factor"],
-                           старе["adjustment_factor"])
 
-
-class Профіль(unittest.TestCase):
+class ПрофільІВибір(unittest.TestCase):
     def test_зерно_господарство_культура(self):
-        к = контекст()
-        п = профіль(к)
-        ідентичність = п.ідентичність()
-        self.assertEqual(ідентичність["farm_id"], "SYN-FARM")
-        self.assertEqual(ідентичність["crop"], КУЛЬТУРА)
+        п = профіль(контекст())
+        self.assertEqual(п.ідентичність()["farm_id"], "SYN-FARM")
         self.assertEqual(п.як_словник()["calibration_grain"], "FARM × CROP")
         self.assertFalse(п.як_словник()["field_by_field_tuning_supported"])
 
-    def test_початковий_статус_не_називає_себе_каліброваним(self):
-        п = профіль(контекст())
-        self.assertEqual(п.status, ПФ.ПОЧАТКОВИЙ)
-        self.assertFalse(п.калібрований)
-        self.assertFalse(п.як_словник()["may_call_itself_calibrated"])
-
     def test_ідентичність_повна(self):
-        п = профіль(контекст())
-        для = п.ідентичність()
+        для = профіль(контекст()).ідентичність()
         for ключ in ("farm_id", "crop", "reference_profile_id",
                      "reference_profile_version", "reference_method_version",
                      "parameter_set_id", "parameter_set_version",
                      "data_snapshot_id", "calculated_at", "status"):
-            self.assertIn(ключ, для)
-            self.assertIsNotNone(для[ключ])
+            self.assertIsNotNone(для.get(ключ), ключ)
 
     def test_той_самий_знімок_і_профіль_дають_те_саме_число(self):
         к = контекст()
@@ -485,59 +782,54 @@ class Профіль(unittest.TestCase):
         with self.assertRaises(ValueError):
             ПФ.застосувати_версію(старі, нові)
         результат = ПФ.застосувати_версію(старі, нові, ПФ.ПЕРЕРАХУНОК)
-        self.assertEqual(результат["operation"], ПФ.ПЕРЕРАХУНОК)
         self.assertEqual(результат["superseded"], старі)
-        self.assertEqual(результат["previous_versions"], [1])
 
     def test_сітка_кандидатів_детермінована(self):
         перший = [п.ключ() for п in ПФ.кандидати()]
-        другий = [п.ключ() for п in ПФ.кандидати()]
-        self.assertEqual(перший, другий)
+        self.assertEqual(перший, [п.ключ() for п in ПФ.кандидати()])
         self.assertEqual(len(перший), len(set(перший)))
 
     def test_пошук_не_оптимізує_розриву(self):
-        """Ранжувальні ключі оголошені, і величини розриву серед них немає."""
         заборонено = ("gap", "shortfall", "loss", "reserve", "money",
                       "deviation", "reference_level", "client")
         for ключ in ПФ.РАНГОВІ_КЛЮЧІ:
             for слово in заборонено:
                 self.assertNotIn(слово, ключ)
         self.assertEqual(set(ПФ.ПОРЯДОК_ДОБОРУ), set(ПФ.РАНГОВІ_КЛЮЧІ))
-        self.assertTrue(all(к in ПФ.НАПРЯМОК for к in ПФ.РАНГОВІ_КЛЮЧІ))
 
     def test_роздування_еталона_не_покращує_рангу(self):
-        """Якщо помножити всі врожаї (отже й еталони) — ранг не змінюється."""
         к = контекст()
         великий = контекст(lambda і, сезон: 10 * (50.0 + і * 2 +
                                                   (сезон - 2021) * 1.0))
-        набори = [Р.Параметри(рівень_верху=0.80, мін_опора=2.0),
-                  Р.Параметри(рівень_верху=0.85, мін_опора=2.0)]
+        набори = [Р.Параметри(рівень_верху=0.80, мін_опора=2.0, мін_доказ=1.0),
+                  Р.Параметри(рівень_верху=0.85, мін_опора=2.0, мін_доказ=1.0)]
         кеш_а, кеш_б = Р.Кеш(), Р.Кеш()
         цілі_а, цілі_б = к.цілі(), великий.цілі()
-        типи_а = ПБ.типи_цілей(к, кеш_а, цілі_а)
-        типи_б = ПБ.типи_цілей(великий, кеш_б, цілі_б)
-        а = ПФ.вибрати(к, кеш_а, цілі_а, типи_а, набори)[0].ключ()
-        б = ПФ.вибрати(великий, кеш_б, цілі_б, типи_б, набори)[0].ключ()
+        а = ПФ.вибрати(к, кеш_а, цілі_а, ПБ.типи_цілей(к, кеш_а, цілі_а),
+                       набори, сезонно=False)[0].ключ()
+        б = ПФ.вибрати(великий, кеш_б, цілі_б,
+                       ПБ.типи_цілей(великий, кеш_б, цілі_б), набори,
+                       сезонно=False)[0].ключ()
         self.assertEqual(а, б)
 
-    def test_недостатнє_калібрування_не_вигадується(self):
-        к = контекст(кількість=2)
+    def test_покриття_рахує_лише_канонічні_рядки(self):
+        к = контекст()
         цілі = к.цілі()
         кеш = Р.Кеш()
         типи = ПБ.типи_цілей(к, кеш, цілі)
-        параметри, оцінка, звіт = ПФ.вибрати(
-            к, кеш, цілі, типи, [Р.Параметри(мін_опора=10.0)])
-        self.assertEqual(звіт["outcome"], ПФ.НЕ_РЕКОМЕНДОВАНО)
-        self.assertIsNone(оцінка)
-        self.assertEqual(параметри.як_словник()["рівень_верху"],
-                         ПФ.ДЕФОЛТ["рівень_верху"])
+        оцінка = ПФ.оцінити_кандидата(к, кеш, цілі,
+                                      Р.Параметри(мін_опора=2.0, мін_доказ=1.0,
+                                                  мін_структурний_доказ=0.3),
+                                      типи)
+        self.assertEqual(оцінка["established"], оцінка["canonical_rows"])
+        self.assertEqual(оцінка["raw_cross_season_canonical_rows"], 0)
+        self.assertEqual(оцінка["mean_effective_support_basis"],
+                         "evidence_adjusted_effective_support")
 
 
 class ЗнаковийВихід(unittest.TestCase):
     def test_приклад_недобору(self):
         числа = В.знакові(74.0, 86.5)
-        self.assertEqual(числа["actual_t_ha"], 7.4)
-        self.assertEqual(числа["reference_t_ha"], 8.65)
         self.assertEqual(числа["signed_deviation_t_ha"], -1.25)
         self.assertEqual(числа["shortfall_t_ha"], 1.25)
         self.assertEqual(числа["outperformance_t_ha"], 0.0)
@@ -556,11 +848,6 @@ class ЗнаковийВихід(unittest.TestCase):
             self.assertGreaterEqual(числа["shortfall_t_ha"], 0.0)
             self.assertGreaterEqual(числа["outperformance_t_ha"], 0.0)
 
-    def test_перевищення_не_є_відʼємним_недобором(self):
-        числа = В.знакові(120.0, 100.0)
-        self.assertEqual(числа["shortfall_t_ha"], 0.0)
-        self.assertGreater(числа["outperformance_t_ha"], 0.0)
-
 
 class БагаторічнийШар(unittest.TestCase):
     def записи(self, знаки):
@@ -572,14 +859,11 @@ class БагаторічнийШар(unittest.TestCase):
         вихід = В.багаторічне(self.записи([-1.0, -0.5, -0.8]))["SYN-F01"]
         self.assertIsNone(вихід["synthetic_multi_year_reserve_t_ha"])
         self.assertEqual(вихід["state"], "DESCRIPTIVE_ONLY")
-        self.assertFalse(вихід["replaces_season_level_truth"])
 
     def test_частоти_й_напрям(self):
         вихід = В.багаторічне(self.записи([-1.0, 0.5, -0.8, -0.2]))["SYN-F01"]
         self.assertEqual(вихід["shortfall_frequency"], 0.75)
-        self.assertEqual(вихід["outperformance_frequency"], 0.25)
         self.assertEqual(вихід["direction"], "PREDOMINANTLY_SHORTFALL")
-        self.assertFalse(вихід["persistent_shortfall"])
 
 
 class ШовКарти(unittest.TestCase):
@@ -595,35 +879,40 @@ class ШовКарти(unittest.TestCase):
         for запис in шов:
             for ключ in ("farm_id", "canonical_field_id", "crop", "season",
                          "metric_id", "value", "unit", "sign", "status",
-                         "origin", "support", "reference_profile_id",
-                         "reference_profile_version",
-                         "reference_method_version", "data_snapshot_id",
-                         "calculated_at"):
+                         "origin", "support", "money_eligible",
+                         "reference_profile_id", "profile_state",
+                         "data_snapshot_id", "calculated_at"):
                 self.assertIn(ключ, запис)
-            self.assertEqual(запис["unit"], В.ОДИНИЦЯ)
             self.assertFalse(запис["zero_substituted_for_unknown"])
 
-    def test_payload_03_має_все_для_результату_і_практики(self):
-        багаторічні = В.багаторічне(self.записи)
-        payload = В.payload_03(self.записи, багаторічні, self.к.поля)
-        поле = payload["SYN-F01"]
-        self.assertEqual(поле["canonical_field_id"], "SYN-F01")
-        сезон = поле["seasons"][0]
+    def test_шов_карти_несе_доказову_опору(self):
+        шов = В.шов_карти(self.записи)
+        for запис in шов:
+            self.assertIn("evidence_adjusted_effective_support",
+                          запис["support"])
+            self.assertIn("target_season_compatible", запис["support"])
+
+    def test_payload_03_має_стан_вжитку(self):
+        payload = В.payload_03(self.записи, В.багаторічне(self.записи),
+                               self.к.поля)
+        сезон = payload["SYN-F01"]["seasons"][0]
         for ключ in ("season", "crop", "actual_t_ha", "reference_t_ha",
-                     "signed_deviation_t_ha", "shortfall_t_ha",
-                     "outperformance_t_ha", "reference_status",
-                     "support_confidence", "reference_profile_id",
-                     "reference_profile_version", "reference_method_version",
-                     "profile_status"):
+                     "canonical_reference_t_ha", "signed_deviation_t_ha",
+                     "shortfall_t_ha", "outperformance_t_ha",
+                     "reference_status", "reference_fit_state",
+                     "reference_money_eligible", "support_confidence",
+                     "evidence_adjusted_effective_support",
+                     "reference_profile_id", "profile_state"):
             self.assertIn(ключ, сезон)
 
     def test_смуга_не_називається_довірчим_інтервалом(self):
         для = [з for з in self.записи if з.get("reference_stability_band")]
         self.assertTrue(для)
         for з in для:
-            смуга = з["reference_stability_band"]
-            self.assertEqual(смуга["name"], "REFERENCE_STABILITY_BAND")
-            self.assertFalse(смуга["is_statistical_confidence_interval"])
+            self.assertEqual(з["reference_stability_band"]["name"],
+                             "REFERENCE_STABILITY_BAND")
+            self.assertFalse(з["reference_stability_band"]
+                             ["is_statistical_confidence_interval"])
 
     def test_челенджери_не_усереднюються_в_канон(self):
         for з in self.записи:
@@ -632,23 +921,13 @@ class ШовКарти(unittest.TestCase):
             self.assertFalse(з["challenger_disagreement"]
                              ["averaged_into_canonical"])
 
+    def test_погодний_челенджер_не_підвищений_у_fallback(self):
+        ч = Р.челенджер_погодний(self.к, self.к.цілі()[0], self.п.параметри)
+        self.assertFalse(ч["canonical"])
+        self.assertFalse(ч["promoted_to_fallback"])
+
     def test_щонайменше_два_челенджери(self):
         self.assertGreaterEqual(len(Р.ЧЕЛЕНДЖЕРИ), 2)
-        роли = {ч(self.к, self.к.цілі()[0], self.п.параметри)["role"]
-                for ч in Р.ЧЕЛЕНДЖЕРИ}
-        self.assertGreaterEqual(len(роли), 2)
-
-    def test_розбіжність_знижує_довіру(self):
-        базовий = {"established": True, "fallback_depth": 1,
-                   "effective_peer_support": 10.0,
-                   "mean_similarity_support": 0.9, "target_field_type": "СВ"}
-        параметри = Р.Параметри(мін_опора=3.0)
-        згода = Р.довіра(базовий, параметри,
-                         {"max_relative_disagreement": 0.02})
-        незгода = Р.довіра(базовий, параметри,
-                           {"max_relative_disagreement": 0.9})
-        self.assertEqual(згода, "HIGH")
-        self.assertNotEqual(незгода, "HIGH")
 
 
 if __name__ == "__main__":

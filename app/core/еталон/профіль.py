@@ -44,7 +44,22 @@ from app.core.еталон import схожість as СХ
 
 ПОЧАТКОВИЙ = "INITIAL_NOT_YET_CALIBRATED"
 КАЛІБРОВАНИЙ = "CALIBRATED"
-НЕ_РЕКОМЕНДОВАНО = "CALIBRATION_NOT_RECOMMENDED_INITIAL_DEFAULT_ACTIVE"
+НЕ_РЕКОМЕНДОВАНО = "CALIBRATION_NOT_RECOMMENDED"
+РЕКОМЕНДОВАНО = "SYSTEM_RECOMMENDED_INITIAL_PROFILE"
+
+# ── ПРИЙНЯТІСТЬ ПРОФІЛЮ ─────────────────────────────────────────────────────
+# R1 §5. «Калібрування не рекомендоване» більше не віддає канонічної істини.
+# Профіль, який не пройшов ні меж допуску, ні сезонно-блокованої валідації,
+# лишається доступним для ДІАГНОСТИКИ й чутливості — але канонічного
+# `ESTABLISHED` він не породжує. Рідкісна культура не отримує канонічного
+# числа «за замовчуванням».
+ПРИЙНЯТИЙ = "ACCEPTED_SYSTEM_RECOMMENDED"
+НЕ_ПРИЙНЯТИЙ = "PROFILE_NOT_ACCEPTED"
+
+# Чому профіль не прийнято.
+НЕМАЄ_ДОПУЩЕНИХ = "NO_ADMISSIBLE_CANDIDATE"
+СЕЗОННО_НЕ_ТРИМАЄ = "SEASON_BLOCKED_VALIDATION_FAILED"
+МАЛО_СЕЗОНІВ = "SEASON_BLOCKED_VALIDATION_NOT_CREDIBLE"
 
 # Сітка кандидатів. 2 · 2 · 4 · 2 · 2 · 2 · 2 = 256 наборів на культуру.
 # Порядок перебору оголошений і стабільний: відтворюваність не випадкова.
@@ -54,27 +69,48 @@ from app.core.еталон import схожість as СХ
     ("рівень_верху", (0.75, 0.80, 0.85, 0.90)),
     ("смуга", (0.30, 0.45)),
     ("мін_опора", (3.0, 5.0)),
+    ("мін_доказ", (1.0, 2.0)),
     ("власна_сила", (0.0, 0.3)),
     ("штраф_іншого_типу", (0.15, 0.30)),
 )
 
 # Найпростіший кандидат сітки — проти нього міряється «складність».
 ПРОСТІШИЙ = {"estimator": Р.КВАНТИЛЬ, "власна_сила": 0.0,
-             "мін_опора": 3.0, "набір_ваг": "structural_dominant_A"}
+             "мін_опора": 3.0, "мін_доказ": 1.0,
+             "набір_ваг": "structural_dominant_A"}
 
 # Набір за замовчуванням, коли жоден кандидат не допущений. Це НЕ калібрування
 # і так не називається: `DO NOT INVENT CALIBRATION` (`DEC-031`).
 ДЕФОЛТ = {"набір_ваг": "structural_dominant_A", "estimator": Р.КВАНТИЛЬ,
           "рівень_верху": 0.80, "смуга": 0.35, "мін_опора": 3.0,
-          "власна_сила": 0.0, "штраф_іншого_типу": 0.20}
+          "мін_доказ": 1.0, "власна_сила": 0.0, "штраф_іншого_типу": 0.20}
 
 # Межі допуску кандидата. Реалізаційні, версійовані, інспектовні.
+# Межі допуску судять ПОВЕДІНКУ кандидата, а не кількість рядків, які він
+# встиг покрити. Підлоги покриття тут свідомо НЕМАЄ: «менше захищених
+# еталонів краще, ніж багато слабких», і гнати покриття вгору порогом
+# означало б ту саму помилку, яку R1 і виправляє. Покриття лишається
+# РАНГОВИМ ключем — кращим за інших рівних, але не перепусткою.
 ДОПУСК = {
-    "min_coverage": 0.50,
+    "min_coverage": 0.0,
     "min_established_targets": 5,
     "upper_coverage_band": (0.70, 0.99),
     "max_overreach_rate": 0.40,
     "min_mean_effective_support": 2.0,
+    "coverage_floor_intentionally_absent": True,
+}
+
+# Межі СЕЗОННО-БЛОКОВАНОЇ валідації (R1 §8). Профіль приймається лише тоді,
+# коли поведінка кандидата тримається поза згортком, а не лише описує повну
+# історію, на якій його й вибрали.
+СЕЗОННИЙ_ДОПУСК = {
+    "min_credible_folds": 3,
+    "min_fold_targets": 5,
+    # Не преференція покриття, а вимога ПЕРЕВІРНОСТІ: якщо переможець
+    # згортка не дає канонічних чисел майже ні на чому, його поведінку на
+    # цьому сезоні просто не перевірено.
+    "min_out_of_fold_coverage": 0.10,
+    "out_of_fold_upper_coverage_band": (0.65, 1.0),
 }
 
 # Смуга, у якій верхній орієнтир поводиться як верхній: він мусить стояти
@@ -127,6 +163,7 @@ def складність(параметри):
     лічба += 1 if параметри.estimator != ПРОСТІШИЙ["estimator"] else 0
     лічба += 1 if параметри.власна_сила > 0 else 0
     лічба += 1 if параметри.мін_опора != ПРОСТІШИЙ["мін_опора"] else 0
+    лічба += 1 if параметри.мін_доказ != ПРОСТІШИЙ["мін_доказ"] else 0
     лічба += 1 if параметри.набір_ваг != ПРОСТІШИЙ["набір_ваг"] else 0
     return лічба
 
@@ -143,27 +180,40 @@ def _смуга_штраф(значення, смуга):
 
 
 def оцінити_кандидата(контекст, кеш, цілі, параметри, типи_цілей):
-    """Поведінка одного кандидата на всіх завершених цілях культури.
+    """Поведінка одного кандидата на завершених цілях культури.
 
-    Міряємо поводження ВЕРХНЬОГО ОРІЄНТИРА, виключення цілі, опору, fallback,
-    стійкість і надмір. Не міряємо «наскільки більший розрив».
+    Міряємо поводження ВЕРХНЬОГО ОРІЄНТИРА, виключення цілі, ДОКАЗОВУ опору,
+    fallback, стійкість і надмір. Не міряємо «наскільки більший розрив».
+
+    R1: у покриття йдуть ЛИШЕ канонічні рядки. Діагностичне число — не
+    покриття, і кандидат не має права виглядати кращим через те, що він
+    видав більше діагностики.
     """
-    встановлені, глибини, опори = 0, [], []
+    канонічні, глибини, опори = 0, [], []
     верх_покрив, надмір, надмір_надлишок = 0, 0, []
+    сире_міжсезоння, приведені = 0, 0
     за_сезоном = {}
     for ціль in цілі:
         тип_цілі, типи = типи_цілей[(ціль["field"], ціль["season"])]
         результат = Р.оцінити(контекст, кеш, ціль, параметри, тип_цілі, типи)
         глибини.append(результат["fallback_depth"])
-        if not результат["established"]:
+        if not результат.get("canonical"):
             continue
-        встановлені += 1
-        опори.append(результат["effective_peer_support"])
+        if not результат["target_season_compatible"]:
+            # Сире міжсезонне обʼєднання канонічним бути не може. Якщо воно
+            # тут зʼявилось — це дефект реалізації, і лічильник його покаже.
+            сире_міжсезоння += 1
+            continue
+        if результат["fallback_step"] == Р.КРОК_КРОС_СЕЗОН:
+            приведені += 1
+        канонічні += 1
+        опори.append(
+            результат["support"]["evidence_adjusted_effective_support"])
         еталон = результат["reference_c_ha"]
         факт = ціль["yield_c_ha"]
         верх_покрив += 1 if факт <= еталон else 0
         надмір += 1 if результат["upper_at_sample_max"] else 0
-        пул = [п["row"]["yield_c_ha"] for п in результат["pool"]]
+        пул = [п["value_c_ha"] for п in результат["pool"]]
         if пул:
             найбільший = max(пул)
             надмір_надлишок.append(max(0.0, еталон / найбільший - 1.0)
@@ -171,24 +221,28 @@ def оцінити_кандидата(контекст, кеш, цілі, пар
         за_сезоном.setdefault(ціль["season"], []).append(
             (факт - еталон) / еталон if еталон else None)
     усього = len(цілі)
-    покриття = встановлені / усього if усього else 0.0
-    покриття_верху = (верх_покрив / встановлені) if встановлені else None
+    покриття = канонічні / усього if усього else 0.0
+    покриття_верху = (верх_покрив / канонічні) if канонічні else None
     сезонні = [st.median([x for x in значення if x is not None])
                for значення in за_сезоном.values()
                if any(x is not None for x in значення)]
     return {
         "targets": усього,
-        "established": встановлені,
+        "established": канонічні,
+        "canonical_rows": канонічні,
+        "raw_cross_season_canonical_rows": сире_міжсезоння,
+        "season_conditioned_canonical_rows": приведені,
         "coverage": round(покриття, 6),
         "upper_coverage": (round(покриття_верху, 6)
                            if покриття_верху is not None else None),
         "upper_coverage_band_penalty": round(
             _смуга_штраф(покриття_верху, ЦІЛЬОВА_СМУГА_ВЕРХУ), 6),
-        "overreach_rate": round(надмір / встановлені, 6) if встановлені else 1.0,
+        "overreach_rate": round(надмір / канонічні, 6) if канонічні else 1.0,
         "overreach_excess_mean": (round(st.mean(надмір_надлишок), 6)
                                   if надмір_надлишок else None),
         "fallback_depth_mean": round(st.mean(глибини), 6) if глибини else None,
         "mean_effective_support": round(st.mean(опори), 6) if опори else 0.0,
+        "mean_effective_support_basis": "evidence_adjusted_effective_support",
         "season_instability": (round(st.pstdev(сезонні), 6)
                                if len(сезонні) >= 2 else 0.0),
         "complexity": складність(параметри),
@@ -202,6 +256,9 @@ def допущений(оцінка):
         return False, "TOO_FEW_ESTABLISHED_TARGETS"
     if оцінка["coverage"] < ДОПУСК["min_coverage"]:
         return False, "COVERAGE_BELOW_ADMISSIBILITY"
+    if оцінка["raw_cross_season_canonical_rows"]:
+        # Сире міжсезонне обʼєднання як канон — дефект, не кандидат.
+        return False, "RAW_CROSS_SEASON_CANONICAL_ROWS"
     низ, верх = ДОПУСК["upper_coverage_band"]
     якщо = оцінка["upper_coverage"]
     if якщо is None or not (низ <= якщо <= верх):
@@ -254,12 +311,12 @@ def чутливість_кандидата(контекст, кеш, цілі, 
     for ціль in цілі:
         тип_цілі, типи = типи_цілей[(ціль["field"], ціль["season"])]
         база = Р.оцінити(контекст, кеш, ціль, параметри, тип_цілі, типи)
-        if not база["established"]:
+        if not база.get("canonical"):
             continue
         значення = []
         for сусід in сусіди:
             поруч = Р.оцінити(контекст, кеш, ціль, сусід, тип_цілі, типи)
-            if поруч["established"]:
+            if поруч.get("canonical"):
                 значення.append(поруч["reference_c_ha"])
         if len(значення) >= 2:
             зміни.append((max(значення) - min(значення))
@@ -267,7 +324,90 @@ def чутливість_кандидата(контекст, кеш, цілі, 
     return round(st.mean(зміни), 6) if зміни else None
 
 
-def вибрати(контекст, кеш, цілі, типи_цілей, набори=None):
+def сезонно_блокована(контекст, кеш, цілі, типи_цілей, набори):
+    """Leave-one-season-out: чи тримається поведінка кандидата ПОЗА згортком.
+
+    Єдине, що тут «підганяється» до даних, — це ВИБІР кандидата. Тому й
+    перевіряється саме він: для кожного сезону процедура вибору проганяється
+    на всіх ІНШИХ сезонах, а переможець згортка міряється на сезоні, якого
+    він не бачив.
+
+    Спостережений урожай НЕ видається за істинний досяжний контрфакт: поза
+    згортком міряються поводження верхнього орієнтира, покриття, опора,
+    fallback і надмір — не похибка передбачення.
+    """
+    сезони = sorted({ц["season"] for ц in цілі})
+    згортки, придатних = [], 0
+    for сезон in сезони:
+        у_згортку = [ц for ц in цілі if ц["season"] == сезон]
+        поза = [ц for ц in цілі if ц["season"] != сезон]
+        if (len(у_згортку) < СЕЗОННИЙ_ДОПУСК["min_fold_targets"]
+                or len(поза) < СЕЗОННИЙ_ДОПУСК["min_fold_targets"]):
+            згортки.append({"season": сезон, "fold_targets": len(у_згортку),
+                            "state": "FOLD_TOO_SMALL"})
+            continue
+        переможець, _, звіт = вибрати(контекст, кеш, поза, типи_цілей,
+                                      набори, сезонно=False)
+        if звіт["outcome"] != РЕКОМЕНДОВАНО:
+            згортки.append({"season": сезон, "fold_targets": len(у_згортку),
+                            "state": "NO_IN_FOLD_RECOMMENDATION"})
+            continue
+        поза_згортком = оцінити_кандидата(контекст, кеш, у_згортку,
+                                          переможець, типи_цілей)
+        придатних += 1
+        згортки.append({
+            "season": сезон, "fold_targets": len(у_згортку),
+            "state": "EVALUATED",
+            "in_fold_winner": переможець.публічно(),
+            "out_of_fold": {к: поза_згортком[к] for к in
+                            ("coverage", "upper_coverage", "overreach_rate",
+                             "mean_effective_support", "fallback_depth_mean",
+                             "canonical_rows", "targets",
+                             "raw_cross_season_canonical_rows")},
+        })
+    оцінені = [з for з in згортки if з["state"] == "EVALUATED"]
+    покриття = [з["out_of_fold"]["coverage"] for з in оцінені]
+    верх = [з["out_of_fold"]["upper_coverage"] for з in оцінені
+            if з["out_of_fold"]["upper_coverage"] is not None]
+    опора = [з["out_of_fold"]["mean_effective_support"] for з in оцінені]
+    різні = len({json.dumps(з["in_fold_winner"], sort_keys=True)
+                 for з in оцінені})
+    зведене = {
+        "design": "leave-one-season-out; candidate selection re-run inside "
+                  "each fold, winner measured on the held-out season",
+        "folds": згортки,
+        "credible_folds": придатних,
+        "distinct_fold_winners": різні,
+        "out_of_fold_coverage_mean": (round(st.mean(покриття), 6)
+                                      if покриття else None),
+        "out_of_fold_upper_coverage_mean": (round(st.mean(верх), 6)
+                                            if верх else None),
+        "out_of_fold_mean_effective_support": (round(st.mean(опора), 6)
+                                               if опора else None),
+        "out_of_fold_raw_cross_season_canonical_rows": sum(
+            з["out_of_fold"]["raw_cross_season_canonical_rows"]
+            for з in оцінені),
+        "bounds": {**СЕЗОННИЙ_ДОПУСК,
+                   "out_of_fold_upper_coverage_band": list(
+                       СЕЗОННИЙ_ДОПУСК["out_of_fold_upper_coverage_band"])},
+        "observed_yield_treated_as_counterfactual": False,
+    }
+    низ, стеля = СЕЗОННИЙ_ДОПУСК["out_of_fold_upper_coverage_band"]
+    середнє_верху = зведене["out_of_fold_upper_coverage_mean"]
+    if придатних < СЕЗОННИЙ_ДОПУСК["min_credible_folds"]:
+        зведене["verdict"] = МАЛО_СЕЗОНІВ
+    elif середнє_верху is None or not (низ <= середнє_верху <= стеля):
+        зведене["verdict"] = СЕЗОННО_НЕ_ТРИМАЄ
+    elif (зведене["out_of_fold_coverage_mean"] or 0) < СЕЗОННИЙ_ДОПУСК[
+            "min_out_of_fold_coverage"]:
+        зведене["verdict"] = СЕЗОННО_НЕ_ТРИМАЄ
+    else:
+        зведене["verdict"] = ПРИЙНЯТИЙ
+    return зведене
+
+
+def вибрати(контекст, кеш, цілі, типи_цілей, набори=None,
+            сезонно=True):
     """Системна рекомендація початкового набору. Детермінована й описана.
 
     Правило вибору:
@@ -310,6 +450,10 @@ def вибрати(контекст, кеш, цілі, типи_цілей, на
     if not оцінки:
         звіт["outcome"] = НЕ_РЕКОМЕНДОВАНО
         звіт["pareto_front_size"] = 0
+        звіт["profile_state"] = НЕ_ПРИЙНЯТИЙ
+        звіт["not_accepted_reason"] = НЕМАЄ_ДОПУЩЕНИХ
+        звіт["canonical_reference_allowed"] = False
+        звіт["season_blocked"] = None
         return Р.Параметри(**ДЕФОЛТ), None, звіт
     фронт = парето([о for _, о in оцінки], РАНГОВІ_КЛЮЧІ)
     звіт["pareto_front_size"] = len(фронт)
@@ -326,9 +470,20 @@ def вибрати(контекст, кеш, цілі, типи_цілей, на
               for к in ПОРЯДОК_ДОБОРУ),
         json.dumps(пара[0].як_словник(), sort_keys=True, ensure_ascii=False)))
     обраний, оцінка = фінал[0]
-    звіт["outcome"] = "SYSTEM_RECOMMENDED_INITIAL_PROFILE"
+    звіт["outcome"] = РЕКОМЕНДОВАНО
     звіт["pareto_front_metrics"] = [
         {"parameters": п.публічно(), "metrics": о} for п, о in фінал[:8]]
+    звіт["in_sample"] = оцінка
+    if not сезонно:
+        return обраний, оцінка, звіт
+    # R1. Прийнятість профілю вирішує не лише поведінка на повній історії, на
+    # якій кандидата й вибрали, а й поведінка ПОЗА згортком.
+    сезонне = сезонно_блокована(контекст, кеш, цілі, типи_цілей, набори)
+    звіт["season_blocked"] = сезонне
+    прийнято = сезонне["verdict"] == ПРИЙНЯТИЙ
+    звіт["profile_state"] = ПРИЙНЯТИЙ if прийнято else НЕ_ПРИЙНЯТИЙ
+    звіт["not_accepted_reason"] = None if прийнято else сезонне["verdict"]
+    звіт["canonical_reference_allowed"] = прийнято
     return обраний, оцінка, звіт
 
 
@@ -343,7 +498,7 @@ class Профіль:
                  "reference_profile_version", "reference_method_version",
                  "parameter_set_id", "parameter_set_version", "data_snapshot_id",
                  "calculated_at", "status", "параметри", "рекомендація",
-                 "оцінка", "попередня_версія")
+                 "оцінка", "попередня_версія", "profile_state")
 
     def __init__(self, farm_id, crop, параметри, data_snapshot_id,
                  рекомендація, оцінка, версія=1, status=ПОЧАТКОВИЙ,
@@ -364,6 +519,12 @@ class Профіль:
         self.reference_profile_id = "%s::%s::%s" % (
             farm_id, crop, self.parameter_set_id)
         self.status = status
+        # R1. Прийнятість — ОКРЕМА від статусу життєвого циклу річ. Профіль
+        # може бути `INITIAL / NOT YET CALIBRATED` і при цьому прийнятим до
+        # канонічного вжитку; може бути початковим і НЕ прийнятим — тоді він
+        # лишається доступним для діагностики, а канонічних чисел не дає.
+        self.profile_state = (рекомендація or {}).get(
+            "profile_state", НЕ_ПРИЙНЯТИЙ)
         self.попередня_версія = попередня_версія
         self.calculated_at = calculated_at or datetime.datetime.now(
             datetime.timezone.utc).isoformat()
@@ -371,6 +532,15 @@ class Профіль:
     @property
     def калібрований(self):
         return self.status == КАЛІБРОВАНИЙ
+
+    @property
+    def канонічний_дозволено(self):
+        """Чи має цей профіль право віддавати канонічний `ESTABLISHED`.
+
+        «Калібрування не рекомендоване» і «сезонно не тримається» канонічної
+        істини не віддають. Діагностичне число лишається — але названим.
+        """
+        return self.profile_state == ПРИЙНЯТИЙ
 
     def ідентичність(self):
         """Мінімальний набір, до якого мусить зводитися кожен результат."""
@@ -393,6 +563,10 @@ class Профіль:
                 "recommended_candidate_metrics": self.оцінка,
                 "previous_profile_version": self.попередня_версія,
                 "may_call_itself_calibrated": self.калібрований,
+                "profile_state": self.profile_state,
+                "canonical_reference_allowed": self.канонічний_дозволено,
+                "not_accepted_reason": (self.рекомендація or {}).get(
+                    "not_accepted_reason"),
                 "governance": ["SYSTEM RECOMMENDATION", "GUIDED VALIDATION",
                                "CONSULTANT REVIEW", "CONSULTANT APPROVAL",
                                "FROZEN FARM × CROP PROFILE VERSION"]}
@@ -409,6 +583,10 @@ def рекомендувати(контекст, кеш, культура, ці�
     Статус лишається `INITIAL / NOT YET CALIBRATED`. Профіль МОЖЕ віддавати
     еталони там, де опора достатня, але НЕ МОЖЕ називати себе `CALIBRATED`
     (`DEC-031`).
+
+    R1 додає другу вісь: ПРИЙНЯТІСТЬ. Профіль без допущених кандидатів або
+    такий, що не тримається поза сезонним згортком, лишається активним для
+    діагностики, але канонічних `ESTABLISHED` не породжує.
     """
     параметри, оцінка, звіт = вибрати(контекст, кеш, цілі, типи_цілей, набори)
     return Профіль(контекст.farm_id, культура, параметри, контекст.знімок,

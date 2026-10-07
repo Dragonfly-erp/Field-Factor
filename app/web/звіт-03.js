@@ -186,22 +186,38 @@ window.Фактор03 = (() => {
   // наявній картці «Результат і практика». Композиція вкладки не змінюється —
   // це шов даних, а не нова верстка. Числа беруться ТІЛЬКИ з рушія еталона
   // (`app/core/еталон`); другого розрахунку у фронтенді немає.
+  //
+  // R1. Слабке число не має права виглядати так само авторитетно, як сильне.
+  // Тому стан вжитку стоїть у рядку словом, діагностичні рядки приглушені, а
+  // оскаржений спостереженим результатом еталон несе власну позначку.
+  const refState = {
+    REFERENCE_ESTABLISHED: {слово:'еталон встановлено', клас:'ok'},
+    REFERENCE_DIAGNOSTIC_ONLY: {слово:'лише діагностика', клас:'diag'},
+    REFERENCE_NOT_ESTABLISHED: {слово:'еталон не встановлено', клас:'none'},
+  };
   function referenceMarkup(f) {
     const src=f?.еталон;
     if(!src)return '';
     const rows=Array.isArray(src.seasons)?src.seasons:[];
     if(!rows.length)return '';
-    const word=s=>s==='ESTABLISHED'?'еталон встановлено':'еталон не встановлено';
     const t=v=>numeric(v)?num(v,2):'—';
     const signed=v=>numeric(v)?`${Number(v)>0?'+':''}${num(v,2)}`:'—';
-    const body=rows.map(r=>`<tr data-season="${esc(r.season)}" data-status="${esc(r.reference_status)}"><td>${esc(r.season)}</td><td>${esc(r.crop)}</td><td>${t(r.actual_t_ha)}</td><td>${t(r.reference_t_ha)}</td><td>${signed(r.signed_deviation_t_ha)}</td><td>${t(r.shortfall_t_ha)}</td><td>${t(r.outperformance_t_ha)}</td><td>${esc(word(r.reference_status))}</td><td>${esc(r.support_confidence||'—')}</td></tr>`).join('');
+    const стан=r=>refState[r.reference_status]||{слово:esc(r.reference_status),клас:'none'};
+    const гроші=r=>r.reference_money_eligible?'так':'ні';
+    const оскаржено=r=>r.reference_fit_state==='REFERENCE_CHALLENGED_BY_OBSERVED_RESULT';
+    const body=rows.map(r=>{const с=стан(r);return `<tr data-season="${esc(r.season)}" data-status="${esc(r.reference_status)}" class="е03-ref-${с.клас}"><td>${esc(r.season)}</td><td>${esc(r.crop)}</td><td>${t(r.actual_t_ha)}</td><td>${t(r.reference_t_ha)}</td><td>${signed(r.signed_deviation_t_ha)}</td><td>${t(r.shortfall_t_ha)}</td><td>${t(r.outperformance_t_ha)}</td><td>${esc(с.слово)}${оскаржено(r)?' <em title="фактичний результат вийшов за смугу стійкості еталона">оскаржено</em>':''}</td><td>${esc(r.support_confidence||'—')}</td><td>${esc(гроші(r))}</td></tr>`;}).join('');
     const ver=rows.find(r=>r.reference_method_version)||{};
     const multi=src.multi_season||{};
+    const канон=rows.filter(r=>r.reference_status==='REFERENCE_ESTABLISHED').length;
+    const діагн=rows.filter(r=>r.reference_status==='REFERENCE_DIAGNOSTIC_ONLY').length;
+    const готові=rows.filter(r=>r.reference_money_eligible).length;
     return `<details class="е03-source" data-screen03-reference="present"><summary>Досяжний еталон сезону · факт і знакове відхилення</summary>
-      <table class="е03-reference"><thead><tr><th>Сезон</th><th>Культура</th><th>Факт т/га</th><th>Еталон т/га</th><th>± т/га</th><th>Недобір т/га</th><th>Перевищення т/га</th><th>Статус</th><th>Опора</th></tr></thead><tbody>${body}</tbody></table>
+      <p class="е03-ref-head"><b>${канон}</b> канонічних · <b>${діагн}</b> лише діагностика · <b>${готові}</b> придатних до грошового шару з ${rows.length} сезонів.</p>
+      <table class="е03-reference"><thead><tr><th>Сезон</th><th>Культура</th><th>Факт т/га</th><th>Еталон т/га</th><th>± т/га</th><th>Недобір т/га</th><th>Перевищення т/га</th><th>Стан</th><th>Опора</th><th>До грошей</th></tr></thead><tbody>${body}</tbody></table>
       <p>Еталон — реалістичний модельований верх для цього поля, цієї культури й ФАКТИЧНИХ умов саме цього завершеного сезону. Цільове поле повністю виключене з власного порівняння. Це не прогноз і не гроші: грошей цей блок не рахує.</p>
-      <p><b>Багаторічно:</b> ${numeric(multi.shortfall_frequency)?`недобір у ${num(multi.shortfall_frequency*100,0)}% встановлених сезонів`:'описових атрибутів ще немає'}${multi.direction?` · ${esc(multi.direction)}`:''}. Єдиного числа «багаторічний резерв» тут немає навмисно: первинні сезонні записи.</p>
-      <p><small>Профіль ${esc(ver.reference_profile_id||'—')} · версія ${esc(ver.reference_profile_version||'—')} · ${esc(ver.profile_status||'—')} · метод ${esc(ver.reference_method_version||'—')}</small></p></details>`;
+      <p><b>Як читати стан.</b> «Канонічний» — число з доведеною схожістю, сумісне з цільовим сезоном і профілем, що пройшов сезонну перевірку. «Лише діагностика» — число є, але однієї з цих умов немає, і воно не має права ставати втратою. «Оскаржено» — фактичний результат вийшов за верхню межу смуги стійкості, тому модель верху для цього випадку під питанням.</p>
+      <p><b>Багаторічно:</b> ${numeric(multi.shortfall_frequency)?`недобір у ${num(multi.shortfall_frequency*100,0)}% канонічних сезонів`:'описових атрибутів ще немає'}${multi.direction?` · ${esc(multi.direction)}`:''}. Єдиного числа «багаторічний резерв» тут немає навмисно: первинні сезонні записи.</p>
+      <p><small>Профіль ${esc(ver.reference_profile_id||'—')} · версія ${esc(ver.reference_profile_version||'—')} · ${esc(ver.profile_state||'—')} · ${esc(ver.profile_status||'—')} · метод ${esc(ver.reference_method_version||'—')}</small></p></details>`;
   }
   function combined(f,p,focus='all') {
     const nature=(p.осі||[]).filter(x=>['water','physics','relief','acidity','limiting_elements','organic_matter'].includes(x.ключ));
