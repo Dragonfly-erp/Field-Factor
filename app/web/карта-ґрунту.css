@@ -124,6 +124,7 @@ body.ґрунт{
 .назва-шару .одиниця{font-family:var(--ff-числа);font-size:12px;color:var(--ff-text-muted)}
 .покриття-шару{font-size:12px;color:var(--ff-text-muted);border-left:var(--ff-рамка);
   padding-left:14px}
+.покриття-шару{display:flex;gap:8px;flex-wrap:wrap}
 .покриття-шару .ч{font-family:var(--ff-числа);color:var(--ff-text);font-weight:600}
 /* Місце під порівняння двох шарів. Кнопка вимкнена й підписана: це
    наступний крок, а не обіцянка, яку хтось спробує натиснути. */
@@ -164,6 +165,10 @@ body.є-панель .панель-зони{display:flex}
 .значення.немає b{color:var(--ff-text-muted)}
 .панель-зони .підказка{font-size:12px;color:var(--ff-text-muted);line-height:1.45}
 .панель-зони .кн{width:100%;text-align:center}
+.походження-шару{border-top:1px solid rgba(216,221,206,.7);padding-top:7px;
+  color:var(--ff-text-muted);font-size:11.5px;line-height:1.42}
+.походження-шару summary{cursor:pointer;color:var(--ff-text);font-weight:600}
+.походження-шару p{margin:6px 0 0}
 
 /* Вузьке вікно. Панель тут РАНІШЕ ЗНИКАЛА — `display:none`, — і клік по
    зоні переставав робити хоч що-небудь: обробник спрацьовував, панель
@@ -175,6 +180,7 @@ body.є-панель .панель-зони{display:flex}
   .панель-зони{top:auto;bottom:0;right:0;left:0;width:auto;
     max-height:52%;border-radius:var(--ff-радіус) var(--ff-радіус) 0 0;
     box-shadow:0 -4px 18px rgba(23,35,26,.18)}
+  body.зведення-шару .панель-зони{max-height:34%}
 }
 
 
