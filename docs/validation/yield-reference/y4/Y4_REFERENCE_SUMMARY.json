@@ -1,0 +1,1274 @@
+{
+  "schema": "fieldfactor.y4-attainable-reference-run/v1",
+  "status": "IMPLEMENTATION / INITIAL PROFILE / NO MONEY / NO CAUSE",
+  "method": "LOCAL PEER FRONTIER · REALISTIC MODELED UPPER",
+  "grain": "FIELD × CROP × COMPLETED SEASON",
+  "authority": [
+    "DEC-030",
+    "DEC-031",
+    "FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1 §9"
+  ],
+  "git_sha": "b068f646aba903606c7234852b596f343e24d6e6",
+  "data_snapshot_id": "еталон-ca74ed810e317cf64a0f",
+  "source_states": {
+    "field_registry": {
+      "state": "AVAILABLE",
+      "requirement": "CORE_REQUIRED",
+      "sha256": "f4286aa0c560e169421d4d73029cc2c40b24bcbc541154143e8bdcfcda70defb",
+      "record_count": 133
+    },
+    "geometry_index": {
+      "state": "AVAILABLE",
+      "requirement": "OPTIONAL_DEPENDENT",
+      "sha256": "57be168e3e387b14936c75cae888a9ac1adeaeb3484d434ea0c74a7751e9d012",
+      "record_count": 46
+    },
+    "operations": {
+      "state": "AVAILABLE",
+      "requirement": "OPTIONAL_DEPENDENT",
+      "sha256": "4b8508029797ab5094a843a24f01eee018081656a700ff83435149399908f3ae",
+      "record_count": 132
+    },
+    "soil_field": {
+      "state": "AVAILABLE",
+      "requirement": "OPTIONAL_DEPENDENT",
+      "sha256": "0d2ca8456da044139830c3d0fa69d10e9737cab0e449e35c7fe263b2ef7d64f9",
+      "record_count": 24
+    },
+    "soil_zones": {
+      "state": "AVAILABLE",
+      "requirement": "OPTIONAL_DEPENDENT",
+      "sha256": "96dad160ec1828d6a68a2643648b577fe63ee8b7e86d30d6f522a76cb50fc415",
+      "record_count": 63
+    },
+    "terrain": {
+      "state": "AVAILABLE",
+      "requirement": "OPTIONAL_DEPENDENT",
+      "sha256": "3dd7473c28d735fd9414b7acad4f22dc1c808a5958beffe8b23d8204c4f4044c",
+      "record_count": 45
+    },
+    "weather_season": {
+      "state": "AVAILABLE",
+      "requirement": "OPTIONAL_DEPENDENT",
+      "sha256": "560ebc6f0b486e7c2d27c98fce05186500d5f97f8504446cc09a8c63a411bc77",
+      "record_count": 657
+    },
+    "yield_history": {
+      "state": "AVAILABLE",
+      "requirement": "CORE_REQUIRED",
+      "sha256": "71b168ccfe9699ad5edd250c87a1a26a81923bd243b80e40426524fa01ce1fd7",
+      "record_count": 657
+    }
+  },
+  "row_status_distribution": {
+    "COMPLETED": 569,
+    "UNFINISHED": 88
+  },
+  "field_entity": {
+    "product_field_count": 133,
+    "fields_with_geometry": 45,
+    "fields_without_geometry": 88,
+    "fields_with_unknown_geometry": 0,
+    "fields_with_soil_lab": 22,
+    "fields_with_operations": 22,
+    "canonical_field_id_source": "farm field registry · field_id",
+    "display_name_source": "same canonical key narrowed by declared farm field-code prefix",
+    "geometry_is_identity": false,
+    "permanent_screen02_alias_table": false
+  },
+  "field_type": {
+    "matrix": "СВ · ВН · НН · СН",
+    "by_type": {
+      "НН": 39,
+      "СН": 13,
+      "ВН": 14,
+      "СВ": 39
+    },
+    "filled_groups": 4,
+    "type_not_established": 27,
+    "minimum_history_years": 3,
+    "method_version": "field-type/target-safe/1.0.0"
+  },
+  "similarity": {
+    "method_version": "similarity/continuous/1.0.0",
+    "representation": "continuous distance in [0,1] with visible provenance",
+    "match_no_match_only": false,
+    "layer_hierarchy": [
+      "structural_persistent",
+      "slow_field_state",
+      "rotation_history",
+      "acquired_p_k_mg_s",
+      "management_history"
+    ],
+    "texture_treated_as_composition": true,
+    "aspect_is_circular": true,
+    "rotation_is_soft_similarity": true,
+    "p_k_mg_s_may_dominate_peer_selection": false,
+    "management_is_narrowing_layer_only": true,
+    "missing_feature_behaviour": "reduces similarity support / confidence; never removes a factual field",
+    "weights_are_owner_constants": false,
+    "weight_presets": [
+      "structural_dominant_A",
+      "structural_dominant_rotation_B"
+    ]
+  },
+  "identity": {
+    "canonical_field_id_source": "farm field registry · field_id",
+    "registry_fields": 133,
+    "yield_history_fields": 132,
+    "yield_history_fields_outside_registry": 0,
+    "engine_typed_fields": 105,
+    "engine_type_not_established": 27,
+    "permanent_screen02_alias_table": false,
+    "identity_join_resolved_by": "single canonical registry key; no fuzzy matching, no name matching, no alias table",
+    "legacy_screen_02_payload": {
+      "rows": 105,
+      "rows_carrying_canonical_field_id": 0,
+      "band_distribution": {
+        "0": 16,
+        "1": 14,
+        "2": 23,
+        "3": 26,
+        "4": 21,
+        "5": 5
+      },
+      "y4_open_gate_89_vs_105": {
+        "legacy_payload_rows": 105,
+        "rows_with_truthy_band": 89,
+        "rows_with_band_zero": 16,
+        "explanation": "дослідний зчитувач Y1 фільтрував смугу умовою truthiness; смуга 0 — валідний клас, а не відсутність класу",
+        "resolution": "рушій 03-A не читає payload екрана 02: тип поля рахується на канонічному ключі реєстру"
+      }
+    },
+    "legacy_type_producer": {
+      "typed_fields": 105,
+      "emits_canonical_field_id": true,
+      "completed_season_boundary": "legacy fixed cutoff спільне.ОСТАННІЙ_ПОВНИЙ_РІК"
+    },
+    "type_reconciliation": {
+      "engine_typed_fields": 105,
+      "legacy_typed_fields": 105,
+      "compared_fields": 105,
+      "code_mismatches": 7,
+      "only_in_engine": 27,
+      "only_in_legacy": 0,
+      "completed_row_basis": {
+        "engine": "Y0 factual_status == COMPLETED",
+        "legacy": "fixed season cutoff",
+        "note": "різниця основи завершеності названа явно; підгону лічильників немає"
+      }
+    }
+  },
+  "per_crop": {
+    "культура №1": {
+      "completed_targets": 4,
+      "reference_established": 0,
+      "reference_not_established": 4,
+      "reference_not_established_reasons": {
+        "INSUFFICIENT_INTERNAL_PEER_SUPPORT": 4
+      },
+      "coverage": 0.0,
+      "shortfall_rows": 0,
+      "outperformance_rows": 0,
+      "outperformance_rate": null,
+      "upper_coverage": null,
+      "fallback_distribution": {
+        "REFERENCE_NOT_ESTABLISHED": 4
+      },
+      "fallback_depth_mean": 6,
+      "fallback_rate_beyond_first_step": null,
+      "origin_distribution": {
+        "PEER_HIGH_SIMILARITY_TYPE_CROP_SEASON": 4
+      },
+      "direct_similarity_rows": 0,
+      "field_type_unavailable_rows": 0,
+      "effective_peer_support": {
+        "n": 0,
+        "state": "NOT_AVAILABLE"
+      },
+      "similarity_support": {
+        "n": 0,
+        "state": "NOT_AVAILABLE"
+      },
+      "stability_band_half_width_t_ha": {
+        "n": 0,
+        "state": "NOT_AVAILABLE"
+      },
+      "challenger_disagreement": {
+        "n": 0,
+        "state": "NOT_AVAILABLE"
+      },
+      "p_k_mg_s_relative_shift": {
+        "n": 0,
+        "state": "NOT_AVAILABLE"
+      },
+      "upper_at_observed_peer_maximum_rows": 0,
+      "profile": {
+        "reference_profile_id": "FARM_ZH_01::Горох::4d2e56bf3ce2507b",
+        "reference_profile_version": 1,
+        "status": "INITIAL_NOT_YET_CALIBRATED",
+        "parameters": {
+          "similarity_weight_preset": "structural_dominant_A",
+          "upper_estimator": "similarity_weighted_quantile",
+          "upper_level": 0.8,
+          "similarity_bandwidth": 0.35,
+          "high_similarity_gate": 0.35,
+          "relaxed_similarity_gate": 0.63,
+          "minimum_effective_peer_support": 3.0,
+          "own_history_strength": 0.0,
+          "own_history_time_decay": 0.75,
+          "own_history_bounded_factor": 1.25,
+          "other_field_type_penalty": 0.2,
+          "similarity_support_floor": 0.25,
+          "layer_weights": {
+            "structural_persistent": 0.46,
+            "slow_field_state": 0.2,
+            "rotation_history": 0.16,
+            "acquired_p_k_mg_s": 0.12,
+            "management_history": 0.06
+          }
+        },
+        "recommendation_outcome": "CALIBRATION_NOT_RECOMMENDED_INITIAL_DEFAULT_ACTIVE",
+        "candidate_space_size": 256,
+        "pareto_front_size": 0,
+        "admissible_candidates": 0,
+        "rejection_reasons": {
+          "TOO_FEW_ESTABLISHED_TARGETS": 256
+        },
+        "recommended_candidate_metrics": null
+      },
+      "signed_deviation_t_ha": {
+        "n": 0,
+        "state": "NOT_AVAILABLE"
+      }
+    },
+    "культура №2": {
+      "completed_targets": 6,
+      "reference_established": 6,
+      "reference_not_established": 0,
+      "reference_not_established_reasons": {},
+      "coverage": 1.0,
+      "shortfall_rows": 4,
+      "outperformance_rows": 2,
+      "outperformance_rate": 0.3333,
+      "upper_coverage": 0.6667,
+      "fallback_distribution": {
+        "BROADER_SAME_CROP_OR_OWN_TRAJECTORY": 1,
+        "OTHER_FIELD_TYPE_PENALISED": 2,
+        "PEER_HIGH_SIMILARITY_TYPE_CROP_SEASON": 3
+      },
+      "fallback_depth_mean": 2.6667,
+      "fallback_rate_beyond_first_step": 0.5,
+      "origin_distribution": {
+        "DIRECT_SIMILARITY_REFERENCE": 1,
+        "OTHER_FIELD_TYPE_PENALISED": 2,
+        "PEER_HIGH_SIMILARITY_TYPE_CROP_SEASON": 3
+      },
+      "direct_similarity_rows": 1,
+      "field_type_unavailable_rows": 1,
+      "effective_peer_support": {
+        "n": 6,
+        "min": 3.3684,
+        "median": 4.0,
+        "mean": 4.0614,
+        "max": 5.0
+      },
+      "similarity_support": {
+        "n": 6,
+        "min": 0.0,
+        "median": 0.16,
+        "mean": 0.1333,
+        "max": 0.16
+      },
+      "stability_band_half_width_t_ha": {
+        "n": 6,
+        "min": 0.0545,
+        "median": 0.1156,
+        "mean": 0.1101,
+        "max": 0.1475
+      },
+      "challenger_disagreement": {
+        "n": 6,
+        "min": 0.0,
+        "median": 0.0698,
+        "mean": 0.0767,
+        "max": 0.144
+      },
+      "p_k_mg_s_relative_shift": {
+        "n": 6,
+        "min": 0.0,
+        "median": 0.0,
+        "mean": 0.0038,
+        "max": 0.0227
+      },
+      "upper_at_observed_peer_maximum_rows": 0,
+      "profile": {
+        "reference_profile_id": "FARM_ZH_01::Гречка::4d2e56bf3ce2507b",
+        "reference_profile_version": 1,
+        "status": "INITIAL_NOT_YET_CALIBRATED",
+        "parameters": {
+          "similarity_weight_preset": "structural_dominant_A",
+          "upper_estimator": "similarity_weighted_quantile",
+          "upper_level": 0.8,
+          "similarity_bandwidth": 0.35,
+          "high_similarity_gate": 0.35,
+          "relaxed_similarity_gate": 0.63,
+          "minimum_effective_peer_support": 3.0,
+          "own_history_strength": 0.0,
+          "own_history_time_decay": 0.75,
+          "own_history_bounded_factor": 1.25,
+          "other_field_type_penalty": 0.2,
+          "similarity_support_floor": 0.25,
+          "layer_weights": {
+            "structural_persistent": 0.46,
+            "slow_field_state": 0.2,
+            "rotation_history": 0.16,
+            "acquired_p_k_mg_s": 0.12,
+            "management_history": 0.06
+          }
+        },
+        "recommendation_outcome": "CALIBRATION_NOT_RECOMMENDED_INITIAL_DEFAULT_ACTIVE",
+        "candidate_space_size": 256,
+        "pareto_front_size": 0,
+        "admissible_candidates": 0,
+        "rejection_reasons": {
+          "TOO_FEW_ESTABLISHED_TARGETS": 128,
+          "UPPER_REFERENCE_DOES_NOT_BEHAVE_AS_UPPER": 128
+        },
+        "recommended_candidate_metrics": null
+      },
+      "signed_deviation_t_ha": {
+        "n": 6,
+        "min": -0.334,
+        "median": -0.1295,
+        "mean": -0.0907,
+        "max": 0.167
+      }
+    },
+    "культура №3": {
+      "completed_targets": 19,
+      "reference_established": 18,
+      "reference_not_established": 1,
+      "reference_not_established_reasons": {
+        "INSUFFICIENT_INTERNAL_PEER_SUPPORT": 1
+      },
+      "coverage": 0.9474,
+      "shortfall_rows": 15,
+      "outperformance_rows": 3,
+      "outperformance_rate": 0.1667,
+      "upper_coverage": 0.8333,
+      "fallback_distribution": {
+        "BROADER_SAME_CROP_OR_OWN_TRAJECTORY": 9,
+        "OTHER_FIELD_TYPE_PENALISED": 6,
+        "PEER_HIGH_SIMILARITY_TYPE_CROP_SEASON": 2,
+        "REFERENCE_NOT_ESTABLISHED": 1,
+        "SIMILARITY_RELAXED": 1
+      },
+      "fallback_depth_mean": 4.1579,
+      "fallback_rate_beyond_first_step": 0.8889,
+      "origin_distribution": {
+        "BROADER_SAME_CROP_OR_OWN_TRAJECTORY": 9,
+        "OTHER_FIELD_TYPE_PENALISED": 6,
+        "PEER_HIGH_SIMILARITY_TYPE_CROP_SEASON": 3,
+        "SIMILARITY_RELAXED": 1
+      },
+      "direct_similarity_rows": 0,
+      "field_type_unavailable_rows": 0,
+      "effective_peer_support": {
+        "n": 18,
+        "min": 3.0,
+        "median": 3.8168,
+        "mean": 5.0407,
+        "max": 10.5478
+      },
+      "similarity_support": {
+        "n": 18,
+        "min": 0.0,
+        "median": 0.4892,
+        "mean": 0.3998,
+        "max": 0.6493
+      },
+      "stability_band_half_width_t_ha": {
+        "n": 18,
+        "min": 0.0623,
+        "median": 0.3552,
+        "mean": 0.3808,
+        "max": 0.7532
+      },
+      "challenger_disagreement": {
+        "n": 18,
+        "min": 0.0058,
+        "median": 0.1215,
+        "mean": 0.1309,
+        "max": 0.3092
+      },
+      "p_k_mg_s_relative_shift": {
+        "n": 18,
+        "min": -0.0008,
+        "median": 0.0,
+        "mean": 0.0009,
+        "max": 0.0067
+      },
+      "upper_at_observed_peer_maximum_rows": 5,
+      "profile": {
+        "reference_profile_id": "FARM_ZH_01::Жито озиме::140fbaca7d5a6691",
+        "reference_profile_version": 1,
+        "status": "INITIAL_NOT_YET_CALIBRATED",
+        "parameters": {
+          "similarity_weight_preset": "structural_dominant_rotation_B",
+          "upper_estimator": "similarity_weighted_upper_mass_mean",
+          "upper_level": 0.75,
+          "similarity_bandwidth": 0.45,
+          "high_similarity_gate": 0.45,
+          "relaxed_similarity_gate": 0.81,
+          "minimum_effective_peer_support": 3.0,
+          "own_history_strength": 0.0,
+          "own_history_time_decay": 0.75,
+          "own_history_bounded_factor": 1.25,
+          "other_field_type_penalty": 0.3,
+          "similarity_support_floor": 0.25,
+          "layer_weights": {
+            "structural_persistent": 0.4,
+            "slow_field_state": 0.17,
+            "rotation_history": 0.25,
+            "acquired_p_k_mg_s": 0.11,
+            "management_history": 0.07
+          }
+        },
+        "recommendation_outcome": "SYSTEM_RECOMMENDED_INITIAL_PROFILE",
+        "candidate_space_size": 256,
+        "pareto_front_size": 30,
+        "admissible_candidates": 185,
+        "rejection_reasons": {
+          "REFERENCE_OVERREACH_TOO_FREQUENT": 48,
+          "UPPER_REFERENCE_DOES_NOT_BEHAVE_AS_UPPER": 23
+        },
+        "recommended_candidate_metrics": {
+          "targets": 19,
+          "established": 18,
+          "coverage": 0.947368,
+          "upper_coverage": 0.833333,
+          "upper_coverage_band_penalty": 0.0,
+          "overreach_rate": 0.277778,
+          "overreach_excess_mean": 0.0,
+          "fallback_depth_mean": 4.157895,
+          "mean_effective_support": 5.040728,
+          "season_instability": 0.031788,
+          "complexity": 2,
+          "parameter_sensitivity": 0.049033
+        }
+      },
+      "signed_deviation_t_ha": {
+        "n": 18,
+        "min": -1.9235,
+        "median": -0.74,
+        "mean": -0.6372,
+        "max": 0.8427
+      }
+    },
+    "культура №4": {
+      "completed_targets": 191,
+      "reference_established": 191,
+      "reference_not_established": 0,
+      "reference_not_established_reasons": {},
+      "coverage": 1.0,
+      "shortfall_rows": 153,
+      "outperformance_rows": 38,
+      "outperformance_rate": 0.199,
+      "upper_coverage": 0.801,
+      "fallback_distribution": {
+        "BROADER_SAME_CROP_OR_OWN_TRAJECTORY": 59,
+        "INTERNAL_PEER_POPULATION_WIDENED": 4,
+        "OTHER_FIELD_TYPE_PENALISED": 29,
+        "PEER_HIGH_SIMILARITY_TYPE_CROP_SEASON": 94,
+        "SIMILARITY_RELAXED": 5
+      },
+      "fallback_depth_mean": 2.7592,
+      "fallback_rate_beyond_first_step": 0.5079,
+      "origin_distribution": {
+        "BROADER_SAME_CROP_OR_OWN_TRAJECTORY": 37,
+        "DIRECT_SIMILARITY_REFERENCE": 27,
+        "INTERNAL_PEER_POPULATION_WIDENED": 4,
+        "OTHER_FIELD_TYPE_PENALISED": 29,
+        "PEER_HIGH_SIMILARITY_TYPE_CROP_SEASON": 89,
+        "SIMILARITY_RELAXED": 5
+      },
+      "direct_similarity_rows": 27,
+      "field_type_unavailable_rows": 27,
+      "effective_peer_support": {
+        "n": 191,
+        "min": 3.0,
+        "median": 9.0,
+        "mean": 32.7323,
+        "max": 190.0
+      },
+      "similarity_support": {
+        "n": 191,
+        "min": 0.0,
+        "median": 0.25,
+        "mean": 0.2021,
+        "max": 0.8841
+      },
+      "stability_band_half_width_t_ha": {
+        "n": 191,
+        "min": 0.1925,
+        "median": 1.1549,
+        "mean": 1.2129,
+        "max": 3.1256
+      },
+      "challenger_disagreement": {
+        "n": 191,
+        "min": 0.0037,
+        "median": 0.1552,
+        "mean": 0.2124,
+        "max": 0.8432
+      },
+      "p_k_mg_s_relative_shift": {
+        "n": 191,
+        "min": -0.0081,
+        "median": -0.0,
+        "mean": 0.0021,
+        "max": 0.3241
+      },
+      "upper_at_observed_peer_maximum_rows": 20,
+      "profile": {
+        "reference_profile_id": "FARM_ZH_01::Кукурудза на зерно::140fbaca7d5a6691",
+        "reference_profile_version": 1,
+        "status": "INITIAL_NOT_YET_CALIBRATED",
+        "parameters": {
+          "similarity_weight_preset": "structural_dominant_rotation_B",
+          "upper_estimator": "similarity_weighted_upper_mass_mean",
+          "upper_level": 0.75,
+          "similarity_bandwidth": 0.45,
+          "high_similarity_gate": 0.45,
+          "relaxed_similarity_gate": 0.81,
+          "minimum_effective_peer_support": 3.0,
+          "own_history_strength": 0.0,
+          "own_history_time_decay": 0.75,
+          "own_history_bounded_factor": 1.25,
+          "other_field_type_penalty": 0.3,
+          "similarity_support_floor": 0.25,
+          "layer_weights": {
+            "structural_persistent": 0.4,
+            "slow_field_state": 0.17,
+            "rotation_history": 0.25,
+            "acquired_p_k_mg_s": 0.11,
+            "management_history": 0.07
+          }
+        },
+        "recommendation_outcome": "SYSTEM_RECOMMENDED_INITIAL_PROFILE",
+        "candidate_space_size": 256,
+        "pareto_front_size": 52,
+        "admissible_candidates": 240,
+        "rejection_reasons": {
+          "REFERENCE_OVERREACH_TOO_FREQUENT": 16
+        },
+        "recommended_candidate_metrics": {
+          "targets": 191,
+          "established": 191,
+          "coverage": 1.0,
+          "upper_coverage": 0.801047,
+          "upper_coverage_band_penalty": 0.0,
+          "overreach_rate": 0.104712,
+          "overreach_excess_mean": 0.0,
+          "fallback_depth_mean": 2.759162,
+          "mean_effective_support": 32.732252,
+          "season_instability": 0.033266,
+          "complexity": 2,
+          "parameter_sensitivity": 0.029341
+        }
+      },
+      "signed_deviation_t_ha": {
+        "n": 191,
+        "min": -9.7522,
+        "median": -1.74,
+        "mean": -1.9313,
+        "max": 5.3
+      }
+    },
+    "культура №5": {
+      "completed_targets": 112,
+      "reference_established": 112,
+      "reference_not_established": 0,
+      "reference_not_established_reasons": {},
+      "coverage": 1.0,
+      "shortfall_rows": 97,
+      "outperformance_rows": 15,
+      "outperformance_rate": 0.1339,
+      "upper_coverage": 0.8661,
+      "fallback_distribution": {
+        "BROADER_SAME_CROP_OR_OWN_TRAJECTORY": 14,
+        "INTERNAL_PEER_POPULATION_WIDENED": 1,
+        "OTHER_FIELD_TYPE_PENALISED": 48,
+        "PEER_HIGH_SIMILARITY_TYPE_CROP_SEASON": 28,
+        "SIMILARITY_RELAXED": 21
+      },
+      "fallback_depth_mean": 2.9911,
+      "fallback_rate_beyond_first_step": 0.75,
+      "origin_distribution": {
+        "BROADER_SAME_CROP_OR_OWN_TRAJECTORY": 14,
+        "DIRECT_SIMILARITY_REFERENCE": 3,
+        "OTHER_FIELD_TYPE_PENALISED": 48,
+        "PEER_HIGH_SIMILARITY_TYPE_CROP_SEASON": 26,
+        "SIMILARITY_RELAXED": 21
+      },
+      "direct_similarity_rows": 3,
+      "field_type_unavailable_rows": 3,
+      "effective_peer_support": {
+        "n": 112,
+        "min": 5.0,
+        "median": 8.5664,
+        "mean": 10.3507,
+        "max": 36.9945
+      },
+      "similarity_support": {
+        "n": 112,
+        "min": 0.0,
+        "median": 0.5938,
+        "mean": 0.5489,
+        "max": 1.0
+      },
+      "stability_band_half_width_t_ha": {
+        "n": 112,
+        "min": 0.2065,
+        "median": 0.6122,
+        "mean": 0.6571,
+        "max": 1.468
+      },
+      "challenger_disagreement": {
+        "n": 112,
+        "min": 0.0168,
+        "median": 0.1648,
+        "mean": 0.2031,
+        "max": 0.8374
+      },
+      "p_k_mg_s_relative_shift": {
+        "n": 112,
+        "min": -0.3897,
+        "median": 0.0,
+        "mean": -0.0038,
+        "max": 0.0154
+      },
+      "upper_at_observed_peer_maximum_rows": 2,
+      "profile": {
+        "reference_profile_id": "FARM_ZH_01::Пшениця озима::10c61aa46bcb5af6",
+        "reference_profile_version": 1,
+        "status": "INITIAL_NOT_YET_CALIBRATED",
+        "parameters": {
+          "similarity_weight_preset": "structural_dominant_A",
+          "upper_estimator": "similarity_weighted_upper_mass_mean",
+          "upper_level": 0.75,
+          "similarity_bandwidth": 0.45,
+          "high_similarity_gate": 0.45,
+          "relaxed_similarity_gate": 0.81,
+          "minimum_effective_peer_support": 5.0,
+          "own_history_strength": 0.0,
+          "own_history_time_decay": 0.75,
+          "own_history_bounded_factor": 1.25,
+          "other_field_type_penalty": 0.3,
+          "similarity_support_floor": 0.25,
+          "layer_weights": {
+            "structural_persistent": 0.46,
+            "slow_field_state": 0.2,
+            "rotation_history": 0.16,
+            "acquired_p_k_mg_s": 0.12,
+            "management_history": 0.06
+          }
+        },
+        "recommendation_outcome": "SYSTEM_RECOMMENDED_INITIAL_PROFILE",
+        "candidate_space_size": 256,
+        "pareto_front_size": 52,
+        "admissible_candidates": 234,
+        "rejection_reasons": {
+          "REFERENCE_OVERREACH_TOO_FREQUENT": 18,
+          "UPPER_REFERENCE_DOES_NOT_BEHAVE_AS_UPPER": 4
+        },
+        "recommended_candidate_metrics": {
+          "targets": 112,
+          "established": 112,
+          "coverage": 1.0,
+          "upper_coverage": 0.866071,
+          "upper_coverage_band_penalty": 0.0,
+          "overreach_rate": 0.017857,
+          "overreach_excess_mean": 0.0,
+          "fallback_depth_mean": 2.991071,
+          "mean_effective_support": 10.350663,
+          "season_instability": 0.051412,
+          "complexity": 2,
+          "parameter_sensitivity": 0.046192
+        }
+      },
+      "signed_deviation_t_ha": {
+        "n": 112,
+        "min": -6.3092,
+        "median": -1.2069,
+        "mean": -1.2808,
+        "max": 1.9533
+      }
+    },
+    "культура №6": {
+      "completed_targets": 99,
+      "reference_established": 99,
+      "reference_not_established": 0,
+      "reference_not_established_reasons": {},
+      "coverage": 1.0,
+      "shortfall_rows": 84,
+      "outperformance_rows": 15,
+      "outperformance_rate": 0.1515,
+      "upper_coverage": 0.8485,
+      "fallback_distribution": {
+        "BROADER_SAME_CROP_OR_OWN_TRAJECTORY": 2,
+        "INTERNAL_PEER_POPULATION_WIDENED": 1,
+        "OTHER_FIELD_TYPE_PENALISED": 33,
+        "PEER_HIGH_SIMILARITY_TYPE_CROP_SEASON": 51,
+        "SIMILARITY_RELAXED": 12
+      },
+      "fallback_depth_mean": 2.2222,
+      "fallback_rate_beyond_first_step": 0.4848,
+      "origin_distribution": {
+        "BROADER_SAME_CROP_OR_OWN_TRAJECTORY": 2,
+        "INTERNAL_PEER_POPULATION_WIDENED": 1,
+        "OTHER_FIELD_TYPE_PENALISED": 33,
+        "PEER_HIGH_SIMILARITY_TYPE_CROP_SEASON": 51,
+        "SIMILARITY_RELAXED": 12
+      },
+      "direct_similarity_rows": 0,
+      "field_type_unavailable_rows": 0,
+      "effective_peer_support": {
+        "n": 99,
+        "min": 3.0,
+        "median": 6.5393,
+        "mean": 7.7643,
+        "max": 21.812
+      },
+      "similarity_support": {
+        "n": 99,
+        "min": 0.0,
+        "median": 0.6199,
+        "mean": 0.5766,
+        "max": 1.0
+      },
+      "stability_band_half_width_t_ha": {
+        "n": 99,
+        "min": 0.0837,
+        "median": 0.3911,
+        "mean": 0.4064,
+        "max": 1.1203
+      },
+      "challenger_disagreement": {
+        "n": 99,
+        "min": 0.0218,
+        "median": 0.1547,
+        "mean": 0.1814,
+        "max": 0.9129
+      },
+      "p_k_mg_s_relative_shift": {
+        "n": 99,
+        "min": -0.0232,
+        "median": 0.0,
+        "mean": 0.0001,
+        "max": 0.02
+      },
+      "upper_at_observed_peer_maximum_rows": 16,
+      "profile": {
+        "reference_profile_id": "FARM_ZH_01::Ріпак озимий::140fbaca7d5a6691",
+        "reference_profile_version": 1,
+        "status": "INITIAL_NOT_YET_CALIBRATED",
+        "parameters": {
+          "similarity_weight_preset": "structural_dominant_rotation_B",
+          "upper_estimator": "similarity_weighted_upper_mass_mean",
+          "upper_level": 0.75,
+          "similarity_bandwidth": 0.45,
+          "high_similarity_gate": 0.45,
+          "relaxed_similarity_gate": 0.81,
+          "minimum_effective_peer_support": 3.0,
+          "own_history_strength": 0.0,
+          "own_history_time_decay": 0.75,
+          "own_history_bounded_factor": 1.25,
+          "other_field_type_penalty": 0.3,
+          "similarity_support_floor": 0.25,
+          "layer_weights": {
+            "structural_persistent": 0.4,
+            "slow_field_state": 0.17,
+            "rotation_history": 0.25,
+            "acquired_p_k_mg_s": 0.11,
+            "management_history": 0.07
+          }
+        },
+        "recommendation_outcome": "SYSTEM_RECOMMENDED_INITIAL_PROFILE",
+        "candidate_space_size": 256,
+        "pareto_front_size": 55,
+        "admissible_candidates": 246,
+        "rejection_reasons": {
+          "REFERENCE_OVERREACH_TOO_FREQUENT": 10
+        },
+        "recommended_candidate_metrics": {
+          "targets": 99,
+          "established": 99,
+          "coverage": 1.0,
+          "upper_coverage": 0.848485,
+          "upper_coverage_band_penalty": 0.0,
+          "overreach_rate": 0.161616,
+          "overreach_excess_mean": 0.0,
+          "fallback_depth_mean": 2.222222,
+          "mean_effective_support": 7.764319,
+          "season_instability": 0.052413,
+          "complexity": 2,
+          "parameter_sensitivity": 0.058202
+        }
+      },
+      "signed_deviation_t_ha": {
+        "n": 99,
+        "min": -2.338,
+        "median": -0.7354,
+        "mean": -0.7475,
+        "max": 1.0158
+      }
+    },
+    "культура №7": {
+      "completed_targets": 59,
+      "reference_established": 59,
+      "reference_not_established": 0,
+      "reference_not_established_reasons": {},
+      "coverage": 1.0,
+      "shortfall_rows": 49,
+      "outperformance_rows": 10,
+      "outperformance_rate": 0.1695,
+      "upper_coverage": 0.8305,
+      "fallback_distribution": {
+        "BROADER_SAME_CROP_OR_OWN_TRAJECTORY": 11,
+        "INTERNAL_PEER_POPULATION_WIDENED": 3,
+        "OTHER_FIELD_TYPE_PENALISED": 27,
+        "PEER_HIGH_SIMILARITY_TYPE_CROP_SEASON": 10,
+        "SIMILARITY_RELAXED": 8
+      },
+      "fallback_depth_mean": 3.3559,
+      "fallback_rate_beyond_first_step": 0.8305,
+      "origin_distribution": {
+        "BROADER_SAME_CROP_OR_OWN_TRAJECTORY": 4,
+        "DIRECT_SIMILARITY_REFERENCE": 12,
+        "INTERNAL_PEER_POPULATION_WIDENED": 1,
+        "OTHER_FIELD_TYPE_PENALISED": 27,
+        "PEER_HIGH_SIMILARITY_TYPE_CROP_SEASON": 7,
+        "SIMILARITY_RELAXED": 8
+      },
+      "direct_similarity_rows": 12,
+      "field_type_unavailable_rows": 12,
+      "effective_peer_support": {
+        "n": 59,
+        "min": 3.0,
+        "median": 4.2258,
+        "mean": 9.9283,
+        "max": 58.0
+      },
+      "similarity_support": {
+        "n": 59,
+        "min": 0.0,
+        "median": 0.5117,
+        "mean": 0.4607,
+        "max": 0.9959
+      },
+      "stability_band_half_width_t_ha": {
+        "n": 59,
+        "min": 0.0272,
+        "median": 0.308,
+        "mean": 0.3448,
+        "max": 0.9563
+      },
+      "challenger_disagreement": {
+        "n": 59,
+        "min": 0.0244,
+        "median": 0.1118,
+        "mean": 0.1396,
+        "max": 0.4316
+      },
+      "p_k_mg_s_relative_shift": {
+        "n": 59,
+        "min": -0.0479,
+        "median": 0.0,
+        "mean": -0.0013,
+        "max": 0.003
+      },
+      "upper_at_observed_peer_maximum_rows": 18,
+      "profile": {
+        "reference_profile_id": "FARM_ZH_01::Соняшник::6977a3031bbee5a6",
+        "reference_profile_version": 1,
+        "status": "INITIAL_NOT_YET_CALIBRATED",
+        "parameters": {
+          "similarity_weight_preset": "structural_dominant_A",
+          "upper_estimator": "similarity_weighted_upper_mass_mean",
+          "upper_level": 0.75,
+          "similarity_bandwidth": 0.45,
+          "high_similarity_gate": 0.45,
+          "relaxed_similarity_gate": 0.81,
+          "minimum_effective_peer_support": 3.0,
+          "own_history_strength": 0.0,
+          "own_history_time_decay": 0.75,
+          "own_history_bounded_factor": 1.25,
+          "other_field_type_penalty": 0.3,
+          "similarity_support_floor": 0.25,
+          "layer_weights": {
+            "structural_persistent": 0.46,
+            "slow_field_state": 0.2,
+            "rotation_history": 0.16,
+            "acquired_p_k_mg_s": 0.12,
+            "management_history": 0.06
+          }
+        },
+        "recommendation_outcome": "SYSTEM_RECOMMENDED_INITIAL_PROFILE",
+        "candidate_space_size": 256,
+        "pareto_front_size": 50,
+        "admissible_candidates": 211,
+        "rejection_reasons": {
+          "REFERENCE_OVERREACH_TOO_FREQUENT": 28,
+          "UPPER_REFERENCE_DOES_NOT_BEHAVE_AS_UPPER": 17
+        },
+        "recommended_candidate_metrics": {
+          "targets": 59,
+          "established": 59,
+          "coverage": 1.0,
+          "upper_coverage": 0.830508,
+          "upper_coverage_band_penalty": 0.0,
+          "overreach_rate": 0.305085,
+          "overreach_excess_mean": 0.0,
+          "fallback_depth_mean": 3.355932,
+          "mean_effective_support": 9.9283,
+          "season_instability": 0.089923,
+          "complexity": 1,
+          "parameter_sensitivity": 0.056812
+        }
+      },
+      "signed_deviation_t_ha": {
+        "n": 59,
+        "min": -2.3581,
+        "median": -0.3031,
+        "mean": -0.4646,
+        "max": 0.8
+      }
+    },
+    "культура №8": {
+      "completed_targets": 79,
+      "reference_established": 79,
+      "reference_not_established": 0,
+      "reference_not_established_reasons": {},
+      "coverage": 1.0,
+      "shortfall_rows": 70,
+      "outperformance_rows": 9,
+      "outperformance_rate": 0.1139,
+      "upper_coverage": 0.8861,
+      "fallback_distribution": {
+        "BROADER_SAME_CROP_OR_OWN_TRAJECTORY": 12,
+        "INTERNAL_PEER_POPULATION_WIDENED": 3,
+        "OTHER_FIELD_TYPE_PENALISED": 21,
+        "PEER_HIGH_SIMILARITY_TYPE_CROP_SEASON": 37,
+        "SIMILARITY_RELAXED": 6
+      },
+      "fallback_depth_mean": 2.557,
+      "fallback_rate_beyond_first_step": 0.5316,
+      "origin_distribution": {
+        "BROADER_SAME_CROP_OR_OWN_TRAJECTORY": 11,
+        "DIRECT_SIMILARITY_REFERENCE": 2,
+        "INTERNAL_PEER_POPULATION_WIDENED": 3,
+        "OTHER_FIELD_TYPE_PENALISED": 21,
+        "PEER_HIGH_SIMILARITY_TYPE_CROP_SEASON": 36,
+        "SIMILARITY_RELAXED": 6
+      },
+      "direct_similarity_rows": 2,
+      "field_type_unavailable_rows": 2,
+      "effective_peer_support": {
+        "n": 79,
+        "min": 5.0,
+        "median": 7.0,
+        "mean": 8.0321,
+        "max": 28.0
+      },
+      "similarity_support": {
+        "n": 79,
+        "min": 0.0,
+        "median": 0.16,
+        "mean": 0.1557,
+        "max": 0.4428
+      },
+      "stability_band_half_width_t_ha": {
+        "n": 79,
+        "min": 0.0822,
+        "median": 0.2162,
+        "mean": 0.2282,
+        "max": 0.48
+      },
+      "challenger_disagreement": {
+        "n": 79,
+        "min": 0.0094,
+        "median": 0.1081,
+        "mean": 0.1528,
+        "max": 0.353
+      },
+      "p_k_mg_s_relative_shift": {
+        "n": 79,
+        "min": -0.0037,
+        "median": 0.0,
+        "mean": 0.0002,
+        "max": 0.0041
+      },
+      "upper_at_observed_peer_maximum_rows": 7,
+      "profile": {
+        "reference_profile_id": "FARM_ZH_01::Соя::f84607a821d01299",
+        "reference_profile_version": 1,
+        "status": "INITIAL_NOT_YET_CALIBRATED",
+        "parameters": {
+          "similarity_weight_preset": "structural_dominant_A",
+          "upper_estimator": "similarity_weighted_upper_mass_mean",
+          "upper_level": 0.75,
+          "similarity_bandwidth": 0.45,
+          "high_similarity_gate": 0.45,
+          "relaxed_similarity_gate": 0.81,
+          "minimum_effective_peer_support": 5.0,
+          "own_history_strength": 0.3,
+          "own_history_time_decay": 0.75,
+          "own_history_bounded_factor": 1.25,
+          "other_field_type_penalty": 0.3,
+          "similarity_support_floor": 0.25,
+          "layer_weights": {
+            "structural_persistent": 0.46,
+            "slow_field_state": 0.2,
+            "rotation_history": 0.16,
+            "acquired_p_k_mg_s": 0.12,
+            "management_history": 0.06
+          }
+        },
+        "recommendation_outcome": "SYSTEM_RECOMMENDED_INITIAL_PROFILE",
+        "candidate_space_size": 256,
+        "pareto_front_size": 39,
+        "admissible_candidates": 192,
+        "rejection_reasons": {
+          "REFERENCE_OVERREACH_TOO_FREQUENT": 64
+        },
+        "recommended_candidate_metrics": {
+          "targets": 79,
+          "established": 79,
+          "coverage": 1.0,
+          "upper_coverage": 0.886076,
+          "upper_coverage_band_penalty": 0.0,
+          "overreach_rate": 0.088608,
+          "overreach_excess_mean": 0.007414,
+          "fallback_depth_mean": 2.556962,
+          "mean_effective_support": 8.032086,
+          "season_instability": 0.030598,
+          "complexity": 3,
+          "parameter_sensitivity": 0.018141
+        }
+      },
+      "signed_deviation_t_ha": {
+        "n": 79,
+        "min": -1.5207,
+        "median": -0.4179,
+        "mean": -0.4194,
+        "max": 0.3702
+      }
+    }
+  },
+  "crop_label_rule": "культури нумеруються за алфавітним порядком у даних; назви культур не є приватними, але нумерація тримає tracked-артефакт нейтральним",
+  "totals": {
+    "completed_targets": 569,
+    "reference_established": 564,
+    "reference_not_established": 5,
+    "shortfall_rows": 472,
+    "outperformance_rows": 92,
+    "direct_similarity_rows": 45,
+    "map_ready_metric_rows": 2845
+  },
+  "cases": {
+    "A_strong_peer_support": {
+      "masked_field": "поле бази №112",
+      "crop_index": 4,
+      "season": 2022,
+      "actual_t_ha": 9.58,
+      "reference_t_ha": 6.0176,
+      "signed_deviation_t_ha": 3.5624,
+      "shortfall_t_ha": 0.0,
+      "outperformance_t_ha": 3.5624,
+      "reference_status": "ESTABLISHED",
+      "origin": "PEER_HIGH_SIMILARITY_TYPE_CROP_SEASON",
+      "fallback_step": "PEER_HIGH_SIMILARITY_TYPE_CROP_SEASON",
+      "field_type_state": "FIELD_TYPE_AVAILABLE",
+      "field_type_for_reference": "НН",
+      "peer_count": 18,
+      "effective_peer_support": 17.7933,
+      "support_confidence": "MEDIUM",
+      "stability_band": 1.2499,
+      "geometry_state": "GEOMETRY_PRESENT"
+    },
+    "B_type_not_established_direct_similarity": {
+      "masked_field": "поле бази №17",
+      "crop_index": 4,
+      "season": 2025,
+      "actual_t_ha": 14.01,
+      "reference_t_ha": 13.0746,
+      "signed_deviation_t_ha": 0.9354,
+      "shortfall_t_ha": 0.0,
+      "outperformance_t_ha": 0.9354,
+      "reference_status": "ESTABLISHED",
+      "origin": "DIRECT_SIMILARITY_REFERENCE",
+      "fallback_step": "BROADER_SAME_CROP_OR_OWN_TRAJECTORY",
+      "field_type_state": "FIELD_TYPE_UNAVAILABLE",
+      "field_type_for_reference": null,
+      "peer_count": 190,
+      "effective_peer_support": 190.0,
+      "support_confidence": "VERY_LOW",
+      "stability_band": 2.075,
+      "geometry_state": "GEOMETRY_ABSENT"
+    },
+    "C_shortfall": {
+      "masked_field": "поле бази №40",
+      "crop_index": 4,
+      "season": 2025,
+      "actual_t_ha": 3.37,
+      "reference_t_ha": 13.1222,
+      "signed_deviation_t_ha": -9.7522,
+      "shortfall_t_ha": 9.7522,
+      "outperformance_t_ha": 0.0,
+      "reference_status": "ESTABLISHED",
+      "origin": "DIRECT_SIMILARITY_REFERENCE",
+      "fallback_step": "BROADER_SAME_CROP_OR_OWN_TRAJECTORY",
+      "field_type_state": "FIELD_TYPE_UNAVAILABLE",
+      "field_type_for_reference": null,
+      "peer_count": 190,
+      "effective_peer_support": 190.0,
+      "support_confidence": "VERY_LOW",
+      "stability_band": 2.055,
+      "geometry_state": "GEOMETRY_ABSENT"
+    },
+    "D_outperformance": {
+      "masked_field": "поле бази №19",
+      "crop_index": 4,
+      "season": 2025,
+      "actual_t_ha": 14.02,
+      "reference_t_ha": 8.72,
+      "signed_deviation_t_ha": 5.3,
+      "shortfall_t_ha": 0.0,
+      "outperformance_t_ha": 5.3,
+      "reference_status": "ESTABLISHED",
+      "origin": "PEER_HIGH_SIMILARITY_TYPE_CROP_SEASON",
+      "fallback_step": "PEER_HIGH_SIMILARITY_TYPE_CROP_SEASON",
+      "field_type_state": "FIELD_TYPE_AVAILABLE",
+      "field_type_for_reference": "НН",
+      "peer_count": 3,
+      "effective_peer_support": 3.0,
+      "support_confidence": "MEDIUM",
+      "stability_band": 0.695,
+      "geometry_state": "GEOMETRY_ABSENT"
+    },
+    "E_sparse_support_fallback": {
+      "masked_field": "поле бази №43",
+      "crop_index": 7,
+      "season": 2024,
+      "actual_t_ha": 1.69,
+      "reference_t_ha": 2.3511,
+      "signed_deviation_t_ha": -0.6611,
+      "shortfall_t_ha": 0.6611,
+      "outperformance_t_ha": 0.0,
+      "reference_status": "ESTABLISHED",
+      "origin": "OTHER_FIELD_TYPE_PENALISED",
+      "fallback_step": "OTHER_FIELD_TYPE_PENALISED",
+      "field_type_state": "FIELD_TYPE_AVAILABLE",
+      "field_type_for_reference": "НН",
+      "peer_count": 15,
+      "effective_peer_support": 3.064,
+      "support_confidence": "VERY_LOW",
+      "stability_band": 0.3115,
+      "geometry_state": "GEOMETRY_ABSENT"
+    },
+    "F_reference_not_established": {
+      "masked_field": "поле бази №58",
+      "crop_index": 1,
+      "season": 2026,
+      "actual_t_ha": 4.82,
+      "reference_t_ha": null,
+      "signed_deviation_t_ha": null,
+      "shortfall_t_ha": null,
+      "outperformance_t_ha": null,
+      "reference_status": "REFERENCE_NOT_ESTABLISHED",
+      "origin": "PEER_HIGH_SIMILARITY_TYPE_CROP_SEASON",
+      "fallback_step": "REFERENCE_NOT_ESTABLISHED",
+      "field_type_state": "FIELD_TYPE_AVAILABLE",
+      "field_type_for_reference": "НН",
+      "peer_count": 3,
+      "effective_peer_support": 2.9842,
+      "support_confidence": "VERY_LOW",
+      "stability_band": null,
+      "geometry_state": "GEOMETRY_PRESENT"
+    },
+    "G_multiple_crops": {
+      "crops_with_established_reference": 7,
+      "crops_total": 8,
+      "per_crop_rows": {
+        "культура №2": 6,
+        "культура №3": 18,
+        "культура №4": 191,
+        "культура №5": 112,
+        "культура №6": 99,
+        "культура №7": 59,
+        "культура №8": 79
+      }
+    },
+    "H_field_without_geometry": {
+      "masked_field": "поле бази №14",
+      "crop_index": 2,
+      "season": 2023,
+      "actual_t_ha": 1.18,
+      "reference_t_ha": 1.07,
+      "signed_deviation_t_ha": 0.11,
+      "shortfall_t_ha": 0.0,
+      "outperformance_t_ha": 0.11,
+      "reference_status": "ESTABLISHED",
+      "origin": "DIRECT_SIMILARITY_REFERENCE",
+      "fallback_step": "BROADER_SAME_CROP_OR_OWN_TRAJECTORY",
+      "field_type_state": "FIELD_TYPE_UNAVAILABLE",
+      "field_type_for_reference": null,
+      "peer_count": 5,
+      "effective_peer_support": 5.0,
+      "support_confidence": "VERY_LOW",
+      "stability_band": 0.1062,
+      "geometry_state": "GEOMETRY_ABSENT"
+    },
+    "I_field_with_geometry": {
+      "masked_field": "поле бази №51",
+      "crop_index": 3,
+      "season": 2021,
+      "actual_t_ha": 3.94,
+      "reference_t_ha": 4.99,
+      "signed_deviation_t_ha": -1.05,
+      "shortfall_t_ha": 1.05,
+      "outperformance_t_ha": 0.0,
+      "reference_status": "ESTABLISHED",
+      "origin": "BROADER_SAME_CROP_OR_OWN_TRAJECTORY",
+      "fallback_step": "BROADER_SAME_CROP_OR_OWN_TRAJECTORY",
+      "field_type_state": "FIELD_TYPE_AVAILABLE",
+      "field_type_for_reference": "НН",
+      "peer_count": 4,
+      "effective_peer_support": 3.6648,
+      "support_confidence": "VERY_LOW",
+      "stability_band": 0.7532,
+      "geometry_state": "GEOMETRY_PRESENT"
+    }
+  },
+  "contract_negative_controls": {
+    "target_yield_moves_own_type": false,
+    "target_field_enters_own_peers": false,
+    "legacy_80_percent_is_canonical": false,
+    "fixed_p80_p90_is_canonical": false,
+    "raw_maximum_is_canonical": false,
+    "missing_geometry_removes_field": false,
+    "screen_02_owns_different_field_id": false,
+    "external_benchmark_is_canonical_historical_reference": false,
+    "unknown_becomes_zero": false,
+    "synthetic_multi_year_reserve_created": false,
+    "challengers_averaged_into_canonical": false,
+    "stability_band_labelled_as_confidence_interval": false,
+    "profile_calls_itself_calibrated": false
+  },
+  "privacy": {
+    "contains": "aggregate counts, distributions, specifications and masked registry positions",
+    "does_not_contain": "field codes, massif or settlement names, coordinates, raw yields or private paths"
+  }
+}
