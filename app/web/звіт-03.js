@@ -207,17 +207,20 @@ window.Фактор03 = (() => {
     const оскаржено=r=>r.reference_fit_state==='REFERENCE_CHALLENGED_BY_OBSERVED_RESULT';
     const body=rows.map(r=>{const с=стан(r);return `<tr data-season="${esc(r.season)}" data-status="${esc(r.reference_status)}" class="е03-ref-${с.клас}"><td>${esc(r.season)}</td><td>${esc(r.crop)}</td><td>${t(r.actual_t_ha)}</td><td>${t(r.reference_t_ha)}</td><td>${signed(r.signed_deviation_t_ha)}</td><td>${t(r.shortfall_t_ha)}</td><td>${t(r.outperformance_t_ha)}</td><td>${esc(с.слово)}${оскаржено(r)?' <em title="фактичний результат вийшов за смугу стійкості еталона">оскаржено</em>':''}</td><td>${esc(r.support_confidence||'—')}</td><td>${esc(гроші(r))}</td></tr>`;}).join('');
     const ver=rows.find(r=>r.reference_method_version)||{};
+    // R2. Рівень верху `q` калібрується на зерні «господарство × культура»,
+    // тому він належить рядку профілю, а не глобальній константі.
+    const q=rows.find(r=>numeric(r.upper_level_q))?.upper_level_q;
     const multi=src.multi_season||{};
     const канон=rows.filter(r=>r.reference_status==='REFERENCE_ESTABLISHED').length;
     const діагн=rows.filter(r=>r.reference_status==='REFERENCE_DIAGNOSTIC_ONLY').length;
     const готові=rows.filter(r=>r.reference_money_eligible).length;
     return `<details class="е03-source" data-screen03-reference="present"><summary>Досяжний еталон сезону · факт і знакове відхилення</summary>
-      <p class="е03-ref-head"><b>${канон}</b> канонічних · <b>${діагн}</b> лише діагностика · <b>${готові}</b> придатних до грошового шару з ${rows.length} сезонів.</p>
+      <p class="е03-ref-head"><b>${канон}</b> канонічних · <b>${діагн}</b> лише діагностика · <b>${готові}</b> придатних до грошового шару з ${rows.length} сезонів${numeric(q)?` · рівень верху q = ${num(q,2)}`:''}.</p>
       <table class="е03-reference"><thead><tr><th>Сезон</th><th>Культура</th><th>Факт т/га</th><th>Еталон т/га</th><th>± т/га</th><th>Недобір т/га</th><th>Перевищення т/га</th><th>Стан</th><th>Опора</th><th>До грошей</th></tr></thead><tbody>${body}</tbody></table>
       <p>Еталон — реалістичний модельований верх для цього поля, цієї культури й ФАКТИЧНИХ умов саме цього завершеного сезону. Цільове поле повністю виключене з власного порівняння. Це не прогноз і не гроші: грошей цей блок не рахує.</p>
       <p><b>Як читати стан.</b> «Канонічний» — число з доведеною схожістю, сумісне з цільовим сезоном і профілем, що пройшов сезонну перевірку. «Лише діагностика» — число є, але однієї з цих умов немає, і воно не має права ставати втратою. «Оскаржено» — фактичний результат вийшов за верхню межу смуги стійкості, тому модель верху для цього випадку під питанням.</p>
       <p><b>Багаторічно:</b> ${numeric(multi.shortfall_frequency)?`недобір у ${num(multi.shortfall_frequency*100,0)}% канонічних сезонів`:'описових атрибутів ще немає'}${multi.direction?` · ${esc(multi.direction)}`:''}. Єдиного числа «багаторічний резерв» тут немає навмисно: первинні сезонні записи.</p>
-      <p><small>Профіль ${esc(ver.reference_profile_id||'—')} · версія ${esc(ver.reference_profile_version||'—')} · ${esc(ver.profile_state||'—')} · ${esc(ver.profile_status||'—')} · метод ${esc(ver.reference_method_version||'—')}</small></p></details>`;
+      <p><small>Профіль ${esc(ver.reference_profile_id||'—')} · версія ${esc(ver.reference_profile_version||'—')} · рівень верху q = ${numeric(q)?num(q,2):'—'} (калібрований на «господарство × культура», не глобальна константа) · ${esc(ver.profile_state||'—')} · ${esc(ver.profile_status||'—')} · метод ${esc(ver.reference_method_version||'—')}</small></p></details>`;
   }
   function combined(f,p,focus='all') {
     const nature=(p.осі||[]).filter(x=>['water','physics','relief','acidity','limiting_elements','organic_matter'].includes(x.ключ));

@@ -115,14 +115,17 @@ def контекст(урожаї=None, кількість=10, культура=
                        ознаки_сезонів, {}, {}, "syn-snapshot", {})
 
 
-def профіль(контекст_, параметри=None, прийнятий=True):
+def профіль(контекст_, параметри=None, прийнятий=True, крос_готовий=True):
     параметри = параметри or Р.Параметри(мін_опора=2.0, мін_доказ=1.0,
                                          мін_структурний_доказ=0.3)
     рекомендація = {"outcome": "TEST",
                     "profile_state": (ПФ.ПРИЙНЯТИЙ if прийнятий
                                       else ПФ.НЕ_ПРИЙНЯТИЙ)}
+    крос = {"state": (ПФ.КРОС_ВАЛІДОВАНО if крос_готовий
+                      else ПФ.КРОС_НЕ_ВАЛІДОВАНО),
+            "money_ready": крос_готовий, "overlap_cases": 20}
     return ПФ.Профіль("SYN-FARM", КУЛЬТУРА, параметри, контекст_.знімок,
-                      рекомендація, None)
+                      рекомендація, None, крос_сезон=крос)
 
 
 def не_має_геометрії(к, ключ):
@@ -515,8 +518,12 @@ class ГрошоваГотовність(unittest.TestCase):
                                      дані["розбіжність"], дані["довіра_мітка"],
                                      дані["параметри"])
 
-    def test_вісім_умов_оголошені(self):
-        self.assertEqual(len(self.умови()["conditions_checked"]), 8)
+    def test_умови_оголошені_поіменно(self):
+        умови = self.умови()["conditions_checked"]
+        self.assertEqual(len(умови), 9)
+        self.assertIn("support confidence is MEDIUM or HIGH", умови)
+        self.assertIn("cross-season conditioned route validated for this crop",
+                      умови)
         self.assertFalse(self.умови()["money_calculated_here"])
 
     def test_повний_набір_проходить(self):
@@ -535,6 +542,18 @@ class ГрошоваГотовність(unittest.TestCase):
         результат = self.умови(довіра_мітка="VERY_LOW")
         self.assertFalse(результат["reference_money_eligible"])
         self.assertIn(В.ГРОШІ_ДОВІРА, результат["money_ineligible_reasons"])
+
+    def test_низька_довіра_теж_не_допускається(self):
+        """R2 §6: `LOW` фізичне число не стає точною червоною гривнею."""
+        результат = self.умови(довіра_мітка="LOW")
+        self.assertFalse(результат["reference_money_eligible"])
+        self.assertIn(В.ГРОШІ_ДОВІРА, результат["money_ineligible_reasons"])
+
+    def test_середня_і_висока_довіра_допускаються(self):
+        for мітка in ("MEDIUM", "HIGH"):
+            self.assertTrue(
+                self.умови(довіра_мітка=мітка)["reference_money_eligible"],
+                мітка)
 
     def test_оскаржений_еталон_не_допускається(self):
         результат = self.умови(перевірка={"challenged": True})
@@ -817,14 +836,15 @@ class ПрофільІВибір(unittest.TestCase):
         цілі = к.цілі()
         кеш = Р.Кеш()
         типи = ПБ.типи_цілей(к, кеш, цілі)
-        оцінка = ПФ.оцінити_кандидата(к, кеш, цілі,
-                                      Р.Параметри(мін_опора=2.0, мін_доказ=1.0,
-                                                  мін_структурний_доказ=0.3),
-                                      типи)
-        self.assertEqual(оцінка["established"], оцінка["canonical_rows"])
+        параметри = Р.Параметри(мін_опора=2.0, мін_доказ=1.0,
+                                мін_структурний_доказ=0.3)
+        відра = ПФ.метрики_по_сезонах(к, кеш, цілі, параметри, типи)
+        оцінка = ПФ.звести(відра, sorted(відра), параметри.рівень_верху,
+                           параметри)
         self.assertEqual(оцінка["raw_cross_season_canonical_rows"], 0)
         self.assertEqual(оцінка["mean_effective_support_basis"],
                          "evidence_adjusted_effective_support")
+        self.assertLessEqual(оцінка["canonical_rows"], оцінка["targets"])
 
 
 class ЗнаковийВихід(unittest.TestCase):
@@ -928,6 +948,225 @@ class ШовКарти(unittest.TestCase):
 
     def test_щонайменше_два_челенджери(self):
         self.assertGreaterEqual(len(Р.ЧЕЛЕНДЖЕРИ), 2)
+
+
+class КалібруванняКвантиля(unittest.TestCase):
+    """R2 §1–3. `q` — калібрований параметр профілю, не глобальна константа."""
+
+    def test_канонічний_estimator_один_і_це_квантиль(self):
+        self.assertEqual(Р.КАНОНІЧНИЙ_ESTIMATOR, Р.КВАНТИЛЬ)
+        self.assertEqual(tuple(Р.КАНОНІЧНІ_ESTIMATOR_И), (Р.КВАНТИЛЬ,))
+        self.assertIn(Р.ВЕРХНЯ_МАСА, Р.ESTIMATOR_И)
+        self.assertNotIn(Р.ВЕРХНЯ_МАСА, Р.КАНОНІЧНІ_ESTIMATOR_И)
+        self.assertTrue(all(п.estimator == Р.КВАНТИЛЬ
+                            for п in ПФ.кандидати()))
+
+    def test_q_шукається_а_не_декретується(self):
+        рівні = dict(ПФ.СІТКА)["рівень_верху"]
+        self.assertGreaterEqual(len(set(рівні)), 3)
+        self.assertNotIn("estimator", dict(ПФ.СІТКА))
+        self.assertIsNone(ПФ.ДОПУСК["global_upper_coverage_band"])
+
+    def test_глобальної_смуги_верху_більше_немає(self):
+        self.assertFalse(hasattr(ПФ, "ЦІЛЬОВА_СМУГА_ВЕРХУ"))
+        self.assertNotIn("upper_coverage_band_penalty", ПФ.РАНГОВІ_КЛЮЧІ)
+        self.assertIn("quantile_calibration_error", ПФ.РАНГОВІ_КЛЮЧІ)
+
+    def test_вілсон_рахує_відомі_значення(self):
+        низ, верх = ПФ.вілсон(80, 100)
+        self.assertAlmostEqual(низ, 0.7111, places=3)
+        self.assertAlmostEqual(верх, 0.8666, places=3)
+        self.assertEqual(ПФ.вілсон(0, 0), (0.0, 1.0))
+        # Інтервал ніколи не виходить за [0; 1] навіть на крайній частці.
+        низ, верх = ПФ.вілсон(10, 10)
+        self.assertGreaterEqual(низ, 0.0)
+        self.assertLessEqual(верх, 1.0)
+
+    def test_калібрування_сумісне_коли_частка_дорівнює_q(self):
+        кал = ПФ.калібрування(80, 100, 0.80)
+        self.assertTrue(кал["compatible"])
+        self.assertTrue(кал["discriminating"])
+        self.assertAlmostEqual(кал["quantile_calibration_error"], 0.0)
+        self.assertFalse(кал["selected_by_prediction_mae"])
+
+    def test_калібрування_не_тримає_коли_q_поза_інтервалом(self):
+        кал = ПФ.калібрування(50, 100, 0.90)
+        self.assertFalse(кал["compatible"])
+        self.assertTrue(кал["discriminating"])
+        self.assertEqual(кал["state"], ПФ.КАЛІБРУВАННЯ_НЕ_ТРИМАЄ)
+
+    def test_розріджена_вибірка_не_розрізняє_станів(self):
+        """§3: вибірка, що не розрізняє калібрувальних станів, профілю не дає."""
+        кал = ПФ.калібрування(5, 6, 0.80)
+        self.assertFalse(кал["discriminating"])
+        self.assertEqual(кал["state"], ПФ.КАЛІБРУВАННЯ_НЕ_РОЗРІЗНЯЄ)
+        оцінка = {"canonical_rows": 6, "raw_cross_season_canonical_rows": 0,
+                  "calibration": кал, "overreach_rate": 0.0,
+                  "mean_effective_support": 9.0}
+        ок, чому = ПФ.допущений(оцінка)
+        self.assertFalse(ок)
+        self.assertEqual(чому, ПФ.КАЛІБРУВАННЯ_НЕ_РОЗРІЗНЯЄ)
+
+    def test_ранговий_вектор_не_містить_похибки_врожаю(self):
+        заборонено = ("mae", "rmse", "prediction", "gap", "shortfall", "loss",
+                      "reserve", "money", "deviation", "client")
+        for ключ in ПФ.РАНГОВІ_КЛЮЧІ:
+            for слово in заборонено:
+                self.assertNotIn(слово, ключ)
+
+    def test_вкладена_валідація_не_бачить_свого_сезону(self):
+        к = контекст()
+        цілі = к.цілі()
+        кеш = Р.Кеш()
+        типи = ПБ.типи_цілей(к, кеш, цілі)
+        набори = [Р.Параметри(мін_опора=2.0, мін_доказ=1.0,
+                              мін_структурний_доказ=0.3, рівень_верху=q)
+                  for q in (0.75, 0.80, 0.85)]
+        відра = [ПФ.метрики_по_сезонах(к, кеш, цілі, п, типи) for п in набори]
+        сезонне = ПФ.вкладена_валідація(набори, відра, list(СЕЗОНИ))
+        self.assertIn("nested", сезонне["design"])
+        self.assertFalse(сезонне["observed_yield_treated_as_counterfactual"])
+        self.assertFalse(сезонне["selected_by_prediction_mae"])
+        for згорток in сезонне["folds"]:
+            if згорток["state"] != "EVALUATED":
+                continue
+            # Поза-згорткова оцінка стосується РІВНО одного сезону — того,
+            # якого вибір параметрів не бачив.
+            self.assertEqual(згорток["out_of_fold_calibration"]["nominal_q"],
+                             згорток["selected_q"])
+
+    def test_нестабільний_q_профілю_не_дає(self):
+        нестабільне = {"credible_folds": 4, "selected_q_iqr": 0.25,
+                       "selected_q_range": [0.70, 0.90],
+                       "pooled_out_of_fold_calibration": ПФ.калібрування(
+                           80, 100, 0.80)}
+        self.assertEqual(ПФ._вердикт(нестабільне, 0.80), ПФ.НЕСТАБІЛЬНИЙ_Q)
+
+    def test_мало_згортків_профілю_не_дає(self):
+        замало = {"credible_folds": 2, "selected_q_iqr": 0.0,
+                  "selected_q_range": [0.80, 0.80],
+                  "pooled_out_of_fold_calibration": ПФ.калібрування(
+                      80, 100, 0.80)}
+        self.assertEqual(ПФ._вердикт(замало, 0.80), ПФ.МАЛО_СЕЗОНІВ)
+
+    def test_позазгорткове_калібрування_вирішує(self):
+        тримає = {"credible_folds": 4, "selected_q_iqr": 0.05,
+                  "selected_q_range": [0.75, 0.80],
+                  "pooled_out_of_fold_calibration": ПФ.калібрування(
+                      80, 100, 0.80)}
+        self.assertEqual(ПФ._вердикт(тримає, 0.80), ПФ.ПРИЙНЯТИЙ)
+        не_тримає = dict(тримає, selected_q_range=[0.85, 0.90],
+                         pooled_out_of_fold_calibration=ПФ.калібрування(
+                             50, 100, 0.90))
+        self.assertEqual(ПФ._вердикт(не_тримає, 0.90),
+                         ПФ.КАЛІБРУВАННЯ_НЕ_ТРИМАЄ)
+
+    def test_фінальний_q_поза_діапазоном_згортків_не_приймається(self):
+        поза = {'credible_folds': 4, 'selected_q_iqr': 0.05,
+                'selected_q_range': [0.70, 0.75],
+                'pooled_out_of_fold_calibration': ПФ.калібрування(80, 100, 0.80)}
+        self.assertEqual(ПФ._вердикт(поза, 0.90), ПФ.НЕСТАБІЛЬНИЙ_Q)
+
+
+class ВалідаціяПриведення(unittest.TestCase):
+    """R2 §5 і §7. Приведення має власні ворота й власне мірило."""
+
+    def test_мірилом_є_еталон_цільового_сезону_а_не_факт(self):
+        к = контекст()
+        кеш = Р.Кеш()
+        цілі = к.цілі()
+        типи = ПБ.типи_цілей(к, кеш, цілі)
+        параметри = Р.Параметри(мін_опора=2.0, мін_доказ=1.0,
+                                мін_структурний_доказ=0.3)
+        звіт = ПФ.валідувати_крос_сезон(к, кеш, цілі, параметри, типи)
+        self.assertIn("NOT used as the benchmark", звіт["benchmark"])
+        self.assertIn(звіт["state"], (ПФ.КРОС_ВАЛІДОВАНО, ПФ.КРОС_НЕ_ВАЛІДОВАНО,
+                                      ПФ.КРОС_НЕ_ВСТАНОВЛЕНО))
+        for ключ in ("overlap_cases", "median_signed_difference_c_ha",
+                     "median_absolute_relative_difference",
+                     "p90_absolute_relative_difference", "bias_direction",
+                     "season_instability"):
+            self.assertIn(ключ, звіт)
+
+    def test_розріджене_перекриття_не_дає_валідації(self):
+        к = контекст(кількість=3, сезони=(2021, 2022, 2023))
+        кеш = Р.Кеш()
+        цілі = к.цілі()
+        типи = ПБ.типи_цілей(к, кеш, цілі)
+        звіт = ПФ.валідувати_крос_сезон(
+            к, кеш, цілі, Р.Параметри(мін_опора=2.0, мін_доказ=1.0), типи)
+        self.assertEqual(звіт["state"], ПФ.КРОС_НЕ_ВСТАНОВЛЕНО)
+        self.assertFalse(звіт["money_ready"])
+
+    def test_невалідоване_приведення_не_йде_до_грошей(self):
+        к = контекст()
+        базовий = {"target_season_compatible": True,
+                   "fallback_step": Р.КРОК_КРОС_СЕЗОН,
+                   "support": {"evidence_adjusted_effective_support": 10.0}}
+        відмовлено = В.грошова_придатність(
+            В.ВСТАНОВЛЕНО, профіль(к, крос_готовий=False), базовий,
+            {"challenged": False}, {"materially_disagree": False}, "MEDIUM",
+            Р.Параметри(мін_доказ=1.0))
+        self.assertFalse(відмовлено["reference_money_eligible"])
+        self.assertIn(В.ГРОШІ_КРОС_СЕЗОН,
+                      відмовлено["money_ineligible_reasons"])
+        дозволено = В.грошова_придатність(
+            В.ВСТАНОВЛЕНО, профіль(к, крос_готовий=True), базовий,
+            {"challenged": False}, {"materially_disagree": False}, "MEDIUM",
+            Р.Параметри(мін_доказ=1.0))
+        self.assertTrue(дозволено["reference_money_eligible"])
+
+    def test_маршрут_цільового_сезону_не_залежить_від_воріт_приведення(self):
+        к = контекст()
+        базовий = {"target_season_compatible": True,
+                   "fallback_step": Р.КРОК_ШИРША_ПОПУЛЯЦІЯ,
+                   "support": {"evidence_adjusted_effective_support": 10.0}}
+        результат = В.грошова_придатність(
+            В.ВСТАНОВЛЕНО, профіль(к, крос_готовий=False), базовий,
+            {"challenged": False}, {"materially_disagree": False}, "MEDIUM",
+            Р.Параметри(мін_доказ=1.0))
+        self.assertTrue(результат["reference_money_eligible"])
+
+    def test_звужений_каскад_не_міняє_методу(self):
+        к = контекст()
+        кеш = Р.Кеш()
+        ціль = next(р for р in к.цілі() if р["season"] == 2024)
+        тип_цілі, типи, _ = Р.типи_для_цілі(к, кеш, ціль)
+        п = профіль(к).параметри
+        повний = Р.оцінити(к, кеш, ціль, п, тип_цілі, типи)
+        свій = Р.оцінити(к, кеш, ціль, п, тип_цілі, типи,
+                         Р.КРОКИ_ЦІЛЬОВОГО_СЕЗОНУ)
+        self.assertEqual(повний["fallback_step"], свій["fallback_step"])
+        self.assertAlmostEqual(повний["reference_c_ha"],
+                               свій["reference_c_ha"], places=9)
+        тінь = Р.оцінити(к, кеш, ціль, п, тип_цілі, типи,
+                         (Р.КРОК_КРОС_СЕЗОН,))
+        self.assertIn(тінь["fallback_step"],
+                      (Р.КРОК_КРОС_СЕЗОН, Р.НЕ_ВСТАНОВЛЕНО))
+
+
+class ЕкстремальнийРозрив(unittest.TestCase):
+    """R2 §8. Великий розрив не відкидається й не обрізається — він названий."""
+
+    def test_розрив_позначається_а_не_обрізається(self):
+        к = контекст()
+        п = профіль(к)
+        записи = [В.запис(к, Р.Кеш(), ціль, п) for ціль in к.цілі()[:20]]
+        for з in записи:
+            self.assertIn("extreme_gap", з)
+            self.assertIn("shortfall_share_of_reference", з)
+            self.assertFalse(з["physical_gap_capped"])
+            if з["shortfall_share_of_reference"] is not None:
+                self.assertEqual(
+                    з["extreme_gap"],
+                    з["shortfall_share_of_reference"] >= В.ЕКСТРЕМАЛЬНИЙ_РОЗРИВ)
+
+    def test_частка_недобору_рахується_від_еталона(self):
+        числа = В.знакові(40.0, 100.0)
+        self.assertEqual(числа["shortfall_t_ha"], 6.0)
+        self.assertEqual(числа["reference_t_ha"], 10.0)
+        self.assertAlmostEqual(числа["shortfall_t_ha"]
+                               / числа["reference_t_ha"], 0.6)
 
 
 if __name__ == "__main__":

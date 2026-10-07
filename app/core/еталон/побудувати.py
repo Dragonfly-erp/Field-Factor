@@ -50,13 +50,15 @@ def побудувати(контекст, культури=None, набори=N
             прогрес("типи · %s · цілей %d" % (культура, len(цілі)))
         карта_типів = типи_цілей(контекст, кеш, цілі)
         if прогрес:
-            прогрес("рекомендація профілю + сезонні згортки · %s" % культура)
+            прогрес("калібрування q + вкладені згортки · %s" % культура)
         профіль = ПФ.рекомендувати(контекст, кеш, культура, цілі, карта_типів,
                                    набори)
         профілі[культура] = профіль
         if прогрес:
-            прогрес("записи · %s · профіль %s" % (культура,
-                                                  профіль.profile_state))
+            прогрес("записи · %s · q=%s · профіль %s · крос-сезон %s"
+                    % (культура, профіль.параметри.рівень_верху,
+                       профіль.profile_state,
+                       (профіль.крос_сезон or {}).get("state")))
         для_культури = [В.запис(контекст, кеш, ціль, профіль, повний)
                         for ціль in цілі]
         записи.extend(для_культури)
@@ -115,28 +117,29 @@ def зведення(записи, профіль):
                    if з["reference_status"] == В.ДІАГНОСТИЧНИЙ]
     немає = [з for з in записи if з["reference_status"] == В.НЕ_ВСТАНОВЛЕНО]
     гроші = [з for з in канон if з["reference_money_eligible"]]
+    крос = [з for з in записи if з["fallback_step"] == Р.КРОК_КРОС_СЕЗОН]
+    свій_сезон = [з for з in канон
+                  if з["fallback_step"] in Р.КРОКИ_ЦІЛЬОВОГО_СЕЗОНУ]
     недобір = [з for з in канон if (з["shortfall_t_ha"] or 0) > 0]
     перевищення = [з for з in канон if (з["outperformance_t_ha"] or 0) > 0]
-    кроки = {}
+    кроки, походження = {}, {}
     for з in записи:
         кроки[з["fallback_step"]] = кроки.get(з["fallback_step"], 0) + 1
-    походження = {}
-    for з in записи:
         походження[з["origin"]] = походження.get(з["origin"], 0) + 1
-    причини_не_канону = {}
+    причини_не_канону, причини_грошей, причини = {}, {}, {}
     for з in діагностика:
         причина = з["not_canonical_reason"] or "UNSPECIFIED"
         причини_не_канону[причина] = причини_не_канону.get(причина, 0) + 1
-    причини_грошей = {}
     for з in записи:
         for причина in з["money_ineligible_reasons"]:
             причини_грошей[причина] = причини_грошей.get(причина, 0) + 1
-    причини = {}
     for з in немає:
         причина = з["reference_not_established_reason"] or "UNSPECIFIED"
         причини[причина] = причини.get(причина, 0) + 1
     смуги = [(з["reference_stability_band"] or {}).get("half_width_t_ha")
              for з in канон]
+    рекомендація = профіль.рекомендація or {}
+    сезонне = рекомендація.get("season_blocked") or {}
     return {
         "completed_targets": усього,
         "canonical_reference_established": len(канон),
@@ -144,11 +147,25 @@ def зведення(записи, профіль):
         "reference_not_established": len(немає),
         "money_eligible": len(гроші),
         "money_ineligible": усього - len(гроші),
+        # R2 · гроші в розрізі МАРШРУТУ: приведення має власні ворота.
+        "same_season_money_eligible": sum(
+            1 for з in гроші if з["fallback_step"] in Р.КРОКИ_ЦІЛЬОВОГО_СЕЗОНУ),
+        "cross_season_money_eligible": sum(
+            1 for з in гроші if з["fallback_step"] == Р.КРОК_КРОС_СЕЗОН),
+        "cross_season_rows": len(крос),
+        "cross_season_canonical": sum(
+            1 for з in канон if з["fallback_step"] == Р.КРОК_КРОС_СЕЗОН),
+        "cross_season_diagnostic_only": sum(
+            1 for з in діагностика
+            if з["fallback_step"] == Р.КРОК_КРОС_СЕЗОН),
+        "same_season_canonical": len(свій_сезон),
         "money_ineligible_reasons": dict(sorted(причини_грошей.items())),
         "not_canonical_reasons": dict(sorted(причини_не_канону.items())),
         "reference_not_established_reasons": dict(sorted(причини.items())),
         "coverage": round(len(канон) / усього, 4) if усього else None,
         "shortfall_rows": len(недобір),
+        "money_ready_shortfall_rows": sum(
+            1 for з in гроші if (з["shortfall_t_ha"] or 0) > 0),
         "outperformance_rows": len(перевищення),
         "outperformance_rate": (round(len(перевищення) / len(канон), 4)
                                 if канон else None),
@@ -161,8 +178,6 @@ def зведення(записи, профіль):
         "same_season_other_type": кроки.get(Р.КРОК_ІНШИЙ_ТИП, 0),
         "cross_season_conditioned": кроки.get(Р.КРОК_КРОС_СЕЗОН, 0),
         "same_season_low_evidence": кроки.get(Р.КРОК_НИЗЬКИЙ_ДОКАЗ, 0),
-        # Сире міжсезонне обʼєднання як КАНОН — заборонено. Лічильник мусить
-        # лишатись нулем, і він тут саме для того, щоб це було видно.
         "raw_cross_season_canonical_rows": sum(
             1 for з in канон if not з["target_season_compatible"]),
         "fallback_distribution": dict(sorted(кроки.items())),
@@ -185,6 +200,9 @@ def зведення(записи, профіль):
         "signed_deviation_t_ha": перцентилі(
             [з["signed_deviation_t_ha"] for з in канон]),
         "shortfall_t_ha": перцентилі([з["shortfall_t_ha"] for з in канон]),
+        "money_ready_shortfall_t_ha": перцентилі(
+            [з["shortfall_t_ha"] for з in гроші
+             if (з["shortfall_t_ha"] or 0) > 0]),
         "outperformance_t_ha": перцентилі(
             [з["outperformance_t_ha"] for з in канон]),
         "stability_band_half_width_t_ha": перцентилі(смуги),
@@ -196,7 +214,10 @@ def зведення(записи, профіль):
              for з in канон]),
         "upper_at_observed_peer_maximum_rows": sum(
             1 for з in канон if з["upper_at_observed_peer_maximum"]),
-        # ── інваріанти R1, які мусять лишатись нулями ─────────────────────
+        "extreme_gap_rows": sum(1 for з in канон if з["extreme_gap"]),
+        "extreme_gap_money_ready_rows": sum(
+            1 for з in гроші if з["extreme_gap"]),
+        # ── інваріанти, які мусять лишатись нулями ────────────────────────
         "references_challenged_by_observed_result": sum(
             1 for з in записи if з["reference_fit_state"] == Р.ОСКАРЖЕНИЙ),
         "canonical_rows_challenged": sum(
@@ -207,27 +228,28 @@ def зведення(записи, профіль):
             _без_структурного_доказу(записи),
         "confidence_distribution": _лічба(
             [з["support_confidence"] for з in записи]),
+        "canonical_confidence_distribution": _лічба(
+            [з["support_confidence"] for з in канон]),
         "profile": {
             "reference_profile_id": профіль.reference_profile_id,
             "reference_profile_version": профіль.reference_profile_version,
             "status": профіль.status,
             "profile_state": профіль.profile_state,
             "canonical_reference_allowed": профіль.канонічний_дозволено,
-            "not_accepted_reason": (профіль.рекомендація or {}).get(
-                "not_accepted_reason"),
+            "not_accepted_reason": рекомендація.get("not_accepted_reason"),
+            "selected_q": рекомендація.get("selected_q"),
+            "canonical_estimator": рекомендація.get("canonical_estimator"),
+            "upper_level_is_global_constant": False,
             "parameters": профіль.параметри.публічно(),
-            "recommendation_outcome": (профіль.рекомендація or {}).get("outcome"),
-            "candidate_space_size": (профіль.рекомендація or {}).get(
-                "candidate_space_size"),
-            "pareto_front_size": (профіль.рекомендація or {}).get(
-                "pareto_front_size"),
-            "admissible_candidates": (профіль.рекомендація or {}).get(
-                "admissible_candidates"),
-            "rejection_reasons": (профіль.рекомендація or {}).get(
-                "rejection_reasons"),
-            "in_sample": профіль.оцінка,
-            "season_blocked": _коротко_сезонне(
-                (профіль.рекомендація or {}).get("season_blocked")),
+            "recommendation_outcome": рекомендація.get("outcome"),
+            "candidate_space_size": рекомендація.get("candidate_space_size"),
+            "pareto_front_size": рекомендація.get("pareto_front_size"),
+            "admissible_candidates": рекомендація.get("admissible_candidates"),
+            "rejection_reasons": рекомендація.get("rejection_reasons"),
+            "in_sample": рекомендація.get("in_sample"),
+            "season_blocked": _коротко_сезонне(сезонне),
+            "cross_season_validation": профіль.крос_сезон,
+            "cross_season_money_ready": профіль.крос_сезон_для_грошей,
         },
     }
 
@@ -244,12 +266,96 @@ def _коротко_сезонне(сезонне):
     if not сезонне:
         return None
     return {к: сезонне[к] for к in (
-        "design", "credible_folds", "distinct_fold_winners",
-        "out_of_fold_coverage_mean", "out_of_fold_upper_coverage_mean",
-        "out_of_fold_mean_effective_support",
-        "out_of_fold_raw_cross_season_canonical_rows", "bounds", "verdict",
-        "observed_yield_treated_as_counterfactual") if к in сезонне} | {
-        "folds": [{к: з[к] for к in ("season", "fold_targets", "state")
-                   if к in з} | ({"out_of_fold": з["out_of_fold"]}
-                                 if "out_of_fold" in з else {})
+        "design", "credible_folds", "selected_q_by_fold",
+        "distinct_selected_q", "selected_q_spread", "selected_q_iqr",
+        "selected_q_median", "selected_q_range",
+        "pooled_out_of_fold_calibration", "pooled_nominal_q_weighted",
+        "bounds", "verdict", "observed_yield_treated_as_counterfactual",
+        "selected_by_prediction_mae") if к in сезонне} | {
+        "folds": [{к: з[к] for к in ("season", "fold_targets", "state",
+                                     "selected_q") if к in з}
+                  | ({"out_of_fold": з["out_of_fold"],
+                      "out_of_fold_calibration": з["out_of_fold_calibration"]}
+                     if "out_of_fold" in з else {})
                   for з in сезонне.get("folds") or ()]}
+
+
+# ── чутливість масштабу фронтира до одного кроку `q` ────────────────────────
+def перерахувати_з_q(контекст, кеш, профіль, цілі, зсув):
+    """Записи тієї самої культури з `q`, зсунутим на один крок сітки.
+
+    Профіль НЕ перевибирається й не переприймається: питання стоїть саме про
+    масштаб фронтира, а не про те, чи був би інший `q` прийнятний. Усе інше —
+    прийнятість, валідація приведення, ворота — лишається тим самим.
+    """
+    новий_q = round(профіль.параметри.рівень_верху + зсув, 6)
+    if not 0.5 <= новий_q <= 0.95:
+        return None
+    зсунутий = ПФ.Профіль(
+        профіль.farm_id, профіль.crop,
+        профіль.параметри.копія(рівень_верху=новий_q),
+        профіль.data_snapshot_id, профіль.рекомендація, профіль.оцінка,
+        крос_сезон=профіль.крос_сезон)
+    return новий_q, [В.запис(контекст, кеш, ціль, зсунутий, True)
+                     for ціль in цілі]
+
+
+def зріз_масштабу(записи):
+    """Те, що треба порівняти при зсуві `q`: населення й масштаб."""
+    канон = [з for з in записи if з["reference_status"] == В.ВСТАНОВЛЕНО]
+    гроші = [з for з in канон if з["reference_money_eligible"]]
+    недобори = [з["shortfall_t_ha"] for з in канон
+                if (з["shortfall_t_ha"] or 0) > 0]
+    return {
+        "canonical_rows": len(канон),
+        "money_ready_rows": len(гроші),
+        "money_ready_shortfall_rows": sum(
+            1 for з in гроші if (з["shortfall_t_ha"] or 0) > 0),
+        "median_reference_t_ha": перцентилі(
+            [з["reference_t_ha"] for з in канон]).get("median"),
+        "median_shortfall_t_ha": перцентилі(недобори).get("median"),
+        "p90_shortfall_t_ha": перцентилі(недобори).get("p90"),
+    }
+
+
+def чутливість_q(контекст, кеш, профілі, цілі_культур, крок, прогрес=None):
+    """§10 · один крок сітки `q` вгору й униз після калібрування.
+
+    Нульової чутливості ніхто не вимагає. Але якщо один крок принципово
+    змінює економічне населення або масштаб, це мусить бути видно числом.
+    """
+    вихід = {}
+    for культура, профіль in sorted(профілі.items()):
+        цілі = цілі_культур[культура]
+        if прогрес:
+            прогрес("чутливість q · %s" % культура)
+        база = зріз_масштабу([В.запис(контекст, кеш, ціль, профіль, True)
+                              for ціль in цілі])
+        сценарії = {"baseline_q": {**база,
+                                   "q": профіль.параметри.рівень_верху}}
+        for мітка, зсув in (("q_minus_one_step", -крок),
+                            ("q_plus_one_step", крок)):
+            готове = перерахувати_з_q(контекст, кеш, профіль, цілі, зсув)
+            if готове is None:
+                сценарії[мітка] = {"state": "OUTSIDE_CANDIDATE_GRID"}
+                continue
+            новий_q, записи = готове
+            зріз = зріз_масштабу(записи)
+            сценарії[мітка] = {
+                **зріз, "q": новий_q,
+                "canonical_rows_delta": зріз["canonical_rows"] - база["canonical_rows"],
+                "money_ready_rows_delta": (зріз["money_ready_rows"]
+                                           - база["money_ready_rows"]),
+                "median_reference_delta_t_ha": _дельта(
+                    зріз["median_reference_t_ha"], база["median_reference_t_ha"]),
+                "median_shortfall_delta_t_ha": _дельта(
+                    зріз["median_shortfall_t_ha"], база["median_shortfall_t_ha"]),
+                "p90_shortfall_delta_t_ha": _дельта(
+                    зріз["p90_shortfall_t_ha"], база["p90_shortfall_t_ha"]),
+            }
+        вихід[культура] = сценарії
+    return вихід
+
+
+def _дельта(a, b):
+    return None if a is None or b is None else round(a - b, 4)
