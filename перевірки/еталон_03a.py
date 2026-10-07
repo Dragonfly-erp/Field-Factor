@@ -50,7 +50,7 @@ from app.core.еталон import схожість as СХ  # noqa: E402
 from app.core.еталон import тип_поля as ТП
 from app.core.еталон import фронтир as ФР  # noqa: E402
 
-СХЕМА = "fieldfactor.y4-attainable-reference-run/v1.5-r5"
+СХЕМА = "fieldfactor.y4-attainable-reference-run/v1.6-r6"
 АРТЕФАКТ_ІМʼЯ = "еталон_03a.json"
 
 
@@ -609,6 +609,27 @@ def _підсумки(записи, артефакт):
         "extreme_gap_data_check_failed": sum(
             1 for з in канон
             if з["extreme_gap_data_check"] == В.ЕКСТРЕМУМ_НЕ_ВСТАНОВЛЕНО),
+        # ── R6 · декомпозиція ПОПУЛЯЦІЇ за джерелом робочого рівня ───────
+        "qualified_same_season_empirical": sum(
+            1 for з in записи
+            if з["local_empirical_evidence_state"] == Р.ЛОКАЛЬНИЙ_КВАЛІФІКОВАНИЙ
+            and з["same_season_empirical_working_level"]),
+        "diagnostic_same_season_empirical": sum(
+            1 for з in записи
+            if з["local_empirical_evidence_state"] == Р.ЛОКАЛЬНИЙ_ДІАГНОСТИЧНИЙ
+            and з["same_season_empirical_working_level"]),
+        "total_same_season_empirical": sum(
+            1 for з in записи if з["same_season_empirical_working_level"]),
+        "q_cross_season_fallback": sum(
+            1 for з in записи if з["reference_basis"] == В.ОСНОВА_Q),
+        "no_reference_established": sum(
+            1 for з in записи if з["reference_basis"] == В.ОСНОВА_НЕМАЄ),
+        "no_local_empirical_reasons": ПБ._лічба(
+            [з["no_local_empirical_reason"] for з in записи
+             if not з["same_season_empirical_working_level"]]),
+        "other_same_crop_season_fields": ПБ.перцентилі(
+            [з["same_season_universe"]["other_same_crop_season_fields"]
+             for з in записи]),
         # ── R4 · основа канонічного числа ────────────────────────────────
         "empirical_reference_rows": sum(
             1 for з in записи if з["reference_basis"] == В.ОСНОВА_ЕМПІРИЧНА),
@@ -772,6 +793,26 @@ def _негативні(записи, профілі):
             (з["q_challenger"] or {}).get("averaged_into_canonical")
             for з in записи),
         "screen_02_displayed_type_changed_by_reference_context": False,
+        # ── R6 · локальний доказ сезону ──────────────────────────────────
+        # Жоден діагностичний same-season рядок не має права стати грошима.
+        "diagnostic_same_season_is_money_ready": any(
+            з["shortfall_money_ready"] and з["diagnostic_same_season_empirical"]
+            for з in записи),
+        # Запасний шлях не має витісняти наявний доказ ЦЬОГО сезону.
+        "fallback_used_while_local_evidence_exists": any(
+            з["reference_basis"] == В.ОСНОВА_Q
+            and з["same_season_empirical_working_level"]
+            for з in записи),
+        # Відмова від локального рівня там, де полів насправді вистачає.
+        "local_level_refused_with_enough_fields": sum(
+            1 for з in записи
+            if not з["same_season_empirical_working_level"]
+            and з["same_season_universe"]["other_same_crop_season_fields"] >= 3),
+        "missing_yield_counted_as_zero": any(
+            з["same_season_universe"]["missing_yield_counted_as_zero"]
+            for з in записи),
+        "target_field_counted_as_own_peer": any(
+            з["same_season_universe"]["target_field_counted"] for з in записи),
         # ── R5 · авторитет компаратора ───────────────────────────────────
         "empirical_peers_selected_by_q_profile": any(
             з["empirical_peers_selected_by_q"] for з in записи),
@@ -936,13 +977,23 @@ def прогнати(args):
             else чутливість(контекст, профілі, цілі_культур, Р.Кеш(), крок))
     зведення = {
         "schema": СХЕМА,
-        "status": "R5 / IMPLEMENTATION / INITIAL PROFILES / NO MONEY / "
+        "status": "R6 / IMPLEMENTATION / INITIAL PROFILES / NO MONEY / "
                   "NO CAUSE",
         "method": артефакт["метод"],
         "grain": артефакт["зерно"],
         "authority": ["DEC-030", "DEC-031", "DEC-032",
                       "FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1 §9",
                       "FIELDFACTOR_YIELD_REFERENCE_METHOD_AMENDMENT_1_1"],
+        # R6 §15. Один порядок інформації, названий у самому артефакті.
+        "primary_information_order": [
+            "qualified same-season empirical",
+            "diagnostic same-season empirical",
+            "q / season-conditioned fallback",
+            "reference not established",
+        ],
+        "historical_money_source":
+            "qualified same-season empirical only, through the existing "
+            "money gates",
         "canonical_primary_estimator": {
             "method": ФР.ВЕРСІЯ_МЕТОДУ,
             "reference_class": ФР.КАНОНІЧНИЙ_КЛАС,

@@ -157,11 +157,25 @@ class СутністьПоля(unittest.TestCase):
         self.assertFalse(склад["geometry_is_identity"])
 
     def test_поле_без_геометрії_має_еталон(self):
+        """`NO CONTOUR ≠ NO FIELD`: контур не прибирає ні поля, ні числа.
+
+        Стан вжитку тут не перевіряється навмисно. Він залежить від СИЛИ
+        доказу цього сезону, і R6 має повне право назвати такий рядок
+        діагностичним. Перевіряється інше, і саме воно є змістом правила:
+        число існує, і причина його стану ніколи не в геометрії.
+        """
         к = контекст()
         ціль = next(р for р in к.цілі()
                     if не_має_геометрії(к, р["field"]) and р["season"] == 2024)
         запис = В.запис(к, Р.Кеш(), ціль, профіль(к))
-        self.assertEqual(запис["reference_status"], В.ВСТАНОВЛЕНО)
+        self.assertIsNotNone(запис["reference_t_ha"])
+        self.assertIn(запис["reference_status"],
+                      (В.ВСТАНОВЛЕНО, В.ДІАГНОСТИЧНИЙ))
+        for причина in (запис["not_canonical_reason"],
+                        запис["reference_not_established_reason"]):
+            if причина:
+                self.assertNotIn("GEOMETR", str(причина).upper())
+                self.assertNotIn("CONTOUR", str(причина).upper())
 
     def test_невідома_геометрія_не_є_відсутньою(self):
         рядки = реєстр(2)
@@ -411,9 +425,16 @@ class ПрийнятістьПрофілю(unittest.TestCase):
         ціль = next(р for р in к.цілі() if р["season"] == 2024)
         запис = В.запис(к, Р.Кеш(), ціль, профіль(к, прийнятий=False))
         self.assertEqual(запис["reference_status"], В.ДІАГНОСТИЧНИЙ)
-        self.assertEqual(запис["not_canonical_reason"], ПФ.НЕ_ПРИЙНЯТИЙ)
         self.assertIsNone(запис["canonical_reference_t_ha"])
         self.assertFalse(запис["reference_money_eligible"])
+        # Причина називається ТА, що справді діє. Коли рядок має лише
+        # слабкодоказовий локальний рівень цього сезону, канону йому не дає
+        # саме це — число з `q` не виходить, і судити його `q`-профілем
+        # було б неправдою. Обидві причини законні, і тест вимагає названої,
+        # а не конкретної.
+        self.assertIn(запис["not_canonical_reason"],
+                      (ПФ.НЕ_ПРИЙНЯТИЙ, Р.КРОК_НИЗЬКИЙ_ДОКАЗ))
+        self.assertFalse(запис["shortfall_money_ready"])
 
     def test_рідкісна_культура_не_дістає_канону_за_замовчуванням(self):
         к = контекст(кількість=2, сезони=(2021, 2022))
@@ -1652,6 +1673,154 @@ class АвторитетКомпаратора(unittest.TestCase):
 def КМ_центральний(множина):
     """Тонка обгортка: центральний `q` живе у `профіль`, не в компараторі."""
     return ПФ.центральний_q(множина)
+
+
+
+class ЛокальнийДоказСезону(unittest.TestCase):
+    """R6. Доказ ЦЬОГО сезону не витісняється запасним шляхом."""
+
+    @staticmethod
+    def _запис(к, кеш, ціль, кп=None):
+        п = профіль(к)
+        кп = кп or КМ.Профіль("SYN-FARM", КУЛЬТУРА,
+                              Р.Параметри(**КМ.ДЕФОЛТ), к.знімок,
+                              {"profile_state": КМ.ПРИЙНЯТИЙ})
+        return В.запис(к, кеш, ціль, п, True, кп)
+
+    def test_кваліфікований_пул_дає_кваліфікований_стан(self):
+        """A. ≥3 поля у доказовому пулі → QUALIFIED SAME-SEASON EMPIRICAL."""
+        к = контекст(кількість=16)
+        кеш = Р.Кеш()
+        знайшли = False
+        for ціль in к.цілі():
+            з = self._запис(к, кеш, ціль)
+            if з["local_empirical_evidence_state"] != Р.ЛОКАЛЬНИЙ_КВАЛІФІКОВАНИЙ:
+                continue
+            знайшли = True
+            self.assertGreaterEqual(з["qualifying_peer_fields"],
+                                    ФР.МІНІМУМ_ДЛЯ_ЦЕНТРУ)
+            self.assertNotEqual(з["fallback_step"], Р.КРОК_НИЗЬКИЙ_ДОКАЗ)
+            self.assertEqual(з["reference_basis"], В.ОСНОВА_ЕМПІРИЧНА)
+        self.assertTrue(знайшли, "синтетика не дала жодного кваліфікованого")
+
+    def test_слабкий_пул_дає_діагностичний_локальний_рівень(self):
+        """B. Доказовий пул <3, але same-season low-evidence має ≥3 полів."""
+        к = контекст()
+        кеш = Р.Кеш()
+        знайшли = False
+        for ціль in к.цілі():
+            з = self._запис(к, кеш, ціль)
+            if з["local_empirical_evidence_state"] != Р.ЛОКАЛЬНИЙ_ДІАГНОСТИЧНИЙ:
+                continue
+            знайшли = True
+            # C · запасний шлях НЕ стає показаним робочим числом.
+            self.assertEqual(з["reference_basis"], В.ОСНОВА_ЕМПІРИЧНА)
+            self.assertEqual(з["fallback_step"], Р.КРОК_НИЗЬКИЙ_ДОКАЗ)
+            self.assertGreaterEqual(з["qualifying_peer_fields"],
+                                    ФР.МІНІМУМ_ДЛЯ_ЦЕНТРУ)
+            # D · стан вжитку — діагностичний.
+            self.assertEqual(з["reference_status"], В.ДІАГНОСТИЧНИЙ)
+            self.assertTrue(з["diagnostic_same_season_empirical"])
+            # E · і грошима він не стає НІКОЛИ.
+            self.assertFalse(з["shortfall_money_ready"])
+            self.assertIn(В.ГРОШІ_БЕЗ_ФРОНТИРА, з["money_ineligible_reasons"])
+            # Верхня група лишається видимою.
+            гр = з["demonstrated_peer_upper_group_t_ha"]
+            self.assertIsNotNone(гр["top3_center_t_ha"])
+        self.assertTrue(знайшли, "синтетика не дала жодного діагностичного")
+
+    def test_діагностичний_локальний_рівень_не_буває_грошима(self):
+        """E, жорстко: ворота безумовні, незалежно від решти стану."""
+        відмова = В.грошова_придатність(
+            dict(ГрошоваГотовність.ПОВНИЙ,
+                 empirical_reference_established=False))
+        self.assertFalse(відмова["reference_money_eligible"])
+        self.assertIn(В.ГРОШІ_БЕЗ_ФРОНТИРА, відмова["money_ineligible_reasons"])
+
+    def test_менше_трьох_полів_сезону_дозволяє_запасний_шлях(self):
+        """F. Коли доказу сезону справді немає, fallback законний."""
+        к = контекст(кількість=3)
+        кеш = Р.Кеш()
+        для_перевірки = 0
+        for ціль in к.цілі():
+            з = self._запис(к, кеш, ціль)
+            всесвіт = з["same_season_universe"]
+            if всесвіт["other_same_crop_season_fields"] >= 3:
+                continue
+            для_перевірки += 1
+            self.assertFalse(з["same_season_empirical_working_level"])
+            self.assertEqual(з["no_local_empirical_reason"],
+                             Р.МАЛО_ПОЛІВ_СЕЗОНУ)
+        self.assertTrue(для_перевірки)
+
+    def test_ціль_не_входить_у_власний_всесвіт_сезону(self):
+        """G + I. Своє поле себе не рахує; порожній урожай peer-ом не стає."""
+        к = контекст(кількість=16)
+        кеш = Р.Кеш()
+        for ціль in к.цілі()[:6]:
+            всесвіт = Р.всесвіт_сезону(к, кеш, ціль)
+            self.assertFalse(всесвіт["target_field_counted"])
+            self.assertFalse(всесвіт["missing_yield_counted_as_zero"])
+            свої = [р for р in к.рядки
+                    if р["field"] == ціль["field"]
+                    and р["season"] == ціль["season"]]
+            решта = {р["field"] for р in к.рядки
+                     if р["crop"] == ціль["crop"]
+                     and р["season"] == ціль["season"]
+                     and р["field"] != ціль["field"]
+                     and р["yield_c_ha"] > 0}
+            self.assertEqual(всесвіт["other_same_crop_season_fields"],
+                             len(решта))
+            self.assertTrue(свої)
+            з = self._запис(к, кеш, ціль)
+            пул = з["empirical_frontier"]["canonical_construction"][
+                "peer_fields"]
+            self.assertNotIn(ціль["field"], пул)
+
+    def test_одне_поле_один_голос_у_локальному_пулі(self):
+        """H. Друге спостереження поля голосу йому не додає."""
+        пул = [{"row": {"field": "A"}, "value_c_ha": 90.0},
+               {"row": {"field": "A"}, "value_c_ha": 70.0},
+               {"row": {"field": "B"}, "value_c_ha": 80.0},
+               {"row": {"field": "C"}, "value_c_ha": 60.0}]
+        урожаї = ФР.поля_пулу(пул)
+        self.assertEqual(sorted(урожаї), ["A", "B", "C"])
+        self.assertAlmostEqual(урожаї["A"], 80.0)
+        self.assertEqual(ФР.центри(list(урожаї.values()))[
+            "qualifying_peer_fields"], 3)
+
+    def test_причина_відсутності_локального_рівня_названа(self):
+        """§9. Кожна відмова має імʼя, і вона звіряється з наявністю даних."""
+        к = контекст(кількість=16)
+        кеш = Р.Кеш()
+        дозволені = {Р.ЛОКАЛЬНИЙ_РІВЕНЬ_Є, Р.МАЛО_ПОЛІВ_СЕЗОНУ,
+                     Р.НЕМАЄ_ЗАВЕРШЕНИХ, Р.ПУЛ_НЕ_ПОБУДОВАНО}
+        for ціль in к.цілі():
+            з = self._запис(к, кеш, ціль)
+            self.assertIn(з["no_local_empirical_reason"], дозволені)
+            if з["same_season_empirical_working_level"]:
+                self.assertEqual(з["no_local_empirical_reason"],
+                                 Р.ЛОКАЛЬНИЙ_РІВЕНЬ_Є)
+
+    def test_карта_і_екран_беруть_те_саме_число(self):
+        """J. Другої істини немає: шов карти цитує запис, а не рахує свій."""
+        к = контекст(кількість=16)
+        кеш = Р.Кеш()
+        записи = [self._запис(к, кеш, ціль) for ціль in к.цілі()]
+        шов = В.шов_карти(записи)
+        за_ключем = {(з["canonical_field_id"], з["crop"], з["season"]): з
+                     for з in записи}
+        порівняно = 0
+        for рядок in шов:
+            if рядок["metric_id"] != "attainable_reference":
+                continue
+            ключ = (рядок["canonical_field_id"], рядок["crop"],
+                    рядок["season"])
+            self.assertEqual(рядок["value"], за_ключем[ключ]["reference_t_ha"])
+            self.assertEqual(рядок["status"],
+                             за_ключем[ключ]["reference_status"])
+            порівняно += 1
+        self.assertEqual(порівняно, len(записи))
 
 
 class ВалідаціяПриведення(unittest.TestCase):
