@@ -286,25 +286,72 @@ window.Фактор03 = (() => {
   function fieldStatusStrip(f,p) {
     const c=coverage(f);
     const profileData=p||Ф04.профілі?.[f.id];
-    const ph=profileData?.паспорт?.pH;
-    const water=Array.isArray(f.о)?f.о[0]:null;
-    const waterStatus=Array.isArray(f.с)?f.с[0]:null;
-    const waterRank=farmAxis('water',water);
-    const tech=(f.напрямки||[]).filter(x=>['nutrition','rotation','protection','tillage','sowing'].includes(x.ключ) && (x.клас==='діяти'||x.клас==='планувати')).sort((a,b)=>(Number(b.довіра?.includes('виміряно'))-Number(a.довіра?.includes('виміряно'))) || (Number(b.доказ||0)-Number(a.доказ||0)))[0];
-    const result=c.врожайність_є
-      ? `${num(c.сезонів)} сезонів${numeric(f.індекс)?` · індекс ${num(f.індекс,2)}`:''}`
-      : 'Історії немає';
-    const resultNote=c.врожайність_є
-      ? (f.тип ? `${typeLabel(f.тип)} · історичний ряд` : 'Недостатньо ряду для типу')
-      : 'Індекс і тип не встановлюємо';
-    const weather=numeric(waterRank.rank)?`Вода ${num(waterRank.rank,1)} / 10`:'Не оцінено';
-    const weatherNote=numeric(waterRank.rank)?`Внутрішній ранг · ${waterRank.count} полів · ${waterStatus==='в'?'вимір':waterStatus==='м'?'модель':'правило'}`:'Немає польової осі води';
-    const technology=tech?tech.назва:(c.операційна_історія_є?'Є часткова історія':'Журналу немає');
-    const technologyNote=tech?`${tech.клас} · ${tech.довіра||'сигнал'}`:(c.операційна_історія_є?'Відсутність запису ≠ нуль операцій':'Потрібен журнал / перевірка');
-    const soil=numeric(ph)?`pH H₂O ${num(ph,2)}`:(c.ґрунт?'Є аналіз ґрунту':'Аналізу немає');
-    const soilNote=numeric(ph)?'Лабораторний вимір':(c.ґрунт?'Відкрити поле для показників':'Стан не встановлено');
-    const item=(kind,label,value,note)=>`<section class="е03-field-status ${kind}"><span>${label}</span><strong>${esc(value)}</strong><small>${esc(note)}</small></section>`;
-    return `<div class="е03-field-status-strip" aria-label="Статус даних вибраного поля">${item('result','Результат',result,resultNote)}${item('weather','Погода / вода',weather,weatherNote)}${item('technology','Технологія',technology,technologyNote)}${item('soil','Ґрунт',soil,soilNote)}</div>`;
+    const sources=Array.isArray(profileData?.джерела)?profileData.джерела:[];
+    const sourceByKey=key=>sources.find(item=>item?.ключ===key)||null;
+    const seasons=Array.isArray(profileData?.сезони)?profileData.сезони:[];
+    const years=seasons.map(item=>Number(item?.рік)).filter(Number.isFinite).sort((a,b)=>a-b);
+    const completed=seasons.filter(item=>numeric(item?.ц_га));
+    const completedYears=completed.map(item=>Number(item?.рік)).filter(Number.isFinite).sort((a,b)=>a-b);
+    const range=years.length?`${years[0]}${years.length>1?`–${years.at(-1)}`:''}`:null;
+    const completedRange=completedYears.length?`${completedYears[0]}${completedYears.length>1?`–${completedYears.at(-1)}`:''}`:null;
+    const soilSource=sourceByKey('проба');
+    const weatherSource=sourceByKey('погода');
+    const quality=profileData?.якість||{};
+    const conflicts=Array.isArray(quality.конфлікти)
+      ? quality.конфлікти
+      : (Array.isArray(profileData?.конфлікти)?profileData.конфлікти:[]);
+    const yieldState=c.врожайність_є?'Є дані':'Немає даних';
+    const yieldValue=c.врожайність_є
+      ? `${completedRange||range||'Сезони'} · ${completed.length||num(c.сезонів)} завершених`
+      : 'Немає історії врожайності';
+    const yieldDetail=c.врожайність_є
+      ? `${completed.length||num(c.сезонів)} завершених сезонів${range?` у межах ${range}`:''}. Незавершений результат не зараховано до історії.`
+      : 'Історію врожайності для цього поля не передано.';
+    const soilState=c.ґрунт?'Є дані':'Немає даних';
+    const soilValue=c.ґрунт?'Лабораторний аналіз є':'Аналізу немає';
+    const soilDetail=c.ґрунт
+      ? `Лабораторний вимір${soilSource?.період?` · відбір: ${soilSource.період}`:''}${soilSource?.покриття?` · ${soilSource.покриття}`:''}. Модельований контекст не показано як вимір.`
+      : 'Лабораторний вимір для цього поля не передано.';
+    const allSeason=Boolean(c.операційні_блоки_всі_сезони);
+    const operationState=allSeason?'Є дані':(c.операційна_історія_є?'Частково':'Немає даних');
+    const operationValue=allSeason
+      ? 'Основні блоки щосезону'
+      : (c.операційна_історія_є?'Часткова історія':'Записів немає');
+    const operationDetail=allSeason
+      ? `Основні блоки документовано в усіх ${num(c.сезонів)} завершених сезонах. Це не повний поопераційний журнал.`
+      : (c.операційна_історія_є
+        ? `${num(c.сезонів_із_операційними_записами)} із ${num(c.сезонів)} завершених сезонів мають документовані записи. Відсутність запису не означає нуль операцій.`
+        : 'Операційну історію для цього поля не передано.');
+    const weatherLinked=Boolean(weatherSource?.є && seasons.length);
+    const weatherState=!profileData?'Не перевірено':(weatherLinked?'Є дані':'Немає даних');
+    const weatherValue=!profileData?'Стан завантажується':(weatherLinked?'Сезонний контекст є':'Немає сезону для зв’язку');
+    const weatherDetail=!profileData
+      ? 'Завантажуємо перевірку зв’язку з сезонним контекстом.'
+      : (weatherLinked
+        ? `Контекст господарства${weatherSource.період?` · ${weatherSource.період}`:''}. Це не датчик і не мікроклімат цього поля.`
+        : (weatherSource?.є
+          ? 'Є погодний ряд господарства, але для цього поля немає завершеного сезону, який можна з ним пов’язати.'
+          : 'Сезонний погодний контекст для профілю не передано.'));
+    const qualityState=conflicts.length?'Є конфлікт':'Не перевірено';
+    const qualityValue=conflicts.length
+      ? `${conflicts.length} ${conflicts.length===1?'конфлікт':'конфлікти'}`
+      : 'Стан не передано';
+    const qualityDetail=conflicts.length
+      ? conflicts.map(item=>typeof item==='string'?item:(item?.опис||item?.назва||'Конфлікт даних')).join(' · ')
+      : 'Перевірка конфліктів на рівні цього поля ще не передана в екран. Це не означає, що конфліктів немає.';
+    const item=(kind,label,state,value,detail)=>`<section class="е03-field-status ${kind}"><span>${esc(label)}</span><strong>${esc(state)}</strong><small>${esc(value)}</small><i>${esc(detail)}</i></section>`;
+    const summaryItem=(kind,label,state,value)=>`<span class="е03-field-data-summary ${kind}"><b>${esc(label)}</b><small>${esc(state)}</small><i>${esc(value)}</i></span>`;
+    const summary=summaryItem('yield','Врожайність',yieldState,yieldValue)
+      +summaryItem('soil','Ґрунт',soilState,soilValue)
+      +summaryItem('operations','Операції',operationState,operationValue)
+      +summaryItem('weather','Погода',weatherState,weatherValue)
+      +summaryItem('quality','Якість',qualityState,qualityValue);
+    const detail=item('yield','Врожайність',yieldState,yieldValue,yieldDetail)
+      +item('soil','Ґрунт',soilState,soilValue,soilDetail)
+      +item('operations','Операції',operationState,operationValue,operationDetail)
+      +item('weather','Погода',weatherState,weatherValue,weatherDetail)
+      +item('quality','Якість даних',qualityState,qualityValue,qualityDetail);
+    return `<details class="е03-field-status-strip" data-field-data-truth="1"><summary aria-label="Дані поля: відкрити деталі"><span class="е03-field-data-heading"><b>Дані поля</b><small>${esc(profileLevel(f).label)}</small></span><span class="е03-field-data-summary-row">${summary}</span><span class="е03-field-data-more">Детальніше</span></summary><div class="е03-field-data-details" aria-label="Деталі даних вибраного поля">${detail}<p>Дані поля показують наявність і межі джерел. Це не оцінка якості поля й не висновок про причину.</p></div></details>`;
   }
   function syncFieldStatusStrip() {
     const host=document.getElementById('екран');
