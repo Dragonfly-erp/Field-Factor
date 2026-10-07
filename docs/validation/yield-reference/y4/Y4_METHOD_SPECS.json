@@ -1,0 +1,336 @@
+{
+  "schema": "fieldfactor.y4-attainable-reference-run/v1.6-r6",
+  "reference_class": "REALISTIC_MODELED_UPPER",
+  "canonical_question": "який урожай був реалістично досяжним для цього поля, для цієї культури, за фактичних умов цього завершеного сезону",
+  "grain": "FIELD × CROP × COMPLETED SEASON",
+  "primary_engine": "LOCAL PEER FRONTIER",
+  "cascade": [
+    "SAME_SEASON_SAME_TYPE_HIGH_SIMILARITY",
+    "SAME_SEASON_SAME_TYPE_RELAXED_SIMILARITY",
+    "SAME_SEASON_SAME_TYPE_WIDENED",
+    "SAME_SEASON_OTHER_TYPE_PENALISED",
+    "CROSS_SEASON_TARGET_SEASON_CONDITIONED",
+    "SAME_SEASON_LOW_EVIDENCE",
+    "REFERENCE_NOT_ESTABLISHED"
+  ],
+  "canonical_steps": [
+    "SAME_SEASON_SAME_TYPE_HIGH_SIMILARITY",
+    "SAME_SEASON_SAME_TYPE_RELAXED_SIMILARITY",
+    "SAME_SEASON_SAME_TYPE_WIDENED",
+    "SAME_SEASON_OTHER_TYPE_PENALISED",
+    "CROSS_SEASON_TARGET_SEASON_CONDITIONED"
+  ],
+  "diagnostic_steps": [
+    "SAME_SEASON_LOW_EVIDENCE"
+  ],
+  "similarity_claiming_steps": [
+    "SAME_SEASON_SAME_TYPE_HIGH_SIMILARITY",
+    "SAME_SEASON_SAME_TYPE_RELAXED_SIMILARITY"
+  ],
+  "direct_similarity_path": "DIRECT_SIMILARITY_REFERENCE",
+  "cross_season_conditioning": {
+    "method": "SEASON_NORMALISED_ANALOGUE",
+    "raw_cross_season_pooling_allowed": false,
+    "minimum_rows_for_season_level": 3,
+    "weather_challenger_promoted": false
+  },
+  "support_model": {
+    "raw_peer_count": "rows in the pool",
+    "weight_effective_count": "Kish on influence weights; a concentration measure, never a qualification on its own",
+    "similarity_evidence_mass": "sum of kernel x type penalty x observed similarity support",
+    "evidence_adjusted_effective_support": "min(Kish on evidence weights, evidence mass); this is what qualifies a canonical reference",
+    "influence_floor_creates_evidence": false
+  },
+  "canonical_primary_estimator": "top3_center",
+  "canonical_primary_method": "empirical-local-peer-frontier/1.0.0-r4",
+  "canonical_primary_central": "median of the top 3 qualifying same-season peer fields",
+  "q_role": "challenger / diagnostic / fallback only",
+  "q_challenger_estimator": "similarity_weighted_quantile",
+  "empirical_comparator_profile": {
+    "method_version": "empirical-comparator-profile/1.0.0-r5",
+    "grain": "FARM × CROP",
+    "role": "selects WHO is compared with WHOM; never HOW HIGH the reference is",
+    "candidate_axes": [
+      "набір_ваг",
+      "смуга",
+      "мін_опора",
+      "мін_доказ",
+      "штраф_іншого_типу",
+      "мін_структурний_доказ"
+    ],
+    "upper_level_is_an_axis": false,
+    "ranking_keys": [
+      "same_season_fallback_depth_mean",
+      "evidence_adjusted_peer_support",
+      "comparator_membership_stability",
+      "peer_membership_sensitivity",
+      "complexity"
+    ],
+    "coverage_role": "final tie-break only",
+    "admissibility_bounds": {
+      "min_rows_with_frontier": 3,
+      "min_mean_evidence_support": 1.0,
+      "coverage_floor_intentionally_absent": true,
+      "q_metric_in_admissibility": false
+    },
+    "perturbation_axes": [
+      "смуга",
+      "мін_доказ"
+    ],
+    "q_metric_is_ranking_key": false,
+    "optimises_yield_gap": false,
+    "optimises_frontier_height": false,
+    "optimises_money": false,
+    "optimises_q_calibration": false,
+    "per_field_tuning": false
+  },
+  "empirical_frontier": {
+    "method_version": "empirical-local-peer-frontier/1.0.0-r4",
+    "reference_class": "REALISTIC_LOCALLY_DEMONSTRATED_UPPER_WORKING_LEVEL",
+    "primary": "robust empirical local peer frontier over distinct qualifying same-season peer fields",
+    "central_estimator": "top3_center",
+    "estimators_exposed": [
+      "top3_center",
+      "top5_center",
+      "leave_max_top3_center",
+      "observed_peer_max"
+    ],
+    "single_maximum_is_canonical": false,
+    "estimators_averaged": false,
+    "minimum_peer_fields_for_centre": 3,
+    "minimum_peer_fields_for_money": 5,
+    "thresholds_are_versioned_operating_choices": true,
+    "comparator_constructions": {
+      "canonical": "SEASON_EXCLUDED_REFERENCE_TYPE",
+      "challenger": "PAIRWISE_LEAVE_OWN_RESULT_TYPE"
+    },
+    "comparability_classes": [
+      "PHYSICALLY_SUPPORTED",
+      "BEHAVIOURALLY_SUPPORTED",
+      "WEAK_CONTEXT_ONLY"
+    ],
+    "weak_context_can_be_money_ready": false,
+    "empirical_range_is_confidence_interval": false,
+    "own_history_multiplies_canonical_reference": false
+  },
+  "challenger_estimators": [
+    "similarity_weighted_upper_mass_mean"
+  ],
+  "estimators_averaged": false,
+  "upper_level_is_global_constant": false,
+  "upper_level_calibrated_at": "FARM × CROP",
+  "quantile_calibration": {
+    "property": "for a well-calibrated q frontier the out-of-fold share of actual <= reference is compatible with q",
+    "interval": "Wilson score, two-sided 95%",
+    "min_rows_to_discriminate": 10,
+    "max_interval_width_to_discriminate": 0.35,
+    "selected_by_prediction_mae": false
+  },
+  "cross_season_validation": {
+    "design": "shadow run with same-season evidence withheld; the conditioned reference is compared with the same-season canonical reference, never with the target actual",
+    "bounds": {
+      "min_overlap_cases": 10,
+      "max_median_absolute_relative_difference": 0.15,
+      "max_p90_absolute_relative_difference": 0.35,
+      "max_absolute_median_bias": 0.1
+    },
+    "states": [
+      "CROSS_SEASON_FALLBACK_VALIDATED",
+      "CROSS_SEASON_FALLBACK_NOT_VALIDATED",
+      "CROSS_SEASON_MONEY_VALIDATION_NOT_ESTABLISHED"
+    ]
+  },
+  "raw_maximum_estimator_available": false,
+  "field_type": {
+    "matrix": "СВ · ВН · НН · СН",
+    "minimum_history_years": 3,
+    "closed_historical_universe_last_season": 2025,
+    "target_safe_rule": "TYPE(F, Y) MUST NOT use yield(F, Y)",
+    "method_version": "field-type/target-safe/1.1.0-r4"
+  },
+  "similarity": {
+    "method_version": "similarity/continuous/1.1.0-r4",
+    "representation": "continuous distance in [0,1] with visible provenance",
+    "match_no_match_only": false,
+    "layer_hierarchy": [
+      "structural_persistent",
+      "slow_field_state",
+      "rotation_history",
+      "acquired_p_k_mg_s",
+      "management_history"
+    ],
+    "texture_treated_as_composition": true,
+    "aspect_is_circular": true,
+    "rotation_is_soft_similarity": true,
+    "p_k_mg_s_may_dominate_peer_selection": false,
+    "management_is_narrowing_layer_only": true,
+    "missing_feature_behaviour": "reduces similarity support / confidence; never removes a factual field",
+    "within_layer_evidence_coverage": {
+      "rule": "layer weight in SUPPORT is scaled by the share of that layer's catalogue features actually compared",
+      "affects": "similarity_support and structural_support only",
+      "does_not_affect": "layer distance or layer shares",
+      "catalogue_sizes": {
+        "structural_persistent": 6,
+        "slow_field_state": 1,
+        "rotation_history": 1,
+        "acquired_p_k_mg_s": 4,
+        "management_history": 7
+      }
+    },
+    "feature_classes": {
+      "structural_persistent": "STABLE_STRUCTURAL",
+      "slow_field_state": "ACQUIRED_STATE",
+      "rotation_history": "SEASON_RECORD",
+      "acquired_p_k_mg_s": "ACQUIRED_STATE",
+      "management_history": "SEASON_RECORD"
+    },
+    "evidencing_layers": [
+      "structural_persistent",
+      "slow_field_state"
+    ],
+    "acquired_state_temporal_rule": "acquired chemistry participates only when measured strictly before the target season; a later measurement stays as later context",
+    "acquired_state_enforced": true,
+    "distance_and_evidence_are_separate": true,
+    "weights_are_owner_constants": false,
+    "weight_presets": [
+      "structural_dominant_A",
+      "structural_dominant_rotation_B"
+    ]
+  },
+  "calibration": {
+    "grain": "FARM × CROP",
+    "lifecycle": [
+      "INITIAL_NOT_YET_CALIBRATED",
+      "CALIBRATED"
+    ],
+    "acceptance_states": [
+      "ACCEPTED_SYSTEM_RECOMMENDED",
+      "PROFILE_NOT_ACCEPTED"
+    ],
+    "candidate_grid": {
+      "набір_ваг": [
+        "structural_dominant_A",
+        "structural_dominant_rotation_B"
+      ],
+      "рівень_верху": [
+        0.7,
+        0.75,
+        0.8,
+        0.85,
+        0.9
+      ],
+      "смуга": [
+        0.3,
+        0.45
+      ],
+      "мін_опора": [
+        3.0,
+        5.0
+      ],
+      "мін_доказ": [
+        1.0,
+        2.0
+      ],
+      "власна_сила": [
+        0.0
+      ],
+      "штраф_іншого_типу": [
+        0.15,
+        0.3
+      ]
+    },
+    "admissibility_bounds": {
+      "min_canonical_rows": 5,
+      "max_overreach_rate": 0.4,
+      "min_mean_effective_support": 2.0,
+      "requires_quantile_calibration_compatible": true,
+      "requires_calibration_discriminating": true,
+      "raw_cross_season_canonical_rows_allowed": 0,
+      "coverage_floor_intentionally_absent": true,
+      "global_upper_coverage_band": null
+    },
+    "season_blocked_bounds": {
+      "min_credible_folds": 3,
+      "min_fold_targets": 5,
+      "max_selected_q_iqr": null,
+      "q_spread_is_acceptance_authority": false,
+      "final_q_must_lie_within_fold_range": false,
+      "requires_pooled_oof_calibration": true
+    },
+    "season_blocked_design": "NESTED leave-one-season-out: parameter selection re-run inside each fold on the remaining seasons only",
+    "q_grid_step": 0.05,
+    "ranking_keys": [
+      "quantile_calibration_error",
+      "parameter_sensitivity",
+      "complexity",
+      "mean_effective_support",
+      "fallback_depth_mean",
+      "overreach_rate",
+      "season_instability",
+      "coverage"
+    ],
+    "tie_break_order": [
+      "quantile_calibration_error",
+      "parameter_sensitivity",
+      "complexity",
+      "mean_effective_support",
+      "fallback_depth_mean",
+      "overreach_rate",
+      "season_instability",
+      "coverage"
+    ],
+    "objective_maximises_yield_gap": false,
+    "objective_uses_prediction_mae_alone": false,
+    "owner_constant_weights_introduced": false,
+    "not_accepted_profile_may_emit_canonical": false
+  },
+  "use_states": [
+    "REFERENCE_ESTABLISHED",
+    "REFERENCE_DIAGNOSTIC_ONLY",
+    "REFERENCE_NOT_ESTABLISHED"
+  ],
+  "money_eligibility_conditions": [
+    "canonical reference established",
+    "farm x crop profile accepted",
+    "route target-season compatible",
+    "similarity evidence passes the evidence-adjusted support gate",
+    "reference not challenged by the observed result",
+    "no material challenger disagreement",
+    "no temporally invalid state feature used",
+    "support confidence is not VERY_LOW"
+  ],
+  "post_result_check": {
+    "rule": "actual above the declared stability band high marks the reference challenged",
+    "reference_value_changed_by_observed_result": false,
+    "challenged_reference_money_eligible": false
+  },
+  "signed_output": {
+    "signed_deviation_t_ha": "actual_t_ha - reference_t_ha",
+    "shortfall_t_ha": "max(reference_t_ha - actual_t_ha, 0)",
+    "outperformance_t_ha": "max(actual_t_ha - reference_t_ha, 0)",
+    "sign_clipped": false
+  },
+  "map_ready_metrics": [
+    "actual_yield",
+    "attainable_reference",
+    "signed_deviation",
+    "shortfall",
+    "outperformance"
+  ],
+  "not_started": [
+    "historical causal money",
+    "cause attribution",
+    "UNATTRIBUTED ledger integration",
+    "PREPLANNING_GROSS",
+    "future ΔY actions",
+    "price settings",
+    "Money & Decisions redesign",
+    "P/K/Mg/S response models",
+    "Screen 06",
+    "farm-level factor analysis",
+    "Conclusions",
+    "Planning",
+    "Zoning",
+    "prescription"
+  ]
+}

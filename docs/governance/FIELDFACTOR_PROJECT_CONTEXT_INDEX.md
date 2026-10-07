@@ -29,6 +29,7 @@ Decision Case, ворота P4, ролі Case і зональні ворота �
 | 1a | `product/FIELDFACTOR_OWNER_CORE_INTENT_2026-10-06.md` | Owner source: продуктова мета під невизначеністю |
 | 1b | `product/FIELDFACTOR_WORK_EXECUTION_CONTEXT_V1.md` | межа Work до planning layer і правило gross ≠ net |
 | 1c | `product/FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1.md` | Y0–Y5 та єдине авторитетне визначення PAA |
+| 1c′ | `product/FIELDFACTOR_YIELD_REFERENCE_METHOD_AMENDMENT_1_1.md` | поправка `DEC-032`: первинним верхом стає показаний peer-фронтир, `q` — челенджер |
 | 1d | `product/data/FIELDFACTOR_DATASET_COMPOSITION_MANIFEST_V1.json` | версійований безособовий знімок популяцій; звіряти через `перевірки/склад_набору_даних.py` |
 | 1e | `product/FIELDFACTOR_REPORT_TO_PLANNING_EXECUTION_AMENDMENT_V1.md` §§12–14 | чинна межа legacy/Y0–Y4/PAA і crosswalk `DEC-029` |
 | 1f | `validation/yield-reference/y0/` | Y0 factual snapshot: privacy-safe validation receipt; not a canonical reference method |
