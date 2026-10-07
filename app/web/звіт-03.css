@@ -124,3 +124,10 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 .е03-reference td small.е03-ref-ok{color:var(--добре,#2f6b3a)}
 .е03-reference td small.е03-ref-diag{color:var(--увага,#8a6d1f)}
 .е03-reference td small.е03-ref-none{color:var(--муть,#6b6b6b)}
+
+/* R4. Докази й челенджери складені окремо: головне пояснення не мусить
+   починатися з `q`. */
+.е03-ref-evidence{margin-top:.5rem}
+.е03-ref-evidence>summary{cursor:pointer;font-size:.86em;
+  color:var(--муть,#6b6b6b)}
+.е03-ref-evidence p{margin:.35rem 0}

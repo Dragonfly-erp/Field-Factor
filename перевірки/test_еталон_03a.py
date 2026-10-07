@@ -27,6 +27,7 @@ from app.core.еталон import реєстр_полів as РП  # noqa: E402
 from app.core.еталон import рушій as Р  # noqa: E402
 from app.core.еталон import схожість as СХ  # noqa: E402
 from app.core.еталон import тип_поля as ТП  # noqa: E402
+from app.core.еталон import фронтир as ФР  # noqa: E402
 
 КУЛЬТУРА = "CROP_A"
 ІНША = "CROP_B"
@@ -426,7 +427,11 @@ class ПрийнятістьПрофілю(unittest.TestCase):
         self.assertIsNone(оцінка)
 
     def test_сезонно_блокована_валідація_існує(self):
-        к = контекст()
+        # Шістнадцять полів, а не десять: під канонічною побудовою
+        # компаратора R4 цільовий сезон вилучається в УСІХ, і десятипольова
+        # синтетика перестає давати допущеного кандидата. Це властивість
+        # методу, а не тесту, тому розширюється господарство, а не допуски.
+        к = контекст(кількість=16)
         цілі = к.цілі()
         кеш = Р.Кеш()
         типи = ПБ.типи_цілей(к, кеш, цілі)
@@ -499,97 +504,312 @@ class ПеревіркаРезультатом(unittest.TestCase):
 
 
 class ГрошоваГотовність(unittest.TestCase):
-    """R1 §10. «Еталон встановлено» ще не означає «можна рахувати гроші»."""
+    """R4 §12. Одинадцять умов, і жодна з них не мовчить."""
+
+    ПОВНИЙ = {
+        "reference_status": В.ВСТАНОВЛЕНО,
+        "reference_basis": В.ОСНОВА_ЕМПІРИЧНА,
+        "empirical_reference_established": True,
+        "sufficient_peers_or_validated_fallback": True,
+        "actual_below_empirical_low": True,
+        "comparator_conclusion_survives_both": True,
+        "comparability_class": ФР.ФІЗИЧНО,
+        "q_reverses_money_conclusion": False,
+        "unresolved_cross_season_dependence": False,
+        "material_challenger_conflict": False,
+        "support_confidence": "MEDIUM",
+        "extreme_gap_substantive_review_pending": False,
+        "temporally_invalid_state_features_used": 0,
+        "profile_accepted": True,
+        "reference_challenged_by_observed_result": False,
+        "source_integrity_not_established": False,
+    }
 
     def умови(self, **зміни):
-        базовий = {"target_season_compatible": True,
-                   "support": {"evidence_adjusted_effective_support": 10.0}}
-        базовий.update(зміни.pop("базовий", {}))
-        дані = {"статус": В.ВСТАНОВЛЕНО,
-                "профіль": профіль(контекст()),
-                "базовий": базовий,
-                "перевірка": {"challenged": False},
-                "розбіжність": {"materially_disagree": False},
-                "довіра_мітка": "MEDIUM",
-                "параметри": Р.Параметри(мін_доказ=1.0)}
-        дані.update(зміни)
-        return В.грошова_придатність(дані["статус"], дані["профіль"],
-                                     дані["базовий"], дані["перевірка"],
-                                     дані["розбіжність"], дані["довіра_мітка"],
-                                     дані["параметри"])
+        стан = dict(self.ПОВНИЙ)
+        стан.update(зміни)
+        return В.грошова_придатність(стан)
 
     def test_умови_оголошені_поіменно(self):
-        умови = self.умови()["conditions_checked"]
-        # R3 додав дві умови: робастність недобору й цілісність джерела за
-        # екстремального розриву.
-        self.assertEqual(len(умови), 11)
-        self.assertIn("shortfall robust to the supported q range", умови)
-        self.assertIn(
-            "extreme-gap source integrity established where required", умови)
-        self.assertIn("support confidence is MEDIUM or HIGH", умови)
-        self.assertIn("cross-season conditioned route validated for this crop",
-                      умови)
-        self.assertFalse(self.умови()["money_calculated_here"])
+        вихід = self.умови()
+        self.assertEqual(len(вихід["conditions_checked"]), 11)
+        self.assertIn("canonical empirical reference established",
+                      вихід["conditions_checked"])
+        self.assertIn("actual below the empirical reference low",
+                      вихід["conditions_checked"])
+        self.assertFalse(вихід["money_calculated_here"])
+        self.assertFalse(вихід["currency_present"])
 
     def test_повний_набір_проходить(self):
         self.assertTrue(self.умови()["reference_money_eligible"])
 
-    def test_діагностичний_не_допускається(self):
-        результат = self.умови(статус=В.ДІАГНОСТИЧНИЙ)
-        self.assertFalse(результат["reference_money_eligible"])
-        self.assertIn(В.ГРОШІ_НЕ_КАНОН, результат["money_ineligible_reasons"])
+    def test_без_емпіричного_фронтира_грошей_немає(self):
+        вихід = self.умови(empirical_reference_established=False)
+        self.assertFalse(вихід["reference_money_eligible"])
+        self.assertIn(В.ГРОШІ_БЕЗ_ФРОНТИРА, вихід["money_ineligible_reasons"])
 
-    def test_не_прийнятий_профіль_не_допускається(self):
-        результат = self.умови(профіль=профіль(контекст(), прийнятий=False))
-        self.assertIn(В.ГРОШІ_ПРОФІЛЬ, результат["money_ineligible_reasons"])
+    def test_менше_пʼяти_peer_полів_не_допускається(self):
+        вихід = self.умови(sufficient_peers_or_validated_fallback=False)
+        self.assertIn(В.ГРОШІ_МАЛО_PEER, вихід["money_ineligible_reasons"])
 
-    def test_дуже_низька_довіра_не_допускається(self):
-        результат = self.умови(довіра_мітка="VERY_LOW")
-        self.assertFalse(результат["reference_money_eligible"])
-        self.assertIn(В.ГРОШІ_ДОВІРА, результат["money_ineligible_reasons"])
+    def test_факт_не_нижче_нижньої_межі_не_допускається(self):
+        вихід = self.умови(actual_below_empirical_low=False)
+        self.assertIn(В.ГРОШІ_НЕ_НИЖЧЕ, вихід["money_ineligible_reasons"])
 
-    def test_низька_довіра_теж_не_допускається(self):
-        """R2 §6: `LOW` фізичне число не стає точною червоною гривнею."""
-        результат = self.умови(довіра_мітка="LOW")
-        self.assertFalse(результат["reference_money_eligible"])
-        self.assertIn(В.ГРОШІ_ДОВІРА, результат["money_ineligible_reasons"])
+    def test_нестабільний_склад_компаратора_не_допускається(self):
+        вихід = self.умови(comparator_conclusion_survives_both=False)
+        self.assertIn(В.ГРОШІ_КОМПАРАТОР, вихід["money_ineligible_reasons"])
 
-    def test_середня_і_висока_довіра_допускаються(self):
-        for мітка in ("MEDIUM", "HIGH"):
-            self.assertTrue(
-                self.умови(довіра_мітка=мітка)["reference_money_eligible"],
-                мітка)
+    def test_слабкий_контекст_не_стає_грошима(self):
+        вихід = self.умови(comparability_class=ФР.СЛАБКИЙ_КОНТЕКСТ)
+        self.assertFalse(вихід["reference_money_eligible"])
+        self.assertIn(В.ГРОШІ_СЛАБКИЙ_КОНТЕКСТ,
+                      вихід["money_ineligible_reasons"])
+        # Поведінковий контекст — не слабкий, і він не відмовляє сам собою.
+        self.assertTrue(self.умови(comparability_class=ФР.ПОВЕДІНКОВО)[
+            "reference_money_eligible"])
 
-    def test_оскаржений_еталон_не_допускається(self):
-        результат = self.умови(перевірка={"challenged": True})
-        self.assertIn(В.ГРОШІ_ОСКАРЖЕНО, результат["money_ineligible_reasons"])
+    def test_q_перевертає_висновок_не_допускається(self):
+        вихід = self.умови(q_reverses_money_conclusion=True)
+        self.assertIn(В.ГРОШІ_Q_ЧЕЛЕНДЖЕР, вихід["money_ineligible_reasons"])
 
-    def test_несумісний_із_сезоном_маршрут_не_допускається(self):
-        результат = self.умови(базовий={"target_season_compatible": False})
-        self.assertIn(В.ГРОШІ_СЕЗОН, результат["money_ineligible_reasons"])
-
-    def test_слабкий_доказ_не_допускається(self):
-        результат = self.умови(базовий={
-            "support": {"evidence_adjusted_effective_support": 0.0}})
-        self.assertIn(В.ГРОШІ_ДОКАЗ, результат["money_ineligible_reasons"])
+    def test_нерозвʼязана_міжсезонна_залежність_не_допускається(self):
+        вихід = self.умови(unresolved_cross_season_dependence=True)
+        self.assertIn(В.ГРОШІ_КРОС_НЕ_ПОКАЗАНО,
+                      вихід["money_ineligible_reasons"])
 
     def test_суттєва_незгода_челенджерів_не_допускається(self):
-        результат = self.умови(розбіжність={"materially_disagree": True})
-        self.assertIn(В.ГРОШІ_ЧЕЛЕНДЖЕР, результат["money_ineligible_reasons"])
+        вихід = self.умови(material_challenger_conflict=True)
+        self.assertIn(В.ГРОШІ_ЧЕЛЕНДЖЕР, вихід["money_ineligible_reasons"])
 
-    def test_встановлено_не_означає_гроші(self):
+    def test_низька_довіра_не_допускається(self):
+        for мітка in ("LOW", "VERY_LOW"):
+            вихід = self.умови(support_confidence=мітка)
+            self.assertIn(В.ГРОШІ_ДОВІРА, вихід["money_ineligible_reasons"])
+        for мітка in ("MEDIUM", "HIGH"):
+            self.assertTrue(self.умови(support_confidence=мітка)[
+                "reference_money_eligible"])
+
+    def test_екстремальний_розрив_чекає_змістовного_перегляду(self):
+        вихід = self.умови(extreme_gap_substantive_review_pending=True)
+        self.assertFalse(вихід["reference_money_eligible"])
+        self.assertIn(В.ГРОШІ_ПЕРЕГЛЯД, вихід["money_ineligible_reasons"])
+
+    def test_темпорально_недійсна_ознака_не_допускається(self):
+        вихід = self.умови(temporally_invalid_state_features_used=2)
+        self.assertIn(В.ГРОШІ_ТЕМПОРАЛЬНО, вихід["money_ineligible_reasons"])
+
+    def test_діагностичний_не_допускається(self):
+        вихід = self.умови(reference_status=В.ДІАГНОСТИЧНИЙ)
+        self.assertIn(В.ГРОШІ_НЕ_КАНОН, вихід["money_ineligible_reasons"])
+
+    def test_оскаржений_еталон_не_допускається(self):
+        вихід = self.умови(reference_challenged_by_observed_result=True)
+        self.assertIn(В.ГРОШІ_ОСКАРЖЕНО, вихід["money_ineligible_reasons"])
+
+    def test_профіль_судить_лише_маршрут_q(self):
+        """Фікс R2 лишається там, де `q` справді є канонічним числом."""
+        емпіричний = self.умови(profile_accepted=False)
+        self.assertNotIn(В.ГРОШІ_ПРОФІЛЬ,
+                         емпіричний["money_ineligible_reasons"])
+        q_маршрут = self.умови(profile_accepted=False,
+                               reference_basis=В.ОСНОВА_Q)
+        self.assertIn(В.ГРОШІ_ПРОФІЛЬ, q_маршрут["money_ineligible_reasons"])
+
+    def test_провалена_цілісність_джерела_забирає_гроші(self):
+        вихід = self.умови(source_integrity_not_established=True)
+        self.assertIn(В.ГРОШІ_ЕКСТРЕМУМ, вихід["money_ineligible_reasons"])
+
+
+class ЕмпіричнийФронтир(unittest.TestCase):
+    """R4 §§3–9. Показане порівнянними полями — первинне."""
+
+    def test_один_щасливий_максимум_центру_не_визначає(self):
+        """§5. Центр — медіана трьох, і зсув одного максимуму його не рухає."""
+        базові = [8.0, 7.6, 7.4, 7.0, 6.5]
+        звичайні = ФР.центри(базові)
+        з_викидом = ФР.центри([99.0] + базові[1:])
+        self.assertEqual(звичайні[ФР.ТОП3], з_викидом[ФР.ТОП3])
+        self.assertNotEqual(звичайні[ФР.МАКСИМУМ], з_викидом[ФР.МАКСИМУМ])
+        # Максимум видно, але канонічним він не є.
+        self.assertEqual(ФР.КАНОНІЧНИЙ_ЦЕНТР, ФР.ТОП3)
+        self.assertFalse(ФР.специфікація()["single_maximum_is_canonical"])
+
+    def test_top3_top5_і_зняття_максимуму_виставлені(self):
+        вихід = ФР.центри([9.0, 8.0, 7.0, 6.0, 5.0])
+        self.assertEqual(вихід[ФР.ТОП3], 8.0)
+        self.assertEqual(вихід[ФР.ТОП5], 7.0)
+        self.assertEqual(вихід[ФР.БЕЗ_МАКСИМУМУ], 7.0)
+        self.assertEqual(вихід[ФР.МАКСИМУМ], 9.0)
+        # Чотирьох peer-полів для `top5` замало, і вигадувати його не можна.
+        self.assertIsNone(ФР.центри([9.0, 8.0, 7.0, 6.0])[ФР.ТОП5])
+
+    def test_менше_трьох_peer_полів_центру_не_дає(self):
+        канон = ФР.побудова([], None, None, ТП.СЕЗОННО_ВИКЛЮЧЕНИЙ)
+        self.assertFalse(канон["established"])
+        зв = ФР.зведення(канон, None, {"comparability_class": ФР.СЛАБКИЙ_КОНТЕКСТ})
+        self.assertEqual(зв["state"], ФР.НЕМАЄ_ПУЛУ)
+        self.assertIsNone(зв["central_c_ha"])
+        self.assertIsNone(зв["empirical_range"])
+
+    def test_одне_поле_один_голос(self):
+        """Поле з двома рядками не отримує подвійної ваги в пулі."""
+        пул = [{"row": {"field": "A"}, "value_c_ha": 80.0},
+               {"row": {"field": "A"}, "value_c_ha": 60.0},
+               {"row": {"field": "B"}, "value_c_ha": 70.0}]
+        урожаї = ФР.поля_пулу(пул)
+        self.assertEqual(sorted(урожаї), ["A", "B"])
+        self.assertAlmostEqual(урожаї["A"], 70.0)
+
+    def test_висновок_мусить_пережити_обидві_побудови(self):
+        канон = ФР.побудова([], None, None, ТП.СЕЗОННО_ВИКЛЮЧЕНИЙ)
+        канон.update({ФР.ТОП3: 80.0, "established": True,
+                      "peer_fields": ["A", "B", "C"]})
+        чел = ФР.побудова([], None, None, ТП.ПОПАРНИЙ)
+        чел.update({ФР.ТОП3: 60.0, "established": True,
+                    "peer_fields": ["A", "B", "D"]})
+        # Факт 70 нижчий за канонічний центр, але не за челенджерний.
+        розхід = ФР.стабільність_складу(канон, чел, 70.0)
+        self.assertEqual(розхід["state"], ФР.НЕСТАБІЛЬНИЙ_КОМПАРАТОР)
+        self.assertFalse(розхід["conclusion_survives_both_constructions"])
+        # Факт 50 нижчий за обидва — висновок переживає.
+        тримає = ФР.стабільність_складу(канон, чел, 50.0)
+        self.assertEqual(тримає["state"], ФР.СТАБІЛЬНИЙ_КОМПАРАТОР)
+        self.assertTrue(тримає["conclusion_survives_both_constructions"])
+        # Відсоткового порога тут немає й не буде.
+        self.assertIsNone(розхід["percentage_threshold_used"])
+
+    def test_сезонне_виключення_симетричне_по_полях(self):
+        """§3. У цільовому сезоні жоден урожай не класифікує нікого."""
         к = контекст()
+        усі = ТП.сезонно_виключені(к.рядки, 2023)
+        for поле, т in усі.items():
+            if т.excluded_observation:
+                self.assertEqual(т.excluded_observation["construction"],
+                                 ТП.СЕЗОННО_ВИКЛЮЧЕНИЙ)
+                self.assertEqual(т.excluded_observation["season"], 2023)
+        # Той самий результат, порахований напряму з вилученим сезоном.
+        виключити = {(р["field"], р["season"]) for р in к.рядки
+                     if р["season"] == 2023}
+        прямо = ТП.класифікувати(к.рядки, виключити=виключити)
+        self.assertEqual(ТП.коди(усі), ТП.коди(прямо))
+
+    def test_власний_результат_peer_поля_його_ж_типу_не_обирає(self):
+        """§3. Результат сезону 2023 не бере участі в класифікації 2023-го."""
+        к = контекст()
+        сезонні = ТП.сезонно_виключені(к.рядки, 2023)
+        для_кожного = {поле: т.inputs["eligible_completed_seasons"]
+                       for поле, т in сезонні.items()}
+        поточні = ТП.поточні(к.рядки)
+        for поле, років in для_кожного.items():
+            свої = [р for р in к.рядки
+                    if р["field"] == поле and р["season"] == 2023]
+            if свої:
+                self.assertLess(
+                    років,
+                    поточні[поле].inputs["eligible_completed_seasons"] + 1,
+                    поле)
+
+    def test_екран_02_не_змінюється_контекстом_еталона(self):
+        """§3. Чинний показаний тип поля R4 не чіпає."""
+        к = контекст()
+        до = ТП.коди(ТП.поточні(к.рядки))
+        ТП.сезонно_виключені(к.рядки, 2023)
+        ТП.попарні(к.рядки, 2023)
+        після = ТП.коди(ТП.поточні(к.рядки))
+        self.assertEqual(до, після)
+
+    def test_слабкий_контекст_не_видає_себе_за_поведінковий(self):
+        слабкий = ФР.порівнянність(
+            [], {"structural_evidence_mass": 0.0}, Р.КРОК_ІНШИЙ_ТИП,
+            Р.КРОКИ_СХОЖОСТІ, "СВ", Р.КРОКИ_ТОГО_САМОГО_ТИПУ)
+        self.assertEqual(слабкий["comparability_class"], ФР.СЛАБКИЙ_КОНТЕКСТ)
+        поведінковий = ФР.порівнянність(
+            [], {"structural_evidence_mass": 0.0}, Р.КРОК_ШИРША_ПОПУЛЯЦІЯ,
+            Р.КРОКИ_СХОЖОСТІ, "СВ", Р.КРОКИ_ТОГО_САМОГО_ТИПУ)
+        self.assertEqual(поведінковий["comparability_class"], ФР.ПОВЕДІНКОВО)
+        фізичний = ФР.порівнянність(
+            [], {"structural_evidence_mass": 2.0}, Р.КРОК_ВИСОКА_СХОЖІСТЬ,
+            Р.КРОКИ_СХОЖОСТІ, "СВ", Р.КРОКИ_ТОГО_САМОГО_ТИПУ)
+        self.assertEqual(фізичний["comparability_class"], ФР.ФІЗИЧНО)
+        # Поведінковий тип НЕ є доказом однакової фізичної спроможності.
+        self.assertFalse(
+            поведінковий["behavioural_type_means_physical_equivalence"])
+
+    def test_власна_траєкторія_канонічного_еталона_не_множить(self):
+        """§8. Множника більше немає — ні вгору, ні вниз."""
+        к = контекст()
+        кеш = Р.Кеш()
+        ціль = к.цілі()[0]
+        п = Р.Параметри(мін_опора=2.0, мін_доказ=1.0,
+                        мін_структурний_доказ=0.3, власна_сила=0.3)
+        результат = Р.оцінити(к, кеш, ціль, п)
+        if результат["reference_c_ha"] is not None:
+            self.assertAlmostEqual(результат["reference_c_ha"],
+                                   результат["peer_frontier_c_ha"])
+        self.assertFalse(
+            результат["own_history"]["applied_to_canonical_reference"])
+        self.assertEqual(результат["own_history"]["role"], Р.ТРАЄКТОРІЯ)
+        self.assertFalse(результат["own_history"]["permanent_ceiling"])
+
+    def test_велике_число_не_обрізається(self):
+        """§9–§10. Ні приведення, ні розрив не підганяються під максимум."""
+        к = контекст()
+        кеш = Р.Кеш()
+        для, _ = _єдиний_запис()
+        self.assertFalse(для["physical_gap_capped"])
+        кс = для["cross_season_local_demonstration"]
+        self.assertFalse(кс.get("capped_to_target_season_maximum"))
+        del к, кеш
+
+    def test_відсутність_не_стає_нулем(self):
+        порожньо = ФР.центри([])
+        for імʼя in ФР.ЦЕНТРИ + (ФР.МАКСИМУМ,):
+            self.assertIsNone(порожньо[імʼя], імʼя)
+        self.assertEqual(порожньо["qualifying_peer_fields"], 0)
+
+    def test_перевірка_джерела_не_є_агрономічною_верифікацією(self):
+        """§10. `SOURCE_INTEGRITY_PASS` не означає «перевірено агрономом»."""
+        к = контекст()
+        цілість = В.цілісність_рядка(к, к.цілі()[0], True)
+        self.assertFalse(цілість["means_agronomic_verification"])
+        self.assertEqual(цілість["substantive_review_state"], В.ПЕРЕГЛЯД_ЧЕКАЄ)
+        self.assertEqual(В.ЕКСТРЕМУМ_ОК, "SOURCE_INTEGRITY_PASS")
+
+    def test_незгода_не_усереднюється(self):
+        """§7. Розходження називається, а не розмазується в середнє."""
+        для, _ = _єдиний_запис()
+        q = для["q_challenger"]
+        self.assertFalse(q["averaged_into_canonical"])
+        self.assertIn(q["state"], (В.Q_ЗГОДЕН, В.Q_ОСКАРЖУЄ, В.Q_НЕДОСТУПНИЙ))
+        self.assertFalse(
+            для["challenger_disagreement"]["averaged_into_canonical"])
+
+    def test_q_є_челенджером_коли_фронтир_існує(self):
+        """§7. Там, де показаний верх є, канонічне число не з `q`."""
+        к = контекст()
+        кеш = Р.Кеш()
         п = профіль(к)
-        записи = [В.запис(к, Р.Кеш(), ціль, п) for ціль in к.цілі()[:25]]
-        канон = [з for з in записи if з["reference_status"] == В.ВСТАНОВЛЕНО]
-        self.assertTrue(канон)
-        self.assertLessEqual(sum(1 for з in канон
-                                 if з["reference_money_eligible"]), len(канон))
-        for з in записи:
-            if з["reference_money_eligible"]:
-                self.assertEqual(з["reference_status"], В.ВСТАНОВЛЕНО)
-                self.assertNotEqual(з["support_confidence"], "VERY_LOW")
-                self.assertTrue(з["target_season_compatible"])
+        for ціль in к.цілі():
+            з = В.запис(к, кеш, ціль, п, True)
+            if з["empirical_frontier_state"] != ФР.ВСТАНОВЛЕНО:
+                continue
+            self.assertEqual(з["reference_basis"], В.ОСНОВА_ЕМПІРИЧНА)
+            self.assertEqual(з["upper_estimator"], ФР.КАНОНІЧНИЙ_ЦЕНТР)
+            self.assertIsNotNone(з["q_challenger"]["state"])
+
+    def test_покриття_шару_знижує_опору_а_не_відстань(self):
+        """§4. Одна ознака шару не важить як описаний профіль."""
+        ваги = СХ.НАБОРИ_ВАГ["structural_dominant_A"]
+        відстані = {ш: None for ш in СХ.ШАРИ}
+        відстані[СХ.СТРУКТУРА] = 0.1
+        бідно = {СХ.СТРУКТУРА: {"within_layer_evidence_coverage": 1 / 6}}
+        багато = {СХ.СТРУКТУРА: {"within_layer_evidence_coverage": 1.0}}
+        d1, s1, _, st1 = СХ.звести(відстані, ваги, бідно)
+        d2, s2, _, st2 = СХ.звести(відстані, ваги, багато)
+        self.assertAlmostEqual(d1, d2)      # відстань та сама
+        self.assertLess(s1, s2)             # опора менша
+        self.assertLess(st1, st2)           # структурний доказ менший
 
 
 class Еталон(unittest.TestCase):
@@ -1131,27 +1351,28 @@ class НевизначеністьМасштабу(unittest.TestCase):
 
     def test_невизначеність_не_називається_довірчим_інтервалом(self):
         для, _ = _єдиний_запис()
-        if для["reference_scale_uncertainty"] is None:
-            self.skipTest("немає канонічного еталона у синтетиці")
         н = для["reference_scale_uncertainty"]
-        self.assertEqual(н["name"], В.НЕВИЗНАЧЕНІСТЬ_МАСШТАБУ)
-        self.assertFalse(н["is_statistical_confidence_interval"])
-        self.assertFalse(
-            для["supported_reference_band"]["is_statistical_confidence_interval"])
+        if н is not None:
+            self.assertEqual(н["name"], В.НЕВИЗНАЧЕНІСТЬ_МАСШТАБУ)
+            self.assertFalse(н["is_statistical_confidence_interval"])
+        межі = для["empirical_comparison_range"]
+        if межі is not None:
+            self.assertFalse(межі["is_statistical_confidence_interval"])
+            self.assertEqual(межі["name"], "EMPIRICAL_COMPARISON_RANGE")
 
-    def test_смуга_розкладається_на_складові(self):
+    def test_емпіричний_діапазон_складається_з_названих_центрів(self):
+        """R4 §6. Діапазон — перелік законних центрів, а не статистика."""
         для, _ = _єдиний_запис()
-        if для["supported_reference_band"] is None:
-            self.skipTest("немає канонічного еталона у синтетиці")
-        смуга = для["supported_reference_band"]
-        складові = смуга["components_c_ha"]
-        self.assertIn("q_selection_half_width_c_ha", складові)
-        # Агрегація оголошена й неймовірнісна: максимум названих складових.
-        self.assertEqual(смуга["aggregation"], "max of named components")
-        найбільша = max(v for k, v in складові.items()
-                        if k.endswith("_c_ha") and v is not None)
-        self.assertAlmostEqual(смуга["half_width_t_ha"],
-                               round(найбільша / 10.0, 4), places=3)
+        межі = для["empirical_comparison_range"]
+        if межі is None:
+            self.skipTest("у синтетиці немає емпіричного фронтира")
+        self.assertGreaterEqual(межі["centres_counted"], 1)
+        значення = list(межі["centres_c_ha"].values())
+        self.assertAlmostEqual(межі["low_c_ha"], min(значення))
+        self.assertAlmostEqual(межі["high_c_ha"], max(значення))
+        # Кожен центр підписаний своєю побудовою й своїм estimator-ом.
+        for імʼя in межі["centres_c_ha"]:
+            self.assertIn(" · ", імʼя)
 
     def test_три_числа_недобору_впорядковані(self):
         для, _ = _єдиний_запис()
@@ -1181,24 +1402,17 @@ class НевизначеністьМасштабу(unittest.TestCase):
             if (з["reference_status"] == В.ВСТАНОВЛЕНО
                     and з["robust_shortfall_state"] == В.НЕ_РОБАСТНИЙ_НЕДОБІР):
                 self.assertFalse(з["shortfall_money_ready"])
-                self.assertIn(В.ГРОШІ_НЕ_РОБАСТНО,
-                              з["money_ineligible_reasons"])
         # Імена станів закриті: вигаданих значень у полі не зʼявляється.
         self.assertTrue(станів <= {В.РОБАСТНИЙ_НЕДОБІР, В.НЕ_РОБАСТНИЙ_НЕДОБІР,
                                    В.БЕЗ_НЕДОБОРУ, В.НЕДОБІР_БЕЗ_ЕТАЛОНА},
                         станів)
 
     def test_робастний_недобір_вимагає_нижньої_межі_вище_факту(self):
-        умови = {"статус": В.ВСТАНОВЛЕНО}
+        """R4 §6. Недобір робастний лише нижче НИЖНЬОЇ межі діапазону."""
         відмова = В.грошова_придатність(
-            В.ВСТАНОВЛЕНО, профіль(контекст()),
-            {"target_season_compatible": True,
-             "support": {"evidence_adjusted_effective_support": 10.0}},
-            {"challenged": False}, {"materially_disagree": False},
-            "HIGH", Р.Параметри(мін_доказ=1.0), False, None)
+            dict(ГрошоваГотовність.ПОВНИЙ, actual_below_empirical_low=False))
         self.assertFalse(відмова["reference_money_eligible"])
-        self.assertIn(В.ГРОШІ_НЕ_РОБАСТНО, відмова["money_ineligible_reasons"])
-        del умови
+        self.assertIn(В.ГРОШІ_НЕ_НИЖЧЕ, відмова["money_ineligible_reasons"])
 
     def test_екстремальний_розрив_не_вигадує_виправленого_врожаю(self):
         к = контекст()
@@ -1215,12 +1429,8 @@ class НевизначеністьМасштабу(unittest.TestCase):
 
     def test_провалена_цілісність_забирає_гроші(self):
         відмова = В.грошова_придатність(
-            В.ВСТАНОВЛЕНО, профіль(контекст()),
-            {"target_season_compatible": True,
-             "support": {"evidence_adjusted_effective_support": 10.0}},
-            {"challenged": False}, {"materially_disagree": False},
-            "HIGH", Р.Параметри(мін_доказ=1.0), True,
-            {"passed": False, "state": В.ЕКСТРЕМУМ_НЕ_ВСТАНОВЛЕНО})
+            dict(ГрошоваГотовність.ПОВНИЙ,
+                 source_integrity_not_established=True))
         self.assertFalse(відмова["reference_money_eligible"])
         self.assertIn(В.ГРОШІ_ЕКСТРЕМУМ, відмова["money_ineligible_reasons"])
 
@@ -1238,8 +1448,13 @@ class НевизначеністьМасштабу(unittest.TestCase):
 
 
 def _єдиний_запис():
-    """Один канонічно побудований запис синтетики — для перевірок полів."""
-    к = контекст()
+    """Один канонічно побудований запис синтетики — для перевірок полів.
+
+    Господарство береться ширшим за десятипольове: емпіричний фронтир R4
+    вимагає трьох РІЗНИХ придатних peer-полів того самого сезону, і на
+    вузькій синтетиці перевіряти було б нічого.
+    """
+    к = контекст(кількість=16)
     кеш = Р.Кеш()
     цілі = к.цілі()
     типи = ПБ.типи_цілей(к, кеш, цілі)
@@ -1281,34 +1496,44 @@ class ВалідаціяПриведення(unittest.TestCase):
         self.assertEqual(звіт["state"], ПФ.КРОС_НЕ_ВСТАНОВЛЕНО)
         self.assertFalse(звіт["money_ready"])
 
-    def test_невалідоване_приведення_не_йде_до_грошей(self):
-        к = контекст()
-        базовий = {"target_season_compatible": True,
-                   "fallback_step": Р.КРОК_КРОС_СЕЗОН,
-                   "support": {"evidence_adjusted_effective_support": 10.0}}
+    def test_приведення_без_локальної_демонстрації_не_йде_до_грошей(self):
+        """R4 §9. Приведене число вище показаного верху сезону — діагностика."""
+        повний = dict(ГрошоваГотовність.ПОВНИЙ,
+                      reference_basis=В.ОСНОВА_Q)
         відмовлено = В.грошова_придатність(
-            В.ВСТАНОВЛЕНО, профіль(к, крос_готовий=False), базовий,
-            {"challenged": False}, {"materially_disagree": False}, "MEDIUM",
-            Р.Параметри(мін_доказ=1.0))
+            dict(повний, unresolved_cross_season_dependence=True))
         self.assertFalse(відмовлено["reference_money_eligible"])
-        self.assertIn(В.ГРОШІ_КРОС_СЕЗОН,
+        self.assertIn(В.ГРОШІ_КРОС_НЕ_ПОКАЗАНО,
                       відмовлено["money_ineligible_reasons"])
-        дозволено = В.грошова_придатність(
-            В.ВСТАНОВЛЕНО, профіль(к, крос_готовий=True), базовий,
-            {"challenged": False}, {"materially_disagree": False}, "MEDIUM",
-            Р.Параметри(мін_доказ=1.0))
-        self.assertTrue(дозволено["reference_money_eligible"])
+        self.assertTrue(В.грошова_придатність(повний)[
+            "reference_money_eligible"])
 
-    def test_маршрут_цільового_сезону_не_залежить_від_воріт_приведення(self):
+    def test_локальна_демонстрація_звіряється_з_показаним_верхом(self):
+        """Приведене число порівнюється з тим, що сезон реально показав."""
         к = контекст()
-        базовий = {"target_season_compatible": True,
-                   "fallback_step": Р.КРОК_ШИРША_ПОПУЛЯЦІЯ,
-                   "support": {"evidence_adjusted_effective_support": 10.0}}
-        результат = В.грошова_придатність(
-            В.ВСТАНОВЛЕНО, профіль(к, крос_готовий=False), базовий,
-            {"challenged": False}, {"materially_disagree": False}, "MEDIUM",
-            Р.Параметри(мін_доказ=1.0))
-        self.assertTrue(результат["reference_money_eligible"])
+        кеш = Р.Кеш()
+        ціль = к.цілі()[0]
+        базовий = {"fallback_step": Р.КРОК_КРОС_СЕЗОН}
+        широкий = Р.широкий_верх_сезону(к, кеш, ціль["crop"], ціль["season"],
+                                        ціль["field"])
+        self.assertIsNotNone(широкий)
+        вище = В.локальна_демонстрація(
+            к, кеш, ціль, базовий, широкий["observed_max_c_ha"] * 1.5,
+            В.ОСНОВА_Q)
+        self.assertEqual(вище["state"], В.КРОС_НЕ_ПОКАЗАНО)
+        self.assertTrue(вище["unresolved"])
+        # Число НЕ обрізається до максимуму сезону — воно лишається видимим.
+        self.assertFalse(вище["capped_to_target_season_maximum"])
+        нижче = В.локальна_демонстрація(
+            к, кеш, ціль, базовий, широкий["observed_max_c_ha"] * 0.8,
+            В.ОСНОВА_Q)
+        self.assertEqual(нижче["state"], В.КРОС_ПОКАЗАНО)
+        self.assertFalse(нижче["unresolved"])
+        # Поза міжсезонним маршрутом питання не ставиться взагалі.
+        поза = В.локальна_демонстрація(к, кеш, ціль,
+                                       {"fallback_step": Р.КРОК_ШИРША_ПОПУЛЯЦІЯ},
+                                       100.0, В.ОСНОВА_ЕМПІРИЧНА)
+        self.assertEqual(поза["state"], В.КРОС_НЕ_ЗАСТОСОВНО)
 
     def test_звужений_каскад_не_міняє_методу(self):
         к = контекст()

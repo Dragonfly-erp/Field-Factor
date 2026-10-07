@@ -1,5 +1,5 @@
 {
-  "schema": "fieldfactor.y4-attainable-reference-run/v1.3-r3",
+  "schema": "fieldfactor.y4-attainable-reference-run/v1.4-r4",
   "reference_class": "REALISTIC_MODELED_UPPER",
   "canonical_question": "який урожай був реалістично досяжним для цього поля, для цієї культури, за фактичних умов цього завершеного сезону",
   "grain": "FIELD × CROP × COMPLETED SEASON",
@@ -78,10 +78,10 @@
     "minimum_history_years": 3,
     "closed_historical_universe_last_season": 2025,
     "target_safe_rule": "TYPE(F, Y) MUST NOT use yield(F, Y)",
-    "method_version": "field-type/target-safe/1.0.0"
+    "method_version": "field-type/target-safe/1.1.0-r4"
   },
   "similarity": {
-    "method_version": "similarity/continuous/1.0.0",
+    "method_version": "similarity/continuous/1.1.0-r4",
     "representation": "continuous distance in [0,1] with visible provenance",
     "match_no_match_only": false,
     "layer_hierarchy": [
@@ -97,6 +97,18 @@
     "p_k_mg_s_may_dominate_peer_selection": false,
     "management_is_narrowing_layer_only": true,
     "missing_feature_behaviour": "reduces similarity support / confidence; never removes a factual field",
+    "within_layer_evidence_coverage": {
+      "rule": "layer weight in SUPPORT is scaled by the share of that layer's catalogue features actually compared",
+      "affects": "similarity_support and structural_support only",
+      "does_not_affect": "layer distance or layer shares",
+      "catalogue_sizes": {
+        "structural_persistent": 6,
+        "slow_field_state": 1,
+        "rotation_history": 1,
+        "acquired_p_k_mg_s": 4,
+        "management_history": 7
+      }
+    },
     "feature_classes": {
       "structural_persistent": "STABLE_STRUCTURAL",
       "slow_field_state": "ACQUIRED_STATE",
@@ -152,8 +164,7 @@
         2.0
       ],
       "власна_сила": [
-        0.0,
-        0.3
+        0.0
       ],
       "штраф_іншого_типу": [
         0.15,
