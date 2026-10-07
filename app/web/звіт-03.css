@@ -116,3 +116,11 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 /* R1: слабке число не виглядає як сильне. Канонічний рядок лишається звичайним,
    діагностичний приглушений, невстановлений — найтихіший. */
 .е03-ref-head{margin-top:8px}.е03-reference tr.е03-ref-diag td{color:#8a7a52;background:#fcfaf3}.е03-reference tr.е03-ref-none td{color:#9aa095;background:#fafbf8}.е03-reference em{font-style:normal;color:#9a6221;font-size:10px}
+
+/* R3. Вилка підтриманих рівнів і стан робастності живуть ПІД числом:
+   головне число лишається головним, а невизначеність не ховається. */
+.е03-reference td small{display:block;font-size:max(10px,.82em);line-height:1.3;
+  color:var(--муть,#6b6b6b);font-variant-numeric:tabular-nums}
+.е03-reference td small.е03-ref-ok{color:var(--добре,#2f6b3a)}
+.е03-reference td small.е03-ref-diag{color:var(--увага,#8a6d1f)}
+.е03-reference td small.е03-ref-none{color:var(--муть,#6b6b6b)}

@@ -50,14 +50,14 @@ def побудувати(контекст, культури=None, набори=N
             прогрес("типи · %s · цілей %d" % (культура, len(цілі)))
         карта_типів = типи_цілей(контекст, кеш, цілі)
         if прогрес:
-            прогрес("калібрування q + вкладені згортки · %s" % культура)
+            прогрес("множина підтриманих q + вкладені згортки · %s" % культура)
         профіль = ПФ.рекомендувати(контекст, кеш, культура, цілі, карта_типів,
                                    набори)
         профілі[культура] = профіль
         if прогрес:
-            прогрес("записи · %s · q=%s · профіль %s · крос-сезон %s"
+            прогрес("записи · %s · q=%s з %s · профіль %s · крос-сезон %s"
                     % (культура, профіль.параметри.рівень_верху,
-                       профіль.profile_state,
+                       профіль.підтримані_q, профіль.profile_state,
                        (профіль.крос_сезон or {}).get("state")))
         для_культури = [В.запис(контекст, кеш, ціль, профіль, повний)
                         for ціль in цілі]
@@ -164,7 +164,10 @@ def зведення(записи, профіль):
         "reference_not_established_reasons": dict(sorted(причини.items())),
         "coverage": round(len(канон) / усього, 4) if усього else None,
         "shortfall_rows": len(недобір),
-        "money_ready_shortfall_rows": sum(
+        # Два РІЗНІ числа, і їх не можна читати як одне. Перше — скільки
+        # недоборів лежить під грошово-придатним еталоном (ворота R1/R2).
+        # Друге живе нижче, у блоці R3, і додає ворота робастності.
+        "money_eligible_shortfall_rows": sum(
             1 for з in гроші if (з["shortfall_t_ha"] or 0) > 0),
         "outperformance_rows": len(перевищення),
         "outperformance_rate": (round(len(перевищення) / len(канон), 4)
@@ -217,6 +220,35 @@ def зведення(записи, профіль):
         "extreme_gap_rows": sum(1 for з in канон if з["extreme_gap"]),
         "extreme_gap_money_ready_rows": sum(
             1 for з in гроші if з["extreme_gap"]),
+        "extreme_gap_data_check_failed": sum(
+            1 for з in канон
+            if з["extreme_gap_data_check"] == В.ЕКСТРЕМУМ_НЕ_ВСТАНОВЛЕНО),
+        # ── R3 · робастність недобору під невизначеністю рівня ───────────
+        "robust_shortfall_rows": sum(
+            1 for з in канон if з["robust_shortfall_established"]),
+        "shortfall_money_ready_rows": sum(
+            1 for з in записи if з["shortfall_money_ready"]),
+        "lost_to_non_robust_shortfall": sum(
+            1 for з in записи
+            if В.ГРОШІ_НЕ_РОБАСТНО in з["money_ineligible_reasons"]),
+        # Рядки, де робастність — ЄДИНА причина відмови: саме їх забрали
+        # ворота R3, і ні перші ворота, ні діагностичний стан їх не чіпали.
+        "lost_only_to_non_robust_shortfall": sum(
+            1 for з in записи
+            if з["money_ineligible_reasons"] == [В.ГРОШІ_НЕ_РОБАСТНО]),
+        "lost_to_extreme_gap_review": sum(
+            1 for з in записи
+            if В.ГРОШІ_ЕКСТРЕМУМ in з["money_ineligible_reasons"]),
+        "lost_only_to_extreme_gap_review": sum(
+            1 for з in записи
+            if з["money_ineligible_reasons"] == [В.ГРОШІ_ЕКСТРЕМУМ]),
+        "all_supported_profiles_established_rows": sum(
+            1 for з in канон if з["all_supported_profiles_established"]),
+        "reference_q_range_width_t_ha": перцентилі(
+            [з["reference_q_range_width_t_ha"] for з in канон]),
+        "physical_shortfall_low_t_ha": перцентилі(
+            [з["physical_shortfall_low_t_ha"] for з in канон
+             if (з["physical_shortfall_low_t_ha"] or 0) > 0]),
         # ── інваріанти, які мусять лишатись нулями ────────────────────────
         "references_challenged_by_observed_result": sum(
             1 for з in записи if з["reference_fit_state"] == Р.ОСКАРЖЕНИЙ),
@@ -250,6 +282,12 @@ def зведення(записи, профіль):
             "season_blocked": _коротко_сезонне(сезонне),
             "cross_season_validation": профіль.крос_сезон,
             "cross_season_money_ready": профіль.крос_сезон_для_грошей,
+            "q_support": рекомендація.get("q_support"),
+            "supported_q_values": профіль.підтримані_q,
+            "q_identification_state": профіль.стан_ідентифікації_q,
+            "central_q_selection": рекомендація.get("central_q_selection"),
+            "supported_q_profiles": рекомендація.get("supported_q_profiles"),
+            "q_spread_is_acceptance_authority": False,
         },
     }
 
@@ -309,8 +347,14 @@ def зріз_масштабу(записи):
     return {
         "canonical_rows": len(канон),
         "money_ready_rows": len(гроші),
-        "money_ready_shortfall_rows": sum(
+        "money_eligible_shortfall_rows": sum(
             1 for з in гроші if (з["shortfall_t_ha"] or 0) > 0),
+        # R3. Зсув `q` рухає і робастний недобір — саме це число наступний
+        # крок перетворює в гроші, тому в чутливості воно обовʼязкове.
+        "robust_shortfall_rows": sum(
+            1 for з in канон if з["robust_shortfall_established"]),
+        "shortfall_money_ready_rows": sum(
+            1 for з in записи if з["shortfall_money_ready"]),
         "median_reference_t_ha": перцентилі(
             [з["reference_t_ha"] for з in канон]).get("median"),
         "median_shortfall_t_ha": перцентилі(недобори).get("median"),
@@ -346,6 +390,12 @@ def чутливість_q(контекст, кеш, профілі, цілі_к
                 "canonical_rows_delta": зріз["canonical_rows"] - база["canonical_rows"],
                 "money_ready_rows_delta": (зріз["money_ready_rows"]
                                            - база["money_ready_rows"]),
+                "robust_shortfall_rows_delta": (
+                    зріз["robust_shortfall_rows"]
+                    - база["robust_shortfall_rows"]),
+                "shortfall_money_ready_rows_delta": (
+                    зріз["shortfall_money_ready_rows"]
+                    - база["shortfall_money_ready_rows"]),
                 "median_reference_delta_t_ha": _дельта(
                     зріз["median_reference_t_ha"], база["median_reference_t_ha"]),
                 "median_shortfall_delta_t_ha": _дельта(

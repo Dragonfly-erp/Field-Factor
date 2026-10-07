@@ -195,6 +195,15 @@ window.Фактор03 = (() => {
     REFERENCE_DIAGNOSTIC_ONLY: {слово:'лише діагностика', клас:'diag'},
     REFERENCE_NOT_ESTABLISHED: {слово:'еталон не встановлено', клас:'none'},
   };
+  // R3. Рівень фронтира `q` даними не визначається однозначно. Цей факт не
+  // ховається за одним числом: під еталоном стоїть діапазон усіх ПІДТРИМАНИХ
+  // рівнів, і недобір, який цей діапазон не витримує, до грошей не йде.
+  const robustState = {
+    ROBUST_SHORTFALL_ESTABLISHED: {слово:'недобір робастний', клас:'ok'},
+    SHORTFALL_NOT_ROBUST: {слово:'недобір не робастний', клас:'diag'},
+    NO_CENTRAL_SHORTFALL: {слово:'недобору немає', клас:'none'},
+    NO_CANONICAL_REFERENCE: {слово:'без канонічного еталона', клас:'none'},
+  };
   function referenceMarkup(f) {
     const src=f?.еталон;
     if(!src)return '';
@@ -203,9 +212,15 @@ window.Фактор03 = (() => {
     const t=v=>numeric(v)?num(v,2):'—';
     const signed=v=>numeric(v)?`${Number(v)>0?'+':''}${num(v,2)}`:'—';
     const стан=r=>refState[r.reference_status]||{слово:esc(r.reference_status),клас:'none'};
-    const гроші=r=>r.reference_money_eligible?'так':'ні';
+    const гроші=r=>r.shortfall_money_ready?'так':'ні';
     const оскаржено=r=>r.reference_fit_state==='REFERENCE_CHALLENGED_BY_OBSERVED_RESULT';
-    const body=rows.map(r=>{const с=стан(r);return `<tr data-season="${esc(r.season)}" data-status="${esc(r.reference_status)}" class="е03-ref-${с.клас}"><td>${esc(r.season)}</td><td>${esc(r.crop)}</td><td>${t(r.actual_t_ha)}</td><td>${t(r.reference_t_ha)}</td><td>${signed(r.signed_deviation_t_ha)}</td><td>${t(r.shortfall_t_ha)}</td><td>${t(r.outperformance_t_ha)}</td><td>${esc(с.слово)}${оскаржено(r)?' <em title="фактичний результат вийшов за смугу стійкості еталона">оскаржено</em>':''}</td><td>${esc(r.support_confidence||'—')}</td><td>${esc(гроші(r))}</td></tr>`;}).join('');
+    // Діапазон — це НЕ довірчий інтервал. Це розмах еталона по всіх рівнях
+    // `q`, які витримали позазгорткову перевірку, і він підписується словами.
+    const вилка=(lo,hi)=>numeric(lo)&&numeric(hi)&&Number(hi)-Number(lo)>0.004
+      ?`<small>${num(lo,2)}…${num(hi,2)}</small>`:'';
+    const робаст=r=>(r.robust_shortfall_state==='ROBUST_SHORTFALL_ESTABLISHED'||r.robust_shortfall_state==='SHORTFALL_NOT_ROBUST')?robustState[r.robust_shortfall_state]:null;
+    const причини=r=>Array.isArray(r.money_ineligible_reasons)?r.money_ineligible_reasons.join(' · '):'';
+    const body=rows.map(r=>{const с=стан(r);const рб=робаст(r);return `<tr data-season="${esc(r.season)}" data-status="${esc(r.reference_status)}" data-robust="${esc(r.robust_shortfall_state||'')}" class="е03-ref-${с.клас}"><td>${esc(r.season)}</td><td>${esc(r.crop)}</td><td>${t(r.actual_t_ha)}</td><td>${t(r.reference_central_t_ha??r.reference_t_ha)}${вилка(r.supported_reference_lower_bound_t_ha,r.supported_reference_upper_bound_t_ha)}</td><td>${signed(r.signed_deviation_t_ha)}</td><td>${t(r.physical_shortfall_central_t_ha??r.shortfall_t_ha)}${numeric(r.physical_shortfall_central_t_ha)&&Number(r.physical_shortfall_central_t_ha)>0?вилка(r.physical_shortfall_low_t_ha,r.physical_shortfall_high_t_ha):''}</td><td>${t(r.outperformance_t_ha)}</td><td>${esc(с.слово)}${оскаржено(r)?' <em title="фактичний результат вийшов за смугу стійкості еталона">оскаржено</em>':''}${рб?`<small class="е03-ref-${рб.клас}">${esc(рб.слово)}</small>`:''}</td><td>${esc(r.support_confidence||'—')}</td><td${причини(r)?` title="${esc(причини(r))}"`:''}>${esc(гроші(r))}</td></tr>`;}).join('');
     const ver=rows.find(r=>r.reference_method_version)||{};
     // R2. Рівень верху `q` калібрується на зерні «господарство × культура»,
     // тому він належить рядку профілю, а не глобальній константі.
@@ -213,14 +228,20 @@ window.Фактор03 = (() => {
     const multi=src.multi_season||{};
     const канон=rows.filter(r=>r.reference_status==='REFERENCE_ESTABLISHED').length;
     const діагн=rows.filter(r=>r.reference_status==='REFERENCE_DIAGNOSTIC_ONLY').length;
-    const готові=rows.filter(r=>r.reference_money_eligible).length;
+    const готові=rows.filter(r=>r.shortfall_money_ready).length;
+    const робастних=rows.filter(r=>r.robust_shortfall_state==='ROBUST_SHORTFALL_ESTABLISHED').length;
+    const набір=rows.find(r=>Array.isArray(r.supported_q_values)&&r.supported_q_values.length)?.supported_q_values||[];
+    const станQ=rows.find(r=>r.q_identification_state)?.q_identification_state||'';
+    const станQСлово={Q_WELL_IDENTIFIED:'рівень визначений',Q_WEAKLY_IDENTIFIED:'рівень визначений слабко',Q_NOT_IDENTIFIED:'рівень не визначений'}[станQ]||'';
+    const перегляд=rows.filter(r=>r.extreme_gap_review_required).length;
     return `<details class="е03-source" data-screen03-reference="present"><summary>Досяжний еталон сезону · факт і знакове відхилення</summary>
-      <p class="е03-ref-head"><b>${канон}</b> канонічних · <b>${діагн}</b> лише діагностика · <b>${готові}</b> придатних до грошового шару з ${rows.length} сезонів${numeric(q)?` · рівень верху q = ${num(q,2)}`:''}.</p>
+      <p class="е03-ref-head"><b>${канон}</b> канонічних · <b>${діагн}</b> лише діагностика · <b>${робастних}</b> із робастним недобором · <b>${готові}</b> придатних до грошового шару з ${rows.length} сезонів${numeric(q)?` · центральний рівень верху q = ${num(q,2)}`:''}${набір.length?` з підтриманих ${набір.map(v=>num(v,2)).join(', ')}`:''}${станQСлово?` · ${станQСлово}`:''}.</p>
       <table class="е03-reference"><thead><tr><th>Сезон</th><th>Культура</th><th>Факт т/га</th><th>Еталон т/га</th><th>± т/га</th><th>Недобір т/га</th><th>Перевищення т/га</th><th>Стан</th><th>Опора</th><th>До грошей</th></tr></thead><tbody>${body}</tbody></table>
       <p>Еталон — реалістичний модельований верх для цього поля, цієї культури й ФАКТИЧНИХ умов саме цього завершеного сезону. Цільове поле повністю виключене з власного порівняння. Це не прогноз і не гроші: грошей цей блок не рахує.</p>
       <p><b>Як читати стан.</b> «Канонічний» — число з доведеною схожістю, сумісне з цільовим сезоном і профілем, що пройшов сезонну перевірку. «Лише діагностика» — число є, але однієї з цих умов немає, і воно не має права ставати втратою. «Оскаржено» — фактичний результат вийшов за верхню межу смуги стійкості, тому модель верху для цього випадку під питанням.</p>
+      <p><b>Вилка під числом.</b> Рівень верху <i>q</i> дані визначають неоднозначно: підтриманих рівнів може бути кілька. Менший рядок під еталоном і під недобором — розмах по ВСІХ підтриманих рівнях разом зі смугою стійкості. Це не довірчий інтервал і не ймовірність. «Недобір робастний» означає, що навіть найнижчий підтриманий еталон лежить вище фактичного врожаю; тільки такий недобір має право піти в грошовий шар.${перегляд?` <b>Потребує перегляду даних:</b> ${перегляд} ${перегляд===1?'сезон':'сезонів'} з екстремальним розривом — число не обрізане, але автоматична перевірка джерела стоїть попереду грошей.`:''}</p>
       <p><b>Багаторічно:</b> ${numeric(multi.shortfall_frequency)?`недобір у ${num(multi.shortfall_frequency*100,0)}% канонічних сезонів`:'описових атрибутів ще немає'}${multi.direction?` · ${esc(multi.direction)}`:''}. Єдиного числа «багаторічний резерв» тут немає навмисно: первинні сезонні записи.</p>
-      <p><small>Профіль ${esc(ver.reference_profile_id||'—')} · версія ${esc(ver.reference_profile_version||'—')} · рівень верху q = ${numeric(q)?num(q,2):'—'} (калібрований на «господарство × культура», не глобальна константа) · ${esc(ver.profile_state||'—')} · ${esc(ver.profile_status||'—')} · метод ${esc(ver.reference_method_version||'—')}</small></p></details>`;
+      <p><small>Профіль ${esc(ver.reference_profile_id||'—')} · версія ${esc(ver.reference_profile_version||'—')} · центральний рівень верху q = ${numeric(q)?num(q,2):'—'} (обраний із підтриманої множини на зерні «господарство × культура», не глобальна константа) · ${esc(ver.profile_state||'—')} · ${esc(ver.profile_status||'—')} · метод ${esc(ver.reference_method_version||'—')}</small></p></details>`;
   }
   function combined(f,p,focus='all') {
     const nature=(p.осі||[]).filter(x=>['water','physics','relief','acidity','limiting_elements','organic_matter'].includes(x.ключ));

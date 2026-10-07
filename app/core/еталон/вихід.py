@@ -38,7 +38,7 @@ from app.core.еталон import профіль as ПФ
 from app.core.еталон import рушій as Р
 from app.core.еталон import схожість as СХ
 
-СХЕМА = "fieldfactor.attainable-reference/v1.2-r2"
+СХЕМА = "fieldfactor.attainable-reference/v1.3-r3"
 
 ВСТАНОВЛЕНО = "REFERENCE_ESTABLISHED"
 ДІАГНОСТИЧНИЙ = "REFERENCE_DIAGNOSTIC_ONLY"
@@ -67,6 +67,27 @@ from app.core.еталон import схожість as СХ
 # R2. Маршрут міжсезонного приведення має власні ворота: без тіньової
 # валідації на цій культурі він до грошей не йде.
 ГРОШІ_КРОС_СЕЗОН = "CROSS_SEASON_FALLBACK_NOT_VALIDATED"
+# R3. Центральний недобір може існувати, а робастного — не бути: підтриманий
+# діапазон еталона перетинає фактичний урожай. Фізичне число лишається
+# видимим; грошей із нього не роблять.
+ГРОШІ_НЕ_РОБАСТНО = "SHORTFALL_NOT_ROBUST_TO_REFERENCE_UNCERTAINTY"
+# R3. Екстремальний розрив не обрізається, але й не створює грошей сам собою:
+# спершу автоматична перевірка цілісності вихідного рядка.
+ГРОШІ_ЕКСТРЕМУМ = "EXTREME_GAP_DATA_REVIEW_REQUIRED"
+
+# Імена станів R3.
+НЕВИЗНАЧЕНІСТЬ_МАСШТАБУ = "REFERENCE_SCALE_UNCERTAINTY"
+РОБАСТНИЙ_НЕДОБІР = "ROBUST_SHORTFALL_ESTABLISHED"
+НЕ_РОБАСТНИЙ_НЕДОБІР = "SHORTFALL_NOT_ROBUST"
+БЕЗ_НЕДОБОРУ = "NO_CENTRAL_SHORTFALL"
+# Рядок, де канонічного еталона немає, до питання робастності не доходить:
+# його відмовив попередній рубіж, і дублювати відмову новою причиною означало б
+# рахувати ту саму втрату двічі.
+НЕДОБІР_БЕЗ_ЕТАЛОНА = "NO_CANONICAL_REFERENCE"
+ЕКСТРЕМУМ_ПЕРЕВІРКА = "EXTREME_GAP_REVIEW_REQUIRED"
+ЕКСТРЕМУМ_ОК = "PASS"
+ЕКСТРЕМУМ_НЕ_ВСТАНОВЛЕНО = "INTEGRITY_NOT_ESTABLISHED"
+ЕКСТРЕМУМ_НЕ_ПОТРІБНО = "NOT_REQUIRED"
 
 # Межа, за якою недобір позначається як ЕКСТРЕМАЛЬНИЙ. Це ДІАГНОСТИКА, а не
 # обрізання: законний фізичний розрив не обрізається через те, що він великий.
@@ -110,8 +131,51 @@ def _темпоральне_порушення(базовий):
     return порушень
 
 
+def цілісність_рядка(контекст, ціль, потрібно):
+    """§9 · автоматична перевірка цілісності факту за екстремального розриву.
+
+    Великий розрив не відкидається через те, що він великий, і не
+    обрізається. Але перш ніж він стане грошима, система зобовʼязана
+    перевірити, чи це взагалі факт: чи є вихідний рядок, чи збігаються
+    культура й сезон, чи додатний урожай, чи визнав його `Y0` завершеним і
+    чи належить поле реєстру.
+
+    Виправленого врожаю тут не вигадується. Не вдалося встановити цілісність —
+    грошей немає, фізичне число лишається, людина може переглянути пізніше.
+    """
+    if not потрібно:
+        return {"state": ЕКСТРЕМУМ_НЕ_ПОТРІБНО, "passed": True, "checks": {}}
+    номер = ціль.get("source_row")
+    сирий = (контекст.сирі_рядки or {}).get(номер)
+    статус = (контекст.статуси_за_рядком or {}).get(номер)
+    ц_га = ціль.get("yield_c_ha")
+    перевірки = {
+        "source_row_exists": сирий is not None,
+        "field_identity_in_registry": ціль["field"] in контекст.поля,
+        "crop_identity_consistent": bool(
+            сирий and сирий.get("культура") == ціль["crop"]),
+        "season_identity_consistent": bool(
+            сирий and сирий.get("рік") == ціль["season"]),
+        "units_valid": bool(
+            сирий and isinstance(сирий.get("врожайність_ц_га"), (int, float))
+            and not isinstance(сирий.get("врожайність_ц_га"), bool)),
+        "yield_positive": bool(ц_га is not None and ц_га > 0),
+        "y0_factual_status_completed": статус == "COMPLETED",
+    }
+    пройшло = all(перевірки.values())
+    return {
+        "state": ЕКСТРЕМУМ_ОК if пройшло else ЕКСТРЕМУМ_НЕ_ВСТАНОВЛЕНО,
+        "passed": пройшло,
+        "checks": перевірки,
+        "failed_checks": sorted(к for к, в in перевірки.items() if not в),
+        "review_flag": ЕКСТРЕМУМ_ПЕРЕВІРКА,
+        "corrected_yield_invented": False,
+    }
+
+
 def грошова_придатність(статус, профіль, базовий, перевірка, розбіжність,
-                        довіра_мітка, параметри):
+                        довіра_мітка, параметри, робастно=True,
+                        цілісність=None):
     """Девʼять умов. Жодна не мовчить: кожна відмова названа.
 
     Грошей тут не рахується. Це ворота ПЕРЕД наступним кроком, і вони
@@ -143,6 +207,10 @@ def грошова_придатність(статус, профіль, базо
     if (базовий.get("fallback_step") == Р.КРОК_КРОС_СЕЗОН
             and not профіль.крос_сезон_для_грошей):
         причини.append(ГРОШІ_КРОС_СЕЗОН)
+    if not робастно:
+        причини.append(ГРОШІ_НЕ_РОБАСТНО)
+    if цілісність is not None and not цілісність.get("passed", True):
+        причини.append(ГРОШІ_ЕКСТРЕМУМ)
     return {
         "reference_money_eligible": not причини,
         "money_ineligible_reasons": причини,
@@ -156,9 +224,48 @@ def грошова_придатність(статус, профіль, базо
             "no temporally invalid state feature used",
             "support confidence is MEDIUM or HIGH",
             "cross-season conditioned route validated for this crop",
+            "shortfall robust to the supported q range",
+            "extreme-gap source integrity established where required",
         ],
         "money_confidence_threshold": list(Р.ДОВІРА_ДЛЯ_ГРОШЕЙ),
         "money_calculated_here": False,
+    }
+
+
+def поширити_q(контекст, кеш, ціль, профіль, тип_цілі, типи, центральний):
+    """§5 · еталон цієї цілі під КОЖНИМ підтриманим рівнем `q`.
+
+    Це НЕ довірчий інтервал і не конкурентні істини. Це невизначеність
+    ВІДБОРУ МОДЕЛІ: дані не розрізняють кількох рівнів `q`, і цей факт
+    поширюється на кожен окремий еталон замість того, щоб ховатись у
+    довільному порозі на розкид.
+    """
+    значення, за_q = [], {}
+    for набір in профіль.підтримані_набори:
+        результат = Р.оцінити(контекст, кеш, ціль, набір, тип_цілі, типи)
+        if not результат.get("canonical") or результат["reference_c_ha"] is None:
+            за_q[str(набір.рівень_верху)] = None
+            continue
+        значення.append(результат["reference_c_ha"])
+        за_q[str(набір.рівень_верху)] = round(результат["reference_c_ha"], 4)
+    if центральний is not None:
+        значення.append(центральний)
+    if not значення:
+        return None
+    низ, верх = min(значення), max(значення)
+    return {
+        "name": НЕВИЗНАЧЕНІСТЬ_МАСШТАБУ,
+        "kind": "model-selection / frontier-scale uncertainty",
+        "is_statistical_confidence_interval": False,
+        "supported_q_values": профіль.підтримані_q,
+        "q_identification_state": профіль.стан_ідентифікації_q,
+        "reference_by_q_c_ha": за_q,
+        "reference_q_min_c_ha": round(низ, 4),
+        "reference_q_max_c_ha": round(верх, 4),
+        "reference_q_range_width_c_ha": round(верх - низ, 4),
+        "profiles_evaluated": len(профіль.підтримані_набори),
+        "profiles_with_canonical_reference": sum(
+            1 for v in за_q.values() if v is not None),
     }
 
 
@@ -206,8 +313,6 @@ def запис(контекст, кеш, ціль, профіль, повний=
         if not профіль.канонічний_дозволено:
             чому_не_канон = ПФ.НЕ_ПРИЙНЯТИЙ
     фізика = знакові(ціль["yield_c_ha"], базовий["reference_c_ha"])
-    гроші = грошова_придатність(статус, профіль, базовий, перевірка,
-                                розбіжність, довіра_мітка, параметри)
     опора = базовий.get("support") or Р.зведена_опора([])
     # Частка недобору від еталона. Велике число НЕ обрізається — воно
     # називається, щоб можна було відрізнити помилку даних, надмір моделі й
@@ -216,6 +321,54 @@ def запис(контекст, кеш, ціль, профіль, повний=
     if фізика["shortfall_t_ha"] and фізика["reference_t_ha"]:
         частка_недобору = round(фізика["shortfall_t_ha"]
                                 / фізика["reference_t_ha"], 4)
+    екстремальний = bool(частка_недобору
+                         and частка_недобору >= ЕКСТРЕМАЛЬНИЙ_РОЗРИВ)
+
+    # ── R3 · невизначеність рівня `q`, поширена на цей еталон ─────────────
+    невизначеність = (поширити_q(контекст, кеш, ціль, профіль, тип_цілі, типи,
+                                 базовий["reference_c_ha"])
+                      if базовий["established"] else None)
+    складові_r3 = dict(складові)
+    if невизначеність and базовий["reference_c_ha"]:
+        складові_r3["q_selection_half_width_c_ha"] = round(max(
+            abs(базовий["reference_c_ha"]
+                - невизначеність["reference_q_min_c_ha"]),
+            abs(невизначеність["reference_q_max_c_ha"]
+                - базовий["reference_c_ha"])), 4)
+    якщо_незгода = (розбіжність or {}).get("max_relative_disagreement")
+    if якщо_незгода is not None and базовий["reference_c_ha"]:
+        складові_r3["challenger_disagreement_half_width_c_ha"] = round(
+            якщо_незгода * базовий["reference_c_ha"], 4)
+    підтримана = (Р.смуга_числом(складові_r3, базовий["reference_c_ha"])
+                  if складові_r3 and базовий["established"] else None)
+    низ_ц = підтримана["low_c_ha"] if підтримана else None
+    верх_ц = підтримана["high_c_ha"] if підтримана else None
+    факт_ц = ціль["yield_c_ha"]
+    недобір_низ = (max(низ_ц - факт_ц, 0.0) if низ_ц is not None else None)
+    недобір_верх = (max(верх_ц - факт_ц, 0.0) if верх_ц is not None else None)
+    # Робастність вимагає ДВОХ речей. Перша — підтримана нижня межа лежить
+    # вище фактичного врожаю. Друга — еталон узагалі існує під КОЖНИМ
+    # підтриманим профілем: якщо частина підтриманих конфігурацій числа не
+    # дає, твердження «недобір витримує невизначеність рівня» не доведене.
+    усі_профілі = bool(невизначеність) and (
+        невизначеність["profiles_with_canonical_reference"]
+        == невизначеність["profiles_evaluated"])
+    робастно = bool(недобір_низ and недобір_низ > 0 and усі_профілі)
+    стан_недобору = (
+        НЕДОБІР_БЕЗ_ЕТАЛОНА if статус != ВСТАНОВЛЕНО
+        else БЕЗ_НЕДОБОРУ if not (фізика["shortfall_t_ha"] or 0)
+        else РОБАСТНИЙ_НЕДОБІР if робастно
+        else НЕ_РОБАСТНИЙ_НЕДОБІР)
+    цілість = цілісність_рядка(контекст, ціль, екстремальний)
+    # Робастність — ворота на ПЕРЕТВОРЕННЯ недобору в гроші. Там, де
+    # центрального недобору немає (перевищення або рівно нуль), перетворювати
+    # нічого, і причина «недобір не робастний» до такого рядка не стосується:
+    # інакше кожне перевищення виглядало б як відмова.
+    робастно_для_грошей = (робастно or статус != ВСТАНОВЛЕНО
+                           or not (фізика["shortfall_t_ha"] or 0))
+    гроші = грошова_придатність(статус, профіль, базовий, перевірка,
+                                розбіжність, довіра_мітка, параметри,
+                                робастно_для_грошей, цілість)
     return {
         "schema": СХЕМА,
         "grain": ЗЕРНО,
@@ -264,10 +417,55 @@ def запис(контекст, кеш, ціль, профіль, повний=
         "upper_level": параметри.рівень_верху,
         "upper_level_is_global_constant": False,
         "shortfall_share_of_reference": частка_недобору,
-        "extreme_gap": bool(частка_недобору
-                            and частка_недобору >= ЕКСТРЕМАЛЬНИЙ_РОЗРИВ),
+        "extreme_gap": екстремальний,
         "extreme_gap_threshold": ЕКСТРЕМАЛЬНИЙ_РОЗРИВ,
+        "extreme_gap_review_required": екстремальний,
+        "extreme_gap_data_check": цілість["state"],
+        "extreme_gap_data_check_detail": цілість,
         "physical_gap_capped": False,
+        # ── R3 · невизначеність масштабу фронтира ─────────────────────────
+        "reference_scale_uncertainty": невизначеність,
+        "reference_central_t_ha": фізика["reference_t_ha"],
+        "reference_q_min_t_ha": (_округлити(т_га(
+            невизначеність["reference_q_min_c_ha"])) if невизначеність else None),
+        "reference_q_max_t_ha": (_округлити(т_га(
+            невизначеність["reference_q_max_c_ha"])) if невизначеність else None),
+        "reference_q_range_width_t_ha": (_округлити(т_га(
+            невизначеність["reference_q_range_width_c_ha"]))
+            if невизначеність else None),
+        "shortfall_central_t_ha": фізика["shortfall_t_ha"],
+        "shortfall_q_min_t_ha": (_округлити(max(т_га(
+            невизначеність["reference_q_min_c_ha"]) - т_га(факт_ц), 0.0))
+            if невизначеність else None),
+        "shortfall_q_max_t_ha": (_округлити(max(т_га(
+            невизначеність["reference_q_max_c_ha"]) - т_га(факт_ц), 0.0))
+            if невизначеність else None),
+        "supported_reference_lower_bound_t_ha": (_округлити(т_га(низ_ц))
+                                                 if низ_ц is not None else None),
+        "supported_reference_upper_bound_t_ha": (_округлити(т_га(верх_ц))
+                                                 if верх_ц is not None else None),
+        "supported_reference_band": (
+            {"name": "SUPPORTED_REFERENCE_BAND",
+             "central_t_ha": _округлити(т_га(підтримана["central_c_ha"])),
+             "low_t_ha": _округлити(т_га(підтримана["low_c_ha"])),
+             "high_t_ha": _округлити(т_га(підтримана["high_c_ha"])),
+             "half_width_t_ha": _округлити(т_га(підтримана["half_width_c_ha"])),
+             "aggregation": підтримана["aggregation"],
+             "is_statistical_confidence_interval": False,
+             "components_c_ha": складові_r3}
+            if підтримана else None),
+        # §8 · саме ці три числа бачить наступний крок.
+        "physical_shortfall_central_t_ha": фізика["shortfall_t_ha"],
+        "physical_shortfall_low_t_ha": (_округлити(т_га(недобір_низ))
+                                        if недобір_низ is not None else None),
+        "physical_shortfall_high_t_ha": (_округлити(т_га(недобір_верх))
+                                         if недобір_верх is not None else None),
+        "robust_shortfall_state": стан_недобору,
+        "robust_shortfall_established": робастно,
+        "all_supported_profiles_established": усі_профілі,
+        "shortfall_money_ready": bool(гроші["reference_money_eligible"]
+                                      and робастно
+                                      and (фізика["shortfall_t_ha"] or 0) > 0),
         "upper_at_observed_peer_maximum": базовий["upper_at_sample_max"],
         "raw_maximum_estimator": False,
         "universal_fixed_quantile": False,
@@ -451,6 +649,29 @@ def payload_03(записи, багаторічні, поля):
                 "money_ineligible_reasons": з["money_ineligible_reasons"],
                 "support_confidence": з["support_confidence"],
                 "upper_level_q": з["upper_level_q"],
+                # ── R3 · невизначеність рівня на поверхні екрана ──────────
+                "reference_central_t_ha": з["reference_central_t_ha"],
+                "reference_q_min_t_ha": з["reference_q_min_t_ha"],
+                "reference_q_max_t_ha": з["reference_q_max_t_ha"],
+                "supported_q_values": (
+                    (з["reference_scale_uncertainty"] or {}).get(
+                        "supported_q_values")),
+                "q_identification_state": (
+                    (з["reference_scale_uncertainty"] or {}).get(
+                        "q_identification_state")),
+                "supported_reference_lower_bound_t_ha":
+                    з["supported_reference_lower_bound_t_ha"],
+                "supported_reference_upper_bound_t_ha":
+                    з["supported_reference_upper_bound_t_ha"],
+                "physical_shortfall_central_t_ha":
+                    з["physical_shortfall_central_t_ha"],
+                "physical_shortfall_low_t_ha": з["physical_shortfall_low_t_ha"],
+                "physical_shortfall_high_t_ha": з["physical_shortfall_high_t_ha"],
+                "robust_shortfall_state": з["robust_shortfall_state"],
+                "shortfall_money_ready": з["shortfall_money_ready"],
+                "extreme_gap_review_required": з["extreme_gap_review_required"],
+                "extreme_gap_data_check": з["extreme_gap_data_check"],
+                "reference_scale_is_confidence_interval": False,
                 "shortfall_share_of_reference": з["shortfall_share_of_reference"],
                 "extreme_gap": з["extreme_gap"],
                 "evidence_adjusted_effective_support":

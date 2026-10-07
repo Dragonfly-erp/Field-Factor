@@ -48,7 +48,7 @@ import statistics as st
 from app.core.еталон import рушій as Р
 from app.core.еталон import схожість as СХ
 
-ВЕРСІЯ_МЕТОДУ = "farm-crop-profile/1.2.0-r2"
+ВЕРСІЯ_МЕТОДУ = "farm-crop-profile/1.3.0-r3"
 
 ПОЧАТКОВИЙ = "INITIAL_NOT_YET_CALIBRATED"
 КАЛІБРОВАНИЙ = "CALIBRATED"
@@ -65,6 +65,26 @@ from app.core.еталон import схожість as СХ
 КАЛІБРУВАННЯ_НЕ_ТРИМАЄ = "OUT_OF_FOLD_QUANTILE_CALIBRATION_FAILED"
 КАЛІБРУВАННЯ_НЕ_РОЗРІЗНЯЄ = "CALIBRATION_NOT_DISCRIMINATING"
 НЕСТАБІЛЬНИЙ_Q = "SELECTED_QUANTILE_UNSTABLE_ACROSS_FOLDS"
+Q_НЕ_ІДЕНТИФІКОВАНИЙ = "Q_NOT_IDENTIFIED"
+
+# ── R3 · ІДЕНТИФІКОВНІСТЬ `q` ───────────────────────────────────────────────
+# R2 вирішував прийнятість культури порогом на розкид обраних по згортках `q`.
+# Поріг був довільний: «IQR ≤ 1 крок» давав 14 рядків, готових до грошей,
+# «≤ 2 кроки» — 38, «усі згортки однакові» — нуль. Вибір між ними ніхто не
+# валідував, і він ніс економічний наслідок.
+#
+# R3 цього вибору не робить. Замість порога — МНОЖИНА ПІДТРИМАНИХ `q`:
+# кожен рівень сітки перевіряється окремо тим самим ухваленим методом R2
+# (вкладений згорток, Вілсон, опора, надмір), і підтриманим стає той, що
+# цю перевірку проходить. Ширина множини НЕ вирішує допуску до грошей — вона
+# ПОШИРЮЄТЬСЯ на кожен еталон і звужує робастний недобір.
+Q_ДОБРЕ = "Q_WELL_IDENTIFIED"
+Q_СЛАБКО = "Q_WEAKLY_IDENTIFIED"
+Q_НІЯК = Q_НЕ_ІДЕНТИФІКОВАНИЙ
+
+# Межа опису (не допуску): скільки рівнів сітки підтримано. Вона лише дає
+# ІМʼЯ ширині й не вирішує ні прийнятності, ні грошей.
+ШИРИНА_ДОБРОЇ_ІДЕНТИФІКАЦІЇ = 2
 
 # ── СІТКА КАНДИДАТІВ ────────────────────────────────────────────────────────
 # Канонічний estimator не шукається: він один. Шукається рівень `q` та решта
@@ -121,14 +141,13 @@ Z_ВІЛСОНА = 1.96          # двобічні 95 %
 СЕЗОННИЙ_ДОПУСК = {
     "min_credible_folds": 3,
     "min_fold_targets": 5,
-    # Стабільність `q` міряється РОБУСТНО — міжквартильним розмахом обраних
-    # по згортках значень, а не повним розмахом. Причина не в мʼякості:
-    # на пʼятиточковій сітці й згортках по ~80 рядків сусідні рівні `q`
-    # статистично нерозрізненні, тому вимога «усі шість згортків збіглись
-    # у два сусідні значення» відбраковувала б не нестабільність, а звичайний
-    # шум добору. Повний розмах лишається ЗВІТОВАНИМ сигналом ризику.
-    "max_selected_q_iqr": 2 * КРОК_Q,
-    "final_q_must_lie_within_fold_range": True,
+    # R3. Порога на розкид `q` тут НЕМАЄ і не буде. Розкид обраних по
+    # згортках значень лишається ДІАГНОСТИКОЮ; прийнятність вирішує
+    # непорожня множина підтриманих `q`, а невизначеність рівня
+    # поширюється на кожен еталон (див. `підтримані_q`).
+    "max_selected_q_iqr": None,
+    "q_spread_is_acceptance_authority": False,
+    "final_q_must_lie_within_fold_range": False,
     "requires_pooled_oof_calibration": True,
 }
 
@@ -535,18 +554,187 @@ def вкладена_валідація(набори, відра, сезони):
     }
 
 
+
+
+# ── R3 · множина підтриманих `q` ────────────────────────────────────────────
+def _звести_згортки(сезонне):
+    """Зведені позазгорткові числа, зважені канонічними рядками згортків."""
+    оцінені = [з for з in сезонне["folds"] if з["state"] == "EVALUATED"]
+    вага = sum(з["out_of_fold"]["canonical_rows"] for з in оцінені)
+    якщо = lambda ключ: (
+        sum(з["out_of_fold"][ключ] * з["out_of_fold"]["canonical_rows"]
+            for з in оцінені if з["out_of_fold"][ключ] is not None) / вага
+        if вага else None)
+    return {
+        "out_of_fold_canonical_rows": вага,
+        "out_of_fold_mean_effective_support": (round(
+            якщо("mean_effective_support"), 6) if вага else None),
+        "out_of_fold_overreach_rate": (round(якщо("overreach_rate"), 6)
+                                       if вага else None),
+        "out_of_fold_fallback_depth_mean": (round(
+            якщо("fallback_depth_mean"), 6) if вага else None),
+        "out_of_fold_raw_cross_season_canonical_rows": sum(
+            з["out_of_fold"]["raw_cross_season_canonical_rows"]
+            for з in оцінені),
+        "out_of_fold_cross_season_canonical_rows": sum(
+            з["out_of_fold"]["cross_season_canonical_rows"] for з in оцінені),
+    }
+
+
+def валідація_q(набори, відра, сезони, q):
+    """Вкладена перевірка ОДНОГО рівня `q` — методом, ухваленим у R2.
+
+    `q` тримається фіксованим; усередині кожного зовнішнього згортка решта
+    параметрів обирається ЛИШЕ з тренувальних сезонів, а поведінка міряється
+    на сезоні, якого вибір не бачив. Потім позазгорткові результати зводяться.
+    """
+    місця = [і for і, п in enumerate(набори)
+             if abs(п.рівень_верху - q) < 1e-9]
+    if not місця:
+        return {"q": q, "supported": False, "reason": "NO_CANDIDATES_AT_Q"}
+    сезонне = вкладена_валідація([набори[і] for і in місця],
+                                 [відра[і] for і in місця], сезони)
+    зведене = _звести_згортки(сезонне)
+    кал = сезонне["pooled_out_of_fold_calibration"]
+    причина = None
+    if сезонне["credible_folds"] < СЕЗОННИЙ_ДОПУСК["min_credible_folds"]:
+        причина = МАЛО_СЕЗОНІВ
+    elif not кал or not кал["discriminating"]:
+        причина = КАЛІБРУВАННЯ_НЕ_РОЗРІЗНЯЄ
+    elif not кал["compatible"]:
+        причина = КАЛІБРУВАННЯ_НЕ_ТРИМАЄ
+    elif зведене["out_of_fold_raw_cross_season_canonical_rows"]:
+        причина = "RAW_CROSS_SEASON_CANONICAL_ROWS"
+    elif (зведене["out_of_fold_mean_effective_support"] is None
+          or зведене["out_of_fold_mean_effective_support"]
+          < ДОПУСК["min_mean_effective_support"]):
+        причина = "EVIDENCE_SUPPORT_TOO_THIN"
+    # Нуль надміру — найкращий можливий результат, а не відсутність числа.
+    # `0.0 or 1.0` дало б одиницю; та сама пастка хибної нульовості, що
+    # колись з'їла смугу типу 0 у дослідному зчитувачі Y1.
+    elif (зведене["out_of_fold_overreach_rate"] is None
+          or зведене["out_of_fold_overreach_rate"]
+          > ДОПУСК["max_overreach_rate"]):
+        причина = "REFERENCE_OVERREACH_TOO_FREQUENT"
+    return {
+        "q": q,
+        "supported": причина is None,
+        "reason": причина,
+        "credible_folds": сезонне["credible_folds"],
+        "pooled_out_of_fold_calibration": кал,
+        "quantile_calibration_error": (кал or {}).get(
+            "quantile_calibration_error"),
+        "selected_q_by_fold": сезонне["selected_q_by_fold"],
+        **зведене,
+        "folds": [{к: з.get(к) for к in ("season", "fold_targets", "state")}
+                  for з in сезонне["folds"]],
+    }
+
+
+def підтримані_q(набори, відра, сезони):
+    """§3 · множина рівнів `q`, що витримали вкладену позазгорткову перевірку.
+
+    Жодного нового порога на розкид. Рівень або проходить ухвалену перевірку,
+    або не проходить — і причина називається.
+    """
+    рівні = sorted(set(п.рівень_верху for п in набори))
+    перевірки = {q: валідація_q(набори, відра, сезони, q) for q in рівні}
+    # Підтриманий рівень мусить ще й мати допустимий повносезонний набір
+    # НЕ-q параметрів: без нього немає ні центрального числа, ні профілю для
+    # поширення невизначеності. Це та сама ухвалена перевірка допуску, а не
+    # новий поріг.
+    for q, в in перевірки.items():
+        if not в["supported"]:
+            continue
+        місця = [і for і, п in enumerate(набори)
+                 if abs(п.рівень_верху - q) < 1e-9]
+        переможець, _, _ = _обрати([набори[і] for і in місця],
+                                   [відра[і] for і in місця], сезони,
+                                   з_чутливістю=False)
+        if переможець is None:
+            в["supported"] = False
+            в["reason"] = "NO_FULL_SEASON_ADMISSIBLE_CANDIDATE"
+        else:
+            в["full_season_parameters"] = переможець.публічно()
+    підтримані = sorted(q for q, в in перевірки.items() if в["supported"])
+    ширина = len(підтримані)
+    стан = (Q_НІЯК if not підтримані else
+            Q_ДОБРЕ if ширина <= ШИРИНА_ДОБРОЇ_ІДЕНТИФІКАЦІЇ else Q_СЛАБКО)
+    return {
+        "grid": рівні,
+        "supported_q_values": підтримані,
+        "unsupported_q_values": {str(q): в["reason"]
+                                 for q, в in sorted(перевірки.items())
+                                 if not в["supported"]},
+        "q_min": min(підтримані) if підтримані else None,
+        "q_max": max(підтримані) if підтримані else None,
+        "q_count": ширина,
+        "q_identification_state": стан,
+        "width_decides_money": False,
+        "spread_threshold_used": None,
+        "per_q": {str(q): {к: в[к] for к in в
+                           if к not in ("folds", "selected_q_by_fold")}
+                  for q, в in sorted(перевірки.items())},
+        "selected_q_by_fold_diagnostic": {
+            str(q): в.get("selected_q_by_fold")
+            for q, в in sorted(перевірки.items())},
+    }
+
+
+# Порядок добору центрального `q`. Оголошений, детермінований, і в ньому
+# немає жодної величини розриву, недобору чи грошей.
+ПОРЯДОК_ЦЕНТРАЛЬНОГО_Q = ("quantile_calibration_error",
+                          "out_of_fold_mean_effective_support",
+                          "out_of_fold_fallback_depth_mean")
+
+
+def центральний_q(множина):
+    """§4 · центральний рівень — ЛИШЕ з підтриманої множини.
+
+    Мінімальна позазгорткова похибка калібрування → сильніша доказова опора →
+    мілкіший fallback → детермінований tie-break за самим значенням `q`.
+    Більший еталон, більший недобір і більше грошей на вибір не впливають.
+    """
+    підтримані = множина["supported_q_values"]
+    if not підтримані:
+        return None, None
+    рядки = [множина["per_q"][str(q)] for q in підтримані]
+    впорядковані = sorted(
+        рядки,
+        key=lambda в: (round(в["quantile_calibration_error"] or 9.9, 6),
+                       -round(в["out_of_fold_mean_effective_support"] or 0, 6),
+                       round(в["out_of_fold_fallback_depth_mean"] or 9.9, 6),
+                       в["q"]))
+    обраний = впорядковані[0]
+    пояснення = {
+        "selected_q": обраний["q"],
+        "selected_from": підтримані,
+        "order": list(ПОРЯДОК_ЦЕНТРАЛЬНОГО_Q) + ["q value"],
+        "quantile_calibration_error": обраний["quantile_calibration_error"],
+        "out_of_fold_mean_effective_support":
+            обраний["out_of_fold_mean_effective_support"],
+        "out_of_fold_fallback_depth_mean":
+            обраний["out_of_fold_fallback_depth_mean"],
+        "runners_up": [{"q": в["q"],
+                        "quantile_calibration_error":
+                            в["quantile_calibration_error"],
+                        "out_of_fold_mean_effective_support":
+                            в["out_of_fold_mean_effective_support"]}
+                       for в in впорядковані[1:]],
+        "chosen_for_bigger_reference_or_money": False,
+    }
+    return обраний["q"], пояснення
+
+
 def _вердикт(сезонне, фінальний_q=None):
-    """Чи приймається профіль після вкладеної валідації."""
+    """ДІАГНОСТИЧНИЙ вердикт вкладеної валідації змішаного вибору `q`.
+
+    R3 прийнятності ним НЕ вирішує: її вирішує непорожня множина підтриманих
+    рівнів `q`. Функція лишається, бо її числа корисні як сигнал, і тому що
+    на ній стоять перевірки R2.
+    """
     if сезонне["credible_folds"] < СЕЗОННИЙ_ДОПУСК["min_credible_folds"]:
         return МАЛО_СЕЗОНІВ
-    iqr = сезонне["selected_q_iqr"]
-    if iqr is None or iqr > СЕЗОННИЙ_ДОПУСК["max_selected_q_iqr"] + 1e-9:
-        return НЕСТАБІЛЬНИЙ_Q
-    межі = сезонне["selected_q_range"]
-    if (СЕЗОННИЙ_ДОПУСК["final_q_must_lie_within_fold_range"] and межі
-            and фінальний_q is not None
-            and not (межі[0] - 1e-9 <= фінальний_q <= межі[1] + 1e-9)):
-        return НЕСТАБІЛЬНИЙ_Q
     кал = сезонне["pooled_out_of_fold_calibration"]
     if not кал or not кал["discriminating"]:
         return КАЛІБРУВАННЯ_НЕ_РОЗРІЗНЯЄ
@@ -591,6 +779,13 @@ def вибрати(контекст, кеш, цілі, типи_цілей, на
         "seasons": сезони,
         "method_version": ВЕРСІЯ_МЕТОДУ,
     }
+    # R3 · множина підтриманих `q` рахується завжди: навіть відмова мусить
+    # назвати, який рівень чому не підтриманий.
+    множина = підтримані_q(набори, відра, сезони)
+    звіт["q_support"] = множина
+    звіт["q_spread_is_acceptance_authority"] = False
+    центр, пояснення = центральний_q(множина)
+    звіт["central_q_selection"] = пояснення
     переможець, оцінка, деталі = _обрати(набори, відра, сезони, контекст, кеш,
                                          цілі, типи_цілей)
     звіт["admissible_candidates"] = деталі["admissible"]
@@ -603,6 +798,8 @@ def вибрати(контекст, кеш, цілі, типи_цілей, на
         звіт["canonical_reference_allowed"] = False
         звіт["season_blocked"] = None
         звіт["selected_q"] = None
+        звіт["supported_q_profiles"] = {}
+        звіт["supported_parameter_sets"] = []
         return Р.Параметри(**ДЕФОЛТ), None, звіт
     звіт["outcome"] = РЕКОМЕНДОВАНО
     звіт["pareto_front_metrics"] = деталі["pareto_front_metrics"]
@@ -613,15 +810,41 @@ def вибрати(контекст, кеш, цілі, типи_цілей, на
         звіт["profile_state"] = НЕ_ПРИЙНЯТИЙ
         звіт["not_accepted_reason"] = МАЛО_СЕЗОНІВ
         звіт["canonical_reference_allowed"] = False
+        звіт["supported_q_profiles"] = {}
+        звіт["supported_parameter_sets"] = []
         return переможець, оцінка, звіт
+    # Змішаний вибір `q` лишається ДІАГНОСТИКОЮ: його числа корисні, але
+    # прийнятності він більше не вирішує.
     сезонне = вкладена_валідація(набори, відра, сезони)
-    вердикт = _вердикт(сезонне, переможець.рівень_верху)
-    сезонне["verdict"] = вердикт
+    сезонне["verdict"] = _вердикт(сезонне)
+    сезонне["is_acceptance_authority"] = False
     звіт["season_blocked"] = сезонне
-    прийнято = вердикт == ПРИЙНЯТИЙ
+
+    # R3 · прийнятність = НЕПОРОЖНЯ множина підтриманих `q`.
+    набори_за_q = {}
+    for q in множина["supported_q_values"]:
+        місця = [і for і, п in enumerate(набори)
+                 if abs(п.рівень_верху - q) < 1e-9]
+        п, о, _ = _обрати([набори[і] for і in місця], [відра[і] for і in місця],
+                          сезони, з_чутливістю=False)
+        if п is not None:
+            набори_за_q[q] = (п, о)
+    звіт["supported_q_profiles"] = {str(q): п.публічно()
+                                    for q, (п, _) in sorted(набори_за_q.items())}
+
+    прийнято = bool(множина["supported_q_values"]) and центр in набори_за_q
+    if прийнято:
+        переможець, оцінка = набори_за_q[центр]
+        звіт["selected_q"] = центр
+        звіт["in_sample"] = оцінка
     звіт["profile_state"] = ПРИЙНЯТИЙ if прийнято else НЕ_ПРИЙНЯТИЙ
-    звіт["not_accepted_reason"] = None if прийнято else вердикт
+    звіт["not_accepted_reason"] = (
+        None if прийнято else
+        множина["q_identification_state"] if not множина["supported_q_values"]
+        else "NO_CENTRAL_Q_PROFILE")
     звіт["canonical_reference_allowed"] = прийнято
+    звіт["supported_parameter_sets"] = [п for _, (п, _) in
+                                        sorted(набори_за_q.items())]
     return переможець, оцінка, звіт
 
 
@@ -636,7 +859,8 @@ class Профіль:
                  "reference_profile_version", "reference_method_version",
                  "parameter_set_id", "parameter_set_version", "data_snapshot_id",
                  "calculated_at", "status", "параметри", "рекомендація",
-                 "оцінка", "попередня_версія", "profile_state", "крос_сезон")
+                 "оцінка", "попередня_версія", "profile_state", "крос_сезон",
+                 "підтримані_набори")
 
     def __init__(self, farm_id, crop, параметри, data_snapshot_id,
                  рекомендація, оцінка, версія=1, status=ПОЧАТКОВИЙ,
@@ -645,7 +869,13 @@ class Профіль:
         self.crop = crop
         self.параметри = параметри
         self.data_snapshot_id = data_snapshot_id
-        self.рекомендація = рекомендація
+        # Обʼєкти наборів параметрів виймаються з рекомендації: у звіт іде
+        # лише їхня публічна форма (`supported_q_profiles`), а самі обʼєкти
+        # живуть полем профілю. Інакше артефакт не серіалізується.
+        self.рекомендація = dict(рекомендація) if рекомендація else рекомендація
+        обʼєкти_наборів = (
+            self.рекомендація.pop("supported_parameter_sets", None)
+            if self.рекомендація else None)
         self.оцінка = оцінка
         self.reference_profile_version = версія
         self.reference_method_version = "%s · %s · %s" % (
@@ -662,6 +892,11 @@ class Профіль:
             "profile_state", НЕ_ПРИЙНЯТИЙ)
         # Валідація міжсезонного приведення — окреме рішення, окремий стан.
         self.крос_сезон = крос_сезон or {}
+        # R3. Набори параметрів усіх ПІДТРИМАНИХ рівнів `q`. Саме по них
+        # поширюється невизначеність рівня на кожен окремий еталон.
+        self.підтримані_набори = list(обʼєкти_наборів or [])
+        if not self.підтримані_набори:
+            self.підтримані_набори = [параметри]
         self.попередня_версія = попередня_версія
         self.calculated_at = calculated_at or datetime.datetime.now(
             datetime.timezone.utc).isoformat()
@@ -674,6 +909,26 @@ class Профіль:
     def канонічний_дозволено(self):
         """Чи має цей профіль право віддавати канонічний `ESTABLISHED`."""
         return self.profile_state == ПРИЙНЯТИЙ
+
+    @property
+    def підтримані_q(self):
+        """Рівні `q`, що витримали вкладену позазгорткову перевірку.
+
+        Джерело — сама перевірка, а не набори параметрів: коли множина
+        порожня, `підтримані_набори` тримає один резервний набір лише щоб
+        поширення мало з чим працювати, і видавати його за підтриманий
+        не можна.
+        """
+        множина = (self.рекомендація or {}).get("q_support")
+        if множина is not None:
+            return list(множина.get("supported_q_values") or [])
+        return sorted({round(п.рівень_верху, 6)
+                       for п in self.підтримані_набори})
+
+    @property
+    def стан_ідентифікації_q(self):
+        return ((self.рекомендація or {}).get("q_support") or {}).get(
+            "q_identification_state")
 
     @property
     def крос_сезон_для_грошей(self):
@@ -698,6 +953,12 @@ class Профіль:
                 "field_by_field_tuning_supported": False,
                 "parameters": self.параметри.публічно(),
                 "upper_level_q": self.параметри.рівень_верху,
+                "supported_q_values": self.підтримані_q,
+                "q_identification_state": self.стан_ідентифікації_q,
+                "q_support": (self.рекомендація or {}).get("q_support"),
+                "central_q_selection": (self.рекомендація or {}).get(
+                    "central_q_selection"),
+                "q_spread_is_acceptance_authority": False,
                 "system_recommendation": self.рекомендація,
                 "recommended_candidate_metrics": self.оцінка,
                 "cross_season_validation": self.крос_сезон,
