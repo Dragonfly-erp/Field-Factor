@@ -113,3 +113,6 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 /* Досяжний еталон сезону — згорнутий блок у наявній картці «Результат і
    практика». Композиція вкладки не змінюється: це подача даних, не верстка. */
 .е03-reference{border-collapse:collapse;width:100%;margin-top:8px;font-size:11px;font-variant-numeric:tabular-nums}.е03-reference th{text-align:left;font-weight:650;color:#657666;background:#f8faf5;border-block:1px solid #e6ebdf;padding:6px 8px;font-size:10px;white-space:nowrap}.е03-reference td{border-bottom:1px solid #edf0e8;padding:6px 8px;color:#3d5144}.е03-reference tr[data-status="REFERENCE_NOT_ESTABLISHED"] td{color:#8a9687}@media(max-width:760px){.е03-reference{display:block;overflow-x:auto}}
+/* R1: слабке число не виглядає як сильне. Канонічний рядок лишається звичайним,
+   діагностичний приглушений, невстановлений — найтихіший. */
+.е03-ref-head{margin-top:8px}.е03-reference tr.е03-ref-diag td{color:#8a7a52;background:#fcfaf3}.е03-reference tr.е03-ref-none td{color:#9aa095;background:#fafbf8}.е03-reference em{font-style:normal;color:#9a6221;font-size:10px}

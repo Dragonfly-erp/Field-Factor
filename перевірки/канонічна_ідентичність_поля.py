@@ -9,7 +9,9 @@
     4. постійної таблиці `screen02_record → canonical_field_id` не існує;
     5. рушій еталона не читає payload екрана 02 і не вгадує ідентичності;
     6. тип поля є АТРИБУТОМ тієї самої сутності, з повним провенансом;
-    7. коротка форма коду виводиться оголошеним префіксом, а не збігом назв.
+    7. коротка форма коду виводиться оголошеним префіксом, а не збігом назв;
+    8. канонічний тип поля ДОРІВНЮЄ чинному продуктовому типу — нуль
+       розходжень кодів, і партіальний сезон матриці типів не рухає.
 
 Працює БЕЗ приватних даних: ідентичності синтетичні. З `--private-root`
 додатково звіряє реальний реєстр і називає розходження, не підганяючи його.
@@ -191,10 +193,57 @@ def реальний_реєстр(корінь, префікс):
                    "історія врожайності не несе ключа поза реєстром")
 
 
+def один_тип_істини(корінь, префікс, джерело):
+    """8 · канонічний тип = чинний продуктовий тип, нуль розходжень."""
+    print("8 · один тип поля на весь продукт")
+    шлях = pathlib.Path(джерело) if джерело else None
+    if not шлях or not шлях.exists():
+        print("  —    джерело типу недоступне, крок пропущено")
+        return
+    import importlib.util
+    з_врожаями = pathlib.Path(корінь) / "_АІК_база" / "проміжне" / "yields_all.json"
+    if not з_врожаями.exists():
+        print("  —    історії врожайності немає, крок пропущено")
+        return
+    from app.core.фактор_поля import groups as ГР
+    from app.core.фактор_поля import середовище as СР
+    if not СР.задане():
+        СР.задати(дані=з_врожаями.parent, джерело=шлях, вихід=шлях.parent,
+                  господарство="FARM", префікс_поля=префікс)
+    спец = importlib.util.spec_from_file_location(
+        "y0_for_identity", КОРІНЬ / "перевірки" / "y0_factual_data_truth.py")
+    y0 = importlib.util.module_from_spec(спец)
+    спец.loader.exec_module(y0)
+    рядки = []
+    for сирий in json.loads(з_врожаями.read_text(encoding="utf-8")):
+        статус, _ = y0.factual_status(сирий)
+        значення = y0.number(сирий.get("врожайність_ц_га"))
+        if статус == "COMPLETED" and значення is not None:
+            рядки.append({"field": сирий["field_id"], "crop": сирий["культура"],
+                          "season": сирий["рік"], "yield_c_ha": значення})
+    когорта, _ = ГР.когорта(шлях)
+    legacy = dict(zip(когорта["field_id"], когорта["група"].astype(str)))
+    звірка = ТП.перевірити_відтворення(рядки, legacy)
+    твердження(звірка["code_mismatches"] == 0,
+               "нуль розходжень кодів типу проти чинного виробника (%d)"
+               % звірка["code_mismatches"])
+    твердження(звірка["engine_typed_fields"] == звірка["legacy_typed_fields"],
+               "однакова кількість типізованих полів (%d ↔ %d)"
+               % (звірка["engine_typed_fields"], звірка["legacy_typed_fields"]))
+    партіальні = [р for р in рядки if р["season"] > ТП.МЕЖА_УНІВЕРСУМУ]
+    без_партіальних = [р for р in рядки if р["season"] <= ТП.МЕЖА_УНІВЕРСУМУ]
+    а = {f: t.code for f, t in ТП.поточні(рядки).items()}
+    б = {f: t.code for f, t in ТП.поточні(без_партіальних).items()}
+    твердження(а == б,
+               "партіальний сезон (%d рядків) матриці типів не рухає"
+               % len(партіальні))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--private-root")
     parser.add_argument("--field-prefix", default="")
+    parser.add_argument("--source", help="xlsx чинного виробника типу поля")
     args = parser.parse_args(argv)
     print("СТОРОЖА · одна ідентичність поля")
     поля = один_ключ()
@@ -204,6 +253,7 @@ def main(argv=None):
     тип_як_атрибут()
     if args.private_root:
         реальний_реєстр(args.private_root, args.field_prefix)
+        один_тип_істини(args.private_root, args.field_prefix, args.source)
     print()
     if ПРОВАЛИ:
         print("ПРОВАЛ · %d тверджень" % len(ПРОВАЛИ))

@@ -142,13 +142,25 @@ def _ознаки_полів(поля, soil_field, soil_zones, рельєф, з�
         if зона.get("джерело_протоколу"):
             методи[ключ] = зона["джерело_протоколу"]
     for ключ, мета in ознаки.items():
-        мета["ph_sampled_at"] = дати.get(ключ)
+        дата = дати.get(ключ)
+        мета["ph_sampled_at"] = дата
         мета["ph_method"] = методи.get(ключ)
         # Глибина проби в джерелі не оголошена. «Не оголошено» — це стан, а
         # не «0–20 см за звичкою».
-        мета["ph_depth"] = "NOT_DECLARED" if дати.get(ключ) else None
+        мета["ph_depth"] = "NOT_DECLARED" if дата else None
         мета["ph_temporal_validity"] = ("SAMPLED_AT_DECLARED_DATE"
-                                        if дати.get(ключ) else "UNKNOWN")
+                                        if дата else "UNKNOWN")
+        # R1. Рік виміру НАБУТОГО СТАНУ. Саме він вирішує, для якого
+        # цільового сезону хімія взагалі придатна. Немає дати — немає
+        # придатності: невідоме не стає безпечним.
+        мета["state_as_of_year"] = int(str(дата)[:4]) if дата else None
+        мета["state_measured_at"] = дата
+        # Гранулометрія і ЄКО приходять тим самим протоколом, але належать
+        # класу СТІЙКОЇ СТРУКТУРИ: вони описують поле, а не його сезонний
+        # стан. Провенанс цього припущення лишається видимим.
+        мета["structural_provenance"] = (
+            "persistent field property read from a dated laboratory protocol"
+            if дата else None)
     for ключ, значення in (рельєф or {}).items():
         if ключ not in ознаки or not isinstance(значення, dict):
             continue

@@ -1,4 +1,4 @@
-# Y4 canonical attainable reference — 03-A implementation
+# Y4 canonical attainable reference — 03-A implementation (R1)
 
 Status: **IMPLEMENTATION / INITIAL PROFILE / NOT YET CALIBRATED / NO MONEY /
 NO CAUSE / NO RAW PRIVATE DATA**.
@@ -28,6 +28,35 @@ settlement names, coordinates, raw yields, lab rows or private paths. Fields
 named in acceptance cases carry a **masked registry position**, not a code; the
 mapping between position and code lives only in the private data.
 
+## R1 hardening
+
+R1 repaired five places where R0 produced a precise number from weak,
+season-incompatible or temporally invalid evidence:
+
+- **support is no longer louder than evidence** — `raw_peer_count`,
+  `weight_effective_count`, `similarity_evidence_mass` and
+  `evidence_adjusted_effective_support` are four different quantities, and the
+  last one is what qualifies a canonical reference. A peer with no comparable
+  feature contributes exactly zero evidence;
+- **no canonical reference leaves the target season silently** — raw
+  same-crop pooling across years is gone; cross-season evidence enters only
+  through an explicit `SEASON_NORMALISED_ANALOGUE` conditioning;
+- **acquired soil state is temporally enforced** — pH/P/K/Mg/S participate
+  only when measured strictly before the target season; the measurement is
+  kept as later context with provenance, never deleted;
+- **a profile that is not accepted emits no canonical truth** — acceptance is
+  a second axis beside the lifecycle status, and it requires season-blocked
+  (leave-one-season-out) validation;
+- **the observed result challenges the reference** — an actual above the
+  declared stability band marks `REFERENCE_CHALLENGED_BY_OBSERVED_RESULT`,
+  lowers confidence and blocks money eligibility, without changing the
+  reference value.
+
+Three use states replace one: `REFERENCE_ESTABLISHED`,
+`REFERENCE_DIAGNOSTIC_ONLY`, `REFERENCE_NOT_ESTABLISHED`; and
+`reference_money_eligible` is a separate eight-condition gate. Coverage fell
+on purpose: fewer defensible references beat many weak ones.
+
 ## What the engine does not do
 
 No historical causal money, no cause attribution, no future action response, no
@@ -56,5 +85,6 @@ Behavioural guards (synthetic identities only):
 
 ```
 runtime/python.exe -X utf8 перевірки/test_еталон_03a.py
-runtime/python.exe -X utf8 перевірки/канонічна_ідентичність_поля.py
+runtime/python.exe -X utf8 перевірки/канонічна_ідентичність_поля.py \
+    --private-root <work root> --field-prefix <prefix> --source <registry xlsx>
 ```
