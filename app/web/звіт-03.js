@@ -153,6 +153,20 @@ window.Фактор03 = (() => {
     if(coords.length<3)return `<span>Контур не передано</span>`;
     return `<svg viewBox="0 0 100 100" role="img" aria-label="Контур поля"><polygon points="${coords.map(q=>`${num(Number(q[0])*96+2,2).replace(',','.')},${num(Number(q[1])*96+2,2).replace(',','.')}`).join(' ')}" fill="#dbe8d1" stroke="#648448" stroke-width="1.3"/></svg>`;
   }
+  function soilFactsMarkup(p) {
+    const soil=p?.ґрунт_факти||{};
+    const facts=Array.isArray(soil.показники)?soil.показники:[];
+    if(!soil.є_лабораторні) {
+      return `<section class="е03-soil-facts empty" data-screen03-soil-facts="missing"><div><h4>Фактичний ґрунтовий зріз</h4><p>Лабораторний протокол не передано</p></div><small>Модельовані або непередані дані не показуємо як вимір.</small></section>`;
+    }
+    const value=f=>{
+      const low=num(f.мін,2), high=num(f.макс,2), unit=f.одиниця?` ${esc(f.одиниця)}`:'';
+      return Number(f.мін)===Number(f.макс)?`${low}${unit}`:`${low}–${high}${unit}`;
+    };
+    const dates=(soil.дати_відбору||[]).join(' · ');
+    const textures=(soil.текстури||[]).join(' · ');
+    return `<section class="е03-soil-facts" data-screen03-soil-facts="measured"><div class="е03-soil-facts-head"><div><h4>Фактичний ґрунтовий зріз</h4><p>Лабораторні виміри за зонами: ${num(soil.зон_з_вимірами)} з ${num(soil.зон_усього)} зон</p></div>${tag('Виміряно')}</div><div class="е03-soil-fact-grid">${facts.map(f=>`<div><span>${esc(f.назва)}</span><strong>${value(f)}</strong><small>діапазон ${num(f.зон)} зон</small></div>`).join('')}</div><details class="е03-soil-facts-details"><summary>Деталі вимірювання</summary>${dates?`<p><b>Дата відбору:</b> ${esc(dates)}</p>`:'<p><b>Дата відбору:</b> не передано</p>'}${textures?`<p><b>Текстура:</b> ${esc(textures)}</p>`:'<p><b>Текстура:</b> не передано</p>'}<p>${esc(soil.обмеження||'')}</p></details></section>`;
+  }
   function combined(f,p,focus='all') {
     const nature=(p.осі||[]).filter(x=>['water','physics','relief','acidity','limiting_elements','organic_matter'].includes(x.ключ));
     const practice=(p.осі||[]).filter(x=>['rotation','nutrition','protection','tillage','sowing'].includes(x.ключ));
@@ -169,7 +183,7 @@ window.Фактор03 = (() => {
       ${mini('Тип ґрунту',passport.тип_назва||'—',passport.тип_джерело||'Джерело не передано')}
       ${mini('Зональні дані',(p.джерела||[]).find(x=>x.ключ==='зони')?.покриття||'—','Поточний стан')}
       ${mini('Виміряні сигнали',`${num(p.покриття?.виміряно)} / ${num(p.покриття?.з)}`,'решта — модель або немає')}
-      </div></div></div><div class="е03-outline">${outline(p)}<div><strong>${num(f.га,1)} га · ${esc(f.масив||'')}</strong><p>Контур поля. Ґрунтова проба описує дату відбору, не всі минулі сезони. Однорідність зон — окрема нейтральна характеристика, не вісь «краще / гірше».</p></div></div></section>
+      </div></div>${soilFactsMarkup(p)}</div><div class="е03-outline">${outline(p)}<div><strong>${num(f.га,1)} га · ${esc(f.масив||'')}</strong><p>Контур поля. Ґрунтова проба описує дату відбору, не всі минулі сезони. Однорідність зон — окрема нейтральна характеристика, не вісь «краще / гірше».</p></div></div></section>
       <section class="е03-combined-card practice-card"><div class="е03-subhead"><h3>Результат і практика</h3>${tag(`${hist.length} сезонів`)}</div><div class="е03-performance compact">${mini('Індекс урожайності',num(f.індекс,2),'та сама культура × рік')}${mini('Мінливість',`${num(f.стабільність,1)}%`,'історичний ряд')}</div><div class="е03-combined-top"><div><h4>Профіль практики</h4><div class="е03-chart">${radar(practice,'Профіль практики')}</div></div><div><h4>Чим практика різниться</h4><div class="е03-practice-list">${signals}</div></div></div><div class="е03-history-compact"><h4>Усі сезони поля в історії</h4><div class="е03-history">${bars||'<p>Завершених сезонів для порівняння немає.</p>'}</div></div></section></div>
       <p class="е03-chart-note">Радар показує ранг наявної оцінки серед полів господарства: далі від центру — сприятливіша відносна позиція, не агрономічна норма й не доведений вплив на гроші. Практика оцінена за правилами; окремі причинні гривні тут не показуємо. Неповний 2026 не входить у історичний індекс. 2024 залишається в урожаї, але його ненадійні витрати не використовуємо для висновку про окупність.</p>
       <details class="е03-source"><summary>Походження і межі порівняння</summary><p>${esc(sources||'Джерела не передані')}. Ранг кожної осі обчислено лише серед полів цього господарства, де є відповідна оцінка; вибірка залежить від осі. Погода й рельєф можуть бути модельними, ґрунтова проба — виміром, практика — оцінкою за правилом. Жодна з них сама не доводить причину різниці врожаїв.</p></details>`;
