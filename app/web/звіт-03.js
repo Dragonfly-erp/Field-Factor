@@ -51,6 +51,14 @@ window.Фактор03 = (() => {
   const mini = (title, value, foot='', cls='') => `<div class="е03-fact ${cls}"><span>${esc(title)}</span><strong>${esc(value)}</strong><small>${esc(foot)}</small></div>`;
   const coverage = f => f?.доступність_03 || {};
   const allFields = () => source?.поля || [];
+  // The map uses the visible field number; Screen 03 keeps the producer's
+  // canonical row id.  Resolve either existing representation, then keep
+  // the canonical id in state for all profile lookups.
+  const resolveProductFieldId = (fields, input) => {
+    const match = input != null && fields.find(x =>
+      String(x.id) === String(input) || String(x.н) === String(input));
+    return match ? match.id : null;
+  };
   // Вхід детального пілота затвердив Owner: історія врожайності,
   // лабораторний ґрунт плюс хоча б один документований операційний запис.
   // Це не «повний журнал».
@@ -522,8 +530,12 @@ window.Фактор03 = (() => {
   function render(d) {
     source=d;
     const fieldInUrl=new URLSearchParams(location.search).get('поле');
-    if(fieldInUrl && fieldInUrl!==state.field && allFields().some(x=>x.id===fieldInUrl)) {
-      state.field=fieldInUrl; state.tab='nature'; state.handoff=false;
+    // Query parameters are strings while the current data producer may use
+    // numeric field ids.  Resolve through the product's existing id before
+    // comparing so map → dossier opens the exact selected field.
+    const urlFieldId=resolveProductFieldId(allFields(), fieldInUrl);
+    if(urlFieldId !== null && urlFieldId!==state.field) {
+      state.field=urlFieldId; state.tab='nature'; state.handoff=false;
     }
     if(!allFields().some(x=>x.id===state.field))state.field=(pilotFields().slice().sort((a,b)=>(b.з_оцінкою||0)-(a.з_оцінкою||0))[0]||allFields()[0])?.id||null;
     const visible=sortedFields();
