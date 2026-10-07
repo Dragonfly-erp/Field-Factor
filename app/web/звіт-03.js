@@ -182,6 +182,27 @@ window.Фактор03 = (() => {
     }
     return `<section class="е03-soil-facts" data-screen03-soil-facts="measured">${head}<div class="е03-soil-fact-grid">${facts.map(f=>`<div><span>${esc(f.назва)}</span><strong>${value(f)}</strong><small>діапазон ${num(f.зон)} зон</small></div>`).join('')}</div>${details}</section>`;
   }
+  // Досяжний еталон сезону. МІНІМАЛЬНА нейтральна подача: згорнутий блок у
+  // наявній картці «Результат і практика». Композиція вкладки не змінюється —
+  // це шов даних, а не нова верстка. Числа беруться ТІЛЬКИ з рушія еталона
+  // (`app/core/еталон`); другого розрахунку у фронтенді немає.
+  function referenceMarkup(f) {
+    const src=f?.еталон;
+    if(!src)return '';
+    const rows=Array.isArray(src.seasons)?src.seasons:[];
+    if(!rows.length)return '';
+    const word=s=>s==='ESTABLISHED'?'еталон встановлено':'еталон не встановлено';
+    const t=v=>numeric(v)?num(v,2):'—';
+    const signed=v=>numeric(v)?`${Number(v)>0?'+':''}${num(v,2)}`:'—';
+    const body=rows.map(r=>`<tr data-season="${esc(r.season)}" data-status="${esc(r.reference_status)}"><td>${esc(r.season)}</td><td>${esc(r.crop)}</td><td>${t(r.actual_t_ha)}</td><td>${t(r.reference_t_ha)}</td><td>${signed(r.signed_deviation_t_ha)}</td><td>${t(r.shortfall_t_ha)}</td><td>${t(r.outperformance_t_ha)}</td><td>${esc(word(r.reference_status))}</td><td>${esc(r.support_confidence||'—')}</td></tr>`).join('');
+    const ver=rows.find(r=>r.reference_method_version)||{};
+    const multi=src.multi_season||{};
+    return `<details class="е03-source" data-screen03-reference="present"><summary>Досяжний еталон сезону · факт і знакове відхилення</summary>
+      <table class="е03-reference"><thead><tr><th>Сезон</th><th>Культура</th><th>Факт т/га</th><th>Еталон т/га</th><th>± т/га</th><th>Недобір т/га</th><th>Перевищення т/га</th><th>Статус</th><th>Опора</th></tr></thead><tbody>${body}</tbody></table>
+      <p>Еталон — реалістичний модельований верх для цього поля, цієї культури й ФАКТИЧНИХ умов саме цього завершеного сезону. Цільове поле повністю виключене з власного порівняння. Це не прогноз і не гроші: грошей цей блок не рахує.</p>
+      <p><b>Багаторічно:</b> ${numeric(multi.shortfall_frequency)?`недобір у ${num(multi.shortfall_frequency*100,0)}% встановлених сезонів`:'описових атрибутів ще немає'}${multi.direction?` · ${esc(multi.direction)}`:''}. Єдиного числа «багаторічний резерв» тут немає навмисно: первинні сезонні записи.</p>
+      <p><small>Профіль ${esc(ver.reference_profile_id||'—')} · версія ${esc(ver.reference_profile_version||'—')} · ${esc(ver.profile_status||'—')} · метод ${esc(ver.reference_method_version||'—')}</small></p></details>`;
+  }
   function combined(f,p,focus='all') {
     const nature=(p.осі||[]).filter(x=>['water','physics','relief','acidity','limiting_elements','organic_matter'].includes(x.ключ));
     const practice=(p.осі||[]).filter(x=>['rotation','nutrition','protection','tillage','sowing'].includes(x.ключ));
@@ -199,7 +220,7 @@ window.Фактор03 = (() => {
       ${mini('Зональні дані',(p.джерела||[]).find(x=>x.ключ==='зони')?.покриття||'—','Поточний стан')}
       ${mini('Виміряні сигнали',`${num(p.покриття?.виміряно)} / ${num(p.покриття?.з)}`,'решта — модель або немає')}
       </div></div>${soilFactsMarkup(p)}</div><div class="е03-outline">${outline(p)}<div><strong>${num(f.га,1)} га · ${esc(f.масив||'')}</strong><p>Контур поля. Ґрунтова проба описує дату відбору, не всі минулі сезони. Однорідність зон — окрема нейтральна характеристика, не вісь «краще / гірше».</p></div></div></section>
-      <section class="е03-combined-card practice-card"><div class="е03-subhead"><h3>Результат і практика</h3>${tag(`${hist.length} сезонів`)}</div><div class="е03-performance compact">${mini('Індекс урожайності',num(f.індекс,2),'та сама культура × рік')}${mini('Мінливість',`${num(f.стабільність,1)}%`,'історичний ряд')}</div><div class="е03-combined-top"><div><h4>Профіль практики</h4><div class="е03-chart">${radar(practice,'Профіль практики')}</div></div><div><h4>Чим практика різниться</h4><div class="е03-practice-list">${signals}</div></div></div><div class="е03-history-compact"><h4>Усі сезони поля в історії</h4><div class="е03-history">${bars||'<p>Завершених сезонів для порівняння немає.</p>'}</div></div></section></div>
+      <section class="е03-combined-card practice-card"><div class="е03-subhead"><h3>Результат і практика</h3>${tag(`${hist.length} сезонів`)}</div><div class="е03-performance compact">${mini('Індекс урожайності',num(f.індекс,2),'та сама культура × рік')}${mini('Мінливість',`${num(f.стабільність,1)}%`,'історичний ряд')}</div><div class="е03-combined-top"><div><h4>Профіль практики</h4><div class="е03-chart">${radar(practice,'Профіль практики')}</div></div><div><h4>Чим практика різниться</h4><div class="е03-practice-list">${signals}</div></div></div><div class="е03-history-compact"><h4>Усі сезони поля в історії</h4><div class="е03-history">${bars||'<p>Завершених сезонів для порівняння немає.</p>'}</div></div>${referenceMarkup(f)}</section></div>
       <p class="е03-chart-note">Радар показує ранг наявної оцінки серед полів господарства: далі від центру — сприятливіша відносна позиція, не агрономічна норма й не доведений вплив на гроші. Практика оцінена за правилами; окремі причинні гривні тут не показуємо. Неповний 2026 не входить у історичний індекс. 2024 залишається в урожаї, але його ненадійні витрати не використовуємо для висновку про окупність.</p>
       <details class="е03-source"><summary>Походження і межі порівняння</summary><p>${esc(sources||'Джерела не передані')}. Ранг кожної осі обчислено лише серед полів цього господарства, де є відповідна оцінка; вибірка залежить від осі. Погода й рельєф можуть бути модельними, ґрунтова проба — виміром, практика — оцінкою за правилом. Жодна з них сама не доводить причину різниці врожаїв.</p></details>`;
   }

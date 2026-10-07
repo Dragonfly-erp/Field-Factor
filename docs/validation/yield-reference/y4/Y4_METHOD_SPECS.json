@@ -1,0 +1,151 @@
+{
+  "schema": "fieldfactor.y4-attainable-reference-run/v1",
+  "reference_class": "REALISTIC_MODELED_UPPER",
+  "canonical_question": "який урожай був реалістично досяжним для цього поля, для цієї культури, за фактичних умов цього завершеного сезону",
+  "grain": "FIELD × CROP × COMPLETED SEASON",
+  "primary_engine": "LOCAL PEER FRONTIER",
+  "fallback_cascade": [
+    "PEER_HIGH_SIMILARITY_TYPE_CROP_SEASON",
+    "SIMILARITY_RELAXED",
+    "INTERNAL_PEER_POPULATION_WIDENED",
+    "OTHER_FIELD_TYPE_PENALISED",
+    "BROADER_SAME_CROP_OR_OWN_TRAJECTORY",
+    "REFERENCE_NOT_ESTABLISHED"
+  ],
+  "direct_similarity_path": "DIRECT_SIMILARITY_REFERENCE",
+  "upper_estimators": [
+    "similarity_weighted_quantile",
+    "similarity_weighted_upper_mass_mean"
+  ],
+  "raw_maximum_estimator_available": false,
+  "field_type": {
+    "matrix": "СВ · ВН · НН · СН",
+    "minimum_history_years": 3,
+    "target_safe_rule": "TYPE(F, Y) MUST NOT use yield(F, Y)",
+    "method_version": "field-type/target-safe/1.0.0"
+  },
+  "similarity": {
+    "method_version": "similarity/continuous/1.0.0",
+    "representation": "continuous distance in [0,1] with visible provenance",
+    "match_no_match_only": false,
+    "layer_hierarchy": [
+      "structural_persistent",
+      "slow_field_state",
+      "rotation_history",
+      "acquired_p_k_mg_s",
+      "management_history"
+    ],
+    "texture_treated_as_composition": true,
+    "aspect_is_circular": true,
+    "rotation_is_soft_similarity": true,
+    "p_k_mg_s_may_dominate_peer_selection": false,
+    "management_is_narrowing_layer_only": true,
+    "missing_feature_behaviour": "reduces similarity support / confidence; never removes a factual field",
+    "weights_are_owner_constants": false,
+    "weight_presets": [
+      "structural_dominant_A",
+      "structural_dominant_rotation_B"
+    ]
+  },
+  "calibration": {
+    "grain": "FARM × CROP",
+    "lifecycle": [
+      "INITIAL_NOT_YET_CALIBRATED",
+      "CALIBRATED"
+    ],
+    "candidate_grid": {
+      "набір_ваг": [
+        "structural_dominant_A",
+        "structural_dominant_rotation_B"
+      ],
+      "estimator": [
+        "similarity_weighted_quantile",
+        "similarity_weighted_upper_mass_mean"
+      ],
+      "рівень_верху": [
+        0.75,
+        0.8,
+        0.85,
+        0.9
+      ],
+      "смуга": [
+        0.3,
+        0.45
+      ],
+      "мін_опора": [
+        3.0,
+        5.0
+      ],
+      "власна_сила": [
+        0.0,
+        0.3
+      ],
+      "штраф_іншого_типу": [
+        0.15,
+        0.3
+      ]
+    },
+    "admissibility_bounds": {
+      "min_coverage": 0.5,
+      "min_established_targets": 5,
+      "upper_coverage_band": [
+        0.7,
+        0.99
+      ],
+      "max_overreach_rate": 0.4,
+      "min_mean_effective_support": 2.0
+    },
+    "ranking_keys": [
+      "upper_coverage_band_penalty",
+      "parameter_sensitivity",
+      "complexity",
+      "mean_effective_support",
+      "fallback_depth_mean",
+      "overreach_rate",
+      "season_instability",
+      "coverage"
+    ],
+    "tie_break_order": [
+      "upper_coverage_band_penalty",
+      "parameter_sensitivity",
+      "complexity",
+      "mean_effective_support",
+      "fallback_depth_mean",
+      "overreach_rate",
+      "season_instability",
+      "coverage"
+    ],
+    "objective_maximises_yield_gap": false,
+    "objective_uses_prediction_mae_alone": false,
+    "owner_constant_weights_introduced": false
+  },
+  "signed_output": {
+    "signed_deviation_t_ha": "actual_t_ha - reference_t_ha",
+    "shortfall_t_ha": "max(reference_t_ha - actual_t_ha, 0)",
+    "outperformance_t_ha": "max(actual_t_ha - reference_t_ha, 0)",
+    "sign_clipped": false
+  },
+  "map_ready_metrics": [
+    "actual_yield",
+    "attainable_reference",
+    "signed_deviation",
+    "shortfall",
+    "outperformance"
+  ],
+  "not_started": [
+    "historical causal money",
+    "cause attribution",
+    "UNATTRIBUTED ledger integration",
+    "PREPLANNING_GROSS",
+    "future ΔY actions",
+    "price settings",
+    "Money & Decisions redesign",
+    "P/K/Mg/S response models",
+    "Screen 06",
+    "farm-level factor analysis",
+    "Conclusions",
+    "Planning",
+    "Zoning",
+    "prescription"
+  ]
+}
