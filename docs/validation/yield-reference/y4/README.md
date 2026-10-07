@@ -1,4 +1,4 @@
-# Y4 canonical attainable reference — 03-A implementation (R2)
+# Y4 canonical attainable reference — 03-A implementation (R3)
 
 Status: **IMPLEMENTATION / INITIAL PROFILE / NOT YET CALIBRATED / NO MONEY /
 NO CAUSE / NO RAW PRIVATE DATA**.
@@ -80,6 +80,70 @@ the scale the next step turns into currency.
   against the target actual — and an unvalidated route is never money-ready;
 - money readiness now requires `support_confidence` in {MEDIUM, HIGH} and
   keeps route identity.
+
+## R3 q-uncertainty propagation and robust shortfall
+
+The last arbitrary crop-level gate on the SPREAD of `q` is gone, and nothing
+global replaced it. `max_selected_q_iqr` is `None`,
+`q_spread_is_acceptance_authority` is `false`, and
+`final_q_must_lie_within_fold_range` is `false`. The mixed-`q` nested
+validation survives as a diagnostic and states so:
+`season_blocked.is_acceptance_authority = false`.
+
+Acceptance is now a **non-empty supported `q` set**. Every level of the grid is
+validated on its own by the already-accepted R2 method — nested season-blocked
+folds with `q` held fixed, pooled out-of-fold Wilson quantile calibration,
+evidence support, overreach rate, zero raw cross-season canonical rows. Each
+unsupported level carries a named reason.
+
+```
+Q_WELL_IDENTIFIED     at most 2 supported levels
+Q_WEAKLY_IDENTIFIED   3 or more supported levels
+Q_NOT_IDENTIFIED      empty set, no canonical reference for the crop
+```
+
+Set width decides nothing: `width_decides_money = false`,
+`spread_threshold_used = null`. The central level is picked from the supported
+set alone, by out-of-fold quantile calibration error, then evidence support,
+then fallback depth, then the `q` value — never by reference size, gap size or
+money (`chosen_for_bigger_reference_or_money = false`).
+
+The uncertainty is then **propagated**: every reference is recomputed under
+every supported level, giving `REFERENCE_SCALE_UNCERTAINTY` with
+`reference_q_min/max_t_ha`. It combines with the R1 stability band into
+`SUPPORTED_REFERENCE_BAND`, aggregated as the **maximum of named components**
+(never a quadrature) and decomposable through `components_c_ha`. Neither is a
+confidence interval and both say so.
+
+Money is gated on `ROBUST_SHORTFALL_ESTABLISHED`: the supported lower bound
+must lie above the actual yield **and** a reference must exist under every
+supported profile. A non-robust shortfall stays visible as physics with
+`SHORTFALL_NOT_ROBUST` and the money reason
+`SHORTFALL_NOT_ROBUST_TO_REFERENCE_UNCERTAINTY`. Rows with no central
+shortfall are not given that reason — an outperformance is not a refusal.
+
+Extreme gaps are never capped and never discarded for being large. They raise
+`EXTREME_GAP_REVIEW_REQUIRED` and must pass an automated source-integrity
+check (row exists, field in registry, crop and season consistent, units valid,
+yield positive, `Y0` says the season is completed) before money. No corrected
+yield is ever invented: `corrected_yield_invented = false`.
+
+Measured on the farm: 569 completed targets, 289 canonical, 251 diagnostic
+only, 29 not established; 205 physical shortfalls, 52 robust, 31 money-ready
+after all gates. Robustness alone removed 153 rows from money, 35 of them with
+no other reason. All four accepted crops are `Q_WEAKLY_IDENTIFIED` — the data
+genuinely does not pin the level down, which is why the fact is propagated
+rather than thresholded.
+
+For audit only, both discarded thresholds are reproduced in
+`old_q_spread_rules_audit`. They give the identical answer (3 crops, 200
+canonical, 14 money-ready), so the choice between them was never the binding
+question. R3 admits one further crop that the old rule rejected on a spread of
+0.125 although all five grid levels pass on their own — and that crop supplies
+17 of the 31 money-ready rows.
+
+Cross-season tolerances from R2 are unchanged: 10 overlaps, median ≤ 0.15,
+P90 ≤ 0.35, |median bias| ≤ 0.10.
 
 ## What the engine does not do
 

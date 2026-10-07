@@ -48,7 +48,7 @@ from app.core.еталон import рушій as Р  # noqa: E402
 from app.core.еталон import схожість as СХ  # noqa: E402
 from app.core.еталон import тип_поля as ТП  # noqa: E402
 
-СХЕМА = "fieldfactor.y4-attainable-reference-run/v1.2-r2"
+СХЕМА = "fieldfactor.y4-attainable-reference-run/v1.3-r3"
 АРТЕФАКТ_ІМʼЯ = "еталон_03a.json"
 
 
@@ -190,6 +190,17 @@ def _коротко(з, номери, культури, поля):
                         else "SAME_SEASON"),
         "origin": з["origin"],
         "upper_level_q": з["upper_level_q"],
+        "supported_q_values": (з["reference_scale_uncertainty"] or {}).get(
+            "supported_q_values"),
+        "reference_q_min_t_ha": з["reference_q_min_t_ha"],
+        "reference_q_max_t_ha": з["reference_q_max_t_ha"],
+        "supported_reference_lower_bound_t_ha":
+            з["supported_reference_lower_bound_t_ha"],
+        "physical_shortfall_low_t_ha": з["physical_shortfall_low_t_ha"],
+        "physical_shortfall_high_t_ha": з["physical_shortfall_high_t_ha"],
+        "robust_shortfall_state": з["robust_shortfall_state"],
+        "shortfall_money_ready": з["shortfall_money_ready"],
+        "extreme_gap_data_check": з["extreme_gap_data_check"],
         "shortfall_share_of_reference": з["shortfall_share_of_reference"],
         "extreme_gap": з["extreme_gap"],
         "target_season_compatible": з["target_season_compatible"],
@@ -225,8 +236,8 @@ def екстремуми(записи, номери, культури, поля,
     канон = [з for з in записи if з["reference_status"] == В.ВСТАНОВЛЕНО]
     недобори = [з for з in канон if (з["shortfall_t_ha"] or 0) > 0]
     за_недобором = sorted(недобори, key=lambda з: -з["shortfall_t_ha"])
-    готові = [з for з in за_недобором if з["reference_money_eligible"]]
-    не_готові = [з for з in за_недобором if not з["reference_money_eligible"]]
+    готові = [з for з in за_недобором if з["shortfall_money_ready"]]
+    не_готові = [з for з in за_недобором if not з["shortfall_money_ready"]]
     перевищення = sorted(
         (з for з in канон if (з["outperformance_t_ha"] or 0) > 0),
         key=lambda з: -з["outperformance_t_ha"])
@@ -366,6 +377,106 @@ def чутливість(контекст, профілі, цілі_культу
 НЕСТАБІЛЬНИЙ_МАСШТАБ = "FRONTIER_SCALE_NOT_STABLE_FOR_MONEY"
 
 
+def аудит_старих_правил(профілі, порядок, діагностика):
+    """§14 · що дали б СКАСОВАНІ пороги на розкид `q`. Лише аудит.
+
+    У канонічному прийнятті жодного з цих правил більше немає; вони
+    відтворюються з тих самих діагностичних чисел, щоб було видно, що
+    результат R3 від вибору між ними не залежить.
+    """
+    def сезонне_(профіль):
+        return ((профіль.рекомендація or {}).get("season_blocked") or {})
+
+    def старий_вердикт(профіль, межа_iqr):
+        """Увесь скасований вердикт R2, а не одна його умова.
+
+        Моделювати лише порог на IQR означало б приписати старому правилу
+        рядки, які воно відкинуло б раніше — на числі згортків або на
+        калібруванні. Тому відтворюються всі чотири умови в тому ж порядку.
+        """
+        с = сезонне_(профіль)
+        if not с:
+            return "NO_SEASON_BLOCKED_VALIDATION"
+        if (с.get("credible_folds") or 0) < ПФ.СЕЗОННИЙ_ДОПУСК[
+                "min_credible_folds"]:
+            return ПФ.МАЛО_СЕЗОНІВ
+        кал = с.get("pooled_out_of_fold_calibration")
+        if not кал or not кал.get("discriminating"):
+            return ПФ.КАЛІБРУВАННЯ_НЕ_РОЗРІЗНЯЄ
+        if not кал.get("compatible"):
+            return ПФ.КАЛІБРУВАННЯ_НЕ_ТРИМАЄ
+        iqr = с.get("selected_q_iqr")
+        if iqr is None or iqr > межа_iqr + 1e-9:
+            return ПФ.НЕСТАБІЛЬНИЙ_Q
+        межі = с.get("selected_q_range")
+        фінальний = профіль.параметри.рівень_верху
+        if (межі and фінальний is not None
+                and not (межі[0] - 1e-9 <= фінальний <= межі[1] + 1e-9)):
+            return ПФ.НЕСТАБІЛЬНИЙ_Q
+        return ПФ.ПРИЙНЯТИЙ
+
+    вихід = {}
+    for культура, профіль in sorted(профілі.items(),
+                                   key=lambda п: порядок.index(п[0])):
+        один = старий_вердикт(профіль, ПФ.КРОК_Q)
+        два = старий_вердикт(профіль, 2 * ПФ.КРОК_Q)
+        вихід["культура №%d" % (порядок.index(культура) + 1)] = {
+            "fold_selected_q": сезонне_(профіль).get("selected_q_by_fold"),
+            "selected_q_iqr": сезонне_(профіль).get("selected_q_iqr"),
+            "selected_q_spread": сезонне_(профіль).get("selected_q_spread"),
+            "credible_folds": сезонне_(профіль).get("credible_folds"),
+            "old_verdict_iqr_1_step": один,
+            "old_verdict_iqr_2_steps": два,
+            "would_pass_old_iqr_1_step": один == ПФ.ПРИЙНЯТИЙ,
+            "would_pass_old_iqr_2_steps": два == ПФ.ПРИЙНЯТИЙ,
+            "r3_accepted": профіль.канонічний_дозволено,
+            "r3_supported_q": профіль.підтримані_q,
+            "r3_q_identification_state": профіль.стан_ідентифікації_q,
+            # Що цей профіль дає числом — щоб видно було ЦІНУ кожного правила.
+            "canonical_rows": діагностика[культура][
+                "canonical_reference_established"],
+            "robust_shortfall_rows": діагностика[культура][
+                "robust_shortfall_rows"],
+            "shortfall_money_ready_rows": діагностика[культура][
+                "shortfall_money_ready_rows"],
+        }
+
+    def підсумок(ключ):
+        прийняті = [в for в in вихід.values() if в[ключ]]
+        return {
+            "accepted_crops": len(прийняті),
+            "canonical_rows": sum(в["canonical_rows"] for в in прийняті),
+            "robust_shortfall_rows": sum(в["robust_shortfall_rows"]
+                                         for в in прийняті),
+            "shortfall_money_ready_rows": sum(
+                в["shortfall_money_ready_rows"] for в in прийняті),
+        }
+
+    # Рядки беруться з ЦЕНТРАЛЬНОГО `q` R3 — інакше порівнювалися б два різні
+    # методи водночас. Порівнюється саме те, що відрізняє правила: ЯКІ
+    # культури вони впускають.
+    зведення = {
+        "old_rule_iqr_le_1_step": підсумок("would_pass_old_iqr_1_step"),
+        "old_rule_iqr_le_2_steps": підсумок("would_pass_old_iqr_2_steps"),
+        "r3_supported_q_set_non_empty": підсумок("r3_accepted"),
+    }
+    розбіжність = {
+        "accepted_by_old_rules_but_q_not_identified": sorted(
+            к for к, в in вихід.items()
+            if в["would_pass_old_iqr_2_steps"] and not в["r3_accepted"]),
+        "rejected_by_old_rules_but_q_supported": sorted(
+            к for к, в in вихід.items()
+            if в["r3_accepted"] and not в["would_pass_old_iqr_2_steps"]),
+    }
+    return {"note": "audit only; no q-spread threshold participates in R3 "
+                    "acceptance",
+            "rows_basis": "all three columns use the R3 central q; only the "
+                          "crop admission rule differs",
+            "totals": зведення,
+            "disagreement": розбіжність,
+            "per_crop": вихід}
+
+
 # ── прогін ─────────────────────────────────────────────────────────────────
 ШВИДКА_СІТКА = (
     ("набір_ваг", ("structural_dominant_A",)),
@@ -418,9 +529,25 @@ def _підсумки(записи, артефакт):
         # в гривні. Саме друге і є відповіддю на питання R2.
         "physical_shortfall_rows": sum(
             1 for з in канон if (з["shortfall_t_ha"] or 0) > 0),
-        "money_ready_shortfall_rows": sum(
-            1 for з in канон if (з["shortfall_t_ha"] or 0) > 0
-            and з["reference_money_eligible"]),
+        "robust_shortfall_rows": sum(
+            1 for з in канон if з["robust_shortfall_established"]),
+        "shortfall_money_ready_rows": sum(
+            1 for з in записи if з["shortfall_money_ready"]),
+        "lost_to_non_robust_shortfall": sum(
+            1 for з in записи
+            if В.ГРОШІ_НЕ_РОБАСТНО in з["money_ineligible_reasons"]),
+        "lost_only_to_non_robust_shortfall": sum(
+            1 for з in записи
+            if з["money_ineligible_reasons"] == [В.ГРОШІ_НЕ_РОБАСТНО]),
+        "lost_to_extreme_gap_review": sum(
+            1 for з in записи
+            if В.ГРОШІ_ЕКСТРЕМУМ in з["money_ineligible_reasons"]),
+        "lost_only_to_extreme_gap_review": sum(
+            1 for з in записи
+            if з["money_ineligible_reasons"] == [В.ГРОШІ_ЕКСТРЕМУМ]),
+        "extreme_gap_data_check_failed": sum(
+            1 for з in канон
+            if з["extreme_gap_data_check"] == В.ЕКСТРЕМУМ_НЕ_ВСТАНОВЛЕНО),
         "same_season_money_eligible": sum(
             1 for з in канон if з["reference_money_eligible"]
             and з["fallback_step"] in Р.КРОКИ_ЦІЛЬОВОГО_СЕЗОНУ),
@@ -489,6 +616,19 @@ def _негативні(записи, профілі):
                      and профілі[з["crop"]].крос_сезон_для_грошей)
             for з in записи),
         "physical_gap_capped": any(з["physical_gap_capped"] for з in записи),
+        "q_spread_threshold_is_acceptance_authority": False,
+        "q_iqr_gate_present": ПФ.ДОПУСК.get("max_selected_q_iqr") is not None
+        or ПФ.СЕЗОННИЙ_ДОПУСК.get("max_selected_q_iqr") is not None,
+        "non_robust_shortfall_is_money_ready": any(
+            з["shortfall_money_ready"] and not з["robust_shortfall_established"]
+            for з in записи),
+        "failed_extreme_gap_check_is_money_ready": any(
+            з["shortfall_money_ready"]
+            and з["extreme_gap_data_check"] == В.ЕКСТРЕМУМ_НЕ_ВСТАНОВЛЕНО
+            for з in записи),
+        "central_q_outside_supported_set": any(
+            п.параметри.рівень_верху not in п.підтримані_q
+            for п in профілі.values() if п.канонічний_дозволено),
     }
 
 
@@ -651,6 +791,8 @@ def прогнати(args):
         "crop_label_rule": "культури нумеруються за алфавітним порядком у даних",
         "totals": _підсумки(записи, артефакт),
         "cases": кейси(записи, номери, контекст),
+        "old_q_spread_rules_audit": аудит_старих_правил(профілі, порядок,
+                                                 діагностика),
         "extremes": екстремуми(записи, номери, порядок, контекст.поля),
         "sensitivity": чутл,
         "contract_negative_controls": _негативні(записи, профілі),
@@ -712,20 +854,21 @@ def main(argv=None):
         _записати(тека / "Y4_METHOD_SPECS.json", специфікація())
         print("tracked-зведення:", тека)
     т = зведення["totals"]
-    print("PASS: 03-A R2 %s · цілей %d · канон %d · діагностика %d · "
+    print("PASS: 03-A R3 %s · цілей %d · канон %d · діагностика %d · "
           "не встановлено %d · фізичних недоборів %d · готових до грошей %d"
           % (контекст.знімок, т["completed_targets"],
              т["canonical_reference_established"], т["diagnostic_only"],
              т["reference_not_established"], т["physical_shortfall_rows"],
-             т["money_ready_shortfall_rows"]))
+             т["shortfall_money_ready_rows"]))
     for мітка, зв in зведення["per_crop"].items():
         п = зв["profile"]
-        print("  %-14s q=%-5s канон %-4d діагн %-4d немає %-3d гроші %-4d "
-              "(свій %-3d крос %-3d) профіль %s"
-              % (мітка, п["selected_q"], зв["canonical_reference_established"],
-                 зв["diagnostic_only"], зв["reference_not_established"],
-                 зв["money_eligible"], зв["same_season_money_eligible"],
-                 зв["cross_season_money_eligible"], п["profile_state"]))
+        print("  %-14s q=%-5s із %-22s %-20s канон %-4d робаст %-4d "
+              "готово-до-грошей %-4d %s"
+              % (мітка, п["selected_q"], str(п["supported_q_values"]),
+                 п["q_identification_state"] or "—",
+                 зв["canonical_reference_established"],
+                 зв["robust_shortfall_rows"], зв["shortfall_money_ready_rows"],
+                 п["profile_state"]))
     return 0
 
 

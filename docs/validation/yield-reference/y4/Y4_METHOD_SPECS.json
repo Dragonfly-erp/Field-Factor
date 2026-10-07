@@ -1,5 +1,5 @@
 {
-  "schema": "fieldfactor.y4-attainable-reference-run/v1.2-r2",
+  "schema": "fieldfactor.y4-attainable-reference-run/v1.3-r3",
   "reference_class": "REALISTIC_MODELED_UPPER",
   "canonical_question": "який урожай був реалістично досяжним для цього поля, для цієї культури, за фактичних умов цього завершеного сезону",
   "grain": "FIELD × CROP × COMPLETED SEASON",
@@ -173,8 +173,9 @@
     "season_blocked_bounds": {
       "min_credible_folds": 3,
       "min_fold_targets": 5,
-      "max_selected_q_iqr": 0.1,
-      "final_q_must_lie_within_fold_range": true,
+      "max_selected_q_iqr": null,
+      "q_spread_is_acceptance_authority": false,
+      "final_q_must_lie_within_fold_range": false,
       "requires_pooled_oof_calibration": true
     },
     "season_blocked_design": "NESTED leave-one-season-out: parameter selection re-run inside each fold on the remaining seasons only",
