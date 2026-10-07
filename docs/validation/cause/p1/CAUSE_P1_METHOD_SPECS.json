@@ -1,0 +1,496 @@
+{
+  "schema": "fieldfactor.cause-engine-p1-run/v1.0",
+  "method_version": "cause-engine/p1/1.0.0",
+  "grain": "FIELD_CROP_YEAR",
+  "question": "why did this field fail to reach its local attainable reference?",
+  "consumes": "merged Screen 03 physical shortfall; no second reference calculation exists",
+  "mechanisms": {
+    "mechanisms": 19,
+    "cause_candidates": 13,
+    "signal_only": 2,
+    "indicator_only": 4,
+    "legacy_crosswalk": {
+      "legacy_rows_declared": 19,
+      "legacy_rows_accounted": 19,
+      "lost": 0,
+      "by_role": {
+        "CAUSE_CANDIDATE": [
+          "Г1",
+          "Г3",
+          "Г4",
+          "Г5",
+          "Г6",
+          "П1",
+          "П2",
+          "П3",
+          "П5",
+          "Т3",
+          "Т4",
+          "Т6",
+          "Т7"
+        ],
+        "SIGNAL_ONLY": [
+          "Т1",
+          "Т2"
+        ],
+        "INDICATOR_ONLY": [
+          "Г2",
+          "Г7",
+          "П4",
+          "Т5"
+        ]
+      },
+      "rows": [
+        {
+          "legacy_code": "П3",
+          "cause_id": "cause.water_stress",
+          "semantic_type": "CAUSE",
+          "historical_money_role": "CAUSE_ELIGIBLE",
+          "mechanism_role": "CAUSE_CANDIDATE",
+          "causal_path": [
+            "indicator.critical_phase_precipitation",
+            "exposure.critical_phase_water_deficit",
+            "cause.water_stress"
+          ],
+          "required_inputs": [
+            "target_season_weather",
+            "critical_phase_window"
+          ],
+          "optional_inputs": [
+            "soil_texture",
+            "terrain_context",
+            "own_field_dry_vs_wet_response",
+            "same_farm_peer_response"
+          ],
+          "cascade_upstream": [
+            "state.soil_organic_matter",
+            "state.soil_water_holding_capacity"
+          ],
+          "cascade_downstream": [],
+          "primary_for_cause_node": true,
+          "has_canonical_exposure_step": true,
+          "note": "операції для водного стресу НЕ є обовʼязковими"
+        },
+        {
+          "legacy_code": "П5",
+          "cause_id": "cause.water_stress",
+          "semantic_type": "CAUSE",
+          "historical_money_role": "CAUSE_ELIGIBLE",
+          "mechanism_role": "CAUSE_CANDIDATE",
+          "causal_path": [
+            "indicator.precipitation",
+            "exposure.irregular_precipitation",
+            "cause.water_stress"
+          ],
+          "required_inputs": [
+            "target_season_weather"
+          ],
+          "optional_inputs": [
+            "soil_texture"
+          ],
+          "cascade_upstream": [],
+          "cascade_downstream": [],
+          "primary_for_cause_node": false,
+          "has_canonical_exposure_step": true,
+          "note": "той самий причинний вузол, інша експозиція · ПІДТВЕРДЖУВАЛЬНИЙ рядок, другого ефекту не створює"
+        },
+        {
+          "legacy_code": "П4",
+          "cause_id": "exposure.critical_phase_low_precipitation",
+          "semantic_type": "EXPOSURE",
+          "historical_money_role": "NONE",
+          "mechanism_role": "INDICATOR_ONLY",
+          "causal_path": [
+            "indicator.critical_phase_precipitation",
+            "exposure.critical_phase_low_precipitation"
+          ],
+          "required_inputs": [
+            "target_season_weather",
+            "critical_phase_window"
+          ],
+          "optional_inputs": [],
+          "cascade_upstream": [],
+          "cascade_downstream": [],
+          "primary_for_cause_node": true,
+          "has_canonical_exposure_step": false,
+          "note": "RENAME · експозиція, не причина; власного ефекту не має"
+        },
+        {
+          "legacy_code": "П1",
+          "cause_id": "cause.cold_emergence_delay",
+          "semantic_type": "CAUSE",
+          "historical_money_role": "CAUSE_ELIGIBLE",
+          "mechanism_role": "CAUSE_CANDIDATE",
+          "causal_path": [
+            "indicator.soil_temperature_at_sowing",
+            "exposure.cold_soil_at_sowing",
+            "cause.cold_emergence_delay"
+          ],
+          "required_inputs": [
+            "target_season_weather",
+            "actual_sowing_date"
+          ],
+          "optional_inputs": [],
+          "cascade_upstream": [],
+          "cascade_downstream": [],
+          "primary_for_cause_node": true,
+          "has_canonical_exposure_step": true,
+          "note": "без фактичної дати сівби не перевіряється"
+        },
+        {
+          "legacy_code": "П2",
+          "cause_id": "cause.seedbed_moisture_limitation",
+          "semantic_type": "CAUSE",
+          "historical_money_role": "CAUSE_ELIGIBLE",
+          "mechanism_role": "CAUSE_CANDIDATE",
+          "causal_path": [
+            "indicator.precipitation",
+            "exposure.dry_start",
+            "cause.seedbed_moisture_limitation"
+          ],
+          "required_inputs": [
+            "target_season_weather",
+            "actual_sowing_date"
+          ],
+          "optional_inputs": [
+            "soil_texture"
+          ],
+          "cascade_upstream": [],
+          "cascade_downstream": [],
+          "primary_for_cause_node": true,
+          "has_canonical_exposure_step": true,
+          "note": null
+        },
+        {
+          "legacy_code": "Г1",
+          "cause_id": "cause.soil_acidity_constraint",
+          "semantic_type": "CAUSE",
+          "historical_money_role": "CAUSE_ELIGIBLE",
+          "mechanism_role": "CAUSE_CANDIDATE",
+          "causal_path": [
+            "indicator.ph_kcl",
+            "state.soil_acidity",
+            "cause.soil_acidity_constraint"
+          ],
+          "required_inputs": [
+            "soil_laboratory_measurement"
+          ],
+          "optional_inputs": [
+            "soil_texture"
+          ],
+          "cascade_upstream": [],
+          "cascade_downstream": [
+            "cause.phosphorus_limitation"
+          ],
+          "primary_for_cause_node": true,
+          "has_canonical_exposure_step": true,
+          "note": "кислотність обмежує доступність P · ефект не подвоюється"
+        },
+        {
+          "legacy_code": "Г3",
+          "cause_id": "cause.phosphorus_limitation",
+          "semantic_type": "CAUSE",
+          "historical_money_role": "CAUSE_ELIGIBLE",
+          "mechanism_role": "CAUSE_CANDIDATE",
+          "causal_path": [
+            "indicator.soil_phosphorus",
+            "state.soil_phosphorus_supply",
+            "cause.phosphorus_limitation"
+          ],
+          "required_inputs": [
+            "soil_laboratory_measurement"
+          ],
+          "optional_inputs": [],
+          "cascade_upstream": [
+            "cause.soil_acidity_constraint"
+          ],
+          "cascade_downstream": [],
+          "primary_for_cause_node": true,
+          "has_canonical_exposure_step": true,
+          "note": null
+        },
+        {
+          "legacy_code": "Г4",
+          "cause_id": "cause.potassium_limitation",
+          "semantic_type": "CAUSE",
+          "historical_money_role": "CAUSE_ELIGIBLE",
+          "mechanism_role": "CAUSE_CANDIDATE",
+          "causal_path": [
+            "indicator.soil_potassium",
+            "state.soil_potassium_supply",
+            "cause.potassium_limitation"
+          ],
+          "required_inputs": [
+            "soil_laboratory_measurement"
+          ],
+          "optional_inputs": [],
+          "cascade_upstream": [],
+          "cascade_downstream": [],
+          "primary_for_cause_node": true,
+          "has_canonical_exposure_step": true,
+          "note": null
+        },
+        {
+          "legacy_code": "Г5",
+          "cause_id": "cause.magnesium_limitation",
+          "semantic_type": "CAUSE",
+          "historical_money_role": "CAUSE_ELIGIBLE",
+          "mechanism_role": "CAUSE_CANDIDATE",
+          "causal_path": [
+            "indicator.soil_magnesium",
+            "state.soil_magnesium_supply",
+            "cause.magnesium_limitation"
+          ],
+          "required_inputs": [
+            "soil_laboratory_measurement"
+          ],
+          "optional_inputs": [],
+          "cascade_upstream": [],
+          "cascade_downstream": [],
+          "primary_for_cause_node": true,
+          "has_canonical_exposure_step": true,
+          "note": null
+        },
+        {
+          "legacy_code": "Г6",
+          "cause_id": "cause.sulfur_limitation",
+          "semantic_type": "CAUSE",
+          "historical_money_role": "CAUSE_ELIGIBLE",
+          "mechanism_role": "CAUSE_CANDIDATE",
+          "causal_path": [
+            "indicator.soil_sulfur",
+            "state.soil_sulfur_supply",
+            "cause.sulfur_limitation"
+          ],
+          "required_inputs": [
+            "soil_laboratory_measurement"
+          ],
+          "optional_inputs": [],
+          "cascade_upstream": [],
+          "cascade_downstream": [],
+          "primary_for_cause_node": true,
+          "has_canonical_exposure_step": true,
+          "note": null
+        },
+        {
+          "legacy_code": "Г7",
+          "cause_id": "state.soil_organic_matter",
+          "semantic_type": "STATE",
+          "historical_money_role": "NONE",
+          "mechanism_role": "INDICATOR_ONLY",
+          "causal_path": [
+            "indicator.organic_matter",
+            "state.soil_organic_matter"
+          ],
+          "required_inputs": [
+            "soil_laboratory_measurement"
+          ],
+          "optional_inputs": [],
+          "cascade_upstream": [],
+          "cascade_downstream": [
+            "cause.water_stress"
+          ],
+          "primary_for_cause_node": true,
+          "has_canonical_exposure_step": false,
+          "note": "органіка працює КАСКАДОМ через воду й структуру, власної причинної тожсамості не має"
+        },
+        {
+          "legacy_code": "Г2",
+          "cause_id": "violation.nitrogen_rate_rule",
+          "semantic_type": "VIOLATION",
+          "historical_money_role": "NONE",
+          "mechanism_role": "INDICATOR_ONLY",
+          "causal_path": [
+            "indicator.nitrogen_rate",
+            "indicator.nitrogen_rate_reference",
+            "violation.nitrogen_rate_rule"
+          ],
+          "required_inputs": [
+            "actual_nitrogen_rate"
+          ],
+          "optional_inputs": [],
+          "cascade_upstream": [],
+          "cascade_downstream": [],
+          "primary_for_cause_node": true,
+          "has_canonical_exposure_step": false,
+          "note": "legacy cause-role RETIRE · порушення норми НЕ є `cause.nitrogen_limitation` і автоматично ним не стає"
+        },
+        {
+          "legacy_code": "Т3",
+          "cause_id": "cause.rotation_biological_pressure",
+          "semantic_type": "CAUSE",
+          "historical_money_role": "CAUSE_ELIGIBLE",
+          "mechanism_role": "CAUSE_CANDIDATE",
+          "causal_path": [
+            "indicator.consecutive_crop_years",
+            "violation.consecutive_same_crop",
+            "cause.rotation_biological_pressure"
+          ],
+          "required_inputs": [
+            "crop_sequence_history"
+          ],
+          "optional_inputs": [],
+          "cascade_upstream": [],
+          "cascade_downstream": [],
+          "primary_for_cause_node": true,
+          "has_canonical_exposure_step": false,
+          "note": null
+        },
+        {
+          "legacy_code": "Т4",
+          "cause_id": "cause.rotation_biological_pressure",
+          "semantic_type": "CAUSE",
+          "historical_money_role": "CAUSE_ELIGIBLE",
+          "mechanism_role": "CAUSE_CANDIDATE",
+          "causal_path": [
+            "indicator.crop_return_interval",
+            "violation.crop_return_interval",
+            "cause.rotation_biological_pressure"
+          ],
+          "required_inputs": [
+            "crop_sequence_history"
+          ],
+          "optional_inputs": [],
+          "cascade_upstream": [],
+          "cascade_downstream": [],
+          "primary_for_cause_node": false,
+          "has_canonical_exposure_step": false,
+          "note": "той самий причинний вузол, інше порушення · ПІДТВЕРДЖУВАЛЬНИЙ рядок, другого ефекту не створює"
+        },
+        {
+          "legacy_code": "Т1",
+          "cause_id": "signal.crop_field_mismatch",
+          "semantic_type": "SIGNAL",
+          "historical_money_role": "NONE",
+          "mechanism_role": "SIGNAL_ONLY",
+          "causal_path": [
+            "signal.crop_field_mismatch"
+          ],
+          "required_inputs": [
+            "crop_sequence_history"
+          ],
+          "optional_inputs": [],
+          "cascade_upstream": [],
+          "cascade_downstream": [],
+          "primary_for_cause_node": true,
+          "has_canonical_exposure_step": false,
+          "note": "SIGNAL_ONLY · привід подивитись, не причина втрати"
+        },
+        {
+          "legacy_code": "Т2",
+          "cause_id": "signal.crop_massif_underperformance",
+          "semantic_type": "SIGNAL",
+          "historical_money_role": "NONE",
+          "mechanism_role": "SIGNAL_ONLY",
+          "causal_path": [
+            "signal.crop_massif_underperformance"
+          ],
+          "required_inputs": [],
+          "optional_inputs": [],
+          "cascade_upstream": [],
+          "cascade_downstream": [],
+          "primary_for_cause_node": true,
+          "has_canonical_exposure_step": false,
+          "note": "SIGNAL_ONLY · привід подивитись, не причина втрати"
+        },
+        {
+          "legacy_code": "Т5",
+          "cause_id": "indicator.phosphorus_balance",
+          "semantic_type": "INDICATOR",
+          "historical_money_role": "NONE",
+          "mechanism_role": "INDICATOR_ONLY",
+          "causal_path": [
+            "indicator.phosphorus_balance",
+            "indicator.potassium_balance"
+          ],
+          "required_inputs": [
+            "operation_record"
+          ],
+          "optional_inputs": [],
+          "cascade_upstream": [],
+          "cascade_downstream": [],
+          "primary_for_cause_node": true,
+          "has_canonical_exposure_step": false,
+          "note": "баланс винесення — показник, не причина"
+        },
+        {
+          "legacy_code": "Т6",
+          "cause_id": "cause.resistance_selection_pressure",
+          "semantic_type": "CAUSE",
+          "historical_money_role": "CAUSE_ELIGIBLE",
+          "mechanism_role": "CAUSE_CANDIDATE",
+          "causal_path": [
+            "indicator.same_moa_applications_per_season",
+            "violation.moa_rotation_rule",
+            "cause.resistance_selection_pressure"
+          ],
+          "required_inputs": [
+            "protection_moa_journal"
+          ],
+          "optional_inputs": [],
+          "cascade_upstream": [],
+          "cascade_downstream": [],
+          "primary_for_cause_node": true,
+          "has_canonical_exposure_step": false,
+          "note": "вимагає журналу захисту з оголошеними MOA"
+        },
+        {
+          "legacy_code": "Т7",
+          "cause_id": "cause.inversion_tillage_structure_degradation",
+          "semantic_type": "CAUSE",
+          "historical_money_role": "CAUSE_ELIGIBLE",
+          "mechanism_role": "CAUSE_CANDIDATE",
+          "causal_path": [
+            "indicator.ploughing_share",
+            "violation.frequent_inversion_tillage",
+            "cause.inversion_tillage_structure_degradation"
+          ],
+          "required_inputs": [
+            "operation_record"
+          ],
+          "optional_inputs": [],
+          "cascade_upstream": [],
+          "cascade_downstream": [],
+          "primary_for_cause_node": true,
+          "has_canonical_exposure_step": false,
+          "note": null
+        }
+      ],
+      "all_nineteen_are_independent_causes": false,
+      "source_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0 §6"
+    },
+    "input_kinds": {
+      "actual_nitrogen_rate": "SEASON_RECORD",
+      "actual_sowing_date": "SEASON_RECORD",
+      "critical_phase_window": "SEASON_RECORD",
+      "crop_sequence_history": "SEASON_RECORD",
+      "operation_record": "SEASON_RECORD",
+      "own_field_dry_vs_wet_response": "SEASON_RECORD",
+      "protection_moa_journal": "SEASON_RECORD",
+      "same_farm_peer_response": "SEASON_RECORD",
+      "soil_laboratory_measurement": "ACQUIRED_STATE",
+      "soil_texture": "STABLE_STRUCTURAL",
+      "target_season_weather": "SEASON_RECORD",
+      "terrain_context": "STABLE_STRUCTURAL"
+    },
+    "missing_input_becomes_zero": false,
+    "every_mechanism_must_answer_positively": false
+  },
+  "effect_classes": [
+    "ASSOCIATION_ONLY",
+    "LOCAL_IDENTIFIED",
+    "NOT_APPLICABLE",
+    "RULE_ONLY",
+    "TRANSFERRED_EXTERNAL",
+    "UNKNOWN_EFFECT"
+  ],
+  "money_eligible_effect_classes": [
+    "LOCAL_IDENTIFIED",
+    "TRANSFERRED_EXTERNAL"
+  ],
+  "money_booked_here": false,
+  "effects_normalised_to_shortfall": false,
+  "unattributed_is_valid_and_required": true,
+  "legacy_association_is_canonical_cause": false,
+  "three_force_allocation_is_canonical": false
+}
