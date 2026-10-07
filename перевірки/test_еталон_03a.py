@@ -21,6 +21,7 @@ sys.path.insert(0, str(КОРІНЬ))
 
 from app.core.еталон import вихід as В  # noqa: E402
 from app.core.еталон import джерела as ДЖ  # noqa: E402
+from app.core.еталон import компаратор as КМ  # noqa: E402
 from app.core.еталон import побудувати as ПБ  # noqa: E402
 from app.core.еталон import профіль as ПФ  # noqa: E402
 from app.core.еталон import реєстр_полів as РП  # noqa: E402
@@ -510,7 +511,9 @@ class ГрошоваГотовність(unittest.TestCase):
         "reference_status": В.ВСТАНОВЛЕНО,
         "reference_basis": В.ОСНОВА_ЕМПІРИЧНА,
         "empirical_reference_established": True,
-        "sufficient_peers_or_validated_fallback": True,
+        "sufficient_peers": True,
+        "comparator_profile_accepted": True,
+        "q_profile_accepted": True,
         "actual_below_empirical_low": True,
         "comparator_conclusion_survives_both": True,
         "comparability_class": ФР.ФІЗИЧНО,
@@ -520,7 +523,6 @@ class ГрошоваГотовність(unittest.TestCase):
         "support_confidence": "MEDIUM",
         "extreme_gap_substantive_review_pending": False,
         "temporally_invalid_state_features_used": 0,
-        "profile_accepted": True,
         "reference_challenged_by_observed_result": False,
         "source_integrity_not_established": False,
     }
@@ -532,7 +534,7 @@ class ГрошоваГотовність(unittest.TestCase):
 
     def test_умови_оголошені_поіменно(self):
         вихід = self.умови()
-        self.assertEqual(len(вихід["conditions_checked"]), 11)
+        self.assertEqual(len(вихід["conditions_checked"]), 12)
         self.assertIn("canonical empirical reference established",
                       вихід["conditions_checked"])
         self.assertIn("actual below the empirical reference low",
@@ -549,7 +551,7 @@ class ГрошоваГотовність(unittest.TestCase):
         self.assertIn(В.ГРОШІ_БЕЗ_ФРОНТИРА, вихід["money_ineligible_reasons"])
 
     def test_менше_пʼяти_peer_полів_не_допускається(self):
-        вихід = self.умови(sufficient_peers_or_validated_fallback=False)
+        вихід = self.умови(sufficient_peers=False)
         self.assertIn(В.ГРОШІ_МАЛО_PEER, вихід["money_ineligible_reasons"])
 
     def test_факт_не_нижче_нижньої_межі_не_допускається(self):
@@ -582,13 +584,31 @@ class ГрошоваГотовність(unittest.TestCase):
         вихід = self.умови(material_challenger_conflict=True)
         self.assertIn(В.ГРОШІ_ЧЕЛЕНДЖЕР, вихід["money_ineligible_reasons"])
 
-    def test_низька_довіра_не_допускається(self):
-        for мітка in ("LOW", "VERY_LOW"):
+    def test_мітка_довіри_не_є_прихованими_воротами(self):
+        """R5 §5. Застаріла мітка не перевертає рядка, що пройшов ворота."""
+        for мітка in ("VERY_LOW", "LOW", "MEDIUM", "HIGH"):
             вихід = self.умови(support_confidence=мітка)
-            self.assertIn(В.ГРОШІ_ДОВІРА, вихід["money_ineligible_reasons"])
-        for мітка in ("MEDIUM", "HIGH"):
-            self.assertTrue(self.умови(support_confidence=мітка)[
-                "reference_money_eligible"])
+            self.assertTrue(вихід["reference_money_eligible"], мітка)
+            self.assertNotIn(В.ГРОШІ_ДОВІРА, вихід["money_ineligible_reasons"])
+        self.assertFalse(self.умови()["support_confidence_is_a_money_gate"])
+        self.assertIn("descriptive",
+                      self.умови()["support_confidence_role"])
+
+    def test_профіль_компаратора_обовʼязковий(self):
+        """R5 §4. Канонічного числа без профілю, що обрав peer-поля, немає."""
+        вихід = self.умови(comparator_profile_accepted=False)
+        self.assertFalse(вихід["reference_money_eligible"])
+        self.assertIn(В.ГРОШІ_КОМПАРАТОР_ПРОФІЛЬ,
+                      вихід["money_ineligible_reasons"])
+
+    def test_запасний_шлях_до_історичних_грошей_не_йде(self):
+        """R5 §7. Двозначність закрита консервативно, а не розширенням."""
+        вихід = self.умови(reference_basis=В.ОСНОВА_Q)
+        self.assertFalse(вихід["reference_money_eligible"])
+        self.assertIn(В.ГРОШІ_ЗАПАСНИЙ_ШЛЯХ,
+                      вихід["money_ineligible_reasons"])
+        self.assertIn("fallback not admitted",
+                      " ".join(вихід["conditions_checked"]))
 
     def test_екстремальний_розрив_чекає_змістовного_перегляду(self):
         вихід = self.умови(extreme_gap_substantive_review_pending=True)
@@ -607,12 +627,13 @@ class ГрошоваГотовність(unittest.TestCase):
         вихід = self.умови(reference_challenged_by_observed_result=True)
         self.assertIn(В.ГРОШІ_ОСКАРЖЕНО, вихід["money_ineligible_reasons"])
 
-    def test_профіль_судить_лише_маршрут_q(self):
+    def test_q_профіль_судить_лише_маршрут_q(self):
         """Фікс R2 лишається там, де `q` справді є канонічним числом."""
-        емпіричний = self.умови(profile_accepted=False)
+        емпіричний = self.умови(q_profile_accepted=False)
         self.assertNotIn(В.ГРОШІ_ПРОФІЛЬ,
                          емпіричний["money_ineligible_reasons"])
-        q_маршрут = self.умови(profile_accepted=False,
+        self.assertTrue(емпіричний["reference_money_eligible"])
+        q_маршрут = self.умови(q_profile_accepted=False,
                                reference_basis=В.ОСНОВА_Q)
         self.assertIn(В.ГРОШІ_ПРОФІЛЬ, q_маршрут["money_ineligible_reasons"])
 
@@ -1466,6 +1487,173 @@ def _єдиний_запис():
     return В.запис(к, кеш, цілі[0], п, True), к
 
 
+
+class АвторитетКомпаратора(unittest.TestCase):
+    """R5 §§1–4, §8. Склад порівняння не обирається рівнем `q`."""
+
+    @staticmethod
+    def _карти(к, цілі, кеш):
+        return (ПБ.типи_цілей(к, кеш, цілі),
+                ПБ.типи_цілей(к, кеш, цілі, ТП.ПОПАРНИЙ))
+
+    def test_зміна_q_профілю_не_рухає_емпіричних_peer_полів(self):
+        """§3. Головний інваріант R5, перевірений числом, а не словом."""
+        к = контекст(кількість=16)
+        кеш = Р.Кеш()
+        цілі = к.цілі()
+        карта, _ = self._карти(к, цілі, кеш)
+        компаратор = КМ.Профіль(
+            "SYN-FARM", КУЛЬТУРА, Р.Параметри(**КМ.ДЕФОЛТ), к.знімок,
+            {"profile_state": КМ.ПРИЙНЯТИЙ})
+        знімки = []
+        for рівень in (0.70, 0.80, 0.90):
+            п = профіль(к, Р.Параметри(мін_опора=2.0, мін_доказ=1.0,
+                                       мін_структурний_доказ=0.3,
+                                       рівень_верху=рівень))
+            рядки = []
+            for ціль in цілі:
+                з = В.запис(к, кеш, ціль, п, True, компаратор)
+                гр = з["demonstrated_peer_upper_group_t_ha"]
+                рядки.append((
+                    tuple(з["empirical_frontier"]["canonical_construction"][
+                        "peer_fields"]),
+                    гр["top3_center_t_ha"], гр["top5_center_t_ha"],
+                    гр["leave_max_top3_center_t_ha"]))
+            знімки.append(рядки)
+        self.assertEqual(знімки[0], знімки[1])
+        self.assertEqual(знімки[1], знімки[2])
+
+    def test_зміна_компараторного_профілю_рухає_peer_поля(self):
+        """Негативний контроль: інакше перший тест нічого не доводив би."""
+        к = контекст(кількість=16)
+        кеш = Р.Кеш()
+        цілі = к.цілі()
+        п = профіль(к)
+        склади = []
+        # Ворота доказу беруться навмисно: на рівномірній синтетиці смуга
+        # ядра складу не міняє, і тест на ній нічого б не доводив.
+        for доказ in (1.0, 3.0):
+            кп = КМ.Профіль("SYN-FARM", КУЛЬТУРА,
+                            Р.Параметри(**dict(КМ.ДЕФОЛТ, мін_доказ=доказ)),
+                            к.знімок, {"profile_state": КМ.ПРИЙНЯТИЙ})
+            склади.append([
+                tuple(В.запис(к, кеш, ціль, п, True, кп)["empirical_frontier"][
+                    "canonical_construction"]["peer_fields"])
+                for ціль in цілі])
+        self.assertNotEqual(склади[0], склади[1])
+
+    def test_жодна_метрика_q_не_ранжує_компаратор(self):
+        """§2. Перелік рангових ключів ЗАКРИТИЙ і перевірений машиною."""
+        self.assertTrue(КМ.перевірити_рангові_ключі())
+        спец = КМ.специфікація()
+        self.assertFalse(спец["q_metric_is_ranking_key"])
+        self.assertFalse(спец["optimises_yield_gap"])
+        self.assertFalse(спец["optimises_frontier_height"])
+        self.assertFalse(спец["optimises_money"])
+        self.assertFalse(спец["optimises_q_calibration"])
+        self.assertFalse(спец["per_field_tuning"])
+        self.assertFalse(спец["upper_level_is_an_axis"])
+        self.assertNotIn("рівень_верху", спец["candidate_axes"])
+        self.assertEqual(спец["coverage_role"], "final tie-break only")
+
+    def test_висота_фронтира_в_метриках_компаратора_не_міряється(self):
+        к = контекст(кількість=16)
+        кеш = Р.Кеш()
+        цілі = к.цілі()
+        карта, попарні = self._карти(к, цілі, кеш)
+        оцінка = КМ.поміряти(к, кеш, цілі, Р.Параметри(**КМ.ДЕФОЛТ),
+                             карта, попарні)
+        self.assertFalse(оцінка["frontier_height_measured"])
+        # Перевіряються саме РАНГОВІ ключі: самозаперечний прапорець
+        # «висоту не міряно» називати забороненим словом було б безглуздо.
+        for ключ in КМ.РАНГОВІ_КЛЮЧІ:
+            for слово in КМ.ЗАБОРОНЕНІ_СЛОВА:
+                self.assertNotIn(слово, ключ.lower(), ключ)
+        числові = {к: в for к, в in оцінка.items()
+                   if isinstance(в, (int, float)) and not isinstance(в, bool)}
+        for ключ in числові:
+            for слово in ("gap", "shortfall", "money", "reference_level"):
+                self.assertNotIn(слово, ключ.lower(), ключ)
+
+    def test_профіль_компаратора_версійований_окремо(self):
+        """§4. Два профілі — два ідентифікатори, дві версії, два стани."""
+        к = контекст(кількість=16)
+        кеш = Р.Кеш()
+        ціль = к.цілі()[0]
+        п = профіль(к)
+        кп = КМ.Профіль("SYN-FARM", КУЛЬТУРА, Р.Параметри(**КМ.ДЕФОЛТ),
+                        к.знімок, {"profile_state": КМ.ПРИЙНЯТИЙ}, версія=2)
+        з = В.запис(к, кеш, ціль, п, True, кп)
+        self.assertIn("comparator", з["empirical_comparator_profile_id"])
+        self.assertEqual(з["empirical_comparator_profile_version"], 2)
+        self.assertEqual(з["empirical_comparator_profile_state"], КМ.ПРИЙНЯТИЙ)
+        self.assertNotEqual(з["empirical_comparator_profile_id"],
+                            з["q_challenger_profile_id"])
+        self.assertFalse(з["empirical_peers_selected_by_q"])
+        self.assertFalse(кп.як_словник()["selected_by_q_calibration"])
+        self.assertFalse(кп.як_словник()["selected_by_money"])
+
+    def test_нульова_похибка_калібрування_ранжується_першою(self):
+        """§8. Нуль — найкращий можливий результат, а не «немає числа»."""
+        множина = {
+            "supported_q_values": [0.75, 0.80],
+            "per_q": {
+                "0.75": {"q": 0.75, "quantile_calibration_error": 0.0,
+                         "out_of_fold_mean_effective_support": 4.0,
+                         "out_of_fold_fallback_depth_mean": 1.0},
+                "0.8": {"q": 0.80, "quantile_calibration_error": 0.02,
+                        "out_of_fold_mean_effective_support": 9.0,
+                        "out_of_fold_fallback_depth_mean": 1.0},
+            },
+        }
+        центр, пояснення = КМ_центральний(множина)
+        self.assertEqual(центр, 0.75)
+        self.assertEqual(пояснення["quantile_calibration_error"], 0.0)
+
+    def test_нульова_опора_не_стає_найкращою(self):
+        """Дзеркало до попереднього: нуль опори — найгірше, а не найкраще."""
+        множина = {
+            "supported_q_values": [0.75, 0.80],
+            "per_q": {
+                "0.75": {"q": 0.75, "quantile_calibration_error": 0.01,
+                         "out_of_fold_mean_effective_support": 0.0,
+                         "out_of_fold_fallback_depth_mean": 1.0},
+                "0.8": {"q": 0.80, "quantile_calibration_error": 0.01,
+                        "out_of_fold_mean_effective_support": 5.0,
+                        "out_of_fold_fallback_depth_mean": 1.0},
+            },
+        }
+        центр, _ = КМ_центральний(множина)
+        self.assertEqual(центр, 0.80)
+
+    def test_другої_істини_в_шві_карти_немає(self):
+        """§12. Карта споживає ті самі числа, не рахує других."""
+        к = контекст(кількість=16)
+        кеш = Р.Кеш()
+        п = профіль(к)
+        кп = КМ.Профіль("SYN-FARM", КУЛЬТУРА, Р.Параметри(**КМ.ДЕФОЛТ),
+                        к.знімок, {"profile_state": КМ.ПРИЙНЯТИЙ})
+        записи = [В.запис(к, кеш, ціль, п, True, кп) for ціль in к.цілі()]
+        шов = В.шов_карти(записи)
+        за_ключем = {(з["canonical_field_id"], з["crop"], з["season"]): з
+                     for з in записи}
+        порівняно = 0
+        for рядок in шов:
+            if рядок["metric_id"] != "attainable_reference":
+                continue
+            ключ = (рядок["canonical_field_id"], рядок["crop"],
+                    рядок["season"])
+            self.assertEqual(рядок["value"],
+                             за_ключем[ключ]["reference_t_ha"])
+            порівняно += 1
+        self.assertEqual(порівняно, len(записи))
+
+
+def КМ_центральний(множина):
+    """Тонка обгортка: центральний `q` живе у `профіль`, не в компараторі."""
+    return ПФ.центральний_q(множина)
+
+
 class ВалідаціяПриведення(unittest.TestCase):
     """R2 §5 і §7. Приведення має власні ворота й власне мірило."""
 
@@ -1497,16 +1685,18 @@ class ВалідаціяПриведення(unittest.TestCase):
         self.assertFalse(звіт["money_ready"])
 
     def test_приведення_без_локальної_демонстрації_не_йде_до_грошей(self):
-        """R4 §9. Приведене число вище показаного верху сезону — діагностика."""
-        повний = dict(ГрошоваГотовність.ПОВНИЙ,
-                      reference_basis=В.ОСНОВА_Q)
+        """R4 §9 + R5 §7. Приведення не допускається до грошей узагалі."""
         відмовлено = В.грошова_придатність(
-            dict(повний, unresolved_cross_season_dependence=True))
+            dict(ГрошоваГотовність.ПОВНИЙ,
+                 unresolved_cross_season_dependence=True))
         self.assertFalse(відмовлено["reference_money_eligible"])
         self.assertIn(В.ГРОШІ_КРОС_НЕ_ПОКАЗАНО,
                       відмовлено["money_ineligible_reasons"])
-        self.assertTrue(В.грошова_придатність(повний)[
-            "reference_money_eligible"])
+        # А сам запасний маршрут відмовлений ще й окремою названою причиною.
+        запасний = В.грошова_придатність(
+            dict(ГрошоваГотовність.ПОВНИЙ, reference_basis=В.ОСНОВА_Q))
+        self.assertIn(В.ГРОШІ_ЗАПАСНИЙ_ШЛЯХ,
+                      запасний["money_ineligible_reasons"])
 
     def test_локальна_демонстрація_звіряється_з_показаним_верхом(self):
         """Приведене число порівнюється з тим, що сезон реально показав."""
