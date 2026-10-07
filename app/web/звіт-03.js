@@ -182,6 +182,99 @@ window.Фактор03 = (() => {
     }
     return `<section class="е03-soil-facts" data-screen03-soil-facts="measured">${head}<div class="е03-soil-fact-grid">${facts.map(f=>`<div><span>${esc(f.назва)}</span><strong>${value(f)}</strong><small>діапазон ${num(f.зон)} зон</small></div>`).join('')}</div>${details}</section>`;
   }
+  // Досяжний еталон сезону. МІНІМАЛЬНА нейтральна подача: згорнутий блок у
+  // наявній картці «Результат і практика». Композиція вкладки не змінюється —
+  // це шов даних, а не нова верстка. Числа беруться ТІЛЬКИ з рушія еталона
+  // (`app/core/еталон`); другого розрахунку у фронтенді немає.
+  //
+  // R1. Слабке число не має права виглядати так само авторитетно, як сильне.
+  // Тому стан вжитку стоїть у рядку словом, діагностичні рядки приглушені, а
+  // оскаржений спостереженим результатом еталон несе власну позначку.
+  const refState = {
+    REFERENCE_ESTABLISHED: {слово:'еталон встановлено', клас:'ok'},
+    REFERENCE_DIAGNOSTIC_ONLY: {слово:'лише діагностика', клас:'diag'},
+    REFERENCE_NOT_ESTABLISHED: {слово:'еталон не встановлено', клас:'none'},
+  };
+  // R4. Робоча планка — це ПОКАЗАНИЙ верх порівнянних полів того самого
+  // сезону, а не рівень розподілу. Під числом стоїть діапазон законних
+  // способів узяти той самий верх; недобір, який цього діапазону не
+  // витримує, до грошей не йде. `q` живе в доказах, не тут.
+  const robustState = {
+    ROBUST_SHORTFALL_ESTABLISHED: {слово:'недобір робастний', клас:'ok'},
+    SHORTFALL_NOT_ROBUST: {слово:'недобір не робастний', клас:'diag'},
+    NO_CENTRAL_SHORTFALL: {слово:'недобору немає', клас:'none'},
+    NO_CANONICAL_REFERENCE: {слово:'без канонічного еталона', клас:'none'},
+  };
+  const basisWord = {
+    EMPIRICAL_LOCAL_PEER_FRONTIER: 'показаний верх порівнянних полів',
+    Q_CONDITIONAL_FRONTIER_FALLBACK: 'умовний рівень (запасний шлях)',
+    NO_REFERENCE_BASIS: 'основи немає',
+  };
+  // R6. Локальний рівень цього сезону буває двох сил. Слабший не зникає й
+  // не підміняється числом з іншого року — він називається вголос.
+  const evidenceWord = {
+    QUALIFIED_SAME_SEASON_EMPIRICAL:
+      {слово:'локальний рівень сезону · доказово кваліфікований', клас:'ok'},
+    DIAGNOSTIC_SAME_SEASON_EMPIRICAL:
+      {слово:'локальний рівень сезону · діагностичний, слабший доказ',
+       клас:'diag'},
+  };
+  const comparabilityWord = {
+    PHYSICALLY_SUPPORTED: {слово:'порівняння фізично підтримане', клас:'ok'},
+    BEHAVIOURALLY_SUPPORTED: {слово:'порівняння поведінкове', клас:'diag'},
+    WEAK_CONTEXT_ONLY: {слово:'лише слабкий контекст', клас:'none'},
+  };
+  function referenceMarkup(f) {
+    const src=f?.еталон;
+    if(!src)return '';
+    const rows=Array.isArray(src.seasons)?src.seasons:[];
+    if(!rows.length)return '';
+    const t=v=>numeric(v)?num(v,2):'—';
+    const signed=v=>numeric(v)?`${Number(v)>0?'+':''}${num(v,2)}`:'—';
+    const стан=r=>refState[r.reference_status]||{слово:esc(r.reference_status),клас:'none'};
+    const гроші=r=>r.shortfall_money_ready?'так':'ні';
+    const група=r=>{const g=r.demonstrated_peer_upper_group_t_ha||{};
+      return numeric(g.top3_center_t_ha)
+        ?`<small>показали ${esc(r.qualifying_peer_fields)} полів · верх ${num(g.top3_center_t_ha,2)} · без найвищого ${numeric(g.leave_max_top3_center_t_ha)?num(g.leave_max_top3_center_t_ha,2):'—'}</small>`
+        :`<small>${esc(basisWord[r.reference_basis]||'основа невідома')}</small>`;};
+    const оскаржено=r=>r.reference_fit_state==='REFERENCE_CHALLENGED_BY_OBSERVED_RESULT';
+    // Діапазон — це НЕ довірчий інтервал. Це розмах еталона по всіх рівнях
+    // `q`, які витримали позазгорткову перевірку, і він підписується словами.
+    const вилка=(lo,hi)=>numeric(lo)&&numeric(hi)&&Number(hi)-Number(lo)>0.004
+      ?`<small>${num(lo,2)}…${num(hi,2)}</small>`:'';
+    const робаст=r=>(r.robust_shortfall_state==='ROBUST_SHORTFALL_ESTABLISHED'||r.robust_shortfall_state==='SHORTFALL_NOT_ROBUST')?robustState[r.robust_shortfall_state]:null;
+    const причини=r=>Array.isArray(r.money_ineligible_reasons)?r.money_ineligible_reasons.join(' · '):'';
+    const body=rows.map(r=>{const с=стан(r);const рб=робаст(r);const кп=comparabilityWord[r.comparability_class]||null;const лк=evidenceWord[r.local_empirical_evidence_state]||null;return `<tr data-season="${esc(r.season)}" data-status="${esc(r.reference_status)}" data-robust="${esc(r.robust_shortfall_state||'')}" class="е03-ref-${с.клас}"><td>${esc(r.season)}</td><td>${esc(r.crop)}</td><td>${t(r.actual_t_ha)}</td><td>${t(r.reference_central_t_ha??r.reference_t_ha)}${вилка(r.empirical_reference_low_t_ha,r.empirical_reference_high_t_ha)}${група(r)}</td><td>${signed(r.signed_deviation_t_ha)}</td><td>${t(r.physical_shortfall_central_t_ha??r.shortfall_t_ha)}${numeric(r.physical_shortfall_central_t_ha)&&Number(r.physical_shortfall_central_t_ha)>0?вилка(r.physical_shortfall_low_t_ha,r.physical_shortfall_high_t_ha):''}</td><td>${t(r.outperformance_t_ha)}</td><td>${esc(с.слово)}${оскаржено(r)?' <em title="фактичний результат вийшов за смугу стійкості еталона">оскаржено</em>':''}${рб?`<small class="е03-ref-${рб.клас}">${esc(рб.слово)}</small>`:''}${кп?`<small class="е03-ref-${кп.клас}">${esc(кп.слово)}</small>`:''}${лк?`<small class="е03-ref-${лк.клас}">${esc(лк.слово)}</small>`:''}</td><td>${esc(r.support_confidence||'—')}</td><td${причини(r)?` title="${esc(причини(r))}"`:''}>${esc(гроші(r))}</td></tr>`;}).join('');
+    const ver=rows.find(r=>r.reference_method_version)||{};
+    // R2. Рівень верху `q` калібрується на зерні «господарство × культура»,
+    // тому він належить рядку профілю, а не глобальній константі.
+    const q=rows.find(r=>numeric(r.upper_level_q))?.upper_level_q;
+    const multi=src.multi_season||{};
+    const канон=rows.filter(r=>r.reference_status==='REFERENCE_ESTABLISHED').length;
+    const діагн=rows.filter(r=>r.reference_status==='REFERENCE_DIAGNOSTIC_ONLY').length;
+    const готові=rows.filter(r=>r.shortfall_money_ready).length;
+    const робастних=rows.filter(r=>r.robust_shortfall_state==='ROBUST_SHORTFALL_ESTABLISHED').length;
+    const емпіричних=rows.filter(r=>r.reference_basis==='EMPIRICAL_LOCAL_PEER_FRONTIER').length;
+    const запасних=rows.filter(r=>r.reference_basis==='Q_CONDITIONAL_FRONTIER_FALLBACK').length;
+    const кваліфікованих=rows.filter(r=>r.local_empirical_evidence_state==='QUALIFIED_SAME_SEASON_EMPIRICAL').length;
+    const діагностичнихЛок=rows.filter(r=>r.diagnostic_same_season_empirical).length;
+    const перегляд=rows.filter(r=>r.extreme_gap_review_required).length;
+    const оскарженоQ=rows.filter(r=>(r.q_challenger||{}).state==='Q_CHALLENGES_EMPIRICAL_FRONTIER').length;
+    const безДемонстрації=rows.filter(r=>(r.cross_season_local_demonstration||{}).state==='CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED').length;
+    return `<details class="е03-source" data-screen03-reference="present"><summary>Досяжний еталон сезону · факт і знакове відхилення</summary>
+      <p class="е03-ref-head"><b>${канон}</b> канонічних · <b>${діагн}</b> лише діагностика · <b>${робастних}</b> із робастним недобором · <b>${готові}</b> придатних до грошового шару з ${rows.length} сезонів. Робоча планка взята з показаного верху порівнянних полів у <b>${емпіричних}</b> сезонах${запасних?`, з умовного рівня — у ${запасних}`:''}. Із них доказово кваліфікованих <b>${кваліфікованих}</b>, діагностичних <b>${діагностичнихЛок}</b>.</p>
+      <table class="е03-reference"><thead><tr><th>Сезон</th><th>Культура</th><th>Факт т/га</th><th>Робоча планка т/га</th><th>± т/га</th><th>Недобір т/га</th><th>Перевищення т/га</th><th>Стан</th><th>Опора</th><th>До грошей</th></tr></thead><tbody>${body}</tbody></table>
+      <p>Робоча планка — це рівень, який порівнянні частини цього самого господарства вже ПОКАЗАЛИ на цій культурі у фактичних умовах саме цього завершеного сезону. Вона береться як медіана трьох найвищих придатних полів, а не як один найкращий результат. Цільове поле повністю виключене з власного порівняння, і в цільовому сезоні жоден урожай не визначає, з ким поле порівнюють. Це не прогноз і не гроші: грошей цей блок не рахує.</p>
+      <p><b>Локальний рівень сезону.</b> Коли порівнянних полів із доведеною схожістю менше трьох, система НЕ підміняє цей сезон числом з іншого року. Вона бере те, що ця культура показала в цьому господарстві цього ж сезону, і називає такий рівень <i>діагностичним</i>: число видно, верхню групу видно, недобір видно — але доказу, що ці поля фізично рівні цільовому, немає, тому до грошового шару такий рядок не йде ніколи.</p>
+      <p><b>Як читати стан.</b> «Канонічний» — число з доведеною схожістю, сумісне з цільовим сезоном і профілем, що пройшов сезонну перевірку. «Лише діагностика» — число є, але однієї з цих умов немає, і воно не має права ставати втратою. «Оскаржено» — фактичний результат вийшов за верхню межу смуги стійкості, тому модель верху для цього випадку під питанням.</p>
+      <p><b>Вилка під числом.</b> Той самий показаний верх можна взяти кількома законними способами: медіана трьох найвищих, медіана пʼяти, те саме без найвищого поля — і в двох побудовах складу порівняння. Менший рядок під планкою й під недобором — розмах цих способів. Це не довірчий інтервал і не ймовірність. «Недобір робастний» означає, що факт лежить нижче за НАЙНИЖЧИЙ із них; тільки такий недобір має право піти в грошовий шар.${перегляд?` <b>Потребує перегляду:</b> ${перегляд} ${перегляд===1?'сезон':'сезонів'} з екстремальним розривом — число не обрізане, автоматична перевірка джерела пройдена, але змістовного перегляду людиною ще не було, і до грошей такий рядок не йде.`:''}${безДемонстрації?` <b>Без локальної демонстрації:</b> ${безДемонстрації} ${безДемонстрації===1?'сезон спирається':'сезонів спираються'} на приведення з інших років, яке стоїть вище за все, що господарство того сезону показало; число видно, грошей із нього немає.`:''}</p>
+      <p><b>Багаторічно:</b> ${numeric(multi.shortfall_frequency)?`недобір у ${num(multi.shortfall_frequency*100,0)}% канонічних сезонів`:'описових атрибутів ще немає'}${multi.direction?` · ${esc(multi.direction)}`:''}. Єдиного числа «багаторічний резерв» тут немає навмисно: первинні сезонні записи.</p>
+      <details class="е03-ref-evidence"><summary>Докази й челенджери</summary>
+      <p><small>Умовний рівень <i>q</i> лишається ЧЕЛЕНДЖЕРОМ: він перевіряє показаний верх, але не замінює його й не усереднюється з ним. Центральний рівень q = ${numeric(q)?num(q,2):'—'} (калібрований на зерні «господарство × культура», не глобальна константа)${оскарженоQ?` · у ${оскарженоQ} ${оскарженоQ===1?'сезоні':'сезонах'} челенджер перевертає грошовий висновок, і до з'ясування причини гроші заблоковані`:' · розбіжностей, що міняли б грошовий висновок, немає'}.</small></p>
+      <p><small>Власна траєкторія поля — контекст, а не множник: вона більше не піднімає й не опускає робочу планку.</small></p>
+      <p><small>Колонка «Опора» — ОПИС доказу, а не ворота. Придатність до грошового шару вирішують названі умови: показаний верх свого сезону, щонайменше пʼять порівнянних полів, факт нижче нижньої межі, той самий висновок в обох побудовах складу, не слабкий контекст, згода челенджерів і пройдений перегляд екстремального розриву.</small></p>
+      <p><small>Профіль ${esc(ver.reference_profile_id||'—')} · версія ${esc(ver.reference_profile_version||'—')} · ${esc(ver.profile_state||'—')} · ${esc(ver.profile_status||'—')} · метод ${esc(ver.reference_method_version||'—')}</small></p></details></details>`;
+  }
   function combined(f,p,focus='all') {
     const nature=(p.осі||[]).filter(x=>['water','physics','relief','acidity','limiting_elements','organic_matter'].includes(x.ключ));
     const practice=(p.осі||[]).filter(x=>['rotation','nutrition','protection','tillage','sowing'].includes(x.ключ));
@@ -199,7 +292,7 @@ window.Фактор03 = (() => {
       ${mini('Зональні дані',(p.джерела||[]).find(x=>x.ключ==='зони')?.покриття||'—','Поточний стан')}
       ${mini('Виміряні сигнали',`${num(p.покриття?.виміряно)} / ${num(p.покриття?.з)}`,'решта — модель або немає')}
       </div></div>${soilFactsMarkup(p)}</div><div class="е03-outline">${outline(p)}<div><strong>${num(f.га,1)} га · ${esc(f.масив||'')}</strong><p>Контур поля. Ґрунтова проба описує дату відбору, не всі минулі сезони. Однорідність зон — окрема нейтральна характеристика, не вісь «краще / гірше».</p></div></div></section>
-      <section class="е03-combined-card practice-card"><div class="е03-subhead"><h3>Результат і практика</h3>${tag(`${hist.length} сезонів`)}</div><div class="е03-performance compact">${mini('Індекс урожайності',num(f.індекс,2),'та сама культура × рік')}${mini('Мінливість',`${num(f.стабільність,1)}%`,'історичний ряд')}</div><div class="е03-combined-top"><div><h4>Профіль практики</h4><div class="е03-chart">${radar(practice,'Профіль практики')}</div></div><div><h4>Чим практика різниться</h4><div class="е03-practice-list">${signals}</div></div></div><div class="е03-history-compact"><h4>Усі сезони поля в історії</h4><div class="е03-history">${bars||'<p>Завершених сезонів для порівняння немає.</p>'}</div></div></section></div>
+      <section class="е03-combined-card practice-card"><div class="е03-subhead"><h3>Результат і практика</h3>${tag(`${hist.length} сезонів`)}</div><div class="е03-performance compact">${mini('Індекс урожайності',num(f.індекс,2),'та сама культура × рік')}${mini('Мінливість',`${num(f.стабільність,1)}%`,'історичний ряд')}</div><div class="е03-combined-top"><div><h4>Профіль практики</h4><div class="е03-chart">${radar(practice,'Профіль практики')}</div></div><div><h4>Чим практика різниться</h4><div class="е03-practice-list">${signals}</div></div></div><div class="е03-history-compact"><h4>Усі сезони поля в історії</h4><div class="е03-history">${bars||'<p>Завершених сезонів для порівняння немає.</p>'}</div></div>${referenceMarkup(f)}</section></div>
       <p class="е03-chart-note">Радар показує ранг наявної оцінки серед полів господарства: далі від центру — сприятливіша відносна позиція, не агрономічна норма й не доведений вплив на гроші. Практика оцінена за правилами; окремі причинні гривні тут не показуємо. Неповний 2026 не входить у історичний індекс. 2024 залишається в урожаї, але його ненадійні витрати не використовуємо для висновку про окупність.</p>
       <details class="е03-source"><summary>Походження і межі порівняння</summary><p>${esc(sources||'Джерела не передані')}. Ранг кожної осі обчислено лише серед полів цього господарства, де є відповідна оцінка; вибірка залежить від осі. Погода й рельєф можуть бути модельними, ґрунтова проба — виміром, практика — оцінкою за правилом. Жодна з них сама не доводить причину різниці врожаїв.</p></details>`;
   }
