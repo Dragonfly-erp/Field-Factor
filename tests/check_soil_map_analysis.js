@@ -14,12 +14,17 @@ const source = fs.readFileSync(sourcePath, 'utf8') + `
 globalThis.__soilMapGuard = {
   setState: (data, layer) => { К.дані = data; К.показник = layer; К.масив = ''; К.пошук = ''; },
   summary: () => зведення_шару(),
+  setSearch: value => { К.пошук = value; },
+  layerHeaderMarkup: () => { малювати_шапку_шару(); return document.getElementById('шапка-шару').innerHTML; },
   layerSummaryMarkup: () => { зведення_в_панель(); return document.getElementById('панель-зони').innerHTML; },
   openDossier: field => досьє_поля_03(field),
 };`;
 
 const location = {search: '', pathname: '/карта-ґрунту', href: ''};
-const elements = new Map([['панель-зони', {innerHTML: ''}]]);
+const elements = new Map([
+  ['панель-зони', {innerHTML: ''}],
+  ['шапка-шару', {innerHTML: ''}],
+]);
 const context = vm.createContext({
   console, URLSearchParams, location,
   document: {
@@ -35,6 +40,7 @@ context.window.parent = context.window;
 vm.runInContext(source, context, {filename: sourcePath});
 
 const data = {
+  охоплення: {полів: 3},
   показники: [{код: 'P_Bray', назва: 'Фосфор P', одиниця: 'мг/кг', знаків: 1}],
   поля: [
     {id: 'A', контур_є: true, зони: [{значення: {P_Bray: {зн: 10}}, P_метод: 'Bray'}]},
@@ -56,6 +62,18 @@ const layerSummary = context.__soilMapGuard.layerSummaryMarkup();
 assert.match(layerSummary, /2\s*\/\s*3/, 'selected-layer summary keeps the field denominator');
 assert.match(layerSummary, /Olsen→Bray: 1 зон/, 'selected-layer summary keeps P conversion provenance');
 assert.match(layerSummary, /не другий вимір/, 'raw and converted P cannot read as independent measurements');
+
+context.__soilMapGuard.setSearch('A');
+const filteredHeader = context.__soilMapGuard.layerHeaderMarkup();
+assert.match(filteredHeader, /1\s*<\/b> із\s*\n?\s*<b class="ч">1/,
+  'a filtered map must use the filtered field denominator');
+assert.match(filteredHeader, /полів у вибірці/, 'filtered coverage must name its grain');
+
+data.поля[2].контур_є = false;
+context.__soilMapGuard.setSearch('C');
+const noGeometryHeader = context.__soilMapGuard.layerHeaderMarkup();
+assert.match(noGeometryHeader, /0\s*<\/b> із\s*\n?\s*<b class="ч">1/,
+  'a selected product field without geometry remains in the coverage denominator');
 
 context.__soilMapGuard.openDossier('field-opaque');
 assert.equal(location.href, '/звіт?екран=03&поле=field-opaque',
