@@ -1,6 +1,6 @@
 {
-  "schema": "fieldfactor.y4-attainable-reference-run/v1.5-r5",
-  "status": "R5 / IMPLEMENTATION / INITIAL PROFILES / NO MONEY / NO CAUSE",
+  "schema": "fieldfactor.y4-attainable-reference-run/v1.6-r6",
+  "status": "R6 / IMPLEMENTATION / INITIAL PROFILES / NO MONEY / NO CAUSE",
   "method": "LOCAL PEER FRONTIER · REALISTIC MODELED UPPER",
   "grain": "FIELD × CROP × COMPLETED SEASON",
   "authority": [
@@ -10,6 +10,13 @@
     "FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1 §9",
     "FIELDFACTOR_YIELD_REFERENCE_METHOD_AMENDMENT_1_1"
   ],
+  "primary_information_order": [
+    "qualified same-season empirical",
+    "diagnostic same-season empirical",
+    "q / season-conditioned fallback",
+    "reference not established"
+  ],
+  "historical_money_source": "qualified same-season empirical only, through the existing money gates",
   "canonical_primary_estimator": {
     "method": "empirical-local-peer-frontier/1.0.0-r4",
     "reference_class": "REALISTIC_LOCALLY_DEMONSTRATED_UPPER_WORKING_LEVEL",
@@ -54,7 +61,7 @@
     "optimises_q_calibration": false,
     "per_field_tuning": false
   },
-  "git_sha": "e306278c0dde94b42d57c3ef7ba330844b320a49",
+  "git_sha": "a6b18009bf52090d9d08081b1af974dd8e0b3fac",
   "data_snapshot_id": "еталон-ca74ed810e317cf64a0f",
   "use_states": [
     "REFERENCE_ESTABLISHED",
@@ -271,8 +278,8 @@
     "культура №1": {
       "completed_targets": 4,
       "canonical_reference_established": 0,
-      "diagnostic_only": 0,
-      "reference_not_established": 4,
+      "diagnostic_only": 4,
+      "reference_not_established": 0,
       "money_eligible": 0,
       "money_ineligible": 4,
       "same_season_money_eligible": 0,
@@ -282,19 +289,19 @@
       "cross_season_diagnostic_only": 0,
       "same_season_canonical": 0,
       "money_ineligible_reasons": {
-        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 4,
-        "COMPARATOR_MEMBERSHIP_UNSTABLE": 4,
+        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 2,
+        "COMPARATOR_MEMBERSHIP_UNSTABLE": 2,
         "COMPARISON_IS_WEAK_CONTEXT_ONLY": 4,
         "EMPIRICAL_COMPARATOR_PROFILE_NOT_ACCEPTED": 4,
         "EMPIRICAL_FRONTIER_NOT_ESTABLISHED": 4,
-        "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY": 4,
         "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 4,
+        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 2,
         "REFERENCE_NOT_CANONICAL": 4
       },
-      "not_canonical_reasons": {},
-      "reference_not_established_reasons": {
-        "INSUFFICIENT_INTERNAL_PEER_SUPPORT": 4
+      "not_canonical_reasons": {
+        "SAME_SEASON_LOW_EVIDENCE": 4
       },
+      "reference_not_established_reasons": {},
       "coverage": 0.0,
       "shortfall_rows": 0,
       "money_eligible_shortfall_rows": 0,
@@ -306,10 +313,10 @@
       "same_season_widened": 0,
       "same_season_other_type": 0,
       "cross_season_conditioned": 0,
-      "same_season_low_evidence": 0,
+      "same_season_low_evidence": 4,
       "raw_cross_season_canonical_rows": 0,
       "fallback_distribution": {
-        "REFERENCE_NOT_ESTABLISHED": 4
+        "SAME_SEASON_LOW_EVIDENCE": 4
       },
       "origin_distribution": {
         "REFERENCE_NOT_ESTABLISHED": 4
@@ -375,18 +382,33 @@
       "robust_shortfall_rows": 0,
       "shortfall_money_ready_rows": 0,
       "lost_by_reason": {
-        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 4,
-        "COMPARATOR_MEMBERSHIP_UNSTABLE": 4,
+        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 2,
+        "COMPARATOR_MEMBERSHIP_UNSTABLE": 2,
         "COMPARISON_IS_WEAK_CONTEXT_ONLY": 4,
         "EMPIRICAL_COMPARATOR_PROFILE_NOT_ACCEPTED": 4,
         "EMPIRICAL_FRONTIER_NOT_ESTABLISHED": 4,
-        "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY": 4,
         "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 4,
+        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 2,
         "REFERENCE_NOT_CANONICAL": 4
       },
       "lost_as_sole_reason": {},
       "lost_to_extreme_gap_review": 0,
-      "empirical_reference_rows": 0,
+      "qualified_same_season_empirical": 0,
+      "diagnostic_same_season_empirical": 4,
+      "total_same_season_empirical": 4,
+      "q_cross_season_fallback": 0,
+      "no_reference_established": 0,
+      "no_local_empirical_reasons": {},
+      "other_same_crop_season_fields": {
+        "n": 4,
+        "min": 3.0,
+        "p10": 3.0,
+        "median": 3.0,
+        "p90": 3.0,
+        "max": 3.0,
+        "mean": 3.0
+      },
+      "empirical_reference_rows": 4,
       "q_fallback_rows": 0,
       "qualifying_peer_fields": {
         "n": 0,
@@ -397,7 +419,7 @@
         "WEAK_CONTEXT_ONLY": 4
       },
       "comparator_membership_distribution": {
-        "COMPARATOR_SENSITIVITY_NOT_AVAILABLE": 4
+        "COMPARATOR_MEMBERSHIP_STABLE": 4
       },
       "q_challenger_distribution": {
         "Q_CHALLENGER_NOT_AVAILABLE": 4
@@ -416,7 +438,7 @@
         "n": 0,
         "state": "NOT_AVAILABLE"
       },
-      "references_challenged_by_observed_result": 0,
+      "references_challenged_by_observed_result": 2,
       "canonical_rows_challenged": 0,
       "rows_using_state_before_measurement": 0,
       "high_similarity_rows_without_structural_evidence": 0,
@@ -748,18 +770,16 @@
       "cross_season_diagnostic_only": 0,
       "same_season_canonical": 0,
       "money_ineligible_reasons": {
-        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 6,
-        "COMPARATOR_MEMBERSHIP_UNSTABLE": 6,
+        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 3,
+        "COMPARATOR_MEMBERSHIP_UNSTABLE": 2,
         "COMPARISON_IS_WEAK_CONTEXT_ONLY": 6,
         "EMPIRICAL_COMPARATOR_PROFILE_NOT_ACCEPTED": 6,
         "EMPIRICAL_FRONTIER_NOT_ESTABLISHED": 6,
-        "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY": 6,
-        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 6,
-        "PROFILE_NOT_ACCEPTED": 6,
+        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 2,
         "REFERENCE_NOT_CANONICAL": 6
       },
       "not_canonical_reasons": {
-        "PROFILE_NOT_ACCEPTED": 6
+        "SAME_SEASON_LOW_EVIDENCE": 6
       },
       "reference_not_established_reasons": {},
       "coverage": 0.0,
@@ -843,20 +863,33 @@
       "robust_shortfall_rows": 0,
       "shortfall_money_ready_rows": 0,
       "lost_by_reason": {
-        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 6,
-        "COMPARATOR_MEMBERSHIP_UNSTABLE": 6,
+        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 3,
+        "COMPARATOR_MEMBERSHIP_UNSTABLE": 2,
         "COMPARISON_IS_WEAK_CONTEXT_ONLY": 6,
         "EMPIRICAL_COMPARATOR_PROFILE_NOT_ACCEPTED": 6,
         "EMPIRICAL_FRONTIER_NOT_ESTABLISHED": 6,
-        "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY": 6,
-        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 6,
-        "PROFILE_NOT_ACCEPTED": 6,
+        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 2,
         "REFERENCE_NOT_CANONICAL": 6
       },
       "lost_as_sole_reason": {},
       "lost_to_extreme_gap_review": 0,
-      "empirical_reference_rows": 0,
-      "q_fallback_rows": 6,
+      "qualified_same_season_empirical": 0,
+      "diagnostic_same_season_empirical": 6,
+      "total_same_season_empirical": 6,
+      "q_cross_season_fallback": 0,
+      "no_reference_established": 0,
+      "no_local_empirical_reasons": {},
+      "other_same_crop_season_fields": {
+        "n": 6,
+        "min": 5.0,
+        "p10": 5.0,
+        "median": 5.0,
+        "p90": 5.0,
+        "max": 5.0,
+        "mean": 5.0
+      },
+      "empirical_reference_rows": 6,
+      "q_fallback_rows": 0,
       "qualifying_peer_fields": {
         "n": 0,
         "state": "NOT_AVAILABLE"
@@ -866,7 +899,7 @@
         "WEAK_CONTEXT_ONLY": 6
       },
       "comparator_membership_distribution": {
-        "COMPARATOR_SENSITIVITY_NOT_AVAILABLE": 6
+        "COMPARATOR_MEMBERSHIP_STABLE": 6
       },
       "q_challenger_distribution": {
         "Q_AGREES_WITH_EMPIRICAL_FRONTIER": 6
@@ -886,7 +919,7 @@
         "n": 0,
         "state": "NOT_AVAILABLE"
       },
-      "references_challenged_by_observed_result": 0,
+      "references_challenged_by_observed_result": 2,
       "canonical_rows_challenged": 0,
       "rows_using_state_before_measurement": 0,
       "high_similarity_rows_without_structural_evidence": 0,
@@ -1207,8 +1240,8 @@
     "культура №3": {
       "completed_targets": 19,
       "canonical_reference_established": 0,
-      "diagnostic_only": 4,
-      "reference_not_established": 15,
+      "diagnostic_only": 19,
+      "reference_not_established": 0,
       "money_eligible": 0,
       "money_ineligible": 19,
       "same_season_money_eligible": 0,
@@ -1218,23 +1251,20 @@
       "cross_season_diagnostic_only": 0,
       "same_season_canonical": 0,
       "money_ineligible_reasons": {
-        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 19,
-        "COMPARATOR_MEMBERSHIP_UNSTABLE": 19,
+        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 9,
+        "COMPARATOR_MEMBERSHIP_UNSTABLE": 6,
         "COMPARISON_IS_WEAK_CONTEXT_ONLY": 19,
         "EMPIRICAL_COMPARATOR_PROFILE_NOT_ACCEPTED": 19,
         "EMPIRICAL_FRONTIER_NOT_ESTABLISHED": 19,
-        "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY": 19,
-        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 19,
-        "PROFILE_NOT_ACCEPTED": 4,
-        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 1,
+        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 5,
+        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 1,
+        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 6,
         "REFERENCE_NOT_CANONICAL": 19
       },
       "not_canonical_reasons": {
-        "PROFILE_NOT_ACCEPTED": 4
+        "SAME_SEASON_LOW_EVIDENCE": 19
       },
-      "reference_not_established_reasons": {
-        "INSUFFICIENT_INTERNAL_PEER_SUPPORT": 15
-      },
+      "reference_not_established_reasons": {},
       "coverage": 0.0,
       "shortfall_rows": 0,
       "money_eligible_shortfall_rows": 0,
@@ -1246,11 +1276,10 @@
       "same_season_widened": 0,
       "same_season_other_type": 0,
       "cross_season_conditioned": 0,
-      "same_season_low_evidence": 4,
+      "same_season_low_evidence": 19,
       "raw_cross_season_canonical_rows": 0,
       "fallback_distribution": {
-        "REFERENCE_NOT_ESTABLISHED": 15,
-        "SAME_SEASON_LOW_EVIDENCE": 4
+        "SAME_SEASON_LOW_EVIDENCE": 19
       },
       "origin_distribution": {
         "REFERENCE_NOT_ESTABLISHED": 15,
@@ -1317,21 +1346,35 @@
       "robust_shortfall_rows": 0,
       "shortfall_money_ready_rows": 0,
       "lost_by_reason": {
-        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 19,
-        "COMPARATOR_MEMBERSHIP_UNSTABLE": 19,
+        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 9,
+        "COMPARATOR_MEMBERSHIP_UNSTABLE": 6,
         "COMPARISON_IS_WEAK_CONTEXT_ONLY": 19,
         "EMPIRICAL_COMPARATOR_PROFILE_NOT_ACCEPTED": 19,
         "EMPIRICAL_FRONTIER_NOT_ESTABLISHED": 19,
-        "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY": 19,
-        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 19,
-        "PROFILE_NOT_ACCEPTED": 4,
-        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 1,
+        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 5,
+        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 1,
+        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 6,
         "REFERENCE_NOT_CANONICAL": 19
       },
       "lost_as_sole_reason": {},
       "lost_to_extreme_gap_review": 0,
-      "empirical_reference_rows": 0,
-      "q_fallback_rows": 4,
+      "qualified_same_season_empirical": 0,
+      "diagnostic_same_season_empirical": 19,
+      "total_same_season_empirical": 19,
+      "q_cross_season_fallback": 0,
+      "no_reference_established": 0,
+      "no_local_empirical_reasons": {},
+      "other_same_crop_season_fields": {
+        "n": 19,
+        "min": 4.0,
+        "p10": 4.0,
+        "median": 6.0,
+        "p90": 6.0,
+        "max": 6.0,
+        "mean": 5.4737
+      },
+      "empirical_reference_rows": 19,
+      "q_fallback_rows": 0,
       "qualifying_peer_fields": {
         "n": 0,
         "state": "NOT_AVAILABLE"
@@ -1341,11 +1384,12 @@
         "WEAK_CONTEXT_ONLY": 19
       },
       "comparator_membership_distribution": {
-        "COMPARATOR_SENSITIVITY_NOT_AVAILABLE": 19
+        "COMPARATOR_MEMBERSHIP_STABLE": 19
       },
       "q_challenger_distribution": {
-        "Q_AGREES_WITH_EMPIRICAL_FRONTIER": 4,
-        "Q_CHALLENGER_NOT_AVAILABLE": 15
+        "Q_AGREES_WITH_EMPIRICAL_FRONTIER": 3,
+        "Q_CHALLENGER_NOT_AVAILABLE": 15,
+        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 1
       },
       "cross_season_demonstration_distribution": {
         "NOT_A_CROSS_SEASON_ROUTE": 19
@@ -1363,7 +1407,7 @@
         "n": 0,
         "state": "NOT_AVAILABLE"
       },
-      "references_challenged_by_observed_result": 1,
+      "references_challenged_by_observed_result": 6,
       "canonical_rows_challenged": 0,
       "rows_using_state_before_measurement": 0,
       "high_similarity_rows_without_structural_evidence": 0,
@@ -1683,56 +1727,49 @@
     },
     "культура №4": {
       "completed_targets": 191,
-      "canonical_reference_established": 100,
-      "diagnostic_only": 89,
-      "reference_not_established": 2,
+      "canonical_reference_established": 89,
+      "diagnostic_only": 102,
+      "reference_not_established": 0,
       "money_eligible": 21,
       "money_ineligible": 170,
       "same_season_money_eligible": 21,
       "cross_season_money_eligible": 0,
-      "cross_season_rows": 7,
-      "cross_season_canonical": 1,
-      "cross_season_diagnostic_only": 6,
-      "same_season_canonical": 99,
+      "cross_season_rows": 0,
+      "cross_season_canonical": 0,
+      "cross_season_diagnostic_only": 0,
+      "same_season_canonical": 89,
       "money_ineligible_reasons": {
-        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 135,
-        "COMPARATOR_MEMBERSHIP_UNSTABLE": 124,
+        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 39,
+        "COMPARATOR_MEMBERSHIP_UNSTABLE": 26,
         "COMPARISON_IS_WEAK_CONTEXT_ONLY": 109,
-        "CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED": 6,
         "EMPIRICAL_FRONTIER_NOT_ESTABLISHED": 102,
-        "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING": 16,
-        "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY": 102,
-        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 112,
-        "MATERIAL_CHALLENGER_DISAGREEMENT": 67,
-        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 13,
-        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 19,
-        "REFERENCE_NOT_CANONICAL": 91
+        "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING": 18,
+        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 10,
+        "MATERIAL_CHALLENGER_DISAGREEMENT": 65,
+        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 25,
+        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 23,
+        "REFERENCE_NOT_CANONICAL": 102
       },
       "not_canonical_reasons": {
-        "CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED": 6,
-        "NO_SAME_SEASON_QUALIFYING_PEER_POOL": 83
+        "SAME_SEASON_LOW_EVIDENCE": 102
       },
-      "reference_not_established_reasons": {
-        "INSUFFICIENT_INTERNAL_PEER_SUPPORT": 2
-      },
-      "coverage": 0.5236,
-      "shortfall_rows": 78,
+      "reference_not_established_reasons": {},
+      "coverage": 0.466,
+      "shortfall_rows": 69,
       "money_eligible_shortfall_rows": 21,
-      "outperformance_rows": 22,
-      "outperformance_rate": 0.22,
-      "upper_coverage": 0.78,
+      "outperformance_rows": 20,
+      "outperformance_rate": 0.2247,
+      "upper_coverage": 0.7753,
       "same_season_high_similarity": 5,
       "same_season_relaxed": 2,
       "same_season_widened": 78,
-      "same_season_other_type": 14,
-      "cross_season_conditioned": 7,
-      "same_season_low_evidence": 83,
+      "same_season_other_type": 4,
+      "cross_season_conditioned": 0,
+      "same_season_low_evidence": 102,
       "raw_cross_season_canonical_rows": 0,
       "fallback_distribution": {
-        "CROSS_SEASON_TARGET_SEASON_CONDITIONED": 7,
-        "REFERENCE_NOT_ESTABLISHED": 2,
-        "SAME_SEASON_LOW_EVIDENCE": 83,
-        "SAME_SEASON_OTHER_TYPE_PENALISED": 14,
+        "SAME_SEASON_LOW_EVIDENCE": 102,
+        "SAME_SEASON_OTHER_TYPE_PENALISED": 4,
         "SAME_SEASON_SAME_TYPE_HIGH_SIMILARITY": 5,
         "SAME_SEASON_SAME_TYPE_RELAXED_SIMILARITY": 2,
         "SAME_SEASON_SAME_TYPE_WIDENED": 78
@@ -1749,70 +1786,70 @@
       "direct_similarity_rows": 27,
       "field_type_unavailable_rows": 27,
       "raw_peer_count": {
-        "n": 100,
+        "n": 89,
         "min": 4.0,
         "median": 12.0,
-        "mean": 13.89,
+        "mean": 11.7191,
         "max": 42.0
       },
       "weight_effective_count": {
-        "n": 100,
+        "n": 89,
         "min": 4.0,
-        "median": 7.0001,
-        "mean": 8.4617,
+        "median": 6.0,
+        "mean": 8.2999,
         "max": 41.0
       },
       "evidence_adjusted_effective_support": {
-        "n": 100,
+        "n": 89,
         "min": 1.0,
         "p10": 1.0,
         "median": 1.5,
         "p90": 3.75,
         "max": 10.25,
-        "mean": 1.9755
+        "mean": 2.0634
       },
       "similarity_evidence_mass": {
-        "n": 100,
+        "n": 89,
         "min": 1.0,
         "median": 1.5,
-        "mean": 1.9755,
+        "mean": 2.0634,
         "max": 10.25
       },
       "similarity_support": {
-        "n": 100,
+        "n": 89,
         "min": 0.25,
         "p10": 0.25,
         "median": 0.25,
-        "p90": 0.2547,
-        "max": 0.4392,
-        "mean": 0.261
+        "p90": 0.25,
+        "max": 0.3858,
+        "mean": 0.2565
       },
       "reference_t_ha": {
-        "n": 100,
-        "min": 5.5716,
-        "p10": 6.487,
+        "n": 89,
+        "min": 5.81,
+        "p10": 6.454,
         "median": 10.35,
         "p90": 14.19,
         "max": 14.29,
-        "mean": 10.8812
+        "mean": 10.6722
       },
       "signed_deviation_t_ha": {
-        "n": 100,
+        "n": 89,
         "min": -8.11,
-        "p10": -5.609,
-        "median": -1.99,
-        "p90": 0.693,
+        "p10": -5.472,
+        "median": -1.87,
+        "p90": 0.73,
         "max": 3.8,
-        "mean": -2.1478
+        "mean": -2.0411
       },
       "shortfall_t_ha": {
-        "n": 100,
+        "n": 89,
         "min": 0.0,
         "p10": 0.0,
-        "median": 1.99,
-        "p90": 5.609,
+        "median": 1.87,
+        "p90": 5.472,
         "max": 8.11,
-        "mean": 2.3585
+        "mean": 2.2746
       },
       "money_ready_shortfall_t_ha": {
         "n": 21,
@@ -1824,56 +1861,54 @@
         "mean": 2.7467
       },
       "outperformance_t_ha": {
-        "n": 100,
+        "n": 89,
         "min": 0.0,
         "p10": 0.0,
         "median": 0.0,
-        "p90": 0.693,
+        "p90": 0.73,
         "max": 3.8,
-        "mean": 0.2107
+        "mean": 0.2335
       },
       "stability_band_half_width_t_ha": {
-        "n": 100,
+        "n": 89,
         "min": 0.3025,
-        "p10": 0.6157,
-        "median": 1.3575,
-        "p90": 1.7945,
-        "max": 3.0533,
-        "mean": 1.2774
+        "p10": 0.6101,
+        "median": 1.3516,
+        "p90": 1.7829,
+        "max": 2.51,
+        "mean": 1.2264
       },
       "challenger_disagreement": {
-        "n": 100,
+        "n": 89,
         "min": 0.0222,
-        "median": 0.2892,
-        "mean": 0.2909,
+        "median": 0.2554,
+        "mean": 0.2853,
         "max": 0.8813
       },
       "p_k_mg_s_relative_shift": {
-        "n": 100,
+        "n": 89,
         "min": -0.0145,
         "median": 0.0,
         "mean": -0.0002,
-        "max": 0.0004
+        "max": 0.0003
       },
       "upper_at_observed_peer_maximum_rows": 0,
-      "extreme_gap_rows": 10,
+      "extreme_gap_rows": 9,
       "extreme_gap_money_ready_rows": 0,
       "extreme_gap_data_check_failed": 0,
       "robust_shortfall_rows": 56,
       "shortfall_money_ready_rows": 21,
       "lost_by_reason": {
-        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 135,
-        "COMPARATOR_MEMBERSHIP_UNSTABLE": 124,
+        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 39,
+        "COMPARATOR_MEMBERSHIP_UNSTABLE": 26,
         "COMPARISON_IS_WEAK_CONTEXT_ONLY": 109,
-        "CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED": 6,
         "EMPIRICAL_FRONTIER_NOT_ESTABLISHED": 102,
-        "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING": 16,
-        "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY": 102,
-        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 112,
-        "MATERIAL_CHALLENGER_DISAGREEMENT": 67,
-        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 13,
-        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 19,
-        "REFERENCE_NOT_CANONICAL": 91
+        "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING": 18,
+        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 10,
+        "MATERIAL_CHALLENGER_DISAGREEMENT": 65,
+        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 25,
+        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 23,
+        "REFERENCE_NOT_CANONICAL": 102
       },
       "lost_as_sole_reason": {
         "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 1,
@@ -1883,17 +1918,32 @@
         "MATERIAL_CHALLENGER_DISAGREEMENT": 15,
         "Q_CHALLENGES_EMPIRICAL_FRONTIER": 2
       },
-      "lost_to_extreme_gap_review": 16,
-      "empirical_reference_rows": 89,
-      "q_fallback_rows": 100,
+      "lost_to_extreme_gap_review": 18,
+      "qualified_same_season_empirical": 89,
+      "diagnostic_same_season_empirical": 102,
+      "total_same_season_empirical": 191,
+      "q_cross_season_fallback": 0,
+      "no_reference_established": 0,
+      "no_local_empirical_reasons": {},
+      "other_same_crop_season_fields": {
+        "n": 191,
+        "min": 13.0,
+        "p10": 28.0,
+        "median": 48.0,
+        "p90": 55.0,
+        "max": 55.0,
+        "mean": 43.0995
+      },
+      "empirical_reference_rows": 191,
+      "q_fallback_rows": 0,
       "qualifying_peer_fields": {
-        "n": 100,
-        "min": 0.0,
-        "p10": 0.0,
+        "n": 89,
+        "min": 4.0,
+        "p10": 4.0,
         "median": 12.0,
         "p90": 15.0,
         "max": 42.0,
-        "mean": 10.43
+        "mean": 11.7191
       },
       "rows_with_five_or_more_peers": 79,
       "comparability_distribution": {
@@ -1901,23 +1951,21 @@
         "WEAK_CONTEXT_ONLY": 109
       },
       "comparator_membership_distribution": {
-        "COMPARATOR_MEMBERSHIP_STABLE": 86,
-        "COMPARATOR_MEMBERSHIP_UNSTABLE": 3,
-        "COMPARATOR_SENSITIVITY_NOT_AVAILABLE": 102
+        "COMPARATOR_MEMBERSHIP_STABLE": 188,
+        "COMPARATOR_MEMBERSHIP_UNSTABLE": 3
       },
       "q_challenger_distribution": {
-        "Q_AGREES_WITH_EMPIRICAL_FRONTIER": 176,
+        "Q_AGREES_WITH_EMPIRICAL_FRONTIER": 164,
         "Q_CHALLENGER_NOT_AVAILABLE": 2,
-        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 13
+        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 25
       },
       "cross_season_demonstration_distribution": {
-        "CROSS_SEASON_LOCAL_DEMONSTRATION_ESTABLISHED": 1,
-        "CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED": 6,
+        "CROSS_SEASON_LOCAL_DEMONSTRATION_ESTABLISHED": 7,
         "NOT_A_CROSS_SEASON_ROUTE": 184
       },
       "trajectory_distribution": {
-        "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER": 101,
-        "TRAJECTORY_DISAGREES_WITH_EMPIRICAL_FRONTIER": 19,
+        "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER": 102,
+        "TRAJECTORY_DISAGREES_WITH_EMPIRICAL_FRONTIER": 18,
         "TRAJECTORY_UNKNOWN": 71
       },
       "empirical_range_width_t_ha": {
@@ -1938,7 +1986,7 @@
         "max": 6.96,
         "mean": 2.315
       },
-      "references_challenged_by_observed_result": 19,
+      "references_challenged_by_observed_result": 23,
       "canonical_rows_challenged": 19,
       "rows_using_state_before_measurement": 0,
       "high_similarity_rows_without_structural_evidence": 0,
@@ -1950,7 +1998,7 @@
       "canonical_confidence_distribution": {
         "LOW": 29,
         "MEDIUM": 21,
-        "VERY_LOW": 50
+        "VERY_LOW": 39
       },
       "profile": {
         "reference_profile_id": "FARM_ZH_01::Кукурудза на зерно::f2aebc602874811f",
@@ -3096,57 +3144,50 @@
     },
     "культура №5": {
       "completed_targets": 112,
-      "canonical_reference_established": 48,
-      "diagnostic_only": 61,
-      "reference_not_established": 3,
-      "money_eligible": 13,
-      "money_ineligible": 99,
-      "same_season_money_eligible": 13,
+      "canonical_reference_established": 28,
+      "diagnostic_only": 84,
+      "reference_not_established": 0,
+      "money_eligible": 14,
+      "money_ineligible": 98,
+      "same_season_money_eligible": 14,
       "cross_season_money_eligible": 0,
-      "cross_season_rows": 13,
-      "cross_season_canonical": 13,
+      "cross_season_rows": 0,
+      "cross_season_canonical": 0,
       "cross_season_diagnostic_only": 0,
-      "same_season_canonical": 35,
+      "same_season_canonical": 28,
       "money_ineligible_reasons": {
-        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 92,
-        "COMPARATOR_MEMBERSHIP_UNSTABLE": 93,
-        "COMPARISON_IS_WEAK_CONTEXT_ONLY": 84,
+        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 22,
+        "COMPARATOR_MEMBERSHIP_UNSTABLE": 16,
+        "COMPARISON_IS_WEAK_CONTEXT_ONLY": 71,
         "EMPIRICAL_FRONTIER_NOT_ESTABLISHED": 84,
-        "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING": 3,
-        "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY": 84,
-        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 84,
-        "MATERIAL_CHALLENGER_DISAGREEMENT": 31,
-        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 3,
-        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 15,
-        "REFERENCE_NOT_CANONICAL": 64
+        "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING": 5,
+        "MATERIAL_CHALLENGER_DISAGREEMENT": 30,
+        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 14,
+        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 16,
+        "REFERENCE_NOT_CANONICAL": 84
       },
       "not_canonical_reasons": {
-        "NO_SAME_SEASON_QUALIFYING_PEER_POOL": 61
+        "SAME_SEASON_LOW_EVIDENCE": 84
       },
-      "reference_not_established_reasons": {
-        "INSUFFICIENT_INTERNAL_PEER_SUPPORT": 3
-      },
-      "coverage": 0.4286,
-      "shortfall_rows": 36,
-      "money_eligible_shortfall_rows": 13,
-      "outperformance_rows": 12,
+      "reference_not_established_reasons": {},
+      "coverage": 0.25,
+      "shortfall_rows": 21,
+      "money_eligible_shortfall_rows": 14,
+      "outperformance_rows": 7,
       "outperformance_rate": 0.25,
       "upper_coverage": 0.75,
       "same_season_high_similarity": 18,
       "same_season_relaxed": 3,
-      "same_season_widened": 5,
-      "same_season_other_type": 9,
-      "cross_season_conditioned": 13,
-      "same_season_low_evidence": 61,
+      "same_season_widened": 0,
+      "same_season_other_type": 7,
+      "cross_season_conditioned": 0,
+      "same_season_low_evidence": 84,
       "raw_cross_season_canonical_rows": 0,
       "fallback_distribution": {
-        "CROSS_SEASON_TARGET_SEASON_CONDITIONED": 13,
-        "REFERENCE_NOT_ESTABLISHED": 3,
-        "SAME_SEASON_LOW_EVIDENCE": 61,
-        "SAME_SEASON_OTHER_TYPE_PENALISED": 9,
+        "SAME_SEASON_LOW_EVIDENCE": 84,
+        "SAME_SEASON_OTHER_TYPE_PENALISED": 7,
         "SAME_SEASON_SAME_TYPE_HIGH_SIMILARITY": 18,
-        "SAME_SEASON_SAME_TYPE_RELAXED_SIMILARITY": 3,
-        "SAME_SEASON_SAME_TYPE_WIDENED": 5
+        "SAME_SEASON_SAME_TYPE_RELAXED_SIMILARITY": 3
       },
       "origin_distribution": {
         "CROSS_SEASON_TARGET_SEASON_CONDITIONED": 22,
@@ -3161,171 +3202,182 @@
       "direct_similarity_rows": 3,
       "field_type_unavailable_rows": 3,
       "raw_peer_count": {
-        "n": 48,
+        "n": 28,
         "min": 5.0,
-        "median": 10.0,
-        "mean": 24.0625,
-        "max": 85.0
+        "median": 8.0,
+        "mean": 10.7857,
+        "max": 22.0
       },
       "weight_effective_count": {
-        "n": 48,
+        "n": 28,
         "min": 4.6792,
-        "median": 9.8017,
-        "mean": 12.6025,
-        "max": 31.006
+        "median": 7.02,
+        "mean": 7.422,
+        "max": 10.4926
       },
       "evidence_adjusted_effective_support": {
-        "n": 48,
+        "n": 28,
         "min": 2.0243,
-        "p10": 2.0944,
-        "median": 2.4695,
-        "p90": 3.821,
-        "max": 7.4433,
-        "mean": 2.7898
+        "p10": 2.0622,
+        "median": 2.2719,
+        "p90": 2.7152,
+        "max": 3.2447,
+        "mean": 2.3503
       },
       "similarity_evidence_mass": {
-        "n": 48,
+        "n": 28,
         "min": 2.0243,
-        "median": 2.4695,
-        "mean": 2.7898,
-        "max": 7.4433
+        "median": 2.2719,
+        "mean": 2.3503,
+        "max": 3.2447
       },
       "similarity_support": {
-        "n": 48,
-        "min": 0.25,
-        "p10": 0.2884,
-        "median": 0.4598,
+        "n": 28,
+        "min": 0.3049,
+        "p10": 0.326,
+        "median": 0.5433,
         "p90": 0.68,
         "max": 0.68,
-        "mean": 0.4812
+        "mean": 0.5399
       },
       "reference_t_ha": {
-        "n": 48,
+        "n": 28,
         "min": 3.88,
         "p10": 4.96,
-        "median": 7.4958,
+        "median": 7.44,
         "p90": 8.66,
         "max": 8.66,
-        "mean": 6.9403
+        "mean": 6.9882
       },
       "signed_deviation_t_ha": {
-        "n": 48,
+        "n": 28,
         "min": -6.28,
-        "p10": -2.5955,
-        "median": -1.1491,
-        "p90": 0.6751,
+        "p10": -2.773,
+        "median": -1.62,
+        "p90": 1.038,
         "max": 2.03,
-        "mean": -1.0886
+        "mean": -1.3293
       },
       "shortfall_t_ha": {
-        "n": 48,
+        "n": 28,
         "min": 0.0,
         "p10": 0.0,
-        "median": 1.1491,
-        "p90": 2.5955,
+        "median": 1.62,
+        "p90": 2.773,
         "max": 6.28,
-        "mean": 1.2755
+        "mean": 1.5586
       },
       "money_ready_shortfall_t_ha": {
-        "n": 13,
+        "n": 14,
         "min": 0.63,
-        "p10": 0.858,
-        "median": 1.81,
-        "p90": 2.582,
+        "p10": 0.892,
+        "median": 1.825,
+        "p90": 2.543,
         "max": 2.92,
-        "mean": 1.7608
+        "mean": 1.7893
       },
       "outperformance_t_ha": {
-        "n": 48,
+        "n": 28,
         "min": 0.0,
         "p10": 0.0,
         "median": 0.0,
-        "p90": 0.6751,
+        "p90": 1.038,
         "max": 2.03,
-        "mean": 0.1869
+        "mean": 0.2293
       },
       "stability_band_half_width_t_ha": {
-        "n": 48,
+        "n": 28,
         "min": 0.2395,
-        "p10": 0.3671,
-        "median": 0.6842,
-        "p90": 0.9618,
+        "p10": 0.2902,
+        "median": 0.6715,
+        "p90": 1.0095,
         "max": 1.4181,
-        "mean": 0.6634
+        "mean": 0.669
       },
       "challenger_disagreement": {
-        "n": 48,
-        "min": 0.07,
-        "median": 0.1745,
-        "mean": 0.2301,
+        "n": 28,
+        "min": 0.0974,
+        "median": 0.1724,
+        "mean": 0.23,
         "max": 0.5722
       },
       "p_k_mg_s_relative_shift": {
-        "n": 48,
+        "n": 28,
         "min": -0.0758,
         "median": 0.0,
-        "mean": -0.0057,
+        "mean": -0.0096,
         "max": 0.0222
       },
       "upper_at_observed_peer_maximum_rows": 0,
       "extreme_gap_rows": 2,
       "extreme_gap_money_ready_rows": 0,
       "extreme_gap_data_check_failed": 0,
-      "robust_shortfall_rows": 18,
-      "shortfall_money_ready_rows": 13,
+      "robust_shortfall_rows": 20,
+      "shortfall_money_ready_rows": 14,
       "lost_by_reason": {
-        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 92,
-        "COMPARATOR_MEMBERSHIP_UNSTABLE": 93,
-        "COMPARISON_IS_WEAK_CONTEXT_ONLY": 84,
+        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 22,
+        "COMPARATOR_MEMBERSHIP_UNSTABLE": 16,
+        "COMPARISON_IS_WEAK_CONTEXT_ONLY": 71,
         "EMPIRICAL_FRONTIER_NOT_ESTABLISHED": 84,
-        "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING": 3,
-        "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY": 84,
-        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 84,
-        "MATERIAL_CHALLENGER_DISAGREEMENT": 31,
-        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 3,
-        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 15,
-        "REFERENCE_NOT_CANONICAL": 64
+        "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING": 5,
+        "MATERIAL_CHALLENGER_DISAGREEMENT": 30,
+        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 14,
+        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 16,
+        "REFERENCE_NOT_CANONICAL": 84
       },
       "lost_as_sole_reason": {
         "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 1,
-        "COMPARATOR_MEMBERSHIP_UNSTABLE": 1,
         "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING": 1,
-        "MATERIAL_CHALLENGER_DISAGREEMENT": 2
+        "MATERIAL_CHALLENGER_DISAGREEMENT": 3
       },
-      "lost_to_extreme_gap_review": 3,
-      "empirical_reference_rows": 28,
-      "q_fallback_rows": 81,
-      "qualifying_peer_fields": {
-        "n": 48,
-        "min": 0.0,
-        "p10": 0.0,
-        "median": 5.0,
+      "lost_to_extreme_gap_review": 5,
+      "qualified_same_season_empirical": 28,
+      "diagnostic_same_season_empirical": 84,
+      "total_same_season_empirical": 112,
+      "q_cross_season_fallback": 0,
+      "no_reference_established": 0,
+      "no_local_empirical_reasons": {},
+      "other_same_crop_season_fields": {
+        "n": 112,
+        "min": 13.0,
+        "p10": 13.0,
+        "median": 19.0,
         "p90": 22.0,
         "max": 22.0,
-        "mean": 6.2917
+        "mean": 18.3393
+      },
+      "empirical_reference_rows": 112,
+      "q_fallback_rows": 0,
+      "qualifying_peer_fields": {
+        "n": 28,
+        "min": 5.0,
+        "p10": 5.0,
+        "median": 8.0,
+        "p90": 22.0,
+        "max": 22.0,
+        "mean": 10.7857
       },
       "rows_with_five_or_more_peers": 28,
       "comparability_distribution": {
         "BEHAVIOURALLY_SUPPORTED": 2,
-        "PHYSICALLY_SUPPORTED": 26,
-        "WEAK_CONTEXT_ONLY": 84
+        "PHYSICALLY_SUPPORTED": 39,
+        "WEAK_CONTEXT_ONLY": 71
       },
       "comparator_membership_distribution": {
-        "COMPARATOR_MEMBERSHIP_STABLE": 26,
-        "COMPARATOR_SENSITIVITY_NOT_AVAILABLE": 86
+        "COMPARATOR_MEMBERSHIP_STABLE": 112
       },
       "q_challenger_distribution": {
-        "Q_AGREES_WITH_EMPIRICAL_FRONTIER": 106,
+        "Q_AGREES_WITH_EMPIRICAL_FRONTIER": 95,
         "Q_CHALLENGER_NOT_AVAILABLE": 3,
-        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 3
+        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 14
       },
       "cross_season_demonstration_distribution": {
         "CROSS_SEASON_LOCAL_DEMONSTRATION_ESTABLISHED": 22,
         "NOT_A_CROSS_SEASON_ROUTE": 90
       },
       "trajectory_distribution": {
-        "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER": 69,
-        "TRAJECTORY_DISAGREES_WITH_EMPIRICAL_FRONTIER": 17,
+        "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER": 76,
+        "TRAJECTORY_DISAGREES_WITH_EMPIRICAL_FRONTIER": 10,
         "TRAJECTORY_UNKNOWN": 26
       },
       "empirical_range_width_t_ha": {
@@ -3346,21 +3398,21 @@
         "max": 5.99,
         "mean": 1.5325
       },
-      "references_challenged_by_observed_result": 15,
-      "canonical_rows_challenged": 10,
+      "references_challenged_by_observed_result": 16,
+      "canonical_rows_challenged": 7,
       "rows_using_state_before_measurement": 0,
       "high_similarity_rows_without_structural_evidence": 0,
       "confidence_distribution": {
         "HIGH": 6,
-        "LOW": 16,
+        "LOW": 7,
         "MEDIUM": 8,
-        "VERY_LOW": 82
+        "VERY_LOW": 91
       },
       "canonical_confidence_distribution": {
         "HIGH": 6,
-        "LOW": 16,
+        "LOW": 7,
         "MEDIUM": 8,
-        "VERY_LOW": 18
+        "VERY_LOW": 7
       },
       "profile": {
         "reference_profile_id": "FARM_ZH_01::Пшениця озима::3dc9c5b3b4f91a6a",
@@ -4546,57 +4598,50 @@
     },
     "культура №6": {
       "completed_targets": 99,
-      "canonical_reference_established": 86,
-      "diagnostic_only": 11,
-      "reference_not_established": 2,
+      "canonical_reference_established": 10,
+      "diagnostic_only": 89,
+      "reference_not_established": 0,
       "money_eligible": 6,
       "money_ineligible": 93,
       "same_season_money_eligible": 6,
       "cross_season_money_eligible": 0,
-      "cross_season_rows": 5,
-      "cross_season_canonical": 5,
+      "cross_season_rows": 0,
+      "cross_season_canonical": 0,
       "cross_season_diagnostic_only": 0,
-      "same_season_canonical": 81,
+      "same_season_canonical": 10,
       "money_ineligible_reasons": {
-        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 91,
-        "COMPARATOR_MEMBERSHIP_UNSTABLE": 90,
-        "COMPARISON_IS_WEAK_CONTEXT_ONLY": 90,
+        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 19,
+        "COMPARATOR_MEMBERSHIP_UNSTABLE": 12,
+        "COMPARISON_IS_WEAK_CONTEXT_ONLY": 83,
         "EMPIRICAL_FRONTIER_NOT_ESTABLISHED": 89,
-        "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING": 5,
-        "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY": 89,
-        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 89,
-        "MATERIAL_CHALLENGER_DISAGREEMENT": 18,
-        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 1,
+        "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING": 12,
+        "MATERIAL_CHALLENGER_DISAGREEMENT": 21,
+        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 15,
         "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 12,
-        "REFERENCE_NOT_CANONICAL": 13
+        "REFERENCE_NOT_CANONICAL": 89
       },
       "not_canonical_reasons": {
-        "NO_SAME_SEASON_QUALIFYING_PEER_POOL": 11
+        "SAME_SEASON_LOW_EVIDENCE": 89
       },
-      "reference_not_established_reasons": {
-        "INSUFFICIENT_INTERNAL_PEER_SUPPORT": 2
-      },
-      "coverage": 0.8687,
-      "shortfall_rows": 65,
+      "reference_not_established_reasons": {},
+      "coverage": 0.101,
+      "shortfall_rows": 9,
       "money_eligible_shortfall_rows": 6,
-      "outperformance_rows": 21,
-      "outperformance_rate": 0.2442,
-      "upper_coverage": 0.7558,
-      "same_season_high_similarity": 41,
-      "same_season_relaxed": 4,
-      "same_season_widened": 10,
-      "same_season_other_type": 26,
-      "cross_season_conditioned": 5,
-      "same_season_low_evidence": 11,
+      "outperformance_rows": 1,
+      "outperformance_rate": 0.1,
+      "upper_coverage": 0.9,
+      "same_season_high_similarity": 8,
+      "same_season_relaxed": 1,
+      "same_season_widened": 0,
+      "same_season_other_type": 1,
+      "cross_season_conditioned": 0,
+      "same_season_low_evidence": 89,
       "raw_cross_season_canonical_rows": 0,
       "fallback_distribution": {
-        "CROSS_SEASON_TARGET_SEASON_CONDITIONED": 5,
-        "REFERENCE_NOT_ESTABLISHED": 2,
-        "SAME_SEASON_LOW_EVIDENCE": 11,
-        "SAME_SEASON_OTHER_TYPE_PENALISED": 26,
-        "SAME_SEASON_SAME_TYPE_HIGH_SIMILARITY": 41,
-        "SAME_SEASON_SAME_TYPE_RELAXED_SIMILARITY": 4,
-        "SAME_SEASON_SAME_TYPE_WIDENED": 10
+        "SAME_SEASON_LOW_EVIDENCE": 89,
+        "SAME_SEASON_OTHER_TYPE_PENALISED": 1,
+        "SAME_SEASON_SAME_TYPE_HIGH_SIMILARITY": 8,
+        "SAME_SEASON_SAME_TYPE_RELAXED_SIMILARITY": 1
       },
       "origin_distribution": {
         "CROSS_SEASON_TARGET_SEASON_CONDITIONED": 5,
@@ -4611,70 +4656,70 @@
       "direct_similarity_rows": 1,
       "field_type_unavailable_rows": 1,
       "raw_peer_count": {
-        "n": 86,
-        "min": 2.0,
+        "n": 10,
+        "min": 8.0,
         "median": 10.0,
-        "mean": 13.2907,
-        "max": 65.0
+        "mean": 10.6,
+        "max": 18.0
       },
       "weight_effective_count": {
-        "n": 86,
-        "min": 1.9394,
-        "median": 8.8454,
-        "mean": 9.7559,
-        "max": 39.2378
+        "n": 10,
+        "min": 7.198,
+        "median": 9.159,
+        "mean": 9.2377,
+        "max": 10.8022
       },
       "evidence_adjusted_effective_support": {
-        "n": 86,
-        "min": 1.0034,
-        "p10": 1.1356,
-        "median": 1.997,
-        "p90": 2.9046,
-        "max": 8.5246,
-        "mean": 2.0961
+        "n": 10,
+        "min": 2.0209,
+        "p10": 2.0344,
+        "median": 2.3609,
+        "p90": 3.077,
+        "max": 3.1945,
+        "mean": 2.5267
       },
       "similarity_evidence_mass": {
-        "n": 86,
-        "min": 1.0034,
-        "median": 1.997,
-        "mean": 2.0961,
-        "max": 8.5246
+        "n": 10,
+        "min": 2.0209,
+        "median": 2.3609,
+        "mean": 2.5267,
+        "max": 3.1945
       },
       "similarity_support": {
-        "n": 86,
-        "min": 0.25,
-        "p10": 0.25,
-        "median": 0.4863,
-        "p90": 0.6694,
-        "max": 0.72,
-        "mean": 0.4521
+        "n": 10,
+        "min": 0.3166,
+        "p10": 0.3214,
+        "median": 0.373,
+        "p90": 0.4284,
+        "max": 0.4344,
+        "mean": 0.3742
       },
       "reference_t_ha": {
-        "n": 86,
-        "min": 2.0188,
-        "p10": 2.297,
+        "n": 10,
+        "min": 3.15,
+        "p10": 3.15,
         "median": 3.15,
-        "p90": 4.2457,
+        "p90": 4.49,
         "max": 4.49,
-        "mean": 3.3015
+        "mean": 3.653
       },
       "signed_deviation_t_ha": {
-        "n": 86,
-        "min": -3.1327,
-        "p10": -1.3552,
-        "median": -0.3705,
-        "p90": 0.3722,
-        "max": 1.2921,
-        "mean": -0.4964
+        "n": 10,
+        "min": -1.26,
+        "p10": -1.242,
+        "median": -0.515,
+        "p90": -0.086,
+        "max": 0.49,
+        "mean": -0.584
       },
       "shortfall_t_ha": {
-        "n": 86,
+        "n": 10,
         "min": 0.0,
-        "p10": 0.0,
-        "median": 0.3705,
-        "p90": 1.3552,
-        "max": 3.1327,
-        "mean": 0.6008
+        "p10": 0.135,
+        "median": 0.515,
+        "p90": 1.242,
+        "max": 1.26,
+        "mean": 0.633
       },
       "money_ready_shortfall_t_ha": {
         "n": 6,
@@ -4686,95 +4731,107 @@
         "mean": 0.7733
       },
       "outperformance_t_ha": {
-        "n": 86,
+        "n": 10,
         "min": 0.0,
         "p10": 0.0,
         "median": 0.0,
-        "p90": 0.3722,
-        "max": 1.2921,
-        "mean": 0.1044
+        "p90": 0.049,
+        "max": 0.49,
+        "mean": 0.049
       },
       "stability_band_half_width_t_ha": {
-        "n": 86,
-        "min": 0.05,
-        "p10": 0.1749,
-        "median": 0.3448,
-        "p90": 0.5783,
-        "max": 1.1491,
-        "mean": 0.3972
+        "n": 10,
+        "min": 0.1333,
+        "p10": 0.1334,
+        "median": 0.266,
+        "p90": 0.343,
+        "max": 0.3579,
+        "mean": 0.2548
       },
       "challenger_disagreement": {
-        "n": 86,
-        "min": 0.0031,
-        "median": 0.1562,
-        "mean": 0.1601,
-        "max": 0.8015
+        "n": 10,
+        "min": 0.0161,
+        "median": 0.1114,
+        "mean": 0.1226,
+        "max": 0.2163
       },
       "p_k_mg_s_relative_shift": {
-        "n": 86,
-        "min": -0.0339,
-        "median": 0.0,
-        "mean": 0.0017,
-        "max": 0.0997
+        "n": 10,
+        "min": -0.0003,
+        "median": 0.0005,
+        "mean": 0.0004,
+        "max": 0.0013
       },
       "upper_at_observed_peer_maximum_rows": 0,
-      "extreme_gap_rows": 5,
+      "extreme_gap_rows": 0,
       "extreme_gap_money_ready_rows": 0,
       "extreme_gap_data_check_failed": 0,
       "robust_shortfall_rows": 8,
       "shortfall_money_ready_rows": 6,
       "lost_by_reason": {
-        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 91,
-        "COMPARATOR_MEMBERSHIP_UNSTABLE": 90,
-        "COMPARISON_IS_WEAK_CONTEXT_ONLY": 90,
+        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 19,
+        "COMPARATOR_MEMBERSHIP_UNSTABLE": 12,
+        "COMPARISON_IS_WEAK_CONTEXT_ONLY": 83,
         "EMPIRICAL_FRONTIER_NOT_ESTABLISHED": 89,
-        "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING": 5,
-        "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY": 89,
-        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 89,
-        "MATERIAL_CHALLENGER_DISAGREEMENT": 18,
-        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 1,
+        "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING": 12,
+        "MATERIAL_CHALLENGER_DISAGREEMENT": 21,
+        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 15,
         "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 12,
-        "REFERENCE_NOT_CANONICAL": 13
+        "REFERENCE_NOT_CANONICAL": 89
       },
       "lost_as_sole_reason": {
         "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 1,
         "COMPARISON_IS_WEAK_CONTEXT_ONLY": 1,
         "Q_CHALLENGES_EMPIRICAL_FRONTIER": 1
       },
-      "lost_to_extreme_gap_review": 5,
-      "empirical_reference_rows": 10,
-      "q_fallback_rows": 87,
+      "lost_to_extreme_gap_review": 12,
+      "qualified_same_season_empirical": 10,
+      "diagnostic_same_season_empirical": 89,
+      "total_same_season_empirical": 99,
+      "q_cross_season_fallback": 0,
+      "no_reference_established": 0,
+      "no_local_empirical_reasons": {},
+      "other_same_crop_season_fields": {
+        "n": 99,
+        "min": 9.0,
+        "p10": 9.8,
+        "median": 18.0,
+        "p90": 24.0,
+        "max": 24.0,
+        "mean": 17.5354
+      },
+      "empirical_reference_rows": 99,
+      "q_fallback_rows": 0,
       "qualifying_peer_fields": {
-        "n": 86,
-        "min": 0.0,
-        "p10": 0.0,
-        "median": 0.0,
-        "p90": 8.5,
+        "n": 10,
+        "min": 8.0,
+        "p10": 8.9,
+        "median": 10.0,
+        "p90": 11.7,
         "max": 18.0,
-        "mean": 1.2326
+        "mean": 10.6
       },
       "rows_with_five_or_more_peers": 10,
       "comparability_distribution": {
         "BEHAVIOURALLY_SUPPORTED": 4,
-        "PHYSICALLY_SUPPORTED": 5,
-        "WEAK_CONTEXT_ONLY": 90
+        "PHYSICALLY_SUPPORTED": 12,
+        "WEAK_CONTEXT_ONLY": 83
       },
       "comparator_membership_distribution": {
-        "COMPARATOR_MEMBERSHIP_STABLE": 10,
-        "COMPARATOR_SENSITIVITY_NOT_AVAILABLE": 89
+        "COMPARATOR_MEMBERSHIP_STABLE": 99
       },
       "q_challenger_distribution": {
-        "Q_AGREES_WITH_EMPIRICAL_FRONTIER": 96,
+        "Q_AGREES_WITH_EMPIRICAL_FRONTIER": 82,
         "Q_CHALLENGER_NOT_AVAILABLE": 2,
-        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 1
+        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 15
       },
       "cross_season_demonstration_distribution": {
         "CROSS_SEASON_LOCAL_DEMONSTRATION_ESTABLISHED": 5,
         "NOT_A_CROSS_SEASON_ROUTE": 94
       },
       "trajectory_distribution": {
-        "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER": 74,
-        "TRAJECTORY_DISAGREES_WITH_EMPIRICAL_FRONTIER": 13,
+        "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER": 81,
+        "TRAJECTORY_DISAGREES_WITH_EMPIRICAL_FRONTIER": 6,
         "TRAJECTORY_UNKNOWN": 12
       },
       "empirical_range_width_t_ha": {
@@ -4796,20 +4853,19 @@
         "mean": 0.565
       },
       "references_challenged_by_observed_result": 12,
-      "canonical_rows_challenged": 11,
+      "canonical_rows_challenged": 1,
       "rows_using_state_before_measurement": 0,
       "high_similarity_rows_without_structural_evidence": 0,
       "confidence_distribution": {
-        "HIGH": 28,
-        "LOW": 26,
-        "MEDIUM": 17,
-        "VERY_LOW": 28
+        "HIGH": 7,
+        "LOW": 6,
+        "MEDIUM": 1,
+        "VERY_LOW": 85
       },
       "canonical_confidence_distribution": {
-        "HIGH": 28,
-        "LOW": 26,
-        "MEDIUM": 17,
-        "VERY_LOW": 15
+        "HIGH": 7,
+        "LOW": 2,
+        "MEDIUM": 1
       },
       "profile": {
         "reference_profile_id": "FARM_ZH_01::Ріпак озимий::61295bf3c516301f",
@@ -6076,38 +6132,32 @@
     "культура №7": {
       "completed_targets": 59,
       "canonical_reference_established": 15,
-      "diagnostic_only": 33,
-      "reference_not_established": 11,
+      "diagnostic_only": 44,
+      "reference_not_established": 0,
       "money_eligible": 0,
       "money_ineligible": 59,
       "same_season_money_eligible": 0,
       "cross_season_money_eligible": 0,
-      "cross_season_rows": 4,
+      "cross_season_rows": 0,
       "cross_season_canonical": 0,
-      "cross_season_diagnostic_only": 4,
+      "cross_season_diagnostic_only": 0,
       "same_season_canonical": 15,
       "money_ineligible_reasons": {
-        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 57,
-        "COMPARATOR_MEMBERSHIP_UNSTABLE": 56,
-        "COMPARISON_IS_WEAK_CONTEXT_ONLY": 47,
-        "CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED": 4,
+        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 21,
+        "COMPARATOR_MEMBERSHIP_UNSTABLE": 15,
+        "COMPARISON_IS_WEAK_CONTEXT_ONLY": 49,
         "EMPIRICAL_FRONTIER_NOT_ESTABLISHED": 44,
-        "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING": 6,
-        "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY": 44,
-        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 52,
-        "MATERIAL_CHALLENGER_DISAGREEMENT": 9,
-        "PROFILE_NOT_ACCEPTED": 33,
-        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 7,
-        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 12,
+        "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING": 7,
+        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 8,
+        "MATERIAL_CHALLENGER_DISAGREEMENT": 17,
+        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 11,
+        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 14,
         "REFERENCE_NOT_CANONICAL": 44
       },
       "not_canonical_reasons": {
-        "CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED": 4,
-        "PROFILE_NOT_ACCEPTED": 29
+        "SAME_SEASON_LOW_EVIDENCE": 44
       },
-      "reference_not_established_reasons": {
-        "INSUFFICIENT_INTERNAL_PEER_SUPPORT": 11
-      },
+      "reference_not_established_reasons": {},
       "coverage": 0.2542,
       "shortfall_rows": 4,
       "money_eligible_shortfall_rows": 0,
@@ -6118,13 +6168,11 @@
       "same_season_relaxed": 4,
       "same_season_widened": 2,
       "same_season_other_type": 2,
-      "cross_season_conditioned": 4,
-      "same_season_low_evidence": 29,
+      "cross_season_conditioned": 0,
+      "same_season_low_evidence": 44,
       "raw_cross_season_canonical_rows": 0,
       "fallback_distribution": {
-        "CROSS_SEASON_TARGET_SEASON_CONDITIONED": 4,
-        "REFERENCE_NOT_ESTABLISHED": 11,
-        "SAME_SEASON_LOW_EVIDENCE": 29,
+        "SAME_SEASON_LOW_EVIDENCE": 44,
         "SAME_SEASON_OTHER_TYPE_PENALISED": 2,
         "SAME_SEASON_SAME_TYPE_HIGH_SIMILARITY": 7,
         "SAME_SEASON_SAME_TYPE_RELAXED_SIMILARITY": 4,
@@ -6247,26 +6295,38 @@
       "robust_shortfall_rows": 2,
       "shortfall_money_ready_rows": 0,
       "lost_by_reason": {
-        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 57,
-        "COMPARATOR_MEMBERSHIP_UNSTABLE": 56,
-        "COMPARISON_IS_WEAK_CONTEXT_ONLY": 47,
-        "CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED": 4,
+        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 21,
+        "COMPARATOR_MEMBERSHIP_UNSTABLE": 15,
+        "COMPARISON_IS_WEAK_CONTEXT_ONLY": 49,
         "EMPIRICAL_FRONTIER_NOT_ESTABLISHED": 44,
-        "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING": 6,
-        "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY": 44,
-        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 52,
-        "MATERIAL_CHALLENGER_DISAGREEMENT": 9,
-        "PROFILE_NOT_ACCEPTED": 33,
-        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 7,
-        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 12,
+        "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING": 7,
+        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 8,
+        "MATERIAL_CHALLENGER_DISAGREEMENT": 17,
+        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 11,
+        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 14,
         "REFERENCE_NOT_CANONICAL": 44
       },
       "lost_as_sole_reason": {
         "MATERIAL_CHALLENGER_DISAGREEMENT": 2
       },
-      "lost_to_extreme_gap_review": 6,
-      "empirical_reference_rows": 15,
-      "q_fallback_rows": 33,
+      "lost_to_extreme_gap_review": 7,
+      "qualified_same_season_empirical": 15,
+      "diagnostic_same_season_empirical": 44,
+      "total_same_season_empirical": 59,
+      "q_cross_season_fallback": 0,
+      "no_reference_established": 0,
+      "no_local_empirical_reasons": {},
+      "other_same_crop_season_fields": {
+        "n": 59,
+        "min": 5.0,
+        "p10": 5.8,
+        "median": 17.0,
+        "p90": 17.0,
+        "max": 17.0,
+        "mean": 13.1186
+      },
+      "empirical_reference_rows": 59,
+      "q_fallback_rows": 0,
       "qualifying_peer_fields": {
         "n": 15,
         "min": 3.0,
@@ -6278,37 +6338,36 @@
       },
       "rows_with_five_or_more_peers": 7,
       "comparability_distribution": {
-        "BEHAVIOURALLY_SUPPORTED": 10,
+        "BEHAVIOURALLY_SUPPORTED": 8,
         "PHYSICALLY_SUPPORTED": 2,
-        "WEAK_CONTEXT_ONLY": 47
+        "WEAK_CONTEXT_ONLY": 49
       },
       "comparator_membership_distribution": {
-        "COMPARATOR_MEMBERSHIP_STABLE": 12,
-        "COMPARATOR_SENSITIVITY_NOT_AVAILABLE": 47
+        "COMPARATOR_MEMBERSHIP_STABLE": 58,
+        "COMPARATOR_MEMBERSHIP_UNSTABLE": 1
       },
       "q_challenger_distribution": {
-        "Q_AGREES_WITH_EMPIRICAL_FRONTIER": 39,
+        "Q_AGREES_WITH_EMPIRICAL_FRONTIER": 35,
         "Q_CHALLENGER_NOT_AVAILABLE": 13,
-        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 7
+        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 11
       },
       "cross_season_demonstration_distribution": {
-        "CROSS_SEASON_LOCAL_DEMONSTRATION_ESTABLISHED": 5,
-        "CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED": 4,
+        "CROSS_SEASON_LOCAL_DEMONSTRATION_ESTABLISHED": 9,
         "NOT_A_CROSS_SEASON_ROUTE": 50
       },
       "trajectory_distribution": {
-        "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER": 33,
-        "TRAJECTORY_DISAGREES_WITH_EMPIRICAL_FRONTIER": 2,
+        "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER": 34,
+        "TRAJECTORY_DISAGREES_WITH_EMPIRICAL_FRONTIER": 1,
         "TRAJECTORY_UNKNOWN": 24
       },
       "empirical_range_width_t_ha": {
         "n": 15,
         "min": 0.0,
-        "p10": 0.0,
-        "median": 0.05,
+        "p10": 0.008,
+        "median": 0.14,
         "p90": 0.78,
-        "max": 1.72,
-        "mean": 0.274
+        "max": 1.85,
+        "mean": 0.338
       },
       "physical_shortfall_low_t_ha": {
         "n": 2,
@@ -6319,18 +6378,18 @@
         "max": 0.06,
         "mean": 0.045
       },
-      "references_challenged_by_observed_result": 12,
-      "canonical_rows_challenged": 11,
+      "references_challenged_by_observed_result": 14,
+      "canonical_rows_challenged": 10,
       "rows_using_state_before_measurement": 0,
       "high_similarity_rows_without_structural_evidence": 0,
       "confidence_distribution": {
-        "LOW": 12,
-        "MEDIUM": 1,
-        "VERY_LOW": 46
+        "LOW": 9,
+        "MEDIUM": 2,
+        "VERY_LOW": 48
       },
       "canonical_confidence_distribution": {
-        "LOW": 10,
-        "MEDIUM": 1,
+        "LOW": 9,
+        "MEDIUM": 2,
         "VERY_LOW": 4
       },
       "profile": {
@@ -7213,54 +7272,46 @@
     },
     "культура №8": {
       "completed_targets": 79,
-      "canonical_reference_established": 32,
-      "diagnostic_only": 45,
-      "reference_not_established": 2,
+      "canonical_reference_established": 31,
+      "diagnostic_only": 48,
+      "reference_not_established": 0,
       "money_eligible": 14,
       "money_ineligible": 65,
       "same_season_money_eligible": 14,
       "cross_season_money_eligible": 0,
-      "cross_season_rows": 8,
-      "cross_season_canonical": 1,
-      "cross_season_diagnostic_only": 7,
+      "cross_season_rows": 0,
+      "cross_season_canonical": 0,
+      "cross_season_diagnostic_only": 0,
       "same_season_canonical": 31,
       "money_ineligible_reasons": {
-        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 60,
-        "COMPARATOR_MEMBERSHIP_UNSTABLE": 57,
+        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 21,
+        "COMPARATOR_MEMBERSHIP_UNSTABLE": 13,
         "COMPARISON_IS_WEAK_CONTEXT_ONLY": 52,
-        "CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED": 7,
         "EMPIRICAL_FRONTIER_NOT_ESTABLISHED": 48,
-        "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY": 48,
-        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 48,
-        "MATERIAL_CHALLENGER_DISAGREEMENT": 21,
-        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 7,
-        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 9,
-        "REFERENCE_NOT_CANONICAL": 47
+        "MATERIAL_CHALLENGER_DISAGREEMENT": 25,
+        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 15,
+        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 13,
+        "REFERENCE_NOT_CANONICAL": 48
       },
       "not_canonical_reasons": {
-        "CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED": 7,
-        "NO_SAME_SEASON_QUALIFYING_PEER_POOL": 38
+        "SAME_SEASON_LOW_EVIDENCE": 48
       },
-      "reference_not_established_reasons": {
-        "INSUFFICIENT_INTERNAL_PEER_SUPPORT": 2
-      },
-      "coverage": 0.4051,
-      "shortfall_rows": 24,
+      "reference_not_established_reasons": {},
+      "coverage": 0.3924,
+      "shortfall_rows": 23,
       "money_eligible_shortfall_rows": 14,
       "outperformance_rows": 8,
-      "outperformance_rate": 0.25,
-      "upper_coverage": 0.75,
+      "outperformance_rate": 0.2581,
+      "upper_coverage": 0.7419,
       "same_season_high_similarity": 0,
       "same_season_relaxed": 0,
       "same_season_widened": 28,
       "same_season_other_type": 3,
-      "cross_season_conditioned": 8,
-      "same_season_low_evidence": 38,
+      "cross_season_conditioned": 0,
+      "same_season_low_evidence": 48,
       "raw_cross_season_canonical_rows": 0,
       "fallback_distribution": {
-        "CROSS_SEASON_TARGET_SEASON_CONDITIONED": 8,
-        "REFERENCE_NOT_ESTABLISHED": 2,
-        "SAME_SEASON_LOW_EVIDENCE": 38,
+        "SAME_SEASON_LOW_EVIDENCE": 48,
         "SAME_SEASON_OTHER_TYPE_PENALISED": 3,
         "SAME_SEASON_SAME_TYPE_WIDENED": 28
       },
@@ -7274,70 +7325,70 @@
       "direct_similarity_rows": 2,
       "field_type_unavailable_rows": 2,
       "raw_peer_count": {
-        "n": 32,
+        "n": 31,
         "min": 6.0,
         "median": 7.0,
-        "mean": 10.75,
-        "max": 45.0
+        "mean": 9.6452,
+        "max": 25.0
       },
       "weight_effective_count": {
-        "n": 32,
+        "n": 31,
         "min": 4.2728,
         "median": 6.0,
-        "mean": 6.3582,
-        "max": 17.2646
+        "mean": 6.0064,
+        "max": 12.0004
       },
       "evidence_adjusted_effective_support": {
-        "n": 32,
+        "n": 31,
         "min": 1.0017,
         "p10": 1.0348,
         "median": 1.5,
         "p90": 1.75,
         "max": 3.0,
-        "mean": 1.4838
+        "mean": 1.4438
       },
       "similarity_evidence_mass": {
-        "n": 32,
+        "n": 31,
         "min": 1.0017,
         "median": 1.5,
-        "mean": 1.4838,
+        "mean": 1.4438,
         "max": 3.0
       },
       "similarity_support": {
-        "n": 32,
+        "n": 31,
         "min": 0.25,
         "p10": 0.25,
         "median": 0.25,
-        "p90": 0.2623,
+        "p90": 0.2637,
         "max": 0.3438,
-        "mean": 0.2547
+        "mean": 0.2548
       },
       "reference_t_ha": {
-        "n": 32,
+        "n": 31,
         "min": 2.32,
-        "p10": 2.844,
-        "median": 2.935,
+        "p10": 2.84,
+        "median": 2.92,
         "p90": 3.63,
-        "max": 3.7344,
-        "mean": 3.0554
+        "max": 3.63,
+        "mean": 3.0335
       },
       "signed_deviation_t_ha": {
-        "n": 32,
+        "n": 31,
         "min": -1.27,
-        "p10": -0.798,
-        "median": -0.275,
-        "p90": 0.176,
+        "p10": -0.8,
+        "median": -0.25,
+        "p90": 0.18,
         "max": 0.34,
-        "mean": -0.3045
+        "mean": -0.2981
       },
       "shortfall_t_ha": {
-        "n": 32,
+        "n": 31,
         "min": 0.0,
         "p10": 0.0,
-        "median": 0.275,
-        "p90": 0.798,
+        "median": 0.25,
+        "p90": 0.8,
         "max": 1.27,
-        "mean": 0.3436
+        "mean": 0.3384
       },
       "money_ready_shortfall_t_ha": {
         "n": 14,
@@ -7349,71 +7400,83 @@
         "mean": 0.475
       },
       "outperformance_t_ha": {
-        "n": 32,
+        "n": 31,
         "min": 0.0,
         "p10": 0.0,
         "median": 0.0,
-        "p90": 0.176,
+        "p90": 0.18,
         "max": 0.34,
-        "mean": 0.0391
+        "mean": 0.0403
       },
       "stability_band_half_width_t_ha": {
-        "n": 32,
+        "n": 31,
         "min": 0.1638,
-        "p10": 0.198,
+        "p10": 0.1978,
         "median": 0.2808,
-        "p90": 0.3903,
+        "p90": 0.3915,
         "max": 0.4335,
-        "mean": 0.2841
+        "mean": 0.284
       },
       "challenger_disagreement": {
-        "n": 32,
+        "n": 31,
         "min": 0.0177,
-        "median": 0.0949,
-        "mean": 0.1178,
+        "median": 0.0928,
+        "mean": 0.1126,
         "max": 0.2971
       },
       "p_k_mg_s_relative_shift": {
-        "n": 32,
+        "n": 31,
         "min": -0.0,
         "median": 0.0,
-        "mean": 0.0095,
+        "mean": 0.0098,
         "max": 0.0773
       },
       "upper_at_observed_peer_maximum_rows": 5,
       "extreme_gap_rows": 0,
       "extreme_gap_money_ready_rows": 0,
       "extreme_gap_data_check_failed": 0,
-      "robust_shortfall_rows": 18,
+      "robust_shortfall_rows": 19,
       "shortfall_money_ready_rows": 14,
       "lost_by_reason": {
-        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 60,
-        "COMPARATOR_MEMBERSHIP_UNSTABLE": 57,
+        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 21,
+        "COMPARATOR_MEMBERSHIP_UNSTABLE": 13,
         "COMPARISON_IS_WEAK_CONTEXT_ONLY": 52,
-        "CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED": 7,
         "EMPIRICAL_FRONTIER_NOT_ESTABLISHED": 48,
-        "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY": 48,
-        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 48,
-        "MATERIAL_CHALLENGER_DISAGREEMENT": 21,
-        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 7,
-        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 9,
-        "REFERENCE_NOT_CANONICAL": 47
+        "MATERIAL_CHALLENGER_DISAGREEMENT": 25,
+        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 15,
+        "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 13,
+        "REFERENCE_NOT_CANONICAL": 48
       },
       "lost_as_sole_reason": {
-        "COMPARISON_IS_WEAK_CONTEXT_ONLY": 2,
+        "COMPARISON_IS_WEAK_CONTEXT_ONLY": 3,
         "MATERIAL_CHALLENGER_DISAGREEMENT": 2
       },
       "lost_to_extreme_gap_review": 0,
-      "empirical_reference_rows": 31,
-      "q_fallback_rows": 46,
+      "qualified_same_season_empirical": 31,
+      "diagnostic_same_season_empirical": 48,
+      "total_same_season_empirical": 79,
+      "q_cross_season_fallback": 0,
+      "no_reference_established": 0,
+      "no_local_empirical_reasons": {},
+      "other_same_crop_season_fields": {
+        "n": 79,
+        "min": 7.0,
+        "p10": 7.0,
+        "median": 23.0,
+        "p90": 25.0,
+        "max": 25.0,
+        "mean": 18.6076
+      },
+      "empirical_reference_rows": 79,
+      "q_fallback_rows": 0,
       "qualifying_peer_fields": {
-        "n": 32,
-        "min": 0.0,
+        "n": 31,
+        "min": 6.0,
         "p10": 7.0,
         "median": 7.0,
-        "p90": 22.5,
+        "p90": 24.0,
         "max": 25.0,
-        "mean": 9.3438
+        "mean": 9.6452
       },
       "rows_with_five_or_more_peers": 31,
       "comparability_distribution": {
@@ -7421,22 +7484,20 @@
         "WEAK_CONTEXT_ONLY": 52
       },
       "comparator_membership_distribution": {
-        "COMPARATOR_MEMBERSHIP_STABLE": 29,
-        "COMPARATOR_SENSITIVITY_NOT_AVAILABLE": 50
+        "COMPARATOR_MEMBERSHIP_STABLE": 79
       },
       "q_challenger_distribution": {
-        "Q_AGREES_WITH_EMPIRICAL_FRONTIER": 70,
+        "Q_AGREES_WITH_EMPIRICAL_FRONTIER": 62,
         "Q_CHALLENGER_NOT_AVAILABLE": 2,
-        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 7
+        "Q_CHALLENGES_EMPIRICAL_FRONTIER": 15
       },
       "cross_season_demonstration_distribution": {
-        "CROSS_SEASON_LOCAL_DEMONSTRATION_ESTABLISHED": 7,
-        "CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED": 7,
+        "CROSS_SEASON_LOCAL_DEMONSTRATION_ESTABLISHED": 14,
         "NOT_A_CROSS_SEASON_ROUTE": 65
       },
       "trajectory_distribution": {
-        "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER": 40,
-        "TRAJECTORY_DISAGREES_WITH_EMPIRICAL_FRONTIER": 28,
+        "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER": 34,
+        "TRAJECTORY_DISAGREES_WITH_EMPIRICAL_FRONTIER": 34,
         "TRAJECTORY_UNKNOWN": 11
       },
       "empirical_range_width_t_ha": {
@@ -7457,7 +7518,7 @@
         "max": 1.22,
         "mean": 0.4989
       },
-      "references_challenged_by_observed_result": 9,
+      "references_challenged_by_observed_result": 13,
       "canonical_rows_challenged": 8,
       "rows_using_state_before_measurement": 0,
       "high_similarity_rows_without_structural_evidence": 0,
@@ -7465,7 +7526,7 @@
         "VERY_LOW": 79
       },
       "canonical_confidence_distribution": {
-        "VERY_LOW": 32
+        "VERY_LOW": 31
       },
       "profile": {
         "reference_profile_id": "FARM_ZH_01::Соя::3f37c5e4a52fbe01",
@@ -8493,98 +8554,107 @@
   "crop_label_rule": "культури нумеруються за алфавітним порядком у даних",
   "totals": {
     "completed_targets": 569,
-    "canonical_reference_established": 281,
-    "diagnostic_only": 249,
-    "reference_not_established": 39,
-    "money_eligible": 54,
-    "money_ineligible": 515,
-    "shortfall_rows": 207,
-    "outperformance_rows": 74,
+    "canonical_reference_established": 173,
+    "diagnostic_only": 396,
+    "reference_not_established": 0,
+    "money_eligible": 55,
+    "money_ineligible": 514,
+    "shortfall_rows": 126,
+    "outperformance_rows": 47,
     "direct_similarity_rows": 48,
-    "cross_season_conditioned_rows": 37,
+    "cross_season_conditioned_rows": 0,
     "raw_cross_season_canonical_rows": 0,
     "rows_using_state_before_measurement": 0,
     "high_similarity_rows_without_structural_evidence": 0,
-    "references_challenged_by_observed_result": 68,
-    "physical_shortfall_rows": 207,
-    "robust_shortfall_rows": 102,
-    "shortfall_money_ready_rows": 54,
+    "references_challenged_by_observed_result": 88,
+    "physical_shortfall_rows": 126,
+    "robust_shortfall_rows": 105,
+    "shortfall_money_ready_rows": 55,
     "lost_by_reason": {
-      "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 464,
-      "COMPARATOR_MEMBERSHIP_UNSTABLE": 449,
-      "COMPARISON_IS_WEAK_CONTEXT_ONLY": 411,
-      "CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED": 17,
+      "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 136,
+      "COMPARATOR_MEMBERSHIP_UNSTABLE": 92,
+      "COMPARISON_IS_WEAK_CONTEXT_ONLY": 393,
       "EMPIRICAL_COMPARATOR_PROFILE_NOT_ACCEPTED": 29,
       "EMPIRICAL_FRONTIER_NOT_ESTABLISHED": 396,
-      "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING": 30,
-      "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY": 396,
-      "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 414,
-      "MATERIAL_CHALLENGER_DISAGREEMENT": 146,
-      "PROFILE_NOT_ACCEPTED": 43,
-      "Q_CHALLENGES_EMPIRICAL_FRONTIER": 31,
-      "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 68,
-      "REFERENCE_NOT_CANONICAL": 288
+      "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING": 42,
+      "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 27,
+      "MATERIAL_CHALLENGER_DISAGREEMENT": 158,
+      "Q_CHALLENGES_EMPIRICAL_FRONTIER": 81,
+      "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT": 88,
+      "REFERENCE_NOT_CANONICAL": 396
     },
     "lost_as_sole_reason": {
       "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW": 3,
-      "COMPARATOR_MEMBERSHIP_UNSTABLE": 1,
-      "COMPARISON_IS_WEAK_CONTEXT_ONLY": 5,
+      "COMPARISON_IS_WEAK_CONTEXT_ONLY": 6,
       "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING": 4,
       "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS": 2,
-      "MATERIAL_CHALLENGER_DISAGREEMENT": 21,
+      "MATERIAL_CHALLENGER_DISAGREEMENT": 22,
       "Q_CHALLENGES_EMPIRICAL_FRONTIER": 3
     },
     "extreme_gap_data_check_failed": 0,
-    "empirical_reference_rows": 173,
-    "q_fallback_rows": 357,
-    "no_reference_basis_rows": 39,
+    "qualified_same_season_empirical": 173,
+    "diagnostic_same_season_empirical": 396,
+    "total_same_season_empirical": 569,
+    "q_cross_season_fallback": 0,
+    "no_reference_established": 0,
+    "no_local_empirical_reasons": {},
+    "other_same_crop_season_fields": {
+      "n": 569,
+      "min": 3.0,
+      "p10": 7.0,
+      "median": 21.0,
+      "p90": 48.0,
+      "max": 55.0,
+      "mean": 25.3286
+    },
+    "empirical_reference_rows": 569,
+    "q_fallback_rows": 0,
+    "no_reference_basis_rows": 0,
     "comparability_distribution": {
-      "BEHAVIOURALLY_SUPPORTED": 125,
-      "PHYSICALLY_SUPPORTED": 33,
-      "WEAK_CONTEXT_ONLY": 411
+      "BEHAVIOURALLY_SUPPORTED": 123,
+      "PHYSICALLY_SUPPORTED": 53,
+      "WEAK_CONTEXT_ONLY": 393
     },
     "comparator_membership_distribution": {
-      "COMPARATOR_MEMBERSHIP_STABLE": 163,
-      "COMPARATOR_MEMBERSHIP_UNSTABLE": 3,
-      "COMPARATOR_SENSITIVITY_NOT_AVAILABLE": 403
+      "COMPARATOR_MEMBERSHIP_STABLE": 565,
+      "COMPARATOR_MEMBERSHIP_UNSTABLE": 4
     },
     "q_challenger_distribution": {
-      "Q_AGREES_WITH_EMPIRICAL_FRONTIER": 497,
+      "Q_AGREES_WITH_EMPIRICAL_FRONTIER": 447,
       "Q_CHALLENGER_NOT_AVAILABLE": 41,
-      "Q_CHALLENGES_EMPIRICAL_FRONTIER": 31
+      "Q_CHALLENGES_EMPIRICAL_FRONTIER": 81
     },
     "cross_season_demonstration_distribution": {
-      "CROSS_SEASON_LOCAL_DEMONSTRATION_ESTABLISHED": 40,
-      "CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED": 17,
+      "CROSS_SEASON_LOCAL_DEMONSTRATION_ESTABLISHED": 57,
       "NOT_A_CROSS_SEASON_ROUTE": 512
     },
-    "same_season_money_eligible": 54,
+    "same_season_money_eligible": 55,
     "cross_season_money_eligible": 0,
-    "cross_season_diagnostic_only": 17,
-    "extreme_gap_rows": 17,
+    "cross_season_diagnostic_only": 0,
+    "extreme_gap_rows": 11,
     "confidence_distribution": {
-      "HIGH": 34,
-      "LOW": 83,
-      "MEDIUM": 47,
-      "VERY_LOW": 405
+      "HIGH": 13,
+      "LOW": 51,
+      "MEDIUM": 32,
+      "VERY_LOW": 473
     },
     "canonical_confidence_distribution": {
-      "HIGH": 34,
-      "LOW": 81,
-      "MEDIUM": 47,
-      "VERY_LOW": 119
+      "HIGH": 13,
+      "LOW": 47,
+      "MEDIUM": 32,
+      "VERY_LOW": 81
     },
     "map_ready_metric_rows": 2845
   },
   "cases": {
     "A_strong_peer_support": {
-      "masked_field": "поле бази №54",
+      "masked_field": "поле бази №63",
       "crop_index": 6,
       "season": 2024,
-      "actual_t_ha": 2.71,
-      "reference_t_ha": 2.9448,
-      "signed_deviation_t_ha": -0.2348,
-      "shortfall_t_ha": 0.2348,
+      "actual_t_ha": 2.21,
+      "reference_t_ha": 3.15,
+      "signed_deviation_t_ha": -0.94,
+      "shortfall_t_ha": 0.94,
       "outperformance_t_ha": 0.0,
       "reference_status": "REFERENCE_ESTABLISHED",
       "not_canonical_reason": null,
@@ -8592,50 +8662,43 @@
       "route_class": "SAME_SEASON",
       "origin": "SAME_SEASON_SAME_TYPE_HIGH_SIMILARITY",
       "upper_level_q": 0.75,
-      "reference_basis": "Q_CONDITIONAL_FRONTIER_FALLBACK",
-      "qualifying_peer_fields": 0,
+      "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+      "qualifying_peer_fields": 10,
       "demonstrated_peer_upper_group_t_ha": {
-        "top3_center_t_ha": null,
-        "top5_center_t_ha": null,
-        "leave_max_top3_center_t_ha": null,
-        "observed_peer_max_t_ha": null,
+        "top3_center_t_ha": 3.15,
+        "top5_center_t_ha": 3.0,
+        "leave_max_top3_center_t_ha": 3.0,
+        "observed_peer_max_t_ha": 3.42,
         "single_maximum_is_canonical": false
       },
-      "empirical_reference_low_t_ha": null,
-      "empirical_reference_high_t_ha": null,
-      "comparator_membership_state": "COMPARATOR_SENSITIVITY_NOT_AVAILABLE",
-      "comparability_class": "WEAK_CONTEXT_ONLY",
+      "empirical_reference_low_t_ha": 3.0,
+      "empirical_reference_high_t_ha": 3.15,
+      "comparator_membership_state": "COMPARATOR_MEMBERSHIP_STABLE",
+      "comparability_class": "PHYSICALLY_SUPPORTED",
       "q_challenger_state": "Q_AGREES_WITH_EMPIRICAL_FRONTIER",
-      "q_challenger_reference_t_ha": 2.9448,
-      "trajectory_agrees_with_empirical_frontier": "TRAJECTORY_DISAGREES_WITH_EMPIRICAL_FRONTIER",
+      "q_challenger_reference_t_ha": 2.9524,
+      "trajectory_agrees_with_empirical_frontier": "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER",
       "cross_season_local_demonstration_state": "NOT_A_CROSS_SEASON_ROUTE",
-      "physical_shortfall_low_t_ha": null,
-      "physical_shortfall_high_t_ha": null,
-      "robust_shortfall_state": "SHORTFALL_NOT_ROBUST",
-      "shortfall_money_ready": false,
+      "physical_shortfall_low_t_ha": 0.79,
+      "physical_shortfall_high_t_ha": 0.94,
+      "robust_shortfall_state": "ROBUST_SHORTFALL_ESTABLISHED",
+      "shortfall_money_ready": true,
       "extreme_gap_data_check": "NOT_REQUIRED",
-      "shortfall_share_of_reference": 0.0797,
+      "shortfall_share_of_reference": 0.2984,
       "extreme_gap": false,
       "target_season_compatible": true,
       "field_type_state": "FIELD_TYPE_AVAILABLE",
       "field_type_for_reference": "СВ",
-      "raw_peer_count": 12,
-      "weight_effective_count": 11.8515,
-      "evidence_adjusted_effective_support": 3.6189,
-      "similarity_support": 0.4025,
-      "stability_band_half_width_t_ha": 0.2524,
-      "challenger_disagreement": 0.2306,
+      "raw_peer_count": 10,
+      "weight_effective_count": 9.1327,
+      "evidence_adjusted_effective_support": 3.1945,
+      "similarity_support": 0.4344,
+      "stability_band_half_width_t_ha": 0.1334,
+      "challenger_disagreement": 0.1356,
       "reference_fit_state": "CONSISTENT_WITH_OBSERVED_RESULT",
       "support_confidence": "HIGH",
-      "money_eligible": false,
-      "money_ineligible_reasons": [
-        "EMPIRICAL_FRONTIER_NOT_ESTABLISHED",
-        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS",
-        "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY",
-        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW",
-        "COMPARATOR_MEMBERSHIP_UNSTABLE",
-        "COMPARISON_IS_WEAK_CONTEXT_ONLY"
-      ],
+      "money_eligible": true,
+      "money_ineligible_reasons": [],
       "geometry_state": "GEOMETRY_PRESENT"
     },
     "B_type_not_established_direct_similarity": {
@@ -8810,189 +8873,64 @@
       ],
       "geometry_state": "GEOMETRY_PRESENT"
     },
-    "E_cross_season_conditioned": {
-      "masked_field": "поле бази №99",
-      "crop_index": 6,
-      "season": 2025,
-      "actual_t_ha": 1.15,
-      "reference_t_ha": 2.2593,
-      "signed_deviation_t_ha": -1.1093,
-      "shortfall_t_ha": 1.1093,
-      "outperformance_t_ha": 0.0,
-      "reference_status": "REFERENCE_ESTABLISHED",
-      "not_canonical_reason": null,
-      "route": "CROSS_SEASON_TARGET_SEASON_CONDITIONED",
-      "route_class": "CROSS_SEASON",
-      "origin": "CROSS_SEASON_TARGET_SEASON_CONDITIONED",
-      "upper_level_q": 0.75,
-      "reference_basis": "Q_CONDITIONAL_FRONTIER_FALLBACK",
-      "qualifying_peer_fields": 0,
-      "demonstrated_peer_upper_group_t_ha": {
-        "top3_center_t_ha": null,
-        "top5_center_t_ha": null,
-        "leave_max_top3_center_t_ha": null,
-        "observed_peer_max_t_ha": null,
-        "single_maximum_is_canonical": false
-      },
-      "empirical_reference_low_t_ha": null,
-      "empirical_reference_high_t_ha": null,
-      "comparator_membership_state": "COMPARATOR_SENSITIVITY_NOT_AVAILABLE",
-      "comparability_class": "WEAK_CONTEXT_ONLY",
-      "q_challenger_state": "Q_AGREES_WITH_EMPIRICAL_FRONTIER",
-      "q_challenger_reference_t_ha": 2.2593,
-      "trajectory_agrees_with_empirical_frontier": "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER",
-      "cross_season_local_demonstration_state": "CROSS_SEASON_LOCAL_DEMONSTRATION_ESTABLISHED",
-      "physical_shortfall_low_t_ha": null,
-      "physical_shortfall_high_t_ha": null,
-      "robust_shortfall_state": "SHORTFALL_NOT_ROBUST",
-      "shortfall_money_ready": false,
-      "extreme_gap_data_check": "NOT_REQUIRED",
-      "shortfall_share_of_reference": 0.491,
-      "extreme_gap": false,
-      "target_season_compatible": true,
-      "field_type_state": "FIELD_TYPE_AVAILABLE",
-      "field_type_for_reference": "НН",
-      "raw_peer_count": 65,
-      "weight_effective_count": 39.2378,
-      "evidence_adjusted_effective_support": 8.5246,
-      "similarity_support": 0.5147,
-      "stability_band_half_width_t_ha": 0.3098,
-      "challenger_disagreement": 0.0357,
-      "reference_fit_state": "CONSISTENT_WITH_OBSERVED_RESULT",
-      "support_confidence": "MEDIUM",
-      "money_eligible": false,
-      "money_ineligible_reasons": [
-        "EMPIRICAL_FRONTIER_NOT_ESTABLISHED",
-        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS",
-        "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY",
-        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW",
-        "COMPARATOR_MEMBERSHIP_UNSTABLE",
-        "COMPARISON_IS_WEAK_CONTEXT_ONLY"
-      ],
-      "geometry_state": "GEOMETRY_PRESENT"
-    },
-    "F_reference_not_established": {
-      "masked_field": "поле бази №58",
-      "crop_index": 1,
-      "season": 2026,
-      "actual_t_ha": 4.82,
-      "reference_t_ha": null,
-      "signed_deviation_t_ha": null,
-      "shortfall_t_ha": null,
-      "outperformance_t_ha": null,
-      "reference_status": "REFERENCE_NOT_ESTABLISHED",
-      "not_canonical_reason": "INSUFFICIENT_INTERNAL_PEER_SUPPORT",
-      "route": "REFERENCE_NOT_ESTABLISHED",
-      "route_class": "SAME_SEASON",
-      "origin": "REFERENCE_NOT_ESTABLISHED",
-      "upper_level_q": 0.8,
-      "reference_basis": "NO_REFERENCE_BASIS",
-      "qualifying_peer_fields": 0,
-      "demonstrated_peer_upper_group_t_ha": {
-        "top3_center_t_ha": null,
-        "top5_center_t_ha": null,
-        "leave_max_top3_center_t_ha": null,
-        "observed_peer_max_t_ha": null,
-        "single_maximum_is_canonical": false
-      },
-      "empirical_reference_low_t_ha": null,
-      "empirical_reference_high_t_ha": null,
-      "comparator_membership_state": "COMPARATOR_SENSITIVITY_NOT_AVAILABLE",
-      "comparability_class": "WEAK_CONTEXT_ONLY",
-      "q_challenger_state": "Q_CHALLENGER_NOT_AVAILABLE",
-      "q_challenger_reference_t_ha": null,
-      "trajectory_agrees_with_empirical_frontier": "TRAJECTORY_UNKNOWN",
-      "cross_season_local_demonstration_state": "NOT_A_CROSS_SEASON_ROUTE",
-      "physical_shortfall_low_t_ha": null,
-      "physical_shortfall_high_t_ha": null,
-      "robust_shortfall_state": "NO_CANONICAL_REFERENCE",
-      "shortfall_money_ready": false,
-      "extreme_gap_data_check": "NOT_REQUIRED",
-      "shortfall_share_of_reference": null,
-      "extreme_gap": false,
-      "target_season_compatible": false,
-      "field_type_state": "FIELD_TYPE_AVAILABLE",
-      "field_type_for_reference": "НН",
-      "raw_peer_count": 3,
-      "weight_effective_count": 2.9787,
-      "evidence_adjusted_effective_support": 0.3325,
-      "similarity_support": 0.6714,
-      "stability_band_half_width_t_ha": null,
-      "challenger_disagreement": null,
-      "reference_fit_state": "NO_BAND_TO_TEST_AGAINST",
-      "support_confidence": "VERY_LOW",
-      "money_eligible": false,
-      "money_ineligible_reasons": [
-        "EMPIRICAL_FRONTIER_NOT_ESTABLISHED",
-        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS",
-        "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY",
-        "EMPIRICAL_COMPARATOR_PROFILE_NOT_ACCEPTED",
-        "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW",
-        "COMPARATOR_MEMBERSHIP_UNSTABLE",
-        "COMPARISON_IS_WEAK_CONTEXT_ONLY",
-        "REFERENCE_NOT_CANONICAL"
-      ],
-      "geometry_state": "GEOMETRY_PRESENT"
-    },
+    "E_cross_season_conditioned": null,
+    "F_reference_not_established": "NONE_FOUND",
     "G_diagnostic_only": {
-      "masked_field": "поле бази №6",
+      "masked_field": "поле бази №2",
       "crop_index": 4,
       "season": 2025,
-      "actual_t_ha": 14.46,
-      "reference_t_ha": 16.0611,
-      "signed_deviation_t_ha": -1.6011,
-      "shortfall_t_ha": 1.6011,
+      "actual_t_ha": 14.22,
+      "reference_t_ha": 14.29,
+      "signed_deviation_t_ha": -0.07,
+      "shortfall_t_ha": 0.07,
       "outperformance_t_ha": 0.0,
       "reference_status": "REFERENCE_DIAGNOSTIC_ONLY",
-      "not_canonical_reason": "CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED",
-      "route": "CROSS_SEASON_TARGET_SEASON_CONDITIONED",
-      "route_class": "CROSS_SEASON",
-      "origin": "DIRECT_SIMILARITY_REFERENCE",
+      "not_canonical_reason": "SAME_SEASON_LOW_EVIDENCE",
+      "route": "SAME_SEASON_LOW_EVIDENCE",
+      "route_class": "SAME_SEASON",
+      "origin": "SAME_SEASON_LOW_EVIDENCE",
       "upper_level_q": 0.85,
-      "reference_basis": "Q_CONDITIONAL_FRONTIER_FALLBACK",
-      "qualifying_peer_fields": 0,
+      "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+      "qualifying_peer_fields": 55,
       "demonstrated_peer_upper_group_t_ha": {
-        "top3_center_t_ha": null,
-        "top5_center_t_ha": null,
-        "leave_max_top3_center_t_ha": null,
-        "observed_peer_max_t_ha": null,
+        "top3_center_t_ha": 14.29,
+        "top5_center_t_ha": 14.09,
+        "leave_max_top3_center_t_ha": 14.09,
+        "observed_peer_max_t_ha": 14.46,
         "single_maximum_is_canonical": false
       },
-      "empirical_reference_low_t_ha": null,
-      "empirical_reference_high_t_ha": null,
-      "comparator_membership_state": "COMPARATOR_SENSITIVITY_NOT_AVAILABLE",
+      "empirical_reference_low_t_ha": 14.09,
+      "empirical_reference_high_t_ha": 14.29,
+      "comparator_membership_state": "COMPARATOR_MEMBERSHIP_STABLE",
       "comparability_class": "WEAK_CONTEXT_ONLY",
       "q_challenger_state": "Q_AGREES_WITH_EMPIRICAL_FRONTIER",
-      "q_challenger_reference_t_ha": 16.0611,
+      "q_challenger_reference_t_ha": 13.9478,
       "trajectory_agrees_with_empirical_frontier": "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER",
-      "cross_season_local_demonstration_state": "CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED",
-      "physical_shortfall_low_t_ha": null,
-      "physical_shortfall_high_t_ha": null,
+      "cross_season_local_demonstration_state": "NOT_A_CROSS_SEASON_ROUTE",
+      "physical_shortfall_low_t_ha": 0.0,
+      "physical_shortfall_high_t_ha": 0.07,
       "robust_shortfall_state": "NO_CANONICAL_REFERENCE",
       "shortfall_money_ready": false,
       "extreme_gap_data_check": "NOT_REQUIRED",
-      "shortfall_share_of_reference": 0.0997,
+      "shortfall_share_of_reference": 0.0049,
       "extreme_gap": false,
       "target_season_compatible": true,
-      "field_type_state": "FIELD_TYPE_UNAVAILABLE",
-      "field_type_for_reference": null,
-      "raw_peer_count": 86,
-      "weight_effective_count": 8.0282,
-      "evidence_adjusted_effective_support": 2.0035,
-      "similarity_support": 0.25,
-      "stability_band_half_width_t_ha": 0.7009,
-      "challenger_disagreement": 0.1332,
+      "field_type_state": "FIELD_TYPE_AVAILABLE",
+      "field_type_for_reference": "ВН",
+      "raw_peer_count": 55,
+      "weight_effective_count": 7.8889,
+      "evidence_adjusted_effective_support": 0.3389,
+      "similarity_support": 0.1104,
+      "stability_band_half_width_t_ha": 1.6814,
+      "challenger_disagreement": 0.2872,
       "reference_fit_state": "CONSISTENT_WITH_OBSERVED_RESULT",
       "support_confidence": "VERY_LOW",
       "money_eligible": false,
       "money_ineligible_reasons": [
         "EMPIRICAL_FRONTIER_NOT_ESTABLISHED",
-        "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS",
-        "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY",
         "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW",
-        "COMPARATOR_MEMBERSHIP_UNSTABLE",
         "COMPARISON_IS_WEAK_CONTEXT_ONLY",
-        "CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED",
+        "MATERIAL_CHALLENGER_DISAGREEMENT",
         "REFERENCE_NOT_CANONICAL"
       ],
       "geometry_state": "GEOMETRY_ABSENT"
@@ -9118,11 +9056,11 @@
       "crops_with_canonical_reference": 5,
       "crops_total": 8,
       "per_crop_rows": {
-        "культура №4": 100,
-        "культура №5": 48,
-        "культура №6": 86,
+        "культура №4": 89,
+        "культура №5": 28,
+        "культура №6": 10,
         "культура №7": 15,
-        "культура №8": 32
+        "культура №8": 31
       }
     }
   },
@@ -9132,21 +9070,21 @@
     "totals": {
       "old_rule_iqr_le_1_step": {
         "accepted_crops": 2,
-        "canonical_rows": 118,
-        "robust_shortfall_rows": 26,
+        "canonical_rows": 41,
+        "robust_shortfall_rows": 27,
         "shortfall_money_ready_rows": 20
       },
       "old_rule_iqr_le_2_steps": {
         "accepted_crops": 3,
-        "canonical_rows": 166,
-        "robust_shortfall_rows": 44,
-        "shortfall_money_ready_rows": 33
+        "canonical_rows": 69,
+        "robust_shortfall_rows": 47,
+        "shortfall_money_ready_rows": 34
       },
       "r3_supported_q_set_non_empty": {
         "accepted_crops": 4,
-        "canonical_rows": 266,
-        "robust_shortfall_rows": 100,
-        "shortfall_money_ready_rows": 54
+        "canonical_rows": 158,
+        "robust_shortfall_rows": 103,
+        "shortfall_money_ready_rows": 55
       }
     },
     "disagreement": {
@@ -9226,7 +9164,7 @@
           0.9
         ],
         "r3_q_identification_state": "Q_WEAKLY_IDENTIFIED",
-        "canonical_rows": 100,
+        "canonical_rows": 89,
         "robust_shortfall_rows": 56,
         "shortfall_money_ready_rows": 21
       },
@@ -9253,9 +9191,9 @@
           0.8
         ],
         "r3_q_identification_state": "Q_WEAKLY_IDENTIFIED",
-        "canonical_rows": 48,
-        "robust_shortfall_rows": 18,
-        "shortfall_money_ready_rows": 13
+        "canonical_rows": 28,
+        "robust_shortfall_rows": 20,
+        "shortfall_money_ready_rows": 14
       },
       "культура №6": {
         "fold_selected_q": {
@@ -9282,7 +9220,7 @@
           0.9
         ],
         "r3_q_identification_state": "Q_WEAKLY_IDENTIFIED",
-        "canonical_rows": 86,
+        "canonical_rows": 10,
         "robust_shortfall_rows": 8,
         "shortfall_money_ready_rows": 6
       },
@@ -9326,8 +9264,8 @@
           0.9
         ],
         "r3_q_identification_state": "Q_WELL_IDENTIFIED",
-        "canonical_rows": 32,
-        "robust_shortfall_rows": 18,
+        "canonical_rows": 31,
+        "robust_shortfall_rows": 19,
         "shortfall_money_ready_rows": 14
       }
     }
@@ -10438,69 +10376,6 @@
         "geometry_state": "GEOMETRY_ABSENT"
       },
       {
-        "masked_field": "поле бази №26",
-        "crop_index": 4,
-        "season": 2025,
-        "actual_t_ha": 5.94,
-        "reference_t_ha": 13.7979,
-        "signed_deviation_t_ha": -7.8579,
-        "shortfall_t_ha": 7.8579,
-        "outperformance_t_ha": 0.0,
-        "reference_status": "REFERENCE_ESTABLISHED",
-        "not_canonical_reason": null,
-        "route": "SAME_SEASON_OTHER_TYPE_PENALISED",
-        "route_class": "SAME_SEASON",
-        "origin": "SAME_SEASON_OTHER_TYPE_PENALISED",
-        "upper_level_q": 0.85,
-        "reference_basis": "Q_CONDITIONAL_FRONTIER_FALLBACK",
-        "qualifying_peer_fields": 0,
-        "demonstrated_peer_upper_group_t_ha": {
-          "top3_center_t_ha": null,
-          "top5_center_t_ha": null,
-          "leave_max_top3_center_t_ha": null,
-          "observed_peer_max_t_ha": null,
-          "single_maximum_is_canonical": false
-        },
-        "empirical_reference_low_t_ha": null,
-        "empirical_reference_high_t_ha": null,
-        "comparator_membership_state": "COMPARATOR_SENSITIVITY_NOT_AVAILABLE",
-        "comparability_class": "WEAK_CONTEXT_ONLY",
-        "q_challenger_state": "Q_AGREES_WITH_EMPIRICAL_FRONTIER",
-        "q_challenger_reference_t_ha": 13.7979,
-        "trajectory_agrees_with_empirical_frontier": "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER",
-        "cross_season_local_demonstration_state": "NOT_A_CROSS_SEASON_ROUTE",
-        "physical_shortfall_low_t_ha": null,
-        "physical_shortfall_high_t_ha": null,
-        "robust_shortfall_state": "SHORTFALL_NOT_ROBUST",
-        "shortfall_money_ready": false,
-        "extreme_gap_data_check": "SOURCE_INTEGRITY_PASS",
-        "shortfall_share_of_reference": 0.5695,
-        "extreme_gap": true,
-        "target_season_compatible": true,
-        "field_type_state": "FIELD_TYPE_AVAILABLE",
-        "field_type_for_reference": "СН",
-        "raw_peer_count": 35,
-        "weight_effective_count": 8.7445,
-        "evidence_adjusted_effective_support": 1.2591,
-        "similarity_support": 0.25,
-        "stability_band_half_width_t_ha": 2.1935,
-        "challenger_disagreement": 0.3786,
-        "reference_fit_state": "CONSISTENT_WITH_OBSERVED_RESULT",
-        "support_confidence": "VERY_LOW",
-        "money_eligible": false,
-        "money_ineligible_reasons": [
-          "EMPIRICAL_FRONTIER_NOT_ESTABLISHED",
-          "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS",
-          "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY",
-          "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW",
-          "COMPARATOR_MEMBERSHIP_UNSTABLE",
-          "COMPARISON_IS_WEAK_CONTEXT_ONLY",
-          "MATERIAL_CHALLENGER_DISAGREEMENT",
-          "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING"
-        ],
-        "geometry_state": "GEOMETRY_ABSENT"
-      },
-      {
         "masked_field": "поле бази №110",
         "crop_index": 4,
         "season": 2022,
@@ -10784,68 +10659,6 @@
         "geometry_state": "GEOMETRY_ABSENT"
       },
       {
-        "masked_field": "поле бази №108",
-        "crop_index": 4,
-        "season": 2025,
-        "actual_t_ha": 7.78,
-        "reference_t_ha": 13.7979,
-        "signed_deviation_t_ha": -6.0179,
-        "shortfall_t_ha": 6.0179,
-        "outperformance_t_ha": 0.0,
-        "reference_status": "REFERENCE_ESTABLISHED",
-        "not_canonical_reason": null,
-        "route": "SAME_SEASON_OTHER_TYPE_PENALISED",
-        "route_class": "SAME_SEASON",
-        "origin": "SAME_SEASON_OTHER_TYPE_PENALISED",
-        "upper_level_q": 0.85,
-        "reference_basis": "Q_CONDITIONAL_FRONTIER_FALLBACK",
-        "qualifying_peer_fields": 0,
-        "demonstrated_peer_upper_group_t_ha": {
-          "top3_center_t_ha": null,
-          "top5_center_t_ha": null,
-          "leave_max_top3_center_t_ha": null,
-          "observed_peer_max_t_ha": null,
-          "single_maximum_is_canonical": false
-        },
-        "empirical_reference_low_t_ha": null,
-        "empirical_reference_high_t_ha": null,
-        "comparator_membership_state": "COMPARATOR_SENSITIVITY_NOT_AVAILABLE",
-        "comparability_class": "WEAK_CONTEXT_ONLY",
-        "q_challenger_state": "Q_AGREES_WITH_EMPIRICAL_FRONTIER",
-        "q_challenger_reference_t_ha": 13.7979,
-        "trajectory_agrees_with_empirical_frontier": "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER",
-        "cross_season_local_demonstration_state": "NOT_A_CROSS_SEASON_ROUTE",
-        "physical_shortfall_low_t_ha": null,
-        "physical_shortfall_high_t_ha": null,
-        "robust_shortfall_state": "SHORTFALL_NOT_ROBUST",
-        "shortfall_money_ready": false,
-        "extreme_gap_data_check": "NOT_REQUIRED",
-        "shortfall_share_of_reference": 0.4361,
-        "extreme_gap": false,
-        "target_season_compatible": true,
-        "field_type_state": "FIELD_TYPE_AVAILABLE",
-        "field_type_for_reference": "СН",
-        "raw_peer_count": 35,
-        "weight_effective_count": 8.7445,
-        "evidence_adjusted_effective_support": 1.2591,
-        "similarity_support": 0.25,
-        "stability_band_half_width_t_ha": 2.1935,
-        "challenger_disagreement": 0.3352,
-        "reference_fit_state": "CONSISTENT_WITH_OBSERVED_RESULT",
-        "support_confidence": "VERY_LOW",
-        "money_eligible": false,
-        "money_ineligible_reasons": [
-          "EMPIRICAL_FRONTIER_NOT_ESTABLISHED",
-          "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS",
-          "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY",
-          "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW",
-          "COMPARATOR_MEMBERSHIP_UNSTABLE",
-          "COMPARISON_IS_WEAK_CONTEXT_ONLY",
-          "MATERIAL_CHALLENGER_DISAGREEMENT"
-        ],
-        "geometry_state": "GEOMETRY_ABSENT"
-      },
-      {
         "masked_field": "поле бази №36",
         "crop_index": 4,
         "season": 2023,
@@ -10901,6 +10714,120 @@
           "MATERIAL_CHALLENGER_DISAGREEMENT"
         ],
         "geometry_state": "GEOMETRY_ABSENT"
+      },
+      {
+        "masked_field": "поле бази №118",
+        "crop_index": 4,
+        "season": 2022,
+        "actual_t_ha": 3.89,
+        "reference_t_ha": 9.58,
+        "signed_deviation_t_ha": -5.69,
+        "shortfall_t_ha": 5.69,
+        "outperformance_t_ha": 0.0,
+        "reference_status": "REFERENCE_ESTABLISHED",
+        "not_canonical_reason": null,
+        "route": "SAME_SEASON_SAME_TYPE_RELAXED_SIMILARITY",
+        "route_class": "SAME_SEASON",
+        "origin": "SAME_SEASON_SAME_TYPE_WIDENED",
+        "upper_level_q": 0.85,
+        "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+        "qualifying_peer_fields": 12,
+        "demonstrated_peer_upper_group_t_ha": {
+          "top3_center_t_ha": 9.58,
+          "top5_center_t_ha": 6.94,
+          "leave_max_top3_center_t_ha": 6.94,
+          "observed_peer_max_t_ha": 10.32,
+          "single_maximum_is_canonical": false
+        },
+        "empirical_reference_low_t_ha": 6.94,
+        "empirical_reference_high_t_ha": 9.58,
+        "comparator_membership_state": "COMPARATOR_MEMBERSHIP_STABLE",
+        "comparability_class": "BEHAVIOURALLY_SUPPORTED",
+        "q_challenger_state": "Q_AGREES_WITH_EMPIRICAL_FRONTIER",
+        "q_challenger_reference_t_ha": 6.6187,
+        "trajectory_agrees_with_empirical_frontier": "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER",
+        "cross_season_local_demonstration_state": "NOT_A_CROSS_SEASON_ROUTE",
+        "physical_shortfall_low_t_ha": 3.05,
+        "physical_shortfall_high_t_ha": 5.69,
+        "robust_shortfall_state": "ROBUST_SHORTFALL_ESTABLISHED",
+        "shortfall_money_ready": false,
+        "extreme_gap_data_check": "SOURCE_INTEGRITY_PASS",
+        "shortfall_share_of_reference": 0.5939,
+        "extreme_gap": true,
+        "target_season_compatible": true,
+        "field_type_state": "FIELD_TYPE_AVAILABLE",
+        "field_type_for_reference": "НН",
+        "raw_peer_count": 12,
+        "weight_effective_count": 10.8659,
+        "evidence_adjusted_effective_support": 2.6768,
+        "similarity_support": 0.3014,
+        "stability_band_half_width_t_ha": 1.6607,
+        "challenger_disagreement": 0.0871,
+        "reference_fit_state": "CONSISTENT_WITH_OBSERVED_RESULT",
+        "support_confidence": "MEDIUM",
+        "money_eligible": false,
+        "money_ineligible_reasons": [
+          "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING"
+        ],
+        "geometry_state": "GEOMETRY_PRESENT"
+      },
+      {
+        "masked_field": "поле бази №113",
+        "crop_index": 4,
+        "season": 2022,
+        "actual_t_ha": 2.04,
+        "reference_t_ha": 7.64,
+        "signed_deviation_t_ha": -5.6,
+        "shortfall_t_ha": 5.6,
+        "outperformance_t_ha": 0.0,
+        "reference_status": "REFERENCE_ESTABLISHED",
+        "not_canonical_reason": null,
+        "route": "SAME_SEASON_SAME_TYPE_WIDENED",
+        "route_class": "SAME_SEASON",
+        "origin": "SAME_SEASON_SAME_TYPE_WIDENED",
+        "upper_level_q": 0.85,
+        "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+        "qualifying_peer_fields": 4,
+        "demonstrated_peer_upper_group_t_ha": {
+          "top3_center_t_ha": 7.64,
+          "top5_center_t_ha": null,
+          "leave_max_top3_center_t_ha": 5.93,
+          "observed_peer_max_t_ha": 8.45,
+          "single_maximum_is_canonical": false
+        },
+        "empirical_reference_low_t_ha": 5.93,
+        "empirical_reference_high_t_ha": 7.64,
+        "comparator_membership_state": "COMPARATOR_MEMBERSHIP_STABLE",
+        "comparability_class": "BEHAVIOURALLY_SUPPORTED",
+        "q_challenger_state": "Q_AGREES_WITH_EMPIRICAL_FRONTIER",
+        "q_challenger_reference_t_ha": 8.369,
+        "trajectory_agrees_with_empirical_frontier": "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER",
+        "cross_season_local_demonstration_state": "NOT_A_CROSS_SEASON_ROUTE",
+        "physical_shortfall_low_t_ha": 3.89,
+        "physical_shortfall_high_t_ha": 5.6,
+        "robust_shortfall_state": "ROBUST_SHORTFALL_ESTABLISHED",
+        "shortfall_money_ready": false,
+        "extreme_gap_data_check": "SOURCE_INTEGRITY_PASS",
+        "shortfall_share_of_reference": 0.733,
+        "extreme_gap": true,
+        "target_season_compatible": true,
+        "field_type_state": "FIELD_TYPE_AVAILABLE",
+        "field_type_for_reference": "ВН",
+        "raw_peer_count": 4,
+        "weight_effective_count": 4.0,
+        "evidence_adjusted_effective_support": 1.0,
+        "similarity_support": 0.25,
+        "stability_band_half_width_t_ha": 1.5375,
+        "challenger_disagreement": 0.3465,
+        "reference_fit_state": "CONSISTENT_WITH_OBSERVED_RESULT",
+        "support_confidence": "VERY_LOW",
+        "money_eligible": false,
+        "money_ineligible_reasons": [
+          "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS",
+          "MATERIAL_CHALLENGER_DISAGREEMENT",
+          "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING"
+        ],
+        "geometry_state": "GEOMETRY_PRESENT"
       }
     ],
     "top_shortfalls": [
@@ -11018,69 +10945,6 @@
         "geometry_state": "GEOMETRY_ABSENT"
       },
       {
-        "masked_field": "поле бази №26",
-        "crop_index": 4,
-        "season": 2025,
-        "actual_t_ha": 5.94,
-        "reference_t_ha": 13.7979,
-        "signed_deviation_t_ha": -7.8579,
-        "shortfall_t_ha": 7.8579,
-        "outperformance_t_ha": 0.0,
-        "reference_status": "REFERENCE_ESTABLISHED",
-        "not_canonical_reason": null,
-        "route": "SAME_SEASON_OTHER_TYPE_PENALISED",
-        "route_class": "SAME_SEASON",
-        "origin": "SAME_SEASON_OTHER_TYPE_PENALISED",
-        "upper_level_q": 0.85,
-        "reference_basis": "Q_CONDITIONAL_FRONTIER_FALLBACK",
-        "qualifying_peer_fields": 0,
-        "demonstrated_peer_upper_group_t_ha": {
-          "top3_center_t_ha": null,
-          "top5_center_t_ha": null,
-          "leave_max_top3_center_t_ha": null,
-          "observed_peer_max_t_ha": null,
-          "single_maximum_is_canonical": false
-        },
-        "empirical_reference_low_t_ha": null,
-        "empirical_reference_high_t_ha": null,
-        "comparator_membership_state": "COMPARATOR_SENSITIVITY_NOT_AVAILABLE",
-        "comparability_class": "WEAK_CONTEXT_ONLY",
-        "q_challenger_state": "Q_AGREES_WITH_EMPIRICAL_FRONTIER",
-        "q_challenger_reference_t_ha": 13.7979,
-        "trajectory_agrees_with_empirical_frontier": "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER",
-        "cross_season_local_demonstration_state": "NOT_A_CROSS_SEASON_ROUTE",
-        "physical_shortfall_low_t_ha": null,
-        "physical_shortfall_high_t_ha": null,
-        "robust_shortfall_state": "SHORTFALL_NOT_ROBUST",
-        "shortfall_money_ready": false,
-        "extreme_gap_data_check": "SOURCE_INTEGRITY_PASS",
-        "shortfall_share_of_reference": 0.5695,
-        "extreme_gap": true,
-        "target_season_compatible": true,
-        "field_type_state": "FIELD_TYPE_AVAILABLE",
-        "field_type_for_reference": "СН",
-        "raw_peer_count": 35,
-        "weight_effective_count": 8.7445,
-        "evidence_adjusted_effective_support": 1.2591,
-        "similarity_support": 0.25,
-        "stability_band_half_width_t_ha": 2.1935,
-        "challenger_disagreement": 0.3786,
-        "reference_fit_state": "CONSISTENT_WITH_OBSERVED_RESULT",
-        "support_confidence": "VERY_LOW",
-        "money_eligible": false,
-        "money_ineligible_reasons": [
-          "EMPIRICAL_FRONTIER_NOT_ESTABLISHED",
-          "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS",
-          "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY",
-          "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW",
-          "COMPARATOR_MEMBERSHIP_UNSTABLE",
-          "COMPARISON_IS_WEAK_CONTEXT_ONLY",
-          "MATERIAL_CHALLENGER_DISAGREEMENT",
-          "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING"
-        ],
-        "geometry_state": "GEOMETRY_ABSENT"
-      },
-      {
         "masked_field": "поле бази №110",
         "crop_index": 4,
         "season": 2022,
@@ -11364,68 +11228,6 @@
         "geometry_state": "GEOMETRY_ABSENT"
       },
       {
-        "masked_field": "поле бази №108",
-        "crop_index": 4,
-        "season": 2025,
-        "actual_t_ha": 7.78,
-        "reference_t_ha": 13.7979,
-        "signed_deviation_t_ha": -6.0179,
-        "shortfall_t_ha": 6.0179,
-        "outperformance_t_ha": 0.0,
-        "reference_status": "REFERENCE_ESTABLISHED",
-        "not_canonical_reason": null,
-        "route": "SAME_SEASON_OTHER_TYPE_PENALISED",
-        "route_class": "SAME_SEASON",
-        "origin": "SAME_SEASON_OTHER_TYPE_PENALISED",
-        "upper_level_q": 0.85,
-        "reference_basis": "Q_CONDITIONAL_FRONTIER_FALLBACK",
-        "qualifying_peer_fields": 0,
-        "demonstrated_peer_upper_group_t_ha": {
-          "top3_center_t_ha": null,
-          "top5_center_t_ha": null,
-          "leave_max_top3_center_t_ha": null,
-          "observed_peer_max_t_ha": null,
-          "single_maximum_is_canonical": false
-        },
-        "empirical_reference_low_t_ha": null,
-        "empirical_reference_high_t_ha": null,
-        "comparator_membership_state": "COMPARATOR_SENSITIVITY_NOT_AVAILABLE",
-        "comparability_class": "WEAK_CONTEXT_ONLY",
-        "q_challenger_state": "Q_AGREES_WITH_EMPIRICAL_FRONTIER",
-        "q_challenger_reference_t_ha": 13.7979,
-        "trajectory_agrees_with_empirical_frontier": "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER",
-        "cross_season_local_demonstration_state": "NOT_A_CROSS_SEASON_ROUTE",
-        "physical_shortfall_low_t_ha": null,
-        "physical_shortfall_high_t_ha": null,
-        "robust_shortfall_state": "SHORTFALL_NOT_ROBUST",
-        "shortfall_money_ready": false,
-        "extreme_gap_data_check": "NOT_REQUIRED",
-        "shortfall_share_of_reference": 0.4361,
-        "extreme_gap": false,
-        "target_season_compatible": true,
-        "field_type_state": "FIELD_TYPE_AVAILABLE",
-        "field_type_for_reference": "СН",
-        "raw_peer_count": 35,
-        "weight_effective_count": 8.7445,
-        "evidence_adjusted_effective_support": 1.2591,
-        "similarity_support": 0.25,
-        "stability_band_half_width_t_ha": 2.1935,
-        "challenger_disagreement": 0.3352,
-        "reference_fit_state": "CONSISTENT_WITH_OBSERVED_RESULT",
-        "support_confidence": "VERY_LOW",
-        "money_eligible": false,
-        "money_ineligible_reasons": [
-          "EMPIRICAL_FRONTIER_NOT_ESTABLISHED",
-          "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS",
-          "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY",
-          "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW",
-          "COMPARATOR_MEMBERSHIP_UNSTABLE",
-          "COMPARISON_IS_WEAK_CONTEXT_ONLY",
-          "MATERIAL_CHALLENGER_DISAGREEMENT"
-        ],
-        "geometry_state": "GEOMETRY_ABSENT"
-      },
-      {
         "masked_field": "поле бази №36",
         "crop_index": 4,
         "season": 2023,
@@ -11481,6 +11283,120 @@
           "MATERIAL_CHALLENGER_DISAGREEMENT"
         ],
         "geometry_state": "GEOMETRY_ABSENT"
+      },
+      {
+        "masked_field": "поле бази №118",
+        "crop_index": 4,
+        "season": 2022,
+        "actual_t_ha": 3.89,
+        "reference_t_ha": 9.58,
+        "signed_deviation_t_ha": -5.69,
+        "shortfall_t_ha": 5.69,
+        "outperformance_t_ha": 0.0,
+        "reference_status": "REFERENCE_ESTABLISHED",
+        "not_canonical_reason": null,
+        "route": "SAME_SEASON_SAME_TYPE_RELAXED_SIMILARITY",
+        "route_class": "SAME_SEASON",
+        "origin": "SAME_SEASON_SAME_TYPE_WIDENED",
+        "upper_level_q": 0.85,
+        "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+        "qualifying_peer_fields": 12,
+        "demonstrated_peer_upper_group_t_ha": {
+          "top3_center_t_ha": 9.58,
+          "top5_center_t_ha": 6.94,
+          "leave_max_top3_center_t_ha": 6.94,
+          "observed_peer_max_t_ha": 10.32,
+          "single_maximum_is_canonical": false
+        },
+        "empirical_reference_low_t_ha": 6.94,
+        "empirical_reference_high_t_ha": 9.58,
+        "comparator_membership_state": "COMPARATOR_MEMBERSHIP_STABLE",
+        "comparability_class": "BEHAVIOURALLY_SUPPORTED",
+        "q_challenger_state": "Q_AGREES_WITH_EMPIRICAL_FRONTIER",
+        "q_challenger_reference_t_ha": 6.6187,
+        "trajectory_agrees_with_empirical_frontier": "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER",
+        "cross_season_local_demonstration_state": "NOT_A_CROSS_SEASON_ROUTE",
+        "physical_shortfall_low_t_ha": 3.05,
+        "physical_shortfall_high_t_ha": 5.69,
+        "robust_shortfall_state": "ROBUST_SHORTFALL_ESTABLISHED",
+        "shortfall_money_ready": false,
+        "extreme_gap_data_check": "SOURCE_INTEGRITY_PASS",
+        "shortfall_share_of_reference": 0.5939,
+        "extreme_gap": true,
+        "target_season_compatible": true,
+        "field_type_state": "FIELD_TYPE_AVAILABLE",
+        "field_type_for_reference": "НН",
+        "raw_peer_count": 12,
+        "weight_effective_count": 10.8659,
+        "evidence_adjusted_effective_support": 2.6768,
+        "similarity_support": 0.3014,
+        "stability_band_half_width_t_ha": 1.6607,
+        "challenger_disagreement": 0.0871,
+        "reference_fit_state": "CONSISTENT_WITH_OBSERVED_RESULT",
+        "support_confidence": "MEDIUM",
+        "money_eligible": false,
+        "money_ineligible_reasons": [
+          "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING"
+        ],
+        "geometry_state": "GEOMETRY_PRESENT"
+      },
+      {
+        "masked_field": "поле бази №113",
+        "crop_index": 4,
+        "season": 2022,
+        "actual_t_ha": 2.04,
+        "reference_t_ha": 7.64,
+        "signed_deviation_t_ha": -5.6,
+        "shortfall_t_ha": 5.6,
+        "outperformance_t_ha": 0.0,
+        "reference_status": "REFERENCE_ESTABLISHED",
+        "not_canonical_reason": null,
+        "route": "SAME_SEASON_SAME_TYPE_WIDENED",
+        "route_class": "SAME_SEASON",
+        "origin": "SAME_SEASON_SAME_TYPE_WIDENED",
+        "upper_level_q": 0.85,
+        "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+        "qualifying_peer_fields": 4,
+        "demonstrated_peer_upper_group_t_ha": {
+          "top3_center_t_ha": 7.64,
+          "top5_center_t_ha": null,
+          "leave_max_top3_center_t_ha": 5.93,
+          "observed_peer_max_t_ha": 8.45,
+          "single_maximum_is_canonical": false
+        },
+        "empirical_reference_low_t_ha": 5.93,
+        "empirical_reference_high_t_ha": 7.64,
+        "comparator_membership_state": "COMPARATOR_MEMBERSHIP_STABLE",
+        "comparability_class": "BEHAVIOURALLY_SUPPORTED",
+        "q_challenger_state": "Q_AGREES_WITH_EMPIRICAL_FRONTIER",
+        "q_challenger_reference_t_ha": 8.369,
+        "trajectory_agrees_with_empirical_frontier": "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER",
+        "cross_season_local_demonstration_state": "NOT_A_CROSS_SEASON_ROUTE",
+        "physical_shortfall_low_t_ha": 3.89,
+        "physical_shortfall_high_t_ha": 5.6,
+        "robust_shortfall_state": "ROBUST_SHORTFALL_ESTABLISHED",
+        "shortfall_money_ready": false,
+        "extreme_gap_data_check": "SOURCE_INTEGRITY_PASS",
+        "shortfall_share_of_reference": 0.733,
+        "extreme_gap": true,
+        "target_season_compatible": true,
+        "field_type_state": "FIELD_TYPE_AVAILABLE",
+        "field_type_for_reference": "ВН",
+        "raw_peer_count": 4,
+        "weight_effective_count": 4.0,
+        "evidence_adjusted_effective_support": 1.0,
+        "similarity_support": 0.25,
+        "stability_band_half_width_t_ha": 1.5375,
+        "challenger_disagreement": 0.3465,
+        "reference_fit_state": "CONSISTENT_WITH_OBSERVED_RESULT",
+        "support_confidence": "VERY_LOW",
+        "money_eligible": false,
+        "money_ineligible_reasons": [
+          "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS",
+          "MATERIAL_CHALLENGER_DISAGREEMENT",
+          "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING"
+        ],
+        "geometry_state": "GEOMETRY_PRESENT"
       }
     ],
     "top_outperformances": [
@@ -11898,68 +11814,6 @@
         "geometry_state": "GEOMETRY_PRESENT"
       },
       {
-        "masked_field": "поле бази №113",
-        "crop_index": 6,
-        "season": 2026,
-        "actual_t_ha": 3.9,
-        "reference_t_ha": 2.6079,
-        "signed_deviation_t_ha": 1.2921,
-        "shortfall_t_ha": 0.0,
-        "outperformance_t_ha": 1.2921,
-        "reference_status": "REFERENCE_ESTABLISHED",
-        "not_canonical_reason": null,
-        "route": "SAME_SEASON_SAME_TYPE_HIGH_SIMILARITY",
-        "route_class": "SAME_SEASON",
-        "origin": "SAME_SEASON_SAME_TYPE_HIGH_SIMILARITY",
-        "upper_level_q": 0.75,
-        "reference_basis": "Q_CONDITIONAL_FRONTIER_FALLBACK",
-        "qualifying_peer_fields": 0,
-        "demonstrated_peer_upper_group_t_ha": {
-          "top3_center_t_ha": null,
-          "top5_center_t_ha": null,
-          "leave_max_top3_center_t_ha": null,
-          "observed_peer_max_t_ha": null,
-          "single_maximum_is_canonical": false
-        },
-        "empirical_reference_low_t_ha": null,
-        "empirical_reference_high_t_ha": null,
-        "comparator_membership_state": "COMPARATOR_SENSITIVITY_NOT_AVAILABLE",
-        "comparability_class": "WEAK_CONTEXT_ONLY",
-        "q_challenger_state": "Q_AGREES_WITH_EMPIRICAL_FRONTIER",
-        "q_challenger_reference_t_ha": 2.6079,
-        "trajectory_agrees_with_empirical_frontier": "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER",
-        "cross_season_local_demonstration_state": "NOT_A_CROSS_SEASON_ROUTE",
-        "physical_shortfall_low_t_ha": null,
-        "physical_shortfall_high_t_ha": null,
-        "robust_shortfall_state": "NO_CENTRAL_SHORTFALL",
-        "shortfall_money_ready": false,
-        "extreme_gap_data_check": "NOT_REQUIRED",
-        "shortfall_share_of_reference": null,
-        "extreme_gap": false,
-        "target_season_compatible": true,
-        "field_type_state": "FIELD_TYPE_AVAILABLE",
-        "field_type_for_reference": "НН",
-        "raw_peer_count": 7,
-        "weight_effective_count": 6.6556,
-        "evidence_adjusted_effective_support": 1.9125,
-        "similarity_support": 0.5167,
-        "stability_band_half_width_t_ha": 0.5065,
-        "challenger_disagreement": 0.1235,
-        "reference_fit_state": "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT",
-        "support_confidence": "LOW",
-        "money_eligible": false,
-        "money_ineligible_reasons": [
-          "EMPIRICAL_FRONTIER_NOT_ESTABLISHED",
-          "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS",
-          "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY",
-          "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW",
-          "COMPARATOR_MEMBERSHIP_UNSTABLE",
-          "COMPARISON_IS_WEAK_CONTEXT_ONLY",
-          "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT"
-        ],
-        "geometry_state": "GEOMETRY_PRESENT"
-      },
-      {
         "masked_field": "поле бази №2",
         "crop_index": 4,
         "season": 2022,
@@ -12076,9 +11930,69 @@
           "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT"
         ],
         "geometry_state": "GEOMETRY_ABSENT"
+      },
+      {
+        "masked_field": "поле бази №97",
+        "crop_index": 5,
+        "season": 2026,
+        "actual_t_ha": 4.96,
+        "reference_t_ha": 3.88,
+        "signed_deviation_t_ha": 1.08,
+        "shortfall_t_ha": 0.0,
+        "outperformance_t_ha": 1.08,
+        "reference_status": "REFERENCE_ESTABLISHED",
+        "not_canonical_reason": null,
+        "route": "SAME_SEASON_SAME_TYPE_HIGH_SIMILARITY",
+        "route_class": "SAME_SEASON",
+        "origin": "CROSS_SEASON_TARGET_SEASON_CONDITIONED",
+        "upper_level_q": 0.8,
+        "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+        "qualifying_peer_fields": 5,
+        "demonstrated_peer_upper_group_t_ha": {
+          "top3_center_t_ha": 3.88,
+          "top5_center_t_ha": 3.58,
+          "leave_max_top3_center_t_ha": 3.58,
+          "observed_peer_max_t_ha": 5.98,
+          "single_maximum_is_canonical": false
+        },
+        "empirical_reference_low_t_ha": 3.58,
+        "empirical_reference_high_t_ha": 3.88,
+        "comparator_membership_state": "COMPARATOR_MEMBERSHIP_STABLE",
+        "comparability_class": "PHYSICALLY_SUPPORTED",
+        "q_challenger_state": "Q_CHALLENGES_EMPIRICAL_FRONTIER",
+        "q_challenger_reference_t_ha": 5.6894,
+        "trajectory_agrees_with_empirical_frontier": "TRAJECTORY_DISAGREES_WITH_EMPIRICAL_FRONTIER",
+        "cross_season_local_demonstration_state": "CROSS_SEASON_LOCAL_DEMONSTRATION_ESTABLISHED",
+        "physical_shortfall_low_t_ha": 0.0,
+        "physical_shortfall_high_t_ha": 0.0,
+        "robust_shortfall_state": "NO_CENTRAL_SHORTFALL",
+        "shortfall_money_ready": false,
+        "extreme_gap_data_check": "NOT_REQUIRED",
+        "shortfall_share_of_reference": null,
+        "extreme_gap": false,
+        "target_season_compatible": true,
+        "field_type_state": "FIELD_TYPE_AVAILABLE",
+        "field_type_for_reference": "НН",
+        "raw_peer_count": 5,
+        "weight_effective_count": 4.8266,
+        "evidence_adjusted_effective_support": 2.2773,
+        "similarity_support": 0.68,
+        "stability_band_half_width_t_ha": 0.7752,
+        "challenger_disagreement": 0.5358,
+        "reference_fit_state": "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT",
+        "support_confidence": "LOW",
+        "money_eligible": false,
+        "money_ineligible_reasons": [
+          "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW",
+          "COMPARATOR_MEMBERSHIP_UNSTABLE",
+          "Q_CHALLENGES_EMPIRICAL_FRONTIER",
+          "MATERIAL_CHALLENGER_DISAGREEMENT",
+          "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT"
+        ],
+        "geometry_state": "GEOMETRY_PRESENT"
       }
     ],
-    "extreme_gap_rows": 17,
+    "extreme_gap_rows": 11,
     "extreme_gap_money_ready_rows": 0,
     "physical_gap_capped": false
   },
@@ -12175,7 +12089,7 @@
           "money_eligible_shortfall_rows": 0,
           "robust_shortfall_rows": 0,
           "shortfall_money_ready_rows": 0,
-          "q_challenges_empirical_rows": 0,
+          "q_challenges_empirical_rows": 1,
           "median_reference_t_ha": null,
           "median_shortfall_t_ha": null,
           "p90_shortfall_t_ha": null,
@@ -12196,7 +12110,7 @@
           "money_eligible_shortfall_rows": 0,
           "robust_shortfall_rows": 0,
           "shortfall_money_ready_rows": 0,
-          "q_challenges_empirical_rows": 0,
+          "q_challenges_empirical_rows": 1,
           "median_reference_t_ha": null,
           "median_shortfall_t_ha": null,
           "p90_shortfall_t_ha": null,
@@ -12227,7 +12141,7 @@
           "money_eligible_shortfall_rows": 0,
           "robust_shortfall_rows": 0,
           "shortfall_money_ready_rows": 0,
-          "q_challenges_empirical_rows": 0,
+          "q_challenges_empirical_rows": 1,
           "median_reference_t_ha": null,
           "median_shortfall_t_ha": null,
           "p90_shortfall_t_ha": null,
@@ -12243,131 +12157,131 @@
       },
       "Кукурудза на зерно": {
         "baseline_q": {
-          "canonical_rows": 100,
+          "canonical_rows": 69,
           "money_ready_rows": 13,
           "money_eligible_shortfall_rows": 13,
           "robust_shortfall_rows": 58,
           "shortfall_money_ready_rows": 13,
-          "q_challenges_empirical_rows": 13,
-          "median_reference_t_ha": 11.2518,
-          "median_shortfall_t_ha": 3.266,
-          "p90_shortfall_t_ha": 6.672,
+          "q_challenges_empirical_rows": 29,
+          "median_reference_t_ha": 10.35,
+          "median_shortfall_t_ha": 3.85,
+          "p90_shortfall_t_ha": 7.341,
           "q": 0.85
         },
         "q_minus_one_step": {
-          "canonical_rows": 101,
+          "canonical_rows": 69,
           "money_ready_rows": 14,
           "money_eligible_shortfall_rows": 14,
           "robust_shortfall_rows": 58,
           "shortfall_money_ready_rows": 14,
-          "q_challenges_empirical_rows": 11,
-          "median_reference_t_ha": 11.468,
-          "median_shortfall_t_ha": 3.2305,
-          "p90_shortfall_t_ha": 6.672,
+          "q_challenges_empirical_rows": 33,
+          "median_reference_t_ha": 10.35,
+          "median_shortfall_t_ha": 3.85,
+          "p90_shortfall_t_ha": 7.341,
           "q": 0.8,
-          "canonical_rows_delta": 1,
+          "canonical_rows_delta": 0,
           "money_ready_rows_delta": 1,
           "robust_shortfall_rows_delta": 0,
           "shortfall_money_ready_rows_delta": 1,
-          "median_reference_delta_t_ha": 0.2162,
-          "median_shortfall_delta_t_ha": -0.0355,
+          "median_reference_delta_t_ha": 0.0,
+          "median_shortfall_delta_t_ha": 0.0,
           "p90_shortfall_delta_t_ha": 0.0
         },
         "q_plus_one_step": {
-          "canonical_rows": 100,
+          "canonical_rows": 69,
           "money_ready_rows": 15,
           "money_eligible_shortfall_rows": 15,
           "robust_shortfall_rows": 58,
           "shortfall_money_ready_rows": 15,
-          "q_challenges_empirical_rows": 11,
-          "median_reference_t_ha": 11.5,
-          "median_shortfall_t_ha": 3.3068,
-          "p90_shortfall_t_ha": 6.604,
+          "q_challenges_empirical_rows": 23,
+          "median_reference_t_ha": 10.35,
+          "median_shortfall_t_ha": 3.85,
+          "p90_shortfall_t_ha": 7.341,
           "q": 0.9,
           "canonical_rows_delta": 0,
           "money_ready_rows_delta": 2,
           "robust_shortfall_rows_delta": 0,
           "shortfall_money_ready_rows_delta": 2,
-          "median_reference_delta_t_ha": 0.2482,
-          "median_shortfall_delta_t_ha": 0.0408,
-          "p90_shortfall_delta_t_ha": -0.068
+          "median_reference_delta_t_ha": 0.0,
+          "median_shortfall_delta_t_ha": 0.0,
+          "p90_shortfall_delta_t_ha": 0.0
         }
       },
       "Пшениця озима": {
         "baseline_q": {
-          "canonical_rows": 57,
+          "canonical_rows": 45,
           "money_ready_rows": 13,
           "money_eligible_shortfall_rows": 13,
-          "robust_shortfall_rows": 28,
+          "robust_shortfall_rows": 30,
           "shortfall_money_ready_rows": 13,
-          "q_challenges_empirical_rows": 7,
-          "median_reference_t_ha": 7.5023,
-          "median_shortfall_t_ha": 1.5596,
-          "p90_shortfall_t_ha": 2.794,
+          "q_challenges_empirical_rows": 15,
+          "median_reference_t_ha": 7.68,
+          "median_shortfall_t_ha": 1.565,
+          "p90_shortfall_t_ha": 2.91,
           "q": 0.8
         },
         "q_minus_one_step": {
-          "canonical_rows": 57,
+          "canonical_rows": 45,
           "money_ready_rows": 13,
           "money_eligible_shortfall_rows": 13,
-          "robust_shortfall_rows": 28,
+          "robust_shortfall_rows": 30,
           "shortfall_money_ready_rows": 13,
-          "q_challenges_empirical_rows": 7,
-          "median_reference_t_ha": 7.3813,
-          "median_shortfall_t_ha": 1.5057,
-          "p90_shortfall_t_ha": 2.794,
+          "q_challenges_empirical_rows": 14,
+          "median_reference_t_ha": 7.68,
+          "median_shortfall_t_ha": 1.565,
+          "p90_shortfall_t_ha": 2.91,
           "q": 0.75,
           "canonical_rows_delta": 0,
           "money_ready_rows_delta": 0,
           "robust_shortfall_rows_delta": 0,
           "shortfall_money_ready_rows_delta": 0,
-          "median_reference_delta_t_ha": -0.121,
-          "median_shortfall_delta_t_ha": -0.0539,
+          "median_reference_delta_t_ha": 0.0,
+          "median_shortfall_delta_t_ha": 0.0,
           "p90_shortfall_delta_t_ha": 0.0
         },
         "q_plus_one_step": {
-          "canonical_rows": 57,
+          "canonical_rows": 45,
           "money_ready_rows": 14,
           "money_eligible_shortfall_rows": 14,
-          "robust_shortfall_rows": 28,
+          "robust_shortfall_rows": 30,
           "shortfall_money_ready_rows": 14,
-          "q_challenges_empirical_rows": 9,
+          "q_challenges_empirical_rows": 15,
           "median_reference_t_ha": 7.68,
-          "median_shortfall_t_ha": 1.6132,
-          "p90_shortfall_t_ha": 2.9286,
+          "median_shortfall_t_ha": 1.565,
+          "p90_shortfall_t_ha": 2.91,
           "q": 0.85,
           "canonical_rows_delta": 0,
           "money_ready_rows_delta": 1,
           "robust_shortfall_rows_delta": 0,
           "shortfall_money_ready_rows_delta": 1,
-          "median_reference_delta_t_ha": 0.1777,
-          "median_shortfall_delta_t_ha": 0.0536,
-          "p90_shortfall_delta_t_ha": 0.1346
+          "median_reference_delta_t_ha": 0.0,
+          "median_shortfall_delta_t_ha": 0.0,
+          "p90_shortfall_delta_t_ha": 0.0
         }
       },
       "Ріпак озимий": {
         "baseline_q": {
-          "canonical_rows": 86,
+          "canonical_rows": 56,
           "money_ready_rows": 15,
           "money_eligible_shortfall_rows": 15,
-          "robust_shortfall_rows": 36,
+          "robust_shortfall_rows": 38,
           "shortfall_money_ready_rows": 15,
-          "q_challenges_empirical_rows": 10,
+          "q_challenges_empirical_rows": 17,
           "median_reference_t_ha": 3.15,
-          "median_shortfall_t_ha": 0.695,
-          "p90_shortfall_t_ha": 1.932,
+          "median_shortfall_t_ha": 0.57,
+          "p90_shortfall_t_ha": 1.808,
           "q": 0.75
         },
         "q_minus_one_step": {
-          "canonical_rows": 86,
+          "canonical_rows": 56,
           "money_ready_rows": 15,
           "money_eligible_shortfall_rows": 15,
-          "robust_shortfall_rows": 36,
+          "robust_shortfall_rows": 38,
           "shortfall_money_ready_rows": 15,
-          "q_challenges_empirical_rows": 9,
+          "q_challenges_empirical_rows": 14,
           "median_reference_t_ha": 3.15,
-          "median_shortfall_t_ha": 0.695,
-          "p90_shortfall_t_ha": 1.9195,
+          "median_shortfall_t_ha": 0.57,
+          "p90_shortfall_t_ha": 1.808,
           "q": 0.7,
           "canonical_rows_delta": 0,
           "money_ready_rows_delta": 0,
@@ -12375,18 +12289,18 @@
           "shortfall_money_ready_rows_delta": 0,
           "median_reference_delta_t_ha": 0.0,
           "median_shortfall_delta_t_ha": 0.0,
-          "p90_shortfall_delta_t_ha": -0.0125
+          "p90_shortfall_delta_t_ha": 0.0
         },
         "q_plus_one_step": {
-          "canonical_rows": 86,
+          "canonical_rows": 56,
           "money_ready_rows": 16,
           "money_eligible_shortfall_rows": 16,
-          "robust_shortfall_rows": 36,
+          "robust_shortfall_rows": 38,
           "shortfall_money_ready_rows": 16,
-          "q_challenges_empirical_rows": 10,
+          "q_challenges_empirical_rows": 14,
           "median_reference_t_ha": 3.15,
-          "median_shortfall_t_ha": 0.695,
-          "p90_shortfall_t_ha": 1.934,
+          "median_shortfall_t_ha": 0.57,
+          "p90_shortfall_t_ha": 1.808,
           "q": 0.8,
           "canonical_rows_delta": 0,
           "money_ready_rows_delta": 1,
@@ -12394,7 +12308,7 @@
           "shortfall_money_ready_rows_delta": 1,
           "median_reference_delta_t_ha": 0.0,
           "median_shortfall_delta_t_ha": 0.0,
-          "p90_shortfall_delta_t_ha": 0.002
+          "p90_shortfall_delta_t_ha": 0.0
         }
       },
       "Соняшник": {
@@ -12404,7 +12318,7 @@
           "money_eligible_shortfall_rows": 0,
           "robust_shortfall_rows": 4,
           "shortfall_money_ready_rows": 0,
-          "q_challenges_empirical_rows": 2,
+          "q_challenges_empirical_rows": 6,
           "median_reference_t_ha": 2.895,
           "median_shortfall_t_ha": 0.22,
           "p90_shortfall_t_ha": 0.313,
@@ -12416,7 +12330,7 @@
           "money_eligible_shortfall_rows": 0,
           "robust_shortfall_rows": 4,
           "shortfall_money_ready_rows": 0,
-          "q_challenges_empirical_rows": 2,
+          "q_challenges_empirical_rows": 5,
           "median_reference_t_ha": 2.895,
           "median_shortfall_t_ha": 0.22,
           "p90_shortfall_t_ha": 0.313,
@@ -12435,7 +12349,7 @@
           "money_eligible_shortfall_rows": 0,
           "robust_shortfall_rows": 4,
           "shortfall_money_ready_rows": 0,
-          "q_challenges_empirical_rows": 2,
+          "q_challenges_empirical_rows": 8,
           "median_reference_t_ha": 2.895,
           "median_shortfall_t_ha": 0.22,
           "p90_shortfall_t_ha": 0.313,
@@ -12451,27 +12365,27 @@
       },
       "Соя": {
         "baseline_q": {
-          "canonical_rows": 18,
+          "canonical_rows": 17,
           "money_ready_rows": 5,
           "money_eligible_shortfall_rows": 5,
           "robust_shortfall_rows": 11,
           "shortfall_money_ready_rows": 5,
-          "q_challenges_empirical_rows": 3,
+          "q_challenges_empirical_rows": 12,
           "median_reference_t_ha": 2.98,
-          "median_shortfall_t_ha": 0.365,
-          "p90_shortfall_t_ha": 0.985,
+          "median_shortfall_t_ha": 0.33,
+          "p90_shortfall_t_ha": 1.016,
           "q": 0.9
         },
         "q_minus_one_step": {
-          "canonical_rows": 18,
+          "canonical_rows": 17,
           "money_ready_rows": 5,
           "money_eligible_shortfall_rows": 5,
           "robust_shortfall_rows": 11,
           "shortfall_money_ready_rows": 5,
-          "q_challenges_empirical_rows": 2,
+          "q_challenges_empirical_rows": 9,
           "median_reference_t_ha": 2.98,
-          "median_shortfall_t_ha": 0.365,
-          "p90_shortfall_t_ha": 0.985,
+          "median_shortfall_t_ha": 0.33,
+          "p90_shortfall_t_ha": 1.016,
           "q": 0.85,
           "canonical_rows_delta": 0,
           "money_ready_rows_delta": 0,
@@ -12487,18 +12401,18 @@
           "money_eligible_shortfall_rows": 5,
           "robust_shortfall_rows": 11,
           "shortfall_money_ready_rows": 5,
-          "q_challenges_empirical_rows": 5,
+          "q_challenges_empirical_rows": 13,
           "median_reference_t_ha": 2.98,
           "median_shortfall_t_ha": 0.33,
           "p90_shortfall_t_ha": 1.016,
           "q": 0.95,
-          "canonical_rows_delta": -1,
+          "canonical_rows_delta": 0,
           "money_ready_rows_delta": 0,
           "robust_shortfall_rows_delta": 0,
           "shortfall_money_ready_rows_delta": 0,
           "median_reference_delta_t_ha": 0.0,
-          "median_shortfall_delta_t_ha": -0.035,
-          "p90_shortfall_delta_t_ha": 0.031
+          "median_shortfall_delta_t_ha": 0.0,
+          "p90_shortfall_delta_t_ha": 0.0
         }
       }
     },
@@ -12507,15 +12421,15 @@
       "Гречка": "NO_BASELINE_POPULATION",
       "Жито озиме": "NO_BASELINE_POPULATION",
       "Кукурудза на зерно": {
-        "population_change": 0.01,
+        "population_change": 0.0,
         "money_ready_change": 0.1538,
-        "median_shortfall_change": 0.0125,
+        "median_shortfall_change": 0.0,
         "verdict": "FRONTIER_SCALE_STABLE_FOR_MONEY"
       },
       "Пшениця озима": {
         "population_change": 0.0,
         "money_ready_change": 0.0769,
-        "median_shortfall_change": 0.0346,
+        "median_shortfall_change": 0.0,
         "verdict": "FRONTIER_SCALE_STABLE_FOR_MONEY"
       },
       "Ріпак озимий": {
@@ -12531,9 +12445,9 @@
         "verdict": "FRONTIER_SCALE_STABLE_FOR_MONEY"
       },
       "Соя": {
-        "population_change": 0.0556,
+        "population_change": 0.0,
         "money_ready_change": 0.0,
-        "median_shortfall_change": 0.0959,
+        "median_shortfall_change": 0.0,
         "verdict": "FRONTIER_SCALE_STABLE_FOR_MONEY"
       }
     },
@@ -12571,7 +12485,7 @@
     "estimators_averaged": false,
     "canonical_primary_is_not_empirical_frontier": false,
     "q_selected_by_prediction_mae": false,
-    "money_ready_rows_with_low_confidence_label": 24,
+    "money_ready_rows_with_low_confidence_label": 25,
     "unvalidated_cross_season_is_money_eligible": false,
     "physical_gap_capped": false,
     "q_spread_threshold_is_acceptance_authority": false,
@@ -12591,6 +12505,11 @@
     "fewer_than_five_peers_is_money_ready": false,
     "challengers_averaged_into_empirical": false,
     "screen_02_displayed_type_changed_by_reference_context": false,
+    "diagnostic_same_season_is_money_ready": false,
+    "fallback_used_while_local_evidence_exists": false,
+    "local_level_refused_with_enough_fields": 0,
+    "missing_yield_counted_as_zero": false,
+    "target_field_counted_as_own_peer": false,
     "empirical_peers_selected_by_q_profile": false,
     "canonical_without_comparator_profile": false,
     "support_confidence_is_a_money_gate": false,

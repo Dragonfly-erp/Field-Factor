@@ -494,6 +494,11 @@ def запис(контекст, кеш, ціль, профіль, повний=
         емп_встановлено
         and емп_доказ == Р.ЛОКАЛЬНИЙ_КВАЛІФІКОВАНИЙ
         and компаратор.канонічний_дозволено)
+    # §9. Сира наявність доказу цього сезону — окремо від воріт. Вона й
+    # відповідає на питання, чи відмова йде від даних, чи від реалізації.
+    всесвіт = Р.всесвіт_сезону(контекст, кеш, ціль)
+    чому_без_локального = Р.причина_без_локального(
+        всесвіт, пул_емп, емп_доказ if емп_встановлено else None)
 
     # ── основа робочого числа ─────────────────────────────────────────────
     # Будь-який same-season empirical верх має пріоритет як робоче число.
@@ -714,6 +719,9 @@ def запис(контекст, кеш, ціль, профіль, повний=
         "local_empirical_evidence_state": емп_доказ,
         "diagnostic_same_season_empirical":
             емп.get("diagnostic_same_season_empirical", False),
+        "same_season_empirical_working_level": емп_встановлено,
+        "same_season_universe": всесвіт,
+        "no_local_empirical_reason": чому_без_локального,
         "comparator_construction": ТП.СЕЗОННО_ВИКЛЮЧЕНИЙ,
         "comparator_membership_state": склад["state"],
         "comparability_class": емп["comparability"]["comparability_class"],
@@ -1002,6 +1010,12 @@ def payload_03(записи, багаторічні, поля):
                 "empirical_reference_high_t_ha":
                     з["empirical_reference_high_t_ha"],
                 "empirical_frontier_state": з["empirical_frontier_state"],
+                "local_empirical_evidence_state":
+                    з["local_empirical_evidence_state"],
+                "diagnostic_same_season_empirical":
+                    з["diagnostic_same_season_empirical"],
+                "same_season_universe": з["same_season_universe"],
+                "no_local_empirical_reason": з["no_local_empirical_reason"],
                 "comparator_membership_state": з["comparator_membership_state"],
                 "comparability_class": з["comparability_class"],
                 "physical_shortfall_central_t_ha":

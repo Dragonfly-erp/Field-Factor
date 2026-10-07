@@ -1,5 +1,5 @@
 {
-  "schema": "fieldfactor.y4-attainable-reference-run/v1.5-r5",
+  "schema": "fieldfactor.y4-attainable-reference-run/v1.6-r6",
   "reference_class": "REALISTIC_MODELED_UPPER",
   "canonical_question": "який урожай був реалістично досяжним для цього поля, для цієї культури, за фактичних умов цього завершеного сезону",
   "grain": "FIELD × CROP × COMPLETED SEASON",

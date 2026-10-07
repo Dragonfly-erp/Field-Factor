@@ -256,6 +256,27 @@ def зведення(записи, профіль, компаратор=None):
         "lost_to_extreme_gap_review": sum(
             1 for з in записи
             if В.ГРОШІ_ПЕРЕГЛЯД in з["money_ineligible_reasons"]),
+        # ── R6 · декомпозиція ПОПУЛЯЦІЇ за джерелом робочого рівня ───────
+        "qualified_same_season_empirical": sum(
+            1 for з in записи
+            if з["local_empirical_evidence_state"] == Р.ЛОКАЛЬНИЙ_КВАЛІФІКОВАНИЙ
+            and з["same_season_empirical_working_level"]),
+        "diagnostic_same_season_empirical": sum(
+            1 for з in записи
+            if з["local_empirical_evidence_state"] == Р.ЛОКАЛЬНИЙ_ДІАГНОСТИЧНИЙ
+            and з["same_season_empirical_working_level"]),
+        "total_same_season_empirical": sum(
+            1 for з in записи if з["same_season_empirical_working_level"]),
+        "q_cross_season_fallback": sum(
+            1 for з in записи if з["reference_basis"] == В.ОСНОВА_Q),
+        "no_reference_established": sum(
+            1 for з in записи if з["reference_basis"] == В.ОСНОВА_НЕМАЄ),
+        "no_local_empirical_reasons": _лічба(
+            [з["no_local_empirical_reason"] for з in записи
+             if not з["same_season_empirical_working_level"]]),
+        "other_same_crop_season_fields": перцентилі(
+            [з["same_season_universe"]["other_same_crop_season_fields"]
+             for з in записи]),
         # ── R4 · емпіричний фронтир ──────────────────────────────────────
         "empirical_reference_rows": sum(
             1 for з in записи if з["reference_basis"] == В.ОСНОВА_ЕМПІРИЧНА),

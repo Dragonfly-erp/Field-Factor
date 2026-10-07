@@ -210,6 +210,15 @@ window.Фактор03 = (() => {
     Q_CONDITIONAL_FRONTIER_FALLBACK: 'умовний рівень (запасний шлях)',
     NO_REFERENCE_BASIS: 'основи немає',
   };
+  // R6. Локальний рівень цього сезону буває двох сил. Слабший не зникає й
+  // не підміняється числом з іншого року — він називається вголос.
+  const evidenceWord = {
+    QUALIFIED_SAME_SEASON_EMPIRICAL:
+      {слово:'локальний рівень сезону · доказово кваліфікований', клас:'ok'},
+    DIAGNOSTIC_SAME_SEASON_EMPIRICAL:
+      {слово:'локальний рівень сезону · діагностичний, слабший доказ',
+       клас:'diag'},
+  };
   const comparabilityWord = {
     PHYSICALLY_SUPPORTED: {слово:'порівняння фізично підтримане', клас:'ok'},
     BEHAVIOURALLY_SUPPORTED: {слово:'порівняння поведінкове', клас:'diag'},
@@ -235,7 +244,7 @@ window.Фактор03 = (() => {
       ?`<small>${num(lo,2)}…${num(hi,2)}</small>`:'';
     const робаст=r=>(r.robust_shortfall_state==='ROBUST_SHORTFALL_ESTABLISHED'||r.robust_shortfall_state==='SHORTFALL_NOT_ROBUST')?robustState[r.robust_shortfall_state]:null;
     const причини=r=>Array.isArray(r.money_ineligible_reasons)?r.money_ineligible_reasons.join(' · '):'';
-    const body=rows.map(r=>{const с=стан(r);const рб=робаст(r);const кп=comparabilityWord[r.comparability_class]||null;return `<tr data-season="${esc(r.season)}" data-status="${esc(r.reference_status)}" data-robust="${esc(r.robust_shortfall_state||'')}" class="е03-ref-${с.клас}"><td>${esc(r.season)}</td><td>${esc(r.crop)}</td><td>${t(r.actual_t_ha)}</td><td>${t(r.reference_central_t_ha??r.reference_t_ha)}${вилка(r.empirical_reference_low_t_ha,r.empirical_reference_high_t_ha)}${група(r)}</td><td>${signed(r.signed_deviation_t_ha)}</td><td>${t(r.physical_shortfall_central_t_ha??r.shortfall_t_ha)}${numeric(r.physical_shortfall_central_t_ha)&&Number(r.physical_shortfall_central_t_ha)>0?вилка(r.physical_shortfall_low_t_ha,r.physical_shortfall_high_t_ha):''}</td><td>${t(r.outperformance_t_ha)}</td><td>${esc(с.слово)}${оскаржено(r)?' <em title="фактичний результат вийшов за смугу стійкості еталона">оскаржено</em>':''}${рб?`<small class="е03-ref-${рб.клас}">${esc(рб.слово)}</small>`:''}${кп?`<small class="е03-ref-${кп.клас}">${esc(кп.слово)}</small>`:''}</td><td>${esc(r.support_confidence||'—')}</td><td${причини(r)?` title="${esc(причини(r))}"`:''}>${esc(гроші(r))}</td></tr>`;}).join('');
+    const body=rows.map(r=>{const с=стан(r);const рб=робаст(r);const кп=comparabilityWord[r.comparability_class]||null;const лк=evidenceWord[r.local_empirical_evidence_state]||null;return `<tr data-season="${esc(r.season)}" data-status="${esc(r.reference_status)}" data-robust="${esc(r.robust_shortfall_state||'')}" class="е03-ref-${с.клас}"><td>${esc(r.season)}</td><td>${esc(r.crop)}</td><td>${t(r.actual_t_ha)}</td><td>${t(r.reference_central_t_ha??r.reference_t_ha)}${вилка(r.empirical_reference_low_t_ha,r.empirical_reference_high_t_ha)}${група(r)}</td><td>${signed(r.signed_deviation_t_ha)}</td><td>${t(r.physical_shortfall_central_t_ha??r.shortfall_t_ha)}${numeric(r.physical_shortfall_central_t_ha)&&Number(r.physical_shortfall_central_t_ha)>0?вилка(r.physical_shortfall_low_t_ha,r.physical_shortfall_high_t_ha):''}</td><td>${t(r.outperformance_t_ha)}</td><td>${esc(с.слово)}${оскаржено(r)?' <em title="фактичний результат вийшов за смугу стійкості еталона">оскаржено</em>':''}${рб?`<small class="е03-ref-${рб.клас}">${esc(рб.слово)}</small>`:''}${кп?`<small class="е03-ref-${кп.клас}">${esc(кп.слово)}</small>`:''}${лк?`<small class="е03-ref-${лк.клас}">${esc(лк.слово)}</small>`:''}</td><td>${esc(r.support_confidence||'—')}</td><td${причини(r)?` title="${esc(причини(r))}"`:''}>${esc(гроші(r))}</td></tr>`;}).join('');
     const ver=rows.find(r=>r.reference_method_version)||{};
     // R2. Рівень верху `q` калібрується на зерні «господарство × культура»,
     // тому він належить рядку профілю, а не глобальній константі.
@@ -247,13 +256,16 @@ window.Фактор03 = (() => {
     const робастних=rows.filter(r=>r.robust_shortfall_state==='ROBUST_SHORTFALL_ESTABLISHED').length;
     const емпіричних=rows.filter(r=>r.reference_basis==='EMPIRICAL_LOCAL_PEER_FRONTIER').length;
     const запасних=rows.filter(r=>r.reference_basis==='Q_CONDITIONAL_FRONTIER_FALLBACK').length;
+    const кваліфікованих=rows.filter(r=>r.local_empirical_evidence_state==='QUALIFIED_SAME_SEASON_EMPIRICAL').length;
+    const діагностичнихЛок=rows.filter(r=>r.diagnostic_same_season_empirical).length;
     const перегляд=rows.filter(r=>r.extreme_gap_review_required).length;
     const оскарженоQ=rows.filter(r=>(r.q_challenger||{}).state==='Q_CHALLENGES_EMPIRICAL_FRONTIER').length;
     const безДемонстрації=rows.filter(r=>(r.cross_season_local_demonstration||{}).state==='CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED').length;
     return `<details class="е03-source" data-screen03-reference="present"><summary>Досяжний еталон сезону · факт і знакове відхилення</summary>
-      <p class="е03-ref-head"><b>${канон}</b> канонічних · <b>${діагн}</b> лише діагностика · <b>${робастних}</b> із робастним недобором · <b>${готові}</b> придатних до грошового шару з ${rows.length} сезонів. Робоча планка взята з показаного верху порівнянних полів у <b>${емпіричних}</b> сезонах${запасних?`, з умовного рівня — у ${запасних}`:''}.</p>
+      <p class="е03-ref-head"><b>${канон}</b> канонічних · <b>${діагн}</b> лише діагностика · <b>${робастних}</b> із робастним недобором · <b>${готові}</b> придатних до грошового шару з ${rows.length} сезонів. Робоча планка взята з показаного верху порівнянних полів у <b>${емпіричних}</b> сезонах${запасних?`, з умовного рівня — у ${запасних}`:''}. Із них доказово кваліфікованих <b>${кваліфікованих}</b>, діагностичних <b>${діагностичнихЛок}</b>.</p>
       <table class="е03-reference"><thead><tr><th>Сезон</th><th>Культура</th><th>Факт т/га</th><th>Робоча планка т/га</th><th>± т/га</th><th>Недобір т/га</th><th>Перевищення т/га</th><th>Стан</th><th>Опора</th><th>До грошей</th></tr></thead><tbody>${body}</tbody></table>
       <p>Робоча планка — це рівень, який порівнянні частини цього самого господарства вже ПОКАЗАЛИ на цій культурі у фактичних умовах саме цього завершеного сезону. Вона береться як медіана трьох найвищих придатних полів, а не як один найкращий результат. Цільове поле повністю виключене з власного порівняння, і в цільовому сезоні жоден урожай не визначає, з ким поле порівнюють. Це не прогноз і не гроші: грошей цей блок не рахує.</p>
+      <p><b>Локальний рівень сезону.</b> Коли порівнянних полів із доведеною схожістю менше трьох, система НЕ підміняє цей сезон числом з іншого року. Вона бере те, що ця культура показала в цьому господарстві цього ж сезону, і називає такий рівень <i>діагностичним</i>: число видно, верхню групу видно, недобір видно — але доказу, що ці поля фізично рівні цільовому, немає, тому до грошового шару такий рядок не йде ніколи.</p>
       <p><b>Як читати стан.</b> «Канонічний» — число з доведеною схожістю, сумісне з цільовим сезоном і профілем, що пройшов сезонну перевірку. «Лише діагностика» — число є, але однієї з цих умов немає, і воно не має права ставати втратою. «Оскаржено» — фактичний результат вийшов за верхню межу смуги стійкості, тому модель верху для цього випадку під питанням.</p>
       <p><b>Вилка під числом.</b> Той самий показаний верх можна взяти кількома законними способами: медіана трьох найвищих, медіана пʼяти, те саме без найвищого поля — і в двох побудовах складу порівняння. Менший рядок під планкою й під недобором — розмах цих способів. Це не довірчий інтервал і не ймовірність. «Недобір робастний» означає, що факт лежить нижче за НАЙНИЖЧИЙ із них; тільки такий недобір має право піти в грошовий шар.${перегляд?` <b>Потребує перегляду:</b> ${перегляд} ${перегляд===1?'сезон':'сезонів'} з екстремальним розривом — число не обрізане, автоматична перевірка джерела пройдена, але змістовного перегляду людиною ще не було, і до грошей такий рядок не йде.`:''}${безДемонстрації?` <b>Без локальної демонстрації:</b> ${безДемонстрації} ${безДемонстрації===1?'сезон спирається':'сезонів спираються'} на приведення з інших років, яке стоїть вище за все, що господарство того сезону показало; число видно, грошей із нього немає.`:''}</p>
       <p><b>Багаторічно:</b> ${numeric(multi.shortfall_frequency)?`недобір у ${num(multi.shortfall_frequency*100,0)}% канонічних сезонів`:'описових атрибутів ще немає'}${multi.direction?` · ${esc(multi.direction)}`:''}. Єдиного числа «багаторічний резерв» тут немає навмисно: первинні сезонні записи.</p>

@@ -1,4 +1,4 @@
-# Y4 canonical attainable reference — 03-A implementation (R5)
+# Y4 canonical attainable reference — 03-A implementation (R6)
 
 Status: **IMPLEMENTATION / INITIAL PROFILE / NOT YET CALIBRATED / NO MONEY /
 NO CAUSE / NO RAW PRIVATE DATA**.
@@ -265,6 +265,48 @@ working level from the demonstrated peer upper group in 173 records, from the
 fallback in 357; 207 physical shortfalls, 102 robust, 54 money-ready.
 Comparator profiles accepted for five crops of eight. `WEAK_CONTEXT_ONLY`
 remains 411 and was deliberately not reduced.
+
+## R6 same-season empirical coverage completion
+
+R5 left 357 targets on the fallback and 36 with no reference at all, while the
+farm actually held other fields of the same crop in the same completed season.
+The system said "no local reference" where evidence existed. No method change:
+the source order was already decided (`DEC-032`, Amendment 1.1); R6 finishes it.
+
+```
+1. QUALIFIED_SAME_SEASON_EMPIRICAL    evidence-qualified pool  → canonical / money
+2. DIAGNOSTIC_SAME_SEASON_EMPIRICAL   same-season low-evidence → diagnostic only
+3. q / season-conditioned fallback                             → diagnostic only
+4. REFERENCE NOT ESTABLISHED          no same-season evidence at all
+```
+
+The rule is one line: if at least **three other usable fields** of the same crop
+and the same completed season exist, a same-season working level MUST be built.
+The target never counts itself, missing yield never becomes zero, peers are
+never fabricated.
+
+The diagnostic branch no longer also demands the Kish `minimum_weight_effective_count`.
+That gate measures weight **concentration** and qualifies a step as a producer of
+a *canonical* number; it has no bearing on "what did neighbouring fields show
+this year". It was refusing **61 targets** that had between 3 and 28 other
+same-crop, same-season fields. Concentration stays visible through support and
+the confidence label. No evidence threshold on the qualified path was loosened.
+
+A diagnostic level is a level, never money: `reference_status = DIAGNOSTIC_ONLY`
+and `shortfall_money_ready = false`, unconditionally, with a dedicated guard and
+a behavioural test.
+
+Measured: 569 completed targets — **173 qualified**, **396 diagnostic**, **569
+total same-season**, **0 fallback**, **0 not established**. Full coverage is a
+property of this farm: the minimum across the base is exactly three other fields
+(four pea 2026 targets). Money-ready is **55**, every one from the qualified
+path.
+
+Case effects: maize 2024 replaced a 16.14 cross-season number — above everything
+the farm showed that year — with the local 11.50 from 13 fields; rapeseed 2024,
+which had zero qualified peers in R5, now has a diagnostic level of 3.42 built
+from the 24 other rapeseed fields of that season, and still no money. Wheat 2023
+(7.97), maize 2022 (7.64) and soy 2025 (3.63) are unchanged.
 
 ## What the engine does not do
 
