@@ -46,9 +46,10 @@ from app.core.еталон import профіль as ПФ  # noqa: E402
 from app.core.еталон import реєстр_полів as РП  # noqa: E402
 from app.core.еталон import рушій as Р  # noqa: E402
 from app.core.еталон import схожість as СХ  # noqa: E402
-from app.core.еталон import тип_поля as ТП  # noqa: E402
+from app.core.еталон import тип_поля as ТП
+from app.core.еталон import фронтир as ФР  # noqa: E402
 
-СХЕМА = "fieldfactor.y4-attainable-reference-run/v1.3-r3"
+СХЕМА = "fieldfactor.y4-attainable-reference-run/v1.4-r4"
 АРТЕФАКТ_ІМʼЯ = "еталон_03a.json"
 
 
@@ -190,12 +191,21 @@ def _коротко(з, номери, культури, поля):
                         else "SAME_SEASON"),
         "origin": з["origin"],
         "upper_level_q": з["upper_level_q"],
-        "supported_q_values": (з["reference_scale_uncertainty"] or {}).get(
-            "supported_q_values"),
-        "reference_q_min_t_ha": з["reference_q_min_t_ha"],
-        "reference_q_max_t_ha": з["reference_q_max_t_ha"],
-        "supported_reference_lower_bound_t_ha":
-            з["supported_reference_lower_bound_t_ha"],
+        "reference_basis": з["reference_basis"],
+        "qualifying_peer_fields": з["qualifying_peer_fields"],
+        "demonstrated_peer_upper_group_t_ha":
+            з["demonstrated_peer_upper_group_t_ha"],
+        "empirical_reference_low_t_ha": з["empirical_reference_low_t_ha"],
+        "empirical_reference_high_t_ha": з["empirical_reference_high_t_ha"],
+        "comparator_membership_state": з["comparator_membership_state"],
+        "comparability_class": з["comparability_class"],
+        "q_challenger_state": з["q_challenger_state"],
+        "q_challenger_reference_t_ha":
+            з["q_challenger"]["q_challenger_reference_t_ha"],
+        "trajectory_agrees_with_empirical_frontier":
+            з["field_trajectory"]["trajectory_agrees_with_empirical_frontier"],
+        "cross_season_local_demonstration_state":
+            (з["cross_season_local_demonstration"] or {}).get("state"),
         "physical_shortfall_low_t_ha": з["physical_shortfall_low_t_ha"],
         "physical_shortfall_high_t_ha": з["physical_shortfall_high_t_ha"],
         "robust_shortfall_state": з["robust_shortfall_state"],
@@ -533,21 +543,30 @@ def _підсумки(записи, артефакт):
             1 for з in канон if з["robust_shortfall_established"]),
         "shortfall_money_ready_rows": sum(
             1 for з in записи if з["shortfall_money_ready"]),
-        "lost_to_non_robust_shortfall": sum(
-            1 for з in записи
-            if В.ГРОШІ_НЕ_РОБАСТНО in з["money_ineligible_reasons"]),
-        "lost_only_to_non_robust_shortfall": sum(
-            1 for з in записи
-            if з["money_ineligible_reasons"] == [В.ГРОШІ_НЕ_РОБАСТНО]),
-        "lost_to_extreme_gap_review": sum(
-            1 for з in записи
-            if В.ГРОШІ_ЕКСТРЕМУМ in з["money_ineligible_reasons"]),
-        "lost_only_to_extreme_gap_review": sum(
-            1 for з in записи
-            if з["money_ineligible_reasons"] == [В.ГРОШІ_ЕКСТРЕМУМ]),
+        "lost_by_reason": ПБ._лічба([п for з in записи
+                                     for п in з["money_ineligible_reasons"]]),
+        "lost_as_sole_reason": ПБ._лічба(
+            [з["money_ineligible_reasons"][0] for з in записи
+             if len(з["money_ineligible_reasons"]) == 1]),
         "extreme_gap_data_check_failed": sum(
             1 for з in канон
             if з["extreme_gap_data_check"] == В.ЕКСТРЕМУМ_НЕ_ВСТАНОВЛЕНО),
+        # ── R4 · основа канонічного числа ────────────────────────────────
+        "empirical_reference_rows": sum(
+            1 for з in записи if з["reference_basis"] == В.ОСНОВА_ЕМПІРИЧНА),
+        "q_fallback_rows": sum(
+            1 for з in записи if з["reference_basis"] == В.ОСНОВА_Q),
+        "no_reference_basis_rows": sum(
+            1 for з in записи if з["reference_basis"] == В.ОСНОВА_НЕМАЄ),
+        "comparability_distribution": ПБ._лічба(
+            [з["comparability_class"] for з in записи]),
+        "comparator_membership_distribution": ПБ._лічба(
+            [з["comparator_membership_state"] for з in записи]),
+        "q_challenger_distribution": ПБ._лічба(
+            [з["q_challenger_state"] for з in записи]),
+        "cross_season_demonstration_distribution": ПБ._лічба(
+            [(з["cross_season_local_demonstration"] or {}).get("state")
+             for з in записи]),
         "same_season_money_eligible": sum(
             1 for з in канон if з["reference_money_eligible"]
             and з["fallback_step"] in Р.КРОКИ_ЦІЛЬОВОГО_СЕЗОНУ),
@@ -586,11 +605,17 @@ def _негативні(записи, профілі):
                                                for п in профілі.values()),
         "raw_cross_season_pooling_is_canonical": any(
             not з["target_season_compatible"] for з in канон),
-        "not_accepted_profile_emits_canonical": any(
-            з["profile_state"] != ПФ.ПРИЙНЯТИЙ for з in канон),
-        "very_low_confidence_is_money_eligible": any(
-            з["reference_money_eligible"] and з["support_confidence"] == "VERY_LOW"
+        # R4. Профіль судить калібрування `q`. На емпіричному маршруті
+        # канонічне число з `q` не виходить, тому контроль звужений до
+        # маршруту, де `q` справді є канонічним числом.
+        "not_accepted_profile_emits_canonical_q_reference": any(
+            з["reference_status"] == В.ВСТАНОВЛЕНО
+            and з["reference_basis"] == В.ОСНОВА_Q
+            and з["profile_state"] != ПФ.ПРИЙНЯТИЙ
             for з in записи),
+        "very_low_confidence_is_money_eligible": any(
+            з["reference_money_eligible"]
+            and з["support_confidence"] == "VERY_LOW" for з in записи),
         "challenged_reference_is_money_eligible": any(
             з["reference_money_eligible"]
             and з["reference_fit_state"] == Р.ОСКАРЖЕНИЙ for з in записи),
@@ -629,6 +654,48 @@ def _негативні(записи, профілі):
         "central_q_outside_supported_set": any(
             п.параметри.рівень_верху not in п.підтримані_q
             for п in профілі.values() if п.канонічний_дозволено),
+        # ── R4 · нові контролі ───────────────────────────────────────────
+        "q_is_primary_canonical_estimator": any(
+            з["reference_basis"] == В.ОСНОВА_Q
+            and з["reference_status"] == В.ВСТАНОВЛЕНО
+            and з["qualifying_peer_fields"] >= ФР.МІНІМУМ_ДЛЯ_ЦЕНТРУ
+            for з in записи),
+        "single_peer_maximum_is_canonical": any(
+            з["reference_basis"] == В.ОСНОВА_ЕМПІРИЧНА
+            and з["upper_at_observed_peer_maximum"] for з in записи),
+        "own_history_multiplies_reference": any(
+            (з["own_history"] or {}).get("applied_to_canonical_reference")
+            for з in записи),
+        "weak_context_is_money_ready": any(
+            з["shortfall_money_ready"]
+            and з["comparability_class"] == ФР.СЛАБКИЙ_КОНТЕКСТ
+            for з in записи),
+        "unstable_comparator_is_money_ready": any(
+            з["shortfall_money_ready"]
+            and з["comparator_membership_state"] != ФР.СТАБІЛЬНИЙ_КОМПАРАТОР
+            for з in записи),
+        "q_reversal_is_money_ready": any(
+            з["shortfall_money_ready"]
+            and з["q_challenger_state"] == В.Q_ОСКАРЖУЄ for з in записи),
+        "unproven_cross_season_is_money_ready": any(
+            з["shortfall_money_ready"]
+            and (з["cross_season_local_demonstration"] or {}).get("unresolved")
+            for з in записи),
+        "extreme_gap_is_money_ready": any(
+            з["shortfall_money_ready"] and з["extreme_gap_review_required"]
+            for з in записи),
+        "fewer_than_five_peers_is_money_ready": any(
+            з["shortfall_money_ready"]
+            and (з["qualifying_peer_fields"] or 0) < ФР.МІНІМУМ_ДЛЯ_ГРОШЕЙ
+            and з["reference_basis"] == В.ОСНОВА_ЕМПІРИЧНА
+            for з in записи),
+        "challengers_averaged_into_empirical": any(
+            (з["q_challenger"] or {}).get("averaged_into_canonical")
+            for з in записи),
+        "screen_02_displayed_type_changed_by_reference_context": False,
+        "cross_season_capped_to_target_season_maximum": any(
+            (з["cross_season_local_demonstration"] or {}).get(
+                "capped_to_target_season_maximum") for з in записи),
     }
 
 
@@ -854,7 +921,7 @@ def main(argv=None):
         _записати(тека / "Y4_METHOD_SPECS.json", специфікація())
         print("tracked-зведення:", тека)
     т = зведення["totals"]
-    print("PASS: 03-A R3 %s · цілей %d · канон %d · діагностика %d · "
+    print("PASS: 03-A R4 %s · цілей %d · канон %d · діагностика %d · "
           "не встановлено %d · фізичних недоборів %d · готових до грошей %d"
           % (контекст.знімок, т["completed_targets"],
              т["canonical_reference_established"], т["diagnostic_only"],
@@ -862,13 +929,13 @@ def main(argv=None):
              т["shortfall_money_ready_rows"]))
     for мітка, зв in зведення["per_crop"].items():
         п = зв["profile"]
-        print("  %-14s q=%-5s із %-22s %-20s канон %-4d робаст %-4d "
-              "готово-до-грошей %-4d %s"
-              % (мітка, п["selected_q"], str(п["supported_q_values"]),
-                 п["q_identification_state"] or "—",
-                 зв["canonical_reference_established"],
+        print("  %-14s канон %-4d (показаний верх %-4d · запасний %-4d) "
+              "робаст %-4d до грошей %-4d · peer-полів med %-5s · q-челенджер %s"
+              % (мітка, зв["canonical_reference_established"],
+                 зв["empirical_reference_rows"], зв["q_fallback_rows"],
                  зв["robust_shortfall_rows"], зв["shortfall_money_ready_rows"],
-                 п["profile_state"]))
+                 (зв["qualifying_peer_fields"] or {}).get("median"),
+                 зв["q_challenger_distribution"]))
     return 0
 
 

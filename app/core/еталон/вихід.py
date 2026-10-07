@@ -37,8 +37,10 @@ from app.core.еталон import ЗЕРНО, ВЕРСІЯ_МЕТОДУ as ВЕ�
 from app.core.еталон import профіль as ПФ
 from app.core.еталон import рушій as Р
 from app.core.еталон import схожість as СХ
+from app.core.еталон import тип_поля as ТП
+from app.core.еталон import фронтир as ФР
 
-СХЕМА = "fieldfactor.attainable-reference/v1.3-r3"
+СХЕМА = "fieldfactor.attainable-reference/v1.4-r4"
 
 ВСТАНОВЛЕНО = "REFERENCE_ESTABLISHED"
 ДІАГНОСТИЧНИЙ = "REFERENCE_DIAGNOSTIC_ONLY"
@@ -85,9 +87,49 @@ from app.core.еталон import схожість as СХ
 # рахувати ту саму втрату двічі.
 НЕДОБІР_БЕЗ_ЕТАЛОНА = "NO_CANONICAL_REFERENCE"
 ЕКСТРЕМУМ_ПЕРЕВІРКА = "EXTREME_GAP_REVIEW_REQUIRED"
-ЕКСТРЕМУМ_ОК = "PASS"
+ЕКСТРЕМУМ_ОК = "SOURCE_INTEGRITY_PASS"
 ЕКСТРЕМУМ_НЕ_ВСТАНОВЛЕНО = "INTEGRITY_NOT_ESTABLISHED"
 ЕКСТРЕМУМ_НЕ_ПОТРІБНО = "NOT_REQUIRED"
+
+# ── R4 · причини відмови грошам ─────────────────────────────────────────────
+# Емпіричний фронтир не встановлений: показаного верху порівнянних полів
+# цього сезону просто немає.
+ГРОШІ_БЕЗ_ФРОНТИРА = "EMPIRICAL_FRONTIER_NOT_ESTABLISHED"
+# Peer-полів менше пʼяти: тоді існує лише тест `top3`, а `top5` немає, і
+# перевірити стійкість верхньої групи нічим.
+ГРОШІ_МАЛО_PEER = "FEWER_THAN_FIVE_QUALIFYING_PEER_FIELDS"
+# Факт не нижчий за НИЖНЮ межу емпіричного діапазону: центральний недобір
+# може існувати, але він не переживає законного іншого способу взяти верх.
+ГРОШІ_НЕ_НИЖЧЕ = "ACTUAL_NOT_BELOW_EMPIRICAL_REFERENCE_LOW"
+# Склад компаратора змінює висновок.
+ГРОШІ_КОМПАРАТОР = "COMPARATOR_MEMBERSHIP_UNSTABLE"
+# Порівняння тримається на слабкому контексті.
+ГРОШІ_СЛАБКИЙ_КОНТЕКСТ = "COMPARISON_IS_WEAK_CONTEXT_ONLY"
+# Челенджер `q` перевертає грошовий висновок.
+ГРОШІ_Q_ЧЕЛЕНДЖЕР = "Q_CHALLENGES_EMPIRICAL_FRONTIER"
+# Міжсезонна залежність не розвʼязана.
+ГРОШІ_КРОС_НЕ_ПОКАЗАНО = "CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED"
+# Екстремальний розрив чекає ЗМІСТОВНОГО перегляду людиною.
+ГРОШІ_ПЕРЕГЛЯД = "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING"
+
+# ── R4 · стани ──────────────────────────────────────────────────────────────
+ОСНОВА_ЕМПІРИЧНА = "EMPIRICAL_LOCAL_PEER_FRONTIER"
+ОСНОВА_Q = "Q_CONDITIONAL_FRONTIER_FALLBACK"
+ОСНОВА_НЕМАЄ = "NO_REFERENCE_BASIS"
+Q_ЗГОДЕН = "Q_AGREES_WITH_EMPIRICAL_FRONTIER"
+Q_ОСКАРЖУЄ = "Q_CHALLENGES_EMPIRICAL_FRONTIER"
+Q_НЕДОСТУПНИЙ = "Q_CHALLENGER_NOT_AVAILABLE"
+ТРАЄКТОРІЯ_ЗГОДНА = "TRAJECTORY_AGREES_WITH_EMPIRICAL_FRONTIER"
+ТРАЄКТОРІЯ_НЕ_ЗГОДНА = "TRAJECTORY_DISAGREES_WITH_EMPIRICAL_FRONTIER"
+ТРАЄКТОРІЯ_НЕВІДОМО = "TRAJECTORY_UNKNOWN"
+КРОС_ПОКАЗАНО = "CROSS_SEASON_LOCAL_DEMONSTRATION_ESTABLISHED"
+КРОС_НЕ_ПОКАЗАНО = "CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED"
+КРОС_НЕ_ЗАСТОСОВНО = "NOT_A_CROSS_SEASON_ROUTE"
+# R4 §10. Автоматична перевірка джерела — це перевірка ДЖЕРЕЛА, і нічого
+# більше. Агрономічною верифікацією вона не є й ніколи нею не була.
+ДЖЕРЕЛО_ОК = ЕКСТРЕМУМ_ОК
+ПЕРЕГЛЯД_ЧЕКАЄ = "SUBSTANTIVE_REVIEW_PENDING"
+ПЕРЕГЛЯД_НЕ_ПОТРІБЕН = "SUBSTANTIVE_REVIEW_NOT_REQUIRED"
 
 # Межа, за якою недобір позначається як ЕКСТРЕМАЛЬНИЙ. Це ДІАГНОСТИКА, а не
 # обрізання: законний фізичний розрив не обрізається через те, що він великий.
@@ -144,7 +186,9 @@ def цілісність_рядка(контекст, ціль, потрібно
     грошей немає, фізичне число лишається, людина може переглянути пізніше.
     """
     if not потрібно:
-        return {"state": ЕКСТРЕМУМ_НЕ_ПОТРІБНО, "passed": True, "checks": {}}
+        return {"state": ЕКСТРЕМУМ_НЕ_ПОТРІБНО, "passed": True, "checks": {},
+                "means_agronomic_verification": False,
+                "substantive_review_state": ПЕРЕГЛЯД_НЕ_ПОТРІБЕН}
     номер = ціль.get("source_row")
     сирий = (контекст.сирі_рядки or {}).get(номер)
     статус = (контекст.статуси_за_рядком or {}).get(номер)
@@ -170,65 +214,87 @@ def цілісність_рядка(контекст, ціль, потрібно
         "failed_checks": sorted(к for к, в in перевірки.items() if not в),
         "review_flag": ЕКСТРЕМУМ_ПЕРЕВІРКА,
         "corrected_yield_invented": False,
+        # R4 §10. Назва говорить саме те, що перевірено: ДЖЕРЕЛО. Це не
+        # агрономічна верифікація й не дозвіл рахувати гроші.
+        "means_agronomic_verification": False,
+        "substantive_review_state": ПЕРЕГЛЯД_ЧЕКАЄ,
     }
 
 
-def грошова_придатність(статус, профіль, базовий, перевірка, розбіжність,
-                        довіра_мітка, параметри, робастно=True,
-                        цілісність=None):
-    """Девʼять умов. Жодна не мовчить: кожна відмова названа.
+def грошова_придатність(стан):
+    """§12 · одинадцять умов, кожна названа. Гривень тут не рахується.
 
-    Грошей тут не рахується. Це ворота ПЕРЕД наступним кроком, і вони
-    закриті доти, доки всі умови не виконані.
+    R4 переписує цей перелік, бо канонічне число більше не `q`, а показаний
+    верх порівнянних полів того самого сезону. Разом із числом змінились і
+    питання, які треба поставити перед тим, як фізичний недобір дозволено
+    віддати грошовому шару.
 
-    R2 змінив дві речі: поріг довіри піднявся до `MEDIUM`, і маршрут
-    міжсезонного приведення отримав власні ворота — тіньову валідацію на
-    рівні культури.
+    `стан` — плаский словник уже обчислених фактів рядка. Жодного нового
+    числа ця функція не рахує: вона лише складає відмови й називає їх.
     """
     причини = []
-    if статус != ВСТАНОВЛЕНО:
-        причини.append(ГРОШІ_НЕ_КАНОН)
-    if not профіль.канонічний_дозволено:
-        причини.append(ГРОШІ_ПРОФІЛЬ)
-    if not базовий.get("target_season_compatible"):
-        причини.append(ГРОШІ_СЕЗОН)
-    опора = (базовий.get("support") or {}).get(
-        "evidence_adjusted_effective_support", 0.0)
-    if опора < параметри.мін_доказ:
-        причини.append(ГРОШІ_ДОКАЗ)
-    if (перевірка or {}).get("challenged"):
-        причини.append(ГРОШІ_ОСКАРЖЕНО)
-    if (розбіжність or {}).get("materially_disagree"):
+    if not стан["empirical_reference_established"]:
+        причини.append(ГРОШІ_БЕЗ_ФРОНТИРА)
+    if not стан["sufficient_peers_or_validated_fallback"]:
+        причини.append(ГРОШІ_МАЛО_PEER)
+    if not стан["actual_below_empirical_low"]:
+        причини.append(ГРОШІ_НЕ_НИЖЧЕ)
+    if not стан["comparator_conclusion_survives_both"]:
+        причини.append(ГРОШІ_КОМПАРАТОР)
+    if стан["comparability_class"] == ФР.СЛАБКИЙ_КОНТЕКСТ:
+        причини.append(ГРОШІ_СЛАБКИЙ_КОНТЕКСТ)
+    if стан["q_reverses_money_conclusion"]:
+        причини.append(ГРОШІ_Q_ЧЕЛЕНДЖЕР)
+    if стан["unresolved_cross_season_dependence"]:
+        причини.append(ГРОШІ_КРОС_НЕ_ПОКАЗАНО)
+    if стан["material_challenger_conflict"]:
         причини.append(ГРОШІ_ЧЕЛЕНДЖЕР)
-    if _темпоральне_порушення(базовий):
-        причини.append(ГРОШІ_ТЕМПОРАЛЬНО)
-    if not Р.достатня_для_грошей(довіра_мітка):
+    if not Р.достатня_для_грошей(стан["support_confidence"]):
         причини.append(ГРОШІ_ДОВІРА)
-    if (базовий.get("fallback_step") == Р.КРОК_КРОС_СЕЗОН
-            and not профіль.крос_сезон_для_грошей):
-        причини.append(ГРОШІ_КРОС_СЕЗОН)
-    if not робастно:
-        причини.append(ГРОШІ_НЕ_РОБАСТНО)
-    if цілісність is not None and not цілісність.get("passed", True):
+    if стан["extreme_gap_substantive_review_pending"]:
+        причини.append(ГРОШІ_ПЕРЕГЛЯД)
+    if стан["temporally_invalid_state_features_used"]:
+        причини.append(ГРОШІ_ТЕМПОРАЛЬНО)
+    # Умови, що пережили R1–R3 і лишаються чинними там, де вони чинні.
+    if стан["reference_status"] != ВСТАНОВЛЕНО:
+        причини.append(ГРОШІ_НЕ_КАНОН)
+    if стан["reference_challenged_by_observed_result"]:
+        причини.append(ГРОШІ_ОСКАРЖЕНО)
+    # Профіль судить КАЛІБРУВАННЯ `q`. На емпіричному маршруті канонічне
+    # число з `q` не виходить, тому неприйнятий профіль його не відмовляє —
+    # але на маршруті, де канонічним числом є саме `q`, фікс R2 лишається
+    # чинним повністю.
+    if (стан["reference_basis"] == ОСНОВА_Q
+            and not стан["profile_accepted"]):
+        причини.append(ГРОШІ_ПРОФІЛЬ)
+    if стан["source_integrity_not_established"]:
         причини.append(ГРОШІ_ЕКСТРЕМУМ)
     return {
         "reference_money_eligible": not причини,
         "money_ineligible_reasons": причини,
         "conditions_checked": [
-            "canonical reference established",
-            "farm x crop profile accepted",
-            "route target-season compatible",
-            "similarity evidence passes the evidence-adjusted support gate",
-            "reference not challenged by the observed result",
-            "no material challenger disagreement",
-            "no temporally invalid state feature used",
+            "canonical empirical reference established",
+            "at least five qualifying same-season peer fields, "
+            "or a separately validated fallback",
+            "actual below the empirical reference low",
+            "comparator conclusion survives both reference-type constructions",
+            "comparison is not WEAK_CONTEXT_ONLY",
+            "no material q challenger reversal",
+            "no unresolved cross-season dependence",
+            "no material challenger conflict",
             "support confidence is MEDIUM or HIGH",
-            "cross-season conditioned route validated for this crop",
-            "shortfall robust to the supported q range",
-            "extreme-gap source integrity established where required",
+            "extreme-gap substantive review is not pending",
+            "no temporally invalid acquired state was used",
+        ],
+        "additional_conditions_retained": [
+            "reference status is ESTABLISHED",
+            "reference not challenged by the observed result",
+            "farm x crop profile accepted (q fallback route only)",
+            "source integrity established where an extreme gap exists",
         ],
         "money_confidence_threshold": list(Р.ДОВІРА_ДЛЯ_ГРОШЕЙ),
         "money_calculated_here": False,
+        "currency_present": False,
     }
 
 
@@ -269,24 +335,159 @@ def поширити_q(контекст, кеш, ціль, профіль, ти�
     }
 
 
+def емпіричний_фронтир(контекст, кеш, ціль, параметри, тип_цілі, типи,
+                       повний=True):
+    """§5–§6 · показаний верх порівнянних полів ЦЬОГО сезону, у двох побудовах.
+
+    Канонічна побудова компаратора — `SEASON_EXCLUDED_REFERENCE_TYPE`.
+    Челенджерна — `PAIRWISE_LEAVE_OWN_RESULT_TYPE`. Різниця між ними і є
+    чутливістю складу компаратора, і вона рахується, а не обіцяється.
+    """
+    пул, опора, крок, _ = Р.пул_цільового_сезону(
+        контекст, кеш, ціль, параметри, типи, тип_цілі, ТП.СЕЗОННО_ВИКЛЮЧЕНИЙ)
+    канон = ФР.побудова(пул, опора, крок, ТП.СЕЗОННО_ВИКЛЮЧЕНИЙ)
+    челенджер = None
+    if повний:
+        тип2, типи2, _ = Р.типи_для_цілі(контекст, кеш, ціль, ТП.ПОПАРНИЙ)
+        пул2, опора2, крок2, _ = Р.пул_цільового_сезону(
+            контекст, кеш, ціль, параметри, типи2, тип2, ТП.ПОПАРНИЙ)
+        челенджер = ФР.побудова(пул2, опора2, крок2, ТП.ПОПАРНИЙ)
+    порівн = ФР.порівнянність(пул, опора, крок, Р.КРОКИ_СХОЖОСТІ,
+                              тип_цілі, Р.КРОКИ_ТОГО_САМОГО_ТИПУ)
+    зв = ФР.зведення(канон, челенджер, порівн, ціль["yield_c_ha"])
+    return зв, пул, опора, крок
+
+
+def траєкторія_поля(контекст, кеш, ціль, базовий, центр_ц_га):
+    """§8 · власна траєкторія як КОНТЕКСТ, звірена з емпіричним фронтиром."""
+    власна = базовий.get("own_history") or {}
+    відношення = власна.get("own_ratio")
+    стан = ТРАЄКТОРІЯ_НЕВІДОМО
+    if відношення is not None and центр_ц_га:
+        рівень = Р.рівень_сезону(контекст, кеш, ціль["crop"], ціль["season"],
+                                 ціль["field"])
+        if рівень:
+            очікуване = рівень * відношення
+            # Згода — не збіг чисел, а збіг СПРЯМУВАННЯ: чи лежить власна
+            # траєкторія поля нижче показаного верху порівнянних полів.
+            стан = (ТРАЄКТОРІЯ_ЗГОДНА if очікуване <= центр_ц_га
+                    else ТРАЄКТОРІЯ_НЕ_ЗГОДНА)
+    return {
+        "role": Р.ТРАЄКТОРІЯ,
+        "prior_same_crop_seasons": власна.get("seasons_used") or [],
+        "own_history_support": власна.get("own_history_support", 0),
+        "relative_farm_crop_season_position": відношення,
+        "trajectory_support": власна.get("own_history_weight", 0.0),
+        "trajectory_agrees_with_empirical_frontier": стан,
+        "applied_to_canonical_reference": False,
+        "permanent_ceiling": False,
+        "diagnostic_only_legacy_adjustment_factor":
+            власна.get("adjustment_factor"),
+    }
+
+
+def локальна_демонстрація(контекст, кеш, ціль, базовий, еталон_ц_га, основа):
+    """§9 · чи має міжсезонне приведення локальну демонстрацію цього сезону.
+
+    Приведення до рівня сезону саме собою НЕ доводить, що конкретне поле
+    могло стільки дати саме цього року. Тому приведене число звіряється з
+    тим, що господарство того сезону за цією культурою взагалі ПОКАЗАЛО.
+    Число вище показаного верху не обрізається — воно лишається видимим
+    челенджером і втрачає право на гроші.
+    """
+    if базовий.get("fallback_step") != Р.КРОК_КРОС_СЕЗОН:
+        return {"state": КРОС_НЕ_ЗАСТОСОВНО, "unresolved": False}
+    широкий = Р.широкий_верх_сезону(контекст, кеш, ціль["crop"],
+                                    ціль["season"], ціль["field"])
+    якщо_вище = bool(широкий and еталон_ц_га is not None
+                     and еталон_ц_га > широкий["observed_max_c_ha"])
+    return {
+        "state": КРОС_НЕ_ПОКАЗАНО if (якщо_вище or not широкий)
+                 else КРОС_ПОКАЗАНО,
+        "unresolved": якщо_вище or not широкий,
+        "conditioned_reference_t_ha": _округлити(т_га(еталон_ц_га)),
+        "broad_target_season_observed_max_t_ha": (
+            _округлити(т_га(широкий["observed_max_c_ha"])) if широкий else None),
+        "broad_target_season_top3_center_t_ha": (
+            _округлити(т_га(широкий["top3_center_c_ha"]))
+            if широкий and широкий["top3_center_c_ha"] is not None else None),
+        "fields_observed": (широкий or {}).get("fields_observed", 0),
+        # Виправлення мовчки не буває: число не обрізається до максимуму.
+        "capped_to_target_season_maximum": False,
+        # Поле-специфічного виправдання перевищення цей крок НЕ будує:
+        # жодне джерело такого доказу в цьому PR не ухвалене, і вигадувати
+        # його тут означало б підняти планку поля його ж минулим.
+        "field_specific_justification": "NOT_ESTABLISHED_IN_THIS_PR",
+        "reference_basis": основа,
+    }
+
+
 def запис(контекст, кеш, ціль, профіль, повний=True):
-    """Один запис `ПОЛЕ × КУЛЬТУРА × ЗАВЕРШЕНИЙ СЕЗОН` із станом вжитку."""
+    """Один запис `ПОЛЕ × КУЛЬТУРА × ЗАВЕРШЕНИЙ СЕЗОН` із станом вжитку.
+
+    R4 змінює ОСНОВУ канонічного числа. Первинним стає показаний верх
+    порівнянних полів того самого сезону (`EMPIRICAL_LOCAL_PEER_FRONTIER`);
+    `q` лишається челенджером і fallback-ом там, де показаного верху
+    бракує. Усі машинерії R1–R3 — доказова опора, темпоральна валідність,
+    підтримані `q`, смуга, челенджери — лишаються на місці.
+    """
     параметри = профіль.параметри
     тип_цілі, типи, обʼєкт_типу = Р.типи_для_цілі(контекст, кеш, ціль)
     базовий = Р.оцінити(контекст, кеш, ціль, параметри, тип_цілі, типи)
+
+    # ── R4 §5 · емпіричний фронтир ────────────────────────────────────────
+    емп, пул_емп, опора_емп, крок_емп = емпіричний_фронтир(
+        контекст, кеш, ціль, параметри, тип_цілі, типи, повний)
+    емп_встановлено = емп["state"] == ФР.ВСТАНОВЛЕНО
+
+    # ── основа канонічного числа ──────────────────────────────────────────
+    if емп_встановлено:
+        основа = ОСНОВА_ЕМПІРИЧНА
+        еталон_ц = емп["central_c_ha"]
+        крок_ = крок_емп
+        опора = опора_емп
+        сумісний = True
+    elif базовий["established"]:
+        основа = ОСНОВА_Q
+        еталон_ц = базовий["reference_c_ha"]
+        крок_ = базовий["fallback_step"]
+        опора = базовий["support"]
+        сумісний = базовий["target_season_compatible"]
+    else:
+        основа = ОСНОВА_НЕМАЄ
+        еталон_ц = None
+        крок_ = базовий["fallback_step"]
+        опора = базовий["support"] or Р.зведена_опора([])
+        сумісний = False
+
+    # ── §6 · емпіричний діапазон порівняння ───────────────────────────────
+    межі = емп.get("empirical_range")
+    факт_ц = ціль["yield_c_ha"]
+    низ_ц = межі["low_c_ha"] if межі else None
+    верх_ц = межі["high_c_ha"] if межі else None
+
+    # ── челенджери, довіра, перевірка результатом ─────────────────────────
     челенджери = ([ч(контекст, ціль, параметри) for ч in Р.ЧЕЛЕНДЖЕРИ]
                   if повний else [])
-    розбіжність = Р.розбіжність_челенджерів(базовий["reference_c_ha"],
-                                            челенджери)
+    розбіжність = Р.розбіжність_челенджерів(еталон_ц, челенджери)
     складові = (Р.смуга_стійкості(контекст, кеш, ціль, параметри, базовий,
                                   тип_цілі, типи)
                 if повний and базовий["established"] else {})
     смуга_ц = (Р.смуга_числом(складові, базовий["reference_c_ha"])
                if складові else None)
-    # Перевірка спостереженим результатом. Значення еталона вона НЕ міняє.
-    перевірка = Р.перевірка_результатом(ціль["yield_c_ha"],
-                                        базовий["reference_c_ha"], смуга_ц)
-    довіра_мітка = Р.довіра(базовий, параметри, розбіжність, перевірка)
+    # Смуга, якою перевіряється еталон спостереженим результатом. На
+    # емпіричному маршруті це сам емпіричний діапазон: іншої невизначеності
+    # в показаного верху немає, і вигадувати її не можна.
+    смуга_перевірки = ({"high_c_ha": верх_ц} if (емп_встановлено
+                                                 and верх_ц is not None)
+                       else смуга_ц)
+    перевірка = Р.перевірка_результатом(факт_ц, еталон_ц, смуга_перевірки)
+    база_довіри = ({"established": True, "canonical": True,
+                    "fallback_depth": Р.ГЛИБИНА.get(крок_, 4),
+                    "support": опора, "target_field_type": тип_цілі}
+                   if емп_встановлено else базовий)
+    довіра_мітка = Р.довіра(база_довіри, параметри, розбіжність, перевірка)
+
     смуга = None
     if смуга_ц:
         смуга = {"central_t_ha": _округлити(т_га(смуга_ц["central_c_ha"])),
@@ -299,76 +500,128 @@ def запис(контекст, кеш, ціль, профіль, повний=
                  "components_c_ha": складові}
     набутий = (Р.вплив_набутого(контекст, кеш, ціль, параметри, базовий,
                                 тип_цілі, типи) if повний else None)
-    # ── стан вжитку ────────────────────────────────────────────────────────
-    if not базовий["established"]:
+
+    # ── §7 · `q` як челенджер ─────────────────────────────────────────────
+    невизначеність = (поширити_q(контекст, кеш, ціль, профіль, тип_цілі, типи,
+                                 базовий["reference_c_ha"])
+                      if базовий["established"] else None)
+    q_ц = базовий["reference_c_ha"] if базовий["established"] else None
+    q_низ = (невизначеність["reference_q_min_c_ha"] if невизначеність
+             else q_ц)
+    q_висновок = (факт_ц < q_низ) if (q_низ is not None) else None
+    емп_висновок = (факт_ц < низ_ц) if низ_ц is not None else None
+    # Суттєвість вимірюється ВИСНОВКОМ, а не косметичним відсотком: `q`
+    # оскаржує фронтир тоді, коли під ним грошове твердження іншe.
+    q_перевертає = bool(емп_встановлено and q_висновок is not None
+                        and емп_висновок is not None
+                        and q_висновок != емп_висновок)
+    q_челенджер = {
+        "state": (Q_НЕДОСТУПНИЙ if q_ц is None else
+                  Q_ОСКАРЖУЄ if q_перевертає else Q_ЗГОДЕН),
+        "q_challenger_reference_t_ha": _округлити(т_га(q_ц)),
+        "q_supported_range_t_ha": (
+            {"low_t_ha": _округлити(т_га(невизначеність["reference_q_min_c_ha"])),
+             "high_t_ha": _округлити(т_га(невизначеність["reference_q_max_c_ha"])),
+             "supported_q_values": невизначеність["supported_q_values"],
+             "q_identification_state": невизначеність["q_identification_state"],
+             "is_statistical_confidence_interval": False}
+            if невизначеність else None),
+        "q_disagreement_with_empirical_t_ha": (
+            _округлити(т_га(q_ц - еталон_ц))
+            if (q_ц is not None and еталон_ц is not None) else None),
+        "q_relative_disagreement": (
+            round((q_ц - еталон_ц) / еталон_ц, 4)
+            if (q_ц is not None and еталон_ц) else None),
+        "money_conclusion_under_q": q_висновок,
+        "money_conclusion_under_empirical": емп_висновок,
+        "reverses_money_conclusion": q_перевертає,
+        "averaged_into_canonical": False,
+        "upper_level_q": параметри.рівень_верху,
+    }
+
+    # ── §9 · локальна демонстрація міжсезонного приведення ────────────────
+    демонстрація = локальна_демонстрація(контекст, кеш, ціль, базовий,
+                                         еталон_ц, основа)
+    # Широкий показаний контекст сезону лишається видимим ЗАВЖДИ, а не лише
+    # на міжсезонному маршруті: без нього не видно, чи порожній
+    # кваліфікований пул означає слабкий сезон, чи лише вузькі ворота.
+    широкий = Р.широкий_верх_сезону(контекст, кеш, ціль["crop"],
+                                    ціль["season"], ціль["field"])
+
+    # ── стан вжитку ───────────────────────────────────────────────────────
+    якщо_канон_q = базовий["canonical"] and профіль.канонічний_дозволено
+    if еталон_ц is None:
         статус = НЕ_ВСТАНОВЛЕНО
-        чому_не_канон = базовий["reason"]
-    elif базовий["canonical"] and профіль.канонічний_дозволено:
+        чому_не_канон = базовий["reason"] or ФР.НЕМАЄ_ПУЛУ
+    elif емп_встановлено:
+        статус = ВСТАНОВЛЕНО
+        чому_не_канон = None
+    elif якщо_канон_q and not демонстрація["unresolved"]:
         статус = ВСТАНОВЛЕНО
         чому_не_канон = None
     else:
         статус = ДІАГНОСТИЧНИЙ
-        чому_не_канон = (Р.МАЛО_ДОКАЗУ if базовий["canonical"]
+        чому_не_канон = (КРОС_НЕ_ПОКАЗАНО if демонстрація["unresolved"]
+                         else ПФ.НЕ_ПРИЙНЯТИЙ
+                         if not профіль.канонічний_дозволено
+                         else емп["state"] if емп["state"] != ФР.ВСТАНОВЛЕНО
                          else базовий["fallback_step"])
-        if not профіль.канонічний_дозволено:
-            чому_не_канон = ПФ.НЕ_ПРИЙНЯТИЙ
-    фізика = знакові(ціль["yield_c_ha"], базовий["reference_c_ha"])
-    опора = базовий.get("support") or Р.зведена_опора([])
-    # Частка недобору від еталона. Велике число НЕ обрізається — воно
-    # називається, щоб можна було відрізнити помилку даних, надмір моделі й
-    # справді катастрофічний сезон.
+
+    фізика = знакові(факт_ц, еталон_ц)
     частка_недобору = None
     if фізика["shortfall_t_ha"] and фізика["reference_t_ha"]:
         частка_недобору = round(фізика["shortfall_t_ha"]
                                 / фізика["reference_t_ha"], 4)
     екстремальний = bool(частка_недобору
                          and частка_недобору >= ЕКСТРЕМАЛЬНИЙ_РОЗРИВ)
+    цілість = цілісність_рядка(контекст, ціль, екстремальний)
 
-    # ── R3 · невизначеність рівня `q`, поширена на цей еталон ─────────────
-    невизначеність = (поширити_q(контекст, кеш, ціль, профіль, тип_цілі, типи,
-                                 базовий["reference_c_ha"])
-                      if базовий["established"] else None)
-    складові_r3 = dict(складові)
-    if невизначеність and базовий["reference_c_ha"]:
-        складові_r3["q_selection_half_width_c_ha"] = round(max(
-            abs(базовий["reference_c_ha"]
-                - невизначеність["reference_q_min_c_ha"]),
-            abs(невизначеність["reference_q_max_c_ha"]
-                - базовий["reference_c_ha"])), 4)
-    якщо_незгода = (розбіжність or {}).get("max_relative_disagreement")
-    if якщо_незгода is not None and базовий["reference_c_ha"]:
-        складові_r3["challenger_disagreement_half_width_c_ha"] = round(
-            якщо_незгода * базовий["reference_c_ha"], 4)
-    підтримана = (Р.смуга_числом(складові_r3, базовий["reference_c_ha"])
-                  if складові_r3 and базовий["established"] else None)
-    низ_ц = підтримана["low_c_ha"] if підтримана else None
-    верх_ц = підтримана["high_c_ha"] if підтримана else None
-    факт_ц = ціль["yield_c_ha"]
+    # ── §6 · робастний фізичний недобір ───────────────────────────────────
     недобір_низ = (max(низ_ц - факт_ц, 0.0) if низ_ц is not None else None)
     недобір_верх = (max(верх_ц - факт_ц, 0.0) if верх_ц is not None else None)
-    # Робастність вимагає ДВОХ речей. Перша — підтримана нижня межа лежить
-    # вище фактичного врожаю. Друга — еталон узагалі існує під КОЖНИМ
-    # підтриманим профілем: якщо частина підтриманих конфігурацій числа не
-    # дає, твердження «недобір витримує невизначеність рівня» не доведене.
-    усі_профілі = bool(невизначеність) and (
-        невизначеність["profiles_with_canonical_reference"]
-        == невизначеність["profiles_evaluated"])
-    робастно = bool(недобір_низ and недобір_низ > 0 and усі_профілі)
+    склад = емп["comparator_membership"]
+    переживає = склад.get("conclusion_survives_both_constructions")
+    робастно = bool(емп_встановлено and недобір_низ and недобір_низ > 0
+                    and переживає)
     стан_недобору = (
         НЕДОБІР_БЕЗ_ЕТАЛОНА if статус != ВСТАНОВЛЕНО
         else БЕЗ_НЕДОБОРУ if not (фізика["shortfall_t_ha"] or 0)
         else РОБАСТНИЙ_НЕДОБІР if робастно
         else НЕ_РОБАСТНИЙ_НЕДОБІР)
-    цілість = цілісність_рядка(контекст, ціль, екстремальний)
-    # Робастність — ворота на ПЕРЕТВОРЕННЯ недобору в гроші. Там, де
-    # центрального недобору немає (перевищення або рівно нуль), перетворювати
-    # нічого, і причина «недобір не робастний» до такого рядка не стосується:
-    # інакше кожне перевищення виглядало б як відмова.
-    робастно_для_грошей = (робастно or статус != ВСТАНОВЛЕНО
-                           or not (фізика["shortfall_t_ha"] or 0))
-    гроші = грошова_придатність(статус, профіль, базовий, перевірка,
-                                розбіжність, довіра_мітка, параметри,
-                                робастно_для_грошей, цілість)
+
+    # ── §12 · ворота до грошей ────────────────────────────────────────────
+    темпоральне = _темпоральне_порушення(базовий)
+    стан_грошей = {
+        "reference_status": статус,
+        "reference_basis": основа,
+        "empirical_reference_established": емп_встановлено,
+        "sufficient_peers_or_validated_fallback": bool(
+            емп["sufficient_peers_for_money"]
+            or (основа == ОСНОВА_Q
+                and базовий.get("fallback_step") == Р.КРОК_КРОС_СЕЗОН
+                and профіль.крос_сезон_для_грошей
+                and not демонстрація["unresolved"])),
+        "actual_below_empirical_low": bool(емп_висновок),
+        "comparator_conclusion_survives_both": bool(переживає),
+        "comparability_class": емп["comparability"]["comparability_class"],
+        "q_reverses_money_conclusion": q_перевертає,
+        "unresolved_cross_season_dependence": демонстрація["unresolved"],
+        "material_challenger_conflict": bool(
+            (розбіжність or {}).get("materially_disagree")),
+        "support_confidence": довіра_мітка,
+        "extreme_gap_substantive_review_pending": екстремальний,
+        "temporally_invalid_state_features_used": темпоральне,
+        "profile_accepted": профіль.канонічний_дозволено,
+        "reference_challenged_by_observed_result": bool(
+            (перевірка or {}).get("challenged")),
+        "source_integrity_not_established": bool(
+            цілість.get("passed") is False),
+    }
+    гроші = грошова_придатність(стан_грошей)
+
+    траєкторія = траєкторія_поля(контекст, кеш, ціль, базовий, еталон_ц)
+    канон_побудова = емп["canonical_construction"]
+
     return {
         "schema": СХЕМА,
         "grain": ЗЕРНО,
@@ -380,30 +633,69 @@ def запис(контекст, кеш, ціль, профіль, повний=
         "area_ha": ціль.get("area_ha"),
         "area_role": "registry_accounting_area_ha",
         "reference_status": статус,
-        "reference_class": Р.КАНОНІЧНИЙ_КЛАС,
+        "reference_basis": основа,
+        "reference_class": (ФР.КАНОНІЧНИЙ_КЛАС if емп_встановлено
+                            else Р.КАНОНІЧНИЙ_КЛАС),
         "not_canonical_reason": чому_не_канон,
         "reference_not_established_reason": базовий["reason"],
         **фізика,
-        # Канонічне число існує ЛИШЕ в стані `ESTABLISHED`. Діагностичне
-        # лежить у `reference_t_ha` і підписане станом, щоб його не можна
-        # було прочитати як канон.
         "canonical_reference_t_ha": (фізика["reference_t_ha"]
                                      if статус == ВСТАНОВЛЕНО else None),
         **гроші,
+        "money_gate_state": стан_грошей,
         "price_is_a_gate": False,
         "is_pre_season_forecast": False,
         "retrospective_completed_season_fact": True,
+        # ── R4 · емпіричний фронтир ───────────────────────────────────────
+        "empirical_frontier": емп,
+        "empirical_frontier_state": емп["state"],
+        "comparator_construction": ТП.СЕЗОННО_ВИКЛЮЧЕНИЙ,
+        "comparator_membership_state": склад["state"],
+        "comparability_class": емп["comparability"]["comparability_class"],
+        "qualifying_peer_fields": емп["qualifying_peer_fields"],
+        "demonstrated_peer_upper_group_t_ha": {
+            "top3_center_t_ha": _округлити(т_га(канон_побудова.get(ФР.ТОП3))),
+            "top5_center_t_ha": _округлити(т_га(канон_побудова.get(ФР.ТОП5))),
+            "leave_max_top3_center_t_ha": _округлити(
+                т_га(канон_побудова.get(ФР.БЕЗ_МАКСИМУМУ))),
+            "observed_peer_max_t_ha": _округлити(
+                т_га(канон_побудова.get(ФР.МАКСИМУМ))),
+            "single_maximum_is_canonical": False,
+        },
+        "empirical_reference_low_t_ha": (_округлити(т_га(низ_ц))
+                                         if низ_ц is not None else None),
+        "empirical_reference_high_t_ha": (_округлити(т_га(верх_ц))
+                                          if верх_ц is not None else None),
+        "empirical_comparison_range": межі,
+        "broad_target_season_context_t_ha": (
+            {"observed_max_t_ha": _округлити(т_га(широкий["observed_max_c_ha"])),
+             "top3_center_t_ha": (_округлити(т_га(широкий["top3_center_c_ha"]))
+                                  if широкий["top3_center_c_ha"] is not None
+                                  else None),
+             "fields_observed": широкий["fields_observed"],
+             "role": "broad same-crop same-season farm context; "
+                     "NOT a comparator and NOT the canonical reference"}
+            if широкий else None),
+        # ── §7 · `q` челенджер ────────────────────────────────────────────
+        "q_challenger": q_челенджер,
+        "q_challenger_state": q_челенджер["state"],
+        "reference_scale_uncertainty": невизначеність,
+        # ── §8 · траєкторія ───────────────────────────────────────────────
+        "field_trajectory": траєкторія,
+        "own_history": базовий["own_history"],
+        "own_history_multiplies_reference": False,
+        # ── §9 · локальна демонстрація ────────────────────────────────────
+        "cross_season_local_demonstration": демонстрація,
         "field_type_for_reference": тип_цілі,
         "field_type_state": базовий["field_type_state"],
         "field_type_detail": (обʼєкт_типу.як_словник() if обʼєкт_типу
                               else None),
         "origin": базовий["origin"],
-        "fallback_step": базовий["fallback_step"],
-        "fallback_depth": базовий["fallback_depth"],
-        "target_season_compatible": базовий["target_season_compatible"],
+        "fallback_step": крок_,
+        "fallback_depth": Р.ГЛИБИНА.get(крок_, Р.ГЛИБИНА[Р.НЕ_ВСТАНОВЛЕНО]),
+        "target_season_compatible": сумісний,
         "season_conditioning": базовий["season_conditioning"],
         "raw_cross_season_pooling": False,
-        # ── чотири різні числа опори (R1 §2) ──────────────────────────────
         "raw_peer_count": опора["raw_peer_count"],
         "weight_effective_count": опора["weight_effective_count"],
         "similarity_evidence_mass": опора["similarity_evidence_mass"],
@@ -411,8 +703,9 @@ def запис(контекст, кеш, ціль, профіль, повний=
             опора["evidence_adjusted_effective_support"],
         "structural_evidence_mass": опора["structural_evidence_mass"],
         "mean_similarity_support": опора["mean_similarity_support"],
-        "peer_frontier_t_ha": _округлити(т_га(базовий["peer_frontier_c_ha"])),
-        "upper_estimator": параметри.estimator,
+        "peer_frontier_t_ha": _округлити(т_га(еталон_ц)),
+        "upper_estimator": (ФР.КАНОНІЧНИЙ_ЦЕНТР if емп_встановлено
+                            else параметри.estimator),
         "upper_level_q": параметри.рівень_верху,
         "upper_level": параметри.рівень_верху,
         "upper_level_is_global_constant": False,
@@ -422,39 +715,13 @@ def запис(контекст, кеш, ціль, профіль, повний=
         "extreme_gap_review_required": екстремальний,
         "extreme_gap_data_check": цілість["state"],
         "extreme_gap_data_check_detail": цілість,
+        "extreme_gap_substantive_review_state": цілість.get(
+            "substantive_review_state"),
+        "source_integrity_means_agronomic_verification": False,
         "physical_gap_capped": False,
-        # ── R3 · невизначеність масштабу фронтира ─────────────────────────
-        "reference_scale_uncertainty": невизначеність,
         "reference_central_t_ha": фізика["reference_t_ha"],
-        "reference_q_min_t_ha": (_округлити(т_га(
-            невизначеність["reference_q_min_c_ha"])) if невизначеність else None),
-        "reference_q_max_t_ha": (_округлити(т_га(
-            невизначеність["reference_q_max_c_ha"])) if невизначеність else None),
-        "reference_q_range_width_t_ha": (_округлити(т_га(
-            невизначеність["reference_q_range_width_c_ha"]))
-            if невизначеність else None),
-        "shortfall_central_t_ha": фізика["shortfall_t_ha"],
-        "shortfall_q_min_t_ha": (_округлити(max(т_га(
-            невизначеність["reference_q_min_c_ha"]) - т_га(факт_ц), 0.0))
-            if невизначеність else None),
-        "shortfall_q_max_t_ha": (_округлити(max(т_га(
-            невизначеність["reference_q_max_c_ha"]) - т_га(факт_ц), 0.0))
-            if невизначеність else None),
-        "supported_reference_lower_bound_t_ha": (_округлити(т_га(низ_ц))
-                                                 if низ_ц is not None else None),
-        "supported_reference_upper_bound_t_ha": (_округлити(т_га(верх_ц))
-                                                 if верх_ц is not None else None),
-        "supported_reference_band": (
-            {"name": "SUPPORTED_REFERENCE_BAND",
-             "central_t_ha": _округлити(т_га(підтримана["central_c_ha"])),
-             "low_t_ha": _округлити(т_га(підтримана["low_c_ha"])),
-             "high_t_ha": _округлити(т_га(підтримана["high_c_ha"])),
-             "half_width_t_ha": _округлити(т_га(підтримана["half_width_c_ha"])),
-             "aggregation": підтримана["aggregation"],
-             "is_statistical_confidence_interval": False,
-             "components_c_ha": складові_r3}
-            if підтримана else None),
-        # §8 · саме ці три числа бачить наступний крок.
+        # §6 · три числа недобору. Низ і верх беруться з ЕМПІРИЧНОГО
+        # діапазону, а не з довірчого інтервалу, якого тут немає.
         "physical_shortfall_central_t_ha": фізика["shortfall_t_ha"],
         "physical_shortfall_low_t_ha": (_округлити(т_га(недобір_низ))
                                         if недобір_низ is not None else None),
@@ -462,18 +729,19 @@ def запис(контекст, кеш, ціль, профіль, повний=
                                          if недобір_верх is not None else None),
         "robust_shortfall_state": стан_недобору,
         "robust_shortfall_established": робастно,
-        "all_supported_profiles_established": усі_профілі,
         "shortfall_money_ready": bool(гроші["reference_money_eligible"]
                                       and робастно
                                       and (фізика["shortfall_t_ha"] or 0) > 0),
-        "upper_at_observed_peer_maximum": базовий["upper_at_sample_max"],
+        "upper_at_observed_peer_maximum": bool(
+            емп_встановлено
+            and канон_побудова.get(ФР.МАКСИМУМ) is not None
+            and еталон_ц is not None
+            and abs(еталон_ц - канон_побудова[ФР.МАКСИМУМ]) < 1e-9),
         "raw_maximum_estimator": False,
         "universal_fixed_quantile": False,
         "legacy_80_percent_applied": False,
-        "own_history": базовий["own_history"],
         "similarity_provenance": Р.провенанс_пулу(базовий),
-        "temporally_invalid_state_features_used": _темпоральне_порушення(
-            базовий),
+        "temporally_invalid_state_features_used": темпоральне,
         "p_k_mg_s_influence": набутий,
         "challengers": челенджери,
         "challenger_disagreement": розбіжність,
@@ -484,6 +752,7 @@ def запис(контекст, кеш, ціль, профіль, повний=
         "target_field_excluded_from_own_peers": True,
         "other_fields_same_season_allowed": True,
         "target_observation_excluded_from_own_type": True,
+        "peer_result_excluded_from_own_comparator_type": True,
         **профіль.ідентичність(),
         "profile_state": профіль.profile_state,
     }
@@ -649,20 +918,18 @@ def payload_03(записи, багаторічні, поля):
                 "money_ineligible_reasons": з["money_ineligible_reasons"],
                 "support_confidence": з["support_confidence"],
                 "upper_level_q": з["upper_level_q"],
-                # ── R3 · невизначеність рівня на поверхні екрана ──────────
+                # ── R4 · показаний верх, робоча планка, діапазон ──────────
+                "reference_basis": з["reference_basis"],
                 "reference_central_t_ha": з["reference_central_t_ha"],
-                "reference_q_min_t_ha": з["reference_q_min_t_ha"],
-                "reference_q_max_t_ha": з["reference_q_max_t_ha"],
-                "supported_q_values": (
-                    (з["reference_scale_uncertainty"] or {}).get(
-                        "supported_q_values")),
-                "q_identification_state": (
-                    (з["reference_scale_uncertainty"] or {}).get(
-                        "q_identification_state")),
-                "supported_reference_lower_bound_t_ha":
-                    з["supported_reference_lower_bound_t_ha"],
-                "supported_reference_upper_bound_t_ha":
-                    з["supported_reference_upper_bound_t_ha"],
+                "demonstrated_peer_upper_group_t_ha":
+                    з["demonstrated_peer_upper_group_t_ha"],
+                "qualifying_peer_fields": з["qualifying_peer_fields"],
+                "empirical_reference_low_t_ha": з["empirical_reference_low_t_ha"],
+                "empirical_reference_high_t_ha":
+                    з["empirical_reference_high_t_ha"],
+                "empirical_frontier_state": з["empirical_frontier_state"],
+                "comparator_membership_state": з["comparator_membership_state"],
+                "comparability_class": з["comparability_class"],
                 "physical_shortfall_central_t_ha":
                     з["physical_shortfall_central_t_ha"],
                 "physical_shortfall_low_t_ha": з["physical_shortfall_low_t_ha"],
@@ -671,7 +938,12 @@ def payload_03(записи, багаторічні, поля):
                 "shortfall_money_ready": з["shortfall_money_ready"],
                 "extreme_gap_review_required": з["extreme_gap_review_required"],
                 "extreme_gap_data_check": з["extreme_gap_data_check"],
-                "reference_scale_is_confidence_interval": False,
+                "empirical_range_is_confidence_interval": False,
+                # `q` живе в доказах, не в головному поясненні (§13).
+                "q_challenger": з["q_challenger"],
+                "field_trajectory": з["field_trajectory"],
+                "cross_season_local_demonstration":
+                    з["cross_season_local_demonstration"],
                 "shortfall_share_of_reference": з["shortfall_share_of_reference"],
                 "extreme_gap": з["extreme_gap"],
                 "evidence_adjusted_effective_support":

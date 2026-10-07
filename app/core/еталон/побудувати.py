@@ -16,6 +16,7 @@
 import statistics as st
 
 from app.core.еталон import вихід as В
+from app.core.еталон import фронтир as ФР
 from app.core.еталон import профіль as ПФ
 from app.core.еталон import рушій as Р
 
@@ -228,24 +229,41 @@ def зведення(записи, профіль):
             1 for з in канон if з["robust_shortfall_established"]),
         "shortfall_money_ready_rows": sum(
             1 for з in записи if з["shortfall_money_ready"]),
-        "lost_to_non_robust_shortfall": sum(
-            1 for з in записи
-            if В.ГРОШІ_НЕ_РОБАСТНО in з["money_ineligible_reasons"]),
-        # Рядки, де робастність — ЄДИНА причина відмови: саме їх забрали
-        # ворота R3, і ні перші ворота, ні діагностичний стан їх не чіпали.
-        "lost_only_to_non_robust_shortfall": sum(
-            1 for з in записи
-            if з["money_ineligible_reasons"] == [В.ГРОШІ_НЕ_РОБАСТНО]),
+        # Скільки рядків забрала КОЖНА з воріт R4, і скільки — лише вона одна.
+        "lost_by_reason": _лічба([п for з in записи
+                                  for п in з["money_ineligible_reasons"]]),
+        "lost_as_sole_reason": _лічба(
+            [з["money_ineligible_reasons"][0] for з in записи
+             if len(з["money_ineligible_reasons"]) == 1]),
         "lost_to_extreme_gap_review": sum(
             1 for з in записи
-            if В.ГРОШІ_ЕКСТРЕМУМ in з["money_ineligible_reasons"]),
-        "lost_only_to_extreme_gap_review": sum(
-            1 for з in записи
-            if з["money_ineligible_reasons"] == [В.ГРОШІ_ЕКСТРЕМУМ]),
-        "all_supported_profiles_established_rows": sum(
-            1 for з in канон if з["all_supported_profiles_established"]),
-        "reference_q_range_width_t_ha": перцентилі(
-            [з["reference_q_range_width_t_ha"] for з in канон]),
+            if В.ГРОШІ_ПЕРЕГЛЯД in з["money_ineligible_reasons"]),
+        # ── R4 · емпіричний фронтир ──────────────────────────────────────
+        "empirical_reference_rows": sum(
+            1 for з in записи if з["reference_basis"] == В.ОСНОВА_ЕМПІРИЧНА),
+        "q_fallback_rows": sum(
+            1 for з in записи if з["reference_basis"] == В.ОСНОВА_Q),
+        "qualifying_peer_fields": перцентилі(
+            [з["qualifying_peer_fields"] for з in канон]),
+        "rows_with_five_or_more_peers": sum(
+            1 for з in канон
+            if (з["qualifying_peer_fields"] or 0) >= ФР.МІНІМУМ_ДЛЯ_ГРОШЕЙ),
+        "comparability_distribution": _лічба(
+            [з["comparability_class"] for з in записи]),
+        "comparator_membership_distribution": _лічба(
+            [з["comparator_membership_state"] for з in записи]),
+        "q_challenger_distribution": _лічба(
+            [з["q_challenger_state"] for з in записи]),
+        "cross_season_demonstration_distribution": _лічба(
+            [(з["cross_season_local_demonstration"] or {}).get("state")
+             for з in записи]),
+        "trajectory_distribution": _лічба(
+            [(з["field_trajectory"] or {}).get(
+                "trajectory_agrees_with_empirical_frontier") for з in записи]),
+        "empirical_range_width_t_ha": перцентилі(
+            [(з["empirical_reference_high_t_ha"] or 0)
+             - (з["empirical_reference_low_t_ha"] or 0) for з in канон
+             if з["empirical_reference_high_t_ha"] is not None]),
         "physical_shortfall_low_t_ha": перцентилі(
             [з["physical_shortfall_low_t_ha"] for з in канон
              if (з["physical_shortfall_low_t_ha"] or 0) > 0]),
@@ -339,7 +357,13 @@ def перерахувати_з_q(контекст, кеш, профіль, ці
 
 
 def зріз_масштабу(записи):
-    """Те, що треба порівняти при зсуві `q`: населення й масштаб."""
+    """Те, що треба порівняти при зсуві `q`.
+
+    R4 змінив сенс цієї чутливості. Канонічне число з `q` більше не
+    виходить, тому зсув `q` не рухає ні еталона, ні недобору — він рухає
+    ЧЕЛЕНДЖЕРА. Важливо інше: чи починає челенджер перевертати грошовий
+    висновок там, де раніше він із ним погоджувався.
+    """
     канон = [з for з in записи if з["reference_status"] == В.ВСТАНОВЛЕНО]
     гроші = [з for з in канон if з["reference_money_eligible"]]
     недобори = [з["shortfall_t_ha"] for з in канон
@@ -355,6 +379,8 @@ def зріз_масштабу(записи):
             1 for з in канон if з["robust_shortfall_established"]),
         "shortfall_money_ready_rows": sum(
             1 for з in записи if з["shortfall_money_ready"]),
+        "q_challenges_empirical_rows": sum(
+            1 for з in записи if з["q_challenger_state"] == В.Q_ОСКАРЖУЄ),
         "median_reference_t_ha": перцентилі(
             [з["reference_t_ha"] for з in канон]).get("median"),
         "median_shortfall_t_ha": перцентилі(недобори).get("median"),

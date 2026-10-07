@@ -1,4 +1,4 @@
-# Y4 canonical attainable reference — 03-A implementation (R3)
+# Y4 canonical attainable reference — 03-A implementation (R4)
 
 Status: **IMPLEMENTATION / INITIAL PROFILE / NOT YET CALIBRATED / NO MONEY /
 NO CAUSE / NO RAW PRIVATE DATA**.
@@ -144,6 +144,58 @@ question. R3 admits one further crop that the old rule rejected on a spread of
 
 Cross-season tolerances from R2 are unchanged: 10 overlaps, median ≤ 0.15,
 P90 ≤ 0.35, |median bias| ≤ 0.10.
+
+## R4 empirical local peer frontier
+
+Authority: `DEC-032` and
+`FIELDFACTOR_YIELD_REFERENCE_METHOD_AMENDMENT_1_1`. §9 of the validation
+programme is amended, not rewritten.
+
+The canonical upper level is no longer the similarity-weighted conditional
+quantile. It is the **demonstrated upper level of comparable peer fields in
+the same completed season**: distinct qualifying peer fields sorted by their
+observed target-season yield, canonical centre = median of the top three.
+`top5_center`, `leave_max_top3_center` and the raw `observed_peer_max` are
+exposed beside it; the single maximum is never canonical. One field is one
+vote regardless of how many rows it contributes. The counts three and five
+are versioned operating choices, not biological law.
+
+The evidence no longer helps select itself. The canonical comparator context
+is `SEASON_EXCLUDED_REFERENCE_TYPE(Y)` — in the target season no yield
+classifies any field. `PAIRWISE_LEAVE_OWN_RESULT_TYPE(Y)` remains as the
+sensitivity challenger, and the conclusion must survive **both**
+constructions; where it does not, `COMPARATOR_MEMBERSHIP_UNSTABLE` and no
+money. No percentage threshold is used anywhere in that judgement. The ≥ 3
+eligible-year rule is unchanged and the Screen 02 displayed type is untouched
+(0 code mismatches, 105 ↔ 105).
+
+Behavioural type is comparison context, not physical equivalence:
+`PHYSICALLY_SUPPORTED` / `BEHAVIOURALLY_SUPPORTED` / `WEAK_CONTEXT_ONLY`.
+Missing physical data never removes a field from the product; weak context
+never creates historical money. Within-layer evidence coverage now scales a
+layer's weight in **support** by the share of its catalogue features actually
+compared — one observed structural feature no longer weighs as much as a
+described structural profile. Distance is unchanged.
+
+Uncertainty is an inspectable range over the supported empirical centres
+across both constructions, not a confidence interval. A shortfall is robust
+only when the actual lies below the lowest of them.
+
+`q` keeps all of its R1–R3 machinery and becomes a challenger: its reference,
+its supported range and its disagreement are exposed, never averaged in.
+Materiality is judged by whether the money conclusion changes, not by a
+cosmetic percentage; when it does, `Q_CHALLENGES_EMPIRICAL_FRONTIER` blocks
+money. Own field trajectory no longer multiplies the canonical reference and
+is exposed as context. Cross-season conditioning must have local
+demonstration: a conditioned number above everything the farm actually showed
+that season becomes diagnostic only, visible and uncapped. The source
+integrity check is renamed `SOURCE_INTEGRITY_PASS` and states that it is not
+agronomic verification; an extreme gap blocks money until substantive review.
+
+Measured on the farm: 569 completed targets, 248 canonical, 280 diagnostic
+only, 41 not established. The working level comes from the demonstrated peer
+upper group in 218 records and from the conditional fallback in 310. 202
+physical shortfalls, 149 robust, **41** money-ready after all eleven gates.
 
 ## What the engine does not do
 
