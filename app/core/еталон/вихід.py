@@ -38,9 +38,10 @@ from app.core.еталон import профіль as ПФ
 from app.core.еталон import рушій as Р
 from app.core.еталон import схожість as СХ
 from app.core.еталон import тип_поля as ТП
+from app.core.еталон import компаратор as КМ
 from app.core.еталон import фронтир as ФР
 
-СХЕМА = "fieldfactor.attainable-reference/v1.4-r4"
+СХЕМА = "fieldfactor.attainable-reference/v1.5-r5"
 
 ВСТАНОВЛЕНО = "REFERENCE_ESTABLISHED"
 ДІАГНОСТИЧНИЙ = "REFERENCE_DIAGNOSTIC_ONLY"
@@ -111,6 +112,12 @@ from app.core.еталон import фронтир as ФР
 ГРОШІ_КРОС_НЕ_ПОКАЗАНО = "CROSS_SEASON_LOCAL_DEMONSTRATION_NOT_ESTABLISHED"
 # Екстремальний розрив чекає ЗМІСТОВНОГО перегляду людиною.
 ГРОШІ_ПЕРЕГЛЯД = "EXTREME_GAP_SUBSTANTIVE_REVIEW_PENDING"
+# R5 §7. Запасний шлях до історичних грошей не допускається ВЗАГАЛІ, доки
+# окреме рішення Власника його туди не впустить. Двозначність «≥ 5 peer-полів
+# АБО валідований fallback» закрита консервативно, а не розширенням.
+ГРОШІ_ЗАПАСНИЙ_ШЛЯХ = "FALLBACK_NOT_ADMITTED_TO_HISTORICAL_MONEY"
+# R5 §4. Канонічного числа без профілю, що обрав його peer-поля, не буває.
+ГРОШІ_КОМПАРАТОР_ПРОФІЛЬ = "EMPIRICAL_COMPARATOR_PROFILE_NOT_ACCEPTED"
 
 # ── R4 · стани ──────────────────────────────────────────────────────────────
 ОСНОВА_ЕМПІРИЧНА = "EMPIRICAL_LOCAL_PEER_FRONTIER"
@@ -235,8 +242,14 @@ def грошова_придатність(стан):
     причини = []
     if not стан["empirical_reference_established"]:
         причини.append(ГРОШІ_БЕЗ_ФРОНТИРА)
-    if not стан["sufficient_peers_or_validated_fallback"]:
+    if not стан["sufficient_peers"]:
         причини.append(ГРОШІ_МАЛО_PEER)
+    # R5 §7. Історичні гроші йдуть ЛИШЕ з показаного верху того самого
+    # сезону. Запасний шлях лишається видимим числом зі своїм станом.
+    if стан["reference_basis"] != ОСНОВА_ЕМПІРИЧНА:
+        причини.append(ГРОШІ_ЗАПАСНИЙ_ШЛЯХ)
+    if not стан["comparator_profile_accepted"]:
+        причини.append(ГРОШІ_КОМПАРАТОР_ПРОФІЛЬ)
     if not стан["actual_below_empirical_low"]:
         причини.append(ГРОШІ_НЕ_НИЖЧЕ)
     if not стан["comparator_conclusion_survives_both"]:
@@ -249,8 +262,13 @@ def грошова_придатність(стан):
         причини.append(ГРОШІ_КРОС_НЕ_ПОКАЗАНО)
     if стан["material_challenger_conflict"]:
         причини.append(ГРОШІ_ЧЕЛЕНДЖЕР)
-    if not Р.достатня_для_грошей(стан["support_confidence"]):
-        причини.append(ГРОШІ_ДОВІРА)
+    # R5 §5. Застарілих воріт довіри тут БІЛЬШЕ НЕМАЄ. `support_confidence`
+    # — описове зведення доказу, а не самостійний рубіж: його поріг
+    # калібрувався до покриття шару R4 і міряє вже іншу величину. Підкручувати
+    # його вниз, щоб повернути рядки, було б підгонкою; лишати як прихований
+    # дубль — відмовою без названої причини. Усе, що він мав стерегти, уже
+    # стережуть названі ворота: доказова опора, порівнянність, стабільність
+    # складу компаратора, челенджери.
     if стан["extreme_gap_substantive_review_pending"]:
         причини.append(ГРОШІ_ПЕРЕГЛЯД)
     if стан["temporally_invalid_state_features_used"]:
@@ -260,12 +278,12 @@ def грошова_придатність(стан):
         причини.append(ГРОШІ_НЕ_КАНОН)
     if стан["reference_challenged_by_observed_result"]:
         причини.append(ГРОШІ_ОСКАРЖЕНО)
-    # Профіль судить КАЛІБРУВАННЯ `q`. На емпіричному маршруті канонічне
-    # число з `q` не виходить, тому неприйнятий профіль його не відмовляє —
-    # але на маршруті, де канонічним числом є саме `q`, фікс R2 лишається
-    # чинним повністю.
+    # `q`-профіль судить калібрування `q`. На емпіричному маршруті канонічне
+    # число з `q` не виходить, тому неприйнятий `q`-профіль його не
+    # відмовляє — а маршрут, де канонічним числом є саме `q`, до історичних
+    # грошей у R5 не допускається взагалі.
     if (стан["reference_basis"] == ОСНОВА_Q
-            and not стан["profile_accepted"]):
+            and not стан["q_profile_accepted"]):
         причини.append(ГРОШІ_ПРОФІЛЬ)
     if стан["source_integrity_not_established"]:
         причини.append(ГРОШІ_ЕКСТРЕМУМ)
@@ -274,25 +292,27 @@ def грошова_придатність(стан):
         "money_ineligible_reasons": причини,
         "conditions_checked": [
             "canonical empirical reference established",
-            "at least five qualifying same-season peer fields, "
-            "or a separately validated fallback",
+            "at least five qualifying same-season peer fields",
+            "same-season empirical route only; fallback not admitted",
+            "empirical comparator profile accepted",
             "actual below the empirical reference low",
             "comparator conclusion survives both reference-type constructions",
             "comparison is not WEAK_CONTEXT_ONLY",
             "no material q challenger reversal",
             "no unresolved cross-season dependence",
             "no material challenger conflict",
-            "support confidence is MEDIUM or HIGH",
             "extreme-gap substantive review is not pending",
             "no temporally invalid acquired state was used",
         ],
         "additional_conditions_retained": [
             "reference status is ESTABLISHED",
             "reference not challenged by the observed result",
-            "farm x crop profile accepted (q fallback route only)",
+            "q profile accepted (q fallback route only)",
             "source integrity established where an extreme gap exists",
         ],
-        "money_confidence_threshold": list(Р.ДОВІРА_ДЛЯ_ГРОШЕЙ),
+        # R5 §5. Мітка довіри ворітьми БІЛЬШЕ НЕ Є. Вона лишається описом.
+        "support_confidence_is_a_money_gate": False,
+        "support_confidence_role": "descriptive evidence summary only",
         "money_calculated_here": False,
         "currency_present": False,
     }
@@ -333,6 +353,22 @@ def поширити_q(контекст, кеш, ціль, профіль, ти�
         "profiles_with_canonical_reference": sum(
             1 for v in за_q.values() if v is not None),
     }
+
+
+def типовий_компаратор(контекст, профіль):
+    """Оголошений ПОЧАТКОВИЙ профіль компаратора, коли власного не передали.
+
+    Це не калібрування й так не називається: `DO NOT INVENT CALIBRATION`
+    (`DEC-031`). Він потрібен лише там, де запис будується поза повним
+    проходом — у тестах і в діагностиці чутливості, — і його стан чесно
+    каже, що системної рекомендації тут не було.
+    """
+    return КМ.Профіль(контекст.farm_id, профіль.crop,
+                      Р.Параметри(**КМ.ДЕФОЛТ), контекст.знімок,
+                      {"outcome": КМ.НЕ_РЕКОМЕНДОВАНО,
+                       "profile_state": КМ.ПРИЙНЯТИЙ,
+                       "declared_initial_default": True,
+                       "system_recommendation_performed": False})
 
 
 def емпіричний_фронтир(контекст, кеш, ціль, параметри, тип_цілі, типи,
@@ -422,7 +458,7 @@ def локальна_демонстрація(контекст, кеш, ціль
     }
 
 
-def запис(контекст, кеш, ціль, профіль, повний=True):
+def запис(контекст, кеш, ціль, профіль, повний=True, компаратор=None):
     """Один запис `ПОЛЕ × КУЛЬТУРА × ЗАВЕРШЕНИЙ СЕЗОН` із станом вжитку.
 
     R4 змінює ОСНОВУ канонічного числа. Первинним стає показаний верх
@@ -432,12 +468,16 @@ def запис(контекст, кеш, ціль, профіль, повний=
     підтримані `q`, смуга, челенджери — лишаються на місці.
     """
     параметри = профіль.параметри
+    # R5 §1. Склад порівняння обирає ВЛАСНИЙ профіль компаратора. Жодна
+    # метрика `q` на нього не впливає — ані прямо, ані через параметри пулу.
+    компаратор = компаратор or типовий_компаратор(контекст, профіль)
+    пара_компаратора = компаратор.параметри
     тип_цілі, типи, обʼєкт_типу = Р.типи_для_цілі(контекст, кеш, ціль)
     базовий = Р.оцінити(контекст, кеш, ціль, параметри, тип_цілі, типи)
 
-    # ── R4 §5 · емпіричний фронтир ────────────────────────────────────────
+    # ── R4 §5 · емпіричний фронтир на параметрах КОМПАРАТОРА ──────────────
     емп, пул_емп, опора_емп, крок_емп = емпіричний_фронтир(
-        контекст, кеш, ціль, параметри, тип_цілі, типи, повний)
+        контекст, кеш, ціль, пара_компаратора, тип_цілі, типи, повний)
     емп_встановлено = емп["state"] == ФР.ВСТАНОВЛЕНО
 
     # ── основа канонічного числа ──────────────────────────────────────────
@@ -500,6 +540,8 @@ def запис(контекст, кеш, ціль, профіль, повний=
                  "components_c_ha": складові}
     набутий = (Р.вплив_набутого(контекст, кеш, ціль, параметри, базовий,
                                 тип_цілі, типи) if повний else None)
+    провенанс_емпіричний = (Р.провенанс_пулу({"pool": пул_емп})
+                            if пул_емп else None)
 
     # ── §7 · `q` як челенджер ─────────────────────────────────────────────
     невизначеність = (поширити_q(контекст, кеш, ціль, профіль, тип_цілі, типи,
@@ -595,12 +637,9 @@ def запис(контекст, кеш, ціль, профіль, повний=
         "reference_status": статус,
         "reference_basis": основа,
         "empirical_reference_established": емп_встановлено,
-        "sufficient_peers_or_validated_fallback": bool(
-            емп["sufficient_peers_for_money"]
-            or (основа == ОСНОВА_Q
-                and базовий.get("fallback_step") == Р.КРОК_КРОС_СЕЗОН
-                and профіль.крос_сезон_для_грошей
-                and not демонстрація["unresolved"])),
+        "sufficient_peers": bool(емп["sufficient_peers_for_money"]),
+        "comparator_profile_accepted": компаратор.канонічний_дозволено,
+        "q_profile_accepted": профіль.канонічний_дозволено,
         "actual_below_empirical_low": bool(емп_висновок),
         "comparator_conclusion_survives_both": bool(переживає),
         "comparability_class": емп["comparability"]["comparability_class"],
@@ -611,7 +650,6 @@ def запис(контекст, кеш, ціль, профіль, повний=
         "support_confidence": довіра_мітка,
         "extreme_gap_substantive_review_pending": екстремальний,
         "temporally_invalid_state_features_used": темпоральне,
-        "profile_accepted": профіль.канонічний_дозволено,
         "reference_challenged_by_observed_result": bool(
             (перевірка or {}).get("challenged")),
         "source_integrity_not_established": bool(
@@ -749,12 +787,21 @@ def запис(контекст, кеш, ціль, профіль, повний=
         "reference_fit": перевірка,
         "reference_fit_state": перевірка["state"],
         "support_confidence": довіра_мітка,
+        "support_confidence_is_a_money_gate": False,
         "target_field_excluded_from_own_peers": True,
         "other_fields_same_season_allowed": True,
         "target_observation_excluded_from_own_type": True,
         "peer_result_excluded_from_own_comparator_type": True,
+        # ── R5 §4 · ДВА профілі, кожен названий окремо ────────────────────
+        **компаратор.ідентичність(),
+        "empirical_comparator_provenance": провенанс_емпіричний,
         **профіль.ідентичність(),
+        "q_challenger_profile_id": профіль.reference_profile_id,
+        "q_challenger_profile_version": профіль.reference_profile_version,
+        "q_challenger_profile_state": профіль.profile_state,
         "profile_state": профіль.profile_state,
+        "empirical_peers_selected_by_q": False,
+        "fallback_shortfall_money_ready": False,
     }
 
 
@@ -991,7 +1038,17 @@ def артефакт(контекст, профілі, записи, поля):
         "причини": False,
         "прогноз_до_збирання": False,
         "стани_вжитку": list(СТАНИ_ВЖИТКУ),
-        "канонічний_estimator": Р.КАНОНІЧНИЙ_ESTIMATOR,
+        # R5 §9. Канонічним первинним estimator-ом є ПОКАЗАНИЙ ВЕРХ.
+        # `q` лишається челенджером, і артефакт мусить казати саме це.
+        "канонічний_estimator": ФР.КАНОНІЧНИЙ_ЦЕНТР,
+        "canonical_primary_estimator": {
+            "method": ФР.ВЕРСІЯ_МЕТОДУ,
+            "reference_class": ФР.КАНОНІЧНИЙ_КЛАС,
+            "central": "median of the top 3 qualifying same-season peer fields",
+            "single_maximum_is_canonical": False,
+        },
+        "q_role": "challenger / diagnostic / fallback only",
+        "q_challenger_estimator": Р.КАНОНІЧНИЙ_ESTIMATOR,
         "рівень_верху_глобальна_константа": False,
         "профілі": {культура: п.як_словник()
                     for культура, п in sorted(профілі.items())},

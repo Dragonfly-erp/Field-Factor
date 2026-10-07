@@ -40,6 +40,7 @@ sys.path.insert(0, str(КОРІНЬ))
 sys.stdout.reconfigure(encoding="utf-8")
 
 from app.core.еталон import вихід as В  # noqa: E402
+from app.core.еталон import компаратор as КМ  # noqa: E402
 from app.core.еталон import джерела as ДЖ  # noqa: E402
 from app.core.еталон import побудувати as ПБ  # noqa: E402
 from app.core.еталон import профіль as ПФ  # noqa: E402
@@ -49,7 +50,7 @@ from app.core.еталон import схожість as СХ  # noqa: E402
 from app.core.еталон import тип_поля as ТП
 from app.core.еталон import фронтир as ФР  # noqa: E402
 
-СХЕМА = "fieldfactor.y4-attainable-reference-run/v1.4-r4"
+СХЕМА = "fieldfactor.y4-attainable-reference-run/v1.5-r5"
 АРТЕФАКТ_ІМʼЯ = "еталон_03a.json"
 
 
@@ -487,6 +488,63 @@ def аудит_старих_правил(профілі, порядок, діа�
             "per_crop": вихід}
 
 
+def номери_приватно(контекст):
+    """Маскована нумерація полів за порядком у реєстрі. Кодів тут немає."""
+    return {поле: і + 1 for і, поле in enumerate(sorted(контекст.поля))}
+
+
+def грошовий_пакет(записи, номери):
+    """§11 · КОЖЕН рядок, готовий до грошей, із повним ланцюгом підстав.
+
+    Пакет ПРИВАТНИЙ: він лишається в теці господарства. У tracked-артефакт
+    із нього не їде нічого, крім агрегатів.
+    """
+    готові = [з for з in записи if з["shortfall_money_ready"]]
+    рядки = []
+    for з in sorted(готові, key=lambda з: -(з["shortfall_t_ha"] or 0)):
+        гр = з["demonstrated_peer_upper_group_t_ha"]
+        рядки.append({
+            "masked_field": "поле бази №%s" % номери.get(
+                з["canonical_field_id"], "?"),
+            "crop": з["crop"],
+            "season": з["season"],
+            "actual_t_ha": з["actual_t_ha"],
+            "top3_center_t_ha": гр["top3_center_t_ha"],
+            "top5_center_t_ha": гр["top5_center_t_ha"],
+            "leave_max_top3_center_t_ha": гр["leave_max_top3_center_t_ha"],
+            "observed_peer_max_t_ha": гр["observed_peer_max_t_ha"],
+            "empirical_reference_low_t_ha": з["empirical_reference_low_t_ha"],
+            "empirical_reference_high_t_ha": з["empirical_reference_high_t_ha"],
+            "qualifying_peer_fields": з["qualifying_peer_fields"],
+            "comparability_class": з["comparability_class"],
+            "comparator_membership_state": з["comparator_membership_state"],
+            "comparator_profile_id": з["empirical_comparator_profile_id"],
+            "comparator_profile_state": з["empirical_comparator_profile_state"],
+            "q_challenger_state": з["q_challenger_state"],
+            "q_challenger_reference_t_ha":
+                з["q_challenger"]["q_challenger_reference_t_ha"],
+            "challenger_disagreement": з["challenger_disagreement"],
+            "extreme_gap_review_required": з["extreme_gap_review_required"],
+            "extreme_gap_substantive_review_state":
+                з["extreme_gap_substantive_review_state"],
+            "support_confidence": з["support_confidence"],
+            "support_confidence_is_a_money_gate": False,
+            "physical_shortfall_central_t_ha":
+                з["physical_shortfall_central_t_ha"],
+            "physical_shortfall_low_t_ha": з["physical_shortfall_low_t_ha"],
+            "physical_shortfall_high_t_ha": з["physical_shortfall_high_t_ha"],
+            "money_gate_state": з["money_gate_state"],
+            "money_ineligible_reasons": з["money_ineligible_reasons"],
+            "reference_basis": з["reference_basis"],
+        })
+    return {"schema": "fieldfactor.money-ready-review-pack/v1.0-r5",
+            "rows": len(рядки),
+            "note": "private review pack; tracked artefacts carry aggregates "
+                    "and masked positions only",
+            "money_calculated_here": False,
+            "cases": рядки}
+
+
 # ── прогін ─────────────────────────────────────────────────────────────────
 ШВИДКА_СІТКА = (
     ("набір_ваг", ("structural_dominant_A",)),
@@ -613,9 +671,14 @@ def _негативні(записи, профілі):
             and з["reference_basis"] == В.ОСНОВА_Q
             and з["profile_state"] != ПФ.ПРИЙНЯТИЙ
             for з in записи),
-        "very_low_confidence_is_money_eligible": any(
-            з["reference_money_eligible"]
-            and з["support_confidence"] == "VERY_LOW" for з in записи),
+        # R5 §5. Мітка довіри ворітьми більше не є, тому контроль питає не
+        # «чи пройшла низька мітка», а «чи не лишилась вона прихованим
+        # дублем»: жоден рядок не має відмовлятись нею і тільки нею.
+        "support_confidence_is_a_hidden_money_gate": any(
+            з["support_confidence_is_a_money_gate"] for з in записи),
+        "money_refused_only_by_confidence_label": any(
+            з["money_ineligible_reasons"] == [В.ГРОШІ_ДОВІРА]
+            for з in записи),
         "challenged_reference_is_money_eligible": any(
             з["reference_money_eligible"]
             and з["reference_fit_state"] == Р.ОСКАРЖЕНИЙ for з in записи),
@@ -627,13 +690,15 @@ def _негативні(записи, профілі):
         "global_upper_coverage_band_is_canonical_authority": False,
         "upper_level_is_global_constant": False,
         "estimators_averaged": False,
-        "canonical_estimator_is_quantile_only": all(
-            з["upper_estimator"] == Р.КАНОНІЧНИЙ_ESTIMATOR for з in канон),
+        # R5 §9. Канонічний первинний estimator — показаний верх. Де він
+        # є, квантиля в цій ролі бути не може.
+        "canonical_primary_is_not_empirical_frontier": any(
+            з["upper_estimator"] != ФР.КАНОНІЧНИЙ_ЦЕНТР for з in канон
+            if з["reference_basis"] == В.ОСНОВА_ЕМПІРИЧНА),
         "q_selected_by_prediction_mae": False,
-        "low_confidence_is_money_eligible": any(
-            з["reference_money_eligible"]
-            and not Р.достатня_для_грошей(з["support_confidence"])
-            for з in записи),
+        "money_ready_rows_with_low_confidence_label": sum(
+            1 for з in записи if з["shortfall_money_ready"]
+            and not Р.достатня_для_грошей(з["support_confidence"])),
         "unvalidated_cross_season_is_money_eligible": any(
             з["reference_money_eligible"]
             and з["fallback_step"] == Р.КРОК_КРОС_СЕЗОН
@@ -660,9 +725,23 @@ def _негативні(записи, профілі):
             and з["reference_status"] == В.ВСТАНОВЛЕНО
             and з["qualifying_peer_fields"] >= ФР.МІНІМУМ_ДЛЯ_ЦЕНТРУ
             for з in записи),
-        "single_peer_maximum_is_canonical": any(
+        # Канонічним центром є МЕДІАНА ТРІЙКИ. Якщо три найвищі peer-поля
+        # дали однакове число, медіана збігається з максимумом — це нічия в
+        # даних, а не вибір максимуму. Порушенням було б інше: центр, що НЕ
+        # дорівнює `top3_center`.
+        "central_is_not_top3_center": any(
             з["reference_basis"] == В.ОСНОВА_ЕМПІРИЧНА
-            and з["upper_at_observed_peer_maximum"] for з in записи),
+            and з["reference_t_ha"] is not None
+            and з["demonstrated_peer_upper_group_t_ha"]["top3_center_t_ha"]
+            is not None
+            and abs(з["reference_t_ha"]
+                    - з["demonstrated_peer_upper_group_t_ha"][
+                        "top3_center_t_ha"]) > 1e-9
+            for з in записи),
+        "rows_where_top3_center_ties_the_peer_maximum": sum(
+            1 for з in записи
+            if з["reference_basis"] == В.ОСНОВА_ЕМПІРИЧНА
+            and з["upper_at_observed_peer_maximum"]),
         "own_history_multiplies_reference": any(
             (з["own_history"] or {}).get("applied_to_canonical_reference")
             for з in записи),
@@ -693,6 +772,23 @@ def _негативні(записи, профілі):
             (з["q_challenger"] or {}).get("averaged_into_canonical")
             for з in записи),
         "screen_02_displayed_type_changed_by_reference_context": False,
+        # ── R5 · авторитет компаратора ───────────────────────────────────
+        "empirical_peers_selected_by_q_profile": any(
+            з["empirical_peers_selected_by_q"] for з in записи),
+        "canonical_without_comparator_profile": any(
+            з["reference_status"] == В.ВСТАНОВЛЕНО
+            and not з.get("empirical_comparator_profile_id")
+            for з in записи),
+        "support_confidence_is_a_money_gate": any(
+            з["support_confidence_is_a_money_gate"] for з in записи),
+        "fallback_is_historical_money_ready": any(
+            з["shortfall_money_ready"]
+            and з["reference_basis"] != В.ОСНОВА_ЕМПІРИЧНА
+            for з in записи),
+        "q_metric_is_comparator_ranking_key": any(
+            слово in ключ.lower()
+            for ключ in КМ.РАНГОВІ_КЛЮЧІ
+            for слово in КМ.ЗАБОРОНЕНІ_СЛОВА),
         "cross_season_capped_to_target_season_maximum": any(
             (з["cross_season_local_demonstration"] or {}).get(
                 "capped_to_target_season_maximum") for з in записи),
@@ -732,8 +828,14 @@ def специфікація():
                 "qualifies a canonical reference",
             "influence_floor_creates_evidence": False,
         },
-        "canonical_estimator": Р.КАНОНІЧНИЙ_ESTIMATOR,
-        "canonical_estimators": list(Р.КАНОНІЧНІ_ESTIMATOR_И),
+        "canonical_primary_estimator": ФР.КАНОНІЧНИЙ_ЦЕНТР,
+        "canonical_primary_method": ФР.ВЕРСІЯ_МЕТОДУ,
+        "canonical_primary_central":
+            "median of the top 3 qualifying same-season peer fields",
+        "q_role": "challenger / diagnostic / fallback only",
+        "q_challenger_estimator": Р.КАНОНІЧНИЙ_ESTIMATOR,
+        "empirical_comparator_profile": КМ.специфікація(),
+        "empirical_frontier": ФР.специфікація(),
         "challenger_estimators": [е for е in Р.ESTIMATOR_И
                                   if е not in Р.КАНОНІЧНІ_ESTIMATOR_И],
         "estimators_averaged": False,
@@ -763,6 +865,7 @@ def специфікація():
                        "target_safe_rule": "TYPE(F, Y) MUST NOT use yield(F, Y)",
                        "method_version": ТП.ВЕРСІЯ_МЕТОДУ},
         "similarity": СХ.специфікація(),
+        "empirical_frontier": ФР.специфікація(),
         "calibration": {
             "grain": "FARM × CROP",
             "lifecycle": [ПФ.ПОЧАТКОВИЙ, ПФ.КАЛІБРОВАНИЙ],
@@ -823,7 +926,7 @@ def прогнати(args):
     набори = швидкі_кандидати() if args.fast else None
     крок = (lambda текст: print("  …", текст, flush=True)) if args.verbose else None
     культури = args.crops or None
-    профілі, записи, діагностика = ПБ.побудувати(
+    профілі, записи, діагностика, компаратори = ПБ.побудувати(
         контекст, культури, набори, not args.light, крок)
     номери = маскована_нумерація(корінь)
     артефакт = В.артефакт(контекст, профілі, записи, контекст.поля)
@@ -833,11 +936,20 @@ def прогнати(args):
             else чутливість(контекст, профілі, цілі_культур, Р.Кеш(), крок))
     зведення = {
         "schema": СХЕМА,
-        "status": "R1 / IMPLEMENTATION / INITIAL PROFILE / NO MONEY / NO CAUSE",
+        "status": "R5 / IMPLEMENTATION / INITIAL PROFILES / NO MONEY / "
+                  "NO CAUSE",
         "method": артефакт["метод"],
         "grain": артефакт["зерно"],
-        "authority": ["DEC-030", "DEC-031",
-                      "FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1 §9"],
+        "authority": ["DEC-030", "DEC-031", "DEC-032",
+                      "FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1 §9",
+                      "FIELDFACTOR_YIELD_REFERENCE_METHOD_AMENDMENT_1_1"],
+        "canonical_primary_estimator": {
+            "method": ФР.ВЕРСІЯ_МЕТОДУ,
+            "reference_class": ФР.КАНОНІЧНИЙ_КЛАС,
+            "central": "median of the top 3 qualifying same-season peer fields",
+            "q_role": "challenger / diagnostic / fallback only",
+        },
+        "empirical_comparator_profile": КМ.специфікація(),
         "git_sha": git_sha(),
         "data_snapshot_id": контекст.знімок,
         "use_states": list(В.СТАНИ_ВЖИТКУ),
@@ -850,6 +962,7 @@ def прогнати(args):
         "field_entity": РП.склад(контекст.поля),
         "field_type": ТП.склад(ТП.поточні(контекст.рядки)),
         "similarity": СХ.специфікація(),
+        "empirical_frontier": ФР.специфікація(),
         "identity": звірка_ідентичності(контекст, args.source, args.screen02,
                                         корінь, args.field_prefix),
         "per_crop": {("культура №%d" % (порядок.index(к) + 1)): зв
@@ -860,6 +973,20 @@ def прогнати(args):
         "cases": кейси(записи, номери, контекст),
         "old_q_spread_rules_audit": аудит_старих_правил(профілі, порядок,
                                                  діагностика),
+        "comparator_profiles": {
+            ("культура №%d" % (порядок.index(к) + 1)): {
+                **п.ідентичність(),
+                "selected_metrics": п.оцінка,
+                "candidate_space_size": п.рекомендація.get(
+                    "candidate_space_size"),
+                "admissible_candidates": п.рекомендація.get(
+                    "admissible_candidates"),
+                "pareto_front_size": п.рекомендація.get("pareto_front_size"),
+                "rejection_reasons": п.рекомендація.get("rejection_reasons"),
+                "ranking_keys": п.рекомендація.get("ranking_keys"),
+                "outcome": п.рекомендація.get("outcome"),
+            } for к, п in sorted(компаратори.items(),
+                                 key=lambda пара: порядок.index(пара[0]))},
         "extremes": екстремуми(записи, номери, порядок, контекст.поля),
         "sensitivity": чутл,
         "contract_negative_controls": _негативні(записи, профілі),
@@ -870,7 +997,7 @@ def прогнати(args):
                                 "coordinates, raw yields or private paths",
         },
     }
-    return контекст, профілі, записи, артефакт, зведення
+    return контекст, профілі, записи, артефакт, зведення, компаратори
 
 
 def main(argv=None):
@@ -900,7 +1027,8 @@ def main(argv=None):
         return 1
     args.private_root = корінь
     try:
-        контекст, профілі, записи, артефакт, зведення = прогнати(args)
+        (контекст, профілі, записи, артефакт, зведення,
+         компаратори) = прогнати(args)
     except (FileNotFoundError, ValueError, KeyError, json.JSONDecodeError) as помилка:
         print("FAIL: %s: %s" % (type(помилка).__name__, помилка))
         return 1
@@ -913,6 +1041,10 @@ def main(argv=None):
         _записати(приватне / "records.json", записи)
         _записати(приватне / "profiles.json",
                   {к: п.як_словник() for к, п in профілі.items()})
+        _записати(приватне / "comparator_profiles.json",
+                  {к: п.як_словник() for к, п in компаратори.items()})
+        _записати(приватне / "money_ready_review_pack.json",
+                  грошовий_пакет(записи, номери_приватно(контекст)))
         _записати(приватне / "summary.json", зведення)
         print("приватний артефакт:", (вихід / АРТЕФАКТ_ІМʼЯ))
     if args.tracked_output_dir:
@@ -921,7 +1053,7 @@ def main(argv=None):
         _записати(тека / "Y4_METHOD_SPECS.json", специфікація())
         print("tracked-зведення:", тека)
     т = зведення["totals"]
-    print("PASS: 03-A R4 %s · цілей %d · канон %d · діагностика %d · "
+    print("PASS: 03-A R5 %s · цілей %d · канон %d · діагностика %d · "
           "не встановлено %d · фізичних недоборів %d · готових до грошей %d"
           % (контекст.знімок, т["completed_targets"],
              т["canonical_reference_established"], т["diagnostic_only"],

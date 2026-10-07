@@ -702,12 +702,23 @@ def центральний_q(множина):
     if not підтримані:
         return None, None
     рядки = [множина["per_q"][str(q)] for q in підтримані]
+
+    def _чи_немає(значення, замість):
+        """`None` — це «немає», а НУЛЬ — це найкращий можливий результат.
+
+        Конструкція `значення or 9.9` перетворювала ідеальну нульову похибку
+        калібрування на найгірший можливий ранг. Це та сама пастка хибної
+        хибності, що й смуга 0 у Y1, і тут вона знята явною перевіркою.
+        """
+        return замість if значення is None else значення
+
     впорядковані = sorted(
         рядки,
-        key=lambda в: (round(в["quantile_calibration_error"] or 9.9, 6),
-                       -round(в["out_of_fold_mean_effective_support"] or 0, 6),
-                       round(в["out_of_fold_fallback_depth_mean"] or 9.9, 6),
-                       в["q"]))
+        key=lambda в: (
+            round(_чи_немає(в["quantile_calibration_error"], 9.9), 6),
+            -round(_чи_немає(в["out_of_fold_mean_effective_support"], 0.0), 6),
+            round(_чи_немає(в["out_of_fold_fallback_depth_mean"], 9.9), 6),
+            в["q"]))
     обраний = впорядковані[0]
     пояснення = {
         "selected_q": обраний["q"],
@@ -761,7 +772,11 @@ def вибрати(контекст, кеш, цілі, типи_цілей, на
     звіт = {
         "candidate_space_size": len(набори),
         "candidate_grid": {імʼя: list(значення) for імʼя, значення in СІТКА},
-        "canonical_estimator": Р.КАНОНІЧНИЙ_ESTIMATOR,
+        # R5 §9. Це estimator ЧЕЛЕНДЖЕРА. Канонічним первинним числом
+        # він більше не є, і профіль мусить казати це сам про себе.
+        "q_challenger_estimator": Р.КАНОНІЧНИЙ_ESTIMATOR,
+        "is_canonical_primary_estimator": False,
+        "role": "challenger / diagnostic / fallback only",
         "estimators_averaged": False,
         "upper_level_is_global_constant": False,
         "upper_level_calibrated_at": "FARM × CROP",

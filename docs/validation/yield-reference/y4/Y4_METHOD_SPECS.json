@@ -1,5 +1,5 @@
 {
-  "schema": "fieldfactor.y4-attainable-reference-run/v1.4-r4",
+  "schema": "fieldfactor.y4-attainable-reference-run/v1.5-r5",
   "reference_class": "REALISTIC_MODELED_UPPER",
   "canonical_question": "який урожай був реалістично досяжним для цього поля, для цієї культури, за фактичних умов цього завершеного сезону",
   "grain": "FIELD × CROP × COMPLETED SEASON",
@@ -41,10 +41,78 @@
     "evidence_adjusted_effective_support": "min(Kish on evidence weights, evidence mass); this is what qualifies a canonical reference",
     "influence_floor_creates_evidence": false
   },
-  "canonical_estimator": "similarity_weighted_quantile",
-  "canonical_estimators": [
-    "similarity_weighted_quantile"
-  ],
+  "canonical_primary_estimator": "top3_center",
+  "canonical_primary_method": "empirical-local-peer-frontier/1.0.0-r4",
+  "canonical_primary_central": "median of the top 3 qualifying same-season peer fields",
+  "q_role": "challenger / diagnostic / fallback only",
+  "q_challenger_estimator": "similarity_weighted_quantile",
+  "empirical_comparator_profile": {
+    "method_version": "empirical-comparator-profile/1.0.0-r5",
+    "grain": "FARM × CROP",
+    "role": "selects WHO is compared with WHOM; never HOW HIGH the reference is",
+    "candidate_axes": [
+      "набір_ваг",
+      "смуга",
+      "мін_опора",
+      "мін_доказ",
+      "штраф_іншого_типу",
+      "мін_структурний_доказ"
+    ],
+    "upper_level_is_an_axis": false,
+    "ranking_keys": [
+      "same_season_fallback_depth_mean",
+      "evidence_adjusted_peer_support",
+      "comparator_membership_stability",
+      "peer_membership_sensitivity",
+      "complexity"
+    ],
+    "coverage_role": "final tie-break only",
+    "admissibility_bounds": {
+      "min_rows_with_frontier": 3,
+      "min_mean_evidence_support": 1.0,
+      "coverage_floor_intentionally_absent": true,
+      "q_metric_in_admissibility": false
+    },
+    "perturbation_axes": [
+      "смуга",
+      "мін_доказ"
+    ],
+    "q_metric_is_ranking_key": false,
+    "optimises_yield_gap": false,
+    "optimises_frontier_height": false,
+    "optimises_money": false,
+    "optimises_q_calibration": false,
+    "per_field_tuning": false
+  },
+  "empirical_frontier": {
+    "method_version": "empirical-local-peer-frontier/1.0.0-r4",
+    "reference_class": "REALISTIC_LOCALLY_DEMONSTRATED_UPPER_WORKING_LEVEL",
+    "primary": "robust empirical local peer frontier over distinct qualifying same-season peer fields",
+    "central_estimator": "top3_center",
+    "estimators_exposed": [
+      "top3_center",
+      "top5_center",
+      "leave_max_top3_center",
+      "observed_peer_max"
+    ],
+    "single_maximum_is_canonical": false,
+    "estimators_averaged": false,
+    "minimum_peer_fields_for_centre": 3,
+    "minimum_peer_fields_for_money": 5,
+    "thresholds_are_versioned_operating_choices": true,
+    "comparator_constructions": {
+      "canonical": "SEASON_EXCLUDED_REFERENCE_TYPE",
+      "challenger": "PAIRWISE_LEAVE_OWN_RESULT_TYPE"
+    },
+    "comparability_classes": [
+      "PHYSICALLY_SUPPORTED",
+      "BEHAVIOURALLY_SUPPORTED",
+      "WEAK_CONTEXT_ONLY"
+    ],
+    "weak_context_can_be_money_ready": false,
+    "empirical_range_is_confidence_interval": false,
+    "own_history_multiplies_canonical_reference": false
+  },
   "challenger_estimators": [
     "similarity_weighted_upper_mass_mean"
   ],

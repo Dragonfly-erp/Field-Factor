@@ -1,4 +1,4 @@
-# Y4 canonical attainable reference — 03-A implementation (R4)
+# Y4 canonical attainable reference — 03-A implementation (R5)
 
 Status: **IMPLEMENTATION / INITIAL PROFILE / NOT YET CALIBRATED / NO MONEY /
 NO CAUSE / NO RAW PRIVATE DATA**.
@@ -196,6 +196,75 @@ Measured on the farm: 569 completed targets, 248 canonical, 280 diagnostic
 only, 41 not established. The working level comes from the demonstrated peer
 upper group in 218 records and from the conditional fallback in 310. 202
 physical shortfalls, 149 robust, **41** money-ready after all eleven gates.
+
+## R5 empirical frontier authority closure
+
+R4 made the demonstrated peer upper level primary, but the **pool** it was
+computed over was still shaped by parameters chosen by the `q` profile. `q`
+stopped being the final estimator while continuing to control comparator
+membership — the result, one step earlier. R5 separates the two decisions.
+No new architecture: this is a consistency repair inside `DEC-032` and
+Amendment 1.1.
+
+**`EMPIRICAL_COMPARATOR_PROFILE`**, grain `FARM × CROP`, contains only
+pool-shaping parameters — similarity weight preset, bandwidth, support and
+evidence gates, other-type penalty, structural-evidence requirement. The
+upper level `q` is **not an axis and not a criterion**. The ranking keys are a
+closed list, machine-checked at import:
+
+```
+1. same_season_fallback_depth_mean
+2. evidence_adjusted_peer_support
+3. comparator_membership_stability
+4. peer_membership_sensitivity
+5. complexity
+   coverage — final tie-break only
+```
+
+Depth ranks first deliberately. With peer support first, selection
+systematically preferred **wider** pools, and the widest pool in the cascade
+is "every field of the farm of any type" — exactly what the method calls weak
+context; support then measured size rather than comparison quality. On maize
+2022 that made the broad farm top-3 of 10.35 canonical instead of the
+comparable-peer top-3 of 7.64.
+
+Admissibility bounds are **computability** bounds, not quality bars: at least
+three targets with a frontier and non-zero mean evidence support. No coverage
+floor.
+
+A behavioural guard holds the main invariant numerically: across `q` levels
+0.70 / 0.80 / 0.90 the qualifying peer identities, `top3`, `top5` and
+`leave_max_top3` are identical; a negative control proves that changing the
+**comparator** parameters does move them. Comparator metrics never measure
+frontier height (`frontier_height_measured = false`).
+
+Each record now names **both** profiles separately
+(`empirical_comparator_profile_id/version/state` and
+`q_challenger_profile_id/version/state`). An unaccepted `q` profile does not
+invalidate an otherwise defensible empirical reference, but no canonical
+number exists without the comparator profile that selected its peers.
+
+The legacy `support_confidence MEDIUM/HIGH` **money gate is removed**, not
+retuned: R4 changed the scale that label was validated on, and inventing a
+replacement threshold or lowering `0.5` to recover rows would both be
+fitting. It stays as a descriptive evidence summary and can no longer reverse
+a row that passes the explicit gates. Measured effect: money-ready **30 → 54**;
+the 24 affected rows are returned as a private review pack for the
+coordinator and are not accepted automatically.
+
+Historical money is now **same-season empirical frontier only**. The R4
+ambiguity ("≥ 5 peers OR validated fallback" in prose against an
+unconditional frontier requirement in code) is closed conservatively:
+`fallback_shortfall_money_ready = false` until a separate Owner GO admits it.
+
+The falsy-zero construct in central-`q` selection (`value or 9.9`) is removed:
+a zero calibration error is the best possible value, not a missing one.
+
+Measured: 569 targets, 281 canonical, 249 diagnostic only, 39 not established;
+working level from the demonstrated peer upper group in 173 records, from the
+fallback in 357; 207 physical shortfalls, 102 robust, 54 money-ready.
+Comparator profiles accepted for five crops of eight. `WEAK_CONTEXT_ONLY`
+remains 411 and was deliberately not reduced.
 
 ## What the engine does not do
 
