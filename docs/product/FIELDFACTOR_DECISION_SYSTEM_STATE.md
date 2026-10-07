@@ -74,7 +74,14 @@ new similarity / reference implementation
 farm × crop calibration implementation
 Calibration Wizard / Consultant Cabinet
 stable canonical_field_id at data intake
-final time-respecting revalidation of the APPROVED architecture
+final estimand-matched revalidation of the APPROVED architecture:
+  A · closed-season peer-reference validation
+      (other eligible fields of the SAME completed season allowed;
+       target field fully excluded; target-season outcome must not
+       influence its own field type or own-history signal)
+  B · time-cutoff validation — ONLY where the claim is prospective
+      (declared cutoff, no future information, same-season outcomes
+       unavailable unless they existed at that declared time)
 ```
 
 **Метод закрито; готовність реалізації прямого type-шляху — ні.** Y2
