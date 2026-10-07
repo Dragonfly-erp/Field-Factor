@@ -3,6 +3,7 @@ Block 2 · Canonical Catalog
 
 Status: OWNER-APPROVED / LOCKED
 Approved: 2026-09-30
+Amended 2026-10-07 by completed Y4 Owner decision (DEC-030): §2.1, §2.4, §3, §4.1, §15.
 Depends on: FIELDFACTOR SEMANTIC CONTRACT v1.1
 Implementation status: NOT IMPLEMENTED BY THIS DOCUMENT
 
@@ -109,19 +110,49 @@ economics
 
 ### 2.1. Еталон поля · reference level
 
-**Поле рівняється не на найкраще поле всього господарства, а на кращі поля СВОГО
-ТИПУ на цій культурі.**
+> **Amended 2026-10-07 by completed Y4 Owner decision (`DEC-030`).**
+> Попередня редакція цього пункту — «кращі поля свого типу × 80 %
+> exploitable distance» — живе в історії Git і в legacy-receipts. Як чинне
+> канонічне правило фізичного еталона вона більше не діє.
 
-Ухвалено Власником 30.09.2026.
+**Канонічне питання:** який урожай був реалістично досяжним для **цього
+поля, цієї культури, за фактичних умов цього сезону**. Канонічне зерно —
+`field × crop × season`.
 
-Метод також використовує **80 % exploitable distance**, а не 100 % теоретичної
-відстані.
+Еталон є **REALISTIC MODELED UPPER**, побудованим на архітектурі польової
+схожості. Він не є простим середнім, медіаною, одним найкращим полем,
+абсолютним максимумом, фіксованим `P80`/`P90` за декретом або
+legacy-множником 80 %. Конкретний верхній estimator керується
+калібруванням у межі `господарство × культура` (`DEC-031`), а не цим
+документом.
 
-**Fallback:** якщо у групі `type × crop` замало полів для надійного benchmark,
-reference розширюється до ширшої crop group, і **provenance має лишатися видимим**
-на екрані та в даних.
+**Перший контекст порівняння** там, де тип поля доступний:
+`same field type × same crop × same season`. Цільове поле **повністю
+виключене** з власного peer-еталона. Тип поля є **структурою порівняння**,
+а не довічною біологічною стелею: історично слабке поле має право
+покращитись. Тип поля також не є обов'язковим для кожного поля — за
+відсутності встановленого типу дозволено `DIRECT_SIMILARITY_REFERENCE` з
+нижчою довірою.
 
-Source у current main: `app/core/фактор_господарства.py`,
+**Схожість — каскад**, а не `MATCH / NO MATCH`: структурні стійкі ознаки →
+pH як повільний стан → ротація як `SOFT SIMILARITY` → `P/K/Mg/S` з нижчою
+вагою → історія менеджменту як найслабший шар. Участь `P/K/Mg/S` у
+схожості не є доказом причинності.
+
+**Fallback (варіант D):** peer високої схожості в межах
+`type × crop × season` → послаблення схожості → розширення внутрішньої
+популяції → інший тип поля **лише як сильно штрафований fallback** →
+ширша інформація за культурою / підтримана власна траєкторія →
+`REFERENCE NOT ESTABLISHED`. **Provenance має лишатися видимим** на екрані
+та в даних.
+
+**Ціна не є воротами** фізичного еталона.
+
+Повний зміст рішення:
+`docs/product/FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1.md` §9.
+
+**Legacy source** (відтворюваний comparator, не канон):
+`app/core/фактор_господарства.py`,
 `docs/ХЕНДОФ_2026-09-30_вечір.md`, `docs/СТАРТЕР_2026-10-01.md`.
 
 ### 2.2. Канонічних типів поля — чотири
@@ -171,6 +202,12 @@ allocation envelope визначається Owner-approved reference contract (
 Поточна розбіжність між повною та досяжною відстанню є **implementation /
 migration debt**, а не новою онтологією.
 
+> **Amended 2026-10-07 (`DEC-030`).** Обидва числа в current runtime тепер
+> є **legacy**. `досяжний … × 80 %` зберігається як відтворюваний
+> `LEGACY COMPARATOR`, а не як канонічне правило еталона. Канонічний
+> напрям — амендований §2.1; міграція runtime у цьому документі **не**
+> виконується і потребує окремого implementation GO.
+
 ---
 
 ## 3. FIELD LOSS ENVELOPE
@@ -188,6 +225,15 @@ migration debt**, а не новою онтологією.
 
 `indicator.field_loss_envelope` — сума втрати на рівні поля, яка існує **до**
 розподілу між Force / Cause.
+
+> **Amended 2026-10-07 (`DEC-030`).** Цей конверт **більше не передбачає**
+> обов'язкового універсального множника 80 %. Його фізичним входом є
+> канонічний **невід'ємний фізичний недобір**
+> `shortfall_t_ha = max(reference_t_ha − actual_t_ha, 0)` за амендованим
+> §2.1, разом із оголошеним базисом оцінювання. Знакове відхилення
+> `actual − reference` зберігається окремо й **не обрізається**; додатне
+> перевищення не є «відʼємними грошима втрати». Legacy-множник 80 %
+> лишається comparator-ом для історичної відтворюваності.
 
 Нова проба, новий журнал або новий Evidence **не створюють нової втрати**. Вони
 лише можуть перемістити частину envelope:
@@ -227,8 +273,8 @@ UNATTRIBUTED_LOSS(field, force)
 | `force.soil` | Ґрунтовий кошик втрати | FORCE | soil_chemistry, soil_physics | Стабільна польова компонента моделі | грн | farm | current money model | — | «ґрунт» | KEEP | envelope YES |
 | `force.technology` | Технологічний кошик втрати | FORCE | rotation, sowing, protection, tillage, nutrition | Residual field×year компонента моделі | грн | farm | current money model | — | «технологія» | KEEP | envelope YES |
 | `loss.unattributed` | Неприписана втрата | UNATTRIBUTED_LOSS | — | Частина Force, якій чесно не знайдено Cause | грн | force × grain | Semantic Contract §14 | збір доказів | «причину ще не названо» | KEEP | residual YES |
-| `indicator.field_reference_level` | Еталонний рівень поля | INDICATOR | economics | Рівень, на який поле рівняється: кращі поля свого типу на цій культурі | ц/га або index | field×crop×year | §2.1 | — | «стеля типу» | KEEP | basis only |
-| `indicator.field_loss_envelope` | Конверт втрати поля | INDICATOR | economics | Втрата поля до розподілу між силами | грн | field×crop×year | §3 | — | «розрив поля», «досяжний» | KEEP | ALLOCATION_ENVELOPE |
+| `indicator.field_reference_level` | Еталонний рівень поля | INDICATOR | economics | Специфічний для поля досяжний еталон для `field × crop × season` за фактичних сезонних умов, за активним профілем `господарство × культура` і з оголошеним peer / similarity / fallback провенансом (амендовано §2.1 · `DEC-030`) | ц/га або index | field×crop×season | §2.1 | — | «стеля типу» *(legacy)* | KEEP · AMENDED 2026-10-07 | basis only |
+| `indicator.field_loss_envelope` | Конверт втрати поля | INDICATOR | economics | Втрата поля до розподілу між силами; фізичний вхід — канонічний невід'ємний `shortfall_t_ha`, **без** універсального множника 0,8 (амендовано §3 · `DEC-030`) | грн | field×crop×season | §3 | — | «розрив поля», «досяжний», «× 80 %» *(legacy comparator)* | KEEP · AMENDED 2026-10-07 | ALLOCATION_ENVELOPE |
 | `indicator.shared_year_effect` | Спільний ефект року | INDICATOR | weather, economics | **Model estimate.** Не Cause і не Weather Exposure | log-effect / грн | farm×year | log-additive model | — | доданок «рік» | KEEP | basis only |
 | `indicator.yield` | Урожайність | INDICATOR | harvest | Фактичний результат поле-року | ц/га | field×crop×year | history | — | урожай | KEEP | NO |
 | `indicator.relative_yield` | Відносна урожайність | INDICATOR | harvest | Урожай поля відносно crop-year reference | index | field×crop×year | history; index methodology | — | `індекс` | KEEP | NO |
@@ -963,6 +1009,10 @@ loss.unattributed
 
 ### D1 · Яка родина порогів визначає finding для P/K/Mg/S
 
+> **Лишається ВІДКРИТИМ після Y4 (2026-10-07).** `Y4.5` обрав `P/K/Mg/S`
+> першими чотирма механізмами (`DEC-030`), але механізм ≠ поріг finding.
+> Це питання **не закрите** й потребує власного рішення Власника.
+
 У current product одночасно живуть: лабораторна шкала, Tri-State, CEC-based bands.
 Вони інколи дають різні класи на тій самій зоні, особливо по S.
 
@@ -989,7 +1039,11 @@ threshold.
 Т1 / Т2 cause чи signal → SIGNAL
 чи split x_win        → так, Semantic Contract уже вирішує
 чи split x_SMg        → так
-еталон поля           → Owner-approved: свій тип + 80 % exploitable distance
+еталон поля           → Owner-approved (Y4 · DEC-030 · 2026-10-07):
+                        досяжний еталон field × crop × season за фактичних
+                        умов сезону; modeled upper на польовій схожості;
+                        калібрування господарство × культура;
+                        80 % = LEGACY COMPARATOR, не канон
 ```
 
 ---

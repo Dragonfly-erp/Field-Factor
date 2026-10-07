@@ -7,7 +7,7 @@
 | **Дата знімка** | **2026-10-06 · після merge PR #30** |
 | **Поточний `origin/main`** | **`3f8a2990e7cc034f7392555772d636c66c667e77`** |
 | **Останній злитий пакет** | **PR #30 MERGED** · reviewed head `9f3f0a287dc93dc00da7dc5434a924440fa35869` · merge / current `origin/main` `3f8a2990e7cc034f7392555772d636c66c667e77` |
-| **Поточна межа роботи** | `DEC-029`: current cycle завершується `G · ГОТОВНІСТЬ ДО ПЛАНУВАННЯ → STOP`; Y0–Y4 validation і PAA за власними воротами; Y5 та Planning — майбутні окремі GO |
+| **Поточна межа роботи** | `DEC-029` + `DEC-030`/`DEC-031`: **`Y4` МЕТОД ЗАКРИТО 2026-10-07**, реалізація **не** мігрована; current cycle завершується `G · ГОТОВНІСТЬ ДО ПЛАНУВАННЯ → STOP`; Y5 та Planning — майбутні окремі GO; новий рушій еталона — окремий implementation GO |
 | **Авторитет** | **оперативний.** Це памʼять про стан, а не контракт |
 | **Залежить від** | усіх залочених контрактів нижче |
 | **Не змінює** | нічого. Жодного контракту, методу, екрана чи даних |
@@ -23,19 +23,64 @@
 
 ---
 
-## A0. Current execution receipt · 2026-10-06
+## A0. Current execution receipt · 2026-10-07 · Y4 CLOSED
 
-- `origin/main`: `bbbc395274faaf8824d8e9075dbeaf0ac8e0bafd` after true merge of PR #34.
-- Y0 factual snapshot is merged: `y0-8da514d392c68dbd322a`.
-- Y1 experimental candidates are merged through PR #34; no candidate and no
-  legacy 80% rule has been selected or changed.
-- Y2 time-respecting validation has run against the same authoritative private
-  source. Its aggregate, privacy-safe result is
-  `docs/validation/yield-reference/y2/Y2_VALIDATION_SUMMARY.json`; target-level
-  outputs remain private. It validates candidates only and does not create a
-  physical gap, cause, money or Planning output.
-- Current next validation deliverable: Y3 owner-readable real cases. Y4 remains
-  the mandatory Owner choice for any future canonical physical reference.
+```
+METHOD DECISION:        Y4 CLOSED (DEC-030 · DEC-031 · 2026-10-07)
+IMPLEMENTATION:         NOT YET MIGRATED TO PRODUCTION
+CURRENT LEGACY RUNTIME: still reproducible, unchanged
+Y5:                     NOT STARTED · REQUIRES SEPARATE OWNER GO
+```
+
+- `origin/main` на момент видачі Y4-пакета:
+  `d8a468216670dd9915491b02e240db358126bd7c` (after true merge of PR #40).
+- Y0 factual snapshot merged: `y0-8da514d392c68dbd322a`.
+- Y1 experimental candidates merged (PR #34): `y1-6231d9d8c3a5d0310dc0`.
+- Y2 time-respecting validation merged; aggregate privacy-safe result —
+  `docs/validation/yield-reference/y2/Y2_VALIDATION_SUMMARY.json`;
+  target-level outputs remain private.
+- Y3 owner-readable case pack merged, reproducible input identity closed
+  (PR #40): `case_pack_id y3-fb8c9ba7d9ad31c38de7`,
+  `readiness Y3_REPRODUCIBLE_INPUT_READY_FOR_Y4_REVIEW`.
+- **Y4 Owner decision gate is CLOSED (2026-10-07).** All five questions
+  answered; see `FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1` §9 and
+  `DEC-030` / `DEC-031`.
+- **Universal 80% is now LEGACY COMPARATOR**, not the canonical physical
+  reference rule. Old implementation, receipts and historical reproducibility
+  are preserved.
+- **No runtime, UI, database, API, money or Y0–Y3 numeric artifact was
+  changed by the Y4 authority package.** No historical result was
+  recalculated. The new reference engine does **not** exist.
+
+### Y4 · що саме ухвалено
+
+| | |
+|---|---|
+| **Y4.1** | канонічне фізичне питання — досяжний результат `поле × культура × сезон` **за фактичних умов цього сезону**; ціна не є воротами; знакове відхилення зберігається в обидві сторони |
+| **Y4.2** | `REALISTIC MODELED UPPER` на архітектурі польової схожості; перший контекст `тип × культура × сезон` з повним виключенням цільового поля; каскад fallback (варіант D); калібрування `господарство × культура` |
+| **Y4.3** | універсальні 80 % → `LEGACY COMPARATOR` |
+| **Y4.4** | сезонні знакові записи первинні; багаторічний шар — персистентність / частота / тренд / стабільність / напрям, не одне число резерву |
+| **Y4.5** | перші чотири механізми — `P`, `K`, `Mg`, `S`; азот окремо |
+
+### Наступні ТЕХНІЧНІ ворота (не питання Власника)
+
+```
+Screen02 ↔ Y0 field identity        (typed_targets = 0;
+                                     approved_field_type = UNMAPPED_TO_Y0_FIELD_IDS;
+                                     TYPE_IDENTITY_JOIN_UNAVAILABLE = 569)
+89 ↔ 105 population reconciliation  (Y1 typed_fields = 89 vs manifest
+                                     index_type_core = 105 — звірити, не підганяти)
+new similarity / reference implementation
+farm × crop calibration implementation
+Calibration Wizard / Consultant Cabinet
+stable canonical_field_id at data intake
+final time-respecting revalidation of the APPROVED architecture
+```
+
+**Метод закрито; готовність реалізації прямого type-шляху — ні.** Y2
+валідував дослідних кандидатів через broader-crop fallback, а не щойно
+ухвалену архітектуру: `MIN_SUPPORT = 5`, `P80`, `P90`, `own_weight = n/(n+3)`
+канонічними **не** стали.
 
 ## A. Поточний post-merge receipt
 
@@ -419,8 +464,14 @@ ACTION   ≠ CAUSE
 - required source composition guard: PASS. No canonical reference, 80% rule,
   money, PAA calculation, runtime or UI was changed.
 
-Next: Y1 candidate references. Parallel work remains limited to independent
-FieldFactor/Report completion and PAA evidence preparation where useful.
+Той receipt лишається історичним: `Y0`–`Y3` відтоді закриті, а `Y4` закрито
+2026-10-07. Поточний стан — §A0.
+
+**Next:** нічого з Y-ланцюга автоматично не стартує. Доступні напрями —
+окремий обмежений implementation GO на новий рушій еталона, звірка
+технічних воріт `Screen02 ↔ Y0` і `89 ↔ 105`, незалежна FieldFactor/Report
+робота та підготовка доказу PAA у власних воротах. `Y5` і Planning —
+окремі Owner GO.
 
 ```
 CURRENT:
@@ -493,19 +544,25 @@ CURRENT:
     усі в робота/_АІК_звіт/pipeline/критерії.py — поза версіонованим git;
     латентні на поточному наборі; виправленими НЕ названі
 
-АКТИВНИЙ ДОСЛІДНИЙ ПАКЕТ · DEC-025 · 2026-10-06:
+АКТИВНИЙ ДОСЛІДНИЙ ПАКЕТ · DEC-025 · 2026-10-06 · Y4 ЗАКРИТО 2026-10-07:
   Програма перевірки еталона врожайності та резерву:
   docs/product/FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1.md
   Y0 знімок / статуси → Y1 еталони → Y2 валідація → Y3 контрольні кейси
-  → Y4 Owner-рішення. Runtime, UI, locked-контракти, планування й зонування
+  → Y4 Owner-рішення [ЗАКРИТО 2026-10-07 · DEC-030 / DEC-031 · §9].
+  Runtime, UI, locked-контракти, планування й зонування
   не змінюються в межах цього пакета.
+
+  Y4 CLOSED ≠ Y5 STARTED. Y4 CLOSED ≠ IMPLEMENTED.
+  80 % = LEGACY COMPARATOR; заміна формули в runtime потребує окремого
+  обмеженого implementation GO, а не самого факту закриття Y4.
 
   Попередні LOO-P90 числа з FIELDFACTOR_FIELD_CROP_YEAR_RESERVE_DATA_AUDIT_V1
   — тестовий внутрішній якір, НЕ канонічний резерв, НЕ втрата, НЕ гроші.
   Незалежний аудит зафіксував дефекти старого шляху: весь 2026 виключено,
   самопорівняння поля, нульовий залишок за одного спостереження, обрізання
   різних розривів і залежність фізичного шляху від ціни. Вони перевіряються
-  у Y0–Y3; заміна формули можлива тільки після Y4.
+  у Y0–Y3; метод заміни ухвалено у Y4 (DEC-030), але сама заміна формули в
+  runtime потребує окремого implementation GO.
 
 АКТИВНА ПРОДУКТОВА МЕЖА · DEC-026 / DEC-027 · 2026-10-06:
   намір Власника: docs/product/FIELDFACTOR_OWNER_CORE_INTENT_2026-10-06.md
@@ -520,15 +577,18 @@ CURRENT:
   Runtime `app/core/p4_decision_case.py` ще НЕ має авторитетного backend-шва
   `PREPLANNING_GROSS`; UI-адаптер не приймає вигадані значення.
 
-ПОТОЧНИЙ ROUTE RECONCILIATION · DEC-029 · 2026-10-06:
+ПОТОЧНИЙ ROUTE RECONCILIATION · DEC-029 · 2026-10-06 · DEC-030 · 2026-10-07:
   джерело межі: REPORT_TO_PLANNING_EXECUTION_AMENDMENT_V1 §§12–14
-  Y0–Y4 — активний validation route фізичного еталона.
+  Y0–Y4 — validation route фізичного еталона; Y4 ЗАКРИТО 2026-10-07.
   CURRENT CYCLE FINAL: G · ГОТОВНІСТЬ ДО ПЛАНУВАННЯ → STOP.
-  Y5 — future: лише після Y4 + окремого Owner GO; не current-cycle prerequisite.
+  Y5 — future: лише після окремого Owner GO; закриття Y4 його не запускає.
   Planning — future: лише після окремого Planning GO; поза current cycle.
   legacy GO-3/GO-4 не запускати для нових або розширених канонічних
-    історичних втрат, резервів чи причинних сум до Y4 + окремого Y5 GO.
-  legacy 80 %, runtime і receipts не скасовані; вони є baseline/comparator.
+    історичних втрат, резервів чи причинних сум — потрібен окремий Y5 GO.
+  legacy 80 %, runtime і receipts не видалені; після DEC-030 вони є
+    LEGACY COMPARATOR, а не чинним канонічним еталоном.
+  новий рушій еталона і калібрування господарство × культура не існують:
+    потрібен окремий обмежений implementation GO.
   factual паспорти, картка поля, evidence work, merged Screen 03 parts і PAA
     не заморожуються самим Y4. PAA лише паралельно Y1–Y3 за власними воротами;
     numeric PAA optional per supported case, не global exit gate. Direction-only
@@ -570,6 +630,11 @@ OWNER_DECISIONS:
 
 DO_NOT_START:
   (ворота P4 ПРОЙДЕНО 2026-10-02 — заборону на 03 · 03.1 · P5B знято)
+  Y5 / причинну атрибуцію / причинні гроші — потрібен окремий Owner GO
+  реалізацію нового рушія еталона, калібрування або Кабінету консультанта
+    — потрібен окремий обмежений implementation GO
+  опис 80 % як чинного канонічного еталона (після DEC-030 це comparator)
+  промоцію MIN_SUPPORT=5 · P80 · P90 · n/(n+3) у канонічні константи
   використання неперевіреної функціональності відкритого PR як production truth
   розширення на 25 факторів
   промоцію DEMO-чисел екрана 02 у звіт
@@ -590,13 +655,14 @@ FIRST_READ_NEXT_SESSION:
   6. docs/product/FIELDFACTOR_REPORT_DECISION_FLOW_V1.md
   7. docs/product/FIELDFACTOR_DECISION_TRACEABILITY_V1.md      (злито PR #15 · PROPOSED)
   8. docs/product/FIELDFACTOR_CONTRACT_RECONCILIATION_V1.md    (PROPOSED)
-  9. docs/product/FIELDFACTOR_OWNER_DECISION_LOG.md            (DEC-001…DEC-029)
+  9. docs/product/FIELDFACTOR_OWNER_DECISION_LOG.md            (DEC-001…DEC-031)
   9a. docs/product/FIELDFACTOR_REPORT_TO_PLANNING_EXECUTION_AMENDMENT_V1.md
       (чинна межа §§12–14 · legacy/Y0–Y4/PAA crosswalk)
   9b. docs/product/FIELDFACTOR_WORK_EXECUTION_CONTEXT_V1.md    (межа Work до planning layer)
   9c. docs/product/FIELDFACTOR_DECISION_CASE_CONTRACT_AMENDMENT_1_2_PREPLANNING_ECONOMICS.md
   9d. docs/product/FIELDFACTOR_SCREEN_03_SEMANTIC_UI_CONTRACT_R1.md
-  9e. docs/product/FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1.md (Y0–Y5 + PAA)
+  9e. docs/product/FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1.md
+      (Y0–Y5 + PAA · §9 = ЗАКРИТЕ рішення Y4, чинний авторитет еталона)
   9f. docs/звіт/МАРШРУТ.md (legacy method/receipt, не самостійний current route)
  10. docs/product/FIELDFACTOR_P4_REAL_CASE_AND_DATA_READINESS_PROTOCOL_V1.md   (LOCKED)
  11. docs/product/FIELDFACTOR_P4_ACIDITY_LIMING_VERTICAL_SLICE_CONTRACT_V1.md  (LOCKED · поправка 1.1)
