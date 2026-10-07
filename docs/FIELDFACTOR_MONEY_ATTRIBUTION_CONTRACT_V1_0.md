@@ -3,6 +3,8 @@ Block 3 · Money Attribution / Causal Cascades / Double Counting
 
 Status: OWNER-APPROVED / LOCKED
 Approved: 2026-09-30
+Amended 2026-10-07 by completed Y4 Owner decision (DEC-030): §1, §2, §3, §8 —
+only the obsolete reference / 80%-dependent envelope INPUT definition.
 
 Depends on:
 - FIELDFACTOR SEMANTIC CONTRACT v1.1
@@ -59,8 +61,13 @@ CAUSE A      → CAUSE B
 але **не можуть самі збільшити envelope**.
 
 Envelope міняється лише тоді, коли змінився один із його власних inputs:
-фактичний урожай, reference, правило 80 % exploitable distance, площа, price
-basis, або валідована історія, яка реально зсуває reference.
+фактичний урожай, reference, площа, price basis, активна версія
+reference-профілю, або валідована історія, яка реально зсуває reference.
+
+> **Amended 2026-10-07 (`DEC-030`).** `Правило 80 % exploitable distance`
+> більше **не** є входом канонічного envelope: воно стало
+> `LEGACY COMPARATOR`. Решта законів §1 не змінена — глибше пояснення й далі
+> не може створити більше втрати.
 
 ---
 
@@ -74,29 +81,62 @@ Authority: Canonical Catalog §2.1 і §3.
 indicator.field_loss_envelope
 ```
 
-Reference:
+> **Amended 2026-10-07 by completed Y4 Owner decision (`DEC-030`).**
+> Попередній лок цього розділу —
+> `canonical allocation envelope = reachable / type-relative gap × 80 %` —
+> живе в історії Git і в legacy-receipts. Як чинне визначення входу
+> канонічного envelope він більше не діє.
+
+Reference (амендовано · Canonical Catalog §2.1):
 
 ```
-better fields of the SAME FIELD TYPE
-under the SAME CROP
+canonical attainable reference
+for FIELD × CROP × SEASON
+under the ACTUAL CONDITIONS OF THAT SEASON
 ```
 
-з fallback до ширшої crop cohort, якщо cohort `type × crop` замала; provenance
-fallback лишається видимим.
+Перший контекст порівняння там, де тип поля доступний —
+`same field type × same crop × same season`, із повним виключенням
+цільового поля. Далі — каскад схожості й fallback варіанта D до
+`REFERENCE NOT ESTABLISHED`. Provenance peer / similarity / fallback
+лишається видимим. Тип поля не є обов'язковим для кожного поля.
 
-Exploitable distance:
+Фізичний вхід канонічного envelope:
 
 ```
-80 %
+physical_shortfall_t_ha
+=
+max(reference_t_ha - actual_t_ha, 0)
 ```
 
-Лок:
+Знакове відхилення зберігається окремо й **не обрізається**:
+
+```
+signed_deviation_t_ha = actual_t_ha - reference_t_ha
+outperformance_t_ha   = max(actual_t_ha - reference_t_ha, 0)
+```
+
+Лок (амендований):
 
 ```
 canonical allocation envelope
 =
-reachable / type-relative gap × 80 %
+valuation of the supported non-negative physical_shortfall_t_ha
+under its declared valuation basis
 ```
+
+```
+БЕЗ універсального множника 0,8
+```
+
+`outperformance` **не є** «відʼємними грошима втрати» і в envelope не
+входить. Відсутня ціна **не прибирає** фізичного результату: вона лише
+залишає грошовий рівень нерозрахованим.
+
+Legacy `× 80 %` лишається `LEGACY COMPARATOR` для історичної
+відтворюваності, аудиту й порівняння чутливості. Гроші цим документом
+**не** перераховуються; міграція runtime потребує окремого
+implementation GO.
 
 ---
 
@@ -109,7 +149,13 @@ A. old / full gap to broad crop ceiling
 B. reachable gap to better fields of same type × 80 %
 ```
 
-Лок Block 3:
+> **Amended 2026-10-07 (`DEC-030`).** Обидва числа тепер **legacy**.
+> `B` більше не є визначенням канонічного envelope; воно лишається
+> відтворюваним `LEGACY COMPARATOR`. Канонічний вхід — амендований §2.
+> Нижчий лок читається як історичний і як вимога, що legacy-гроші не
+> фінансують канонічного ledger.
+
+Лок Block 3 (історичний, редакція 2026-09-30):
 
 ```
 B = canonical allocation envelope
@@ -316,7 +362,11 @@ force.envelope_id == causal_attribution.envelope_id
 ```
 
 Current runtime Force money fitted до old / full gap. Canonical Cause ledger
-використовуватиме reachable / type-relative × 80 % envelope.
+використовуватиме канонічний envelope за амендованим §2 — оцінювання
+підтриманого невід'ємного `physical_shortfall_t_ha` **без** універсального
+множника 0,8 (`DEC-030`, 2026-10-07). Попередня редакція цього речення
+називала входом `reachable / type-relative × 80 %`; вона лишається в історії
+Git як legacy.
 
 Отже:
 
