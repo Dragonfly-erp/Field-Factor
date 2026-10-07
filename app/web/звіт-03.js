@@ -156,7 +156,12 @@ window.Фактор03 = (() => {
   function soilFactsMarkup(p) {
     const soil=p?.ґрунт_факти||{};
     const facts=Array.isArray(soil.показники)?soil.показники:[];
-    if(!soil.є_лабораторні) {
+    // Виміряний протокол і показаний показник — різні стани. Протокол, з
+    // якого цей зріз не прочитав жодного підтриманого показника, НЕ стає
+    // «протокол не передано».
+    const measured=soil.стан?soil.стан!=='ВИМІР_НЕ_ПЕРЕДАНО':Boolean(soil.є_лабораторні);
+    const shown=soil.стан?soil.стан==='ВИМІР_І_ПОКАЗНИКИ':Boolean(facts.length);
+    if(!measured) {
       return `<section class="е03-soil-facts empty" data-screen03-soil-facts="missing"><div><h4>Фактичний ґрунтовий зріз</h4><p>Лабораторний протокол не передано</p></div><small>Модельовані або непередані дані не показуємо як вимір.</small></section>`;
     }
     const value=f=>{
@@ -165,7 +170,17 @@ window.Фактор03 = (() => {
     };
     const dates=(soil.дати_відбору||[]).join(' · ');
     const textures=(soil.текстури||[]).join(' · ');
-    return `<section class="е03-soil-facts" data-screen03-soil-facts="measured"><div class="е03-soil-facts-head"><div><h4>Фактичний ґрунтовий зріз</h4><p>Лабораторні виміри за зонами: ${num(soil.зон_з_вимірами)} з ${num(soil.зон_усього)} зон</p></div>${tag('Виміряно')}</div><div class="е03-soil-fact-grid">${facts.map(f=>`<div><span>${esc(f.назва)}</span><strong>${value(f)}</strong><small>діапазон ${num(f.зон)} зон</small></div>`).join('')}</div><details class="е03-soil-facts-details"><summary>Деталі вимірювання</summary>${dates?`<p><b>Дата відбору:</b> ${esc(dates)}</p>`:'<p><b>Дата відбору:</b> не передано</p>'}${textures?`<p><b>Текстура:</b> ${esc(textures)}</p>`:'<p><b>Текстура:</b> не передано</p>'}<p>${esc(soil.обмеження||'')}</p></details></section>`;
+    const p_=soil.фосфор;
+    const pMethods=Array.isArray(p_?.методи)?p_.методи.filter(Boolean):[];
+    const phosphorus=p_
+      ? `<p><b>Метод фосфору:</b> ${pMethods.length?esc(pMethods.join(' · ')):'не передано'}${Number(p_.зон_переведено)>0?` · <b>переведено Olsen→Bray:</b> ${num(p_.зон_переведено)} з ${num(p_.зон_з_вимірами)} зон`:''}</p>${p_.примітка?`<p>${esc(p_.примітка)}</p>`:''}`
+      : '<p><b>Метод фосфору:</b> не передано</p>';
+    const head=`<div class="е03-soil-facts-head"><div><h4>Фактичний ґрунтовий зріз</h4><p>Лабораторні виміри за зонами: ${num(soil.зон_з_вимірами)} з ${num(soil.зон_усього)} зон</p></div>${tag(shown?'Виміряно':'Показників немає')}</div>`;
+    const details=`<details class="е03-soil-facts-details"><summary>Деталі вимірювання</summary>${dates?`<p><b>Дата відбору:</b> ${esc(dates)}</p>`:'<p><b>Дата відбору:</b> не передано</p>'}${textures?`<p><b>Текстура:</b> ${esc(textures)}</p>`:'<p><b>Текстура:</b> не передано</p>'}${phosphorus}<p>${esc(soil.обмеження||'')}</p></details>`;
+    if(!shown) {
+      return `<section class="е03-soil-facts empty" data-screen03-soil-facts="measured-no-indicators">${head}<p>Зональний лабораторний протокол є, але підтримувані показники для цього зрізу не передані / не прочитані.</p>${details}</section>`;
+    }
+    return `<section class="е03-soil-facts" data-screen03-soil-facts="measured">${head}<div class="е03-soil-fact-grid">${facts.map(f=>`<div><span>${esc(f.назва)}</span><strong>${value(f)}</strong><small>діапазон ${num(f.зон)} зон</small></div>`).join('')}</div>${details}</section>`;
   }
   function combined(f,p,focus='all') {
     const nature=(p.осі||[]).filter(x=>['water','physics','relief','acidity','limiting_elements','organic_matter'].includes(x.ключ));
