@@ -38,7 +38,7 @@ from app.core.еталон import профіль as ПФ
 from app.core.еталон import рушій as Р
 from app.core.еталон import схожість as СХ
 
-СХЕМА = "fieldfactor.attainable-reference/v1.1-r1"
+СХЕМА = "fieldfactor.attainable-reference/v1.2-r2"
 
 ВСТАНОВЛЕНО = "REFERENCE_ESTABLISHED"
 ДІАГНОСТИЧНИЙ = "REFERENCE_DIAGNOSTIC_ONLY"
@@ -60,7 +60,17 @@ from app.core.еталон import схожість as СХ
 ГРОШІ_ОСКАРЖЕНО = "REFERENCE_CHALLENGED_BY_OBSERVED_RESULT"
 ГРОШІ_ЧЕЛЕНДЖЕР = "MATERIAL_CHALLENGER_DISAGREEMENT"
 ГРОШІ_ТЕМПОРАЛЬНО = "TEMPORALLY_INVALID_STATE_FEATURE_USED"
-ГРОШІ_ДОВІРА = "SUPPORT_CONFIDENCE_VERY_LOW"
+# R2. Поріг довіри для грошей піднятий: `LOW` фізичне число лишається
+# видимим там, де воно інакше захищене, але точної червоної гривні з нього
+# не роблять.
+ГРОШІ_ДОВІРА = "SUPPORT_CONFIDENCE_BELOW_MONEY_THRESHOLD"
+# R2. Маршрут міжсезонного приведення має власні ворота: без тіньової
+# валідації на цій культурі він до грошей не йде.
+ГРОШІ_КРОС_СЕЗОН = "CROSS_SEASON_FALLBACK_NOT_VALIDATED"
+
+# Межа, за якою недобір позначається як ЕКСТРЕМАЛЬНИЙ. Це ДІАГНОСТИКА, а не
+# обрізання: законний фізичний розрив не обрізається через те, що він великий.
+ЕКСТРЕМАЛЬНИЙ_РОЗРИВ = 0.50
 
 
 def _округлити(x, знаків=4):
@@ -102,10 +112,14 @@ def _темпоральне_порушення(базовий):
 
 def грошова_придатність(статус, профіль, базовий, перевірка, розбіжність,
                         довіра_мітка, параметри):
-    """Вісім умов §10 R1. Жодна не мовчить: кожна відмова названа.
+    """Девʼять умов. Жодна не мовчить: кожна відмова названа.
 
     Грошей тут не рахується. Це ворота ПЕРЕД наступним кроком, і вони
-    закриті доти, доки всі вісім умов не виконані.
+    закриті доти, доки всі умови не виконані.
+
+    R2 змінив дві речі: поріг довіри піднявся до `MEDIUM`, і маршрут
+    міжсезонного приведення отримав власні ворота — тіньову валідацію на
+    рівні культури.
     """
     причини = []
     if статус != ВСТАНОВЛЕНО:
@@ -124,8 +138,11 @@ def грошова_придатність(статус, профіль, базо
         причини.append(ГРОШІ_ЧЕЛЕНДЖЕР)
     if _темпоральне_порушення(базовий):
         причини.append(ГРОШІ_ТЕМПОРАЛЬНО)
-    if довіра_мітка == "VERY_LOW":
+    if not Р.достатня_для_грошей(довіра_мітка):
         причини.append(ГРОШІ_ДОВІРА)
+    if (базовий.get("fallback_step") == Р.КРОК_КРОС_СЕЗОН
+            and not профіль.крос_сезон_для_грошей):
+        причини.append(ГРОШІ_КРОС_СЕЗОН)
     return {
         "reference_money_eligible": not причини,
         "money_ineligible_reasons": причини,
@@ -137,8 +154,10 @@ def грошова_придатність(статус, профіль, базо
             "reference not challenged by the observed result",
             "no material challenger disagreement",
             "no temporally invalid state feature used",
-            "support confidence is not VERY_LOW",
+            "support confidence is MEDIUM or HIGH",
+            "cross-season conditioned route validated for this crop",
         ],
+        "money_confidence_threshold": list(Р.ДОВІРА_ДЛЯ_ГРОШЕЙ),
         "money_calculated_here": False,
     }
 
@@ -190,6 +209,13 @@ def запис(контекст, кеш, ціль, профіль, повний=
     гроші = грошова_придатність(статус, профіль, базовий, перевірка,
                                 розбіжність, довіра_мітка, параметри)
     опора = базовий.get("support") or Р.зведена_опора([])
+    # Частка недобору від еталона. Велике число НЕ обрізається — воно
+    # називається, щоб можна було відрізнити помилку даних, надмір моделі й
+    # справді катастрофічний сезон.
+    частка_недобору = None
+    if фізика["shortfall_t_ha"] and фізика["reference_t_ha"]:
+        частка_недобору = round(фізика["shortfall_t_ha"]
+                                / фізика["reference_t_ha"], 4)
     return {
         "schema": СХЕМА,
         "grain": ЗЕРНО,
@@ -234,7 +260,14 @@ def запис(контекст, кеш, ціль, профіль, повний=
         "mean_similarity_support": опора["mean_similarity_support"],
         "peer_frontier_t_ha": _округлити(т_га(базовий["peer_frontier_c_ha"])),
         "upper_estimator": параметри.estimator,
+        "upper_level_q": параметри.рівень_верху,
         "upper_level": параметри.рівень_верху,
+        "upper_level_is_global_constant": False,
+        "shortfall_share_of_reference": частка_недобору,
+        "extreme_gap": bool(частка_недобору
+                            and частка_недобору >= ЕКСТРЕМАЛЬНИЙ_РОЗРИВ),
+        "extreme_gap_threshold": ЕКСТРЕМАЛЬНИЙ_РОЗРИВ,
+        "physical_gap_capped": False,
         "upper_at_observed_peer_maximum": базовий["upper_at_sample_max"],
         "raw_maximum_estimator": False,
         "universal_fixed_quantile": False,
@@ -367,6 +400,7 @@ def шов_карти(записи):
                     "target_season_compatible": з["target_season_compatible"],
                     "confidence": з["support_confidence"],
                     "reference_fit_state": з["reference_fit_state"],
+                    "upper_level_q": з["upper_level_q"],
                 },
                 "reference_profile_id": з["reference_profile_id"],
                 "reference_profile_version": з["reference_profile_version"],
@@ -416,6 +450,9 @@ def payload_03(записи, багаторічні, поля):
                 "reference_money_eligible": з["reference_money_eligible"],
                 "money_ineligible_reasons": з["money_ineligible_reasons"],
                 "support_confidence": з["support_confidence"],
+                "upper_level_q": з["upper_level_q"],
+                "shortfall_share_of_reference": з["shortfall_share_of_reference"],
+                "extreme_gap": з["extreme_gap"],
                 "evidence_adjusted_effective_support":
                     з["evidence_adjusted_effective_support"],
                 "weight_effective_count": з["weight_effective_count"],
@@ -461,6 +498,8 @@ def артефакт(контекст, профілі, записи, поля):
         "причини": False,
         "прогноз_до_збирання": False,
         "стани_вжитку": list(СТАНИ_ВЖИТКУ),
+        "канонічний_estimator": Р.КАНОНІЧНИЙ_ESTIMATOR,
+        "рівень_верху_глобальна_константа": False,
         "профілі": {культура: п.як_словник()
                     for культура, п in sorted(профілі.items())},
         "схожість": СХ.специфікація(),

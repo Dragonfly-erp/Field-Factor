@@ -48,7 +48,7 @@ from app.core.еталон import рушій as Р  # noqa: E402
 from app.core.еталон import схожість as СХ  # noqa: E402
 from app.core.еталон import тип_поля as ТП  # noqa: E402
 
-СХЕМА = "fieldfactor.y4-attainable-reference-run/v1.1-r1"
+СХЕМА = "fieldfactor.y4-attainable-reference-run/v1.2-r2"
 АРТЕФАКТ_ІМʼЯ = "еталон_03a.json"
 
 
@@ -185,7 +185,13 @@ def _коротко(з, номери, культури, поля):
         "reference_status": з["reference_status"],
         "not_canonical_reason": з["not_canonical_reason"],
         "route": з["fallback_step"],
+        "route_class": ("CROSS_SEASON"
+                        if з["fallback_step"] == Р.КРОК_КРОС_СЕЗОН
+                        else "SAME_SEASON"),
         "origin": з["origin"],
+        "upper_level_q": з["upper_level_q"],
+        "shortfall_share_of_reference": з["shortfall_share_of_reference"],
+        "extreme_gap": з["extreme_gap"],
         "target_season_compatible": з["target_season_compatible"],
         "field_type_state": з["field_type_state"],
         "field_type_for_reference": з["field_type_for_reference"],
@@ -208,18 +214,34 @@ def _коротко(з, номери, культури, поля):
 
 
 def екстремуми(записи, номери, культури, поля, скільки=10):
-    """Найбільші недобори й перевищення — поіменно за маскованим номером."""
+    """Найбільші недобори й перевищення — поіменно за маскованим номером.
+
+    §8 R2: великий розрив НЕ відкидається через те, що він великий, і не
+    обрізається. Він показується разом із усім, що дозволяє відрізнити
+    помилку даних від надміру моделі й від справді катастрофічного сезону:
+    частка недобору від еталона, смуга стійкості, маршрут, опора, `q`,
+    свій сезон чи приведений, незгода челенджерів і допуск до грошей.
+    """
     канон = [з for з in записи if з["reference_status"] == В.ВСТАНОВЛЕНО]
-    недобори = sorted((з for з in канон if (з["shortfall_t_ha"] or 0) > 0),
-                      key=lambda з: -з["shortfall_t_ha"])[:скільки]
+    недобори = [з for з in канон if (з["shortfall_t_ha"] or 0) > 0]
+    за_недобором = sorted(недобори, key=lambda з: -з["shortfall_t_ha"])
+    готові = [з for з in за_недобором if з["reference_money_eligible"]]
+    не_готові = [з for з in за_недобором if not з["reference_money_eligible"]]
     перевищення = sorted(
         (з for з in канон if (з["outperformance_t_ha"] or 0) > 0),
-        key=lambda з: -з["outperformance_t_ha"])[:скільки]
+        key=lambda з: -з["outperformance_t_ha"])
+    коротко = lambda з: _коротко(з, номери, культури, поля)
     return {
-        "top_shortfalls": [_коротко(з, номери, культури, поля)
-                           for з in недобори],
-        "top_outperformances": [_коротко(з, номери, культури, поля)
-                                for з in перевищення],
+        "top_money_ready_shortfalls": [коротко(з) for з in готові[:скільки]],
+        "top_physical_but_money_ineligible_shortfalls": [
+            коротко(з) for з in не_готові[:скільки]],
+        "top_shortfalls": [коротко(з) for з in за_недобором[:скільки]],
+        "top_outperformances": [коротко(з) for з in перевищення[:скільки]],
+        "extreme_gap_rows": sum(1 for з in канон if з["extreme_gap"]),
+        "extreme_gap_money_ready_rows": sum(
+            1 for з in канон
+            if з["extreme_gap"] and з["reference_money_eligible"]),
+        "physical_gap_capped": False,
     }
 
 
@@ -289,127 +311,65 @@ def кейси(записи, номери, контекст):
 
 
 # ── чутливість ─────────────────────────────────────────────────────────────
-@contextlib.contextmanager
-def _тимчасово(обʼєкт, імʼя, значення):
-    """Дослідження чутливості НЕ мутує активний профіль: усе повертається."""
-    було = getattr(обʼєкт, імʼя)
-    setattr(обʼєкт, імʼя, значення)
-    try:
-        yield
-    finally:
-        setattr(обʼєкт, імʼя, було)
+def чутливість(контекст, профілі, цілі_культур, кеш, прогрес=None):
+    """§10 · зсув фінального `q` на один крок сітки вгору й униз.
 
-
-def _зріз(записи):
-    канон = [з for з in записи if з["reference_status"] == В.ВСТАНОВЛЕНО]
-    return {
-        "canonical_rows": len(канон),
-        "money_eligible_rows": sum(1 for з in записи
-                                   if з["reference_money_eligible"]),
-        "diagnostic_only_rows": sum(
-            1 for з in записи if з["reference_status"] == В.ДІАГНОСТИЧНИЙ),
-        "not_established_rows": sum(
-            1 for з in записи if з["reference_status"] == В.НЕ_ВСТАНОВЛЕНО),
-        "reference_t_ha": ПБ.перцентилі([з["reference_t_ha"] for з in канон]),
-        "shortfall_t_ha": ПБ.перцентилі([з["shortfall_t_ha"] for з in канон]),
-        "outperformance_t_ha": ПБ.перцентилі(
-            [з["outperformance_t_ha"] for з in канон]),
-        "upper_coverage": (round(sum(1 for з in канон
-                                     if (з["outperformance_t_ha"] or 0) == 0)
-                                 / len(канон), 4) if канон else None),
-    }
-
-
-def _різниця(a, b, ключ="median"):
-    якщо = a.get(ключ) if isinstance(a, dict) else None
-    базове = b.get(ключ) if isinstance(b, dict) else None
-    if якщо is None or базове is None:
-        return None
-    return round(якщо - базове, 4)
-
-
-def _проста_різниця(a, b):
-    return None if a is None or b is None else round(a - b, 4)
-
-
-def чутливість(контекст, культури, прогрес=None):
-    """Чутливість висновку до оголошених реалізаційних припущень.
-
-    Перераховується ВСЕ господарство під зміненим припущенням, але активний
-    профіль від цього не міняється: `DEC-031` прямо забороняє, щоб дослідження
-    чутливості мутувало канонічну конфігурацію.
-
-    Сезонні згортки тут не ганяються: питання стоїть про чутливість ЧИСЕЛ до
-    припущення, а не про прийнятість альтернативного профілю. Тому профілі
-    цих сценаріїв приймаються за межами допуску так само, як базовий.
+    Нульової чутливості ніхто не вимагає. Питання інше: чи не змінює один
+    крок принципово економічне населення або масштаб. Якщо змінює —
+    `FRONTIER SCALE NOT STABLE FOR MONEY`, і це лишається підставою тримати.
     """
-    сценарії = {}
-
-    def прогін(імʼя, зміни):
-        if прогрес:
-            прогрес("чутливість · %s" % імʼя)
-        with contextlib.ExitStack() as стек:
-            for обʼєкт, ключ, значення in зміни:
-                стек.enter_context(_тимчасово(обʼєкт, ключ, значення))
-            # Повний прохід: без челенджерів і смуги стійкості ворота
-            # оскарження й незгоди не спрацювали б, і дельта «до грошей»
-            # порівнювала б різні речі.
-            _, записи, _ = ПБ.побудувати(контекст, культури, None, True)
-        сценарії[імʼя] = _зріз(записи)
-
-    прогін("baseline", [])
-    # Цільова смуга поводження верху — гіпотеза реалізації, не істина.
-    прогін("upper_band_0.75_0.90",
-           [(ПФ, "ЦІЛЬОВА_СМУГА_ВЕРХУ", (0.75, 0.90))])
-    прогін("upper_band_0.85_0.98",
-           [(ПФ, "ЦІЛЬОВА_СМУГА_ВЕРХУ", (0.85, 0.98))])
-    прогін("admissibility_0.60_0.995",
-           [(ПФ, "ДОПУСК", {**ПФ.ДОПУСК,
-                            "upper_coverage_band": (0.60, 0.995)})])
-    # Ворота доказу: наскільки висновок тримається, якщо вимагати більше
-    # або менше спостереженої схожості.
-    прогін("evidence_gate_only_0.5",
-           [(ПФ, "СІТКА", tuple((імʼя, (0.5,) if імʼя == "мін_доказ" else зн)
-                                for імʼя, зн in ПФ.СІТКА))])
-    прогін("evidence_gate_only_3.0",
-           [(ПФ, "СІТКА", tuple((імʼя, (3.0,) if імʼя == "мін_доказ" else зн)
-                                for імʼя, зн in ПФ.СІТКА))])
-    # Каскад: що лишиться, якщо міжсезонне приведення взагалі вимкнути.
-    прогін("no_cross_season_step",
-           [(Р, "КАНОНІЧНІ_КРОКИ", tuple(к for к in Р.КАНОНІЧНІ_КРОКИ
-                                         if к != Р.КРОК_КРОС_СЕЗОН))])
-    база = сценарії["baseline"]
-    порівняння = {}
-    for імʼя, зріз in сценарії.items():
-        if імʼя == "baseline":
+    по_культурах = ПБ.чутливість_q(контекст, кеш, профілі, цілі_культур,
+                                   ПФ.КРОК_Q, прогрес)
+    вердикти = {}
+    for культура, сценарії in по_культурах.items():
+        база = сценарії["baseline_q"]
+        зсуви = [с for к, с in сценарії.items()
+                 if к != "baseline_q" and "canonical_rows" in с]
+        якщо_немає = not зсуви or not база["canonical_rows"]
+        if якщо_немає:
+            вердикти[культура] = "NO_BASELINE_POPULATION"
             continue
-        порівняння[імʼя] = {
-            "canonical_rows_delta": зріз["canonical_rows"] - база["canonical_rows"],
-            "money_eligible_delta": (зріз["money_eligible_rows"]
-                                     - база["money_eligible_rows"]),
-            "median_reference_delta_t_ha": _різниця(
-                зріз["reference_t_ha"], база["reference_t_ha"]),
-            "median_shortfall_delta_t_ha": _різниця(
-                зріз["shortfall_t_ha"], база["shortfall_t_ha"]),
-            "p90_shortfall_delta_t_ha": _різниця(
-                зріз["shortfall_t_ha"], база["shortfall_t_ha"], "p90"),
-            "median_outperformance_delta_t_ha": _різниця(
-                зріз["outperformance_t_ha"], база["outperformance_t_ha"]),
-            "upper_coverage_delta": _проста_різниця(
-                зріз["upper_coverage"], база["upper_coverage"]),
+        населення = max(abs(с["canonical_rows_delta"]) / база["canonical_rows"]
+                        for с in зсуви)
+        гроші = max((abs(с["money_ready_rows_delta"]) / база["money_ready_rows"]
+                     if база["money_ready_rows"] else
+                     (1.0 if с["money_ready_rows"] else 0.0))
+                    for с in зсуви)
+        масштаб = max((abs(с["median_shortfall_delta_t_ha"])
+                       / база["median_shortfall_t_ha"]
+                       if база["median_shortfall_t_ha"] else 0.0)
+                      for с in зсуви
+                      if с["median_shortfall_delta_t_ha"] is not None)
+        нестабільно = (населення > МЕЖА_НАСЕЛЕННЯ or гроші > МЕЖА_ГРОШЕЙ
+                       or масштаб > МЕЖА_МАСШТАБУ)
+        вердикти[культура] = {
+            "population_change": round(населення, 4),
+            "money_ready_change": round(гроші, 4),
+            "median_shortfall_change": round(масштаб, 4),
+            "verdict": (НЕСТАБІЛЬНИЙ_МАСШТАБ if нестабільно
+                        else "FRONTIER_SCALE_STABLE_FOR_MONEY"),
         }
-    return {"scenarios": сценарії, "vs_baseline": порівняння,
-            "active_profile_mutated_by_sensitivity": False,
-            "note": "сценарії рахувались без сезонних згортків, але з "
-                    "челенджерами й смугою стійкості: питання про чутливість "
-                    "чисел і воріт, не про прийнятість іншого профілю"}
+    return {"step": ПФ.КРОК_Q, "per_crop": по_культурах,
+            "verdicts": вердикти,
+            "bounds": {"max_population_change": МЕЖА_НАСЕЛЕННЯ,
+                       "max_money_ready_change": МЕЖА_ГРОШЕЙ,
+                       "max_median_shortfall_change": МЕЖА_МАСШТАБУ},
+            "zero_sensitivity_required": False,
+            "active_profile_mutated_by_sensitivity": False}
+
+
+# Межі, за якими один крок `q` вважається принциповою зміною. Реалізаційні,
+# оголошені, звітовані.
+МЕЖА_НАСЕЛЕННЯ = 0.25
+МЕЖА_ГРОШЕЙ = 0.50
+МЕЖА_МАСШТАБУ = 0.30
+НЕСТАБІЛЬНИЙ_МАСШТАБ = "FRONTIER_SCALE_NOT_STABLE_FOR_MONEY"
 
 
 # ── прогін ─────────────────────────────────────────────────────────────────
 ШВИДКА_СІТКА = (
     ("набір_ваг", ("structural_dominant_A",)),
-    ("estimator", (Р.КВАНТИЛЬ,)),
-    ("рівень_верху", (0.80, 0.85)),
+    ("рівень_верху", (0.75, 0.80, 0.85)),
     ("смуга", (0.35,)),
     ("мін_опора", (3.0,)),
     ("мін_доказ", (1.0, 2.0)),
@@ -453,6 +413,29 @@ def _підсумки(записи, артефакт):
             ПБ._без_структурного_доказу(записи),
         "references_challenged_by_observed_result": sum(
             1 for з in записи if з["reference_fit_state"] == Р.ОСКАРЖЕНИЙ),
+        # Два числа, які не можна плутати. Перше — скільки фізичних недоборів
+        # узагалі є. Друге — скільки з них наступний крок МАЄ ПРАВО оцінити
+        # в гривні. Саме друге і є відповіддю на питання R2.
+        "physical_shortfall_rows": sum(
+            1 for з in канон if (з["shortfall_t_ha"] or 0) > 0),
+        "money_ready_shortfall_rows": sum(
+            1 for з in канон if (з["shortfall_t_ha"] or 0) > 0
+            and з["reference_money_eligible"]),
+        "same_season_money_eligible": sum(
+            1 for з in канон if з["reference_money_eligible"]
+            and з["fallback_step"] in Р.КРОКИ_ЦІЛЬОВОГО_СЕЗОНУ),
+        "cross_season_money_eligible": sum(
+            1 for з in канон if з["reference_money_eligible"]
+            and з["fallback_step"] == Р.КРОК_КРОС_СЕЗОН),
+        "cross_season_diagnostic_only": sum(
+            1 for з in записи
+            if з["reference_status"] == В.ДІАГНОСТИЧНИЙ
+            and з["fallback_step"] == Р.КРОК_КРОС_СЕЗОН),
+        "extreme_gap_rows": sum(1 for з in канон if з["extreme_gap"]),
+        "confidence_distribution": ПБ._лічба(
+            [з["support_confidence"] for з in записи]),
+        "canonical_confidence_distribution": ПБ._лічба(
+            [з["support_confidence"] for з in канон]),
         "map_ready_metric_rows": len(артефакт["map_ready"]),
     }
 
@@ -489,6 +472,23 @@ def _негативні(записи, профілі):
             and з["reference_status"] != В.ВСТАНОВЛЕНО for з in записи),
         "later_chemistry_used_for_earlier_season": any(
             з["temporally_invalid_state_features_used"] for з in записи),
+        "global_upper_coverage_band_is_canonical_authority": False,
+        "upper_level_is_global_constant": False,
+        "estimators_averaged": False,
+        "canonical_estimator_is_quantile_only": all(
+            з["upper_estimator"] == Р.КАНОНІЧНИЙ_ESTIMATOR for з in канон),
+        "q_selected_by_prediction_mae": False,
+        "low_confidence_is_money_eligible": any(
+            з["reference_money_eligible"]
+            and not Р.достатня_для_грошей(з["support_confidence"])
+            for з in записи),
+        "unvalidated_cross_season_is_money_eligible": any(
+            з["reference_money_eligible"]
+            and з["fallback_step"] == Р.КРОК_КРОС_СЕЗОН
+            and not (профілі.get(з["crop"])
+                     and профілі[з["crop"]].крос_сезон_для_грошей)
+            for з in записи),
+        "physical_gap_capped": any(з["physical_gap_capped"] for з in записи),
     }
 
 
@@ -525,7 +525,29 @@ def специфікація():
                 "qualifies a canonical reference",
             "influence_floor_creates_evidence": False,
         },
-        "upper_estimators": list(Р.ESTIMATOR_И),
+        "canonical_estimator": Р.КАНОНІЧНИЙ_ESTIMATOR,
+        "canonical_estimators": list(Р.КАНОНІЧНІ_ESTIMATOR_И),
+        "challenger_estimators": [е for е in Р.ESTIMATOR_И
+                                  if е not in Р.КАНОНІЧНІ_ESTIMATOR_И],
+        "estimators_averaged": False,
+        "upper_level_is_global_constant": False,
+        "upper_level_calibrated_at": "FARM × CROP",
+        "quantile_calibration": {
+            "property": "for a well-calibrated q frontier the out-of-fold "
+                        "share of actual <= reference is compatible with q",
+            "interval": "Wilson score, two-sided 95%",
+            "min_rows_to_discriminate": ПФ.МІН_РЯДКІВ_ДЛЯ_КАЛІБРУВАННЯ,
+            "max_interval_width_to_discriminate": ПФ.МАКС_ШИРИНА_ІНТЕРВАЛУ,
+            "selected_by_prediction_mae": False,
+        },
+        "cross_season_validation": {
+            "design": "shadow run with same-season evidence withheld; the "
+                      "conditioned reference is compared with the same-season "
+                      "canonical reference, never with the target actual",
+            "bounds": dict(ПФ.КРОС_ДОПУСК),
+            "states": [ПФ.КРОС_ВАЛІДОВАНО, ПФ.КРОС_НЕ_ВАЛІДОВАНО,
+                       ПФ.КРОС_НЕ_ВСТАНОВЛЕНО],
+        },
         "raw_maximum_estimator_available": False,
         "field_type": {"matrix": "СВ · ВН · НН · СН",
                        "minimum_history_years": ТП.МІНІМУМ_РОКІВ,
@@ -540,15 +562,12 @@ def специфікація():
             "acceptance_states": [ПФ.ПРИЙНЯТИЙ, ПФ.НЕ_ПРИЙНЯТИЙ],
             "candidate_grid": {імʼя: list(значення)
                                for імʼя, значення in ПФ.СІТКА},
-            "admissibility_bounds": {
-                **ПФ.ДОПУСК,
-                "upper_coverage_band": list(ПФ.ДОПУСК["upper_coverage_band"])},
-            "season_blocked_bounds": {
-                **ПФ.СЕЗОННИЙ_ДОПУСК,
-                "out_of_fold_upper_coverage_band": list(
-                    ПФ.СЕЗОННИЙ_ДОПУСК["out_of_fold_upper_coverage_band"])},
-            "season_blocked_design": "leave-one-season-out with in-fold "
-                                     "re-selection",
+            "admissibility_bounds": dict(ПФ.ДОПУСК),
+            "season_blocked_bounds": dict(ПФ.СЕЗОННИЙ_ДОПУСК),
+            "season_blocked_design": "NESTED leave-one-season-out: parameter "
+                                     "selection re-run inside each fold on the "
+                                     "remaining seasons only",
+            "q_grid_step": ПФ.КРОК_Q,
             "ranking_keys": list(ПФ.РАНГОВІ_КЛЮЧІ),
             "tie_break_order": list(ПФ.ПОРЯДОК_ДОБОРУ),
             "objective_maximises_yield_gap": False,
@@ -602,8 +621,9 @@ def прогнати(args):
     номери = маскована_нумерація(корінь)
     артефакт = В.артефакт(контекст, профілі, записи, контекст.поля)
     порядок = sorted(контекст.культури())
+    цілі_культур = {к: контекст.цілі(к) for к in профілі}
     чутл = ({"state": "SKIPPED"} if args.no_sensitivity
-            else чутливість(контекст, культури, крок))
+            else чутливість(контекст, профілі, цілі_культур, Р.Кеш(), крок))
     зведення = {
         "schema": СХЕМА,
         "status": "R1 / IMPLEMENTATION / INITIAL PROFILE / NO MONEY / NO CAUSE",
@@ -692,18 +712,20 @@ def main(argv=None):
         _записати(тека / "Y4_METHOD_SPECS.json", специфікація())
         print("tracked-зведення:", тека)
     т = зведення["totals"]
-    print("PASS: 03-A R1 %s · цілей %d · канон %d · діагностика %d · "
-          "не встановлено %d · до грошей %d"
+    print("PASS: 03-A R2 %s · цілей %d · канон %d · діагностика %d · "
+          "не встановлено %d · фізичних недоборів %d · готових до грошей %d"
           % (контекст.знімок, т["completed_targets"],
              т["canonical_reference_established"], т["diagnostic_only"],
-             т["reference_not_established"], т["money_eligible"]))
+             т["reference_not_established"], т["physical_shortfall_rows"],
+             т["money_ready_shortfall_rows"]))
     for мітка, зв in зведення["per_crop"].items():
-        print("  %-14s канон %-4d діагн %-4d немає %-3d гроші %-4d "
-              "upper_cov %-7s профіль %s"
-              % (мітка, зв["canonical_reference_established"],
+        п = зв["profile"]
+        print("  %-14s q=%-5s канон %-4d діагн %-4d немає %-3d гроші %-4d "
+              "(свій %-3d крос %-3d) профіль %s"
+              % (мітка, п["selected_q"], зв["canonical_reference_established"],
                  зв["diagnostic_only"], зв["reference_not_established"],
-                 зв["money_eligible"], зв["upper_coverage"],
-                 зв["profile"]["profile_state"]))
+                 зв["money_eligible"], зв["same_season_money_eligible"],
+                 зв["cross_season_money_eligible"], п["profile_state"]))
     return 0
 
 

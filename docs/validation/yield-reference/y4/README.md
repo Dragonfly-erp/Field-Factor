@@ -1,4 +1,4 @@
-# Y4 canonical attainable reference — 03-A implementation (R1)
+# Y4 canonical attainable reference — 03-A implementation (R2)
 
 Status: **IMPLEMENTATION / INITIAL PROFILE / NOT YET CALIBRATED / NO MONEY /
 NO CAUSE / NO RAW PRIVATE DATA**.
@@ -56,6 +56,30 @@ Three use states replace one: `REFERENCE_ESTABLISHED`,
 `REFERENCE_DIAGNOSTIC_ONLY`, `REFERENCE_NOT_ESTABLISHED`; and
 `reference_money_eligible` is a separate eight-condition gate. Coverage fell
 on purpose: fewer defensible references beat many weak ones.
+
+## R2 frontier scale calibration
+
+R2 closed the one statistical boundary R1 left open: the global upper-coverage
+band was a developer hypothesis that moved P90 shortfall by 2.8 t/ha, which is
+the scale the next step turns into currency.
+
+- the global band is **gone** and is not replaced by another global number;
+  the upper level `q` is now a `FARM × CROP` profile parameter;
+- the canonical estimator is the **similarity-weighted conditional quantile**
+  only, because it has an interpretable calibration claim; the upper-mass mean
+  stays a challenger and estimators are never averaged;
+- `q` is calibrated by its own property — the out-of-fold share of
+  `actual <= reference` compatible with `q`, tested with a **Wilson** interval,
+  never by yield prediction error. A sample that cannot discriminate
+  calibration states yields no profile;
+- selection is **nested leave-one-season-out**: parameters for a fold are
+  chosen from the remaining seasons only, and the fold-selected `q` values are
+  reported;
+- the cross-season conditioned route is validated in its own right, by a
+  shadow run compared against the same-season canonical reference — never
+  against the target actual — and an unvalidated route is never money-ready;
+- money readiness now requires `support_confidence` in {MEDIUM, HIGH} and
+  keeps route identity.
 
 ## What the engine does not do
 
