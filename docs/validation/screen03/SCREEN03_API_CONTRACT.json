@@ -1,0 +1,124 @@
+{
+  "schema": "fieldfactor.screen03-field/v1.0",
+  "version": "screen03-nine-directions/1.0.0",
+  "endpoint": "GET /api/екран-03-поле",
+  "query_parameters": {
+    "поле": "canonical field id OR the visible field number; required",
+    "господарство": "farm key; optional, defaults to the farm that has a built report"
+  },
+  "compatible_existing_endpoint": "GET /api/звіт-профіль?поле=…&господарство=…",
+  "response_top_level": [
+    "є",
+    "поле",
+    "екран_03"
+  ],
+  "field_payload_keys": [
+    "schema",
+    "version",
+    "canonical_field_id",
+    "field_identity",
+    "evidence_coverage",
+    "crop_seasons",
+    "crop_seasons_count",
+    "signed_yield_states",
+    "signed_deviation_summary",
+    "seasons",
+    "directions",
+    "direction_keys",
+    "contract",
+    "evaluator_inputs",
+    "data_snapshot_id",
+    "money_present"
+  ],
+  "season_payload_keys": [
+    "canonical_field_id",
+    "crop",
+    "season",
+    "signed_yield",
+    "historical_attribution",
+    "directions",
+    "direction_evaluation_states",
+    "direction_assessment_directions",
+    "directions_evaluated",
+    "directions_total",
+    "nine_effects_sum_to_the_shortfall"
+  ],
+  "signed_yield_keys": [
+    "state",
+    "actual_yield_t_ha",
+    "reference_t_ha",
+    "signed_deviation_t_ha",
+    "shortfall_t_ha",
+    "outperformance_t_ha",
+    "reference_status",
+    "reference_basis",
+    "reference_confidence",
+    "reference_method_version",
+    "reference_profile_id",
+    "reference_money_eligible",
+    "shortfall_money_ready"
+  ],
+  "signed_yield_states": [
+    "BELOW_REFERENCE",
+    "ABOVE_REFERENCE",
+    "AT_REFERENCE",
+    "NOT_ESTABLISHED"
+  ],
+  "direction_keys": [
+    "hybrid",
+    "sowing",
+    "nutrition",
+    "rotation",
+    "protection",
+    "tillage",
+    "liming",
+    "water",
+    "precision"
+  ],
+  "direction_payload_keys": [
+    "direction_key",
+    "direction_label",
+    "canonical_field_id",
+    "crop",
+    "season",
+    "assessment_scope",
+    "evaluation_state",
+    "assessment_direction",
+    "observations",
+    "positive_evidence",
+    "negative_evidence",
+    "neutral_evidence",
+    "unknown_evidence",
+    "applicable_mechanisms",
+    "canonical_claim_references",
+    "effect_estimates",
+    "strict_historical_attributions",
+    "missing_inputs",
+    "missing_model_reasons",
+    "possible_actions",
+    "conditional_response",
+    "response_applicability",
+    "production_risk",
+    "evidence_origin",
+    "evidence_strength",
+    "transferability",
+    "temporal_validity",
+    "source_version",
+    "method_version",
+    "notes"
+  ],
+  "error_states": {
+    "field_not_found": {
+      "є": false,
+      "поле": "<as requested>",
+      "чому": "такого поля немає в когорті розрахунку"
+    },
+    "farm_without_a_report": {
+      "є": false,
+      "чому": "по цьому господарству звіт ще не зібрано"
+    }
+  },
+  "caching": "the nine-direction cohort is evaluated once per process per snapshot and held in memory; a repeated request for the same field is served from that cache",
+  "frontend_must_not_recompute_methodology": true,
+  "money_present": false
+}
