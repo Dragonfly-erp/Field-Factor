@@ -464,15 +464,30 @@ class ВласністьЦіни(unittest.TestCase):
         в = ГР.ворота_ціни(запис, "Соняшник")
         self.assertEqual(в["state"], ГР.ЗНАЧЕННЯ_НЕПРИДАТНЕ)
 
-    def test_справжні_ціни_агроінвесту_лишаються_заблокованими(self):
+    def test_ціни_агроінвесту_авторизовані_через_носій_господарства(self):
+        """Рішення Власника 2026-10-08: таблиця НАЛЕЖИТЬ Агроінвесту, і вона
+        лежить у його теці. Власність доводиться розташуванням."""
         таблиця, провенанс = ГР.прочитати_ціни(str(КОРІНЬ / "робота"),
                                                "Агроінвест")
-        self.assertFalse(провенанс["farm_ownership_established"])
-        self.assertTrue(
-            провенанс["price_annotated_with_the_requested_farm_is_not_ownership"])
-        for культура in таблиця:
-            в = ГР.ворота_ціни(таблиця[культура], культура)
-            self.assertFalse(в["eligible"], культура)
+        self.assertEqual(провенанс["source_kind"], "farm_price_authority")
+        self.assertTrue(провенанс["farm_ownership_established"])
+        self.assertEqual(провенанс["authority"], "app/core/напрями/ціни.py")
+        self.assertEqual(провенанс["working_presentation"],
+                         "ex VAT (Owner decision 2026-10-08)")
+        self.assertTrue(таблиця)
+        for культура, з in таблиця.items():
+            в = ГР.ворота_ціни(з, культура)
+            self.assertTrue(в["eligible"], культура)
+            self.assertEqual(в["farm"], "Агроінвест", культура)
+
+    def test_анотація_господарством_все_ще_не_власність(self):
+        """Правило не послаблене: рядок спільної бази без господарства
+        лишається непридатним."""
+        запис = dict(ПОВНА_ЦІНА, farm_ownership="NOT_ESTABLISHED",
+                     source_kind="shared_database")
+        в = ГР.ворота_ціни(запис, "Соняшник")
+        self.assertFalse(в["eligible"])
+        self.assertEqual(в["state"], ГР.ВЛАСНІСТЬ_НЕ_ДОВЕДЕНА)
 
 
 # ── FIX 4 · КОПІЙКИ Й ГОРИЗОНТ ──────────────────────────────────────────

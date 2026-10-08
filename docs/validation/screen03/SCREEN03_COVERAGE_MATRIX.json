@@ -89,7 +89,7 @@
         "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN": 120
       },
       "conditional_scenarios": 235,
-      "conditional_scenarios_valued": 0,
+      "conditional_scenarios_valued": 120,
       "strict_attributions": 0,
       "diagnostic_effects": 120
     },
@@ -201,7 +201,7 @@
       },
       "obstructions": {},
       "conditional_scenarios": 67,
-      "conditional_scenarios_valued": 0,
+      "conditional_scenarios_valued": 67,
       "strict_attributions": 0,
       "diagnostic_effects": 108
     },
@@ -281,12 +281,12 @@
     "OVERLAP_OR_DOUBLE_COUNTING_RISK": 119
   },
   "conditional_scenarios": 302,
-  "conditional_scenarios_valued": 0,
+  "conditional_scenarios_valued": 187,
   "strict_attributions": 1,
   "diagnostic_effects": 228,
   "historical_valuation_states": {
     "OUTPERFORMANCE_IS_NOT_VALUED_AS_LOSS": 29,
-    "PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED": 14,
-    "REFERENCE_NOT_MONEY_ELIGIBLE": 77
+    "REFERENCE_NOT_MONEY_ELIGIBLE": 77,
+    "VALUED": 14
   }
 }

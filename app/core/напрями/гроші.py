@@ -75,7 +75,7 @@ def _число(x):
 # Другий — спільна таблиця бази, і вона належить господарству ЛИШЕ коли
 # сама це оголошує полем `господарство`/`farm`.
 ШЛЯХИ_ЦІН = (
-    ("farm_directory", ("{farm}", "ціни.json")),
+    ("farm_price_authority", ("{farm}", "ціни.json")),
     ("farm_directory", ("{farm}", "prices.json")),
     ("shared_database", ("_АІК_база", "проміжне", "prices.json")),
 )
@@ -97,6 +97,62 @@ def _рядок_у_запис(р, farm_id, джерело, шлях, власн�
     return запис
 
 
+def _з_авторитету(корінь, farm_id):
+    """Таблиця цін із ОДНОГО авторитету · `app/core/напрями/ціни.py`.
+
+    Для оцінювання береться РОБОЧА ціна без ПДВ: робоча економічна подача
+    без ПДВ — рішення Власника 2026-10-08. Активний рядок на культуру
+    вибирає сам авторитет, а не цей модуль.
+    """
+    from app.core.напрями import ціни as Ц
+
+    таблиця, де = Ц.прочитати(корінь, farm_id)
+    if not де.get("exists") or де.get("rejected"):
+        return None, де
+    вихід = {}
+    стани = {}
+    for культура in sorted({р["crop"] for р in (таблиця.get("records") or ())}):
+        рядок, стан = Ц.активний(таблиця, культура)
+        стани[культура] = стан["state"]
+        if рядок is None:
+            continue
+        робоча = рядок.get("working_price_ex_vat_uah_t")
+        вихід[культура] = {
+            "crop": культура,
+            # Оцінюємо РОБОЧОЮ ціною без ПДВ, і саме вона їде в леджер.
+            "price_uah_t": робоча,
+            "quoted_price_uah_t": рядок.get("price_uah_t"),
+            "as_of_date": рядок.get("quote_date"),
+            "source": рядок.get("source"),
+            "source_url": рядок.get("source_url"),
+            "vat_status": ("ex VAT (working presentation)" if робоча is not None
+                           else None),
+            "source_vat_treatment": рядок.get("source_vat_treatment"),
+            "ex_vat_basis": рядок.get("ex_vat_basis"),
+            "ex_vat_assumption": рядок.get("ex_vat_assumption"),
+            "vat_rate": рядок.get("vat_rate"),
+            "delivery_basis": рядок.get("delivery_basis"),
+            "price_class": рядок.get("price_class"),
+            "snapshot_version": рядок.get("snapshot_version"),
+            "is_an_actual_farm_sale": рядок.get("is_an_actual_farm_sale"),
+            "quality_terms": рядок.get("quality_terms"),
+            "note": рядок.get("note"),
+            # Власність за РОЗТАШУВАННЯМ носія в теці господарства.
+            "farm_ownership": "ESTABLISHED",
+            "declared_farm": таблиця.get("farm"),
+            "source_kind": "farm_price_authority",
+            "farm": farm_id,
+            "source_file": де.get("path"),
+        }
+    де = dict(де)
+    де.update({
+        "authority": "app/core/напрями/ціни.py",
+        "active_reference_states": стани,
+        "revisions": len(таблиця.get("revisions") or ()),
+    })
+    return вихід, де
+
+
 def прочитати_ціни(корінь, farm_id=None):
     """Ціни продукції ЦЬОГО господарства · власність доводиться, не дописується.
 
@@ -111,6 +167,30 @@ def прочитати_ціни(корінь, farm_id=None):
     Інакше рядок читається, зберігається й позначається
     `NOT_ESTABLISHED` — і до оцінювання не допускається.
     """
+    # ОДИН АВТОРИТЕТ СПЕРШУ. Решта шляхів лишається для господарств, яким
+    # таблицю ще не завели: вони читаються так само строго.
+    з_авторитету, де = _з_авторитету(корінь, farm_id)
+    if з_авторитету:
+        власності = sorted({з["farm_ownership"] for з in з_авторитету.values()})
+        return з_авторитету, {
+            "farm": farm_id,
+            "source_file": де.get("path"),
+            "source_kind": "farm_price_authority",
+            "exists": True,
+            "rows": де.get("records", 0),
+            "crops_with_a_price": sorted(з_авторитету),
+            "farm_ownership_states": власності,
+            "farm_ownership_established": власності == ["ESTABLISHED"],
+            "price_annotated_with_the_requested_farm_is_not_ownership": True,
+            "authority": де.get("authority"),
+            "active_reference_states": де.get("active_reference_states"),
+            "revisions": де.get("revisions"),
+            "working_presentation": "ex VAT (Owner decision 2026-10-08)",
+            "competing_authority_used": False,
+            "old_price_book_used": False,
+            "fingerprint": відпечаток_джерел(корінь, farm_id),
+        }
+
     спроби = []
     таблиця = {}
     for джерело, частини in ШЛЯХИ_ЦІН:
@@ -169,6 +249,24 @@ def прочитати_ціни(корінь, farm_id=None):
         "old_price_book_used": False,
         "fingerprint": відпечаток(спроби),
     }
+
+
+def відпечаток_джерел(корінь, farm):
+    """Відпечаток УСІХ шляхів ціни цього господарства · один на всіх.
+
+    НАВІЩО СПІЛЬНИЙ. Провенанс таблиці й ключ кешу мусять рахувати той
+    самий відпечаток, інакше читач бачить два різні числа про одне й те
+    саме, і жодне не можна перевірити.
+    """
+    спроби = []
+    for джерело, частини in ШЛЯХИ_ЦІН:
+        частини = tuple(ч.format(farm=farm or "") for ч in частини)
+        if not all(частини):
+            continue
+        шлях = os.path.join(корінь, *частини)
+        спроби.append({"kind": джерело, "path": шлях,
+                       "exists": os.path.exists(шлях)})
+    return відпечаток(спроби)
 
 
 def відпечаток(спроби):
