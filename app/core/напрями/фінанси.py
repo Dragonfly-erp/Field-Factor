@@ -23,6 +23,8 @@
 історичного внеску. Якщо суворого числа немає, заголовок каже це прямо, а
 не підставляє майбутню вигоду на його місце.
 """
+import decimal
+
 from app.core.напрями import гроші as ГР
 
 ВЕРСІЯ = "screen03-direction-money/1.0.0"
@@ -61,6 +63,8 @@ from app.core.напрями import гроші as ГР
 БЕЗ_СЦЕНАРІЮ = "NO_SUPPORTED_ACTION_RESPONSE_IN_THIS_DIRECTION"
 БЕЗ_ПЛОЩІ = "SPATIAL_ELIGIBLE_AREA_AND_INPUT_COST_AUTHORITY_ABSENT"
 БЕЗ_РОЗПОДІЛУ = "STRICT_SHARE_DOES_NOT_RECONCILE_WITH_THE_LEDGER_TOTAL"
+ОКРУГЛЕННЯ_НЕ_СХОДИТЬСЯ = "STRICT_SHARE_ROUNDING_DOES_NOT_RECONCILE_EXACTLY"
+ДУБЛЬ_CLAIM = "STRICT_CLAIM_ID_OWNED_BY_MORE_THAN_ONE_DIRECTION"
 ПЛЮС_НЕ_ВТРАТА = "OUTPERFORMANCE_IS_NOT_VALUED_AS_LOSS"
 БЕЗ_КОМПАРАТОРА = "POSITIVE_CONTRIBUTION_NEEDS_AN_EXPLICIT_COMPARATOR"
 
@@ -88,95 +92,165 @@ def _мінус(грн):
     return "-" + текст
 
 
-def _суворе(напрям, сезонні_гроші, ворота, атрибуція):
-    """Сувора історична сума ЦЬОГО напряму · звірена з сумою сезону.
+def розподіл_суворих(напрями, сезонні_гроші=None, ворота=None,
+                     атрибуція=None):
+    """Розподіл суворих грошей сезону по напрямах · ЗВЕРЕНИЙ ГЛОБАЛЬНО.
 
-    РЕГРЕСІЯ. Тут бралась УСЯ сезонна `strict_attributed_value_uah_per_ha`
-    на кожен напрям, у якого є бронь. Доки бронь була одна, це збігалось
-    випадково; з двома бронями у двох напрямах ОБА заголовки показали б
-    повну сезонну суму й кожен назвав би себе єдиним власником.
+    РЕГРЕСІЯ. Попередня редакція оцінювала частку КОЖНОГО напряму
+    незалежно й округлювала кожну HALF_UP. Для двох бронь по
+    0.1234567 т/га за 7500 грн/т кожна давала 925.93, сума 1851.86, а
+    сезонний підсумок леджера для 0.2469134 т/га — 1851.85. Копійка
+    розходження порушує тверду межу точного зведення, і локальна
+    перевірка «не більше за конверт» її не бачила, бо кожна частка
+    окремо в конверт влізала. Так само не бачила вона й того, що один
+    canonical claim міг належати двом напрямам одночасно.
 
-    Тепер сума залежить від того, скільки тонн заброньовано саме тут:
+    ТОМУ РОЗПОДІЛ РАХУЄТЬСЯ ОДИН РАЗ НА СЕЗОН, а не в кожному напрямі:
 
-        бронь == сезонна сума тонн  →  беремо суму леджера ДОСЛІВНО
-        бронь <  сезонна сума тонн  →  ЧАСТКА за тією самою ціною
-        бронь >  сезонна сума тонн  →  числа немає, названо причину
+        один власник усього підсумку  →  сума леджера ДОСЛІВНО
+        кілька власників і Σ сходиться точно  →  частки
+        Σ не сходиться до копійки  →  числа немає, причина названа
+        той самий claim у двох напрямах  →  числа немає, причина названа
 
-    Сезонний підсумок не перераховується НІКОЛИ: частка розподіляється за
-    тією самою ціною й тим самим округленням, і це оголошено в payload.
+    Політика леджера не порушується: залишок округлення НЕ дописується
+    жодній причині. Якщо точного розподілу немає, суворі гроші напряму
+    блокуються — вони не вигадуються й не дублюються.
     """
-    брони = [б for б in (напрям.get("strict_historical_attributions") or ())
-             if (_число(б.get("booked_physical_loss_t_ha")) or 0) > 0]
+    ворота = ворота or {}
+    брони = []
+    for напрям in (напрями or ()):
+        ключ = напрям.get("direction_key")
+        for б in (напрям.get("strict_historical_attributions") or ()):
+            тонни = _число(б.get("booked_physical_loss_t_ha"))
+            if (тонни or 0) <= 0:
+                continue
+            брони.append({
+                "direction_key": ключ,
+                "effect_claim_id": б.get("effect_claim_id"),
+                "cause_id": б.get("cause_id"),
+                "booked_physical_loss_t_ha": round(тонни, 9),
+            })
     if not брони:
-        return None
-    тонни = round(sum(_число(б.get("booked_physical_loss_t_ha")) or 0
-                      for б in брони), 9)
+        return {}
+
     сезонні_тонни = _число((атрибуція or {}).get("strict_attributed_t_ha"))
-    сума_сезону = (сезонні_гроші or {}).get("strict_attributed_value_uah_per_ha")
-    запис = {
-        "money_type": ТИП_СУВОРИЙ,
-        "meaning": СЕНС[ТИП_СУВОРИЙ],
-        "physical_t_ha": тонни,
-        "uah_per_ha": None,
-        "state": НЕ_ПОРАХОВАНО,
-        "is_strict_historical_money": True,
-        "authority": ("Cause Attribution P2 + canonical money ledger via "
-                      "the field-season historical_valuation"),
+    сума_сезону = (сезонні_гроші or {}).get(
+        "strict_attributed_value_uah_per_ha")
+    за_напрямом = {}
+    for б in брони:
+        за_напрямом.setdefault(б["direction_key"], []).append(б)
+    спільне = {
+        "rule": ("the per-direction strict amounts allocate the field-season "
+                 "strict total; they never each repeat it, and a rounding "
+                 "remainder is never written onto a cause"),
         "season_strict_total_t_ha": сезонні_тонни,
         "season_strict_total_uah_per_ha": _мінус(сума_сезону),
         "season_total_recomputed_here": False,
-        "booked_claims": [б.get("effect_claim_id") for б in брони],
-        "booked_causes": [б.get("cause_id") for б in брони],
+        "directions_with_a_booking": sorted(за_напрямом),
+        "bookings": брони,
+        "exact_reconciliation_required_uah": "0.00",
     }
+
+    def заблокувати(причина, чому):
+        return {к: {
+            "money_type": ТИП_СУВОРИЙ,
+            "meaning": СЕНС[ТИП_СУВОРИЙ],
+            "physical_t_ha": round(sum(
+                б["booked_physical_loss_t_ha"] for б in за_напрямом[к]), 9),
+            "uah_per_ha": None,
+            "state": НЕ_ПОРАХОВАНО,
+            "is_strict_historical_money": True,
+            "why_not_calculated": причина,
+            "why": чому,
+            "physical_estimate_preserved": True,
+            "booked_claims": [б["effect_claim_id"] for б in за_напрямом[к]],
+            "booked_causes": [б["cause_id"] for б in за_напрямом[к]],
+            "reconciliation": dict(спільне),
+        } for к in за_напрямом}
+
+    # 1 · ОДИН CLAIM — ОДИН ВЛАСНИК. Той самий canonical claim у двох
+    #     напрямах означає, що власність не встановлена.
+    власники = {}
+    for б in брони:
+        if б["effect_claim_id"] is None:
+            continue
+        власники.setdefault(б["effect_claim_id"], set()).add(
+            б["direction_key"])
+    спірні = sorted(к for к, н in власники.items() if len(н) > 1)
+    if спірні:
+        return заблокувати(
+            ДУБЛЬ_CLAIM,
+            "the same canonical effect claim is booked by more than one "
+            "direction (%s): strict ownership is not established, so no "
+            "per-direction strict amount is shown" % ", ".join(спірні))
+
     if сезонні_тонни is None or сума_сезону is None:
-        запис["why_not_calculated"] = БЕЗ_РОЗПОДІЛУ
-        запис["why"] = ("the direction holds a strict physical booking, but "
-                        "the field-season produced no strict money total to "
-                        "allocate from: the physical booking is preserved")
-        return запис
-    # БІЛЬШЕ ЗА КОНВЕРТ — це не гроші, а розбіжність. Числа не показуємо.
-    if тонни - сезонні_тонни > 1e-6:
-        запис["why_not_calculated"] = БЕЗ_РОЗПОДІЛУ
-        запис["why"] = ("this direction books more tonnes than the "
-                        "field-season strict total: the allocation does not "
-                        "reconcile, so no per-direction amount is shown")
-        запис["physical_estimate_preserved"] = True
-        return запис
-    # ЄДИНИЙ ВЛАСНИК — сума леджера їде дослівно, без перерахунку.
-    if abs(тонни - сезонні_тонни) <= 1e-6:
-        запис.update({
-            "uah_per_ha": _мінус(сума_сезону),
+        return заблокувати(
+            БЕЗ_РОЗПОДІЛУ,
+            "the field-season produced no strict money total to allocate "
+            "from: the physical bookings are preserved")
+
+    усього = round(sum(б["booked_physical_loss_t_ha"] for б in брони), 9)
+    if усього - сезонні_тонни > 1e-6:
+        return заблокувати(
+            БЕЗ_РОЗПОДІЛУ,
+            "the directions book more tonnes (%s) than the field-season "
+            "strict total (%s): the allocation does not reconcile"
+            % (усього, сезонні_тонни))
+
+    def запис(ключ, сума, спосіб, частка):
+        свої = за_напрямом[ключ]
+        return {
+            "money_type": ТИП_СУВОРИЙ,
+            "meaning": СЕНС[ТИП_СУВОРИЙ],
+            "physical_t_ha": round(sum(
+                б["booked_physical_loss_t_ha"] for б in свої), 9),
+            "uah_per_ha": _мінус(сума),
             "state": ОЦІНЕНО,
-            "allocation": "SOLE_OWNER_EXACT_LEDGER_VALUE",
-            "is_a_share_of_the_season_strict_total": False,
-            "single_money_owner": True,
-        })
-        return запис
-    # ЧАСТКА. Та сама ціна, те саме округлення, і це сказано прямо.
-    оцінка = ГР.оцінити_фізичний_ефект(
-        тонни, ворота or {}, ТИП_СУВОРИЙ, СЕНС[ТИП_СУВОРИЙ],
-        межа_т_га=сезонні_тонни)
-    якщо_є = оцінка.get("state") == ГР.ОЦІНЕНО
-    запис.update({
-        "uah_per_ha": _мінус(оцінка.get("gross_value_uah_per_ha")),
-        "state": ОЦІНЕНО if якщо_є else НЕ_ПОРАХОВАНО,
-        "allocation": "SHARE_VALUED_AT_THE_SAME_LEDGER_PRICE",
-        "is_a_share_of_the_season_strict_total": True,
-        "single_money_owner": False,
-        "valuation": оцінка,
-        "reconciliation": {
-            "rule": ("the per-direction strict amounts allocate the "
-                     "field-season strict total; they never each repeat it"),
-            "direction_booked_t_ha": тонни,
-            "season_strict_total_t_ha": сезонні_тонни,
-            "direction_share_of_the_strict_tonnes": round(
-                тонни / сезонні_тонни, 6) if сезонні_тонни else None,
-        },
-    })
-    if not якщо_є:
-        запис["why_not_calculated"] = оцінка.get("state")
-        запис["why"] = оцінка.get("why")
-    return запис
+            "is_strict_historical_money": True,
+            "authority": ("Cause Attribution P2 + canonical money ledger via "
+                          "the field-season historical_valuation"),
+            "allocation": спосіб,
+            "is_a_share_of_the_season_strict_total": частка,
+            "single_money_owner": not частка,
+            "booked_claims": [б["effect_claim_id"] for б in свої],
+            "booked_causes": [б["cause_id"] for б in свої],
+            "reconciliation": dict(спільне),
+        }
+
+    # 2 · ЄДИНИЙ ВЛАСНИК УСЬОГО ПІДСУМКУ — сума леджера дослівно.
+    if len(за_напрямом) == 1 and abs(усього - сезонні_тонни) <= 1e-6:
+        ключ = next(iter(за_напрямом))
+        return {ключ: запис(ключ, сума_сезону,
+                            "SOLE_OWNER_EXACT_LEDGER_VALUE", False)}
+
+    # 3 · КІЛЬКА ВЛАСНИКІВ — та сама ціна, і Σ мусить зійтись ДО КОПІЙКИ.
+    if not ворота.get("eligible"):
+        return заблокувати(ворота.get("state") or БЕЗ_РОЗПОДІЛУ,
+                           ворота.get("why") or "the price gate is closed")
+    ціна = decimal.Decimal(str(ворота["price_uah_t"]))
+    копійка = decimal.Decimal("0.01")
+    суми, разом = {}, decimal.Decimal("0.00")
+    for ключ, свої in за_напрямом.items():
+        тонни = decimal.Decimal(str(round(sum(
+            б["booked_physical_loss_t_ha"] for б in свої), 9)))
+        сума = (тонни * ціна).quantize(копійка,
+                                       rounding=decimal.ROUND_HALF_UP)
+        суми[ключ] = сума
+        разом += сума
+    підсумок = decimal.Decimal(str(сума_сезону))
+    if разом != підсумок:
+        return заблокувати(
+            ОКРУГЛЕННЯ_НЕ_СХОДИТЬСЯ,
+            "the per-direction amounts rounded to the cent sum to %s while "
+            "the ledger total is %s: a rounding remainder must not be "
+            "written onto a cause, so no per-direction strict amount is "
+            "shown and the physical bookings are preserved"
+            % (разом, підсумок))
+    return {ключ: запис(ключ, str(сума),
+                        "SHARE_VALUED_AT_THE_SAME_LEDGER_PRICE", True)
+            for ключ, сума in суми.items()}
+
 
 
 def _діагностичне(напрям, ворота, конверт):
@@ -218,6 +292,16 @@ def _діагностичне(напрям, ворота, конверт):
     }
 
 
+# Порядок довіри до класу відгуку: сумісний із джерелом → перенос між
+# регіонами → пошукова проба. Менше число — вище довіра.
+_РАНГ_КЛАСУ = {"SOURCE_COMPATIBLE": 0, "CROSS_REGION_TRANSFER": 1,
+               "CROSS_CROP_OR_POOLED_EXPLORATORY": 2}
+
+
+def _ранг(клас):
+    return _РАНГ_КЛАСУ.get(клас, 1)
+
+
 def _проспективне(напрям):
     """Найкраще підтримана проспективна сума · сценарії НЕ складаються."""
     оцінені = []
@@ -231,11 +315,14 @@ def _проспективне(напрям):
         оцінені.append((число, сцен))
     if not оцінені:
         return None
-    # НЕ СУМА. Беремо один найбільший підтриманий сценарій як заголовок і
-    # віддаємо решту списком: альтернативні сценарії одного напряму — це
-    # варіанти вибору, а не доданки.
-    оцінені.sort(key=lambda п: п[0], reverse=True)
+    # НЕ СУМА І НЕ «НАЙБІЛЬШЕ ЧИСЛО». Альтернативні сценарії одного
+    # напряму — варіанти вибору, а не доданки; а пошукова проба не має
+    # права витіснити сумісний із джерелом сценарій лише тому, що її
+    # гривня більша. Тому спершу КЛАС, і лише потім величина.
+    оцінені.sort(key=lambda п: (_ранг(п[1].get("response_class")), -п[0]))
     число, кращий = оцінені[0]
+    клас = кращий.get("response_class")
+    пошуковий = клас == "CROSS_CROP_OR_POOLED_EXPLORATORY"
     return {
         "money_type": ТИП_ПРОСПЕКТИВНИЙ,
         "meaning": СЕНС[ТИП_ПРОСПЕКТИВНИЙ],
@@ -252,11 +339,26 @@ def _проспективне(напрям):
         # ── НАСКІЛЬКИ ДОСЛІД ПІДХОДИТЬ ЦЬОМУ ПОЛЮ ───────────────────────
         # Без цього екран не відрізнив би перенесену оцінку того самого
         # виду від пошукової проби з іншої культури.
-        "response_class": кращий.get("response_class"),
+        "response_class": клас,
         "response_class_why": кращий.get("response_class_why"),
         "is_execution_ready": False,
         "is_an_approved_farm_optimum": False,
         "requires_owner_method_approval_before_execution": True,
+        # ── ПОШУКОВА ПРОБА НЕ ВИГЛЯДАЄ ПІДТВЕРДЖЕНОЮ ────────────────────
+        # Owner дозволив умовні орієнтири в грн/га. Умова — щоб їх не
+        # можна було прочитати як рівні сумісному з джерелом результату.
+        "headline_is_exploratory_only": пошуковий,
+        "is_equivalent_to_a_source_compatible_estimate": not пошуковий,
+        "headline_selected_by": ("response class first, amount second: a "
+                                 "larger exploratory amount never displaces "
+                                 "a source-compatible scenario"),
+        "uncertainty_is_high": пошуковий,
+        # Діапазон поруч із числом: центр без діапазону читається як точність.
+        "sensitivity_range_t_ha": (кращий.get("uncertainty") or {}).get(
+            "interval_t_ha"),
+        "sensitivity_basis": (кращий.get("uncertainty") or {}).get(
+            "sensitivity_basis"),
+        "sensitivity_is_a_statistical_prediction_interval": False,
         # ── БАЗА · зворотна проєкція, не прогноз ────────────────────────
         "baseline_yield_t_ha": кращий.get("baseline_yield_t_ha"),
         "baseline_basis": кращий.get("baseline_basis"),
@@ -299,7 +401,7 @@ def _просторове(напрям):
 
 
 def заголовок(напрям, знак=None, сезонні_гроші=None, ворота=None,
-              атрибуція=None):
+              атрибуція=None, розподіл=None):
     """Один грошовий заголовок напряму · чотири сенси, один вибір.
 
     Повертає і РОЗКЛАД за сенсами, і один `primary` для екрана. Якщо
@@ -311,8 +413,10 @@ def заголовок(напрям, знак=None, сезонні_гроші=No
     for джерело in (атрибуція or {}), (знак or {}):
         if конверт is None:
             конверт = _число(джерело.get("physical_shortfall_t_ha"))
+    # СУВОРІ ГРОШІ ПРИХОДЯТЬ ІЗ СЕЗОННОГО РОЗПОДІЛУ, а не рахуються тут:
+    # звести їх можна лише разом, усі напрями одночасно.
     розклад = {}
-    for запис in (_суворе(напрям, сезонні_гроші, ворота, атрибуція),
+    for запис in ((розподіл or {}).get(напрям.get("direction_key")),
                   _діагностичне(напрям, ворота, конверт),
                   _проспективне(напрям),
                   _просторове(напрям)):
@@ -329,6 +433,17 @@ def заголовок(напрям, знак=None, сезонні_гроші=No
         if запис and запис.get("state") in (ОЦІНЕНО, НУЛЬ):
             первинний = dict(запис)
             break
+
+    # Підтвердженої суми немає. Якщо історичний запис САМ назвав, чому
+    # його не можна показати, він і стає заголовком: він несе фізику,
+    # зведення й точну причину, і підміняти це коротким «не пораховано»
+    # означало б загубити розбір.
+    if первинний is None:
+        for тип in ІСТОРИЧНІ:
+            запис = розклад.get(тип)
+            if запис and запис.get("why_not_calculated"):
+                первинний = dict(запис)
+                break
 
     if первинний is None:
         причина, чому = _чому_немає(напрям, знак, сезонні_гроші, розклад)
@@ -483,6 +598,11 @@ def специфікація():
         "two_directions_may_each_show_the_full_season_strict_total": False,
         "strict_allocation_modes": ["SOLE_OWNER_EXACT_LEDGER_VALUE",
                                     "SHARE_VALUED_AT_THE_SAME_LEDGER_PRICE"],
+        "strict_breakdown_reconciles_exactly_or_is_blocked": True,
+        "strict_exact_reconciliation_tolerance_uah": "0.00",
+        "rounding_remainder_written_onto_a_cause": False,
+        "one_canonical_claim_may_have_two_direction_owners": False,
+        "strict_allocation_is_computed_per_season_not_per_direction": True,
         "missing_headline_reasons": sorted({
             БЕЗ_ФІЗИКИ, БЕЗ_СЦЕНАРІЮ, БЕЗ_ПЛОЩІ, ПЛЮС_НЕ_ВТРАТА,
             БЕЗ_КОМПАРАТОРА, БЕЗ_РОЗПОДІЛУ}),

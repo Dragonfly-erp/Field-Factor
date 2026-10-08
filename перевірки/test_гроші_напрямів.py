@@ -44,8 +44,11 @@ from app.core.напрями import фінанси as ФН  # noqa: E402
     "authority": "params/культури_погода.json",
     "confirmed_by_the_farm_chief_agronomist": False,
     "sources": {"пшениця_озима": "регіональні рекомендації"},
-    "applies_to_farm": "SYN",
-    "applicability_basis": "config read from this farm's own private root",
+    "requested_for_farm": "SYN",
+    "applicability": НД.ЗАСТОСОВНІСТЬ_ВЛАСНА,
+    "applicability_verified": True,
+    "applicability_basis": "the farm has its own configuration file",
+    "config_is_farm_scoped": True,
     "zone_name_alone_establishes_applicability": False,
     "crops": {КУЛЬТУРА: {
         "crop": КУЛЬТУРА, "crop_key": "пшениця_озима", "crop_group": "озимі",
@@ -305,10 +308,14 @@ class ЦінаЙКультура(unittest.TestCase):
         self.assertTrue(з["price_gate"]["no_web_fetch_performed"])
 
     def test_сума_це_фізика_на_ціну_тієї_ж_культури(self):
+        import decimal
+
         сцен = напрям(сезон(), "sowing")["conditional_scenarios"][0]
-        дельта = float(сцен["conditional_delta_y"])
-        сума = float(сцен["preplanning_gross_uah_per_ha"])
-        self.assertAlmostEqual(сума, дельта * 7500.0, places=2)
+        дельта = decimal.Decimal(str(сцен["conditional_delta_y"]))
+        очікувано = (дельта * decimal.Decimal("7500")).quantize(
+            decimal.Decimal("0.01"))
+        self.assertEqual(сцен["preplanning_gross_uah_per_ha"],
+                         str(очікувано))
 
 
 # ── E · МОДЕЛІ ВІДГУКУ · ДЖЕРЕЛО Й ВОРОТА ────────────────────────────────
@@ -683,67 +690,137 @@ def _напрям_із_бронею(ключ, тонни, claim):
 
 
 class СуворіГрошіНеДублюються(unittest.TestCase):
-    """РЕГРЕСІЯ. `_суворе` брало УСЮ сезонну суворо атрибутовану суму на
-    КОЖЕН напрям, у якого є бронь. З однією бронею це збігалось
-    випадково; з двома обидва заголовки показали б повну суму сезону й
-    кожен назвав би себе єдиним власником.
+    """РЕГРЕСІЯ · ДВІ. Спершу `_суворе` брало УСЮ сезонну суворо
+    атрибутовану суму на КОЖЕН напрям, у якого є бронь. Потім кожна
+    частка округлювалась HALF_UP НЕЗАЛЕЖНО, і сума часток могла не
+    зійтися з підсумком леджера на копійку — а локальна перевірка «не
+    більше за конверт» цього не бачила. Обидва випадки тут.
     """
 
     ВОРОТА = ГР.ворота_ціни(ЦІНА, КУЛЬТУРА)
-    # Сезон: 1.0 т/га суворо, з них 0.4 вода і 0.6 живлення.
     ЗНАК = {"shortfall_t_ha": 1.6, "outperformance_t_ha": 0.0,
             "reference_t_ha": 5.0, "actual_yield_t_ha": 3.4}
-    АТРИБ = {"strict_attributed_t_ha": 1.0, "physical_shortfall_t_ha": 1.6}
-    ГРОШІ = {"state": ГР.ОЦІНЕНО,
-             "strict_attributed_value_uah_per_ha": "7500.00",
-             "physical_shortfall_t_ha": 1.6}
 
-    def _заг(self, напрям):
-        return ФН.заголовок(напрям, знак=self.ЗНАК,
-                            сезонні_гроші=self.ГРОШІ, ворота=self.ВОРОТА,
-                            атрибуція=self.АТРИБ)
+    def _контекст(self, тонни, сума):
+        гроші = {"state": ГР.ОЦІНЕНО,
+                 "strict_attributed_value_uah_per_ha": сума,
+                 "physical_shortfall_t_ha": 1.6}
+        атриб = {"strict_attributed_t_ha": тонни,
+                 "physical_shortfall_t_ha": 1.6}
+        return гроші, атриб
 
+    def _заголовки(self, напрями, тонни, сума):
+        """Заголовки ВСІХ напрямів, зведені одним сезонним розподілом."""
+        гроші, атриб = self._контекст(тонни, сума)
+        розподіл = ФН.розподіл_суворих(напрями, сезонні_гроші=гроші,
+                                       ворота=self.ВОРОТА, атрибуція=атриб)
+        return {н["direction_key"]: ФН.заголовок(
+            н, знак=self.ЗНАК, сезонні_гроші=гроші, ворота=self.ВОРОТА,
+            атрибуція=атриб, розподіл=розподіл)["primary"] for н in напрями}
+
+    # ── повна сума не показується двічі ──────────────────────────────────
     def test_дві_брони_не_показують_повну_суму_кожна(self):
-        вода = self._заг(_напрям_із_бронею("water", 0.4, "C1"))
-        живлення = self._заг(_напрям_із_бронею("nutrition", 0.6, "C2"))
-        для_обох = [вода["primary"]["uah_per_ha"],
-                    живлення["primary"]["uah_per_ha"]]
-        self.assertNotIn("-7500.00", для_обох,
-                         "напрям показав ПОВНУ сезонну суворо атрибутовану суму")
-        self.assertEqual(вода["primary"]["uah_per_ha"], "-3000.00")
-        self.assertEqual(живлення["primary"]["uah_per_ha"], "-4500.00")
+        з = self._заголовки([_напрям_із_бронею("water", 0.4, "C1"),
+                             _напрям_із_бронею("nutrition", 0.6, "C2")],
+                            1.0, "7500.00")
+        суми = [з["water"]["uah_per_ha"], з["nutrition"]["uah_per_ha"]]
+        self.assertNotIn(
+            "-7500.00", суми,
+            "напрям показав ПОВНУ сезонну суворо атрибутовану суму")
+        self.assertEqual(з["water"]["uah_per_ha"], "-3000.00")
+        self.assertEqual(з["nutrition"]["uah_per_ha"], "-4500.00")
 
-    def test_частки_двох_напрямів_сходяться_в_сезонну_суму(self):
-        сума = 0.0
-        for ключ, тонни in (("water", 0.4), ("nutrition", 0.6)):
-            з = self._заг(_напрям_із_бронею(ключ, тонни, ключ))
-            сума += abs(float(з["primary"]["uah_per_ha"]))
-        self.assertAlmostEqual(сума, 7500.00, places=2)
+    def test_частки_сходяться_в_сезонну_суму_точно(self):
+        з = self._заголовки([_напрям_із_бронею("water", 0.4, "C1"),
+                             _напрям_із_бронею("nutrition", 0.6, "C2")],
+                            1.0, "7500.00")
+        сума = sum(abs(float(в["uah_per_ha"])) for в in з.values())
+        self.assertEqual("%.2f" % сума, "7500.00")
 
     def test_частка_позначена_часткою_а_не_єдиним_власником(self):
-        з = self._заг(_напрям_із_бронею("water", 0.4, "C1"))["primary"]
+        з = self._заголовки([_напрям_із_бронею("water", 0.4, "C1"),
+                             _напрям_із_бронею("nutrition", 0.6, "C2")],
+                            1.0, "7500.00")["water"]
         self.assertTrue(з["is_a_share_of_the_season_strict_total"])
         self.assertFalse(з["single_money_owner"])
         self.assertEqual(з["allocation"],
                          "SHARE_VALUED_AT_THE_SAME_LEDGER_PRICE")
         self.assertEqual(з["reconciliation"]["season_strict_total_t_ha"], 1.0)
+        self.assertEqual(
+            з["reconciliation"]["exact_reconciliation_required_uah"], "0.00")
 
+    # ── R2-2 · КОПІЙКА ОКРУГЛЕННЯ ────────────────────────────────────────
+    def test_непарна_копійка_не_дає_розходження(self):
+        """0.1234567 т/га двічі: кожна HALF_UP дала б 925.93, сума
+        1851.86, а підсумок леджера для 0.2469134 — 1851.85."""
+        тонни = 0.1234567
+        з = self._заголовки([_напрям_із_бронею("water", тонни, "C1"),
+                             _напрям_із_бронею("nutrition", тонни, "C2")],
+                            тонни * 2, "1851.85")
+        for ключ, в in з.items():
+            self.assertEqual(в["state"], ФН.НЕ_ПОРАХОВАНО,
+                             "напрям %s показав суму, що не зводиться" % ключ)
+            self.assertIsNone(в["uah_per_ha"])
+            self.assertEqual(в["why_not_calculated"],
+                             ФН.ОКРУГЛЕННЯ_НЕ_СХОДИТЬСЯ)
+            self.assertTrue(в["physical_estimate_preserved"])
+
+    def test_жодна_прийнята_розбивка_не_має_розходження(self):
+        """Прийнято — означає рівно 0.00 грн різниці."""
+        for тонни, підсумок in ((0.4, "7500.00"), (0.25, "3750.00"),
+                                (0.1234567, "1851.85"), (0.33, "4950.00")):
+            напрями = [_напрям_із_бронею("water", тонни, "C1"),
+                       _напрям_із_бронею("nutrition", тонни, "C2")]
+            з = self._заголовки(напрями, тонни * 2, підсумок)
+            прийняті = [в for в in з.values() if в["state"] == ФН.ОЦІНЕНО]
+            if not прийняті:
+                continue
+            сума = sum(abs(float(в["uah_per_ha"])) for в in прийняті)
+            self.assertEqual("%.2f" % сума, "%.2f" % float(підсумок),
+                             "розбивка для %s не зводиться" % тонни)
+
+    # ── R2-2 · ОДИН CLAIM — ОДИН ВЛАСНИК ─────────────────────────────────
+    def test_той_самий_claim_у_двох_напрямах_числа_не_дає(self):
+        з = self._заголовки(
+            [_напрям_із_бронею("water", 0.4, "ТОЙ-САМИЙ"),
+             _напрям_із_бронею("nutrition", 0.6, "ТОЙ-САМИЙ")],
+            1.0, "7500.00")
+        for ключ, в in з.items():
+            self.assertEqual(в["state"], ФН.НЕ_ПОРАХОВАНО)
+            self.assertIsNone(в["uah_per_ha"])
+            self.assertEqual(в["why_not_calculated"], ФН.ДУБЛЬ_CLAIM)
+            self.assertTrue(в["physical_estimate_preserved"])
+
+    # ── межові випадки ───────────────────────────────────────────────────
     def test_єдиний_власник_бере_суму_леджера_дослівно(self):
-        з = self._заг(_напрям_із_бронею("water", 1.0, "C1"))["primary"]
+        з = self._заголовки([_напрям_із_бронею("water", 1.0, "C1")],
+                            1.0, "7500.00")["water"]
         self.assertEqual(з["allocation"], "SOLE_OWNER_EXACT_LEDGER_VALUE")
         self.assertTrue(з["single_money_owner"])
         self.assertEqual(з["uah_per_ha"], "-7500.00")
-        self.assertFalse(з["season_total_recomputed_here"])
+        self.assertFalse(з["reconciliation"]["season_total_recomputed_here"])
+
+    def test_єдиний_власник_непарного_підсумку_теж_дослівно(self):
+        """Один власник НЕ перераховується, тому копійка не зʼїжджає."""
+        з = self._заголовки([_напрям_із_бронею("water", 0.2469134, "C1")],
+                            0.2469134, "1851.85")["water"]
+        self.assertEqual(з["uah_per_ha"], "-1851.85")
+        self.assertEqual(з["allocation"], "SOLE_OWNER_EXACT_LEDGER_VALUE")
 
     def test_бронь_більша_за_конверт_числа_не_дає(self):
-        з = self._заг(_напрям_із_бронею("water", 1.4, "C1"))["primary"]
+        з = self._заголовки([_напрям_із_бронею("water", 1.4, "C1")],
+                            1.0, "7500.00")["water"]
         self.assertEqual(з["state"], ФН.НЕ_ПОРАХОВАНО)
         self.assertIsNone(з["uah_per_ha"])
         self.assertEqual(з["why_not_calculated"], ФН.БЕЗ_РОЗПОДІЛУ)
 
     def test_контракт_забороняє_дубль(self):
-        self.assertFalse(ФН.специфікація()[
-            "two_directions_may_each_show_the_full_season_strict_total"])
+        с = ФН.специфікація()
+        self.assertFalse(
+            с["two_directions_may_each_show_the_full_season_strict_total"])
+        self.assertTrue(с["strict_breakdown_reconciles_exactly_or_is_blocked"])
+        self.assertFalse(с["rounding_remainder_written_onto_a_cause"])
+
 
 
 # ── L · P0-D · КЕШ І ЗАСТОСОВНІСТЬ КОНФІГУРАЦІЇ ──────────────────────────
@@ -831,16 +908,123 @@ class КонфігураціяВКеші(unittest.TestCase):
             self.assertNotIn(назва, текст,
                              "контракт несе назву культури %s" % назва)
 
-    def test_конфігурація_іншого_господарства_коридору_не_дає(self):
-        чуже = dict(КОНФІГ, applies_to_farm="ІНШЕ")
-        д = дані(конфіг=чуже)
-        self.assertIsNone(д.коридор_сівби(КУЛЬТУРА))
-
     def test_назва_зони_сама_не_доводить_застосовності(self):
         д = дані()
         к = д.коридор_сівби(КУЛЬТУРА)
         self.assertFalse(к["zone_name_alone_establishes_applicability"])
         self.assertTrue(к["applicability_basis"])
+
+
+# ── L2 · R2-1 · ЗАСТОСОВНІСТЬ СПІЛЬНОЇ КОНФІГУРАЦІЇ ──────────────────────
+
+class ЗастосовністьДоГосподарства(unittest.TestCase):
+    """РЕГРЕСІЯ. `конфігурація_культур` читала ОДИН спільний файл конвеєра
+    й писала `applies_to_farm` із САМОГО ЗАПИТУ, а `коридор_сівби`
+    звіряла цю ж анотацію з тим самим `farm`. Перевірка була тавтологією:
+    два різні господарства під одним коренем — зокрема з інших
+    кліматичних зон — обидва отримували ту саму конфігурацію і
+    виглядали так, ніби регіональна застосовність доведена.
+
+    Тут викликається СПРАВЖНІЙ завантажувач на двох господарствах.
+    """
+
+    СПІЛЬНА = [{"назва": КУЛЬТУРА, "ключ": "пшениця_озима",
+                "група": "озимі", "коридор": {"з": [9, 5], "по": [9, 20]},
+                "потреба_тепла_до_зими_C": 300}]
+
+    def _корінь(self, тека, паспорти, власна=None):
+        import json
+
+        корінь = pathlib.Path(тека)
+        спільний = корінь / pathlib.Path(*НД.ШЛЯХ_КОНФІГУ_КУЛЬТУР)
+        спільний.parent.mkdir(parents=True, exist_ok=True)
+        спільний.write_text(json.dumps(
+            {"зона": "Лісостеп · зона конвеєра", "статус": "позиція агронома",
+             "культури": self.СПІЛЬНА}, ensure_ascii=False), encoding="utf-8")
+        for імʼя, паспорт in паспорти.items():
+            тека_г = корінь / імʼя
+            тека_г.mkdir(parents=True, exist_ok=True)
+            if паспорт is not None:
+                (тека_г / НД.ПАСПОРТ_ГОСПОДАРСТВА).write_text(
+                    json.dumps(паспорт, ensure_ascii=False), encoding="utf-8")
+            if власна and імʼя in власна:
+                (тека_г / НД.ШЛЯХ_КОНФІГУ_КУЛЬТУР[-1]).write_text(
+                    json.dumps(власна[імʼя], ensure_ascii=False),
+                    encoding="utf-8")
+        return str(корінь)
+
+    def test_дві_фірми_під_одним_коренем_не_рівні_за_застосовністю(self):
+        import tempfile
+
+        токен = НД._токен_конвеєра()
+        with tempfile.TemporaryDirectory() as тека:
+            корінь = self._корінь(тека, {
+                # Паспорт САМ називає конвеєр, у параметрах якого лежить
+                # спільна конфігурація.
+                "СВОЯ": {"назва": "СВОЯ", "компас": "звіт-%s" % токен,
+                         "джерело_зрізу": "%s_база · зріз 2026" % токен},
+                # Інша кліматична зона, свого паспорта про конвеєр немає.
+                "ЧУЖА_ЗОНА": {"назва": "ЧУЖА_ЗОНА", "компас": "звіт-степ",
+                              "джерело_зрізу": "СТЕП_база · зріз 2026"},
+            })
+            своя = НД.конфігурація_культур(корінь, "СВОЯ")
+            чужа = НД.конфігурація_культур(корінь, "ЧУЖА_ЗОНА")
+        self.assertTrue(своя["applicability_verified"])
+        self.assertEqual(своя["applicability"], НД.ЗАСТОСОВНІСТЬ_ПАСПОРТ)
+        self.assertFalse(чужа["applicability_verified"])
+        self.assertEqual(чужа["applicability"],
+                         НД.ЗАСТОСОВНІСТЬ_НЕ_ДОВЕДЕНА)
+        self.assertNotEqual(своя["applicability"], чужа["applicability"])
+
+    def test_недоведена_застосовність_коридору_не_дає(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as тека:
+            корінь = self._корінь(тека, {"ЧУЖА_ЗОНА": {"назва": "ЧУЖА_ЗОНА"}})
+            конф = НД.конфігурація_культур(корінь, "ЧУЖА_ЗОНА")
+        д = дані(конфіг=конф)
+        self.assertIsNone(д.коридор_сівби(КУЛЬТУРА))
+        стан = д.застосовність_коридору()
+        self.assertFalse(стан["applicability_verified"])
+        self.assertEqual(стан["applicability"], НД.ЗАСТОСОВНІСТЬ_НЕ_ДОВЕДЕНА)
+
+    def test_без_коридору_немає_і_проспективної_гривні(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as тека:
+            корінь = self._корінь(тека, {"ЧУЖА_ЗОНА": {"назва": "ЧУЖА_ЗОНА"}})
+            конф = НД.конфігурація_культур(корінь, "ЧУЖА_ЗОНА")
+        н = напрям(сезон(конфіг=конф), "sowing")
+        self.assertFalse(н["conditional_scenarios"])
+        self.assertNotEqual(н["monetary_headline"]["primary"]["state"],
+                            ФН.ОЦІНЕНО)
+        причини = [п.get("applicability") for п in н["missing_model_reasons"]
+                   if isinstance(п, dict) and п.get("applicability")]
+        self.assertTrue(причини, "напрям не сказав, що застосовність не доведена")
+
+    def test_власна_конфігурація_господарства_застосовна(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as тека:
+            корінь = self._корінь(
+                тека, {"ЧУЖА_ЗОНА": {"назва": "ЧУЖА_ЗОНА"}},
+                власна={"ЧУЖА_ЗОНА": {
+                    "зона": "Степ · власна", "культури": self.СПІЛЬНА}})
+            конф = НД.конфігурація_культур(корінь, "ЧУЖА_ЗОНА")
+        self.assertTrue(конф["applicability_verified"])
+        self.assertEqual(конф["applicability"], НД.ЗАСТОСОВНІСТЬ_ВЛАСНА)
+        self.assertTrue(конф["config_is_farm_scoped"])
+        self.assertEqual(конф["zone"], "Степ · власна")
+
+    def test_анотація_запитом_не_є_застосовністю(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as тека:
+            корінь = self._корінь(тека, {"ЧУЖА_ЗОНА": {"назва": "ЧУЖА_ЗОНА"}})
+            конф = НД.конфігурація_культур(корінь, "ЧУЖА_ЗОНА")
+        self.assertTrue(конф["annotating_the_requested_farm_is_not_applicability"])
+        self.assertEqual(конф["requested_for_farm"], "ЧУЖА_ЗОНА")
+        self.assertFalse(конф["applicability_verified"])
 
 
 # ── M · P0-E · ВИВЕДЕНА ДОБА НЕ СТАЄ ОПЕРАЦІЄЮ ───────────────────────────
@@ -945,13 +1129,18 @@ class БазаНеПрогноз(unittest.TestCase):
             self.assertFalse(сцен["baseline_is_an_expected_yield_forecast"])
 
     def test_дельта_перевіряється_з_бази_через_api(self):
+        """ΔY відтворюється з payload — за ЗНАМЕННИКОМ ДЖЕРЕЛА."""
         сцен = напрям(сезон(), "sowing")["conditional_scenarios"][0]
         н = сцен["uncertainty"]
-        очікувано = (сцен["baseline_yield_t_ha"]
-                     * н["response_fraction_per_day"]["central"]
-                     * н["delay_days_used_for_valuation"])
+        доля = (н["response_fraction_per_day"]["central"]
+                * н["delay_days_used_for_valuation"])
+        база = сцен["baseline_yield_t_ha"]
+        очікувано = база * доля / (1.0 - доля)
         self.assertAlmostEqual(сцен["conditional_delta_y"], очікувано,
                                places=6)
+        # Консервативна зворотна проєкція МЕНША — і це видно з payload.
+        self.assertLess(н["conservative_proxy_t_ha"]["central"],
+                        сцен["conditional_delta_y"])
 
     def test_база_їде_в_заголовок(self):
         п = напрям(сезон(), "sowing")["monetary_headline"]["primary"]
@@ -965,6 +1154,217 @@ class БазаНеПрогноз(unittest.TestCase):
         self.assertTrue(ВД.специфікація()["baseline_basis"])
         self.assertFalse(
             ВД.специфікація()["baseline_is_an_expected_yield_forecast"])
+
+
+# ── P · R2-3 · БЕЗ ЗАГЛЯДАННЯ В МАЙБУТНЄ ─────────────────────────────────
+
+class БезЗагляданняВМайбутнє(unittest.TestCase):
+    """РЕГРЕСІЯ. `бобові_в_ротації` дивився в УСЮ історію поля, включно з
+    сезонами ПІСЛЯ оцінюваного. Соя, вперше посіяна у 2025-му, давала
+    сезону 2022 «сумісну з джерелом» бобову альтернативу, якої в
+    контексті рішення 2022 року не існувало.
+    """
+
+    def _дані(self, роки_сої):
+        # Попередники БЕЗ бобових: інакше горох зі стандартного стенду
+        # сам дає бобову альтернативу, і відсічка не перевіряється.
+        д = дані(попередники=["Соняшник", "Кукурудза на зерно", "Пшениця озима"])
+        рядки = [{"field": ПОЛЕ, "crop": КУЛЬТУРА, "season": СЕЗОН,
+                  "yield_c_ha": 40.0}]
+        for рік in роки_сої:
+            рядки.append({"field": ПОЛЕ, "crop": "Соя", "season": рік,
+                          "yield_c_ha": 25.0})
+        д.контекст._рядки = рядки
+        return д
+
+    def test_соя_після_цільового_сезону_не_дає_бобової_альтернативи(self):
+        д = self._дані([СЕЗОН + 2])
+        self.assertEqual(д.бобові_в_ротації(ПОЛЕ, до_сезону=СЕЗОН), [])
+
+    def test_соя_до_цільового_сезону_дає_бобову_альтернативу(self):
+        д = self._дані([СЕЗОН - 2])
+        self.assertEqual(д.бобові_в_ротації(ПОЛЕ, до_сезону=СЕЗОН), ["Соя"])
+
+    def test_соя_у_самому_цільовому_сезоні_не_рахується(self):
+        """Відсічка СУВОРА: той самий сезон не є попередником."""
+        д = self._дані([СЕЗОН])
+        self.assertEqual(д.бобові_в_ротації(ПОЛЕ, до_сезону=СЕЗОН), [])
+
+    def test_майбутня_соя_не_робить_сценарій_сумісним_із_джерелом(self):
+        """Цільовий сезон 2023, соя вперше у 2025 — не SOURCE_COMPATIBLE."""
+        д = self._дані([СЕЗОН + 2])
+        д.контекст.ознаки_сезонів[(ПОЛЕ, СЕЗОН)]["predecessors"] = [
+            КУЛЬТУРА, КУЛЬТУРА, "Соняшник"]
+        відгук = ВД.ротація_відгук(
+            КУЛЬТУРА, 3, 4.0,
+            бобові_в_ротації=д.бобові_в_ротації(ПОЛЕ, до_сезону=СЕЗОН))
+        self.assertNotEqual(відгук["response_class"], ВД.КЛАС_СУМІСНИЙ)
+        self.assertFalse(відгук["legume_contrast_applied"])
+        self.assertEqual(відгук["source"]["doi"], ВД.R1_МОНОКУЛЬТУРА["doi"])
+
+    def test_без_відсічки_була_б_інша_відповідь(self):
+        """Доказ, що відсічка справді працює, а не просто немає сої."""
+        д = self._дані([СЕЗОН + 2])
+        self.assertEqual(д.бобові_в_ротації(ПОЛЕ), ["Соя"])
+        self.assertEqual(д.бобові_в_ротації(ПОЛЕ, до_сезону=СЕЗОН), [])
+
+    def test_попередник_рахується_за_кроком_назад(self):
+        """Попередники перелічені від найсвіжішого: крок 1 — сезон перед."""
+        д = дані(попередники=["Соя", "Соняшник", "Кукурудза на зерно"])
+        self.assertEqual(д.бобові_в_ротації(ПОЛЕ, до_сезону=СЕЗОН), ["Соя"])
+
+
+# ── Q · R2-4 · СТРАТ — ЦЕ ПРИПУЩЕННЯ, НЕ ВСТАНОВЛЕНА КАТЕГОРІЯ ──────────
+
+class СтратЯкПрипущення(unittest.TestCase):
+
+    def test_належність_до_страту_не_доведена(self):
+        п = ВД.R1_БОБОВИЙ_ПІДСТАВИ
+        self.assertFalse(п["stratum_membership_verified"])
+        self.assertTrue(п["stratum_membership_why"])
+        self.assertIn("ASSUMPTION", п["central"])
+
+    def test_страт_не_названий_встановленою_категорією(self):
+        """Старе формулювання «господарство попадає в страт» прибрано."""
+        п = ВД.R1_БОБОВИЙ_ПІДСТАВИ
+        self.assertNotIn("the stratum this", п["central"])
+        self.assertNotIn("falls in", п["central"])
+
+    def test_сумісний_клас_означає_контраст_а_не_величину(self):
+        чому = ВД.КЛАС_ЧОМУ[ВД.КЛАС_СУМІСНИЙ]
+        self.assertIn("CONTRAST", чому)
+        self.assertIn("does NOT mean the magnitude is validated", чому)
+
+    def test_азотна_й_різноманітна_залежність_названі(self):
+        self.assertIn("nitrogen", ВД.R1_БОБОВИЙ_ПІДСТАВИ[
+            "stratum_membership_why"])
+        self.assertIn("diversity", ВД.R1_БОБОВИЙ_ПІДСТАВИ[
+            "stratum_membership_why"])
+
+
+# ── R · R2-5 · ЗНАМЕННИК ВІДГУКУ СІВБИ ───────────────────────────────────
+
+class ЗнаменникСівби(unittest.TestCase):
+    """РЕГРЕСІЯ. `ΔY = факт × p × d` брало відсоток від урожаю
+    ЗАПІЗНЕНОГО сезону, а джерела рахують втрату відносно врожаю
+    ОПТИМАЛЬНОГО строку. Відновлення занижувалось.
+    """
+
+    КОРИДОР = КОНФІГ["crops"][КУЛЬТУРА]
+
+    def _відгук(self, діб, база=4.0, культура=КУЛЬТУРА):
+        return ВД.сівба_відгук(культура, діб, база,
+                               дата_це_первинний_запис=True,
+                               коридор=self.КОРИДОР)
+
+    def test_десять_діб_відновлення_за_знаменником_джерела(self):
+        в = self._відгук(10)
+        self.assertTrue(в["applicable"])
+        доля = 0.010 * 10
+        self.assertAlmostEqual(в["central_delta_y_t_ha"],
+                               4.0 * доля / (1 - доля), places=6)
+
+    def test_консервативна_проєкція_менша_за_відновлення(self):
+        в = self._відгук(10)
+        self.assertLess(в["conservative_proxy_t_ha"]["central"],
+                        в["central_delta_y_t_ha"])
+        self.assertAlmostEqual(в["conservative_proxy_t_ha"]["central"],
+                               4.0 * 0.010 * 10, places=6)
+
+    def test_стара_формула_більше_не_центральна(self):
+        в = self._відгук(10)
+        self.assertNotAlmostEqual(в["central_delta_y_t_ha"], 4.0 * 0.010 * 10,
+                                  places=6)
+
+    def test_знаменник_кожного_джерела_оголошений(self):
+        for культура, запис in ВД.R2_КУЛЬТУРИ.items():
+            self.assertTrue(запис["source"].get("relative_to"),
+                            "джерело для %s не каже знаменника" % культура)
+        в = self._відгук(10)
+        self.assertTrue(в["source_relative_to"])
+        self.assertFalse(в["denominator"][
+            "proxy_is_the_recovered_experimental_loss"])
+
+    def test_абсолютний_нахил_ріпаку_записаний(self):
+        к = ВД.R2_РІПАК["reported_quantities"]
+        self.assertEqual(к["absolute_site_slope_kg_ha_per_day"], 68.9)
+        self.assertEqual(к["loss_per_day_of_delay"], 0.015)
+
+    def test_інверсія_поза_межею_числа_не_дає(self):
+        """p*d >= межі — оптимум розходиться, числа немає."""
+        межа = ВД.R2_МЕЖА_ІНВЕРСІЇ
+        частка = ВД.R2_КУЛЬТУРИ["Ріпак озимий"]["fractions"]["central"]
+        діб = межа / частка + 5
+        в = ВД.сівба_відгук("Ріпак озимий", діб, 4.0,
+                            дата_це_первинний_запис=True,
+                            коридор=self.КОРИДОР)
+        if в["applicable"]:
+            # Обрізання затримки могло втримати долю в межах — тоді
+            # перевіряємо саму межу напряму.
+            self.assertLess(
+                частка * в["delay_days_used_for_valuation"], межа)
+        else:
+            self.assertEqual(в["blocked_reason"], ВД.ІНВЕРСІЯ_ПОЗА_МЕЖЕЮ)
+            self.assertTrue(в["conservative_proxy_t_ha"])
+
+    def test_межа_інверсії_оголошена_як_межа_а_не_біологія(self):
+        з = ВД.R2_ЗНАМЕННИК
+        self.assertEqual(з["inversion_limit_p_times_d"], ВД.R2_МЕЖА_ІНВЕРСІЇ)
+        self.assertTrue(з["inversion_limit_why"])
+
+
+# ── S · ПОШУКОВА ПРОБА НЕ СТАЄ ЗЕЛЕНИМ ЗАГОЛОВКОМ ───────────────────────
+
+class ПошуковаПробаНеЗеленийЗаголовок(unittest.TestCase):
+    """Owner дозволив умовні орієнтири в грн/га. Умова — щоб більша
+    пошукова сума не витісняла сумісний із джерелом сценарій і щоб
+    пошуковий заголовок не читався як підтверджений.
+    """
+
+    def _напрям(self, *класи_й_суми):
+        сцен = []
+        for клас, грн in класи_й_суми:
+            сцен.append({"action_id": "action.x", "response_class": клас,
+                         "conditional_delta_y": 0.5,
+                         "preplanning_gross_uah_per_ha": грн,
+                         "baseline_yield_t_ha": 4.0,
+                         "uncertainty": {"interval_t_ha": {"low": 0.1,
+                                                           "central": 0.5,
+                                                           "high": 0.9}}})
+        return {"direction_key": "rotation", "crop": КУЛЬТУРА,
+                "season": СЕЗОН, "assessment_direction": "LIMITING",
+                "conditional_scenarios": сцен, "effect_estimates": [],
+                "strict_historical_attributions": [],
+                "missing_model_reasons": []}
+
+    def test_більша_пошукова_сума_не_витісняє_сумісну(self):
+        п = ФН.заголовок(self._напрям(
+            ("CROSS_CROP_OR_POOLED_EXPLORATORY", "9000.00"),
+            ("SOURCE_COMPATIBLE", "1000.00")))["primary"]
+        self.assertEqual(п["response_class"], "SOURCE_COMPATIBLE")
+        self.assertEqual(п["uah_per_ha"], "1000.00")
+        self.assertFalse(п["headline_is_exploratory_only"])
+
+    def test_пошуковий_заголовок_позначений_пошуковим(self):
+        п = ФН.заголовок(self._напрям(
+            ("CROSS_CROP_OR_POOLED_EXPLORATORY", "9000.00")))["primary"]
+        self.assertTrue(п["headline_is_exploratory_only"])
+        self.assertFalse(п["is_equivalent_to_a_source_compatible_estimate"])
+        self.assertTrue(п["uncertainty_is_high"])
+        self.assertFalse(п["is_execution_ready"])
+
+    def test_заголовок_несе_діапазон_а_не_лише_центр(self):
+        п = ФН.заголовок(self._напрям(
+            ("CROSS_REGION_TRANSFER", "5000.00")))["primary"]
+        self.assertEqual(sorted(п["sensitivity_range_t_ha"]),
+                         ["central", "high", "low"])
+        self.assertFalse(
+            п["sensitivity_is_a_statistical_prediction_interval"])
+
+    def test_правило_вибору_оголошене(self):
+        п = ФН.заголовок(self._напрям(
+            ("SOURCE_COMPATIBLE", "100.00")))["primary"]
+        self.assertIn("response class first", п["headline_selected_by"])
 
 
 if __name__ == "__main__":
