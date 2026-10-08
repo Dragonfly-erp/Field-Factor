@@ -22,6 +22,14 @@ for (const required of [
   'Не розраховано — відсутня підтримана модель відгуку дії / ціна / застосовність.',
   'FIELD_NOT_IN_COHORT',
   'const responseSupported=false',
+  'observationFactsMarkup',
+  'actionDisplayNames',
+  'synchronizeFromApiSeason',
+  'synchronizeFromFactorSeason',
+  'signedApiNumber',
+  "state.screen03.fieldId===fieldId && state.screen03.status==='loading'",
+  'rings=[45,90,135,180]',
+  'data-f03-action',
 ]) {
   assert.ok(screen.includes(required), `missing Screen 03 API integration guard: ${required}`);
 }
