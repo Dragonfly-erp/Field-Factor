@@ -45,6 +45,22 @@ from app.core.напрями import кількісно as КВ  # noqa: E402
 ПІДПИСИ_СІРКИ = ("Сірка, мг/кг", "Сірка", "S")
 
 
+def _знайти(тека):
+    """Робочі зошити протоколу в одній теці · без рекурсії по всьому диску."""
+    знайдені = []
+    try:
+        імена = os.listdir(тека)
+    except OSError:
+        return знайдені
+    for імʼя in імена:
+        if not імʼя.lower().endswith(".xlsx"):
+            continue
+        if ("протокол" in імʼя.lower()
+                or any(н in імʼя for н in НОМЕРИ_ПРОТОКОЛІВ)):
+            знайдені.append(os.path.join(тека, імʼя))
+    return знайдені
+
+
 def _json(шлях):
     if not os.path.exists(шлях):
         return None
@@ -52,15 +68,32 @@ def _json(шлях):
         return json.load(ф)
 
 
+# Де конвеєр СПРАВДІ шукає протокол. Крок нормалізації ґрунту читає його не
+# з картотеки, а з теки завантажень оператора, тому пошук лише в `робота/`
+# давав неправдиву відповідь «протоколу немає».
+ТЕКИ_ПРОТОКОЛУ = ("FIELDFACTOR_PROTOCOL_DIR", "USERPROFILE", "HOME")
+
+
+def _теки_пошуку(корінь):
+    теки = [str(корінь)]
+    пряма = os.environ.get("FIELDFACTOR_PROTOCOL_DIR")
+    if пряма:
+        теки.append(пряма)
+    домівка = os.environ.get("USERPROFILE") or os.environ.get("HOME")
+    if домівка:
+        теки.append(os.path.join(домівка, "Downloads"))
+    return [т for т in теки if т and os.path.isdir(т)]
+
+
 def крок_1_оригінал(корінь):
-    """Оригінальний протокол: чи він тут і що каже рядок методів."""
+    """Оригінальний протокол: чи він є і що каже рядок методів."""
     знайдені = []
-    for корінь_пошуку, _, файли in os.walk(корінь):
-        for імʼя in файли:
-            if імʼя.lower().endswith(".xlsx") and (
-                    "протокол" in імʼя.lower()
-                    or any(н in імʼя for н in НОМЕРИ_ПРОТОКОЛІВ)):
-                знайдені.append(os.path.join(корінь_пошуку, імʼя))
+    for тека in _теки_пошуку(корінь):
+        знайдені.extend(_знайти(тека))
+    знайдені = sorted(set(знайдені))
+    if False:
+        for корінь_пошуку, _, файли in os.walk(корінь):
+            pass
     # У звіт ідуть лише БАЗОВІ імена: приватний шлях нікуди не їде.
     крок = {
         "step": "1_ORIGINAL_PROTOCOL_COLUMN_AND_METHOD",
@@ -209,10 +242,13 @@ def крок_5_сумісність():
     }
 
 
-def крок_6_сценарій(врожай_ц_га=30.0, культура="Горох", сірка=4.7561):
+def крок_6_сценарій(врожай_ц_га=30.0, культура="Горох", сірка=4.7561,
+                    методи=None):
     """Що екран 03 робить зі сіркою після воріт сумісності."""
-    res = КВ.живлення_кількісно({"S": сірка, "ЄКО": 15.0}, {}, культура,
-                                врожай_ц_га, елементи=("S",), сезон=2026)
+    ознаки = {"S": сірка, "ЄКО": 15.0}
+    ознаки.update(методи or {})
+    res = КВ.живлення_кількісно(ознаки, {}, культура, врожай_ц_га,
+                                елементи=("S",), сезон=2026)
     рядок = res["indicators"][0]
     сцен = (res["scenarios"] or [None])[0]
     return {
@@ -236,7 +272,12 @@ def крок_6_сценарій(врожай_ц_га=30.0, культура="Г�
 def родовід(корінь, farm):
     кроки = [крок_1_оригінал(корінь), крок_2_носій_csv(корінь, farm),
              крок_3_нормалізований(корінь), крок_4_чужий_метод(),
-             крок_5_сумісність(), крок_6_сценарій()]
+             крок_5_сумісність()]
+    # Метод для сценарію беремо з НОСІЯ, якщо він там є.
+    приклад = (кроки[2].get("example") or {})
+    методи = {к: в for к, в in приклад.items()
+              if к.endswith("_method") and в}
+    кроки.append(крок_6_сценарій(методи=методи))
     джерело_є = кроки[0]["present"]
     носій_несе = кроки[2].get("sulfur_method_key_present")
     return {
@@ -263,12 +304,26 @@ def родовід(корінь, farm):
         "what_is_needed": ("one call to intake_soil.методи_для_носія() plus "
                            "злити_методи() inside that private pipeline step, "
                            "with the original workbook present"),
-        "verdict": ("SULFUR_METHOD_NOT_ESTABLISHED_FOR_THIS_FARM"
-                    if not джерело_є and not носій_несе
-                    else "SULFUR_METHOD_AVAILABLE"),
-        "consequence": ("the measurement is preserved and the response stays "
-                        "an explicitly conditional research hypothesis; no "
-                        "proven compatibility is claimed"),
+        "verdict": ("SULFUR_METHOD_IN_SOURCE_NOT_YET_IN_CARRIER"
+                    if джерело_є and not носій_несе else
+                    "SULFUR_METHOD_AVAILABLE" if носій_несе else
+                    "SULFUR_METHOD_NOT_ESTABLISHED_FOR_THIS_FARM"),
+        "consequence": (
+            "the protocol states the extraction and the connection is "
+            "implemented and verified, but the carrier of the accepted data "
+            "snapshot does not yet carry it: adopting it regenerates the "
+            "soil carrier and therefore shifts the data-snapshot "
+            "fingerprint, which invalidates the stored comparator profiles "
+            "the reference and P2 chain are keyed to"
+            if джерело_є and not носій_несе else
+            "the measured value is preserved and the response is "
+            "method-compatible" if носій_несе else
+            "the measurement is preserved and the response stays an "
+            "explicitly conditional research hypothesis"),
+        "adoption_requires": (
+            ["re-run the reference/comparator pipeline for the new data "
+             "snapshot", "re-validate PR #47 artifacts against it"]
+            if джерело_є and not носій_несе else []),
         "other_nutrients_unaffected": True,
         "another_farm_method_copied": False,
     }
@@ -301,6 +356,8 @@ def main(argv=None):
                     значення = json.dumps(значення, ensure_ascii=False)
                 print("   %-34s %s" % (ключ, str(значення)[:150]))
     print("── ВИРОК: %s" % звіт["verdict"])
+    if звіт.get("adoption_requires"):
+        print("   щоб ухвалити:", "; ".join(звіт["adoption_requires"]))
     print("   метод у джерелі: %s · у носії: %s"
           % (звіт["method_present_in_source"], звіт["method_present_in_carrier"]))
     print("   чужий метод скопійовано:", звіт["another_farm_method_copied"])

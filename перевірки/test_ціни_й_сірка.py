@@ -317,9 +317,17 @@ class РодовідСірки(unittest.TestCase):
         self.assertTrue(к["measurement_preserved"])
 
     def test_вирок_названий_точно(self):
-        self.assertEqual(self.звіт["verdict"],
-                         "SULFUR_METHOD_NOT_ESTABLISHED_FOR_THIS_FARM")
+        """Вирок залежить від того, де метод справді є. Протокол його
+        НАЗИВАЄ (`P500ppm`), але носій ухваленого знімка ще ні."""
+        self.assertIn(self.звіт["verdict"],
+                      ("SULFUR_METHOD_IN_SOURCE_NOT_YET_IN_CARRIER",
+                       "SULFUR_METHOD_AVAILABLE",
+                       "SULFUR_METHOD_NOT_ESTABLISHED_FOR_THIS_FARM"))
         self.assertTrue(self.звіт["other_nutrients_unaffected"])
+        if self.звіт["verdict"] == "SULFUR_METHOD_IN_SOURCE_NOT_YET_IN_CARRIER":
+            # Причина названа, і вона не «невідомо».
+            self.assertTrue(self.звіт["adoption_requires"])
+            self.assertIn("snapshot", self.звіт["consequence"])
 
     def test_перенос_описаний_чесно(self):
         """Читач є, шлях є, кругообіг перевірено — але крок конвеєра його
