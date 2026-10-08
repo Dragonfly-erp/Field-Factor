@@ -11,9 +11,12 @@
       "field_seasons": 120,
       "field_seasons_with_quantities": 120,
       "quantities_examined": 720,
-      "quantities_computed": 442,
+      "numeric_values_computed": 442,
+      "legitimate_zeros": 0,
+      "recorded_text_or_date_facts": 0,
+      "transferred_model_values": 0,
       "quantities_blocked": 120,
-      "computed_over_examined": "442/720",
+      "numeric_over_examined": "442/720",
       "by_status": {
         "BLOCKED_WITH_REASON": 120,
         "COMPUTED": 442,
@@ -36,9 +39,12 @@
       "field_seasons": 120,
       "field_seasons_with_quantities": 120,
       "quantities_examined": 600,
-      "quantities_computed": 239,
+      "numeric_values_computed": 115,
+      "legitimate_zeros": 0,
+      "recorded_text_or_date_facts": 124,
+      "transferred_model_values": 0,
       "quantities_blocked": 360,
-      "computed_over_examined": "239/600",
+      "numeric_over_examined": "115/600",
       "by_status": {
         "BLOCKED_WITH_REASON": 360,
         "COMPUTED": 239,
@@ -60,18 +66,28 @@
     "nutrition": {
       "direction_key": "nutrition",
       "field_seasons": 120,
-      "field_seasons_with_quantities": 118,
-      "quantities_examined": 235,
-      "quantities_computed": 235,
-      "quantities_blocked": 0,
-      "computed_over_examined": "235/235",
+      "field_seasons_with_quantities": 120,
+      "quantities_examined": 1920,
+      "numeric_values_computed": 1800,
+      "legitimate_zeros": 240,
+      "recorded_text_or_date_facts": 0,
+      "transferred_model_values": 480,
+      "quantities_blocked": 120,
+      "numeric_over_examined": "1800/1920",
       "by_status": {
-        "MODELLED_TRANSFERRED": 235
+        "BLOCKED_WITH_REASON": 120,
+        "COMPUTED": 960,
+        "COMPUTED_ZERO": 240,
+        "DIAGNOSTIC_ONLY": 120,
+        "MODELLED_TRANSFERRED": 480
       },
       "by_evidence_level": {
-        "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO": 235
+        "A_ESTABLISHED_FIELD_FACT": 360,
+        "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO": 1560
       },
-      "obstructions": {},
+      "obstructions": {
+        "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN": 120
+      },
       "conditional_scenarios": 235,
       "conditional_scenarios_valued": 0,
       "strict_attributions": 0,
@@ -82,9 +98,12 @@
       "field_seasons": 120,
       "field_seasons_with_quantities": 120,
       "quantities_examined": 840,
-      "quantities_computed": 772,
+      "numeric_values_computed": 772,
+      "legitimate_zeros": 22,
+      "recorded_text_or_date_facts": 0,
+      "transferred_model_values": 0,
       "quantities_blocked": 0,
-      "computed_over_examined": "772/840",
+      "numeric_over_examined": "772/840",
       "by_status": {
         "COMPUTED": 750,
         "COMPUTED_ZERO": 22,
@@ -104,9 +123,12 @@
       "field_seasons": 120,
       "field_seasons_with_quantities": 118,
       "quantities_examined": 708,
-      "quantities_computed": 471,
+      "numeric_values_computed": 471,
+      "legitimate_zeros": 57,
+      "recorded_text_or_date_facts": 0,
+      "transferred_model_values": 117,
       "quantities_blocked": 236,
-      "computed_over_examined": "471/708",
+      "numeric_over_examined": "471/708",
       "by_status": {
         "BLOCKED_WITH_REASON": 236,
         "COMPUTED": 297,
@@ -132,9 +154,12 @@
       "field_seasons": 120,
       "field_seasons_with_quantities": 120,
       "quantities_examined": 960,
-      "quantities_computed": 720,
+      "numeric_values_computed": 720,
+      "legitimate_zeros": 24,
+      "recorded_text_or_date_facts": 0,
+      "transferred_model_values": 0,
       "quantities_blocked": 240,
-      "computed_over_examined": "720/960",
+      "numeric_over_examined": "720/960",
       "by_status": {
         "BLOCKED_WITH_REASON": 240,
         "COMPUTED": 696,
@@ -156,16 +181,23 @@
     "liming": {
       "direction_key": "liming",
       "field_seasons": 120,
-      "field_seasons_with_quantities": 67,
-      "quantities_examined": 67,
-      "quantities_computed": 67,
+      "field_seasons_with_quantities": 120,
+      "quantities_examined": 600,
+      "numeric_values_computed": 600,
+      "legitimate_zeros": 77,
+      "recorded_text_or_date_facts": 0,
+      "transferred_model_values": 120,
       "quantities_blocked": 0,
-      "computed_over_examined": "67/67",
+      "numeric_over_examined": "600/600",
       "by_status": {
-        "MODELLED_TRANSFERRED": 67
+        "COMPUTED": 295,
+        "COMPUTED_ZERO": 77,
+        "DIAGNOSTIC_ONLY": 108,
+        "MODELLED_TRANSFERRED": 120
       },
       "by_evidence_level": {
-        "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO": 67
+        "A_ESTABLISHED_FIELD_FACT": 120,
+        "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO": 480
       },
       "obstructions": {},
       "conditional_scenarios": 67,
@@ -178,9 +210,12 @@
       "field_seasons": 120,
       "field_seasons_with_quantities": 120,
       "quantities_examined": 840,
-      "quantities_computed": 441,
+      "numeric_values_computed": 441,
+      "legitimate_zeros": 47,
+      "recorded_text_or_date_facts": 0,
+      "transferred_model_values": 0,
       "quantities_blocked": 239,
-      "computed_over_examined": "441/840",
+      "numeric_over_examined": "441/840",
       "by_status": {
         "BLOCKED_WITH_REASON": 239,
         "COMPUTED": 355,
@@ -207,9 +242,12 @@
       "field_seasons": 120,
       "field_seasons_with_quantities": 106,
       "quantities_examined": 636,
-      "quantities_computed": 530,
+      "numeric_values_computed": 530,
+      "legitimate_zeros": 117,
+      "recorded_text_or_date_facts": 0,
+      "transferred_model_values": 0,
       "quantities_blocked": 106,
-      "computed_over_examined": "530/636",
+      "numeric_over_examined": "530/636",
       "by_status": {
         "BLOCKED_WITH_REASON": 106,
         "COMPUTED": 413,
@@ -228,10 +266,15 @@
       "diagnostic_effects": 0
     }
   },
-  "quantities_examined": 5606,
-  "quantities_computed": 3917,
-  "quantities_blocked": 1301,
+  "quantities_examined": 7824,
+  "numeric_values_computed": 5891,
+  "legitimate_zeros": 584,
+  "recorded_text_or_date_facts": 124,
+  "transferred_model_values": 717,
+  "quantities_blocked": 1421,
+  "recorded_facts_are_not_counted_as_numeric_coverage": true,
   "obstructions": {
+    "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN": 120,
     "MISSING_ACTION_RESPONSE_MODEL": 466,
     "MISSING_PRIMARY_MEASUREMENT": 238,
     "MISSING_SOURCE_COMPATIBLE_METHOD": 478,
@@ -243,7 +286,7 @@
   "diagnostic_effects": 228,
   "historical_valuation_states": {
     "OUTPERFORMANCE_IS_NOT_VALUED_AS_LOSS": 29,
-    "PRICE_PROVENANCE_INCOMPLETE": 14,
+    "PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED": 14,
     "REFERENCE_NOT_MONEY_ELIGIBLE": 77
   }
 }
