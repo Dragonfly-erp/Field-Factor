@@ -3,13 +3,17 @@
    окремий /api/звіт-профіль; старі екрани не перераховуються. */
 window.Фактор03 = (() => {
   const params = new URLSearchParams(location.search);
+  const fieldListStorageKey = 'fieldfactor-screen03-fields-collapsed';
+  let fieldListInitiallyCollapsed = false;
+  try { fieldListInitiallyCollapsed = sessionStorage.getItem(fieldListStorageKey) === '1'; }
+  catch (_) { /* Private browsing or disabled storage must not break field navigation. */ }
   const state = {
     // Без параметра URL поле обирається з поточного зрізу в render().
     // Жоден конкретний код поля не має бути зашитий у фронтенд.
     field: params.get('поле') || null, tab: 'nature', factorTab: 'weather', factorSeason: null,
     type: 'all', query: '', soil: false, operations: false,
     reading: false, handoff: false, reserveProfileHeight: 0,
-    decisionGroup: 'nutrition', decisionChild: null, decisionAction: null, fieldListCollapsed: false,
+    decisionGroup: 'nutrition', decisionChild: null, decisionAction: null, fieldListCollapsed: fieldListInitiallyCollapsed,
     screen03: {fieldId: null, status: 'idle', payload: null, reason: '', requestId: 0}, screen03Season: null,
     seasonAlignment: 'unresolved',
     bound: false,
@@ -111,6 +115,14 @@ window.Фактор03 = (() => {
       <tbody>${all.map(rowMarkup).join('') || '<tr><td colspan="5">Поля за таким відбором немає</td></tr>'}</tbody></table></div>
       <div class="е03-table-foot"><span>Показано ${all.length} із ${allFields().length} полів продукту · ${history.length} з історією · ${pilot.length} поглиблених</span><span>Сигнали ≠ доведені причини. Вибір поля не змінює позицію екрана.</span></div>`;
   }
+  // The toggle stays in the field header even when the whole field-list rail is hidden.
+  // A button inside the hidden rail alone cannot restore it.
+  function fieldListToggleMarkup(placement) {
+    const expanded = !state.fieldListCollapsed;
+    const label = expanded ? 'Сховати поля' : 'Показати поля';
+    const css = placement === 'field' ? 'е03-field-list-toggle' : 'е03-quiet';
+    return `<button type="button" class="${css}" data-f03-list-toggle="1" aria-controls="е03-field-list" aria-expanded="${expanded}" title="${label}">${expanded?'◀ ':'☰ '}${label}</button>`;
+  }
   function matrix() {
     const fields=allFields();
     const history=historyFields();
@@ -118,7 +130,7 @@ window.Фактор03 = (() => {
     const gate=source?.вхід_03 || {};
     const soilCount=fields.filter(f=>coverage(f).ґрунт).length;
     const operationCount=fields.filter(f=>coverage(f).операційні_блоки_всі_сезони).length;
-    return `<section class="е03-panel е03-matrix-panel ${state.fieldListCollapsed?'is-collapsed':''}"><div class="е03-panel-head"><div><h2>Що може обмежувати поля</h2><p>Тип поля — відправна точка. Сигнал — привід перевірити конкретне обмеження.</p></div><div class="е03-panel-actions"><button class="е03-quiet" data-f03-list-toggle="1" aria-expanded="${!state.fieldListCollapsed}">${state.fieldListCollapsed?'Показати список полів':'Згорнути список полів'}</button><button class="е03-quiet" data-f03-reading="1" aria-expanded="${state.reading}">Як читати</button></div></div>
+    return `<section id="е03-field-list" class="е03-panel е03-matrix-panel ${state.fieldListCollapsed?'is-collapsed':''}"><div class="е03-panel-head"><div><h2>Що може обмежувати поля</h2><p>Тип поля — відправна точка. Сигнал — привід перевірити конкретне обмеження.</p></div><div class="е03-panel-actions">${fieldListToggleMarkup('list')}<button class="е03-quiet" data-f03-reading="1" aria-expanded="${state.reading}">Як читати</button></div></div>
       <div class="е03-list-content"><div class="е03-tools"><div class="е03-filters"><select data-f03-type aria-label="Тип полів"><option value="all">Усі типи полів</option>${Object.entries(types).map(([k,v])=>`<option value="${k}" ${state.type===k?'selected':''}>${esc(v)}</option>`).join('')}</select><input data-f03-query aria-label="Знайти поле" placeholder="Номер або масив" value="${esc(state.query)}"></div><span>${fields.length} ${fieldWord(fields.length)} у продукті · ${history.length} з історією · ${pilot.length} поглиблених</span></div>
       <div class="е03-data-filters" role="group" aria-label="Уточнити дані в усіх полях"><span>Уточнити вибір:</span><button data-f03-soil="1" aria-pressed="${state.soil}">Лабораторний ґрунт <b>${soilCount}</b></button><button data-f03-operations="1" aria-pressed="${state.operations}">Основні блоки щосезону <b>${operationCount}</b></button><small>Усі поля лишаються видимими. Поглиблений профіль потребує історії врожайності + ґрунту + часткової операційної історії; увімкнені обидва фільтри працюють як АБО.</small></div>
       <div id="е03-rows">${rows()}</div>
@@ -993,7 +1005,7 @@ window.Фактор03 = (() => {
     const handoff=state.tab==='money'&&state.handoff?`<div class="е03-handoff"><b>Місток до наступного екрана</b><p>Для вибраного поля уточнити конкретний захід, зону його застосування, повні витрати й локальний відгук. Лише тоді порівняти чистий ефект із варіантом адаптації або зменшення інтенсивності. Екран 05 ще не реалізовано.</p></div>`:'';
     const nextLabel=state.tab==='nature'?'До результату й практики →':state.tab==='practice'?'До факторів →':state.tab==='factors'?'До грошей і рішень →':'Що потрібно для 05 →';
     const bottom=`<div class="е03-bottom"><p>Поле → доступні шари → фактори й межі висновку → рішення. Планування та зонування ще не починаємо.</p><button class="е03-primary" data-f03-next="1">${nextLabel}</button></div>`;
-    return `<section class="е03-panel е03-dossier" id="е03-dossier" ${state.tab==='nature'&&state.reserveProfileHeight?`style="min-height:${Math.ceil(state.reserveProfileHeight)}px"`:''}><div class="е03-field-head"><div class="е03-field-icon">⌗</div><div><h2>Поле ${esc(f.н)}</h2><div class="е03-field-sub">${num(f.га,1)} га · ${esc(f.масив||'')} ${tag(typeLabel(f.тип),f.тип==='СВ'||f.тип==='ВН'?'high':'')}</div></div><div class="е03-field-nav" aria-label="Швидке порівняння полів"><button data-f03-step="-1" ${position<=0?'disabled':''} aria-label="Попереднє поле">←</button><span>${position<0?'—':`${position+1} / ${visible.length}`}</span><button data-f03-step="1" ${position<0||position===visible.length-1?'disabled':''} aria-label="Наступне поле">→</button></div><div class="е03-evidence"><strong>${evidence}</strong><span>${deep?'Модель і правила позначені окремо':'Глибина визначається наявними шарами'}</span></div></div>${tabs}<div class="е03-tab-body" role="tabpanel">${body}${handoff}</div>${bottom}</section>`;
+    return `<section class="е03-panel е03-dossier" id="е03-dossier" ${state.tab==='nature'&&state.reserveProfileHeight?`style="min-height:${Math.ceil(state.reserveProfileHeight)}px"`:''}><div class="е03-field-head"><div class="е03-field-icon">⌗</div><div><h2>Поле ${esc(f.н)}</h2><div class="е03-field-sub">${num(f.га,1)} га · ${esc(f.масив||'')} ${tag(typeLabel(f.тип),f.тип==='СВ'||f.тип==='ВН'?'high':'')}</div></div>${fieldListToggleMarkup('field')}<div class="е03-field-nav" aria-label="Швидке порівняння полів"><button data-f03-step="-1" ${position<=0?'disabled':''} aria-label="Попереднє поле">←</button><span>${position<0?'—':`${position+1} / ${visible.length}`}</span><button data-f03-step="1" ${position<0||position===visible.length-1?'disabled':''} aria-label="Наступне поле">→</button></div><div class="е03-evidence"><strong>${evidence}</strong><span>${deep?'Модель і правила позначені окремо':'Глибина визначається наявними шарами'}</span></div></div>${tabs}<div class="е03-tab-body" role="tabpanel">${body}${handoff}</div>${bottom}</section>`;
   }
   function passportMarkup(passport) {
     if (!passport || !Array.isArray(passport["\u043e\u0445\u043e\u043f\u043b\u0435\u043d\u043d\u044f"])) return '';
@@ -1135,7 +1147,12 @@ window.Фактор03 = (() => {
       else if(b.dataset.f03Soil){state.soil=!state.soil;b.setAttribute('aria-pressed',String(state.soil));refreshRows(true);keepSelectionInFilter();}
       else if(b.dataset.f03Operations){state.operations=!state.operations;b.setAttribute('aria-pressed',String(state.operations));refreshRows(true);keepSelectionInFilter();}
       else if(b.dataset.f03Reading){state.reading=!state.reading;repaint();}
-      else if(b.dataset.f03ListToggle){state.fieldListCollapsed=!state.fieldListCollapsed;repaint();}
+      else if(b.dataset.f03ListToggle){
+        state.fieldListCollapsed = !state.fieldListCollapsed;
+        try { sessionStorage.setItem(fieldListStorageKey, state.fieldListCollapsed ? '1' : '0'); }
+        catch (_) { /* Toggle remains usable when storage is unavailable. */ }
+        repaint();
+      }
       else if(b.dataset.f03Next){
         if(state.tab==='nature')state.tab='practice';
         else if(state.tab==='practice')state.tab='factors';
