@@ -1,7 +1,262 @@
 {
-  "schema": "fieldfactor.cause-p2-controls/v1.0",
+  "schema": "fieldfactor.cause-p2-controls/v1.1",
   "cases": {
-    "A_target_and_peers_similarly_stressed": {
+    "A_qualifying_pool_larger_than_the_frontier": {
+      "expectation": "the comparator uses ONLY the top-3 yield peers that define top3_center; lower-yield peers in the qualifying pool cannot move peer_water_fraction",
+      "case": {
+        "masked_field": "поле бази №88",
+        "crop": "Соя",
+        "season": 2025,
+        "physical_shortfall_t_ha": 0.4,
+        "reference_t_ha": 3.7,
+        "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+        "water": {
+          "raw_absolute_effect_t_ha": 1.3429,
+          "reference_peer_effect_t_ha": 1.258,
+          "differential_effect_t_ha": 0.084915,
+          "raw_attribution_t_ha": 0.084915,
+          "booked_physical_loss_t_ha": 0.0,
+          "attribution_state": "DIAGNOSTIC_NOT_ATTRIBUTED",
+          "attribution_reason": "REFERENCE_NOT_MONEY_READY",
+          "overlap_state": "RESOLVED_NON_OVERLAPPING",
+          "cap_factor": null,
+          "capped_by_envelope": false,
+          "target_water_fraction": 0.36295000000000005,
+          "peer_water_fraction": 0.34,
+          "comparator_state": "QUALIFIED",
+          "peer_fields_in_reference_support": null,
+          "peer_fields_with_usable_water_evidence": null,
+          "peer_water_evidence_coverage": null
+        },
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.4,
+        "identity_holds": true,
+        "membership_replay_consistent": true
+      },
+      "rule_comparison": {
+        "qualifying_peer_pool": [
+          {
+            "masked_field": "поле бази №73",
+            "yield_c_ha": 38.2,
+            "is_reference_frontier_member": true,
+            "water_effect_fraction": 0.3638,
+            "critical_phase_eta_etc": 0.572,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №122",
+            "yield_c_ha": 37.0,
+            "is_reference_frontier_member": true,
+            "water_effect_fraction": 0.30345,
+            "critical_phase_eta_etc": 0.643,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №48",
+            "yield_c_ha": 36.3,
+            "is_reference_frontier_member": true,
+            "water_effect_fraction": 0.34,
+            "critical_phase_eta_etc": 0.6,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №4",
+            "yield_c_ha": 36.1,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.28304999999999997,
+            "critical_phase_eta_etc": 0.667,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №131",
+            "yield_c_ha": 35.8,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.30345,
+            "critical_phase_eta_etc": 0.643,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №93",
+            "yield_c_ha": 35.7,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.30345,
+            "critical_phase_eta_etc": 0.643,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №1",
+            "yield_c_ha": 35.2,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.27454999999999996,
+            "critical_phase_eta_etc": 0.677,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №129",
+            "yield_c_ha": 34.4,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.34255,
+            "critical_phase_eta_etc": 0.597,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №78",
+            "yield_c_ha": 34.3,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.3638,
+            "critical_phase_eta_etc": 0.572,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №108",
+            "yield_c_ha": 34.2,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.3638,
+            "critical_phase_eta_etc": 0.572,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №111",
+            "yield_c_ha": 34.0,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.3638,
+            "critical_phase_eta_etc": 0.572,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №27",
+            "yield_c_ha": 33.3,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.3638,
+            "critical_phase_eta_etc": 0.572,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №76",
+            "yield_c_ha": 33.3,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.22525,
+            "critical_phase_eta_etc": 0.735,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №91",
+            "yield_c_ha": 33.0,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.3332,
+            "critical_phase_eta_etc": 0.608,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №89",
+            "yield_c_ha": 32.9,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.3009,
+            "critical_phase_eta_etc": 0.646,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №10",
+            "yield_c_ha": 32.4,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.30345,
+            "critical_phase_eta_etc": 0.643,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №77",
+            "yield_c_ha": 32.3,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.3638,
+            "critical_phase_eta_etc": 0.572,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №96",
+            "yield_c_ha": 32.2,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.30345,
+            "critical_phase_eta_etc": 0.643,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №3",
+            "yield_c_ha": 31.8,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.27879999999999994,
+            "critical_phase_eta_etc": 0.672,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №87",
+            "yield_c_ha": 31.4,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.3383,
+            "critical_phase_eta_etc": 0.602,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №7",
+            "yield_c_ha": 28.5,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.27879999999999994,
+            "critical_phase_eta_etc": 0.672,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №9",
+            "yield_c_ha": 28.0,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.289,
+            "critical_phase_eta_etc": 0.66,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №74",
+            "yield_c_ha": 23.9,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.14195000000000002,
+            "critical_phase_eta_etc": 0.833,
+            "unusable_reason": null
+          }
+        ],
+        "qualifying_peer_pool_count": 23,
+        "reference_frontier_members": [
+          {
+            "masked_field": "поле бази №73",
+            "yield_c_ha": 38.2,
+            "is_reference_frontier_member": true,
+            "water_effect_fraction": 0.3638,
+            "critical_phase_eta_etc": 0.572,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №122",
+            "yield_c_ha": 37.0,
+            "is_reference_frontier_member": true,
+            "water_effect_fraction": 0.30345,
+            "critical_phase_eta_etc": 0.643,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №48",
+            "yield_c_ha": 36.3,
+            "is_reference_frontier_member": true,
+            "water_effect_fraction": 0.34,
+            "critical_phase_eta_etc": 0.6,
+            "unusable_reason": null
+          }
+        ],
+        "reference_frontier_member_count": 3,
+        "superseded_rule_all_peer_median_fraction": 0.30345,
+        "superseded_rule_is_used_anywhere_in_the_product": false,
+        "current_rule_frontier_median_fraction": 0.34,
+        "difference_fraction": 0.03655,
+        "rule_note": "the superseded median spans the whole qualifying pool, which is not the population top3_center stands on"
+      },
+      "cohort_rows_with_a_pool_larger_than_three": 13
+    },
+    "A2_target_and_frontier_similarly_stressed": {
       "expectation": "absolute FAO water loss may be large, but the differential attribution is zero",
       "case": {
         "masked_field": "поле бази №88",
@@ -12,7 +267,7 @@
         "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
         "water": {
           "raw_absolute_effect_t_ha": 4.617,
-          "reference_peer_effect_t_ha": 4.991062,
+          "reference_peer_effect_t_ha": 5.162063,
           "differential_effect_t_ha": 0.0,
           "raw_attribution_t_ha": 0.0,
           "booked_physical_loss_t_ha": 0.0,
@@ -22,20 +277,97 @@
           "cap_factor": null,
           "capped_by_envelope": false,
           "target_water_fraction": 0.54,
-          "peer_water_fraction": 0.58375,
+          "peer_water_fraction": 0.60375,
           "comparator_state": "QUALIFIED",
-          "peer_fields_in_reference_support": 5,
-          "peer_fields_with_usable_water_evidence": 5,
-          "peer_water_evidence_coverage": 1.0
+          "peer_fields_in_reference_support": null,
+          "peer_fields_with_usable_water_evidence": null,
+          "peer_water_evidence_coverage": null
         },
         "attributed_total_t_ha": 0.0,
         "unattributed_t_ha": 2.42,
         "identity_holds": true,
-        "membership_proven_identical": true
+        "membership_replay_consistent": true
       },
-      "cohort_rows_with_no_excess_over_peers": 4
+      "rule_comparison": {
+        "qualifying_peer_pool": [
+          {
+            "masked_field": "поле бази №109",
+            "yield_c_ha": 90.4,
+            "is_reference_frontier_member": true,
+            "water_effect_fraction": 0.60375,
+            "critical_phase_eta_etc": 0.517,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №26",
+            "yield_c_ha": 85.5,
+            "is_reference_frontier_member": true,
+            "water_effect_fraction": 0.58375,
+            "critical_phase_eta_etc": 0.533,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №132",
+            "yield_c_ha": 83.5,
+            "is_reference_frontier_member": true,
+            "water_effect_fraction": 0.60375,
+            "critical_phase_eta_etc": 0.517,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №43",
+            "yield_c_ha": 75.7,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.49625,
+            "critical_phase_eta_etc": 0.603,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №19",
+            "yield_c_ha": 60.5,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.5674999999999999,
+            "critical_phase_eta_etc": 0.546,
+            "unusable_reason": null
+          }
+        ],
+        "qualifying_peer_pool_count": 5,
+        "reference_frontier_members": [
+          {
+            "masked_field": "поле бази №109",
+            "yield_c_ha": 90.4,
+            "is_reference_frontier_member": true,
+            "water_effect_fraction": 0.60375,
+            "critical_phase_eta_etc": 0.517,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №26",
+            "yield_c_ha": 85.5,
+            "is_reference_frontier_member": true,
+            "water_effect_fraction": 0.58375,
+            "critical_phase_eta_etc": 0.533,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №132",
+            "yield_c_ha": 83.5,
+            "is_reference_frontier_member": true,
+            "water_effect_fraction": 0.60375,
+            "critical_phase_eta_etc": 0.517,
+            "unusable_reason": null
+          }
+        ],
+        "reference_frontier_member_count": 3,
+        "superseded_rule_all_peer_median_fraction": 0.58375,
+        "superseded_rule_is_used_anywhere_in_the_product": false,
+        "current_rule_frontier_median_fraction": 0.60375,
+        "difference_fraction": 0.02,
+        "rule_note": "the superseded median spans the whole qualifying pool, which is not the population top3_center stands on"
+      },
+      "cohort_rows_with_no_excess_over_the_frontier": 4
     },
-    "B_target_materially_more_stressed_than_peers": {
+    "B_target_materially_more_stressed_than_the_frontier": {
       "expectation": "positive water attribution",
       "case": {
         "masked_field": "поле бази №125",
@@ -46,28 +378,119 @@
         "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
         "water": {
           "raw_absolute_effect_t_ha": 2.2179,
-          "reference_peer_effect_t_ha": 1.810226,
-          "differential_effect_t_ha": 0.407657,
-          "raw_attribution_t_ha": 0.407657,
-          "booked_physical_loss_t_ha": 0.407657,
+          "reference_peer_effect_t_ha": 1.949913,
+          "differential_effect_t_ha": 0.267971,
+          "raw_attribution_t_ha": 0.267971,
+          "booked_physical_loss_t_ha": 0.267971,
           "attribution_state": "ATTRIBUTED",
           "attribution_reason": null,
           "overlap_state": "RESOLVED_NON_OVERLAPPING",
           "cap_factor": 1.0,
           "capped_by_envelope": false,
           "target_water_fraction": 0.40845000000000004,
-          "peer_water_fraction": 0.333375,
+          "peer_water_fraction": 0.3591,
           "comparator_state": "QUALIFIED",
-          "peer_fields_in_reference_support": 6,
-          "peer_fields_with_usable_water_evidence": 6,
-          "peer_water_evidence_coverage": 1.0
+          "peer_fields_in_reference_support": null,
+          "peer_fields_with_usable_water_evidence": null,
+          "peer_water_evidence_coverage": null
         },
-        "attributed_total_t_ha": 0.407657,
-        "unattributed_t_ha": 1.142343,
+        "attributed_total_t_ha": 0.267971,
+        "unattributed_t_ha": 1.282029,
         "identity_holds": true,
-        "membership_proven_identical": true
+        "membership_replay_consistent": true
       },
-      "cohort_rows_with_booked_water": 1
+      "rule_comparison": {
+        "qualifying_peer_pool": [
+          {
+            "masked_field": "поле бази №92",
+            "yield_c_ha": 59.8,
+            "is_reference_frontier_member": true,
+            "water_effect_fraction": 0.3591,
+            "critical_phase_eta_etc": 0.658,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №99",
+            "yield_c_ha": 54.3,
+            "is_reference_frontier_member": true,
+            "water_effect_fraction": 0.21524999999999997,
+            "critical_phase_eta_etc": 0.795,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №97",
+            "yield_c_ha": 49.6,
+            "is_reference_frontier_member": true,
+            "water_effect_fraction": 0.4032,
+            "critical_phase_eta_etc": 0.616,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №94",
+            "yield_c_ha": 35.8,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.33599999999999997,
+            "critical_phase_eta_etc": 0.68,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №127",
+            "yield_c_ha": 31.6,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.33074999999999993,
+            "critical_phase_eta_etc": 0.685,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №106",
+            "yield_c_ha": 22.5,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.24045,
+            "critical_phase_eta_etc": 0.771,
+            "unusable_reason": null
+          }
+        ],
+        "qualifying_peer_pool_count": 6,
+        "reference_frontier_members": [
+          {
+            "masked_field": "поле бази №92",
+            "yield_c_ha": 59.8,
+            "is_reference_frontier_member": true,
+            "water_effect_fraction": 0.3591,
+            "critical_phase_eta_etc": 0.658,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №99",
+            "yield_c_ha": 54.3,
+            "is_reference_frontier_member": true,
+            "water_effect_fraction": 0.21524999999999997,
+            "critical_phase_eta_etc": 0.795,
+            "unusable_reason": null
+          },
+          {
+            "masked_field": "поле бази №97",
+            "yield_c_ha": 49.6,
+            "is_reference_frontier_member": true,
+            "water_effect_fraction": 0.4032,
+            "critical_phase_eta_etc": 0.616,
+            "unusable_reason": null
+          }
+        ],
+        "reference_frontier_member_count": 3,
+        "superseded_rule_all_peer_median_fraction": 0.333375,
+        "superseded_rule_is_used_anywhere_in_the_product": false,
+        "current_rule_frontier_median_fraction": 0.3591,
+        "difference_fraction": 0.025725,
+        "rule_note": "the superseded median spans the whole qualifying pool, which is not the population top3_center stands on"
+      },
+      "cohort_rows_with_booked_water": 1,
+      "previous_p2_release": {
+        "comparator_population": "median over the WHOLE qualifying pool",
+        "bookings": 1,
+        "attributed_t_ha": 0.407657
+      },
+      "note": "the same row is re-reported here after the repair; it was not special-cased"
     },
     "C_absolute_effect_exceeds_the_gap": {
       "expectation": "no overbooking: booked <= physical shortfall",
@@ -80,7 +503,7 @@
         "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
         "water": {
           "raw_absolute_effect_t_ha": 4.617,
-          "reference_peer_effect_t_ha": 4.991062,
+          "reference_peer_effect_t_ha": 5.162063,
           "differential_effect_t_ha": 0.0,
           "raw_attribution_t_ha": 0.0,
           "booked_physical_loss_t_ha": 0.0,
@@ -90,23 +513,32 @@
           "cap_factor": null,
           "capped_by_envelope": false,
           "target_water_fraction": 0.54,
-          "peer_water_fraction": 0.58375,
+          "peer_water_fraction": 0.60375,
           "comparator_state": "QUALIFIED",
-          "peer_fields_in_reference_support": 5,
-          "peer_fields_with_usable_water_evidence": 5,
-          "peer_water_evidence_coverage": 1.0
+          "peer_fields_in_reference_support": null,
+          "peer_fields_with_usable_water_evidence": null,
+          "peer_water_evidence_coverage": null
         },
         "attributed_total_t_ha": 0.0,
         "unattributed_t_ha": 2.42,
         "identity_holds": true,
-        "membership_proven_identical": true
+        "membership_replay_consistent": true
       },
       "cohort_rows_where_absolute_exceeds_the_gap": 9,
       "cohort_rows_where_the_envelope_cap_actually_applied": 0,
       "why_the_cap_never_applied": "the DIFFERENTIAL over the same-season reference peers is much smaller than the ABSOLUTE FAO effect, so on this cohort it never exceeded the envelope. The cap path itself is guarded synthetically: test_09 and test_13 drive a differential above the envelope and assert booked <= shortfall with 0 < cap < 1",
       "any_row_booked_above_its_envelope": false
     },
-    "D_peer_comparator_cannot_be_established": {
+    "D_incomplete_frontier_water_evidence": {
+      "expectation": "1/3 or 2/3 usable frontier members: the differential stays visible, booked is 0, and peer #4 never substitutes a missing member",
+      "case": null,
+      "cohort_rows_with_incomplete_frontier_evidence": 0,
+      "present_on_this_cohort": false,
+      "why_absent_here": "on this cohort every target whose water cause passed the P1 gate had usable critical-phase water evidence for all three frontier members (3/3), so the incomplete path was never taken. It is guarded synthetically instead",
+      "synthetic_guard": "перевірки/test_атрибуція_p2.py · ФронтирЕталона::test_06_два_з_трьох_канонічної_атрибуції_не_дають",
+      "frontier_members_substituted": 0
+    },
+    "D2_peer_comparator_cannot_be_established": {
       "expectation": "water remains UNATTRIBUTED with WATER_REFERENCE_OVERLAP_UNRESOLVED",
       "case": null,
       "cohort_rows_unresolved": 0,
@@ -144,7 +576,7 @@
         "attributed_total_t_ha": 0.0,
         "unattributed_t_ha": 0.0,
         "identity_holds": true,
-        "membership_proven_identical": true
+        "membership_replay_consistent": true
       },
       "cohort_rows_without_shortfall": 29,
       "all_zero_attributed": true,
@@ -162,33 +594,33 @@
         "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
         "water": {
           "raw_absolute_effect_t_ha": 2.2179,
-          "reference_peer_effect_t_ha": 1.810226,
-          "differential_effect_t_ha": 0.407657,
-          "raw_attribution_t_ha": 0.407657,
-          "booked_physical_loss_t_ha": 0.407657,
+          "reference_peer_effect_t_ha": 1.949913,
+          "differential_effect_t_ha": 0.267971,
+          "raw_attribution_t_ha": 0.267971,
+          "booked_physical_loss_t_ha": 0.267971,
           "attribution_state": "ATTRIBUTED",
           "attribution_reason": null,
           "overlap_state": "RESOLVED_NON_OVERLAPPING",
           "cap_factor": 1.0,
           "capped_by_envelope": false,
           "target_water_fraction": 0.40845000000000004,
-          "peer_water_fraction": 0.333375,
+          "peer_water_fraction": 0.3591,
           "comparator_state": "QUALIFIED",
-          "peer_fields_in_reference_support": 6,
-          "peer_fields_with_usable_water_evidence": 6,
-          "peer_water_evidence_coverage": 1.0
+          "peer_fields_in_reference_support": null,
+          "peer_fields_with_usable_water_evidence": null,
+          "peer_water_evidence_coverage": null
         },
-        "attributed_total_t_ha": 0.407657,
-        "unattributed_t_ha": 1.142343,
+        "attributed_total_t_ha": 0.267971,
+        "unattributed_t_ha": 1.282029,
         "identity_holds": true,
-        "membership_proven_identical": true
+        "membership_replay_consistent": true
       },
       "water_rows": [
         {
           "legacy_code": "П3",
           "attribution_state": "ATTRIBUTED",
           "attribution_reason": null,
-          "booked_physical_loss_t_ha": 0.407657
+          "booked_physical_loss_t_ha": 0.267971
         },
         {
           "legacy_code": "П5",
@@ -229,7 +661,7 @@
         "attributed_total_t_ha": 0.0,
         "unattributed_t_ha": 7.19,
         "identity_holds": true,
-        "membership_proven_identical": true
+        "membership_replay_consistent": true
       },
       "cohort_rows_fully_unattributed": 90,
       "unattributed_is_valid_result": true
@@ -264,7 +696,7 @@
         "attributed_total_t_ha": 0.0,
         "unattributed_t_ha": 0.34,
         "identity_holds": true,
-        "membership_proven_identical": true
+        "membership_replay_consistent": true
       },
       "cohort_rows_with_diagnostic_reference": 82,
       "booked_on_diagnostic_rows_t_ha": 0.0,
@@ -292,14 +724,14 @@
             "target_water_fraction": 0.44100000000000006,
             "peer_water_fraction": 0.43470000000000003,
             "comparator_state": "QUALIFIED",
-            "peer_fields_in_reference_support": 6,
-            "peer_fields_with_usable_water_evidence": 6,
-            "peer_water_evidence_coverage": 1.0
+            "peer_fields_in_reference_support": null,
+            "peer_fields_with_usable_water_evidence": null,
+            "peer_water_evidence_coverage": null
           },
           "attributed_total_t_ha": 0.0,
           "unattributed_t_ha": 0.79,
           "identity_holds": true,
-          "membership_proven_identical": true
+          "membership_replay_consistent": true
         },
         {
           "masked_field": "поле бази №124",
@@ -322,14 +754,14 @@
             "target_water_fraction": 0.4588500000000001,
             "peer_water_fraction": 0.43470000000000003,
             "comparator_state": "QUALIFIED",
-            "peer_fields_in_reference_support": 6,
-            "peer_fields_with_usable_water_evidence": 6,
-            "peer_water_evidence_coverage": 1.0
+            "peer_fields_in_reference_support": null,
+            "peer_fields_with_usable_water_evidence": null,
+            "peer_water_evidence_coverage": null
           },
           "attributed_total_t_ha": 0.0,
           "unattributed_t_ha": 0.78,
           "identity_holds": true,
-          "membership_proven_identical": true
+          "membership_replay_consistent": true
         },
         {
           "masked_field": "поле бази №127",
@@ -340,9 +772,9 @@
           "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
           "water": {
             "raw_absolute_effect_t_ha": 1.0172,
-            "reference_peer_effect_t_ha": 0.970187,
-            "differential_effect_t_ha": 0.046977,
-            "raw_attribution_t_ha": 0.046977,
+            "reference_peer_effect_t_ha": 0.986527,
+            "differential_effect_t_ha": 0.030637,
+            "raw_attribution_t_ha": 0.030637,
             "booked_physical_loss_t_ha": 0.0,
             "attribution_state": "DIAGNOSTIC_NOT_ATTRIBUTED",
             "attribution_reason": "REFERENCE_NOT_MONEY_READY",
@@ -350,16 +782,16 @@
             "cap_factor": null,
             "capped_by_envelope": false,
             "target_water_fraction": 0.47309999999999997,
-            "peer_water_fraction": 0.45125,
+            "peer_water_fraction": 0.45885,
             "comparator_state": "QUALIFIED",
-            "peer_fields_in_reference_support": 5,
-            "peer_fields_with_usable_water_evidence": 5,
-            "peer_water_evidence_coverage": 1.0
+            "peer_fields_in_reference_support": null,
+            "peer_fields_with_usable_water_evidence": null,
+            "peer_water_evidence_coverage": null
           },
           "attributed_total_t_ha": 0.0,
           "unattributed_t_ha": 0.46,
           "identity_holds": true,
-          "membership_proven_identical": true
+          "membership_replay_consistent": true
         },
         {
           "masked_field": "поле бази №88",
@@ -370,9 +802,9 @@
           "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
           "water": {
             "raw_absolute_effect_t_ha": 1.3429,
-            "reference_peer_effect_t_ha": 1.122765,
-            "differential_effect_t_ha": 0.22015,
-            "raw_attribution_t_ha": 0.22015,
+            "reference_peer_effect_t_ha": 1.258,
+            "differential_effect_t_ha": 0.084915,
+            "raw_attribution_t_ha": 0.084915,
             "booked_physical_loss_t_ha": 0.0,
             "attribution_state": "DIAGNOSTIC_NOT_ATTRIBUTED",
             "attribution_reason": "REFERENCE_NOT_MONEY_READY",
@@ -380,19 +812,210 @@
             "cap_factor": null,
             "capped_by_envelope": false,
             "target_water_fraction": 0.36295000000000005,
-            "peer_water_fraction": 0.30345,
+            "peer_water_fraction": 0.34,
             "comparator_state": "QUALIFIED",
-            "peer_fields_in_reference_support": 23,
-            "peer_fields_with_usable_water_evidence": 23,
-            "peer_water_evidence_coverage": 1.0
+            "peer_fields_in_reference_support": null,
+            "peer_fields_with_usable_water_evidence": null,
+            "peer_water_evidence_coverage": null
           },
           "attributed_total_t_ha": 0.0,
           "unattributed_t_ha": 0.4,
           "identity_holds": true,
-          "membership_proven_identical": true
+          "membership_replay_consistent": true
         }
       ]
     }
+  },
+  "rule_change_across_all_comparator_targets": {
+    "comparator_targets": 13,
+    "targets_whose_peer_fraction_changed": 7,
+    "positive_differentials_superseded_rule": 9,
+    "positive_differentials_current_rule": 9,
+    "rows": [
+      {
+        "masked_field": "поле бази №110",
+        "crop": "Жито озиме",
+        "season": 2022,
+        "qualifying_peer_pool_count": 6,
+        "reference_frontier_member_count": 3,
+        "target_water_fraction": 0.441,
+        "superseded_all_peer_median_fraction": 0.4347,
+        "current_frontier_median_fraction": 0.4347,
+        "superseded_differential_t_ha": 0.026082,
+        "current_differential_t_ha": 0.026082,
+        "booked_physical_loss_t_ha": 0.0,
+        "changed_by_the_repair": false
+      },
+      {
+        "masked_field": "поле бази №124",
+        "crop": "Жито озиме",
+        "season": 2022,
+        "qualifying_peer_pool_count": 6,
+        "reference_frontier_member_count": 3,
+        "target_water_fraction": 0.45885,
+        "superseded_all_peer_median_fraction": 0.4347,
+        "current_frontier_median_fraction": 0.4347,
+        "superseded_differential_t_ha": 0.099981,
+        "current_differential_t_ha": 0.099981,
+        "booked_physical_loss_t_ha": 0.0,
+        "changed_by_the_repair": false
+      },
+      {
+        "masked_field": "поле бази №88",
+        "crop": "Кукурудза на зерно",
+        "season": 2023,
+        "qualifying_peer_pool_count": 5,
+        "reference_frontier_member_count": 3,
+        "target_water_fraction": 0.54,
+        "superseded_all_peer_median_fraction": 0.58375,
+        "current_frontier_median_fraction": 0.60375,
+        "superseded_differential_t_ha": 0.0,
+        "current_differential_t_ha": 0.0,
+        "booked_physical_loss_t_ha": 0.0,
+        "changed_by_the_repair": true
+      },
+      {
+        "masked_field": "поле бази №97",
+        "crop": "Пшениця озима",
+        "season": 2026,
+        "qualifying_peer_pool_count": 5,
+        "reference_frontier_member_count": 3,
+        "target_water_fraction": 0.4032,
+        "superseded_all_peer_median_fraction": 0.336,
+        "current_frontier_median_fraction": 0.3591,
+        "superseded_differential_t_ha": 0.260736,
+        "current_differential_t_ha": 0.171108,
+        "booked_physical_loss_t_ha": 0.0,
+        "changed_by_the_repair": true
+      },
+      {
+        "masked_field": "поле бази №125",
+        "crop": "Пшениця озима",
+        "season": 2026,
+        "qualifying_peer_pool_count": 6,
+        "reference_frontier_member_count": 3,
+        "target_water_fraction": 0.40845,
+        "superseded_all_peer_median_fraction": 0.333375,
+        "current_frontier_median_fraction": 0.3591,
+        "superseded_differential_t_ha": 0.407657,
+        "current_differential_t_ha": 0.267971,
+        "booked_physical_loss_t_ha": 0.267971,
+        "changed_by_the_repair": true
+      },
+      {
+        "masked_field": "поле бази №126",
+        "crop": "Пшениця озима",
+        "season": 2026,
+        "qualifying_peer_pool_count": 6,
+        "reference_frontier_member_count": 3,
+        "target_water_fraction": 0.43575,
+        "superseded_all_peer_median_fraction": 0.097125,
+        "current_frontier_median_fraction": 0.0651,
+        "superseded_differential_t_ha": 1.953866,
+        "current_differential_t_ha": 2.138651,
+        "booked_physical_loss_t_ha": 0.0,
+        "changed_by_the_repair": true
+      },
+      {
+        "masked_field": "поле бази №110",
+        "crop": "Соняшник",
+        "season": 2023,
+        "qualifying_peer_pool_count": 5,
+        "reference_frontier_member_count": 3,
+        "target_water_fraction": 0.45125,
+        "superseded_all_peer_median_fraction": 0.45885,
+        "current_frontier_median_fraction": 0.45885,
+        "superseded_differential_t_ha": 0.0,
+        "current_differential_t_ha": 0.0,
+        "booked_physical_loss_t_ha": 0.0,
+        "changed_by_the_repair": false
+      },
+      {
+        "masked_field": "поле бази №123",
+        "crop": "Соняшник",
+        "season": 2023,
+        "qualifying_peer_pool_count": 5,
+        "reference_frontier_member_count": 3,
+        "target_water_fraction": 0.42275,
+        "superseded_all_peer_median_fraction": 0.45885,
+        "current_frontier_median_fraction": 0.45885,
+        "superseded_differential_t_ha": 0.0,
+        "current_differential_t_ha": 0.0,
+        "booked_physical_loss_t_ha": 0.0,
+        "changed_by_the_repair": false
+      },
+      {
+        "masked_field": "поле бази №124",
+        "crop": "Соняшник",
+        "season": 2023,
+        "qualifying_peer_pool_count": 5,
+        "reference_frontier_member_count": 3,
+        "target_water_fraction": 0.45885,
+        "superseded_all_peer_median_fraction": 0.45125,
+        "current_frontier_median_fraction": 0.45125,
+        "superseded_differential_t_ha": 0.015808,
+        "current_differential_t_ha": 0.015808,
+        "booked_physical_loss_t_ha": 0.0,
+        "changed_by_the_repair": false
+      },
+      {
+        "masked_field": "поле бази №126",
+        "crop": "Соняшник",
+        "season": 2023,
+        "qualifying_peer_pool_count": 5,
+        "reference_frontier_member_count": 3,
+        "target_water_fraction": 0.50255,
+        "superseded_all_peer_median_fraction": 0.45125,
+        "current_frontier_median_fraction": 0.45125,
+        "superseded_differential_t_ha": 0.106704,
+        "current_differential_t_ha": 0.106704,
+        "booked_physical_loss_t_ha": 0.0,
+        "changed_by_the_repair": false
+      },
+      {
+        "masked_field": "поле бази №127",
+        "crop": "Соняшник",
+        "season": 2023,
+        "qualifying_peer_pool_count": 5,
+        "reference_frontier_member_count": 3,
+        "target_water_fraction": 0.4731,
+        "superseded_all_peer_median_fraction": 0.45125,
+        "current_frontier_median_fraction": 0.45885,
+        "superseded_differential_t_ha": 0.046977,
+        "current_differential_t_ha": 0.030637,
+        "booked_physical_loss_t_ha": 0.0,
+        "changed_by_the_repair": true
+      },
+      {
+        "masked_field": "поле бази №88",
+        "crop": "Соя",
+        "season": 2025,
+        "qualifying_peer_pool_count": 23,
+        "reference_frontier_member_count": 3,
+        "target_water_fraction": 0.36295,
+        "superseded_all_peer_median_fraction": 0.30345,
+        "current_frontier_median_fraction": 0.34,
+        "superseded_differential_t_ha": 0.22015,
+        "current_differential_t_ha": 0.084915,
+        "booked_physical_loss_t_ha": 0.0,
+        "changed_by_the_repair": true
+      },
+      {
+        "masked_field": "поле бази №89",
+        "crop": "Соя",
+        "season": 2025,
+        "qualifying_peer_pool_count": 23,
+        "reference_frontier_member_count": 3,
+        "target_water_fraction": 0.3009,
+        "superseded_all_peer_median_fraction": 0.30345,
+        "current_frontier_median_fraction": 0.34,
+        "superseded_differential_t_ha": 0.0,
+        "current_differential_t_ha": 0.0,
+        "booked_physical_loss_t_ha": 0.0,
+        "changed_by_the_repair": true
+      }
+    ],
+    "note": "the superseded all-peer median is recomputed here only to show the change; it is used nowhere in the product"
   },
   "contains_field_codes": false
 }

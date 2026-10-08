@@ -9,15 +9,15 @@
   "field_seasons_with_at_least_one_attributed_cause": 1,
   "field_seasons_with_no_attributable_cause": 119,
   "total_physical_shortfall_t_ha": 121.45,
-  "total_attributed_t_ha": 0.407657,
-  "total_unattributed_t_ha": 121.042343,
+  "total_attributed_t_ha": 0.267971,
+  "total_unattributed_t_ha": 121.182029,
   "attributed_share_distribution": {
     "n": 91,
     "min": 0.0,
     "p25": 0.0,
     "median": 0.0,
     "p75": 0.0,
-    "max": 0.263,
+    "max": 0.1729,
     "zero_share_rows": 90,
     "full_share_rows": 0
   },
@@ -207,6 +207,14 @@
     }
   },
   "rows_capped_by_envelope": 0,
+  "reference_frontier": {
+    "comparator_population": "top-3 yield peers that define top3_center",
+    "qualifying_pool_median_used": false,
+    "targets_with_a_frontier": 120,
+    "targets_with_complete_frontier_water_evidence": 13,
+    "targets_with_incomplete_frontier_water_evidence": 0,
+    "frontier_members_substituted": 0
+  },
   "reference_gate_states": {
     "DIAGNOSTIC_NO_BOOKING": 106,
     "PERMITS_BOOKING": 14
@@ -226,7 +234,7 @@
   "currency_present": false,
   "unattributed_is_valid_result": true,
   "run_schema": "fieldfactor.cause-attribution-p2-run/v1.0",
-  "git_sha": "62b57d473a51399f1b60101f0b7854a2dc3c8426",
+  "git_sha": "6be7ecf3a53136501147fc6918a0a17a2d00f5d0",
   "data_snapshot_id": "еталон-ca74ed810e317cf64a0f",
   "reference_artifact_schema": "fieldfactor.attainable-reference/v1.6-r6",
   "reference_method_version": "LOCAL PEER FRONTIER · REALISTIC MODELED UPPER",
@@ -262,11 +270,12 @@
   "deep_cohort_fields": 22,
   "membership_identity": {
     "targets": 120,
-    "membership_proven_identical": 120,
+    "membership_replay_consistent": 120,
     "targets_without_a_peer_set": 0,
     "targets_with_center_mismatch": 0,
     "mismatch_examples": [],
-    "rule": "reproduced empirical centers and peer count must equal the values stored in the merged reference artifact"
+    "rule": "reproduced empirical centers and peer count must equal the values stored in the merged reference artifact",
+    "what_this_is_not": "a mathematical proof that the reproduced peer identities are the same historical ones; the Yield Gap artifact does not store peer IDs, so this is a deterministic replay check"
   },
   "privacy": {
     "contains": "aggregate counts, distributions, specifications and masked registry positions",
