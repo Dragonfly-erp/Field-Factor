@@ -159,19 +159,22 @@
           "payback"
         ],
         "price_gate": {
-          "state": "PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED",
-          "eligible": false,
+          "state": "VALUED",
+          "eligible": true,
           "crop": "Горох",
-          "farm_ownership": "NOT_ESTABLISHED",
-          "declared_farm": null,
-          "source_kind": "shared_database",
-          "missing_fields": [
-            "farm ownership of the price record"
-          ],
-          "why": "the price record does not establish which farm it belongs to: it lies in the shared database and names no farm, so attaching it to this farm would be a guess",
+          "missing_fields": [],
+          "price_uah_t": "10000.0",
+          "as_of_date": "2026-09-20",
+          "source": "ціни господарства (передано Власником) · закупівельні ціни господарства; поправка на логістику від портових котирувань середини вересня 2026",
+          "vat_status": "ex VAT (working presentation)",
+          "delivery_basis": "EXW господарство",
+          "price_class": "FARM_APPROVED_REFERENCE",
+          "snapshot_version": "farm-import/2026-10-08",
+          "farm": "господарство",
+          "farm_ownership": "ESTABLISHED",
+          "source_kind": "farm_price_authority",
           "no_fallback_crop_used": true,
-          "no_web_fetch_performed": true,
-          "owner_decision_required": "put the price table in the farm directory, or declare the farm inside each shared price row"
+          "no_web_fetch_performed": true
         },
         "reference_money_eligible": false,
         "shortfall_money_ready": false,
@@ -1373,19 +1376,22 @@
               "valuation_eligible": false,
               "blocked_reason": "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN",
               "preplanning_price_gate": {
-                "state": "PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED",
-                "eligible": false,
+                "state": "VALUED",
+                "eligible": true,
                 "crop": "Горох",
-                "farm_ownership": "NOT_ESTABLISHED",
-                "declared_farm": null,
-                "source_kind": "shared_database",
-                "missing_fields": [
-                  "farm ownership of the price record"
-                ],
-                "why": "the price record does not establish which farm it belongs to: it lies in the shared database and names no farm, so attaching it to this farm would be a guess",
+                "missing_fields": [],
+                "price_uah_t": "10000.0",
+                "as_of_date": "2026-09-20",
+                "source": "ціни господарства (передано Власником) · закупівельні ціни господарства; поправка на логістику від портових котирувань середини вересня 2026",
+                "vat_status": "ex VAT (working presentation)",
+                "delivery_basis": "EXW господарство",
+                "price_class": "FARM_APPROVED_REFERENCE",
+                "snapshot_version": "farm-import/2026-10-08",
+                "farm": "господарство",
+                "farm_ownership": "ESTABLISHED",
+                "source_kind": "farm_price_authority",
                 "no_fallback_crop_used": true,
-                "no_web_fetch_performed": true,
-                "owner_decision_required": "put the price table in the farm directory, or declare the farm inside each shared price row"
+                "no_web_fetch_performed": true
               },
               "includes_input_cost": false,
               "is_a_net_budget": false,
@@ -3571,40 +3577,21 @@
   "historical_valuation_summary": {
     "field_seasons": 6,
     "by_state": {
-      "PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED": 1,
-      "REFERENCE_NOT_MONEY_ELIGIBLE": 5
+      "REFERENCE_NOT_MONEY_ELIGIBLE": 5,
+      "VALUED": 1
     },
-    "field_seasons_valued": 0,
+    "field_seasons_valued": 1,
     "eligible_physical_shortfall_sum_t_ha": 1.24,
-    "gross_shortfall_value_sum_uah_per_ha": null,
+    "gross_shortfall_value_sum_uah_per_ha": 26040.0,
     "sum_is_over_field_seasons_not_one_season": true,
     "t_ha_is_not_summed_across_years_as_one_season": true
   },
   "price_authority": {
     "farm": "господарство",
-    "searched": [
-      {
-        "kind": "farm_directory",
-        "path": "робота\\господарство\\ціни.json",
-        "exists": false
-      },
-      {
-        "kind": "farm_directory",
-        "path": "робота\\господарство\\prices.json",
-        "exists": false
-      },
-      {
-        "kind": "shared_database",
-        "path": "робота\\_АІК_база\\проміжне\\prices.json",
-        "exists": true,
-        "rows": 9,
-        "used": true
-      }
-    ],
-    "source_file": "робота\\_АІК_база\\проміжне\\prices.json",
-    "source_kind": "shared_database",
+    "source_file": "робота\\господарство\\ціни.json",
+    "source_kind": "farm_price_authority",
     "exists": true,
-    "rows": 9,
+    "rows": 26,
     "crops_with_a_price": [
       "Горох",
       "Гречка",
@@ -3613,18 +3600,29 @@
       "Пшениця озима",
       "Ріпак озимий",
       "Соняшник",
-      "Соя",
-      "курс USD/UAH"
+      "Соя"
     ],
     "farm_ownership_states": [
-      "NOT_ESTABLISHED"
+      "ESTABLISHED"
     ],
-    "farm_ownership_established": false,
+    "farm_ownership_established": true,
     "price_annotated_with_the_requested_farm_is_not_ownership": true,
-    "authority": "farm crop price table",
+    "authority": "app/core/напрями/ціни.py",
+    "active_reference_states": {
+      "Горох": "ACTIVE",
+      "Гречка": "ACTIVE",
+      "Жито озиме": "ACTIVE",
+      "Кукурудза на зерно": "ACTIVE",
+      "Пшениця озима": "ACTIVE",
+      "Ріпак озимий": "ACTIVE",
+      "Соняшник": "ACTIVE",
+      "Соя": "ACTIVE"
+    },
+    "revisions": 8,
+    "working_presentation": "ex VAT (Owner decision 2026-10-08)",
     "competing_authority_used": false,
     "old_price_book_used": false,
-    "fingerprint": "23219ac19f057583"
+    "fingerprint": "d81130096eb6a6ca"
   },
   "quantities_contract": {
     "version": "screen03-quantities/1.0.0",

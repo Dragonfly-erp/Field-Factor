@@ -62,13 +62,18 @@ class ДваГосподарстваОднаКультура(unittest.TestCase):
     def test_кожне_господарство_бачить_свою_ціну(self):
         а, _ = ГР.прочитати_ціни(str(self.корінь), "ФЕРМА-А")
         б, _ = ГР.прочитати_ціни(str(self.корінь), "ФЕРМА-Б")
-        self.assertEqual(str(а[КУЛЬТУРА]["price_uah_t"]), "7000")
-        self.assertEqual(str(б[КУЛЬТУРА]["price_uah_t"]), "9500")
+        # Ціна, якою оцінюють, — РОБОЧА без ПДВ; джерело каже «без ПДВ»,
+        # тому перерахунку немає.
+        self.assertEqual(float(а[КУЛЬТУРА]["price_uah_t"]), 7000.0)
+        self.assertEqual(float(б[КУЛЬТУРА]["price_uah_t"]), 9500.0)
+        self.assertEqual(а[КУЛЬТУРА]["source_vat_treatment"],
+                         "SOURCE_STATES_VAT_EXCLUDED")
 
     def test_спільна_чужа_ціна_не_підставляється(self):
         for farm in ("ФЕРМА-А", "ФЕРМА-Б"):
             таблиця, провенанс = ГР.прочитати_ціни(str(self.корінь), farm)
-            self.assertEqual(провенанс["source_kind"], "farm_directory")
+            self.assertEqual(провенанс["source_kind"],
+                             "farm_price_authority")
             # Ціна 1 грн/т зі спільної бази не зайшла нікуди.
             self.assertNotEqual(str(таблиця[КУЛЬТУРА]["price_uah_t"]), "1")
 
@@ -77,7 +82,8 @@ class ДваГосподарстваОднаКультура(unittest.TestCase):
             таблиця, _ = ГР.прочитати_ціни(str(self.корінь), farm)
             в = ГР.ворота_ціни(таблиця[КУЛЬТУРА], КУЛЬТУРА)
             self.assertTrue(в["eligible"], farm)
-            self.assertEqual(в["price_uah_t"], очікувана, farm)
+            self.assertEqual(float(в["price_uah_t"]),
+                             float(очікувана), farm)
             self.assertEqual(в["farm"], farm)
 
     def test_однакові_номери_полів_не_плутаються(self):
@@ -129,10 +135,10 @@ class КешЗнаєПроЗмінуЦіни(unittest.TestCase):
 
     def test_нова_ціна_читається_після_зміни(self):
         таблиця, _ = ГР.прочитати_ціни(str(self.корінь), "ФЕРМА-В")
-        self.assertEqual(str(таблиця[КУЛЬТУРА]["price_uah_t"]), "7000")
+        self.assertEqual(float(таблиця[КУЛЬТУРА]["price_uah_t"]), 7000.0)
         self._записати(9500)
         таблиця, провенанс = ГР.прочитати_ціни(str(self.корінь), "ФЕРМА-В")
-        self.assertEqual(str(таблиця[КУЛЬТУРА]["price_uah_t"]), "9500")
+        self.assertEqual(float(таблиця[КУЛЬТУРА]["price_uah_t"]), 9500.0)
         self.assertEqual(провенанс["fingerprint"],
                          API._відпечаток_джерел(str(self.корінь), "ФЕРМА-В"))
 
