@@ -435,9 +435,14 @@ def сівба(ц, дані):
     о.method_version = "sowing-window-view/1.0.0"
     журнал = дані.операція(ц["field"], ц["season"]) or {}
     погода = дані.погода(ц["field"], ц["crop"], ц["season"]) or {}
-    дата = журнал.get("дата_посіву") or погода.get("дата_посіву")
-    джерело_дати = (журнал.get("джерело_дати_посіву")
-                    or погода.get("джерело_вікна"))
+    # ДОБА З ЖУРНАЛУ Й ДОБА З ПОГОДИ — РІЗНІ РЕЧІ, і далі вони не
+    # змішуються. Провенанс класифікується ЛИШЕ для журнальної дати;
+    # погодне вікно — виведена величина методу, не операція господарства.
+    дата_журналу = журнал.get("дата_посіву")
+    з_журналу = bool(дата_журналу)
+    дата = дата_журналу or погода.get("дата_посіву")
+    джерело_дати = (журнал.get("джерело_дати_посіву") if з_журналу
+                    else погода.get("джерело_вікна"))
     норма = журнал.get("норма_висіву")
     # РЕГРЕСІЯ. Тут стояв власний тест на три слова — «факт», «фактична»,
     # «журнал». Журнал господарства таких слів не каже: він каже «з
@@ -451,11 +456,22 @@ def сівба(ц, дані):
     # переписується: другого визначення «записаної дати» не буває.
     from app.core import звіт_дані as ЗД
 
-    стан_дати, походження_чому = ЗД._стан_дати_сівби({
-        "дата": дата, "джерело": джерело_дати,
-        "впевненість": журнал.get("впевненість_дати_посіву")})
-    фактична = стан_дати in ЗД.ДАТИ_ДЛЯ_СТАТИСТИКИ
-    первинний_запис = стан_дати == ЗД.ДАТА_ЗАПИС
+    if з_журналу:
+        стан_дати, походження_чому = ЗД._стан_дати_сівби({
+            "дата": дата_журналу, "джерело": джерело_дати,
+            "впевненість": журнал.get("впевненість_дати_посіву")})
+    elif дата:
+        # Журналу немає — доба прийшла з погодного вікна. Класифікатору
+        # її НЕ віддаємо: будь-який незнайомий рядок джерела там стає
+        # «первинним записом», і виведена доба вдавала б операцію.
+        стан_дати = ЗД.ДАТА_ПОХІДНА_ПОГОДА
+        походження_чому = ("дати сівби в журналі операцій немає; доба взята "
+                           "з погодного вікна сезону — вона ВИВЕДЕНА, а не "
+                           "записана в полі")
+    else:
+        стан_дати, походження_чому = ЗД.ДАТА_НЕМАЄ, "ні журналу, ні погоди"
+    фактична = з_журналу and стан_дати in ЗД.ДАТИ_ДЛЯ_СТАТИСТИКИ
+    первинний_запис = з_журналу and стан_дати == ЗД.ДАТА_ЗАПИС
     о.observations.append({
         "what": "sowing record of this field-season",
         "sowing_date": дата, "sowing_date_source": джерело_дати,
@@ -651,7 +667,8 @@ def сівба(ц, дані):
     # коридор, і вона підписана як майбутня дія.
     відгук = ВД.сівба_відгук(
         ц["crop"], затримка, (дані.еталон(ц) or {}).get("actual_t_ha"),
-        дата_це_первинний_запис=первинний_запис, коридор=коридор)
+        дата_це_первинний_запис=первинний_запис, коридор=коридор,
+        сезон_базового_врожаю=ц["season"])
     о.quantities = КВ.сівба_кількісно(дата, джерело_дати, норма, фактична,
                                       вікно=вікно, затримка=затримка,
                                       день=день, відгук=відгук)
@@ -667,12 +684,16 @@ def сівба(ц, дані):
                 "interval_t_ha": відгук["delta_y_t_ha"],
                 "response_fraction_per_day": відгук[
                     "response_fraction_per_day"],
+                "sensitivity_basis": відгук["sensitivity_basis"],
+                "sensitivity_is_a_statistical_prediction_interval": False,
                 "delay_days_recorded": відгук["delay_days_recorded"],
                 "delay_days_used_for_valuation": відгук[
                     "delay_days_used_for_valuation"],
                 "delay_was_capped": відгук["delay_was_capped"],
-                "delay_cap_why": відгук["delay_cap_why"],
-                "corridor_is_not_confirmed_by_the_chief_agronomist": True,
+                "delay_cap": відгук["delay_cap"],
+                "corridor_confirmed_by_the_farm_chief_agronomist": відгук[
+                    "corridor_confirmed_by_the_farm_chief_agronomist"],
+                "corridor_status": відгук["corridor_status"],
                 "transferability_limits": відгук["source"][
                     "transferability_limits"]},
             ризик=("an earlier date raises cold and seedbed-moisture risk; "
@@ -681,7 +702,16 @@ def сівба(ц, дані):
             рівень=КВ.РІВЕНЬ_ДІАГНОЗ,
             horizon="the next sowing of this crop on this field",
             response_model_status=відгук["status"],
+            response_class=відгук["response_class"],
+            response_class_why=відгук["response_class_why"],
+            is_execution_ready=False,
+            corridor_is_an_approved_farm_optimum=False,
             mechanism_support=відгук["mechanism_support"],
+            # P1-G · база — зворотна проєкція, не прогноз.
+            baseline_yield_t_ha=відгук["baseline_yield_t_ha"],
+            baseline_basis=відгук["baseline_basis"],
+            baseline_provenance=відгук["baseline_provenance"],
+            baseline_is_an_expected_yield_forecast=False,
             seeding_rate_note=відгук["seeding_rate_note"],
             interaction=ВД.перетин(відгук["model_id"]),
             valuation_eligible=True))
@@ -1013,7 +1043,12 @@ def ротація(ц, дані):
         (дані.еталон(ц) or {}).get("actual_t_ha"),
         норма_n=сезон.get("N_кг_га"),
         інтервал_повернення=(о.quantities.get("return_interval_years")
-                             or {}).get("value"))
+                             or {}).get("value"),
+        # ЯКІ БОБОВІ ГОСПОДАРСТВО СПРАВДІ ВИРОЩУЄ. Бобовий контраст має
+        # право спрацювати лише тоді, коли альтернатива реальна для
+        # цього поля, а не теоретична.
+        бобові_в_ротації=дані.бобові_в_ротації(ц["field"]),
+        сезон_базового_врожаю=ц["season"])
     # Факти послідовності потрібні, щоб узагалі спитати модель, тому
     # величини збираються ще раз — уже з відгуком. Рахунок дешевий
     # (арифметика на кількох сезонах), а визначення лишається одне.
@@ -1031,11 +1066,10 @@ def ротація(ц, дані):
             невизначеність={
                 "interval_t_ha": відгук["delta_y_t_ha"],
                 "response_fractions": відгук["response_fractions"],
-                "why_central_is_conservative": (
-                    "the published advantage shrinks with nitrogen rate and "
-                    "in high-yielding environments, and this field is "
-                    "fertilised: the central value is the lower bound of the "
-                    "pooled confidence interval, not the point estimate"),
+                "sensitivity_basis": відгук["sensitivity_basis"],
+                "sensitivity_is_a_statistical_prediction_interval": False,
+                "contrast_choice_why": відгук["contrast_choice_why"],
+                "nitrogen_relation": відгук.get("nitrogen_relation"),
                 "transferability_limits": відгук["source"][
                     "transferability_limits"]},
             ризик=("a longer interval constrains the cropping plan and the "
@@ -1044,7 +1078,18 @@ def ротація(ц, дані):
             рівень=КВ.РІВЕНЬ_ДІАГНОЗ,
             horizon="the next season this crop returns to this field",
             response_model_status=відгук["status"],
+            response_class=відгук["response_class"],
+            response_class_why=відгук["response_class_why"],
+            is_execution_ready=False,
+            legume_contrast_applied=відгук["legume_contrast_applied"],
             mechanism_support=відгук["mechanism_support"],
+            # P1-G · база — зворотна проєкція, не прогноз.
+            baseline_yield_t_ha=відгук["baseline_yield_t_ha"],
+            baseline_basis=відгук["baseline_basis"],
+            baseline_provenance=відгук["baseline_provenance"],
+            baseline_is_an_expected_yield_forecast=False,
+            multi_year_crop_mix_tradeoff=відгук[
+                "multi_year_crop_mix_tradeoff"],
             interaction=ВД.перетин(відгук["model_id"]),
             valuation_eligible=True))
 

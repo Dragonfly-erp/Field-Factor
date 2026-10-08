@@ -166,6 +166,10 @@ class КешЗнаєПроЗмінуЦіни(unittest.TestCase):
         ключ = (str(self.корінь), "ФЕРМА-В", відпечаток)
         свіже = {"farm": "ФЕРМА-В", "snapshot": "s1",
                  "source_fingerprint": відпечаток,
+                 # Запис кешу несе ще й відпечаток конфігурації моделей:
+                 # правка коридору сівби мусить робити запис застарілим.
+                 "model_config_fingerprint": API._відпечаток_моделей(
+                     str(self.корінь)),
                  "summary": {"deep_profile_fields": 0},
                  "by_private_id": {}, "masks": {}, "fields": {},
                  "by_mask": {}, "contract": {}}

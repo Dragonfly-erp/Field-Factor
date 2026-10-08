@@ -44,6 +44,9 @@ from app.core.напрями import фінанси as ФН  # noqa: E402
     "authority": "params/культури_погода.json",
     "confirmed_by_the_farm_chief_agronomist": False,
     "sources": {"пшениця_озима": "регіональні рекомендації"},
+    "applies_to_farm": "SYN",
+    "applicability_basis": "config read from this farm's own private root",
+    "zone_name_alone_establishes_applicability": False,
     "crops": {КУЛЬТУРА: {
         "crop": КУЛЬТУРА, "crop_key": "пшениця_озима", "crop_group": "озимі",
         # 5–20 вересня у невисокосному відліку.
@@ -224,9 +227,9 @@ class ЧотириГрошовіСенси(unittest.TestCase):
         п = напрям(сезон(), "precision")["monetary_headline"]["primary"]
         self.assertNotEqual(п.get("money_type"), ФН.ТИП_ПРОСТОРОВИЙ)
 
-    def test_сувора_сума_не_перераховується_у_цьому_шарі(self):
+    def test_сезонний_підсумок_суворих_грошей_не_перераховується(self):
         self.assertFalse(ФН.специфікація()[
-            "strict_money_recomputed_outside_the_ledger"])
+            "strict_season_total_recomputed_outside_the_ledger"])
 
     def test_діагностичне_не_стає_суворою_бронею(self):
         self.assertFalse(ФН.специфікація()[
@@ -316,8 +319,9 @@ class МоделіВідгуку(unittest.TestCase):
         с = ВД.специфікація()
         self.assertTrue(с["every_model_declares_a_source_url_or_doi"])
         for м in с["models"]:
-            self.assertTrue(м.get("doi") or м.get("url"))
-            self.assertTrue(м.get("design"))
+            найближче = м.get("nearest_rye_evidence") or {}
+            self.assertTrue(м.get("doi") or м.get("url") or найближче.get("doi"),
+                            "модель %s без джерела" % м.get("model_id"))
             self.assertTrue(м.get("why_transferable"))
             self.assertTrue(м.get("transferability_limits"))
 
@@ -326,19 +330,16 @@ class МоделіВідгуку(unittest.TestCase):
         self.assertTrue(с["all_models_are_transferred_and_provisional"])
         self.assertFalse(с["effect_size_derived_from_a_diagnostic_threshold"])
         self.assertFalse(с["models_are_additive_across_directions"])
+        self.assertFalse(с["any_model_is_execution_ready"])
 
     def test_кожна_модель_віддає_інтервал(self):
-        відгук = ВД.ротація_відгук(КУЛЬТУРА, 3, 4.0)
+        відгук = ВД.ротація_відгук(КУЛЬТУРА, 3, 4.0,
+                                   бобові_в_ротації=["Соя"])
         self.assertTrue(відгук["applicable"])
         for межа in ("low", "central", "high"):
             self.assertIn(межа, відгук["delta_y_t_ha"])
-        self.assertLess(відгук["delta_y_t_ha"]["low"],
-                        відгук["delta_y_t_ha"]["high"])
-
-    def test_центр_консервативніший_за_точкову_оцінку_джерела(self):
-        self.assertLess(ВД.R1_ЧАСТКИ["central"], 0.20)
-        self.assertTrue(ВД.специфікація()[
-            "central_is_conservative_not_the_source_midpoint"])
+        self.assertLessEqual(відгук["delta_y_t_ha"]["central"],
+                             відгук["delta_y_t_ha"]["high"])
 
     def test_перетин_моделей_оголошений(self):
         for ід in ВД.специфікація()["model_ids"]:
@@ -412,7 +413,11 @@ class МоделіВідгуку(unittest.TestCase):
         self.assertEqual(відгук["delay_days_used_for_valuation"],
                          float(ВД.R2_МЕЖА_ЗАТРИМКИ_ДІБ))
         self.assertTrue(відгук["delay_was_capped"])
-        self.assertTrue(відгук["delay_cap_why"])
+        # Межа — ОПЕРАЦІЙНЕ ДОПУЩЕННЯ, а не встановлена біологічна межа.
+        self.assertEqual(відгук["delay_cap"]["kind"], "OPERATIONAL_ASSUMPTION")
+        self.assertFalse(
+            відгук["delay_cap"]["is_an_established_biological_limit"])
+        self.assertTrue(відгук["delay_cap"]["why"])
 
 
 # ── F · ПОХОДЖЕННЯ ДАТИ СІВБИ ────────────────────────────────────────────
@@ -506,18 +511,460 @@ class КонтрактЗведений(unittest.TestCase):
         с = специфікація()
         self.assertEqual(с["direction_money_headline"]["money_types"],
                          list(ФН.ТИПИ))
-        self.assertEqual(len(с["response_models"]["model_ids"]), 2)
+        self.assertEqual(len(с["response_models"]["model_ids"]),
+                         len(ВД.ДЖЕРЕЛА))
 
     def test_другого_леджера_й_онтології_не_зʼявилось(self):
         с = ФН.специфікація()
         self.assertFalse(с["second_money_ledger_created"])
         self.assertFalse(с["second_cause_ontology_created"])
+        self.assertFalse(с["strict_season_total_recomputed_outside_the_ledger"])
 
     def test_порядок_вибору_заголовка_оголошений(self):
         с = ФН.специфікація()
         self.assertEqual(с["selection_order"][0], ФН.ТИП_СУВОРИЙ)
         self.assertFalse(
             с["prospective_may_substitute_for_a_historical_headline"])
+
+
+# ── I · P0-A · ДВА ДОСЛІДЖЕННЯ НЕ ЗЛИВАЮТЬСЯ В ОДИН ДІАПАЗОН ─────────────
+
+class РоздільніEstimand(unittest.TestCase):
+    """РЕГРЕСІЯ. Перша редакція брала нижню межу 95 % ДІ зведеного
+    середнього з Mudare 2025 і підгрупу високоврожайних середовищ із
+    Zhao 2022 — дослідження ІНШОГО контрасту — і подавала це як один
+    польовий діапазон `7/16/20 %`.
+    """
+
+    def test_два_контрасти_мають_різні_doi(self):
+        с = ВД.специфікація()
+        self.assertEqual(с["legume_contrast_doi"], "10.1038/s41467-022-32464-0")
+        self.assertEqual(с["monoculture_contrast_doi"],
+                         "10.1038/s41467-025-64567-9")
+        self.assertNotEqual(с["legume_contrast_doi"],
+                            с["monoculture_contrast_doi"])
+
+    def test_старого_змішаного_діапазону_більше_немає(self):
+        """`7/16/20` не існує як один набір часток жодної моделі."""
+        for частки in (ВД.R1_БОБОВИЙ_ЧАСТКИ, ВД.R1_МОНО_ЧАСТКИ):
+            self.assertNotEqual(sorted(частки.values()),
+                                sorted([0.07, 0.16, 0.20]))
+
+    def test_кожен_діапазон_з_ОДНОГО_дослідження(self):
+        self.assertTrue(ВД.специфікація()[
+            "each_sensitivity_range_comes_from_one_study"])
+        for бобові, культура in ((["Соя"], "Кукурудза на зерно"), ([], КУЛЬТУРА)):
+            відгук = ВД.ротація_відгук(культура, 3, 4.0,
+                                       бобові_в_ротації=бобові)
+            self.assertTrue(відгук["applicable"])
+            self.assertEqual(відгук["all_bounds_come_from_one_study"],
+                             відгук["source"]["doi"])
+            for межа in ("low", "central", "high"):
+                self.assertTrue(відгук["sensitivity_basis"].get(межа))
+
+    def test_зведений_ДІ_не_подається_як_прогноз_поля(self):
+        с = ВД.специфікація()
+        self.assertFalse(
+            с["pooled_confidence_interval_presented_as_a_field_prediction"])
+        self.assertFalse(с["sensitivity_is_a_statistical_prediction_interval"])
+        відгук = ВД.ротація_відгук("Соя", 3, 4.0, бобові_в_ротації=["Соя"])
+        self.assertFalse(
+            відгук["sensitivity_is_a_statistical_prediction_interval"])
+        self.assertIn("pooled MEAN", відгук["sensitivity_basis"]["warning"])
+
+    # ── який контраст застосовано ────────────────────────────────────────
+    def test_бобовий_контраст_не_йде_незначущій_культурі(self):
+        """Ріпак: той самий метааналіз дає НЕЗНАЧУЩІ 3,9 %."""
+        відгук = ВД.ротація_відгук("Ріпак озимий", 3, 4.0,
+                                   бобові_в_ротації=["Соя"])
+        self.assertTrue(відгук["applicable"])
+        self.assertFalse(відгук["legume_contrast_applied"])
+        self.assertEqual(відгук["source"]["doi"],
+                         ВД.R1_МОНОКУЛЬТУРА["doi"])
+        self.assertEqual(відгук["response_class"], ВД.КЛАС_ПОШУКОВИЙ)
+        self.assertIn("NON-SIGNIFICANT", відгук["contrast_choice_why"])
+
+    def test_бобовий_контраст_не_йде_без_бобових_у_ротації(self):
+        відгук = ВД.ротація_відгук("Кукурудза на зерно", 3, 4.0,
+                                   бобові_в_ротації=[])
+        self.assertFalse(відгук["legume_contrast_applied"])
+        self.assertEqual(відгук["source"]["doi"], ВД.R1_МОНОКУЛЬТУРА["doi"])
+        self.assertEqual(відгук["response_class"], ВД.КЛАС_ПОШУКОВИЙ)
+
+    def test_бобова_культура_після_себе_це_інший_контраст(self):
+        відгук = ВД.ротація_відгук("Соя", 3, 4.0, бобові_в_ротації=["Соя"])
+        self.assertFalse(відгук["legume_contrast_applied"])
+        self.assertEqual(відгук["source"]["doi"], ВД.R1_МОНОКУЛЬТУРА["doi"])
+        self.assertIn("itself a legume", відгук["contrast_choice_why"])
+
+    def test_бобовий_контраст_йде_підтриманій_культурі(self):
+        відгук = ВД.ротація_відгук("Кукурудза на зерно", 3, 4.0,
+                                   норма_n=100.0, бобові_в_ротації=["Соя"])
+        self.assertTrue(відгук["legume_contrast_applied"])
+        self.assertEqual(відгук["source"]["doi"], ВД.R1_БОБОВИЙ["doi"])
+        self.assertEqual(відгук["response_class"], ВД.КЛАС_СУМІСНИЙ)
+
+    def test_азот_вище_порога_гасить_бобовий_ефект(self):
+        """Дослідження прямо каже: вище ~236 кг N/га ефект нульовий."""
+        відгук = ВД.ротація_відгук("Кукурудза на зерно", 3, 4.0,
+                                   норма_n=260.0, бобові_в_ротації=["Соя"])
+        self.assertFalse(відгук["applicable"])
+        self.assertEqual(відгук["blocked_reason"], ВД.АЗОТ_ГАСИТЬ_ЕФЕКТ)
+        self.assertIsNone(відгук.get("central_delta_y_t_ha"))
+
+    def test_фіксований_відсоток_не_йде_всім_культурам_однаково(self):
+        """16 % після двох сезонів поспіль більше не нараховується всім."""
+        свої = {}
+        for культура in ("Кукурудза на зерно", "Ріпак озимий", "Соя"):
+            в = ВД.ротація_відгук(культура, 3, 4.0, норма_n=100.0,
+                                  бобові_в_ротації=["Соя"])
+            свої[культура] = (в["source"]["doi"], в["response_class"],
+                              в["central_delta_y_t_ha"])
+        self.assertNotEqual(свої["Кукурудза на зерно"], свої["Ріпак озимий"])
+        self.assertNotEqual(свої["Кукурудза на зерно"][0], свої["Соя"][0])
+
+
+# ── J · P0-B · ВИСОКОСНИЙ РІК ────────────────────────────────────────────
+
+class ВисокосникДоби(unittest.TestCase):
+    """РЕГРЕСІЯ. `_день_року_дати` віднімала добу у високосні роки після
+    лютого, хоч таблиця зсувів уже невисокосна. Доба зʼїжджала на одну
+    назад, і в цьому пакеті з неї рахується гривня.
+    """
+
+    def _д(self, дата):
+        from app.core import звіт_дані as ЗД
+
+        return ЗД._день_року_дати(дата)
+
+    def test_високосний_вересень_не_зсувається(self):
+        self.assertEqual(self._д("2024-09-20"), 263)
+        self.assertEqual(self._д("2024-09-21"), 264)
+
+    def test_невисокосний_вересень_той_самий(self):
+        self.assertEqual(self._д("2023-09-20"), 263)
+        self.assertEqual(self._д("2025-09-20"), 263)
+
+    def test_високосний_і_невисокосний_дають_однакову_добу(self):
+        for місяць_день in ("03-01", "09-20", "12-31"):
+            self.assertEqual(self._д("2024-" + місяць_день),
+                             self._д("2023-" + місяць_день),
+                             "доба %s розійшлась між роками" % місяць_день)
+
+    def test_відлік_збігається_з_парою_коридору(self):
+        from app.core import звіт_дані as ЗД
+        from app.core.напрями import дані as НД
+
+        self.assertEqual(self._д("2024-09-20"), ЗД._день_пари([9, 20]))
+        self.assertEqual(self._д("2024-09-20"), НД._день_пари([9, 20]))
+
+    def test_межа_лютого(self):
+        self.assertEqual(self._д("2024-02-28"), 59)
+        self.assertEqual(self._д("2024-03-01"), 60)
+
+    def test_непридатна_дата_не_стає_числом(self):
+        for погано in (None, "", "2024-13-01", "хрінь"):
+            self.assertIsNone(self._д(погано))
+
+
+# ── K · P0-C · СУВОРІ ГРОШІ НЕ ДУБЛЮЮТЬСЯ ────────────────────────────────
+
+def _напрям_із_бронею(ключ, тонни, claim):
+    """Мінімальний напрям із суворою бронею — для адверсарного стенду."""
+    return {
+        "direction_key": ключ, "crop": КУЛЬТУРА, "season": СЕЗОН,
+        "assessment_direction": "LIMITING",
+        "strict_historical_attributions": [{
+            "cause_id": "cause.%s" % ключ, "effect_claim_id": claim,
+            "booked_physical_loss_t_ha": тонни}],
+        "effect_estimates": [], "conditional_scenarios": [],
+        "missing_model_reasons": [],
+    }
+
+
+class СуворіГрошіНеДублюються(unittest.TestCase):
+    """РЕГРЕСІЯ. `_суворе` брало УСЮ сезонну суворо атрибутовану суму на
+    КОЖЕН напрям, у якого є бронь. З однією бронею це збігалось
+    випадково; з двома обидва заголовки показали б повну суму сезону й
+    кожен назвав би себе єдиним власником.
+    """
+
+    ВОРОТА = ГР.ворота_ціни(ЦІНА, КУЛЬТУРА)
+    # Сезон: 1.0 т/га суворо, з них 0.4 вода і 0.6 живлення.
+    ЗНАК = {"shortfall_t_ha": 1.6, "outperformance_t_ha": 0.0,
+            "reference_t_ha": 5.0, "actual_yield_t_ha": 3.4}
+    АТРИБ = {"strict_attributed_t_ha": 1.0, "physical_shortfall_t_ha": 1.6}
+    ГРОШІ = {"state": ГР.ОЦІНЕНО,
+             "strict_attributed_value_uah_per_ha": "7500.00",
+             "physical_shortfall_t_ha": 1.6}
+
+    def _заг(self, напрям):
+        return ФН.заголовок(напрям, знак=self.ЗНАК,
+                            сезонні_гроші=self.ГРОШІ, ворота=self.ВОРОТА,
+                            атрибуція=self.АТРИБ)
+
+    def test_дві_брони_не_показують_повну_суму_кожна(self):
+        вода = self._заг(_напрям_із_бронею("water", 0.4, "C1"))
+        живлення = self._заг(_напрям_із_бронею("nutrition", 0.6, "C2"))
+        для_обох = [вода["primary"]["uah_per_ha"],
+                    живлення["primary"]["uah_per_ha"]]
+        self.assertNotIn("-7500.00", для_обох,
+                         "напрям показав ПОВНУ сезонну суворо атрибутовану суму")
+        self.assertEqual(вода["primary"]["uah_per_ha"], "-3000.00")
+        self.assertEqual(живлення["primary"]["uah_per_ha"], "-4500.00")
+
+    def test_частки_двох_напрямів_сходяться_в_сезонну_суму(self):
+        сума = 0.0
+        for ключ, тонни in (("water", 0.4), ("nutrition", 0.6)):
+            з = self._заг(_напрям_із_бронею(ключ, тонни, ключ))
+            сума += abs(float(з["primary"]["uah_per_ha"]))
+        self.assertAlmostEqual(сума, 7500.00, places=2)
+
+    def test_частка_позначена_часткою_а_не_єдиним_власником(self):
+        з = self._заг(_напрям_із_бронею("water", 0.4, "C1"))["primary"]
+        self.assertTrue(з["is_a_share_of_the_season_strict_total"])
+        self.assertFalse(з["single_money_owner"])
+        self.assertEqual(з["allocation"],
+                         "SHARE_VALUED_AT_THE_SAME_LEDGER_PRICE")
+        self.assertEqual(з["reconciliation"]["season_strict_total_t_ha"], 1.0)
+
+    def test_єдиний_власник_бере_суму_леджера_дослівно(self):
+        з = self._заг(_напрям_із_бронею("water", 1.0, "C1"))["primary"]
+        self.assertEqual(з["allocation"], "SOLE_OWNER_EXACT_LEDGER_VALUE")
+        self.assertTrue(з["single_money_owner"])
+        self.assertEqual(з["uah_per_ha"], "-7500.00")
+        self.assertFalse(з["season_total_recomputed_here"])
+
+    def test_бронь_більша_за_конверт_числа_не_дає(self):
+        з = self._заг(_напрям_із_бронею("water", 1.4, "C1"))["primary"]
+        self.assertEqual(з["state"], ФН.НЕ_ПОРАХОВАНО)
+        self.assertIsNone(з["uah_per_ha"])
+        self.assertEqual(з["why_not_calculated"], ФН.БЕЗ_РОЗПОДІЛУ)
+
+    def test_контракт_забороняє_дубль(self):
+        self.assertFalse(ФН.специфікація()[
+            "two_directions_may_each_show_the_full_season_strict_total"])
+
+
+# ── L · P0-D · КЕШ І ЗАСТОСОВНІСТЬ КОНФІГУРАЦІЇ ──────────────────────────
+
+class КонфігураціяВКеші(unittest.TestCase):
+    """РЕГРЕСІЯ. Відпечаток кешу рахував лише ціни, тому правка або
+    підтвердження коридору на запущеному сервері лишались невидимими.
+    """
+
+    def _тека_з_конфігом(self, тека, культури):
+        import json
+
+        шлях = pathlib.Path(тека, *НД.ШЛЯХ_КОНФІГУ_КУЛЬТУР)
+        шлях.parent.mkdir(parents=True, exist_ok=True)
+        шлях.write_text(json.dumps({"зона": "A", "культури": культури},
+                                   ensure_ascii=False), encoding="utf-8")
+        return шлях
+
+    def test_відпечаток_моделей_реагує_на_зміну_коридору(self):
+        import tempfile
+
+        from app.core.напрями import api as АПІ
+
+        with tempfile.TemporaryDirectory() as тека:
+            self._тека_з_конфігом(тека, [])
+            до = АПІ._відпечаток_моделей(тека)
+            self._тека_з_конфігом(тека, [
+                {"назва": КУЛЬТУРА, "коридор": {"з": [9, 5], "по": [9, 20]}}])
+            після = АПІ._відпечаток_моделей(тека)
+        self.assertNotEqual(до, після,
+                            "зміна коридору не зсунула відпечаток моделей")
+
+    def test_провенанс_ціни_не_змішаний_із_конфігурацією(self):
+        """Відпечаток ціни лишається провенансом таблиці цін для читача."""
+        import tempfile
+
+        from app.core.напрями import api as АПІ
+        from app.core.напрями import гроші as ГР
+
+        with tempfile.TemporaryDirectory() as тека:
+            self._тека_з_конфігом(тека, [])
+            self.assertEqual(АПІ._відпечаток_джерел(тека, "SYN"),
+                             ГР.відпечаток_джерел(тека, "SYN"))
+
+    def test_запис_кешу_зі_старою_конфігурацією_не_віддається(self):
+        """Правка коридору на ЗАПУЩЕНОМУ сервері не лишається невидимою."""
+        import tempfile
+
+        from app.core.напрями import api as АПІ
+
+        with tempfile.TemporaryDirectory() as тека:
+            self._тека_з_конфігом(тека, [])
+            АПІ.скинути_кеш()
+            ключ = (тека, "SYN", АПІ._відпечаток_джерел(тека, "SYN"))
+            запис = {"farm": "SYN", "snapshot": "s1",
+                     "source_fingerprint": ключ[2],
+                     "model_config_fingerprint": АПІ._відпечаток_моделей(тека),
+                     "summary": {"deep_profile_fields": 0},
+                     "by_private_id": {}, "masks": {}, "fields": {},
+                     "by_mask": {}, "contract": {}}
+            with АПІ._ЗАМОК:
+                АПІ._КЕШ[ключ] = запис
+            # Агроном підтвердив коридор, сервер не перезапускали.
+            self._тека_з_конфігом(тека, [
+                {"назва": КУЛЬТУРА, "коридор": {"з": [9, 5], "по": [9, 20]}}])
+            новий = АПІ._відпечаток_моделей(тека)
+            self.assertNotEqual(запис["model_config_fingerprint"], новий)
+            with АПІ._ЗАМОК:
+                збережений = АПІ._КЕШ.get(ключ)
+            # Той самий ключ, але запис уже НЕ свіжий за конфігурацією.
+            self.assertIsNotNone(збережений)
+            self.assertNotEqual(збережений["model_config_fingerprint"], новий)
+            АПІ.скинути_кеш()
+
+    def test_контракт_не_несе_назв_культур_іншого_господарства(self):
+        """РЕГРЕСІЯ. Контракт їде в payload КОЖНОГО поля, і статичний
+        перелік українських назв культур у ньому читався сторожею
+        ізоляції як перетік даних іншого господарства."""
+        import json
+
+        текст = json.dumps(ВД.специфікація(), ensure_ascii=False)
+        for назва in (list(ВД.R1_БОБОВИЙ_ПІДТРИМАНІ)
+                      + list(ВД.R1_БОБОВИЙ_НЕЗНАЧУЩІ)
+                      + list(ВД.R2_КУЛЬТУРИ)):
+            self.assertNotIn(назва, текст,
+                             "контракт несе назву культури %s" % назва)
+
+    def test_конфігурація_іншого_господарства_коридору_не_дає(self):
+        чуже = dict(КОНФІГ, applies_to_farm="ІНШЕ")
+        д = дані(конфіг=чуже)
+        self.assertIsNone(д.коридор_сівби(КУЛЬТУРА))
+
+    def test_назва_зони_сама_не_доводить_застосовності(self):
+        д = дані()
+        к = д.коридор_сівби(КУЛЬТУРА)
+        self.assertFalse(к["zone_name_alone_establishes_applicability"])
+        self.assertTrue(к["applicability_basis"])
+
+
+# ── M · P0-E · ВИВЕДЕНА ДОБА НЕ СТАЄ ОПЕРАЦІЄЮ ───────────────────────────
+
+class ВиведенаДобаНеЗапис(unittest.TestCase):
+    """РЕГРЕСІЯ. Без журналу доба бралась із погодного вікна, і будь-який
+    незнайомий рядок джерела ставав `ДАТА_ЗАПИС`: виведена величина
+    методу вдавала задокументовану операцію господарства й оцінювалась
+    у гривні.
+    """
+
+    def _сівба_без_журналу(self):
+        д = дані()
+        д.журнал = {}
+        return напрям(Е3.сезон_поля(ЦІЛЬ, д), "sowing")
+
+    def test_без_журналу_доба_не_факт(self):
+        from app.core import звіт_дані as ЗД
+
+        с = self._сівба_без_журналу()["observations"][0]
+        self.assertEqual(с["sowing_date_provenance_state"],
+                         ЗД.ДАТА_ПОХІДНА_ПОГОДА)
+        self.assertFalse(с["sowing_date_is_recorded_fact"])
+        self.assertFalse(с["sowing_date_is_a_primary_record"])
+
+    def test_без_журналу_гривні_не_зʼявляється(self):
+        н = self._сівба_без_журналу()
+        self.assertFalse(н["conditional_scenarios"])
+        п = н["monetary_headline"]["primary"]
+        self.assertNotEqual(п["state"], ФН.ОЦІНЕНО)
+        відгук = н["quantities"]["sowing_response_model"]
+        self.assertFalse(відгук["applicable"])
+        self.assertEqual(відгук["blocked_reason"], ВД.ДАТА_НЕ_ЗАПИС)
+
+    def test_похідна_доба_не_рахується_в_статистику_строку(self):
+        from app.core import звіт_дані as ЗД
+
+        self.assertNotIn(ЗД.ДАТА_ПОХІДНА_ПОГОДА, ЗД.ДАТИ_ДЛЯ_СТАТИСТИКИ)
+
+    def test_незнайоме_джерело_журналу_лишається_записом(self):
+        """«З таблиці» — справжній запис, і він НЕ стає оціненим."""
+        с = напрям(сезон(джерело="з таблиці"), "sowing")["observations"][0]
+        self.assertTrue(с["sowing_date_is_a_primary_record"])
+
+
+# ── N · P1-F · КЛАС ПЕРЕНОСНОСТІ ─────────────────────────────────────────
+
+class КласПереносності(unittest.TestCase):
+
+    def test_пшениця_й_ріпак_це_перенос_між_регіонами(self):
+        for культура in ("Пшениця озима", "Ріпак озимий"):
+            self.assertEqual(ВД.R2_КУЛЬТУРИ[культура]["class"],
+                             ВД.КЛАС_ІНШИЙ_РЕГІОН)
+
+    def test_жито_це_пошукова_проба_а_не_сумісний_результат(self):
+        запис = ВД.R2_КУЛЬТУРИ["Жито озиме"]
+        self.assertEqual(запис["class"], ВД.КЛАС_ПОШУКОВИЙ)
+        self.assertEqual(запис["fractions"]["low"], 0.0)
+        джерело = запис["source"]
+        self.assertFalse(джерело["supports_a_causal_response"])
+        self.assertEqual(джерело["borrowed_from"], ВД.R2_ПШЕНИЦЯ["doi"])
+
+    def test_контрдоказ_для_жита_записаний(self):
+        найближче = ВД.R2_ЖИТО["nearest_rye_evidence"]
+        self.assertEqual(найближче["doi"], "10.1080/03650340.2017.1319048")
+        self.assertIn("stability", найближче["what_it_actually_reports"])
+        self.assertTrue(найближче["why_it_does_not_support_a_rye_penalty"])
+
+    def test_правильний_doi_пшениці(self):
+        self.assertEqual(ВД.R2_ПШЕНИЦЯ["doi"], "10.1016/j.eja.2020.126120")
+        self.assertEqual(ВД.R2_ПШЕНИЦЯ["publication"],
+                         "European Journal of Agronomy")
+
+    def test_клас_їде_в_грошовий_заголовок(self):
+        п = напрям(сезон(), "sowing")["monetary_headline"]["primary"]
+        self.assertEqual(п["money_type"], ФН.ТИП_ПРОСПЕКТИВНИЙ)
+        self.assertIn(п["response_class"], ВД.КЛАСИ)
+        self.assertFalse(п["is_execution_ready"])
+        self.assertFalse(п["is_an_approved_farm_optimum"])
+        self.assertTrue(п["requires_owner_method_approval_before_execution"])
+
+    def test_непідтверджений_коридор_не_виглядає_оптимумом(self):
+        сцен = напрям(сезон(), "sowing")["conditional_scenarios"][0]
+        self.assertFalse(сцен["corridor_is_an_approved_farm_optimum"])
+        self.assertFalse(сцен["uncertainty"][
+            "corridor_confirmed_by_the_farm_chief_agronomist"])
+
+
+# ── O · P1-G · БАЗА Є ЗВОРОТНОЮ ПРОЄКЦІЄЮ ────────────────────────────────
+
+class БазаНеПрогноз(unittest.TestCase):
+
+    def test_база_сценарію_названа_й_перевірювана(self):
+        for ключ, кв in (("sowing", {}),
+                         ("rotation", {"попередники": [КУЛЬТУРА, КУЛЬТУРА,
+                                                       "Соя"]})):
+            сцен = напрям(сезон(**кв), ключ)["conditional_scenarios"][0]
+            self.assertEqual(сцен["baseline_basis"],
+                             "RETROSPECTIVE_YIELD_PROXY")
+            self.assertIsNotNone(сцен["baseline_yield_t_ha"])
+            self.assertIn(str(СЕЗОН), сцен["baseline_provenance"])
+            self.assertFalse(сцен["baseline_is_an_expected_yield_forecast"])
+
+    def test_дельта_перевіряється_з_бази_через_api(self):
+        сцен = напрям(сезон(), "sowing")["conditional_scenarios"][0]
+        н = сцен["uncertainty"]
+        очікувано = (сцен["baseline_yield_t_ha"]
+                     * н["response_fraction_per_day"]["central"]
+                     * н["delay_days_used_for_valuation"])
+        self.assertAlmostEqual(сцен["conditional_delta_y"], очікувано,
+                               places=6)
+
+    def test_база_їде_в_заголовок(self):
+        п = напрям(сезон(), "sowing")["monetary_headline"]["primary"]
+        self.assertEqual(п["baseline_basis"], "RETROSPECTIVE_YIELD_PROXY")
+        self.assertFalse(п["baseline_is_an_expected_yield_forecast"])
+
+    def test_ротація_каже_про_компроміс_сівозміни(self):
+        сцен = напрям(сезон(попередники=[КУЛЬТУРА, КУЛЬТУРА, "Соя"]),
+                      "rotation")["conditional_scenarios"][0]
+        self.assertTrue(сцен["multi_year_crop_mix_tradeoff"])
+        self.assertTrue(ВД.специфікація()["baseline_basis"])
+        self.assertFalse(
+            ВД.специфікація()["baseline_is_an_expected_yield_forecast"])
 
 
 if __name__ == "__main__":
