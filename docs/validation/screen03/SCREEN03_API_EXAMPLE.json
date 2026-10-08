@@ -3618,11 +3618,11 @@
       "Соняшник": "ACTIVE",
       "Соя": "ACTIVE"
     },
-    "revisions": 8,
+    "revisions": 10,
     "working_presentation": "ex VAT (Owner decision 2026-10-08)",
     "competing_authority_used": false,
     "old_price_book_used": false,
-    "fingerprint": "d81130096eb6a6ca"
+    "fingerprint": "cfaa51b89a9bb58e"
   },
   "quantities_contract": {
     "version": "screen03-quantities/1.0.0",
