@@ -55,9 +55,13 @@ assert.ok(!reportScreen.includes('(дс.частка_досяжного || 0.8)'
 
 assert.ok(!/ZH_\d+_\d+/.test(screen), 'Screen 03 must not ship a hard-coded farm field code');
 
-contains('fieldListCollapsed: false');
+/* PR #51 replaced the `false` literal with a preference that survives the
+   session. The guard follows the real initialisation: a false default, the
+   stored preference read through sessionStorage, and the state seeded from it. */
+contains('let fieldListInitiallyCollapsed = false;');
+contains("sessionStorage.getItem(fieldListStorageKey) === '1'");
+contains('fieldListCollapsed: fieldListInitiallyCollapsed');
 contains('data-f03-list-toggle');
-contains('state.fieldListCollapsed=!state.fieldListCollapsed;repaint();');
 contains('data-f03-step="-1"');
 contains('data-f03-step="1"');
 contains('е03-body ${state.fieldListCollapsed?\'is-field-list-collapsed\':\'\'}');
@@ -80,14 +84,37 @@ assert.ok(screen.includes("state.tab==='nature'?combined") &&
   screen.includes("state.tab==='factors'?`${signedYieldMarkup()}") &&
   screen.includes(': groupedMoney(f,p)'),
   'each approved tab must retain a distinct working body');
-assert.ok(screen.includes("else if(b.dataset.f03ListToggle){state.fieldListCollapsed=!state.fieldListCollapsed;repaint();}"),
-  'collapse must toggle workspace width without resetting field, filters or tab state');
 assert.match(css, /\.е03-body\{grid-template-columns:minmax\(270px,24%\) minmax\(0,1fr\);/,
   'expanded Screen 03 must keep the field navigator as the left peer region');
 assert.ok(css.includes('.е03-body.is-field-list-collapsed{grid-template-columns:minmax(0,1fr)}') &&
   css.includes('.е03-body.is-field-list-collapsed .е03-matrix-panel{display:none}'),
   'collapse must release navigator width to the dossier instead of removing working tabs');
-const collapseHandler = screen.match(/else if\(b\.dataset\.f03ListToggle\)\{([^}]+)\}/)?.[1] || '';
+/* The handler is read with balanced braces. A `[^}]+` match stops at the first
+   `}` — since PR #51 that is the try-block brace, which silently shrank the
+   preservation check below to the first two lines of the handler. */
+function handlerBody(marker) {
+  const at = screen.indexOf(marker);
+  assert.ok(at >= 0, `missing handler: ${marker}`);
+  const start = screen.indexOf('{', at);
+  assert.ok(start >= 0, `handler has no body: ${marker}`);
+  let depth = 0;
+  for (let i = start; i < screen.length; i += 1) {
+    if (screen[i] === '{') depth += 1;
+    else if (screen[i] === '}') {
+      depth -= 1;
+      if (depth === 0) return screen.slice(start + 1, i);
+    }
+  }
+  assert.fail(`unbalanced handler: ${marker}`);
+  return '';
+}
+const collapseHandler = handlerBody('else if(b.dataset.f03ListToggle)');
+assert.ok(/state\.fieldListCollapsed\s*=\s*!state\.fieldListCollapsed;/.test(collapseHandler),
+  'collapse must flip the field-list state');
+assert.ok(/sessionStorage\.setItem\(fieldListStorageKey,\s*state\.fieldListCollapsed \? '1' : '0'\)/.test(collapseHandler),
+  'collapse must persist the Owner preference for the session');
+assert.ok(/\brepaint\(\);/.test(collapseHandler),
+  'collapse must repaint the workspace so the dossier takes the released width');
 assert.ok(!/state\.(field|type|query|tab|factorTab|factorSeason)\s*=/.test(collapseHandler),
   'collapse must preserve selected field, filter/search, top tab and active substate');
 
