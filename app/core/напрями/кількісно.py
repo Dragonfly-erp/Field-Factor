@@ -81,53 +81,178 @@ from app.core import відгук_ґрунту as ВГ
 # Витяжки, які сам авторитет відгуку оголошує невідомими.
 НЕВІДОМА_ВИТЯЖКА_МАРКЕРИ = ("невідом", "не вказал", "unknown")
 
+# ── ЩО КАЛІБРУВАННЯ КРИВОЇ СПРАВДІ ВИМІРЯЛО ──────────────────────────────
+#
+# ВІДОМИЙ МЕТОД І СУМІСНИЙ МЕТОД — РІЗНІ РЕЧІ. Перша редакція вважала, що
+# непорожня назва витяжки вже дає сумісність: мовляв, лабораторія метод
+# назвала — значить, число можна кладти на криву. Це неправда. Крива
+# калібрована на КОНКРЕТНІЙ витяжці, і число з іншої витяжки лежить на
+# іншій шкалі, навіть коли обидві назви відомі.
+#
+# Найгостріше це видно на сірці. Протокол Агроінвесту називає витяжку
+# `P500ppm` (фосфатна, 500 ppm P). Критичний рівень 12 мг/кг у самому
+# авторитеті виведений із Penn State, де мова про **Mehlich-3 S**. Це
+# різні витяжки, і перевідного правила між ними авторитет не наводить.
+# Отже метод ЗАПИСАНИЙ, але з калібруванням кривої не зведений — і
+# вигадувати коефіцієнт переводу тут нема права.
+#
+# Таблиця нижче — не нове наукове твердження, а перелік того, що вже
+# оголошено: `витяжка` кожного показника плюс гармонізації, які вже живуть
+# у продукті (`Olsen→Bray` робить крок нормалізації ґрунту, і його
+# результат уже лежить на шкалі Bray).
+МЕТОД_ЗАПИСАНИЙ = "записаний, але не зведений із калібруванням"
 
-def сумісність_витяжки(пок, оголошена=None):
-    """Чи витяжка цього показника названа й сумісна з калібруванням кривої.
+КАЛІБРУВАННЯ = {
+    "P": {
+        "calibration_extraction": "Bray-1",
+        "calibration_source": "Tri-State Fertilizer Recommendations · "
+                              "Ohioline AGF-518",
+        # Прямий збіг шкали.
+        "accepts": ("bray-1", "bray1", "bray 1", "bray"),
+        # Уже оголошені гармонізації: число переведене в шкалу калібрування.
+        "harmonised": {"olsen→bray": "the soil normalisation step converts "
+                                     "Olsen to the Bray scale and labels the "
+                                     "result Olsen→Bray"},
+    },
+    "K": {
+        "calibration_extraction": "NH₄Ac",
+        "calibration_source": "відгук_на_рівень.json · _витяжка",
+        "accepts": ("nh4ac", "nh₄ac", "nh4oac", "ammonium acetate",
+                    "амоній-ацетат", "амонійацетат"),
+        "harmonised": {},
+    },
+    "Mg": {
+        "calibration_extraction": "NH₄Ac",
+        "calibration_source": "відгук_на_рівень.json · _витяжка",
+        "accepts": ("nh4ac", "nh₄ac", "nh4oac", "ammonium acetate",
+                    "амоній-ацетат", "амонійацетат"),
+        "harmonised": {},
+    },
+    "S": {
+        # Критичний рівень 12 мг/кг виведений із роботи про Mehlich-3 S.
+        "calibration_extraction": "Mehlich-3 S",
+        "calibration_source": ("Penn State Extension · критичний рівень "
+                               "Mehlich-3 S близько 15 ppm; NDSU про межі "
+                               "сульфатного тесту"),
+        "accepts": ("mehlich-3", "mehlich3", "mehlich 3", "m3", "м3"),
+        "harmonised": {},
+        "why_strict": ("the authority itself calls sulfur the weakest of the "
+                       "six indicators and notes that the sulfate test "
+                       "barely predicts response in a humid climate"),
+    },
+}
 
-    `оголошена` — метод, який НАЗВАВ протокол цього господарства (доїхав до
-    носія ґрунту). Він головніший за загальну примітку авторитету: саме він
-    і є відповіддю на питання «чим міряли ОЦЕ число».
 
-    НАВІЩО. Крива відгуку калібрована на КОНКРЕТНІЙ витяжці: Bray-1 для
-    фосфору, NH₄Ac для калію й магнію. Якщо лабораторія методу не назвала,
-    число лишається виміром, але сказати «цей рівень означає такий відгук»
-    не можна — порівнюються різні шкали. Авторитет відгуку оголошує це сам
-    у полі `витяжка`, і тут читається саме воно, а не вигадується друге
-    правило.
+def _нормалізувати_метод(текст):
+    return " ".join(str(текст or "").strip().lower().split())
+
+
+def калібрування(ключ):
+    """Що саме калібрувало криву цього показника. Без вигадок."""
+    return КАЛІБРУВАННЯ.get(ключ) or {}
+
+
+def сумісність_витяжки(пок, оголошена=None, ключ=None):
+    """ДВА різні питання, які раніше були одним.
+
+        METHOD_RECORDED        чи відомо, ЧИМ міряли це число;
+        CALIBRATION_COMPATIBLE чи це та сама шкала, на якій калібрована
+                               крива відгуку.
+
+    Перше не дає другого. Протокол може чесно назвати витяжку, і вона все
+    одно буде іншою шкалою: сірка Агроінвесту виміряна `P500ppm`, а
+    критичний рівень кривої виведений із роботи про Mehlich-3 S. Поки між
+    ними немає оголошеного правила зведення, відповідь — «метод записаний,
+    з калібруванням не зведений», і коефіцієнта переводу тут ніхто не
+    вигадує.
+
+    Записаний метод НІКУДИ не зникає: він лишається виміряним фактом
+    джерела, а фізичний сценарій — попереднім. Він лише не стає
+    застосовним і не отримує гривні.
     """
-    if (оголошена or "").strip():
-        # Протокол господарства назвав метод · він і вирішує.
-        return {"declared_extraction": оголошена.strip(),
-                "method_compatibility": МЕТОД_ЧИННИЙ,
-                "method_compatible": True,
-                "declared_by": "farm laboratory protocol",
-                "why": "the farm protocol states the extraction for this "
-                       "indicator, so the measured level can be matched to "
-                       "the calibration scale",
-                "authority_vocabulary": "app/core/lab.py"}
+    калібр = калібрування(ключ) if ключ else {}
+    калібрувальна = калібр.get("calibration_extraction")
+    приймає = tuple(калібр.get("accepts") or ())
+    гармонізації = dict(калібр.get("harmonised") or {})
+
+    def вихід(записаний, сумісний, стан, чому, джерело=None, правило=None):
+        # «Метод записаний» означає, що хтось НАЗВАВ витяжку. Примітка
+        # авторитету «невідома — лабораторія не вказала» назвою методу не
+        # є, тому такий стан записаним не рахується.
+        записано = (записаний is not None
+                    and стан not in (МЕТОД_ПІД_ПИТАННЯМ, МЕТОД_НЕМАЄ))
+        return {
+            "declared_extraction": записаний,
+            "method_recorded": записано,
+            "calibration_extraction": калібрувальна,
+            "calibration_source": калібр.get("calibration_source"),
+            "calibration_compatible": сумісний,
+            # Ворота нижче за течією читають саме це поле; ім'я збережено.
+            "method_compatible": сумісний,
+            "method_compatibility": стан,
+            "harmonisation_rule": правило,
+            "conversion_factor_invented": False,
+            "measurement_preserved": True,
+            "declared_by": джерело,
+            "why": чому,
+            "authority_vocabulary": "app/core/lab.py",
+        }
+
+    # ── 1 · метод, НАЗВАНИЙ протоколом господарства ──────────────────────
+    якщо = _нормалізувати_метод(оголошена)
+    if якщо:
+        if not калібрувальна:
+            return вихід(оголошена.strip(), False, МЕТОД_ЗАПИСАНИЙ,
+                         "the farm protocol states the extraction, but this "
+                         "indicator declares no calibration extraction to "
+                         "match it against",
+                         джерело="farm laboratory protocol")
+        # Гармонізації СПЕРШУ: позначка «olsen→bray» несе слово «bray» як
+        # підрядок, і простий збіг проковтнув би саме правило зведення.
+        for правило, опис in гармонізації.items():
+            if правило in якщо:
+                return вихід(оголошена.strip(), True, МЕТОД_ЧИННИЙ,
+                             "the value is already harmonised to the "
+                             "calibration scale: %s" % опис,
+                             джерело="farm laboratory protocol",
+                             правило=правило)
+        if any(а in якщо for а in приймає):
+            return вихід(оголошена.strip(), True, МЕТОД_ЧИННИЙ,
+                         "the farm protocol states %r, which is the "
+                         "extraction the curve is calibrated on (%s)"
+                         % (оголошена.strip(), калібрувальна),
+                         джерело="farm laboratory protocol")
+        # Метод відомий, шкала інша, правила зведення немає.
+        return вихід(
+            оголошена.strip(), False, МЕТОД_ЗАПИСАНИЙ,
+            "the farm protocol states %r, but the curve is calibrated on %s "
+            "and no declared rule converts one scale into the other; the "
+            "measurement stays a source fact and the response stays "
+            "provisional%s"
+            % (оголошена.strip(), калібрувальна,
+               " (" + калібр["why_strict"] + ")" if калібр.get("why_strict")
+               else ""),
+            джерело="farm laboratory protocol")
+
+    # ── 2 · метод із примітки самого авторитету ──────────────────────────
     витяжка = str((пок or {}).get("витяжка") or "").strip()
     if not витяжка:
-        return {"declared_extraction": None,
-                "method_compatibility": МЕТОД_НЕМАЄ,
-                "method_compatible": False,
-                "why": "the response authority declares no extraction for "
-                       "this indicator"}
-    низ = витяжка.lower()
+        return вихід(None, False, МЕТОД_НЕМАЄ,
+                     "the response authority declares no extraction for this "
+                     "indicator")
+    низ = _нормалізувати_метод(витяжка)
     if any(м in низ for м in НЕВІДОМА_ВИТЯЖКА_МАРКЕРИ):
-        return {"declared_extraction": витяжка,
-                "method_compatibility": МЕТОД_ПІД_ПИТАННЯМ,
-                "method_compatible": False,
-                "why": ("the laboratory did not state the extraction method, "
-                        "so the measured level cannot be matched to the "
-                        "calibration scale of the response curve"),
-                "authority_vocabulary": "app/core/lab.py"}
-    return {"declared_extraction": витяжка,
-            "method_compatibility": МЕТОД_ЧИННИЙ,
-            "method_compatible": True,
-            "why": "the authority declares the extraction the curve is "
-                   "calibrated on",
-            "authority_vocabulary": "app/core/lab.py"}
+        return вихід(витяжка, False, МЕТОД_ПІД_ПИТАННЯМ,
+                     "the laboratory did not state the extraction method, so "
+                     "the measured level cannot be matched to the calibration "
+                     "scale of the response curve")
+    if приймає and not any(а in низ for а in приймає):
+        return вихід(витяжка, False, МЕТОД_ЗАПИСАНИЙ,
+                     "the authority notes %r while the curve is calibrated "
+                     "on %s" % (витяжка, калібрувальна))
+    return вихід(витяжка, True, МЕТОД_ЧИННИЙ,
+                 "the authority declares the extraction the curve is "
+                 "calibrated on")
 
 # Авторитет кривої відгуку ґрунту · статус оголошений у самому файлі.
 АВТОРИТЕТ_ҒРУНТУ = "app/core/фактор_поля/params/відгук_на_рівень.json"
@@ -283,7 +408,7 @@ def відгук_елемента(ключ, проба, культура, вро
     виміряне = проба.get(пок.get("колонка"))
     джерела = ВГ.джерела(ключ) if hasattr(ВГ, "джерела") else None
     сумісність = сумісність_витяжки(
-        пок, (методи or {}).get("%s_method" % ключ))
+        пок, (методи or {}).get("%s_method" % ключ), ключ)
     # Втрата на ОГОЛОШЕНОМУ цільовому рівні — тією самою функцією й тим
     # самим ланцюгом множників, що й втрата на поточному рівні.
     цільова_частка, цільовий_рівень = _втрата_на_цілі(ключ, проба, культура,
@@ -844,8 +969,16 @@ def специфікація():
         "scenarios_are_additive": False,
         "extraction_compatibility_gates_the_response_not_the_measurement":
             True,
-        "method_compatibility_states": [МЕТОД_ЧИННИЙ, МЕТОД_ПІД_ПИТАННЯМ,
+        "method_compatibility_states": [МЕТОД_ЧИННИЙ, МЕТОД_ЗАПИСАНИЙ,
+                                        МЕТОД_ПІД_ПИТАННЯМ,
                                         МЕТОД_НЕПРИДАТНИЙ, МЕТОД_НЕМАЄ],
+        "method_recorded_implies_calibration_compatible": False,
+        "calibration_by_indicator": {
+            к: {"calibration_extraction": в["calibration_extraction"],
+                "calibration_source": в["calibration_source"],
+                "harmonisations": sorted(в.get("harmonised") or {})}
+            for к, в in КАЛІБРУВАННЯ.items()},
+        "conversion_factor_invented": False,
         "method_authority_vocabulary": "app/core/lab.py",
         "second_sulfur_rule_created": False,
         "second_response_authority_created": False,

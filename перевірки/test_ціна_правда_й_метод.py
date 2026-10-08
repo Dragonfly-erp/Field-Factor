@@ -415,15 +415,34 @@ class КругообігМетоду(unittest.TestCase):
                                     30.0, елементи=("S",), сезон=2026)
         з = КВ.живлення_кількісно(ознаки, {}, "Горох", 30.0,
                                   елементи=("S",), сезон=2026)
-        # Без методу — позначена гіпотеза; з методом із протоколу — сумісний.
-        self.assertTrue(без["scenarios"][0]["is_a_marked_hypothesis"])
-        self.assertFalse(без["scenarios"][0]["valuation_eligible"])
-        self.assertFalse(з["scenarios"][0]["is_a_marked_hypothesis"])
-        self.assertTrue(з["scenarios"][0]["method_compatible"])
-        self.assertTrue(з["scenarios"][0]["valuation_eligible"])
+        # ЩО ДОВОДИТЬ КРУГООБІГ: метод із рядка 4 ДОЇХАВ до оцінювача.
+        без_сум = без["indicators"][0]["extraction_compatibility"]
+        з_сум = з["indicators"][0]["extraction_compatibility"]
+        self.assertFalse(без_сум["method_recorded"])
+        self.assertTrue(з_сум["method_recorded"])
+        self.assertEqual(з_сум["declared_extraction"],
+                         "монокальційфосфат 500 ppm P")
+        # СУМІСНІСТЬ вирішує таблиця калібрування, а не сам факт запису:
+        # фосфатна витяжка — не шкала Mehlich-3, якою калібрована крива.
+        self.assertFalse(з_сум["calibration_compatible"])
+        self.assertEqual(з_сум["calibration_extraction"], "Mehlich-3 S")
+        self.assertTrue(з["scenarios"][0]["is_a_marked_hypothesis"])
+        self.assertFalse(з["scenarios"][0]["valuation_eligible"])
         # ЧИСЛО НЕ ЗМІНИЛОСЬ: метод керує придатністю, не арифметикою.
         self.assertEqual(без["scenarios"][0]["conditional_delta_y"],
                          з["scenarios"][0]["conditional_delta_y"])
+
+    def test_кругообіг_із_сумісною_витяжкою_відкриває_ворота(self):
+        """Той самий шлях, але протокол називає шкалу калібрування."""
+        карта = {"58008": {"S_method": "Mehlich-3"}}
+        носій = [{"sample_id": "58008", "S": 4.7561, "ЄКО": 15.0}]
+        носій, _ = ІН.злити_методи(носій, карта)
+        res = КВ.живлення_кількісно(dict(носій[0]), {}, "Горох", 30.0,
+                                    елементи=("S",), сезон=2026)
+        сум = res["indicators"][0]["extraction_compatibility"]
+        self.assertTrue(сум["method_recorded"])
+        self.assertTrue(сум["calibration_compatible"])
+        self.assertTrue(res["scenarios"][0]["valuation_eligible"])
 
     def test_порожній_рядок_методу_не_вигадує_методу(self):
         import openpyxl
@@ -487,6 +506,132 @@ class КругообігМетоду(unittest.TestCase):
         сум = res["indicators"][0]["extraction_compatibility"]
         self.assertFalse(сум["method_compatible"])
         self.assertNotIn("500 ppm", str(сум["declared_extraction"]))
+
+
+# ── МЕТОД ВІДОМИЙ ≠ МЕТОД СУМІСНИЙ ІЗ КАЛІБРУВАННЯМ ─────────────────────
+
+class СумісністьКалібрування(unittest.TestCase):
+    """РЕГРЕСІЯ. Непорожня назва витяжки давала `method_compatible=True`, і
+    `P500ppm` ставав «сумісним» із кривою, каліброваною на Mehlich-3 S."""
+
+    def сум(self, ключ, метод):
+        from app.core import відгук_ґрунту as ВГ
+
+        пок = (ВГ.параметри()["показники"] or {}).get(ключ)
+        return КВ.сумісність_витяжки(пок, метод, ключ)
+
+    # ── негативні: метод записаний, шкала інша ───────────────────────────
+    def test_сірка_p500ppm_записана_але_не_сумісна(self):
+        с = self.сум("S", "P500ppm")
+        self.assertTrue(с["method_recorded"])
+        self.assertFalse(с["calibration_compatible"])
+        self.assertFalse(с["method_compatible"])
+        self.assertEqual(с["method_compatibility"], КВ.МЕТОД_ЗАПИСАНИЙ)
+        self.assertEqual(с["calibration_extraction"], "Mehlich-3 S")
+        self.assertFalse(с["conversion_factor_invented"])
+        self.assertTrue(с["measurement_preserved"])
+        self.assertIsNone(с["harmonisation_rule"])
+
+    def test_фосфор_olsen_без_зведення_не_сумісний(self):
+        с = self.сум("P", "Olsen")
+        self.assertTrue(с["method_recorded"])
+        self.assertFalse(с["calibration_compatible"])
+        self.assertEqual(с["calibration_extraction"], "Bray-1")
+
+    def test_калій_mehlich_не_сумісний_із_амоній_ацетатом(self):
+        с = self.сум("K", "Mehlich-3")
+        self.assertTrue(с["method_recorded"])
+        self.assertFalse(с["calibration_compatible"])
+
+    def test_невідома_витяжка_це_не_записаний_метод(self):
+        с = self.сум("S", None)
+        self.assertFalse(с["method_recorded"])
+        self.assertFalse(с["calibration_compatible"])
+        self.assertEqual(с["method_compatibility"], КВ.МЕТОД_ПІД_ПИТАННЯМ)
+
+    # ── позитивні: шкала та сама або зведена ─────────────────────────────
+    def test_фосфор_bray_сумісний(self):
+        с = self.сум("P", "Bray")
+        self.assertTrue(с["method_recorded"])
+        self.assertTrue(с["calibration_compatible"])
+        self.assertEqual(с["method_compatibility"], КВ.МЕТОД_ЧИННИЙ)
+
+    def test_наявна_гармонізація_olsen_bray_зберігається(self):
+        """Крок нормалізації вже переводить Olsen у шкалу Bray."""
+        с = self.сум("P", "Olsen→Bray")
+        self.assertTrue(с["calibration_compatible"])
+        self.assertEqual(с["harmonisation_rule"], "olsen→bray")
+
+    def test_калій_і_магній_на_амоній_ацетаті_сумісні(self):
+        for ключ in ("K", "Mg"):
+            с = self.сум(ключ, "NH4Ac")
+            self.assertTrue(с["calibration_compatible"], ключ)
+            self.assertEqual(с["calibration_extraction"], "NH₄Ac", ключ)
+
+    def test_сірка_на_mehlich_була_б_сумісною(self):
+        с = self.сум("S", "Mehlich-3")
+        self.assertTrue(с["calibration_compatible"])
+
+    # ── наслідки для сценарію ────────────────────────────────────────────
+    def test_p500ppm_не_стає_застосовним_ані_оціненим(self):
+        res = КВ.живлення_кількісно(
+            {"S": 4.7561, "ЄКО": 15.0, "S_method": "P500ppm"}, {}, "Горох",
+            30.0, елементи=("S",), сезон=2026)
+        р, с = res["indicators"][0], res["scenarios"][0]
+        # Вимір і фізичний сценарій ЗБЕРЕЖЕНІ…
+        self.assertEqual(р["measured"], 4.7561)
+        self.assertIsNotNone(р["diagnostic_loss_c_ha"])
+        self.assertIsNotNone(с["conditional_delta_y"])
+        # …але застосовним і оцінюваним не стають.
+        self.assertTrue(с["is_a_marked_hypothesis"])
+        self.assertFalse(с["applicable"])
+        self.assertFalse(с["valuation_eligible"])
+        self.assertEqual(с["blocked_reason"], КВ.ВИТЯЖКА_НЕСУМІСНА)
+
+    def test_p500ppm_не_оцінюється_в_гривні(self):
+        from app.core.напрями import гроші as ГР
+
+        res = КВ.живлення_кількісно(
+            {"S": 4.7561, "ЄКО": 15.0, "S_method": "P500ppm"}, {}, "Горох",
+            30.0, елементи=("S",), сезон=2026)
+        ворота = ГР.ворота_ціни(
+            {"crop": "Горох", "price_uah_t": 10000,
+             "as_of_date": "2026-09-20", "source": "тест",
+             "vat_status": "without VAT", "delivery_basis": "EXW",
+             "price_class": "contract", "snapshot_version": "t/1",
+             "farm_ownership": "ESTABLISHED",
+             "source_kind": "farm_directory"}, "Горох")
+        оцінений = ГР.оцінити_сценарій(res["scenarios"][0], ворота)
+        self.assertIsNone(оцінений["preplanning_gross_uah_per_ha"])
+        self.assertEqual(оцінений["preplanning_state"], КВ.ВИТЯЖКА_НЕСУМІСНА)
+        self.assertTrue(оцінений["physical_estimate_preserved"])
+
+    def test_pkmg_числа_не_змінились_від_цієї_правки(self):
+        """Жоден НЕсірчаний результат не зрушив."""
+        очікуване = {("P", "Bray"): 5.73, ("P", "Olsen→Bray"): 5.73,
+                     ("K", "NH4Ac"): 3.73, ("Mg", "NH4Ac"): 0.0}
+        for (ключ, метод), недобір in очікуване.items():
+            колонка = "P_Bray_норм" if ключ == "P" else ключ
+            вимір = {"P": 8.0, "K": 70.0, "Mg": 90.0}[ключ]
+            res = КВ.живлення_кількісно(
+                {"ЄКО": 15.0, колонка: вимір, "%s_method" % ключ: метод}, {},
+                "Горох", 30.0, елементи=(ключ,), сезон=2026)
+            р = res["indicators"][0]
+            self.assertTrue(р["extraction_compatibility"]["calibration_compatible"],
+                            (ключ, метод))
+            self.assertAlmostEqual(р["diagnostic_loss_c_ha"], недобір, places=2,
+                                   msg=(ключ, метод))
+
+    def test_контракт_оголошує_межу(self):
+        к = КВ.специфікація()
+        self.assertFalse(к["method_recorded_implies_calibration_compatible"])
+        self.assertFalse(к["conversion_factor_invented"])
+        self.assertIn(КВ.МЕТОД_ЗАПИСАНИЙ, к["method_compatibility_states"])
+        калібр = к["calibration_by_indicator"]
+        self.assertEqual(калібр["S"]["calibration_extraction"], "Mehlich-3 S")
+        self.assertEqual(калібр["P"]["calibration_extraction"], "Bray-1")
+        self.assertEqual(калібр["P"]["harmonisations"], ["olsen→bray"])
+        self.assertEqual(калібр["S"]["harmonisations"], [])
 
 
 # ── ДВА ГОСПОДАРСТВА · ТА САМА КУЛЬТУРА ─────────────────────────────────
