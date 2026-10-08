@@ -3,6 +3,8 @@
 
 **СТАТУС:** `VERIFIED_GITHUB_CODE_CHECKPOINT / WINDOWS_MAIN_SMOKE_NOT_VERIFIED / PRODUCT_NOT_100_PERCENT_COMPLETE`
 
+**Постійні завдання після checkpoint:** [#53 — Claude Windows/BAT/backup](https://github.com/Dragonfly-erp/Field-Factor/issues/53) → [#54 — Work desktop field-list acceptance](https://github.com/Dragonfly-erp/Field-Factor/issues/54) → [#55 — P1 кількісний Screen 03](https://github.com/Dragonfly-erp/Field-Factor/issues/55). **Це записи завдань, не доказ виконання та не автоматичний запуск агентів.**
+
 **ЦЕ ПЕРШЕ, ЩО ЧИТАЄ НОВА СЕСІЯ.** Це оперативна пам’ять, а не новий LOCKED-контракт. Не підміняти нею `FIELDFACTOR_OWNER_DECISION_LOG.md`, `FIELDFACTOR_OWNER_CORE_INTENT_2026-10-06.md` або методні контракти.
 
 ## 0. Головна вимога Owner — НЕ ЗАГУБИТИ
