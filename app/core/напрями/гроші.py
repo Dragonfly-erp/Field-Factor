@@ -54,6 +54,10 @@ import os
 ОЦІНЕНО = "VALUED"
 НЕМА_ЦІНИ = "NO_PRICE_RECORD_FOR_THIS_CROP"
 ПРОВЕНАНС_НЕПОВНИЙ = "PRICE_PROVENANCE_INCOMPLETE"
+ВЛАСНІСТЬ_НЕ_ДОВЕДЕНА = "PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED"
+ЗНАЧЕННЯ_НЕПРИДАТНЕ = "PRICE_VALUE_INVALID"
+НЕМА_ГОРИЗОНТУ = "MISSING_SCENARIO_HORIZON"
+КЛАС_НЕВІДОМИЙ = "UNKNOWN_PRICE"
 НЕПРИДАТНИЙ_ЕТАЛОН = "REFERENCE_NOT_MONEY_ELIGIBLE"
 НЕМА_НЕДОБОРУ = "NO_ELIGIBLE_PHYSICAL_SHORTFALL"
 ПЕРЕВИЩЕННЯ = "OUTPERFORMANCE_IS_NOT_VALUED_AS_LOSS"
@@ -66,40 +70,130 @@ def _число(x):
         return None
 
 
-def прочитати_ціни(корінь, farm_id=None):
-    """Погосподарственна таблиця цін продукції · читаємо, не вигадуємо.
+# Де шукається ціна ЦЬОГО господарства, у порядку переваги. Перший шлях —
+# власна тека господарства: там файл належить йому за розташуванням.
+# Другий — спільна таблиця бази, і вона належить господарству ЛИШЕ коли
+# сама це оголошує полем `господарство`/`farm`.
+ШЛЯХИ_ЦІН = (
+    ("farm_directory", ("{farm}", "ціни.json")),
+    ("farm_directory", ("{farm}", "prices.json")),
+    ("shared_database", ("_АІК_база", "проміжне", "prices.json")),
+)
 
-    `farm_id` у ключі навмисно: ціна належить ГОСПОДАРСТВУ, і ціна одного
-    не має права оцінювати недобір іншого.
+
+def _рядок_у_запис(р, farm_id, джерело, шлях, власність):
+    запис = {}
+    for полe, імена in ВІДПОВІДНІСТЬ.items():
+        for імʼя in імена:
+            if р.get(імʼя) not in (None, ""):
+                запис[полe] = р[імʼя]
+                break
+    запис["source_file"] = os.path.basename(шлях)
+    запис["source_kind"] = джерело
+    запис["declared_farm"] = (р.get("господарство") or р.get("farm")
+                              or р.get("farm_id"))
+    запис["farm_ownership"] = власність
+    запис["farm"] = farm_id if власність == "ESTABLISHED" else None
+    return запис
+
+
+def прочитати_ціни(корінь, farm_id=None):
+    """Ціни продукції ЦЬОГО господарства · власність доводиться, не дописується.
+
+    НАВІЩО ТАК СТРОГО. Дописати `farm_id` до рядка спільного файла — це не
+    власність, а здогад: та сама культура в іншому господарстві коштує
+    інакше, і підставити чужу ціну означало б оцінити недобір чужими
+    грошима. Тому власність ВСТАНОВЛЮЄТЬСЯ лише двома способами:
+
+        1 · файл лежить у теці самого господарства;
+        2 · рядок спільного файла САМ називає своє господарство.
+
+    Інакше рядок читається, зберігається й позначається
+    `NOT_ESTABLISHED` — і до оцінювання не допускається.
     """
-    шлях = os.path.join(корінь, "_АІК_база", "проміжне", "prices.json")
-    if not os.path.exists(шлях):
-        return {}, {"source_file": шлях, "exists": False, "rows": 0,
-                    "farm": farm_id}
-    with io.open(шлях, encoding="utf-8") as ф:
-        рядки = json.load(ф) or []
+    спроби = []
     таблиця = {}
-    for р in рядки:
-        if not isinstance(р, dict):
+    for джерело, частини in ШЛЯХИ_ЦІН:
+        частини = tuple(ч.format(farm=farm_id or "") for ч in частини)
+        if not all(частини):
             continue
-        запис = {}
-        for полe, імена in ВІДПОВІДНІСТЬ.items():
-            for імʼя in імена:
-                if р.get(імʼя) not in (None, ""):
-                    запис[полe] = р[імʼя]
-                    break
-        культура = запис.get("crop")
-        if not культура or _число(запис.get("price_uah_t")) is None:
+        шлях = os.path.join(корінь, *частини)
+        наявний = os.path.exists(шлях)
+        спроби.append({"kind": джерело, "path": шлях, "exists": наявний})
+        if not наявний or таблиця:
             continue
-        запис["farm"] = farm_id
-        запис["source_file"] = os.path.basename(шлях)
-        таблиця[str(культура).strip()] = запис
-    return таблиця, {"source_file": шлях, "exists": True, "rows": len(рядки),
-                     "crops_with_a_price": sorted(таблиця),
-                     "farm": farm_id,
-                     "authority": "farm crop price table",
-                     "competing_authority_used": False,
-                     "old_price_book_used": False}
+        try:
+            with io.open(шлях, encoding="utf-8") as ф:
+                рядки = json.load(ф) or []
+        except (OSError, ValueError) as біда:
+            спроби[-1]["error"] = "%s: %s" % (type(біда).__name__, біда)
+            continue
+        спроби[-1]["rows"] = len(рядки)
+        for р in рядки:
+            if not isinstance(р, dict):
+                continue
+            оголошене = (р.get("господарство") or р.get("farm")
+                         or р.get("farm_id"))
+            if джерело == "farm_directory":
+                власність = "ESTABLISHED"
+            elif оголошене and farm_id and str(оголошене) == str(farm_id):
+                власність = "ESTABLISHED"
+            elif оголошене:
+                власність = "BELONGS_TO_ANOTHER_FARM"
+            else:
+                власність = "NOT_ESTABLISHED"
+            запис = _рядок_у_запис(р, farm_id, джерело, шлях, власність)
+            культура = запис.get("crop")
+            if not культура or _число(запис.get("price_uah_t")) is None:
+                continue
+            if власність == "BELONGS_TO_ANOTHER_FARM":
+                # Чужа ціна не кладеться в таблицю цього господарства взагалі.
+                continue
+            таблиця[str(культура).strip()] = запис
+        спроби[-1]["used"] = bool(таблиця)
+    вибране = next((с for с in спроби if с.get("used")), None)
+    власності = sorted({з["farm_ownership"] for з in таблиця.values()})
+    return таблиця, {
+        "farm": farm_id,
+        "searched": спроби,
+        "source_file": (вибране or {}).get("path"),
+        "source_kind": (вибране or {}).get("kind"),
+        "exists": bool(вибране),
+        "rows": (вибране or {}).get("rows", 0),
+        "crops_with_a_price": sorted(таблиця),
+        "farm_ownership_states": власності,
+        "farm_ownership_established": власності == ["ESTABLISHED"],
+        "price_annotated_with_the_requested_farm_is_not_ownership": True,
+        "authority": "farm crop price table",
+        "competing_authority_used": False,
+        "old_price_book_used": False,
+        "fingerprint": відпечаток(спроби),
+    }
+
+
+def відпечаток(спроби):
+    """Відпечаток джерел ціни · щоб кеш не віддавав стару ціну як свіжу.
+
+    ЗА ВМІСТОМ, А НЕ ЗА ЧАСОМ ПРАВКИ. Час правки має роздільність секунди,
+    і правка в межах тієї ж секунди лишалась невидимою; розмір теж не
+    змінюється, коли 7000 стає 9500. Тому тут хеш САМОГО ВМІСТУ.
+    """
+    import hashlib
+
+    частини = []
+    for с in спроби:
+        if not с.get("exists"):
+            частини.append("%s:absent" % с["path"])
+            continue
+        try:
+            with open(с["path"], "rb") as ф:
+                вміст = ф.read()
+            частини.append("%s:%d:%s" % (
+                с["path"], len(вміст),
+                hashlib.sha256(вміст).hexdigest()[:32]))
+        except OSError:
+            частини.append("%s:unreadable" % с["path"])
+    return hashlib.sha256("|".join(частини).encode("utf-8")).hexdigest()[:16]
 
 
 def ворота_ціни(запис, культура):
@@ -116,6 +210,47 @@ def ворота_ціни(запис, культура):
             "no_fallback_crop_used": True,
             "no_web_fetch_performed": True,
         }
+    # 1 · ВЛАСНІСТЬ. Анотація запитаним господарством власністю не є.
+    власність = запис.get("farm_ownership")
+    if власність != "ESTABLISHED":
+        return {
+            "state": ВЛАСНІСТЬ_НЕ_ДОВЕДЕНА, "eligible": False,
+            "crop": культура,
+            "farm_ownership": власність,
+            "declared_farm": запис.get("declared_farm"),
+            "source_kind": запис.get("source_kind"),
+            "missing_fields": ["farm ownership of the price record"],
+            "why": ("the price record does not establish which farm it "
+                    "belongs to: it lies in the shared database and names no "
+                    "farm, so attaching it to this farm would be a guess"),
+            "no_fallback_crop_used": True,
+            "no_web_fetch_performed": True,
+            "owner_decision_required": (
+                "put the price table in the farm directory, or declare the "
+                "farm inside each shared price row"),
+        }
+    # 2 · ЗНАЧЕННЯ. Ціна мусить бути додатною, дата — названою.
+    ціна = _число(запис.get("price_uah_t"))
+    негаразди = []
+    if ціна is None or ціна <= 0:
+        негаразди.append("price_uah_t must be a positive number")
+    дата = str(запис.get("as_of_date") or "").strip()
+    if len(дата) < 10 or дата[4] != "-" or дата[7] != "-":
+        негаразди.append("as_of_date must be an ISO date (YYYY-MM-DD)")
+    клас = str(запис.get("price_class") or "").strip()
+    if клас.upper() == КЛАС_НЕВІДОМИЙ:
+        негаразди.append("price_class is %s: an unknown class is not a "
+                         "supported class" % КЛАС_НЕВІДОМИЙ)
+    if негаразди:
+        return {
+            "state": ЗНАЧЕННЯ_НЕПРИДАТНЕ, "eligible": False,
+            "crop": культура, "problems": негаразди,
+            "missing_fields": [],
+            "why": "; ".join(негаразди),
+            "no_fallback_crop_used": True,
+            "no_web_fetch_performed": True,
+        }
+    # 3 · ПОВНОТА ПРОВЕНАНСУ.
     бракує = [п for п in ОБОВʼЯЗКОВІ_ПОЛЯ
               if запис.get(п) in (None, "") or not str(запис[п]).strip()]
     if бракує:
@@ -145,6 +280,8 @@ def ворота_ціни(запис, культура):
         "price_class": запис["price_class"],
         "snapshot_version": запис["snapshot_version"],
         "farm": запис.get("farm"),
+        "farm_ownership": власність,
+        "source_kind": запис.get("source_kind"),
         "no_fallback_crop_used": True,
         "no_web_fetch_performed": True,
     }
@@ -228,22 +365,39 @@ def оцінити_недобір(знак, ворота, атрибуція=Non
     вихід["gross_shortfall_value_uah_per_ha"] = str(валова)
     вихід["price_uah_t"] = str(ціна)
     if атрибуція:
-        суворо = atrib = атрибуція.get("strict_attributed_t_ha")
+        суворо = атрибуція.get("strict_attributed_t_ha")
         нічия = атрибуція.get("strict_unattributed_t_ha")
         if суворо is not None and нічия is not None:
+            # ТОЧНО ДО КОПІЙКИ, І БЕЗ ПРИПИСУВАННЯ ОКРУГЛЕННЯ ПРИЧИНІ.
+            #
+            # Оголошена політика: кожна частина множиться на ціну й
+            # округлюється до копійки ПІВ-ВГОРУ; нічия потім дістається
+            # ВІДНІМАННЯМ від валової. Тому сума збігається з валовою
+            # ТОЧНО за побудовою, а різниця округлення лишається в нічиїй —
+            # там, де вона нічого не стверджує про причину.
+            політика = decimal.ROUND_HALF_UP
             с = (decimal.Decimal(str(суворо)) * ціна).quantize(
-                decimal.Decimal("0.01"))
-            н = (decimal.Decimal(str(нічия)) * ціна).quantize(
-                decimal.Decimal("0.01"))
+                decimal.Decimal("0.01"), rounding=політика)
+            н = валова - с
             вихід["strict_attributed_value_uah_per_ha"] = str(с)
             вихід["unattributed_value_uah_per_ha"] = str(н)
-            # Єдина обовʼязкова сума: леджер зводиться до копійки.
-            вихід["ledger_identity_holds"] = abs(
-                (с + н) - валова) <= decimal.Decimal("0.02")
+            вихід["rounding_policy"] = {
+                "unit": "0.01 UAH",
+                "mode": "ROUND_HALF_UP",
+                "attributed_rounded_then_unattributed_by_subtraction": True,
+                "rounding_difference_allocated_to_a_cause": False,
+                "why": ("a rounding remainder says nothing about a cause, so "
+                        "it stays in the unattributed remainder"),
+            }
+            вихід["ledger_identity_holds"] = (с + н) == валова
             вихід["ledger_identity"] = ("strict attributed + unattributed = "
                                         "eligible historical shortfall")
-            вихід["strict_attributed_t_ha"] = atrib
+            вихід["ledger_identity_tolerance_uah"] = "0.00"
+            вихід["strict_attributed_t_ha"] = суворо
             вихід["unattributed_t_ha"] = нічия
+            # Фізичний розклад лишається авторитетним і недоторканим.
+            вихід["physical_decomposition_authority"] = (
+                "Cause Attribution P2 · unchanged")
     return вихід
 
 
@@ -263,6 +417,23 @@ def оцінити_сценарій(сцен, ворота):
     вихід["is_a_net_budget"] = False
     if дельта is None:
         вихід["preplanning_state"] = "NO_CONDITIONAL_DELTA_Y"
+        return вихід
+    # ГОРИЗОНТ ОБОВʼЯЗКОВИЙ. Вартість приросту без сказаного «за який
+    # період» — це число без змісту; фізичний ΔY при цьому лишається.
+    if not (сцен.get("horizon") or "").strip() if isinstance(
+            сцен.get("horizon"), str) else not сцен.get("horizon"):
+        вихід["preplanning_state"] = НЕМА_ГОРИЗОНТУ
+        вихід["why"] = ("the scenario declares no horizon: a gross value "
+                        "without a period is not a value")
+        вихід["physical_estimate_preserved"] = True
+        return вихід
+    # МЕТОД МУСИТЬ БУТИ СУМІСНИЙ. Позначена гіпотеза не оцінюється.
+    if сцен.get("valuation_eligible") is False:
+        вихід["preplanning_state"] = (сцен.get("blocked_reason")
+                                     or "SCENARIO_NOT_VALUATION_ELIGIBLE")
+        вихід["why"] = ("the scenario is a marked hypothesis: its response "
+                        "is not method-compatible, so it is not valued")
+        вихід["physical_estimate_preserved"] = True
         return вихід
     if not ворота.get("eligible"):
         вихід["preplanning_state"] = ворота["state"]
@@ -292,7 +463,16 @@ def специфікація():
         "web_price_fetch_performed": False,
         "zero_substituted_for_an_unknown_price": False,
         "valuation_states": [ОЦІНЕНО, НЕМА_ЦІНИ, ПРОВЕНАНС_НЕПОВНИЙ,
+                             ВЛАСНІСТЬ_НЕ_ДОВЕДЕНА, ЗНАЧЕННЯ_НЕПРИДАТНЕ,
                              НЕПРИДАТНИЙ_ЕТАЛОН, НЕМА_НЕДОБОРУ, ПЕРЕВИЩЕННЯ],
+        "price_farm_ownership_required": True,
+        "annotating_a_shared_price_with_the_farm_is_not_ownership": False,
+        "unknown_price_class_is_supported": False,
+        "rounding_policy": {"unit": "0.01 UAH", "mode": "ROUND_HALF_UP",
+                            "exact_to_the_cent": True,
+                            "rounding_difference_allocated_to_a_cause": False},
+        "preplanning_requires_a_horizon": True,
+        "preplanning_requires_method_compatibility": True,
         "gross_shortfall_is_lost_net_profit": False,
         "outperformance_valued_as_negative_loss": False,
         "diagnostic_reference_becomes_canonical_money": False,

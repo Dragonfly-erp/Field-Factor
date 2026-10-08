@@ -125,12 +125,155 @@ class КриваВідгуку(unittest.TestCase):
         self.assertEqual(res["scenarios"], [])
 
 
+# ── FIX 1 · ΔY = ОГОЛОШЕНИЙ КОНТРАСТ, А НЕ ПОВНЕ ЗНЯТТЯ ВТРАТИ ──────────
+
+class КонтрастСценарію(unittest.TestCase):
+    """РЕГРЕСІЯ. Сценарій оголошував перехід до RY 0,95, а ΔY брав повний
+    діагностичний недобір — тобто перехід до RY 1,0."""
+
+    def рядок(self, ключ, проба, культура="Пшениця озима", врожай=70.0):
+        res = КВ.живлення_кількісно(
+            {"P_Bray_норм": проба.get("P_Bray"), "K": проба.get("K"),
+             "Mg": проба.get("Mg"), "S": проба.get("S"),
+             "ЄКО": проба.get("ЄКО")},
+            {"H_percent": проба.get("H_percent"),
+             "pH_H2O": проба.get("pH_H2O")},
+            культура, врожай, елементи=(ключ,), сезон=2026)
+        return res["indicators"][0], res["scenarios"]
+
+    def test_нижче_цілі_дає_додатний_приріст(self):
+        р, сценарії = self.рядок("P", {"P_Bray": 8.0, "ЄКО": 15.0})
+        self.assertLess(р["measured"], р["target_level"])
+        self.assertTrue(сценарії)
+        с = сценарії[0]
+        self.assertGreater(с["conditional_delta_y"], 0)
+        self.assertEqual(с["status"], КВ.ПЕРЕНЕСЕНА_МОДЕЛЬ)
+        # Приріст рівно той, що дає оголошений контраст втрат.
+        знято = с["uncertainty"]["loss_fraction_removed"]
+        досяжний = с["baseline"]["attainable_yield_c_ha"]
+        self.assertAlmostEqual(с["conditional_delta_y"],
+                               round(досяжний * знято / 10.0, 4), places=3)
+
+    def test_рівно_на_цілі_дає_нуль_а_не_порожнечу(self):
+        р, _ = self.рядок("P", {"P_Bray": 25.0, "ЄКО": 15.0})
+        self.assertEqual(р["loss_fraction"], 0.0)
+        self.assertEqual(р["diagnostic_loss_c_ha"], 0.0)
+        # На цілі сценарію корекції не пропонується взагалі.
+        with self.subTest("нуль — це результат"):
+            self.assertEqual(р["loss_fraction_at_target"], 0.0)
+
+    def test_вище_цілі_не_дає_приросту(self):
+        р, сценарії = self.рядок("P", {"P_Bray": 60.0, "ЄКО": 15.0})
+        self.assertGreater(р["measured"], р["target_level"])
+        self.assertEqual(р["loss_fraction"], 0.0)
+        self.assertEqual(сценарії, [])
+
+    def test_ціль_кислотності_не_знімає_всю_втрату(self):
+        """РЕГРЕСІЯ. Кислотність: ціль — поріг 15 % ємності, де крива сама
+        обіцяє 0,9 відносного урожаю, а не 1,0."""
+        р, сценарії = self.рядок("pH", {"H_percent": 46.0, "pH_H2O": 6.0,
+                                        "ЄКО": 20.0})
+        self.assertEqual(р["target_level"], 15.0)
+        self.assertGreater(р["loss_fraction_at_target"], 0.0)
+        с = сценарії[0]
+        self.assertFalse(
+            с["alternative"]["target_removes_the_whole_theoretical_loss"])
+        # ΔY МЕНШЕ за повне зняття втрати.
+        повне = round(р["diagnostic_loss_c_ha"] / 10.0, 4)
+        self.assertLess(с["conditional_delta_y"], повне)
+
+    def test_множники_застосовані_по_обидва_боки(self):
+        р, сценарії = self.рядок("S", {"S": 5.0, "ЄКО": 15.0})
+        с = сценарії[0]
+        self.assertTrue(с["evidence"]["multipliers_applied_on_both_sides"])
+        self.assertIsNotNone(с["evidence"]["response_frequency"])
+
+    def test_сценарій_несе_базу_горизонт_і_не_є_історією(self):
+        _, сценарії = self.рядок("P", {"P_Bray": 8.0, "ЄКО": 15.0})
+        с = сценарії[0]
+        self.assertEqual(с["baseline_crop"], "Пшениця озима")
+        self.assertEqual(с["baseline_season"], 2026)
+        self.assertEqual(с["baseline_yield_c_ha"], 70.0)
+        self.assertEqual(с["horizon"], КВ.ГОРИЗОНТ_СЦЕНАРІЮ)
+        self.assertFalse(с["is_historical_yield_recovery"])
+        self.assertFalse(с["additive_with_other_scenarios"])
+
+
+# ── FIX 2 · СУМІСНІСТЬ ВИТЯЖКИ ──────────────────────────────────────────
+
+class СумісністьВитяжки(unittest.TestCase):
+    """РЕГРЕСІЯ. Сірка з невідомою витяжкою давала ΔY 0,4767 т/га як
+    застосовний і оцінюваний відгук."""
+
+    def сірка(self):
+        res = КВ.живлення_кількісно(
+            {"S": 4.7561, "ЄКО": 15.0}, {}, "Горох", 30.0,
+            елементи=("S",), сезон=2026)
+        return res["indicators"][0], res["scenarios"]
+
+    def test_вимір_сірки_зберігається(self):
+        р, _ = self.сірка()
+        self.assertEqual(р["measured"], 4.7561)
+        self.assertTrue(р["measurement_preserved"])
+
+    def test_витяжка_невідома_названа(self):
+        р, _ = self.сірка()
+        с = р["extraction_compatibility"]
+        self.assertFalse(с["method_compatible"])
+        self.assertEqual(с["method_compatibility"], КВ.МЕТОД_ПІД_ПИТАННЯМ)
+        self.assertIn("невідом", с["declared_extraction"])
+        self.assertEqual(с["authority_vocabulary"], "app/core/lab.py")
+
+    def test_відгук_сірки_це_позначена_гіпотеза(self):
+        _, сценарії = self.сірка()
+        с = сценарії[0]
+        self.assertTrue(с["is_a_marked_hypothesis"])
+        self.assertFalse(с["method_compatible"])
+        self.assertFalse(с["applicable"])
+        self.assertFalse(с["valuation_eligible"])
+        self.assertEqual(с["blocked_reason"], КВ.ВИТЯЖКА_НЕСУМІСНА)
+        self.assertIn("did not state the method", с["hypothesis_assumption"])
+        # Число лишається видимим як гіпотеза, не зникає.
+        self.assertIsNotNone(с["conditional_delta_y"])
+
+    def test_гіпотеза_сірки_не_оцінюється_в_гривні(self):
+        _, сценарії = self.сірка()
+        оцінений = ГР.оцінити_сценарій(сценарії[0],
+                                       ГР.ворота_ціни(ПОВНА_ЦІНА, "Горох"))
+        self.assertIsNone(оцінений["preplanning_gross_uah_per_ha"])
+        self.assertEqual(оцінений["preplanning_state"], КВ.ВИТЯЖКА_НЕСУМІСНА)
+        self.assertTrue(оцінений["physical_estimate_preserved"])
+
+    def test_сумісний_елемент_не_блокується(self):
+        res = КВ.живлення_кількісно({"P_Bray_норм": 8.0, "ЄКО": 15.0}, {},
+                                    "Горох", 30.0, елементи=("P",),
+                                    сезон=2026)
+        с = res["scenarios"][0]
+        self.assertTrue(с["method_compatible"])
+        self.assertFalse(с["is_a_marked_hypothesis"])
+        self.assertTrue(с["valuation_eligible"])
+
+    def test_невідома_витяжка_не_валить_усе_живлення(self):
+        """Брак методу блокує ЛИШЕ залежний відгук."""
+        res = КВ.живлення_кількісно(
+            {"P_Bray_норм": 8.0, "K": 70.0, "S": 4.7561, "ЄКО": 15.0}, {},
+            "Горох", 30.0, елементи=("P", "K", "S"), сезон=2026)
+        сумісні = [с for с in res["scenarios"] if с["method_compatible"]]
+        гіпотези = [с for с in res["scenarios"] if с["is_a_marked_hypothesis"]]
+        self.assertEqual(len(сумісні), 2)
+        self.assertEqual(len(гіпотези), 1)
+        self.assertIsNotNone(res["diagnostic_total_c_ha"])
+
+
 # ── ВОРОТА ЦІНИ ─────────────────────────────────────────────────────────
 
+# Придатна ціна: повний провенанс І доведена власність господарства.
 ПОВНА_ЦІНА = {"crop": "Соняшник", "price_uah_t": 18500,
               "as_of_date": "2024-11-05", "source": "farm contract",
               "vat_status": "without VAT", "delivery_basis": "EXW",
-              "price_class": "contract", "snapshot_version": "s/2024-11"}
+              "price_class": "contract", "snapshot_version": "s/2024-11",
+              "farm_ownership": "ESTABLISHED",
+              "source_kind": "farm_directory"}
 
 
 class ВоротаЦіни(unittest.TestCase):
@@ -240,7 +383,8 @@ class ПрогнознаОцінка(unittest.TestCase):
 
     def test_сценарій_оцінюється_своєю_дельтою(self):
         с = КВ.сценарій("action.correct_phosphorus", {"measured": 8.0},
-                        {"target": "critical"}, 0.5)
+                        {"target": "critical"}, 0.5,
+                        horizon=КВ.ГОРИЗОНТ_СЦЕНАРІЮ)
         оцінений = ГР.оцінити_сценарій(с, ГР.ворота_ціни(ПОВНА_ЦІНА,
                                                          "Соняшник"))
         self.assertEqual(оцінений["preplanning_gross_uah_per_ha"], "9250.00")
@@ -263,12 +407,135 @@ class ПрогнознаОцінка(unittest.TestCase):
         ворота = ГР.ворота_ціни(ПОВНА_ЦІНА, "Соняшник")
         історія = ГР.оцінити_недобір(знак, ворота)
         с = ГР.оцінити_сценарій(
-            КВ.сценарій("action.correct_phosphorus", {}, {}, 0.5), ворота)
+            КВ.сценарій("action.correct_phosphorus", {}, {}, 0.5,
+                        horizon=КВ.ГОРИЗОНТ_СЦЕНАРІЮ), ворота)
         self.assertNotEqual(с["preplanning_gross_uah_per_ha"],
                             історія["gross_shortfall_value_uah_per_ha"])
         self.assertEqual(с["preplanning_gross_uah_per_ha"], "9250.00")
         self.assertEqual(історія["gross_shortfall_value_uah_per_ha"],
                          "37000.00")
+
+
+# ── FIX 3 · ВЛАСНІСТЬ ЦІНИ ──────────────────────────────────────────────
+
+class ВласністьЦіни(unittest.TestCase):
+    """РЕГРЕСІЯ. Запис спільної таблиці анотувався запитаним господарством,
+    і це вважалось власністю."""
+
+    def test_спільна_таблиця_без_господарства_не_власність(self):
+        запис = dict(ПОВНА_ЦІНА, farm_ownership="NOT_ESTABLISHED",
+                     source_kind="shared_database")
+        в = ГР.ворота_ціни(запис, "Соняшник")
+        self.assertFalse(в["eligible"])
+        self.assertEqual(в["state"], ГР.ВЛАСНІСТЬ_НЕ_ДОВЕДЕНА)
+        self.assertTrue(в["owner_decision_required"])
+
+    def test_чужа_ціна_не_береться_за_назвою_культури(self):
+        запис = dict(ПОВНА_ЦІНА, farm_ownership="BELONGS_TO_ANOTHER_FARM",
+                     declared_farm="ІНШЕ")
+        в = ГР.ворота_ціни(запис, "Соняшник")
+        self.assertFalse(в["eligible"])
+        self.assertEqual(в["declared_farm"], "ІНШЕ")
+
+    def test_власність_із_теки_господарства(self):
+        запис = dict(ПОВНА_ЦІНА, farm_ownership="ESTABLISHED",
+                     source_kind="farm_directory")
+        в = ГР.ворота_ціни(запис, "Соняшник")
+        self.assertTrue(в["eligible"])
+        self.assertEqual(в["source_kind"], "farm_directory")
+
+    def test_відʼємна_й_нульова_ціна_відхиляються(self):
+        for ціна in (0, -1, "0"):
+            запис = dict(ПОВНА_ЦІНА, farm_ownership="ESTABLISHED",
+                         price_uah_t=ціна)
+            в = ГР.ворота_ціни(запис, "Соняшник")
+            self.assertEqual(в["state"], ГР.ЗНАЧЕННЯ_НЕПРИДАТНЕ, ціна)
+
+    def test_невідомий_клас_ціни_не_підтримується(self):
+        запис = dict(ПОВНА_ЦІНА, farm_ownership="ESTABLISHED",
+                     price_class="UNKNOWN_PRICE")
+        в = ГР.ворота_ціни(запис, "Соняшник")
+        self.assertEqual(в["state"], ГР.ЗНАЧЕННЯ_НЕПРИДАТНЕ)
+        self.assertTrue(any("UNKNOWN_PRICE" in п for п in в["problems"]))
+
+    def test_крива_дата_відхиляється(self):
+        запис = dict(ПОВНА_ЦІНА, farm_ownership="ESTABLISHED",
+                     as_of_date="2024")
+        в = ГР.ворота_ціни(запис, "Соняшник")
+        self.assertEqual(в["state"], ГР.ЗНАЧЕННЯ_НЕПРИДАТНЕ)
+
+    def test_справжні_ціни_агроінвесту_лишаються_заблокованими(self):
+        таблиця, провенанс = ГР.прочитати_ціни(str(КОРІНЬ / "робота"),
+                                               "Агроінвест")
+        self.assertFalse(провенанс["farm_ownership_established"])
+        self.assertTrue(
+            провенанс["price_annotated_with_the_requested_farm_is_not_ownership"])
+        for культура in таблиця:
+            в = ГР.ворота_ціни(таблиця[культура], культура)
+            self.assertFalse(в["eligible"], культура)
+
+
+# ── FIX 4 · КОПІЙКИ Й ГОРИЗОНТ ──────────────────────────────────────────
+
+class КопійкиЙГоризонт(unittest.TestCase):
+
+    ЗНАК = {"shortfall_t_ha": 1.55, "outperformance_t_ha": 0.0,
+            "reference_money_eligible": True, "shortfall_money_ready": True}
+
+    def ворота(self):
+        return ГР.ворота_ціни(dict(ПОВНА_ЦІНА,
+                                   farm_ownership="ESTABLISHED"), "Соняшник")
+
+    def test_леджер_зводиться_точно_без_допуску(self):
+        """РЕГРЕСІЯ. Тожсамість приймала розбіжність до 0,02 грн."""
+        о = ГР.оцінити_недобір(
+            self.ЗНАК, self.ворота(),
+            {"strict_attributed_t_ha": 0.261326,
+             "strict_unattributed_t_ha": 1.288674})
+        валова = decimal.Decimal(о["gross_shortfall_value_uah_per_ha"])
+        с = decimal.Decimal(о["strict_attributed_value_uah_per_ha"])
+        н = decimal.Decimal(о["unattributed_value_uah_per_ha"])
+        self.assertEqual(с + н, валова)
+        self.assertTrue(о["ledger_identity_holds"])
+        self.assertEqual(о["ledger_identity_tolerance_uah"], "0.00")
+
+    def test_округлення_не_приписується_причині(self):
+        о = ГР.оцінити_недобір(
+            self.ЗНАК, self.ворота(),
+            {"strict_attributed_t_ha": 0.333333,
+             "strict_unattributed_t_ha": 1.216667})
+        п = о["rounding_policy"]
+        self.assertFalse(п["rounding_difference_allocated_to_a_cause"])
+        self.assertTrue(п["attributed_rounded_then_unattributed_by_subtraction"])
+        self.assertEqual(п["mode"], "ROUND_HALF_UP")
+        валова = decimal.Decimal(о["gross_shortfall_value_uah_per_ha"])
+        self.assertEqual(
+            decimal.Decimal(о["strict_attributed_value_uah_per_ha"])
+            + decimal.Decimal(о["unattributed_value_uah_per_ha"]), валова)
+
+    def test_фізичний_розклад_не_змінений(self):
+        о = ГР.оцінити_недобір(
+            self.ЗНАК, self.ворота(),
+            {"strict_attributed_t_ha": 0.261326,
+             "strict_unattributed_t_ha": 1.288674})
+        self.assertEqual(о["strict_attributed_t_ha"], 0.261326)
+        self.assertEqual(о["unattributed_t_ha"], 1.288674)
+        self.assertIn("P2", о["physical_decomposition_authority"])
+
+    def test_сценарій_без_горизонту_не_оцінюється(self):
+        с = КВ.сценарій("action.correct_phosphorus", {}, {}, 0.5)
+        с["horizon"] = None
+        с["valuation_eligible"] = True
+        о = ГР.оцінити_сценарій(с, self.ворота())
+        self.assertIsNone(о["preplanning_gross_uah_per_ha"])
+        self.assertEqual(о["preplanning_state"], ГР.НЕМА_ГОРИЗОНТУ)
+        self.assertTrue(о["physical_estimate_preserved"])
+
+    def test_сценарій_з_горизонтом_оцінюється(self):
+        с = КВ.сценарій("action.correct_phosphorus", {}, {}, 0.5,
+                        horizon=КВ.ГОРИЗОНТ_СЦЕНАРІЮ, valuation_eligible=True)
+        о = ГР.оцінити_сценарій(с, self.ворота())
+        self.assertEqual(о["preplanning_gross_uah_per_ha"], "9250.00")
 
 
 # ── ДВА ГОСПОДАРСТВА ────────────────────────────────────────────────────

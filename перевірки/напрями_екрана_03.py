@@ -482,7 +482,7 @@ def матриця_покриття(поля):
                 if н["direction_key"] == ключ]
         статуси, перешкоди, рівні = {}, {}, {}
         сценаріїв = оцінених = суворих = діагностичних = 0
-        з_величинами = 0
+        з_величинами = числових = фактів = нулів = перенесених = 0
         for н in свої:
             величини = Е3_._величини(н.get("quantities"))
             if величини:
@@ -494,6 +494,14 @@ def матриця_покриття(поля):
                 if в.get("obstruction"):
                     перешкоди[в["obstruction"]] = перешкоди.get(
                         в["obstruction"], 0) + 1
+                if в["status"] == КВ.ЗАБЛОКОВАНО:
+                    continue
+                if Е3_.числове(в.get("value")):
+                    числових += 1
+                    нулів += в["status"] == КВ.ПОРАХОВАНО_НУЛЬ
+                    перенесених += в["status"] == КВ.ПЕРЕНЕСЕНА_МОДЕЛЬ
+                elif в.get("value") is not None:
+                    фактів += 1
             for с in (н.get("conditional_scenarios") or ()):
                 сценаріїв += 1
                 if с.get("preplanning_gross_uah_per_ha"):
@@ -503,18 +511,17 @@ def матриця_покриття(поля):
                 1 for е in (н.get("effect_estimates") or ())
                 if е.get("result_status") == КВ.ЛИШЕ_ДІАГНОСТИКА)
         усього = sum(статуси.values())
-        пораховано = (статуси.get(КВ.ПОРАХОВАНО, 0)
-                      + статуси.get(КВ.ПОРАХОВАНО_НУЛЬ, 0)
-                      + статуси.get(КВ.ПЕРЕНЕСЕНА_МОДЕЛЬ, 0)
-                      + статуси.get(КВ.ЛИШЕ_ДІАГНОСТИКА, 0))
         по_напряму[ключ] = {
             "direction_key": ключ,
             "field_seasons": len(свої),
             "field_seasons_with_quantities": з_величинами,
             "quantities_examined": усього,
-            "quantities_computed": пораховано,
+            "numeric_values_computed": числових,
+            "legitimate_zeros": нулів,
+            "recorded_text_or_date_facts": фактів,
+            "transferred_model_values": перенесених,
             "quantities_blocked": статуси.get(КВ.ЗАБЛОКОВАНО, 0),
-            "computed_over_examined": "%d/%d" % (пораховано, усього),
+            "numeric_over_examined": "%d/%d" % (числових, усього),
             "by_status": dict(sorted(статуси.items())),
             "by_evidence_level": dict(sorted(рівні.items())),
             "obstructions": dict(sorted(перешкоди.items())),
@@ -541,10 +548,17 @@ def матриця_покриття(поля):
         "by_direction": по_напряму,
         "quantities_examined": sum(в["quantities_examined"]
                                    for в in по_напряму.values()),
-        "quantities_computed": sum(в["quantities_computed"]
-                                   for в in по_напряму.values()),
+        "numeric_values_computed": sum(в["numeric_values_computed"]
+                                       for в in по_напряму.values()),
+        "legitimate_zeros": sum(в["legitimate_zeros"]
+                                for в in по_напряму.values()),
+        "recorded_text_or_date_facts": sum(в["recorded_text_or_date_facts"]
+                                           for в in по_напряму.values()),
+        "transferred_model_values": sum(в["transferred_model_values"]
+                                        for в in по_напряму.values()),
         "quantities_blocked": sum(в["quantities_blocked"]
                                   for в in по_напряму.values()),
+        "recorded_facts_are_not_counted_as_numeric_coverage": True,
         "obstructions": dict(sorted(усі_перешкоди.items())),
         "conditional_scenarios": sum(в["conditional_scenarios"]
                                      for в in по_напряму.values()),
@@ -727,9 +741,11 @@ def main(argv=None):
     print("  знак відхилення:", зв["signed_yield_states"])
     print("  шари води:", зв["water_layers"])
     м = зв["coverage_matrix"]
-    print("  величини: пораховано %d з %d · заблоковано %d"
-          % (м["quantities_computed"], м["quantities_examined"],
-             м["quantities_blocked"]))
+    print("  величини: числа %d · з них нулів %d · перенесених %d · "
+          "записані факти %d · заблоковано %d · розглянуто %d"
+          % (м["numeric_values_computed"], м["legitimate_zeros"],
+             м["transferred_model_values"], м["recorded_text_or_date_facts"],
+             м["quantities_blocked"], м["quantities_examined"]))
     print("  сценарії: %d · оцінені в грн: %d · сувора бронь: %d · "
           "діагностичні ефекти: %d"
           % (м["conditional_scenarios"], м["conditional_scenarios_valued"],
@@ -746,9 +762,11 @@ def main(argv=None):
                  зв["deep_profile_fields"], в["field_season_evaluations"],
                  в["assessment_directions"]))
         м_н = зв["coverage_matrix"]["by_direction"][ключ]
-        print("             величини %s · сценарії %d (у грн %d) · "
+        print("             числа %s (факти %d) · сценарії %d (у грн %d) · "
               "діагностика %d · сувора бронь %d"
-              % (м_н["computed_over_examined"], м_н["conditional_scenarios"],
+              % (м_н["numeric_over_examined"],
+                 м_н["recorded_text_or_date_facts"],
+                 м_н["conditional_scenarios"],
                  м_н["conditional_scenarios_valued"],
                  м_н["diagnostic_effects"], м_н["strict_attributions"]))
     return 0

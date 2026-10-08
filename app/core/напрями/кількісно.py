@@ -63,10 +63,57 @@ from app.core import відгук_ґрунту as ВГ
 РИЗИК_ПОДВІЙНОГО = "OVERLAP_OR_DOUBLE_COUNTING_RISK"
 НЕМА_ВІДГУКУ_ДІЇ = "MISSING_ACTION_RESPONSE_MODEL"
 НЕМА_ПРОВЕНАНСУ_ЦІНИ = "MISSING_PRICE_PROVENANCE"
+НЕМА_ВИХОДУ_ВРОЖАЮ = "MISSING_BASELINE_YIELD"
 ЗАМОК_КОНТРАКТУ = "LOCKED_CONTRACT_PROHIBITS_THIS_OUTPUT"
+ВИТЯЖКА_НЕСУМІСНА = "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN"
+НЕМА_ГОРИЗОНТУ = "MISSING_SCENARIO_HORIZON"
 ПЕРЕШКОДИ = (НЕМА_ВИМІРУ, НЕМА_МЕТОДУ, ЧАС_НЕСУМІСНИЙ,
              ПЕРЕНОС_НЕ_ПЕРЕВІРЕНИЙ, РИЗИК_ПОДВІЙНОГО, НЕМА_ВІДГУКУ_ДІЇ,
-             НЕМА_ПРОВЕНАНСУ_ЦІНИ, ЗАМОК_КОНТРАКТУ)
+             НЕМА_ПРОВЕНАНСУ_ЦІНИ, ЗАМОК_КОНТРАКТУ, ВИТЯЖКА_НЕСУМІСНА,
+             НЕМА_ГОРИЗОНТУ, НЕМА_ВИХОДУ_ВРОЖАЮ)
+
+# ── СУМІСНІСТЬ МЕТОДУ ВИТЯЖКИ · словник чинного авторитету лабораторії ───
+# Слова ті самі, що в `app/core/lab.py`: другого правила методу тут немає.
+МЕТОД_ЧИННИЙ = "чинний"
+МЕТОД_ПІД_ПИТАННЯМ = "під питанням"
+МЕТОД_НЕПРИДАТНИЙ = "непридатний метод"
+МЕТОД_НЕМАЄ = "немає"
+# Витяжки, які сам авторитет відгуку оголошує невідомими.
+НЕВІДОМА_ВИТЯЖКА_МАРКЕРИ = ("невідом", "не вказал", "unknown")
+
+
+def сумісність_витяжки(пок):
+    """Чи витяжка цього показника названа й сумісна з калібруванням кривої.
+
+    НАВІЩО. Крива відгуку калібрована на КОНКРЕТНІЙ витяжці: Bray-1 для
+    фосфору, NH₄Ac для калію й магнію. Якщо лабораторія методу не назвала,
+    число лишається виміром, але сказати «цей рівень означає такий відгук»
+    не можна — порівнюються різні шкали. Авторитет відгуку оголошує це сам
+    у полі `витяжка`, і тут читається саме воно, а не вигадується друге
+    правило.
+    """
+    витяжка = str((пок or {}).get("витяжка") or "").strip()
+    if not витяжка:
+        return {"declared_extraction": None,
+                "method_compatibility": МЕТОД_НЕМАЄ,
+                "method_compatible": False,
+                "why": "the response authority declares no extraction for "
+                       "this indicator"}
+    низ = витяжка.lower()
+    if any(м in низ for м in НЕВІДОМА_ВИТЯЖКА_МАРКЕРИ):
+        return {"declared_extraction": витяжка,
+                "method_compatibility": МЕТОД_ПІД_ПИТАННЯМ,
+                "method_compatible": False,
+                "why": ("the laboratory did not state the extraction method, "
+                        "so the measured level cannot be matched to the "
+                        "calibration scale of the response curve"),
+                "authority_vocabulary": "app/core/lab.py"}
+    return {"declared_extraction": витяжка,
+            "method_compatibility": МЕТОД_ЧИННИЙ,
+            "method_compatible": True,
+            "why": "the authority declares the extraction the curve is "
+                   "calibrated on",
+            "authority_vocabulary": "app/core/lab.py"}
 
 # Авторитет кривої відгуку ґрунту · статус оголошений у самому файлі.
 АВТОРИТЕТ_ҒРУНТУ = "app/core/фактор_поля/params/відгук_на_рівень.json"
@@ -211,6 +258,11 @@ def відгук_елемента(ключ, проба, культура, вро
     пок = (ВГ.параметри()["показники"] or {}).get(ключ) or {}
     виміряне = проба.get(пок.get("колонка"))
     джерела = ВГ.джерела(ключ) if hasattr(ВГ, "джерела") else None
+    сумісність = сумісність_витяжки(пок)
+    # Втрата на ОГОЛОШЕНОМУ цільовому рівні — тією самою функцією й тим
+    # самим ланцюгом множників, що й втрата на поточному рівні.
+    цільова_частка, цільовий_рівень = _втрата_на_цілі(ключ, проба, культура,
+                                                     пок, рівень_кр)
     return {
         "indicator": ключ,
         "indicator_name": пок.get("назва"),
@@ -229,10 +281,49 @@ def відгук_елемента(ключ, проба, культура, вро
         "sources": джерела,
         "authority_status": СТАТУС_АВТОРИТЕТУ,
         "transferability": ПЕРЕНОСНІСТЬ_КРИВОЇ,
+        # Сумісність методу · блокує ВІДГУК, не вимір.
+        "extraction_compatibility": сумісність,
+        "measurement_preserved": True,
+        # Те саме, що лягає в альтернативу сценарію.
+        "target_level": цільовий_рівень,
+        "loss_fraction_at_target": цільова_частка,
     }
 
 
-def живлення_кількісно(ознаки, хімія, культура, врожай_ц_га, елементи=None):
+def _втрата_на_цілі(ключ, проба, культура, пок, рівень_кр):
+    """Частка втрати, якби показник стояв на ОГОЛОШЕНОМУ цільовому рівні.
+
+    НАВІЩО. Сценарій оголошує перехід «поточний рівень → цільовий рівень».
+    Якщо ΔY рахувати як повне знімання втрати, це означає перехід до
+    РЕЛЯТИВНОГО УРОЖАЮ 1,0 — тобто обіцянку, якої оголошена ціль не давала.
+    Тому втрата на цілі рахується ТОЮ САМОЮ функцією на пробі, де замінено
+    лише цей показник: частота відгуку, стеля й балансування застосовуються
+    однаково по обидва боки контрасту.
+    """
+    колонка = пок.get("колонка")
+    if not колонка:
+        return None, None
+    ціль = рівень_кр
+    if пок.get("крива") == "кислотність_три_кроки":
+        # Кислотність: цільова точка — поріг самого авторитету, а не нуль.
+        ціль = ((пок.get("водень") or {}).get("поріг_відс"))
+    if ціль is None:
+        return None, None
+    проба_цілі = dict(проба)
+    проба_цілі[колонка] = float(ціль)
+    try:
+        частка = ВГ.втрата(ключ, проба_цілі, культура)
+    except Exception:                       # noqa: BLE001
+        return None, float(ціль)
+    return (None if частка is None else round(float(частка), 6)), float(ціль)
+
+
+ГОРИЗОНТ_СЦЕНАРІЮ = "NEXT_COMPLETED_SEASON_OF_THE_SAME_CROP"
+ЧИННА_МОДЕЛЬ_ВАПНА = "app/core/liming.py · потреба()"
+
+
+def живлення_кількісно(ознаки, хімія, культура, врожай_ц_га, елементи=None,
+                       сезон=None, горизонт=ГОРИЗОНТ_СЦЕНАРІЮ):
     """Повний кількісний розбір живлення: факт · діагностика · сценарій."""
     проба = проба_поля(ознаки, хімія)
     елементи = елементи or ("P", "K", "Mg", "S", "pH")
@@ -247,9 +338,45 @@ def живлення_кількісно(ознаки, хімія, культур
             порахованих += 1
             діагностика_всього += float(недобір)
             if недобір > 0:
-                сценарії.append(сценарій_елемента(ключ, р, культура))
+                сценарії.append(сценарій_елемента(
+                    ключ, р, культура, врожай_ц_га, сезон, горизонт))
+    # Числа кривої — СПРАВЖНІ пораховані величини, і вони мусять потрапити
+    # в покриття як числа, а не лишитись усередині довідкового рядка.
+    величини = {}
+    for р in рядки:
+        ключ = р["indicator"]
+        сум = (р.get("extraction_compatibility") or {})
+        рівень_доказу = (РІВЕНЬ_ФАКТ if сум.get("method_compatible")
+                         else РІВЕНЬ_ДІАГНОЗ)
+        величини["%s_measured" % ключ] = величина(
+            р.get("measured"), р.get("measured_unit"), рівень=рівень_доказу,
+            метод=р.get("extraction"), джерело="laboratory protocol",
+            чому=None if р.get("measured") is not None
+            else "this indicator is not in the protocol")
+        величини["%s_critical_level" % ключ] = величина(
+            р.get("critical_level"), р.get("measured_unit"),
+            рівень=РІВЕНЬ_ДІАГНОЗ, метод=р.get("critical_level_origin"),
+            джерело=АВТОРИТЕТ_ҒРУНТУ)
+        величини["%s_relative_yield" % ключ] = величина(
+            р.get("relative_yield"), "fraction", рівень=РІВЕНЬ_ДІАГНОЗ,
+            статус=(ПЕРЕНЕСЕНА_МОДЕЛЬ if р.get("relative_yield") is not None
+                    else None),
+            метод=р.get("curve"), джерело=АВТОРИТЕТ_ҒРУНТУ,
+            невизначеність=ПЕРЕНОСНІСТЬ_КРИВОЇ)
+        недобір = р.get("diagnostic_loss_c_ha")
+        величини["%s_diagnostic_loss" % ключ] = (
+            величина(недобір, "c/ha", рівень=РІВЕНЬ_ДІАГНОЗ,
+                     статус=(ЛИШЕ_ДІАГНОСТИКА if недобір else None),
+                     метод=р.get("curve"), джерело=АВТОРИТЕТ_ҒРУНТУ,
+                     невизначеність=ПЕРЕНОСНІСТЬ_КРИВОЇ)
+            if сум.get("method_compatible", True) or недобір is None
+            else заблоковано("c/ha", ВИТЯЖКА_НЕСУМІСНА, сум.get("why"),
+                             рівень=РІВЕНЬ_ДІАГНОЗ,
+                             measured_value_preserved=р.get("measured"),
+                             hypothetical_value=недобір))
     return {
         "indicators": рядки,
+        "values": величини,
         "sample": {к: в for к, в in проба.items() if в is not None},
         "diagnostic_total_c_ha": (round(діагностика_всього, 3)
                                   if порахованих else None),
@@ -268,38 +395,85 @@ def живлення_кількісно(ознаки, хімія, культур
     }
 
 
-def сценарій_елемента(ключ, рядок, культура):
-    """Що дала б корекція цього елемента до критичного рівня.
+def сценарій_елемента(ключ, рядок, культура, врожай_ц_га=None,
+                      сезон=None, горизонт=None):
+    """Приріст від переходу «поточний рівень → ОГОЛОШЕНИЙ цільовий рівень».
 
-    ЯК САМЕ. Крива каже відносний урожай при поточному рівні (RY₀) і при
-    критичному (RY_кр = 0,95 за означенням самої калібрувальної роботи).
-    Відстань між ними — це умовний приріст, виражений у частці досяжного.
-    Він НЕ дорівнює історичній втраті й не бере її числа.
+    ЯК САМЕ, І ЧОМУ НЕ ІНАКШЕ.
+
+        Y_x  = Y / (1 − в_тепер)        досяжний при нульовій втраті
+        Y_ц  = Y_x × (1 − в_ціль)       урожай при показнику на цілі
+        ΔY   = Y_ц − Y                  = Y_x × (в_тепер − в_ціль)
+
+    `в_ціль` — це втрата, яку та сама крива з тим самим ланцюгом множників
+    дає, коли показник стоїть на оголошеній цілі. Тому ΔY — це РІВНО
+    оголошений контраст управління, а не повне знімання теоретичної
+    втрати: перехід до RY = 1,0 крива нікому не обіцяла.
+
+    ΔY = 0, якщо ціль не дає поліпшення (показник уже на цілі або вище).
     """
-    ry = рядок.get("relative_yield")
-    недобір = рядок.get("diagnostic_loss_c_ha")
     дія = ЕЛЕМЕНТ_ДІЯ.get(ключ)
-    if ry is None or недобір is None or дія is None:
+    в_тепер = рядок.get("loss_fraction")
+    в_ціль = рядок.get("loss_fraction_at_target")
+    сумісність = рядок.get("extraction_compatibility") or {}
+    база_врожаю = врожай_ц_га if врожай_ц_га is not None else None
+    спільне = {
+        "baseline_crop": культура,
+        "baseline_season": сезон,
+        "baseline_yield_c_ha": база_врожаю,
+        "horizon": горизонт,
+        "is_historical_yield_recovery": False,
+        "additive_with_other_scenarios": False,
+        "extraction_compatibility": сумісність,
+    }
+    if дія is None or в_тепер is None or в_ціль is None or база_врожаю is None:
+        бракує = (НЕМА_ВИМІРУ if (в_тепер is None or в_ціль is None)
+                  else НЕМА_ВИХОДУ_ВРОЖАЮ)
         return сценарій(
             дія or "action.soil_sampling",
-            базова_лінія={"indicator": ключ, "measured": рядок.get("measured")},
-            альтернатива="raise the level to the authority critical level",
-            дельта=None, статус=ЗАБЛОКОВАНО,
-            доказ=АВТОРИТЕТ_ҒРУНТУ,
-            застосовність="the response curve returned no value for this "
-                          "indicator on this field",
-            обструкція=НЕМА_ВИМІРУ)
-    цільовий_ry = ВГ.параметри()["критичний_це"]["відносний_урожай"]
-    приріст_частка = max(0.0, float(цільовий_ry) - float(ry))
+            базова_лінія=dict(спільне, indicator=ключ,
+                              measured=рядок.get("measured")),
+            альтернатива={"target_level": рядок.get("target_level")},
+            дельта=None, статус=ЗАБЛОКОВАНО, доказ=АВТОРИТЕТ_ҒРУНТУ,
+            застосовність="the response curve returned no usable value for "
+                          "this indicator on this field",
+            horizon=горизонт, baseline_crop=культура, baseline_season=сезон,
+            baseline_yield_c_ha=база_врожаю,
+            is_historical_yield_recovery=False,
+            additive_with_other_scenarios=False,
+            method_compatible=сумісність.get("method_compatible"),
+            valuation_eligible=False,
+            blocked_reason=бракує)
+    в_тепер, в_ціль = float(в_тепер), float(в_ціль)
+    якщо_повна = в_тепер >= 1.0
+    досяжний = None if якщо_повна else float(база_врожаю) / (1.0 - в_тепер)
+    приріст_ц = (None if досяжний is None
+                 else max(0.0, досяжний * (в_тепер - в_ціль)))
+    дельта = None if приріст_ц is None else round(приріст_ц / 10.0, 4)
+    # Нуль — це результат: оголошена ціль не дає поліпшення.
+    статус = (ЗАБЛОКОВАНО if дельта is None else
+              ПОРАХОВАНО_НУЛЬ if дельта == 0.0 else ПЕРЕНЕСЕНА_МОДЕЛЬ)
+    # Сумісність методу блокує ВІДГУК як застосовний, не сам вимір.
+    гіпотеза = not сумісність.get("method_compatible", True)
     return сценарій(
         дія,
-        базова_лінія={"indicator": ключ, "measured": рядок.get("measured"),
+        базова_лінія=dict(спільне, indicator=ключ,
+                          measured=рядок.get("measured"),
+                          unit=рядок.get("measured_unit"),
+                          relative_yield_now=рядок.get("relative_yield"),
+                          loss_fraction_now=в_тепер,
+                          attainable_yield_c_ha=(None if досяжний is None
+                                                 else round(досяжний, 3))),
+        альтернатива={"target": ("authority threshold"
+                                 if рядок.get("curve")
+                                 == "кислотність_три_кроки"
+                                 else "authority critical level"),
+                      "target_level": рядок.get("target_level"),
                       "unit": рядок.get("measured_unit"),
-                      "relative_yield_now": ry},
-        альтернатива={"target": "authority critical level",
-                      "target_level": рядок.get("critical_level"),
-                      "relative_yield_at_target": цільовий_ry},
-        дельта=round(float(недобір) / 10.0, 4),
+                      "loss_fraction_at_target": в_ціль,
+                      "target_removes_the_whole_theoretical_loss":
+                          abs(в_ціль) <= 1e-12},
+        дельта=дельта,
         одиниця="t/ha",
         застосовність=("a corrective application is a decision for the next "
                        "season; the curve describes the level, not the "
@@ -308,59 +482,113 @@ def сценарій_елемента(ключ, рядок, культура):
                "authority_status": СТАТУС_АВТОРИТЕТУ,
                "curve": рядок.get("curve"),
                "sources": рядок.get("sources"),
-               "response_frequency": рядок.get("response_frequency")},
+               "response_frequency": рядок.get("response_frequency"),
+               "multipliers_applied_on_both_sides": True},
         невизначеність={
-            "relative_yield_gain_fraction": round(приріст_частка, 4),
+            "loss_fraction_removed": round(max(0.0, в_тепер - в_ціль), 6),
             "transferability": ПЕРЕНОСНІСТЬ_КРИВОЇ,
             "ceiling_hit": рядок.get("curve_ceiling_hit"),
             "bounded_range_supported": False,
             "why_no_range": "the authority publishes one response level per "
-                            "indicator, not a distribution"},
+                            "indicator, not a distribution",
+            "method_compatibility_hypothesis": гіпотеза},
         ризик=("correcting one element while another stays limiting may give "
                "no measurable response"),
-        модель="відгук_ґрунту · мітчерліх/крива рівня",
-        статус=ПЕРЕНЕСЕНА_МОДЕЛЬ)
+        модель="відгук_ґрунту · %s" % (рядок.get("curve") or "level curve"),
+        статус=статус,
+        horizon=горизонт,
+        baseline_crop=культура,
+        baseline_season=сезон,
+        baseline_yield_c_ha=база_врожаю,
+        is_historical_yield_recovery=False,
+        additive_with_other_scenarios=False,
+        # ВОРОТА МЕТОДУ. Відгук на незрозумілій витяжці лишається
+        # ЯВНО ПОЗНАЧЕНОЮ ГІПОТЕЗОЮ: ні застосовним, ні придатним до оцінки.
+        method_compatible=not гіпотеза,
+        is_a_marked_hypothesis=гіпотеза,
+        hypothesis_assumption=(
+            "assumes the laboratory value is on the same extraction scale the "
+            "curve was calibrated on; the laboratory did not state the method"
+            if гіпотеза else None),
+        applicable=not гіпотеза,
+        valuation_eligible=not гіпотеза and дельта not in (None,),
+        blocked_reason=(ВИТЯЖКА_НЕСУМІСНА if гіпотеза else None))
 
 
 # ── ВАПНУВАННЯ · ТЕОРЕТИЧНА ПОТРЕБА ЧИННОЇ МОДЕЛІ ───────────────────────
 
-def вапнування_кількісно(застосовність, рядок_pH):
+def вапнування_кількісно(застосовність, рядок_pH, культура=None,
+                         врожай_ц_га=None, сезон=None,
+                         горизонт=ГОРИЗОНТ_СЦЕНАРІЮ):
     """Числа вапнування — з ЧИННОЇ моделі, без другого калькулятора."""
     статус = застосовність.get("liming_model_status")
     потрібно = застосовність.get("liming_is_required")
+    потреба_кг = застосовність.get("liming_requirement_caco3_kg_ha")
     вихід = {
         "liming_model_status": статус,
         "liming_model_basis": застосовність.get("liming_model_basis"),
         "liming_required": потрібно,
-        "theoretical_requirement_caco3_kg_ha": застосовність.get(
-            "liming_requirement_caco3_kg_ha"),
+        "theoretical_requirement_caco3_kg_ha": потреба_кг,
         "requirement_interval_caco3_kg_ha": застосовність.get(
             "liming_requirement_interval"),
         "rate_source": застосовність.get("liming_model_rate_source"),
         "rate_is_computed_here": False,
-        "rate_authority": "app/core/liming.py",
+        "rate_authority": ЧИННА_МОДЕЛЬ_ВАПНА,
+        # Числа вапнування як ВЕЛИЧИНИ · щоб вони потрапили в покриття.
+        "values": {
+            "theoretical_requirement": величина(
+                потреба_кг, "kg CaCO3/ha", рівень=РІВЕНЬ_ДІАГНОЗ,
+                метод=ЧИННА_МОДЕЛЬ_ВАПНА,
+                джерело=застосовність.get("liming_requirement_authority"),
+                чому=None if потреба_кг is not None
+                else застосовність.get("liming_model_basis")),
+            "measured_exchangeable_acidity": величина(
+                (рядок_pH or {}).get("measured"),
+                (рядок_pH or {}).get("measured_unit"),
+                джерело="laboratory protocol"),
+            "authority_threshold": величина(
+                (рядок_pH or {}).get("target_level"),
+                (рядок_pH or {}).get("measured_unit"),
+                рівень=РІВЕНЬ_ДІАГНОЗ, джерело=АВТОРИТЕТ_ҒРУНТУ),
+            "relative_yield_now": величина(
+                (рядок_pH or {}).get("relative_yield"), "fraction",
+                рівень=РІВЕНЬ_ДІАГНОЗ,
+                статус=(ПЕРЕНЕСЕНА_МОДЕЛЬ
+                        if (рядок_pH or {}).get("relative_yield") is not None
+                        else None),
+                джерело=АВТОРИТЕТ_ҒРУНТУ,
+                невизначеність=ПЕРЕНОСНІСТЬ_КРИВОЇ),
+            "diagnostic_loss": величина(
+                (рядок_pH or {}).get("diagnostic_loss_c_ha"), "c/ha",
+                рівень=РІВЕНЬ_ДІАГНОЗ,
+                статус=(ЛИШЕ_ДІАГНОСТИКА
+                        if (рядок_pH or {}).get("diagnostic_loss_c_ha")
+                        else None),
+                джерело=АВТОРИТЕТ_ҒРУНТУ,
+                невизначеність=ПЕРЕНОСНІСТЬ_КРИВОЇ),
+        },
     }
-    if потрібно and рядок_pH and рядок_pH.get("diagnostic_loss_c_ha"):
-        вихід["scenario"] = сценарій(
-            "action.liming",
-            базова_лінія={"exchangeable_acidity_percent_of_cec":
-                          рядок_pH.get("measured"),
-                          "relative_yield_now":
-                          рядок_pH.get("relative_yield")},
-            альтернатива={"target": "the working band of the authority",
-                          "liming_model_status": статус},
-            дельта=round(float(рядок_pH["diagnostic_loss_c_ha"]) / 10.0, 4),
-            застосовність=("the existing liming model concludes %r for this "
-                           "field" % статус),
-            доказ={"authority": АВТОРИТЕТ_ҒРУНТУ,
-                   "authority_status": СТАТУС_АВТОРИТЕТУ,
-                   "liming_model": "app/core/liming.py · потреба()"},
-            невизначеність={"transferability": ПЕРЕНОСНІСТЬ_КРИВОЇ,
-                            "lime_reaction_is_not_instant": True},
-            ризик="over-liming raises pH beyond the band and can depress "
-                  "micronutrient availability",
-            модель="liming.потреба + відгук_ґрунту кислотність",
-            статус=ПЕРЕНЕСЕНА_МОДЕЛЬ)
+    if потрібно and рядок_pH and рядок_pH.get("loss_fraction") is not None:
+        # ТОЙ САМИЙ КОНТРАСТ, що в елементах: перехід до ПОРОГА авторитету,
+        # а не до нульової кислотності. Поріг — 15 % ємності, і на ньому
+        # крива сама обіцяє 0,9 відносного урожаю, а не 1,0.
+        сцен = сценарій_елемента("pH", рядок_pH, культура, врожай_ц_га,
+                                 сезон, горизонт)
+        сцен["action_id"] = "action.liming"
+        сцен["applicability"] = (
+            "the existing liming model concludes %r for this field" % статус)
+        доказ = сцен.get("evidence")
+        сцен["evidence"] = (dict(доказ, liming_model=ЧИННА_МОДЕЛЬ_ВАПНА)
+                            if isinstance(доказ, dict)
+                            else {"authority": доказ,
+                                  "liming_model": ЧИННА_МОДЕЛЬ_ВАПНА})
+        невизн = сцен.get("uncertainty")
+        сцен["uncertainty"] = (dict(невизн, lime_reaction_is_not_instant=True)
+                               if isinstance(невизн, dict)
+                               else {"lime_reaction_is_not_instant": True})
+        сцен["risk"] = ("over-liming raises pH beyond the band and can "
+                        "depress micronutrient availability")
+        вихід["scenario"] = сцен
     else:
         вихід["scenario"] = None
         вихід["why_no_scenario"] = (
@@ -579,6 +807,18 @@ def специфікація():
         "diagnostic_total_is_not_the_yield_gap": True,
         "historical_shortfall_is_not_recoverable_opportunity": True,
         "null_is_never_zero": True,
+        "scenario_delta_y_is_the_declared_contrast": True,
+        "scenario_delta_y_is_full_theoretical_loss_removal": False,
+        "scenario_multipliers_applied_on_both_sides": True,
+        "scenario_horizon": ГОРИЗОНТ_СЦЕНАРІЮ,
+        "scenario_requires_a_horizon_to_be_valued": True,
+        "scenarios_are_additive": False,
+        "extraction_compatibility_gates_the_response_not_the_measurement":
+            True,
+        "method_compatibility_states": [МЕТОД_ЧИННИЙ, МЕТОД_ПІД_ПИТАННЯМ,
+                                        МЕТОД_НЕПРИДАТНИЙ, МЕТОД_НЕМАЄ],
+        "method_authority_vocabulary": "app/core/lab.py",
+        "second_sulfur_rule_created": False,
         "second_response_authority_created": False,
         "second_liming_calculator_created": False,
     }

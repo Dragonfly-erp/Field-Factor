@@ -159,25 +159,19 @@
           "payback"
         ],
         "price_gate": {
-          "state": "PRICE_PROVENANCE_INCOMPLETE",
+          "state": "PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED",
           "eligible": false,
           "crop": "Горох",
+          "farm_ownership": "NOT_ESTABLISHED",
+          "declared_farm": null,
+          "source_kind": "shared_database",
           "missing_fields": [
-            "vat_status",
-            "delivery_basis",
-            "price_class",
-            "snapshot_version"
+            "farm ownership of the price record"
           ],
-          "present_fields": {
-            "crop": "Горох",
-            "price_uah_t": 10000,
-            "as_of_date": "2026-09-20",
-            "source": "закупівельні ціни господарства; поправка на логістику від портових котирувань середини вересня 2026. Передано Власником 2026-09-20"
-          },
-          "why": "the price exists but its provenance is incomplete: a number whose VAT status, delivery basis, class or snapshot is undeclared cannot be multiplied into a canonical historical value",
+          "why": "the price record does not establish which farm it belongs to: it lies in the shared database and names no farm, so attaching it to this farm would be a guess",
           "no_fallback_crop_used": true,
           "no_web_fetch_performed": true,
-          "owner_decision_required": "declare vat_status, delivery_basis, price_class, snapshot_version for the farm crop price table, or state that no UAH valuation is authorised"
+          "owner_decision_required": "put the price table in the farm directory, or declare the farm inside each shared price row"
         },
         "reference_money_eligible": false,
         "shortfall_money_ready": false,
@@ -190,23 +184,27 @@
         "why": "the reference of this field-season is diagnostic only or its shortfall is not money-ready: a diagnostic reference does not become canonical historical money"
       },
       "quantitative_coverage": {
-        "quantities_examined": 46,
-        "quantities_computed": 30,
-        "quantities_blocked": 11,
+        "quantities_examined": 66,
+        "numeric_values_computed": 48,
+        "legitimate_zeros": 7,
+        "recorded_text_or_date_facts": 1,
+        "transferred_model_values": 6,
+        "quantities_blocked": 12,
         "by_status": {
-          "BLOCKED_WITH_REASON": 11,
-          "COMPUTED": 25,
-          "COMPUTED_ZERO": 1,
+          "BLOCKED_WITH_REASON": 12,
+          "COMPUTED": 34,
+          "COMPUTED_ZERO": 7,
           "DIAGNOSTIC_ONLY": 2,
-          "MODELLED_TRANSFERRED": 2,
+          "MODELLED_TRANSFERRED": 6,
           "NOT_APPLICABLE": 5
         },
         "by_evidence_level": {
-          "A_ESTABLISHED_FIELD_FACT": 35,
-          "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO": 10,
+          "A_ESTABLISHED_FIELD_FACT": 39,
+          "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO": 26,
           "C_STRICT_HISTORICAL_ATTRIBUTION": 1
         },
         "obstructions": {
+          "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN": 1,
           "MISSING_ACTION_RESPONSE_MODEL": 4,
           "MISSING_PRIMARY_MEASUREMENT": 2,
           "MISSING_SOURCE_COMPATIBLE_METHOD": 4,
@@ -216,7 +214,8 @@
         "conditional_scenarios_valued": 0,
         "strict_attributions": 0,
         "diagnostic_effects": 1,
-        "populated_entries_are_not_quantified_causal_effects": true
+        "populated_entries_are_not_quantified_causal_effects": true,
+        "recorded_facts_are_not_counted_as_numeric_coverage": true
       },
       "directions": [
         {
@@ -907,7 +906,17 @@
                   "Tri-State Fertilizer Recommendations for Corn, Soybeans, Wheat and Alfalfa (Ohio State · Purdue · Michigan State), ревізія 2020; Ohioline AGF-518"
                 ],
                 "authority_status": "PROVISIONAL",
-                "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself"
+                "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "extraction_compatibility": {
+                  "declared_extraction": "Bray-1",
+                  "method_compatibility": "чинний",
+                  "method_compatible": true,
+                  "why": "the authority declares the extraction the curve is calibrated on",
+                  "authority_vocabulary": "app/core/lab.py"
+                },
+                "measurement_preserved": true,
+                "target_level": 15.0,
+                "loss_fraction_at_target": 0.0
               },
               {
                 "indicator": "K",
@@ -927,7 +936,17 @@
                   "Tri-State Fertilizer Recommendations, редакції до 2020: критичний рівень калію (мг/кг, NH₄Ac) = 75 + 2,5 × ЄКО"
                 ],
                 "authority_status": "PROVISIONAL",
-                "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself"
+                "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "extraction_compatibility": {
+                  "declared_extraction": "NH₄Ac",
+                  "method_compatibility": "чинний",
+                  "method_compatible": true,
+                  "why": "the authority declares the extraction the curve is calibrated on",
+                  "authority_vocabulary": "app/core/lab.py"
+                },
+                "measurement_preserved": true,
+                "target_level": 112.84375,
+                "loss_fraction_at_target": 0.0
               },
               {
                 "indicator": "Mg",
@@ -947,7 +966,17 @@
                   "Michigan State University E-2904; Penn State Agricultural Analytical Services Lab, Magnesium Recommendations"
                 ],
                 "authority_status": "PROVISIONAL",
-                "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself"
+                "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "extraction_compatibility": {
+                  "declared_extraction": "NH₄Ac",
+                  "method_compatibility": "чинний",
+                  "method_compatible": true,
+                  "why": "the authority declares the extraction the curve is calibrated on",
+                  "authority_vocabulary": "app/core/lab.py"
+                },
+                "measurement_preserved": true,
+                "target_level": 55.17618749999999,
+                "loss_fraction_at_target": 0.0
               },
               {
                 "indicator": "S",
@@ -967,9 +996,215 @@
                   "Penn State Extension, Sulfur Fertility Management for Grain and Forage Crops; NDSU, Limitations of the Sulfate-sulfur Soil Test"
                 ],
                 "authority_status": "PROVISIONAL",
-                "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself"
+                "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "extraction_compatibility": {
+                  "declared_extraction": "невідома — лабораторія методу не вказала",
+                  "method_compatibility": "під питанням",
+                  "method_compatible": false,
+                  "why": "the laboratory did not state the extraction method, so the measured level cannot be matched to the calibration scale of the response curve",
+                  "authority_vocabulary": "app/core/lab.py"
+                },
+                "measurement_preserved": true,
+                "target_level": 12.0,
+                "loss_fraction_at_target": 0.0
               }
             ],
+            "values": {
+              "P_measured": {
+                "value": 83.3081,
+                "unit": "мг/кг",
+                "status": "COMPUTED",
+                "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+                "method": "Bray-1",
+                "source": "laboratory protocol",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "P_critical_level": {
+                "value": 15,
+                "unit": "мг/кг",
+                "status": "COMPUTED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "однакова для всіх полів",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "P_relative_yield": {
+                "value": 1.0,
+                "unit": "fraction",
+                "status": "MODELLED_TRANSFERRED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "мітчерліх",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "P_diagnostic_loss": {
+                "value": 0.0,
+                "unit": "c/ha",
+                "status": "COMPUTED_ZERO",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "мітчерліх",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "K_measured": {
+                "value": 146.2467,
+                "unit": "мг/кг",
+                "status": "COMPUTED",
+                "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+                "method": "NH₄Ac",
+                "source": "laboratory protocol",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "K_critical_level": {
+                "value": 112.84375,
+                "unit": "мг/кг",
+                "status": "COMPUTED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "порахована від ємності обміну 15.1 — за одним довідником, таблиці ємності немає",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "K_relative_yield": {
+                "value": 1.0,
+                "unit": "fraction",
+                "status": "MODELLED_TRANSFERRED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "мітчерліх",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "K_diagnostic_loss": {
+                "value": 0.0,
+                "unit": "c/ha",
+                "status": "COMPUTED_ZERO",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "мітчерліх",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "Mg_measured": {
+                "value": 105.5937,
+                "unit": "мг/кг",
+                "status": "COMPUTED",
+                "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+                "method": "NH₄Ac",
+                "source": "laboratory protocol",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "Mg_critical_level": {
+                "value": 55.17618749999999,
+                "unit": "мг/кг",
+                "status": "COMPUTED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "порахована від ємності обміну 15.1 — за одним довідником, таблиці ємності немає",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "Mg_relative_yield": {
+                "value": 1.0,
+                "unit": "fraction",
+                "status": "MODELLED_TRANSFERRED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "мітчерліх",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "Mg_diagnostic_loss": {
+                "value": 0.0,
+                "unit": "c/ha",
+                "status": "COMPUTED_ZERO",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "мітчерліх",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "S_measured": {
+                "value": 4.7561,
+                "unit": "мг/кг",
+                "status": "COMPUTED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "невідома — лабораторія методу не вказала",
+                "source": "laboratory protocol",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "S_critical_level": {
+                "value": 12,
+                "unit": "мг/кг",
+                "status": "COMPUTED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "однакова для всіх полів",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "S_relative_yield": {
+                "value": 0.75,
+                "unit": "fraction",
+                "status": "MODELLED_TRANSFERRED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "мітчерліх",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "S_diagnostic_loss": {
+                "value": null,
+                "unit": "c/ha",
+                "status": "BLOCKED_WITH_REASON",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": null,
+                "source": null,
+                "uncertainty": null,
+                "obstruction": "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN",
+                "why": "the laboratory did not state the extraction method, so the measured level cannot be matched to the calibration scale of the response curve",
+                "null_is_not_zero": true,
+                "measured_value_preserved": 4.7561,
+                "hypothetical_value": 4.767
+              }
+            },
             "sample": {
               "P_Bray": 83.3081,
               "K": 146.2467,
@@ -992,15 +1227,32 @@
               {
                 "action_id": "action.correct_sulfur",
                 "baseline": {
+                  "baseline_crop": "Горох",
+                  "baseline_season": 2026,
+                  "baseline_yield_c_ha": 48.2,
+                  "horizon": "NEXT_COMPLETED_SEASON_OF_THE_SAME_CROP",
+                  "is_historical_yield_recovery": false,
+                  "additive_with_other_scenarios": false,
+                  "extraction_compatibility": {
+                    "declared_extraction": "невідома — лабораторія методу не вказала",
+                    "method_compatibility": "під питанням",
+                    "method_compatible": false,
+                    "why": "the laboratory did not state the extraction method, so the measured level cannot be matched to the calibration scale of the response curve",
+                    "authority_vocabulary": "app/core/lab.py"
+                  },
                   "indicator": "S",
                   "measured": 4.7561,
                   "unit": "мг/кг",
-                  "relative_yield_now": 0.75
+                  "relative_yield_now": 0.75,
+                  "loss_fraction_now": 0.09,
+                  "attainable_yield_c_ha": 52.967
                 },
                 "alternative": {
                   "target": "authority critical level",
-                  "target_level": 12,
-                  "relative_yield_at_target": 0.95
+                  "target_level": 12.0,
+                  "unit": "мг/кг",
+                  "loss_fraction_at_target": 0.0,
+                  "target_removes_the_whole_theoretical_loss": true
                 },
                 "conditional_delta_y": 0.4767,
                 "unit": "t/ha",
@@ -1012,23 +1264,37 @@
                   "sources": [
                     "Penn State Extension, Sulfur Fertility Management for Grain and Forage Crops; NDSU, Limitations of the Sulfate-sulfur Soil Test"
                   ],
-                  "response_frequency": 0.36
+                  "response_frequency": 0.36,
+                  "multipliers_applied_on_both_sides": true
                 },
                 "uncertainty": {
-                  "relative_yield_gain_fraction": 0.2,
+                  "loss_fraction_removed": 0.09,
                   "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
                   "ceiling_hit": true,
                   "bounded_range_supported": false,
-                  "why_no_range": "the authority publishes one response level per indicator, not a distribution"
+                  "why_no_range": "the authority publishes one response level per indicator, not a distribution",
+                  "method_compatibility_hypothesis": true
                 },
                 "risk": "correcting one element while another stays limiting may give no measurable response",
-                "response_model": "відгук_ґрунту · мітчерліх/крива рівня",
+                "response_model": "відгук_ґрунту · мітчерліх",
                 "status": "MODELLED_TRANSFERRED",
                 "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
                 "is_a_historical_loss": false,
                 "is_recovered_historical_shortfall": false,
                 "is_a_confirmed_prescription": false,
-                "preplanning_gross_uah_per_ha": null
+                "preplanning_gross_uah_per_ha": null,
+                "horizon": "NEXT_COMPLETED_SEASON_OF_THE_SAME_CROP",
+                "baseline_crop": "Горох",
+                "baseline_season": 2026,
+                "baseline_yield_c_ha": 48.2,
+                "is_historical_yield_recovery": false,
+                "additive_with_other_scenarios": false,
+                "method_compatible": false,
+                "is_a_marked_hypothesis": true,
+                "hypothesis_assumption": "assumes the laboratory value is on the same extraction scale the curve was calibrated on; the laboratory did not state the method",
+                "applicable": false,
+                "valuation_eligible": false,
+                "blocked_reason": "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN"
               }
             ],
             "authority": "app/core/фактор_поля/params/відгук_на_рівень.json",
@@ -1038,15 +1304,32 @@
             {
               "action_id": "action.correct_sulfur",
               "baseline": {
+                "baseline_crop": "Горох",
+                "baseline_season": 2026,
+                "baseline_yield_c_ha": 48.2,
+                "horizon": "NEXT_COMPLETED_SEASON_OF_THE_SAME_CROP",
+                "is_historical_yield_recovery": false,
+                "additive_with_other_scenarios": false,
+                "extraction_compatibility": {
+                  "declared_extraction": "невідома — лабораторія методу не вказала",
+                  "method_compatibility": "під питанням",
+                  "method_compatible": false,
+                  "why": "the laboratory did not state the extraction method, so the measured level cannot be matched to the calibration scale of the response curve",
+                  "authority_vocabulary": "app/core/lab.py"
+                },
                 "indicator": "S",
                 "measured": 4.7561,
                 "unit": "мг/кг",
-                "relative_yield_now": 0.75
+                "relative_yield_now": 0.75,
+                "loss_fraction_now": 0.09,
+                "attainable_yield_c_ha": 52.967
               },
               "alternative": {
                 "target": "authority critical level",
-                "target_level": 12,
-                "relative_yield_at_target": 0.95
+                "target_level": 12.0,
+                "unit": "мг/кг",
+                "loss_fraction_at_target": 0.0,
+                "target_removes_the_whole_theoretical_loss": true
               },
               "conditional_delta_y": 0.4767,
               "unit": "t/ha",
@@ -1058,53 +1341,56 @@
                 "sources": [
                   "Penn State Extension, Sulfur Fertility Management for Grain and Forage Crops; NDSU, Limitations of the Sulfate-sulfur Soil Test"
                 ],
-                "response_frequency": 0.36
+                "response_frequency": 0.36,
+                "multipliers_applied_on_both_sides": true
               },
               "uncertainty": {
-                "relative_yield_gain_fraction": 0.2,
+                "loss_fraction_removed": 0.09,
                 "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
                 "ceiling_hit": true,
                 "bounded_range_supported": false,
-                "why_no_range": "the authority publishes one response level per indicator, not a distribution"
+                "why_no_range": "the authority publishes one response level per indicator, not a distribution",
+                "method_compatibility_hypothesis": true
               },
               "risk": "correcting one element while another stays limiting may give no measurable response",
-              "response_model": "відгук_ґрунту · мітчерліх/крива рівня",
+              "response_model": "відгук_ґрунту · мітчерліх",
               "status": "MODELLED_TRANSFERRED",
               "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
               "is_a_historical_loss": false,
               "is_recovered_historical_shortfall": false,
               "is_a_confirmed_prescription": false,
               "preplanning_gross_uah_per_ha": null,
+              "horizon": "NEXT_COMPLETED_SEASON_OF_THE_SAME_CROP",
+              "baseline_crop": "Горох",
+              "baseline_season": 2026,
+              "baseline_yield_c_ha": 48.2,
+              "is_historical_yield_recovery": false,
+              "additive_with_other_scenarios": false,
+              "method_compatible": false,
+              "is_a_marked_hypothesis": true,
+              "hypothesis_assumption": "assumes the laboratory value is on the same extraction scale the curve was calibrated on; the laboratory did not state the method",
+              "applicable": false,
+              "valuation_eligible": false,
+              "blocked_reason": "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN",
               "preplanning_price_gate": {
-                "state": "PRICE_PROVENANCE_INCOMPLETE",
+                "state": "PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED",
                 "eligible": false,
                 "crop": "Горох",
+                "farm_ownership": "NOT_ESTABLISHED",
+                "declared_farm": null,
+                "source_kind": "shared_database",
                 "missing_fields": [
-                  "vat_status",
-                  "delivery_basis",
-                  "price_class",
-                  "snapshot_version"
+                  "farm ownership of the price record"
                 ],
-                "present_fields": {
-                  "crop": "Горох",
-                  "price_uah_t": 10000,
-                  "as_of_date": "2026-09-20",
-                  "source": "закупівельні ціни господарства; поправка на логістику від портових котирувань середини вересня 2026. Передано Власником 2026-09-20"
-                },
-                "why": "the price exists but its provenance is incomplete: a number whose VAT status, delivery basis, class or snapshot is undeclared cannot be multiplied into a canonical historical value",
+                "why": "the price record does not establish which farm it belongs to: it lies in the shared database and names no farm, so attaching it to this farm would be a guess",
                 "no_fallback_crop_used": true,
                 "no_web_fetch_performed": true,
-                "owner_decision_required": "declare vat_status, delivery_basis, price_class, snapshot_version for the farm crop price table, or state that no UAH valuation is authorised"
+                "owner_decision_required": "put the price table in the farm directory, or declare the farm inside each shared price row"
               },
               "includes_input_cost": false,
               "is_a_net_budget": false,
-              "preplanning_state": "PRICE_PROVENANCE_INCOMPLETE",
-              "preplanning_missing_price_fields": [
-                "vat_status",
-                "delivery_basis",
-                "price_class",
-                "snapshot_version"
-              ],
+              "preplanning_state": "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN",
+              "why": "the scenario is a marked hypothesis: its response is not method-compatible, so it is not valued",
               "physical_estimate_preserved": true
             }
           ],
@@ -2143,7 +2429,69 @@
             ],
             "rate_source": "водний pH (правило слабобуферних)",
             "rate_is_computed_here": false,
-            "rate_authority": "app/core/liming.py",
+            "rate_authority": "app/core/liming.py · потреба()",
+            "values": {
+              "theoretical_requirement": {
+                "value": 0.0,
+                "unit": "kg CaCO3/ha",
+                "status": "COMPUTED_ZERO",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "app/core/liming.py · потреба()",
+                "source": "app/core/liming.py · потреба()",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "measured_exchangeable_acidity": {
+                "value": 0.0,
+                "unit": "% ємності",
+                "status": "COMPUTED_ZERO",
+                "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+                "method": null,
+                "source": "laboratory protocol",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "authority_threshold": {
+                "value": 15.0,
+                "unit": "% ємності",
+                "status": "COMPUTED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": null,
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "relative_yield_now": {
+                "value": 1.0,
+                "unit": "fraction",
+                "status": "MODELLED_TRANSFERRED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": null,
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "diagnostic_loss": {
+                "value": 0.0,
+                "unit": "c/ha",
+                "status": "COMPUTED_ZERO",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": null,
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              }
+            },
             "scenario": null,
             "why_no_scenario": "the existing liming model does not require liming on this field",
             "acidity_response": {
@@ -2165,7 +2513,17 @@
                 "USDA-NRCS, Soil Quality Indicators: Soil pH (2011), табл. 1 — за Smith & Doran 1996, SSSA Spec. Publ. 49"
               ],
               "authority_status": "PROVISIONAL",
-              "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself"
+              "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+              "extraction_compatibility": {
+                "declared_extraction": "обмінна кислотність — з протоколу лабораторії; pH — водна витяжка 1:1",
+                "method_compatibility": "чинний",
+                "method_compatible": true,
+                "why": "the authority declares the extraction the curve is calibrated on",
+                "authority_vocabulary": "app/core/lab.py"
+              },
+              "measurement_preserved": true,
+              "target_level": 15.0,
+              "loss_fraction_at_target": 0.1
             }
           },
           "conditional_scenarios": [],
@@ -3183,22 +3541,26 @@
   "data_snapshot_id": "еталон-ca74ed810e317cf64a0f",
   "farm": "господарство",
   "quantitative_coverage": {
-    "quantities_examined": 276,
-    "quantities_computed": 187,
-    "quantities_blocked": 66,
+    "quantities_examined": 396,
+    "numeric_values_computed": 295,
+    "legitimate_zeros": 50,
+    "recorded_text_or_date_facts": 6,
+    "transferred_model_values": 36,
+    "quantities_blocked": 72,
     "conditional_scenarios": 6,
     "conditional_scenarios_valued": 0,
     "strict_attributions": 0,
     "diagnostic_effects": 6,
     "by_status": {
-      "BLOCKED_WITH_REASON": 66,
-      "COMPUTED": 157,
-      "COMPUTED_ZERO": 14,
+      "BLOCKED_WITH_REASON": 72,
+      "COMPUTED": 211,
+      "COMPUTED_ZERO": 50,
       "DIAGNOSTIC_ONLY": 4,
-      "MODELLED_TRANSFERRED": 12,
+      "MODELLED_TRANSFERRED": 36,
       "NOT_APPLICABLE": 23
     },
     "obstructions": {
+      "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN": 6,
       "MISSING_ACTION_RESPONSE_MODEL": 24,
       "MISSING_PRIMARY_MEASUREMENT": 12,
       "MISSING_SOURCE_COMPATIBLE_METHOD": 24,
@@ -3209,7 +3571,7 @@
   "historical_valuation_summary": {
     "field_seasons": 6,
     "by_state": {
-      "PRICE_PROVENANCE_INCOMPLETE": 1,
+      "PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED": 1,
       "REFERENCE_NOT_MONEY_ELIGIBLE": 5
     },
     "field_seasons_valued": 0,
@@ -3219,7 +3581,28 @@
     "t_ha_is_not_summed_across_years_as_one_season": true
   },
   "price_authority": {
+    "farm": "господарство",
+    "searched": [
+      {
+        "kind": "farm_directory",
+        "path": "робота\\господарство\\ціни.json",
+        "exists": false
+      },
+      {
+        "kind": "farm_directory",
+        "path": "робота\\господарство\\prices.json",
+        "exists": false
+      },
+      {
+        "kind": "shared_database",
+        "path": "робота\\_АІК_база\\проміжне\\prices.json",
+        "exists": true,
+        "rows": 9,
+        "used": true
+      }
+    ],
     "source_file": "робота\\_АІК_база\\проміжне\\prices.json",
+    "source_kind": "shared_database",
     "exists": true,
     "rows": 9,
     "crops_with_a_price": [
@@ -3233,10 +3616,15 @@
       "Соя",
       "курс USD/UAH"
     ],
-    "farm": "господарство",
+    "farm_ownership_states": [
+      "NOT_ESTABLISHED"
+    ],
+    "farm_ownership_established": false,
+    "price_annotated_with_the_requested_farm_is_not_ownership": true,
     "authority": "farm crop price table",
     "competing_authority_used": false,
-    "old_price_book_used": false
+    "old_price_book_used": false,
+    "fingerprint": "23219ac19f057583"
   },
   "quantities_contract": {
     "version": "screen03-quantities/1.0.0",
@@ -3261,7 +3649,10 @@
       "OVERLAP_OR_DOUBLE_COUNTING_RISK",
       "MISSING_ACTION_RESPONSE_MODEL",
       "MISSING_PRICE_PROVENANCE",
-      "LOCKED_CONTRACT_PROHIBITS_THIS_OUTPUT"
+      "LOCKED_CONTRACT_PROHIBITS_THIS_OUTPUT",
+      "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN",
+      "MISSING_SCENARIO_HORIZON",
+      "MISSING_BASELINE_YIELD"
     ],
     "soil_response_authority": "app/core/фактор_поля/params/відгук_на_рівень.json",
     "soil_response_authority_status": "PROVISIONAL",
@@ -3272,6 +3663,21 @@
     "diagnostic_total_is_not_the_yield_gap": true,
     "historical_shortfall_is_not_recoverable_opportunity": true,
     "null_is_never_zero": true,
+    "scenario_delta_y_is_the_declared_contrast": true,
+    "scenario_delta_y_is_full_theoretical_loss_removal": false,
+    "scenario_multipliers_applied_on_both_sides": true,
+    "scenario_horizon": "NEXT_COMPLETED_SEASON_OF_THE_SAME_CROP",
+    "scenario_requires_a_horizon_to_be_valued": true,
+    "scenarios_are_additive": false,
+    "extraction_compatibility_gates_the_response_not_the_measurement": true,
+    "method_compatibility_states": [
+      "чинний",
+      "під питанням",
+      "непридатний метод",
+      "немає"
+    ],
+    "method_authority_vocabulary": "app/core/lab.py",
+    "second_sulfur_rule_created": false,
     "second_response_authority_created": false,
     "second_liming_calculator_created": false
   },
@@ -3299,10 +3705,23 @@
       "VALUED",
       "NO_PRICE_RECORD_FOR_THIS_CROP",
       "PRICE_PROVENANCE_INCOMPLETE",
+      "PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED",
+      "PRICE_VALUE_INVALID",
       "REFERENCE_NOT_MONEY_ELIGIBLE",
       "NO_ELIGIBLE_PHYSICAL_SHORTFALL",
       "OUTPERFORMANCE_IS_NOT_VALUED_AS_LOSS"
     ],
+    "price_farm_ownership_required": true,
+    "annotating_a_shared_price_with_the_farm_is_not_ownership": false,
+    "unknown_price_class_is_supported": false,
+    "rounding_policy": {
+      "unit": "0.01 UAH",
+      "mode": "ROUND_HALF_UP",
+      "exact_to_the_cent": true,
+      "rounding_difference_allocated_to_a_cause": false
+    },
+    "preplanning_requires_a_horizon": true,
+    "preplanning_requires_method_compatibility": true,
     "gross_shortfall_is_lost_net_profit": false,
     "outperformance_valued_as_negative_loss": false,
     "diagnostic_reference_becomes_canonical_money": false,

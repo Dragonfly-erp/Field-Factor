@@ -1525,8 +1525,8 @@ class ЗастосовністьВапнування(unittest.TestCase):
             self.assertIn("action.liming", дії)
         # Норма вапна тут не рахується: вона приходить із чинної моделі.
         self.assertFalse(о["quantities"]["rate_is_computed_here"])
-        self.assertEqual(о["quantities"]["rate_authority"],
-                         "app/core/liming.py")
+        self.assertIn("app/core/liming.py",
+                      о["quantities"]["rate_authority"])
         self.assertFalse(о["strict_historical_attributions"])
 
 
