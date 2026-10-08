@@ -22,7 +22,7 @@ function renderedEvidence(direction) {
 const season = fixture.seasons[0];
 const expected = {
   hybrid: 'гібрид', sowing: 'сівби', nutrition: 'живлення', rotation: 'послідовність',
-  protection: 'захисту', tillage: 'оброб', liming: 'кислотності', water: 'води', precision: 'неоднорідність',
+  protection: 'захисту', tillage: 'оброб', liming: 'кислотності', water: 'водного стресу', precision: 'неоднорідність',
 };
 for (const direction of season.directions) {
   const rendered = renderedEvidence(direction);
