@@ -557,7 +557,7 @@ window.Фактор03 = (() => {
     actual_yield_t_ha:'Фактична врожайність', reference_t_ha:'Досяжний референс', signed_deviation_t_ha:'Відхилення',
     shortfall_t_ha:'Фізичне недоотримання', outperformance_t_ha:'Перевищення референсу',
     raw_modelled_water_pressure_t_ha:'Модельований водний тиск', diagnostic_contribution_to_yield_gap_t_ha:'Діагностичний внесок у розрив',
-    strict_booked_t_ha:'Строго заброньована історична атрибуція', strict_attributed_t_ha:'Строго атрибутовано',
+    strict_booked_t_ha:'Строго заброньована історична атрибуція', booked_physical_loss_t_ha:'Строго заброньована історична атрибуція', strict_attributed_t_ha:'Строго атрибутовано',
     strict_unattributed_t_ha:'Неатрибутований залишок', physical_shortfall_t_ha:'Фізичне недоотримання',
   };
   const apiLabel = key => (screen03Labels[key] || String(key || '').replace(/_/g,' '))
@@ -571,7 +571,9 @@ window.Фактор03 = (() => {
       .replaceAll('organic matter','органічна речовина')
       .replaceAll('Organic matter','Органічна речовина')
       .replaceAll('CEC','ЄКО')
-      .replaceAll('P Bray','P за Bray');
+      .replaceAll('P Bray','P за Bray')
+      .replaceAll('no critical-phase water deficit detected','Дефіциту води у критичну фазу не виявлено')
+      .replaceAll('excess water penalty over the reference frontier peers','Зафіксовано водний тиск відносно референтних полів');
     if (typeof value === 'number' || typeof value === 'boolean') return String(value);
     if (Array.isArray(value)) return value.map(apiText).filter(Boolean).join(' · ');
     const preferred=['what','why_it_matters','why','detail','reason','caveat','state','element','indicator','measured','threshold','threshold_authority','applied_this_season_kg_per_ha','outlook','conditions','consequence','what_is_missing','register_only_note','sample_date','protocol_date','soil_evidence_temporal_class','time_scope'];
@@ -763,7 +765,7 @@ window.Фактор03 = (() => {
     const effects=direction?.effect_estimates||[];
     const strict=direction?.strict_historical_attributions||[];
     if(!effects.length&&!strict.length)return `<section class="е03-effect none"><h4>Що було кількісно оцінено</h4><p>Підтриманого числового ефекту для цього напряму немає.</p></section>`;
-    const numericKeys=['raw_modelled_water_pressure_t_ha','diagnostic_contribution_to_yield_gap_t_ha','strict_booked_t_ha','physical_shortfall_t_ha'];
+    const numericKeys=['raw_modelled_water_pressure_t_ha','diagnostic_contribution_to_yield_gap_t_ha','strict_booked_t_ha','booked_physical_loss_t_ha','physical_shortfall_t_ha'];
     const rows=[];
     effects.forEach(effect=>numericKeys.forEach(key=>{if(isApiNumber(effect?.[key]))rows.push(`<span><small>${esc(apiLabel(key))}</small><b>${apiNumber(effect[key])}</b></span>`);}));
     strict.forEach(effect=>numericKeys.forEach(key=>{if(isApiNumber(effect?.[key]))rows.push(`<span><small>${esc(apiLabel(key))}</small><b>${apiNumber(effect[key])}</b></span>`);}));
