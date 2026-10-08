@@ -553,6 +553,7 @@ window.Фактор03 = (() => {
     CORRECT:'Коригувати після перевірки', OBSERVE:'Спостерігати / уточнити', ACTIVE:'Активний у реєстрі', MAINTAIN_CURRENT_PRACTICE:'Підтримати поточну практику',
     FIELD:'Поле', STATE_ABSENT:'Стан не виявлено за застосовним правилом', STATE_PRESENT:'Стан виявлено за застосовним правилом', STATE_UNKNOWN:'Стан не встановлено',
     MEASURED_CURRENT_SOIL_STATE:'Виміряний поточний ґрунтовий стан',
+    FIELD_ACROSS_RECORDED_YEARS:'Поле за всіма записаними роками', THIS_FIELD_SEASON:'Це поле × сезон',
     FIELD_NOT_IN_COHORT:'Поле поза поглибленою когортою',
     actual_yield_t_ha:'Фактична врожайність', reference_t_ha:'Досяжний референс', signed_deviation_t_ha:'Відхилення',
     shortfall_t_ha:'Фізичне недоотримання', outperformance_t_ha:'Перевищення референсу',
