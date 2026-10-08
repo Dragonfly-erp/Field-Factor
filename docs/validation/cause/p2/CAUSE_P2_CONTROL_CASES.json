@@ -1,371 +1,1549 @@
 {
-  "schema": "fieldfactor.cause-p2-controls/v1.1",
+  "schema": "fieldfactor.cause-p2-controls/v1.2",
+  "all_water_comparator_targets": [
+    {
+      "masked_field": "поле бази №110",
+      "crop": "Жито озиме",
+      "season": 2022,
+      "physical_shortfall_t_ha": 0.79,
+      "reference_t_ha": 4.14,
+      "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+      "water": {
+        "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+        "et_ratio_scope": "WHOLE_SEASON",
+        "raw_absolute_effect_t_ha": 1.0954,
+        "target_water_fraction": 0.2646,
+        "target_water_quality": "KY_ANALOGY",
+        "target_water_quality_flags": [
+          "KY_ANALOGY"
+        ],
+        "target_whole_season_eta_etc": 0.748,
+        "target_critical_phase_eta_etc": 0.58,
+        "qualifying_peer_pool_count": 6,
+        "reference_frontier_members": [
+          "поле бази №130",
+          "поле бази №50",
+          "поле бази №52"
+        ],
+        "reference_frontier_yields_c_ha": [
+          47.1,
+          41.4,
+          41.0
+        ],
+        "reference_frontier_water_effect_fractions": [
+          0.23099999999999998,
+          0.26880000000000004,
+          0.26775000000000004
+        ],
+        "reference_frontier_quality_states": [
+          "KY_ANALOGY",
+          "KY_ANALOGY",
+          "KY_ANALOGY"
+        ],
+        "per_peer_counterfactuals": [
+          {
+            "masked_field": "поле бази №130",
+            "observed_yield_t_ha": 4.71,
+            "peer_water_loss_fraction": 0.23099999999999998,
+            "implied_no_water_baseline_t_ha": 6.124837,
+            "excess_water_penalty_t_ha": 0.205795,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "KY_ANALOGY",
+            "field_specific_strong": false
+          },
+          {
+            "masked_field": "поле бази №50",
+            "observed_yield_t_ha": 4.14,
+            "peer_water_loss_fraction": 0.26880000000000004,
+            "implied_no_water_baseline_t_ha": 5.661926,
+            "excess_water_penalty_t_ha": 0.0,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "KY_ANALOGY",
+            "field_specific_strong": false
+          },
+          {
+            "masked_field": "поле бази №52",
+            "observed_yield_t_ha": 4.1,
+            "peer_water_loss_fraction": 0.26775000000000004,
+            "implied_no_water_baseline_t_ha": 5.599181,
+            "excess_water_penalty_t_ha": 0.0,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "KY_ANALOGY",
+            "field_specific_strong": false
+          }
+        ],
+        "top3_cutoff_tie_audit": {
+          "cutoff_rank": 3,
+          "pool_count": 6,
+          "yield_precision_c_ha": 0.001,
+          "tie_at_cutoff": false,
+          "tied_fields": [],
+          "valid_top3_sets": 1,
+          "chosen_set_rule": "sort by yield descending, then field id ascending",
+          "sensitivity": {
+            "tie_at_cutoff": false,
+            "sets_evaluated": 1,
+            "stable_within_tolerance": true,
+            "tolerance_t_ha": 0.005,
+            "note": "no tie at the rank-3 cutoff: the frontier identity is not ambiguous at the stored yield precision"
+          }
+        },
+        "diagnostic_water_effect_t_ha": 0.0,
+        "diagnostic_physical_effect_t_ha": 0.0,
+        "booked_physical_loss_t_ha": 0.0,
+        "difference_between_diagnostic_and_strict": "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE",
+        "attribution_state": "DIAGNOSTIC_NOT_ATTRIBUTED",
+        "attribution_reason": "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE",
+        "overlap_state": "RESOLVED_NON_OVERLAPPING",
+        "cap_factor": null,
+        "capped_by_envelope": false,
+        "comparator_state": "QUALIFIED",
+        "canonical_quality_gate_passed": false
+      },
+      "strict_attributed_total_t_ha": 0.0,
+      "strict_unattributed_t_ha": 0.79,
+      "diagnostic_total_t_ha": 0,
+      "identity_holds": true,
+      "membership_replay_consistent": true
+    },
+    {
+      "masked_field": "поле бази №124",
+      "crop": "Жито озиме",
+      "season": 2022,
+      "physical_shortfall_t_ha": 0.78,
+      "reference_t_ha": 4.14,
+      "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+      "water": {
+        "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+        "et_ratio_scope": "WHOLE_SEASON",
+        "raw_absolute_effect_t_ha": 1.1128,
+        "target_water_fraction": 0.26880000000000004,
+        "target_water_quality": "KY_ANALOGY",
+        "target_water_quality_flags": [
+          "KY_ANALOGY"
+        ],
+        "target_whole_season_eta_etc": 0.744,
+        "target_critical_phase_eta_etc": 0.563,
+        "qualifying_peer_pool_count": 6,
+        "reference_frontier_members": [
+          "поле бази №130",
+          "поле бази №50",
+          "поле бази №52"
+        ],
+        "reference_frontier_yields_c_ha": [
+          47.1,
+          41.4,
+          41.0
+        ],
+        "reference_frontier_water_effect_fractions": [
+          0.23099999999999998,
+          0.26880000000000004,
+          0.26775000000000004
+        ],
+        "reference_frontier_quality_states": [
+          "KY_ANALOGY",
+          "KY_ANALOGY",
+          "KY_ANALOGY"
+        ],
+        "per_peer_counterfactuals": [
+          {
+            "masked_field": "поле бази №130",
+            "observed_yield_t_ha": 4.71,
+            "peer_water_loss_fraction": 0.23099999999999998,
+            "implied_no_water_baseline_t_ha": 6.124837,
+            "excess_water_penalty_t_ha": 0.231519,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "KY_ANALOGY",
+            "field_specific_strong": false
+          },
+          {
+            "masked_field": "поле бази №50",
+            "observed_yield_t_ha": 4.14,
+            "peer_water_loss_fraction": 0.26880000000000004,
+            "implied_no_water_baseline_t_ha": 5.661926,
+            "excess_water_penalty_t_ha": 0.0,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "KY_ANALOGY",
+            "field_specific_strong": false
+          },
+          {
+            "masked_field": "поле бази №52",
+            "observed_yield_t_ha": 4.1,
+            "peer_water_loss_fraction": 0.26775000000000004,
+            "implied_no_water_baseline_t_ha": 5.599181,
+            "excess_water_penalty_t_ha": 0.005879,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "KY_ANALOGY",
+            "field_specific_strong": false
+          }
+        ],
+        "top3_cutoff_tie_audit": {
+          "cutoff_rank": 3,
+          "pool_count": 6,
+          "yield_precision_c_ha": 0.001,
+          "tie_at_cutoff": false,
+          "tied_fields": [],
+          "valid_top3_sets": 1,
+          "chosen_set_rule": "sort by yield descending, then field id ascending",
+          "sensitivity": {
+            "tie_at_cutoff": false,
+            "sets_evaluated": 1,
+            "stable_within_tolerance": true,
+            "tolerance_t_ha": 0.005,
+            "note": "no tie at the rank-3 cutoff: the frontier identity is not ambiguous at the stored yield precision"
+          }
+        },
+        "diagnostic_water_effect_t_ha": 0.005879,
+        "diagnostic_physical_effect_t_ha": 0.005879,
+        "booked_physical_loss_t_ha": 0.0,
+        "difference_between_diagnostic_and_strict": "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE",
+        "attribution_state": "DIAGNOSTIC_NOT_ATTRIBUTED",
+        "attribution_reason": "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE",
+        "overlap_state": "RESOLVED_NON_OVERLAPPING",
+        "cap_factor": null,
+        "capped_by_envelope": false,
+        "comparator_state": "QUALIFIED",
+        "canonical_quality_gate_passed": false
+      },
+      "strict_attributed_total_t_ha": 0.0,
+      "strict_unattributed_t_ha": 0.78,
+      "diagnostic_total_t_ha": 0.005879,
+      "identity_holds": true,
+      "membership_replay_consistent": true
+    },
+    {
+      "masked_field": "поле бази №88",
+      "crop": "Кукурудза на зерно",
+      "season": 2023,
+      "physical_shortfall_t_ha": 2.42,
+      "reference_t_ha": 8.55,
+      "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+      "water": {
+        "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+        "et_ratio_scope": "WHOLE_SEASON",
+        "raw_absolute_effect_t_ha": 3.2276,
+        "target_water_fraction": 0.37750000000000006,
+        "target_water_quality": "FIELD_SPECIFIC_STRONG",
+        "target_water_quality_flags": [],
+        "target_whole_season_eta_etc": 0.698,
+        "target_critical_phase_eta_etc": 0.568,
+        "qualifying_peer_pool_count": 5,
+        "reference_frontier_members": [
+          "поле бази №109",
+          "поле бази №26",
+          "поле бази №132"
+        ],
+        "reference_frontier_yields_c_ha": [
+          90.4,
+          85.5,
+          83.5
+        ],
+        "reference_frontier_water_effect_fractions": [
+          0.38875000000000004,
+          0.39124999999999993,
+          0.38875000000000004
+        ],
+        "reference_frontier_quality_states": [
+          "MEDIAN_SOWING_DATE",
+          "MEDIAN_SOWING_DATE",
+          "MEDIAN_SOWING_DATE"
+        ],
+        "per_peer_counterfactuals": [
+          {
+            "masked_field": "поле бази №109",
+            "observed_yield_t_ha": 9.04,
+            "peer_water_loss_fraction": 0.38875000000000004,
+            "implied_no_water_baseline_t_ha": 14.789366,
+            "excess_water_penalty_t_ha": 0.0,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "MEDIAN_SOWING_DATE",
+            "field_specific_strong": false
+          },
+          {
+            "masked_field": "поле бази №26",
+            "observed_yield_t_ha": 8.55,
+            "peer_water_loss_fraction": 0.39124999999999993,
+            "implied_no_water_baseline_t_ha": 14.045175,
+            "excess_water_penalty_t_ha": 0.0,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "MEDIAN_SOWING_DATE",
+            "field_specific_strong": false
+          },
+          {
+            "masked_field": "поле бази №132",
+            "observed_yield_t_ha": 8.35,
+            "peer_water_loss_fraction": 0.38875000000000004,
+            "implied_no_water_baseline_t_ha": 13.660532,
+            "excess_water_penalty_t_ha": 0.0,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "MEDIAN_SOWING_DATE",
+            "field_specific_strong": false
+          }
+        ],
+        "top3_cutoff_tie_audit": {
+          "cutoff_rank": 3,
+          "pool_count": 5,
+          "yield_precision_c_ha": 0.001,
+          "tie_at_cutoff": false,
+          "tied_fields": [],
+          "valid_top3_sets": 1,
+          "chosen_set_rule": "sort by yield descending, then field id ascending",
+          "sensitivity": {
+            "tie_at_cutoff": false,
+            "sets_evaluated": 1,
+            "stable_within_tolerance": true,
+            "tolerance_t_ha": 0.005,
+            "note": "no tie at the rank-3 cutoff: the frontier identity is not ambiguous at the stored yield precision"
+          }
+        },
+        "diagnostic_water_effect_t_ha": 0.0,
+        "diagnostic_physical_effect_t_ha": 0.0,
+        "booked_physical_loss_t_ha": 0.0,
+        "difference_between_diagnostic_and_strict": "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE",
+        "attribution_state": "DIAGNOSTIC_NOT_ATTRIBUTED",
+        "attribution_reason": "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE",
+        "overlap_state": "RESOLVED_NON_OVERLAPPING",
+        "cap_factor": null,
+        "capped_by_envelope": false,
+        "comparator_state": "QUALIFIED",
+        "canonical_quality_gate_passed": false
+      },
+      "strict_attributed_total_t_ha": 0.0,
+      "strict_unattributed_t_ha": 2.42,
+      "diagnostic_total_t_ha": 0,
+      "identity_holds": true,
+      "membership_replay_consistent": true
+    },
+    {
+      "masked_field": "поле бази №97",
+      "crop": "Пшениця озима",
+      "season": 2026,
+      "physical_shortfall_t_ha": 0.0,
+      "reference_t_ha": 3.88,
+      "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+      "water": {
+        "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+        "et_ratio_scope": "WHOLE_SEASON",
+        "raw_absolute_effect_t_ha": 1.1041,
+        "target_water_fraction": 0.28455,
+        "target_water_quality": "FIELD_SPECIFIC_STRONG",
+        "target_water_quality_flags": [],
+        "target_whole_season_eta_etc": 0.729,
+        "target_critical_phase_eta_etc": 0.616,
+        "qualifying_peer_pool_count": 5,
+        "reference_frontier_members": [
+          "поле бази №92",
+          "поле бази №125",
+          "поле бази №94"
+        ],
+        "reference_frontier_yields_c_ha": [
+          59.8,
+          38.8,
+          35.8
+        ],
+        "reference_frontier_water_effect_fractions": [
+          0.25515,
+          0.2877,
+          0.23204999999999998
+        ],
+        "reference_frontier_quality_states": [
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG"
+        ],
+        "per_peer_counterfactuals": [
+          {
+            "masked_field": "поле бази №92",
+            "observed_yield_t_ha": 5.98,
+            "peer_water_loss_fraction": 0.25515,
+            "implied_no_water_baseline_t_ha": 8.028462,
+            "excess_water_penalty_t_ha": 0.236037,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          },
+          {
+            "masked_field": "поле бази №125",
+            "observed_yield_t_ha": 3.88,
+            "peer_water_loss_fraction": 0.2877,
+            "implied_no_water_baseline_t_ha": 5.447143,
+            "excess_water_penalty_t_ha": 0.0,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          },
+          {
+            "masked_field": "поле бази №94",
+            "observed_yield_t_ha": 3.58,
+            "peer_water_loss_fraction": 0.23204999999999998,
+            "implied_no_water_baseline_t_ha": 4.661762,
+            "excess_water_penalty_t_ha": 0.244742,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          }
+        ],
+        "top3_cutoff_tie_audit": {
+          "cutoff_rank": 3,
+          "pool_count": 5,
+          "yield_precision_c_ha": 0.001,
+          "tie_at_cutoff": false,
+          "tied_fields": [],
+          "valid_top3_sets": 1,
+          "chosen_set_rule": "sort by yield descending, then field id ascending",
+          "sensitivity": {
+            "tie_at_cutoff": false,
+            "sets_evaluated": 1,
+            "stable_within_tolerance": true,
+            "tolerance_t_ha": 0.005,
+            "note": "no tie at the rank-3 cutoff: the frontier identity is not ambiguous at the stored yield precision"
+          }
+        },
+        "diagnostic_water_effect_t_ha": 0.236037,
+        "diagnostic_physical_effect_t_ha": 0.236037,
+        "booked_physical_loss_t_ha": 0.0,
+        "difference_between_diagnostic_and_strict": "REFERENCE_NOT_MONEY_READY",
+        "attribution_state": "NOT_ATTRIBUTED",
+        "attribution_reason": "ZERO_ENVELOPE",
+        "overlap_state": "RESOLVED_NON_OVERLAPPING",
+        "cap_factor": null,
+        "capped_by_envelope": false,
+        "comparator_state": "QUALIFIED",
+        "canonical_quality_gate_passed": true
+      },
+      "strict_attributed_total_t_ha": 0.0,
+      "strict_unattributed_t_ha": 0.0,
+      "diagnostic_total_t_ha": 0.236037,
+      "identity_holds": true,
+      "membership_replay_consistent": true
+    },
+    {
+      "masked_field": "поле бази №125",
+      "crop": "Пшениця озима",
+      "season": 2026,
+      "physical_shortfall_t_ha": 1.55,
+      "reference_t_ha": 5.43,
+      "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+      "water": {
+        "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+        "et_ratio_scope": "WHOLE_SEASON",
+        "raw_absolute_effect_t_ha": 1.5622,
+        "target_water_fraction": 0.2877,
+        "target_water_quality": "FIELD_SPECIFIC_STRONG",
+        "target_water_quality_flags": [],
+        "target_whole_season_eta_etc": 0.726,
+        "target_critical_phase_eta_etc": 0.611,
+        "qualifying_peer_pool_count": 6,
+        "reference_frontier_members": [
+          "поле бази №92",
+          "поле бази №99",
+          "поле бази №97"
+        ],
+        "reference_frontier_yields_c_ha": [
+          59.8,
+          54.3,
+          49.6
+        ],
+        "reference_frontier_water_effect_fractions": [
+          0.25515,
+          0.19005000000000005,
+          0.28455
+        ],
+        "reference_frontier_quality_states": [
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG"
+        ],
+        "per_peer_counterfactuals": [
+          {
+            "masked_field": "поле бази №92",
+            "observed_yield_t_ha": 5.98,
+            "peer_water_loss_fraction": 0.25515,
+            "implied_no_water_baseline_t_ha": 8.028462,
+            "excess_water_penalty_t_ha": 0.261326,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          },
+          {
+            "masked_field": "поле бази №99",
+            "observed_yield_t_ha": 5.43,
+            "peer_water_loss_fraction": 0.19005000000000005,
+            "implied_no_water_baseline_t_ha": 6.704118,
+            "excess_water_penalty_t_ha": 0.654657,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          },
+          {
+            "masked_field": "поле бази №97",
+            "observed_yield_t_ha": 4.96,
+            "peer_water_loss_fraction": 0.28455,
+            "implied_no_water_baseline_t_ha": 6.9327,
+            "excess_water_penalty_t_ha": 0.021838,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          }
+        ],
+        "top3_cutoff_tie_audit": {
+          "cutoff_rank": 3,
+          "pool_count": 6,
+          "yield_precision_c_ha": 0.001,
+          "tie_at_cutoff": false,
+          "tied_fields": [],
+          "valid_top3_sets": 1,
+          "chosen_set_rule": "sort by yield descending, then field id ascending",
+          "sensitivity": {
+            "tie_at_cutoff": false,
+            "sets_evaluated": 1,
+            "stable_within_tolerance": true,
+            "tolerance_t_ha": 0.005,
+            "note": "no tie at the rank-3 cutoff: the frontier identity is not ambiguous at the stored yield precision"
+          }
+        },
+        "diagnostic_water_effect_t_ha": 0.261326,
+        "diagnostic_physical_effect_t_ha": 0.261326,
+        "booked_physical_loss_t_ha": 0.261326,
+        "difference_between_diagnostic_and_strict": null,
+        "attribution_state": "ATTRIBUTED",
+        "attribution_reason": null,
+        "overlap_state": "RESOLVED_NON_OVERLAPPING",
+        "cap_factor": 1.0,
+        "capped_by_envelope": false,
+        "comparator_state": "QUALIFIED",
+        "canonical_quality_gate_passed": true
+      },
+      "strict_attributed_total_t_ha": 0.261326,
+      "strict_unattributed_t_ha": 1.288674,
+      "diagnostic_total_t_ha": 0.261326,
+      "identity_holds": true,
+      "membership_replay_consistent": true
+    },
+    {
+      "masked_field": "поле бази №126",
+      "crop": "Пшениця озима",
+      "season": 2026,
+      "physical_shortfall_t_ha": 0.0,
+      "reference_t_ha": 5.77,
+      "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+      "water": {
+        "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+        "et_ratio_scope": "WHOLE_SEASON",
+        "raw_absolute_effect_t_ha": 1.757,
+        "target_water_fraction": 0.30450000000000005,
+        "target_water_quality": "FIELD_SPECIFIC_STRONG",
+        "target_water_quality_flags": [],
+        "target_whole_season_eta_etc": 0.71,
+        "target_critical_phase_eta_etc": 0.585,
+        "qualifying_peer_pool_count": 6,
+        "reference_frontier_members": [
+          "поле бази №66",
+          "поле бази №75",
+          "поле бази №67"
+        ],
+        "reference_frontier_yields_c_ha": [
+          72.0,
+          57.7,
+          56.7
+        ],
+        "reference_frontier_water_effect_fractions": [
+          0.11549999999999999,
+          0.09449999999999997,
+          0.09659999999999998
+        ],
+        "reference_frontier_quality_states": [
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG"
+        ],
+        "per_peer_counterfactuals": [
+          {
+            "masked_field": "поле бази №66",
+            "observed_yield_t_ha": 7.2,
+            "peer_water_loss_fraction": 0.11549999999999999,
+            "implied_no_water_baseline_t_ha": 8.140192,
+            "excess_water_penalty_t_ha": 1.538496,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          },
+          {
+            "masked_field": "поле бази №75",
+            "observed_yield_t_ha": 5.77,
+            "peer_water_loss_fraction": 0.09449999999999997,
+            "implied_no_water_baseline_t_ha": 6.37217,
+            "excess_water_penalty_t_ha": 1.338156,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          },
+          {
+            "masked_field": "поле бази №67",
+            "observed_yield_t_ha": 5.67,
+            "peer_water_loss_fraction": 0.09659999999999998,
+            "implied_no_water_baseline_t_ha": 6.27629,
+            "excess_water_penalty_t_ha": 1.304841,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          }
+        ],
+        "top3_cutoff_tie_audit": {
+          "cutoff_rank": 3,
+          "pool_count": 6,
+          "yield_precision_c_ha": 0.001,
+          "tie_at_cutoff": true,
+          "tied_fields": [
+            "поле бази №67",
+            "поле бази №76"
+          ],
+          "valid_top3_sets": 2,
+          "chosen_set_rule": "sort by yield descending, then field id ascending",
+          "tied_yield_c_ha": 56.7,
+          "slots_to_fill": 1,
+          "sensitivity": {
+            "tie_at_cutoff": true,
+            "sets_evaluated": 2,
+            "effect_t_ha_min": 1.338156,
+            "effect_t_ha_max": 1.338156,
+            "effect_t_ha_spread": 0.0,
+            "baseline_effect_t_ha": 1.338156,
+            "tolerance_t_ha": 0.005,
+            "stable_within_tolerance": true,
+            "note": "canonical booking requires the result to be invariant across every top-3 set the tie admits"
+          }
+        },
+        "diagnostic_water_effect_t_ha": 1.338156,
+        "diagnostic_physical_effect_t_ha": 1.338156,
+        "booked_physical_loss_t_ha": 0.0,
+        "difference_between_diagnostic_and_strict": "REFERENCE_NOT_MONEY_READY",
+        "attribution_state": "NOT_ATTRIBUTED",
+        "attribution_reason": "ZERO_ENVELOPE",
+        "overlap_state": "RESOLVED_NON_OVERLAPPING",
+        "cap_factor": null,
+        "capped_by_envelope": false,
+        "comparator_state": "QUALIFIED",
+        "canonical_quality_gate_passed": true
+      },
+      "strict_attributed_total_t_ha": 0.0,
+      "strict_unattributed_t_ha": 0.0,
+      "diagnostic_total_t_ha": 1.338156,
+      "identity_holds": true,
+      "membership_replay_consistent": true
+    },
+    {
+      "masked_field": "поле бази №110",
+      "crop": "Соняшник",
+      "season": 2023,
+      "physical_shortfall_t_ha": 0.07,
+      "reference_t_ha": 2.15,
+      "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+      "water": {
+        "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+        "et_ratio_scope": "WHOLE_SEASON",
+        "raw_absolute_effect_t_ha": 0.6842,
+        "target_water_fraction": 0.31825,
+        "target_water_quality": "FIELD_SPECIFIC_STRONG",
+        "target_water_quality_flags": [],
+        "target_whole_season_eta_etc": 0.665,
+        "target_critical_phase_eta_etc": 0.525,
+        "qualifying_peer_pool_count": 5,
+        "reference_frontier_members": [
+          "поле бази №124",
+          "поле бази №126",
+          "поле бази №123"
+        ],
+        "reference_frontier_yields_c_ha": [
+          21.8,
+          21.5,
+          20.3
+        ],
+        "reference_frontier_water_effect_fractions": [
+          0.32299999999999995,
+          0.3515,
+          0.30684999999999996
+        ],
+        "reference_frontier_quality_states": [
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG"
+        ],
+        "per_peer_counterfactuals": [
+          {
+            "masked_field": "поле бази №124",
+            "observed_yield_t_ha": 2.18,
+            "peer_water_loss_fraction": 0.32299999999999995,
+            "implied_no_water_baseline_t_ha": 3.220089,
+            "excess_water_penalty_t_ha": 0.0,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          },
+          {
+            "masked_field": "поле бази №126",
+            "observed_yield_t_ha": 2.15,
+            "peer_water_loss_fraction": 0.3515,
+            "implied_no_water_baseline_t_ha": 3.315343,
+            "excess_water_penalty_t_ha": 0.0,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          },
+          {
+            "masked_field": "поле бази №123",
+            "observed_yield_t_ha": 2.03,
+            "peer_water_loss_fraction": 0.30684999999999996,
+            "implied_no_water_baseline_t_ha": 2.928659,
+            "excess_water_penalty_t_ha": 0.033387,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          }
+        ],
+        "top3_cutoff_tie_audit": {
+          "cutoff_rank": 3,
+          "pool_count": 5,
+          "yield_precision_c_ha": 0.001,
+          "tie_at_cutoff": false,
+          "tied_fields": [],
+          "valid_top3_sets": 1,
+          "chosen_set_rule": "sort by yield descending, then field id ascending",
+          "sensitivity": {
+            "tie_at_cutoff": false,
+            "sets_evaluated": 1,
+            "stable_within_tolerance": true,
+            "tolerance_t_ha": 0.005,
+            "note": "no tie at the rank-3 cutoff: the frontier identity is not ambiguous at the stored yield precision"
+          }
+        },
+        "diagnostic_water_effect_t_ha": 0.0,
+        "diagnostic_physical_effect_t_ha": 0.0,
+        "booked_physical_loss_t_ha": 0.0,
+        "difference_between_diagnostic_and_strict": "NO_EXCESS_OVER_SAME_SEASON_REFERENCE_PEERS",
+        "attribution_state": "NOT_ATTRIBUTED",
+        "attribution_reason": "NO_EXCESS_OVER_SAME_SEASON_REFERENCE_PEERS",
+        "overlap_state": "RESOLVED_NON_OVERLAPPING",
+        "cap_factor": null,
+        "capped_by_envelope": false,
+        "comparator_state": "QUALIFIED",
+        "canonical_quality_gate_passed": true
+      },
+      "strict_attributed_total_t_ha": 0.0,
+      "strict_unattributed_t_ha": 0.07,
+      "diagnostic_total_t_ha": 0,
+      "identity_holds": true,
+      "membership_replay_consistent": true
+    },
+    {
+      "masked_field": "поле бази №123",
+      "crop": "Соняшник",
+      "season": 2023,
+      "physical_shortfall_t_ha": 0.12,
+      "reference_t_ha": 2.15,
+      "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+      "water": {
+        "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+        "et_ratio_scope": "WHOLE_SEASON",
+        "raw_absolute_effect_t_ha": 0.6597,
+        "target_water_fraction": 0.30684999999999996,
+        "target_water_quality": "FIELD_SPECIFIC_STRONG",
+        "target_water_quality_flags": [],
+        "target_whole_season_eta_etc": 0.677,
+        "target_critical_phase_eta_etc": 0.555,
+        "qualifying_peer_pool_count": 5,
+        "reference_frontier_members": [
+          "поле бази №124",
+          "поле бази №126",
+          "поле бази №110"
+        ],
+        "reference_frontier_yields_c_ha": [
+          21.8,
+          21.5,
+          20.8
+        ],
+        "reference_frontier_water_effect_fractions": [
+          0.32299999999999995,
+          0.3515,
+          0.31825
+        ],
+        "reference_frontier_quality_states": [
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG"
+        ],
+        "per_peer_counterfactuals": [
+          {
+            "masked_field": "поле бази №124",
+            "observed_yield_t_ha": 2.18,
+            "peer_water_loss_fraction": 0.32299999999999995,
+            "implied_no_water_baseline_t_ha": 3.220089,
+            "excess_water_penalty_t_ha": 0.0,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          },
+          {
+            "masked_field": "поле бази №126",
+            "observed_yield_t_ha": 2.15,
+            "peer_water_loss_fraction": 0.3515,
+            "implied_no_water_baseline_t_ha": 3.315343,
+            "excess_water_penalty_t_ha": 0.0,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          },
+          {
+            "masked_field": "поле бази №110",
+            "observed_yield_t_ha": 2.08,
+            "peer_water_loss_fraction": 0.31825,
+            "implied_no_water_baseline_t_ha": 3.050972,
+            "excess_water_penalty_t_ha": 0.0,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          }
+        ],
+        "top3_cutoff_tie_audit": {
+          "cutoff_rank": 3,
+          "pool_count": 5,
+          "yield_precision_c_ha": 0.001,
+          "tie_at_cutoff": false,
+          "tied_fields": [],
+          "valid_top3_sets": 1,
+          "chosen_set_rule": "sort by yield descending, then field id ascending",
+          "sensitivity": {
+            "tie_at_cutoff": false,
+            "sets_evaluated": 1,
+            "stable_within_tolerance": true,
+            "tolerance_t_ha": 0.005,
+            "note": "no tie at the rank-3 cutoff: the frontier identity is not ambiguous at the stored yield precision"
+          }
+        },
+        "diagnostic_water_effect_t_ha": 0.0,
+        "diagnostic_physical_effect_t_ha": 0.0,
+        "booked_physical_loss_t_ha": 0.0,
+        "difference_between_diagnostic_and_strict": "NO_EXCESS_OVER_SAME_SEASON_REFERENCE_PEERS",
+        "attribution_state": "NOT_ATTRIBUTED",
+        "attribution_reason": "NO_EXCESS_OVER_SAME_SEASON_REFERENCE_PEERS",
+        "overlap_state": "RESOLVED_NON_OVERLAPPING",
+        "cap_factor": null,
+        "capped_by_envelope": false,
+        "comparator_state": "QUALIFIED",
+        "canonical_quality_gate_passed": true
+      },
+      "strict_attributed_total_t_ha": 0.0,
+      "strict_unattributed_t_ha": 0.12,
+      "diagnostic_total_t_ha": 0,
+      "identity_holds": true,
+      "membership_replay_consistent": true
+    },
+    {
+      "masked_field": "поле бази №124",
+      "crop": "Соняшник",
+      "season": 2023,
+      "physical_shortfall_t_ha": 0.0,
+      "reference_t_ha": 2.08,
+      "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+      "water": {
+        "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+        "et_ratio_scope": "WHOLE_SEASON",
+        "raw_absolute_effect_t_ha": 0.6718,
+        "target_water_fraction": 0.32299999999999995,
+        "target_water_quality": "FIELD_SPECIFIC_STRONG",
+        "target_water_quality_flags": [],
+        "target_whole_season_eta_etc": 0.66,
+        "target_critical_phase_eta_etc": 0.517,
+        "qualifying_peer_pool_count": 5,
+        "reference_frontier_members": [
+          "поле бази №126",
+          "поле бази №110",
+          "поле бази №123"
+        ],
+        "reference_frontier_yields_c_ha": [
+          21.5,
+          20.8,
+          20.3
+        ],
+        "reference_frontier_water_effect_fractions": [
+          0.3515,
+          0.31825,
+          0.30684999999999996
+        ],
+        "reference_frontier_quality_states": [
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG"
+        ],
+        "per_peer_counterfactuals": [
+          {
+            "masked_field": "поле бази №126",
+            "observed_yield_t_ha": 2.15,
+            "peer_water_loss_fraction": 0.3515,
+            "implied_no_water_baseline_t_ha": 3.315343,
+            "excess_water_penalty_t_ha": 0.0,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          },
+          {
+            "masked_field": "поле бази №110",
+            "observed_yield_t_ha": 2.08,
+            "peer_water_loss_fraction": 0.31825,
+            "implied_no_water_baseline_t_ha": 3.050972,
+            "excess_water_penalty_t_ha": 0.014492,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          },
+          {
+            "masked_field": "поле бази №123",
+            "observed_yield_t_ha": 2.03,
+            "peer_water_loss_fraction": 0.30684999999999996,
+            "implied_no_water_baseline_t_ha": 2.928659,
+            "excess_water_penalty_t_ha": 0.047298,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          }
+        ],
+        "top3_cutoff_tie_audit": {
+          "cutoff_rank": 3,
+          "pool_count": 5,
+          "yield_precision_c_ha": 0.001,
+          "tie_at_cutoff": false,
+          "tied_fields": [],
+          "valid_top3_sets": 1,
+          "chosen_set_rule": "sort by yield descending, then field id ascending",
+          "sensitivity": {
+            "tie_at_cutoff": false,
+            "sets_evaluated": 1,
+            "stable_within_tolerance": true,
+            "tolerance_t_ha": 0.005,
+            "note": "no tie at the rank-3 cutoff: the frontier identity is not ambiguous at the stored yield precision"
+          }
+        },
+        "diagnostic_water_effect_t_ha": 0.014492,
+        "diagnostic_physical_effect_t_ha": 0.014492,
+        "booked_physical_loss_t_ha": 0.0,
+        "difference_between_diagnostic_and_strict": "REFERENCE_NOT_MONEY_READY",
+        "attribution_state": "NOT_ATTRIBUTED",
+        "attribution_reason": "ZERO_ENVELOPE",
+        "overlap_state": "RESOLVED_NON_OVERLAPPING",
+        "cap_factor": null,
+        "capped_by_envelope": false,
+        "comparator_state": "QUALIFIED",
+        "canonical_quality_gate_passed": true
+      },
+      "strict_attributed_total_t_ha": 0.0,
+      "strict_unattributed_t_ha": 0.0,
+      "diagnostic_total_t_ha": 0.014492,
+      "identity_holds": true,
+      "membership_replay_consistent": true
+    },
+    {
+      "masked_field": "поле бази №126",
+      "crop": "Соняшник",
+      "season": 2023,
+      "physical_shortfall_t_ha": 0.0,
+      "reference_t_ha": 2.08,
+      "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+      "water": {
+        "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+        "et_ratio_scope": "WHOLE_SEASON",
+        "raw_absolute_effect_t_ha": 0.7311,
+        "target_water_fraction": 0.3515,
+        "target_water_quality": "FIELD_SPECIFIC_STRONG",
+        "target_water_quality_flags": [],
+        "target_whole_season_eta_etc": 0.63,
+        "target_critical_phase_eta_etc": 0.471,
+        "qualifying_peer_pool_count": 5,
+        "reference_frontier_members": [
+          "поле бази №124",
+          "поле бази №110",
+          "поле бази №123"
+        ],
+        "reference_frontier_yields_c_ha": [
+          21.8,
+          20.8,
+          20.3
+        ],
+        "reference_frontier_water_effect_fractions": [
+          0.32299999999999995,
+          0.31825,
+          0.30684999999999996
+        ],
+        "reference_frontier_quality_states": [
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG"
+        ],
+        "per_peer_counterfactuals": [
+          {
+            "masked_field": "поле бази №124",
+            "observed_yield_t_ha": 2.18,
+            "peer_water_loss_fraction": 0.32299999999999995,
+            "implied_no_water_baseline_t_ha": 3.220089,
+            "excess_water_penalty_t_ha": 0.091773,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          },
+          {
+            "masked_field": "поле бази №110",
+            "observed_yield_t_ha": 2.08,
+            "peer_water_loss_fraction": 0.31825,
+            "implied_no_water_baseline_t_ha": 3.050972,
+            "excess_water_penalty_t_ha": 0.101445,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          },
+          {
+            "masked_field": "поле бази №123",
+            "observed_yield_t_ha": 2.03,
+            "peer_water_loss_fraction": 0.30684999999999996,
+            "implied_no_water_baseline_t_ha": 2.928659,
+            "excess_water_penalty_t_ha": 0.130765,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          }
+        ],
+        "top3_cutoff_tie_audit": {
+          "cutoff_rank": 3,
+          "pool_count": 5,
+          "yield_precision_c_ha": 0.001,
+          "tie_at_cutoff": false,
+          "tied_fields": [],
+          "valid_top3_sets": 1,
+          "chosen_set_rule": "sort by yield descending, then field id ascending",
+          "sensitivity": {
+            "tie_at_cutoff": false,
+            "sets_evaluated": 1,
+            "stable_within_tolerance": true,
+            "tolerance_t_ha": 0.005,
+            "note": "no tie at the rank-3 cutoff: the frontier identity is not ambiguous at the stored yield precision"
+          }
+        },
+        "diagnostic_water_effect_t_ha": 0.101445,
+        "diagnostic_physical_effect_t_ha": 0.101445,
+        "booked_physical_loss_t_ha": 0.0,
+        "difference_between_diagnostic_and_strict": "REFERENCE_NOT_MONEY_READY",
+        "attribution_state": "NOT_ATTRIBUTED",
+        "attribution_reason": "ZERO_ENVELOPE",
+        "overlap_state": "RESOLVED_NON_OVERLAPPING",
+        "cap_factor": null,
+        "capped_by_envelope": false,
+        "comparator_state": "QUALIFIED",
+        "canonical_quality_gate_passed": true
+      },
+      "strict_attributed_total_t_ha": 0.0,
+      "strict_unattributed_t_ha": 0.0,
+      "diagnostic_total_t_ha": 0.101445,
+      "identity_holds": true,
+      "membership_replay_consistent": true
+    },
+    {
+      "masked_field": "поле бази №127",
+      "crop": "Соняшник",
+      "season": 2023,
+      "physical_shortfall_t_ha": 0.46,
+      "reference_t_ha": 2.15,
+      "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+      "water": {
+        "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+        "et_ratio_scope": "WHOLE_SEASON",
+        "raw_absolute_effect_t_ha": 0.7108,
+        "target_water_fraction": 0.33059999999999995,
+        "target_water_quality": "FIELD_SPECIFIC_STRONG",
+        "target_water_quality_flags": [],
+        "target_whole_season_eta_etc": 0.652,
+        "target_critical_phase_eta_etc": 0.502,
+        "qualifying_peer_pool_count": 5,
+        "reference_frontier_members": [
+          "поле бази №124",
+          "поле бази №126",
+          "поле бази №110"
+        ],
+        "reference_frontier_yields_c_ha": [
+          21.8,
+          21.5,
+          20.8
+        ],
+        "reference_frontier_water_effect_fractions": [
+          0.32299999999999995,
+          0.3515,
+          0.31825
+        ],
+        "reference_frontier_quality_states": [
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG"
+        ],
+        "per_peer_counterfactuals": [
+          {
+            "masked_field": "поле бази №124",
+            "observed_yield_t_ha": 2.18,
+            "peer_water_loss_fraction": 0.32299999999999995,
+            "implied_no_water_baseline_t_ha": 3.220089,
+            "excess_water_penalty_t_ha": 0.024473,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          },
+          {
+            "masked_field": "поле бази №126",
+            "observed_yield_t_ha": 2.15,
+            "peer_water_loss_fraction": 0.3515,
+            "implied_no_water_baseline_t_ha": 3.315343,
+            "excess_water_penalty_t_ha": 0.0,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          },
+          {
+            "masked_field": "поле бази №110",
+            "observed_yield_t_ha": 2.08,
+            "peer_water_loss_fraction": 0.31825,
+            "implied_no_water_baseline_t_ha": 3.050972,
+            "excess_water_penalty_t_ha": 0.03768,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true
+          }
+        ],
+        "top3_cutoff_tie_audit": {
+          "cutoff_rank": 3,
+          "pool_count": 5,
+          "yield_precision_c_ha": 0.001,
+          "tie_at_cutoff": false,
+          "tied_fields": [],
+          "valid_top3_sets": 1,
+          "chosen_set_rule": "sort by yield descending, then field id ascending",
+          "sensitivity": {
+            "tie_at_cutoff": false,
+            "sets_evaluated": 1,
+            "stable_within_tolerance": true,
+            "tolerance_t_ha": 0.005,
+            "note": "no tie at the rank-3 cutoff: the frontier identity is not ambiguous at the stored yield precision"
+          }
+        },
+        "diagnostic_water_effect_t_ha": 0.024473,
+        "diagnostic_physical_effect_t_ha": 0.024473,
+        "booked_physical_loss_t_ha": 0.0,
+        "difference_between_diagnostic_and_strict": "REFERENCE_NOT_MONEY_READY",
+        "attribution_state": "DIAGNOSTIC_NOT_ATTRIBUTED",
+        "attribution_reason": "REFERENCE_NOT_MONEY_READY",
+        "overlap_state": "RESOLVED_NON_OVERLAPPING",
+        "cap_factor": null,
+        "capped_by_envelope": false,
+        "comparator_state": "QUALIFIED",
+        "canonical_quality_gate_passed": true
+      },
+      "strict_attributed_total_t_ha": 0.0,
+      "strict_unattributed_t_ha": 0.46,
+      "diagnostic_total_t_ha": 0.024473,
+      "identity_holds": true,
+      "membership_replay_consistent": true
+    },
+    {
+      "masked_field": "поле бази №88",
+      "crop": "Соя",
+      "season": 2025,
+      "physical_shortfall_t_ha": 0.4,
+      "reference_t_ha": 3.7,
+      "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+      "water": {
+        "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+        "et_ratio_scope": "WHOLE_SEASON",
+        "raw_absolute_effect_t_ha": 1.1039,
+        "target_water_fraction": 0.29834999999999995,
+        "target_water_quality": "FIELD_SPECIFIC_STRONG",
+        "target_water_quality_flags": [],
+        "target_whole_season_eta_etc": 0.649,
+        "target_critical_phase_eta_etc": 0.573,
+        "qualifying_peer_pool_count": 23,
+        "reference_frontier_members": [
+          "поле бази №73",
+          "поле бази №122",
+          "поле бази №48"
+        ],
+        "reference_frontier_yields_c_ha": [
+          38.2,
+          37.0,
+          36.3
+        ],
+        "reference_frontier_water_effect_fractions": [
+          0.27964999999999995,
+          0.23290000000000002,
+          0.26859999999999995
+        ],
+        "reference_frontier_quality_states": [
+          "MEDIAN_SOWING_DATE",
+          "MEDIAN_SOWING_DATE",
+          "MEDIAN_SOWING_DATE"
+        ],
+        "per_peer_counterfactuals": [
+          {
+            "masked_field": "поле бази №73",
+            "observed_yield_t_ha": 3.82,
+            "peer_water_loss_fraction": 0.27964999999999995,
+            "implied_no_water_baseline_t_ha": 5.302978,
+            "excess_water_penalty_t_ha": 0.099166,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "MEDIAN_SOWING_DATE",
+            "field_specific_strong": false
+          },
+          {
+            "masked_field": "поле бази №122",
+            "observed_yield_t_ha": 3.7,
+            "peer_water_loss_fraction": 0.23290000000000002,
+            "implied_no_water_baseline_t_ha": 4.823361,
+            "excess_water_penalty_t_ha": 0.315689,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "MEDIAN_SOWING_DATE",
+            "field_specific_strong": false
+          },
+          {
+            "masked_field": "поле бази №48",
+            "observed_yield_t_ha": 3.63,
+            "peer_water_loss_fraction": 0.26859999999999995,
+            "implied_no_water_baseline_t_ha": 4.963084,
+            "excess_water_penalty_t_ha": 0.147652,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "MEDIAN_SOWING_DATE",
+            "field_specific_strong": false
+          }
+        ],
+        "top3_cutoff_tie_audit": {
+          "cutoff_rank": 3,
+          "pool_count": 23,
+          "yield_precision_c_ha": 0.001,
+          "tie_at_cutoff": false,
+          "tied_fields": [],
+          "valid_top3_sets": 1,
+          "chosen_set_rule": "sort by yield descending, then field id ascending",
+          "sensitivity": {
+            "tie_at_cutoff": false,
+            "sets_evaluated": 1,
+            "stable_within_tolerance": true,
+            "tolerance_t_ha": 0.005,
+            "note": "no tie at the rank-3 cutoff: the frontier identity is not ambiguous at the stored yield precision"
+          }
+        },
+        "diagnostic_water_effect_t_ha": 0.147652,
+        "diagnostic_physical_effect_t_ha": 0.147652,
+        "booked_physical_loss_t_ha": 0.0,
+        "difference_between_diagnostic_and_strict": "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE",
+        "attribution_state": "DIAGNOSTIC_NOT_ATTRIBUTED",
+        "attribution_reason": "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE",
+        "overlap_state": "RESOLVED_NON_OVERLAPPING",
+        "cap_factor": null,
+        "capped_by_envelope": false,
+        "comparator_state": "QUALIFIED",
+        "canonical_quality_gate_passed": false
+      },
+      "strict_attributed_total_t_ha": 0.0,
+      "strict_unattributed_t_ha": 0.4,
+      "diagnostic_total_t_ha": 0.147652,
+      "identity_holds": true,
+      "membership_replay_consistent": true
+    },
+    {
+      "masked_field": "поле бази №89",
+      "crop": "Соя",
+      "season": 2025,
+      "physical_shortfall_t_ha": 0.41,
+      "reference_t_ha": 3.7,
+      "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+      "water": {
+        "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+        "et_ratio_scope": "WHOLE_SEASON",
+        "raw_absolute_effect_t_ha": 0.9372,
+        "target_water_fraction": 0.2533,
+        "target_water_quality": "FIELD_SPECIFIC_STRONG",
+        "target_water_quality_flags": [],
+        "target_whole_season_eta_etc": 0.702,
+        "target_critical_phase_eta_etc": 0.646,
+        "qualifying_peer_pool_count": 23,
+        "reference_frontier_members": [
+          "поле бази №73",
+          "поле бази №122",
+          "поле бази №48"
+        ],
+        "reference_frontier_yields_c_ha": [
+          38.2,
+          37.0,
+          36.3
+        ],
+        "reference_frontier_water_effect_fractions": [
+          0.27964999999999995,
+          0.23290000000000002,
+          0.26859999999999995
+        ],
+        "reference_frontier_quality_states": [
+          "MEDIAN_SOWING_DATE",
+          "MEDIAN_SOWING_DATE",
+          "MEDIAN_SOWING_DATE"
+        ],
+        "per_peer_counterfactuals": [
+          {
+            "masked_field": "поле бази №73",
+            "observed_yield_t_ha": 3.82,
+            "peer_water_loss_fraction": 0.27964999999999995,
+            "implied_no_water_baseline_t_ha": 5.302978,
+            "excess_water_penalty_t_ha": 0.0,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "MEDIAN_SOWING_DATE",
+            "field_specific_strong": false
+          },
+          {
+            "masked_field": "поле бази №122",
+            "observed_yield_t_ha": 3.7,
+            "peer_water_loss_fraction": 0.23290000000000002,
+            "implied_no_water_baseline_t_ha": 4.823361,
+            "excess_water_penalty_t_ha": 0.098397,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "MEDIAN_SOWING_DATE",
+            "field_specific_strong": false
+          },
+          {
+            "masked_field": "поле бази №48",
+            "observed_yield_t_ha": 3.63,
+            "peer_water_loss_fraction": 0.26859999999999995,
+            "implied_no_water_baseline_t_ha": 4.963084,
+            "excess_water_penalty_t_ha": 0.0,
+            "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+            "water_model_quality_state": "MEDIAN_SOWING_DATE",
+            "field_specific_strong": false
+          }
+        ],
+        "top3_cutoff_tie_audit": {
+          "cutoff_rank": 3,
+          "pool_count": 23,
+          "yield_precision_c_ha": 0.001,
+          "tie_at_cutoff": false,
+          "tied_fields": [],
+          "valid_top3_sets": 1,
+          "chosen_set_rule": "sort by yield descending, then field id ascending",
+          "sensitivity": {
+            "tie_at_cutoff": false,
+            "sets_evaluated": 1,
+            "stable_within_tolerance": true,
+            "tolerance_t_ha": 0.005,
+            "note": "no tie at the rank-3 cutoff: the frontier identity is not ambiguous at the stored yield precision"
+          }
+        },
+        "diagnostic_water_effect_t_ha": 0.0,
+        "diagnostic_physical_effect_t_ha": 0.0,
+        "booked_physical_loss_t_ha": 0.0,
+        "difference_between_diagnostic_and_strict": "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE",
+        "attribution_state": "DIAGNOSTIC_NOT_ATTRIBUTED",
+        "attribution_reason": "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE",
+        "overlap_state": "RESOLVED_NON_OVERLAPPING",
+        "cap_factor": null,
+        "capped_by_envelope": false,
+        "comparator_state": "QUALIFIED",
+        "canonical_quality_gate_passed": false
+      },
+      "strict_attributed_total_t_ha": 0.0,
+      "strict_unattributed_t_ha": 0.41,
+      "diagnostic_total_t_ha": 0,
+      "identity_holds": true,
+      "membership_replay_consistent": true
+    }
+  ],
   "cases": {
     "A_qualifying_pool_larger_than_the_frontier": {
       "expectation": "the comparator uses ONLY the top-3 yield peers that define top3_center; lower-yield peers in the qualifying pool cannot move peer_water_fraction",
-      "case": {
-        "masked_field": "поле бази №88",
-        "crop": "Соя",
-        "season": 2025,
-        "physical_shortfall_t_ha": 0.4,
-        "reference_t_ha": 3.7,
-        "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
-        "water": {
-          "raw_absolute_effect_t_ha": 1.3429,
-          "reference_peer_effect_t_ha": 1.258,
-          "differential_effect_t_ha": 0.084915,
-          "raw_attribution_t_ha": 0.084915,
-          "booked_physical_loss_t_ha": 0.0,
-          "attribution_state": "DIAGNOSTIC_NOT_ATTRIBUTED",
-          "attribution_reason": "REFERENCE_NOT_MONEY_READY",
-          "overlap_state": "RESOLVED_NON_OVERLAPPING",
-          "cap_factor": null,
-          "capped_by_envelope": false,
-          "target_water_fraction": 0.36295000000000005,
-          "peer_water_fraction": 0.34,
-          "comparator_state": "QUALIFIED",
-          "peer_fields_in_reference_support": null,
-          "peer_fields_with_usable_water_evidence": null,
-          "peer_water_evidence_coverage": null
-        },
-        "attributed_total_t_ha": 0.0,
-        "unattributed_t_ha": 0.4,
-        "identity_holds": true,
-        "membership_replay_consistent": true
-      },
-      "rule_comparison": {
-        "qualifying_peer_pool": [
-          {
-            "masked_field": "поле бази №73",
-            "yield_c_ha": 38.2,
-            "is_reference_frontier_member": true,
-            "water_effect_fraction": 0.3638,
-            "critical_phase_eta_etc": 0.572,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №122",
-            "yield_c_ha": 37.0,
-            "is_reference_frontier_member": true,
-            "water_effect_fraction": 0.30345,
-            "critical_phase_eta_etc": 0.643,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №48",
-            "yield_c_ha": 36.3,
-            "is_reference_frontier_member": true,
-            "water_effect_fraction": 0.34,
-            "critical_phase_eta_etc": 0.6,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №4",
-            "yield_c_ha": 36.1,
-            "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.28304999999999997,
-            "critical_phase_eta_etc": 0.667,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №131",
-            "yield_c_ha": 35.8,
-            "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.30345,
-            "critical_phase_eta_etc": 0.643,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №93",
-            "yield_c_ha": 35.7,
-            "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.30345,
-            "critical_phase_eta_etc": 0.643,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №1",
-            "yield_c_ha": 35.2,
-            "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.27454999999999996,
-            "critical_phase_eta_etc": 0.677,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №129",
-            "yield_c_ha": 34.4,
-            "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.34255,
-            "critical_phase_eta_etc": 0.597,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №78",
-            "yield_c_ha": 34.3,
-            "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.3638,
-            "critical_phase_eta_etc": 0.572,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №108",
-            "yield_c_ha": 34.2,
-            "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.3638,
-            "critical_phase_eta_etc": 0.572,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №111",
-            "yield_c_ha": 34.0,
-            "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.3638,
-            "critical_phase_eta_etc": 0.572,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №27",
-            "yield_c_ha": 33.3,
-            "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.3638,
-            "critical_phase_eta_etc": 0.572,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №76",
-            "yield_c_ha": 33.3,
-            "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.22525,
-            "critical_phase_eta_etc": 0.735,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №91",
-            "yield_c_ha": 33.0,
-            "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.3332,
-            "critical_phase_eta_etc": 0.608,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №89",
-            "yield_c_ha": 32.9,
-            "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.3009,
-            "critical_phase_eta_etc": 0.646,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №10",
-            "yield_c_ha": 32.4,
-            "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.30345,
-            "critical_phase_eta_etc": 0.643,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №77",
-            "yield_c_ha": 32.3,
-            "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.3638,
-            "critical_phase_eta_etc": 0.572,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №96",
-            "yield_c_ha": 32.2,
-            "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.30345,
-            "critical_phase_eta_etc": 0.643,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №3",
-            "yield_c_ha": 31.8,
-            "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.27879999999999994,
-            "critical_phase_eta_etc": 0.672,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №87",
-            "yield_c_ha": 31.4,
-            "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.3383,
-            "critical_phase_eta_etc": 0.602,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №7",
-            "yield_c_ha": 28.5,
-            "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.27879999999999994,
-            "critical_phase_eta_etc": 0.672,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №9",
-            "yield_c_ha": 28.0,
-            "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.289,
-            "critical_phase_eta_etc": 0.66,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №74",
-            "yield_c_ha": 23.9,
-            "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.14195000000000002,
-            "critical_phase_eta_etc": 0.833,
-            "unusable_reason": null
-          }
-        ],
-        "qualifying_peer_pool_count": 23,
-        "reference_frontier_members": [
-          {
-            "masked_field": "поле бази №73",
-            "yield_c_ha": 38.2,
-            "is_reference_frontier_member": true,
-            "water_effect_fraction": 0.3638,
-            "critical_phase_eta_etc": 0.572,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №122",
-            "yield_c_ha": 37.0,
-            "is_reference_frontier_member": true,
-            "water_effect_fraction": 0.30345,
-            "critical_phase_eta_etc": 0.643,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №48",
-            "yield_c_ha": 36.3,
-            "is_reference_frontier_member": true,
-            "water_effect_fraction": 0.34,
-            "critical_phase_eta_etc": 0.6,
-            "unusable_reason": null
-          }
-        ],
-        "reference_frontier_member_count": 3,
-        "superseded_rule_all_peer_median_fraction": 0.30345,
-        "superseded_rule_is_used_anywhere_in_the_product": false,
-        "current_rule_frontier_median_fraction": 0.34,
-        "difference_fraction": 0.03655,
-        "rule_note": "the superseded median spans the whole qualifying pool, which is not the population top3_center stands on"
-      },
-      "cohort_rows_with_a_pool_larger_than_three": 13
+      "case": null,
+      "rule_comparison": null,
+      "cohort_rows_with_a_pool_larger_than_three": 0
     },
     "A2_target_and_frontier_similarly_stressed": {
       "expectation": "absolute FAO water loss may be large, but the differential attribution is zero",
       "case": {
-        "masked_field": "поле бази №88",
-        "crop": "Кукурудза на зерно",
+        "masked_field": "поле бази №110",
+        "crop": "Соняшник",
         "season": 2023,
-        "physical_shortfall_t_ha": 2.42,
-        "reference_t_ha": 8.55,
+        "physical_shortfall_t_ha": 0.07,
+        "reference_t_ha": 2.15,
         "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
         "water": {
-          "raw_absolute_effect_t_ha": 4.617,
-          "reference_peer_effect_t_ha": 5.162063,
-          "differential_effect_t_ha": 0.0,
-          "raw_attribution_t_ha": 0.0,
+          "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+          "et_ratio_scope": "WHOLE_SEASON",
+          "raw_absolute_effect_t_ha": 0.6842,
+          "target_water_fraction": 0.31825,
+          "target_water_quality": "FIELD_SPECIFIC_STRONG",
+          "target_water_quality_flags": [],
+          "target_whole_season_eta_etc": 0.665,
+          "target_critical_phase_eta_etc": 0.525,
+          "qualifying_peer_pool_count": 5,
+          "reference_frontier_members": [
+            "поле бази №124",
+            "поле бази №126",
+            "поле бази №123"
+          ],
+          "reference_frontier_yields_c_ha": [
+            21.8,
+            21.5,
+            20.3
+          ],
+          "reference_frontier_water_effect_fractions": [
+            0.32299999999999995,
+            0.3515,
+            0.30684999999999996
+          ],
+          "reference_frontier_quality_states": [
+            "FIELD_SPECIFIC_STRONG",
+            "FIELD_SPECIFIC_STRONG",
+            "FIELD_SPECIFIC_STRONG"
+          ],
+          "per_peer_counterfactuals": [
+            {
+              "masked_field": "поле бази №124",
+              "observed_yield_t_ha": 2.18,
+              "peer_water_loss_fraction": 0.32299999999999995,
+              "implied_no_water_baseline_t_ha": 3.220089,
+              "excess_water_penalty_t_ha": 0.0,
+              "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true
+            },
+            {
+              "masked_field": "поле бази №126",
+              "observed_yield_t_ha": 2.15,
+              "peer_water_loss_fraction": 0.3515,
+              "implied_no_water_baseline_t_ha": 3.315343,
+              "excess_water_penalty_t_ha": 0.0,
+              "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true
+            },
+            {
+              "masked_field": "поле бази №123",
+              "observed_yield_t_ha": 2.03,
+              "peer_water_loss_fraction": 0.30684999999999996,
+              "implied_no_water_baseline_t_ha": 2.928659,
+              "excess_water_penalty_t_ha": 0.033387,
+              "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true
+            }
+          ],
+          "top3_cutoff_tie_audit": {
+            "cutoff_rank": 3,
+            "pool_count": 5,
+            "yield_precision_c_ha": 0.001,
+            "tie_at_cutoff": false,
+            "tied_fields": [],
+            "valid_top3_sets": 1,
+            "chosen_set_rule": "sort by yield descending, then field id ascending",
+            "sensitivity": {
+              "tie_at_cutoff": false,
+              "sets_evaluated": 1,
+              "stable_within_tolerance": true,
+              "tolerance_t_ha": 0.005,
+              "note": "no tie at the rank-3 cutoff: the frontier identity is not ambiguous at the stored yield precision"
+            }
+          },
+          "diagnostic_water_effect_t_ha": 0.0,
+          "diagnostic_physical_effect_t_ha": 0.0,
           "booked_physical_loss_t_ha": 0.0,
+          "difference_between_diagnostic_and_strict": "NO_EXCESS_OVER_SAME_SEASON_REFERENCE_PEERS",
           "attribution_state": "NOT_ATTRIBUTED",
           "attribution_reason": "NO_EXCESS_OVER_SAME_SEASON_REFERENCE_PEERS",
           "overlap_state": "RESOLVED_NON_OVERLAPPING",
           "cap_factor": null,
           "capped_by_envelope": false,
-          "target_water_fraction": 0.54,
-          "peer_water_fraction": 0.60375,
           "comparator_state": "QUALIFIED",
-          "peer_fields_in_reference_support": null,
-          "peer_fields_with_usable_water_evidence": null,
-          "peer_water_evidence_coverage": null
+          "canonical_quality_gate_passed": true
         },
-        "attributed_total_t_ha": 0.0,
-        "unattributed_t_ha": 2.42,
+        "strict_attributed_total_t_ha": 0.0,
+        "strict_unattributed_t_ha": 0.07,
+        "diagnostic_total_t_ha": 0,
         "identity_holds": true,
         "membership_replay_consistent": true
       },
       "rule_comparison": {
         "qualifying_peer_pool": [
           {
-            "masked_field": "поле бази №109",
-            "yield_c_ha": 90.4,
+            "masked_field": "поле бази №124",
+            "yield_c_ha": 21.8,
             "is_reference_frontier_member": true,
-            "water_effect_fraction": 0.60375,
+            "water_effect_fraction": 0.32299999999999995,
+            "whole_season_eta_etc": 0.66,
             "critical_phase_eta_etc": 0.517,
-            "unusable_reason": null
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true,
+            "unusable_reason": null,
+            "implied_no_water_baseline_t_ha": 3.220089,
+            "excess_water_penalty_t_ha": 0.0
           },
           {
-            "masked_field": "поле бази №26",
-            "yield_c_ha": 85.5,
+            "masked_field": "поле бази №126",
+            "yield_c_ha": 21.5,
             "is_reference_frontier_member": true,
-            "water_effect_fraction": 0.58375,
-            "critical_phase_eta_etc": 0.533,
-            "unusable_reason": null
+            "water_effect_fraction": 0.3515,
+            "whole_season_eta_etc": 0.63,
+            "critical_phase_eta_etc": 0.471,
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true,
+            "unusable_reason": null,
+            "implied_no_water_baseline_t_ha": 3.315343,
+            "excess_water_penalty_t_ha": 0.0
           },
           {
-            "masked_field": "поле бази №132",
-            "yield_c_ha": 83.5,
+            "masked_field": "поле бази №123",
+            "yield_c_ha": 20.3,
             "is_reference_frontier_member": true,
-            "water_effect_fraction": 0.60375,
-            "critical_phase_eta_etc": 0.517,
+            "water_effect_fraction": 0.30684999999999996,
+            "whole_season_eta_etc": 0.677,
+            "critical_phase_eta_etc": 0.555,
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true,
+            "unusable_reason": null,
+            "implied_no_water_baseline_t_ha": 2.928659,
+            "excess_water_penalty_t_ha": 0.033387
+          },
+          {
+            "masked_field": "поле бази №119",
+            "yield_c_ha": 20.1,
+            "is_reference_frontier_member": false,
+            "water_effect_fraction": 0.25935,
+            "whole_season_eta_etc": 0.727,
+            "critical_phase_eta_etc": 0.636,
+            "water_model_quality_state": "MEDIAN_SOWING_DATE",
+            "field_specific_strong": false,
             "unusable_reason": null
           },
           {
-            "masked_field": "поле бази №43",
-            "yield_c_ha": 75.7,
+            "masked_field": "поле бази №127",
+            "yield_c_ha": 16.9,
             "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.49625,
-            "critical_phase_eta_etc": 0.603,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №19",
-            "yield_c_ha": 60.5,
-            "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.5674999999999999,
-            "critical_phase_eta_etc": 0.546,
+            "water_effect_fraction": 0.33059999999999995,
+            "whole_season_eta_etc": 0.652,
+            "critical_phase_eta_etc": 0.502,
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true,
             "unusable_reason": null
           }
         ],
         "qualifying_peer_pool_count": 5,
-        "reference_frontier_members": [
-          {
-            "masked_field": "поле бази №109",
-            "yield_c_ha": 90.4,
-            "is_reference_frontier_member": true,
-            "water_effect_fraction": 0.60375,
-            "critical_phase_eta_etc": 0.517,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №26",
-            "yield_c_ha": 85.5,
-            "is_reference_frontier_member": true,
-            "water_effect_fraction": 0.58375,
-            "critical_phase_eta_etc": 0.533,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №132",
-            "yield_c_ha": 83.5,
-            "is_reference_frontier_member": true,
-            "water_effect_fraction": 0.60375,
-            "critical_phase_eta_etc": 0.517,
-            "unusable_reason": null
-          }
-        ],
         "reference_frontier_member_count": 3,
-        "superseded_rule_all_peer_median_fraction": 0.58375,
-        "superseded_rule_is_used_anywhere_in_the_product": false,
-        "current_rule_frontier_median_fraction": 0.60375,
-        "difference_fraction": 0.02,
-        "rule_note": "the superseded median spans the whole qualifying pool, which is not the population top3_center stands on"
+        "target_water_fraction": 0.31825,
+        "per_peer_penalties_t_ha": [
+          0.0,
+          0.0,
+          0.033387
+        ],
+        "diagnostic_robust_centre_t_ha": 0.0,
+        "rule": "penalty_j = max(0, f_target - f_j) * Yobs_j / (1 - f_j); robust centre = median over the three frontier members",
+        "superseded_rule": "max(0, f_target - median(f_pool)) * observed reference yield - removed: it multiplied by an already water-reduced yield and used a population the reference does not stand on",
+        "superseded_rule_is_used_anywhere_in_the_product": false
       },
-      "cohort_rows_with_no_excess_over_the_frontier": 4
+      "cohort_rows_with_no_excess_over_the_frontier": 2
     },
     "B_target_materially_more_stressed_than_the_frontier": {
       "expectation": "positive water attribution",
@@ -377,25 +1555,98 @@
         "reference_t_ha": 5.43,
         "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
         "water": {
-          "raw_absolute_effect_t_ha": 2.2179,
-          "reference_peer_effect_t_ha": 1.949913,
-          "differential_effect_t_ha": 0.267971,
-          "raw_attribution_t_ha": 0.267971,
-          "booked_physical_loss_t_ha": 0.267971,
+          "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+          "et_ratio_scope": "WHOLE_SEASON",
+          "raw_absolute_effect_t_ha": 1.5622,
+          "target_water_fraction": 0.2877,
+          "target_water_quality": "FIELD_SPECIFIC_STRONG",
+          "target_water_quality_flags": [],
+          "target_whole_season_eta_etc": 0.726,
+          "target_critical_phase_eta_etc": 0.611,
+          "qualifying_peer_pool_count": 6,
+          "reference_frontier_members": [
+            "поле бази №92",
+            "поле бази №99",
+            "поле бази №97"
+          ],
+          "reference_frontier_yields_c_ha": [
+            59.8,
+            54.3,
+            49.6
+          ],
+          "reference_frontier_water_effect_fractions": [
+            0.25515,
+            0.19005000000000005,
+            0.28455
+          ],
+          "reference_frontier_quality_states": [
+            "FIELD_SPECIFIC_STRONG",
+            "FIELD_SPECIFIC_STRONG",
+            "FIELD_SPECIFIC_STRONG"
+          ],
+          "per_peer_counterfactuals": [
+            {
+              "masked_field": "поле бази №92",
+              "observed_yield_t_ha": 5.98,
+              "peer_water_loss_fraction": 0.25515,
+              "implied_no_water_baseline_t_ha": 8.028462,
+              "excess_water_penalty_t_ha": 0.261326,
+              "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true
+            },
+            {
+              "masked_field": "поле бази №99",
+              "observed_yield_t_ha": 5.43,
+              "peer_water_loss_fraction": 0.19005000000000005,
+              "implied_no_water_baseline_t_ha": 6.704118,
+              "excess_water_penalty_t_ha": 0.654657,
+              "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true
+            },
+            {
+              "masked_field": "поле бази №97",
+              "observed_yield_t_ha": 4.96,
+              "peer_water_loss_fraction": 0.28455,
+              "implied_no_water_baseline_t_ha": 6.9327,
+              "excess_water_penalty_t_ha": 0.021838,
+              "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true
+            }
+          ],
+          "top3_cutoff_tie_audit": {
+            "cutoff_rank": 3,
+            "pool_count": 6,
+            "yield_precision_c_ha": 0.001,
+            "tie_at_cutoff": false,
+            "tied_fields": [],
+            "valid_top3_sets": 1,
+            "chosen_set_rule": "sort by yield descending, then field id ascending",
+            "sensitivity": {
+              "tie_at_cutoff": false,
+              "sets_evaluated": 1,
+              "stable_within_tolerance": true,
+              "tolerance_t_ha": 0.005,
+              "note": "no tie at the rank-3 cutoff: the frontier identity is not ambiguous at the stored yield precision"
+            }
+          },
+          "diagnostic_water_effect_t_ha": 0.261326,
+          "diagnostic_physical_effect_t_ha": 0.261326,
+          "booked_physical_loss_t_ha": 0.261326,
+          "difference_between_diagnostic_and_strict": null,
           "attribution_state": "ATTRIBUTED",
           "attribution_reason": null,
           "overlap_state": "RESOLVED_NON_OVERLAPPING",
           "cap_factor": 1.0,
           "capped_by_envelope": false,
-          "target_water_fraction": 0.40845000000000004,
-          "peer_water_fraction": 0.3591,
           "comparator_state": "QUALIFIED",
-          "peer_fields_in_reference_support": null,
-          "peer_fields_with_usable_water_evidence": null,
-          "peer_water_evidence_coverage": null
+          "canonical_quality_gate_passed": true
         },
-        "attributed_total_t_ha": 0.267971,
-        "unattributed_t_ha": 1.282029,
+        "strict_attributed_total_t_ha": 0.261326,
+        "strict_unattributed_t_ha": 1.288674,
+        "diagnostic_total_t_ha": 0.261326,
         "identity_holds": true,
         "membership_replay_consistent": true
       },
@@ -405,84 +1656,87 @@
             "masked_field": "поле бази №92",
             "yield_c_ha": 59.8,
             "is_reference_frontier_member": true,
-            "water_effect_fraction": 0.3591,
+            "water_effect_fraction": 0.25515,
+            "whole_season_eta_etc": 0.757,
             "critical_phase_eta_etc": 0.658,
-            "unusable_reason": null
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true,
+            "unusable_reason": null,
+            "implied_no_water_baseline_t_ha": 8.028462,
+            "excess_water_penalty_t_ha": 0.261326
           },
           {
             "masked_field": "поле бази №99",
             "yield_c_ha": 54.3,
             "is_reference_frontier_member": true,
-            "water_effect_fraction": 0.21524999999999997,
+            "water_effect_fraction": 0.19005000000000005,
+            "whole_season_eta_etc": 0.819,
             "critical_phase_eta_etc": 0.795,
-            "unusable_reason": null
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true,
+            "unusable_reason": null,
+            "implied_no_water_baseline_t_ha": 6.704118,
+            "excess_water_penalty_t_ha": 0.654657
           },
           {
             "masked_field": "поле бази №97",
             "yield_c_ha": 49.6,
             "is_reference_frontier_member": true,
-            "water_effect_fraction": 0.4032,
+            "water_effect_fraction": 0.28455,
+            "whole_season_eta_etc": 0.729,
             "critical_phase_eta_etc": 0.616,
-            "unusable_reason": null
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true,
+            "unusable_reason": null,
+            "implied_no_water_baseline_t_ha": 6.9327,
+            "excess_water_penalty_t_ha": 0.021838
           },
           {
             "masked_field": "поле бази №94",
             "yield_c_ha": 35.8,
             "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.33599999999999997,
+            "water_effect_fraction": 0.23204999999999998,
+            "whole_season_eta_etc": 0.779,
             "critical_phase_eta_etc": 0.68,
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true,
             "unusable_reason": null
           },
           {
             "masked_field": "поле бази №127",
             "yield_c_ha": 31.6,
             "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.33074999999999993,
+            "water_effect_fraction": 0.26145,
+            "whole_season_eta_etc": 0.751,
             "critical_phase_eta_etc": 0.685,
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true,
             "unusable_reason": null
           },
           {
             "masked_field": "поле бази №106",
             "yield_c_ha": 22.5,
             "is_reference_frontier_member": false,
-            "water_effect_fraction": 0.24045,
+            "water_effect_fraction": 0.21314999999999998,
+            "whole_season_eta_etc": 0.797,
             "critical_phase_eta_etc": 0.771,
+            "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+            "field_specific_strong": true,
             "unusable_reason": null
           }
         ],
         "qualifying_peer_pool_count": 6,
-        "reference_frontier_members": [
-          {
-            "masked_field": "поле бази №92",
-            "yield_c_ha": 59.8,
-            "is_reference_frontier_member": true,
-            "water_effect_fraction": 0.3591,
-            "critical_phase_eta_etc": 0.658,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №99",
-            "yield_c_ha": 54.3,
-            "is_reference_frontier_member": true,
-            "water_effect_fraction": 0.21524999999999997,
-            "critical_phase_eta_etc": 0.795,
-            "unusable_reason": null
-          },
-          {
-            "masked_field": "поле бази №97",
-            "yield_c_ha": 49.6,
-            "is_reference_frontier_member": true,
-            "water_effect_fraction": 0.4032,
-            "critical_phase_eta_etc": 0.616,
-            "unusable_reason": null
-          }
-        ],
         "reference_frontier_member_count": 3,
-        "superseded_rule_all_peer_median_fraction": 0.333375,
-        "superseded_rule_is_used_anywhere_in_the_product": false,
-        "current_rule_frontier_median_fraction": 0.3591,
-        "difference_fraction": 0.025725,
-        "rule_note": "the superseded median spans the whole qualifying pool, which is not the population top3_center stands on"
+        "target_water_fraction": 0.2877,
+        "per_peer_penalties_t_ha": [
+          0.261326,
+          0.654657,
+          0.021838
+        ],
+        "diagnostic_robust_centre_t_ha": 0.261326,
+        "rule": "penalty_j = max(0, f_target - f_j) * Yobs_j / (1 - f_j); robust centre = median over the three frontier members",
+        "superseded_rule": "max(0, f_target - median(f_pool)) * observed reference yield - removed: it multiplied by an already water-reduced yield and used a population the reference does not stand on",
+        "superseded_rule_is_used_anywhere_in_the_product": false
       },
       "cohort_rows_with_booked_water": 1,
       "previous_p2_release": {
@@ -502,25 +1756,98 @@
         "reference_t_ha": 8.55,
         "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
         "water": {
-          "raw_absolute_effect_t_ha": 4.617,
-          "reference_peer_effect_t_ha": 5.162063,
-          "differential_effect_t_ha": 0.0,
-          "raw_attribution_t_ha": 0.0,
+          "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+          "et_ratio_scope": "WHOLE_SEASON",
+          "raw_absolute_effect_t_ha": 3.2276,
+          "target_water_fraction": 0.37750000000000006,
+          "target_water_quality": "FIELD_SPECIFIC_STRONG",
+          "target_water_quality_flags": [],
+          "target_whole_season_eta_etc": 0.698,
+          "target_critical_phase_eta_etc": 0.568,
+          "qualifying_peer_pool_count": 5,
+          "reference_frontier_members": [
+            "поле бази №109",
+            "поле бази №26",
+            "поле бази №132"
+          ],
+          "reference_frontier_yields_c_ha": [
+            90.4,
+            85.5,
+            83.5
+          ],
+          "reference_frontier_water_effect_fractions": [
+            0.38875000000000004,
+            0.39124999999999993,
+            0.38875000000000004
+          ],
+          "reference_frontier_quality_states": [
+            "MEDIAN_SOWING_DATE",
+            "MEDIAN_SOWING_DATE",
+            "MEDIAN_SOWING_DATE"
+          ],
+          "per_peer_counterfactuals": [
+            {
+              "masked_field": "поле бази №109",
+              "observed_yield_t_ha": 9.04,
+              "peer_water_loss_fraction": 0.38875000000000004,
+              "implied_no_water_baseline_t_ha": 14.789366,
+              "excess_water_penalty_t_ha": 0.0,
+              "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false
+            },
+            {
+              "masked_field": "поле бази №26",
+              "observed_yield_t_ha": 8.55,
+              "peer_water_loss_fraction": 0.39124999999999993,
+              "implied_no_water_baseline_t_ha": 14.045175,
+              "excess_water_penalty_t_ha": 0.0,
+              "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false
+            },
+            {
+              "masked_field": "поле бази №132",
+              "observed_yield_t_ha": 8.35,
+              "peer_water_loss_fraction": 0.38875000000000004,
+              "implied_no_water_baseline_t_ha": 13.660532,
+              "excess_water_penalty_t_ha": 0.0,
+              "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false
+            }
+          ],
+          "top3_cutoff_tie_audit": {
+            "cutoff_rank": 3,
+            "pool_count": 5,
+            "yield_precision_c_ha": 0.001,
+            "tie_at_cutoff": false,
+            "tied_fields": [],
+            "valid_top3_sets": 1,
+            "chosen_set_rule": "sort by yield descending, then field id ascending",
+            "sensitivity": {
+              "tie_at_cutoff": false,
+              "sets_evaluated": 1,
+              "stable_within_tolerance": true,
+              "tolerance_t_ha": 0.005,
+              "note": "no tie at the rank-3 cutoff: the frontier identity is not ambiguous at the stored yield precision"
+            }
+          },
+          "diagnostic_water_effect_t_ha": 0.0,
+          "diagnostic_physical_effect_t_ha": 0.0,
           "booked_physical_loss_t_ha": 0.0,
-          "attribution_state": "NOT_ATTRIBUTED",
-          "attribution_reason": "NO_EXCESS_OVER_SAME_SEASON_REFERENCE_PEERS",
+          "difference_between_diagnostic_and_strict": "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE",
+          "attribution_state": "DIAGNOSTIC_NOT_ATTRIBUTED",
+          "attribution_reason": "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE",
           "overlap_state": "RESOLVED_NON_OVERLAPPING",
           "cap_factor": null,
           "capped_by_envelope": false,
-          "target_water_fraction": 0.54,
-          "peer_water_fraction": 0.60375,
           "comparator_state": "QUALIFIED",
-          "peer_fields_in_reference_support": null,
-          "peer_fields_with_usable_water_evidence": null,
-          "peer_water_evidence_coverage": null
+          "canonical_quality_gate_passed": false
         },
-        "attributed_total_t_ha": 0.0,
-        "unattributed_t_ha": 2.42,
+        "strict_attributed_total_t_ha": 0.0,
+        "strict_unattributed_t_ha": 2.42,
+        "diagnostic_total_t_ha": 0,
         "identity_holds": true,
         "membership_replay_consistent": true
       },
@@ -556,25 +1883,36 @@
         "reference_t_ha": 4.82,
         "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
         "water": {
+          "water_method_id": null,
+          "et_ratio_scope": null,
           "raw_absolute_effect_t_ha": null,
-          "reference_peer_effect_t_ha": null,
-          "differential_effect_t_ha": null,
-          "raw_attribution_t_ha": 0.0,
+          "target_water_fraction": null,
+          "target_water_quality": null,
+          "target_water_quality_flags": null,
+          "target_whole_season_eta_etc": null,
+          "target_critical_phase_eta_etc": null,
+          "qualifying_peer_pool_count": null,
+          "reference_frontier_members": null,
+          "reference_frontier_yields_c_ha": null,
+          "reference_frontier_water_effect_fractions": null,
+          "reference_frontier_quality_states": null,
+          "per_peer_counterfactuals": null,
+          "top3_cutoff_tie_audit": null,
+          "diagnostic_water_effect_t_ha": null,
+          "diagnostic_physical_effect_t_ha": null,
           "booked_physical_loss_t_ha": 0.0,
+          "difference_between_diagnostic_and_strict": "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE",
           "attribution_state": "NOT_ATTRIBUTED",
           "attribution_reason": "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE",
           "overlap_state": "UNRESOLVED",
           "cap_factor": null,
           "capped_by_envelope": false,
-          "target_water_fraction": null,
-          "peer_water_fraction": null,
           "comparator_state": null,
-          "peer_fields_in_reference_support": null,
-          "peer_fields_with_usable_water_evidence": null,
-          "peer_water_evidence_coverage": null
+          "canonical_quality_gate_passed": null
         },
-        "attributed_total_t_ha": 0.0,
-        "unattributed_t_ha": 0.0,
+        "strict_attributed_total_t_ha": 0.0,
+        "strict_unattributed_t_ha": 0.0,
+        "diagnostic_total_t_ha": 0,
         "identity_holds": true,
         "membership_replay_consistent": true
       },
@@ -593,25 +1931,98 @@
         "reference_t_ha": 5.43,
         "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
         "water": {
-          "raw_absolute_effect_t_ha": 2.2179,
-          "reference_peer_effect_t_ha": 1.949913,
-          "differential_effect_t_ha": 0.267971,
-          "raw_attribution_t_ha": 0.267971,
-          "booked_physical_loss_t_ha": 0.267971,
+          "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+          "et_ratio_scope": "WHOLE_SEASON",
+          "raw_absolute_effect_t_ha": 1.5622,
+          "target_water_fraction": 0.2877,
+          "target_water_quality": "FIELD_SPECIFIC_STRONG",
+          "target_water_quality_flags": [],
+          "target_whole_season_eta_etc": 0.726,
+          "target_critical_phase_eta_etc": 0.611,
+          "qualifying_peer_pool_count": 6,
+          "reference_frontier_members": [
+            "поле бази №92",
+            "поле бази №99",
+            "поле бази №97"
+          ],
+          "reference_frontier_yields_c_ha": [
+            59.8,
+            54.3,
+            49.6
+          ],
+          "reference_frontier_water_effect_fractions": [
+            0.25515,
+            0.19005000000000005,
+            0.28455
+          ],
+          "reference_frontier_quality_states": [
+            "FIELD_SPECIFIC_STRONG",
+            "FIELD_SPECIFIC_STRONG",
+            "FIELD_SPECIFIC_STRONG"
+          ],
+          "per_peer_counterfactuals": [
+            {
+              "masked_field": "поле бази №92",
+              "observed_yield_t_ha": 5.98,
+              "peer_water_loss_fraction": 0.25515,
+              "implied_no_water_baseline_t_ha": 8.028462,
+              "excess_water_penalty_t_ha": 0.261326,
+              "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true
+            },
+            {
+              "masked_field": "поле бази №99",
+              "observed_yield_t_ha": 5.43,
+              "peer_water_loss_fraction": 0.19005000000000005,
+              "implied_no_water_baseline_t_ha": 6.704118,
+              "excess_water_penalty_t_ha": 0.654657,
+              "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true
+            },
+            {
+              "masked_field": "поле бази №97",
+              "observed_yield_t_ha": 4.96,
+              "peer_water_loss_fraction": 0.28455,
+              "implied_no_water_baseline_t_ha": 6.9327,
+              "excess_water_penalty_t_ha": 0.021838,
+              "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true
+            }
+          ],
+          "top3_cutoff_tie_audit": {
+            "cutoff_rank": 3,
+            "pool_count": 6,
+            "yield_precision_c_ha": 0.001,
+            "tie_at_cutoff": false,
+            "tied_fields": [],
+            "valid_top3_sets": 1,
+            "chosen_set_rule": "sort by yield descending, then field id ascending",
+            "sensitivity": {
+              "tie_at_cutoff": false,
+              "sets_evaluated": 1,
+              "stable_within_tolerance": true,
+              "tolerance_t_ha": 0.005,
+              "note": "no tie at the rank-3 cutoff: the frontier identity is not ambiguous at the stored yield precision"
+            }
+          },
+          "diagnostic_water_effect_t_ha": 0.261326,
+          "diagnostic_physical_effect_t_ha": 0.261326,
+          "booked_physical_loss_t_ha": 0.261326,
+          "difference_between_diagnostic_and_strict": null,
           "attribution_state": "ATTRIBUTED",
           "attribution_reason": null,
           "overlap_state": "RESOLVED_NON_OVERLAPPING",
           "cap_factor": 1.0,
           "capped_by_envelope": false,
-          "target_water_fraction": 0.40845000000000004,
-          "peer_water_fraction": 0.3591,
           "comparator_state": "QUALIFIED",
-          "peer_fields_in_reference_support": null,
-          "peer_fields_with_usable_water_evidence": null,
-          "peer_water_evidence_coverage": null
+          "canonical_quality_gate_passed": true
         },
-        "attributed_total_t_ha": 0.267971,
-        "unattributed_t_ha": 1.282029,
+        "strict_attributed_total_t_ha": 0.261326,
+        "strict_unattributed_t_ha": 1.288674,
+        "diagnostic_total_t_ha": 0.261326,
         "identity_holds": true,
         "membership_replay_consistent": true
       },
@@ -620,7 +2031,7 @@
           "legacy_code": "П3",
           "attribution_state": "ATTRIBUTED",
           "attribution_reason": null,
-          "booked_physical_loss_t_ha": 0.267971
+          "booked_physical_loss_t_ha": 0.261326
         },
         {
           "legacy_code": "П5",
@@ -641,25 +2052,36 @@
         "reference_t_ha": 10.35,
         "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
         "water": {
+          "water_method_id": null,
+          "et_ratio_scope": null,
           "raw_absolute_effect_t_ha": null,
-          "reference_peer_effect_t_ha": null,
-          "differential_effect_t_ha": null,
-          "raw_attribution_t_ha": 0.0,
+          "target_water_fraction": null,
+          "target_water_quality": null,
+          "target_water_quality_flags": null,
+          "target_whole_season_eta_etc": null,
+          "target_critical_phase_eta_etc": null,
+          "qualifying_peer_pool_count": null,
+          "reference_frontier_members": null,
+          "reference_frontier_yields_c_ha": null,
+          "reference_frontier_water_effect_fractions": null,
+          "reference_frontier_quality_states": null,
+          "per_peer_counterfactuals": null,
+          "top3_cutoff_tie_audit": null,
+          "diagnostic_water_effect_t_ha": null,
+          "diagnostic_physical_effect_t_ha": null,
           "booked_physical_loss_t_ha": 0.0,
+          "difference_between_diagnostic_and_strict": "STATE_NOT_PRESENT",
           "attribution_state": "NOT_ATTRIBUTED",
           "attribution_reason": "STATE_NOT_PRESENT",
           "overlap_state": "UNRESOLVED",
           "cap_factor": null,
           "capped_by_envelope": false,
-          "target_water_fraction": null,
-          "peer_water_fraction": null,
           "comparator_state": null,
-          "peer_fields_in_reference_support": null,
-          "peer_fields_with_usable_water_evidence": null,
-          "peer_water_evidence_coverage": null
+          "canonical_quality_gate_passed": null
         },
-        "attributed_total_t_ha": 0.0,
-        "unattributed_t_ha": 7.19,
+        "strict_attributed_total_t_ha": 0.0,
+        "strict_unattributed_t_ha": 7.19,
+        "diagnostic_total_t_ha": 0,
         "identity_holds": true,
         "membership_replay_consistent": true
       },
@@ -676,25 +2098,36 @@
         "reference_t_ha": 5.16,
         "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
         "water": {
+          "water_method_id": null,
+          "et_ratio_scope": null,
           "raw_absolute_effect_t_ha": null,
-          "reference_peer_effect_t_ha": null,
-          "differential_effect_t_ha": null,
-          "raw_attribution_t_ha": 0.0,
+          "target_water_fraction": null,
+          "target_water_quality": null,
+          "target_water_quality_flags": null,
+          "target_whole_season_eta_etc": null,
+          "target_critical_phase_eta_etc": null,
+          "qualifying_peer_pool_count": null,
+          "reference_frontier_members": null,
+          "reference_frontier_yields_c_ha": null,
+          "reference_frontier_water_effect_fractions": null,
+          "reference_frontier_quality_states": null,
+          "per_peer_counterfactuals": null,
+          "top3_cutoff_tie_audit": null,
+          "diagnostic_water_effect_t_ha": null,
+          "diagnostic_physical_effect_t_ha": null,
           "booked_physical_loss_t_ha": 0.0,
+          "difference_between_diagnostic_and_strict": "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE",
           "attribution_state": "NOT_ATTRIBUTED",
           "attribution_reason": "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE",
           "overlap_state": "UNRESOLVED",
           "cap_factor": null,
           "capped_by_envelope": false,
-          "target_water_fraction": null,
-          "peer_water_fraction": null,
           "comparator_state": null,
-          "peer_fields_in_reference_support": null,
-          "peer_fields_with_usable_water_evidence": null,
-          "peer_water_evidence_coverage": null
+          "canonical_quality_gate_passed": null
         },
-        "attributed_total_t_ha": 0.0,
-        "unattributed_t_ha": 0.34,
+        "strict_attributed_total_t_ha": 0.0,
+        "strict_unattributed_t_ha": 0.34,
+        "diagnostic_total_t_ha": 0,
         "identity_holds": true,
         "membership_replay_consistent": true
       },
@@ -704,66 +2137,6 @@
       "booked_where_the_gate_forbids_it_t_ha": 0.0,
       "diagnostic_rows_that_computed_a_differential_but_booked_nothing": [
         {
-          "masked_field": "поле бази №110",
-          "crop": "Жито озиме",
-          "season": 2022,
-          "physical_shortfall_t_ha": 0.79,
-          "reference_t_ha": 4.14,
-          "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
-          "water": {
-            "raw_absolute_effect_t_ha": 1.8257,
-            "reference_peer_effect_t_ha": 1.799658,
-            "differential_effect_t_ha": 0.026082,
-            "raw_attribution_t_ha": 0.026082,
-            "booked_physical_loss_t_ha": 0.0,
-            "attribution_state": "DIAGNOSTIC_NOT_ATTRIBUTED",
-            "attribution_reason": "REFERENCE_NOT_MONEY_READY",
-            "overlap_state": "RESOLVED_NON_OVERLAPPING",
-            "cap_factor": null,
-            "capped_by_envelope": false,
-            "target_water_fraction": 0.44100000000000006,
-            "peer_water_fraction": 0.43470000000000003,
-            "comparator_state": "QUALIFIED",
-            "peer_fields_in_reference_support": null,
-            "peer_fields_with_usable_water_evidence": null,
-            "peer_water_evidence_coverage": null
-          },
-          "attributed_total_t_ha": 0.0,
-          "unattributed_t_ha": 0.79,
-          "identity_holds": true,
-          "membership_replay_consistent": true
-        },
-        {
-          "masked_field": "поле бази №124",
-          "crop": "Жито озиме",
-          "season": 2022,
-          "physical_shortfall_t_ha": 0.78,
-          "reference_t_ha": 4.14,
-          "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
-          "water": {
-            "raw_absolute_effect_t_ha": 1.8996,
-            "reference_peer_effect_t_ha": 1.799658,
-            "differential_effect_t_ha": 0.099981,
-            "raw_attribution_t_ha": 0.099981,
-            "booked_physical_loss_t_ha": 0.0,
-            "attribution_state": "DIAGNOSTIC_NOT_ATTRIBUTED",
-            "attribution_reason": "REFERENCE_NOT_MONEY_READY",
-            "overlap_state": "RESOLVED_NON_OVERLAPPING",
-            "cap_factor": null,
-            "capped_by_envelope": false,
-            "target_water_fraction": 0.4588500000000001,
-            "peer_water_fraction": 0.43470000000000003,
-            "comparator_state": "QUALIFIED",
-            "peer_fields_in_reference_support": null,
-            "peer_fields_with_usable_water_evidence": null,
-            "peer_water_evidence_coverage": null
-          },
-          "attributed_total_t_ha": 0.0,
-          "unattributed_t_ha": 0.78,
-          "identity_holds": true,
-          "membership_replay_consistent": true
-        },
-        {
           "masked_field": "поле бази №127",
           "crop": "Соняшник",
           "season": 2023,
@@ -771,251 +2144,2084 @@
           "reference_t_ha": 2.15,
           "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
           "water": {
-            "raw_absolute_effect_t_ha": 1.0172,
-            "reference_peer_effect_t_ha": 0.986527,
-            "differential_effect_t_ha": 0.030637,
-            "raw_attribution_t_ha": 0.030637,
+            "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+            "et_ratio_scope": "WHOLE_SEASON",
+            "raw_absolute_effect_t_ha": 0.7108,
+            "target_water_fraction": 0.33059999999999995,
+            "target_water_quality": "FIELD_SPECIFIC_STRONG",
+            "target_water_quality_flags": [],
+            "target_whole_season_eta_etc": 0.652,
+            "target_critical_phase_eta_etc": 0.502,
+            "qualifying_peer_pool_count": 5,
+            "reference_frontier_members": [
+              "поле бази №124",
+              "поле бази №126",
+              "поле бази №110"
+            ],
+            "reference_frontier_yields_c_ha": [
+              21.8,
+              21.5,
+              20.8
+            ],
+            "reference_frontier_water_effect_fractions": [
+              0.32299999999999995,
+              0.3515,
+              0.31825
+            ],
+            "reference_frontier_quality_states": [
+              "FIELD_SPECIFIC_STRONG",
+              "FIELD_SPECIFIC_STRONG",
+              "FIELD_SPECIFIC_STRONG"
+            ],
+            "per_peer_counterfactuals": [
+              {
+                "masked_field": "поле бази №124",
+                "observed_yield_t_ha": 2.18,
+                "peer_water_loss_fraction": 0.32299999999999995,
+                "implied_no_water_baseline_t_ha": 3.220089,
+                "excess_water_penalty_t_ha": 0.024473,
+                "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+                "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+                "field_specific_strong": true
+              },
+              {
+                "masked_field": "поле бази №126",
+                "observed_yield_t_ha": 2.15,
+                "peer_water_loss_fraction": 0.3515,
+                "implied_no_water_baseline_t_ha": 3.315343,
+                "excess_water_penalty_t_ha": 0.0,
+                "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+                "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+                "field_specific_strong": true
+              },
+              {
+                "masked_field": "поле бази №110",
+                "observed_yield_t_ha": 2.08,
+                "peer_water_loss_fraction": 0.31825,
+                "implied_no_water_baseline_t_ha": 3.050972,
+                "excess_water_penalty_t_ha": 0.03768,
+                "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+                "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+                "field_specific_strong": true
+              }
+            ],
+            "top3_cutoff_tie_audit": {
+              "cutoff_rank": 3,
+              "pool_count": 5,
+              "yield_precision_c_ha": 0.001,
+              "tie_at_cutoff": false,
+              "tied_fields": [],
+              "valid_top3_sets": 1,
+              "chosen_set_rule": "sort by yield descending, then field id ascending",
+              "sensitivity": {
+                "tie_at_cutoff": false,
+                "sets_evaluated": 1,
+                "stable_within_tolerance": true,
+                "tolerance_t_ha": 0.005,
+                "note": "no tie at the rank-3 cutoff: the frontier identity is not ambiguous at the stored yield precision"
+              }
+            },
+            "diagnostic_water_effect_t_ha": 0.024473,
+            "diagnostic_physical_effect_t_ha": 0.024473,
             "booked_physical_loss_t_ha": 0.0,
+            "difference_between_diagnostic_and_strict": "REFERENCE_NOT_MONEY_READY",
             "attribution_state": "DIAGNOSTIC_NOT_ATTRIBUTED",
             "attribution_reason": "REFERENCE_NOT_MONEY_READY",
             "overlap_state": "RESOLVED_NON_OVERLAPPING",
             "cap_factor": null,
             "capped_by_envelope": false,
-            "target_water_fraction": 0.47309999999999997,
-            "peer_water_fraction": 0.45885,
             "comparator_state": "QUALIFIED",
-            "peer_fields_in_reference_support": null,
-            "peer_fields_with_usable_water_evidence": null,
-            "peer_water_evidence_coverage": null
+            "canonical_quality_gate_passed": true
           },
-          "attributed_total_t_ha": 0.0,
-          "unattributed_t_ha": 0.46,
-          "identity_holds": true,
-          "membership_replay_consistent": true
-        },
-        {
-          "masked_field": "поле бази №88",
-          "crop": "Соя",
-          "season": 2025,
-          "physical_shortfall_t_ha": 0.4,
-          "reference_t_ha": 3.7,
-          "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
-          "water": {
-            "raw_absolute_effect_t_ha": 1.3429,
-            "reference_peer_effect_t_ha": 1.258,
-            "differential_effect_t_ha": 0.084915,
-            "raw_attribution_t_ha": 0.084915,
-            "booked_physical_loss_t_ha": 0.0,
-            "attribution_state": "DIAGNOSTIC_NOT_ATTRIBUTED",
-            "attribution_reason": "REFERENCE_NOT_MONEY_READY",
-            "overlap_state": "RESOLVED_NON_OVERLAPPING",
-            "cap_factor": null,
-            "capped_by_envelope": false,
-            "target_water_fraction": 0.36295000000000005,
-            "peer_water_fraction": 0.34,
-            "comparator_state": "QUALIFIED",
-            "peer_fields_in_reference_support": null,
-            "peer_fields_with_usable_water_evidence": null,
-            "peer_water_evidence_coverage": null
-          },
-          "attributed_total_t_ha": 0.0,
-          "unattributed_t_ha": 0.4,
+          "strict_attributed_total_t_ha": 0.0,
+          "strict_unattributed_t_ha": 0.46,
+          "diagnostic_total_t_ha": 0.024473,
           "identity_holds": true,
           "membership_replay_consistent": true
         }
       ]
     }
   },
-  "rule_change_across_all_comparator_targets": {
+  "per_target_water_detail": {
     "comparator_targets": 13,
-    "targets_whose_peer_fraction_changed": 7,
-    "positive_differentials_superseded_rule": 9,
-    "positive_differentials_current_rule": 9,
+    "targets_with_a_positive_diagnostic_effect": 8,
+    "targets_with_a_strict_booking": 1,
     "rows": [
       {
         "masked_field": "поле бази №110",
         "crop": "Жито озиме",
         "season": 2022,
+        "physical_shortfall_t_ha": 0.79,
+        "reference_t_ha": 4.14,
         "qualifying_peer_pool_count": 6,
-        "reference_frontier_member_count": 3,
-        "target_water_fraction": 0.441,
-        "superseded_all_peer_median_fraction": 0.4347,
-        "current_frontier_median_fraction": 0.4347,
-        "superseded_differential_t_ha": 0.026082,
-        "current_differential_t_ha": 0.026082,
-        "booked_physical_loss_t_ha": 0.0,
-        "changed_by_the_repair": false
+        "reference_frontier_members": [
+          "поле бази №130",
+          "поле бази №50",
+          "поле бази №52"
+        ],
+        "reference_frontier_yields_c_ha": [
+          47.1,
+          41.4,
+          41.0
+        ],
+        "target_water_fraction": 0.2646,
+        "frontier_water_fractions": [
+          0.23099999999999998,
+          0.26880000000000004,
+          0.26775000000000004
+        ],
+        "per_peer_penalties_t_ha": [
+          0.205795,
+          0.0,
+          0.0
+        ],
+        "diagnostic_water_effect_t_ha": 0.0,
+        "strict_booked_t_ha": 0.0,
+        "difference_reason": "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE",
+        "target_quality_state": "KY_ANALOGY",
+        "frontier_quality_states": [
+          "KY_ANALOGY",
+          "KY_ANALOGY",
+          "KY_ANALOGY"
+        ],
+        "canonical_quality_gate_passed": false,
+        "tie_at_cutoff": false,
+        "tie_stable": true,
+        "rule_comparison": {
+          "qualifying_peer_pool": [
+            {
+              "masked_field": "поле бази №130",
+              "yield_c_ha": 47.1,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.23099999999999998,
+              "whole_season_eta_etc": 0.78,
+              "critical_phase_eta_etc": 0.662,
+              "water_model_quality_state": "KY_ANALOGY",
+              "field_specific_strong": false,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 6.124837,
+              "excess_water_penalty_t_ha": 0.205795
+            },
+            {
+              "masked_field": "поле бази №50",
+              "yield_c_ha": 41.4,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.26880000000000004,
+              "whole_season_eta_etc": 0.744,
+              "critical_phase_eta_etc": 0.586,
+              "water_model_quality_state": "KY_ANALOGY",
+              "field_specific_strong": false,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 5.661926,
+              "excess_water_penalty_t_ha": 0.0
+            },
+            {
+              "masked_field": "поле бази №52",
+              "yield_c_ha": 41.0,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.26775000000000004,
+              "whole_season_eta_etc": 0.745,
+              "critical_phase_eta_etc": 0.586,
+              "water_model_quality_state": "KY_ANALOGY",
+              "field_specific_strong": false,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 5.599181,
+              "excess_water_penalty_t_ha": 0.0
+            },
+            {
+              "masked_field": "поле бази №49",
+              "yield_c_ha": 38.0,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.26775000000000004,
+              "whole_season_eta_etc": 0.745,
+              "critical_phase_eta_etc": 0.586,
+              "water_model_quality_state": "KY_ANALOGY",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №51",
+              "yield_c_ha": 38.0,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.2352,
+              "whole_season_eta_etc": 0.776,
+              "critical_phase_eta_etc": 0.63,
+              "water_model_quality_state": "KY_ANALOGY",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №124",
+              "yield_c_ha": 33.6,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.26880000000000004,
+              "whole_season_eta_etc": 0.744,
+              "critical_phase_eta_etc": 0.563,
+              "water_model_quality_state": "KY_ANALOGY",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            }
+          ],
+          "qualifying_peer_pool_count": 6,
+          "reference_frontier_member_count": 3,
+          "target_water_fraction": 0.2646,
+          "per_peer_penalties_t_ha": [
+            0.205795,
+            0.0,
+            0.0
+          ],
+          "diagnostic_robust_centre_t_ha": 0.0,
+          "rule": "penalty_j = max(0, f_target - f_j) * Yobs_j / (1 - f_j); robust centre = median over the three frontier members",
+          "superseded_rule": "max(0, f_target - median(f_pool)) * observed reference yield - removed: it multiplied by an already water-reduced yield and used a population the reference does not stand on",
+          "superseded_rule_is_used_anywhere_in_the_product": false
+        }
       },
       {
         "masked_field": "поле бази №124",
         "crop": "Жито озиме",
         "season": 2022,
+        "physical_shortfall_t_ha": 0.78,
+        "reference_t_ha": 4.14,
         "qualifying_peer_pool_count": 6,
-        "reference_frontier_member_count": 3,
-        "target_water_fraction": 0.45885,
-        "superseded_all_peer_median_fraction": 0.4347,
-        "current_frontier_median_fraction": 0.4347,
-        "superseded_differential_t_ha": 0.099981,
-        "current_differential_t_ha": 0.099981,
-        "booked_physical_loss_t_ha": 0.0,
-        "changed_by_the_repair": false
+        "reference_frontier_members": [
+          "поле бази №130",
+          "поле бази №50",
+          "поле бази №52"
+        ],
+        "reference_frontier_yields_c_ha": [
+          47.1,
+          41.4,
+          41.0
+        ],
+        "target_water_fraction": 0.26880000000000004,
+        "frontier_water_fractions": [
+          0.23099999999999998,
+          0.26880000000000004,
+          0.26775000000000004
+        ],
+        "per_peer_penalties_t_ha": [
+          0.231519,
+          0.0,
+          0.005879
+        ],
+        "diagnostic_water_effect_t_ha": 0.005879,
+        "strict_booked_t_ha": 0.0,
+        "difference_reason": "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE",
+        "target_quality_state": "KY_ANALOGY",
+        "frontier_quality_states": [
+          "KY_ANALOGY",
+          "KY_ANALOGY",
+          "KY_ANALOGY"
+        ],
+        "canonical_quality_gate_passed": false,
+        "tie_at_cutoff": false,
+        "tie_stable": true,
+        "rule_comparison": {
+          "qualifying_peer_pool": [
+            {
+              "masked_field": "поле бази №130",
+              "yield_c_ha": 47.1,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.23099999999999998,
+              "whole_season_eta_etc": 0.78,
+              "critical_phase_eta_etc": 0.662,
+              "water_model_quality_state": "KY_ANALOGY",
+              "field_specific_strong": false,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 6.124837,
+              "excess_water_penalty_t_ha": 0.231519
+            },
+            {
+              "masked_field": "поле бази №50",
+              "yield_c_ha": 41.4,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.26880000000000004,
+              "whole_season_eta_etc": 0.744,
+              "critical_phase_eta_etc": 0.586,
+              "water_model_quality_state": "KY_ANALOGY",
+              "field_specific_strong": false,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 5.661926,
+              "excess_water_penalty_t_ha": 0.0
+            },
+            {
+              "masked_field": "поле бази №52",
+              "yield_c_ha": 41.0,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.26775000000000004,
+              "whole_season_eta_etc": 0.745,
+              "critical_phase_eta_etc": 0.586,
+              "water_model_quality_state": "KY_ANALOGY",
+              "field_specific_strong": false,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 5.599181,
+              "excess_water_penalty_t_ha": 0.005879
+            },
+            {
+              "masked_field": "поле бази №49",
+              "yield_c_ha": 38.0,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.26775000000000004,
+              "whole_season_eta_etc": 0.745,
+              "critical_phase_eta_etc": 0.586,
+              "water_model_quality_state": "KY_ANALOGY",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №51",
+              "yield_c_ha": 38.0,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.2352,
+              "whole_season_eta_etc": 0.776,
+              "critical_phase_eta_etc": 0.63,
+              "water_model_quality_state": "KY_ANALOGY",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №110",
+              "yield_c_ha": 33.5,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.2646,
+              "whole_season_eta_etc": 0.748,
+              "critical_phase_eta_etc": 0.58,
+              "water_model_quality_state": "KY_ANALOGY",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            }
+          ],
+          "qualifying_peer_pool_count": 6,
+          "reference_frontier_member_count": 3,
+          "target_water_fraction": 0.26880000000000004,
+          "per_peer_penalties_t_ha": [
+            0.231519,
+            0.0,
+            0.005879
+          ],
+          "diagnostic_robust_centre_t_ha": 0.005879,
+          "rule": "penalty_j = max(0, f_target - f_j) * Yobs_j / (1 - f_j); robust centre = median over the three frontier members",
+          "superseded_rule": "max(0, f_target - median(f_pool)) * observed reference yield - removed: it multiplied by an already water-reduced yield and used a population the reference does not stand on",
+          "superseded_rule_is_used_anywhere_in_the_product": false
+        }
       },
       {
         "masked_field": "поле бази №88",
         "crop": "Кукурудза на зерно",
         "season": 2023,
+        "physical_shortfall_t_ha": 2.42,
+        "reference_t_ha": 8.55,
         "qualifying_peer_pool_count": 5,
-        "reference_frontier_member_count": 3,
-        "target_water_fraction": 0.54,
-        "superseded_all_peer_median_fraction": 0.58375,
-        "current_frontier_median_fraction": 0.60375,
-        "superseded_differential_t_ha": 0.0,
-        "current_differential_t_ha": 0.0,
-        "booked_physical_loss_t_ha": 0.0,
-        "changed_by_the_repair": true
+        "reference_frontier_members": [
+          "поле бази №109",
+          "поле бази №26",
+          "поле бази №132"
+        ],
+        "reference_frontier_yields_c_ha": [
+          90.4,
+          85.5,
+          83.5
+        ],
+        "target_water_fraction": 0.37750000000000006,
+        "frontier_water_fractions": [
+          0.38875000000000004,
+          0.39124999999999993,
+          0.38875000000000004
+        ],
+        "per_peer_penalties_t_ha": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "diagnostic_water_effect_t_ha": 0.0,
+        "strict_booked_t_ha": 0.0,
+        "difference_reason": "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE",
+        "target_quality_state": "FIELD_SPECIFIC_STRONG",
+        "frontier_quality_states": [
+          "MEDIAN_SOWING_DATE",
+          "MEDIAN_SOWING_DATE",
+          "MEDIAN_SOWING_DATE"
+        ],
+        "canonical_quality_gate_passed": false,
+        "tie_at_cutoff": false,
+        "tie_stable": true,
+        "rule_comparison": {
+          "qualifying_peer_pool": [
+            {
+              "masked_field": "поле бази №109",
+              "yield_c_ha": 90.4,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.38875000000000004,
+              "whole_season_eta_etc": 0.689,
+              "critical_phase_eta_etc": 0.517,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 14.789366,
+              "excess_water_penalty_t_ha": 0.0
+            },
+            {
+              "masked_field": "поле бази №26",
+              "yield_c_ha": 85.5,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.39124999999999993,
+              "whole_season_eta_etc": 0.687,
+              "critical_phase_eta_etc": 0.533,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 14.045175,
+              "excess_water_penalty_t_ha": 0.0
+            },
+            {
+              "masked_field": "поле бази №132",
+              "yield_c_ha": 83.5,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.38875000000000004,
+              "whole_season_eta_etc": 0.689,
+              "critical_phase_eta_etc": 0.517,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 13.660532,
+              "excess_water_penalty_t_ha": 0.0
+            },
+            {
+              "masked_field": "поле бази №43",
+              "yield_c_ha": 75.7,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.35875,
+              "whole_season_eta_etc": 0.713,
+              "critical_phase_eta_etc": 0.603,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №19",
+              "yield_c_ha": 60.5,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.39124999999999993,
+              "whole_season_eta_etc": 0.687,
+              "critical_phase_eta_etc": 0.546,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            }
+          ],
+          "qualifying_peer_pool_count": 5,
+          "reference_frontier_member_count": 3,
+          "target_water_fraction": 0.37750000000000006,
+          "per_peer_penalties_t_ha": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "diagnostic_robust_centre_t_ha": 0.0,
+          "rule": "penalty_j = max(0, f_target - f_j) * Yobs_j / (1 - f_j); robust centre = median over the three frontier members",
+          "superseded_rule": "max(0, f_target - median(f_pool)) * observed reference yield - removed: it multiplied by an already water-reduced yield and used a population the reference does not stand on",
+          "superseded_rule_is_used_anywhere_in_the_product": false
+        }
       },
       {
         "masked_field": "поле бази №97",
         "crop": "Пшениця озима",
         "season": 2026,
+        "physical_shortfall_t_ha": 0.0,
+        "reference_t_ha": 3.88,
         "qualifying_peer_pool_count": 5,
-        "reference_frontier_member_count": 3,
-        "target_water_fraction": 0.4032,
-        "superseded_all_peer_median_fraction": 0.336,
-        "current_frontier_median_fraction": 0.3591,
-        "superseded_differential_t_ha": 0.260736,
-        "current_differential_t_ha": 0.171108,
-        "booked_physical_loss_t_ha": 0.0,
-        "changed_by_the_repair": true
+        "reference_frontier_members": [
+          "поле бази №92",
+          "поле бази №125",
+          "поле бази №94"
+        ],
+        "reference_frontier_yields_c_ha": [
+          59.8,
+          38.8,
+          35.8
+        ],
+        "target_water_fraction": 0.28455,
+        "frontier_water_fractions": [
+          0.25515,
+          0.2877,
+          0.23204999999999998
+        ],
+        "per_peer_penalties_t_ha": [
+          0.236037,
+          0.0,
+          0.244742
+        ],
+        "diagnostic_water_effect_t_ha": 0.236037,
+        "strict_booked_t_ha": 0.0,
+        "difference_reason": "REFERENCE_NOT_MONEY_READY",
+        "target_quality_state": "FIELD_SPECIFIC_STRONG",
+        "frontier_quality_states": [
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG"
+        ],
+        "canonical_quality_gate_passed": true,
+        "tie_at_cutoff": false,
+        "tie_stable": true,
+        "rule_comparison": {
+          "qualifying_peer_pool": [
+            {
+              "masked_field": "поле бази №92",
+              "yield_c_ha": 59.8,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.25515,
+              "whole_season_eta_etc": 0.757,
+              "critical_phase_eta_etc": 0.658,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 8.028462,
+              "excess_water_penalty_t_ha": 0.236037
+            },
+            {
+              "masked_field": "поле бази №125",
+              "yield_c_ha": 38.8,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.2877,
+              "whole_season_eta_etc": 0.726,
+              "critical_phase_eta_etc": 0.611,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 5.447143,
+              "excess_water_penalty_t_ha": 0.0
+            },
+            {
+              "masked_field": "поле бази №94",
+              "yield_c_ha": 35.8,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.23204999999999998,
+              "whole_season_eta_etc": 0.779,
+              "critical_phase_eta_etc": 0.68,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 4.661762,
+              "excess_water_penalty_t_ha": 0.244742
+            },
+            {
+              "masked_field": "поле бази №127",
+              "yield_c_ha": 31.6,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.26145,
+              "whole_season_eta_etc": 0.751,
+              "critical_phase_eta_etc": 0.685,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №106",
+              "yield_c_ha": 22.5,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.21314999999999998,
+              "whole_season_eta_etc": 0.797,
+              "critical_phase_eta_etc": 0.771,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null
+            }
+          ],
+          "qualifying_peer_pool_count": 5,
+          "reference_frontier_member_count": 3,
+          "target_water_fraction": 0.28455,
+          "per_peer_penalties_t_ha": [
+            0.236037,
+            0.0,
+            0.244742
+          ],
+          "diagnostic_robust_centre_t_ha": 0.236037,
+          "rule": "penalty_j = max(0, f_target - f_j) * Yobs_j / (1 - f_j); robust centre = median over the three frontier members",
+          "superseded_rule": "max(0, f_target - median(f_pool)) * observed reference yield - removed: it multiplied by an already water-reduced yield and used a population the reference does not stand on",
+          "superseded_rule_is_used_anywhere_in_the_product": false
+        }
       },
       {
         "masked_field": "поле бази №125",
         "crop": "Пшениця озима",
         "season": 2026,
+        "physical_shortfall_t_ha": 1.55,
+        "reference_t_ha": 5.43,
         "qualifying_peer_pool_count": 6,
-        "reference_frontier_member_count": 3,
-        "target_water_fraction": 0.40845,
-        "superseded_all_peer_median_fraction": 0.333375,
-        "current_frontier_median_fraction": 0.3591,
-        "superseded_differential_t_ha": 0.407657,
-        "current_differential_t_ha": 0.267971,
-        "booked_physical_loss_t_ha": 0.267971,
-        "changed_by_the_repair": true
+        "reference_frontier_members": [
+          "поле бази №92",
+          "поле бази №99",
+          "поле бази №97"
+        ],
+        "reference_frontier_yields_c_ha": [
+          59.8,
+          54.3,
+          49.6
+        ],
+        "target_water_fraction": 0.2877,
+        "frontier_water_fractions": [
+          0.25515,
+          0.19005000000000005,
+          0.28455
+        ],
+        "per_peer_penalties_t_ha": [
+          0.261326,
+          0.654657,
+          0.021838
+        ],
+        "diagnostic_water_effect_t_ha": 0.261326,
+        "strict_booked_t_ha": 0.261326,
+        "difference_reason": null,
+        "target_quality_state": "FIELD_SPECIFIC_STRONG",
+        "frontier_quality_states": [
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG"
+        ],
+        "canonical_quality_gate_passed": true,
+        "tie_at_cutoff": false,
+        "tie_stable": true,
+        "rule_comparison": {
+          "qualifying_peer_pool": [
+            {
+              "masked_field": "поле бази №92",
+              "yield_c_ha": 59.8,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.25515,
+              "whole_season_eta_etc": 0.757,
+              "critical_phase_eta_etc": 0.658,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 8.028462,
+              "excess_water_penalty_t_ha": 0.261326
+            },
+            {
+              "masked_field": "поле бази №99",
+              "yield_c_ha": 54.3,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.19005000000000005,
+              "whole_season_eta_etc": 0.819,
+              "critical_phase_eta_etc": 0.795,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 6.704118,
+              "excess_water_penalty_t_ha": 0.654657
+            },
+            {
+              "masked_field": "поле бази №97",
+              "yield_c_ha": 49.6,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.28455,
+              "whole_season_eta_etc": 0.729,
+              "critical_phase_eta_etc": 0.616,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 6.9327,
+              "excess_water_penalty_t_ha": 0.021838
+            },
+            {
+              "masked_field": "поле бази №94",
+              "yield_c_ha": 35.8,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.23204999999999998,
+              "whole_season_eta_etc": 0.779,
+              "critical_phase_eta_etc": 0.68,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №127",
+              "yield_c_ha": 31.6,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.26145,
+              "whole_season_eta_etc": 0.751,
+              "critical_phase_eta_etc": 0.685,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №106",
+              "yield_c_ha": 22.5,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.21314999999999998,
+              "whole_season_eta_etc": 0.797,
+              "critical_phase_eta_etc": 0.771,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null
+            }
+          ],
+          "qualifying_peer_pool_count": 6,
+          "reference_frontier_member_count": 3,
+          "target_water_fraction": 0.2877,
+          "per_peer_penalties_t_ha": [
+            0.261326,
+            0.654657,
+            0.021838
+          ],
+          "diagnostic_robust_centre_t_ha": 0.261326,
+          "rule": "penalty_j = max(0, f_target - f_j) * Yobs_j / (1 - f_j); robust centre = median over the three frontier members",
+          "superseded_rule": "max(0, f_target - median(f_pool)) * observed reference yield - removed: it multiplied by an already water-reduced yield and used a population the reference does not stand on",
+          "superseded_rule_is_used_anywhere_in_the_product": false
+        }
       },
       {
         "masked_field": "поле бази №126",
         "crop": "Пшениця озима",
         "season": 2026,
+        "physical_shortfall_t_ha": 0.0,
+        "reference_t_ha": 5.77,
         "qualifying_peer_pool_count": 6,
-        "reference_frontier_member_count": 3,
-        "target_water_fraction": 0.43575,
-        "superseded_all_peer_median_fraction": 0.097125,
-        "current_frontier_median_fraction": 0.0651,
-        "superseded_differential_t_ha": 1.953866,
-        "current_differential_t_ha": 2.138651,
-        "booked_physical_loss_t_ha": 0.0,
-        "changed_by_the_repair": true
+        "reference_frontier_members": [
+          "поле бази №66",
+          "поле бази №75",
+          "поле бази №67"
+        ],
+        "reference_frontier_yields_c_ha": [
+          72.0,
+          57.7,
+          56.7
+        ],
+        "target_water_fraction": 0.30450000000000005,
+        "frontier_water_fractions": [
+          0.11549999999999999,
+          0.09449999999999997,
+          0.09659999999999998
+        ],
+        "per_peer_penalties_t_ha": [
+          1.538496,
+          1.338156,
+          1.304841
+        ],
+        "diagnostic_water_effect_t_ha": 1.338156,
+        "strict_booked_t_ha": 0.0,
+        "difference_reason": "REFERENCE_NOT_MONEY_READY",
+        "target_quality_state": "FIELD_SPECIFIC_STRONG",
+        "frontier_quality_states": [
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG"
+        ],
+        "canonical_quality_gate_passed": true,
+        "tie_at_cutoff": true,
+        "tie_stable": true,
+        "rule_comparison": {
+          "qualifying_peer_pool": [
+            {
+              "masked_field": "поле бази №66",
+              "yield_c_ha": 72.0,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.11549999999999999,
+              "whole_season_eta_etc": 0.89,
+              "critical_phase_eta_etc": 0.914,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 8.140192,
+              "excess_water_penalty_t_ha": 1.538496
+            },
+            {
+              "masked_field": "поле бази №75",
+              "yield_c_ha": 57.7,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.09449999999999997,
+              "whole_season_eta_etc": 0.91,
+              "critical_phase_eta_etc": 0.942,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 6.37217,
+              "excess_water_penalty_t_ha": 1.338156
+            },
+            {
+              "masked_field": "поле бази №67",
+              "yield_c_ha": 56.7,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.09659999999999998,
+              "whole_season_eta_etc": 0.908,
+              "critical_phase_eta_etc": 0.938,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 6.27629,
+              "excess_water_penalty_t_ha": 1.304841
+            },
+            {
+              "masked_field": "поле бази №76",
+              "yield_c_ha": 56.7,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.11445,
+              "whole_season_eta_etc": 0.891,
+              "critical_phase_eta_etc": 0.901,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №123",
+              "yield_c_ha": 53.6,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.25095,
+              "whole_season_eta_etc": 0.761,
+              "critical_phase_eta_etc": 0.691,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №124",
+              "yield_c_ha": 45.4,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.2541,
+              "whole_season_eta_etc": 0.758,
+              "critical_phase_eta_etc": 0.7,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null
+            }
+          ],
+          "qualifying_peer_pool_count": 6,
+          "reference_frontier_member_count": 3,
+          "target_water_fraction": 0.30450000000000005,
+          "per_peer_penalties_t_ha": [
+            1.538496,
+            1.338156,
+            1.304841
+          ],
+          "diagnostic_robust_centre_t_ha": 1.338156,
+          "rule": "penalty_j = max(0, f_target - f_j) * Yobs_j / (1 - f_j); robust centre = median over the three frontier members",
+          "superseded_rule": "max(0, f_target - median(f_pool)) * observed reference yield - removed: it multiplied by an already water-reduced yield and used a population the reference does not stand on",
+          "superseded_rule_is_used_anywhere_in_the_product": false
+        }
       },
       {
         "masked_field": "поле бази №110",
         "crop": "Соняшник",
         "season": 2023,
+        "physical_shortfall_t_ha": 0.07,
+        "reference_t_ha": 2.15,
         "qualifying_peer_pool_count": 5,
-        "reference_frontier_member_count": 3,
-        "target_water_fraction": 0.45125,
-        "superseded_all_peer_median_fraction": 0.45885,
-        "current_frontier_median_fraction": 0.45885,
-        "superseded_differential_t_ha": 0.0,
-        "current_differential_t_ha": 0.0,
-        "booked_physical_loss_t_ha": 0.0,
-        "changed_by_the_repair": false
+        "reference_frontier_members": [
+          "поле бази №124",
+          "поле бази №126",
+          "поле бази №123"
+        ],
+        "reference_frontier_yields_c_ha": [
+          21.8,
+          21.5,
+          20.3
+        ],
+        "target_water_fraction": 0.31825,
+        "frontier_water_fractions": [
+          0.32299999999999995,
+          0.3515,
+          0.30684999999999996
+        ],
+        "per_peer_penalties_t_ha": [
+          0.0,
+          0.0,
+          0.033387
+        ],
+        "diagnostic_water_effect_t_ha": 0.0,
+        "strict_booked_t_ha": 0.0,
+        "difference_reason": "NO_EXCESS_OVER_SAME_SEASON_REFERENCE_PEERS",
+        "target_quality_state": "FIELD_SPECIFIC_STRONG",
+        "frontier_quality_states": [
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG"
+        ],
+        "canonical_quality_gate_passed": true,
+        "tie_at_cutoff": false,
+        "tie_stable": true,
+        "rule_comparison": {
+          "qualifying_peer_pool": [
+            {
+              "masked_field": "поле бази №124",
+              "yield_c_ha": 21.8,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.32299999999999995,
+              "whole_season_eta_etc": 0.66,
+              "critical_phase_eta_etc": 0.517,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 3.220089,
+              "excess_water_penalty_t_ha": 0.0
+            },
+            {
+              "masked_field": "поле бази №126",
+              "yield_c_ha": 21.5,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.3515,
+              "whole_season_eta_etc": 0.63,
+              "critical_phase_eta_etc": 0.471,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 3.315343,
+              "excess_water_penalty_t_ha": 0.0
+            },
+            {
+              "masked_field": "поле бази №123",
+              "yield_c_ha": 20.3,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.30684999999999996,
+              "whole_season_eta_etc": 0.677,
+              "critical_phase_eta_etc": 0.555,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 2.928659,
+              "excess_water_penalty_t_ha": 0.033387
+            },
+            {
+              "masked_field": "поле бази №119",
+              "yield_c_ha": 20.1,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.25935,
+              "whole_season_eta_etc": 0.727,
+              "critical_phase_eta_etc": 0.636,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №127",
+              "yield_c_ha": 16.9,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.33059999999999995,
+              "whole_season_eta_etc": 0.652,
+              "critical_phase_eta_etc": 0.502,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null
+            }
+          ],
+          "qualifying_peer_pool_count": 5,
+          "reference_frontier_member_count": 3,
+          "target_water_fraction": 0.31825,
+          "per_peer_penalties_t_ha": [
+            0.0,
+            0.0,
+            0.033387
+          ],
+          "diagnostic_robust_centre_t_ha": 0.0,
+          "rule": "penalty_j = max(0, f_target - f_j) * Yobs_j / (1 - f_j); robust centre = median over the three frontier members",
+          "superseded_rule": "max(0, f_target - median(f_pool)) * observed reference yield - removed: it multiplied by an already water-reduced yield and used a population the reference does not stand on",
+          "superseded_rule_is_used_anywhere_in_the_product": false
+        }
       },
       {
         "masked_field": "поле бази №123",
         "crop": "Соняшник",
         "season": 2023,
+        "physical_shortfall_t_ha": 0.12,
+        "reference_t_ha": 2.15,
         "qualifying_peer_pool_count": 5,
-        "reference_frontier_member_count": 3,
-        "target_water_fraction": 0.42275,
-        "superseded_all_peer_median_fraction": 0.45885,
-        "current_frontier_median_fraction": 0.45885,
-        "superseded_differential_t_ha": 0.0,
-        "current_differential_t_ha": 0.0,
-        "booked_physical_loss_t_ha": 0.0,
-        "changed_by_the_repair": false
+        "reference_frontier_members": [
+          "поле бази №124",
+          "поле бази №126",
+          "поле бази №110"
+        ],
+        "reference_frontier_yields_c_ha": [
+          21.8,
+          21.5,
+          20.8
+        ],
+        "target_water_fraction": 0.30684999999999996,
+        "frontier_water_fractions": [
+          0.32299999999999995,
+          0.3515,
+          0.31825
+        ],
+        "per_peer_penalties_t_ha": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "diagnostic_water_effect_t_ha": 0.0,
+        "strict_booked_t_ha": 0.0,
+        "difference_reason": "NO_EXCESS_OVER_SAME_SEASON_REFERENCE_PEERS",
+        "target_quality_state": "FIELD_SPECIFIC_STRONG",
+        "frontier_quality_states": [
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG"
+        ],
+        "canonical_quality_gate_passed": true,
+        "tie_at_cutoff": false,
+        "tie_stable": true,
+        "rule_comparison": {
+          "qualifying_peer_pool": [
+            {
+              "masked_field": "поле бази №124",
+              "yield_c_ha": 21.8,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.32299999999999995,
+              "whole_season_eta_etc": 0.66,
+              "critical_phase_eta_etc": 0.517,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 3.220089,
+              "excess_water_penalty_t_ha": 0.0
+            },
+            {
+              "masked_field": "поле бази №126",
+              "yield_c_ha": 21.5,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.3515,
+              "whole_season_eta_etc": 0.63,
+              "critical_phase_eta_etc": 0.471,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 3.315343,
+              "excess_water_penalty_t_ha": 0.0
+            },
+            {
+              "masked_field": "поле бази №110",
+              "yield_c_ha": 20.8,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.31825,
+              "whole_season_eta_etc": 0.665,
+              "critical_phase_eta_etc": 0.525,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 3.050972,
+              "excess_water_penalty_t_ha": 0.0
+            },
+            {
+              "masked_field": "поле бази №119",
+              "yield_c_ha": 20.1,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.25935,
+              "whole_season_eta_etc": 0.727,
+              "critical_phase_eta_etc": 0.636,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №127",
+              "yield_c_ha": 16.9,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.33059999999999995,
+              "whole_season_eta_etc": 0.652,
+              "critical_phase_eta_etc": 0.502,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null
+            }
+          ],
+          "qualifying_peer_pool_count": 5,
+          "reference_frontier_member_count": 3,
+          "target_water_fraction": 0.30684999999999996,
+          "per_peer_penalties_t_ha": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "diagnostic_robust_centre_t_ha": 0.0,
+          "rule": "penalty_j = max(0, f_target - f_j) * Yobs_j / (1 - f_j); robust centre = median over the three frontier members",
+          "superseded_rule": "max(0, f_target - median(f_pool)) * observed reference yield - removed: it multiplied by an already water-reduced yield and used a population the reference does not stand on",
+          "superseded_rule_is_used_anywhere_in_the_product": false
+        }
       },
       {
         "masked_field": "поле бази №124",
         "crop": "Соняшник",
         "season": 2023,
+        "physical_shortfall_t_ha": 0.0,
+        "reference_t_ha": 2.08,
         "qualifying_peer_pool_count": 5,
-        "reference_frontier_member_count": 3,
-        "target_water_fraction": 0.45885,
-        "superseded_all_peer_median_fraction": 0.45125,
-        "current_frontier_median_fraction": 0.45125,
-        "superseded_differential_t_ha": 0.015808,
-        "current_differential_t_ha": 0.015808,
-        "booked_physical_loss_t_ha": 0.0,
-        "changed_by_the_repair": false
+        "reference_frontier_members": [
+          "поле бази №126",
+          "поле бази №110",
+          "поле бази №123"
+        ],
+        "reference_frontier_yields_c_ha": [
+          21.5,
+          20.8,
+          20.3
+        ],
+        "target_water_fraction": 0.32299999999999995,
+        "frontier_water_fractions": [
+          0.3515,
+          0.31825,
+          0.30684999999999996
+        ],
+        "per_peer_penalties_t_ha": [
+          0.0,
+          0.014492,
+          0.047298
+        ],
+        "diagnostic_water_effect_t_ha": 0.014492,
+        "strict_booked_t_ha": 0.0,
+        "difference_reason": "REFERENCE_NOT_MONEY_READY",
+        "target_quality_state": "FIELD_SPECIFIC_STRONG",
+        "frontier_quality_states": [
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG"
+        ],
+        "canonical_quality_gate_passed": true,
+        "tie_at_cutoff": false,
+        "tie_stable": true,
+        "rule_comparison": {
+          "qualifying_peer_pool": [
+            {
+              "masked_field": "поле бази №126",
+              "yield_c_ha": 21.5,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.3515,
+              "whole_season_eta_etc": 0.63,
+              "critical_phase_eta_etc": 0.471,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 3.315343,
+              "excess_water_penalty_t_ha": 0.0
+            },
+            {
+              "masked_field": "поле бази №110",
+              "yield_c_ha": 20.8,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.31825,
+              "whole_season_eta_etc": 0.665,
+              "critical_phase_eta_etc": 0.525,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 3.050972,
+              "excess_water_penalty_t_ha": 0.014492
+            },
+            {
+              "masked_field": "поле бази №123",
+              "yield_c_ha": 20.3,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.30684999999999996,
+              "whole_season_eta_etc": 0.677,
+              "critical_phase_eta_etc": 0.555,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 2.928659,
+              "excess_water_penalty_t_ha": 0.047298
+            },
+            {
+              "masked_field": "поле бази №119",
+              "yield_c_ha": 20.1,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.25935,
+              "whole_season_eta_etc": 0.727,
+              "critical_phase_eta_etc": 0.636,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №127",
+              "yield_c_ha": 16.9,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.33059999999999995,
+              "whole_season_eta_etc": 0.652,
+              "critical_phase_eta_etc": 0.502,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null
+            }
+          ],
+          "qualifying_peer_pool_count": 5,
+          "reference_frontier_member_count": 3,
+          "target_water_fraction": 0.32299999999999995,
+          "per_peer_penalties_t_ha": [
+            0.0,
+            0.014492,
+            0.047298
+          ],
+          "diagnostic_robust_centre_t_ha": 0.014492,
+          "rule": "penalty_j = max(0, f_target - f_j) * Yobs_j / (1 - f_j); robust centre = median over the three frontier members",
+          "superseded_rule": "max(0, f_target - median(f_pool)) * observed reference yield - removed: it multiplied by an already water-reduced yield and used a population the reference does not stand on",
+          "superseded_rule_is_used_anywhere_in_the_product": false
+        }
       },
       {
         "masked_field": "поле бази №126",
         "crop": "Соняшник",
         "season": 2023,
+        "physical_shortfall_t_ha": 0.0,
+        "reference_t_ha": 2.08,
         "qualifying_peer_pool_count": 5,
-        "reference_frontier_member_count": 3,
-        "target_water_fraction": 0.50255,
-        "superseded_all_peer_median_fraction": 0.45125,
-        "current_frontier_median_fraction": 0.45125,
-        "superseded_differential_t_ha": 0.106704,
-        "current_differential_t_ha": 0.106704,
-        "booked_physical_loss_t_ha": 0.0,
-        "changed_by_the_repair": false
+        "reference_frontier_members": [
+          "поле бази №124",
+          "поле бази №110",
+          "поле бази №123"
+        ],
+        "reference_frontier_yields_c_ha": [
+          21.8,
+          20.8,
+          20.3
+        ],
+        "target_water_fraction": 0.3515,
+        "frontier_water_fractions": [
+          0.32299999999999995,
+          0.31825,
+          0.30684999999999996
+        ],
+        "per_peer_penalties_t_ha": [
+          0.091773,
+          0.101445,
+          0.130765
+        ],
+        "diagnostic_water_effect_t_ha": 0.101445,
+        "strict_booked_t_ha": 0.0,
+        "difference_reason": "REFERENCE_NOT_MONEY_READY",
+        "target_quality_state": "FIELD_SPECIFIC_STRONG",
+        "frontier_quality_states": [
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG"
+        ],
+        "canonical_quality_gate_passed": true,
+        "tie_at_cutoff": false,
+        "tie_stable": true,
+        "rule_comparison": {
+          "qualifying_peer_pool": [
+            {
+              "masked_field": "поле бази №124",
+              "yield_c_ha": 21.8,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.32299999999999995,
+              "whole_season_eta_etc": 0.66,
+              "critical_phase_eta_etc": 0.517,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 3.220089,
+              "excess_water_penalty_t_ha": 0.091773
+            },
+            {
+              "masked_field": "поле бази №110",
+              "yield_c_ha": 20.8,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.31825,
+              "whole_season_eta_etc": 0.665,
+              "critical_phase_eta_etc": 0.525,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 3.050972,
+              "excess_water_penalty_t_ha": 0.101445
+            },
+            {
+              "masked_field": "поле бази №123",
+              "yield_c_ha": 20.3,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.30684999999999996,
+              "whole_season_eta_etc": 0.677,
+              "critical_phase_eta_etc": 0.555,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 2.928659,
+              "excess_water_penalty_t_ha": 0.130765
+            },
+            {
+              "masked_field": "поле бази №119",
+              "yield_c_ha": 20.1,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.25935,
+              "whole_season_eta_etc": 0.727,
+              "critical_phase_eta_etc": 0.636,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №127",
+              "yield_c_ha": 16.9,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.33059999999999995,
+              "whole_season_eta_etc": 0.652,
+              "critical_phase_eta_etc": 0.502,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null
+            }
+          ],
+          "qualifying_peer_pool_count": 5,
+          "reference_frontier_member_count": 3,
+          "target_water_fraction": 0.3515,
+          "per_peer_penalties_t_ha": [
+            0.091773,
+            0.101445,
+            0.130765
+          ],
+          "diagnostic_robust_centre_t_ha": 0.101445,
+          "rule": "penalty_j = max(0, f_target - f_j) * Yobs_j / (1 - f_j); robust centre = median over the three frontier members",
+          "superseded_rule": "max(0, f_target - median(f_pool)) * observed reference yield - removed: it multiplied by an already water-reduced yield and used a population the reference does not stand on",
+          "superseded_rule_is_used_anywhere_in_the_product": false
+        }
       },
       {
         "masked_field": "поле бази №127",
         "crop": "Соняшник",
         "season": 2023,
+        "physical_shortfall_t_ha": 0.46,
+        "reference_t_ha": 2.15,
         "qualifying_peer_pool_count": 5,
-        "reference_frontier_member_count": 3,
-        "target_water_fraction": 0.4731,
-        "superseded_all_peer_median_fraction": 0.45125,
-        "current_frontier_median_fraction": 0.45885,
-        "superseded_differential_t_ha": 0.046977,
-        "current_differential_t_ha": 0.030637,
-        "booked_physical_loss_t_ha": 0.0,
-        "changed_by_the_repair": true
+        "reference_frontier_members": [
+          "поле бази №124",
+          "поле бази №126",
+          "поле бази №110"
+        ],
+        "reference_frontier_yields_c_ha": [
+          21.8,
+          21.5,
+          20.8
+        ],
+        "target_water_fraction": 0.33059999999999995,
+        "frontier_water_fractions": [
+          0.32299999999999995,
+          0.3515,
+          0.31825
+        ],
+        "per_peer_penalties_t_ha": [
+          0.024473,
+          0.0,
+          0.03768
+        ],
+        "diagnostic_water_effect_t_ha": 0.024473,
+        "strict_booked_t_ha": 0.0,
+        "difference_reason": "REFERENCE_NOT_MONEY_READY",
+        "target_quality_state": "FIELD_SPECIFIC_STRONG",
+        "frontier_quality_states": [
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG",
+          "FIELD_SPECIFIC_STRONG"
+        ],
+        "canonical_quality_gate_passed": true,
+        "tie_at_cutoff": false,
+        "tie_stable": true,
+        "rule_comparison": {
+          "qualifying_peer_pool": [
+            {
+              "masked_field": "поле бази №124",
+              "yield_c_ha": 21.8,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.32299999999999995,
+              "whole_season_eta_etc": 0.66,
+              "critical_phase_eta_etc": 0.517,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 3.220089,
+              "excess_water_penalty_t_ha": 0.024473
+            },
+            {
+              "masked_field": "поле бази №126",
+              "yield_c_ha": 21.5,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.3515,
+              "whole_season_eta_etc": 0.63,
+              "critical_phase_eta_etc": 0.471,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 3.315343,
+              "excess_water_penalty_t_ha": 0.0
+            },
+            {
+              "masked_field": "поле бази №110",
+              "yield_c_ha": 20.8,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.31825,
+              "whole_season_eta_etc": 0.665,
+              "critical_phase_eta_etc": 0.525,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 3.050972,
+              "excess_water_penalty_t_ha": 0.03768
+            },
+            {
+              "masked_field": "поле бази №123",
+              "yield_c_ha": 20.3,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.30684999999999996,
+              "whole_season_eta_etc": 0.677,
+              "critical_phase_eta_etc": 0.555,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №119",
+              "yield_c_ha": 20.1,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.25935,
+              "whole_season_eta_etc": 0.727,
+              "critical_phase_eta_etc": 0.636,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            }
+          ],
+          "qualifying_peer_pool_count": 5,
+          "reference_frontier_member_count": 3,
+          "target_water_fraction": 0.33059999999999995,
+          "per_peer_penalties_t_ha": [
+            0.024473,
+            0.0,
+            0.03768
+          ],
+          "diagnostic_robust_centre_t_ha": 0.024473,
+          "rule": "penalty_j = max(0, f_target - f_j) * Yobs_j / (1 - f_j); robust centre = median over the three frontier members",
+          "superseded_rule": "max(0, f_target - median(f_pool)) * observed reference yield - removed: it multiplied by an already water-reduced yield and used a population the reference does not stand on",
+          "superseded_rule_is_used_anywhere_in_the_product": false
+        }
       },
       {
         "masked_field": "поле бази №88",
         "crop": "Соя",
         "season": 2025,
+        "physical_shortfall_t_ha": 0.4,
+        "reference_t_ha": 3.7,
         "qualifying_peer_pool_count": 23,
-        "reference_frontier_member_count": 3,
-        "target_water_fraction": 0.36295,
-        "superseded_all_peer_median_fraction": 0.30345,
-        "current_frontier_median_fraction": 0.34,
-        "superseded_differential_t_ha": 0.22015,
-        "current_differential_t_ha": 0.084915,
-        "booked_physical_loss_t_ha": 0.0,
-        "changed_by_the_repair": true
+        "reference_frontier_members": [
+          "поле бази №73",
+          "поле бази №122",
+          "поле бази №48"
+        ],
+        "reference_frontier_yields_c_ha": [
+          38.2,
+          37.0,
+          36.3
+        ],
+        "target_water_fraction": 0.29834999999999995,
+        "frontier_water_fractions": [
+          0.27964999999999995,
+          0.23290000000000002,
+          0.26859999999999995
+        ],
+        "per_peer_penalties_t_ha": [
+          0.099166,
+          0.315689,
+          0.147652
+        ],
+        "diagnostic_water_effect_t_ha": 0.147652,
+        "strict_booked_t_ha": 0.0,
+        "difference_reason": "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE",
+        "target_quality_state": "FIELD_SPECIFIC_STRONG",
+        "frontier_quality_states": [
+          "MEDIAN_SOWING_DATE",
+          "MEDIAN_SOWING_DATE",
+          "MEDIAN_SOWING_DATE"
+        ],
+        "canonical_quality_gate_passed": false,
+        "tie_at_cutoff": false,
+        "tie_stable": true,
+        "rule_comparison": {
+          "qualifying_peer_pool": [
+            {
+              "masked_field": "поле бази №73",
+              "yield_c_ha": 38.2,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.27964999999999995,
+              "whole_season_eta_etc": 0.671,
+              "critical_phase_eta_etc": 0.572,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 5.302978,
+              "excess_water_penalty_t_ha": 0.099166
+            },
+            {
+              "masked_field": "поле бази №122",
+              "yield_c_ha": 37.0,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.23290000000000002,
+              "whole_season_eta_etc": 0.726,
+              "critical_phase_eta_etc": 0.643,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 4.823361,
+              "excess_water_penalty_t_ha": 0.315689
+            },
+            {
+              "masked_field": "поле бази №48",
+              "yield_c_ha": 36.3,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.26859999999999995,
+              "whole_season_eta_etc": 0.684,
+              "critical_phase_eta_etc": 0.6,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 4.963084,
+              "excess_water_penalty_t_ha": 0.147652
+            },
+            {
+              "masked_field": "поле бази №4",
+              "yield_c_ha": 36.1,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.23545000000000002,
+              "whole_season_eta_etc": 0.723,
+              "critical_phase_eta_etc": 0.667,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №131",
+              "yield_c_ha": 35.8,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.24395000000000003,
+              "whole_season_eta_etc": 0.713,
+              "critical_phase_eta_etc": 0.643,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №93",
+              "yield_c_ha": 35.7,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.24395000000000003,
+              "whole_season_eta_etc": 0.713,
+              "critical_phase_eta_etc": 0.643,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №1",
+              "yield_c_ha": 35.2,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.23545000000000002,
+              "whole_season_eta_etc": 0.723,
+              "critical_phase_eta_etc": 0.677,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №129",
+              "yield_c_ha": 34.4,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.27879999999999994,
+              "whole_season_eta_etc": 0.672,
+              "critical_phase_eta_etc": 0.597,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №78",
+              "yield_c_ha": 34.3,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.27964999999999995,
+              "whole_season_eta_etc": 0.671,
+              "critical_phase_eta_etc": 0.572,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №108",
+              "yield_c_ha": 34.2,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.27964999999999995,
+              "whole_season_eta_etc": 0.671,
+              "critical_phase_eta_etc": 0.572,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №111",
+              "yield_c_ha": 34.0,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.27964999999999995,
+              "whole_season_eta_etc": 0.671,
+              "critical_phase_eta_etc": 0.572,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №27",
+              "yield_c_ha": 33.3,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.27964999999999995,
+              "whole_season_eta_etc": 0.671,
+              "critical_phase_eta_etc": 0.572,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №76",
+              "yield_c_ha": 33.3,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.19974999999999998,
+              "whole_season_eta_etc": 0.765,
+              "critical_phase_eta_etc": 0.735,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №91",
+              "yield_c_ha": 33.0,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.27795,
+              "whole_season_eta_etc": 0.673,
+              "critical_phase_eta_etc": 0.608,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №89",
+              "yield_c_ha": 32.9,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.2533,
+              "whole_season_eta_etc": 0.702,
+              "critical_phase_eta_etc": 0.646,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №10",
+              "yield_c_ha": 32.4,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.23290000000000002,
+              "whole_season_eta_etc": 0.726,
+              "critical_phase_eta_etc": 0.643,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №77",
+              "yield_c_ha": 32.3,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.27964999999999995,
+              "whole_season_eta_etc": 0.671,
+              "critical_phase_eta_etc": 0.572,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №96",
+              "yield_c_ha": 32.2,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.24395000000000003,
+              "whole_season_eta_etc": 0.713,
+              "critical_phase_eta_etc": 0.643,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №3",
+              "yield_c_ha": 31.8,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.2346,
+              "whole_season_eta_etc": 0.724,
+              "critical_phase_eta_etc": 0.672,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №87",
+              "yield_c_ha": 31.4,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.27964999999999995,
+              "whole_season_eta_etc": 0.671,
+              "critical_phase_eta_etc": 0.602,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №7",
+              "yield_c_ha": 28.5,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.2346,
+              "whole_season_eta_etc": 0.724,
+              "critical_phase_eta_etc": 0.672,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №9",
+              "yield_c_ha": 28.0,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.23375,
+              "whole_season_eta_etc": 0.725,
+              "critical_phase_eta_etc": 0.66,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №74",
+              "yield_c_ha": 23.9,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.06884999999999997,
+              "whole_season_eta_etc": 0.919,
+              "critical_phase_eta_etc": 0.833,
+              "water_model_quality_state": "ADJUSTED_HARVEST_WINDOW",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            }
+          ],
+          "qualifying_peer_pool_count": 23,
+          "reference_frontier_member_count": 3,
+          "target_water_fraction": 0.29834999999999995,
+          "per_peer_penalties_t_ha": [
+            0.099166,
+            0.315689,
+            0.147652
+          ],
+          "diagnostic_robust_centre_t_ha": 0.147652,
+          "rule": "penalty_j = max(0, f_target - f_j) * Yobs_j / (1 - f_j); robust centre = median over the three frontier members",
+          "superseded_rule": "max(0, f_target - median(f_pool)) * observed reference yield - removed: it multiplied by an already water-reduced yield and used a population the reference does not stand on",
+          "superseded_rule_is_used_anywhere_in_the_product": false
+        }
       },
       {
         "masked_field": "поле бази №89",
         "crop": "Соя",
         "season": 2025,
+        "physical_shortfall_t_ha": 0.41,
+        "reference_t_ha": 3.7,
         "qualifying_peer_pool_count": 23,
-        "reference_frontier_member_count": 3,
-        "target_water_fraction": 0.3009,
-        "superseded_all_peer_median_fraction": 0.30345,
-        "current_frontier_median_fraction": 0.34,
-        "superseded_differential_t_ha": 0.0,
-        "current_differential_t_ha": 0.0,
-        "booked_physical_loss_t_ha": 0.0,
-        "changed_by_the_repair": true
+        "reference_frontier_members": [
+          "поле бази №73",
+          "поле бази №122",
+          "поле бази №48"
+        ],
+        "reference_frontier_yields_c_ha": [
+          38.2,
+          37.0,
+          36.3
+        ],
+        "target_water_fraction": 0.2533,
+        "frontier_water_fractions": [
+          0.27964999999999995,
+          0.23290000000000002,
+          0.26859999999999995
+        ],
+        "per_peer_penalties_t_ha": [
+          0.0,
+          0.098397,
+          0.0
+        ],
+        "diagnostic_water_effect_t_ha": 0.0,
+        "strict_booked_t_ha": 0.0,
+        "difference_reason": "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE",
+        "target_quality_state": "FIELD_SPECIFIC_STRONG",
+        "frontier_quality_states": [
+          "MEDIAN_SOWING_DATE",
+          "MEDIAN_SOWING_DATE",
+          "MEDIAN_SOWING_DATE"
+        ],
+        "canonical_quality_gate_passed": false,
+        "tie_at_cutoff": false,
+        "tie_stable": true,
+        "rule_comparison": {
+          "qualifying_peer_pool": [
+            {
+              "masked_field": "поле бази №73",
+              "yield_c_ha": 38.2,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.27964999999999995,
+              "whole_season_eta_etc": 0.671,
+              "critical_phase_eta_etc": 0.572,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 5.302978,
+              "excess_water_penalty_t_ha": 0.0
+            },
+            {
+              "masked_field": "поле бази №122",
+              "yield_c_ha": 37.0,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.23290000000000002,
+              "whole_season_eta_etc": 0.726,
+              "critical_phase_eta_etc": 0.643,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 4.823361,
+              "excess_water_penalty_t_ha": 0.098397
+            },
+            {
+              "masked_field": "поле бази №48",
+              "yield_c_ha": 36.3,
+              "is_reference_frontier_member": true,
+              "water_effect_fraction": 0.26859999999999995,
+              "whole_season_eta_etc": 0.684,
+              "critical_phase_eta_etc": 0.6,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null,
+              "implied_no_water_baseline_t_ha": 4.963084,
+              "excess_water_penalty_t_ha": 0.0
+            },
+            {
+              "masked_field": "поле бази №4",
+              "yield_c_ha": 36.1,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.23545000000000002,
+              "whole_season_eta_etc": 0.723,
+              "critical_phase_eta_etc": 0.667,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №131",
+              "yield_c_ha": 35.8,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.24395000000000003,
+              "whole_season_eta_etc": 0.713,
+              "critical_phase_eta_etc": 0.643,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №93",
+              "yield_c_ha": 35.7,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.24395000000000003,
+              "whole_season_eta_etc": 0.713,
+              "critical_phase_eta_etc": 0.643,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №1",
+              "yield_c_ha": 35.2,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.23545000000000002,
+              "whole_season_eta_etc": 0.723,
+              "critical_phase_eta_etc": 0.677,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №129",
+              "yield_c_ha": 34.4,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.27879999999999994,
+              "whole_season_eta_etc": 0.672,
+              "critical_phase_eta_etc": 0.597,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №78",
+              "yield_c_ha": 34.3,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.27964999999999995,
+              "whole_season_eta_etc": 0.671,
+              "critical_phase_eta_etc": 0.572,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №108",
+              "yield_c_ha": 34.2,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.27964999999999995,
+              "whole_season_eta_etc": 0.671,
+              "critical_phase_eta_etc": 0.572,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №111",
+              "yield_c_ha": 34.0,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.27964999999999995,
+              "whole_season_eta_etc": 0.671,
+              "critical_phase_eta_etc": 0.572,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №27",
+              "yield_c_ha": 33.3,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.27964999999999995,
+              "whole_season_eta_etc": 0.671,
+              "critical_phase_eta_etc": 0.572,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №76",
+              "yield_c_ha": 33.3,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.19974999999999998,
+              "whole_season_eta_etc": 0.765,
+              "critical_phase_eta_etc": 0.735,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №88",
+              "yield_c_ha": 33.0,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.29834999999999995,
+              "whole_season_eta_etc": 0.649,
+              "critical_phase_eta_etc": 0.573,
+              "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+              "field_specific_strong": true,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №91",
+              "yield_c_ha": 33.0,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.27795,
+              "whole_season_eta_etc": 0.673,
+              "critical_phase_eta_etc": 0.608,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №10",
+              "yield_c_ha": 32.4,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.23290000000000002,
+              "whole_season_eta_etc": 0.726,
+              "critical_phase_eta_etc": 0.643,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №77",
+              "yield_c_ha": 32.3,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.27964999999999995,
+              "whole_season_eta_etc": 0.671,
+              "critical_phase_eta_etc": 0.572,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №96",
+              "yield_c_ha": 32.2,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.24395000000000003,
+              "whole_season_eta_etc": 0.713,
+              "critical_phase_eta_etc": 0.643,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №3",
+              "yield_c_ha": 31.8,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.2346,
+              "whole_season_eta_etc": 0.724,
+              "critical_phase_eta_etc": 0.672,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №87",
+              "yield_c_ha": 31.4,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.27964999999999995,
+              "whole_season_eta_etc": 0.671,
+              "critical_phase_eta_etc": 0.602,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №7",
+              "yield_c_ha": 28.5,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.2346,
+              "whole_season_eta_etc": 0.724,
+              "critical_phase_eta_etc": 0.672,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №9",
+              "yield_c_ha": 28.0,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.23375,
+              "whole_season_eta_etc": 0.725,
+              "critical_phase_eta_etc": 0.66,
+              "water_model_quality_state": "MEDIAN_SOWING_DATE",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            },
+            {
+              "masked_field": "поле бази №74",
+              "yield_c_ha": 23.9,
+              "is_reference_frontier_member": false,
+              "water_effect_fraction": 0.06884999999999997,
+              "whole_season_eta_etc": 0.919,
+              "critical_phase_eta_etc": 0.833,
+              "water_model_quality_state": "ADJUSTED_HARVEST_WINDOW",
+              "field_specific_strong": false,
+              "unusable_reason": null
+            }
+          ],
+          "qualifying_peer_pool_count": 23,
+          "reference_frontier_member_count": 3,
+          "target_water_fraction": 0.2533,
+          "per_peer_penalties_t_ha": [
+            0.0,
+            0.098397,
+            0.0
+          ],
+          "diagnostic_robust_centre_t_ha": 0.0,
+          "rule": "penalty_j = max(0, f_target - f_j) * Yobs_j / (1 - f_j); robust centre = median over the three frontier members",
+          "superseded_rule": "max(0, f_target - median(f_pool)) * observed reference yield - removed: it multiplied by an already water-reduced yield and used a population the reference does not stand on",
+          "superseded_rule_is_used_anywhere_in_the_product": false
+        }
       }
-    ],
-    "note": "the superseded all-peer median is recomputed here only to show the change; it is used nowhere in the product"
+    ]
   },
   "contains_field_codes": false
 }

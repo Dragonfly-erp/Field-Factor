@@ -870,7 +870,7 @@
       "missing_threshold_means_state_unknown_not_absent": true
     },
     "external_effects": {
-      "library_version": "external-effect-provenance/p1/2.0.0",
+      "library_version": "external-effect-provenance/p1/3.0.0",
       "causes_with_a_sourced_numeric_effect": [
         "cause.water_stress"
       ],
@@ -894,11 +894,21 @@
       "requires_known_local_exposure": true,
       "owner_approved": false,
       "approval_state": "NOT_REVIEWED",
+      "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+      "ky_scope": "TOTAL_GROWING_PERIOD",
+      "et_ratio_scope": "WHOLE_SEASON",
+      "seasonal_ky_applied_to_phase_only_ratio": false,
+      "critical_phase_is_the_quantitative_multiplier": false,
+      "critical_phase_remains_visible_as_timing_evidence": true,
+      "one_water_loss_engine": "app/core/водний_баланс.втрата_фао33",
+      "same_method_for_target_and_every_reference_peer": true,
       "water_effect_source": {
         "source_id": "FAO_33_DOORENBOS_KASSAM_1979",
         "source_kind": "PUBLISHED_METHOD",
         "citation": "FAO 33 · Doorenbos J., Kassam A.H. (1979) Yield response to water. FAO Irrigation and Drainage Paper 33. Рівняння: 1 − Ya/Yx = Ky × (1 − ETa/ETx)",
         "equation": "1 - Ya/Yx = Ky * (1 - ETa/ETx)",
+        "ky_scope_in_this_product": "TOTAL_GROWING_PERIOD · the parameter file declares no growth stage for any crop, so the published total-period Ky is what is stored",
+        "et_ratio_scope_required_by_that_ky": "WHOLE_SEASON",
         "water_balance_citation": "FAO 56 · Allen R.G., Pereira L.S., Raes D., Smith M. (1998) Crop evapotranspiration — guidelines for computing crop water requirements. FAO Irrigation and Drainage Paper 56",
         "pedotransfer_citation": "Saxton K.E., Rawls W.J. (2006) Soil water characteristic estimates by texture and organic matter for hydrologic solutions. Soil Sci. Soc. Am. J. 70:1569–1578",
         "runtime_implementation": "app/core/водний_баланс.втрата_фао33",
@@ -1034,7 +1044,7 @@
       ]
     },
     "critical_phase_seam": {
-      "seam_version": "critical-phase-seam/p1/1.0.0",
+      "seam_version": "critical-phase-seam/p1/2.0.0",
       "method": "FAO-56 Kc plateau of this crop, read from the same curve the product water balance runs on (app/core/водний_баланс.крива_kc)",
       "window_is_sowing_to_harvest": false,
       "window_has_its_own_threshold": false,
@@ -1058,7 +1068,17 @@
         "PHASE_FROM_CROP_MEDIAN_SOWING_DATE",
         "PHASE_FROM_RECORDED_SOWING_DATE",
         "PHASE_FROM_SUSPECT_SEASON_WINDOW"
-      ]
+      ],
+      "water_model_quality_states": [
+        "ADJUSTED_HARVEST_WINDOW",
+        "FIELD_SPECIFIC_STRONG",
+        "MEDIAN_SOIL_FALLBACK",
+        "MEDIAN_SOWING_DATE",
+        "MISSING_WEATHER_DAYS",
+        "SUSPECT_SEASON_WINDOW"
+      ],
+      "strong_quality_requires": "recorded sowing date AND own soil protocol AND window not suspect AND harvest not adjusted AND no missing weather days",
+      "a_returned_fraction_is_not_evidence_of_strength": true
     },
     "indicator_origins": {
       "indicator.consecutive_crop_years": "DERIVED_CALCULATION",
@@ -1088,8 +1108,12 @@
       "DERIVED_CALCULATION",
       "MODELLED_ESTIMATE"
     ],
-    "water_measured_over_whole_season": false,
-    "water_measured_inside_critical_phase": true,
+    "water_detected_inside_critical_phase": true,
+    "water_effect_multiplier_scope": "WHOLE_SEASON",
+    "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+    "seasonal_ky_applied_to_phase_only_ratio": false,
+    "critical_phase_is_the_quantitative_multiplier": false,
+    "critical_phase_role": "exposure detection and timing evidence; the transferability gate reads its depth, the effect size does not",
     "autumn_versus_spring_skew_used": false,
     "rotation_evaluators": {
       "Т3": "LENGTH_OF_UNBROKEN_SAME_CROP_RUN",

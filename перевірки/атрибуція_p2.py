@@ -294,7 +294,14 @@ def прогнати(args):
         склад = склад_цілі(контекст, кеш, ціль,
                            параметри_за_культурою.get(ціль["crop"]),
                            _центри_артефакту(сезони_артефакту.get(ключ)))
-        склади_за_ціллю[ключ] = (склад, ціль)
+        водний = next((о for о in оцінки
+                       if о.механізм.legacy_code == "П3"), None)
+        частка_цілі = None
+        if водний is not None:
+            пров = (водний.як_словник()["provenance"] or {}).get(
+                "external_effect") or {}
+            частка_цілі = пров.get("numeric_effect")
+        склади_за_ціллю[ключ] = (склад, ціль, частка_цілі)
         розклади.append(А.атрибуція_цілі(
             запис, контекст, згорток, склад, ціль,
             ворота_артефакту(сезони_артефакту.get(ключ)), маски))
@@ -308,8 +315,9 @@ def прогнати(args):
         дані = склади_за_ціллю.get(ключ)
         if дані is None:
             return None
-        склад, ціль_ = дані
-        return порівняння_правил(контекст, згорток, склад, ціль_, маски)
+        склад, ціль_, f_target = дані
+        return порівняння_правил(контекст, згорток, склад, ціль_, маски,
+                                 f_target)
 
     зв = А.зведення(розклади)
     зв.update({
@@ -361,46 +369,54 @@ def _центри_зійшлись(м):
     return ((м.get("membership_identity") or {}).get("centers_match") is True)
 
 
-def порівняння_правил(контекст, згорток, склад, ціль, маски=None):
-    """Старе правило проти нового на ОДНІЙ цілі — головний доказ ремонту.
+def порівняння_правил(контекст, згорток, склад, ціль, маски=None,
+                      f_target=None):
+    """Пул, трійка й контрфакт по кожному члену трійки — на одній цілі.
 
-    Старе брало медіану водної частки по ВСЬОМУ придатному пулу; нове — по
-    тих трьох полях, що дають `top3_center`. Старе число рахується тут ЛИШЕ
-    для показу різниці й у жодному розрахунку продукту не бере участі.
+    Головний доказ ремонту: видно і те, що поля поза трійкою у число не
+    входять, і те, що кожен штраф рахується проти ВЛАСНОЇ бази свого
+    peer-поля, а не проти спостереженого еталона.
     """
     маски = маски or {}
     фронтир = {поле for поле, _ in склад.фронтир()}
-    усі, трійка = [], []
+    усі = []
     for поле, урожай in sorted(склад.поля.items(),
                               key=lambda п: (-float(п[1]), п[0])):
-        в = А.вода_поля(контекст, згорток, поле, ціль["crop"], ціль["season"])
+        в = А.вода_поля(контекст, згорток, поле, ціль["crop"], ціль["season"],
+                        урожай)
         рядок = {"masked_field": маски.get(поле, поле),
                  "yield_c_ha": round(float(урожай), 4),
                  "is_reference_frontier_member": поле in фронтир,
                  "water_effect_fraction": в.fraction,
-                 "critical_phase_eta_etc": в.ratio,
+                 "whole_season_eta_etc": в.season_ratio,
+                 "critical_phase_eta_etc": в.phase_ratio,
+                 "water_model_quality_state": в.стан_якості,
+                 "field_specific_strong": в.сильна,
                  "unusable_reason": в.reason}
+        if поле in фронтир and в.є and f_target is not None:
+            база = А._баланс(в.fraction, урожай)
+            рядок["implied_no_water_baseline_t_ha"] = round(база, 6)
+            рядок["excess_water_penalty_t_ha"] = round(
+                max(0.0, float(f_target) - float(в.fraction)) * база, 6)
         усі.append(рядок)
-        if поле in фронтир:
-            трійка.append(рядок)
-    придатні_усі = [р["water_effect_fraction"] for р in усі
-                    if р["water_effect_fraction"] is not None]
-    придатні_трійка = [р["water_effect_fraction"] for р in трійка
-                       if р["water_effect_fraction"] is not None]
-    старе = (round(st.median(придатні_усі), 6) if придатні_усі else None)
-    нове = (round(st.median(придатні_трійка), 6) if придатні_трійка else None)
+    штрафи = [р["excess_water_penalty_t_ha"] for р in усі
+              if р.get("excess_water_penalty_t_ha") is not None]
     return {
         "qualifying_peer_pool": усі,
         "qualifying_peer_pool_count": len(усі),
-        "reference_frontier_members": трійка,
-        "reference_frontier_member_count": len(трійка),
-        "superseded_rule_all_peer_median_fraction": старе,
+        "reference_frontier_member_count": sum(
+            1 for р in усі if р["is_reference_frontier_member"]),
+        "target_water_fraction": f_target,
+        "per_peer_penalties_t_ha": штрафи,
+        "diagnostic_robust_centre_t_ha": (round(st.median(штрафи), 6)
+                                          if штрафи else None),
+        "rule": "penalty_j = max(0, f_target - f_j) * Yobs_j / (1 - f_j); "
+                "robust centre = median over the three frontier members",
+        "superseded_rule": "max(0, f_target - median(f_pool)) * observed "
+                           "reference yield - removed: it multiplied by an "
+                           "already water-reduced yield and used a "
+                           "population the reference does not stand on",
         "superseded_rule_is_used_anywhere_in_the_product": False,
-        "current_rule_frontier_median_fraction": нове,
-        "difference_fraction": (None if (старе is None or нове is None)
-                                else round(нове - старе, 6)),
-        "rule_note": "the superseded median spans the whole qualifying pool, "
-                     "which is not the population top3_center stands on",
     }
 
 
@@ -423,30 +439,52 @@ def _коротко(р, маски=None):
         "reference_t_ha": р["reference_t_ha"],
         "reference_basis": р["reference_basis"],
         "water": None if а is None else {
+            "water_method_id": комп.get("water_method_id"),
+            "et_ratio_scope": комп.get("et_ratio_scope"),
             "raw_absolute_effect_t_ha": а["raw_absolute_effect_t_ha"],
-            "reference_peer_effect_t_ha": а["reference_peer_effect_t_ha"],
-            "differential_effect_t_ha": а["differential_effect_t_ha"],
-            "raw_attribution_t_ha": а["raw_attribution_t_ha"],
+            "target_water_fraction": (а["provenance"] or {}).get(
+                "target_water_fraction"),
+            "target_water_quality": (комп.get("target_water") or {}).get(
+                "water_model_quality_state"),
+            "target_water_quality_flags": (комп.get("target_water") or {}).get(
+                "water_model_quality_flags"),
+            "target_whole_season_eta_etc": (комп.get("target_water") or {}).get(
+                "whole_season_eta_etc"),
+            "target_critical_phase_eta_etc": (
+                комп.get("target_water") or {}).get("critical_phase_eta_etc"),
+            "qualifying_peer_pool_count": комп.get(
+                "qualifying_peer_pool_count"),
+            "reference_frontier_members": комп.get(
+                "reference_frontier_members"),
+            "reference_frontier_yields_c_ha": комп.get(
+                "reference_frontier_yields_c_ha"),
+            "reference_frontier_water_effect_fractions": комп.get(
+                "reference_frontier_water_effect_fractions"),
+            "reference_frontier_quality_states": (
+                (комп.get("water_evidence_quality") or {}).get(
+                    "frontier_quality_states")),
+            "per_peer_counterfactuals": комп.get("per_peer_counterfactuals"),
+            "top3_cutoff_tie_audit": комп.get("top3_cutoff_tie_audit"),
+            "diagnostic_water_effect_t_ha": комп.get(
+                "diagnostic_water_effect_t_ha"),
+            "diagnostic_physical_effect_t_ha": а.get(
+                "diagnostic_physical_effect_t_ha"),
             "booked_physical_loss_t_ha": а["booked_physical_loss_t_ha"],
+            "difference_between_diagnostic_and_strict": а.get(
+                "money_exclusion_reason") or а["attribution_reason"],
             "attribution_state": а["attribution_state"],
             "attribution_reason": а["attribution_reason"],
             "overlap_state": а["overlap_state"],
             "cap_factor": а["cap_factor"],
             "capped_by_envelope": а["capped_by_envelope"],
-            "target_water_fraction": (а["provenance"] or {}).get(
-                "target_water_fraction"),
-            "peer_water_fraction": (а["provenance"] or {}).get(
-                "peer_water_fraction"),
             "comparator_state": комп.get("comparator_state"),
-            "peer_fields_in_reference_support": комп.get(
-                "peer_fields_in_reference_support"),
-            "peer_fields_with_usable_water_evidence": комп.get(
-                "peer_fields_with_usable_water_evidence"),
-            "peer_water_evidence_coverage": комп.get(
-                "peer_water_evidence_coverage"),
+            "canonical_quality_gate_passed": (
+                (комп.get("water_evidence_quality") or {}).get(
+                    "canonical_quality_gate_passed")),
         },
-        "attributed_total_t_ha": р["attributed_total_t_ha"],
-        "unattributed_t_ha": р["unattributed_t_ha"],
+        "strict_attributed_total_t_ha": р["attributed_total_t_ha"],
+        "strict_unattributed_t_ha": р["unattributed_t_ha"],
+        "diagnostic_total_t_ha": р.get("diagnostic_total_t_ha"),
         "identity_holds": р["identity_check"]["holds"],
         "membership_replay_consistent": р["reference_peer_membership"].get(
             "membership_replay_consistent"),
@@ -659,55 +697,221 @@ def контрольні_випадки(розклади, маски, перер
             if _вода(р) and _вода(р)["attribution_reason"]
             == А.ЕТАЛОН_НЕ_ГОТОВИЙ]}
 
-    # Повна таблиця «старе правило → нове» по ВСІХ цілях компаратора:
-    # координатор мусить бачити зміну на кожному рядку, а не лише на
-    # показовому випадку.
-    таблиця, старих, нових = [], 0, 0
+    # Повна таблиця по ВСІХ цілях компаратора: координатор мусить бачити
+    # кожен рядок із контрфактами, якістю й нічиєю, а не лише показовий.
+    таблиця = []
     for р in розклади:
         а = _вода(р)
         комп = (а or {}).get("peer_comparator") or {}
-        if not комп.get("comparator_state") or комп.get(
-                "peer_water_fraction") is None:
+        if not комп.get("comparator_state"):
             continue
-        порівняння = перерахунок(р) or {}
-        старе_ч = порівняння.get("superseded_rule_all_peer_median_fraction")
-        нове_ч = комп["peer_water_fraction"]
-        ціль_ч = (а["provenance"] or {}).get("target_water_fraction") or 0.0
-        еталон = р["reference_t_ha"] or 0.0
-        старе_д = (max(0.0, ціль_ч - старе_ч) * еталон
-                   if старе_ч is not None else None)
-        нове_д = а["differential_effect_t_ha"]
-        старих += 1 if (старе_д or 0) > 0 else 0
-        нових += 1 if (нове_д or 0) > 0 else 0
+        якість = комп.get("water_evidence_quality") or {}
+        нічия = комп.get("top3_cutoff_tie_audit") or {}
         таблиця.append({
             "masked_field": маски.get(р["canonical_field_id"]),
             "crop": р["crop"], "season": р["season"],
-            "qualifying_peer_pool_count": комп["qualifying_peer_pool_count"],
-            "reference_frontier_member_count": комп[
-                "reference_frontier_member_count"],
-            "target_water_fraction": round(ціль_ч, 6),
-            "superseded_all_peer_median_fraction": старе_ч,
-            "current_frontier_median_fraction": round(нове_ч, 6),
-            "superseded_differential_t_ha": (None if старе_д is None
-                                             else round(старе_д, 6)),
-            "current_differential_t_ha": нове_д,
-            "booked_physical_loss_t_ha": а["booked_physical_loss_t_ha"],
-            "changed_by_the_repair": (старе_ч is not None
-                                      and abs(старе_ч - нове_ч) > 1e-9),
+            "physical_shortfall_t_ha": р["physical_shortfall_t_ha"],
+            "reference_t_ha": р["reference_t_ha"],
+            "qualifying_peer_pool_count": комп.get(
+                "qualifying_peer_pool_count"),
+            "reference_frontier_members": комп.get(
+                "reference_frontier_members"),
+            "reference_frontier_yields_c_ha": комп.get(
+                "reference_frontier_yields_c_ha"),
+            "target_water_fraction": (а["provenance"] or {}).get(
+                "target_water_fraction"),
+            "frontier_water_fractions": комп.get(
+                "reference_frontier_water_effect_fractions"),
+            "per_peer_penalties_t_ha": (а["provenance"] or {}).get(
+                "per_peer_penalties_t_ha"),
+            "diagnostic_water_effect_t_ha": комп.get(
+                "diagnostic_water_effect_t_ha"),
+            "strict_booked_t_ha": а["booked_physical_loss_t_ha"],
+            "difference_reason": а.get("money_exclusion_reason")
+                                 or а["attribution_reason"],
+            "target_quality_state": якість.get(
+                "target_water_model_quality_state"),
+            "frontier_quality_states": якість.get("frontier_quality_states"),
+            "canonical_quality_gate_passed": якість.get(
+                "canonical_quality_gate_passed"),
+            "tie_at_cutoff": нічия.get("tie_at_cutoff"),
+            "tie_stable": (нічия.get("sensitivity") or {}).get(
+                "stable_within_tolerance"),
+            "rule_comparison": перерахунок(р),
         })
-    return {"schema": "fieldfactor.cause-p2-controls/v1.1",
+    усі_компаратори = [_коротко(р, маски) for р in розклади
+                       if _вода(р)
+                       and (_вода(р)["peer_comparator"] or {}
+                            ).get("comparator_state")]
+    return {"schema": "fieldfactor.cause-p2-controls/v1.2",
+            "all_water_comparator_targets": усі_компаратори,
             "cases": випадки,
-            "rule_change_across_all_comparator_targets": {
+            "per_target_water_detail": {
                 "comparator_targets": len(таблиця),
-                "targets_whose_peer_fraction_changed": sum(
-                    1 for р in таблиця if р["changed_by_the_repair"]),
-                "positive_differentials_superseded_rule": старих,
-                "positive_differentials_current_rule": нових,
-                "rows": таблиця,
-                "note": "the superseded all-peer median is recomputed here "
-                        "only to show the change; it is used nowhere in the "
-                        "product"},
+                "targets_with_a_positive_diagnostic_effect": sum(
+                    1 for р in таблиця
+                    if (р["diagnostic_water_effect_t_ha"] or 0) > 0),
+                "targets_with_a_strict_booking": sum(
+                    1 for р in таблиця if (р["strict_booked_t_ha"] or 0) > 0),
+                "rows": таблиця},
             "contains_field_codes": False}
+
+
+def оцінка_немайнових_механізмів():
+    """§8 · який НЕ-водний механізм міг би отримати справжнє числове значення.
+
+    Відповідь на це питання — не обіцянка й не план: це опис того, чого саме
+    бракує кожному механізму СЬОГОДНІ, щоб його ефект став числом. Жодного
+    числа цей репейр їм не додає, бо в жодного з них не сходиться повний
+    ланцюг «виміряна експозиція + джерельна модель + часова чинність».
+    """
+    return {
+        "verdict": "NO_NON_WATER_NUMERIC_MODEL_ADDED_IN_THIS_REPAIR",
+        "why": "exposure, a sourced response model and temporal validity must "
+               "all hold at once. Acidity has the first two and fails the "
+               "third; the rest fail more than one. Adding a number anyway "
+               "would be fake completeness",
+        "mechanisms": [
+            {
+                "cause_id": "cause.soil_acidity_constraint",
+                "legacy_code": "Г1",
+                "rank": 1,
+                "measured_exposure": "exchangeable acidity as a share of CEC, "
+                                     "present on 120 of 120 cohort rows",
+                "sourced_response_model": (
+                    "YES and inspectable: відгук_на_рівень.json declares a "
+                    "linear form with threshold 15 % of CEC, relative yield "
+                    "0.90 at the threshold and a 0.50 loss ceiling, cited to "
+                    "Zhang et al. (2018) Environ. Sci. Pollut. Res. and "
+                    "Kamprath (1970) SSSAJ 34:252-254"),
+                "blocking_gap": "TEMPORAL_VALIDITY",
+                "exact_missing_input": (
+                    "a soil protocol dated EARLIER than the target season. "
+                    "This farm has one protocol, dated 2026-08-12 / "
+                    "2026-09-02, which is later than every target season "
+                    "including 2026, so measured_before_target_season is "
+                    "False on all 120 rows. Using it as the 2022 acidity "
+                    "state would assert a 2026 measurement describes 2022"),
+                "secondary_gap": (
+                    "the authority soil_response is PROVISIONAL and the "
+                    "source itself says its numbers may distribute a "
+                    "modelled soil budget and warn, not stand alone; that is "
+                    "a money gate, and the new diagnostic layer could carry "
+                    "it once the temporal gap is closed"),
+                "could_be_added_without_new_ontology": True,
+                "added_here": False,
+            },
+            {
+                "cause_id": "cause.phosphorus_limitation",
+                "legacy_code": "Г3", "rank": 2,
+                "measured_exposure": "Bray-1 P on all cohort rows; 52 of 120 "
+                                     "below the authority critical level",
+                "sourced_response_model": (
+                    "YES: Mitscherlich curve with critical level 15 mg/kg "
+                    "(25 for cereals) and a 0.40 loss ceiling, cited to "
+                    "Tri-State Fertilizer Recommendations 2020 / Ohioline "
+                    "AGF-518"),
+                "blocking_gap": "TEMPORAL_VALIDITY",
+                "exact_missing_input": "same single post-season protocol as "
+                                       "acidity",
+                "could_be_added_without_new_ontology": True,
+                "added_here": False,
+            },
+            {
+                "cause_id": "cause.potassium_limitation",
+                "legacy_code": "Г4", "rank": 3,
+                "measured_exposure": "NH4Ac K with a per-field CEC threshold; "
+                                     "68 of 120 below it",
+                "sourced_response_model": "YES: Mitscherlich with the "
+                                          "Tri-State 75 + 2.5 x CEC critical "
+                                          "level and a 0.35 loss ceiling",
+                "blocking_gap": "TEMPORAL_VALIDITY",
+                "exact_missing_input": "same single post-season protocol",
+                "could_be_added_without_new_ontology": True,
+                "added_here": False,
+            },
+            {
+                "cause_id": "cause.sulfur_limitation",
+                "legacy_code": "Г6", "rank": 4,
+                "measured_exposure": "S on all rows; 115 of 120 below the "
+                                     "critical level",
+                "sourced_response_model": "WEAK: the authority itself says "
+                                          "the sulfate soil test barely "
+                                          "predicts response in a humid "
+                                          "climate (NDSU) and the laboratory "
+                                          "did not declare the extraction",
+                "blocking_gap": "SOURCE_SAYS_IT_MAY_ONLY_WARN",
+                "exact_missing_input": "a declared extraction method plus a "
+                                       "response model the source does not "
+                                       "itself disclaim",
+                "could_be_added_without_new_ontology": False,
+                "added_here": False,
+            },
+            {
+                "cause_id": "cause.magnesium_limitation",
+                "legacy_code": "Г5", "rank": 5,
+                "measured_exposure": "Mg on all rows, but STATE_ABSENT on all "
+                                     "120: nothing to quantify on this farm",
+                "sourced_response_model": "present but its own ceiling is "
+                                          "called working, with no trials of "
+                                          "this latitude",
+                "blocking_gap": "NO_EXPOSURE_ON_THIS_COHORT",
+                "exact_missing_input": "a field-season below the Mg threshold",
+                "could_be_added_without_new_ontology": False,
+                "added_here": False,
+            },
+            {
+                "cause_id": "cause.cold_emergence_delay",
+                "legacy_code": "П1", "rank": 6,
+                "measured_exposure": "soil temperature at sowing; only 4 of "
+                                     "120 rows PRESENT and 74 UNKNOWN "
+                                     "because winter crops have no declared "
+                                     "threshold",
+                "sourced_response_model": "NONE in the repository: the "
+                                          "per-crop soil temperature value is "
+                                          "a DETECTION threshold, not a "
+                                          "yield-response function",
+                "blocking_gap": "NO_SOURCED_RESPONSE_MODEL",
+                "exact_missing_input": "a published function mapping sowing "
+                                       "soil temperature or emergence delay "
+                                       "to a yield fraction",
+                "could_be_added_without_new_ontology": False,
+                "added_here": False,
+            },
+            {
+                "cause_id": "cause.rotation_biological_pressure",
+                "legacy_code": "Т3/Т4", "rank": 7,
+                "measured_exposure": "crop sequence; 40 rows breach the "
+                                     "return interval, 2 the monocrop rule",
+                "sourced_response_model": "NONE in the repository",
+                "blocking_gap": "LOCKED_CROSSWALK_HAS_NO_CANONICAL_EXPOSURE",
+                "exact_missing_input": "the locked catalogue routes rotation "
+                                       "through a VIOLATION with no exposure "
+                                       "or state step, so no effect can "
+                                       "attach regardless of the source; "
+                                       "changing that is a catalogue "
+                                       "decision, not a runtime one",
+                "could_be_added_without_new_ontology": False,
+                "added_here": False,
+            },
+            {
+                "cause_id": "cause.inversion_tillage_structure_degradation",
+                "legacy_code": "Т7", "rank": 8,
+                "measured_exposure": "frequency of inversion tillage across "
+                                     "recorded history; 64 rows PRESENT",
+                "sourced_response_model": "NONE in the repository",
+                "blocking_gap": "LOCKED_CROSSWALK_HAS_NO_CANONICAL_EXPOSURE",
+                "exact_missing_input": "same catalogue limitation as rotation, "
+                                       "plus a published tillage-frequency "
+                                       "response function",
+                "could_be_added_without_new_ontology": False,
+                "added_here": False,
+            },
+        ],
+        "fake_completeness_created": False,
+        "local_randomised_trials_required": False,
+        "external_models_allowed_when_transferability_is_visible": True,
+    }
 
 
 def специфікація():
@@ -723,6 +927,7 @@ def специфікація():
                     "physical loss, ready for the money step",
         "money_present": False,
         "currency_present": False,
+        "non_water_mechanism_assessment": оцінка_немайнових_механізмів(),
     }
 
 
@@ -750,7 +955,11 @@ def main(argv=None):
         print("FAIL: %s: %s" % (type(помилка).__name__, помилка))
         return 1
 
-    по_полях = А.зведення_полів(розклади, маски)
+    # §9 - справжні тонни вимагають АВТОРИТЕТНОЇ площі поле-сезону. Реєстр
+    # дає площу ПОЛЯ, а не площу поле-сезону під конкретною культурою, тому
+    # площа сюди не передається й тонни лишаються UNKNOWN. Виводити площу з
+    # наявної означало б її домислити.
+    по_полях = А.зведення_полів(розклади, маски, площі=None)
     контролі = контрольні_випадки(розклади, маски, перерахунок)
 
     if args.write_private:
@@ -787,9 +996,29 @@ def main(argv=None):
     print("  недобір є на %d · приписано щонайменше одну причину на %d"
           % (зв["field_seasons_with_physical_shortfall"],
              зв["field_seasons_with_at_least_one_attributed_cause"]))
-    print("  недобір усього %.4f т/га · приписано %.4f · неприписано %.4f"
-          % (зв["total_physical_shortfall_t_ha"], зв["total_attributed_t_ha"],
-             зв["total_unattributed_t_ha"]))
+    суми = зв["sum_over_field_seasons_t_ha"]
+    недобори = зв["physical_shortfall_over_field_seasons"]
+    print("  недобір по поле-сезонах: сума %.4f · середнє %.4f · медіана %.4f"
+          " т/га (сума НЕ один сезон)"
+          % (суми["physical_shortfall"], недобори.get("mean_t_ha") or 0.0,
+             недобори.get("median_t_ha") or 0.0))
+    print("  суворо приписано %.4f · суворо неприписано %.4f · діагностично "
+          "%.4f (т/га, сума поле-сезонів)"
+          % (суми["strict_attributed"], суми["strict_unattributed"],
+             суми["diagnostic_physical_effect"]))
+    д = зв["diagnostic_layer"]
+    print("  діагностичних оцінок на %d цілях · рядків %d"
+          % (д["targets_with_a_diagnostic_quantitative_effect"],
+             д["diagnostic_effect_rows"]))
+    print("  якість водної моделі цілі:", зв["water_evidence_quality"][
+        "target_states"])
+    print("  ворота якості пройшли:", зв["water_evidence_quality"][
+        "canonical_quality_gate_passed"])
+    н = зв["top3_cutoff_tie_audit"]
+    print("  нічия на відсічці рангу 3: цілей %d · з нічиєю %d · стабільних %d"
+          % (н["comparator_targets"], н["targets_with_a_tie_at_the_cutoff"],
+             н["targets_whose_result_is_stable_across_tie_sets"]))
+    print("  рівні знання:", зв["knowledge_levels"])
     print("  реплей складу еталона узгоджений на %d цілях · розбіжностей %d"
           % (зв["membership_identity"]["membership_replay_consistent"],
              розбіжності))
