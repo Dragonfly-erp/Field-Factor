@@ -642,7 +642,11 @@ window.Фактор03 = (() => {
     'action.adjust_seeding_rate':'Коригування норми висіву',
     'action.adjust_sowing_date':'Коригування строку сівби',
     'action.assess_establishment':'Перевірка формування сходів',
+    'action.correct_phosphorus':'Корекція фосфорного живлення',
+    'action.correct_potassium':'Корекція калійного живлення',
+    'action.correct_magnesium':'Корекція магнієвого живлення',
     'action.correct_sulfur':'Корекція сірчаного живлення',
+    'action.liming':'Вапнування за підтвердженою потребою',
     'action.soil_sampling':'Уточнювальний відбір ґрунту',
     'action.adjust_rotation':'Коригування сівозміни',
     'action.evaluate_protection_efficacy':'Перевірка ефективності захисту',
@@ -654,7 +658,10 @@ window.Фактор03 = (() => {
     'action.residue_management':'Управління рослинними рештками',
     'action.calibrate_application_equipment':'Калібрування техніки внесення',
   };
-  const actionDisplayName = action => actionDisplayNames[action?.action_id] || apiText(action?.display_name) || apiText(action?.why) || action?.action_id || 'Інструмент не названий';
+  const actionDisplayName = action => {
+    const canonicalId=action?.action_id || action?.action;
+    return actionDisplayNames[canonicalId] || apiText(action?.display_name) || apiText(action?.why) || canonicalId || 'Інструмент не названий';
+  };
   const currentScreen03 = () => state.screen03.fieldId===state.field ? state.screen03 : {status:'idle'};
   const currentPayload = () => currentScreen03().payload || null;
   const sameCrop = (a,b) => String(a||'').toLocaleLowerCase('uk').replace(/[^\p{L}\p{N}]+/gu,'')===String(b||'').toLocaleLowerCase('uk').replace(/[^\p{L}\p{N}]+/gu,'');

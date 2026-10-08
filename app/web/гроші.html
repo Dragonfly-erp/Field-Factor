@@ -84,6 +84,10 @@ td.плюс { color:var(--зелень) } td.мінус { color:var(--триво
 .ціни-неактивна { color:var(--тихий) }
 .ціни-деталі { max-width:280px; font-size:11px; line-height:1.35; color:var(--тихий) }
 .ціни-деталі a { color:inherit }
+.ціни-історія { margin:0 0 10px; padding:9px 11px; border:1px solid var(--лінія); border-radius:var(--радіус); background:var(--картка2); font-size:12px; line-height:1.45 }
+.ціни-історія summary { cursor:pointer; font-weight:700 }
+.ціни-ревізія { margin-top:8px; padding-top:8px; border-top:1px solid var(--лінія) }
+.ціни-ревізія ul { margin:4px 0 0; padding-left:18px; color:var(--тихий) }
 .ціна-форма { margin-top:12px }
 </style>
 </head>
@@ -286,6 +290,29 @@ function намалювати_ціни_продукції() {
   місце.appendChild(тег('p', 'ціни-пояснення', 'Тут редагується лише canonical farm-scoped таблиця. «Ринковий орієнтир» не означає фактичний продаж господарства. Робоча подача — без ПДВ; припущення показані окремо.'));
   const стан = тег('div', 'ціни-стан', 'Господарство: ' + (дані.господарство || СТАН.господарство) + ' · ревізій: ' + (дані.ревізій ?? '—'));
   місце.appendChild(стан);
+  const історія = Array.isArray(дані.історія) ? дані.історія : [];
+  if (історія.length) {
+    const деталі = document.createElement('details'); деталі.className = 'ціни-історія';
+    const підсумок = document.createElement('summary'); підсумок.textContent = 'Історія ревізій (' + історія.length + ')'; деталі.appendChild(підсумок);
+    історія.slice().reverse().slice(0, 5).forEach(ревізія => {
+      const рядок = document.createElement('div'); рядок.className = 'ціни-ревізія';
+      рядок.appendChild(document.createTextNode('№' + (ревізія.revision ?? '—') + ' · ' + (ревізія.at || 'дата не вказана') + ' · ' + (ревізія.reason || 'причину не вказано')));
+      const зміни = Array.isArray(ревізія.price_changes) ? ревізія.price_changes : [];
+      if (зміни.length) {
+        const перелік = document.createElement('ul');
+        зміни.forEach(зміна => {
+          const пункт = document.createElement('li');
+          const стара = зміна.old && зміна.old.price_uah_t !== undefined ? ціна_текст(зміна.old.price_uah_t) + ' грн/т' : 'немає попереднього значення';
+          const нова = зміна.new && зміна.new.price_uah_t !== undefined ? ціна_текст(зміна.new.price_uah_t) + ' грн/т' : 'рядок прибрано';
+          пункт.textContent = (зміна.change || 'CHANGE') + ': ' + стара + ' → ' + нова;
+          перелік.appendChild(пункт);
+        });
+        рядок.appendChild(перелік);
+      }
+      деталі.appendChild(рядок);
+    });
+    місце.appendChild(деталі);
+  }
   const т = document.createElement('table');
   const ш = т.insertRow();
   ['Культура', 'Активна ціна', 'Клас / статус', 'Котирування', 'Без ПДВ', 'Базис і джерело', 'Ревізія'].forEach((н, і) => { const th=document.createElement('th'); th.textContent=н; if([1,3,4].includes(і))th.className='ч'; ш.appendChild(th); });
@@ -309,7 +336,7 @@ function намалювати_ціни_продукції() {
 function поле_ціни(форма, підпис, ключ, тип, значення, варіанти) {
   const мітка=тег('label', '', підпис); let п;
   if (варіанти) { п=document.createElement('select'); варіанти.forEach(([v,t])=>п.appendChild(new Option(t,v))); }
-  else { п=document.createElement('input'); п.type=тип||'text'; if(п.type==='number')p.step='any'; }
+  else { п=document.createElement('input'); п.type=тип||'text'; if(п.type==='number')п.step='any'; }
   if(значення!==undefined&&значення!==null)п.value=значення;
   мітка.appendChild(п); форма.appendChild(мітка); return п;
 }
@@ -323,7 +350,7 @@ function показати_форму_ціни(запис) {
     дата:поле_ціни(форма,'Дата котирування *','дата','date',запис?.quote_date),
     джерело:поле_ціни(форма,'Джерело *','джерело','text',запис?.source),
     базис:поле_ціни(форма,'Базис поставки *','базис','text',запис?.delivery_basis),
-    клас:поле_ціни(форма,'Клас','клас',null,запис?.price_class||'FARM_ACTUAL',[['FARM_ACTUAL','Ціна господарства'],['MARKET_REFERENCE','Ринковий орієнтир']]),
+    клас:поле_ціни(форма,'Клас','клас',null,запис?.price_class||'FARM_APPROVED_REFERENCE',[['FARM_APPROVED_REFERENCE','Погоджена ціна господарства'],['MARKET_REFERENCE','Ринковий орієнтир']]),
     пдв:поле_ціни(форма,'ПДВ у джерелі','пдв',null,запис?.source_vat_treatment||'SOURCE_DOES_NOT_STATE_VAT',[['SOURCE_STATES_VAT_EXCLUDED','Джерело: без ПДВ'],['SOURCE_STATES_VAT_INCLUDED','Джерело: з ПДВ'],['SOURCE_DOES_NOT_STATE_VAT','Джерело не вказує ПДВ']]),
     url:поле_ціни(форма,'URL джерела','url','url',запис?.source_url),
     нотатка:поле_ціни(форма,'Нотатка','нотатка','text',запис?.note),
@@ -342,7 +369,7 @@ async function записати_ціну_господарства(поля, ак
     await перечитати_ціни();
     localStorage.setItem('fieldfactor-price-revision',JSON.stringify({farm:СТАН.господарство,revision:р.ревізія,at:Date.now()}));
     $('#форма-місце').textContent=''; намалювати_підтаби(); намалювати_ціни_продукції();
-    const с=тег('div','смуга','Збережено у canonical farm-scoped таблиці. API скинув кеш лише цього господарства; Screen 03 при наступному запиті візьме нову ціну.'); куди.appendChild(с);
+    const с=тег('div','смуга','Збережено у canonical farm-scoped таблиці. API скинув кеш лише цього господарства; Screen 03 при наступному запиті візьме нову ціну.'); $('#форма-місце').appendChild(с);
   } catch(п) { куди.appendChild(тег('div','смуга тривога','Не збережено: '+(п.message||п))); }
 }
 
