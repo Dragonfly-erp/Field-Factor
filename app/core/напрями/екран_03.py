@@ -24,6 +24,8 @@ import statistics as st
 from app.core.напрями import (ЗЕРНО_ПОЛЯ, КЛЮЧІ, НЕ_ОЦІНЕНО, НЕЙТРАЛЬНО,
                               НЕВІДОМО, ОБМЕЖУЄ, ОЦІНЕНО, ОЦІНЕНО_ЧАСТКОВО,
                               СПРИЯТЛИВО, СХЕМА, ВЕРСІЯ, специфікація)
+from app.core.напрями import гроші as ГР
+from app.core.напрями import кількісно as КВ
 from app.core.напрями import оцінювачі as ОЦ
 
 # Поля знакового відхилення, які адаптер бере з артефакту еталона. Перелік
@@ -147,6 +149,17 @@ def сезон_поля(ціль, дані):
     рядок = дані.еталон(ціль) or {}
     оцінки = ОЦ.оцінити_ціль(ціль, дані)
     напрями = [о.як_словник() for о in оцінки]
+    знак = знакове_відхилення(рядок)
+    атриб = _атрибуція(дані.атрибуція_p2(ціль))
+    # ЦІНА ЦЬОГО ГОСПОДАРСТВА Й ЦІЄЇ КУЛЬТУРИ. Підміни іншою культурою не
+    # буває: ворота називають, чого саме бракує.
+    ворота = дані.ворота_ціни(ціль["crop"])
+    гроші = ГР.оцінити_недобір(знак, ворота, атриб)
+    # Сценарії отримують ПРОГНОЗНУ валову вартість окремо від історії.
+    for н in напрями:
+        н["conditional_scenarios"] = [
+            ГР.оцінити_сценарій(с, ворота)
+            for с in (н.get("conditional_scenarios") or ())]
     стани = {}
     напрямки_оцінки = {}
     for о in оцінки:
@@ -156,8 +169,10 @@ def сезон_поля(ціль, дані):
         "canonical_field_id": ціль["field"],
         "crop": ціль["crop"],
         "season": ціль["season"],
-        "signed_yield": знакове_відхилення(рядок),
-        "historical_attribution": _атрибуція(дані.атрибуція_p2(ціль)),
+        "signed_yield": знак,
+        "historical_attribution": атриб,
+        "historical_valuation": гроші,
+        "quantitative_coverage": _покриття_чисел(напрями),
         "directions": напрями,
         "direction_evaluation_states": dict(sorted(стани.items())),
         "direction_assessment_directions": dict(
@@ -170,6 +185,114 @@ def сезон_поля(ціль, дані):
 
 
 СТАНИ_З_ОЦІНКОЮ = (ОЦІНЕНО, ОЦІНЕНО_ЧАСТКОВО)
+
+
+def _сценарій(о):
+    """Сценарій майбутньої дії · це НЕ величина поля.
+
+    Він теж несе `status` і `evidence_level`, тому без цієї перевірки
+    потрапляв у лічильник величин і подвійно займав і покриття чисел, і
+    перелік сценаріїв.
+    """
+    return isinstance(о, dict) and ("action_id" in о
+                                    or "conditional_delta_y" in о)
+
+
+def _величини(об):
+    """Усі ВЕЛИЧИНИ напряму, на будь-якій глибині вкладення.
+
+    Сценарії сюда не входять: вони лежать у `conditional_scenarios` і
+    рахуються окремо, інакше одне й те саме займало б і покриття чисел, і
+    перелік сценаріїв.
+    """
+    якщо = []
+
+    def обійти(о, глибина=0):
+        if глибина > 4 or _сценарій(о):
+            return
+        if isinstance(о, dict):
+            if "status" in о and "evidence_level" in о:
+                якщо.append(о)
+                return
+            for значення in о.values():
+                обійти(значення, глибина + 1)
+        elif isinstance(о, list):
+            for е in о:
+                обійти(е, глибина + 1)
+
+    обійти(об or {})
+    return якщо
+
+
+def числове(значення):
+    """Чи це справді ЧИСЛО. Дата сівби й назва гібрида — не числа."""
+    return (isinstance(значення, (int, float))
+            and not isinstance(значення, bool))
+
+
+def _покриття_чисел(напрями):
+    """Що саме пораховано · ЧИСЛА окремо від записаних фактів.
+
+    ЦЕ НЕ ЛІЧИЛЬНИК ЗАПОВНЕНИХ КАРТОК. 1080 заповнених записів — не 1080
+    кількісно встановлених ефектів. І «пораховано» теж не одне: записана
+    дата сівби — це ФАКТ, а не порахована величина, і змішувати їх в
+    одному числі покриття означало б завищити кількісне покриття.
+
+        numeric_computed          справжнє число (включно з нулем)
+        recorded_facts            текст або дата з протоколу/журналу
+        legitimate_zeros          пораховано рівно нуль
+        transferred_diagnostics   перенесена модель · рівень B
+        conditional_scenarios     умовні сценарії майбутньої дії
+        strict_attributions       сувора історична бронь · рівень C
+        blocked                   числа немає, перешкода названа
+    """
+    статуси, перешкоди, рівні = {}, {}, {}
+    сценаріїв = оцінених_сценаріїв = 0
+    суворих = діагностичних = 0
+    числових = фактів = нулів = перенесених = 0
+    for н in напрями:
+        for в in _величини(н.get("quantities")):
+            статуси[в["status"]] = статуси.get(в["status"], 0) + 1
+            рівні[в["evidence_level"]] = рівні.get(в["evidence_level"], 0) + 1
+            if в.get("obstruction"):
+                перешкоди[в["obstruction"]] = перешкоди.get(
+                    в["obstruction"], 0) + 1
+            if в["status"] == КВ.ЗАБЛОКОВАНО:
+                continue
+            if числове(в.get("value")):
+                числових += 1
+                if в["status"] == КВ.ПОРАХОВАНО_НУЛЬ:
+                    нулів += 1
+                if в["status"] == КВ.ПЕРЕНЕСЕНА_МОДЕЛЬ:
+                    перенесених += 1
+            elif в.get("value") is not None:
+                фактів += 1
+        for с in (н.get("conditional_scenarios") or ()):
+            сценаріїв += 1
+            if с.get("preplanning_gross_uah_per_ha"):
+                оцінених_сценаріїв += 1
+        суворих += len(н.get("strict_historical_attributions") or ())
+        for е in (н.get("effect_estimates") or ()):
+            if е.get("result_status") == КВ.ЛИШЕ_ДІАГНОСТИКА:
+                діагностичних += 1
+    усього = sum(статуси.values())
+    return {
+        "quantities_examined": усього,
+        "numeric_values_computed": числових,
+        "legitimate_zeros": нулів,
+        "recorded_text_or_date_facts": фактів,
+        "transferred_model_values": перенесених,
+        "quantities_blocked": статуси.get(КВ.ЗАБЛОКОВАНО, 0),
+        "by_status": dict(sorted(статуси.items())),
+        "by_evidence_level": dict(sorted(рівні.items())),
+        "obstructions": dict(sorted(перешкоди.items())),
+        "conditional_scenarios": сценаріїв,
+        "conditional_scenarios_valued": оцінених_сценаріїв,
+        "strict_attributions": суворих,
+        "diagnostic_effects": діагностичних,
+        "populated_entries_are_not_quantified_causal_effects": True,
+        "recorded_facts_are_not_counted_as_numeric_coverage": True,
+    }
 
 
 def покриття_поля(поле, дані):
@@ -287,7 +410,73 @@ def поле(ід, дані):
         "contract": специфікація(),
         "evaluator_inputs": ОЦ.специфікація_оцінювачів(),
         "data_snapshot_id": дані.знімок,
-        "money_present": False,
+        "farm": дані.farm,
+        "quantitative_coverage": _звести_покриття(сезони),
+        "historical_valuation_summary": _звести_гроші(сезони),
+        "price_authority": дані.ціни_провенанс,
+        "quantities_contract": КВ.специфікація(),
+        "valuation_contract": ГР.специфікація(),
+        "money_present": True,
+        "money_is_gross_shortfall_value_not_net_profit": True,
+        # ПЕРЕТИН ДІЙ. Сценарії різних напрямів НЕ складаються: вапнування
+        # підіймає pH і цим міняє доступність фосфору, тому їхні ΔY
+        # перетинаються. Поділу перетину тут немає, і сума була б
+        # подвійним обліком.
+        "scenarios_must_not_be_summed": True,
+        "why_scenarios_must_not_be_summed": (
+            "actions interact: liming changes phosphorus availability, so "
+            "their conditional gains overlap and no overlap split exists"),
+        "nine_direction_effects_sum_to_the_signed_gap": False,
+    }
+
+
+def _звести_покриття(сезони):
+    """Покриття числами по полю: чисельник і знаменник, не відсоток."""
+    разом = {"quantities_examined": 0, "numeric_values_computed": 0,
+             "legitimate_zeros": 0, "recorded_text_or_date_facts": 0,
+             "transferred_model_values": 0,
+             "quantities_blocked": 0, "conditional_scenarios": 0,
+             "conditional_scenarios_valued": 0, "strict_attributions": 0,
+             "diagnostic_effects": 0}
+    статуси, перешкоди = {}, {}
+    for с in сезони:
+        п = с.get("quantitative_coverage") or {}
+        for к in разом:
+            разом[к] += п.get(к, 0)
+        for к, в in (п.get("by_status") or {}).items():
+            статуси[к] = статуси.get(к, 0) + в
+        for к, в in (п.get("obstructions") or {}).items():
+            перешкоди[к] = перешкоди.get(к, 0) + в
+    разом["by_status"] = dict(sorted(статуси.items()))
+    разом["obstructions"] = dict(sorted(перешкоди.items()))
+    разом["field_seasons"] = len(сезони)
+    return разом
+
+
+def _звести_гроші(сезони):
+    """Історична оцінка по полю · тонни й гривні окремо, роки не складаються."""
+    стани = {}
+    оцінених = 0
+    валова = 0.0
+    недобір = 0.0
+    for с in сезони:
+        г = с.get("historical_valuation") or {}
+        стани[г.get("state")] = стани.get(г.get("state"), 0) + 1
+        якщо = г.get("gross_shortfall_value_uah_per_ha")
+        if якщо is not None:
+            оцінених += 1
+            валова += float(якщо)
+        if г.get("eligible_physical_shortfall_t_ha"):
+            недобір += float(г["eligible_physical_shortfall_t_ha"])
+    return {
+        "field_seasons": len(сезони),
+        "by_state": dict(sorted((str(к), в) for к, в in стани.items())),
+        "field_seasons_valued": оцінених,
+        "eligible_physical_shortfall_sum_t_ha": round(недобір, 6),
+        "gross_shortfall_value_sum_uah_per_ha": (round(валова, 2)
+                                                 if оцінених else None),
+        "sum_is_over_field_seasons_not_one_season": True,
+        "t_ha_is_not_summed_across_years_as_one_season": True,
     }
 
 

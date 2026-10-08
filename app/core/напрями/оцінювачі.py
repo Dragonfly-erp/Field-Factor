@@ -21,6 +21,7 @@ import statistics as st
 from app.core import canonical_registry as КР
 from app.core import evidence_runtime as E
 from app.core import відгук_ґрунту as ВГ
+from app.core.напрями import кількісно as КВ
 from app.core.напрями import (АВТОРИТЕТ_ПОПЕРЕДНІЙ, БЕЗ_АГРОВІКНА, БЕЗ_ВХОДУ,
                               БЕЗ_ЖУРНАЛУ, БЕЗ_ЗОНАЛЬНОГО_ВІДГУКУ,
                               БЕЗ_МОДЕЛІ, ДІЯ_ЛИШЕ_РЕЄСТР, ДІЯ_ЧИННА,
@@ -47,7 +48,8 @@ class Оцінка:
                  "strict", "missing_inputs", "missing_reasons", "actions",
                  "response", "applicability", "risk", "origin", "strength",
                  "transferability", "temporal", "source_version",
-                 "method_version", "notes", "components")
+                 "method_version", "notes", "components",
+                 "quantities", "scenarios")
 
     def __init__(self, key, field, crop=None, season=None,
                  scope=ЗЕРНО_СЕЗОНУ, **поля):
@@ -83,6 +85,11 @@ class Оцінка:
         # Складові оцінки: що саме ВСТАНОВЛЕНО окремо від того, чи практика
         # оптимальна. Сприятливий стан сходів — не доказ оптимальної сівби.
         self.components = {}
+        # Кількісний шар: факти, показники й діагностика з одиницями та
+        # статусом кожного числа.
+        self.quantities = {}
+        # Умовні сценарії майбутньої дії. Історичної втрати тут немає.
+        self.scenarios = []
         for імʼя, значення in поля.items():
             setattr(self, імʼя, значення)
 
@@ -108,6 +115,8 @@ class Оцінка:
             "applicable_mechanisms": list(self.mechanisms),
             "canonical_claim_references": list(self.claims),
             "component_assessments": dict(self.components),
+            "quantities": dict(self.quantities),
+            "conditional_scenarios": list(self.scenarios),
             "effect_estimates": [стан_числа(е) for е in self.effects],
             "numeric_effect_state": зведений_стан_числа(self.effects),
             "has_a_computed_numeric_effect": any(
@@ -391,6 +400,7 @@ def гібрид(ц, дані):
                                "catalogue",
     }
 
+    о.quantities = КВ.гібрид_кількісно(ц["crop"], історія, ц["season"], гібр)
     о.mechanisms.append("signal.crop_field_mismatch")
     о.actions.append(_дія("action.place_crop", "ADAPT",
                           "crop placement is reviewable from the recorded "
@@ -558,6 +568,7 @@ def сівба(ц, дані):
                                 "agronomic window for this crop"),
     }
 
+    о.quantities = КВ.сівба_кількісно(дата, джерело_дати, норма, фактична)
     о.missing_reasons.append({
         "reason": БЕЗ_МОДЕЛІ,
         "what_is_missing": "no published function mapping sowing date or "
@@ -713,6 +724,52 @@ def живлення(ц, дані):
         о.temporal = (E.TemporalState.CURRENT_BY_RULE if історичний
                       else E.TemporalState.DATE_UNKNOWN)
 
+    # КІЛЬКІСНИЙ ШАР · чинна крива відгуку ґрунту.
+    #
+    # Крива перенесена з чужих дослідів і її статус у файлі оголошений
+    # попереднім. Тому вона дає ДІАГНОСТИКУ (скільки врожаю коштує цей
+    # рівень) і УМОВНИЙ СЦЕНАРІЙ (що дала б корекція до критичного
+    # рівня) — і НЕ дає суворої історичної причини й грошей леджера.
+    урожай_ц = (дані.еталон(ц) or {}).get("actual_t_ha")
+    урожай_ц = None if урожай_ц is None else float(урожай_ц) * 10.0
+    о.quantities = КВ.живлення_кількісно(
+        ознаки, дані.хімія_плюс(ц["field"]) or {}, ц["crop"], урожай_ц,
+        елементи=("P", "K", "Mg", "S"), сезон=ц["season"])
+    о.scenarios = list(о.quantities.get("scenarios") or ())
+
+    # ДРУГИЙ ЩАБЕЛЬ ДРАБИНИ. Канонічні оцінки P1 — найкращий доказ стану
+    # елемента, але на новому господарстві їх може ще не бути. Крива
+    # відгуку ґрунту при цьому вже рахує: вона дивиться на ВИМІРЯНИЙ
+    # рівень проти критичного й не потребує P1. Тому брак P1 не робить
+    # напрям «не оціненим» — він лише знижує рівень доказу.
+    з_кривої = 0
+    if (обмежень + сприятливих) == 0:
+        for рядок in (о.quantities.get("indicators") or ()):
+            ry = рядок.get("relative_yield")
+            if ry is None:
+                continue
+            з_кривої += 1
+            запис = {"element": рядок.get("indicator"),
+                     "measured": рядок.get("measured"),
+                     "unit": рядок.get("measured_unit"),
+                     "critical_level": рядок.get("critical_level"),
+                     "relative_yield": ry,
+                     "state_source": "soil response authority curve",
+                     "state_source_is_P1": False}
+            if float(ry) < 1.0:
+                обмежень += 1
+                о.negative.append(dict(запис, what=(
+                    "measured level below the authority critical level")))
+            else:
+                сприятливих += 1
+                о.positive.append(dict(запис, what=(
+                    "measured level at or above the authority critical "
+                    "level"), why_it_matters=(
+                    "a measured sufficient nutrient state")))
+        if з_кривої:
+            о.notes.append("no P1 nutrient assessment for this target: the "
+                           "state comes from the response authority curve on "
+                           "the measured level, at a lower evidence level")
     о.state = (ОЦІНЕНО if (обмежень + сприятливих) >= 4
                else ОЦІНЕНО_ЧАСТКОВО if (обмежень + сприятливих)
                else НЕ_ОЦІНЕНО)
@@ -763,6 +820,22 @@ def живлення(ц, дані):
     }
     if not журнал:
         о.missing_inputs.append("fertiliser_operation_record")
+    if о.quantities.get("diagnostic_total_c_ha") is not None:
+        о.effects.append({
+            "cause_id": "state.soil_nutrient_supply",
+            "diagnostic_loss_t_ha": round(
+                о.quantities["diagnostic_total_c_ha"] / 10.0, 4),
+            "unit": "t/ha",
+            "result_status": КВ.ЛИШЕ_ДІАГНОСТИКА,
+            "evidence_level": КВ.РІВЕНЬ_ДІАГНОЗ,
+            "authority": КВ.АВТОРИТЕТ_ҒРУНТУ,
+            "authority_status": КВ.СТАТУС_АВТОРИТЕТУ,
+            "is_strictly_attributed": False,
+            "is_money_eligible": False,
+            "sums_to_the_yield_gap": False,
+            "why_not_strictly_attributed":
+                "the response authority is PROVISIONAL and transferred",
+        })
     о.actions.append(_дія("action.soil_sampling", "OBSERVE",
                           "a protocol dated before the season is what would "
                           "turn these levels into historical evidence"))
@@ -790,6 +863,8 @@ def ротація(ц, дані):
     попередники = [п for п in (сезон.get("predecessors") or ())]
     п1 = дані.оцінки_p1(ц)
     о.mechanisms.append("cause.rotation_biological_pressure")
+    о.quantities = КВ.ротація_кількісно(
+        ц["crop"], попередники, дані.сезони_поля(ц["field"]), ц["season"])
     о.observations.append({
         "what": "crop sequence of this field",
         "crop": ц["crop"], "predecessors_most_recent_first": попередники,
@@ -837,14 +912,32 @@ def ротація(ц, дані):
                                "a violation with no canonical exposure, so "
                                "no historical effect can attach"})
 
+    # ДРУГИЙ ЩАБЕЛЬ ДРАБИНИ. Без присуду P1 лишаються ФАКТИ послідовності:
+    # інтервал повернення, скільки років поспіль, частка культури в записі.
+    # Вони пораховані, тому «не оцінено» тут було б неправдою.
+    факти_є = any((о.quantities.get(к) or {}).get("value") is not None
+                  for к in ("return_interval_years",
+                            "consecutive_years_of_this_crop",
+                            "share_of_the_recorded_rotation"))
     if not стани:
-        о.state = НЕ_ОЦІНЕНО
+        о.state = ОЦІНЕНО_ЧАСТКОВО if факти_є else НЕ_ОЦІНЕНО
         о.direction = НЕВІДОМО
-        о.missing_inputs.append("crop_sequence_history")
+        о.missing_inputs.append("p1_rotation_rule_assessment")
         о.missing_reasons.append({
             "reason": БЕЗ_ВХОДУ,
-            "what_is_missing": "no predecessor record for this field-season",
-            "consequence": "rotation cannot be assessed"})
+            "what_is_missing": "no P1 rotation rule assessment for this "
+                               "field-season",
+            "consequence": ("the sequence facts are computed; the rule "
+                            "verdict is not" if факти_є
+                            else "rotation cannot be assessed at all")})
+        if факти_є:
+            о.neutral.append({
+                "what": "crop sequence facts of this field",
+                "return_interval_years": (о.quantities.get(
+                    "return_interval_years") or {}).get("value"),
+                "consecutive_years": (о.quantities.get(
+                    "consecutive_years_of_this_crop") or {}).get("value"),
+                "rule_verdict": "NOT_ESTABLISHED"})
         return о
     if all(с == "NOT_TESTABLE_REQUIRED_INPUT_MISSING" for с in стани):
         о.state = НЕ_ОЦІНЕНО
@@ -997,6 +1090,7 @@ def захист(ц, дані):
             "independent_per_season_evidence": False,
             "origin_type": E.OriginType.DERIVED_CALCULATION})
 
+    о.quantities = КВ.захист_кількісно(події, діючі, moa_рядки)
     оцінка = (дані.оцінки_p1(ц).get("Т6") or {})
     if оцінка:
         о.claims.append({"legacy_code": "Т6",
@@ -1218,6 +1312,16 @@ def обробіток(ц, дані):
         "action.adjust_tillage_system",
         "MAINTAIN" if о.direction == СПРИЯТЛИВО else "ADAPT",
         "the tillage system is chosen every season"))
+    о.quantities = КВ.обробіток_кількісно(
+        дані.історія_обробітку(ц["field"], ц["season"]), ц["season"])
+    о.quantities["measured_compaction"] = КВ.заблоковано(
+        "g/cm3", КВ.НЕМА_ВИМІРУ,
+        "no bulk density or penetrometer measurement for this field: a "
+        "practice record is not a measured structural state")
+    о.quantities["tillage_response_delta_y"] = КВ.заблоковано(
+        "t/ha", КВ.НЕМА_ВІДГУКУ_ДІЇ,
+        "no sourced response function tying a tillage change to a yield "
+        "fraction on this soil and climate", рівень=КВ.РІВЕНЬ_ДІАГНОЗ)
     о.actions.append(_дія("action.assess_soil_structure", "OBSERVE",
                           "a structure assessment is what would turn the "
                           "practice record into a physical state"))
@@ -1403,6 +1507,36 @@ def вапнування(ц, дані):
                        "working band")
     else:
         о.response = ВІДПОВІДЬ_НЕМАЄ
+    # Числа вапнування — з ЧИННОЇ моделі плюс кислотна крива авторитету.
+    кислотність = КВ.живлення_кількісно(
+        ознаки, додаткові, ц["crop"],
+        None if (дані.еталон(ц) or {}).get("actual_t_ha") is None
+        else float((дані.еталон(ц))["actual_t_ha"]) * 10.0,
+        елементи=("pH",), сезон=ц["season"])
+    рядок_pH = (кислотність.get("indicators") or [None])[0]
+    урожай_вапна = (дані.еталон(ц) or {}).get("actual_t_ha")
+    урожай_вапна = (None if урожай_вапна is None
+                    else float(урожай_вапна) * 10.0)
+    о.quantities = КВ.вапнування_кількісно(застосовність, рядок_pH, ц["crop"],
+                                           урожай_вапна, ц["season"])
+    о.quantities["acidity_response"] = рядок_pH
+    сцен = о.quantities.get("scenario")
+    if сцен:
+        о.scenarios.append(сцен)
+    if рядок_pH and рядок_pH.get("diagnostic_loss_c_ha"):
+        о.effects.append({
+            "cause_id": "cause.soil_acidity_constraint",
+            "diagnostic_loss_t_ha": round(
+                рядок_pH["diagnostic_loss_c_ha"] / 10.0, 4),
+            "unit": "t/ha",
+            "result_status": КВ.ЛИШЕ_ДІАГНОСТИКА,
+            "evidence_level": КВ.РІВЕНЬ_ДІАГНОЗ,
+            "authority": КВ.АВТОРИТЕТ_ҒРУНТУ,
+            "authority_status": КВ.СТАТУС_АВТОРИТЕТУ,
+            "is_strictly_attributed": False,
+            "is_money_eligible": False,
+            "sums_to_the_yield_gap": False,
+        })
     о.actions.append(_дія("action.soil_sampling", "OBSERVE",
                           "exchangeable acidity with the sampling date is "
                           "what the authority actually calibrates on"))
@@ -1558,6 +1692,36 @@ def вода(ц, дані):
     # Тому відповідь лишається КАНДИДАТОМ, а число — історичним.
     о.response = (ВІДПОВІДЬ_КАНДИДАТ if (тиск or 0) > 0
                   else ВІДПОВІДЬ_ЗБЕРЕГТИ)
+    о.quantities = {
+        "raw_modelled_water_pressure": КВ.величина(
+            тиск, "t/ha", рівень=КВ.РІВЕНЬ_ДІАГНОЗ,
+            метод=о.method_version, джерело=о.source_version,
+            статус=КВ.ЛИШЕ_ДІАГНОСТИКА if тиск else None,
+            чому=None if тиск is not None else "no modelled pressure for "
+                                              "this field-season"),
+        "diagnostic_contribution_to_yield_gap": КВ.величина(
+            внесок, "t/ha", рівень=КВ.РІВЕНЬ_ДІАГНОЗ,
+            статус=КВ.ЛИШЕ_ДІАГНОСТИКА if внесок else None),
+        "strict_attributed_loss": КВ.величина(
+            бронь, "t/ha", рівень=КВ.РІВЕНЬ_СУВОРО,
+            метод=(первинний.get("provenance") or {}).get("water_method_id"),
+            статус=None if бронь else КВ.ЗАБЛОКОВАНО,
+            перешкода=None if бронь else КВ.РИЗИК_ПОДВІЙНОГО,
+            чому=None if бронь else (
+                первинний.get("money_exclusion_reason")
+                or первинний.get("attribution_reason"))),
+        "critical_phase_eta_etc": КВ.величина(
+            показники.get("indicator.crop_water_supply_ratio"), "ratio"),
+        "whole_season_eta_etc": КВ.величина(
+            показники.get("whole_season_eta_etc"), "ratio"),
+        "critical_phase_days": КВ.величина(
+            показники.get("critical_phase_days"), "days"),
+        "irrigation_response_delta_y": КВ.заблоковано(
+            "t/ha", КВ.НЕМА_ВІДГУКУ_ДІЇ,
+            "this field is rainfed: the deficit itself is not a controllable "
+            "action, and no sourced response function exists for moisture "
+            "retention on this soil and climate", рівень=КВ.РІВЕНЬ_ДІАГНОЗ),
+    }
     о.components = {
         "historical_water_loss_booked_t_ha": бронь,
         "historical_attribution_implies_a_future_gain": False,
@@ -1756,6 +1920,8 @@ def точність(ц, дані):
         "why_not_established": "no measured zonal yield and no management "
                                "contrast on this field",
     }
+    о.quantities = КВ.точність_кількісно(
+        зони, конфлікти, геометрія.get("площа_га"), розкид)
     о.applicability = ("the spread is measured on soil, not on yield; the "
                        "field conclusion is not transferred to every zone")
     о.risk = ("differentiating without a measured zonal response may move "
