@@ -151,6 +151,15 @@
   ],
   "register_only_action_is_an_executable_recommendation": false,
   "live_api_returns_the_real_canonical_field_id": true,
+  "tracked_example_is_minimised_to_one_season": true,
+  "tracked_example_privacy": {
+    "purpose": "one real field payload so the frontend can implement against the exact response shape",
+    "field_identity": "masked registry position; the real canonical field code, village and brigade are removed",
+    "contains": "for ONE field and ONE season: actual and reference yield in t/ha, the nine direction payloads with their evidence, and soil and management values of that field-season",
+    "minimised": "only one of this field's seasons is kept; the live API returns every season",
+    "why_these_values_remain": "the response shape cannot be demonstrated without real values in it, and the project rule that governs tracked files is the field code, which is masked here",
+    "guard": "перевірки/дані_в_git.py --файл must pass on this file"
+  },
   "masking_applies_only_to_tracked_validation_artifacts": true,
   "caching": "the nine-direction cohort is evaluated once per process per snapshot and held in memory; a repeated request for the same field is served from that cache",
   "frontend_must_not_recompute_methodology": true,

@@ -130,6 +130,52 @@ def замаскувати_глибоко(значення, мапа, farm_id=No
     return обійти(значення)
 
 
+# ЗАЯВИ ПРО ПРИВАТНІСТЬ · ОПИСУЮТЬ ТЕ, ЩО СПРАВДІ ЛЕЖИТЬ У ФАЙЛІ.
+#
+# Попередня заява казала «без сирих урожаїв», а приклад ніс фактичні
+# врожаї поля по сезонах. Невірна заява про приватність гірша за її
+# відсутність: читач перестає перевіряти.
+ПРИВАТНІСТЬ_ЗВЕДЕННЯ = {
+    "contains": "aggregate counts and distributions over the cohort, the API "
+                "contract, and the count of fields — no per-field values",
+    "does_not_contain": "field codes, field names, coordinates, per-field "
+                        "yields, village or brigade names, private paths",
+    "field_identity": "absent: this file carries no field-level rows at all",
+}
+ПРИВАТНІСТЬ_ПРИКЛАДУ = {
+    "purpose": "one real field payload so the frontend can implement against "
+               "the exact response shape",
+    "field_identity": "masked registry position; the real canonical field "
+                      "code, village and brigade are removed",
+    "contains": "for ONE field and ONE season: actual and reference yield in "
+                "t/ha, the nine direction payloads with their evidence, and "
+                "soil and management values of that field-season",
+    "minimised": "only one of this field's seasons is kept; the live API "
+                 "returns every season",
+    "why_these_values_remain": "the response shape cannot be demonstrated "
+                               "without real values in it, and the project "
+                               "rule that governs tracked files is the field "
+                               "code, which is masked here",
+    "guard": "перевірки/дані_в_git.py --файл must pass on this file",
+}
+
+
+def звузити_приклад(payload, сезонів=1):
+    """Мінімізація: форма повна, а полезначень у git їде якнайменше.
+
+    Фронтендові потрібна ТОЧНА форма відповіді, а не вся історія поля. Тому
+    в tracked-прикладі лишається один сезон: девʼять напрямів, знакове
+    відхилення й атрибуція в ньому ті самі, що віддає живий API.
+    """
+    вихід = dict(payload)
+    усі = list(вихід.get("seasons") or ())
+    вихід["seasons"] = усі[:сезонів]
+    вихід["seasons_in_this_artifact"] = len(вихід["seasons"])
+    вихід["seasons_available_from_the_api"] = len(усі)
+    вихід["artifact_is_minimised"] = len(вихід["seasons"]) < len(усі)
+    return вихід
+
+
 def позначити_маскованим(payload):
     """Артефакт каже сам, що в ньому маска, а не справжня тожсамість.
 
@@ -272,11 +318,7 @@ def прогнати(args):
         "data_snapshot_id": дані.знімок,
         "p1_targets": len(записи_p1),
         "p2_targets": len(розклади_p2),
-        "privacy": {
-            "contains": "aggregate counts, distributions, contract and masked "
-                        "registry positions",
-            "does_not_contain": "field codes, coordinates, raw yields or "
-                                "private paths"},
+        "privacy": ПРИВАТНІСТЬ_ЗВЕДЕННЯ,
     })
     return дані, мапа, поля, зв
 
@@ -491,6 +533,8 @@ def контракт():
         "action_lifecycle_states": ["ACTIVE", "REGISTER_ONLY"],
         "register_only_action_is_an_executable_recommendation": False,
         "live_api_returns_the_real_canonical_field_id": True,
+        "tracked_example_is_minimised_to_one_season": True,
+        "tracked_example_privacy": ПРИВАТНІСТЬ_ПРИКЛАДУ,
         "masking_applies_only_to_tracked_validation_artifacts": True,
         "caching": "the nine-direction cohort is evaluated once per process "
                    "per snapshot and held in memory; a repeated request for "
@@ -539,8 +583,9 @@ def main(argv=None):
                         if п["signed_yield_states"].get(
                             Е3.ВІДХИЛЕННЯ_МІНУС)), поля[0] if поля else None)
         if приклад:
-            безпечний = позначити_маскованим(
-                замаскувати_глибоко(приклад, мапа, args.farm_id))
+            безпечний = позначити_маскованим(замаскувати_глибоко(
+                звузити_приклад(приклад), мапа, args.farm_id))
+            безпечний["privacy"] = dict(ПРИВАТНІСТЬ_ПРИКЛАДУ)
             залишки = [к for к in мапа if к in json.dumps(безпечний,
                                                           ensure_ascii=False)]
             if залишки:
