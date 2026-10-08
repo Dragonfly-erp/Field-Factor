@@ -61,9 +61,9 @@
 
 ### Контрольні числа, повідомлені Work і узгоджені зі збереженими артефактами
 
-- Field 413 / wheat 2026: actual `3.88 t/ha`, reference `5.43 t/ha`, signed deviation `−1.55 t/ha`, strict water attribution `0.261326 t/ha`, UNATTRIBUTED `1.288674 t/ha`; валова вартість shortfall `11 625 UAH/ha` за пшениці `7 500 UAH/t`. **Це вартість фізичного недобору, не чистий втрачений прибуток.**
+- Приватний контрольний кейс A (пшениця, 2026; ідентифікатор лише в локальному acceptance receipt): actual `3.88 t/ha`, reference `5.43 t/ha`, signed deviation `−1.55 t/ha`, strict water attribution `0.261326 t/ha`, UNATTRIBUTED `1.288674 t/ha`; валова вартість shortfall `11 625 UAH/ha` за пшениці `7 500 UAH/t`. **Це вартість фізичного недобору, не чистий втрачений прибуток.**
 - Price edit 7 500→7 501 дав 11 625→11 626.55 UAH/ha без зміни фізичних величин; активну ціну повернули 7 500. Історичні тестові ревізії у приватній базі залишаються.
-- 1301/2026 negative −0.34; 1304/2025 positive +0.09 (не втрата); 1404/2026 water computed zero; 1202 поза deep cohort, базове досьє доступне.
+- Приватні контрольні кейси B–E: мінус −0.34, плюс +0.09 (не втрата), water computed zero і поле поза deep cohort з базовим досьє. Жодних реальних номерів полів у Git.
 
 ### Машинна кількісна звірка (не localhost-execution)
 
@@ -112,7 +112,7 @@ Accepted private data snapshot: **`ca74ed81`** (reference artifact `еталон
 1. На Windows перевірити `C:\WORK D\FieldFactor`, поточну гілку, `git status`, SHA remote main. Перед будь-яким оновленням зберегти/описати untracked і modified файли; **НІ `reset --hard`, НІ `git clean`, НІ force-pull**.
 2. Забезпечити реальну зовнішню копію приватної теки `робота`, оригіналів XLSX, `ціни.json`, ревізій і локальних scripts/params; перевірити існування копії та контрольні суми ключових файлів. Не додавати raw data в GitHub. Якщо копія неможлива — STOP і сказати конкретно чому.
 3. Безпечно оновити checked-out `main` до поточного GitHub SHA (звірити його безпосередньо; стан цього handoff може бути історичним), `git pull --ff-only` лише на чистому/узгодженому дереві. Запустити **штатний `ЗАПУСК.bat`**, а не старий Work override, перевірити фактичний порт і `C:\WORK D\FieldFactor\робота`.
-4. Повторити реальні HTTP/API smoke: `/api/звіти`, `/api/екран-03-поле`, `/api/ціни-господарства`, `/api/гроші`, cross-farm synthetic data isolation, field 413/1301/1304/1404/1202, 22/120/9, price authority, snapshot identity.
+4. Повторити реальні HTTP/API smoke: `/api/звіти`, `/api/екран-03-поле`, `/api/ціни-господарства`, `/api/гроші`, cross-farm synthetic data isolation, приватні контрольні кейси A–E, 22/120/9, price authority, snapshot identity.
 5. Прогнати relevant Python P1/P2/Y4/price/soil/privacy suite, frontend syntax and behavior guards, включно з `tests/check_screen03_field_list_toggle.js`; порівняти числа з контрольним receipt. Не змінювати ціну на реальних даних без вимоги.
 6. Повернути точний локальний HEAD, status PASS/FAIL/NOT_TESTED, результат backup, BAT startup, APIs, точні відхилення й блокери. **Ніяких нових методних PR**.
 
