@@ -1,0 +1,776 @@
+# -*- coding: utf-8 -*-
+"""Прогін девʼяти напрямів екрана 03 на справжніх полях господарства.
+
+ЩО РОБИТЬ ЦЕЙ ПРОГІН.
+
+    1. читає ПРИВАТНІ дані господарства, злитий артефакт еталона, журнал
+       операцій, зональний протокол і реєстр полів;
+    2. проганяє канонічний причинний рушій P1 і атрибуцію P2 — ті самі, без
+       жодної зміни;
+    3. оцінює девʼять напрямів на кожній завершеній цілі;
+    4. збирає payload екрана 03 на кожне поле;
+    5. пише приватний пакет і tracked-агрегати без ідентичностей.
+
+ЧОГО ВІН НЕ РОБИТЬ. Не рахує еталона, не рахує причинності, не рахує води,
+не рахує грошей і не чіпає фронтенду.
+"""
+import argparse
+import importlib.util
+import json
+import os
+import pathlib
+import subprocess
+import sys
+
+КОРІНЬ_ПАКЕТА = pathlib.Path(__file__).resolve().parents[1]
+if str(КОРІНЬ_ПАКЕТА) not in sys.path:
+    sys.path.insert(0, str(КОРІНЬ_ПАКЕТА))
+
+from app.core import водний_баланс as ВБ  # noqa: E402
+from app.core.еталон import джерела as ДЖ  # noqa: E402
+from app.core.еталон import рушій as Р  # noqa: E402
+from app.core.напрями import КЛЮЧІ, НЕ_ОЦІНЕНО  # noqa: E402
+from app.core.напрями import дані as НД  # noqa: E402
+from app.core.напрями import екран_03 as Е3  # noqa: E402
+from app.core.напрями import оцінювачі as ОЦ  # noqa: E402
+from app.core.напрями import специфікація  # noqa: E402
+from app.core.причинність import атрибуція as А  # noqa: E402
+from app.core.причинність import вихід as ПВ  # noqa: E402
+from app.core.причинність import входи as ПВх  # noqa: E402
+from app.core.причинність import оцінка as О  # noqa: E402
+
+СХЕМА = "fieldfactor.screen03-nine-directions-run/v1.0"
+АРТЕФАКТ_ЕТАЛОНА = "еталон_03a.json"
+ПРОФІЛІ_КОМПАРАТОРА = "comparator_profiles.json"
+ІМʼЯ_ЗВЕДЕННЯ = "SCREEN03_DIRECTIONS_SUMMARY.json"
+ІМʼЯ_КОНТРАКТУ = "SCREEN03_API_CONTRACT.json"
+ІМʼЯ_ПРИКЛАДУ = "SCREEN03_API_EXAMPLE.json"
+ІМʼЯ_МАТРИЦІ = "SCREEN03_COVERAGE_MATRIX.json"
+
+
+def _y0():
+    шлях = pathlib.Path(__file__).with_name("y0_factual_data_truth.py")
+    spec = importlib.util.spec_from_file_location("ff_y0_for_directions", шлях)
+    модуль = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(модуль)
+    return модуль
+
+
+def _p2():
+    """Прогін P2 як модуль: ті самі функції, що в його власній сторожі."""
+    шлях = pathlib.Path(__file__).with_name("атрибуція_p2.py")
+    spec = importlib.util.spec_from_file_location("ff_p2_for_directions", шлях)
+    модуль = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(модуль)
+    return модуль
+
+
+def git_sha():
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], check=True,
+                              capture_output=True, text=True,
+                              cwd=str(КОРІНЬ_ПАКЕТА)).stdout.strip()
+    except (subprocess.CalledProcessError, OSError):
+        return None
+
+
+# ГЕОГРАФІЯ ГОСПОДАРСТВА · ТІЛЬКИ НА ШЛЯХУ ТОЖСАМОСТІ.
+#
+# Назва села й бригади їдуть у git тільки прибраними. Але ховати їх за
+# ІМЕНЕМ ключа всюди — помилка: `unit` у решті payload означає ОДИНИЦЮ
+# ВИМІРУ, і таке маскування перетворювало `"unit": "t/ha"` водного ефекту
+# на текст про підрозділ. Тому шлях указується точно.
+ГЕОГРАФІЯ_ШЛЯХИ = {
+    ("field_identity", "block"): "масив (прибрано з tracked-артефакту)",
+    ("field_identity", "unit"): "підрозділ (прибрано з tracked-артефакту)",
+}
+# Одиниці виміру й інші наукові позначення НЕ маскуються ніде й нічим.
+НАУКОВІ_КЛЮЧІ = frozenset({"unit", "units", "unit_of_measure"})
+
+
+def замаскувати_глибоко(значення, мапа, farm_id=None,
+                        географія=ГЕОГРАФІЯ_ШЛЯХИ):
+    """Рекурсивно замінює справжні коди полів масками у ВСЬОМУ, що їде в git.
+
+    НАВІЩО. Маска стоїть у `canonical_field_id`, але справжній код живе ще й
+    усередині канонічних ідентифікаторів: `effect_claim_id` і
+    `reference_profile_id` склеєні з коду поля. Для живого localhost це
+    правильно — господарство дивиться на власні дані. Для tracked-артефакту
+    це вивіз приватних даних, тому підміна кодів робиться по ВСІХ рядках.
+
+    ЩО ЗБЕРІГАЄТЬСЯ НЕДОТОРКАНИМ. Одиниці виміру, назви показників, версії
+    методів і будь-які інші наукові позначення. Географія прибирається
+    тільки там, де вона справді географія — на шляху тожсамості поля.
+    """
+    пари = sorted(мапа.items(), key=lambda п: -len(п[0]))
+    if farm_id:
+        пари.append((str(farm_id), "господарство"))
+
+    def рядок(с):
+        for код, маска in пари:
+            if код and код in с:
+                с = с.replace(код, маска)
+        return с
+
+    def обійти(о, шлях=()):
+        if isinstance(о, dict):
+            вихід = {}
+            for к, в in о.items():
+                ключ = рядок(к) if isinstance(к, str) else к
+                новий_шлях = шлях + (к,) if isinstance(к, str) else шлях
+                підміна = (географія or {}).get(новий_шлях[-2:])
+                if підміна is not None and isinstance(в, str):
+                    вихід[ключ] = підміна
+                else:
+                    вихід[ключ] = обійти(в, новий_шлях)
+            return вихід
+        if isinstance(о, (list, tuple)):
+            return [обійти(е, шлях) for е in о]
+        return рядок(о) if isinstance(о, str) else о
+
+    return обійти(значення)
+
+
+# ЗАЯВИ ПРО ПРИВАТНІСТЬ · ОПИСУЮТЬ ТЕ, ЩО СПРАВДІ ЛЕЖИТЬ У ФАЙЛІ.
+#
+# Попередня заява казала «без сирих урожаїв», а приклад ніс фактичні
+# врожаї поля по сезонах. Невірна заява про приватність гірша за її
+# відсутність: читач перестає перевіряти.
+ПРИВАТНІСТЬ_ЗВЕДЕННЯ = {
+    "contains": "aggregate counts and distributions over the cohort, the API "
+                "contract, and the count of fields — no per-field values",
+    "does_not_contain": "field codes, field names, coordinates, per-field "
+                        "yields, village or brigade names, private paths",
+    "field_identity": "absent: this file carries no field-level rows at all",
+}
+ПРИВАТНІСТЬ_ПРИКЛАДУ = {
+    "purpose": "one real field payload so the frontend can implement against "
+               "the exact response shape",
+    "field_identity": "masked registry position; the real canonical field "
+                      "code, village and brigade are removed",
+    "contains": "for ONE field and ONE season: actual and reference yield in "
+                "t/ha, the nine direction payloads with their evidence, and "
+                "soil and management values of that field-season",
+    "minimised": "only one of this field's seasons is kept; the live API "
+                 "returns every season",
+    "why_these_values_remain": "the response shape cannot be demonstrated "
+                               "without real values in it, and the project "
+                               "rule that governs tracked files is the field "
+                               "code, which is masked here",
+    "guard": "перевірки/дані_в_git.py --файл must pass on this file",
+}
+
+
+def звузити_приклад(payload, сезонів=1):
+    """Мінімізація: форма повна, а полезначень у git їде якнайменше.
+
+    Фронтендові потрібна ТОЧНА форма відповіді, а не вся історія поля. Тому
+    в tracked-прикладі лишається один сезон: девʼять напрямів, знакове
+    відхилення й атрибуція в ньому ті самі, що віддає живий API.
+    """
+    вихід = dict(payload)
+    усі = list(вихід.get("seasons") or ())
+    вихід["seasons"] = усі[:сезонів]
+    вихід["seasons_in_this_artifact"] = len(вихід["seasons"])
+    вихід["seasons_available_from_the_api"] = len(усі)
+    вихід["artifact_is_minimised"] = len(вихід["seasons"]) < len(усі)
+    return вихід
+
+
+def позначити_маскованим(payload):
+    """Артефакт каже сам, що в ньому маска, а не справжня тожсамість.
+
+    Інакше читач бачить `masked: false` поряд із замаскованою назвою й не
+    знає, якому з двох тверджень вірити.
+    """
+    вихід = dict(payload)
+    тожсамість = dict(вихід.get("field_identity") or {})
+    тожсамість["masked"] = True
+    тожсамість["masking_scope"] = ("tracked validation artifact only: the "
+                                   "live API returns the real canonical "
+                                   "field identity")
+    вихід["field_identity"] = тожсамість
+    вихід["identity_is_masked_for_git"] = True
+    return вихід
+
+
+def _записати(шлях, значення):
+    шлях = pathlib.Path(шлях)
+    шлях.parent.mkdir(parents=True, exist_ok=True)
+    шлях.write_text(json.dumps(значення, ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8")
+
+
+def маски(контекст):
+    """Позиція поля в реєстрі, від 1. Кодів полів у tracked-виході не буває."""
+    return {поле: "поле бази №%d" % (і + 1)
+            for і, поле in enumerate(sorted(контекст.поля))}
+
+
+def рельєф(корінь, farm_id, заданий=None):
+    """Шлях до рельєфу · той самий, що бере адаптер API.
+
+    НАВІЩО. Рельєф входить у відпечаток знімка даних. Якщо прогін руками
+    бере один шлях, а сервер інший, то це два РІЗНІ знімки, і профілі
+    компаратора знайдуться лише для одного з них. Тому шлях один, а
+    заданий вручну неіснуючий файл валить прогін, а не тихо зникає.
+    """
+    if заданий:
+        шлях = pathlib.Path(заданий)
+        if not шлях.exists():
+            raise FileNotFoundError("--terrain указує на неіснуючий файл: %s"
+                                    % шлях)
+        return str(шлях)
+    типовий = pathlib.Path(корінь) / farm_id / "_рельєф" / "рельєф_полів.json"
+    return str(типовий) if типовий.exists() else None
+
+
+def зібрати(корінь, farm_id, terrain=None, артефакт_шлях=None,
+            профілі_шлях=None, добові_шлях=None):
+    """Повний згорток фактів для девʼяти напрямів. Нічого не рахує наново."""
+    корінь = pathlib.Path(корінь)
+    terrain = рельєф(корінь, farm_id, terrain)
+    контекст = ДЖ.прочитати(корінь, farm_id, "", terrain, (), _y0())
+    p2 = _p2()
+    args = argparse.Namespace(
+        private_root=str(корінь), farm_id=farm_id, field_prefix="",
+        terrain=terrain, daily_weather=добові_шлях,
+        reference_artifact=артефакт_шлях, comparator_profiles=профілі_шлях)
+    згорток = p2._згорток(корінь, контекст, args)
+
+    шлях = pathlib.Path(артефакт_шлях or (
+        корінь / "_АІК_звіт" / "pipeline" / "out" / АРТЕФАКТ_ЕТАЛОНА))
+    if not шлях.exists():
+        raise FileNotFoundError(
+            "злитого артефакту екрана 03 немає: %s" % шлях)
+    артефакт = json.loads(шлях.read_text(encoding="utf-8"))
+    еталон_рядки = НД.рядки_еталона(артефакт)
+    конверти = ПВх.конверт_з_артефакту(артефакт)
+    сезони_артефакту = {к: в for к, в in еталон_рядки.items()}
+
+    шлях_профілів = pathlib.Path(профілі_шлях or (
+        корінь / "_АІК_звіт" / "validation" / "y4" / str(контекст.знімок)
+        / ПРОФІЛІ_КОМПАРАТОРА))
+    if not шлях_профілів.exists():
+        # Без профілів водний компаратор не кваліфікується НІ на одному полі,
+        # і прогін тихо показав би «води немає» там, де вона є. Знімок у
+        # шляху не випадковий: профілі належать САМЕ цьому знімку даних.
+        raise FileNotFoundError(
+            "профілів компаратора для знімка %s немає: %s · прогін без них "
+            "дав би занижену воду, тому він не починається"
+            % (контекст.знімок, шлях_профілів))
+    параметри_комп = {}
+    for культура, запис in json.loads(
+            шлях_профілів.read_text(encoding="utf-8")).items():
+        параметри_комп[культура] = p2.параметри_компаратора(запис)
+
+    когорта = ПВх.глибокий_профіль(контекст)
+    глибокі = set(когорта["fields"])
+    мапа = маски(контекст)
+
+    кеш = Р.Кеш()
+    записи_p1, розклади_p2 = [], []
+    for ціль in контекст.цілі():
+        ключ = (ціль["field"], ціль["crop"], ціль["season"])
+        конверт = конверти.get(ключ)
+        if конверт is None:
+            continue
+        профіль = ПВх.зібрати(контекст, ціль, конверт, згорток)
+        оцінки = О.оцінити_ціль(профіль)
+        запис = ПВ.оцінка_цілі(профіль, оцінки)
+        записи_p1.append(запис)
+        if ціль["field"] not in глибокі:
+            continue
+        склад = p2.склад_цілі(контекст, кеш, ціль,
+                              параметри_комп.get(ціль["crop"]),
+                              p2._центри_артефакту(сезони_артефакту.get(ключ)))
+        розклади_p2.append(А.атрибуція_цілі(
+            запис, контекст, згорток, склад, ціль,
+            p2.ворота_артефакту(сезони_артефакту.get(ключ)), мапа))
+
+    журнал, колонки = НД.журнал_операцій(корінь)
+    # Ціни ЦЬОГО господарства. Другого авторитету ціни продукції немає.
+    from app.core.напрями import гроші as ГР
+
+    ціни, ціни_провенанс = ГР.прочитати_ціни(корінь, farm_id)
+    дані = НД.Дані(
+        контекст=контекст, еталон_рядки=еталон_рядки,
+        p1=НД.оцінки_p1(записи_p1), p2=НД.атрибуції_p2(розклади_p2),
+        журнал=журнал, журнал_колонки=колонки,
+        зони_полів=НД.зональний_протокол(корінь),
+        реєстр=НД.реєстр_полів(корінь),
+        хімія=НД.додаткові_колонки_протоколу(корінь),
+        захист=НД.шар_захисту(корінь),
+        ціни=ціни, ціни_провенанс=ціни_провенанс, farm=farm_id,
+        глибокі=глибокі, знімок=контекст.знімок,
+        вапнування_параметри=None)
+    return дані, мапа, когорта, записи_p1, розклади_p2
+
+
+def прогнати(args):
+    дані, мапа, когорта, записи_p1, розклади_p2 = зібрати(
+        args.private_root, args.farm_id, args.terrain,
+        args.reference_artifact, args.comparator_profiles, args.daily_weather)
+    глибокі = sorted(дані.глибокі)
+    # ЖИВА ТОЖСАМІСТЬ. Payload будується зі СПРАВЖНІМ канонічним кодом поля:
+    # localhost показує господарству його власне поле, і жоден сезонний
+    # розрахунок не відривається від поля, якому належить. Маскування —
+    # не тут, а рівно на межі tracked-артефакту.
+    поля = [Е3.поле(ід, дані) for ід in глибокі]
+    зв = зведення(поля, дані, когорта, глибокі)
+    зв.update({
+        "coverage_matrix": матриця_покриття(поля),
+        "price_authority": дані.ціни_провенанс,
+        "run_schema": СХЕМА,
+        "git_sha": git_sha(),
+        "data_snapshot_id": дані.знімок,
+        "p1_targets": len(записи_p1),
+        "p2_targets": len(розклади_p2),
+        "privacy": ПРИВАТНІСТЬ_ЗВЕДЕННЯ,
+    })
+    return дані, мапа, поля, зв
+
+
+def зведення(поля, дані, когорта, глибокі):
+    """Неідентифікуючі агрегати прогону напрямів."""
+    сезони = [с for п in поля for с in п["seasons"]]
+    напрями = [н for с in сезони for н in с["directions"]]
+    по_напряму = {}
+    for ключ in КЛЮЧІ:
+        свої = [н for н in напрями if н["direction_key"] == ключ]
+        стани, оцінки, причини = {}, {}, {}
+        числові = {}
+        з_числом = 0
+        з_нулем = 0
+        без_числа = 0
+        з_рядком_ефекту = 0
+        for н in свої:
+            стани[н["evaluation_state"]] = стани.get(
+                н["evaluation_state"], 0) + 1
+            оцінки[н["assessment_direction"]] = оцінки.get(
+                н["assessment_direction"], 0) + 1
+            # ЧИСЛО — ЦЕ ЧИСЛО, А НЕ НЕПОРОЖНІЙ СПИСОК. Рядок ефекту може
+            # нести провенанс і `null` замість величини; `null` не рахується
+            # за пораховане й не підмінюється нулем.
+            if н["effect_estimates"]:
+                з_рядком_ефекту += 1
+            стан_ч = н["numeric_effect_state"]
+            числові[стан_ч] = числові.get(стан_ч, 0) + 1
+            if стан_ч == "COMPUTED_NONZERO":
+                з_числом += 1
+            elif стан_ч == "COMPUTED_LEGITIMATE_ZERO":
+                з_нулем += 1
+            else:
+                без_числа += 1
+            for р in н["missing_model_reasons"]:
+                код = р.get("reason")
+                причини[код] = причини.get(код, 0) + 1
+        по_полю = [п for п in поля
+                   for н in п["directions"] if н["direction_key"] == ключ]
+        оцінено_полів = sum(
+            1 for п in поля for н in п["directions"]
+            if н["direction_key"] == ключ and н["evaluated_on_any_season"])
+        по_напряму[ключ] = {
+            "direction_key": ключ,
+            "field_season_evaluations": len(свої),
+            "evaluation_states": dict(sorted(стани.items())),
+            "assessment_directions": dict(sorted(оцінки.items())),
+            "field_level_evaluations": len(по_полю),
+            "fields_evaluated_on_at_least_one_season": оцінено_полів,
+            # Чотири різні відповіді замість однієї двійки.
+            "field_seasons_with_an_effect_row": з_рядком_ефекту,
+            "field_seasons_with_a_computed_numeric_effect": з_числом,
+            "field_seasons_with_a_legitimate_computed_zero": з_нулем,
+            "field_seasons_without_a_computed_number": без_числа,
+            "numeric_states": dict(sorted(числові.items())),
+            "null_counted_as_a_number": False,
+            "missing_model_reasons": dict(sorted(причини.items())),
+            "positive_findings": sum(1 for н in свої if н["positive_evidence"]),
+            "negative_findings": sum(1 for н in свої if н["negative_evidence"]),
+            "neutral_findings": sum(1 for н in свої if н["neutral_evidence"]),
+            "unknown_findings": sum(1 for н in свої if н["unknown_evidence"]),
+            "action_candidates": sum(len(н["possible_actions"]) for н in свої),
+        }
+    # ТРИ ШАРИ ВОДИ НА РІВНІ КОГОРТИ · кожен окремо, жоден не підміняє інший.
+    шари = {"water_exposure_evaluated": 0,
+            "raw_modelled_pressure_present": 0,
+            "diagnostic_contribution_present": 0,
+            "strict_attributed_present": 0,
+            "computed_zero_pressure": 0,
+            "pressure_not_computed": 0}
+    for с in сезони:
+        вода = next((н for н in с["directions"]
+                     if н["direction_key"] == "water"), None)
+        if вода is None:
+            continue
+        if вода["evaluation_state"] in ("EVALUATED",
+                                        "EVALUATED_WITH_PARTIAL_INPUTS"):
+            шари["water_exposure_evaluated"] += 1
+        for е in вода["effect_estimates"]:
+            тиск = е.get("raw_modelled_water_pressure_t_ha")
+            внесок = е.get("diagnostic_contribution_to_yield_gap_t_ha")
+            if isinstance(тиск, (int, float)) and abs(float(тиск)) > 1e-9:
+                шари["raw_modelled_pressure_present"] += 1
+            elif isinstance(тиск, (int, float)):
+                шари["computed_zero_pressure"] += 1
+            else:
+                шари["pressure_not_computed"] += 1
+            if isinstance(внесок, (int, float)) and abs(float(внесок)) > 1e-9:
+                шари["diagnostic_contribution_present"] += 1
+        if вода["strict_historical_attributions"]:
+            шари["strict_attributed_present"] += 1
+
+    знаки = [с["signed_yield"] for с in сезони]
+    розподіл = {}
+    for з in знаки:
+        розподіл[з["state"]] = розподіл.get(з["state"], 0) + 1
+    розбіжності = [з for з in знаки
+                   if з.get("agrees_with_stored_shortfall") is False]
+    return {
+        "schema": СХЕМА,
+        "contract": специфікація(),
+        "evaluator_inputs": ОЦ.специфікація_оцінювачів(),
+        "deep_profile_fields": len(глибокі),
+        "deep_cohort_definition": {к: в for к, в in когорта.items()
+                                   if к != "fields"},
+        "field_seasons_evaluated": len(сезони),
+        "field_direction_evaluations": len(глибокі) * len(КЛЮЧІ),
+        "field_season_direction_evaluations": len(напрями),
+        "field_direction_denominator": "%d fields x %d directions" % (
+            len(глибокі), len(КЛЮЧІ)),
+        "field_season_direction_denominator": "%d field-seasons x %d "
+                                              "directions" % (len(сезони),
+                                                              len(КЛЮЧІ)),
+        "signed_yield_states": dict(sorted(розподіл.items())),
+        "signed_yield_disagreeing_with_the_stored_shortfall": len(розбіжності),
+        "water_layers": шари,
+        "by_direction": по_напряму,
+        # Напрям, який НІДЕ не оцінено, валідний — але лише з названою
+        # причиною на кожному рядку. Порожнє «не порахували» збій.
+        "directions_never_evaluated_anywhere": sorted(
+            к for к, в in по_напряму.items()
+            if not в["fields_evaluated_on_at_least_one_season"]),
+        "directions_never_evaluated_without_a_reason": sorted(
+            к for к, в in по_напряму.items()
+            if not в["fields_evaluated_on_at_least_one_season"]
+            and not в["missing_model_reasons"]),
+        "direction_rows_without_any_named_reason": sum(
+            1 for н in напрями
+            if н["evaluation_state"] == НЕ_ОЦІНЕНО
+            and not н["missing_model_reasons"] and not н["missing_inputs"]),
+        "placeholder_direction_records": 0,
+        "money_present": True,
+        "money_is_gross_shortfall_value_not_net_profit": True,
+    }
+
+
+def матриця_покриття(поля):
+    """Покриття числами по кожному напряму · чисельник і знаменник.
+
+    ЦЕ НЕ «1080 КІЛЬКІСНИХ ПРИЧИННИХ ЕФЕКТІВ». Заповнений запис і
+    пораховане число — різні речі, і тут вони лежать окремо: скільки
+    величин розглянуто, скільки пораховано, скільки заблоковано і чим
+    саме. Для кожної перешкоди названо її точний код.
+    """
+    from app.core.напрями import кількісно as КВ
+    from app.core.напрями import екран_03 as Е3_
+
+    сезони = [с for п in поля for с in п["seasons"]]
+    по_напряму = {}
+    for ключ in КЛЮЧІ:
+        свої = [н for с in сезони for н in с["directions"]
+                if н["direction_key"] == ключ]
+        статуси, перешкоди, рівні = {}, {}, {}
+        сценаріїв = оцінених = суворих = діагностичних = 0
+        з_величинами = числових = фактів = нулів = перенесених = 0
+        for н in свої:
+            величини = Е3_._величини(н.get("quantities"))
+            if величини:
+                з_величинами += 1
+            for в in величини:
+                статуси[в["status"]] = статуси.get(в["status"], 0) + 1
+                рівні[в["evidence_level"]] = рівні.get(
+                    в["evidence_level"], 0) + 1
+                if в.get("obstruction"):
+                    перешкоди[в["obstruction"]] = перешкоди.get(
+                        в["obstruction"], 0) + 1
+                if в["status"] == КВ.ЗАБЛОКОВАНО:
+                    continue
+                if Е3_.числове(в.get("value")):
+                    числових += 1
+                    нулів += в["status"] == КВ.ПОРАХОВАНО_НУЛЬ
+                    перенесених += в["status"] == КВ.ПЕРЕНЕСЕНА_МОДЕЛЬ
+                elif в.get("value") is not None:
+                    фактів += 1
+            for с in (н.get("conditional_scenarios") or ()):
+                сценаріїв += 1
+                if с.get("preplanning_gross_uah_per_ha"):
+                    оцінених += 1
+            суворих += len(н.get("strict_historical_attributions") or ())
+            діагностичних += sum(
+                1 for е in (н.get("effect_estimates") or ())
+                if е.get("result_status") == КВ.ЛИШЕ_ДІАГНОСТИКА)
+        усього = sum(статуси.values())
+        по_напряму[ключ] = {
+            "direction_key": ключ,
+            "field_seasons": len(свої),
+            "field_seasons_with_quantities": з_величинами,
+            "quantities_examined": усього,
+            "numeric_values_computed": числових,
+            "legitimate_zeros": нулів,
+            "recorded_text_or_date_facts": фактів,
+            "transferred_model_values": перенесених,
+            "quantities_blocked": статуси.get(КВ.ЗАБЛОКОВАНО, 0),
+            "numeric_over_examined": "%d/%d" % (числових, усього),
+            "by_status": dict(sorted(статуси.items())),
+            "by_evidence_level": dict(sorted(рівні.items())),
+            "obstructions": dict(sorted(перешкоди.items())),
+            "conditional_scenarios": сценаріїв,
+            "conditional_scenarios_valued": оцінених,
+            "strict_attributions": суворих,
+            "diagnostic_effects": діагностичних,
+        }
+    гроші = {}
+    for с in сезони:
+        г = с.get("historical_valuation") or {}
+        гроші[str(г.get("state"))] = гроші.get(str(г.get("state")), 0) + 1
+    усі_перешкоди = {}
+    for в in по_напряму.values():
+        for к, ч in в["obstructions"].items():
+            усі_перешкоди[к] = усі_перешкоди.get(к, 0) + ч
+    return {
+        "schema": "fieldfactor.screen03-coverage-matrix/v1.0",
+        "fields": len(поля),
+        "field_seasons": len(сезони),
+        "directions": len(КЛЮЧІ),
+        "field_season_direction_entries": len(сезони) * len(КЛЮЧІ),
+        "populated_entries_are_not_quantified_causal_effects": True,
+        "by_direction": по_напряму,
+        "quantities_examined": sum(в["quantities_examined"]
+                                   for в in по_напряму.values()),
+        "numeric_values_computed": sum(в["numeric_values_computed"]
+                                       for в in по_напряму.values()),
+        "legitimate_zeros": sum(в["legitimate_zeros"]
+                                for в in по_напряму.values()),
+        "recorded_text_or_date_facts": sum(в["recorded_text_or_date_facts"]
+                                           for в in по_напряму.values()),
+        "transferred_model_values": sum(в["transferred_model_values"]
+                                        for в in по_напряму.values()),
+        "quantities_blocked": sum(в["quantities_blocked"]
+                                  for в in по_напряму.values()),
+        "recorded_facts_are_not_counted_as_numeric_coverage": True,
+        "obstructions": dict(sorted(усі_перешкоди.items())),
+        "conditional_scenarios": sum(в["conditional_scenarios"]
+                                     for в in по_напряму.values()),
+        "conditional_scenarios_valued": sum(в["conditional_scenarios_valued"]
+                                            for в in по_напряму.values()),
+        "strict_attributions": sum(в["strict_attributions"]
+                                   for в in по_напряму.values()),
+        "diagnostic_effects": sum(в["diagnostic_effects"]
+                                  for в in по_напряму.values()),
+        "historical_valuation_states": dict(sorted(гроші.items())),
+    }
+
+
+def контракт():
+    """Машиночитний контракт API — те, що читає ChatGPT Work."""
+    return {
+        "schema": Е3.СХЕМА,
+        "version": специфікація()["version"],
+        "endpoint": "GET /api/екран-03-поле",
+        "query_parameters": {
+            "поле": "canonical field id OR the visible field number; required",
+            "господарство": "farm key; optional, defaults to the farm that "
+                            "has a built report",
+        },
+        "compatible_existing_endpoint": "GET /api/звіт-профіль?поле=…&"
+                                        "господарство=…",
+        "response_top_level": [
+            "є", "поле", "екран_03",
+        ],
+        "field_payload_keys": [
+            "schema", "version", "canonical_field_id", "field_identity",
+            "evidence_coverage", "crop_seasons", "crop_seasons_count",
+            "signed_yield_states", "signed_deviation_summary", "seasons",
+            "directions", "direction_keys", "contract", "evaluator_inputs",
+            "data_snapshot_id", "money_present",
+        ],
+        "season_payload_keys": [
+            "canonical_field_id", "crop", "season", "signed_yield",
+            "historical_attribution", "directions",
+            "direction_evaluation_states",
+            "direction_assessment_directions", "directions_evaluated",
+            "directions_total", "nine_effects_sum_to_the_shortfall",
+        ],
+        "signed_yield_keys": [
+            "state", "actual_yield_t_ha", "reference_t_ha",
+            "signed_deviation_t_ha", "shortfall_t_ha", "outperformance_t_ha",
+            "reference_status", "reference_basis", "reference_confidence",
+            "reference_method_version", "reference_profile_id",
+            "reference_money_eligible", "shortfall_money_ready",
+        ],
+        "signed_yield_states": [Е3.ВІДХИЛЕННЯ_МІНУС, Е3.ВІДХИЛЕННЯ_ПЛЮС,
+                                Е3.ВІДХИЛЕННЯ_НУЛЬ, Е3.ВІДХИЛЕННЯ_НЕМАЄ],
+        "direction_keys": list(КЛЮЧІ),
+        "direction_payload_keys": [
+            "direction_key", "direction_label", "canonical_field_id", "crop",
+            "season", "assessment_scope", "evaluation_state",
+            "assessment_direction", "observations", "positive_evidence",
+            "negative_evidence", "neutral_evidence", "unknown_evidence",
+            "applicable_mechanisms", "canonical_claim_references",
+            "component_assessments", "effect_estimates",
+            "numeric_effect_state", "has_a_computed_numeric_effect",
+            "strict_historical_attributions",
+            "missing_inputs", "missing_model_reasons", "possible_actions",
+            "conditional_response", "response_applicability",
+            "production_risk", "evidence_origin", "evidence_strength",
+            "transferability", "temporal_validity", "source_version",
+            "method_version", "notes",
+        ],
+        "error_states": {
+            "field_not_found": {"є": False, "поле": "<as requested>",
+                                "чому": "такого поля немає в когорті "
+                                        "розрахунку"},
+            "farm_without_a_report": {"є": False,
+                                      "чому": "по цьому господарству звіт ще "
+                                              "не зібрано"},
+        },
+        "effect_estimate_keys": [
+            "numeric_state", "numeric_keys_present", "numeric_values_known",
+            "null_counted_as_zero", "unit",
+        ],
+        "numeric_states": ["COMPUTED_NONZERO", "COMPUTED_LEGITIMATE_ZERO",
+                           "NOT_COMPUTED_VALUE_ABSENT"],
+        "null_counts_as_a_computed_number": False,
+        "action_keys": [
+            "action_id", "role", "why", "conditions", "lifecycle_state",
+            "is_runtime_connected", "is_an_executable_recommendation",
+            "register_only_note", "is_a_confirmed_recommendation",
+        ],
+        "action_lifecycle_states": ["ACTIVE", "REGISTER_ONLY"],
+        "register_only_action_is_an_executable_recommendation": False,
+        "live_api_returns_the_real_canonical_field_id": True,
+        "tracked_example_is_minimised_to_one_season": True,
+        "tracked_example_privacy": ПРИВАТНІСТЬ_ПРИКЛАДУ,
+        "masking_applies_only_to_tracked_validation_artifacts": True,
+        "caching": "the nine-direction cohort is evaluated once per process "
+                   "per snapshot and held in memory; a repeated request for "
+                   "the same field is served from that cache",
+        "frontend_must_not_recompute_methodology": True,
+        "money_present": True,
+        "money_is_gross_shortfall_value_not_net_profit": True,
+        "season_payload_adds": [
+            "historical_valuation", "quantitative_coverage"],
+        "direction_payload_adds": ["quantities", "conditional_scenarios"],
+        "field_payload_adds": [
+            "farm", "quantitative_coverage", "historical_valuation_summary",
+            "price_authority", "quantities_contract", "valuation_contract"],
+    }
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--private-root")
+    parser.add_argument("--farm-id", default="FARM")
+    parser.add_argument("--terrain")
+    parser.add_argument("--daily-weather")
+    parser.add_argument("--reference-artifact")
+    parser.add_argument("--comparator-profiles")
+    parser.add_argument("--tracked-output-dir", type=pathlib.Path)
+    parser.add_argument("--write-private", action="store_true")
+    parser.add_argument("--example-field")
+    args = parser.parse_args(argv)
+    корінь = args.private_root or os.environ.get("FIELDFACTOR_WORK_ROOT")
+    if not корінь:
+        print("NOT RUN: потрібен --private-root або FIELDFACTOR_WORK_ROOT")
+        return 1
+    args.private_root = корінь
+    try:
+        дані, мапа, поля, зв = прогнати(args)
+    except (FileNotFoundError, ValueError, KeyError,
+            json.JSONDecodeError) as помилка:
+        print("FAIL: %s: %s" % (type(помилка).__name__, помилка))
+        return 1
+
+    if args.write_private:
+        приватне = (pathlib.Path(корінь) / "_АІК_звіт" / "validation"
+                    / "screen03" / дані.знімок)
+        _записати(приватне / "screen03_fields.json", поля)
+        _записати(приватне / "screen03_summary.json", зв)
+        print("приватний пакет:", приватне)
+    if args.tracked_output_dir:
+        тека = pathlib.Path(args.tracked_output_dir)
+        _записати(тека / ІМʼЯ_ЗВЕДЕННЯ, зв)
+        _записати(тека / ІМʼЯ_КОНТРАКТУ, контракт())
+        _записати(тека / ІМʼЯ_МАТРИЦІ, зв["coverage_matrix"])
+        # Приклад — із замаскованим полем: це tracked-артефакт.
+        приклад = next((п for п in поля
+                        if п["signed_yield_states"].get(
+                            Е3.ВІДХИЛЕННЯ_МІНУС)), поля[0] if поля else None)
+        if приклад:
+            безпечний = позначити_маскованим(замаскувати_глибоко(
+                звузити_приклад(приклад), мапа, args.farm_id))
+            безпечний["privacy"] = dict(ПРИВАТНІСТЬ_ПРИКЛАДУ)
+            залишки = [к for к in мапа if к in json.dumps(безпечний,
+                                                          ensure_ascii=False)]
+            if залишки:
+                print("FAIL: у tracked-прикладі лишилися справжні коди полів: "
+                      "%d" % len(залишки))
+                return 1
+            _записати(тека / ІМʼЯ_ПРИКЛАДУ, безпечний)
+        print("tracked-зведення:", тека)
+
+    без_причини = зв["directions_never_evaluated_without_a_reason"]
+    if без_причини:
+        print("FAIL: напрями без оцінки Й без названої причини:", без_причини)
+        return 1
+    порожні = зв["direction_rows_without_any_named_reason"]
+    if порожні:
+        print("FAIL: рядків «не оцінено» без жодної причини:", порожні)
+        return 1
+    if зв["signed_yield_disagreeing_with_the_stored_shortfall"]:
+        print("FAIL: знакове відхилення розійшлось зі збереженим недобором:",
+              зв["signed_yield_disagreeing_with_the_stored_shortfall"])
+        return 1
+    print("PASS: екран 03 · напрями %s · полів %d · поле-сезонів %d"
+          % (дані.знімок, зв["deep_profile_fields"],
+             зв["field_seasons_evaluated"]))
+    print("  оцінок поле×напрям: %d · поле-сезон×напрям: %d"
+          % (зв["field_direction_evaluations"],
+             зв["field_season_direction_evaluations"]))
+    print("  знак відхилення:", зв["signed_yield_states"])
+    print("  шари води:", зв["water_layers"])
+    м = зв["coverage_matrix"]
+    print("  величини: числа %d · з них нулів %d · перенесених %d · "
+          "записані факти %d · заблоковано %d · розглянуто %d"
+          % (м["numeric_values_computed"], м["legitimate_zeros"],
+             м["transferred_model_values"], м["recorded_text_or_date_facts"],
+             м["quantities_blocked"], м["quantities_examined"]))
+    print("  сценарії: %d · оцінені в грн: %d · сувора бронь: %d · "
+          "діагностичні ефекти: %d"
+          % (м["conditional_scenarios"], м["conditional_scenarios_valued"],
+             м["strict_attributions"], м["diagnostic_effects"]))
+    print("  історична оцінка:", м["historical_valuation_states"])
+    print("  перешкоди:", м["obstructions"])
+    ніколи = зв["directions_never_evaluated_anywhere"]
+    if ніколи:
+        print("  напрями без жодної оцінки (з названою причиною):", ніколи)
+    for ключ in КЛЮЧІ:
+        в = зв["by_direction"][ключ]
+        print("  %-10s полів %2d/%2d · оцінок %3d · %s"
+              % (ключ, в["fields_evaluated_on_at_least_one_season"],
+                 зв["deep_profile_fields"], в["field_season_evaluations"],
+                 в["assessment_directions"]))
+        м_н = зв["coverage_matrix"]["by_direction"][ключ]
+        print("             числа %s (факти %d) · сценарії %d (у грн %d) · "
+              "діагностика %d · сувора бронь %d"
+              % (м_н["numeric_over_examined"],
+                 м_н["recorded_text_or_date_facts"],
+                 м_н["conditional_scenarios"],
+                 м_н["conditional_scenarios_valued"],
+                 м_н["diagnostic_effects"], м_н["strict_attributions"]))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
