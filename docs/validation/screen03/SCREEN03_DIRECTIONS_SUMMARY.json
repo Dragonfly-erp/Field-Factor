@@ -584,7 +584,7 @@
           "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN": 120
         },
         "conditional_scenarios": 235,
-        "conditional_scenarios_valued": 0,
+        "conditional_scenarios_valued": 120,
         "strict_attributions": 0,
         "diagnostic_effects": 120
       },
@@ -696,7 +696,7 @@
         },
         "obstructions": {},
         "conditional_scenarios": 67,
-        "conditional_scenarios_valued": 0,
+        "conditional_scenarios_valued": 67,
         "strict_attributions": 0,
         "diagnostic_effects": 108
       },
@@ -776,40 +776,21 @@
       "OVERLAP_OR_DOUBLE_COUNTING_RISK": 119
     },
     "conditional_scenarios": 302,
-    "conditional_scenarios_valued": 0,
+    "conditional_scenarios_valued": 187,
     "strict_attributions": 1,
     "diagnostic_effects": 228,
     "historical_valuation_states": {
       "OUTPERFORMANCE_IS_NOT_VALUED_AS_LOSS": 29,
-      "PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED": 14,
-      "REFERENCE_NOT_MONEY_ELIGIBLE": 77
+      "REFERENCE_NOT_MONEY_ELIGIBLE": 77,
+      "VALUED": 14
     }
   },
   "price_authority": {
     "farm": "Агроінвест",
-    "searched": [
-      {
-        "kind": "farm_directory",
-        "path": "робота\\Агроінвест\\ціни.json",
-        "exists": false
-      },
-      {
-        "kind": "farm_directory",
-        "path": "робота\\Агроінвест\\prices.json",
-        "exists": false
-      },
-      {
-        "kind": "shared_database",
-        "path": "робота\\_АІК_база\\проміжне\\prices.json",
-        "exists": true,
-        "rows": 9,
-        "used": true
-      }
-    ],
-    "source_file": "робота\\_АІК_база\\проміжне\\prices.json",
-    "source_kind": "shared_database",
+    "source_file": "робота\\Агроінвест\\ціни.json",
+    "source_kind": "farm_price_authority",
     "exists": true,
-    "rows": 9,
+    "rows": 20,
     "crops_with_a_price": [
       "Горох",
       "Гречка",
@@ -818,21 +799,32 @@
       "Пшениця озима",
       "Ріпак озимий",
       "Соняшник",
-      "Соя",
-      "курс USD/UAH"
+      "Соя"
     ],
     "farm_ownership_states": [
-      "NOT_ESTABLISHED"
+      "ESTABLISHED"
     ],
-    "farm_ownership_established": false,
+    "farm_ownership_established": true,
     "price_annotated_with_the_requested_farm_is_not_ownership": true,
-    "authority": "farm crop price table",
+    "authority": "app/core/напрями/ціни.py",
+    "active_reference_states": {
+      "Горох": "ACTIVE",
+      "Гречка": "ACTIVE",
+      "Жито озиме": "ACTIVE",
+      "Кукурудза на зерно": "ACTIVE",
+      "Пшениця озима": "ACTIVE",
+      "Ріпак озимий": "ACTIVE",
+      "Соняшник": "ACTIVE",
+      "Соя": "ACTIVE"
+    },
+    "revisions": 3,
+    "working_presentation": "ex VAT (Owner decision 2026-10-08)",
     "competing_authority_used": false,
     "old_price_book_used": false,
-    "fingerprint": "23219ac19f057583"
+    "fingerprint": "4ae6fd4835bbc1ae"
   },
   "run_schema": "fieldfactor.screen03-nine-directions-run/v1.0",
-  "git_sha": "7fab2aa20f23b22a9e38a9d04c048184c1f12b0e",
+  "git_sha": "d24f6e53ceebffbca33c1c9f45f4adba02dd95df",
   "data_snapshot_id": "еталон-ca74ed810e317cf64a0f",
   "p1_targets": 569,
   "p2_targets": 120,
