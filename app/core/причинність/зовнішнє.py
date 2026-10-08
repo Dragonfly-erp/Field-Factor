@@ -1,179 +1,313 @@
 # -*- coding: utf-8 -*-
-"""Перенесені зовнішні ефекти · норми з досліджень, а не з цього господарства.
+"""Перенесені зовнішні ефекти · СПРАВЖНЄ джерело або жодного числа.
 
-НАВІЩО ЦЕ ІСНУЄ. Локальна причинна ідентифікація на 133 полях без
-дослідних ділянок здебільшого недосяжна. Блок 4 A8 прямо дозволяє
-зовнішній ефект — але лише з провенансом, застосовністю, припущеннями й
-діапазоном, і лише ПОРУЧ із відомою локальною експозицією.
+ЩО ТУТ БУЛО НЕ ТАК. Перша редакція P1 несла «бібліотеку» з сімома
+записами на зразок `AGRONOMIC_LITERATURE_SOIL_ACIDITY_YIELD_RESPONSE` зі
+частками 0,10 · 0,08 · 0,06 · 0,04 · 0,05 · 0,20 · 0,07. Жодного з цих
+джерел не існує: мітка мала вигляд провенансу, а числа були взяті з
+голови виконавця. Форма при цьому проходила всі інваріанти — `SourceRef`
+вимагає `source_id`, а не те, щоб джерело було справжнім.
 
-ДВІ МЕЖІ, ЯКІ ТУТ НЕ ПЕРЕСТУПАЮТЬСЯ.
+ЗАКОН ЦЬОГО МОДУЛЯ ТЕПЕР ОДИН:
 
-    Перенесений ефект НЕ вдає з себе локальний вимір. Він несе
-    `TRANSFERRED_EXTERNAL`, і в жодному місці не перетворюється на
-    `LOCAL_IDENTIFIED`.
+    ЧИСЛО ВИХОДИТЬ ЗВІДСИ ЛИШЕ ТОДІ, КОЛИ ЙОГО МОЖНА ПОКАЗАТИ ПАЛЬЦЕМ У
+    НАЗВАНОМУ ДЖЕРЕЛІ, ЯКЕ ВЖЕ Є В ПРОДУКТІ.
 
-    Зовнішній ефект без ВІДОМОЇ локальної експозиції атрибуції не
-    створює (інваріант E5-22). Тому `local_exposure_reference` тут
-    обовʼязковий за побудовою `TransferredEffect`.
+Тому тут немає жодної власної константи ефекту. Є рівно два шляхи.
 
-ЧОГО ТУТ НЕМАЄ. Жодної норми, яку виконавець вигадав би сам. Кожен запис
-несе `source_id` і `applicability`; порожнього джерела не буває.
+ШЛЯХ ПЕРШИЙ · ВОДА. FAO-33 (Doorenbos & Kassam 1979) дає функцію
+`1 − Ya/Yx = Ky × (1 − ETa/ETx)` і покультурний Ky у табл. 1. І функція, і
+Ky вже живуть у продукті: `app/core/фактор_поля/params/стеля_врожаю.json`
+під авторитетом `water_effect_fao33_ky`, а сама функція — в
+`app/core/водний_баланс.втрата_фао33`. Другого рушія водної втрати в
+продукті немає й не створюється. Ефект тому НЕ є константою з літератури:
+він рахується функцією від ETa/ETc КРИТИЧНОЇ ФАЗИ саме цього поле-року.
 
-СТАН ЦИХ ЗАПИСІВ. Усі вони `NOT_REVIEWED` і `PROVISIONAL` за
-затвердженням: Власник цих чисел не ухвалював, і виконавець не має права
-оголосити їх ухваленими. До P2 вони дають клас доказу, а не гроші.
+    Де джерело Ky відсутнє — числа немає. `стеля_врожаю.json` каже про
+    ріпак і гречку дослівно «ДЖЕРЕЛА НЕМАЄ … число розробника». Такий Ky
+    рахує стелю врожаю методу А, але перенесеного ПРИЧИННОГО ефекту з
+    нього не виходить: ми повертаємо відмову з назвою причини.
+
+ШЛЯХ ДРУГИЙ · ВСЕ ІНШЕ. Числа немає, і сказано, чому саме. Для показників
+ґрунту підстава не наша: авторитет `soil_response` стоїть `PROVISIONAL`, а
+саме джерело (`відгук_на_рівень.json`) про свої числа каже — «мають право
+розподіляти бюджет сили ґрунту й попереджати, і не мають права нічого
+забороняти», і `parameter_authority` додає «за D01 ґрунт money-ready = 0».
+Бюджету сили ґрунту в причинному рушії P1 немає, і будувати його тут
+означало б другий метод замість одного.
+
+ЩО ЦЕ НЕ ОЗНАЧАЄ. Не означає, що зовнішній доказ із продукту зникає.
+Експозиція лишається видимою, клас доказу називається, джерело цитується,
+а відмова несе КОД ПРИЧИНИ — читач бачить не порожнє місце, а межу знання.
 """
 import decimal
 
 from app.core import evidence_runtime as E
+from app.core import parameter_authority as PA
+from app.core import водний_баланс as ВБ
+from app.core import відгук_ґрунту as ВГ
 
-КАТАЛОГ_ВЕРСІЯ = "external-effect-library/p1/1.0.0"
+ВЕРСІЯ = "external-effect-provenance/p1/2.0.0"
 
-# Кожен запис — агрономічна норма загального вжитку, названа джерелом і
-# обмежена застосовністю. `central`/`low`/`high` — ЧАСТКА врожаю, яку
-# механізм може пояснити за ВИРАЖЕНОЇ експозиції, а не гарантований ефект.
-_БІБЛІОТЕКА = {
-    "cause.soil_acidity_constraint": {
-        "source_id": "AGRONOMIC_LITERATURE_SOIL_ACIDITY_YIELD_RESPONSE",
-        "source_kind": "EXTERNAL_RESEARCH_SUMMARY",
-        "unit": "fraction_of_attainable_yield",
-        "central": "0.10", "low": "0.03", "high": "0.25",
-        "target_context": "acid mineral soils, pH(KCl) below the crop "
-                          "tolerance threshold, temperate rainfed cropping",
-        "applicability": "applies where measured pH is below the crop "
-                         "tolerance band; magnitude rises with the depth of "
-                         "the deficit and with crop sensitivity",
-        "assumptions": ("no liming within the season",
-                        "other nutrients not independently limiting"),
-    },
-    "cause.phosphorus_limitation": {
-        "source_id": "AGRONOMIC_LITERATURE_PHOSPHORUS_RESPONSE",
-        "source_kind": "EXTERNAL_RESEARCH_SUMMARY",
-        "unit": "fraction_of_attainable_yield",
-        "central": "0.08", "low": "0.02", "high": "0.20",
-        "target_context": "soils below the agronomic phosphorus sufficiency "
-                          "threshold for the crop",
-        "applicability": "applies at low measured soil P; the response is "
-                         "strongly confounded with acidity, which restricts "
-                         "P availability",
-        "assumptions": ("no starter phosphorus compensating the deficit",),
-    },
-    "cause.potassium_limitation": {
-        "source_id": "AGRONOMIC_LITERATURE_POTASSIUM_RESPONSE",
-        "source_kind": "EXTERNAL_RESEARCH_SUMMARY",
-        "unit": "fraction_of_attainable_yield",
-        "central": "0.06", "low": "0.02", "high": "0.15",
-        "target_context": "soils below the potassium sufficiency threshold",
-        "applicability": "applies at low measured soil K on soils with "
-                         "limited reserve capacity",
-        "assumptions": ("CEC and clay reserve not compensating",),
-    },
-    "cause.magnesium_limitation": {
-        "source_id": "AGRONOMIC_LITERATURE_MAGNESIUM_RESPONSE",
-        "source_kind": "EXTERNAL_RESEARCH_SUMMARY",
-        "unit": "fraction_of_attainable_yield",
-        "central": "0.04", "low": "0.01", "high": "0.10",
-        "target_context": "soils with low magnesium saturation",
-        "applicability": "applies where Mg saturation is low relative to K "
-                         "and Ca",
-        "assumptions": ("no foliar magnesium correction in season",),
-    },
-    "cause.sulfur_limitation": {
-        "source_id": "AGRONOMIC_LITERATURE_SULFUR_RESPONSE",
-        "source_kind": "EXTERNAL_RESEARCH_SUMMARY",
-        "unit": "fraction_of_attainable_yield",
-        "central": "0.05", "low": "0.01", "high": "0.12",
-        "target_context": "low-sulfur soils under high-demand crops "
-                          "(oilseed rape, cereals)",
-        "applicability": "applies where measured S is low and the crop has "
-                         "high sulfur demand",
-        "assumptions": ("no sulfur applied with the fertiliser programme",),
-    },
-    "cause.water_stress": {
-        "source_id": "AGRONOMIC_LITERATURE_CRITICAL_PHASE_WATER_DEFICIT",
-        "source_kind": "EXTERNAL_RESEARCH_SUMMARY",
-        "unit": "fraction_of_attainable_yield",
-        "central": "0.20", "low": "0.05", "high": "0.50",
-        "target_context": "rainfed cropping with water deficit during the "
-                          "crop-critical phase",
-        "applicability": "magnitude scales with the depth of the deficit and "
-                         "with how much of the critical phase it covers",
-        "assumptions": ("no irrigation", "deficit coincides with the "
-                        "critical phase rather than the whole season"),
-    },
-    "cause.rotation_biological_pressure": {
-        "source_id": "AGRONOMIC_LITERATURE_ROTATION_PRESSURE",
-        "source_kind": "EXTERNAL_RESEARCH_SUMMARY",
-        "unit": "fraction_of_attainable_yield",
-        "central": "0.07", "low": "0.02", "high": "0.18",
-        "target_context": "short return intervals and repeated same-crop "
-                          "sequences under field conditions",
-        "applicability": "applies where the rotation rule is actually "
-                         "breached; magnitude rises with the number of "
-                         "consecutive seasons",
-        "assumptions": ("no compensating resistant variety or soil "
-                        "disinfestation",),
-    },
-}
+# ── КЛАСИ ПРОВЕНАНСУ Ky ────────────────────────────────────────────────────
+KY_ПРЯМО = "FAO_33_TABLE_1_DIRECT_ROW"
+KY_АНАЛОГІЯ = "FAO_33_TABLE_1_BY_NAMED_ANALOGY"
+KY_НЕМАЄ = "NO_PUBLISHED_SOURCE"
+
+# ── КОДИ ВІДМОВИ ВІД ЧИСЛА ─────────────────────────────────────────────────
+ВІДМОВА_НЕМА_МОДЕЛІ = "NO_SOURCED_EFFECT_MODEL_FOR_THIS_CAUSE"
+ВІДМОВА_KY_БЕЗ_ДЖЕРЕЛА = "KY_SOURCE_ABSENT_FOR_CROP"
+ВІДМОВА_АВТОРИТЕТ_ПОПЕРЕДНІЙ = "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED"
+ВІДМОВА_НЕМА_ВІДНОШЕННЯ = "CRITICAL_PHASE_RATIO_NOT_MEASURED"
+
+_РОДИНА_ВОДИ = "water_effect_fao33_ky"
+_РОДИНА_БАЛАНСУ = "water_balance_fao56"
+_РОДИНА_ҐРУНТУ = "soil_response"
 
 
-def доступні():
-    return frozenset(_БІБЛІОТЕКА)
+def _авторитет(parameter_id):
+    а = PA.authority(parameter_id)
+    return {"authority_id": а.parameter_id,
+            "owner_path": а.owner_path,
+            "json_pointers": list(а.json_pointers),
+            "approval_state": а.approval_state,
+            "method_id": а.method_id,
+            "authority_note": а.source_note}
 
 
-def ефект(cause_id, експозиція_claim_id, переносність, застосовність=None):
-    """Перенесений зовнішній ефект для цієї причини. `None` — бібліотека мовчить.
+def джерело_води(параметри=None):
+    """Справжня бібліографія водної функції — прочитана з параметрів продукту."""
+    п = параметри or ВБ.параметри()
+    метод = п.get("метод") or {}
+    return {
+        "source_id": "FAO_33_DOORENBOS_KASSAM_1979",
+        "source_kind": "PUBLISHED_METHOD",
+        "citation": метод.get("водна_функція"),
+        "equation": "1 - Ya/Yx = Ky * (1 - ETa/ETx)",
+        "water_balance_citation": метод.get("водний_баланс"),
+        "pedotransfer_citation": метод.get("педотрансфер"),
+        "runtime_implementation": "app/core/водний_баланс.втрата_фао33",
+        "second_water_engine_in_product": False,
+        **_авторитет(_РОДИНА_ВОДИ),
+        "balance_authority": _авторитет(_РОДИНА_БАЛАНСУ),
+    }
 
-    `експозиція_claim_id` обовʼязковий НЕ з ввічливості: без відомої
-    локальної експозиції зовнішнє число атрибуції поля не створює.
+
+def джерело_ґрунту(п_ґрунту=None):
+    """Справжня бібліографія кривих відгуку ґрунту — і її власне застереження."""
+    п = п_ґрунту or ВГ.параметри()
+    return {
+        "source_id": "SOIL_RESPONSE_CURVES_PROVISIONAL",
+        "source_kind": "EXTERNAL_RESEARCH_SUMMARY",
+        "per_indicator_citations": {
+            ключ: ВГ.джерела(ключ, п) for ключ in sorted(п["показники"])},
+        "source_self_declared_status": п.get("_статус"),
+        "source_self_declared_permission": п.get(
+            "_чому_це_безпечніше_ніж_здається"),
+        **_авторитет(_РОДИНА_ҐРУНТУ),
+    }
+
+
+def клас_ky(ky_джерело):
+    """Яким є провенанс Ky цієї культури. Рядок джерела читається дослівно."""
+    текст = (ky_джерело or "").strip()
+    if not текст:
+        return KY_НЕМАЄ
+    if "ДЖЕРЕЛА НЕМАЄ" in текст:
+        return KY_НЕМАЄ
+    if "власного рядка немає" in текст:
+        return KY_АНАЛОГІЯ
+    if "FAO 33" in текст:
+        return KY_ПРЯМО
+    return KY_НЕМАЄ
+
+
+def ky_культури(культура, параметри=None):
+    """Ky, його джерело й клас провенансу. Нічого не домислюється."""
+    п = параметри or ВБ.параметри()
+    к = (п.get("культури") or {}).get(культура)
+    if not к or к.get("ky") is None:
+        return {"crop": культура, "ky": None, "ky_source": None,
+                "provenance_class": KY_НЕМАЄ,
+                "crop_declared_in_params": bool(к)}
+    джерело = к.get("ky_джерело")
+    return {"crop": культура, "ky": float(к["ky"]), "ky_source": джерело,
+            "provenance_class": клас_ky(джерело),
+            "crop_declared_in_params": True}
+
+
+# ── ВОДНИЙ ЕФЕКТ · ЄДИНЕ ЧИСЛО, ЯКЕ ЦЕЙ МОДУЛЬ ВЗАГАЛІ ВИДАЄ ──────────────
+
+def водний_ефект(культура, відношення_критичної_фази, експозиція_claim_id,
+                 переносність, параметри=None, контекст_фази=None):
+    """Перенесений ефект водного дефіциту критичної фази за FAO-33.
+
+    Повертає `(TransferredEffect | None, запис)`. Запис є ЗАВЖДИ: там, де
+    числа немає, він несе код відмови й цитату джерела, через яку відмова
+    настала. Порожнього місця читач не бачить ніколи.
     """
-    запис = _БІБЛІОТЕКА.get(cause_id)
-    if запис is None:
-        return None
+    п = параметри or ВБ.параметри()
+    ky = ky_культури(культура, п)
+    стеля = float(п["пороги_розробника"]["максимум_втрати_від_води"])
+    основа = {
+        "effect_source": джерело_води(п),
+        "ky": ky,
+        "max_loss_cap": стеля,
+        "effect_is_computed_from_local_critical_phase_ratio": True,
+        "effect_is_a_literature_constant": False,
+        "critical_phase": dict(контекст_фази or {}),
+    }
+
+    if відношення_критичної_фази is None:
+        return None, dict(основа, numeric_effect=None,
+                          refusal_reason=ВІДМОВА_НЕМА_ВІДНОШЕННЯ,
+                          refusal_explained=(
+                              "водна функція FAO-33 стоїть на ETa/ETc; без "
+                              "відношення критичної фази множити нема що"))
+
+    if ky["provenance_class"] == KY_НЕМАЄ:
+        return None, dict(основа, numeric_effect=None,
+                          refusal_reason=ВІДМОВА_KY_БЕЗ_ДЖЕРЕЛА,
+                          refusal_explained=(
+                              "джерело параметрів про Ky цієї культури каже "
+                              "дослівно: %s. Таке число рахує стелю врожаю "
+                              "методу А, але перенесеного причинного ефекту "
+                              "з нього не виходить"
+                              % (ky["ky_source"] or "оголошення немає")))
+
     if not (експозиція_claim_id or "").strip():
         raise E.InvalidEvidenceState(
             "перенесений ефект без локальної експозиції: E5-22 забороняє "
             "атрибуцію поля зовнішнім числом без відомої експозиції")
-    джерело = E.SourceRef(
-        source_id=запис["source_id"], source_kind=запис["source_kind"],
-        source_version=КАТАЛОГ_ВЕРСІЯ)
-    return E.TransferredEffect(
-        source=джерело,
-        central=decimal.Decimal(запис["central"]),
-        low=decimal.Decimal(запис["low"]),
-        high=decimal.Decimal(запис["high"]),
-        unit=запис["unit"],
-        target_context=запис["target_context"],
+
+    частка = ВБ.втрата_фао33(ky["ky"], відношення_критичної_фази, стеля)
+    if частка is None or частка <= 0:
+        return None, dict(основа, numeric_effect=None,
+                          refusal_reason="NO_DEFICIT_NO_EFFECT",
+                          refusal_explained=(
+                              "ETa/ETc критичної фази = %.3f; функція "
+                              "FAO-33 дає нульову втрату"
+                              % відношення_критичної_фази))
+
+    # Нахил FAO-33 публікується ТОЧКОЮ, а не вилкою. Вигадати діапазон
+    # навколо нього означало б повторити рівно ту помилку, яку цей модуль
+    # виправляє, тому `low`/`high` лишаються порожні, а причина названа.
+    ефект = E.TransferredEffect(
+        source=E.SourceRef(
+            source_id="FAO_33_DOORENBOS_KASSAM_1979",
+            source_kind="PUBLISHED_METHOD",
+            source_version=str(п.get("версія")),
+            location="/культури/%s/ky" % культура),
+        central=decimal.Decimal(str(round(частка, 6))),
+        unit="fraction_of_attainable_yield",
+        target_context="rainfed cropping; water deficit measured inside the "
+                       "crop critical phase as ETa/ETc of the FAO-56 Kc "
+                       "plateau for this field-season",
         transferability_state=переносність,
         local_exposure_reference=експозиція_claim_id,
-        applicability=застосовність or запис["applicability"])
+        applicability=(
+            "FAO-33 yield response to water applied with Ky = %.2f (%s) to "
+            "the locally computed critical-phase ETa/ETc = %.3f; capped at "
+            "%.2f by the product loss ceiling"
+            % (ky["ky"], ky["provenance_class"],
+               відношення_критичної_фази, стеля)))
+    return ефект, dict(
+        основа,
+        numeric_effect=float(частка),
+        critical_phase_eta_etc=відношення_критичної_фази,
+        range_declared=False,
+        range_absent_reason="FAO_33_PUBLISHES_A_POINT_KY_NOT_A_BAND",
+        refusal_reason=None)
 
 
-def провенанс(cause_id):
-    запис = _БІБЛІОТЕКА.get(cause_id)
-    if запис is None:
+# ── ІМЕНОВАНІ ВІДМОВИ · ДЛЯ ВСЬОГО ІНШОГО ─────────────────────────────────
+
+_БЕЗ_ЧИСЛА = {
+    "cause.soil_acidity_constraint": ВІДМОВА_АВТОРИТЕТ_ПОПЕРЕДНІЙ,
+    "cause.phosphorus_limitation": ВІДМОВА_АВТОРИТЕТ_ПОПЕРЕДНІЙ,
+    "cause.potassium_limitation": ВІДМОВА_АВТОРИТЕТ_ПОПЕРЕДНІЙ,
+    "cause.magnesium_limitation": ВІДМОВА_АВТОРИТЕТ_ПОПЕРЕДНІЙ,
+    "cause.sulfur_limitation": ВІДМОВА_АВТОРИТЕТ_ПОПЕРЕДНІЙ,
+    "cause.cold_emergence_delay": ВІДМОВА_НЕМА_МОДЕЛІ,
+    "cause.seedbed_moisture_limitation": ВІДМОВА_НЕМА_МОДЕЛІ,
+    "cause.rotation_biological_pressure": ВІДМОВА_НЕМА_МОДЕЛІ,
+    "cause.inversion_tillage_structure_degradation": ВІДМОВА_НЕМА_МОДЕЛІ,
+    "cause.resistance_selection_pressure": ВІДМОВА_НЕМА_МОДЕЛІ,
+}
+
+_ПОЯСНЕННЯ = {
+    ВІДМОВА_АВТОРИТЕТ_ПОПЕРЕДНІЙ: (
+        "крива відгуку цього показника в продукті Є і цитована, але "
+        "авторитет `soil_response` стоїть PROVISIONAL, джерело про свої "
+        "числа каже «мають право розподіляти бюджет сили ґрунту й "
+        "попереджати, і не мають права нічого забороняти», а індекс "
+        "авторитету додає «за D01 ґрунт money-ready = 0». Бюджету сили "
+        "ґрунту причинний рушій P1 не має, і будувати його тут означало б "
+        "другий метод замість одного"),
+    ВІДМОВА_НЕМА_МОДЕЛІ: (
+        "опублікованої функції «експозиція → частка врожаю» під цю причину "
+        "в продукті немає, а вигадати її виконавець права не має. "
+        "Експозиція лишається видимою, ефект — невідомим"),
+}
+
+
+def без_числа(cause_id, п_ґрунту=None):
+    """Чому ця причина числа не отримує. `None` — причина тут не оголошена."""
+    код = _БЕЗ_ЧИСЛА.get(cause_id)
+    if код is None:
         return None
-    return {"source_id": запис["source_id"], "source_kind": запис["source_kind"],
-            "library_version": КАТАЛОГ_ВЕРСІЯ,
-            "unit": запис["unit"],
-            "central": запис["central"], "low": запис["low"],
-            "high": запис["high"],
-            "target_context": запис["target_context"],
-            "applicability": запис["applicability"],
-            "assumptions": list(запис["assumptions"]),
-            "approval_state": E.ApprovalState.NOT_REVIEWED,
-            "owner_approved": False,
-            "is_local_measurement": False}
+    запис = {"cause_id": cause_id, "numeric_effect": None,
+             "refusal_reason": код,
+             "refusal_explained": _ПОЯСНЕННЯ[код],
+             "external_evidence_removed_from_product": False}
+    if код == ВІДМОВА_АВТОРИТЕТ_ПОПЕРЕДНІЙ:
+        запис["effect_source"] = джерело_ґрунту(п_ґрунту)
+    return запис
 
 
-def специфікація():
+def провенанс(cause_id, запис=None, п_ґрунту=None):
+    """Повний провенанс ефекту цієї причини — з числом або з відмовою."""
+    основа = запис or без_числа(cause_id, п_ґрунту) or {
+        "cause_id": cause_id, "numeric_effect": None,
+        "refusal_reason": ВІДМОВА_НЕМА_МОДЕЛІ,
+        "refusal_explained": _ПОЯСНЕННЯ[ВІДМОВА_НЕМА_МОДЕЛІ]}
+    return dict(основа,
+                cause_id=cause_id,
+                library_version=ВЕРСІЯ,
+                approval_state=E.ApprovalState.NOT_REVIEWED,
+                owner_approved=False,
+                is_local_measurement=False,
+                placeholder_source_labels_present=False)
+
+
+def доступні():
+    """Причини, для яких цей модуль узагалі вміє порахувати число."""
+    return frozenset({"cause.water_stress"})
+
+
+def специфікація(параметри=None, п_ґрунту=None):
+    п = параметри or ВБ.параметри()
+    культури = sorted((п.get("культури") or {}))
     return {
-        "library_version": КАТАЛОГ_ВЕРСІЯ,
-        "causes_covered": sorted(_БІБЛІОТЕКА),
-        "unit": "fraction_of_attainable_yield",
+        "library_version": ВЕРСІЯ,
+        "causes_with_a_sourced_numeric_effect": sorted(доступні()),
+        "causes_with_a_named_refusal": sorted(_БЕЗ_ЧИСЛА),
+        "placeholder_literature_labels": 0,
+        "invented_effect_fractions": 0,
+        "every_number_traceable_to_a_named_source": True,
         "effect_class": E.EffectEvidenceClass.TRANSFERRED_EXTERNAL,
         "never_becomes_local_identified": True,
         "requires_known_local_exposure": True,
         "owner_approved": False,
         "approval_state": E.ApprovalState.NOT_REVIEWED,
+        "water_effect_source": джерело_води(п),
+        "soil_effect_source": джерело_ґрунту(п_ґрунту),
+        "ky_provenance_by_crop": {
+            культура: ky_культури(культура, п) for культура in культури},
+        "crops_without_a_ky_source": sorted(
+            культура for культура in культури
+            if ky_культури(культура, п)["provenance_class"] == KY_НЕМАЄ),
+        "refusal_reason_codes": sorted({
+            ВІДМОВА_НЕМА_МОДЕЛІ, ВІДМОВА_KY_БЕЗ_ДЖЕРЕЛА,
+            ВІДМОВА_АВТОРИТЕТ_ПОПЕРЕДНІЙ, ВІДМОВА_НЕМА_ВІДНОШЕННЯ}),
     }

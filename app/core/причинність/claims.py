@@ -21,6 +21,16 @@
 ЩО НЕ БУДУЄТЬСЯ. Claim ефекту для сигналу. Сигнал ефекту не має й
 володіти ним не може — порожній запис у леджері був би запрошенням його
 колись заповнити.
+
+ПОХОДЖЕННЯ БІЛЬШЕ НЕ ПІДМІНЯЄТЬСЯ (R1). Перша редакція ставила кожному
+claim виміру `OBSERVED_RECORD`, якщо він не був прямим виміром лабораторії.
+Через це відношення ETa/ETc — число, порахуване добовим балансом, —
+виглядало спостереженням, а частка оранки в історії поля виглядала
+записом. Тепер походження бере `оцінка.ПОХОДЖЕННЯ_ПОКАЗНИКА`, і похідний
+показник ОБОВʼЯЗКОВО називає КОРЕНІ, з яких виведений: сирі опади, подану
+ET0, записану послідовність культур, записану систему обробітку. Без
+коренів похідний claim не проходить інваріант E5-13 — і це правильно, бо
+похідне число без батьків родоводу не має.
 """
 from app.core import canonical_claims as C
 from app.core import canonical_registry as R
@@ -53,8 +63,63 @@ def _ід(профіль, canonical_id, суфікс):
                                    canonical_id, суфікс)
 
 
-def _вимір(оцінка, профіль, canonical_id, run_id):
-    """Claim ВИМІРУ. Батьків не має за визначенням — він і є початком."""
+def походження(canonical_id, батьки):
+    """СПРАВЖНЄ походження цього показника, а не найзручніше.
+
+    Похідне й модельоване походження вимагає батьківських claims (E5-13).
+    Там, де оголошене походження похідне, а батьків у ланцюгу немає,
+    родовід не вигадується: походження стає `UNKNOWN_ORIGIN`. Це гірше
+    виглядає і краще описує дійсність, ніж `OBSERVED_RECORD` на числі,
+    якого ніхто не спостерігав.
+    """
+    оголошене = О.ПОХОДЖЕННЯ_ПОКАЗНИКА.get(canonical_id)
+    if оголошене is None:
+        return E.OriginType.UNKNOWN_ORIGIN
+    if оголошене in О.ПОХІДНІ_ПОХОДЖЕННЯ and not батьки:
+        return E.OriginType.UNKNOWN_ORIGIN
+    return оголошене
+
+
+def _корінь(корінь, оцінка, профіль, run_id, батьки=()):
+    """Claim величини, з якої виведений похідний показник.
+
+    Корінь сам буває похідним: відношення ETa/ETc критичної фази є виходом
+    добової моделі FAO-56, і його батьками стоять записані опади та подана
+    ET0. Тому походження обчислюється з ТИМИ батьками, які справді є.
+    """
+    значення = корінь.value
+    відоме = isinstance(значення, (int, float)) and not isinstance(значення, bool)
+    причина = None if відоме else E.MissingReason.NOT_MEASURED
+    return C.CanonicalClaim(
+        claim_id=_ід(профіль, корінь.canonical_id,
+                     оцінка.механізм.legacy_code + "::root"),
+        canonical_id=корінь.canonical_id, subject_id=_підмет(профіль),
+        grain=ЗЕРНО,
+        value=(E.NumericValue.known(значення) if відоме
+               else E.NumericValue.unknown(причина)),
+        unit=корінь.unit if відоме else None,
+        data_state=(E.DataState.AVAILABLE if відоме
+                    else E.DataState.NOT_MEASURED),
+        finding_state=(E.FindingState.PRESENT if відоме
+                       else E.FindingState.UNKNOWN),
+        origin_type=походження(корінь.canonical_id, батьки),
+        effect_evidence_class=E.EffectEvidenceClass.NOT_APPLICABLE,
+        evidence_strength=E.EvidenceStrength.UNASSESSED,
+        conflict_state=E.ConflictState.UNASSESSED,
+        approval_state=E.ApprovalState.NOT_REVIEWED,
+        temporal=(корінь.temporal or оцінка.temporal
+                  or E.TemporalValidity(E.TemporalState.DATE_UNKNOWN)),
+        missing_reason=причина, method=_МЕТОД, run=_прогон(профіль, run_id),
+        input_claim_ids=tuple(батьки))
+
+
+def _вимір(оцінка, профіль, canonical_id, run_id, батьки=()):
+    """Claim ПОКАЗНИКА. Його походження оголошене, а не вгадане.
+
+    Батьків може не бути — тоді показник і є початком ланцюга. Але якщо
+    оголошене походження похідне, батьки обовʼязкові: саме вони роблять
+    `DERIVED_CALCULATION` правдою, а не ярликом.
+    """
     показники = оцінка.показники.get("indicators") or {}
     значення = показники.get(canonical_id)
     відоме = isinstance(значення, (int, float)) and not isinstance(значення, bool)
@@ -62,6 +127,11 @@ def _вимір(оцінка, профіль, canonical_id, run_id):
                (E.MissingReason.NOT_MEASURED
                 if оцінка.стан == О.НЕ_ПЕРЕВІРЯЄТЬСЯ
                 else E.MissingReason.NO_SIGNAL_DETECTED))
+    власне = походження(canonical_id, батьки)
+    # Батьки протягуються лише там, де походження справді похідне: ставити
+    # родовід виміряному числу означало б сказати, що лабораторія щось
+    # порахувала з опадів.
+    родовід = (tuple(батьки) if власне in О.ПОХІДНІ_ПОХОДЖЕННЯ else ())
     return C.CanonicalClaim(
         claim_id=_ід(профіль, canonical_id, оцінка.механізм.legacy_code),
         canonical_id=canonical_id, subject_id=_підмет(профіль), grain=ЗЕРНО,
@@ -72,16 +142,15 @@ def _вимір(оцінка, профіль, canonical_id, run_id):
                     else E.DataState.NOT_MEASURED),
         finding_state=(E.FindingState.PRESENT if відоме
                        else E.FindingState.UNKNOWN),
-        origin_type=(оцінка.origin if оцінка.origin in (
-            E.OriginType.DIRECT_MEASUREMENT, E.OriginType.OBSERVED_RECORD)
-            else E.OriginType.OBSERVED_RECORD),
+        origin_type=власне,
         effect_evidence_class=E.EffectEvidenceClass.NOT_APPLICABLE,
         evidence_strength=E.EvidenceStrength.UNASSESSED,
         conflict_state=E.ConflictState.UNASSESSED,
         approval_state=E.ApprovalState.NOT_REVIEWED,
         temporal=(оцінка.temporal
                   or E.TemporalValidity(E.TemporalState.DATE_UNKNOWN)),
-        missing_reason=причина, method=_МЕТОД, run=_прогон(профіль, run_id))
+        missing_reason=причина, method=_МЕТОД, run=_прогон(профіль, run_id),
+        input_claim_ids=родовід)
 
 
 def _стан(оцінка, профіль, canonical_id, батьки, run_id):
@@ -191,9 +260,21 @@ def _ефект(оцінка, профіль, батьки, run_id, індекс
 
 
 def ланцюг(оцінка, профіль, run_id):
-    """Повний ланцюг claims однієї оцінки, від виміру до ефекту."""
+    """Повний ланцюг claims однієї оцінки, від кореня до ефекту."""
     м = оцінка.механізм
     вихід, батьки, типи = [], (), {}
+    # КОРЕНІ ЙДУТЬ ПЕРШИМИ. Сирі опади, подана ET0, записана послідовність
+    # культур, записана система обробітку — те, з чого похідний показник
+    # справді виведений. Без них `DERIVED_CALCULATION` був би ярликом.
+    за_тожсамістю = {}
+    for корінь in оцінка.корені:
+        свої = tuple(за_тожсамістю[і] for і in корінь.батьки
+                     if і in за_тожсамістю)
+        claim = _корінь(корінь, оцінка, профіль, run_id, свої)
+        вихід.append(claim)
+        за_тожсамістю[корінь.canonical_id] = claim.claim_id
+        типи[claim.claim_id] = R.get_entity(корінь.canonical_id).semantic_type
+        батьки = батьки + (claim.claim_id,)
     for крок in м.шлях:
         тип = R.get_entity(крок).semantic_type
         останній = крок == м.шлях[-1] and крок == м.canonical_id
@@ -204,7 +285,8 @@ def ланцюг(оцінка, профіль, run_id):
             # Сигнал ефекту не має. Порожнього запису в леджері не буде.
             вихід.append(_стан(оцінка, профіль, крок, батьки, run_id))
             continue
-        claim = (_вимір(оцінка, профіль, крок, run_id) if тип in _ВИМІРЯНІ
+        claim = (_вимір(оцінка, профіль, крок, run_id, батьки)
+                 if тип in _ВИМІРЯНІ
                  else _стан(оцінка, профіль, крок, батьки, run_id))
         вихід.append(claim)
         типи[claim.claim_id] = тип
