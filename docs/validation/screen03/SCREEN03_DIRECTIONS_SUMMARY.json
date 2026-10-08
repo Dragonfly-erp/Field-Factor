@@ -150,6 +150,21 @@
         "per-indicator zonal spread"
       ]
     },
+    "assessment_grain_by_direction": {
+      "hybrid": "FIELD_CROP_SEASON",
+      "sowing": "FIELD_CROP_SEASON",
+      "nutrition": "FIELD",
+      "rotation": "FIELD_CROP_SEASON",
+      "protection": "FIELD_CROP_SEASON",
+      "tillage": "FIELD_CROP_SEASON",
+      "liming": "FIELD",
+      "water": "FIELD_CROP_SEASON",
+      "precision": "FIELD"
+    },
+    "field_grain_direction_does_not_claim_a_season_effect": true,
+    "historical_season_effect_needs_evidence_dated_before_the_season": true,
+    "field_wide_verdict_cannot_become_a_season_finding": true,
+    "historical_attribution_implies_a_future_gain": false,
     "water_effect_single_owner": "water",
     "no_direction_invents_a_numeric_effect": true,
     "soil_response_authority_reused": true,
@@ -220,8 +235,7 @@
         "EVALUATED_WITH_PARTIAL_INPUTS": 120
       },
       "assessment_directions": {
-        "LIMITING": 4,
-        "UNKNOWN": 116
+        "UNKNOWN": 120
       },
       "field_level_evaluations": 22,
       "fields_evaluated_on_at_least_one_season": 22,
@@ -314,9 +328,7 @@
         "NOT_EVALUATED_REQUIRED_INPUT_MISSING": 2
       },
       "assessment_directions": {
-        "FAVORABLE": 28,
-        "LIMITING": 30,
-        "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED": 60,
+        "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED": 118,
         "UNKNOWN": 2
       },
       "field_level_evaluations": 22,
@@ -334,9 +346,9 @@
         "NO_SOURCE_BACKED_RESPONSE_MODEL": 118,
         "REQUIRED_INPUT_NOT_RECORDED": 2
       },
-      "positive_findings": 28,
-      "negative_findings": 30,
-      "neutral_findings": 60,
+      "positive_findings": 0,
+      "negative_findings": 0,
+      "neutral_findings": 118,
       "unknown_findings": 120,
       "action_candidates": 356
     },
@@ -399,7 +411,7 @@
       "positive_findings": 53,
       "negative_findings": 67,
       "neutral_findings": 0,
-      "unknown_findings": 0,
+      "unknown_findings": 120,
       "action_candidates": 187
     },
     "water": {
@@ -429,6 +441,7 @@
         "KY_SOURCE_ABSENT_FOR_CROP": 1,
         "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 2,
         "NO_EXCESS_OVER_SAME_SEASON_REFERENCE_PEERS": 2,
+        "NO_SOURCE_BACKED_RESPONSE_MODEL": 1,
         "REFERENCE_NOT_MONEY_READY": 1,
         "STATE_NOT_PRESENT": 74,
         "TRANSFERABILITY_NOT_PERMITTED": 14,
@@ -480,12 +493,13 @@
   "placeholder_direction_records": 0,
   "money_present": false,
   "run_schema": "fieldfactor.screen03-nine-directions-run/v1.0",
-  "git_sha": "66d9779e21fb6c906a68e3dd86c5cfef6f705820",
+  "git_sha": "411265ecb29749ad561635bc67f424c46e73ee94",
   "data_snapshot_id": "еталон-ca74ed810e317cf64a0f",
   "p1_targets": 569,
   "p2_targets": 120,
   "privacy": {
-    "contains": "aggregate counts, distributions, contract and masked registry positions",
-    "does_not_contain": "field codes, coordinates, raw yields or private paths"
+    "contains": "aggregate counts and distributions over the cohort, the API contract, and the count of fields — no per-field values",
+    "does_not_contain": "field codes, field names, coordinates, per-field yields, village or brigade names, private paths",
+    "field_identity": "absent: this file carries no field-level rows at all"
   }
 }

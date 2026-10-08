@@ -180,8 +180,8 @@ def покриття_поля(поле, дані):
     з_журналом = [с for с in сезони
                   if (дані.сезон(поле, с["season"]) or {}).get(
                       "management_source")]
-    зони = дані.зони(поле)
-    return {
+    зони = дані.унікальні_зони(поле)
+    покриття = {
         "yield_history_seasons": len(сезони),
         "seasons_with_an_operation_record": len(з_журналом),
         "soil_laboratory": ознаки.get("soil_source") == "laboratory",
@@ -191,14 +191,46 @@ def покриття_поля(поле, дані):
             and int(ознаки["state_as_of_year"]) >= max(
                 int(с["season"]) for с in сезони)),
         "measured_soil_zones": len(зони),
+        "zonal_rows_read": len(дані.зони(поле)),
         "terrain_derivatives": ознаки.get("terrain_source"),
         "field_contour": bool(геометрія.get("має_контур")),
         "field_area_ha": геометрія.get("площа_га"),
         "weather_point": геометрія.get("метеоточка_id"),
         "deep_profile_cohort": поле in дані.глибокі,
-        "protection_layer": False,
         "field_traffic_layer": False,
         "measured_zonal_yield": False,
+    }
+    # ПОКРИТТЯ ЗАХИСТОМ — З РЕАЛЬНИХ ДЖЕРЕЛ, НЕ З КОНСТАНТИ.
+    #
+    # Чотири різні твердження, які не можна зливати в одну двійку: шар є в
+    # господарстві · записи є в цього поля · обробки є в цьому сезоні ·
+    # скаутинг і ефективність є взагалі. Остання відповідь — ні.
+    покриття.update(покриття_захисту(поле, дані))
+    return покриття
+
+
+def покриття_захисту(поле, дані):
+    """Чим саме підтверджений захист цього поля. Записана обробка — не доказ,
+    що тиск був контрольований."""
+    джерела = дані.джерела_захисту()
+    сезони = дані.сезони_поля(поле)
+    з_обробками = [с for с in сезони
+                   if дані.захист_сезону(поле, с["season"])]
+    усього = sum(len(дані.захист_сезону(поле, с["season"])) for с in сезони)
+    return {
+        "protection_source_available_for_the_farm": bool(джерела),
+        "protection_sources": джерела,
+        "protection_records_for_this_field": усього > 0,
+        "protection_applications_recorded": усього,
+        "seasons_with_a_protection_application": len(з_обробками),
+        "seasons_without_a_protection_application": len(сезони) - len(
+            з_обробками),
+        "field_resistance_verdict_available": bool(дані.резистентність(поле)),
+        "scouting_records": False,
+        "measured_protection_efficacy": False,
+        "recorded_application_proves_pressure_was_controlled": False,
+        # Сумісність зі старим ключем: тепер він ПОХОДИТЬ із даних.
+        "protection_layer": усього > 0,
     }
 
 

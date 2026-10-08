@@ -527,9 +527,28 @@ def сівба(ц, дані):
                             "was optimal"})
     # Напрям оцінки стоїть на тому, що встановлено: обмеження сходів — якщо
     # його знайдено; інакше — невідоме щодо практики.
-    о.direction = ОБМЕЖУЄ if о.negative else НЕВІДОМО
+    # Стан сходів оцінений на ДАТІ. Якщо дата виведена, а не записана, то й
+    # висновок про сходи стоїть на виведеній даті — і присудом сезону стати
+    # не може, хоч і лишається видимим доказом.
+    о.direction = ОБМЕЖУЄ if (о.negative and фактична) else НЕВІДОМО
+    if о.negative and not фактична:
+        о.unknown.append({
+            "what": "whether establishment actually limited this season",
+            "why": "the establishment check ran on an INFERRED sowing date, "
+                   "not a documented one",
+            "finding_at_the_inferred_date": ОБМЕЖУЄ,
+            "explicit_warning": "a finding computed at an inferred date is a "
+                                "hypothesis about this season, not an "
+                                "established season-specific limitation"})
     о.components = {
         "establishment_conditions": стан_сходів,
+        "assessment_direction_describes": "THIS_FIELD_SEASON",
+        "assessment_direction_describes_this_season": True,
+        "establishment_conditions_evaluated_at": (
+            "DOCUMENTED_SOWING_DATE" if фактична else "INFERRED_SOWING_DATE"),
+        "season_specific_establishment_effect": (
+            стан_сходів if (фактична and стан_сходів != НЕВІДОМО)
+            else "NOT_ESTABLISHED"),
         "sowing_date_is_a_recorded_fact": фактична,
         "seeding_rate_recorded": норма is not None,
         "sowing_practice_optimality": "NOT_ESTABLISHED",
@@ -545,9 +564,10 @@ def сівба(ц, дані):
                            "seeding rate to a yield fraction for these crops",
         "consequence": "timing and density are reported as states and "
                        "practices; no conditional delta-Y is produced"})
-    о.actions.append(_дія("action.adjust_sowing_date",
-                          "MAINTAIN" if стан_сходів == СПРИЯТЛИВО else "ADAPT",
-                          "the sowing date is a decision taken every season"))
+    о.actions.append(_дія("action.adjust_sowing_date", "ADAPT",
+                          "the sowing date is a decision taken every season; "
+                          "whether the current one is right is not "
+                          "established here"))
     if норма is not None:
         о.actions.append(_дія("action.adjust_seeding_rate", "CANDIDATE",
                               "a seeding rate is recorded and can be changed",
@@ -555,8 +575,10 @@ def сівба(ц, дані):
     о.actions.append(_дія("action.assess_establishment", "OBSERVE",
                           "establishment is what would confirm or refute the "
                           "timing decision"))
-    о.response = (ВІДПОВІДЬ_ЗБЕРЕГТИ if стан_сходів == СПРИЯТЛИВО
-                  else ВІДПОВІДЬ_КАНДИДАТ)
+    # MAINTAIN_CURRENT_PRACTICE — це присуд про практику. Доки оптимальність
+    # практики не встановлена, його тут бути не може: чистий стан сходів на
+    # МЕДІАННІЙ даті не є підставою радити «лишити як є».
+    о.response = ВІДПОВІДЬ_КАНДИДАТ
     о.applicability = ("sowing date and rate are fully controllable next "
                        "season; neither their suitability nor the size of any "
                        "response is established here")
@@ -588,8 +610,16 @@ _КОД_ЕЛЕМЕНТА = {"P": "Г3", "K": "Г4", "Mg": "Г5", "S": "Г6", "N"
 
 def живлення(ц, дані):
     """N · P · K · Mg · S: вимір, застосоване, крива відгуку, час проби."""
-    о = Оцінка(НАПРЯМ_ЖИВЛЕННЯ, ц["field"], ц["crop"], ц["season"])
-    о.method_version = "nutrition-view/1.0.0"
+    # ЗЕРНО ЦЬОГО НАПРЯМУ — ПОЛЕ, А НЕ СЕЗОН.
+    #
+    # Лабораторна проба описує ҒРУНТ ПОЛЯ, а не окремий сезон: одна проба
+    # стоїть за всіма сезонами поля. Тому напрям оцінює ВИМІРЯНИЙ СТАН ПОЛЯ
+    # (це справжня, корисна й перевірювана заява), а вплив на конкретний
+    # сезон лишається окремою відповіддю — і вона NOT_ESTABLISHED, доки
+    # проба не датована перед сезоном.
+    о = Оцінка(НАПРЯМ_ЖИВЛЕННЯ, ц["field"], ц["crop"], ц["season"],
+               scope=ЗЕРНО_ПОЛЯ)
+    о.method_version = "nutrition-view/2.0.0"
     о.source_version = "soil_response authority via відгук_ґрунту"
     ознаки = дані.ознаки(ц["field"]) or {}
     журнал = дані.операція(ц["field"], ц["season"]) or {}
@@ -686,19 +716,47 @@ def живлення(ц, дані):
     о.state = (ОЦІНЕНО if (обмежень + сприятливих) >= 4
                else ОЦІНЕНО_ЧАСТКОВО if (обмежень + сприятливих)
                else НЕ_ОЦІНЕНО)
-    о.direction = (ОБМЕЖУЄ if обмежень else
-                   СПРИЯТЛИВО if сприятливих and not невідомих else
-                   НЕЙТРАЛЬНО if сприятливих else НЕВІДОМО)
+    # ВИМІРЯНИЙ СТАН ПОЛЯ І ВПЛИВ НА ЦЕЙ СЕЗОН — ДВІ РІЗНІ РЕЧІ.
+    #
+    # Проба 2026 року описує поле ЗАРАЗ. Назвати нею 2022-й «обмеженим» —
+    # означає судити минуле пізнішим виміром. Тому виміряний стан лишається
+    # повністю видимим (числа, пороги, елементи), а присуд САМОГО СЕЗОНУ
+    # стоїть лише там, де проба датована ПЕРЕД сезоном.
     клас_часу = (часовий or {}).get("soil_evidence_temporal_class")
+    сезонно_чинний = клас_часу == "SEASON_VALID_HISTORICAL_EVIDENCE"
+    виміряний_стан = (ОБМЕЖУЄ if обмежень else
+                      СПРИЯТЛИВО if сприятливих and not невідомих else
+                      НЕЙТРАЛЬНО if сприятливих else НЕВІДОМО)
+    # Напрям каже про ПОЛЕ: його виміряний стан. Про сезон він каже окремо.
+    о.direction = виміряний_стан
+    if not сезонно_чинний:
+        о.unknown.append({
+            "what": "whether soil nutrition limited or helped THIS season",
+            "why": "the only protocol is not dated before this season",
+            "soil_evidence_temporal_class": клас_часу,
+            "current_measured_field_state": виміряний_стан,
+            "explicit_warning": "the measured levels describe the field as "
+                                "sampled; they do NOT establish a proven "
+                                "influence on this season"})
     о.components = {
-        "measured_nutrient_state": (ОБМЕЖУЄ if обмежень else
-                                    СПРИЯТЛИВО if сприятливих else НЕВІДОМО),
+        "current_measured_field_state": виміряний_стан,
+        "historical_season_effect_assessment": (
+            виміряний_стан if сезонно_чинний else "NOT_ESTABLISHED"),
+        "measured_nutrient_state": виміряний_стан,
+        "assessment_direction_describes": "THE_MEASURED_FIELD_STATE",
+        "assessment_direction_describes_this_season": False,
         "elements_below_the_critical_level": обмежень,
         "elements_sufficient": сприятливих,
         "elements_unknown": невідомих,
         "soil_evidence_temporal_class": клас_часу,
-        "establishes_a_historical_state_of_this_season": (
-            клас_часу == "SEASON_VALID_HISTORICAL_EVIDENCE"),
+        "establishes_a_historical_state_of_this_season": сезонно_чинний,
+        "retrospective_hypothesis": (None if сезонно_чинний else {
+            "hypothesis": виміряний_стан,
+            "protocol_date": дата_проби,
+            "target_season": ц["season"],
+            "requires_assuming": "the measured state did not change between "
+                                 "the season and the sampling date",
+            "uncertainty": "unquantified"}),
         "quantified_historical_effect": "NOT_ESTABLISHED",
         "why_not_quantified": "the soil response authority is PROVISIONAL and "
                               "does not permit a standalone historical effect",
@@ -904,8 +962,8 @@ def захист(ц, дані):
                               "itself visible"))
         о.components = {
             "recorded_applications": "NONE_FOR_THIS_SEASON",
-            "mode_of_action_rotation": "NOT_ESTABLISHED",
-            "resistance_risk": "NOT_ESTABLISHED",
+            "season_specific_programme": "NOT_RECORDED",
+            "season_specific_protection_effect": "NOT_ESTABLISHED",
             "protection_efficacy": "NOT_ESTABLISHED",
             "why_not_established": "no application recorded for this "
                                    "field-season"}
@@ -947,41 +1005,65 @@ def захист(ц, дані):
                          "state_assessment": оцінка.get("state_assessment"),
                          "effect_state": оцінка.get("effect_state")})
 
-    о.state = ОЦІНЕНО if (пестициди and резист) else ОЦІНЕНО_ЧАСТКОВО
-    if критичні:
-        о.direction = ОБМЕЖУЄ
-        о.negative.append({
-            "what": "mode-of-action repetition judged CRITICAL on this field",
+    о.state = ОЦІНЕНО if пестициди else ОЦІНЕНО_ЧАСТКОВО
+
+    # ПРИСУД ПОЛЯ ЗА ВСІ РОКИ НЕ Є ПРИСУДОМ ЦЬОГО СЕЗОНУ.
+    #
+    # `resistance_field.json` дивиться на поле через усі записані роки — у
+    # тому числі ПІЗНІШІ за цей сезон. Поставити його присуд сезону 2022
+    # означало б судити 2022-й даними 2025-го. Тому присуд поля живе як
+    # ПЕРСПЕКТИВА УПРАВЛІННЯ зі своїм часовим масштабом, а сезонна оцінка
+    # стоїть рівно на тому, що записано ЦЬОГО сезону.
+    перспектива = ("CRITICAL" if критичні else "SIGNAL" if сигнали else
+                   "WITHIN_NORM" if у_нормі else "NOT_ESTABLISHED")
+    роки_вироку = sorted({int(р["рік"]) for р in moa_рядки if р.get("рік")})
+    if резист:
+        о.neutral.append({
+            "what": "field-wide resistance outlook across the recorded years",
+            "outlook": перспектива,
             "modes_of_action": [str(р.get("moa_group") or р.get("moa_code"))
-                                for р in критичні],
+                                for р in (критичні or сигнали or у_нормі)],
             "detail": [{к: р.get(к) for к in
                         ("moa_code", "moa_group", "років_поспіль",
                          "частка_років", "ризик_резистентності", "стан")}
-                       for р in критичні],
-            "caveat": "resistance selection pressure is a RULE verdict on the "
-                      "application pattern, not a measured yield loss"})
-    elif сигнали:
+                       for р in (критичні or сигнали or у_нормі)],
+            "time_scope": "FIELD_ACROSS_ALL_RECORDED_YEARS",
+            "established_for_this_season": False,
+            "may_use_later_years_than_this_season": True,
+            "is_an_established_yield_loss": False,
+            "caveat": "this is a RULE verdict on the field's application "
+                      "pattern over years, not a finding independently "
+                      "established for this season"})
+    # Сезонне: скільки обробок кожним MoA саме цього року. Поріг тут не
+    # вигадується — число показується як є.
+    повтори = [р for р in moa_рядки
+               if (р.get("кількість_обробок_цим_moa_за_рік") or 0) >= 2]
+    if moa_рядки:
+        о.observations.append({
+            "what": "modes of action applied in THIS season",
+            "moa_rows_this_season": len(moa_рядки),
+            "modes_with_two_or_more_applications_this_season": [
+                str(р.get("moa_group") or р.get("moa_code")) for р in повтори],
+            "threshold_applied": None,
+            "why_no_threshold": "no sourced per-season application limit for "
+                                "these modes of action on these crops",
+            "time_scope": "THIS_FIELD_SEASON",
+            "origin_type": E.OriginType.OBSERVED_RECORD})
+    if пестициди:
         о.direction = НЕЙТРАЛЬНО
         о.neutral.append({
-            "what": "mode-of-action repetition raised a SIGNAL on this field",
-            "modes_of_action": [str(р.get("moa_group") or р.get("moa_code"))
-                                for р in сигнали],
-            "requires_decision_assessment": True,
-            "is_an_established_yield_loss": False})
-    elif у_нормі:
-        о.direction = СПРИЯТЛИВО
-        о.positive.append({
-            "what": "mode-of-action rotation stays within the norm on every "
-                    "recorded mode of action for this field",
-            "modes_of_action_checked": len(у_нормі),
-            "why_it_matters": "a documented compliant rotation is a real "
-                              "favorable result, not an absent problem"})
+            "what": "a protection programme is documented for this season",
+            "pesticide_applications": len(пестициди),
+            "classes": sorted(за_класом),
+            "established_season_specific_effect": False,
+            "why": "the programme is recorded, but with no scouting record "
+                   "and no efficacy function nothing about its effect on THIS "
+                   "season is established"})
     else:
         о.direction = НЕВІДОМО
         о.unknown.append({
-            "what": "resistance risk of this application pattern",
-            "why": "applications are recorded but the pipeline produced no "
-                   "resistance verdict for this field"})
+            "what": "protection of this season",
+            "why": "no pesticide application recorded for this field-season"})
 
     # Якість записаного · норми переважно з каталогу, не з ваги в полі.
     якість = {"event_confidence": dict(sorted(впевненість.items())),
@@ -1014,8 +1096,7 @@ def захист(ц, дані):
                             "pressure was controlled, and their absence is "
                             "NOT evidence that pressure was absent"})
 
-    о.actions.append(_дія("action.rotate_moa",
-                          "CORRECT" if критичні else "CANDIDATE",
+    о.actions.append(_дія("action.rotate_moa", "CANDIDATE",
                           "mode-of-action rotation is the standard "
                           "anti-resistance instrument and the recorded "
                           "pattern is what it acts on"))
@@ -1028,19 +1109,22 @@ def захист(ц, дані):
     о.components = {
         "recorded_applications": len(події),
         "pesticide_applications": len(пестициди),
-        "mode_of_action_rotation": ("CRITICAL" if критичні else
-                                    "SIGNAL" if сигнали else
-                                    "WITHIN_NORM" if у_нормі else
-                                    "NOT_ESTABLISHED"),
-        "resistance_risk_verdict_scope": "FIELD_ACROSS_RECORDED_YEARS",
+        "assessment_direction_describes": "THIS_FIELD_SEASON",
+        "assessment_direction_describes_this_season": True,
+        "season_specific_programme": ("DOCUMENTED" if пестициди
+                                      else "NOT_RECORDED"),
+        "season_specific_protection_effect": "NOT_ESTABLISHED",
+        "field_management_outlook": перспектива,
+        "field_management_outlook_scope": "FIELD_ACROSS_ALL_RECORDED_YEARS",
+        "field_outlook_established_for_this_season": False,
+        "outlook_years_in_the_record": роки_вироку,
         "applied_rate_is_measured": False,
         "protection_efficacy": "NOT_ESTABLISHED",
         "pressure_actually_observed": "NOT_RECORDED",
         "why_efficacy_not_established": "no scouting record and no efficacy "
                                         "function for these products",
     }
-    о.response = (ВІДПОВІДЬ_КАНДИДАТ if критичні or сигнали
-                  else ВІДПОВІДЬ_ЗБЕРЕГТИ if у_нормі else ВІДПОВІДЬ_КАНДИДАТ)
+    о.response = ВІДПОВІДЬ_КАНДИДАТ
     о.applicability = ("the programme and the rotation of modes of action are "
                        "fully controllable next season; the size of any yield "
                        "response is not established")
@@ -1157,8 +1241,10 @@ def обробіток(ц, дані):
 
 def вапнування(ц, дані):
     """Кислотність як стан і вапнування як інструмент — через чинний P4."""
-    о = Оцінка(НАПРЯМ_ВАПНУВАННЯ, ц["field"], ц["crop"], ц["season"])
-    о.method_version = "liming-view/1.0.0 · reuses app/core/liming.py"
+    # Зерно — ПОЛЕ: реакція ґрунту виміряна на полі, не на сезоні.
+    о = Оцінка(НАПРЯМ_ВАПНУВАННЯ, ц["field"], ц["crop"], ц["season"],
+               scope=ЗЕРНО_ПОЛЯ)
+    о.method_version = "liming-view/2.0.0 · reuses app/core/liming.py"
     о.source_version = "soil_response authority via відгук_ґрунту"
     ознаки = дані.ознаки(ц["field"]) or {}
     додаткові = дані.хімія_плюс(ц["field"]) or {}
@@ -1243,29 +1329,74 @@ def вапнування(ц, дані):
                                     "model to this field"))
     о.state = (ОЦІНЕНО if оцінка.get("state_assessment") in
                ("STATE_PRESENT", "STATE_ABSENT") else ОЦІНЕНО_ЧАСТКОВО)
-    о.direction = (ОБМЕЖУЄ if о.negative else
-                   СПРИЯТЛИВО if о.positive else НЕВІДОМО)
     клас_часу = (часовий or {}).get("soil_evidence_temporal_class")
+    сезонно_чинний = клас_часу == "SEASON_VALID_HISTORICAL_EVIDENCE"
+    виміряний_стан = (ОБМЕЖУЄ if о.negative else
+                      СПРИЯТЛИВО if о.positive else НЕВІДОМО)
+    о.direction = виміряний_стан
+    if not сезонно_чинний and виміряний_стан != НЕВІДОМО:
+        о.unknown.append({
+            "what": "whether soil reaction limited or helped THIS season",
+            "why": "the only protocol is not dated before this season",
+            "soil_evidence_temporal_class": клас_часу,
+            "current_measured_field_state": виміряний_стан,
+            "explicit_warning": "the measured reaction describes the field as "
+                                "sampled; it does NOT establish a proven "
+                                "influence on this season"})
     о.components = {
-        "measured_soil_reaction_state": (ОБМЕЖУЄ if о.negative else
-                                         СПРИЯТЛИВО if о.positive
-                                         else НЕВІДОМО),
+        "current_measured_field_state": виміряний_стан,
+        "historical_season_effect_assessment": (
+            виміряний_стан if сезонно_чинний else "NOT_ESTABLISHED"),
+        "measured_soil_reaction_state": виміряний_стан,
+        "assessment_direction_describes": "THE_MEASURED_FIELD_STATE",
+        "assessment_direction_describes_this_season": False,
         "soil_evidence_temporal_class": клас_часу,
-        "establishes_a_historical_state_of_this_season": (
-            клас_часу == "SEASON_VALID_HISTORICAL_EVIDENCE"),
+        "establishes_a_historical_state_of_this_season": сезонно_чинний,
+        "retrospective_hypothesis": (None if сезонно_чинний else {
+            "hypothesis": виміряний_стан,
+            "protocol_date": ознаки.get("state_measured_at"),
+            "target_season": ц["season"],
+            "requires_assuming": "the measured reaction did not change "
+                                 "between the season and the sampling date",
+            "uncertainty": "unquantified"}),
         "existing_liming_model_status": застосовність.get(
             "liming_model_status"),
         "existing_liming_model_decides": застосовність.get(
             "liming_model_applicable"),
+        "existing_liming_model_requires_liming": застосовність.get(
+            "liming_is_required"),
         "quantified_historical_effect": "NOT_ESTABLISHED",
     }
-    if о.negative and застосовність.get("liming_model_applicable"):
-        о.actions.append(_дія("action.liming", "CORRECT",
+    # КАНДИДАТ ВАПНУВАННЯ ІДЕ ВІД СТАТУСУ МОДЕЛІ, А НЕ ВІД ТОГО, ЩО МОДЕЛЬ
+    # ВІДПОВІЛА. «Без вапнування» — це теж чинна відповідь, і вона означає
+    # РІВНО «вапнувати нічого», навіть якщо P1 підняв сигнал кислотності.
+    статус = застосовність.get("liming_model_status")
+    потрібно = статус == застосовність.get("liming_model_required_status")
+    на_межі = статус == застосовність.get("liming_model_boundary_status")
+    if о.negative and (потрібно or на_межі):
+        о.actions.append(_дія("action.liming",
+                              "CORRECT" if потрібно else "CANDIDATE",
                               "measured acidity is outside the working band "
-                              "and the existing liming model applies",
+                              "and the existing liming model concludes %r"
+                              % статус,
                               "rate and product come from the liming screen, "
                               "not from here"))
         о.response = ВІДПОВІДЬ_КАНДИДАТ
+    elif о.negative:
+        # Сигнал кислотності є, а модель каже не вапнувати або не може
+        # назвати норму. Кандидата немає, і причина названа.
+        о.response = ВІДПОВІДЬ_НЕМАЄ
+        о.notes.append("P1 raised an acidity signal, but the existing liming "
+                       "model concludes %r: no liming candidate is offered "
+                       "and none is invented" % статус)
+        о.missing_reasons.append({
+            "reason": БЕЗ_МОДЕЛІ,
+            "what_is_missing": "agreement between the acidity signal and the "
+                               "existing liming model",
+            "liming_model_status": статус,
+            "liming_model_basis": застосовність.get("liming_model_basis"),
+            "consequence": "the acidity state stays visible; no liming action "
+                           "is proposed against the existing model"})
     elif о.direction == СПРИЯТЛИВО:
         о.response = ВІДПОВІДЬ_ЗБЕРЕГТИ
         о.notes.append("no liming candidate: reaction is already inside the "
@@ -1417,9 +1548,34 @@ def вода(ц, дані):
             "consequence": "the physical estimate stays diagnostic; it does "
                            "not reduce strict UNATTRIBUTED and does not "
                            "become money"})
-    о.response = (ВІДПОВІДЬ_ПІДТРИМАНА if (бронь or 0) > 0
-                  else ВІДПОВІДЬ_КАНДИДАТ if (тиск or 0) > 0
+    # ІСТОРИЧНА ВТРАТА НЕ Є ПІДТВЕРДЖЕНОЮ МАЙБУТНЬОЮ ВІДПОВІДДЮ.
+    #
+    # Заброньовані 0,26 т/га водної втрати 2026 року кажуть, що тоді забрала
+    # вода. Вони НЕ кажуть, що якась дія наступного року поверне ці 0,26:
+    # для цього потрібні конкретна дія, базова лінія, альтернатива й
+    # джерельна модель умовного відгуку. Ні того, ні іншого тут немає —
+    # дефіцит у критичній фазі на дощовому полі взагалі не керований.
+    # Тому відповідь лишається КАНДИДАТОМ, а число — історичним.
+    о.response = (ВІДПОВІДЬ_КАНДИДАТ if (тиск or 0) > 0
                   else ВІДПОВІДЬ_ЗБЕРЕГТИ)
+    о.components = {
+        "historical_water_loss_booked_t_ha": бронь,
+        "historical_attribution_implies_a_future_gain": False,
+        "future_conditional_response": "NOT_ESTABLISHED",
+        "why_future_response_not_established":
+            "no action, baseline, alternative and sourced conditional "
+            "response model for rainfed critical-phase water deficit",
+        "water_deficit_itself_is_controllable": False,
+    }
+    if (бронь or 0) > 0:
+        о.missing_reasons.append({
+            "reason": БЕЗ_МОДЕЛІ,
+            "what_is_missing": "a specific action with a baseline, an "
+                               "alternative and a sourced conditional "
+                               "response function for water",
+            "consequence": "the booked historical loss stays historical: it "
+                           "does NOT become a supported future response and "
+                           "no action is credited with recovering it"})
     о.origin = E.OriginType.DERIVED_CALCULATION
     о.strength = (E.EvidenceStrength.LOW if (тиск or 0) > 0
                   else E.EvidenceStrength.UNASSESSED)
@@ -1436,7 +1592,11 @@ def точність(ц, дані):
                scope=ЗЕРНО_ПОЛЯ)
     о.method_version = "precision-view/1.0.0"
     ознаки = дані.ознаки(ц["field"]) or {}
-    зони = дані.зони(ц["field"])
+    # УНІКАЛЬНІ зони: дубль того самого `zone_id` не стає другою пробою й не
+    # може зробити «оцінений» багатозональний присуд з одного відбору.
+    зони = дані.унікальні_зони(ц["field"])
+    прочитано = len(дані.зони(ц["field"]))
+    конфлікти = дані.зональні_конфлікти(ц["field"])
     геометрія = дані.геометрія(ц["field"]) or {}
     о.mechanisms.append("state.within_field_soil_heterogeneity")
     # Тожсамість зон перевіряється, а не приймається на віру: два рядки з
@@ -1444,16 +1604,19 @@ def точність(ц, дані):
     ід_зон = [з.get("zone_id") for з in зони]
     унікальні = sorted({і for і in ід_зон if і})
     без_ід = sum(1 for і in ід_зон if not і)
-    дублі = len(ід_зон) - без_ід - len(унікальні)
+    дублі = прочитано - len(зони)
     клас_підтримки = ("NO_SPATIAL_SUPPORT" if not зони else
                       "SINGLE_COMPOSITE_SAMPLE" if len(унікальні) + без_ід < 2
                       else "MEASURED_ZONAL_SAMPLING")
     о.observations.append({
         "what": "spatial support available for this field",
         "measured_soil_zones": len(зони),
+        "zonal_rows_read": прочитано,
         "unique_zone_ids": len(унікальні),
         "zone_rows_without_an_id": без_ід,
         "duplicate_zone_id_rows": дублі,
+        "duplicates_counted_as_independent_zones": False,
+        "duplicate_value_conflicts": конфлікти,
         "spatial_support_class": клас_підтримки,
         "zones_declared_in_the_soil_summary": ознаки.get("soil_zones"),
         "field_contour_available": bool(геометрія.get("має_контур")),
@@ -1466,8 +1629,15 @@ def точність(ц, дані):
         "independent_per_season_evidence": False,
         "origin_type": E.OriginType.DIRECT_MEASUREMENT})
     if дублі:
-        о.notes.append("zonal rows share a zone id: duplicates are reported, "
-                       "not silently counted as independent samples")
+        о.notes.append("%d zonal rows share a zone id with another: they are "
+                       "collapsed into one measured zone, not counted as "
+                       "independent samples" % дублі)
+    if конфлікти:
+        о.unknown.append({
+            "what": "duplicate zonal records disagree on a measured value",
+            "conflicts": конфлікти,
+            "resolution": "the indicator is set to unknown for that zone: no "
+                          "row is silently preferred over the other"})
     о.missing_inputs.append("measured_zonal_yield")
     о.missing_reasons.append({
         "reason": БЕЗ_ВХОДУ,
@@ -1574,6 +1744,8 @@ def точність(ц, дані):
                               "automatically beneficial"})
         о.response = ВІДПОВІДЬ_ЗБЕРЕГТИ
     о.components = {
+        "assessment_direction_describes": "THE_MEASURED_FIELD_STATE",
+        "assessment_direction_describes_this_season": False,
         "measured_soil_heterogeneity": ("MATERIAL" if суттєві else
                                         "WITHIN_SAMPLING_SPREAD"),
         "heterogeneous_indicators": суттєві,
@@ -1651,6 +1823,21 @@ def специфікація_оцінювачів():
             НАПРЯМ_ТОЧНІСТЬ: ["measured soil zones", "field geometry",
                               "per-indicator zonal spread"],
         },
+        "assessment_grain_by_direction": {
+            НАПРЯМ_ГІБРИД: ЗЕРНО_СЕЗОНУ,
+            НАПРЯМ_СІВБА: ЗЕРНО_СЕЗОНУ,
+            НАПРЯМ_ЖИВЛЕННЯ: ЗЕРНО_ПОЛЯ,
+            НАПРЯМ_РОТАЦІЯ: ЗЕРНО_СЕЗОНУ,
+            НАПРЯМ_ЗАХИСТ: ЗЕРНО_СЕЗОНУ,
+            НАПРЯМ_ОБРОБІТОК: ЗЕРНО_СЕЗОНУ,
+            НАПРЯМ_ВАПНУВАННЯ: ЗЕРНО_ПОЛЯ,
+            НАПРЯМ_ВОДА: ЗЕРНО_СЕЗОНУ,
+            НАПРЯМ_ТОЧНІСТЬ: ЗЕРНО_ПОЛЯ,
+        },
+        "field_grain_direction_does_not_claim_a_season_effect": True,
+        "historical_season_effect_needs_evidence_dated_before_the_season": True,
+        "field_wide_verdict_cannot_become_a_season_finding": True,
+        "historical_attribution_implies_a_future_gain": False,
         "water_effect_single_owner": НАПРЯМ_ВОДА,
         "no_direction_invents_a_numeric_effect": True,
         "soil_response_authority_reused": True,

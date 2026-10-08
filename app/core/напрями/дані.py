@@ -142,9 +142,67 @@ class Дані:
         """Колонки протоколу, яких канонічні ознаки поля не несуть."""
         return self.хімія.get(поле) or {}
 
+    # Показники, за якими зональні рядки порівнюються й зводяться.
+    ЗОНАЛЬНІ_ПОКАЗНИКИ = ("pH_KCl", "P_Bray_норм", "K", "Mg", "S",
+                          "H_percent")
+
     def зони(self, поле):
         """ВИМІРЯНІ зональні рядки лабораторії. Модельованих тут не буває."""
         return list(self.зони_полів.get(поле) or ())
+
+    def унікальні_зони(self, поле):
+        """ОДНА зона — один рядок. Дубль `zone_id` не стає другою пробою.
+
+        НАВІЩО. Два рядки з тим самим `zone_id` — це одна зона, записана
+        двічі. Якщо їх рахувати як дві, одна проба вдає неоднорідність, і
+        поле з одним відбором отримує «оцінений» багатозональний присуд.
+
+        ЩО З РОЗБІЖНОСТЯМИ. Якщо дублі не збігаються числом, вибір «котрий
+        правильний» тут не робиться: конфлікт ЗБЕРІГАЄТЬСЯ у
+        `зональні_конфлікти` і показник зони стає невідомим.
+        """
+        зведені, _ = self._звести_зони(поле)
+        return зведені
+
+    def зональні_конфлікти(self, поле):
+        """Де дублі того самого `zone_id` не збіглися числом."""
+        _, конфлікти = self._звести_зони(поле)
+        return конфлікти
+
+    def _звести_зони(self, поле):
+        рядки = self.зони(поле)
+        за_ід, без_ід, порядок = {}, [], []
+        for р in рядки:
+            ід = р.get("zone_id")
+            if not ід:
+                без_ід.append(р)
+                continue
+            if ід not in за_ід:
+                за_ід[ід] = []
+                порядок.append(ід)
+            за_ід[ід].append(р)
+        зведені, конфлікти = [], []
+        for ід in порядок:
+            свої = за_ід[ід]
+            якщо = dict(свої[0])
+            if len(свої) > 1:
+                якщо["duplicate_rows"] = len(свої)
+                for показник in self.ЗОНАЛЬНІ_ПОКАЗНИКИ:
+                    значення = {р.get(показник) for р in свої
+                                if р.get(показник) is not None}
+                    if len(значення) > 1:
+                        # Жодного тихого вибору: показник стає невідомим.
+                        якщо[показник] = None
+                        конфлікти.append({
+                            "zone_id": ід, "indicator": показник,
+                            "values": sorted(float(з) for з in значення),
+                            "rows": len(свої),
+                            "resolution": "INDICATOR_SET_TO_UNKNOWN_CONFLICT_"
+                                          "PRESERVED"})
+            зведені.append(якщо)
+        # Рядки без `zone_id` лишаються кожен сам по собі: злити їх ні з чим.
+        зведені.extend(без_ід)
+        return зведені, конфлікти
 
     def геометрія(self, поле):
         return self.реєстр.get(поле) or {}
@@ -224,7 +282,14 @@ class Дані:
             "liming_model_source": "app/core/liming.py · потреба()",
             "liming_model_statuses_that_decide": [
                 liming.ВАПНУВАННЯ, liming.БЕЗ_ВАПНУВАННЯ, liming.НА_МЕЖІ],
+            # Три РІЗНІ відповіді моделі, а не одна «застосовна».
+            "liming_is_required": статус == liming.ВАПНУВАННЯ,
+            "liming_is_not_required": статус == liming.БЕЗ_ВАПНУВАННЯ,
+            "liming_model_required_status": liming.ВАПНУВАННЯ,
+            "liming_model_not_required_status": liming.БЕЗ_ВАПНУВАННЯ,
+            "liming_model_boundary_status": liming.НА_МЕЖІ,
             "liming_model_hold_status": liming.ТРИМАТИ,
+            "valid_decision_is_not_a_liming_candidate": True,
             "crop_used_for_the_target_ph": культура,
             "buffer_ph_available": буфер is not None,
             "buffer_applicability": перевірка,
