@@ -1,6 +1,6 @@
 {
   "schema": "fieldfactor.cause-attribution/p2/v1.0",
-  "attribution_method_version": "cause-attribution/p2/2.0.0",
+  "attribution_method_version": "cause-attribution/p2/3.0.0",
   "grain": "FIELD_CROP_YEAR",
   "field_seasons": 120,
   "fields": 22,
@@ -41,22 +41,35 @@
     "min_t_ha": 0.0,
     "max_t_ha": 7.19
   },
-  "diagnostic_effect_over_field_seasons": {
+  "diagnostic_contribution_over_field_seasons": {
     "n": 120,
-    "sum_over_field_seasons_t_ha": 2.12946,
+    "sum_over_field_seasons_t_ha": 7.05153,
     "sum_is_not_a_single_season_quantity": true,
-    "mean_t_ha": 0.017746,
+    "mean_t_ha": 0.058763,
     "median_t_ha": 0.0,
     "p25_t_ha": 0.0,
     "p75_t_ha": 0.0,
     "min_t_ha": 0.0,
-    "max_t_ha": 1.338156
+    "max_t_ha": 1.659
+  },
+  "raw_modelled_pressure_over_field_seasons": {
+    "n": 23,
+    "sum_over_field_seasons_t_ha": 9.598832,
+    "sum_is_not_a_single_season_quantity": true,
+    "mean_t_ha": 0.417341,
+    "median_t_ha": 0.224339,
+    "p25_t_ha": 0.049946,
+    "p75_t_ha": 0.62033,
+    "min_t_ha": 0.005879,
+    "max_t_ha": 1.659
   },
   "sum_over_field_seasons_t_ha": {
     "physical_shortfall": 121.45,
     "strict_attributed": 0.261326,
     "strict_unattributed": 121.188674,
-    "diagnostic_physical_effect": 2.12946,
+    "diagnostic_contribution_to_yield_gap": 7.05153,
+    "raw_modelled_water_pressure": 9.598832,
+    "raw_pressure_is_explained_shortfall": false,
     "unit": "sum of t/ha over FIELD-SEASONS",
     "is_a_single_season_physical_total": false,
     "note": "a sum of t/ha across field-seasons is not one physical quantity; real tonnes need an authoritative area per field-season"
@@ -75,13 +88,14 @@
   "bookings": 1,
   "attribution_states": {
     "ATTRIBUTED": 1,
-    "DIAGNOSTIC_NOT_ATTRIBUTED": 6,
-    "NOT_ATTRIBUTED": 2273
+    "DIAGNOSTIC_NOT_ATTRIBUTED": 34,
+    "NOT_ATTRIBUTED": 2245
   },
   "attribution_reasons": {
     "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED": 302,
     "KY_SOURCE_ABSENT_FOR_CROP": 1,
     "LOCKED_CROSSWALK_HAS_NO_CANONICAL_EXPOSURE": 106,
+    "MODELLED_PRESSURE_WITHOUT_LOCAL_YIELD_GAP": 7,
     "NOT_A_CAUSE_MONEY_OWNER": 720,
     "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 168,
     "NO_EXCESS_OVER_SAME_SEASON_REFERENCE_PEERS": 2,
@@ -90,16 +104,16 @@
     "STATE_NOT_PRESENT": 739,
     "STATE_UNKNOWN": 161,
     "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 36,
-    "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 30,
-    "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 5,
-    "ZERO_ENVELOPE": 4
+    "TRANSFERABILITY_NOT_PERMITTED": 9,
+    "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 17,
+    "ZERO_ENVELOPE": 6
   },
   "overlap_states": {
-    "RESOLVED_NON_OVERLAPPING": 13,
-    "UNRESOLVED": 2267
+    "RESOLVED_NON_OVERLAPPING": 43,
+    "UNRESOLVED": 2237
   },
   "peer_comparator_states": {
-    "QUALIFIED": 13
+    "QUALIFIED": 43
   },
   "by_cause": {
     "cause.cold_emergence_delay": {
@@ -200,14 +214,15 @@
       "excluded": 239,
       "reasons": {
         "KY_SOURCE_ABSENT_FOR_CROP": 1,
+        "MODELLED_PRESSURE_WITHOUT_LOCAL_YIELD_GAP": 7,
         "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 4,
         "NO_EXCESS_OVER_SAME_SEASON_REFERENCE_PEERS": 2,
         "REFERENCE_NOT_MONEY_READY": 1,
         "STATE_NOT_PRESENT": 156,
         "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 36,
-        "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 30,
-        "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 5,
-        "ZERO_ENVELOPE": 4
+        "TRANSFERABILITY_NOT_PERMITTED": 9,
+        "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 17,
+        "ZERO_ENVELOPE": 6
       }
     },
     "exposure.critical_phase_low_precipitation": {
@@ -261,23 +276,30 @@
   },
   "rows_capped_by_envelope": 0,
   "diagnostic_layer": {
-    "targets_with_a_diagnostic_quantitative_effect": 8,
-    "diagnostic_effect_rows": 8,
-    "sum_over_field_seasons_t_ha": 2.12946,
-    "distribution_t_ha": {
-      "n": 8,
+    "targets_with_a_diagnostic_contribution_to_the_gap": 16,
+    "targets_with_raw_modelled_pressure": 23,
+    "diagnostic_effect_rows": 16,
+    "contribution_sum_over_field_seasons_t_ha": 7.05153,
+    "contribution_distribution_t_ha": {
+      "n": 16,
       "min": 0.0059,
-      "p25": 0.022,
-      "median": 0.1245,
-      "p75": 0.2424,
-      "max": 1.3382,
+      "p25": 0.0503,
+      "median": 0.1904,
+      "p75": 0.7386,
+      "max": 1.659,
       "zero_share_rows": 0,
-      "full_share_rows": 1
+      "full_share_rows": 3
     },
+    "raw_pressure_sum_over_field_seasons_t_ha": 9.598832,
+    "raw_pressure_on_zero_gap_targets_t_ha": 2.547302,
+    "targets_with_pressure_but_no_yield_gap": 7,
+    "pressure_without_a_gap_is_not_explained_shortfall": true,
     "money_exclusion_reasons": {
       "NO_EXCESS_OVER_SAME_SEASON_REFERENCE_PEERS": 2,
-      "REFERENCE_NOT_MONEY_READY": 5,
-      "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 5
+      "REFERENCE_NOT_MONEY_READY": 1,
+      "TRANSFERABILITY_NOT_PERMITTED": 14,
+      "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 18,
+      "ZERO_ENVELOPE": 7
     },
     "diagnostic_reduces_strict_unattributed": false,
     "diagnostic_becomes_money_automatically": false,
@@ -285,41 +307,66 @@
   },
   "water_evidence_quality": {
     "target_states": {
-      "FIELD_SPECIFIC_STRONG": 11,
+      "ADJUSTED_HARVEST_WINDOW": 3,
+      "FIELD_SPECIFIC_STRONG": 38,
       "KY_ANALOGY": 2
     },
     "frontier_states": {
-      "FIELD_SPECIFIC_STRONG": 24,
+      "ADJUSTED_HARVEST_WINDOW": 1,
+      "FIELD_SPECIFIC_STRONG": 83,
       "KY_ANALOGY": 6,
-      "MEDIAN_SOWING_DATE": 9
+      "MEDIAN_SOWING_DATE": 39
     },
-    "canonical_quality_gate_passed": 8,
+    "canonical_quality_gate_passed": 23,
     "gate_rule": "target AND all three frontier members FIELD_SPECIFIC_STRONG with a directly sourced Ky"
   },
   "top3_cutoff_tie_audit": {
-    "comparator_targets": 13,
+    "comparator_targets": 43,
     "targets_with_a_tie_at_the_cutoff": 1,
-    "targets_whose_result_is_stable_across_tie_sets": 13,
+    "targets_whose_result_is_stable_across_tie_sets": 43,
+    "targets_where_every_admissible_set_was_evaluated": 43,
     "tolerance_t_ha": 0.005,
     "yield_precision_c_ha": 0.001,
     "ambiguous_tie_books_zero": true,
+    "incomplete_tie_set_books_zero": true,
     "peer_ids_are_not_persisted_by_the_reference_artifact": true
   },
+  "p1_p2_water_consistency": {
+    "checked_targets": 43,
+    "fractions_agree": 43,
+    "method_ids_identical": 43,
+    "max_absolute_difference": 0.0,
+    "tolerance": 1e-09,
+    "checked_by_recomputation_not_by_flag": true,
+    "disagreement_blocks_strict_booking": true
+  },
+  "critical_phase_versus_season": {
+    "detection_scope": "CRITICAL_PHASE",
+    "effect_scope": "WHOLE_SEASON",
+    "quantitative_number_is_an_identified_critical_phase_loss": false,
+    "phase_detected_but_season_shows_no_loss": 0,
+    "season_shows_loss_but_phase_not_detected": 0,
+    "phase_drier_than_the_season": 43
+  },
+  "soil_evidence_temporal_classes": {
+    "MEASURED_CURRENT_SOIL_STATE": 57,
+    "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 250
+  },
   "knowledge_levels": {
-    "DIAGNOSTIC_QUANTITATIVE_EFFECT": 7,
+    "DIAGNOSTIC_QUANTITATIVE_EFFECT": 15,
     "KNOWN_STATE": 51,
     "REQUIRED_INPUT_MISSING": 195,
     "RULE_VIOLATION_OR_PRACTICE": 106,
     "SIGNAL_ONLY": 218,
     "STRICT_ATTRIBUTED_EFFECT": 1,
-    "SUPPORTED_CAUSE_CANDIDATE": 378,
+    "SUPPORTED_CAUSE_CANDIDATE": 370,
     "UNKNOWN": 398
   },
   "reference_frontier": {
     "comparator_population": "top-3 yield peers that define top3_center",
     "qualifying_pool_median_used": false,
     "targets_with_a_frontier": 120,
-    "targets_with_complete_frontier_water_evidence": 13,
+    "targets_with_complete_frontier_water_evidence": 43,
     "targets_with_incomplete_frontier_water_evidence": 0,
     "frontier_members_substituted": 0
   },
@@ -342,7 +389,7 @@
   "currency_present": false,
   "unattributed_is_valid_result": true,
   "run_schema": "fieldfactor.cause-attribution-p2-run/v1.0",
-  "git_sha": "60b143c868b120065fd8692f360de9de247e6640",
+  "git_sha": "efee894d919fb2c1a9da14283f14529c226366ce",
   "data_snapshot_id": "еталон-ca74ed810e317cf64a0f",
   "reference_artifact_schema": "fieldfactor.attainable-reference/v1.6-r6",
   "reference_method_version": "LOCAL PEER FRONTIER · REALISTIC MODELED UPPER",

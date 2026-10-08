@@ -465,10 +465,14 @@ def _коротко(р, маски=None):
                     "frontier_quality_states")),
             "per_peer_counterfactuals": комп.get("per_peer_counterfactuals"),
             "top3_cutoff_tie_audit": комп.get("top3_cutoff_tie_audit"),
-            "diagnostic_water_effect_t_ha": комп.get(
-                "diagnostic_water_effect_t_ha"),
-            "diagnostic_physical_effect_t_ha": а.get(
-                "diagnostic_physical_effect_t_ha"),
+            "raw_modelled_water_pressure_t_ha": а.get(
+                "raw_modelled_water_pressure_t_ha"),
+            "diagnostic_contribution_to_yield_gap_t_ha": а.get(
+                "diagnostic_contribution_to_yield_gap_t_ha"),
+            "p1_p2_water_consistency": (а["provenance"] or {}).get(
+                "p1_p2_water_consistency"),
+            "critical_phase_versus_season": (а["provenance"] or {}).get(
+                "critical_phase_versus_season"),
             "booked_physical_loss_t_ha": а["booked_physical_loss_t_ha"],
             "difference_between_diagnostic_and_strict": а.get(
                 "money_exclusion_reason") or а["attribution_reason"],
@@ -484,7 +488,10 @@ def _коротко(р, маски=None):
         },
         "strict_attributed_total_t_ha": р["attributed_total_t_ha"],
         "strict_unattributed_t_ha": р["unattributed_t_ha"],
-        "diagnostic_total_t_ha": р.get("diagnostic_total_t_ha"),
+        "diagnostic_contribution_to_yield_gap_t_ha": р.get(
+            "diagnostic_contribution_to_yield_gap_t_ha"),
+        "raw_modelled_pressure_total_t_ha": р.get(
+            "raw_modelled_pressure_total_t_ha"),
         "identity_holds": р["identity_check"]["holds"],
         "membership_replay_consistent": р["reference_peer_membership"].get(
             "membership_replay_consistent"),
@@ -724,11 +731,19 @@ def контрольні_випадки(розклади, маски, перер
                 "reference_frontier_water_effect_fractions"),
             "per_peer_penalties_t_ha": (а["provenance"] or {}).get(
                 "per_peer_penalties_t_ha"),
-            "diagnostic_water_effect_t_ha": комп.get(
-                "diagnostic_water_effect_t_ha"),
+            "raw_modelled_water_pressure_t_ha": а.get(
+                "raw_modelled_water_pressure_t_ha"),
+            "diagnostic_contribution_to_yield_gap_t_ha": а.get(
+                "diagnostic_contribution_to_yield_gap_t_ha"),
             "strict_booked_t_ha": а["booked_physical_loss_t_ha"],
-            "difference_reason": а.get("money_exclusion_reason")
-                                 or а["attribution_reason"],
+            "attribution_reason": а["attribution_reason"],
+            "money_exclusion_reason": а.get("money_exclusion_reason"),
+            "difference_between_diagnostic_and_strict": (
+                а.get("money_exclusion_reason") or а["attribution_reason"]),
+            "p1_p2_water_consistency": (а["provenance"] or {}).get(
+                "p1_p2_water_consistency"),
+            "critical_phase_versus_season": (а["provenance"] or {}).get(
+                "critical_phase_versus_season"),
             "target_quality_state": якість.get(
                 "target_water_model_quality_state"),
             "frontier_quality_states": якість.get("frontier_quality_states"),
@@ -748,9 +763,13 @@ def контрольні_випадки(розклади, маски, перер
             "cases": випадки,
             "per_target_water_detail": {
                 "comparator_targets": len(таблиця),
-                "targets_with_a_positive_diagnostic_effect": sum(
+                "targets_with_raw_modelled_pressure": sum(
                     1 for р in таблиця
-                    if (р["diagnostic_water_effect_t_ha"] or 0) > 0),
+                    if (р["raw_modelled_water_pressure_t_ha"] or 0) > 0),
+                "targets_with_a_diagnostic_contribution_to_the_gap": sum(
+                    1 for р in таблиця
+                    if (р["diagnostic_contribution_to_yield_gap_t_ha"]
+                        or 0) > 0),
                 "targets_with_a_strict_booking": sum(
                     1 for р in таблиця if (р["strict_booked_t_ha"] or 0) > 0),
                 "rows": таблиця},
@@ -1002,14 +1021,20 @@ def main(argv=None):
           " т/га (сума НЕ один сезон)"
           % (суми["physical_shortfall"], недобори.get("mean_t_ha") or 0.0,
              недобори.get("median_t_ha") or 0.0))
-    print("  суворо приписано %.4f · суворо неприписано %.4f · діагностично "
-          "%.4f (т/га, сума поле-сезонів)"
-          % (суми["strict_attributed"], суми["strict_unattributed"],
-             суми["diagnostic_physical_effect"]))
+    print("  суворо приписано %.4f · суворо неприписано %.4f (т/га, сума "
+          "поле-сезонів)"
+          % (суми["strict_attributed"], суми["strict_unattributed"]))
     д = зв["diagnostic_layer"]
-    print("  діагностичних оцінок на %d цілях · рядків %d"
-          % (д["targets_with_a_diagnostic_quantitative_effect"],
-             д["diagnostic_effect_rows"]))
+    print("  сирий модельний тиск %.4f на %d цілях · із них БЕЗ недобору "
+          "%.4f на %d цілях"
+          % (д["raw_pressure_sum_over_field_seasons_t_ha"],
+             д["targets_with_raw_modelled_pressure"],
+             д["raw_pressure_on_zero_gap_targets_t_ha"],
+             д["targets_with_pressure_but_no_yield_gap"]))
+    print("  діагностичний ВНЕСОК у недобір %.4f на %d цілях (обмежений "
+          "недобором)"
+          % (д["contribution_sum_over_field_seasons_t_ha"],
+             д["targets_with_a_diagnostic_contribution_to_the_gap"]))
     print("  якість водної моделі цілі:", зв["water_evidence_quality"][
         "target_states"])
     print("  ворота якості пройшли:", зв["water_evidence_quality"][
@@ -1019,6 +1044,18 @@ def main(argv=None):
           % (н["comparator_targets"], н["targets_with_a_tie_at_the_cutoff"],
              н["targets_whose_result_is_stable_across_tie_sets"]))
     print("  рівні знання:", зв["knowledge_levels"])
+    print("  часова чинність ґрунту:", зв["soil_evidence_temporal_classes"])
+    зг = зв["p1_p2_water_consistency"]
+    print("  звірка води P1↔P2: перевірено %d · частки збіглись %d · методи "
+          "однакові %d · макс різниця %s"
+          % (зг["checked_targets"], зг["fractions_agree"],
+             зг["method_ids_identical"], зг["max_absolute_difference"]))
+    ф = зв["critical_phase_versus_season"]
+    print("  фаза проти сезону: фаза є/сезон нуль %d · сезон є/фази немає %d "
+          "· фаза сухіша за сезон %d"
+          % (ф["phase_detected_but_season_shows_no_loss"],
+             ф["season_shows_loss_but_phase_not_detected"],
+             ф["phase_drier_than_the_season"]))
     print("  реплей складу еталона узгоджений на %d цілях · розбіжностей %d"
           % (зв["membership_identity"]["membership_replay_consistent"],
              розбіжності))

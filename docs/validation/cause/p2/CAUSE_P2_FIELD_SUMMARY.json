@@ -10,6 +10,11 @@
       "Ріпак озимий",
       "Соняшник"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {},
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 2,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 6
+    },
     "by_season": {
       "2026": {
         "crop": "Пшениця озима",
@@ -17,8 +22,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 2.71,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -37,8 +44,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 2.31,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -56,8 +65,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.18,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -75,8 +86,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.19,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -134,10 +147,18 @@
       "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 8,
       "STATE_UNKNOWN": 7,
       "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 1,
-      "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 1
+      "TRANSFERABILITY_NOT_PERMITTED": 1
     },
-    "water_evidence_quality_states": {},
-    "peer_comparator_states": {},
+    "water_evidence_quality_states": {
+      "FIELD_SPECIFIC_STRONG": 1
+    },
+    "peer_comparator_states": {
+      "QUALIFIED": 1
+    },
+    "raw_modelled_pressure_history": {
+      "n": 0,
+      "state": "NO_SEASON_WITH_SHORTFALL"
+    },
     "physical_shortfall_history": {
       "n": 4,
       "sum_over_field_seasons_t_ha": 5.39,
@@ -186,13 +207,20 @@
     "seasons_evaluated": 5,
     "seasons_with_physical_shortfall": 5,
     "seasons_with_strict_attributed_cause": 0,
-    "seasons_with_diagnostic_quantitative_effect": 0,
+    "seasons_with_diagnostic_quantitative_effect": 1,
     "crops": [
       "Жито озиме",
       "Пшениця озима",
       "Ріпак озимий",
       "Соняшник"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {
+      "cause.water_stress": 0.652555
+    },
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 4,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 14
+    },
     "by_season": {
       "2022": {
         "crop": "Жито озиме",
@@ -200,8 +228,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.79,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -220,15 +250,20 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 2.44,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
-        "diagnostic_share_of_gap": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.652555,
+        "raw_modelled_water_pressure_t_ha": 0.652555,
+        "diagnostic_share_of_gap": 0.2674,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
-        "diagnostic_causes": [],
+        "diagnostic_causes": [
+          "cause.water_stress"
+        ],
         "knowledge_levels": {
+          "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
           "REQUIRED_INPUT_MISSING": 1,
           "RULE_VIOLATION_OR_PRACTICE": 1,
           "SIGNAL_ONLY": 2,
-          "SUPPORTED_CAUSE_CANDIDATE": 5,
+          "SUPPORTED_CAUSE_CANDIDATE": 4,
           "UNKNOWN": 4
         },
         "reference_status": "REFERENCE_DIAGNOSTIC_ONLY",
@@ -240,8 +275,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.84,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -260,8 +297,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.15,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -279,8 +318,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.07,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -296,13 +337,16 @@
       }
     },
     "strict_attributed_by_cause_t_ha": {},
-    "diagnostic_effect_by_cause_t_ha": {},
+    "diagnostic_effect_by_cause_t_ha": {
+      "cause.water_stress": 0.652555
+    },
     "knowledge_levels": {
+      "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
       "KNOWN_STATE": 2,
       "REQUIRED_INPUT_MISSING": 8,
       "RULE_VIOLATION_OR_PRACTICE": 4,
       "SIGNAL_ONLY": 9,
-      "SUPPORTED_CAUSE_CANDIDATE": 22,
+      "SUPPORTED_CAUSE_CANDIDATE": 21,
       "UNKNOWN": 18
     },
     "known_states": {
@@ -313,7 +357,7 @@
       "cause.potassium_limitation": 5,
       "cause.soil_acidity_constraint": 5,
       "cause.sulfur_limitation": 5,
-      "cause.water_stress": 4
+      "cause.water_stress": 3
     },
     "rule_violations_and_practices": {
       "cause.inversion_tillage_structure_degradation": 3,
@@ -343,15 +387,26 @@
       "NO_EXCESS_OVER_SAME_SEASON_REFERENCE_PEERS": 1,
       "STATE_UNKNOWN": 8,
       "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 1,
-      "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 1,
+      "TRANSFERABILITY_NOT_PERMITTED": 1,
       "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 1
     },
     "water_evidence_quality_states": {
-      "FIELD_SPECIFIC_STRONG": 1,
+      "FIELD_SPECIFIC_STRONG": 2,
       "KY_ANALOGY": 1
     },
     "peer_comparator_states": {
-      "QUALIFIED": 2
+      "QUALIFIED": 3
+    },
+    "raw_modelled_pressure_history": {
+      "n": 1,
+      "sum_over_field_seasons_t_ha": 0.652555,
+      "sum_is_not_a_single_season_quantity": true,
+      "mean_t_ha": 0.652555,
+      "median_t_ha": 0.652555,
+      "p25_t_ha": 0.652555,
+      "p75_t_ha": 0.652555,
+      "min_t_ha": 0.652555,
+      "max_t_ha": 0.652555
     },
     "physical_shortfall_history": {
       "n": 5,
@@ -377,18 +432,18 @@
     },
     "diagnostic_effect_history": {
       "n": 5,
-      "sum_over_field_seasons_t_ha": 0.0,
+      "sum_over_field_seasons_t_ha": 0.652555,
       "sum_is_not_a_single_season_quantity": true,
-      "mean_t_ha": 0.0,
+      "mean_t_ha": 0.130511,
       "median_t_ha": 0.0,
       "p25_t_ha": 0.0,
       "p75_t_ha": 0.0,
       "min_t_ha": 0.0,
-      "max_t_ha": 0.0
+      "max_t_ha": 0.652555
     },
     "strict_attributed_share_of_shortfall": 0.0,
     "strict_unattributed_share_of_shortfall": 1.0,
-    "diagnostic_share_of_shortfall": 0.0,
+    "diagnostic_share_of_shortfall": 0.1521,
     "total_tonnes": null,
     "total_tonnes_state": "UNKNOWN_NO_AUTHORITATIVE_AREA",
     "total_tonnes_seasons_covered": 0,
@@ -401,12 +456,19 @@
     "seasons_evaluated": 5,
     "seasons_with_physical_shortfall": 5,
     "seasons_with_strict_attributed_cause": 0,
-    "seasons_with_diagnostic_quantitative_effect": 0,
+    "seasons_with_diagnostic_quantitative_effect": 1,
     "crops": [
       "Пшениця озима",
       "Ріпак озимий",
       "Соняшник"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {
+      "cause.water_stress": 0.996926
+    },
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 2,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 6
+    },
     "by_season": {
       "2022": {
         "crop": "Пшениця озима",
@@ -414,8 +476,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.1,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -434,16 +498,21 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.84,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
-        "diagnostic_share_of_gap": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.996926,
+        "raw_modelled_water_pressure_t_ha": 0.996926,
+        "diagnostic_share_of_gap": 0.5418,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
-        "diagnostic_causes": [],
+        "diagnostic_causes": [
+          "cause.water_stress"
+        ],
         "knowledge_levels": {
+          "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
           "KNOWN_STATE": 1,
           "REQUIRED_INPUT_MISSING": 1,
           "RULE_VIOLATION_OR_PRACTICE": 1,
           "SIGNAL_ONLY": 2,
-          "SUPPORTED_CAUSE_CANDIDATE": 3,
+          "SUPPORTED_CAUSE_CANDIDATE": 2,
           "UNKNOWN": 4
         },
         "reference_status": "REFERENCE_ESTABLISHED",
@@ -455,8 +524,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.38,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -475,8 +546,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.14,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -494,8 +567,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.12,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -511,13 +586,16 @@
       }
     },
     "strict_attributed_by_cause_t_ha": {},
-    "diagnostic_effect_by_cause_t_ha": {},
+    "diagnostic_effect_by_cause_t_ha": {
+      "cause.water_stress": 0.996926
+    },
     "knowledge_levels": {
+      "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
       "KNOWN_STATE": 3,
       "REQUIRED_INPUT_MISSING": 8,
       "RULE_VIOLATION_OR_PRACTICE": 4,
       "SIGNAL_ONLY": 9,
-      "SUPPORTED_CAUSE_CANDIDATE": 12,
+      "SUPPORTED_CAUSE_CANDIDATE": 11,
       "UNKNOWN": 18
     },
     "known_states": {
@@ -526,7 +604,7 @@
     "supported_cause_candidates": {
       "cause.phosphorus_limitation": 3,
       "cause.sulfur_limitation": 5,
-      "cause.water_stress": 4
+      "cause.water_stress": 3
     },
     "rule_violations_and_practices": {
       "cause.inversion_tillage_structure_degradation": 3,
@@ -556,13 +634,25 @@
       "NO_EXCESS_OVER_SAME_SEASON_REFERENCE_PEERS": 1,
       "STATE_UNKNOWN": 8,
       "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 1,
-      "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 2
+      "TRANSFERABILITY_NOT_PERMITTED": 1,
+      "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 1
     },
     "water_evidence_quality_states": {
-      "FIELD_SPECIFIC_STRONG": 1
+      "FIELD_SPECIFIC_STRONG": 3
     },
     "peer_comparator_states": {
-      "QUALIFIED": 1
+      "QUALIFIED": 3
+    },
+    "raw_modelled_pressure_history": {
+      "n": 1,
+      "sum_over_field_seasons_t_ha": 0.996926,
+      "sum_is_not_a_single_season_quantity": true,
+      "mean_t_ha": 0.996926,
+      "median_t_ha": 0.996926,
+      "p25_t_ha": 0.996926,
+      "p75_t_ha": 0.996926,
+      "min_t_ha": 0.996926,
+      "max_t_ha": 0.996926
     },
     "physical_shortfall_history": {
       "n": 5,
@@ -588,18 +678,18 @@
     },
     "diagnostic_effect_history": {
       "n": 5,
-      "sum_over_field_seasons_t_ha": 0.0,
+      "sum_over_field_seasons_t_ha": 0.996926,
       "sum_is_not_a_single_season_quantity": true,
-      "mean_t_ha": 0.0,
+      "mean_t_ha": 0.199385,
       "median_t_ha": 0.0,
       "p25_t_ha": 0.0,
       "p75_t_ha": 0.0,
       "min_t_ha": 0.0,
-      "max_t_ha": 0.0
+      "max_t_ha": 0.996926
     },
     "strict_attributed_share_of_shortfall": 0.0,
     "strict_unattributed_share_of_shortfall": 1.0,
-    "diagnostic_share_of_shortfall": 0.0,
+    "diagnostic_share_of_shortfall": 0.2785,
     "total_tonnes": null,
     "total_tonnes_state": "UNKNOWN_NO_AUTHORITATIVE_AREA",
     "total_tonnes_seasons_covered": 0,
@@ -619,6 +709,13 @@
       "Ріпак озимий",
       "Соняшник"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {
+      "cause.water_stress": 1.037369
+    },
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 4,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 14
+    },
     "by_season": {
       "2022": {
         "crop": "Жито озиме",
@@ -626,8 +723,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.78,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.005879,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.005879,
+        "raw_modelled_water_pressure_t_ha": 0.005879,
         "diagnostic_share_of_gap": 0.0075,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [
           "cause.water_stress"
@@ -649,14 +748,19 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 2.66,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
-        "diagnostic_share_of_gap": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 1.016998,
+        "raw_modelled_water_pressure_t_ha": 1.016998,
+        "diagnostic_share_of_gap": 0.3823,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
-        "diagnostic_causes": [],
+        "diagnostic_causes": [
+          "cause.water_stress"
+        ],
         "knowledge_levels": {
+          "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
           "REQUIRED_INPUT_MISSING": 1,
           "SIGNAL_ONLY": 2,
-          "SUPPORTED_CAUSE_CANDIDATE": 5,
+          "SUPPORTED_CAUSE_CANDIDATE": 4,
           "UNKNOWN": 4
         },
         "reference_status": "REFERENCE_ESTABLISHED",
@@ -668,8 +772,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.26,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -688,8 +794,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -707,19 +815,18 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.014492,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.014492,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": true,
         "strict_attributed_causes": [],
-        "diagnostic_causes": [
-          "cause.water_stress"
-        ],
+        "diagnostic_causes": [],
         "knowledge_levels": {
-          "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
           "KNOWN_STATE": 1,
           "REQUIRED_INPUT_MISSING": 1,
           "RULE_VIOLATION_OR_PRACTICE": 1,
           "SIGNAL_ONLY": 2,
-          "SUPPORTED_CAUSE_CANDIDATE": 4,
+          "SUPPORTED_CAUSE_CANDIDATE": 5,
           "UNKNOWN": 2
         },
         "reference_status": "REFERENCE_ESTABLISHED",
@@ -728,7 +835,7 @@
     },
     "strict_attributed_by_cause_t_ha": {},
     "diagnostic_effect_by_cause_t_ha": {
-      "cause.water_stress": 0.020371
+      "cause.water_stress": 1.022877
     },
     "knowledge_levels": {
       "DIAGNOSTIC_QUANTITATIVE_EFFECT": 2,
@@ -772,20 +879,31 @@
     "excluded_cause_reasons": {
       "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED": 18,
       "LOCKED_CROSSWALK_HAS_NO_CANONICAL_EXPOSURE": 2,
+      "MODELLED_PRESSURE_WITHOUT_LOCAL_YIELD_GAP": 1,
       "NOT_A_CAUSE_MONEY_OWNER": 22,
       "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 7,
       "STATE_UNKNOWN": 8,
       "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 1,
-      "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 1,
-      "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 1,
-      "ZERO_ENVELOPE": 1
+      "TRANSFERABILITY_NOT_PERMITTED": 1,
+      "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 1
     },
     "water_evidence_quality_states": {
-      "FIELD_SPECIFIC_STRONG": 1,
+      "FIELD_SPECIFIC_STRONG": 2,
       "KY_ANALOGY": 1
     },
     "peer_comparator_states": {
-      "QUALIFIED": 2
+      "QUALIFIED": 3
+    },
+    "raw_modelled_pressure_history": {
+      "n": 3,
+      "sum_over_field_seasons_t_ha": 1.037369,
+      "sum_is_not_a_single_season_quantity": true,
+      "mean_t_ha": 0.34579,
+      "median_t_ha": 0.014492,
+      "p25_t_ha": 0.010186,
+      "p75_t_ha": 0.515745,
+      "min_t_ha": 0.005879,
+      "max_t_ha": 1.016998
     },
     "physical_shortfall_history": {
       "n": 3,
@@ -811,18 +929,18 @@
     },
     "diagnostic_effect_history": {
       "n": 3,
-      "sum_over_field_seasons_t_ha": 0.005879,
+      "sum_over_field_seasons_t_ha": 1.022877,
       "sum_is_not_a_single_season_quantity": true,
-      "mean_t_ha": 0.00196,
-      "median_t_ha": 0.0,
-      "p25_t_ha": 0.0,
-      "p75_t_ha": 0.002939,
+      "mean_t_ha": 0.340959,
+      "median_t_ha": 0.005879,
+      "p25_t_ha": 0.002939,
+      "p75_t_ha": 0.511439,
       "min_t_ha": 0.0,
-      "max_t_ha": 0.005879
+      "max_t_ha": 1.016998
     },
     "strict_attributed_share_of_shortfall": 0.0,
     "strict_unattributed_share_of_shortfall": 1.0,
-    "diagnostic_share_of_shortfall": 0.0016,
+    "diagnostic_share_of_shortfall": 0.2765,
     "total_tonnes": null,
     "total_tonnes_state": "UNKNOWN_NO_AUTHORITATIVE_AREA",
     "total_tonnes_seasons_covered": 0,
@@ -835,13 +953,20 @@
     "seasons_evaluated": 5,
     "seasons_with_physical_shortfall": 5,
     "seasons_with_strict_attributed_cause": 1,
-    "seasons_with_diagnostic_quantitative_effect": 1,
+    "seasons_with_diagnostic_quantitative_effect": 2,
     "crops": [
       "Кукурудза на зерно",
       "Пшениця озима",
       "Ріпак озимий",
       "Соняшник"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {
+      "cause.water_stress": 0.41369
+    },
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 4,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 13
+    },
     "by_season": {
       "2022": {
         "crop": "Кукурудза на зерно",
@@ -849,8 +974,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 7.19,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -868,8 +995,10 @@
         "strict_attributed_t_ha": 0.261326,
         "strict_unattributed_t_ha": 1.288674,
         "strict_attributed_share": 0.1686,
-        "diagnostic_physical_effect_t_ha": 0.261326,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.261326,
+        "raw_modelled_water_pressure_t_ha": 0.261326,
         "diagnostic_share_of_gap": 0.1686,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [
           "cause.water_stress"
         ],
@@ -894,8 +1023,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.0,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -915,8 +1046,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.72,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -934,15 +1067,20 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.34,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
-        "diagnostic_share_of_gap": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.152364,
+        "raw_modelled_water_pressure_t_ha": 0.152364,
+        "diagnostic_share_of_gap": 0.4481,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
-        "diagnostic_causes": [],
+        "diagnostic_causes": [
+          "cause.water_stress"
+        ],
         "knowledge_levels": {
+          "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
           "REQUIRED_INPUT_MISSING": 1,
           "RULE_VIOLATION_OR_PRACTICE": 1,
           "SIGNAL_ONLY": 2,
-          "SUPPORTED_CAUSE_CANDIDATE": 4,
+          "SUPPORTED_CAUSE_CANDIDATE": 3,
           "UNKNOWN": 3
         },
         "reference_status": "REFERENCE_DIAGNOSTIC_ONLY",
@@ -953,15 +1091,16 @@
       "cause.water_stress": 0.261326
     },
     "diagnostic_effect_by_cause_t_ha": {
-      "cause.water_stress": 0.261326
+      "cause.water_stress": 0.41369
     },
     "knowledge_levels": {
+      "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
       "KNOWN_STATE": 2,
       "REQUIRED_INPUT_MISSING": 8,
       "RULE_VIOLATION_OR_PRACTICE": 3,
       "SIGNAL_ONLY": 9,
       "STRICT_ATTRIBUTED_EFFECT": 1,
-      "SUPPORTED_CAUSE_CANDIDATE": 19,
+      "SUPPORTED_CAUSE_CANDIDATE": 18,
       "UNKNOWN": 18
     },
     "known_states": {
@@ -972,7 +1111,7 @@
       "cause.potassium_limitation": 5,
       "cause.soil_acidity_constraint": 5,
       "cause.sulfur_limitation": 5,
-      "cause.water_stress": 2
+      "cause.water_stress": 1
     },
     "rule_violations_and_practices": {
       "cause.inversion_tillage_structure_degradation": 3
@@ -1000,13 +1139,24 @@
       "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 7,
       "STATE_UNKNOWN": 8,
       "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 1,
-      "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 1
+      "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 1
     },
     "water_evidence_quality_states": {
-      "FIELD_SPECIFIC_STRONG": 1
+      "FIELD_SPECIFIC_STRONG": 2
     },
     "peer_comparator_states": {
-      "QUALIFIED": 1
+      "QUALIFIED": 2
+    },
+    "raw_modelled_pressure_history": {
+      "n": 2,
+      "sum_over_field_seasons_t_ha": 0.41369,
+      "sum_is_not_a_single_season_quantity": true,
+      "mean_t_ha": 0.206845,
+      "median_t_ha": 0.206845,
+      "p25_t_ha": 0.179605,
+      "p75_t_ha": 0.234086,
+      "min_t_ha": 0.152364,
+      "max_t_ha": 0.261326
     },
     "physical_shortfall_history": {
       "n": 5,
@@ -1032,18 +1182,18 @@
     },
     "diagnostic_effect_history": {
       "n": 5,
-      "sum_over_field_seasons_t_ha": 0.261326,
+      "sum_over_field_seasons_t_ha": 0.41369,
       "sum_is_not_a_single_season_quantity": true,
-      "mean_t_ha": 0.052265,
+      "mean_t_ha": 0.082738,
       "median_t_ha": 0.0,
       "p25_t_ha": 0.0,
-      "p75_t_ha": 0.0,
+      "p75_t_ha": 0.152364,
       "min_t_ha": 0.0,
       "max_t_ha": 0.261326
     },
     "strict_attributed_share_of_shortfall": 0.0221,
     "strict_unattributed_share_of_shortfall": 0.9779,
-    "diagnostic_share_of_shortfall": 0.0221,
+    "diagnostic_share_of_shortfall": 0.0351,
     "total_tonnes": null,
     "total_tonnes_state": "UNKNOWN_NO_AUTHORITATIVE_AREA",
     "total_tonnes_seasons_covered": 0,
@@ -1056,12 +1206,19 @@
     "seasons_evaluated": 5,
     "seasons_with_physical_shortfall": 1,
     "seasons_with_strict_attributed_cause": 0,
-    "seasons_with_diagnostic_quantitative_effect": 2,
+    "seasons_with_diagnostic_quantitative_effect": 0,
     "crops": [
       "Пшениця озима",
       "Ріпак озимий",
       "Соняшник"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {
+      "cause.water_stress": 1.93757
+    },
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 3,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 12
+    },
     "by_season": {
       "2022": {
         "crop": "Пшениця озима",
@@ -1069,8 +1226,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.497969,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": true,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -1089,19 +1248,18 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 1.338156,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 1.338156,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": true,
         "strict_attributed_causes": [],
-        "diagnostic_causes": [
-          "cause.water_stress"
-        ],
+        "diagnostic_causes": [],
         "knowledge_levels": {
-          "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
           "KNOWN_STATE": 2,
           "REQUIRED_INPUT_MISSING": 1,
           "RULE_VIOLATION_OR_PRACTICE": 1,
           "SIGNAL_ONLY": 2,
-          "SUPPORTED_CAUSE_CANDIDATE": 2,
+          "SUPPORTED_CAUSE_CANDIDATE": 3,
           "UNKNOWN": 4
         },
         "reference_status": "REFERENCE_ESTABLISHED",
@@ -1113,8 +1271,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.09,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -1134,8 +1294,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -1154,19 +1316,18 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.101445,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.101445,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": true,
         "strict_attributed_causes": [],
-        "diagnostic_causes": [
-          "cause.water_stress"
-        ],
+        "diagnostic_causes": [],
         "knowledge_levels": {
-          "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
           "KNOWN_STATE": 2,
           "REQUIRED_INPUT_MISSING": 1,
           "RULE_VIOLATION_OR_PRACTICE": 2,
           "SIGNAL_ONLY": 2,
-          "SUPPORTED_CAUSE_CANDIDATE": 3,
+          "SUPPORTED_CAUSE_CANDIDATE": 4,
           "UNKNOWN": 2
         },
         "reference_status": "REFERENCE_ESTABLISHED",
@@ -1174,16 +1335,13 @@
       }
     },
     "strict_attributed_by_cause_t_ha": {},
-    "diagnostic_effect_by_cause_t_ha": {
-      "cause.water_stress": 1.439601
-    },
+    "diagnostic_effect_by_cause_t_ha": {},
     "knowledge_levels": {
-      "DIAGNOSTIC_QUANTITATIVE_EFFECT": 2,
       "KNOWN_STATE": 8,
       "REQUIRED_INPUT_MISSING": 8,
       "RULE_VIOLATION_OR_PRACTICE": 4,
       "SIGNAL_ONLY": 9,
-      "SUPPORTED_CAUSE_CANDIDATE": 12,
+      "SUPPORTED_CAUSE_CANDIDATE": 14,
       "UNKNOWN": 18
     },
     "known_states": {
@@ -1193,7 +1351,7 @@
     "supported_cause_candidates": {
       "cause.soil_acidity_constraint": 5,
       "cause.sulfur_limitation": 5,
-      "cause.water_stress": 2
+      "cause.water_stress": 4
     },
     "rule_violations_and_practices": {
       "cause.inversion_tillage_structure_degradation": 3,
@@ -1218,18 +1376,28 @@
     "excluded_cause_reasons": {
       "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED": 10,
       "LOCKED_CROSSWALK_HAS_NO_CANONICAL_EXPOSURE": 4,
+      "MODELLED_PRESSURE_WITHOUT_LOCAL_YIELD_GAP": 3,
       "NOT_A_CAUSE_MONEY_OWNER": 28,
       "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 7,
       "STATE_UNKNOWN": 8,
-      "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 1,
-      "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 1,
-      "ZERO_ENVELOPE": 2
+      "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 1
     },
     "water_evidence_quality_states": {
-      "FIELD_SPECIFIC_STRONG": 2
+      "FIELD_SPECIFIC_STRONG": 3
     },
     "peer_comparator_states": {
-      "QUALIFIED": 2
+      "QUALIFIED": 3
+    },
+    "raw_modelled_pressure_history": {
+      "n": 3,
+      "sum_over_field_seasons_t_ha": 1.93757,
+      "sum_is_not_a_single_season_quantity": true,
+      "mean_t_ha": 0.645857,
+      "median_t_ha": 0.497969,
+      "p25_t_ha": 0.299707,
+      "p75_t_ha": 0.918063,
+      "min_t_ha": 0.101445,
+      "max_t_ha": 1.338156
     },
     "physical_shortfall_history": {
       "n": 1,
@@ -1279,12 +1447,19 @@
     "seasons_evaluated": 5,
     "seasons_with_physical_shortfall": 5,
     "seasons_with_strict_attributed_cause": 0,
-    "seasons_with_diagnostic_quantitative_effect": 1,
+    "seasons_with_diagnostic_quantitative_effect": 3,
     "crops": [
       "Пшениця озима",
       "Ріпак озимий",
       "Соняшник"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {
+      "cause.water_stress": 0.299391
+    },
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 2,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 8
+    },
     "by_season": {
       "2022": {
         "crop": "Пшениця озима",
@@ -1292,15 +1467,20 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 3.65,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
-        "diagnostic_share_of_gap": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.224339,
+        "raw_modelled_water_pressure_t_ha": 0.224339,
+        "diagnostic_share_of_gap": 0.0615,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
-        "diagnostic_causes": [],
+        "diagnostic_causes": [
+          "cause.water_stress"
+        ],
         "knowledge_levels": {
+          "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
           "KNOWN_STATE": 1,
           "REQUIRED_INPUT_MISSING": 1,
           "SIGNAL_ONLY": 2,
-          "SUPPORTED_CAUSE_CANDIDATE": 3,
+          "SUPPORTED_CAUSE_CANDIDATE": 2,
           "UNKNOWN": 5
         },
         "reference_status": "REFERENCE_DIAGNOSTIC_ONLY",
@@ -1312,15 +1492,20 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 2.27,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
-        "diagnostic_share_of_gap": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.050579,
+        "raw_modelled_water_pressure_t_ha": 0.050579,
+        "diagnostic_share_of_gap": 0.0223,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
-        "diagnostic_causes": [],
+        "diagnostic_causes": [
+          "cause.water_stress"
+        ],
         "knowledge_levels": {
+          "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
           "REQUIRED_INPUT_MISSING": 1,
           "RULE_VIOLATION_OR_PRACTICE": 1,
           "SIGNAL_ONLY": 2,
-          "SUPPORTED_CAUSE_CANDIDATE": 3,
+          "SUPPORTED_CAUSE_CANDIDATE": 2,
           "UNKNOWN": 4
         },
         "reference_status": "REFERENCE_ESTABLISHED",
@@ -1332,8 +1517,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.08,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -1352,8 +1539,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.7,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -1371,8 +1560,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.46,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.024473,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.024473,
+        "raw_modelled_water_pressure_t_ha": 0.024473,
         "diagnostic_share_of_gap": 0.0532,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [
           "cause.water_stress"
@@ -1392,15 +1583,15 @@
     },
     "strict_attributed_by_cause_t_ha": {},
     "diagnostic_effect_by_cause_t_ha": {
-      "cause.water_stress": 0.024473
+      "cause.water_stress": 0.299391
     },
     "knowledge_levels": {
-      "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
+      "DIAGNOSTIC_QUANTITATIVE_EFFECT": 3,
       "KNOWN_STATE": 2,
       "REQUIRED_INPUT_MISSING": 8,
       "RULE_VIOLATION_OR_PRACTICE": 4,
       "SIGNAL_ONLY": 9,
-      "SUPPORTED_CAUSE_CANDIDATE": 13,
+      "SUPPORTED_CAUSE_CANDIDATE": 11,
       "UNKNOWN": 18
     },
     "known_states": {
@@ -1409,7 +1600,7 @@
     "supported_cause_candidates": {
       "cause.soil_acidity_constraint": 5,
       "cause.sulfur_limitation": 5,
-      "cause.water_stress": 3
+      "cause.water_stress": 1
     },
     "rule_violations_and_practices": {
       "cause.inversion_tillage_structure_degradation": 3,
@@ -1439,13 +1630,25 @@
       "REFERENCE_NOT_MONEY_READY": 1,
       "STATE_UNKNOWN": 8,
       "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 1,
-      "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 2
+      "TRANSFERABILITY_NOT_PERMITTED": 1,
+      "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 1
     },
     "water_evidence_quality_states": {
-      "FIELD_SPECIFIC_STRONG": 1
+      "FIELD_SPECIFIC_STRONG": 3
     },
     "peer_comparator_states": {
-      "QUALIFIED": 1
+      "QUALIFIED": 3
+    },
+    "raw_modelled_pressure_history": {
+      "n": 3,
+      "sum_over_field_seasons_t_ha": 0.299391,
+      "sum_is_not_a_single_season_quantity": true,
+      "mean_t_ha": 0.099797,
+      "median_t_ha": 0.050579,
+      "p25_t_ha": 0.037526,
+      "p75_t_ha": 0.137459,
+      "min_t_ha": 0.024473,
+      "max_t_ha": 0.224339
     },
     "physical_shortfall_history": {
       "n": 5,
@@ -1471,18 +1674,18 @@
     },
     "diagnostic_effect_history": {
       "n": 5,
-      "sum_over_field_seasons_t_ha": 0.024473,
+      "sum_over_field_seasons_t_ha": 0.299391,
       "sum_is_not_a_single_season_quantity": true,
-      "mean_t_ha": 0.004895,
-      "median_t_ha": 0.0,
+      "mean_t_ha": 0.059878,
+      "median_t_ha": 0.024473,
       "p25_t_ha": 0.0,
-      "p75_t_ha": 0.0,
+      "p75_t_ha": 0.050579,
       "min_t_ha": 0.0,
-      "max_t_ha": 0.024473
+      "max_t_ha": 0.224339
     },
     "strict_attributed_share_of_shortfall": 0.0,
     "strict_unattributed_share_of_shortfall": 1.0,
-    "diagnostic_share_of_shortfall": 0.003,
+    "diagnostic_share_of_shortfall": 0.0367,
     "total_tonnes": null,
     "total_tonnes_state": "UNKNOWN_NO_AUTHORITATIVE_AREA",
     "total_tonnes_seasons_covered": 0,
@@ -1495,13 +1698,20 @@
     "seasons_evaluated": 6,
     "seasons_with_physical_shortfall": 6,
     "seasons_with_strict_attributed_cause": 0,
-    "seasons_with_diagnostic_quantitative_effect": 0,
+    "seasons_with_diagnostic_quantitative_effect": 2,
     "crops": [
       "Горох",
       "Кукурудза на зерно",
       "Пшениця озима",
       "Ріпак озимий"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {
+      "cause.water_stress": 1.815533
+    },
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 1,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 5
+    },
     "by_season": {
       "2026": {
         "crop": "Горох",
@@ -1509,15 +1719,20 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.34,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
-        "diagnostic_share_of_gap": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.156533,
+        "raw_modelled_water_pressure_t_ha": 0.156533,
+        "diagnostic_share_of_gap": 0.4604,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
-        "diagnostic_causes": [],
+        "diagnostic_causes": [
+          "cause.water_stress"
+        ],
         "knowledge_levels": {
+          "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
           "REQUIRED_INPUT_MISSING": 1,
           "RULE_VIOLATION_OR_PRACTICE": 1,
           "SIGNAL_ONLY": 2,
-          "SUPPORTED_CAUSE_CANDIDATE": 2,
+          "SUPPORTED_CAUSE_CANDIDATE": 1,
           "UNKNOWN": 2
         },
         "reference_status": "REFERENCE_DIAGNOSTIC_ONLY",
@@ -1529,14 +1744,19 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.71,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
-        "diagnostic_share_of_gap": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 1.659,
+        "raw_modelled_water_pressure_t_ha": 1.659,
+        "diagnostic_share_of_gap": 0.9702,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
-        "diagnostic_causes": [],
+        "diagnostic_causes": [
+          "cause.water_stress"
+        ],
         "knowledge_levels": {
+          "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
           "REQUIRED_INPUT_MISSING": 1,
           "SIGNAL_ONLY": 2,
-          "SUPPORTED_CAUSE_CANDIDATE": 2,
+          "SUPPORTED_CAUSE_CANDIDATE": 1,
           "UNKNOWN": 2
         },
         "reference_status": "REFERENCE_DIAGNOSTIC_ONLY",
@@ -1548,8 +1768,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.39,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -1567,8 +1789,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.75,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -1588,8 +1812,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.47,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -1607,8 +1833,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.24,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -1623,13 +1851,16 @@
       }
     },
     "strict_attributed_by_cause_t_ha": {},
-    "diagnostic_effect_by_cause_t_ha": {},
+    "diagnostic_effect_by_cause_t_ha": {
+      "cause.water_stress": 1.815533
+    },
     "knowledge_levels": {
+      "DIAGNOSTIC_QUANTITATIVE_EFFECT": 2,
       "KNOWN_STATE": 1,
       "REQUIRED_INPUT_MISSING": 12,
       "RULE_VIOLATION_OR_PRACTICE": 4,
       "SIGNAL_ONLY": 11,
-      "SUPPORTED_CAUSE_CANDIDATE": 11,
+      "SUPPORTED_CAUSE_CANDIDATE": 9,
       "UNKNOWN": 20
     },
     "known_states": {
@@ -1637,7 +1868,7 @@
     },
     "supported_cause_candidates": {
       "cause.sulfur_limitation": 6,
-      "cause.water_stress": 5
+      "cause.water_stress": 3
     },
     "rule_violations_and_practices": {
       "cause.inversion_tillage_structure_degradation": 2,
@@ -1669,10 +1900,27 @@
       "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 10,
       "STATE_UNKNOWN": 8,
       "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 2,
-      "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 3
+      "TRANSFERABILITY_NOT_PERMITTED": 1,
+      "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 2
     },
-    "water_evidence_quality_states": {},
-    "peer_comparator_states": {},
+    "water_evidence_quality_states": {
+      "ADJUSTED_HARVEST_WINDOW": 1,
+      "FIELD_SPECIFIC_STRONG": 2
+    },
+    "peer_comparator_states": {
+      "QUALIFIED": 3
+    },
+    "raw_modelled_pressure_history": {
+      "n": 2,
+      "sum_over_field_seasons_t_ha": 1.815533,
+      "sum_is_not_a_single_season_quantity": true,
+      "mean_t_ha": 0.907767,
+      "median_t_ha": 0.907767,
+      "p25_t_ha": 0.53215,
+      "p75_t_ha": 1.283383,
+      "min_t_ha": 0.156533,
+      "max_t_ha": 1.659
+    },
     "physical_shortfall_history": {
       "n": 6,
       "sum_over_field_seasons_t_ha": 6.9,
@@ -1697,18 +1945,18 @@
     },
     "diagnostic_effect_history": {
       "n": 6,
-      "sum_over_field_seasons_t_ha": 0.0,
+      "sum_over_field_seasons_t_ha": 1.815533,
       "sum_is_not_a_single_season_quantity": true,
-      "mean_t_ha": 0.0,
+      "mean_t_ha": 0.302589,
       "median_t_ha": 0.0,
       "p25_t_ha": 0.0,
-      "p75_t_ha": 0.0,
+      "p75_t_ha": 0.1174,
       "min_t_ha": 0.0,
-      "max_t_ha": 0.0
+      "max_t_ha": 1.659
     },
     "strict_attributed_share_of_shortfall": 0.0,
     "strict_unattributed_share_of_shortfall": 1.0,
-    "diagnostic_share_of_shortfall": 0.0,
+    "diagnostic_share_of_shortfall": 0.2631,
     "total_tonnes": null,
     "total_tonnes_state": "UNKNOWN_NO_AUTHORITATIVE_AREA",
     "total_tonnes_seasons_covered": 0,
@@ -1721,13 +1969,20 @@
     "seasons_evaluated": 6,
     "seasons_with_physical_shortfall": 5,
     "seasons_with_strict_attributed_cause": 0,
-    "seasons_with_diagnostic_quantitative_effect": 0,
+    "seasons_with_diagnostic_quantitative_effect": 1,
     "crops": [
       "Горох",
       "Кукурудза на зерно",
       "Пшениця озима",
       "Ріпак озимий"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {
+      "cause.water_stress": 0.344571
+    },
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 2,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 14
+    },
     "by_season": {
       "2026": {
         "crop": "Горох",
@@ -1735,15 +1990,20 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.36,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
-        "diagnostic_share_of_gap": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.031307,
+        "raw_modelled_water_pressure_t_ha": 0.031307,
+        "diagnostic_share_of_gap": 0.087,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
-        "diagnostic_causes": [],
+        "diagnostic_causes": [
+          "cause.water_stress"
+        ],
         "knowledge_levels": {
+          "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
           "REQUIRED_INPUT_MISSING": 1,
           "RULE_VIOLATION_OR_PRACTICE": 1,
           "SIGNAL_ONLY": 2,
-          "SUPPORTED_CAUSE_CANDIDATE": 3,
+          "SUPPORTED_CAUSE_CANDIDATE": 2,
           "UNKNOWN": 2
         },
         "reference_status": "REFERENCE_DIAGNOSTIC_ONLY",
@@ -1755,8 +2015,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.313264,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": true,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -1774,8 +2036,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.54,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -1793,8 +2057,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.29,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -1814,8 +2080,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.66,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -1834,8 +2102,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.15,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -1850,13 +2120,16 @@
       }
     },
     "strict_attributed_by_cause_t_ha": {},
-    "diagnostic_effect_by_cause_t_ha": {},
+    "diagnostic_effect_by_cause_t_ha": {
+      "cause.water_stress": 0.031307
+    },
     "knowledge_levels": {
+      "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
       "KNOWN_STATE": 2,
       "REQUIRED_INPUT_MISSING": 9,
       "RULE_VIOLATION_OR_PRACTICE": 5,
       "SIGNAL_ONLY": 11,
-      "SUPPORTED_CAUSE_CANDIDATE": 22,
+      "SUPPORTED_CAUSE_CANDIDATE": 21,
       "UNKNOWN": 19
     },
     "known_states": {
@@ -1866,7 +2139,7 @@
       "cause.phosphorus_limitation": 4,
       "cause.potassium_limitation": 6,
       "cause.sulfur_limitation": 6,
-      "cause.water_stress": 6
+      "cause.water_stress": 5
     },
     "rule_violations_and_practices": {
       "cause.inversion_tillage_structure_degradation": 3,
@@ -1891,14 +2164,32 @@
     "excluded_cause_reasons": {
       "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED": 16,
       "LOCKED_CROSSWALK_HAS_NO_CANONICAL_EXPOSURE": 5,
+      "MODELLED_PRESSURE_WITHOUT_LOCAL_YIELD_GAP": 1,
       "NOT_A_CAUSE_MONEY_OWNER": 26,
       "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 8,
       "STATE_UNKNOWN": 7,
       "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 3,
-      "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 3
+      "TRANSFERABILITY_NOT_PERMITTED": 1,
+      "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 1
     },
-    "water_evidence_quality_states": {},
-    "peer_comparator_states": {},
+    "water_evidence_quality_states": {
+      "ADJUSTED_HARVEST_WINDOW": 1,
+      "FIELD_SPECIFIC_STRONG": 2
+    },
+    "peer_comparator_states": {
+      "QUALIFIED": 3
+    },
+    "raw_modelled_pressure_history": {
+      "n": 2,
+      "sum_over_field_seasons_t_ha": 0.344571,
+      "sum_is_not_a_single_season_quantity": true,
+      "mean_t_ha": 0.172285,
+      "median_t_ha": 0.172285,
+      "p25_t_ha": 0.101796,
+      "p75_t_ha": 0.242775,
+      "min_t_ha": 0.031307,
+      "max_t_ha": 0.313264
+    },
     "physical_shortfall_history": {
       "n": 5,
       "sum_over_field_seasons_t_ha": 2.0,
@@ -1923,18 +2214,18 @@
     },
     "diagnostic_effect_history": {
       "n": 5,
-      "sum_over_field_seasons_t_ha": 0.0,
+      "sum_over_field_seasons_t_ha": 0.031307,
       "sum_is_not_a_single_season_quantity": true,
-      "mean_t_ha": 0.0,
+      "mean_t_ha": 0.006261,
       "median_t_ha": 0.0,
       "p25_t_ha": 0.0,
       "p75_t_ha": 0.0,
       "min_t_ha": 0.0,
-      "max_t_ha": 0.0
+      "max_t_ha": 0.031307
     },
     "strict_attributed_share_of_shortfall": 0.0,
     "strict_unattributed_share_of_shortfall": 1.0,
-    "diagnostic_share_of_shortfall": 0.0,
+    "diagnostic_share_of_shortfall": 0.0157,
     "total_tonnes": null,
     "total_tonnes_state": "UNKNOWN_NO_AUTHORITATIVE_AREA",
     "total_tonnes_seasons_covered": 0,
@@ -1954,6 +2245,11 @@
       "Пшениця озима",
       "Ріпак озимий"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {},
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 2,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 14
+    },
     "by_season": {
       "2026": {
         "crop": "Горох",
@@ -1961,8 +2257,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -1981,8 +2279,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.09,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2000,8 +2300,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.41,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2019,8 +2321,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.69,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2040,8 +2344,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.09,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2060,8 +2366,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.37,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2121,10 +2429,19 @@
       "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 8,
       "STATE_UNKNOWN": 7,
       "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 4,
-      "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 2
+      "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 1,
+      "ZERO_ENVELOPE": 1
     },
-    "water_evidence_quality_states": {},
-    "peer_comparator_states": {},
+    "water_evidence_quality_states": {
+      "FIELD_SPECIFIC_STRONG": 2
+    },
+    "peer_comparator_states": {
+      "QUALIFIED": 2
+    },
+    "raw_modelled_pressure_history": {
+      "n": 0,
+      "state": "NO_SEASON_WITH_SHORTFALL"
+    },
     "physical_shortfall_history": {
       "n": 5,
       "sum_over_field_seasons_t_ha": 4.65,
@@ -2173,13 +2490,20 @@
     "seasons_evaluated": 6,
     "seasons_with_physical_shortfall": 5,
     "seasons_with_strict_attributed_cause": 0,
-    "seasons_with_diagnostic_quantitative_effect": 0,
+    "seasons_with_diagnostic_quantitative_effect": 1,
     "crops": [
       "Горох",
       "Кукурудза на зерно",
       "Пшениця озима",
       "Ріпак озимий"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {
+      "cause.water_stress": 1.034182
+    },
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 2,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 14
+    },
     "by_season": {
       "2026": {
         "crop": "Горох",
@@ -2187,8 +2511,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2207,14 +2533,19 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.13,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
-        "diagnostic_share_of_gap": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 1.034182,
+        "raw_modelled_water_pressure_t_ha": 1.034182,
+        "diagnostic_share_of_gap": 0.9152,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
-        "diagnostic_causes": [],
+        "diagnostic_causes": [
+          "cause.water_stress"
+        ],
         "knowledge_levels": {
+          "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
           "REQUIRED_INPUT_MISSING": 1,
           "SIGNAL_ONLY": 2,
-          "SUPPORTED_CAUSE_CANDIDATE": 3,
+          "SUPPORTED_CAUSE_CANDIDATE": 2,
           "UNKNOWN": 2
         },
         "reference_status": "REFERENCE_DIAGNOSTIC_ONLY",
@@ -2226,8 +2557,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.5,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2245,8 +2578,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.38,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2266,8 +2601,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.22,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2286,8 +2623,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.94,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2302,13 +2641,16 @@
       }
     },
     "strict_attributed_by_cause_t_ha": {},
-    "diagnostic_effect_by_cause_t_ha": {},
+    "diagnostic_effect_by_cause_t_ha": {
+      "cause.water_stress": 1.034182
+    },
     "knowledge_levels": {
+      "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
       "KNOWN_STATE": 2,
       "REQUIRED_INPUT_MISSING": 9,
       "RULE_VIOLATION_OR_PRACTICE": 4,
       "SIGNAL_ONLY": 11,
-      "SUPPORTED_CAUSE_CANDIDATE": 22,
+      "SUPPORTED_CAUSE_CANDIDATE": 21,
       "UNKNOWN": 19
     },
     "known_states": {
@@ -2318,7 +2660,7 @@
       "cause.phosphorus_limitation": 4,
       "cause.potassium_limitation": 6,
       "cause.sulfur_limitation": 6,
-      "cause.water_stress": 6
+      "cause.water_stress": 5
     },
     "rule_violations_and_practices": {
       "cause.inversion_tillage_structure_degradation": 2,
@@ -2347,10 +2689,27 @@
       "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 8,
       "STATE_UNKNOWN": 7,
       "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 3,
-      "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 3
+      "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 2,
+      "ZERO_ENVELOPE": 1
     },
-    "water_evidence_quality_states": {},
-    "peer_comparator_states": {},
+    "water_evidence_quality_states": {
+      "ADJUSTED_HARVEST_WINDOW": 1,
+      "FIELD_SPECIFIC_STRONG": 2
+    },
+    "peer_comparator_states": {
+      "QUALIFIED": 3
+    },
+    "raw_modelled_pressure_history": {
+      "n": 1,
+      "sum_over_field_seasons_t_ha": 1.034182,
+      "sum_is_not_a_single_season_quantity": true,
+      "mean_t_ha": 1.034182,
+      "median_t_ha": 1.034182,
+      "p25_t_ha": 1.034182,
+      "p75_t_ha": 1.034182,
+      "min_t_ha": 1.034182,
+      "max_t_ha": 1.034182
+    },
     "physical_shortfall_history": {
       "n": 5,
       "sum_over_field_seasons_t_ha": 4.17,
@@ -2375,18 +2734,18 @@
     },
     "diagnostic_effect_history": {
       "n": 5,
-      "sum_over_field_seasons_t_ha": 0.0,
+      "sum_over_field_seasons_t_ha": 1.034182,
       "sum_is_not_a_single_season_quantity": true,
-      "mean_t_ha": 0.0,
+      "mean_t_ha": 0.206836,
       "median_t_ha": 0.0,
       "p25_t_ha": 0.0,
       "p75_t_ha": 0.0,
       "min_t_ha": 0.0,
-      "max_t_ha": 0.0
+      "max_t_ha": 1.034182
     },
     "strict_attributed_share_of_shortfall": 0.0,
     "strict_unattributed_share_of_shortfall": 1.0,
-    "diagnostic_share_of_shortfall": 0.0,
+    "diagnostic_share_of_shortfall": 0.248,
     "total_tonnes": null,
     "total_tonnes_state": "UNKNOWN_NO_AUTHORITATIVE_AREA",
     "total_tonnes_seasons_covered": 0,
@@ -2404,6 +2763,11 @@
       "Пшениця озима",
       "Ріпак озимий"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {},
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 3,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 15
+    },
     "by_season": {
       "2022": {
         "crop": "Пшениця озима",
@@ -2411,8 +2775,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2431,8 +2797,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2452,8 +2820,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2472,8 +2842,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2491,8 +2863,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2512,8 +2886,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2573,10 +2949,18 @@
       "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 8,
       "STATE_UNKNOWN": 9,
       "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 2,
-      "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 1
+      "ZERO_ENVELOPE": 1
     },
-    "water_evidence_quality_states": {},
-    "peer_comparator_states": {},
+    "water_evidence_quality_states": {
+      "FIELD_SPECIFIC_STRONG": 1
+    },
+    "peer_comparator_states": {
+      "QUALIFIED": 1
+    },
+    "raw_modelled_pressure_history": {
+      "n": 0,
+      "state": "NO_SEASON_WITH_SHORTFALL"
+    },
     "physical_shortfall_history": {
       "n": 0,
       "state": "NO_SEASON_WITH_SHORTFALL"
@@ -2609,6 +2993,11 @@
       "Пшениця озима",
       "Ріпак озимий"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {},
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 2,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 10
+    },
     "by_season": {
       "2022": {
         "crop": "Пшениця озима",
@@ -2616,8 +3005,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.62,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2636,8 +3027,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.27,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2657,8 +3050,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.53,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2677,8 +3072,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.19,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2696,8 +3093,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.09,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2717,8 +3116,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.37,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2780,6 +3181,10 @@
     },
     "water_evidence_quality_states": {},
     "peer_comparator_states": {},
+    "raw_modelled_pressure_history": {
+      "n": 0,
+      "state": "NO_SEASON_WITH_SHORTFALL"
+    },
     "physical_shortfall_history": {
       "n": 6,
       "sum_over_field_seasons_t_ha": 4.07,
@@ -2834,6 +3239,11 @@
       "Ріпак озимий",
       "Соя"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {},
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 3,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 15
+    },
     "by_season": {
       "2022": {
         "crop": "Пшениця озима",
@@ -2841,8 +3251,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.45,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2861,8 +3273,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.84,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2882,8 +3296,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.56,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2902,8 +3318,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.73,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2921,8 +3339,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -2942,8 +3362,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.31,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3008,6 +3430,10 @@
     },
     "water_evidence_quality_states": {},
     "peer_comparator_states": {},
+    "raw_modelled_pressure_history": {
+      "n": 0,
+      "state": "NO_SEASON_WITH_SHORTFALL"
+    },
     "physical_shortfall_history": {
       "n": 5,
       "sum_over_field_seasons_t_ha": 5.89,
@@ -3061,6 +3487,11 @@
       "Пшениця озима",
       "Ріпак озимий"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {},
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 2,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 10
+    },
     "by_season": {
       "2022": {
         "crop": "Пшениця озима",
@@ -3068,8 +3499,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.12,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3088,8 +3521,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3109,8 +3544,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3129,8 +3566,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.36,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3148,8 +3587,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.42,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3169,8 +3610,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.57,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3232,6 +3675,10 @@
     },
     "water_evidence_quality_states": {},
     "peer_comparator_states": {},
+    "raw_modelled_pressure_history": {
+      "n": 0,
+      "state": "NO_SEASON_WITH_SHORTFALL"
+    },
     "physical_shortfall_history": {
       "n": 4,
       "sum_over_field_seasons_t_ha": 2.47,
@@ -3286,6 +3733,11 @@
       "Ріпак озимий",
       "Соя"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {},
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 2,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 10
+    },
     "by_season": {
       "2022": {
         "crop": "Пшениця озима",
@@ -3293,8 +3745,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.75,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3313,8 +3767,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.94,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3334,8 +3790,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.53,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3354,8 +3812,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3373,8 +3833,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.11,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3394,8 +3856,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.37,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3456,10 +3920,18 @@
       "NO_SOURCED_EFFECT_MODEL_FOR_THIS_CAUSE": 1,
       "STATE_UNKNOWN": 8,
       "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 2,
-      "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 1
+      "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 1
     },
-    "water_evidence_quality_states": {},
-    "peer_comparator_states": {},
+    "water_evidence_quality_states": {
+      "FIELD_SPECIFIC_STRONG": 1
+    },
+    "peer_comparator_states": {
+      "QUALIFIED": 1
+    },
+    "raw_modelled_pressure_history": {
+      "n": 0,
+      "state": "NO_SEASON_WITH_SHORTFALL"
+    },
     "physical_shortfall_history": {
       "n": 5,
       "sum_over_field_seasons_t_ha": 3.7,
@@ -3508,12 +3980,19 @@
     "seasons_evaluated": 6,
     "seasons_with_physical_shortfall": 5,
     "seasons_with_strict_attributed_cause": 0,
-    "seasons_with_diagnostic_quantitative_effect": 1,
+    "seasons_with_diagnostic_quantitative_effect": 2,
     "crops": [
       "Кукурудза на зерно",
       "Пшениця озима",
       "Соя"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {
+      "cause.water_stress": 0.735757
+    },
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 4,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 20
+    },
     "by_season": {
       "2021": {
         "crop": "Кукурудза на зерно",
@@ -3521,8 +4000,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 3.98,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3540,8 +4021,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3560,8 +4043,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 2.42,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3581,15 +4066,20 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 2.96,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
-        "diagnostic_share_of_gap": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.588105,
+        "raw_modelled_water_pressure_t_ha": 0.588105,
+        "diagnostic_share_of_gap": 0.1987,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
-        "diagnostic_causes": [],
+        "diagnostic_causes": [
+          "cause.water_stress"
+        ],
         "knowledge_levels": {
+          "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
           "REQUIRED_INPUT_MISSING": 1,
           "RULE_VIOLATION_OR_PRACTICE": 1,
           "SIGNAL_ONLY": 2,
-          "SUPPORTED_CAUSE_CANDIDATE": 5,
+          "SUPPORTED_CAUSE_CANDIDATE": 4,
           "UNKNOWN": 3
         },
         "reference_status": "REFERENCE_DIAGNOSTIC_ONLY",
@@ -3601,8 +4091,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.11,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3621,8 +4113,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.4,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.147652,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.147652,
+        "raw_modelled_water_pressure_t_ha": 0.147652,
         "diagnostic_share_of_gap": 0.3691,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [
           "cause.water_stress"
@@ -3642,15 +4136,15 @@
     },
     "strict_attributed_by_cause_t_ha": {},
     "diagnostic_effect_by_cause_t_ha": {
-      "cause.water_stress": 0.147652
+      "cause.water_stress": 0.735757
     },
     "knowledge_levels": {
-      "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
+      "DIAGNOSTIC_QUANTITATIVE_EFFECT": 2,
       "KNOWN_STATE": 2,
       "REQUIRED_INPUT_MISSING": 10,
       "RULE_VIOLATION_OR_PRACTICE": 8,
       "SIGNAL_ONLY": 11,
-      "SUPPORTED_CAUSE_CANDIDATE": 27,
+      "SUPPORTED_CAUSE_CANDIDATE": 26,
       "UNKNOWN": 14
     },
     "known_states": {
@@ -3662,7 +4156,7 @@
       "cause.potassium_limitation": 6,
       "cause.soil_acidity_constraint": 6,
       "cause.sulfur_limitation": 6,
-      "cause.water_stress": 2
+      "cause.water_stress": 1
     },
     "rule_violations_and_practices": {
       "cause.inversion_tillage_structure_degradation": 4,
@@ -3691,14 +4185,25 @@
       "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 8,
       "NO_SOURCED_EFFECT_MODEL_FOR_THIS_CAUSE": 1,
       "STATE_UNKNOWN": 3,
-      "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 1,
+      "TRANSFERABILITY_NOT_PERMITTED": 1,
       "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 2
     },
     "water_evidence_quality_states": {
-      "FIELD_SPECIFIC_STRONG": 2
+      "FIELD_SPECIFIC_STRONG": 3
     },
     "peer_comparator_states": {
-      "QUALIFIED": 2
+      "QUALIFIED": 3
+    },
+    "raw_modelled_pressure_history": {
+      "n": 2,
+      "sum_over_field_seasons_t_ha": 0.735757,
+      "sum_is_not_a_single_season_quantity": true,
+      "mean_t_ha": 0.367878,
+      "median_t_ha": 0.367878,
+      "p25_t_ha": 0.257765,
+      "p75_t_ha": 0.477992,
+      "min_t_ha": 0.147652,
+      "max_t_ha": 0.588105
     },
     "physical_shortfall_history": {
       "n": 5,
@@ -3724,18 +4229,18 @@
     },
     "diagnostic_effect_history": {
       "n": 5,
-      "sum_over_field_seasons_t_ha": 0.147652,
+      "sum_over_field_seasons_t_ha": 0.735757,
       "sum_is_not_a_single_season_quantity": true,
-      "mean_t_ha": 0.02953,
+      "mean_t_ha": 0.147151,
       "median_t_ha": 0.0,
       "p25_t_ha": 0.0,
-      "p75_t_ha": 0.0,
+      "p75_t_ha": 0.147652,
       "min_t_ha": 0.0,
-      "max_t_ha": 0.147652
+      "max_t_ha": 0.588105
     },
     "strict_attributed_share_of_shortfall": 0.0,
     "strict_unattributed_share_of_shortfall": 1.0,
-    "diagnostic_share_of_shortfall": 0.0136,
+    "diagnostic_share_of_shortfall": 0.0677,
     "total_tonnes": null,
     "total_tonnes_state": "UNKNOWN_NO_AUTHORITATIVE_AREA",
     "total_tonnes_seasons_covered": 0,
@@ -3754,6 +4259,11 @@
       "Пшениця озима",
       "Соя"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {},
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 3,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 15
+    },
     "by_season": {
       "2021": {
         "crop": "Кукурудза на зерно",
@@ -3761,8 +4271,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.97,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3780,8 +4292,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3800,8 +4314,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.76,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3820,8 +4336,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.14,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3841,8 +4359,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.8,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3861,8 +4381,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.41,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -3925,14 +4447,17 @@
       "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 8,
       "NO_SOURCED_EFFECT_MODEL_FOR_THIS_CAUSE": 2,
       "STATE_UNKNOWN": 4,
-      "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 1,
-      "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 1
+      "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 2
     },
     "water_evidence_quality_states": {
-      "FIELD_SPECIFIC_STRONG": 1
+      "FIELD_SPECIFIC_STRONG": 2
     },
     "peer_comparator_states": {
-      "QUALIFIED": 1
+      "QUALIFIED": 2
+    },
+    "raw_modelled_pressure_history": {
+      "n": 0,
+      "state": "NO_SEASON_WITH_SHORTFALL"
     },
     "physical_shortfall_history": {
       "n": 5,
@@ -3989,6 +4514,11 @@
       "Ріпак озимий",
       "Соняшник"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {},
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 2,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 8
+    },
     "by_season": {
       "2021": {
         "crop": "Кукурудза на зерно",
@@ -3996,8 +4526,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 6.45,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -4015,8 +4547,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -4036,8 +4570,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.28,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -4057,8 +4593,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -4076,8 +4614,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -4135,10 +4675,18 @@
       "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 7,
       "STATE_UNKNOWN": 7,
       "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 1,
-      "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 2
+      "ZERO_ENVELOPE": 2
     },
-    "water_evidence_quality_states": {},
-    "peer_comparator_states": {},
+    "water_evidence_quality_states": {
+      "FIELD_SPECIFIC_STRONG": 2
+    },
+    "peer_comparator_states": {
+      "QUALIFIED": 2
+    },
+    "raw_modelled_pressure_history": {
+      "n": 0,
+      "state": "NO_SEASON_WITH_SHORTFALL"
+    },
     "physical_shortfall_history": {
       "n": 2,
       "sum_over_field_seasons_t_ha": 7.73,
@@ -4187,12 +4735,19 @@
     "seasons_evaluated": 5,
     "seasons_with_physical_shortfall": 4,
     "seasons_with_strict_attributed_cause": 0,
-    "seasons_with_diagnostic_quantitative_effect": 0,
+    "seasons_with_diagnostic_quantitative_effect": 1,
     "crops": [
       "Кукурудза на зерно",
       "Пшениця озима",
       "Соняшник"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {
+      "cause.water_stress": 0.049312
+    },
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 4,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 13
+    },
     "by_season": {
       "2021": {
         "crop": "Кукурудза на зерно",
@@ -4200,8 +4755,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 6.74,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -4219,8 +4776,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.56,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -4240,8 +4799,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.85,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -4260,8 +4821,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -4279,15 +4842,20 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.05,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
-        "diagnostic_share_of_gap": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.049312,
+        "raw_modelled_water_pressure_t_ha": 0.049312,
+        "diagnostic_share_of_gap": 0.9862,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
-        "diagnostic_causes": [],
+        "diagnostic_causes": [
+          "cause.water_stress"
+        ],
         "knowledge_levels": {
+          "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
           "REQUIRED_INPUT_MISSING": 1,
           "RULE_VIOLATION_OR_PRACTICE": 1,
           "SIGNAL_ONLY": 2,
-          "SUPPORTED_CAUSE_CANDIDATE": 4,
+          "SUPPORTED_CAUSE_CANDIDATE": 3,
           "UNKNOWN": 2
         },
         "reference_status": "REFERENCE_ESTABLISHED",
@@ -4295,13 +4863,16 @@
       }
     },
     "strict_attributed_by_cause_t_ha": {},
-    "diagnostic_effect_by_cause_t_ha": {},
+    "diagnostic_effect_by_cause_t_ha": {
+      "cause.water_stress": 0.049312
+    },
     "knowledge_levels": {
+      "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
       "KNOWN_STATE": 1,
       "REQUIRED_INPUT_MISSING": 8,
       "RULE_VIOLATION_OR_PRACTICE": 4,
       "SIGNAL_ONLY": 9,
-      "SUPPORTED_CAUSE_CANDIDATE": 20,
+      "SUPPORTED_CAUSE_CANDIDATE": 19,
       "UNKNOWN": 16
     },
     "known_states": {
@@ -4312,7 +4883,7 @@
       "cause.potassium_limitation": 5,
       "cause.soil_acidity_constraint": 5,
       "cause.sulfur_limitation": 5,
-      "cause.water_stress": 3
+      "cause.water_stress": 2
     },
     "rule_violations_and_practices": {
       "cause.inversion_tillage_structure_degradation": 3,
@@ -4341,10 +4912,26 @@
       "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 7,
       "STATE_UNKNOWN": 6,
       "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 1,
-      "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 2
+      "TRANSFERABILITY_NOT_PERMITTED": 1,
+      "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 1
     },
-    "water_evidence_quality_states": {},
-    "peer_comparator_states": {},
+    "water_evidence_quality_states": {
+      "FIELD_SPECIFIC_STRONG": 2
+    },
+    "peer_comparator_states": {
+      "QUALIFIED": 2
+    },
+    "raw_modelled_pressure_history": {
+      "n": 1,
+      "sum_over_field_seasons_t_ha": 0.049312,
+      "sum_is_not_a_single_season_quantity": true,
+      "mean_t_ha": 0.049312,
+      "median_t_ha": 0.049312,
+      "p25_t_ha": 0.049312,
+      "p75_t_ha": 0.049312,
+      "min_t_ha": 0.049312,
+      "max_t_ha": 0.049312
+    },
     "physical_shortfall_history": {
       "n": 4,
       "sum_over_field_seasons_t_ha": 10.2,
@@ -4369,18 +4956,18 @@
     },
     "diagnostic_effect_history": {
       "n": 4,
-      "sum_over_field_seasons_t_ha": 0.0,
+      "sum_over_field_seasons_t_ha": 0.049312,
       "sum_is_not_a_single_season_quantity": true,
-      "mean_t_ha": 0.0,
+      "mean_t_ha": 0.012328,
       "median_t_ha": 0.0,
       "p25_t_ha": 0.0,
-      "p75_t_ha": 0.0,
+      "p75_t_ha": 0.012328,
       "min_t_ha": 0.0,
-      "max_t_ha": 0.0
+      "max_t_ha": 0.049312
     },
     "strict_attributed_share_of_shortfall": 0.0,
     "strict_unattributed_share_of_shortfall": 1.0,
-    "diagnostic_share_of_shortfall": 0.0,
+    "diagnostic_share_of_shortfall": 0.0048,
     "total_tonnes": null,
     "total_tonnes_state": "UNKNOWN_NO_AUTHORITATIVE_AREA",
     "total_tonnes_seasons_covered": 0,
@@ -4393,13 +4980,20 @@
     "seasons_evaluated": 5,
     "seasons_with_physical_shortfall": 2,
     "seasons_with_strict_attributed_cause": 0,
-    "seasons_with_diagnostic_quantitative_effect": 1,
+    "seasons_with_diagnostic_quantitative_effect": 0,
     "crops": [
       "Кукурудза на зерно",
       "Пшениця озима",
       "Ріпак озимий",
       "Соняшник"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {
+      "cause.water_stress": 0.281976
+    },
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 2,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 8
+    },
     "by_season": {
       "2021": {
         "crop": "Кукурудза на зерно",
@@ -4407,8 +5001,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 4.98,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -4426,19 +5022,18 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.236037,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.236037,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": true,
         "strict_attributed_causes": [],
-        "diagnostic_causes": [
-          "cause.water_stress"
-        ],
+        "diagnostic_causes": [],
         "knowledge_levels": {
-          "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
           "KNOWN_STATE": 1,
           "REQUIRED_INPUT_MISSING": 1,
           "RULE_VIOLATION_OR_PRACTICE": 1,
           "SIGNAL_ONLY": 2,
-          "SUPPORTED_CAUSE_CANDIDATE": 2,
+          "SUPPORTED_CAUSE_CANDIDATE": 3,
           "UNKNOWN": 4
         },
         "reference_status": "REFERENCE_ESTABLISHED",
@@ -4450,8 +5045,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.25,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -4471,8 +5068,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -4490,8 +5089,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.045939,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": true,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -4506,16 +5107,13 @@
       }
     },
     "strict_attributed_by_cause_t_ha": {},
-    "diagnostic_effect_by_cause_t_ha": {
-      "cause.water_stress": 0.236037
-    },
+    "diagnostic_effect_by_cause_t_ha": {},
     "knowledge_levels": {
-      "DIAGNOSTIC_QUANTITATIVE_EFFECT": 1,
       "KNOWN_STATE": 2,
       "REQUIRED_INPUT_MISSING": 8,
       "RULE_VIOLATION_OR_PRACTICE": 3,
       "SIGNAL_ONLY": 9,
-      "SUPPORTED_CAUSE_CANDIDATE": 12,
+      "SUPPORTED_CAUSE_CANDIDATE": 13,
       "UNKNOWN": 17
     },
     "known_states": {
@@ -4524,7 +5122,7 @@
     "supported_cause_candidates": {
       "cause.soil_acidity_constraint": 5,
       "cause.sulfur_limitation": 5,
-      "cause.water_stress": 2
+      "cause.water_stress": 3
     },
     "rule_violations_and_practices": {
       "cause.inversion_tillage_structure_degradation": 3
@@ -4548,18 +5146,28 @@
     "excluded_cause_reasons": {
       "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED": 10,
       "LOCKED_CROSSWALK_HAS_NO_CANONICAL_EXPOSURE": 3,
+      "MODELLED_PRESSURE_WITHOUT_LOCAL_YIELD_GAP": 2,
       "NOT_A_CAUSE_MONEY_OWNER": 22,
       "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 7,
       "STATE_UNKNOWN": 7,
-      "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 1,
-      "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 1,
-      "ZERO_ENVELOPE": 1
+      "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 1
     },
     "water_evidence_quality_states": {
-      "FIELD_SPECIFIC_STRONG": 1
+      "FIELD_SPECIFIC_STRONG": 2
     },
     "peer_comparator_states": {
-      "QUALIFIED": 1
+      "QUALIFIED": 2
+    },
+    "raw_modelled_pressure_history": {
+      "n": 2,
+      "sum_over_field_seasons_t_ha": 0.281976,
+      "sum_is_not_a_single_season_quantity": true,
+      "mean_t_ha": 0.140988,
+      "median_t_ha": 0.140988,
+      "p25_t_ha": 0.093464,
+      "p75_t_ha": 0.188512,
+      "min_t_ha": 0.045939,
+      "max_t_ha": 0.236037
     },
     "physical_shortfall_history": {
       "n": 2,
@@ -4615,6 +5223,11 @@
       "Пшениця озима",
       "Ріпак озимий"
     ],
+    "raw_modelled_pressure_by_cause_t_ha": {},
+    "soil_evidence_temporal_classes": {
+      "MEASURED_CURRENT_SOIL_STATE": 2,
+      "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION": 6
+    },
     "by_season": {
       "2021": {
         "crop": "Кукурудза на зерно",
@@ -4622,8 +5235,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 6.22,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -4641,8 +5256,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 2.62,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -4661,8 +5278,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.4,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -4681,8 +5300,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 0.0,
         "strict_attributed_share": null,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": null,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -4701,8 +5322,10 @@
         "strict_attributed_t_ha": 0.0,
         "strict_unattributed_t_ha": 1.24,
         "strict_attributed_share": 0.0,
-        "diagnostic_physical_effect_t_ha": 0.0,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.0,
+        "raw_modelled_water_pressure_t_ha": 0.0,
         "diagnostic_share_of_gap": 0.0,
+        "pressure_without_a_local_yield_gap": false,
         "strict_attributed_causes": [],
         "diagnostic_causes": [],
         "knowledge_levels": {
@@ -4759,10 +5382,18 @@
       "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 7,
       "STATE_UNKNOWN": 7,
       "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 2,
-      "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 1
+      "ZERO_ENVELOPE": 1
     },
-    "water_evidence_quality_states": {},
-    "peer_comparator_states": {},
+    "water_evidence_quality_states": {
+      "FIELD_SPECIFIC_STRONG": 1
+    },
+    "peer_comparator_states": {
+      "QUALIFIED": 1
+    },
+    "raw_modelled_pressure_history": {
+      "n": 0,
+      "state": "NO_SEASON_WITH_SHORTFALL"
+    },
     "physical_shortfall_history": {
       "n": 4,
       "sum_over_field_seasons_t_ha": 11.48,

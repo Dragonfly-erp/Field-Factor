@@ -2,7 +2,7 @@
   "schema": "fieldfactor.cause-attribution-p2-run/v1.0",
   "attribution": {
     "schema": "fieldfactor.cause-attribution/p2/v1.0",
-    "attribution_method_version": "cause-attribution/p2/2.0.0",
+    "attribution_method_version": "cause-attribution/p2/3.0.0",
     "grain": "FIELD_CROP_YEAR",
     "law": "physical_shortfall = sum(attributed_by_cause) + unattributed",
     "tolerance_t_ha": 1e-06,
@@ -18,7 +18,7 @@
     "water_attribution_rule": "per frontier peer j: penalty_j = max(0, f_target - f_j) * Yobs_j / (1 - f_j), where f is the FAO-33 whole-season loss fraction; diagnostic effect = median(penalty_1..3); the strict booking is that value capped downward by the physical gap",
     "peer_observed_yield_used_as_the_multiplier": false,
     "synthetic_peer_created": false,
-    "diagnostic_layer": "DIAGNOSTIC_PHYSICAL_ESTIMATE",
+    "diagnostic_layer": "DIAGNOSTIC_CONTRIBUTION_TO_YIELD_GAP",
     "strict_layer": "STRICT_MONEY_ELIGIBLE_PHYSICAL_BOOKING",
     "diagnostic_reduces_strict_unattributed": false,
     "reference_not_money_ready_means_no_physical_effect": false,
