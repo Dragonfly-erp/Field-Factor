@@ -1,0 +1,1800 @@
+{
+  "поле бази №106": {
+    "masked_field": "поле бази №106",
+    "seasons_evaluated": 4,
+    "seasons_with_physical_shortfall": 4,
+    "seasons_with_attributed_cause": 0,
+    "crops": [
+      "Пшениця озима",
+      "Ріпак озимий",
+      "Соняшник"
+    ],
+    "by_season": {
+      "2026": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 2.71,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 2.71,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2024": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 2.31,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 2.31,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2022": {
+        "crop": "Соняшник",
+        "physical_shortfall_t_ha": 0.18,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.18,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Соняшник",
+        "physical_shortfall_t_ha": 0.19,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.19,
+        "attributed_share": 0.0,
+        "causes": []
+      }
+    },
+    "cause_frequency": {},
+    "attributed_by_cause_t_ha": {},
+    "evidence_quality": {},
+    "peer_comparator_states": {},
+    "physical_shortfall_history": {
+      "n": 4,
+      "sum_over_field_seasons_t_ha": 5.39,
+      "mean_t_ha": 1.3475,
+      "median_t_ha": 1.25,
+      "min_t_ha": 0.18,
+      "max_t_ha": 2.71
+    },
+    "attributed_history": {
+      "n": 4,
+      "sum_over_field_seasons_t_ha": 0.0,
+      "mean_t_ha": 0.0,
+      "median_t_ha": 0.0,
+      "min_t_ha": 0.0,
+      "max_t_ha": 0.0
+    },
+    "attributed_share_of_shortfall": 0.0,
+    "unattributed_share_of_shortfall": 1.0,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  },
+  "поле бази №110": {
+    "masked_field": "поле бази №110",
+    "seasons_evaluated": 5,
+    "seasons_with_physical_shortfall": 5,
+    "seasons_with_attributed_cause": 0,
+    "crops": [
+      "Жито озиме",
+      "Пшениця озима",
+      "Ріпак озимий",
+      "Соняшник"
+    ],
+    "by_season": {
+      "2022": {
+        "crop": "Жито озиме",
+        "physical_shortfall_t_ha": 0.79,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.79,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2026": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 2.44,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 2.44,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 0.84,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.84,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2021": {
+        "crop": "Соняшник",
+        "physical_shortfall_t_ha": 0.15,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.15,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2023": {
+        "crop": "Соняшник",
+        "physical_shortfall_t_ha": 0.07,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.07,
+        "attributed_share": 0.0,
+        "causes": []
+      }
+    },
+    "cause_frequency": {},
+    "attributed_by_cause_t_ha": {},
+    "evidence_quality": {},
+    "peer_comparator_states": {
+      "QUALIFIED": 2
+    },
+    "physical_shortfall_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 4.29,
+      "mean_t_ha": 0.858,
+      "median_t_ha": 0.79,
+      "min_t_ha": 0.07,
+      "max_t_ha": 2.44
+    },
+    "attributed_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 0.0,
+      "mean_t_ha": 0.0,
+      "median_t_ha": 0.0,
+      "min_t_ha": 0.0,
+      "max_t_ha": 0.0
+    },
+    "attributed_share_of_shortfall": 0.0,
+    "unattributed_share_of_shortfall": 1.0,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  },
+  "поле бази №123": {
+    "masked_field": "поле бази №123",
+    "seasons_evaluated": 5,
+    "seasons_with_physical_shortfall": 5,
+    "seasons_with_attributed_cause": 0,
+    "crops": [
+      "Пшениця озима",
+      "Ріпак озимий",
+      "Соняшник"
+    ],
+    "by_season": {
+      "2022": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 1.1,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.1,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2026": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 1.84,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.84,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 0.38,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.38,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2021": {
+        "crop": "Соняшник",
+        "physical_shortfall_t_ha": 0.14,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.14,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2023": {
+        "crop": "Соняшник",
+        "physical_shortfall_t_ha": 0.12,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.12,
+        "attributed_share": 0.0,
+        "causes": []
+      }
+    },
+    "cause_frequency": {},
+    "attributed_by_cause_t_ha": {},
+    "evidence_quality": {},
+    "peer_comparator_states": {
+      "QUALIFIED": 1
+    },
+    "physical_shortfall_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 3.58,
+      "mean_t_ha": 0.716,
+      "median_t_ha": 0.38,
+      "min_t_ha": 0.12,
+      "max_t_ha": 1.84
+    },
+    "attributed_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 0.0,
+      "mean_t_ha": 0.0,
+      "median_t_ha": 0.0,
+      "min_t_ha": 0.0,
+      "max_t_ha": 0.0
+    },
+    "attributed_share_of_shortfall": 0.0,
+    "unattributed_share_of_shortfall": 1.0,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  },
+  "поле бази №124": {
+    "masked_field": "поле бази №124",
+    "seasons_evaluated": 5,
+    "seasons_with_physical_shortfall": 3,
+    "seasons_with_attributed_cause": 0,
+    "crops": [
+      "Жито озиме",
+      "Пшениця озима",
+      "Ріпак озимий",
+      "Соняшник"
+    ],
+    "by_season": {
+      "2022": {
+        "crop": "Жито озиме",
+        "physical_shortfall_t_ha": 0.78,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.78,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2026": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 2.66,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 2.66,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 0.26,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.26,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2021": {
+        "crop": "Соняшник",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2023": {
+        "crop": "Соняшник",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      }
+    },
+    "cause_frequency": {},
+    "attributed_by_cause_t_ha": {},
+    "evidence_quality": {},
+    "peer_comparator_states": {
+      "QUALIFIED": 2
+    },
+    "physical_shortfall_history": {
+      "n": 3,
+      "sum_over_field_seasons_t_ha": 3.7,
+      "mean_t_ha": 1.233333,
+      "median_t_ha": 0.78,
+      "min_t_ha": 0.26,
+      "max_t_ha": 2.66
+    },
+    "attributed_history": {
+      "n": 3,
+      "sum_over_field_seasons_t_ha": 0.0,
+      "mean_t_ha": 0.0,
+      "median_t_ha": 0.0,
+      "min_t_ha": 0.0,
+      "max_t_ha": 0.0
+    },
+    "attributed_share_of_shortfall": 0.0,
+    "unattributed_share_of_shortfall": 1.0,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  },
+  "поле бази №125": {
+    "masked_field": "поле бази №125",
+    "seasons_evaluated": 5,
+    "seasons_with_physical_shortfall": 5,
+    "seasons_with_attributed_cause": 1,
+    "crops": [
+      "Кукурудза на зерно",
+      "Пшениця озима",
+      "Ріпак озимий",
+      "Соняшник"
+    ],
+    "by_season": {
+      "2022": {
+        "crop": "Кукурудза на зерно",
+        "physical_shortfall_t_ha": 7.19,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 7.19,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2026": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 1.55,
+        "attributed_total_t_ha": 0.407657,
+        "unattributed_t_ha": 1.142343,
+        "attributed_share": 0.263,
+        "causes": [
+          "cause.water_stress"
+        ]
+      },
+      "2024": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 1.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.0,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2021": {
+        "crop": "Соняшник",
+        "physical_shortfall_t_ha": 1.72,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.72,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Соняшник",
+        "physical_shortfall_t_ha": 0.34,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.34,
+        "attributed_share": 0.0,
+        "causes": []
+      }
+    },
+    "cause_frequency": {
+      "cause.water_stress": 1
+    },
+    "attributed_by_cause_t_ha": {
+      "cause.water_stress": 0.407657
+    },
+    "evidence_quality": {
+      "TRANSFERRED_EXTERNAL": 1
+    },
+    "peer_comparator_states": {
+      "QUALIFIED": 1
+    },
+    "physical_shortfall_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 11.8,
+      "mean_t_ha": 2.36,
+      "median_t_ha": 1.55,
+      "min_t_ha": 0.34,
+      "max_t_ha": 7.19
+    },
+    "attributed_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 0.407657,
+      "mean_t_ha": 0.081531,
+      "median_t_ha": 0.0,
+      "min_t_ha": 0.0,
+      "max_t_ha": 0.407657
+    },
+    "attributed_share_of_shortfall": 0.0345,
+    "unattributed_share_of_shortfall": 0.9655,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  },
+  "поле бази №126": {
+    "masked_field": "поле бази №126",
+    "seasons_evaluated": 5,
+    "seasons_with_physical_shortfall": 1,
+    "seasons_with_attributed_cause": 0,
+    "crops": [
+      "Пшениця озима",
+      "Ріпак озимий",
+      "Соняшник"
+    ],
+    "by_season": {
+      "2022": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2026": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 0.09,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.09,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2021": {
+        "crop": "Соняшник",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2023": {
+        "crop": "Соняшник",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      }
+    },
+    "cause_frequency": {},
+    "attributed_by_cause_t_ha": {},
+    "evidence_quality": {},
+    "peer_comparator_states": {
+      "QUALIFIED": 2
+    },
+    "physical_shortfall_history": {
+      "n": 1,
+      "sum_over_field_seasons_t_ha": 0.09,
+      "mean_t_ha": 0.09,
+      "median_t_ha": 0.09,
+      "min_t_ha": 0.09,
+      "max_t_ha": 0.09
+    },
+    "attributed_history": {
+      "n": 1,
+      "sum_over_field_seasons_t_ha": 0.0,
+      "mean_t_ha": 0.0,
+      "median_t_ha": 0.0,
+      "min_t_ha": 0.0,
+      "max_t_ha": 0.0
+    },
+    "attributed_share_of_shortfall": 0.0,
+    "unattributed_share_of_shortfall": 1.0,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  },
+  "поле бази №127": {
+    "masked_field": "поле бази №127",
+    "seasons_evaluated": 5,
+    "seasons_with_physical_shortfall": 5,
+    "seasons_with_attributed_cause": 0,
+    "crops": [
+      "Пшениця озима",
+      "Ріпак озимий",
+      "Соняшник"
+    ],
+    "by_season": {
+      "2022": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 3.65,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 3.65,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2026": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 2.27,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 2.27,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 1.08,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.08,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2021": {
+        "crop": "Соняшник",
+        "physical_shortfall_t_ha": 0.7,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.7,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2023": {
+        "crop": "Соняшник",
+        "physical_shortfall_t_ha": 0.46,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.46,
+        "attributed_share": 0.0,
+        "causes": []
+      }
+    },
+    "cause_frequency": {},
+    "attributed_by_cause_t_ha": {},
+    "evidence_quality": {},
+    "peer_comparator_states": {
+      "QUALIFIED": 1
+    },
+    "physical_shortfall_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 8.16,
+      "mean_t_ha": 1.632,
+      "median_t_ha": 1.08,
+      "min_t_ha": 0.46,
+      "max_t_ha": 3.65
+    },
+    "attributed_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 0.0,
+      "mean_t_ha": 0.0,
+      "median_t_ha": 0.0,
+      "min_t_ha": 0.0,
+      "max_t_ha": 0.0
+    },
+    "attributed_share_of_shortfall": 0.0,
+    "unattributed_share_of_shortfall": 1.0,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  },
+  "поле бази №58": {
+    "masked_field": "поле бази №58",
+    "seasons_evaluated": 6,
+    "seasons_with_physical_shortfall": 6,
+    "seasons_with_attributed_cause": 0,
+    "crops": [
+      "Горох",
+      "Кукурудза на зерно",
+      "Пшениця озима",
+      "Ріпак озимий"
+    ],
+    "by_season": {
+      "2026": {
+        "crop": "Горох",
+        "physical_shortfall_t_ha": 0.34,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.34,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Кукурудза на зерно",
+        "physical_shortfall_t_ha": 1.71,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.71,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2021": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 1.39,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.39,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2023": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 0.75,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.75,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2022": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 1.47,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.47,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2024": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 1.24,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.24,
+        "attributed_share": 0.0,
+        "causes": []
+      }
+    },
+    "cause_frequency": {},
+    "attributed_by_cause_t_ha": {},
+    "evidence_quality": {},
+    "peer_comparator_states": {},
+    "physical_shortfall_history": {
+      "n": 6,
+      "sum_over_field_seasons_t_ha": 6.9,
+      "mean_t_ha": 1.15,
+      "median_t_ha": 1.315,
+      "min_t_ha": 0.34,
+      "max_t_ha": 1.71
+    },
+    "attributed_history": {
+      "n": 6,
+      "sum_over_field_seasons_t_ha": 0.0,
+      "mean_t_ha": 0.0,
+      "median_t_ha": 0.0,
+      "min_t_ha": 0.0,
+      "max_t_ha": 0.0
+    },
+    "attributed_share_of_shortfall": 0.0,
+    "unattributed_share_of_shortfall": 1.0,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  },
+  "поле бази №61": {
+    "masked_field": "поле бази №61",
+    "seasons_evaluated": 6,
+    "seasons_with_physical_shortfall": 5,
+    "seasons_with_attributed_cause": 0,
+    "crops": [
+      "Горох",
+      "Кукурудза на зерно",
+      "Пшениця озима",
+      "Ріпак озимий"
+    ],
+    "by_season": {
+      "2026": {
+        "crop": "Горох",
+        "physical_shortfall_t_ha": 0.36,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.36,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Кукурудза на зерно",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2021": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 0.54,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.54,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2023": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 0.29,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.29,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2022": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 0.66,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.66,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2024": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 0.15,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.15,
+        "attributed_share": 0.0,
+        "causes": []
+      }
+    },
+    "cause_frequency": {},
+    "attributed_by_cause_t_ha": {},
+    "evidence_quality": {},
+    "peer_comparator_states": {},
+    "physical_shortfall_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 2.0,
+      "mean_t_ha": 0.4,
+      "median_t_ha": 0.36,
+      "min_t_ha": 0.15,
+      "max_t_ha": 0.66
+    },
+    "attributed_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 0.0,
+      "mean_t_ha": 0.0,
+      "median_t_ha": 0.0,
+      "min_t_ha": 0.0,
+      "max_t_ha": 0.0
+    },
+    "attributed_share_of_shortfall": 0.0,
+    "unattributed_share_of_shortfall": 1.0,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  },
+  "поле бази №62": {
+    "masked_field": "поле бази №62",
+    "seasons_evaluated": 6,
+    "seasons_with_physical_shortfall": 5,
+    "seasons_with_attributed_cause": 0,
+    "crops": [
+      "Горох",
+      "Кукурудза на зерно",
+      "Пшениця озима",
+      "Ріпак озимий"
+    ],
+    "by_season": {
+      "2026": {
+        "crop": "Горох",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Кукурудза на зерно",
+        "physical_shortfall_t_ha": 0.09,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.09,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2021": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 1.41,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.41,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2023": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 1.69,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.69,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2022": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 1.09,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.09,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2024": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 0.37,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.37,
+        "attributed_share": 0.0,
+        "causes": []
+      }
+    },
+    "cause_frequency": {},
+    "attributed_by_cause_t_ha": {},
+    "evidence_quality": {},
+    "peer_comparator_states": {},
+    "physical_shortfall_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 4.65,
+      "mean_t_ha": 0.93,
+      "median_t_ha": 1.09,
+      "min_t_ha": 0.09,
+      "max_t_ha": 1.69
+    },
+    "attributed_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 0.0,
+      "mean_t_ha": 0.0,
+      "median_t_ha": 0.0,
+      "min_t_ha": 0.0,
+      "max_t_ha": 0.0
+    },
+    "attributed_share_of_shortfall": 0.0,
+    "unattributed_share_of_shortfall": 1.0,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  },
+  "поле бази №63": {
+    "masked_field": "поле бази №63",
+    "seasons_evaluated": 6,
+    "seasons_with_physical_shortfall": 5,
+    "seasons_with_attributed_cause": 0,
+    "crops": [
+      "Горох",
+      "Кукурудза на зерно",
+      "Пшениця озима",
+      "Ріпак озимий"
+    ],
+    "by_season": {
+      "2026": {
+        "crop": "Горох",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Кукурудза на зерно",
+        "physical_shortfall_t_ha": 1.13,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.13,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2021": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 0.5,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.5,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2023": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 0.38,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.38,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2022": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 1.22,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.22,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2024": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 0.94,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.94,
+        "attributed_share": 0.0,
+        "causes": []
+      }
+    },
+    "cause_frequency": {},
+    "attributed_by_cause_t_ha": {},
+    "evidence_quality": {},
+    "peer_comparator_states": {},
+    "physical_shortfall_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 4.17,
+      "mean_t_ha": 0.834,
+      "median_t_ha": 0.94,
+      "min_t_ha": 0.38,
+      "max_t_ha": 1.22
+    },
+    "attributed_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 0.0,
+      "mean_t_ha": 0.0,
+      "median_t_ha": 0.0,
+      "min_t_ha": 0.0,
+      "max_t_ha": 0.0
+    },
+    "attributed_share_of_shortfall": 0.0,
+    "unattributed_share_of_shortfall": 1.0,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  },
+  "поле бази №66": {
+    "masked_field": "поле бази №66",
+    "seasons_evaluated": 6,
+    "seasons_with_physical_shortfall": 0,
+    "seasons_with_attributed_cause": 0,
+    "crops": [
+      "Пшениця озима",
+      "Ріпак озимий"
+    ],
+    "by_season": {
+      "2022": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2024": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2026": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2021": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2023": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      }
+    },
+    "cause_frequency": {},
+    "attributed_by_cause_t_ha": {},
+    "evidence_quality": {},
+    "peer_comparator_states": {},
+    "physical_shortfall_history": {
+      "n": 0,
+      "state": "NO_SEASON_WITH_SHORTFALL"
+    },
+    "attributed_history": {
+      "n": 0,
+      "state": "NO_SEASON_WITH_SHORTFALL"
+    },
+    "attributed_share_of_shortfall": null,
+    "unattributed_share_of_shortfall": null,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  },
+  "поле бази №67": {
+    "masked_field": "поле бази №67",
+    "seasons_evaluated": 6,
+    "seasons_with_physical_shortfall": 6,
+    "seasons_with_attributed_cause": 0,
+    "crops": [
+      "Пшениця озима",
+      "Ріпак озимий"
+    ],
+    "by_season": {
+      "2022": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 0.62,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.62,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2024": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 0.27,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.27,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2026": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 1.53,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.53,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2021": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 1.19,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.19,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2023": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 0.09,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.09,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 0.37,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.37,
+        "attributed_share": 0.0,
+        "causes": []
+      }
+    },
+    "cause_frequency": {},
+    "attributed_by_cause_t_ha": {},
+    "evidence_quality": {},
+    "peer_comparator_states": {},
+    "physical_shortfall_history": {
+      "n": 6,
+      "sum_over_field_seasons_t_ha": 4.07,
+      "mean_t_ha": 0.678333,
+      "median_t_ha": 0.495,
+      "min_t_ha": 0.09,
+      "max_t_ha": 1.53
+    },
+    "attributed_history": {
+      "n": 6,
+      "sum_over_field_seasons_t_ha": 0.0,
+      "mean_t_ha": 0.0,
+      "median_t_ha": 0.0,
+      "min_t_ha": 0.0,
+      "max_t_ha": 0.0
+    },
+    "attributed_share_of_shortfall": 0.0,
+    "unattributed_share_of_shortfall": 1.0,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  },
+  "поле бази №74": {
+    "masked_field": "поле бази №74",
+    "seasons_evaluated": 6,
+    "seasons_with_physical_shortfall": 5,
+    "seasons_with_attributed_cause": 0,
+    "crops": [
+      "Пшениця озима",
+      "Ріпак озимий",
+      "Соя"
+    ],
+    "by_season": {
+      "2022": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 1.45,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.45,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2024": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 0.84,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.84,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2026": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 1.56,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.56,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2021": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 0.73,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.73,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2023": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Соя",
+        "physical_shortfall_t_ha": 1.31,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.31,
+        "attributed_share": 0.0,
+        "causes": []
+      }
+    },
+    "cause_frequency": {},
+    "attributed_by_cause_t_ha": {},
+    "evidence_quality": {},
+    "peer_comparator_states": {},
+    "physical_shortfall_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 5.89,
+      "mean_t_ha": 1.178,
+      "median_t_ha": 1.31,
+      "min_t_ha": 0.73,
+      "max_t_ha": 1.56
+    },
+    "attributed_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 0.0,
+      "mean_t_ha": 0.0,
+      "median_t_ha": 0.0,
+      "min_t_ha": 0.0,
+      "max_t_ha": 0.0
+    },
+    "attributed_share_of_shortfall": 0.0,
+    "unattributed_share_of_shortfall": 1.0,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  },
+  "поле бази №75": {
+    "masked_field": "поле бази №75",
+    "seasons_evaluated": 6,
+    "seasons_with_physical_shortfall": 4,
+    "seasons_with_attributed_cause": 0,
+    "crops": [
+      "Пшениця озима",
+      "Ріпак озимий"
+    ],
+    "by_season": {
+      "2022": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 1.12,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.12,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2024": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2026": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2021": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 0.36,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.36,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2023": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 0.42,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.42,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 0.57,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.57,
+        "attributed_share": 0.0,
+        "causes": []
+      }
+    },
+    "cause_frequency": {},
+    "attributed_by_cause_t_ha": {},
+    "evidence_quality": {},
+    "peer_comparator_states": {},
+    "physical_shortfall_history": {
+      "n": 4,
+      "sum_over_field_seasons_t_ha": 2.47,
+      "mean_t_ha": 0.6175,
+      "median_t_ha": 0.495,
+      "min_t_ha": 0.36,
+      "max_t_ha": 1.12
+    },
+    "attributed_history": {
+      "n": 4,
+      "sum_over_field_seasons_t_ha": 0.0,
+      "mean_t_ha": 0.0,
+      "median_t_ha": 0.0,
+      "min_t_ha": 0.0,
+      "max_t_ha": 0.0
+    },
+    "attributed_share_of_shortfall": 0.0,
+    "unattributed_share_of_shortfall": 1.0,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  },
+  "поле бази №76": {
+    "masked_field": "поле бази №76",
+    "seasons_evaluated": 6,
+    "seasons_with_physical_shortfall": 5,
+    "seasons_with_attributed_cause": 0,
+    "crops": [
+      "Пшениця озима",
+      "Ріпак озимий",
+      "Соя"
+    ],
+    "by_season": {
+      "2022": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 0.75,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.75,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2024": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 0.94,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.94,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2026": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 1.53,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.53,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2021": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2023": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 0.11,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.11,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Соя",
+        "physical_shortfall_t_ha": 0.37,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.37,
+        "attributed_share": 0.0,
+        "causes": []
+      }
+    },
+    "cause_frequency": {},
+    "attributed_by_cause_t_ha": {},
+    "evidence_quality": {},
+    "peer_comparator_states": {},
+    "physical_shortfall_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 3.7,
+      "mean_t_ha": 0.74,
+      "median_t_ha": 0.75,
+      "min_t_ha": 0.11,
+      "max_t_ha": 1.53
+    },
+    "attributed_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 0.0,
+      "mean_t_ha": 0.0,
+      "median_t_ha": 0.0,
+      "min_t_ha": 0.0,
+      "max_t_ha": 0.0
+    },
+    "attributed_share_of_shortfall": 0.0,
+    "unattributed_share_of_shortfall": 1.0,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  },
+  "поле бази №88": {
+    "masked_field": "поле бази №88",
+    "seasons_evaluated": 6,
+    "seasons_with_physical_shortfall": 5,
+    "seasons_with_attributed_cause": 0,
+    "crops": [
+      "Кукурудза на зерно",
+      "Пшениця озима",
+      "Соя"
+    ],
+    "by_season": {
+      "2021": {
+        "crop": "Кукурудза на зерно",
+        "physical_shortfall_t_ha": 3.98,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 3.98,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2022": {
+        "crop": "Кукурудза на зерно",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2023": {
+        "crop": "Кукурудза на зерно",
+        "physical_shortfall_t_ha": 2.42,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 2.42,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2026": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 2.96,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 2.96,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2024": {
+        "crop": "Соя",
+        "physical_shortfall_t_ha": 1.11,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.11,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Соя",
+        "physical_shortfall_t_ha": 0.4,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.4,
+        "attributed_share": 0.0,
+        "causes": []
+      }
+    },
+    "cause_frequency": {},
+    "attributed_by_cause_t_ha": {},
+    "evidence_quality": {},
+    "peer_comparator_states": {
+      "QUALIFIED": 2
+    },
+    "physical_shortfall_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 10.87,
+      "mean_t_ha": 2.174,
+      "median_t_ha": 2.42,
+      "min_t_ha": 0.4,
+      "max_t_ha": 3.98
+    },
+    "attributed_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 0.0,
+      "mean_t_ha": 0.0,
+      "median_t_ha": 0.0,
+      "min_t_ha": 0.0,
+      "max_t_ha": 0.0
+    },
+    "attributed_share_of_shortfall": 0.0,
+    "unattributed_share_of_shortfall": 1.0,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  },
+  "поле бази №89": {
+    "masked_field": "поле бази №89",
+    "seasons_evaluated": 6,
+    "seasons_with_physical_shortfall": 5,
+    "seasons_with_attributed_cause": 0,
+    "crops": [
+      "Кукурудза на зерно",
+      "Пшениця озима",
+      "Соя"
+    ],
+    "by_season": {
+      "2021": {
+        "crop": "Кукурудза на зерно",
+        "physical_shortfall_t_ha": 0.97,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.97,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2022": {
+        "crop": "Кукурудза на зерно",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2026": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 0.76,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.76,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2023": {
+        "crop": "Соя",
+        "physical_shortfall_t_ha": 1.14,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.14,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2024": {
+        "crop": "Соя",
+        "physical_shortfall_t_ha": 0.8,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.8,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Соя",
+        "physical_shortfall_t_ha": 0.41,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.41,
+        "attributed_share": 0.0,
+        "causes": []
+      }
+    },
+    "cause_frequency": {},
+    "attributed_by_cause_t_ha": {},
+    "evidence_quality": {},
+    "peer_comparator_states": {
+      "QUALIFIED": 1
+    },
+    "physical_shortfall_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 4.08,
+      "mean_t_ha": 0.816,
+      "median_t_ha": 0.8,
+      "min_t_ha": 0.41,
+      "max_t_ha": 1.14
+    },
+    "attributed_history": {
+      "n": 5,
+      "sum_over_field_seasons_t_ha": 0.0,
+      "mean_t_ha": 0.0,
+      "median_t_ha": 0.0,
+      "min_t_ha": 0.0,
+      "max_t_ha": 0.0
+    },
+    "attributed_share_of_shortfall": 0.0,
+    "unattributed_share_of_shortfall": 1.0,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  },
+  "поле бази №92": {
+    "masked_field": "поле бази №92",
+    "seasons_evaluated": 5,
+    "seasons_with_physical_shortfall": 2,
+    "seasons_with_attributed_cause": 0,
+    "crops": [
+      "Кукурудза на зерно",
+      "Пшениця озима",
+      "Ріпак озимий",
+      "Соняшник"
+    ],
+    "by_season": {
+      "2021": {
+        "crop": "Кукурудза на зерно",
+        "physical_shortfall_t_ha": 6.45,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 6.45,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2026": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2024": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 1.28,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.28,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2022": {
+        "crop": "Соняшник",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Соняшник",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      }
+    },
+    "cause_frequency": {},
+    "attributed_by_cause_t_ha": {},
+    "evidence_quality": {},
+    "peer_comparator_states": {},
+    "physical_shortfall_history": {
+      "n": 2,
+      "sum_over_field_seasons_t_ha": 7.73,
+      "mean_t_ha": 3.865,
+      "median_t_ha": 3.865,
+      "min_t_ha": 1.28,
+      "max_t_ha": 6.45
+    },
+    "attributed_history": {
+      "n": 2,
+      "sum_over_field_seasons_t_ha": 0.0,
+      "mean_t_ha": 0.0,
+      "median_t_ha": 0.0,
+      "min_t_ha": 0.0,
+      "max_t_ha": 0.0
+    },
+    "attributed_share_of_shortfall": 0.0,
+    "unattributed_share_of_shortfall": 1.0,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  },
+  "поле бази №94": {
+    "masked_field": "поле бази №94",
+    "seasons_evaluated": 5,
+    "seasons_with_physical_shortfall": 4,
+    "seasons_with_attributed_cause": 0,
+    "crops": [
+      "Кукурудза на зерно",
+      "Пшениця озима",
+      "Соняшник"
+    ],
+    "by_season": {
+      "2021": {
+        "crop": "Кукурудза на зерно",
+        "physical_shortfall_t_ha": 6.74,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 6.74,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2024": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 1.56,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.56,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2026": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 1.85,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.85,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2022": {
+        "crop": "Соняшник",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Соняшник",
+        "physical_shortfall_t_ha": 0.05,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.05,
+        "attributed_share": 0.0,
+        "causes": []
+      }
+    },
+    "cause_frequency": {},
+    "attributed_by_cause_t_ha": {},
+    "evidence_quality": {},
+    "peer_comparator_states": {},
+    "physical_shortfall_history": {
+      "n": 4,
+      "sum_over_field_seasons_t_ha": 10.2,
+      "mean_t_ha": 2.55,
+      "median_t_ha": 1.705,
+      "min_t_ha": 0.05,
+      "max_t_ha": 6.74
+    },
+    "attributed_history": {
+      "n": 4,
+      "sum_over_field_seasons_t_ha": 0.0,
+      "mean_t_ha": 0.0,
+      "median_t_ha": 0.0,
+      "min_t_ha": 0.0,
+      "max_t_ha": 0.0
+    },
+    "attributed_share_of_shortfall": 0.0,
+    "unattributed_share_of_shortfall": 1.0,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  },
+  "поле бази №97": {
+    "masked_field": "поле бази №97",
+    "seasons_evaluated": 5,
+    "seasons_with_physical_shortfall": 2,
+    "seasons_with_attributed_cause": 0,
+    "crops": [
+      "Кукурудза на зерно",
+      "Пшениця озима",
+      "Ріпак озимий",
+      "Соняшник"
+    ],
+    "by_season": {
+      "2021": {
+        "crop": "Кукурудза на зерно",
+        "physical_shortfall_t_ha": 4.98,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 4.98,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2026": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2024": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 1.25,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.25,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2022": {
+        "crop": "Соняшник",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Соняшник",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      }
+    },
+    "cause_frequency": {},
+    "attributed_by_cause_t_ha": {},
+    "evidence_quality": {},
+    "peer_comparator_states": {
+      "QUALIFIED": 1
+    },
+    "physical_shortfall_history": {
+      "n": 2,
+      "sum_over_field_seasons_t_ha": 6.23,
+      "mean_t_ha": 3.115,
+      "median_t_ha": 3.115,
+      "min_t_ha": 1.25,
+      "max_t_ha": 4.98
+    },
+    "attributed_history": {
+      "n": 2,
+      "sum_over_field_seasons_t_ha": 0.0,
+      "mean_t_ha": 0.0,
+      "median_t_ha": 0.0,
+      "min_t_ha": 0.0,
+      "max_t_ha": 0.0
+    },
+    "attributed_share_of_shortfall": 0.0,
+    "unattributed_share_of_shortfall": 1.0,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  },
+  "поле бази №99": {
+    "masked_field": "поле бази №99",
+    "seasons_evaluated": 5,
+    "seasons_with_physical_shortfall": 4,
+    "seasons_with_attributed_cause": 0,
+    "crops": [
+      "Кукурудза на зерно",
+      "Пшениця озима",
+      "Ріпак озимий"
+    ],
+    "by_season": {
+      "2021": {
+        "crop": "Кукурудза на зерно",
+        "physical_shortfall_t_ha": 6.22,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 6.22,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2022": {
+        "crop": "Кукурудза на зерно",
+        "physical_shortfall_t_ha": 2.62,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 2.62,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2024": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 1.4,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.4,
+        "attributed_share": 0.0,
+        "causes": []
+      },
+      "2026": {
+        "crop": "Пшениця озима",
+        "physical_shortfall_t_ha": 0.0,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 0.0,
+        "attributed_share": null,
+        "causes": []
+      },
+      "2025": {
+        "crop": "Ріпак озимий",
+        "physical_shortfall_t_ha": 1.24,
+        "attributed_total_t_ha": 0.0,
+        "unattributed_t_ha": 1.24,
+        "attributed_share": 0.0,
+        "causes": []
+      }
+    },
+    "cause_frequency": {},
+    "attributed_by_cause_t_ha": {},
+    "evidence_quality": {},
+    "peer_comparator_states": {},
+    "physical_shortfall_history": {
+      "n": 4,
+      "sum_over_field_seasons_t_ha": 11.48,
+      "mean_t_ha": 2.87,
+      "median_t_ha": 2.01,
+      "min_t_ha": 1.24,
+      "max_t_ha": 6.22
+    },
+    "attributed_history": {
+      "n": 4,
+      "sum_over_field_seasons_t_ha": 0.0,
+      "mean_t_ha": 0.0,
+      "median_t_ha": 0.0,
+      "min_t_ha": 0.0,
+      "max_t_ha": 0.0
+    },
+    "attributed_share_of_shortfall": 0.0,
+    "unattributed_share_of_shortfall": 1.0,
+    "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
+    "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
+  }
+}
