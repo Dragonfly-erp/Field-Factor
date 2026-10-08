@@ -96,7 +96,7 @@ from app.core.причинність import механізми as М
 from app.core.причинність import оцінка as О
 from app.core.причинність import фаза as Ф
 
-ВЕРСІЯ = "cause-attribution/p2/2.0.0"
+ВЕРСІЯ = "cause-attribution/p2/3.0.0"
 СХЕМА = "fieldfactor.cause-attribution/p2/v1.0"
 ГРОШІ_В_ЦЬОМУ_КРОЦІ = False
 
@@ -135,6 +135,20 @@ from app.core.причинність import фаза as Ф
 ЯКІСТЬ_KY_АНАЛОГІЯ = "KY_ANALOGY"
 ЯКІСТЬ_KY_БЕЗ_ДЖЕРЕЛА = "KY_SOURCE_ABSENT"
 НІЧИЯ_НЕ_РОЗВЕДЕНА = "TOP3_IDENTITY_AMBIGUOUS_AT_RANK_3_CUTOFF"
+НІЧИЯ_НЕПОВНА = "TOP3_TIE_SET_WITHOUT_SUFFICIENT_WATER_EVIDENCE"
+МЕТОД_РОЗІЙШОВСЯ = "WATER_METHOD_DISAGREES_BETWEEN_P1_AND_P2"
+
+# ── FIX 2 · ЯКІ ПРИЧИНИ P1 Є ГРОШОВИМИ ВОРОТАМИ, А ЯКІ ПРИЧИННИМИ ─────────
+# P1 позначає придатність до атрибуції одним прапорцем, але причини за ним
+# різні за природою. «Стану немає» — причинна межа: без експозиції нема чого
+# тлумачити, і діагностика теж не має права існувати. А ось
+# `LIMITED_TRANSFER` — межа ГРОШЕЙ: перенесення слабке для бронювання, але
+# фізичну оцінку воно не скасовує. Друга редакція відкидала всі 30 таких
+# рядків ще до розрахунку діагностики.
+ГРОШОВІ_ПРИЧИНИ_P1 = frozenset({
+    "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE",
+    "TRANSFERABILITY_WEAK_TRANSFER_NOT_MONEY_ELIGIBLE",
+})
 
 # ── §6 · ДВА РІЗНІ ШАРИ, І ЇХ БІЛЬШЕ НЕ ПЛУТАЮТЬ ──────────────────────────
 # ДІАГНОСТИЧНА ФІЗИЧНА ОЦІНКА існує там, де є джерельна модель і порівняння
@@ -144,8 +158,28 @@ from app.core.причинність import фаза as Ф
 #
 # «Еталон не для грошей» НЕ означає «фізичного ефекту немає». Саме це
 # змішування перша редакція P2 і зробила.
-ШАР_ДІАГНОСТИЧНИЙ = "DIAGNOSTIC_PHYSICAL_ESTIMATE"
+# ТРИ РІЗНІ ВЕЛИЧИНИ, і друга редакція змішувала першу з другою.
+#
+# 1 · СИРИЙ МОДЕЛЬНИЙ ВОДНИЙ ТИСК. Контрфакт проти peer-полів еталона. Він
+#     існує незалежно від того, чи поле взагалі недобрало: поле може стояти
+#     під водним тиском і все одно вийти на рівень сусідів або вище. Це
+#     доказ агрономічного тиску, і він корисний.
+#
+# 2 · ДІАГНОСТИЧНИЙ ВНЕСОК У ФІЗИЧНИЙ НЕДОБІР. Та частина тиску, яка може
+#     пояснювати САМЕ ЦЕЙ недобір. Вона обмежена недобором зверху — і
+#     дорівнює НУЛЮ там, де недобору немає. Модельний тиск без локального
+#     недобору поясненим недобором не є ніколи.
+#
+# 3 · СУВОРЕ БРОНЮВАННЯ. Лише воно наповнює `booked_physical_loss_t_ha` і
+#     лише воно колись піде в гроші.
+#
+# Друга редакція рахувала 2,129 т/га «діагностики», з яких 1,690 сиділи на
+# поле-роках із НУЛЬОВИМ недобором. Як тиск це правда; як пояснений недобір
+# це було неправдою.
+ШАР_ТИСК = "RAW_MODELLED_WATER_PRESSURE"
+ШАР_ДІАГНОСТИЧНИЙ = "DIAGNOSTIC_CONTRIBUTION_TO_YIELD_GAP"
 ШАР_СУВОРИЙ = "STRICT_MONEY_ELIGIBLE_PHYSICAL_BOOKING"
+ТИСК_БЕЗ_НЕДОБОРУ = "MODELLED_PRESSURE_WITHOUT_LOCAL_YIELD_GAP"
 
 # ── СТАН PEER-КОМПАРАТОРА ─────────────────────────────────────────────────
 КОМПАРАТОР_ЯКІСНИЙ = "QUALIFIED"
@@ -289,6 +323,10 @@ def вода_поля(контекст, згорток, field, crop, season, у�
 # нічого не калібрувалось, і воно вирішує лише, чи вважати результат
 # однаковим на всіх допустимих трійках.
 ДОПУСК_НІЧИЄЇ_Т_ГА = 0.005
+# FIX 4 · допуск звірки водної частки P1 проти P2. Обидві
+# рахує той самий код, тож розбіжність мусить бути рівно
+# машинним шумом, а не агрономічною різницею.
+ДОПУСК_ЧАСТКИ = 1e-9
 # Точність, на якій рівність урожаїв узагалі перевіряється. Пул приходить у
 # ц/га; четвертий знак у т/га артефакту — це третій знак у ц/га.
 ТОЧНІСТЬ_УРОЖАЮ_Ц_ГА = 1e-3
@@ -429,6 +467,20 @@ class PeerКомпаратор:
         return bool(self.usable) and all(в.сильна for в in self.usable)
 
     @property
+    def нічия_повна(self):
+        """Чи КОЖЕН допустимий склад трійки взагалі вдалося оцінити.
+
+        Набір, у якого бракує водного доказу, не має права тихо зникнути з
+        аналізу чутливості: тоді «стабільно» означало б лише «ми подивились
+        на ті склади, що порахувались».
+        """
+        if not self.tie.get("tie_at_cutoff"):
+            return True
+        оцінено = self.tie_sensitivity.get("sets_evaluated") or 0
+        допустимих = self.tie.get("valid_top3_sets") or 0
+        return bool(допустимих) and оцінено == допустимих
+
+    @property
     def нічия_стабільна(self):
         if not self.tie.get("tie_at_cutoff"):
             return True
@@ -439,7 +491,7 @@ class PeerКомпаратор:
         return (self.state == КОМПАРАТОР_ЯКІСНИЙ
                 and self.effect_t_ha is not None
                 and self.повний_доказ and self.якість_пускає
-                and self.нічия_стабільна)
+                and self.нічия_повна and self.нічия_стабільна)
 
     def якість_зведено(self):
         return {
@@ -747,33 +799,51 @@ def _чутливість_нічиєї(контекст, згорток, ціл�
     """Той самий водний результат на всіх трійках, допустимих нічиєю."""
     if not нічия.get("tie_at_cutoff"):
         return {"tie_at_cutoff": False, "sets_evaluated": 1,
+                "admissible_sets": 1,
+                "sets_without_sufficient_evidence": 0,
+                "all_admissible_sets_evaluated": True,
                 "stable_within_tolerance": True,
                 "tolerance_t_ha": ДОПУСК_НІЧИЄЇ_Т_ГА,
                 "note": "no tie at the rank-3 cutoff: the frontier identity "
                         "is not ambiguous at the stored yield precision"}
-    значення = []
+    значення, неоцінені = [], []
     for набір in набори:
         _п, _н, контрфакти = _контрфакти(контекст, згорток, ціль, набір,
                                          f_target)
         if len(контрфакти) == len(набір) and контрфакти:
             значення.append(float(st.median([к.penalty_t_ha
                                              for к in контрфакти])))
+        else:
+            # Набір БЕЗ достатнього доказу. Він лишається в обліку: мовчки
+            # викинути його означало б оголосити стабільність на підмножині.
+            неоцінені.append({"members_with_evidence": len(контрфакти),
+                              "members_required": len(набір)})
     if not значення:
         return {"tie_at_cutoff": True, "sets_evaluated": 0,
+                "admissible_sets": len(набори),
+                "sets_without_sufficient_evidence": len(неоцінені),
+                "all_admissible_sets_evaluated": False,
                 "stable_within_tolerance": False,
                 "tolerance_t_ha": ДОПУСК_НІЧИЄЇ_Т_ГА,
                 "note": "no tie-admissible set has complete water evidence"}
     розкид = max(значення) - min(значення)
     return {"tie_at_cutoff": True,
             "sets_evaluated": len(значення),
+            "admissible_sets": len(набори),
+            "sets_without_sufficient_evidence": len(неоцінені),
+            "unevaluated_sets": неоцінені,
+            "all_admissible_sets_evaluated": not неоцінені,
             "effect_t_ha_min": round(min(значення), ЗНАКІВ),
             "effect_t_ha_max": round(max(значення), ЗНАКІВ),
             "effect_t_ha_spread": round(розкид, ЗНАКІВ),
             "baseline_effect_t_ha": round(базовий, ЗНАКІВ),
             "tolerance_t_ha": ДОПУСК_НІЧИЄЇ_Т_ГА,
-            "stable_within_tolerance": розкид <= ДОПУСК_НІЧИЄЇ_Т_ГА,
+            "stable_within_tolerance": (розкид <= ДОПУСК_НІЧИЄЇ_Т_ГА
+                                        and not неоцінені),
+            "stability_requires_every_admissible_set": True,
             "note": "canonical booking requires the result to be invariant "
-                    "across every top-3 set the tie admits"}
+                    "across EVERY top-3 set the tie admits; a set without "
+                    "sufficient water evidence cannot silently drop out"}
 
 
 # ── ОДНА ПРЕТЕНЗІЯ НА ЧАСТИНУ КОНВЕРТА ────────────────────────────────────
@@ -786,7 +856,8 @@ class Претензія:
                  "effect_state", "evidence_strength", "transferability",
                  "overlap_state", "state", "reason", "cap_factor",
                  "capped", "provenance", "комп", "diagnostic",
-                 "diagnostic_state", "money_exclusion")
+                 "diagnostic_state", "money_exclusion", "raw_pressure",
+                 "pressure_state")
 
     def __init__(self, cause_id, effect_claim_id, legacy_code, **поля):
         self.cause_id = cause_id
@@ -809,6 +880,9 @@ class Претензія:
         self.комп = None
         # §6 · ДІАГНОСТИЧНА фізична оцінка живе окремо від суворої броні й
         # суворого неприписаного не зменшує.
+        # 1 · сирий модельний тиск · 2 · внесок у недобір · 3 · бронь
+        self.raw_pressure = None
+        self.pressure_state = None
         self.diagnostic = None
         self.diagnostic_state = None
         self.money_exclusion = None
@@ -824,9 +898,16 @@ class Претензія:
             "reference_peer_effect_t_ha": _округлити(self.peer_effect),
             "differential_effect_t_ha": _округлити(self.differential),
             "raw_attribution_t_ha": _округлити(self.raw_attribution),
-            # ── ДІАГНОСТИЧНИЙ ШАР · фізика без грошей ────────────────────
-            "diagnostic_physical_effect_t_ha": _округлити(self.diagnostic),
+            # ── 1 · СИРИЙ МОДЕЛЬНИЙ ВОДНИЙ ТИСК ─────────────────────────
+            # Існує незалежно від недобору. Поясненим недобором НЕ є.
+            "raw_modelled_water_pressure_t_ha": _округлити(self.raw_pressure),
+            "pressure_state": self.pressure_state,
+            "raw_pressure_is_explained_shortfall": False,
+            # ── 2 · ДІАГНОСТИЧНИЙ ВНЕСОК У НЕДОБІР · обмежений недобором ─
+            "diagnostic_contribution_to_yield_gap_t_ha": _округлити(
+                self.diagnostic),
             "diagnostic_state": self.diagnostic_state,
+            "diagnostic_contribution_bounded_by_yield_gap": True,
             "money_exclusion_reason": self.money_exclusion,
             "diagnostic_reduces_strict_unattributed": False,
             "diagnostic_becomes_money_automatically": False,
@@ -899,76 +980,126 @@ def _механізм(legacy_code, cause_id):
 
 def розглянути(о, профіль_конверт, контекст, згорток, склад, ціль,
                ворота=None):
-    """Один A–H прохід над однією оцінкою P1. Повертає `Претензія`."""
+    """Один прохід над однією оцінкою P1 · ПОРЯДОК ВОРІТ ПЕРЕБУДОВАНО.
+
+        СПІЛЬНІ ПРИЧИННІ Й ДОКАЗОВІ ВОРОТА
+            → ДІАГНОСТИЧНА ФІЗИЧНА ОЦІНКА
+                → ДОДАТКОВІ СУВОРІ ГРОШОВІ ВОРОТА
+
+    Друга редакція ставила грошові ворота першими: рядок із
+    `LIMITED_TRANSFER` відкидався ще до того, як діагностика взагалі
+    рахувалась. На когорті це 30 із 43 перенесених оцінок — тобто більшість
+    водного знання не доходила навіть до тлумачення.
+
+    Що НЕ переїхало в грошові ворота: відсутня експозиція, нерозвʼязаний
+    родовід, не те зерно, несумісний еталон і відмови самого джерела. Це
+    причинні межі: без них немає чого тлумачити, і діагностики теж немає.
+    """
     п = _претензія_з_оцінки(о)
     м = _механізм(о["legacy_code"], о["cause_id"])
+    причина_p1 = о["not_eligible_reason"]
+    п.provenance = dict(
+        п.provenance, p1_not_eligible_reason=причина_p1,
+        p1_attribution_eligible=о["attribution_eligible"],
+        p1_reason_is_a_money_gate_only=причина_p1 in ГРОШОВІ_ПРИЧИНИ_P1)
 
-    # A · чи це справжня канонічна ПРИЧИНА
+    # ── A · чи це справжня канонічна ПРИЧИНА ─────────────────────────────
     if о["mechanism_role"] != М.РОЛЬ_ПРИЧИНА:
         return _відсіяти(п, НЕ_ПРИЧИНА)
 
-    # B · чи придатна її claim ефекту
-    if not о["attribution_eligible"]:
-        причина = о["not_eligible_reason"] or ДОКАЗ_НЕ_ПУСКАЄ
+    # ── B · причинні й доказові межі P1 · ГРОШОВІ сюда не входять ────────
+    if not о["attribution_eligible"] and причина_p1 not in ГРОШОВІ_ПРИЧИНИ_P1:
+        причина = причина_p1 or ДОКАЗ_НЕ_ПУСКАЄ
         if причина == "SUPPORTING_ROW_EFFECT_BELONGS_TO_PRIMARY":
             причина = ПІДТРИМУВАЛЬНИЙ
         return _відсіяти(п, причина)
-    if о["transferability_state"] and not E.transferability_permits_money(
-            о["transferability_state"]):
-        return _відсіяти(п, ПЕРЕНОСНІСТЬ_НЕ_ПУСКАЄ)
 
-    # C · чи є числова сира оцінка ефекту
+    # ── C · чи є числова сира оцінка ефекту ──────────────────────────────
     if о["effect_estimate"] is None:
         return _відсіяти(п, БЕЗ_ЧИСЛА)
     п.raw_absolute = float(о["effect_estimate"])
 
-    # D · чи сходиться родовід claim
+    # ── D · чи сходиться родовід claim ───────────────────────────────────
     if not (о["effect_claim_id"] or "").strip():
         return _відсіяти(п, РОДОВІД_НЕ_СХОДИТЬСЯ)
     if not (о["exposure_claim_id"] or "").strip():
         return _відсіяти(п, РОДОВІД_НЕ_СХОДИТЬСЯ)
 
-    # E · чи те саме зерно
+    # ── E · чи те саме зерно ─────────────────────────────────────────────
     if not _зерно_збігається(о):
         return _відсіяти(п, НЕ_ТЕ_ЗЕРНО)
 
-    # F · чи сумісна область ефекту
+    # ── F · чи сумісна область ефекту ────────────────────────────────────
     if м is None:
         return _відсіяти(п, РОДОВІД_НЕ_СХОДИТЬСЯ)
     if not м.первинний:
         return _відсіяти(п, ПІДТРИМУВАЛЬНИЙ)
 
-    # G · перетин / каскад — вирішується на рівні цілі, не тут
-    # H · перекриття з ПОБУДОВОЮ самого еталона
+    # ── G · перетин / каскад — вирішується на рівні цілі
+    # ── H · перекриття з ПОБУДОВОЮ самого еталона
     if м.canonical_id == "cause.water_stress":
         return _водний_диференціал(п, о, профіль_конверт, контекст, згорток,
                                    склад, ціль, ворота)
 
-    # Інша числова причина колись зайде сюди ж. Доки її перетин з
-    # побудовою еталона не оцінений, спірна частина лишається неприписаною:
-    # «не оцінено» не означає «не перетинається».
+    # Інша числова причина колись зайде сюди ж. Доки її перетин з побудовою
+    # еталона не оцінений, спірна частина лишається неприписаною.
     return _відсіяти(п, ПЕРЕТИН_НЕ_РОЗВЕДЕНИЙ,
                      ЛЕД.OverlapState.UNRESOLVED)
 
 
+def _згода_методу(о, вода_цілі):
+    """FIX 4 · СПРАВЖНЯ звірка води цілі: що сказав P1 проти того, що бачить P2.
+
+    Прапорець «той самий метод» нічого не доводить. Тому P2 рахує водну
+    частку цілі САМ, тим самим кодом, і порівнює з числом, яке приїхало з
+    P1. Розходяться за межею точності — суворого бронювання немає: два
+    різні числа тієї самої величини означають, що десь поділись різні
+    входи, і вибирати між ними на око не можна.
+    """
+    пров = (о["provenance"] or {}).get("external_effect") or {}
+    p1_частка = пров.get("numeric_effect")
+    p1_метод = пров.get("water_method_id")
+    p2_частка = вода_цілі.fraction if вода_цілі is not None else None
+    p2_метод = З.МЕТОД_ВОДИ
+    однакові_методи = (p1_метод == p2_метод)
+    різниця = (None if (p1_частка is None or p2_частка is None)
+               else abs(float(p1_частка) - float(p2_частка)))
+    збіглись = (однакові_методи and різниця is not None
+                and різниця <= ДОПУСК_ЧАСТКИ)
+    return {
+        "p1_target_water_fraction": p1_частка,
+        "p2_reconstructed_target_water_fraction": p2_частка,
+        "absolute_difference": (None if різниця is None
+                                else round(різниця, 9)),
+        "tolerance": ДОПУСК_ЧАСТКИ,
+        "p1_water_method_id": p1_метод,
+        "p2_water_method_id": p2_метод,
+        "method_ids_identical": однакові_методи,
+        "fractions_agree": збіглись,
+        "checked_by_recomputation_not_by_flag": True,
+        "rule": "P2 recomputes the target water fraction with the same code "
+                "it uses for every peer and compares it with the value P1 "
+                "shipped; disagreement blocks strict booking",
+    }
+
+
 def _водний_диференціал(п, о, конверт, контекст, згорток, склад, ціль,
                         ворота=None):
-    """§3 · НАДЛИШКОВИЙ водний штраф цілі проти кожного з трьох полів еталона.
+    """Водний тиск цілі проти трьох полів еталона · три величини, не одна.
 
-    Стара форма множила різницю часток на СПОСТЕРЕЖЕНИЙ еталон. Це
-    неправильно: `f = 1 − Ya/Yx`, отже врожай peer-поля вже зменшений його
-    власним стресом, і множити на нього різницю часток означає міряти
-    різницю чужою, уже обрізаною лінійкою. Тепер для кожного peer-поля
-    рахується його неявна база `Yx_j = Yobs_j / (1 − f_j)` і власний штраф
-    `max(0, f_target − f_j) × Yx_j`, а робастним центром стає МЕДІАНА трьох
-    штрафів.
+    ПОРЯДОК: спільні причинні ворота вже пройдені вище. Тут рахується СИРИЙ
+    МОДЕЛЬНИЙ ТИСК, із нього виводиться ДІАГНОСТИЧНИЙ ВНЕСОК У НЕДОБІР
+    (обмежений недобором і нульовий там, де недобору немає), і лише потім
+    стоять СУВОРІ ГРОШОВІ ворота.
+
+    ЩО ЦЕ ЧИСЛО Є І ЧИМ ВОНО НЕ Є. Це сезонна водна функція FAO-33:
+    періодний Ky × сезонне ETa/ETc. Воно НЕ є виміряною втратою критичної
+    фази й так не називається. Критична фаза виявляє ЕКСПОЗИЦІЮ й каже про
+    ЧАС; сезонна функція каже про РОЗМІР. Дві різні ролі, і суперечність між
+    ними лишається видимою, а не згладженою.
     """
     пров = (о["provenance"] or {}).get("external_effect") or {}
     цільова_частка = пров.get("numeric_effect")
-    # Конверт приходить блоком `physical_shortfall` виходу P1, де канонічний
-    # еталон зветься `reference_t_ha`. Друге ім'я того самого числа
-    # (`reference_central_t_ha`) живе в артефакті екрана 03; обидва
-    # приймаються, бо P2 читає і те, і те.
     еталон = конверт.get("reference_t_ha")
     if еталон is None:
         еталон = конверт.get("reference_central_t_ha")
@@ -979,28 +1110,36 @@ def _водний_диференціал(п, о, конверт, контекс�
         target_water_fraction=цільова_частка,
         water_method_id=З.МЕТОД_ВОДИ,
         et_ratio_scope=З.ОБЛАСТЬ_ВІДНОШЕННЯ,
+        ky_scope="TOTAL_GROWING_PERIOD",
+        quantitative_role="WHOLE_SEASON_WATER_EFFECT_SIZE",
+        detection_role="CRITICAL_PHASE_EXPOSURE_AND_TIMING",
+        is_an_identified_critical_phase_loss=False,
         reference_basis=основа,
         reference_central_t_ha=еталон,
-        differential_rule=(
+        physical_yield_gap_t_ha=round(недобір, ЗНАКІВ),
+        pressure_rule=(
             "per peer j: max(0, f_target - f_j) * Yobs_j / (1 - f_j); "
-            "robust centre = median over the exact three frontier members"))
+            "robust centre = median over the exact three frontier members"),
+        contribution_rule=(
+            "diagnostic contribution to the yield gap = min(raw modelled "
+            "pressure, physical yield gap); it is 0 when the gap is 0"))
     if цільова_частка is None or еталон is None:
         return _відсіяти(п, БЕЗ_ЧИСЛА)
-    # Диференціал має сенс ЛИШЕ проти same-season емпіричного складу.
     if основа != "EMPIRICAL_LOCAL_PEER_FRONTIER":
         return _відсіяти(п, ПЕРЕКРИТТЯ_ЕТАЛОНА,
                          ЛЕД.OverlapState.OVERLAP_PRESENT)
 
-    # Вода САМОЇ цілі — тим самим кодом, що й peer-поля: якість моделі цілі
-    # важить для воріт не менше, ніж якість моделі порівняння.
+    # Вода САМОЇ цілі — тим самим кодом, що й peer-поля.
     вода_цілі = вода_поля(контекст, згорток, ціль["field"], ціль["crop"],
                           ціль["season"])
+    згода = _згода_методу(о, вода_цілі)
     комп = peer_компаратор(контекст, згорток, склад, ціль,
                            склад.тожсамість.get("stored_centers_t_ha"),
                            цільова_частка, вода_цілі)
     п.комп = комп
     п.provenance = dict(
         п.provenance,
+        p1_p2_water_consistency=згода,
         peer_comparator_state=комп.state,
         peer_aggregation_rule=комп.rule,
         qualifying_peer_pool_count=комп.pool_count,
@@ -1009,11 +1148,9 @@ def _водний_диференціал(п, о, конверт, контекс�
         top3_center_replay=комп.center_replay,
         top3_cutoff_tie_audit=dict(
             комп.tie, sensitivity=комп.tie_sensitivity,
-            # Коди полів у провенанс не їдуть: їх кількість і стабільність
-            # кажуть усе потрібне, а ідентичності лишаються в приватному
-            # пакеті через замаскований словник компаратора.
             tied_fields=len(комп.tie.get("tied_fields") or ())),
-        water_evidence_quality=комп.якість_зведено())
+        water_evidence_quality=комп.якість_зведено(),
+        critical_phase_versus_season=_роль_фази(о, вода_цілі))
 
     if комп.state == КОМПАРАТОР_НЕМАЄ:
         return _відсіяти(п, комп.reason or ПЕРЕКРИТТЯ_ЕТАЛОНА,
@@ -1022,63 +1159,115 @@ def _водний_диференціал(п, о, конверт, контекс�
         return _відсіяти(п, ПЕРЕКРИТТЯ_ЕТАЛОНА,
                          ЛЕД.OverlapState.UNRESOLVED)
 
-    # ── ДІАГНОСТИЧНИЙ ШАР · існує, щойно модель узагалі тлумачиться ───────
+    # ── 1 · СИРИЙ МОДЕЛЬНИЙ ВОДНИЙ ТИСК ──────────────────────────────────
+    п.raw_pressure = комп.effect_t_ha
     п.differential = комп.effect_t_ha
-    п.diagnostic = комп.effect_t_ha
     п.peer_effect = (st.median([к.f_peer for к in комп.counterfactuals])
                      if комп.counterfactuals else None)
+
+    # ── 2 · ДІАГНОСТИЧНИЙ ВНЕСОК У НЕДОБІР · обмежений недобором ─────────
+    тиск = комп.effect_t_ha or 0.0
+    внесок = min(тиск, недобір) if недобір > ДОПУСК_Т_ГА else 0.0
+    п.diagnostic = внесок
+    п.pressure_state = (ШАР_ТИСК if тиск > 0 else None)
+    п.diagnostic_state = (ШАР_ДІАГНОСТИЧНИЙ if внесок > 0 else None)
     п.provenance = dict(
         п.provenance,
-        diagnostic_effect_t_ha=_округлити(комп.effect_t_ha),
-        diagnostic_effect_capped_to_gap_t_ha=_округлити(
-            min(комп.effect_t_ha, недобір) if комп.effect_t_ha is not None
-            else None),
-        peer_water_fraction_median=п.peer_effect,
+        raw_modelled_water_pressure_t_ha=_округлити(тиск),
+        diagnostic_contribution_to_yield_gap_t_ha=_округлити(внесок),
+        pressure_exceeds_the_gap=(тиск > недобір + ДОПУСК_Т_ГА),
         per_peer_penalties_t_ha=[_округлити(к.penalty_t_ha)
-                                 for к in комп.counterfactuals])
-    п.diagnostic_state = (
-        ШАР_ДІАГНОСТИЧНИЙ if (комп.effect_t_ha or 0) > 0 else None)
-
-    # ── СУВОРИЙ ШАР · усі ворота, і кожна названа ─────────────────────────
-    if not комп.повний_доказ:
+                                 for к in комп.counterfactuals],
+        peer_water_fraction_median=п.peer_effect)
+    if тиск > 0 and недобір <= ДОПУСК_Т_ГА:
+        # Тиск є, недобору немає. Це НЕ пояснений недобір, і сума
+        # діагностики його не бачить.
         п.state = ДІАГНОСТИЧНО
-        п.reason = комп.reason or ФРОНТИР_ДОКАЗ_НЕПОВНИЙ
-        п.money_exclusion = п.reason
-        п.overlap_state = ЛЕД.OverlapState.OVERLAP_PRESENT
-        п.booked = 0.0
-        return п
-    if not комп.нічия_стабільна:
-        п.state = ДІАГНОСТИЧНО
-        п.reason = НІЧИЯ_НЕ_РОЗВЕДЕНА
-        п.money_exclusion = НІЧИЯ_НЕ_РОЗВЕДЕНА
-        п.overlap_state = ЛЕД.OverlapState.UNRESOLVED
-        п.booked = 0.0
-        return п
-    if not комп.якість_пускає:
-        п.state = ДІАГНОСТИЧНО
-        п.reason = ЯКІСТЬ_НЕ_ПУСКАЄ
-        п.money_exclusion = ЯКІСТЬ_НЕ_ПУСКАЄ
+        п.pressure_state = ШАР_ТИСК
+        п.reason = ТИСК_БЕЗ_НЕДОБОРУ
+        п.money_exclusion = ПОРОЖНІЙ_КОНВЕРТ
         п.overlap_state = ЛЕД.OverlapState.RESOLVED_NON_OVERLAPPING
         п.booked = 0.0
         return п
+
+    # ── 3 · СУВОРІ ГРОШОВІ ВОРОТА · кожна названа ────────────────────────
+    if not комп.повний_доказ:
+        return _діагностично(п, комп.reason or ФРОНТИР_ДОКАЗ_НЕПОВНИЙ,
+                             ЛЕД.OverlapState.OVERLAP_PRESENT)
+    if not комп.нічия_повна:
+        return _діагностично(п, НІЧИЯ_НЕПОВНА, ЛЕД.OverlapState.UNRESOLVED)
+    if not комп.нічия_стабільна:
+        return _діагностично(п, НІЧИЯ_НЕ_РОЗВЕДЕНА,
+                             ЛЕД.OverlapState.UNRESOLVED)
+    if not згода["fractions_agree"]:
+        return _діагностично(п, МЕТОД_РОЗІЙШОВСЯ, ЛЕД.OverlapState.UNRESOLVED)
+    if not комп.якість_пускає:
+        return _діагностично(п, ЯКІСТЬ_НЕ_ПУСКАЄ,
+                             ЛЕД.OverlapState.RESOLVED_NON_OVERLAPPING)
+    # FIX 2 · саме ТУТ, а не на початку, стоїть межа переносності: вона
+    # грошова, і діагностику вона вже не скасовує.
+    якщо_переносність = о["transferability_state"]
+    if якщо_переносність and not E.transferability_permits_money(
+            якщо_переносність):
+        return _діагностично(п, ПЕРЕНОСНІСТЬ_НЕ_ПУСКАЄ,
+                             ЛЕД.OverlapState.RESOLVED_NON_OVERLAPPING)
     п.overlap_state = ЛЕД.OverlapState.RESOLVED_NON_OVERLAPPING
-    if (комп.effect_t_ha or 0) <= 0:
+    if тиск <= 0:
         return _відсіяти(п, БЕЗ_НАДЛИШКУ,
                          ЛЕД.OverlapState.RESOLVED_NON_OVERLAPPING)
-    п.raw_attribution = комп.effect_t_ha
-    # ВОРОТА ЕТАЛОНА · остання перевірка, і вона не про фізику, а про гроші.
-    # Діагностичне число вже пораховане й лишається видимим.
+    п.raw_attribution = тиск
     ворота = ворота if ворота is not None else ВоротаЕталона()
     п.provenance = dict(п.provenance, reference_gate=ворота.як_словник())
     if not ворота.пускає_до_бронювання:
-        п.state = ДІАГНОСТИЧНО
-        п.reason = ЕТАЛОН_НЕ_ГОТОВИЙ
-        п.money_exclusion = ЕТАЛОН_НЕ_ГОТОВИЙ
-        п.booked = 0.0
-        return п
+        return _діагностично(п, ЕТАЛОН_НЕ_ГОТОВИЙ)
     п.state = ЗАБРОНОВАНО
     п.reason = None
     return п
+
+
+def _діагностично(п, причина, перетин=None):
+    """Суворої броні немає, фізика лишається видимою. Причина названа."""
+    п.state = ДІАГНОСТИЧНО
+    п.reason = причина
+    п.money_exclusion = причина
+    п.booked = 0.0
+    if перетин is not None:
+        п.overlap_state = перетин
+    return п
+
+
+def _роль_фази(о, вода_цілі):
+    """FIX 5 · дві РІЗНІ ролі двох відношень, і суперечність між ними.
+
+    Критична фаза ВИЯВЛЯЄ експозицію: саме в ній вирішується врожай.
+    Сезонна функція дає РОЗМІР, бо саме на сезон калібрований Ky. Коли
+    перша каже «дефіцит був», а друга «втрати нуль» — це не помилка
+    реалізації, а межа сезонної форми: вона часу не бачить. Таку
+    суперечність видно числом, а не ховають.
+    """
+    показники = о["observed_indicators"] or {}
+    фазне = показники.get("indicator.crop_water_supply_ratio")
+    сезонне = (вода_цілі.season_ratio if вода_цілі is not None else None)
+    виявлено = о["state_assessment"] == О.СТАН_ВИРАЖЕНИЙ
+    розмір = (вода_цілі.fraction if вода_цілі is not None else None)
+    return {
+        "detection_scope": "CRITICAL_PHASE",
+        "detection_state": о["state_assessment"],
+        "critical_phase_eta_etc": фазне,
+        "effect_scope": З.ОБЛАСТЬ_ВІДНОШЕННЯ,
+        "whole_season_eta_etc": сезонне,
+        "whole_season_water_loss_fraction": розмір,
+        "is_an_identified_critical_phase_loss": False,
+        "quantitative_number_names_the_season_not_the_phase": True,
+        # Суперечність: фаза кричить, сезон молчить — або навпаки.
+        "phase_detected_but_season_shows_no_loss": bool(
+            виявлено and розмір is not None and розмір <= 0),
+        "season_shows_loss_but_phase_not_detected": bool(
+            (not виявлено) and розмір is not None and розмір > 0),
+        "phase_is_drier_than_the_season": bool(
+            фазне is not None and сезонне is not None
+            and float(фазне) < float(сезонне)),
+    }
 
 
 # ── §7 · ЩО САМЕ ЗНАЄ ПРОДУКТ ПРО ЦЮ ЦІЛЬ ────────────────────────────────
@@ -1097,6 +1286,83 @@ def _водний_диференціал(п, о, конверт, контекс�
 ЗНАННЯ_НЕ_ПЕРЕВІРЯЄТЬСЯ = "REQUIRED_INPUT_MISSING"
 ЗНАННЯ_ПОРУШЕННЯ = "RULE_VIOLATION_OR_PRACTICE"
 ЗНАННЯ_СИГНАЛ = "SIGNAL_ONLY"
+
+# ── FIX 3 · ЧОТИРИ РІЗНІ РЕЧІ, ЯКІ ОДНА ЛАБОРАТОРНА ПРОБА МОЖЕ ОЗНАЧАТИ ───
+# На цьому господарстві протокол один, датований серпнем-вереснем 2026, а
+# сезони під оцінкою — 2021–2026. Повторювати цей вимір по всіх роках як
+# «виміряний історичний стан» не можна. Але й викидати його не можна:
+# частина властивостей ґрунту справді стала, і для них перенесення назад
+# законне, тоді як для рухомих елементів це вже ГІПОТЕЗА.
+ҒРУНТ_СЕЗОННО_ЧИННИЙ = "SEASON_VALID_HISTORICAL_EVIDENCE"
+ҒРУНТ_ПОТОЧНИЙ_СТАН = "MEASURED_CURRENT_SOIL_STATE"
+ҒРУНТ_РЕТРОСПЕКТИВНА_ГІПОТЕЗА = (
+    "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION")
+ҒРУНТ_СТІЙКА_СТРУКТУРА = "PERSISTENT_STRUCTURAL_TRANSFERABLE"
+
+# Які механізми стоять на НАБУТОМУ стані ґрунту: саме вони й підлягають
+# часовій класифікації. Гранулометрія і ємність обміну описують поле, а не
+# сезон, і проходять окремим класом.
+МЕХАНІЗМИ_НАБУТОГО_ҒРУНТУ = frozenset({
+    "cause.soil_acidity_constraint", "cause.phosphorus_limitation",
+    "cause.potassium_limitation", "cause.magnesium_limitation",
+    "cause.sulfur_limitation", "state.soil_organic_matter",
+})
+# Стійкі властивості того самого протоколу. Вони живлять водний баланс
+# (межі вологи з гранулометрії) і поріг калію й магнію (ємність обміну).
+СТІЙКІ_ВЛАСТИВОСТІ = ("texture_sand_silt_clay", "cation_exchange_capacity")
+
+
+def клас_ґрунтового_часу(о):
+    """До чого саме придатна ця лабораторна проба щодо ЦЬОГО сезону.
+
+    Правило не послаблюється й не вигадується: його вже оголосив P1 полем
+    `measured_before_target_season`. Тут воно лише розкладається на чотири
+    різні відповіді замість однієї двійки.
+    """
+    if о["cause_id"] not in МЕХАНІЗМИ_НАБУТОГО_ҒРУНТУ:
+        return None
+    п = о["observed_indicators"] or {}
+    дата = п.get("measured_at")
+    if not дата:
+        return {"soil_evidence_temporal_class": None,
+                "measured_at": None,
+                "reason": "PROTOCOL_DATE_NOT_DECLARED"}
+    рік = int(str(дата)[:4])
+    if о.get("season") is None:
+        return {"soil_evidence_temporal_class": None,
+                "measured_at": дата,
+                "reason": "TARGET_SEASON_NOT_DECLARED_ON_THE_ASSESSMENT"}
+    сезон = int(о["season"])
+    if рік < сезон:
+        клас = ҒРУНТ_СЕЗОННО_ЧИННИЙ
+        пояснення = ("the protocol predates this season, so it is genuine "
+                     "season-valid historical evidence")
+    elif рік == сезон:
+        клас = ҒРУНТ_ПОТОЧНИЙ_СТАН
+        пояснення = ("the protocol is dated inside this season's year: it "
+                     "describes the CURRENT soil state, not a state measured "
+                     "before the crop grew")
+    else:
+        клас = ҒРУНТ_РЕТРОСПЕКТИВНА_ГІПОТЕЗА
+        пояснення = ("the protocol is LATER than this season: reading it as "
+                     "that season's soil state is a retrospective hypothesis "
+                     "that requires assuming the state did not change")
+    return {"soil_evidence_temporal_class": клас,
+            "measured_at": дата,
+            "protocol_year": рік,
+            "target_season": сезон,
+            "years_after_the_season": рік - сезон,
+            "explanation": пояснення,
+            "measured_historical_evidence_invented": False,
+            "persistent_properties_of_the_same_protocol": {
+                "properties": list(СТІЙКІ_ВЛАСТИВОСТІ),
+                "class": ҒРУНТ_СТІЙКА_СТРУКТУРА,
+                "why": "granulometry and cation exchange capacity describe "
+                       "the field, not the season; transferring them back is "
+                       "legitimate and the water balance already relies on "
+                       "them",
+                "used_by": ["water balance soil moisture limits",
+                            "potassium and magnesium critical levels"]}}
 
 
 def _рівень_знання(о, претензія):
@@ -1143,12 +1409,16 @@ def знання_цілі(запис, претензії):
             "missing_inputs": о["missing_inputs"],
             "effect_refusal_reason": о.get("effect_refusal_reason"),
             "p1_not_eligible_reason": о["not_eligible_reason"],
-            "diagnostic_physical_effect_t_ha": (
+            "raw_modelled_water_pressure_t_ha": (
+                _округлити(п.raw_pressure) if п is not None else None),
+            "diagnostic_contribution_to_yield_gap_t_ha": (
                 _округлити(п.diagnostic) if п is not None else None),
             "strict_booked_t_ha": (_округлити(п.booked)
                                    if п is not None else None),
             "attribution_reason": (п.reason if п is not None else None),
             "quantified_tonnage_invented_for_a_qualitative_state": False,
+            # FIX 3 · до чого придатна ця проба щодо ЦЬОГО сезону
+            "soil_evidence_temporal": клас_ґрунтового_часу(о),
         })
     рівні = {}
     for р in рядки:
@@ -1186,9 +1456,20 @@ def атрибуція_цілі(запис, контекст, згорток, с
     # вони не створюють, і перевищення у відʼємну втрату не перетворюється.
     if недобір <= ДОПУСК_Т_ГА:
         for п in претензії:
-            if п.state in (ЗАБРОНОВАНО, ДІАГНОСТИЧНО):
+            if (п.raw_pressure or 0) > 0:
+                # Модельний тиск є, недобору немає. Рядок лишається
+                # ДІАГНОСТИЧНИМ тиском зі своїм іменем: «порожній конверт»
+                # сказав би, чого немає, і змовчав про те, що є.
+                п.state = ДІАГНОСТИЧНО
+                п.reason = ТИСК_БЕЗ_НЕДОБОРУ
+                п.money_exclusion = ПОРОЖНІЙ_КОНВЕРТ
+                п.pressure_state = ШАР_ТИСК
+                п.diagnostic = 0.0
+                п.diagnostic_state = None
+            elif п.state in (ЗАБРОНОВАНО, ДІАГНОСТИЧНО):
                 _відсіяти(п, ПОРОЖНІЙ_КОНВЕРТ)
             п.booked = 0.0
+            п.raw_attribution = 0.0
         приписане = 0.0
         неприписане = 0.0
         cap = None
@@ -1245,19 +1526,35 @@ def атрибуція_цілі(запис, контекст, згорток, с
         "attributed_total_t_ha": приписане,
         "unattributed_t_ha": неприписане,
         "strict_layer": ШАР_СУВОРИЙ,
-        # ── ДІАГНОСТИЧНИЙ ШАР · фізика, яку видно, але не бронюють ───────
+        # ── 1 · СИРИЙ МОДЕЛЬНИЙ ТИСК · існує й без недобору ─────────────
+        "raw_modelled_pressure": [
+            {"cause_id": п.cause_id, "legacy_code": п.legacy_code,
+             "raw_modelled_water_pressure_t_ha": _округлити(п.raw_pressure),
+             "pressure_state": п.pressure_state,
+             "exceeds_the_yield_gap": bool(
+                 (п.raw_pressure or 0) > недобір + ДОПУСК_Т_ГА)}
+            for п in претензії if (п.raw_pressure or 0) > 0],
+        "raw_modelled_pressure_total_t_ha": round(sum(
+            (п.raw_pressure or 0) for п in претензії), ЗНАКІВ),
+        "raw_pressure_is_explained_shortfall": False,
+        # ── 2 · ДІАГНОСТИЧНИЙ ВНЕСОК У НЕДОБІР · обмежений недобором ────
         "diagnostic_physical_effects": [
             {"cause_id": п.cause_id, "legacy_code": п.legacy_code,
-             "diagnostic_physical_effect_t_ha": _округлити(п.diagnostic),
+             "diagnostic_contribution_to_yield_gap_t_ha": _округлити(
+                 п.diagnostic),
+             "raw_modelled_water_pressure_t_ha": _округлити(п.raw_pressure),
              "money_exclusion_reason": п.money_exclusion,
              "water_evidence_quality": (
                  п.комп.якість_зведено() if п.комп is not None else None)}
             for п in претензії if (п.diagnostic or 0) > 0],
-        "diagnostic_total_t_ha": round(sum(
-            (п.diagnostic or 0) for п in претензії), ЗНАКІВ),
-        "diagnostic_total_capped_to_gap_t_ha": round(min(
+        "diagnostic_contribution_to_yield_gap_t_ha": round(min(
             sum((п.diagnostic or 0) for п in претензії),
             round(недобір, ЗНАКІВ)), ЗНАКІВ),
+        "diagnostic_contribution_bounded_by_yield_gap": True,
+        "diagnostic_unresolved_remainder_t_ha": round(max(
+            0.0, round(недобір, ЗНАКІВ)
+            - min(sum((п.diagnostic or 0) for п in претензії),
+                  round(недобір, ЗНАКІВ))), ЗНАКІВ),
         "diagnostic_reduces_strict_unattributed": False,
         "diagnostic_is_not_money": True,
         "reference_not_money_ready_means_no_physical_effect": False,
@@ -1318,7 +1615,9 @@ def зведення_полів(розклади, маски=None, площі=No
             "seasons_with_diagnostic_quantitative_effect": 0,
             "crops": set(),
             "_недобори": [], "_приписане": [], "_діагностика": [],
-            "_тонни": [],
+            "_тонни": [], "_тиск": [],
+            "raw_modelled_pressure_by_cause_t_ha": {},
+            "soil_evidence_temporal_classes": {},
             "by_season": {},
             "strict_attributed_by_cause_t_ha": {},
             "diagnostic_effect_by_cause_t_ha": {},
@@ -1337,7 +1636,8 @@ def зведення_полів(розклади, маски=None, площі=No
         д["crops"].add(р["crop"])
         недобір = р["physical_shortfall_t_ha"]
         приписане = р["attributed_total_t_ha"]
-        діагностика = р.get("diagnostic_total_t_ha") or 0.0
+        діагностика = р.get("diagnostic_contribution_to_yield_gap_t_ha") or 0.0
+        тиск = р.get("raw_modelled_pressure_total_t_ha") or 0.0
         if недобір > ДОПУСК_Т_ГА:
             д["seasons_with_physical_shortfall"] += 1
             д["_недобори"].append(недобір)
@@ -1351,6 +1651,8 @@ def зведення_полів(розклади, маски=None, площі=No
                    if а["attribution_state"] == ЗАБРОНОВАНО]
         if забронь:
             д["seasons_with_strict_attributed_cause"] += 1
+        # Тиск рахується НА ВСІХ сезонах, бо він існує й без недобору.
+        д["_тиск"].append(тиск)
         if (р.get("diagnostic_physical_effects") or ()):
             д["seasons_with_diagnostic_quantitative_effect"] += 1
 
@@ -1364,6 +1666,11 @@ def зведення_полів(розклади, маски=None, площі=No
             ЗНАННЯ_СИГНАЛ: "signals_only",
         }
         for рядок in знання:
+            ґ = (рядок.get("soil_evidence_temporal") or {}).get(
+                "soil_evidence_temporal_class")
+            if ґ:
+                д["soil_evidence_temporal_classes"][ґ] = (
+                    д["soil_evidence_temporal_classes"].get(ґ, 0) + 1)
             рівень = рядок["knowledge_level"]
             д["knowledge_levels"][рівень] = д["knowledge_levels"].get(
                 рівень, 0) + 1
@@ -1384,10 +1691,14 @@ def зведення_полів(розклади, маски=None, площі=No
                 д["strict_attributed_by_cause_t_ha"][якщо] = round(
                     д["strict_attributed_by_cause_t_ha"].get(якщо, 0.0)
                     + а["booked_physical_loss_t_ha"], ЗНАКІВ)
-            if (а.get("diagnostic_physical_effect_t_ha") or 0) > 0:
+            if (а.get("diagnostic_contribution_to_yield_gap_t_ha") or 0) > 0:
                 д["diagnostic_effect_by_cause_t_ha"][якщо] = round(
                     д["diagnostic_effect_by_cause_t_ha"].get(якщо, 0.0)
-                    + а["diagnostic_physical_effect_t_ha"], ЗНАКІВ)
+                    + а["diagnostic_contribution_to_yield_gap_t_ha"], ЗНАКІВ)
+            if (а.get("raw_modelled_water_pressure_t_ha") or 0) > 0:
+                д["raw_modelled_pressure_by_cause_t_ha"][якщо] = round(
+                    д["raw_modelled_pressure_by_cause_t_ha"].get(якщо, 0.0)
+                    + а["raw_modelled_water_pressure_t_ha"], ЗНАКІВ)
             комп = а.get("peer_comparator") or {}
             if комп:
                 с = комп.get("comparator_state")
@@ -1406,9 +1717,12 @@ def зведення_полів(розклади, маски=None, площі=No
             "strict_unattributed_t_ha": р["unattributed_t_ha"],
             "strict_attributed_share": (round(приписане / недобір, 4)
                                         if недобір > ДОПУСК_Т_ГА else None),
-            "diagnostic_physical_effect_t_ha": діагностика,
+            "diagnostic_contribution_to_yield_gap_t_ha": діагностика,
+            "raw_modelled_water_pressure_t_ha": тиск,
             "diagnostic_share_of_gap": (round(діагностика / недобір, 4)
                                         if недобір > ДОПУСК_Т_ГА else None),
+            "pressure_without_a_local_yield_gap": bool(
+                тиск > 0 and недобір <= ДОПУСК_Т_ГА),
             "strict_attributed_causes": sorted(
                 а["cause_id"] for а in забронь),
             "diagnostic_causes": sorted(
@@ -1427,6 +1741,9 @@ def зведення_полів(розклади, маски=None, площі=No
         приписане = д.pop("_приписане")
         діагностика = д.pop("_діагностика")
         тонни = д.pop("_тонни")
+        тиски = д.pop("_тиск")
+        д["raw_modelled_pressure_history"] = _історія(
+            [в for в in тиски if в > 0])
         д["crops"] = sorted(д["crops"])
         д["physical_shortfall_history"] = _історія(недобори)
         д["strict_attributed_history"] = _історія(приписане)
@@ -1449,7 +1766,8 @@ def зведення_полів(розклади, маски=None, площі=No
             "sum over FIELD-SEASONS, not a single-season quantity; compare "
             "fields by the mean or the median, not by the sum")
         д["strict_booking_does_not_erase_agronomic_explanation"] = True
-        for ім in ("knowledge_levels", "known_states",
+        for ім in ("knowledge_levels", "soil_evidence_temporal_classes",
+                   "raw_modelled_pressure_by_cause_t_ha", "known_states",
                    "supported_cause_candidates",
                    "rule_violations_and_practices", "unknown_effect",
                    "required_input_missing", "signals_only",
@@ -1545,8 +1863,13 @@ def зведення(розклади):
             [р["attributed_total_t_ha"] for р in розклади]),
         "strict_unattributed_over_field_seasons": _історія(
             [р["unattributed_t_ha"] for р in розклади]),
-        "diagnostic_effect_over_field_seasons": _історія(
-            [(р.get("diagnostic_total_t_ha") or 0.0) for р in розклади]),
+        "diagnostic_contribution_over_field_seasons": _історія(
+            [(р.get("diagnostic_contribution_to_yield_gap_t_ha") or 0.0)
+             for р in розклади]),
+        "raw_modelled_pressure_over_field_seasons": _історія(
+            [(р.get("raw_modelled_pressure_total_t_ha") or 0.0)
+             for р in розклади
+             if (р.get("raw_modelled_pressure_total_t_ha") or 0.0) > 0]),
         "sum_over_field_seasons_t_ha": {
             "physical_shortfall": round(
                 sum(р["physical_shortfall_t_ha"] for р in розклади), ЗНАКІВ),
@@ -1554,9 +1877,13 @@ def зведення(розклади):
                 sum(р["attributed_total_t_ha"] for р in розклади), ЗНАКІВ),
             "strict_unattributed": round(
                 sum(р["unattributed_t_ha"] for р in розклади), ЗНАКІВ),
-            "diagnostic_physical_effect": round(
-                sum((р.get("diagnostic_total_t_ha") or 0.0)
+            "diagnostic_contribution_to_yield_gap": round(
+                sum((р.get("diagnostic_contribution_to_yield_gap_t_ha") or 0.0)
                     for р in розклади), ЗНАКІВ),
+            "raw_modelled_water_pressure": round(
+                sum((р.get("raw_modelled_pressure_total_t_ha") or 0.0)
+                    for р in розклади), ЗНАКІВ),
+            "raw_pressure_is_explained_shortfall": False,
             "unit": "sum of t/ha over FIELD-SEASONS",
             "is_a_single_season_physical_total": False,
             "note": "a sum of t/ha across field-seasons is not one physical "
@@ -1575,18 +1902,35 @@ def зведення(розклади):
                                        if р["capped_by_envelope"]),
         # ── §6 · ДІАГНОСТИЧНИЙ ШАР окремо від суворого ───────────────────
         "diagnostic_layer": {
-            "targets_with_a_diagnostic_quantitative_effect": sum(
+            "targets_with_a_diagnostic_contribution_to_the_gap": sum(
                 1 for р in розклади if (р.get("diagnostic_physical_effects")
                                         or ())),
+            "targets_with_raw_modelled_pressure": sum(
+                1 for р in розклади
+                if (р.get("raw_modelled_pressure_total_t_ha") or 0.0) > 0),
             "diagnostic_effect_rows": sum(
                 len(р.get("diagnostic_physical_effects") or ())
                 for р in розклади),
-            "sum_over_field_seasons_t_ha": round(sum(
-                (р.get("diagnostic_total_t_ha") or 0.0) for р in розклади),
-                ЗНАКІВ),
-            "distribution_t_ha": _розподіл(
-                [(р.get("diagnostic_total_t_ha") or 0.0) for р in розклади
-                 if (р.get("diagnostic_total_t_ha") or 0.0) > 0]),
+            "contribution_sum_over_field_seasons_t_ha": round(sum(
+                (р.get("diagnostic_contribution_to_yield_gap_t_ha") or 0.0)
+                for р in розклади), ЗНАКІВ),
+            "contribution_distribution_t_ha": _розподіл(
+                [(р.get("diagnostic_contribution_to_yield_gap_t_ha") or 0.0)
+                 for р in розклади
+                 if (р.get("diagnostic_contribution_to_yield_gap_t_ha")
+                     or 0.0) > 0]),
+            "raw_pressure_sum_over_field_seasons_t_ha": round(sum(
+                (р.get("raw_modelled_pressure_total_t_ha") or 0.0)
+                for р in розклади), ЗНАКІВ),
+            "raw_pressure_on_zero_gap_targets_t_ha": round(sum(
+                (р.get("raw_modelled_pressure_total_t_ha") or 0.0)
+                for р in розклади
+                if р["physical_shortfall_t_ha"] <= ДОПУСК_Т_ГА), ЗНАКІВ),
+            "targets_with_pressure_but_no_yield_gap": sum(
+                1 for р in розклади
+                if (р.get("raw_modelled_pressure_total_t_ha") or 0.0) > 0
+                and р["physical_shortfall_t_ha"] <= ДОПУСК_Т_ГА),
+            "pressure_without_a_gap_is_not_explained_shortfall": True,
             "money_exclusion_reasons": _лічба(
                 [а.get("money_exclusion_reason") for р in розклади
                  for а in р["attributions"]]),
@@ -1629,11 +1973,62 @@ def зведення(розклади):
                 if (((а.get("peer_comparator") or {}).get(
                     "top3_cutoff_tie_audit") or {}).get("sensitivity")
                     or {}).get("stable_within_tolerance")),
+            "targets_where_every_admissible_set_was_evaluated": sum(
+                1 for р in розклади for а in р["attributions"]
+                if (((а.get("peer_comparator") or {}).get(
+                    "top3_cutoff_tie_audit") or {}).get("sensitivity")
+                    or {}).get("all_admissible_sets_evaluated")),
             "tolerance_t_ha": ДОПУСК_НІЧИЄЇ_Т_ГА,
             "yield_precision_c_ha": ТОЧНІСТЬ_УРОЖАЮ_Ц_ГА,
             "ambiguous_tie_books_zero": True,
+            "incomplete_tie_set_books_zero": True,
             "peer_ids_are_not_persisted_by_the_reference_artifact": True,
         },
+        # ── FIX 4 · СПРАВЖНЯ звірка води P1 проти P2 ─────────────────────
+        "p1_p2_water_consistency": {
+            "checked_targets": sum(
+                1 for р in розклади for а in р["attributions"]
+                if (а["provenance"] or {}).get("p1_p2_water_consistency")),
+            "fractions_agree": sum(
+                1 for р in розклади for а in р["attributions"]
+                if ((а["provenance"] or {}).get("p1_p2_water_consistency")
+                    or {}).get("fractions_agree")),
+            "method_ids_identical": sum(
+                1 for р in розклади for а in р["attributions"]
+                if ((а["provenance"] or {}).get("p1_p2_water_consistency")
+                    or {}).get("method_ids_identical")),
+            "max_absolute_difference": max(
+                [(((а["provenance"] or {}).get("p1_p2_water_consistency")
+                   or {}).get("absolute_difference") or 0.0)
+                 for р in розклади for а in р["attributions"]] or [0.0]),
+            "tolerance": ДОПУСК_ЧАСТКИ,
+            "checked_by_recomputation_not_by_flag": True,
+            "disagreement_blocks_strict_booking": True,
+        },
+        # ── FIX 5 · дві ролі двох відношень і суперечності між ними ──────
+        "critical_phase_versus_season": {
+            "detection_scope": "CRITICAL_PHASE",
+            "effect_scope": З.ОБЛАСТЬ_ВІДНОШЕННЯ,
+            "quantitative_number_is_an_identified_critical_phase_loss": False,
+            "phase_detected_but_season_shows_no_loss": sum(
+                1 for р in розклади for а in р["attributions"]
+                if ((а["provenance"] or {}).get("critical_phase_versus_season")
+                    or {}).get("phase_detected_but_season_shows_no_loss")),
+            "season_shows_loss_but_phase_not_detected": sum(
+                1 for р in розклади for а in р["attributions"]
+                if ((а["provenance"] or {}).get("critical_phase_versus_season")
+                    or {}).get("season_shows_loss_but_phase_not_detected")),
+            "phase_drier_than_the_season": sum(
+                1 for р in розклади for а in р["attributions"]
+                if ((а["provenance"] or {}).get("critical_phase_versus_season")
+                    or {}).get("phase_is_drier_than_the_season")),
+        },
+        # ── FIX 3 · часова чинність ґрунтового доказу ────────────────────
+        "soil_evidence_temporal_classes": _лічба([
+            ((р2.get("soil_evidence_temporal") or {}).get(
+                "soil_evidence_temporal_class"))
+            for р in розклади
+            for р2 in ((р.get("cause_knowledge") or {}).get("rows") or ())]),
         # ── §7 · що продукт знає, а не лише що забронював ────────────────
         "knowledge_levels": _лічба([
             р2["knowledge_level"] for р in розклади
