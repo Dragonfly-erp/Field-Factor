@@ -753,7 +753,7 @@ def вапнування_кількісно(застосовність, рядо
 
 # ── РОТАЦІЯ · ФАКТИЧНІ ІНТЕРВАЛИ ────────────────────────────────────────
 
-def ротація_кількісно(культура, попередники, сезони, сезон):
+def ротація_кількісно(культура, попередники, сезони, сезон, відгук=None):
     """Факти послідовності: інтервал повернення, повтор, частка культури."""
     свої = [с for с in сезони if с.get("crop") == культура]
     роки = sorted(int(с["season"]) for с in свої if с.get("season"))
@@ -766,7 +766,23 @@ def ротація_кількісно(культура, попередники, 
         else:
             break
     усіх = len([с for с in сезони if с.get("season")])
+    # ВІДГУК НА РОЗРИВ МОНОКУЛЬТУРИ. Є модель — їде модель; немає —
+    # заблоковано з названою причиною, і скорочений інтервал повернення
+    # САМ СОБОЮ числа не дає.
+    відгук_величина = (
+        величина(відгук["central_delta_y_t_ha"], "t/ha",
+                 статус=ПЕРЕНЕСЕНА_МОДЕЛЬ, рівень=РІВЕНЬ_ДІАГНОЗ,
+                 метод=відгук["model_id"],
+                 джерело=відгук["source"].get("doi"),
+                 невизначеність=відгук["delta_y_t_ha"],
+                 transferred_and_provisional=True)
+        if (відгук or {}).get("applicable") else
+        заблоковано("t/ha", НЕМА_ВІДГУКУ_ДІЇ,
+                    (відгук or {}).get("why")
+                    or "no response model for this sequence",
+                    рівень=РІВЕНЬ_ДІАГНОЗ))
     return {
+        "rotation_response_delta_y": відгук_величина,
         "crop": культура,
         "seasons_of_this_crop": величина(len(свої), "seasons"),
         "share_of_the_recorded_rotation": величина(
@@ -918,15 +934,23 @@ def гібрид_кількісно(культура, історія, сезон
     }
 
 
-def сівба_кількісно(дата, джерело, норма, фактична, вікно=None):
-    """Факти сівби плюс точна причина, чому вікна немає."""
-    return {
+def сівба_кількісно(дата, джерело, норма, фактична, вікно=None, затримка=None,
+                    день=None, відгук=None):
+    """Факти сівби плюс точна причина, чого саме немає.
+
+    `вікно` — джерельний коридор культури, якщо він є; `затримка` — скільки
+    діб сівба лягла ПІСЛЯ його закриття. Поки коридору не було, і вікно, і
+    відхилення чесно стояли заблокованими; тепер заблокованим лишається
+    лише те, чого справді немає.
+    """
+    вихід = {
         "sowing_date": величина(дата, "date",
                                 статус=ПОРАХОВАНО if дата else ЗАБЛОКОВАНО,
                                 метод=джерело,
                                 перешкода=None if дата else НЕМА_ВИМІРУ),
         "sowing_date_is_a_recorded_fact": фактична,
         "sowing_date_source": джерело,
+        "sowing_day_of_year": величина(день, "day of year"),
         "seeding_rate": величина(норма, "units as recorded",
                                  чому=None if норма is not None
                                  else "no seeding rate in the record"),
@@ -934,15 +958,31 @@ def сівба_кількісно(дата, джерело, норма, факт
             "day of year", НЕМА_МЕТОДУ,
             "no sourced optimal sowing window (date range and rate band) for "
             "this crop in this zone"),
-        "timing_deviation_days": заблоковано(
-            "days", НЕМА_МЕТОДУ,
-            "a deviation needs a window to deviate from"),
-        "sowing_response_delta_y": заблоковано(
-            "t/ha", НЕМА_ВІДГУКУ_ДІЇ,
-            "no published function mapping sowing date or seeding rate to a "
-            "yield fraction for these crops in this zone",
-            рівень=РІВЕНЬ_ДІАГНОЗ),
     }
+    # ОДНЕ ІМʼЯ ДЛЯ ОДНОГО ЧИСЛА. Відхилення строку живе тут і тільки тут.
+    вихід["timing_deviation_days"] = (
+        величина(затримка, "days",
+                 метод="recorded sowing day of year minus corridor close",
+                 джерело=(вікно or {}).get("source"))
+        if затримка is not None else
+        заблоковано("days", НЕМА_МЕТОДУ,
+                    "a deviation needs a sourced window to deviate from"))
+    # ВІДГУК НА ДІЮ. Є модель — їде модель; немає — їде названа причина.
+    вихід["sowing_response_delta_y"] = (
+        величина(відгук["central_delta_y_t_ha"], "t/ha",
+                 статус=ПЕРЕНЕСЕНА_МОДЕЛЬ, рівень=РІВЕНЬ_ДІАГНОЗ,
+                 метод=відгук["model_id"],
+                 джерело=відгук["source"].get("doi")
+                 or відгук["source"].get("url"),
+                 невизначеність=відгук["delta_y_t_ha"],
+                 transferred_and_provisional=True)
+        if (відгук or {}).get("applicable") else
+        заблоковано("t/ha", НЕМА_ВІДГУКУ_ДІЇ,
+                    (відгук or {}).get("why")
+                    or "no published function mapping sowing date or seeding "
+                       "rate to a yield fraction for these crops in this zone",
+                    рівень=РІВЕНЬ_ДІАГНОЗ))
+    return вихід
 
 
 def специфікація():
