@@ -268,7 +268,10 @@ function ціна_текст(з) {
   return з === null || з === undefined || з === '' ? 'Не вказано' : ч(з, 2);
 }
 function клас_ціни(клас) {
-  return клас === 'FARM_ACTUAL' ? 'Ціна господарства' : клас === 'MARKET_REFERENCE' ? 'Ринковий орієнтир' : екран(клас);
+  return клас === 'FARM_APPROVED_REFERENCE' || клас === 'FARM_ACTUAL' ? 'Погоджена ціна господарства'
+    : клас === 'MARKET_REFERENCE' ? 'Ринковий орієнтир'
+    : клас === 'DOCUMENTED_REALISED_SALE' ? 'Документально підтверджений продаж'
+    : екран(клас);
 }
 function активна_ціна(з) {
   const а = ((СТАН.ціни || {}).активні || {})[з.crop] || {};
