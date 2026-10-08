@@ -520,6 +520,83 @@ def оцінити_недобір(знак, ворота, атрибуція=Non
     return вихід
 
 
+def оцінити_фізичний_ефект(ефект_т_га, ворота, тип, що_це, межа_т_га=None):
+    """Валова вартість ОДНОГО фізичного ефекту за ціною тієї ж культури.
+
+    НАВІЩО ОКРЕМО. `оцінити_недобір` оцінює недобір СЕЗОНУ; тут оцінюється
+    ефект ОДНОГО напряму — щоб діагностична оцінка мала гривню, не стаючи
+    при цьому суворою історичною втратою. Арифметика, валюта й округлення
+    ті самі: другого грошового рушія не зʼявляється.
+
+    `тип` приходить від того, хто кличе, і їде в payload як є: цей модуль
+    НЕ вирішує, чи ефект суворий, — це знає атрибуція, а не ціна.
+    """
+    вихід = {
+        "currency": ВАЛЮТА,
+        "money_type": тип,
+        "what_this_is": що_це,
+        "what_this_is_not": ["lost net profit", "cost of an action",
+                             "a strict historical booking unless the caller "
+                             "says so", "ROI", "payback"],
+        "valuation_method": МЕТОД_ОЦІНЮВАННЯ,
+        "price_gate": ворота,
+        "physical_effect_t_ha": ефект_т_га,
+        "gross_value_uah_per_ha": None,
+        "state": None,
+    }
+    if ефект_т_га is None:
+        вихід["state"] = "NO_PHYSICAL_EFFECT_TO_VALUE"
+        вихід["why"] = "the direction reports no computed physical effect"
+        return вихід
+    величина = _число(ефект_т_га)
+    if величина is None:
+        вихід["state"] = ЗНАЧЕННЯ_НЕПРИДАТНЕ
+        вихід["why"] = "the physical effect is not a number"
+        return вихід
+    # `_число` цього модуля віддає `Decimal`: допуски теж десяткові, інакше
+    # порівняння з float падає замість того, щоб порахувати.
+    допуск = decimal.Decimal("1e-9")
+    if величина < 0:
+        # Відʼємний ефект тут не стає відʼємними грошима автоматично:
+        # знак належить напряму, а не ціні.
+        вихід["state"] = "NEGATIVE_PHYSICAL_EFFECT_NOT_VALUED_HERE"
+        вихід["why"] = ("a negative physical effect is a favorable fact, not "
+                        "a negative loss: the sign stays with the direction")
+        return вихід
+    if abs(величина) <= decimal.Decimal("1e-12"):
+        вихід["state"] = "COMPUTED_ZERO"
+        вихід["gross_value_uah_per_ha"] = "0.00"
+        вихід["why"] = ("a computed zero effect is worth zero, and that is a "
+                        "number, not a missing value")
+        return вихід
+    # КОНВЕРТ. Діагностичний ефект НЕ має права перевищити фізичний
+    # недобір сезону: інакше напрям «пояснив» більше, ніж сталося.
+    if межа_т_га is not None:
+        стеля = _число(межа_т_га)
+        if стеля is not None and величина - стеля > допуск:
+            вихід["state"] = "EFFECT_EXCEEDS_THE_PHYSICAL_ENVELOPE"
+            вихід["why"] = ("the effect is larger than the physical shortfall "
+                            "of this field-season: it is not valued, and the "
+                            "physical estimate is preserved")
+            вихід["physical_envelope_t_ha"] = межа_т_га
+            вихід["physical_estimate_preserved"] = True
+            return вихід
+        вихід["physical_envelope_t_ha"] = межа_т_га
+    if not ворота.get("eligible"):
+        вихід["state"] = ворота["state"]
+        вихід["why"] = ворота["why"]
+        вихід["missing_price_fields"] = ворота.get("missing_fields")
+        вихід["physical_estimate_preserved"] = True
+        return вихід
+    ціна = decimal.Decimal(ворота["price_uah_t"])
+    валова = (decimal.Decimal(str(величина)) * ціна).quantize(
+        decimal.Decimal("0.01"), rounding=decimal.ROUND_HALF_UP)
+    вихід["state"] = ОЦІНЕНО
+    вихід["gross_value_uah_per_ha"] = str(валова)
+    вихід["price_uah_t"] = str(ціна)
+    return вихід
+
+
 def оцінити_сценарій(сцен, ворота):
     """Валова прогнозна вартість умовного ΔY · для планування, не для бюджету.
 

@@ -21,6 +21,7 @@ import statistics as st
 from app.core import canonical_registry as КР
 from app.core import evidence_runtime as E
 from app.core import відгук_ґрунту as ВГ
+from app.core.напрями import відгуки as ВД
 from app.core.напрями import кількісно as КВ
 from app.core.напрями import (АВТОРИТЕТ_ПОПЕРЕДНІЙ, БЕЗ_АГРОВІКНА, БЕЗ_ВХОДУ,
                               БЕЗ_ЖУРНАЛУ, БЕЗ_ЗОНАЛЬНОГО_ВІДГУКУ,
@@ -438,15 +439,65 @@ def сівба(ц, дані):
     джерело_дати = (журнал.get("джерело_дати_посіву")
                     or погода.get("джерело_вікна"))
     норма = журнал.get("норма_висіву")
-    фактична = str(джерело_дати or "").strip().lower() in (
-        "факт", "фактична", "журнал")
+    # РЕГРЕСІЯ. Тут стояв власний тест на три слова — «факт», «фактична»,
+    # «журнал». Журнал господарства таких слів не каже: він каже «з
+    # таблиці», «виправлено, перестановка день/місяць», «реконструкція за
+    # аналогією». Тому ЖОДНА зі 120 записаних дат не рахувалась фактом, і
+    # продукт звітував «документованих дат сівби нуль» на даних, де дата є
+    # у всіх 120.
+    #
+    # Класифікатор походження дати вже існує — у шарі звіту, разом із
+    # `впевненість_дати_посіву`. Він тут ВИКОРИСТОВУЄТЬСЯ, а не
+    # переписується: другого визначення «записаної дати» не буває.
+    from app.core import звіт_дані as ЗД
+
+    стан_дати, походження_чому = ЗД._стан_дати_сівби({
+        "дата": дата, "джерело": джерело_дати,
+        "впевненість": журнал.get("впевненість_дати_посіву")})
+    фактична = стан_дати in ЗД.ДАТИ_ДЛЯ_СТАТИСТИКИ
+    первинний_запис = стан_дати == ЗД.ДАТА_ЗАПИС
     о.observations.append({
         "what": "sowing record of this field-season",
         "sowing_date": дата, "sowing_date_source": джерело_дати,
         "sowing_date_is_recorded_fact": фактична,
+        "sowing_date_provenance_state": стан_дати,
+        "sowing_date_provenance_why": походження_чому,
+        "sowing_date_is_a_primary_record": первинний_запис,
+        "sowing_date_confidence": журнал.get("впевненість_дати_посіву"),
+        "provenance_authority": ("app/core/звіт_дані.py · _стан_дати_сівби "
+                                 "(single definition, reused here)"),
         "seeding_rate": норма,
         "seeding_rate_text": журнал.get("норма_висіву_текстом"),
         "origin_type": E.OriginType.OBSERVED_RECORD})
+
+    # ── ДЖЕРЕЛЬНИЙ КОРИДОР СІВБИ ─────────────────────────────────────────
+    #
+    # Коридор НЕ вигадується тут: він приходить із конфігурації агронома,
+    # яку вже читає шар звіту, разом зі своєю зоною, джерелами кожної
+    # культури й статусом «не підтверджено головним агрономом». Статус
+    # їде далі як є і по дорозі НЕ підвищується.
+    #
+    # Рахується ДО присудів нижче: доки коридору не було, напрям казав
+    # «джерельного вікна немає» всім культурам без розбору, і це тепер
+    # неправда для тих, що в конфігурації є.
+    коридор = дані.коридор_сівби(ц["crop"])
+    день = ЗД._день_року_дати(дата)
+    затримка = None
+    if коридор and день is not None:
+        затримка = max(день - коридор["corridor_to_doy"], 0)
+    вікно = None
+    if коридор:
+        вікно = КВ.величина(
+            коридор["corridor_to_doy"], "day of year",
+            метод="sourced agronomic corridor for this crop and zone",
+            джерело=коридор.get("authority"),
+            невизначеність=("the corridor is the farm agronomist's declared "
+                            "configuration and is not confirmed by the farm "
+                            "chief agronomist"),
+            corridor_from_doy=коридор["corridor_from_doy"],
+            corridor_to_doy=коридор["corridor_to_doy"],
+            zone=коридор.get("zone"), config_status=коридор.get("status"),
+            sources=коридор.get("sources"))
 
     if not дата:
         о.state = НЕ_ОЦІНЕНО
@@ -520,18 +571,34 @@ def сівба(ц, дані):
         о.missing_inputs.append("seeding_rate")
         о.unknown.append({"what": "seeding density",
                           "why": "no seeding rate recorded"})
-    о.missing_inputs.append("agronomic_sowing_window_for_this_crop")
-    о.missing_reasons.append({
-        "reason": БЕЗ_АГРОВІКНА,
-        "what_is_missing": "no sourced agronomic sowing window (optimal date "
-                           "range and seeding rate band) for this crop in "
-                           "this zone",
-        "consequence": "the sowing date cannot be called timely or late, and "
-                       "the practice is not declared favorable merely because "
-                       "two establishment risks were not detected"})
+    if not коридор:
+        о.missing_inputs.append("agronomic_sowing_window_for_this_crop")
+        о.missing_reasons.append({
+            "reason": БЕЗ_АГРОВІКНА,
+            "what_is_missing": "no sourced agronomic sowing window (optimal "
+                               "date range and seeding rate band) for this "
+                               "crop in this zone",
+            "consequence": "the sowing date cannot be called timely or late, "
+                           "and the practice is not declared favorable merely "
+                           "because two establishment risks were not detected"})
+    else:
+        # Коридор є — отже «вчасно / після коридору» вже можна сказати. Але
+        # СТРОК і ОПТИМАЛЬНІСТЬ ПРАКТИКИ — різні питання: досліду «вчасно /
+        # невчасно» на цьому полі не було, тому присуду про практику й далі
+        # немає, і норма висіву свого вікна й далі не має.
+        о.missing_inputs.append("seeding_rate_band_for_this_crop")
+        о.missing_reasons.append({
+            "reason": БЕЗ_АГРОВІКНА,
+            "what_is_missing": "no sourced seeding-rate band for this crop in "
+                               "this zone (the corridor covers the date only)",
+            "consequence": "the recorded seeding rate is reported as a fact; "
+                           "it is not called suitable or unsuitable"})
     о.unknown.append({
         "what": "whether the sowing date and rate were agronomically suitable",
-        "why": "no established agronomic window to compare against",
+        "why": ("a sourced corridor says where the date fell, not whether "
+                "this field would have yielded more inside it: no "
+                "timely/late trial exists on this field" if коридор
+                else "no established agronomic window to compare against"),
         "explicit_warning": "the absence of a cold-start or dry-seedbed "
                             "finding is NOT evidence that the sowing decision "
                             "was optimal"})
@@ -562,19 +629,69 @@ def сівба(ц, дані):
         "sowing_date_is_a_recorded_fact": фактична,
         "seeding_rate_recorded": норма is not None,
         "sowing_practice_optimality": "NOT_ESTABLISHED",
-        "why_not_established": ("no sourced agronomic window for this crop"
-                                if фактична else
-                                "no recorded sowing date AND no sourced "
-                                "agronomic window for this crop"),
+        "why_not_established": (
+            "the sourced corridor places the date, but no timely/late trial "
+            "on this field establishes that the practice was suboptimal"
+            if (коридор and фактична) else
+            "a sourced corridor exists, but the sowing date of this "
+            "field-season is not a primary record" if коридор else
+            "no sourced agronomic window for this crop" if фактична else
+            "no recorded sowing date AND no sourced agronomic window for "
+            "this crop"),
+        "sourced_corridor_available": bool(коридор),
+        "days_after_the_sourced_corridor": затримка,
+        "corridor_confirmed_by_the_chief_agronomist": False,
     }
 
-    о.quantities = КВ.сівба_кількісно(дата, джерело_дати, норма, фактична)
-    о.missing_reasons.append({
-        "reason": БЕЗ_МОДЕЛІ,
-        "what_is_missing": "no published function mapping sowing date or "
-                           "seeding rate to a yield fraction for these crops",
-        "consequence": "timing and density are reported as states and "
-                       "practices; no conditional delta-Y is produced"})
+    # ── ПЕРЕНЕСЕНА МОДЕЛЬ ВІДГУКУ · ЗСУВ СІВБИ ───────────────────────────
+    #
+    # ІСТОРИЧНОГО ВИРОКУ ТУТ НЕ ЗʼЯВЛЯЄТЬСЯ. Шар звіту прямо каже: сівба
+    # після коридору НЕ означає, що коридор забрав врожай. Це лишається
+    # чинним. Нове — лише ПРОСПЕКТИВНА вартість повернення сівби в
+    # коридор, і вона підписана як майбутня дія.
+    відгук = ВД.сівба_відгук(
+        ц["crop"], затримка, (дані.еталон(ц) or {}).get("actual_t_ha"),
+        дата_це_первинний_запис=первинний_запис, коридор=коридор)
+    о.quantities = КВ.сівба_кількісно(дата, джерело_дати, норма, фактична,
+                                      вікно=вікно, затримка=затримка,
+                                      день=день, відгук=відгук)
+    if відгук.get("applicable"):
+        о.scenarios.append(КВ.сценарій(
+            "action.adjust_sowing_date",
+            відгук["baseline"], відгук["alternative"],
+            відгук["central_delta_y_t_ha"],
+            застосовність=("the sowing date is fully controllable next "
+                           "season; the effect size is transferred"),
+            доказ=відгук["source"],
+            невизначеність={
+                "interval_t_ha": відгук["delta_y_t_ha"],
+                "response_fraction_per_day": відгук[
+                    "response_fraction_per_day"],
+                "delay_days_recorded": відгук["delay_days_recorded"],
+                "delay_days_used_for_valuation": відгук[
+                    "delay_days_used_for_valuation"],
+                "delay_was_capped": відгук["delay_was_capped"],
+                "delay_cap_why": відгук["delay_cap_why"],
+                "corridor_is_not_confirmed_by_the_chief_agronomist": True,
+                "transferability_limits": відгук["source"][
+                    "transferability_limits"]},
+            ризик=("an earlier date raises cold and seedbed-moisture risk; "
+                   "the recovered yield is not guaranteed on this field"),
+            модель=відгук["model_id"],
+            рівень=КВ.РІВЕНЬ_ДІАГНОЗ,
+            horizon="the next sowing of this crop on this field",
+            response_model_status=відгук["status"],
+            mechanism_support=відгук["mechanism_support"],
+            seeding_rate_note=відгук["seeding_rate_note"],
+            interaction=ВД.перетин(відгук["model_id"]),
+            valuation_eligible=True))
+    else:
+        о.missing_reasons.append({
+            "reason": (БЕЗ_АГРОВІКНА
+                       if відгук.get("blocked_reason") == ВД.НЕМА_КОРИДОРУ
+                       else БЕЗ_МОДЕЛІ),
+            "what_is_missing": відгук.get("blocked_reason"),
+            "consequence": відгук.get("why")})
     о.actions.append(_дія("action.adjust_sowing_date", "ADAPT",
                           "the sowing date is a decision taken every season; "
                           "whether the current one is right is not "
@@ -588,11 +705,16 @@ def сівба(ц, дані):
                           "timing decision"))
     # MAINTAIN_CURRENT_PRACTICE — це присуд про практику. Доки оптимальність
     # практики не встановлена, його тут бути не може: чистий стан сходів на
-    # МЕДІАННІЙ даті не є підставою радити «лишити як є».
-    о.response = ВІДПОВІДЬ_КАНДИДАТ
-    о.applicability = ("sowing date and rate are fully controllable next "
-                       "season; neither their suitability nor the size of any "
-                       "response is established here")
+    # виведеній даті не є підставою радити «лишити як є».
+    о.response = (ВІДПОВІДЬ_ПІДТРИМАНА if о.scenarios
+                  else ВІДПОВІДЬ_КАНДИДАТ)
+    о.applicability = (
+        "the sowing date is fully controllable next season; where the record "
+        "shows it fell after the sourced corridor, the size of the recovery "
+        "is a transferred published estimate, not a local trial"
+        if о.scenarios else
+        "sowing date and rate are fully controllable next season; neither "
+        "their suitability nor the size of any response is established here")
     о.risk = ("moving a date whose establishment came out clean risks the "
               "establishment it secured" if стан_сходів == СПРИЯТЛИВО
               else "an earlier date raises cold and moisture risk, a later "
@@ -875,6 +997,57 @@ def ротація(ц, дані):
         "same_crop_as_predecessor": сезон.get("same_crop_as_predecessor"),
         "origin_type": E.OriginType.OBSERVED_RECORD})
 
+    # ── ПЕРЕНЕСЕНА МОДЕЛЬ ВІДГУКУ · РОЗРИВ МОНОКУЛЬТУРИ ──────────────────
+    #
+    # Спрацьовує ЛИШЕ на виміряному повторі культури за собою. Скорочений
+    # інтервал повернення без повтору сюда не входить: опублікований
+    # контраст — «ротація проти монокультури», і множити кожен флаг
+    # ротації в окрему втрату заборонено.
+    #
+    # ЦЕ МАЙБУТНІЙ ВІДГУК, А НЕ ІСТОРИЧНА ВТРАТА. Присуд P1 про порушення
+    # лишається порушенням без кількісної історичної втрати; тут стоїть
+    # вартість ЗМІНИ послідовності.
+    відгук = ВД.ротація_відгук(
+        ц["crop"],
+        (о.quantities.get("consecutive_years_of_this_crop") or {}).get("value"),
+        (дані.еталон(ц) or {}).get("actual_t_ha"),
+        норма_n=сезон.get("N_кг_га"),
+        інтервал_повернення=(о.quantities.get("return_interval_years")
+                             or {}).get("value"))
+    # Факти послідовності потрібні, щоб узагалі спитати модель, тому
+    # величини збираються ще раз — уже з відгуком. Рахунок дешевий
+    # (арифметика на кількох сезонах), а визначення лишається одне.
+    о.quantities = КВ.ротація_кількісно(
+        ц["crop"], попередники, дані.сезони_поля(ц["field"]), ц["season"],
+        відгук=відгук)
+    if відгук.get("applicable"):
+        о.scenarios.append(КВ.сценарій(
+            "action.adjust_rotation",
+            відгук["baseline"], відгук["alternative"],
+            відгук["central_delta_y_t_ha"],
+            застосовність=("the sequence is the farm's own decision every "
+                           "season; the effect size is transferred"),
+            доказ=відгук["source"],
+            невизначеність={
+                "interval_t_ha": відгук["delta_y_t_ha"],
+                "response_fractions": відгук["response_fractions"],
+                "why_central_is_conservative": (
+                    "the published advantage shrinks with nitrogen rate and "
+                    "in high-yielding environments, and this field is "
+                    "fertilised: the central value is the lower bound of the "
+                    "pooled confidence interval, not the point estimate"),
+                "transferability_limits": відгук["source"][
+                    "transferability_limits"]},
+            ризик=("a longer interval constrains the cropping plan and the "
+                   "market mix; the gain is not guaranteed on this field"),
+            модель=відгук["model_id"],
+            рівень=КВ.РІВЕНЬ_ДІАГНОЗ,
+            horizon="the next season this crop returns to this field",
+            response_model_status=відгук["status"],
+            mechanism_support=відгук["mechanism_support"],
+            interaction=ВД.перетин(відгук["model_id"]),
+            valuation_eligible=True))
+
     стани = []
     for код, що in (("Т3", "unbroken run of the same crop"),
                     ("Т4", "distance back to the previous appearance")):
@@ -941,6 +1114,15 @@ def ротація(ц, дані):
                 "consecutive_years": (о.quantities.get(
                     "consecutive_years_of_this_crop") or {}).get("value"),
                 "rule_verdict": "NOT_ESTABLISHED"})
+        # Присуду правила немає, але ПОСЛІДОВНІСТЬ виміряна — отже
+        # перенесений відгук на розрив монокультури тут чинний. Інакше
+        # пораховане число не доїхало б до екрана лише тому, що P1
+        # промовчав про правило.
+        if о.scenarios:
+            о.response = ВІДПОВІДЬ_ПІДТРИМАНА
+            о.applicability = ("the rule verdict is not established, but the "
+                               "recorded sequence is: the response stands on "
+                               "the measured repeat, not on the verdict")
         return о
     if all(с == "NOT_TESTABLE_REQUIRED_INPUT_MISSING" for с in стани):
         о.state = НЕ_ОЦІНЕНО
@@ -961,11 +1143,12 @@ def ротація(ц, дані):
                           "placement and sequence are the same decision seen "
                           "from two directions; the effect is not doubled"))
     о.response = (ВІДПОВІДЬ_ЗБЕРЕГТИ if о.direction == СПРИЯТЛИВО
+                  else ВІДПОВІДЬ_ПІДТРИМАНА if о.scenarios
                   else ВІДПОВІДЬ_КАНДИДАТ if о.negative
                   else ВІДПОВІДЬ_НЕМАЄ)
-    о.applicability = ("the sequence is controllable; the size of the "
-                       "biological-pressure effect is not quantified in this "
-                       "product")
+    о.applicability = ("the sequence is controllable; where the crop follows "
+                       "itself the size of the break-crop response is a "
+                       "transferred published estimate, not a local trial")
     о.risk = ("lengthening the interval constrains the cropping plan and the "
               "market mix")
     о.origin = E.OriginType.OBSERVED_RECORD
