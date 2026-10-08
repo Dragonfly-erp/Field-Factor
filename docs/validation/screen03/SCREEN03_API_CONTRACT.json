@@ -163,5 +163,22 @@
   "masking_applies_only_to_tracked_validation_artifacts": true,
   "caching": "the nine-direction cohort is evaluated once per process per snapshot and held in memory; a repeated request for the same field is served from that cache",
   "frontend_must_not_recompute_methodology": true,
-  "money_present": false
+  "money_present": true,
+  "money_is_gross_shortfall_value_not_net_profit": true,
+  "season_payload_adds": [
+    "historical_valuation",
+    "quantitative_coverage"
+  ],
+  "direction_payload_adds": [
+    "quantities",
+    "conditional_scenarios"
+  ],
+  "field_payload_adds": [
+    "farm",
+    "quantitative_coverage",
+    "historical_valuation_summary",
+    "price_authority",
+    "quantities_contract",
+    "valuation_contract"
+  ]
 }

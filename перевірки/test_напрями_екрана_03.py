@@ -420,11 +420,20 @@ class ІсторичнаАтрибуція(unittest.TestCase):
         д = дані(p2=p2, p1={"П3": оцінка_p1("П3", "cause.water_stress",
                                             "STATE_PRESENT")})
         с = Е3.сезон_поля(ЦІЛЬ, д)
-        з_числом = [н for н in с["directions"] if н["effect_estimates"]]
-        self.assertEqual([н["direction_key"] for н in з_числом], ["water"])
+        # СУВОРА БРОНЬ має рівно одного власника.
         забронь = [н for н in с["directions"]
                    if н["strict_historical_attributions"]]
         self.assertEqual([н["direction_key"] for н in забронь], ["water"])
+        # Діагностичні числа дозволені іншим напрямам — але жодне з них НЕ
+        # є суворо атрибутованим і НЕ придатне до грошей.
+        for н in с["directions"]:
+            for е in н["effect_estimates"]:
+                if н["direction_key"] == "water":
+                    continue
+                self.assertFalse(е.get("is_strictly_attributed"), н["direction_key"])
+                self.assertFalse(е.get("is_money_eligible"), н["direction_key"])
+                self.assertEqual(е.get("result_status"), "DIAGNOSTIC_ONLY",
+                                 н["direction_key"])
         self.assertEqual(ОЦ.специфікація_оцінювачів()[
             "water_effect_single_owner"], "water")
         self.assertFalse(с["nine_effects_sum_to_the_shortfall"])
@@ -508,7 +517,9 @@ class ЧасовийДоказ(unittest.TestCase):
         о = ОЦ.вапнування(ЦІЛЬ, д).як_словник()
         причини = [р["reason"] for р in о["missing_model_reasons"]]
         self.assertIn("MEASUREMENT_LATER_THAN_THE_TARGET_SEASON", причини)
-        self.assertFalse(о["effect_estimates"])
+        self.assertFalse(о["strict_historical_attributions"])
+        for е in о["effect_estimates"]:
+            self.assertFalse(е["is_strictly_attributed"])
 
 
 # ── G · ПРОСТОРОВИЙ ДОКАЗ ─────────────────────────────────────────────────
@@ -713,10 +724,14 @@ class ШарЗахисту(unittest.TestCase):
             о = ОЦ.захист(ЦІЛЬ, дані(захист=шар(стан))).як_словник()
             self.assertEqual(о["component_assessments"]["protection_efficacy"],
                              "NOT_ESTABLISHED")
-            текст = str(о)
-            for слово in ("efficacy_percent", "control_percent", "95%"):
-                self.assertNotIn(слово, текст)
+            # Ефективність присутня як ЗАБЛОКОВАНА величина з причиною —
+            # не як вигадане число.
+            еф = о["quantities"]["efficacy_percent"]
+            self.assertIsNone(еф["value"])
+            self.assertEqual(еф["status"], "BLOCKED_WITH_REASON")
+            self.assertEqual(еф["obstruction"], "MISSING_PRIMARY_MEASUREMENT")
             self.assertFalse(о["effect_estimates"])
+            self.assertNotIn("control_percent", str(о))
 
     def test_сезон_без_обробок_каже_точну_причину(self):
         о = ОЦ.захист(ЦІЛЬ, дані(захист=шар(події=[]))).як_словник()
@@ -1190,15 +1205,54 @@ class ЖиттєвийЦиклДій(unittest.TestCase):
 
 class МежіПродукту(unittest.TestCase):
 
-    def test_жодного_грошового_числа_у_виході(self):
-        import re
-
+    def test_гроші_це_вартість_недобору_а_не_прибуток(self):
+        """Гроші в payload ЄСТЬ (директива Власника §5) — але рівно одні:
+        валова вартість фізичного недобору за ціною тієї ж культури."""
         д = дані()
         payload = Е3.поле(ПОЛЕ, д)
-        текст = str(payload)
-        self.assertFalse(payload["money_present"])
-        for слово in ("грн", "UAH", "EUR", "currency", "ціна"):
-            self.assertIsNone(re.search(r"\b%s\b" % слово, текст), слово)
+        self.assertTrue(payload["money_present"])
+        self.assertTrue(
+            payload["money_is_gross_shortfall_value_not_net_profit"])
+        к = payload["valuation_contract"]
+        self.assertFalse(к["gross_shortfall_is_lost_net_profit"])
+        self.assertFalse(к["outperformance_valued_as_negative_loss"])
+        self.assertFalse(к["fallback_crop_price_used"])
+        self.assertFalse(к["web_price_fetch_performed"])
+        self.assertFalse(к["zero_substituted_for_an_unknown_price"])
+        self.assertFalse(к["diagnostic_reference_becomes_canonical_money"])
+        # Чистий прибуток, ROI і бюджет згадуються ЛИШЕ як заперечення:
+        # жодне поле з такою назвою не несе числа.
+        def ключі(о, шлях=()):
+            if isinstance(о, dict):
+                for к, в in о.items():
+                    yield шлях + (str(к),), в
+                    for п in ключі(в, шлях + (str(к),)):
+                        yield п
+            elif isinstance(о, list):
+                for е in о:
+                    for п in ключі(е, шлях):
+                        yield п
+
+        for шлях, значення in ключі(payload):
+            імʼя = шлях[-1].lower()
+            if any(с in імʼя for с in ("net_profit", "roi", "payback",
+                                       "budget")):
+                # Прапорець-заперечення (bool) дозволений; ЧИСЛА — ні.
+                self.assertFalse(
+                    isinstance(значення, (int, float))
+                    and not isinstance(значення, bool), шлях)
+        г = payload["seasons"][0]["historical_valuation"]
+        self.assertIn("lost net profit", г["what_this_is_not"])
+
+    def test_без_ціни_гривні_не_зʼявляється(self):
+        д = дані()
+        payload = Е3.поле(ПОЛЕ, д)
+        for с in payload["seasons"]:
+            г = с["historical_valuation"]
+            if г["state"] != "VALUED":
+                self.assertIsNone(г["gross_shortfall_value_uah_per_ha"])
+                self.assertTrue(г.get("why"))
+            self.assertIn("physical_shortfall_t_ha", г)
 
     def test_друга_онтологія_причин_не_створена(self):
         с = специфікація()
@@ -1393,7 +1447,11 @@ class ЧасовийКласҒрунту(unittest.TestCase):
         for о in self.класи(2020, "2020-09-01"):
             self.assertEqual(о["component_assessments"][
                 "quantified_historical_effect"], "NOT_ESTABLISHED")
-            self.assertFalse(о["effect_estimates"])
+            # Діагностика може бути; СУВОРОЇ броні тут не буває ніколи.
+            self.assertFalse(о["strict_historical_attributions"])
+            for е in о["effect_estimates"]:
+                self.assertEqual(е["result_status"], "DIAGNOSTIC_ONLY")
+                self.assertFalse(е["is_money_eligible"])
 
     def test_класифікатор_не_дублюється_в_цьому_модулі(self):
         часовий = ОЦ.ґрунтовий_час(
@@ -1465,9 +1523,11 @@ class ЗастосовністьВапнування(unittest.TestCase):
         if з["liming_model_applicable"]:
             дії = [д2["action_id"] for д2 in о["possible_actions"]]
             self.assertIn("action.liming", дії)
-        # Норма вапна тут не рахується в жодному разі.
-        self.assertNotIn("норма_CaCO3_кг_га", str(о))
-        self.assertFalse(о["effect_estimates"])
+        # Норма вапна тут не рахується: вона приходить із чинної моделі.
+        self.assertFalse(о["quantities"]["rate_is_computed_here"])
+        self.assertEqual(о["quantities"]["rate_authority"],
+                         "app/core/liming.py")
+        self.assertFalse(о["strict_historical_attributions"])
 
 
 # ── ПРОГІН · ЖОДНОГО ТИХОГО ЗНИЖЕННЯ ЯКОСТІ ───────────────────────────────
