@@ -574,7 +574,13 @@ window.Фактор03 = (() => {
       .replaceAll('CEC','ЄКО')
       .replaceAll('P Bray','P за Bray')
       .replaceAll('no critical-phase water deficit detected','Дефіциту води у критичну фазу не виявлено')
-      .replaceAll('excess water penalty over the reference frontier peers','Зафіксовано водний тиск відносно референтних полів');
+      .replaceAll('excess water penalty over the reference frontier peers','Зафіксовано водний тиск відносно референтних полів')
+      .replaceAll('moa code:','Код механізму дії:')
+      .replaceAll('moa group:','Група механізму дії:')
+      .replaceAll('years in a row:','Років поспіль:')
+      .replaceAll('share of years:','Частка років:')
+      .replaceAll('state:','Стан:')
+      .replaceAll('a protection programme is documented for this season - the programme is recorded, but with no scouting record and no efficacy function nothing about its effect on THIS season is established','Програму захисту зафіксовано для сезону, але без скаутингу та моделі ефективності її вплив на цей сезон не встановлено');
     if (typeof value === 'number' || typeof value === 'boolean') return String(value);
     if (Array.isArray(value)) return value.map(apiText).filter(Boolean).join(' · ');
     const preferred=['what','why_it_matters','why','detail','reason','caveat','state','element','indicator','measured','threshold','threshold_authority','applied_this_season_kg_per_ha','outlook','conditions','consequence','what_is_missing','register_only_note','sample_date','protocol_date','soil_evidence_temporal_class','time_scope'];
@@ -588,6 +594,14 @@ window.Фактор03 = (() => {
     const text=apiText(value);
     return /[А-ЯІЇЄҐа-яіїєґ]/.test(text)?text:'';
   };
+  const clientEvidenceText = value => apiText(value)
+    .replaceAll('moa code:','Код механізму дії:')
+    .replaceAll('moa group:','Група механізму дії:')
+    .replaceAll('years in a row:','Років поспіль:')
+    .replaceAll('share of years:','Частка років:')
+    .replaceAll('state:','Стан:')
+    .replaceAll('a protection programme is documented for this season - the programme is recorded, but with no scouting record and no efficacy function nothing about its effect on THIS season is established','Програму захисту зафіксовано для сезону, але без скаутингу та моделі ефективності її вплив на цей сезон не встановлено')
+    .replaceAll('how much yield the protection programme saved or lost · no scouting record and no efficacy model','Наскільки програма захисту зберегла або втратила врожай, не встановлено: немає запису скаутингу й моделі ефективності');
   const isApiNumber = value => value !== null && value !== undefined && Number.isFinite(Number(value));
   const apiNumber = (value, digits=2, unit='т/га') => isApiNumber(value) ? `${num(value,digits)} ${unit}` : 'Не встановлено';
   const signedApiNumber = (value, digits=2, unit='т/га') => {
@@ -715,7 +729,7 @@ window.Фактор03 = (() => {
   }
   function evidenceMarkup(title, values, tone) {
     if(!Array.isArray(values)||!values.length)return '';
-    return `<section class="е03-api-evidence ${tone}"><h4>${esc(title)}</h4><ul>${values.map(item=>`<li>${esc(apiText(item)||'Без деталізації')}</li>`).join('')}</ul></section>`;
+    return `<section class="е03-api-evidence ${tone}"><h4>${esc(title)}</h4><ul>${values.map(item=>`<li>${esc(clientEvidenceText(item)||'Без деталізації')}</li>`).join('')}</ul></section>`;
   }
   const observationLabels = {
     sowing_date:'Дата сівби', sowing_date_source:'Походження дати сівби', sowing_date_is_recorded_fact:'Дата сівби документована', seeding_rate:'Норма висіву', seeding_rate_text:'Норма висіву',
