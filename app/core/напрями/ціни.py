@@ -30,16 +30,32 @@ import datetime
 import io
 import json
 import os
+import threading
+
+# Запис під замком: ThreadingHTTPServer обслуговує запити паралельно, і два
+# одночасні записи без замка губили б правку один одного.
+_ЗАМОК_ЗАПИСУ = threading.Lock()
 
 ВЕРСІЯ = "farm-crop-prices/1.0.0"
 СХЕМА = "fieldfactor.farm-crop-prices/v1.0"
 ФАЙЛ = "ціни.json"
 ВАЛЮТА = "UAH"
 
-# ── КЛАСИ ЗАПИСУ ──────────────────────────────────────────────────────────
-ФАКТ_ГОСПОДАРСТВА = "FARM_ACTUAL"
+# ── КЛАСИ ЗАПИСУ · ТРИ РІЗНІ РЕЧІ, НЕ ДВІ ────────────────────────────────
+#
+# УХВАЛЕНА ЦІНА — НЕ ДОВЕДЕНИЙ ПРОДАЖ. Перша редакція ставила знак рівності
+# між «ціна від Власника» й «господарство справді продало за цією ціною», і
+# це була змістова помилка: нотатка первинної таблиці описує ЗАКУПІВЕЛЬНІ
+# котирування з поправкою на логістику, а не оформлені реалізації.
+ОРІЄНТИР_ГОСПОДАРСТВА = "FARM_APPROVED_REFERENCE"
 РИНКОВИЙ_ОРІЄНТИР = "MARKET_REFERENCE"
-КЛАСИ = (ФАКТ_ГОСПОДАРСТВА, РИНКОВИЙ_ОРІЄНТИР)
+ДОВЕДЕНИЙ_ПРОДАЖ = "DOCUMENTED_REALISED_SALE"
+КЛАСИ = (ОРІЄНТИР_ГОСПОДАРСТВА, РИНКОВИЙ_ОРІЄНТИР, ДОВЕДЕНИЙ_ПРОДАЖ)
+# Сумісність зі старим ім'ям: читається, але більше не означає «продаж».
+ФАКТ_ГОСПОДАРСТВА = ОРІЄНТИР_ГОСПОДАРСТВА
+СТАРІ_КЛАСИ = {"FARM_ACTUAL": ОРІЄНТИР_ГОСПОДАРСТВА}
+# Доведеним продажем запис стає ЛИШЕ з підтвердними даними.
+ПІДТВЕРДНІ_ПОЛЯ = ("sale_document", "sale_volume_t", "sale_counterparty")
 
 # ── ПДВ · СТАВКА НА КУЛЬТУРУ, А НЕ ОДНА НА ВСЕ ───────────────────────────
 # Пільгова ставка 14 % діє для перелічених кодів УКТ ЗЕД; решта зерна й
@@ -187,8 +203,10 @@ def робоча_без_пдв(ціна, трактування, культур�
 
 def запис(культура, ціна_грн_т, дата, джерело, базис, клас,
           трактування_пдв=ПДВ_НЕ_НАЗВАНО, url=None, нотатка=None,
-          якість=None, farm=None, знімок=None):
+          якість=None, farm=None, знімок=None, підтвердні=None):
     """Один рядок ціни з повним провенансом. Нічого не домислює."""
+    клас = СТАРІ_КЛАСИ.get(клас, клас)
+    підтвердні = dict(підтвердні or {})
     робоча = робоча_без_пдв(ціна_грн_т, трактування_пдв, культура)
     return {
         "farm": farm,
@@ -209,12 +227,69 @@ def запис(культура, ціна_грн_т, дата, джерело, �
         "price_class": клас,
         "quality_terms": якість,
         "note": нотатка,
-        "is_an_actual_farm_sale": клас == ФАКТ_ГОСПОДАРСТВА,
+        # Продажем це є ЛИШЕ тоді, коли клас каже «доведений продаж» і
+        # підтвердні дані справді лежать у записі.
+        "is_an_actual_farm_sale": (клас == ДОВЕДЕНИЙ_ПРОДАЖ
+                                   and all(підтвердні.get(п)
+                                           for п in ПІДТВЕРДНІ_ПОЛЯ)),
+        "is_a_farm_approved_reference": клас == ОРІЄНТИР_ГОСПОДАРСТВА,
+        "is_a_market_quotation": клас == РИНКОВИЙ_ОРІЄНТИР,
+        "sale_evidence": (підтвердні or None),
+        "sale_evidence_required": list(ПІДТВЕРДНІ_ПОЛЯ),
         "recorded_at": _сьогодні(),
     }
 
 
 # ── НОСІЙ ─────────────────────────────────────────────────────────────────
+
+def перевірити(культура, ціна_грн_т, дата, джерело, базис, клас,
+               трактування_пдв):
+    """Чи цей рядок узагалі можна зберігати. Перелік зауваг, не виняток.
+
+    ПЕРЕД ЗАПИСОМ, А НЕ ПІСЛЯ. Нечисло, нуль, нескінченність і крива дата
+    мусять бути відхилені до того, як щось ляже на диск: інакше носій несе
+    сміття, а падає вже розрахунок.
+    """
+    зауваги = []
+    культура = (культура or "").strip()
+    if not культура:
+        зауваги.append({"field": "crop", "why": "crop is empty"})
+    число = None
+    try:
+        число = float(ціна_грн_т)
+    except (TypeError, ValueError):
+        зауваги.append({"field": "price_uah_t",
+                        "why": "price is not a number: %r" % (ціна_грн_т,)})
+    if число is not None:
+        if число != число or число in (float("inf"), float("-inf")):
+            зауваги.append({"field": "price_uah_t",
+                            "why": "price is not finite"})
+        elif число <= 0:
+            зауваги.append({"field": "price_uah_t",
+                            "why": "price must be positive, got %s" % число})
+    текст_дати = str(дата or "").strip()
+    try:
+        datetime.date.fromisoformat(текст_дати)
+    except ValueError:
+        зауваги.append({"field": "quote_date",
+                        "why": "quote_date must be a real calendar date in "
+                               "ISO form, got %r" % текст_дати})
+    if not (джерело or "").strip():
+        зауваги.append({"field": "source", "why": "source is empty"})
+    if not (базис or "").strip():
+        зауваги.append({"field": "delivery_basis",
+                        "why": "delivery basis is empty"})
+    якщо_клас = СТАРІ_КЛАСИ.get(клас, клас)
+    if якщо_клас not in КЛАСИ:
+        зауваги.append({"field": "price_class",
+                        "why": "unknown price class %r" % (клас,),
+                        "allowed": list(КЛАСИ)})
+    if трактування_пдв not in ТРАКТУВАННЯ:
+        зауваги.append({"field": "source_vat_treatment",
+                        "why": "unknown VAT treatment %r" % (трактування_пдв,),
+                        "allowed": list(ТРАКТУВАННЯ)})
+    return зауваги
+
 
 def порожній(farm):
     return {"schema": СХЕМА, "version": ВЕРСІЯ, "farm": farm,
@@ -268,27 +343,85 @@ def прочитати(корінь, farm):
                      "records": len(таблиця.get("records") or ())}
 
 
+def _відпечаток_рядків(таблиця):
+    """Ціна кожного рядка за його ключем · для порівняння ДО і ПІСЛЯ."""
+    вихід = {}
+    for р in таблиця.get("records") or ():
+        ключ = "%s|%s|%s|%s" % (р.get("crop"), р.get("price_class"),
+                                р.get("quote_date"), р.get("source"))
+        вихід[ключ] = {"price_uah_t": р.get("price_uah_t"),
+                       "working_price_ex_vat_uah_t": р.get(
+                           "working_price_ex_vat_uah_t"),
+                       "price_class": р.get("price_class")}
+    return вихід
+
+
+def _зміни_значень(до, після):
+    """Що саме змінилось у ЦІНАХ: додано, прибрано, переоцінено."""
+    зміни = []
+    for ключ, нове in після.items():
+        старе_ = до.get(ключ)
+        if старе_ is None:
+            зміни.append({"change": "ADDED", "key": ключ,
+                          "new": нове})
+        elif (старе_["price_uah_t"] != нове["price_uah_t"]
+              or старе_["price_class"] != нове["price_class"]):
+            зміни.append({"change": "REPRICED", "key": ключ,
+                          "old": старе_, "new": нове})
+    for ключ, старе_ in до.items():
+        if ключ not in після:
+            зміни.append({"change": "REMOVED", "key": ключ, "old": старе_})
+    return зміни
+
+
 def записати(корінь, farm, таблиця, причина, автор="backend"):
-    """Запис із РЕВІЗІЄЮ. Попередній стан не зникає, а стає історією."""
+    """Запис із РЕВІЗІЄЮ · історія несе СТАРІ Й НОВІ ЗНАЧЕННЯ, не лічильник.
+
+    ДОВГОВІЧНІСТЬ. Файл пишеться в сусідній тимчасовий і перейменовується
+    на місце: обрив на півслові не лишає порізаного носія. Запис іде під
+    замком процесу, тому два одночасні запити сервера не гублять правку
+    один одного.
+    """
     ш = шлях(корінь, farm)
-    os.makedirs(os.path.dirname(ш), exist_ok=True)
-    таблиця = copy.deepcopy(таблиця)
-    таблиця.setdefault("schema", СХЕМА)
-    таблиця.setdefault("version", ВЕРСІЯ)
-    таблиця["farm"] = farm
-    ревізії = list(таблиця.get("revisions") or ())
-    ревізії.append({
-        "revision": len(ревізії) + 1,
-        "at": datetime.datetime.now().isoformat(timespec="seconds"),
-        "by": автор,
-        "reason": причина,
-        "records": len(таблиця.get("records") or ()),
-        "active_reference": copy.deepcopy(таблиця.get("active_reference") or {}),
-    })
-    таблиця["revisions"] = ревізії
-    with io.open(ш, "w", encoding="utf-8") as ф:
-        ф.write(json.dumps(таблиця, ensure_ascii=False, indent=2) + "\n")
-    return таблиця, {"path": ш, "revision": ревізії[-1]["revision"]}
+    with _ЗАМОК_ЗАПИСУ:
+        попередня, _ = прочитати(корінь, farm)
+        до = _відпечаток_рядків(попередня)
+        таблиця = copy.deepcopy(таблиця)
+        таблиця.setdefault("schema", СХЕМА)
+        таблиця.setdefault("version", ВЕРСІЯ)
+        таблиця["farm"] = farm
+        після = _відпечаток_рядків(таблиця)
+        ревізії = list(таблиця.get("revisions") or попередня.get("revisions")
+                       or ())
+        зміни = _зміни_значень(до, після)
+        ревізії.append({
+            "revision": len(ревізії) + 1,
+            "at": datetime.datetime.now().isoformat(timespec="seconds"),
+            "by": автор,
+            "reason": причина,
+            "records": len(таблиця.get("records") or ()),
+            "active_reference": copy.deepcopy(
+                таблиця.get("active_reference") or {}),
+            # ЗНАЧЕННЯ, а не тільки їхня кількість.
+            "price_changes": зміни,
+            "price_changes_count": len(зміни),
+        })
+        таблиця["revisions"] = ревізії
+        _атомарно(ш, таблиця)
+    return таблиця, {"path": ш, "revision": ревізії[-1]["revision"],
+                     "price_changes": зміни}
+
+
+def _атомарно(ш, дані):
+    """Пише через тимчасовий файл і атомарне перейменування."""
+    os.makedirs(os.path.dirname(ш) or ".", exist_ok=True)
+    тимчасовий = ш + ".tmp"
+    with io.open(тимчасовий, "w", encoding="utf-8") as ф:
+        ф.write(json.dumps(дані, ensure_ascii=False, indent=2) + "\n")
+        ф.flush()
+        os.fsync(ф.fileno())
+    os.replace(тимчасовий, ш)
+    return ш
 
 
 def додати(таблиця, новий):
@@ -350,6 +483,9 @@ def специфікація():
         "ownership": "established by location: the file lies in the farm "
                      "directory",
         "record_classes": list(КЛАСИ),
+        "legacy_class_names": dict(СТАРІ_КЛАСИ),
+        "farm_approved_reference_is_a_realised_sale": False,
+        "realised_sale_requires_evidence": list(ПІДТВЕРДНІ_ПОЛЯ),
         "market_reference_is_an_actual_farm_sale": False,
         "working_presentation": "ex VAT (Owner decision 2026-10-08)",
         "vat_treatment_states": list(ТРАКТУВАННЯ),
@@ -366,8 +502,13 @@ def специфікація():
             "source_vat_treatment", "working_price_ex_vat_uah_t",
             "ex_vat_basis", "ex_vat_assumption", "vat_rate", "price_class",
             "is_an_actual_farm_sale", "recorded_at"],
-        "history": "every write appends a revision; nothing is overwritten "
-                   "without a trace",
+        "history": "every write appends a revision carrying the OLD and NEW "
+                   "price of every changed row, with reason, author and time",
+        "durability": "atomic write through a temporary file plus rename, "
+                      "under a process lock",
+        "validation_before_persistence": True,
+        "http_write_method": "POST /api/ціни-господарства (the server "
+                             "implements POST; there is no native PUT route)",
         "active_reference": "one record per crop serves Screen 03 and later "
                             "planning",
     }
