@@ -817,14 +817,14 @@
       "Соняшник": "ACTIVE",
       "Соя": "ACTIVE"
     },
-    "revisions": 8,
+    "revisions": 10,
     "working_presentation": "ex VAT (Owner decision 2026-10-08)",
     "competing_authority_used": false,
     "old_price_book_used": false,
-    "fingerprint": "d81130096eb6a6ca"
+    "fingerprint": "cfaa51b89a9bb58e"
   },
   "run_schema": "fieldfactor.screen03-nine-directions-run/v1.0",
-  "git_sha": "eac72c1335a67642b95c1ec0cb4b978d96cf4ef2",
+  "git_sha": "1bdda7dcb15a88e84963faf994dcb16fbc1f5a6e",
   "data_snapshot_id": "еталон-ca74ed810e317cf64a0f",
   "p1_targets": 569,
   "p2_targets": 120,

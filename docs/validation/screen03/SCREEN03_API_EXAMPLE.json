@@ -912,8 +912,16 @@
                 "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
                 "extraction_compatibility": {
                   "declared_extraction": "Bray-1",
-                  "method_compatibility": "чинний",
+                  "method_recorded": true,
+                  "calibration_extraction": "Bray-1",
+                  "calibration_source": "Tri-State Fertilizer Recommendations · Ohioline AGF-518",
+                  "calibration_compatible": true,
                   "method_compatible": true,
+                  "method_compatibility": "чинний",
+                  "harmonisation_rule": null,
+                  "conversion_factor_invented": false,
+                  "measurement_preserved": true,
+                  "declared_by": null,
                   "why": "the authority declares the extraction the curve is calibrated on",
                   "authority_vocabulary": "app/core/lab.py"
                 },
@@ -942,8 +950,16 @@
                 "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
                 "extraction_compatibility": {
                   "declared_extraction": "NH₄Ac",
-                  "method_compatibility": "чинний",
+                  "method_recorded": true,
+                  "calibration_extraction": "NH₄Ac",
+                  "calibration_source": "відгук_на_рівень.json · _витяжка",
+                  "calibration_compatible": true,
                   "method_compatible": true,
+                  "method_compatibility": "чинний",
+                  "harmonisation_rule": null,
+                  "conversion_factor_invented": false,
+                  "measurement_preserved": true,
+                  "declared_by": null,
                   "why": "the authority declares the extraction the curve is calibrated on",
                   "authority_vocabulary": "app/core/lab.py"
                 },
@@ -972,8 +988,16 @@
                 "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
                 "extraction_compatibility": {
                   "declared_extraction": "NH₄Ac",
-                  "method_compatibility": "чинний",
+                  "method_recorded": true,
+                  "calibration_extraction": "NH₄Ac",
+                  "calibration_source": "відгук_на_рівень.json · _витяжка",
+                  "calibration_compatible": true,
                   "method_compatible": true,
+                  "method_compatibility": "чинний",
+                  "harmonisation_rule": null,
+                  "conversion_factor_invented": false,
+                  "measurement_preserved": true,
+                  "declared_by": null,
                   "why": "the authority declares the extraction the curve is calibrated on",
                   "authority_vocabulary": "app/core/lab.py"
                 },
@@ -1002,8 +1026,16 @@
                 "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
                 "extraction_compatibility": {
                   "declared_extraction": "невідома — лабораторія методу не вказала",
-                  "method_compatibility": "під питанням",
+                  "method_recorded": false,
+                  "calibration_extraction": "Mehlich-3 S",
+                  "calibration_source": "Penn State Extension · критичний рівень Mehlich-3 S близько 15 ppm; NDSU про межі сульфатного тесту",
+                  "calibration_compatible": false,
                   "method_compatible": false,
+                  "method_compatibility": "під питанням",
+                  "harmonisation_rule": null,
+                  "conversion_factor_invented": false,
+                  "measurement_preserved": true,
+                  "declared_by": null,
                   "why": "the laboratory did not state the extraction method, so the measured level cannot be matched to the calibration scale of the response curve",
                   "authority_vocabulary": "app/core/lab.py"
                 },
@@ -1238,8 +1270,16 @@
                   "additive_with_other_scenarios": false,
                   "extraction_compatibility": {
                     "declared_extraction": "невідома — лабораторія методу не вказала",
-                    "method_compatibility": "під питанням",
+                    "method_recorded": false,
+                    "calibration_extraction": "Mehlich-3 S",
+                    "calibration_source": "Penn State Extension · критичний рівень Mehlich-3 S близько 15 ppm; NDSU про межі сульфатного тесту",
+                    "calibration_compatible": false,
                     "method_compatible": false,
+                    "method_compatibility": "під питанням",
+                    "harmonisation_rule": null,
+                    "conversion_factor_invented": false,
+                    "measurement_preserved": true,
+                    "declared_by": null,
                     "why": "the laboratory did not state the extraction method, so the measured level cannot be matched to the calibration scale of the response curve",
                     "authority_vocabulary": "app/core/lab.py"
                   },
@@ -1315,8 +1355,16 @@
                 "additive_with_other_scenarios": false,
                 "extraction_compatibility": {
                   "declared_extraction": "невідома — лабораторія методу не вказала",
-                  "method_compatibility": "під питанням",
+                  "method_recorded": false,
+                  "calibration_extraction": "Mehlich-3 S",
+                  "calibration_source": "Penn State Extension · критичний рівень Mehlich-3 S близько 15 ppm; NDSU про межі сульфатного тесту",
+                  "calibration_compatible": false,
                   "method_compatible": false,
+                  "method_compatibility": "під питанням",
+                  "harmonisation_rule": null,
+                  "conversion_factor_invented": false,
+                  "measurement_preserved": true,
+                  "declared_by": null,
                   "why": "the laboratory did not state the extraction method, so the measured level cannot be matched to the calibration scale of the response curve",
                   "authority_vocabulary": "app/core/lab.py"
                 },
@@ -2522,8 +2570,16 @@
               "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
               "extraction_compatibility": {
                 "declared_extraction": "обмінна кислотність — з протоколу лабораторії; pH — водна витяжка 1:1",
-                "method_compatibility": "чинний",
+                "method_recorded": true,
+                "calibration_extraction": null,
+                "calibration_source": null,
+                "calibration_compatible": true,
                 "method_compatible": true,
+                "method_compatibility": "чинний",
+                "harmonisation_rule": null,
+                "conversion_factor_invented": false,
+                "measurement_preserved": true,
+                "declared_by": null,
                 "why": "the authority declares the extraction the curve is calibrated on",
                 "authority_vocabulary": "app/core/lab.py"
               },
@@ -3618,11 +3674,11 @@
       "Соняшник": "ACTIVE",
       "Соя": "ACTIVE"
     },
-    "revisions": 8,
+    "revisions": 10,
     "working_presentation": "ex VAT (Owner decision 2026-10-08)",
     "competing_authority_used": false,
     "old_price_book_used": false,
-    "fingerprint": "d81130096eb6a6ca"
+    "fingerprint": "cfaa51b89a9bb58e"
   },
   "quantities_contract": {
     "version": "screen03-quantities/1.0.0",
@@ -3670,10 +3726,37 @@
     "extraction_compatibility_gates_the_response_not_the_measurement": true,
     "method_compatibility_states": [
       "чинний",
+      "записаний, але не зведений із калібруванням",
       "під питанням",
       "непридатний метод",
       "немає"
     ],
+    "method_recorded_implies_calibration_compatible": false,
+    "calibration_by_indicator": {
+      "P": {
+        "calibration_extraction": "Bray-1",
+        "calibration_source": "Tri-State Fertilizer Recommendations · Ohioline AGF-518",
+        "harmonisations": [
+          "olsen→bray"
+        ]
+      },
+      "K": {
+        "calibration_extraction": "NH₄Ac",
+        "calibration_source": "відгук_на_рівень.json · _витяжка",
+        "harmonisations": []
+      },
+      "Mg": {
+        "calibration_extraction": "NH₄Ac",
+        "calibration_source": "відгук_на_рівень.json · _витяжка",
+        "harmonisations": []
+      },
+      "S": {
+        "calibration_extraction": "Mehlich-3 S",
+        "calibration_source": "Penn State Extension · критичний рівень Mehlich-3 S близько 15 ppm; NDSU про межі сульфатного тесту",
+        "harmonisations": []
+      }
+    },
+    "conversion_factor_invented": false,
     "method_authority_vocabulary": "app/core/lab.py",
     "second_sulfur_rule_created": false,
     "second_response_authority_created": false,
