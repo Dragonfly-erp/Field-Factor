@@ -1,0 +1,3829 @@
+{
+  "schema": "fieldfactor.screen03-field/v1.0",
+  "version": "screen03-nine-directions/1.1.0",
+  "canonical_field_id": "поле бази №58",
+  "field_identity": {
+    "canonical_field_id": "поле бази №58",
+    "masked": true,
+    "area_ha": 62.1,
+    "block": "масив (прибрано з tracked-артефакту)",
+    "unit": "підрозділ (прибрано з tracked-артефакту)",
+    "has_contour": true,
+    "has_soil_analysis": true,
+    "has_operations": true,
+    "weather_point": "AIK_WX-03",
+    "distance_to_weather_point_km": 4.91,
+    "masking_scope": "tracked validation artifact only: the live API returns the real canonical field identity"
+  },
+  "evidence_coverage": {
+    "yield_history_seasons": 6,
+    "seasons_with_an_operation_record": 6,
+    "soil_laboratory": true,
+    "soil_protocol_date": "2026-08-12",
+    "soil_protocol_is_later_than_every_season": true,
+    "measured_soil_zones": 3,
+    "zonal_rows_read": 3,
+    "terrain_derivatives": "оцінено · DEM 30 м (Copernicus GLO-30)",
+    "field_contour": true,
+    "field_area_ha": 62.1,
+    "weather_point": "AIK_WX-03",
+    "deep_profile_cohort": true,
+    "field_traffic_layer": false,
+    "measured_zonal_yield": false,
+    "protection_source_available_for_the_farm": true,
+    "protection_sources": [
+      "protection_events.json",
+      "ai_load.json",
+      "resistance.json",
+      "resistance_field.json"
+    ],
+    "protection_records_for_this_field": true,
+    "protection_applications_recorded": 53,
+    "seasons_with_a_protection_application": 6,
+    "seasons_without_a_protection_application": 0,
+    "field_resistance_verdict_available": true,
+    "scouting_records": false,
+    "measured_protection_efficacy": false,
+    "recorded_application_proves_pressure_was_controlled": false,
+    "protection_layer": true
+  },
+  "crop_seasons": [
+    {
+      "crop": "Горох",
+      "season": 2026
+    },
+    {
+      "crop": "Кукурудза на зерно",
+      "season": 2025
+    },
+    {
+      "crop": "Пшениця озима",
+      "season": 2021
+    },
+    {
+      "crop": "Пшениця озима",
+      "season": 2023
+    },
+    {
+      "crop": "Ріпак озимий",
+      "season": 2022
+    },
+    {
+      "crop": "Ріпак озимий",
+      "season": 2024
+    }
+  ],
+  "crop_seasons_count": 6,
+  "signed_yield_states": {
+    "BELOW_REFERENCE": 6
+  },
+  "signed_deviation_summary": {
+    "n": 6,
+    "seasons_below_reference": 6,
+    "seasons_above_reference": 0,
+    "seasons_at_reference": 0,
+    "mean_signed_deviation_t_ha": -1.15,
+    "median_signed_deviation_t_ha": -1.315,
+    "min_signed_deviation_t_ha": -1.71,
+    "max_signed_deviation_t_ha": -0.34,
+    "sum_over_field_seasons_t_ha": -6.9,
+    "sum_is_not_a_single_season_quantity": true
+  },
+  "seasons": [
+    {
+      "canonical_field_id": "поле бази №58",
+      "crop": "Горох",
+      "season": 2026,
+      "signed_yield": {
+        "state": "BELOW_REFERENCE",
+        "actual_yield_t_ha": 4.82,
+        "reference_t_ha": 5.16,
+        "signed_deviation_t_ha": -0.34,
+        "shortfall_t_ha": 0.34,
+        "outperformance_t_ha": 0.0,
+        "stored_physical_shortfall_t_ha": 0.34,
+        "agrees_with_stored_shortfall": true,
+        "positive_deviation_is_a_negative_money_loss": false,
+        "reference_status": "REFERENCE_DIAGNOSTIC_ONLY",
+        "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+        "reference_confidence": "VERY_LOW",
+        "reference_method_version": "local-peer-frontier/1.4.0-r6 · similarity/continuous/1.1.0-r4 · farm-crop-profile/1.3.0-r3",
+        "reference_profile_id": "FARM_ZH_01::Горох::bc4e8a29a3aae580",
+        "reference_money_eligible": false,
+        "shortfall_money_ready": false,
+        "local_empirical_evidence_state": "DIAGNOSTIC_SAME_SEASON_EMPIRICAL",
+        "comparability_class": "WEAK_CONTEXT_ONLY",
+        "qualifying_peer_fields": 3
+      },
+      "historical_attribution": {
+        "state": "AVAILABLE",
+        "physical_shortfall_t_ha": 0.34,
+        "strict_attributed_t_ha": 0.0,
+        "strict_unattributed_t_ha": 0.34,
+        "raw_modelled_pressure_total_t_ha": 0.156533,
+        "diagnostic_contribution_to_yield_gap_t_ha": 0.156533,
+        "identity_check": {
+          "rule": "attributed_total + unattributed == physical_shortfall",
+          "attributed_total_t_ha": 0.0,
+          "unattributed_t_ha": 0.34,
+          "physical_shortfall_t_ha": 0.34,
+          "absolute_difference": 0.0,
+          "tolerance": 1e-06,
+          "holds": true,
+          "attributed_non_negative": true,
+          "unattributed_non_negative": true,
+          "attributed_within_envelope": true
+        },
+        "reference_gate": {
+          "reference_status": "REFERENCE_DIAGNOSTIC_ONLY",
+          "reference_money_eligible": false,
+          "shortfall_money_ready": false,
+          "local_empirical_evidence_state": "DIAGNOSTIC_SAME_SEASON_EMPIRICAL",
+          "permits_physical_booking": false,
+          "gate_source": "merged Screen 03 reference artifact",
+          "gate_weakened_by_p2": false
+        },
+        "attribution_method_version": "cause-attribution/p2/3.0.0",
+        "strict_plus_unattributed_equals_shortfall": true,
+        "diagnostic_reduces_strict_unattributed": false
+      },
+      "historical_valuation": {
+        "currency": "UAH",
+        "valuation_method": "physical_shortfall_times_same_crop_reference_price",
+        "what_this_is": "gross value of the physical yield shortfall at the same-crop reference price",
+        "what_this_is_not": [
+          "lost net profit",
+          "cost of an action",
+          "expected future gain",
+          "ROI",
+          "payback"
+        ],
+        "price_gate": {
+          "state": "VALUED",
+          "eligible": true,
+          "crop": "Горох",
+          "missing_fields": [],
+          "price_uah_t": "10000.0",
+          "as_of_date": "2026-09-20",
+          "source": "ціни господарства (передано Власником) · закупівельні ціни господарства; поправка на логістику від портових котирувань середини вересня 2026",
+          "vat_status": "ex VAT (working presentation)",
+          "delivery_basis": "EXW господарство",
+          "price_class": "FARM_APPROVED_REFERENCE",
+          "snapshot_version": "farm-import/2026-10-08",
+          "farm": "господарство",
+          "farm_ownership": "ESTABLISHED",
+          "source_kind": "farm_price_authority",
+          "no_fallback_crop_used": true,
+          "no_web_fetch_performed": true
+        },
+        "reference_money_eligible": false,
+        "shortfall_money_ready": false,
+        "eligible_physical_shortfall_t_ha": null,
+        "physical_shortfall_t_ha": 0.34,
+        "physical_outperformance_t_ha": 0.0,
+        "outperformance_valued_as_negative_loss": false,
+        "gross_shortfall_value_uah_per_ha": null,
+        "state": "REFERENCE_NOT_MONEY_ELIGIBLE",
+        "why": "the reference of this field-season is diagnostic only or its shortfall is not money-ready: a diagnostic reference does not become canonical historical money"
+      },
+      "quantitative_coverage": {
+        "quantities_examined": 66,
+        "numeric_values_computed": 48,
+        "legitimate_zeros": 7,
+        "recorded_text_or_date_facts": 1,
+        "transferred_model_values": 6,
+        "quantities_blocked": 12,
+        "by_status": {
+          "BLOCKED_WITH_REASON": 12,
+          "COMPUTED": 34,
+          "COMPUTED_ZERO": 7,
+          "DIAGNOSTIC_ONLY": 2,
+          "MODELLED_TRANSFERRED": 6,
+          "NOT_APPLICABLE": 5
+        },
+        "by_evidence_level": {
+          "A_ESTABLISHED_FIELD_FACT": 39,
+          "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO": 26,
+          "C_STRICT_HISTORICAL_ATTRIBUTION": 1
+        },
+        "obstructions": {
+          "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN": 1,
+          "MISSING_ACTION_RESPONSE_MODEL": 4,
+          "MISSING_PRIMARY_MEASUREMENT": 2,
+          "MISSING_SOURCE_COMPATIBLE_METHOD": 4,
+          "OVERLAP_OR_DOUBLE_COUNTING_RISK": 1
+        },
+        "conditional_scenarios": 1,
+        "conditional_scenarios_valued": 0,
+        "strict_attributions": 0,
+        "diagnostic_effects": 1,
+        "populated_entries_are_not_quantified_causal_effects": true,
+        "recorded_facts_are_not_counted_as_numeric_coverage": true
+      },
+      "directions": [
+        {
+          "direction_key": "hybrid",
+          "direction_label": "Культура і гібрид",
+          "canonical_field_id": "поле бази №58",
+          "crop": "Горох",
+          "season": 2026,
+          "assessment_scope": "FIELD_CROP_SEASON",
+          "evaluation_state": "EVALUATED",
+          "assessment_direction": "UNKNOWN",
+          "assessment_direction_is_a_causal_claim": false,
+          "observations": [
+            {
+              "what": "crop placed on this field-season",
+              "crop": "Горох",
+              "season": 2026,
+              "hybrid_recorded": "Хамелеон",
+              "seasons_of_this_crop_on_this_field": 1,
+              "seasons_of_other_crops_on_this_field": 5,
+              "soil_texture_class": "SANDY LOAM",
+              "origin_type": "OBSERVED_RECORD"
+            }
+          ],
+          "positive_evidence": [
+            {
+              "what": "the hybrid or variety actually sown is documented",
+              "hybrid": "Хамелеон",
+              "why_it_matters": "a named hybrid makes maturity and placement reviewable instead of assumed"
+            }
+          ],
+          "negative_evidence": [],
+          "neutral_evidence": [],
+          "unknown_evidence": [
+            {
+              "what": "whether this crop suits this field better or worse than the alternatives",
+              "why": "fewer than two completed seasons of this crop on this field"
+            }
+          ],
+          "applicable_mechanisms": [
+            "signal.crop_field_mismatch"
+          ],
+          "canonical_claim_references": [],
+          "component_assessments": {
+            "hybrid_recorded": "RECORDED",
+            "observed_performance_contrast": "NOT_ESTABLISHED",
+            "crop_placement_suitability": "NOT_ESTABLISHED",
+            "hybrid_suitability": "NOT_ESTABLISHED",
+            "why_not_established": "no replicated or weather-controlled comparison, and no cultivar characteristics catalogue"
+          },
+          "quantities": {
+            "hybrid_recorded": "Хамелеон",
+            "seasons_of_this_crop_with_yield": {
+              "value": 1,
+              "unit": "seasons",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "this_season_yield_c_ha": {
+              "value": 48.2,
+              "unit": "c/ha",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "median_of_other_seasons_c_ha": {
+              "value": null,
+              "unit": "c/ha",
+              "status": "NOT_APPLICABLE",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "spread_of_other_seasons_c_ha": {
+              "value": null,
+              "unit": "c/ha",
+              "status": "NOT_APPLICABLE",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "relative_to_own_median": {
+              "value": null,
+              "unit": "ratio",
+              "status": "NOT_APPLICABLE",
+              "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+              "method": "own-field across-season contrast",
+              "source": null,
+              "uncertainty": "confounded by weather and by every other management decision of those seasons",
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "contrast_is_a_causal_identification": false,
+            "hybrid_response_delta_y": {
+              "value": null,
+              "unit": "t/ha",
+              "status": "BLOCKED_WITH_REASON",
+              "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": "MISSING_SOURCE_COMPATIBLE_METHOD",
+              "why": "no catalogue of maturity group, drought or disease tolerance for the recorded hybrids, and no trial comparing them on this field",
+              "null_is_not_zero": true
+            }
+          },
+          "conditional_scenarios": [],
+          "effect_estimates": [],
+          "numeric_effect_state": "NOT_COMPUTED_VALUE_ABSENT",
+          "has_a_computed_numeric_effect": false,
+          "strict_historical_attributions": [],
+          "missing_inputs": [
+            "hybrid_agronomic_characteristics_catalogue"
+          ],
+          "missing_model_reasons": [
+            {
+              "reason": "NO_SOURCE_BACKED_RESPONSE_MODEL",
+              "what_is_missing": "no catalogue of maturity group, drought or disease tolerance for the recorded hybrids",
+              "consequence": "no hybrid suitability score is produced"
+            }
+          ],
+          "possible_actions": [
+            {
+              "action_id": "action.place_crop",
+              "role": "ADAPT",
+              "why": "crop placement is reviewable from the recorded sequence and the field's own history",
+              "conditions": null,
+              "is_a_confirmed_recommendation": false,
+              "lifecycle_state": "ACTIVE",
+              "is_runtime_connected": true,
+              "is_an_executable_recommendation": false,
+              "register_only_note": null
+            },
+            {
+              "action_id": "action.select_hybrid",
+              "role": "CANDIDATE",
+              "why": "a hybrid choice exists every season, but no cultivar catalogue supports ranking them here",
+              "conditions": "requires hybrid characteristics",
+              "is_a_confirmed_recommendation": false,
+              "lifecycle_state": "ACTIVE",
+              "is_runtime_connected": true,
+              "is_an_executable_recommendation": false,
+              "register_only_note": null
+            }
+          ],
+          "conditional_response": "CANDIDATE_ACTION_WITHOUT_QUANTIFIED_RESPONSE",
+          "response_applicability": "placement can be changed next season; neither the placement nor the hybrid decision is evaluated here, because no cultivar catalogue and no controlled comparison exist",
+          "production_risk": "a different crop carries its own rotation and market constraints",
+          "evidence_origin": "OBSERVED_RECORD",
+          "evidence_strength": "UNASSESSED",
+          "transferability": null,
+          "temporal_validity": "CURRENT_BY_RULE",
+          "source_version": null,
+          "method_version": "crop-placement-view/1.0.0",
+          "notes": [],
+          "numeric_effect_invented_for_a_qualitative_state": false,
+          "favorable_practice_counted_as_loss": false,
+          "money_present": false
+        },
+        {
+          "direction_key": "sowing",
+          "direction_label": "Сівба",
+          "canonical_field_id": "поле бази №58",
+          "crop": "Горох",
+          "season": 2026,
+          "assessment_scope": "FIELD_CROP_SEASON",
+          "evaluation_state": "EVALUATED_WITH_PARTIAL_INPUTS",
+          "assessment_direction": "UNKNOWN",
+          "assessment_direction_is_a_causal_claim": false,
+          "observations": [
+            {
+              "what": "sowing record of this field-season",
+              "sowing_date": "2026-03-28",
+              "sowing_date_source": "з таблиці",
+              "sowing_date_is_recorded_fact": false,
+              "seeding_rate": 292.0,
+              "seeding_rate_text": false,
+              "origin_type": "OBSERVED_RECORD"
+            }
+          ],
+          "positive_evidence": [
+            {
+              "what": "cold soil at sowing",
+              "state": "STATE_ABSENT",
+              "indicators": {
+                "indicator.soil_temperature_at_sowing": 9.1,
+                "threshold_declared_for_crop": true
+              },
+              "thresholds": [
+                {
+                  "threshold_key": "cold_soil_c",
+                  "value": 6.0,
+                  "unit": "°C",
+                  "comparison": "below",
+                  "role": "DETECTION_ONLY",
+                  "used_for_effect_size": false,
+                  "authored_by": "PRODUCT_PARAMETER_AUTHORITY",
+                  "authority_id": "water_balance_fao56",
+                  "authority_json_pointer": "/культури/*/ґрунт_поріг_C",
+                  "source_citation": "погодний блок, культури_погода.json · рішення Власника 28.09.2026: головним є погодний реєстр, у якого поріг свій у кожної культури, а не один 8 °C на всі",
+                  "approval_state": "MIXED",
+                  "owner_approved": false,
+                  "varies_by_crop": true,
+                  "varies_by_field": false,
+                  "thresholds_version": "cause-detection-thresholds/p1/2.0.0",
+                  "note": "погодний реєстр культур · рішення Власника 28.09.2026: поріг свій у кожної культури"
+                }
+              ],
+              "why_it_matters": "the establishment condition was checked and found absent: this is a verified favorable state, not a missing problem"
+            },
+            {
+              "what": "dry seedbed at sowing",
+              "state": "STATE_ABSENT",
+              "indicators": {
+                "indicator.precipitation": 7.2,
+                "indicator.soil_moisture": 0.2506,
+                "start_window_days": 10,
+                "start_window_longest_dry_spell_days": 10,
+                "start_window_measured": true
+              },
+              "thresholds": [
+                {
+                  "threshold_key": "seedbed_soil_moisture",
+                  "value": 0.2,
+                  "unit": "m3/m3",
+                  "comparison": "below",
+                  "role": "DETECTION_ONLY",
+                  "used_for_effect_size": false,
+                  "authored_by": "IMPLEMENTER",
+                  "authority_id": null,
+                  "authority_json_pointer": null,
+                  "source_citation": null,
+                  "approval_state": "DRAFT",
+                  "owner_approved": false,
+                  "varies_by_crop": false,
+                  "varies_by_field": false,
+                  "thresholds_version": "cause-detection-thresholds/p1/2.0.0",
+                  "note": "обʼємна вологість верхнього шару у вікні старту, нижче якої посівне ложе називається сухим. Поріг виконавця"
+                },
+                {
+                  "threshold_key": "start_window_days",
+                  "value": 10,
+                  "unit": "days",
+                  "comparison": "window",
+                  "role": "DETECTION_ONLY",
+                  "used_for_effect_size": false,
+                  "authored_by": "PRODUCT_PARAMETER_AUTHORITY",
+                  "authority_id": "field_loss_envelope",
+                  "authority_json_pointer": "/пороги_розробника/діб_старту",
+                  "source_citation": "НЕ ПІДТВЕРДЖЕНО. Десять діб після сівби і 5 мм як «дощ, що змочує шар заробки» — числа розробника, не з методу й не від Власника. Вони вирішують лише, як рахується ознака «сухий старт»; на водний баланс і на стелю не впливають. Замінити на підтверджені при першій нагоді.",
+                  "approval_state": "MIXED",
+                  "owner_approved": false,
+                  "varies_by_crop": false,
+                  "varies_by_field": false,
+                  "thresholds_version": "cause-detection-thresholds/p1/2.0.0",
+                  "note": "джерело називає себе НЕ ПІДТВЕРДЖЕНИМ"
+                },
+                {
+                  "threshold_key": "wetting_rain_mm",
+                  "value": 5.0,
+                  "unit": "mm",
+                  "comparison": "below",
+                  "role": "DETECTION_ONLY",
+                  "used_for_effect_size": false,
+                  "authored_by": "PRODUCT_PARAMETER_AUTHORITY",
+                  "authority_id": "field_loss_envelope",
+                  "authority_json_pointer": "/пороги_розробника/дощ_змочує_мм",
+                  "source_citation": "НЕ ПІДТВЕРДЖЕНО. Десять діб після сівби і 5 мм як «дощ, що змочує шар заробки» — числа розробника, не з методу й не від Власника. Вони вирішують лише, як рахується ознака «сухий старт»; на водний баланс і на стелю не впливають. Замінити на підтверджені при першій нагоді.",
+                  "approval_state": "MIXED",
+                  "owner_approved": false,
+                  "varies_by_crop": false,
+                  "varies_by_field": false,
+                  "thresholds_version": "cause-detection-thresholds/p1/2.0.0",
+                  "note": "джерело називає себе НЕ ПІДТВЕРДЖЕНИМ"
+                }
+              ],
+              "why_it_matters": "the establishment condition was checked and found absent: this is a verified favorable state, not a missing problem"
+            }
+          ],
+          "negative_evidence": [],
+          "neutral_evidence": [],
+          "unknown_evidence": [
+            {
+              "what": "how precise the sowing window actually was",
+              "why": "the sowing date is a crop median, not a recorded fact",
+              "reason": "REQUIRED_INPUT_NOT_RECORDED"
+            },
+            {
+              "what": "whether the sowing date and rate were agronomically suitable",
+              "why": "no established agronomic window to compare against",
+              "explicit_warning": "the absence of a cold-start or dry-seedbed finding is NOT evidence that the sowing decision was optimal"
+            }
+          ],
+          "applicable_mechanisms": [
+            "cause.cold_emergence_delay",
+            "cause.seedbed_moisture_limitation"
+          ],
+          "canonical_claim_references": [
+            {
+              "legacy_code": "П1",
+              "cause_id": "cause.cold_emergence_delay",
+              "effect_claim_id": "поле бази №58::Горох::2026::cause.cold_emergence_delay::П1",
+              "state_assessment": "STATE_ABSENT",
+              "effect_state": "NOT_APPLICABLE"
+            },
+            {
+              "legacy_code": "П2",
+              "cause_id": "cause.seedbed_moisture_limitation",
+              "effect_claim_id": "поле бази №58::Горох::2026::cause.seedbed_moisture_limitation::П2",
+              "state_assessment": "STATE_ABSENT",
+              "effect_state": "NOT_APPLICABLE"
+            }
+          ],
+          "component_assessments": {
+            "establishment_conditions": "FAVORABLE",
+            "assessment_direction_describes": "THIS_FIELD_SEASON",
+            "assessment_direction_describes_this_season": true,
+            "establishment_conditions_evaluated_at": "INFERRED_SOWING_DATE",
+            "season_specific_establishment_effect": "NOT_ESTABLISHED",
+            "sowing_date_is_a_recorded_fact": false,
+            "seeding_rate_recorded": true,
+            "sowing_practice_optimality": "NOT_ESTABLISHED",
+            "why_not_established": "no recorded sowing date AND no sourced agronomic window for this crop"
+          },
+          "quantities": {
+            "sowing_date": {
+              "value": "2026-03-28",
+              "unit": "date",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": "з таблиці",
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "sowing_date_is_a_recorded_fact": false,
+            "sowing_date_source": "з таблиці",
+            "seeding_rate": {
+              "value": 292.0,
+              "unit": "units as recorded",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "agronomic_window": {
+              "value": null,
+              "unit": "day of year",
+              "status": "BLOCKED_WITH_REASON",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": "MISSING_SOURCE_COMPATIBLE_METHOD",
+              "why": "no sourced optimal sowing window (date range and rate band) for this crop in this zone",
+              "null_is_not_zero": true
+            },
+            "timing_deviation_days": {
+              "value": null,
+              "unit": "days",
+              "status": "BLOCKED_WITH_REASON",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": "MISSING_SOURCE_COMPATIBLE_METHOD",
+              "why": "a deviation needs a window to deviate from",
+              "null_is_not_zero": true
+            },
+            "sowing_response_delta_y": {
+              "value": null,
+              "unit": "t/ha",
+              "status": "BLOCKED_WITH_REASON",
+              "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": "MISSING_ACTION_RESPONSE_MODEL",
+              "why": "no published function mapping sowing date or seeding rate to a yield fraction for these crops in this zone",
+              "null_is_not_zero": true
+            }
+          },
+          "conditional_scenarios": [],
+          "effect_estimates": [],
+          "numeric_effect_state": "NOT_COMPUTED_VALUE_ABSENT",
+          "has_a_computed_numeric_effect": false,
+          "strict_historical_attributions": [],
+          "missing_inputs": [
+            "recorded_sowing_date_for_this_field_season",
+            "agronomic_sowing_window_for_this_crop"
+          ],
+          "missing_model_reasons": [
+            {
+              "reason": "NO_ESTABLISHED_AGRONOMIC_WINDOW_FOR_THIS_CROP",
+              "what_is_missing": "no sourced agronomic sowing window (optimal date range and seeding rate band) for this crop in this zone",
+              "consequence": "the sowing date cannot be called timely or late, and the practice is not declared favorable merely because two establishment risks were not detected"
+            },
+            {
+              "reason": "NO_SOURCE_BACKED_RESPONSE_MODEL",
+              "what_is_missing": "no published function mapping sowing date or seeding rate to a yield fraction for these crops",
+              "consequence": "timing and density are reported as states and practices; no conditional delta-Y is produced"
+            }
+          ],
+          "possible_actions": [
+            {
+              "action_id": "action.adjust_sowing_date",
+              "role": "ADAPT",
+              "why": "the sowing date is a decision taken every season; whether the current one is right is not established here",
+              "conditions": null,
+              "is_a_confirmed_recommendation": false,
+              "lifecycle_state": "ACTIVE",
+              "is_runtime_connected": true,
+              "is_an_executable_recommendation": false,
+              "register_only_note": null
+            },
+            {
+              "action_id": "action.adjust_seeding_rate",
+              "role": "CANDIDATE",
+              "why": "a seeding rate is recorded and can be changed",
+              "conditions": "no response function available",
+              "is_a_confirmed_recommendation": false,
+              "lifecycle_state": "ACTIVE",
+              "is_runtime_connected": true,
+              "is_an_executable_recommendation": false,
+              "register_only_note": null
+            },
+            {
+              "action_id": "action.assess_establishment",
+              "role": "OBSERVE",
+              "why": "establishment is what would confirm or refute the timing decision",
+              "conditions": null,
+              "is_a_confirmed_recommendation": false,
+              "lifecycle_state": "REGISTER_ONLY",
+              "is_runtime_connected": false,
+              "is_an_executable_recommendation": false,
+              "register_only_note": "canonical identity is locked but this action is NOT connected to the product runtime: it is a named instrument, not an executable recommendation"
+            }
+          ],
+          "conditional_response": "CANDIDATE_ACTION_WITHOUT_QUANTIFIED_RESPONSE",
+          "response_applicability": "sowing date and rate are fully controllable next season; neither their suitability nor the size of any response is established here",
+          "production_risk": "moving a date whose establishment came out clean risks the establishment it secured",
+          "evidence_origin": "OBSERVED_RECORD",
+          "evidence_strength": "LOW",
+          "transferability": null,
+          "temporal_validity": "CURRENT_BY_RULE",
+          "source_version": null,
+          "method_version": "sowing-window-view/1.0.0",
+          "notes": [],
+          "numeric_effect_invented_for_a_qualitative_state": false,
+          "favorable_practice_counted_as_loss": false,
+          "money_present": false
+        },
+        {
+          "direction_key": "nutrition",
+          "direction_label": "Система живлення",
+          "canonical_field_id": "поле бази №58",
+          "crop": "Горох",
+          "season": 2026,
+          "assessment_scope": "FIELD",
+          "evaluation_state": "EVALUATED",
+          "assessment_direction": "LIMITING",
+          "assessment_direction_is_a_causal_claim": false,
+          "observations": [
+            {
+              "what": "fertiliser actually applied in this field-season",
+              "applied_kg_per_ha": {
+                "N": 47.0,
+                "P2O5": 9.0,
+                "K2O": 2.0,
+                "Mg": null,
+                "S": null
+              },
+              "journal_present": true,
+              "origin_type": "OBSERVED_RECORD"
+            },
+            {
+              "what": "soil nutrient measurements of this field",
+              "protocol_date": "2026-08-12",
+              "measured_before_target_season": false,
+              "soil_evidence_temporal": {
+                "soil_evidence_temporal_class": "MEASURED_CURRENT_SOIL_STATE",
+                "measured_at": "2026-08-12",
+                "protocol_year": 2026,
+                "target_season": 2026,
+                "years_after_the_season": 0,
+                "explanation": "the protocol is dated inside this season's year: it describes the CURRENT soil state, not a state measured before the crop grew",
+                "measured_historical_evidence_invented": false,
+                "persistent_properties_of_the_same_protocol": {
+                  "properties": [
+                    "texture_sand_silt_clay",
+                    "cation_exchange_capacity"
+                  ],
+                  "class": "PERSISTENT_STRUCTURAL_TRANSFERABLE",
+                  "why": "granulometry and cation exchange capacity describe the field, not the season; transferring them back is legitimate and the water balance already relies on them",
+                  "used_by": [
+                    "water balance soil moisture limits",
+                    "potassium and magnesium critical levels"
+                  ]
+                },
+                "classifier": "app/core/причинність/атрибуція.py",
+                "second_definition_created": false,
+                "quantified_historical_effect": false,
+                "quantified_historical_effect_owner": "P2 strict attribution only"
+              },
+              "field_level_observation_repeated_across_seasons": true,
+              "independent_per_season_evidence": false,
+              "measured": {
+                "pH_KCl": 6.9245,
+                "P_Bray": 83.3081,
+                "K": 146.2467,
+                "Mg": 105.5937,
+                "S": 4.7561,
+                "organic_matter": 3.1971,
+                "CEC": 15.1375
+              },
+              "origin_type": "DIRECT_MEASUREMENT"
+            }
+          ],
+          "positive_evidence": [
+            {
+              "element": "P",
+              "state": "STATE_ABSENT",
+              "indicator": "indicator.soil_phosphorus",
+              "measured": 83.3081,
+              "threshold": 15.0,
+              "threshold_authority": "soil_response",
+              "applied_this_season_kg_per_ha": 9.0,
+              "why_it_matters": "the level was measured and is sufficient: a verified favorable nutrient state"
+            },
+            {
+              "element": "K",
+              "state": "STATE_ABSENT",
+              "indicator": "indicator.soil_potassium",
+              "measured": 146.2467,
+              "threshold": 112.84375,
+              "threshold_authority": "soil_response",
+              "applied_this_season_kg_per_ha": 2.0,
+              "why_it_matters": "the level was measured and is sufficient: a verified favorable nutrient state"
+            },
+            {
+              "element": "Mg",
+              "state": "STATE_ABSENT",
+              "indicator": "indicator.soil_magnesium",
+              "measured": 105.5937,
+              "threshold": 55.17618749999999,
+              "threshold_authority": "soil_response",
+              "applied_this_season_kg_per_ha": null,
+              "why_it_matters": "the level was measured and is sufficient: a verified favorable nutrient state"
+            }
+          ],
+          "negative_evidence": [
+            {
+              "element": "S",
+              "state": "STATE_PRESENT",
+              "indicator": "indicator.soil_sulfur",
+              "measured": 4.7561,
+              "threshold": 12.0,
+              "threshold_authority": "soil_response",
+              "applied_this_season_kg_per_ha": null
+            }
+          ],
+          "neutral_evidence": [],
+          "unknown_evidence": [
+            {
+              "element": "N",
+              "state": "STATE_UNKNOWN",
+              "indicator": "indicator.nitrogen_rate",
+              "measured": 47.0,
+              "threshold": null,
+              "threshold_authority": null,
+              "applied_this_season_kg_per_ha": 47.0
+            },
+            {
+              "what": "whether soil nutrition limited or helped THIS season",
+              "why": "the only protocol is not dated before this season",
+              "soil_evidence_temporal_class": "MEASURED_CURRENT_SOIL_STATE",
+              "current_measured_field_state": "LIMITING",
+              "explicit_warning": "the measured levels describe the field as sampled; they do NOT establish a proven influence on this season"
+            }
+          ],
+          "applicable_mechanisms": [
+            "cause.phosphorus_limitation",
+            "cause.potassium_limitation",
+            "cause.magnesium_limitation",
+            "cause.sulfur_limitation"
+          ],
+          "canonical_claim_references": [
+            {
+              "legacy_code": "Г2",
+              "cause_id": "violation.nitrogen_rate_rule",
+              "effect_claim_id": "поле бази №58::Горох::2026::violation.nitrogen_rate_rule::Г2",
+              "state_assessment": "STATE_UNKNOWN",
+              "effect_state": "NOT_APPLICABLE"
+            },
+            {
+              "legacy_code": "Г3",
+              "cause_id": "cause.phosphorus_limitation",
+              "effect_claim_id": "поле бази №58::Горох::2026::cause.phosphorus_limitation::Г3",
+              "state_assessment": "STATE_ABSENT",
+              "effect_state": "NOT_APPLICABLE"
+            },
+            {
+              "legacy_code": "Г4",
+              "cause_id": "cause.potassium_limitation",
+              "effect_claim_id": "поле бази №58::Горох::2026::cause.potassium_limitation::Г4",
+              "state_assessment": "STATE_ABSENT",
+              "effect_state": "NOT_APPLICABLE"
+            },
+            {
+              "legacy_code": "Г5",
+              "cause_id": "cause.magnesium_limitation",
+              "effect_claim_id": "поле бази №58::Горох::2026::cause.magnesium_limitation::Г5",
+              "state_assessment": "STATE_ABSENT",
+              "effect_state": "NOT_APPLICABLE"
+            },
+            {
+              "legacy_code": "Г6",
+              "cause_id": "cause.sulfur_limitation",
+              "effect_claim_id": "поле бази №58::Горох::2026::cause.sulfur_limitation::Г6",
+              "state_assessment": "STATE_PRESENT",
+              "effect_state": "UNKNOWN_EFFECT"
+            }
+          ],
+          "component_assessments": {
+            "current_measured_field_state": "LIMITING",
+            "historical_season_effect_assessment": "NOT_ESTABLISHED",
+            "measured_nutrient_state": "LIMITING",
+            "assessment_direction_describes": "THE_MEASURED_FIELD_STATE",
+            "assessment_direction_describes_this_season": false,
+            "elements_below_the_critical_level": 1,
+            "elements_sufficient": 3,
+            "elements_unknown": 1,
+            "soil_evidence_temporal_class": "MEASURED_CURRENT_SOIL_STATE",
+            "establishes_a_historical_state_of_this_season": false,
+            "retrospective_hypothesis": {
+              "hypothesis": "LIMITING",
+              "protocol_date": "2026-08-12",
+              "target_season": 2026,
+              "requires_assuming": "the measured state did not change between the season and the sampling date",
+              "uncertainty": "unquantified"
+            },
+            "quantified_historical_effect": "NOT_ESTABLISHED",
+            "why_not_quantified": "the soil response authority is PROVISIONAL and does not permit a standalone historical effect"
+          },
+          "quantities": {
+            "indicators": [
+              {
+                "indicator": "P",
+                "indicator_name": "Фосфор",
+                "measured": 83.3081,
+                "measured_unit": "мг/кг",
+                "extraction": "Bray-1",
+                "critical_level": 15,
+                "critical_level_origin": "однакова для всіх полів",
+                "relative_yield": 1.0,
+                "loss_fraction": 0.0,
+                "diagnostic_loss_c_ha": 0.0,
+                "curve": "мітчерліх",
+                "curve_ceiling_hit": false,
+                "response_frequency": null,
+                "sources": [
+                  "Tri-State Fertilizer Recommendations for Corn, Soybeans, Wheat and Alfalfa (Ohio State · Purdue · Michigan State), ревізія 2020; Ohioline AGF-518"
+                ],
+                "authority_status": "PROVISIONAL",
+                "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "extraction_compatibility": {
+                  "declared_extraction": "Bray-1",
+                  "method_recorded": true,
+                  "calibration_extraction": "Bray-1",
+                  "calibration_source": "Tri-State Fertilizer Recommendations · Ohioline AGF-518",
+                  "calibration_compatible": true,
+                  "method_compatible": true,
+                  "method_compatibility": "чинний",
+                  "harmonisation_rule": null,
+                  "conversion_factor_invented": false,
+                  "measurement_preserved": true,
+                  "declared_by": null,
+                  "why": "the authority declares the extraction the curve is calibrated on",
+                  "authority_vocabulary": "app/core/lab.py"
+                },
+                "measurement_preserved": true,
+                "target_level": 15.0,
+                "loss_fraction_at_target": 0.0
+              },
+              {
+                "indicator": "K",
+                "indicator_name": "Калій",
+                "measured": 146.2467,
+                "measured_unit": "мг/кг",
+                "extraction": "NH₄Ac",
+                "critical_level": 112.84375,
+                "critical_level_origin": "порахована від ємності обміну 15.1 — за одним довідником, таблиці ємності немає",
+                "relative_yield": 1.0,
+                "loss_fraction": 0.0,
+                "diagnostic_loss_c_ha": 0.0,
+                "curve": "мітчерліх",
+                "curve_ceiling_hit": false,
+                "response_frequency": null,
+                "sources": [
+                  "Tri-State Fertilizer Recommendations, редакції до 2020: критичний рівень калію (мг/кг, NH₄Ac) = 75 + 2,5 × ЄКО"
+                ],
+                "authority_status": "PROVISIONAL",
+                "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "extraction_compatibility": {
+                  "declared_extraction": "NH₄Ac",
+                  "method_recorded": true,
+                  "calibration_extraction": "NH₄Ac",
+                  "calibration_source": "відгук_на_рівень.json · _витяжка",
+                  "calibration_compatible": true,
+                  "method_compatible": true,
+                  "method_compatibility": "чинний",
+                  "harmonisation_rule": null,
+                  "conversion_factor_invented": false,
+                  "measurement_preserved": true,
+                  "declared_by": null,
+                  "why": "the authority declares the extraction the curve is calibrated on",
+                  "authority_vocabulary": "app/core/lab.py"
+                },
+                "measurement_preserved": true,
+                "target_level": 112.84375,
+                "loss_fraction_at_target": 0.0
+              },
+              {
+                "indicator": "Mg",
+                "indicator_name": "Магній",
+                "measured": 105.5937,
+                "measured_unit": "мг/кг",
+                "extraction": "NH₄Ac",
+                "critical_level": 55.17618749999999,
+                "critical_level_origin": "порахована від ємності обміну 15.1 — за одним довідником, таблиці ємності немає",
+                "relative_yield": 1.0,
+                "loss_fraction": 0.0,
+                "diagnostic_loss_c_ha": 0.0,
+                "curve": "мітчерліх",
+                "curve_ceiling_hit": false,
+                "response_frequency": null,
+                "sources": [
+                  "Michigan State University E-2904; Penn State Agricultural Analytical Services Lab, Magnesium Recommendations"
+                ],
+                "authority_status": "PROVISIONAL",
+                "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "extraction_compatibility": {
+                  "declared_extraction": "NH₄Ac",
+                  "method_recorded": true,
+                  "calibration_extraction": "NH₄Ac",
+                  "calibration_source": "відгук_на_рівень.json · _витяжка",
+                  "calibration_compatible": true,
+                  "method_compatible": true,
+                  "method_compatibility": "чинний",
+                  "harmonisation_rule": null,
+                  "conversion_factor_invented": false,
+                  "measurement_preserved": true,
+                  "declared_by": null,
+                  "why": "the authority declares the extraction the curve is calibrated on",
+                  "authority_vocabulary": "app/core/lab.py"
+                },
+                "measurement_preserved": true,
+                "target_level": 55.17618749999999,
+                "loss_fraction_at_target": 0.0
+              },
+              {
+                "indicator": "S",
+                "indicator_name": "Сірка",
+                "measured": 4.7561,
+                "measured_unit": "мг/кг",
+                "extraction": "невідома — лабораторія методу не вказала",
+                "critical_level": 12,
+                "critical_level_origin": "однакова для всіх полів",
+                "relative_yield": 0.75,
+                "loss_fraction": 0.09,
+                "diagnostic_loss_c_ha": 4.767,
+                "curve": "мітчерліх",
+                "curve_ceiling_hit": true,
+                "response_frequency": 0.36,
+                "sources": [
+                  "Penn State Extension, Sulfur Fertility Management for Grain and Forage Crops; NDSU, Limitations of the Sulfate-sulfur Soil Test"
+                ],
+                "authority_status": "PROVISIONAL",
+                "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "extraction_compatibility": {
+                  "declared_extraction": "невідома — лабораторія методу не вказала",
+                  "method_recorded": false,
+                  "calibration_extraction": "Mehlich-3 S",
+                  "calibration_source": "Penn State Extension · критичний рівень Mehlich-3 S близько 15 ppm; NDSU про межі сульфатного тесту",
+                  "calibration_compatible": false,
+                  "method_compatible": false,
+                  "method_compatibility": "під питанням",
+                  "harmonisation_rule": null,
+                  "conversion_factor_invented": false,
+                  "measurement_preserved": true,
+                  "declared_by": null,
+                  "why": "the laboratory did not state the extraction method, so the measured level cannot be matched to the calibration scale of the response curve",
+                  "authority_vocabulary": "app/core/lab.py"
+                },
+                "measurement_preserved": true,
+                "target_level": 12.0,
+                "loss_fraction_at_target": 0.0
+              }
+            ],
+            "values": {
+              "P_measured": {
+                "value": 83.3081,
+                "unit": "мг/кг",
+                "status": "COMPUTED",
+                "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+                "method": "Bray-1",
+                "source": "laboratory protocol",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "P_critical_level": {
+                "value": 15,
+                "unit": "мг/кг",
+                "status": "COMPUTED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "однакова для всіх полів",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "P_relative_yield": {
+                "value": 1.0,
+                "unit": "fraction",
+                "status": "MODELLED_TRANSFERRED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "мітчерліх",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "P_diagnostic_loss": {
+                "value": 0.0,
+                "unit": "c/ha",
+                "status": "COMPUTED_ZERO",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "мітчерліх",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "K_measured": {
+                "value": 146.2467,
+                "unit": "мг/кг",
+                "status": "COMPUTED",
+                "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+                "method": "NH₄Ac",
+                "source": "laboratory protocol",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "K_critical_level": {
+                "value": 112.84375,
+                "unit": "мг/кг",
+                "status": "COMPUTED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "порахована від ємності обміну 15.1 — за одним довідником, таблиці ємності немає",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "K_relative_yield": {
+                "value": 1.0,
+                "unit": "fraction",
+                "status": "MODELLED_TRANSFERRED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "мітчерліх",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "K_diagnostic_loss": {
+                "value": 0.0,
+                "unit": "c/ha",
+                "status": "COMPUTED_ZERO",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "мітчерліх",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "Mg_measured": {
+                "value": 105.5937,
+                "unit": "мг/кг",
+                "status": "COMPUTED",
+                "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+                "method": "NH₄Ac",
+                "source": "laboratory protocol",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "Mg_critical_level": {
+                "value": 55.17618749999999,
+                "unit": "мг/кг",
+                "status": "COMPUTED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "порахована від ємності обміну 15.1 — за одним довідником, таблиці ємності немає",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "Mg_relative_yield": {
+                "value": 1.0,
+                "unit": "fraction",
+                "status": "MODELLED_TRANSFERRED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "мітчерліх",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "Mg_diagnostic_loss": {
+                "value": 0.0,
+                "unit": "c/ha",
+                "status": "COMPUTED_ZERO",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "мітчерліх",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "S_measured": {
+                "value": 4.7561,
+                "unit": "мг/кг",
+                "status": "COMPUTED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "невідома — лабораторія методу не вказала",
+                "source": "laboratory protocol",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "S_critical_level": {
+                "value": 12,
+                "unit": "мг/кг",
+                "status": "COMPUTED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "однакова для всіх полів",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "S_relative_yield": {
+                "value": 0.75,
+                "unit": "fraction",
+                "status": "MODELLED_TRANSFERRED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "мітчерліх",
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "S_diagnostic_loss": {
+                "value": null,
+                "unit": "c/ha",
+                "status": "BLOCKED_WITH_REASON",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": null,
+                "source": null,
+                "uncertainty": null,
+                "obstruction": "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN",
+                "why": "the laboratory did not state the extraction method, so the measured level cannot be matched to the calibration scale of the response curve",
+                "null_is_not_zero": true,
+                "measured_value_preserved": 4.7561,
+                "hypothetical_value": 4.767
+              }
+            },
+            "sample": {
+              "P_Bray": 83.3081,
+              "K": 146.2467,
+              "Mg": 105.5937,
+              "S": 4.7561,
+              "ЄКО": 15.1375,
+              "орг_вуглець": 1.8545,
+              "H_percent": 0.0,
+              "pH_H2O": 7.2312,
+              "pH_буф": 7.0,
+              "pH_KCl": 6.9245
+            },
+            "diagnostic_total_c_ha": 4.767,
+            "indicators_with_a_computed_loss": 4,
+            "indicators_examined": 4,
+            "diagnostic_total_equals_the_yield_gap": false,
+            "diagnostic_total_is_strictly_attributed": false,
+            "why_not_strictly_attributed": "the response authority is PROVISIONAL and transferred: it may split the soil-force budget, but it may not book a historical cause",
+            "scenarios": [
+              {
+                "action_id": "action.correct_sulfur",
+                "baseline": {
+                  "baseline_crop": "Горох",
+                  "baseline_season": 2026,
+                  "baseline_yield_c_ha": 48.2,
+                  "horizon": "NEXT_COMPLETED_SEASON_OF_THE_SAME_CROP",
+                  "is_historical_yield_recovery": false,
+                  "additive_with_other_scenarios": false,
+                  "extraction_compatibility": {
+                    "declared_extraction": "невідома — лабораторія методу не вказала",
+                    "method_recorded": false,
+                    "calibration_extraction": "Mehlich-3 S",
+                    "calibration_source": "Penn State Extension · критичний рівень Mehlich-3 S близько 15 ppm; NDSU про межі сульфатного тесту",
+                    "calibration_compatible": false,
+                    "method_compatible": false,
+                    "method_compatibility": "під питанням",
+                    "harmonisation_rule": null,
+                    "conversion_factor_invented": false,
+                    "measurement_preserved": true,
+                    "declared_by": null,
+                    "why": "the laboratory did not state the extraction method, so the measured level cannot be matched to the calibration scale of the response curve",
+                    "authority_vocabulary": "app/core/lab.py"
+                  },
+                  "indicator": "S",
+                  "measured": 4.7561,
+                  "unit": "мг/кг",
+                  "relative_yield_now": 0.75,
+                  "loss_fraction_now": 0.09,
+                  "attainable_yield_c_ha": 52.967
+                },
+                "alternative": {
+                  "target": "authority critical level",
+                  "target_level": 12.0,
+                  "unit": "мг/кг",
+                  "loss_fraction_at_target": 0.0,
+                  "target_removes_the_whole_theoretical_loss": true
+                },
+                "conditional_delta_y": 0.4767,
+                "unit": "t/ha",
+                "applicability": "a corrective application is a decision for the next season; the curve describes the level, not the product or the rate",
+                "evidence": {
+                  "authority": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                  "authority_status": "PROVISIONAL",
+                  "curve": "мітчерліх",
+                  "sources": [
+                    "Penn State Extension, Sulfur Fertility Management for Grain and Forage Crops; NDSU, Limitations of the Sulfate-sulfur Soil Test"
+                  ],
+                  "response_frequency": 0.36,
+                  "multipliers_applied_on_both_sides": true
+                },
+                "uncertainty": {
+                  "loss_fraction_removed": 0.09,
+                  "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                  "ceiling_hit": true,
+                  "bounded_range_supported": false,
+                  "why_no_range": "the authority publishes one response level per indicator, not a distribution",
+                  "method_compatibility_hypothesis": true
+                },
+                "risk": "correcting one element while another stays limiting may give no measurable response",
+                "response_model": "відгук_ґрунту · мітчерліх",
+                "status": "MODELLED_TRANSFERRED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "is_a_historical_loss": false,
+                "is_recovered_historical_shortfall": false,
+                "is_a_confirmed_prescription": false,
+                "preplanning_gross_uah_per_ha": null,
+                "horizon": "NEXT_COMPLETED_SEASON_OF_THE_SAME_CROP",
+                "baseline_crop": "Горох",
+                "baseline_season": 2026,
+                "baseline_yield_c_ha": 48.2,
+                "is_historical_yield_recovery": false,
+                "additive_with_other_scenarios": false,
+                "method_compatible": false,
+                "is_a_marked_hypothesis": true,
+                "hypothesis_assumption": "assumes the laboratory value is on the same extraction scale the curve was calibrated on; the laboratory did not state the method",
+                "applicable": false,
+                "valuation_eligible": false,
+                "blocked_reason": "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN"
+              }
+            ],
+            "authority": "app/core/фактор_поля/params/відгук_на_рівень.json",
+            "authority_status": "PROVISIONAL"
+          },
+          "conditional_scenarios": [
+            {
+              "action_id": "action.correct_sulfur",
+              "baseline": {
+                "baseline_crop": "Горох",
+                "baseline_season": 2026,
+                "baseline_yield_c_ha": 48.2,
+                "horizon": "NEXT_COMPLETED_SEASON_OF_THE_SAME_CROP",
+                "is_historical_yield_recovery": false,
+                "additive_with_other_scenarios": false,
+                "extraction_compatibility": {
+                  "declared_extraction": "невідома — лабораторія методу не вказала",
+                  "method_recorded": false,
+                  "calibration_extraction": "Mehlich-3 S",
+                  "calibration_source": "Penn State Extension · критичний рівень Mehlich-3 S близько 15 ppm; NDSU про межі сульфатного тесту",
+                  "calibration_compatible": false,
+                  "method_compatible": false,
+                  "method_compatibility": "під питанням",
+                  "harmonisation_rule": null,
+                  "conversion_factor_invented": false,
+                  "measurement_preserved": true,
+                  "declared_by": null,
+                  "why": "the laboratory did not state the extraction method, so the measured level cannot be matched to the calibration scale of the response curve",
+                  "authority_vocabulary": "app/core/lab.py"
+                },
+                "indicator": "S",
+                "measured": 4.7561,
+                "unit": "мг/кг",
+                "relative_yield_now": 0.75,
+                "loss_fraction_now": 0.09,
+                "attainable_yield_c_ha": 52.967
+              },
+              "alternative": {
+                "target": "authority critical level",
+                "target_level": 12.0,
+                "unit": "мг/кг",
+                "loss_fraction_at_target": 0.0,
+                "target_removes_the_whole_theoretical_loss": true
+              },
+              "conditional_delta_y": 0.4767,
+              "unit": "t/ha",
+              "applicability": "a corrective application is a decision for the next season; the curve describes the level, not the product or the rate",
+              "evidence": {
+                "authority": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "authority_status": "PROVISIONAL",
+                "curve": "мітчерліх",
+                "sources": [
+                  "Penn State Extension, Sulfur Fertility Management for Grain and Forage Crops; NDSU, Limitations of the Sulfate-sulfur Soil Test"
+                ],
+                "response_frequency": 0.36,
+                "multipliers_applied_on_both_sides": true
+              },
+              "uncertainty": {
+                "loss_fraction_removed": 0.09,
+                "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "ceiling_hit": true,
+                "bounded_range_supported": false,
+                "why_no_range": "the authority publishes one response level per indicator, not a distribution",
+                "method_compatibility_hypothesis": true
+              },
+              "risk": "correcting one element while another stays limiting may give no measurable response",
+              "response_model": "відгук_ґрунту · мітчерліх",
+              "status": "MODELLED_TRANSFERRED",
+              "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+              "is_a_historical_loss": false,
+              "is_recovered_historical_shortfall": false,
+              "is_a_confirmed_prescription": false,
+              "preplanning_gross_uah_per_ha": null,
+              "horizon": "NEXT_COMPLETED_SEASON_OF_THE_SAME_CROP",
+              "baseline_crop": "Горох",
+              "baseline_season": 2026,
+              "baseline_yield_c_ha": 48.2,
+              "is_historical_yield_recovery": false,
+              "additive_with_other_scenarios": false,
+              "method_compatible": false,
+              "is_a_marked_hypothesis": true,
+              "hypothesis_assumption": "assumes the laboratory value is on the same extraction scale the curve was calibrated on; the laboratory did not state the method",
+              "applicable": false,
+              "valuation_eligible": false,
+              "blocked_reason": "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN",
+              "preplanning_price_gate": {
+                "state": "VALUED",
+                "eligible": true,
+                "crop": "Горох",
+                "missing_fields": [],
+                "price_uah_t": "10000.0",
+                "as_of_date": "2026-09-20",
+                "source": "ціни господарства (передано Власником) · закупівельні ціни господарства; поправка на логістику від портових котирувань середини вересня 2026",
+                "vat_status": "ex VAT (working presentation)",
+                "delivery_basis": "EXW господарство",
+                "price_class": "FARM_APPROVED_REFERENCE",
+                "snapshot_version": "farm-import/2026-10-08",
+                "farm": "господарство",
+                "farm_ownership": "ESTABLISHED",
+                "source_kind": "farm_price_authority",
+                "no_fallback_crop_used": true,
+                "no_web_fetch_performed": true
+              },
+              "includes_input_cost": false,
+              "is_a_net_budget": false,
+              "preplanning_state": "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN",
+              "why": "the scenario is a marked hypothesis: its response is not method-compatible, so it is not valued",
+              "physical_estimate_preserved": true
+            }
+          ],
+          "effect_estimates": [
+            {
+              "cause_id": "state.soil_nutrient_supply",
+              "diagnostic_loss_t_ha": 0.4767,
+              "unit": "t/ha",
+              "result_status": "DIAGNOSTIC_ONLY",
+              "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+              "authority": "app/core/фактор_поля/params/відгук_на_рівень.json",
+              "authority_status": "PROVISIONAL",
+              "is_strictly_attributed": false,
+              "is_money_eligible": false,
+              "sums_to_the_yield_gap": false,
+              "why_not_strictly_attributed": "the response authority is PROVISIONAL and transferred",
+              "numeric_state": "NOT_COMPUTED_VALUE_ABSENT",
+              "numeric_keys_present": [],
+              "numeric_values_known": 0,
+              "null_counted_as_zero": false
+            }
+          ],
+          "numeric_effect_state": "NOT_COMPUTED_VALUE_ABSENT",
+          "has_a_computed_numeric_effect": false,
+          "strict_historical_attributions": [],
+          "missing_inputs": [],
+          "missing_model_reasons": [
+            {
+              "reason": "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED",
+              "element": "S",
+              "mechanism": "cause.sulfur_limitation",
+              "what_is_missing": "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED",
+              "consequence": "the nutrient state is visible; the soil response authority is PROVISIONAL and does not permit a standalone historical effect"
+            },
+            {
+              "reason": "MEASUREMENT_LATER_THAN_THE_TARGET_SEASON",
+              "protocol_date": "2026-08-12",
+              "target_season": 2026,
+              "what_is_missing": "a protocol dated before this season",
+              "consequence": "the measured levels serve as CONTEXT for this season, not as a measured historical state"
+            }
+          ],
+          "possible_actions": [
+            {
+              "action_id": "action.correct_sulfur",
+              "role": "CORRECT",
+              "why": "the measured level is below the authority critical level",
+              "conditions": "a corrective application is a future decision; the historical contribution is not quantified",
+              "is_a_confirmed_recommendation": false,
+              "lifecycle_state": "ACTIVE",
+              "is_runtime_connected": true,
+              "is_an_executable_recommendation": false,
+              "register_only_note": null
+            },
+            {
+              "action_id": "action.soil_sampling",
+              "role": "OBSERVE",
+              "why": "a protocol dated before the season is what would turn these levels into historical evidence",
+              "conditions": null,
+              "is_a_confirmed_recommendation": false,
+              "lifecycle_state": "ACTIVE",
+              "is_runtime_connected": true,
+              "is_an_executable_recommendation": false,
+              "register_only_note": null
+            }
+          ],
+          "conditional_response": "CANDIDATE_ACTION_WITHOUT_QUANTIFIED_RESPONSE",
+          "response_applicability": "a corrective application is possible next season; its response is evaluated separately from the historical gap and is not derived from it",
+          "production_risk": "correcting one element while another stays limiting may give no measurable response",
+          "evidence_origin": "DIRECT_MEASUREMENT",
+          "evidence_strength": "LOW",
+          "transferability": null,
+          "temporal_validity": "AGE_KNOWN_VALIDITY_UNASSESSED",
+          "source_version": "soil_response authority via відгук_ґрунту",
+          "method_version": "nutrition-view/2.0.0",
+          "notes": [],
+          "numeric_effect_invented_for_a_qualitative_state": false,
+          "favorable_practice_counted_as_loss": false,
+          "money_present": false
+        },
+        {
+          "direction_key": "rotation",
+          "direction_label": "Ротація",
+          "canonical_field_id": "поле бази №58",
+          "crop": "Горох",
+          "season": 2026,
+          "assessment_scope": "FIELD_CROP_SEASON",
+          "evaluation_state": "EVALUATED",
+          "assessment_direction": "FAVORABLE",
+          "assessment_direction_is_a_causal_claim": false,
+          "observations": [
+            {
+              "what": "crop sequence of this field",
+              "crop": "Горох",
+              "predecessors_most_recent_first": [
+                "Кукурудза на зерно",
+                "Ріпак озимий",
+                "Пшениця озима"
+              ],
+              "declared_predecessors": 3,
+              "same_crop_as_predecessor": false,
+              "origin_type": "OBSERVED_RECORD"
+            }
+          ],
+          "positive_evidence": [
+            {
+              "what": "unbroken run of the same crop",
+              "state": "STATE_ABSENT",
+              "indicators": {
+                "indicator.consecutive_crop_years": 0,
+                "predecessor_horizon_seasons": 3,
+                "declared_predecessors": 3,
+                "measures": "LENGTH_OF_UNBROKEN_SAME_CROP_RUN"
+              },
+              "violation_step": "violation.consecutive_same_crop",
+              "why_it_matters": "the rotation rule was checked and holds: a documented compliant rotation is a useful favorable result"
+            },
+            {
+              "what": "distance back to the previous appearance",
+              "state": "STATE_ABSENT",
+              "indicators": {
+                "indicator.crop_return_interval": null,
+                "predecessor_horizon_seasons": 3,
+                "declared_predecessors": 3,
+                "measures": "DISTANCE_TO_PREVIOUS_APPEARANCE"
+              },
+              "violation_step": "violation.crop_return_interval",
+              "why_it_matters": "the rotation rule was checked and holds: a documented compliant rotation is a useful favorable result"
+            }
+          ],
+          "negative_evidence": [],
+          "neutral_evidence": [],
+          "unknown_evidence": [],
+          "applicable_mechanisms": [
+            "cause.rotation_biological_pressure"
+          ],
+          "canonical_claim_references": [
+            {
+              "legacy_code": "Т3",
+              "cause_id": "cause.rotation_biological_pressure",
+              "effect_claim_id": "поле бази №58::Горох::2026::cause.rotation_biological_pressure::Т3",
+              "state_assessment": "STATE_ABSENT",
+              "effect_state": "NOT_APPLICABLE"
+            },
+            {
+              "legacy_code": "Т4",
+              "cause_id": "cause.rotation_biological_pressure",
+              "effect_claim_id": "поле бази №58::Горох::2026::cause.rotation_biological_pressure::Т4",
+              "state_assessment": "STATE_ABSENT",
+              "effect_state": "NOT_APPLICABLE"
+            }
+          ],
+          "component_assessments": {},
+          "quantities": {
+            "crop": "Горох",
+            "seasons_of_this_crop": {
+              "value": 1,
+              "unit": "seasons",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "share_of_the_recorded_rotation": {
+              "value": 0.1667,
+              "unit": "fraction",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "return_interval_years": {
+              "value": null,
+              "unit": "years",
+              "status": "NOT_APPLICABLE",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": "this crop appears once in the record",
+              "null_is_not_zero": true
+            },
+            "mean_return_interval_years": {
+              "value": null,
+              "unit": "years",
+              "status": "NOT_APPLICABLE",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "consecutive_years_of_this_crop": {
+              "value": 1,
+              "unit": "years",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "declared_predecessors": {
+              "value": 3,
+              "unit": "seasons",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "recorded_horizon_years": {
+              "value": 6,
+              "unit": "seasons",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "rotation_rule_verdict_owner": "Cause Engine P1 · Т3/Т4"
+          },
+          "conditional_scenarios": [],
+          "effect_estimates": [],
+          "numeric_effect_state": "NOT_COMPUTED_VALUE_ABSENT",
+          "has_a_computed_numeric_effect": false,
+          "strict_historical_attributions": [],
+          "missing_inputs": [],
+          "missing_model_reasons": [],
+          "possible_actions": [
+            {
+              "action_id": "action.adjust_rotation",
+              "role": "MAINTAIN",
+              "why": "the next crop in the sequence is a decision available every season",
+              "conditions": null,
+              "is_a_confirmed_recommendation": false,
+              "lifecycle_state": "ACTIVE",
+              "is_runtime_connected": true,
+              "is_an_executable_recommendation": false,
+              "register_only_note": null
+            },
+            {
+              "action_id": "action.place_crop",
+              "role": "ADAPT",
+              "why": "placement and sequence are the same decision seen from two directions; the effect is not doubled",
+              "conditions": null,
+              "is_a_confirmed_recommendation": false,
+              "lifecycle_state": "ACTIVE",
+              "is_runtime_connected": true,
+              "is_an_executable_recommendation": false,
+              "register_only_note": null
+            }
+          ],
+          "conditional_response": "MAINTAIN_CURRENT_PRACTICE",
+          "response_applicability": "the sequence is controllable; the size of the biological-pressure effect is not quantified in this product",
+          "production_risk": "lengthening the interval constrains the cropping plan and the market mix",
+          "evidence_origin": "OBSERVED_RECORD",
+          "evidence_strength": "LOW",
+          "transferability": null,
+          "temporal_validity": "CURRENT_BY_RULE",
+          "source_version": null,
+          "method_version": "rotation-view/1.0.0",
+          "notes": [],
+          "numeric_effect_invented_for_a_qualitative_state": false,
+          "favorable_practice_counted_as_loss": false,
+          "money_present": false
+        },
+        {
+          "direction_key": "protection",
+          "direction_label": "Система захисту",
+          "canonical_field_id": "поле бази №58",
+          "crop": "Горох",
+          "season": 2026,
+          "assessment_scope": "FIELD_CROP_SEASON",
+          "evaluation_state": "EVALUATED",
+          "assessment_direction": "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED",
+          "assessment_direction_is_a_causal_claim": false,
+          "observations": [
+            {
+              "what": "protection applications recorded for this field-season",
+              "application_events": 9,
+              "pesticide_events": 9,
+              "events_by_class": {
+                "гербіцид": 5,
+                "фунгіцид": 2,
+                "інсектицид": 2
+              },
+              "distinct_modes_of_action": [
+                "FRAC 11 + 3",
+                "FRAC A1",
+                "HRAC 2",
+                "HRAC 5",
+                "HRAC 6",
+                "IRAC 3A",
+                "IRAC 4A"
+              ],
+              "sources": [
+                "protection_events.json",
+                "ai_load.json",
+                "resistance.json",
+                "resistance_field.json"
+              ],
+              "origin_type": "OBSERVED_RECORD"
+            },
+            {
+              "what": "active ingredient load of this field-season",
+              "active_ingredient_rows": 11,
+              "rows_with_a_reconstructed_rate": 9,
+              "grams_of_ai_per_ha_total": 5561.1,
+              "rate_is_a_measured_applied_dose": false,
+              "origin_type": "DERIVED_CALCULATION"
+            },
+            {
+              "what": "resistance verdict of the existing pipeline for this field, by mode of action",
+              "moa_rows": 27,
+              "critical": 0,
+              "signal": 1,
+              "within_norm": 26,
+              "highest_risk_classes": [
+                "високий",
+                "низький",
+                "низький-середній",
+                "середній",
+                "середній-високий"
+              ],
+              "verdict_source": "resistance_field.json · existing pipeline",
+              "recomputed_here": false,
+              "scope": "FIELD_ACROSS_RECORDED_YEARS",
+              "independent_per_season_evidence": false,
+              "origin_type": "DERIVED_CALCULATION"
+            },
+            {
+              "what": "modes of action applied in THIS season",
+              "moa_rows_this_season": 8,
+              "modes_with_two_or_more_applications_this_season": [
+                "ФС II інгібітори (триазини)"
+              ],
+              "threshold_applied": null,
+              "why_no_threshold": "no sourced per-season application limit for these modes of action on these crops",
+              "time_scope": "THIS_FIELD_SEASON",
+              "origin_type": "OBSERVED_RECORD"
+            },
+            {
+              "event_confidence": {
+                "висока": 1,
+                "середня": 8
+              },
+              "event_flags": {
+                "норму взято не для культури рядка: найближча культура: за аналогом": 1,
+                "норму взято не для культури рядка: найближча культура: за каталогом": 6,
+                "норму взято не для культури рядка: найближча культура: соняшник": 1
+              },
+              "what": "quality of the protection record"
+            }
+          ],
+          "positive_evidence": [],
+          "negative_evidence": [],
+          "neutral_evidence": [
+            {
+              "what": "field-wide resistance outlook across the recorded years",
+              "outlook": "SIGNAL",
+              "modes_of_action": [
+                "Неонікотиноїди"
+              ],
+              "detail": [
+                {
+                  "moa_code": "IRAC 4A",
+                  "moa_group": "Неонікотиноїди",
+                  "років_поспіль": 3,
+                  "частка_років": 0.667,
+                  "ризик_резистентності": null,
+                  "стан": "сигнал"
+                }
+              ],
+              "time_scope": "FIELD_ACROSS_ALL_RECORDED_YEARS",
+              "established_for_this_season": false,
+              "may_use_later_years_than_this_season": true,
+              "is_an_established_yield_loss": false,
+              "caveat": "this is a RULE verdict on the field's application pattern over years, not a finding independently established for this season"
+            },
+            {
+              "what": "a protection programme is documented for this season",
+              "pesticide_applications": 9,
+              "classes": [
+                "гербіцид",
+                "фунгіцид",
+                "інсектицид"
+              ],
+              "established_season_specific_effect": false,
+              "why": "the programme is recorded, but with no scouting record and no efficacy function nothing about its effect on THIS season is established"
+            }
+          ],
+          "unknown_evidence": [
+            {
+              "what": "how much yield the protection programme saved or lost",
+              "why": "no scouting record and no efficacy model",
+              "explicit_warning": "recorded applications are NOT evidence that pressure was controlled, and their absence is NOT evidence that pressure was absent"
+            }
+          ],
+          "applicable_mechanisms": [
+            "cause.resistance_selection_pressure"
+          ],
+          "canonical_claim_references": [
+            {
+              "legacy_code": "Т6",
+              "cause_id": "cause.resistance_selection_pressure",
+              "effect_claim_id": "поле бази №58::Горох::2026::cause.resistance_selection_pressure::Т6",
+              "state_assessment": "NOT_TESTABLE_REQUIRED_INPUT_MISSING",
+              "effect_state": "UNKNOWN_EFFECT"
+            }
+          ],
+          "component_assessments": {
+            "recorded_applications": 9,
+            "pesticide_applications": 9,
+            "assessment_direction_describes": "THIS_FIELD_SEASON",
+            "assessment_direction_describes_this_season": true,
+            "season_specific_programme": "DOCUMENTED",
+            "season_specific_protection_effect": "NOT_ESTABLISHED",
+            "field_management_outlook": "SIGNAL",
+            "field_management_outlook_scope": "FIELD_ACROSS_ALL_RECORDED_YEARS",
+            "field_outlook_established_for_this_season": false,
+            "outlook_years_in_the_record": [
+              2026
+            ],
+            "applied_rate_is_measured": false,
+            "protection_efficacy": "NOT_ESTABLISHED",
+            "pressure_actually_observed": "NOT_RECORDED",
+            "why_efficacy_not_established": "no scouting record and no efficacy function for these products"
+          },
+          "quantities": {
+            "application_events": {
+              "value": 9,
+              "unit": "events",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "events_by_class": {
+              "гербіцид": 5,
+              "інсектицид": 2,
+              "фунгіцид": 2
+            },
+            "distinct_modes_of_action": {
+              "value": 7,
+              "unit": "modes",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "active_ingredient_load_g_ha": {
+              "value": 5561.1,
+              "unit": "g/ha",
+              "status": "MODELLED_TRANSFERRED",
+              "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+              "method": "product catalogue rate reconstruction",
+              "source": null,
+              "uncertainty": "rate reconstructed for 9 of 11 rows",
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "rate_is_a_measured_applied_dose": false,
+            "applications_per_mode_of_action_this_season": {
+              "QoI — стробілурини": 1,
+              "FRAC A1": 1,
+              "ALS інгібітори (сульфонілсечовини)": 1,
+              "HRAC 5": 1,
+              "ФС II інгібітори (триазини)": 2,
+              "ФС II інгібітори (бензотіадіазіни)": 1,
+              "IRAC 3A": 1,
+              "Неонікотиноїди": 1
+            },
+            "modes_applied_twice_or_more": {
+              "value": 1,
+              "unit": "modes",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "per_season_application_limit": {
+              "value": null,
+              "unit": "applications",
+              "status": "BLOCKED_WITH_REASON",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": "MISSING_SOURCE_COMPATIBLE_METHOD",
+              "why": "no sourced per-season application limit for these modes of action on these crops",
+              "null_is_not_zero": true
+            },
+            "efficacy_percent": {
+              "value": null,
+              "unit": "percent",
+              "status": "BLOCKED_WITH_REASON",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": "MISSING_PRIMARY_MEASUREMENT",
+              "why": "no scouting record of actual pressure and no efficacy function for these products on these crops",
+              "null_is_not_zero": true
+            }
+          },
+          "conditional_scenarios": [],
+          "effect_estimates": [],
+          "numeric_effect_state": "NOT_COMPUTED_VALUE_ABSENT",
+          "has_a_computed_numeric_effect": false,
+          "strict_historical_attributions": [],
+          "missing_inputs": [
+            "scouting_observations",
+            "per_application_target_and_outcome"
+          ],
+          "missing_model_reasons": [
+            {
+              "reason": "APPLICATION_RATE_RECONSTRUCTED_FROM_A_CATALOGUE",
+              "what_is_missing": "the applied rate of most events is taken from a product catalogue, sometimes for a neighbouring crop, not weighed in the field",
+              "flags": {
+                "норму взято не для культури рядка: найближча культура: за аналогом": 1,
+                "норму взято не для культури рядка: найближча культура: за каталогом": 6,
+                "норму взято не для культури рядка: найближча культура: соняшник": 1
+              },
+              "consequence": "active ingredient load is a reconstruction: it supports rotation and resistance reading, not a dose-response claim"
+            },
+            {
+              "reason": "NO_SOURCE_BACKED_RESPONSE_MODEL",
+              "what_is_missing": "no scouting record of actual disease, weed or pest pressure and no published efficacy function for these products on these crops",
+              "consequence": "the programme is described and its resistance pattern judged; no efficacy percentage and no yield effect is produced"
+            }
+          ],
+          "possible_actions": [
+            {
+              "action_id": "action.rotate_moa",
+              "role": "CANDIDATE",
+              "why": "mode-of-action rotation is the standard anti-resistance instrument and the recorded pattern is what it acts on",
+              "conditions": null,
+              "is_a_confirmed_recommendation": false,
+              "lifecycle_state": "ACTIVE",
+              "is_runtime_connected": true,
+              "is_an_executable_recommendation": false,
+              "register_only_note": null
+            },
+            {
+              "action_id": "action.scout_crop",
+              "role": "OBSERVE",
+              "why": "scouting is what would turn the programme into a response to measured pressure",
+              "conditions": null,
+              "is_a_confirmed_recommendation": false,
+              "lifecycle_state": "REGISTER_ONLY",
+              "is_runtime_connected": false,
+              "is_an_executable_recommendation": false,
+              "register_only_note": "canonical identity is locked but this action is NOT connected to the product runtime: it is a named instrument, not an executable recommendation"
+            },
+            {
+              "action_id": "action.evaluate_protection_efficacy",
+              "role": "OBSERVE",
+              "why": "efficacy cannot be judged without observations of the pressure itself",
+              "conditions": null,
+              "is_a_confirmed_recommendation": false,
+              "lifecycle_state": "REGISTER_ONLY",
+              "is_runtime_connected": false,
+              "is_an_executable_recommendation": false,
+              "register_only_note": "canonical identity is locked but this action is NOT connected to the product runtime: it is a named instrument, not an executable recommendation"
+            }
+          ],
+          "conditional_response": "CANDIDATE_ACTION_WITHOUT_QUANTIFIED_RESPONSE",
+          "response_applicability": "the programme and the rotation of modes of action are fully controllable next season; the size of any yield response is not established",
+          "production_risk": "narrowing the rotation raises selection pressure; widening it may cost more per hectare",
+          "evidence_origin": "OBSERVED_RECORD",
+          "evidence_strength": "LOW",
+          "transferability": null,
+          "temporal_validity": "CURRENT_BY_RULE",
+          "source_version": "FRAC · HRAC · IRAC mode-of-action classifications",
+          "method_version": "protection-view/2.0.0",
+          "notes": [],
+          "numeric_effect_invented_for_a_qualitative_state": false,
+          "favorable_practice_counted_as_loss": false,
+          "money_present": false
+        },
+        {
+          "direction_key": "tillage",
+          "direction_label": "Обробіток і трафік",
+          "canonical_field_id": "поле бази №58",
+          "crop": "Горох",
+          "season": 2026,
+          "assessment_scope": "FIELD_CROP_SEASON",
+          "evaluation_state": "EVALUATED",
+          "assessment_direction": "LIMITING",
+          "assessment_direction_is_a_causal_claim": false,
+          "observations": [
+            {
+              "what": "tillage operations recorded in this field-season",
+              "operations": [
+                "Оранка",
+                "Культивація"
+              ],
+              "seasons_with_a_tillage_record_up_to_this_season": 6,
+              "soil_texture": {
+                "пісок": 44.749,
+                "мул": 38.2929,
+                "глина": 16.9581
+              },
+              "usda_texture_class": "SANDY LOAM",
+              "bulk_density_measured": null,
+              "slope_deg": 0.74,
+              "origin_type": "OBSERVED_RECORD"
+            }
+          ],
+          "positive_evidence": [],
+          "negative_evidence": [
+            {
+              "what": "frequent inversion tillage across recorded history",
+              "state": "STATE_PRESENT",
+              "ploughing_share": 0.5,
+              "seasons_with_record": 6,
+              "inversion_seasons": [
+                2022,
+                2024,
+                2026
+              ],
+              "caveat": "a frequent practice is a VIOLATION of the tillage rule; it is not a measured compaction and not a quantified loss"
+            }
+          ],
+          "neutral_evidence": [],
+          "unknown_evidence": [
+            {
+              "what": "actual soil compaction",
+              "why": "no physical measurement"
+            },
+            {
+              "what": "machinery traffic intensity and load",
+              "why": "the journal has no traffic layer"
+            }
+          ],
+          "applicable_mechanisms": [
+            "cause.inversion_tillage_structure_degradation"
+          ],
+          "canonical_claim_references": [
+            {
+              "legacy_code": "Т7",
+              "cause_id": "cause.inversion_tillage_structure_degradation",
+              "effect_claim_id": "поле бази №58::Горох::2026::cause.inversion_tillage_structure_degradation::Т7",
+              "state_assessment": "STATE_PRESENT",
+              "effect_state": "UNKNOWN_EFFECT"
+            }
+          ],
+          "component_assessments": {},
+          "quantities": {
+            "seasons_with_a_tillage_record": {
+              "value": 6,
+              "unit": "seasons",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "tillage_operations_recorded": {
+              "value": 12,
+              "unit": "operations",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "inversion_operations": {
+              "value": 3,
+              "unit": "operations",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "seasons_with_inversion": {
+              "value": 3,
+              "unit": "seasons",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "inversion_frequency": {
+              "value": 0.5,
+              "unit": "fraction",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "this_season_operations": {
+              "value": 2,
+              "unit": "operations",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "this_season_tillage": [
+              "Оранка",
+              "Культивація"
+            ],
+            "measured_compaction": {
+              "value": null,
+              "unit": "g/cm3",
+              "status": "BLOCKED_WITH_REASON",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": "MISSING_PRIMARY_MEASUREMENT",
+              "why": "no bulk density or penetrometer measurement for this field: a practice record is not a measured structural state",
+              "null_is_not_zero": true
+            },
+            "tillage_response_delta_y": {
+              "value": null,
+              "unit": "t/ha",
+              "status": "BLOCKED_WITH_REASON",
+              "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": "MISSING_ACTION_RESPONSE_MODEL",
+              "why": "no sourced response function tying a tillage change to a yield fraction on this soil and climate",
+              "null_is_not_zero": true
+            }
+          },
+          "conditional_scenarios": [],
+          "effect_estimates": [],
+          "numeric_effect_state": "NOT_COMPUTED_VALUE_ABSENT",
+          "has_a_computed_numeric_effect": false,
+          "strict_historical_attributions": [],
+          "missing_inputs": [
+            "measured_bulk_density_or_penetration",
+            "field_traffic_record"
+          ],
+          "missing_model_reasons": [
+            {
+              "reason": "NO_SOURCE_BACKED_RESPONSE_MODEL",
+              "what_is_missing": "LOCKED_CROSSWALK_HAS_NO_CANONICAL_EXPOSURE",
+              "consequence": "the practice is visible; no structural degradation effect is quantified"
+            },
+            {
+              "reason": "REQUIRED_INPUT_NOT_RECORDED",
+              "what_is_missing": "no measured bulk density or penetration resistance for this field",
+              "consequence": "compaction is not claimed as measured; only the practice record is reported"
+            }
+          ],
+          "possible_actions": [
+            {
+              "action_id": "action.adjust_tillage_system",
+              "role": "ADAPT",
+              "why": "the tillage system is chosen every season",
+              "conditions": null,
+              "is_a_confirmed_recommendation": false,
+              "lifecycle_state": "ACTIVE",
+              "is_runtime_connected": true,
+              "is_an_executable_recommendation": false,
+              "register_only_note": null
+            },
+            {
+              "action_id": "action.assess_soil_structure",
+              "role": "OBSERVE",
+              "why": "a structure assessment is what would turn the practice record into a physical state",
+              "conditions": null,
+              "is_a_confirmed_recommendation": false,
+              "lifecycle_state": "REGISTER_ONLY",
+              "is_runtime_connected": false,
+              "is_an_executable_recommendation": false,
+              "register_only_note": "canonical identity is locked but this action is NOT connected to the product runtime: it is a named instrument, not an executable recommendation"
+            },
+            {
+              "action_id": "action.manage_field_traffic",
+              "role": "CANDIDATE",
+              "why": "traffic control is the companion instrument",
+              "conditions": "requires a traffic record",
+              "is_a_confirmed_recommendation": false,
+              "lifecycle_state": "REGISTER_ONLY",
+              "is_runtime_connected": false,
+              "is_an_executable_recommendation": false,
+              "register_only_note": "canonical identity is locked but this action is NOT connected to the product runtime: it is a named instrument, not an executable recommendation"
+            }
+          ],
+          "conditional_response": "CANDIDATE_ACTION_WITHOUT_QUANTIFIED_RESPONSE",
+          "response_applicability": "the tillage system is controllable; without a measured structural state the benefit of changing it is not quantified",
+          "production_risk": "reducing tillage changes residue, weed and establishment behaviour and may need other practices to change with it",
+          "evidence_origin": "OBSERVED_RECORD",
+          "evidence_strength": "LOW",
+          "transferability": null,
+          "temporal_validity": "CURRENT_BY_RULE",
+          "source_version": null,
+          "method_version": "tillage-view/1.0.0",
+          "notes": [],
+          "numeric_effect_invented_for_a_qualitative_state": false,
+          "favorable_practice_counted_as_loss": false,
+          "money_present": false
+        },
+        {
+          "direction_key": "liming",
+          "direction_label": "Вапнування",
+          "canonical_field_id": "поле бази №58",
+          "crop": "Горох",
+          "season": 2026,
+          "assessment_scope": "FIELD",
+          "evaluation_state": "EVALUATED",
+          "assessment_direction": "FAVORABLE",
+          "assessment_direction_is_a_causal_claim": false,
+          "observations": [
+            {
+              "what": "soil reaction measurements of this field",
+              "ph_kcl": 6.9245,
+              "ph_water": 7.2312,
+              "exchangeable_acidity_percent_of_cec": 0.0,
+              "buffer_ph": 7.0,
+              "cec": 15.1375,
+              "acidity_measure_used_by_the_engine": "exchangeable_acidity_percent_of_cec",
+              "protocol_date": "2026-08-12",
+              "ph_method": "xlsx лабораторії",
+              "ph_depth": "NOT_DECLARED",
+              "zones_sampled": 3,
+              "origin_type": "DIRECT_MEASUREMENT"
+            },
+            {
+              "what": "temporal validity of this soil protocol for this season",
+              "soil_evidence_temporal": {
+                "soil_evidence_temporal_class": "MEASURED_CURRENT_SOIL_STATE",
+                "measured_at": "2026-08-12",
+                "protocol_year": 2026,
+                "target_season": 2026,
+                "years_after_the_season": 0,
+                "explanation": "the protocol is dated inside this season's year: it describes the CURRENT soil state, not a state measured before the crop grew",
+                "measured_historical_evidence_invented": false,
+                "persistent_properties_of_the_same_protocol": {
+                  "properties": [
+                    "texture_sand_silt_clay",
+                    "cation_exchange_capacity"
+                  ],
+                  "class": "PERSISTENT_STRUCTURAL_TRANSFERABLE",
+                  "why": "granulometry and cation exchange capacity describe the field, not the season; transferring them back is legitimate and the water balance already relies on them",
+                  "used_by": [
+                    "water balance soil moisture limits",
+                    "potassium and magnesium critical levels"
+                  ]
+                },
+                "classifier": "app/core/причинність/атрибуція.py",
+                "second_definition_created": false,
+                "quantified_historical_effect": false,
+                "quantified_historical_effect_owner": "P2 strict attribution only"
+              },
+              "field_level_observation_repeated_across_seasons": true,
+              "independent_per_season_evidence": false,
+              "origin_type": "DIRECT_MEASUREMENT"
+            },
+            {
+              "liming_model_applicable": true,
+              "liming_model_status": "без вапнування",
+              "liming_model_basis": "водний pH 7.23, ціль класу «легкий» 6.0, дефіцит -1.23 од. — менше за поріг дії 0.3; вапно не потрібне. (буферний pH 7.00 вище межі застосовності 6.75)",
+              "liming_model_rate_source": "водний pH (правило слабобуферних)",
+              "liming_requirement_caco3_kg_ha": 0.0,
+              "liming_requirement_interval": [
+                0.0,
+                0.0
+              ],
+              "liming_requirement_authority": "app/core/liming.py · потреба()",
+              "liming_model_flags": [],
+              "liming_model_error": null,
+              "liming_model_source": "app/core/liming.py · потреба()",
+              "liming_model_statuses_that_decide": [
+                "вапнування",
+                "без вапнування",
+                "на межі"
+              ],
+              "liming_is_required": false,
+              "liming_is_not_required": true,
+              "liming_model_required_status": "вапнування",
+              "liming_model_not_required_status": "без вапнування",
+              "liming_model_boundary_status": "на межі",
+              "liming_model_hold_status": "тримати",
+              "valid_decision_is_not_a_liming_candidate": true,
+              "crop_used_for_the_target_ph": "Горох",
+              "buffer_ph_available": true,
+              "buffer_applicability": false,
+              "cec": 15.1375,
+              "cec_presence_is_not_applicability": true,
+              "usda_texture_class": "SANDY LOAM",
+              "zones_sampled": 3,
+              "note": "the existing liming model applies to this field and returns 'без вапнування'",
+              "second_liming_calculator_created": false,
+              "rate_is_not_computed_here": true,
+              "what": "applicability of the existing liming model to this field"
+            }
+          ],
+          "positive_evidence": [
+            {
+              "what": "soil acidity state",
+              "state": "STATE_ABSENT",
+              "indicators": {
+                "indicator.ph_kcl": 6.9245,
+                "exchangeable_acidity_percent_of_cec": 0.0,
+                "water_ph": 7.2312,
+                "measured_at": "2026-08-12",
+                "measured_before_target_season": false,
+                "acidity_measure_used": "exchangeable_acidity_percent_of_cec",
+                "acid_side_threshold_percent_of_cec": 15
+              },
+              "thresholds": [
+                {
+                  "threshold_key": "ph_alkaline_side_starts",
+                  "value": 7.3,
+                  "unit": "pH units",
+                  "comparison": "above",
+                  "role": "DETECTION_ONLY",
+                  "used_for_effect_size": false,
+                  "authored_by": "PRODUCT_PARAMETER_AUTHORITY",
+                  "authority_id": "soil_response",
+                  "authority_json_pointer": "/показники/pH/лужний_бік/починається_з",
+                  "source_citation": "Zhang et al. (2018), Environ. Sci. Pollut. Res. «Higher cation exchange capacity determined lower critical soil pH and higher Al concentration for soybean»; Kamprath (1970), SSSAJ 34:252–254; USDA-NRCS, Soil Quality Indicators: Soil pH (2011), табл. 1 — за Smith & Doran 1996, SSSA Spec. Publ. 49",
+                  "approval_state": "PROVISIONAL",
+                  "owner_approved": false,
+                  "varies_by_crop": false,
+                  "varies_by_field": false,
+                  "thresholds_version": "cause-detection-thresholds/p1/2.0.0",
+                  "note": "кислий бік джерело веде вільним воднем ємності (поріг 15 % ЄКО), і цієї колонки канонічні ознаки поля не містять"
+                }
+              ],
+              "why_it_matters": "reaction was measured and is inside the working band: a verified favorable soil state"
+            }
+          ],
+          "negative_evidence": [],
+          "neutral_evidence": [],
+          "unknown_evidence": [
+            {
+              "what": "whether soil reaction limited or helped THIS season",
+              "why": "the only protocol is not dated before this season",
+              "soil_evidence_temporal_class": "MEASURED_CURRENT_SOIL_STATE",
+              "current_measured_field_state": "FAVORABLE",
+              "explicit_warning": "the measured reaction describes the field as sampled; it does NOT establish a proven influence on this season"
+            }
+          ],
+          "applicable_mechanisms": [
+            "cause.soil_acidity_constraint"
+          ],
+          "canonical_claim_references": [
+            {
+              "legacy_code": "Г1",
+              "cause_id": "cause.soil_acidity_constraint",
+              "effect_claim_id": "поле бази №58::Горох::2026::cause.soil_acidity_constraint::Г1",
+              "state_assessment": "STATE_ABSENT",
+              "effect_state": "NOT_APPLICABLE"
+            }
+          ],
+          "component_assessments": {
+            "current_measured_field_state": "FAVORABLE",
+            "historical_season_effect_assessment": "NOT_ESTABLISHED",
+            "measured_soil_reaction_state": "FAVORABLE",
+            "assessment_direction_describes": "THE_MEASURED_FIELD_STATE",
+            "assessment_direction_describes_this_season": false,
+            "soil_evidence_temporal_class": "MEASURED_CURRENT_SOIL_STATE",
+            "establishes_a_historical_state_of_this_season": false,
+            "retrospective_hypothesis": {
+              "hypothesis": "FAVORABLE",
+              "protocol_date": "2026-08-12",
+              "target_season": 2026,
+              "requires_assuming": "the measured reaction did not change between the season and the sampling date",
+              "uncertainty": "unquantified"
+            },
+            "existing_liming_model_status": "без вапнування",
+            "existing_liming_model_decides": true,
+            "existing_liming_model_requires_liming": false,
+            "quantified_historical_effect": "NOT_ESTABLISHED"
+          },
+          "quantities": {
+            "liming_model_status": "без вапнування",
+            "liming_model_basis": "водний pH 7.23, ціль класу «легкий» 6.0, дефіцит -1.23 од. — менше за поріг дії 0.3; вапно не потрібне. (буферний pH 7.00 вище межі застосовності 6.75)",
+            "liming_required": false,
+            "theoretical_requirement_caco3_kg_ha": 0.0,
+            "requirement_interval_caco3_kg_ha": [
+              0.0,
+              0.0
+            ],
+            "rate_source": "водний pH (правило слабобуферних)",
+            "rate_is_computed_here": false,
+            "rate_authority": "app/core/liming.py · потреба()",
+            "values": {
+              "theoretical_requirement": {
+                "value": 0.0,
+                "unit": "kg CaCO3/ha",
+                "status": "COMPUTED_ZERO",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": "app/core/liming.py · потреба()",
+                "source": "app/core/liming.py · потреба()",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "measured_exchangeable_acidity": {
+                "value": 0.0,
+                "unit": "% ємності",
+                "status": "COMPUTED_ZERO",
+                "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+                "method": null,
+                "source": "laboratory protocol",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "authority_threshold": {
+                "value": 15.0,
+                "unit": "% ємності",
+                "status": "COMPUTED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": null,
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": null,
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "relative_yield_now": {
+                "value": 1.0,
+                "unit": "fraction",
+                "status": "MODELLED_TRANSFERRED",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": null,
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              },
+              "diagnostic_loss": {
+                "value": 0.0,
+                "unit": "c/ha",
+                "status": "COMPUTED_ZERO",
+                "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+                "method": null,
+                "source": "app/core/фактор_поля/params/відгук_на_рівень.json",
+                "uncertainty": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+                "obstruction": null,
+                "why": null,
+                "null_is_not_zero": true
+              }
+            },
+            "scenario": null,
+            "why_no_scenario": "the existing liming model does not require liming on this field",
+            "acidity_response": {
+              "indicator": "pH",
+              "indicator_name": "Реакція ґрунту",
+              "measured": 0.0,
+              "measured_unit": "% ємності",
+              "extraction": "обмінна кислотність — з протоколу лабораторії; pH — водна витяжка 1:1",
+              "critical_level": null,
+              "critical_level_origin": null,
+              "relative_yield": 1.0,
+              "loss_fraction": 0.0,
+              "diagnostic_loss_c_ha": 0.0,
+              "curve": "кислотність_три_кроки",
+              "curve_ceiling_hit": false,
+              "response_frequency": null,
+              "sources": [
+                "Zhang et al. (2018), Environ. Sci. Pollut. Res. «Higher cation exchange capacity determined lower critical soil pH and higher Al concentration for soybean»; Kamprath (1970), SSSAJ 34:252–254",
+                "USDA-NRCS, Soil Quality Indicators: Soil pH (2011), табл. 1 — за Smith & Doran 1996, SSSA Spec. Publ. 49"
+              ],
+              "authority_status": "PROVISIONAL",
+              "transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+              "extraction_compatibility": {
+                "declared_extraction": "обмінна кислотність — з протоколу лабораторії; pH — водна витяжка 1:1",
+                "method_recorded": true,
+                "calibration_extraction": null,
+                "calibration_source": null,
+                "calibration_compatible": true,
+                "method_compatible": true,
+                "method_compatibility": "чинний",
+                "harmonisation_rule": null,
+                "conversion_factor_invented": false,
+                "measurement_preserved": true,
+                "declared_by": null,
+                "why": "the authority declares the extraction the curve is calibrated on",
+                "authority_vocabulary": "app/core/lab.py"
+              },
+              "measurement_preserved": true,
+              "target_level": 15.0,
+              "loss_fraction_at_target": 0.1
+            }
+          },
+          "conditional_scenarios": [],
+          "effect_estimates": [],
+          "numeric_effect_state": "NOT_COMPUTED_VALUE_ABSENT",
+          "has_a_computed_numeric_effect": false,
+          "strict_historical_attributions": [],
+          "missing_inputs": [],
+          "missing_model_reasons": [
+            {
+              "reason": "MEASUREMENT_LATER_THAN_THE_TARGET_SEASON",
+              "protocol_date": "2026-08-12",
+              "target_season": 2026,
+              "what_is_missing": "a protocol dated before this season",
+              "consequence": "a 2026 laboratory value is not treated as a directly measured state of an earlier season"
+            }
+          ],
+          "possible_actions": [
+            {
+              "action_id": "action.soil_sampling",
+              "role": "OBSERVE",
+              "why": "exchangeable acidity with the sampling date is what the authority actually calibrates on",
+              "conditions": null,
+              "is_a_confirmed_recommendation": false,
+              "lifecycle_state": "ACTIVE",
+              "is_runtime_connected": true,
+              "is_an_executable_recommendation": false,
+              "register_only_note": null
+            }
+          ],
+          "conditional_response": "MAINTAIN_CURRENT_PRACTICE",
+          "response_applicability": "the existing liming model applies to this field and returns 'без вапнування'",
+          "production_risk": "over-liming raises pH beyond the band and can depress micronutrient availability",
+          "evidence_origin": "DIRECT_MEASUREMENT",
+          "evidence_strength": "LOW",
+          "transferability": null,
+          "temporal_validity": "AGE_KNOWN_VALIDITY_UNASSESSED",
+          "source_version": "soil_response authority via відгук_ґрунту",
+          "method_version": "liming-view/2.0.0 · reuses app/core/liming.py",
+          "notes": [
+            "no liming candidate: reaction is already inside the working band"
+          ],
+          "numeric_effect_invented_for_a_qualitative_state": false,
+          "favorable_practice_counted_as_loss": false,
+          "money_present": false
+        },
+        {
+          "direction_key": "water",
+          "direction_label": "Водний режим",
+          "canonical_field_id": "поле бази №58",
+          "crop": "Горох",
+          "season": 2026,
+          "assessment_scope": "FIELD_CROP_SEASON",
+          "evaluation_state": "EVALUATED",
+          "assessment_direction": "LIMITING",
+          "assessment_direction_is_a_causal_claim": false,
+          "observations": [
+            {
+              "what": "critical-phase water exposure of this field-season",
+              "critical_phase_start": "2026-05-26",
+              "critical_phase_end": "2026-07-08",
+              "critical_phase_days": 44,
+              "critical_phase_eta_etc": 0.691,
+              "whole_season_eta_etc": 0.771,
+              "detection_scope": "CRITICAL_PHASE",
+              "effect_multiplier_scope": "WHOLE_SEASON",
+              "phase_evidence": "PHASE_FROM_RECORDED_SOWING_DATE",
+              "origin_type": "DERIVED_CALCULATION"
+            }
+          ],
+          "positive_evidence": [],
+          "negative_evidence": [
+            {
+              "what": "excess water penalty over the reference frontier peers",
+              "diagnostic_contribution_to_yield_gap_t_ha": 0.156533,
+              "strict_booked_t_ha": 0.0
+            }
+          ],
+          "neutral_evidence": [],
+          "unknown_evidence": [],
+          "applicable_mechanisms": [
+            "cause.water_stress",
+            "exposure.critical_phase_water_deficit"
+          ],
+          "canonical_claim_references": [
+            {
+              "legacy_code": "П3",
+              "cause_id": "cause.water_stress",
+              "effect_claim_id": "поле бази №58::Горох::2026::cause.water_stress::П3",
+              "state_assessment": "STATE_PRESENT",
+              "effect_state": "TRANSFERRED_EXTERNAL"
+            },
+            {
+              "legacy_code": "П4",
+              "cause_id": "exposure.critical_phase_low_precipitation",
+              "effect_claim_id": "поле бази №58::Горох::2026::exposure.critical_phase_low_precipitation::П4",
+              "state_assessment": "STATE_ABSENT",
+              "effect_state": "NOT_APPLICABLE"
+            },
+            {
+              "legacy_code": "П5",
+              "cause_id": "cause.water_stress",
+              "effect_claim_id": "поле бази №58::Горох::2026::cause.water_stress::П5",
+              "state_assessment": "STATE_ABSENT",
+              "effect_state": "NOT_APPLICABLE"
+            }
+          ],
+          "component_assessments": {
+            "historical_water_loss_booked_t_ha": 0.0,
+            "historical_attribution_implies_a_future_gain": false,
+            "future_conditional_response": "NOT_ESTABLISHED",
+            "why_future_response_not_established": "no action, baseline, alternative and sourced conditional response model for rainfed critical-phase water deficit",
+            "water_deficit_itself_is_controllable": false
+          },
+          "quantities": {
+            "raw_modelled_water_pressure": {
+              "value": 0.156533,
+              "unit": "t/ha",
+              "status": "DIAGNOSTIC_ONLY",
+              "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+              "method": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+              "source": "FAO_33_DOORENBOS_KASSAM_1979",
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "diagnostic_contribution_to_yield_gap": {
+              "value": 0.156533,
+              "unit": "t/ha",
+              "status": "DIAGNOSTIC_ONLY",
+              "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "strict_attributed_loss": {
+              "value": 0.0,
+              "unit": "t/ha",
+              "status": "BLOCKED_WITH_REASON",
+              "evidence_level": "C_STRICT_HISTORICAL_ATTRIBUTION",
+              "method": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+              "source": null,
+              "uncertainty": null,
+              "obstruction": "OVERLAP_OR_DOUBLE_COUNTING_RISK",
+              "why": "TRANSFERABILITY_NOT_PERMITTED",
+              "null_is_not_zero": true
+            },
+            "critical_phase_eta_etc": {
+              "value": 0.691,
+              "unit": "ratio",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "whole_season_eta_etc": {
+              "value": 0.771,
+              "unit": "ratio",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "critical_phase_days": {
+              "value": 44,
+              "unit": "days",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "irrigation_response_delta_y": {
+              "value": null,
+              "unit": "t/ha",
+              "status": "BLOCKED_WITH_REASON",
+              "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": "MISSING_ACTION_RESPONSE_MODEL",
+              "why": "this field is rainfed: the deficit itself is not a controllable action, and no sourced response function exists for moisture retention on this soil and climate",
+              "null_is_not_zero": true
+            }
+          },
+          "conditional_scenarios": [],
+          "effect_estimates": [
+            {
+              "cause_id": "cause.water_stress",
+              "raw_modelled_water_pressure_t_ha": 0.156533,
+              "diagnostic_contribution_to_yield_gap_t_ha": 0.156533,
+              "raw_pressure_is_explained_shortfall": false,
+              "diagnostic_contribution_bounded_by_yield_gap": true,
+              "comparator_state": "QUALIFIED",
+              "reference_frontier_member_count": 3,
+              "per_peer_counterfactuals": [
+                {
+                  "masked_field": "поле бази №63",
+                  "observed_yield_t_ha": 5.17,
+                  "peer_water_loss_fraction": 0.24034999999999995,
+                  "implied_no_water_baseline_t_ha": 6.805766,
+                  "excess_water_penalty_t_ha": 0.156533,
+                  "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+                  "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+                  "field_specific_strong": true
+                },
+                {
+                  "masked_field": "поле бази №62",
+                  "observed_yield_t_ha": 5.16,
+                  "peer_water_loss_fraction": 0.22654999999999992,
+                  "implied_no_water_baseline_t_ha": 6.671407,
+                  "excess_water_penalty_t_ha": 0.245508,
+                  "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+                  "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+                  "field_specific_strong": true
+                },
+                {
+                  "masked_field": "поле бази №61",
+                  "observed_yield_t_ha": 4.8,
+                  "peer_water_loss_fraction": 0.24494999999999995,
+                  "implied_no_water_baseline_t_ha": 6.357195,
+                  "excess_water_penalty_t_ha": 0.116972,
+                  "formula": "max(0, f_target - f_peer) * Yobs_peer / (1 - f_peer)",
+                  "water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+                  "field_specific_strong": true
+                }
+              ],
+              "top3_cutoff_tie_audit": {
+                "cutoff_rank": 3,
+                "pool_count": 3,
+                "yield_precision_c_ha": 0.001,
+                "tie_at_cutoff": false,
+                "tied_fields": [],
+                "valid_top3_sets": 1,
+                "chosen_set_rule": "sort by yield descending, then field id ascending",
+                "sensitivity": {
+                  "tie_at_cutoff": false,
+                  "sets_evaluated": 1,
+                  "admissible_sets": 1,
+                  "sets_without_sufficient_evidence": 0,
+                  "all_admissible_sets_evaluated": true,
+                  "stable_within_tolerance": true,
+                  "tolerance_t_ha": 0.005,
+                  "note": "no tie at the rank-3 cutoff: the frontier identity is not ambiguous at the stored yield precision"
+                }
+              },
+              "water_evidence_quality": {
+                "target_water_model_quality_state": "FIELD_SPECIFIC_STRONG",
+                "target_field_specific_strong": true,
+                "frontier_quality_states": [
+                  "FIELD_SPECIFIC_STRONG",
+                  "FIELD_SPECIFIC_STRONG",
+                  "FIELD_SPECIFIC_STRONG"
+                ],
+                "frontier_all_field_specific_strong": true,
+                "canonical_quality_gate_passed": true,
+                "gate_rule": "target AND all three frontier members must be FIELD_SPECIFIC_STRONG with a directly sourced Ky",
+                "weak_evidence_may_stay_diagnostic": true,
+                "weak_evidence_may_not_book_silently": true
+              },
+              "unit": "t/ha",
+              "numeric_state": "COMPUTED_NONZERO",
+              "numeric_keys_present": [
+                "diagnostic_contribution_to_yield_gap_t_ha",
+                "raw_modelled_water_pressure_t_ha"
+              ],
+              "numeric_values_known": 2,
+              "null_counted_as_zero": false
+            }
+          ],
+          "numeric_effect_state": "COMPUTED_NONZERO",
+          "has_a_computed_numeric_effect": true,
+          "strict_historical_attributions": [],
+          "missing_inputs": [],
+          "missing_model_reasons": [
+            {
+              "reason": "TRANSFERABILITY_NOT_PERMITTED",
+              "what_is_missing": "strict booking conditions",
+              "consequence": "the physical estimate stays diagnostic; it does not reduce strict UNATTRIBUTED and does not become money"
+            }
+          ],
+          "possible_actions": [
+            {
+              "action_id": "action.residue_management",
+              "role": "CANDIDATE",
+              "why": "moisture retention is the standard instrument where the critical phase runs dry",
+              "conditions": "no response function for this farm",
+              "is_a_confirmed_recommendation": false,
+              "lifecycle_state": "ACTIVE",
+              "is_runtime_connected": true,
+              "is_an_executable_recommendation": false,
+              "register_only_note": null
+            },
+            {
+              "action_id": "action.adjust_tillage_system",
+              "role": "CANDIDATE",
+              "why": "tillage changes infiltration and storage; the water effect is not re-booked under tillage",
+              "conditions": null,
+              "is_a_confirmed_recommendation": false,
+              "lifecycle_state": "ACTIVE",
+              "is_runtime_connected": true,
+              "is_an_executable_recommendation": false,
+              "register_only_note": null
+            }
+          ],
+          "conditional_response": "CANDIDATE_ACTION_WITHOUT_QUANTIFIED_RESPONSE",
+          "response_applicability": "rainfed: the deficit itself is not controllable; retention and crop choice are",
+          "production_risk": "residue and reduced tillage change weed and establishment behaviour",
+          "evidence_origin": "DERIVED_CALCULATION",
+          "evidence_strength": "LOW",
+          "transferability": "LIMITED_TRANSFER",
+          "temporal_validity": "CURRENT_BY_RULE",
+          "source_version": "FAO_33_DOORENBOS_KASSAM_1979",
+          "method_version": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+          "notes": [],
+          "numeric_effect_invented_for_a_qualitative_state": false,
+          "favorable_practice_counted_as_loss": false,
+          "money_present": false
+        },
+        {
+          "direction_key": "precision",
+          "direction_label": "Точне управління",
+          "canonical_field_id": "поле бази №58",
+          "crop": "Горох",
+          "season": 2026,
+          "assessment_scope": "FIELD",
+          "evaluation_state": "EVALUATED",
+          "assessment_direction": "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED",
+          "assessment_direction_is_a_causal_claim": false,
+          "observations": [
+            {
+              "what": "spatial support available for this field",
+              "measured_soil_zones": 3,
+              "zonal_rows_read": 3,
+              "unique_zone_ids": 3,
+              "zone_rows_without_an_id": 0,
+              "duplicate_zone_id_rows": 0,
+              "duplicates_counted_as_independent_zones": false,
+              "duplicate_value_conflicts": [],
+              "spatial_support_class": "MEASURED_ZONAL_SAMPLING",
+              "zones_declared_in_the_soil_summary": 3,
+              "field_contour_available": true,
+              "field_area_ha": 62.1,
+              "modelled_zones": null,
+              "measured_zonal_yield": null,
+              "field_level_observation_repeated_across_seasons": true,
+              "independent_per_season_evidence": false,
+              "origin_type": "DIRECT_MEASUREMENT"
+            },
+            {
+              "what": "measured spread across soil zones",
+              "by_indicator": {
+                "ph_kcl": {
+                  "zones": 3,
+                  "min": 6.76,
+                  "max": 7.24,
+                  "median": 6.98,
+                  "spread": 0.48,
+                  "relative_spread": 0.0688
+                },
+                "p_bray": {
+                  "zones": 3,
+                  "min": 39.17,
+                  "max": 169.0,
+                  "median": 50.0,
+                  "spread": 129.83,
+                  "relative_spread": 2.5966
+                },
+                "potassium": {
+                  "zones": 3,
+                  "min": 71.25,
+                  "max": 272.2,
+                  "median": 122.4,
+                  "spread": 200.95,
+                  "relative_spread": 1.6417
+                },
+                "magnesium": {
+                  "zones": 3,
+                  "min": 55.87,
+                  "max": 185.0,
+                  "median": 96.62,
+                  "spread": 129.13,
+                  "relative_spread": 1.3365
+                },
+                "sulfur": {
+                  "zones": 3,
+                  "min": 3.586,
+                  "max": 6.573,
+                  "median": 4.631,
+                  "spread": 2.987,
+                  "relative_spread": 0.645
+                },
+                "exchangeable_acidity_percent": {
+                  "zones": 3,
+                  "min": 0.0,
+                  "max": 0.0,
+                  "median": 0.0,
+                  "spread": 0.0,
+                  "relative_spread": null
+                }
+              },
+              "origin_type": "DIRECT_MEASUREMENT",
+              "modelled_not_measured": false
+            }
+          ],
+          "positive_evidence": [],
+          "negative_evidence": [],
+          "neutral_evidence": [
+            {
+              "what": "material measured heterogeneity between soil zones",
+              "indicators": [
+                "p_bray",
+                "potassium",
+                "magnesium",
+                "sulfur"
+              ],
+              "detail": {
+                "p_bray": {
+                  "zones": 3,
+                  "min": 39.17,
+                  "max": 169.0,
+                  "median": 50.0,
+                  "spread": 129.83,
+                  "relative_spread": 2.5966
+                },
+                "potassium": {
+                  "zones": 3,
+                  "min": 71.25,
+                  "max": 272.2,
+                  "median": 122.4,
+                  "spread": 200.95,
+                  "relative_spread": 1.6417
+                },
+                "magnesium": {
+                  "zones": 3,
+                  "min": 55.87,
+                  "max": 185.0,
+                  "median": 96.62,
+                  "spread": 129.13,
+                  "relative_spread": 1.3365
+                },
+                "sulfur": {
+                  "zones": 3,
+                  "min": 3.586,
+                  "max": 6.573,
+                  "median": 4.631,
+                  "spread": 2.987,
+                  "relative_spread": 0.645
+                }
+              },
+              "requires_decision_assessment": true,
+              "is_an_established_yield_loss": false,
+              "caveat": "a uniform application over this spread treats unlike zones alike, but neither the loss from doing so nor the gain from differentiating it is established here"
+            }
+          ],
+          "unknown_evidence": [],
+          "applicable_mechanisms": [
+            "state.within_field_soil_heterogeneity"
+          ],
+          "canonical_claim_references": [],
+          "component_assessments": {
+            "assessment_direction_describes": "THE_MEASURED_FIELD_STATE",
+            "assessment_direction_describes_this_season": false,
+            "measured_soil_heterogeneity": "MATERIAL",
+            "heterogeneous_indicators": [
+              "p_bray",
+              "potassium",
+              "magnesium",
+              "sulfur"
+            ],
+            "spatial_support_class": "MEASURED_ZONAL_SAMPLING",
+            "unique_zone_ids": 3,
+            "yield_influence_of_uniform_management": "NOT_ESTABLISHED",
+            "benefit_of_variable_rate_management": "NOT_ESTABLISHED",
+            "why_not_established": "no measured zonal yield and no management contrast on this field"
+          },
+          "quantities": {
+            "measured_zones": {
+              "value": 3,
+              "unit": "zones",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "zone_conflicts": {
+              "value": 0,
+              "unit": "conflicts",
+              "status": "COMPUTED_ZERO",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "field_area_ha": {
+              "value": 62.1,
+              "unit": "ha",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "hectares_per_measured_zone": {
+              "value": 20.7,
+              "unit": "ha/zone",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "indicators_with_material_spread": {
+              "value": 4,
+              "unit": "indicators",
+              "status": "COMPUTED",
+              "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": null,
+              "why": null,
+              "null_is_not_zero": true
+            },
+            "spread_by_indicator": {
+              "ph_kcl": {
+                "zones": 3,
+                "min": 6.76,
+                "max": 7.24,
+                "median": 6.98,
+                "spread": 0.48,
+                "relative_spread": 0.0688
+              },
+              "p_bray": {
+                "zones": 3,
+                "min": 39.17,
+                "max": 169.0,
+                "median": 50.0,
+                "spread": 129.83,
+                "relative_spread": 2.5966
+              },
+              "potassium": {
+                "zones": 3,
+                "min": 71.25,
+                "max": 272.2,
+                "median": 122.4,
+                "spread": 200.95,
+                "relative_spread": 1.6417
+              },
+              "magnesium": {
+                "zones": 3,
+                "min": 55.87,
+                "max": 185.0,
+                "median": 96.62,
+                "spread": 129.13,
+                "relative_spread": 1.3365
+              },
+              "sulfur": {
+                "zones": 3,
+                "min": 3.586,
+                "max": 6.573,
+                "median": 4.631,
+                "spread": 2.987,
+                "relative_spread": 0.645
+              },
+              "exchangeable_acidity_percent": {
+                "zones": 3,
+                "min": 0.0,
+                "max": 0.0,
+                "median": 0.0,
+                "spread": 0.0,
+                "relative_spread": null
+              }
+            },
+            "variable_rate_delta_y": {
+              "value": null,
+              "unit": "t/ha",
+              "status": "BLOCKED_WITH_REASON",
+              "evidence_level": "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+              "method": null,
+              "source": null,
+              "uncertainty": null,
+              "obstruction": "MISSING_ACTION_RESPONSE_MODEL",
+              "why": "no measured per-zone yield and no uniform-versus-variable management contrast on this field: the gain from differentiating cannot be estimated, and soil variation alone does not establish it",
+              "null_is_not_zero": true
+            },
+            "zonal_correction_scenario_requires": [
+              "measured per-zone yield OR a zonal management contrast",
+              "a per-zone response model tied to the zonal indicator"
+            ]
+          },
+          "conditional_scenarios": [],
+          "effect_estimates": [],
+          "numeric_effect_state": "NOT_COMPUTED_VALUE_ABSENT",
+          "has_a_computed_numeric_effect": false,
+          "strict_historical_attributions": [],
+          "missing_inputs": [
+            "measured_zonal_yield",
+            "zonal_management_contrast"
+          ],
+          "missing_model_reasons": [
+            {
+              "reason": "REQUIRED_INPUT_NOT_RECORDED",
+              "what_is_missing": "no per-zone yield measurement anywhere in the snapshot",
+              "consequence": "the benefit of differentiated management is not quantified; no zonal yield is invented"
+            },
+            {
+              "reason": "NO_MEASURED_ZONAL_YIELD_RESPONSE",
+              "what_is_missing": "no measured per-zone yield and no controlled uniform-versus-variable management contrast on this field",
+              "consequence": "measured soil heterogeneity is reported as a finding requiring decision assessment; it is NOT classified as an established negative yield influence"
+            }
+          ],
+          "possible_actions": [
+            {
+              "action_id": "action.soil_sampling",
+              "role": "MAINTAIN",
+              "why": "zonal sampling already exists here and is what makes the spread visible",
+              "conditions": null,
+              "is_a_confirmed_recommendation": false,
+              "lifecycle_state": "ACTIVE",
+              "is_runtime_connected": true,
+              "is_an_executable_recommendation": false,
+              "register_only_note": null
+            },
+            {
+              "action_id": "action.calibrate_application_equipment",
+              "role": "CANDIDATE",
+              "why": "differentiated application needs equipment able to vary the rate",
+              "conditions": "no measured zonal yield response",
+              "is_a_confirmed_recommendation": false,
+              "lifecycle_state": "REGISTER_ONLY",
+              "is_runtime_connected": false,
+              "is_an_executable_recommendation": false,
+              "register_only_note": "canonical identity is locked but this action is NOT connected to the product runtime: it is a named instrument, not an executable recommendation"
+            }
+          ],
+          "conditional_response": "CANDIDATE_ACTION_WITHOUT_QUANTIFIED_RESPONSE",
+          "response_applicability": "the spread is measured on soil, not on yield; the field conclusion is not transferred to every zone",
+          "production_risk": "differentiating without a measured zonal response may move cost without moving yield",
+          "evidence_origin": "DIRECT_MEASUREMENT",
+          "evidence_strength": "LOW",
+          "transferability": null,
+          "temporal_validity": "NOT_TIME_SENSITIVE",
+          "source_version": null,
+          "method_version": "precision-view/1.0.0",
+          "notes": [],
+          "numeric_effect_invented_for_a_qualitative_state": false,
+          "favorable_practice_counted_as_loss": false,
+          "money_present": false
+        }
+      ],
+      "direction_evaluation_states": {
+        "EVALUATED": 8,
+        "EVALUATED_WITH_PARTIAL_INPUTS": 1
+      },
+      "direction_assessment_directions": {
+        "FAVORABLE": 2,
+        "LIMITING": 3,
+        "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED": 2,
+        "UNKNOWN": 2
+      },
+      "directions_evaluated": 9,
+      "directions_total": 9,
+      "nine_effects_sum_to_the_shortfall": false
+    }
+  ],
+  "directions": [
+    {
+      "direction_key": "hybrid",
+      "evaluated_on_any_season": true,
+      "evaluation_state": "EVALUATED",
+      "field_level_assessment_direction": "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED",
+      "seasons_evaluated": 6,
+      "evaluation_states_by_season": {
+        "EVALUATED": 6
+      },
+      "assessment_directions_by_season": {
+        "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED": 4,
+        "UNKNOWN": 2
+      },
+      "scope": "FIELD_CROP_SEASON"
+    },
+    {
+      "direction_key": "sowing",
+      "evaluated_on_any_season": true,
+      "evaluation_state": "EVALUATED",
+      "field_level_assessment_direction": "UNKNOWN",
+      "seasons_evaluated": 6,
+      "evaluation_states_by_season": {
+        "EVALUATED_WITH_PARTIAL_INPUTS": 6
+      },
+      "assessment_directions_by_season": {
+        "UNKNOWN": 6
+      },
+      "scope": "FIELD_CROP_SEASON"
+    },
+    {
+      "direction_key": "nutrition",
+      "evaluated_on_any_season": true,
+      "evaluation_state": "EVALUATED",
+      "field_level_assessment_direction": "LIMITING",
+      "seasons_evaluated": 6,
+      "evaluation_states_by_season": {
+        "EVALUATED": 6
+      },
+      "assessment_directions_by_season": {
+        "LIMITING": 6
+      },
+      "scope": "FIELD"
+    },
+    {
+      "direction_key": "rotation",
+      "evaluated_on_any_season": true,
+      "evaluation_state": "EVALUATED",
+      "field_level_assessment_direction": "LIMITING",
+      "seasons_evaluated": 6,
+      "evaluation_states_by_season": {
+        "EVALUATED": 4,
+        "EVALUATED_WITH_PARTIAL_INPUTS": 1,
+        "NOT_EVALUATED_REQUIRED_INPUT_MISSING": 1
+      },
+      "assessment_directions_by_season": {
+        "FAVORABLE": 2,
+        "LIMITING": 2,
+        "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED": 1,
+        "UNKNOWN": 1
+      },
+      "scope": "FIELD_CROP_SEASON"
+    },
+    {
+      "direction_key": "protection",
+      "evaluated_on_any_season": true,
+      "evaluation_state": "EVALUATED",
+      "field_level_assessment_direction": "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED",
+      "seasons_evaluated": 6,
+      "evaluation_states_by_season": {
+        "EVALUATED": 6
+      },
+      "assessment_directions_by_season": {
+        "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED": 6
+      },
+      "scope": "FIELD_CROP_SEASON"
+    },
+    {
+      "direction_key": "tillage",
+      "evaluated_on_any_season": true,
+      "evaluation_state": "EVALUATED",
+      "field_level_assessment_direction": "LIMITING",
+      "seasons_evaluated": 6,
+      "evaluation_states_by_season": {
+        "EVALUATED": 4,
+        "EVALUATED_WITH_PARTIAL_INPUTS": 2
+      },
+      "assessment_directions_by_season": {
+        "FAVORABLE": 2,
+        "LIMITING": 2,
+        "UNKNOWN": 2
+      },
+      "scope": "FIELD_CROP_SEASON"
+    },
+    {
+      "direction_key": "liming",
+      "evaluated_on_any_season": true,
+      "evaluation_state": "EVALUATED",
+      "field_level_assessment_direction": "FAVORABLE",
+      "seasons_evaluated": 6,
+      "evaluation_states_by_season": {
+        "EVALUATED": 6
+      },
+      "assessment_directions_by_season": {
+        "FAVORABLE": 6
+      },
+      "scope": "FIELD"
+    },
+    {
+      "direction_key": "water",
+      "evaluated_on_any_season": true,
+      "evaluation_state": "EVALUATED",
+      "field_level_assessment_direction": "LIMITING",
+      "seasons_evaluated": 6,
+      "evaluation_states_by_season": {
+        "EVALUATED": 6
+      },
+      "assessment_directions_by_season": {
+        "FAVORABLE": 2,
+        "LIMITING": 2,
+        "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED": 2
+      },
+      "scope": "FIELD_CROP_SEASON"
+    },
+    {
+      "direction_key": "precision",
+      "evaluated_on_any_season": true,
+      "evaluation_state": "EVALUATED",
+      "field_level_assessment_direction": "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED",
+      "seasons_evaluated": 6,
+      "evaluation_states_by_season": {
+        "EVALUATED": 6
+      },
+      "assessment_directions_by_season": {
+        "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED": 6
+      },
+      "scope": "FIELD"
+    }
+  ],
+  "direction_keys": [
+    "hybrid",
+    "sowing",
+    "nutrition",
+    "rotation",
+    "protection",
+    "tillage",
+    "liming",
+    "water",
+    "precision"
+  ],
+  "contract": {
+    "schema": "fieldfactor.screen03-field/v1.0",
+    "version": "screen03-nine-directions/1.1.0",
+    "direction_keys": [
+      "hybrid",
+      "sowing",
+      "nutrition",
+      "rotation",
+      "protection",
+      "tillage",
+      "liming",
+      "water",
+      "precision"
+    ],
+    "direction_labels": {
+      "hybrid": "Культура і гібрид",
+      "sowing": "Сівба",
+      "nutrition": "Система живлення",
+      "rotation": "Ротація",
+      "protection": "Система захисту",
+      "tillage": "Обробіток і трафік",
+      "liming": "Вапнування",
+      "water": "Водний режим",
+      "precision": "Точне управління"
+    },
+    "direction_keys_source": "app/web/звіт-03.js · НАПРЯМИ (frontend contract, mirrored here, not invented)",
+    "evaluation_states": [
+      "EVALUATED",
+      "EVALUATED_WITH_PARTIAL_INPUTS",
+      "NOT_EVALUATED_REQUIRED_INPUT_MISSING",
+      "NOT_APPLICABLE"
+    ],
+    "assessment_directions": [
+      "FAVORABLE",
+      "LIMITING",
+      "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED",
+      "UNKNOWN",
+      "NOT_APPLICABLE"
+    ],
+    "assessment_directions_are_causal_claims": false,
+    "conditional_response_states": [
+      "CONDITIONAL_RESPONSE_SUPPORTED",
+      "CANDIDATE_ACTION_WITHOUT_QUANTIFIED_RESPONSE",
+      "MAINTAIN_CURRENT_PRACTICE",
+      "NO_SUPPORTED_ACTION_IDENTIFIED"
+    ],
+    "missing_number_reasons": [
+      "APPLICATION_RATE_RECONSTRUCTED_FROM_A_CATALOGUE",
+      "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED",
+      "MEASUREMENT_LATER_THAN_THE_TARGET_SEASON",
+      "NO_ESTABLISHED_AGRONOMIC_WINDOW_FOR_THIS_CROP",
+      "NO_MEASURED_ZONAL_YIELD_RESPONSE",
+      "NO_SOURCE_BACKED_RESPONSE_MODEL",
+      "NO_VALID_ATTAINABLE_REFERENCE",
+      "NUMERIC_EFFECT_OWNED_BY_ANOTHER_DIRECTION",
+      "OBSERVED_CONTRAST_IS_NOT_A_CAUSAL_IDENTIFICATION",
+      "OPERATION_JOURNAL_LAYER_ABSENT_IN_SNAPSHOT",
+      "REQUIRED_INPUT_NOT_RECORDED",
+      "UNRESOLVED_OVERLAP_WITH_ANOTHER_DIRECTION"
+    ],
+    "numeric_states": [
+      "COMPUTED_NONZERO",
+      "COMPUTED_LEGITIMATE_ZERO",
+      "NOT_COMPUTED_VALUE_ABSENT"
+    ],
+    "null_counts_as_a_computed_number": false,
+    "null_is_never_converted_to_zero": true,
+    "action_lifecycle_states": [
+      "ACTIVE",
+      "REGISTER_ONLY"
+    ],
+    "register_only_action_is_an_executable_recommendation": false,
+    "component_assessments_separate_evidence_from_optimality": true,
+    "observed_contrast_is_a_causal_claim": false,
+    "measured_heterogeneity_is_a_yield_effect": false,
+    "second_cause_ontology_created": false,
+    "second_reference_formula_created": false,
+    "second_water_engine_created": false,
+    "nine_effects_sum_to_the_physical_shortfall": false,
+    "one_mechanism_may_inform_several_directions": true,
+    "one_historical_loss_has_one_money_owner": true,
+    "signed_deviation_preserved": true,
+    "positive_deviation_is_a_fact_not_a_negative_loss": true,
+    "money_present": false
+  },
+  "evaluator_inputs": {
+    "evaluators": 9,
+    "inputs_by_direction": {
+      "hybrid": [
+        "operation journal hybrid",
+        "crop sequence",
+        "own-field crop history",
+        "soil texture class"
+      ],
+      "sowing": [
+        "recorded sowing date and its source",
+        "seeding rate",
+        "P1 cold start",
+        "P1 dry seedbed"
+      ],
+      "nutrition": [
+        "applied N P K Mg S",
+        "soil laboratory levels",
+        "soil_response critical levels",
+        "protocol date",
+        "P1 Г2…Г6"
+      ],
+      "rotation": [
+        "predecessors",
+        "P1 Т3 monocrop",
+        "P1 Т4 return interval"
+      ],
+      "protection": [
+        "recorded protection events with product, class and mode of action",
+        "active ingredient load (reconstructed rates)",
+        "modes of action applied per year",
+        "existing pipeline resistance verdict per field",
+        "P1 Т6"
+      ],
+      "tillage": [
+        "tillage operations",
+        "tillage history",
+        "texture",
+        "bulk density",
+        "slope",
+        "P1 Т7"
+      ],
+      "liming": [
+        "pH KCl",
+        "water pH",
+        "exchangeable acidity",
+        "buffer pH",
+        "CEC",
+        "protocol date",
+        "existing liming model applicability",
+        "P1 Г1"
+      ],
+      "water": [
+        "P1 П3 П4 П5",
+        "P2 water attribution",
+        "per-peer counterfactuals",
+        "tie audit",
+        "evidence quality"
+      ],
+      "precision": [
+        "measured soil zones",
+        "field geometry",
+        "per-indicator zonal spread"
+      ]
+    },
+    "assessment_grain_by_direction": {
+      "hybrid": "FIELD_CROP_SEASON",
+      "sowing": "FIELD_CROP_SEASON",
+      "nutrition": "FIELD",
+      "rotation": "FIELD_CROP_SEASON",
+      "protection": "FIELD_CROP_SEASON",
+      "tillage": "FIELD_CROP_SEASON",
+      "liming": "FIELD",
+      "water": "FIELD_CROP_SEASON",
+      "precision": "FIELD"
+    },
+    "field_grain_direction_does_not_claim_a_season_effect": true,
+    "historical_season_effect_needs_evidence_dated_before_the_season": true,
+    "field_wide_verdict_cannot_become_a_season_finding": true,
+    "historical_attribution_implies_a_future_gain": false,
+    "water_effect_single_owner": "water",
+    "no_direction_invents_a_numeric_effect": true,
+    "soil_response_authority_reused": true,
+    "liming_model_reused": "app/core/liming.py"
+  },
+  "data_snapshot_id": "еталон-ca74ed810e317cf64a0f",
+  "farm": "господарство",
+  "quantitative_coverage": {
+    "quantities_examined": 396,
+    "numeric_values_computed": 295,
+    "legitimate_zeros": 50,
+    "recorded_text_or_date_facts": 6,
+    "transferred_model_values": 36,
+    "quantities_blocked": 72,
+    "conditional_scenarios": 6,
+    "conditional_scenarios_valued": 0,
+    "strict_attributions": 0,
+    "diagnostic_effects": 6,
+    "by_status": {
+      "BLOCKED_WITH_REASON": 72,
+      "COMPUTED": 211,
+      "COMPUTED_ZERO": 50,
+      "DIAGNOSTIC_ONLY": 4,
+      "MODELLED_TRANSFERRED": 36,
+      "NOT_APPLICABLE": 23
+    },
+    "obstructions": {
+      "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN": 6,
+      "MISSING_ACTION_RESPONSE_MODEL": 24,
+      "MISSING_PRIMARY_MEASUREMENT": 12,
+      "MISSING_SOURCE_COMPATIBLE_METHOD": 24,
+      "OVERLAP_OR_DOUBLE_COUNTING_RISK": 6
+    },
+    "field_seasons": 6
+  },
+  "historical_valuation_summary": {
+    "field_seasons": 6,
+    "by_state": {
+      "REFERENCE_NOT_MONEY_ELIGIBLE": 5,
+      "VALUED": 1
+    },
+    "field_seasons_valued": 1,
+    "eligible_physical_shortfall_sum_t_ha": 1.24,
+    "gross_shortfall_value_sum_uah_per_ha": 26040.0,
+    "sum_is_over_field_seasons_not_one_season": true,
+    "t_ha_is_not_summed_across_years_as_one_season": true
+  },
+  "price_authority": {
+    "farm": "господарство",
+    "source_file": "робота\\господарство\\ціни.json",
+    "source_kind": "farm_price_authority",
+    "exists": true,
+    "rows": 26,
+    "crops_with_a_price": [
+      "Горох",
+      "Гречка",
+      "Жито озиме",
+      "Кукурудза на зерно",
+      "Пшениця озима",
+      "Ріпак озимий",
+      "Соняшник",
+      "Соя"
+    ],
+    "farm_ownership_states": [
+      "ESTABLISHED"
+    ],
+    "farm_ownership_established": true,
+    "price_annotated_with_the_requested_farm_is_not_ownership": true,
+    "authority": "app/core/напрями/ціни.py",
+    "active_reference_states": {
+      "Горох": "ACTIVE",
+      "Гречка": "ACTIVE",
+      "Жито озиме": "ACTIVE",
+      "Кукурудза на зерно": "ACTIVE",
+      "Пшениця озима": "ACTIVE",
+      "Ріпак озимий": "ACTIVE",
+      "Соняшник": "ACTIVE",
+      "Соя": "ACTIVE"
+    },
+    "revisions": 10,
+    "working_presentation": "ex VAT (Owner decision 2026-10-08)",
+    "competing_authority_used": false,
+    "old_price_book_used": false,
+    "fingerprint": "cfaa51b89a9bb58e"
+  },
+  "quantities_contract": {
+    "version": "screen03-quantities/1.0.0",
+    "result_statuses": [
+      "COMPUTED",
+      "COMPUTED_ZERO",
+      "MODELLED_TRANSFERRED",
+      "DIAGNOSTIC_ONLY",
+      "BLOCKED_WITH_REASON",
+      "NOT_APPLICABLE"
+    ],
+    "evidence_levels": [
+      "A_ESTABLISHED_FIELD_FACT",
+      "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO",
+      "C_STRICT_HISTORICAL_ATTRIBUTION"
+    ],
+    "obstruction_reasons": [
+      "MISSING_PRIMARY_MEASUREMENT",
+      "MISSING_SOURCE_COMPATIBLE_METHOD",
+      "TEMPORALLY_INCOMPATIBLE_EVIDENCE",
+      "UNVALIDATED_EXTERNAL_TRANSFER",
+      "OVERLAP_OR_DOUBLE_COUNTING_RISK",
+      "MISSING_ACTION_RESPONSE_MODEL",
+      "MISSING_PRICE_PROVENANCE",
+      "LOCKED_CONTRACT_PROHIBITS_THIS_OUTPUT",
+      "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN",
+      "MISSING_SCENARIO_HORIZON",
+      "MISSING_BASELINE_YIELD"
+    ],
+    "soil_response_authority": "app/core/фактор_поля/params/відгук_на_рівень.json",
+    "soil_response_authority_status": "PROVISIONAL",
+    "soil_response_transferability": "transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself",
+    "provisional_curve_may_book_a_historical_cause": false,
+    "provisional_curve_may_support_a_diagnostic_or_scenario": true,
+    "nine_direction_effects_sum_to_the_signed_gap": false,
+    "diagnostic_total_is_not_the_yield_gap": true,
+    "historical_shortfall_is_not_recoverable_opportunity": true,
+    "null_is_never_zero": true,
+    "scenario_delta_y_is_the_declared_contrast": true,
+    "scenario_delta_y_is_full_theoretical_loss_removal": false,
+    "scenario_multipliers_applied_on_both_sides": true,
+    "scenario_horizon": "NEXT_COMPLETED_SEASON_OF_THE_SAME_CROP",
+    "scenario_requires_a_horizon_to_be_valued": true,
+    "scenarios_are_additive": false,
+    "extraction_compatibility_gates_the_response_not_the_measurement": true,
+    "method_compatibility_states": [
+      "чинний",
+      "записаний, але не зведений із калібруванням",
+      "під питанням",
+      "непридатний метод",
+      "немає"
+    ],
+    "method_recorded_implies_calibration_compatible": false,
+    "calibration_by_indicator": {
+      "P": {
+        "calibration_extraction": "Bray-1",
+        "calibration_source": "Tri-State Fertilizer Recommendations · Ohioline AGF-518",
+        "harmonisations": [
+          "olsen→bray"
+        ]
+      },
+      "K": {
+        "calibration_extraction": "NH₄Ac",
+        "calibration_source": "відгук_на_рівень.json · _витяжка",
+        "harmonisations": []
+      },
+      "Mg": {
+        "calibration_extraction": "NH₄Ac",
+        "calibration_source": "відгук_на_рівень.json · _витяжка",
+        "harmonisations": []
+      },
+      "S": {
+        "calibration_extraction": "Mehlich-3 S",
+        "calibration_source": "Penn State Extension · критичний рівень Mehlich-3 S близько 15 ppm; NDSU про межі сульфатного тесту",
+        "harmonisations": []
+      }
+    },
+    "conversion_factor_invented": false,
+    "method_authority_vocabulary": "app/core/lab.py",
+    "second_sulfur_rule_created": false,
+    "second_response_authority_created": false,
+    "second_liming_calculator_created": false
+  },
+  "valuation_contract": {
+    "version": "screen03-historical-valuation/1.0.0",
+    "currency": "UAH",
+    "valuation_method": "physical_shortfall_times_same_crop_reference_price",
+    "required_price_provenance": [
+      "crop",
+      "price_uah_t",
+      "as_of_date",
+      "source",
+      "vat_status",
+      "delivery_basis",
+      "price_class",
+      "snapshot_version"
+    ],
+    "price_authority": "farm crop price table (per farm)",
+    "old_price_book_is_an_authority_here": false,
+    "old_price_book": "app/core/money.py · довідник_цін.json · budget layer only: materials, works, machinery",
+    "fallback_crop_price_used": false,
+    "web_price_fetch_performed": false,
+    "zero_substituted_for_an_unknown_price": false,
+    "valuation_states": [
+      "VALUED",
+      "NO_PRICE_RECORD_FOR_THIS_CROP",
+      "PRICE_PROVENANCE_INCOMPLETE",
+      "PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED",
+      "PRICE_VALUE_INVALID",
+      "REFERENCE_NOT_MONEY_ELIGIBLE",
+      "NO_ELIGIBLE_PHYSICAL_SHORTFALL",
+      "OUTPERFORMANCE_IS_NOT_VALUED_AS_LOSS"
+    ],
+    "price_farm_ownership_required": true,
+    "annotating_a_shared_price_with_the_farm_is_not_ownership": false,
+    "unknown_price_class_is_supported": false,
+    "rounding_policy": {
+      "unit": "0.01 UAH",
+      "mode": "ROUND_HALF_UP",
+      "exact_to_the_cent": true,
+      "rounding_difference_allocated_to_a_cause": false
+    },
+    "preplanning_requires_a_horizon": true,
+    "preplanning_requires_method_compatibility": true,
+    "gross_shortfall_is_lost_net_profit": false,
+    "outperformance_valued_as_negative_loss": false,
+    "diagnostic_reference_becomes_canonical_money": false,
+    "historical_and_prospective_are_separate_calculations": true,
+    "ledger_identity_required": "strict attributed + unattributed = eligible historical shortfall"
+  },
+  "money_present": true,
+  "money_is_gross_shortfall_value_not_net_profit": true,
+  "scenarios_must_not_be_summed": true,
+  "why_scenarios_must_not_be_summed": "actions interact: liming changes phosphorus availability, so their conditional gains overlap and no overlap split exists",
+  "nine_direction_effects_sum_to_the_signed_gap": false,
+  "seasons_in_this_artifact": 1,
+  "seasons_available_from_the_api": 6,
+  "artifact_is_minimised": true,
+  "identity_is_masked_for_git": true,
+  "privacy": {
+    "purpose": "one real field payload so the frontend can implement against the exact response shape",
+    "field_identity": "masked registry position; the real canonical field code, village and brigade are removed",
+    "contains": "for ONE field and ONE season: actual and reference yield in t/ha, the nine direction payloads with their evidence, and soil and management values of that field-season",
+    "minimised": "only one of this field's seasons is kept; the live API returns every season",
+    "why_these_values_remain": "the response shape cannot be demonstrated without real values in it, and the project rule that governs tracked files is the field code, which is masked here",
+    "guard": "перевірки/дані_в_git.py --файл must pass on this file"
+  }
+}

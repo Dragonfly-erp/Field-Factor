@@ -1,0 +1,836 @@
+{
+  "schema": "fieldfactor.screen03-nine-directions-run/v1.0",
+  "contract": {
+    "schema": "fieldfactor.screen03-field/v1.0",
+    "version": "screen03-nine-directions/1.1.0",
+    "direction_keys": [
+      "hybrid",
+      "sowing",
+      "nutrition",
+      "rotation",
+      "protection",
+      "tillage",
+      "liming",
+      "water",
+      "precision"
+    ],
+    "direction_labels": {
+      "hybrid": "Культура і гібрид",
+      "sowing": "Сівба",
+      "nutrition": "Система живлення",
+      "rotation": "Ротація",
+      "protection": "Система захисту",
+      "tillage": "Обробіток і трафік",
+      "liming": "Вапнування",
+      "water": "Водний режим",
+      "precision": "Точне управління"
+    },
+    "direction_keys_source": "app/web/звіт-03.js · НАПРЯМИ (frontend contract, mirrored here, not invented)",
+    "evaluation_states": [
+      "EVALUATED",
+      "EVALUATED_WITH_PARTIAL_INPUTS",
+      "NOT_EVALUATED_REQUIRED_INPUT_MISSING",
+      "NOT_APPLICABLE"
+    ],
+    "assessment_directions": [
+      "FAVORABLE",
+      "LIMITING",
+      "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED",
+      "UNKNOWN",
+      "NOT_APPLICABLE"
+    ],
+    "assessment_directions_are_causal_claims": false,
+    "conditional_response_states": [
+      "CONDITIONAL_RESPONSE_SUPPORTED",
+      "CANDIDATE_ACTION_WITHOUT_QUANTIFIED_RESPONSE",
+      "MAINTAIN_CURRENT_PRACTICE",
+      "NO_SUPPORTED_ACTION_IDENTIFIED"
+    ],
+    "missing_number_reasons": [
+      "APPLICATION_RATE_RECONSTRUCTED_FROM_A_CATALOGUE",
+      "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED",
+      "MEASUREMENT_LATER_THAN_THE_TARGET_SEASON",
+      "NO_ESTABLISHED_AGRONOMIC_WINDOW_FOR_THIS_CROP",
+      "NO_MEASURED_ZONAL_YIELD_RESPONSE",
+      "NO_SOURCE_BACKED_RESPONSE_MODEL",
+      "NO_VALID_ATTAINABLE_REFERENCE",
+      "NUMERIC_EFFECT_OWNED_BY_ANOTHER_DIRECTION",
+      "OBSERVED_CONTRAST_IS_NOT_A_CAUSAL_IDENTIFICATION",
+      "OPERATION_JOURNAL_LAYER_ABSENT_IN_SNAPSHOT",
+      "REQUIRED_INPUT_NOT_RECORDED",
+      "UNRESOLVED_OVERLAP_WITH_ANOTHER_DIRECTION"
+    ],
+    "numeric_states": [
+      "COMPUTED_NONZERO",
+      "COMPUTED_LEGITIMATE_ZERO",
+      "NOT_COMPUTED_VALUE_ABSENT"
+    ],
+    "null_counts_as_a_computed_number": false,
+    "null_is_never_converted_to_zero": true,
+    "action_lifecycle_states": [
+      "ACTIVE",
+      "REGISTER_ONLY"
+    ],
+    "register_only_action_is_an_executable_recommendation": false,
+    "component_assessments_separate_evidence_from_optimality": true,
+    "observed_contrast_is_a_causal_claim": false,
+    "measured_heterogeneity_is_a_yield_effect": false,
+    "second_cause_ontology_created": false,
+    "second_reference_formula_created": false,
+    "second_water_engine_created": false,
+    "nine_effects_sum_to_the_physical_shortfall": false,
+    "one_mechanism_may_inform_several_directions": true,
+    "one_historical_loss_has_one_money_owner": true,
+    "signed_deviation_preserved": true,
+    "positive_deviation_is_a_fact_not_a_negative_loss": true,
+    "money_present": false
+  },
+  "evaluator_inputs": {
+    "evaluators": 9,
+    "inputs_by_direction": {
+      "hybrid": [
+        "operation journal hybrid",
+        "crop sequence",
+        "own-field crop history",
+        "soil texture class"
+      ],
+      "sowing": [
+        "recorded sowing date and its source",
+        "seeding rate",
+        "P1 cold start",
+        "P1 dry seedbed"
+      ],
+      "nutrition": [
+        "applied N P K Mg S",
+        "soil laboratory levels",
+        "soil_response critical levels",
+        "protocol date",
+        "P1 Г2…Г6"
+      ],
+      "rotation": [
+        "predecessors",
+        "P1 Т3 monocrop",
+        "P1 Т4 return interval"
+      ],
+      "protection": [
+        "recorded protection events with product, class and mode of action",
+        "active ingredient load (reconstructed rates)",
+        "modes of action applied per year",
+        "existing pipeline resistance verdict per field",
+        "P1 Т6"
+      ],
+      "tillage": [
+        "tillage operations",
+        "tillage history",
+        "texture",
+        "bulk density",
+        "slope",
+        "P1 Т7"
+      ],
+      "liming": [
+        "pH KCl",
+        "water pH",
+        "exchangeable acidity",
+        "buffer pH",
+        "CEC",
+        "protocol date",
+        "existing liming model applicability",
+        "P1 Г1"
+      ],
+      "water": [
+        "P1 П3 П4 П5",
+        "P2 water attribution",
+        "per-peer counterfactuals",
+        "tie audit",
+        "evidence quality"
+      ],
+      "precision": [
+        "measured soil zones",
+        "field geometry",
+        "per-indicator zonal spread"
+      ]
+    },
+    "assessment_grain_by_direction": {
+      "hybrid": "FIELD_CROP_SEASON",
+      "sowing": "FIELD_CROP_SEASON",
+      "nutrition": "FIELD",
+      "rotation": "FIELD_CROP_SEASON",
+      "protection": "FIELD_CROP_SEASON",
+      "tillage": "FIELD_CROP_SEASON",
+      "liming": "FIELD",
+      "water": "FIELD_CROP_SEASON",
+      "precision": "FIELD"
+    },
+    "field_grain_direction_does_not_claim_a_season_effect": true,
+    "historical_season_effect_needs_evidence_dated_before_the_season": true,
+    "field_wide_verdict_cannot_become_a_season_finding": true,
+    "historical_attribution_implies_a_future_gain": false,
+    "water_effect_single_owner": "water",
+    "no_direction_invents_a_numeric_effect": true,
+    "soil_response_authority_reused": true,
+    "liming_model_reused": "app/core/liming.py"
+  },
+  "deep_profile_fields": 22,
+  "deep_cohort_definition": {
+    "definition": "yield history AND season weather AND soil laboratory AND operation journal, all on the canonical field key",
+    "fields_with_soil_laboratory": 23,
+    "fields_with_operations": 22,
+    "fields_with_season_weather": 133,
+    "fields_with_yield_history": 132,
+    "missing_analysis_is_not_average_soil": true
+  },
+  "field_seasons_evaluated": 120,
+  "field_direction_evaluations": 198,
+  "field_season_direction_evaluations": 1080,
+  "field_direction_denominator": "22 fields x 9 directions",
+  "field_season_direction_denominator": "120 field-seasons x 9 directions",
+  "signed_yield_states": {
+    "ABOVE_REFERENCE": 29,
+    "BELOW_REFERENCE": 91
+  },
+  "signed_yield_disagreeing_with_the_stored_shortfall": 0,
+  "water_layers": {
+    "water_exposure_evaluated": 120,
+    "raw_modelled_pressure_present": 23,
+    "diagnostic_contribution_present": 16,
+    "strict_attributed_present": 1,
+    "computed_zero_pressure": 20,
+    "pressure_not_computed": 77
+  },
+  "by_direction": {
+    "hybrid": {
+      "direction_key": "hybrid",
+      "field_season_evaluations": 120,
+      "evaluation_states": {
+        "EVALUATED": 120
+      },
+      "assessment_directions": {
+        "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED": 86,
+        "UNKNOWN": 34
+      },
+      "field_level_evaluations": 22,
+      "fields_evaluated_on_at_least_one_season": 22,
+      "field_seasons_with_an_effect_row": 0,
+      "field_seasons_with_a_computed_numeric_effect": 0,
+      "field_seasons_with_a_legitimate_computed_zero": 0,
+      "field_seasons_without_a_computed_number": 120,
+      "numeric_states": {
+        "NOT_COMPUTED_VALUE_ABSENT": 120
+      },
+      "null_counted_as_a_number": false,
+      "missing_model_reasons": {
+        "NO_SOURCE_BACKED_RESPONSE_MODEL": 120,
+        "OBSERVED_CONTRAST_IS_NOT_A_CAUSAL_IDENTIFICATION": 86
+      },
+      "positive_findings": 120,
+      "negative_findings": 0,
+      "neutral_findings": 86,
+      "unknown_findings": 34,
+      "action_candidates": 240
+    },
+    "sowing": {
+      "direction_key": "sowing",
+      "field_season_evaluations": 120,
+      "evaluation_states": {
+        "EVALUATED_WITH_PARTIAL_INPUTS": 120
+      },
+      "assessment_directions": {
+        "UNKNOWN": 120
+      },
+      "field_level_evaluations": 22,
+      "fields_evaluated_on_at_least_one_season": 22,
+      "field_seasons_with_an_effect_row": 0,
+      "field_seasons_with_a_computed_numeric_effect": 0,
+      "field_seasons_with_a_legitimate_computed_zero": 0,
+      "field_seasons_without_a_computed_number": 120,
+      "numeric_states": {
+        "NOT_COMPUTED_VALUE_ABSENT": 120
+      },
+      "null_counted_as_a_number": false,
+      "missing_model_reasons": {
+        "NO_ESTABLISHED_AGRONOMIC_WINDOW_FOR_THIS_CROP": 120,
+        "NO_SOURCE_BACKED_RESPONSE_MODEL": 124
+      },
+      "positive_findings": 119,
+      "negative_findings": 4,
+      "neutral_findings": 0,
+      "unknown_findings": 120,
+      "action_candidates": 359
+    },
+    "nutrition": {
+      "direction_key": "nutrition",
+      "field_season_evaluations": 120,
+      "evaluation_states": {
+        "EVALUATED": 120
+      },
+      "assessment_directions": {
+        "LIMITING": 118,
+        "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED": 2
+      },
+      "field_level_evaluations": 22,
+      "fields_evaluated_on_at_least_one_season": 22,
+      "field_seasons_with_an_effect_row": 120,
+      "field_seasons_with_a_computed_numeric_effect": 0,
+      "field_seasons_with_a_legitimate_computed_zero": 0,
+      "field_seasons_without_a_computed_number": 120,
+      "numeric_states": {
+        "NOT_COMPUTED_VALUE_ABSENT": 120
+      },
+      "null_counted_as_a_number": false,
+      "missing_model_reasons": {
+        "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED": 235,
+        "MEASUREMENT_LATER_THAN_THE_TARGET_SEASON": 120
+      },
+      "positive_findings": 120,
+      "negative_findings": 118,
+      "neutral_findings": 0,
+      "unknown_findings": 120,
+      "action_candidates": 355
+    },
+    "rotation": {
+      "direction_key": "rotation",
+      "field_season_evaluations": 120,
+      "evaluation_states": {
+        "EVALUATED": 57,
+        "EVALUATED_WITH_PARTIAL_INPUTS": 41,
+        "NOT_EVALUATED_REQUIRED_INPUT_MISSING": 22
+      },
+      "assessment_directions": {
+        "FAVORABLE": 17,
+        "LIMITING": 40,
+        "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED": 41,
+        "UNKNOWN": 22
+      },
+      "field_level_evaluations": 22,
+      "fields_evaluated_on_at_least_one_season": 22,
+      "field_seasons_with_an_effect_row": 0,
+      "field_seasons_with_a_computed_numeric_effect": 0,
+      "field_seasons_with_a_legitimate_computed_zero": 0,
+      "field_seasons_without_a_computed_number": 120,
+      "numeric_states": {
+        "NOT_COMPUTED_VALUE_ABSENT": 120
+      },
+      "null_counted_as_a_number": false,
+      "missing_model_reasons": {
+        "NO_SOURCE_BACKED_RESPONSE_MODEL": 42
+      },
+      "positive_findings": 96,
+      "negative_findings": 40,
+      "neutral_findings": 0,
+      "unknown_findings": 63,
+      "action_candidates": 240
+    },
+    "protection": {
+      "direction_key": "protection",
+      "field_season_evaluations": 120,
+      "evaluation_states": {
+        "EVALUATED": 118,
+        "NOT_EVALUATED_REQUIRED_INPUT_MISSING": 2
+      },
+      "assessment_directions": {
+        "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED": 118,
+        "UNKNOWN": 2
+      },
+      "field_level_evaluations": 22,
+      "fields_evaluated_on_at_least_one_season": 22,
+      "field_seasons_with_an_effect_row": 0,
+      "field_seasons_with_a_computed_numeric_effect": 0,
+      "field_seasons_with_a_legitimate_computed_zero": 0,
+      "field_seasons_without_a_computed_number": 120,
+      "numeric_states": {
+        "NOT_COMPUTED_VALUE_ABSENT": 120
+      },
+      "null_counted_as_a_number": false,
+      "missing_model_reasons": {
+        "APPLICATION_RATE_RECONSTRUCTED_FROM_A_CATALOGUE": 118,
+        "NO_SOURCE_BACKED_RESPONSE_MODEL": 118,
+        "REQUIRED_INPUT_NOT_RECORDED": 2
+      },
+      "positive_findings": 0,
+      "negative_findings": 0,
+      "neutral_findings": 118,
+      "unknown_findings": 120,
+      "action_candidates": 356
+    },
+    "tillage": {
+      "direction_key": "tillage",
+      "field_season_evaluations": 120,
+      "evaluation_states": {
+        "EVALUATED": 76,
+        "EVALUATED_WITH_PARTIAL_INPUTS": 44
+      },
+      "assessment_directions": {
+        "FAVORABLE": 12,
+        "LIMITING": 64,
+        "UNKNOWN": 44
+      },
+      "field_level_evaluations": 22,
+      "fields_evaluated_on_at_least_one_season": 22,
+      "field_seasons_with_an_effect_row": 0,
+      "field_seasons_with_a_computed_numeric_effect": 0,
+      "field_seasons_with_a_legitimate_computed_zero": 0,
+      "field_seasons_without_a_computed_number": 120,
+      "numeric_states": {
+        "NOT_COMPUTED_VALUE_ABSENT": 120
+      },
+      "null_counted_as_a_number": false,
+      "missing_model_reasons": {
+        "NO_SOURCE_BACKED_RESPONSE_MODEL": 64,
+        "REQUIRED_INPUT_NOT_RECORDED": 120
+      },
+      "positive_findings": 12,
+      "negative_findings": 64,
+      "neutral_findings": 0,
+      "unknown_findings": 120,
+      "action_candidates": 360
+    },
+    "liming": {
+      "direction_key": "liming",
+      "field_season_evaluations": 120,
+      "evaluation_states": {
+        "EVALUATED": 120
+      },
+      "assessment_directions": {
+        "FAVORABLE": 53,
+        "LIMITING": 67
+      },
+      "field_level_evaluations": 22,
+      "fields_evaluated_on_at_least_one_season": 22,
+      "field_seasons_with_an_effect_row": 108,
+      "field_seasons_with_a_computed_numeric_effect": 0,
+      "field_seasons_with_a_legitimate_computed_zero": 0,
+      "field_seasons_without_a_computed_number": 120,
+      "numeric_states": {
+        "NOT_COMPUTED_VALUE_ABSENT": 120
+      },
+      "null_counted_as_a_number": false,
+      "missing_model_reasons": {
+        "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED": 67,
+        "MEASUREMENT_LATER_THAN_THE_TARGET_SEASON": 120
+      },
+      "positive_findings": 53,
+      "negative_findings": 67,
+      "neutral_findings": 0,
+      "unknown_findings": 120,
+      "action_candidates": 187
+    },
+    "water": {
+      "direction_key": "water",
+      "field_season_evaluations": 120,
+      "evaluation_states": {
+        "EVALUATED": 120
+      },
+      "assessment_directions": {
+        "FAVORABLE": 74,
+        "LIMITING": 16,
+        "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED": 30
+      },
+      "field_level_evaluations": 22,
+      "fields_evaluated_on_at_least_one_season": 22,
+      "field_seasons_with_an_effect_row": 120,
+      "field_seasons_with_a_computed_numeric_effect": 23,
+      "field_seasons_with_a_legitimate_computed_zero": 20,
+      "field_seasons_without_a_computed_number": 77,
+      "numeric_states": {
+        "COMPUTED_LEGITIMATE_ZERO": 20,
+        "COMPUTED_NONZERO": 23,
+        "NOT_COMPUTED_VALUE_ABSENT": 77
+      },
+      "null_counted_as_a_number": false,
+      "missing_model_reasons": {
+        "KY_SOURCE_ABSENT_FOR_CROP": 1,
+        "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 2,
+        "NO_EXCESS_OVER_SAME_SEASON_REFERENCE_PEERS": 2,
+        "NO_SOURCE_BACKED_RESPONSE_MODEL": 1,
+        "REFERENCE_NOT_MONEY_READY": 1,
+        "STATE_NOT_PRESENT": 74,
+        "TRANSFERABILITY_NOT_PERMITTED": 14,
+        "WATER_EVIDENCE_QUALITY_BELOW_CANONICAL_GATE": 18,
+        "ZERO_ENVELOPE": 7
+      },
+      "positive_findings": 74,
+      "negative_findings": 16,
+      "neutral_findings": 30,
+      "unknown_findings": 0,
+      "action_candidates": 240
+    },
+    "precision": {
+      "direction_key": "precision",
+      "field_season_evaluations": 120,
+      "evaluation_states": {
+        "EVALUATED": 106,
+        "NOT_EVALUATED_REQUIRED_INPUT_MISSING": 14
+      },
+      "assessment_directions": {
+        "FAVORABLE": 11,
+        "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED": 95,
+        "UNKNOWN": 14
+      },
+      "field_level_evaluations": 22,
+      "fields_evaluated_on_at_least_one_season": 19,
+      "field_seasons_with_an_effect_row": 0,
+      "field_seasons_with_a_computed_numeric_effect": 0,
+      "field_seasons_with_a_legitimate_computed_zero": 0,
+      "field_seasons_without_a_computed_number": 120,
+      "numeric_states": {
+        "NOT_COMPUTED_VALUE_ABSENT": 120
+      },
+      "null_counted_as_a_number": false,
+      "missing_model_reasons": {
+        "NO_MEASURED_ZONAL_YIELD_RESPONSE": 106,
+        "REQUIRED_INPUT_NOT_RECORDED": 120
+      },
+      "positive_findings": 11,
+      "negative_findings": 0,
+      "neutral_findings": 95,
+      "unknown_findings": 14,
+      "action_candidates": 204
+    }
+  },
+  "directions_never_evaluated_anywhere": [],
+  "directions_never_evaluated_without_a_reason": [],
+  "direction_rows_without_any_named_reason": 0,
+  "placeholder_direction_records": 0,
+  "money_present": true,
+  "money_is_gross_shortfall_value_not_net_profit": true,
+  "coverage_matrix": {
+    "schema": "fieldfactor.screen03-coverage-matrix/v1.0",
+    "fields": 22,
+    "field_seasons": 120,
+    "directions": 9,
+    "field_season_direction_entries": 1080,
+    "populated_entries_are_not_quantified_causal_effects": true,
+    "by_direction": {
+      "hybrid": {
+        "direction_key": "hybrid",
+        "field_seasons": 120,
+        "field_seasons_with_quantities": 120,
+        "quantities_examined": 720,
+        "numeric_values_computed": 442,
+        "legitimate_zeros": 0,
+        "recorded_text_or_date_facts": 0,
+        "transferred_model_values": 0,
+        "quantities_blocked": 120,
+        "numeric_over_examined": "442/720",
+        "by_status": {
+          "BLOCKED_WITH_REASON": 120,
+          "COMPUTED": 442,
+          "NOT_APPLICABLE": 158
+        },
+        "by_evidence_level": {
+          "A_ESTABLISHED_FIELD_FACT": 480,
+          "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO": 240
+        },
+        "obstructions": {
+          "MISSING_SOURCE_COMPATIBLE_METHOD": 120
+        },
+        "conditional_scenarios": 0,
+        "conditional_scenarios_valued": 0,
+        "strict_attributions": 0,
+        "diagnostic_effects": 0
+      },
+      "sowing": {
+        "direction_key": "sowing",
+        "field_seasons": 120,
+        "field_seasons_with_quantities": 120,
+        "quantities_examined": 600,
+        "numeric_values_computed": 115,
+        "legitimate_zeros": 0,
+        "recorded_text_or_date_facts": 124,
+        "transferred_model_values": 0,
+        "quantities_blocked": 360,
+        "numeric_over_examined": "115/600",
+        "by_status": {
+          "BLOCKED_WITH_REASON": 360,
+          "COMPUTED": 239,
+          "NOT_APPLICABLE": 1
+        },
+        "by_evidence_level": {
+          "A_ESTABLISHED_FIELD_FACT": 480,
+          "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO": 120
+        },
+        "obstructions": {
+          "MISSING_ACTION_RESPONSE_MODEL": 120,
+          "MISSING_SOURCE_COMPATIBLE_METHOD": 240
+        },
+        "conditional_scenarios": 0,
+        "conditional_scenarios_valued": 0,
+        "strict_attributions": 0,
+        "diagnostic_effects": 0
+      },
+      "nutrition": {
+        "direction_key": "nutrition",
+        "field_seasons": 120,
+        "field_seasons_with_quantities": 120,
+        "quantities_examined": 1920,
+        "numeric_values_computed": 1800,
+        "legitimate_zeros": 240,
+        "recorded_text_or_date_facts": 0,
+        "transferred_model_values": 480,
+        "quantities_blocked": 120,
+        "numeric_over_examined": "1800/1920",
+        "by_status": {
+          "BLOCKED_WITH_REASON": 120,
+          "COMPUTED": 960,
+          "COMPUTED_ZERO": 240,
+          "DIAGNOSTIC_ONLY": 120,
+          "MODELLED_TRANSFERRED": 480
+        },
+        "by_evidence_level": {
+          "A_ESTABLISHED_FIELD_FACT": 360,
+          "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO": 1560
+        },
+        "obstructions": {
+          "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN": 120
+        },
+        "conditional_scenarios": 235,
+        "conditional_scenarios_valued": 120,
+        "strict_attributions": 0,
+        "diagnostic_effects": 120
+      },
+      "rotation": {
+        "direction_key": "rotation",
+        "field_seasons": 120,
+        "field_seasons_with_quantities": 120,
+        "quantities_examined": 840,
+        "numeric_values_computed": 772,
+        "legitimate_zeros": 22,
+        "recorded_text_or_date_facts": 0,
+        "transferred_model_values": 0,
+        "quantities_blocked": 0,
+        "numeric_over_examined": "772/840",
+        "by_status": {
+          "COMPUTED": 750,
+          "COMPUTED_ZERO": 22,
+          "NOT_APPLICABLE": 68
+        },
+        "by_evidence_level": {
+          "A_ESTABLISHED_FIELD_FACT": 840
+        },
+        "obstructions": {},
+        "conditional_scenarios": 0,
+        "conditional_scenarios_valued": 0,
+        "strict_attributions": 0,
+        "diagnostic_effects": 0
+      },
+      "protection": {
+        "direction_key": "protection",
+        "field_seasons": 120,
+        "field_seasons_with_quantities": 118,
+        "quantities_examined": 708,
+        "numeric_values_computed": 471,
+        "legitimate_zeros": 57,
+        "recorded_text_or_date_facts": 0,
+        "transferred_model_values": 117,
+        "quantities_blocked": 236,
+        "numeric_over_examined": "471/708",
+        "by_status": {
+          "BLOCKED_WITH_REASON": 236,
+          "COMPUTED": 297,
+          "COMPUTED_ZERO": 57,
+          "MODELLED_TRANSFERRED": 117,
+          "NOT_APPLICABLE": 1
+        },
+        "by_evidence_level": {
+          "A_ESTABLISHED_FIELD_FACT": 590,
+          "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO": 118
+        },
+        "obstructions": {
+          "MISSING_PRIMARY_MEASUREMENT": 118,
+          "MISSING_SOURCE_COMPATIBLE_METHOD": 118
+        },
+        "conditional_scenarios": 0,
+        "conditional_scenarios_valued": 0,
+        "strict_attributions": 0,
+        "diagnostic_effects": 0
+      },
+      "tillage": {
+        "direction_key": "tillage",
+        "field_seasons": 120,
+        "field_seasons_with_quantities": 120,
+        "quantities_examined": 960,
+        "numeric_values_computed": 720,
+        "legitimate_zeros": 24,
+        "recorded_text_or_date_facts": 0,
+        "transferred_model_values": 0,
+        "quantities_blocked": 240,
+        "numeric_over_examined": "720/960",
+        "by_status": {
+          "BLOCKED_WITH_REASON": 240,
+          "COMPUTED": 696,
+          "COMPUTED_ZERO": 24
+        },
+        "by_evidence_level": {
+          "A_ESTABLISHED_FIELD_FACT": 840,
+          "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO": 120
+        },
+        "obstructions": {
+          "MISSING_ACTION_RESPONSE_MODEL": 120,
+          "MISSING_PRIMARY_MEASUREMENT": 120
+        },
+        "conditional_scenarios": 0,
+        "conditional_scenarios_valued": 0,
+        "strict_attributions": 0,
+        "diagnostic_effects": 0
+      },
+      "liming": {
+        "direction_key": "liming",
+        "field_seasons": 120,
+        "field_seasons_with_quantities": 120,
+        "quantities_examined": 600,
+        "numeric_values_computed": 600,
+        "legitimate_zeros": 77,
+        "recorded_text_or_date_facts": 0,
+        "transferred_model_values": 120,
+        "quantities_blocked": 0,
+        "numeric_over_examined": "600/600",
+        "by_status": {
+          "COMPUTED": 295,
+          "COMPUTED_ZERO": 77,
+          "DIAGNOSTIC_ONLY": 108,
+          "MODELLED_TRANSFERRED": 120
+        },
+        "by_evidence_level": {
+          "A_ESTABLISHED_FIELD_FACT": 120,
+          "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO": 480
+        },
+        "obstructions": {},
+        "conditional_scenarios": 67,
+        "conditional_scenarios_valued": 67,
+        "strict_attributions": 0,
+        "diagnostic_effects": 108
+      },
+      "water": {
+        "direction_key": "water",
+        "field_seasons": 120,
+        "field_seasons_with_quantities": 120,
+        "quantities_examined": 840,
+        "numeric_values_computed": 441,
+        "legitimate_zeros": 47,
+        "recorded_text_or_date_facts": 0,
+        "transferred_model_values": 0,
+        "quantities_blocked": 239,
+        "numeric_over_examined": "441/840",
+        "by_status": {
+          "BLOCKED_WITH_REASON": 239,
+          "COMPUTED": 355,
+          "COMPUTED_ZERO": 47,
+          "DIAGNOSTIC_ONLY": 39,
+          "NOT_APPLICABLE": 160
+        },
+        "by_evidence_level": {
+          "A_ESTABLISHED_FIELD_FACT": 360,
+          "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO": 360,
+          "C_STRICT_HISTORICAL_ATTRIBUTION": 120
+        },
+        "obstructions": {
+          "MISSING_ACTION_RESPONSE_MODEL": 120,
+          "OVERLAP_OR_DOUBLE_COUNTING_RISK": 119
+        },
+        "conditional_scenarios": 0,
+        "conditional_scenarios_valued": 0,
+        "strict_attributions": 1,
+        "diagnostic_effects": 0
+      },
+      "precision": {
+        "direction_key": "precision",
+        "field_seasons": 120,
+        "field_seasons_with_quantities": 106,
+        "quantities_examined": 636,
+        "numeric_values_computed": 530,
+        "legitimate_zeros": 117,
+        "recorded_text_or_date_facts": 0,
+        "transferred_model_values": 0,
+        "quantities_blocked": 106,
+        "numeric_over_examined": "530/636",
+        "by_status": {
+          "BLOCKED_WITH_REASON": 106,
+          "COMPUTED": 413,
+          "COMPUTED_ZERO": 117
+        },
+        "by_evidence_level": {
+          "A_ESTABLISHED_FIELD_FACT": 530,
+          "B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO": 106
+        },
+        "obstructions": {
+          "MISSING_ACTION_RESPONSE_MODEL": 106
+        },
+        "conditional_scenarios": 0,
+        "conditional_scenarios_valued": 0,
+        "strict_attributions": 0,
+        "diagnostic_effects": 0
+      }
+    },
+    "quantities_examined": 7824,
+    "numeric_values_computed": 5891,
+    "legitimate_zeros": 584,
+    "recorded_text_or_date_facts": 124,
+    "transferred_model_values": 717,
+    "quantities_blocked": 1421,
+    "recorded_facts_are_not_counted_as_numeric_coverage": true,
+    "obstructions": {
+      "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN": 120,
+      "MISSING_ACTION_RESPONSE_MODEL": 466,
+      "MISSING_PRIMARY_MEASUREMENT": 238,
+      "MISSING_SOURCE_COMPATIBLE_METHOD": 478,
+      "OVERLAP_OR_DOUBLE_COUNTING_RISK": 119
+    },
+    "conditional_scenarios": 302,
+    "conditional_scenarios_valued": 187,
+    "strict_attributions": 1,
+    "diagnostic_effects": 228,
+    "historical_valuation_states": {
+      "OUTPERFORMANCE_IS_NOT_VALUED_AS_LOSS": 29,
+      "REFERENCE_NOT_MONEY_ELIGIBLE": 77,
+      "VALUED": 14
+    }
+  },
+  "price_authority": {
+    "farm": "Агроінвест",
+    "source_file": "робота\\Агроінвест\\ціни.json",
+    "source_kind": "farm_price_authority",
+    "exists": true,
+    "rows": 26,
+    "crops_with_a_price": [
+      "Горох",
+      "Гречка",
+      "Жито озиме",
+      "Кукурудза на зерно",
+      "Пшениця озима",
+      "Ріпак озимий",
+      "Соняшник",
+      "Соя"
+    ],
+    "farm_ownership_states": [
+      "ESTABLISHED"
+    ],
+    "farm_ownership_established": true,
+    "price_annotated_with_the_requested_farm_is_not_ownership": true,
+    "authority": "app/core/напрями/ціни.py",
+    "active_reference_states": {
+      "Горох": "ACTIVE",
+      "Гречка": "ACTIVE",
+      "Жито озиме": "ACTIVE",
+      "Кукурудза на зерно": "ACTIVE",
+      "Пшениця озима": "ACTIVE",
+      "Ріпак озимий": "ACTIVE",
+      "Соняшник": "ACTIVE",
+      "Соя": "ACTIVE"
+    },
+    "revisions": 10,
+    "working_presentation": "ex VAT (Owner decision 2026-10-08)",
+    "competing_authority_used": false,
+    "old_price_book_used": false,
+    "fingerprint": "cfaa51b89a9bb58e"
+  },
+  "run_schema": "fieldfactor.screen03-nine-directions-run/v1.0",
+  "git_sha": "1bdda7dcb15a88e84963faf994dcb16fbc1f5a6e",
+  "data_snapshot_id": "еталон-ca74ed810e317cf64a0f",
+  "p1_targets": 569,
+  "p2_targets": 120,
+  "privacy": {
+    "contains": "aggregate counts and distributions over the cohort, the API contract, and the count of fields — no per-field values",
+    "does_not_contain": "field codes, field names, coordinates, per-field yields, village or brigade names, private paths",
+    "field_identity": "absent: this file carries no field-level rows at all"
+  }
+}
