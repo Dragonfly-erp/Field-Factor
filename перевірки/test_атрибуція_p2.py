@@ -24,6 +24,8 @@ from app.core.причинність import вихід as ПВ  # noqa: E402
 from app.core.причинність import входи as ПВх  # noqa: E402
 from app.core.причинність import механізми as М  # noqa: E402
 from app.core.причинність import оцінка as О  # noqa: E402
+from app.core.причинність import зовнішнє as З  # noqa: E402
+from app.core.причинність import фаза as Ф  # noqa: E402
 
 КУЛЬТУРА = "Пшениця озима"          # Ky 1,05 · FAO 33, табл. 1 · є джерело
 БЕЗ_ДЖЕРЕЛА = "Ріпак озимий"        # Ky без джерела — числа не дає
@@ -243,6 +245,7 @@ class СпоживанняБезПерерахунку(unittest.TestCase):
         комп = водний(р)["peer_comparator"]
         self.assertEqual(комп["qualifying_peer_pool_count"], 4)
         self.assertEqual(комп["reference_frontier_member_count"], 3)
+        self.assertFalse(комп["synthetic_peer_created"])
         self.assertFalse(комп["second_peer_cohort_created"])
         self.assertFalse(комп["reference_rebuilt_by_p2"])
         # Інший склад → інший пул. P2 його не «виправляє» під себе.
@@ -253,8 +256,10 @@ class СпоживанняБезПерерахунку(unittest.TestCase):
         не_доведений = розклад(склад=А.Склад(
             {п: 60.0 for п in PEER_ПОЛЯ},
             {"centers_match": False, "mismatches": {"top3_center_t_ha": 1}}, 3))
+        # Причина названа конкретно: центр не відтворюється, отже це не та
+        # сукупність, на якій стоїть еталон.
         self.assertEqual(водний(не_доведений)["attribution_reason"],
-                         А.ПЕРЕКРИТТЯ_ЕТАЛОНА)
+                         А.ФРОНТИР_НЕ_ЗБІГСЯ)
         self.assertEqual(водний(не_доведений)["booked_physical_loss_t_ha"], 0)
 
 
@@ -286,12 +291,16 @@ class ВодаДиференціалом(unittest.TestCase):
                          а2["raw_absolute_effect_t_ha"])
         self.assertLess(а1["reference_peer_effect_t_ha"],
                         а2["reference_peer_effect_t_ha"])
-        self.assertGreater(а1["differential_effect_t_ha"],
-                           а2["differential_effect_t_ha"])
+        self.assertGreater(а1["diagnostic_physical_effect_t_ha"] or 0,
+                           а2["diagnostic_physical_effect_t_ha"] or 0)
         self.assertEqual(а1["attribution_state"], А.ЗАБРОНОВАНО)
         self.assertEqual(а2["attribution_state"], А.НЕ_ЗАБРОНОВАНО)
-        self.assertIn("differential", А.специфікація()[
-            "water_attribution_rule"])
+        правило = А.специфікація()["water_attribution_rule"]
+        self.assertIn("Yobs_j / (1 - f_j)", правило)
+        self.assertIn("median(penalty_1..3)", правило)
+        self.assertFalse(А.специфікація()[
+            "peer_observed_yield_used_as_the_multiplier"])
+        self.assertFalse(А.специфікація()["synthetic_peer_created"])
         self.assertFalse(А.специфікація()[
             "whole_season_precipitation_over_et0_used"])
 
@@ -321,8 +330,9 @@ class ВодаДиференціалом(unittest.TestCase):
         for поле in PEER_ПОЛЯ:
             порожній.погода.pop((поле, КУЛЬТУРА, СЕЗОН))
         р2 = розклад(контекст=порожній)
-        self.assertEqual(водний(р2)["attribution_reason"],
-                         А.ПЕРЕКРИТТЯ_ЕТАЛОНА)
+        self.assertEqual(
+            водний(р2)["attribution_reason"],
+            "NO_FRONTIER_MEMBER_HAS_USABLE_CRITICAL_PHASE_WATER_EVIDENCE")
         self.assertEqual(водний(р2)["overlap_state"],
                          ЛЕД.OverlapState.OVERLAP_PRESENT)
         self.assertFalse(А.специфікація()[
@@ -628,8 +638,9 @@ class СусідніНабори(unittest.TestCase):
             "reference_method_version", "reference_profile_id",
             "reference_profile_version", "data_snapshot_id"))
         спец = О.специфікація()
-        self.assertTrue(спец["water_measured_inside_critical_phase"])
-        self.assertFalse(спец["water_measured_over_whole_season"])
+        self.assertTrue(спец["water_detected_inside_critical_phase"])
+        self.assertEqual(спец["water_effect_multiplier_scope"],
+                         "WHOLE_SEASON")
         self.assertEqual(sorted(спец["causes_with_a_numeric_effect_path"]),
                          ["cause.water_stress"])
         self.assertEqual(
@@ -710,17 +721,22 @@ class ФронтирЕталона(unittest.TestCase):
         решта_суха = self._стенд(решта_суха=True)
         решта_вологa = self._стенд(решта_суха=False)
         а1, а2 = водний(решта_суха), водний(решта_вологa)
-        self.assertEqual(а1["peer_comparator"]["peer_water_fraction"],
-                         а2["peer_comparator"]["peer_water_fraction"])
-        self.assertEqual(а1["differential_effect_t_ha"],
-                         а2["differential_effect_t_ha"])
+        self.assertEqual(
+            а1["peer_comparator"]["reference_frontier_water_effect_fractions"],
+            а2["peer_comparator"]["reference_frontier_water_effect_fractions"])
+        self.assertEqual(а1["peer_comparator"]["diagnostic_water_effect_t_ha"],
+                         а2["peer_comparator"]["diagnostic_water_effect_t_ha"])
+        self.assertEqual(а1["diagnostic_physical_effect_t_ha"],
+                         а2["diagnostic_physical_effect_t_ha"])
         self.assertEqual(а1["booked_physical_loss_t_ha"],
                          а2["booked_physical_loss_t_ha"])
         # А зміна САМОЇ трійки число рухає — отже вона справді його задає.
         трійка_суха = self._стенд(трійка_суха=True)
         self.assertNotEqual(
-            водний(трійка_суха)["peer_comparator"]["peer_water_fraction"],
-            а1["peer_comparator"]["peer_water_fraction"])
+            водний(трійка_суха)["peer_comparator"][
+                "reference_frontier_water_effect_fractions"],
+            а1["peer_comparator"][
+                "reference_frontier_water_effect_fractions"])
 
     def test_04_четверте_поле_не_підміняє_третього(self):
         """У члена трійки немає доказу → peer №4 на його місце НЕ стає."""
@@ -756,6 +772,8 @@ class ФронтирЕталона(unittest.TestCase):
         self.assertFalse(комп["reference_frontier_water_evidence_complete"])
         self.assertEqual(а["attribution_state"], А.ДІАГНОСТИЧНО)
         self.assertEqual(а["attribution_reason"], А.ФРОНТИР_ДОКАЗ_НЕПОВНИЙ)
+        self.assertEqual(а["money_exclusion_reason"],
+                         А.ФРОНТИР_ДОКАЗ_НЕПОВНИЙ)
         self.assertEqual(а["booked_physical_loss_t_ha"], 0)
         self.assertEqual(р["attributed_total_t_ha"], 0)
         # Диференціал лишається ВИДИМИМ — зникає лише бронь.
@@ -767,8 +785,9 @@ class ФронтирЕталона(unittest.TestCase):
         self.assertEqual(водний(один)["booked_physical_loss_t_ha"], 0)
         # Нуль з трьох — перекриття лишається нерозведеним.
         жодного = self._стенд(без_доказу=self.ТРІЙКА)
-        self.assertEqual(водний(жодного)["attribution_reason"],
-                         А.ПЕРЕКРИТТЯ_ЕТАЛОНА)
+        self.assertEqual(
+            водний(жодного)["attribution_reason"],
+            "NO_FRONTIER_MEMBER_HAS_USABLE_CRITICAL_PHASE_WATER_EVIDENCE")
         self.assertEqual(водний(жодного)["peer_comparator"][
             "comparator_state"], А.КОМПАРАТОР_НЕМАЄ)
 
@@ -789,8 +808,12 @@ class ФронтирЕталона(unittest.TestCase):
             "reference_frontier_water_effect_fractions"]
         self.assertEqual(len(частки), 3)
         self.assertEqual(len(set(частки)), 3, частки)
-        self.assertEqual(водний(повний)["peer_comparator"][
-            "peer_water_fraction"], st.median(частки))
+        штрафи = [к["excess_water_penalty_t_ha"] for к in
+                  водний(повний)["peer_comparator"][
+                      "per_peer_counterfactuals"]]
+        self.assertEqual(len(штрафи), 3)
+        self.assertAlmostEqual(водний(повний)["peer_comparator"][
+            "diagnostic_water_effect_t_ha"], st.median(штрафи), places=6)
 
         # Прибираємо САМОГО СУХОГО члена трійки.
         к_без = контекст(ціль_суха=True, поля=tuple(self.ПУЛ),
@@ -800,13 +823,16 @@ class ФронтирЕталона(unittest.TestCase):
         комп = водний(без_одного)["peer_comparator"]
         лишились = комп["reference_frontier_water_effect_fractions"]
         self.assertEqual(len(лишились), 2)
-        # Частка — медіана ТИХ, ЩО Є.
-        self.assertAlmostEqual(комп["peer_water_fraction"],
-                               st.median(лишились), places=9)
+        штрафи = [к["excess_water_penalty_t_ha"] for к in
+                  комп["per_peer_counterfactuals"]]
+        self.assertEqual(len(штрафи), 2)
+        # Центр — медіана ТИХ, ЩО Є.
+        self.assertAlmostEqual(комп["diagnostic_water_effect_t_ha"],
+                               st.median(штрафи), places=6)
         # А якби відсутній член увійшов НУЛЕМ, число було б іншим.
-        якби_нулем = st.median(sorted(лишились + [0.0]))
-        self.assertNotAlmostEqual(комп["peer_water_fraction"], якби_нулем,
-                                  places=6)
+        якби_нулем = st.median(sorted(штрафи + [0.0]))
+        self.assertNotAlmostEqual(комп["diagnostic_water_effect_t_ha"],
+                                  якби_нулем, places=6)
         self.assertFalse(комп["missing_peer_water_evidence_treated_as_zero"])
         # І неповна трійка нічого не бронює.
         self.assertEqual(водний(без_одного)["booked_physical_loss_t_ha"], 0)
@@ -852,7 +878,8 @@ class ФронтирЕталона(unittest.TestCase):
         self.assertFalse(комп["top3_center_replay"]["replays"])
         self.assertEqual(комп["comparator_state"], А.КОМПАРАТОР_НЕМАЄ)
         self.assertEqual(комп["not_established_reason"], А.ФРОНТИР_НЕ_ЗБІГСЯ)
-        self.assertEqual(водний(р)["attribution_reason"], А.ПЕРЕКРИТТЯ_ЕТАЛОНА)
+        self.assertEqual(водний(р)["attribution_reason"],
+                         А.ФРОНТИР_НЕ_ЗБІГСЯ)
         self.assertEqual(водний(р)["booked_physical_loss_t_ha"], 0)
 
     def test_12_п5_і_на_фронтирі_другої_броні_не_створює(self):
@@ -887,6 +914,273 @@ class ФронтирЕталона(unittest.TestCase):
         джерело = (КОРІНЬ / "app" / "core" / "причинність" / "атрибуція.py"
                    ).read_text(encoding="utf-8")
         self.assertNotIn("membership_proven_identical", джерело)
+
+
+class КонтрфактПоPeer(unittest.TestCase):
+    """§3 · штраф рахується проти ВЛАСНОЇ бази кожного peer-поля."""
+
+    ПУЛ = {"SYN-A": 95.0, "SYN-B": 92.0, "SYN-C": 90.0, "SYN-D": 60.0}
+
+    def _стенд(self, точки, частка=0.40):
+        к = контекст(ціль_суха=True, поля=tuple(self.ПУЛ), точки_полів=точки)
+        return розклад(контекст=к, склад=склад(поля=self.ПУЛ), частка=частка,
+                       недобір=5.0, еталон=9.2)
+
+    def test_штраф_рахується_від_бази_без_водного_стресу(self):
+        """`Yx = Yobs / (1 − f)`, а не від спостереженого врожаю."""
+        точки = {"SYN-A": ТОЧКА_СУХА, "SYN-B": ТОЧКА_СЕРЕДНЯ,
+                 "SYN-C": ТОЧКА_ВОЛОГА, "SYN-D": ТОЧКА_ВОЛОГА}
+        р = self._стенд(точки, частка=0.60)
+        комп = водний(р)["peer_comparator"]
+        контрфакти = комп["per_peer_counterfactuals"]
+        self.assertEqual(len(контрфакти), 3)
+        for к in контрфакти:
+            f = к["peer_water_loss_fraction"]
+            спостережене = к["observed_yield_t_ha"]
+            база = к["implied_no_water_baseline_t_ha"]
+            # База НЕ дорівнює спостереженому там, де peer сам мав стрес.
+            self.assertAlmostEqual(база, спостережене / (1.0 - f), places=6)
+            if f > 0:
+                self.assertGreater(база, спостережене)
+            self.assertAlmostEqual(
+                к["excess_water_penalty_t_ha"],
+                max(0.0, 0.60 - f) * база, places=6)
+        # Робастний центр — МЕДІАНА трьох штрафів, не середнє й не синтетика.
+        штрафи = sorted(к["excess_water_penalty_t_ha"] for к in контрфакти)
+        self.assertAlmostEqual(комп["diagnostic_water_effect_t_ha"],
+                               штрафи[1], places=9)
+        self.assertFalse(комп["synthetic_peer_created"])
+
+    def test_синтетичного_peer_із_двох_полів_не_виникає(self):
+        """Медіана врожаю одного поля з медіаною частки іншого не змішується."""
+        точки = {"SYN-A": ТОЧКА_СУХА, "SYN-B": ТОЧКА_ВОЛОГА,
+                 "SYN-C": ТОЧКА_СЕРЕДНЯ, "SYN-D": ТОЧКА_ВОЛОГА}
+        р = self._стенд(точки, частка=0.60)
+        комп = водний(р)["peer_comparator"]
+        контрфакти = комп["per_peer_counterfactuals"]
+        # Кожен штраф належить КОНКРЕТНОМУ полю з його власним урожаєм.
+        поля = [к["masked_field"] for к in контрфакти]
+        self.assertEqual(len(set(поля)), 3)
+        врожаї = {к["masked_field"]: к["observed_yield_t_ha"]
+                  for к in контрфакти}
+        for поле, урожай in врожаї.items():
+            self.assertAlmostEqual(урожай, self.ПУЛ[поле] / 10.0, places=6)
+        # Жодна база не порахована з чужого врожаю.
+        for к in контрфакти:
+            self.assertAlmostEqual(
+                к["implied_no_water_baseline_t_ha"],
+                врожаї[к["masked_field"]] / (1 - к["peer_water_loss_fraction"]),
+                places=6)
+
+    def test_частка_поза_нулем_і_одиницею_падає(self):
+        with self.assertRaises(E.InvalidEvidenceState):
+            А._баланс(1.0, 90.0)
+        with self.assertRaises(E.InvalidEvidenceState):
+            А._баланс(-0.1, 90.0)
+        self.assertIsNone(А._баланс(None, 90.0))
+        self.assertIsNone(А._баланс(0.2, None))
+
+
+class НічияРангуТри(unittest.TestCase):
+    """§4 · нічия на відсічці рангу 3 канонічного бронювання не дає мовчки."""
+
+    # Третє й четверте поля мають РІВНИЙ урожай: хто з них у трійці —
+    # вирішує алфавіт, а не доказ.
+    ПУЛ_НІЧИЯ = {"SYN-A": 95.0, "SYN-B": 92.0, "SYN-C": 90.0, "SYN-D": 90.0}
+    ПУЛ_БЕЗ_НІЧИЄЇ = {"SYN-A": 95.0, "SYN-B": 92.0, "SYN-C": 90.0,
+                      "SYN-D": 80.0}
+
+    def _стенд(self, пул, точки, частка=0.60):
+        к = контекст(ціль_суха=True, поля=tuple(пул), точки_полів=точки)
+        return розклад(контекст=к, склад=склад(поля=пул), частка=частка,
+                       недобір=5.0, еталон=9.2)
+
+    def test_нічия_виявляється_і_оголошується(self):
+        точки = {п: ТОЧКА_ВОЛОГА for п in self.ПУЛ_НІЧИЯ}
+        р = self._стенд(self.ПУЛ_НІЧИЯ, точки)
+        н = водний(р)["peer_comparator"]["top3_cutoff_tie_audit"]
+        self.assertTrue(н["tie_at_cutoff"])
+        self.assertEqual(sorted(н["tied_fields"]), ["SYN-C", "SYN-D"])
+        self.assertEqual(н["slots_to_fill"], 1)
+        self.assertEqual(н["valid_top3_sets"], 2)
+        # А без нічиєї — сказано прямо, що її немає.
+        без = self._стенд(self.ПУЛ_БЕЗ_НІЧИЄЇ, {п: ТОЧКА_ВОЛОГА
+                                                for п in self.ПУЛ_БЕЗ_НІЧИЄЇ})
+        н2 = водний(без)["peer_comparator"]["top3_cutoff_tie_audit"]
+        self.assertFalse(н2["tie_at_cutoff"])
+        self.assertEqual(н2["valid_top3_sets"], 1)
+        self.assertTrue(н2["sensitivity"]["stable_within_tolerance"])
+
+    def test_нестабільна_нічия_канонічного_бронювання_не_дає(self):
+        """Два допустимі склади трійки дають різні числа → бронь нуль."""
+        # Щоб нічия РУХАЛА медіану, спірне поле мусить ставати
+        # СЕРЕДНІМ значенням, а не крайнім: медіана на те й робастна, що
+        # крайніх не чує. Тому два верхні поля беруться протилежними —
+        # одне вологе, одне сухе, — і тоді третє вирішує центр.
+        точки = {"SYN-A": ТОЧКА_ВОЛОГА, "SYN-B": ТОЧКА_СУХА,
+                 "SYN-C": ТОЧКА_ВОЛОГА, "SYN-D": ТОЧКА_СЕРЕДНЯ}
+        р = self._стенд(self.ПУЛ_НІЧИЯ, точки)
+        а = водний(р)
+        ч = а["peer_comparator"]["top3_cutoff_tie_audit"]["sensitivity"]
+        self.assertTrue(ч["tie_at_cutoff"])
+        self.assertEqual(ч["sets_evaluated"], 2)
+        self.assertGreater(ч["effect_t_ha_spread"], ч["tolerance_t_ha"])
+        self.assertFalse(ч["stable_within_tolerance"])
+        self.assertEqual(а["attribution_state"], А.ДІАГНОСТИЧНО)
+        self.assertEqual(а["attribution_reason"], А.НІЧИЯ_НЕ_РОЗВЕДЕНА)
+        self.assertEqual(а["booked_physical_loss_t_ha"], 0)
+        # Діагностичне число лишається видимим.
+        self.assertGreater(а["diagnostic_physical_effect_t_ha"], 0)
+
+    def test_стабільна_нічия_бронювання_не_блокує(self):
+        """Обидва допустимі склади дають те саме → нічия нічого не псує."""
+        точки = {п: ТОЧКА_ВОЛОГА for п in self.ПУЛ_НІЧИЯ}
+        р = self._стенд(self.ПУЛ_НІЧИЯ, точки)
+        а = водний(р)
+        ч = а["peer_comparator"]["top3_cutoff_tie_audit"]["sensitivity"]
+        self.assertTrue(ч["stable_within_tolerance"])
+        self.assertLessEqual(ч["effect_t_ha_spread"], ч["tolerance_t_ha"])
+        self.assertEqual(а["attribution_state"], А.ЗАБРОНОВАНО)
+        self.assertGreater(а["booked_physical_loss_t_ha"], 0)
+
+
+class ЯкістьВодногоДоказу(unittest.TestCase):
+    """§5 · «число є» не означає «доказ сильний»."""
+
+    ПУЛ = {"SYN-A": 95.0, "SYN-B": 92.0, "SYN-C": 90.0}
+
+    def _стенд(self, культура=КУЛЬТУРА, ґрунт_полів=None, частка=0.60):
+        к = контекст(ціль_суха=True, поля=tuple(self.ПУЛ),
+                     точки_полів={п: ТОЧКА_ВОЛОГА for п in self.ПУЛ},
+                     культура=культура)
+        for поле in (ґрунт_полів or ()):
+            # Прибираємо гранулометрію: межі вологи підуть із медіани когорти.
+            for к2 in ("пісок", "глина", "орг_речовина"):
+                к.ознаки_полів[поле][к2] = None
+        return розклад(контекст=к, склад=склад(поля=self.ПУЛ),
+                       частка=частка, недобір=5.0, еталон=9.2,
+                       культура=культура)
+
+    def test_сильний_доказ_бронює(self):
+        р = self._стенд()
+        я = водний(р)["peer_comparator"]["water_evidence_quality"]
+        self.assertEqual(я["target_water_model_quality_state"],
+                         "FIELD_SPECIFIC_STRONG")
+        self.assertEqual(set(я["frontier_quality_states"]),
+                         {"FIELD_SPECIFIC_STRONG"})
+        self.assertTrue(я["canonical_quality_gate_passed"])
+        self.assertEqual(водний(р)["attribution_state"], А.ЗАБРОНОВАНО)
+
+    def test_медіанний_ґрунт_peer_поля_канонічним_не_робить(self):
+        р = self._стенд(ґрунт_полів=("SYN-B",))
+        а = водний(р)
+        я = а["peer_comparator"]["water_evidence_quality"]
+        self.assertIn("MEDIAN_SOIL_FALLBACK", я["frontier_quality_states"])
+        self.assertFalse(я["frontier_all_field_specific_strong"])
+        self.assertFalse(я["canonical_quality_gate_passed"])
+        self.assertEqual(а["attribution_state"], А.ДІАГНОСТИЧНО)
+        self.assertEqual(а["attribution_reason"], А.ЯКІСТЬ_НЕ_ПУСКАЄ)
+        self.assertEqual(а["booked_physical_loss_t_ha"], 0)
+        # Але діагностичне число лишається — слабка модель корисна.
+        self.assertGreater(а["diagnostic_physical_effect_t_ha"], 0)
+        self.assertTrue(я["weak_evidence_may_stay_diagnostic"])
+
+    def test_ky_за_аналогією_канонічним_не_робить(self):
+        """Жито: Ky взято з озимої пшениці — джерело каже це дослівно."""
+        р = self._стенд(культура="Жито озиме")
+        а = водний(р)
+        цільова = а["peer_comparator"]["target_water"]
+        self.assertEqual(цільова["ky_provenance_class"],
+                         З.KY_АНАЛОГІЯ)
+        self.assertIn(А.ЯКІСТЬ_KY_АНАЛОГІЯ,
+                      цільова["water_model_quality_flags"])
+        self.assertEqual(цільова["water_model_quality_state"],
+                         А.ЯКІСТЬ_KY_АНАЛОГІЯ)
+        self.assertFalse(а["peer_comparator"]["water_evidence_quality"][
+            "canonical_quality_gate_passed"])
+        self.assertEqual(а["attribution_reason"], А.ЯКІСТЬ_НЕ_ПУСКАЄ)
+        self.assertEqual(а["booked_physical_loss_t_ha"], 0)
+
+    def test_брак_доказу_не_стає_нулем_стресу(self):
+        я = Ф.якість({"critical_phase_confidence": {
+            "sowing_date_is_recorded_fact": False,
+            "soil_water_limits_from_cohort_median": True,
+            "days_without_weather": 2}})
+        self.assertTrue(я["imputed_evidence_is_not_zero_stress"])
+        self.assertFalse(я["field_specific_strong"])
+        self.assertIn("MEDIAN_SOWING_DATE", я["water_model_quality_flags"])
+        self.assertIn("MEDIAN_SOIL_FALLBACK", я["water_model_quality_flags"])
+        self.assertIn("MISSING_WEATHER_DAYS", я["water_model_quality_flags"])
+
+
+class ДіагностикаНеГроші(unittest.TestCase):
+    """§6 · фізичний діагноз існує окремо від права на гроші."""
+
+    ПУЛ = {"SYN-A": 95.0, "SYN-B": 92.0, "SYN-C": 90.0}
+
+    def _стенд(self, пускає=True):
+        к = контекст(ціль_суха=True, поля=tuple(self.ПУЛ),
+                     точки_полів={п: ТОЧКА_ВОЛОГА for п in self.ПУЛ})
+        return розклад(контекст=к, склад=склад(поля=self.ПУЛ), частка=0.60,
+                       недобір=5.0, еталон=9.2, ворота=ворота(пускає))
+
+    def test_діагностичний_еталон_не_означає_відсутності_фізики(self):
+        діагностичний = self._стенд(пускає=False)
+        а = водний(діагностичний)
+        self.assertGreater(а["diagnostic_physical_effect_t_ha"], 0)
+        self.assertEqual(а["booked_physical_loss_t_ha"], 0)
+        self.assertEqual(а["money_exclusion_reason"], А.ЕТАЛОН_НЕ_ГОТОВИЙ)
+        self.assertEqual(а["diagnostic_state"], А.ШАР_ДІАГНОСТИЧНИЙ)
+        self.assertFalse(діагностичний[
+            "reference_not_money_ready_means_no_physical_effect"])
+        self.assertTrue(діагностичний["diagnostic_physical_effects"])
+        self.assertGreater(діагностичний["diagnostic_total_t_ha"], 0)
+
+    def test_діагностика_суворого_неприписаного_не_зменшує(self):
+        діагностичний = self._стенд(пускає=False)
+        self.assertEqual(діагностичний["attributed_total_t_ha"], 0)
+        self.assertEqual(діагностичний["unattributed_t_ha"],
+                         діагностичний["physical_shortfall_t_ha"])
+        self.assertGreater(діагностичний["diagnostic_total_t_ha"], 0)
+        self.assertFalse(діагностичний["diagnostic_reduces_strict_unattributed"])
+        # Тожсамість тримається рівно на СУВОРОМУ шарі.
+        т = діагностичний["identity_check"]
+        self.assertTrue(т["holds"])
+        self.assertAlmostEqual(
+            діагностичний["attributed_total_t_ha"]
+            + діагностичний["unattributed_t_ha"],
+            діагностичний["physical_shortfall_t_ha"], places=9)
+
+    def test_діагностика_грошима_автоматично_не_стає(self):
+        for а in водний(self._стенд(пускає=False)), водний(self._стенд()):
+            self.assertFalse(а["diagnostic_becomes_money_automatically"])
+            self.assertFalse(а["diagnostic_reduces_strict_unattributed"])
+        self.assertFalse(А.специфікація()[
+            "reference_not_money_ready_means_no_physical_effect"])
+
+    def test_знання_поля_не_обрізається_бронюванням(self):
+        """§7 · драбина знання показує все, що P1 знає, а не лише броні."""
+        р = self._стенд(пускає=False)
+        знання = р["cause_knowledge"]
+        self.assertTrue(знання["rows"])
+        self.assertFalse(знання["second_cause_ontology_created"])
+        self.assertIn(А.ЗНАННЯ_ДІАГНОСТИКА, знання["by_knowledge_level"])
+        for рядок in знання["rows"]:
+            self.assertFalse(рядок[
+                "quantified_tonnage_invented_for_a_qualitative_state"])
+        поля = А.зведення_полів([р], {ЦІЛЬ_ПОЛЕ: "поле бази №1"})
+        одне = поля["поле бази №1"]
+        self.assertTrue(одне["knowledge_levels"])
+        self.assertTrue(одне[
+            "strict_booking_does_not_erase_agronomic_explanation"])
+        self.assertEqual(одне["total_tonnes_state"],
+                         "UNKNOWN_NO_AUTHORITATIVE_AREA")
+        self.assertIsNone(одне["total_tonnes"])
+        # §9 · сума підписана сумою поле-сезонів, не одним сезоном.
+        історія = одне["physical_shortfall_history"]
+        self.assertTrue(історія["sum_is_not_a_single_season_quantity"])
+        self.assertIn("mean_t_ha", історія)
+        self.assertIn("median_t_ha", історія)
 
 
 if __name__ == "__main__":

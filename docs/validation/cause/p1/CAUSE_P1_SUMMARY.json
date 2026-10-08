@@ -519,7 +519,7 @@
     "source_contract": "FIELDFACTOR_CANONICAL_CATALOG_V1_0 §6"
   },
   "external_effect_library": {
-    "library_version": "external-effect-provenance/p1/2.0.0",
+    "library_version": "external-effect-provenance/p1/3.0.0",
     "causes_with_a_sourced_numeric_effect": [
       "cause.water_stress"
     ],
@@ -543,11 +543,21 @@
     "requires_known_local_exposure": true,
     "owner_approved": false,
     "approval_state": "NOT_REVIEWED",
+    "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+    "ky_scope": "TOTAL_GROWING_PERIOD",
+    "et_ratio_scope": "WHOLE_SEASON",
+    "seasonal_ky_applied_to_phase_only_ratio": false,
+    "critical_phase_is_the_quantitative_multiplier": false,
+    "critical_phase_remains_visible_as_timing_evidence": true,
+    "one_water_loss_engine": "app/core/водний_баланс.втрата_фао33",
+    "same_method_for_target_and_every_reference_peer": true,
     "water_effect_source": {
       "source_id": "FAO_33_DOORENBOS_KASSAM_1979",
       "source_kind": "PUBLISHED_METHOD",
       "citation": "FAO 33 · Doorenbos J., Kassam A.H. (1979) Yield response to water. FAO Irrigation and Drainage Paper 33. Рівняння: 1 − Ya/Yx = Ky × (1 − ETa/ETx)",
       "equation": "1 - Ya/Yx = Ky * (1 - ETa/ETx)",
+      "ky_scope_in_this_product": "TOTAL_GROWING_PERIOD · the parameter file declares no growth stage for any crop, so the published total-period Ky is what is stored",
+      "et_ratio_scope_required_by_that_ky": "WHOLE_SEASON",
       "water_balance_citation": "FAO 56 · Allen R.G., Pereira L.S., Raes D., Smith M. (1998) Crop evapotranspiration — guidelines for computing crop water requirements. FAO Irrigation and Drainage Paper 56",
       "pedotransfer_citation": "Saxton K.E., Rawls W.J. (2006) Soil water characteristic estimates by texture and organic matter for hydrologic solutions. Soil Sci. Soc. Am. J. 70:1569–1578",
       "runtime_implementation": "app/core/водний_баланс.втрата_фао33",
@@ -1075,7 +1085,7 @@
   "thresholds_are_effects": false,
   "thresholds_authored_by_implementer": 7,
   "critical_phase_seam": {
-    "seam_version": "critical-phase-seam/p1/1.0.0",
+    "seam_version": "critical-phase-seam/p1/2.0.0",
     "method": "FAO-56 Kc plateau of this crop, read from the same curve the product water balance runs on (app/core/водний_баланс.крива_kc)",
     "window_is_sowing_to_harvest": false,
     "window_has_its_own_threshold": false,
@@ -1099,7 +1109,17 @@
       "PHASE_FROM_CROP_MEDIAN_SOWING_DATE",
       "PHASE_FROM_RECORDED_SOWING_DATE",
       "PHASE_FROM_SUSPECT_SEASON_WINDOW"
-    ]
+    ],
+    "water_model_quality_states": [
+      "ADJUSTED_HARVEST_WINDOW",
+      "FIELD_SPECIFIC_STRONG",
+      "MEDIAN_SOIL_FALLBACK",
+      "MEDIAN_SOWING_DATE",
+      "MISSING_WEATHER_DAYS",
+      "SUSPECT_SEASON_WINDOW"
+    ],
+    "strong_quality_requires": "recorded sowing date AND own soil protocol AND window not suspect AND harvest not adjusted AND no missing weather days",
+    "a_returned_fraction_is_not_evidence_of_strength": true
   },
   "assessor_specification": {
     "method_version": "cause-engine/p1/1.0.0",
@@ -1492,7 +1512,7 @@
       "missing_threshold_means_state_unknown_not_absent": true
     },
     "external_effects": {
-      "library_version": "external-effect-provenance/p1/2.0.0",
+      "library_version": "external-effect-provenance/p1/3.0.0",
       "causes_with_a_sourced_numeric_effect": [
         "cause.water_stress"
       ],
@@ -1516,11 +1536,21 @@
       "requires_known_local_exposure": true,
       "owner_approved": false,
       "approval_state": "NOT_REVIEWED",
+      "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+      "ky_scope": "TOTAL_GROWING_PERIOD",
+      "et_ratio_scope": "WHOLE_SEASON",
+      "seasonal_ky_applied_to_phase_only_ratio": false,
+      "critical_phase_is_the_quantitative_multiplier": false,
+      "critical_phase_remains_visible_as_timing_evidence": true,
+      "one_water_loss_engine": "app/core/водний_баланс.втрата_фао33",
+      "same_method_for_target_and_every_reference_peer": true,
       "water_effect_source": {
         "source_id": "FAO_33_DOORENBOS_KASSAM_1979",
         "source_kind": "PUBLISHED_METHOD",
         "citation": "FAO 33 · Doorenbos J., Kassam A.H. (1979) Yield response to water. FAO Irrigation and Drainage Paper 33. Рівняння: 1 − Ya/Yx = Ky × (1 − ETa/ETx)",
         "equation": "1 - Ya/Yx = Ky * (1 - ETa/ETx)",
+        "ky_scope_in_this_product": "TOTAL_GROWING_PERIOD · the parameter file declares no growth stage for any crop, so the published total-period Ky is what is stored",
+        "et_ratio_scope_required_by_that_ky": "WHOLE_SEASON",
         "water_balance_citation": "FAO 56 · Allen R.G., Pereira L.S., Raes D., Smith M. (1998) Crop evapotranspiration — guidelines for computing crop water requirements. FAO Irrigation and Drainage Paper 56",
         "pedotransfer_citation": "Saxton K.E., Rawls W.J. (2006) Soil water characteristic estimates by texture and organic matter for hydrologic solutions. Soil Sci. Soc. Am. J. 70:1569–1578",
         "runtime_implementation": "app/core/водний_баланс.втрата_фао33",
@@ -1656,7 +1686,7 @@
       ]
     },
     "critical_phase_seam": {
-      "seam_version": "critical-phase-seam/p1/1.0.0",
+      "seam_version": "critical-phase-seam/p1/2.0.0",
       "method": "FAO-56 Kc plateau of this crop, read from the same curve the product water balance runs on (app/core/водний_баланс.крива_kc)",
       "window_is_sowing_to_harvest": false,
       "window_has_its_own_threshold": false,
@@ -1680,7 +1710,17 @@
         "PHASE_FROM_CROP_MEDIAN_SOWING_DATE",
         "PHASE_FROM_RECORDED_SOWING_DATE",
         "PHASE_FROM_SUSPECT_SEASON_WINDOW"
-      ]
+      ],
+      "water_model_quality_states": [
+        "ADJUSTED_HARVEST_WINDOW",
+        "FIELD_SPECIFIC_STRONG",
+        "MEDIAN_SOIL_FALLBACK",
+        "MEDIAN_SOWING_DATE",
+        "MISSING_WEATHER_DAYS",
+        "SUSPECT_SEASON_WINDOW"
+      ],
+      "strong_quality_requires": "recorded sowing date AND own soil protocol AND window not suspect AND harvest not adjusted AND no missing weather days",
+      "a_returned_fraction_is_not_evidence_of_strength": true
     },
     "indicator_origins": {
       "indicator.consecutive_crop_years": "DERIVED_CALCULATION",
@@ -1710,8 +1750,12 @@
       "DERIVED_CALCULATION",
       "MODELLED_ESTIMATE"
     ],
-    "water_measured_over_whole_season": false,
-    "water_measured_inside_critical_phase": true,
+    "water_detected_inside_critical_phase": true,
+    "water_effect_multiplier_scope": "WHOLE_SEASON",
+    "water_method_id": "fao33/seasonal-ky-x-whole-season-eta-etc/1.0.0",
+    "seasonal_ky_applied_to_phase_only_ratio": false,
+    "critical_phase_is_the_quantitative_multiplier": false,
+    "critical_phase_role": "exposure detection and timing evidence; the transferability gate reads its depth, the effect size does not",
     "autumn_versus_spring_skew_used": false,
     "rotation_evaluators": {
       "Т3": "LENGTH_OF_UNBROKEN_SAME_CROP_RUN",
@@ -1753,7 +1797,7 @@
     "chain_is_indicator_state_cause": true
   },
   "run_schema": "fieldfactor.cause-engine-p1-run/v1.1",
-  "git_sha": "c104a9e49386eb210c01cea451dd41bee5c77e7f",
+  "git_sha": "60b143c868b120065fd8692f360de9de247e6640",
   "data_snapshot_id": "еталон-ca74ed810e317cf64a0f",
   "reference_artifact_schema": "fieldfactor.attainable-reference/v1.6-r6",
   "reference_recomputed_here": false,
@@ -1807,6 +1851,7 @@
     "checked_files": [
       "__init__.py",
       "claims.py",
+      "атрибуція.py",
       "вихід.py",
       "входи.py",
       "зовнішнє.py",
@@ -1854,7 +1899,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2026,
-          "central": 1.1926,
+          "central": 1.0572,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -1902,7 +1947,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2022,
-          "central": 1.8257,
+          "central": 1.0954,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -1916,7 +1961,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2026,
-          "central": 2.147,
+          "central": 1.769,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -1930,7 +1975,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2023,
-          "central": 0.9702,
+          "central": 0.6842,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -1978,7 +2023,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2022,
-          "central": 1.7569,
+          "central": 1.3456,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -1992,7 +2037,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2026,
-          "central": 2.336,
+          "central": 1.8068,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2006,7 +2051,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2023,
-          "central": 0.9089,
+          "central": 0.6597,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2055,7 +2100,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2022,
-          "central": 1.8996,
+          "central": 1.1128,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2069,7 +2114,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2026,
-          "central": 2.268,
+          "central": 1.8295,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2083,7 +2128,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2023,
-          "central": 0.9544,
+          "central": 0.6718,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2133,7 +2178,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2026,
-          "central": 2.2179,
+          "central": 1.5622,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2147,7 +2192,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2025,
-          "central": 0.8402,
+          "central": 0.6053,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2195,7 +2240,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2022,
-          "central": 2.3457,
+          "central": 1.6399,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2209,7 +2254,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2026,
-          "central": 2.5143,
+          "central": 1.757,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2223,7 +2268,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2023,
-          "central": 1.0453,
+          "central": 0.7311,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2271,7 +2316,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2022,
-          "central": 2.238,
+          "central": 1.6942,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2285,7 +2330,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2026,
-          "central": 1.796,
+          "central": 1.4197,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2299,7 +2344,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2023,
-          "central": 1.0172,
+          "central": 0.7108,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2350,7 +2395,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2026,
-          "central": 1.8336,
+          "central": 1.3589,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2364,7 +2409,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2025,
-          "central": 4.5371,
+          "central": 3.8762,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2378,7 +2423,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2023,
-          "central": 2.3683,
+          "central": 1.3892,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2427,7 +2472,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2026,
-          "central": 1.6853,
+          "central": 1.2639,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2441,7 +2486,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2025,
-          "central": 3.556,
+          "central": 3.1338,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2455,7 +2500,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2023,
-          "central": 2.0503,
+          "central": 1.2302,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2505,7 +2550,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2026,
-          "central": 1.4246,
+          "central": 1.092,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2519,7 +2564,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2023,
-          "central": 1.816,
+          "central": 1.113,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2569,7 +2614,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2026,
-          "central": 1.5354,
+          "central": 1.1585,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2583,7 +2628,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2025,
-          "central": 3.8226,
+          "central": 3.3582,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2597,7 +2642,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2023,
-          "central": 1.8745,
+          "central": 1.1297,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2645,7 +2690,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2022,
-          "central": 1.8129,
+          "central": 1.2386,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2793,7 +2838,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2025,
-          "central": 0.8334,
+          "central": 0.7391,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2843,7 +2888,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2023,
-          "central": 4.617,
+          "central": 3.2276,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2857,7 +2902,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2026,
-          "central": 2.147,
+          "central": 1.7086,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2871,7 +2916,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2025,
-          "central": 1.3429,
+          "central": 1.1039,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2922,7 +2967,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2023,
-          "central": 0.7618,
+          "central": 0.6481,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2936,7 +2981,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2025,
-          "central": 1.1133,
+          "central": 0.9372,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -2986,7 +3031,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2026,
-          "central": 1.7811,
+          "central": 1.2655,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -3000,7 +3045,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2025,
-          "central": 0.6625,
+          "central": 0.4471,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -3048,7 +3093,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2026,
-          "central": 1.8245,
+          "central": 1.26,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -3062,7 +3107,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2025,
-          "central": 0.7046,
+          "central": 0.4938,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -3111,7 +3156,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2026,
-          "central": 1.5644,
+          "central": 1.1041,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -3125,7 +3170,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2025,
-          "central": 0.7498,
+          "central": 0.5235,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,
@@ -3173,7 +3218,7 @@
         {
           "cause_id": "cause.water_stress",
           "season": 2026,
-          "central": 1.0676,
+          "central": 0.9426,
           "range": {
             "low_t_ha": null,
             "high_t_ha": null,

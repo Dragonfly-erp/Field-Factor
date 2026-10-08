@@ -30,7 +30,7 @@ import datetime as dt
 from app.core import evidence_runtime as E
 from app.core import водний_баланс as ВБ
 
-ВЕРСІЯ = "critical-phase-seam/p1/1.0.0"
+ВЕРСІЯ = "critical-phase-seam/p1/2.0.0"
 
 МЕТОД = ("FAO-56 Kc plateau of this crop, read from the same curve the "
          "product water balance runs on (app/core/водний_баланс.крива_kc)")
@@ -44,6 +44,70 @@ from app.core import водний_баланс as ВБ
 МАЛО_ПОГОДИ = "DAILY_WEATHER_COVERAGE_INSUFFICIENT"
 НЕМА_КУЛЬТУРИ = "CROP_NOT_DECLARED_IN_WATER_BALANCE_PARAMS"
 НЕМА_ФАЗИ = "KC_PLATEAU_NOT_RESOLVED"
+
+# ── ЯКІСТЬ ВОДНОЇ МОДЕЛІ · «ЧИСЛО Є» НЕ ОЗНАЧАЄ «ДОКАЗ СИЛЬНИЙ» ───────────
+# Шов знає про себе все: чи дата сівби фактична, чи вікно підозріле, чи
+# межі вологи взяті з протоколу цього поля або з медіани когорти, скільки
+# діб лишилось без погоди, чи обрізали дату збирання. Віддавати назовні
+# лише частку означало б дати слабкій моделі вигляд сильної — а з такої
+# моделі далі робляться гроші.
+ЯКІСТЬ_СИЛЬНА = "FIELD_SPECIFIC_STRONG"
+ЯКІСТЬ_МЕДІАННИЙ_ҒРУНТ = "MEDIAN_SOIL_FALLBACK"
+ЯКІСТЬ_МЕДІАННА_СІВБА = "MEDIAN_SOWING_DATE"
+ЯКІСТЬ_ПІДОЗРІЛЕ_ВІКНО = "SUSPECT_SEASON_WINDOW"
+ЯКІСТЬ_СКОРИГОВАНЕ_ЗБИРАННЯ = "ADJUSTED_HARVEST_WINDOW"
+ЯКІСТЬ_БРАК_ПОГОДИ = "MISSING_WEATHER_DAYS"
+
+# Порядок слабкості: перший знайдений прапорець і стає зведеним станом.
+# Він не «найгірший за шкалою» — він НАЙВАЖЛИВІШИЙ для читача, і порядок
+# оголошений, а не випадковий: підозріле вікно перекручує сам сезон,
+# медіанна сівба зсуває все вікно, медіанний ґрунт міняє лише межі вологи.
+ПОРЯДОК_СЛАБКОСТІ = (ЯКІСТЬ_ПІДОЗРІЛЕ_ВІКНО, ЯКІСТЬ_МЕДІАННА_СІВБА,
+                     ЯКІСТЬ_МЕДІАННИЙ_ҒРУНТ, ЯКІСТЬ_СКОРИГОВАНЕ_ЗБИРАННЯ,
+                     ЯКІСТЬ_БРАК_ПОГОДИ)
+
+
+def якість(дані):
+    """Прапорці слабкості водної моделі цього поле-року й зведений стан.
+
+    `FIELD_SPECIFIC_STRONG` означає рівно одне: вікно від ФАКТИЧНОЇ дати
+    сівби, межі вологи з протоколу ЦЬОГО поля, вікно не підозріле, дату
+    збирання не обрізали й добових даних не бракувало. Усе інше несе
+    названий прапорець — і лишається придатним для діагностики, але не
+    стає автоматично підставою для суворого бронювання.
+    """
+    впевненість = (дані or {}).get("critical_phase_confidence") or {}
+    прапорці = []
+    if впевненість.get("season_window_suspect"):
+        прапорці.append(ЯКІСТЬ_ПІДОЗРІЛЕ_ВІКНО)
+    if not впевненість.get("sowing_date_is_recorded_fact"):
+        прапорці.append(ЯКІСТЬ_МЕДІАННА_СІВБА)
+    if впевненість.get("soil_water_limits_from_cohort_median"):
+        прапорці.append(ЯКІСТЬ_МЕДІАННИЙ_ҒРУНТ)
+    if впевненість.get("harvest_date_adjusted"):
+        прапорці.append(ЯКІСТЬ_СКОРИГОВАНЕ_ЗБИРАННЯ)
+    if (впевненість.get("days_without_weather") or 0) > 0:
+        прапорці.append(ЯКІСТЬ_БРАК_ПОГОДИ)
+    зведений = ЯКІСТЬ_СИЛЬНА
+    for прапорець in ПОРЯДОК_СЛАБКОСТІ:
+        if прапорець in прапорці:
+            зведений = прапорець
+            break
+    return {
+        "water_model_quality_state": зведений,
+        "water_model_quality_flags": прапорці,
+        "field_specific_strong": not прапорці,
+        "sowing_date_source": впевненість.get("sowing_date_source"),
+        "sowing_date_is_recorded_fact": впевненість.get(
+            "sowing_date_is_recorded_fact"),
+        "soil_protocol_present": впевненість.get("soil_protocol_present"),
+        "soil_water_limits_from_cohort_median": впевненість.get(
+            "soil_water_limits_from_cohort_median"),
+        "season_window_suspect": впевненість.get("season_window_suspect"),
+        "harvest_date_adjusted": впевненість.get("harvest_date_adjusted"),
+        "days_without_weather": впевненість.get("days_without_weather"),
+        "imputed_evidence_is_not_zero_stress": True,
+    }
 
 
 class Вікно:
@@ -64,6 +128,10 @@ class Вікно:
     def відношення(self):
         return self.дані.get("critical_phase_eta_etc")
 
+    @property
+    def якість(self):
+        return якість(self.дані)
+
     def як_словник(self):
         return dict(self.дані,
                     critical_phase_source=self.дані.get(
@@ -71,7 +139,8 @@ class Вікно:
                     critical_phase_method=МЕТОД,
                     critical_phase_seam_version=ВЕРСІЯ,
                     phase_evidence=self.стан,
-                    phase_missing_reason=self.причина)
+                    phase_missing_reason=self.причина,
+                    water_model_quality=якість(self.дані))
 
 
 def _ґрунтова_вода(ґрунт, медіана, педотрансфер):
@@ -201,4 +270,13 @@ def специфікація():
             НЕМА_ПОГОДИ, МАЛО_ПОГОДИ, НЕМА_КУЛЬТУРИ, НЕМА_ФАЗИ}),
         "usable_states": sorted({ФАКТИЧНА_СІВБА, МЕДІАННА_СІВБА,
                                  ВІКНО_ПІДОЗРІЛЕ}),
+        "water_model_quality_states": sorted({
+            ЯКІСТЬ_СИЛЬНА, ЯКІСТЬ_МЕДІАННИЙ_ҒРУНТ, ЯКІСТЬ_МЕДІАННА_СІВБА,
+            ЯКІСТЬ_ПІДОЗРІЛЕ_ВІКНО, ЯКІСТЬ_СКОРИГОВАНЕ_ЗБИРАННЯ,
+            ЯКІСТЬ_БРАК_ПОГОДИ}),
+        "strong_quality_requires": "recorded sowing date AND own soil "
+                                   "protocol AND window not suspect AND "
+                                   "harvest not adjusted AND no missing "
+                                   "weather days",
+        "a_returned_fraction_is_not_evidence_of_strength": True,
     }
