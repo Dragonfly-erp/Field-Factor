@@ -613,10 +613,70 @@ window.Фактор03 = (() => {
     .replaceAll('P Bray','P за Bray');
   const technicalClientValue = text => /^(?:[A-Z][A-Z0-9_]{3,}|(?:app|cause|action|fieldfactor)\.|[A-Za-z]+(?:[-_/][A-Za-z0-9.]+){2,}|[A-Za-z]+\/\d)/.test(text)
     || /(?:^|\s)(?:app\/|C:\\|cause id:|authority:|numeric state:|evidence level:|result status:|is strictly attributed:|is money eligible:|sums to the yield gap:)/i.test(text);
+  // Meaningful evidence can arrive in English from the API.  Translate supported
+  // agronomic wording; only actual machine identifiers are filtered above.
+  const clientTranslations = new Map([
+    ['the hybrid or variety actually sown is documented','Фактично висіяний гібрид або сорт задокументований.'],
+    ['crop placed on this field-season','Культуру розміщено на цьому полі в цьому сезоні.'],
+    ['cold soil at sowing','Під час сівби холодний ґрунт не зафіксовано.'],
+    ['dry seedbed at sowing','Під час сівби сухе посівне ложе не зафіксовано.'],
+    ['soil nutrient measurements of this field','Є лабораторні вимірювання елементів живлення цього поля.'],
+    ['the level was measured and is sufficient: a verified favorable nutrient state','Рівень виміряно; він достатній — це підтверджений сприятливий стан живлення.'],
+    ['whether soil nutrition limited or helped THIS season','Перевірка, чи обмежувало або підтримувало живлення саме цей сезон.'],
+    ['a named hybrid makes maturity and placement reviewable instead of assumed','Названий гібрид дає змогу перевірити стиглість і відповідність розміщення, а не припускати їх.'],
+    ['the rotation rule was checked and holds: a documented compliant rotation is a useful favorable result','Правило сівозміни перевірено й дотримано; підтверджена відповідність є сприятливим результатом.'],
+    ['crop sequence of this field','Зафіксована послідовність культур цього поля.'],
+    ['unbroken run of the same crop','Перевірено безперервну послідовність однієї й тієї самої культури.'],
+    ['distance back to the previous appearance','Перевірено інтервал до попереднього повернення культури.'],
+    ['protection applications recorded for this field-season','Для цього поля й сезону зафіксовано внесення засобів захисту.'],
+    ['active ingredient load of this field-season','Зафіксовано навантаження діючих речовин у цьому сезоні.'],
+    ['resistance verdict of the existing pipeline for this field, by mode of action','Оцінено ризик резистентності за механізмами дії для цього поля.'],
+    ['modes of action applied in THIS season','Зафіксовано механізми дії, застосовані в цьому сезоні.'],
+    ['field-wide resistance outlook across the recorded years','Оцінено ризик резистентності для поля за всіма зафіксованими роками.'],
+    ['a protection programme is documented for this season','Програма захисту для цього сезону задокументована.'],
+    ['how much yield the protection programme saved or lost','Наскільки програма захисту зберегла або втратила врожайність.'],
+    ['frequent inversion tillage across recorded history','У журналі зафіксовано частий оборотний обробіток ґрунту.'],
+    ['tillage operations recorded in this field-season','Для цього поля й сезону зафіксовано операції обробітку ґрунту.'],
+    ['soil reaction measurements of this field','Є вимірювання реакції ґрунту цього поля.'],
+    ['soil acidity state','Оцінено стан кислотності ґрунту.'],
+    ['whether soil reaction limited or helped THIS season','Перевірка, чи обмежувала або підтримувала реакція ґрунту саме цей сезон.'],
+    ['critical-phase water exposure of this field-season','Оцінено водний режим критичної фази для цього поля й сезону.'],
+    ['excess water penalty over the reference frontier peers','Оцінено надлишок води порівняно з референтними полями.'],
+    ['spatial support available for this field','Для поля доступні просторові дані.'],
+    ['measured spread across soil zones','Виміряно відмінності показників між ґрунтовими зонами.'],
+    ['material measured heterogeneity between soil zones','Виявлено суттєву виміряну неоднорідність між ґрунтовими зонами.'],
+    ['a frequent practice is a VIOLATION of the tillage rule; it is not a measured compaction and not a quantified loss','Частий обробіток суперечить правилу практики, але це не є виміряним ущільненням і не є кількісно оціненою втратою.'],
+    ['the spread is measured on soil, not on yield; the field conclusion is not transferred to every zone','Неоднорідність виміряна за ґрунтом, а не за врожайністю; висновок для поля не переноситься автоматично на кожну зону.'],
+    ['differentiating without a measured zonal response may move cost without moving yield','Диференційоване управління без виміряного зонального відгуку може змінити витрати без приросту врожайності.'],
+    ['placement can be changed next season; neither the placement nor the hybrid decision is evaluated here, because no cultivar catalogue and no controlled comparison exist','Розміщення можна змінити наступного сезону; придатність розміщення та вибір гібрида тут не оцінено, бо немає каталогу сортів і контрольованого порівняння.'],
+    ['a different crop carries its own rotation and market constraints','Інша культура має власні обмеження сівозміни та ринку.'],
+    ['sowing date and rate are fully controllable next season; neither their suitability nor the size of any response is established here','Строк і норма висіву керовані наступного сезону, але їх придатність і величину відгуку тут не встановлено.'],
+    ['moving a date whose establishment came out clean risks the establishment it secured','Зміна строку, за якого сходи були без зафіксованих ризиків, може погіршити досягнуте формування посіву.'],
+    ['a corrective application is possible next season; its response is evaluated separately from the historical gap and is not derived from it','Коригувальне внесення можливе наступного сезону; його відгук оцінюють окремо від історичного розриву, а не виводять із нього.'],
+    ['correcting one element while another stays limiting may give no measurable response','Коригування одного елемента, коли інший лишається обмеженням, може не дати вимірюваного відгуку.'],
+    ['the sequence is controllable; the size of the biological-pressure effect is not quantified in this product','Послідовність культур керована, але величину впливу біологічного тиску в продукті не кількісно оцінено.'],
+    ['lengthening the interval constrains the cropping plan and the market mix','Подовження інтервалу обмежує план культур і ринковий мікс.'],
+    ['the programme and the rotation of modes of action are fully controllable next season; the size of any yield response is not established','Програма захисту та чергування механізмів дії керовані наступного сезону, але величину відгуку врожайності не встановлено.'],
+    ['narrowing the rotation raises selection pressure; widening it may cost more per hectare','Звуження чергування підвищує селекційний тиск; розширення може збільшити витрати на гектар.'],
+    ['the tillage system is controllable; without a measured structural state the benefit of changing it is not quantified','Система обробітку керована, але без виміряного структурного стану ґрунту вигоду від її зміни не кількісно оцінено.'],
+    ['reducing tillage changes residue, weed and establishment behaviour and may need other practices to change with it','Зменшення обробітку змінює роботу з рештками, бур’янами й формуванням посіву та може вимагати супутніх змін практик.'],
+    ['rainfed: the deficit itself is not controllable; retention and crop choice are','Поле без зрошення: сам дефіцит вологи не керований, але керовані її збереження та вибір культури.'],
+    ['residue and reduced tillage change weed and establishment behaviour','Рештки й зменшення обробітку змінюють поведінку бур’янів і формування посіву.'],
+    ['the existing liming model applies to this field and returns \'вапнування не потрібне\'','Наявна модель вапнування застосовна до цього поля й показує: вапнування не потрібне.'],
+    ['over-liming raises pH beyond the band and can depress micronutrient availability','Надмірне вапнування може підняти pH вище робочого діапазону та зменшити доступність мікроелементів.'],
+    ['no measured per-zone yield and no uniform-versus-variable management contrast on this field: the gain from differentiating cannot be estimated, and soil variation alone does not establish it','Немає виміряної врожайності по зонах і контрольованого порівняння суцільного та диференційованого управління: вигоду від диференціації не можна оцінити, а сама неоднорідність ґрунту її не доводить.'],
+  ]);
   const clientString = text => {
     const value=String(text||'').trim();
     if(!value || technicalClientValue(value))return '';
-    return !/[А-ЯІЇЄҐа-яіїєґ]/.test(value) && /[A-Za-z]{4,}/.test(value) ? '' : value;
+    if (clientTranslations.has(value)) return clientTranslations.get(value);
+    // Do not silently convert an unrecognised source sentence into “no detail”.
+    // Keep it as a clearly marked source statement: it is evidence, not a new
+    // client-facing conclusion or a machine-state fallback.
+    if (/[A-Za-z]{4,}/.test(value) && !/[А-ЯІЇЄҐа-яіїєґ]/.test(value)) {
+      return `Пояснення джерела: ${value}`;
+    }
+    return value;
   };
   const apiText = value => {
     if (value === null || value === undefined || value === '') return '';
