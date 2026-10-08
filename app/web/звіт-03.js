@@ -551,7 +551,7 @@ window.Фактор03 = (() => {
     FIELD_EVALUATED:'Оцінено на рівні поля', FIELD_CROP_SEASON:'Поле × культура × сезон', EVALUATED:'Оцінено',
     CANDIDATE_ACTION_WITHOUT_QUANTIFIED_RESPONSE:'Напрям дії без підтвердженої числової відповіді', CANDIDATE:'Кандидат для перевірки',
     CORRECT:'Коригувати після перевірки', OBSERVE:'Спостерігати / уточнити', ACTIVE:'Активний у реєстрі', MAINTAIN_CURRENT_PRACTICE:'Підтримати поточну практику',
-    FIELD:'Поле', STATE_ABSENT:'Стан не виявлено за застосовним правилом', STATE_PRESENT:'Стан виявлено за застосовним правилом', STATE_UNKNOWN:'Стан не встановлено',
+    FIELD:'Поле', STATE_ABSENT:'Стан не виявлено за застосовним правилом', STATE_PRESENT:'Стан виявлено за застосовним правилом', STATE_UNKNOWN:'Стан не встановлено', STATE_NOT_PRESENT:'Стан не виявлено',
     MEASURED_CURRENT_SOIL_STATE:'Виміряний поточний ґрунтовий стан',
     FIELD_ACROSS_RECORDED_YEARS:'Поле за всіма записаними роками', THIS_FIELD_SEASON:'Це поле × сезон',
     FIELD_NOT_IN_COHORT:'Поле поза поглибленою когортою',
@@ -560,6 +560,9 @@ window.Фактор03 = (() => {
     raw_modelled_water_pressure_t_ha:'Модельований водний тиск', diagnostic_contribution_to_yield_gap_t_ha:'Діагностичний внесок у розрив',
     strict_booked_t_ha:'Строго заброньована історична атрибуція', booked_physical_loss_t_ha:'Строго заброньована історична атрибуція', strict_attributed_t_ha:'Строго атрибутовано',
     strict_unattributed_t_ha:'Неатрибутований залишок', physical_shortfall_t_ha:'Фізичне недоотримання',
+    raw_modelled_water_pressure:'Модельований водний тиск', diagnostic_contribution_to_yield_gap:'Діагностичний внесок у розрив',
+    strict_attributed_loss:'Строга історична атрибуція', critical_phase_eta_etc:'Водний баланс критичної фази',
+    whole_season_eta_etc:'Водний баланс сезону', critical_phase_days:'Дні критичної фази', irrigation_response_delta_y:'Відгук на зрошення',
     COMPUTED:'Розраховано', COMPUTED_ZERO:'Розраховано: нуль', MODELLED_TRANSFERRED:'Модельований перенесений сценарій',
     DIAGNOSTIC_ONLY:'Лише діагностично', BLOCKED_WITH_REASON:'Не розраховано: є причина', NOT_APPLICABLE:'Не застосовується',
     A_ESTABLISHED_FIELD_FACT:'Виміряно на цьому полі', B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO:'Агрономічна діагностика / сценарій', C_STRICT_HISTORICAL_ATTRIBUTION:'Строга історична атрибуція',
@@ -597,6 +600,8 @@ window.Фактор03 = (() => {
       .replaceAll('CEC','ЄКО')
       .replaceAll('P Bray','P за Bray')
       .replaceAll('no critical-phase water deficit detected','Дефіциту води у критичну фазу не виявлено')
+      .replaceAll('no modelled pressure for this field-season','Для цього поля й сезону модельований водний тиск не встановлено')
+      .replaceAll('this field is rainfed: the deficit itself is not a controllable action, and no sourced response function exists for moisture retention on this soil and climate','Поле без зрошення: дефіцит сам по собі не є керованою дією, а підтвердженої функції відгуку на утримання вологи для цього ґрунту й клімату немає')
       .replaceAll('excess water penalty over the reference frontier peers','Зафіксовано водний тиск відносно референтних полів')
       .replaceAll('moa code:','Код механізму дії:')
       .replaceAll('moa group:','Група механізму дії:')
