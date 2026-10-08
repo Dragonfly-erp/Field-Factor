@@ -555,7 +555,17 @@ def оцінити_воду(механізм, профіль):
             фаза.get("critical_phase_share_of_season"),
         "whole_season_eta_etc": фаза.get("whole_season_eta_etc"),
         "phase_evidence": фаза.get("phase_evidence"),
-        "measured_inside_critical_phase_not_whole_season": True,
+        # ДВІ РІЗНІ РОЛІ ДВОХ ВІДНОШЕНЬ, і плутати їх більше не можна.
+        # Критична фаза ВИЯВЛЯЄ експозицію: саме в ній вирішується врожай,
+        # і саме її дефіцит є агрономічною подією. Але МНОЖИТИ на неї
+        # сезонний Ky не можна — у параметрах продукту Ky оголошений на
+        # ВЕСЬ вегетаційний період (FAO-33, табл. 1), стадії не названо
+        # жодної. Тому розмір ефекту рахується сезонним відношенням.
+        "detection_scope": "CRITICAL_PHASE",
+        "effect_multiplier_scope": З.ОБЛАСТЬ_ВІДНОШЕННЯ,
+        "water_method_id": З.МЕТОД_ВОДИ,
+        "critical_phase_is_the_quantitative_multiplier": False,
+        "detected_inside_critical_phase": True,
         # Перетин із самим еталоном оголошений числом, а не лише словом:
         # P2 мусить його побачити машиною, а не вичитати з нотатки.
         "overlaps_same_season_empirical_reference": True,
@@ -599,14 +609,23 @@ def оцінити_воду(механізм, профіль):
                    корені=_корені_погоди(профіль, фаза, True))
     # Переносність зростає з ГЛИБИНОЮ дефіциту, а не з красою числа: FAO-33
     # найнадійніша там, де дефіцит виражений, а не на межі виявлення.
+    # ВАЖЛИВО: тут фазне відношення працює як ВОРОТА ДОКАЗУ ЧАСУ, а не як
+    # множник. Множник — сезонний (див. нижче). Окремого сезонного порога
+    # під ці ворота не вводиться навмисно: нове число було б виконавцевим,
+    # а межа «наскільки глибокий дефіцит заслуговує довіри» вже оголошена
+    # один раз у `пороги.py`.
     переносність = (E.TransferabilityState.ACCEPTABLE_TRANSFER if глибокий
                     else E.TransferabilityState.LIMITED_TRANSFER)
     # Вікно, пораховане від МЕДІАННОЇ дати сівби, слабше за вікно від факту,
     # і переносність це визнає, а не замовчує.
     if фаза.get("phase_evidence") != Ф.ФАКТИЧНА_СІВБА:
         переносність = E.TransferabilityState.LIMITED_TRANSFER
+    # МНОЖНИК — СЕЗОННЕ відношення. Немає його — немає й числа: підставити
+    # замість нього фазне означало б повернути виправлену помилку.
+    сезонне = фаза.get("whole_season_eta_etc")
     return _призначити_ефект(оцінка, переносність,
-                             водне_відношення=float(відношення),
+                             водне_відношення=(None if сезонне is None
+                                               else float(сезонне)),
                              контекст_фази={
                                  к: фаза.get(к) for к in (
                                      "critical_phase_start",
@@ -616,7 +635,8 @@ def оцінити_воду(механізм, профіль):
                                      "critical_phase_precipitation_mm",
                                      "critical_phase_demand_mm",
                                      "phase_evidence",
-                                     "critical_phase_source")})
+                                     "critical_phase_source",
+                                     "water_model_quality")})
 
 
 def _межа_глибокого():
@@ -1211,8 +1231,14 @@ def специфікація():
         "critical_phase_seam": Ф.специфікація(),
         "indicator_origins": dict(sorted(ПОХОДЖЕННЯ_ПОКАЗНИКА.items())),
         "derived_origins_require_parent_claims": sorted(ПОХІДНІ_ПОХОДЖЕННЯ),
-        "water_measured_over_whole_season": False,
-        "water_measured_inside_critical_phase": True,
+        "water_detected_inside_critical_phase": True,
+        "water_effect_multiplier_scope": З.ОБЛАСТЬ_ВІДНОШЕННЯ,
+        "water_method_id": З.МЕТОД_ВОДИ,
+        "seasonal_ky_applied_to_phase_only_ratio": False,
+        "critical_phase_is_the_quantitative_multiplier": False,
+        "critical_phase_role": "exposure detection and timing evidence; the "
+                               "transferability gate reads its depth, the "
+                               "effect size does not",
         "autumn_versus_spring_skew_used": False,
         "rotation_evaluators": {
             "Т3": "LENGTH_OF_UNBROKEN_SAME_CROP_RUN",

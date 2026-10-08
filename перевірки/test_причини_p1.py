@@ -376,6 +376,36 @@ class КласиЕфекту(unittest.TestCase):
             З.водний_ефект("Пшениця озима", 0.5, "",
                            E.TransferabilityState.ACCEPTABLE_TRANSFER)
 
+    def test_сезонний_ky_на_фазне_відношення_не_множиться(self):
+        """§2 · область Ky і область відношення мусять бути однією.
+
+        Ky у параметрах оголошений на ВЕСЬ вегетаційний період (FAO-33,
+        табл. 1; стадії не названо жодної). Множити його на відношення
+        однієї фази означало б узяти не ту величину, яку калібрувало
+        джерело — і саме це колись і сталось.
+        """
+        self.assertEqual(З.ОБЛАСТЬ_ВІДНОШЕННЯ, "WHOLE_SEASON")
+        with self.assertRaises(E.InvalidEvidenceState):
+            З.частка_води("Пшениця озима", 0.70, None,
+                          З.ЗАБОРОНЕНА_ОБЛАСТЬ)
+        спец = З.специфікація()
+        self.assertEqual(спец["ky_scope"], "TOTAL_GROWING_PERIOD")
+        self.assertEqual(спец["et_ratio_scope"], "WHOLE_SEASON")
+        self.assertFalse(спец["seasonal_ky_applied_to_phase_only_ratio"])
+        self.assertFalse(спец["critical_phase_is_the_quantitative_multiplier"])
+        self.assertTrue(спец[
+            "critical_phase_remains_visible_as_timing_evidence"])
+        self.assertTrue(спец["same_method_for_target_and_every_reference_peer"])
+        # Той самий метод і та сама версія для цілі й для peer-полів.
+        ефект, запис = З.водний_ефект(
+            "Пшениця озима", 0.70, "SYN::exposure",
+            E.TransferabilityState.ACCEPTABLE_TRANSFER)
+        частка, причина, _ky = З.частка_води("Пшениця озима", 0.70)
+        self.assertIsNone(причина)
+        self.assertAlmostEqual(float(ефект.central), частка, places=9)
+        self.assertEqual(запис["water_method_id"], З.МЕТОД_ВОДИ)
+        self.assertEqual(запис["et_ratio_scope"], "WHOLE_SEASON")
+
 
 class ВідсутніВходи(unittest.TestCase):
     """Брак даних дає NOT TESTABLE, а не хибну відповідь."""
@@ -687,8 +717,11 @@ class R1КритичнаФаза(unittest.TestCase):
         п = о.як_словник()["observed_indicators"]
         self.assertEqual(п["indicator.crop_water_supply_ratio"], 0.62)
         self.assertEqual(п["whole_season_eta_etc"], 0.95)
-        self.assertTrue(
-            п["measured_inside_critical_phase_not_whole_season"])
+        # ВИЯВЛЕННЯ — у критичній фазі; МНОЖНИК ефекту — сезонний, бо Ky
+        # у параметрах оголошений на весь вегетаційний період.
+        self.assertEqual(п["detection_scope"], "CRITICAL_PHASE")
+        self.assertEqual(п["effect_multiplier_scope"], "WHOLE_SEASON")
+        self.assertFalse(п["critical_phase_is_the_quantitative_multiplier"])
         # І навпаки: сухий сезон при вологій фазі стану не ставить.
         о2, _ = оцінку("П3", фаза=фаза(critical_phase_eta_etc=0.95,
                                        whole_season_eta_etc=0.40))
