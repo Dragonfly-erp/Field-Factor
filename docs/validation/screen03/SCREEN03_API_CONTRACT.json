@@ -1,6 +1,6 @@
 {
   "schema": "fieldfactor.screen03-field/v1.0",
-  "version": "screen03-nine-directions/1.0.0",
+  "version": "screen03-nine-directions/1.1.0",
   "endpoint": "GET /api/екран-03-поле",
   "query_parameters": {
     "поле": "canonical field id OR the visible field number; required",
@@ -91,7 +91,10 @@
     "unknown_evidence",
     "applicable_mechanisms",
     "canonical_claim_references",
+    "component_assessments",
     "effect_estimates",
+    "numeric_effect_state",
+    "has_a_computed_numeric_effect",
     "strict_historical_attributions",
     "missing_inputs",
     "missing_model_reasons",
@@ -118,6 +121,37 @@
       "чому": "по цьому господарству звіт ще не зібрано"
     }
   },
+  "effect_estimate_keys": [
+    "numeric_state",
+    "numeric_keys_present",
+    "numeric_values_known",
+    "null_counted_as_zero",
+    "unit"
+  ],
+  "numeric_states": [
+    "COMPUTED_NONZERO",
+    "COMPUTED_LEGITIMATE_ZERO",
+    "NOT_COMPUTED_VALUE_ABSENT"
+  ],
+  "null_counts_as_a_computed_number": false,
+  "action_keys": [
+    "action_id",
+    "role",
+    "why",
+    "conditions",
+    "lifecycle_state",
+    "is_runtime_connected",
+    "is_an_executable_recommendation",
+    "register_only_note",
+    "is_a_confirmed_recommendation"
+  ],
+  "action_lifecycle_states": [
+    "ACTIVE",
+    "REGISTER_ONLY"
+  ],
+  "register_only_action_is_an_executable_recommendation": false,
+  "live_api_returns_the_real_canonical_field_id": true,
+  "masking_applies_only_to_tracked_validation_artifacts": true,
   "caching": "the nine-direction cohort is evaluated once per process per snapshot and held in memory; a repeated request for the same field is served from that cache",
   "frontend_must_not_recompute_methodology": true,
   "money_present": false

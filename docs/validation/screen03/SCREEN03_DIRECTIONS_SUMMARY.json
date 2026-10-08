@@ -2,7 +2,7 @@
   "schema": "fieldfactor.screen03-nine-directions-run/v1.0",
   "contract": {
     "schema": "fieldfactor.screen03-field/v1.0",
-    "version": "screen03-nine-directions/1.0.0",
+    "version": "screen03-nine-directions/1.1.0",
     "direction_keys": [
       "hybrid",
       "sowing",
@@ -47,15 +47,34 @@
       "NO_SUPPORTED_ACTION_IDENTIFIED"
     ],
     "missing_number_reasons": [
+      "APPLICATION_RATE_RECONSTRUCTED_FROM_A_CATALOGUE",
       "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED",
       "MEASUREMENT_LATER_THAN_THE_TARGET_SEASON",
+      "NO_ESTABLISHED_AGRONOMIC_WINDOW_FOR_THIS_CROP",
+      "NO_MEASURED_ZONAL_YIELD_RESPONSE",
       "NO_SOURCE_BACKED_RESPONSE_MODEL",
       "NO_VALID_ATTAINABLE_REFERENCE",
       "NUMERIC_EFFECT_OWNED_BY_ANOTHER_DIRECTION",
+      "OBSERVED_CONTRAST_IS_NOT_A_CAUSAL_IDENTIFICATION",
       "OPERATION_JOURNAL_LAYER_ABSENT_IN_SNAPSHOT",
       "REQUIRED_INPUT_NOT_RECORDED",
       "UNRESOLVED_OVERLAP_WITH_ANOTHER_DIRECTION"
     ],
+    "numeric_states": [
+      "COMPUTED_NONZERO",
+      "COMPUTED_LEGITIMATE_ZERO",
+      "NOT_COMPUTED_VALUE_ABSENT"
+    ],
+    "null_counts_as_a_computed_number": false,
+    "null_is_never_converted_to_zero": true,
+    "action_lifecycle_states": [
+      "ACTIVE",
+      "REGISTER_ONLY"
+    ],
+    "register_only_action_is_an_executable_recommendation": false,
+    "component_assessments_separate_evidence_from_optimality": true,
+    "observed_contrast_is_a_causal_claim": false,
+    "measured_heterogeneity_is_a_yield_effect": false,
     "second_cause_ontology_created": false,
     "second_reference_formula_created": false,
     "second_water_engine_created": false,
@@ -94,7 +113,10 @@
         "P1 Т4 return interval"
       ],
       "protection": [
-        "operation journal column scan",
+        "recorded protection events with product, class and mode of action",
+        "active ingredient load (reconstructed rates)",
+        "modes of action applied per year",
+        "existing pipeline resistance verdict per field",
         "P1 Т6"
       ],
       "tillage": [
@@ -152,6 +174,14 @@
     "BELOW_REFERENCE": 91
   },
   "signed_yield_disagreeing_with_the_stored_shortfall": 0,
+  "water_layers": {
+    "water_exposure_evaluated": 120,
+    "raw_modelled_pressure_present": 23,
+    "diagnostic_contribution_present": 16,
+    "strict_attributed_present": 1,
+    "computed_zero_pressure": 20,
+    "pressure_not_computed": 77
+  },
   "by_direction": {
     "hybrid": {
       "direction_key": "hybrid",
@@ -160,20 +190,26 @@
         "EVALUATED": 120
       },
       "assessment_directions": {
-        "FAVORABLE": 36,
-        "LIMITING": 36,
-        "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED": 14,
+        "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED": 86,
         "UNKNOWN": 34
       },
       "field_level_evaluations": 22,
       "fields_evaluated_on_at_least_one_season": 22,
-      "field_seasons_with_a_numeric_effect": 0,
+      "field_seasons_with_an_effect_row": 0,
+      "field_seasons_with_a_computed_numeric_effect": 0,
+      "field_seasons_with_a_legitimate_computed_zero": 0,
+      "field_seasons_without_a_computed_number": 120,
+      "numeric_states": {
+        "NOT_COMPUTED_VALUE_ABSENT": 120
+      },
+      "null_counted_as_a_number": false,
       "missing_model_reasons": {
-        "NO_SOURCE_BACKED_RESPONSE_MODEL": 120
+        "NO_SOURCE_BACKED_RESPONSE_MODEL": 120,
+        "OBSERVED_CONTRAST_IS_NOT_A_CAUSAL_IDENTIFICATION": 86
       },
       "positive_findings": 120,
-      "negative_findings": 36,
-      "neutral_findings": 14,
+      "negative_findings": 0,
+      "neutral_findings": 86,
       "unknown_findings": 34,
       "action_candidates": 240
     },
@@ -184,14 +220,21 @@
         "EVALUATED_WITH_PARTIAL_INPUTS": 120
       },
       "assessment_directions": {
-        "FAVORABLE": 115,
         "LIMITING": 4,
-        "UNKNOWN": 1
+        "UNKNOWN": 116
       },
       "field_level_evaluations": 22,
       "fields_evaluated_on_at_least_one_season": 22,
-      "field_seasons_with_a_numeric_effect": 0,
+      "field_seasons_with_an_effect_row": 0,
+      "field_seasons_with_a_computed_numeric_effect": 0,
+      "field_seasons_with_a_legitimate_computed_zero": 0,
+      "field_seasons_without_a_computed_number": 120,
+      "numeric_states": {
+        "NOT_COMPUTED_VALUE_ABSENT": 120
+      },
+      "null_counted_as_a_number": false,
       "missing_model_reasons": {
+        "NO_ESTABLISHED_AGRONOMIC_WINDOW_FOR_THIS_CROP": 120,
         "NO_SOURCE_BACKED_RESPONSE_MODEL": 124
       },
       "positive_findings": 119,
@@ -212,7 +255,14 @@
       },
       "field_level_evaluations": 22,
       "fields_evaluated_on_at_least_one_season": 22,
-      "field_seasons_with_a_numeric_effect": 0,
+      "field_seasons_with_an_effect_row": 0,
+      "field_seasons_with_a_computed_numeric_effect": 0,
+      "field_seasons_with_a_legitimate_computed_zero": 0,
+      "field_seasons_without_a_computed_number": 120,
+      "numeric_states": {
+        "NOT_COMPUTED_VALUE_ABSENT": 120
+      },
+      "null_counted_as_a_number": false,
       "missing_model_reasons": {
         "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED": 235,
         "MEASUREMENT_LATER_THAN_THE_TARGET_SEASON": 120
@@ -239,7 +289,14 @@
       },
       "field_level_evaluations": 22,
       "fields_evaluated_on_at_least_one_season": 22,
-      "field_seasons_with_a_numeric_effect": 0,
+      "field_seasons_with_an_effect_row": 0,
+      "field_seasons_with_a_computed_numeric_effect": 0,
+      "field_seasons_with_a_legitimate_computed_zero": 0,
+      "field_seasons_without_a_computed_number": 120,
+      "numeric_states": {
+        "NOT_COMPUTED_VALUE_ABSENT": 120
+      },
+      "null_counted_as_a_number": false,
       "missing_model_reasons": {
         "NO_SOURCE_BACKED_RESPONSE_MODEL": 42
       },
@@ -253,22 +310,35 @@
       "direction_key": "protection",
       "field_season_evaluations": 120,
       "evaluation_states": {
-        "NOT_EVALUATED_REQUIRED_INPUT_MISSING": 120
+        "EVALUATED": 118,
+        "NOT_EVALUATED_REQUIRED_INPUT_MISSING": 2
       },
       "assessment_directions": {
-        "UNKNOWN": 120
+        "FAVORABLE": 28,
+        "LIMITING": 30,
+        "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED": 60,
+        "UNKNOWN": 2
       },
       "field_level_evaluations": 22,
-      "fields_evaluated_on_at_least_one_season": 0,
-      "field_seasons_with_a_numeric_effect": 0,
-      "missing_model_reasons": {
-        "OPERATION_JOURNAL_LAYER_ABSENT_IN_SNAPSHOT": 120
+      "fields_evaluated_on_at_least_one_season": 22,
+      "field_seasons_with_an_effect_row": 0,
+      "field_seasons_with_a_computed_numeric_effect": 0,
+      "field_seasons_with_a_legitimate_computed_zero": 0,
+      "field_seasons_without_a_computed_number": 120,
+      "numeric_states": {
+        "NOT_COMPUTED_VALUE_ABSENT": 120
       },
-      "positive_findings": 0,
-      "negative_findings": 0,
-      "neutral_findings": 0,
+      "null_counted_as_a_number": false,
+      "missing_model_reasons": {
+        "APPLICATION_RATE_RECONSTRUCTED_FROM_A_CATALOGUE": 118,
+        "NO_SOURCE_BACKED_RESPONSE_MODEL": 118,
+        "REQUIRED_INPUT_NOT_RECORDED": 2
+      },
+      "positive_findings": 28,
+      "negative_findings": 30,
+      "neutral_findings": 60,
       "unknown_findings": 120,
-      "action_candidates": 360
+      "action_candidates": 356
     },
     "tillage": {
       "direction_key": "tillage",
@@ -284,7 +354,14 @@
       },
       "field_level_evaluations": 22,
       "fields_evaluated_on_at_least_one_season": 22,
-      "field_seasons_with_a_numeric_effect": 0,
+      "field_seasons_with_an_effect_row": 0,
+      "field_seasons_with_a_computed_numeric_effect": 0,
+      "field_seasons_with_a_legitimate_computed_zero": 0,
+      "field_seasons_without_a_computed_number": 120,
+      "numeric_states": {
+        "NOT_COMPUTED_VALUE_ABSENT": 120
+      },
+      "null_counted_as_a_number": false,
       "missing_model_reasons": {
         "NO_SOURCE_BACKED_RESPONSE_MODEL": 64,
         "REQUIRED_INPUT_NOT_RECORDED": 120
@@ -307,7 +384,14 @@
       },
       "field_level_evaluations": 22,
       "fields_evaluated_on_at_least_one_season": 22,
-      "field_seasons_with_a_numeric_effect": 0,
+      "field_seasons_with_an_effect_row": 0,
+      "field_seasons_with_a_computed_numeric_effect": 0,
+      "field_seasons_with_a_legitimate_computed_zero": 0,
+      "field_seasons_without_a_computed_number": 120,
+      "numeric_states": {
+        "NOT_COMPUTED_VALUE_ABSENT": 120
+      },
+      "null_counted_as_a_number": false,
       "missing_model_reasons": {
         "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED": 67,
         "MEASUREMENT_LATER_THAN_THE_TARGET_SEASON": 120
@@ -331,7 +415,16 @@
       },
       "field_level_evaluations": 22,
       "fields_evaluated_on_at_least_one_season": 22,
-      "field_seasons_with_a_numeric_effect": 120,
+      "field_seasons_with_an_effect_row": 120,
+      "field_seasons_with_a_computed_numeric_effect": 23,
+      "field_seasons_with_a_legitimate_computed_zero": 20,
+      "field_seasons_without_a_computed_number": 77,
+      "numeric_states": {
+        "COMPUTED_LEGITIMATE_ZERO": 20,
+        "COMPUTED_NONZERO": 23,
+        "NOT_COMPUTED_VALUE_ABSENT": 77
+      },
+      "null_counted_as_a_number": false,
       "missing_model_reasons": {
         "KY_SOURCE_ABSENT_FOR_CROP": 1,
         "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 2,
@@ -357,31 +450,37 @@
       },
       "assessment_directions": {
         "FAVORABLE": 11,
-        "LIMITING": 95,
+        "NEUTRAL_OR_NO_MATERIAL_EFFECT_ESTABLISHED": 95,
         "UNKNOWN": 14
       },
       "field_level_evaluations": 22,
       "fields_evaluated_on_at_least_one_season": 19,
-      "field_seasons_with_a_numeric_effect": 0,
+      "field_seasons_with_an_effect_row": 0,
+      "field_seasons_with_a_computed_numeric_effect": 0,
+      "field_seasons_with_a_legitimate_computed_zero": 0,
+      "field_seasons_without_a_computed_number": 120,
+      "numeric_states": {
+        "NOT_COMPUTED_VALUE_ABSENT": 120
+      },
+      "null_counted_as_a_number": false,
       "missing_model_reasons": {
+        "NO_MEASURED_ZONAL_YIELD_RESPONSE": 106,
         "REQUIRED_INPUT_NOT_RECORDED": 120
       },
       "positive_findings": 11,
-      "negative_findings": 95,
-      "neutral_findings": 0,
+      "negative_findings": 0,
+      "neutral_findings": 95,
       "unknown_findings": 14,
       "action_candidates": 204
     }
   },
-  "directions_never_evaluated_anywhere": [
-    "protection"
-  ],
+  "directions_never_evaluated_anywhere": [],
   "directions_never_evaluated_without_a_reason": [],
   "direction_rows_without_any_named_reason": 0,
   "placeholder_direction_records": 0,
   "money_present": false,
   "run_schema": "fieldfactor.screen03-nine-directions-run/v1.0",
-  "git_sha": "f9fbae2866dedb0998f2fcd3aa5976335ac10284",
+  "git_sha": "66d9779e21fb6c906a68e3dd86c5cfef6f705820",
   "data_snapshot_id": "еталон-ca74ed810e317cf64a0f",
   "p1_targets": 569,
   "p2_targets": 120,
