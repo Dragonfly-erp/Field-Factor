@@ -45,8 +45,27 @@ P2 розводить це ДИФЕРЕНЦІАЛОМ:
 ЗВІДКИ БЕРУТЬСЯ PEER-ПОЛЯ. З ТОГО САМОГО складу, яким побудований еталон.
 Другої когорти P2 не створює, «кращих» полів не вибирає й еталона не
 перебудовує: він відтворює склад тим самим рушієм (`app/core/еталон`) на
-ТИХ САМИХ збережених параметрах компаратора — і доводить тожсамість,
-звіряючи відтворені центри з тими, що вже лежать в артефакті.
+ТИХ САМИХ збережених параметрах компаратора — і звіряє відтворені центри з
+тими, що вже лежать в артефакті (реплей узгоджений, а не «тожсамість
+доведена»: ті самі центри й та сама кількість математично не доводять тих
+самих історичних ідентичностей).
+
+І ЩЕ ОДНА РІЧ, ЯКУ R1 ВИПРАВИВ, І ВОНА ВАЖЛИВА. Канонічний еталон — це
+`top3_center`, медіана ТРЬОХ НАЙВРОЖАЙНІШИХ придатних peer-полів. Отже
+недобір прив'язаний саме до цих трьох полів, а не до всього придатного
+пулу. Перша редакція P2 брала медіану водного штрафу по ВСЬОМУ пулу — тобто
+порівнювала ціль із населенням, яке еталона не визначає. На пулі з шести
+полів з урожаями 9,5 · 9,2 · 9,0 · 8,0 · 7,5 · 7,0 еталон стоїть на перших
+трьох, а медіана по шістьох сидить між третім і четвертим. Тепер водний
+штраф рахується рівно по тих трьох полях, що дають `top3_center`, і це
+перевіряється числом: медіана їхніх урожаїв мусить зійтися зі збереженим
+`top3_center_t_ha`.
+
+ЧЕТВЕРТЕ ПОЛЕ НЕ ПІДМІНЯЄ ТРЕТЄ. Коли в одного з трьох членів фронтира
+немає придатного водного доказу, його НЕ заміняє peer №4: інше поле — інша
+фізична сукупність, і еталон тоді представляв би не те, що представляє.
+Потрібні три з трьох; при одному чи двох з трьох диференціал лишається
+видимим, але бронь нульова.
 
     БРАК ДОКАЗУ PEER-ПОЛІВ ≠ НУЛЬОВИЙ СТРЕС PEER-ПОЛІВ.
 
@@ -110,6 +129,8 @@ from app.core.причинність import фаза as Ф
 ПІДТРИМУВАЛЬНИЙ = "SUPPORTING_ROW_NO_SECOND_ALLOCATION"
 КОМПАРАТОР_ДІАГНОСТИЧНИЙ = "PEER_COMPARATOR_DIAGNOSTIC_ONLY"
 ЕТАЛОН_НЕ_ГОТОВИЙ = "REFERENCE_NOT_MONEY_READY"
+ФРОНТИР_ДОКАЗ_НЕПОВНИЙ = "WATER_REFERENCE_FRONTIER_EVIDENCE_INCOMPLETE"
+ФРОНТИР_НЕ_ЗБІГСЯ = "REFERENCE_FRONTIER_CENTER_DOES_NOT_REPLAY"
 
 # ── СТАН PEER-КОМПАРАТОРА ─────────────────────────────────────────────────
 КОМПАРАТОР_ЯКІСНИЙ = "QUALIFIED"
@@ -194,24 +215,37 @@ def вода_поля(контекст, згорток, field, crop, season):
 
 # ── PEER-КОМПАРАТОР · ТОЙ САМИЙ СКЛАД, ЯКИЙ ПОБУДУВАВ ЕТАЛОН ──────────────
 
+ПРАВИЛО_ФРОНТИРА = ("median water-effect fraction of the exact top-3 yield "
+                   "peers that define top3_center")
+
+
 class PeerКомпаратор:
-    """Водний рівень, який представляють саме ті поля, що тримають еталон."""
+    """Водний рівень ТИХ САМИХ трьох полів, що визначають канонічний еталон.
 
-    __slots__ = ("state", "fraction", "members", "usable", "unusable",
-                 "rule", "identity", "reason", "minimum")
+    Не всього придатного пулу. `top3_center` — медіана трьох найврожайніших
+    придатних peer-полів, і недобір прив'язаний саме до них. Медіана по
+    всьому пулу описувала б інше населення.
+    """
 
-    def __init__(self, state, fraction=None, members=(), usable=(),
+    __slots__ = ("state", "fraction", "frontier", "usable", "unusable",
+                 "rule", "identity", "reason", "minimum", "pool_count",
+                 "center_replay")
+
+    def __init__(self, state, fraction=None, frontier=(), usable=(),
                  unusable=(), rule=None, identity=None, reason=None,
-                 minimum=None):
+                 minimum=None, pool_count=0, center_replay=None):
         self.state = state
         self.fraction = fraction
-        self.members = tuple(members)
+        # `frontier` — упорядковані пари (поле, урожай) трьох членів фронтира.
+        self.frontier = tuple(frontier)
         self.usable = tuple(usable)
         self.unusable = tuple(unusable)
         self.rule = rule
         self.identity = identity or {}
         self.reason = reason
         self.minimum = minimum
+        self.pool_count = pool_count
+        self.center_replay = center_replay or {}
 
     @property
     def пускає_до_бронювання(self):
@@ -223,20 +257,32 @@ class PeerКомпаратор:
             "comparator_state": self.state,
             "peer_water_fraction": self.fraction,
             "aggregation_rule": self.rule,
-            "peer_fields_in_reference_support": len(self.members),
-            "peer_fields_with_usable_water_evidence": len(self.usable),
-            "peer_fields_without_usable_water_evidence": len(self.unusable),
-            "peer_water_evidence_coverage": (
-                round(len(self.usable) / float(len(self.members)), 4)
-                if self.members else None),
+            # ── пул ≠ фронтир, і це видно двома різними числами ──────────
+            "qualifying_peer_pool_count": self.pool_count,
+            "reference_frontier_member_count": len(self.frontier),
+            "reference_frontier_members": [маски.get(поле, поле)
+                                           for поле, _ in self.frontier],
+            "reference_frontier_yields_c_ha": [round(float(в), 4)
+                                               for _, в in self.frontier],
+            "reference_frontier_water_evidence_usable": len(self.usable),
+            "reference_frontier_water_evidence_missing": len(self.unusable),
+            "reference_frontier_water_effect_fractions": [
+                в.fraction for в in self.usable],
+            "reference_frontier_water_evidence_complete": (
+                len(self.frontier) > 0
+                and len(self.usable) == len(self.frontier)),
+            "frontier_member_substituted_by_a_lower_yield_peer": False,
             "missing_peer_water_evidence_treated_as_zero": False,
-            "minimum_usable_peers": self.minimum,
+            "required_usable_frontier_members": self.minimum,
+            "top3_center_replay": self.center_replay,
             "membership_identity": self.identity,
             "not_established_reason": self.reason,
-            "peers": [в.як_словник(маски.get(в.field)) for в in self.usable],
-            "unusable_peers": [
-                {"masked_field": маски.get(в.field), "season": в.season,
-                 "unusable_reason": в.reason} for в in self.unusable],
+            "frontier_peers": [в.як_словник(маски.get(в.field))
+                               for в in self.usable],
+            "frontier_peers_without_evidence": [
+                {"masked_field": маски.get(в.field, в.field),
+                 "season": в.season, "unusable_reason": в.reason}
+                for в in self.unusable],
             "second_peer_cohort_created": False,
             "reference_rebuilt_by_p2": False,
         }
@@ -308,52 +354,119 @@ class Склад:
         self.локальність = локальність
 
     @property
-    def доведений(self):
+    def реплей_узгоджений(self):
+        """Чи відтворений склад дає ті самі центри, що збережені в артефакті.
+
+        Саме «узгоджений реплей», а не «доведена тожсамість»: ті самі центри
+        й та сама кількість peer-полів математично не доводять, що це ті
+        самі історичні ідентичності. Це сильний детермінований збіг, і
+        називається він саме так.
+        """
         return bool(self.поля) and bool(self.тожсамість.get("centers_match"))
 
-    def як_словник(self):
-        return {"peer_field_count": len(self.поля),
+    def фронтир(self, скільки=None):
+        """Ті самі peer-поля, що дають `top3_center` — найврожайніші N.
+
+        Порядок: урожай спадно, за рівних урожаїв — ідентичність полів за
+        зростанням, щоб склад фронтира був відтворюваний, а не випадковий.
+        """
+        скільки = self.мінімум if скільки is None else скільки
+        впорядковані = sorted(self.поля.items(),
+                             key=lambda п: (-float(п[1]), п[0]))
+        return tuple(впорядковані[:скільки])
+
+    def як_словник(self, маски=None):
+        маски = маски or {}
+        фронтир = self.фронтир()
+        члени = {поле for поле, _ in фронтир}
+        пул = [{"masked_field": маски.get(поле, поле),
+                "yield_c_ha": round(float(урожай), 4),
+                "is_reference_frontier_member": поле in члени}
+               for поле, урожай in sorted(self.поля.items(),
+                                         key=lambda п: (-float(п[1]), п[0]))]
+        return {"qualifying_peers": пул,
+                "qualifying_peer_pool_count": len(self.поля),
+                "peer_field_count": len(self.поля),
+                "reference_frontier_member_count": len(фронтир),
                 "reference_step": self.крок,
                 "same_season_locality": self.локальність,
                 "membership_identity": self.тожсамість,
-                "membership_proven_identical": self.доведений}
+                "membership_replay_consistent": self.реплей_узгоджений,
+                "qualifying_pool_is_not_the_reference_frontier": True}
 
 
-def peer_компаратор(контекст, згорток, склад, ціль):
-    """Водна частка, яку представляють peer-поля еталона цієї цілі.
+def _реплей_центру(фронтир, збережене):
+    """Чи дають ці три поля саме той `top3_center`, що лежить в артефакті.
 
-    Агрегація — МЕДІАНА придатних часток. Не середнє: одне поле з важким
-    дефіцитом не має права підняти «норму сезону» для всіх, і одне
-    безстресове не має права її обнулити.
+    Це і є доказ, що взято ТУ САМУ сукупність, на якій стоїть еталон: не
+    «схожі поля», а ті, чия медіана збігається зі збереженим центром.
+    """
+    збережений = (збережене or {}).get("top3_center_t_ha")
+    якщо = ([round(st.median([float(в) for _, в in фронтир]) / 10.0, 4)]
+            if фронтир else [None])
+    відтворений = якщо[0]
+    зійшлось = (збережений is not None and відтворений is not None
+                and abs(збережений - відтворений) <= 5e-4)
+    return {
+        "stored_top3_center_t_ha": збережений,
+        "reproduced_top3_center_t_ha": відтворений,
+        "members_used": len(фронтир),
+        "replays": bool(зійшлось),
+        "rule": "median of the top-3 member yields must equal the stored "
+                "top3_center_t_ha; this is what proves the comparator uses "
+                "the population the reference stands on",
+    }
+
+
+def peer_компаратор(контекст, згорток, склад, ціль, збережене=None):
+    """Водна частка ТРЬОХ полів, що визначають канонічний еталон цієї цілі.
+
+    Агрегація — МЕДІАНА їхніх часток, тією самою формою, якою сам еталон
+    бере медіану їхніх урожаїв. Поля поза трійкою на це число не впливають:
+    вони еталона не визначають.
+
+    Відсутній доказ одного з трьох НЕ заміняється четвертим полем. Інше поле
+    означає іншу фізичну сукупність, і тоді диференціал міряв би ціль проти
+    населення, якого в еталоні немає.
     """
     склад = склад if isinstance(склад, Склад) else Склад(склад)
+    пул = len(склад.поля)
     if not склад.поля:
         return PeerКомпаратор(КОМПАРАТОР_НЕМАЄ,
-                              identity=склад.тожсамість,
+                              identity=склад.тожсамість, pool_count=пул,
+                              minimum=склад.мінімум,
                               reason="NO_SAME_SEASON_REFERENCE_PEER_SET")
+    фронтир = склад.фронтир()
+    реплей = _реплей_центру(фронтир, збережене)
+    спільне = dict(frontier=фронтир, identity=склад.тожсамість,
+                   minimum=склад.мінімум, pool_count=пул,
+                   center_replay=реплей, rule=ПРАВИЛО_ФРОНТИРА)
+    if len(фронтир) < склад.мінімум:
+        return PeerКомпаратор(
+            КОМПАРАТОР_НЕМАЄ, reason="FEWER_THAN_%d_QUALIFYING_PEER_FIELDS"
+                                     % склад.мінімум, **спільне)
+    if not реплей["replays"]:
+        # Трійка не відтворює збереженого центру — отже це не та сукупність,
+        # на якій стоїть еталон, і порівнювати з нею не можна.
+        return PeerКомпаратор(КОМПАРАТОР_НЕМАЄ, reason=ФРОНТИР_НЕ_ЗБІГСЯ,
+                              **спільне)
     придатні, непридатні = [], []
-    for поле in sorted(склад.поля):
+    for поле, _урожай in фронтир:
         в = вода_поля(контекст, згорток, поле, ціль["crop"], ціль["season"])
         (придатні if в.є else непридатні).append(в)
-    усі = sorted(склад.поля)
+    спільне.update(usable=придатні, unusable=непридатні)
     if not придатні:
         return PeerКомпаратор(
-            КОМПАРАТОР_НЕМАЄ, members=усі, usable=(), unusable=непридатні,
-            identity=склад.тожсамість, minimum=склад.мінімум,
-            reason="NO_PEER_FIELD_HAS_USABLE_CRITICAL_PHASE_WATER_EVIDENCE")
+            КОМПАРАТОР_НЕМАЄ,
+            reason="NO_FRONTIER_MEMBER_HAS_USABLE_CRITICAL_PHASE_WATER"
+                   "_EVIDENCE", **спільне)
     частка = st.median([в.fraction for в in придатні])
-    стан = (КОМПАРАТОР_ЯКІСНИЙ if len(придатні) >= склад.мінімум
-            else КОМПАРАТОР_ДІАГНОСТИКА)
+    # ТРИ З ТРЬОХ. Менше — диференціал видно, бронь нульова.
+    повний = len(придатні) == len(фронтир)
+    стан = КОМПАРАТОР_ЯКІСНИЙ if повний else КОМПАРАТОР_ДІАГНОСТИКА
     return PeerКомпаратор(
-        стан, fraction=float(частка), members=усі, usable=придатні,
-        unusable=непридатні, identity=склад.тожсамість,
-        minimum=склад.мінімум,
-        rule="median of the FAO-33 critical-phase water-effect fractions of "
-             "the usable peer fields that actually support this reference; "
-             "peers without usable water evidence are excluded from the "
-             "median and are NOT counted as zero stress",
-        reason=None if стан == КОМПАРАТОР_ЯКІСНИЙ else
-        "FEWER_THAN_%d_USABLE_PEER_FIELDS" % склад.мінімум)
+        стан, fraction=float(частка),
+        reason=None if повний else ФРОНТИР_ДОКАЗ_НЕПОВНИЙ, **спільне)
 
 
 # ── ОДНА ПРЕТЕНЗІЯ НА ЧАСТИНУ КОНВЕРТА ────────────────────────────────────
@@ -545,7 +658,8 @@ def _водний_диференціал(п, о, конверт, контекс�
         return _відсіяти(п, ПЕРЕКРИТТЯ_ЕТАЛОНА,
                          ЛЕД.OverlapState.OVERLAP_PRESENT)
 
-    комп = peer_компаратор(контекст, згорток, склад, ціль)
+    комп = peer_компаратор(контекст, згорток, склад, ціль,
+                           склад.тожсамість.get("stored_centers_t_ha"))
     п.комп = комп
     if комп.state == КОМПАРАТОР_НЕМАЄ:
         return _відсіяти(п, ПЕРЕКРИТТЯ_ЕТАЛОНА,
@@ -565,16 +679,27 @@ def _водний_диференціал(п, о, конверт, контекс�
         peer_water_fraction=комп.fraction,
         differential_water_fraction=round(різниця, ЗНАКІВ),
         peer_comparator_state=комп.state,
-        peer_aggregation_rule=комп.rule)
+        peer_aggregation_rule=комп.rule,
+        qualifying_peer_pool_count=комп.pool_count,
+        reference_frontier_member_count=len(комп.frontier),
+        reference_frontier_water_evidence_usable=len(комп.usable),
+        top3_center_replay=комп.center_replay)
 
+    if комп.state != КОМПАРАТОР_ЯКІСНИЙ:
+        # ПЕРЕД висновком про надлишок. З двома членами трійки з трьох не
+        # можна твердити ні «надлишок є», ні «надлишку немає»: друге ще й
+        # позначалось би як РОЗВЕДЕНИЙ перетин, чим воно не є.
+        п.state = ДІАГНОСТИЧНО
+        # Неповний доказ фронтира має власне ім'я: читач мусить бачити, що
+        # бракує саме водного доказу одного з трьох полів еталона, а не що
+        # компаратор «загалом слабкий».
+        п.reason = комп.reason or КОМПАРАТОР_ДІАГНОСТИЧНИЙ
+        п.overlap_state = ЛЕД.OverlapState.OVERLAP_PRESENT
+        п.booked = 0.0
+        return п
     if різниця <= 0:
         return _відсіяти(п, БЕЗ_НАДЛИШКУ,
                          ЛЕД.OverlapState.RESOLVED_NON_OVERLAPPING)
-    if комп.state != КОМПАРАТОР_ЯКІСНИЙ:
-        п.state = ДІАГНОСТИЧНО
-        п.reason = КОМПАРАТОР_ДІАГНОСТИЧНИЙ
-        п.booked = 0.0
-        return п
     # ВОРОТА ЕТАЛОНА · остання перевірка, і вона не про причину, а про
     # конверт. Диференціал уже порахований і лишається видимим — але проти
     # діагностичного еталона фізична втрата не бронюється.
@@ -668,7 +793,7 @@ def атрибуція_цілі(запис, контекст, згорток, с
         "reference_status": конверт.get("reference_status"),
         "shortfall_recomputed_here": False,
         "reference_rebuilt_here": False,
-        "reference_peer_membership": склад.як_словник(),
+        "reference_peer_membership": склад.як_словник(маски),
         "reference_gate": ворота.як_словник(),
         "envelope_state": ("ZERO_ENVELOPE" if недобір <= ДОПУСК_Т_ГА
                            else "ENVELOPE_PRESENT"),
@@ -859,6 +984,25 @@ def зведення(розклади):
         "by_cause": dict(sorted(за_причиною.items())),
         "rows_capped_by_envelope": sum(1 for р in розклади
                                        if р["capped_by_envelope"]),
+        "reference_frontier": {
+            "comparator_population": "top-3 yield peers that define "
+                                     "top3_center",
+            "qualifying_pool_median_used": False,
+            "targets_with_a_frontier": sum(
+                1 for р in розклади
+                if (р.get("reference_peer_membership") or {}).get(
+                    "reference_frontier_member_count")),
+            "targets_with_complete_frontier_water_evidence": sum(
+                1 for р in розклади for а in р["attributions"]
+                if (а.get("peer_comparator") or {}).get(
+                    "reference_frontier_water_evidence_complete")),
+            "targets_with_incomplete_frontier_water_evidence": sum(
+                1 for р in розклади for а in р["attributions"]
+                if (а.get("peer_comparator") or {})
+                and not (а.get("peer_comparator") or {}).get(
+                    "reference_frontier_water_evidence_complete")),
+            "frontier_members_substituted": 0,
+        },
         "reference_gate_states": _лічба(
             [("PERMITS_BOOKING" if (р.get("reference_gate") or {}).get(
                 "permits_physical_booking") else "DIAGNOSTIC_NO_BOOKING")
@@ -917,19 +1061,27 @@ def специфікація():
         "tolerance_t_ha": ДОПУСК_Т_ГА,
         "yield_gap_consumed_never_recalculated": True,
         "reference_peer_membership_consumed_not_reselected": True,
-        "membership_identity_proof": "reproduced empirical centers must equal "
-                                     "the centers stored in the merged "
-                                     "reference artifact",
+        "membership_replay_check": "reproduced empirical centers and peer "
+                                  "count must equal the values stored in the "
+                                  "merged reference artifact; this is a "
+                                  "deterministic replay check, not a proof of "
+                                  "identical historical peer identities",
         "absolute_water_effect_booked_directly": False,
         "water_attribution_rule": (
             "differential: max(0, target critical-phase FAO-33 fraction - "
-            "median FAO-33 fraction of the usable fields that support this "
-            "same-season reference) x canonical reference_t_ha"),
+            "median FAO-33 fraction of the EXACT top-3 yield peers that "
+            "define top3_center) x canonical reference_t_ha"),
+        "peer_comparator_population": "reference frontier contributors "
+                                      "(top-3 by observed same-season "
+                                      "yield), NOT the whole qualifying pool",
+        "qualifying_pool_median_used": False,
+        "frontier_member_substitution_allowed": False,
+        "required_usable_frontier_members": "3 of 3 for canonical booking",
         "whole_season_precipitation_over_et0_used": False,
         "missing_peer_water_evidence_treated_as_zero": False,
         "minimum_usable_peer_fields_source":
             "app/core/еталон/фронтир.МІНІМУМ_ДЛЯ_ЦЕНТРУ · supplied with the membership, never re-declared here",
-        "peer_aggregation": "median of usable peer water fractions",
+        "peer_aggregation": ПРАВИЛО_ФРОНТИРА,
         "causes_with_a_numeric_attribution_path": sorted(З.доступні()),
         "downward_reconciliation_only": True,
         "upward_normalisation_exists": False,
@@ -954,7 +1106,8 @@ def специфікація():
                                        "names declared in this module",
         "p2_specific_reasons": sorted({
             БЕЗ_ЧИСЛА, ПЕРЕКРИТТЯ_ЕТАЛОНА, БЕЗ_НАДЛИШКУ, ПІДТРИМУВАЛЬНИЙ,
-            КОМПАРАТОР_ДІАГНОСТИЧНИЙ, ЕТАЛОН_НЕ_ГОТОВИЙ}),
+            КОМПАРАТОР_ДІАГНОСТИЧНИЙ, ЕТАЛОН_НЕ_ГОТОВИЙ,
+            ФРОНТИР_ДОКАЗ_НЕПОВНИЙ, ФРОНТИР_НЕ_ЗБІГСЯ}),
         "cause_engine_version_consumed": О.ВЕРСІЯ_МЕТОДУ,
         "critical_phase_seam_consumed": Ф.ВЕРСІЯ,
     }

@@ -29,6 +29,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import statistics as st
 import subprocess
 import sys
 
@@ -278,7 +279,7 @@ def прогнати(args):
     маски = {поле: "поле бази №%s" % номер for поле, номер in номери.items()}
 
     кеш = Р.Кеш()
-    розклади, записи_p1 = [], []
+    розклади, записи_p1, склади_за_ціллю = [], [], {}
     for ціль in контекст.цілі():
         if ціль["field"] not in глибокі:
             continue
@@ -293,9 +294,22 @@ def прогнати(args):
         склад = склад_цілі(контекст, кеш, ціль,
                            параметри_за_культурою.get(ціль["crop"]),
                            _центри_артефакту(сезони_артефакту.get(ключ)))
+        склади_за_ціллю[ключ] = (склад, ціль)
         розклади.append(А.атрибуція_цілі(
             запис, контекст, згорток, склад, ціль,
             ворота_артефакту(сезони_артефакту.get(ключ)), маски))
+
+    def перерахунок(розклад):
+        """Старе й нове правило на одній цілі — для контрольного випадку A."""
+        if розклад is None:
+            return None
+        ключ = (розклад["canonical_field_id"], розклад["crop"],
+                розклад["season"])
+        дані = склади_за_ціллю.get(ключ)
+        if дані is None:
+            return None
+        склад, ціль_ = дані
+        return порівняння_правил(контекст, згорток, склад, ціль_, маски)
 
     зв = А.зведення(розклади)
     зв.update({
@@ -315,19 +329,19 @@ def прогнати(args):
                                 "private paths",
         },
     })
-    return контекст, розклади, зв, маски
+    return контекст, розклади, зв, маски, перерахунок
 
 
 def _тожсамість_прогону(розклади):
     """Скільки цілей довели, що їхній склад — той самий, що в еталона."""
     усі = [р["reference_peer_membership"] for р in розклади]
-    доведені = [м for м in усі if м.get("membership_proven_identical")]
+    доведені = [м for м in усі if м.get("membership_replay_consistent")]
     з_розбіжністю = [м for м in усі
                      if м.get("peer_field_count")
                      and not _центри_зійшлись(м)]
     return {
         "targets": len(усі),
-        "membership_proven_identical": len(доведені),
+        "membership_replay_consistent": len(доведені),
         "targets_without_a_peer_set": sum(1 for м in усі
                                           if not м.get("peer_field_count")),
         "targets_with_center_mismatch": len(з_розбіжністю),
@@ -336,11 +350,58 @@ def _тожсамість_прогону(розклади):
             for м in з_розбіжністю[:3]],
         "rule": "reproduced empirical centers and peer count must equal the "
                 "values stored in the merged reference artifact",
+        "what_this_is_not": "a mathematical proof that the reproduced peer "
+                            "identities are the same historical ones; the "
+                            "Yield Gap artifact does not store peer IDs, so "
+                            "this is a deterministic replay check",
     }
 
 
 def _центри_зійшлись(м):
     return ((м.get("membership_identity") or {}).get("centers_match") is True)
+
+
+def порівняння_правил(контекст, згорток, склад, ціль, маски=None):
+    """Старе правило проти нового на ОДНІЙ цілі — головний доказ ремонту.
+
+    Старе брало медіану водної частки по ВСЬОМУ придатному пулу; нове — по
+    тих трьох полях, що дають `top3_center`. Старе число рахується тут ЛИШЕ
+    для показу різниці й у жодному розрахунку продукту не бере участі.
+    """
+    маски = маски or {}
+    фронтир = {поле for поле, _ in склад.фронтир()}
+    усі, трійка = [], []
+    for поле, урожай in sorted(склад.поля.items(),
+                              key=lambda п: (-float(п[1]), п[0])):
+        в = А.вода_поля(контекст, згорток, поле, ціль["crop"], ціль["season"])
+        рядок = {"masked_field": маски.get(поле, поле),
+                 "yield_c_ha": round(float(урожай), 4),
+                 "is_reference_frontier_member": поле in фронтир,
+                 "water_effect_fraction": в.fraction,
+                 "critical_phase_eta_etc": в.ratio,
+                 "unusable_reason": в.reason}
+        усі.append(рядок)
+        if поле in фронтир:
+            трійка.append(рядок)
+    придатні_усі = [р["water_effect_fraction"] for р in усі
+                    if р["water_effect_fraction"] is not None]
+    придатні_трійка = [р["water_effect_fraction"] for р in трійка
+                       if р["water_effect_fraction"] is not None]
+    старе = (round(st.median(придатні_усі), 6) if придатні_усі else None)
+    нове = (round(st.median(придатні_трійка), 6) if придатні_трійка else None)
+    return {
+        "qualifying_peer_pool": усі,
+        "qualifying_peer_pool_count": len(усі),
+        "reference_frontier_members": трійка,
+        "reference_frontier_member_count": len(трійка),
+        "superseded_rule_all_peer_median_fraction": старе,
+        "superseded_rule_is_used_anywhere_in_the_product": False,
+        "current_rule_frontier_median_fraction": нове,
+        "difference_fraction": (None if (старе is None or нове is None)
+                                else round(нове - старе, 6)),
+        "rule_note": "the superseded median spans the whole qualifying pool, "
+                     "which is not the population top3_center stands on",
+    }
 
 
 # ── §14 · КОНТРОЛЬНІ ВИПАДКИ A–H ──────────────────────────────────────────
@@ -387,12 +448,12 @@ def _коротко(р, маски=None):
         "attributed_total_t_ha": р["attributed_total_t_ha"],
         "unattributed_t_ha": р["unattributed_t_ha"],
         "identity_holds": р["identity_check"]["holds"],
-        "membership_proven_identical": р["reference_peer_membership"].get(
-            "membership_proven_identical"),
+        "membership_replay_consistent": р["reference_peer_membership"].get(
+            "membership_replay_consistent"),
     }
 
 
-def контрольні_випадки(розклади, маски):
+def контрольні_випадки(розклади, маски, перерахунок=None):
     """§14 · A–H на справжніх поле-роках когорти, з масками замість кодів."""
 
     def з_водою(умова):
@@ -401,27 +462,50 @@ def контрольні_випадки(розклади, маски):
 
     випадки = {}
 
-    # A · ціль і peer-поля під схожим стресом → диференціал малий / нульовий
+    # A · ГОЛОВНИЙ ДОКАЗ РЕМОНТУ · пул більший за трійку фронтира
+    з_пулом = [р for р in розклади if _вода(р)
+               and (_вода(р)["peer_comparator"] or {}).get(
+                   "qualifying_peer_pool_count", 0) > 3
+               and (_вода(р)["peer_comparator"] or {}).get(
+                   "peer_water_fraction") is not None]
+    A = (max(з_пулом, key=lambda р: (_вода(р)["peer_comparator"][
+        "qualifying_peer_pool_count"])) if з_пулом else None)
+    випадки["A_qualifying_pool_larger_than_the_frontier"] = {
+        "expectation": "the comparator uses ONLY the top-3 yield peers that "
+                       "define top3_center; lower-yield peers in the "
+                       "qualifying pool cannot move peer_water_fraction",
+        "case": _коротко(A, маски) if A else None,
+        "rule_comparison": перерахунок(A) if A else None,
+        "cohort_rows_with_a_pool_larger_than_three": len(з_пулом)}
+
+    # A2 · ціль і трійка під схожим стресом → диференціал нульовий
     схожі = з_водою(lambda а, р: (
         а["raw_absolute_effect_t_ha"] is not None
         and (а["raw_absolute_effect_t_ha"] or 0) > 0
         and а["attribution_reason"] == А.БЕЗ_НАДЛИШКУ))
-    A = (max(схожі, key=lambda р: _вода(р)["raw_absolute_effect_t_ha"])
-         if схожі else None)
-    випадки["A_target_and_peers_similarly_stressed"] = {
+    A2 = (max(схожі, key=lambda р: _вода(р)["raw_absolute_effect_t_ha"])
+          if схожі else None)
+    випадки["A2_target_and_frontier_similarly_stressed"] = {
         "expectation": "absolute FAO water loss may be large, but the "
                        "differential attribution is zero",
-        "case": _коротко(A, маски) if A else None,
-        "cohort_rows_with_no_excess_over_peers": len(схожі)}
+        "case": _коротко(A2, маски) if A2 else None,
+        "rule_comparison": перерахунок(A2) if A2 else None,
+        "cohort_rows_with_no_excess_over_the_frontier": len(схожі)}
 
     # B · ціль істотно сухіша за peer-полів → додатна атрибуція
     надлишок = з_водою(lambda а, р: а["attribution_state"] == А.ЗАБРОНОВАНО)
     B = (max(надлишок, key=lambda р: _вода(р)["booked_physical_loss_t_ha"])
          if надлишок else None)
-    випадки["B_target_materially_more_stressed_than_peers"] = {
+    випадки["B_target_materially_more_stressed_than_the_frontier"] = {
         "expectation": "positive water attribution",
         "case": _коротко(B, маски) if B else None,
-        "cohort_rows_with_booked_water": len(надлишок)}
+        "rule_comparison": перерахунок(B) if B else None,
+        "cohort_rows_with_booked_water": len(надлишок),
+        "previous_p2_release": {
+            "comparator_population": "median over the WHOLE qualifying pool",
+            "bookings": 1, "attributed_t_ha": 0.407657},
+        "note": "the same row is re-reported here after the repair; it was "
+                "not special-cased"}
 
     # C · абсолютний ефект > недобору → бронь не перевищує конверта
     перебір = з_водою(lambda а, р: (
@@ -453,11 +537,31 @@ def контрольні_випадки(розклади, маски):
             > (р["physical_shortfall_t_ha"] or 0) + А.ДОПУСК_Т_ГА
             for р in розклади if _вода(р))}
 
-    # D · peer-компаратор побудувати нема на чому
+    # D · неповний водний доказ трійки фронтира
+    неповні = з_водою(
+        lambda а, р: а["attribution_reason"] == А.ФРОНТИР_ДОКАЗ_НЕПОВНИЙ)
+    випадки["D_incomplete_frontier_water_evidence"] = {
+        "expectation": "1/3 or 2/3 usable frontier members: the differential "
+                       "stays visible, booked is 0, and peer #4 never "
+                       "substitutes a missing member",
+        "case": _коротко(неповні[0], маски) if неповні else None,
+        "cohort_rows_with_incomplete_frontier_evidence": len(неповні),
+        "present_on_this_cohort": bool(неповні),
+        "why_absent_here": (
+            None if неповні else
+            "on this cohort every target whose water cause passed the P1 "
+            "gate had usable critical-phase water evidence for all three "
+            "frontier members (3/3), so the incomplete path was never "
+            "taken. It is guarded synthetically instead"),
+        "synthetic_guard": "перевірки/test_атрибуція_p2.py · ФронтирЕталона::"
+                           "test_06_два_з_трьох_канонічної_атрибуції_не_дають",
+        "frontier_members_substituted": 0}
+
+    # D2 · peer-компаратор побудувати нема на чому
     нерозведені = з_водою(
         lambda а, р: а["attribution_reason"] == А.ПЕРЕКРИТТЯ_ЕТАЛОНА)
     D = нерозведені[0] if нерозведені else None
-    випадки["D_peer_comparator_cannot_be_established"] = {
+    випадки["D2_peer_comparator_cannot_be_established"] = {
         "expectation": "water remains UNATTRIBUTED with "
                        "WATER_REFERENCE_OVERLAP_UNRESOLVED",
         "case": _коротко(D, маски) if D else None,
@@ -555,8 +659,54 @@ def контрольні_випадки(розклади, маски):
             if _вода(р) and _вода(р)["attribution_reason"]
             == А.ЕТАЛОН_НЕ_ГОТОВИЙ]}
 
-    return {"schema": "fieldfactor.cause-p2-controls/v1.0",
+    # Повна таблиця «старе правило → нове» по ВСІХ цілях компаратора:
+    # координатор мусить бачити зміну на кожному рядку, а не лише на
+    # показовому випадку.
+    таблиця, старих, нових = [], 0, 0
+    for р in розклади:
+        а = _вода(р)
+        комп = (а or {}).get("peer_comparator") or {}
+        if not комп.get("comparator_state") or комп.get(
+                "peer_water_fraction") is None:
+            continue
+        порівняння = перерахунок(р) or {}
+        старе_ч = порівняння.get("superseded_rule_all_peer_median_fraction")
+        нове_ч = комп["peer_water_fraction"]
+        ціль_ч = (а["provenance"] or {}).get("target_water_fraction") or 0.0
+        еталон = р["reference_t_ha"] or 0.0
+        старе_д = (max(0.0, ціль_ч - старе_ч) * еталон
+                   if старе_ч is not None else None)
+        нове_д = а["differential_effect_t_ha"]
+        старих += 1 if (старе_д or 0) > 0 else 0
+        нових += 1 if (нове_д or 0) > 0 else 0
+        таблиця.append({
+            "masked_field": маски.get(р["canonical_field_id"]),
+            "crop": р["crop"], "season": р["season"],
+            "qualifying_peer_pool_count": комп["qualifying_peer_pool_count"],
+            "reference_frontier_member_count": комп[
+                "reference_frontier_member_count"],
+            "target_water_fraction": round(ціль_ч, 6),
+            "superseded_all_peer_median_fraction": старе_ч,
+            "current_frontier_median_fraction": round(нове_ч, 6),
+            "superseded_differential_t_ha": (None if старе_д is None
+                                             else round(старе_д, 6)),
+            "current_differential_t_ha": нове_д,
+            "booked_physical_loss_t_ha": а["booked_physical_loss_t_ha"],
+            "changed_by_the_repair": (старе_ч is not None
+                                      and abs(старе_ч - нове_ч) > 1e-9),
+        })
+    return {"schema": "fieldfactor.cause-p2-controls/v1.1",
             "cases": випадки,
+            "rule_change_across_all_comparator_targets": {
+                "comparator_targets": len(таблиця),
+                "targets_whose_peer_fraction_changed": sum(
+                    1 for р in таблиця if р["changed_by_the_repair"]),
+                "positive_differentials_superseded_rule": старих,
+                "positive_differentials_current_rule": нових,
+                "rows": таблиця,
+                "note": "the superseded all-peer median is recomputed here "
+                        "only to show the change; it is used nowhere in the "
+                        "product"},
             "contains_field_codes": False}
 
 
@@ -594,14 +744,14 @@ def main(argv=None):
         return 1
     args.private_root = корінь
     try:
-        контекст, розклади, зв, маски = прогнати(args)
+        контекст, розклади, зв, маски, перерахунок = прогнати(args)
     except (FileNotFoundError, ValueError, KeyError,
             json.JSONDecodeError) as помилка:
         print("FAIL: %s: %s" % (type(помилка).__name__, помилка))
         return 1
 
     по_полях = А.зведення_полів(розклади, маски)
-    контролі = контрольні_випадки(розклади, маски)
+    контролі = контрольні_випадки(розклади, маски, перерахунок)
 
     if args.write_private:
         приватне = (pathlib.Path(корінь) / "_АІК_звіт" / "validation"
@@ -640,8 +790,8 @@ def main(argv=None):
     print("  недобір усього %.4f т/га · приписано %.4f · неприписано %.4f"
           % (зв["total_physical_shortfall_t_ha"], зв["total_attributed_t_ha"],
              зв["total_unattributed_t_ha"]))
-    print("  склад еталона доведено тожсамим на %d цілях · розбіжностей %d"
-          % (зв["membership_identity"]["membership_proven_identical"],
+    print("  реплей складу еталона узгоджений на %d цілях · розбіжностей %d"
+          % (зв["membership_identity"]["membership_replay_consistent"],
              розбіжності))
     print("  стани атрибуції:", зв["attribution_states"])
     print("  компаратор peer-полів:", зв["peer_comparator_states"])

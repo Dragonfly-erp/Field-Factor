@@ -330,9 +330,9 @@
       "2026": {
         "crop": "Пшениця озима",
         "physical_shortfall_t_ha": 1.55,
-        "attributed_total_t_ha": 0.407657,
-        "unattributed_t_ha": 1.142343,
-        "attributed_share": 0.263,
+        "attributed_total_t_ha": 0.267971,
+        "unattributed_t_ha": 1.282029,
+        "attributed_share": 0.1729,
         "causes": [
           "cause.water_stress"
         ]
@@ -366,7 +366,7 @@
       "cause.water_stress": 1
     },
     "attributed_by_cause_t_ha": {
-      "cause.water_stress": 0.407657
+      "cause.water_stress": 0.267971
     },
     "evidence_quality": {
       "TRANSFERRED_EXTERNAL": 1
@@ -384,14 +384,14 @@
     },
     "attributed_history": {
       "n": 5,
-      "sum_over_field_seasons_t_ha": 0.407657,
-      "mean_t_ha": 0.081531,
+      "sum_over_field_seasons_t_ha": 0.267971,
+      "mean_t_ha": 0.053594,
       "median_t_ha": 0.0,
       "min_t_ha": 0.0,
-      "max_t_ha": 0.407657
+      "max_t_ha": 0.267971
     },
-    "attributed_share_of_shortfall": 0.0345,
-    "unattributed_share_of_shortfall": 0.9655,
+    "attributed_share_of_shortfall": 0.0227,
+    "unattributed_share_of_shortfall": 0.9773,
     "tonnes_per_hectare_are_not_summed_across_seasons_as_one_season": true,
     "how_to_read_the_sum": "sum over FIELD-SEASONS, not a single-season quantity; compare fields by the mean or the median, not by the sum"
   },
