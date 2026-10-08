@@ -576,6 +576,13 @@ window.Фактор03 = (() => {
     spread_by_indicator:'Зональна різниця за показниками', measured_zones:'Виміряні зони', zones:'Зони', spread:'Розмах', median:'Медіана', minimum:'Мінімум', maximum:'Максимум',
     conditional_delta_y:'Умовна ΔY', baseline:'Вихідний стан', alternative:'Задекларована альтернатива', horizon:'Горизонт сценарію',
     method_compatible:'Метод сумісний', applicable:'Застосовний', valuation_eligible:'Допущено до оцінки у грн',
+    NEXT_COMPLETED_SEASON_OF_THE_SAME_CROP:'Наступний завершений сезон тієї самої культури',
+    'authority critical level':'Критичний рівень за джерелом',
+    REGISTER_ONLY:'Лише зареєстровано — не виконується з цього екрана', NOT_DECLARED:'Не задекларовано', MEASURED_ZONAL_SAMPLING:'Виміряний зональний відбір',
+    distinct_modes_of_action:'Різні механізми дії', active_ingredient_load_g_ha:'Навантаження діючих речовин', modes_applied_twice_or_more:'Механізми дії з ≥2 застосуваннями',
+    per_season_application_limit:'Сезонна межа застосувань', efficacy_percent:'Ефективність захисту', rate_is_a_measured_applied_dose:'Норма внесення є виміряною дозою',
+    zone_conflicts:'Конфлікти зон', field_area_ha:'Площа поля', hectares_per_measured_zone:'Гектарів на виміряну зону', indicators_with_material_spread:'Показники з матеріальним розмахом',
+    variable_rate_delta_y:'ΔY змінної норми', zonal_correction_scenario_requires:'Що потрібно для зонального сценарію', ph_kcl:'pH KCl', p_bray:'P за Bray', potassium:'Калій', magnesium:'Магній', sulfur:'Сірка', exchangeable_acidity_percent:'Обмінна кислотність',
   };
   const apiLabel = key => (screen03Labels[key] || String(key || '').replace(/_/g,' '))
     .replaceAll('organic matter','органічна речовина')
@@ -596,7 +603,11 @@ window.Фактор03 = (() => {
       .replaceAll('years in a row:','Років поспіль:')
       .replaceAll('share of years:','Частка років:')
       .replaceAll('state:','Стан:')
-      .replaceAll('a protection programme is documented for this season - the programme is recorded, but with no scouting record and no efficacy function nothing about its effect on THIS season is established','Програму захисту зафіксовано для сезону, але без скаутингу та моделі ефективності її вплив на цей сезон не встановлено');
+      .replaceAll('a protection programme is documented for this season - the programme is recorded, but with no scouting record and no efficacy function nothing about its effect on THIS season is established','Програму захисту зафіксовано для сезону, але без скаутингу та моделі ефективності її вплив на цей сезон не встановлено')
+      .replaceAll('the laboratory did not state the extraction method, so the measured level cannot be matched to the calibration scale of the response curve','Лабораторія не вказала метод витяжки, тому результат не можна зіставити зі шкалою моделі відгуку')
+      .replaceAll('the existing liming model applies to this field and returns \'без вапнування\'','Чинна модель вапнування застосовна до поля й повертає стан «без вапнування»')
+      .replaceAll('no scouting record of actual pressure and no efficacy function for these products on these crops','Немає скаутингу фактичного тиску й функції ефективності для цих препаратів і культур')
+      .replaceAll('no measured per-zone yield and no uniform-versus-variable management contrast on this field: the gain from differentiating cannot be estimated, and soil variation alone does not establish it','Немає виміряної врожайності за зонами та порівняння однакового й диференційованого управління: сама неоднорідність ґрунту не встановлює вигоду від диференціації');
     if (typeof value === 'number' || typeof value === 'boolean') return String(value);
     if (Array.isArray(value)) return value.map(apiText).filter(Boolean).join(' · ');
     const preferred=['what','why_it_matters','why','detail','reason','caveat','state','element','indicator','measured','threshold','threshold_authority','applied_this_season_kg_per_ha','outlook','conditions','consequence','what_is_missing','register_only_note','sample_date','protocol_date','soil_evidence_temporal_class','time_scope'];
