@@ -1,0 +1,275 @@
+{
+  "schema": "fieldfactor.cause-attribution/p2/v1.0",
+  "attribution_method_version": "cause-attribution/p2/1.0.0",
+  "grain": "FIELD_CROP_YEAR",
+  "field_seasons": 120,
+  "fields": 22,
+  "field_seasons_with_physical_shortfall": 91,
+  "field_seasons_without_physical_shortfall": 29,
+  "field_seasons_with_at_least_one_attributed_cause": 1,
+  "field_seasons_with_no_attributable_cause": 119,
+  "total_physical_shortfall_t_ha": 121.45,
+  "total_attributed_t_ha": 0.407657,
+  "total_unattributed_t_ha": 121.042343,
+  "attributed_share_distribution": {
+    "n": 91,
+    "min": 0.0,
+    "p25": 0.0,
+    "median": 0.0,
+    "p75": 0.0,
+    "max": 0.263,
+    "zero_share_rows": 90,
+    "full_share_rows": 0
+  },
+  "bookings": 1,
+  "attribution_states": {
+    "ATTRIBUTED": 1,
+    "DIAGNOSTIC_NOT_ATTRIBUTED": 4,
+    "NOT_ATTRIBUTED": 2275
+  },
+  "attribution_reasons": {
+    "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED": 302,
+    "KY_SOURCE_ABSENT_FOR_CROP": 1,
+    "LOCKED_CROSSWALK_HAS_NO_CANONICAL_EXPOSURE": 106,
+    "NOT_A_CAUSE_MONEY_OWNER": 720,
+    "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 168,
+    "NO_EXCESS_OVER_SAME_SEASON_REFERENCE_PEERS": 4,
+    "NO_SOURCED_EFFECT_MODEL_FOR_THIS_CAUSE": 4,
+    "REFERENCE_NOT_MONEY_READY": 4,
+    "STATE_NOT_PRESENT": 739,
+    "STATE_UNKNOWN": 161,
+    "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 36,
+    "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 30,
+    "ZERO_ENVELOPE": 4
+  },
+  "overlap_states": {
+    "RESOLVED_NON_OVERLAPPING": 13,
+    "UNRESOLVED": 2267
+  },
+  "peer_comparator_states": {
+    "QUALIFIED": 13
+  },
+  "by_cause": {
+    "cause.cold_emergence_delay": {
+      "raw_candidates": 120,
+      "booked": 0,
+      "excluded": 120,
+      "reasons": {
+        "NO_SOURCED_EFFECT_MODEL_FOR_THIS_CAUSE": 4,
+        "STATE_NOT_PRESENT": 42,
+        "STATE_UNKNOWN": 74
+      }
+    },
+    "cause.inversion_tillage_structure_degradation": {
+      "raw_candidates": 120,
+      "booked": 0,
+      "excluded": 120,
+      "reasons": {
+        "LOCKED_CROSSWALK_HAS_NO_CANONICAL_EXPOSURE": 64,
+        "STATE_NOT_PRESENT": 12,
+        "STATE_UNKNOWN": 44
+      }
+    },
+    "cause.magnesium_limitation": {
+      "raw_candidates": 120,
+      "booked": 0,
+      "excluded": 120,
+      "reasons": {
+        "STATE_NOT_PRESENT": 120
+      }
+    },
+    "cause.phosphorus_limitation": {
+      "raw_candidates": 120,
+      "booked": 0,
+      "excluded": 120,
+      "reasons": {
+        "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED": 52,
+        "STATE_NOT_PRESENT": 68
+      }
+    },
+    "cause.potassium_limitation": {
+      "raw_candidates": 120,
+      "booked": 0,
+      "excluded": 120,
+      "reasons": {
+        "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED": 68,
+        "STATE_NOT_PRESENT": 52
+      }
+    },
+    "cause.resistance_selection_pressure": {
+      "raw_candidates": 120,
+      "booked": 0,
+      "excluded": 120,
+      "reasons": {
+        "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 120
+      }
+    },
+    "cause.rotation_biological_pressure": {
+      "raw_candidates": 240,
+      "booked": 0,
+      "excluded": 240,
+      "reasons": {
+        "LOCKED_CROSSWALK_HAS_NO_CANONICAL_EXPOSURE": 42,
+        "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 44,
+        "STATE_NOT_PRESENT": 113,
+        "STATE_UNKNOWN": 41
+      }
+    },
+    "cause.seedbed_moisture_limitation": {
+      "raw_candidates": 120,
+      "booked": 0,
+      "excluded": 120,
+      "reasons": {
+        "STATE_NOT_PRESENT": 118,
+        "STATE_UNKNOWN": 2
+      }
+    },
+    "cause.soil_acidity_constraint": {
+      "raw_candidates": 120,
+      "booked": 0,
+      "excluded": 120,
+      "reasons": {
+        "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED": 67,
+        "STATE_NOT_PRESENT": 53
+      }
+    },
+    "cause.sulfur_limitation": {
+      "raw_candidates": 120,
+      "booked": 0,
+      "excluded": 120,
+      "reasons": {
+        "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED": 115,
+        "STATE_NOT_PRESENT": 5
+      }
+    },
+    "cause.water_stress": {
+      "raw_candidates": 240,
+      "booked": 1,
+      "excluded": 239,
+      "reasons": {
+        "KY_SOURCE_ABSENT_FOR_CROP": 1,
+        "NOT_TESTABLE_REQUIRED_INPUT_MISSING": 4,
+        "NO_EXCESS_OVER_SAME_SEASON_REFERENCE_PEERS": 4,
+        "REFERENCE_NOT_MONEY_READY": 4,
+        "STATE_NOT_PRESENT": 156,
+        "SUPPORTING_ROW_NO_SECOND_ALLOCATION": 36,
+        "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE": 30,
+        "ZERO_ENVELOPE": 4
+      }
+    },
+    "exposure.critical_phase_low_precipitation": {
+      "raw_candidates": 120,
+      "booked": 0,
+      "excluded": 120,
+      "reasons": {
+        "NOT_A_CAUSE_MONEY_OWNER": 120
+      }
+    },
+    "indicator.phosphorus_balance": {
+      "raw_candidates": 120,
+      "booked": 0,
+      "excluded": 120,
+      "reasons": {
+        "NOT_A_CAUSE_MONEY_OWNER": 120
+      }
+    },
+    "signal.crop_field_mismatch": {
+      "raw_candidates": 120,
+      "booked": 0,
+      "excluded": 120,
+      "reasons": {
+        "NOT_A_CAUSE_MONEY_OWNER": 120
+      }
+    },
+    "signal.crop_massif_underperformance": {
+      "raw_candidates": 120,
+      "booked": 0,
+      "excluded": 120,
+      "reasons": {
+        "NOT_A_CAUSE_MONEY_OWNER": 120
+      }
+    },
+    "state.soil_organic_matter": {
+      "raw_candidates": 120,
+      "booked": 0,
+      "excluded": 120,
+      "reasons": {
+        "NOT_A_CAUSE_MONEY_OWNER": 120
+      }
+    },
+    "violation.nitrogen_rate_rule": {
+      "raw_candidates": 120,
+      "booked": 0,
+      "excluded": 120,
+      "reasons": {
+        "NOT_A_CAUSE_MONEY_OWNER": 120
+      }
+    }
+  },
+  "rows_capped_by_envelope": 0,
+  "reference_gate_states": {
+    "DIAGNOSTIC_NO_BOOKING": 106,
+    "PERMITS_BOOKING": 14
+  },
+  "booked_on_rows_whose_reference_forbids_booking_t_ha": 0.0,
+  "identity_holds_for_all_targets": true,
+  "identity_failures": 0,
+  "max_identity_difference": 0.0,
+  "attributed_non_negative_everywhere": true,
+  "unattributed_non_negative_everywhere": true,
+  "attributed_within_envelope_everywhere": true,
+  "upward_normalisation_applied": false,
+  "absolute_water_effect_booked_directly": false,
+  "second_peer_cohort_created": false,
+  "reference_rebuilt_by_p2": false,
+  "money_present": false,
+  "currency_present": false,
+  "unattributed_is_valid_result": true,
+  "run_schema": "fieldfactor.cause-attribution-p2-run/v1.0",
+  "git_sha": "62b57d473a51399f1b60101f0b7854a2dc3c8426",
+  "data_snapshot_id": "еталон-ca74ed810e317cf64a0f",
+  "reference_artifact_schema": "fieldfactor.attainable-reference/v1.6-r6",
+  "reference_method_version": "LOCAL PEER FRONTIER · REALISTIC MODELED UPPER",
+  "comparator_profiles_source": "comparator_profiles.json",
+  "daily_weather_seam": {
+    "daily_series_source": "weather_daily_long.json",
+    "daily_series_sha256": "23288910dd62312fb67eae681c000330656df24dd4da6e8ba8b73f4fc964c96a",
+    "weather_points": 7,
+    "series_bounds": {
+      "з": "1991-01-01",
+      "по": "2026-09-16",
+      "діб_на_точку": 13043,
+      "точок": 7,
+      "рядків_разом": 91301,
+      "стик": {
+        "архів_по": "2020-12-31",
+        "weather_daily_з": "2021-01-01",
+        "перекриття_діб": 184,
+        "розбіжностей": 0
+      }
+    },
+    "water_balance_params_version": "2026-09-27",
+    "soil_limits_median_fallback_declared": true,
+    "extra_protocol_columns_source": "soil_field.json",
+    "extra_protocol_columns_sha256": "0d2ca8456da044139830c3d0fa69d10e9737cab0e449e35c7fe263b2ef7d64f9",
+    "extra_protocol_columns": [
+      "H_percent",
+      "pH_H2O",
+      "pH_буф"
+    ],
+    "extra_columns_are_read_not_recomputed": true
+  },
+  "deep_cohort_fields": 22,
+  "membership_identity": {
+    "targets": 120,
+    "membership_proven_identical": 120,
+    "targets_without_a_peer_set": 0,
+    "targets_with_center_mismatch": 0,
+    "mismatch_examples": [],
+    "rule": "reproduced empirical centers and peer count must equal the values stored in the merged reference artifact"
+  },
+  "privacy": {
+    "contains": "aggregate counts, distributions, specifications and masked registry positions",
+    "does_not_contain": "field codes, coordinates, raw yields or private paths"
+  }
+}

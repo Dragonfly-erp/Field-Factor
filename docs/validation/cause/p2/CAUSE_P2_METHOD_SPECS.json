@@ -1,0 +1,59 @@
+{
+  "schema": "fieldfactor.cause-attribution-p2-run/v1.0",
+  "attribution": {
+    "schema": "fieldfactor.cause-attribution/p2/v1.0",
+    "attribution_method_version": "cause-attribution/p2/1.0.0",
+    "grain": "FIELD_CROP_YEAR",
+    "law": "physical_shortfall = sum(attributed_by_cause) + unattributed",
+    "tolerance_t_ha": 1e-06,
+    "yield_gap_consumed_never_recalculated": true,
+    "reference_peer_membership_consumed_not_reselected": true,
+    "membership_identity_proof": "reproduced empirical centers must equal the centers stored in the merged reference artifact",
+    "absolute_water_effect_booked_directly": false,
+    "water_attribution_rule": "differential: max(0, target critical-phase FAO-33 fraction - median FAO-33 fraction of the usable fields that support this same-season reference) x canonical reference_t_ha",
+    "whole_season_precipitation_over_et0_used": false,
+    "missing_peer_water_evidence_treated_as_zero": false,
+    "minimum_usable_peer_fields_source": "app/core/еталон/фронтир.МІНІМУМ_ДЛЯ_ЦЕНТРУ · supplied with the membership, never re-declared here",
+    "peer_aggregation": "median of usable peer water fractions",
+    "causes_with_a_numeric_attribution_path": [
+      "cause.water_stress"
+    ],
+    "downward_reconciliation_only": true,
+    "upward_normalisation_exists": false,
+    "duplicate_effect_claim_can_book_twice": false,
+    "unresolved_overlap_stays_unattributed": true,
+    "zero_envelope_books_nothing": true,
+    "diagnostic_reference_books_nothing": true,
+    "reference_money_gate_source": "merged Screen 03 artifact: reference_money_eligible AND shortfall_money_ready",
+    "outperformance_becomes_negative_loss": false,
+    "unattributed_is_valid_result": true,
+    "money_present": false,
+    "currency_present": false,
+    "attribution_states": [
+      "ATTRIBUTED",
+      "DIAGNOSTIC_NOT_ATTRIBUTED",
+      "NOT_ATTRIBUTED"
+    ],
+    "comparator_states": [
+      "DIAGNOSTIC",
+      "NOT_ESTABLISHED",
+      "QUALIFIED"
+    ],
+    "exclusion_reason_vocabulary": "app/core/canonical_money_ledger.ExclusionReason plus the P2-specific names declared in this module",
+    "p2_specific_reasons": [
+      "NO_EXCESS_OVER_SAME_SEASON_REFERENCE_PEERS",
+      "NO_SOURCED_NUMERIC_EFFECT",
+      "PEER_COMPARATOR_DIAGNOSTIC_ONLY",
+      "REFERENCE_NOT_MONEY_READY",
+      "SUPPORTING_ROW_NO_SECOND_ALLOCATION",
+      "WATER_REFERENCE_OVERLAP_UNRESOLVED"
+    ],
+    "cause_engine_version_consumed": "cause-engine/p1/1.0.0",
+    "critical_phase_seam_consumed": "critical-phase-seam/p1/1.0.0"
+  },
+  "question": "how much of this field-season physical yield gap can be attributed to a named cause, and how much stays unattributed?",
+  "consumes": "merged Screen 03 physical shortfall AND the exact comparator parameters that selected its peer support",
+  "produces": "attributed physical loss by cause plus unattributed physical loss, ready for the money step",
+  "money_present": false,
+  "currency_present": false
+}

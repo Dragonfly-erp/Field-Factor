@@ -1,0 +1,635 @@
+# -*- coding: utf-8 -*-
+"""Продуктові сторожі атрибуції P2.
+
+Кожен тест стереже ОДНУ межу, за якою фізична атрибуція перестала б бути
+правдою: приписане більше за конверт, абсолютна вода замість надлишкової,
+брак доказу peer-полів як нульовий стрес, та сама claim двічі, нормалізація
+вгору. Жодна з них не стилістична.
+"""
+import datetime as dt
+import pathlib
+import sys
+import unittest
+
+КОРІНЬ = pathlib.Path(__file__).resolve().parents[1]
+if str(КОРІНЬ) not in sys.path:
+    sys.path.insert(0, str(КОРІНЬ))
+
+from app.core import canonical_money_ledger as ЛЕД  # noqa: E402
+from app.core import evidence_runtime as E  # noqa: E402
+from app.core import водний_баланс as ВБ  # noqa: E402
+from app.core.причинність import атрибуція as А  # noqa: E402
+from app.core.причинність import вихід as ПВ  # noqa: E402
+from app.core.причинність import входи as ПВх  # noqa: E402
+from app.core.причинність import механізми as М  # noqa: E402
+from app.core.причинність import оцінка as О  # noqa: E402
+
+КУЛЬТУРА = "Пшениця озима"          # Ky 1,05 · FAO 33, табл. 1 · є джерело
+БЕЗ_ДЖЕРЕЛА = "Ріпак озимий"        # Ky без джерела — числа не дає
+ЦІЛЬ_ПОЛЕ = "SYN-T"
+PEER_ПОЛЯ = ("SYN-P1", "SYN-P2", "SYN-P3", "SYN-P4")
+СЕЗОН = 2023
+ПОСІВ, ЗБІР = "2022-09-20", "2023-07-20"
+ТОЧКА_СУХА, ТОЧКА_ВОЛОГА = "DRY", "WET"
+
+
+# ── СИНТЕТИЧНЕ ГОСПОДАРСТВО ────────────────────────────────────────────────
+
+def _ряд(добовий_дощ, et0=4.0):
+    """Добовий ряд на все вікно сезону: сталий ET0 і сталий дощ."""
+    початок = dt.date.fromisoformat(ПОСІВ)
+    кінець = dt.date.fromisoformat(ЗБІР)
+    вихід, день = {}, початок
+    while день <= кінець + dt.timedelta(days=5):
+        вихід[день.isoformat()] = (et0, добовий_дощ)
+        день += dt.timedelta(days=1)
+    return вихід
+
+
+def згорток():
+    """Згорток із двома метеоточками: суха й вологa. Параметри — продуктові."""
+    return ПВх.Згорток(
+        ряди={ТОЧКА_СУХА: _ряд(0.2), ТОЧКА_ВОЛОГА: _ряд(6.0)},
+        параметри=ВБ.параметри(),
+        медіана={"пісок": 30.0, "глина": 25.0, "орг_речовина": 2.0},
+        джерело="SYN", sha256="SYN", межі={}, хімія={})
+
+
+class Контекст:
+    """Рівно стільки контексту, скільки читає водний шов P2."""
+
+    def __init__(self, точки, культура=КУЛЬТУРА, сезон=СЕЗОН):
+        self.погода = {}
+        self.ознаки_полів = {}
+        for поле, точка in точки.items():
+            self.погода[(поле, культура, сезон)] = {
+                "дата_посіву": ПОСІВ, "дата_збирання": ЗБІР,
+                "метеоточка_id": точка, "джерело_вікна": "факт",
+                "опади_сума_мм": 300.0, "ET0_сума_мм": 600.0,
+                "T_ґрунту_на_посіві": 12.0,
+                "вологість_ґрунту_середня": 0.3}
+            self.ознаки_полів[поле] = {
+                "пісок": 30.0, "мул": 45.0, "глина": 25.0,
+                "орг_речовина": 2.0, "ЄКО": 20.0,
+                "pH_KCl": 6.2, "P_Bray_норм": 30.0, "K": 200.0,
+                "Mg": 200.0, "S": 20.0,
+                "state_as_of_year": 2020, "state_measured_at": "2020-09-01",
+                "soil_source": "laboratory"}
+        self.ознаки_сезонів = {}
+        self.рядки = []
+
+    def сезони_поля(self, поле):
+        return ()
+
+
+def контекст(ціль_суха=True, peer_сухі=False, культура=КУЛЬТУРА):
+    точки = {ЦІЛЬ_ПОЛЕ: ТОЧКА_СУХА if ціль_суха else ТОЧКА_ВОЛОГА}
+    for поле in PEER_ПОЛЯ:
+        точки[поле] = ТОЧКА_СУХА if peer_сухі else ТОЧКА_ВОЛОГА
+    return Контекст(точки, культура)
+
+
+def ціль(культура=КУЛЬТУРА):
+    return {"field": ЦІЛЬ_ПОЛЕ, "crop": культура, "season": СЕЗОН,
+            "yield_c_ha": 40.0}
+
+
+def склад(полів=4, доведений=True):
+    поля = {поле: 60.0 + і for і, поле in enumerate(PEER_ПОЛЯ[:полів])}
+    тожсамість = {"centers_match": doведено(доведений),
+                  "reproduced_peer_field_count": len(поля),
+                  "mismatches": {} if доведений else {"top3_center_t_ha": 1}}
+    return А.Склад(поля, тожсамість, 3, "SAME_SEASON_HIGH_SIMILARITY",
+                   "QUALIFIED_SAME_SEASON_EMPIRICAL")
+
+
+def doведено(x):
+    return bool(x)
+
+
+def ворота(пускає=True):
+    return А.ВоротаЕталона(
+        status="REFERENCE_ESTABLISHED" if пускає else "REFERENCE_DIAGNOSTIC_ONLY",
+        money_eligible=пускає, shortfall_money_ready=пускає,
+        evidence_state="QUALIFIED_SAME_SEASON_EMPIRICAL")
+
+
+# ── СИНТЕТИЧНИЙ ЗАПИС P1 ──────────────────────────────────────────────────
+
+def запис_p1(недобір=1.5, еталон=6.0, частка=0.40, культура=КУЛЬТУРА,
+             переносність=E.TransferabilityState.ACCEPTABLE_TRANSFER,
+             придатний=True, claim="SYN::effect", експозиція="SYN::exposure"):
+    """Рівно та форма, яку віддає `вихід.оцінка_цілі` — без зайвого."""
+    водний = {
+        "cause_id": "cause.water_stress", "legacy_code": "П3",
+        "semantic_type": "CAUSE", "mechanism_role": М.РОЛЬ_ПРИЧИНА,
+        "grain": "FIELD_CROP_YEAR",
+        "effect_claim_id": claim, "exposure_claim_id": експозиція,
+        "effect_state": E.EffectEvidenceClass.TRANSFERRED_EXTERNAL,
+        "evidence_strength": E.EvidenceStrength.LOW,
+        "transferability_state": переносність,
+        "effect_estimate": None if частка is None else round(частка * еталон, 4),
+        "effect_range": None, "effect_unit": "t/ha",
+        "attribution_eligible": придатний,
+        "not_eligible_reason": None if придатний else "STATE_NOT_PRESENT",
+        "effect_refusal_reason": None, "effect_refusal_explained": None,
+        "observed_indicators": {}, "detection_thresholds": [],
+        "diagnostic_signals": [], "alternative_explanations": [],
+        "missing_inputs": [], "inputs_used": [], "root_claims": [],
+        "indicator_origins": {}, "notes": [], "money_booked_here": False,
+        "effects_normalised_to_shortfall": False,
+        "is_local_measurement": False, "state_assessment": О.СТАН_ВИРАЖЕНИЙ,
+        "finding_state": E.FindingState.PRESENT,
+        "data_state": E.DataState.AVAILABLE, "missing_reason": None,
+        "origin_type": E.OriginType.DERIVED_CALCULATION,
+        "temporal_state": E.TemporalState.CURRENT_BY_RULE,
+        "causal_path": ["indicator.critical_phase_precipitation",
+                        "exposure.critical_phase_water_deficit",
+                        "cause.water_stress"],
+        "cascade_upstream": [], "cascade_downstream": [],
+        "effect_scope": E.EffectScope.DIRECT,
+        "semantic_type_source": "canonical_registry",
+        "provenance": {
+            "method_version": "cause-engine/p1/1.0.0",
+            "critical_phase_seam_version": "critical-phase-seam/p1/1.0.0",
+            "external_effect": {"numeric_effect": частка,
+                                "effect_source": {
+                                    "source_id":
+                                        "FAO_33_DOORENBOS_KASSAM_1979"}},
+        },
+    }
+    return {
+        "schema": ПВ.СХЕМА, "canonical_field_id": ЦІЛЬ_ПОЛЕ,
+        "crop": культура, "season": СЕЗОН,
+        "physical_shortfall": {
+            "central_t_ha": недобір, "low_t_ha": недобір,
+            "high_t_ha": недобір, "actual_t_ha": еталон - недобір,
+            "reference_t_ha": еталон,
+            "reference_status": "REFERENCE_ESTABLISHED",
+            "reference_basis": "EMPIRICAL_LOCAL_PEER_FRONTIER",
+            "reference_profile_id": "SYN::profile",
+            "data_snapshot_id": "SYN", "source_schema": "SYN",
+            "recomputed_by_cause_engine": False},
+        "cause_assessments": [водний],
+        "cascade_edges": [], "unexplained": {"state": "SYN"},
+        "money_present": False, "currency_present": False,
+    }
+
+
+def розклад(**зміни):
+    """Атрибуція одного синтетичного поле-року з керованими входами."""
+    з = зміни.pop("запис", None) or запис_p1(
+        **{к: v for к, v in зміни.items()
+           if к in ("недобір", "еталон", "частка", "культура",
+                    "переносність", "придатний", "claim", "експозиція")})
+    к = зміни.pop("контекст", None) or контекст(
+        ціль_суха=зміни.pop("ціль_суха", True),
+        peer_сухі=зміни.pop("peer_сухі", False),
+        культура=з["crop"])
+    return А.атрибуція_цілі(
+        з, к, зміни.pop("згорток", None) or згорток(),
+        зміни.pop("склад", None) or склад(зміни.pop("полів", 4)),
+        ціль(з["crop"]), зміни.pop("ворота", None) or ворота(),
+        {ЦІЛЬ_ПОЛЕ: "поле бази №1"})
+
+
+def водний(р):
+    return next(а for а in р["attributions"]
+                if а["cause_id"] == "cause.water_stress")
+
+
+# ── 1–2 · ЩО P2 СПОЖИВАЄ І ЧОГО НЕ ПЕРЕРАХОВУЄ ────────────────────────────
+
+class СпоживанняБезПерерахунку(unittest.TestCase):
+
+    def test_01_недобір_споживається_і_не_перераховується(self):
+        р = розклад(недобір=1.5, еталон=6.0)
+        self.assertEqual(р["physical_shortfall_t_ha"], 1.5)
+        self.assertFalse(р["shortfall_recomputed_here"])
+        self.assertFalse(р["reference_rebuilt_here"])
+        self.assertTrue(А.специфікація()[
+            "yield_gap_consumed_never_recalculated"])
+        # Інше число конверта дає інший розклад — отже конверт справді вхід.
+        інший = розклад(недобір=3.0, еталон=6.0)
+        self.assertEqual(інший["physical_shortfall_t_ha"], 3.0)
+        # Жоден модуль атрибуції не імпортує рушія еталона: склад приходить.
+        джерело = (КОРІНЬ / "app" / "core" / "причинність" / "атрибуція.py"
+                   ).read_text(encoding="utf-8")
+        for рядок in джерело.splitlines():
+            голий = рядок.strip()
+            if голий.startswith(("import ", "from ")):
+                self.assertNotIn("еталон", голий)
+
+    def test_02_склад_peer_полів_споживається_а_не_вибирається(self):
+        свій = склад(4)
+        р = розклад(склад=свій)
+        членство = р["reference_peer_membership"]
+        self.assertEqual(членство["peer_field_count"], 4)
+        self.assertTrue(членство["membership_proven_identical"])
+        комп = водний(р)["peer_comparator"]
+        self.assertEqual(комп["peer_fields_in_reference_support"], 4)
+        self.assertFalse(комп["second_peer_cohort_created"])
+        self.assertFalse(комп["reference_rebuilt_by_p2"])
+        # Інший склад → інший компаратор. P2 його не «виправляє» під себе.
+        менший = розклад(склад=склад(3))
+        self.assertEqual(водний(менший)["peer_comparator"][
+            "peer_fields_in_reference_support"], 3)
+        # Склад, тожсамість якого НЕ доведена, до бронювання не пускається.
+        не_доведений = розклад(склад=А.Склад(
+            {п: 60.0 for п in PEER_ПОЛЯ},
+            {"centers_match": False, "mismatches": {"top3_center_t_ha": 1}}, 3))
+        self.assertEqual(водний(не_доведений)["attribution_reason"],
+                         А.ПЕРЕКРИТТЯ_ЕТАЛОНА)
+        self.assertEqual(водний(не_доведений)["booked_physical_loss_t_ha"], 0)
+
+
+# ── 3–5 · ВОДА · ДИФЕРЕНЦІАЛ, А НЕ АБСОЛЮТ ────────────────────────────────
+
+class ВодаДиференціалом(unittest.TestCase):
+
+    def test_03_абсолютна_водна_втрата_напряму_не_бронюється(self):
+        """Ціль і peer-поля під ОДНАКОВИМ стресом → бронь нуль, хоч абсолют великий."""
+        р = розклад(недобір=1.5, еталон=6.0, частка=0.40,
+                    ціль_суха=True, peer_сухі=True)
+        а = водний(р)
+        self.assertGreater(а["raw_absolute_effect_t_ha"], 0)
+        self.assertIsNotNone(а["reference_peer_effect_t_ha"])
+        self.assertEqual(а["booked_physical_loss_t_ha"], 0)
+        self.assertEqual(а["attribution_reason"], А.БЕЗ_НАДЛИШКУ)
+        self.assertFalse(а["absolute_effect_booked_directly"])
+        self.assertFalse(А.специфікація()[
+            "absolute_water_effect_booked_directly"])
+        self.assertEqual(р["attributed_total_t_ha"], 0)
+        self.assertEqual(р["unattributed_t_ha"], 1.5)
+
+    def test_04_водна_атрибуція_диференціальна_до_peer_полів_сезону(self):
+        """Та сама ціль проти вологих і проти сухих peer-полів дає різне."""
+        проти_вологих = розклад(ціль_суха=True, peer_сухі=False)
+        проти_сухих = розклад(ціль_суха=True, peer_сухі=True)
+        а1, а2 = водний(проти_вологих), водний(проти_сухих)
+        self.assertEqual(а1["raw_absolute_effect_t_ha"],
+                         а2["raw_absolute_effect_t_ha"])
+        self.assertLess(а1["reference_peer_effect_t_ha"],
+                        а2["reference_peer_effect_t_ha"])
+        self.assertGreater(а1["differential_effect_t_ha"],
+                           а2["differential_effect_t_ha"])
+        self.assertEqual(а1["attribution_state"], А.ЗАБРОНОВАНО)
+        self.assertEqual(а2["attribution_state"], А.НЕ_ЗАБРОНОВАНО)
+        self.assertIn("differential", А.специфікація()[
+            "water_attribution_rule"])
+        self.assertFalse(А.специфікація()[
+            "whole_season_precipitation_over_et0_used"])
+
+    def test_05_брак_водного_доказу_peer_полів_не_є_нулем(self):
+        """Peer-поля без вікна фази з медіани ВИПАДАЮТЬ, а не стають нулем."""
+        к = контекст(ціль_суха=True, peer_сухі=True)
+        # У двох peer-полів забираємо погоду сезону: доказу немає.
+        for поле in PEER_ПОЛЯ[:2]:
+            к.погода.pop((поле, КУЛЬТУРА, СЕЗОН))
+        р = розклад(контекст=к, ціль_суха=True, peer_сухі=True)
+        комп = водний(р)["peer_comparator"]
+        self.assertEqual(комп["peer_fields_in_reference_support"], 4)
+        self.assertEqual(комп["peer_fields_with_usable_water_evidence"], 2)
+        self.assertEqual(комп["peer_fields_without_usable_water_evidence"], 2)
+        self.assertFalse(комп["missing_peer_water_evidence_treated_as_zero"])
+        # Двох придатних МАЛО → компаратор діагностичний, бронь нуль.
+        self.assertEqual(комп["comparator_state"], А.КОМПАРАТОР_ДІАГНОСТИКА)
+        self.assertEqual(водний(р)["booked_physical_loss_t_ha"], 0)
+        # Коли придатних немає ЖОДНОГО — перекриття лишається нерозведеним.
+        порожній = контекст(ціль_суха=True)
+        for поле in PEER_ПОЛЯ:
+            порожній.погода.pop((поле, КУЛЬТУРА, СЕЗОН))
+        р2 = розклад(контекст=порожній)
+        self.assertEqual(водний(р2)["attribution_reason"],
+                         А.ПЕРЕКРИТТЯ_ЕТАЛОНА)
+        self.assertEqual(водний(р2)["overlap_state"],
+                         ЛЕД.OverlapState.OVERLAP_PRESENT)
+        self.assertFalse(А.специфікація()[
+            "missing_peer_water_evidence_treated_as_zero"])
+
+    def test_культура_без_джерела_ky_у_peer_медіану_не_входить(self):
+        """Ріпак: Ky без джерела — ні цілі, ні peer-полям числа не дає."""
+        р = розклад(культура=БЕЗ_ДЖЕРЕЛА, частка=None)
+        self.assertEqual(водний(р)["attribution_reason"], А.БЕЗ_ЧИСЛА)
+        self.assertEqual(водний(р)["booked_physical_loss_t_ha"], 0)
+
+
+# ── 6–8 · ПЕРЕТИН І ПОДВІЙНИЙ РАХУНОК ─────────────────────────────────────
+
+class ПеретинІДубль(unittest.TestCase):
+
+    def test_06_п5_другої_водної_броні_не_створює(self):
+        з = запис_p1()
+        підтримка = dict(з["cause_assessments"][0])
+        підтримка.update({"legacy_code": "П5",
+                          "effect_claim_id": "SYN::effect::П5",
+                          "attribution_eligible": False,
+                          "not_eligible_reason":
+                              "SUPPORTING_ROW_EFFECT_BELONGS_TO_PRIMARY",
+                          "effect_estimate": None})
+        з["cause_assessments"] = [з["cause_assessments"][0], підтримка]
+        р = розклад(запис=з)
+        водні = [а for а in р["attributions"]
+                 if а["cause_id"] == "cause.water_stress"]
+        self.assertEqual(len(водні), 2)
+        забронь = [а for а in водні if а["booked_physical_loss_t_ha"] > 0]
+        self.assertEqual(len(забронь), 1)
+        п5 = next(а for а in водні if а["legacy_code"] == "П5")
+        self.assertEqual(п5["attribution_reason"], А.ПІДТРИМУВАЛЬНИЙ)
+        self.assertEqual(п5["booked_physical_loss_t_ha"], 0)
+        м5, = М.за_legacy("П5")
+        self.assertFalse(м5.первинний)
+
+    def test_07_та_сама_claim_ефекту_двічі_не_бронюється(self):
+        з = запис_p1()
+        дубль = dict(з["cause_assessments"][0])
+        з["cause_assessments"] = [з["cause_assessments"][0], дубль]
+        р = розклад(запис=з)
+        забронь = [а for а in р["attributions"]
+                   if а["attribution_state"] == А.ЗАБРОНОВАНО]
+        self.assertEqual(len(забронь), 1)
+        відсіяний = next(а for а in р["attributions"]
+                         if а["attribution_reason"] == А.ДУБЛЬ_CLAIM)
+        self.assertEqual(відсіяний["booked_physical_loss_t_ha"], 0)
+        self.assertEqual(відсіяний["overlap_state"],
+                         ЛЕД.OverlapState.OVERLAP_PRESENT)
+        self.assertFalse(А.специфікація()[
+            "duplicate_effect_claim_can_book_twice"])
+
+    def test_08_нерозведений_каскад_двічі_не_рахується(self):
+        """Інша числова причина без оцінки перетину бронювати не може."""
+        з = запис_p1()
+        інша = dict(з["cause_assessments"][0])
+        інша.update({"cause_id": "cause.soil_acidity_constraint",
+                     "legacy_code": "Г1",
+                     "effect_claim_id": "SYN::effect::Г1",
+                     "effect_estimate": 0.9,
+                     "causal_path": ["indicator.ph_kcl", "state.soil_acidity",
+                                     "cause.soil_acidity_constraint"]})
+        з["cause_assessments"] = [з["cause_assessments"][0], інша]
+        р = розклад(запис=з)
+        г1 = next(а for а in р["attributions"] if а["legacy_code"] == "Г1")
+        self.assertEqual(г1["attribution_reason"], А.ПЕРЕТИН_НЕ_РОЗВЕДЕНИЙ)
+        self.assertEqual(г1["overlap_state"], ЛЕД.OverlapState.UNRESOLVED)
+        self.assertEqual(г1["booked_physical_loss_t_ha"], 0)
+        self.assertTrue(А.специфікація()[
+            "unresolved_overlap_stays_unattributed"])
+        # І тожсамість усе одно тримається.
+        self.assertTrue(р["identity_check"]["holds"])
+
+
+# ── 9–11 · ЗАКОН КОНВЕРТА ─────────────────────────────────────────────────
+
+class ЗаконКонверта(unittest.TestCase):
+
+    def test_09_сума_приписаного_не_перевищує_недобору(self):
+        # Диференціал умисно більший за конверт: 0,9 × 6,0 = 5,4 проти 0,5.
+        р = розклад(недобір=0.5, еталон=6.0, частка=0.95, ціль_суха=True)
+        а = водний(р)
+        self.assertGreater(а["raw_attribution_t_ha"], 0.5)
+        self.assertLessEqual(а["booked_physical_loss_t_ha"], 0.5 + А.ДОПУСК_Т_ГА)
+        self.assertLessEqual(р["attributed_total_t_ha"],
+                             р["physical_shortfall_t_ha"] + А.ДОПУСК_Т_ГА)
+        self.assertTrue(р["capped_by_envelope"])
+        self.assertTrue(а["capped_by_envelope"])
+
+    def test_10_неприписане_невідʼємне(self):
+        for недобір, частка in ((0.0, 0.4), (0.5, 0.95), (1.5, 0.4),
+                                (5.0, 0.1), (1.5, None)):
+            р = розклад(недобір=недобір, частка=частка)
+            self.assertGreaterEqual(р["unattributed_t_ha"], -А.ДОПУСК_Т_ГА,
+                                    (недобір, частка))
+            self.assertGreaterEqual(р["attributed_total_t_ha"], 0,
+                                    (недобір, частка))
+
+    def test_11_приписане_плюс_неприписане_дорівнює_недобору(self):
+        for недобір in (0.0, 0.01, 0.5, 1.5, 7.19):
+            for частка in (None, 0.05, 0.4, 0.95):
+                р = розклад(недобір=недобір, частка=частка)
+                т = р["identity_check"]
+                self.assertTrue(т["holds"], (недобір, частка, т))
+                self.assertAlmostEqual(
+                    р["attributed_total_t_ha"] + р["unattributed_t_ha"],
+                    р["physical_shortfall_t_ha"], places=9)
+
+
+# ── 12–14 · НОРМАЛІЗАЦІЇ ВГОРУ НЕ ІСНУЄ ───────────────────────────────────
+
+class ЛишеВниз(unittest.TestCase):
+
+    def test_12_сира_оцінка_причини_не_збільшується(self):
+        # Недобір ВЕЛИКИЙ, диференціал малий: бронь лишається малою.
+        р = розклад(недобір=5.0, еталон=6.0, частка=0.30, ціль_суха=True)
+        а = водний(р)
+        self.assertLessEqual(а["booked_physical_loss_t_ha"],
+                             а["raw_attribution_t_ha"] + А.ДОПУСК_Т_ГА)
+        self.assertLess(а["booked_physical_loss_t_ha"], 5.0)
+        self.assertEqual(а["cap_factor"], 1.0)
+        self.assertFalse(а["capped_by_envelope"])
+        # Неприписане лишилось більшістю — і це нормально.
+        self.assertGreater(р["unattributed_t_ha"], р["attributed_total_t_ha"])
+
+    def test_13_коефіцієнт_обрізання_не_більший_за_одиницю(self):
+        р = розклад(недобір=0.5, еталон=6.0, частка=0.95)
+        self.assertIsNotNone(р["envelope_cap_factor"])
+        self.assertGreater(р["envelope_cap_factor"], 0)
+        self.assertLess(р["envelope_cap_factor"], 1.0)
+        # Там, де обрізати нема чого, коефіцієнта обрізання немає.
+        малий = розклад(недобір=5.0, еталон=6.0, частка=0.30)
+        self.assertIsNone(малий["envelope_cap_factor"])
+        self.assertFalse(малий["capped_by_envelope"])
+
+    def test_14_нормалізації_вгору_не_існує(self):
+        """Недобір 7 т/га й крихітний диференціал не роздувають причину."""
+        р = розклад(недобір=7.19, еталон=10.35, частка=0.31, ціль_суха=True)
+        а = водний(р)
+        self.assertLess(а["booked_physical_loss_t_ha"], 7.19)
+        self.assertEqual(а["booked_physical_loss_t_ha"],
+                         а["raw_attribution_t_ha"])
+        self.assertFalse(р["upward_normalisation_applied"])
+        self.assertFalse(А.специфікація()["upward_normalisation_exists"])
+        self.assertTrue(А.специфікація()["downward_reconciliation_only"])
+        self.assertEqual(р["causes_invented_to_close_arithmetic"], 0)
+
+
+# ── 15–16 · ПОРОЖНІЙ КОНВЕРТ І ПЕРЕВИЩЕННЯ ────────────────────────────────
+
+class ПорожнійКонверт(unittest.TestCase):
+
+    def test_15_нульовий_недобір_нічого_не_бронює(self):
+        р = розклад(недобір=0.0, еталон=6.0, частка=0.40, ціль_суха=True)
+        self.assertEqual(р["attributed_total_t_ha"], 0)
+        self.assertEqual(р["unattributed_t_ha"], 0)
+        self.assertEqual(р["envelope_state"], "ZERO_ENVELOPE")
+        а = водний(р)
+        self.assertEqual(а["booked_physical_loss_t_ha"], 0)
+        self.assertEqual(а["attribution_reason"], А.ПОРОЖНІЙ_КОНВЕРТ)
+        self.assertTrue(А.специфікація()["zero_envelope_books_nothing"])
+
+    def test_16_перевищення_не_стає_відʼємною_втратою(self):
+        р = розклад(недобір=0.0, еталон=6.0, частка=0.95, ціль_суха=True)
+        self.assertGreaterEqual(р["attributed_total_t_ha"], 0)
+        self.assertGreaterEqual(р["unattributed_t_ha"], 0)
+        self.assertEqual(р["attributed_total_t_ha"], 0)
+        self.assertFalse(А.специфікація()[
+            "outperformance_becomes_negative_loss"])
+        for а in р["attributions"]:
+            self.assertGreaterEqual(а["booked_physical_loss_t_ha"], 0)
+
+
+# ── 17–19 · ЩО НЕ СТАЄ ПРИЧИНОЮ НІКОЛИ ────────────────────────────────────
+
+class МежіПричинності(unittest.TestCase):
+
+    def _з_механізмом(self, legacy_code, cause_id, роль, оцінка=1.0,
+                      придатний=False, причина="STATE_NOT_PRESENT"):
+        з = запис_p1()
+        рядок = dict(з["cause_assessments"][0])
+        рядок.update({"legacy_code": legacy_code, "cause_id": cause_id,
+                      "mechanism_role": роль, "effect_estimate": оцінка,
+                      "effect_claim_id": "SYN::%s" % legacy_code,
+                      "attribution_eligible": придатний,
+                      "not_eligible_reason": None if придатний else причина})
+        з["cause_assessments"] = [рядок]
+        return розклад(запис=з)
+
+    def test_17_сигнали_t1_t2_не_приписують(self):
+        for код, ід in (("Т1", "signal.crop_field_mismatch"),
+                        ("Т2", "signal.crop_massif_underperformance")):
+            р = self._з_механізмом(код, ід, М.РОЛЬ_СИГНАЛ, оцінка=2.0,
+                                   придатний=True)
+            а = р["attributions"][0]
+            self.assertEqual(а["attribution_reason"], А.НЕ_ПРИЧИНА, код)
+            self.assertEqual(а["booked_physical_loss_t_ha"], 0, код)
+            self.assertEqual(р["attributed_total_t_ha"], 0, код)
+
+    def test_18_g2_азотною_втратою_не_стає(self):
+        р = self._з_механізмом("Г2", "violation.nitrogen_rate_rule",
+                               М.РОЛЬ_ПОКАЗНИК, оцінка=1.2, придатний=True)
+        а = р["attributions"][0]
+        self.assertEqual(а["attribution_reason"], А.НЕ_ПРИЧИНА)
+        self.assertEqual(а["booked_physical_loss_t_ha"], 0)
+        self.assertNotIn("cause.nitrogen_limitation", str(р))
+        м, = М.за_legacy("Г2")
+        self.assertNotIn("cause.nitrogen_limitation", м.шлях)
+
+    def test_19_невідоме_числове_значення_лишається_неприписаним(self):
+        р = розклад(частка=None)
+        а = водний(р)
+        self.assertIsNone(а["raw_absolute_effect_t_ha"])
+        self.assertEqual(а["attribution_reason"], А.БЕЗ_ЧИСЛА)
+        self.assertEqual(а["booked_physical_loss_t_ha"], 0)
+        self.assertEqual(р["unattributed_t_ha"], р["physical_shortfall_t_ha"])
+
+    def test_діагностичний_еталон_нічого_не_бронює(self):
+        """Екран 03 сказав «не для грошей» — P2 цих воріт не відкриває."""
+        р = розклад(ціль_суха=True, ворота=ворота(пускає=False))
+        а = водний(р)
+        self.assertGreater(а["differential_effect_t_ha"], 0)
+        self.assertEqual(а["attribution_state"], А.ДІАГНОСТИЧНО)
+        self.assertEqual(а["attribution_reason"], А.ЕТАЛОН_НЕ_ГОТОВИЙ)
+        self.assertEqual(а["booked_physical_loss_t_ha"], 0)
+        self.assertEqual(р["attributed_total_t_ha"], 0)
+        self.assertFalse(р["reference_gate"]["permits_physical_booking"])
+        self.assertFalse(р["reference_gate"]["gate_weakened_by_p2"])
+        self.assertTrue(А.специфікація()["diagnostic_reference_books_nothing"])
+
+
+# ── 20–22 · ГРОШІ, LEGACY, СТАРІ ПРАВИЛА ──────────────────────────────────
+
+class ЧистотаВиходу(unittest.TestCase):
+
+    def test_20_гривень_і_валюти_у_виході_p2_немає(self):
+        import re
+        р = розклад()
+        текст = str(р)
+        self.assertFalse(р["money_present"])
+        self.assertFalse(р["currency_present"])
+        for слово in ("грн", "UAH", "EUR", "currency_amount", "money_amount",
+                      "price", "ціна"):
+            self.assertIsNone(re.search(r"\b%s\b" % слово, текст), слово)
+        for а in р["attributions"]:
+            self.assertIn(а.get("booked_physical_loss_t_ha"), (0, 0.0)
+                          if а["attribution_state"] != А.ЗАБРОНОВАНО
+                          else (а["booked_physical_loss_t_ha"],))
+            self.assertFalse(а["provenance"]["money_booked_here"])
+        джерело = (КОРІНЬ / "app" / "core" / "причинність" / "атрибуція.py"
+                   ).read_text(encoding="utf-8")
+        self.assertIsNone(re.search(r"\bгрн\b", джерело))
+        self.assertNotIn("ціна_", джерело)
+        self.assertFalse(А.специфікація()["money_present"])
+
+    def test_21_legacy_атрибуція_сил_лишається_ізольованою(self):
+        тека = КОРІНЬ / "app" / "core" / "причинність"
+        for файл in sorted(тека.glob("*.py")):
+            текст = файл.read_text(encoding="utf-8")
+            for рядок in текст.splitlines():
+                голий = рядок.strip()
+                if голий.startswith(("import ", "from ")):
+                    for заборонене in ("атрибуція_сил", "причини",
+                                       "механізми_legacy"):
+                        self.assertNotIn(заборонене, голий,
+                                         (файл.name, голий))
+            self.assertNotIn("розподілити_без_залишку", текст, файл.name)
+            self.assertNotIn("три_сили", текст, файл.name)
+
+    def test_22_старий_компаратор_вісімдесяти_відсотків_відсутній(self):
+        р = розклад()
+        self.assertEqual(р["reference_basis"], "EMPIRICAL_LOCAL_PEER_FRONTIER")
+        текст = str(р)
+        self.assertNotIn("0.8_of_potential", текст)
+        self.assertNotIn("exploitable_80", текст)
+        джерело = (КОРІНЬ / "app" / "core" / "причинність" / "атрибуція.py"
+                   ).read_text(encoding="utf-8")
+        self.assertNotIn("досяжна_частка_потенціалу", джерело)
+        self.assertNotIn("0.8 *", джерело)
+
+
+# ── 23–24 · СУСІДНІ НАБОРИ ЛИШАЮТЬСЯ ЗЕЛЕНИМИ ────────────────────────────
+
+class СусідніНабори(unittest.TestCase):
+    """Тести P1 і еталона запускаються своїми файлами; тут — межа контракту.
+
+    Повний прогін обох наборів у цьому файлі подвоїв би час без нового
+    доказу. Натомість стережеться те, що P2 могла б зламати в них МОВЧКИ:
+    контракт конверта й незмінність специфікацій, які P2 споживає.
+    """
+
+    def test_23_контракт_конверта_причинного_рушія_не_змінився(self):
+        self.assertEqual(ПВх.ПОЛЯ_КОНВЕРТА, (
+            "actual_t_ha", "reference_central_t_ha",
+            "canonical_reference_t_ha",
+            "physical_shortfall_central_t_ha",
+            "physical_shortfall_low_t_ha", "physical_shortfall_high_t_ha",
+            "outperformance_t_ha", "reference_status", "reference_basis",
+            "local_empirical_evidence_state", "empirical_frontier_state",
+            "comparability_class", "qualifying_peer_fields",
+            "reference_method_version", "reference_profile_id",
+            "reference_profile_version", "data_snapshot_id"))
+        спец = О.специфікація()
+        self.assertTrue(спец["water_measured_inside_critical_phase"])
+        self.assertFalse(спец["water_measured_over_whole_season"])
+        self.assertEqual(sorted(спец["causes_with_a_numeric_effect_path"]),
+                         ["cause.water_stress"])
+        self.assertEqual(
+            sorted(А.специфікація()["causes_with_a_numeric_attribution_path"]),
+            ["cause.water_stress"])
+
+    def test_24_p2_не_чіпає_рушія_еталона_й_екрана_02(self):
+        тека = КОРІНЬ / "app" / "core" / "причинність"
+        for файл in sorted(тека.glob("*.py")):
+            текст = файл.read_text(encoding="utf-8")
+            self.assertNotIn("screen_02", текст, файл.name)
+            self.assertNotIn("app.core.еталон", текст.replace(
+                "app/core/еталон", ""), файл.name)
+        # Шар еталона лишається на місці й незмінним для P2: вона його
+        # ЧИТАЄ прогоном, а не імпортує методом.
+        прогін = (КОРІНЬ / "перевірки" / "атрибуція_p2.py").read_text(
+            encoding="utf-8")
+        self.assertIn("from app.core.еталон import рушій", прогін)
+        self.assertIn("пул_локального_робочого_сезону", прогін)
+        self.assertNotIn("побудувати(", прогін)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
