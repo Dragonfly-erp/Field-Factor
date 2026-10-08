@@ -22,7 +22,12 @@ for (const required of [
   'possible_actions',
   'Не розраховано — відсутня підтримана модель відгуку дії / ціна / застосовність.',
   'FIELD_NOT_IN_COHORT',
-  'const responseSupported=false',
+  'quantitiesMarkup',
+  'conditional_scenarios',
+  'historical_valuation',
+  'quantitative_coverage',
+  'price_authority',
+  'priceCabinetHoldMarkup',
   'observationFactsMarkup',
   'actionDisplayNames',
   'synchronizeFromApiSeason',
@@ -37,6 +42,7 @@ for (const required of [
 
 assert.ok(!/ZH_\d+_\d+/.test(screen), 'frontend must not hard-code a farm field identity');
 assert.ok(!screen.includes('price_uah_t *'), 'frontend must not invent action economics from field history');
+assert.ok(!screen.includes('const responseSupported=false'), 'frontend must use each API scenario and price gate, not a global false gate');
 assert.ok(screen.includes('діагностичний внесок і строга історична атрибуція не змішуються'),
   'water and other diagnostic quantities must remain distinct from strict attribution');
 
