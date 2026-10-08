@@ -111,6 +111,7 @@ def дані(**зміни):
         журнал_колонки=зміни.pop("колонки", (
             "field_id", "рік", "культура", "гібрид", "дата_посіву",
             "норма_висіву", "обробіток_1", "N_кг_га")),
+        захист=зміни.pop("захист", None),
         зони_полів={ПОЛЕ: зміни.pop("зони", [])},
         реєстр={ПОЛЕ: {"field_id": ПОЛЕ, "площа_га": 50.0, "має_контур": "так",
                        "має_аналіз": "так", "має_операції": "так",
@@ -256,21 +257,89 @@ class ДевʼятьНапрямів(unittest.TestCase):
 
 class СприятливіПрактики(unittest.TestCase):
 
-    def test_сприятлива_сівба_не_стає_втратою(self):
+    def test_сприятливий_стан_сходів_не_стає_втратою(self):
         д = дані(p1={
             "П1": оцінка_p1("П1", "cause.cold_emergence_delay",
                             "STATE_ABSENT"),
             "П2": оцінка_p1("П2", "cause.seedbed_moisture_limitation",
                             "STATE_ABSENT")})
         о = ОЦ.сівба(ЦІЛЬ, д).як_словник()
-        self.assertEqual(о["assessment_direction"], СПРИЯТЛИВО)
+        # Сприятливий стан сходів ЗБЕРІГАЄТЬСЯ як доказ…
         self.assertTrue(о["positive_evidence"])
+        self.assertEqual(о["component_assessments"]["establishment_conditions"],
+                         СПРИЯТЛИВО)
+        self.assertEqual(о["conditional_response"], "MAINTAIN_CURRENT_PRACTICE")
         self.assertFalse(о["negative_evidence"])
         self.assertFalse(о["effect_estimates"])
         self.assertFalse(о["favorable_practice_counted_as_loss"])
-        self.assertEqual(о["conditional_response"], "MAINTAIN_CURRENT_PRACTICE")
-        # Жодного додатного t/ha за добру практику.
         self.assertFalse(о["strict_historical_attributions"])
+
+    def test_дві_ненайдені_проблеми_не_роблять_сівбу_сприятливою(self):
+        """РЕГРЕСІЯ. Раніше 115 із 120 сівб були FAVORABLE лише тому, що P1
+        не знайшов холодного старту й сухого ложа — на МЕДІАННІЙ даті."""
+        д = дані(p1={
+            "П1": оцінка_p1("П1", "cause.cold_emergence_delay",
+                            "STATE_ABSENT"),
+            "П2": оцінка_p1("П2", "cause.seedbed_moisture_limitation",
+                            "STATE_ABSENT")})
+        о = ОЦ.сівба(ЦІЛЬ, д).як_словник()
+        self.assertNotEqual(о["assessment_direction"], СПРИЯТЛИВО)
+        self.assertEqual(о["assessment_direction"], НЕВІДОМО)
+        к = о["component_assessments"]
+        self.assertEqual(к["sowing_practice_optimality"], "NOT_ESTABLISHED")
+        причини = [р["reason"] for р in о["missing_model_reasons"]]
+        self.assertIn("NO_ESTABLISHED_AGRONOMIC_WINDOW_FOR_THIS_CROP", причини)
+        self.assertIn("agronomic_sowing_window_for_this_crop",
+                      о["missing_inputs"])
+        self.assertTrue(any("NOT evidence that the sowing decision" in str(н)
+                            for н in о["unknown_evidence"]))
+
+    def test_медіанна_дата_сівби_не_подається_як_факт(self):
+        д = дані(журнал={"гібрид": "Богдана", "норма_висіву": 4.2,
+                         "дата_посіву": "2022-09-20",
+                         "джерело_дати_посіву": "медіана культури"})
+        о = ОЦ.сівба(ЦІЛЬ, д).як_словник()
+        к = о["component_assessments"]
+        self.assertFalse(к["sowing_date_is_a_recorded_fact"])
+        self.assertEqual(о["evaluation_state"], ОЦІНЕНО_ЧАСТКОВО)
+        self.assertIn("recorded_sowing_date_for_this_field_season",
+                      о["missing_inputs"])
+
+    def test_контраст_урожаю_не_робить_розміщення_вироком(self):
+        """РЕГРЕСІЯ. Раніше ±5% від медіани інших сезонів цього ж поля
+        виставляли напряму FAVORABLE або LIMITING."""
+        рядки = [{"field": ПОЛЕ, "crop": КУЛЬТУРА, "season": СЕЗОН,
+                  "yield_c_ha": 70.0},
+                 {"field": ПОЛЕ, "crop": КУЛЬТУРА, "season": 2021,
+                  "yield_c_ha": 40.0},
+                 {"field": ПОЛЕ, "crop": КУЛЬТУРА, "season": 2022,
+                  "yield_c_ha": 42.0}]
+        д = дані(контекст=Контекст(рядки=рядки))
+        о = ОЦ.гібрид(ЦІЛЬ, д).як_словник()
+        self.assertNotEqual(о["assessment_direction"], СПРИЯТЛИВО)
+        self.assertNotEqual(о["assessment_direction"], ОБМЕЖУЄ)
+        к = о["component_assessments"]
+        self.assertEqual(к["observed_performance_contrast"],
+                         "ABOVE_OWN_FIELD_MEDIAN")
+        self.assertEqual(к["crop_placement_suitability"], "NOT_ESTABLISHED")
+        сигнал = next(н for н in о["neutral_evidence"] if "contrast" in н)
+        self.assertFalse(сигнал["is_causal_identification"])
+        self.assertIn("season weather", сигнал["confounded_by"])
+        причини = [р["reason"] for р in о["missing_model_reasons"]]
+        self.assertIn("OBSERVED_CONTRAST_IS_NOT_A_CAUSAL_IDENTIFICATION",
+                      причини)
+
+    def test_слабкий_контраст_теж_не_вирок(self):
+        рядки = [{"field": ПОЛЕ, "crop": КУЛЬТУРА, "season": СЕЗОН,
+                  "yield_c_ha": 20.0},
+                 {"field": ПОЛЕ, "crop": КУЛЬТУРА, "season": 2021,
+                  "yield_c_ha": 40.0}]
+        д = дані(контекст=Контекст(рядки=рядки))
+        о = ОЦ.гібрид(ЦІЛЬ, д).як_словник()
+        self.assertNotEqual(о["assessment_direction"], ОБМЕЖУЄ)
+        self.assertEqual(о["component_assessments"][
+            "observed_performance_contrast"], "BELOW_OWN_FIELD_MEDIAN")
+        self.assertFalse(о["negative_evidence"])
 
     def test_сприятлива_ротація_це_результат_а_не_порожня_картка(self):
         д = дані(p1={
@@ -473,12 +542,49 @@ class ПросторовийДоказ(unittest.TestCase):
         self.assertTrue(any("not transferred to every zone" in str(о[к])
                             for к in ("response_applicability",)))
 
+    def test_неоднорідність_не_стає_встановленою_втратою(self):
+        """РЕГРЕСІЯ. Раніше відносний розкид ≥30% давав LIMITING на 95 із
+        120 поле-сезонів — тобто оголошував втрату там, де виміряно лише
+        різницю між пробами ґрунту."""
+        д = дані(зони=self.ЗОНИ)
+        о = ОЦ.точність(ЦІЛЬ, д).як_словник()
+        self.assertNotEqual(о["assessment_direction"], ОБМЕЖУЄ)
+        self.assertEqual(о["assessment_direction"], НЕЙТРАЛЬНО)
+        self.assertFalse(о["negative_evidence"])
+        знахідка = next(н for н in о["neutral_evidence"]
+                        if н.get("requires_decision_assessment"))
+        self.assertFalse(знахідка["is_an_established_yield_loss"])
+        к = о["component_assessments"]
+        self.assertEqual(к["measured_soil_heterogeneity"], "MATERIAL")
+        self.assertEqual(к["yield_influence_of_uniform_management"],
+                         "NOT_ESTABLISHED")
+        self.assertEqual(к["benefit_of_variable_rate_management"],
+                         "NOT_ESTABLISHED")
+        причини = [р["reason"] for р in о["missing_model_reasons"]]
+        self.assertIn("NO_MEASURED_ZONAL_YIELD_RESPONSE", причини)
+        self.assertIn("zonal_management_contrast", о["missing_inputs"])
+
+    def test_тожсамість_зон_перевіряється(self):
+        дублі = list(self.ЗОНИ) + [dict(self.ЗОНИ[0])]
+        о = ОЦ.точність(ЦІЛЬ, дані(зони=дублі)).як_словник()
+        простір = next(с for с in о["observations"]
+                       if "unique_zone_ids" in с)
+        self.assertEqual(простір["unique_zone_ids"], 3)
+        self.assertEqual(простір["duplicate_zone_id_rows"], 1)
+        self.assertEqual(простір["spatial_support_class"],
+                         "MEASURED_ZONAL_SAMPLING")
+        # Та сама польова проба не є незалежним сезонним доказом.
+        self.assertFalse(простір["independent_per_season_evidence"])
+        self.assertTrue(простір["field_level_observation_repeated_across_seasons"])
+
     def test_одна_проба_неоднорідності_не_показує(self):
         д = дані(зони=[self.ЗОНИ[0]])
         о = ОЦ.точність(ЦІЛЬ, д).як_словник()
         self.assertEqual(о["evaluation_state"], НЕ_ОЦІНЕНО)
         self.assertEqual(о["assessment_direction"], НЕВІДОМО)
         self.assertIn("zonal_soil_sampling", о["missing_inputs"])
+        self.assertEqual(о["component_assessments"]["spatial_support_class"],
+                         "SINGLE_COMPOSITE_SAMPLE")
 
     def test_рівні_зони_це_сприятливий_результат(self):
         рівні = [dict(з, pH_KCl=6.2, P_Bray_норм=30.0, K=200.0, Mg=200.0,
@@ -491,29 +597,224 @@ class ПросторовийДоказ(unittest.TestCase):
                             for п in о["positive_evidence"]))
 
 
-# ── ЗАХИСТ · ВІДСУТНІЙ ШАР НАЗВАНИЙ, А НЕ ЗАМОВЧАНИЙ ─────────────────────
+# ── ЗАХИСТ · ШАР ІСНУЄ І ЧИТАЄТЬСЯ ────────────────────────────────────────
 
-class ВідсутнійЗахист(unittest.TestCase):
+ПОДІЇ = [
+    {"field_id": ПОЛЕ, "рік": СЕЗОН, "культура": КУЛЬТУРА, "слот": 1,
+     "препарат": "Рекс Дуо", "клас": "фунгіцид", "moa_code": "FRAC 3 + 1",
+     "норма_л_кг_га": 0.5, "впевненість": "середня",
+     "прапорець": "норму взято не для культури рядка"},
+    {"field_id": ПОЛЕ, "рік": СЕЗОН, "культура": КУЛЬТУРА, "слот": 2,
+     "препарат": "Пріма", "клас": "гербіцид", "moa_code": "HRAC O",
+     "норма_л_кг_га": 0.6, "впевненість": "висока", "прапорець": None},
+]
+ДІЮЧІ = [
+    {"field_id": ПОЛЕ, "рік": СЕЗОН, "діюча_речовина": "епоксіконазол",
+     "клас": "фунгіцид", "moa_code": "FRAC 3 + 1", "г_д_р_на_га": 93.5,
+     "кількість_обробок": 1, "частка_реконструйована": 1.0},
+]
 
-    def test_немає_журналу_захисту_означає_невідомо_з_причиною(self):
-        о = ОЦ.захист(ЦІЛЬ, дані()).як_словник()
+
+def шар(стан="у межах норми", події=None, резист=True):
+    рядки = [{"field_id": ПОЛЕ, "moa_code": "FRAC 3 + 1",
+              "moa_group": "DMI — тріазоли", "років_поспіль": 3,
+              "років_усього_з_6": 4, "частка_років": 0.667,
+              "ризик_резистентності": "високий", "стан": стан}]
+    return {"події": {(ПОЛЕ, СЕЗОН): (ПОДІЇ if події is None else події)},
+            "діючі": {(ПОЛЕ, СЕЗОН): ДІЮЧІ},
+            "moa": {(ПОЛЕ, СЕЗОН): []},
+            "резистентність": {ПОЛЕ: рядки} if резист else {},
+            "джерела": ("protection_events.json", "ai_load.json",
+                        "resistance_field.json")}
+
+
+class ШарЗахисту(unittest.TestCase):
+    """РЕГРЕСІЯ. Раніше напрям оголошував шар захисту відсутнім, хоча в базі
+    лежать окремі таблиці подій, діючих речовин і резистентності."""
+
+    def test_записані_обробки_читаються_а_не_оголошуються_відсутніми(self):
+        о = ОЦ.захист(ЦІЛЬ, дані(захист=шар())).як_словник()
+        self.assertIn(о["evaluation_state"], (ОЦІНЕНО, ОЦІНЕНО_ЧАСТКОВО))
+        self.assertNotEqual(о["evaluation_state"], НЕ_ОЦІНЕНО)
+        причини = [р["reason"] for р in о["missing_model_reasons"]]
+        self.assertNotIn("OPERATION_JOURNAL_LAYER_ABSENT_IN_SNAPSHOT", причини)
+        подія = next(с for с in о["observations"]
+                     if "application_events" in с)
+        self.assertEqual(подія["application_events"], 2)
+        self.assertEqual(подія["pesticide_events"], 2)
+        self.assertIn("FRAC 3 + 1", подія["distinct_modes_of_action"])
+        self.assertIn("protection_events.json", подія["sources"])
+
+    def test_ротація_в_нормі_це_сприятливий_результат(self):
+        о = ОЦ.захист(ЦІЛЬ, дані(захист=шар())).як_словник()
+        self.assertEqual(о["assessment_direction"], СПРИЯТЛИВО)
+        self.assertEqual(о["component_assessments"]["mode_of_action_rotation"],
+                         "WITHIN_NORM")
+        self.assertTrue(о["positive_evidence"])
+        self.assertEqual(о["conditional_response"], "MAINTAIN_CURRENT_PRACTICE")
+
+    def test_критична_ротація_обмежує_але_не_стає_втратою_тонн(self):
+        о = ОЦ.захист(ЦІЛЬ, дані(захист=шар("критично"))).як_словник()
+        self.assertEqual(о["assessment_direction"], ОБМЕЖУЄ)
+        self.assertEqual(о["component_assessments"]["mode_of_action_rotation"],
+                         "CRITICAL")
+        self.assertFalse(о["effect_estimates"])
+        self.assertFalse(о["strict_historical_attributions"])
+        знахідка = о["negative_evidence"][0]
+        self.assertIn("not a measured yield loss", знахідка["caveat"])
+
+    def test_сигнал_не_оголошується_встановленою_втратою(self):
+        о = ОЦ.захист(ЦІЛЬ, дані(захист=шар("сигнал"))).як_словник()
+        self.assertEqual(о["assessment_direction"], НЕЙТРАЛЬНО)
+        знахідка = о["neutral_evidence"][0]
+        self.assertTrue(знахідка["requires_decision_assessment"])
+        self.assertFalse(знахідка["is_an_established_yield_loss"])
+
+    def test_вирок_резистентності_не_перераховується_тут(self):
+        о = ОЦ.захист(ЦІЛЬ, дані(захист=шар("критично"))).як_словник()
+        вирок = next(с for с in о["observations"] if "verdict_source" in с)
+        self.assertEqual(вирок["verdict_source"],
+                         "resistance_field.json · existing pipeline")
+        self.assertFalse(вирок["recomputed_here"])
+        # Вирок стоїть на полі за всі роки — не на цьому сезоні окремо.
+        self.assertEqual(вирок["scope"], "FIELD_ACROSS_RECORDED_YEARS")
+        self.assertFalse(вирок["independent_per_season_evidence"])
+
+    def test_реконструйована_норма_не_подається_як_виміряна_доза(self):
+        о = ОЦ.захист(ЦІЛЬ, дані(захист=шар())).як_словник()
+        навантаження = next(с for с in о["observations"]
+                            if "active_ingredient_rows" in с)
+        self.assertFalse(навантаження["rate_is_a_measured_applied_dose"])
+        self.assertEqual(навантаження["rows_with_a_reconstructed_rate"], 1)
+        причини = [р["reason"] for р in о["missing_model_reasons"]]
+        self.assertIn("APPLICATION_RATE_RECONSTRUCTED_FROM_A_CATALOGUE",
+                      причини)
+        self.assertFalse(о["component_assessments"]["applied_rate_is_measured"])
+
+    def test_жодної_вигаданої_ефективності_захисту(self):
+        for стан in ("у межах норми", "сигнал", "критично"):
+            о = ОЦ.захист(ЦІЛЬ, дані(захист=шар(стан))).як_словник()
+            self.assertEqual(о["component_assessments"]["protection_efficacy"],
+                             "NOT_ESTABLISHED")
+            текст = str(о)
+            for слово in ("efficacy_percent", "control_percent", "95%"):
+                self.assertNotIn(слово, текст)
+            self.assertFalse(о["effect_estimates"])
+
+    def test_сезон_без_обробок_каже_точну_причину(self):
+        о = ОЦ.захист(ЦІЛЬ, дані(захист=шар(події=[]))).як_словник()
         self.assertEqual(о["evaluation_state"], НЕ_ОЦІНЕНО)
         self.assertEqual(о["assessment_direction"], НЕВІДОМО)
         self.assertTrue(о["missing_inputs"])
-        причини = [р["reason"] for р in о["missing_model_reasons"]]
-        self.assertIn("OPERATION_JOURNAL_LAYER_ABSENT_IN_SNAPSHOT", причини)
-        self.assertFalse(о["effect_estimates"])
-        # Відсутність скаутингу НЕ є доказом відсутності хвороб.
+        self.assertTrue(о["missing_model_reasons"])
+        # Відсутність запису НЕ є доказом відсутності тиску.
         self.assertTrue(any("NOT evidence that" in str(н)
                             for н in о["unknown_evidence"]))
-        # Інструменти все одно названі.
         self.assertTrue(о["possible_actions"])
 
-    def test_жодної_вигаданої_ефективності_захисту(self):
-        о = ОЦ.захист(ЦІЛЬ, дані()).як_словник()
-        текст = str(о)
-        for слово in ("efficacy_percent", "control_percent", "95%"):
-            self.assertNotIn(слово, текст)
+    def test_записані_обробки_не_доказ_контрольованого_тиску(self):
+        о = ОЦ.захист(ЦІЛЬ, дані(захист=шар())).як_словник()
+        self.assertEqual(о["component_assessments"][
+            "pressure_actually_observed"], "NOT_RECORDED")
+        self.assertTrue(any("NOT evidence that pressure was controlled"
+                            in str(н) for н in о["unknown_evidence"]))
+        self.assertIn("scouting_observations", о["missing_inputs"])
+
+
+# ── ЧИСЛО · `null` НІКОЛИ НЕ РАХУЄТЬСЯ ЗА ПОРАХОВАНЕ ──────────────────────
+
+class СтанЧисла(unittest.TestCase):
+    """РЕГРЕСІЯ. Лічильник покриття рахував непорожній список ефектів, тому
+    120 поле-сезонів «із числом» включали рядки, де величина була null."""
+
+    def test_null_не_є_пораховане_число(self):
+        с = ОЦ.стан_числа({"raw_modelled_water_pressure_t_ha": None,
+                           "unit": "t/ha"})
+        self.assertEqual(с["numeric_state"], "NOT_COMPUTED_VALUE_ABSENT")
+        self.assertEqual(с["numeric_values_known"], 0)
+        self.assertFalse(с["null_counted_as_zero"])
+        # І не перетворюється на нуль.
+        self.assertIsNone(с["raw_modelled_water_pressure_t_ha"])
+
+    def test_законний_нуль_це_окремий_стан(self):
+        с = ОЦ.стан_числа({"raw_modelled_water_pressure_t_ha": 0.0})
+        self.assertEqual(с["numeric_state"], "COMPUTED_LEGITIMATE_ZERO")
+        self.assertEqual(с["numeric_values_known"], 1)
+
+    def test_справжнє_число_це_третій_стан(self):
+        с = ОЦ.стан_числа({"raw_modelled_water_pressure_t_ha": 0.31,
+                           "diagnostic_contribution_to_yield_gap_t_ha": None})
+        self.assertEqual(с["numeric_state"], "COMPUTED_NONZERO")
+        self.assertEqual(с["numeric_values_known"], 1)
+        self.assertEqual(с["numeric_keys_present"],
+                         ["diagnostic_contribution_to_yield_gap_t_ha",
+                          "raw_modelled_water_pressure_t_ha"])
+
+    def test_одиниця_виміру_не_є_числом(self):
+        с = ОЦ.стан_числа({"unit": "t/ha", "comparator_state": "QUALIFIED"})
+        self.assertEqual(с["numeric_state"], "NOT_COMPUTED_VALUE_ABSENT")
+        self.assertEqual(с["unit"], "t/ha")
+
+    def test_напрям_без_числа_каже_це_прямо(self):
+        о = ОЦ.ротація(ЦІЛЬ, дані()).як_словник()
+        self.assertEqual(о["numeric_effect_state"], "NOT_COMPUTED_VALUE_ABSENT")
+        self.assertFalse(о["has_a_computed_numeric_effect"])
+
+    def test_вода_з_нулем_не_звітує_пораховане_число(self):
+        p2 = {"physical_shortfall_t_ha": 0.0, "attributed_total_t_ha": 0.0,
+              "unattributed_t_ha": 0.0, "identity_check": {"holds": True},
+              "attributions": [{
+                  "cause_id": "cause.water_stress", "legacy_code": "П3",
+                  "raw_modelled_water_pressure_t_ha": None,
+                  "diagnostic_contribution_to_yield_gap_t_ha": None,
+                  "booked_physical_loss_t_ha": None,
+                  "effect_claim_id": "SYN::water", "provenance": {},
+                  "peer_comparator": {}}]}
+        д = дані(p2=p2, p1={"П3": оцінка_p1("П3", "cause.water_stress",
+                                            "STATE_ABSENT")})
+        о = ОЦ.вода(ЦІЛЬ, д).як_словник()
+        self.assertTrue(о["effect_estimates"])
+        self.assertEqual(о["numeric_effect_state"],
+                         "NOT_COMPUTED_VALUE_ABSENT")
+        self.assertFalse(о["has_a_computed_numeric_effect"])
+
+
+# ── ЖИТТЄВИЙ ЦИКЛ ДІЙ · REGISTER_ONLY не є рекомендацією ─────────────────
+
+class ЖиттєвийЦиклДій(unittest.TestCase):
+
+    def test_цикл_виставлений_на_кожній_дії(self):
+        д = дані(захист=шар())
+        усі = []
+        for о in ОЦ.оцінити_ціль(ЦІЛЬ, д):
+            усі.extend(о.як_словник()["possible_actions"])
+        self.assertTrue(усі)
+        for дія in усі:
+            self.assertIn(дія["lifecycle_state"], ("ACTIVE", "REGISTER_ONLY"),
+                          дія["action_id"])
+            self.assertFalse(дія["is_an_executable_recommendation"])
+            self.assertEqual(дія["is_runtime_connected"],
+                             дія["lifecycle_state"] == "ACTIVE")
+
+    def test_register_only_позначена_й_пояснена(self):
+        д = дані(захист=шар())
+        реєстрові = [д2 for о in ОЦ.оцінити_ціль(ЦІЛЬ, д)
+                     for д2 in о.як_словник()["possible_actions"]
+                     if д2["lifecycle_state"] == "REGISTER_ONLY"]
+        self.assertTrue(реєстрові)
+        for дія in реєстрові:
+            self.assertIn("NOT connected to the product runtime",
+                          дія["register_only_note"])
+            self.assertFalse(дія["is_runtime_connected"])
+
+    def test_active_дія_не_позначена_реєстровою(self):
+        д = дані(захист=шар())
+        чинні = [д2 for о in ОЦ.оцінити_ціль(ЦІЛЬ, д)
+                 for д2 in о.як_словник()["possible_actions"]
+                 if д2["lifecycle_state"] == "ACTIVE"]
+        self.assertTrue(чинні)
+        for дія in чинні:
+            self.assertIsNone(дія["register_only_note"])
 
 
 # ── МЕЖІ ПРОДУКТУ ─────────────────────────────────────────────────────────
@@ -524,7 +825,7 @@ class МежіПродукту(unittest.TestCase):
         import re
 
         д = дані()
-        payload = Е3.поле(ПОЛЕ, д, "поле бази №1")
+        payload = Е3.поле(ПОЛЕ, д)
         текст = str(payload)
         self.assertFalse(payload["money_present"])
         for слово in ("грн", "UAH", "EUR", "currency", "ціна"):
@@ -549,15 +850,255 @@ class МежіПродукту(unittest.TestCase):
             self.assertFalse(рядок.startswith("app/web/"),
                              "фронтенд змінено: %s" % рядок)
 
-    def test_маска_поля_в_payload_замінює_код(self):
+    def test_живий_payload_несе_справжню_тожсамість(self):
+        """РЕГРЕСІЯ. Прогін будував payload із маскою, і живий API віддавав
+        господарству «поле бази №58» замість його власного поля."""
         д = дані()
-        payload = Е3.поле(ПОЛЕ, д, "поле бази №1")
-        self.assertEqual(payload["canonical_field_id"], "поле бази №1")
-        self.assertTrue(payload["field_identity"]["masked"])
+        payload = Е3.поле(ПОЛЕ, д)
+        self.assertEqual(payload["canonical_field_id"], ПОЛЕ)
+        self.assertFalse(payload["field_identity"]["masked"])
+        self.assertEqual(payload["field_identity"]["canonical_field_id"], ПОЛЕ)
+        # Поле і його сезонні розрахунки не відриваються одне від одного.
         for с in payload["seasons"]:
-            self.assertEqual(с["canonical_field_id"], "поле бази №1")
+            self.assertEqual(с["canonical_field_id"], ПОЛЕ)
             for н in с["directions"]:
-                self.assertEqual(н["canonical_field_id"], "поле бази №1")
+                self.assertEqual(н["canonical_field_id"], ПОЛЕ)
+
+    def test_збирач_payload_не_вміє_маскувати(self):
+        import inspect
+
+        # Маскування живе в одному місці; у збирачі його немає взагалі.
+        for функція in (Е3.поле, Е3.сезон_поля, НД.Дані.тожсамість):
+            параметри = inspect.signature(функція).parameters
+            self.assertNotIn("маска", параметри, функція.__name__)
+
+
+class МежаМаскування(unittest.TestCase):
+    """Маска застосовується рівно на межі tracked-артефакту — і нічого, крім
+    географії та кодів полів, не чіпає."""
+
+    def прогін(self):
+        import importlib.util
+
+        шлях = КОРІНЬ / "перевірки" / "напрями_екрана_03.py"
+        spec = importlib.util.spec_from_file_location("ff_s03_mask", шлях)
+        м = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(м)
+        return м
+
+    def test_одиниця_виміру_переживає_маскування(self):
+        """РЕГРЕСІЯ. Маскування по ІМЕНІ ключа `unit` перетворювало
+        `"unit": "t/ha"` водного ефекту на текст про підрозділ."""
+        м = self.прогін()
+        payload = {
+            "canonical_field_id": ПОЛЕ,
+            "field_identity": {"block": "Село", "unit": "Бригада №1"},
+            "seasons": [{"directions": [{
+                "direction_key": "water",
+                "effect_estimates": [{"raw_modelled_water_pressure_t_ha": 0.31,
+                                      "unit": "t/ha"}],
+                "observations": [{"unit": "mm"}, {"unit": "pH units"}]}]}],
+        }
+        безпечний = м.замаскувати_глибоко(payload, {ПОЛЕ: "поле бази №1"})
+        напрям = безпечний["seasons"][0]["directions"][0]
+        self.assertEqual(напрям["effect_estimates"][0]["unit"], "t/ha")
+        self.assertEqual(напрям["observations"][0]["unit"], "mm")
+        self.assertEqual(напрям["observations"][1]["unit"], "pH units")
+        # А географія на шляху тожсамості — прибрана.
+        self.assertNotEqual(безпечний["field_identity"]["unit"], "Бригада №1")
+        self.assertNotEqual(безпечний["field_identity"]["block"], "Село")
+        self.assertEqual(безпечний["canonical_field_id"], "поле бази №1")
+
+    def test_код_поля_зникає_з_усіх_ідентифікаторів(self):
+        м = self.прогін()
+        payload = {"effect_claim_id": "%s::Пшениця::2026::cause.water" % ПОЛЕ,
+                   "reference_profile_id": "FARM::%s::hash" % ПОЛЕ,
+                   "nested": [{"id": ПОЛЕ}]}
+        безпечний = м.замаскувати_глибоко(payload, {ПОЛЕ: "поле бази №1"})
+        текст = str(безпечний)
+        self.assertNotIn(ПОЛЕ, текст)
+        self.assertIn("поле бази №1", безпечний["effect_claim_id"])
+
+    def test_tracked_артефакт_сам_каже_що_він_маскований(self):
+        м = self.прогін()
+        позначений = м.позначити_маскованим(
+            {"field_identity": {"masked": False}})
+        self.assertTrue(позначений["field_identity"]["masked"])
+        self.assertTrue(позначений["identity_is_masked_for_git"])
+        self.assertIn("live API", позначений["field_identity"]["masking_scope"])
+
+
+# ── FIX 1 · КОД, НОМЕР І МАСКА ВЕДУТЬ ДО ОДНОГО ПОЛЯ ─────────────────────
+
+class РозвʼязанняПоля(unittest.TestCase):
+
+    ВАНТАЖ = {
+        "farm": "FARM",
+        "by_private_id": {ПОЛЕ: {"canonical_field_id": ПОЛЕ}},
+        "by_mask": {"поле бази №1": ПОЛЕ},
+        "masks": {ПОЛЕ: "поле бази №1"},
+        "summary": {"deep_profile_fields": 1},
+        "snapshot": "SYN",
+    }
+
+    def test_канонічний_код(self):
+        from app.core.напрями import api
+
+        код, спосіб = api.розвʼязати(self.ВАНТАЖ, ПОЛЕ)
+        self.assertEqual(код, ПОЛЕ)
+        self.assertEqual(спосіб, "CANONICAL_FIELD_ID")
+
+    def test_маскована_позиція_веде_до_того_самого_поля(self):
+        from app.core.напрями import api
+
+        код, спосіб = api.розвʼязати(self.ВАНТАЖ, "поле бази №1")
+        self.assertEqual(код, ПОЛЕ)
+        self.assertEqual(спосіб, "MASKED_REGISTRY_POSITION")
+
+    def test_невідоме_не_вгадується(self):
+        from app.core.напрями import api
+
+        код, спосіб = api.розвʼязати(self.ВАНТАЖ, "НЕ-ІСНУЄ")
+        self.assertIsNone(код)
+        self.assertEqual(спосіб, "NOT_RESOLVED")
+        код, спосіб = api.розвʼязати(self.ВАНТАЖ, "")
+        self.assertIsNone(код)
+        self.assertEqual(спосіб, "EMPTY_REQUEST")
+
+    def test_індекс_не_спирається_на_порядок_списку(self):
+        """РЕГРЕСІЯ. Індекс будувався як zip(sorted(поля), payload-и): будь-яка
+        зміна порядку відірвала б поле від його ж розрахунків."""
+        import inspect
+
+        from app.core.напрями import api
+
+        джерело = inspect.getsource(api.когорта)
+        self.assertNotIn("zip(", джерело)
+        self.assertIn('п["canonical_field_id"]', джерело)
+
+
+# ── FIX 4 · ЧОТИРИ ВІДПОВІДІ ПРО ТУ САМУ ПРОБУ ───────────────────────────
+
+class ЧасовийКласҒрунту(unittest.TestCase):
+    """Проба 2026 не стає станом 2022 — але й не зникає з продукту."""
+
+    def класи(self, рік_проби, дата, сезон=СЕЗОН):
+        ознаки = dict(Контекст().ознаки_полів[ПОЛЕ],
+                      state_as_of_year=рік_проби, state_measured_at=дата)
+        д = дані(ознаки=ознаки,
+                 p1={"Г3": оцінка_p1("Г3", "cause.phosphorus_limitation",
+                                     "STATE_PRESENT"),
+                     "Г1": оцінка_p1("Г1", "cause.soil_acidity_constraint",
+                                     "STATE_PRESENT")})
+        ціль = dict(ЦІЛЬ, season=сезон)
+        return (ОЦ.живлення(ціль, д).як_словник(),
+                ОЦ.вапнування(ціль, д).як_словник())
+
+    def test_проба_після_сезону_це_ретроспективна_гіпотеза(self):
+        for о in self.класи(2026, "2026-09-02"):
+            к = о["component_assessments"]
+            self.assertEqual(
+                к["soil_evidence_temporal_class"],
+                "RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION")
+            self.assertFalse(
+                к["establishes_a_historical_state_of_this_season"])
+            # Знахідка НЕ стирається: стан виміряний і лишається видимим.
+            self.assertTrue(о["negative_evidence"])
+
+    def test_проба_в_рік_сезону_це_поточний_стан(self):
+        for о in self.класи(2023, "2023-05-02"):
+            к = о["component_assessments"]
+            self.assertEqual(к["soil_evidence_temporal_class"],
+                             "MEASURED_CURRENT_SOIL_STATE")
+            self.assertFalse(
+                к["establishes_a_historical_state_of_this_season"])
+
+    def test_проба_перед_сезоном_це_сезонно_чинний_доказ(self):
+        for о in self.класи(2020, "2020-09-01"):
+            к = о["component_assessments"]
+            self.assertEqual(к["soil_evidence_temporal_class"],
+                             "SEASON_VALID_HISTORICAL_EVIDENCE")
+            self.assertTrue(к["establishes_a_historical_state_of_this_season"])
+
+    def test_кількісний_історичний_ефект_тут_не_зʼявляється(self):
+        for о in self.класи(2020, "2020-09-01"):
+            self.assertEqual(о["component_assessments"][
+                "quantified_historical_effect"], "NOT_ESTABLISHED")
+            self.assertFalse(о["effect_estimates"])
+
+    def test_класифікатор_не_дублюється_в_цьому_модулі(self):
+        часовий = ОЦ.ґрунтовий_час(
+            оцінка_p1("Г3", "cause.phosphorus_limitation", "STATE_PRESENT",
+                      {"measured_at": "2026-09-02"}), 2023)
+        self.assertEqual(часовий["classifier"],
+                         "app/core/причинність/атрибуція.py")
+        self.assertFalse(часовий["second_definition_created"])
+
+    def test_та_сама_проба_не_є_незалежним_сезонним_доказом(self):
+        о, _ = self.класи(2026, "2026-09-02")
+        проба = next(с for с in о["observations"]
+                     if "soil_evidence_temporal" in с)
+        self.assertTrue(проба["field_level_observation_repeated_across_seasons"])
+        self.assertFalse(проба["independent_per_season_evidence"])
+
+
+# ── FIX 4 · ЗАСТОСОВНІСТЬ ВАПНУВАННЯ ВИРІШУЄ ЧИННА МОДЕЛЬ ────────────────
+
+class ЗастосовністьВапнування(unittest.TestCase):
+    """РЕГРЕСІЯ. Прапорець застосовності стояв на наявності ЄКО, хоча чинна
+    модель має власні умови й повертає «тримати»."""
+
+    def test_модель_питається_і_її_статус_віддається(self):
+        д = дані()
+        з = д.застосовність_вапнування(ПОЛЕ, КУЛЬТУРА)
+        self.assertIn("liming_model_status", з)
+        self.assertEqual(з["liming_model_source"],
+                         "app/core/liming.py · потреба()")
+        self.assertTrue(з["cec_presence_is_not_applicability"])
+        self.assertTrue(з["rate_is_not_computed_here"])
+        self.assertFalse(з["second_liming_calculator_created"])
+
+    def test_ємність_без_водного_ph_не_робить_модель_застосовною(self):
+        # Буфер поза межею застосовності і без водного pH: чинна модель
+        # відмовляється називати норму й повертає «тримати».
+        д = дані(ознаки=dict(Контекст().ознаки_полів[ПОЛЕ], pH_KCl=4.9,
+                             ЄКО=20.0),
+                 хімія={"H_percent": None, "pH_H2O": None, "pH_буф": 7.4,
+                        "bulk_density": None})
+        з = д.застосовність_вапнування(ПОЛЕ, КУЛЬТУРА)
+        self.assertEqual(з["liming_model_status"], з["liming_model_hold_status"])
+        self.assertFalse(з["liming_model_applicable"])
+        self.assertIsNotNone(з["cec"])
+        self.assertIn("the existing liming model returns", з["note"])
+
+    def test_hold_не_дає_кандидата_вапнування_і_каже_чому(self):
+        д = дані(ознаки=dict(Контекст().ознаки_полів[ПОЛЕ], pH_KCl=4.9,
+                             ЄКО=20.0),
+                 хімія={"H_percent": None, "pH_H2O": None, "pH_буф": 7.4,
+                        "bulk_density": None},
+                 p1={"Г1": оцінка_p1("Г1", "cause.soil_acidity_constraint",
+                                     "STATE_PRESENT")})
+        о = ОЦ.вапнування(ЦІЛЬ, д).як_словник()
+        дії = [д2["action_id"] for д2 in о["possible_actions"]]
+        self.assertNotIn("action.liming", дії)
+        self.assertEqual(о["component_assessments"][
+            "existing_liming_model_status"], "тримати")
+        self.assertFalse(о["component_assessments"][
+            "existing_liming_model_decides"])
+        self.assertTrue(any("liming model" in str(р.get("what_is_missing"))
+                            for р in о["missing_model_reasons"]))
+
+    def test_коли_модель_вирішує_кандидат_зʼявляється(self):
+        д = дані(p1={"Г1": оцінка_p1("Г1", "cause.soil_acidity_constraint",
+                                     "STATE_PRESENT")})
+        о = ОЦ.вапнування(ЦІЛЬ, д).як_словник()
+        з = д.застосовність_вапнування(ПОЛЕ, КУЛЬТУРА)
+        if з["liming_model_applicable"]:
+            дії = [д2["action_id"] for д2 in о["possible_actions"]]
+            self.assertIn("action.liming", дії)
+        # Норма вапна тут не рахується в жодному разі.
+        self.assertNotIn("норма_CaCO3_кг_га", str(о))
+        self.assertFalse(о["effect_estimates"])
 
 
 # ── ПРОГІН · ЖОДНОГО ТИХОГО ЗНИЖЕННЯ ЯКОСТІ ───────────────────────────────

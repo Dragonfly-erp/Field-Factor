@@ -73,21 +73,33 @@ def git_sha():
         return None
 
 
-# Ключі, чиї значення — географія господарства: назва села й бригади. Для
-# живого localhost вони правильні, у git вони не їдуть.
-ГЕОГРАФІЯ = {"block": "масив (прибрано з tracked-артефакту)",
-             "unit": "підрозділ (прибрано з tracked-артефакту)"}
+# ГЕОГРАФІЯ ГОСПОДАРСТВА · ТІЛЬКИ НА ШЛЯХУ ТОЖСАМОСТІ.
+#
+# Назва села й бригади їдуть у git тільки прибраними. Але ховати їх за
+# ІМЕНЕМ ключа всюди — помилка: `unit` у решті payload означає ОДИНИЦЮ
+# ВИМІРУ, і таке маскування перетворювало `"unit": "t/ha"` водного ефекту
+# на текст про підрозділ. Тому шлях указується точно.
+ГЕОГРАФІЯ_ШЛЯХИ = {
+    ("field_identity", "block"): "масив (прибрано з tracked-артефакту)",
+    ("field_identity", "unit"): "підрозділ (прибрано з tracked-артефакту)",
+}
+# Одиниці виміру й інші наукові позначення НЕ маскуються ніде й нічим.
+НАУКОВІ_КЛЮЧІ = frozenset({"unit", "units", "unit_of_measure"})
 
 
-def замаскувати_глибоко(значення, мапа, farm_id=None, географія=ГЕОГРАФІЯ):
+def замаскувати_глибоко(значення, мапа, farm_id=None,
+                        географія=ГЕОГРАФІЯ_ШЛЯХИ):
     """Рекурсивно замінює справжні коди полів масками у ВСЬОМУ, що їде в git.
 
     НАВІЩО. Маска стоїть у `canonical_field_id`, але справжній код живе ще й
     усередині канонічних ідентифікаторів: `effect_claim_id` і
     `reference_profile_id` склеєні з коду поля. Для живого localhost це
     правильно — господарство дивиться на власні дані. Для tracked-артефакту
-    це вивіз приватних даних, тому тут підміна робиться по ВСІХ рядках, а не
-    лише по тих полях, де ми її очікуємо.
+    це вивіз приватних даних, тому підміна кодів робиться по ВСІХ рядках.
+
+    ЩО ЗБЕРІГАЄТЬСЯ НЕДОТОРКАНИМ. Одиниці виміру, назви показників, версії
+    методів і будь-які інші наукові позначення. Географія прибирається
+    тільки там, де вона справді географія — на шляху тожсамості поля.
     """
     пари = sorted(мапа.items(), key=lambda п: -len(п[0]))
     if farm_id:
@@ -99,20 +111,40 @@ def замаскувати_глибоко(значення, мапа, farm_id=No
                 с = с.replace(код, маска)
         return с
 
-    def обійти(о):
+    def обійти(о, шлях=()):
         if isinstance(о, dict):
             вихід = {}
             for к, в in о.items():
                 ключ = рядок(к) if isinstance(к, str) else к
-                вихід[ключ] = ((географія or {})[к]
-                               if к in (географія or {}) and isinstance(в, str)
-                               else обійти(в))
+                новий_шлях = шлях + (к,) if isinstance(к, str) else шлях
+                підміна = (географія or {}).get(новий_шлях[-2:])
+                if підміна is not None and isinstance(в, str):
+                    вихід[ключ] = підміна
+                else:
+                    вихід[ключ] = обійти(в, новий_шлях)
             return вихід
         if isinstance(о, (list, tuple)):
-            return [обійти(е) for е in о]
+            return [обійти(е, шлях) for е in о]
         return рядок(о) if isinstance(о, str) else о
 
     return обійти(значення)
+
+
+def позначити_маскованим(payload):
+    """Артефакт каже сам, що в ньому маска, а не справжня тожсамість.
+
+    Інакше читач бачить `masked: false` поряд із замаскованою назвою й не
+    знає, якому з двох тверджень вірити.
+    """
+    вихід = dict(payload)
+    тожсамість = dict(вихід.get("field_identity") or {})
+    тожсамість["masked"] = True
+    тожсамість["masking_scope"] = ("tracked validation artifact only: the "
+                                   "live API returns the real canonical "
+                                   "field identity")
+    вихід["field_identity"] = тожсамість
+    вихід["identity_is_masked_for_git"] = True
+    return вихід
 
 
 def _записати(шлях, значення):
@@ -217,6 +249,7 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
         зони_полів=НД.зональний_протокол(корінь),
         реєстр=НД.реєстр_полів(корінь),
         хімія=НД.додаткові_колонки_протоколу(корінь),
+        захист=НД.шар_захисту(корінь),
         глибокі=глибокі, знімок=контекст.знімок,
         вапнування_параметри=None)
     return дані, мапа, когорта, записи_p1, розклади_p2
@@ -227,7 +260,11 @@ def прогнати(args):
         args.private_root, args.farm_id, args.terrain,
         args.reference_artifact, args.comparator_profiles, args.daily_weather)
     глибокі = sorted(дані.глибокі)
-    поля = [Е3.поле(ід, дані, мапа.get(ід)) for ід in глибокі]
+    # ЖИВА ТОЖСАМІСТЬ. Payload будується зі СПРАВЖНІМ канонічним кодом поля:
+    # localhost показує господарству його власне поле, і жоден сезонний
+    # розрахунок не відривається від поля, якому належить. Маскування —
+    # не тут, а рівно на межі tracked-артефакту.
+    поля = [Е3.поле(ід, дані) for ід in глибокі]
     зв = зведення(поля, дані, когорта, глибокі)
     зв.update({
         "run_schema": СХЕМА,
@@ -252,14 +289,29 @@ def зведення(поля, дані, когорта, глибокі):
     for ключ in КЛЮЧІ:
         свої = [н for н in напрями if н["direction_key"] == ключ]
         стани, оцінки, причини = {}, {}, {}
+        числові = {}
         з_числом = 0
+        з_нулем = 0
+        без_числа = 0
+        з_рядком_ефекту = 0
         for н in свої:
             стани[н["evaluation_state"]] = стани.get(
                 н["evaluation_state"], 0) + 1
             оцінки[н["assessment_direction"]] = оцінки.get(
                 н["assessment_direction"], 0) + 1
+            # ЧИСЛО — ЦЕ ЧИСЛО, А НЕ НЕПОРОЖНІЙ СПИСОК. Рядок ефекту може
+            # нести провенанс і `null` замість величини; `null` не рахується
+            # за пораховане й не підмінюється нулем.
             if н["effect_estimates"]:
+                з_рядком_ефекту += 1
+            стан_ч = н["numeric_effect_state"]
+            числові[стан_ч] = числові.get(стан_ч, 0) + 1
+            if стан_ч == "COMPUTED_NONZERO":
                 з_числом += 1
+            elif стан_ч == "COMPUTED_LEGITIMATE_ZERO":
+                з_нулем += 1
+            else:
+                без_числа += 1
             for р in н["missing_model_reasons"]:
                 код = р.get("reason")
                 причини[код] = причини.get(код, 0) + 1
@@ -275,7 +327,13 @@ def зведення(поля, дані, когорта, глибокі):
             "assessment_directions": dict(sorted(оцінки.items())),
             "field_level_evaluations": len(по_полю),
             "fields_evaluated_on_at_least_one_season": оцінено_полів,
-            "field_seasons_with_a_numeric_effect": з_числом,
+            # Чотири різні відповіді замість однієї двійки.
+            "field_seasons_with_an_effect_row": з_рядком_ефекту,
+            "field_seasons_with_a_computed_numeric_effect": з_числом,
+            "field_seasons_with_a_legitimate_computed_zero": з_нулем,
+            "field_seasons_without_a_computed_number": без_числа,
+            "numeric_states": dict(sorted(числові.items())),
+            "null_counted_as_a_number": False,
             "missing_model_reasons": dict(sorted(причини.items())),
             "positive_findings": sum(1 for н in свої if н["positive_evidence"]),
             "negative_findings": sum(1 for н in свої if н["negative_evidence"]),
@@ -283,6 +341,35 @@ def зведення(поля, дані, когорта, глибокі):
             "unknown_findings": sum(1 for н in свої if н["unknown_evidence"]),
             "action_candidates": sum(len(н["possible_actions"]) for н in свої),
         }
+    # ТРИ ШАРИ ВОДИ НА РІВНІ КОГОРТИ · кожен окремо, жоден не підміняє інший.
+    шари = {"water_exposure_evaluated": 0,
+            "raw_modelled_pressure_present": 0,
+            "diagnostic_contribution_present": 0,
+            "strict_attributed_present": 0,
+            "computed_zero_pressure": 0,
+            "pressure_not_computed": 0}
+    for с in сезони:
+        вода = next((н for н in с["directions"]
+                     if н["direction_key"] == "water"), None)
+        if вода is None:
+            continue
+        if вода["evaluation_state"] in ("EVALUATED",
+                                        "EVALUATED_WITH_PARTIAL_INPUTS"):
+            шари["water_exposure_evaluated"] += 1
+        for е in вода["effect_estimates"]:
+            тиск = е.get("raw_modelled_water_pressure_t_ha")
+            внесок = е.get("diagnostic_contribution_to_yield_gap_t_ha")
+            if isinstance(тиск, (int, float)) and abs(float(тиск)) > 1e-9:
+                шари["raw_modelled_pressure_present"] += 1
+            elif isinstance(тиск, (int, float)):
+                шари["computed_zero_pressure"] += 1
+            else:
+                шари["pressure_not_computed"] += 1
+            if isinstance(внесок, (int, float)) and abs(float(внесок)) > 1e-9:
+                шари["diagnostic_contribution_present"] += 1
+        if вода["strict_historical_attributions"]:
+            шари["strict_attributed_present"] += 1
+
     знаки = [с["signed_yield"] for с in сезони]
     розподіл = {}
     for з in знаки:
@@ -306,6 +393,7 @@ def зведення(поля, дані, когорта, глибокі):
                                                               len(КЛЮЧІ)),
         "signed_yield_states": dict(sorted(розподіл.items())),
         "signed_yield_disagreeing_with_the_stored_shortfall": len(розбіжності),
+        "water_layers": шари,
         "by_direction": по_напряму,
         # Напрям, який НІДЕ не оцінено, валідний — але лише з названою
         # причиною на кожному рядку. Порожнє «не порахували» збій.
@@ -371,7 +459,9 @@ def контракт():
             "assessment_direction", "observations", "positive_evidence",
             "negative_evidence", "neutral_evidence", "unknown_evidence",
             "applicable_mechanisms", "canonical_claim_references",
-            "effect_estimates", "strict_historical_attributions",
+            "component_assessments", "effect_estimates",
+            "numeric_effect_state", "has_a_computed_numeric_effect",
+            "strict_historical_attributions",
             "missing_inputs", "missing_model_reasons", "possible_actions",
             "conditional_response", "response_applicability",
             "production_risk", "evidence_origin", "evidence_strength",
@@ -386,6 +476,22 @@ def контракт():
                                       "чому": "по цьому господарству звіт ще "
                                               "не зібрано"},
         },
+        "effect_estimate_keys": [
+            "numeric_state", "numeric_keys_present", "numeric_values_known",
+            "null_counted_as_zero", "unit",
+        ],
+        "numeric_states": ["COMPUTED_NONZERO", "COMPUTED_LEGITIMATE_ZERO",
+                           "NOT_COMPUTED_VALUE_ABSENT"],
+        "null_counts_as_a_computed_number": False,
+        "action_keys": [
+            "action_id", "role", "why", "conditions", "lifecycle_state",
+            "is_runtime_connected", "is_an_executable_recommendation",
+            "register_only_note", "is_a_confirmed_recommendation",
+        ],
+        "action_lifecycle_states": ["ACTIVE", "REGISTER_ONLY"],
+        "register_only_action_is_an_executable_recommendation": False,
+        "live_api_returns_the_real_canonical_field_id": True,
+        "masking_applies_only_to_tracked_validation_artifacts": True,
         "caching": "the nine-direction cohort is evaluated once per process "
                    "per snapshot and held in memory; a repeated request for "
                    "the same field is served from that cache",
@@ -433,7 +539,8 @@ def main(argv=None):
                         if п["signed_yield_states"].get(
                             Е3.ВІДХИЛЕННЯ_МІНУС)), поля[0] if поля else None)
         if приклад:
-            безпечний = замаскувати_глибоко(приклад, мапа, args.farm_id)
+            безпечний = позначити_маскованим(
+                замаскувати_глибоко(приклад, мапа, args.farm_id))
             залишки = [к for к in мапа if к in json.dumps(безпечний,
                                                           ensure_ascii=False)]
             if залишки:
@@ -462,16 +569,22 @@ def main(argv=None):
           % (зв["field_direction_evaluations"],
              зв["field_season_direction_evaluations"]))
     print("  знак відхилення:", зв["signed_yield_states"])
+    print("  шари води:", зв["water_layers"])
     ніколи = зв["directions_never_evaluated_anywhere"]
     if ніколи:
         print("  напрями без жодної оцінки (з названою причиною):", ніколи)
     for ключ in КЛЮЧІ:
         в = зв["by_direction"][ключ]
-        print("  %-10s полів %2d/%2d · оцінок %3d · %s · з числом %d"
+        print("  %-10s полів %2d/%2d · оцінок %3d · %s"
               % (ключ, в["fields_evaluated_on_at_least_one_season"],
                  зв["deep_profile_fields"], в["field_season_evaluations"],
-                 в["assessment_directions"],
-                 в["field_seasons_with_a_numeric_effect"]))
+                 в["assessment_directions"]))
+        print("             число: пораховано %d · законний нуль %d · "
+              "без числа %d (рядків ефекту %d)"
+              % (в["field_seasons_with_a_computed_numeric_effect"],
+                 в["field_seasons_with_a_legitimate_computed_zero"],
+                 в["field_seasons_without_a_computed_number"],
+                 в["field_seasons_with_an_effect_row"]))
     return 0
 
 

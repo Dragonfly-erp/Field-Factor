@@ -35,7 +35,7 @@
 «що саме втримало результат».
 """
 
-ВЕРСІЯ = "screen03-nine-directions/1.0.0"
+ВЕРСІЯ = "screen03-nine-directions/1.1.0"
 СХЕМА = "fieldfactor.screen03-field/v1.0"
 
 # ── ДЕВʼЯТЬ КЛЮЧІВ · ДОСЛІВНО З ФРОНТЕНДУ ─────────────────────────────────
@@ -95,6 +95,31 @@
 ПЕРЕТИН_НЕ_РОЗВЕДЕНИЙ = "UNRESOLVED_OVERLAP_WITH_ANOTHER_DIRECTION"
 НЕМАЄ_ЕТАЛОНА = "NO_VALID_ATTAINABLE_REFERENCE"
 ВЛАСНИК_ЧИСЛА_ІНШИЙ = "NUMERIC_EFFECT_OWNED_BY_ANOTHER_DIRECTION"
+БЕЗ_АГРОВІКНА = "NO_ESTABLISHED_AGRONOMIC_WINDOW_FOR_THIS_CROP"
+КОНТРАСТ_НЕ_ПРИЧИННИЙ = "OBSERVED_CONTRAST_IS_NOT_A_CAUSAL_IDENTIFICATION"
+БЕЗ_ЗОНАЛЬНОГО_ВІДГУКУ = "NO_MEASURED_ZONAL_YIELD_RESPONSE"
+НОРМА_РЕКОНСТРУЙОВАНА = "APPLICATION_RATE_RECONSTRUCTED_FROM_A_CATALOGUE"
+
+# ── СТАН ЧИСЛА · `null` НІКОЛИ не рахується за пораховане ─────────────────
+# Порожній список ефектів і список з ефектом без числа — це РІЗНІ речі, а
+# «пораховано нуль» і «не пораховано» — тим більше. Лічильник покриття
+# рахує лише ЧИСЛА, і нуль не підмінює невідомого.
+ЧИСЛО_ПОРАХОВАНЕ = "COMPUTED_NONZERO"
+ЧИСЛО_НУЛЬ = "COMPUTED_LEGITIMATE_ZERO"
+ЧИСЛО_НЕ_ПОРАХОВАНЕ = "NOT_COMPUTED_VALUE_ABSENT"
+СТАНИ_ЧИСЛА = (ЧИСЛО_ПОРАХОВАНЕ, ЧИСЛО_НУЛЬ, ЧИСЛО_НЕ_ПОРАХОВАНЕ)
+
+# ── ЧАСОВА ЧИННІСТЬ ҒРУНТОВОГО ДОКАЗУ ────────────────────────────────────
+# Імена НЕ вигадуються тут: їх уже оголосила атрибуція P2, і цей модуль
+# бере класифікатор звідти, щоб двох визначень одного й того самого не було.
+ҒРУНТ_КВАНТИФІКОВАНИЙ = "QUANTIFIED_HISTORICAL_EFFECT"
+
+# ── ЖИТТЄВИЙ ЦИКЛ КАНОНІЧНОЇ ДІЇ ─────────────────────────────────────────
+# REGISTER_ONLY означає «тожсамість залочена, до рантайму не підключена».
+# Така дія НЕ є чинною виконуваною рекомендацією, і фронтенд мусить це
+# бачити з payload, а не домислювати.
+ДІЯ_ЧИННА = "ACTIVE"
+ДІЯ_ЛИШЕ_РЕЄСТР = "REGISTER_ONLY"
 
 # ── УМОВНА ВІДПОВІДЬ НА ДІЮ · окремо від історичного відхилення ──────────
 ВІДПОВІДЬ_ПІДТРИМАНА = "CONDITIONAL_RESPONSE_SUPPORTED"
@@ -121,7 +146,16 @@ def специфікація():
         "missing_number_reasons": sorted({
             БЕЗ_МОДЕЛІ, БЕЗ_ВХОДУ, БЕЗ_ЖУРНАЛУ, ЧАС_НЕ_ЗБІГАЄТЬСЯ,
             АВТОРИТЕТ_ПОПЕРЕДНІЙ, ПЕРЕТИН_НЕ_РОЗВЕДЕНИЙ, НЕМАЄ_ЕТАЛОНА,
-            ВЛАСНИК_ЧИСЛА_ІНШИЙ}),
+            ВЛАСНИК_ЧИСЛА_ІНШИЙ, БЕЗ_АГРОВІКНА, КОНТРАСТ_НЕ_ПРИЧИННИЙ,
+            БЕЗ_ЗОНАЛЬНОГО_ВІДГУКУ, НОРМА_РЕКОНСТРУЙОВАНА}),
+        "numeric_states": list(СТАНИ_ЧИСЛА),
+        "null_counts_as_a_computed_number": False,
+        "null_is_never_converted_to_zero": True,
+        "action_lifecycle_states": [ДІЯ_ЧИННА, ДІЯ_ЛИШЕ_РЕЄСТР],
+        "register_only_action_is_an_executable_recommendation": False,
+        "component_assessments_separate_evidence_from_optimality": True,
+        "observed_contrast_is_a_causal_claim": False,
+        "measured_heterogeneity_is_a_yield_effect": False,
         "second_cause_ontology_created": False,
         "second_reference_formula_created": False,
         "second_water_engine_created": False,
