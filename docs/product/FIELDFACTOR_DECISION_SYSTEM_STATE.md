@@ -18,6 +18,9 @@
 > `OWNER-APPROVED / LOCKED` — **чинний залочений контракт**, а цей файл
 > помилковий і підлягає виправленню.
 
+
+> **2026-10-08 · READ FIRST:** детальний незалежний продуктово-числовий аудит, точні межі готовності, робочі прогалини й інструкції для Claude Code/ChatGPT Work у [FIELDFACTOR_SCREEN03_AUDITED_HANDOFF_2026-10-08.md](FIELDFACTOR_SCREEN03_AUDITED_HANDOFF_2026-10-08.md). Відкриті завдання [#53](https://github.com/Dragonfly-erp/Field-Factor/issues/53), [#54](https://github.com/Dragonfly-erp/Field-Factor/issues/54), [#55](https://github.com/Dragonfly-erp/Field-Factor/issues/55). **GitHub CODE MERGED ≠ Windows MAIN VISUALLY ACCEPTED ≠ ALL NINE ACTION RESPONSE MODELS COMPLETE.**
+
 **Це перший файл, який читає нова сесія.** Він відповідає на шість питань:
 де ми · що є авторитетом · що зроблено · що не зроблено · що далі · чого не
 вигадувати наново.
