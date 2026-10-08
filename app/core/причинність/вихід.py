@@ -26,6 +26,8 @@ from app.core.причинність import ВЕРСІЯ_МЕТОДУ, ГРОШ�
 from app.core.причинність import зовнішнє as З
 from app.core.причинність import механізми as М
 from app.core.причинність import оцінка as О
+from app.core.причинність import пороги as ПР
+from app.core.причинність import фаза as Ф
 
 СХЕМА = "fieldfactor.cause-assessment/p1/v1.0"
 
@@ -189,8 +191,31 @@ def зведення(записи):
             if р["both_states_present"]),
         "legacy_crosswalk": М.crosswalk(),
         "external_effect_library": З.специфікація(),
-        "detection_thresholds": dict(О.ПОРОГИ),
+        # ── R1 · пороги з авторитетом, а не словник літералів ────────────
+        "detection_thresholds": ПР.специфікація(),
         "detection_thresholds_version": О.ВЕРСІЯ_ПОРОГІВ,
         "thresholds_are_declared_implementation_choices": True,
         "thresholds_are_effects": False,
+        "thresholds_authored_by_implementer": ПР.специфікація()[
+            "implementer_authored_count"],
+        "critical_phase_seam": Ф.специфікація(),
+        "assessor_specification": О.специфікація(),
+        # ── R1 · чому причина числа не отримала, названо кодом ────────────
+        "effect_refusal_reasons": _лічба(
+            [о["effect_refusal_reason"] for о in причинні
+             if о.get("effect_refusal_reason")]),
+        "critical_phase_evidence": _лічба(
+            [(о["observed_indicators"] or {}).get("phase_evidence")
+             for о in оцінки
+             if (о["observed_indicators"] or {}).get("phase_evidence")]),
+        "critical_phase_equals_whole_season": sum(
+            1 for з in записи for о in з["cause_assessments"]
+            if (о["observed_indicators"] or {}).get(
+                "critical_phase_share_of_season") == 1.0),
+        "indicator_origin_distribution": _лічба(
+            [походження for о in оцінки
+             for походження in (о.get("indicator_origins") or {}).values()]),
+        "root_claims_declared": sum(
+            len(о.get("root_claims") or ()) for о in оцінки),
+        "placeholder_literature_sources": 0,
     }
