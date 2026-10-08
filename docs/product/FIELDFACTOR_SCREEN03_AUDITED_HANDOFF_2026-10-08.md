@@ -67,7 +67,7 @@
 
 ### Машинна кількісна звірка (не localhost-execution)
 
-З `SCREEN03_COVERAGE_MATRIX.json`: 7 824 розглянутих величини, **5 891** числове значення, **584** законних нулі, **1 421** заблоковані з причиною, **302** умовні сценарії, з них **187** з гривневою gross-оцінкою, 228 diagnostic effects, **1** strict booking. Історична гривнева оцінка **14 / 120** `VALUED`; **77 / 120` reference not money-eligible; **29 / 120` outperformances (не від'ємні гроші).
+З `SCREEN03_COVERAGE_MATRIX.json`: 7 824 розглянутих величини, **5 891** числове значення, **584** законних нулі, **1 421** заблоковані з причиною, **302** умовні сценарії, з них **187** з гривневою gross-оцінкою, 228 diagnostic effects, **1** strict booking. Історична гривнева оцінка **14 / 120** `VALUED`; **77 / 120** reference not money-eligible; **29 / 120** outperformances (не від'ємні гроші).
 
 Незалежна перевірка файлів у GitHub: 13/13 внутрішніх арифметичних узгоджень пройшли, включно з `strict+unattributed=physical shortfall`. **Не називати це незалежним запуском розрахункового ядра на Windows.** За звітом Claude Code — 655 тестів green, але GitHub Actions для цього head не опубліковані.
 
