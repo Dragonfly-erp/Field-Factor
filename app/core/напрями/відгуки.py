@@ -43,8 +43,11 @@ payload, щоб екран ніколи не показав пошукову о�
 # Жоден клас не робить сценарій готовим до виконання: це орієнтир для
 # рішення, а не підтверджена господарська рекомендація.
 КЛАС_ЧОМУ = {
-    КЛАС_СУМІСНИЙ: ("the published contrast matches this crop and this kind "
-                    "of system; the effect size is still transferred"),
+    КЛАС_СУМІСНИЙ: ("the published CONTRAST matches this crop and this kind "
+                    "of system. It does NOT mean the magnitude is validated "
+                    "locally: the effect size is still transferred and the "
+                    "study's own stratum, nitrogen and diversity conditions "
+                    "are not verified on these fields"),
     КЛАС_ІНШИЙ_РЕГІОН: ("the published contrast is the same crop but another "
                         "region or cropping system: the mechanism carries, "
                         "the magnitude is only indicative"),
@@ -128,15 +131,29 @@ R1_АЗОТ_НУЛЬ_КГ_ГА = 236.0
 R1_БОБОВИЙ_ЧАСТКИ = {"low": 0.07, "central": 0.07, "high": 0.204}
 R1_БОБОВИЙ_ПІДСТАВИ = {
     "low": "high-yielding environment stratum (7%)",
-    "central": ("high-yielding environment stratum (7%) · the stratum this "
-                "fertilised commercial farm falls in"),
+    # РЕГРЕСІЯ. Тут стояло «страт, у який це удобрюване товарне
+    # господарство попадає». Такого доказу немає: дослідження визначає
+    # страти власним порогом урожайності, і ми цього порога на полях не
+    # міряли тим самим визначенням. 7 % лишаються — але як ПРИПУЩЕННЯ
+    # чутливості, а не як встановлена належність до категорії.
+    "central": ("high-yielding environment stratum (7%) used as a "
+                "CONDITIONAL SENSITIVITY ASSUMPTION for a fertilised "
+                "commercial system, not as verified stratum membership"),
     "high": "overall mean across all environments (20.4%)",
     "not_applied": ("the low-yielding environment stratum (32%) is reported "
-                    "by the same study but does NOT describe this farm"),
+                    "by the same study; it is not applied here, and that is "
+                    "an assumption too, not a measurement"),
     "low_equals_central_why": (
-        "the matching environment stratum is used as both the conservative "
-        "and the central value: nothing in the study supports a smaller "
-        "figure for a fertilised high-yielding system"),
+        "the conservative end of the assumed stratum is used as both the low "
+        "and the central value: nothing measured on these fields places them "
+        "in either stratum by the study's own definition"),
+    "stratum_membership_verified": False,
+    "stratum_membership_why": (
+        "the synthesis separates low- and high-yielding environments by its "
+        "own yield criterion and also reports dependence on nitrogen rate "
+        "and on the crop diversity of the system; none of those three is "
+        "measured here under the same definition, so the chosen stratum is "
+        "declared as an assumption and the range spans to the overall mean"),
 }
 
 # B · Ротація проти безперервної монокультури.
@@ -371,6 +388,10 @@ R2_ПШЕНИЦЯ = {
     "measured_contrast": "delayed sowing versus the optimal sowing date",
     "response_variable": "grain yield",
     "reported_quantities": {"loss_per_day_of_delay": 0.01},
+    # ЗНАМЕННИК ВІДСОТКА. Публікації рахують втрату ВІДНОСНО врожаю
+    # оптимального (ранішого) строку, а не відносно того, що вийшло при
+    # запізненій сівбі. Тому відновлення не дорівнює `факт × p × d`.
+    "relative_to": "the yield of the optimal (earlier) sowing date",
     "corroboration": ("an independent multi-season field study reported "
                       "0.97% per day of deviation from the normal sowing "
                       "date"),
@@ -399,7 +420,18 @@ R2_РІПАК = {
     "design": "sowing-date series at a single Mediterranean site",
     "measured_contrast": "delayed sowing versus early September sowing",
     "response_variable": "seed yield",
-    "reported_quantities": {"loss_per_day_of_delay": 0.015},
+    "reported_quantities": {
+        "loss_per_day_of_delay": 0.015,
+        "loss_per_week_of_delay": 0.107,
+        # Той самий дослід дає й АБСОЛЮТНИЙ нахил площадки.
+        "absolute_site_slope_kg_ha_per_day": 68.9,
+        "absolute_site_slope_kg_ha_per_week": 482.3,
+        "seed_yield_range_first_september_sowing_t_ha": [3.4, 6.2],
+        "seed_yield_range_last_november_sowing_t_ha": [0.3, 1.0],
+    },
+    "relative_to": ("the yield of the earliest (early September) sowing "
+                    "date; the site also reports the loss as an absolute "
+                    "slope of 68.9 kg/ha per day"),
     "supports_a_causal_response": True,
     "why_transferable": (
         "the same autumn-development mechanism applies, and the farm's "
@@ -431,6 +463,8 @@ R2_ЖИТО = {
             "is recorded here as counter-evidence rather than as support"),
     },
     "borrowed_from": R2_ПШЕНИЦЯ["doi"],
+    "relative_to": ("inherited from the winter wheat source: the yield of "
+                    "the optimal (earlier) sowing date"),
     "supports_a_causal_response": False,
     "why_transferable": (
         "winter rye shares the autumn-development mechanism and the farm "
@@ -493,6 +527,45 @@ R2_МЕЖА_ЧОМУ = {
             "an assumption of this implementation, not a finding"),
 }
 
+# ── ЗНАМЕННИК · ЩО САМЕ МНОЖИТЬСЯ НА ВІДСОТОК ────────────────────────────
+#
+# РЕГРЕСІЯ, ЯКУ ТУТ ВИПРАВЛЕНО. Перша редакція рахувала
+# `ΔY = факт × p × d`, тобто брала відсоток від урожаю ЗАПІЗНЕНОГО
+# сезону. Джерела рахують втрату відносно врожаю ОПТИМАЛЬНОГО строку.
+# Якщо модель джерела записати як
+#
+#     факт = оптимум × (1 − p·d),
+#
+# то відновлення, яке обіцяє повернення сівби в коридор, дорівнює
+#
+#     ΔY = оптимум − факт = факт × p·d / (1 − p·d),
+#
+# і це БІЛЬШЕ за `факт × p·d`. Стара формула лишається в payload як
+# свідомо консервативна зворотна проєкція, а не як «відновлена
+# дослідна втрата».
+#
+# ГРАНИЦЯ ІНВЕРСІЇ. При p·d, що наближається до 1, оптимум прямує в
+# безмежність. Тому інверсія дозволена лише до оголошеної межі; за нею
+# число не показується, а причина називається.
+R2_МЕЖА_ІНВЕРСІЇ = 0.5
+R2_ЗНАМЕННИК = {
+    "published_percentages_are_relative_to": (
+        "the yield of the optimal (earlier) sowing date, NOT to the yield "
+        "actually obtained in the delayed season"),
+    "recovery_formula": "delta_y = actual * (p*d) / (1 - p*d)",
+    "conservative_proxy_formula": "delta_y_proxy = actual * p * d",
+    "proxy_is_the_recovered_experimental_loss": False,
+    "proxy_why": ("multiplying the DELAYED yield by the published fraction "
+                  "understates the recovery, because the published fraction "
+                  "belongs to the larger optimum-sown yield; it is kept as a "
+                  "deliberately conservative retrospective proxy"),
+    "inversion_limit_p_times_d": R2_МЕЖА_ІНВЕРСІЇ,
+    "inversion_limit_why": ("as p*d approaches 1 the implied optimum diverges; "
+                            "beyond the declared limit the inversion would be "
+                            "extrapolation, so no number is shown"),
+}
+ІНВЕРСІЯ_ПОЗА_МЕЖЕЮ = "SOWING_RECOVERY_INVERSION_OUTSIDE_THE_DECLARED_LIMIT"
+
 
 def сівба_відгук(культура, затримка_діб, базовий_врожай_т_га,
                  дата_це_первинний_запис=None, коридор=None,
@@ -548,7 +621,26 @@ def сівба_відгук(культура, затримка_діб, базо�
     база = float(базовий_врожай_т_га)
     частки = запис["fractions"]
     клас = запис["class"]
-    дельти = {к: _округлити(база * ч * оцінювані) for к, ч in частки.items()}
+    # ВІДНОВЛЕННЯ ЗА ЗНАМЕННИКОМ ДЖЕРЕЛА, не від запізненого врожаю.
+    дельти, проксі, поза_межею = {}, {}, []
+    for к, ч in частки.items():
+        доля = ч * оцінювані
+        проксі[к] = _округлити(база * доля)
+        if доля >= R2_МЕЖА_ІНВЕРСІЇ:
+            дельти[к] = None
+            поза_межею.append(к)
+        else:
+            дельти[к] = _округлити(база * доля / (1.0 - доля))
+    if дельти.get("central") is None:
+        return dict(спільне, applicable=False, model_id=джерело["model_id"],
+                    blocked_reason=ІНВЕРСІЯ_ПОЗА_МЕЖЕЮ,
+                    why=("the implied optimum-sown yield cannot be recovered "
+                         "within the declared limit (p*d >= %s) for this "
+                         "delay: no number is shown, and the recorded delay "
+                         "is preserved" % R2_МЕЖА_ІНВЕРСІЇ),
+                    delay_days_recorded=_округлити(фактичні, 1),
+                    conservative_proxy_t_ha=проксі,
+                    denominator=dict(R2_ЗНАМЕННИК))
     return dict(
         спільне,
         applicable=True,
@@ -589,6 +681,11 @@ def сівба_відгук(культура, затримка_діб, базо�
         delay_cap=dict(R2_МЕЖА_ЧОМУ),
         delta_y_t_ha=дельти,
         central_delta_y_t_ha=дельти["central"],
+        # ЗНАМЕННИК І КОНСЕРВАТИВНА ЗВОРОТНА ПРОЄКЦІЯ — поруч із числом.
+        denominator=dict(R2_ЗНАМЕННИК),
+        source_relative_to=джерело.get("relative_to"),
+        conservative_proxy_t_ha=проксі,
+        bounds_outside_the_inversion_limit=sorted(поза_межею),
         unit="t/ha",
         seeding_rate_note=джерело.get("seeding_rate_note"),
         corridor_confirmed_by_the_farm_chief_agronomist=bool(

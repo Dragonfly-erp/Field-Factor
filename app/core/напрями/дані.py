@@ -151,41 +151,82 @@ class Дані:
     # цьому полі, а не теоретичною.
     БОБОВІ = ("Соя", "Горох")
 
-    def бобові_в_ротації(self, поле):
-        """Бобові культури, записані в сівозміні цього поля."""
+    def бобові_в_ротації(self, поле, до_сезону=None):
+        """Бобові, записані в сівозміні поля ДО вказаного сезону.
+
+        РЕГРЕСІЯ. Без відсічки цей метод дивився в УСЮ історію поля,
+        включно з майбутнім щодо оцінюваного сезону. Соя, вперше посіяна
+        у 2025-му, давала сезону 2022 «сумісну з джерелом» альтернативу,
+        якої у 2022-му в контексті рішення не існувало. Відсічка —
+        СУВОРО до цільового сезону: альтернатива мусить бути такою, яку
+        господарство вже показало, що вміє, а не такою, про яку ми
+        дізналися потім.
+        """
+        межа = None
+        if до_сезону is not None:
+            try:
+                межа = int(до_сезону)
+            except (TypeError, ValueError):
+                межа = None
         знайдені = set()
+
+        def врахувати(культура, сезон):
+            if культура not in self.БОБОВІ:
+                return
+            if межа is not None:
+                try:
+                    if int(сезон) >= межа:
+                        return
+                except (TypeError, ValueError):
+                    return
+            знайдені.add(культура)
+
         for рядок in self.сезони_поля(поле):
-            if рядок.get("crop") in self.БОБОВІ:
-                знайдені.add(рядок["crop"])
+            врахувати(рядок.get("crop"), рядок.get("season"))
         for ціль in self.цілі_поля(поле):
             сезон = self.сезон(поле, ціль.get("season")) or {}
-            for п in (сезон.get("predecessors") or ()):
-                if п in self.БОБОВІ:
-                    знайдені.add(п)
+            # Попередники перелічені від найсвіжішого: крок 1 — сезон
+            # перед цільовим, крок 2 — на два роки раніше, і так далі.
+            for крок, п in enumerate(сезон.get("predecessors") or (), start=1):
+                рік = ціль.get("season")
+                try:
+                    рік = int(рік) - крок
+                except (TypeError, ValueError):
+                    рік = None
+                врахувати(п, рік)
         return sorted(знайдені)
+
+    def застосовність_коридору(self):
+        """Чи доведено, що конфігурація коридору стосується цього поля."""
+        конф = self.культури_конфіг or {}
+        return {
+            "applicability": конф.get("applicability"),
+            "applicability_verified": bool(конф.get("applicability_verified")),
+            "applicability_basis": конф.get("applicability_basis"),
+            "farm_passport_declaration": конф.get("farm_passport_declaration"),
+            "requested_for_farm": конф.get("requested_for_farm"),
+        }
 
     def коридор_сівби(self, культура):
         """Джерельний коридор сівби культури плюс провенанс конфігурації.
 
-        Повертає `None`, коли коридору немає: напрям мусить сказати це
-        прямо, а не підставити власне вікно.
+        Повертає `None`, коли коридору немає АБО коли застосовність
+        конфігурації до цього господарства не доведена: напрям мусить
+        сказати це прямо, а не підставити чуже вікно.
         """
         конф = self.культури_конфіг or {}
+        if not конф.get("applicability_verified"):
+            return None
         рядок = (конф.get("crops") or {}).get(культура)
         if not рядок or рядок.get("corridor_to_doy") is None:
-            return None
-        # ЗАСТОСОВНІСТЬ ДО ЦЬОГО ГОСПОДАРСТВА. Конфігурація належить тому
-        # кореню, з якого її прочитали. Якщо вона прочитана для іншого
-        # господарства, коридор тут не діє — назви зони для цього мало.
-        належить = конф.get("applies_to_farm")
-        if належить is not None and self.farm is not None and (
-                належить != self.farm):
             return None
         return dict(рядок, zone=конф.get("zone"), status=конф.get("status"),
                     authority=конф.get("authority"),
                     sources=конф.get("sources"),
-                    applies_to_farm=належить,
+                    applicability=конф.get("applicability"),
+                    applicability_verified=True,
                     applicability_basis=конф.get("applicability_basis"),
+                    config_is_farm_scoped=конф.get("config_is_farm_scoped"),
                     zone_name_alone_establishes_applicability=False,
                     confirmed_by_the_farm_chief_agronomist=конф.get(
                         "confirmed_by_the_farm_chief_agronomist"))
@@ -532,6 +573,49 @@ def шляхи_моделей(корінь):
              "exists": os.path.exists(шлях)}]
 
 
+ПАСПОРТ_ГОСПОДАРСТВА = "господарство.json"
+# Застосовність конфігурації до господарства.
+ЗАСТОСОВНІСТЬ_ВЛАСНА = "FARM_SCOPED_CONFIG"
+ЗАСТОСОВНІСТЬ_ПАСПОРТ = "FARM_PASSPORT_DECLARES_THIS_REPORT_PIPELINE"
+ЗАСТОСОВНІСТЬ_НЕ_ДОВЕДЕНА = "APPLICABILITY_UNVERIFIED"
+
+
+def _токен_конвеєра():
+    """Розпізнавальний токен конвеєра з НАЗВИ його ж теки.
+
+    `_АІК_звіт` → `аік`. Нічого не вигадується: токен виводиться з того
+    самого шляху, яким читається конфігурація.
+    """
+    імʼя = ШЛЯХ_КОНФІГУ_КУЛЬТУР[0].strip("_")
+    for хвіст in ("_звіт", "_база", "_report"):
+        if імʼя.lower().endswith(хвіст):
+            імʼя = імʼя[: -len(хвіст)]
+            break
+    return імʼя.strip("_").lower()
+
+
+def _паспорт_визнає_конвеєр(корінь, farm):
+    """Чи сам ПАСПОРТ господарства називає цей конвеєр звіту.
+
+    Це справжня, прочитана з даних підстава, а не анотація запитом:
+    господарство оголошує, який конвеєр зібрав його зріз, і лише таке
+    господарство прив'язане до параметрів цього конвеєра.
+    """
+    if not farm:
+        return False, None
+    паспорт = _json(os.path.join(корінь, farm, ПАСПОРТ_ГОСПОДАРСТВА))
+    if not isinstance(паспорт, dict):
+        return False, None
+    токен = _токен_конвеєра()
+    оголошене = {}
+    for ключ in ("компас", "джерело_зрізу"):
+        значення = паспорт.get(ключ)
+        if значення:
+            оголошене[ключ] = значення
+    визнає = any(токен in str(в).lower() for в in оголошене.values())
+    return визнає, оголошене or None
+
+
 def конфігурація_культур(корінь, farm=None):
     """Коридори сівби й пороги культур · КОНФІГУРАЦІЯ АГРОНОМА, не метод.
 
@@ -541,13 +625,39 @@ def конфігурація_культур(корінь, farm=None):
     сівби; статус («не підтверджено головним агрономом») їде разом із
     коридором і НЕ підвищується по дорозі.
 
-    ЗАСТОСОВНІСТЬ НЕ З МЕТАДАНИХ. Назва зони у файлі сама собою не
-    доводить, що коридор стосується ЦЬОГО господарства. Підстава тут
-    одна й вона структурна: файл лежить у приватному корені того самого
-    господарства, яке оцінюється. Тому `farm` записується в payload, і
-    ніякого зіставлення регіонів за текстом не вигадується.
+    ── ЗАСТОСОВНІСТЬ · РЕГРЕСІЯ, ЯКУ ТУТ ВИПРАВЛЕНО ────────────────────
+
+    Попередня редакція читала ОДИН спільний файл конвеєра й писала в
+    payload `applies_to_farm = farm` з САМОГО ЗАПИТУ, а потім
+    `коридор_сівби` звіряла цю ж анотацію з тим самим `farm`. Перевірка
+    була тавтологією: два різні господарства під одним коренем —
+    зокрема з інших кліматичних зон — обидва отримували ту саму
+    конфігурацію і виглядали так, ніби регіональна застосовність
+    доведена. Метадані ще й казали «власний приватний корінь
+    господарства», хоча файл спільний.
+
+    Тепер підстава мусить бути ПРОЧИТАНА, і їх рівно дві:
+
+    1. господарство має ВЛАСНУ конфігурацію `<корінь>/<farm>/…`;
+    2. ПАСПОРТ господарства сам називає конвеєр, у параметрах якого
+       лежить спільна конфігурація.
+
+    Інакше — `APPLICABILITY_UNVERIFIED`, і коридор не видається. Жодного
+    іменного винятку для конкретного господарства в коді немає.
     """
-    дані = _json(os.path.join(корінь, *ШЛЯХ_КОНФІГУ_КУЛЬТУР)) or {}
+    власний = os.path.join(корінь, farm or "", ШЛЯХ_КОНФІГУ_КУЛЬТУР[-1])
+    дані = _json(власний) if farm else None
+    if isinstance(дані, dict) and дані:
+        застосовність, оголошене, доведено = (
+            ЗАСТОСОВНІСТЬ_ВЛАСНА, None, True)
+        шлях = власний
+    else:
+        дані = _json(os.path.join(корінь, *ШЛЯХ_КОНФІГУ_КУЛЬТУР)) or {}
+        визнає, оголошене = _паспорт_визнає_конвеєр(корінь, farm)
+        застосовність = (ЗАСТОСОВНІСТЬ_ПАСПОРТ if визнає
+                         else ЗАСТОСОВНІСТЬ_НЕ_ДОВЕДЕНА)
+        доведено = визнає
+        шлях = os.path.join(корінь, *ШЛЯХ_КОНФІГУ_КУЛЬТУР)
     культури = {}
     for к in (дані.get("культури") or ()):
         if not isinstance(к, dict) or not к.get("назва"):
@@ -569,18 +679,32 @@ def конфігурація_культур(корінь, farm=None):
         "status": дані.get("статус"),
         "version": дані.get("версія"),
         "sources": дані.get("_джерела"),
-        "authority": ("робота/_АІК_звіт/pipeline/params/культури_погода.json "
-                      "· agronomist configuration already consumed by the "
-                      "report layer"),
+        "authority": ("agronomist configuration already consumed by the "
+                      "report layer · %s" % шлях.replace(str(корінь), "")
+                      .lstrip("\\/")),
         "is_a_method_constant": False,
         "confirmed_by_the_farm_chief_agronomist": False,
-        # ── ЗАСТОСОВНІСТЬ ───────────────────────────────────────────────
-        "applies_to_farm": farm,
-        "applicability_basis": (
-            "the configuration is read from this farm's own private root; "
-            "the declared zone name is metadata and is NOT by itself a "
-            "regional match"),
+        # ── ЗАСТОСОВНІСТЬ · ПРОЧИТАНА, НЕ АНОТОВАНА ─────────────────────
+        "requested_for_farm": farm,
+        "applicability": застосовність,
+        "applicability_verified": доведено,
+        "applicability_basis": {
+            ЗАСТОСОВНІСТЬ_ВЛАСНА: ("the farm has its own configuration file "
+                                   "inside its own folder"),
+            ЗАСТОСОВНІСТЬ_ПАСПОРТ: ("the farm passport itself names the "
+                                    "report pipeline whose parameters hold "
+                                    "this shared configuration"),
+            ЗАСТОСОВНІСТЬ_НЕ_ДОВЕДЕНА: (
+                "the configuration is a SHARED pipeline file and this farm "
+                "neither carries its own nor declares that pipeline: its "
+                "regional applicability is NOT established, so no sowing "
+                "corridor is issued"),
+        }[застосовність],
+        "farm_passport_declaration": оголошене,
+        "pipeline_token": _токен_конвеєра(),
+        "config_is_farm_scoped": застосовність == ЗАСТОСОВНІСТЬ_ВЛАСНА,
         "zone_name_alone_establishes_applicability": False,
+        "annotating_the_requested_farm_is_not_applicability": True,
         "crops": культури,
     }
 

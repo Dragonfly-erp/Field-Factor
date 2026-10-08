@@ -588,12 +588,19 @@ def сівба(ц, дані):
         о.unknown.append({"what": "seeding density",
                           "why": "no seeding rate recorded"})
     if not коридор:
+        застосовність = дані.застосовність_коридору()
         о.missing_inputs.append("agronomic_sowing_window_for_this_crop")
         о.missing_reasons.append({
             "reason": БЕЗ_АГРОВІКНА,
-            "what_is_missing": "no sourced agronomic sowing window (optimal "
-                               "date range and seeding rate band) for this "
-                               "crop in this zone",
+            "what_is_missing": (
+                "the sowing-corridor configuration exists but its "
+                "applicability to this farm is not established: %s"
+                % застосовність["applicability"]
+                if застосовність.get("applicability")
+                and not застосовність["applicability_verified"] else
+                "no sourced agronomic sowing window (optimal date range and "
+                "seeding rate band) for this crop in this zone"),
+            "applicability": застосовність,
             "consequence": "the sowing date cannot be called timely or late, "
                            "and the practice is not declared favorable merely "
                            "because two establishment risks were not detected"})
@@ -691,6 +698,10 @@ def сівба(ц, дані):
                     "delay_days_used_for_valuation"],
                 "delay_was_capped": відгук["delay_was_capped"],
                 "delay_cap": відгук["delay_cap"],
+                # R2-5 · знаменник джерела і консервативна проєкція.
+                "denominator": відгук["denominator"],
+                "source_relative_to": відгук["source_relative_to"],
+                "conservative_proxy_t_ha": відгук["conservative_proxy_t_ha"],
                 "corridor_confirmed_by_the_farm_chief_agronomist": відгук[
                     "corridor_confirmed_by_the_farm_chief_agronomist"],
                 "corridor_status": відгук["corridor_status"],
@@ -1047,7 +1058,10 @@ def ротація(ц, дані):
         # ЯКІ БОБОВІ ГОСПОДАРСТВО СПРАВДІ ВИРОЩУЄ. Бобовий контраст має
         # право спрацювати лише тоді, коли альтернатива реальна для
         # цього поля, а не теоретична.
-        бобові_в_ротації=дані.бобові_в_ротації(ц["field"]),
+        # ВІДСІЧКА НА ЦІЛЬОВОМУ СЕЗОНІ. Бобова, посіяна ПІСЛЯ цього
+        # сезону, не була частиною контексту рішення цього сезону.
+        бобові_в_ротації=дані.бобові_в_ротації(ц["field"],
+                                               до_сезону=ц["season"]),
         сезон_базового_врожаю=ц["season"])
     # Факти послідовності потрібні, щоб узагалі спитати модель, тому
     # величини збираються ще раз — уже з відгуком. Рахунок дешевий
