@@ -168,7 +168,7 @@
           "source": "ціни господарства (передано Власником) · закупівельні ціни господарства; поправка на логістику від портових котирувань середини вересня 2026",
           "vat_status": "ex VAT (working presentation)",
           "delivery_basis": "EXW господарство",
-          "price_class": "FARM_ACTUAL",
+          "price_class": "FARM_APPROVED_REFERENCE",
           "snapshot_version": "farm-import/2026-10-08",
           "farm": "господарство",
           "farm_ownership": "ESTABLISHED",
@@ -1385,7 +1385,7 @@
                 "source": "ціни господарства (передано Власником) · закупівельні ціни господарства; поправка на логістику від портових котирувань середини вересня 2026",
                 "vat_status": "ex VAT (working presentation)",
                 "delivery_basis": "EXW господарство",
-                "price_class": "FARM_ACTUAL",
+                "price_class": "FARM_APPROVED_REFERENCE",
                 "snapshot_version": "farm-import/2026-10-08",
                 "farm": "господарство",
                 "farm_ownership": "ESTABLISHED",
@@ -3591,7 +3591,7 @@
     "source_file": "робота\\господарство\\ціни.json",
     "source_kind": "farm_price_authority",
     "exists": true,
-    "rows": 20,
+    "rows": 26,
     "crops_with_a_price": [
       "Горох",
       "Гречка",
@@ -3618,11 +3618,11 @@
       "Соняшник": "ACTIVE",
       "Соя": "ACTIVE"
     },
-    "revisions": 3,
+    "revisions": 8,
     "working_presentation": "ex VAT (Owner decision 2026-10-08)",
     "competing_authority_used": false,
     "old_price_book_used": false,
-    "fingerprint": "4ae6fd4835bbc1ae"
+    "fingerprint": "d81130096eb6a6ca"
   },
   "quantities_contract": {
     "version": "screen03-quantities/1.0.0",

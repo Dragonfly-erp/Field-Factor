@@ -245,11 +245,24 @@ def родовід(корінь, farm):
         "steps": кроки,
         "method_present_in_source": джерело_є,
         "method_present_in_carrier": bool(носій_несе),
-        "ingestion_repaired": True,
-        "ingestion_repair": ("app/core/intake_soil.py · методи_проби() now "
-                             "returns the protocol method for EVERY indicator, "
-                             "not only phosphorus: when the original protocol "
-                             "is supplied the sulfur method flows through"),
+        # ЧЕСНО ПРО ПЕРЕНОС. Читач методів є, шлях до носія є, екран 03 цей
+        # метод приймає — це перевірено синтетичним XLSX-кругообігом. Але
+        # КРОК КОНВЕЄРА, який насправді пише `ґрунт.json`, живе в приватній
+        # теці господарства й має власний цикл openpyxl: він цього читача
+        # ще не викликає. Тому автоматичного переносу НЕМА, доки той крок
+        # не під'єднають, і казати інакше було б неправдою.
+        "reader_available": True,
+        "carrier_merge_available": True,
+        "screen_03_accepts_declared_method": True,
+        "roundtrip_tested_on_a_synthetic_workbook": True,
+        "pipeline_step_calls_the_reader": False,
+        "pipeline_step": ("the private step that writes the normalized soil "
+                          "carrier has its own openpyxl loop and sets "
+                          "P_method by hand; it does not call intake_soil"),
+        "ingestion_automatic_today": False,
+        "what_is_needed": ("one call to intake_soil.методи_для_носія() plus "
+                           "злити_методи() inside that private pipeline step, "
+                           "with the original workbook present"),
         "verdict": ("SULFUR_METHOD_NOT_ESTABLISHED_FOR_THIS_FARM"
                     if not джерело_є and not носій_несе
                     else "SULFUR_METHOD_AVAILABLE"),

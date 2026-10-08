@@ -168,83 +168,13 @@ class НосійЦін(unittest.TestCase):
                          Ц.БЕЗ_ПДВ)
 
 
-# ── ЗАСІВ · СПРАВЖНІ КОТИРУВАННЯ ────────────────────────────────────────
-
-class ЗасівЦін(unittest.TestCase):
-
-    @classmethod
-    def setUpClass(cls):
-        cls.таблиця, _ = Ц.прочитати(КОРІНЬ / "робота", "Агроінвест")
-
-    def рядки(self, клас):
-        return [р for р in self.таблиця["records"]
-                if р["price_class"] == клас]
-
-    def test_ціни_господарства_імпортовані(self):
-        свої = self.рядки(Ц.ФАКТ_ГОСПОДАРСТВА)
-        self.assertGreaterEqual(len(свої), 8)
-        культури = {р["crop"] for р in свої}
-        for очікувана in ("Пшениця озима", "Кукурудза на зерно", "Соняшник",
-                          "Соя", "Горох", "Гречка", "Жито озиме",
-                          "Ріпак озимий"):
-            self.assertIn(очікувана, культури)
-        for р in свої:
-            self.assertTrue(р["is_an_actual_farm_sale"])
-
-    def test_ринкові_орієнтири_окремо_й_не_продаж(self):
-        ринок = self.рядки(Ц.РИНКОВИЙ_ОРІЄНТИР)
-        self.assertTrue(ринок)
-        for р in ринок:
-            self.assertFalse(р["is_an_actual_farm_sale"])
-            self.assertTrue(р["source_url"])
-            self.assertTrue(р["delivery_basis"])
-
-    def test_дати_котирувань_не_перейменовані(self):
-        ринок = self.рядки(Ц.РИНКОВИЙ_ОРІЄНТИР)
-        дати = {р["quote_date"] for р in ринок}
-        # GrainTrade — 7 жовтня, Kernel і Agrotender — 8 жовтня.
-        self.assertIn("2026-10-07", дати)
-        self.assertIn("2026-10-08", дати)
-        for р in ринок:
-            if "GrainTrade" in р["source"]:
-                self.assertEqual(р["quote_date"], "2026-10-07", р["crop"])
-            if "Kernel" in р["source"]:
-                self.assertEqual(р["quote_date"], "2026-10-08", р["crop"])
-
-    def test_котирування_kernel_з_пдв_виведене_з_допущенням(self):
-        kernel = [р for р in self.рядки(Ц.РИНКОВИЙ_ОРІЄНТИР)
-                  if "Kernel" in р["source"]]
-        self.assertTrue(kernel)
-        for р in kernel:
-            self.assertEqual(р["source_vat_treatment"], Ц.З_ПДВ)
-            self.assertEqual(р["ex_vat_basis"],
-                             "DERIVED_FROM_VAT_INCLUSIVE_QUOTE")
-            self.assertTrue(р["ex_vat_assumption"]["declared"])
-            self.assertFalse(р["ex_vat_assumption"]["is_a_source_fact"])
-            self.assertLess(р["working_price_ex_vat_uah_t"], р["price_uah_t"])
-
-    def test_котирування_без_слова_про_пдв_лишається_як_є(self):
-        молчать = [р for р in self.рядки(Ц.РИНКОВИЙ_ОРІЄНТИР)
-                   if р["source_vat_treatment"] == Ц.ПДВ_НЕ_НАЗВАНО]
-        self.assertTrue(молчать)
-        for р in молчать:
-            self.assertEqual(р["working_price_ex_vat_uah_t"],
-                             float(р["price_uah_t"]))
-            self.assertEqual(р["ex_vat_basis"],
-                             "ASSUMED_EX_VAT_BECAUSE_SOURCE_IS_SILENT")
-
-    def test_активним_для_екрана_є_ціна_господарства(self):
-        for культура in ("Пшениця озима", "Соняшник", "Кукурудза на зерно"):
-            рядок, стан = Ц.активний(self.таблиця, культура)
-            self.assertEqual(стан["state"], "ACTIVE", культура)
-            self.assertEqual(рядок["price_class"], Ц.ФАКТ_ГОСПОДАРСТВА,
-                             культура)
-
-    def test_один_авторитет_без_другої_таблиці(self):
-        _, провенанс = ГР.прочитати_ціни(str(КОРІНЬ / "робота"), "Агроінвест")
-        self.assertEqual(провенанс["authority"], "app/core/напрями/ціни.py")
-        self.assertFalse(провенанс["competing_authority_used"])
-        self.assertFalse(провенанс["old_price_book_used"])
+# ── ЗАСІВ НА СПРАВЖНЬОМУ ЗНІМКУ · НЕ ТУТ ────────────────────────────────
+#
+# Перевірки, які читають `робота/<господарство>/`, перенесені в
+# `перевірки/приймання_цін_агроінвест.py`: приватної теки на чистому
+# вивантаженні немає, і обовʼязкова сторожа не має права її вимагати.
+# Синтетичні відповідники живуть у
+# `перевірки/test_ціна_правда_й_метод.py`.
 
 
 # ── API ЦІН ─────────────────────────────────────────────────────────────
@@ -290,10 +220,11 @@ class ApiЦін(unittest.TestCase):
         self.assertIn("культура", о["бракує"])
 
     def test_невідомий_клас_і_пдв_відхиляються(self):
-        self.assertEqual(self.запит("ГОСП-1", клас="ВИГАДКА")["стан"],
-                         "UNKNOWN_PRICE_CLASS")
-        self.assertEqual(self.запит("ГОСП-1", пдв="як_завгодно")["стан"],
-                         "UNKNOWN_VAT_TREATMENT")
+        for зміни in ({"клас": "ВИГАДКА"}, {"пдв": "як_завгодно"}):
+            о = self.запит("ГОСП-1", **зміни)
+            self.assertFalse(о["гаразд"], зміни)
+            self.assertEqual(о["стан"], "INVALID_PRICE_RECORD", зміни)
+            self.assertTrue(о["нічого_не_записано"], зміни)
 
     def test_чуже_господарство_не_приймається(self):
         о = API.записати_ціну(str(self.корінь),
@@ -329,6 +260,14 @@ class ApiЦін(unittest.TestCase):
 
 # ── РОДОВІД МЕТОДУ СІРКИ ────────────────────────────────────────────────
 
+ПРИВАТНИЙ_ЗНІМОК = (КОРІНЬ / "робота" / "Агроінвест").is_dir()
+
+
+@unittest.skipUnless(
+    ПРИВАТНИЙ_ЗНІМОК,
+    "родовід на СПРАВЖНЬОМУ знімку: приватної теки на чистому вивантаженні "
+    "немає. Синтетичний кругообіг методу живе в "
+    "перевірки/test_ціна_правда_й_метод.py")
 class РодовідСірки(unittest.TestCase):
 
     @classmethod
@@ -380,8 +319,18 @@ class РодовідСірки(unittest.TestCase):
     def test_вирок_названий_точно(self):
         self.assertEqual(self.звіт["verdict"],
                          "SULFUR_METHOD_NOT_ESTABLISHED_FOR_THIS_FARM")
-        self.assertTrue(self.звіт["ingestion_repaired"])
         self.assertTrue(self.звіт["other_nutrients_unaffected"])
+
+    def test_перенос_описаний_чесно(self):
+        """Читач є, шлях є, кругообіг перевірено — але крок конвеєра його
+        ще не викликає, і звіт каже це прямо."""
+        self.assertTrue(self.звіт["reader_available"])
+        self.assertTrue(self.звіт["carrier_merge_available"])
+        self.assertTrue(self.звіт["screen_03_accepts_declared_method"])
+        self.assertTrue(self.звіт["roundtrip_tested_on_a_synthetic_workbook"])
+        self.assertFalse(self.звіт["pipeline_step_calls_the_reader"])
+        self.assertFalse(self.звіт["ingestion_automatic_today"])
+        self.assertTrue(self.звіт["what_is_needed"])
 
     def test_приймання_віддає_метод_кожного_показника(self):
         """РЕМОНТ ПЕРЕНОСУ: метод тепер читається не лише для фосфору."""

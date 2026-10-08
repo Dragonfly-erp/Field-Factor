@@ -790,7 +790,7 @@
     "source_file": "робота\\Агроінвест\\ціни.json",
     "source_kind": "farm_price_authority",
     "exists": true,
-    "rows": 20,
+    "rows": 26,
     "crops_with_a_price": [
       "Горох",
       "Гречка",
@@ -817,14 +817,14 @@
       "Соняшник": "ACTIVE",
       "Соя": "ACTIVE"
     },
-    "revisions": 3,
+    "revisions": 8,
     "working_presentation": "ex VAT (Owner decision 2026-10-08)",
     "competing_authority_used": false,
     "old_price_book_used": false,
-    "fingerprint": "4ae6fd4835bbc1ae"
+    "fingerprint": "d81130096eb6a6ca"
   },
   "run_schema": "fieldfactor.screen03-nine-directions-run/v1.0",
-  "git_sha": "d24f6e53ceebffbca33c1c9f45f4adba02dd95df",
+  "git_sha": "eac72c1335a67642b95c1ec0cb4b978d96cf4ef2",
   "data_snapshot_id": "еталон-ca74ed810e317cf64a0f",
   "p1_targets": 569,
   "p2_targets": 120,
