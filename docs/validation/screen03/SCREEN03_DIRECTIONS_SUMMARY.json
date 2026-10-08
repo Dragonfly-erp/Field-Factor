@@ -824,7 +824,7 @@
     "fingerprint": "cfaa51b89a9bb58e"
   },
   "run_schema": "fieldfactor.screen03-nine-directions-run/v1.0",
-  "git_sha": "7f53a2728bb87852b34375d0f1fb9f86fc7d28d9",
+  "git_sha": "1bdda7dcb15a88e84963faf994dcb16fbc1f5a6e",
   "data_snapshot_id": "еталон-ca74ed810e317cf64a0f",
   "p1_targets": 569,
   "p2_targets": 120,
