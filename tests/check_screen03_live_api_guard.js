@@ -18,6 +18,7 @@ for (const required of [
   'reference_confidence',
   'effect_estimates',
   'strict_historical_attributions',
+  'booked_physical_loss_t_ha',
   'possible_actions',
   'Не розраховано — відсутня підтримана модель відгуку дії / ціна / застосовність.',
   'FIELD_NOT_IN_COHORT',
