@@ -45,6 +45,7 @@ from app.core.причинність import оцінка as О  # noqa: E402
 ІМʼЯ_ЗВЕДЕННЯ = "SCREEN03_DIRECTIONS_SUMMARY.json"
 ІМʼЯ_КОНТРАКТУ = "SCREEN03_API_CONTRACT.json"
 ІМʼЯ_ПРИКЛАДУ = "SCREEN03_API_EXAMPLE.json"
+ІМʼЯ_МАТРИЦІ = "SCREEN03_COVERAGE_MATRIX.json"
 
 
 def _y0():
@@ -288,6 +289,10 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
             p2.ворота_артефакту(сезони_артефакту.get(ключ)), мапа))
 
     журнал, колонки = НД.журнал_операцій(корінь)
+    # Ціни ЦЬОГО господарства. Другого авторитету ціни продукції немає.
+    from app.core.напрями import гроші as ГР
+
+    ціни, ціни_провенанс = ГР.прочитати_ціни(корінь, farm_id)
     дані = НД.Дані(
         контекст=контекст, еталон_рядки=еталон_рядки,
         p1=НД.оцінки_p1(записи_p1), p2=НД.атрибуції_p2(розклади_p2),
@@ -296,6 +301,7 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
         реєстр=НД.реєстр_полів(корінь),
         хімія=НД.додаткові_колонки_протоколу(корінь),
         захист=НД.шар_захисту(корінь),
+        ціни=ціни, ціни_провенанс=ціни_провенанс, farm=farm_id,
         глибокі=глибокі, знімок=контекст.знімок,
         вапнування_параметри=None)
     return дані, мапа, когорта, записи_p1, розклади_p2
@@ -313,6 +319,8 @@ def прогнати(args):
     поля = [Е3.поле(ід, дані) for ід in глибокі]
     зв = зведення(поля, дані, когорта, глибокі)
     зв.update({
+        "coverage_matrix": матриця_покриття(поля),
+        "price_authority": дані.ціни_провенанс,
         "run_schema": СХЕМА,
         "git_sha": git_sha(),
         "data_snapshot_id": дані.знімок,
@@ -451,7 +459,116 @@ def зведення(поля, дані, когорта, глибокі):
             if н["evaluation_state"] == НЕ_ОЦІНЕНО
             and not н["missing_model_reasons"] and not н["missing_inputs"]),
         "placeholder_direction_records": 0,
-        "money_present": False,
+        "money_present": True,
+        "money_is_gross_shortfall_value_not_net_profit": True,
+    }
+
+
+def матриця_покриття(поля):
+    """Покриття числами по кожному напряму · чисельник і знаменник.
+
+    ЦЕ НЕ «1080 КІЛЬКІСНИХ ПРИЧИННИХ ЕФЕКТІВ». Заповнений запис і
+    пораховане число — різні речі, і тут вони лежать окремо: скільки
+    величин розглянуто, скільки пораховано, скільки заблоковано і чим
+    саме. Для кожної перешкоди названо її точний код.
+    """
+    from app.core.напрями import кількісно as КВ
+    from app.core.напрями import екран_03 as Е3_
+
+    сезони = [с for п in поля for с in п["seasons"]]
+    по_напряму = {}
+    for ключ in КЛЮЧІ:
+        свої = [н for с in сезони for н in с["directions"]
+                if н["direction_key"] == ключ]
+        статуси, перешкоди, рівні = {}, {}, {}
+        сценаріїв = оцінених = суворих = діагностичних = 0
+        з_величинами = числових = фактів = нулів = перенесених = 0
+        for н in свої:
+            величини = Е3_._величини(н.get("quantities"))
+            if величини:
+                з_величинами += 1
+            for в in величини:
+                статуси[в["status"]] = статуси.get(в["status"], 0) + 1
+                рівні[в["evidence_level"]] = рівні.get(
+                    в["evidence_level"], 0) + 1
+                if в.get("obstruction"):
+                    перешкоди[в["obstruction"]] = перешкоди.get(
+                        в["obstruction"], 0) + 1
+                if в["status"] == КВ.ЗАБЛОКОВАНО:
+                    continue
+                if Е3_.числове(в.get("value")):
+                    числових += 1
+                    нулів += в["status"] == КВ.ПОРАХОВАНО_НУЛЬ
+                    перенесених += в["status"] == КВ.ПЕРЕНЕСЕНА_МОДЕЛЬ
+                elif в.get("value") is not None:
+                    фактів += 1
+            for с in (н.get("conditional_scenarios") or ()):
+                сценаріїв += 1
+                if с.get("preplanning_gross_uah_per_ha"):
+                    оцінених += 1
+            суворих += len(н.get("strict_historical_attributions") or ())
+            діагностичних += sum(
+                1 for е in (н.get("effect_estimates") or ())
+                if е.get("result_status") == КВ.ЛИШЕ_ДІАГНОСТИКА)
+        усього = sum(статуси.values())
+        по_напряму[ключ] = {
+            "direction_key": ключ,
+            "field_seasons": len(свої),
+            "field_seasons_with_quantities": з_величинами,
+            "quantities_examined": усього,
+            "numeric_values_computed": числових,
+            "legitimate_zeros": нулів,
+            "recorded_text_or_date_facts": фактів,
+            "transferred_model_values": перенесених,
+            "quantities_blocked": статуси.get(КВ.ЗАБЛОКОВАНО, 0),
+            "numeric_over_examined": "%d/%d" % (числових, усього),
+            "by_status": dict(sorted(статуси.items())),
+            "by_evidence_level": dict(sorted(рівні.items())),
+            "obstructions": dict(sorted(перешкоди.items())),
+            "conditional_scenarios": сценаріїв,
+            "conditional_scenarios_valued": оцінених,
+            "strict_attributions": суворих,
+            "diagnostic_effects": діагностичних,
+        }
+    гроші = {}
+    for с in сезони:
+        г = с.get("historical_valuation") or {}
+        гроші[str(г.get("state"))] = гроші.get(str(г.get("state")), 0) + 1
+    усі_перешкоди = {}
+    for в in по_напряму.values():
+        for к, ч in в["obstructions"].items():
+            усі_перешкоди[к] = усі_перешкоди.get(к, 0) + ч
+    return {
+        "schema": "fieldfactor.screen03-coverage-matrix/v1.0",
+        "fields": len(поля),
+        "field_seasons": len(сезони),
+        "directions": len(КЛЮЧІ),
+        "field_season_direction_entries": len(сезони) * len(КЛЮЧІ),
+        "populated_entries_are_not_quantified_causal_effects": True,
+        "by_direction": по_напряму,
+        "quantities_examined": sum(в["quantities_examined"]
+                                   for в in по_напряму.values()),
+        "numeric_values_computed": sum(в["numeric_values_computed"]
+                                       for в in по_напряму.values()),
+        "legitimate_zeros": sum(в["legitimate_zeros"]
+                                for в in по_напряму.values()),
+        "recorded_text_or_date_facts": sum(в["recorded_text_or_date_facts"]
+                                           for в in по_напряму.values()),
+        "transferred_model_values": sum(в["transferred_model_values"]
+                                        for в in по_напряму.values()),
+        "quantities_blocked": sum(в["quantities_blocked"]
+                                  for в in по_напряму.values()),
+        "recorded_facts_are_not_counted_as_numeric_coverage": True,
+        "obstructions": dict(sorted(усі_перешкоди.items())),
+        "conditional_scenarios": sum(в["conditional_scenarios"]
+                                     for в in по_напряму.values()),
+        "conditional_scenarios_valued": sum(в["conditional_scenarios_valued"]
+                                            for в in по_напряму.values()),
+        "strict_attributions": sum(в["strict_attributions"]
+                                   for в in по_напряму.values()),
+        "diagnostic_effects": sum(в["diagnostic_effects"]
+                                  for в in по_напряму.values()),
+        "historical_valuation_states": dict(sorted(гроші.items())),
     }
 
 
@@ -540,7 +657,14 @@ def контракт():
                    "per snapshot and held in memory; a repeated request for "
                    "the same field is served from that cache",
         "frontend_must_not_recompute_methodology": True,
-        "money_present": False,
+        "money_present": True,
+        "money_is_gross_shortfall_value_not_net_profit": True,
+        "season_payload_adds": [
+            "historical_valuation", "quantitative_coverage"],
+        "direction_payload_adds": ["quantities", "conditional_scenarios"],
+        "field_payload_adds": [
+            "farm", "quantitative_coverage", "historical_valuation_summary",
+            "price_authority", "quantities_contract", "valuation_contract"],
     }
 
 
@@ -578,6 +702,7 @@ def main(argv=None):
         тека = pathlib.Path(args.tracked_output_dir)
         _записати(тека / ІМʼЯ_ЗВЕДЕННЯ, зв)
         _записати(тека / ІМʼЯ_КОНТРАКТУ, контракт())
+        _записати(тека / ІМʼЯ_МАТРИЦІ, зв["coverage_matrix"])
         # Приклад — із замаскованим полем: це tracked-артефакт.
         приклад = next((п for п in поля
                         if п["signed_yield_states"].get(
@@ -615,6 +740,18 @@ def main(argv=None):
              зв["field_season_direction_evaluations"]))
     print("  знак відхилення:", зв["signed_yield_states"])
     print("  шари води:", зв["water_layers"])
+    м = зв["coverage_matrix"]
+    print("  величини: числа %d · з них нулів %d · перенесених %d · "
+          "записані факти %d · заблоковано %d · розглянуто %d"
+          % (м["numeric_values_computed"], м["legitimate_zeros"],
+             м["transferred_model_values"], м["recorded_text_or_date_facts"],
+             м["quantities_blocked"], м["quantities_examined"]))
+    print("  сценарії: %d · оцінені в грн: %d · сувора бронь: %d · "
+          "діагностичні ефекти: %d"
+          % (м["conditional_scenarios"], м["conditional_scenarios_valued"],
+             м["strict_attributions"], м["diagnostic_effects"]))
+    print("  історична оцінка:", м["historical_valuation_states"])
+    print("  перешкоди:", м["obstructions"])
     ніколи = зв["directions_never_evaluated_anywhere"]
     if ніколи:
         print("  напрями без жодної оцінки (з названою причиною):", ніколи)
@@ -624,12 +761,14 @@ def main(argv=None):
               % (ключ, в["fields_evaluated_on_at_least_one_season"],
                  зв["deep_profile_fields"], в["field_season_evaluations"],
                  в["assessment_directions"]))
-        print("             число: пораховано %d · законний нуль %d · "
-              "без числа %d (рядків ефекту %d)"
-              % (в["field_seasons_with_a_computed_numeric_effect"],
-                 в["field_seasons_with_a_legitimate_computed_zero"],
-                 в["field_seasons_without_a_computed_number"],
-                 в["field_seasons_with_an_effect_row"]))
+        м_н = зв["coverage_matrix"]["by_direction"][ключ]
+        print("             числа %s (факти %d) · сценарії %d (у грн %d) · "
+              "діагностика %d · сувора бронь %d"
+              % (м_н["numeric_over_examined"],
+                 м_н["recorded_text_or_date_facts"],
+                 м_н["conditional_scenarios"],
+                 м_н["conditional_scenarios_valued"],
+                 м_н["diagnostic_effects"], м_н["strict_attributions"]))
     return 0
 
 
