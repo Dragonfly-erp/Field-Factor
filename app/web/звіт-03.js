@@ -641,7 +641,7 @@ window.Фактор03 = (() => {
     ['soil acidity state','Оцінено стан кислотності ґрунту.'],
     ['whether soil reaction limited or helped THIS season','Перевірка, чи обмежувала або підтримувала реакція ґрунту саме цей сезон.'],
     ['critical-phase water exposure of this field-season','Оцінено водний режим критичної фази для цього поля й сезону.'],
-    ['excess water penalty over the reference frontier peers','Оцінено надлишок води порівняно з референтними полями.'],
+    ['excess water penalty over the reference frontier peers','Додатковий негативний вплив водного стресу порівняно з референтними полями-аналогами.'],
     ['spatial support available for this field','Для поля доступні просторові дані.'],
     ['measured spread across soil zones','Виміряно відмінності показників між ґрунтовими зонами.'],
     ['material measured heterogeneity between soil zones','Виявлено суттєву виміряну неоднорідність між ґрунтовими зонами.'],
@@ -688,7 +688,7 @@ window.Фактор03 = (() => {
       .replaceAll('no critical-phase water deficit detected','Дефіциту води у критичну фазу не виявлено')
       .replaceAll('no modelled pressure for this field-season','Для цього поля й сезону модельований водний тиск не встановлено')
       .replaceAll('this field is rainfed: the deficit itself is not a controllable action, and no sourced response function exists for moisture retention on this soil and climate','Поле без зрошення: дефіцит сам по собі не є керованою дією, а підтвердженої функції відгуку на утримання вологи для цього ґрунту й клімату немає')
-      .replaceAll('excess water penalty over the reference frontier peers','Зафіксовано водний тиск відносно референтних полів')
+      .replaceAll('excess water penalty over the reference frontier peers','Додатковий негативний вплив водного стресу порівняно з референтними полями-аналогами')
       .replaceAll('moa code:','Код механізму дії:')
       .replaceAll('moa group:','Група механізму дії:')
       .replaceAll('years in a row:','Років поспіль:')

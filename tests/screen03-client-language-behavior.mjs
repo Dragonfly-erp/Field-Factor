@@ -35,6 +35,10 @@ assert.equal(helpers.clientString('COMPUTED_LEGITIMATE_ZERO'), '', 'machine stat
 assert.match(helpers.clientString('frequent inversion tillage across recorded history'), /обробіток/u);
 assert.match(helpers.clientString('the rotation rule was checked and holds: a documented compliant rotation is a useful favorable result'), /сівозміни/u);
 assert.match(helpers.clientString('differentiating without a measured zonal response may move cost without moving yield'), /витрати/u);
+const waterStress = helpers.clientString('excess water penalty over the reference frontier peers');
+assert.match(waterStress, /негативний вплив водного стресу/u);
+assert.match(waterStress, /полями-аналогами/u);
+assert.doesNotMatch(waterStress, /надлишок води|перезволоження/iu);
 assert.equal(
   helpers.clientString('source vocabulary not yet in the Ukrainian client map'),
   'Пояснення джерела: source vocabulary not yet in the Ukrainian client map',
