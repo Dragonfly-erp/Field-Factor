@@ -1262,16 +1262,30 @@ class МежіПродукту(unittest.TestCase):
         self.assertFalse(с["nine_effects_sum_to_the_physical_shortfall"])
         self.assertTrue(с["one_historical_loss_has_one_money_owner"])
 
-    def test_фронтенд_не_чіпався(self):
-        import subprocess
+    def test_фронтенд_і_бекенд_несуть_той_самий_контракт_напрямів(self):
+        """РЕГРЕСІЯ. Тут стояла процесна сторожа: вона порівнювала HEAD із
+        головою PR #47 і падала на будь-якому файлі `app/web/`. Поки PR #49
+        був у роботі, фронтенд торкати справді заборонялось. Після злиття
+        #50 і #51 та заборона почала валити законну роботу й маскувати
+        справжній провал у решті тестів цього файлу.
 
-        вивід = subprocess.run(
-            ["git", "diff", "--name-only",
-             "f9fbae2866dedb0998f2fcd3aa5976335ac10284", "HEAD"],
-            capture_output=True, text=True, cwd=str(КОРІНЬ)).stdout
-        for рядок in вивід.splitlines():
-            self.assertFalse(рядок.startswith("app/web/"),
-                             "фронтенд змінено: %s" % рядок)
+        Межа, яку та сторожа прикривала, лишається і перевіряється прямо:
+        бекенд **дзеркалить** контракт напрямів фронтенду, а не вигадує
+        свій — ті самі ключі, той самий порядок, ті самі назви.
+        """
+        import re
+
+        js = (КОРІНЬ / "app" / "web" / "звіт-03.js").read_text(encoding="utf-8")
+        self.assertIn("const decisionGroups = [", js,
+                      "фронтенд більше не оголошує контракт напрямів")
+        каталог = js.split("const decisionGroups = [", 1)[1]
+        блок = каталог.split("];", 1)[0]
+        пари = re.findall(r"\{key:'([a-z_]+)',label:'([^']+)'", блок)
+        self.assertEqual([к for к, _ in пари], list(КЛЮЧІ),
+                         "ключі напрямів фронтенду й бекенда розійшлися")
+        for к, назва in пари:
+            self.assertEqual(НАЗВИ[к], назва,
+                             "назва напряму %s розійшлася з фронтендом" % к)
 
     def test_живий_payload_несе_справжню_тожсамість(self):
         """РЕГРЕСІЯ. Прогін будував payload із маскою, і живий API віддавав
