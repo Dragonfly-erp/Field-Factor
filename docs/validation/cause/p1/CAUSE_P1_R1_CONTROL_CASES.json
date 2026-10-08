@@ -1,0 +1,696 @@
+{
+  "schema": "fieldfactor.cause-p1-r1-controls/v1.0",
+  "cases": {
+    "A_water_deficit_with_real_critical_phase_evidence": {
+      "question": "water deficit with REAL critical-phase evidence",
+      "case": {
+        "masked_field": "поле бази №88",
+        "crop": "Кукурудза на зерно",
+        "season": 2023,
+        "physical_shortfall_t_ha": 2.42,
+        "reference_t_ha": 8.55,
+        "actual_t_ha": 6.13,
+        "unexplained_state": "UNEXPLAINED_REMAINDER_PRESENT",
+        "mechanisms": [
+          {
+            "legacy_code": "П3",
+            "cause_id": "cause.water_stress",
+            "state_assessment": "STATE_PRESENT",
+            "effect_estimate_t_ha": 4.617,
+            "effect_state": "TRANSFERRED_EXTERNAL",
+            "effect_refusal_reason": null,
+            "attribution_eligible": true,
+            "not_eligible_reason": null,
+            "indicators": {
+              "critical_phase_start": "2023-08-04",
+              "critical_phase_end": "2023-09-29",
+              "critical_phase_days": 57,
+              "critical_phase_share_of_season": 0.3476,
+              "indicator.crop_water_supply_ratio": 0.568,
+              "whole_season_eta_etc": 0.698,
+              "critical_phase_demand_mm": 263.2,
+              "phase_evidence": "PHASE_FROM_RECORDED_SOWING_DATE",
+              "overlaps_same_season_empirical_reference": true
+            },
+            "thresholds": [
+              {
+                "threshold_key": "critical_phase_eta_etc_deficit",
+                "value": 0.8,
+                "authored_by": "IMPLEMENTER",
+                "approval_state": "DRAFT",
+                "authority_id": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "B_whole_season_drought_without_critical_phase_claim": {
+      "question": "whole-season deficit but the critical phase was wetter: П3 must NOT overclaim",
+      "case": {
+        "masked_field": "поле бази №63",
+        "crop": "Ріпак озимий",
+        "season": 2022,
+        "physical_shortfall_t_ha": 1.22,
+        "reference_t_ha": 4.49,
+        "actual_t_ha": 3.27,
+        "unexplained_state": "UNEXPLAINED_REMAINDER_NOT_QUANTIFIED",
+        "mechanisms": [
+          {
+            "legacy_code": "П3",
+            "cause_id": "cause.water_stress",
+            "state_assessment": "STATE_ABSENT",
+            "effect_estimate_t_ha": null,
+            "effect_state": "NOT_APPLICABLE",
+            "effect_refusal_reason": null,
+            "attribution_eligible": false,
+            "not_eligible_reason": "STATE_NOT_PRESENT",
+            "indicators": {
+              "indicator.crop_water_supply_ratio": 0.91,
+              "whole_season_eta_etc": 0.84,
+              "critical_phase_days": 59
+            },
+            "thresholds": [
+              {
+                "threshold_key": "critical_phase_eta_etc_deficit",
+                "value": 0.8,
+                "authored_by": "IMPLEMENTER",
+                "approval_state": "DRAFT",
+                "authority_id": null
+              }
+            ]
+          }
+        ]
+      },
+      "field_seasons_without_a_usable_phase_window": 2,
+      "those_rows_are_not_testable_not_absent": [
+        {
+          "masked_field": "поле бази №58",
+          "crop": "Ріпак озимий",
+          "season": 2022,
+          "state_assessment": "NOT_TESTABLE_REQUIRED_INPUT_MISSING",
+          "missing_inputs": [
+            "critical_phase_window"
+          ]
+        },
+        {
+          "masked_field": "поле бази №106",
+          "crop": "Соняшник",
+          "season": 2025,
+          "state_assessment": "NOT_TESTABLE_REQUIRED_INPUT_MISSING",
+          "missing_inputs": [
+            "critical_phase_window"
+          ]
+        }
+      ]
+    },
+    "C_acidity_from_a_later_protocol_stays_context": {
+      "question": "measured acidity from a later soil protocol: state and context visible, historical measurement not faked",
+      "case": {
+        "masked_field": "поле бази №110",
+        "crop": "Жито озиме",
+        "season": 2022,
+        "physical_shortfall_t_ha": 0.79,
+        "reference_t_ha": 4.14,
+        "actual_t_ha": 3.35,
+        "unexplained_state": "UNEXPLAINED_REMAINDER_PRESENT",
+        "mechanisms": [
+          {
+            "legacy_code": "Г1",
+            "cause_id": "cause.soil_acidity_constraint",
+            "state_assessment": "STATE_PRESENT",
+            "effect_estimate_t_ha": null,
+            "effect_state": "UNKNOWN_EFFECT",
+            "effect_refusal_reason": "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED",
+            "attribution_eligible": false,
+            "not_eligible_reason": "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED",
+            "indicators": {
+              "acidity_measure_used": "exchangeable_acidity_percent_of_cec",
+              "exchangeable_acidity_percent_of_cec": 44.9373,
+              "acid_side_threshold_percent_of_cec": 15,
+              "indicator.ph_kcl": 4.5237,
+              "measured_at": "2026-09-02",
+              "measured_before_target_season": false
+            },
+            "thresholds": [
+              {
+                "threshold_key": "ph_alkaline_side_starts",
+                "value": 7.3,
+                "authored_by": "PRODUCT_PARAMETER_AUTHORITY",
+                "approval_state": "PROVISIONAL",
+                "authority_id": "soil_response"
+              }
+            ]
+          }
+        ]
+      },
+      "temporal_state": "AGE_KNOWN_VALIDITY_UNASSESSED",
+      "note": "laboratory sample is not earlier than the target season: it serves as CONTEXT for this season, not as a measured historical state"
+    },
+    "D_low_nutrient_with_a_valid_threshold_authority": {
+      "question": "low nutrient indicator where the threshold authority is valid",
+      "case": {
+        "masked_field": "поле бази №110",
+        "crop": "Жито озиме",
+        "season": 2022,
+        "physical_shortfall_t_ha": 0.79,
+        "reference_t_ha": 4.14,
+        "actual_t_ha": 3.35,
+        "unexplained_state": "UNEXPLAINED_REMAINDER_PRESENT",
+        "mechanisms": [
+          {
+            "legacy_code": "Г3",
+            "cause_id": "cause.phosphorus_limitation",
+            "state_assessment": "STATE_PRESENT",
+            "effect_estimate_t_ha": null,
+            "effect_state": "UNKNOWN_EFFECT",
+            "effect_refusal_reason": "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED",
+            "attribution_eligible": false,
+            "not_eligible_reason": "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED",
+            "indicators": {
+              "indicator.soil_phosphorus": 17.1537,
+              "threshold_value": 25.0,
+              "threshold_basis": "однакова для всіх полів",
+              "threshold_resolved": true
+            },
+            "thresholds": [
+              {
+                "threshold_key": "p_critical_level",
+                "value": 25.0,
+                "authored_by": "PRODUCT_PARAMETER_AUTHORITY",
+                "approval_state": "PROVISIONAL",
+                "authority_id": "soil_response"
+              }
+            ]
+          }
+        ]
+      },
+      "previous_implementation_literal_mg_per_kg": 80,
+      "authority_value_mg_per_kg": "15 default · 25 for cereals"
+    },
+    "E_low_nutrient_without_a_threshold_authority": {
+      "question": "low nutrient indicator where the threshold authority is absent: the state must remain UNKNOWN",
+      "case": null,
+      "present_on_this_cohort": false,
+      "why_absent_here": "every one of the 22 cohort fields carries cation exchange capacity in its protocol, so the potassium and magnesium thresholds always resolve. The behaviour is guarded synthetically instead: with CEC = None both mechanisms return STATE_UNKNOWN with an empty threshold list, which is not «the level is sufficient»",
+      "synthetic_guard": "перевірки/test_причини_p1.py · R1АвторитетПорогів::test_15_поріг_без_авторитету_стану_не_ставить"
+    },
+    "F_consecutive_same_crop": {
+      "question": "Т3 consecutive-crop case",
+      "case": {
+        "masked_field": "поле бази №88",
+        "crop": "Кукурудза на зерно",
+        "season": 2023,
+        "physical_shortfall_t_ha": 2.42,
+        "reference_t_ha": 8.55,
+        "actual_t_ha": 6.13,
+        "unexplained_state": "UNEXPLAINED_REMAINDER_PRESENT",
+        "mechanisms": [
+          {
+            "legacy_code": "Т3",
+            "cause_id": "cause.rotation_biological_pressure",
+            "state_assessment": "STATE_PRESENT",
+            "effect_estimate_t_ha": null,
+            "effect_state": "UNKNOWN_EFFECT",
+            "effect_refusal_reason": "LOCKED_CROSSWALK_HAS_NO_CANONICAL_EXPOSURE",
+            "attribution_eligible": false,
+            "not_eligible_reason": "LOCKED_CROSSWALK_HAS_NO_CANONICAL_EXPOSURE",
+            "indicators": {
+              "indicator.consecutive_crop_years": 2,
+              "measures": "LENGTH_OF_UNBROKEN_SAME_CROP_RUN"
+            },
+            "thresholds": [
+              {
+                "threshold_key": "consecutive_same_crop_seasons",
+                "value": 2,
+                "authored_by": "IMPLEMENTER",
+                "approval_state": "DRAFT",
+                "authority_id": null
+              }
+            ]
+          },
+          {
+            "legacy_code": "Т4",
+            "cause_id": "cause.rotation_biological_pressure",
+            "state_assessment": "STATE_PRESENT",
+            "effect_estimate_t_ha": null,
+            "effect_state": "UNKNOWN_EFFECT",
+            "effect_refusal_reason": "LOCKED_CROSSWALK_HAS_NO_CANONICAL_EXPOSURE",
+            "attribution_eligible": false,
+            "not_eligible_reason": "LOCKED_CROSSWALK_HAS_NO_CANONICAL_EXPOSURE",
+            "indicators": {
+              "indicator.crop_return_interval": 1,
+              "measures": "DISTANCE_TO_PREVIOUS_APPEARANCE"
+            },
+            "thresholds": [
+              {
+                "threshold_key": "crop_return_interval_seasons",
+                "value": 3,
+                "authored_by": "IMPLEMENTER",
+                "approval_state": "DRAFT",
+                "authority_id": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "G_short_return_interval_distinct_from_Т3": {
+      "question": "Т4 short-return case distinct from Т3",
+      "case": {
+        "masked_field": "поле бази №88",
+        "crop": "Кукурудза на зерно",
+        "season": 2022,
+        "physical_shortfall_t_ha": 0.0,
+        "reference_t_ha": 6.52,
+        "actual_t_ha": 6.94,
+        "unexplained_state": "NO_PHYSICAL_SHORTFALL",
+        "mechanisms": [
+          {
+            "legacy_code": "Т3",
+            "cause_id": "cause.rotation_biological_pressure",
+            "state_assessment": "STATE_ABSENT",
+            "effect_estimate_t_ha": null,
+            "effect_state": "NOT_APPLICABLE",
+            "effect_refusal_reason": null,
+            "attribution_eligible": false,
+            "not_eligible_reason": "STATE_NOT_PRESENT",
+            "indicators": {
+              "indicator.consecutive_crop_years": 1,
+              "measures": "LENGTH_OF_UNBROKEN_SAME_CROP_RUN"
+            },
+            "thresholds": [
+              {
+                "threshold_key": "consecutive_same_crop_seasons",
+                "value": 2,
+                "authored_by": "IMPLEMENTER",
+                "approval_state": "DRAFT",
+                "authority_id": null
+              }
+            ]
+          },
+          {
+            "legacy_code": "Т4",
+            "cause_id": "cause.rotation_biological_pressure",
+            "state_assessment": "STATE_PRESENT",
+            "effect_estimate_t_ha": null,
+            "effect_state": "UNKNOWN_EFFECT",
+            "effect_refusal_reason": "LOCKED_CROSSWALK_HAS_NO_CANONICAL_EXPOSURE",
+            "attribution_eligible": false,
+            "not_eligible_reason": "LOCKED_CROSSWALK_HAS_NO_CANONICAL_EXPOSURE",
+            "indicators": {
+              "indicator.crop_return_interval": 1,
+              "measures": "DISTANCE_TO_PREVIOUS_APPEARANCE"
+            },
+            "thresholds": [
+              {
+                "threshold_key": "crop_return_interval_seasons",
+                "value": 3,
+                "authored_by": "IMPLEMENTER",
+                "approval_state": "DRAFT",
+                "authority_id": null
+              }
+            ]
+          }
+        ]
+      },
+      "cohort_rows_with_Т4_present_and_Т3_absent": 38
+    },
+    "H_single_ploughing_is_not_frequent_inversion": {
+      "question": "a single ploughing event must NOT become frequent inversion tillage",
+      "case": {
+        "masked_field": "поле бази №88",
+        "crop": "Кукурудза на зерно",
+        "season": 2021,
+        "physical_shortfall_t_ha": 3.98,
+        "reference_t_ha": 13.34,
+        "actual_t_ha": 9.36,
+        "unexplained_state": "UNEXPLAINED_REMAINDER_NOT_QUANTIFIED",
+        "mechanisms": [
+          {
+            "legacy_code": "Т7",
+            "cause_id": "cause.inversion_tillage_structure_degradation",
+            "state_assessment": "STATE_UNKNOWN",
+            "effect_estimate_t_ha": null,
+            "effect_state": "UNKNOWN_EFFECT",
+            "effect_refusal_reason": null,
+            "attribution_eligible": false,
+            "not_eligible_reason": "STATE_UNKNOWN",
+            "indicators": {
+              "indicator.ploughing_share": 1.0,
+              "seasons_with_tillage_record": 1,
+              "seasons_with_inversion_tillage": 1,
+              "target_season_has_inversion_tillage": true,
+              "measures": "FREQUENCY_ACROSS_RECORDED_HISTORY"
+            },
+            "thresholds": [
+              {
+                "threshold_key": "inversion_tillage_min_seasons",
+                "value": 3,
+                "authored_by": "IMPLEMENTER",
+                "approval_state": "DRAFT",
+                "authority_id": null
+              },
+              {
+                "threshold_key": "inversion_tillage_share",
+                "value": 0.5,
+                "authored_by": "IMPLEMENTER",
+                "approval_state": "DRAFT",
+                "authority_id": null
+              }
+            ]
+          }
+        ]
+      },
+      "note": "frequency needs a denominator: 1 recorded tillage seasons is below the declared minimum of 3, so FREQUENT inversion tillage is NOT MEASURED — which is not the same as absent"
+    },
+    "I_multi_year_tillage_history_frequency_evaluable": {
+      "question": "multi-year tillage history where frequency can actually be evaluated",
+      "case": {
+        "masked_field": "поле бази №58",
+        "crop": "Горох",
+        "season": 2026,
+        "physical_shortfall_t_ha": 0.34,
+        "reference_t_ha": 5.16,
+        "actual_t_ha": 4.82,
+        "unexplained_state": "UNEXPLAINED_REMAINDER_NOT_QUANTIFIED",
+        "mechanisms": [
+          {
+            "legacy_code": "Т7",
+            "cause_id": "cause.inversion_tillage_structure_degradation",
+            "state_assessment": "STATE_PRESENT",
+            "effect_estimate_t_ha": null,
+            "effect_state": "UNKNOWN_EFFECT",
+            "effect_refusal_reason": "LOCKED_CROSSWALK_HAS_NO_CANONICAL_EXPOSURE",
+            "attribution_eligible": false,
+            "not_eligible_reason": "LOCKED_CROSSWALK_HAS_NO_CANONICAL_EXPOSURE",
+            "indicators": {
+              "indicator.ploughing_share": 0.5,
+              "seasons_with_tillage_record": 6,
+              "seasons_with_inversion_tillage": 3,
+              "inversion_tillage_seasons": [
+                2022,
+                2024,
+                2026
+              ],
+              "measures": "FREQUENCY_ACROSS_RECORDED_HISTORY"
+            },
+            "thresholds": [
+              {
+                "threshold_key": "inversion_tillage_min_seasons",
+                "value": 3,
+                "authored_by": "IMPLEMENTER",
+                "approval_state": "DRAFT",
+                "authority_id": null
+              },
+              {
+                "threshold_key": "inversion_tillage_share",
+                "value": 0.5,
+                "authored_by": "IMPLEMENTER",
+                "approval_state": "DRAFT",
+                "authority_id": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "J_transferred_effect_with_real_source_provenance": {
+      "question": "external effect with real source provenance",
+      "case": {
+        "masked_field": "поле бази №58",
+        "crop": "Горох",
+        "season": 2026,
+        "physical_shortfall_t_ha": 0.34,
+        "reference_t_ha": 5.16,
+        "actual_t_ha": 4.82,
+        "unexplained_state": "UNEXPLAINED_REMAINDER_NOT_QUANTIFIED",
+        "mechanisms": [
+          {
+            "legacy_code": "П3",
+            "cause_id": "cause.water_stress",
+            "state_assessment": "STATE_PRESENT",
+            "effect_estimate_t_ha": 1.8336,
+            "effect_state": "TRANSFERRED_EXTERNAL",
+            "effect_refusal_reason": null,
+            "attribution_eligible": false,
+            "not_eligible_reason": "TRANSFERABILITY_LIMITED_TRANSFER_NOT_MONEY_ELIGIBLE",
+            "indicators": {},
+            "thresholds": [
+              {
+                "threshold_key": "critical_phase_eta_etc_deficit",
+                "value": 0.8,
+                "authored_by": "IMPLEMENTER",
+                "approval_state": "DRAFT",
+                "authority_id": null
+              }
+            ]
+          }
+        ]
+      },
+      "provenance": {
+        "effect_source": {
+          "source_id": "FAO_33_DOORENBOS_KASSAM_1979",
+          "source_kind": "PUBLISHED_METHOD",
+          "citation": "FAO 33 · Doorenbos J., Kassam A.H. (1979) Yield response to water. FAO Irrigation and Drainage Paper 33. Рівняння: 1 − Ya/Yx = Ky × (1 − ETa/ETx)",
+          "equation": "1 - Ya/Yx = Ky * (1 - ETa/ETx)",
+          "water_balance_citation": "FAO 56 · Allen R.G., Pereira L.S., Raes D., Smith M. (1998) Crop evapotranspiration — guidelines for computing crop water requirements. FAO Irrigation and Drainage Paper 56",
+          "pedotransfer_citation": "Saxton K.E., Rawls W.J. (2006) Soil water characteristic estimates by texture and organic matter for hydrologic solutions. Soil Sci. Soc. Am. J. 70:1569–1578",
+          "runtime_implementation": "app/core/водний_баланс.втрата_фао33",
+          "second_water_engine_in_product": false,
+          "authority_id": "water_effect_fao33_ky",
+          "owner_path": "app/core/фактор_поля/params/стеля_врожаю.json",
+          "json_pointers": [
+            "/культури/*/ky"
+          ],
+          "approval_state": "MIXED",
+          "method_id": "water_effect_fao33",
+          "authority_note": "область різнорідна: FAO-33 табл. 1 дає Ky кукурудзі, пшениці, соняшнику, сої й гороху; жито взяте за аналогією з озимої пшениці; РІПАК і ГРЕЧКА несуть у джерелі «ДЖЕРЕЛА НЕМАЄ … число розробника» (обидва ky=1,0). Ріпак — чинна культура господарства, тому це не теоретична дірка. D01 тримає cause.water_stress як TRANSFERRED_EXTERNAL_CANDIDATE, не затверджені гроші",
+          "balance_authority": {
+            "authority_id": "water_balance_fao56",
+            "owner_path": "app/core/фактор_поля/params/стеля_врожаю.json",
+            "json_pointers": [
+              "/педотрансфер",
+              "/культури/*/kc",
+              "/культури/*/фази",
+              "/культури/*/zr",
+              "/культури/*/p"
+            ],
+            "approval_state": "MIXED",
+            "method_id": "water_balance_fao56",
+            "authority_note": "область різнорідна: kc/фази/zr мають джерела FAO-56 на шести культурах, жито взяте за аналогією з озимої пшениці, гречка несе явні числа розробника; педотрансфер має власне застереження про розбіжність коефіцієнтів у переказах. Споживач — app/core/водний_баланс.py"
+          }
+        },
+        "ky": {
+          "crop": "Горох",
+          "ky": 1.15,
+          "ky_source": "FAO 33, табл. 1 · Peas",
+          "provenance_class": "FAO_33_TABLE_1_DIRECT_ROW",
+          "crop_declared_in_params": true
+        },
+        "max_loss_cap": 0.85,
+        "effect_is_computed_from_local_critical_phase_ratio": true,
+        "effect_is_a_literature_constant": false,
+        "critical_phase": {
+          "critical_phase_start": "2026-05-26",
+          "critical_phase_end": "2026-07-08",
+          "critical_phase_days": 44,
+          "critical_phase_eta_etc": 0.691,
+          "critical_phase_precipitation_mm": 122.3,
+          "critical_phase_demand_mm": 224.5,
+          "phase_evidence": "PHASE_FROM_RECORDED_SOWING_DATE",
+          "critical_phase_source": {
+            "kc_curve": [
+              0.4,
+              1.15,
+              0.3
+            ],
+            "phases": [
+              20,
+              30,
+              35,
+              15
+            ],
+            "kc_citation": "FAO 56, табл. 12 · Peas Dry/Seed",
+            "phases_citation": "FAO 56, табл. 11",
+            "authority_id": "water_balance_fao56",
+            "params_version": "2026-09-27",
+            "runtime": "app/core/водний_баланс.критичне_вікно_фаз"
+          }
+        },
+        "numeric_effect": 0.35535000000000005,
+        "critical_phase_eta_etc": 0.691,
+        "range_declared": false,
+        "range_absent_reason": "FAO_33_PUBLISHES_A_POINT_KY_NOT_A_BAND",
+        "refusal_reason": null,
+        "cause_id": "cause.water_stress",
+        "library_version": "external-effect-provenance/p1/2.0.0",
+        "approval_state": "NOT_REVIEWED",
+        "owner_approved": false,
+        "is_local_measurement": false,
+        "placeholder_source_labels_present": false
+      },
+      "counter_case_crop_without_a_ky_source": {
+        "masked_field": "поле бази №74",
+        "crop": "Ріпак озимий",
+        "season": 2023,
+        "state_assessment": "STATE_PRESENT",
+        "effect_estimate_t_ha": null,
+        "refusal_reason": "KY_SOURCE_ABSENT_FOR_CROP",
+        "ky_source": "ДЖЕРЕЛА НЕМАЄ. Ні FAO 33, ні знайдені огляди ріпаку не містять. 1,0 — нейтральне припущення розробника 27.09.2026: втрата прямо пропорційна дефіциту випаровування. Чекає на калібрування."
+      }
+    },
+    "K_most_or_all_of_the_gap_remains_unexplained": {
+      "question": "field-season where most or all of the Yield Gap remains unexplained — this is VALID",
+      "case": {
+        "masked_field": "поле бази №125",
+        "crop": "Кукурудза на зерно",
+        "season": 2022,
+        "physical_shortfall_t_ha": 7.19,
+        "reference_t_ha": 10.35,
+        "actual_t_ha": 3.16,
+        "unexplained_state": "UNEXPLAINED_REMAINDER_NOT_QUANTIFIED",
+        "mechanisms": [
+          {
+            "legacy_code": "П3",
+            "cause_id": "cause.water_stress",
+            "state_assessment": "STATE_ABSENT",
+            "effect_estimate_t_ha": null,
+            "effect_state": "NOT_APPLICABLE",
+            "effect_refusal_reason": null,
+            "attribution_eligible": false,
+            "not_eligible_reason": "STATE_NOT_PRESENT",
+            "indicators": {},
+            "thresholds": [
+              {
+                "threshold_key": "critical_phase_eta_etc_deficit",
+                "value": 0.8,
+                "authored_by": "IMPLEMENTER",
+                "approval_state": "DRAFT",
+                "authority_id": null
+              }
+            ]
+          },
+          {
+            "legacy_code": "П5",
+            "cause_id": "cause.water_stress",
+            "state_assessment": "STATE_ABSENT",
+            "effect_estimate_t_ha": null,
+            "effect_state": "NOT_APPLICABLE",
+            "effect_refusal_reason": null,
+            "attribution_eligible": false,
+            "not_eligible_reason": "STATE_NOT_PRESENT",
+            "indicators": {},
+            "thresholds": [
+              {
+                "threshold_key": "critical_phase_half_rule",
+                "value": 0.5,
+                "authored_by": "IMPLEMENTER",
+                "approval_state": "DRAFT",
+                "authority_id": null
+              }
+            ]
+          },
+          {
+            "legacy_code": "Г1",
+            "cause_id": "cause.soil_acidity_constraint",
+            "state_assessment": "STATE_PRESENT",
+            "effect_estimate_t_ha": null,
+            "effect_state": "UNKNOWN_EFFECT",
+            "effect_refusal_reason": "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED",
+            "attribution_eligible": false,
+            "not_eligible_reason": "AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED",
+            "indicators": {},
+            "thresholds": [
+              {
+                "threshold_key": "ph_alkaline_side_starts",
+                "value": 7.3,
+                "authored_by": "PRODUCT_PARAMETER_AUTHORITY",
+                "approval_state": "PROVISIONAL",
+                "authority_id": "soil_response"
+              }
+            ]
+          },
+          {
+            "legacy_code": "Г3",
+            "cause_id": "cause.phosphorus_limitation",
+            "state_assessment": "STATE_ABSENT",
+            "effect_estimate_t_ha": null,
+            "effect_state": "NOT_APPLICABLE",
+            "effect_refusal_reason": null,
+            "attribution_eligible": false,
+            "not_eligible_reason": "STATE_NOT_PRESENT",
+            "indicators": {},
+            "thresholds": [
+              {
+                "threshold_key": "p_critical_level",
+                "value": 15.0,
+                "authored_by": "PRODUCT_PARAMETER_AUTHORITY",
+                "approval_state": "PROVISIONAL",
+                "authority_id": "soil_response"
+              }
+            ]
+          },
+          {
+            "legacy_code": "Т7",
+            "cause_id": "cause.inversion_tillage_structure_degradation",
+            "state_assessment": "STATE_UNKNOWN",
+            "effect_estimate_t_ha": null,
+            "effect_state": "UNKNOWN_EFFECT",
+            "effect_refusal_reason": null,
+            "attribution_eligible": false,
+            "not_eligible_reason": "STATE_UNKNOWN",
+            "indicators": {},
+            "thresholds": [
+              {
+                "threshold_key": "inversion_tillage_min_seasons",
+                "value": 3,
+                "authored_by": "IMPLEMENTER",
+                "approval_state": "DRAFT",
+                "authority_id": null
+              },
+              {
+                "threshold_key": "inversion_tillage_share",
+                "value": 0.5,
+                "authored_by": "IMPLEMENTER",
+                "approval_state": "DRAFT",
+                "authority_id": null
+              }
+            ]
+          }
+        ]
+      },
+      "quantified_here": false,
+      "unattributed_is_valid": true
+    }
+  },
+  "half_rule_sensitivity": {
+    "chosen_fraction": 0.5,
+    "chosen_basis": "structural fraction: more than half of the yield-deciding phase, not a fitted number",
+    "П5_dry_spell_share_at_other_cutoffs": {
+      "0.25": 100,
+      "0.3": 69,
+      "0.4": 45,
+      "0.5": 36,
+      "0.6": 21,
+      "0.75": 1
+    },
+    "П4_rain_cover_at_other_cutoffs": {
+      "0.3": 17,
+      "0.4": 34,
+      "0.5": 46,
+      "0.6": 74,
+      "0.75": 84,
+      "1.0": 117
+    },
+    "rows_measured": {
+      "П5": 118,
+      "П4": 118
+    },
+    "previous_absolute_day_rule": {
+      "rule": "longest dry spell >= 10 days",
+      "why_wrong": "the critical phase runs 43–66 days on these crops, so ten days mean different things in each; on this cohort it fired on 114 of 118 rows and discriminated nothing"
+    }
+  },
+  "contains_field_codes": false
+}
