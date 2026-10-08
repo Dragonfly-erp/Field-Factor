@@ -1,0 +1,34 @@
+'use strict';
+
+/* The report has no isolated DOM harness. This focused guard protects the
+   frontend/API boundary: calculations stay in the reviewed Screen 03 API. */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+
+const screen = fs.readFileSync('app/web/звіт-03.js', 'utf8');
+
+for (const required of [
+  'fetch(`/api/екран-03-поле?',
+  'screen03Cache',
+  'state.screen03.requestId!==requestId || state.field!==fieldId',
+  'signed_deviation_t_ha',
+  'shortfall_t_ha',
+  'outperformance_t_ha',
+  'reference_status',
+  'reference_confidence',
+  'effect_estimates',
+  'strict_historical_attributions',
+  'possible_actions',
+  'Не розраховано — відсутня підтримана модель відгуку дії / ціна / застосовність.',
+  'FIELD_NOT_IN_COHORT',
+  'const responseSupported=false',
+]) {
+  assert.ok(screen.includes(required), `missing Screen 03 API integration guard: ${required}`);
+}
+
+assert.ok(!/ZH_\d+_\d+/.test(screen), 'frontend must not hard-code a farm field identity');
+assert.ok(!screen.includes('price_uah_t *'), 'frontend must not invent action economics from field history');
+assert.ok(screen.includes('діагностичний внесок і строга історична атрибуція не змішуються'),
+  'water and other diagnostic quantities must remain distinct from strict attribution');
+
+console.log('PASS Screen 03 frontend consumes the canonical API without local money calculations');

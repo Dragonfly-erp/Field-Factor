@@ -76,8 +76,8 @@ assert.deepEqual(
   'Screen 03 must keep exactly four approved peer tabs in order',
 );
 assert.ok(screen.includes("state.tab==='nature'?combined") &&
-  screen.includes("state.tab==='practice'?combined") &&
-  screen.includes("state.tab==='factors'?факториДетально") &&
+  screen.includes("state.tab==='practice'?`${signedYieldMarkup()}${combined") &&
+  screen.includes("state.tab==='factors'?`${signedYieldMarkup()}") &&
   screen.includes(': groupedMoney(f,p)'),
   'each approved tab must retain a distinct working body');
 assert.ok(screen.includes("else if(b.dataset.f03ListToggle){state.fieldListCollapsed=!state.fieldListCollapsed;repaint();}"),
