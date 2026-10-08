@@ -598,15 +598,29 @@ window.Фактор03 = (() => {
     per_season_application_limit:'Сезонна межа застосувань', efficacy_percent:'Ефективність захисту', rate_is_a_measured_applied_dose:'Норма внесення є виміряною дозою',
     zone_conflicts:'Конфлікти зон', field_area_ha:'Площа поля', hectares_per_measured_zone:'Гектарів на виміряну зону', indicators_with_material_spread:'Показники з матеріальним розмахом',
     variable_rate_delta_y:'ΔY змінної норми', zonal_correction_scenario_requires:'Що потрібно для зонального сценарію', ph_kcl:'pH KCl', p_bray:'P за Bray', potassium:'Калій', magnesium:'Магній', sulfur:'Сірка', exchangeable_acidity_percent:'Обмінна кислотність',
+    EMPIRICAL_LOCAL_PEER_FRONTIER:'Порівняння з подібними полями господарства',
+    PROVISIONAL:'Попередня модельована оцінка', NOT_COMPUTED_VALUE_ABSENT:'Не розраховано: бракує даних для обчислення',
+    RETROSPECTIVE_HYPOTHESIS_REQUIRES_TEMPORAL_ASSUMPTION:'Для історичного сезону немає виміру, зробленого до сезону',
+    AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED:'Числову оцінку не підтверджено для цього висновку',
+    EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN:'Сумісність лабораторного методу не встановлено',
+    COMPUTED_LEGITIMATE_ZERO:'Розраховано: нуль', COMPUTED_NONZERO:'Розраховано',
+    'Bray-1':'Bray-1 (метод лабораторії)',
   };
   const apiLabel = key => (screen03Labels[key] || String(key || '').replace(/_/g,' '))
     .replaceAll('organic matter','органічна речовина')
     .replaceAll('Organic matter','Органічна речовина')
     .replaceAll('CEC','ЄКО')
     .replaceAll('P Bray','P за Bray');
+  const technicalClientValue = text => /^(?:[A-Z][A-Z0-9_]{3,}|(?:app|cause|action|fieldfactor)\.|[A-Za-z]+(?:[-_/][A-Za-z0-9.]+){2,}|[A-Za-z]+\/\d)/.test(text)
+    || /(?:^|\s)(?:app\/|C:\\|cause id:|authority:|numeric state:|evidence level:|result status:|is strictly attributed:|is money eligible:|sums to the yield gap:)/i.test(text);
+  const clientString = text => {
+    const value=String(text||'').trim();
+    if(!value || technicalClientValue(value))return '';
+    return !/[А-ЯІЇЄҐа-яіїєґ]/.test(value) && /[A-Za-z]{4,}/.test(value) ? '' : value;
+  };
   const apiText = value => {
     if (value === null || value === undefined || value === '') return '';
-    if (typeof value === 'string') return (screen03Labels[value] || value)
+    if (typeof value === 'string') return clientString((screen03Labels[value] || value)
       .replaceAll('organic matter','органічна речовина')
       .replaceAll('Organic matter','Органічна речовина')
       .replaceAll('CEC','ЄКО')
@@ -624,7 +638,20 @@ window.Фактор03 = (() => {
       .replaceAll('the laboratory did not state the extraction method, so the measured level cannot be matched to the calibration scale of the response curve','Лабораторія не вказала метод витяжки, тому результат не можна зіставити зі шкалою моделі відгуку')
       .replaceAll('the existing liming model applies to this field and returns \'без вапнування\'','Чинна модель вапнування застосовна до поля й повертає стан «без вапнування»')
       .replaceAll('no scouting record of actual pressure and no efficacy function for these products on these crops','Немає скаутингу фактичного тиску й функції ефективності для цих препаратів і культур')
-      .replaceAll('no measured per-zone yield and no uniform-versus-variable management contrast on this field: the gain from differentiating cannot be estimated, and soil variation alone does not establish it','Немає виміряної врожайності за зонами та порівняння однакового й диференційованого управління: сама неоднорідність ґрунту не встановлює вигоду від диференціації');
+      .replaceAll('no measured per-zone yield and no uniform-versus-variable management contrast on this field: the gain from differentiating cannot be estimated, and soil variation alone does not establish it','Немає виміряної врожайності за зонами та порівняння однакового й диференційованого управління: сама неоднорідність ґрунту не встановлює вигоду від диференціації')
+      .replaceAll('a 2026 laboratory value is not treated as a directly measured state of an earlier season','Лабораторний вимір 2026 року описує поточний стан і не доводить стан у давнішому сезоні')
+      .replaceAll('a protocol dated before this season','Потрібен протокол, датований до цього сезону')
+      .replaceAll('a protocol dated before the season is what would turn these levels into historical evidence','Для історичного висновку потрібен протокол, датований до сезону')
+      .replaceAll('a corrective application is a decision for the next season; the curve describes the level, not the product or the rate','Коригування — рішення на наступний сезон; оцінка стосується рівня показника, а не продукту чи норми внесення')
+      .replaceAll('a corrective application is a future decision; the historical contribution is not quantified','Коригування стосується майбутнього сезону; історичний внесок не оцінено')
+      .replaceAll('a corrective application is possible next season; its response is evaluated separately from the historical gap and is not derived from it','Коригування можливе в наступному сезоні; його умовний відгук оцінюється окремо від історичного недобору')
+      .replaceAll('the response authority is PROVISIONAL and transferred','Модель відгуку перенесена й має попередній статус')
+      .replaceAll('transferred: the response levels come from trials at other latitudes and on other soils; the file declares this itself','Модель перенесено з інших умов, тому це приблизна оцінка, яку слід перевірити локально')
+      .replaceAll('correcting one element while another stays limiting may give no measurable response','Корекція одного елемента може не дати вимірного відгуку, якщо інший чинник лишається обмеженням')
+      .replaceAll('the authority publishes one response level per indicator, not a distribution','Джерело подає один орієнтир відгуку для показника, без діапазону невизначеності')
+      .replaceAll('assumes the laboratory value is on the same extraction scale the curve was calibrated on; the laboratory did not state the method','Метод витяжки не вказано, тому вимір не можна надійно зіставити зі шкалою моделі')
+      .replaceAll('the scenario is a marked hypothesis: its response is not method-compatible, so it is not valued','Сценарій є дослідницькою гіпотезою: метод несумісний, тому оцінку у грн не показано')
+      .replaceAll('gross value of the physical yield shortfall at the same-crop reference price','Валова вартість фізичного недоотримання за ціною цієї культури'));
     if (typeof value === 'number' || typeof value === 'boolean') return String(value);
     if (Array.isArray(value)) return value.map(apiText).filter(Boolean).join(' · ');
     const preferred=['what','why_it_matters','why','detail','reason','caveat','state','element','indicator','measured','threshold','threshold_authority','applied_this_season_kg_per_ha','outlook','conditions','consequence','what_is_missing','register_only_note','sample_date','protocol_date','soil_evidence_temporal_class','time_scope'];
@@ -632,7 +659,7 @@ window.Фактор03 = (() => {
     const ukrainianParts=parts.filter(part=>/[А-ЯІЇЄҐа-яіїєґ]/.test(part));
     if(ukrainianParts.length)return ukrainianParts.join(' · ');
     if(parts.length)return parts.join(' · ');
-    return Object.entries(value).filter(([,v])=>typeof v==='string'||typeof v==='number'||typeof v==='boolean').map(([k,v])=>`${apiLabel(k)}: ${apiText(v)}`).join(' · ');
+    return clientString(Object.entries(value).filter(([,v])=>typeof v==='string'||typeof v==='number'||typeof v==='boolean').map(([k,v])=>`${apiLabel(k)}: ${apiText(v)}`).filter(Boolean).join(' · '));
   };
   const ukrainianApiText = value => {
     const text=apiText(value);
@@ -647,6 +674,8 @@ window.Фактор03 = (() => {
     .replaceAll('a protection programme is documented for this season - the programme is recorded, but with no scouting record and no efficacy function nothing about its effect on THIS season is established','Програму захисту зафіксовано для сезону, але без скаутингу та моделі ефективності її вплив на цей сезон не встановлено')
     .replaceAll('how much yield the protection programme saved or lost · no scouting record and no efficacy model','Наскільки програма захисту зберегла або втратила врожай, не встановлено: немає запису скаутингу й моделі ефективності');
   const isApiNumber = value => value !== null && value !== undefined && Number.isFinite(Number(value));
+  const clientUnit = value => String(value||'')
+    .replaceAll('t/ha','т/га').replaceAll('c/ha','ц/га').replaceAll('kg/ha','кг/га');
   const apiNumber = (value, digits=2, unit='т/га') => isApiNumber(value) ? `${num(value,digits)} ${unit}` : 'Не встановлено';
   const signedApiNumber = (value, digits=2, unit='т/га') => {
     if(!isApiNumber(value))return 'Не встановлено';
@@ -677,7 +706,7 @@ window.Фактор03 = (() => {
   };
   const actionDisplayName = action => {
     const canonicalId=action?.action_id || action?.action;
-    return actionDisplayNames[canonicalId] || apiText(action?.display_name) || apiText(action?.why) || canonicalId || 'Інструмент не названий';
+    return actionDisplayNames[canonicalId] || apiText(action?.display_name) || apiText(action?.why) || 'Інструмент не названий';
   };
   const currentScreen03 = () => state.screen03.fieldId===state.field ? state.screen03 : {status:'idle'};
   const currentPayload = () => currentScreen03().payload || null;
@@ -739,7 +768,7 @@ window.Фактор03 = (() => {
     if(api.status==='loading'||api.status==='idle')return `<div class="е03-api-state loading">Завантажую поглиблену оцінку поля…</div>`;
     if(api.status==='unavailable')return `<div class="е03-api-state unavailable"><b>Поглиблена оцінка недоступна</b><p>${esc(api.reason)}</p><small>Базове досьє поля залишається доступним. Значення не підставлені.</small></div>`;
     if(api.status==='error')return `<div class="е03-api-state error"><b>Дані Screen 03 не завантажилися</b><p>${esc(api.reason)}</p><small>Попередні значення не показуються як актуальні.</small></div>`;
-    return compact ? '' : `<div class="е03-api-state ready">Поглиблена оцінка: API Screen 03 · ${esc(api.payload?.method_version || api.payload?.version || 'v1.0')}</div>`;
+    return compact ? '' : `<div class="е03-api-state ready">Поглиблена оцінка поля оновлена.</div>`;
   }
   function seasonPickerMarkup(payload, selected) {
     const seasons=payload?.seasons||[];
@@ -776,7 +805,7 @@ window.Фактор03 = (() => {
       isApiNumber(history.strict_attributed_t_ha)?`<span>${apiLabel('strict_attributed_t_ha')}: <b>${apiNumber(history.strict_attributed_t_ha)}</b></span>`:'',
       isApiNumber(history.strict_unattributed_t_ha)?`<span>${apiLabel('strict_unattributed_t_ha')}: <b>${apiNumber(history.strict_unattributed_t_ha)}</b></span>`:'',
     ].filter(Boolean).join('');
-    return `<section class="е03-result"><div class="е03-result-head"><div><h3>Результат сезону</h3><p>${esc(season.crop||'Культура не вказана')} · ${esc(season.season)} · ${esc(apiText(y.reference_basis)||'база референсу не вказана')}</p></div><span class="е03-status ${deviationClass}">${esc(deviationTitle)}</span></div>${seasonPickerMarkup(payload,season)}${seasonAlignmentMarkup()}<div class="е03-result-grid">${metrics}</div><div class="е03-result-meta"><span>Статус референсу: <b>${esc(apiText(y.reference_status)||'не вказано')}</b></span><span>Впевненість: <b>${esc(apiText(y.reference_confidence)||'не вказано')}</b></span><span>Метод: <b>${esc(apiText(y.reference_method_version)||'не вказано')}</b></span></div>${historical?`<div class="е03-physical-ledger"><b>Історична фізична атрибуція</b>${historical}<small>Це фізичний розподіл shortfall; це не майбутня вигода і не гроші.</small></div>`:''}${valuationMarkup(season)}${coverageMarkup(payload,season)}</section>`;
+    return `<section class="е03-result"><div class="е03-result-head"><div><h3>Результат сезону</h3><p>${esc(season.crop||'Культура не вказана')} · ${esc(season.season)} · ${esc(apiText(y.reference_basis)||'Основа референсу не вказана')}</p></div><span class="е03-status ${deviationClass}">${esc(deviationTitle)}</span></div>${seasonPickerMarkup(payload,season)}${seasonAlignmentMarkup()}<div class="е03-result-grid">${metrics}</div><div class="е03-result-meta"><span>Статус референсу: <b>${esc(apiText(y.reference_status)||'не вказано')}</b></span><span>Впевненість: <b>${esc(apiText(y.reference_confidence)||'не вказано')}</b></span></div>${historical?`<div class="е03-physical-ledger"><b>Історична фізична атрибуція</b>${historical}<small>Це фізичний розподіл недоотримання, а не майбутня вигода чи гроші.</small></div>`:''}${valuationMarkup(season)}${coverageMarkup(payload,season)}</section>`;
   }
   function evidenceMarkup(title, values, tone) {
     if(!Array.isArray(values)||!values.length)return '';
@@ -814,7 +843,8 @@ window.Фактор03 = (() => {
     });
     const facts=cards.slice(0,10).join('');
     const summaries=observations.map(item=>apiText(item.what)).filter(text=>/[А-ЯІЇЄҐа-яіїєґ]/.test(text));
-    return `<section class="е03-field-facts"><h4>Факти поля та виконані операції</h4>${summaries.length?`<p>${esc(summaries.join(' · '))}</p>`:''}${facts?`<div class="е03-fact-list">${facts}</div>`:'<p>У цьому напрямі API не передав окремих фактичних значень.</p>'}<details class="е03-provenance"><summary>Походження та межі факту</summary><p>${esc(observations.map(item=>apiText({origin_type:item.origin_type, source:item.source, scope:item.scope, time_scope:item.time_scope})).filter(Boolean).join(' · ')||'Походження не деталізовано.')}</p></details></section>`;
+    const provenance=observations.map(item=>apiText({origin_type:item.origin_type, scope:item.scope, time_scope:item.time_scope})).filter(Boolean).join(' · ');
+    return `<section class="е03-field-facts"><h4>Факти поля та виконані операції</h4>${summaries.length?`<p>${esc(summaries.join(' · '))}</p>`:''}${facts?`<div class="е03-fact-list">${facts}</div>`:'<p>У цьому напрямі API не передав окремих фактичних значень.</p>'}<details class="е03-provenance"><summary>Походження та межі факту</summary><p>${esc(provenance||'Походження не деталізовано у клієнтській формі.')}</p></details></section>`;
   }
   function scopeNoticeMarkup(direction) {
     const observations=direction?.observations||[];
@@ -837,11 +867,11 @@ window.Фактор03 = (() => {
   }
   function quantityCard(key, entry) {
     const value=entry?.value;
-    return `<article class="е03-quantity ${String(entry?.status||'').toLowerCase()}"><small>${esc(apiLabel(key))}</small><b>${esc(quantityValue(value))}${value!==null&&value!==undefined&&entry?.unit?` ${esc(entry.unit)}`:''}</b><em>${quantityMeta(entry||{})}</em>${entry?.why||entry?.obstruction?`<span>${esc(apiText(entry.why)||apiText(entry.obstruction))}</span>`:''}${entry?.method||entry?.source||entry?.uncertainty?`<details><summary>Метод і межі</summary><p>${esc([apiText(entry.method),apiText(entry.source),apiText(entry.uncertainty)].filter(Boolean).join(' · ')||'Не передано')}</p></details>`:''}</article>`;
+    return `<article class="е03-quantity ${String(entry?.status||'').toLowerCase()}"><small>${esc(apiLabel(key))}</small><b>${esc(quantityValue(value))}${value!==null&&value!==undefined&&entry?.unit?` ${esc(clientUnit(entry.unit))}`:''}</b><em>${quantityMeta(entry||{})}</em>${entry?.why||entry?.obstruction?`<span>${esc(apiText(entry.why)||apiText(entry.obstruction))}</span>`:''}${entry?.method||entry?.source||entry?.uncertainty?`<details><summary>Метод і межі</summary><p>${esc([apiText(entry.method),apiText(entry.source),apiText(entry.uncertainty)].filter(Boolean).join(' · ')||'Не передано')}</p></details>`:''}</article>`;
   }
   function simpleFactCard(key, value) {
     if(value===null||value===undefined||value==='')return '';
-    return `<article class="е03-quantity fact"><small>${esc(apiLabel(key))}</small><b>${esc(quantityValue(value))}</b><em>Передано API як факт / контекст</em></article>`;
+    return `<article class="е03-quantity fact"><small>${esc(apiLabel(key))}</small><b>${esc(quantityValue(value))}</b><em>Факт або контекст поля</em></article>`;
   }
   function indicatorMarkup(indicator, valueRecords={}) {
     const compatibility=indicator?.extraction_compatibility||{};
@@ -850,7 +880,7 @@ window.Фактор03 = (() => {
     const loss=lossRecord
       ? lossRecord.value===null||lossRecord.value===undefined
         ? `<span>Модельоване діагностичне недоотримання: <b>не розраховано</b> · ${esc(apiText(lossRecord.why)||apiText(lossRecord.obstruction)||'причину не передано')}</span>`
-        : `<span>Модельоване діагностичне недоотримання: <b>${esc(quantityValue(lossRecord.value))} ${esc(lossRecord.unit||'')}</b> · ${quantityMeta(lossRecord)}</span>`
+        : `<span>Модельоване діагностичне недоотримання: <b>${esc(quantityValue(lossRecord.value))} ${esc(clientUnit(lossRecord.unit))}</b> · ${quantityMeta(lossRecord)}</span>`
       : isApiNumber(indicator?.diagnostic_loss_c_ha) ? `<span>Модельоване діагностичне недоотримання: <b>${esc(quantityValue(indicator.diagnostic_loss_c_ha))} ц/га</b></span>` : '';
     return `<article class="е03-quantity ${compatible===false?'blocked_with_reason':'indicator'}"><small>${esc(apiText(indicator?.indicator_name)||apiText(indicator?.indicator)||'Показник')}</small><b>${esc(quantityValue(indicator?.measured))}${indicator?.measured!==null&&indicator?.measured!==undefined&&indicator?.measured_unit?` ${esc(indicator.measured_unit)}`:''}</b><em>Факт вимірювання · ${esc(apiText(indicator?.extraction)||'метод не передано')}</em><span>Критичний рівень: ${esc(quantityValue(indicator?.critical_level))}${indicator?.critical_level!==null&&indicator?.critical_level!==undefined&&indicator?.measured_unit?` ${esc(indicator.measured_unit)}`:''}</span><span>Відносна врожайність: ${esc(quantityValue(indicator?.relative_yield))} · перенесена діагностика</span>${loss}${compatible===false?`<span class="е03-quantity-warning">Метод несумісний: це дослідницька гіпотеза, не причина і не готова дія. ${esc(apiText(compatibility.why))}</span>`:''}<details><summary>Метод, джерело і межі</summary><p>${esc([apiText(indicator?.critical_level_origin),apiText(indicator?.curve),apiText(indicator?.authority_status),apiText(indicator?.transferability),...(indicator?.sources||[])].filter(Boolean).join(' · ')||'Не передано')}</p></details></article>`;
   }
@@ -892,12 +922,13 @@ window.Фактор03 = (() => {
   function scenarioMarkup(direction) {
     const scenarios=Array.isArray(direction?.conditional_scenarios)?direction.conditional_scenarios:[];
     if(!scenarios.length)return '';
-    return `<section class="е03-scenarios"><h4>Умовні сценарії наступного сезону</h4><p>Сценарії не сумуються й не є історичною втратою, гарантією врожаю чи готовою нормою внесення.</p>${scenarios.map(s=>{const gate=s.preplanning_price_gate||{};const hasMoney=isApiNumber(s.preplanning_gross_uah_per_ha);const hypotheses=[s.method_compatible===false,s.applicable===false,s.valuation_eligible===false].some(Boolean);const baseline=s.baseline||{};const alternative=s.alternative||{};const scenarioState=hypotheses?'Умовна дослідницька гіпотеза — ще не застосовна':'Умовний перенесений сценарій';return `<article class="${hypotheses?'hypothesis':''}"><div><b>${esc(actionDisplayName(s))}</b><span>${esc(scenarioState)}</span></div><strong>ΔY ${esc(quantityValue(s.conditional_delta_y))}${s.unit?` ${esc(s.unit)}`:''}</strong><div class="е03-scenario-context"><span><b>Вихідний стан:</b> ${esc([apiText(baseline.indicator),quantityValue(baseline.measured),baseline.unit,apiText(baseline.baseline_crop),baseline.baseline_season].filter(Boolean).join(' · ')||'не передано')}</span><span><b>Альтернатива:</b> ${esc([apiText(alternative.target),quantityValue(alternative.target_level),alternative.unit].filter(Boolean).join(' · ')||'не передано')}</span><span><b>Горизонт:</b> ${esc(apiText(s.horizon)||apiText(baseline.horizon)||'не передано')}</span></div><p>${esc(apiText(s.applicability)||'Застосовність не передано')}</p><small><b>Сумісність методу:</b> ${esc(s.method_compatible===true?'так':s.method_compatible===false?'ні — не встановлює застосовну дію':'не передано')} · <b>Застосовність:</b> ${esc(s.applicable===true?'так':s.applicable===false?'ні':'не передано')} · <b>Оцінка у грн:</b> ${esc(s.valuation_eligible===true?'допущено':s.valuation_eligible===false?'не допущено':'не передано')}</small><small><b>Джерело:</b> ${esc(apiText(s.evidence?.authority)||apiText(s.evidence?.authority_status)||'не передано')} · ${esc(apiText(s.uncertainty?.transferability)||'переносимість не передано')}</small><small><b>Ризик і невизначеність:</b> ${esc([apiText(s.risk),apiText(s.uncertainty?.why_no_range),apiText(s.hypothesis_assumption)].filter(Boolean).join(' · ')||'не передано')}</small>${hasMoney?`<strong class="е03-money-positive">Валова умовна можливість: ${esc(quantityValue(s.preplanning_gross_uah_per_ha))} грн/га</strong>`:`<small class="е03-money-blocked">Грошовий сценарій не розраховано: ${esc(apiText(gate.why)||apiText(s.why)||apiText(s.blocked_reason)||apiText(s.preplanning_state)||'не пройдено price/model gate')}</small>`}</article>`;}).join('')}</section>`;
+    return `<section class="е03-scenarios"><h4>Умовні сценарії наступного сезону</h4><p>Сценарії не сумуються й не є історичною втратою, гарантією врожаю чи готовою нормою внесення.</p>${scenarios.map(s=>{const gate=s.preplanning_price_gate||{};const hasMoney=isApiNumber(s.preplanning_gross_uah_per_ha);const hypotheses=[s.method_compatible===false,s.applicable===false,s.valuation_eligible===false].some(Boolean);const baseline=s.baseline||{};const alternative=s.alternative||{};const scenarioState=hypotheses?'Умовна дослідницька гіпотеза — ще не застосовна':'Умовний перенесений сценарій';const applicability=apiText(s.applicability)||'Застосовність потребує локальної перевірки.';const risk=[apiText(s.risk),apiText(s.uncertainty?.why_no_range),apiText(s.hypothesis_assumption)].filter(Boolean).join(' · ')||'Діапазон невизначеності не передано.';const blockedReason=apiText(gate.why)||apiText(s.why)||apiText(s.blocked_reason)||apiText(s.preplanning_state)||'Не виконано одну з умов для грошової оцінки.';return `<article class="${hypotheses?'hypothesis':''}"><div><b>${esc(actionDisplayName(s))}</b><span>${esc(scenarioState)}</span></div><strong>ΔY ${esc(quantityValue(s.conditional_delta_y))}${s.unit?` ${esc(clientUnit(s.unit))}`:''}</strong><div class="е03-scenario-context"><span><b>Вихідний стан:</b> ${esc([apiText(baseline.indicator),quantityValue(baseline.measured),clientUnit(baseline.unit),apiText(baseline.baseline_crop),baseline.baseline_season].filter(Boolean).join(' · ')||'не передано')}</span><span><b>Альтернатива:</b> ${esc([apiText(alternative.target),quantityValue(alternative.target_level),clientUnit(alternative.unit)].filter(Boolean).join(' · ')||'не передано')}</span><span><b>Горизонт:</b> ${esc(apiText(s.horizon)||apiText(baseline.horizon)||'не передано')}</span></div><p>${esc(applicability)}</p><small><b>Сумісність методу:</b> ${esc(s.method_compatible===true?'так':s.method_compatible===false?'ні — не встановлює застосовну дію':'не передано')} · <b>Застосовність:</b> ${esc(s.applicable===true?'так':s.applicable===false?'ні':'не передано')} · <b>Оцінка у грн:</b> ${esc(s.valuation_eligible===true?'допущено':s.valuation_eligible===false?'не допущено':'не передано')}</small><small><b>Походження оцінки:</b> ${hypotheses?'Дослідницька гіпотеза; без застосовної моделі та грошової оцінки.':'Перенесена модель відгуку; це приблизна оцінка, яку слід перевірити локально.'}</small><small><b>Ризик і невизначеність:</b> ${esc(risk)}</small>${hasMoney?`<strong class="е03-money-positive">Валова умовна можливість: ${esc(quantityValue(s.preplanning_gross_uah_per_ha))} грн/га</strong>`:`<small class="е03-money-blocked">Грошовий сценарій не розраховано: ${esc(blockedReason)}</small>`}</article>`;}).join('')}</section>`;
   }
   function valuationMarkup(season) {
     const value=season?.historical_valuation||{}; if(!Object.keys(value).length)return '';
     const amount=value.gross_shortfall_value_uah_per_ha;
-    return `<section class="е03-valuation"><h4>Історична валова оцінка</h4>${isApiNumber(amount)?`<strong>${esc(quantityValue(amount))} грн/га</strong>`:`<strong>Не розраховано</strong>`}<p>${esc(apiText(value.what_this_is)||'Вартість фізичного недоотримання оцінюється окремо від майбутньої можливості.')}</p><small>Статус: ${esc(apiText(value.state)||'не вказано')}. ${esc(apiText(value.why)||apiText(value.price_gate?.why)||'')}</small></section>`;
+    const reason=apiText(value.why)||apiText(value.price_gate?.why);
+    return `<section class="е03-valuation"><h4>Історична валова оцінка</h4>${isApiNumber(amount)?`<strong>${esc(quantityValue(amount))} грн/га</strong>`:`<strong>Не розраховано</strong>`}<p>${esc(apiText(value.what_this_is)||'Вартість фізичного недоотримання оцінюється окремо від майбутньої можливості.')}</p><small>${reason?esc(reason):'Історичний результат не підмінюється майбутнім сценарієм.'}</small></section>`;
   }
   function coverageMarkup(payload,season) {
     const c=season?.quantitative_coverage||payload?.quantitative_coverage; if(!c)return '';
@@ -908,7 +939,7 @@ window.Фактор03 = (() => {
     if(!authority)return '';
     const farm=new URLSearchParams(location.search).get('господарство')||'';
     const href=`/гроші?господарство=${encodeURIComponent(farm)}`;
-    return `<section class="е03-price-hold"><h4>Ціни культур господарства</h4><p>Для господарства визначено ${esc(quantityValue(authority.rows))} записів цін. <a href="${esc(href)}">Відкрити Гроші → Довідники → Ціни продукції</a>: там редагується єдина farm-scoped canonical таблиця, а не браузерна копія.</p><small>Авторитет: ${esc(apiText(authority.authority)||'не передано')} · ціни іншого господарства не використовуються.</small></section>`;
+    return `<section class="е03-price-hold"><h4>Ціни культур господарства</h4><p>Для господарства визначено ${esc(quantityValue(authority.rows))} записів цін. <a href="${esc(href)}">Відкрити Гроші → Довідники → Ціни продукції</a>: тут редагується єдина таблиця цін цього господарства.</p><small>Ціни іншого господарства не використовуються.</small></section>`;
   }
   function effectMarkup(direction) {
     const effects=direction?.effect_estimates||[];
@@ -918,13 +949,14 @@ window.Фактор03 = (() => {
     const rows=[];
     effects.forEach(effect=>numericKeys.forEach(key=>{if(isApiNumber(effect?.[key]))rows.push(`<span><small>${esc(apiLabel(key))}</small><b>${apiNumber(effect[key])}</b></span>`);}));
     strict.forEach(effect=>numericKeys.forEach(key=>{if(isApiNumber(effect?.[key]))rows.push(`<span><small>${esc(apiLabel(key))}</small><b>${apiNumber(effect[key])}</b></span>`);}));
-    return `<section class="е03-effect"><h4>Що було кількісно оцінено</h4>${rows.length?`<div class="е03-effect-grid">${rows.join('')}</div>`:`<p>${esc(apiText(effects[0])||'Є запис оцінки, але числовий ефект не встановлено.')}</p>`}<small>Число показане з API з його доказовим статусом; діагностичний внесок і строга історична атрибуція не змішуються.</small></section>`;
+    const reason=apiText(effects[0]?.why)||apiText(effects[0]?.obstruction)||apiText(strict[0]?.why)||apiText(strict[0]?.obstruction);
+    return `<section class="е03-effect"><h4>Що було кількісно оцінено</h4>${rows.length?`<div class="е03-effect-grid">${rows.join('')}</div>`:`<p>${esc(reason||'Є запис оцінки, але числовий ефект не встановлено.')}</p>`}<small>Діагностичний внесок і строга історична атрибуція не змішуються.</small></section>`;
   }
   function actionMarkup(direction) {
     const actions=direction?.possible_actions||[];
     if(!actions.length)return '';
     const selected=actions.find(item=>String(item.action_id)===String(state.decisionAction));
-    const actionDetail=selected?`<div class="е03-action-detail"><b>${esc(actionDisplayName(selected))}</b><p>${esc(apiText(selected.why)||'Пояснення не надано.')}</p><p>${esc(apiText(selected.conditions)||'Умови застосовності не вказані.')}</p><small>${esc(selected.action_id)} · ${esc(apiText(selected.lifecycle_state)||'Стан життєвого циклу не вказаний')}${selected.register_only_note?` · ${esc(selected.register_only_note)}`:''}</small>${selected.is_a_confirmed_recommendation?'<em>Підтверджена рекомендація все одно потребує окремої перевірки застосовності.</em>':'<em>Це кандидат для перевірки, а не підтверджена рекомендація чи доказ прибутковості для цього поля.</em>'}${selected.is_an_executable_recommendation?'<em>Виконання не запускається з Screen 03.</em>':'<em>Не є виконуваною рекомендацією з цього екрана.</em>'}</div>`:'';
+    const actionDetail=selected?`<div class="е03-action-detail"><b>${esc(actionDisplayName(selected))}</b><p>${esc(apiText(selected.why)||'Пояснення не надано.')}</p><p>${esc(apiText(selected.conditions)||'Умови застосовності не вказані.')}</p><small>${esc(apiText(selected.lifecycle_state)||'Стан не вказаний')}${selected.register_only_note?` · ${esc(apiText(selected.register_only_note))}`:''}</small>${selected.is_a_confirmed_recommendation?'<em>Підтверджена рекомендація все одно потребує окремої перевірки застосовності.</em>':'<em>Це кандидат для перевірки, а не підтверджена рекомендація чи доказ прибутковості для цього поля.</em>'}${selected.is_an_executable_recommendation?'<em>Виконання не запускається з Screen 03.</em>':'<em>Не є виконуваною рекомендацією з цього екрана.</em>'}</div>`:'';
     return `<section class="е03-actions"><h4>Що можна зробити</h4><div>${actions.map(action=>`<button data-f03-action="${esc(action.action_id)}" aria-pressed="${String(action.action_id)===String(state.decisionAction)}"><b>${esc(actionDisplayName(action))}</b><small>${esc(apiText(action.lifecycle_state)||'невідомий стан')}${action.is_runtime_connected?' · підключено':' · не підключено'}${action.is_a_confirmed_recommendation?' · підтверджено':' · кандидат'}</small></button>`).join('')}</div>${actionDetail}</section>`;
   }
   function apiDirectionDetail(direction) {
@@ -934,7 +966,9 @@ window.Фактор03 = (() => {
     const hasScenarios=Array.isArray(direction.conditional_scenarios)&&direction.conditional_scenarios.length>0;
     const clientApplicability=ukrainianApiText(direction.response_applicability);
     const clientRisk=ukrainianApiText(direction.production_risk);
-    return `<div class="е03-direction-detail"><div class="е03-detail-head"><div><h3>${esc(direction.direction_label||apiLabel(direction.direction_key))}</h3><p>Оцінка: <b>${esc(apiText(direction.assessment_direction)||'не встановлено')}</b> · ${esc(apiText(direction.assessment_scope)||'обсяг оцінки не вказано')}</p></div><span class="е03-status ${String(direction.assessment_direction||'').toLowerCase()}">${esc(apiText(direction.evaluation_state)||'стан не вказано')}</span></div>${observationFactsMarkup(direction)}${quantitiesMarkup(direction)}${scopeNoticeMarkup(direction)}${evidenceMarkup('Сприятливі свідчення',direction.positive_evidence,'positive')}${evidenceMarkup('Обмежувальні свідчення',direction.negative_evidence,'negative')}${evidenceMarkup('Нейтральні / діагностичні свідчення',direction.neutral_evidence,'neutral')}${evidenceMarkup('Що не встановлено',direction.unknown_evidence,'unknown')}${effectMarkup(direction)}${scenarioMarkup(direction)}${actionMarkup(direction)}<section class="е03-opportunity"><h4>Майбутнє поліпшення й економіка</h4><p>${esc(hasScenarios?'Див. умовні сценарії вище: вони відокремлені від історичної атрибуції та не сумуються.':apiText(response)||'Не розраховано — відсутня підтримана модель відгуку дії / ціна / застосовність.')}</p>${clientApplicability||clientRisk?`<small>${esc([clientApplicability,clientRisk].filter(Boolean).join(' '))}</small>`:''}</section>${blocked.length?`<details class="е03-missing"><summary>Чому частина оцінки не встановлена</summary><ul>${blocked.map(item=>`<li>${esc(apiText(item)||'Причину не вказано')}</li>`).join('')}</ul></details>`:''}<details class="е03-provenance"><summary>Джерело та часові межі</summary><p>Джерело: ${esc(apiText(direction.evidence_origin)||'не вказано')} · сила: ${esc(apiText(direction.evidence_strength)||'не вказано')} · переносимість: ${esc(apiText(direction.transferability)||'не вказано')} · часова валідність: ${esc(apiText(direction.temporal_validity)||'не вказано')}.</p><p>${esc(apiText(direction.component_assessments)||'Компонентні оцінки не деталізовано.')}</p></details></div>`;
+    const missing=blocked.map(item=>apiText(item)).filter(Boolean);
+    const provenance=[apiText(direction.evidence_strength),apiText(direction.transferability),apiText(direction.temporal_validity)].filter(Boolean).join(' · ');
+    return `<div class="е03-direction-detail"><div class="е03-detail-head"><div><h3>${esc(direction.direction_label||apiLabel(direction.direction_key))}</h3><p>Оцінка: <b>${esc(apiText(direction.assessment_direction)||'не встановлено')}</b> · ${esc(apiText(direction.assessment_scope)||'обсяг оцінки не вказано')}</p></div><span class="е03-status ${String(direction.assessment_direction||'').toLowerCase()}">${esc(apiText(direction.evaluation_state)||'стан не вказано')}</span></div>${observationFactsMarkup(direction)}${quantitiesMarkup(direction)}${scopeNoticeMarkup(direction)}${evidenceMarkup('Сприятливі свідчення',direction.positive_evidence,'positive')}${evidenceMarkup('Обмежувальні свідчення',direction.negative_evidence,'negative')}${evidenceMarkup('Нейтральні / діагностичні свідчення',direction.neutral_evidence,'neutral')}${evidenceMarkup('Що не встановлено',direction.unknown_evidence,'unknown')}${effectMarkup(direction)}${scenarioMarkup(direction)}${actionMarkup(direction)}<section class="е03-opportunity"><h4>Майбутнє поліпшення й економіка</h4><p>${esc(hasScenarios?'Див. умовні сценарії вище: вони відокремлені від історичної атрибуції та не сумуються.':apiText(response)||'Не розраховано — відсутня підтримана модель відгуку дії, ціна або застосовність.')}</p>${clientApplicability||clientRisk?`<small>${esc([clientApplicability,clientRisk].filter(Boolean).join(' '))}</small>`:''}</section>${missing.length?`<details class="е03-missing"><summary>Чому частина оцінки не встановлена</summary><ul>${missing.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></details>`:''}<details class="е03-provenance"><summary>Джерело та часові межі</summary><p>${esc(provenance||'Джерело й часові межі не деталізовано у клієнтській формі.')}</p></details></div>`;
   }
   function screen03DecisionGraph() {
     const payload=currentPayload(); if(!payload)return screen03StatusMarkup();
@@ -954,8 +988,8 @@ window.Фактор03 = (() => {
     const svg=`<svg viewBox="0 0 880 600" role="img" aria-label="Девʼять напрямів аналізу поля; кільця — структура огляду, колір точки — стан API, праворуч — інструменти вибраного напряму"><circle cx="${cx}" cy="${cy}" r="192" fill="#f7faf5"/>${rings}${spokes}${marks}${lines}</svg>`;
     const parents=decisionGroups.map((group,i)=>{const item=byKey.get(group.key),q=point(i,r),assessment=item?.assessment_direction||'UNKNOWN',facts=(item?.positive_evidence||[]).length+(item?.negative_evidence||[]).length+(item?.neutral_evidence||[]).length+(item?.unknown_evidence||[]).length;return `<button type="button" class="е03-decision-parent ${String(assessment).toLowerCase()}" data-f03-group="${group.key}" style="left:${(q[0]/880*100).toFixed(2)}%;top:${(q[1]/600*100).toFixed(2)}%" aria-pressed="${group.key===selected?.direction_key}" aria-label="${esc(group.label)}: ${esc(apiText(assessment))}"><i class="е03-decision-halo" style="${decisionHalo(group)}"></i><span>${esc(group.label)}<small>${esc(apiText(assessment))}</small></span><em>+${facts}</em></button>`;}).join('');
     const satellites=actions.map((action,i)=>`<button type="button" class="е03-decision-leaf" data-f03-action="${esc(action.action_id)}" style="left:${(leafX/880*100).toFixed(2)}%;top:${(leaves[i]/600*100).toFixed(2)}%" aria-pressed="${String(action.action_id)===String(state.decisionAction)}"><i></i><span>${esc(actionDisplayName(action))}</span><small>${esc(apiText(action.lifecycle_state)||'кандидат')}</small></button>`).join('');
-    const moneyText=payload.money_present?'Грошовий шар доступний, але кожна оцінка проходить власні reference / price / model gates. Історична оцінка не перетворюється на майбутню вигоду.':'Грошовий шар для цього поля недоступний; нулі не підставляються.';
-    return `<section class="е03-money-api"><div class="е03-money-heading"><div><h3>Гроші й рішення</h3><p>Історичний результат, доказові напрями й майбутня дія показані окремо.</p></div><span>Сезон ${esc(season.season)} · ${esc(season.crop||'')}</span></div>${signedYieldMarkup()}${priceCabinetHoldMarkup(payload)}<div class="е03-decision-layout"><div class="е03-decision-board"><div class="е03-decision-graph">${svg}<div class="е03-decision-center"><strong>ІНСТРУМЕНТИ<br>ДЛЯ ПОЛЯ</strong><small>9 напрямів<br>для перевірки</small></div>${parents}${satellites}</div></div><div class="е03-decision-detail">${apiDirectionDetail(selected)}</div></div><div class="е03-money-boundary"><b>Грошова межа v1</b><span>${esc(moneyText)}</span></div></section>`;
+    const moneyText=payload.money_present?'Грошовий шар доступний, але кожна оцінка окремо проходить перевірку референсу, ціни та моделі. Історична оцінка не перетворюється на майбутню вигоду.':'Грошовий шар для цього поля недоступний; нулі не підставляються.';
+    return `<section class="е03-money-api"><div class="е03-money-heading"><div><h3>Гроші й рішення</h3><p>Історичний результат, доказові напрями й майбутня дія показані окремо.</p></div><span>Сезон ${esc(season.season)} · ${esc(season.crop||'')}</span></div>${signedYieldMarkup()}${priceCabinetHoldMarkup(payload)}<div class="е03-decision-layout"><div class="е03-decision-board"><div class="е03-decision-graph">${svg}<div class="е03-decision-center"><strong>ІНСТРУМЕНТИ<br>ДЛЯ ПОЛЯ</strong><small>9 напрямів<br>для перевірки</small></div>${parents}${satellites}</div></div><div class="е03-decision-detail">${apiDirectionDetail(selected)}</div></div><div class="е03-money-boundary"><b>Грошова межа</b><span>${esc(moneyText)}</span></div></section>`;
   }
   function groupedMoney(f,p) {
     const api=currentPayload();
