@@ -1240,7 +1240,26 @@ window.Фактор03 = (() => {
     const low=tonnes(bounds.low),high=tonnes(bounds.high);
     const factorSensitivity=(low!==null||high!==null)?'<p>Чутливість: нульовий ефект '+esc(low||'невідомо')+'; сценарій без перетинів '+esc(high||'невідомо')+'. Це не статистичний інтервал і не гарантована верхня межа.</p>':'';
     const reason=factor.why?`<em>Причина відсутності: ${esc(ukrainianApiText(factor.why))}</em>`:'';
-    return `<section class="е03-two-gaps"><h4>Два погляди на недобір урожаю</h4><div class="е03-gaps-grid"><div><small>Y4 · локальний еталон завершеного сезону</small><strong>${esc(y4Phys||'Не розраховано')}</strong><span>${esc(y4Money||'Без грошової оцінки')}</span></div><div><small>За факторами · окремий модельний орієнтир</small><strong>${esc(factorPhys||'Не розраховано')}</strong><span>${esc(factorMoney||'Без грошової оцінки')}</span>${reason}</div></div><p>${esc(aboutFactor)}</p>${factorSensitivity}<p>${gap?`Розбіжність Y4 − факторна оцінка: <b>${esc(gap)}</b>. Потрібно пояснити відмінність джерел, моделей і перекриттів.`:'Числову розбіжність ще не встановлено; відсутнє не вважається нулем.'}</p><small>Y4/P2 — єдина сувора історична атрибуція. Модельні оцінки та можливості покращення не складаються із нею й не є планом виконання.</small></section>`;
+    // Y4 = local attainable at ACTUAL rainfed weather. The experimental
+    // factor model can remove a FAO-33 whole-season WATER deficit; that
+    // is a different counterfactual, not a second estimate of Y4's estimand.
+    const hasWaterUnlimited=Object.values(factor.counterfactuals_by_group||{})
+      .includes('WATER_UNLIMITED_POTENTIAL_YIELD');
+    const sameWeatherValidated=factor.is_an_independent_validated_same_weather_YG2===true
+      && difference.is_a_same_weather_Y4_vs_YG2_method_validation===true;
+    const differentEstimands=!sameWeatherValidated && !!factorPhys;
+    const gapMeaning=differentEstimands
+      ? 'Числова відстань між РІЗНИМИ еталонами (Y4 − факторний): '
+      : 'Розбіжність двох порівнюваних оцінок: ';
+    const gapCaveat=differentEstimands
+      ? ' Це НЕ похибка Y4, НЕ встановлений недобір та НЕ додаткова керована виручка.'
+      : ' Перевірка причин розбіжності потрібна перед прийманням.';
+    const estimandWarning=differentEstimands
+      ? '<p><b>Різні контрфакти.</b> Y4 оцінює досяжний результат за фактичної погоди богарного поля. Факторна модель є пошуковим потенціалом; '+(hasWaterUnlimited?'вона включає сценарій БЕЗ водного стресу, який не є автоматично доступним на богарі.':'вона може змінювати інші обмеження без доведення того самого еталона.')+' Це ще не прийнятий другий Yield Gap для однакових умов.</p>'
+      : '';
+    const addressable=tonnes(factor.addressable_only?.physical_t_ha);
+    const addressableHint=addressable?'<p>Орієнтовний керований компонент: <b>'+esc(addressable)+'</b>. Це модельний резерв, а НЕ підтверджений результат конкретної дії.</p>':'';
+    return `<section class="е03-two-gaps"><h4>Y4 і факторний потенціал · перевірка зіставності</h4><div class="е03-gaps-grid"><div><small>Y4 · локальний еталон завершеного сезону</small><strong>${esc(y4Phys||'Не розраховано')}</strong><span>${esc(y4Money||'Без грошової оцінки')}</span></div><div><small>Факторний модельний потенціал · не Y4</small><strong>${esc(factorPhys||'Не розраховано')}</strong><span>${esc(factorMoney||'Без грошової оцінки')}</span>${reason}</div></div><p>${esc(aboutFactor)}</p>${estimandWarning}${addressableHint}${factorSensitivity}<p>${gap?`${esc(gapMeaning)}<b>${esc(gap)}</b>.${esc(gapCaveat)}`:'Числову відстань ще не встановлено; відсутнє не вважається нулем.'}</p><small>Y4/P2 — єдина сувора історична атрибуція. Модельні оцінки та можливості покращення не складаються із нею й не є планом виконання.</small></section>`;
   }
   /* ── ДОСТУПНІ ІНСТРУМЕНТИ НАПРЯМУ ─────────────────────────────────────
      Повний набір важелів напряму з роллю кожного й відповідальним за
