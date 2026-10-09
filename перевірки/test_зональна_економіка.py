@@ -826,5 +826,487 @@ class ПеретинІТожсамість(unittest.TestCase):
         self.assertIsNone(сп["uah_per_ha"])
 
 
+# ── J · P0-A · ОДНА ЗОНА — ОДИН МЕТОД ВІДГУКУ В УСІХ СЦЕНАРІЯХ ──────────
+#
+# Дефект, який ці сторожі ловлять: U1 брав шлях норми КОМПОЗИТНОЇ проби
+# разом із її таблицею ефективності, тому та сама зона при ТІЙ САМІЙ
+# внесеній нормі CaCO₃ давала в U1 і в Z різний модельний врожай. Контраст
+# `Z−U1` тоді частково мірив підміну моделі, а не зональне виконання.
+
+# Зона на ВОДНОМУ шляху зі стелею бенда ЄКО: вона дає ЧИСЛО, але за
+# слабшою таблицею ефективності (0,0 / 0,5 / 0,9), не за буферною.
+ЗОНА_ВОДНА = зона("SYN-Z01_Z1", 20.0, 4.8, буф=7.2)
+# Композит — на БУФЕРНОМУ шляху (0,6 / 0,8 / 1,0).
+КОМПОЗИТ_БУФЕРНИЙ = зона("composite", 6.0, 6.1, буф=6.45)
+ЗОНИ_ЗМІШАНІ_ШЛЯХИ = [ЗОНА_ВОДНА,
+                      зона("SYN-Z01_Z2", 16.0, 5.6, буф=6.1),
+                      зона("SYN-Z01_Z3", 24.0, 5.1, буф=5.6)]
+
+
+def ГР_оцінити(сцен, д):
+    """Оцінка сценарію ЧИННИМ ціновим авторитетом, без другого рахунку."""
+    from app.core.напрями import гроші as ГР
+    return ГР.оцінити_сценарій(сцен, д.ворота_ціни(КУЛЬТУРА))
+
+
+def напрям_точності(**кв):
+    """Напрям точного управління з ЖИВОГО зонального рушія."""
+    from app.core.напрями import оцінювачі as ОЦ
+    д = дані(**кв)
+    о = ОЦ.точність(ЦІЛЬ, д)
+    return {
+        "direction_key": "precision", "crop": КУЛЬТУРА, "season": СЕЗОН,
+        "conditional_scenarios": [ГР_оцінити(с, д) for с in о.scenarios],
+        "quantities": {"zonal_agronomy": о.quantities["zonal_agronomy"]},
+        "effect_estimates": [],
+    }, д
+
+
+class МетодВідгукуНеПідміняється(unittest.TestCase):
+
+    def зведення(self):
+        return порахувати(зони=ЗОНИ_ЗМІШАНІ_ШЛЯХИ,
+                          польова=КОМПОЗИТ_БУФЕРНИЙ)
+
+    def test_стенд_справді_має_два_різні_шляхи(self):
+        """Без цього решта класу перевіряла б порожнє місце."""
+        зона_шлях = ЗН.шлях_норми(ЗН.потреба_зони(ЗОНА_ВОДНА, КУЛЬТУРА))
+        комп_шлях = ЗН.шлях_норми(
+            ЗН.потреба_зони(КОМПОЗИТ_БУФЕРНИЙ, КУЛЬТУРА))
+        self.assertEqual(зона_шлях["path"], ЗН.ШЛЯХ_ВОДНИЙ)
+        self.assertEqual(комп_шлях["path"], ЗН.ШЛЯХ_БУФЕР)
+        self.assertNotEqual(зона_шлях["efficiency"], комп_шлях["efficiency"])
+
+    def test_та_сама_доза_дає_той_самий_відгук_у_U1_і_Z(self):
+        """ГОЛОВНА сторожа P0-A · однакова норма → однаковий ΔY по межах."""
+        зв = self.зведення()
+        u1 = {р["zone_id"]: р for р in зв["scenarios"][ЗН.U1]["zones"]}
+        z = {р["zone_id"]: р for р in зв["scenarios"][ЗН.Z]["zones"]}
+        однакових = 0
+        for ід, рz in z.items():
+            рu = u1[ід]
+            if (рu["rate_caco3_applied_kg_ha"]
+                    != рz["rate_caco3_applied_kg_ha"]):
+                continue
+            однакових += 1
+            self.assertEqual(
+                рu["delta_y_t_ha"], рz["delta_y_t_ha"],
+                "зона %s: та сама внесена норма, різний модельний ΔY" % ід)
+        self.assertGreater(однакових, 0,
+                           "стенд не дав жодної зони з однаковою нормою")
+
+    def test_шлях_відгуку_зони_однаковий_в_усіх_сценаріях(self):
+        зв = self.зведення()
+        за_сценарієм = {}
+        for вид in ЗН.СЦЕНАРІЇ:
+            за_сценарієм[вид] = {р["zone_id"]: р["response_method_path"]
+                                 for р in зв["scenarios"][вид]["zones"]}
+        self.assertEqual(за_сценарієм[ЗН.U0], за_сценарієм[ЗН.Z])
+        self.assertEqual(за_сценарієм[ЗН.U1], за_сценарієм[ЗН.Z])
+
+    def test_водна_зона_не_отримує_буферної_ефективності_в_U1(self):
+        """Поведінка, а не мітка: буферна таблиця дала б БІЛЬШИЙ відгук."""
+        зв = self.зведення()
+        ід = ЗОНА_ВОДНА["zone_id"]
+        рu = next(р for р in зв["scenarios"][ЗН.U1]["zones"]
+                  if р["zone_id"] == ід)
+        рz = next(р for р in зв["scenarios"][ЗН.Z]["zones"]
+                  if р["zone_id"] == ід)
+        self.assertEqual(рu["requirement_path"], ЗН.ШЛЯХ_ВОДНИЙ)
+        self.assertEqual(рz["requirement_path"], ЗН.ШЛЯХ_ВОДНИЙ)
+        self.assertIsNotNone(рz["delta_y_t_ha"]["central"])
+        # Якби в U1 підставилась буферна ефективність 0,8 замість водної
+        # 0,5, центральний ΔY цієї зони був би більшим.
+        self.assertEqual(рu["delta_y_t_ha"]["central"],
+                         рz["delta_y_t_ha"]["central"])
+
+    def test_композит_дає_рівно_норму_і_оголошує_це(self):
+        зв = self.зведення()
+        к = зв["uniform_candidate"]
+        self.assertTrue(к["composite_supplies_the_rate_only"])
+        self.assertTrue(к["composite_does_not_supply_the_response_method"])
+        self.assertTrue(к["zone_response_method_is_always_the_zone_own"])
+        for вид in ЗН.СЦЕНАРІЇ:
+            for р in зв["scenarios"][вид]["zones"]:
+                self.assertFalse(
+                    р["response_method_borrowed_from_the_composite"])
+                self.assertTrue(
+                    р["response_method_is_the_zone_own_in_every_scenario"])
+
+    def test_джерело_норми_назване_по_сценарію(self):
+        зв = self.зведення()
+        очікуване = {ЗН.U0: "DECLARED_BASELINE_ZERO",
+                     ЗН.U1: "FIELD_COMPOSITE_UNIFORM_RATE",
+                     ЗН.Z: "ZONE_OWN_PRACTICAL_RATE"}
+        for вид, мітка in очікуване.items():
+            for р in зв["scenarios"][вид]["zones"]:
+                self.assertEqual(р["rate_source"], мітка)
+
+    def test_контракт_оголошує_заборону_підміни(self):
+        с = ЗН.специфікація()
+        self.assertTrue(
+            с["zone_response_method_is_the_zone_own_in_every_scenario"])
+        self.assertTrue(с["composite_supplies_the_u1_rate_only"])
+
+
+# ── K · P0-B · «ВАПНА НЕ ТРЕБА» ≠ «ВІДГУК НЕ ВИВОДИТЬСЯ» ────────────────
+#
+# Дефект, який ці сторожі ловлять: при ДОДАТНІЙ потребі від авторитету
+# зона зі стелею бенда вище за її водень поверталась як «вапнувати не
+# треба». Поле читало відсутність моделі як відсутність потреби.
+
+# Водний шлях, потреба 4000 кг CaCO₃/га, друкований водень НИЖЧИЙ за
+# стелю бенда: вапнувати ТРЕБА, а надлишку водню для містика немає.
+ЗОНА_ВАПНО_БЕЗ_НАДЛИШКУ = зона("SYN-Z01_Z1", 6.0, 5.0, буф=7.1)
+# Водний шлях, потреба НУЛЬ: законне «вапнувати не треба».
+ЗОНА_БЕЗ_ПОТРЕБИ = зона("SYN-Z01_Z2", 3.0, 6.5, буф=7.3)
+
+
+class НульПотребиПротиНулюМоделі(unittest.TestCase):
+
+    def відгук(self, з):
+        п = ЗН.потреба_зони(з, КУЛЬТУРА)
+        шл = ЗН.шлях_норми(п)
+        пр = ЗН.практична(п.get("норма_CaCO3_кг_га"), з["ЄКО"])
+        return п, шл, ЗН.відгук_зони(
+            з, КУЛЬТУРА, пр["caco3_applied_kg_ha"],
+            п.get("норма_CaCO3_кг_га"),
+            (шл.get("efficiency") or {}).get("central", 0.0), шлях=шл)
+
+    def test_додатна_потреба_без_надлишку_не_стає_нулем(self):
+        """ГОЛОВНА сторожа P0-B."""
+        п, шл, в = self.відгук(ЗОНА_ВАПНО_БЕЗ_НАДЛИШКУ)
+        self.assertEqual(шл["path"], ЗН.ШЛЯХ_ВОДНИЙ)
+        self.assertGreater(п["норма_CaCO3_кг_га"], 0.0)
+        self.assertEqual(в["state"], ЗН.ВАПНО_БЕЗ_НАДЛИШКУ)
+        self.assertNotEqual(в["state"], ЗН.ВІДГУК_НУЛЬ)
+        self.assertIsNone(в["recovered"])
+        self.assertIn("NOT the same as no lime being required", в["why"])
+
+    def test_нульова_потреба_авторитету_це_законний_нуль(self):
+        п, _, в = self.відгук(ЗОНА_БЕЗ_ПОТРЕБИ)
+        self.assertEqual(п["норма_CaCO3_кг_га"], 0.0)
+        self.assertEqual(в["state"], ЗН.ВІДГУК_НУЛЬ)
+        self.assertEqual(в["recovered"], 0.0)
+
+    def test_без_стелі_бенда_відгук_не_виводиться_і_не_нуль(self):
+        """Стеля `None` означає «немає на чому стояти», не «не треба»."""
+        з = ЗОНА_ВАПНО_БЕЗ_НАДЛИШКУ
+        п = ЗН.потреба_зони(з, КУЛЬТУРА)
+        шл = dict(ЗН.шлях_норми(п), cec_band_ceiling_h_percent=None)
+        в = ЗН.відгук_зони(з, КУЛЬТУРА, 1000.0, п["норма_CaCO3_кг_га"],
+                           0.5, шлях=шл)
+        self.assertEqual(в["state"], ЗН.ВАПНО_БЕЗ_МОДЕЛІ)
+        self.assertIsNone(в["recovered"])
+        self.assertIn("DOES require liming", в["why"])
+
+    def test_стан_без_числа_не_зважується_площею(self):
+        зв = порахувати(зони=[ЗОНА_ВАПНО_БЕЗ_НАДЛИШКУ, ЗОНА_БЕЗ_ПОТРЕБИ,
+                              зона("SYN-Z01_Z3", 24.0, 5.1, буф=5.6)])
+        покр = зв["scenarios"][ЗН.Z]["delta_y_coverage"]
+        self.assertFalse(покр["all_zones_quantified"])
+        self.assertEqual(покр["field_total_withheld_reason"],
+                         ЗН.ЧАСТКОВЕ_ПОКРИТТЯ)
+        self.assertIn(ЗН.ВАПНО_БЕЗ_НАДЛИШКУ, покр["zones_without_a_number"])
+        self.assertGreaterEqual(
+            покр["liming_is_indicated_but_unmodelled_zones"], 1)
+        self.assertTrue(
+            покр["a_zone_without_a_number_is_not_a_zone_without_a_need"])
+        # Поле НЕ отримує суми, бо частина зон без числа.
+        self.assertIsNone(
+            зв["scenarios"][ЗН.Z]["delta_y_t_ha_area_weighted"]["central"])
+
+    def test_контракт_розрізняє_два_нулі(self):
+        с = ЗН.специфікація()
+        self.assertTrue(
+            с["explicit_no_lime_requires_a_non_positive_authority_"
+              "requirement"])
+        self.assertTrue(
+            с["a_missing_cec_band_ceiling_is_not_no_lime_required"])
+        self.assertIn(ЗН.ВАПНО_БЕЗ_МОДЕЛІ,
+                      с["states_where_liming_is_indicated_without_a_number"])
+        self.assertNotIn(ЗН.ВАПНО_БЕЗ_МОДЕЛІ, с["states_that_carry_a_number"])
+
+
+# ── L · P0-C · ЗА ЯКИЙ ГЕКТАР ЦЯ ГРИВНЯ ────────────────────────────────
+
+class ОбсягГрошовогоЗаголовка(unittest.TestCase):
+
+    def test_звірена_площа_дає_обсяг_поля(self):
+        н, д = напрям_точності()
+        з = ФН.заголовок(н, ворота=д.ворота_ціни(КУЛЬТУРА))
+        self.assertEqual(з["primary_scope"], ФН.ОБСЯГ_ПОЛЕ)
+        self.assertTrue(з["primary_represents_the_whole_field"])
+        self.assertTrue(
+            з["primary_may_be_multiplied_by_the_declared_field_area"])
+
+    def test_часткове_покриття_дає_обсяг_ПОКРИТОГО_гектара(self):
+        """ГОЛОВНА сторожа P0-C · 31 % поля не стає гривнею на все поле."""
+        н, д = напрям_точності(контур=КОНТУР * 3.0)
+        з = ФН.заголовок(н, ворота=д.ворота_ціни(КУЛЬТУРА))
+        self.assertEqual(з["primary_scope"], ФН.ОБСЯГ_ПОКРИТЕ)
+        self.assertFalse(з["primary_represents_the_whole_field"])
+        self.assertFalse(
+            з["primary_may_be_multiplied_by_the_declared_field_area"])
+        self.assertAlmostEqual(з["primary_per_hectare_denominator_ha"],
+                               sum(ПЛОЩІ.values()), places=4)
+        self.assertTrue(з["primary"]["uah_per_ha_is_per_covered_hectare"])
+        self.assertIn("COVERED hectare", з["primary"]["scope_why"])
+
+    def test_частка_покриття_окремо_від_допуску_звірки(self):
+        п = порахувати(контур=КОНТУР * 3.0)["area_coverage"]
+        self.assertAlmostEqual(п["coverage_fraction_of_declared_area"],
+                               round(sum(ПЛОЩІ.values()) / (КОНТУР * 3.0), 4))
+        self.assertEqual(п["tolerance"], ЗН.ДОПУСК_ЗВІРКИ)
+        self.assertTrue(п["tolerance_is_not_the_coverage_fraction"])
+        self.assertNotEqual(п["coverage_fraction_of_declared_area"],
+                            п["tolerance"])
+
+    def test_ресурс_при_частковому_покритті_це_покриті_зони(self):
+        м = porahuvaty_material()
+        self.assertEqual(м["quantity_scope"], "COVERED_ZONES_ONLY")
+        self.assertAlmostEqual(м["covered_zone_area_ha"],
+                               sum(ПЛОЩІ.values()), places=4)
+
+    def test_необʼявлений_обсяг_не_читається_як_усе_поле(self):
+        обс = ФН._обсяг({"preplanning_gross_uah_per_ha": "100.00"})
+        self.assertEqual(обс["headline_scope"], ФН.ОБСЯГ_НЕ_ОГОЛОШЕНО)
+        self.assertIsNone(обс["represents_the_whole_field"])
+        self.assertFalse(обс["may_be_multiplied_by_the_declared_field_area"])
+
+    def test_заявлена_площа_не_видається_за_обмір(self):
+        п = порахувати()["area_coverage"]
+        self.assertFalse(п["declared_field_area_is_a_measured_contour"])
+        self.assertEqual(п["declared_field_area_source"],
+                         "FARM_FIELD_CARD_DECLARED_AREA")
+        self.assertEqual(п["declared_field_area_ha"], п["field_contour_ha"])
+
+
+def porahuvaty_material():
+    return porahuvaty_contrast()["material_difference"]
+
+
+def porahuvaty_contrast():
+    return порахувати(контур=КОНТУР * 3.0)["contrasts"]["Z-U1"]
+
+
+# ── M · P1-1 · ДІАПАЗОН У ГРИВНІ ДОХОДИТЬ ДО ЗАГОЛОВКА ─────────────────
+
+class ДіапазонДоходитьДоГривні(unittest.TestCase):
+
+    def test_сценарій_несе_канонічний_interval_t_ha(self):
+        from app.core.напрями import оцінювачі as ОЦ
+        о = ОЦ.точність(ЦІЛЬ, дані())
+        сцен = next(с for с in о.scenarios if с["action_id"] == ЗН.ДІЯ)
+        інт = (сцен.get("uncertainty") or {}).get("interval_t_ha")
+        self.assertIsInstance(інт, dict)
+        self.assertEqual(sorted(інт), ["central", "high", "low"])
+        self.assertEqual(інт, сцен["uncertainty"]["delta_y_t_ha_by_bound"])
+
+    def test_заголовок_несе_межі_в_гривні(self):
+        н, д = напрям_точності()
+        п = ФН.заголовок(н, ворота=д.ворота_ціни(КУЛЬТУРА))["primary"]
+        self.assertIsNotNone(п["sensitivity_range_t_ha"])
+        self.assertEqual(sorted(п["sensitivity_range_t_ha"]),
+                         ["central", "high", "low"])
+        self.assertIsNotNone(п["sensitivity_range_uah_per_ha"])
+
+    def test_відʼємна_нижня_межа_лишається_в_тоннах(self):
+        """Знак не губиться: у гривні межа `null` із причиною, у тоннах є."""
+        import decimal
+
+        from app.core.напрями import гроші as ГР
+        межі, причини = ГР._діапазон_сценарію(
+            {"interval_t_ha": {"low": -0.2, "central": 0.1, "high": 0.4}},
+            decimal.Decimal("7500.00"))
+        self.assertIsNone(межі["low"])
+        self.assertIn("negative", причини["low"])
+        self.assertIsNotNone(межі["central"])
+
+
+# ── N · P1-2 · ЧАСОВА ЧИННІСТЬ ПО ЗОНАХ · ЗМІШАНЕ НЕ ЗГОРТАЄТЬСЯ ───────
+
+class ЧасоваЧинністьПоЗонах(unittest.TestCase):
+
+    def test_змішане_покриття_не_стає_найкращим_випадком(self):
+        """ГОЛОВНА сторожа P1-2."""
+        змішані = [
+            зона("SYN-Z01_Z1", 24.0, 5.1, буф=5.6, відбір="2021-04-01"),
+            зона("SYN-Z01_Z2", 16.0, 5.6, буф=6.1, відбір="2026-09-02"),
+            зона("SYN-Z01_Z3", 2.0, 6.4, буф=6.9, відбір=None)]
+        ч = порахувати(зони=змішані)["temporal_validity"]
+        self.assertEqual(ч["state"], ЗН.ЧАС_ЗМІШАНИЙ)
+        self.assertTrue(ч["temporal_coverage_is_mixed"])
+        self.assertFalse(ч["measured_in_the_baseline_season"])
+        self.assertTrue(ч["soil_state_is_modelled_for_this_season"])
+        self.assertEqual(ч["zones_later_than_the_season"], ["SYN-Z01_Z2"])
+        self.assertEqual(ч["zones_without_a_sample_date"], ["SYN-Z01_Z3"])
+        self.assertEqual(len(ч["per_zone"]), 3)
+
+    def test_той_самий_рік_не_є_виміром_того_сезону(self):
+        той = [dict(з, дата_відбору="%d-09-02" % СЕЗОН) for з in ЗОНИ_РІЗНІ]
+        ч = порахувати(зони=той)["temporal_validity"]
+        self.assertEqual(ч["state"], ЗН.ЧАС_ТОЙ_САМИЙ_РІК)
+        self.assertFalse(ч["measured_in_the_baseline_season"])
+        self.assertTrue(ч["soil_state_is_modelled_for_this_season"])
+        self.assertIn("does not establish", ч["why"])
+
+    def test_проба_пізніша_оголошує_припущення_стійкості(self):
+        пізні = [dict(з, дата_відбору="2026-09-02") for з in ЗОНИ_РІЗНІ]
+        ч = порахувати(зони=пізні)["temporal_validity"]
+        self.assertEqual(ч["state"], ЗН.ЧАС_ПІСЛЯ_СЕЗОНУ)
+        self.assertEqual(ч["assumed_persistence_scenario"],
+                         ЗН.ПРИПУЩЕННЯ_СТІЙКОСТІ)
+        self.assertFalse(ч["assumed_persistence_is_a_measurement"])
+        self.assertEqual(ч["extra_historical_samples_created"], 0)
+        self.assertTrue(
+            ч["sample_rows_were_not_cloned_into_dated_observations"])
+
+    def test_проба_до_сезону_лишається_виміром(self):
+        ч = порахувати()["temporal_validity"]
+        self.assertEqual(ч["state"], ЗН.ЧАС_ДО_СЕЗОНУ)
+        self.assertTrue(ч["measured_in_the_baseline_season"])
+        self.assertFalse(ч["soil_state_is_modelled_for_this_season"])
+        self.assertIsNone(ч["assumed_persistence_scenario"])
+
+    def test_модельний_стан_доходить_до_заголовка(self):
+        пізні = [dict(з, дата_відбору="2026-09-02") for з in ЗОНИ_РІЗНІ]
+        н, д = напрям_точності(зони=пізні)
+        п = ФН.заголовок(н, ворота=д.ворота_ціни(КУЛЬТУРА))["primary"]
+        self.assertTrue(п["soil_state_is_modelled_for_this_season"])
+        self.assertEqual(п["soil_state_temporal_state"], ЗН.ЧАС_ПІСЛЯ_СЕЗОНУ)
+        self.assertEqual(п["assumed_persistence_scenario"],
+                         ЗН.ПРИПУЩЕННЯ_СТІЙКОСТІ)
+
+    def test_жодна_часова_оцінка_не_є_суворою_історією(self):
+        for зони_ in (ЗОНИ_РІЗНІ,
+                      [dict(з, дата_відбору="2026-09-02")
+                       for з in ЗОНИ_РІЗНІ]):
+            ч = порахувати(зони=зони_)["temporal_validity"]
+            self.assertFalse(ч["is_strict_historical_p2"])
+
+
+# ── O · P1-3 · НЕЙТРАЛІЗУЮЧА ЗДАТНІСТЬ — ПРИПУЩЕННЯ, НЕ ПАСПОРТ ────────
+
+class ЧутливістьДоСпецифікації(unittest.TestCase):
+
+    def test_специфікація_оголошена_пошуковою(self):
+        с = ЗН.ДОВІДКОВА_СПЕЦИФІКАЦІЯ
+        self.assertTrue(с["is_exploratory"])
+        self.assertFalse(с["is_a_measured_material_passport"])
+        self.assertFalse(с["calibrated_on_this_farm"])
+        self.assertTrue(с["response_is_sensitive_to_this_value"])
+        self.assertFalse(с["is_a_price"])
+        self.assertFalse(с["carries_a_cost"])
+
+    def test_інша_CCE_змінює_норму_і_відгук(self):
+        """Чутливість ПЕРЕВІРЕНА, а не оголошена."""
+        слабка = dict(ЗН.ДОВІДКОВА_СПЕЦИФІКАЦІЯ, CaO=21.0)
+        д = дані()
+        б = ЗН.зональна_економіка(д, ЦІЛЬ)["scenarios"][ЗН.Z]
+        і = ЗН.зональна_економіка(д, ЦІЛЬ, спец=слабка)["scenarios"][ЗН.Z]
+        self.assertNotEqual(б["resource_caco3_kg_field"],
+                            і["resource_caco3_kg_field"])
+        self.assertNotEqual(б["delta_y_t_ha_area_weighted"]["central"],
+                            і["delta_y_t_ha_area_weighted"]["central"])
+        # Слабший меліорант закриває МЕНШУ частку потреби.
+        self.assertLess(і["resource_caco3_kg_field"],
+                        б["resource_caco3_kg_field"])
+
+    def test_специфікація_не_приносить_ціни(self):
+        зв = порахувати()
+        for вид in ЗН.СЦЕНАРІЇ:
+            self.assertTrue(зв["scenarios"][вид][
+                "product_mass_uses_a_declared_specification_not_a_purchase"])
+
+
+# ── P · ПРАВИЛО ВЛАСНИКА · ОДНА ПОТОЧНА ПОДІЯ ВНЕСЕННЯ ─────────────────
+
+class ОднаПодіяВнесення(unittest.TestCase):
+
+    def test_друга_подія_тут_не_планується(self):
+        о = порахувати()["single_application_event"]
+        self.assertTrue(о["single_current_application_event"])
+        self.assertTrue(о["multiple_spreader_passes_are_one_event"])
+        self.assertFalse(о["second_event_is_scheduled_here"])
+        self.assertFalse(о["annual_repeat_application_is_planned"])
+        self.assertTrue(о["revisit_requires_a_new_soil_analysis"])
+
+    def test_закрита_частка_це_чутливість_а_не_план_років(self):
+        зв = порахувати()
+        о = зв["single_application_event"]
+        self.assertTrue(
+            о["applied_share_of_requirement_is_a_response_sensitivity"])
+        self.assertFalse(
+            о["applied_share_of_requirement_is_a_multi_year_plan"])
+        # Частка справді менша за одиницю хоч на одній зоні стенда.
+        частки = [р["closed_share_of_requirement"]
+                  for р in зв["scenarios"][ЗН.Z]["zones"]]
+        self.assertTrue(any(ч is not None and ч < 1.0 for ч in частки))
+
+    def test_параметри_методу_не_калібровані_на_цьому_господарстві(self):
+        м = порахувати()["method_parameter_scope"]
+        self.assertFalse(м["calibrated_on_this_farm"])
+        self.assertFalse(м["is_a_universal_fieldfactor_default"])
+        self.assertFalse(м["copied_into_this_farm_as_universal_truth"])
+        self.assertTrue(м["owner_method_choice_needed_before_execution"])
+        self.assertIn("стеля_практичної_норми", м["farm_scoped_sections"])
+        self.assertIn("стеля_водню_за_бендом", м["farm_scoped_sections"])
+        for розділ in ("стеля_практичної_норми", "стеля_водню_за_бендом"):
+            self.assertEqual(м["sections"][розділ]["scope"], "FARM")
+            self.assertTrue(м["sections"][розділ]["джерело"])
+
+
+# ── Q · ПРОСТОРОВА ОПОРА ПРОБИ · ЗОНА, А НЕ СЛІД ПРОБОВІДБІРНИКА ───────
+
+class ПростороваОпора(unittest.TestCase):
+
+    def test_опора_зони_оголошена_і_без_рівних_часток(self):
+        о = порахувати()["spatial_support"]
+        self.assertEqual(о["sample_support_grain"],
+                         "MANAGEMENT_ZONE_COMPOSITE")
+        self.assertTrue(о["one_composite_sample_per_zone"])
+        self.assertEqual(о["zone_polygon_meaning"], "MANAGEMENT_ZONE_EXTENT")
+        self.assertFalse(о["zone_polygons_are_sample_collection_footprints"])
+        self.assertFalse(о["spatial_interpolation_used"])
+        self.assertFalse(о["equal_share_split_used"])
+        self.assertTrue(о["sample_count_is_not_the_zone_count"])
+
+    def test_опора_несе_докази_своєї_класифікації(self):
+        о = порахувати()["spatial_support"][
+            "evidence_for_this_classification"]
+        self.assertAlmostEqual(о["zone_area_sum_ha"], sum(ПЛОЩІ.values()),
+                               places=4)
+        self.assertEqual(о["declared_field_area_ha"], КОНТУР)
+        self.assertAlmostEqual(о["coverage_fraction_of_declared_area"],
+                               round(sum(ПЛОЩІ.values()) / КОНТУР, 4))
+
+
+# ── R · Y4 · ВИХІДНА БАЗА ΔY НЕ Є ЕТАЛОНОМ І НЕ ДОДАЄТЬСЯ ДО НЕДОБОРУ ──
+
+class БазаПротиЕталона(unittest.TestCase):
+
+    def test_база_дельти_це_фактичний_урожай_а_не_еталон(self):
+        б = порахувати()["yield_baseline"]
+        self.assertEqual(б["delta_y_baseline_t_ha"], 5.0)
+        self.assertEqual(б["delta_y_baseline_is"],
+                         "FIELD_ACTUAL_YIELD_OF_THE_BASELINE_SEASON")
+        self.assertFalse(б["delta_y_baseline_is_the_y4_reference"])
+        self.assertEqual(б["y4_reference_t_ha"], 6.0)
+
+    def test_другого_рушія_еталона_не_зʼявилось(self):
+        б = порахувати()["yield_baseline"]
+        self.assertFalse(б["second_yield_gap_created"])
+        self.assertFalse(б["second_reference_authority_created"])
+        self.assertTrue(б["action_upside_is_not_the_historical_shortfall"])
+        self.assertTrue(
+            б["action_upside_must_not_be_added_to_the_shortfall"])
+
+    def test_U0_не_є_спостереженою_практикою(self):
+        зв = порахувати()
+        self.assertFalse(зв["u0_is_observed_field_practice"])
+        self.assertIn("UNRECORDED", зв["u0_why_not_observed"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
