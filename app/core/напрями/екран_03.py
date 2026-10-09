@@ -25,6 +25,7 @@ from app.core.напрями import (ЗЕРНО_ПОЛЯ, КЛЮЧІ, НЕ_ОЦ�
                               НЕВІДОМО, ОБМЕЖУЄ, ОЦІНЕНО, ОЦІНЕНО_ЧАСТКОВО,
                               СПРИЯТЛИВО, СХЕМА, ВЕРСІЯ, специфікація)
 from app.core.напрями import гроші as ГР
+from app.core.напрями import інструменти as ІН
 from app.core.напрями import кількісно as КВ
 from app.core.напрями import оцінювачі as ОЦ
 
@@ -392,6 +393,13 @@ def поле(ід, дані):
             "assessment_directions_by_season": dict(sorted(оцінки.items())),
             "scope": (ЗЕРНО_ПОЛЯ if свої and свої[0]["assessment_scope"]
                       == ЗЕРНО_ПОЛЯ else "FIELD_CROP_SEASON"),
+            # FF-A · важелі напряму на рівні ПОЛЯ, не лише сезону.
+            "available_instruments": ІН.інструменти_напряму(ключ),
+            "direction_owns_a_decision": any(
+                р["role"] == ІН.РОЛЬ_РІШЕННЯ
+                for р in ІН.інструменти_напряму(ключ)),
+            "why_direction_owns_no_decision": (
+                ІН.напрям_без_власного_рішення(ключ)),
         }
     return {
         "schema": СХЕМА,
@@ -416,6 +424,10 @@ def поле(ід, дані):
         "price_authority": дані.ціни_провенанс,
         "quantities_contract": КВ.специфікація(),
         "valuation_contract": ГР.специфікація(),
+        # FF-A · одна прив'язка 28 канонічних інструментів до дев'яти
+        # напрямів і відповідальних солверів. Екран читає її, а не
+        # вигадує власний перелік важелів.
+        "instrument_matrix": ІН.специфікація(),
         "money_present": True,
         "money_is_gross_shortfall_value_not_net_profit": True,
         # ПЕРЕТИН ДІЙ. Сценарії різних напрямів НЕ складаються: вапнування

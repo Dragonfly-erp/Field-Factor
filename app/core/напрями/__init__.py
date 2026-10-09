@@ -152,6 +152,14 @@ def специфікація():
         "null_counts_as_a_computed_number": False,
         "null_is_never_converted_to_zero": True,
         "action_lifecycle_states": [ДІЯ_ЧИННА, ДІЯ_ЛИШЕ_РЕЄСТР],
+        # FF-A · прив'язка інструментів живе в одному модулі; тут лише
+        # сказано, що вона існує і де її читати. Імпортувати її сюда
+        # нельзя: `інструменти` сам читає `КЛЮЧІ` з цього пакета.
+        "action_direction_solver_matrix": ("app/core/напрями/інструменти.py · "
+                                           "contract.instrument_matrix in the "
+                                           "field payload"),
+        "an_action_may_be_visible_in_several_directions": True,
+        "repeated_visibility_creates_a_second_action": False,
         "register_only_action_is_an_executable_recommendation": False,
         "component_assessments_separate_evidence_from_optimality": True,
         "observed_contrast_is_a_causal_claim": False,
