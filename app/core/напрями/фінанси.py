@@ -398,6 +398,74 @@ def _проспективне(напрям):
         "headline_is_the_single_best_supported_scenario": True,
         "includes_input_cost": False,
         "is_a_net_budget": False,
+        # ── P0-C · ЗА ЯКИЙ ГЕКТАР ЦЕЙ ЗАГОЛОВОК ────────────────────────
+        #
+        # ДЕФЕКТ, ЯКИЙ ТУТ ЗАКРИТО. Сценарій точного управління рахується
+        # на ПОКРИТИХ зонами гектарах. Коли зони не вкривають заявлену
+        # площу поля, це «+N грн на покритий гектар», а не «+N грн/га
+        # поля» — і помножити це на площу поля НЕ можна. Заголовок
+        # віддавав число без знаменника, тому екран не міг цього знати.
+        **_обсяг(кращий)
+    }
+
+
+# Обсяг заголовка · знаменник їде РАЗОМ із числом, не поруч із ним.
+ОБСЯГ_ПОЛЕ = "FULL_FIELD"
+ОБСЯГ_ПОКРИТЕ = "COVERED_AREA_ONLY"
+ОБСЯГ_НЕ_ОГОЛОШЕНО = "SCOPE_NOT_DECLARED_BY_THE_SCENARIO"
+
+
+def _обсяг(сцен):
+    """Чи це «на гектар поля», чи «на покритий гектар» — і чи це оголошено."""
+    основа = сцен.get("per_hectare_basis")
+    ціле = сцен.get("represents_the_whole_field")
+    if основа is None and ціле is None:
+        # Напрям не оголосив обсягу. Це НЕ означає «усе поле»: це
+        # означає, що питання не поставлене, і множити число на площу
+        # поля на цій підставі не можна.
+        return {
+            "headline_scope": ОБСЯГ_НЕ_ОГОЛОШЕНО,
+            "per_hectare_basis": None,
+            "per_hectare_denominator_ha": None,
+            "represents_the_whole_field": None,
+            "may_be_multiplied_by_the_declared_field_area": False,
+            "scope_why": ("this direction does not declare the area its "
+                          "per-hectare figure stands on, so a field total "
+                          "is not derivable from it"),
+        }
+    повне = bool(ціле)
+    return {
+        "headline_scope": ОБСЯГ_ПОЛЕ if повне else ОБСЯГ_ПОКРИТЕ,
+        "per_hectare_basis": основа,
+        "per_hectare_denominator_ha": сцен.get("per_hectare_denominator_ha"),
+        "declared_field_area_ha": сцен.get("declared_field_area_ha"),
+        "coverage_fraction_of_declared_area": сцен.get(
+            "coverage_fraction_of_declared_area"),
+        "represents_the_whole_field": повне,
+        "may_be_multiplied_by_the_declared_field_area": bool(
+            сцен.get("may_be_multiplied_by_the_declared_field_area")),
+        "uah_per_ha_is_per_covered_hectare": not повне,
+        "scope_why": сцен.get("per_hectare_basis_why"),
+        "delta_y_coverage": сцен.get("delta_y_coverage"),
+        "spatial_support": сцен.get("spatial_support"),
+        # ── P1-2 · ЧИЙ ЦЕ СТАН ҐРУНТУ ──────────────────────────────────
+        "soil_state_is_modelled_for_this_season": сцен.get(
+            "soil_state_is_modelled_for_this_season"),
+        "soil_state_temporal_state": сцен.get("soil_state_temporal_state"),
+        "assumed_persistence_scenario": сцен.get(
+            "assumed_persistence_scenario"),
+        # Повні блоки живуть у `quantities.zonal_agronomy`; у заголовку —
+        # рівно той мінімум, без якого екран зробив би неправильний
+        # висновок. Дублювати сюди всю область параметрів методу означало
+        # б носити її в кожному payload дев'яти напрямів без потреби.
+        "single_current_application_event": сцен.get(
+            "single_current_application_event"),
+        "method_parameters_calibrated_on_this_farm": сцен.get(
+            "method_parameters_calibrated_on_this_farm"),
+        "method_parameter_scope_is_in_quantities": сцен.get(
+            "method_parameter_scope_is_in_quantities"),
+        "delta_y_baseline_is_the_y4_reference": сцен.get(
+            "delta_y_baseline_is_the_y4_reference"),
     }
 
 
@@ -553,6 +621,18 @@ def заголовок(напрям, знак=None, сезонні_гроші=No
         "primary": первинний,
         "by_money_type": розклад,
         "money_types_present": sorted(розклад),
+        # ── P0-C · ОБСЯГ ЗАГОЛОВКА НА ВЕРХНЬОМУ РІВНІ ───────────────────
+        # Екран читає `primary.uah_per_ha`. Щоб він не міг помножити
+        # «на покритий гектар» на площу поля, обсяг оголошений тут же,
+        # поруч із числом, а не лише в глибині запису.
+        "primary_scope": первинний.get("headline_scope"),
+        "primary_per_hectare_denominator_ha": первинний.get(
+            "per_hectare_denominator_ha"),
+        "primary_represents_the_whole_field": первинний.get(
+            "represents_the_whole_field"),
+        "primary_may_be_multiplied_by_the_declared_field_area": bool(
+            первинний.get("may_be_multiplied_by_the_declared_field_area")),
+        "a_per_covered_hectare_amount_is_not_a_field_amount": True,
         # ── межі, які екран не має права забути ──────────────────────────
         "money_types_are_separate_meanings": True,
         "money_types_must_not_be_summed": True,
@@ -678,6 +758,12 @@ def специфікація():
         "rounding_remainder_written_onto_a_cause": False,
         "one_canonical_claim_may_have_two_direction_owners": False,
         "strict_allocation_is_computed_per_season_not_per_direction": True,
+        # ── ОБСЯГ ЗАГОЛОВКА · ЗНАМЕННИК ЇДЕ З ЧИСЛОМ ────────────────────
+        "headline_scopes": [ОБСЯГ_ПОЛЕ, ОБСЯГ_ПОКРИТЕ, ОБСЯГ_НЕ_ОГОЛОШЕНО],
+        "headline_declares_its_per_hectare_denominator": True,
+        "undeclared_scope_is_read_as_the_whole_field": False,
+        "a_per_covered_hectare_amount_is_not_a_field_amount": True,
+        "partial_coverage_may_be_multiplied_by_the_field_area": False,
         "missing_headline_reasons": sorted({
             БЕЗ_ФІЗИКИ, БЕЗ_СЦЕНАРІЮ, БЕЗ_ПЛОЩІ, ПЛЮС_НЕ_ВТРАТА,
             БЕЗ_КОМПАРАТОРА, БЕЗ_РОЗПОДІЛУ}),

@@ -2213,6 +2213,16 @@ def точність(ц, дані):
                            "correction is our own declared heuristic"),
             доказ=зведення["heuristic"],
             невизначеність={
+                # P1-1 · КАНОНІЧНИЙ КЛЮЧ ДІАПАЗОНУ. Без `interval_t_ha`
+                # єдиний ціновий авторитет не бачив меж моделі й віддавав
+                # лише центр: екран читав центр без діапазону як точність.
+                # Межі тут НЕ рахуються — вони вже порахувані зональним
+                # рушієм у тоннах, а в гривню їх переводить `гроші`.
+                "interval_t_ha": контраст.get("delta_y_t_ha"),
+                "sensitivity_basis": (
+                    "low/central/high neutralisation efficiency of the "
+                    "declared partial-correction heuristic, applied to each "
+                    "zone with that zone's OWN requirement path"),
                 "delta_y_t_ha_by_bound": контраст.get("delta_y_t_ha"),
                 "gross_uah_per_ha_by_bound": контраст.get("gross_uah_per_ha"),
                 "gross_state_by_bound": контраст.get("gross_state"),
@@ -2236,7 +2246,48 @@ def точність(ц, дані):
             is_execution_ready=False,
             includes_input_cost=False,
             net_assessed=False,
-            valuation_eligible=True))
+            valuation_eligible=True,
+            # ── P0-C · ЗА ЯКИЙ ГЕКТАР ЦЯ ГРИВНЯ ─────────────────────────
+            # Знаменник їде РАЗОМ із числом. Інакше сума «на гектар»,
+            # порахована на покритих зонами гектарах, читалась би як
+            # «на гектар поля» і множилась на заявлену площу.
+            per_hectare_basis=контраст.get("per_hectare_basis"),
+            per_hectare_denominator_ha=контраст.get(
+                "per_hectare_denominator_ha"),
+            declared_field_area_ha=контраст.get("declared_field_area_ha"),
+            coverage_fraction_of_declared_area=контраст.get(
+                "coverage_fraction_of_declared_area"),
+            represents_the_whole_field=контраст.get(
+                "represents_the_whole_field"),
+            may_be_multiplied_by_the_declared_field_area=контраст.get(
+                "may_be_multiplied_by_the_declared_field_area"),
+            per_hectare_basis_why=контраст.get("per_hectare_basis_why"),
+            delta_y_coverage=контраст.get("delta_y_coverage"),
+            spatial_support=зведення.get("spatial_support"),
+            # ── P1-2 · ВИМІРЯНЕ ЧИ МОДЕЛЬНЕ ДЛЯ ЦЬОГО СЕЗОНУ ────────────
+            soil_state_is_modelled_for_this_season=(
+                зведення["temporal_validity"].get(
+                    "soil_state_is_modelled_for_this_season")),
+            soil_state_temporal_state=зведення["temporal_validity"].get(
+                "state"),
+            assumed_persistence_scenario=зведення[
+                "temporal_validity"].get("assumed_persistence_scenario"),
+            # ── Правило Власника · ОДНА поточна подія внесення ──────────
+            # Повні блоки лежать в `quantities.zonal_agronomy`; у сценарій
+            # їде рівно той мінімум, без якого заголовок зробив би
+            # неправильний висновок. Інакше область параметрів методу
+            # дублювалась би в кожному сценарії кожного поля.
+            single_current_application_event=(
+                зведення.get("single_application_event") or {}).get(
+                    "single_current_application_event"),
+            method_parameters_calibrated_on_this_farm=(
+                зведення.get("method_parameter_scope") or {}).get(
+                    "calibrated_on_this_farm"),
+            method_parameter_scope_is_in_quantities=bool(
+                зведення.get("method_parameter_scope")),
+            delta_y_baseline_is_the_y4_reference=(
+                зведення.get("yield_baseline") or {}).get(
+                    "delta_y_baseline_is_the_y4_reference")))
         додає = (придатність.get("differentiation_adds_gross") or {})
         о.actions.append(_дія(
             ЗН.ДІЯ,
