@@ -264,3 +264,7 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 .е03-gaps-grid>div span{display:block;font-size:11px;color:#5b775e}
 .е03-gaps-grid>div em{display:block;margin-top:4px;font-size:10px;color:#986b46;font-style:normal}
 @media(max-width:980px){.е03-tier-grid,.е03-gaps-grid{grid-template-columns:1fr}}
+
+.е03-tier-range{margin-top:7px;padding-top:6px;border-top:1px solid #e7ede2}
+.е03-tier-range>small{display:block;margin-bottom:3px;color:#758374;font-size:9px;line-height:1.45}
+.е03-tier-range>span{display:block;color:#506e55;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
