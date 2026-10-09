@@ -27,6 +27,7 @@ from app.core.напрями import (ЗЕРНО_ПОЛЯ, КЛЮЧІ, НЕ_ОЦ�
 from app.core.напрями import гроші as ГР
 from app.core.напрями import кількісно as КВ
 from app.core.напрями import оцінювачі as ОЦ
+from app.core.напрями import порівняння_розривів as ПР
 from app.core.напрями import фінанси as ФН
 
 # Поля знакового відхилення, які адаптер бере з артефакту еталона. Перелік
@@ -175,6 +176,13 @@ def сезон_поля(ціль, дані):
         н["monetary_headline"] = ФН.заголовок(
             н, знак=знак, сезонні_гроші=гроші, ворота=ворота,
             атрибуція=атриб, розподіл=розподіл)
+    # FF-B: Y4 лишається єдиним суворим історичним еталоном. Окрема
+    # часткова модельна орієнтація за факторами НЕ формує другого ledger
+    # і не вдає незалежну повну оцінку дев'яти напрямів.
+    розриви = ПР.compare(знак, атриб, напрями, ворота,
+                         ГР.оцінити_фізичний_ефект)
+    for н in напрями:
+        н["two_tier_money"] = розриви["directions"][н["direction_key"]]
     стани = {}
     напрямки_оцінки = {}
     for о in оцінки:
@@ -187,6 +195,14 @@ def сезон_поля(ціль, дані):
         "signed_yield": знак,
         "historical_attribution": атриб,
         "historical_valuation": гроші,
+        "yield_gap_two_views": {
+            "canonical_y4": розриви["canonical_y4"],
+            "strict_p2": розриви["strict_p2"],
+            "factor_challenger": розриви["factor_challenger"],
+            "reconciliation": розриви["reconciliation"],
+            "is_a_complete_second_yield_gap": False,
+            "future_actions_are_not_yield_gaps": True,
+        },
         "quantitative_coverage": _покриття_чисел(напрями),
         "directions": напрями,
         "direction_evaluation_states": dict(sorted(стани.items())),
