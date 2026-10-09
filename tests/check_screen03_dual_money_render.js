@@ -349,6 +349,33 @@ assert.ok(!gaps.includes('статистична ймовірність 95%'),'F
 assert.ok(source.includes(String.fromCharCode(36)+'{yieldGapComparisonMarkup(season.yield_gap_two_views)}'+String.fromCharCode(36)+'{apiDirectionDetail(selected)}'),
   'FF-B: two-gap section is in selected detail without modifying the petal graph');
 
+/* ── FF-B · MUST NOT CALL DIFFERENT COUNTERFACTUALS ONE RAINFED GAP ── */
+const unlimited=context.yieldGapComparisonMarkup({
+  canonical_y4:{shortfall_t_ha:'1.71',gross_shortfall_uah_per_ha:'11970.00'},
+  factor_challenger:{physical_t_ha:'4.931',gross_uah_per_ha:'34517.96',
+    comparison_is_a_complete_independent_second_yield_gap:false,
+    counterfactuals_by_group:{
+      'cause.water_stress':'WATER_UNLIMITED_POTENTIAL_YIELD',
+      soil_chemistry:'AUTHORITY_SUFFICIENT_INDICATOR_LEVEL'
+    },
+    addressable_only:{physical_t_ha:'1.244'}},
+  reconciliation:{y4_minus_factor_orientation_t_ha:'-3.221'}
+});
+assert.match(unlimited,/Різні контрфакти/,
+  'FF-B: the client must explicitly differentiate a rainfed reference and a water-unlimited potential');
+assert.match(unlimited,/БЕЗ водного стресу/,
+  'FF-B: the modelled ceiling explicitly declares its unlimited-water assumption');
+assert.match(unlimited,/за фактичної погоди/,
+  'FF-B: canonical Y4 retains the actual season weather');
+assert.match(unlimited,/Орієнтовний керований компонент/,
+  'FF-B: management-related component is visible but not asserted as a guaranteed response');
+assert.match(unlimited,/Числова відстань між РІЗНИМИ еталонами/,
+  'FF-B: numerical delta is descriptive across distinct estimands, not a reconciled missing yield');
+assert.match(unlimited,/НЕ похибка Y4/,
+  'FF-B: reference difference is not automatically an error or an unearned management opportunity');
+assert.ok(!unlimited.includes('Розбіжність Y4 − факторна оцінка:'),
+  'FF-B: do not display different estimands as a direct Y4 validation discrepancy');
+
 const noGap=context.yieldGapComparisonMarkup({
   canonical_y4:{},factor_challenger:{why:'NO_FACTOR_EFFECT_MODEL'},
   reconciliation:{state:'NOT_COMPARABLE'}
