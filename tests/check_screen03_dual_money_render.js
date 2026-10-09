@@ -336,6 +336,7 @@ const gaps=context.yieldGapComparisonMarkup({
   reconciliation:{y4_minus_factor_orientation_t_ha:'0.4'}
 });
 assert.match(gaps,/2,000 т\/га/,'FF-B: original Y4 amount is visible');
+assert.match(gaps,/−15 ?000,00 грн\/га|−15000,00 грн\/га/,'FF-B: Y4 shortfall is visibly a loss, not future gain');
 assert.match(gaps,/1,600 т\/га/,'FF-B: separate factor estimate is visible');
 assert.match(gaps,/0,400 т\/га/,'FF-B: a signed discrepancy is not hidden');
 assert.match(gaps,/НЕ завершений другий Yield Gap/,
