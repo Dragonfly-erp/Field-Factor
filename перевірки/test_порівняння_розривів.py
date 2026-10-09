@@ -327,6 +327,33 @@ class СкладанняМеханізмів(unittest.TestCase):
         self.assertEqual(в["provenance"]["phase_evidence"],
                          "PHASE_FROM_RECORDED_SOWING_DATE")
 
+    def test_φ_не_визначає_фактичну_тривалість_перекриття(self):
+        """Два агреговані ET-відношення НЕ є доказом стресових днів."""
+        ф = self.орієнтація(phase=0.6, season=0.8)
+        в = ф["coincidence_weight"]
+        self.assertEqual(в["phi"], "0.5")
+        self.assertFalse(в["is_a_measured_stress_overlap"])
+        self.assertFalse(в["is_a_duration_or_persistence_share"])
+        self.assertEqual(в["interaction_interpretation"],
+                         "ORIGINAL_UNVALIDATED_PROXY")
+        self.assertIn("cannot establish stress duration", в["meaning"])
+        self.assertFalse(ф["coincidence_weight_is_observed_overlap"])
+        self.assertTrue(ф["coincidence_weight_is_unvalidated_proxy"])
+        self.assertFalse(ф["main_yield_gap_estimate_is_calibrated"])
+
+    def test_мультиплікативний_полюс_це_гіпотеза_не_опублікований_AquaCrop(self):
+        ф = self.орієнтація()
+        дж = ф["composition_sources"][FF.СКЛАД_МУЛЬТИПЛІКАТИВНИЙ]
+        self.assertIn("ORIGINAL EXPLORATORY", дж)
+        self.assertIn("NOT an implementation", дж)
+        self.assertIn("no calibrated physiological yield ceiling", дж)
+        # Алгебра формально правильна, але може давати фізично
+        # неправдоподібний контрфакт: з 1 т/га -> 27 т/га.
+        верх = FF._склад_мультиплікативний(
+            Decimal("1"), [Decimal("2"), Decimal("2"), Decimal("2")])
+        self.assertEqual(верх, Decimal("26"))
+        self.assertIn("NOT", ф["band_meaning"])
+
     def test_більше_співпадіння_дає_менший_розрив(self):
         """ПОВЕДІНКА: що довше стреси збігались, то ближче до Liebig."""
         мало = Decimal(self.орієнтація(
