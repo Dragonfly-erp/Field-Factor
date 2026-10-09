@@ -424,8 +424,8 @@ def _candidate_effects(directions):
 #
 #   MULTIPLICATIVE_STRESS_COMPOSITION
 #       relative yield is the product of per-mechanism reduction factors,
-#       the standard composition in mainstream crop models (FAO AquaCrop,
-#       DSSAT/CERES, WOFOST, EPIC). Each mechanism's own reduction factor is
+#       an EXPLORATORY algebraic independent-stress assumption, NOT the actual
+#       FAO AquaCrop/DSSAT/CERES/WOFOST/EPIC algorithms. Each factor is
 #       recovered from its OWN back-projection, fᵢ = Y / (Y + eᵢ), so no peer
 #       reference and no attainable-yield target enters the arithmetic:
 #           A = Y / Π fᵢ      loss = A − Y
@@ -448,11 +448,10 @@ def _candidate_effects(directions):
 #
 #       φ = whole_season_deficit / critical_phase_deficit ∈ [0, 1]
 #
-# φ → 1 · the water deficit lasted all season, alongside the standing
-#         chemistry limitation, so the two were competing for the same
-#         tonnes for most of the period → closer to Liebig.
-# φ → 0 · the deficit was a short phase-local episode largely separate from
-#         the standing limitation → closer to the independent composition.
+# CRITICAL: φ is only the RATIO OF AGGREGATE ET DEFICITS, not a direct
+# measurement of stress duration, days of overlap, or biological co-limitation.
+# Different daily stress patterns may yield the same aggregate φ. Any mapping
+# from φ to crop-yield interactions is an UNVALIDATED sensitivity hypothesis.
 #
 #       COINCIDENCE_WEIGHTED_COLIMITATION
 #           loss = LIEBIG + (1 − φ) · (MULTIPLICATIVE − LIEBIG)
@@ -482,16 +481,16 @@ def _candidate_effects(directions):
     СКЛАД_АДДИТИВНИЙ: ("hypothetical no-overlap case: each mechanism claims "
                        "its own tonnes and none claims the same tonne twice"),
     СКЛАД_МУЛЬТИПЛІКАТИВНИЙ: (
-        "product of per-mechanism relative-yield reduction factors, the "
-        "standard stress composition of mainstream crop models (FAO "
-        "AquaCrop, DSSAT/CERES, WOFOST, EPIC); each factor is recovered "
-        "from that mechanism's own back-projection, not from a reference"),
+        "ORIGINAL EXPLORATORY composition of inferred marginal response "
+        "factors, NOT an implementation of published FAO AquaCrop, "
+        "DSSAT/CERES, WOFOST or EPIC; no calibrated physiological yield "
+        "ceiling follows from this algebra"),
     СКЛАД_СПІВОБМЕЖЕННЯ: (
         "declared exploratory interpolation between the law of the minimum "
-        "and the multiplicative composition, weighted by the measured "
-        "share of the critical-phase water deficit that persisted across "
-        "the whole season; the weight is derived from this field-season, "
-        "the interpolation itself is an unvalidated hypothesis"),
+        "and the multiplicative composition, weighted by a ratio of two "
+        "aggregate ET deficits. That ratio does NOT measure stress days "
+        "or overlap with soil-chemistry stress; the interpretation and "
+        "linear interpolation remain unvalidated hypotheses"),
 }
 
 # Two approaches, run on the same field-season. The difference between them
@@ -561,7 +560,7 @@ def _співпадіння(напрями):
         return {"state": "NOT_AVAILABLE", "phi": None,
                 "why": ("no phase-localised mechanism reported a critical "
                         "window for this field-season, so there is no "
-                        "measured co-incidence to weight with"),
+                        "two aggregate ET-deficit indicators for an exploratory proxy"),
                 "provenance": None}
     дефіцит_фази = Decimal("1") - фаза
     дефіцит_сезону = Decimal("1") - сезон
@@ -578,10 +577,13 @@ def _співпадіння(напрями):
         "phi": _txt(доля),
         "critical_phase_deficit": _txt(дефіцит_фази),
         "whole_season_deficit": _txt(дефіцит_сезону),
-        "meaning": ("share of the critical-phase water deficit that "
-                    "persisted across the whole season: 1 = the deficit "
-                    "lasted all season alongside the standing limitation, "
-                    "0 = it was a short phase-local episode"),
+        "meaning": ("ratio of two aggregate ET deficits, seasonal deficit "
+                    "over critical-phase deficit, clipped to [0,1]. "
+                    "It cannot establish stress duration or temporal "
+                    "overlap with the standing soil limitation"),
+        "is_a_measured_stress_overlap": False,
+        "is_a_duration_or_persistence_share": False,
+        "interaction_interpretation": "ORIGINAL_UNVALIDATED_PROXY",
         "is_a_tuned_constant": False,
         "is_a_fitted_interaction_coefficient": False,
         "varies_by_field_crop_and_season": True,
@@ -688,14 +690,15 @@ def _підхід(мітка, урожай, кандидати, доля_зап�
                                        "interaction assumption is applied")
     elif склади[СКЛАД_СПІВОБМЕЖЕННЯ] is not None:
         обраний, чому = СКЛАД_СПІВОБМЕЖЕННЯ, (
-            "several mechanism groups with a measured co-incidence weight "
-            "for this field-season")
+            "several mechanism groups with an UNVALIDATED proxy from aggregate "
+            "ET deficits: the selected centre is a provisional "
+            "interaction scenario, not an observed co-limitation")
     else:
         # No measured weight: fall back to the law of the minimum, the
         # CONSERVATIVE pole, and say that the weight was unavailable rather
         # than pretending the interpolation ran.
         обраний, чому = СКЛАД_LIEBIG, (
-            "several mechanism groups but no measured co-incidence weight: "
+            "several mechanism groups but no aggregate ET-deficit proxy: "
             "the conservative law-of-the-minimum pole is reported and the "
             "interpolation is NOT applied")
     центр = склади.get(обраний) if обраний else None
@@ -718,9 +721,10 @@ def _підхід(мітка, урожай, кандидати, доля_зап�
         "compositions_t_ha": {к: _txt(в) for к, в in склади.items()},
         "composition_sources": dict(ДЖЕРЕЛА_СКЛАДУ),
         "band_t_ha": {"low": _txt(низ), "high": _txt(верх)},
-        "band_meaning": ("law of the minimum to multiplicative composition: "
-                         "the band is the finding, the point estimate is a "
-                         "declared reading inside it"),
+        "band_meaning": ("UNVALIDATED sensitivity bracket across independent "
+                         "composition assumptions: neither a statistical "
+                         "confidence interval nor a crop-physiological "
+                         "attainable upper bound"),
         "composition_ordering_holds": упорядковано,
         "mechanism_groups": len(групи),
         "mechanism_group_keys": sorted(групи),
@@ -843,7 +847,10 @@ def _factor_orientation(actual, directions, price_gate, valuator):
         "composition_sources": dict(ДЖЕРЕЛА_СКЛАДУ),
         "composition_ordering_holds": обраний["composition_ordering_holds"],
         "coincidence_weight": доля,
-        # ── UNCERTAINTY · THE BAND IS THE FINDING ──────────────────────
+        "coincidence_weight_is_observed_overlap": False,
+        "coincidence_weight_is_unvalidated_proxy": True,
+        "main_yield_gap_estimate_is_calibrated": False,
+        # ── UNCERTAINTY · UNVALIDATED MODEL SENSITIVITY ───────────────
         "sensitivity_t_ha": {
             "low": обраний["band_t_ha"]["low"],
             "central": обраний["physical_t_ha"],
