@@ -21,6 +21,11 @@ const context={
   },
   apiLabel:key=>String(key||'').replace(/_/g,' '),
   isApiNumber:value=>value!==null&&value!==undefined&&Number.isFinite(Number(value)),
+  /* `clientUnit` оголошено ВИЩЕ за зріз, який виконує цей харнес, а
+     PR #60 став кликати його зсередини зрізу. Передаємо ту саму
+     функцію, що й у клієнті, а не власну підміну. */
+  clientUnit:value=>String(value||'')
+    .replaceAll('t/ha','т/га').replaceAll('c/ha','ц/га').replaceAll('kg/ha','кг/га'),
   num:(value,digits=2)=>Number(value).toFixed(digits).replace('.',','),
   actionDisplayName:scenario=>scenario.action_id||'Інструмент не названий',
 };
