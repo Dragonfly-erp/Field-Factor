@@ -78,11 +78,63 @@ from app.core.напрями import інструменти as ІН
     П_ДОКАЗ: "Рівень доказу й невизначеність",
 }
 
-# Стан перевірки на конкретному поле-сезоні.
+# ── СТАН ПЕРЕВІРКИ · ПʼЯТЬ, А НЕ ТРИ ───────────────────────────────────
+#
+# РЕГРЕСІЯ, ЯКУ ТУТ ВИПРАВЛЕНО. Трьох станів бракувало, і це мало
+# наслідки: будь-який непорожній рядок доказу зараховувався як
+# «виміряно на цьому полі», а статична наявність інструмента в каталозі
+# — теж. Так перенесена модель і каталожна можливість виглядали
+# місцевим фактом.
+#
+# Запис, похідне обчислення, перенесена модель і сама лише рамка — це
+# ЧОТИРИ різні рівні знання про це поле, і вони лишаються різними.
 ВІДПОВІДЬ_Є = "ANSWERED_FROM_THIS_FIELD"
+ВІДПОВІДЬ_ПОХІДНА = "DERIVED_FOR_THIS_FIELD"
+ВІДПОВІДЬ_ПЕРЕНЕСЕНА = "TRANSFERRED_NOT_MEASURED_HERE"
 ВІДПОВІДЬ_РАМКА = "FRAMED_BUT_NOT_MEASURED_HERE"
 ВІДПОВІДЬ_НЕМА = "NOT_ESTABLISHED"
-СТАНИ_ПЕРЕВІРКИ = (ВІДПОВІДЬ_Є, ВІДПОВІДЬ_РАМКА, ВІДПОВІДЬ_НЕМА)
+СТАНИ_ПЕРЕВІРКИ = (ВІДПОВІДЬ_Є, ВІДПОВІДЬ_ПОХІДНА, ВІДПОВІДЬ_ПЕРЕНЕСЕНА,
+                   ВІДПОВІДЬ_РАМКА, ВІДПОВІДЬ_НЕМА)
+СТАН_НАЗВА = {
+    ВІДПОВІДЬ_Є: "Виміряно або записано на цьому полі",
+    ВІДПОВІДЬ_ПОХІДНА: "Обчислено з даних цього поля",
+    ВІДПОВІДЬ_ПЕРЕНЕСЕНА: "Перенесена оцінка, тут не вимірювалась",
+    ВІДПОВІДЬ_РАМКА: "Названо агрономічно, на цьому полі не встановлено",
+    ВІДПОВІДЬ_НЕМА: "Не встановлено",
+}
+
+# ── ЯК ПОХОДЖЕННЯ ДОКАЗУ ЛЯГАЄ НА СТАН ──────────────────────────────────
+# Словник походжень НЕ вигадується тут: він уже оголошений у
+# `app/core/evidence_runtime.py`, і цей модуль його ЧИТАЄ. Двох
+# визначень одного й того самого бути не може.
+ПОХОДЖЕННЯ_ЗАПИС = frozenset({"DIRECT_MEASUREMENT", "OBSERVED_RECORD"})
+ПОХОДЖЕННЯ_ПОХІДНЕ = frozenset({"DERIVED_CALCULATION", "DECLARED_VALUE"})
+ПОХОДЖЕННЯ_ПЕРЕНЕСЕНЕ = frozenset({
+    "MODELLED_ESTIMATE", "TRANSFERRED_BENCHMARK", "EXTERNAL_RESEARCH",
+    "NORMATIVE_RULE", "EXPERT_RULE", "LOCAL_ASSOCIATION"})
+
+
+def _стан_за_походженням(походження):
+    """Запис / похідне / перенесене · `None`, коли походження невідоме."""
+    ключ = str(походження or "").strip().upper()
+    if ключ in ПОХОДЖЕННЯ_ЗАПИС:
+        return ВІДПОВІДЬ_Є
+    if ключ in ПОХОДЖЕННЯ_ПОХІДНЕ:
+        return ВІДПОВІДЬ_ПОХІДНА
+    if ключ in ПОХОДЖЕННЯ_ПЕРЕНЕСЕНЕ:
+        return ВІДПОВІДЬ_ПЕРЕНЕСЕНА
+    return None
+
+
+# ── ГРОШОВІ ТИПИ · читаються ОКРЕМО, ніколи не сумуються ────────────────
+# Імена типів оголошені у `app/core/напрями/фінанси.py`; тут вони лише
+# згруповані за питанням, на яке відповідають.
+ТИП_СУВОРИЙ = "STRICT_HISTORICAL_ATTRIBUTION"
+ТИП_ДІАГНОСТИЧНИЙ = "HISTORICAL_DIAGNOSTIC_TRANSFERRED"
+ТИП_ПРОСПЕКТИВНИЙ = "PROSPECTIVE_ACTION_GROSS"
+ТИП_ПРОСТОРОВИЙ = "SPATIAL_COST_AVOIDANCE"
+ІСТОРИЧНІ_ТИПИ = (ТИП_СУВОРИЙ, ТИП_ДІАГНОСТИЧНИЙ)
+МАЙБУТНІ_ТИПИ = (ТИП_ПРОСПЕКТИВНИЙ, ТИП_ПРОСТОРОВИЙ)
 
 # Де живуть числа. Рамка на них ПОСИЛАЄТЬСЯ і не дублює їх.
 АВТОРИТЕТ_ПАРАМЕТРІВ = "app/core/parameter_authority.py"
@@ -972,14 +1024,59 @@ def _непорожнє(значення):
     return True
 
 
+def _грошові_записи(вантаж, типи):
+    """Типізовані грошові записи напряму · із `by_money_type`, не з `primary`.
+
+    РЕГРЕСІЯ, ЯКУ ТУТ ВИПРАВЛЕНО. Покриття дивилось ЛИШЕ на
+    `monetary_headline.primary`. Але `primary` — це ОДИН обраний
+    заголовок: коли історичного числа немає, ним стає проспективне, і
+    тоді історична перевірка читала майбутню суму. І навпаки: коли
+    заголовком став суворий історичний запис, цілком чинна проспективна
+    сума в `by_money_type` лишалась невидимою.
+
+    Тепер кожне питання читає СВОЇ типи. Суми не складаються: вони
+    віддаються переліком, кожна під своїм типом.
+    """
+    розклад = (вантаж.get("monetary_headline") or {}).get("by_money_type")
+    if not isinstance(розклад, dict):
+        return []
+    вихід = []
+    for тип in типи:
+        запис = розклад.get(тип)
+        if not isinstance(запис, dict):
+            continue
+        вихід.append({
+            "money_type": тип,
+            "uah_per_ha": запис.get("uah_per_ha"),
+            "state": запис.get("state"),
+            "why": запис.get("why") or запис.get("why_not_calculated"),
+            "has_amount": запис.get("uah_per_ha") is not None,
+        })
+    return вихід
+
+
+def _джерельний_відгук(вантаж):
+    """Чи є у ЦЬОГО поле-сезону джерельна підтримана відповідь на дію."""
+    if вантаж.get("conditional_response") == "CONDITIONAL_RESPONSE_SUPPORTED":
+        return True
+    for с in (вантаж.get("conditional_scenarios") or ()):
+        if с.get("response_model") or с.get("evidence") or с.get("source"):
+            return True
+    return False
+
+
 def покриття(напрям_вантаж):
     """Вісім перевірок §6 для ОДНОГО напряму на конкретному поле-сезоні.
 
-    ЧОМУ ТРИ СТАНИ, А НЕ ДВА. «Виміряно на цьому полі» і «названо рамкою,
-    але тут не виміряно» — різні відповіді, і змішати їх означало б або
-    вдавати доказ, або стерти агрономію. Третій стан — коли навіть рамка
-    не дає відповіді; такого в дев'яти напрямах бути не повинно, і
-    сторожа це перевіряє.
+    ПʼЯТЬ СТАНІВ, А НЕ ДВА. «Виміряно тут», «обчислено з даних цього
+    поля», «перенесено ззовні», «названо лише рамкою» і «не встановлено»
+    — це різні рівні знання, і зливати їх означало б або вдавати доказ,
+    або стерти агрономію.
+
+    ЦЕ НЕ FF-B. Рамка плюс покриття не є польовим Decision Case: тут
+    немає стабільного `case_id`, польових claim/signal, альтернативних
+    механізмів із власним статусом і збережених знахідок. Пейлоуд каже
+    це прямо, щоб покриття не прочитали як виконане FF-B.
 
     Вантаж — словник напряму, як його віддає оцінювач. Якщо напряму в
     рамці немає, повертається `None`: вигаданого покриття не буває.
@@ -988,106 +1085,157 @@ def покриття(напрям_вантаж):
     з = РАМКА.get(ключ)
     if з is None:
         return None
-    гроші = (напрям_вантаж.get("monetary_headline") or {}).get("primary") or {}
+    вантаж = напрям_вантаж
     ребра = ІН.інструменти_напряму(ключ)
+    походження = вантаж.get("evidence_origin")
+    за_походженням = _стан_за_походженням(походження)
 
-    def стан(є_тут, є_в_рамці):
-        if є_тут:
-            return ВІДПОВІДЬ_Є
-        return ВІДПОВІДЬ_РАМКА if є_в_рамці else ВІДПОВІДЬ_НЕМА
+    def доказовий(значення, є_в_рамці=True):
+        """Стан доказової перевірки · НІКОЛИ не «виміряно» наосліп.
 
-    історичне = гроші.get("is_historical") is True and _непорожнє(
-        гроші.get("uah_per_ha"))
-    майбутнє = (гроші.get("is_prospective") is True and _непорожнє(
-        гроші.get("uah_per_ha"))) or any(
-            с.get("preplanning_gross_uah_per_ha") is not None
-            for с in (напрям_вантаж.get("conditional_scenarios") or ()))
+        Непорожній рядок сам по собі нічого не каже про те, звідки він.
+        Рівень визначає ПОХОДЖЕННЯ напряму; невідоме походження лишає
+        перевірку рамковою, а не підвищує її до виміру.
+        """
+        if not _непорожнє(значення):
+            return ВІДПОВІДЬ_РАМКА if є_в_рамці else ВІДПОВІДЬ_НЕМА
+        return за_походженням or ВІДПОВІДЬ_РАМКА
+
+    # ── ІНСТРУМЕНТИ · КАТАЛОЖНА МОЖЛИВІСТЬ НЕ Є ПОЛЬОВИМ ФАКТОМ ────────
+    # Раніше наявність СТАТИЧНИХ ребер FF-A давала `ANSWERED` навіть на
+    # цілком порожньому вантажі. Каталог не доводить ні застосовності,
+    # ні підключеності, ні підтриманої відповіді для ЦЬОГО поля.
+    виведені = [д.get("action_id")
+                for д in (вантаж.get("possible_actions") or ())
+                if д.get("action_id")]
+    джерельний = _джерельний_відгук(вантаж)
+    стан_інструментів = (ВІДПОВІДЬ_Є if (виведені and джерельний)
+                         else ВІДПОВІДЬ_РАМКА if ребра else ВІДПОВІДЬ_НЕМА)
+
+    історичні = _грошові_записи(вантаж, ІСТОРИЧНІ_ТИПИ)
+    майбутні = _грошові_записи(вантаж, МАЙБУТНІ_ТИПИ)
+    суворий = next((з_ for з_ in історичні
+                    if з_["money_type"] == ТИП_СУВОРИЙ and з_["has_amount"]),
+                   None)
+    перенесений = next((з_ for з_ in історичні
+                        if з_["money_type"] == ТИП_ДІАГНОСТИЧНИЙ
+                        and з_["has_amount"]), None)
+    з_майбутнім = [з_ for з_ in майбутні if з_["has_amount"]]
+
+    стан_історії = (ВІДПОВІДЬ_Є if суворий else
+                    ВІДПОВІДЬ_ПЕРЕНЕСЕНА if перенесений else
+                    ВІДПОВІДЬ_РАМКА)
+    стан_майбутнього = (ВІДПОВІДЬ_ПЕРЕНЕСЕНА if з_майбутнім
+                        else ВІДПОВІДЬ_РАМКА)
 
     перевірки = {
         П_СИЛЬНІ: {
-            "state": стан(_непорожнє(напрям_вантаж.get("positive_evidence")),
-                          True),
-            "from_this_field": list(напрям_вантаж.get("positive_evidence")
-                                    or ()),
+            "state": доказовий(вантаж.get("positive_evidence")),
+            "from_this_field": list(вантаж.get("positive_evidence") or ()),
             "from_the_framework": list(з["strengths"]),
         },
         П_ПОМИЛКИ: {
-            "state": стан(_непорожнє(напрям_вантаж.get("negative_evidence")),
-                          True),
-            "from_this_field": list(напрям_вантаж.get("negative_evidence")
-                                    or ()),
+            "state": доказовий(вантаж.get("negative_evidence")),
+            "from_this_field": list(вантаж.get("negative_evidence") or ()),
             "from_the_framework": list(з["practice_errors"]),
         },
         П_РИЗИКИ: {
-            "state": стан(_непорожнє(напрям_вантаж.get("production_risk")),
-                          True),
-            "from_this_field": напрям_вантаж.get("production_risk"),
+            "state": доказовий(вантаж.get("production_risk")),
+            "from_this_field": вантаж.get("production_risk"),
             "from_the_framework": list(з["natural_risks"]),
         },
         П_МЕХАНІЗМИ: {
-            "state": стан(
-                _непорожнє(напрям_вантаж.get("applicable_mechanisms")), True),
+            "state": доказовий(вантаж.get("applicable_mechanisms")),
             "from_this_field": list(
-                напрям_вантаж.get("applicable_mechanisms") or ()),
+                вантаж.get("applicable_mechanisms") or ()),
             "from_the_framework": [dict(м) for м in з["mechanisms"]],
             "competing_explanations": list(з["competing_explanations"]),
         },
         П_ІНСТРУМЕНТИ: {
-            # Інструменти напряму є ЗАВЖДИ: прив'язка не залежить від даних.
-            "state": ВІДПОВІДЬ_Є if ребра else ВІДПОВІДЬ_НЕМА,
-            "instruments_visible": len(ребра),
+            "state": стан_інструментів,
+            "instruments_in_the_catalogue": len(ребра),
+            "catalogue_presence_is_field_applicability": False,
+            "why_catalogue_is_not_enough": (
+                "an instrument existing in the canonical catalogue proves "
+                "nothing about THIS field: applicability, a connected "
+                "response model and an economic basis are established per "
+                "field-season"),
             "decided_here": [р["action_id"] for р in ребра
                              if р["role"] == ІН.РОЛЬ_РІШЕННЯ],
-            "surfaced_by_this_field": [
-                д.get("action_id")
-                for д in (напрям_вантаж.get("possible_actions") or ())
-                if д.get("action_id")],
+            "surfaced_by_this_field": виведені,
+            "a_sourced_response_exists_here": джерельний,
         },
         П_ІСТОРІЯ: {
-            "state": стан(історичне, True),
-            "uah_per_ha": гроші.get("uah_per_ha") if історичне else None,
-            "why_not_here": (None if історичне else
-                             гроші.get("why") or гроші.get(
-                                 "why_not_calculated")),
+            "state": стан_історії,
+            # ОКРЕМІ ТИПИ, НІКОЛИ НЕ СУМА.
+            "typed_records": історичні,
+            "strict_uah_per_ha": суворий["uah_per_ha"] if суворий else None,
+            "transferred_diagnostic_uah_per_ha": (
+                перенесений["uah_per_ha"] if перенесений else None),
+            "transferred_diagnostic_is_a_booked_cause": False,
+            "records_are_not_summed": True,
+            "why_not_here": (None if (суворий or перенесений) else
+                             next((з_["why"] for з_ in історичні
+                                   if з_["why"]), None)),
             "from_the_framework": ГРОШІ[ключ]["historical"],
         },
         П_МАЙБУТНЄ: {
-            "state": стан(майбутнє, True),
+            "state": стан_майбутнього,
+            "typed_records": майбутні,
+            "records_are_not_summed": True,
+            "prospective_is_evidence_of_a_historical_contribution": False,
             "from_the_framework": ГРОШІ[ключ]["prospective"],
             "cost_avoidance_from_the_framework": ГРОШІ[ключ].get(
                 "cost_avoidance"),
         },
         П_ДОКАЗ: {
-            "state": стан(_непорожнє(напрям_вантаж.get("evidence_strength")),
-                          True),
-            "evidence_origin": напрям_вантаж.get("evidence_origin"),
-            "evidence_strength": напрям_вантаж.get("evidence_strength"),
-            "transferability": напрям_вантаж.get("transferability"),
-            "temporal_validity": напрям_вантаж.get("temporal_validity"),
-            "missing_inputs": list(напрям_вантаж.get("missing_inputs") or ()),
+            "state": доказовий(вантаж.get("evidence_strength")),
+            "evidence_origin": походження,
+            "evidence_origin_classifies_as": за_походженням,
+            "evidence_origin_vocabulary": "app/core/evidence_runtime.py",
+            "evidence_strength": вантаж.get("evidence_strength"),
+            "transferability": вантаж.get("transferability"),
+            "temporal_validity": вантаж.get("temporal_validity"),
+            "missing_inputs": list(вантаж.get("missing_inputs") or ()),
             "missing_model_reasons": list(
-                напрям_вантаж.get("missing_model_reasons") or ()),
+                вантаж.get("missing_model_reasons") or ()),
             "uncertainty_named": True,
         },
     }
     for ім, п in перевірки.items():
         п["check"] = ім
         п["check_label"] = ПЕРЕВІРКА_НАЗВА[ім]
-    виміряні = sum(1 for п in перевірки.values()
-                   if п["state"] == ВІДПОВІДЬ_Є)
+        п["state_label"] = СТАН_НАЗВА[п["state"]]
+
+    def скільки(стан):
+        return sum(1 for п in перевірки.values() if п["state"] == стан)
+
     return {
         "direction_key": ключ,
         # Порядок перевірок оголошений тут, щоб екран не сортував сам.
         "checks": [перевірки[ім] for ім in ПЕРЕВІРКИ],
         "checks_total": len(ПЕРЕВІРКИ),
-        "answered_from_this_field": виміряні,
-        "framed_but_not_measured_here": sum(
-            1 for п in перевірки.values() if п["state"] == ВІДПОВІДЬ_РАМКА),
-        "not_established": sum(1 for п in перевірки.values()
-                               if п["state"] == ВІДПОВІДЬ_НЕМА),
+        "answered_from_this_field": скільки(ВІДПОВІДЬ_Є),
+        "derived_for_this_field": скільки(ВІДПОВІДЬ_ПОХІДНА),
+        "transferred_not_measured_here": скільки(ВІДПОВІДЬ_ПЕРЕНЕСЕНА),
+        "framed_but_not_measured_here": скільки(ВІДПОВІДЬ_РАМКА),
+        "not_established": скільки(ВІДПОВІДЬ_НЕМА),
         "a_framed_check_is_a_proven_cause": False,
+        "a_transferred_check_was_measured_here": False,
+        "a_catalogue_instrument_is_a_field_applicable_option": False,
         "an_unmeasured_check_is_zero": False,
         "direction_has_agronomic_content_without_local_data": True,
+        # ── ЧЕСНА МЕЖА · ЦЕ НЕ FF-B ─────────────────────────────────────
+        "is_a_field_specific_decision_case": False,
+        "ff_b_decision_case_implemented": False,
+        "what_ff_b_still_requires": [
+            "stable field × crop × season Case identity that persists",
+            "field-specific canonical claims and signals, not a framework",
+            "supported alternative mechanisms each with their own status",
+            "candidate actions bound to that Case, not to the catalogue",
+            "persisted findings that later screens read instead of "
+            "recomputing their own truth",
+        ],
     }
 
 
@@ -1100,6 +1248,20 @@ def специфікація():
         "coverage_checks": list(ПЕРЕВІРКИ),
         "coverage_check_labels": dict(ПЕРЕВІРКА_НАЗВА),
         "coverage_states": list(СТАНИ_ПЕРЕВІРКИ),
+        "coverage_state_labels": dict(СТАН_НАЗВА),
+        # ── ЩО ПОКРИТТЯ БІЛЬШЕ НЕ ПЛУТАЄ ────────────────────────────────
+        "evidence_origin_vocabulary": "app/core/evidence_runtime.py",
+        "evidence_origin_is_restated_here": False,
+        "a_nonempty_evidence_string_counts_as_measured_here": False,
+        "catalogue_presence_counts_as_field_applicability": False,
+        "coverage_reads_typed_money_records": True,
+        "coverage_reads_only_the_primary_headline": False,
+        "money_records_are_summed": False,
+        "transferred_diagnostic_is_a_booked_cause": False,
+        # ── ЧЕСНА МЕЖА ──────────────────────────────────────────────────
+        "is_a_field_specific_decision_case": False,
+        "ff_b_decision_case_implemented": False,
+        "framework_plus_coverage_equals_ff_b": False,
         "every_direction_is_framed_to_the_same_depth": True,
         "no_direction_is_the_main_example": True,
         "crop_affinity_is_one_parameter_of_rotation": True,
