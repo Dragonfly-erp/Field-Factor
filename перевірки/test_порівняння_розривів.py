@@ -602,9 +602,18 @@ class РівніДоказуЧесні(unittest.TestCase):
     def test_сильна_місцева_дія_з_MODERATE_лишається_локальною(self):
         о = self.сценарій(action_evidence_class="LOCALLY_VALIDATED",
                           evidence_strength="MODERATE",
-                          origin_type="LOCAL_ASSOCIATION")
+                          origin_type="MODELLED_ESTIMATE")
         self.assertEqual(о[FF.LOCAL]["state"], "VALUED")
         self.assertEqual(о[FF.EXPLORATORY]["state"], "NOT_ESTABLISHED")
+
+    def test_асоціація_не_видається_за_сильний_відгук_дії(self):
+        о = self.сценарій(action_evidence_class="LOCALLY_VALIDATED",
+                          evidence_strength="HIGH",
+                          origin_type="LOCAL_ASSOCIATION")
+        self.assertEqual(о[FF.LOCAL]["state"], "NOT_ESTABLISHED")
+        self.assertEqual(о[FF.EXPLORATORY]["state"], "VALUED")
+        self.assertIn("LOCAL_ASSOCIATION",
+                      о[FF.EXPLORATORY]["why_this_confidence"])
 
     def test_іноземне_походження_не_стає_локальним_через_клас(self):
         о = self.сценарій(action_evidence_class="LOCALLY_VALIDATED",
