@@ -193,107 +193,265 @@ class ВісімПеревірокПокриття(unittest.TestCase):
 
     ПОРОЖНІЙ = {"direction_key": "liming"}
 
+    def _перевірка(self, вантаж, імʼя):
+        return next(c for c in АГ.покриття(вантаж)["checks"]
+                    if c["check"] == імʼя)
+
     def test_вісім_перевірок_у_оголошеному_порядку(self):
         п = АГ.покриття(self.ПОРОЖНІЙ)
         self.assertEqual([c["check"] for c in п["checks"]],
                          list(АГ.ПЕРЕВІРКИ))
         self.assertEqual(п["checks_total"], 8)
 
-    def test_порожній_вантаж_дає_рамку_а_не_нуль(self):
-        """Немає даних — є агрономія. Це НЕ нульовий напрям."""
+    def test_порожній_вантаж_нічого_не_вимірює(self):
+        """РЕГРЕСІЯ. Раніше статичні ребра FF-A давали `ANSWERED`."""
         п = АГ.покриття(self.ПОРОЖНІЙ)
-        self.assertEqual(п["answered_from_this_field"], 1)  # інструменти
+        self.assertEqual(п["answered_from_this_field"], 0)
+        self.assertEqual(п["framed_but_not_measured_here"], 8)
         self.assertEqual(п["not_established"], 0)
         self.assertFalse(п["an_unmeasured_check_is_zero"])
         self.assertTrue(п["direction_has_agronomic_content_without_local_data"])
 
     def test_жодна_перевірка_не_лишається_без_відповіді(self):
-        """Ні для одного з дев'яти напрямів, навіть без даних."""
         for к in КЛЮЧІ:
             п = АГ.покриття({"direction_key": к})
             for c in п["checks"]:
                 with self.subTest("%s/%s" % (к, c["check"])):
                     self.assertNotEqual(c["state"], АГ.ВІДПОВІДЬ_НЕМА)
+                    self.assertTrue(c["state_label"])
 
     def test_рамкова_перевірка_не_доведена_причина(self):
         п = АГ.покриття(self.ПОРОЖНІЙ)
         self.assertFalse(п["a_framed_check_is_a_proven_cause"])
-
-    def test_виміряне_на_полі_відрізняється_від_рамкового(self):
-        п = АГ.покриття({"direction_key": "nutrition",
-                         "negative_evidence": ["норма азоту без аналізу"]})
-        помилки = next(c for c in п["checks"]
-                       if c["check"] == АГ.П_ПОМИЛКИ)
-        self.assertEqual(помилки["state"], АГ.ВІДПОВІДЬ_Є)
-        self.assertEqual(помилки["from_this_field"],
-                         ["норма азоту без аналізу"])
-        self.assertTrue(помилки["from_the_framework"])
-        сильні = next(c for c in п["checks"] if c["check"] == АГ.П_СИЛЬНІ)
-        self.assertEqual(сильні["state"], АГ.ВІДПОВІДЬ_РАМКА)
+        self.assertFalse(п["a_transferred_check_was_measured_here"])
 
     def test_порожній_список_не_є_відповіддю(self):
-        """`[]` і «є запис» — різні речі."""
-        п = АГ.покриття({"direction_key": "tillage",
-                         "positive_evidence": []})
-        сильні = next(c for c in п["checks"] if c["check"] == АГ.П_СИЛЬНІ)
-        self.assertEqual(сильні["state"], АГ.ВІДПОВІДЬ_РАМКА)
-
-    def test_історична_гривня_зарахована_лише_історичною(self):
-        історія = {"direction_key": "water", "monetary_headline": {"primary": {
-            "is_historical": True, "is_prospective": False,
-            "uah_per_ha": "-1959.95"}}}
-        п = АГ.покриття(історія)
-        c = next(c for c in п["checks"] if c["check"] == АГ.П_ІСТОРІЯ)
-        self.assertEqual(c["state"], АГ.ВІДПОВІДЬ_Є)
-        self.assertEqual(c["uah_per_ha"], "-1959.95")
-
-    def test_майбутня_гривня_не_зараховується_історичною(self):
-        """Проспективна сума НЕ закриває історичну перевірку."""
-        майбутнє = {"direction_key": "rotation", "monetary_headline": {
-            "primary": {"is_historical": False, "is_prospective": True,
-                        "uah_per_ha": "3750.00",
-                        "why": "історичного числа немає"}}}
-        п = АГ.покриття(майбутнє)
-        історія = next(c for c in п["checks"] if c["check"] == АГ.П_ІСТОРІЯ)
-        можливість = next(c for c in п["checks"] if c["check"] == АГ.П_МАЙБУТНЄ)
-        self.assertEqual(історія["state"], АГ.ВІДПОВІДЬ_РАМКА)
-        self.assertIsNone(історія["uah_per_ha"])
-        self.assertEqual(історія["why_not_here"], "історичного числа немає")
-        self.assertEqual(можливість["state"], АГ.ВІДПОВІДЬ_Є)
-
-    def test_сценарій_без_заголовка_закриває_перевірку_можливості(self):
-        п = АГ.покриття({"direction_key": "sowing", "conditional_scenarios": [
-            {"preplanning_gross_uah_per_ha": "1200.00"}]})
-        c = next(c for c in п["checks"] if c["check"] == АГ.П_МАЙБУТНЄ)
-        self.assertEqual(c["state"], АГ.ВІДПОВІДЬ_Є)
-
-    def test_сценарій_без_гривні_не_закриває_можливості(self):
-        п = АГ.покриття({"direction_key": "sowing", "conditional_scenarios": [
-            {"preplanning_gross_uah_per_ha": None}]})
-        c = next(c for c in п["checks"] if c["check"] == АГ.П_МАЙБУТНЄ)
+        c = self._перевірка({"direction_key": "tillage",
+                             "positive_evidence": []}, АГ.П_СИЛЬНІ)
         self.assertEqual(c["state"], АГ.ВІДПОВІДЬ_РАМКА)
 
-    def test_інструменти_є_завжди_бо_не_залежать_від_даних(self):
-        for к in КЛЮЧІ:
-            п = АГ.покриття({"direction_key": к})
-            c = next(c for c in п["checks"] if c["check"] == АГ.П_ІНСТРУМЕНТИ)
-            with self.subTest(к):
+
+class ПоходженняВирішуєРівень(unittest.TestCase):
+    """РЕГРЕСІЯ. Непорожній рядок зараховувався як «виміряно тут»."""
+
+    def _з_походженням(self, походження):
+        return {"direction_key": "nutrition",
+                "negative_evidence": ["норма азоту без аналізу"],
+                "evidence_origin": походження}
+
+    def test_запис_і_вимір_це_виміряно_тут(self):
+        for походження in ("DIRECT_MEASUREMENT", "OBSERVED_RECORD"):
+            with self.subTest(походження):
+                c = next(c for c in АГ.покриття(
+                    self._з_походженням(походження))["checks"]
+                    if c["check"] == АГ.П_ПОМИЛКИ)
                 self.assertEqual(c["state"], АГ.ВІДПОВІДЬ_Є)
-                self.assertGreaterEqual(c["instruments_visible"], 5)
 
-    def test_вода_й_точність_не_мають_власних_рішень_у_покритті(self):
-        for к in ("water", "precision"):
-            п = АГ.покриття({"direction_key": к})
-            c = next(c for c in п["checks"] if c["check"] == АГ.П_ІНСТРУМЕНТИ)
-            with self.subTest(к):
-                self.assertEqual(c["decided_here"], [])
+    def test_похідне_обчислення_не_вимір(self):
+        c = next(c for c in АГ.покриття(
+            self._з_походженням("DERIVED_CALCULATION"))["checks"]
+            if c["check"] == АГ.П_ПОМИЛКИ)
+        self.assertEqual(c["state"], АГ.ВІДПОВІДЬ_ПОХІДНА)
 
-    def test_невизначеність_завжди_названа(self):
+    def test_перенесене_не_виміряно_тут(self):
+        for походження in ("MODELLED_ESTIMATE", "TRANSFERRED_BENCHMARK",
+                           "EXTERNAL_RESEARCH", "NORMATIVE_RULE",
+                           "EXPERT_RULE", "LOCAL_ASSOCIATION"):
+            with self.subTest(походження):
+                c = next(c for c in АГ.покриття(
+                    self._з_походженням(походження))["checks"]
+                    if c["check"] == АГ.П_ПОМИЛКИ)
+                self.assertEqual(c["state"], АГ.ВІДПОВІДЬ_ПЕРЕНЕСЕНА)
+
+    def test_невідоме_походження_лишає_рамку(self):
+        """Невідоме походження НЕ підвищує перевірку до виміру."""
+        for походження in (None, "", "UNKNOWN_ORIGIN", "вигадка"):
+            with self.subTest(repr(походження)):
+                c = next(c for c in АГ.покриття(
+                    self._з_походженням(походження))["checks"]
+                    if c["check"] == АГ.П_ПОМИЛКИ)
+                self.assertEqual(c["state"], АГ.ВІДПОВІДЬ_РАМКА)
+
+    def test_словник_походжень_не_дублюється(self):
+        с = АГ.специфікація()
+        self.assertEqual(с["evidence_origin_vocabulary"],
+                         "app/core/evidence_runtime.py")
+        self.assertFalse(с["evidence_origin_is_restated_here"])
+        self.assertFalse(
+            с["a_nonempty_evidence_string_counts_as_measured_here"])
+
+    def test_походження_їде_в_перевірку_доказу(self):
+        c = next(c for c in АГ.покриття({
+            "direction_key": "water", "evidence_strength": "LOW",
+            "evidence_origin": "TRANSFERRED_BENCHMARK"})["checks"]
+            if c["check"] == АГ.П_ДОКАЗ)
+        self.assertEqual(c["evidence_origin"], "TRANSFERRED_BENCHMARK")
+        self.assertEqual(c["evidence_origin_classifies_as"],
+                         АГ.ВІДПОВІДЬ_ПЕРЕНЕСЕНА)
+
+
+class КаталогНеПольовийФакт(unittest.TestCase):
+    """РЕГРЕСІЯ. Наявність ребра FF-A давала `ANSWERED` на порожньому полі."""
+
+    def test_каталог_без_виведеної_дії_лишається_рамкою(self):
         for к in КЛЮЧІ:
-            п = АГ.покриття({"direction_key": к})
-            c = next(c for c in п["checks"] if c["check"] == АГ.П_ДОКАЗ)
+            c = next(c for c in АГ.покриття({"direction_key": к})["checks"]
+                     if c["check"] == АГ.П_ІНСТРУМЕНТИ)
             with self.subTest(к):
-                self.assertTrue(c["uncertainty_named"])
+                self.assertEqual(c["state"], АГ.ВІДПОВІДЬ_РАМКА)
+                self.assertGreaterEqual(c["instruments_in_the_catalogue"], 5)
+                self.assertFalse(c["catalogue_presence_is_field_applicability"])
+                self.assertIn("proves nothing about THIS",
+                              c["why_catalogue_is_not_enough"])
+
+    def test_виведена_дія_без_джерельного_відгуку_ще_не_вимір(self):
+        c = next(c for c in АГ.покриття({
+            "direction_key": "protection",
+            "possible_actions": [{"action_id": "action.rotate_moa"}]
+            })["checks"] if c["check"] == АГ.П_ІНСТРУМЕНТИ)
+        self.assertEqual(c["state"], АГ.ВІДПОВІДЬ_РАМКА)
+        self.assertEqual(c["surfaced_by_this_field"], ["action.rotate_moa"])
+        self.assertFalse(c["a_sourced_response_exists_here"])
+
+    def test_виведена_дія_з_джерельним_відгуком_це_вимір(self):
+        c = next(c for c in АГ.покриття({
+            "direction_key": "protection",
+            "possible_actions": [{"action_id": "action.rotate_moa"}],
+            "conditional_response": "CONDITIONAL_RESPONSE_SUPPORTED",
+            })["checks"] if c["check"] == АГ.П_ІНСТРУМЕНТИ)
+        self.assertEqual(c["state"], АГ.ВІДПОВІДЬ_Є)
+        self.assertTrue(c["a_sourced_response_exists_here"])
+
+    def test_сценарій_із_джерелом_теж_рахується(self):
+        c = next(c for c in АГ.покриття({
+            "direction_key": "rotation",
+            "possible_actions": [{"action_id": "action.adjust_rotation"}],
+            "conditional_scenarios": [{"response_model": "response.rotation"}],
+            })["checks"] if c["check"] == АГ.П_ІНСТРУМЕНТИ)
+        self.assertEqual(c["state"], АГ.ВІДПОВІДЬ_Є)
+
+    def test_специфікація_забороняє_каталожну_застосовність(self):
+        self.assertFalse(АГ.специфікація()[
+            "catalogue_presence_counts_as_field_applicability"])
+
+
+class ГрошіЧитаютьсяЗаТипом(unittest.TestCase):
+    """РЕГРЕСІЯ. Покриття читало лише `primary` і плутало контури."""
+
+    def _вантаж(self, **типи):
+        return {"direction_key": "water",
+                "monetary_headline": {
+                    "primary": {"money_type": next(iter(типи), None)},
+                    "by_money_type": типи}}
+
+    def test_суворий_історичний_це_вимір(self):
+        c = next(c for c in АГ.покриття(self._вантаж(
+            STRICT_HISTORICAL_ATTRIBUTION={
+                "money_type": "STRICT_HISTORICAL_ATTRIBUTION",
+                "uah_per_ha": "-1959.95"}))["checks"]
+            if c["check"] == АГ.П_ІСТОРІЯ)
+        self.assertEqual(c["state"], АГ.ВІДПОВІДЬ_Є)
+        self.assertEqual(c["strict_uah_per_ha"], "-1959.95")
+
+    def test_перенесена_діагностика_не_бронь(self):
+        c = next(c for c in АГ.покриття(self._вантаж(
+            HISTORICAL_DIAGNOSTIC_TRANSFERRED={
+                "money_type": "HISTORICAL_DIAGNOSTIC_TRANSFERRED",
+                "uah_per_ha": "-800.00"}))["checks"]
+            if c["check"] == АГ.П_ІСТОРІЯ)
+        self.assertEqual(c["state"], АГ.ВІДПОВІДЬ_ПЕРЕНЕСЕНА)
+        self.assertEqual(c["transferred_diagnostic_uah_per_ha"], "-800.00")
+        self.assertIsNone(c["strict_uah_per_ha"])
+        self.assertFalse(c["transferred_diagnostic_is_a_booked_cause"])
+
+    def test_проспективна_сума_не_закриває_історію(self):
+        """`primary` міг бути проспективним — історія читала його."""
+        вантаж = {"direction_key": "rotation", "monetary_headline": {
+            "primary": {"money_type": "PROSPECTIVE_ACTION_GROSS",
+                        "uah_per_ha": "3750.00", "is_prospective": True},
+            "by_money_type": {"PROSPECTIVE_ACTION_GROSS": {
+                "money_type": "PROSPECTIVE_ACTION_GROSS",
+                "uah_per_ha": "3750.00"}}}}
+        п = АГ.покриття(вантаж)
+        історія = next(c for c in п["checks"] if c["check"] == АГ.П_ІСТОРІЯ)
+        майбутнє = next(c for c in п["checks"] if c["check"] == АГ.П_МАЙБУТНЄ)
+        self.assertEqual(історія["state"], АГ.ВІДПОВІДЬ_РАМКА)
+        self.assertIsNone(історія["strict_uah_per_ha"])
+        self.assertEqual(майбутнє["state"], АГ.ВІДПОВІДЬ_ПЕРЕНЕСЕНА)
+
+    def test_історичний_заголовок_не_ховає_проспективної_суми(self):
+        """І навпаки: `primary` історичний, а проспективна сума є."""
+        вантаж = self._вантаж(
+            STRICT_HISTORICAL_ATTRIBUTION={
+                "money_type": "STRICT_HISTORICAL_ATTRIBUTION",
+                "uah_per_ha": "-1959.95"},
+            PROSPECTIVE_ACTION_GROSS={
+                "money_type": "PROSPECTIVE_ACTION_GROSS",
+                "uah_per_ha": "3750.00"})
+        п = АГ.покриття(вантаж)
+        майбутнє = next(c for c in п["checks"] if c["check"] == АГ.П_МАЙБУТНЄ)
+        self.assertEqual(майбутнє["state"], АГ.ВІДПОВІДЬ_ПЕРЕНЕСЕНА)
+        self.assertEqual(майбутнє["typed_records"][0]["uah_per_ha"],
+                         "3750.00")
+
+    def test_просторова_економія_читається_окремо(self):
+        c = next(c for c in АГ.покриття(self._вантаж(
+            SPATIAL_COST_AVOIDANCE={"money_type": "SPATIAL_COST_AVOIDANCE",
+                                    "uah_per_ha": "420.00"}))["checks"]
+            if c["check"] == АГ.П_МАЙБУТНЄ)
+        self.assertEqual([з["money_type"] for з in c["typed_records"]],
+                         ["SPATIAL_COST_AVOIDANCE"])
+
+    def test_типи_не_сумуються(self):
+        п = АГ.покриття(self._вантаж(
+            STRICT_HISTORICAL_ATTRIBUTION={
+                "money_type": "STRICT_HISTORICAL_ATTRIBUTION",
+                "uah_per_ha": "-1000.00"},
+            HISTORICAL_DIAGNOSTIC_TRANSFERRED={
+                "money_type": "HISTORICAL_DIAGNOSTIC_TRANSFERRED",
+                "uah_per_ha": "-500.00"}))
+        історія = next(c for c in п["checks"] if c["check"] == АГ.П_ІСТОРІЯ)
+        self.assertTrue(історія["records_are_not_summed"])
+        self.assertEqual(len(історія["typed_records"]), 2)
+        self.assertNotIn("-1500", str(історія))
+        self.assertFalse(АГ.специфікація()["money_records_are_summed"])
+
+    def test_заблокована_сума_несе_причину(self):
+        c = next(c for c in АГ.покриття(self._вантаж(
+            STRICT_HISTORICAL_ATTRIBUTION={
+                "money_type": "STRICT_HISTORICAL_ATTRIBUTION",
+                "uah_per_ha": None,
+                "why": "еталон сезону не придатний"}))["checks"]
+            if c["check"] == АГ.П_ІСТОРІЯ)
+        self.assertEqual(c["state"], АГ.ВІДПОВІДЬ_РАМКА)
+        self.assertEqual(c["why_not_here"], "еталон сезону не придатний")
+
+    def test_покриття_більше_не_читає_лише_primary(self):
+        с = АГ.специфікація()
+        self.assertTrue(с["coverage_reads_typed_money_records"])
+        self.assertFalse(с["coverage_reads_only_the_primary_headline"])
+
+
+class ЦеЩеНеFFB(unittest.TestCase):
+    """Рамка плюс покриття не є польовим Decision Case — і каже це."""
+
+    def test_покриття_прямо_каже_що_це_не_case(self):
+        п = АГ.покриття({"direction_key": "water"})
+        self.assertFalse(п["is_a_field_specific_decision_case"])
+        self.assertFalse(п["ff_b_decision_case_implemented"])
+        self.assertGreaterEqual(len(п["what_ff_b_still_requires"]), 5)
+
+    def test_специфікація_не_оголошує_ff_b_виконаним(self):
+        с = АГ.специфікація()
+        self.assertFalse(с["ff_b_decision_case_implemented"])
+        self.assertFalse(с["framework_plus_coverage_equals_ff_b"])
+        self.assertFalse(с["is_a_field_specific_decision_case"])
+
+    def test_названо_саме_чого_бракує(self):
+        бракує = " ".join(АГ.покриття({"direction_key": "water"})[
+            "what_ff_b_still_requires"])
+        self.assertIn("Case identity", бракує)
+        self.assertIn("persisted findings", бракує)
 
 
 class МовоюАгронома(unittest.TestCase):
