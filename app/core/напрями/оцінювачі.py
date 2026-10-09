@@ -21,6 +21,7 @@ import statistics as st
 from app.core import canonical_registry as КР
 from app.core import evidence_runtime as E
 from app.core import відгук_ґрунту as ВГ
+from app.core.напрями import інструменти as ІН
 from app.core.напрями import кількісно as КВ
 from app.core.напрями import (АВТОРИТЕТ_ПОПЕРЕДНІЙ, БЕЗ_АГРОВІКНА, БЕЗ_ВХОДУ,
                               БЕЗ_ЖУРНАЛУ, БЕЗ_ЗОНАЛЬНОГО_ВІДГУКУ,
@@ -127,7 +128,18 @@ class Оцінка:
             "missing_inputs": list(self.missing_inputs),
             "missing_model_reasons": list(self.missing_reasons),
             # ── що з цим можна зробити ────────────────────────────────────
-            "possible_actions": [життєвий_цикл(д) for д in self.actions],
+            "possible_actions": [життєвий_цикл(д, self.key)
+                                 for д in self.actions],
+            # FF-A · УСІ інструменти, дотичні до цього напряму, а не лише
+            # ті, що вивів розбір саме цього поле-сезону. Агроном має
+            # бачити повний набір важелів напряму, із роллю кожного й
+            # відповідальним за рішення.
+            "available_instruments": ІН.інструменти_напряму(self.key),
+            "direction_owns_a_decision": any(
+                р["role"] == ІН.РОЛЬ_РІШЕННЯ
+                for р in ІН.інструменти_напряму(self.key)),
+            "why_direction_owns_no_decision": (
+                ІН.напрям_без_власного_рішення(self.key)),
             "conditional_response": self.response,
             "response_applicability": self.applicability,
             "production_risk": self.risk,
@@ -247,12 +259,18 @@ def зведений_стан_числа(ефекти):
     return ЧИСЛО_НЕ_ПОРАХОВАНЕ
 
 
-def життєвий_цикл(дія):
+def життєвий_цикл(дія, напрям=None):
     """Життєвий цикл канонічної дії · REGISTER_ONLY не є рекомендацією.
 
     НАВІЩО. У реєстрі частина дій залочена лише за тожсамістю і до рантайму
     не підключена. Віддати її фронтендові без цієї позначки означало б
     показати як чинний інструмент те, чого продукт ще не виконує.
+
+    FF-A · ДО ЦЬОГО ДОДАНО ПРИВʼЯЗКУ. Разом із життєвим циклом дія тепер
+    несе свою РОЛЬ у цьому напрямі, механізм клієнтською мовою, групу
+    перекриття та ВЛАСНИКА остаточного рішення. Без цього екран не
+    відрізняв би «тут це рішення ухвалюється» від «тут це лише видно».
+    Прив'язка ЧИТАЄТЬСЯ з однієї матриці, а не повторюється тут.
     """
     if not isinstance(дія, dict) or not дія.get("action_id"):
         return дія
@@ -270,6 +288,22 @@ def життєвий_цикл(дія):
             "the product runtime: it is a named instrument, not an executable "
             "recommendation" if цикл == ДІЯ_ЛИШЕ_РЕЄСТР else None),
     })
+    запис = ІН.інструмент(ід)
+    if запис is not None:
+        вихід["solver_owner"] = запис["solver_owner"]
+        вихід["solver_owner_label"] = запис["solver_owner_label"]
+        вихід["decision_direction"] = запис["decision_direction"]
+        ребро = запис["directions"].get(напрям) if напрям else None
+        if ребро is not None:
+            вихід["role_in_this_direction"] = ребро["role"]
+            вихід["role_label"] = ребро["role_label"]
+            вихід["role_meaning"] = ребро["role_meaning"]
+            вихід["mechanism_in_this_direction"] = ребро["mechanism"]
+            вихід["overlap_group"] = ребро["overlap_group"]
+            вихід["is_a_second_action"] = False
+            вихід["creates_additional_money"] = False
+        вихід["also_visible_in_directions"] = [
+            к for к in ІН.напрями_інструмента(ід) if к != напрям]
     return вихід
 
 
