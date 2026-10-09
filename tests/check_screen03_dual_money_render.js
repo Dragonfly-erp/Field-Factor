@@ -340,9 +340,7 @@ assert.match(gaps,/1,600 т\/га/,'FF-B: separate factor estimate is visible');
 assert.match(gaps,/0,400 т\/га/,'FF-B: a signed discrepancy is not hidden');
 assert.match(gaps,/НЕ завершений другий Yield Gap/,
   'FF-B: the partial challenger is never misrepresented as the final gap');
-assert.ok(source.includes('
-+'{yieldGapComparisonMarkup(season.yield_gap_two_views)}'+'
-+'{apiDirectionDetail(selected)}'),
+assert.ok(source.includes(String.fromCharCode(36)+'{yieldGapComparisonMarkup(season.yield_gap_two_views)}'+String.fromCharCode(36)+'{apiDirectionDetail(selected)}'),
   'FF-B: two-gap section is in selected detail without modifying the petal graph');
 
 const noGap=context.yieldGapComparisonMarkup({
