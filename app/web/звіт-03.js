@@ -1205,8 +1205,16 @@ window.Фактор03 = (() => {
       const n=moneyNumber(v);
       return n===null?null:`${n>0?'+':n<0?'−':''}${num(Math.abs(n),3)} т/га`;
     };
-    const y4Money=moneyText(y4.gross_shortfall_uah_per_ha,{signed:true});
-    const factorMoney=moneyText(factor.gross_uah_per_ha,{signed:true});
+    /* A yield shortfall is a negative ECONOMIC IMPACT. The backend stores
+       its non-negative magnitude; minus is a display-only label, not a
+       client monetary computation. Never paint an invalid negative input. */
+    const lossLabel=value=>{
+      const n=moneyNumber(value);
+      const amount=moneyText(value,{signed:false});
+      return n===null||n<0||amount===null?null:(n>0?'−':'')+amount;
+    };
+    const y4Money=lossLabel(y4.gross_shortfall_uah_per_ha);
+    const factorMoney=lossLabel(factor.gross_uah_per_ha);
     const gap=tonnes(difference.y4_minus_factor_orientation_t_ha);
     const y4Phys=tonnes(y4.shortfall_t_ha);
     const factorPhys=tonnes(factor.physical_t_ha);
