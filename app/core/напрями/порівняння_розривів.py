@@ -141,10 +141,12 @@ def _strong_local(s, direction=None):
                 % (сила or "UNASSESSED"))
         # A copied local-looking class cannot override an explicitly
         # external/transferred provenance. Origin and strength are distinct.
-        if походження in ("TRANSFERRED_BENCHMARK", "EXTERNAL_RESEARCH"):
+        if походження in ("TRANSFERRED_BENCHMARK", "EXTERNAL_RESEARCH",
+                          "LOCAL_ASSOCIATION"):
             return False, (
                 "the ACTION carries a local validation class but its "
-                "origin is %s: this conflicts with local attribution, so "
+                "origin is %s: association-only or transferred origin "
+                "does not establish a locally validated response, so "
                 "the stronger-local tier is not established" % походження)
         return True, (
             "the ACTION response itself is locally identified or validated "
