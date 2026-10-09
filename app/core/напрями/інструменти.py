@@ -43,6 +43,37 @@ from app.core.напрями import КЛЮЧІ
 ВЕРСІЯ = "screen03-action-direction-solver/1.0.0"
 СХЕМА = "fieldfactor.screen03-action-matrix/v1.0"
 
+# ── A2 · ГОТОВНІСТЬ · ОКРЕМО ВІД ЖИТТЄВОГО ЦИКЛУ КАТАЛОГУ ───────────────
+#
+# РЕГРЕСІЯ, ЯКУ ТУТ ВИПРАВЛЕНО. Попередня редакція виводила
+# `is_connected_to_runtime = (lifecycle_state == ACTIVE)`. Це змішувало
+# дві РІЗНІ речі: «канонічна тожсамість затверджена в каталозі» і «для
+# цього поля існує підключена модель відгуку, перевірена застосовність і
+# виконувана рекомендація». ACTIVE у каталозі НЕ доводить жодного з
+# трьох. Екран читав цей прапорець як готовність і ховав попередження.
+#
+# Нового авторитету готовності тут НЕ створюється: матриця взагалі не
+# знає поля. Вона лише чесно каже, що готовність ЗВІДСИ не встановлена,
+# а REGISTER_ONLY не підключений напевно.
+ГОТОВНІСТЬ_НЕ_ПІДКЛЮЧЕНО = "NOT_CONNECTED"
+ГОТОВНІСТЬ_НЕ_ПЕРЕВІРЕНО = "CATALOG_ACTIVE_FIELD_READINESS_UNVERIFIED"
+ГОТОВНОСТІ = (ГОТОВНІСТЬ_НЕ_ПІДКЛЮЧЕНО, ГОТОВНІСТЬ_НЕ_ПЕРЕВІРЕНО)
+ГОТОВНІСТЬ_НАЗВА = {
+    ГОТОВНІСТЬ_НЕ_ПІДКЛЮЧЕНО: "Ще не підключений до виконання",
+    ГОТОВНІСТЬ_НЕ_ПЕРЕВІРЕНО: "Придатність для цього поля не перевірена",
+}
+ГОТОВНІСТЬ_ЧОМУ = {
+    ГОТОВНІСТЬ_НЕ_ПІДКЛЮЧЕНО: (
+        "the canonical identity is approved and locked, but this instrument "
+        "is NOT connected to the product runtime: it is a named instrument, "
+        "never an available recommendation"),
+    ГОТОВНІСТЬ_НЕ_ПЕРЕВІРЕНО: (
+        "the canonical identity is approved and the instrument exists in the "
+        "product, but being in the catalogue proves nothing about THIS "
+        "field: a connected response model, verified applicability and an "
+        "economic basis are established per field-season, not here"),
+}
+
 # ── РОЛЬ РЕБРА · у якій якості напрям бачить цей інструмент ──────────────
 РОЛЬ_РІШЕННЯ = "PRIMARY_DECISION"
 РОЛЬ_ДІАГНОЗ = "DIAGNOSTIC_LINK"
@@ -458,11 +489,24 @@ def зібрати(матриця):
     """
     інструменти = {}
     for action_id, солвер, ребра in матриця:
+        # A1 · ДУБЛЬ ВЕРХНЬОГО РІВНЯ. Попередня редакція робила
+        # `інструменти[action_id] = ...` без перевірки, і другий запис
+        # ТИХО затирав першому власника рішення й усі ролі — рівно та
+        # колізія, проти якої ця матриця й існує. Сторожі перевіряли
+        # дубль НАПРЯМУ всередині одного інструмента, а не дубль самого
+        # інструмента.
+        if action_id in інструменти:
+            raise ValueError(
+                "дубль інструмента в матриці: %s уже визначено (власник "
+                "%s); друге визначення затерло б перше"
+                % (action_id, інструменти[action_id]["solver_owner"]))
         # Невідомий ID тут — помилка збірки, а не вигадана сутність.
         сутність = КР.get_entity(action_id)
         if сутність.semantic_type != КР.SemanticType.ACTION:
             raise ValueError("не ACTION у матриці інструментів: %s" % action_id)
-        чинний = сутність.lifecycle_state == КР.LifecycleState.ACTIVE
+        у_каталозі = сутність.lifecycle_state == КР.LifecycleState.ACTIVE
+        готовність = (ГОТОВНІСТЬ_НЕ_ПЕРЕВІРЕНО if у_каталозі
+                      else ГОТОВНІСТЬ_НЕ_ПІДКЛЮЧЕНО)
         власні = [р for р in ребра if р["role"] == РОЛЬ_РІШЕННЯ]
         if len(власні) != 1:
             raise ValueError(
@@ -484,16 +528,17 @@ def зібрати(матриця):
             # канонічного реєстру, щоб двох правд про один ID не було.
             "lifecycle_state": сутність.lifecycle_state,
             "source_contract": сутність.source_contract,
-            "is_connected_to_runtime": чинний,
+            # A2 · ТРИ РІЗНІ ТВЕРДЖЕННЯ, ЯКІ БІЛЬШЕ НЕ ЗЛИТІ В ОДНЕ.
+            "catalog_identity_is_approved": True,
+            "runtime_readiness": готовність,
+            "runtime_readiness_label": ГОТОВНІСТЬ_НАЗВА[готовність],
+            "readiness_why": ГОТОВНІСТЬ_ЧОМУ[готовність],
+            "readiness_is_verified_for_this_field": False,
+            "readiness_authority": (
+                "per field-season evaluation · NOT the canonical catalogue "
+                "and NOT this matrix"),
             "may_be_offered_as_ready": False,
-            "readiness_why": (
-                "the canonical identity is approved and locked; being in the "
-                "catalogue never means the response, the rate or the "
-                "economics of this instrument is established"
-                if чинний else
-                "REGISTER_ONLY: the canonical identity is approved and "
-                "locked, but this instrument is NOT connected to runtime and "
-                "must never be presented as an available recommendation"),
+            "is_an_executable_recommendation": False,
             "solver_owner": солвер,
             "solver_owner_label": СОЛВЕР_НАЗВА[солвер],
             "decision_direction": власні[0]["direction_key"],
@@ -539,8 +584,16 @@ def інструменти_напряму(напрям):
             continue
         вихід.append(dict(ребро, action_id=action_id,
                           lifecycle_state=і["lifecycle_state"],
-                          is_connected_to_runtime=і["is_connected_to_runtime"],
+                          catalog_identity_is_approved=і[
+                              "catalog_identity_is_approved"],
+                          runtime_readiness=і["runtime_readiness"],
+                          runtime_readiness_label=і[
+                              "runtime_readiness_label"],
+                          readiness_is_verified_for_this_field=і[
+                              "readiness_is_verified_for_this_field"],
                           may_be_offered_as_ready=і["may_be_offered_as_ready"],
+                          is_an_executable_recommendation=і[
+                              "is_an_executable_recommendation"],
                           readiness_why=і["readiness_why"],
                           solver_owner=і["solver_owner"],
                           solver_owner_label=і["solver_owner_label"],
@@ -597,6 +650,7 @@ def специфікація():
     """Машиночитний контракт матриці · для екрана, звіту й сторожі."""
     чинні = sorted(a for a, і in ІНСТРУМЕНТИ.items()
                    if і["lifecycle_state"] == КР.LifecycleState.ACTIVE)
+    _ = чинні
     реєстрові = sorted(a for a, і in ІНСТРУМЕНТИ.items()
                        if і["lifecycle_state"] == КР.LifecycleState.REGISTER_ONLY)
     return {
@@ -634,6 +688,17 @@ def специфікація():
         "precision_solver_exists": False,
         "coverage": покриття(),
         "register_only_is_an_available_recommendation": False,
+        # ── A1 / A2 · ОГОЛОШЕНІ МЕЖІ ────────────────────────────────────
+        "duplicate_action_id_is_rejected": True,
+        "duplicate_action_id_silently_overwrites": False,
+        "readiness_states": list(ГОТОВНОСТІ),
+        "readiness_state_labels": dict(ГОТОВНІСТЬ_НАЗВА),
+        "catalog_active_means_runtime_ready": False,
+        "catalog_active_means_applicable_to_a_field": False,
+        "readiness_is_verified_by_this_matrix": False,
+        "readiness_authority": ("per field-season evaluation · NOT the "
+                                "canonical catalogue and NOT this matrix"),
+        "any_instrument_may_be_offered_as_ready": False,
         "matrix_implements_a_solver": False,
         "money_present": False,
     }
