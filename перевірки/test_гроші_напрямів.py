@@ -6,6 +6,7 @@
 відсутнє число не стає нулем, а модель відгуку не зʼявляється без джерела
 й воріт.
 """
+import json
 import pathlib
 import sys
 import unittest
@@ -1365,6 +1366,354 @@ class ПошуковаПробаНеЗеленийЗаголовок(unittest.Te
         п = ФН.заголовок(self._напрям(
             ("SOURCE_COMPATIBLE", "100.00")))["primary"]
         self.assertIn("response class first", п["headline_selected_by"])
+
+
+# ═════════════════════════════════════════════════════════════════════════
+# G1 · НЕВИЗНАЧЕНІСТЬ ЧИТАЄТЬСЯ В ГРИВНІ, А НЕ ЛИШЕ В ТОННАХ
+# ═════════════════════════════════════════════════════════════════════════
+
+
+class ДіапазонУГривні(unittest.TestCase):
+    """Гривня перша — отже й межі моделі мусять бути в гривні.
+
+    РЕГРЕСІЯ, ЯКУ СТЕРЕЖЕ ЦЕЙ КЛАС. `оцінити_сценарій` оцінював лише
+    ЦЕНТР, а діапазон лишався в тоннах. Екран, щоб показати межі в
+    гривні, мусив би сам множити тонни на ціну — тобто стати другим
+    калькулятором грошей. Тепер межі рахує той самий ціновий авторитет.
+    """
+
+    ВОРОТА = ГР.ворота_ціни(ЦІНА, КУЛЬТУРА)
+
+    def _сценарій(self, інтервал, дельта=0.5):
+        сцен = {"action_id": "action.adjust_rotation",
+                "conditional_delta_y": дельта,
+                "horizon": "the next season this crop returns",
+                "response_class": "CROSS_CROP_OR_POOLED_EXPLORATORY"}
+        if інтервал is not None:
+            сцен["uncertainty"] = {"interval_t_ha": інтервал}
+        return сцен
+
+    def test_центр_діапазону_дорівнює_головній_сумі(self):
+        """Один авторитет — одне число. Центр не рахується двічі."""
+        о = ГР.оцінити_сценарій(
+            self._сценарій({"low": 0.0, "central": 0.5, "high": 0.6}),
+            self.ВОРОТА)
+        self.assertEqual(о["preplanning_gross_uah_per_ha"], "3750.00")
+        self.assertEqual(о["preplanning_gross_range_uah_per_ha"]["central"],
+                         "3750.00")
+        self.assertTrue(о["preplanning_gross_range_central_matches_headline"])
+
+    def test_межі_рахуються_тією_самою_ціною(self):
+        о = ГР.оцінити_сценарій(
+            self._сценарій({"low": 0.1, "central": 0.5, "high": 0.9}),
+            self.ВОРОТА)
+        д = о["preplanning_gross_range_uah_per_ha"]
+        self.assertEqual(д["low"], "750.00")
+        self.assertEqual(д["high"], "6750.00")
+        self.assertEqual(о["preplanning_price_uah_t"], "7500.0")
+
+    def test_нульова_нижня_межа_це_число_а_не_відсутність(self):
+        """Нуль — чесна відповідь моделі, і він лишається нулем."""
+        о = ГР.оцінити_сценарій(
+            self._сценарій({"low": 0.0, "central": 0.5, "high": 0.6}),
+            self.ВОРОТА)
+        self.assertEqual(о["preplanning_gross_range_uah_per_ha"]["low"],
+                         "0.00")
+
+    def test_відсутній_інтервал_не_домальовується(self):
+        о = ГР.оцінити_сценарій(self._сценарій(None), self.ВОРОТА)
+        self.assertIsNone(о["preplanning_gross_range_uah_per_ha"])
+        self.assertEqual(о["preplanning_gross_range_state"],
+                         ГР.НЕМА_ДІАПАЗОНУ)
+        self.assertIn("are fabricated for it",
+                      о["preplanning_gross_range_why"])
+        # Головна сума при цьому лишається.
+        self.assertEqual(о["preplanning_gross_uah_per_ha"], "3750.00")
+
+    def test_непридатна_межа_лишається_null_із_причиною(self):
+        """«Не порахували» і «нуль» — різні відповіді."""
+        о = ГР.оцінити_сценарій(
+            self._сценарій({"low": -0.2, "central": 0.5, "high": "ні"}),
+            self.ВОРОТА)
+        д = о["preplanning_gross_range_uah_per_ha"]
+        self.assertIsNone(д["low"])
+        self.assertIsNone(д["high"])
+        self.assertEqual(д["central"], "3750.00")
+        причини = о["preplanning_gross_range_blocked_bounds"]
+        self.assertIn("negative", причини["low"])
+        self.assertIn("not a number", причини["high"])
+
+    def test_без_ціни_немає_жодної_межі_в_гривні(self):
+        ворота = ГР.ворота_ціни(None, КУЛЬТУРА)
+        о = ГР.оцінити_сценарій(
+            self._сценарій({"low": 0.0, "central": 0.5, "high": 0.6}),
+            ворота)
+        self.assertIsNone(о["preplanning_gross_uah_per_ha"])
+        self.assertIsNone(о["preplanning_gross_range_uah_per_ha"])
+        self.assertTrue(о["physical_estimate_preserved"])
+
+    def test_заблокований_горизонт_не_дає_меж(self):
+        сцен = self._сценарій({"low": 0.0, "central": 0.5, "high": 0.6})
+        сцен.pop("horizon")
+        о = ГР.оцінити_сценарій(сцен, self.ВОРОТА)
+        self.assertIsNone(о["preplanning_gross_range_uah_per_ha"])
+        self.assertEqual(о["preplanning_state"], ГР.НЕМА_ГОРИЗОНТУ)
+
+    def test_діапазон_не_ймовірність(self):
+        о = ГР.оцінити_сценарій(
+            self._сценарій({"low": 0.0, "central": 0.5, "high": 0.6}),
+            self.ВОРОТА)
+        self.assertFalse(о["preplanning_gross_range_is_a_probability"])
+        self.assertTrue(о["ui_must_not_multiply_bounds_by_price"])
+        self.assertIn("not a probability",
+                      о["preplanning_gross_range_meaning"])
+
+    def test_заголовок_несе_діапазон_у_гривні(self):
+        """Шов фінансів ПЕРЕДАЄ готові межі, а не рахує свої."""
+        сцен = self._сценарій({"low": 0.0, "central": 0.5, "high": 0.6})
+        о = ГР.оцінити_сценарій(сцен, self.ВОРОТА)
+        напрям = {"direction_key": "rotation", "crop": КУЛЬТУРА,
+                  "season": СЕЗОН, "assessment_direction": "LIMITING",
+                  "conditional_scenarios": [о], "effect_estimates": [],
+                  "strict_historical_attributions": [],
+                  "missing_model_reasons": []}
+        п = ФН.заголовок(напрям)["primary"]
+        self.assertEqual(п["uah_per_ha"], "3750.00")
+        self.assertEqual(п["sensitivity_range_uah_per_ha"],
+                         {"low": "0.00", "central": "3750.00",
+                          "high": "4500.00"})
+        self.assertEqual(п["sensitivity_range_uah_state"], ГР.ОЦІНЕНО)
+        self.assertFalse(п["sensitivity_range_is_a_probability"])
+        self.assertFalse(п["sensitivity_range_is_a_guaranteed_minimum"])
+        self.assertIn("гроші.py", п["sensitivity_range_uah_computed_by"])
+
+    def test_заголовок_без_діапазону_каже_чому(self):
+        о = ГР.оцінити_сценарій(self._сценарій(None), self.ВОРОТА)
+        напрям = {"direction_key": "rotation", "crop": КУЛЬТУРА,
+                  "season": СЕЗОН, "assessment_direction": "LIMITING",
+                  "conditional_scenarios": [о], "effect_estimates": [],
+                  "strict_historical_attributions": [],
+                  "missing_model_reasons": []}
+        п = ФН.заголовок(напрям)["primary"]
+        self.assertIsNone(п["sensitivity_range_uah_per_ha"])
+        self.assertEqual(п["sensitivity_range_uah_state"], ГР.НЕМА_ДІАПАЗОНУ)
+        self.assertIsNotNone(п["sensitivity_range_uah_why"])
+
+    def test_специфікація_оголошує_здатність(self):
+        с = ГР.специфікація()
+        self.assertTrue(с["preplanning_gross_range_supported"])
+        self.assertFalse(с["preplanning_gross_range_is_a_probability"])
+        self.assertFalse(с["preplanning_gross_range_is_a_guaranteed_minimum"])
+        self.assertFalse(с["preplanning_gross_range_fabricated_when_absent"])
+        self.assertTrue(с["ui_must_not_multiply_bounds_by_price"])
+
+    def test_округлення_те_саме_що_в_історичних_грошах(self):
+        """Межі й центр квантуються ROUND_HALF_UP, як оголошено."""
+        о = ГР.оцінити_сценарій(
+            self._сценарій({"low": 0.0000005, "central": 0.0000005,
+                            "high": 0.0000005}, дельта=0.0000005),
+            self.ВОРОТА)
+        # 0.0000005 × 7500 = 0.00375 → 0.00 за будь-якого режиму;
+        # наступний крок перевіряє саме половину копійки.
+        о2 = ГР.оцінити_сценарій(
+            self._сценарій({"low": 0.000001, "central": 0.000001,
+                            "high": 0.000001}, дельта=0.000001),
+            self.ВОРОТА)
+        self.assertEqual(о["preplanning_gross_uah_per_ha"], "0.00")
+        # 0.000001 × 7500 = 0.0075 → HALF_UP дає 0.01, HALF_EVEN дало б 0.01
+        # теж; половина копійки рівно — 0.000002 × 7500 = 0.015.
+        о3 = ГР.оцінити_сценарій(
+            self._сценарій({"low": 0.000002, "central": 0.000002,
+                            "high": 0.000002}, дельта=0.000002),
+            self.ВОРОТА)
+        self.assertEqual(о2["preplanning_gross_uah_per_ha"], "0.01")
+        self.assertEqual(о3["preplanning_gross_uah_per_ha"], "0.02")
+        self.assertEqual(
+            о3["preplanning_gross_range_uah_per_ha"]["central"], "0.02")
+
+
+# ═════════════════════════════════════════════════════════════════════════
+# G2 · ЗВЕДЕНИЙ ДІ — НЕ МІНІМУМ ОДНОГО ПОЛЯ
+# ═════════════════════════════════════════════════════════════════════════
+
+
+class ЗведенийДІНеМінімумПоля(unittest.TestCase):
+    """95 % ДІ описує, де лежить СЕРЕДНЄ по 738 дослідах.
+
+    Подане нижньою межею чутливості, воно читалось би як «навіть у
+    найгіршому разі буде +16 %». Саме дослідження такого не каже: воно
+    повідомляє пари культур із НЕЗНАЧУЩИМ відгуком. Отже нуль входить у
+    можливі наслідки для некаліброваної пари.
+    """
+
+    def test_нижня_межа_пошукового_контрасту_нульова(self):
+        self.assertEqual(ВД.R1_МОНО_ЧАСТКИ["low"], 0.0)
+        підстави = ВД.R1_МОНО_ПІДСТАВИ
+        self.assertIn("NO POSITIVE EFFECT", підстави["low"])
+        self.assertFalse(підстави["lower_bound_is_the_published_ci_low"])
+        self.assertTrue(підстави["zero_is_inside_the_decision_sensitivity"])
+
+    def test_опублікований_ді_збережено_окремо(self):
+        """Науковий факт не видаляється — він перестає бути мінімумом."""
+        ді = ВД.R1_МОНО_ОПУБЛІКОВАНИЙ_ДІ
+        self.assertEqual(ді["ci_low"], 0.16)
+        self.assertEqual(ді["ci_high"], 0.24)
+        self.assertEqual(ді["pooled_mean"], 0.20)
+        self.assertIn("MEAN", ді["what_it_describes"])
+        self.assertEqual(ВД.R1_МОНО_ПІДСТАВИ["published_pooled_ci"], ді)
+
+    def test_центр_не_змінився_отже_числа_не_зникли(self):
+        """Owner просив НЕ видаляти провізорні гривні. Центр той самий."""
+        відгук = ВД.ротація_відгук("Соняшник", 3, 2.5)
+        self.assertTrue(відгук["applicable"])
+        self.assertEqual(відгук["response_class"],
+                         ВД.КЛАС_ПОШУКОВИЙ)
+        self.assertAlmostEqual(відгук["central_delta_y_t_ha"], 0.5, places=6)
+        self.assertEqual(відгук["delta_y_t_ha"]["low"], 0.0)
+        self.assertAlmostEqual(відгук["delta_y_t_ha"]["high"], 0.6, places=6)
+
+    def test_верхня_межа_названа_порівнянням_а_не_прогнозом(self):
+        self.assertIn("NOT a credible upper bound",
+                      ВД.R1_МОНО_ПІДСТАВИ["high"])
+
+    def test_пошукова_гривня_має_нульову_нижню_межу(self):
+        """Наскрізно: модель → ціна → заголовок."""
+        відгук = ВД.ротація_відгук("Соняшник", 3, 2.5)
+        сцен = {"action_id": "action.adjust_rotation",
+                "conditional_delta_y": відгук["central_delta_y_t_ha"],
+                "horizon": "the next season this crop returns",
+                "response_class": відгук["response_class"],
+                "uncertainty": {"interval_t_ha": відгук["delta_y_t_ha"]}}
+        о = ГР.оцінити_сценарій(сцен, ГР.ворота_ціни(ЦІНА, КУЛЬТУРА))
+        д = о["preplanning_gross_range_uah_per_ha"]
+        self.assertEqual(д["low"], "0.00")
+        self.assertEqual(д["central"], "3750.00")
+        self.assertEqual(д["high"], "4500.00")
+
+    def test_специфікація_каже_що_ді_не_мінімум(self):
+        с = ВД.специфікація()
+        self.assertFalse(с["pooled_ci_is_used_as_a_field_minimum"])
+        self.assertTrue(с["exploratory_lower_bound_includes_no_effect"])
+        self.assertEqual(с["monoculture_decision_sensitivity"]["low"], 0.0)
+        self.assertEqual(с["monoculture_published_pooled_ci"]["ci_low"], 0.16)
+
+    def test_сумісний_із_джерелом_контраст_не_зачеплено(self):
+        """Межа виправлення — ПОШУКОВИЙ зведений контраст, не бобовий."""
+        self.assertEqual(ВД.R1_БОБОВИЙ_ЧАСТКИ["low"], 0.07)
+        self.assertEqual(ВД.R1_БОБОВИЙ_ЧАСТКИ["central"], 0.07)
+
+
+# ═════════════════════════════════════════════════════════════════════════
+# G3 · ВІДПЕЧАТОК КОНФІГУРАЦІЇ — ЗА ГОСПОДАРСТВОМ
+# ═════════════════════════════════════════════════════════════════════════
+
+
+class ВідпечатокКонфігураціїЗаГосподарством(unittest.TestCase):
+    """Завантажувач читає ВЛАСНИЙ файл господарства з вищим приоритетом.
+
+    Відпечаток же рахувався лише зі СПІЛЬНОГО файла. Отже правка власного
+    коридору господарства на запущеному сервері лишалась невидимою: кеш
+    віддавав стару проспективну гривню як свіжу.
+    """
+
+    def _власний(self, тека, farm, культури):
+        шлях = pathlib.Path(тека, farm, НД.ШЛЯХ_КОНФІГУ_КУЛЬТУР[-1])
+        шлях.parent.mkdir(parents=True, exist_ok=True)
+        шлях.write_text(json.dumps({"зона": farm, "культури": культури},
+                                   ensure_ascii=False), encoding="utf-8")
+        return шлях
+
+    def test_шляхи_за_господарством_несуть_власний_файл_першим(self):
+        шляхи = НД.шляхи_моделей("/корінь", "ФЕРМА-А")
+        види = [з["kind"] for з in шляхи]
+        self.assertEqual(види, ["crop_model_config_farm_scoped",
+                                "farm_passport",
+                                "crop_model_config_shared"])
+        self.assertIn("ФЕРМА-А", шляхи[0]["path"])
+        self.assertEqual(шляхи[0]["precedence"], 1)
+
+    def test_без_господарства_лишається_лише_спільний(self):
+        шляхи = НД.шляхи_моделей("/корінь")
+        self.assertEqual([з["kind"] for з in шляхи],
+                         ["crop_model_config_shared"])
+
+    def test_правка_власного_коридору_зсуває_відпечаток(self):
+        import tempfile
+
+        from app.core.напрями import api as АПІ
+
+        with tempfile.TemporaryDirectory() as тека:
+            self._власний(тека, "ФЕРМА-А", [])
+            до = АПІ._відпечаток_моделей(тека, "ФЕРМА-А")
+            self._власний(тека, "ФЕРМА-А", [
+                {"назва": КУЛЬТУРА, "коридор": {"з": [9, 5], "по": [9, 20]}}])
+            після = АПІ._відпечаток_моделей(тека, "ФЕРМА-А")
+        self.assertNotEqual(до, після,
+                            "правка ВЛАСНОГО коридору лишилась невидимою")
+
+    def test_правка_одного_господарства_не_рухає_іншого(self):
+        """Два господарства під одним коренем лишаються розділеними."""
+        import tempfile
+
+        from app.core.напрями import api as АПІ
+
+        with tempfile.TemporaryDirectory() as тека:
+            self._власний(тека, "ФЕРМА-А", [])
+            self._власний(тека, "ФЕРМА-Б", [])
+            а_до = АПІ._відпечаток_моделей(тека, "ФЕРМА-А")
+            б_до = АПІ._відпечаток_моделей(тека, "ФЕРМА-Б")
+            self.assertNotEqual(а_до, б_до)
+            self._власний(тека, "ФЕРМА-А", [
+                {"назва": КУЛЬТУРА, "коридор": {"з": [9, 1], "по": [9, 25]}}])
+            а_після = АПІ._відпечаток_моделей(тека, "ФЕРМА-А")
+            б_після = АПІ._відпечаток_моделей(тека, "ФЕРМА-Б")
+        self.assertNotEqual(а_до, а_після)
+        self.assertEqual(б_до, б_після,
+                         "правка в ФЕРМА-А зсунула відпечаток ФЕРМА-Б")
+
+    def test_запис_кешу_застаріває_без_перезапуску(self):
+        """Поведінково: свіжість кешу звіряється з ВЛАСНОЮ конфігурацією."""
+        import tempfile
+
+        from app.core.напрями import api as АПІ
+
+        with tempfile.TemporaryDirectory() as тека:
+            self._власний(тека, "ФЕРМА-А", [])
+            self._власний(тека, "ФЕРМА-Б", [])
+            старий_а = АПІ._відпечаток_моделей(тека, "ФЕРМА-А")
+            старий_б = АПІ._відпечаток_моделей(тека, "ФЕРМА-Б")
+            # Агроном ФЕРМА-А править СВІЙ коридор, сервер не чіпали.
+            self._власний(тека, "ФЕРМА-А", [
+                {"назва": КУЛЬТУРА, "коридор": {"з": [9, 5], "по": [9, 20]}}])
+            self.assertNotEqual(
+                старий_а, АПІ._відпечаток_моделей(тека, "ФЕРМА-А"),
+                "запис кешу ФЕРМА-А лишився б свіжим із старою гривнею")
+            self.assertEqual(
+                старий_б, АПІ._відпечаток_моделей(тека, "ФЕРМА-Б"),
+                "запис кешу ФЕРМА-Б застарів би без причини")
+
+    def test_паспорт_доводить_конвеєр_а_не_зону(self):
+        """Провенанс конвеєра — не агрономічна валідація зони."""
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as тека:
+            спільний = pathlib.Path(тека, *НД.ШЛЯХ_КОНФІГУ_КУЛЬТУР)
+            спільний.parent.mkdir(parents=True, exist_ok=True)
+            спільний.write_text(
+                json.dumps({"зона": "Лісостеп", "культури": []},
+                           ensure_ascii=False), encoding="utf-8")
+            паспорт = pathlib.Path(тека, "ФЕРМА-А", НД.ПАСПОРТ_ГОСПОДАРСТВА)
+            паспорт.parent.mkdir(parents=True, exist_ok=True)
+            паспорт.write_text(
+                json.dumps({"компас": "_АІК_звіт/pipeline"},
+                           ensure_ascii=False), encoding="utf-8")
+            к = НД.конфігурація_культур(тека, "ФЕРМА-А")
+        self.assertEqual(к["applicability"], НД.ЗАСТОСОВНІСТЬ_ПАСПОРТ)
+        self.assertFalse(к["passport_proves_agro_climatic_zone_suitability"])
+        self.assertFalse(к["agro_climatic_zone_validated_for_these_fields"])
+        self.assertTrue(к["corridor_is_an_indicative_regional_transfer"])
+        self.assertFalse(к["confirmed_by_the_farm_chief_agronomist"])
+        self.assertIn("PIPELINE PROVENANCE", к["applicability_basis"])
 
 
 if __name__ == "__main__":

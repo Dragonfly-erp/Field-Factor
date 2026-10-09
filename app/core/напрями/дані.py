@@ -558,22 +558,55 @@ def _день_пари(пара):
 
 ШЛЯХ_КОНФІГУ_КУЛЬТУР = ("_АІК_звіт", "pipeline", "params",
                         "культури_погода.json")
+ПАСПОРТ_ГОСПОДАРСТВА = "господарство.json"
 
 
-def шляхи_моделей(корінь):
+def шляхи_моделей(корінь, farm=None):
     """Шляхи конфігурації, що МОЖУТЬ змінитись без зсуву знімка даних.
 
     НАВІЩО. Коридор сівби лежить поза відпечатком знімка, як і ціни. Доки
     його не було у ключі кешу, підтвердження коридору агрономом лишалось
     для запущеного сервера невидимим: кеш віддавав старий сценарій і
     стару гривню як свіжі.
+
+    ── G3 · РЕГРЕСІЯ, ЯКУ ТУТ ВИПРАВЛЕНО ───────────────────────────────
+
+    `конфігурація_культур` читає ВЛАСНИЙ файл господарства з ВИЩИМ
+    приоритетом, а відпечаток рахувався лише зі СПІЛЬНОГО файла
+    конвеєра. Отже правка власного коридору господарства на запущеному
+    сервері лишалась невидимою: відпечаток не рухався, кеш віддавав
+    стару проспективну гривню як свіжу. Тепер відпечаток бере САМЕ ТІ
+    шляхи-кандидати, які читає завантажувач для ЦЬОГО господарства, у
+    тому самому порядку приоритету, плюс паспорт — бо саме паспорт
+    вирішує, чи спільна конфігурація взагалі застосовна.
+
+    Господарства не змішуються: без `farm` повертаються лише спільні
+    шляхи, а з `farm` — його власні плюс спільні. Відпечаток
+    господарства A не рухається від правки у господарстві B.
     """
-    шлях = os.path.join(корінь, *ШЛЯХ_КОНФІГУ_КУЛЬТУР)
-    return [{"kind": "crop_model_config", "path": шлях,
-             "exists": os.path.exists(шлях)}]
+    шляхи = []
+    if farm:
+        шляхи.append({
+            "kind": "crop_model_config_farm_scoped",
+            "path": os.path.join(корінь, farm, ШЛЯХ_КОНФІГУ_КУЛЬТУР[-1]),
+            "precedence": 1,
+            "why": "the farm's own configuration overrides the shared one"})
+        шляхи.append({
+            "kind": "farm_passport",
+            "path": os.path.join(корінь, farm, ПАСПОРТ_ГОСПОДАРСТВА),
+            "precedence": 2,
+            "why": ("the passport decides whether the SHARED pipeline "
+                    "configuration applies to this farm at all")})
+    шляхи.append({
+        "kind": "crop_model_config_shared",
+        "path": os.path.join(корінь, *ШЛЯХ_КОНФІГУ_КУЛЬТУР),
+        "precedence": 3,
+        "why": "the shared pipeline parameters, used only when declared"})
+    for з in шляхи:
+        з["exists"] = os.path.exists(з["path"])
+    return шляхи
 
 
-ПАСПОРТ_ГОСПОДАРСТВА = "господарство.json"
 # Застосовність конфігурації до господарства.
 ЗАСТОСОВНІСТЬ_ВЛАСНА = "FARM_SCOPED_CONFIG"
 ЗАСТОСОВНІСТЬ_ПАСПОРТ = "FARM_PASSPORT_DECLARES_THIS_REPORT_PIPELINE"
@@ -691,9 +724,13 @@ def конфігурація_культур(корінь, farm=None):
         "applicability_basis": {
             ЗАСТОСОВНІСТЬ_ВЛАСНА: ("the farm has its own configuration file "
                                    "inside its own folder"),
-            ЗАСТОСОВНІСТЬ_ПАСПОРТ: ("the farm passport itself names the "
-                                    "report pipeline whose parameters hold "
-                                    "this shared configuration"),
+            ЗАСТОСОВНІСТЬ_ПАСПОРТ: (
+                "the farm passport itself names the report pipeline whose "
+                "parameters hold this shared configuration. This proves "
+                "PIPELINE PROVENANCE — that this farm's slice was built by "
+                "that pipeline — and NOT that the pipeline's agro-climatic "
+                "zone has been validated for these fields. The corridor "
+                "therefore stays an indicative regional transfer"),
             ЗАСТОСОВНІСТЬ_НЕ_ДОВЕДЕНА: (
                 "the configuration is a SHARED pipeline file and this farm "
                 "neither carries its own nor declares that pipeline: its "
@@ -704,6 +741,14 @@ def конфігурація_культур(корінь, farm=None):
         "pipeline_token": _токен_конвеєра(),
         "config_is_farm_scoped": застосовність == ЗАСТОСОВНІСТЬ_ВЛАСНА,
         "zone_name_alone_establishes_applicability": False,
+        # ── G3 · ЩО САМЕ ДОВОДИТЬ ПАСПОРТ ───────────────────────────────
+        # Паспорт доводить, що зріз цього господарства зібрав САМЕ ЦЕЙ
+        # конвеєр. Це провенанс, а не агрономічна валідація зони. Доки
+        # зона не перевірена, коридор лишається орієнтиром.
+        "passport_proves": ("pipeline provenance of this farm's slice"),
+        "passport_proves_agro_climatic_zone_suitability": False,
+        "agro_climatic_zone_validated_for_these_fields": False,
+        "corridor_is_an_indicative_regional_transfer": True,
         "annotating_the_requested_farm_is_not_applicability": True,
         "crops": культури,
     }

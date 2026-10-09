@@ -356,6 +356,28 @@ def _проспективне(напрям):
         # Діапазон поруч із числом: центр без діапазону читається як точність.
         "sensitivity_range_t_ha": (кращий.get("uncertainty") or {}).get(
             "interval_t_ha"),
+        # ── G1 · ТОЙ САМИЙ ДІАПАЗОН У ГРИВНІ ────────────────────────────
+        # Гривня перша, тонни другі — отже й невизначеність мусить бути
+        # читабельна в гривні. Числа тут НЕ рахуються: вони приходять
+        # готовими від єдиного цінового авторитету, бо інакше зʼявився б
+        # другий калькулятор грошей (у фінансах або, ще гірше, в UI).
+        "sensitivity_range_uah_per_ha": кращий.get(
+            "preplanning_gross_range_uah_per_ha"),
+        "sensitivity_range_uah_state": кращий.get(
+            "preplanning_gross_range_state"),
+        "sensitivity_range_uah_why": кращий.get(
+            "preplanning_gross_range_why"),
+        "sensitivity_range_uah_blocked_bounds": кращий.get(
+            "preplanning_gross_range_blocked_bounds"),
+        "sensitivity_range_uah_computed_by": кращий.get(
+            "preplanning_gross_range_computed_by"),
+        "sensitivity_range_uah_central_matches_headline": кращий.get(
+            "preplanning_gross_range_central_matches_headline"),
+        "sensitivity_range_price_uah_t": кращий.get(
+            "preplanning_price_uah_t"),
+        "sensitivity_range_is_a_probability": False,
+        "sensitivity_range_is_a_guaranteed_minimum": False,
+        "ui_must_not_multiply_bounds_by_price": True,
         "sensitivity_basis": (кращий.get("uncertainty") or {}).get(
             "sensitivity_basis"),
         "sensitivity_is_a_statistical_prediction_interval": False,
