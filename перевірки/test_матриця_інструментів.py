@@ -89,6 +89,38 @@ class ОдинВласникРішення(unittest.TestCase):
             ІН.зібрати(підробка)
         self.assertIn("РІВНО одне", str(кейс.exception))
 
+    def test_збірка_валить_ДУБЛЬ_ІНСТРУМЕНТА(self):
+        """A1 · РЕГРЕСІЯ. Друге визначення тихо затирало перше."""
+        підробка = (
+            ("action.place_crop", ІН.С_РОТАЦІЯ, (
+                ІН._р("rotation", ІН.РОЛЬ_РІШЕННЯ, "перше визначення"),)),
+            ("action.place_crop", ІН.С_ГІБРИД, (
+                ІН._р("hybrid", ІН.РОЛЬ_РІШЕННЯ, "друге визначення"),)),
+        )
+        with self.assertRaises(ValueError) as кейс:
+            ІН.зібрати(підробка)
+        повідомлення = str(кейс.exception)
+        self.assertIn("дубль інструмента", повідомлення)
+        self.assertIn("action.place_crop", повідомлення)
+        # Повідомлення називає ПЕРШОГО власника, щоб було видно, що саме
+        # затерлося б.
+        self.assertIn(ІН.С_РОТАЦІЯ, повідомлення)
+
+    def test_дубль_із_тим_самим_власником_теж_валить(self):
+        підробка = (("action.liming", ІН.С_МЕЛІОРАЦІЯ, (
+                        ІН._р("liming", ІН.РОЛЬ_РІШЕННЯ, "раз"),)),
+                    ("action.liming", ІН.С_МЕЛІОРАЦІЯ, (
+                        ІН._р("liming", ІН.РОЛЬ_РІШЕННЯ, "два"),)))
+        with self.assertRaises(ValueError):
+            ІН.зібрати(підробка)
+
+    def test_чинна_матриця_дублів_не_має(self):
+        ід = [action_id for action_id, _, _ in ІН._МАТРИЦЯ]
+        self.assertEqual(len(ід), len(set(ід)))
+        self.assertTrue(ІН.специфікація()["duplicate_action_id_is_rejected"])
+        self.assertFalse(
+            ІН.специфікація()["duplicate_action_id_silently_overwrites"])
+
     def test_збірка_валить_інструмент_без_власника(self):
         підробка = (("action.place_crop", ІН.С_РОТАЦІЯ, (
             ІН._р("water", ІН.РОЛЬ_ДІАГНОЗ, "лише погляд"),)),)
@@ -265,15 +297,43 @@ class РеєстровийНеГотовий(unittest.TestCase):
         for action_id in ІН.специфікація()["register_only_action_ids"]:
             with self.subTest(action_id):
                 і = ІН.ІНСТРУМЕНТИ[action_id]
-                self.assertFalse(і["is_connected_to_runtime"])
-                self.assertIn("REGISTER_ONLY", і["readiness_why"])
+                self.assertEqual(і["runtime_readiness"],
+                                 ІН.ГОТОВНІСТЬ_НЕ_ПІДКЛЮЧЕНО)
+                self.assertIn("NOT connected", і["readiness_why"])
 
-    def test_чинний_підключений_але_не_доведений(self):
+    def test_чинний_у_каталозі_НЕ_означає_готовий_для_поля(self):
+        """A2 · РЕГРЕСІЯ. Раніше ACTIVE давав `is_connected_to_runtime`."""
         for action_id in ІН.специфікація()["active_action_ids"]:
             with self.subTest(action_id):
                 і = ІН.ІНСТРУМЕНТИ[action_id]
-                self.assertTrue(і["is_connected_to_runtime"])
-                self.assertIn("never means", і["readiness_why"])
+                self.assertTrue(і["catalog_identity_is_approved"])
+                self.assertEqual(і["runtime_readiness"],
+                                 ІН.ГОТОВНІСТЬ_НЕ_ПЕРЕВІРЕНО)
+                self.assertFalse(і["readiness_is_verified_for_this_field"])
+                self.assertIn("proves nothing about THIS", і["readiness_why"])
+
+    def test_знятого_прапорця_готовності_більше_немає(self):
+        """Щоб жоден споживач не прочитав стару «готовність» мовчки."""
+        for action_id, і in ІН.ІНСТРУМЕНТИ.items():
+            with self.subTest(action_id):
+                self.assertNotIn("is_connected_to_runtime", і)
+        for р in ІН.інструменти_напряму("protection"):
+            self.assertNotIn("is_connected_to_runtime", р)
+
+    def test_жоден_інструмент_не_є_виконуваною_рекомендацією(self):
+        for action_id, і in ІН.ІНСТРУМЕНТИ.items():
+            with self.subTest(action_id):
+                self.assertFalse(і["is_an_executable_recommendation"])
+
+    def test_матриця_не_є_авторитетом_готовності(self):
+        с = ІН.специфікація()
+        self.assertFalse(с["catalog_active_means_runtime_ready"])
+        self.assertFalse(с["catalog_active_means_applicable_to_a_field"])
+        self.assertFalse(с["readiness_is_verified_by_this_matrix"])
+        self.assertFalse(с["any_instrument_may_be_offered_as_ready"])
+        self.assertIn("NOT the canonical catalogue", с["readiness_authority"])
+        self.assertEqual(sorted(с["readiness_states"]),
+                         sorted(ІН.ГОТОВНОСТІ))
 
     def test_одинадцять_реєстрових_саме_ті(self):
         self.assertEqual(
@@ -356,8 +416,15 @@ class ПривʼязкаВПейлоуді(unittest.TestCase):
     def test_реєстрова_дія_у_пейлоуді_не_виконувана(self):
         д = ОЦ.життєвий_цикл({"action_id": "action.scout_crop"}, "protection")
         self.assertEqual(д["lifecycle_state"], "REGISTER_ONLY")
-        self.assertFalse(д["is_runtime_connected"])
+        self.assertEqual(д["runtime_readiness"], ІН.ГОТОВНІСТЬ_НЕ_ПІДКЛЮЧЕНО)
         self.assertFalse(д["is_an_executable_recommendation"])
+
+    def test_чинна_дія_у_пейлоуді_не_позначена_готовою(self):
+        д = ОЦ.життєвий_цикл({"action_id": "action.liming"}, "liming")
+        self.assertEqual(д["lifecycle_state"], "ACTIVE")
+        self.assertEqual(д["runtime_readiness"], ІН.ГОТОВНІСТЬ_НЕ_ПЕРЕВІРЕНО)
+        self.assertFalse(д["readiness_is_verified_for_this_field"])
+        self.assertNotIn("is_runtime_connected", д)
 
     def test_дія_без_напряму_все_одно_несе_власника(self):
         д = ОЦ.життєвий_цикл({"action_id": "action.liming"})
