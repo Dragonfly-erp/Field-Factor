@@ -172,7 +172,7 @@ assert.strictEqual(context.directionMoneyMarkup(null),'','a missing direction re
 /* ── 12 · ПЕЛЮСТКОВА ГЕОМЕТРІЯ Й КОМПОЗИЦІЯ НЕ ЗМІНЕНІ ─────────────── */
 assert.ok(source.includes('rings=[45,90,135,180]'),'the nine-petal geometry is untouched');
 assert.ok(source.includes('data-f03-action'),'the petal action navigation is untouched');
-assert.ok(/\$\{directionMoneyMarkup\(direction\)\}\$\{observationFactsMarkup\(direction\)\}/.test(source),'money is inserted inside the existing direction detail, above the facts');
+assert.ok(source.includes('${directionMoneyMarkup(direction)}${twoTierMoneyMarkup(direction)}${observationFactsMarkup(direction)}'),'the accepted evidence matrix follows existing two money columns and precedes field facts');
 assert.ok(/\$\{actionMarkup\(direction\)\}\$\{instrumentsMarkup\(direction\)\}/.test(source),'instruments follow the existing actions block');
 assert.ok(/\$\{agronomyMarkup\(direction\)\}<details class="е03-provenance"/.test(source),'the explanation sits beside the existing provenance details');
 /* Два графи — легасі `decisionGraph` і API-backed `screen03DecisionGraph`
@@ -297,4 +297,63 @@ assert.match(transferred,/−800,00 грн\/га/,'2B: a defensible transferred 
 assert.match(transferred,/не доведена бронь/,'2B: it is labelled as a transferred diagnostic, never as a booked cause');
 assert.ok(!/Строго приписано/.test(transferred),'2B: a transferred diagnostic is not shown as strict attribution');
 
+
+/* ── FF-B · TWO EVIDENCE TIERS × HISTORICAL / OPPORTUNITY ──────────── */
+const twoTiers={direction_key:'water',two_tier_money:{
+  historical:{
+    supported_local:{state:'NOT_ESTABLISHED',why:'локальних причинних доказів недостатньо'},
+    transferred_or_exploratory:{state:'VALUED',gross_uah_per_ha:'-2100.00',
+      physical_t_ha:'0.35',evidence_strength:'LOW',origin_type:'TRANSFERRED_BENCHMARK',
+      effect_evidence_class:'TRANSFERRED_EXTERNAL',source:'науковий контраст'}
+  },
+  opportunity:{
+    supported_local:{state:'NOT_ESTABLISHED',why:'дію локально не перевіряли'},
+    transferred_or_exploratory:{state:'VALUED',gross_uah_per_ha:'2900.00',
+      physical_t_ha:'0.43',evidence_strength:'LOW',candidate_count:2,
+      source:'дослідження умовного відгуку'}
+  }
+}};
+const evidence=context.twoTierMoneyMarkup(twoTiers);
+assert.strictEqual((evidence.match(/class="е03-tier-cell/g)||[]).length,4,
+  'FF-B: each of the two epistemic levels is visible for both signs');
+assert.match(evidence,/−2 ?100,00 грн\/га|−2100,00 грн\/га/,
+  'FF-B: modelled historical impact is shown with its sign');
+assert.match(evidence,/\+2 ?900,00 грн\/га|\+2900,00 грн\/га/,
+  'FF-B: gross indicative opportunity is separate');
+assert.match(evidence,/локальних причинних доказів недостатньо/,
+  'FF-B: unavailable locally supported evidence retains the reason');
+assert.match(evidence,/Низька/,'FF-B: source-modelled evidence is not promoted to HIGH');
+assert.match(evidence,/Не підсумовуються/,'FF-B: alternatives never add');
+assert.ok(!evidence.includes('net profit')&&!evidence.includes('ROI'),
+  'FF-B: no technology budget is invented');
+assert.strictEqual(context.twoTierMoneyMarkup({direction_key:'water'}),'',
+  'FF-B: a missing backend matrix creates no fake rendered estimates');
+
+const gaps=context.yieldGapComparisonMarkup({
+  canonical_y4:{shortfall_t_ha:'2.0',gross_shortfall_uah_per_ha:'15000.00'},
+  factor_challenger:{physical_t_ha:'1.6',gross_uah_per_ha:'12000.00',
+    comparison_is_a_complete_independent_second_yield_gap:false},
+  reconciliation:{y4_minus_factor_orientation_t_ha:'0.4'}
+});
+assert.match(gaps,/2,000 т\/га/,'FF-B: original Y4 amount is visible');
+assert.match(gaps,/1,600 т\/га/,'FF-B: separate factor estimate is visible');
+assert.match(gaps,/0,400 т\/га/,'FF-B: a signed discrepancy is not hidden');
+assert.match(gaps,/НЕ завершений другий Yield Gap/,
+  'FF-B: the partial challenger is never misrepresented as the final gap');
+assert.ok(source.includes('
++'{yieldGapComparisonMarkup(season.yield_gap_two_views)}'+'
++'{apiDirectionDetail(selected)}'),
+  'FF-B: two-gap section is in selected detail without modifying the petal graph');
+
+const noGap=context.yieldGapComparisonMarkup({
+  canonical_y4:{},factor_challenger:{why:'NO_FACTOR_EFFECT_MODEL'},
+  reconciliation:{state:'NOT_COMPARABLE'}
+});
+assert.match(noGap,/Не розраховано/,'FF-B: absent gap is not fabricated');
+assert.ok(!noGap.includes('0,000 т/га'),'FF-B: missing gap is not zero');
+for(const selector of ['.е03-two-tiers','.е03-tier-grid','.е03-tier-cell','.е03-two-gaps','.е03-gaps-grid']){
+  assert.ok(css.includes(selector),'FF-B stylesheet must include '+selector);
+}
+
 console.log('PASS: U1-U6 and DEC-035 1C/2B render for the agronomist without client arithmetic');
+console.log('PASS: FF-B 2×2 and partial Y4/factor comparison rendering, 0/unknown and immutable nine-petal layout');
