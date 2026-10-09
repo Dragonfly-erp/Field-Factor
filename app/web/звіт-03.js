@@ -1238,7 +1238,7 @@ window.Фактор03 = (() => {
     const aboutFactor=partial?'Часткова модельна діагностика: це ще НЕ завершений другий Yield Gap.':'Окрема факторна оцінка, її метод і застосовність потребують перевірки.';
     const bounds=factor.sensitivity_t_ha||{};
     const low=tonnes(bounds.low),high=tonnes(bounds.high);
-    const factorSensitivity=(low!==null||high!==null)?'<p>Чутливість: нульовий ефект '+esc(low||'невідомо')+'; сценарій без перетинів '+esc(high||'невідомо')+'. Це не статистичний інтервал і не гарантована верхня межа.</p>':'';
+    const factorSensitivity=(low!==null||high!==null)?'<p>Порівняння модельних припущень: закон мінімуму Лібіха '+esc(low||'невідомо')+'; мультиплікативне поєднання '+esc(high||'невідомо')+'. Це не нульова втрата, не оцінка без перекриттів, не статистичний інтервал і не підтверджена верхня межа урожайності.</p>':'';
     const reason=factor.why?`<em>Причина відсутності: ${esc(ukrainianApiText(factor.why))}</em>`:'';
     // Y4 = local attainable at ACTUAL rainfed weather. The experimental
     // factor model can remove a FAO-33 whole-season WATER deficit; that
