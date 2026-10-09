@@ -21,6 +21,7 @@ import statistics as st
 from app.core import canonical_registry as КР
 from app.core import evidence_runtime as E
 from app.core import відгук_ґрунту as ВГ
+from app.core.напрями import агрономія as АГ
 from app.core.напрями import інструменти as ІН
 from app.core.напрями import кількісно as КВ
 from app.core.напрями import (АВТОРИТЕТ_ПОПЕРЕДНІЙ, БЕЗ_АГРОВІКНА, БЕЗ_ВХОДУ,
@@ -135,6 +136,10 @@ class Оцінка:
             # бачити повний набір важелів напряму, із роллю кожного й
             # відповідальним за рішення.
             "available_instruments": ІН.інструменти_напряму(self.key),
+            # FF-C · агрономічна рамка напряму. Вона є ЗАВЖДИ: напрям має
+            # агрономічний зміст і без місцевого виміру. Доведеною
+            # причиною цього поле-сезону рамка НЕ стає.
+            "agronomy": АГ.рамка(self.key),
             "direction_owns_a_decision": any(
                 р["role"] == ІН.РОЛЬ_РІШЕННЯ
                 for р in ІН.інструменти_напряму(self.key)),
