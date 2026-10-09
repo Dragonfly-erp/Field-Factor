@@ -310,7 +310,9 @@ const twoTiers={direction_key:'water',two_tier_money:{
     supported_local:{state:'NOT_ESTABLISHED',why:'дію локально не перевіряли'},
     transferred_or_exploratory:{state:'VALUED',gross_uah_per_ha:'2900.00',
       physical_t_ha:'0.43',evidence_strength:'LOW',candidate_count:2,
-      source:'дослідження умовного відгуку'}
+      source:'дослідження умовного відгуку',
+      sensitivity_t_ha:{low:'0',central:'0.43',high:'0.61'},
+      sensitivity_uah_per_ha:{low:'0.00',central:'2900.00',high:'4100.00'}}
   }
 }};
 const evidence=context.twoTierMoneyMarkup(twoTiers);
@@ -323,6 +325,8 @@ assert.match(evidence,/\+2 ?900,00 грн\/га|\+2900,00 грн\/га/,
 assert.match(evidence,/локальних причинних доказів недостатньо/,
   'FF-B: unavailable locally supported evidence retains the reason');
 assert.match(evidence,/Низька/,'FF-B: source-modelled evidence is not promoted to HIGH');
+assert.match(evidence,/Чутливість моделі/,'FF-B: the approved backend sensitivity has a visible label');
+assert.match(evidence,/4 ?100,00 грн\/га|4100,00 грн\/га/,'FF-B: the source high bound reaches the client unchanged');
 assert.match(evidence,/Не підсумовуються/,'FF-B: alternatives never add');
 assert.ok(!evidence.includes('net profit')&&!evidence.includes('ROI'),
   'FF-B: no technology budget is invented');
@@ -341,6 +345,7 @@ assert.match(gaps,/1,600 т\/га/,'FF-B: separate factor estimate is visible');
 assert.match(gaps,/0,400 т\/га/,'FF-B: a signed discrepancy is not hidden');
 assert.match(gaps,/НЕ завершений другий Yield Gap/,
   'FF-B: the partial challenger is never misrepresented as the final gap');
+assert.ok(!gaps.includes('статистична ймовірність 95%'),'FF-B: no invented probability from heuristic bounds');
 assert.ok(source.includes(String.fromCharCode(36)+'{yieldGapComparisonMarkup(season.yield_gap_two_views)}'+String.fromCharCode(36)+'{apiDirectionDetail(selected)}'),
   'FF-B: two-gap section is in selected detail without modifying the petal graph');
 
@@ -350,7 +355,7 @@ const noGap=context.yieldGapComparisonMarkup({
 });
 assert.match(noGap,/Не розраховано/,'FF-B: absent gap is not fabricated');
 assert.ok(!noGap.includes('0,000 т/га'),'FF-B: missing gap is not zero');
-for(const selector of ['.е03-two-tiers','.е03-tier-grid','.е03-tier-cell','.е03-two-gaps','.е03-gaps-grid']){
+for(const selector of ['.е03-two-tiers','.е03-tier-grid','.е03-tier-cell','.е03-two-gaps','.е03-gaps-grid','.е03-tier-range']){
   assert.ok(css.includes(selector),'FF-B stylesheet must include '+selector);
 }
 
