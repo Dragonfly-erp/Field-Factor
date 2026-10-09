@@ -386,6 +386,44 @@ class МеханізмМовоюАгронома(unittest.TestCase):
                                       "латинський термін у клієнтському "
                                       "тексті: %r" % р["mechanism"])
 
+    def test_усі_28_мають_людську_назву(self):
+        """U2 · екран не має права показати службовий код."""
+        назви = ІН.специфікація()["action_display_names"]
+        self.assertEqual(len(назви), 28)
+        for action_id, назва in назви.items():
+            with self.subTest(action_id):
+                self.assertTrue(назва.strip())
+                self.assertRegex(назва, r"[а-яіїєґА-ЯІЇЄҐ]")
+                self.assertNotIn("action.", назва)
+                self.assertNotIn("_", назва)
+
+    def test_назви_не_повторюються(self):
+        назви = list(ІН.специфікація()["action_display_names"].values())
+        self.assertEqual(len(назви), len(set(назви)))
+
+    def test_збірка_валить_інструмент_без_назви(self):
+        збережена = dict(ІН.НАЗВА_ІНСТРУМЕНТА)
+        try:
+            ІН.НАЗВА_ІНСТРУМЕНТА.pop("action.liming")
+            підробка = (("action.liming", ІН.С_МЕЛІОРАЦІЯ, (
+                ІН._р("liming", ІН.РОЛЬ_РІШЕННЯ, "без назви"),)),)
+            with self.assertRaises(ValueError) as кейс:
+                ІН.зібрати(підробка)
+            self.assertIn("без людської назви", str(кейс.exception))
+        finally:
+            ІН.НАЗВА_ІНСТРУМЕНТА.clear()
+            ІН.НАЗВА_ІНСТРУМЕНТА.update(збережена)
+
+    def test_назва_їде_в_перелік_напряму(self):
+        for р in ІН.інструменти_напряму("nutrition"):
+            with self.subTest(р["action_id"]):
+                self.assertTrue(р["display_name"].strip())
+
+    def test_клієнт_не_тримає_власного_переліку_назв(self):
+        self.assertFalse(
+            ІН.специфікація()["client_keeps_its_own_action_name_list"])
+        self.assertTrue(ІН.специфікація()["every_action_has_a_display_name"])
+
     def test_роль_має_клієнтську_назву(self):
         for роль in ІН.РОЛІ:
             with self.subTest(роль):
@@ -407,6 +445,10 @@ class ПривʼязкаВПейлоуді(unittest.TestCase):
         self.assertEqual(д["role_in_this_direction"], ІН.РОЛЬ_ДІАГНОЗ)
         self.assertRegex(д["mechanism_in_this_direction"], r"[а-яіїєґ]")
         self.assertFalse(д["creates_additional_money"])
+
+    def test_дія_у_пейлоуді_несе_людську_назву(self):
+        д = ОЦ.життєвий_цикл({"action_id": "action.place_crop"}, "water")
+        self.assertEqual(д["display_name"], "Розмістити іншу культуру на полі")
 
     def test_дія_каже_де_її_ще_видно(self):
         д = ОЦ.життєвий_цикл({"action_id": "action.place_crop"}, "water")
