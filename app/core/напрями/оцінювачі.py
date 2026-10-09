@@ -299,6 +299,7 @@ def життєвий_цикл(дія, напрям=None):
     })
     запис = ІН.інструмент(ід)
     if запис is not None:
+        вихід["display_name"] = запис["display_name"]
         вихід["solver_owner"] = запис["solver_owner"]
         вихід["solver_owner_label"] = запис["solver_owner_label"]
         вихід["decision_direction"] = запис["decision_direction"]

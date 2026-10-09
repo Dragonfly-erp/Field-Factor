@@ -134,6 +134,47 @@ from app.core.напрями import КЛЮЧІ
 П_ЯКІСТЬ_ВНЕСЕННЯ = "overlap.application_quality"
 
 
+# ── U2 · ЛЮДСЬКА НАЗВА КОЖНОГО З 28 ІНСТРУМЕНТІВ ───────────────────────
+#
+# ОДИН ДІМ, А НЕ ДРУГИЙ ПЕРЕЛІК. Екран показував частину інструментів як
+# «Інструмент не названий», бо клієнтський словник назв покривав лише
+# підмножину ID. Назва належить сюди — туди ж, де живе прив'язка, — а не
+# в другий канонічний перелік у JavaScript.
+НАЗВА_ІНСТРУМЕНТА = {
+    "action.select_hybrid": "Обрати інший гібрид або сорт",
+    "action.adjust_sowing_date": "Змінити строк сівби",
+    "action.adjust_seeding_rate": "Змінити норму висіву",
+    "action.adjust_rotation": "Змінити послідовність культур",
+    "action.place_crop": "Розмістити іншу культуру на полі",
+    "action.adjust_nitrogen_rate": "Скоригувати норму азоту",
+    "action.correct_phosphorus": "Скоригувати фосфорне живлення",
+    "action.correct_potassium": "Скоригувати калійне живлення",
+    "action.correct_magnesium": "Скоригувати магнієве живлення",
+    "action.correct_sulfur": "Скоригувати сірчане живлення",
+    "action.soil_sampling": "Відібрати проби ґрунту",
+    "action.liming": "Внести меліорант · вапнування",
+    "action.adjust_protection_program": "Змінити програму захисту",
+    "action.rotate_moa": "Чергувати діючі речовини",
+    "action.avoid_carryover_conflict": "Уникнути конфлікту післядії препарату",
+    "action.adjust_tillage_system": "Переглянути систему обробітку",
+    "action.residue_management": "Змінити поводження з рештками",
+    "action.scout_crop": "Обстежити посів · скаутинг",
+    "action.evaluate_protection_efficacy": "Оцінити ефективність обробки",
+    "action.test_pest_resistance": "Перевірити резистентність шкідливого "
+                                   "організму",
+    "action.calibrate_application_equipment": "Відкалібрувати техніку "
+                                              "внесення",
+    "action.assess_soil_structure": "Оцінити структуру й ущільнення ґрунту",
+    "action.manage_field_traffic": "Упорядкувати трафік техніки",
+    "action.relieve_verified_compaction": "Розущільнити підтверджений шар",
+    "action.remediate_surface_crust": "Зняти поверхневу кірку",
+    "action.adjust_seed_placement": "Виправити глибину й рівномірність "
+                                    "загортання",
+    "action.assess_establishment": "Оцінити повноту сходів",
+    "action.evaluate_reseeding": "Оцінити доцільність пересіву",
+}
+
+
 def _р(напрям, роль, механізм, група=None):
     return {"direction_key": напрям, "role": роль, "mechanism": механізм,
             "overlap_group": група}
@@ -522,8 +563,14 @@ def зібрати(матриця):
                 raise ValueError("невідома роль у матриці: %s" % р["role"])
         if len({р["direction_key"] for р in ребра}) != len(ребра):
             raise ValueError("дубль напряму для %s" % action_id)
+        назва = НАЗВА_ІНСТРУМЕНТА.get(action_id)
+        if not назва:
+            raise ValueError(
+                "інструмент без людської назви: %s · екран показав би його "
+                "службовим кодом" % action_id)
         інструменти[action_id] = {
             "action_id": action_id,
+            "display_name": назва,
             # Життєвий цикл НЕ прописаний у матриці: він приходить із
             # канонічного реєстру, щоб двох правд про один ID не було.
             "lifecycle_state": сутність.lifecycle_state,
@@ -583,6 +630,7 @@ def інструменти_напряму(напрям):
         if ребро is None:
             continue
         вихід.append(dict(ребро, action_id=action_id,
+                          display_name=і["display_name"],
                           lifecycle_state=і["lifecycle_state"],
                           catalog_identity_is_approved=і[
                               "catalog_identity_is_approved"],
@@ -663,6 +711,11 @@ def специфікація():
         "solvers": list(СОЛВЕРИ),
         "solver_labels": dict(СОЛВЕР_НАЗВА),
         "action_ids": sorted(ІНСТРУМЕНТИ),
+        # U2 · назви всіх 28 живуть ТУТ, а не другим переліком у клієнті.
+        "action_display_names": {a: і["display_name"]
+                                 for a, і in sorted(ІНСТРУМЕНТИ.items())},
+        "every_action_has_a_display_name": True,
+        "client_keeps_its_own_action_name_list": False,
         "action_count": len(ІНСТРУМЕНТИ),
         "active_action_ids": чинні,
         "register_only_action_ids": реєстрові,
