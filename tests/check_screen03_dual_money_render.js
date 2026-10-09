@@ -336,7 +336,8 @@ assert.strictEqual(context.twoTierMoneyMarkup({direction_key:'water'}),'',
 const gaps=context.yieldGapComparisonMarkup({
   canonical_y4:{shortfall_t_ha:'2.0',gross_shortfall_uah_per_ha:'15000.00'},
   factor_challenger:{physical_t_ha:'1.6',gross_uah_per_ha:'12000.00',
-    comparison_is_a_complete_independent_second_yield_gap:false},
+    comparison_is_a_complete_independent_second_yield_gap:false,
+    sensitivity_t_ha:{low:'0.8',central:'1.6',high:'2.4'}},
   reconciliation:{y4_minus_factor_orientation_t_ha:'0.4'}
 });
 assert.match(gaps,/2,000 т\/га/,'FF-B: original Y4 amount is visible');
@@ -345,6 +346,19 @@ assert.match(gaps,/1,600 т\/га/,'FF-B: separate factor estimate is visible');
 assert.match(gaps,/0,400 т\/га/,'FF-B: a signed discrepancy is not hidden');
 assert.match(gaps,/НЕ завершений другий Yield Gap/,
   'FF-B: the partial challenger is never misrepresented as the final gap');
+assert.match(gaps,/закон мінімуму Лібіха/,
+  'FF-B: lower model sensitivity is Liebig, not guaranteed zero');
+assert.match(gaps,/мультиплікативне поєднання/,
+  'FF-B: upper sensitivity is multiplicative, NOT unoverlapped addition');
+assert.match(gaps,/0,800 т\/га/,
+  'FF-B: lower candidate amount preserved');
+assert.match(gaps,/2,400 т\/га/,
+  'FF-B: upper candidate amount preserved');
+assert.ok(!gaps.includes('Чутливість: нульовий ефект'),
+  'FF-B: obsolete zero-loss label not shown for positive Liebig bound');
+assert.ok(!gaps.includes('сценарій без перетинів '),
+  'FF-B: obsolete no-overlap label not substituted for multiplicative bound');
+
 assert.ok(!gaps.includes('статистична ймовірність 95%'),'FF-B: no invented probability from heuristic bounds');
 assert.ok(source.includes(String.fromCharCode(36)+'{yieldGapComparisonMarkup(season.yield_gap_two_views)}'+String.fromCharCode(36)+'{apiDirectionDetail(selected)}'),
   'FF-B: two-gap section is in selected detail without modifying the petal graph');
