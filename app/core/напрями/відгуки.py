@@ -190,13 +190,47 @@ R1_МОНОКУЛЬТУРА = {
         "be presented as this field's response; no crop-pair estimate for "
         "this particular sequence is extracted here"),
 }
-R1_МОНО_ЧАСТКИ = {"low": 0.16, "central": 0.20, "high": 0.24}
+# ── G2 · ЗВЕДЕНИЙ ДІ — НЕ МІНІМУМ ЦЬОГО ПОЛЯ ─────────────────────────────
+#
+# РЕГРЕСІЯ, ЯКУ ТУТ ВИПРАВЛЕНО. Нижньою межею чутливості стояли 16 % —
+# нижня межа 95 % ДІ ЗВЕДЕНОГО СЕРЕДНЬОГО. Довірчий інтервал каже, де
+# лежить середнє по 738 дослідах, а НЕ яким буде найгірший результат на
+# одному полі. Подане як «мінімум», це означало б: «навіть у найгіршому
+# разі розрив монокультури дасть +16 %». Саме дослідження такого не
+# каже — воно прямо повідомляє пари культур, для яких відгук
+# НЕЗНАЧУЩИЙ, тобто нуль входить у реальні можливі наслідки.
+#
+# ЩО ЗРОБЛЕНО. Опублікований ДІ лишається — як ОПУБЛІКОВАНИЙ ЯКІР, під
+# своєю назвою, у метаданих моделі. А чутливість РІШЕННЯ для
+# некаліброваної пари культур починається з нуля: «ефекту може не бути».
+# Центр (зведене середнє) не змінюється, тому вже показані провізорні
+# гривні не зникають — зникає лише фальшива нижня гарантія.
+R1_МОНО_ОПУБЛІКОВАНИЙ_ДІ = {"pooled_mean": 0.20, "ci_low": 0.16,
+                            "ci_high": 0.24,
+                            "what_it_describes": ("where the MEAN of the "
+                                                  "studied population lies"),
+                            "what_it_does_not_describe": (
+                                "the range of outcomes for one field-season")}
+R1_МОНО_ЧАСТКИ = {"low": 0.0, "central": 0.20, "high": 0.24}
 R1_МОНО_ПІДСТАВИ = {
-    "low": "lower bound of the 95% CI of the POOLED MEAN (16%)",
-    "central": "pooled mean point estimate (20%)",
-    "high": "upper bound of the 95% CI of the POOLED MEAN (24%)",
-    "warning": ("these are bounds on the pooled MEAN, not a prediction "
-                "interval for one field-season"),
+    "low": ("NO POSITIVE EFFECT (0%). The same meta-analysis reports crop "
+            "pairs whose rotation response is not statistically "
+            "significant, and this crop pair is not calibrated on these "
+            "fields: zero is therefore a valid lower sensitivity, and the "
+            "pooled CI's 16% is NOT a floor for one field"),
+    "central": ("pooled mean point estimate (20%) · a published global "
+                "anchor, used to scale the scenario, not a prediction for "
+                "this field"),
+    "high": ("upper bound of the 95% CI of the POOLED MEAN (24%) · an "
+             "exploration and comparison bound against the published "
+             "population, NOT a credible upper bound for this field"),
+    "lower_bound_is_the_published_ci_low": False,
+    "zero_is_inside_the_decision_sensitivity": True,
+    "published_pooled_ci": R1_МОНО_ОПУБЛІКОВАНИЙ_ДІ,
+    "published_ci_is_separate_from_the_decision_sensitivity": True,
+    "warning": ("the published interval bounds the pooled MEAN; the "
+                "sensitivity shown for the decision deliberately includes "
+                "no-effect, because this crop pair is uncalibrated here"),
 }
 
 
@@ -748,6 +782,12 @@ def специфікація():
         "every_model_returns_an_interval": True,
         # ── ОДИН ESTIMAND НА ОДИН ІНТЕРВАЛ ──────────────────────────────
         "each_sensitivity_range_comes_from_one_study": True,
+        # G2 · зведений ДІ лишається як опублікований якір, але нижньою
+        # межею рішення для некаліброваної пари культур є НУЛЬ.
+        "pooled_ci_is_used_as_a_field_minimum": False,
+        "monoculture_published_pooled_ci": R1_МОНО_ОПУБЛІКОВАНИЙ_ДІ,
+        "monoculture_decision_sensitivity": dict(R1_МОНО_ЧАСТКИ),
+        "exploratory_lower_bound_includes_no_effect": True,
         "pooled_confidence_interval_presented_as_a_field_prediction": False,
         "sensitivity_is_a_statistical_prediction_interval": False,
         "legume_contrast_doi": R1_БОБОВИЙ["doi"],

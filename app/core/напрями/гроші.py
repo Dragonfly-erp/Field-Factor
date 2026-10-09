@@ -62,6 +62,20 @@ import os
 НЕМА_НЕДОБОРУ = "NO_ELIGIBLE_PHYSICAL_SHORTFALL"
 ПЕРЕВИЩЕННЯ = "OUTPERFORMANCE_IS_NOT_VALUED_AS_LOSS"
 
+# ── G1 · ДІАПАЗОН ЧУТЛИВОСТІ В ГРИВНІ ────────────────────────────────────
+#
+# НАВІЩО. Екран показує гривню першою. Доки в грошах жив лише ЦЕНТР, а
+# діапазон лишався в тоннах, читач бачив одну суму й читав її як точність
+# — або, що гірше, екран сам множив межу на ціну. Клієнтської арифметики
+# тут бути не повинно: межі рахує той самий і ЄДИНИЙ ціновий авторитет,
+# тією самою ціною, тим самим округленням.
+#
+# ЧОГО ДІАПАЗОН НЕ ОЗНАЧАЄ. Не ймовірність. Не довірчий інтервал на це
+# поле. Не «мінімум, який точно буде». Це чутливість сценарію до
+# припущення моделі — і вона підписана саме так.
+НЕМА_ДІАПАЗОНУ = "NO_SUPPORTED_SENSITIVITY_INTERVAL"
+МЕЖА_НЕ_ОЦІНЕНА = "BOUND_NOT_VALUED"
+
 
 def _число(x):
     try:
@@ -597,6 +611,65 @@ def оцінити_фізичний_ефект(ефект_т_га, ворота,
     return вихід
 
 
+def _валова_за_ціною(величина, ціна):
+    """Одна й та сама арифметика для центру та для межі діапазону.
+
+    ОКРЕМОЇ ФУНКЦІЇ ТУТ ПОТРЕБУЄ НЕ СТИЛЬ, А МЕЖА. Якщо центр і межі
+    рахуються двома різними виразами, зʼявляється другий калькулятор
+    грошей — рівно те, що заборонено. Тому множення на ціну й
+    квантування живуть в одному місці.
+
+    ОКРУГЛЕННЯ. `ROUND_HALF_UP`, як оголошено в `специфікація()` і як
+    вже рахують `оцінити_недобір` та `оцінити_фізичний_ефект`.
+    """
+    return (decimal.Decimal(str(величина)) * ціна).quantize(
+        decimal.Decimal("0.01"), rounding=decimal.ROUND_HALF_UP)
+
+
+def _діапазон_сценарію(невизначеність, ціна):
+    """Межі умовної валової вартості в грн/га · з уже чинних меж моделі.
+
+    НІЧОГО НЕ ВИГАДУЄТЬСЯ. Межа зʼявляється в гривні ЛИШЕ тоді, коли
+    модель уже віддала її в тоннах. Немає інтервалу — немає й діапазону
+    (а не нуль і не вигадані кінці). Межа є, але не оцінюється
+    (не число, відʼємна) — вона лишається `null` із названою причиною,
+    бо «не порахували» і «нуль» — різні відповіді.
+
+    НУЛЬ — ЦЕ ЧИСЛО. Якщо модель сама каже, що нижня межа відгуку
+    нульова (а для некаліброваної пари культур це чесна нижня
+    чутливість), то нижня межа грошей дорівнює `0.00`, і це значення,
+    а не відсутність значення.
+    """
+    інтервал = (невизначеність or {}).get("interval_t_ha")
+    if not isinstance(інтервал, dict) or not інтервал:
+        return None, НЕМА_ДІАПАЗОНУ
+    вихід = {}
+    причини = {}
+    for межа in ("low", "central", "high"):
+        if межа not in інтервал:
+            continue
+        величина = _число(інтервал[межа])
+        if величина is None:
+            вихід[межа] = None
+            причини[межа] = ("the model's own bound is not a number: the "
+                             "money bound is not calculated, and that is "
+                             "not zero")
+            continue
+        if величина < 0:
+            # Відʼємна межа відгуку означає «може бути й гірше». Це
+            # фізичний факт сценарію, але відʼємної валової вартості
+            # приросту тут не буває: знак належить напряму, не ціні.
+            вихід[межа] = None
+            причини[межа] = ("the model's own bound is negative: a gross "
+                             "prospective value is not stated as negative "
+                             "money, and the physical bound is preserved")
+            continue
+        вихід[межа] = str(_валова_за_ціною(величина, ціна))
+    if not вихід:
+        return None, НЕМА_ДІАПАЗОНУ
+    return вихід, причини or None
+
+
 def оцінити_сценарій(сцен, ворота):
     """Валова прогнозна вартість умовного ΔY · для планування, не для бюджету.
 
@@ -607,6 +680,20 @@ def оцінити_сценарій(сцен, ворота):
     дельта = сцен.get("conditional_delta_y")
     вихід = dict(сцен)
     вихід["preplanning_gross_uah_per_ha"] = None
+    # G1 · ДІАПАЗОН ОГОЛОШЕНИЙ ЗАВЖДИ, НАВІТЬ КОЛИ ЙОГО НЕМА. Інакше
+    # екран не відрізнив би «діапазону не порахували» від «поля такого
+    # не існує» і домалював би межі сам.
+    вихід["preplanning_gross_range_uah_per_ha"] = None
+    вихід["preplanning_gross_range_state"] = None
+    вихід["preplanning_gross_range_is_a_probability"] = False
+    вихід["preplanning_gross_range_meaning"] = (
+        "sensitivity of this scenario to the response model's own stated "
+        "bounds, valued at the SAME crop price as the central amount: it is "
+        "not a probability, not a confidence interval for this field, and "
+        "not a guaranteed minimum")
+    вихід["preplanning_gross_range_computed_by"] = (
+        "the single crop-price authority · app/core/напрями/гроші.py")
+    вихід["ui_must_not_multiply_bounds_by_price"] = True
     вихід["preplanning_price_gate"] = ворота
     вихід["is_recovered_historical_shortfall"] = False
     вихід["includes_input_cost"] = False
@@ -637,11 +724,30 @@ def оцінити_сценарій(сцен, ворота):
         вихід["physical_estimate_preserved"] = True
         return вихід
     ціна = decimal.Decimal(ворота["price_uah_t"])
-    валова = (decimal.Decimal(str(дельта)) * ціна).quantize(
-        decimal.Decimal("0.01"))
+    валова = _валова_за_ціною(дельта, ціна)
     вихід["preplanning_state"] = ОЦІНЕНО
     вихід["preplanning_gross_uah_per_ha"] = str(валова)
     вихід["preplanning_price_uah_t"] = str(ціна)
+    # ── G1 · МЕЖІ МОДЕЛІ ТЕПЕР ЧИТАЮТЬСЯ В ГРИВНІ ───────────────────────
+    # Та сама ціна, те саме округлення, той самий авторитет. Ціна не
+    # відчинилась — сюда ми не доходимо, і жодної межі в гривні не
+    # зʼявляється.
+    діапазон, чому = _діапазон_сценарію(сцен.get("uncertainty"), ціна)
+    вихід["preplanning_gross_range_uah_per_ha"] = діапазон
+    if діапазон is None:
+        вихід["preplanning_gross_range_state"] = НЕМА_ДІАПАЗОНУ
+        вихід["preplanning_gross_range_why"] = (
+            "this response model states no sensitivity interval in t/ha, so "
+            "no money bounds are fabricated for it")
+    else:
+        вихід["preplanning_gross_range_state"] = ОЦІНЕНО
+        if isinstance(чому, dict):
+            вихід["preplanning_gross_range_blocked_bounds"] = чому
+        # ЦЕНТР ДІАПАЗОНУ Й ГОЛОВНА СУМА — ОДНЕ ЧИСЛО. Якщо модель дала
+        # інший центр, ніж оцінений `conditional_delta_y`, читач має це
+        # побачити, а не здогадуватись.
+        вихід["preplanning_gross_range_central_matches_headline"] = (
+            діапазон.get("central") == вихід["preplanning_gross_uah_per_ha"])
     return вихід
 
 
@@ -668,6 +774,14 @@ def специфікація():
                             "exact_to_the_cent": True,
                             "rounding_difference_allocated_to_a_cause": False},
         "preplanning_requires_a_horizon": True,
+        # G1 · діапазон у гривні рахує ЦЕЙ модуль, не екран.
+        "preplanning_gross_range_supported": True,
+        "preplanning_gross_range_source": ("the response model's own "
+                                           "uncertainty.interval_t_ha"),
+        "preplanning_gross_range_is_a_probability": False,
+        "preplanning_gross_range_is_a_guaranteed_minimum": False,
+        "preplanning_gross_range_fabricated_when_absent": False,
+        "ui_must_not_multiply_bounds_by_price": True,
         "preplanning_requires_method_compatibility": True,
         "gross_shortfall_is_lost_net_profit": False,
         "outperformance_valued_as_negative_loss": False,
