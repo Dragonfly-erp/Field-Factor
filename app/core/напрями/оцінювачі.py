@@ -284,9 +284,18 @@ def життєвий_цикл(дія, напрям=None):
     if КР.has_entity(ід):
         цикл = getattr(КР.get_entity(ід), "lifecycle_state", None)
     вихід = dict(дія)
+    # A2 · ЖИТТЄВИЙ ЦИКЛ КАТАЛОГУ НЕ Є ГОТОВНІСТЮ. `is_runtime_connected`
+    # виводився з `lifecycle_state == ACTIVE` і читався екраном як «цей
+    # інструмент готовий для цього поля». Каталог такого не стверджує.
+    готовність = (ІН.ГОТОВНІСТЬ_НЕ_ПЕРЕВІРЕНО if цикл == ДІЯ_ЧИННА
+                  else ІН.ГОТОВНІСТЬ_НЕ_ПІДКЛЮЧЕНО)
     вихід.update({
         "lifecycle_state": цикл,
-        "is_runtime_connected": цикл == ДІЯ_ЧИННА,
+        "catalog_identity_is_approved": цикл is not None,
+        "runtime_readiness": готовність if цикл is not None else None,
+        "runtime_readiness_label": (ІН.ГОТОВНІСТЬ_НАЗВА[готовність]
+                                    if цикл is not None else None),
+        "readiness_is_verified_for_this_field": False,
         "is_an_executable_recommendation": False,
         "register_only_note": (
             "canonical identity is locked but this action is NOT connected to "
