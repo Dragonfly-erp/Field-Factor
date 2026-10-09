@@ -218,3 +218,23 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 .е03-agronomy-block li{margin:3px 0;color:#566653;font-size:11px;line-height:1.45}
 .е03-agronomy-note{margin-top:8px!important;color:#79856f;font-size:10px;line-height:1.45}
 @media (max-width:900px){.е03-money-pair{grid-template-columns:1fr}}
+
+/* 1C · компактний подвійний грошовий показ біля кожної пелюстки.
+   Геометрія діаграми, кути, кільця й порядок дев'яти вузлів не
+   змінюються: це додатковий рядок усередині вже наявної кнопки. */
+.е03-petal-line{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:nowrap;white-space:nowrap}
+.е03-petal-money{display:inline-flex;gap:4px;line-height:1.2;flex:0 0 auto}
+.е03-petal-money b{display:inline-block;padding:0 3px;border-radius:3px;font-size:9px;font-weight:700;white-space:nowrap;letter-spacing:-.1px}
+.е03-petal-money b.past{background:#fdeeea;color:#9c4433}
+.е03-petal-money b.future{background:#eaf3e2;color:#38702d}
+.е03-petal-money b.none{background:#f1f0ea;color:#7c7a6e}
+.е03-petal-legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0!important;padding-top:9px;border-top:1px solid #e3eadc;color:#6f7e6d;font-size:10px;line-height:1.5}
+.е03-petal-legend span{display:inline-flex;align-items:center;gap:5px}
+.е03-petal-legend b,.е03-petal-legend em{display:inline-block;padding:1px 4px;border-radius:3px;font-size:10px;font-weight:700;font-style:normal}
+.е03-petal-legend b.past{background:#fdeeea;color:#9c4433}
+.е03-petal-legend b.future{background:#eaf3e2;color:#38702d}
+.е03-petal-legend b.none{background:#f1f0ea;color:#7c7a6e}
+.е03-petal-legend em{background:#eef2ea;color:#55684f}
+/* U4 · заблокована межа показує названу причину, а не голе «—». */
+.е03-money-range span.blocked b{color:#8a7146}
+.е03-money-range span.blocked i{display:block;margin-top:2px;color:#79856f;font-size:9px;line-height:1.35;font-style:normal}

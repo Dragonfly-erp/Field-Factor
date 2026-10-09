@@ -32,7 +32,7 @@ for (const required of [
   'price_authority',
   'priceCabinetHoldMarkup',
   'observationFactsMarkup',
-  'actionDisplayNames',
+  'actionDisplayNamesLegacyFallback',
   'synchronizeFromApiSeason',
   'synchronizeFromFactorSeason',
   'signedApiNumber',
