@@ -21,6 +21,7 @@ import statistics as st
 from app.core import canonical_registry as КР
 from app.core import evidence_runtime as E
 from app.core import відгук_ґрунту as ВГ
+from app.core.причинність import зовнішнє as ЗВ
 from app.core.напрями import відгуки as ВД
 from app.core.напрями import кількісно as КВ
 from app.core.напрями import (АВТОРИТЕТ_ПОПЕРЕДНІЙ, БЕЗ_АГРОВІКНА, БЕЗ_ВХОДУ,
@@ -999,6 +1000,22 @@ def живлення(ц, дані):
             "is_strictly_attributed": False,
             "is_money_eligible": False,
             "sums_to_the_yield_gap": False,
+            # ── ПРОТИ ЧОГО · І ЧИ ЦЕ ВЗАГАЛІ МОЖНА ВІДІГРАТИ ──────────
+            # Крива відгуку міряє недобір проти рівня показника, який
+            # САМА оголошує достатнім. Цей рівень досягається внесенням,
+            # тобто обмеження є РІШЕННЯМ господарства — на відміну від
+            # сезонного дефіциту випаровування на богарі. Керованість
+            # оголошується тут, бо інакше складений фактор-розрив не
+            # може відділити потенційне від адресованого.
+            "counterfactual": "AUTHORITY_SUFFICIENT_INDICATOR_LEVEL",
+            "is_addressable_by_management": True,
+            "addressability_why": ("the indicator level the response "
+                                   "authority calls sufficient is reached "
+                                   "by an input decision, so this part of "
+                                   "the gap is a management choice; the "
+                                   "SIZE of the corrective response is a "
+                                   "separate question from the size of "
+                                   "the gap"),
             "why_not_strictly_attributed":
                 "the response authority is PROVISIONAL and transferred",
         })
@@ -1781,6 +1798,22 @@ def вапнування(ц, дані):
             "is_strictly_attributed": False,
             "is_money_eligible": False,
             "sums_to_the_yield_gap": False,
+            # ── ПРОТИ ЧОГО · І ЧИ ЦЕ ВЗАГАЛІ МОЖНА ВІДІГРАТИ ──────────
+            # Крива відгуку міряє недобір проти рівня показника, який
+            # САМА оголошує достатнім. Цей рівень досягається внесенням,
+            # тобто обмеження є РІШЕННЯМ господарства — на відміну від
+            # сезонного дефіциту випаровування на богарі. Керованість
+            # оголошується тут, бо інакше складений фактор-розрив не
+            # може відділити потенційне від адресованого.
+            "counterfactual": "AUTHORITY_SUFFICIENT_INDICATOR_LEVEL",
+            "is_addressable_by_management": True,
+            "addressability_why": ("the indicator level the response "
+                                   "authority calls sufficient is reached "
+                                   "by an input decision, so this part of "
+                                   "the gap is a management choice; the "
+                                   "SIZE of the corrective response is a "
+                                   "separate question from the size of "
+                                   "the gap"),
         })
     о.actions.append(_дія("action.soil_sampling", "OBSERVE",
                           "exchangeable acidity with the sampling date is "
@@ -1884,6 +1917,92 @@ def вода(ц, дані):
         "per_peer_counterfactuals": комп.get("per_peer_counterfactuals"),
         "top3_cutoff_tie_audit": комп.get("top3_cutoff_tie_audit"),
         "water_evidence_quality": якість,
+        # ЧИМ ЦЕ ЧИСЛО ВИМІРЯНЕ. Сирий тиск — це ПЕРЕВИЩЕННЯ цього поля над
+        # його peer-полями еталонної межі, тобто він стоїть на тій самій
+        # peer-межі, що й Y4. Для порівняння з Y4 це не незалежне читання
+        # того самого розриву, і приховати цю обставину не можна.
+        "magnitude_is_peer_differenced": True,
+        "shares_the_reference_frontier_with_y4": True,
+        "unit": "t/ha"})
+    # ── ТОЙ САМИЙ МЕХАНІЗМ, ВИМІРЯНИЙ БЕЗ PEER-МЕЖІ ─────────────────────
+    #
+    # НАВІЩО ДРУГЕ ЧИСЛО ТОГО Ж МЕХАНІЗМУ. Фактор-обумовлений розрив (YG2)
+    # має сенс лише тоді, коли він НЕ побудований на тій самій peer-межі,
+    # що Y4: інакше два «незалежні» погляди читають один і той самий
+    # компаратор. Тому поруч із peer-різницевим тиском стоїть пряма водна
+    # функція FAO-33 для ЦЬОГО поля окремо:
+    #
+    #     1 − Ya/Yx = Ky × (1 − ETa/ETc)        (Doorenbos & Kassam 1979)
+    #     Yx = Ya / (1 − частка)   →   втрата = Yx − Ya
+    #
+    # Усе, що входить у цей рахунок, належить самому поле-сезону: його
+    # фактичний урожай, його сезонне ETa/ETc із добового балансу FAO-56 і
+    # Ky його культури з чинного авторитету параметрів. Жодного peer-поля,
+    # жодного еталона Y4, жодної цілі.
+    #
+    # ДРУГОГО РУШІЯ ВОДИ ТУТ НЕ ЗʼЯВЛЯЄТЬСЯ: і частка, і Ky приходять із
+    # `app/core/причинність/зовнішнє`, який уже є єдиним власником цієї
+    # функції й сам відмовляє, коли Ky культури не має публікованого
+    # джерела. Відмова їде названою причиною, а не нулем.
+    від_сезону = показники.get("whole_season_eta_etc")
+    сире_базове = (дані.еталон(ц) or {}).get("actual_t_ha")
+    try:
+        базовий = (None if сире_базове is None
+                   else float(сире_базове))
+    except (TypeError, ValueError):
+        базовий = None
+    частка_в, причина_в, ky = ЗВ.частка_води(ц["crop"], від_сезону)
+    незалежна_втрата = None
+    if (частка_в is not None and базовий is not None
+            and 0.0 <= частка_в < 1.0):
+        незалежна_втрата = round(базовий / (1.0 - частка_в) - базовий, 6)
+    о.effects.append({
+        "cause_id": "cause.water_stress",
+        # ОКРЕМИЙ КЛЮЧ МЕТРИКИ, а не друге значення того самого: читач
+        # мусить бачити, ЯКИМ способом міряно, і не скласти два числа.
+        "reference_independent_water_loss_t_ha": незалежна_втрата,
+        "same_mechanism_as_the_peer_differenced_pressure": True,
+        "must_not_be_added_to_the_peer_differenced_pressure": True,
+        "method": "FAO_33_SEASONAL_WATER_PRODUCTION_FUNCTION",
+        "method_authority": "app/core/причинність/зовнішнє.частка_води",
+        "runtime_implementation": "app/core/водний_баланс.втрата_фао33",
+        "equation": "1 - Ya/Yx = Ky * (1 - ETa/ETc)",
+        "source": "Doorenbos & Kassam 1979, FAO Irrigation and Drainage "
+                  "Paper 33",
+        "relative_loss_fraction": частка_в,
+        "whole_season_eta_etc": від_сезону,
+        "ratio_scope": ЗВ.ОБЛАСТЬ_ВІДНОШЕННЯ,
+        "baseline_actual_yield_t_ha": базовий,
+        "ky": ky.get("ky"),
+        "ky_source": ky.get("ky_source"),
+        "ky_provenance_class": ky.get("provenance_class"),
+        "magnitude_is_peer_differenced": False,
+        "shares_the_reference_frontier_with_y4": False,
+        "uses_the_y4_reference_yield": False,
+        # ── ПРОТИ ЧОГО ЦЕ ВТРАТА · І ЧИ ЇЇ МОЖНА ВІДІГРАТИ ──────────────
+        #
+        # Контрфакт FAO-33 — це `Yx` ПРИ ПОВНОМУ ВОДОЗАБЕЗПЕЧЕННІ, тобто
+        # поливний еквівалент. На богарі цей дефіцит здебільшого НЕ
+        # керований: сам обсяг опадів рішенням не змінюється. Тому це
+        # число є ПОТЕНЦІЙНИМ розривом, а не сумою, яку агроном може
+        # відіграти управлінням, і прочитати його як «втрачено й можна
+        # повернути» означало б обіцяти воду.
+        #
+        # Еталон Y4 стоїть на ІНШОМУ контрфакті — на найкращих місцевих
+        # богарних peer-полях, які самі водообмежені. Через це два числа
+        # НЕ мусять збігатися, і рівняти їх не можна.
+        "counterfactual": "WATER_UNLIMITED_POTENTIAL_YIELD",
+        "counterfactual_is_the_local_peer_frontier": False,
+        "is_addressable_by_management": False,
+        "addressability_why": ("rainfed: the seasonal evaporative deficit "
+                               "itself is not a management decision, so "
+                               "this is a potential gap and not an "
+                               "addressable one; retention and crop choice "
+                               "act on part of it and are valued as their "
+                               "own actions, not here"),
+        "is_a_recoverable_amount": False,
+        "why_not_calculated": (None if незалежна_втрата is not None
+                               else (причина_в or "NO_ACTUAL_YIELD")),
         "unit": "t/ha"})
     if (бронь or 0) > 0:
         о.strict.append({
