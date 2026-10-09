@@ -584,10 +584,36 @@ class РівніДоказуЧесні(unittest.TestCase):
                       о[FF.EXPLORATORY]["why_this_confidence"])
 
     def test_власний_клас_валідації_дії_відкриває_рівень_I(self):
-        о = self.сценарій(action_evidence_class="LOCALLY_VALIDATED")
+        о = self.сценарій(action_evidence_class="LOCALLY_VALIDATED",
+                           evidence_strength="HIGH")
         self.assertEqual(о[FF.LOCAL]["state"], "VALUED")
-        self.assertIn("separately from the cause",
+        self.assertIn("independently of cause evidence",
                       о[FF.LOCAL]["why_this_confidence"])
+
+    def test_локально_валідована_дія_з_LOW_не_є_сильнішим_рівнем(self):
+        """Місцевий дослід сам по собі не означає високу впевненість."""
+        о = self.сценарій(action_evidence_class="LOCALLY_VALIDATED",
+                          evidence_strength="LOW")
+        self.assertEqual(о[FF.LOCAL]["state"], "NOT_ESTABLISHED")
+        self.assertEqual(о[FF.EXPLORATORY]["state"], "VALUED")
+        self.assertIn("LOW", о[FF.EXPLORATORY]["why_this_confidence"])
+        self.assertIn("local validation class", о[FF.EXPLORATORY]["why_this_confidence"])
+
+    def test_сильна_місцева_дія_з_MODERATE_лишається_локальною(self):
+        о = self.сценарій(action_evidence_class="LOCALLY_VALIDATED",
+                          evidence_strength="MODERATE",
+                          origin_type="LOCAL_ASSOCIATION")
+        self.assertEqual(о[FF.LOCAL]["state"], "VALUED")
+        self.assertEqual(о[FF.EXPLORATORY]["state"], "NOT_ESTABLISHED")
+
+    def test_іноземне_походження_не_стає_локальним_через_клас(self):
+        о = self.сценарій(action_evidence_class="LOCALLY_VALIDATED",
+                          evidence_strength="HIGH",
+                          origin_type="TRANSFERRED_BENCHMARK")
+        self.assertEqual(о[FF.LOCAL]["state"], "NOT_ESTABLISHED")
+        self.assertEqual(о[FF.EXPLORATORY]["state"], "VALUED")
+        self.assertIn("TRANSFERRED_BENCHMARK",
+                      о[FF.EXPLORATORY]["why_this_confidence"])
 
     def test_перенесений_клас_відгуку_лишається_рівнем_II(self):
         о = self.сценарій(response_class="CROSS_REGION_TRANSFER")
@@ -606,7 +632,8 @@ class РівніДоказуЧесні(unittest.TestCase):
         напрям["conditional_scenarios"] = [
             {"conditional_delta_y": 0.4,
              "preplanning_gross_uah_per_ha": "3200",
-             "action_evidence_class": "LOCALLY_VALIDATED"},
+             "action_evidence_class": "LOCALLY_VALIDATED",
+             "evidence_strength": "MODERATE"},
             {"conditional_delta_y": 0.9,
              "preplanning_gross_uah_per_ha": "7200",
              "response_class": "CROSS_CROP_OR_POOLED_EXPLORATORY"}]
