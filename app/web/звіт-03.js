@@ -30,10 +30,14 @@ window.Фактор03 = (() => {
   // Screen 03 decision map is a catalogue, not an attribution of the field gap.
   // A child may show only a supported conditional response and gross pre-planning value; net economics stays in planning.
   const decisionGroups = [
-    {key:'hybrid',label:'Культура і гібрид',domains:['weather','technology','soil'],axes:['rotation'],children:['Відповідність культури полю','Підбір гібриду / сорту','Група стиглості']},
+    /* DEC-033: генетику обирають ПІСЛЯ культури, тому пелюстка зветься
+       «Сорт і гібрид», а «Відповідність культури полю» переїхала до
+       ротації, де ухвалюється розміщення культури. Порядок дев'яти
+       вузлів, кути, кільця й геометрія не змінюються. */
+    {key:'hybrid',label:'Сорт і гібрид',domains:['weather','technology','soil'],axes:['rotation'],children:['Підбір гібриду / сорту','Група стиглості','Стійкість і адаптація']},
     {key:'sowing',label:'Сівба',domains:['weather','technology'],axes:['sowing'],children:['Строк сівби','Норма висіву','Глибина й рівномірність']},
     {key:'nutrition',label:'Система живлення',domains:['technology','soil'],axes:['nutrition','limiting_elements'],children:['Азот N','Фосфор P','Калій K','Магній Mg','Сірка S']},
-    {key:'rotation',label:'Ротація',domains:['technology','soil'],axes:['rotation'],children:['Черговість культур','Попередник']},
+    {key:'rotation',label:'Ротація і вибір культури',domains:['technology','soil'],axes:['rotation'],children:['Черговість культур','Попередник','Відповідність культури полю']},
     {key:'protection',label:'Система захисту',domains:['technology','soil'],axes:['protection'],children:['Антирезистентна стратегія','Гербіцидна програма','Фунгіцидна програма','Інсектицидна програма']},
     {key:'tillage',label:'Обробіток і трафік',domains:['weather','technology','soil'],axes:['tillage','physics'],children:['Система обробітку','Контроль трафіку','Локальне розущільнення']},
     {key:'liming',label:'Вапнування',domains:['technology','soil'],axes:['acidity'],children:['Корекція pH за аналізом']},
@@ -742,7 +746,14 @@ window.Фактор03 = (() => {
     const n=Number(value), sign=n>0?'+':n<0?'−':'';
     return `${sign}${num(Math.abs(n),digits)} ${unit}`;
   };
-  const actionDisplayNames = {
+  /* U2 · ЄДИНИЙ ДІМ НАЗВ — БЕКЕНД.
+     Цей словник покривав лише 21 із 28 канонічних ID, тому решта сімох
+     малювались як «Інструмент не названий». Назва тепер приходить із
+     тієї самої прив'язки, що й роль і власник рішення
+     (`display_name`), а цей перелік лишається ЛИШЕ запасним варіантом
+     для старішого payload без `display_name` і більше не має переваги
+     над бекендом. Другого канонічного переліку в клієнті не ведемо. */
+  const actionDisplayNamesLegacyFallback = {
     'action.place_crop':'Розміщення культури в ротації',
     'action.select_hybrid':'Добір гібриду / сорту',
     'action.adjust_seeding_rate':'Коригування норми висіву',
@@ -766,7 +777,9 @@ window.Фактор03 = (() => {
   };
   const actionDisplayName = action => {
     const canonicalId=action?.action_id || action?.action;
-    return actionDisplayNames[canonicalId] || apiText(action?.display_name) || apiText(action?.why) || 'Інструмент не названий';
+    return apiText(action?.display_name)
+      || actionDisplayNamesLegacyFallback[canonicalId]
+      || apiText(action?.why) || 'Інструмент не названий';
   };
   const currentScreen03 = () => state.screen03.fieldId===state.field ? state.screen03 : {status:'idle'};
   const currentPayload = () => currentScreen03().payload || null;
@@ -1027,11 +1040,41 @@ window.Фактор03 = (() => {
     PROSPECTIVE_ACTION_GROSS:'Умовна можливість названої зміни',
     SPATIAL_COST_AVOIDANCE:'Зекономлений ресурс, а не додатковий врожай',
   };
+  /* U6 · ГРОШІ МАЮТЬ ВЛАСНУ ЧИСЛОВУ ВІДСІЧКУ.
+     Загальний `isApiNumber` спирається на `Number(value)`, а в JavaScript
+     `Number('')`, `Number('   ')` і `Number(false)` дорівнюють НУЛЮ. Через
+     це порожня, пробільна або булева сума малювалась як «0,00 грн/га»,
+     хоч її НЕ було розраховано. У подвійних грошах це особливо
+     небезпечно: історичний нуль і «не рахували» — різні відповіді.
+     Справжній нуль (0, '0.00') мусить вижити, а NaN та Infinity — ні. */
+  function moneyNumber(value) {
+    if(value===null||value===undefined||typeof value==='boolean')return null;
+    if(typeof value==='string'){
+      const trimmed=value.trim();
+      if(trimmed==='')return null;
+      const parsed=Number(trimmed);
+      return Number.isFinite(parsed)?parsed:null;
+    }
+    if(typeof value==='number')return Number.isFinite(value)?value:null;
+    return null;
+  }
+  function isMoneyNumber(value){ return moneyNumber(value)!==null; }
   function moneyText(value,{signed=false}={}) {
-    if(!isApiNumber(value))return null;
-    const n=Number(value);
+    const n=moneyNumber(value);
+    if(n===null)return null;
     if(!signed)return `${num(Math.abs(n))} грн/га`;
     return `${n>0?'+':n<0?'−':''}${num(Math.abs(n))} грн/га`;
+  }
+  /* Коротка форма для компактного попереднього показу біля пелюстки:
+     гривні без копійок, щоб числа не налазили одне на одне. Повна сума
+     лишається в підказці й у деталі напряму. */
+  function moneyShort(value,{signed=true}={}) {
+    const n=moneyNumber(value);
+    if(n===null)return null;
+    const rounded=Math.round(Math.abs(n));
+    const grouped=String(rounded).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+    if(!signed)return grouped;
+    return `${n>0?'+':n<0?'−':''}${grouped}`;
   }
   function moneyReason(record) {
     return ukrainianApiText(record?.why)||ukrainianApiText(record?.why_not_calculated)||'';
@@ -1039,9 +1082,14 @@ window.Фактор03 = (() => {
   function moneyRangeMarkup(record) {
     const range=record?.sensitivity_range_uah_per_ha;
     if(!range||typeof range!=='object')return '';
+    /* U4 · бекенд називає, ЧОМУ саме межу не пораховано. Показати тут
+       голе «не розраховано» означало б загубити цю причину. */
+    const blocked=record?.sensitivity_range_uah_blocked_bounds||{};
     const cell=(key,label)=>{
       const text=moneyText(range[key]);
-      return `<span><small>${esc(label)}</small><b>${esc(text||'не розраховано')}</b></span>`;
+      if(text)return `<span><small>${esc(label)}</small><b>${esc(text)}</b></span>`;
+      const reason=ukrainianApiText(blocked[key]);
+      return `<span class="blocked"><small>${esc(label)}</small><b>не розраховано</b>${reason?`<i>${esc(reason)}</i>`:''}</span>`;
     };
     return `<div class="е03-money-range">${cell('low','Нижня межа')}${cell('central','Очікувано')}${cell('high','Верхня межа')}<em>Це чутливість до припущення моделі, а не ймовірність і не гарантований мінімум.</em></div>`;
   }
@@ -1051,7 +1099,7 @@ window.Фактор03 = (() => {
       ||HISTORICAL_MONEY_TYPES.map(type=>byType[type]).find(Boolean);
     const amount=record?moneyText(record.uah_per_ha,{signed:true}):null;
     const reason=moneyReason(record)||'Історичної суми для цього напряму не розраховано.';
-    const physical=isApiNumber(record?.physical_t_ha)?`<span>Фізично: ${esc(apiNumber(record.physical_t_ha))}</span>`:'';
+    const physical=isMoneyNumber(record?.physical_t_ha)?`<span>Фізично: ${esc(apiNumber(record.physical_t_ha))}</span>`:'';
     return `<div class="е03-money-past"><small>Історія цього поля</small><strong>${esc(amount||'Не розраховано')}</strong>${amount?`<span>${esc(MONEY_TYPE_LABELS[record.money_type]||'Історична оцінка')}</span>${physical}`:`<em>${esc(reason)}</em>`}</div>`;
   }
   function prospectiveMoneyMarkup(headline) {
@@ -1063,6 +1111,42 @@ window.Фактор03 = (() => {
     const caution=record?.headline_is_exploratory_only?'<em class="е03-money-exploratory">Пошукова оцінка з іншої культури або зведеного середнього: орієнтир для перевірки, не підтверджений господарський результат.</em>':'';
     return `<div class="е03-money-future"><small>Можливість наступного сезону</small><strong>${esc(amount||'Не розраховано')}</strong>${amount?`<span>${esc(MONEY_TYPE_LABELS[record.money_type]||'Умовна можливість')}</span>${origin?`<span>${esc(origin)}</span>`:''}${moneyRangeMarkup(record)}${caution}`:`<em>${esc(reason)}</em>`}</div>`;
   }
+  /* 1C · КОМПАКТНИЙ ПОДВІЙНИЙ ПОКАЗ БІЛЯ КОЖНОЇ ПЕЛЮСТКИ.
+     Обидві суми мусять бути видимі з самої діаграми, а не лише після
+     вибору напряму. Числа приходять ГОТОВИМИ з того самого типізованого
+     грошового шару; клієнт нічого не рахує, не додає й не підставляє
+     нулів. Геометрія діаграми, кути, кільця, порядок дев'яти вузлів і
+     лічильник доказів `+N` лишаються незмінними. */
+  function petalMoneyRecord(headline,types) {
+    const byType=headline?.by_money_type||{};
+    const withAmount=types.map(type=>byType[type]).find(item=>isMoneyNumber(item?.uah_per_ha));
+    return withAmount||types.map(type=>byType[type]).find(Boolean)||null;
+  }
+  function petalMoneyChip(record,kind,caption) {
+    const short=record?moneyShort(record.uah_per_ha):null;
+    if(short===null){
+      const reason=moneyReason(record)||'Не розраховано для цього напряму.';
+      return `<b class="${kind} none" title="${esc(caption)}: ${esc(reason)}">—</b>`;
+    }
+    const full=moneyText(record.uah_per_ha,{signed:true});
+    const label=MONEY_TYPE_LABELS[record.money_type]||'';
+    return `<b class="${kind}" title="${esc(caption)}: ${esc(full)}${label?` · ${esc(label)}`:''}">${esc(short)}</b>`;
+  }
+  function petalMoneyMarkup(direction) {
+    const headline=direction?.monetary_headline;
+    if(!headline)return '';
+    const past=petalMoneyRecord(headline,HISTORICAL_MONEY_TYPES);
+    const future=petalMoneyRecord(headline,['PROSPECTIVE_ACTION_GROSS','SPATIAL_COST_AVOIDANCE']);
+    if(!past&&!future)return '';
+    return `<span class="е03-petal-money">${petalMoneyChip(past,'past','Історія цього поля')}${petalMoneyChip(future,'future','Можливість наступного сезону')}</span>`;
+  }
+  function petalMoneyAria(direction) {
+    const headline=direction?.monetary_headline;
+    if(!headline)return '';
+    const past=moneyText(petalMoneyRecord(headline,HISTORICAL_MONEY_TYPES)?.uah_per_ha,{signed:true});
+    const future=moneyText(petalMoneyRecord(headline,['PROSPECTIVE_ACTION_GROSS','SPATIAL_COST_AVOIDANCE'])?.uah_per_ha,{signed:true});
+    return ` Історія: ${past||'не розраховано'}. Можливість: ${future||'не розраховано'}.`;
+  }
   function directionMoneyMarkup(direction) {
     const headline=direction?.monetary_headline;
     if(!headline)return '';
@@ -1073,6 +1157,15 @@ window.Фактор03 = (() => {
      Повний набір важелів напряму з роллю кожного й відповідальним за
      рішення. Перелік приходить із бекенду; клієнт його не складає.     */
   const INSTRUMENT_ROLE_ORDER=['PRIMARY_DECISION','CONSTRAINT','DIAGNOSTIC_LINK','SPATIAL_EXECUTION'];
+  /* U3 · ГОТОВНІСТЬ НЕ Є ЖИТТЄВИМ ЦИКЛОМ КАТАЛОГУ.
+     Раніше екран читав `is_connected_to_runtime`, який бекенд виводив із
+     `lifecycle_state === ACTIVE`, і мовчки ховав попередження. Каталог
+     стверджує лише затверджену тожсамість; придатність саме для цього
+     поля встановлюється на поле-сезоні, не в каталозі. */
+  const READINESS_NOTES={
+    NOT_CONNECTED:'Інструмент названий у каталозі, але ще не підключений до виконання.',
+    CATALOG_ACTIVE_FIELD_READINESS_UNVERIFIED:'Придатність саме для цього поля ще не перевірена.',
+  };
   function instrumentsMarkup(direction) {
     const items=direction?.available_instruments||[];
     if(!items.length)return '';
@@ -1081,13 +1174,13 @@ window.Фактор03 = (() => {
     const body=groups.map(group=>{
       const label=group.items[0].role_label||apiLabel(group.role);
       const cards=group.items.map(item=>{
-        const ready=item.is_connected_to_runtime?'':'<em>Інструмент названий, але ще не підключений до виконання.</em>';
+        const readiness=READINESS_NOTES[item.runtime_readiness]||'Готовність цього інструмента не передана.';
         const owner=item.solver_owner_label?`<span>Рішення ухвалює: ${esc(item.solver_owner_label)}</span>`:'';
-        return `<article><b>${esc(actionDisplayName(item))}</b><p>${esc(ukrainianApiText(item.mechanism)||'Механізм не переданий.')}</p>${owner}${ready}</article>`;
+        return `<article><b>${esc(actionDisplayName(item))}</b><p>${esc(ukrainianApiText(item.mechanism)||'Механізм не переданий.')}</p>${owner}<em>${esc(readiness)}</em></article>`;
       }).join('');
       return `<div class="е03-instrument-group"><small>${esc(label)}</small>${cards}</div>`;
     }).join('');
-    return `<section class="е03-instruments"><h4>Доступні інструменти цього напряму</h4>${note?`<p>${esc(note)}</p>`:''}${body}<small>Один інструмент може бути видний у кількох напрямах — це той самий важіль, а не друга дія й не друга вигода.</small></section>`;
+    return `<section class="е03-instruments"><h4>Можливі інструменти цього напряму</h4>${note?`<p>${esc(note)}</p>`:''}${body}<small>Перелік показує, ЩО взагалі можна робити в цьому напрямі. Це не готові до виконання рекомендації: придатність для цього поля перевіряється окремо. Один інструмент може бути видний у кількох напрямах — це той самий важіль, а не друга дія й не друга вигода.</small></section>`;
   }
 
   /* ── АГРОНОМІЧНЕ ПОЯСНЕННЯ · згорнуте, щоб не захаращувати екран ──────
@@ -1150,10 +1243,10 @@ window.Фактор03 = (() => {
     const parent=point(decisionGroups.findIndex(group=>group.key===selected?.direction_key),r);
     const lines=actions.length?`<path d="M ${parent[0]} ${parent[1]} L 680 325" fill="none" stroke="#86aa7b" stroke-width="2"/><line x1="680" y1="${leaves[0]}" x2="680" y2="${leaves.at(-1)}" stroke="#b9d2b3" stroke-width="2"/>${leaves.map(y=>`<line x1="680" y1="${y}" x2="${leafX-23}" y2="${y}" stroke="#b9d2b3" stroke-width="1.5"/>`).join('')}`:'';
     const svg=`<svg viewBox="0 0 880 600" role="img" aria-label="Девʼять напрямів аналізу поля; кільця — структура огляду, колір точки — стан API, праворуч — інструменти вибраного напряму"><circle cx="${cx}" cy="${cy}" r="192" fill="#f7faf5"/>${rings}${spokes}${marks}${lines}</svg>`;
-    const parents=decisionGroups.map((group,i)=>{const item=byKey.get(group.key),q=point(i,r),assessment=item?.assessment_direction||'UNKNOWN',facts=(item?.positive_evidence||[]).length+(item?.negative_evidence||[]).length+(item?.neutral_evidence||[]).length+(item?.unknown_evidence||[]).length;return `<button type="button" class="е03-decision-parent ${String(assessment).toLowerCase()}" data-f03-group="${group.key}" style="left:${(q[0]/880*100).toFixed(2)}%;top:${(q[1]/600*100).toFixed(2)}%" aria-pressed="${group.key===selected?.direction_key}" aria-label="${esc(group.label)}: ${esc(apiText(assessment))}"><i class="е03-decision-halo" style="${decisionHalo(group)}"></i><span>${esc(group.label)}<small>${esc(apiText(assessment))}</small></span><em>+${facts}</em></button>`;}).join('');
+    const parents=decisionGroups.map((group,i)=>{const item=byKey.get(group.key),q=point(i,r),assessment=item?.assessment_direction||'UNKNOWN',facts=(item?.positive_evidence||[]).length+(item?.negative_evidence||[]).length+(item?.neutral_evidence||[]).length+(item?.unknown_evidence||[]).length;return `<button type="button" class="е03-decision-parent ${String(assessment).toLowerCase()}" data-f03-group="${group.key}" style="left:${(q[0]/880*100).toFixed(2)}%;top:${(q[1]/600*100).toFixed(2)}%" aria-pressed="${group.key===selected?.direction_key}" aria-label="${esc(group.label)}: ${esc(apiText(assessment))}.${esc(petalMoneyAria(item))} Доказів: ${facts}."><i class="е03-decision-halo" style="${decisionHalo(group)}"></i><span>${esc(group.label)}<small class="е03-petal-line">${esc(apiText(assessment))}${petalMoneyMarkup(item)}</small></span><em title="Кількість записів доказу в цьому напрямі. Це НЕ гривні.">+${facts}</em></button>`;}).join('');
     const satellites=actions.map((action,i)=>`<button type="button" class="е03-decision-leaf" data-f03-action="${esc(action.action_id)}" style="left:${(leafX/880*100).toFixed(2)}%;top:${(leaves[i]/600*100).toFixed(2)}%" aria-pressed="${String(action.action_id)===String(state.decisionAction)}"><i></i><span>${esc(actionDisplayName(action))}</span><small>${esc(apiText(action.lifecycle_state)||'кандидат')}</small></button>`).join('');
     const moneyText=payload.money_present?'Грошовий шар доступний, але кожна оцінка окремо проходить перевірку референсу, ціни та моделі. Історична оцінка не перетворюється на майбутню вигоду.':'Грошовий шар для цього поля недоступний; нулі не підставляються.';
-    return `<section class="е03-money-api"><div class="е03-money-heading"><div><h3>Гроші й рішення</h3><p>Історичний результат, доказові напрями й майбутня дія показані окремо.</p></div><span>Сезон ${esc(season.season)} · ${esc(season.crop||'')}</span></div>${signedYieldMarkup()}${priceCabinetHoldMarkup(payload)}<div class="е03-decision-layout"><div class="е03-decision-board"><div class="е03-decision-graph">${svg}<div class="е03-decision-center"><strong>ІНСТРУМЕНТИ<br>ДЛЯ ПОЛЯ</strong><small>9 напрямів<br>для перевірки</small></div>${parents}${satellites}</div></div><div class="е03-decision-detail">${apiDirectionDetail(selected)}</div></div><div class="е03-money-boundary"><b>Грошова межа</b><span>${esc(moneyText)}</span></div></section>`;
+    return `<section class="е03-money-api"><div class="е03-money-heading"><div><h3>Гроші й рішення</h3><p>Історичний результат, доказові напрями й майбутня дія показані окремо.</p></div><span>Сезон ${esc(season.season)} · ${esc(season.crop||'')}</span></div>${signedYieldMarkup()}${priceCabinetHoldMarkup(payload)}<div class="е03-decision-layout"><div class="е03-decision-board"><div class="е03-decision-graph">${svg}<div class="е03-decision-center"><strong>ІНСТРУМЕНТИ<br>ДЛЯ ПОЛЯ</strong><small>9 напрямів<br>для перевірки</small></div>${parents}${satellites}</div><p class="е03-petal-legend"><span><b class="past">−1 234</b> історія цього поля, грн/га</span><span><b class="future">+1 234</b> можливість наступного сезону, грн/га</span><span><b class="none">—</b> не розраховано, причина — у деталі напряму</span><span><em>+N</em> кількість записів доказу, не гривні</span></p></div><div class="е03-decision-detail">${apiDirectionDetail(selected)}</div></div><div class="е03-money-boundary"><b>Грошова межа</b><span>${esc(moneyText)}</span></div></section>`;
   }
   function groupedMoney(f,p) {
     const api=currentPayload();
