@@ -20,7 +20,10 @@ for (const required of [
   'strict_historical_attributions',
   'booked_physical_loss_t_ha',
   'possible_actions',
-  'Не розраховано — відсутня підтримана модель відгуку дії / ціна / застосовність.',
+  /* PR #60 переписав це речення клієнтською мовою: слеші замінено на
+     «, ... або». Охороняється той самий зміст — відсутність моделі,
+     ціни або застосовності НЕ стає нулем. */
+  'Не розраховано — відсутня підтримана модель відгуку дії, ціна або застосовність.',
   'FIELD_NOT_IN_COHORT',
   'quantitiesMarkup',
   'conditional_scenarios',
@@ -43,7 +46,10 @@ for (const required of [
 assert.ok(!/ZH_\d+_\d+/.test(screen), 'frontend must not hard-code a farm field identity');
 assert.ok(!screen.includes('price_uah_t *'), 'frontend must not invent action economics from field history');
 assert.ok(!screen.includes('const responseSupported=false'), 'frontend must use each API scenario and price gate, not a global false gate');
-assert.ok(screen.includes('діагностичний внесок і строга історична атрибуція не змішуються'),
+/* PR #60 підняв це речення на початок підпису, тому перша літера стала
+   великою. Охороняється сам ЗМІСТ, а не регістр: сторожа більше не падає
+   від зміни пунктуації чи регістру клієнтського тексту. */
+assert.ok(screen.includes('внесок і строга історична атрибуція не змішуються'),
   'water and other diagnostic quantities must remain distinct from strict attribution');
 
 console.log('PASS Screen 03 frontend consumes the canonical API without local money calculations');
