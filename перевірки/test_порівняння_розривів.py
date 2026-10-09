@@ -352,7 +352,8 @@ class СкладанняМеханізмів(unittest.TestCase):
         верх = FF._склад_мультиплікативний(
             Decimal("1"), [Decimal("2"), Decimal("2"), Decimal("2")])
         self.assertEqual(верх, Decimal("26"))
-        self.assertIn("NOT", ф["band_meaning"])
+        обраний = ф["approaches"][ф["selected_approach"]]
+        self.assertIn("UNVALIDATED", обраний["band_meaning"])
 
     def test_більше_співпадіння_дає_менший_розрив(self):
         """ПОВЕДІНКА: що довше стреси збігались, то ближче до Liebig."""
