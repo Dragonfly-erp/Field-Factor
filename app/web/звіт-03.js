@@ -1012,6 +1012,110 @@ window.Фактор03 = (() => {
     const reason=apiText(effects[0]?.why)||apiText(effects[0]?.obstruction)||apiText(strict[0]?.why)||apiText(strict[0]?.obstruction);
     return `<section class="е03-effect"><h4>Що було кількісно оцінено</h4>${rows.length?`<div class="е03-effect-grid">${rows.join('')}</div>`:`<p>${esc(reason||'Є запис оцінки, але числовий ефект не встановлено.')}</p>`}<small>Діагностичний внесок і строга історична атрибуція не змішуються.</small></section>`;
   }
+  /* ── ГРОШІ НАПРЯМУ · ДВА НЕЗАЛЕЖНІ КОНТУРИ ────────────────────────────
+     Історичний мінус і майбутній плюс — РІЗНІ питання. Вони не
+     складаються, не підміняють одне одного і не перетворюються на нуль,
+     коли числа немає: замість числа показується названа причина.
+
+     ЖОДНОЇ АРИФМЕТИКИ ТУТ НЕМА. Усі суми й межі приходять готовими з
+     бекенду, від єдиного цінового авторитету. Клієнт не множить тонни на
+     ціну й не рахує діапазон сам.                                      */
+  const HISTORICAL_MONEY_TYPES=['STRICT_HISTORICAL_ATTRIBUTION','HISTORICAL_DIAGNOSTIC_TRANSFERRED'];
+  const MONEY_TYPE_LABELS={
+    STRICT_HISTORICAL_ATTRIBUTION:'Строго приписано цьому напряму',
+    HISTORICAL_DIAGNOSTIC_TRANSFERRED:'Перенесена діагностична оцінка — не доведена бронь',
+    PROSPECTIVE_ACTION_GROSS:'Умовна можливість названої зміни',
+    SPATIAL_COST_AVOIDANCE:'Зекономлений ресурс, а не додатковий врожай',
+  };
+  function moneyText(value,{signed=false}={}) {
+    if(!isApiNumber(value))return null;
+    const n=Number(value);
+    if(!signed)return `${num(Math.abs(n))} грн/га`;
+    return `${n>0?'+':n<0?'−':''}${num(Math.abs(n))} грн/га`;
+  }
+  function moneyReason(record) {
+    return ukrainianApiText(record?.why)||ukrainianApiText(record?.why_not_calculated)||'';
+  }
+  function moneyRangeMarkup(record) {
+    const range=record?.sensitivity_range_uah_per_ha;
+    if(!range||typeof range!=='object')return '';
+    const cell=(key,label)=>{
+      const text=moneyText(range[key]);
+      return `<span><small>${esc(label)}</small><b>${esc(text||'не розраховано')}</b></span>`;
+    };
+    return `<div class="е03-money-range">${cell('low','Нижня межа')}${cell('central','Очікувано')}${cell('high','Верхня межа')}<em>Це чутливість до припущення моделі, а не ймовірність і не гарантований мінімум.</em></div>`;
+  }
+  function historicalMoneyMarkup(headline) {
+    const byType=headline?.by_money_type||{};
+    const record=HISTORICAL_MONEY_TYPES.map(type=>byType[type]).find(item=>item&&isApiNumber(item.uah_per_ha))
+      ||HISTORICAL_MONEY_TYPES.map(type=>byType[type]).find(Boolean);
+    const amount=record?moneyText(record.uah_per_ha,{signed:true}):null;
+    const reason=moneyReason(record)||'Історичної суми для цього напряму не розраховано.';
+    const physical=isApiNumber(record?.physical_t_ha)?`<span>Фізично: ${esc(apiNumber(record.physical_t_ha))}</span>`:'';
+    return `<div class="е03-money-past"><small>Історія цього поля</small><strong>${esc(amount||'Не розраховано')}</strong>${amount?`<span>${esc(MONEY_TYPE_LABELS[record.money_type]||'Історична оцінка')}</span>${physical}`:`<em>${esc(reason)}</em>`}</div>`;
+  }
+  function prospectiveMoneyMarkup(headline) {
+    const byType=headline?.by_money_type||{};
+    const record=byType.PROSPECTIVE_ACTION_GROSS||byType.SPATIAL_COST_AVOIDANCE;
+    const amount=record?moneyText(record.uah_per_ha,{signed:true}):null;
+    const reason=moneyReason(record)||'Умовної можливості для цього напряму не розраховано.';
+    const origin=record?[actionDisplayName(record),ukrainianApiText(record.horizon)].filter(Boolean).join(' · '):'';
+    const caution=record?.headline_is_exploratory_only?'<em class="е03-money-exploratory">Пошукова оцінка з іншої культури або зведеного середнього: орієнтир для перевірки, не підтверджений господарський результат.</em>':'';
+    return `<div class="е03-money-future"><small>Можливість наступного сезону</small><strong>${esc(amount||'Не розраховано')}</strong>${amount?`<span>${esc(MONEY_TYPE_LABELS[record.money_type]||'Умовна можливість')}</span>${origin?`<span>${esc(origin)}</span>`:''}${moneyRangeMarkup(record)}${caution}`:`<em>${esc(reason)}</em>`}</div>`;
+  }
+  function directionMoneyMarkup(direction) {
+    const headline=direction?.monetary_headline;
+    if(!headline)return '';
+    return `<section class="е03-direction-money"><h4>Гроші цього напряму</h4><div class="е03-money-pair">${historicalMoneyMarkup(headline)}${prospectiveMoneyMarkup(headline)}</div><small>Історичний мінус і майбутній плюс — різні величини: вони не складаються одна з одною, не додаються до інших напрямів і не є чистим прибутком.</small></section>`;
+  }
+
+  /* ── ДОСТУПНІ ІНСТРУМЕНТИ НАПРЯМУ ─────────────────────────────────────
+     Повний набір важелів напряму з роллю кожного й відповідальним за
+     рішення. Перелік приходить із бекенду; клієнт його не складає.     */
+  const INSTRUMENT_ROLE_ORDER=['PRIMARY_DECISION','CONSTRAINT','DIAGNOSTIC_LINK','SPATIAL_EXECUTION'];
+  function instrumentsMarkup(direction) {
+    const items=direction?.available_instruments||[];
+    if(!items.length)return '';
+    const groups=INSTRUMENT_ROLE_ORDER.map(role=>({role,items:items.filter(item=>item.role===role)})).filter(group=>group.items.length);
+    const note=direction?.why_direction_owns_no_decision;
+    const body=groups.map(group=>{
+      const label=group.items[0].role_label||apiLabel(group.role);
+      const cards=group.items.map(item=>{
+        const ready=item.is_connected_to_runtime?'':'<em>Інструмент названий, але ще не підключений до виконання.</em>';
+        const owner=item.solver_owner_label?`<span>Рішення ухвалює: ${esc(item.solver_owner_label)}</span>`:'';
+        return `<article><b>${esc(actionDisplayName(item))}</b><p>${esc(ukrainianApiText(item.mechanism)||'Механізм не переданий.')}</p>${owner}${ready}</article>`;
+      }).join('');
+      return `<div class="е03-instrument-group"><small>${esc(label)}</small>${cards}</div>`;
+    }).join('');
+    return `<section class="е03-instruments"><h4>Доступні інструменти цього напряму</h4>${note?`<p>${esc(note)}</p>`:''}${body}<small>Один інструмент може бути видний у кількох напрямах — це той самий важіль, а не друга дія й не друга вигода.</small></section>`;
+  }
+
+  /* ── АГРОНОМІЧНЕ ПОЯСНЕННЯ · згорнуте, щоб не захаращувати екран ──────
+     Те, що агроном має прочитати про напрям незалежно від того, скільки
+     даних зібрано по цьому полю.                                       */
+  function agronomyList(title,values,render) {
+    const items=(values||[]).map(render).filter(Boolean);
+    if(!items.length)return '';
+    return `<div class="е03-agronomy-block"><small>${esc(title)}</small><ul>${items.map(item=>`<li>${item}</li>`).join('')}</ul></div>`;
+  }
+  function agronomyMarkup(direction) {
+    const frame=direction?.agronomy;
+    if(!frame)return '';
+    const blocks=[
+      agronomyList('Що визначає цей напрям',frame.parameters_that_define_this_direction,item=>`<b>${esc(item.name)}</b> — ${esc(item.why_it_matters)}`),
+      agronomyList('Як він впливає на врожай',frame.mechanisms_of_influence,item=>`<b>${esc(item.name)}</b> — ${esc(item.how_it_works)}`),
+      agronomyList('Що варто зберегти',frame.strengths_to_look_for,item=>esc(item)),
+      agronomyList('На що звернути увагу у виконанні',frame.practice_errors_to_look_for,item=>esc(item)),
+      agronomyList('Природні та погодні обмеження',frame.natural_limits_and_risks,item=>esc(item)),
+      agronomyList('Що ще могло дати такий самий результат',frame.competing_explanations,item=>esc(item)),
+      agronomyList('Які рішення тут доступні',frame.available_decisions,item=>esc(item)),
+      agronomyList('З чим цей напрям взаємодіє',frame.interactions_with_other_directions,item=>`<b>${esc(apiLabel(item.direction_key))}</b> — ${esc(item.what_interacts)}`),
+    ].filter(Boolean).join('');
+    if(!blocks)return '';
+    const money=frame.money_contours||{};
+    const moneyNote=[money.historical&&`<li><b>Історична оцінка.</b> ${esc(money.historical)}</li>`,money.prospective&&`<li><b>Умовна можливість.</b> ${esc(money.prospective)}</li>`,money.cost_avoidance&&`<li><b>Зекономлений ресурс.</b> ${esc(money.cost_avoidance)}</li>`].filter(Boolean).join('');
+    return `<details class="е03-agronomy"><summary>Пояснення, докази й метод: ${esc(frame.agronomic_question||'агрономія напряму')}</summary>${blocks}${moneyNote?`<div class="е03-agronomy-block"><small>Які гроші тут методно можливі</small><ul>${moneyNote}</ul></div>`:''}<p class="е03-agronomy-note">Це агрономічна рамка напряму, а не доведена причина цього сезону. Відсутність виміру не означає, що впливу не було.</p></details>`;
+  }
   function actionMarkup(direction) {
     const actions=direction?.possible_actions||[];
     if(!actions.length)return '';
@@ -1028,7 +1132,7 @@ window.Фактор03 = (() => {
     const clientRisk=ukrainianApiText(direction.production_risk);
     const missing=blocked.map(item=>apiText(item)).filter(Boolean);
     const provenance=[apiText(direction.evidence_strength),apiText(direction.transferability),apiText(direction.temporal_validity)].filter(Boolean).join(' · ');
-    return `<div class="е03-direction-detail"><div class="е03-detail-head"><div><h3>${esc(direction.direction_label||apiLabel(direction.direction_key))}</h3><p>Оцінка: <b>${esc(apiText(direction.assessment_direction)||'не встановлено')}</b> · ${esc(apiText(direction.assessment_scope)||'обсяг оцінки не вказано')}</p></div><span class="е03-status ${String(direction.assessment_direction||'').toLowerCase()}">${esc(apiText(direction.evaluation_state)||'стан не вказано')}</span></div>${observationFactsMarkup(direction)}${quantitiesMarkup(direction)}${scopeNoticeMarkup(direction)}${evidenceMarkup('Сприятливі свідчення',direction.positive_evidence,'positive')}${evidenceMarkup('Обмежувальні свідчення',direction.negative_evidence,'negative')}${evidenceMarkup('Нейтральні / діагностичні свідчення',direction.neutral_evidence,'neutral')}${evidenceMarkup('Що не встановлено',direction.unknown_evidence,'unknown')}${effectMarkup(direction)}${scenarioMarkup(direction)}${actionMarkup(direction)}<section class="е03-opportunity"><h4>Майбутнє поліпшення й економіка</h4><p>${esc(hasScenarios?'Див. умовні сценарії вище: вони відокремлені від історичної атрибуції та не сумуються.':apiText(response)||'Не розраховано — відсутня підтримана модель відгуку дії, ціна або застосовність.')}</p>${clientApplicability||clientRisk?`<small>${esc([clientApplicability,clientRisk].filter(Boolean).join(' '))}</small>`:''}</section>${missing.length?`<details class="е03-missing"><summary>Чому частина оцінки не встановлена</summary><ul>${missing.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></details>`:''}<details class="е03-provenance"><summary>Джерело та часові межі</summary><p>${esc(provenance||'Джерело й часові межі не деталізовано у клієнтській формі.')}</p></details></div>`;
+    return `<div class="е03-direction-detail"><div class="е03-detail-head"><div><h3>${esc(direction.direction_label||apiLabel(direction.direction_key))}</h3><p>Оцінка: <b>${esc(apiText(direction.assessment_direction)||'не встановлено')}</b> · ${esc(apiText(direction.assessment_scope)||'обсяг оцінки не вказано')}</p></div><span class="е03-status ${String(direction.assessment_direction||'').toLowerCase()}">${esc(apiText(direction.evaluation_state)||'стан не вказано')}</span></div>${directionMoneyMarkup(direction)}${observationFactsMarkup(direction)}${quantitiesMarkup(direction)}${scopeNoticeMarkup(direction)}${evidenceMarkup('Сприятливі свідчення',direction.positive_evidence,'positive')}${evidenceMarkup('Обмежувальні свідчення',direction.negative_evidence,'negative')}${evidenceMarkup('Нейтральні / діагностичні свідчення',direction.neutral_evidence,'neutral')}${evidenceMarkup('Що не встановлено',direction.unknown_evidence,'unknown')}${effectMarkup(direction)}${scenarioMarkup(direction)}${actionMarkup(direction)}${instrumentsMarkup(direction)}<section class="е03-opportunity"><h4>Майбутнє поліпшення й економіка</h4><p>${esc(hasScenarios?'Див. умовні сценарії вище: вони відокремлені від історичної атрибуції та не сумуються.':apiText(response)||'Не розраховано — відсутня підтримана модель відгуку дії, ціна або застосовність.')}</p>${clientApplicability||clientRisk?`<small>${esc([clientApplicability,clientRisk].filter(Boolean).join(' '))}</small>`:''}</section>${missing.length?`<details class="е03-missing"><summary>Чому частина оцінки не встановлена</summary><ul>${missing.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></details>`:''}${agronomyMarkup(direction)}<details class="е03-provenance"><summary>Джерело та часові межі</summary><p>${esc(provenance||'Джерело й часові межі не деталізовано у клієнтській формі.')}</p></details></div>`;
   }
   function screen03DecisionGraph() {
     const payload=currentPayload(); if(!payload)return screen03StatusMarkup();

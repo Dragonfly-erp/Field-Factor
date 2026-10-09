@@ -176,3 +176,45 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
   .екран-03 .е03-dossier .е03-field-head{flex-wrap:wrap;}
   .екран-03 .е03-field-list-toggle{margin-left:0;}
 }
+
+/* Два незалежні грошові контури напряму, доступні інструменти й
+   згорнуте агрономічне пояснення. Композиція екрана, пелюсткова
+   діаграма, вкладки й навігація не змінюються: це нові секції всередині
+   вже наявної деталі напряму, у тій самій візуальній мові. */
+.е03-direction-money{margin-top:11px;padding:10px;border:1px solid #dfe8da;border-radius:7px;background:#f8fbf6}
+.е03-direction-money h4{margin:0 0 7px;color:#365a37;font-size:12px}
+.е03-direction-money>small{display:block;margin-top:8px;color:#748073;font-size:10px;line-height:1.45}
+.е03-money-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.е03-money-past,.е03-money-future{padding:9px 10px;border-radius:6px;background:#fff;border:1px solid #e0e9dc}
+.е03-money-past{border-left:3px solid #b44c39}
+.е03-money-future{border-left:3px solid #4e8540}
+.е03-money-past small,.е03-money-future small{display:block;font-size:9px;color:#70806f;text-transform:uppercase;letter-spacing:.3px}
+.е03-money-past strong,.е03-money-future strong{display:block;margin:3px 0;font-size:19px;letter-spacing:-.4px;line-height:1.25}
+.е03-money-past strong{color:#9c4433}
+.е03-money-future strong{color:#38702d}
+.е03-money-past span,.е03-money-future span,.е03-money-past em,.е03-money-future em{display:block;margin-top:3px;color:#6d796a;font-size:10px;line-height:1.45;font-style:normal}
+.е03-money-exploratory{color:#8a7146!important}
+.е03-money-range{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:7px;padding-top:7px;border-top:1px solid #e9efe5}
+.е03-money-range span{display:block}
+.е03-money-range small{display:block;font-size:9px;color:#70806f;text-transform:none;letter-spacing:0}
+.е03-money-range b{display:block;margin-top:1px;color:#456b40;font-size:11px}
+.е03-money-range em{grid-column:1/-1;margin-top:4px;color:#79856f;font-size:9px;line-height:1.4;font-style:normal}
+.е03-instruments{margin-top:11px;padding:10px;border-radius:7px;background:#f7faf5;border:1px solid #e1e9db}
+.е03-instruments h4{margin:0 0 6px;color:#365a37;font-size:12px}
+.е03-instruments>p{margin:0 0 7px;color:#5f6c5d;font-size:11px;line-height:1.5}
+.е03-instruments>small{display:block;margin-top:7px;color:#748073;font-size:10px;line-height:1.45}
+.е03-instrument-group{margin-top:7px}
+.е03-instrument-group>small{display:block;margin-bottom:4px;color:#4a6549;font-size:10px;font-weight:700}
+.е03-instrument-group article{margin-top:4px;padding:7px 8px;background:#fff;border:1px solid #e0e9dc;border-left:3px solid #7da271;border-radius:5px}
+.е03-instrument-group article b{display:block;color:#385c39;font-size:11px}
+.е03-instrument-group article p{margin:3px 0 0;color:#5f6c5d;font-size:10px;line-height:1.45}
+.е03-instrument-group article span,.е03-instrument-group article em{display:block;margin-top:3px;color:#757d6f;font-size:9px;font-style:normal}
+.е03-instrument-group article em{color:#8a7146}
+.е03-agronomy{margin-top:10px;color:#647060;font-size:11px;line-height:1.5}
+.е03-agronomy summary{cursor:pointer;color:#466642;font-weight:700}
+.е03-agronomy-block{margin-top:8px}
+.е03-agronomy-block>small{display:block;margin-bottom:3px;color:#4a6549;font-size:10px;font-weight:700}
+.е03-agronomy-block ul{margin:0;padding-left:16px}
+.е03-agronomy-block li{margin:3px 0;color:#566653;font-size:11px;line-height:1.45}
+.е03-agronomy-note{margin-top:8px!important;color:#79856f;font-size:10px;line-height:1.45}
+@media (max-width:900px){.е03-money-pair{grid-template-columns:1fr}}
