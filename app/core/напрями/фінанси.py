@@ -63,7 +63,7 @@ from app.core.напрями import зони as ЗН
 БЕЗ_ФІЗИКИ = "NO_COMPUTED_PHYSICAL_EFFECT_IN_THIS_DIRECTION"
 БЕЗ_СЦЕНАРІЮ = "NO_SUPPORTED_ACTION_RESPONSE_IN_THIS_DIRECTION"
 БЕЗ_ПЛОЩІ = "SPATIAL_ELIGIBLE_AREA_AND_INPUT_COST_AUTHORITY_ABSENT"
-БЕЗ_ЦІНИ_РЕСУРСУ = "NO_AMENDMENT_PRICE_IN_THE_BUDGET_AUTHORITY"
+БЕЗ_ЦІНИ_РЕСУРСУ = "MATERIAL_PRICE_OUT_OF_SCOPE_AT_THIS_STAGE"
 БЕЗ_РОЗПОДІЛУ = "STRICT_SHARE_DOES_NOT_RECONCILE_WITH_THE_LEDGER_TOTAL"
 ОКРУГЛЕННЯ_НЕ_СХОДИТЬСЯ = "STRICT_SHARE_ROUNDING_DOES_NOT_RECONCILE_EXACTLY"
 ДУБЛЬ_CLAIM = "STRICT_CLAIM_ID_OWNED_BY_MORE_THAN_ONE_DIRECTION"
@@ -402,22 +402,22 @@ def _проспективне(напрям):
 
 
 def _просторове(напрям):
-    """Просторова економія ресурсу · лише для точного управління.
+    """Просторова економія РЕСУРСУ · фізичний обсяг, без гривень.
 
-    ЦЕ БІЛЬШЕ НЕ ЗАГЛУШКА. Доти тут стояло безумовне `NOT_CALCULATED` із
-    переліком трьох умов — і це була НЕ відсутність даних, а відсутність
-    реалізації: виміряні зони, їхні виміряні площі й бюджетний авторитет
-    ціни меліоранта в знімку вже були. Тепер число приходить із
-    зональної економіки `U0 / U1 / Z`.
+    РЕГРЕСІЯ, ЯКУ ТУТ ВИПРАВЛЕНО. Попередня редакція множила різницю
+    норм на ціну меліоранта з бюджетного довідника й віддавала це як
+    `uah_per_ha`. За DEC-038 вартості матеріалу, внесення, техніки й карт
+    на цьому етапі НЕ рахуються, і їхня відсутність не є блокером. Тому
+    тут лишається САМЕ ТЕ, що є фізикою: різниця кількості меліоранта в
+    кілограмах. Гривня — `null` до майбутнього бюджету.
 
-    ЩО ТУТ ЗА ГРОШІ. РІЗНИЦЯ ВАРТОСТІ РЕСУРСУ між рівномірним і
-    зональним виконанням — не врожай. Врожайний відгук тієї ж корекції
-    належить вапнуванню й сюда вдруге не нараховується: він приходить
-    своїм `effect_identity`, і перетин оголошений.
+    ЩО ТУТ НЕ ЖИВЕ. Врожайна виручка. Вона належить тій самій
+    `effect.acidity_correction` і їде проспективним сценарієм напряму;
+    точне управління її вдруге не нараховує.
     """
     if напрям.get("direction_key") != "precision":
         return None
-    зв = ((напрям.get("quantities") or {}).get("zonal_economics")) or {}
+    зв = ((напрям.get("quantities") or {}).get("zonal_agronomy")) or {}
     основа = {
         "money_type": ТИП_ПРОСТОРОВИЙ,
         "meaning": СЕНС[ТИП_ПРОСТОРОВИЙ],
@@ -426,59 +426,55 @@ def _просторове(напрям):
         "double_counts_yield_upside": False,
         "effect_identity": зв.get("effect_identity"),
         "overlap": зв.get("overlap"),
+        "crop_response_belongs_to_the_liming_effect_identity": True,
+        # ── МЕЖА ЕТАПУ ──────────────────────────────────────────────────
+        "uah_per_ha": None,
+        "state": НЕ_ПОРАХОВАНО,
+        "why_not_calculated": БЕЗ_ЦІНИ_РЕСУРСУ,
+        "why": ("material quantity is real and shown in kilograms, but the "
+                "amendment price, the application cost and any "
+                "variable-rate surcharge are out of scope at this stage and "
+                "are NOT inferred: the money stays null until budgeting"),
+        "net_profitability": "NOT_ASSESSED",
+        "includes_input_cost": False,
+        "is_a_saving_in_money": False,
     }
     if зв.get("state") != "EVALUATED":
         return dict(
-            основа, uah_per_ha=None, state=НЕ_ПОРАХОВАНО,
+            основа,
             why_not_calculated=зв.get("blocked_reason") or БЕЗ_ПЛОЩІ,
-            why=(зв.get("why") or
-                 "no zonal economics is available for this field"),
+            why=(зв.get("why")
+                 or "no zonal agronomy is available for this field"),
             requires=["two or more measured soil zones",
-                      "a measured area for every zone",
-                      "an input-cost authority for the amendment"])
-    гроші = (зв.get("money") or {})
-    різниця = None
-    рес_z = (гроші.get(ЗН.Z) or {}).get("resource_cost_uah_ha")
-    рес_u1 = (гроші.get(ЗН.U1) or {}).get("resource_cost_uah_ha")
-    if рес_z is not None and рес_u1 is not None:
-        # Економія ресурсу = скільки МЕНШЕ ресурсу потребує зональна
-        # норма проти покращеної рівномірної. Додатне — економія.
-        різниця = round(рес_u1 - рес_z, 2)
-    вердикт = (зв.get("differentiation_verdict") or {})
-    якщо = {
-        "uah_per_ha": (None if різниця is None else
-                       ("%.2f" % різниця if різниця >= 0
-                        else "-%.2f" % abs(різниця))),
-        "state": ОЦІНЕНО if різниця is not None else НЕ_ПОРАХОВАНО,
-        "what_this_is": ("difference in amendment resource cost between one "
-                         "improved uniform rate (U1) and a rate per measured "
-                         "zone (Z)"),
-        "resource_cost_uniform_uah_ha": рес_u1,
-        "resource_cost_zonal_uah_ha": рес_z,
-        "resource_quantity_rule": "sum(zone_area_ha * zone_rate_kg_ha)",
-        "zone_area_reconciliation": зв.get("area_reconciliation"),
-        "measured_zones": зв.get("measured_zones"),
-        "equal_area_split_used": False,
-        "crop_response_belongs_to_the_liming_effect_identity": True,
-        "break_even_variable_rate_surcharge_uah_ha": вердикт.get(
-            "break_even_variable_rate_surcharge_uah_ha"),
-        "differentiation_is_worthwhile": вердикт.get(
-            "differentiation_is_worthwhile"),
-        "variable_rate_operation_cost_uah_ha": None,
-        "net_is_null_because": ("the surcharge for variable-rate "
-                                "application, maps and equipment has no "
-                                "price authority in this snapshot"),
-        "sensitivity_is_a_statistical_prediction_interval": False,
-        "is_execution_ready": False,
-    }
-    if різниця is None:
-        якщо["why_not_calculated"] = БЕЗ_ЦІНИ_РЕСУРСУ
-        якщо["why"] = ("the zonal quantities are computed, but the amendment "
-                       "has no price record in the budget authority, so the "
-                       "resource cost difference is not invented")
-    return dict(основа, **якщо)
-
-
+                      "a positive finite measured area for every zone"])
+    контраст = (зв.get("contrasts") or {}).get("Z-U1") or {}
+    матеріал = контраст.get("material_difference") or {}
+    покриття = ((зв.get("scenarios") or {}).get(ЗН.Z) or {}).get(
+        "delta_y_coverage") or {}
+    return dict(
+        основа,
+        # ФІЗИКА: скільки МЕНШЕ матеріалу потребує зональна норма проти
+        # рівномірного кандидата. Відʼємна різниця = економія.
+        material_difference_caco3_kg_field=матеріал.get("caco3_kg_field"),
+        material_difference_caco3_kg_ha=матеріал.get("caco3_kg_ha"),
+        material_difference_product_kg_field=матеріал.get(
+            "product_kg_field"),
+        material_saving=(None if матеріал.get("caco3_kg_field") is None
+                         else матеріал["caco3_kg_field"] < 0),
+        resource_quantity_rule="sum(zone_area_ha * practical rate)",
+        zone_area_coverage=зв.get("area_coverage"),
+        zone_area_source=зв.get("zone_area_source"),
+        area_is_complete_and_reconciled=зв.get(
+            "area_is_complete_and_reconciled"),
+        measured_zones=зв.get("measured_zones"),
+        all_zones_quantified=зв.get("all_zones_quantified"),
+        delta_y_coverage=покриття,
+        equal_area_split_used=False,
+        temporal_validity=зв.get("temporal_validity"),
+        canonical_action=зв.get("canonical_action"),
+        execution_mode_compared=контраст.get("execution_mode_compared"),
+        case_grain=зв.get("case_grain"),
+        is_execution_ready=False)
 def заголовок(напрям, знак=None, сезонні_гроші=None, ворота=None,
               атрибуція=None, розподіл=None):
     """Один грошовий заголовок напряму · чотири сенси, один вибір.
