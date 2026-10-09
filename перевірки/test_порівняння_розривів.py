@@ -73,10 +73,22 @@ class TwoGaps(unittest.TestCase):
         self.assertTrue(out["strict_p2"]["reconciles_with_y4"])
         self.assertEqual(out["factor_challenger"]["physical_t_ha"], "1")
         self.assertEqual(out["factor_challenger"]["gross_uah_per_ha"], "8000.00")
+        self.assertEqual(out["factor_challenger"]["sensitivity_t_ha"]["low"], "0")
+        self.assertEqual(out["factor_challenger"]["sensitivity_t_ha"]["high"], "1.8")
+        self.assertTrue(out["factor_challenger"]["no_overlap_high_is_not_a_statistically_calibrated_bound"])
         self.assertEqual(out["reconciliation"]["y4_minus_factor_orientation_t_ha"], "1")
         self.assertFalse(out["factor_challenger"]["uses_y4_shortfall_as_arithmetic_input"])
         self.assertFalse(out["factor_challenger"]["comparison_is_a_complete_independent_second_yield_gap"])
         self.assertEqual(signs, Y4)
+
+    def test_y4_money_reused_from_single_historical_authority(self):
+        existing = {"gross_shortfall_value_uah_per_ha": "16000.00", "state": "VALUED"}
+        out = FF.compare(Y4, P2, all_dirs(source_signals()), PRICE, price_effect,
+                         historical_valuation=existing)
+        self.assertEqual(out["canonical_y4"]["gross_shortfall_uah_per_ha"], "16000.00")
+        self.assertEqual(out["reconciliation"]["y4_minus_factor_orientation_uah_per_ha"], "8000.00")
+        self.assertTrue(out["canonical_y4"]["historical_money_reused_not_revalued"])
+        self.assertEqual(existing["gross_shortfall_value_uah_per_ha"], "16000.00")
 
     def test_soil_chemistry_overlaps_and_dominant_vs_sum_not_additive(self):
         x = FF.compare(Y4, P2, all_dirs(source_signals()), PRICE, price_effect)
