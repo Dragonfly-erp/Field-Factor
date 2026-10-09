@@ -128,9 +128,27 @@ def _strong_local(s, direction=None):
     # here is exactly the conflation the evidence contract forbids.
     клас = s.get("action_evidence_class") or s.get("response_class")
     сила = s.get("evidence_strength") or напрям.get("evidence_strength")
+    походження = s.get("origin_type") or напрям.get("evidence_origin")
     if клас in КЛАСИ_ЛОКАЛЬНОГО_ВІДГУКУ:
-        return True, ("the ACTION response itself is declared locally "
-                      "identified or validated, separately from the cause")
+        # A local trial/class is NOT proof of strong evidence: even a real
+        # on-farm observation may be LOW/UNASSESSED with too little support.
+        # Tier I requires BOTH local action-specific validation AND strength.
+        if сила not in ("HIGH", "MODERATE"):
+            return False, (
+                "the ACTION has a local validation class but its evidence "
+                "strength is %s, not HIGH or justified MODERATE; local "
+                "LOW evidence stays visible in the exploratory tier"
+                % (сила or "UNASSESSED"))
+        # A copied local-looking class cannot override an explicitly
+        # external/transferred provenance. Origin and strength are distinct.
+        if походження in ("TRANSFERRED_BENCHMARK", "EXTERNAL_RESEARCH"):
+            return False, (
+                "the ACTION carries a local validation class but its "
+                "origin is %s: this conflicts with local attribution, so "
+                "the stronger-local tier is not established" % походження)
+        return True, (
+            "the ACTION response itself is locally identified or validated "
+            "with HIGH/MODERATE evidence strength, independently of cause evidence")
     # Everything else is tier II, and the cell says which gate failed.
     if клас is None:
         причина = ("the action response declares no local-validation class "
