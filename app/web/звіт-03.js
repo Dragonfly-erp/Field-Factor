@@ -1178,6 +1178,22 @@ window.Фактор03 = (() => {
       const n=Number(record?.candidate_count||0);
       return n>1?`<small>Оцінок-кандидатів: ${esc(String(n))}. Не підсумовуються.</small>`:'';
     };
+    const rangeMarkup=record=>{
+      const cases=[
+        {values:record?.sensitivity_t_ha,kind:'Фізично',format:value=>tonnesOf({physical_t_ha:value})},
+        {values:record?.sensitivity_uah_per_ha,kind:'Валові грн/га',format:value=>moneyText(value,{signed:true})},
+      ];
+      const names=[['low','Нижня'],['central','Центр'],['high','Верхня']];
+      const formatted=cases.map(item=>{
+        if(!item.values||typeof item.values!=='object')return '';
+        const cells=names.map(([key,label])=>{
+          const val=item.format(item.values[key]);
+          return label+': '+(val===null?'не розраховано':val);
+        });
+        return '<span>'+esc(item.kind)+': '+esc(cells.join(' · '))+'</span>';
+      }).filter(Boolean);
+      return formatted.length?'<div class="е03-tier-range"><small>Чутливість моделі, не гарантія і не ймовірність</small>'+formatted.join('')+'</div>':'';
+    };
     const cell=(record,row,col)=>{
       const amount=moneyOf(record);
       const tonnes=tonnesOf(record);
@@ -1189,7 +1205,7 @@ window.Фактор03 = (() => {
       const flags=record?.is_strict_p2_booking?'<span>Сувора атрибуція P2; це не автоматично висока впевненість</span>':'';
       const provenance=record?.origin_type?`<span>Походження: ${esc(String(record.origin_type))}</span>`:'';
       const strengths=record?.effect_evidence_class?`<span>Клас доказу: ${esc(String(record.effect_evidence_class))}</span>`:'';
-      return `<article class="е03-tier-cell ${row.className} ${amount===null?'missing':''}" data-ffb-sign="${row.key}" data-ffb-level="${col.key}"><small>${esc(row.label)} · ${esc(col.label)}</small><strong>${esc(amount||'Не розраховано')}</strong>${tonnes?`<b>${esc(tonnes)}</b>`:''}<span>Сила доказу: ${esc(confidence)}</span>${flags}${provenance}${strengths}${source?`<span>Підстава: ${esc(source)}</span>`:''}${method?`<span>Модель: ${esc(method)}</span>`:''}${action?`<span>Група дій: ${esc(action)}</span>`:''}${amount===null?`<em>${esc(reason)}</em>`:''}${candidateMarkup(record)}</article>`;
+      return `<article class="е03-tier-cell ${row.className} ${amount===null?'missing':''}" data-ffb-sign="${row.key}" data-ffb-level="${col.key}"><small>${esc(row.label)} · ${esc(col.label)}</small><strong>${esc(amount||'Не розраховано')}</strong>${tonnes?`<b>${esc(tonnes)}</b>`:''}<span>Сила доказу: ${esc(confidence)}</span>${flags}${provenance}${strengths}${source?`<span>Підстава: ${esc(source)}</span>`:''}${method?`<span>Модель: ${esc(method)}</span>`:''}${action?`<span>Група дій: ${esc(action)}</span>`:''}${amount===null?`<em>${esc(reason)}</em>`:''}${rangeMarkup(record)}${candidateMarkup(record)}</article>`;
     };
     const body=rows.map(row=>columns.map(col=>cell(matrix[row.key]?.[col.key],row,col)).join('')).join('');
     const strict=matrix.strict_p2_separate_from_confidence_tiers;
