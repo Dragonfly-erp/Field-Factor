@@ -16,12 +16,14 @@
 авторитету відгуку ґрунту й з наявного зонального протоколу. Нових джерел
 правди тут не створюється.
 """
+import pathlib
 import statistics as st
 
 from app.core import canonical_registry as КР
 from app.core import evidence_runtime as E
 from app.core import відгук_ґрунту as ВГ
 from app.core.напрями import відгуки as ВД
+from app.core.напрями import зони as ЗН
 from app.core.напрями import кількісно as КВ
 from app.core.напрями import (АВТОРИТЕТ_ПОПЕРЕДНІЙ, БЕЗ_АГРОВІКНА, БЕЗ_ВХОДУ,
                               БЕЗ_ЖУРНАЛУ, БЕЗ_ЗОНАЛЬНОГО_ВІДГУКУ,
@@ -2167,6 +2169,82 @@ def точність(ц, дані):
     }
     о.quantities = КВ.точність_кількісно(
         зони, конфлікти, геометрія.get("площа_га"), розкид)
+
+    # ── U0 / U1 / Z · ЕКОНОМІКА ЗОНАЛЬНОЇ РОБОТИ ────────────────────────
+    #
+    # Розкид сам собою грошей не означає. Тут він перетворюється на
+    # питання рішення: скільки ресурсу й урожаю дає рівномірна норма, що
+    # дає ПОКРАЩЕНА рівномірна, і що додає саме робота ПО ЗОНАХ. Кожна
+    # зона проходить ТОЙ САМИЙ авторитет вапнування на власній хімії, а
+    # ресурс рахується як Σ(площа зони × норма), і площі — виміряні.
+    зведення = ЗН.зональна_економіка(дані, ц, паспорт=None)
+    ціна_меліоранта, паспорт = None, None
+    try:
+        from app.core import money as БЮ
+
+        корінь = pathlib.Path(__file__).resolve().parents[3]
+        довід = БЮ.довідники(str(корінь))
+        ціна_меліоранта, паспорт = ЗН.меліорант(довід)
+    except Exception:                       # noqa: BLE001 — ресурс без ціни
+        ціна_меліоранта, паспорт = None, None
+    if паспорт is not None:
+        зведення = ЗН.зональна_економіка(дані, ц, паспорт=паспорт)
+    зведення = ЗН.економіка(зведення, дані.ворота_ціни(ц["crop"]),
+                            ціна_продукту=ціна_меліоранта)
+    о.quantities["zonal_economics"] = зведення
+
+    if зведення.get("state") == "EVALUATED":
+        вердикт = зведення["differentiation_verdict"]
+        поріг = вердикт["break_even_variable_rate_surcharge_uah_ha"]
+        о.observations.append({
+            "what": "uniform versus zone-specific execution of the same "
+                    "acidity correction",
+            "zone_area_reconciliation": зведення["area_reconciliation"],
+            "resource_quantity_rule": "sum(zone_area_ha * zone_rate_kg_ha)",
+            "origin_type": E.OriginType.DIRECT_MEASUREMENT,
+            "zonal_yield_is_modelled_not_measured": True})
+        о.scenarios.append(КВ.сценарій(
+            "action.apply_variable_rate",
+            "one improved UNIFORM rate over the whole field (U1)",
+            "a rate per measured soil zone (Z)",
+            (зведення["contrasts"]["Z-U1"] or {}).get("delta_y_t_ha_central"),
+            застосовність=("the zones are measured and their areas come from "
+                           "the zonal geometry; the response to a partial "
+                           "correction is our own declared heuristic"),
+            доказ=зведення["heuristic"],
+            невизначеність={
+                "break_even_variable_rate_surcharge_uah_ha": поріг,
+                "neutralisation_efficiency": ЗН.ЕФЕКТИВНІСТЬ,
+                "delta_y_t_ha_by_efficiency": {
+                    к: (зведення["contrasts"]["Z-U1"] or {}).get(
+                        "delta_y_t_ha_" + к) for к in ЗН.ЕФЕКТИВНІСТЬ},
+                "sensitivity_is_a_statistical_prediction_interval": False},
+            ризик=("differentiating moves cost before it moves yield: when "
+                   "Z-U1 is at or below zero a uniform rate is the better "
+                   "decision"),
+            модель=зведення["heuristic"]["model_id"],
+            рівень=КВ.РІВЕНЬ_ДІАГНОЗ,
+            horizon="the next liming decision on this field",
+            effect_identity=зведення["effect_identity"],
+            interaction=зведення["overlap"],
+            response_class="CROSS_CROP_OR_POOLED_EXPLORATORY",
+            is_execution_ready=False,
+            valuation_eligible=True))
+        о.actions.append(_дія(
+            "action.apply_variable_rate",
+            "CANDIDATE" if any(
+                (в or 0) > 0 for в in поріг.values()) else "REGISTER_ONLY",
+            "the measured zones differ enough that one rate cannot suit them "
+            "all; whether differentiating pays is now quantified, not assumed",
+            "the variable-rate surcharge must stay below Z-U1"))
+        о.components["benefit_of_variable_rate_management"] = (
+            "MODELLED_NOT_MEASURED")
+        о.components["why_not_established"] = (
+            "a MODELLED U0/U1/Z economics now exists on the measured zones "
+            "and their measured areas; a measured zonal YIELD response "
+            "still does not, so the benefit stays modelled")
+        о.components["differentiation_is_worthwhile"] = (
+            вердикт["differentiation_is_worthwhile"])
     о.applicability = ("the spread is measured on soil, not on yield; the "
                        "field conclusion is not transferred to every zone")
     о.risk = ("differentiating without a measured zonal response may move "
