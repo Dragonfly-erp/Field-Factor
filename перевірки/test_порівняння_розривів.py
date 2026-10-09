@@ -234,7 +234,7 @@ class TwoEvidenceLevels(unittest.TestCase):
 #
 # These replace the old two-number placeholder with the behaviour the
 # composition family must show: the three classical poles under their own
-# names, the measured co-incidence weight between them, and a central
+# names, an UNVALIDATED ET-deficit proxy between them, and an exploratory central
 # estimate that moves with the season instead of being a pole.
 
 def water_window(phase_ratio, season_ratio, days=44):
@@ -379,7 +379,7 @@ class СкладанняМеханізмів(unittest.TestCase):
         self.assertIsNone(
             f["compositions_t_ha"][FF.СКЛАД_СПІВОБМЕЖЕННЯ])
         self.assertEqual(f["selected_composition"], FF.СКЛАД_LIEBIG)
-        self.assertIn("no measured co-incidence weight",
+        self.assertIn("no aggregate ET-deficit proxy",
                       f["selected_composition_why"])
 
     def test_один_механізм_не_отримує_припущення_взаємодії(self):
