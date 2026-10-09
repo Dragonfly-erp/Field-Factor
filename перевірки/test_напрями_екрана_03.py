@@ -1177,8 +1177,14 @@ class ЖиттєвийЦиклДій(unittest.TestCase):
             self.assertIn(дія["lifecycle_state"], ("ACTIVE", "REGISTER_ONLY"),
                           дія["action_id"])
             self.assertFalse(дія["is_an_executable_recommendation"])
-            self.assertEqual(дія["is_runtime_connected"],
-                             дія["lifecycle_state"] == "ACTIVE")
+            # A2 · готовність БІЛЬШЕ не виводиться з життєвого циклу
+            # каталогу: ACTIVE означає затверджену тожсамість, а не
+            # підключену для ЦЬОГО поля модель відгуку.
+            self.assertEqual(
+                дія["runtime_readiness"],
+                "CATALOG_ACTIVE_FIELD_READINESS_UNVERIFIED"
+                if дія["lifecycle_state"] == "ACTIVE" else "NOT_CONNECTED")
+            self.assertFalse(дія["readiness_is_verified_for_this_field"])
 
     def test_register_only_позначена_й_пояснена(self):
         д = дані(захист=шар())
@@ -1189,7 +1195,7 @@ class ЖиттєвийЦиклДій(unittest.TestCase):
         for дія in реєстрові:
             self.assertIn("NOT connected to the product runtime",
                           дія["register_only_note"])
-            self.assertFalse(дія["is_runtime_connected"])
+            self.assertEqual(дія["runtime_readiness"], "NOT_CONNECTED")
 
     def test_active_дія_не_позначена_реєстровою(self):
         д = дані(захист=шар())
