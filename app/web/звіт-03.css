@@ -238,3 +238,29 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 /* U4 · заблокована межа показує названу причину, а не голе «—». */
 .е03-money-range span.blocked b{color:#8a7146}
 .е03-money-range span.blocked i{display:block;margin-top:2px;color:#79856f;font-size:9px;line-height:1.35;font-style:normal}
+
+
+/* FF-B · Local versus transferred support: two past/future meanings.
+   Screen03's nine-petal geometry, tabs, and existing money pair stay intact. */
+.е03-two-tiers,.е03-two-gaps{margin-top:11px;padding:12px;border:1px solid #dfe8da;border-radius:8px;background:#f8fbf6}
+.е03-two-tiers h4,.е03-two-gaps h4{margin:0 0 8px;color:#284f34;font-size:13px;line-height:1.35}
+.е03-tier-intro,.е03-two-gaps>p{font-size:11px;color:#617460;line-height:1.55;margin:6px 0 10px}
+.е03-tier-grid,.е03-gaps-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.е03-tier-cell,.е03-gaps-grid>div{min-width:0;border:1px solid #e0e8db;border-radius:7px;background:#fff;padding:10px 11px;overflow-wrap:anywhere}
+.е03-tier-cell.loss{border-left:3px solid #b96654}
+.е03-tier-cell.gain{border-left:3px solid #6b9565}
+.е03-tier-cell.missing{background:#fafbf8}
+.е03-tier-cell small,.е03-gaps-grid small{display:block;font-size:10px;line-height:1.4;color:#637461;font-weight:600}
+.е03-tier-cell strong,.е03-gaps-grid strong{display:block;font-size:17px;color:#264b32;line-height:1.3;margin:5px 0}
+.е03-tier-cell.loss strong{color:#9e4b3b}
+.е03-tier-cell.gain strong{color:#387346}
+.е03-tier-cell.missing strong{color:#768475;font-size:14px}
+.е03-tier-cell>b{display:block;font-size:11px;color:#415e48;line-height:1.45;margin:0 0 4px}
+.е03-tier-cell>span,.е03-tier-cell>em,.е03-tier-cell>small{display:block;font-size:10px;line-height:1.45;color:#69786a;margin:3px 0;font-style:normal}
+.е03-tier-cell>em{color:#986b46}
+.е03-tier-strict,.е03-two-gaps>small{display:block;margin:9px 0 0!important;font-size:10px;color:#6c7868;line-height:1.5}
+.е03-gaps-grid>div:first-child{border-left:3px solid #b96654}
+.е03-gaps-grid>div:last-child{border-left:3px dashed #7c9d79}
+.е03-gaps-grid>div span{display:block;font-size:11px;color:#5b775e}
+.е03-gaps-grid>div em{display:block;margin-top:4px;font-size:10px;color:#986b46;font-style:normal}
+@media(max-width:980px){.е03-tier-grid,.е03-gaps-grid{grid-template-columns:1fr}}
