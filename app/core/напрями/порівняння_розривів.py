@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Two gap viewpoints and evidence-tier cards for Screen 03.
+"""Canonical gap, partial factor challenger and evidence-tier cards for Screen 03.
 
 READ-ONLY adapter: Y4/P2 and money calculation remain with their owners.
 Factor-pattern estimate is an EXPLORATORY PARTIAL diagnostic, not a second
@@ -204,6 +204,11 @@ def _candidate_effects(directions):
                          "physical_t_ha": magnitude,
                          "origin": direction.get("evidence_origin"),
                          "strength": direction.get("evidence_strength"),
+                         "temporal_validity": direction.get("temporal_validity"),
+                         "historical_soil_state_is_a_retrospective_assumption": (
+                             key in ("nutrition", "liming") and
+                             direction.get("temporal_validity") not in
+                             ("CURRENT_BY_RULE", "SEASON_VALID_HISTORICAL_EVIDENCE")),
                          "reference_dependency": metric == "raw_modelled_water_pressure_t_ha",
                          "is_strict_p2": False}
             if prev is None or magnitude > prev["physical_t_ha"]:
@@ -248,9 +253,16 @@ def _factor_orientation(actual, directions, price_gate, valuator):
         "gross_uah_per_ha": _money(priced.get("gross_value_uah_per_ha")),
         "gross_state": priced.get("state"),
         "sensitivity_t_ha": {
+            "low": "0",  # no locally identified effect is guaranteed
+            "central": _txt(primary),  # dominant supported mechanism only
+            "high": _txt(no_overlap),  # NO-OVERLAP hypothetical, not a ceiling
             "dominant_group_orientation": _txt(primary),
             "no_overlap_upper_scenario": _txt(no_overlap)},
+        "sensitivity_basis": ("low = no-effect sensitivity; central = "
+            "dominant unbooked mechanism; high = hypothetical no-overlap "
+            "addition across distinct groups, NOT a physical guarantee"),
         "sensitivity_is_a_probability_or_guaranteed_interval": False,
+        "no_overlap_high_is_not_a_statistically_calibrated_bound": True,
         "comparison_is_a_complete_independent_second_yield_gap": False,
         "interaction_calibrated": False,
         "missing_for_complete_global_gap": [
@@ -269,7 +281,8 @@ def _factor_orientation(actual, directions, price_gate, valuator):
     }
 
 
-def compare(signed_yield, historical_attribution, directions, price_gate, valuator):
+def compare(signed_yield, historical_attribution, directions, price_gate, valuator,
+            *, historical_valuation=None):
     """Assemble two-gap diagnostic and 9×2×2 matrices from existing sources.
 
     `valuator` MUST be the existing ГР.оцінити_фізичний_ефект money authority.
@@ -281,6 +294,7 @@ def compare(signed_yield, historical_attribution, directions, price_gate, valuat
     signs = signed_yield or {}
     actual = _num(signs.get("actual_yield_t_ha"))
     y4 = _num(signs.get("shortfall_t_ha"))
+    history_money = historical_valuation or {}
     canonical = {
         "state": signs.get("state") or "NOT_ESTABLISHED",
         "actual_t_ha": _txt(actual),
@@ -291,6 +305,10 @@ def compare(signed_yield, historical_attribution, directions, price_gate, valuat
         "reference_status": signs.get("reference_status"),
         "reference_basis": signs.get("reference_basis"),
         "method_version": signs.get("reference_method_version"),
+        "gross_shortfall_uah_per_ha": _money(
+            history_money.get("gross_shortfall_value_uah_per_ha")),
+        "valuation_state": history_money.get("state"),
+        "historical_money_reused_not_revalued": True,
         "is_the_only_canonical_historical_loss": True,
     }
     p2 = historical_attribution or {}
@@ -301,6 +319,10 @@ def compare(signed_yield, historical_attribution, directions, price_gate, valuat
     challenger = _factor_orientation(actual, directions, price_gate, valuator)
     candidate = _num(challenger.get("physical_t_ha"))
     difference = _txt(y4 - candidate) if y4 is not None and candidate is not None else None
+    y4_uah = _num(canonical.get("gross_shortfall_uah_per_ha"))
+    factor_uah = _num(challenger.get("gross_uah_per_ha"))
+    delta_uah = (_money(y4_uah - factor_uah) if y4_uah is not None and
+                 factor_uah is not None else None)
     return {"schema": SCHEMA, "version": VERSION,
             "canonical_y4": canonical,
             "strict_p2": {"attributed_t_ha": _txt(strict),
@@ -312,6 +334,7 @@ def compare(signed_yield, historical_attribution, directions, price_gate, valuat
                 "state": ("EXPLORATORY_PARTIAL_COMPARISON" if difference is not None
                           else "NOT_COMPARABLE"),
                 "y4_minus_factor_orientation_t_ha": difference,
+                "y4_minus_factor_orientation_uah_per_ha": delta_uah,
                 "this_is_not_an_accounting_identity": True,
                 "do_not_force_equal": True,
                 "factor_orientation_must_not_enter_p2": True},
