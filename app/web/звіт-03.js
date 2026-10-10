@@ -1028,6 +1028,17 @@ window.Фактор03 = (() => {
     LOCAL_OBSERVATIONAL_ASSOCIATION:'спостережувана асоціація на власних полях',
     GLOBAL_MATCHED_TRANSFER:'перевірене світове дослідження з підібраними умовами',
   };
+  /* СИЛА ДОКАЗУ СЛОВАМИ. `apiText('LOW')` віддавало саме «LOW», тобто
+     читач бачив англійський код там, де має стояти пряме попередження,
+     що число НЕ доведене. Словник оголошений у
+     `app/core/evidence_runtime.py` (`EvidenceStrength`). */
+  const d1Strengths={
+    HIGH:'сильний доказ',
+    MODERATE:'помірний доказ',
+    LOW:'слабкий доказ — не доведено',
+    UNASSESSED:'силу доказу не оцінено',
+  };
+  const d1Strength=value=>d1Strengths[String(value||'').trim()]||'';
   const d1Reason=code=>d1Reasons[String(code||'')]||'';
   /* ── ПРИЧИНИ ПОРОЖНІХ КЛІТИН 2×2 · УКРАЇНСЬКОЮ ────────────────────
      Ці рядки приходять із `гібрид_d1.py` як англійські речення або як
@@ -1188,7 +1199,11 @@ window.Фактор03 = (() => {
       ? `<small class="е03-rate-downside">Можливий спад: ${esc(d1SignedTonnes(cell.possible_negative_signed_downside_t_ha))} — це ризик, не зиск.</small>`:'';
     const гроші_нема=cell?.money_withheld_because
       ? `<small>${esc(d1CellReason(cell.money_withheld_because))}</small>`:'';
-    const якість=[apiText(cell?.evidence_class),apiText(cell?.evidence_strength)].filter(Boolean).join(' · ');
+    /* Клас і сила — РІЗНІ речі, і кожна має власне українське імʼя.
+       Через загальний `apiText` клас відкидався технічним фільтром, а
+       сила друкувалась як «LOW». */
+    const якість=[d1Classes[String(cell?.evidence_class||'').trim()]||apiText(cell?.evidence_class),
+                  d1Strength(cell?.evidence_strength)].filter(Boolean).join(' · ');
     const джерело=cell?.source&&cell.source.doi?`<small>DOI ${esc(cell.source.doi)}</small>`:'';
     const тіло=т
       ? `<strong class="${знак}">${esc(т)}</strong>${грн?`<b>${esc(грн)}</b>`:''}${спад}${гроші_нема}`

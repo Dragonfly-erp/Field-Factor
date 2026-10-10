@@ -238,6 +238,29 @@ assert(!/грн\/га/.test(суперечність),
 assert(/не є перевіреним відгуком дії/.test(суперечність),
   'the reason must be shown in place of the money');
 
+/* ── 4в · КЛАС І СИЛА ДОКАЗУ НАЗВАНІ СЛОВАМИ, А НЕ КОДОМ ─────────── */
+vm.runInContext('globalThis.__classes=d1Classes;globalThis.__strengths=d1Strengths;',context);
+const слабке=клітина(минуле,'Дані господарства');
+assert(/спостережувана асоціація на власних полях/.test(слабке),
+  'the evidence class must be named in Ukrainian');
+assert(/не доведено/.test(слабке),
+  'a LOW observational number must warn in words that it is not proven');
+assert(!/LOCAL_OBSERVATIONAL_ASSOCIATION|\bLOW\b/.test(слабке),
+  'neither the class nor the strength may reach the reader as a machine code');
+/* Словник сили звіряється з оголошеним у рушії. */
+const рушій=fs.readFileSync('app/core/evidence_runtime.py','utf8');
+const початок=рушій.indexOf('class EvidenceStrength:');
+assert(початок>=0,'the engine strength class must be present');
+const словник=рушій.slice(початок,
+  рушій.indexOf('ДОЗВОЛЕНІ_СИЛИ_ДОКАЗУ',початок));
+const сили=[...словник.matchAll(/^    [A-Z]+ = "([A-Z]+)"/gm)].map(m=>m[1]);
+assert(сили.length>=4,'the engine strength vocabulary must be readable');
+for(const с of сили)
+  assert(/[А-ЯІЇЄҐа-яіїєґ]/.test(context.__strengths[с]||''),
+    `the engine strength ${с} must have a Ukrainian name in the client`);
+for(const к of Object.keys(context.__strengths))
+  assert(сили.includes(к),`the client names a strength the engine never declares: ${к}`);
+
 /* ── 5 · ГЕН — НЕ НОРМА ──────────────────────────────────────────── */
 state.decisionChild='Норма висіву';
 const ген=matrix({
