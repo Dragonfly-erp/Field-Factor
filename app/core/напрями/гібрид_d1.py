@@ -181,8 +181,9 @@ def _ровесники(ц, дані):
             "rate_raw": сирий_запис_норми(дані.операція(
                 р["field"], р["season"]) or {}),
             "texture": (дані.ознаки(р["field"]) or {}).get("USDA_texture"),
-            "weather_point_id": (дані.погода(
-                р["field"], ц["crop"], р["season"]) or {}).get("метеоточка_id"),
+            "weather_point_id": ((дані.погода(
+                р["field"], ц["crop"], р["season"]) or {}).get("метеоточка_id")
+                or (дані.реєстр.get(р["field"]) or {}).get("метеоточка_id")),
             "nitrogen_kg_ha": _число((дані.операція(
                 р["field"], р["season"]) or {}).get("N_кг_га")),
 
@@ -265,7 +266,8 @@ def контекст_поля(ц, дані):
     return {
         "crop": ц["crop"],
         "crop_group": Н.група_культури(ц["crop"]),
-        "weather_point_id": погода_сезону.get("метеоточка_id"),
+        "weather_point_id": (погода_сезону.get("метеоточка_id")
+                         or (дані.реєстр.get(ц["field"]) or {}).get("метеоточка_id")),
         "water_regime": водний_режим(журнал, ознаки),
         "water_regime_assumption": (
             "No explicit irrigation status recorded: not automatically "
@@ -281,7 +283,8 @@ def контекст_поля(ц, дані):
                 "радіація_сума_МДж")),
             "days_tmax_over_30": _число(погода_сезону.get(
                 "днів_Tmax_вище_30")),
-            "weather_point_id": погода_сезону.get("метеоточка_id"),
+            "weather_point_id": (погода_сезону.get("метеоточка_id")
+                         or (дані.реєстр.get(ц["field"]) or {}).get("метеоточка_id")),
             "source": "canonical field-season weather, not a country preset",
         },
         "critical_phase_water_deficit": дефіцит_критичної_фази(
