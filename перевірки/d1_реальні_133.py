@@ -630,6 +630,61 @@ def перевірити_середовище(поля):
         print("    переносів, де не зійшлась ЖОДНА вісь: %d з %d"
               % (len(без_опори), len(звірки)))
 
+    # ── РИЗИК МАЙБУТНЬОГО СЕЗОНУ · 1991-2020 ─────────────────────────
+    ризики = []
+    for п in поля:
+        for с in п.get("seasons", ()):
+            for н in с.get("directions", ()):
+                if н.get("direction_key") != "hybrid":
+                    continue
+                for сц in н.get("conditional_scenarios") or ():
+                    if сц.get("climatic_risk"):
+                        ризики.append((сц, сц["climatic_risk"]))
+    каже(bool(ризики), "ризик майбутнього сезону стоїть на сценаріях",
+         len(ризики))
+    if ризики:
+        стани = collections.Counter(р["state"] for _, р in ризики)
+        print("    стани ризику:", dict(стани))
+        з_числом = [р for _, р in ризики if р["state"] == "PAST_SEASON_FREQUENCY"]
+        каже(all(р["is_a_frequency_of_past_seasons_not_a_forecast"]
+                 and р["no_future_season_hindsight_is_used"]
+                 for _, р in ризики),
+             "ризик оголошений ЧАСТОТОЮ минулого, а не прогнозом")
+        каже(all(р["nothing_here_scales_a_yield_or_a_ratio"]
+                 for _, р in ризики),
+             "жодне число ризику не множиться на урожай чи відношення")
+        каже(all(р["thirty_year_window"] == [1991, 2020] for _, р in ризики),
+             "вікно ряду — рівно 1991-2020")
+        каже(all(р["complete_years"] >= 29 for р in з_числом),
+             "повних років у вікні не менше 29",
+             sorted({р["complete_years"] for р in з_числом}))
+        каже(all(р["bases_differ_so_the_position_is_approximate"]
+                 for р in з_числом),
+             "різниця основ (цілі місяці проти добового вікна) оголошена")
+        каже(all(sorted(р["precipitation_mm"]) == ["max", "median", "min",
+                                                   "q10", "q25", "q75", "q90"]
+                 for р in з_числом),
+             "квантилі опадів названі повним оголошеним набором")
+        каже(all(0 <= р["share_of_past_seasons_drier"] <= 1
+                 for р in з_числом
+                 if р["share_of_past_seasons_drier"] is not None),
+             "частка сухіших сезонів лежить у [0, 1]")
+        частки = sorted(р["share_of_past_seasons_drier"] for р in з_числом
+                        if р["share_of_past_seasons_drier"] is not None)
+        if частки:
+            print("    частка минулих сезонів, сухіших за зміряний: "
+                  "min %.2f · медіана %.2f · max %.2f"
+                  % (частки[0], частки[len(частки) // 2], частки[-1]))
+        каже(len(set(частки)) > 1,
+             "частка РІЗНА по сезонах, тобто не константа", len(set(частки)))
+        # ІСТОРІЯ РЯДУ НЕ ТОРКАЄТЬСЯ.
+        каже(all("climatic_risk" not in (н.get("effect_estimates") or [{}])[0]
+                 for п in поля for с in п.get("seasons", ())
+                 for н in с.get("directions", ())
+                 if н.get("direction_key") == "hybrid"
+                 and н.get("effect_estimates")),
+             "історичний діагноз 30-річного ряду не торкається")
+
 
 def не_перетинаються(зм):
     кошики = ("inside", "outside", "source_is_silent_about",

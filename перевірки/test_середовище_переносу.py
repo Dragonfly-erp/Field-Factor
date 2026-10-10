@@ -299,5 +299,188 @@ class ЗаписиДжерел(unittest.TestCase):
         self.assertEqual(Н.перевірити(), [])
 
 
+
+
+# ── РИЗИК МАЙБУТНЬОГО СЕЗОНУ · 1991-2020 ─────────────────────────────────
+
+def ряд(точка="WX-1", роки=range(1991, 2021), квітень=30.0, крок=5.0):
+    """Штучний ряд: кожен наступний рік на `крок` мм вологіший."""
+    вихід = {точка: {}}
+    for і, рік in enumerate(роки):
+        вихід[точка][рік] = {м: (квітень + і * крок if 4 <= м <= 9 else 10.0)
+                             for м in range(1, 13)}
+    return вихід
+
+
+ПОГОДА_ВЕСНА = {"дата_посіву": "2025-04-20", "дата_збирання": "2025-09-30",
+                "опади_сума_мм": 500.0, "метеоточка_id": "WX-1"}
+ПОГОДА_ОЗИМА = {"дата_посіву": "2024-10-10", "дата_збирання": "2025-08-05",
+                "опади_сума_мм": 400.0, "метеоточка_id": "WX-1"}
+
+
+class РизикОпадів(unittest.TestCase):
+
+    def test_вікно_береться_із_записаних_дат(self):
+        р = СР.ризик_опадів(ряд(), "WX-1", ПОГОДА_ВЕСНА)
+        self.assertEqual(р["state"], "PAST_SEASON_FREQUENCY")
+        self.assertEqual([м for _, м in map(tuple, р["window_months"])],
+                         [4, 5, 6, 7, 8, 9])
+        self.assertFalse(р["window_crosses_the_calendar_year"])
+        self.assertEqual(р["complete_years"], 30)
+
+    def test_озиме_вікно_переходить_межу_року_і_рік_випадає(self):
+        """Для 1991 потрібен жовтень 1990, якого в ряді немає."""
+        р = СР.ризик_опадів(ряд(), "WX-1", ПОГОДА_ОЗИМА)
+        self.assertTrue(р["window_crosses_the_calendar_year"])
+        self.assertEqual(р["complete_years"], 29)
+        self.assertEqual(р["years_dropped_for_incomplete_months"], [1991])
+        self.assertIn((-1, 10), [tuple(м) for м in р["window_months"]])
+
+    def test_квантилі_рахуються_з_ряду_а_не_з_константи(self):
+        """Шість місяців по 30 мм у найсухіший рік — це 180 мм."""
+        р = СР.ризик_опадів(ряд(), "WX-1", ПОГОДА_ВЕСНА)
+        о = р["precipitation_mm"]
+        self.assertAlmostEqual(о["min"], 180.0, places=4)
+        self.assertAlmostEqual(о["max"], 180.0 + 29 * 6 * 5.0, places=4)
+        self.assertLess(о["q10"], о["median"])
+        self.assertLess(о["median"], о["q90"])
+
+    def test_частка_сухіших_це_лічильник_а_не_прогноз(self):
+        р = СР.ризик_опадів(ряд(), "WX-1", ПОГОДА_ВЕСНА)
+        self.assertEqual(р["measured_season_precipitation_mm"], 500.0)
+        # 180, 210, … крок 30: сухіших за 500 рівно 11 (180..480).
+        self.assertEqual(р["past_seasons_drier_than_the_measured_one"], 11)
+        self.assertAlmostEqual(р["share_of_past_seasons_drier"],
+                               round(11 / 30, 4), places=4)
+        self.assertTrue(р["is_a_frequency_of_past_seasons_not_a_forecast"])
+        self.assertTrue(р["no_future_season_hindsight_is_used"])
+
+    def test_різниця_основ_оголошена(self):
+        """Цілі місяці проти точного добового вікна — це різні відрізки."""
+        р = СР.ризик_опадів(ряд(), "WX-1", ПОГОДА_ВЕСНА)
+        self.assertEqual(р["basis"], "WHOLE_CALENDAR_MONTHS")
+        self.assertEqual(р["measured_season_basis"],
+                         "EXACT_DAY_WINDOW_BETWEEN_SOWING_AND_HARVEST")
+        self.assertTrue(р["bases_differ_so_the_position_is_approximate"])
+
+    def test_нічого_не_множиться_на_урожай(self):
+        """Блок ризику несе ВОДУ й РОКИ, і більше нічого числового.
+
+        Перша версія цієї перевірки шукала слово «ratio» у тексті блоку
+        і падала на назві того самого прапорця, який і стверджує, що
+        відношення тут немає. Тепер перевіряється контракт, а не текст:
+        кожне число в блоці мусить належати оголошеному переліку
+        водних і лічильних ключів.
+        """
+        р = СР.ризик_опадів(ряд(), "WX-1", ПОГОДА_ВЕСНА)
+        self.assertTrue(р["nothing_here_scales_a_yield_or_a_ratio"])
+        числові = {"complete_years", "measured_season_precipitation_mm",
+                   "past_seasons_drier_than_the_measured_one",
+                   "share_of_past_seasons_drier"}
+        for ключ, значення in р.items():
+            if isinstance(значення, bool) or значення is None:
+                continue
+            if isinstance(значення, (int, float)):
+                self.assertIn(ключ, числові,
+                              "число під неоголошеним ключем: %s" % ключ)
+        # Квантилі — рівно вода, в міліметрах.
+        self.assertEqual(sorted(р["precipitation_mm"]),
+                         ["max", "median", "min", "q10", "q25", "q75", "q90"])
+        for ключ in р:
+            self.assertFalse(ключ.endswith("_t_ha"), ключ)
+            self.assertFalse(ключ.endswith("_uah_per_ha"), ключ)
+
+    def test_без_записаних_дат_числа_немає(self):
+        р = СР.ризик_опадів(ряд(), "WX-1", {"опади_сума_мм": 500.0})
+        self.assertEqual(р["state"], СР.ВІКНО_НЕ_ЗАПИСАНЕ)
+        self.assertNotIn("precipitation_mm", р)
+        self.assertTrue(р["why"])
+
+    def test_без_ряду_на_цій_точці_числа_немає(self):
+        р = СР.ризик_опадів(ряд(точка="ІНША"), "WX-1", ПОГОДА_ВЕСНА)
+        self.assertEqual(р["state"], СР.РЯДУ_НЕМА)
+        self.assertNotIn("precipitation_mm", р)
+
+    def test_надто_тонкий_ряд_не_оголошується_розподілом(self):
+        """Девʼять років — це ще не розподіл, і так і сказано."""
+        р = СР.ризик_опадів(ряд(роки=range(2012, 2021)), "WX-1",
+                            ПОГОДА_ВЕСНА)
+        self.assertEqual(р["state"], СР.РЯДУ_НЕМА)
+        self.assertEqual(р["complete_years"], 9)
+        self.assertIn("too thin", р["why"])
+
+    def test_дірка_в_місяці_викидає_рік_а_не_занижує_суму(self):
+        р_ = ряд()
+        del р_["WX-1"][2005][7]
+        р = СР.ризик_опадів(р_, "WX-1", ПОГОДА_ВЕСНА)
+        self.assertEqual(р["complete_years"], 29)
+        self.assertEqual(р["years_dropped_for_incomplete_months"], [2005])
+
+    def test_незміряний_сезон_не_дає_нульової_частки(self):
+        р = СР.ризик_опадів(ряд(), "WX-1", dict(ПОГОДА_ВЕСНА,
+                                                опади_сума_мм=None))
+        self.assertIsNone(р["measured_season_precipitation_mm"])
+        self.assertIsNone(р["past_seasons_drier_than_the_measured_one"])
+        self.assertIsNone(р["share_of_past_seasons_drier"])
+        # Розподіл при цьому лишається: він про поле, не про цей сезон.
+        self.assertEqual(р["complete_years"], 30)
+
+
+
+
+# ── ВІДПЕЧАТОК ЗНІМКА ДАНИХ · ЩО В НЬОМУ Є І ЧОГО НЕ МАЄ БУТИ ────────────
+
+class ВідпечатокЗнімка(unittest.TestCase):
+    """Нова роль у `ДЖЕРЕЛА` зсуває відпечаток УСЬОГО набору даних.
+
+    Саме це тут і сталось. 30-річний ряд спершу додали як ще одну роль у
+    `джерела.ДЖЕРЕЛА`. Відпечаток знімка рахується по РОЛЯХ, тому поява
+    нової — навіть read-only й потрібної лише для ризику майбутнього —
+    зсунула відпечаток із `еталон-71a5895b…` на `еталон-f2dae7da…`, і
+    нижче за течією орієнтовна гривня зникла з 382 поле-сезонів.
+
+    Перелік ролей закріплено НАВМИСНО: наступне додавання входу має
+    впасти тут і змусити автора вирішити, чи цей вхід справді живить
+    еталон, а не з'ясовувати це по зниклій гривні на справжніх даних.
+    """
+
+    РОЛІ_ЕТАЛОНА = {
+        "field_registry", "yield_history", "soil_field", "soil_zones",
+        "operations", "weather_season", "geometry_index",
+    }
+
+    def test_перелік_ролей_відпечатка_закріплений(self):
+        from app.core.еталон import джерела as ДЖ
+        self.assertEqual(set(ДЖ.ДЖЕРЕЛА), self.РОЛІ_ЕТАЛОНА,
+                         "склад ролей змінився: новий вхід зсуває відпечаток "
+                         "знімка даних і може зняти авторитет прийнятого "
+                         "еталона — це рішення, а не дрібниця")
+
+    def test_ряд_30_НЕ_серед_ролей_відпечатка(self):
+        from app.core.еталон import джерела as ДЖ
+        self.assertNotIn(ДЖ.РЯД_30_РОЛЬ, ДЖ.ДЖЕРЕЛА)
+        self.assertNotIn("weather_thirty_year", ДЖ.ДЖЕРЕЛА)
+
+    def test_ряд_30_несе_власний_провенанс_із_прямою_відмовою(self):
+        from app.core.еталон import джерела as ДЖ
+        _, п = ДЖ._прочитати_ряд_30("/не/існує", "НЕМА")
+        self.assertEqual(п["state"], "ABSENT")
+        self.assertIsNone(п["sha256"])
+        self.assertFalse(п["is_an_input_to_the_yield_reference"])
+        self.assertFalse(п["is_in_the_data_snapshot_fingerprint"])
+        self.assertIn("does not touch", п["why_not"])
+        self.assertEqual(п["used_for"],
+                         "forward-season precipitation risk only")
+
+    def test_відсутній_ряд_не_вигадує_розподілу(self):
+        """Немає файлу — немає квантилів, а не нульові опади."""
+        from app.core.еталон import джерела as ДЖ
+        ряд_, _ = ДЖ._прочитати_ряд_30("/не/існує", "НЕМА")
+        self.assertEqual(ряд_, {})
+        р = СР.ризик_опадів(ряд_, "WX-1", ПОГОДА_ВЕСНА)
+        self.assertEqual(р["state"], СР.РЯДУ_НЕМА)
+        self.assertNotIn("precipitation_mm", р)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

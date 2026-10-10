@@ -332,3 +332,122 @@ def _звірити_вісь(поле_вісь, оголошено):
 
     return НЕ_ПОРІВНЯННО, {"why": "the record states this axis in a shape "
                                   "this gate cannot compare"}
+
+
+# ── РИЗИК МАЙБУТНЬОГО СЕЗОНУ · ЧАСТОТА МИНУЛОГО, НЕ ПРОГНОЗ ─────────────
+
+ВІКНО_НЕ_ЗАПИСАНЕ = "RECORDED_SEASON_WINDOW_ABSENT"
+РЯДУ_НЕМА = "THIRTY_YEAR_SERIES_ABSENT_FOR_THIS_WEATHER_POINT"
+
+
+def _місяці_вікна(дата_посіву, дата_збирання):
+    """Місяці вікна як пари `(зсув року, місяць)` від року збирання.
+
+    Озимина сіється в попередньому календарному році, тому вікно може
+    переходити межу року. Зсув -1 означає «той самий місяць, але рік
+    перед роком збирання».
+    """
+    try:
+        рік_п, міс_п = int(дата_посіву[:4]), int(дата_посіву[5:7])
+        рік_з, міс_з = int(дата_збирання[:4]), int(дата_збирання[5:7])
+    except (TypeError, ValueError, IndexError):
+        return None
+    if рік_з < рік_п or (рік_з - рік_п) > 1:
+        return None
+    пари = []
+    if рік_п < рік_з:
+        пари += [(-1, м) for м in range(міс_п, 13)]
+        пари += [(0, м) for м in range(1, міс_з + 1)]
+    else:
+        пари += [(0, м) for м in range(міс_п, міс_з + 1)]
+    return пари or None
+
+
+def ризик_опадів(ряд_30, точка, погода):
+    """Розподіл опадів 1991-2020 у ТОМУ САМОМУ вікні місяців, що й сезон.
+
+    `ряд_30` — `{метеоточка: {рік: {місяць: мм}}}`. Вікно місяців беремо
+    з ЗАПИСАНИХ дат посіву й збирання цього поле-сезону, щоб розподіл
+    порівнювався з тим самим відрізком року, а не з чужим.
+
+    ЦЕ НЕ ПРОГНОЗ. Віддається частота минулих сезонів: скільки з них
+    мали менше води за той, у якому зміряно контраст. Нічого тут не
+    множиться на урожай і жоден коефіцієнт взаємодії не з'являється.
+    """
+    загальне = {
+        "thirty_year_window": [1991, 2020],
+        "is_a_frequency_of_past_seasons_not_a_forecast": True,
+        "no_future_season_hindsight_is_used": True,
+        "nothing_here_scales_a_yield_or_a_ratio": True,
+        "weather_point_id": точка,
+    }
+    місяці = _місяці_вікна((погода or {}).get("дата_посіву"),
+                           (погода or {}).get("дата_збирання"))
+    if місяці is None:
+        return dict(загальне, state=ВІКНО_НЕ_ЗАПИСАНЕ,
+                    why="the recorded sowing and harvest dates of this "
+                        "field-season do not define a usable month window, "
+                        "so no comparable climatology can be built")
+    за_точкою = (ряд_30 or {}).get(точка) or {}
+    if not за_точкою:
+        return dict(загальне, state=РЯДУ_НЕМА,
+                    window_months=[list(п) for п in місяці],
+                    why="the 1991-2020 series carries no rows for this "
+                        "field's own weather point")
+
+    суми, пропущено = [], []
+    for рік in sorted(за_точкою):
+        разом, повно = 0.0, True
+        for зсув, місяць in місяці:
+            значення = (за_точкою.get(рік + зсув) or {}).get(місяць)
+            if значення is None:
+                повно = False
+                break
+            разом += значення
+        if повно:
+            суми.append(round(разом, 1))
+        else:
+            пропущено.append(рік)
+    if len(суми) < 10:
+        return dict(загальне, state=РЯДУ_НЕМА,
+                    window_months=[list(п) for п in місяці],
+                    complete_years=len(суми),
+                    why="fewer than ten complete years cover this month "
+                        "window, which is too thin to call a distribution")
+
+    впорядковані = sorted(суми)
+    q = lambda ч: впорядковані[min(len(впорядковані) - 1,  # noqa: E731
+                                   int(round(ч * (len(впорядковані) - 1))))]
+    фактичні = _число((погода or {}).get("опади_сума_мм"))
+    сухіших = (sum(1 for з in впорядковані if з < фактичні)
+               if фактичні is not None else None)
+    return dict(
+        загальне,
+        state="PAST_SEASON_FREQUENCY",
+        window_months=[list(п) for п in місяці],
+        window_crosses_the_calendar_year=any(з == -1 for з, _ in місяці),
+        complete_years=len(суми),
+        years_dropped_for_incomplete_months=пропущено,
+        precipitation_mm={
+            "min": впорядковані[0], "q10": q(0.10), "q25": q(0.25),
+            "median": q(0.50), "q75": q(0.75), "q90": q(0.90),
+            "max": впорядковані[-1]},
+        measured_season_precipitation_mm=фактичні,
+        past_seasons_drier_than_the_measured_one=сухіших,
+        share_of_past_seasons_drier=(None if сухіших is None
+                                     else round(сухіших / len(суми), 4)),
+        # ОДНА ВАЖЛИВА ЗАСТЕРЕГА ПРО ОСНОВУ ПОРІВНЯННЯ.
+        #
+        # Розподіл складений із ЦІЛИХ календарних місяців, а зміряна сума
+        # сезону — з точного добового вікна між посівом і збиранням. Це
+        # різні основи, і процентиль тут приблизний. Писати його як
+        # точний означало б приховати, що порівнюються два різні відрізки.
+        basis="WHOLE_CALENDAR_MONTHS",
+        measured_season_basis=(
+            "EXACT_DAY_WINDOW_BETWEEN_SOWING_AND_HARVEST"),
+        bases_differ_so_the_position_is_approximate=True,
+        why_this_is_forward_risk_only=(
+            "the historical diagnostic stands on this season's own measured "
+            "weather and never on this series. The series answers one "
+            "question: how often a season at this weather point carried "
+            "less water than the one the contrast was measured in."))
