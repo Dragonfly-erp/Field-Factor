@@ -1,8 +1,8 @@
 {
   "schema": "fieldfactor.global-crop-response-evidence/v1.0",
-  "model_version": "global-crop-response-evidence/1.0.1",
+  "model_version": "global-crop-response-evidence/1.1.0",
   "last_verified": "2026-10-10",
-  "what_this_is": "One versioned offline registry of WORLD research facts about genotype and seeding-density yield response. Farm data never enters this file. No country, region, farm or field decides a match: matching uses agronomic context only.",
+  "what_this_is": "One versioned offline registry of WORLD research facts about genotype and seeding-density yield response. Farm data never enters this file. No country, region, farm or field decides a match: matching uses agronomic context only. Multiple geographically relevant studies are retained with actual experimental population and soil/water context, but no source becomes an executable field coefficient until the recorded alternative and weather/soil/N comparability are established.",
   "runtime_network_access": false,
   "farm_data_present": false,
   "country_is_provenance_not_a_matching_rule": true,
@@ -28,8 +28,11 @@
       "буряк цукровий": "sugar_beet"
     },
     "groups_without_executable_evidence_in_this_version": [
-      "winter_rye",
+      "maize",
+      "winter_wheat",
+      "soybean",
       "sunflower",
+      "winter_rye",
       "field_pea",
       "buckwheat",
       "barley",
@@ -41,7 +44,7 @@
   "records": [
     {
       "evidence_id": "ev.maize.density.fp_to_hd.global_meta.2024",
-      "model_version": "global-crop-response-evidence/1.0.1",
+      "model_version": "global-crop-response-evidence/1.1.0",
       "subtype": "SEEDING_DENSITY",
       "crop_group": "maize",
       "crop_scientific_name": "Zea mays L.",
@@ -148,7 +151,7 @@
     },
     {
       "evidence_id": "ev.maize.density.rainfed_population.global_review.2018",
-      "model_version": "global-crop-response-evidence/1.0.1",
+      "model_version": "global-crop-response-evidence/1.1.0",
       "subtype": "SEEDING_DENSITY",
       "crop_group": "maize",
       "crop_scientific_name": "Zea mays L.",
@@ -286,7 +289,7 @@
     },
     {
       "evidence_id": "ev.maize.genotype.breeding_era_slope.cimmyt_esa.2024",
-      "model_version": "global-crop-response-evidence/1.0.1",
+      "model_version": "global-crop-response-evidence/1.1.0",
       "subtype": "GENOTYPE",
       "crop_group": "maize",
       "crop_scientific_name": "Zea mays L.",
@@ -385,7 +388,7 @@
     },
     {
       "evidence_id": "ev.soybean.density.aosr_north_america.2020",
-      "model_version": "global-crop-response-evidence/1.0.1",
+      "model_version": "global-crop-response-evidence/1.1.0",
       "subtype": "SEEDING_DENSITY",
       "crop_group": "soybean",
       "crop_scientific_name": "Glycine max (L.) Merr.",
@@ -475,7 +478,7 @@
     },
     {
       "evidence_id": "ev.winter_wheat.density.yield_environment_tillering.2020",
-      "model_version": "global-crop-response-evidence/1.0.1",
+      "model_version": "global-crop-response-evidence/1.1.0",
       "subtype": "SEEDING_DENSITY",
       "crop_group": "winter_wheat",
       "crop_scientific_name": "Triticum aestivum L.",
@@ -561,6 +564,410 @@
         ],
         "could_not_be_confirmed": [
           "any paired density contrast, its units or its denominator"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev.maize.density.water_interaction.serbia_2024",
+      "model_version": "global-crop-response-evidence/1.1.0",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "maize",
+      "crop_scientific_name": "Zea mays L.",
+      "role": "CONTEXT_ONLY",
+      "source": {
+        "authors": "Tolimir M., Gajić B., Kresović B., Životić L., Gajić K., Brankov M., Todorovic M.",
+        "year": 2024,
+        "title": "Impact of deficit irrigation and planting density on grain yield and water productivity of maize grown under temperate continental climatic conditions",
+        "journal": "Agricultural Water Management 302, 109009",
+        "doi": "10.1016/j.agwat.2024.109009",
+        "url": "https://doi.org/10.1016/j.agwat.2024.109009",
+        "publication_type": "MULTI_YEAR_FACTORIAL_TRIAL",
+        "studies": 1,
+        "sites": 1,
+        "countries": 1,
+        "observations": null,
+        "design": "Four years; three measured plant populations 54,900 / 64,900 / 75,200 plants/ha x full, deficit and no irrigation; four field replicates; silty clay loam; temperate continental Vojvodina, Serbia",
+        "comparator_control": "54,900 established plants/ha in study",
+        "comparator_treatment": "64,900 and 75,200 established plants/ha at separately controlled irrigation levels"
+      },
+      "effect": {
+        "kind": "BIDIRECTIONAL_CONTEXTUAL_RESPONSE_NO_FIELD_TRANSFER",
+        "ratio_treatment_over_control": null,
+        "percent": null,
+        "percent_of": null,
+        "orientation": null,
+        "quantity": "crop grain yield versus observed established density/viable seeds",
+        "denominator": null,
+        "is_a_percent_of_a_yield_gap": false,
+        "is_a_per_year_trend": false
+      },
+      "uncertainty": {
+        "type": "CONTEXT_ONLY_NO_CALIBRATED_FIELD_INTERVAL",
+        "low": null,
+        "central": null,
+        "high": null,
+        "note": "This paper supports a context-dependent direction and/or its experimental arm magnitudes, but not an adequately matched farm-specific response percentage."
+      },
+      "gates": {
+        "crop_group": [
+          "maize"
+        ],
+        "water_regime": [
+          "RAINFED_NO_IRRIGATION_RECORD",
+          "WATER_REGIME_NOT_RECORDED",
+          "IRRIGATED",
+          "FERTIGATED"
+        ],
+        "water_regime_excluded": [],
+        "recorded_practice_must_map_to": null,
+        "requires_context_keys": [],
+        "requires_recorded": [],
+        "excludes": [
+          "Soil (silty clay loam) and chronic water shortage are unlike a predominantly sandy northern-Ukraine test environment unless a quantitative site match is proven. Farm records are sown seeds, not established plants."
+        ]
+      },
+      "mapping": {
+        "source_population_treatments": [
+          54900,
+          64900,
+          75200
+        ],
+        "source_population_unit": "ESTABLISHED_PLANTS_PER_HA",
+        "how_the_control_is_verified": "NOT mapped to this farm without measured field populations, sowing-unit translation and actual climate/soil/management match",
+        "alternative_is_a_treatment_class_not_a_rate": null,
+        "density_step_magnitude_published_in_text": true,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_context_only": "Soil (silty clay loam) and chronic water shortage are unlike a predominantly sandy northern-Ukraine test environment unless a quantitative site match is proven. Farm records are sown seeds, not established plants."
+      },
+      "source_environment": {
+        "climate": "temperate continental, drought-prone Pannonian Plain",
+        "soil": "silty clay loam / chernozem",
+        "water": "full / three deficit treatments / rainfed",
+        "precipitation_mm": null,
+        "heat": null,
+        "solar": null
+      },
+      "transfer": {
+        "state": "CONTEXT_ONLY_UNTIL_FIELD_SPECIFIC_MATCH",
+        "note": "Under rainfed and low irrigation, the highest plant population could REDUCE rather than increase yield. The 4% yield gain cited in Highlights at 64,900 plants/ha is NOT an unconditional field-transfer coefficient.",
+        "limitations": [
+          "Soil (silty clay loam) and chronic water shortage are unlike a predominantly sandy northern-Ukraine test environment unless a quantitative site match is proven. Farm records are sown seeds, not established plants."
+        ],
+        "sampling_bias": "Single/few experiments: region-specific, not a worldwide coefficient"
+      },
+      "overlap_claim_id": "effect.d1.seeding_density_population_yield",
+      "verified": {
+        "date": "2026-10-10",
+        "method": "Publisher/DOI abstract and methods/highlights cross-checked; physical source treatments and qualitative response. Direct farm climatic and seed-vs-stand transfer NOT verified.",
+        "confirmed": [
+          "Under rainfed and low irrigation, the highest plant population could REDUCE rather than increase yield. The 4% yield gain cited in Highlights at 64,900 plants/ha is NOT an unconditional field-transfer coefficient.",
+          "Four years; three measured plant populations 54,900 / 64,900 / 75,200 plants/ha x full, deficit and no irrigation; four field replicates; silty clay loam; temperate continental Vojvodina, Serbia"
+        ],
+        "could_not_be_confirmed": [
+          "valid field-level relative effect, same-farm cultivar/equivalent stand and all climatic conditions"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev.maize.density.genotype_rowspacing.hungary_2015",
+      "model_version": "global-crop-response-evidence/1.1.0",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "maize",
+      "crop_scientific_name": "Zea mays L.",
+      "role": "CONTEXT_ONLY",
+      "source": {
+        "authors": "Murányi E.",
+        "year": 2015,
+        "title": "Effect of the plant density on different maize (Zea mays L.) hybrids yields and leaf area index (LAI) values",
+        "journal": "Acta Agraria Debreceniensis 64, 51-56",
+        "doi": "10.34101/actaagrar/64/1862",
+        "url": "https://doi.org/10.34101/actaagrar/64/1862",
+        "publication_type": "FACTORIAL_FIELD_TRIAL",
+        "studies": 1,
+        "sites": 1,
+        "countries": 1,
+        "observations": null,
+        "design": "Three maize hybrids x 50,000/70,000/90,000 established plants/ha x 45/76 cm row spacing; four replicates; calcareous chernozem, Debrecen Hungary",
+        "comparator_control": "50,000 plants/ha for within-study contrasts",
+        "comparator_treatment": "70,000 or 90,000 plants/ha, genotype and row-spacing dependent"
+      },
+      "effect": {
+        "kind": "BIDIRECTIONAL_CONTEXTUAL_RESPONSE_NO_FIELD_TRANSFER",
+        "ratio_treatment_over_control": null,
+        "percent": null,
+        "percent_of": null,
+        "orientation": null,
+        "quantity": "crop grain yield versus observed established density/viable seeds",
+        "denominator": null,
+        "is_a_percent_of_a_yield_gap": false,
+        "is_a_per_year_trend": false
+      },
+      "uncertainty": {
+        "type": "CONTEXT_ONLY_NO_CALIBRATED_FIELD_INTERVAL",
+        "low": null,
+        "central": null,
+        "high": null,
+        "note": "This paper supports a context-dependent direction and/or its experimental arm magnitudes, but not an adequately matched farm-specific response percentage."
+      },
+      "gates": {
+        "crop_group": [
+          "maize"
+        ],
+        "water_regime": [
+          "RAINFED_NO_IRRIGATION_RECORD",
+          "WATER_REGIME_NOT_RECORDED",
+          "IRRIGATED",
+          "FERTIGATED"
+        ],
+        "water_regime_excluded": [],
+        "recorded_practice_must_map_to": null,
+        "requires_context_keys": [],
+        "requires_recorded": [],
+        "excludes": [
+          "Heavy chernozem and 45/76 cm row-spacing contrasts do not directly identify a response on farm sandy soils or an unknown emerged population."
+        ]
+      },
+      "mapping": {
+        "source_population_treatments": [
+          50000,
+          70000,
+          90000
+        ],
+        "source_population_unit": "ESTABLISHED_PLANTS_PER_HA",
+        "how_the_control_is_verified": "NOT mapped to this farm without measured field populations, sowing-unit translation and actual climate/soil/management match",
+        "alternative_is_a_treatment_class_not_a_rate": null,
+        "density_step_magnitude_published_in_text": true,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_context_only": "Heavy chernozem and 45/76 cm row-spacing contrasts do not directly identify a response on farm sandy soils or an unknown emerged population."
+      },
+      "source_environment": {
+        "climate": "Central European continental, site conditions required before transfer",
+        "soil": "calcareous chernozem",
+        "water": "not field-matched",
+        "precipitation_mm": null,
+        "heat": null,
+        "solar": null
+      },
+      "transfer": {
+        "state": "CONTEXT_ONLY_UNTIL_FIELD_SPECIFIC_MATCH",
+        "note": "Optimum plant population varied by hybrid AND row width; source reports ~76,712-84,938 plants/ha optimum at 45 cm vs ~61,875-65,876 at 76 cm. These are site/hybrid experimental maxima, NOT this farm's sowing rates.",
+        "limitations": [
+          "Heavy chernozem and 45/76 cm row-spacing contrasts do not directly identify a response on farm sandy soils or an unknown emerged population."
+        ],
+        "sampling_bias": "Single/few experiments: region-specific, not a worldwide coefficient"
+      },
+      "overlap_claim_id": "effect.d1.seeding_density_population_yield",
+      "verified": {
+        "date": "2026-10-10",
+        "method": "Publisher/DOI abstract and methods/highlights cross-checked; physical source treatments and qualitative response. Direct farm climatic and seed-vs-stand transfer NOT verified.",
+        "confirmed": [
+          "Optimum plant population varied by hybrid AND row width; source reports ~76,712-84,938 plants/ha optimum at 45 cm vs ~61,875-65,876 at 76 cm. These are site/hybrid experimental maxima, NOT this farm's sowing rates.",
+          "Three maize hybrids x 50,000/70,000/90,000 established plants/ha x 45/76 cm row spacing; four replicates; calcareous chernozem, Debrecen Hungary"
+        ],
+        "could_not_be_confirmed": [
+          "valid field-level relative effect, same-farm cultivar/equivalent stand and all climatic conditions"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev.sunflower.density.genotype_rainfall.romania_2015",
+      "model_version": "global-crop-response-evidence/1.1.0",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "sunflower",
+      "crop_scientific_name": "Helianthus annuus L.",
+      "role": "CONTEXT_ONLY",
+      "source": {
+        "authors": "Ion V., Dicu G., Bășa A. G., Dumbravă M., Temocico G., Epure L. I., State D.",
+        "year": 2015,
+        "title": "Sunflower Yield and Yield Components under Different Sowing Conditions",
+        "journal": "Agriculture and Agricultural Science Procedia 6, 44-51",
+        "doi": "10.1016/j.aaspro.2015.08.036",
+        "url": "https://doi.org/10.1016/j.aaspro.2015.08.036",
+        "publication_type": "TWO_SITE_TWO_YEAR_FACTORIAL_TRIAL",
+        "studies": 1,
+        "sites": 2,
+        "countries": 1,
+        "observations": null,
+        "design": "Two field sites in southern Romania (Fundulea and Moara Domneasca), 2013-2014; four hybrids, three row spacing systems and established populations of 50,000 / 60,000 / 70,000 plants/ha.",
+        "comparator_control": "50,000 plants/ha",
+        "comparator_treatment": "60,000 and 70,000 plants/ha within site-year-hybrid-row spacing"
+      },
+      "effect": {
+        "kind": "BIDIRECTIONAL_CONTEXTUAL_RESPONSE_NO_FIELD_TRANSFER",
+        "ratio_treatment_over_control": null,
+        "percent": null,
+        "percent_of": null,
+        "orientation": null,
+        "quantity": "crop grain yield versus observed established density/viable seeds",
+        "denominator": null,
+        "is_a_percent_of_a_yield_gap": false,
+        "is_a_per_year_trend": false
+      },
+      "uncertainty": {
+        "type": "CONTEXT_ONLY_NO_CALIBRATED_FIELD_INTERVAL",
+        "low": null,
+        "central": null,
+        "high": null,
+        "note": "This paper supports a context-dependent direction and/or its experimental arm magnitudes, but not an adequately matched farm-specific response percentage."
+      },
+      "gates": {
+        "crop_group": [
+          "sunflower"
+        ],
+        "water_regime": [
+          "RAINFED_NO_IRRIGATION_RECORD",
+          "WATER_REGIME_NOT_RECORDED",
+          "IRRIGATED",
+          "FERTIGATED"
+        ],
+        "water_regime_excluded": [],
+        "recorded_practice_must_map_to": null,
+        "requires_context_keys": [],
+        "requires_recorded": [],
+        "excludes": [
+          "Do not apply a Romania site average or established plant stand response to 64-67k SUNFLOWER SEEDS/ha without germination, site weather and stand data."
+        ]
+      },
+      "mapping": {
+        "source_population_treatments": [
+          50000,
+          60000,
+          70000
+        ],
+        "source_population_unit": "ESTABLISHED_PLANTS_PER_HA",
+        "how_the_control_is_verified": "NOT mapped to this farm without measured field populations, sowing-unit translation and actual climate/soil/management match",
+        "alternative_is_a_treatment_class_not_a_rate": null,
+        "density_step_magnitude_published_in_text": true,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_context_only": "Do not apply a Romania site average or established plant stand response to 64-67k SUNFLOWER SEEDS/ha without germination, site weather and stand data."
+      },
+      "source_environment": {
+        "climate": "Southern Romanian continental (site-year environmental variation)",
+        "soil": "site-dependent, unverified texture relative to target",
+        "water": "site-year conditions differ; quantitative water status needed",
+        "precipitation_mm": null,
+        "heat": null,
+        "solar": null
+      },
+      "transfer": {
+        "state": "CONTEXT_ONLY_UNTIL_FIELD_SPECIFIC_MATCH",
+        "note": "Increasing plant population increased sunflower grain yield under FAVORABLE conditions but decreased yield under LESS favorable soil/weather conditions. Strong qualitative bidirectional mechanism; specific field effect depends on actual site-year and genotype.",
+        "limitations": [
+          "Do not apply a Romania site average or established plant stand response to 64-67k SUNFLOWER SEEDS/ha without germination, site weather and stand data."
+        ],
+        "sampling_bias": "Single/few experiments: region-specific, not a worldwide coefficient"
+      },
+      "overlap_claim_id": "effect.d1.seeding_density_population_yield",
+      "verified": {
+        "date": "2026-10-10",
+        "method": "Publisher/DOI abstract and methods/highlights cross-checked; physical source treatments and qualitative response. Direct farm climatic and seed-vs-stand transfer NOT verified.",
+        "confirmed": [
+          "Increasing plant population increased sunflower grain yield under FAVORABLE conditions but decreased yield under LESS favorable soil/weather conditions. Strong qualitative bidirectional mechanism; specific field effect depends on actual site-year and genotype.",
+          "Two field sites in southern Romania (Fundulea and Moara Domneasca), 2013-2014; four hybrids, three row spacing systems and established populations of 50,000 / 60,000 / 70,000 plants/ha."
+        ],
+        "could_not_be_confirmed": [
+          "valid field-level relative effect, same-farm cultivar/equivalent stand and all climatic conditions"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev.winter_wheat.density_sowing_N.northeastern_poland_2024",
+      "model_version": "global-crop-response-evidence/1.1.0",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "winter_wheat",
+      "crop_scientific_name": "Triticum aestivum L.",
+      "role": "CONTEXT_ONLY",
+      "source": {
+        "authors": "Lachutta K., Jankowski K. J.",
+        "year": 2024,
+        "title": "An Agronomic Efficiency Analysis of Winter Wheat at Different Sowing Strategies and Nitrogen Fertilizer Rates: A Case Study in Northeastern Poland",
+        "journal": "Agriculture 14(3), 442",
+        "doi": "10.3390/agriculture14030442",
+        "url": "https://doi.org/10.3390/agriculture14030442",
+        "publication_type": "THREE_YEAR_FACTORIAL_TRIAL",
+        "studies": 1,
+        "sites": 1,
+        "countries": 1,
+        "observations": null,
+        "design": "NE Poland 2018-2021; 3 sowing dates (early September,+14,+28 days), 200/300/400 LIVE GRAINS per m2; 3 split spring nitrogen strategies, three experimental replications.",
+        "comparator_control": "200 live grains/m2",
+        "comparator_treatment": "300 and 400 live grains/m2 by sowing date and spring N scheme"
+      },
+      "effect": {
+        "kind": "BIDIRECTIONAL_CONTEXTUAL_RESPONSE_NO_FIELD_TRANSFER",
+        "ratio_treatment_over_control": null,
+        "percent": null,
+        "percent_of": null,
+        "orientation": null,
+        "quantity": "crop grain yield versus observed established density/viable seeds",
+        "denominator": null,
+        "is_a_percent_of_a_yield_gap": false,
+        "is_a_per_year_trend": false
+      },
+      "uncertainty": {
+        "type": "CONTEXT_ONLY_NO_CALIBRATED_FIELD_INTERVAL",
+        "low": null,
+        "central": null,
+        "high": null,
+        "note": "This paper supports a context-dependent direction and/or its experimental arm magnitudes, but not an adequately matched farm-specific response percentage."
+      },
+      "gates": {
+        "crop_group": [
+          "winter_wheat"
+        ],
+        "water_regime": [
+          "RAINFED_NO_IRRIGATION_RECORD",
+          "WATER_REGIME_NOT_RECORDED",
+          "IRRIGATED",
+          "FERTIGATED"
+        ],
+        "water_regime_excluded": [],
+        "recorded_practice_must_map_to": null,
+        "requires_context_keys": [],
+        "requires_recorded": [],
+        "excludes": [
+          "Farm winter wheat seed rate is kg/ha; converting to viable grains/m2 requires thousand-kernel mass and germination/purity per seed lot. Study changes date and N splitting; cannot attribute the pooled mean uniquely to rate."
+        ]
+      },
+      "mapping": {
+        "source_population_treatments": [
+          200,
+          300,
+          400
+        ],
+        "source_population_unit": "VIABLE_SEEDS_PER_M2",
+        "how_the_control_is_verified": "NOT mapped to this farm without measured field populations, sowing-unit translation and actual climate/soil/management match",
+        "alternative_is_a_treatment_class_not_a_rate": null,
+        "density_step_magnitude_published_in_text": true,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_context_only": "Farm winter wheat seed rate is kg/ha; converting to viable grains/m2 requires thousand-kernel mass and germination/purity per seed lot. Study changes date and N splitting; cannot attribute the pooled mean uniquely to rate."
+      },
+      "source_environment": {
+        "climate": "cool temperate NE Poland; closer latitude and continental regime to north Ukraine but direct rainfall/sunshine comparison incomplete",
+        "soil": "trial-specific soil must be matched",
+        "water": "rainfed field experiment; detailed seasonal weather exists in source",
+        "precipitation_mm": null,
+        "heat": null,
+        "solar": null
+      },
+      "transfer": {
+        "state": "CONTEXT_ONLY_UNTIL_FIELD_SPECIFIC_MATCH",
+        "note": "Study reports 10.02 vs 10.25 t/ha for 200 vs 400 live grains/m2 across its treatments, with grain/spike tradeoffs and sowing-date/N interactions. This does NOT give a universal percent against farm kg/ha seeding records.",
+        "limitations": [
+          "Farm winter wheat seed rate is kg/ha; converting to viable grains/m2 requires thousand-kernel mass and germination/purity per seed lot. Study changes date and N splitting; cannot attribute the pooled mean uniquely to rate."
+        ],
+        "sampling_bias": "Single/few experiments: region-specific, not a worldwide coefficient"
+      },
+      "overlap_claim_id": "effect.d1.seeding_density_population_yield",
+      "verified": {
+        "date": "2026-10-10",
+        "method": "Publisher/DOI abstract and methods/highlights cross-checked; physical source treatments and qualitative response. Direct farm climatic and seed-vs-stand transfer NOT verified.",
+        "confirmed": [
+          "Study reports 10.02 vs 10.25 t/ha for 200 vs 400 live grains/m2 across its treatments, with grain/spike tradeoffs and sowing-date/N interactions. This does NOT give a universal percent against farm kg/ha seeding records.",
+          "NE Poland 2018-2021; 3 sowing dates (early September,+14,+28 days), 200/300/400 LIVE GRAINS per m2; 3 split spring nitrogen strategies, three experimental replications."
+        ],
+        "could_not_be_confirmed": [
+          "valid field-level relative effect, same-farm cultivar/equivalent stand and all climatic conditions"
         ]
       }
     }
