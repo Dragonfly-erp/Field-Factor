@@ -1119,8 +1119,15 @@ window.Фактор03 = (() => {
     const histMoney=d1Money(effect?.orientative_diagnostic_uah_per_ha);
     const histTonnes=d1Tonnes(effect?.diagnostic_contribution_to_yield_gap_t_ha);
     const histReason=d1Reason(effect?.why_not)||d1Reason(effect?.valuation_state)||d1Reason(effect?.status)||'';
+    /* ЧАСТКА НЕДОБОРУ — НЕ ДОВЕДЕНА ЧАСТКА ВТРАТИ.
+       Чисельник цього відсотка — пошуковий відсезонний контраст між
+       полями, обмежений недобором Y4. Він показує, яку ЧАСТИНУ показаного
+       недобору становить ця різниця, а не яку частину втрати СПРИЧИНИВ
+       сорт чи норма. Старе «Це NN% недобору цього сезону» читалось саме
+       як виявлена причинна частка, тому формулювання змінено, а число й
+       позначка LOW лишились. */
     const share=isApiNumber(effect?.percent_of_the_y4_shortfall_explained)
-      ? `Це ${Math.round(Number(effect.percent_of_the_y4_shortfall_explained)*100)}% недобору цього сезону.`:'';
+      ? `Різниця становить ${Math.round(Number(effect.percent_of_the_y4_shortfall_explained)*100)}% від показаного недобору; це не доведена частка втрати від сорту/норми.`:'';
     const gainMoney=d1Money(scenario?.preplanning_gross_uah_per_ha);
     const gainTonnes=d1Tonnes(scenario?.conditional_delta_y);
     const gainReason=d1Reason(scenario?.preplanning_state)||d1Reason(scenario?.blocked_reason)||'';

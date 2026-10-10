@@ -66,6 +66,10 @@ def _число(x):
 # діагностику за прийнятий авторитет. Тепер невідоме має власне імʼя,
 # а канонічні грошові ворота відкриває лише позитивна звірка.
 ЕТАЛОН_НЕ_ПЕРЕВІРЕНИЙ = "ACCEPTED_Y4_NOT_VERIFIED"
+# Шов Y4 суперечить фактові Y0 на цьому ж рядку. Це не «немає факту»
+# і не «немає еталона»: це названий конфлікт тожсамості/знімка, на
+# якому канонічні історичні гроші не рахуються.
+ФАКТИЧНИЙ_КОНФЛІКТ = "Y0_FACTUAL_YIELD_CONTRADICTS_THE_Y4_SEAM"
 ЕТАЛОН_ВІДТВОРЕНИЙ = "PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT"
 ЕТАЛОН_НЕ_ВСТАНОВЛЕНИЙ = "REFERENCE_NOT_ESTABLISHED"
 
@@ -122,11 +126,49 @@ def знакове_відхилення(рядок, y0_факт_т_га=None, к
     Вигаданий нуль виглядав би як «поле точно на еталоні», чого ми не знаємо.
     """
     рядок = рядок or {}
-    факт = _число(рядок.get("actual_t_ha"))
-    джерело_факту = "Y4_SEAM" if факт is not None else None
-    if факт is None and y0_факт_т_га is not None:
-        факт = _число(y0_факт_т_га)
-        джерело_факту = "Y0_FACTUAL_YIELD" if факт is not None else None
+    # Y0 — ФАКТИЧНИЙ АВТОРИТЕТ. Y4 ТУТ ЛИШЕ ШОВ.
+    #
+    # Раніше факт брався з рядка еталона ПЕРШИМ, а Y0 був лише запасом.
+    # Якщо обидва існували й РОЗХОДИЛИСЬ, застарілий шов Y4 тихо
+    # перекривав ухвалений факт Y0: на пробі Y4=5,0 проти Y0=7,0 недобір
+    # виходив 3,0 т/га замість 1,0 — утричі більший, і жодного поля про
+    # розбіжність у payload не було. Цей роздутий розрив живив і
+    # орієнтовні гроші, і частку D1.
+    #
+    # Тепер обидва читаються й порівнюються ЯВНО. Факт — з Y0, коли він
+    # є; шов Y4 лишається видимим числом поруч. Допуску тут немає й не
+    # вигадано: на справжньому джерелі всі 569 пар збігаються ТОЧНО
+    # (максимальна різниця 0,0), тому будь-яка розбіжність — справжня
+    # подія, а не шум округлення.
+    шов_y4 = _число(рядок.get("actual_t_ha"))
+    факт_y0 = _число(y0_факт_т_га)
+    if факт_y0 is not None:
+        факт, джерело_факту = факт_y0, "Y0_FACTUAL_YIELD"
+    elif шов_y4 is not None:
+        факт, джерело_факту = шов_y4, "Y4_SEAM"
+    else:
+        факт, джерело_факту = None, None
+    # Конфлікт існує лише там, де є ОБА числа.
+    конфлікт = (шов_y4 is not None and факт_y0 is not None
+                and шов_y4 != факт_y0)
+    розбіжність = {
+        "y0_factual_actual_t_ha": факт_y0,
+        "y4_seam_actual_t_ha": шов_y4,
+        "both_sources_present": шов_y4 is not None and факт_y0 is not None,
+        "factual_sources_disagree": конфлікт,
+        "factual_authority": "Y0",
+        "y4_seam_may_not_override_the_y0_fact": True,
+        "comparison_tolerance_invented": False,
+        "conflict_reason": (
+            ФАКТИЧНИЙ_КОНФЛІКТ if конфлікт else None),
+        "conflict_detail": (
+            None if not конфлікт else
+            "the Y4 seam of this row states %s t/ha and the Y0 factual "
+            "yield states %s t/ha: the factual authority is Y0, the seam "
+            "number stays visible beside it, and canonical historical "
+            "money is refused on a contradicted row"
+            % (шов_y4, факт_y0)),
+    }
     еталон = _число(рядок.get("reference_t_ha"))
     if еталон is None:
         еталон = _число(рядок.get("reference_central_t_ha"))
@@ -149,6 +191,7 @@ def знакове_відхилення(рядок, y0_факт_т_га=None, к
                                     else "no valid comparison reference"),
             "absent_reference_became_zero": False,
             "absent_actual_became_zero": False,
+            "factual_source_reconciliation": розбіжність,
         }
     знак = round(факт - еталон, 6)
     недобір = round(max(еталон - факт, 0.0), 6)
@@ -179,6 +222,10 @@ def знакове_відхилення(рядок, y0_факт_т_га=None, к
         "positive_deviation_is_a_negative_money_loss": False,
         "absent_reference_became_zero": False,
         "absent_actual_became_zero": False,
+        "factual_source_reconciliation": розбіжність,
+        # Канонічні гроші на суперечливому рядку не відкриваються: яке з
+        # двох чисел істинне, тут не вирішується вгадуванням.
+        "canonical_money_blocked_by_a_factual_conflict": конфлікт,
         "reference_status": рядок.get("reference_status"),
         "reference_basis": рядок.get("reference_basis"),
         "reference_confidence": рядок.get("support_confidence"),
