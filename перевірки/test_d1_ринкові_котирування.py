@@ -35,20 +35,57 @@ class MarketReferenceOfflineSafeImport(unittest.TestCase):
     def test_01_quote_sources_are_dated_and_correctly_bounded(self):
         self.assertEqual(S.SOURCE_DATE, "2026-10-09")
         self.assertIn("9-zhovtnya-2026", S.SOURCE_URL)
-        self.assertEqual(len(S.QUOTES), 4)
+        # Активуються РІВНО однозначні EXW-культури. Гречка в джерелі є
+        # лише на FCA, тому вона лежить кандидатом: оцінювати недобір коло
+        # воріт ціною з нерозкладеною доставкою — рішення Власника, а не
+        # замовчувана поведінка імпортера. Базис при цьому не переписаний.
+        self.assertEqual(len(S.QUOTES), 3)
         self.assertEqual({x[0] for x in S.QUOTES},
-                         {"Соя", "Соняшник", "Горох", "Гречка"})
-        self.assertIn("FCA", [x[2] for x in S.QUOTES])
+                         {"Соя", "Соняшник", "Горох"})
+        self.assertTrue(all(x[2].upper().startswith("EXW") for x in S.QUOTES))
+        self.assertEqual({x[0] for x in S.BASIS_NOT_COMPARABLE_AT_THE_FARM_GATE},
+                         {"Гречка"})
+        self.assertEqual(
+            [x[3] for x in S.BASIS_NOT_COMPARABLE_AT_THE_FARM_GATE], ["FCA"])
         self.assertEqual(len(S.NOT_TRANSFERABLE_TO_GENERIC), 2)
         self.assertEqual({x[0] for x in S.NOT_TRANSFERABLE_TO_GENERIC},
                          {"Ріпак озимий", "Жито озиме"})
+
+    def test_01b_fca_candidate_is_stored_with_its_own_basis_but_never_active(self):
+        """РЕГРЕСІЯ З РЕАЛЬНИХ ДАНИХ, НЕ З CI.
+
+        З активованою гречкою `перевірки/d1_реальні_133.py
+        --вимагати-джерело` червоніє на власній сторожі «жоден
+        CPT/FCA/CIF не перерахований у EXW»: базиси оцінених рядків
+        стають ['EXW', 'EXW elevators', 'FCA']. У CI цей прогін —
+        SMOKE/NOT RUN, тому там видно нічого не було.
+
+        Котирування НЕ викидається: воно лежить у носії з базисом FCA,
+        повним провенансом і причиною, але активним не стає.
+        """
+        with tempfile.TemporaryDirectory() as root:
+            make_farm(root)
+            S.import_quotes(root, FARM, apply=True, now=AS_OF)
+            t, _ = C.прочитати(root, FARM)
+            кандидат = next(r for r in t["records"] if r["crop"] == "Гречка")
+            self.assertEqual(кандидат["delivery_basis"], "FCA")
+            self.assertEqual(кандидат["price_uah_t"], 38000)
+            self.assertEqual(кандидат["price_class"], "MARKET_REFERENCE")
+            self.assertIn("CANDIDATE", кандидат["note"])
+            row, state = C.активний(t, "Гречка")
+            self.assertIsNone(row)
+            self.assertEqual(state["state"], "NO_ACTIVE_REFERENCE_SELECTED")
+            self.assertEqual(state["candidates"], 1)
 
     def test_02_without_explicit_apply_nothing_written(self):
         with tempfile.TemporaryDirectory() as root:
             make_farm(root)
             out = S.import_quotes(root, FARM, now=AS_OF)
             self.assertFalse(out["applied"])
-            self.assertEqual(len(out["crops_added_to_existing_authority"]), 4)
+            self.assertEqual(len(out["crops_added_to_existing_authority"]), 3)
+            self.assertEqual(
+                [c["crop"] for c in out["crops_kept_as_candidate_not_activated"]],
+                ["Гречка"])
             self.assertFalse(pathlib.Path(C.шлях(root, FARM)).exists())
 
     def test_03_provenance_in_existing_single_authority_and_revision(self):
@@ -56,10 +93,13 @@ class MarketReferenceOfflineSafeImport(unittest.TestCase):
             make_farm(root)
             out = S.import_quotes(root, FARM, apply=True, now=AS_OF)
             self.assertTrue(out["applied"])
-            self.assertEqual(out["added_price_records"], 4)
+            self.assertEqual(out["added_price_records"], 3)
             t, where = C.прочитати(root, FARM)
             self.assertTrue(where["exists"])
+            # Три активні плюс гречка-кандидат: рядків чотири, активних три.
             self.assertEqual(len(t["records"]), 4)
+            self.assertEqual(sorted(t["active_reference"]),
+                             ["Горох", "Соняшник", "Соя"])
             self.assertEqual(len(t["revisions"]), 1)
             for crop, price, basis, _ in S.QUOTES:
                 row, state = C.активний(t, crop)
