@@ -122,20 +122,41 @@ def знакове_відхилення(рядок, y0_факт_т_га=None, к
     Вигаданий нуль виглядав би як «поле точно на еталоні», чого ми не знаємо.
     """
     рядок = рядок or {}
-    факт = _число(рядок.get("actual_t_ha"))
-    джерело_факту = "Y4_SEAM" if факт is not None else None
-    if факт is None and y0_факт_т_га is not None:
-        факт = _число(y0_факт_т_га)
-        джерело_факту = "Y0_FACTUAL_YIELD" if факт is not None else None
+    y4_вкладений_факт = _число(рядок.get("actual_t_ha"))
+    y0_факт = _число(y0_факт_т_га)
+    # The canonical ACTUAL is Y0. Y4 is a derived/reference artifact and
+    # may carry an outdated embedded actual. Missing Y0 is handled as a
+    # typed fallback to that Y4 value, never by silently declaring 0.
+    конфлікт = (y0_факт is not None and y4_вкладений_факт is not None
+                and abs(y0_факт - y4_вкладений_факт) > 5e-5)
+    факт = y0_факт if y0_факт is not None else y4_вкладений_факт
+    джерело_факту = ("Y0_FACTUAL_YIELD" if y0_факт is not None
+                     else "Y4_SEAM" if факт is not None else None)
     еталон = _число(рядок.get("reference_t_ha"))
     if еталон is None:
         еталон = _число(рядок.get("reference_central_t_ha"))
-    клас = клас or {}
+    клас = dict(клас or {})
+    if конфлікт:
+        # Keep the historical reference visible only as a diagnostic
+        # comparator, but never allow its incompatible factual carrier
+        # to feed Y4/P2 canonical history money.
+        клас["source_reference_class_before_conflict"] = клас.get(
+            "reference_class")
+        клас["reference_class"] = "Y0_Y4_FACTUAL_CONFLICT"
+        клас["canonical_money_gate_blocked_by_the_mismatch"] = True
+        клас["why"] = ("Y0 factual yield differs from the actual yield "
+                       "embedded in the Y4 reference artifact: the Y0 "
+                       "fact prevails, and historical money is blocked "
+                       "pending source reconciliation")
     if факт is None or еталон is None:
         return {
             "state": ВІДХИЛЕННЯ_НЕМАЄ,
             "actual_yield_t_ha": факт,
             "actual_yield_source": джерело_факту,
+            "y0_actual_t_ha": y0_факт,
+            "y4_embedded_actual_t_ha": y4_вкладений_факт,
+            "y0_y4_factual_conflict": конфлікт,
+            "historical_money_blocked_due_to_factual_conflict": конфлікт,
             "actual_yield_survives_an_absent_reference": факт is not None,
             "reference_t_ha": еталон,
             "reference_class": (клас.get("reference_class")
@@ -164,6 +185,10 @@ def знакове_відхилення(рядок, y0_факт_т_га=None, к
         "state": стан,
         "actual_yield_t_ha": факт,
         "actual_yield_source": джерело_факту,
+        "y0_actual_t_ha": y0_факт,
+        "y4_embedded_actual_t_ha": y4_вкладений_факт,
+        "y0_y4_factual_conflict": конфлікт,
+        "historical_money_blocked_due_to_factual_conflict": конфлікт,
         "actual_yield_survives_an_absent_reference": True,
         "reference_class": клас.get("reference_class",
                             ЕТАЛОН_НЕ_ПЕРЕВІРЕНИЙ),
@@ -184,8 +209,14 @@ def знакове_відхилення(рядок, y0_факт_т_га=None, к
         "reference_confidence": рядок.get("support_confidence"),
         "reference_method_version": рядок.get("reference_method_version"),
         "reference_profile_id": рядок.get("reference_profile_id"),
-        "reference_money_eligible": рядок.get("reference_money_eligible"),
-        "shortfall_money_ready": рядок.get("shortfall_money_ready"),
+        "reference_money_eligible": (
+            False if конфлікт else рядок.get("reference_money_eligible")),
+        "shortfall_money_ready": (
+            False if конфлікт else рядок.get("shortfall_money_ready")),
+        "y4_original_reference_money_eligible": рядок.get(
+            "reference_money_eligible"),
+        "y4_original_shortfall_money_ready": рядок.get(
+            "shortfall_money_ready"),
         "local_empirical_evidence_state": рядок.get(
             "local_empirical_evidence_state"),
         "comparability_class": рядок.get("comparability_class"),
