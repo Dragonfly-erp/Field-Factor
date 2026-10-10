@@ -254,7 +254,18 @@ def згорток(опис, *, ціна=True, еталон=True, норма_я�
         ціни_провенанс={"source_file": "synthetic", "exists": ціна,
                         "farm": опис["farm"]},
         farm=опис["farm"], глибокі=tuple(поля),
-        знімок="synthetic-" + опис["farm"])
+        знімок="synthetic-" + опис["farm"],
+        # ПОЗИТИВНО ЗВІРЕНИЙ ПРИЙНЯТИЙ ЗНІМОК.
+        #
+        # Ці перевірки стверджують, що P2 і канонічне історичне число не
+        # рухаються від шарів D1 — а щоб канонічне число взагалі існувало,
+        # прогін мусить мати звірений авторитет еталона. Синтетичне
+        # господарство оголошує його прямо: негативний бік того самого
+        # правила перевіряється окремо (`ВоротаПрийнятогоЗнімка`).
+        прийнятий_знімок="synthetic-" + опис["farm"],
+        приймання_провенанс={"carrier_present": True,
+                             "accepted_snapshot_id":
+                                 "synthetic-" + опис["farm"]})
 
 
 def ціль(опис, поле):
@@ -840,17 +851,88 @@ class ВоротаЦіни(unittest.TestCase):
         self.assertEqual(іст["orientative_diagnostic_uah_per_ha"],
                          str(очікуване))
 
-    def test_08_прогнозна_гривня_йде_тим_самим_авторитетом(self):
+    def test_08_локальна_асоціація_не_дає_майбутньої_гривні(self):
+        """Співвідношення полів — гіпотеза, а не обіцяний прибуток сезону.
+
+        Раніше цей сценарій виходив `VALUED` із гривнею на гектар, хоч за
+        ним стоїть LOW `LOCAL_OBSERVATIONAL_ASSOCIATION`: жодної джерельної
+        моделі відгуку, жодних умов, жодного інтервалу. Ціна тут і далі
+        ЄДИНА (той самий авторитет), але множити на неї пошукову гіпотезу
+        не можна — тому стан прямо названий непридатним до оцінювання.
+        """
         д = згорток(ПОЛІССЯ)
         сезон = Е3.сезон_поля(ціль(ПОЛІССЯ, "PL-01"), д)
         напрям = наш_напрям(сезон, "hybrid")
         сцен = [с for с in напрям["conditional_scenarios"]
                 if с.get("d1_component")]
         self.assertEqual(len(сцен), 1)
-        self.assertEqual(сцен[0]["preplanning_state"], "VALUED")
-        self.assertEqual(сцен[0]["preplanning_price_uah_t"], "7200")
-        self.assertFalse(сцен[0]["is_recovered_historical_shortfall"])
-        self.assertFalse(сцен[0]["is_a_net_budget"])
+        с = сцен[0]
+        self.assertEqual(с["evidence"]["evidence_class"],
+                         "LOCAL_OBSERVATIONAL_ASSOCIATION")
+        self.assertEqual(с["preplanning_state"],
+                         "SCENARIO_NOT_VALUATION_ELIGIBLE")
+        self.assertIsNone(с["preplanning_gross_uah_per_ha"])
+        self.assertFalse(с["is_a_source_qualified_response_model"])
+        self.assertTrue(с["exploratory_local_association_not_a_response_model"])
+        self.assertFalse(с["promised_action_yield"])
+        self.assertFalse(с["is_recovered_historical_shortfall"])
+        self.assertFalse(с["is_a_net_budget"])
+
+    def test_08_підпис_моделі_лишається_джерельному_переносу(self):
+        """`MODELLED_TRANSFERRED` дає лише світовий перенос із провенансом.
+
+        Перевіряється сама ПРАВИЛО підпису, без залежності від того, чи
+        має чинний реєстр виконуваний запис: обидва боки будуються руками.
+        """
+        контекст = {"crop": КУКУРУДЗА, "recorded_hybrid": "A",
+                    "seeding_rate_record": "75000 нас/га",
+                    "water_regime": "rainfed",
+                    "critical_phase_water_deficit": None}
+        знак = {"actual_yield_t_ha": 8.0, "season": "2025"}
+        локальний = {"selected": {
+            "subtype": Н.ГУСТОТА, "ratio_alternative_over_recorded": 1.1,
+            "evidence_class": "LOCAL_OBSERVATIONAL_ASSOCIATION",
+            "strength": "LOW", "transfer_match": None,
+            "selected_by": "test"}}
+        джерельний = {"selected": {
+            "subtype": Н.ГУСТОТА, "ratio_alternative_over_recorded": 1.1,
+            "evidence_class": "GLOBAL_MATCHED_TRANSFER",
+            "strength": "LOW", "selected_by": "test",
+            "transfer_match": {"provenance": {
+                "source": "synthetic trial", "verification": "checked",
+                "uncertainty": {"type": "PUBLISHED_TRIAL_RANGE",
+                                "low": 0.05, "central": 0.1, "high": 0.15}},
+                "alternative_is_a_treatment_class": "higher density"}}}
+
+        л = D1.майбутній(локальний, знак, контекст)
+        self.assertEqual(л["status"],
+                         "LOCAL_ASSOCIATION_EXPLORATORY_SCENARIO")
+        self.assertFalse(л["valuation_eligible"])
+
+        д = D1.майбутній(джерельний, знак, контекст)
+        self.assertEqual(д["status"], "MODELLED_TRANSFERRED")
+        self.assertTrue(д["valuation_eligible"])
+        self.assertTrue(д["is_a_source_qualified_response_model"])
+        # Той самий авторитет ціни оцінює ЛИШЕ джерельний сценарій.
+        о = ГР.оцінити_сценарій(д, ГР.ворота_ціни(
+            ВоротаПрийнятогоЗнімка.ЦІНА, КУКУРУДЗА))
+        self.assertEqual(о["preplanning_state"], "VALUED")
+        self.assertIsNotNone(о["preplanning_gross_uah_per_ha"])
+
+    def test_08_законний_нуль_і_далі_оцінюється_нулем(self):
+        """Нуль — відповідь, а не невідоме: він лишається придатним."""
+        контекст = {"crop": КУКУРУДЗА, "recorded_hybrid": "A",
+                    "seeding_rate_record": "75000 нас/га",
+                    "water_regime": "rainfed",
+                    "critical_phase_water_deficit": None}
+        с = D1.майбутній({"selected": {
+            "subtype": Н.ГУСТОТА, "ratio_alternative_over_recorded": 1.0,
+            "evidence_class": "LOCAL_OBSERVATIONAL_ASSOCIATION",
+            "strength": "LOW", "transfer_match": None,
+            "selected_by": "test"}},
+            {"actual_yield_t_ha": 8.0, "season": "2025"}, контекст)
+        self.assertEqual(с["status"], "COMPUTED_ZERO")
+        self.assertTrue(с["valuation_eligible"])
 
 
 # ── 11 · G × R НЕ СКЛАДАЮТЬСЯ · ПЕРЕТИНИ ─────────────────────────────
@@ -1586,6 +1668,223 @@ class МатрицяПрогалин(unittest.TestCase):
 
 def наш_напрям(сезон, ключ):
     return next(н for н in сезон["directions"] if н["direction_key"] == ключ)
+
+
+# ── 17 · ВОРОТА ПРИЙНЯТОГО ЗНІМКА ─────────────────────────────────────
+#
+# ЧОМУ ЦЕЙ КЛАС ІСНУЄ. Відтворену з доступного джерела діагностику можна
+# було видати за ПРИЙНЯТИЙ авторитет Y4: `клас_еталона` читав відсутність
+# оголошення як «значить, прийнятий», а звичайний шлях API того оголошення
+# не передавав зовсім. Разом із повною ціною це відкрило б канонічну
+# гривню на еталоні, якого ніхто не приймав. Ворота мусять відмовляти
+# ЗАКРИТИМИ, і саме це тут і перевіряється — з обох боків.
+
+class ВоротаПрийнятогоЗнімка(unittest.TestCase):
+
+    ЦІНА = {"price_uah_t": "7200", "crop": КУКУРУДЗА,
+            "source": "synthetic", "as_of_date": "2026-01-01",
+            "delivery_basis": "EXW", "vat_status": "EX_VAT",
+            "farm_ownership": "ESTABLISHED", "price_class": "MARKET_REFERENCE",
+            "snapshot_version": "synthetic/1"}
+
+    def знак(self, клас=None):
+        з = {"shortfall_t_ha": 1.0, "outperformance_t_ha": 0.0,
+             "reference_money_eligible": True, "shortfall_money_ready": True}
+        if клас is not None:
+            з["reference_class"] = клас
+        return з
+
+    # ── клас еталона ─────────────────────────────────────────────────────
+    def test_17_без_оголошення_еталон_не_прийнятий(self):
+        """Невідоме має власне імʼя, а не імʼя прийнятого."""
+        к = Е3.клас_еталона("еталон-ЯКИЙСЬ", None)
+        self.assertEqual(к["reference_class"], "ACCEPTED_Y4_NOT_VERIFIED")
+        self.assertFalse(к["accepted_snapshot_declared"])
+        self.assertTrue(к["canonical_money_gate_blocked_by_the_mismatch"])
+        self.assertTrue(к["fails_closed_without_a_declared_accepted_snapshot"])
+        self.assertFalse(к["replay_silently_promoted_to_authority"])
+
+    def test_17_інший_відпечаток_лишається_попереднім(self):
+        к = Е3.клас_еталона("еталон-71a5895b380a2ede3d6d",
+                            "еталон-ca74ed810e317cf64a0f")
+        self.assertEqual(к["reference_class"],
+                         "PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT")
+        self.assertFalse(к["matches_the_accepted_snapshot"])
+        self.assertTrue(к["canonical_money_gate_blocked_by_the_mismatch"])
+
+    def test_17_позитивна_звірка_дає_прийнятий(self):
+        к = Е3.клас_еталона("еталон-ca74ed810e317cf64a0f",
+                            "еталон-ca74ed810e317cf64a0f")
+        self.assertEqual(к["reference_class"], "ACCEPTED_Y4_SNAPSHOT")
+        self.assertTrue(к["matches_the_accepted_snapshot"])
+        self.assertFalse(к["canonical_money_gate_blocked_by_the_mismatch"])
+
+    # ── грошові ворота ───────────────────────────────────────────────────
+    def test_17_без_звірки_немає_канонічної_гривні(self):
+        """Повна ціна й придатний недобір — і однаково нуль гривень."""
+        ворота = ГР.ворота_ціни(self.ЦІНА, КУКУРУДЗА)
+        self.assertTrue(ворота["eligible"], ворота.get("why"))
+        о = ГР.оцінити_недобір(self.знак(), ворота)
+        self.assertEqual(о["state"], "ACCEPTED_Y4_NOT_VERIFIED")
+        self.assertIsNone(о["gross_shortfall_value_uah_per_ha"])
+        self.assertTrue(о["physical_estimate_preserved"])
+        self.assertTrue(о["only_a_verified_accepted_snapshot_opens_this_gate"])
+
+    def test_17_відтворений_еталон_не_відкриває_канонічної_гривні(self):
+        о = ГР.оцінити_недобір(
+            self.знак("PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT"),
+            ГР.ворота_ціни(self.ЦІНА, КУКУРУДЗА))
+        self.assertEqual(о["state"], ГР.ЕТАЛОН_ПОПЕРЕДНІЙ)
+        self.assertIsNone(о["gross_shortfall_value_uah_per_ha"])
+
+    def test_17_невідомий_клас_теж_закритий(self):
+        """Перелік ДОЗВОЛЕНИХ: новий клас не проходить просто тому, що новий."""
+        о = ГР.оцінити_недобір(
+            self.знак("SOME_FUTURE_REFERENCE_CLASS_NOBODY_HAS_SEEN_YET"),
+            ГР.ворота_ціни(self.ЦІНА, КУКУРУДЗА))
+        self.assertEqual(о["state"], "ACCEPTED_Y4_NOT_VERIFIED")
+        self.assertIsNone(о["gross_shortfall_value_uah_per_ha"])
+
+    def test_17_звірений_знімок_відкриває_гривню(self):
+        """Позитивний бік: авторитет є — канонічне число є."""
+        о = ГР.оцінити_недобір(self.знак("ACCEPTED_Y4_SNAPSHOT"),
+                               ГР.ворота_ціни(self.ЦІНА, КУКУРУДЗА))
+        self.assertEqual(о["state"], ГР.ОЦІНЕНО)
+        self.assertEqual(о["gross_shortfall_value_uah_per_ha"], "7200.00")
+
+    def test_17_схема_леджера_не_падає_на_закритих_воротах(self):
+        """`ledger_identity_holds` існує ключем навіть там, де грошей немає."""
+        for клас in (None, "PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT",
+                     "ACCEPTED_Y4_SNAPSHOT"):
+            with self.subTest(клас=клас):
+                о = ГР.оцінити_недобір(self.знак(клас),
+                                       ГР.ворота_ціни(self.ЦІНА, КУКУРУДЗА))
+                for ключ in ("ledger_identity_holds", "price_uah_t",
+                             "strict_attributed_value_uah_per_ha",
+                             "unattributed_value_uah_per_ha"):
+                    self.assertIn(ключ, о)
+
+    # ── звичайний шлях прогону ───────────────────────────────────────────
+    def test_17_прогін_без_носія_не_оголошує_прийнятого(self):
+        """Господарство без носія приймання не отримує канонічних грошей."""
+        д = згорток(ПОЛІССЯ)
+        д.прийнятий_знімок = None
+        сезон = Е3.сезон_поля(ціль(ПОЛІССЯ, "PL-01"), д)
+        знак = сезон["signed_yield"]
+        self.assertEqual(знак["reference_class"], "ACCEPTED_Y4_NOT_VERIFIED")
+        # Фізика не зникає разом із авторитетом.
+        self.assertIsNotNone(знак["actual_yield_t_ha"])
+        self.assertEqual(сезон["historical_valuation"]["state"],
+                         "ACCEPTED_Y4_NOT_VERIFIED")
+        self.assertIsNone(сезон["historical_valuation"][
+            "gross_shortfall_value_uah_per_ha"])
+
+    def test_17_носій_приймання_читається_з_картотеки_а_не_з_коду(self):
+        """Відпечаток приймання — дані, не константа методу."""
+        import tempfile
+
+        прогін = _прогін_модуль()
+        with tempfile.TemporaryDirectory() as тека:
+            корінь = pathlib.Path(тека)
+            відп, пров = прогін.прийнятий_знімок_із_картотеки(корінь)
+            self.assertIsNone(відп)
+            self.assertFalse(пров["carrier_present"])
+            self.assertTrue(пров["canonical_money_stays_shut"])
+            носій = корінь / "_АІК_звіт" / "validation" / "y4"
+            носій.mkdir(parents=True)
+            (носій / "прийнятий_еталон.json").write_text(
+                json.dumps({"accepted_snapshot_id": "еталон-ca74ed81",
+                            "accepted_at": "2026-10-07"}),
+                encoding="utf-8")
+            відп, пров = прогін.прийнятий_знімок_із_картотеки(корінь)
+            self.assertEqual(відп, "еталон-ca74ed81")
+            self.assertTrue(пров["carrier_present"])
+            self.assertFalse(пров["canonical_money_stays_shut"])
+
+
+def _прогін_модуль():
+    """Модуль прогону екрана 03 · той самий, що вантажить `api.py`."""
+    import importlib.util
+
+    корінь = pathlib.Path(__file__).resolve().parents[1]
+    шлях = корінь / "перевірки" / "напрями_екрана_03.py"
+    spec = importlib.util.spec_from_file_location("ff_s03_run_probe", шлях)
+    модуль = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(модуль)
+    return модуль
+
+
+# ── 18 · ОДИН ЗНАК НА ЕКРАН І НА НАПРЯМ ───────────────────────────────
+
+class ОдинЗнакНаВсіх(unittest.TestCase):
+    """Екран і D1 не мають права бачити різний урожай на тій самій цілі."""
+
+    def знаки(self, д, поле="PL-01"):
+        ц = ціль(ПОЛІССЯ, поле)
+        екранний = Е3.знак_цілі(ц, д)
+        напрямний = D1.оцінити(ц, д)["signed_yield"]
+        return екранний, напрямний
+
+    def test_18_той_самий_факт_і_той_самий_клас(self):
+        д = згорток(ПОЛІССЯ)
+        е, н = self.знаки(д)
+        for ключ in ("actual_yield_t_ha", "reference_t_ha",
+                     "signed_deviation_t_ha", "shortfall_t_ha",
+                     "outperformance_t_ha", "reference_class", "state",
+                     "actual_yield_source"):
+            self.assertEqual(е.get(ключ), н.get(ключ), ключ)
+
+    def test_18_попередній_еталон_видно_обом(self):
+        """Клас еталона не губиться по дорозі в напрям."""
+        д = згорток(ПОЛІССЯ)
+        д.прийнятий_знімок = "еталон-ЧУЖИЙ"
+        е, н = self.знаки(д)
+        self.assertEqual(е["reference_class"],
+                         "PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT")
+        self.assertEqual(н["reference_class"], е["reference_class"])
+
+    def test_18_попередній_еталон_закриває_орієнтовну_гривню_d1(self):
+        """Орієнтовна гривня напряму не обходить закритих воріт еталона."""
+        д = згорток(ПОЛІССЯ)
+        д.прийнятий_знімок = "еталон-ЧУЖИЙ"
+        r = D1.оцінити(ціль(ПОЛІССЯ, "PL-01"), д)
+        іст = r["historical_diagnostic"]
+        # Фізика лишається: число ефекту нікуди не зникає.
+        self.assertIsNotNone(іст["effect_t_ha"])
+        self.assertIsNone(іст["orientative_diagnostic_uah_per_ha"])
+
+    def test_18_факт_y0_доходить_до_напряму_без_еталона(self):
+        """Немає рядка еталона — факт усе одно є, і однаковий в обох."""
+        д = згорток(ПОЛІССЯ)
+        ц = ціль(ПОЛІССЯ, "PL-01")
+        д.еталон_рядки.pop((ц["field"], ц["crop"], ц["season"]), None)
+        е, н = self.знаки(д)
+        self.assertEqual(е["reference_class"], "REFERENCE_NOT_ESTABLISHED")
+        self.assertEqual(н["reference_class"], е["reference_class"])
+        self.assertEqual(н["actual_yield_t_ha"], е["actual_yield_t_ha"])
+        if ц.get("yield_c_ha") is not None:
+            self.assertEqual(н["actual_yield_source"], "Y0_FACTUAL_YIELD")
+        # Відсутній еталон не стає нулем ні для кого.
+        self.assertFalse(е["absent_reference_became_zero"])
+        self.assertIsNone(е["shortfall_t_ha"])
+
+    def test_18_знак_рахується_один_раз_на_ціль(self):
+        """`оцінити_ціль` не перераховує знак у кожному напрямі."""
+        д = згорток(ПОЛІССЯ)
+        ц = ціль(ПОЛІССЯ, "PL-01")
+        лічильник = {"n": 0}
+        справжній = Е3.знак_цілі
+
+        def обгортка(ціль_, дані_):
+            лічильник["n"] += 1
+            return справжній(ціль_, дані_)
+
+        Е3.знак_цілі = обгортка
+        try:
+            Е3.сезон_поля(ц, д)
+        finally:
+            Е3.знак_цілі = справжній
+        self.assertEqual(лічильник["n"], 1, "знак порахований більше разу")
 
 
 def покриття_матриці():

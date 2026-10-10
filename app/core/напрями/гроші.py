@@ -64,6 +64,15 @@ import os
 # Еталон, відтворений із доступного джерела, але з іншим відпечатком, ніж
 # прийнятий. Фізична діагностика лишається; канонічні гроші — ні.
 ЕТАЛОН_ПОПЕРЕДНІЙ = "REFERENCE_IS_A_PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT"
+ЕТАЛОН_НЕ_ПЕРЕВІРЕНИЙ = "ACCEPTED_Y4_NOT_VERIFIED"
+# ЄДИНИЙ КЛАС ЕТАЛОНА, ЩО ВІДКРИВАЄ КАНОНІЧНІ ГРОШІ.
+#
+# Перелік дозволених, а не перелік заборонених. Раніше ворота
+# закривались на ОДИН відомий рядок відтвореного еталона, тому будь-який
+# новий або невідомий клас проходив як придатний: ворота відмовляли
+# ВІДКРИТИМИ. Тепер відкриває лише позитивна звірка з прийнятим
+# знімком, а все інше — зокрема невідоме — лишається закритим.
+ЕТАЛОН_ДЛЯ_КАНОНІЧНИХ_ГРОШЕЙ = "ACCEPTED_Y4_SNAPSHOT"
 
 
 def _число(x):
@@ -456,6 +465,20 @@ def оцінити_недобір(знак, ворота, атрибуція=Non
         "outperformance_valued_as_negative_loss": False,
         "gross_shortfall_value_uah_per_ha": None,
         "state": None,
+        # СХЕМА НЕ ЗАЛЕЖИТЬ ВІД ТОГО, ЯКІ ВОРОТА ЗАКРИЛИСЬ.
+        #
+        # Раніше ключі леджера зʼявлялись ЛИШЕ на оціненому шляху, тому
+        # читач, який питав `ledger_identity_holds`, отримував KeyError
+        # рівно тоді, коли гроші були закриті — тобто в найчастішому
+        # реальному стані. Числа немає → ключ є й дорівнює None: «невідомо»
+        # має імʼя, а не виняток.
+        "strict_attributed_value_uah_per_ha": None,
+        "unattributed_value_uah_per_ha": None,
+        "strict_attributed_t_ha": None,
+        "unattributed_t_ha": None,
+        "price_uah_t": None,
+        "ledger_identity_holds": None,
+        "ledger_identity_is_asserted_only_when_valued": True,
     }
     if (перевищення or 0) > 0 and not (недобір or 0) > 0:
         вихід["state"] = ПЕРЕВИЩЕННЯ
@@ -466,21 +489,40 @@ def оцінити_недобір(знак, ворота, атрибуція=Non
     # ВІДТВОРЕНИЙ ЕТАЛОН НЕ СТАЄ АВТОРИТЕТОМ. Якщо прогін відтворив еталон
     # із доступного джерела й відпечаток не збігся з прийнятим, канонічна
     # історична вартість не рахується: фізичне число лишається, гроші — ні.
-    if знак.get("reference_class") == (
-            "PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT"):
-        вихід["state"] = ЕТАЛОН_ПОПЕРЕДНІЙ
-        вихід["reference_snapshot"] = знак.get("reference_snapshot")
-        вихід["physical_estimate_preserved"] = True
-        вихід["why"] = ("the reference of this run was reproduced from the "
-                        "available source and its fingerprint is not the "
-                        "accepted one: the physical shortfall stays, the "
-                        "canonical historical value does not")
-        return вихід
     if not придатний:
         вихід["state"] = НЕПРИДАТНИЙ_ЕТАЛОН
         вихід["why"] = ("the reference of this field-season is diagnostic only "
                         "or its shortfall is not money-ready: a diagnostic "
                         "reference does not become canonical historical money")
+        return вихід
+    # ПОРЯДОК ВОРІТ НЕ ВИПАДКОВИЙ.
+    #
+    # Обидві перевірки закривають гроші, тому порядок вирішує лише те,
+    # ЯКУ причину побачить читач. Конкретна фізична причина («еталон
+    # цього поле-сезону діагностичний») корисніша за глобальний стан
+    # прогону, тому вона йде першою. Звірка прийнятого знімка стоїть
+    # далі — але однаково ПЕРЕД будь-якою оцінкою, тому канонічні
+    # гроші без позитивної звірки не відкриваються жодним шляхом.
+    клас_еталона = знак.get("reference_class")
+    if клас_еталона != ЕТАЛОН_ДЛЯ_КАНОНІЧНИХ_ГРОШЕЙ:
+        вихід["state"] = (
+            ЕТАЛОН_ПОПЕРЕДНІЙ
+            if клас_еталона == "PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT"
+            else ЕТАЛОН_НЕ_ПЕРЕВІРЕНИЙ)
+        вихід["reference_class"] = клас_еталона
+        вихід["reference_snapshot"] = знак.get("reference_snapshot")
+        вихід["physical_estimate_preserved"] = True
+        вихід["only_a_verified_accepted_snapshot_opens_this_gate"] = True
+        вихід["why"] = (
+            "the reference of this run was reproduced from the available "
+            "source and its fingerprint is not the accepted one: the "
+            "physical shortfall stays, the canonical historical value does "
+            "not"
+            if клас_еталона == "PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT"
+            else "no accepted Y4 snapshot identity was verified for this "
+                 "run: canonical historical money is reachable only through "
+                 "a positively verified accepted snapshot, so the physical "
+                 "shortfall stays and the money gate does not open")
         return вихід
     if not (недобір or 0) > 0:
         вихід["state"] = НЕМА_НЕДОБОРУ
@@ -572,6 +614,23 @@ def оцінити_діагностичний_внесок(внесок, вор�
     # An orientative Y4-based RED amount cannot bypass the very Y4
     # reference-eligibility gate that prevents diagnostic-only comparisons
     # from being sold as actual historical money. Physical t/ha survives.
+    # Той самий перелік ДОЗВОЛЕНИХ, що й у канонічних воріт: орієнтовне
+    # число стоїть на тому самому еталоні, тому не може спиратись на
+    # авторитет, якого канонічне число не має.
+    клас = внесок.get("y4_reference_class")
+    if клас is not None and клас != ЕТАЛОН_ДЛЯ_КАНОНІЧНИХ_ГРОШЕЙ:
+        вихід["valuation_state"] = (
+            ЕТАЛОН_ПОПЕРЕДНІЙ
+            if клас == "PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT"
+            else ЕТАЛОН_НЕ_ПЕРЕВІРЕНИЙ)
+        вихід["reference_class"] = клас
+        вихід["why"] = ("the Y4 reference behind this diagnostic is not a "
+                        "verified accepted snapshot: the physical effect "
+                        "stays, an orientative UAH on an unaccepted "
+                        "reference does not")
+        вихід["physical_estimate_preserved"] = True
+        вихід["canonical_reference_gate_was_respected"] = True
+        return вихід
     if (внесок.get("y4_reference_money_eligible") is not True
             or внесок.get("y4_shortfall_money_ready") is not True):
         вихід["valuation_state"] = НЕПРИДАТНИЙ_ЕТАЛОН
@@ -778,5 +837,5 @@ def специфікація():
         "indicative_gap_uses_the_same_single_price_authority": True,
         "provisional_replay_reference_blocks_canonical_money": True,
         "provisional_replay_reference_blocks_the_physical_estimate": False,
-        "valuation_states_extra": [ЕТАЛОН_ПОПЕРЕДНІЙ],
+        "valuation_states_extra": [ЕТАЛОН_ПОПЕРЕДНІЙ, ЕТАЛОН_НЕ_ПЕРЕВІРЕНИЙ],
     }

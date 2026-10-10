@@ -191,6 +191,34 @@ def перевірити(корінь, farm, прийнятий=None):
              and к.get("field_contour_invented") is False,
              "ґрунтовий контекст не вигадує вимірів, зон і контуру")
         break
+    # КОНТУР: `bool("ні")` правдивий, тому цей знаменник перевіряється
+    # ПРОТИ реєстру, а не проти самого payload.
+    контур_payload = sum(
+        1 for п in поля
+        if (п["evidence_coverage"].get("soil_context") or {}).get(
+            "field_contour_present"))
+    from app.core.напрями import дані as _НД
+    контур_реєстр = sum(
+        1 for ід in дані.поля()
+        if _НД.r_bool((дані.геометрія(ід) or {}).get("має_контур")))
+    print("    контур: payload %d · реєстр %d · без контуру %d"
+          % (контур_payload, контур_реєстр, len(поля) - контур_реєстр))
+    каже(контур_payload == контур_реєстр,
+         "вимірений контур рахується рівно там, де реєстр його має",
+         "payload %d · реєстр %d" % (контур_payload, контур_реєстр))
+    каже(контур_реєстр < len(поля),
+         "частина полів ЧЕСНО без контуру — рядок «ні» не правдивий",
+         "із контуром %d із %d" % (контур_реєстр, len(поля)))
+    перенесені = [п for п in поля
+                  if (п["evidence_coverage"].get("soil_context") or {}).get(
+                      "soil_context_class") == "MODELLED_OR_TRANSFERRED"]
+    каже(not перенесені,
+         "жодне поле не оголошене перенесеним ґрунтом без значень шару",
+         len(перенесені))
+    опора = sum(1 for п in поля
+                if (п["evidence_coverage"].get("soil_context") or {}).get(
+                    "spatial_context_available_for_future_transfer"))
+    print("    просторова опора для майбутнього переносу:", опора)
     вигадані = [п for п in поля
                 if (п["evidence_coverage"].get("soil_context") or {}).get(
                     "soil_context_class") == Е3.ҒРУНТ_ВИМІРЯНО
@@ -212,6 +240,70 @@ def перевірити(корінь, farm, прийнятий=None):
     return дані, поля, зв
 
 
+def перевірити_деградацію(корінь, farm):
+    """Екран без допоміжних носіїв · 133 поля лишаються, числа — названі.
+
+    ЧОМУ ЦЕ ОКРЕМИЙ ПРОГІН. `зібрати` колись падав `FileNotFoundError`
+    ПЕРЕД побудовою будь-якого payload: немає злитого артефакту еталона
+    або профілів компаратора — і господарство не бачило жодного зі своїх
+    полів. Тут це перевіряється на СПРАВЖНЬОМУ джерелі: носії підміняються
+    неіснуючими шляхами, а реєстр, факт Y0 і девʼять напрямів мусять
+    вистояти, назвавши залежні числа `NOT_ESTABLISHED`, а не нулем.
+    """
+    import argparse as _a
+
+    прогін = _прогін()
+    дані, маски, поля, зв = прогін.прогнати(_a.Namespace(
+        private_root=корінь, farm_id=farm, terrain=None, daily_weather=None,
+        reference_artifact="/nonexistent/еталон_03a.json",
+        comparator_profiles="/nonexistent/comparator_profiles.json",
+        accepted_snapshot=None))
+    сезони = [с for п in поля for с in п["seasons"]]
+    дег = зв["carrier_degradation"]
+    print("=== РЕАЛЬНИЙ ПРОДУКТ · БЕЗ ДОПОМІЖНИХ НОСІЇВ")
+    print("    поля %d · поле-сезонів %d · носіїв бракує %d"
+          % (len(поля), len(сезони), len(дег["absent_carriers"])))
+
+    каже(len(поля) == len(дані.поля()),
+         "відсутній носій НЕ прибирає жодного поля з екрана",
+         "поля %d · реєстр %d" % (len(поля), len(дані.поля())))
+    каже(дег["degraded"] and len(дег["absent_carriers"]) == 2,
+         "обидва відсутні носії НАЗВАНІ, а не проглочені",
+         [н["carrier"] for н in дег["absent_carriers"]])
+    каже("water_comparator_qualification" in дег["metrics_not_established"],
+         "водний компаратор названий НЕ ВСТАНОВЛЕНИМ, а не нулем")
+    каже(дег["absence_is_not_a_negative_proof"],
+         "відсутність носія прямо оголошена НЕ доказом благополуччя")
+
+    класи = collections.Counter(
+        с["signed_yield"]["reference_class"] for с in сезони)
+    каже(set(класи) == {"REFERENCE_NOT_ESTABLISHED"},
+         "без артефакту еталон НІДЕ не вигаданий", dict(класи))
+    факти = [с for с in сезони
+             if с["signed_yield"]["actual_yield_t_ha"] is not None]
+    каже(len(факти) == len(сезони),
+         "ФАКТ Y0 ВИСТОЯВ без еталона на кожному поле-сезоні",
+         "фактів %d із %d" % (len(факти), len(сезони)))
+    джерела = collections.Counter(
+        с["signed_yield"]["actual_yield_source"] for с in сезони)
+    каже(set(джерела) == {"Y0_FACTUAL_YIELD"},
+         "факт прийшов саме з Y0, а не зі шва еталона", dict(джерела))
+    каже(all(с["signed_yield"]["shortfall_t_ha"] is None for с in сезони),
+         "недобору без еталона немає — і це НЕ нуль")
+    каже(not any(с["signed_yield"]["absent_reference_became_zero"]
+                 for с in сезони),
+         "відсутній еталон НІДЕ не став нулем")
+    гроші = collections.Counter(
+        с["historical_valuation"]["state"] for с in сезони)
+    каже(not any(с["historical_valuation"][
+             "gross_shortfall_value_uah_per_ha"] for с in сезони),
+         "канонічних грошей без еталона немає ніде", dict(гроші))
+    напрямів = {len(с["directions"]) for с in сезони}
+    каже(напрямів == {len(КЛЮЧІ)},
+         "усі девʼять напрямів лишились на кожному сезоні", напрямів)
+    return зв
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--private-root")
@@ -227,6 +319,7 @@ def main():
         return 0
     try:
         перевірити(корінь, args.farm_id, args.accepted_snapshot)
+        перевірити_деградацію(корінь, args.farm_id)
     except FileNotFoundError as біда:
         print("NOT RUN: %s: %s" % (type(біда).__name__, біда))
         print("Це НЕ PASS: приватного джерела або артефакту еталона немає.")
