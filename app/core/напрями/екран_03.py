@@ -58,6 +58,14 @@ def _число(x):
 
 # ── КЛАС ЕТАЛОНА · прийнятий проти відтвореного ──────────────────────
 ЕТАЛОН_ПРИЙНЯТИЙ = "ACCEPTED_Y4_SNAPSHOT"
+# ЖОДНОГО АВТОРИТЕТУ ЗА ЗАМОВЧУВАННЯМ.
+#
+# Поки прийнятий знімок не названий і не звірений, еталон цього
+# прогону НЕ прийнятий. Раніше відсутність оголошення читалась як
+# «значить, прийнятий», і звичайний шлях API міг видати відтворену
+# діагностику за прийнятий авторитет. Тепер невідоме має власне імʼя,
+# а канонічні грошові ворота відкриває лише позитивна звірка.
+ЕТАЛОН_НЕ_ПЕРЕВІРЕНИЙ = "ACCEPTED_Y4_NOT_VERIFIED"
 ЕТАЛОН_ВІДТВОРЕНИЙ = "PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT"
 ЕТАЛОН_НЕ_ВСТАНОВЛЕНИЙ = "REFERENCE_NOT_ESTABLISHED"
 
@@ -72,13 +80,18 @@ def клас_еталона(знімок_прогону, прийнятий_зн
     попереднім, а канонічні грошові ворота — закритими.
     """
     if not прийнятий_знімок:
-        return {"reference_class": ЕТАЛОН_ПРИЙНЯТИЙ,
+        return {"reference_class": ЕТАЛОН_НЕ_ПЕРЕВІРЕНИЙ,
                 "accepted_snapshot_id": None,
                 "run_snapshot_id": знімок_прогону,
                 "accepted_snapshot_declared": False,
+                "matches_the_accepted_snapshot": None,
                 "replay_silently_promoted_to_authority": False,
-                "why": "no accepted snapshot id was declared to this run, so "
-                       "the run's own reference is reported as it is"}
+                "canonical_money_gate_blocked_by_the_mismatch": True,
+                "fails_closed_without_a_declared_accepted_snapshot": True,
+                "why": "no accepted snapshot identity was declared to this "
+                       "run: the reference of this run is usable as a "
+                       "physical diagnostic and is NOT an accepted "
+                       "authority, so the canonical money gate stays shut"}
     збіг = str(знімок_прогону) == str(прийнятий_знімок)
     return {
         "reference_class": (ЕТАЛОН_ПРИЙНЯТИЙ if збіг
@@ -152,7 +165,8 @@ def знакове_відхилення(рядок, y0_факт_т_га=None, к
         "actual_yield_t_ha": факт,
         "actual_yield_source": джерело_факту,
         "actual_yield_survives_an_absent_reference": True,
-        "reference_class": клас.get("reference_class", ЕТАЛОН_ПРИЙНЯТИЙ),
+        "reference_class": клас.get("reference_class",
+                            ЕТАЛОН_НЕ_ПЕРЕВІРЕНИЙ),
         "reference_snapshot": клас or None,
         "reference_t_ha": еталон,
         "signed_deviation_t_ha": знак,
@@ -202,6 +216,28 @@ def _атрибуція(розклад):
     }
 
 
+def знак_цілі(ціль, дані):
+    """ЄДИНИЙ нормалізований знак урожаю цієї цілі · один авторитет на всіх.
+
+    ЧОМУ ЦЕ ОКРЕМА ФУНКЦІЯ. Екран рахував знак із запасом Y0 і з класом
+    прийнятого еталона, а напрям D1 діставав свій знак окремо — з голого
+    рядка артефакту. Два читачі того самого поле-сезону могли розійтись:
+    екран бачив факт Y0 і попередній еталон, D1 — відсутній факт і
+    невідомий клас, а його орієнтовна гривня не знала, що канонічні
+    ворота закриті. Тепер знак рахується ТУТ, один раз на ціль, і йде
+    донизу входом.
+
+    Нормалізація одна й та сама: факт — з рядка еталона, а якщо його там
+    немає, із Y0 (1 т/га = 10 ц/га); клас еталона — зі звірки відпечатка
+    прогону з прийнятим знімком.
+    """
+    рядок = дані.еталон(ціль) or {}
+    y0 = _число(ціль.get("yield_c_ha"))
+    return знакове_відхилення(
+        рядок, y0_факт_т_га=(None if y0 is None else round(y0 / 10.0, 6)),
+        клас=клас_еталона(дані.знімок, дані.прийнятий_знімок))
+
+
 def сезон_поля(ціль, дані):
     """Один `поле × культура × сезон`: знак, девʼять напрямів, атрибуція.
 
@@ -211,16 +247,13 @@ def сезон_поля(ціль, дані):
     належать. Маскування живе рівно в одному місці — на межі tracked-
     артефакту валідації (`перевірки/напрями_екрана_03.py`).
     """
-    рядок = дані.еталон(ціль) or {}
-    оцінки = ОЦ.оцінити_ціль(ціль, дані)
+    # ЗНАК РАХУЄТЬСЯ ПЕРЕД НАПРЯМАМИ Й ЇДЕ В НИХ ВХОДОМ.
+    #
+    # Порядок не косметичний: доки напрями оцінювались першими, D1 не мав
+    # змоги побачити той самий знак — і діставав свій власний.
+    знак = знак_цілі(ціль, дані)
+    оцінки = ОЦ.оцінити_ціль(ціль, дані, знак=знак)
     напрями = [о.як_словник() for о in оцінки]
-    # ФАКТ Y0 ЯК ЗАПАС. Спостережений урожай цього поле-сезону приходить із
-    # Y0 (ц/га) і переводиться в т/га тим самим перерахунком, що й усюди:
-    # 1 т/га = 10 ц/га. Другого джерела факту тут не зʼявляється.
-    y0 = _число(ціль.get("yield_c_ha"))
-    знак = знакове_відхилення(
-        рядок, y0_факт_т_га=(None if y0 is None else round(y0 / 10.0, 6)),
-        клас=клас_еталона(дані.знімок, дані.прийнятий_знімок))
     атриб = _атрибуція(дані.атрибуція_p2(ціль))
     # ЦІНА ЦЬОГО ГОСПОДАРСТВА Й ЦІЄЇ КУЛЬТУРИ. Підміни іншою культурою не
     # буває: ворота називають, чого саме бракує.
@@ -386,15 +419,30 @@ def _покриття_чисел(напрями):
 def _ґрунтовий_контекст(ознаки, геометрія, зони):
     """Звідки взявся ґрунтовий контекст цього поля — і чого в ньому немає."""
     виміряно = (ознаки or {}).get("soil_source") == "laboratory"
+    # МЕТЕОТОЧКА — ЦЕ НЕ ПЕРЕНЕСЕНИЙ ҒРУНТ.
+    #
+    # Тут стояла підміна: наявність метеоточки оголошувала клас
+    # `MODELLED_OR_TRANSFERRED`, хоч `modelled_soil_values` дорівнює None.
+    # На справжніх даних це дало 110 полів, яким продукт приписував
+    # перенесений ґрунтовий шар, якого не існує. Присутність просторової
+    # опори означає рівно одне: перенос БУДЕ можливий, коли зʼявиться
+    # верифіковане джерело. Поки значень немає, клас — `NOT_ESTABLISHED`,
+    # а готовність опори живе окремим, чесно названим полем.
     центроїд = bool((геометрія or {}).get("метеоточка_id"))
-    клас = (ҒРУНТ_ВИМІРЯНО if виміряно else
-            ҒРУНТ_ПЕРЕНЕСЕНО if центроїд else ҒРУНТ_НЕ_ВСТАНОВЛЕНО)
+    клас = ҒРУНТ_ВИМІРЯНО if виміряно else ҒРУНТ_НЕ_ВСТАНОВЛЕНО
     return {
         "soil_context_class": клас,
         "measured_here": виміряно,
         "laboratory_profile_present": виміряно,
         "measured_zones_present": bool(зони),
-        "field_contour_present": bool((геометрія or {}).get("має_контур")),
+        "spatial_context_available_for_future_transfer": центроїд,
+        "spatial_basis_is_not_a_modelled_soil_layer": True,
+        "weather_point_presence_was_read_as_modelled_soil": False,
+        # «так» / «ні» з реєстру — РЯДКИ, і `bool("ні")` правдивий. Той
+        # самий нормалізатор, що в тожсамості поля: інакше продукт
+        # оголошував би виміряний контур на 88 полях, де його немає.
+        "field_contour_present": НД.r_bool((геометрія or {}).get(
+            "має_контур")),
         "spatial_basis_available": {
             "weather_point": (геометрія or {}).get("метеоточка_id"),
             "distance_to_weather_point_km": (геометрія or {}).get(
@@ -408,6 +456,11 @@ def _ґрунтовий_контекст(ознаки, геометрія, зо�
             "no verified external soil or landscape source is registered in "
             "this build, and the runtime performs no network query: a "
             "modelled value would be invented, so the state is named instead"),
+        "why_not_modelled_or_transferred": (
+            None if виміряно else
+            "this field has a spatial basis (weather point, area) but NO "
+            "transferred numeric soil layer: a spatial basis is the "
+            "precondition for a future transfer, never the transfer itself"),
         "modelled_values_are_presented_as_measured": False,
         "within_field_zones_invented": False,
         "field_contour_invented": False,

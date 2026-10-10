@@ -301,4 +301,22 @@ assert.match(missingPeerHtml,/Фактичної завершеної врожа
 assert.match(missingPeerHtml,/Напрям корекції норми не встановлено/);
 assert.doesNotMatch(missingPeerHtml,/0 т\/га/, 'missing crop result must not be zero');
 
+/* 10 · Кожен новий стан воріт МУСИТЬ мати українське імʼя.
+
+   Це не косметика. Раніше `PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED` не мав
+   рядка — і клієнт показував тонни, МОВЧКИ проглочуючи причину, чому
+   гривні немає. Той самий клас дефекту повторився б із кожним новим
+   станом, тому перелік перевіряється прямо у словнику підписів. */
+for(const стан of ['ACCEPTED_Y4_NOT_VERIFIED',
+                   'LOCAL_ASSOCIATION_EXPLORATORY_SCENARIO',
+                   'REFERENCE_IS_A_PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT',
+                   'PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED']){
+  /* Ключ мусить вести САМЕ до українського рядка: наявності ключа
+     недостатньо, бо латинкою підписаний стан для агронома — та сама
+     проглочена причина. */
+  const підпис=new RegExp(стан+":\\s*'[^']*[А-ЯІЇЄҐа-яіїєґ]");
+  assert(підпис.test(source),
+    'стан воріт без українського підпису: '+стан);
+}
+
 console.log('PASS: Screen 03 renders the two D1 numbers, names every unknown and prescribes nothing');

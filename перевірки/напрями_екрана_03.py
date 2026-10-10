@@ -42,6 +42,11 @@ from app.core.причинність import оцінка as О  # noqa: E402
 СХЕМА = "fieldfactor.screen03-nine-directions-run/v1.0"
 АРТЕФАКТ_ЕТАЛОНА = "еталон_03a.json"
 ПРОФІЛІ_КОМПАРАТОРА = "comparator_profiles.json"
+НОСІЙ_ПРИЙНЯТОГО = "прийнятий_еталон.json"
+# Один шлях на обох читачів: прогін і кеш API. Два визначення означали б,
+# що кеш стежить за одним файлом, а авторитет береться з іншого.
+ШЛЯХ_НОСІЯ_ПРИЙНЯТОГО = ("_АІК_звіт", "validation", "y4",
+                         НОСІЙ_ПРИЙНЯТОГО)
 ІМʼЯ_ЗВЕДЕННЯ = "SCREEN03_DIRECTIONS_SUMMARY.json"
 ІМʼЯ_КОНТРАКТУ = "SCREEN03_API_CONTRACT.json"
 ІМʼЯ_ПРИКЛАДУ = "SCREEN03_API_EXAMPLE.json"
@@ -225,10 +230,71 @@ def рельєф(корінь, farm_id, заданий=None):
     return str(типовий) if типовий.exists() else None
 
 
+def прийнятий_знімок_із_картотеки(корінь):
+    """Відпечаток ПРИЙНЯТОГО знімка еталона — з приватного носія.
+
+    НАВІЩО НОСІЙ, А НЕ КОНСТАНТА. Відпечаток прийнятого знімка не може
+    жити в коді: це дані приймання, а не метод. Поки носія немає, прогін
+    не знає прийнятого авторитету — і саме тому `клас_еталона` називає
+    свій результат `ACCEPTED_Y4_NOT_VERIFIED`, а не «прийнятий».
+
+    ЩО САМЕ ЗВІРЯЄТЬСЯ. Носій оголошує, ЯКИЙ знімок прийнято. Прогін
+    рахує свій відпечаток із самих файлів джерела, тому збіг означає, що
+    файли джерела побайтово ті, на яких стояло приймання. Розбіжність
+    лишає фізичну діагностику й закриває канонічні гроші.
+
+    Повертає `(відпечаток_або_None, провенанс)`. Виняток назовні не летить:
+    відсутній або нечитабельний носій — це НАЗВАНИЙ стан, а не аварія.
+    """
+    шлях = pathlib.Path(корінь).joinpath(*ШЛЯХ_НОСІЯ_ПРИЙНЯТОГО)
+    if not шлях.exists():
+        return None, {
+            "accepted_snapshot_carrier": str(шлях.name),
+            "carrier_present": False,
+            "accepted_snapshot_id": None,
+            "why_absent": "the private accepted-reference carrier is not in "
+                          "this catalogue: the run cannot verify an accepted "
+                          "snapshot identity and does not assume one",
+            "canonical_money_stays_shut": True}
+    try:
+        запис = json.loads(шлях.read_text(encoding="utf-8")) or {}
+    except (OSError, ValueError) as помилка:
+        return None, {
+            "accepted_snapshot_carrier": str(шлях.name),
+            "carrier_present": True,
+            "carrier_readable": False,
+            "accepted_snapshot_id": None,
+            "why_absent": "the accepted-reference carrier exists but cannot "
+                          "be read as JSON: %s" % type(помилка).__name__,
+            "canonical_money_stays_shut": True}
+    відпечаток = запис.get("accepted_snapshot_id") or None
+    return відпечаток, {
+        "accepted_snapshot_carrier": str(шлях.name),
+        "carrier_present": True,
+        "carrier_readable": True,
+        "accepted_snapshot_id": відпечаток,
+        "accepted_at": запис.get("accepted_at"),
+        "accepted_decision": запис.get("accepted_decision"),
+        "declared_source_state_sha256": запис.get("source_state_sha256"),
+        "why_absent": (None if відпечаток else
+                       "the carrier declares no accepted_snapshot_id"),
+        "canonical_money_stays_shut": відпечаток is None}
+
+
 def зібрати(корінь, farm_id, terrain=None, артефакт_шлях=None,
             профілі_шлях=None, добові_шлях=None, прийнятий_знімок=None):
     """Повний згорток фактів для девʼяти напрямів. Нічого не рахує наново."""
     корінь = pathlib.Path(корінь)
+    # АВТОРИТЕТ ЙДЕ ЗВИЧАЙНИМ ШЛЯХОМ, А НЕ ЛИШЕ З CLI.
+    #
+    # Приватний тест передавав `--accepted-snapshot` рукою, а продуктовий
+    # шлях API не передавав нічого — і відтворена діагностика могла
+    # виглядати прийнятою. Тепер, коли аргумент не названий, прогін сам
+    # читає приватний носій приймання: немає носія — немає авторитету.
+    носій_приймання = None
+    if not прийнятий_знімок:
+        прийнятий_знімок, носій_приймання = прийнятий_знімок_із_картотеки(
+            корінь)
     terrain = рельєф(корінь, farm_id, terrain)
     контекст = ДЖ.прочитати(корінь, farm_id, "", terrain, (), _y0())
     p2 = _p2()
@@ -238,31 +304,67 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
         reference_artifact=артефакт_шлях, comparator_profiles=профілі_шлях)
     згорток = p2._згорток(корінь, контекст, args)
 
+    # ── ВІДСУТНІЙ НОСІЙ НЕ ВБИВАЄ ЕКРАНА ─────────────────────────────────
+    #
+    # Тут стояли два `raise FileNotFoundError` ПЕРЕД побудовою будь-якого
+    # payload: немає злитого артефакту еталона або профілів компаратора —
+    # і господарство не бачило жодного зі своїх 133 полів. Це суперечить
+    # правилу «усі поля лишаються в продукті»: поле не зникає через те,
+    # чого немає в допоміжному носії.
+    #
+    # ЧОМУ ЦЕ НЕ ПІДМІНА ПРОВАЛУ ТИШЕЮ. Початкова причина була слушна:
+    # без профілів водний компаратор не кваліфікується НІ на одному полі,
+    # і прогін показав би «води немає» там, де вона є. Тому відсутність
+    # носія не стає нулем і не стає доказом — вона стає НАЗВАНИМ станом
+    # `NOT_ESTABLISHED`, який їде у зведення й у приймання. Залежне число
+    # зникає разом із носієм; факт Y0, геометрія, погода й реєстр — ні.
+    деградація = {"degraded": False, "absent_carriers": [],
+                  "metrics_not_established": [],
+                  "absence_is_not_a_negative_proof": True}
+
+    def _немає(носій, шлях_, метрики, чому):
+        деградація["degraded"] = True
+        деградація["absent_carriers"].append(
+            {"carrier": носій, "path_tail": pathlib.Path(шлях_).name,
+             "why_it_matters": чому})
+        деградація["metrics_not_established"].extend(метрики)
+
     шлях = pathlib.Path(артефакт_шлях or (
         корінь / "_АІК_звіт" / "pipeline" / "out" / АРТЕФАКТ_ЕТАЛОНА))
-    if not шлях.exists():
-        raise FileNotFoundError(
-            "злитого артефакту екрана 03 немає: %s" % шлях)
-    артефакт = json.loads(шлях.read_text(encoding="utf-8"))
-    еталон_рядки = НД.рядки_еталона(артефакт)
-    конверти = ПВх.конверт_з_артефакту(артефакт)
+    if шлях.exists():
+        артефакт = json.loads(шлях.read_text(encoding="utf-8"))
+        еталон_рядки = НД.рядки_еталона(артефакт)
+        конверти = ПВх.конверт_з_артефакту(артефакт)
+    else:
+        артефакт, еталон_рядки, конверти = None, {}, {}
+        _немає("screen_03_merged_reference_artifact", шлях,
+               ["signed_deviation_t_ha", "shortfall_t_ha",
+                "canonical_historical_shortfall", "P1_cause_assessment",
+                "P2_strict_attribution"],
+               "without the merged reference artifact there is no attainable "
+               "reference row, so every field-season reports "
+               "REFERENCE_NOT_ESTABLISHED and no canonical money: the "
+               "factual Y0 yield, the field registry, weather and geometry "
+               "stay on screen")
     сезони_артефакту = {к: в for к, в in еталон_рядки.items()}
 
     шлях_профілів = pathlib.Path(профілі_шлях or (
         корінь / "_АІК_звіт" / "validation" / "y4" / str(контекст.знімок)
         / ПРОФІЛІ_КОМПАРАТОРА))
-    if not шлях_профілів.exists():
-        # Без профілів водний компаратор не кваліфікується НІ на одному полі,
-        # і прогін тихо показав би «води немає» там, де вона є. Знімок у
-        # шляху не випадковий: профілі належать САМЕ цьому знімку даних.
-        raise FileNotFoundError(
-            "профілів компаратора для знімка %s немає: %s · прогін без них "
-            "дав би занижену воду, тому він не починається"
-            % (контекст.знімок, шлях_профілів))
     параметри_комп = {}
-    for культура, запис in json.loads(
-            шлях_профілів.read_text(encoding="utf-8")).items():
-        параметри_комп[культура] = p2.параметри_компаратора(запис)
+    if шлях_профілів.exists():
+        for культура, запис in json.loads(
+                шлях_профілів.read_text(encoding="utf-8")).items():
+            параметри_комп[культура] = p2.параметри_компаратора(запис)
+    else:
+        # Знімок у шляху не випадковий: профілі належать САМЕ цьому знімку.
+        _немає("y4_comparator_profiles", шлях_профілів,
+               ["water_comparator_qualification",
+                "P2_water_pressure_booking"],
+               "without the comparator profiles of this very data snapshot "
+               "the water comparator qualifies on no field: that is NOT "
+               "evidence that water was fine, so the water metric is named "
+               "NOT_ESTABLISHED instead of zero")
 
     когорта = ПВх.глибокий_профіль(контекст)
     глибокі = set(когорта["fields"])
@@ -307,6 +409,8 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
         # домислюється методом: якщо відпечаток не збігся, еталон лишається
         # явно попереднім, а канонічні грошові ворота — закритими.
         прийнятий_знімок=прийнятий_знімок,
+        приймання_провенанс=носій_приймання,
+        деградація_носіїв=деградація,
         вапнування_параметри=None)
     return дані, мапа, когорта, записи_p1, розклади_p2
 
@@ -338,6 +442,16 @@ def прогнати(args):
         "run_schema": СХЕМА,
         "git_sha": git_sha(),
         "data_snapshot_id": дані.знімок,
+        "carrier_degradation": дані.деградація_носіїв,
+        "accepted_reference_authority": {
+            "accepted_snapshot_id": дані.прийнятий_знімок,
+            "run_snapshot_id": дані.знімок,
+            "verified": bool(дані.прийнятий_знімок)
+            and str(дані.прийнятий_знімок) == str(дані.знімок),
+            "carrier": дані.приймання_провенанс or {
+                "accepted_snapshot_id": дані.прийнятий_знімок,
+                "declared_by": "run argument"},
+            "canonical_money_opens_only_on_a_verified_match": True},
         "p1_targets": len(записи_p1),
         "p2_targets": len(розклади_p2),
         "privacy": ПРИВАТНІСТЬ_ЗВЕДЕННЯ,

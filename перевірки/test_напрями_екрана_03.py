@@ -1559,7 +1559,19 @@ class ЗастосовністьВапнування(unittest.TestCase):
 # ── ПРОГІН · ЖОДНОГО ТИХОГО ЗНИЖЕННЯ ЯКОСТІ ───────────────────────────────
 
 class ПрогінБезТихогоЗниження(unittest.TestCase):
-    """Прогін мусить падати там, де інакше показав би занижену воду."""
+    """Прогін не має права ТИХО занизити воду — ні нулем, ні зникненням.
+
+    ЩО ЗМІНИЛОСЬ І ЧОМУ ЦЕЙ КЛАС ЛИШИВСЯ. Раніше відсутність профілів
+    компаратора валила весь прогін `FileNotFoundError` — і це справді
+    не давало показати «води немає» там, де вона є. Але та сама аварія
+    забирала з екрана ВСІ 133 поля господарства, хоч поле не винне в
+    тому, чого немає в допоміжному носії.
+
+    Тому вимога тут не ослаблена, а переставлена з аварії на НАЗВАНИЙ
+    стан: залежна метрика мусить вийти `NOT_ESTABLISHED`, відсутність
+    носія — бути прямо оголошеною не доказом благополуччя, а поля й
+    факт Y0 — вистояти. Тихий нуль і досі заборонений.
+    """
 
     def прогін(self):
         import importlib.util
@@ -1585,13 +1597,57 @@ class ПрогінБезТихогоЗниження(unittest.TestCase):
         корінь, farm = str(КОРІНЬ / "nowhere"), "FARM"
         self.assertEqual(м.рельєф(корінь, farm), api._рельєф(корінь, farm))
 
-    def test_відсутні_профілі_компаратора_валять_прогін(self):
+    def test_відсутні_профілі_компаратора_названі_а_не_проглочені(self):
+        """Носія немає → метрика НЕ ВСТАНОВЛЕНА й названа. Не нуль."""
         м = self.прогін()
         джерело = inspect.getsource(м.зібрати)
-        # Тихого `if шлях_профілів.exists()` тут бути не може.
-        self.assertIn("raise FileNotFoundError", джерело)
-        self.assertIn("профілів компаратора", джерело)
-        self.assertNotIn("if шлях_профілів.exists():", джерело)
+        # Беззвучної гілки тут бути не може: якщо носія немає, прогін
+        # ЗОБОВʼЯЗАНИЙ записати це у деградацію.
+        self.assertIn("_немає(\"y4_comparator_profiles\"", джерело)
+        self.assertIn("water_comparator_qualification", джерело)
+        self.assertIn("NOT_ESTABLISHED instead of zero", джерело)
+        self.assertIn("absence_is_not_a_negative_proof", джерело)
+
+    def test_деградація_не_вміє_бути_порожньою_обіцянкою(self):
+        """Запис деградації мусить нести і носія, і залежні метрики."""
+        м = self.прогін()
+        джерело = inspect.getsource(м.зібрати)
+        for ключ in ("absent_carriers", "metrics_not_established",
+                     "why_it_matters"):
+            self.assertIn(ключ, джерело)
+        # Артефакт еталона так само не зникає мовчки.
+        self.assertIn("screen_03_merged_reference_artifact", джерело)
+        self.assertIn("REFERENCE_NOT_ESTABLISHED", джерело)
+
+    def test_метеоточка_не_оголошує_перенесеного_ґрунту(self):
+        """Просторова опора — передумова переносу, а не сам перенос."""
+        к = Е3._ґрунтовий_контекст(
+            {"soil_source": None}, {"метеоточка_id": "WX-1",
+                                    "має_контур": "ні"}, [])
+        self.assertEqual(к["soil_context_class"], "NOT_ESTABLISHED")
+        self.assertTrue(к["spatial_context_available_for_future_transfer"])
+        self.assertTrue(к["spatial_basis_is_not_a_modelled_soil_layer"])
+        self.assertFalse(к["weather_point_presence_was_read_as_modelled_soil"])
+        self.assertIsNone(к["modelled_soil_values"])
+        self.assertIsNotNone(к["why_not_modelled_or_transferred"])
+
+    def test_контур_ні_це_відсутній_контур(self):
+        """`bool("ні")` правдивий — і саме тому тут стоїть r_bool."""
+        немає = Е3._ґрунтовий_контекст(
+            {}, {"метеоточка_id": "WX-1", "має_контур": "ні"}, [])
+        є = Е3._ґрунтовий_контекст(
+            {}, {"метеоточка_id": "WX-1", "має_контур": "так"}, [])
+        self.assertFalse(немає["field_contour_present"])
+        self.assertTrue(є["field_contour_present"])
+        self.assertFalse(немає["field_contour_invented"])
+
+    def test_лабораторія_лишається_виміряною_тут(self):
+        """Правдивий клас не загублений разом із неправдивим."""
+        к = Е3._ґрунтовий_контекст(
+            {"soil_source": "laboratory"}, {"метеоточка_id": "WX-1"}, [])
+        self.assertEqual(к["soil_context_class"], "MEASURED_HERE")
+        self.assertTrue(к["measured_here"])
+        self.assertIsNone(к["modelled_soil_why_absent"])
 
 
 if __name__ == "__main__":

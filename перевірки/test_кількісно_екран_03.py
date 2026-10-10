@@ -314,11 +314,15 @@ class ВоротаЦіни(unittest.TestCase):
 
 class ІсторичнаОцінка(unittest.TestCase):
 
+    # Канонічні гроші вимагають ПОЗИТИВНО звіреного прийнятого знімка,
+    # тому фікстура, яка їх очікує, оголошує цей авторитет сама.
     ЗНАК_МІНУС = {"shortfall_t_ha": 0.8, "outperformance_t_ha": 0.0,
                   "reference_money_eligible": True,
+                  "reference_class": "ACCEPTED_Y4_SNAPSHOT",
                   "shortfall_money_ready": True}
     ЗНАК_ПЛЮС = {"shortfall_t_ha": 0.0, "outperformance_t_ha": 1.2,
                  "reference_money_eligible": True,
+                 "reference_class": "ACCEPTED_Y4_SNAPSHOT",
                  "shortfall_money_ready": True}
     ЗНАК_ДІАГНОСТИКА = {"shortfall_t_ha": 0.8, "outperformance_t_ha": 0.0,
                         "reference_money_eligible": False,
@@ -403,6 +407,7 @@ class ПрогнознаОцінка(unittest.TestCase):
         """Прогнозна вартість стоїть на ΔY сценарію, а не на недоборі."""
         знак = {"shortfall_t_ha": 2.0, "outperformance_t_ha": 0.0,
                 "reference_money_eligible": True,
+                "reference_class": "ACCEPTED_Y4_SNAPSHOT",
                 "shortfall_money_ready": True}
         ворота = ГР.ворота_ціни(ПОВНА_ЦІНА, "Соняшник")
         історія = ГР.оцінити_недобір(знак, ворота)
@@ -499,6 +504,7 @@ class ВласністьЦіни(unittest.TestCase):
 class КопійкиЙГоризонт(unittest.TestCase):
 
     ЗНАК = {"shortfall_t_ha": 1.55, "outperformance_t_ha": 0.0,
+            "reference_class": "ACCEPTED_Y4_SNAPSHOT",
             "reference_money_eligible": True, "shortfall_money_ready": True}
 
     def ворота(self):
