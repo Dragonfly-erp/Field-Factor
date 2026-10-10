@@ -279,6 +279,7 @@ def контекст_поля(ц, дані):
     стояння = журнал.get("фактична_густота") or журнал.get("рослин_га")
     return {
         "crop": ц["crop"],
+        "season": ц["season"],
         "crop_group": Н.група_культури(ц["crop"]),
         "weather_point_id": (погода_сезону.get("метеоточка_id")
                          or (дані.реєстр.get(ц["field"]) or {}).get("метеоточка_id")),
@@ -555,6 +556,60 @@ def _середовище_норми(контекст):
     }
 
 
+def _позиція_норми_і_ризик(контекст, unit_class, rate):
+    """Descriptive position, NOT an optimum and NOT a field penalty.
+
+    Above peer rates PLUS documented phase water deficit is a diagnostic
+    hypothesis worth checking. Rainfall totals alone do not identify
+    water stress; high rate alone does not establish overpopulation.
+    """
+    all_rates = []
+    season = контекст.get("season")
+    for p in контекст.get("peers", ()):
+        if season is not None and p.get("season") != season:
+            continue
+        u, v, _ = _число_норми(p.get("rate_raw"))
+        if u == unit_class and v is not None:
+            all_rates.append(v)
+    all_rates.sort()
+    if rate is None or unit_class is None or not all_rates:
+        return {
+            "position": "NOT_ESTABLISHED",
+            "observed_comparable_rate_records": len(all_rates),
+            "possible_overdensity_signal": "UNKNOWN",
+            "does_not_justify_a_yield_effect": True,
+        }
+    middle = st.median(all_rates)
+    position = ("ABOVE_RECORDED_RANGE" if rate > all_rates[-1] else
+                "BELOW_RECORDED_RANGE" if rate < all_rates[0] else
+                "ABOVE_FARM_MEDIAN" if rate > middle else
+                "AT_OR_BELOW_FARM_MEDIAN")
+    water = контекст.get("critical_phase_water_deficit")
+    possible_over = (rate > middle and water == Н.ДЕФІЦИТ_ЄСТЬ)
+    return {
+        "position": position,
+        "recorded_rate": rate,
+        "peer_median": middle,
+        "peer_range": [all_rates[0], all_rates[-1]],
+        "unit": unit_class,
+        "peer_records": len(all_rates),
+        "critical_phase_water_deficit": water,
+        "possible_overdensity_signal": (
+            "EXPLORATORY_CROWDING_RISK_UNDER_OBSERVED_WATER_STRESS"
+            if possible_over else
+            "NOT_ESTABLISHED_BY_AVAILABLE_RATE_AND_WATER_RECORDS"),
+        "solar_radiation_mj_m2": (контекст.get(
+            "seasonal_climate") or {}).get("solar_radiation_mj_m2"),
+        "heat_sum_above_10": (контекст.get(
+            "seasonal_climate") or {}).get("heat_sum_above_10"),
+        "seasonal_precipitation_mm": (контекст.get(
+            "seasonal_climate") or {}).get("precipitation_mm"),
+        "does_not_justify_a_yield_effect": True,
+        "does_not_prescribe_a_target_seeding_rate": True,
+        "not_an_agronomic_optimum": True,
+    }
+
+
 def _підтримка_контексту(контекст, низькі, високі):
     """Check empirical common support of water, heat, sunlight and soil.
 
@@ -645,6 +700,8 @@ def локальна_норма(ц, контекст):
         "recorded_rate": parsed,
         "normalized_rate_unit": одиниця,
         "normalized_recorded_rate": цільова,
+        "rate_position_and_stress_risk": _позиція_норми_і_ризик(
+            контекст, одиниця, цільова),
         "reference_is_local_comparable_practice_not_optimal_rate": True,
         "confounding_not_removed_by_same_season_alone": True,
         "source_weather_and_soil_used_in_matching": True,
