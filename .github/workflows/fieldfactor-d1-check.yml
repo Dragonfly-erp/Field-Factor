@@ -5,6 +5,7 @@ on:
     paths:
       - "app/core/напрями/**"
       - "перевірки/d1_*.py"
+      - "перевірки/test_напрями_екрана_03.py"
       - "tests/check_screen03_d1_two_numbers.js"
       - ".github/workflows/fieldfactor-d1-check.yml"
   workflow_dispatch:
@@ -44,3 +45,9 @@ jobs:
         run: |
           python -X utf8 "перевірки/test_кількісно_екран_03.py"
           python -X utf8 "перевірки/test_атрибуція_p2.py"
+      # Ці ворота приватності tracked-артефактів раніше в CI не
+      # виконувались: тест кликав жорстко закодований Windows-інтерпретатор
+      # і падав FileNotFoundError усюди, крім однієї машини. Після
+      # переведення на поточний інтерпретатор їх можна і треба ганяти тут.
+      - name: Nine-direction contract and tracked-artifact privacy gate
+        run: python -X utf8 "перевірки/test_напрями_екрана_03.py"
