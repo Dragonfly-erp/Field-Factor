@@ -67,6 +67,10 @@ from app.core.напрями import (БЕЗ_ВХОДУ, БЕЗ_МОДЕЛІ, К�
 ПЛЕЧЕЙ_НЕ_ВИЙШЛО = "NO_COMPARABLE_LOCAL_CONTRAST_ARMS"
 НАУКИ_НЕ_ВИЙШЛО = "NO_APPLICABLE_VERIFIED_WORLD_EVIDENCE"
 СТОЯННЯ_НЕ_ЗАПИСАНЕ = "ESTABLISHED_PLANT_POPULATION_NOT_RECORDED"
+# Контраст підібрався, а базової лінії врожаю немає. Це брак БАЗИ, а не
+# брак науки, і причина мусить казати саме це: addendum вимагає не
+# виготовляти ні історичної втрати, ні прогнозу на вигаданому врожаї.
+БЕЗ_БАЗИ_СЦЕНАРІЮ = "NO_INDEPENDENTLY_JUSTIFIED_YIELD_BASELINE_FOR_THE_SCENARIO"
 
 # Мінімум записів власної практики, щоб медіана щось означала. Це правило
 # достатності ДАНИХ, а не агрономічний коефіцієнт, і воно оголошене.
@@ -793,10 +797,24 @@ def історичний(вибір, знак):
 ДІЯ = {Н.ГЕНОТИП: "action.select_hybrid", Н.ГУСТОТА: "action.select_hybrid"}
 
 
-def майбутній(вибір, знак, контекст):
+def майбутній(вибір, знак, контекст, складові=()):
     """Сценарій наступного сезону. Історичний недобір сюда не переписується."""
     обраний = вибір.get("selected")
     if обраний is None:
+        # ПРИЧИНА МУСИТЬ НАЗИВАТИ ТЕ, ЧОГО СПРАВДІ БРАКУЄ. «Світової науки
+        # не знайшлось» — неправда, коли насправді в журналі немає ні
+        # гібрида, ні норми: тоді бракує ВХОДУ, а не дослідження. Тому
+        # причини складових їдуть у сценарій як є, а головною стає
+        # найконкретніша з них.
+        причини = [с.get("numeric_value_or_typed_missing_reason")
+                   for с in складові
+                   if isinstance(с.get(
+                       "numeric_value_or_typed_missing_reason"), str)]
+        вхідні = [п for п in причини if п in (
+            ГІБРИД_НЕ_ЗАПИСАНИЙ, НОРМА_НЕ_ЗАПИСАНА, ОДИНИЦЯ_НЕ_РОЗІБРАНА,
+            СТОЯННЯ_ЗАМІСТЬ_НОРМИ)]
+        головна = (вхідні[0] if вхідні else
+                   причини[0] if причини else НАУКИ_НЕ_ВИЙШЛО)
         return КВ.сценарій(
             "action.select_hybrid",
             базова_лінія={"recorded_hybrid": контекст["recorded_hybrid"],
@@ -806,9 +824,14 @@ def майбутній(вибір, знак, контекст):
             альтернатива=None, дельта=None, статус=КВ.ЗАБЛОКОВАНО,
             застосовність="no applicable verified contrast for this crop, "
                           "this genotype record and this seeding record",
-            доказ={"why_not": НАУКИ_НЕ_ВИЙШЛО},
+            доказ={"why_not": головна,
+                   "component_reasons": причини,
+                   "missing_input_rather_than_missing_research": bool(вхідні)},
             horizon=ГОРИЗОНТ,
-            valuation_eligible=False, blocked_reason=НАУКИ_НЕ_ВИЙШЛО,
+            valuation_eligible=False,
+            baseline_yield_available=знак.get("actual_yield_t_ha") is not None,
+            fabricated_yield_baseline_used=False,
+            blocked_reason=головна,
             is_d1_scenario=True, d1_component=None,
             is_historical_yield_recovery=False,
             evidence_absence_is_not_a_zero_effect=True)
@@ -888,7 +911,11 @@ def майбутній(вибір, знак, контекст):
         # не дає приросту» — повноцінна відповідь, і 0,00 грн/га говорить
         # саме це; заблокованим лишається тільки невідоме.
         valuation_eligible=дельта is not None,
-        blocked_reason=None if дельта is not None else НАУКИ_НЕ_ВИЙШЛО)
+        baseline_yield_available=факт is not None,
+        fabricated_yield_baseline_used=False,
+        blocked_reason=(None if дельта is not None else
+                        БЕЗ_БАЗИ_СЦЕНАРІЮ if факт is None
+                        else НАУКИ_НЕ_ВИЙШЛО))
 
 
 # ── ВХІД НАПРЯМУ ──────────────────────────────────────────────────────
@@ -921,7 +948,7 @@ def оцінити(ц, дані):
 
     вибір = вибрати_напрям([ген, норма])
     icт = історичний(вибір, знак)
-    сцен = майбутній(вибір, знак, контекст)
+    сцен = майбутній(вибір, знак, контекст, (ген, норма))
 
     ворота = дані.ворота_ціни(ц["crop"])
     icт = ГР.оцінити_діагностичний_внесок(icт, ворота)
@@ -1000,5 +1027,8 @@ def специфікація():
         "component_reasons": sorted({
             ГІБРИД_НЕ_ЗАПИСАНИЙ, ОЗНАК_ГІБРИДА_НЕМА, НОРМА_НЕ_ЗАПИСАНА,
             ОДИНИЦЯ_НОРМИ_НЕВІДОМА, ОДИНИЦЯ_НЕ_РОЗІБРАНА, ПЛЕЧЕЙ_НЕ_ВИЙШЛО,
-            НАУКИ_НЕ_ВИЙШЛО, СТОЯННЯ_НЕ_ЗАПИСАНЕ}),
+            НАУКИ_НЕ_ВИЙШЛО, СТОЯННЯ_НЕ_ЗАПИСАНЕ, СТОЯННЯ_ЗАМІСТЬ_НОРМИ,
+            БЕЗ_БАЗИ_СЦЕНАРІЮ}),
+        "fabricated_yield_baseline_used": False,
+        "forward_scenario_requires_a_justified_baseline": True,
     }
