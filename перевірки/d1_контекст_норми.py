@@ -239,5 +239,73 @@ class BidirectionalRateResponse(unittest.TestCase):
         self.assertEqual(SCI.перевірити(), [])
 
 
+class ModelledSoilIsContextNotCausality(unittest.TestCase):
+    """External 0–5cm SoilGrids has its own low-confidence provenance."""
+
+    def source(self):
+        return {
+            "phh2o": {"value": 5.8, "unit": "pH (H2O)",
+                      "producer_uncertainty_ratio": 0.42},
+            "sand": {"value": 65.0, "unit": "% sand",
+                     "producer_uncertainty_ratio": 0.18},
+            "clay": {"value": 0.0, "unit": "% clay",
+                     "producer_uncertainty_ratio": 0.11},
+            "_provenance": {
+                "source_product": "SoilGrids250m v2.0 (ISRIC)",
+                "depth_interval": "0-5cm",
+                "spatial_resolution_m": 250,
+                "spatial_support": "ONE_RASTER_CELL_AT_FIELD_CENTROID",
+                "units_documentation": "https://docs.isric.org/globaldata/soilgrids/SoilGrids_faqs_01.html",
+                # This field-identity mapping belongs ONLY inside the
+                # private file; no other field's identity enters D1.
+                "centroid_provenance_per_field": {
+                    "SENSITIVE_OTHER_FIELD_CODE": {"lat": 50.0, "lon": 28.0}},
+            },
+        }
+
+    def test_modelled_layer_survives_as_separate_low_evidence(self):
+        v = D1._зовнішній_ґрунт_для_d1(self.source())
+        self.assertEqual(v["evidence_class"], "MODELLED_OR_TRANSFERRED")
+        self.assertEqual(v["confidence"], "LOW_CONTEXT_ONLY")
+        self.assertEqual(v["properties"]["phh2o"]["value"], 5.8)
+        self.assertEqual(v["properties"]["clay"]["value"], 0.0)
+        self.assertFalse(v["can_create_a_numeric_genotype_or_seeding_response"])
+        self.assertFalse(v["can_upgrade_y4_p2_money_or_causal_evidence"])
+        self.assertFalse(v["is_a_measured_field_soil_profile"])
+        self.assertFalse(v["is_fitted_for_field_agronomic_decisions"])
+        self.assertEqual(v["sampling_depth"], "0-5cm")
+
+    def test_private_all_field_coordinates_never_leak_through_d1(self):
+        v = D1._зовнішній_ґрунт_для_d1(self.source())
+        from json import dumps
+        payload = dumps(v)
+        self.assertNotIn("SENSITIVE_OTHER_FIELD_CODE", payload)
+        self.assertNotIn("centroid_provenance_per_field", payload)
+        self.assertNotIn("50.0", payload)
+        self.assertNotIn("28.0", payload)
+
+    def test_without_source_or_values_it_is_unknown_not_measured(self):
+        for data in (None, {}, {"phh2o": {"value": 5.8}},
+                     {"_provenance": self.source()["_provenance"],
+                      "phh2o": {"value": None}}):
+            with self.subTest(data=str(data)[:50]):
+                v = D1._зовнішній_ґрунт_для_d1(data)
+                self.assertEqual(v["evidence_class"], "NOT_ESTABLISHED")
+                self.assertEqual(v["properties"], {})
+                self.assertIsNone(v["source_product"])
+                self.assertFalse(v["can_create_a_numeric_genotype_or_seeding_response"])
+
+    def test_emergence_and_soil_comparison_still_rejects_modelled_as_lab(self):
+        c = fixture(missing_context=True)
+        c["external_modelled_soil"] = D1._зовнішній_ґрунт_для_d1(
+            self.source())
+        r = rate(c)
+        self.assertIsNone(r["matched_soil_texture"])
+        self.assertTrue(any(
+            x["state"] == "PARTIAL_CONTEXT_MEASUREMENTS"
+            for x in r["agroclimatic_soil_support"]["checks"]))
+        self.assertEqual(r["evidence_class"], D1.ЛОКАЛЬНА_АСОЦІАЦІЯ)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
