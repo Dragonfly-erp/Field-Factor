@@ -855,6 +855,9 @@ window.Фактор03 = (() => {
     const deviationClass=!referenceReady?'unknown':Number(deviation)>0?'positive':Number(deviation)<0?'negative':'neutral';
     const deviationTitle=!referenceReady?'Порівняння не встановлено':Number(deviation)>0?'Вище поточного досяжного референсу':Number(deviation)<0?'Нижче поточного досяжного референсу':'На рівні поточного досяжного референсу';
     const history=season.historical_attribution||{};
+    const p2ProvisionalNotice=history.state==='P2_SOURCE_PROVISIONAL_NOT_CANONICAL'
+      ?'<div class="е03-scope-notice">Джерельний фізичний розклад P2 збережено лише як діагностику. Сувору історичну атрибуцію не підтверджено: Y4, факт урожаю або початковий недобір ще не звірені. Ці тонни не є підтвердженою бронню причин чи грошима.</div>'
+      :'';
     const metrics=[
       mini('Фактична врожайність',apiNumber(y.actual_yield_t_ha),'дані сезону'),
       mini('Досяжний референс',apiNumber(y.reference_t_ha),apiText(y.reference_status)||'статус не вказано'),
@@ -868,7 +871,7 @@ window.Фактор03 = (() => {
       isApiNumber(history.strict_attributed_t_ha)?`<span>${apiLabel('strict_attributed_t_ha')}: <b>${apiNumber(history.strict_attributed_t_ha)}</b></span>`:'',
       isApiNumber(history.strict_unattributed_t_ha)?`<span>${apiLabel('strict_unattributed_t_ha')}: <b>${apiNumber(history.strict_unattributed_t_ha)}</b></span>`:'',
     ].filter(Boolean).join('');
-    return `<section class="е03-result"><div class="е03-result-head"><div><h3>Результат сезону</h3><p>${esc(season.crop||'Культура не вказана')} · ${esc(season.season)} · ${esc(apiText(y.reference_basis)||'Основа референсу не вказана')}</p></div><span class="е03-status ${deviationClass}">${esc(deviationTitle)}</span></div>${seasonPickerMarkup(payload,season)}${seasonAlignmentMarkup()}<div class="е03-result-grid">${metrics}</div><div class="е03-result-meta"><span>Статус референсу: <b>${esc(apiText(y.reference_status)||'не вказано')}</b></span><span>Впевненість: <b>${esc(apiText(y.reference_confidence)||'не вказано')}</b></span></div>${historical?`<div class="е03-physical-ledger"><b>Історична фізична атрибуція</b>${historical}<small>Це фізичний розподіл недоотримання, а не майбутня вигода чи гроші.</small></div>`:''}${valuationMarkup(season)}${coverageMarkup(payload,season)}</section>`;
+    return `<section class="е03-result"><div class="е03-result-head"><div><h3>Результат сезону</h3><p>${esc(season.crop||'Культура не вказана')} · ${esc(season.season)} · ${esc(apiText(y.reference_basis)||'Основа референсу не вказана')}</p></div><span class="е03-status ${deviationClass}">${esc(deviationTitle)}</span></div>${seasonPickerMarkup(payload,season)}${seasonAlignmentMarkup()}<div class="е03-result-grid">${metrics}</div><div class="е03-result-meta"><span>Статус референсу: <b>${esc(apiText(y.reference_status)||'не вказано')}</b></span><span>Впевненість: <b>${esc(apiText(y.reference_confidence)||'не вказано')}</b></span></div>${historical?`<div class="е03-physical-ledger"><b>Історична фізична атрибуція</b>${historical}<small>Це фізичний розподіл недоотримання, а не майбутня вигода чи гроші.</small></div>`:''}${p2ProvisionalNotice}${valuationMarkup(season)}${coverageMarkup(payload,season)}</section>`;
   }
   function evidenceMarkup(title, values, tone) {
     if(!Array.isArray(values)||!values.length)return '';
