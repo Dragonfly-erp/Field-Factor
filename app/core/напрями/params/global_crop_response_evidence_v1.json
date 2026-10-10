@@ -1,12 +1,11 @@
 {
   "schema": "fieldfactor.global-crop-response-evidence/v1.0",
-  "model_version": "global-crop-response-evidence/1.0.0",
+  "model_version": "global-crop-response-evidence/1.0.1",
   "last_verified": "2026-10-10",
   "what_this_is": "One versioned offline registry of WORLD research facts about genotype and seeding-density yield response. Farm data never enters this file. No country, region, farm or field decides a match: matching uses agronomic context only.",
   "runtime_network_access": false,
   "farm_data_present": false,
   "country_is_provenance_not_a_matching_rule": true,
-
   "crop_groups": {
     "_why": "A recorded crop NAME is mapped to a scientific crop group so that world evidence can be gated by crop. An unmapped name matches nothing and is reported as a named reason: a crop is never served by another crop's research.",
     "map": {
@@ -29,20 +28,24 @@
       "буряк цукровий": "sugar_beet"
     },
     "groups_without_executable_evidence_in_this_version": [
-      "winter_rye", "sunflower", "field_pea", "buckwheat", "barley",
-      "sugar_beet", "winter_oilseed_rape"
+      "winter_rye",
+      "sunflower",
+      "field_pea",
+      "buckwheat",
+      "barley",
+      "sugar_beet",
+      "winter_oilseed_rape"
     ],
     "absence_of_evidence_is_not_a_zero_effect": true
   },
-
   "records": [
     {
       "evidence_id": "ev.maize.density.fp_to_hd.global_meta.2024",
-      "model_version": "global-crop-response-evidence/1.0.0",
+      "model_version": "global-crop-response-evidence/1.0.1",
       "subtype": "SEEDING_DENSITY",
       "crop_group": "maize",
       "crop_scientific_name": "Zea mays L.",
-      "role": "ELIGIBLE_EXECUTABLE_CONTRAST",
+      "role": "CONTEXT_ONLY",
       "source": {
         "authors": "Shao H., Wu X., Duan J., Zhu F., Chi H., Liu J., Shi W., Xu Y., Wei Z., Mi G.",
         "year": 2024,
@@ -61,72 +64,91 @@
         "comparator_treatment": "a HIGHER plant density in the same study (HD). Densities BELOW the control were excluded from the dataset."
       },
       "effect": {
-        "kind": "RATIO_TREATMENT_OVER_CONTROL",
-        "ratio_treatment_over_control": 1.112,
+        "kind": "POOLED_DENSITY_RESPONSE_NOT_FIELD_EXECUTABLE",
+        "ratio_treatment_over_control": null,
         "percent": 11.2,
         "percent_of": "CONTROL_POPULATION_GRAIN_YIELD",
         "orientation": "TREATMENT_OVER_CONTROL",
         "quantity": "population grain yield",
         "denominator": "grain yield of the farmers'-practice (control) density in the same study",
         "is_a_percent_of_a_yield_gap": false,
-        "is_a_per_year_trend": false
+        "is_a_per_year_trend": false,
+        "source_reported_ratio_treatment_over_control": 1.112,
+        "source_reported_density_increase_percent": 57.8
       },
       "uncertainty": {
-        "type": "SOURCE_REPORTS_CI_IN_FOREST_PLOT_FIGURES_ONLY",
+        "type": "POOLED_META_CONTRAST_NOT_FIELD_RESPONSE",
         "low": null,
-        "central": 1.112,
+        "central": null,
         "high": null,
-        "note": "The paper states that mean effect sizes and 95% CIs are presented in forest plots. No numeric interval is given in the running text, so no interval is transcribed and none is invented. This is source heterogeneity, not a per-field outcome probability."
+        "note": "Publisher Highlights: 57.8% mean density increase and 11.2% mean grain yield increase. A farm seed-rate 75→77 or 78→83 thousand is not that treatment; soil, water, N, growing conditions and actual established plant population are not matched."
       },
       "gates": {
-        "crop_group": ["maize"],
-        "water_regime": ["RAINFED_NO_IRRIGATION_RECORD", "WATER_REGIME_NOT_RECORDED"],
-        "water_regime_excluded": ["FERTIGATED", "IRRIGATED"],
+        "crop_group": [
+          "maize"
+        ],
+        "water_regime": [
+          "RAINFED_NO_IRRIGATION_RECORD",
+          "WATER_REGIME_NOT_RECORDED"
+        ],
+        "water_regime_excluded": [
+          "FERTIGATED",
+          "IRRIGATED"
+        ],
         "recorded_practice_must_map_to": "CONTROL",
-        "requires_context_keys": ["crop_group", "water_regime", "local_practice_rank"],
-        "requires_recorded": ["seeding_rate_value", "seeding_rate_unit_class"],
+        "requires_context_keys": [
+          "crop_group",
+          "water_regime",
+          "local_practice_rank"
+        ],
+        "requires_recorded": [
+          "seeding_rate_value",
+          "seeding_rate_unit_class"
+        ],
         "excludes": [
           "a recorded density established to lie ABOVE comparable local practice: the dataset excluded densities below its control, so it carries no evidence for lowering a density",
           "fertigated or irrigated environments: the source reports fertigation separately (+16.9%) and that subgroup is not this global mean"
         ]
       },
       "mapping": {
-        "how_the_control_is_verified": "The source control is 'local farmers' practice'. The product verifies that the recorded rate is AT OR BELOW the central value of comparable local practice, computed from the farm's OWN records for the same crop and season in the same recorded unit. No external or regional practice benchmark is used.",
-        "alternative_is_a_treatment_class_not_a_rate": "The alternative is 'a higher density within the source's HD treatment class'. The source publishes no mean density step in its text, so NO target rate, seed count or plant stand is named.",
-        "density_step_magnitude_published_in_text": false,
-        "linear_scaling_to_an_arbitrary_density_change_permitted": false
+        "how_the_control_is_verified": "NOT VERIFIED: farm median seeding rate is not the study's observed control plant population and does not validate equivalence.",
+        "alternative_is_a_treatment_class_not_a_rate": "Higher PLANT POPULATION; +57.8% was the average across studies, not a defined target seed rate for this field.",
+        "density_step_magnitude_published_in_text": true,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "source_mean_density_increase_percent": 57.8,
+        "field_treatment_magnitude_confirmed": false,
+        "sown_seeds_equal_established_stand": false
       },
       "transfer": {
-        "state": "LIMITED_TRANSFER",
-        "note": "Global pooled mean across 253 studies; the control is defined relative to each study's own local practice, which is what makes the transfer to a farm's own recorded practice defensible at all.",
+        "state": "CONTEXT_ONLY_PENDING_MATCHED_EXPERIMENTAL_CONTRAST",
+        "note": "Numeric field transfer requires validated comparable field weather and agronomic regime, source control/treatment established plant populations or sowing rate treatments with units, and a comparable declared alternative. A pooled gain alone never supports a field-level lost-revenue claim.",
         "limitations": [
           "the pooled mean mixes water-management and N regimes; subgroup means differ (compact architecture +12.2%, split-N up to +13.9%, fertigation +16.9%)",
           "harvest index fell 5.2% and per-plant dry mass fell at higher density: the gain is a POPULATION gain, not a per-plant gain",
           "no numeric confidence interval is recoverable from the text",
-          "the dataset excluded densities lower than each control, so the evidence is one-directional"
+          "the dataset excluded densities lower than each control, so the evidence is one-directional",
+          "The earlier source note saying 57.8% could not be confirmed was wrong: ScienceDirect publisher Highlights state it explicitly."
         ],
         "sampling_bias": "Author affiliations and much of the pooled literature are concentrated in intensive maize systems; the source does not publish a country list in its abstract or methods."
       },
       "overlap_claim_id": "effect.d1.seeding_density_population_yield",
       "verified": {
         "date": "2026-10-10",
-        "method": "Full text of the publisher PDF (Wageningen institutional repository copy) read directly: abstract, §2.2 Treatments, §3.1 Results.",
+        "method": "Publisher ScienceDirect Highlights confirmed treatment magnitude and mean yield gain; study-level agroclimatic treatment matching to a target farm NOT confirmed.",
         "confirmed": [
           "253 peer-reviewed studies and 2363 observations",
           "global population grain yield +11.2% from FP to HD",
           "control = density most similar to local farmers' practice; treatment = higher density; lower densities excluded",
           "effect orientation is ln(treated / control), i.e. percent OF THE CONTROL",
-          "the grain-yield analysis rests on 2264 observations"
+          "the grain-yield analysis rests on 2264 observations",
+          "ScienceDirect Highlights: globally mean +57.8% planting-density change and +11.2% grain yield, DOI 10.1016/j.fcr.2024.109430."
         ],
-        "could_not_be_confirmed": [
-          "the '57.8% mean planting-density increase' attributed to this source in the D1 evidence-seeds handoff: the string 57.8 does not occur anywhere in the full text. No mean density step is therefore encoded, and no density-magnitude band gates this record."
-        ]
+        "could_not_be_confirmed": []
       }
     },
-
     {
       "evidence_id": "ev.maize.density.rainfed_population.global_review.2018",
-      "model_version": "global-crop-response-evidence/1.0.0",
+      "model_version": "global-crop-response-evidence/1.0.1",
       "subtype": "SEEDING_DENSITY",
       "crop_group": "maize",
       "crop_scientific_name": "Zea mays L.",
@@ -160,17 +182,28 @@
       },
       "uncertainty": {
         "type": "NOT_APPLICABLE_NO_NUMERIC_EFFECT_ACTIVATED",
-        "low": null, "central": null, "high": null,
+        "low": null,
+        "central": null,
+        "high": null,
         "note": "The review publishes fitted optima by rainfall class, not a paired treatment/control response ratio that can be applied to one farm's recorded practice."
       },
       "gates": {
-        "crop_group": ["maize"],
-        "water_regime": ["RAINFED_NO_IRRIGATION_RECORD"],
-        "water_regime_excluded": ["IRRIGATED", "FERTIGATED"],
+        "crop_group": [
+          "maize"
+        ],
+        "water_regime": [
+          "RAINFED_NO_IRRIGATION_RECORD"
+        ],
+        "water_regime_excluded": [
+          "IRRIGATED",
+          "FERTIGATED"
+        ],
         "recorded_practice_must_map_to": null,
         "requires_context_keys": [],
         "requires_recorded": [],
-        "excludes": ["any use as a numeric farm response"]
+        "excludes": [
+          "any use as a numeric farm response"
+        ]
       },
       "mapping": {
         "how_the_control_is_verified": null,
@@ -203,10 +236,9 @@
         ]
       }
     },
-
     {
       "evidence_id": "ev.maize.genotype.breeding_era_slope.cimmyt_esa.2024",
-      "model_version": "global-crop-response-evidence/1.0.0",
+      "model_version": "global-crop-response-evidence/1.0.1",
       "subtype": "GENOTYPE",
       "crop_group": "maize",
       "crop_scientific_name": "Zea mays L.",
@@ -246,16 +278,26 @@
       },
       "uncertainty": {
         "type": "SOURCE_REPORTS_SIGNIFICANCE_ONLY",
-        "low": null, "central": null, "high": null,
+        "low": null,
+        "central": null,
+        "high": null,
         "note": "All four slopes are reported as highly significant (p < 0.01). No standard error is transcribed and none is invented."
       },
       "gates": {
-        "crop_group": ["maize"],
-        "water_regime": ["RAINFED_NO_IRRIGATION_RECORD", "WATER_REGIME_NOT_RECORDED"],
+        "crop_group": [
+          "maize"
+        ],
+        "water_regime": [
+          "RAINFED_NO_IRRIGATION_RECORD",
+          "WATER_REGIME_NOT_RECORDED"
+        ],
         "water_regime_excluded": [],
         "recorded_practice_must_map_to": null,
         "requires_context_keys": [],
-        "requires_recorded": ["genotype_release_year", "alternative_genotype_release_year"],
+        "requires_recorded": [
+          "genotype_release_year",
+          "alternative_genotype_release_year"
+        ],
         "excludes": [
           "any use as the effect of replacing one NAMED commercial hybrid with another: a breeding-era slope is not a single-cultivar substitution",
           "transfer of an absolute kg/ha slope onto a farm whose yield level and environment differ from the trial series"
@@ -293,10 +335,9 @@
         ]
       }
     },
-
     {
       "evidence_id": "ev.soybean.density.aosr_north_america.2020",
-      "model_version": "global-crop-response-evidence/1.0.0",
+      "model_version": "global-crop-response-evidence/1.0.1",
       "subtype": "SEEDING_DENSITY",
       "crop_group": "soybean",
       "crop_scientific_name": "Glycine max (L.) Merr.",
@@ -330,17 +371,29 @@
       },
       "uncertainty": {
         "type": "NOT_APPLICABLE_NO_NUMERIC_EFFECT_ACTIVATED",
-        "low": null, "central": null, "high": null,
+        "low": null,
+        "central": null,
+        "high": null,
         "note": "No response ratio, curve coefficient or optimal rate was recoverable from the sources read on the verification date, so nothing numeric is encoded."
       },
       "gates": {
-        "crop_group": ["soybean"],
-        "water_regime": ["RAINFED_NO_IRRIGATION_RECORD", "WATER_REGIME_NOT_RECORDED"],
-        "water_regime_excluded": ["IRRIGATED", "FERTIGATED"],
+        "crop_group": [
+          "soybean"
+        ],
+        "water_regime": [
+          "RAINFED_NO_IRRIGATION_RECORD",
+          "WATER_REGIME_NOT_RECORDED"
+        ],
+        "water_regime_excluded": [
+          "IRRIGATED",
+          "FERTIGATED"
+        ],
         "recorded_practice_must_map_to": null,
         "requires_context_keys": [],
         "requires_recorded": [],
-        "excludes": ["any use as a numeric farm response until the response shape and its units are verified against the article itself"]
+        "excludes": [
+          "any use as a numeric farm response until the response shape and its units are verified against the article itself"
+        ]
       },
       "mapping": {
         "how_the_control_is_verified": null,
@@ -372,10 +425,9 @@
         ]
       }
     },
-
     {
       "evidence_id": "ev.winter_wheat.density.yield_environment_tillering.2020",
-      "model_version": "global-crop-response-evidence/1.0.0",
+      "model_version": "global-crop-response-evidence/1.0.1",
       "subtype": "SEEDING_DENSITY",
       "crop_group": "winter_wheat",
       "crop_scientific_name": "Triticum aestivum L.",
@@ -388,7 +440,10 @@
         "doi": "10.3389/fpls.2020.00054",
         "url": "https://doi.org/10.3389/fpls.2020.00054",
         "publication_type": "REVIEW_PLUS_FIELD_STUDIES",
-        "studies": null, "sites": null, "countries": null, "observations": null,
+        "studies": null,
+        "sites": null,
+        "countries": null,
+        "observations": null,
         "design": "Literature synthesis plus own field studies; response conditioned on yield environment and on genotype tillering potential.",
         "comparator_control": null,
         "comparator_treatment": null
@@ -396,7 +451,9 @@
       "effect": {
         "kind": "NO_VERIFIED_PAIRED_CONTRAST",
         "ratio_treatment_over_control": null,
-        "percent": null, "percent_of": null, "orientation": null,
+        "percent": null,
+        "percent_of": null,
+        "orientation": null,
         "quantity": "winter wheat yield response to ESTABLISHED plant density",
         "denominator": null,
         "is_a_percent_of_a_yield_gap": false,
@@ -404,17 +461,32 @@
       },
       "uncertainty": {
         "type": "NOT_APPLICABLE_NO_NUMERIC_EFFECT_ACTIVATED",
-        "low": null, "central": null, "high": null,
+        "low": null,
+        "central": null,
+        "high": null,
         "note": "No paired contrast was transcribed, so no interval exists to report."
       },
       "gates": {
-        "crop_group": ["winter_wheat"],
-        "water_regime": ["RAINFED_NO_IRRIGATION_RECORD", "WATER_REGIME_NOT_RECORDED"],
-        "water_regime_excluded": ["IRRIGATED", "FERTIGATED"],
+        "crop_group": [
+          "winter_wheat"
+        ],
+        "water_regime": [
+          "RAINFED_NO_IRRIGATION_RECORD",
+          "WATER_REGIME_NOT_RECORDED"
+        ],
+        "water_regime_excluded": [
+          "IRRIGATED",
+          "FERTIGATED"
+        ],
         "recorded_practice_must_map_to": null,
         "requires_context_keys": [],
-        "requires_recorded": ["established_plant_population_per_ha", "genotype_tillering_potential"],
-        "excludes": ["substituting a recorded seed quantity for the FINAL ESTABLISHED plant density this evidence is defined on"]
+        "requires_recorded": [
+          "established_plant_population_per_ha",
+          "genotype_tillering_potential"
+        ],
+        "excludes": [
+          "substituting a recorded seed quantity for the FINAL ESTABLISHED plant density this evidence is defined on"
+        ]
       },
       "mapping": {
         "how_the_control_is_verified": null,
@@ -426,19 +498,25 @@
       "transfer": {
         "state": "NOT_TRANSFERABLE",
         "note": "Kept as the explicit guard against transferring a stand optimum onto a recorded seed count.",
-        "limitations": ["needs established stands, not seed bag weight", "no universal seed-rate coefficient across climates or cultivars"],
+        "limitations": [
+          "needs established stands, not seed bag weight",
+          "no universal seed-rate coefficient across climates or cultivars"
+        ],
         "sampling_bias": null
       },
       "overlap_claim_id": "effect.d1.seeding_density_population_yield",
       "verified": {
         "date": "2026-10-10",
         "method": "Owner handoff seed description retained as a context record; no numeric effect activated and therefore no numeric verification was required.",
-        "confirmed": ["the source exists and is a review plus field studies conditioned on yield environment and tillering potential"],
-        "could_not_be_confirmed": ["any paired density contrast, its units or its denominator"]
+        "confirmed": [
+          "the source exists and is a review plus field studies conditioned on yield environment and tillering potential"
+        ],
+        "could_not_be_confirmed": [
+          "any paired density contrast, its units or its denominator"
+        ]
       }
     }
   ],
-
   "next_verification_targets": [
     "Gaspar et al. 2020 (10.1002/agj2.20203): recover the agronomically optimal seeding rates with their units, the comparator and the response shape, so soybean can carry an executable contrast.",
     "Shao et al. 2024 (10.1016/j.fcr.2024.109430): digitise the forest-plot 95% CI for grain yield so the maize density record can carry a real source interval instead of a central value alone.",
