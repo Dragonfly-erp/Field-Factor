@@ -318,8 +318,12 @@ def перевірити_тожсамість(корінь, дані, поля):
     приклади = [сімʼя for сімʼя in родини.values()
                 if any(re.search(r"\.\d+$", к) for к in сімʼя)
                 and any(re.search(r"\(\d+\)$", к) for к in сімʼя)]
-    каже(bool(приклади),
-         "у реальних джерелах знайдено окремі десяткове й дужкове поля")
+    # The AgroInvest source has an explicitly locked three-field case;
+    # another legitimate farm need not have ANY similar-code fields.
+    if дані.farm == "АгроІнвест":
+        каже(bool(приклади),
+             "у реальних даних АгроІнвесту існують окремі поля "
+             "з десятковим і дужковим суфіксом")
     у_payload = {п["canonical_field_id"] for п in поля}
     каже(all((сімʼя & реєстр_коди) <= у_payload
              and (сімʼя - реєстр_коди).isdisjoint(у_payload)
