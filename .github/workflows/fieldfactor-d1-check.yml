@@ -19,6 +19,9 @@ on:
       - "docs/product/implementation/FIELDFACTOR_COORDINATOR_OPERATING_HANDOFF_D1_2026-10-10.md"
       - "tests/check_screen03_p2_authority.js"
       - "tests/check_screen03_d1_two_numbers.js"
+      - "tests/check_screen03_d1_rate_child.js"
+      - "app/web/звіт-03.js"
+      - "app/web/звіт-03.css"
       - ".github/workflows/fieldfactor-d1-check.yml"
   workflow_dispatch:
 
@@ -79,6 +82,13 @@ jobs:
           node "tests/check_screen03_p2_authority.js"
       - name: Screen 03 behavioral money presentation
         run: node "tests/check_screen03_d1_two_numbers.js"
+      # Дитина «Норма висіву» живе в АКТИВНОМУ поданні екрана, і її
+      # числа — власні числа норми, а не число напряму. Сторожа виконує
+      # справжні помічники розмітки й падає, якщо мінус обрізано до нуля,
+      # якщо генотипове число стало нормовим, якщо названу відсутність
+      # підмінено нулем або якщо чіпи недосяжні.
+      - name: Screen 03 seeding-rate child · both poles, both origins, every sign kept
+        run: node "tests/check_screen03_d1_rate_child.js"
       - name: Preserve numeric and P2 regression
         run: |
           python -X utf8 "перевірки/test_кількісно_екран_03.py"

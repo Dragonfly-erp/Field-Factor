@@ -1029,6 +1029,42 @@ window.Фактор03 = (() => {
     GLOBAL_MATCHED_TRANSFER:'перевірене світове дослідження з підібраними умовами',
   };
   const d1Reason=code=>d1Reasons[String(code||'')]||'';
+  /* ── ПРИЧИНИ ПОРОЖНІХ КЛІТИН 2×2 · УКРАЇНСЬКОЮ ────────────────────
+     Ці рядки приходять із `гібрид_d1.py` як англійські речення або як
+     один машинний статус. Статус `NO_EFFECT_DETECTED_WITHIN_SOURCE_
+     RESOLUTION` технічний фільтр `apiText` відкидає цілком, і без цього
+     словника найважливіша чесна відповідь — «джерело різниці не
+     виявило, і це МЕЖА, а не нуль» — доходила б до читача як «причина
+     не названа». Ключі тут збігаються з джерелом дослівно: розійдуться —
+     сторожа `tests/check_screen03_d1_rate_child.js` це покаже. */
+  const d1CellReasons={
+    NO_EFFECT_DETECTED_WITHIN_SOURCE_RESOLUTION:'Джерело різниці не виявило. Це МЕЖА ЧУТЛИВОСТІ джерела, а не доведений нуль: ефект, менший за цю межу, лишається невідомим.',
+    'the source could not detect a difference, so there is no signed forward reading from this origin':'Джерело різниці не виявило, тому знакової майбутньої відповіді з цього походження немає. Це межа чутливості, не нуль.',
+    'no comparable local contrast for this field-season':'На цьому господарстві немає порівнянного контрасту для цього поле-сезону.',
+    'no admissible library record for this field-season':'Придатного запису світової бібліотеки для цього поле-сезону немає.',
+    'no measured yield for this field-season':'Для цього поле-сезону немає виміряної врожайності, від якої рахувати.',
+    'this evidence origin produced no ratio of its own':'Це походження доказу не дало власного відношення.',
+    'the seeding-rate component produced no ratio of its own on this field-season':'Складова норми висіву не дала власного відношення на цьому поле-сезоні.',
+    'a local observational association is a signed diagnostic number, not a verified action response: no forward UAH is computed from it':'Локальна спостережна асоціація — знакове діагностичне число, а не перевірений відгук дії: майбутню гривню з неї не рахуємо.',
+  };
+  /* Порядок навмисний: свій словник → словник станів D1 → загальний
+     `apiText`. Коли жоден не впорався, а значення Є, воно показується
+     як заява джерела, а не підмінюється на «причина не названа». */
+  /* Назви складових D1. Без них `apiText` відкидає «GENOTYPE» як
+     машинний ідентифікатор, і рядок про чуже число читався «стоїть на
+     складовій „невідомо“» — тобто саме те, що він має назвати, лишалось
+     безіменним. Ключі беруться з `наука.py`. */
+  const d1Components={
+    GENOTYPE:'добір гібриду / сорту',
+    SEEDING_DENSITY:'норма висіву',
+  };
+  const d1Component=value=>d1Components[String(value||'').trim()]
+    ||apiText(value)||'';
+  const d1CellReason=value=>{
+    const raw=typeof value==='string'?value.trim():'';
+    return d1CellReasons[raw]||d1Reason(raw)||apiText(value)
+      ||(raw?`Стан джерела: ${raw}`:'');
+  };
   function valuationMarkup(season) {
     const value=season?.historical_valuation||{}; if(!Object.keys(value).length)return '';
     const amount=value.gross_shortfall_value_uah_per_ha;
@@ -1107,6 +1143,74 @@ window.Фактор03 = (() => {
   function d1Tonnes(value) {
     if(!isApiNumber(value))return null;
     return `${Number(value).toLocaleString('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2})} т/га`;
+  }
+  /* ── ДИТИНА «НОРМА ВИСІВУ» В АКТИВНОМУ ЕКРАНІ ──────────────────────────
+     ЩО ЦЕ ВИПРАВЛЯЄ. Активний Screen03 показував ОДИН заголовок напряму:
+     `effect.diagnostic_contribution_to_yield_gap_t_ha` під назвою
+     «Орієнтовний історичний недобір». Через це двадцять СПРИЯТЛИВИХ
+     минулих результатів лишались невидимими — у конверті Y4 вони
+     законно дорівнюють нулю, — а генотипове число могло читатись як
+     відповідь про НОРМУ. Кнопок дитин у активному шляху не було зовсім:
+     вони жили лише в legacy-поданні.
+     Тут дитина «Норма висіву» вмикається в активному шляху й показує
+     ВЛАСНІ числа норми: два полюси × два походження доказу, кожне зі
+     своїм знаком, провенансом і причиною відсутності. Геометрія
+     девʼяти пелюсток не змінюється. */
+  const d1RateChildren=['Підбір гібриду / сорту','Норма висіву','Взаємодія генотипу й густоти'];
+  function d1SignedTonnes(value) {
+    if(!isApiNumber(value))return null;
+    const n=Number(value);
+    const знак=n>0?'+':'';
+    return `${знак}${n.toLocaleString('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2})} т/га`;
+  }
+  function d1SignedMoney(value) {
+    if(value===null||value===undefined||value==='')return null;
+    const n=Number(value);
+    if(!isFinite(n))return null;
+    const знак=n>0?'+':'';
+    return `${знак}${n.toLocaleString('uk-UA',{minimumFractionDigits:0,maximumFractionDigits:0})} грн/га`;
+  }
+  function d1OriginCell(cell,origin) {
+    const підпис=origin==='INTERNAL_FARM_EVIDENCE'?'Дані господарства':'Світова бібліотека';
+    const т=d1SignedTonnes(cell?.signed_t_ha);
+    const грн=d1SignedMoney(cell?.signed_uah_per_ha);
+    const знак=isApiNumber(cell?.signed_t_ha)?(Number(cell.signed_t_ha)>0?'positive':(Number(cell.signed_t_ha)<0?'negative':'neutral')):'unknown';
+    /* СПАД НІКОЛИ НЕ ПОДАЄТЬСЯ ЗИСКОМ: мінус несе власний клас і
+       власний підпис, і валовий плюс для нього не друкується. */
+    const спад=isApiNumber(cell?.possible_negative_signed_downside_t_ha)&&Number(cell.possible_negative_signed_downside_t_ha)<0
+      ? `<small class="е03-rate-downside">Можливий спад: ${esc(d1SignedTonnes(cell.possible_negative_signed_downside_t_ha))} — це ризик, не зиск.</small>`:'';
+    const гроші_нема=cell?.money_withheld_because
+      ? `<small>${esc(d1CellReason(cell.money_withheld_because))}</small>`:'';
+    const якість=[apiText(cell?.evidence_class),apiText(cell?.evidence_strength)].filter(Boolean).join(' · ');
+    const джерело=cell?.source&&cell.source.doi?`<small>DOI ${esc(cell.source.doi)}</small>`:'';
+    const тіло=т
+      ? `<strong class="${знак}">${esc(т)}</strong>${грн?`<b>${esc(грн)}</b>`:''}${спад}${гроші_нема}`
+      : `<em>Не встановлено</em><small>${esc(d1CellReason(cell?.why_absent)||'причина не названа')}</small>`;
+    return `<div class="е03-rate-cell ${знак}"><span>${esc(підпис)}</span>${тіло}${якість?`<small>${esc(якість)}</small>`:''}${джерело}</div>`;
+  }
+  function d1RatePoleMarkup(matrix,pole,key) {
+    const cells=matrix?.[key]||{};
+    const назва=(matrix?.pole_labels_uk||{})[pole]||key;
+    return `<div class="е03-rate-pole"><h5>${esc(назва)}</h5>${d1OriginCell(cells['INTERNAL_FARM_EVIDENCE'],'INTERNAL_FARM_EVIDENCE')}${d1OriginCell(cells['EXTERNAL_LIBRARY_EVIDENCE'],'EXTERNAL_LIBRARY_EVIDENCE')}</div>`;
+  }
+  function d1RateChildMarkup(direction) {
+    if(direction?.direction_key!=='hybrid')return '';
+    const chosen=d1RateChildren.includes(state.decisionChild)?state.decisionChild:null;
+    const chips=`<div class="е03-rate-children">${d1RateChildren.map(child=>`<button type="button" data-f03-child="${esc(child)}" aria-pressed="${chosen===child}">${esc(child)}</button>`).join('')}</div>`;
+    if(chosen!=='Норма висіву')return `${chips}${chosen?`<p class="е03-rate-hint">Для «${esc(chosen)}» окремий розрахунок ще не відкритий: показано загальну оцінку напряму.</p>`:''}`;
+    const matrix=direction?.component_assessments?.rate_bipolar_2x2;
+    if(!matrix)return `${chips}<p class="е03-rate-hint">Для норми висіву на цьому поле-сезоні розрахунку немає.</p>`;
+    const свій=matrix.signed_practice_contrast_of_the_rate||{};
+    const напряму=matrix.direction_level_practice_contrast||{};
+    const практика=isApiNumber(свій.signed_t_ha)
+      ? `<p class="е03-rate-practice">Внесок записаної норми проти названої альтернативи: <strong>${esc(d1SignedTonnes(свій.signed_t_ha))}</strong>${свій.signed_uah_per_ha?` · <b>${esc(d1SignedMoney(свій.signed_uah_per_ha))}</b>`:''}. Плюс означає, що записана норма виявилась КРАЩОЮ за альтернативу.</p>`
+      : `<p class="е03-rate-practice">Внесок записаної норми не встановлено: ${esc(d1CellReason(свій.why_absent)||'причина не названа')}.</p>`;
+    /* ЧУЖЕ ЧИСЛО ПОКАЗУЄТЬСЯ ЛИШЕ ЯК ЧУЖЕ. Контраст напряму стоїть на
+       складовій, яка веде напрям — на справжніх даних це генотип, — тому
+       тут він підписаний саме так і НЕ є відповіддю про норму. */
+    const чуже=isApiNumber(напряму.signed_t_ha)
+      ? `<p class="е03-rate-foreign">Окремо: контраст напряму <strong>${esc(d1SignedTonnes(напряму.signed_t_ha))}</strong> стоїть на складовій «${esc(d1Component(напряму.rests_on_component)||'не названій')}» і <b>не є</b> результатом норми висіву.</p>`:'';
+    return `${chips}<section class="е03-rate-2x2"><h4>Норма висіву · минуле та майбутнє, за походженням доказу</h4>${практика}<div class="е03-rate-grid">${d1RatePoleMarkup(matrix,'PAST_HISTORICAL','past')}${d1RatePoleMarkup(matrix,'FUTURE_CONDITIONAL','future')}</div><p class="е03-rate-note">Чотири клітини не складаються: минуле й майбутнє відповідають на різні питання, а два походження — це два прочитання того самого. ${matrix.origins_disagree?'<b>Походження не згодні між собою — обидва показані як є, без усереднення.</b>':''}</p></section>${чуже}`;
   }
   function d1PeerPatternMarkup(direction) {
     const p=direction?.component_assessments?.rate?.peer_yield_comparison;
@@ -1230,7 +1334,7 @@ window.Фактор03 = (() => {
     const clientRisk=ukrainianApiText(direction.production_risk);
     const missing=blocked.map(item=>apiText(item)).filter(Boolean);
     const provenance=[apiText(direction.evidence_strength),apiText(direction.transferability),apiText(direction.temporal_validity)].filter(Boolean).join(' · ');
-    return `<div class="е03-direction-detail"><div class="е03-detail-head"><div><h3>${esc(direction.direction_label||apiLabel(direction.direction_key))}</h3><p>Оцінка: <b>${esc(apiText(direction.assessment_direction)||'не встановлено')}</b> · ${esc(apiText(direction.assessment_scope)||'обсяг оцінки не вказано')}</p></div><span class="е03-status ${String(direction.assessment_direction||'').toLowerCase()}">${esc(apiText(direction.evaluation_state)||'стан не вказано')}</span></div>${d1Markup(direction)}${observationFactsMarkup(direction)}${quantitiesMarkup(direction)}${scopeNoticeMarkup(direction)}${evidenceMarkup('Сприятливі свідчення',direction.positive_evidence,'positive')}${evidenceMarkup('Обмежувальні свідчення',direction.negative_evidence,'negative')}${evidenceMarkup('Нейтральні / діагностичні свідчення',direction.neutral_evidence,'neutral')}${evidenceMarkup('Що не встановлено',direction.unknown_evidence,'unknown')}${effectMarkup(direction)}${scenarioMarkup(direction)}${actionMarkup(direction)}<section class="е03-opportunity"><h4>Майбутнє поліпшення й економіка</h4><p>${esc(hasScenarios?'Див. умовні сценарії вище: вони відокремлені від історичної атрибуції та не сумуються.':apiText(response)||'Не розраховано — відсутня підтримана модель відгуку дії, ціна або застосовність.')}</p>${clientApplicability||clientRisk?`<small>${esc([clientApplicability,clientRisk].filter(Boolean).join(' '))}</small>`:''}</section>${missing.length?`<details class="е03-missing"><summary>Чому частина оцінки не встановлена</summary><ul>${missing.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></details>`:''}<details class="е03-provenance"><summary>Джерело та часові межі</summary><p>${esc(provenance||'Джерело й часові межі не деталізовано у клієнтській формі.')}</p></details></div>`;
+    return `<div class="е03-direction-detail"><div class="е03-detail-head"><div><h3>${esc(direction.direction_label||apiLabel(direction.direction_key))}</h3><p>Оцінка: <b>${esc(apiText(direction.assessment_direction)||'не встановлено')}</b> · ${esc(apiText(direction.assessment_scope)||'обсяг оцінки не вказано')}</p></div><span class="е03-status ${String(direction.assessment_direction||'').toLowerCase()}">${esc(apiText(direction.evaluation_state)||'стан не вказано')}</span></div>${d1RateChildMarkup(direction)}${state.decisionChild==='Норма висіву'&&direction.direction_key==='hybrid'?'':d1Markup(direction)}${observationFactsMarkup(direction)}${quantitiesMarkup(direction)}${scopeNoticeMarkup(direction)}${evidenceMarkup('Сприятливі свідчення',direction.positive_evidence,'positive')}${evidenceMarkup('Обмежувальні свідчення',direction.negative_evidence,'negative')}${evidenceMarkup('Нейтральні / діагностичні свідчення',direction.neutral_evidence,'neutral')}${evidenceMarkup('Що не встановлено',direction.unknown_evidence,'unknown')}${effectMarkup(direction)}${scenarioMarkup(direction)}${actionMarkup(direction)}<section class="е03-opportunity"><h4>Майбутнє поліпшення й економіка</h4><p>${esc(hasScenarios?'Див. умовні сценарії вище: вони відокремлені від історичної атрибуції та не сумуються.':apiText(response)||'Не розраховано — відсутня підтримана модель відгуку дії, ціна або застосовність.')}</p>${clientApplicability||clientRisk?`<small>${esc([clientApplicability,clientRisk].filter(Boolean).join(' '))}</small>`:''}</section>${missing.length?`<details class="е03-missing"><summary>Чому частина оцінки не встановлена</summary><ul>${missing.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></details>`:''}<details class="е03-provenance"><summary>Джерело та часові межі</summary><p>${esc(provenance||'Джерело й часові межі не деталізовано у клієнтській формі.')}</p></details></div>`;
   }
   function screen03DecisionGraph() {
     const payload=currentPayload(); if(!payload)return screen03StatusMarkup();
