@@ -24,6 +24,13 @@ const context={
   isApiNumber:value=>value!==null&&value!==undefined&&Number.isFinite(Number(value)),
 };
 vm.createContext(context);
+/* Дерево рішень · чиста дані-декларація. `d1RateChildren` читає дитини
+   саме з нього, щоб другий список не розійшовся з деревом, тому зріз
+   рендерерів без дерева вже не виконується. */
+const treeBegin=source.indexOf('  const decisionGroups = [');
+const treeEnd=source.indexOf('\n  ];',treeBegin);
+assert(treeBegin>=0&&treeEnd>treeBegin,'the decision tree declaration must be present');
+vm.runInContext(source.slice(treeBegin,treeEnd+5),context);
 vm.runInContext(source.slice(begin,end),context);
 
 const EFFECT='effect.d1.hybrid_and_seeding_rate';
@@ -216,7 +223,9 @@ assert.strictEqual(context.d1Markup(direction(null,null)),'','without a D1 paylo
       return String(v);
     }};
     require('node:vm').createContext(vm);
-  /* Спершу словник причин і його хелпери, бо `valuationMarkup` називає
+  /* Дерево рішень першим: `d1RateChildren` читає дитини з нього. */
+  require('node:vm').runInContext(source.slice(treeBegin,treeEnd+5),vm);
+  /* Далі словник причин і його хелпери, бо `valuationMarkup` називає
      стани воріт українською тим самим словником, що й картки D1. */
   require('node:vm').runInContext(source.slice(begin,end),vm);
   require('node:vm').runInContext(source.slice(vmBegin,vmEnd),vm);
