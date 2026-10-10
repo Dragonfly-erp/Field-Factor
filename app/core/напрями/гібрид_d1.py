@@ -35,10 +35,11 @@ import statistics as st
 from app.core import evidence_runtime as E
 from app.core.напрями import кількісно as КВ
 from app.core.напрями import наука as Н
+from app.core.напрями import порівняння_норми as ПН
 from app.core.напрями import (БЕЗ_ВХОДУ, БЕЗ_МОДЕЛІ, КОНТРАСТ_НЕ_ПРИЧИННИЙ,
                               НЕМАЄ_ЕТАЛОНА)
 
-ВЕРСІЯ = "screen03-d1-hybrid-and-seeding-rate/1.1.0"
+ВЕРСІЯ = "screen03-d1-hybrid-and-seeding-rate/1.2.0"
 ГОРИЗОНТ = "next completed season of the same crop on this field"
 
 # ── КЛАСИ ДОКАЗУ · саме в цьому порядку вони й обираються ────────────────
@@ -1351,6 +1352,14 @@ def оцінити(ц, дані):
         if ген.get("reason") == НАУКИ_НЕ_ВИЙШЛО:
             ген["reason"] = ОЗНАК_ГІБРИДА_НЕМА
 
+    # This numeric descriptive comparison survives sparse/non-identifiable
+    # causal rate cohorts. A signed peer difference is NOT booked as
+    # seeding-rate loss; the numeric intervention response stays separate.
+    патерн = ПН.порівняти(
+        контекст, ц["season"], знак.get("actual_yield_t_ha"),
+        _число_норми, Н.реєстр().get("records"))
+    норма["peer_yield_comparison"] = патерн
+
     вибір = вибрати_напрям([ген, норма])
     icт = історичний(вибір, знак)
     сцен = майбутній(вибір, знак, контекст, (ген, норма))
@@ -1370,6 +1379,7 @@ def оцінити(ц, дані):
         "a_computed_component_survives_a_missing_sibling": True,
         "mandatory_complete_field_profile_required": False,
         "components": {"gene": ген, "rate": норма},
+        "rate_yield_pattern": патерн,
         "direction_level_selection": вибір,
         "historical_diagnostic": icт,
         "future_opportunity": сцен,
