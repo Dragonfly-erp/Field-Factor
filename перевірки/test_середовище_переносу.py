@@ -482,5 +482,230 @@ class ВідпечатокЗнімка(unittest.TestCase):
         self.assertNotIn("precipitation_mm", р)
 
 
+
+
+# ── ЕКСПЕРТНА СМУГА ГОСПОДАРСТВА · ПОВЕДІНКОВІ УМОВИ ────────────────────
+
+class ДаніГ:
+    def __init__(self, ознаки):
+        self._ознаки = ознаки
+        self.ґрунт_модельований = {}
+
+    def ознаки(self, поле):
+        return self._ознаки
+
+    def погода(self, *а):
+        return {}
+
+
+ЦІЛЬ_К = {"field": "F1", "crop": "Кукурудза на зерно", "season": 2025}
+
+
+def смуга(єко=None, орг=None, текстура=None, норма=None, режим=None,
+          культура="Кукурудза на зерно",
+          клас=None):
+    ознаки = {}
+    if єко is not None:
+        ознаки["ЄКО"] = єко
+    if орг is not None:
+        ознаки["орг_речовина"] = орг
+    if текстура is not None:
+        ознаки["USDA_texture"] = текстура
+    с = СР.описати(ДаніГ(ознаки), dict(ЦІЛЬ_К, crop=культура), режим=режим)
+    return СР.експертна_смуга(культура, с, норма,
+                              клас or СР.ТИС_НАСІНИН_ГА)
+
+
+class ЕкспертнаСмуга(unittest.TestCase):
+    """ПОВЕДІНКОВІ перевірки умов, а не закріплення числа Власника.
+
+    Жоден тест тут не стверджує, що названа агрономом норма є
+    правильною відповіддю. Перевіряється поведінка: яка умова
+    застосовна, чому інша ні, і що з цього шару НІКОЛИ не постає ні
+    тонн, ні гривень.
+    """
+
+    def test_це_окрема_категорія_провенансу_а_не_наука(self):
+        с = смуга(єко=7.0, орг=2.0, текстура="SANDY LOAM", норма=50.0)
+        self.assertEqual(с["provenance_category"], СР.ЕКСПЕРТНА_ГІПОТЕЗА)
+        self.assertEqual(с["evidence_strength"], "LOW")
+        self.assertFalse(с["is_a_published_experiment"])
+        self.assertTrue(с["no_doi_is_claimed"])
+        self.assertFalse(с["is_a_universal_optimum"])
+        self.assertFalse(с["is_a_slope_per_cec_unit"])
+        self.assertTrue(с["is_a_test_hypothesis_not_a_universal_constant"])
+
+    def test_жодного_числа_відгуку_й_жодної_гривні(self):
+        """Головна межа шару: він порівнює, а не рахує ефект.
+
+        Перевіряється КОНТРАКТ, а не текст ключів: кожне число, що
+        виходить із цього шару, мусить бути або насінням, або ємністю
+        вбирання, або лічильником. Тонн, гривень і відсотків відгуку
+        тут не буває.
+        """
+        с = смуга(єко=7.0, орг=2.0, текстура="SANDY LOAM", норма=78.0)
+        self.assertTrue(с["produces_no_yield_response"])
+        self.assertTrue(с["produces_no_money"])
+        self.assertTrue(с["identifies_no_historical_loss"])
+        self.assertTrue(с["assigns_no_percent_response"])
+        дозволені_числа = {
+            "sown_seeds_per_ha", "extreme_low_resource_edge_seeds_per_ha",
+            "stated_cec_about", "cec_distance_from_the_stated_condition",
+            "local_upper_working_rate_seeds_per_ha",
+        }
+        def перевір(вузол, шлях=""):
+            if isinstance(вузол, dict):
+                for к, в in вузол.items():
+                    перевір(в, к)
+            elif isinstance(вузол, list):
+                for в in вузол:
+                    перевір(в, шлях)
+            elif isinstance(вузол, (int, float)) and not isinstance(
+                    вузол, bool):
+                self.assertTrue(
+                    шлях in дозволені_числа
+                    or шлях.endswith("_seeds_per_ha")
+                    or шлях.startswith("cation_exchange_capacity"),
+                    "число під неоголошеним ключем: %s" % шлях)
+        перевір(с)
+
+    def test_носій_не_може_потрапити_в_наукову_бібліотеку(self):
+        г = СР.гіпотези()
+        self.assertFalse(г["may_be_promoted_to_the_scientific_library"])
+        self.assertFalse(г["may_produce_a_money_number"])
+        self.assertFalse(г["may_produce_a_yield_response"])
+        self.assertFalse(г["is_a_compulsory_seeder_setpoint"])
+        # ЖОДЕН ЗАПИС не заявляє власного джерела з DOI.
+        #
+        # Перша версія цієї перевірки шукала рядок «doi» у всьому файлі
+        # і падала на ПРАВИЛЬНІЙ цитаті: Licht 2017 згадано з DOI саме
+        # як підставу, чому градієнта між умовами не буває. Заборонено
+        # не згадувати DOI, а ПРИПИСУВАТИ його власній гіпотезі.
+        for з in г["records"]:
+            self.assertNotIn("source", з, з["hypothesis_id"])
+            self.assertNotIn("doi", з, з["hypothesis_id"])
+            self.assertFalse(з.get("is_a_published_experiment", False))
+
+    def test_поливна_умова_вимагає_ЗАПИСАНОГО_поливу(self):
+        """Висока ЄКО сама НЕ несе поливну густоту на дощове поле."""
+        с = смуга(єко=20.0, орг=4.0, текстура="LOAM", норма=90.0)
+        відхилені = {в["condition_id"] for в in с["conditions_rejected"]}
+        self.assertIn("irrigated_high_input", відхилені)
+        причина = next(в["why_not"] for в in с["conditions_rejected"]
+                       if в["condition_id"] == "irrigated_high_input")
+        self.assertTrue(any("WATER_REGIME_NOT_RECORDED" in п or "RECORDED" in п
+                            for п in причина))
+
+    def test_записаний_полив_відкриває_поливну_умову(self):
+        с = смуга(єко=20.0, орг=4.0, текстура="LOAM", норма=90.0,
+                  режим=Н.ПОЛИВ)
+        self.assertIn("irrigated_high_input", с["conditions_matched"])
+
+    def test_незаписаний_режим_дає_УМОВНИЙ_збіг_дощової_умови(self):
+        с = смуга(єко=7.0, орг=2.0, текстура="SANDY LOAM", норма=50.0)
+        self.assertTrue(с["any_match_is_conditional"])
+        смуги = {б["condition_id"]: б for б in с["working_bands"]}
+        б = смуги["rainfed_weak_exchange_capacity"]
+        self.assertTrue(б["match_is_conditional"])
+        self.assertTrue(any("NOT RECORDED" in п
+                            for п in б["conditional_because"]))
+
+    def test_крайній_край_40_тисяч_не_стертий_смугою_45_90(self):
+        с = смуга(єко=7.0, орг=2.0, текстура="SANDY LOAM", норма=40.0)
+        self.assertEqual(с["extreme_low_resource_edge_seeds_per_ha"], 40000)
+        self.assertTrue(с["at_or_below_the_extreme_low_edge"])
+        self.assertFalse(с["inside_the_illustrative_sweep"])
+        self.assertTrue(с["the_edge_is_not_erased_by_the_sweep"])
+
+    def test_широкий_огляд_45_90_визначає_лише_належність(self):
+        всередині = смуга(єко=7.0, орг=2.0, текстура="SANDY LOAM", норма=60.0)
+        вище = смуга(єко=7.0, орг=2.0, текстура="SANDY LOAM", норма=95.0)
+        self.assertTrue(всередині["inside_the_illustrative_sweep"])
+        self.assertFalse(всередині["above_the_illustrative_sweep"])
+        self.assertTrue(вище["above_the_illustrative_sweep"])
+        self.assertFalse(вище["inside_the_illustrative_sweep"])
+
+    def test_роздільність_2_3_тисячі_це_показ_а_не_схил(self):
+        с = смуга(єко=7.0, орг=2.0, текстура="SANDY LOAM", норма=50.0)
+        self.assertEqual(с["grid_resolution_seeds_per_ha"], [2000, 3000])
+        self.assertEqual(с["grid_resolution_is"], "DISPLAY_DISCRETIZATION")
+        # Перелік того, чим роздільність НЕ є, оголошений і непорожній;
+        # три заперечення названі, а не вгадуються з тексту.
+        відмови = с["grid_resolution_is_not"]
+        self.assertEqual(len(відмови), 3)
+        self.assertTrue(any("coefficient" in в for в in відмови))
+        self.assertTrue(any("interpolation" in в for в in відмови))
+        self.assertFalse(с["is_a_slope_per_cec_unit"])
+        self.assertFalse(с["is_a_universal_optimum"])
+
+    def test_пороги_схожості_не_вигадані_а_подані_відстанню(self):
+        """ЄКО 7 стоїть за 8 одиниць від умови «близько 15» — і це видно."""
+        с = смуга(єко=7.0, орг=2.0, текстура="SANDY LOAM", норма=50.0)
+        смуги = {б["condition_id"]: б for б in с["working_bands"]}
+        далека = смуги["rainfed_better_exchange_capacity"]
+        self.assertEqual(далека["stated_cec_about"], 15.0)
+        self.assertAlmostEqual(
+            далека["cec_distance_from_the_stated_condition"], 8.0, places=4)
+        self.assertTrue(далека["distance_is_not_a_similarity_threshold"])
+        self.assertEqual(с["nearest_stated_condition"],
+                         "rainfed_weak_exchange_capacity")
+        self.assertTrue(с["no_similarity_threshold_was_invented"])
+
+    def test_інтерполяція_між_умовами_заборонена(self):
+        с = смуга(єко=11.0, орг=3.0, текстура="LOAM", норма=57.0)
+        self.assertFalse(
+            с["linear_interpolation_between_conditions_permitted"])
+        self.assertIn("manufacture a gradient", с["why_no_interpolation"])
+        self.assertTrue(с["matched_conditions_are_not_averaged"])
+
+    def test_кілька_умов_не_зводяться_в_одну(self):
+        с = смуга(єко=7.0, орг=2.0, текстура="SANDY LOAM", норма=50.0)
+        self.assertGreater(len(с["working_bands"]), 1)
+        self.assertTrue(с["matched_conditions_are_not_averaged"])
+        self.assertIn("invent a figure nobody stated", с["why_not_averaged"])
+
+    def test_без_лабораторної_ЄКО_умова_не_зараховується(self):
+        с = смуга(орг=3.0, текстура="SANDY LOAM", норма=50.0)
+        self.assertEqual(с["conditions_matched"], [])
+        причини = [п for в in с["conditions_rejected"] for п in в["why_not"]]
+        self.assertTrue(any("exchange capacity" in п for п in причини))
+
+    def test_кілограми_на_цю_шкалу_не_зводяться(self):
+        с = смуга(єко=7.0, орг=2.0, текстура="SANDY LOAM", норма=194.0,
+                  клас=Н.КГ_ГА)
+        self.assertEqual(с["state"], СР.НОРМА_НЕ_НА_ШКАЛІ)
+        self.assertNotIn("working_bands", с)
+        self.assertIn("no unit conversion to seeds is permitted", с["why"])
+
+    def test_культура_без_гіпотези_так_і_сказана(self):
+        с = смуга(єко=15.0, орг=3.0, текстура="LOAM", норма=200.0,
+                  культура="Пшениця озима")
+        self.assertEqual(с["state"], СР.ГІПОТЕЗИ_НЕМА)
+        self.assertNotIn("working_bands", с)
+        self.assertIn("not filled in from a neighbouring crop", с["why"])
+
+    def test_соняшник_не_отримав_кукурудзяної_таблиці(self):
+        с = смуга(єко=15.0, орг=3.0, текстура="LOAM", норма=55.0,
+                  культура="Соняшник")
+        self.assertEqual(с["illustrative_sweep_seeds_per_ha"], [50000, 58000])
+        self.assertEqual(с["state"], СР.УМОВИ_НЕ_ЗІЙШЛИСЬ)
+        self.assertIsNone(с["grid_resolution_seeds_per_ha"])
+
+    def test_органіка_лишається_окремою_вимогою(self):
+        """Поливна умова вимагає ЗМІРЯНОЇ органіки, не лише високої ЄКО."""
+        без_органіки = смуга(єко=20.0, текстура="LOAM", норма=90.0,
+                             режим=Н.ПОЛИВ)
+        причини = [п for в in без_органіки["conditions_rejected"]
+                   for п in в["why_not"]]
+        self.assertTrue(any("organic" in п for п in причини))
+        self.assertTrue(
+            без_органіки["cec_and_om_are_one_mechanism_with_two_indicators"])
+
+
+def json_текст(об):
+    import json
+    return json.dumps(об, ensure_ascii=False)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

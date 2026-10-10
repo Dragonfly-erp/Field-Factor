@@ -58,7 +58,8 @@ Lenssen & Elmore 2017 (DOI 10.1007/s11119-016-9464-7) друкують для
 # означало б, що два місця продукту по-різному відповідають на одне
 # питання.
 from app.core.напрями.наука import (БЕЗ_ПОЛИВУ, ПОЛИВ,            # noqa: F401
-                                    РЕЖИМ_НЕ_ЗАПИСАНИЙ, ФЕРТИГАЦІЯ)
+                                    РЕЖИМ_НЕ_ЗАПИСАНИЙ, ТИС_НАСІНИН_ГА,
+                                    ФЕРТИГАЦІЯ)
 
 # ── стан однієї осі після звірки ──────────────────────────────────────────
 ВСЕРЕДИНІ = "INSIDE_THE_SOURCE_ENVELOPE"
@@ -451,3 +452,239 @@ def ризик_опадів(ряд_30, точка, погода):
             "weather and never on this series. The series answers one "
             "question: how often a season at this weather point carried "
             "less water than the one the contrast was measured in."))
+
+
+# ── ЕКСПЕРТНА ГІПОТЕЗА ГОСПОДАРСТВА · ОКРЕМА КАТЕГОРІЯ ПРОВЕНАНСУ ───────
+#
+# ЧОМУ ЦЕ ОКРЕМИЙ НОСІЙ, А НЕ ЗАПИС У НАУКОВІЙ БІБЛІОТЕЦІ. Робоча
+# смуга, яку називає агроном господарства, — це ПОГЛЯД, а не
+# опублікований дослід. Покласти її поруч із записами, що мають DOI,
+# означало б дати їй їхню вагу. Тому вона живе у власному файлі з
+# власною версією, власним класом провенансу `EXPERT_SCENARIO` і силою
+# доказу LOW, і НІКОЛИ не стає виконуваним записом.
+#
+# ЩО ЦЯ ГІЛКА ВІДДАЄ. Рівно одне: де записана норма стоїть відносно
+# названої смуги. Це ПОРІВНЯННЯ, не відгук. Ні тонн, ні гривень, ні
+# відсотків звідси не постає — і перевірка це стереже окремо.
+#
+# ЧОМУ СМУГИ НЕ З'ЄДНУЮТЬСЯ ЛІНІЄЮ. Три умови — це три окремі погляди на
+# три названі ситуації. Провести через них пряму означало б виготовити
+# градієнт, якого агроном не заявляв і якого немає в літературі: Licht,
+# Lenssen & Elmore 2017 звітують, що знак члена ємності вбирання
+# змінюється між їхніми ж майданчиками.
+
+ЕКСПЕРТНА_ГІПОТЕЗА = "EXPERT_SCENARIO"
+ГІПОТЕЗИ_НЕМА = "NO_EXPERT_HYPOTHESIS_FOR_THIS_CROP"
+УМОВИ_НЕ_ЗІЙШЛИСЬ = "NO_STATED_CONDITION_MATCHES_THIS_FIELD"
+НОРМА_НЕ_НА_ШКАЛІ = "RECORDED_RATE_IS_NOT_ON_THE_SEED_SCALE"
+
+_ГІПОТЕЗИ = {}
+
+
+def гіпотези():
+    """Носій експертних гіпотез господарства · читається один раз."""
+    if not _ГІПОТЕЗИ:
+        import json
+        import pathlib
+        шлях = (pathlib.Path(__file__).with_name("params")
+                / "farm_expert_hypotheses_v1.json")
+        _ГІПОТЕЗИ.update(json.loads(шлях.read_text(encoding="utf-8")))
+    return _ГІПОТЕЗИ
+
+
+def _умова_підходить(умова, осі):
+    """Чи ця названа умова справді стосується цього поля.
+
+    Незміряна вісь НЕ зараховується за збіг: умова, яка вимагає
+    зміряної органіки, не застосовується до поля без неї.
+    """
+    причини, умовно = [], []
+    режим = (осі.get("water_regime") or {}).get("value")
+    # ── РЕЖИМ ВОДИ · АСИМЕТРІЯ ТУТ ПРИНЦИПОВА ────────────────────────
+    #
+    # Незаписаний режим МОЖЕ стояти за «немає запису про полив» — це
+    # буквально те, що означає його назва. Але він НІКОЛИ не стоїть за
+    # «поливне»: інакше високоресурсна густота поїхала б на поле, чиє
+    # водозабезпечення ніхто не встановив. Тому поливна умова вимагає
+    # ЗАПИСАНОГО режиму, а дощова приймає незаписаний УМОВНО й це
+    # прямо позначає.
+    дозволені = (умова.get("water_regime_acceptable")
+                 or ([умова["water_regime"]] if умова.get("water_regime")
+                     else None))
+    if дозволені and режим not in дозволені:
+        причини.append("water regime is %r, the condition accepts %r"
+                       % (режим, дозволені))
+    elif (дозволені and режим == РЕЖИМ_НЕ_ЗАПИСАНИЙ
+          and умова.get("match_is_conditional_if_the_regime_is_unrecorded")):
+        умовно.append("the water regime of this field is NOT RECORDED: the "
+                      "band is matched conditionally, not established")
+    if умова.get("water_regime_must_be_RECORDED") and (
+            режим == РЕЖИМ_НЕ_ЗАПИСАНИЙ):
+        причини.append("this condition requires a RECORDED irrigation "
+                       "status and the farm data carry none")
+    родина = умова.get("texture_family")
+    текстура = (осі.get("soil_texture_class") or {}).get("value")
+    if родина:
+        if текстура is None:
+            причини.append("no measured textural class for this field")
+        elif текстура not in родина:
+            причини.append("measured texture %r is outside the stated "
+                           "family" % текстура)
+    # ── ЄМНІСТЬ ВБИРАННЯ · ЖОРСТКА МЕЖА ЛИШЕ ТАМ, ДЕ ЇЇ НАЗВАЛИ ──────
+    #
+    # Агроном назвав дві ТОЧКИ («близько 7 або менше», «близько 15»), а
+    # не два інтервали. Перетворити точку в інтервал можна лише вигадавши
+    # поріг схожості, а вигадувати пороги заборонено. Тому жорстка межа
+    # стоїть рівно там, де вона прозвучала словами («або менше»), а
+    # решта віддається ВІДСТАННЮ до названої точки: читач бачить, що
+    # поле з ЄКО 7 стоїть за 8 одиниць від умови «близько 15», і робить
+    # висновок сам, замість того щоб побачити вигаданий збіг.
+    єко = (осі.get("cation_exchange_capacity") or {}).get("value")
+    низ = умова.get("cation_exchange_capacity_at_or_above")
+    верх = умова.get("cation_exchange_capacity_at_or_below")
+    якщо_точка = умова.get("cation_exchange_capacity_about")
+    if (низ is not None or верх is not None
+            or якщо_точка is not None) and єко is None:
+        причини.append("no laboratory exchange capacity for this field")
+    elif низ is not None and єко is not None and єко < низ:
+        причини.append("exchange capacity %.2f is below the stated %.2f"
+                       % (єко, низ))
+    elif верх is not None and єко is not None and єко > верх:
+        причини.append("exchange capacity %.2f is above the stated %.2f"
+                       % (єко, верх))
+    if умова.get("organic_matter_requirement") == "SUITABLE_AND_MEASURED":
+        if (осі.get("organic_matter") or {}).get("value") is None:
+            причини.append("this condition requires MEASURED organic "
+                           "matter and the field has none")
+    return (not причини), причини, умовно
+
+
+def експертна_смуга(культура, середовище, норма, клас_одиниці):
+    """Де записана норма стоїть відносно названої робочої смуги.
+
+    Віддає ПОРІВНЯННЯ й нічого більше. Числа відгуку тут не буває.
+    """
+    спільне = {
+        "provenance_category": ЕКСПЕРТНА_ГІПОТЕЗА,
+        "evidence_strength": "LOW",
+        "is_a_published_experiment": False,
+        "no_doi_is_claimed": True,
+        "is_a_universal_optimum": False,
+        "is_a_slope_per_cec_unit": False,
+        "is_a_compulsory_seeder_setpoint": False,
+        "produces_no_yield_response": True,
+        "produces_no_money": True,
+        "identifies_no_historical_loss": True,
+        "assigns_no_percent_response": True,
+        # Ці два прапорці — інваріанти ШАРУ, а не властивості окремого
+        # запису, тому стоять і там, де гіпотези для культури немає.
+        # Інакше сторожа, яка перевіряє шар цілком, спотикалась на
+        # відсутньому ключі замість того щоб перевірити твердження.
+        "is_a_test_hypothesis_not_a_universal_constant": True,
+        "linear_interpolation_between_conditions_permitted": False,
+        "hypotheses_version": гіпотези().get("model_version"),
+        "farm_scope": "THIS_FARM_ONLY",
+    }
+    запис = next((з for з in гіпотези()["records"] if з.get("crop") == культура),
+                 None)
+    if запис is None:
+        return dict(спільне, state=ГІПОТЕЗИ_НЕМА,
+                    why="no working band was stated for this crop, and one "
+                        "is not filled in from a neighbouring crop")
+    смуга = запис.get("illustrative_sweep_seeds_per_ha")
+    край = запис.get("extreme_low_resource_edge_seeds_per_ha")
+    загальне = dict(
+        спільне,
+        hypothesis_id=запис["hypothesis_id"],
+        crop=культура,
+        rate_unit=запис.get("rate_unit"),
+        basis_is_sown_not_established=запис.get(
+            "basis_is_sown_not_established"),
+        illustrative_sweep_seeds_per_ha=смуга,
+        extreme_low_resource_edge_seeds_per_ha=край,
+        the_edge_is_not_erased_by_the_sweep=True,
+        grid_resolution_seeds_per_ha=запис.get("grid_resolution_seeds_per_ha"),
+        grid_resolution_is=запис.get("grid_resolution_is"),
+        grid_resolution_is_not=запис.get("grid_resolution_is_not"),
+        why_no_interpolation=запис.get("why_no_interpolation"),
+        cec_and_om_are_one_mechanism_with_two_indicators=True,
+    )
+    if клас_одиниці != ТИС_НАСІНИН_ГА or норма is None:
+        return dict(загальне, state=НОРМА_НЕ_НА_ШКАЛІ,
+                    recorded_unit_class=клас_одиниці,
+                    why="the recorded rate is not on the thousand-seeds "
+                        "scale these bands are stated in, and no unit "
+                        "conversion to seeds is permitted")
+    насінин = float(норма) * 1000.0
+
+    підійшли, відхилені = [], []
+    for умова in запис.get("conditions") or ():
+        ок, причини, умовно = _умова_підходить(
+            умова, середовище.get("axes") or {})
+        (підійшли if ок else відхилені).append(
+            dict(умова, matched=ок, why_not=None if ок else причини,
+                 match_is_conditional=bool(умовно),
+                 conditional_because=умовно or None))
+
+    вихід = dict(
+        загальне,
+        sown_seeds_per_ha=насінин,
+        conditions_matched=[у["condition_id"] for у in підійшли],
+        conditions_rejected=[{"condition_id": у["condition_id"],
+                              "why_not": у["why_not"]} for у in відхилені],
+        inside_the_illustrative_sweep=bool(
+            смуга and смуга[0] <= насінин <= смуга[1]),
+        at_or_below_the_extreme_low_edge=bool(край and насінин <= край),
+        above_the_illustrative_sweep=bool(смуга and насінин > смуга[1]),
+    )
+    if not підійшли:
+        return dict(вихід, state=УМОВИ_НЕ_ЗІЙШЛИСЬ,
+                    why="none of the stated conditions applies to this "
+                        "field, so no working band is named for it")
+    # Коли підійшло кілька умов, вони НЕ зводяться в одну: показуються
+    # усі, бо кожна — окремий погляд на окрему ситуацію.
+    def _відстань(у):
+        точка = у.get("cation_exchange_capacity_about")
+        якщо = (середовище.get("axes") or {}).get(
+            "cation_exchange_capacity") or {}
+        if точка is None or якщо.get("value") is None:
+            return None
+        return round(abs(float(якщо["value"]) - float(точка)), 4)
+
+    смуги = [{"condition_id": у["condition_id"],
+              "stated_cec_about": у.get("cation_exchange_capacity_about"),
+              "cec_distance_from_the_stated_condition": _відстань(у),
+              "distance_is_not_a_similarity_threshold": True,
+              "local_upper_working_rate_seeds_per_ha": у.get(
+                  "local_upper_working_rate_seeds_per_ha"),
+              "uncertainty_band_seeds_per_ha": у.get(
+                  "uncertainty_band_seeds_per_ha"),
+              "recorded_is_above_this_working_rate": (
+                  у.get("local_upper_working_rate_seeds_per_ha") is not None
+                  and насінин > у["local_upper_working_rate_seeds_per_ha"]),
+              "recorded_is_inside_this_uncertainty_band": (
+                  bool(у.get("uncertainty_band_seeds_per_ha"))
+                  and у["uncertainty_band_seeds_per_ha"][0] <= насінин
+                  <= у["uncertainty_band_seeds_per_ha"][1]),
+              "match_is_conditional": у.get("match_is_conditional", False),
+              "conditional_because": у.get("conditional_because")}
+             for у in підійшли]
+    return dict(вихід, state="COMPARED_AGAINST_A_STATED_BAND",
+                working_bands=смуги,
+                any_match_is_conditional=any(с["match_is_conditional"]
+                                             for с in смуги),
+                # Найближча названа умова визначена ВІДСТАННЮ до
+                # названої точки — це арифметика на оголошених числах, а
+                # не вигаданий поріг схожості.
+                nearest_stated_condition=(
+                    min((с for с in смуги
+                         if с["cec_distance_from_the_stated_condition"]
+                         is not None),
+                        key=lambda с: с[
+                            "cec_distance_from_the_stated_condition"],
+                        default={}).get("condition_id")),
+                no_similarity_threshold_was_invented=True,
+                matched_conditions_are_not_averaged=True,
+                why_not_averaged="each stated condition is a separate point "
+                                 "of view on a separate situation; merging "
+                                 "them would invent a figure nobody stated")
