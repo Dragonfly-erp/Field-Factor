@@ -8,6 +8,8 @@ on:
       - "перевірки/test_напрями_екрана_03.py"
       - "перевірки/ґрунт_модельований.py"
       - "перевірки/test_ґрунт_модельований.py"
+      - "перевірки/test_p2_screen03_acceptance.py"
+      - "tests/check_screen03_p2_authority.js"
       - "tests/check_screen03_d1_two_numbers.js"
       - ".github/workflows/fieldfactor-d1-check.yml"
   workflow_dispatch:
@@ -45,6 +47,10 @@ jobs:
         run: python -X utf8 "перевірки/d1_контекст_норми.py"
       - name: Existing D1 contract and partial-data matrix
         run: python -X utf8 "перевірки/d1_гібрид_норма.py"
+      - name: Assert unaccepted Y4 cannot leak strict P2 physical booking to solver or UI
+        run: |
+          python -X utf8 "перевірки/test_p2_screen03_acceptance.py"
+          node "tests/check_screen03_p2_authority.js"
       - name: Screen 03 behavioral money presentation
         run: node "tests/check_screen03_d1_two_numbers.js"
       - name: Preserve numeric and P2 regression
