@@ -1834,6 +1834,29 @@ class ПрогінБезТихогоЗниження(unittest.TestCase):
         self.assertTrue(к["measured_here"])
         self.assertIsNone(к["modelled_soil_why_absent"])
 
+    def test_лабораторія_старша_за_модель_і_модель_не_стає_виміром(self):
+        """Четвертий випадок межі: лабораторія Є і шар теж Є.
+
+        Клас мусить лишитись `MEASURED_HERE` — лабораторний профіль
+        старший за будь-який перенесений растр. І жодне модельоване число
+        не має права поїхати як виміряне тут: шар лишається видимим
+        окремо, із власною непридатністю для польових рішень.
+        """
+        к = Е3._ґрунтовий_контекст(
+            {"soil_source": "laboratory"},
+            {"метеоточка_id": "WX-1", "має_контур": "так"}, [], self.ШАР)
+        self.assertEqual(к["soil_context_class"], "MEASURED_HERE")
+        self.assertTrue(к["measured_here"])
+        self.assertTrue(к["laboratory_profile_present"])
+        # Шар не зник і не підмінив лабораторію.
+        self.assertIsNotNone(к["modelled_soil_values"])
+        self.assertEqual(к["modelled_soil_source"], "SoilGrids250m v2.0 (ISRIC)")
+        self.assertFalse(к["modelled_values_are_presented_as_measured"])
+        self.assertFalse(к["modelled_soil_is_fit_for_agronomic_decisions"])
+        # Причин відсутності тут немає: є і вимір, і перенесені числа.
+        self.assertIsNone(к["modelled_soil_why_absent"])
+        self.assertIsNone(к["why_not_modelled_or_transferred"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
