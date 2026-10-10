@@ -17,7 +17,7 @@ import statistics as st
 from datetime import date
 
 
-ВЕРСІЯ = "d1-field-vs-rate-peer-pattern/1.0.0"
+ВЕРСІЯ = "d1-field-vs-rate-peer-pattern/1.1.0"
 
 
 def _number(v):
@@ -132,6 +132,10 @@ def порівняти(контекст, season, actual_yield_t_ha, rate_unit_pa
                 "rate": r,
                 "yield_t_ha": _number(p["yield_c_ha"]) / 10.0,
                 "quality": quality,
+                "nitrogen_kg_ha": _number(p.get("nitrogen_kg_ha")),
+                "soil_cec_cmol_kg": _number(p.get("soil_cec_cmol_kg")),
+                "seasonal_climate": dict(p.get("seasonal_climate") or {}),
+                "weather_point_id": p.get("weather_point_id"),
             })
     # A measured target yield never disappears because a journal entry
     # elsewhere is absent. Broad same-crop-season peer yield is still a
@@ -147,8 +151,9 @@ def порівняти(контекст, season, actual_yield_t_ha, rate_unit_pa
     # inspected as LOW exploratory; it must not be called a controlled
     # population effect.
     used = full if full else comparable
-    quality = ("NO_KNOWN_CONTEXT_CONFLICT_IN_MATCHED_PEERS" if full
-               else "SAME_CROP_SEASON_RATE_UNIT_WITH_CONTEXT_CONFOUNDING"
+    quality = ("MATCHED_RECORDED_GENOTYPE_WEATHER_POINT_SOIL_CLASS_SOWING"
+               if full else
+               "SAME_CROP_SEASON_RATE_UNIT_WITH_CONTEXT_CONFOUNDING"
                if comparable else
                "SAME_CROP_SEASON_YIELD_ONLY")
     if not used:
@@ -197,6 +202,37 @@ def порівняти(контекст, season, actual_yield_t_ha, rate_unit_pa
                     if better_y is not None and target is not None else None)
     study_context = _source_context(
         контекст.get("crop_group"), crop_evidence, unit)
+    # Document quantitative environment differences without setting an
+    # arbitrary N/CEC/solar-distance threshold. This makes the raw
+    # comparison auditable and prevents it being read as a controlled
+    # effect of seeding density alone.
+    target_env = dict(контекст.get("seasonal_climate") or {})
+    source_env = {}
+    for key in ("precipitation_mm", "et0_mm", "heat_sum_above_10",
+                "solar_radiation_mj_m2", "days_tmax_over_30"):
+        peer_values = [_number((p.get("seasonal_climate") or {}).get(key))
+                       for p in used]
+        peer_values = [v for v in peer_values if v is not None]
+        source_env[key] = {
+            "field_value": _number(target_env.get(key)),
+            "peer_median": (round(st.median(peer_values), 6)
+                            if peer_values else None),
+            "peer_records_with_value": len(peer_values),
+            "not_assumed_identical_from_same_season": True,
+        }
+    source_soil = {
+        "CEC_cmol_kg": {
+            "field_value": _number((контекст.get("soil_context") or {}).get(
+                "CEC_cmol_kg")),
+            "peer_median": _median(used, "soil_cec_cmol_kg"),
+        },
+        "texture_class": контекст.get("soil_texture_class"),
+    }
+    source_n = {
+        "field_N_kg_ha": _number(контекст.get("nitrogen_kg_ha")),
+        "peer_N_median_kg_ha": _median(used, "nitrogen_kg_ha"),
+        "cannot_attrib_yield_difference_to_rate_without_N_control": True,
+    }
     return {
         "method_version": ВЕРСІЯ,
         "grain": "FIELD_CROP_COMPLETED_SEASON",
@@ -237,6 +273,12 @@ def порівняти(контекст, season, actual_yield_t_ha, rate_unit_pa
             "soil water supply", "critical-stage weather", "nitrogen",
             "recorded genotype", "sowing date", "emerged stand",
             "protection", "field history"],
+        "target_and_peer_seasonal_climate": source_env,
+        "target_and_peer_soil": source_soil,
+        "target_and_peer_nitrogen": source_n,
+        "critical_phase_water_deficit": контекст.get(
+            "critical_phase_water_deficit"),
+        "quantitative_covariates_are_evidence_not_direct_impact": True,
         "fallback_research_experimental_populations": study_context,
         "fallback_research_count": len(study_context),
         "source_research_is_not_a_target_seeding_rate": True,
