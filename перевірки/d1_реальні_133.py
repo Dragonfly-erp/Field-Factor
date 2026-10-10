@@ -773,6 +773,43 @@ def перевірити_двополюсне(поля):
          "на сприятливому контрасті розрив «за альтернативи» БІЛЬШИЙ",
          len(більші))
 
+    # ── ПОШУКОВЕ СПОСТЕРЕЖЕННЯ НЕ СТАЄ ЗАГОЛОВКОМ ────────────────────
+    #
+    # На цих даних усі знакові контрасти стоять на складовій ГЕНОТИПУ і
+    # на локальній спостережній асоціації. Великі суми тут особливо
+    # небезпечні: їх легко прочитати як доведену користь гібрида або як
+    # доказ, що зріз НОРМИ працює. Ні те, ні те.
+    складові = collections.Counter(к.get("rests_on_component")
+                                   for к in зі_знаком)
+    класи = collections.Counter(к.get("evidence_class") for к in зі_знаком)
+    print("    знакові контрасти за складовою:", dict(складові))
+    print("    за класом доказу:", dict(класи))
+    каже(all(not к["is_a_validated_benefit_or_loss_of_a_named_genotype"]
+             and к["must_not_be_a_d1_headline_number"]
+             and к["no_prescription_is_implied"]
+             and к["genotype_analysis_is_parked"] for к in зі_знаком),
+         "жоден контраст не поданий доведеною користю гібрида чи присудом")
+    генотипові = [к for к in зі_знаком
+                  if к.get("rests_on_component") != "SEEDING_DENSITY"]
+    каже(all(not к["is_a_seeding_rate_effect"]
+             and к["must_be_absent_from_any_rate_summary"]
+             for к in генотипові),
+         "генотипове число НІДЕ не названо ефектом норми", len(генотипові))
+    пошукові = [к for к in зі_знаком
+                if к.get("evidence_class") == "LOCAL_OBSERVATIONAL_ASSOCIATION"]
+    каже(all(к["is_a_low_exploratory_observation"] and к["exploratory_warning"]
+             for к in пошукові),
+         "локальна асоціація всюди позначена ПОШУКОВОЮ із застереженням",
+         len(пошукові))
+    зведення = [м["rate_summary"] for м in матриці]
+    каже(all(з["contains_no_genotype_number"] for з in зведення),
+         "зведення норми НІДЕ не містить генотипового числа")
+    забруднені = [з for з in зведення
+                  if з["signed_past_t_ha"] is not None
+                  or з["signed_future_t_ha"] is not None]
+    print("    зведень норми з ВЛАСНИМ числом: %d з %d"
+          % (len(забруднені), len(зведення)))
+
     # ── МАЙБУТНЄ ЗНАКОВЕ ─────────────────────────────────────────────
     напрями = collections.Counter(
         с.get("scenario_direction") for с in сценарії
