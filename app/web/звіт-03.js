@@ -1018,6 +1018,7 @@ window.Фактор03 = (() => {
     RATE_RESPONSE_INSUFFICIENT_MATCHED_PEER_ARMS:'Порівнянних полів тієї самої культури й сезону замало, щоб назвати вплив норми висіву числом.',
     VALUED:'',
     REFERENCE_NOT_MONEY_ELIGIBLE:'Еталон цього сезону не має достатньої доказової опори для історичної гривневої оцінки. Фізичну діагностику збережено.',
+    Y4_STORED_SHORTFALL_CONFLICT:'Збережений недобір Y4 відрізняється від перевіреного за врожайністю Y0 і референсом. Історичну гривню заблоковано до звірки; тонни залишено.',
   };
   const d1Classes={
     LOCAL_SEASON_CONTROLLED_PAIRED_CONTRAST:'власні поля господарства, той самий сезон',
@@ -1028,7 +1029,7 @@ window.Фактор03 = (() => {
   function valuationMarkup(season) {
     const value=season?.historical_valuation||{}; if(!Object.keys(value).length)return '';
     const amount=value.gross_shortfall_value_uah_per_ha;
-    const reason=apiText(value.why)||apiText(value.price_gate?.why);
+    const reason=d1Reason(value.state)||apiText(value.why)||apiText(value.price_gate?.why);
     /* ТРЕТІЙ ЕКОНОМІЧНИЙ ПОТІК · показується ПОРУЧ, а не замість.
        Канонічна історична вартість існує лише під прийнятим еталоном і
        суворими воротами. Коли вона закрита, а фізичний недобір є,
