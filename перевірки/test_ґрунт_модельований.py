@@ -9,6 +9,8 @@ This tests actual algorithmic coverage (133 synthetic IDs, 45 contour
 centroids, 88 registry centroids), not a hardcoded Source count.
 """
 import importlib.util
+import json
+import tempfile
 import pathlib
 import sys
 import unittest
@@ -102,6 +104,28 @@ class SoilModelCentroidAndUnitAcceptance(unittest.TestCase):
         self.assertIsNone(S.нормувати_невизначеність(None))
         self.assertIsNone(S.нормувати_невизначеність(float("nan")))
         self.assertEqual(S.НЕВИЗНАЧЕНІСТЬ_ФОРМУЛА, "(Q0.95-Q0.05)/Q0.50")
+
+    def test_lab_cross_check_is_not_calibrated_bias_when_depth_unknown(self):
+        # The farm source's field lab average has no declared sampling depth,
+        # while SoilGrids is one 0–5cm 250m centroid cell. Difference is a
+        # diagnostic but must never become a field correction coefficient.
+        with tempfile.TemporaryDirectory() as work:
+            path = (pathlib.Path(work) / "_АІК_база" / "проміжне" /
+                    "soil_field.json")
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps([
+                {"field_id": "SYNTH_A", "pH_H2O": 5.5}]), encoding="utf-8")
+            result = S.звірити_з_лабораторією(
+                work, {"SYNTH_A": {"phh2o": {"value": 6.3}}})
+        self.assertEqual(result["state"], "COMPARED")
+        self.assertEqual(result["fields_with_both"], 1)
+        self.assertAlmostEqual(result["mean_signed_difference_ph"], .8)
+        self.assertEqual(result["soilgrids_depth"], "0-5cm")
+        self.assertEqual(result["laboratory_depth"],
+                         "UNKNOWN_IN_NORMALIZED_INPUT")
+        self.assertTrue(result["depth_and_spatial_support_are_not_equivalent"])
+        self.assertFalse(result["is_an_unbiased_estimate_of_source_model_error"])
+        self.assertTrue(result["must_not_calibrate_field_soil_from_this_difference"])
 
     def test_region_only_service_url_does_not_include_field_centroids(self):
         url = S._url("sand", "sand_0-5cm_mean")
