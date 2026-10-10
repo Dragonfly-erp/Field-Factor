@@ -1026,6 +1026,7 @@ window.Фактор03 = (() => {
     NO_PRICE_RECORD_FOR_THIS_CROP:'Ціни цієї культури в таблиці господарства немає.',
     PRICE_PROVENANCE_INCOMPLETE:'Ціна є, але її походження неповне: множити таке число не можна.',
     NO_DIAGNOSTIC_PHYSICAL_ESTIMATE:'Фізичної оцінки немає, тому гривні теж немає.',
+    REFERENCE_NOT_MONEY_ELIGIBLE:'Еталон цього сезону не має достатньої доказової опори для історичної гривневої оцінки. Фізичну діагностику збережено.',
   };
   const d1Classes={
     LOCAL_SEASON_CONTROLLED_PAIRED_CONTRAST:'власні поля господарства, той самий сезон',
