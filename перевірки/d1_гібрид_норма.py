@@ -1666,6 +1666,45 @@ class МатрицяПрогалин(unittest.TestCase):
 
 # ── допоміжне ────────────────────────────────────────────────────────
 
+
+
+class D1ModelledSoilInFinalDirection(unittest.TestCase):
+    """Evidence from public soil pixels reaches Screen03 D1, not Y4/P2."""
+
+    def test_low_modelled_soil_is_visible_but_cannot_create_a_gain(self):
+        д = згорток(ПОЛІССЯ)
+        base = ОЦ.гібрид(ціль(ПОЛІССЯ, "PL-01"), д)
+        д.ґрунт_модельований["PL-01"] = {
+            "phh2o": {"value": 5.8, "unit": "pH (H2O)",
+                      "producer_uncertainty_ratio": 0.3},
+            "sand": {"value": 65.0, "unit": "% sand"},
+            "_provenance": {
+                "source_product": "SoilGrids250m v2.0 (ISRIC)",
+                "depth_interval": "0-5cm",
+                "spatial_support": "ONE_RASTER_CELL_AT_FIELD_CENTROID",
+                "spatial_resolution_m": 250,
+                "centroid_provenance_per_field": {
+                    "SYNTH_SECRET_FIELD_ID": {"lat": 50.0, "lon": 28.0}},
+            }}
+        with_layer = ОЦ.гібрид(ціль(ПОЛІССЯ, "PL-01"), д)
+        m = with_layer.components["external_modelled_soil_context"]
+        self.assertEqual(m["evidence_class"], "MODELLED_OR_TRANSFERRED")
+        self.assertEqual(m["confidence"], "LOW_CONTEXT_ONLY")
+        self.assertEqual(m["properties"]["sand"]["value"], 65.0)
+        self.assertTrue(any(
+            x.get("what", "").startswith("external modelled topsoil")
+            for x in with_layer.observations))
+        self.assertEqual(
+            with_layer.effects[0]["diagnostic_contribution_to_yield_gap_t_ha"],
+            base.effects[0]["diagnostic_contribution_to_yield_gap_t_ha"])
+        self.assertEqual(with_layer.scenarios, base.scenarios)
+        import json
+        wire = json.dumps(with_layer.як_словник(), ensure_ascii=False,
+                          default=str)
+        self.assertNotIn("SYNTH_SECRET_FIELD_ID", wire)
+        self.assertNotIn("centroid_provenance_per_field", wire)
+
+
 def наш_напрям(сезон, ключ):
     return next(н for н in сезон["directions"] if н["direction_key"] == ключ)
 
