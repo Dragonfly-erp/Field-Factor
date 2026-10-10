@@ -436,7 +436,13 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
     шлях = pathlib.Path(артефакт_шлях or (
         корінь / "_АІК_звіт" / "pipeline" / "out" / АРТЕФАКТ_ЕТАЛОНА))
     if шлях.exists():
-        артефакт = json.loads(шлях.read_text(encoding="utf-8"))
+        try:
+            артефакт = json.loads(шлях.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            # An unreadable private Y4 carrier must not hide 133 field
+            # identities or 569 Y0 facts behind a server exception.
+            # Its own reference rows remain fully unavailable.
+            артефакт = None
         перевірка_носія = сумісність_носія_еталона(
             артефакт, контекст.знімок, farm_id)
         if перевірка_носія["compatible"]:
