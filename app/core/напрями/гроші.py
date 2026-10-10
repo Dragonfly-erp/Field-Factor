@@ -553,6 +553,18 @@ def оцінити_діагностичний_внесок(внесок, вор�
     if дельта is None:
         вихід["valuation_state"] = "NO_DIAGNOSTIC_PHYSICAL_ESTIMATE"
         return вихід
+    # An orientative Y4-based RED amount cannot bypass the very Y4
+    # reference-eligibility gate that prevents diagnostic-only comparisons
+    # from being sold as actual historical money. Physical t/ha survives.
+    if (внесок.get("y4_reference_money_eligible") is not True
+            or внесок.get("y4_shortfall_money_ready") is not True):
+        вихід["valuation_state"] = НЕПРИДАТНИЙ_ЕТАЛОН
+        вихід["why"] = ("Y4 reference is not eligible for historical "
+                        "monetary valuation; physical diagnostic estimate "
+                        "is preserved but UAH is not calculated")
+        вихід["physical_estimate_preserved"] = True
+        вихід["canonical_reference_gate_was_respected"] = True
+        return вихід
     if not ворота.get("eligible"):
         вихід["valuation_state"] = ворота["state"]
         вихід["missing_price_fields"] = ворота.get("missing_fields")
