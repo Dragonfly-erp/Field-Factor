@@ -47,6 +47,7 @@ from app.core.напрями import гібрид_d1 as D1        # noqa: E402
 from app.core.напрями import гроші as ГР            # noqa: E402
 from app.core.напрями import дані as НД             # noqa: E402
 from app.core.напрями import екран_03 as Е3         # noqa: E402
+from app.core.напрями import кількісно as КВ        # noqa: E402
 from app.core.напрями import наука as Н             # noqa: E402
 from app.core.напрями import оцінювачі as ОЦ        # noqa: E402
 
@@ -1528,6 +1529,38 @@ class МатрицяПрогалин(unittest.TestCase):
         self.assertIsNone(r["historical_diagnostic"]["effect_t_ha"])
         self.assertEqual(r["historical_diagnostic"]["reason"],
                          "NO_VALID_ATTAINABLE_REFERENCE")
+
+    def test_заблокована_дія_належить_саме_заблокованій_складовій(self):
+        """РЕГРЕСІЯ, знайдена на СПРАВЖНІХ даних господарства.
+
+        Заблокований сценарій завжди підписувався «добір гібрида». На
+        реальному прогоні це дало чотири поле-сезони, де перешкода була в
+        НОРМІ ВИСІВУ, а дія в payload указувала на гібрид. Власник
+        розділив ці дії прямо: густота належить
+        `action.adjust_seeding_rate`.
+        """
+        # Норма не записана, гібрид є → перешкода норми → дія норми.
+        r = d1(ПОЛІССЯ, "PL-01", норма_як="none", один_гібрид=True)
+        сцен = r["future_opportunity"]
+        self.assertEqual(сцен["status"], КВ.ЗАБЛОКОВАНО)
+        self.assertEqual(сцен["blocked_reason"], D1.НОРМА_НЕ_ЗАПИСАНА)
+        self.assertEqual(сцен["blocking_component"], Н.ГУСТОТА)
+        self.assertEqual(сцен["action_id"], "action.adjust_seeding_rate")
+        # Гібрида немає, норма є але плечей немає → перешкода гібрида.
+        r2 = d1(ПОЛІССЯ, "PL-01", без_гібрида=True, лише_поля=("PL-01",))
+        сцен2 = r2["future_opportunity"]
+        if сцен2["blocked_reason"] == D1.ГІБРИД_НЕ_ЗАПИСАНИЙ:
+            self.assertEqual(сцен2["blocking_component"], Н.ГЕНОТИП)
+            self.assertEqual(сцен2["action_id"], "action.select_hybrid")
+
+    def test_обидві_канонічні_дії_пропонуються_завжди(self):
+        """Генотип і норма — дві РІЗНІ дії, і жодна не підміняє іншу."""
+        д = згорток(ПОЛІССЯ)
+        с = Е3.сезон_поля(ціль(ПОЛІССЯ, "PL-01"), д)
+        ід = {x["action_id"] for x in наш_напрям(с, "hybrid")[
+            "possible_actions"]}
+        self.assertIn("action.select_hybrid", ід)
+        self.assertIn("action.adjust_seeding_rate", ід)
 
     def test_сценарій_без_жодного_контрасту_теж_несе_інваріант(self):
         """Навіть коли вибирати нема з чого, координати сценарію на місці."""
