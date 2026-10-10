@@ -1837,7 +1837,16 @@ class ВоротаПрийнятогоЗнімка(unittest.TestCase):
             "еталон-ca74ed810e317cf64a0f")
         self.assertEqual(п, "еталон-ca74ed810e317cf64a0f")
         self.assertTrue(стан["approved_summary_match"])
-        self.assertFalse(стан["canonical_money_stays_shut"])
+        # ЗБІГ ІДЕНТИФІКАТОРА — НЕ АВТОРИТЕТ ОРИГІНАЛЬНОГО АРТЕФАКТА.
+        #
+        # Тут стояло `assertFalse`: збіг із опублікованим ID читався як
+        # «гроші можуть відкритись». Після дрейфу методу це неправда —
+        # ID публічний, а оригінальних дайджестів артефакта й компаратора
+        # носій не несе. Ворота лишаються закритими, і сам стан тепер це
+        # прямо каже.
+        self.assertTrue(стан["canonical_money_stays_shut"])
+        self.assertTrue(стан[
+            "candidate_snapshot_id_only_not_original_artifact_authority"])
 
     def test_17_y0_факт_перемагає_застарілий_y4(self):
         """An accepted reference must not override a conflicting Y0 fact."""
