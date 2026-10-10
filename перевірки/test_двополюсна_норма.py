@@ -196,6 +196,46 @@ class КанонічнеНеЗсувається(unittest.TestCase):
 
 # ── 3 · БЕЗ КОМПАРАТОРА — НІ ЗНАКУ, НІ ВИГАДАНОГО НУЛЯ ──────────────────
 
+class ПошуковеСпостереженняНеЗаголовок(unittest.TestCase):
+    """Великі привабливі суми не стають ні заголовком, ні доказом норми.
+
+    На справжніх даних УСІ 36 знакових контрастів стоять на складовій
+    ГЕНОТИПУ і на класі LOCAL_OBSERVATIONAL_ASSOCIATION. Це спостережний
+    контраст полів одного господарства: ні доведена користь названого
+    гібрида, ні — тим паче — ефект НОРМИ. Аналіз гібридів відкладено, і
+    саме тому таке число мусить нести прямі застереження й бути
+    ВІДСУТНІМ у будь-якому зведенні норми.
+    """
+
+    def test_локальна_асоціація_позначена_пошуковою(self):
+        к = контраст(0.9, стан=D1.ЗАПИСАНЕ_КРАЩЕ,
+                     клас=D1.ЛОКАЛЬНА_АСОЦІАЦІЯ, subtype=Н.ГЕНОТИП)
+        self.assertTrue(к["is_a_low_exploratory_observation"])
+        self.assertFalse(к["is_a_validated_benefit_or_loss_of_a_named_genotype"])
+        self.assertFalse(к["is_a_seeding_rate_effect"])
+        self.assertTrue(к["must_not_be_a_d1_headline_number"])
+        self.assertTrue(к["must_be_absent_from_any_rate_summary"])
+        self.assertTrue(к["no_prescription_is_implied"])
+        self.assertTrue(к["genotype_analysis_is_parked"])
+        self.assertIn("NOT a seeding-rate effect", к["exploratory_warning"])
+
+    def test_світовий_перенос_не_зветься_пошуковим_але_й_не_присудом(self):
+        к = контраст(0.9, стан=D1.ЗАПИСАНЕ_КРАЩЕ, клас=D1.СВІТОВИЙ_ПЕРЕНОС)
+        self.assertFalse(к["is_a_low_exploratory_observation"])
+        self.assertTrue(к["no_prescription_is_implied"])
+        self.assertIn("not a prescription", к["exploratory_warning"])
+
+    def test_генотипове_число_не_зветься_ефектом_норми(self):
+        к = контраст(1.2, subtype=Н.ГЕНОТИП)
+        self.assertFalse(к["is_a_seeding_rate_effect"])
+        self.assertTrue(к["must_be_absent_from_any_rate_summary"])
+
+    def test_нормове_число_зветься_ефектом_норми(self):
+        к = контраст(1.2, subtype=Н.ГУСТОТА)
+        self.assertTrue(к["is_a_seeding_rate_effect"])
+        self.assertFalse(к["must_be_absent_from_any_rate_summary"])
+
+
 class БезКомпаратораЧислаНемає(unittest.TestCase):
 
     def test_немає_обраної_складової(self):
@@ -444,6 +484,34 @@ class ДвіНаДві(unittest.TestCase):
             "detection_bound_t_ha": 0.96})
         self.assertIsNone(
             м["signed_practice_contrast_of_the_rate"]["signed_t_ha"])
+
+    def test_зведення_норми_не_містить_генотипового_числа(self):
+        """Головна межа після зауваження координатора."""
+        м = self.матриця(
+            локальне={"ratio_alternative_over_recorded": 1.1,
+                      "evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ},
+            сценарій={"d1_component": Н.ГЕНОТИП,
+                      "signed_conditional_delta_y": 1.08,
+                      "evidence": {"evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ}})
+        зв = м["rate_summary"]
+        self.assertTrue(зв["contains_no_genotype_number"])
+        # Минуле норми — ВЛАСНЕ число норми, майбутнє генотипове не їде.
+        self.assertAlmostEqual(зв["signed_past_t_ha"], -1.0, places=6)
+        self.assertIsNone(зв["signed_future_t_ha"])
+        # Контраст напряму стоїть поруч ЛИШЕ щоб сказати, що він не нормовий.
+        нп = м["direction_level_practice_contrast"]
+        self.assertTrue(нп["shown_here_only_to_say_it_is_NOT_the_rate_number"])
+        self.assertTrue(нп["must_not_be_a_d1_headline_number"])
+
+    def test_порожнє_зведення_норми_не_підмінюється_генотипом(self):
+        м = self.матриця(
+            сценарій={"d1_component": Н.ГЕНОТИП,
+                      "signed_conditional_delta_y": 2.5,
+                      "evidence": {"evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ}})
+        зв = м["rate_summary"]
+        self.assertIsNone(зв["signed_past_t_ha"])
+        self.assertIsNone(зв["signed_future_t_ha"])
+        self.assertTrue(зв["contains_no_genotype_number"])
 
     def test_реалізовано_саме_для_норми(self):
         м = self.матриця()

@@ -1590,6 +1590,35 @@ def контраст_практики(вибір, знак, контекст):
         # Яка саме складова стоїть за цим числом — видно ОДРАЗУ, щоб
         # генотипове число не прочитали як нормове.
         rests_on_component=обраний.get("subtype"),
+        # ── ЩО ЦЕ ЧИСЛО Є І ЧИМ ВОНО НЕ Є ────────────────────────────
+        #
+        # На справжніх даних УСІ такі числа стоять на складовій
+        # ГЕНОТИПУ і на класі LOCAL_OBSERVATIONAL_ASSOCIATION, тобто на
+        # спостережному контрасті полів того самого господарства. Великі
+        # привабливі суми тут особливо небезпечні: їх легко прочитати як
+        # доведену користь або втрату НАЗВАНОГО гібрида, якою вони не є,
+        # і ще легше — як доказ, що працює зріз НОРМИ, яким вони не є
+        # зовсім. Аналіз гібридів відкладено Власником, тому це число
+        # лишається ПОШУКОВИМ спостереженням із прямими застереженнями.
+        is_a_low_exploratory_observation=(
+            клас != СВІТОВИЙ_ПЕРЕНОС),
+        is_a_validated_benefit_or_loss_of_a_named_genotype=False,
+        is_a_seeding_rate_effect=(обраний.get("subtype") == Н.ГУСТОТА),
+        must_not_be_a_d1_headline_number=True,
+        must_be_absent_from_any_rate_summary=(
+            обраний.get("subtype") != Н.ГУСТОТА),
+        no_prescription_is_implied=True,
+        genotype_analysis_is_parked=True,
+        exploratory_warning=(
+            "this contrast rests on an observational comparison between "
+            "this farm's own fields. It is NOT an independently validated "
+            "benefit or loss of the recorded hybrid, NOT a seeding-rate "
+            "effect, and NOT a prescription. Hybrid and variety analysis "
+            "is parked, so it stays an exploratory observation."
+            if клас != СВІТОВИЙ_ПЕРЕНОС else
+            "this contrast rests on a transferred source record and "
+            "remains conditional on its declared environment envelope; "
+            "it is not a prescription."),
         direction=("RECORDED_PRACTICE_WAS_BETTER" if сприятливо else
                    "RECORDED_PRACTICE_WAS_WORSE" if несприятливо else
                    "NO_MATERIAL_DIFFERENCE_FROM_THE_COMPARATOR"),
@@ -1917,6 +1946,24 @@ def дві_на_дві(норма, знак, контекст, ворота, п�
             "rests_on_component": ((практика or {}).get("comparator") or {}
                                    ).get("component"),
             "is_not_the_rate_number": True,
+            "is_a_low_exploratory_observation": (практика or {}).get(
+                "is_a_low_exploratory_observation"),
+            "is_a_seeding_rate_effect": (практика or {}).get(
+                "is_a_seeding_rate_effect"),
+            "must_not_be_a_d1_headline_number": True,
+            "exploratory_warning": (практика or {}).get(
+                "exploratory_warning"),
+            "shown_here_only_to_say_it_is_NOT_the_rate_number": True,
+        },
+        # ── ЗВЕДЕННЯ НОРМИ · ЛИШЕ ВЛАСНІ ЧИСЛА НОРМИ ─────────────────
+        "rate_summary": {
+            "signed_past_t_ha": контраст_норми,
+            "signed_future_t_ha": знак_майбутнього,
+            "contains_no_genotype_number": True,
+            "why": "a rate summary carries only numbers the seeding-rate "
+                   "component produced itself. A genotype observation is "
+                   "neither a rate effect nor evidence that the rate "
+                   "slice computes.",
         },
     }
 
