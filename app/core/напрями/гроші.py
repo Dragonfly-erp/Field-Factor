@@ -407,9 +407,17 @@ def ворота_ціни(запис, культура):
         "price_uah_t": str(_число(запис["price_uah_t"])),
         "as_of_date": запис["as_of_date"],
         "source": запис["source"],
+        "source_url": запис.get("source_url"),
+        "quoted_price_uah_t": запис.get("quoted_price_uah_t"),
         "vat_status": запис["vat_status"],
+        "source_vat_treatment": запис.get("source_vat_treatment"),
+        "ex_vat_basis": запис.get("ex_vat_basis"),
+        "ex_vat_assumption": запис.get("ex_vat_assumption"),
+        "vat_rate": запис.get("vat_rate"),
         "delivery_basis": запис["delivery_basis"],
         "price_class": запис["price_class"],
+        "quality_terms": запис.get("quality_terms"),
+        "is_an_actual_farm_sale": запис.get("is_an_actual_farm_sale"),
         "snapshot_version": запис["snapshot_version"],
         "farm": запис.get("farm"),
         "farm_ownership": власність,
@@ -487,6 +495,20 @@ def оцінити_недобір(знак, ворота, атрибуція=Non
                         "shortfall to value, and outperformance is not a "
                         "negative loss")
         return вихід
+    # A stored canonical Y4 shortfall that materially contradicts the
+    # recomputed Y0-vs-Y4-reference shortfall is never money-authoritative.
+    # This is an explicit, typed failure independent from mere low evidence.
+    if знак.get("y4_stored_shortfall_conflict") is True:
+        вихід["state"] = "Y4_STORED_SHORTFALL_CONFLICT"
+        вихід["why"] = (
+            "the stored Y4 physical shortfall conflicts with the shortfall "
+            "recomputed from canonical Y0 yield and the Y4 reference: "
+            "historical money is blocked, while physical values survive")
+        вихід["stored_shortfall_t_ha"] = знак.get(
+            "stored_physical_shortfall_t_ha")
+        вихід["physical_estimate_preserved"] = True
+        вихід["strict_attribution_disabled_due_to_conflict"] = True
+        return вихід
     # ВІДТВОРЕНИЙ ЕТАЛОН НЕ СТАЄ АВТОРИТЕТОМ. Якщо прогін відтворив еталон
     # із доступного джерела й відпечаток не збігся з прийнятим, канонічна
     # історична вартість не рахується: фізичне число лишається, гроші — ні.
@@ -510,10 +532,11 @@ def оцінити_недобір(знак, ворота, атрибуція=Non
     # невідомо, на якому з двох чисел стоїть недобір. Фізичний факт
     # лишається (він Y0), діагностика лишається, канонічна історична
     # вартість — ні: вона не вгадує, яке джерело істинне.
-    if знак.get("canonical_money_blocked_by_a_factual_conflict"):
+    if знак.get("historical_money_blocked_due_to_factual_conflict"):
         вихід["state"] = ФАКТИЧНИЙ_КОНФЛІКТ
-        вихід["factual_source_reconciliation"] = знак.get(
-            "factual_source_reconciliation")
+        вихід["y0_actual_t_ha"] = знак.get("y0_actual_t_ha")
+        вихід["y4_embedded_actual_t_ha"] = знак.get(
+            "y4_embedded_actual_t_ha")
         вихід["physical_estimate_preserved"] = True
         вихід["why"] = ("the Y0 factual yield of this row contradicts the "
                         "Y4 seam actual: the factual authority is Y0 and "

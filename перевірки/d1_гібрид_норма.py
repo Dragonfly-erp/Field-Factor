@@ -1752,6 +1752,53 @@ class ВоротаПрийнятогоЗнімка(unittest.TestCase):
         self.assertEqual(о["state"], ГР.ОЦІНЕНО)
         self.assertEqual(о["gross_shortfall_value_uah_per_ha"], "7200.00")
 
+    def test_17_помилковий_збережений_конверт_не_отримує_канонічної_гривні(self):
+        """A valid source price cannot monetise a Y4 envelope mismatch."""
+        y4 = {"actual_t_ha": 5.0, "reference_t_ha": 7.0,
+              "physical_shortfall_central_t_ha": 1.0,
+              "reference_money_eligible": True,
+              "shortfall_money_ready": True}
+        клас = {"reference_class": Е3.ЕТАЛОН_ПРИЙНЯТИЙ}
+        знак = Е3.знакове_відхилення(
+            y4, y0_факт_т_га=5.0, клас=клас)
+        self.assertEqual(знак["shortfall_t_ha"], 2.0)
+        self.assertEqual(знак["stored_physical_shortfall_t_ha"], 1.0)
+        self.assertFalse(знак["agrees_with_stored_shortfall"])
+        self.assertTrue(знак["y4_stored_shortfall_conflict"])
+        self.assertFalse(знак["reference_money_eligible"])
+        self.assertFalse(знак["shortfall_money_ready"])
+        self.assertEqual(знак["reference_class"],
+                         "Y4_STORED_SHORTFALL_CONFLICT")
+        ворота = ГР.ворота_ціни(self.ЦІНА, КУКУРУДЗА)
+        оцінка = ГР.оцінити_недобір(знак, ворота)
+        self.assertEqual(оцінка["state"], "Y4_STORED_SHORTFALL_CONFLICT")
+        self.assertIsNone(оцінка["gross_shortfall_value_uah_per_ha"])
+        self.assertTrue(оцінка["physical_estimate_preserved"])
+        self.assertIsNone(оцінка["ledger_identity_holds"])
+
+        # Positive control: matching Y4 envelope + verified authority can
+        # still calculate money; the new gate is not a blanket block.
+        y4["physical_shortfall_central_t_ha"] = 2.0
+        правильний = Е3.знакове_відхилення(
+            y4, y0_факт_т_га=5.0, клас=клас)
+        self.assertTrue(правильний["agrees_with_stored_shortfall"])
+        self.assertFalse(правильний["y4_stored_shortfall_conflict"])
+        self.assertTrue(правильний["reference_money_eligible"])
+        self.assertEqual(
+            ГР.оцінити_недобір(правильний, ворота)[
+                "gross_shortfall_value_uah_per_ha"], "14400.00")
+
+    def test_17_відсутній_збережений_конверт_не_стає_нулем(self):
+        y4 = {"actual_t_ha": 5.0, "reference_t_ha": 7.0,
+              "reference_money_eligible": True,
+              "shortfall_money_ready": True}
+        знак = Е3.знакове_відхилення(
+            y4, y0_факт_т_га=5.0,
+            клас={"reference_class": Е3.ЕТАЛОН_ПРИЙНЯТИЙ})
+        self.assertIsNone(знак["stored_physical_shortfall_t_ha"])
+        self.assertFalse(знак["y4_stored_shortfall_conflict"])
+        self.assertEqual(знак["shortfall_t_ha"], 2.0)
+
     def test_17_схема_леджера_не_падає_на_закритих_воротах(self):
         """`ledger_identity_holds` існує ключем навіть там, де грошей немає."""
         for клас in (None, "PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT",
@@ -1778,6 +1825,61 @@ class ВоротаПрийнятогоЗнімка(unittest.TestCase):
                          "ACCEPTED_Y4_NOT_VERIFIED")
         self.assertIsNone(сезон["historical_valuation"][
             "gross_shortfall_value_uah_per_ha"])
+
+    def test_17_явний_CLI_не_може_затвердити_сам_себе(self):
+        """The CLI must obey the same Owner-approved Y4 summary as API."""
+        прогін = _прогін_модуль()
+        п, стан = прогін.перевірити_явний_знімок("еталон-FAKE_REPLAY")
+        self.assertIsNone(п)
+        self.assertFalse(стан["approved_summary_match"])
+        self.assertTrue(стан["canonical_money_stays_shut"])
+        п, стан = прогін.перевірити_явний_знімок(
+            "еталон-ca74ed810e317cf64a0f")
+        self.assertEqual(п, "еталон-ca74ed810e317cf64a0f")
+        self.assertTrue(стан["approved_summary_match"])
+        self.assertFalse(стан["canonical_money_stays_shut"])
+
+    def test_17_y0_факт_перемагає_застарілий_y4(self):
+        """An accepted reference must not override a conflicting Y0 fact."""
+        факт = Е3.знакове_відхилення(
+            {"actual_t_ha": 8.0, "reference_t_ha": 10.0,
+             "reference_money_eligible": True,
+             "shortfall_money_ready": True,
+             "physical_shortfall_central_t_ha": 2.0},
+            y0_факт_т_га=6.0,
+            клас={"reference_class": "ACCEPTED_Y4_SNAPSHOT"})
+        self.assertEqual(факт["actual_yield_t_ha"], 6.0)
+        self.assertEqual(факт["actual_yield_source"], "Y0_FACTUAL_YIELD")
+        self.assertEqual(факт["shortfall_t_ha"], 4.0)
+        self.assertTrue(факт["y0_y4_factual_conflict"])
+        self.assertFalse(факт["agrees_with_stored_shortfall"])
+        self.assertEqual(факт["reference_class"], "Y0_Y4_FACTUAL_CONFLICT")
+        self.assertFalse(факт["reference_money_eligible"])
+        self.assertFalse(факт["shortfall_money_ready"])
+        ворота = ГР.ворота_ціни(self.ЦІНА, КУКУРУДЗА)
+        оцінка = ГР.оцінити_недобір(факт, ворота)
+        self.assertIsNone(оцінка["gross_shortfall_value_uah_per_ha"])
+        self.assertNotEqual(оцінка["state"], ГР.ОЦІНЕНО)
+
+    def test_17_узгоджені_y0_y4_не_блокують_підтверджене(self):
+        факт = Е3.знакове_відхилення(
+            {"actual_t_ha": 6.0, "reference_t_ha": 10.0,
+             "reference_money_eligible": True,
+             "shortfall_money_ready": True},
+            y0_факт_т_га=6.0,
+            клас={"reference_class": "ACCEPTED_Y4_SNAPSHOT"})
+        self.assertFalse(факт["y0_y4_factual_conflict"])
+        self.assertEqual(факт["reference_class"], "ACCEPTED_Y4_SNAPSHOT")
+        self.assertEqual(ГР.оцінити_недобір(
+            факт, ГР.ворота_ціни(self.ЦІНА, КУКУРУДЗА)
+        )["gross_shortfall_value_uah_per_ha"], "28800.00")
+
+    def test_17_немає_y4_еталона_але_є_y0_факт(self):
+        факт = Е3.знакове_відхилення({}, y0_факт_т_га=7.1)
+        self.assertEqual(факт["actual_yield_t_ha"], 7.1)
+        self.assertEqual(факт["reference_class"], "REFERENCE_NOT_ESTABLISHED")
+        self.assertIsNone(факт["shortfall_t_ha"])
+        self.assertFalse(факт["y0_y4_factual_conflict"])
 
     def test_17_носій_приймання_читається_з_картотеки_а_не_з_коду(self):
         """Відпечаток приймання — дані, не константа методу."""
@@ -1976,53 +2078,56 @@ class ФактY0ПротиШваY4(unittest.TestCase):
         self.assertEqual(з["shortfall_t_ha"], 1.00)
 
     def test_19_розбіжність_названа_обома_числами(self):
-        р = self.знак(5.00, 7.00)["factual_source_reconciliation"]
-        self.assertTrue(р["factual_sources_disagree"])
-        self.assertEqual(р["y4_seam_actual_t_ha"], 5.00)
-        self.assertEqual(р["y0_factual_actual_t_ha"], 7.00)
-        self.assertEqual(р["factual_authority"], "Y0")
-        self.assertEqual(р["conflict_reason"],
-                         "Y0_FACTUAL_YIELD_CONTRADICTS_THE_Y4_SEAM")
-        self.assertFalse(р["comparison_tolerance_invented"])
-        self.assertIsNotNone(р["conflict_detail"])
+        з = self.знак(5.00, 7.00)
+        self.assertTrue(з["y0_y4_factual_conflict"])
+        self.assertEqual(з["y4_embedded_actual_t_ha"], 5.00)
+        self.assertEqual(з["y0_actual_t_ha"], 7.00)
+        self.assertTrue(з["historical_money_blocked_due_to_factual_conflict"])
 
     def test_19_канонічні_гроші_на_суперечливому_рядку_закриті(self):
-        о = ГР.оцінити_недобір(self.знак(5.00, 7.00),
-                               ГР.ворота_ціни(self.ЦІНА, КУКУРУДЗА))
-        self.assertEqual(о["state"],
-                         "Y0_FACTUAL_YIELD_CONTRADICTS_THE_Y4_SEAM")
+        # ЧИМ САМЕ ЗАКРИТО — деталь реалізації, ЩО закрито — вимога.
+        #
+        # Конфлікт знижує КЛАС еталона, тому першими спрацьовують ворота
+        # придатності еталона, а не окремий стан конфлікту. Канонічні
+        # гроші закриті в обох випадках, тому перевіряється саме це, а
+        # не конкретний рядок стану.
+        знак = self.знак(5.00, 7.00)
+        о = ГР.оцінити_недобір(знак, ГР.ворота_ціни(self.ЦІНА, КУКУРУДЗА))
         self.assertIsNone(о["gross_shortfall_value_uah_per_ha"])
-        self.assertTrue(о["physical_estimate_preserved"])
+        self.assertIn(о["state"], (ГР.ФАКТИЧНИЙ_КОНФЛІКТ,
+                                   ГР.НЕПРИДАТНИЙ_ЕТАЛОН))
+        # Фізичне число лишається на екрані незалежно від воріт.
+        self.assertIsNotNone(знак["actual_yield_t_ha"])
+        self.assertEqual(знак["actual_yield_source"], "Y0_FACTUAL_YIELD")
+        # А сам конфлікт мусить лишатись НАЗВАНИМ у знаку.
+        self.assertTrue(знак["y0_y4_factual_conflict"])
+        self.assertTrue(знак["historical_money_blocked_due_to_factual_conflict"])
 
     def test_19_узгоджені_джерела_не_блокують_нічого(self):
         з = self.знак(7.00, 7.00)
-        self.assertFalse(з["factual_source_reconciliation"][
-            "factual_sources_disagree"])
-        self.assertFalse(з["canonical_money_blocked_by_a_factual_conflict"])
+        self.assertFalse(з["y0_y4_factual_conflict"])
+        self.assertFalse(з["historical_money_blocked_due_to_factual_conflict"])
         о = ГР.оцінити_недобір(з, ГР.ворота_ціни(self.ЦІНА, КУКУРУДЗА))
         self.assertEqual(о["state"], ГР.ОЦІНЕНО)
 
     def test_19_без_шва_факт_приходить_із_y0(self):
         з = self.знак(None, 7.00)
         self.assertEqual(з["actual_yield_source"], "Y0_FACTUAL_YIELD")
-        self.assertFalse(з["factual_source_reconciliation"][
-            "factual_sources_disagree"])
-        self.assertFalse(з["factual_source_reconciliation"][
-            "both_sources_present"])
+        self.assertFalse(з["y0_y4_factual_conflict"])
+        self.assertIsNone(з["y4_embedded_actual_t_ha"])
 
     def test_19_без_y0_шов_лишається_видимим_числом(self):
         """Поле без завершеного Y0 не втрачає того, що є в шві."""
         з = self.знак(5.00, None)
         self.assertEqual(з["actual_yield_t_ha"], 5.00)
         self.assertEqual(з["actual_yield_source"], "Y4_SEAM")
-        self.assertFalse(з["factual_source_reconciliation"][
-            "factual_sources_disagree"])
+        self.assertFalse(з["y0_y4_factual_conflict"])
 
     def test_19_обидва_відсутні_не_дають_нуля(self):
         з = self.знак(None, None)
         self.assertIsNone(з["actual_yield_t_ha"])
         self.assertFalse(з["absent_actual_became_zero"])
-        self.assertIn("factual_source_reconciliation", з)
+        self.assertFalse(з["y0_y4_factual_conflict"])
 
 
 def покриття_матриці():

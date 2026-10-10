@@ -56,7 +56,9 @@ from app.core.еталон import джерела as ДЖ          # noqa: E402
     "operations": ("field_id", "рік"),
     "weather_season": ("field_id", "культура", "рік"),
     "geometry_index": ("field_id",),
-    "soil_zones": ("field_id", "зона"),
+    # Raw ґрунт.json has `zone_id`, NOT a column named `зона`.
+    # The old declaration silently lost identities for all 63 rows.
+    "soil_zones": ("field_id", "zone_id"),
 }
 
 
@@ -90,6 +92,16 @@ def _тожсамість(запис, ключі):
     if not all(к in запис for к in ключі):
         return None
     return "|".join(str(запис.get(к)) for к in ключі)
+
+
+def _перевірити_зерно_зон():
+    """Static actual-schema guard; no private identifiers in tracked tests."""
+    if КЛЮЧІ_РЯДКА["soil_zones"] != ("field_id", "zone_id"):
+        raise AssertionError("soil zones must use the source's zone_id")
+    sample = {"field_id": "TEST_FIELD_A", "zone_id": "TEST_FIELD_A_Z1"}
+    if _тожсамість(sample, КЛЮЧІ_РЯДКА["soil_zones"]) != (
+            "TEST_FIELD_A|TEST_FIELD_A_Z1"):
+        raise AssertionError("soil zone identity was lost from reconciliation")
 
 
 def звірити_джерела(корінь, прийняте):

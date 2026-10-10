@@ -76,6 +76,8 @@ jobs:
       #   python -X utf8 перевірки/d1_реальні_133.py       #       --private-root <корінь> --вимагати-джерело
       # Його не можна запустити в цьому CI, бо приватні дані в Git не
       # виїжджають; його результат приходить receipt-ом прогону.
+      - name: Validate canonical Y4 field-zone identity grain (no private records)
+        run: python -X utf8 -c "from перевірки.y4_звірка_приймання import _перевірити_зерно_зон; _перевірити_зерно_зон()"
       - name: SMOKE ONLY · real-data gate imports (reports NOT RUN in CI, never a real-data PASS)
         run: python -X utf8 "перевірки/d1_реальні_133.py"
       # Той самий файл у режимі приймання МУСИТЬ падати без джерела.
