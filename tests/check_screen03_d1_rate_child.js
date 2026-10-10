@@ -473,6 +473,23 @@ assert(!/рекоменд|оптимальн/i.test(повнаДеталь),
 assert.strictEqual((повнаДеталь.match(/Не встановлено<\/em>/g)||[]).length,4,
   'all four cells still state their named absence inside the full detail');
 
+/* ── 13б · КОЛИ ВЛАСНИК — САМА НОРМА, НІЧОГО НЕ ХОВАЄТЬСЯ ────────── */
+const норм=JSON.parse(JSON.stringify(РЕКОРД));
+норм.effect_estimates[0].component='SEEDING_DENSITY';
+норм.effect_estimates[0].diagnostic_contribution_to_yield_gap_t_ha=0.55;
+норм.conditional_scenarios[0].d1_component='SEEDING_DENSITY';
+норм.quantities.d1_selected_component.value='SEEDING_DENSITY';
+delete норм.quantities.d1_gene_ratio;
+state.decisionChild='Норма висіву';
+const своєЧисло=context.__detail(норм);
+state.decisionChild=null;
+assert(/0,55/.test(своєЧисло),
+  'the rate’s OWN D1 number must not be hidden by the owner scoping');
+assert(!/е03-rate-scope/.test(своєЧисло),
+  'with nothing moved out there is no scope note to show');
+assert(/Умовні сценарії наступного сезону/.test(своєЧисло),
+  'a rate-owned scenario stays in the rate detail');
+
 /* ── 14 · ГЕОМЕТРІЯ ДЕВʼЯТИ ПЕЛЮСТОК НЕ ЗМІНЕНА ─────────────────── */
 assert(!/е03-rate/.test(source.slice(0,source.indexOf('  const d1Reasons={'))),
   'the rate child introduces no markup above the D1 renderers, where the petal geometry lives');
