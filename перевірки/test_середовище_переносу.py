@@ -274,13 +274,107 @@ class ЗаписиДжерел(unittest.TestCase):
         self.assertEqual(е["tested_rates_seeds_per_ha"], [20000, 57000])
         self.assertIn("would be invention", е["why_no_field_number"])
 
-    def test_жоден_новий_запис_не_став_виконуваним(self):
-        """Розширення бібліотеки не відкриває нових чисел саме по собі."""
+    def test_контекстний_запис_не_відкриває_числа(self):
+        """Розширення бібліотеки контекстом не відкриває нових чисел.
+
+        Перша редакція цієї перевірки стверджувала «виконуваний рівно
+        один». Це був ПРОКСІ до намір, а не сам намір, і він зламався
+        тоді, коли в бібліотеку законно увійшла справжня таблиця плечей
+        із опублікованим LSD. Намір був інший: запис, який не має
+        плечей, не стає виконуваним від самої своєї присутності.
+        """
         виконувані = [з["evidence_id"] for з in Н.реєстр()["records"]
                       if з.get("role") == Н.ВИКОНУВАНИЙ]
         self.assertNotIn(АЙОВА, виконувані)
         self.assertNotIn(НЕБРАСКА, виконувані)
-        self.assertEqual(len(виконувані), 1)
+        self.assertNotIn("ev.maize.density.significance_ceiling."
+                         "hungary_meadow.2005", виконувані)
+
+    def test_кожен_виконуваний_має_плечі_опору_і_невизначеність(self):
+        """Виконуваність вимагає форми, а не лише ролі."""
+        for з in Н.реєстр()["records"]:
+            if з.get("role") != Н.ВИКОНУВАНИЙ:
+                continue
+            ід = з["evidence_id"]
+            е = з["effect"]
+            self.assertEqual(е["kind"], Н.ТАБЛИЦЯ_ПЛЕЧЕЙ, ід)
+            поверхні = (е.get("arms_by_row_spacing_cm")
+                        or е.get("arms"))
+            self.assertTrue(поверхні, ід)
+            self.assertTrue(е["tested_support"], ід)
+            self.assertTrue(е["source_unit_of_the_rate"], ід)
+            self.assertTrue(з["uncertainty"]["type"], ід)
+            self.assertFalse(з["mapping"][
+                "interpolation_between_tested_steps_permitted"], ід)
+            self.assertFalse(з["mapping"][
+                "sown_seeds_equal_established_stand"], ід)
+
+    def test_поливний_запис_НЕ_дотягується_до_дощового_поля(self):
+        """Головна межа нового виконуваного запису.
+
+        Це найспокусливіша таблиця в бібліотеці: три рівні густоти
+        70/80/90 тис. саме в тій смузі, яку господарство сіє, з
+        опублікованим LSD 0.03 т/га і розрішеним внутрішнім оптимумом.
+        І вона ПОЛИВНА — 5-8 поливів нормою 2000-4000 м3/га. Для поля,
+        чий режим води не записано, ворота мусять її відмовити.
+        """
+        з = self.запис("ev.maize.density.arms.irrigated_dark_chestnut."
+                       "kherson.2020")
+        self.assertEqual(з["role"], Н.ВИКОНУВАНИЙ)
+        self.assertEqual(з["gates"]["water_regime"], [Н.ПОЛИВ])
+        self.assertIn(Н.РЕЖИМ_НЕ_ЗАПИСАНИЙ, з["gates"]["water_regime_excluded"])
+        self.assertIn(Н.БЕЗ_ПОЛИВУ, з["gates"]["water_regime_excluded"])
+        # І ворота справді відмовляють, а не лише оголошують це.
+        контекст = {"crop": "Кукурудза на зерно", "crop_group": "maize",
+                    "water_regime": Н.РЕЖИМ_НЕ_ЗАПИСАНИЙ,
+                    "seeding_rate_value": 78.0,
+                    "seeding_rate_unit_class": Н.ТИС_НАСІНИН_ГА,
+                    "local_practice_rank": None}
+        вик, _, відх = Н.підібрати(Н.ГУСТОТА, контекст)
+        self.assertNotIn(з["evidence_id"],
+                         [в["evidence_id"] for в in вик])
+        причина = next(в for в in відх
+                       if в["evidence_id"] == з["evidence_id"])
+        self.assertIn("REGIME", причина["reason"])
+
+    def test_поливний_запис_несе_розрішений_внутрішній_оптимум(self):
+        з = self.запис("ev.maize.density.arms.irrigated_dark_chestnut."
+                       "kherson.2020")
+        е = з["effect"]
+        self.assertEqual(е["interior_optimum_plants_per_ha"], 80000)
+        self.assertTrue(е["interior_optimum_is_statistically_resolved"])
+        плечі = е["arms"]["across_hybrids_and_sowing_dates"]["arms"]
+        self.assertEqual(len(плечі), 3)
+        # Відповідь НЕ монотонна: 70->80 плюс, 80->90 мінус.
+        напрями = {(п["from_plants_per_ha"], п["to_plants_per_ha"]):
+                   п["direction"] for п in плечі}
+        self.assertEqual(напрями[(70000, 80000)], "POSITIVE")
+        self.assertEqual(напрями[(80000, 90000)], "NEGATIVE")
+        self.assertTrue(all(п["significant_at_lsd5"] for п in плечі))
+        # Величина названа чесно: увесь ефект менший за два відсотки.
+        self.assertIn("under", е["honest_magnitude_note"])
+
+    def test_взаємодія_гібрид_густота_задокументована_але_не_виконувана(self):
+        е = self.запис("ev.maize.density.arms.irrigated_dark_chestnut."
+                       "kherson.2020")["effect"]
+        в = е["documented_genotype_by_density_interaction"]
+        self.assertEqual(sorted(в["direction_by_hybrid"].values()),
+                         ["NEGATIVE_WITH_DENSITY", "POSITIVE_WITH_DENSITY",
+                          "POSITIVE_WITH_DENSITY"])
+        self.assertIn("parked", в["why_not_an_executable_surface"])
+        # Вона НЕ є поверхнею плечей, тобто з неї не рахується.
+        self.assertNotIn("documented_genotype_by_density_interaction",
+                         е["arms"])
+
+    def test_DOI_знайдено_а_не_оголошено_відсутнім(self):
+        """Спершу я записав «DOI не зареєстровано». Це було неправдою."""
+        з = self.запис("ev.maize.density.arms.irrigated_dark_chestnut."
+                       "kherson.2020")
+        self.assertEqual(з["source"]["doi"],
+                         "10.32636/01308521.2020-(67)-2-2")
+        self.assertNotIn("no_doi_is_registered_for_this_article", з["source"])
+        self.assertIn("ISSN 0130-8521", з["verified"]["doi_resolved_via"])
+        self.assertIn("29-43", з["verified"]["doi_resolved_via"])
 
     def test_опора_норми_трьох_джерел_не_перетинається_в_одну(self):
         """Три джерела тестували РІЗНІ діапазони, і це видно з записів."""

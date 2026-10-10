@@ -1,6 +1,6 @@
 {
   "schema": "fieldfactor.global-crop-response-evidence/v1.0",
-  "model_version": "global-crop-response-evidence/1.5.0",
+  "model_version": "global-crop-response-evidence/1.6.0",
   "last_verified": "2026-10-10",
   "what_this_is": "One versioned offline registry of WORLD research facts about genotype and seeding-density yield response. Farm data never enters this file. No country, region, farm or field decides a match: matching uses agronomic context only. Multiple geographically relevant studies are retained with actual experimental population and soil/water context, but no source becomes an executable field coefficient until the recorded alternative and weather/soil/N comparability are established.",
   "runtime_network_access": false,
@@ -1900,6 +1900,280 @@
         "central": null,
         "high": null,
         "note": "Analysis of variance is stated but no LSD or standard error is printed, so no interval is available and none is invented."
+      }
+    },
+    {
+      "evidence_id": "ev.maize.density.arms.irrigated_dark_chestnut.kherson.2020",
+      "model_version": "1.6.0",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "maize",
+      "crop_scientific_name": "Zea mays L.",
+      "role": "ELIGIBLE_EXECUTABLE_CONTRAST",
+      "verified": {
+        "full_text_read": true,
+        "date": "2026-10-10",
+        "by": "full fifteen-page text read from the journal's open PDF",
+        "source_file": "https://phzt-journal.isgkr.com.ua/ua-67(2)/2.pdf",
+        "what_was_read": "methods (site, soil description with humus and pH, forecrop, tillage, the irrigation regime with its number of applications and seasonal norms, the three sowing dates, three hybrids and three density levels) and Table 2 in full: every A x B x C yield cell, the marginal means for all three factors, and the LSD05 values for both partial differences and main effects.",
+        "doi_resolved_via": "the article carries no DOI on its own PDF; it was located in Crossref through the journal ISSN 0130-8521 and matched on issue (67)-2 and pages 29-43, which agree with the PDF exactly"
+      },
+      "source": {
+        "authors": "Vozhegova R., Drobit O., Shebanin V., Drobitko A.",
+        "year": 2020,
+        "title": "Growing of maize hybrids of intensive type in the conditions of climate change under irrigation",
+        "journal": "Foothill and mountain agriculture and stockbreeding (Передгірне та гірське землеробство і тваринництво), 2020, (67)-2, 29-43",
+        "doi": "10.32636/01308521.2020-(67)-2-2",
+        "issn": "0130-8521",
+        "url": "https://doi.org/10.32636/01308521.2020-(67)-2-2",
+        "publication_type": "FACTORIAL_FIELD_TRIAL",
+        "studies": 1,
+        "sites": 1,
+        "site_years": 3,
+        "countries": 1,
+        "observations": 27,
+        "design": "Three sowing dates (II and III decade of April, I decade of May) x three hybrids (Tendra, Skadovskyi, Kakhovskyi) x three plant densities (70 / 80 / 90 thousand plants per ha), 2014-2016, irrigated dark chestnut medium loam, Kherson oblast. Barley forecrop, gypsum 5 t/ha, deep ploughing 25-27 cm. FIVE TO EIGHT vegetation irrigations of 400-500 m3/ha; seasonal irrigation norm 2000-4000 m3/ha depending on hybrid.",
+        "comparator_control": "the trial's own 70 000 plants per ha level",
+        "comparator_treatment": "the trial's own 80 000 or 90 000 plants per ha level",
+        "table": "Table 2",
+        "title_uk": "Вирощування гібридів кукурудзи інтенсивного типу в умовах зміни клімату за умов зрошення"
+      },
+      "gates": {
+        "crop_group": [
+          "maize"
+        ],
+        "water_regime": [
+          "IRRIGATED"
+        ],
+        "water_regime_excluded": [
+          "RAINFED_NO_IRRIGATION_RECORD",
+          "WATER_REGIME_NOT_RECORDED"
+        ],
+        "recorded_practice_must_map_to": "A_STAND_INSIDE_THE_TESTED_DENSITY_SUPPORT",
+        "requires_context_keys": [
+          "crop_group",
+          "water_regime"
+        ],
+        "requires_recorded": [
+          "seeding_rate_value",
+          "seeding_rate_unit_class"
+        ],
+        "stand_support_plants_per_ha": [
+          70000,
+          90000
+        ],
+        "source_agroclimatic_match_rule": "the field must be IRRIGATED maize: this trial applied five to eight irrigations of 400-500 m3/ha for a seasonal norm of 2000-4000 m3/ha, so its density response is the response of a crop whose water supply was managed. A field whose irrigation is not recorded is NOT a match and the water-regime gate refuses it.",
+        "excludes": [
+          "any field that is rainfed or whose water regime is not recorded: the whole trial ran under irrigation",
+          "any stand outside 70 000-90 000 established plants per ha",
+          "a recorded rate whose unit cannot be placed on a seed or stand scale"
+        ]
+      },
+      "effect": {
+        "kind": "ARM_TABLE_OF_SIGNED_CONTRASTS",
+        "quantity": "GRAIN_YIELD",
+        "unit": "t/ha",
+        "orientation": "DELTA_OF_THE_HIGHER_DENSITY_MINUS_THE_LOWER",
+        "percent_of": "GRAIN_YIELD_OF_THE_LOWER_DENSITY_ARM",
+        "denominator": "the marginal mean grain yield of the lower-density level over all hybrids and sowing dates, 2014-2016",
+        "source_unit_of_the_rate": "ESTABLISHED_PLANTS_PER_HA",
+        "ratio_treatment_over_control": 1.00703,
+        "arms": {
+          "across_hybrids_and_sowing_dates": {
+            "arms": [
+              {
+                "from_plants_per_ha": 70000,
+                "to_plants_per_ha": 80000,
+                "delta_yield_t_ha": 0.19,
+                "denominator_yield_t_ha": 11.38,
+                "ratio_to_over_from": 1.016696,
+                "significant_at_lsd5": true,
+                "lsd5_t_ha": 0.03,
+                "direction": "POSITIVE",
+                "surface": "across_hybrids_and_sowing_dates"
+              },
+              {
+                "from_plants_per_ha": 80000,
+                "to_plants_per_ha": 90000,
+                "delta_yield_t_ha": -0.11,
+                "denominator_yield_t_ha": 11.57,
+                "ratio_to_over_from": 0.990493,
+                "significant_at_lsd5": true,
+                "lsd5_t_ha": 0.03,
+                "direction": "NEGATIVE",
+                "surface": "across_hybrids_and_sowing_dates"
+              },
+              {
+                "from_plants_per_ha": 70000,
+                "to_plants_per_ha": 90000,
+                "delta_yield_t_ha": 0.08,
+                "denominator_yield_t_ha": 11.38,
+                "ratio_to_over_from": 1.00703,
+                "significant_at_lsd5": true,
+                "lsd5_t_ha": 0.03,
+                "direction": "POSITIVE",
+                "surface": "across_hybrids_and_sowing_dates"
+              }
+            ],
+            "lsd5_density_t_ha": 0.03,
+            "what_this_surface_is": "the Factor C main effect: the density response averaged over three hybrids and three sowing dates across three years"
+          }
+        },
+        "tested_support": {
+          "min_tested_plants_per_ha": 70000,
+          "max_tested_plants_per_ha": 90000,
+          "tested_levels_plants_per_ha": [
+            70000,
+            80000,
+            90000
+          ]
+        },
+        "marginal_means_t_ha": {
+          "70000": 11.38,
+          "80000": 11.57,
+          "90000": 11.46
+        },
+        "interior_optimum_plants_per_ha": 80000,
+        "interior_optimum_is_statistically_resolved": true,
+        "why_the_optimum_is_resolved": "the main-effect LSD05 for density is 0.03 t/ha, and both the 70->80 gain of +0.19 and the 80->90 loss of -0.11 exceed it, so the trial resolves an interior optimum at 80 000 plants per ha rather than a monotone response.",
+        "lsd5_main_effects_t_ha": {
+          "sowing_date": 0.03,
+          "hybrid": 0.02,
+          "density": 0.03
+        },
+        "lsd5_partial_differences_t_ha": {
+          "sowing_date": 0.09,
+          "hybrid": 0.06,
+          "density": 0.08
+        },
+        "documented_genotype_by_density_interaction": {
+          "sowing_window": "III decade of April",
+          "lsd5_partial_t_ha": 0.08,
+          "cells_t_ha": {
+            "Skadovskyi": {
+              "70000": 11.38,
+              "80000": 11.8,
+              "90000": 11.92
+            },
+            "Kakhovskyi": {
+              "70000": 13.69,
+              "80000": 13.35,
+              "90000": 12.02
+            },
+            "Tendra": {
+              "70000": 9.98,
+              "80000": 10.42,
+              "90000": 10.59
+            }
+          },
+          "direction_by_hybrid": {
+            "Skadovskyi": "POSITIVE_WITH_DENSITY",
+            "Kakhovskyi": "NEGATIVE_WITH_DENSITY",
+            "Tendra": "POSITIVE_WITH_DENSITY"
+          },
+          "why_not_an_executable_surface": "these cells sit inside one sowing date, so hybrid is confounded with sowing window, and genotype analysis is parked. The interaction is recorded so it is not lost, not so it can be computed from."
+        },
+        "is_a_percent_of_a_yield_gap": false,
+        "is_a_per_year_trend": false,
+        "honest_magnitude_note": "the whole density main effect spans 0.19 t/ha from the worst to the best level on an 11.4-11.6 t/ha crop, which is under two per cent. The optimum is real and resolved, and it is small."
+      },
+      "source_environment_envelope": {
+        "water_regime": {
+          "one_of": [
+            "IRRIGATED"
+          ]
+        },
+        "soil_texture_class": {
+          "not_comparable": "the source states a soil TYPE and a textural family in the local classification ('dark chestnut medium loam, slightly solonetzic'), not a USDA textural class"
+        },
+        "cation_exchange_capacity": {
+          "source_does_not_state": "the paper reports exchangeable potassium, nitrate nitrogen and mobile phosphorus but no exchange capacity"
+        },
+        "organic_matter": {
+          "min": 2.2,
+          "max": 2.2
+        },
+        "growing_season_precipitation": {
+          "source_does_not_state": "the crop's water supply came from irrigation of 2000-4000 m3/ha on top of rainfall, and the rainfall total is not stated, so no comparable precipitation envelope exists"
+        },
+        "spring_precipitation": {
+          "source_does_not_state": "not reported by the source"
+        },
+        "autumn_precipitation": {
+          "source_does_not_state": "not reported by the source"
+        },
+        "growing_degree_days_above_10": {
+          "source_does_not_state": "not reported by the source"
+        },
+        "days_tmax_above_30": {
+          "source_does_not_state": "not reported by the source"
+        },
+        "shortwave_radiation": {
+          "source_does_not_state": "not reported by the source"
+        }
+      },
+      "source_environment": {
+        "country": "Ukraine",
+        "region": "Southern Steppe, Kherson oblast",
+        "site": "Instytut zroshuvanoho zemlerobstva NAAN experimental field",
+        "years": [
+          2014,
+          2015,
+          2016
+        ],
+        "water_regime": "IRRIGATED",
+        "irrigations_per_season": [
+          5,
+          8
+        ],
+        "irrigation_application_m3_ha": [
+          400,
+          500
+        ],
+        "seasonal_irrigation_norm_m3_ha": [
+          2000,
+          4000
+        ],
+        "soil": "dark chestnut medium loam, slightly solonetzic",
+        "humus_percent_in_the_ploughed_layer": 2.2,
+        "ph": [
+          6.9,
+          7.4
+        ],
+        "forecrop": "barley",
+        "why_this_matters": "this is the library's first maize density arm table with a published LSD whose tested levels straddle the rates this farm sows. It is also IRRIGATED, which is exactly why it must not reach a field whose irrigation is unrecorded."
+      },
+      "transfer": {
+        "state": "LIMITED_TRANSFER",
+        "note": "Executable for an IRRIGATED maize field whose stand falls inside 70 000-90 000 plants per ha. Refused by the water-regime gate for any rainfed or unrecorded-regime field.",
+        "limitations": [
+          "one site over three years on one soil type",
+          "the crop was irrigated with 2000-4000 m3/ha: its density response is that of a managed water supply",
+          "plants per ha is an ESTABLISHED stand; a farm recording SOWN seeds has only an upper bound on it",
+          "the direction of the response differs by hybrid, and genotype is not matched"
+        ]
+      },
+      "overlap_claim_id": "overlap.d1.rate_vs_soil_fertility",
+      "mapping": {
+        "source_control_population": 70000,
+        "source_treatment_population": 90000,
+        "source_population_unit": "ESTABLISHED_PLANTS_PER_HA",
+        "source_population_treatments": [
+          70000,
+          80000,
+          90000
+        ],
+        "how_the_control_is_verified": "the control is the trial's own 70 000 plants/ha level, not a farm median.",
+        "sown_seeds_equal_established_stand": false,
+        "interpolation_between_tested_steps_permitted": false,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_not": "three tested levels do not define a curve, and the response is not monotone: it turns between 80 and 90 thousand plants per ha."
+      },
+      "uncertainty": {
+        "type": "PER_ARM_DIFFERENCE_AGAINST_PUBLISHED_LSD5",
+        "low": null,
+        "central": null,
+        "high": null,
+        "note": "Significance is decided by the published LSD05 of the density main effect, 0.03 t/ha. Partial differences carry their own larger LSD05 of 0.08 t/ha and are used where a single cell is read rather than a marginal mean."
       }
     }
   ],
