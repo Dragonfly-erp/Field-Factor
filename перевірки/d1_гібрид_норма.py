@@ -1915,6 +1915,77 @@ class ВоротаПрийнятогоЗнімка(unittest.TestCase):
             self.assertTrue(пров["canonical_money_stays_shut"])
 
 
+# ── 17-B · TRUSTED ORIGINAL Y4 ARTIFACT, NOT A SELF-DECLARED ID ─────────
+class ОригіналиПриймання(unittest.TestCase):
+    """The Owner-approved summary must bind the actual original bytes."""
+
+    def test_full_signed_original_acceptance_and_adversarial_failures(self):
+        import hashlib
+        import tempfile
+        from types import SimpleNamespace
+
+        модуль = _прогін_модуль()
+        snap = "еталон-SYNTHETIC-APPROVED"
+        farm = "SYNTHETIC-FARM"
+        original_commit = "b" * 40
+        src_hash = "c" * 64
+        with tempfile.TemporaryDirectory() as tmp:
+            base = pathlib.Path(tmp)
+            y4 = base / "original-y4.json"
+            comp = base / "original-comparators.json"
+            y4.write_text('{"source":"archived original"}', encoding="utf-8")
+            comp.write_text('{"source":"approved comparator"}', encoding="utf-8")
+            digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+            h1, h2 = digest(y4), digest(comp)
+            summary = {
+                "data_snapshot_id": snap,
+                "git_sha": original_commit,
+                "authority": ["DEC-030", "DEC-031", "DEC-032"],
+                "source_states": {
+                    "field_registry": {"sha256": src_hash}},
+                "accepted_reference_artifact_sha256": h1,
+                "accepted_comparator_profiles_sha256": h2,
+            }
+            carrier = {
+                "accepted_snapshot_id": snap,
+                "farm_id": farm,
+                "accepted_method_git_sha": original_commit,
+                "accepted_at": "2026-10-07",
+                "accepted_decision": "DEC-030",
+                "accepted_reference_artifact_sha256": h1,
+                "accepted_comparator_profiles_sha256": h2,
+            }
+            context = SimpleNamespace(
+                знімок=snap, стан_джерел={
+                    "field_registry": {"sha256": src_hash}})
+            def verify(record=carrier, approval=summary, ctx=context):
+                return модуль.перевірити_прийняті_оригінали(
+                    base, farm, ctx, y4, comp,
+                    підсумок=approval, запис_приймання=record)
+            self.assertTrue(verify()["original_y4_reference_verified"])
+            self.assertFalse(verify()["canonical_money_stays_shut"])
+            wrong_farm = dict(carrier, farm_id="OTHER-FARM")
+            self.assertFalse(verify(wrong_farm)["original_y4_reference_verified"])
+            no_decision = dict(carrier, accepted_decision=None)
+            self.assertFalse(verify(no_decision)["original_y4_reference_verified"])
+            wrong_method = dict(carrier, accepted_method_git_sha="d" * 40)
+            self.assertFalse(verify(wrong_method)["original_y4_reference_verified"])
+            wrong_sources = SimpleNamespace(
+                знімок=snap, стан_джерел={
+                    "field_registry": {"sha256": "e" * 64}})
+            self.assertFalse(verify(ctx=wrong_sources)["original_y4_reference_verified"])
+            no_approved_digest = dict(summary)
+            no_approved_digest.pop("accepted_reference_artifact_sha256")
+            self.assertFalse(verify(approval=no_approved_digest)[
+                "original_y4_reference_verified"])
+            # A forged private carrier cannot approve a replay whose bytes
+            # were NEVER anchored in the approved versioned Y4 summary.
+            comp.write_text('{"source":"recomputed new comparator"}',
+                            encoding="utf-8")
+            forged = dict(carrier, accepted_comparator_profiles_sha256=digest(comp))
+            self.assertFalse(verify(forged)["original_y4_reference_verified"])
+
+
 def _прогін_модуль():
     """Модуль прогону екрана 03 · той самий, що вантажить `api.py`."""
     import importlib.util
