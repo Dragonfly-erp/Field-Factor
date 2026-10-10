@@ -997,6 +997,53 @@ def світовий(підтип, контекст):
     обраний = виконувані[0]
     записане_це = ((обраний.get("gates") or {})
                    .get("recorded_practice_must_map_to") or "CONTROL")
+    # ── ТАБЛИЦЯ ПЛЕЧЕЙ · ДРУГА ФОРМА ЧИСЛОВОГО ДОКАЗУ ────────────────────
+    #
+    # Факторний польовий дослід дає не одне пулове відношення, а таблицю
+    # плечей із власним LSD. Тут вона й читається: записана норма
+    # кладеться на шкалу насінин, стояння лишається ВЕРХНЬОЮ межею (бо
+    # сходість не записана й не вигадується), і відповідь — конверт
+    # знакових плечей, які джерело оголосило значимими.
+    #
+    # НУЛЬ ТУТ — РЕЗУЛЬТАТ. Коли жодне застосовне плече не значиме,
+    # складова лишається ОЦІНЕНОЮ з відношенням рівно 1.0: джерело
+    # сказало «матеріального ефекту немає», і це відповідь, а не
+    # відсутність відповіді.
+    if (обраний.get("effect") or {}).get("kind") == Н.ТАБЛИЦЯ_ПЛЕЧЕЙ:
+        розбір = контекст.get("seeding_rate_record") or {}
+        конверт = Н.конверт_плечей(
+            обраний, розбір.get("value"), розбір.get("unit_class"),
+            сходість=контекст.get("measured_emergence_fraction"))
+        порахувалось = конверт.get("state") in (
+            "SIGNED_ARM_ENVELOPE", Н.НЕМА_МАТЕРІАЛЬНОГО_ЕФЕКТУ)
+        значимі = конверт.get("significant_arms") or []
+        найкраще = max(значимі, key=lambda п: п["delta_yield_t_ha"],
+                       default=None) if значимі else None
+        r = (float(найкраще["ratio_to_over_from"]) if найкраще
+             else (1.0 if конверт.get("no_material_effect") else None))
+        return dict(
+            спільне,
+            status=(ОЦІНЕНО_ЧИСЛОМ if порахувалось and r is not None
+                    else НЕ_ОЦІНЕНО_СКЛАДОВА),
+            why=(None if порахувалось else конверт.get("state")),
+            evidence_class=СВІТОВИЙ_ПЕРЕНОС,
+            strength=E.EvidenceStrength.LOW,
+            ratio_alternative_over_recorded=(round(r, 6) if r is not None
+                                             else None),
+            arm_envelope=конверт,
+            published_absolute_delta_t_ha=(найкраще["delta_yield_t_ha"]
+                                           if найкраще else 0.0),
+            no_material_effect=bool(конверт.get("no_material_effect")),
+            relative_and_absolute_are_not_the_same_claim=True,
+            provenance=Н.провенанс(обраний),
+            transferability=Н.стан_переносу(обраний),
+            no_target_rate_is_named=True,
+            alternatives_considered=[Н.провенанс(з) for з in виконувані[1:]],
+            selection_rule="arm table of one factorial trial: the envelope "
+                           "carries only arms the source itself called "
+                           "significant at its published LSD",
+            origin_type=E.OriginType.TRANSFERRED_BENCHMARK,
+        )
     переклад = Н.відношення(обраний, записане_це)
     return dict(
         спільне,
@@ -1087,6 +1134,13 @@ def складова(підтип, локальне, світове, конте�
         status=стан,
         ratio_alternative_over_recorded=r,
         numeric_value_or_typed_missing_reason=r,
+        # Встановлений нуль мусить доїхати до рівня напряму: саме за ним
+        # напрям вирішує, що ця складова — виключене пояснення, а не
+        # конкурентне. Без цього прапорця нуль «перемагав» силою класу.
+        no_material_effect=bool(обраний.get("no_material_effect")),
+        arm_envelope=обраний.get("arm_envelope"),
+        published_absolute_delta_t_ha=обраний.get(
+            "published_absolute_delta_t_ha"),
         evidence_class=обраний.get("evidence_class"),
         evidence_strength=обраний.get("strength"),
         applicability="APPLICABLE_UNDER_A_COMPARABLE_ENVIRONMENT",
@@ -1177,12 +1231,30 @@ def _конфлікт(обраний, інші):
 
 def вибрати_напрям(складові):
     """Одна складова веде напрям. G і R не складаються без спільної моделі."""
-    придатні = [с for с in складові
-                if с.get("status") in (ОЦІНЕНО_ЧИСЛОМ, ЗАПИСАНЕ_КРАЩЕ,
-                                       БЕЗ_МАТЕРІАЛЬНОГО_ЕФЕКТУ)
-                and с.get("ratio_alternative_over_recorded") is not None]
+    оцінені = [с for с in складові
+               if с.get("status") in (ОЦІНЕНО_ЧИСЛОМ, ЗАПИСАНЕ_КРАЩЕ,
+                                      БЕЗ_МАТЕРІАЛЬНОГО_ЕФЕКТУ)
+               and с.get("ratio_alternative_over_recorded") is not None]
+    # ── ВСТАНОВЛЕНИЙ НУЛЬ НЕ ВЕДЕ НАПРЯМУ ────────────────────────────────
+    #
+    # Складова, яка проти джерела показала ВІДСУТНІСТЬ матеріального
+    # ефекту, — не конкурентне пояснення, а виключене. Якщо дати їй
+    # лідерство за силою класу доказу, напрям звітує 0,0 і ховає знакову
+    # знахідку другої складової. Тому нуль лишається ВИДИМИМ і оціненим,
+    # але веде лише тоді, коли більше вести нікому.
+    зі_знаком = [с for с in оцінені if not с.get("no_material_effect")]
+    придатні = зі_знаком or оцінені
     спільне = {
-        "components_estimated": [с["subtype"] for с in придатні],
+        "components_estimated": [с["subtype"] for с in оцінені],
+        "components_with_a_signed_effect": [с["subtype"] for с in зі_знаком],
+        "components_with_an_established_zero": [
+            с["subtype"] for с in оцінені if с.get("no_material_effect")],
+        "an_established_zero_does_not_lead_the_direction": True,
+        "why_zero_does_not_lead": "a component that checked a source and "
+                                  "found no material effect is an ELIMINATED "
+                                  "explanation, not a competing one; letting "
+                                  "it lead would hide the other component's "
+                                  "signed finding behind a zero",
         "joint_genotype_density_model_available": False,
         "components_were_summed": False,
         "why_not_summed": "no verified paired genotype x density model "

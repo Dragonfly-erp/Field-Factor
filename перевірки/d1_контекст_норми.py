@@ -232,9 +232,26 @@ class BidirectionalRateResponse(unittest.TestCase):
         self.assertEqual(D1.ДІЯ[SCI.ГЕНОТИП], "action.select_hybrid")
 
     def test_18_context_library_does_not_transfer_pooled_11point2pct(self):
+        """The POOLED meta stays context; an arm table may be executable.
+
+        This used to assert that NO record is executable, which only held
+        while the library had no source-level arms at all. The invariant
+        it protects is narrower and still true: the pooled +11.2% from a
+        +57.8% density step never becomes a field number.
+        """
         db = SCI.реєстр()
-        self.assertFalse(any(x["role"] == SCI.ВИКОНУВАНИЙ
-                             for x in db["records"]))
+        пул = next(x for x in db["records"]
+                   if x["evidence_id"].endswith("global_meta.2024"))
+        self.assertEqual(пул["role"], SCI.ЛИШЕ_КОНТЕКСТ)
+        self.assertIsNone(пул["effect"]["ratio_treatment_over_control"])
+        # Виконуваним може бути лише запис із ПЛЕЧАМИ джерела.
+        for запис in db["records"]:
+            if запис["role"] != SCI.ВИКОНУВАНИЙ:
+                continue
+            self.assertIn(запис["effect"]["kind"], SCI.ВИДИ_З_ЧИСЛОМ)
+            if запис["effect"]["kind"] == SCI.ТАБЛИЦЯ_ПЛЕЧЕЙ:
+                self.assertTrue(запис["effect"]["arms_by_row_spacing_cm"])
+                self.assertTrue(запис["effect"]["tested_support"])
         self.assertGreaterEqual(len(db["records"]), 9)
         self.assertEqual(SCI.перевірити(), [])
 
