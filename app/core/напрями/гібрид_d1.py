@@ -127,13 +127,14 @@ def водний_режим(журнал, ознаки):
         if any(м in str(ключ).lower() for м in МАРКЕРИ_ПОЛИВУ) and значення:
             текст = str(значення).strip().lower()
             if текст in ("ні", "no", "0", "false", "-"):
-                continue
+                return Н.БЕЗ_ПОЛИВУ
             return (Н.ФЕРТИГАЦІЯ if "фертига" in текст or "fertiga" in текст
                     else Н.ПОЛИВ)
     for ключ, значення in (ознаки or {}).items():
         if any(м in str(ключ).lower() for м in МАРКЕРИ_ПОЛИВУ) and значення:
             return Н.ПОЛИВ
-    return Н.БЕЗ_ПОЛИВУ
+    # No recorded irrigation is not proof of RAINFED for another farm.
+    return Н.РЕЖИМ_НЕ_ЗАПИСАНИЙ
 
 
 def дефіцит_критичної_фази(оцінки_p1):
@@ -144,6 +145,26 @@ def дефіцит_критичної_фази(оцінки_p1):
     if стан == "STATE_ABSENT":
         return Н.ДЕФІЦИТ_НЕМА
     return Н.ДЕФІЦИТ_НЕВІДОМО
+
+
+def сирий_запис_норми(журнал):
+    """Use actual recorded seeding RATE plus its unit.
+
+    In real agronomy.json, `норма_висіву_текстом` is a Boolean SOURCE
+    marker. `одиниця` separately specifies e.g. kg/ha or THOUSAND seeds/ha.
+    Never parse True as a rate or interpret 75 thousand as 75 seeds/ha.
+    """
+    журнал = журнал or {}
+    сире = журнал.get("норма_висіву")
+    текстове = журнал.get("норма_висіву_текстом")
+    if сире in (None, "") and isinstance(текстове, str) and текстове.strip():
+        сире = текстове.strip()
+    if сире in (None, "") or isinstance(сире, bool):
+        return None
+    одиниця = str(журнал.get("одиниця") or "").strip()
+    if одиниця and not any(c.isalpha() for c in str(сире)):
+        return "%s %s" % (сире, одиниця)
+    return сире
 
 
 def _ровесники(ц, дані):
@@ -157,10 +178,8 @@ def _ровесники(ц, дані):
             "field": р["field"], "season": р["season"], "yield_c_ha": урожай,
             "hybrid": ((дані.операція(р["field"], р["season"]) or {})
                        .get("гібрид") or "").strip() or None,
-            "rate_raw": (дані.операція(р["field"], р["season"]) or {}).get(
-                "норма_висіву_текстом")
-            or (дані.операція(р["field"], р["season"]) or {}).get(
-                "норма_висіву"),
+            "rate_raw": сирий_запис_норми(дані.операція(
+                р["field"], р["season"]) or {}),
             "texture": (дані.ознаки(р["field"]) or {}).get("USDA_texture"),
         }
         if р["field"] == ц["field"] and р["season"] == ц["season"]:
@@ -232,9 +251,8 @@ def контекст_поля(ц, дані):
     журнал = дані.операція(ц["field"], ц["season"]) or {}
     ознаки = дані.ознаки(ц["field"]) or {}
     гібрид = (журнал.get("гібрид") or "").strip() or None
-    норма = журнал.get("норма_висіву_текстом")
-    if норма in (None, ""):
-        норма = журнал.get("норма_висіву")
+    норма = сирий_запис_норми(журнал)
+    погода_сезону = дані.погода(ц["field"], ц["crop"], ц["season"]) or {}
     свої, інші = _ровесники(ц, дані)
     практика = місцева_практика(норма, інші, ц["season"])
     розбір = Н.одиниця_норми(норма)
@@ -244,9 +262,22 @@ def контекст_поля(ц, дані):
         "crop_group": Н.група_культури(ц["crop"]),
         "water_regime": водний_режим(журнал, ознаки),
         "water_regime_assumption": (
-            "no irrigation or fertigation record exists for this field-season; "
-            "the field is treated as rainfed and that is stated, not assumed "
-            "silently"),
+            "No explicit irrigation status recorded: not automatically "
+            "classified as RAINFED on a different farm."
+            if водний_режим(журнал, ознаки) == Н.РЕЖИМ_НЕ_ЗАПИСАНИЙ
+            else None),
+        "seasonal_climate": {
+            "precipitation_mm": _число(погода_сезону.get("опади_сума_мм")),
+            "et0_mm": _число(погода_сезону.get("ET0_сума_мм")),
+            "heat_sum_above_10": _число(погода_сезону.get(
+                "сума_активних_температур_вище_10")),
+            "solar_radiation_mj_m2": _число(погода_сезону.get(
+                "радіація_сума_МДж")),
+            "days_tmax_over_30": _число(погода_сезону.get(
+                "днів_Tmax_вище_30")),
+            "weather_point_id": погода_сезону.get("метеоточка_id"),
+            "source": "canonical field-season weather, not a country preset",
+        },
         "critical_phase_water_deficit": дефіцит_критичної_фази(
             дані.оцінки_p1(ц)),
         "soil_texture_class": ознаки.get("USDA_texture"),
@@ -385,7 +416,7 @@ def локальний_генотип(ц, контекст):
         "alternative_arm_fields": len(чуже),
         "alternative_hybrids_pooled": sorted({р["hybrid"] for р in чуже}),
         "alternative_arm_is_pooled_not_cherry_picked": True,
-        "season_is_shared_so_weather_is_controlled": True,
+        "season_is_shared_so_weather_is_controlled": False,
         "leave_target_field_out": True,
         "soil_texture_comparable": співставна,
         "soil_texture_classes_in_the_contrast": sorted(текстури),
@@ -457,7 +488,7 @@ def локальна_норма(ц, контекст):
                                     else None),
         "local_practice_median": медіана,
         "leave_target_field_out": True,
-        "season_is_shared_so_weather_is_controlled": True,
+        "season_is_shared_so_weather_is_controlled": False,
         "is_causal_identification": False,
         "confounded_by": ["field quality",
                           "the seeding rate is chosen IN RESPONSE to the "
@@ -794,7 +825,7 @@ def історичний(вибір, знак):
 
 # ── B · УМОВНИЙ МАЙБУТНІЙ ВАЛОВИЙ ПЛЮС ────────────────────────────────
 
-ДІЯ = {Н.ГЕНОТИП: "action.select_hybrid", Н.ГУСТОТА: "action.select_hybrid"}
+ДІЯ = {Н.ГЕНОТИП: "action.select_hybrid", Н.ГУСТОТА: "action.adjust_seeding_rate"}
 
 
 def майбутній(вибір, знак, контекст, складові=()):
