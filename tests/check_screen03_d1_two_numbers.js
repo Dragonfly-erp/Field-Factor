@@ -46,7 +46,9 @@ assert.match(повний,/Орієнтовний історичний недо�
 assert.match(повний,/Умовний валовий потенціал/,'the green number must be named in Ukrainian');
 assert.match(повний,/грн\/га/,'UAH per hectare must be the prominent unit');
 assert.match(повний,/т\/га/,'tonnes per hectare must remain visible as the secondary unit');
-assert.match(повний,/19% недобору/,'the share of the season shortfall must be shown');
+assert.match(повний,/19% від показаного недобору/u,'the observational share must be explicit');
+assert.match(повний,/не доведена частка втрати від сорту чи норми висіву/u,'LOW association cannot appear as proven causal loss');
+assert.doesNotMatch(повний,/Це 19% недобору цього сезону/u,'the old misleading causal-sounding claim is forbidden');
 assert.match(повний,/спостережувана асоціація/,'the source must be honestly described as a local observational association');
 assert.match(повний,/не складаються/,'the screen must say the two numbers are not added together');
 assert.match(повний,/не повернення історичного недобору/,'the forward number must not read as a recovered loss');
@@ -129,6 +131,7 @@ const власністьЦіни=context.d1Markup(direction(
    preplanning_state:'PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED',
    preplanning_gross_uah_per_ha:null}));
 assert.match(власністьЦіни,/0,82 т\/га/u,'the physical estimate must stay visible');
+assert.match(власністьЦіни,/53% від показаного недобору/u,'53% is only an observed magnitude ratio, not a causal share');
 assert.match(власністьЦіни,/Гривня недоступна/u,'an absent UAH must say so');
 assert.match(власністьЦіни,/не оголошує, якому господарству належить/u,'the real price-gate reason must be named in Ukrainian');
 assert.match(власністьЦіни,/кабінеті цін/u,'the reader must learn where it is fixed');
