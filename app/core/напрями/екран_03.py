@@ -270,6 +270,85 @@ def _атрибуція(розклад):
     }
 
 
+def _неприйнятий_p2_не_є_суворою_бронею(знак, атриб, напрями):
+    """Revoke the DISPLAY/API authority of a stale P2 physical carrier.
+
+    P2 itself is LOCKED and is not recalculated here. The raw old
+    decomposition may be useful as PROVISIONAL diagnostics, but it cannot
+    be shown as a current strict cause booking on an unverified Y4/Y0
+    field-season. Monetary valuation may be blocked elsewhere; this
+    protects independent API/UI/solver consumers of physical P2 numbers.
+    """
+    if атриб.get("state") != "AVAILABLE":
+        return атриб, напрями
+    дозволено = bool(
+        знак.get("reference_class") == ЕТАЛОН_ПРИЙНЯТИЙ
+        and знак.get("reference_money_eligible") is True
+        and знак.get("shortfall_money_ready") is True
+        and знак.get("agrees_with_stored_shortfall") is not False
+        and знак.get("y0_y4_factual_conflict") is not True
+        and атриб.get("strict_plus_unattributed_equals_shortfall") is True)
+    атриб["accepted_p2_strict_booking_for_this_y0_y4"] = дозволено
+    атриб["p2_strict_booking_depends_on_accepted_reference"] = True
+    if дозволено:
+        return атриб, напрями
+    # Keep the SOURCE's historical diagnostic evidence under separate
+    # typed names; clear public strict-booking keys and false identities.
+    атриб["source_p2_unverified_physical"] = {
+        "reported_attributed_t_ha": атриб.get("strict_attributed_t_ha"),
+        "reported_unattributed_t_ha": атриб.get("strict_unattributed_t_ha"),
+        "reported_envelope_identity_holds": атриб.get(
+            "strict_plus_unattributed_equals_shortfall"),
+        "is_accepted_canonical_attribution": False,
+        "is_a_p2_booking_for_this_reference": False,
+    }
+    атриб.update({
+        "state": "P2_SOURCE_PROVISIONAL_NOT_CANONICAL",
+        "strict_attributed_t_ha": None,
+        "strict_unattributed_t_ha": None,
+        "strict_plus_unattributed_equals_shortfall": None,
+        "source_reference_class": знак.get("reference_class"),
+        "why_not_canonical": (
+            "P2 physical source exists, but the field-season's accepted Y4 "
+            "and Y0 facts or stored shortfall are not jointly verified. "
+            "Historic P2 SOURCE numbers remain diagnostic, not a confirmed "
+            "strict booking or a newly attributable loss."),
+    })
+    for напрям in напрями:
+        суворі = list(напрям.get("strict_historical_attributions") or ())
+        if суворі:
+            напрям["unverified_p2_source_qualifiers"] = [
+                {"cause_id": в.get("cause_id"),
+                 "effect_claim_id": в.get("effect_claim_id"),
+                 "reported_source_booking_t_ha": в.get(
+                     "booked_physical_loss_t_ha"),
+                 "is_accepted_strict_booking": False,
+                 "not_for_canonical_money": True}
+                for в in суворі]
+            напрям["strict_historical_attributions"] = []
+        напрям["strict_attribution_reference_gate"] = (
+            "P2_SOURCE_PROVISIONAL_NOT_CANONICAL")
+        for доказ in напрям.get("negative_evidence") or ():
+            if isinstance(доказ, dict) and "strict_booked_t_ha" in доказ:
+                доказ["unverified_p2_source_booked_t_ha"] = доказ.pop(
+                    "strict_booked_t_ha")
+                доказ["is_a_canonical_p2_booking"] = False
+        for к in ("quantities",):
+            кількості = напрям.get(к) or {}
+            if "strict_attributed_loss" in кількості:
+                кількості["strict_attributed_loss"] = КВ.заблоковано(
+                    "t/ha", КВ.ЗАМОК_КОНТРАКТ,
+                    "Y4/Y0 source not jointly verified; unaccepted P2 "
+                    "booking is diagnostic-only",
+                    рівень=КВ.РІВЕНЬ_СУВОРО)
+        складові = напрям.get("component_assessments") or {}
+        if "historical_water_loss_booked_t_ha" in складові:
+            складові["p2_source_unverified_water_booking_t_ha"] = (
+                складові.pop("historical_water_loss_booked_t_ha"))
+            складові["p2_source_is_not_accepted_canonical_booking"] = True
+    return атриб, напрями
+
+
 def знак_цілі(ціль, дані):
     """ЄДИНИЙ нормалізований знак урожаю цієї цілі · один авторитет на всіх.
 
@@ -309,6 +388,8 @@ def сезон_поля(ціль, дані):
     оцінки = ОЦ.оцінити_ціль(ціль, дані, знак=знак)
     напрями = [о.як_словник() for о in оцінки]
     атриб = _атрибуція(дані.атрибуція_p2(ціль))
+    атриб, напрями = _неприйнятий_p2_не_є_суворою_бронею(
+        знак, атриб, напрями)
     # ЦІНА ЦЬОГО ГОСПОДАРСТВА Й ЦІЄЇ КУЛЬТУРИ. Підміни іншою культурою не
     # буває: ворота називають, чого саме бракує.
     ворота = дані.ворота_ціни(ціль["crop"])
