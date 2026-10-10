@@ -12,6 +12,7 @@ on:
       - "перевірки/test_округлення_грошей_d1.py"
       - "перевірки/test_господарства_й_кеш.py"
       - "перевірки/test_d1_ринкові_котирування.py"
+      - "перевірки/test_плечі_густоти.py"
       - "docs/product/implementation/FIELDFACTOR_COORDINATOR_OPERATING_HANDOFF_D1_2026-10-10.md"
       - "tests/check_screen03_p2_authority.js"
       - "tests/check_screen03_d1_two_numbers.js"
@@ -51,6 +52,12 @@ jobs:
         run: python -X utf8 "перевірки/d1_контекст_норми.py"
       - name: Existing D1 contract and partial-data matrix
         run: python -X utf8 "перевірки/d1_гібрид_норма.py"
+      # Сторожа таблиці плечей у CI не ганялась: вона не підпадала ні під
+      # `d1_*.py`, ні під названий перелік, тобто доказ рівня рішення,
+      # межі виявлення й заборони перерахунку кг у насінини лежав без
+      # прогону. Тут вона стає обовʼязковою.
+      - name: Arm table · decision level, detection bound, no kg to seeds
+        run: python -X utf8 "перевірки/test_плечі_густоти.py"
       - name: Farm-scoped API cache and price correctness on Windows and POSIX
         run: python -X utf8 "перевірки/test_господарства_й_кеш.py"
       - name: One-time sourced market quote import · no duplicate farm prices

@@ -453,6 +453,26 @@ def гібрид(ц, дані, знак=None):
             "evidence_class": o_іст.get("evidence_class")})
     for складова, імʼя in ((ген, "genotype choice"),
                            (норма_скл, "recorded seeding rate")):
+        # ── ОБМЕЖЕНЕ НЕВІДОМЕ — ОКРЕМИЙ РЯДОК ────────────────────────
+        #
+        # Складова, де джерело не виявило різниці, НЕ йде ні в нейтральні
+        # (там сказано «ефекту не встановлено», а тут ефект міг бути і
+        # просто не видно), ні в один рядок із «входу не записано». Вона
+        # йде у невідоме з НАЗВАНОЮ межею: питання ставилось, відповідь
+        # є, і вона — смуга, а не нуль.
+        if складова.get("status") == D1.НЕ_ВИЯВЛЕНО_ЕФЕКТУ:
+            о.unknown.append({
+                "what": "the yield effect of the %s on this field-season"
+                        % імʼя,
+                "why": "the only admissible source could not detect a "
+                       "difference within its own resolution",
+                "smallest_difference_the_source_could_see_t_ha":
+                    складова.get("detection_bound_t_ha"),
+                "equivalence": складова.get("equivalence"),
+                "this_is_a_bound_not_a_zero_effect": True,
+                "transfer_caveats": складова.get("transfer_caveats"),
+                "unknown_was_not_replaced_by_zero": True})
+            continue
         if складова.get("status") != D1.НЕ_ОЦІНЕНО_СКЛАДОВА:
             continue
         о.unknown.append({
@@ -507,6 +527,16 @@ def гібрид(ц, дані, знак=None):
                 "ratio_alternative_over_recorded"),
             "local_match": ген.get("local_match"),
             "transfer_match": ген.get("transfer_match"),
+            # ── МЕЖА, А НЕ НУЛЬ ─────────────────────────────────
+            # Коли джерело не змогло побачити різницю, читач мусить
+            # бачити САМУ МЕЖУ. Інакше «не виявлено» зовні не
+            # відрізняється ні від нуля, ні від «не питали».
+            "no_effect_detected": bool(ген.get("no_effect_detected")),
+            "detection_bound_t_ha": ген.get("detection_bound_t_ha"),
+            "equivalence": ген.get("equivalence"),
+            "undetected_is_not_zero": ген.get("undetected_is_not_zero"),
+            "why_no_point_estimate": ген.get("why_no_point_estimate"),
+            "transfer_caveats": ген.get("transfer_caveats"),
             "traits_were_not_inferred_from_the_crop_name": True,
             "class_level_opportunity_is_not_a_defect_of_this_hybrid": True},
         # ── R · НОРМА ВИСІВУ ────────────────────────────────────────
@@ -539,6 +569,17 @@ def гібрид(ц, дані, знак=None):
             "local_match": норма_скл.get("local_match"),
             "transfer_match": норма_скл.get("transfer_match"),
             "peer_yield_comparison": норма_скл.get("peer_yield_comparison"),
+            # ── МЕЖА, А НЕ НУЛЬ ─────────────────────────────────
+            # Коли джерело не змогло побачити різницю, читач мусить
+            # бачити САМУ МЕЖУ. Інакше «не виявлено» зовні не
+            # відрізняється ні від нуля, ні від «не питали».
+            "no_effect_detected": bool(норма_скл.get("no_effect_detected")),
+            "detection_bound_t_ha": норма_скл.get("detection_bound_t_ha"),
+            "equivalence": норма_скл.get("equivalence"),
+            "undetected_is_not_zero": норма_скл.get("undetected_is_not_zero"),
+            "why_no_point_estimate": норма_скл.get("why_no_point_estimate"),
+            "transfer_caveats": норма_скл.get("transfer_caveats"),
+            "arm_envelope": норма_скл.get("arm_envelope"),
             "seed_count_is_not_a_plant_stand": True,
             "emergence_fraction_assumed": False},
         "direction_level_selection": d1["direction_level_selection"],

@@ -111,7 +111,16 @@ from app.core import evidence_runtime as E
 ЛИШЕ_КОНТЕКСТНИЙ = "RECORD_IS_CONTEXT_ONLY_AND_CARRIES_NO_TRANSFERABLE_NUMBER"
 ПОЗА_ОПОРОЮ = "RECORDED_RATE_LIES_OUTSIDE_THE_TESTED_SUPPORT_OF_THE_SOURCE"
 ОДИНИЦЯ_НЕ_НА_ШКАЛІ = "RECORDED_UNIT_CANNOT_BE_PLACED_ON_THE_SOURCE_SCALE"
-НЕМА_МАТЕРІАЛЬНОГО_ЕФЕКТУ = "NO_MATERIAL_DENSITY_EFFECT_AT_THIS_STAND"
+# ТРИ РІЗНІ СТАНИ, А НЕ ОДИН НУЛЬ.
+#
+# Я прирівняв «|Δ| менше за LSD» до нуля й віддавав відношення рівно
+# 1.0. Це статистична помилка: НЕвідхилення значимості не доводить, що
+# ефект нульовий. Воно означає рівно одне — дослід НЕ ЗМІГ виявити
+# різницю, менша за його власну роздільну здатність. Доведена
+# еквівалентність — окреме твердження, якого це джерело не робило, бо
+# equivalence-тесту в ньому немає.
+НЕ_ВИЯВЛЕНО_ЕФЕКТУ = "NO_EFFECT_DETECTED_WITHIN_THE_SOURCE_RESOLUTION"
+ЕКВІВАЛЕНТНІСТЬ_НЕ_ДОВЕДЕНА = "EQUIVALENCE_WAS_NOT_TESTED_BY_THIS_SOURCE"
 ПОСІВ_НЕ_СТОЯННЯ = "SOWN_SEEDS_ARE_AN_UPPER_BOUND_ON_THE_STAND_NOT_THE_STAND"
 
 _КЕШ = {}
@@ -591,9 +600,24 @@ def конверт_плечей(запис, норма, клас_одиниці,
                   and п["from_plants_per_ha"] < опорний]
     вище_опори = (опорний is None or not вирішальні)
     дельти = [float(п["delta_yield_t_ha"]) for п in значимі]
+    # Роздільна здатність джерела — його власний LSD на тій поверхні,
+    # з якої взяті вирішальні плечі. Саме вона, а не нуль, є чесною
+    # межею твердження «різниці не видно».
+    поріг = [(поверхні.get(п["surface"]) or {}).get("lsd5_density_t_ha")
+             for п in вирішальні]
+    поріг = max([x for x in поріг if x is not None], default=None)
     return {
-        "state": (НЕМА_МАТЕРІАЛЬНОГО_ЕФЕКТУ if not значимі
+        "state": (НЕ_ВИЯВЛЕНО_ЕФЕКТУ if not значимі
                   else "SIGNED_ARM_ENVELOPE"),
+        "equivalence": ЕКВІВАЛЕНТНІСТЬ_НЕ_ДОВЕДЕНА,
+        "smallest_detectable_difference_t_ha": поріг,
+        "why_not_a_zero": (
+            None if значимі else
+            "the source could not detect a difference between these "
+            "densities; its own LSD is the smallest difference it could "
+            "have seen, so the effect lies somewhere inside that band and "
+            "is NOT established as zero"),
+        "undetected_is_not_zero": True,
         "decision_level_plants_per_ha": опорний,
         "decision_arms": вирішальні,
         "stand_is_at_or_above_the_highest_tested_level": вище_опори,
@@ -618,15 +642,22 @@ def конверт_плечей(запис, норма, клас_одиниці,
         "arms_applicable_across_the_admissible_range": у_діапазоні,
         "significant_arms": значимі,
         "signed_envelope_t_ha": {
-            "lower": round(min(дельти), 6) if дельти else 0.0,
-            "upper": round(max(дельти), 6) if дельти else 0.0,
+            "lower": (round(min(дельти), 6) if дельти
+                      else (-поріг if поріг is not None else None)),
+            "upper": (round(max(дельти), 6) if дельти
+                      else (поріг if поріг is not None else None)),
             "central_is_not_invented": True,
-            "meaning": ("lower and upper are the smallest and largest "
-                        "SIGNIFICANT published arm deltas admissible for "
-                        "this stand; a zero envelope means the source found "
-                        "no material density effect here"),
+            "is_a_detection_bound_not_an_effect": not значимі,
+            "meaning": ("with significant arms: the smallest and largest "
+                        "published deltas admissible for this stand. "
+                        "Without them: the source's own detection limit "
+                        "(plus and minus its LSD), which bounds where the "
+                        "effect may lie and is NOT a zero effect"),
         },
-        "no_material_effect": not значимі,
+        "no_effect_detected": not значимі,
+        # Ключа `no_material_effect` тут НЕМА свідомо: він читався як
+        # «матеріального ефекту немає», тобто як встановлений нуль, і
+        # саме цим приховував те, що джерело віддало лише МЕЖУ.
         "lsd_basis": {імʼя: (п or {}).get("lsd5_density_t_ha")
                       for імʼя, п in sorted(поверхні.items())},
         "surfaces_kept_separate_because": (запис.get("mapping") or {}).get(
