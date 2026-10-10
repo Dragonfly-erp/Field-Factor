@@ -549,6 +549,7 @@ def гібрид(ц, дані):
         "status": іст_стан,
         "orientative_diagnostic_uah_per_ha": o_іст.get(
             "orientative_diagnostic_uah_per_ha"),
+        "valuation_state": o_іст.get("valuation_state"),
         "y4_shortfall_t_ha": o_іст.get("y4_shortfall_t_ha"),
         "percent_of_the_y4_shortfall_explained": o_іст.get(
             "percent_of_the_y4_shortfall_explained"),
