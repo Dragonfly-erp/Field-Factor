@@ -138,15 +138,25 @@ class Контекст:
 
 
 def згорток(опис, *, ціна=True, еталон=True, норма_як=None,
-            один_гібрид=False, стояння=None):
-    """`Дані` синтетичного господарства тим самим класом, що в проді."""
+            один_гібрид=False, стояння=None, журнал_є=True, ґрунт=True,
+            зони=False, урожай=True, без_гібрида=False, лише_поля=None):
+    """`Дані` синтетичного господарства тим самим класом, що в проді.
+
+    Кожен шар джерела знімається ОКРЕМО й незалежно від решти: журнал,
+    ґрунт по полю, зональний ґрунт, урожай, ціна, еталон. Жодного
+    «повного профілю поля» як воріт тут не існує — саме це й перевіряє
+    матриця ортогональних прогалин.
+    """
     поля, сезон, культура = опис["fields"], опис["season"], опис["crop"]
     журнал = {}
     for п, (_, гібрид, норма, _, _) in поля.items():
-        рядок = {"гібрид": "ONE-ONLY" if один_гібрид else гібрид,
-                 "N_кг_га": 140.0,
+        if not журнал_є or (лише_поля and п not in лише_поля):
+            continue
+        рядок = {"N_кг_га": 140.0,
                  "дата_посіву": "%d-04-20" % сезон,
                  "джерело_дати_посіву": "факт"}
+        if not без_гібрида:
+            рядок["гібрид"] = "ONE-ONLY" if один_гібрид else гібрид
         if норма_як == "bare":
             рядок["норма_висіву"] = float(str(норма).split()[0])
         elif норма_як == "kg":
@@ -186,14 +196,30 @@ def згорток(опис, *, ціна=True, еталон=True, норма_я�
             "snapshot_version": "synthetic/%d-11" % сезон,
             "farm": опис["farm"], "farm_ownership": "ESTABLISHED",
             "source_kind": "farm_directory"}}
+    контекст = Контекст(опис)
+    if not урожай:
+        # УРОЖАЮ НЕМА. Записана практика лишається, а фізичного ефекту й
+        # гривні не буває: вигаданого врожаю тут не зʼявляється.
+        for р in контекст._рядки:
+            р["yield_c_ha"] = None
+    if not ґрунт:
+        контекст.ознаки_полів = {п: {} for п in поля}
+    зональні = {}
+    if зони:
+        зональні = {п: [{"field_id": п, "zone_id": "z%d" % (і + 1),
+                         "pH_KCl": 6.0 + і * 0.2, "P_Bray_норм": 20.0 + і * 3,
+                         "K": 140.0, "Mg": 110.0, "S": 9.0,
+                         "H_percent": 4.0} for і in range(3)]
+                    for п in поля}
     return НД.Дані(
-        контекст=Контекст(опис), еталон_рядки=рядки_еталона, p1={}, p2={},
-        журнал=журнал,
+        контекст=контекст, еталон_рядки=рядки_еталона, p1={}, p2={},
+        журнал=журнал, зони_полів=зональні,
         журнал_колонки=("field_id", "рік", "гібрид", "норма_висіву_текстом"),
-        реєстр={п: {"field_id": п, "площа_га": 50.0, "має_операції": "так",
+        реєстр={п: {"field_id": п, "площа_га": 50.0,
+                    "має_операції": "так" if журнал_є else "ні",
                     "має_аналіз": "так", "має_контур": "так"} for п in поля},
-        хімія={п: {"H_percent": 4.0, "pH_H2O": 6.5, "pH_буф": None}
-               for п in поля},
+        хімія={п: ({"H_percent": 4.0, "pH_H2O": 6.5, "pH_буф": None}
+                   if ґрунт else {}) for п in поля},
         ціни=ціни,
         ціни_провенанс={"source_file": "synthetic", "exists": ціна,
                         "farm": опис["farm"]},
@@ -926,6 +952,7 @@ def покриття(опис, **кв):
     """Чесний лічильник: скільки поле-сезонів отримали ЧИСЛО, і чому решта."""
     д = згорток(опис, **кв)
     підсумок = {"farm": опис["farm"], "crop": опис["crop"],
+                "availability": {}, "partial_directions": 0,
                 "field_seasons": 0, "historical_estimated": 0,
                 "historical_zero_or_favorable": 0,
                 "historical_not_estimated": 0, "forward_estimated": 0,
@@ -942,9 +969,14 @@ def покриття(опис, **кв):
             підсумок["historical_zero_or_favorable"] += 1
         if (r["future_opportunity"].get("conditional_delta_y") or 0) > 0:
             підсумок["forward_estimated"] += 1
+        if r.get("direction_is_partial"):
+            підсумок["partial_directions"] += 1
         for імʼя, ключ in (("gene", "gene_estimated"),
                            ("rate", "rate_estimated")):
             складова = r["components"][імʼя]
+            клас = "%s:%s" % (імʼя, складова.get("availability"))
+            підсумок["availability"][клас] = підсумок["availability"].get(
+                клас, 0) + 1
             if складова.get("ratio_alternative_over_recorded") is not None:
                 підсумок[ключ] += 1
             else:
@@ -1016,6 +1048,262 @@ class Приватність(unittest.TestCase):
                              "%s несе справжній код поля" % відносний)
 
 
+# ── МАТРИЦЯ ОРТОГОНАЛЬНИХ ПРОГАЛИН · ADDENDUM 2026-10-10 ─────────────
+#
+# У кожного господарства й кожного поля свій набір наявних шарів. Жодного
+# «повного профілю поля» як воріт для ВСІХ розрахунків бути не може:
+# складова перевіряє рівно свої входи, а відсутній шар блокує рівно те, що
+# без нього справді не рахується. Пʼятнадцять випадків addendum стоять
+# тут по одному, і кожен має свій окремий тест.
+
+ВИПАДКИ = {
+    "01_yield_only": dict(журнал_є=False, ґрунт=False),
+    "02_yield_weather": dict(журнал_є=False, ґрунт=False),
+    "03_yield_operations": dict(ґрунт=False),
+    "04_yield_field_soil": dict(журнал_є=False),
+    "05_yield_zonal_soil": dict(журнал_є=False, ґрунт=False, зони=True),
+    "06_yield_operations_no_soil": dict(ґрунт=False),
+    "07_operations_no_yield": dict(урожай=False, еталон=False),
+    "08_yield_operations_no_price": dict(ціна=False),
+    "09_unknown_genotype_valid_rate": dict(без_гібрида=True),
+    "10_known_genotype_unknown_rate": dict(норма_як="none"),
+    "11_complete": dict(),
+    "13_mixed_layers_within_one_farm": dict(лише_поля=("PL-01", "PL-02",
+                                                       "PL-03")),
+}
+
+
+class МатрицяПрогалин(unittest.TestCase):
+    """Пʼятнадцять ортогональних випадків наявності шарів джерела."""
+
+    def складові(self, поле="PL-01", **кв):
+        r = d1(ПОЛІССЯ, поле, **кв)
+        return r, r["components"]["gene"], r["components"]["rate"]
+
+    def перевірити_інваріант(self, складова):
+        """Схема складової однакова ЗАВЖДИ, у будь-якому випадку матриці."""
+        for ключ in D1.специфікація()["component_schema_invariant"]:
+            self.assertIn(ключ, складова,
+                          "складова втратила координату схеми %s" % ключ)
+        self.assertIn(складова["availability"],
+                      (D1.НАЯВНО, D1.ВІДСУТНЬО, D1.НЕПРИДАТНО))
+        якщо_число = складова.get("ratio_alternative_over_recorded")
+        if якщо_число is None:
+            self.assertIsInstance(
+                складова["numeric_value_or_typed_missing_reason"], str,
+                "немає числа — мусить бути ТИПІЗОВАНА причина")
+        else:
+            self.assertEqual(
+                складова["numeric_value_or_typed_missing_reason"], якщо_число)
+        self.assertTrue(складова["fallback_explanation"][
+            "external_transfer_is_not_a_measured_local_result"])
+
+    def test_інваріант_схеми_тримається_в_кожному_випадку(self):
+        for імʼя, кв in ВИПАДКИ.items():
+            for поле in ("PL-01", "PL-03"):
+                r, ген, норма = self.складові(поле, **кв)
+                with self.subTest(випадок=імʼя, поле=поле):
+                    self.перевірити_інваріант(ген)
+                    self.перевірити_інваріант(норма)
+                    self.assertFalse(r["mandatory_complete_field_profile_"
+                                       "required"])
+
+    def test_01_лише_урожай(self):
+        """Журналу немає: ні гібрида, ні норми не виводиться з урожаю."""
+        r, ген, норма = self.складові(**ВИПАДКИ["01_yield_only"])
+        self.assertEqual(ген["availability"], D1.ВІДСУТНЬО)
+        self.assertEqual(норма["availability"], D1.ВІДСУТНЬО)
+        self.assertIsNone(r["agronomic_context"]["recorded_hybrid"])
+        self.assertIsNone(r["agronomic_context"]["seeding_rate_value"])
+        self.assertTrue(ген["availability_detail"][
+            "identity_was_not_inferred_from_yield"])
+        self.assertTrue(норма["availability_detail"][
+            "rate_was_not_inferred_from_yield"])
+        # Y4 при цьому цілий і НЕ стає історичною втратою напряму.
+        self.assertIsNone(r["historical_diagnostic"]["effect_t_ha"])
+        self.assertAlmostEqual(r["historical_diagnostic"][
+            "y4_shortfall_t_ha"], 1.6, 6)
+        self.assertFalse(r["source_layers_present"]["operations_journal"])
+
+    def test_02_урожай_і_погода_без_ґрунту(self):
+        """Погодний стан є, ґрунту немає: текстура не вигадується."""
+        r, ген, норма = self.складові(**ВИПАДКИ["02_yield_weather"])
+        self.assertIsNone(r["agronomic_context"]["soil_texture_class"])
+        self.assertFalse(r["source_layers_present"]["field_soil"])
+        self.assertIsNotNone(r["agronomic_context"][
+            "critical_phase_water_deficit"])
+
+    def test_03_06_урожай_і_операції_без_ґрунту_дають_число(self):
+        """Брак ґрунту не блокує контраст, який ґрунту не вимагає."""
+        r, ген, норма = self.складові(**ВИПАДКИ["03_yield_operations"])
+        self.assertEqual(норма["availability"], D1.НАЯВНО)
+        self.assertIsNotNone(норма["ratio_alternative_over_recorded"])
+        self.assertIsNotNone(r["historical_diagnostic"]["effect_t_ha"])
+        # Але переносність локального контрасту без текстури — нижча:
+        # плечі не підтверджені як співставні.
+        self.assertFalse(ген["local_match"]["soil_texture_comparable"])
+        self.assertEqual(ген["local_match"]["evidence_class"],
+                         D1.ЛОКАЛЬНА_АСОЦІАЦІЯ)
+
+    def test_04_урожай_і_ґрунт_без_операцій(self):
+        """Без записаної практики історичної атрибуції D1 не встановлено."""
+        r, ген, норма = self.складові(**ВИПАДКИ["04_yield_field_soil"])
+        self.assertEqual(ген["availability"], D1.ВІДСУТНЬО)
+        self.assertEqual(норма["availability"], D1.ВІДСУТНЬО)
+        self.assertIsNone(r["historical_diagnostic"]["effect_t_ha"])
+        self.assertIsNotNone(r["agronomic_context"]["soil_texture_class"])
+        # Синтетичного гібрида чи норми не зʼявилось.
+        текст = json.dumps(r, ensure_ascii=False, default=str)
+        self.assertNotIn("HX-200", текст)
+
+    def test_05_зональний_ґрунт_без_операцій(self):
+        """Зони — контекст, а не вигадана практика цілого поля."""
+        r, ген, норма = self.складові(**ВИПАДКИ["05_yield_zonal_soil"])
+        self.assertEqual(ген["availability"], D1.ВІДСУТНЬО)
+        self.assertEqual(норма["availability"], D1.ВІДСУТНЬО)
+        self.assertIsNone(r["agronomic_context"]["recorded_hybrid"])
+
+    def test_07_операції_без_урожаю(self):
+        """Практика лишається; фізичного ефекту й гривні — ні."""
+        r, ген, норма = self.складові(**ВИПАДКИ["07_operations_no_yield"])
+        self.assertEqual(ген["availability"], D1.НАЯВНО)
+        self.assertEqual(норма["availability"], D1.НАЯВНО)
+        self.assertEqual(r["agronomic_context"]["recorded_hybrid"], "HX-200")
+        іст = r["historical_diagnostic"]
+        self.assertIsNone(іст["effect_t_ha"])
+        self.assertIsNone(іст["orientative_diagnostic_uah_per_ha"])
+        self.assertIsNone(іст["y4_actual_t_ha"])
+        self.assertIsNone(r["future_opportunity"]["conditional_delta_y"])
+        # Вигаданого врожаю не зʼявилось.
+        self.assertTrue(іст.get("unknown_was_not_replaced_by_zero"))
+
+    def test_08_без_ціни_фізика_живе(self):
+        r, ген, норма = self.складові(**ВИПАДКИ["08_yield_operations_no_price"])
+        іст = r["historical_diagnostic"]
+        self.assertIsNotNone(іст["effect_t_ha"])
+        self.assertIsNone(іст["orientative_diagnostic_uah_per_ha"])
+
+    def test_09_невідомий_гібрид_але_чинна_норма(self):
+        """Порахована норма ПЕРЕЖИВАЄ відсутній гібрид."""
+        r, ген, норма = self.складові(
+            **ВИПАДКИ["09_unknown_genotype_valid_rate"])
+        self.assertEqual(ген["availability"], D1.ВІДСУТНЬО)
+        self.assertIsNone(ген["ratio_alternative_over_recorded"])
+        self.assertEqual(норма["availability"], D1.НАЯВНО)
+        self.assertIsNotNone(норма["ratio_alternative_over_recorded"])
+        self.assertTrue(r["direction_is_partial"])
+        self.assertIsNotNone(r["historical_diagnostic"]["effect_t_ha"])
+        self.assertEqual(r["direction_level_selection"]["selected"][
+            "subtype"], Н.ГУСТОТА)
+
+    def test_10_відомий_гібрид_але_норми_немає(self):
+        """І навпаки: порахований генотип переживає відсутню норму."""
+        r, ген, норма = self.складові(
+            "PL-03", **ВИПАДКИ["10_known_genotype_unknown_rate"])
+        self.assertEqual(норма["availability"], D1.ВІДСУТНЬО)
+        self.assertIsNone(норма["ratio_alternative_over_recorded"])
+        self.assertEqual(ген["availability"], D1.НАЯВНО)
+        self.assertIsNotNone(ген["ratio_alternative_over_recorded"])
+        self.assertTrue(r["direction_is_partial"])
+        self.assertEqual(r["direction_level_selection"]["selected"][
+            "subtype"], Н.ГЕНОТИП)
+
+    def test_11_повні_дані_дають_обидві_складові(self):
+        r, ген, норма = self.складові(**ВИПАДКИ["11_complete"])
+        self.assertEqual(ген["availability"], D1.НАЯВНО)
+        self.assertEqual(норма["availability"], D1.НАЯВНО)
+        self.assertFalse(r["direction_is_partial"])
+        self.assertEqual(len(r["direction_level_selection"][
+            "components_estimated"]), 2)
+
+    def test_12_друге_господарство_інший_клімат_інша_культура(self):
+        """Той самий код на іншому кліматі й іншій культурі, без перетоку."""
+        а = d1(ПОЛИВНЕ, "IR-A")
+        б = d1(СТЕП, "ST-1")
+        self.assertNotEqual(а["agronomic_context"]["water_regime"],
+                            б["agronomic_context"]["water_regime"])
+        self.assertNotEqual(а["agronomic_context"]["crop_group"],
+                            б["agronomic_context"]["crop_group"])
+        текст_а = json.dumps(а, ensure_ascii=False, default=str)
+        текст_б = json.dumps(б, ensure_ascii=False, default=str)
+        self.assertNotIn("ST-", текст_а)
+        self.assertNotIn("IR-", текст_б)
+        for r in (а, б):
+            self.перевірити_інваріант(r["components"]["gene"])
+            self.перевірити_інваріант(r["components"]["rate"])
+
+    def test_13_різні_шари_в_полях_ОДНОГО_господарства(self):
+        """Поля з журналом і без нього живуть в одному господарстві разом."""
+        кв = ВИПАДКИ["13_mixed_layers_within_one_farm"]
+        з_журналом = d1(ПОЛІССЯ, "PL-01", **кв)
+        без_журналу = d1(ПОЛІССЯ, "PL-04", **кв)
+        self.assertEqual(з_журналом["components"]["gene"]["availability"],
+                         D1.НАЯВНО)
+        self.assertEqual(без_журналу["components"]["gene"]["availability"],
+                         D1.ВІДСУТНЬО)
+        self.assertIsNone(без_журналу["agronomic_context"]["recorded_hybrid"])
+        # Поле без журналу не позичило практику сусіда.
+        self.assertIsNone(без_журналу["components"]["rate"][
+            "ratio_alternative_over_recorded"])
+        self.assertIsNone(без_журналу["components"]["gene"][
+            "ratio_alternative_over_recorded"])
+        # А поле з журналом не втратило свого числа через сусіда: генотипу
+        # досить одного ровесника в кожному плечі, і він лишився.
+        self.assertIsNotNone(з_журналом["components"]["gene"][
+            "ratio_alternative_over_recorded"])
+        # Норма ж чесно каже, що медіана власної практики на двох інших
+        # записах не стоїть: це межа ДАНИХ, а не поламаний розрахунок.
+        self.assertEqual(з_журналом["agronomic_context"][
+            "local_practice_rank"], Н.ПРАКТИКА_НЕ_ВСТАНОВЛЕНА)
+        self.assertEqual(з_журналом["components"]["rate"]["availability"],
+                         D1.НАЯВНО)
+        self.assertEqual(з_журналом["components"]["rate"][
+            "numeric_value_or_typed_missing_reason"], D1.ПЛЕЧЕЙ_НЕ_ВИЙШЛО)
+
+    def test_14_нуль_невідоме_й_незастосовне_це_три_різні_відповіді(self):
+        законний = d1(ПОЛІССЯ, "PL-04")["historical_diagnostic"]
+        невідоме = d1(ПОЛІССЯ, "PL-01",
+                      **ВИПАДКИ["01_yield_only"])["historical_diagnostic"]
+        self.assertEqual(законний["status"], D1.ЗАПИСАНЕ_КРАЩЕ)
+        self.assertEqual(законний["effect_t_ha"], 0.0)
+        self.assertEqual(невідоме["status"], D1.НЕ_ОЦІНЕНО_СКЛАДОВА)
+        self.assertIsNone(невідоме["effect_t_ha"])
+        self.assertNotEqual(законний["status"], невідоме["status"])
+        # І «незастосовне» — третя відповідь, не друга.
+        норма_рослин = d1(ПОЛІССЯ, "PL-01", стояння=72000,
+                          норма_як="none")["components"]["rate"]
+        self.assertEqual(норма_рослин["availability"], D1.ВІДСУТНЬО)
+        self.assertTrue(норма_рослин["availability_detail"][
+            "established_plant_population_present"])
+
+    def test_15_наявність_ґрунту_не_рухає_y4_і_не_створює_гібрида(self):
+        """Зміна ґрунтових шарів не чіпає Y4 і не вигадує тожсамості."""
+        базове = d1(ПОЛІССЯ, "PL-01")["historical_diagnostic"]
+        for кв in (dict(ґрунт=False), dict(зони=True),
+                   dict(ґрунт=False, зони=True)):
+            r = d1(ПОЛІССЯ, "PL-01", **кв)
+            іст = r["historical_diagnostic"]
+            with self.subTest(**кв):
+                self.assertEqual(іст["y4_actual_t_ha"],
+                                 базове["y4_actual_t_ha"])
+                self.assertEqual(іст["y4_reference_t_ha"],
+                                 базове["y4_reference_t_ha"])
+                self.assertEqual(іст["y4_shortfall_t_ha"],
+                                 базове["y4_shortfall_t_ha"])
+                self.assertFalse(іст["is_strict_historical_attribution"])
+                self.assertFalse(іст["reduces_p2_unattributed"])
+                self.assertEqual(r["agronomic_context"]["recorded_hybrid"],
+                                 "HX-200")
+
+    def test_жоден_випадок_не_падає_винятком(self):
+        for імʼя, кв in ВИПАДКИ.items():
+            for поле in ПОЛІССЯ["fields"]:
+                with self.subTest(випадок=імʼя, поле=поле):
+                    r = d1(ПОЛІССЯ, поле, **кв)
+                    self.assertIn("historical_diagnostic", r)
+                    self.assertIn("future_opportunity", r)
+
+
 # ── допоміжне ────────────────────────────────────────────────────────
 
 def наш_напрям(сезон, ключ):
@@ -1050,6 +1338,8 @@ def main():
         print("        складові: генотип %d · норма %d · майбутній плюс %d"
               % (п["gene_estimated"], п["rate_estimated"],
                  п["forward_estimated"]))
+        print("        за класом доступності:", п["availability"],
+              "· часткових напрямів:", п["partial_directions"])
         if п["reasons"]:
             print("        причини непокриття:", п["reasons"])
     print("=== D1 · матриця приймання")
