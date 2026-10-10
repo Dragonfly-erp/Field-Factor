@@ -1779,6 +1779,19 @@ class ВоротаПрийнятогоЗнімка(unittest.TestCase):
         self.assertIsNone(сезон["historical_valuation"][
             "gross_shortfall_value_uah_per_ha"])
 
+    def test_17_явний_CLI_не_може_затвердити_сам_себе(self):
+        """The CLI must obey the same Owner-approved Y4 summary as API."""
+        прогін = _прогін_модуль()
+        п, стан = прогін.перевірити_явний_знімок("еталон-FAKE_REPLAY")
+        self.assertIsNone(п)
+        self.assertFalse(стан["approved_summary_match"])
+        self.assertTrue(стан["canonical_money_stays_shut"])
+        п, стан = прогін.перевірити_явний_знімок(
+            "еталон-ca74ed810e317cf64a0f")
+        self.assertEqual(п, "еталон-ca74ed810e317cf64a0f")
+        self.assertTrue(стан["approved_summary_match"])
+        self.assertFalse(стан["canonical_money_stays_shut"])
+
     def test_17_носій_приймання_читається_з_картотеки_а_не_з_коду(self):
         """Відпечаток приймання — дані, не константа методу."""
         import tempfile
