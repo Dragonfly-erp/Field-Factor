@@ -1713,6 +1713,50 @@ def контраст_практики(вибір, знак, контекст):
 КЛІТИНКА_ПОРОЖНЯ = "NO_NUMBER_IN_THIS_CELL"
 
 
+def _гроші_клітинки(полюс, знакове, ворота, додатково):
+    """ОДНЕ рішення про гривню для КОЖНОЇ вихідної клітини 2×2.
+
+    ЩО ЦЕ ВИПРАВЛЯЄ. `майбутнє_походження` чесно відмовлялось оцінювати
+    локальну спостережну асоціацію: `positive_prospective_gross_uah_per_ha`
+    лишався `None`, а `money_withheld_because` називав причину. Але сама
+    клітина 2×2 множила знакове число на ціну БЕЗУМОВНО — щойно ворота
+    ціни придатні, незалежно від полюса й класу доказу. Вихідна клітина
+    одночасно несла `signed_uah_per_ha: "2000.00"` і текст «майбутню
+    гривню з цього не рахуємо». Два протилежні твердження в одному
+    словнику — і під активним UI читач побачив би саме число.
+
+    Тепер рішення одне й ухвалюється тут:
+
+    * немає числа — немає гривні, і причина не потрібна: порожнечу
+      пояснює `why_absent`;
+    * ворота ціни непридатні — гривні немає, причина від воріт;
+    * якщо клітина вже НАЗВАЛА заборону, заборона старша за ворота;
+    * МАЙБУТНЄ оцінюється лише від джерельної переносної моделі
+      відгуку. Локальне співвідношення двох груп полів лишається
+      знаковим діагностичним числом і не підвищується до обіцяного
+      прибутку наступного сезону;
+    * МИНУЛЕ не зачіпається: історична діагностична гривня така, як була.
+    """
+    if знакове is None:
+        return None, None
+    if not (ворота or {}).get("eligible"):
+        return None, ((ворота or {}).get("state")
+                      or "the same-crop price gate is not eligible")
+    названа = додатково.get("money_withheld_because")
+    if названа:
+        return None, названа
+    if (полюс == МАЙБУТНЄ
+            and додатково.get("is_a_source_qualified_response_model")
+            is not True):
+        return None, ("a prospective number is priced only from a "
+                      "source-qualified transferable response model, and "
+                      "this cell is not one: no forward UAH is computed")
+    import decimal
+    return str((decimal.Decimal(str(знакове))
+                * decimal.Decimal(ворота["price_uah_t"])).quantize(
+        decimal.Decimal("0.01"), rounding=decimal.ROUND_HALF_UP)), None
+
+
 def _клітинка(походження, полюс, джерело, знакове, ворота, чому=None,
               **додатково):
     """Одна клітина 2×2 · або знакове число з провенансом, або причина."""
@@ -1722,12 +1766,16 @@ def _клітинка(походження, полюс, джерело, знак
     джерело = джерело or {}
     провенанс = джерело.get("provenance") or {}
     локальне = джерело.get("local_coverage") or {}
-    гривня = None
-    if знакове is not None and (ворота or {}).get("eligible"):
-        import decimal
-        гривня = str((decimal.Decimal(str(знакове))
-                      * decimal.Decimal(ворота["price_uah_t"])).quantize(
-            decimal.Decimal("0.01"), rounding=decimal.ROUND_HALF_UP))
+    # ОДНЕ рішення про гривню, і воно НЕ суперечить власному тексту
+    # клітини: коли гривні немає, причина стоїть у тому самому ключі.
+    гривня, заборона = _гроші_клітинки(полюс, знакове, ворота, додатково)
+    if заборона is not None:
+        додатково["money_withheld_because"] = заборона
+    elif "money_withheld_because" not in додатково:
+        # Ключ стоїть у КОЖНІЙ клітині, навіть порожній: читачеві не
+        # треба вгадувати, чи його відсутність означає «гроші можна».
+        додатково["money_withheld_because"] = None
+    додатково["money_decision_is_taken_once_for_the_whole_cell"] = True
     return dict({
         "origin_type": походження,
         "pole": полюс,

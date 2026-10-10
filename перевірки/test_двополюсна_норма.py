@@ -495,6 +495,112 @@ class ДвіНаДві(unittest.TestCase):
         self.assertTrue(світ["is_a_source_qualified_response_model"])
         self.assertIsNone(світ["money_withheld_because"])
 
+    # ── ОДНЕ РІШЕННЯ ПРО ГРОШІ НА КОЖНУ ВИХІДНУ КЛІТИНУ ─────────────
+    #
+    # Тест вище дивився лише у `forward_readings`, тобто у ПІДПОЛЕ, яке
+    # чесно відмовляло. А вихідна клітина множила знакове число на ціну
+    # безумовно, щойно ворота придатні, й несла `signed_uah_per_ha`
+    # поруч із текстом «майбутню гривню з цього не рахуємо». CI був
+    # зелений, бо ніхто не дивився на КІНЦЕВУ клітину.
+    #
+    # Нижче перевіряється саме вона.
+
+    def test_вихідна_майбутня_клітина_не_оцінює_локальну_асоціацію(self):
+        """LOW локальне майбутнє не має гривні В САМІЙ КЛІТИНІ."""
+        м = self.матриця(
+            локальне={"ratio_alternative_over_recorded": 1.2,
+                      "evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ},
+            світове={"ratio_alternative_over_recorded": 1.2,
+                     "evidence_class": D1.СВІТОВИЙ_ПЕРЕНОС})
+        лок = м["future"][D1.ВНУТРІШНІЙ]
+        # Знак лишається: число не стирається, стирається лише ціна.
+        self.assertIsNotNone(лок["signed_t_ha"])
+        self.assertIsNone(лок["signed_uah_per_ha"])
+        self.assertIsNone(лок["positive_prospective_gross_uah_per_ha"])
+        self.assertTrue(лок["money_withheld_because"])
+        self.assertTrue(лок["money_decision_is_taken_once_for_the_whole_cell"])
+        # Жодне грошове поле клітини не несе числа, коли названо заборону.
+        for ключ, значення in лок.items():
+            if ключ.endswith("uah_per_ha"):
+                self.assertIsNone(значення, ключ)
+        # Джерельна переносна модель оцінюється, і це не послаблено.
+        світ = м["future"][D1.ЗОВНІШНІЙ]
+        self.assertIsNotNone(світ["signed_t_ha"])
+        self.assertIsNotNone(світ["signed_uah_per_ha"])
+        self.assertIsNone(світ["money_withheld_because"])
+
+    def test_вихідна_клітина_не_суперечить_власному_тексту(self):
+        """Гривня й названа заборона не можуть стояти разом НІДЕ."""
+        варіанти = (
+            {"ratio_alternative_over_recorded": 1.2,
+             "evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ},
+            {"ratio_alternative_over_recorded": 0.8,
+             "evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ},
+            {"ratio_alternative_over_recorded": 1.2,
+             "evidence_class": D1.СВІТОВИЙ_ПЕРЕНОС},
+            {"ratio_alternative_over_recorded": 0.8,
+             "evidence_class": D1.СВІТОВИЙ_ПЕРЕНОС},
+        )
+        for джерело in варіанти:
+            for ворота in (ЦІНА, БЕЗ_ЦІНИ):
+                норма = {"subtype": Н.ГУСТОТА,
+                         "local_match": dict(джерело),
+                         "transfer_match": dict(джерело)}
+                м = D1.дві_на_дві(норма, знак(), КОНТЕКСТ, ворота,
+                                  {"signed_t_ha": None}, {})
+                for полюс in ("past", "future"):
+                    for о, к in м[полюс].items():
+                        with self.subTest(полюс=полюс, о=о,
+                                          клас=джерело["evidence_class"],
+                                          ціна=ворота["state"]):
+                            self.assertIn("money_withheld_because", к)
+                            if к["money_withheld_because"]:
+                                self.assertIsNone(к["signed_uah_per_ha"])
+                            if к["signed_uah_per_ha"] is not None:
+                                self.assertIsNone(
+                                    к["money_withheld_because"])
+                                self.assertTrue(ворота["eligible"])
+
+    def test_обидва_знаки_майбутнього_оцінюються_від_джерельної_моделі(self):
+        """Переносна модель несе і плюс, і мінус — з тією самою ціною."""
+        плюс = self.матриця(світове={
+            "ratio_alternative_over_recorded": 1.2,
+            "evidence_class": D1.СВІТОВИЙ_ПЕРЕНОС})["future"][D1.ЗОВНІШНІЙ]
+        мінус = self.матриця(світове={
+            "ratio_alternative_over_recorded": 0.8,
+            "evidence_class": D1.СВІТОВИЙ_ПЕРЕНОС})["future"][D1.ЗОВНІШНІЙ]
+        self.assertGreater(float(плюс["signed_t_ha"]), 0)
+        self.assertLess(float(мінус["signed_t_ha"]), 0)
+        self.assertGreater(float(плюс["signed_uah_per_ha"]), 0)
+        self.assertLess(float(мінус["signed_uah_per_ha"]), 0)
+        # Мінус НЕ подається валовим зиском.
+        self.assertIsNone(мінус["positive_prospective_gross_uah_per_ha"])
+        self.assertTrue(мінус["downside_must_not_be_shown_as_a_gain"])
+
+    def test_без_ціни_майбутня_клітина_лишається_без_гривні(self):
+        норма = {"subtype": Н.ГУСТОТА, "local_match": {},
+                 "transfer_match": {
+                     "ratio_alternative_over_recorded": 1.2,
+                     "evidence_class": D1.СВІТОВИЙ_ПЕРЕНОС}}
+        м = D1.дві_на_дві(норма, знак(), КОНТЕКСТ, БЕЗ_ЦІНИ,
+                          {"signed_t_ha": None}, {})
+        к = м["future"][D1.ЗОВНІШНІЙ]
+        self.assertIsNotNone(к["signed_t_ha"])
+        self.assertIsNone(к["signed_uah_per_ha"])
+        self.assertTrue(к["money_withheld_because"])
+
+    def test_історична_діагностична_гривня_не_знеструмлена(self):
+        """Минуле оцінюється як було: виправлення стосується майбутнього."""
+        м = self.матриця(локальне={
+            "ratio_alternative_over_recorded": 1.2,
+            "evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ})
+        минуле = м["past"][D1.ВНУТРІШНІЙ]
+        self.assertIsNotNone(минуле["signed_t_ha"])
+        self.assertIsNotNone(минуле["signed_uah_per_ha"])
+        self.assertIsNone(минуле["money_withheld_because"])
+        self.assertIsNotNone(
+            м["signed_practice_contrast_of_the_rate"]["signed_uah_per_ha"])
+
     def test_межа_джерела_не_дає_майбутнього_числа(self):
         м = self.матриця(світове={
             "status": D1.НЕ_ВИЯВЛЕНО_ЕФЕКТУ, "detection_bound_t_ha": 0.96,
