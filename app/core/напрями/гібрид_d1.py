@@ -424,8 +424,15 @@ def локальний_генотип(ц, контекст):
     погодна_опора = bool(контекст.get("weather_point_id")) and all(
         р.get("weather_point_id") == контекст["weather_point_id"]
         for р in того_сезону)
+    # A shared total N rate is only a limited check; timing and crop
+    # availability of N may still differ. Do not upgrade association
+    # strength when total nitrogen inputs differ or are undocumented.
+    азот_опора = (контекст.get("nitrogen_kg_ha") is not None
+                 and all(р.get("nitrogen_kg_ha") ==
+                         контекст["nitrogen_kg_ha"]
+                         for р in того_сезону))
     співставна = (bool(текстура) and текстури == {текстура}
-                 and погодна_опора)
+                 and погодна_опора and азот_опора)
     своя_сер = st.mean([р["yield_c_ha"] for р in своє])
     чужа_сер = st.mean([р["yield_c_ha"] for р in чуже])
     r = (чужа_сер / своя_сер) if своя_сер else None
@@ -453,6 +460,8 @@ def локальний_генотип(ц, контекст):
         "leave_target_field_out": True,
         "soil_texture_comparable": bool(текстура) and текстури == {текстура},
         "weather_point_comparable": погодна_опора,
+        "declared_total_n_rate_comparable": азот_опора,
+        "equal_total_n_does_not_guarantee_equal_available_n": True,
         "soil_texture_classes_in_the_contrast": sorted(текстури),
         "is_causal_identification": False,
         "high_strength_requires": "replication and randomised assignment of "
