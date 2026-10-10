@@ -124,7 +124,14 @@ class Контекст:
                                             "N_кг_га": 140.0,
                                             "predecessors": ["Соя"]}
                                for п in поля}
-        self.погода = {}
+        # Synthetic cohort declares an explicit, common weather point;
+        # the method must not infer that merely from the same calendar year.
+        self.погода = {(п, опис["crop"], сезон): {
+            "метеоточка_id": "SYNTHETIC_SHARED_WX",
+            "опади_сума_мм": 350.0,
+            "ET0_сума_мм": 570.0,
+            "радіація_сума_МДж": 2800.0}
+            for п in поля}
         self._рядки = [{"field": п, "crop": опис["crop"], "season": сезон,
                         "yield_c_ha": поля[п][0]} for п in поля]
         self.знімок = "synthetic-" + опис["farm"]
