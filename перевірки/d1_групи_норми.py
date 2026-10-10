@@ -118,6 +118,29 @@ class FieldVsPeerNumber(unittest.TestCase):
                          "SAME_CROP_SEASON_RATE_UNIT_WITH_CONTEXT_CONFOUNDING")
         self.assertEqual(r["evidence_strength"], "LOW")
 
+    def test_13_one_known_axis_is_partial_not_a_four_axis_match(self):
+        """One matching weather point, three unknowns ≠ full peer match."""
+        p = source(77, 7.0, 1)
+        p["hybrid"] = None
+        p["texture"] = None
+        p["sowing_date"] = None
+        r = compare(context(peers=[p]), actual=6.0)
+        self.assertEqual(r["context_matched_peer_count"], 0)
+        self.assertEqual(r["context_partially_matched_peer_count"], 1)
+        self.assertEqual(r["peer_group_kind"],
+                         "PARTIAL_RECORDED_CONTEXT_NO_KNOWN_CONFLICTS")
+        self.assertEqual(r["peer_group_median_yield_t_ha"], 7.0)
+        self.assertFalse(r["causal_identification"])
+
+    def test_14_full_context_requires_all_four_observed_and_equal(self):
+        r = compare(context(peers=[source(77, 7.0, 1)]), actual=6.0)
+        self.assertEqual(r["context_matched_peer_count"], 1)
+        self.assertEqual(r["context_partially_matched_peer_count"], 0)
+        self.assertTrue(r["context_full_match_requires_all_four_recorded_axes"])
+        self.assertEqual(
+            r["peer_group_kind"],
+            "MATCHED_RECORDED_GENOTYPE_WEATHER_POINT_SOIL_CLASS_SOWING")
+
     def test_07_missing_rate_keeps_actual_yield_and_crop_year_peers(self):
         c = context(peers=[source(77, 7.0, 1)])
         c["seeding_rate_record"] = {"value": None, "unit_text": None}
