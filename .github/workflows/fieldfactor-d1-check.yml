@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Install required numerical runtime
+        run: python -m pip install --disable-pip-version-check numpy
       - name: Compile bounded modules and test sources
         run: |
           python -m py_compile "app/core/напрями/гібрид_d1.py" "app/core/напрями/наука.py" "перевірки/d1_контекст_норми.py" "перевірки/d1_гібрид_норма.py"
