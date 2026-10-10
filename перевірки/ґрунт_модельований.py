@@ -28,15 +28,20 @@
 канонічні Y4 чи P2. Це контекст низької впевненості з явним джерелом,
 роздільністю, глибиною, віком і власною невизначеністю виробника.
 
-ОДИНИЦІ · ЧОМУ ×0,1 НЕ Є ВГАДУВАННЯМ
+ОДИНИЦІ · ДЖЕРЕЛО ПЕРЕРАХУНКУ ОФІЦІЙНЕ
 
-Службовий WCS віддає підставний `uom` (`W.m-2.Sr-1`), а сторінка
-одиниць ISRIC на час прогону недоступна (HTTP 502). Тому коефіцієнт не
-переписаний із документації, а встановлений фізично: сирі значення pH у
-плитці лежать у 53–70, що неможливо для pH як такого, а поділені на 10
-дають 5,3–7,0 — звичайний діапазон для цієї області. Коефіцієнт
-записується в шар разом із тим, ЗВІДКИ він узятий, і перевіряється
-проти власної лабораторії господарства.
+ISRIC SoilGrids documentation, SoilGrids layers / "What do the filename
+codes mean?", explicitly sets conversion factor **10** for pH_H2O
+(map stores pH ×10), sand and clay (g/kg to %). The model uses
+physical plausibility checks as a SECONDARY guard, not as a substitute
+for units documentation:
+https://docs.isric.org/globaldata/soilgrids/SoilGrids_faqs_01.html
+
+The producer's `uncertainty` raster is not pH-error or percent
+uncertainty: it stores `10 × (Q0.95-Q0.05)/Q0.50`.
+The normalized dimensionless ratio is reported, NEVER mislabelled as
+a ±pH interval. Point sampling remains a 250m, 0–5cm modeled estimate,
+not observed root-zone chemistry.
 """
 import argparse
 import json
@@ -71,6 +76,10 @@ sys.path.insert(0, str(КОРІНЬ_РЕПО))
              "plausible": (0.0, 100.0)},
 }
 ІМʼЯ_ШАРУ = "ґрунт_модельований.json"
+ПОСИЛАННЯ_НА_ОДИНИЦІ = (
+    "https://docs.isric.org/globaldata/soilgrids/SoilGrids_faqs_01.html")
+НЕВИЗНАЧЕНІСТЬ_МАСШТАБ = 10.0
+НЕВИЗНАЧЕНІСТЬ_ФОРМУЛА = "(Q0.95-Q0.05)/Q0.50"
 
 
 def _url(карта, покриття):
@@ -122,19 +131,66 @@ def _вибірка(шлях, точки):
     import rasterio
 
     with rasterio.open(шлях) as джерело:
+        # WCS requests EPSG:4326. A response in a different CRS
+        # MUST NOT be sampled with geographic longitude/latitude.
+        if джерело.crs is None or джерело.crs.to_epsg() != 4326:
+            raise ValueError("ISRIC_TILE_CRS_NOT_EPSG_4326")
         вибрані = list(джерело.sample(
             [(lon, lat) for _, lat, lon in точки]))
         nodata = джерело.nodata
     вихід = {}
     for (ід, _, _), знач in zip(точки, вибрані):
         v = float(знач[0])
-        if nodata is not None and v == float(nodata):
+        if not math.isfinite(v):
+            v = None
+        elif nodata is not None and v == float(nodata):
             v = None
         elif v <= 0:
             # SoilGrids кладе 0 / відʼємне там, де покриття немає.
             v = None
         вихід[ід] = v
     return вихід
+
+
+def точки_полів(реєстр, геометрія):
+    """Sample EVERY registered field with a documented centroid.
+
+    Source geometry covers only fields with measured contours (45);
+    the canonical 133-field registry already has centroid coordinates
+    for its non-contoured fields. Missing contour does NOT mean missing
+    geolocation or imply a fabricated polygon.
+    """
+    точки, пропущені, джерела = [], [], {
+        "measured_geometry_centroid": 0,
+        "canonical_registry_centroid": 0,
+    }
+    for ід in sorted(реєстр):
+        запис = (реєстр or {}).get(ід) or {}
+        гео = (геометрія or {}).get(ід) or {}
+        lat = гео.get("центроїд_lat")
+        lon = гео.get("центроїд_lon")
+        джерело = "measured_geometry_centroid"
+        if lat is None or lon is None:
+            lat, lon = запис.get("центроїд_lat"), запис.get("центроїд_lon")
+            джерело = "canonical_registry_centroid"
+        try:
+            lat, lon = float(lat), float(lon)
+        except (TypeError, ValueError):
+            пропущені.append({"field": ід,
+                              "why": "FIELD_CENTROID_NOT_RECORDED"})
+            continue
+        if not math.isfinite(lat) or not math.isfinite(lon):
+            пропущені.append({"field": ід,
+                              "why": "FIELD_CENTROID_NOT_FINITE"})
+            continue
+        if not (РАМКА_ОБЛАСТІ["lat"][0] <= lat <= РАМКА_ОБЛАСТІ["lat"][1]
+                and РАМКА_ОБЛАСТІ["long"][0] <= lon <= РАМКА_ОБЛАСТІ["long"][1]):
+            пропущені.append({"field": ід,
+                              "why": "FIELD_CENTROID_OUTSIDE_PUBLIC_REGION_TILE"})
+            continue
+        точки.append((ід, lat, lon))
+        джерела[джерело] += 1
+    return точки, пропущені, джерела
 
 
 def побудувати(корінь, farm_id, тека_плиток=None, вихід=None):
@@ -161,16 +217,8 @@ def побудувати(корінь, farm_id, тека_плиток=None, ви
         if isinstance(сире, dict):
             геометрія = {str(к): в for к, в in сире.items()
                          if isinstance(в, dict)}
-    точки = []
-    без_центроїда = []
-    for ід in sorted(реєстр):
-        г = (геометрія or {}).get(ід) or {}
-        lat = г.get("центроїд_lat")
-        lon = г.get("центроїд_lon")
-        if lat is None or lon is None:
-            без_центроїда.append(ід)
-            continue
-        точки.append((ід, float(lat), float(lon)))
+    точки, без_центроїда, джерела_координат = точки_полів(
+        реєстр, геометрія)
     if not точки:
         return None, {"state": "BLOCKED",
                       "why": "жодного центроїда поля не знайдено",
@@ -193,12 +241,18 @@ def побудувати(корінь, farm_id, тека_плиток=None, ви
                     "value": перев if правдоподібно else None,
                     "unit": опис["unit"],
                     "conversion_factor": опис["factor"],
-                    "conversion_factor_source":
-                        "INFERRED_FROM_PHYSICAL_RANGE_NOT_A_CITED_UNITS_TABLE",
+                    "conversion_factor_source": ПОСИЛАННЯ_НА_ОДИНИЦІ,
                     "value_within_plausible_range": правдоподібно,
                 })
             else:
                 запис["producer_uncertainty_raw"] = сире
+                запис["producer_uncertainty_ratio"] = (
+                    None if сире is None else
+                    round(сире / НЕВИЗНАЧЕНІСТЬ_МАСШТАБ, 6))
+                запис["producer_uncertainty_unit"] = "DIMENSIONLESS_RATIO"
+                запис["producer_uncertainty_definition"] = (
+                    НЕВИЗНАЧЕНІСТЬ_ФОРМУЛА)
+                запис["uncertainty_is_not_a_symmetric_error_bar"] = True
     провенанс = {
         "state": "BUILT",
         "soil_context_class": "MODELLED_OR_TRANSFERRED",
@@ -217,6 +271,11 @@ def побудувати(корінь, farm_id, тека_плиток=None, ви
         "runtime_network_fetch": False,
         "fields_sampled": len(точки),
         "fields_without_centroid": len(без_центроїда),
+        "centroid_sources": джерела_координат,
+        "fields_outside_tile_or_with_invalid_centroids": len(без_центроїда),
+        "units_documentation": ПОСИЛАННЯ_НА_ОДИНИЦІ,
+        "soilgrids_producer_uncertainty": НЕВИЗНАЧЕНІСТЬ_ФОРМУЛА,
+        "soilgrids_uncertainty_is_not_symmetric_error": True,
         "problems": проблеми,
         "what_this_is_not": [
             "laboratory measurement", "measured here",
