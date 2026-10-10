@@ -563,7 +563,7 @@ def _ґрунтовий_контекст(ознаки, геометрія, зо�
     # опори означає рівно одне: перенос БУДЕ можливий, коли зʼявиться
     # верифіковане джерело. Поки значень немає, клас — `NOT_ESTABLISHED`,
     # а готовність опори живе окремим, чесно названим полем.
-    центроїд = bool((геометрія or {}).get("метеоточка_id"))
+    метеоточка = bool((геометрія or {}).get("метеоточка_id"))
     # МОДЕЛЬОВАНИЙ КЛАС ДАЮТЬ ЛИШЕ ЗНАЧЕННЯ, А НЕ НАМІР.
     #
     # Приватний шар (`перевірки/ґрунт_модельований.py`) кладе числа,
@@ -580,9 +580,24 @@ def _ґрунтовий_контекст(ознаки, геометрія, зо�
         "measured_here": виміряно,
         "laboratory_profile_present": виміряно,
         "measured_zones_present": bool(зони),
-        "spatial_context_available_for_future_transfer": центроїд,
+        # ОПОРА ДЛЯ ПЕРЕНОСУ — ЦЕ ТОЧКА ПОЛЯ, А НЕ МЕТЕОСТАНЦІЯ.
+        #
+        # Тут стояло `bool(метеоточка_id)`: метеоточка є у всіх 133 полів,
+        # тому поле з лише сільським геокодом звітувало готовність до
+        # переносу, якої немає. Розташування метеостанції не є точкою
+        # відбору ґрунту — воно взагалі не про ґрунт.
+        #
+        # Придатна точка є рівно тоді, коли або є ВИМІРЯНИЙ контур (отже
+        # справжній центроїд поля), або шар уже дістав значення в цій
+        # точці. У 51 поля з геокодом «центр села» немає ні того, ні
+        # того — і саме їх цей прапор більше не підписує готовими.
+        "spatial_context_available_for_future_transfer": bool(
+            НД.r_bool((геометрія or {}).get("має_контур")) or значення),
+        "weather_point_present": метеоточка,
+        "weather_point_is_not_a_soil_sampling_point": True,
         "spatial_basis_is_not_a_modelled_soil_layer": True,
         "weather_point_presence_was_read_as_modelled_soil": False,
+        "weather_point_presence_was_read_as_transfer_readiness": False,
         # «так» / «ні» з реєстру — РЯДКИ, і `bool("ні")` правдивий. Той
         # самий нормалізатор, що в тожсамості поля: інакше продукт
         # оголошував би виміряний контур на 88 полях, де його немає.
@@ -597,13 +612,19 @@ def _ґрунтовий_контекст(ознаки, геометрія, зо�
         "modelled_soil_source": (
             (модельований.get("_provenance") or {}).get("source_product")
             if значення else None),
-        # ЯКІСТЬ ШАРУ ЇДЕ РАЗОМ ІЗ ШАРОМ.
+        # ЯКІСТЬ ШАРУ ЇДЕ РАЗОМ ІЗ ШАРОМ — АЛЕ ЦЕ НЕ ЗСУВ МОДЕЛІ.
         #
-        # Шар звірений проти ВЛАСНОЇ лабораторії господарства, і звірка
-        # показала систематичний зсув, завеликий для польових рішень.
-        # Тому число видно разом із його власною похибкою, і воно прямо
-        # оголошене непридатним для рішень — щоб ніхто не прийняв
-        # контекст за вимір.
+        # Я писав тут «звірка показала систематичний зсув». Це було
+        # неправильно, і координатор це виправив: порівнюються ОДНА
+        # комірка растра 0–5 см у точці й ЛАБОРАТОРНИЙ агрегат поля,
+        # глибина якого в нормалізованому вході не записана. Верхні 5 см
+        # не те саме, що орний шар, а точка не те саме, що середнє по
+        # полю, тому різниця між ними не є ні зсувом моделі, ні
+        # калібруванням.
+        #
+        # Числа лишаються видимими разом із шаром; непридатність для
+        # польових рішень стоїть на НЕрівності опор і точковій підставі
+        # 250 м, а не на доведеному зсуві.
         "modelled_soil_validation": (
             (модельований.get("_provenance") or {}).get("lab_comparison")
             if значення else None),
@@ -613,11 +634,17 @@ def _ґрунтовий_контекст(ознаки, геометрія, зо�
             "no verified external soil or landscape source is registered in "
             "this build, and the runtime performs no network query: a "
             "modelled value would be invented, so the state is named instead"),
+        # ПРИЧИНА ВІДСУТНОСТІ НЕ МОЖЕ СТОЯТИ ТАМ, ДЕ ЗНАЧЕННЯ Є.
+        #
+        # Цей рядок тверджував «NO transferred numeric soil layer» щоразу,
+        # коли поле не має лабораторії — тобто й на 59 полях, у яких
+        # перенесений шар САМЕ Є. Твердження було просто неправдиве.
         "why_not_modelled_or_transferred": (
-            None if виміряно else
-            "this field has a spatial basis (weather point, area) but NO "
-            "transferred numeric soil layer: a spatial basis is the "
-            "precondition for a future transfer, never the transfer itself"),
+            None if виміряно or значення else
+            "this field has no usable field point for a transfer: its only "
+            "recorded coordinate is a village-centre geocode shared by "
+            "several fields, and a weather-station location is not a soil "
+            "sampling point"),
         "modelled_values_are_presented_as_measured": False,
         "within_field_zones_invented": False,
         "field_contour_invented": False,

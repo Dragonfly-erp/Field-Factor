@@ -209,12 +209,43 @@ def перевірити(корінь, farm, прийнятий=None):
     каже(контур_реєстр < len(поля),
          "частина полів ЧЕСНО без контуру — рядок «ні» не правдивий",
          "із контуром %d із %d" % (контур_реєстр, len(поля)))
+    # МЕТКА «ПЕРЕНЕСЕНО» ЖИВЕ РІВНО ТАМ, ДЕ Є ЗНАЧЕННЯ Й НАЗВАНЕ ДЖЕРЕЛО.
+    #
+    # Тут стояло `not перенесені`: жодному полю не дозволялось бути
+    # перенесеним узагалі. Воно проходило лише тому, що в контейнері не
+    # було шару, і стало б на заваді ЧЕСНОМУ переносу. Перевіряється не
+    # відсутність метки, а її збіг зі значеннями: метка без значень —
+    # неправда, значення без метки — втрачений клас.
     перенесені = [п for п in поля
                   if (п["evidence_coverage"].get("soil_context") or {}).get(
                       "soil_context_class") == "MODELLED_OR_TRANSFERRED"]
-    каже(not перенесені,
+    без_значень = [п for п in перенесені
+                   if not (п["evidence_coverage"]["soil_context"].get(
+                       "modelled_soil_values")
+                       and п["evidence_coverage"]["soil_context"].get(
+                           "modelled_soil_source"))]
+    print("    перенесений ґрунтовий контекст: %d полів" % len(перенесені))
+    каже(not без_значень,
          "жодне поле не оголошене перенесеним ґрунтом без значень шару",
-         len(перенесені))
+         len(без_значень))
+    значення_без_метки = [
+        п for п in поля
+        if (п["evidence_coverage"].get("soil_context") or {}).get(
+            "modelled_soil_values")
+        and п["evidence_coverage"]["soil_context"]["soil_context_class"]
+        not in ("MODELLED_OR_TRANSFERRED", Е3.ҒРУНТ_ВИМІРЯНО)]
+    каже(not значення_без_метки,
+         "значення перенесеного шару ніде не лишились без свого класу",
+         len(значення_без_метки))
+    причина_при_значеннях = [
+        п for п in поля
+        if (п["evidence_coverage"].get("soil_context") or {}).get(
+            "modelled_soil_values")
+        and п["evidence_coverage"]["soil_context"].get(
+            "why_not_modelled_or_transferred")]
+    каже(not причина_при_значеннях,
+         "причина відсутності НЕ стоїть там, де значення шару є",
+         len(причина_при_значеннях))
     опора = sum(1 for п in поля
                 if (п["evidence_coverage"].get("soil_context") or {}).get(
                     "spatial_context_available_for_future_transfer"))
