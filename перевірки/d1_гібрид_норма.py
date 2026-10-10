@@ -1888,7 +1888,7 @@ class ВоротаПрийнятогоЗнімка(unittest.TestCase):
         прогін = _прогін_модуль()
         with tempfile.TemporaryDirectory() as тека:
             корінь = pathlib.Path(тека)
-            відп, пров = прогін.прийнятий_знімок_із_картотеки(корінь)
+            відп, пров = прогін.прийнятий_знімок_із_картотеки(корінь, "SYNTHETIC-FARM")
             self.assertIsNone(відп)
             self.assertFalse(пров["carrier_present"])
             self.assertTrue(пров["canonical_money_stays_shut"])
@@ -1896,20 +1896,29 @@ class ВоротаПрийнятогоЗнімка(unittest.TestCase):
             носій.mkdir(parents=True)
             (носій / "прийнятий_еталон.json").write_text(
                 json.dumps({"accepted_snapshot_id": "еталон-ca74ed810e317cf64a0f",
+                            "farm_id": "SYNTHETIC-FARM",
                             "accepted_at": "2026-10-07"}),
                 encoding="utf-8")
-            відп, пров = прогін.прийнятий_знімок_із_картотеки(корінь)
+            відп, пров = прогін.прийнятий_знімок_із_картотеки(корінь, "SYNTHETIC-FARM")
             self.assertEqual(відп, "еталон-ca74ed810e317cf64a0f")
             self.assertTrue(пров["carrier_present"])
             self.assertTrue(пров["approved_summary_match"])
-            self.assertFalse(пров["canonical_money_stays_shut"])
+            self.assertTrue(пров["carrier_farm_matches_request"])
+            # This only recognizes the approved ID. It NEVER authorises
+            # canonical money before the ORIGINAL Y4/comparator digest gate.
+            self.assertTrue(пров["canonical_money_stays_shut"])
+            відп_чужого, пров_чужого = (
+                прогін.прийнятий_знімок_із_картотеки(корінь, "OTHER-FARM"))
+            self.assertIsNone(відп_чужого)
+            self.assertFalse(пров_чужого["carrier_farm_matches_request"])
+            self.assertTrue(пров_чужого["canonical_money_stays_shut"])
             # A self-issued carrier with the REPLAY ID must not authorise
             # its own Y4 money even when the caller's source matches it.
             (носій / "прийнятий_еталон.json").write_text(
                 json.dumps({"accepted_snapshot_id": "еталон-НЕУХВАЛЕНО",
                             "accepted_at": "2026-10-10"}),
                 encoding="utf-8")
-            відп, пров = прогін.прийнятий_знімок_із_картотеки(корінь)
+            відп, пров = прогін.прийнятий_знімок_із_картотеки(корінь, "SYNTHETIC-FARM")
             self.assertIsNone(відп)
             self.assertFalse(пров["approved_summary_match"])
             self.assertTrue(пров["canonical_money_stays_shut"])
@@ -2101,7 +2110,7 @@ class ХвірткаCLI(unittest.TestCase):
             # Носія в картотеці немає — перевіряємо САМЕ гілку аргументу.
             корінь = pathlib.Path(тека)
             self.assertIsNone(
-                прогін.прийнятий_знімок_із_картотеки(корінь)[0])
+                прогін.прийнятий_знімок_із_картотеки(корінь, "SYNTHETIC-FARM")[0])
         # Гілку аргументу перевіряємо на самій умові звірки: будь-який
         # ідентифікатор, що не дорівнює ухваленому, авторитету не дає.
         for підставний in ("еталон-71a5895b380a2ede3d6d", "еталон-ca74ed81",
