@@ -25,6 +25,7 @@ from app.core.напрями import (ЗЕРНО_ПОЛЯ, КЛЮЧІ, НЕ_ОЦ�
                               НЕВІДОМО, ОБМЕЖУЄ, ОЦІНЕНО, ОЦІНЕНО_ЧАСТКОВО,
                               СПРИЯТЛИВО, СХЕМА, ВЕРСІЯ, специфікація)
 from app.core.напрями import гроші as ГР
+from app.core.напрями import дані as НД
 from app.core.напрями import кількісно as КВ
 from app.core.напрями import оцінювачі as ОЦ
 
@@ -55,28 +56,86 @@ def _число(x):
         return None
 
 
-def знакове_відхилення(рядок):
+# ── КЛАС ЕТАЛОНА · прийнятий проти відтвореного ──────────────────────
+ЕТАЛОН_ПРИЙНЯТИЙ = "ACCEPTED_Y4_SNAPSHOT"
+ЕТАЛОН_ВІДТВОРЕНИЙ = "PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT"
+ЕТАЛОН_НЕ_ВСТАНОВЛЕНИЙ = "REFERENCE_NOT_ESTABLISHED"
+
+
+def клас_еталона(знімок_прогону, прийнятий_знімок):
+    """Чи цей еталон — ПРИЙНЯТИЙ, чи лише відтворений із джерела.
+
+    ЧОМУ ЦЕ ОКРЕМЕ ПОЛЕ. Відтворити Y4 з авторизованого джерела можна й
+    тоді, коли прийнятого артефакту під рукою немає. Таке відтворення
+    корисне як фізична діагностика, але воно НЕ стає авторитетом: якщо
+    відпечаток знімка не той, що прийнятий, число лишається явно
+    попереднім, а канонічні грошові ворота — закритими.
+    """
+    if not прийнятий_знімок:
+        return {"reference_class": ЕТАЛОН_ПРИЙНЯТИЙ,
+                "accepted_snapshot_id": None,
+                "run_snapshot_id": знімок_прогону,
+                "accepted_snapshot_declared": False,
+                "replay_silently_promoted_to_authority": False,
+                "why": "no accepted snapshot id was declared to this run, so "
+                       "the run's own reference is reported as it is"}
+    збіг = str(знімок_прогону) == str(прийнятий_знімок)
+    return {
+        "reference_class": (ЕТАЛОН_ПРИЙНЯТИЙ if збіг
+                            else ЕТАЛОН_ВІДТВОРЕНИЙ),
+        "accepted_snapshot_id": прийнятий_знімок,
+        "run_snapshot_id": знімок_прогону,
+        "accepted_snapshot_declared": True,
+        "matches_the_accepted_snapshot": збіг,
+        "replay_silently_promoted_to_authority": False,
+        "canonical_money_gate_blocked_by_the_mismatch": not збіг,
+        "why": (None if збіг else
+                "this run reproduced the reference from the available source "
+                "and its fingerprint is NOT the accepted one: the physical "
+                "diagnostic stays usable, the canonical money gate does not"),
+    }
+
+
+def знакове_відхилення(рядок, y0_факт_т_га=None, клас=None):
     """Знак, недобір і перевищення — три окремі числа з одного еталона.
+
+    ФАКТ НЕ ЗАЛЕЖИТЬ ВІД ЕТАЛОНА. Спостережений урожай — це факт Y0, і він
+    лишається на екрані навіть тоді, коли прийнятого Y4, компаратора чи P2
+    немає. Раніше факт діставався ЛИШЕ з рядка артефакту еталона, тому поле
+    без еталона виглядало полем без урожаю. Тепер `y0_факт_т_га` — чесний
+    запас: він приходить із Y0, а не з Y4.
 
     Де еталона немає, не зʼявляється нуль: зʼявляється `NOT_ESTABLISHED`.
     Вигаданий нуль виглядав би як «поле точно на еталоні», чого ми не знаємо.
     """
     рядок = рядок or {}
     факт = _число(рядок.get("actual_t_ha"))
+    джерело_факту = "Y4_SEAM" if факт is not None else None
+    if факт is None and y0_факт_т_га is not None:
+        факт = _число(y0_факт_т_га)
+        джерело_факту = "Y0_FACTUAL_YIELD" if факт is not None else None
     еталон = _число(рядок.get("reference_t_ha"))
     if еталон is None:
         еталон = _число(рядок.get("reference_central_t_ha"))
+    клас = клас or {}
     if факт is None or еталон is None:
         return {
             "state": ВІДХИЛЕННЯ_НЕМАЄ,
             "actual_yield_t_ha": факт,
+            "actual_yield_source": джерело_факту,
+            "actual_yield_survives_an_absent_reference": факт is not None,
             "reference_t_ha": еталон,
+            "reference_class": (клас.get("reference_class")
+                                if еталон is not None
+                                else ЕТАЛОН_НЕ_ВСТАНОВЛЕНИЙ),
+            "reference_snapshot": клас or None,
             "signed_deviation_t_ha": None,
             "shortfall_t_ha": None,
             "outperformance_t_ha": None,
             "why_not_established": ("no factual yield" if факт is None
                                     else "no valid comparison reference"),
             "absent_reference_became_zero": False,
+            "absent_actual_became_zero": False,
         }
     знак = round(факт - еталон, 6)
     недобір = round(max(еталон - факт, 0.0), 6)
@@ -91,6 +150,10 @@ def знакове_відхилення(рядок):
     return {
         "state": стан,
         "actual_yield_t_ha": факт,
+        "actual_yield_source": джерело_факту,
+        "actual_yield_survives_an_absent_reference": True,
+        "reference_class": клас.get("reference_class", ЕТАЛОН_ПРИЙНЯТИЙ),
+        "reference_snapshot": клас or None,
         "reference_t_ha": еталон,
         "signed_deviation_t_ha": знак,
         "shortfall_t_ha": недобір,
@@ -100,6 +163,8 @@ def знакове_відхилення(рядок):
             збережений is None
             or abs(збережений - недобір) <= 5e-4),
         "positive_deviation_is_a_negative_money_loss": False,
+        "absent_reference_became_zero": False,
+        "absent_actual_became_zero": False,
         "reference_status": рядок.get("reference_status"),
         "reference_basis": рядок.get("reference_basis"),
         "reference_confidence": рядок.get("support_confidence"),
@@ -149,12 +214,22 @@ def сезон_поля(ціль, дані):
     рядок = дані.еталон(ціль) or {}
     оцінки = ОЦ.оцінити_ціль(ціль, дані)
     напрями = [о.як_словник() for о in оцінки]
-    знак = знакове_відхилення(рядок)
+    # ФАКТ Y0 ЯК ЗАПАС. Спостережений урожай цього поле-сезону приходить із
+    # Y0 (ц/га) і переводиться в т/га тим самим перерахунком, що й усюди:
+    # 1 т/га = 10 ц/га. Другого джерела факту тут не зʼявляється.
+    y0 = _число(ціль.get("yield_c_ha"))
+    знак = знакове_відхилення(
+        рядок, y0_факт_т_га=(None if y0 is None else round(y0 / 10.0, 6)),
+        клас=клас_еталона(дані.знімок, дані.прийнятий_знімок))
     атриб = _атрибуція(дані.атрибуція_p2(ціль))
     # ЦІНА ЦЬОГО ГОСПОДАРСТВА Й ЦІЄЇ КУЛЬТУРИ. Підміни іншою культурою не
     # буває: ворота називають, чого саме бракує.
     ворота = дані.ворота_ціни(ціль["crop"])
     гроші = ГР.оцінити_недобір(знак, ворота, атриб)
+    # ТРЕТІЙ ЕКОНОМІЧНИЙ ПОТІК · орієнтовний масштаб МОЖЛИВОГО недобору.
+    # Він стоїть ПОРУЧ із канонічним числом, а не замість нього, і не
+    # сумується ні з ним, ні з майбутнім сценарієм.
+    орієнтовно = ГР.оцінити_орієнтовний_масштаб(знак, ворота, атриб)
     # Сценарії отримують ПРОГНОЗНУ валову вартість окремо від історії.
     for н in напрями:
         н["conditional_scenarios"] = [
@@ -172,6 +247,13 @@ def сезон_поля(ціль, дані):
         "signed_yield": знак,
         "historical_attribution": атриб,
         "historical_valuation": гроші,
+        "indicative_gap_valuation": орієнтовно,
+        "economic_streams": {
+            "canonical_historical_shortfall": "historical_valuation",
+            "indicative_gap_economic_scale": "indicative_gap_valuation",
+            "future_action_opportunity": "directions[].conditional_scenarios",
+            "streams_are_never_summed": True,
+            "streams_are_never_conflated": True},
         "quantitative_coverage": _покриття_чисел(напрями),
         "directions": напрями,
         "direction_evaluation_states": dict(sorted(стани.items())),
@@ -295,6 +377,46 @@ def _покриття_чисел(напрями):
     }
 
 
+# ── КЛАСИ ҒРУНТОВОГО КОНТЕКСТУ ───────────────────────────────────────
+ҒРУНТ_ВИМІРЯНО = "MEASURED_HERE"
+ҒРУНТ_ПЕРЕНЕСЕНО = "MODELLED_OR_TRANSFERRED"
+ҒРУНТ_НЕ_ВСТАНОВЛЕНО = "NOT_ESTABLISHED"
+
+
+def _ґрунтовий_контекст(ознаки, геометрія, зони):
+    """Звідки взявся ґрунтовий контекст цього поля — і чого в ньому немає."""
+    виміряно = (ознаки or {}).get("soil_source") == "laboratory"
+    центроїд = bool((геометрія or {}).get("метеоточка_id"))
+    клас = (ҒРУНТ_ВИМІРЯНО if виміряно else
+            ҒРУНТ_ПЕРЕНЕСЕНО if центроїд else ҒРУНТ_НЕ_ВСТАНОВЛЕНО)
+    return {
+        "soil_context_class": клас,
+        "measured_here": виміряно,
+        "laboratory_profile_present": виміряно,
+        "measured_zones_present": bool(зони),
+        "field_contour_present": bool((геометрія or {}).get("має_контур")),
+        "spatial_basis_available": {
+            "weather_point": (геометрія or {}).get("метеоточка_id"),
+            "distance_to_weather_point_km": (геометрія or {}).get(
+                "відстань_до_метеоточки_км"),
+            "area_ha": (геометрія or {}).get("площа_га")},
+        # Слот для перенесеного ґрунту існує, але ЗНАЧЕНЬ у ньому немає.
+        "modelled_soil_values": None,
+        "modelled_soil_source": None,
+        "modelled_soil_why_absent": (
+            None if виміряно else
+            "no verified external soil or landscape source is registered in "
+            "this build, and the runtime performs no network query: a "
+            "modelled value would be invented, so the state is named instead"),
+        "modelled_values_are_presented_as_measured": False,
+        "within_field_zones_invented": False,
+        "field_contour_invented": False,
+        "provenance_contract_required_for_a_modelled_value": [
+            "source identity", "spatial resolution", "observation date",
+            "transfer method", "MODELLED_OR_TRANSFERRED label"],
+    }
+
+
 def покриття_поля(поле, дані):
     """Які шари даних це поле справді має. Без них жоден напрям не бреше."""
     ознаки = дані.ознаки(поле) or {}
@@ -316,12 +438,31 @@ def покриття_поля(поле, дані):
         "measured_soil_zones": len(зони),
         "zonal_rows_read": len(дані.зони(поле)),
         "terrain_derivatives": ознаки.get("terrain_source"),
-        "field_contour": bool(геометрія.get("має_контур")),
+        # «так» / «ні» з реєстру — РЯДКИ, і `bool("ні")` правдивий. Тому
+        # тут стоїть той самий нормалізатор, що й у тожсамості поля:
+        # інакше продукт оголошував би виміряний контур там, де його немає.
+        "field_contour": НД.r_bool(геометрія.get("має_контур")),
+        "field_contour_source": геометрія.get("джерело_координат"),
         "field_area_ha": геометрія.get("площа_га"),
         "weather_point": геометрія.get("метеоточка_id"),
         "deep_profile_cohort": поле in дані.глибокі,
+        "deep_profile_is_an_evidence_depth_not_a_field_filter": True,
         "field_traffic_layer": False,
         "measured_zonal_yield": False,
+        # ── ҒРУНТОВИЙ КОНТЕКСТ · ТРИ РІЗНІ ВІДПОВІДІ ────────────────
+        #
+        # «Виміряно ТУТ», «перенесено / змодельовано» і «не встановлено» —
+        # це три різні твердження, і друге НІКОЛИ не має права виглядати
+        # першим. Поле без лабораторного профілю не вилітає з продукту:
+        # воно лишається з тим просторовим контекстом, який справді є.
+        #
+        # ЧОГО ТУТ НЕМА. Жодного змодельованого ЧИСЛА ґрунту: у цьому
+        # контейнері немає зареєстрованого перевіреного зовнішнього
+        # ґрунтового джерела, а мережі в рантаймі немає взагалі. Тому
+        # зʼявляється названий стан і провенансний контракт, а не вигадана
+        # величина. Контур і внутрішньопольові зони не вигадуються ніде:
+        # їх мають лише ті поля, де вони справді зняті.
+        "soil_context": _ґрунтовий_контекст(ознаки, геометрія, зони),
     }
     # ПОКРИТТЯ ЗАХИСТОМ — З РЕАЛЬНИХ ДЖЕРЕЛ, НЕ З КОНСТАНТИ.
     #
@@ -398,6 +539,14 @@ def поле(ід, дані):
         "version": ВЕРСІЯ,
         "canonical_field_id": ід,
         "field_identity": дані.тожсамість(ід),
+        # ГЛИБИНА ДОКАЗУ, А НЕ ФІЛЬТР ПОЛІВ. Поле з повним шаром P1/P2,
+        # ґрунту й операцій називається глибоким; поле без якогось шару
+        # лишається в продукті з тим, що про нього справді відомо, і
+        # з названими прогалинами.
+        "evidence_depth": ("DEEP_PROFILE" if ід in (дані.глибокі or ())
+                           else "PARTIAL_PROFILE"),
+        "evidence_depth_is_a_field_filter": False,
+        "has_a_completed_yield_history": bool(якщо),
         "evidence_coverage": покриття_поля(ід, дані),
         "crop_seasons": [{"crop": ц["crop"], "season": ц["season"]}
                          for ц in якщо],

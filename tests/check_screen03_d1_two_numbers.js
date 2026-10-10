@@ -13,7 +13,9 @@ const fs=require('fs');
 const vm=require('vm');
 
 const source=fs.readFileSync('app/web/звіт-03.js','utf8');
-const begin=source.indexOf('  /* D1 · ДВА ГОЛОВНІ ЧИСЛА НАПРЯМУ');
+/* Зріз починається зі СЛОВНИКА ПРИЧИН: він живе вище за першого свого
+   читача, бо `valuationMarkup` теж називає стани воріт українською. */
+const begin=source.indexOf('  const d1Reasons={');
 const end=source.indexOf('  function effectMarkup(direction) {',begin);
 assert(begin>=0&&end>begin,'the D1 renderer helpers must be present');
 const context={
@@ -165,6 +167,52 @@ for(const key of ['sowing','rotation','nutrition','water','protection','tillage'
   assert.strictEqual(context.d1Markup(direction({effect_claim_id:EFFECT,status:'ESTIMATED'},null,key)),'',
     `${key}: the D1 block belongs to the hybrid direction only`);
 assert.strictEqual(context.d1Markup(direction(null,null)),'','without a D1 payload the block stays absent');
+
+/* 6а · ТРИ ЕКОНОМІЧНІ ПОТОКИ · орієнтовний масштаб стоїть ПОРУЧ, а не
+   замість канонічного числа, і ніде не вдає доведеної втрати. */
+{
+  const vmBegin=source.indexOf('  function valuationMarkup(season) {');
+  const vmEnd=source.indexOf('  function coverageMarkup(payload,season) {',vmBegin);
+  assert.ok(vmBegin>=0&&vmEnd>vmBegin,'the season valuation renderer must remain available');
+  const vm={...context,
+    quantityValue:v=>(v===null||v===undefined||v==='')?'—':String(v).replace('.',','),
+    apiText:v=>{
+      if(v===null||v===undefined||v==='')return '';
+      if(typeof v==='object')return v.why||v.what||'';
+      return String(v);
+    }};
+    require('node:vm').createContext(vm);
+  /* Спершу словник причин і його хелпери, бо `valuationMarkup` називає
+     стани воріт українською тим самим словником, що й картки D1. */
+  require('node:vm').runInContext(source.slice(begin,end),vm);
+  require('node:vm').runInContext(source.slice(vmBegin,vmEnd),vm);
+  /* Канонічна гривня закрита попереднім відтворенням, фізичний розрив є. */
+  const обидва=vm.valuationMarkup({
+    historical_valuation:{state:'REFERENCE_IS_A_PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT',
+      gross_shortfall_value_uah_per_ha:null,
+      what_this_is:'gross value of the physical yield shortfall at the same-crop reference price',
+      why:null},
+    indicative_gap_valuation:{valuation_state:'VALUED',
+      indicative_gap_uah_per_ha:'11016.00',physical_gap_t_ha:1.53,
+      is_canonical_historical_value:false}});
+  assert.match(обидва,/Орієнтовна вартість можливого недобору/u,'the third stream must be named in Ukrainian');
+  assert.match(обидва,/11016,00 грн\/га|11016\.00 грн\/га/u,'the indicative amount must render');
+  assert.match(обидва,/не доведена історична втрата/u,'it must say it is not a proven loss');
+  assert.match(обидва,/не складається/u,'it must say it is never summed with the canonical value');
+  assert.match(обидва,/1,53 т\/га|1\.53 т\/га/u,'the physical gap behind it must stay visible');
+  assert.match(обидва,/Історична валова оцінка/u,'the canonical block must still be present');
+  /* І коли орієнтовного числа немає, причина названа, а не змовчана. */
+  const безЧисла=vm.valuationMarkup({
+    historical_valuation:{state:'REFERENCE_NOT_MONEY_ELIGIBLE',gross_shortfall_value_uah_per_ha:null},
+    indicative_gap_valuation:{valuation_state:'PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED',
+      indicative_gap_uah_per_ha:null,physical_gap_t_ha:1.53}});
+  assert.match(безЧисла,/Не розраховано/u,'an absent indicative amount reads as not calculated');
+  assert.match(безЧисла,/не оголошує, якому господарству належить/u,'its reason must be named');
+  assert.doesNotMatch(безЧисла,/PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED/,'no machine state reaches the reader');
+  /* Без потоку блок просто відсутній — порожнього заголовка не буває. */
+  const лишеКанон=vm.valuationMarkup({historical_valuation:{state:'VALUED',gross_shortfall_value_uah_per_ha:'11520.00'}});
+  assert.doesNotMatch(лишеКанон,/Орієнтовна вартість можливого недобору/u,'without the stream the block stays absent');
+}
 
 /* 7 · ЖОДНОГО ПРИЗНАЧЕННЯ НОРМИ ЧИ ГІБРИДА */
 const екран=fs.readFileSync('app/web/звіт-03.js','utf8');

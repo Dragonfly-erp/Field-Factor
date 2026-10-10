@@ -400,12 +400,21 @@ def поле(корінь_картотеки, поле_ід, ключ=None):
     if знайдене is None:
         return {
             "є": False, "поле": поле_ід,
-            "чому": "такого поля немає в когорті розрахунку",
+            "чому": "такого поля немає в реєстрі цього господарства",
             "стан": "FIELD_NOT_IN_COHORT",
             "як_шукали": спосіб,
+            # ЗНАМЕННИК — РЕЄСТР, А НЕ ГЛИБОКА КОГОРТА. Раніше тут стояло
+            # лише число глибоких полів, і відмова читалась як «поле не
+            # глибоке». Тепер видно обидва знаменники: поле відмовляється
+            # тільки тоді, коли його немає в реєстрі господарства взагалі.
             "когорта": {
+                "registry_fields": вантаж["summary"].get("registry_fields"),
+                "fields_in_the_payload": вантаж["summary"].get(
+                    "fields_in_the_payload"),
                 "deep_profile_fields": вантаж["summary"][
                     "deep_profile_fields"],
+                "deep_profile_is_an_evidence_depth_not_a_field_filter": True,
+                "refused_because_it_is_not_deep_profile": False,
                 "snapshot": вантаж["snapshot"]}}
     return {"є": True, "поле": знайдене["canonical_field_id"],
             "стан": стан, "як_знайшли": спосіб,
