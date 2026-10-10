@@ -1793,13 +1793,24 @@ class ВоротаПрийнятогоЗнімка(unittest.TestCase):
             носій = корінь / "_АІК_звіт" / "validation" / "y4"
             носій.mkdir(parents=True)
             (носій / "прийнятий_еталон.json").write_text(
-                json.dumps({"accepted_snapshot_id": "еталон-ca74ed81",
+                json.dumps({"accepted_snapshot_id": "еталон-ca74ed810e317cf64a0f",
                             "accepted_at": "2026-10-07"}),
                 encoding="utf-8")
             відп, пров = прогін.прийнятий_знімок_із_картотеки(корінь)
-            self.assertEqual(відп, "еталон-ca74ed81")
+            self.assertEqual(відп, "еталон-ca74ed810e317cf64a0f")
             self.assertTrue(пров["carrier_present"])
+            self.assertTrue(пров["approved_summary_match"])
             self.assertFalse(пров["canonical_money_stays_shut"])
+            # A self-issued carrier with the REPLAY ID must not authorise
+            # its own Y4 money even when the caller's source matches it.
+            (носій / "прийнятий_еталон.json").write_text(
+                json.dumps({"accepted_snapshot_id": "еталон-НЕУХВАЛЕНО",
+                            "accepted_at": "2026-10-10"}),
+                encoding="utf-8")
+            відп, пров = прогін.прийнятий_знімок_із_картотеки(корінь)
+            self.assertIsNone(відп)
+            self.assertFalse(пров["approved_summary_match"])
+            self.assertTrue(пров["canonical_money_stays_shut"])
 
 
 def _прогін_модуль():
