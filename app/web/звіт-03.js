@@ -1018,6 +1018,7 @@ window.Фактор03 = (() => {
     RATE_RESPONSE_INSUFFICIENT_MATCHED_PEER_ARMS:'Порівнянних полів тієї самої культури й сезону замало, щоб назвати вплив норми висіву числом.',
     VALUED:'',
     REFERENCE_NOT_MONEY_ELIGIBLE:'Еталон цього сезону не має достатньої доказової опори для історичної гривневої оцінки. Фізичну діагностику збережено.',
+    Y4_STORED_SHORTFALL_CONFLICT:'Збережений недобір Y4 відрізняється від перевіреного за врожайністю Y0 і референсом. Історичну гривню заблоковано до звірки; тонни залишено.',
   };
   const d1Classes={
     LOCAL_SEASON_CONTROLLED_PAIRED_CONTRAST:'власні поля господарства, той самий сезон',
@@ -1028,7 +1029,7 @@ window.Фактор03 = (() => {
   function valuationMarkup(season) {
     const value=season?.historical_valuation||{}; if(!Object.keys(value).length)return '';
     const amount=value.gross_shortfall_value_uah_per_ha;
-    const reason=apiText(value.why)||apiText(value.price_gate?.why);
+    const reason=d1Reason(value.state)||apiText(value.why)||apiText(value.price_gate?.why);
     /* ТРЕТІЙ ЕКОНОМІЧНИЙ ПОТІК · показується ПОРУЧ, а не замість.
        Канонічна історична вартість існує лише під прийнятим еталоном і
        суворими воротами. Коли вона закрита, а фізичний недобір є,
@@ -1037,7 +1038,44 @@ window.Фактор03 = (() => {
     const ind=season?.indicative_gap_valuation||{};
     const indAmount=ind.indicative_gap_uah_per_ha;
     const indReason=d1Reason(ind.valuation_state)||apiText(ind.why)||'';
-    const indBlock=Object.keys(ind).length?`<section class="е03-valuation"><h4>Орієнтовна вартість можливого недобору</h4>${isApiNumber(indAmount)?`<strong>${esc(quantityValue(indAmount))} грн/га</strong>`:`<strong>Не розраховано</strong>`}<p>Це орієнтовний масштаб можливого недобору, а не доведена історична втрата, не причина й не майбутній відгук на дію. З канонічною оцінкою не складається.</p><small>${esc([isApiNumber(ind.physical_gap_t_ha)?`Фізичний розрив ${quantityValue(ind.physical_gap_t_ha)} т/га.`:'',indReason].filter(Boolean).join(' '))||'Підстава не передана.'}</small></section>`:'';
+    // An indicative UAH figure without its quote date, provider and VAT
+    // status is a misleading price. Show the EXACT price authority that
+    // produced the number, not a generic link to the farm price cabinet.
+    const p=ind.price_gate||{};
+    const priceClass={
+      MARKET_REFERENCE:'ринкове котирування (не продаж господарства)',
+      FARM_APPROVED_REFERENCE:'затверджений господарством ціновий орієнтир',
+      DOCUMENTED_REALISED_SALE:'документована ціна реалізації',
+    }[String(p.price_class||'')]||'клас ціни не передано';
+    const sourceVat=String(p.source_vat_treatment||'');
+    const vatExplanation=sourceVat==='SOURCE_DOES_NOT_STATE_VAT'
+      ?'ПДВ у джерелі не зазначено; робоча ціна без ПДВ — припущення.'
+      :sourceVat==='SOURCE_STATES_VAT_INCLUDED'
+      ?'Джерело подає ціну з ПДВ; для розрахунку взято робочу ціну без ПДВ.'
+      :sourceVat==='SOURCE_STATES_VAT_EXCLUDED'
+      ?'Джерело прямо подає ціну без ПДВ.'
+      :p.ex_vat_assumption
+      ?'Для ціни без ПДВ використано припущення; перевірте джерело.'
+      :'Джерельне трактування ПДВ не передано.';
+    const priceDescription=isApiNumber(indAmount)
+      ?[
+          'Робоча ціна: '+(isApiNumber(p.price_uah_t)?quantityValue(p.price_uah_t)+' грн/т':'суму за тонну не передано'),
+          'Клас: '+priceClass,
+          'Джерело: '+(p.source||'не передано'),
+          'Дата котирування: '+(p.as_of_date||'не передано'),
+          'Базис: '+(p.delivery_basis||'не передано'),
+          vatExplanation,
+          'Версія ціни: '+(p.snapshot_version||'не передано'),
+          'Доказовість фізичного недобору: орієнтовна, низька.',
+        ].join(' · ')
+      :'';
+    const quoteUrl=typeof p.source_url==='string'
+      && /^https:\/\/[^\s<>"']+$/i.test(p.source_url.trim())
+      ?p.source_url.trim():null;
+    const quoteLink=isApiNumber(indAmount)&&quoteUrl
+      ?` <a href="${esc(quoteUrl)}" target="_blank" rel="noopener noreferrer">Першоджерело котирування</a>`
+      :'';
+    const indBlock=Object.keys(ind).length?`<section class="е03-valuation"><h4>Орієнтовна вартість можливого недобору</h4>${isApiNumber(indAmount)?`<strong>${esc(quantityValue(indAmount))} грн/га</strong>`:`<strong>Не розраховано</strong>`}<p>Це орієнтовний масштаб можливого недобору, а не доведена історична втрата, не причина й не майбутній відгук на дію. З канонічною оцінкою не складається.</p><small>${esc([isApiNumber(ind.physical_gap_t_ha)?`Фізичний розрив ${quantityValue(ind.physical_gap_t_ha)} т/га.`:'',indReason].filter(Boolean).join(' '))||'Підстава не передана.'}</small>${priceDescription?`<small class="е03-price-source">${esc(priceDescription)}${quoteLink}</small>`:''}</section>`:'';
     return `<section class="е03-valuation"><h4>Історична валова оцінка</h4>${isApiNumber(amount)?`<strong>${esc(quantityValue(amount))} грн/га</strong>`:`<strong>Не розраховано</strong>`}<p>${esc(apiText(value.what_this_is)||'Вартість фізичного недоотримання оцінюється окремо від майбутньої можливості.')}</p><small>${reason?esc(reason):'Історичний результат не підмінюється майбутнім сценарієм.'}</small></section>${indBlock}`;
   }
   function coverageMarkup(payload,season) {
@@ -1127,7 +1165,7 @@ window.Фактор03 = (() => {
        як виявлена причинна частка, тому формулювання змінено, а число й
        позначка LOW лишились. */
     const share=isApiNumber(effect?.percent_of_the_y4_shortfall_explained)
-      ? `Різниця становить ${Math.round(Number(effect.percent_of_the_y4_shortfall_explained)*100)}% від показаного недобору; це не доведена частка втрати від сорту/норми.`:'';
+      ? `Орієнтовна різниця становить ${Math.round(Number(effect.percent_of_the_y4_shortfall_explained)*100)}% від показаного недобору. Це не доведена частка втрати від сорту чи норми висіву.`:'';
     const gainMoney=d1Money(scenario?.preplanning_gross_uah_per_ha);
     const gainTonnes=d1Tonnes(scenario?.conditional_delta_y);
     const gainReason=d1Reason(scenario?.preplanning_state)||d1Reason(scenario?.blocked_reason)||'';

@@ -356,17 +356,19 @@ class СприятливіПрактики(unittest.TestCase):
         self.assertEqual(о["conditional_response"], "MAINTAIN_CURRENT_PRACTICE")
 
     def test_позитивне_відхилення_не_вимагає_позитивної_причинності(self):
-        # ДЖЕРЕЛА ФАКТУ МУСЯТЬ УЗГОДЖУВАТИСЬ У САМІЙ ФІКСТУРІ.
-        #
-        # Раніше тут стояв шов Y4 `actual_t_ha: 7.2` при спільній цілі з
-        # `yield_c_ha: 45.0`, тобто Y0 = 4,5 т/га: фікстура суперечила
-        # сама собі, а тест проходив лише тому, що шов Y4 МОВЧКИ
-        # перекривав факт Y0. Саме цю підміну закрито, тому ціль тут
-        # несе свій власний узгоджений Y0 (72 ц/га = 7,2 т/га).
-        ціль = dict(ЦІЛЬ, yield_c_ha=72.0)
-        д = дані(еталон={"actual_t_ha": 7.2, "reference_t_ha": 6.0,
+        # This fixture must change the factual Y0 source AND the embedded
+        # Y4 actual together; otherwise the test creates the very
+        # stale-Y4 conflict that production now rejects correctly.
+        позитивна_ціль = dict(ЦІЛЬ, yield_c_ha=72.0)
+        контекст = Контекст(рядки=[
+            dict(позитивна_ціль),
+            {"field": ПОЛЕ, "crop": КУЛЬТУРА, "season": 2021,
+             "yield_c_ha": 40.0}])
+        д = дані(контекст=контекст,
+                 еталон={"actual_t_ha": 7.2, "reference_t_ha": 6.0,
                          "physical_shortfall_central_t_ha": 0.0})
-        с = Е3.сезон_поля(ціль, д)
+        с = Е3.сезон_поля(позитивна_ціль, д)
+        self.assertFalse(с["signed_yield"]["y0_y4_factual_conflict"])
         self.assertEqual(с["signed_yield"]["state"], Е3.ВІДХИЛЕННЯ_ПЛЮС)
         self.assertEqual(с["signed_yield"]["outperformance_t_ha"], 1.2)
         # Жоден напрям не приписує собі додатного ефекту.

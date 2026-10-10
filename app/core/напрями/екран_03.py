@@ -66,10 +66,6 @@ def _число(x):
 # діагностику за прийнятий авторитет. Тепер невідоме має власне імʼя,
 # а канонічні грошові ворота відкриває лише позитивна звірка.
 ЕТАЛОН_НЕ_ПЕРЕВІРЕНИЙ = "ACCEPTED_Y4_NOT_VERIFIED"
-# Шов Y4 суперечить фактові Y0 на цьому ж рядку. Це не «немає факту»
-# і не «немає еталона»: це названий конфлікт тожсамості/знімка, на
-# якому канонічні історичні гроші не рахуються.
-ФАКТИЧНИЙ_КОНФЛІКТ = "Y0_FACTUAL_YIELD_CONTRADICTS_THE_Y4_SEAM"
 ЕТАЛОН_ВІДТВОРЕНИЙ = "PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT"
 ЕТАЛОН_НЕ_ВСТАНОВЛЕНИЙ = "REFERENCE_NOT_ESTABLISHED"
 
@@ -126,58 +122,41 @@ def знакове_відхилення(рядок, y0_факт_т_га=None, к
     Вигаданий нуль виглядав би як «поле точно на еталоні», чого ми не знаємо.
     """
     рядок = рядок or {}
-    # Y0 — ФАКТИЧНИЙ АВТОРИТЕТ. Y4 ТУТ ЛИШЕ ШОВ.
-    #
-    # Раніше факт брався з рядка еталона ПЕРШИМ, а Y0 був лише запасом.
-    # Якщо обидва існували й РОЗХОДИЛИСЬ, застарілий шов Y4 тихо
-    # перекривав ухвалений факт Y0: на пробі Y4=5,0 проти Y0=7,0 недобір
-    # виходив 3,0 т/га замість 1,0 — утричі більший, і жодного поля про
-    # розбіжність у payload не було. Цей роздутий розрив живив і
-    # орієнтовні гроші, і частку D1.
-    #
-    # Тепер обидва читаються й порівнюються ЯВНО. Факт — з Y0, коли він
-    # є; шов Y4 лишається видимим числом поруч. Допуску тут немає й не
-    # вигадано: на справжньому джерелі всі 569 пар збігаються ТОЧНО
-    # (максимальна різниця 0,0), тому будь-яка розбіжність — справжня
-    # подія, а не шум округлення.
-    шов_y4 = _число(рядок.get("actual_t_ha"))
-    факт_y0 = _число(y0_факт_т_га)
-    if факт_y0 is not None:
-        факт, джерело_факту = факт_y0, "Y0_FACTUAL_YIELD"
-    elif шов_y4 is not None:
-        факт, джерело_факту = шов_y4, "Y4_SEAM"
-    else:
-        факт, джерело_факту = None, None
-    # Конфлікт існує лише там, де є ОБА числа.
-    конфлікт = (шов_y4 is not None and факт_y0 is not None
-                and шов_y4 != факт_y0)
-    розбіжність = {
-        "y0_factual_actual_t_ha": факт_y0,
-        "y4_seam_actual_t_ha": шов_y4,
-        "both_sources_present": шов_y4 is not None and факт_y0 is not None,
-        "factual_sources_disagree": конфлікт,
-        "factual_authority": "Y0",
-        "y4_seam_may_not_override_the_y0_fact": True,
-        "comparison_tolerance_invented": False,
-        "conflict_reason": (
-            ФАКТИЧНИЙ_КОНФЛІКТ if конфлікт else None),
-        "conflict_detail": (
-            None if not конфлікт else
-            "the Y4 seam of this row states %s t/ha and the Y0 factual "
-            "yield states %s t/ha: the factual authority is Y0, the seam "
-            "number stays visible beside it, and canonical historical "
-            "money is refused on a contradicted row"
-            % (шов_y4, факт_y0)),
-    }
+    y4_вкладений_факт = _число(рядок.get("actual_t_ha"))
+    y0_факт = _число(y0_факт_т_га)
+    # The canonical ACTUAL is Y0. Y4 is a derived/reference artifact and
+    # may carry an outdated embedded actual. Missing Y0 is handled as a
+    # typed fallback to that Y4 value, never by silently declaring 0.
+    конфлікт = (y0_факт is not None and y4_вкладений_факт is not None
+                and abs(y0_факт - y4_вкладений_факт) > 5e-5)
+    факт = y0_факт if y0_факт is not None else y4_вкладений_факт
+    джерело_факту = ("Y0_FACTUAL_YIELD" if y0_факт is not None
+                     else "Y4_SEAM" if факт is not None else None)
     еталон = _число(рядок.get("reference_t_ha"))
     if еталон is None:
         еталон = _число(рядок.get("reference_central_t_ha"))
-    клас = клас or {}
+    клас = dict(клас or {})
+    if конфлікт:
+        # Keep the historical reference visible only as a diagnostic
+        # comparator, but never allow its incompatible factual carrier
+        # to feed Y4/P2 canonical history money.
+        клас["source_reference_class_before_conflict"] = клас.get(
+            "reference_class")
+        клас["reference_class"] = "Y0_Y4_FACTUAL_CONFLICT"
+        клас["canonical_money_gate_blocked_by_the_mismatch"] = True
+        клас["why"] = ("Y0 factual yield differs from the actual yield "
+                       "embedded in the Y4 reference artifact: the Y0 "
+                       "fact prevails, and historical money is blocked "
+                       "pending source reconciliation")
     if факт is None or еталон is None:
         return {
             "state": ВІДХИЛЕННЯ_НЕМАЄ,
             "actual_yield_t_ha": факт,
             "actual_yield_source": джерело_факту,
+            "y0_actual_t_ha": y0_факт,
+            "y4_embedded_actual_t_ha": y4_вкладений_факт,
+            "y0_y4_factual_conflict": конфлікт,
+            "historical_money_blocked_due_to_factual_conflict": конфлікт,
             "actual_yield_survives_an_absent_reference": факт is not None,
             "reference_t_ha": еталон,
             "reference_class": (клас.get("reference_class")
@@ -191,7 +170,6 @@ def знакове_відхилення(рядок, y0_факт_т_га=None, к
                                     else "no valid comparison reference"),
             "absent_reference_became_zero": False,
             "absent_actual_became_zero": False,
-            "factual_source_reconciliation": розбіжність,
         }
     знак = round(факт - еталон, 6)
     недобір = round(max(еталон - факт, 0.0), 6)
@@ -203,10 +181,34 @@ def знакове_відхилення(рядок, y0_факт_т_га=None, к
     збережений = _число(рядок.get("physical_shortfall_central_t_ha"))
     if збережений is None:
         збережений = _число(рядок.get("shortfall_t_ha"))
+    # An accepted historical Y4 reference must value EXACTLY its approved
+    # shortfall envelope. The old implementation EXPOSED disagreement as a
+    # boolean, yet continued forwarding its money-eligibility flags as true:
+    # that can give canonical UAH for a physical gap whose stored Y4
+    # envelope says something else. Missing stored value remains UNKNOWN
+    # (not automatically a contradiction); an explicit mismatched value
+    # closes the dependent historical money, not the physical diagnostic.
+    узгоджено_із_еталоном = (
+        збережений is None or abs(збережений - недобір) <= 5e-4)
+    конфлікт_конверта = not узгоджено_із_еталоном
+    if конфлікт_конверта and not конфлікт:
+        клас["source_reference_class_before_conflict"] = клас.get(
+            "reference_class")
+        клас["reference_class"] = "Y4_STORED_SHORTFALL_CONFLICT"
+        клас["canonical_money_gate_blocked_by_the_mismatch"] = True
+        клас["why"] = (
+            "the stored Y4 physical shortfall disagrees with the gap "
+            "recomputed from canonical Y0 actual and the Y4 reference; "
+            "the physical diagnostic survives, the historical money "
+            "gate closes pending reconciliation")
     return {
         "state": стан,
         "actual_yield_t_ha": факт,
         "actual_yield_source": джерело_факту,
+        "y0_actual_t_ha": y0_факт,
+        "y4_embedded_actual_t_ha": y4_вкладений_факт,
+        "y0_y4_factual_conflict": конфлікт,
+        "historical_money_blocked_due_to_factual_conflict": конфлікт,
         "actual_yield_survives_an_absent_reference": True,
         "reference_class": клас.get("reference_class",
                             ЕТАЛОН_НЕ_ПЕРЕВІРЕНИЙ),
@@ -216,23 +218,28 @@ def знакове_відхилення(рядок, y0_факт_т_га=None, к
         "shortfall_t_ha": недобір,
         "outperformance_t_ha": перевищення,
         "stored_physical_shortfall_t_ha": збережений,
-        "agrees_with_stored_shortfall": (
-            збережений is None
-            or abs(збережений - недобір) <= 5e-4),
+        "agrees_with_stored_shortfall": узгоджено_із_еталоном,
+        "y4_stored_shortfall_conflict": конфлікт_конверта,
+        "historical_money_blocked_due_to_stored_shortfall_conflict": (
+            конфлікт_конверта),
         "positive_deviation_is_a_negative_money_loss": False,
         "absent_reference_became_zero": False,
         "absent_actual_became_zero": False,
-        "factual_source_reconciliation": розбіжність,
-        # Канонічні гроші на суперечливому рядку не відкриваються: яке з
-        # двох чисел істинне, тут не вирішується вгадуванням.
-        "canonical_money_blocked_by_a_factual_conflict": конфлікт,
         "reference_status": рядок.get("reference_status"),
         "reference_basis": рядок.get("reference_basis"),
         "reference_confidence": рядок.get("support_confidence"),
         "reference_method_version": рядок.get("reference_method_version"),
         "reference_profile_id": рядок.get("reference_profile_id"),
-        "reference_money_eligible": рядок.get("reference_money_eligible"),
-        "shortfall_money_ready": рядок.get("shortfall_money_ready"),
+        "reference_money_eligible": (
+            False if конфлікт or конфлікт_конверта
+            else рядок.get("reference_money_eligible")),
+        "shortfall_money_ready": (
+            False if конфлікт or конфлікт_конверта
+            else рядок.get("shortfall_money_ready")),
+        "y4_original_reference_money_eligible": рядок.get(
+            "reference_money_eligible"),
+        "y4_original_shortfall_money_ready": рядок.get(
+            "shortfall_money_ready"),
         "local_empirical_evidence_state": рядок.get(
             "local_empirical_evidence_state"),
         "comparability_class": рядок.get("comparability_class"),

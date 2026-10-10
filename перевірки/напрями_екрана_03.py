@@ -254,6 +254,28 @@ def _знімок_ухвалений_у_проєкті():
     return відпечаток
 
 
+def перевірити_явний_знімок(оголошений):
+    """CLI cannot grant itself accepted Y4 by declaring its own replay ID.
+
+    The caller may request comparison to any snapshot, but only an ID
+    EXACTLY MATCHING the versioned Owner-approved Y4 summary is allowed
+    through to the money-authority seam. This is independent of the
+    current source-fingerprint check performed later by клас_еталона.
+    """
+    ухвалений = _знімок_ухвалений_у_проєкті()
+    збіг = bool(ухвалений and оголошений == ухвалений)
+    return (оголошений if збіг else None), {
+        "source": "CLI_EXPLICIT_ACCEPTED_SNAPSHOT_ARGUMENT",
+        "accepted_snapshot_id": оголошений,
+        "approved_summary_snapshot_id": ухвалений,
+        "approved_summary_match": збіг,
+        "canonical_money_stays_shut": not збіг,
+        "why_absent": (None if збіг else
+                       "the explicit snapshot ID does not match the "
+                       "versioned Owner-approved Y4 summary"),
+    }
+
+
 def прийнятий_знімок_із_картотеки(корінь):
     """Відпечаток ПРИЙНЯТОГО знімка еталона — з приватного носія.
 
@@ -340,25 +362,10 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
     # лише за збігу з ухваленим.
     носій_приймання = None
     if прийнятий_знімок:
-        ухвалений = _знімок_ухвалений_у_проєкті()
-        підтверджено = bool(ухвалений and прийнятий_знімок == ухвалений)
-        носій_приймання = {
-            "accepted_snapshot_carrier": "--accepted-snapshot (CLI)",
-            "carrier_present": True,
-            "carrier_readable": True,
-            "accepted_snapshot_id": прийнятий_знімок,
-            "approved_summary_snapshot_id": ухвалений,
-            "approved_summary_match": підтверджено,
-            "explicit_argument_is_a_claim_not_an_authority": True,
-            "why_absent": (None if підтверджено else
-                           "the explicitly supplied snapshot id does not "
-                           "match the versioned Owner-approved "
-                           "Y4_REFERENCE_SUMMARY.json identity: it may name "
-                           "a diagnostic comparison, it does not grant "
-                           "accepted authority"),
-            "canonical_money_stays_shut": not підтверджено}
-        if not підтверджено:
-            прийнятий_знімок = None
+        # Explicit --accepted-snapshot is NOT a bypass around the
+        # Owner-approved summary: the exact same authority check applies.
+        прийнятий_знімок, носій_приймання = перевірити_явний_знімок(
+            прийнятий_знімок)
     else:
         прийнятий_знімок, носій_приймання = прийнятий_знімок_із_картотеки(
             корінь)
