@@ -1136,6 +1136,8 @@ def історичний(вибір, знак):
         "y4_outperformance_t_ha": знак.get("outperformance_t_ha"),
         "reference_method_version": знак.get("reference_method_version"),
         "reference_profile_id": знак.get("reference_profile_id"),
+        "reference_money_eligible": знак.get("reference_money_eligible"),
+        "shortfall_money_ready": знак.get("shortfall_money_ready"),
         "semantic_role": "ORIENTATIVE_DIAGNOSTIC_CONTRIBUTION",
         "overlaps": [dict(п) for п in ПЕРЕТИНИ],
     }
