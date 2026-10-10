@@ -237,7 +237,98 @@ def перевірити(корінь, farm, прийнятий=None):
     каже(зв["direction_rows_without_any_named_reason"] == 0,
          "жоден рядок напряму не лишився без названої причини",
          зв["direction_rows_without_any_named_reason"])
-    return дані, поля, зв
+    return дані, поля, зв, маски
+
+
+def перевірити_ціну(дані, поля, маски):
+    """Позитивні й негативні грошові ворота на СПРАВЖНІХ даних.
+
+    ЩО ТУТ ДОВОДИТЬСЯ. Якщо в картотеці господарства лежить придатне
+    котирування (`MARKET_REFERENCE` з датою, провайдером, URL, базисом і
+    станом ПДВ), орієнтовний масштаб МУСИТЬ дати гривню — і рівно тоді
+    канонічні історичні гроші мусять лишитись закритими, доки прийнятий
+    знімок Y4 не звірено. Два потоки не можуть відкриватись одним ключем.
+
+    Якщо котирування немає, перевіряються негативні ворота: причина
+    названа, тонни живі, культура не підмінена іншою.
+    """
+    провенанс = дані.ціни_провенанс or {}
+    сезони = [с for п in поля for с in п["seasons"]]
+    є_ціна = bool(провенанс.get("exists")
+                  and провенанс.get("farm_ownership_established"))
+    print("=== РЕАЛЬНИЙ ПРОДУКТ · ГРОШОВІ ВОРОТА")
+    print("    носій ціни: %s · рядків %s · культур %s"
+          % (bool(провенанс.get("exists")), провенанс.get("rows"),
+             len(провенанс.get("crops_with_a_price") or ())))
+
+    канонічні = [с for с in сезони
+                 if с["historical_valuation"][
+                     "gross_shortfall_value_uah_per_ha"]]
+    орієнтовні = [с for с in сезони
+                  if с["indicative_gap_valuation"].get(
+                      "indicative_gap_uah_per_ha")]
+    звірено = (bool(дані.прийнятий_знімок)
+               and str(дані.прийнятий_знімок) == str(дані.знімок))
+    print("    канонічних із гривнею %d · орієнтовних із гривнею %d · "
+          "еталон звірено %s" % (len(канонічні), len(орієнтовні), звірено))
+
+    if not звірено:
+        каже(not канонічні,
+             "канонічні гроші ЗАКРИТІ, доки прийнятий знімок не звірено",
+             len(канонічні))
+    if є_ціна:
+        каже(орієнтовні,
+             "придатне котирування ВІДКРИВАЄ орієнтовний масштаб",
+             len(орієнтовні))
+        for с in орієнтовні[:1]:
+            і = с["indicative_gap_valuation"]
+            print("    приклад: поле №%s · %s %s · розрив %s т/га × %s грн/т "
+                  "= %s грн/га"
+                  % (маски.get(с["canonical_field_id"]), с["crop"],
+                     с["season"], і["physical_gap_t_ha"],
+                     і["price_gate"]["price_uah_t"],
+                     і["indicative_gap_uah_per_ha"]))
+        каже(all(not і["is_canonical_historical_value"]
+                 and not і["is_a_p2_booking"]
+                 and not і["summable_with_any_other_stream"]
+                 for і in (с["indicative_gap_valuation"]
+                           for с in орієнтовні)),
+             "орієнтовна гривня ніде не оголошена канонічною чи сумовною")
+        класи = {(с["indicative_gap_valuation"]["price_gate"] or {}).get(
+            "price_class") for с in орієнтовні}
+        каже(класи and класи <= {"MARKET_REFERENCE", "FARM_APPROVED_REFERENCE",
+                                 "DOCUMENTED_REALISED_SALE"},
+             "клас ціни названий і належить переліку відомих", класи)
+        каже(not any((с["indicative_gap_valuation"]["price_gate"] or {}).get(
+                "is_an_actual_farm_sale") for с in орієнтовні),
+             "ринкове котирування НЕ подане як доведений продаж господарства")
+        культури_ціни = set(провенанс.get("crops_with_a_price") or ())
+        чужі = {с["crop"] for с in орієнтовні} - культури_ціни
+        каже(not чужі,
+             "жодна культура не оцінена ціною ЧУЖОЇ культури", чужі)
+        без_ціни = [с for с in сезони
+                    if с["indicative_gap_valuation"].get("valuation_state")
+                    == "NO_PRICE_RECORD_FOR_THIS_CROP"]
+        print("    культур без котирування: %d поле-сезонів" % len(без_ціни))
+        каже(all(с["signed_yield"]["actual_yield_t_ha"] is not None
+                 for с in без_ціни),
+             "без ціни ТОННИ лишаються — ціна не фільтрує поля")
+    else:
+        стани = collections.Counter(
+            с["indicative_gap_valuation"].get("valuation_state")
+            for с in сезони)
+        каже("PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED" in стани
+             or "NO_PRICE_RECORD_FOR_THIS_CROP" in стани,
+             "без носія ціни причина НАЗВАНА, а не проглочена", dict(стани))
+        каже(all(с["signed_yield"]["actual_yield_t_ha"] is not None
+                 for с in сезони),
+             "без ціни тонни лишаються на кожному поле-сезоні")
+    каже(all(not с["indicative_gap_valuation"]["price_gate"].get(
+                 "no_fallback_crop_used") is False for с in сезони),
+         "відкату на іншу культуру не було ніде")
+    каже(all(с["indicative_gap_valuation"]["price_gate"].get(
+                 "no_web_fetch_performed") is not False for с in сезони),
+         "жодного запиту в мережу під час розрахунку")
 
 
 def перевірити_деградацію(корінь, farm):
@@ -310,17 +401,37 @@ def main():
     parser.add_argument("--catalogue")
     parser.add_argument("--farm-id", default="АгроІнвест")
     parser.add_argument("--accepted-snapshot")
+    # РЕЖИМ СПРАВЖНЬОГО ПРИЙМАННЯ.
+    #
+    # Без цього прапора ворота звітують `NOT RUN` кодом 0 — це дим
+    # компіляції, придатний для CI без приватного кореня, і НЕ доказ
+    # приймання. З прапором відсутнє джерело стає ПРОВАЛОМ: приймання не
+    # можна оголосити зеленим там, де перевірка просто не запускалась.
+    parser.add_argument("--вимагати-джерело", "--require-source",
+                        dest="вимагати_джерело", action="store_true")
     args = parser.parse_args()
     корінь = (args.private_root or args.catalogue
               or os.environ.get("FIELDFACTOR_WORK_ROOT"))
     if not корінь or not pathlib.Path(корінь).exists():
+        if args.вимагати_джерело:
+            print("ПРОВАЛ: ворота справжнього приймання запущено без "
+                  "приватного кореня (--private-root). У режимі "
+                  "--вимагати-джерело це ПРОВАЛ, а не NOT RUN.")
+            return 1
         print("NOT RUN: ворота реального продукту потребують приватного "
               "кореня (--private-root). Це НЕ PASS і не доказ приймання.")
         return 0
     try:
-        перевірити(корінь, args.farm_id, args.accepted_snapshot)
+        дані, поля, зв, маски = перевірити(
+            корінь, args.farm_id, args.accepted_snapshot)
+        перевірити_ціну(дані, поля, маски)
         перевірити_деградацію(корінь, args.farm_id)
     except FileNotFoundError as біда:
+        if args.вимагати_джерело:
+            print("ПРОВАЛ: %s: %s" % (type(біда).__name__, біда))
+            print("Режим справжнього приймання: відсутнє джерело — це "
+                  "ПРОВАЛ, а не NOT RUN.")
+            return 1
         print("NOT RUN: %s: %s" % (type(біда).__name__, біда))
         print("Це НЕ PASS: приватного джерела або артефакту еталона немає.")
         return 0
