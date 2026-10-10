@@ -126,8 +126,15 @@ def завантажити_плитки(тека, властивості=None):
     return плитки, проблеми
 
 
-def _вибірка(шлях, точки):
-    """Значення в точках. Читається ЛОКАЛЬНО, координати не виходять."""
+def нормувати_невизначеність(сире):
+    """Official ISRIC 10x ratio, NOT a symmetric error or field pH delta."""
+    if сире is None or not math.isfinite(float(сире)) or float(сире) < 0:
+        return None
+    return round(float(сире) / НЕВИЗНАЧЕНІСТЬ_МАСШТАБ, 6)
+
+
+def _вибірка(шлях, точки, припустимий_нуль=False):
+    """Sample locally; 0% sand/clay and 0 model uncertainty are valid 0s."""
     import rasterio
 
     with rasterio.open(шлях) as джерело:
@@ -145,8 +152,9 @@ def _вибірка(шлях, точки):
             v = None
         elif nodata is not None and v == float(nodata):
             v = None
-        elif v <= 0:
-            # SoilGrids кладе 0 / відʼємне там, де покриття немає.
+        elif v < 0 or (v == 0 and not припустимий_нуль):
+            # pH=0 is physically invalid. Zero clay/sand or uncertainty
+            # MAY be a genuine measured model prediction, not missing.
             v = None
         вихід[ід] = v
     return вихід
@@ -227,7 +235,9 @@ def побудувати(корінь, farm_id, тека_плиток=None, ви
     шар = {ід: {} for ід, _, _ in точки}
     for (імʼя, роль), шлях in sorted(плитки.items()):
         опис = ВЛАСТИВОСТІ[імʼя]
-        значення = _вибірка(шлях, точки)
+        значення = _вибірка(
+            шлях, точки, припустимий_нуль=(
+                роль == "uncertainty" or імʼя in ("sand", "clay")))
         for ід, сире in значення.items():
             запис = шар[ід].setdefault(імʼя, {})
             if роль == "mean":
@@ -247,8 +257,7 @@ def побудувати(корінь, farm_id, тека_плиток=None, ви
             else:
                 запис["producer_uncertainty_raw"] = сире
                 запис["producer_uncertainty_ratio"] = (
-                    None if сире is None else
-                    round(сире / НЕВИЗНАЧЕНІСТЬ_МАСШТАБ, 6))
+                    нормувати_невизначеність(сире))
                 запис["producer_uncertainty_unit"] = "DIMENSIONLESS_RATIO"
                 запис["producer_uncertainty_definition"] = (
                     НЕВИЗНАЧЕНІСТЬ_ФОРМУЛА)
