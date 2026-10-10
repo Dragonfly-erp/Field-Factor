@@ -1057,12 +1057,17 @@ window.Фактор03 = (() => {
       return n.toLocaleString('uk-UA',{maximumFractionDigits:2})+' (одиниця невідома)';
     };
     const own=d1Tonnes(p.target_actual_yield_t_ha);
-    const peer=d1Tonnes(p.peer_group_median_yield_t_ha);
-    const deviation=d1Tonnes(p.signed_deviation_vs_peer_group_t_ha);
-    const positive=isApiNumber(p.signed_deviation_vs_peer_group_t_ha)&&Number(p.signed_deviation_vs_peer_group_t_ha)>0?'+':'';
-    const n=Number(p.peer_group_used_count||0);
+    const sameRateCount=Number(p.same_recorded_rate_peer_count||0);
+    const usingExactRate=sameRateCount>0&&isApiNumber(p.same_recorded_rate_peer_median_yield_t_ha);
+    const peer=d1Tonnes(usingExactRate?p.same_recorded_rate_peer_median_yield_t_ha:p.peer_group_median_yield_t_ha);
+    const compared=usingExactRate?Number(p.same_recorded_rate_peer_median_yield_t_ha):Number(p.peer_group_median_yield_t_ha);
+    const deviated=own&&peer?Number(p.target_actual_yield_t_ha)-compared:null;
+    const deviation=d1Tonnes(deviated);
+    const positive=deviated!==null&&deviated>0?'+':'';
+    const n=usingExactRate?sameRateCount:Number(p.peer_group_used_count||0);
+    const kind=usingExactRate?'за такої самої норми':'за порівнюваних записів культури й сезону';
     const comparison=own&&peer
-      ? 'Врожайність цього поля '+own+', групи '+peer+', різниця '+positive+deviation+' (полів у порівнянні: '+n+').'
+      ? 'Врожайність цього поля '+own+', на інших полях '+kind+' '+peer+', різниця '+positive+deviation+' (полів у порівнянні: '+n+').'
       : own?'Урожайність цього поля '+own+'. Порівнюваний урожай інших полів не встановлено.'
       :'Фактичної завершеної врожайності для порівняння немає.';
     const messages={
