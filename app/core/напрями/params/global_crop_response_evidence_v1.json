@@ -203,6 +203,43 @@
         "requires_recorded": [],
         "excludes": [
           "any use as a numeric farm response"
+        ],
+        "long_term_rainfall_classes_source": [
+          {
+            "class_id": "ARID",
+            "precip_mm_per_year": [
+              200,
+              400
+            ]
+          },
+          {
+            "class_id": "SEMIARID",
+            "precip_mm_per_year": [
+              400,
+              600
+            ]
+          },
+          {
+            "class_id": "SUBHUMID",
+            "precip_mm_per_year": [
+              600,
+              800
+            ]
+          },
+          {
+            "class_id": "HUMID",
+            "precip_mm_per_year": [
+              800,
+              1000
+            ]
+          },
+          {
+            "class_id": "SUPERHUMID",
+            "precip_mm_per_year": [
+              1000,
+              null
+            ]
+          }
         ]
       },
       "mapping": {
@@ -210,11 +247,21 @@
         "alternative_is_a_treatment_class_not_a_rate": null,
         "density_step_magnitude_published_in_text": false,
         "linear_scaling_to_an_arbitrary_density_change_permitted": false,
-        "why_context_only": "Its fitted semiarid maximum near 140000 plants/ha at about 9000 kg/ha is a CLASS optimum for a rainfall stratum, not a farm prescription; arid sites showed no clear population-yield trend at all. Using it numerically would require a final established plant stand, which a seeding record does not supply."
+        "why_context_only": "Its fitted semiarid maximum near 140000 plants/ha at about 9000 kg/ha is a CLASS optimum for a rainfall stratum, not a farm prescription; arid sites showed no clear population-yield trend at all. Using it numerically would require a final established plant stand, which a seeding record does not supply.",
+        "subhumid_rainfed_observation": {
+          "range_mm_per_year": [
+            600,
+            800
+          ],
+          "source_r_squared_population_to_yield": 0.07,
+          "interpretation": "In pooled SUBHUMID rainfed study observations, population alone explained little yield variation (r²=0.07), despite statistical significance. This CANNOT give a conditional field rate response coefficient.",
+          "location_used_for_matching": false,
+          "grain": "SOURCE_RAINFALL_CLASS_AGGREGATE_NOT_A_FIELD_TREATMENT"
+        }
       },
       "transfer": {
         "state": "NOT_TRANSFERABLE",
-        "note": "Kept because it is the strongest evidence that the density response is conditional on rainfall class, N and tillage, and that an arid environment may show no response at all.",
+        "note": "Use this GLOBAL rainfed review to select an AGRONOMIC RAINFALL CLASS (long-term climatology) and to recognize water/N/soil/tillage dependency. The 600–800 mm/y subhumid aggregate gave low explanatory fit (r²=0.07); this is contextual evidence, NOT a ±X% yield response or a seed-rate prescription. Never match by country.",
         "limitations": [
           "non-significant density response under arid conditions is not proof of an exact zero on any particular arid farm",
           "trial locations are dominated by North America; few extremely arid sites and few African, European and Southern-Hemisphere trials"
@@ -229,7 +276,8 @@
           "64 peer-reviewed articles, 13 countries, 127 rainfed trial locations",
           "arid sites: low yields with no clear relation to plant population",
           "semiarid: fitted maximum near 140000 plants/ha at about 9000 kg/ha",
-          "subhumid: positive response to higher population; weaker response under high N than medium N"
+          "subhumid: positive response to higher population; weaker response under high N than medium N",
+          "Article methods partition long-term annual rainfall into arid 200–400, semiarid 400–600, subhumid 600–800, humid 800–1000 and superhumid above 1000 mm/year; subhumid r²=0.07 for population-yield relation (not field response)."
         ],
         "could_not_be_confirmed": [
           "the publication year is given as 2018 by the citation and the data record is dated 2019; the year is reported as published"
