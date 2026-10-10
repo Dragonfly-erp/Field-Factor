@@ -193,6 +193,19 @@ def перевірити(дані=None):
             якщо({"where": ід, "problem": "ENVIRONMENT_GATE_MISSING"})
         if not ворота.get("requires_context_keys"):
             якщо({"where": ід, "problem": "NO_REQUIRED_CONTEXT_KEYS"})
+        if запис.get("subtype") == ГУСТОТА:
+            мапінг = запис.get("mapping") or {}
+            # No source rate/stand treatment arms or source-to-farm
+            # agroclimatic matching: a pooled meta-average cannot become
+            # this field's numerical response.
+            if not all(мапінг.get(k) is not None for k in (
+                    "source_control_population", "source_treatment_population",
+                    "source_population_unit")):
+                якщо({"where": ід,
+                      "problem": "DENSITY_SOURCE_TREATMENT_MAGNITUDE_UNKNOWN"})
+            if not ворота.get("source_agroclimatic_match_rule"):
+                якщо({"where": ід,
+                      "problem": "DENSITY_SOURCE_ENVIRONMENT_NOT_MATCHED"})
         if запис.get("subtype") == ГУСТОТА and not (
                 ворота.get("recorded_practice_must_map_to")):
             якщо({"where": ід,
@@ -233,7 +246,7 @@ _ЧИСЛО = re.compile(r"-?\d+(?:[.,]\d+)?")
 _ОДИНИЦІ = (
     (РОСЛИН_ГА, ("рослин/га", "рослин на га", "рослин га", "plants/ha",
                  "plants per ha", "стояння")),
-    (ТИС_НАСІНИН_ГА, ("тис.нас", "тис нас", "тис. нас", "тис/га", "тис. /га",
+    (ТИС_НАСІНИН_ГА, ("тис.нас", "тис нас", "тис. нас", "тис. шт/га", "тис.шт/га", "тис шт/га", "тис. шт", "тис.шт", "тис/га", "тис. /га",
                       "тис./га", "thousand seeds", "тис. насінин")),
     (НАСІНИН_М2, ("насінин/м2", "нас/м2", "насінин на м2", "seeds/m2",
                   "шт/м2")),
@@ -273,7 +286,12 @@ def одиниця_норми(значення):
             клас = імʼя
             break
     if клас is None:
-        клас = БЕЗ_ОДИНИЦІ if число is not None else НЕ_РОЗІБРАНО
+        # A numeric value with an unknown TEXT unit (e.g. "47,8мішк")
+        # is not a comparable bare seeding rate. Bare numbers remain
+        # LOW-confidence and are compared within their original column only.
+        стороння_одиниця = bool(re.search(r"[a-zа-яіїєґ]", текст, re.I))
+        клас = (НЕ_РОЗІБРАНО if число is None or стороння_одиниця
+                else БЕЗ_ОДИНИЦІ)
     return {
         "value": число,
         "unit_class": клас,
