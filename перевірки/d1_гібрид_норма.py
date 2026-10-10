@@ -773,6 +773,22 @@ class МежіЕталона(unittest.TestCase):
 
 class ВоротаЦіни(unittest.TestCase):
 
+    def test_08_y4_не_дає_грошового_права_з_діагностичного_еталона(self):
+        """Physical orientation survives, but Y4 money-ineligible is not UAH."""
+        опис = ПОЛІССЯ
+        д = згорток(опис)
+        ц = ціль(опис, "PL-01")
+        key = (ц["field"], ц["crop"], ц["season"])
+        д.еталон_рядки[key]["reference_money_eligible"] = False
+        д.еталон_рядки[key]["shortfall_money_ready"] = False
+        r = D1.оцінити(ц, д)
+        іст = r["historical_diagnostic"]
+        self.assertIsNotNone(іст["effect_t_ha"])
+        self.assertIsNone(іст["orientative_diagnostic_uah_per_ha"])
+        self.assertEqual(іст["valuation_state"], "REFERENCE_NOT_MONEY_ELIGIBLE")
+        self.assertTrue(іст["physical_estimate_preserved"])
+        self.assertFalse(іст["reduces_p2_unattributed"])
+
     def test_08_без_ціни_фізика_лишається_гривня_ні(self):
         r = d1(ПОЛІССЯ, "PL-01", ціна=False)
         іст = r["historical_diagnostic"]
