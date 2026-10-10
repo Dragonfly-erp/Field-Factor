@@ -1,6 +1,6 @@
 {
   "schema": "fieldfactor.global-crop-response-evidence/v1.0",
-  "model_version": "global-crop-response-evidence/1.4.0",
+  "model_version": "global-crop-response-evidence/1.5.0",
   "last_verified": "2026-10-10",
   "what_this_is": "One versioned offline registry of WORLD research facts about genotype and seeding-density yield response. Farm data never enters this file. No country, region, farm or field decides a match: matching uses agronomic context only. Multiple geographically relevant studies are retained with actual experimental population and soil/water context, but no source becomes an executable field coefficient until the recorded alternative and weather/soil/N comparability are established.",
   "runtime_network_access": false,
@@ -1727,6 +1727,179 @@
         "central": null,
         "high": null,
         "note": "Six environments; the abstract gives a single magnitude of about 1 Mg/ha for the three where yield fell. No dispersion is published in the abstract."
+      }
+    },
+    {
+      "evidence_id": "ev.maize.density.significance_ceiling.hungary_meadow.2005",
+      "model_version": "1.5.0",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "maize",
+      "crop_scientific_name": "Zea mays L.",
+      "role": "CONTEXT_ONLY",
+      "verified": {
+        "full_text_read": true,
+        "date": "2026-10-10",
+        "by": "full four-page text read from the publisher PDF",
+        "source_file": "https://link.springer.com/content/pdf/10.1556/CRC.33.2005.1.67.pdf",
+        "what_was_read": "materials and methods (four density levels, two years, fertiliser doses, site soil, the stated precipitation departures from the average) and the full results text for 2003 and 2004.",
+        "what_is_absent": "the yields are published ONLY as bar and line FIGURES. There is no numeric yield table and no LSD anywhere in the paper, so no arm table can be extracted. Reading values off a bar chart would be fabrication.",
+        "publication_weight": "a four-page Alps-Adria workshop paper carried in Cereal Research Communications, weaker evidence than a full journal article and recorded as such"
+      },
+      "source": {
+        "authors": "Molnár Zs., Sárvári M.",
+        "year": 2005,
+        "title": "Effect of plant density on the maize yield",
+        "journal": "Cereal Research Communications 33(1), 275-278",
+        "doi": "10.1556/CRC.33.2005.1.67",
+        "url": "https://doi.org/10.1556/CRC.33.2005.1.67",
+        "publication_type": "FACTORIAL_FIELD_TRIAL",
+        "studies": 1,
+        "sites": 1,
+        "site_years": 2,
+        "countries": 1,
+        "design": "Seven to eight maize hybrids at four plant densities (45 000 / 60 000 / 75 000 / 90 000 plants per ha) in two contrasting years, 2003 and 2004, near Hajduboszormeny, Hungary, on typical meadow soil, wheat forecrop, N 124 kg/ha in 2003 and N 145 kg/ha in 2004. Analysed by analysis of variance.",
+        "comparator_control": "the trial's own lower density levels",
+        "comparator_treatment": "the trial's own higher density levels"
+      },
+      "gates": {
+        "crop_group": [
+          "maize"
+        ],
+        "water_regime": [
+          "RAINFED_NO_IRRIGATION_RECORD",
+          "WATER_REGIME_NOT_RECORDED"
+        ],
+        "water_regime_excluded": [
+          "IRRIGATED",
+          "FERTIGATED"
+        ],
+        "requires_context_keys": [
+          "crop_group",
+          "water_regime"
+        ],
+        "requires_recorded": [
+          "seeding_rate_value",
+          "seeding_rate_unit_class"
+        ],
+        "stand_support_plants_per_ha": [
+          45000,
+          90000
+        ],
+        "excludes": [
+          "any ratio or delta: the yields are published as figures only, with no numeric table and no LSD",
+          "any stand outside 45 000-90 000 established plants per ha"
+        ]
+      },
+      "effect": {
+        "kind": "SIGNIFICANCE_CEILING_AND_DIRECTION_NO_FIELD_TRANSFER",
+        "tested_stand_levels_plants_per_ha": [
+          45000,
+          60000,
+          75000,
+          90000
+        ],
+        "significance_ceiling_plants_per_ha": 75000,
+        "significance_ceiling_statement": "in the wet year 2004 the highest yield was obtained at the highest density for all hybrids, BUT the relationship between plant density and yield was significant only until reaching 75 000 plants per ha",
+        "dry_year_direction": "HIGHEST_YIELD_AT_THE_HIGHEST_DENSITY",
+        "dry_year_statement": "in the droughty year 2003 yields were the highest at 90 000 plants per ha for all seven examined hybrids, which the authors attribute to a favourable wheat forecrop and an early spring fertiliser application",
+        "dry_year_mean_yield_range_t_ha": [
+          6.75,
+          10.42
+        ],
+        "wet_year_best_yield_t_ha": 15.83,
+        "yield_component_directions": {
+          "ear_length": "highest at 45-60 thousand plants per ha and decreasing with density for all hybrids but one",
+          "thousand_kernel_weight": "reduced for ALL hybrids as density increased",
+          "stated_optimum_for_grain_water_loss_plants_per_ha": [
+            60000,
+            75000
+          ]
+        },
+        "why_no_field_number": "the paper publishes its yields as figures, with no numeric table and no LSD. A ratio cannot be computed from a bar chart, and the significance ceiling is a statement about where the relationship stopped being significant, not an effect size.",
+        "why_this_record_matters_here": "its significance ceiling of 75 000 plants per ha falls inside the band this farm actually sows, and its direction DISAGREES with the rainfed Nebraska and Iowa readings. That disagreement is a real, environment-conditioned finding and is to be shown, not averaged away."
+      },
+      "source_environment_envelope": {
+        "water_regime": {
+          "one_of": [
+            "RAINFED_NO_IRRIGATION_RECORD",
+            "WATER_REGIME_NOT_RECORDED"
+          ]
+        },
+        "soil_texture_class": {
+          "not_comparable": "the source states a soil TYPE ('typical meadow soil'), not a USDA textural class, so no textural comparison can be computed"
+        },
+        "cation_exchange_capacity": {
+          "source_does_not_state": "the paper reports no exchange capacity; it states only that the soil was hardly cultivable and that most phosphorus and potassium was soil-bound"
+        },
+        "organic_matter": {
+          "source_does_not_state": "not reported by the source"
+        },
+        "growing_season_precipitation": {
+          "source_does_not_state": "the paper reports DEPARTURES from the average (-78.5 mm in 2003, +93.2 mm in 2004 against the 30-year average) but never the absolute seasonal total, so no comparable millimetre envelope can be built"
+        },
+        "spring_precipitation": {
+          "source_does_not_state": "not reported by the source"
+        },
+        "autumn_precipitation": {
+          "source_does_not_state": "not reported by the source"
+        },
+        "growing_degree_days_above_10": {
+          "source_does_not_state": "not reported by the source"
+        },
+        "days_tmax_above_30": {
+          "min": 47,
+          "max": 47
+        },
+        "shortwave_radiation": {
+          "source_does_not_state": "not reported by the source"
+        }
+      },
+      "source_environment": {
+        "country": "Hungary",
+        "site": "Hajduboszormeny",
+        "soil": "typical meadow soil",
+        "years": [
+          2003,
+          2004
+        ],
+        "water_regime": "RAINFED_NO_IRRIGATION_RECORD",
+        "nitrogen_kg_ha": {
+          "2003": 124,
+          "2004": 145
+        },
+        "forecrop": "wheat",
+        "precipitation_departure_from_the_average_mm": {
+          "2003": -78.5,
+          "2004": 93.2
+        },
+        "hot_days_2003": 47,
+        "why_this_matters": "two site-years with OPPOSITE water supply at one temperate site, which is why the record carries two directions rather than one."
+      },
+      "transfer": {
+        "state": "NO_FIELD_TRANSFER",
+        "note": "Direction and a significance ceiling only. The ceiling falls inside this farm's sown band, which makes the record relevant without making it executable.",
+        "limitations": [
+          "yields published as figures: no numeric table, no LSD",
+          "a four-page workshop paper, not a full journal article",
+          "plants per ha is an ESTABLISHED stand; the farm records SOWN seeds and the actual stand is not measured",
+          "N 124-145 kg/ha with a wheat forecrop: nutrition is not held against this farm's own recorded nitrogen",
+          "soil stated as a type, not a textural class"
+        ]
+      },
+      "overlap_claim_id": "overlap.d1.rate_vs_soil_fertility",
+      "mapping": {
+        "source_population_unit": "ESTABLISHED_PLANTS_PER_HA",
+        "sown_seeds_equal_established_stand": false,
+        "interpolation_between_tested_steps_permitted": false,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_not": "no effect size is published at all, so there is nothing to scale."
+      },
+      "uncertainty": {
+        "type": "DIRECTION_AND_SIGNIFICANCE_CEILING_NOT_AN_EFFECT_SIZE",
+        "low": null,
+        "central": null,
+        "high": null,
+        "note": "Analysis of variance is stated but no LSD or standard error is printed, so no interval is available and none is invented."
       }
     }
   ],

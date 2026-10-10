@@ -295,6 +295,89 @@ class ЗаписиДжерел(unittest.TestCase):
         # не дослджено нічого, і інтерполяція між ними заборонена.
         self.assertLess(небраска[1], айова[0])
 
+    def test_стеля_значимості_угорщина_2005_стоїть_у_смузі_господарства(self):
+        """Найцінніший рядок цього запису для цього господарства.
+
+        Стеля значимості 75 тис. рослин/га падає ВСЕРЕДИНУ смуги, яку це
+        господарство справді сіє (74-81 тис. посіяних). Це робить запис
+        дотичним, не роблячи його виконуваним.
+        """
+        з = self.запис("ev.maize.density.significance_ceiling."
+                       "hungary_meadow.2005")
+        е = з["effect"]
+        self.assertEqual(е["significance_ceiling_plants_per_ha"], 75000)
+        self.assertEqual(е["tested_stand_levels_plants_per_ha"],
+                         [45000, 60000, 75000, 90000])
+        self.assertEqual(з["gates"]["stand_support_plants_per_ha"],
+                         [45000, 90000])
+        self.assertEqual(з["role"], Н.ЛИШЕ_КОНТЕКСТ)
+        self.assertEqual(з["transfer"]["state"], "NO_FIELD_TRANSFER")
+
+    def test_угорщина_2005_не_дає_числа_бо_урожаї_лише_в_графіках(self):
+        з = self.запис("ev.maize.density.significance_ceiling."
+                       "hungary_meadow.2005")
+        self.assertTrue(з["verified"]["full_text_read"])
+        self.assertIn("FIGURES", з["verified"]["what_is_absent"])
+        self.assertIn("no LSD", з["verified"]["what_is_absent"])
+        self.assertIn("bar chart", з["effect"]["why_no_field_number"])
+        # Вага публікації названа прямо: це не повна стаття.
+        self.assertIn("workshop paper", з["verified"]["publication_weight"])
+        self.assertIsNone(з["uncertainty"]["central"])
+        self.assertFalse(з["mapping"][
+            "linear_scaling_to_an_arbitrary_density_change_permitted"])
+
+    def test_два_сайт_роки_дають_ДВА_напрями_а_не_один(self):
+        """Протилежне водозабезпечення — протилежні твердження."""
+        е = self.запис("ev.maize.density.significance_ceiling."
+                       "hungary_meadow.2005")["effect"]
+        self.assertEqual(е["dry_year_direction"],
+                         "HIGHEST_YIELD_AT_THE_HIGHEST_DENSITY")
+        self.assertIn("75 000", е["significance_ceiling_statement"])
+        self.assertIn("90 000", е["dry_year_statement"])
+        # Маса 1000 зерен падала з густотою в ОБИДВА роки — окремий факт.
+        self.assertIn("ALL hybrids",
+                      е["yield_component_directions"]["thousand_kernel_weight"])
+
+    def test_джерела_не_згодні_між_собою_і_це_зафіксовано(self):
+        """Небраска каже «менше», Угорщина-2005 — «більше». Обидві стоять.
+
+        Усереднити їх означало б вигадати третє твердження, якого не
+        робить ніхто. Незгода тут — результат, а не дефект бібліотеки.
+        """
+        небраска = self.запис(НЕБРАСКА)["effect"]
+        угорщина = self.запис("ev.maize.density.significance_ceiling."
+                              "hungary_meadow.2005")["effect"]
+        self.assertEqual(небраска["direction_above_20k"],
+                         "NEGATIVE_IN_THREE_OF_SIX_ENVIRONMENTS")
+        self.assertEqual(угорщина["dry_year_direction"],
+                         "HIGHEST_YIELD_AT_THE_HIGHEST_DENSITY")
+        # Обидва лишаються контекстними: незгода не підвищує жодного.
+        self.assertEqual(self.запис(НЕБРАСКА)["role"], Н.ЛИШЕ_КОНТЕКСТ)
+        self.assertEqual(
+            self.запис("ev.maize.density.significance_ceiling."
+                       "hungary_meadow.2005")["role"], Н.ЛИШЕ_КОНТЕКСТ)
+        # І опори в них РІЗНІ, тому вони навіть не про те саме.
+        self.assertEqual(self.запис(НЕБРАСКА)["gates"][
+            "sown_seed_support_seeds_per_ha"], [20000, 57000])
+        self.assertEqual(self.запис("ev.maize.density.significance_ceiling."
+                                    "hungary_meadow.2005")["gates"][
+            "stand_support_plants_per_ha"], [45000, 90000])
+
+    def test_коефіцієнти_licht_оголошені_непридатними(self):
+        """Маршрут закрито ДОКАЗОМ, і доказ лежить у записі."""
+        к = self.запис(АЙОВА)["effect"]["site_year_regression_coefficients"]
+        self.assertTrue(к["coefficients_are_not_usable_as_marginal_rate_effects"])
+        пр = к["worked_check"]
+        self.assertEqual(пр["sign_contradiction_at"], "Ames 2012")
+        # Знакове протиріччя справді є: кореляція +, а відгук найбільш −.
+        self.assertGreater(пр["published_rate_yield_correlation"]["Ames 2012"], 0)
+        self.assertEqual(min(пр["implied_delta_mg_ha_as_printed"].values()),
+                         пр["implied_delta_mg_ha_as_printed"]["Ogden 2012"])
+        # Величина суперечить середньому урожаю майданчиків.
+        self.assertLess(пр["implied_delta_mg_ha_as_printed"]["Ogden 2012"],
+                        -0.5 * пр["site_mean_yield_mg_ha"][0])
+        self.assertIn("no rate response may be computed", к["consequence"])
+
     def test_реєстр_проходить_свою_схему(self):
         self.assertEqual(Н.перевірити(), [])
 
