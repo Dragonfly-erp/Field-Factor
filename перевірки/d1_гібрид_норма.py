@@ -841,15 +841,15 @@ class БезПодвійногоРахунку(unittest.TestCase):
         вибір = r["direction_level_selection"]
         self.assertFalse(вибір["components_were_summed"])
         self.assertFalse(вибір["joint_genotype_density_model_available"])
-        self.assertEqual(len(вибір["components_estimated"]), 2)
-        # Веде РІВНО одна складова, друга лишається видимою окремо.
+        # The original five-field demonstration has different hybrids in
+        # the rate arms. A two-factor answer cannot be manufactured.
+        self.assertEqual(len(вибір["components_estimated"]), 1)
+        self.assertEqual(вибір["components_estimated"], [Н.ГЕНОТИП])
         self.assertIsNotNone(вибір["selected"])
-        self.assertEqual(len(вибір["not_leading"]), 1)
-        іст = r["historical_diagnostic"]
-        сума = sum(abs(r["components"][к][
-            "ratio_alternative_over_recorded"] - 1.0) * іст["y4_actual_t_ha"]
-            for к in ("gene", "rate"))
-        self.assertLess(іст["effect_t_ha"], сума)
+        self.assertEqual(len(вибір["not_leading"]), 0)
+        self.assertIsNone(r["components"]["rate"][
+            "ratio_alternative_over_recorded"])
+        self.assertFalse(r["components_were_summed"])
 
     def test_11_вибір_не_за_найбільшою_гривнею(self):
         r = d1(ПОЛІССЯ, "PL-01")
@@ -857,11 +857,10 @@ class БезПодвійногоРахунку(unittest.TestCase):
         self.assertTrue(вибір["selection_is_not_the_largest_number"])
         обраний = вибір["selected"]
         не_ведуть = вибір["not_leading"]
-        # With the invalid global pool disabled, compare two local
-        # observational candidate components. Preserve both, select by
-        # predeclared evidence/support rule, never sum their effects.
+        # Once unlike-hybrid rate cohorts are rejected, only the genotype
+        # has an eligible local contrast: selecting money is not a MAX rule.
         self.assertNotEqual(обраний["evidence_class"], D1.СВІТОВИЙ_ПЕРЕНОС)
-        self.assertEqual(len(не_ведуть), 1)
+        self.assertEqual(len(не_ведуть), 0)
         self.assertEqual(обраний["subtype"], Н.ГЕНОТИП)
 
     def test_11_перетини_названі_й_вода_має_одного_власника(self):
@@ -1077,8 +1076,9 @@ class РеальнеПокриття(unittest.TestCase):
     def test_16_покриття_виводиться_з_даних_а_не_з_константи(self):
         п = покриття(ПОЛІССЯ)
         self.assertEqual(п["field_seasons"], 5)
-        self.assertEqual(п["rate_estimated"], 5)
+        self.assertEqual(п["rate_estimated"], 0)
         self.assertEqual(п["gene_estimated"], 5)
+        self.assertIn("RATE_RESPONSE_INSUFFICIENT_MATCHED_PEER_ARMS", п["reasons"])
         self.assertGreaterEqual(п["historical_estimated"], 1)
         self.assertEqual(п["historical_estimated"]
                          + п["historical_zero_or_favorable"]
@@ -1219,14 +1219,12 @@ class МатрицяПрогалин(unittest.TestCase):
         self.assertIsNotNone(r["agronomic_context"][
             "critical_phase_water_deficit"])
 
-    def test_03_06_урожай_і_операції_без_ґрунту_дають_число(self):
-        """Брак ґрунту не блокує контраст, який ґрунту не вимагає."""
+    def test_03_06_урожай_і_операції_без_ґрунту_частковий_контраст(self):
+        """Missing soil does not fabricate density effects across hybrids."""
         r, ген, норма = self.складові(**ВИПАДКИ["03_yield_operations"])
         self.assertEqual(норма["availability"], D1.НАЯВНО)
-        self.assertIsNotNone(норма["ratio_alternative_over_recorded"])
+        self.assertIsNone(норма["ratio_alternative_over_recorded"])
         self.assertIsNotNone(r["historical_diagnostic"]["effect_t_ha"])
-        # Але переносність локального контрасту без текстури — нижча:
-        # плечі не підтверджені як співставні.
         self.assertFalse(ген["local_match"]["soil_texture_comparable"])
         self.assertEqual(ген["local_match"]["evidence_class"],
                          D1.ЛОКАЛЬНА_АСОЦІАЦІЯ)
@@ -1294,13 +1292,13 @@ class МатрицяПрогалин(unittest.TestCase):
         self.assertEqual(r["direction_level_selection"]["selected"][
             "subtype"], Н.ГЕНОТИП)
 
-    def test_11_повні_дані_дають_обидві_складові(self):
+    def test_11_повні_входи_не_гарантують_два_причинні_ефекти(self):
         r, ген, норма = self.складові(**ВИПАДКИ["11_complete"])
         self.assertEqual(ген["availability"], D1.НАЯВНО)
         self.assertEqual(норма["availability"], D1.НАЯВНО)
-        self.assertFalse(r["direction_is_partial"])
+        self.assertTrue(r["direction_is_partial"])
         self.assertEqual(len(r["direction_level_selection"][
-            "components_estimated"]), 2)
+            "components_estimated"]), 1)
 
     def test_12_друге_господарство_інший_клімат_інша_культура(self):
         """Той самий код на іншому кліматі й іншій культурі, без перетоку."""
@@ -1344,7 +1342,8 @@ class МатрицяПрогалин(unittest.TestCase):
         self.assertEqual(з_журналом["components"]["rate"]["availability"],
                          D1.НАЯВНО)
         self.assertEqual(з_журналом["components"]["rate"][
-            "numeric_value_or_typed_missing_reason"], D1.ПЛЕЧЕЙ_НЕ_ВИЙШЛО)
+            "numeric_value_or_typed_missing_reason"],
+                         "RATE_RESPONSE_INSUFFICIENT_MATCHED_PEER_ARMS")
 
     def test_14_нуль_невідоме_й_незастосовне_це_три_різні_відповіді(self):
         законний = d1(ПОЛІССЯ, "PL-04")["historical_diagnostic"]
@@ -1496,9 +1495,10 @@ class МатрицяПрогалин(unittest.TestCase):
         # немає, отже базової лінії немає: сценарій мусить назвати саме це.
         r = d1(ПОЛІССЯ, "PL-01", еталон=False)
         сцен = r["future_opportunity"]
-        self.assertIsNotNone(r["components"]["rate"][
+        self.assertIsNotNone(r["components"]["gene"][
             "ratio_alternative_over_recorded"],
-            "контраст мусить скластися, інакше тест перевіряє не те")
+            "контраст генотипів мусить скластися без Y4; норма тут "
+            "обмежена браком зіставних плечей")
         self.assertIsNone(сцен["conditional_delta_y"])
         self.assertFalse(сцен["baseline_yield_available"])
         self.assertFalse(сцен["fabricated_yield_baseline_used"])
