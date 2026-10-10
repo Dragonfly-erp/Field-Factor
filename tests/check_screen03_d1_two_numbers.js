@@ -55,6 +55,37 @@ assert.match(повний,/не повернення історичного не
 assert.match(повний,/не відняті/,'the screen must state that input costs are not subtracted');
 assert.doesNotMatch(повний,/ESTIMATED|GLOBAL_MATCHED_TRANSFER|LOCAL_OBSERVATIONAL_ASSOCIATION|VALUED|SEEDING_DENSITY/,'no machine state may reach the reader');
 
+/* 1b · LOW OBSERVATION IS NOT FUTURE GROSS POTENTIAL.
+   This check must use the REAL D1 scenario status, not a fictitious
+   conditional model, or the client silently promotes weak evidence. */
+const пошуковий=context.d1Markup(direction(
+  {effect_claim_id:EFFECT,status:'ESTIMATED',
+   diagnostic_contribution_to_yield_gap_t_ha:0.3,
+   orientative_diagnostic_uah_per_ha:null,
+   evidence_class:'LOCAL_OBSERVATIONAL_ASSOCIATION'},
+  {d1_component:'GENOTYPE',
+   status:'LOCAL_ASSOCIATION_EXPLORATORY_SCENARIO',
+   exploratory_local_association_not_a_response_model:true,
+   conditional_delta_y:0.42,
+   preplanning_state:'SCENARIO_NOT_VALUATION_ELIGIBLE',
+   preplanning_gross_uah_per_ha:null}));
+assert.match(пошуковий,/Пошуковий орієнтир · не прогноз/,
+  'a weak observational ratio must NOT be labeled gross future potential');
+assert.match(пошуковий,/спостережувана різниця між групами полів/,
+  'the client must identify the actual evidence origin');
+assert.match(пошуковий,/0,42 т\/га/,
+  'the exploratory numeric pattern remains visible, not erased');
+assert.doesNotMatch(пошуковий,/Умовний валовий потенціал/,
+  'LOW evidence cannot masquerade as an accepted response model');
+assert.doesNotMatch(пошуковий,/грн\/га<\/strong>/,
+  'no future UAH on an unvalidated response model');
+const підтверджений=context.d1Markup(direction(null,
+  {d1_component:'GENOTYPE',status:'MODELLED_TRANSFERRED',
+   conditional_delta_y:0.5,preplanning_state:'VALUED',
+   preplanning_gross_uah_per_ha:'3600.00'}));
+assert.match(підтверджений,/Умовний валовий потенціал/,
+  'a source-qualified response model keeps the prospective label');
+
 /* 2 · ЧИСЛА НЕМА · показується НАЗВАНЕ невідоме, а не нуль */
 const порожній=context.d1Markup(direction(
   {effect_claim_id:EFFECT,status:'NOT_ESTIMATED',
