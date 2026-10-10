@@ -43,7 +43,31 @@ QUOTES = (
     ("Соя", 16650, "EXW elevators", "Соя · EXW елеватори"),
     ("Соняшник", 17383, "EXW elevators", "Соняшник · EXW елеватори"),
     ("Горох", 13000, "EXW elevators", "Горох · EXW елеватори"),
-    ("Гречка", 38000, "FCA", "Гречка · FCA, NOT EXW"),
+)
+# ГРЕЧКА · КОТИРУВАННЯ ЗБЕРЕЖЕНО, АКТИВАЦІЯ ВИНЕСЕНА ВЛАСНИКОВІ.
+#
+# У джерела для гречки є ЛИШЕ FCA. Перерахунку в EXW тут немає й не
+# буде: без джерельного фрахту він був би вигадкою. Але активувати цей
+# рядок означало б оцінювати недобір КОЛО ВОРІТ господарства ціною, що
+# включає нерозкладену доставку до перевізника.
+#
+# Це видно не в CI, а на справжніх даних: із активованою гречкою
+# `перевірки/d1_реальні_133.py --вимагати-джерело` червоніє на власній
+# сторожі «жоден CPT/FCA/CIF не перерахований у EXW» (базиси оцінених
+# рядків стають ['EXW', 'EXW elevators', 'FCA']). У CI цей прогін —
+# SMOKE/NOT RUN, тому там зелено.
+#
+# Тому рядок їде КАНДИДАТОМ: лежить у носії з власним базисом, видимий
+# у провенансі, і `ціни.активний` чесно звітує
+# `NO_ACTIVE_REFERENCE_SELECTED`. Ціна 6 поле-сезонів гречки з 569 не
+# варта того, щоб метод вибрав виконавець. Щоб порахувати ними — перенести
+# рядок назад у `QUOTES` (одна правка) після рішення Власника про те, чи
+# FCA допускається до оцінювання недобору.
+BASIS_NOT_COMPARABLE_AT_THE_FARM_GATE = (
+    ("Гречка", "Гречка · FCA, NOT EXW", 38000, "FCA",
+     "the source quotes this crop ONLY at FCA; valuing a farm-gate "
+     "shortfall with it would silently include undisclosed delivery, and "
+     "the real-data gate requires every valued row to be EXW"),
 )
 # Observed source prices, but unverified product/grade identity in this farm.
 # Do not activate by replacing generic \`Ріпак озимий\` or \`Жито озиме\`.
@@ -116,7 +140,28 @@ def prepared(root, farm, *, now=None, max_age=MAX_AGE_DAYS):
         PRICE.обрати_активну(table, crop, PRICE.РИНКОВИЙ_ОРІЄНТИР,
                               SOURCE_DATE, SOURCE)
         imported.append(crop)
+    # КАНДИДАТИ · РЯДОК Є, АКТИВНИМ НЕ СТАЄ.
+    #
+    # Котирування зберігається з власним базисом і повним провенансом,
+    # але без `обрати_активну`: `ціни.активний` віддає
+    # `NO_ACTIVE_REFERENCE_SELECTED`, і до оцінювання рядок не доходить.
+    # Так зберігається і джерело, і межа методу.
+    candidates = []
+    for crop, terms, value, basis, why in BASIS_NOT_COMPARABLE_AT_THE_FARM_GATE:
+        if [r for r in table.get("records", ()) if r.get("crop") == crop]:
+            left_untouched.append(crop)
+            continue
+        PRICE.додати(table, PRICE.запис(
+            crop, value, SOURCE_DATE, SOURCE, basis,
+            PRICE.РИНКОВИЙ_ОРІЄНТИР, трактування_пдв=PRICE.ПДВ_НЕ_НАЗВАНО,
+            url=SOURCE_URL, farm=farm,
+            нотатка=("Public market quote kept as a CANDIDATE, not an active "
+                     "price: " + why + "; exact source: " + terms),
+            якість=terms,
+            знімок="GrainTrade/2026-10-09/public-quote-v1"))
+        candidates.append({"crop": crop, "delivery_basis": basis, "why": why})
     return table, {
+        "crops_kept_as_candidate_not_activated": candidates,
         "as_of": SOURCE_DATE, "source_url": SOURCE_URL,
         "market_reference_not_farm_sale": True,
         "original_vat_source_state": PRICE.ПДВ_НЕ_НАЗВАНО,
@@ -162,7 +207,10 @@ def main(argv=None):
                           "quotes": [{"crop": x[0], "uah_t": x[1],
                                       "delivery_basis": x[2]} for x in QUOTES],
                           "ambiguous_grade_quotes_not_imported": [
-                              x[0] for x in NOT_TRANSFERABLE_TO_GENERIC]},
+                              x[0] for x in NOT_TRANSFERABLE_TO_GENERIC],
+                          "basis_not_comparable_kept_as_candidate": [
+                              {"crop": x[0], "delivery_basis": x[3]}
+                              for x in BASIS_NOT_COMPARABLE_AT_THE_FARM_GATE]},
                          ensure_ascii=False, indent=2))
         return 0
     if args.max_age_days < 0:
