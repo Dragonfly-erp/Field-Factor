@@ -1,0 +1,163 @@
+{
+  "schema": "fieldfactor.farm-expert-hypotheses/v1.0",
+  "model_version": "farm-expert-hypotheses/1.0.0",
+  "what_this_file_is": "Farm-scoped EXPERT HYPOTHESES about working seeding-rate bands, kept as a validation benchmark against which source-backed models can be compared. Every record here is an opinion of the farm's own agronomist, recorded with its date and its stated conditions.",
+  "what_this_file_is_not": [
+    "NOT the global scientific authority: that is app/core/напрями/params/global_crop_response_evidence_v1.json and nothing here may be copied into it",
+    "NOT a universal optimum, a standard, or a rate valid for any other farm",
+    "NOT a yield-response model: no record here produces a t/ha or a UAH number, and none may",
+    "NOT a slope per unit of exchange capacity: the bands are points of view at stated conditions, not a gradient to interpolate along",
+    "NOT a published experiment: no DOI is claimed anywhere in this file, and inventing one would be fabrication"
+  ],
+  "provenance_category": "EXPERT_SCENARIO",
+  "evidence_strength": "LOW",
+  "is_a_published_experiment": false,
+  "no_doi_is_claimed": true,
+  "may_be_promoted_to_the_scientific_library": false,
+  "why_not": "an opinion does not become a published experiment by being written down in a versioned file. These records exist to be CHECKED against sources, not to stand in for them.",
+  "may_produce_a_money_number": false,
+  "may_produce_a_yield_response": false,
+  "is_a_compulsory_seeder_setpoint": false,
+  "display_only_role": "an indicative evaluation reference shown beside the source-backed answer, so the reader can see where the two agree and where they differ",
+  "records": [
+    {
+      "hypothesis_id": "hx.maize.working_band.rainfed_sandy.farm_scoped.2026-10-10",
+      "farm_scope": "THIS_FARM_ONLY",
+      "crop_group": "maize",
+      "crop": "Кукурудза на зерно",
+      "stated_by": "the farm's own agronomist",
+      "stated_on": "2026-10-10",
+      "rate_unit": "SOWN_SEEDS_PER_HA",
+      "basis_is_sown_not_established": true,
+      "illustrative_sweep_seeds_per_ha": [
+        45000,
+        90000
+      ],
+      "illustrative_sweep_note": "the broader working sweep the agronomist describes for exploring this crop. It is a span to think inside, not a range of validated optima.",
+      "extreme_low_resource_edge_seeds_per_ha": 40000,
+      "extreme_low_resource_edge_note": "an explicit absolute low-end example for a stressed, low-resource situation. It sits BELOW the broader sweep on purpose and must not be erased by treating 45 000 as an absolute floor.",
+      "conditions": [
+        {
+          "condition_id": "rainfed_weak_exchange_capacity",
+          "texture_family": [
+            "SANDY LOAM",
+            "LOAM",
+            "SAND",
+            "LOAMY SAND"
+          ],
+          "cation_exchange_capacity_about": 7.0,
+          "cation_exchange_capacity_at_or_below": 7.0,
+          "organic_matter_percent": null,
+          "organic_matter_is_a_separate_required_covariate": true,
+          "local_upper_working_rate_seeds_per_ha": 50000,
+          "uncertainty_band_seeds_per_ha": [
+            47000,
+            53000
+          ],
+          "why_a_band": "the agronomist states a working figure, not a measured optimum; the band is the stated grid resolution around it and carries no claim of precision",
+          "water_regime_acceptable": [
+            "RAINFED_NO_IRRIGATION_RECORD",
+            "WATER_REGIME_NOT_RECORDED"
+          ],
+          "match_is_conditional_if_the_regime_is_unrecorded": true,
+          "why_unrecorded_is_accepted_here": "this farm records no irrigation marker anywhere, so a field reads WATER_REGIME_NOT_RECORDED rather than RAINFED_NO_IRRIGATION_RECORD. Refusing the band outright would make the whole expert layer inert; accepting it silently would assert a regime nobody recorded. The band therefore matches CONDITIONALLY and says so."
+        },
+        {
+          "condition_id": "rainfed_better_exchange_capacity",
+          "texture_family": [
+            "SANDY LOAM",
+            "LOAM",
+            "SILT LOAM"
+          ],
+          "cation_exchange_capacity_about": 15.0,
+          "organic_matter_percent": null,
+          "organic_matter_is_a_separate_required_covariate": true,
+          "local_upper_working_rate_seeds_per_ha": 65000,
+          "uncertainty_band_seeds_per_ha": [
+            62000,
+            68000
+          ],
+          "why_a_band": "as above: a stated working figure with the grid resolution around it",
+          "water_regime_acceptable": [
+            "RAINFED_NO_IRRIGATION_RECORD",
+            "WATER_REGIME_NOT_RECORDED"
+          ],
+          "match_is_conditional_if_the_regime_is_unrecorded": true,
+          "why_unrecorded_is_accepted_here": "this farm records no irrigation marker anywhere, so a field reads WATER_REGIME_NOT_RECORDED rather than RAINFED_NO_IRRIGATION_RECORD. Refusing the band outright would make the whole expert layer inert; accepting it silently would assert a regime nobody recorded. The band therefore matches CONDITIONALLY and says so."
+        },
+        {
+          "condition_id": "irrigated_high_input",
+          "water_regime": "IRRIGATED",
+          "water_regime_must_be_RECORDED": true,
+          "never_inferred_from_rainfall": true,
+          "cation_exchange_capacity_at_or_above": 15.0,
+          "organic_matter_requirement": "SUITABLE_AND_MEASURED",
+          "thermal_and_light_requirement": "FAVOURABLE",
+          "management_requirement": "APPROPRIATE",
+          "local_upper_working_rate_seeds_per_ha": 90000,
+          "uncertainty_band_seeds_per_ha": [
+            87000,
+            93000
+          ],
+          "why_this_condition_is_gated_hardest": "a high exchange capacity alone must NEVER carry this density onto rainfed sand. Irrigation has to be RECORDED, organic matter measured and suitable, and thermal and light conditions favourable. All four, or this condition does not apply.",
+          "water_regime_acceptable": [
+            "IRRIGATED"
+          ],
+          "why_unrecorded_is_refused_here": "an unrecorded regime may stand in for 'no irrigation record' but NEVER for 'irrigated': that would carry a high-input density onto a field whose water supply nobody established."
+        }
+      ],
+      "grid_resolution_seeds_per_ha": [
+        2000,
+        3000
+      ],
+      "grid_resolution_is": "DISPLAY_DISCRETIZATION",
+      "grid_resolution_is_not": [
+        "a proven response of 2 000 to 3 000 seeds per unit of exchange capacity",
+        "a yield-response coefficient of any kind",
+        "a mandate for evenly spaced continuous interpolation where a source tested only sparse treatment arms"
+      ],
+      "cec_and_om_are_one_mechanism_with_two_indicators": true,
+      "cec_and_om_are_not_two_additive_bonuses": true,
+      "linear_interpolation_between_conditions_permitted": false,
+      "why_no_interpolation": "the conditions are three separate points of view at three stated situations. Drawing a line through them would manufacture a gradient the agronomist never claimed and no source supports; Licht, Lenssen & Elmore 2017 (DOI 10.1007/s11119-016-9464-7) report the sign of the exchange-capacity term flipping between their own sites, so no such gradient is available from the literature either.",
+      "is_a_test_hypothesis_not_a_universal_constant": true,
+      "is_a_validation_benchmark": true,
+      "how_to_use_it": "compare it against the source-backed answer and show agreement or disagreement. It never replaces the source, never produces a number of its own, and never becomes the recommendation.",
+      "identifies_a_historical_loss": false,
+      "assigns_a_percent_response": false
+    },
+    {
+      "hypothesis_id": "hx.sunflower.working_band.farm_scoped.2026-10-10",
+      "farm_scope": "THIS_FARM_ONLY",
+      "crop_group": "sunflower",
+      "crop": "Соняшник",
+      "stated_by": "the farm's own agronomist",
+      "stated_on": "2026-10-10",
+      "rate_unit": "SOWN_SEEDS_PER_HA",
+      "basis_is_sown_not_established": true,
+      "illustrative_sweep_seeds_per_ha": [
+        50000,
+        58000
+      ],
+      "illustrative_sweep_note": "a farm-context example only. It was explicitly NOT to be canonised as a standard, and the maize table above must not be copied onto this crop.",
+      "conditions": [],
+      "conditions_are_empty_because": "no per-condition figures were stated for this crop, and inventing them by analogy with maize is exactly what was forbidden",
+      "grid_resolution_seeds_per_ha": null,
+      "cec_and_om_are_one_mechanism_with_two_indicators": true,
+      "linear_interpolation_between_conditions_permitted": false,
+      "is_a_test_hypothesis_not_a_universal_constant": true,
+      "is_a_validation_benchmark": true,
+      "identifies_a_historical_loss": false,
+      "assigns_a_percent_response": false
+    }
+  ],
+  "crops_with_no_expert_hypothesis": [
+    "Пшениця озима",
+    "Ріпак озимий",
+    "Соя",
+    "Горох",
+    "Жито озиме",
+    "Гречка"
+  ],
+  "why_those_crops_are_empty": "no working band was stated for them. An absent hypothesis is reported as absent; it is not filled in from a neighbouring crop."
+}

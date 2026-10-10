@@ -15,6 +15,7 @@ on:
       - "перевірки/test_плечі_густоти.py"
       - "перевірки/test_середовище_переносу.py"
       - "перевірки/test_двополюсна_норма.py"
+      - "app/core/напрями/params/farm_expert_hypotheses_v1.json"
       - "docs/product/implementation/FIELDFACTOR_COORDINATOR_OPERATING_HANDOFF_D1_2026-10-10.md"
       - "tests/check_screen03_p2_authority.js"
       - "tests/check_screen03_d1_two_numbers.js"

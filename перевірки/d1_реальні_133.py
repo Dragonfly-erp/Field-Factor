@@ -827,6 +827,74 @@ def практики_непорожні(практики):
     return bool(практики)
 
 
+def перевірити_експертну_смугу(поля):
+    """Експертна гіпотеза господарства · окрема категорія, без числа.
+
+    Це НЕ наукова бібліотека. Робоча смуга, яку називає агроном, — це
+    ПОГЛЯД, і він тут порівнюється із записаною нормою. Ні тонн, ні
+    гривень, ні відсотків відгуку з цього шару не постає, і саме це
+    тут і стережеться.
+    """
+    print("=== РЕАЛЬНИЙ ПРОДУКТ · ЕКСПЕРТНА СМУГА ГОСПОДАРСТВА")
+    смуги = []
+    for п in поля:
+        for с in п.get("seasons", ()):
+            for н in с.get("directions", ()):
+                if н.get("direction_key") != "hybrid":
+                    continue
+                б = (н.get("component_assessments") or {}).get(
+                    "farm_expert_band")
+                if б:
+                    смуги.append((с, б))
+    каже(bool(смуги), "експертна смуга стоїть на поле-сезонах", len(смуги))
+    стани = collections.Counter(б["state"] for _, б in смуги)
+    print("    стани:", dict(стани))
+    каже(all(б["provenance_category"] == "EXPERT_SCENARIO"
+             and б["evidence_strength"] == "LOW"
+             and not б["is_a_published_experiment"]
+             and б["no_doi_is_claimed"] for _, б in смуги),
+         "шар всюди позначений EXPERT_SCENARIO / LOW і без DOI")
+    каже(all(б["produces_no_yield_response"] and б["produces_no_money"]
+             and б["identifies_no_historical_loss"]
+             and б["assigns_no_percent_response"] for _, б in смуги),
+         "жодного числа відгуку, гривні чи відсотка з цього шару")
+    каже(all(not б["is_a_universal_optimum"]
+             and not б["is_a_slope_per_cec_unit"]
+             and not б["is_a_compulsory_seeder_setpoint"]
+             and б["is_a_test_hypothesis_not_a_universal_constant"]
+             for _, б in смуги),
+         "це гіпотеза для перевірки, не оптимум і не схил за ЄКО")
+    каже(all(not б["linear_interpolation_between_conditions_permitted"]
+             for _, б in смуги),
+         "інтерполяція між названими умовами заборонена всюди")
+    порівняні = [б for _, б in смуги
+                 if б["state"] == "COMPARED_AGAINST_A_STATED_BAND"]
+    каже(all(б["no_similarity_threshold_was_invented"] for б in порівняні),
+         "порогів схожості не вигадано: відстань до названої точки видна")
+    каже(all(б["matched_conditions_are_not_averaged"] for б in порівняні),
+         "кілька застосовних умов НЕ зводяться в одну")
+    # Поливна умова недосяжна без ЗАПИСАНОГО поливу — а його тут немає.
+    поливні = [б for б in порівняні
+               if "irrigated_high_input" in б["conditions_matched"]]
+    каже(not поливні,
+         "поливна смуга НЕ досягнута: поливу в даних не записано ніде",
+         len(поливні))
+    каже(all(б["any_match_is_conditional"] for б in порівняні),
+         "збіг УМОВНИЙ, бо режим води не записаний")
+    if порівняні:
+        умови = collections.Counter(
+            у["condition_id"] for б in порівняні
+            for у in б["working_bands"])
+        вище = collections.Counter(
+            у["condition_id"] for б in порівняні
+            for у in б["working_bands"]
+            if у["recorded_is_above_this_working_rate"])
+        print("    умов застосовано:", dict(умови))
+        print("    записане ВИЩЕ робочої норми:", dict(вище))
+        каже(bool(вище),
+             "порівняння дає ЗМІСТОВНИЙ результат, а не порожню форму")
+
+
 def перевірити_деградацію(корінь, farm):
     """Екран без допоміжних носіїв · 133 поля лишаються, числа — названі.
 
@@ -924,6 +992,7 @@ def main():
         перевірити_тожсамість(корінь, дані, поля)
         перевірити_середовище(поля)
         перевірити_двополюсне(поля)
+        перевірити_експертну_смугу(поля)
         перевірити_деградацію(корінь, args.farm_id)
     except FileNotFoundError as біда:
         if args.вимагати_джерело:
