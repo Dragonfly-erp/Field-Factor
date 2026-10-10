@@ -1044,6 +1044,45 @@ window.Фактор03 = (() => {
     if(!isApiNumber(value))return null;
     return `${Number(value).toLocaleString('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2})} т/га`;
   }
+  function d1PeerPatternMarkup(direction) {
+    const p=direction?.component_assessments?.rate?.peer_yield_comparison;
+    if(!p)return '';
+    const fmtRate=(v)=>{
+      if(!isApiNumber(v))return 'не встановлено';
+      const n=Number(v);
+      if(p.recorded_rate_unit==='SOWN_SEEDS_PER_HA')
+        return (n/1000).toLocaleString('uk-UA',{maximumFractionDigits:2})+' тис. насінин/га';
+      if(p.recorded_rate_unit==='SOWN_KG_PER_HA')
+        return n.toLocaleString('uk-UA',{maximumFractionDigits:2})+' кг/га';
+      return n.toLocaleString('uk-UA',{maximumFractionDigits:2})+' (одиниця невідома)';
+    };
+    const own=d1Tonnes(p.target_actual_yield_t_ha);
+    const peer=d1Tonnes(p.peer_group_median_yield_t_ha);
+    const deviation=d1Tonnes(p.signed_deviation_vs_peer_group_t_ha);
+    const positive=isApiNumber(p.signed_deviation_vs_peer_group_t_ha)&&Number(p.signed_deviation_vs_peer_group_t_ha)>0?'+':'';
+    const n=Number(p.peer_group_used_count||0);
+    const comparison=own&&peer
+      ? 'Врожайність цього поля '+own+', групи '+peer+', різниця '+positive+deviation+' (полів у порівнянні: '+n+').'
+      : own?'Урожайність цього поля '+own+'. Порівнюваний урожай інших полів не встановлено.'
+      :'Фактичної завершеної врожайності для порівняння немає.';
+    const messages={
+      INVESTIGATE_INCREASE:'Потрібно перевірити можливість збільшення норми.',
+      INVESTIGATE_DECREASE:'Потрібно перевірити можливість зменшення норми.',
+      BOTH_RATE_SIDES_OUTPERFORM_FIELD_NO_SINGLE_DIRECTION:'За вищої й нижчої норми трапляються кращі результати. Однозначного напряму немає.',
+      NO_HIGHER_YIELD_OBSERVED_IN_ALTERNATIVE_RATE_COHORTS:'Кращого результату в іншій групі норм не виявлено; це не доказ оптимальності.',
+      NO_RATE_DIRECTION_ESTABLISHED:'Напрям корекції норми не встановлено.',
+    };
+    const signal=messages[p.observed_rate_direction_to_investigate]||'Напрям корекції норми не встановлено.';
+    const observed=isApiNumber(p.observed_better_rate_cohort_median)
+      ?' Орієнтир фактично спостереженої норми на інших полях: '+fmtRate(p.observed_better_rate_cohort_median)+'. Це не готове призначення.':'';
+    const groupBasis=Number(p.same_rate_unit_peer_count||0)>0
+      ?'та сама культура і сезон, порівнювана одиниця висіву'
+      :'та сама культура і сезон; підтвердженого порівняння норм немає';
+    return '<section class="е03-rate-pattern"><h4>Норма висіву · порівняння з полями</h4><p>'+
+      esc('Записана норма: '+fmtRate(p.recorded_rate_normalized)+'. '+comparison)+'</p><small>'+
+      esc(groupBasis+'. '+signal+observed+' Різниця між полями — діагностичне спостереження, не доведена втрата урожаю та не додаткова гривня.')+
+      '</small></section>';
+  }
   function d1Markup(direction) {
     if(direction?.direction_key!=='hybrid')return '';
     const effect=(direction.effect_estimates||[]).find(item=>String(item?.effect_claim_id||'')==='effect.d1.hybrid_and_seeding_rate');
@@ -1058,7 +1097,7 @@ window.Фактор03 = (() => {
     const gainTonnes=d1Tonnes(scenario?.conditional_delta_y);
     const gainReason=d1Reason(scenario?.preplanning_state)||d1Reason(scenario?.blocked_reason)||'';
     const basis=d1Classes[String((effect&&effect.evidence_class)||(scenario&&scenario.evidence&&scenario.evidence.evidence_class)||'')]||'';
-    return `<div class="е03-decision-money"><div class="loss"><span>Орієнтовний історичний недобір</span><strong>${esc(histMoney||histTonnes||'Не встановлено')}</strong><small>${esc([histTonnes&&histMoney?histTonnes:'',share,histReason,'Це орієнтовне пояснення частини недобору сезону, а не суворо атрибутована втрата і не бюджет.'].filter(Boolean).join(' '))}</small></div><div class="gain"><span>Умовний валовий потенціал</span><strong>${esc(gainMoney||gainTonnes||'Не встановлено')}</strong><small>${esc([gainTonnes&&gainMoney?gainTonnes:'',gainReason,basis?`Підстава: ${basis}.`:'','Це можливий валовий приріст наступного сезону, не повернення історичного недобору і не чистий прибуток. Витрати на насіння тут не відняті.'].filter(Boolean).join(' '))}</small></div></div><p class="е03-decision-note">Два числа не складаються: перше про те, що вже сталося, друге про те, що може дати інший вибір. Конкретної норми висіву й конкретного гібрида цей екран не призначає.</p>`;
+    return `<div class="е03-decision-money"><div class="loss"><span>Орієнтовний історичний недобір</span><strong>${esc(histMoney||histTonnes||'Не встановлено')}</strong><small>${esc([histTonnes&&histMoney?histTonnes:'',share,histReason,'Це орієнтовне пояснення частини недобору сезону, а не суворо атрибутована втрата і не бюджет.'].filter(Boolean).join(' '))}</small></div><div class="gain"><span>Умовний валовий потенціал</span><strong>${esc(gainMoney||gainTonnes||'Не встановлено')}</strong><small>${esc([gainTonnes&&gainMoney?gainTonnes:'',gainReason,basis?`Підстава: ${basis}.`:'','Це можливий валовий приріст наступного сезону, не повернення історичного недобору і не чистий прибуток. Витрати на насіння тут не відняті.'].filter(Boolean).join(' '))}</small></div></div><p class="е03-decision-note">Два числа не складаються: перше про те, що вже сталося, друге про те, що може дати інший вибір. Конкретної норми висіву й конкретного гібрида цей екран не призначає.</p>${d1PeerPatternMarkup(direction)}`;
   }
   function effectMarkup(direction) {
     const effects=direction?.effect_estimates||[];
