@@ -367,10 +367,10 @@ def гібрид(ц, дані):
         "consequence": "no maturity, drought or disease score is produced for "
                        "the named genotype, and no trait is inferred from "
                        "the crop name",
-        "what_is_produced_instead": "a season-controlled contrast between "
-                                    "this farm's own fields, and a verified "
-                                    "world density contrast where its gates "
-                                    "actually match"})
+        "what_is_produced_instead": "local same-crop same-year observational "
+                                    "comparisons where eligible; world "
+                                    "literature without a matched treatment "
+                                    "and agroclimate remains context only"})
 
     # ПРИДАТНІСТЬ РОЗМІЩЕННЯ НЕ ВСТАНОВЛЮЄТЬСЯ ЦИМ КОНТРАСТОМ.
     #
@@ -572,10 +572,16 @@ def гібрид(ц, дані):
                           "ADAPT" if іст_стан in (
                               D1.ОЦІНЕНО_ЧИСЛОМ,
                               D1.БЕЗ_МАТЕРІАЛЬНОГО_ЕФЕКТУ) else "CANDIDATE",
-                          "the genotype and the seeding rate are both decided "
-                          "again next season for the same crop",
+                          "the genotype can be chosen again next season "
+                          "for the same crop",
                           "a comparable contrast must actually match: no "
                           "target rate and no named hybrid is prescribed"))
+    о.actions.append(_дія("action.adjust_seeding_rate", "CANDIDATE",
+                          "the sowing rate is a separate adjustable "
+                          "decision from genotype choice",
+                          "compare an actual supported change in seed "
+                          "rate and establishment; D1 does not prescribe "
+                          "a specific norm"))
     о.actions.append(_дія("action.place_crop", "CANDIDATE",
                           "which crop stands on this field is reviewable, but "
                           "that decision belongs to rotation and crop choice",
