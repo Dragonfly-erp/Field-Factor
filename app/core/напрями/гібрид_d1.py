@@ -2200,7 +2200,11 @@ def оцінити(ц, дані, знак=None):
     розбір_норми = контекст.get("seeding_rate_record") or {}
     контекст["farm_expert_band"] = СР.експертна_смуга(
         ц["crop"], контекст["field_environment"],
-        розбір_норми.get("value"), розбір_норми.get("unit_class"))
+        розбір_норми.get("value"), розбір_норми.get("unit_class"),
+        # ГОСПОДАРСТВО ОБОВ'ЯЗКОВЕ. Без нього смуга одного господарства
+        # поїхала б до іншого лише за збігом культури.
+        farm=getattr(дані, "farm", None) or getattr(
+            дані.контекст, "farm_id", None))
     контекст["forward_precipitation_risk"] = СР.ризик_опадів(
         getattr(дані.контекст, "ряд_30", None),
         (погода_сезону or {}).get("метеоточка_id")

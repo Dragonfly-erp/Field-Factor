@@ -83,7 +83,9 @@
             "WATER_REGIME_NOT_RECORDED"
           ],
           "match_is_conditional_if_the_regime_is_unrecorded": true,
-          "why_unrecorded_is_accepted_here": "this farm records no irrigation marker anywhere, so a field reads WATER_REGIME_NOT_RECORDED rather than RAINFED_NO_IRRIGATION_RECORD. Refusing the band outright would make the whole expert layer inert; accepting it silently would assert a regime nobody recorded. The band therefore matches CONDITIONALLY and says so."
+          "why_unrecorded_is_accepted_here": "this farm records no irrigation marker anywhere, so a field reads WATER_REGIME_NOT_RECORDED rather than RAINFED_NO_IRRIGATION_RECORD. Refusing the band outright would make the whole expert layer inert; accepting it silently would assert a regime nobody recorded. The band therefore matches CONDITIONALLY and says so.",
+          "cec_is_a_point_without_an_authorized_tolerance": true,
+          "why_it_cannot_match_on_its_own": "the agronomist named a POINT, about 15.0 cmol(+)/kg, and no similarity tolerance around it. Without an authorized tolerance this condition cannot assert that it applies to a measured value: it is reported as a proximity view only, never as a match."
         },
         {
           "condition_id": "irrigated_high_input",
@@ -124,7 +126,12 @@
       "is_a_validation_benchmark": true,
       "how_to_use_it": "compare it against the source-backed answer and show agreement or disagreement. It never replaces the source, never produces a number of its own, and never becomes the recommendation.",
       "identifies_a_historical_loss": false,
-      "assigns_a_percent_response": false
+      "assigns_a_percent_response": false,
+      "authorized_farm_ids": [
+        "АгроІнвест"
+      ],
+      "requires_explicit_farm_authorization": true,
+      "applies_to_an_unnamed_or_unknown_farm": false
     },
     {
       "hypothesis_id": "hx.sunflower.working_band.farm_scoped.2026-10-10",
@@ -148,7 +155,12 @@
       "is_a_test_hypothesis_not_a_universal_constant": true,
       "is_a_validation_benchmark": true,
       "identifies_a_historical_loss": false,
-      "assigns_a_percent_response": false
+      "assigns_a_percent_response": false,
+      "authorized_farm_ids": [
+        "АгроІнвест"
+      ],
+      "requires_explicit_farm_authorization": true,
+      "applies_to_an_unnamed_or_unknown_farm": false
     }
   ],
   "crops_with_no_expert_hypothesis": [
@@ -159,5 +171,11 @@
     "Жито озиме",
     "Гречка"
   ],
-  "why_those_crops_are_empty": "no working band was stated for them. An absent hypothesis is reported as absent; it is not filled in from a neighbouring crop."
+  "why_those_crops_are_empty": "no working band was stated for them. An absent hypothesis is reported as absent; it is not filled in from a neighbouring crop.",
+  "authorization": {
+    "scope_is_enforced_not_merely_labelled": true,
+    "default_is_deny": true,
+    "why": "farm_scope was a LABEL and the band was handed over anyway, so any other farm growing the same crop could receive this farm's own agronomist judgement. Scope is now an enforced gate: a record applies only to a farm whose identifier it names, and an unnamed or unknown farm gets NO_FARM_SCOPED_HYPOTHESIS.",
+    "no_global_fallback_band_exists": true
+  }
 }
