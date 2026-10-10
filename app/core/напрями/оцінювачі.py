@@ -362,6 +362,19 @@ def гібрид(ц, дані, знак=None):
     o_іст, o_сцен = d1["historical_diagnostic"], d1["future_opportunity"]
     о.source_version = d1["evidence_version"]
     о.scenarios.append(o_сцен)
+    модель_ґрунту = (d1.get("agronomic_context") or {}).get(
+        "external_modelled_soil") or {}
+    if модель_ґрунту.get("evidence_class") == "MODELLED_OR_TRANSFERRED":
+        # LOW public 250m / 0–5cm context belongs to D1's observation
+        # and solver provenance, NEVER to the measured soil comparator.
+        о.observations.append({
+            "what": "external modelled topsoil context for genotype and "
+                    "seeding-rate hypothesis screening",
+            "soil_evidence": модель_ґрунту,
+            "not_a_measured_here_soil_lab": True,
+            "not_a_field_fertiliser_or_seeding_rate_prescription": True,
+            "not_a_y4_p2_causal_or_money_evidence": True,
+        })
     о.notes.append({
         "what": "the recorded genotype has no trait or vintage catalogue in "
                 "this product",
@@ -530,6 +543,8 @@ def гібрид(ц, дані, знак=None):
             "emergence_fraction_assumed": False},
         "direction_level_selection": d1["direction_level_selection"],
         "source_layers_present": d1["source_layers_present"],
+        "external_modelled_soil_context": модель_ґрунту,
+        "external_modelled_soil_is_not_a_numeric_yield_response": True,
         "direction_is_partial": d1["direction_is_partial"],
         "a_computed_component_survives_a_missing_sibling": True,
         "mandatory_complete_field_profile_required": False,
