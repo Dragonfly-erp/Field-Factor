@@ -37,6 +37,7 @@ import argparse
 import hashlib
 import json
 import pathlib
+import subprocess
 import sys
 
 КОРІНЬ_РЕПО = pathlib.Path(__file__).resolve().parents[1]
@@ -251,17 +252,50 @@ def звірити_культури(прийняте, відтворені_ку�
     return вихід
 
 
+def звірити_код_методу(прийняте, корінь=КОРІНЬ_РЕПО):
+    """Report estimator code drift separately from raw data hashes.
+
+    This only proves a change in method sources, not changed field results.
+    The accepted original Y4 rows and comparator profiles remain necessary.
+    """
+    базовий = str(прийняте.get("git_sha") or "").strip()
+    шляхи = ("app/core/еталон", "перевірки/еталон_03a.py",
+             "docs/validation/yield-reference/y4/Y4_METHOD_SPECS.json")
+    основа = {"accepted_method_git_sha": базовий or None,
+              "method_paths_checked": list(шляхи),
+              "changed_method_paths": [],
+              "code_diff_is_not_a_numeric_yield_gap_difference": True,
+              "accepted_reference_rows_still_required": True}
+    if not базовий:
+        return dict(основа, state="ACCEPTED_METHOD_GIT_SHA_MISSING")
+    try:
+        різниця = subprocess.run(
+            ["git", "diff", "--name-only", базовий, "HEAD", "--", *шляхи],
+            cwd=корінь, capture_output=True, text=True, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        return dict(основа, state="METHOD_DIFF_NOT_VERIFIABLE")
+    змінені = [рядок.strip() for рядок in різниця.stdout.splitlines()
+              if рядок.strip()]
+    return dict(основа, changed_method_paths=змінені,
+                state=("Y4_METHOD_CODE_CHANGED_SINCE_ACCEPTANCE" if змінені
+                       else "Y4_METHOD_CODE_PATHS_UNCHANGED"),
+                method_and_rows_must_be_reconciled=bool(змінені))
+
+
 def план_імпорту(прийняте):
     """Що саме зробити, коли прийнятий артефакт стане доступним."""
     стани = прийняте.get("source_states") or {}
     return {
         "accepted_snapshot_id": прийняте.get("data_snapshot_id"),
         "accepted_git_sha": прийняте.get("git_sha"),
+        "method_version_reconciliation_required": True,
         "order_of_operations": [
             "1 · скопіювати прийняті артефакти ПОРЯД, не поверх: нічого в "
             "приватному корені не затирається, попередні файли лишаються",
             "2 · перерахувати sha256 кожного джерела й звірити з "
             "source_states прийнятого зведення (саме цей файл це й робить)",
+            "2a · зіставити код і версію Y4 estimator/comparator та "
+            "числа кожного прийнятого Y4 рядка з оригінальним архівом",
             "3 · покласти носій приймання "
             "`_АІК_звіт/validation/y4/прийнятий_еталон.json` із полем "
             "`accepted_snapshot_id`",
@@ -296,9 +330,13 @@ def main(argv=None):
         "accepted_schema": прийняте.get("schema"),
         "import_plan": план_імпорту(прийняте),
         "accepted_totals": прийняте.get("totals"),
+        "method_code_reconciliation": звірити_код_методу(прийняте),
     }
     print("=== Y4 · ЗВІРКА ПРИЙНЯТОГО З ТЕПЕРІШНІМ ДЖЕРЕЛОМ")
     print("    прийнятий знімок: %s" % звіт["accepted_snapshot_id"])
+    метод = звіт["method_code_reconciliation"]
+    print("    Y4 код після приймання: %s · змінених файлів %d"
+          % (метод["state"], len(метод["changed_method_paths"])))
 
     if not args.private_root or not pathlib.Path(args.private_root).exists():
         print("NOT RUN: приватного кореня немає, тому джерела не звіряються. "
@@ -342,8 +380,9 @@ def main(argv=None):
     if not розійшлись and змінених:
         print("    ВИСНОВОК: населення й покриття НЕ змінились, а всі "
               "відпечатки інші — отже нічого не додано й не прибрано; "
-              "різниця в значеннях рядків або в серіалізації, і без "
-              "оригіналу одне від одного не відрізнити.")
+              "різниця можлива у значеннях, серіалізації АБО в коді "
+              "Y4 estimator/comparator після accepted git_sha; "
+              "без оригіналу жодне з пояснень не доведене.")
     elif розійшлись:
         print("    ВИСНОВОК: зсунувся сам ЗМІСТ: %s"
               % ", ".join(розійшлись))
