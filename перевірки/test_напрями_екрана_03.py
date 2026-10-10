@@ -1697,6 +1697,44 @@ class ПрогінБезТихогоЗниження(unittest.TestCase):
         self.assertIsNone(к["why_not_modelled_or_transferred"])
         self.assertIsNone(к["modelled_soil_why_absent"])
 
+    def test_контур_є_без_растра_але_це_не_центр_села(self):
+        """A valid contour with absent raster values is not missing location."""
+        к = Е3._ґрунтовий_контекст(
+            {}, {"має_контур": "так", "метеоточка_id": "WX-1",
+                 "джерело_координат": "контур KML"}, [], None)
+        self.assertEqual(к["soil_context_class"], "NOT_ESTABLISHED")
+        self.assertTrue(к["spatial_context_available_for_future_transfer"])
+        self.assertEqual(к["spatial_point_provenance_class"],
+                         "MEASURED_FIELD_CONTOUR")
+        self.assertIn("measured field contour", к["why_not_modelled_or_transferred"])
+        self.assertNotIn("village-centre geocode", к["why_not_modelled_or_transferred"])
+
+    def test_відоме_середнє_контурів_села_це_слабка_опора_не_вимір(self):
+        """Farmland-mean coordinates can be sampled, but are NOT a field centroid."""
+        к = Е3._ґрунтовий_контекст(
+            {}, {"має_контур": "ні", "метеоточка_id": "WX-1",
+                 "джерело_координат":
+                     "геокод масиву (середнє по полях села з контуром)",
+                 "центроїд_lat": 50.0, "центроїд_lon": 28.0}, [], None)
+        self.assertEqual(к["soil_context_class"], "NOT_ESTABLISHED")
+        self.assertEqual(к["spatial_point_provenance_class"],
+                         "VILLAGE_CONTOURED_FIELDS_MEAN_WEAK")
+        self.assertTrue(к["spatial_context_available_for_future_transfer"])
+        self.assertIn("weak farmland-position proxy",
+                      к["why_not_modelled_or_transferred"])
+        self.assertFalse(к["measured_here"])
+
+    def test_центр_села_не_є_ґрунтовою_опорою(self):
+        к = Е3._ґрунтовий_контекст(
+            {}, {"має_контур": "ні", "метеоточка_id": "WX-1",
+                 "джерело_координат": "геокод масиву (OSM Nominatim, центр села)",
+                 "центроїд_lat": 50.0, "центроїд_lon": 28.0}, [], None)
+        self.assertFalse(к["spatial_context_available_for_future_transfer"])
+        self.assertEqual(к["spatial_point_provenance_class"],
+                         "VILLAGE_CENTRE_UNUSABLE")
+        self.assertIn("village-centre geocode", к["why_not_modelled_or_transferred"])
+        self.assertIsNone(к["modelled_soil_values"])
+
     def test_причина_відсутності_стоїть_там_де_значень_немає(self):
         к = Е3._ґрунтовий_контекст(
             {"soil_source": None}, {"метеоточка_id": "WX-1",
