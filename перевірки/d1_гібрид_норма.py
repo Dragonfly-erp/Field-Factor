@@ -1792,6 +1792,48 @@ class ВоротаПрийнятогоЗнімка(unittest.TestCase):
         self.assertTrue(стан["approved_summary_match"])
         self.assertFalse(стан["canonical_money_stays_shut"])
 
+    def test_17_y0_факт_перемагає_застарілий_y4(self):
+        """An accepted reference must not override a conflicting Y0 fact."""
+        факт = Е3.знакове_відхилення(
+            {"actual_t_ha": 8.0, "reference_t_ha": 10.0,
+             "reference_money_eligible": True,
+             "shortfall_money_ready": True,
+             "physical_shortfall_central_t_ha": 2.0},
+            y0_факт_т_га=6.0,
+            клас={"reference_class": "ACCEPTED_Y4_SNAPSHOT"})
+        self.assertEqual(факт["actual_yield_t_ha"], 6.0)
+        self.assertEqual(факт["actual_yield_source"], "Y0_FACTUAL_YIELD")
+        self.assertEqual(факт["shortfall_t_ha"], 4.0)
+        self.assertTrue(факт["y0_y4_factual_conflict"])
+        self.assertFalse(факт["agrees_with_stored_shortfall"])
+        self.assertEqual(факт["reference_class"], "Y0_Y4_FACTUAL_CONFLICT")
+        self.assertFalse(факт["reference_money_eligible"])
+        self.assertFalse(факт["shortfall_money_ready"])
+        ворота = ГР.ворота_ціни(self.ЦІНА, КУКУРУДЗА)
+        оцінка = ГР.оцінити_недобір(факт, ворота)
+        self.assertIsNone(оцінка["gross_shortfall_value_uah_per_ha"])
+        self.assertNotEqual(оцінка["state"], ГР.ОЦІНЕНО)
+
+    def test_17_узгоджені_y0_y4_не_блокують_підтверджене(self):
+        факт = Е3.знакове_відхилення(
+            {"actual_t_ha": 6.0, "reference_t_ha": 10.0,
+             "reference_money_eligible": True,
+             "shortfall_money_ready": True},
+            y0_факт_т_га=6.0,
+            клас={"reference_class": "ACCEPTED_Y4_SNAPSHOT"})
+        self.assertFalse(факт["y0_y4_factual_conflict"])
+        self.assertEqual(факт["reference_class"], "ACCEPTED_Y4_SNAPSHOT")
+        self.assertEqual(ГР.оцінити_недобір(
+            факт, ГР.ворота_ціни(self.ЦІНА, КУКУРУДЗА)
+        )["gross_shortfall_value_uah_per_ha"], "28800.00")
+
+    def test_17_немає_y4_еталона_але_є_y0_факт(self):
+        факт = Е3.знакове_відхилення({}, y0_факт_т_га=7.1)
+        self.assertEqual(факт["actual_yield_t_ha"], 7.1)
+        self.assertEqual(факт["reference_class"], "REFERENCE_NOT_ESTABLISHED")
+        self.assertIsNone(факт["shortfall_t_ha"])
+        self.assertFalse(факт["y0_y4_factual_conflict"])
+
     def test_17_носій_приймання_читається_з_картотеки_а_не_з_коду(self):
         """Відпечаток приймання — дані, не константа методу."""
         import tempfile
