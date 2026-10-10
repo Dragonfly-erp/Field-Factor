@@ -1018,8 +1018,24 @@ def d1_кількісно(d1):
                                           метод=обрана.get("evidence_class")),
         "d1_historical_diagnostic_t_ha": іст_величина,
         "d1_y4_shortfall_t_ha": величина(
-            іст.get("y4_shortfall_t_ha"), "t/ha", рівень=РІВЕНЬ_ФАКТ,
-            джерело="accepted Y4 seam, taken as is"),
+            іст.get("y4_shortfall_t_ha"), "t/ha",
+            # This is a calculated reference GAP, not a primary measured
+            # field fact, and an available replay is NOT necessarily the
+            # owner-accepted Y4. Keep its actual reference provenance.
+            рівень=РІВЕНЬ_ДІАГНОЗ,
+            статус=(ЛИШЕ_ДІАГНОСТИКА
+                    if іст.get("y4_shortfall_t_ha") is not None and
+                    (d1.get("signed_yield") or {}).get("reference_class")
+                    != "ACCEPTED_Y4_SNAPSHOT"
+                    else None),
+            джерело="Y4 field×crop×season reference, not a primary Y0 yield",
+            reference_class=(d1.get("signed_yield") or {}).get(
+                "reference_class"),
+            is_accepted_reference=(
+                (d1.get("signed_yield") or {}).get("reference_class")
+                == "ACCEPTED_Y4_SNAPSHOT"),
+            physical_gap_may_be_provisional=True,
+            not_a_canonical_historical_money_claim=True),
         "d1_share_of_the_y4_shortfall": величина(
             іст.get("percent_of_the_y4_shortfall_explained"), "fraction",
             рівень=РІВЕНЬ_ДІАГНОЗ,
