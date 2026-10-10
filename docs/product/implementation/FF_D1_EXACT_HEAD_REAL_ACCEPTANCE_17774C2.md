@@ -1,9 +1,9 @@
-# FieldFactor · приймання точного HEAD `17774c2` · 2026-10-10
+# FieldFactor · D1 реальний cloud-прогін після farm-scoped soil fix · 2026-10-10
 
 READ-ONLY. Нової архітектури немає, прийнятий Y4 не чіпано, merge не
 робився. Коди полів — маскованими позиціями реєстру.
 
-**HEAD** `17774c25dbfdbf3057165e018a5833687b1731c3`
+**REPLAY HEAD (confirmed by the private executor):** `4cbeaac641c047d6613a19c3ba18d7aa87d7cfa6` — <https://github.com/Dragonfly-erp/Field-Factor/pull/70#issuecomment-6098182599>. The historical filename `...17774C2.md` is retained for existing links, but its older HEAD is **NOT** the current validated code. The worker rebuilt the private farm-scoped, registry-SHA-bound SoilGrids carrier and reran the private 133-field test; exact-code CI: <https://github.com/Dragonfly-erp/Field-Factor/actions/runs/38057314276>. This is an independently reviewed REPORTED real-private run, **not** GitHub Actions real-source PASS; approved Owner Y4 and Windows/browser remain HOLD.
 
 Носій: приватна картка, складена заново з read-only сховища даних, із
 перебудованим шаром SoilGrids і носієм цін, зібраним через
@@ -66,7 +66,9 @@ legacy-копію прибрано; якби вона лишилась, чита
 - оцінено орієнтовно: **382** (кукурудза 169 · пшениця 96 · соя 66 ·
   соняшник 49 · горох 2).
 
-Збіг точний. Без ціни лишились **124**: ріпак 99, жито 19, гречка 6 — і
+Збіг точний. **Знаменники:** 124 — всі поле-сезони культур без активної ціни, не 124 доведених додатних недоборів. За 486 додатних недоборів, 382 оціненими і 83 не-доборами: у неоцінених культурах **104** додатних недобори та **20** без додатного недобору (розраховано арифметично із заявлених агрегатів). Не приписувати цим 20 вигадану втрату.
+
+Без активної ціни лишились **124**: ріпак 99, жито 19, гречка 6 — і
 жодна з цих культур не має активного рядка, тобто підміни іншою
 культурою не сталося ніде.
 
