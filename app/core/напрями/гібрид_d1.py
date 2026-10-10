@@ -38,7 +38,7 @@ from app.core.напрями import наука as Н
 from app.core.напрями import (БЕЗ_ВХОДУ, БЕЗ_МОДЕЛІ, КОНТРАСТ_НЕ_ПРИЧИННИЙ,
                               НЕМАЄ_ЕТАЛОНА)
 
-ВЕРСІЯ = "screen03-d1-hybrid-and-seeding-rate/1.0.0"
+ВЕРСІЯ = "screen03-d1-hybrid-and-seeding-rate/1.1.0"
 ГОРИЗОНТ = "next completed season of the same crop on this field"
 
 # ── КЛАСИ ДОКАЗУ · саме в цьому порядку вони й обираються ────────────────
@@ -186,6 +186,17 @@ def _ровесники(ц, дані):
                 or (дані.реєстр.get(р["field"]) or {}).get("метеоточка_id")),
             "nitrogen_kg_ha": _число((дані.операція(
                 р["field"], р["season"]) or {}).get("N_кг_га")),
+            "sowing_date": (дані.операція(
+                р["field"], р["season"]) or {}).get("дата_посіву"),
+            "seasonal_climate": {
+                key: _число((дані.погода(
+                    р["field"], ц["crop"], р["season"]) or {}).get(col))
+                for key, col in (
+                    ("precipitation_mm", "опади_сума_мм"),
+                    ("et0_mm", "ET0_сума_мм"),
+                    ("heat_sum_above_10", "сума_активних_температур_вище_10"),
+                    ("solar_radiation_mj_m2", "радіація_сума_МДж"))
+            },
 
         }
         if р["field"] == ц["field"] and р["season"] == ц["season"]:
@@ -291,6 +302,13 @@ def контекст_поля(ц, дані):
             дані.оцінки_p1(ц)),
         "soil_texture_class": ознаки.get("USDA_texture"),
         "nitrogen_kg_ha": _число(журнал.get("N_кг_га")),
+        "recorded_sowing_date": журнал.get("дата_посіву"),
+        "soil_context": {
+            "CEC_cmol_kg": _число(ознаки.get("ЄКО") or ознаки.get("CEC")),
+            "pH": _число(ознаки.get("pH_H2O")),
+            "organic_matter": _число(ознаки.get("орг_речовина")),
+            "source": "canonical field features; no invented values"},
+        "measured_soil_zone_count": len(дані.унікальні_зони(ц["field"])),
         "recorded_hybrid": гібрид,
         "genotype_release_year": журнал.get("рік_реєстрації_гібрида"),
         "alternative_genotype_release_year": None,
@@ -480,78 +498,248 @@ def локальний_генотип(ц, контекст):
 
 # ── ЛОКАЛЬНИЙ КОНТРАСТ НОРМИ ВИСІВУ ────────────────────────────────────
 
-def локальна_норма(ц, контекст):
-    """Два плеча власних записів: вище медіани практики й на ній або нижче."""
-    практика = контекст["local_practice"]
-    клас_одиниці = контекст["seeding_rate_unit_class"]
-    if контекст["seeding_rate_value"] is None:
-        return {"status": НЕ_ОЦІНЕНО_СКЛАДОВА,
-                "why": практика.get("why") or НОРМА_НЕ_ЗАПИСАНА}
-    if практика["rank"] == Н.ПРАКТИКА_НЕ_ВСТАНОВЛЕНА:
-        return {"status": НЕ_ОЦІНЕНО_СКЛАДОВА, "why": ПЛЕЧЕЙ_НЕ_ВИЙШЛО,
-                "local_practice": практика}
-    медіана = практика["local_practice_median"]
-    того_сезону = погодні_аналоги(контекст, [
-        р for р in контекст["peers"] if р["season"] == ц["season"]])
-    за_класом = Н.порівнянні_норми(
-        [(р["field"], р["rate_raw"]) for р in того_сезону])
-    свої_класу = {ід: ш for ід, _, ш in (за_класом.get(клас_одиниці) or ())}
-    урожаї = {р["field"]: р["yield_c_ha"] for р in того_сезону}
-    низьке = [урожаї[ід] for ід, ш in свої_класу.items()
-              if ш <= медіана and ід in урожаї]
-    високе = [урожаї[ід] for ід, ш in свої_класу.items()
-              if ш > медіана and ід in урожаї]
-    if len(низьке) < 2 or len(високе) < 2:
-        return {"status": НЕ_ОЦІНЕНО_СКЛАДОВА, "why": ПЛЕЧЕЙ_НЕ_ВИЙШЛО,
-                "at_or_below_median_fields": len(низьке),
-                "above_median_fields": len(високе),
-                "what_would_be_needed": "at least two OTHER fields on each "
-                                        "side of the farm's own practice "
-                                        "median, same crop, same season, "
-                                        "same recorded unit"}
-    низька_сер, висока_сер = st.mean(низьке), st.mean(високе)
-    записане_нижче = практика["rank"] == Н.НА_ПРАКТИЦІ_АБО_НИЖЧЕ
-    своя = низька_сер if записане_нижче else висока_сер
-    чужа = висока_сер if записане_нижче else низька_сер
-    r = (чужа / своя) if своя else None
+def _число_норми(сире):
+    """Compare seed COUNTS using lossless unit scaling; never plants=seeds.
+
+    kg/ha can only be compared to other kg/ha of the same crop. Unqualified
+    numbers can only be compared to the same unqualified column and remain
+    LOW-confidence. Missing/bag units are not numeric comparisons.
+    """
+    запис = Н.одиниця_норми(сире)
+    клас, число = запис["unit_class"], запис["value"]
+    if число is None or клас in (None, Н.НЕ_РОЗІБРАНО, Н.РОСЛИН_ГА):
+        return None, None, запис
+    if клас in Н.ШКАЛА_НАСІНИН:
+        return "SOWN_SEEDS_PER_HA", число * Н.ШКАЛА_НАСІНИН[клас], запис
+    if клас == Н.КГ_ГА:
+        return "SOWN_KG_PER_HA", число, запис
+    if клас == Н.БЕЗ_ОДИНИЦІ:
+        return "UNQUALIFIED_RATE_UNIT", число, запис
+    return None, None, запис
+
+
+def _декада_сівби(дата):
+    """Calendar agrometeorological decade; an explicit event-date check.
+
+    This is a comparability aid, NOT an owner-prescribed sowing window.
+    A missing/invalid event date never becomes a made-up sowing date.
+    """
+    from datetime import date
+    try:
+        д = date.fromisoformat(str(дата)[:10])
+        return (д.month, (д.day - 1) // 10 + 1)
+    except (TypeError, ValueError):
+        return None
+
+
+def _середовище_норми(контекст):
+    """Machine-readable environmental fingerprint. No inferred stress."""
     return {
-        "status": ОЦІНЕНО_ЧИСЛОМ if r else НЕ_ОЦІНЕНО_СКЛАДОВА,
-        "evidence_class": ЛОКАЛЬНА_АСОЦІАЦІЯ,
-        "strength": E.EvidenceStrength.LOW,
-        "ratio_alternative_over_recorded": round(r, 6) if r else None,
-        "recorded_side": ("AT_OR_BELOW_OWN_PRACTICE_MEDIAN" if записане_нижче
-                          else "ABOVE_OWN_PRACTICE_MEDIAN"),
-        "at_or_below_median_mean_c_ha": round(низька_сер, 4),
-        "above_median_mean_c_ha": round(висока_сер, 4),
-        "at_or_below_median_fields": len(низьке),
-        "above_median_fields": len(високе),
-        "unit_class": клас_одиниці,
-        "unit_is_unqualified": клас_одиниці == Н.БЕЗ_ОДИНИЦІ,
-        "unqualified_unit_reason": (ОДИНИЦЯ_НОРМИ_НЕВІДОМА
-                                    if клас_одиниці == Н.БЕЗ_ОДИНИЦІ
-                                    else None),
-        "local_practice_median": медіана,
-        "leave_target_field_out": True,
-        "season_is_shared_so_weather_is_controlled": False,
-        "compared_peer_weather_point_ids": sorted({
-            p.get("weather_point_id") for p in того_сезону
-            if p.get("weather_point_id")}),
-        "weather_point_match_is_not_a_full_phase_weather_control": True,
-        "is_causal_identification": False,
-        "confounded_by": ["field quality",
-                          "the seeding rate is chosen IN RESPONSE to the "
-                          "field, so rate and field quality are not "
-                          "independent",
-                          "nutrition applied", "sowing date"],
-        "shares_observations_with_the_attainable_reference": True,
-        "seed_count_is_not_a_plant_stand": True,
+        "weather_point_id": контекст.get("weather_point_id"),
+        "seasonal_climate": dict(контекст.get("seasonal_climate") or {}),
+        "critical_phase_water_deficit": контекст.get(
+            "critical_phase_water_deficit"),
+        "soil_texture_class": контекст.get("soil_texture_class"),
+        "soil_context": dict(контекст.get("soil_context") or {}),
+        "measured_soil_zone_count": контекст.get("measured_soil_zone_count"),
+        "nitrogen_kg_ha": контекст.get("nitrogen_kg_ha"),
+        "recorded_hybrid": контекст.get("recorded_hybrid"),
+        "sowing_date": контекст.get("recorded_sowing_date"),
+        "sowing_dekade": _декада_сівби(
+            контекст.get("recorded_sowing_date")),
+        "seed_count_is_not_emerged_plant_density": True,
+        "high_or_low_relative_to_farm_median_is_not_an_agronomic_optimum": True,
+    }
+
+
+def локальна_норма(ц, контекст):
+    """Two-sided rate-yield comparison within matched environments.
+
+    A high seed rate can reduce yield, as can an insufficient rate.
+    Neither effect is inferred from high/low rate alone. Before converting
+    observed contrasts into a tentative numeric effect we require both
+    rate cohorts within SAME crop, same completed season, same recorded
+    genotype when present, matched weather point, compatible measured
+    texture and, where present, sowing-dekade. We also inspect N overlap.
+    A failed comparison remains a typed diagnostic, NOT a zero loss.
+    """
+    fingerprint = _середовище_норми(контекст)
+    одиниця, цільова, parsed = _число_норми(
+        контекст.get("seeding_rate_record", {}).get("unit_text")
+        if контекст.get("seeding_rate_record", {}).get("unit_text")
+        else контекст.get("local_practice", {}).get("recorded_rate", {}).get("value"))
+    # Preserve correctly parsed actual value+unit from контекст first;
+    # the original row was normalized by сирий_запис_норми.
+    rec = контекст.get("seeding_rate_record") or {}
+    if rec.get("value") is not None:
+        сирий = rec.get("unit_text")
+        if not сирий:
+            сирий = rec.get("value")
+        одиниця, цільова, parsed = _число_норми(сирий)
+    common = {
+        "environment": fingerprint,
+        "recorded_rate": parsed,
+        "normalized_rate_unit": одиниця,
+        "normalized_recorded_rate": цільова,
+        "reference_is_local_comparable_practice_not_optimal_rate": True,
+        "confounding_not_removed_by_same_season_alone": True,
+        "source_weather_and_soil_used_in_matching": True,
+        "both_low_and_high_rates_can_limit_yield": True,
         "established_plant_population_status": (
-            "RECORDED" if контекст["established_plant_population_per_ha"]
+            "RECORDED" if контекст.get("established_plant_population_per_ha")
             else СТОЯННЯ_НЕ_ЗАПИСАНЕ),
         "origin_type": E.OriginType.LOCAL_ASSOCIATION,
         "subtype": Н.ГУСТОТА,
     }
-
+    if одиниця is None or цільова is None:
+        return dict(common, status=НЕ_ОЦІНЕНО_СКЛАДОВА,
+                    why=ОДИНИЦЯ_НЕ_РОЗІБРАНА if parsed.get("unit_class")
+                    == Н.НЕ_РОЗІБРАНО else НОРМА_НЕ_ЗАПИСАНА,
+                    rate_response_direction="NOT_ESTABLISHED")
+    того_сезону = [p for p in контекст.get("peers", ())
+                   if p["season"] == ц["season"]]
+    matched, rejected = [], {
+        "NOT_SAME_RECORDED_GENOTYPE": 0,
+        "DIFFERENT_WEATHER_POINT": 0,
+        "DIFFERENT_SOIL_TEXTURE": 0,
+        "DIFFERENT_SOWING_DEKADE": 0,
+        "INCOMPATIBLE_RATE_UNIT": 0,
+    }
+    hybrid = контекст.get("recorded_hybrid")
+    point = контекст.get("weather_point_id")
+    texture = контекст.get("soil_texture_class")
+    dekade = _декада_сівби(
+        контекст.get("recorded_sowing_date"))
+    for p in того_сезону:
+        # A different hybrid chosen for better/worse fields cannot stand
+        # in for a response to RATE within the recorded target hybrid.
+        if (p.get("hybrid") or None) != (hybrid or None):
+            rejected["NOT_SAME_RECORDED_GENOTYPE"] += 1
+            continue
+        if point and p.get("weather_point_id") and (
+                point != p.get("weather_point_id")):
+            rejected["DIFFERENT_WEATHER_POINT"] += 1
+            continue
+        if texture and p.get("texture") and (
+                texture != p.get("texture")):
+            rejected["DIFFERENT_SOIL_TEXTURE"] += 1
+            continue
+        other_dekade = _декада_сівби(p.get("sowing_date"))
+        if dekade and other_dekade and dekade != other_dekade:
+            rejected["DIFFERENT_SOWING_DEKADE"] += 1
+            continue
+        p_unit, p_value, p_parsed = _число_норми(p.get("rate_raw"))
+        if p_unit != одиниця or p_value is None:
+            rejected["INCOMPATIBLE_RATE_UNIT"] += 1
+            continue
+        matched.append(dict(p, matched_rate=p_value))
+    basis = dict(common, total_same_crop_season_peers=len(того_сезону),
+                 matched_context_peer_count=len(matched),
+                 peers_rejected_by_gate=rejected,
+                 weather_point_match_requires_the_same_observed_point=True,
+                 sowing_dekade_is_a_comparability_gate_not_a_sowing_rule=True,
+                 genotype_separation_required_for_rate_number=True,
+                 matched_peer_environment_not_randomized=True,
+                 sample_identities_not_exposed=True)
+    if len(matched) < 4:
+        return dict(basis, status=НЕ_ОЦІНЕНО_СКЛАДОВА,
+                    why="RATE_RESPONSE_INSUFFICIENT_MATCHED_PEER_ARMS",
+                    rate_response_direction="NOT_ESTABLISHED",
+                    minimum_matched_peers_for_two_arms=4,
+                    source_evidence_for_both_response_directions=True)
+    med = st.median([p["matched_rate"] for p in matched])
+    low = [p for p in matched if p["matched_rate"] <= med]
+    high = [p for p in matched if p["matched_rate"] > med]
+    basis.update(local_practice_median=med,
+                 local_practice_reference_unit=одиниця,
+                 at_or_below_median_fields=len(low),
+                 above_median_fields=len(high),
+                 at_or_below_median_mean_c_ha=(
+                     st.mean(p["yield_c_ha"] for p in low) if low else None),
+                 above_median_mean_c_ha=(
+                     st.mean(p["yield_c_ha"] for p in high) if high else None),
+                 low_arm_mean_seeding_rate=(
+                     st.mean(p["matched_rate"] for p in low) if low else None),
+                 high_arm_mean_seeding_rate=(
+                     st.mean(p["matched_rate"] for p in high) if high else None),
+                 this_rate_above_comparable_peer_median=цільова > med,
+                 median_is_not_an_optimum=True)
+    if len(low) < 2 or len(high) < 2:
+        return dict(basis, status=НЕ_ОЦІНЕНО_СКЛАДОВА,
+                    why=ПЛЕЧЕЙ_НЕ_ВИЙШЛО,
+                    rate_response_direction="NOT_ESTABLISHED",
+                    minimum_per_arm=2)
+    # If N supply separates entire low/high cohorts, the observed yield
+    # contrast cannot be assigned to density. No invented N cutoff:
+    # only demonstrably DISJOINT observed input ranges are a veto.
+    nlow = [p.get("nitrogen_kg_ha") for p in low
+            if p.get("nitrogen_kg_ha") is not None]
+    nhigh = [p.get("nitrogen_kg_ha") for p in high
+             if p.get("nitrogen_kg_ha") is not None]
+    n_pair = {
+        "target_n_kg_ha": контекст.get("nitrogen_kg_ha"),
+        "low_arm_n_range_kg_ha": [min(nlow), max(nlow)] if nlow else None,
+        "high_arm_n_range_kg_ha": [min(nhigh), max(nhigh)] if nhigh else None,
+        "both_arms_n_fully_recorded": (
+            len(nlow) == len(low) and len(nhigh) == len(high)),
+        "N_response_is_not_attributed_to_seeding_rate": True,
+    }
+    basis["nitrogen_cohort_check"] = n_pair
+    if n_pair["both_arms_n_fully_recorded"] and (
+            max(nlow) < min(nhigh) or max(nhigh) < min(nlow)):
+        return dict(basis, status=НЕ_ОЦІНЕНО_СКЛАДОВА,
+                    why="RATE_RESPONSE_CONFOUNDED_BY_NONOVERLAPPING_N",
+                    rate_response_direction="NOT_ESTABLISHED",
+                    raw_group_yield_ratio_not_a_rate_effect=(
+                        st.mean(p["yield_c_ha"] for p in high) /
+                        st.mean(p["yield_c_ha"] for p in low)))
+    target_n = контекст.get("nitrogen_kg_ha")
+    if (target_n is not None and n_pair["both_arms_n_fully_recorded"]
+            and (target_n < min(nlow + nhigh) or
+                 target_n > max(nlow + nhigh))):
+        return dict(basis, status=НЕ_ОЦІНЕНО_СКЛАДОВА,
+                    why="TARGET_N_OUTSIDE_COMPARABLE_PEER_SUPPORT",
+                    rate_response_direction="NOT_ESTABLISHED")
+    own_high = цільова > med
+    own_arm, alternative = (high, low) if own_high else (low, high)
+    y_own = st.mean(p["yield_c_ha"] for p in own_arm)
+    y_alt = st.mean(p["yield_c_ha"] for p in alternative)
+    ratio = y_alt / y_own if y_own > 0 else None
+    if ratio is None:
+        return dict(basis, status=НЕ_ОЦІНЕНО_СКЛАДОВА,
+                    why="RATE_COMPARATOR_HAS_NO_VALID_YIELD_BASELINE",
+                    rate_response_direction="NOT_ESTABLISHED")
+    if ratio > 1.0:
+        direction = ("POSSIBLE_EXCESS_RATE_YIELD_PENALTY"
+                     if own_high else
+                     "POSSIBLE_INSUFFICIENT_RATE_YIELD_PENALTY")
+    elif ratio < 1.0:
+        direction = "RECORDED_RATE_SIDE_OUTPERFORMED_ALTERNATIVE"
+    else:
+        direction = "NO_OBSERVED_RATE_SIDE_DIFFERENCE"
+    basis.update(
+        status=ОЦІНЕНО_ЧИСЛОМ,
+        evidence_class=ЛОКАЛЬНА_АСОЦІАЦІЯ,
+        strength=E.EvidenceStrength.LOW,
+        ratio_alternative_over_recorded=round(ratio, 6),
+        recorded_side=("ABOVE_MATCHED_PRACTICE_MEDIAN" if own_high
+                       else "AT_OR_BELOW_MATCHED_PRACTICE_MEDIAN"),
+        rate_response_direction=direction,
+        high_rate_can_reduce_yield=(own_high and ratio > 1.0),
+        low_rate_can_reduce_yield=(not own_high and ratio > 1.0),
+        evidence_claim_is_observational_not_causal=True,
+        alternative_is_observed_peer_rate_class_not_a_prescription=True,
+        actual_plant_population_cannot_be_inferred_from_sowing_rate=True,
+        matched_soil_texture=texture,
+        matched_weather_point=point,
+        low_confidence_due_to_nonrandomized_rate_and_management=True,
+        is_causal_identification=False,
+        season_is_shared_so_weather_is_controlled=False,
+        shares_observations_with_the_attainable_reference=True,
+        origin_type=E.OriginType.LOCAL_ASSOCIATION,
+        subtype=Н.ГУСТОТА,
+    )
+    return basis
 
 # ── СВІТОВИЙ ПЕРЕНОС ───────────────────────────────────────────────────
 
