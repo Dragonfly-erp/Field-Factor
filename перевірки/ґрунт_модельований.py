@@ -44,6 +44,7 @@ a ±pH interval. Point sampling remains a 250m, 0–5cm modeled estimate,
 not observed root-zone chemistry.
 """
 import argparse
+import hashlib
 import json
 import math
 import pathlib
@@ -237,6 +238,16 @@ def побудувати(корінь, farm_id, тека_плиток=None, ви
     from app.core.напрями import дані as НД
 
     корінь = pathlib.Path(корінь)
+    # The tile is public, but sampling at private centroids belongs to
+    # ONE farm. Never permit a shared or traversing output path to become
+    # a cross-farm soil authority.
+    if (not isinstance(farm_id, str) or not farm_id.strip()
+            or farm_id != farm_id.strip() or farm_id.startswith((".", "_"))
+            or any(char in farm_id for char in ("/", "\\", "\x00"))
+            or not (корінь / farm_id).is_dir()):
+        return None, {"state": "BLOCKED_INVALID_FARM_SCOPE",
+                      "why": "the farm must have an existing safe private "
+                             "directory before field-centroid soil sampling"}
     тека_плиток = pathlib.Path(тека_плиток or (корінь / "_ґрунт_плитки"))
     плитки, проблеми = завантажити_плитки(тека_плиток)
     if not плитки:
@@ -247,6 +258,16 @@ def побудувати(корінь, farm_id, тека_плиток=None, ви
     from app.core.еталон import джерела as ДЖ
 
     реєстр = НД.реєстр_полів(корінь)
+    # Raw registry bytes bind each field's private SoilGrids point to
+    # THIS farm and THIS registry version. A different farm can reuse an
+    # internal field number; exact ID alone is not enough to stop leakage.
+    файл_реєстру = корінь / ДЖ.ДЖЕРЕЛА["field_registry"][0]
+    if not файл_реєстру.is_file():
+        return None, {"state": "BLOCKED_MISSING_FIELD_REGISTRY",
+                      "why": "canonical registry is required for private "
+                             "field-specific soil-layer identity"}
+    відпечаток_реєстру = hashlib.sha256(
+        файл_реєстру.read_bytes()).hexdigest()
     # Геометрія лежить у тому самому джерелі, що й для решти конвеєра.
     # Файл ключований КОДОМ поля, а не полем `field_id` у записі.
     шлях_гео = корінь / ДЖ.ДЖЕРЕЛА["geometry_index"][0]
@@ -296,6 +317,10 @@ def побудувати(корінь, farm_id, тека_плиток=None, ви
                 запис["uncertainty_is_not_a_symmetric_error_bar"] = True
     провенанс = {
         "state": "BUILT",
+        "farm_id": farm_id,
+        "field_registry_sha256": відпечаток_реєстру,
+        "farm_scoped_private_soil_layer": True,
+        "field_registry_identity_exact_no_aliases": True,
         "centroid_provenance_per_field": провенанс_точки,
         "village_centre_centroids_refused": sum(
             1 for в in провенанс_точки.values()
@@ -351,8 +376,11 @@ def побудувати(корінь, farm_id, тека_плиток=None, ви
     # показував би число без його власної похибки. Шар і його звірка —
     # одна річ, і їдуть разом.
     провенанс["lab_comparison"] = звірити_з_лабораторією(корінь, шар)
-    шлях_виходу = pathlib.Path(вихід or (корінь / "_АІК_звіт" / "ґрунт"
-                                        / ІМʼЯ_ШАРУ))
+    # By default every farm gets its OWN private layer. Old common-root
+    # layers lacking farm+registry identity will be rejected by the reader,
+    # not silently assigned to any farm or copied into Git.
+    шлях_виходу = pathlib.Path(вихід or (
+        корінь / farm_id / "_АІК_звіт" / "ґрунт" / ІМʼЯ_ШАРУ))
     шлях_виходу.parent.mkdir(parents=True, exist_ok=True)
     шлях_виходу.write_text(json.dumps(
         {"provenance": провенанс, "fields": шар},
