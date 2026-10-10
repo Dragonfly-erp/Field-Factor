@@ -72,6 +72,15 @@ from app.core.напрями import (БЕЗ_ВХОДУ, БЕЗ_МОДЕЛІ, К�
 # достатності ДАНИХ, а не агрономічний коефіцієнт, і воно оголошене.
 МІНІМУМ_ПРАКТИКИ = 3
 
+# Псевдоніми класів одиниці й дефіциту · той самий словник `наука.py`
+НЕ_РОЗІБРАНО_КЛАС = Н.НЕ_РОЗІБРАНО
+РОСЛИН_ГА_КЛАС = Н.РОСЛИН_ГА
+БЕЗ_ОДИНИЦІ_КЛАС = Н.БЕЗ_ОДИНИЦІ
+НЕВІДОМИЙ_ДЕФІЦИТ = Н.ДЕФІЦИТ_НЕВІДОМО
+ГЕНОТИП = Н.ГЕНОТИП
+ГУСТОТА = Н.ГУСТОТА
+СТОЯННЯ_ЗАМІСТЬ_НОРМИ = "RECORD_IS_AN_ESTABLISHED_STAND_NOT_A_SEEDING_RATE"
+
 # ── ПЕРЕТИНИ · той самий механізм не стає другою копією ефекту ───────────
 ПЕРЕТИНИ = (
     {"direction_key": "water",
@@ -251,6 +260,77 @@ def контекст_поля(ц, дані):
         "peer_records_same_crop": len(інші),
         "own_record": свої,
         "peers": інші,
+    }
+
+
+# ── ДОСТУПНІСТЬ СКЛАДОВОЇ · КОЖЕН ШАР ДАНИХ ПЕРЕВІРЯЄТЬСЯ ОКРЕМО ────────
+#
+# У кожного господарства й кожного поля свій набір наявних шарів: урожай,
+# журнал операцій, погода, ґрунт по полю, ґрунт по зонах — у будь-якому
+# поєднанні. Жодного «повного профілю поля» як воріт для ВСІХ розрахунків
+# не існує: складова перевіряє рівно СВОЇ входи, пробує свій локальний і
+# свій світовий запас, а те, чого немає, лишається відсутнім із точною
+# причиною. Напрям має право бути ЧАСТКОВИМ: порахована норма переживає
+# відсутній гібрид, і навпаки.
+НАЯВНО = "PRESENT"
+ВІДСУТНЬО = "ABSENT"
+НЕПРИДАТНО = "UNUSABLE"
+
+
+def доступність(підтип, контекст):
+    """Чи є в цієї складової її власний обовʼязковий вхід, і в якому стані."""
+    if підтип == ГЕНОТИП:
+        якщо = контекст.get("recorded_hybrid")
+        return {
+            "availability": НАЯВНО if якщо else ВІДСУТНЬО,
+            "required_input": "recorded hybrid or variety identity of this "
+                              "field-season",
+            "recorded_value_present": bool(якщо),
+            "why": None if якщо else ГІБРИД_НЕ_ЗАПИСАНИЙ,
+            "genotype_traits_or_vintage_present": bool(
+                контекст.get("genotype_release_year")),
+            "identity_was_not_inferred_from_yield": True,
+            "identity_was_not_inferred_from_the_crop_name": True,
+        }
+    розбір = контекст.get("seeding_rate_record") or {}
+    клас = розбір.get("unit_class")
+    if розбір.get("value") is None:
+        стан, чому = ВІДСУТНЬО, НОРМА_НЕ_ЗАПИСАНА
+    elif клас == НЕ_РОЗІБРАНО_КЛАС:
+        стан, чому = НЕПРИДАТНО, ОДИНИЦЯ_НЕ_РОЗІБРАНА
+    elif клас == РОСЛИН_ГА_КЛАС:
+        стан, чому = НЕПРИДАТНО, СТОЯННЯ_ЗАМІСТЬ_НОРМИ
+    else:
+        стан, чому = НАЯВНО, None
+    return {
+        "availability": стан,
+        "required_input": "recorded seeding rate of this field-season in a "
+                          "readable unit",
+        "recorded_value_present": розбір.get("value") is not None,
+        "recorded_unit_class": клас,
+        "unit_is_unqualified": клас == БЕЗ_ОДИНИЦІ_КЛАС,
+        "why": чому,
+        "established_plant_population_present": bool(
+            контекст.get("established_plant_population_per_ha")),
+        "rate_was_not_inferred_from_yield": True,
+        "emergence_fraction_assumed": False,
+    }
+
+
+def шари_даних(контекст):
+    """Які шари джерела реально є на цьому поле-сезоні. Без воріт повноти."""
+    розбір = контекст.get("seeding_rate_record") or {}
+    return {
+        "operations_journal": bool(контекст.get("recorded_hybrid")
+                                   or розбір.get("value") is not None),
+        "recorded_genotype": bool(контекст.get("recorded_hybrid")),
+        "recorded_seeding_rate": розбір.get("value") is not None,
+        "field_soil": bool(контекст.get("soil_texture_class")),
+        "season_water_state": контекст.get("critical_phase_water_deficit")
+        != НЕВІДОМИЙ_ДЕФІЦИТ,
+        "peer_records_of_this_crop": контекст.get("peer_records_same_crop"),
+        "no_mandatory_complete_field_profile": True,
+        "a_missing_layer_blocks_only_what_truly_needs_it": True,
     }
 
 
@@ -442,23 +522,59 @@ def світовий(підтип, контекст):
 # ── СКЛАДОВА НАПРЯМУ · локальне, потім світове ─────────────────────────
 
 def складова(підтип, локальне, світове, контекст):
-    """Одна складова D1 з усіма розглянутими опорами й вибором між ними."""
+    """Одна складова D1 · інваріант схеми, однаковий для G і для R.
+
+    Складова ЗАВЖДИ віддає один і той самий набір координат: чи є її
+    власний вхід, звідки він, чи він чинний у часі, яке локальне покриття
+    `n/N` на правильному зерні, які саме записи доказу підійшли, яка сила
+    доказу, чи вона застосовна — і або ЧИСЛО, або ТИПІЗОВАНУ причину його
+    відсутності разом із поясненням, який запас пробувався. Відсутній шар
+    даних блокує рівно те, що без нього справді не рахується.
+    """
     кандидати = [к for к in (локальне, світове)
                  if к and к.get("status") == ОЦІНЕНО_ЧИСЛОМ]
+    доступ = доступність(підтип, контекст)
     базовий = {
         "subtype": підтип,
-        "local_match": локальне,
+        # ── ІНВАРІАНТ СХЕМИ ADDENDUM ─────────────────────────────────
+        "availability": доступ["availability"],
+        "availability_detail": доступ,
+        "origin": (локальне.get("origin_type") if локальне else None)
+        or (світове.get("origin_type") if світове else None),
+        "temporal_validity": E.TemporalState.CURRENT_BY_RULE,
+        "local_coverage": _покриття_локальне(локальне, контекст),
+        "eligible_evidence_ids": sorted({
+            (з.get("provenance") or {}).get("evidence_id")
+            for з in (світове,) if з and з.get("provenance")} - {None}),
+        "context_evidence_ids": sorted({
+            з.get("evidence_id")
+            for з in ((світове or {}).get("context_records_matched") or ())
+            if з.get("evidence_id")}),
+        "evidence_strength": None,
+        "applicability": None,
+        "fallback_explanation": _пояснення_запасу(локальне, світове),
+        "numeric_value_or_typed_missing_reason": None,
+        "local_match": світове and локальне or локальне,
         "transfer_match": світове,
         "selected_by": None,
         "selection_is_not_the_largest_number": True,
+        "a_missing_layer_blocks_only_what_truly_needs_it": True,
     }
+    базовий["local_match"] = локальне
     if not кандидати:
         причини = [к.get("why") for к in (локальне, світове)
                    if к and к.get("why")]
+        причина = (доступ["why"] or (причини[0] if причини
+                                     else НАУКИ_НЕ_ВИЙШЛО))
         return dict(базовий, status=НЕ_ОЦІНЕНО_СКЛАДОВА,
                     ratio_alternative_over_recorded=None,
-                    reason=причини[0] if причини else НАУКИ_НЕ_ВИЙШЛО,
+                    reason=причина,
                     all_reasons=причини,
+                    numeric_value_or_typed_missing_reason=причина,
+                    evidence_strength=E.EvidenceStrength.UNASSESSED,
+                    applicability="NOT_APPLICABLE_WITHOUT_THIS_INPUT"
+                    if доступ["availability"] != НАЯВНО
+                    else "INPUT_PRESENT_BUT_NO_COMPARABLE_CONTRAST",
                     unknown_was_not_replaced_by_zero=True)
     обраний = min(кандидати, key=_ключ_вибору)
     r = обраний["ratio_alternative_over_recorded"]
@@ -469,8 +585,12 @@ def складова(підтип, локальне, світове, конте�
         базовий,
         status=стан,
         ratio_alternative_over_recorded=r,
+        numeric_value_or_typed_missing_reason=r,
         evidence_class=обраний.get("evidence_class"),
+        evidence_strength=обраний.get("strength"),
+        applicability="APPLICABLE_UNDER_A_COMPARABLE_ENVIRONMENT",
         strength=обраний.get("strength"),
+        origin=обраний.get("origin_type"),
         origin_type=обраний.get("origin_type"),
         selected_by="evidence class, then evidence strength, then support "
                     "size, then the declared subtype preference",
@@ -483,6 +603,38 @@ def складова(підтип, локальне, світове, конте�
                       for к in інші],
         conflict_with_the_other_support=_конфлікт(обраний, інші),
     )
+
+
+def _покриття_локальне(локальне, контекст):
+    """`n/N` на ПРАВИЛЬНОМУ зерні: поля того самого сезону тієї культури."""
+    локальне = локальне or {}
+    n = ((локальне.get("recorded_arm_fields") or 0)
+         + (локальне.get("alternative_arm_fields") or 0)
+         + (локальне.get("at_or_below_median_fields") or 0)
+         + (локальне.get("above_median_fields") or 0))
+    return {
+        "grain": "OTHER_FIELDS_OF_THE_SAME_CROP_IN_THE_SAME_SEASON",
+        "n_used_in_the_contrast": n,
+        "N_peer_records_of_this_crop": контекст.get("peer_records_same_crop"),
+        "target_field_excluded_from_its_own_arm": True,
+        "n_is_a_field_count_not_a_replication_count": True,
+    }
+
+
+def _пояснення_запасу(локальне, світове):
+    """Який саме запас пробувався і чим закінчився. Без тихих відмов."""
+    світове = світове or {}
+    return {
+        "order": "LOCAL_FIRST_THEN_VERIFIED_WORLD_EVIDENCE",
+        "local_attempted": bool(локальне),
+        "local_outcome": (локальне or {}).get("status"),
+        "local_why_not": (локальне or {}).get("why"),
+        "world_attempted": bool(світове),
+        "world_outcome": світове.get("status"),
+        "world_why_not": світове.get("why"),
+        "world_records_rejected": світове.get("records_rejected") or [],
+        "external_transfer_is_not_a_measured_local_result": True,
+    }
 
 
 def _ключ_вибору(к):
@@ -543,7 +695,7 @@ def вибрати_напрям(складові):
                     status=НЕ_ОЦІНЕНО_СКЛАДОВА)
     обраний = min(придатні, key=lambda с: _ключ_вибору({
         "evidence_class": с.get("evidence_class"),
-        "strength": с.get("strength"),
+        "strength": с.get("strength") or с.get("evidence_strength"),
         "subtype": с.get("subtype"),
     }))
     return dict(спільне, selected=обраний, status=обраний["status"],
@@ -779,6 +931,12 @@ def оцінити(ц, дані):
         "evidence_registry_schema": Н.реєстр().get("schema"),
         "calculation_scope": "FIELD_CROP_SEASON",
         "agronomic_context": _контекст_для_payload(контекст),
+        "source_layers_present": шари_даних(контекст),
+        "direction_is_partial": any(
+            с["status"] == НЕ_ОЦІНЕНО_СКЛАДОВА for с in (ген, норма)) and any(
+            с["status"] != НЕ_ОЦІНЕНО_СКЛАДОВА for с in (ген, норма)),
+        "a_computed_component_survives_a_missing_sibling": True,
+        "mandatory_complete_field_profile_required": False,
         "components": {"gene": ген, "rate": норма},
         "direction_level_selection": вибір,
         "historical_diagnostic": icт,
@@ -823,6 +981,20 @@ def специфікація():
         "target_seeding_rate_named": False,
         "named_hybrid_recommended": False,
         "minimum_local_practice_records": МІНІМУМ_ПРАКТИКИ,
+        # ── ADDENDUM · ЧАСТКОВІ ДАНІ ───────────────────────────────
+        "availability_states": [НАЯВНО, ВІДСУТНЬО, НЕПРИДАТНО],
+        "component_schema_invariant": [
+            "availability", "availability_detail", "origin",
+            "temporal_validity", "local_coverage", "eligible_evidence_ids",
+            "evidence_strength", "applicability", "fallback_explanation",
+            "numeric_value_or_typed_missing_reason"],
+        "mandatory_complete_field_profile_required": False,
+        "minimum_data_completeness_percentage_required": False,
+        "a_computed_component_survives_a_missing_sibling": True,
+        "direction_may_be_partial": True,
+        "genotype_identity_inferred_from_yield": False,
+        "seeding_rate_inferred_from_yield": False,
+        "external_transfer_is_reported_as_a_measured_local_result": False,
         "scenario_horizon": ГОРИЗОНТ,
         "overlap_markers": [п["direction_key"] for п in ПЕРЕТИНИ],
         "component_reasons": sorted({

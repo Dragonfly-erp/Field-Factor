@@ -473,6 +473,18 @@ def гібрид(ц, дані):
         # ── G · ГЕНОТИП ──────────────────────────────────────────────
         "gene": {
             "known_id": гібр,
+            "availability": ген.get("availability"),
+            "availability_detail": ген.get("availability_detail"),
+            "origin": ген.get("origin"),
+            "temporal_validity": ген.get("temporal_validity"),
+            "local_coverage": ген.get("local_coverage"),
+            "eligible_evidence_ids": ген.get("eligible_evidence_ids"),
+            "context_evidence_ids": ген.get("context_evidence_ids"),
+            "evidence_strength": ген.get("evidence_strength"),
+            "applicability": ген.get("applicability"),
+            "fallback_explanation": ген.get("fallback_explanation"),
+            "numeric_value_or_typed_missing_reason": ген.get(
+                "numeric_value_or_typed_missing_reason"),
             "status": ген.get("status"),
             "reason": ген.get("reason"),
             "evidence_class": ген.get("evidence_class"),
@@ -492,6 +504,18 @@ def гібрид(ц, дані):
                 "RECORDED" if d1["agronomic_context"][
                     "established_plant_population_per_ha"]
                 else D1.СТОЯННЯ_НЕ_ЗАПИСАНЕ),
+            "availability": норма_скл.get("availability"),
+            "availability_detail": норма_скл.get("availability_detail"),
+            "origin": норма_скл.get("origin"),
+            "temporal_validity": норма_скл.get("temporal_validity"),
+            "local_coverage": норма_скл.get("local_coverage"),
+            "eligible_evidence_ids": норма_скл.get("eligible_evidence_ids"),
+            "context_evidence_ids": норма_скл.get("context_evidence_ids"),
+            "evidence_strength": норма_скл.get("evidence_strength"),
+            "applicability": норма_скл.get("applicability"),
+            "fallback_explanation": норма_скл.get("fallback_explanation"),
+            "numeric_value_or_typed_missing_reason": норма_скл.get(
+                "numeric_value_or_typed_missing_reason"),
             "status": норма_скл.get("status"),
             "reason": норма_скл.get("reason"),
             "evidence_class": норма_скл.get("evidence_class"),
@@ -503,6 +527,10 @@ def гібрид(ц, дані):
             "seed_count_is_not_a_plant_stand": True,
             "emergence_fraction_assumed": False},
         "direction_level_selection": d1["direction_level_selection"],
+        "source_layers_present": d1["source_layers_present"],
+        "direction_is_partial": d1["direction_is_partial"],
+        "a_computed_component_survives_a_missing_sibling": True,
+        "mandatory_complete_field_profile_required": False,
         "components_were_summed": False,
         "seeding_rate_effect_owner": НАПРЯМ_ГІБРИД,
         "sowing_date_effect_owner": НАПРЯМ_СІВБА,
