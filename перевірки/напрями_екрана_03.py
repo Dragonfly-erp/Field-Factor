@@ -230,6 +230,30 @@ def рельєф(корінь, farm_id, заданий=None):
     return str(типовий) if типовий.exists() else None
 
 
+def _знімок_ухвалений_у_проєкті():
+    """The private carrier is a POINTER, never an authority of its own.
+
+    An arbitrary JSON declaring this run's own fingerprint must NOT turn
+    a provisional diagnostic into accepted Y4 monetary authority. The
+    owner-approved, versioned Y4 summary is the trust anchor. Updating
+    that anchor requires the separate owner-approved canonical Y4 path.
+    """
+    шлях = (КОРІНЬ_ПАКЕТА / "docs" / "validation" /
+            "yield-reference" / "y4" / "Y4_REFERENCE_SUMMARY.json")
+    try:
+        підсумок = json.loads(шлях.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return None
+    відпечаток = підсумок.get("data_snapshot_id")
+    авторитети = підсумок.get("authority") or ()
+    if not isinstance(відпечаток, str) or not відпечаток.startswith("еталон-"):
+        return None
+    if not isinstance(авторитети, list) or not all(
+            ід in авторитети for ід in ("DEC-030", "DEC-031", "DEC-032")):
+        return None
+    return відпечаток
+
+
 def прийнятий_знімок_із_картотеки(корінь):
     """Відпечаток ПРИЙНЯТОГО знімка еталона — з приватного носія.
 
@@ -267,18 +291,27 @@ def прийнятий_знімок_із_картотеки(корінь):
             "why_absent": "the accepted-reference carrier exists but cannot "
                           "be read as JSON: %s" % type(помилка).__name__,
             "canonical_money_stays_shut": True}
-    відпечаток = запис.get("accepted_snapshot_id") or None
-    return відпечаток, {
+    оголошений = запис.get("accepted_snapshot_id") or None
+    ухвалений = _знімок_ухвалений_у_проєкті()
+    # The carrier can be created or edited in a private work folder.
+    # Its claim cannot promote its own arbitrary snapshot. Fail CLOSED
+    # unless it agrees with the versioned Owner-approved Y4 summary.
+    підтверджено = bool(ухвалений and оголошений == ухвалений)
+    return (оголошений if підтверджено else None), {
         "accepted_snapshot_carrier": str(шлях.name),
         "carrier_present": True,
         "carrier_readable": True,
-        "accepted_snapshot_id": відпечаток,
+        "accepted_snapshot_id": оголошений,
+        "approved_summary_snapshot_id": ухвалений,
         "accepted_at": запис.get("accepted_at"),
         "accepted_decision": запис.get("accepted_decision"),
         "declared_source_state_sha256": запис.get("source_state_sha256"),
-        "why_absent": (None if відпечаток else
-                       "the carrier declares no accepted_snapshot_id"),
-        "canonical_money_stays_shut": відпечаток is None}
+        "approved_summary_match": підтверджено,
+        "why_absent": (None if підтверджено else
+                       "the private carrier does not match the versioned "
+                       "Owner-approved Y4_REFERENCE_SUMMARY.json identity, "
+                       "or the approved summary cannot be verified"),
+        "canonical_money_stays_shut": not підтверджено}
 
 
 def зібрати(корінь, farm_id, terrain=None, артефакт_шлях=None,
