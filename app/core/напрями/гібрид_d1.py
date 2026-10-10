@@ -418,7 +418,14 @@ def локальний_генотип(ц, контекст):
                                         "different hybrid, same crop, same "
                                         "season"}
     текстури = {р["texture"] for р in того_сезону if р["texture"]}
-    співставна = bool(текстура) and текстури == {текстура}
+    # A shared CALENDAR year and texture alone cannot make a seasonal
+    # contrast comparable in weather. Without a documented matching
+    # weather point, keep the comparison explicitly observational/LOW.
+    погодна_опора = bool(контекст.get("weather_point_id")) and all(
+        р.get("weather_point_id") == контекст["weather_point_id"]
+        for р in того_сезону)
+    співставна = (bool(текстура) and текстури == {текстура}
+                 and погодна_опора)
     своя_сер = st.mean([р["yield_c_ha"] for р in своє])
     чужа_сер = st.mean([р["yield_c_ha"] for р in чуже])
     r = (чужа_сер / своя_сер) if своя_сер else None
@@ -444,7 +451,8 @@ def локальний_генотип(ц, контекст):
             if p.get("weather_point_id")}),
         "weather_point_match_is_not_a_full_phase_weather_control": True,
         "leave_target_field_out": True,
-        "soil_texture_comparable": співставна,
+        "soil_texture_comparable": bool(текстура) and текстури == {текстура},
+        "weather_point_comparable": погодна_опора,
         "soil_texture_classes_in_the_contrast": sorted(текстури),
         "is_causal_identification": False,
         "high_strength_requires": "replication and randomised assignment of "
