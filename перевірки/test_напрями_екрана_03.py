@@ -1600,6 +1600,48 @@ class ПрогінБезТихогоЗниження(unittest.TestCase):
         spec.loader.exec_module(м)
         return м
 
+    def test_y4_carrier_must_match_both_snapshot_and_farm(self):
+        """Presence on disk is not proof of the Y4 carrier's origin."""
+        м = self.прогін()
+        добрий = {"data_snapshot_id": "snapshot-A", "farm_id": "FARM-A",
+                  "поля": {"TEST_F": {"seasons": []}}}
+        результат = м.сумісність_носія_еталона(добрий, "snapshot-A", "FARM-A")
+        self.assertTrue(результат["compatible"])
+        self.assertTrue(результат["snapshot_matches"])
+        self.assertTrue(результат["farm_matches"])
+        # Compatible source is still NOT independently accepted Y4.
+        self.assertNotIn("ACCEPTED_Y4_SNAPSHOT", str(результат))
+        інший_знімок = м.сумісність_носія_еталона(
+            добрий, "snapshot-B", "FARM-A")
+        self.assertFalse(інший_знімок["compatible"])
+        self.assertFalse(інший_знімок["snapshot_matches"])
+        інше_господарство = м.сумісність_носія_еталона(
+            добрий, "snapshot-A", "FARM-B")
+        self.assertFalse(інше_господарство["compatible"])
+        self.assertFalse(інше_господарство["farm_matches"])
+
+    def test_y4_missing_or_malformed_provenance_never_fills_gap(self):
+        м = self.прогін()
+        for дані_носія in ({}, {"data_snapshot_id": "SNAP"},
+                            {"farm_id": "FARM"}, None,
+                            {"data_snapshot_id": None, "farm_id": "FARM"}):
+            with self.subTest(носій=str(дані_носія)):
+                стан = м.сумісність_носія_еталона(
+                    дані_носія, "SNAP", "FARM")
+                self.assertFalse(стан["compatible"])
+                self.assertEqual(стан["state"],
+                                 "REFERENCE_ARTIFACT_INCOMPATIBLE_WITH_RUN")
+                self.assertTrue(стан["absence_is_not_zero_yield_or_gap"])
+
+    def test_runner_names_incompatible_y4_as_degradation_not_field_exclusion(self):
+        м = self.прогін()
+        джерело = inspect.getsource(м.зібрати)
+        self.assertIn("incompatible_carriers", джерело)
+        self.assertIn("сумісність_носія_еталона", джерело)
+        self.assertIn("артефакт, еталон_рядки, конверти = None, {}, {}",
+                      джерело)
+        self.assertIn("P2_strict_attribution", джерело)
+
     def test_неіснуючий_рельєф_валить_а_не_зникає(self):
         м = self.прогін()
         with self.assertRaises(FileNotFoundError) as з:

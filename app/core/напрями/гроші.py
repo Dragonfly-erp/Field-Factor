@@ -577,7 +577,7 @@ def оцінити_недобір(знак, ворота, атрибуція=Non
 
     ціна = decimal.Decimal(ворота["price_uah_t"])
     т = decimal.Decimal(str(недобір))
-    валова = (т * ціна).quantize(decimal.Decimal("0.01"))
+    валова = (т * ціна).quantize(decimal.Decimal("0.01"), rounding=decimal.ROUND_HALF_UP)
     вихід["state"] = ОЦІНЕНО
     вихід["gross_shortfall_value_uah_per_ha"] = str(валова)
     вихід["price_uah_t"] = str(ціна)
@@ -688,7 +688,7 @@ def оцінити_діагностичний_внесок(внесок, вор�
         return вихід
     ціна = decimal.Decimal(ворота["price_uah_t"])
     валова = (decimal.Decimal(str(дельта)) * ціна).quantize(
-        decimal.Decimal("0.01"))
+        decimal.Decimal("0.01"), rounding=decimal.ROUND_HALF_UP)
     вихід["valuation_state"] = ОЦІНЕНО
     вихід["orientative_diagnostic_uah_per_ha"] = str(валова)
     вихід["price_uah_t"] = str(ціна)
@@ -760,7 +760,7 @@ def оцінити_орієнтовний_масштаб(знак, ворота,
         return вихід
     ціна = decimal.Decimal(ворота["price_uah_t"])
     валова = (decimal.Decimal(str(недобір)) * ціна).quantize(
-        decimal.Decimal("0.01"))
+        decimal.Decimal("0.01"), rounding=decimal.ROUND_HALF_UP)
     вихід["valuation_state"] = ОЦІНЕНО
     вихід["indicative_gap_uah_per_ha"] = str(валова)
     вихід["price_uah_t"] = str(ціна)
@@ -813,7 +813,7 @@ def оцінити_сценарій(сцен, ворота):
         return вихід
     ціна = decimal.Decimal(ворота["price_uah_t"])
     валова = (decimal.Decimal(str(дельта)) * ціна).quantize(
-        decimal.Decimal("0.01"))
+        decimal.Decimal("0.01"), rounding=decimal.ROUND_HALF_UP)
     вихід["preplanning_state"] = ОЦІНЕНО
     вихід["preplanning_gross_uah_per_ha"] = str(валова)
     вихід["preplanning_price_uah_t"] = str(ціна)
