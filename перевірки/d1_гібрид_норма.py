@@ -308,7 +308,10 @@ class РеєстрДоказів(unittest.TestCase):
                 continue
             ефект = з["effect"]
             if ефект["kind"] == Н.ТАБЛИЦЯ_ПЛЕЧЕЙ:
-                поверхні = ефект["arms_by_row_spacing_cm"]
+                # Поверхня читається так само, як її читає валідатор:
+                # міжряддя — фактор одного досліду, а не вимога контракту.
+                поверхні = (ефект.get("arms_by_row_spacing_cm")
+                            or ефект.get("arms"))
                 self.assertTrue(поверхні)
                 self.assertTrue(ефект["tested_support"])
                 self.assertTrue(ефект["source_unit_of_the_rate"])

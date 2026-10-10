@@ -250,7 +250,9 @@ class BidirectionalRateResponse(unittest.TestCase):
                 continue
             self.assertIn(запис["effect"]["kind"], SCI.ВИДИ_З_ЧИСЛОМ)
             if запис["effect"]["kind"] == SCI.ТАБЛИЦЯ_ПЛЕЧЕЙ:
-                self.assertTrue(запис["effect"]["arms_by_row_spacing_cm"])
+                self.assertTrue(
+                    запис["effect"].get("arms_by_row_spacing_cm")
+                    or запис["effect"].get("arms"))
                 self.assertTrue(запис["effect"]["tested_support"])
         self.assertGreaterEqual(len(db["records"]), 9)
         self.assertEqual(SCI.перевірити(), [])
