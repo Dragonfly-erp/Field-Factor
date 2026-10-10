@@ -1,0 +1,40 @@
+name: FieldFactor D1 scientific acceptance
+
+on:
+  pull_request:
+    paths:
+      - "app/core/напрями/**"
+      - "перевірки/d1_*.py"
+      - "tests/check_screen03_d1_two_numbers.js"
+      - ".github/workflows/fieldfactor-d1-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  d1:
+    name: D1 bidirectional rate and Y4-P2 guards
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Compile bounded modules and test sources
+        run: |
+          python -m py_compile "app/core/напрями/гібрид_d1.py" "app/core/напрями/наука.py" "перевірки/d1_контекст_норми.py" "перевірки/d1_гібрид_норма.py"
+      - name: Test density response in both directions and environment matching
+        run: python -X utf8 "перевірки/d1_контекст_норми.py"
+      - name: Existing D1 contract and partial-data matrix
+        run: python -X utf8 "перевірки/d1_гібрид_норма.py"
+      - name: Screen 03 behavioral money presentation
+        run: node "tests/check_screen03_d1_two_numbers.js"
+      - name: Preserve numeric and P2 regression
+        run: |
+          python -X utf8 "перевірки/test_кількісно_екран_03.py"
+          python -X utf8 "перевірки/test_атрибуція_p2.py"
