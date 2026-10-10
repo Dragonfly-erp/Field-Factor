@@ -139,7 +139,8 @@ class Контекст:
 
 def згорток(опис, *, ціна=True, еталон=True, норма_як=None,
             один_гібрид=False, стояння=None, журнал_є=True, ґрунт=True,
-            зони=False, урожай=True, без_гібрида=False, лише_поля=None):
+            зони=False, урожай=True, без_гібрида=False, лише_поля=None,
+            p2=False):
     """`Дані` синтетичного господарства тим самим класом, що в проді.
 
     Кожен шар джерела знімається ОКРЕМО й незалежно від решти: журнал,
@@ -211,8 +212,29 @@ def згорток(опис, *, ціна=True, еталон=True, норма_я�
                          "K": 140.0, "Mg": 110.0, "S": 9.0,
                          "H_percent": 4.0} for і in range(3)]
                     for п in поля}
+    # СПРАВЖНІЙ РОЗКЛАД P2 · щоб перевірити, що зміна ґрунтових шарів
+    # його не рухає. Числа тут вигадані, але тожсамість розкладу — та сама.
+    розклади = {}
+    if p2 and еталон:
+        for п, (_, _, _, факт, реф) in поля.items():
+            недобір = round(max(реф - факт, 0.0), 6)
+            суворо = round(недобір * 0.25, 6)
+            розклади[(п, культура, сезон)] = {
+                "canonical_field_id": п, "crop": культура, "season": сезон,
+                "physical_shortfall_t_ha": недобір,
+                "attributed_total_t_ha": суворо,
+                "unattributed_t_ha": round(недобір - суворо, 6),
+                "identity_check": {"holds": True},
+                "attribution_method_version": "synthetic-p2/1.0.0",
+                "attributions": [{
+                    "cause_id": "cause.water_stress", "legacy_code": "П3",
+                    "raw_modelled_water_pressure_t_ha": round(недобір, 6),
+                    "diagnostic_contribution_to_yield_gap_t_ha": недобір,
+                    "booked_physical_loss_t_ha": суворо,
+                    "effect_claim_id": "SYN::water",
+                    "provenance": {}, "peer_comparator": {}}]}
     return НД.Дані(
-        контекст=контекст, еталон_рядки=рядки_еталона, p1={}, p2={},
+        контекст=контекст, еталон_рядки=рядки_еталона, p1={}, p2=розклади,
         журнал=журнал, зони_полів=зональні,
         журнал_колонки=("field_id", "рік", "гібрид", "норма_висіву_текстом"),
         реєстр={п: {"field_id": п, "площа_га": 50.0,
@@ -1295,6 +1317,145 @@ class МатрицяПрогалин(unittest.TestCase):
                 self.assertEqual(r["agronomic_context"]["recorded_hybrid"],
                                  "HX-200")
 
+    def test_15_наявність_ґрунту_не_рухає_розкладу_p2(self):
+        """Той самий P2 до копійки, як би не мінялись ґрунтові шари.
+
+        Прапорця «я не бронь» недостатньо: addendum вимагає, щоб сам
+        РОЗКЛАД P2 лишався незмінним. Тому тут стоїть справжня атрибуція,
+        і порівнюються її числа, тожсамість і грошовий леджер.
+        """
+        знімки = {}
+        for імʼя, кв in (("повні", dict(p2=True)),
+                         ("без ґрунту", dict(p2=True, ґрунт=False)),
+                         ("із зонами", dict(p2=True, зони=True)),
+                         ("без ґрунту + зони", dict(p2=True, ґрунт=False,
+                                                    зони=True))):
+            д = згорток(ПОЛІССЯ, **кв)
+            с = Е3.сезон_поля(ціль(ПОЛІССЯ, "PL-01"), д)
+            знімки[імʼя] = (с["historical_attribution"],
+                            с["historical_valuation"])
+        еталонна, еталонні_гроші = знімки["повні"]
+        self.assertEqual(еталонна["state"], "AVAILABLE")
+        for імʼя, (атриб, гроші) in знімки.items():
+            with self.subTest(варіант=імʼя):
+                self.assertEqual(атриб, еталонна,
+                                 "розклад P2 змінився від наявності ґрунту")
+                self.assertEqual(гроші["gross_shortfall_value_uah_per_ha"],
+                                 еталонні_гроші[
+                                     "gross_shortfall_value_uah_per_ha"])
+                self.assertEqual(гроші["strict_attributed_value_uah_per_ha"],
+                                 еталонні_гроші[
+                                     "strict_attributed_value_uah_per_ha"])
+                self.assertEqual(гроші["unattributed_value_uah_per_ha"],
+                                 еталонні_гроші[
+                                     "unattributed_value_uah_per_ha"])
+                self.assertTrue(гроші["ledger_identity_holds"])
+                self.assertTrue(атриб[
+                    "strict_plus_unattributed_equals_shortfall"])
+
+    def test_15_діагноз_d1_не_зʼїдає_нічиї_p2(self):
+        """Орієнтовний внесок D1 стоїть ПОРУЧ із P2, а не замість нього."""
+        д = згорток(ПОЛІССЯ, p2=True)
+        с = Е3.сезон_поля(ціль(ПОЛІССЯ, "PL-01"), д)
+        атриб, гроші = с["historical_attribution"], с["historical_valuation"]
+        напрям = наш_напрям(с, "hybrid")
+        ефект = next(е for е in напрям["effect_estimates"]
+                     if е.get("effect_claim_id")
+                     == "effect.d1.hybrid_and_seeding_rate")
+        # D1 має своє число, і воно БІЛЬШЕ за суворо атрибутовану частину —
+        # і все одно нічиєї не зменшує й до валової не додається.
+        self.assertIsNotNone(ефект["diagnostic_contribution_to_yield_gap_t_ha"])
+        self.assertGreater(ефект["diagnostic_contribution_to_yield_gap_t_ha"],
+                           атриб["strict_attributed_t_ha"])
+        self.assertFalse(ефект["reduces_p2_unattributed"])
+        self.assertFalse(ефект["is_a_p2_booking"])
+        self.assertFalse(ефект["is_money_eligible"])
+        self.assertEqual(напрям["strict_historical_attributions"], [])
+        # Леджер зійшовся без жодного внеску D1.
+        self.assertTrue(гроші["ledger_identity_holds"])
+        self.assertAlmostEqual(
+            атриб["strict_attributed_t_ha"] + атриб["strict_unattributed_t_ha"],
+            атриб["physical_shortfall_t_ha"], 6)
+
+    def test_усі_поле_сезони_лишаються_навігабельними(self):
+        """Воріт повноти даних немає: поле не зникає з екрана.
+
+        addendum: «All 133 remain navigable even if not all are numerically
+        evaluable». Тому payload мусить і далі нести КОЖЕН поле-сезон і всі
+        девʼять напрямів, навіть коли журналу, ґрунту чи ціни немає.
+        """
+        for імʼя, кв in ВИПАДКИ.items():
+            д = згорток(ПОЛІССЯ, **кв)
+            очікувані = (sorted(кв["лише_поля"]) if кв.get("лише_поля")
+                         else sorted(ПОЛІССЯ["fields"]))
+            for поле in sorted(ПОЛІССЯ["fields"]):
+                payload = Е3.поле(поле, д)
+                with self.subTest(випадок=імʼя, поле=поле):
+                    self.assertEqual(payload["canonical_field_id"], поле)
+                    сезони = payload["seasons"]
+                    if кв.get("урожай", True):
+                        self.assertTrue(сезони,
+                                        "поле зникло з payload через "
+                                        "відсутній шар даних")
+                    for с in сезони:
+                        self.assertEqual(len(с["directions"]), len(КЛЮЧІ))
+                        self.assertEqual(
+                            [н["direction_key"] for н in с["directions"]],
+                            list(КЛЮЧІ), "порядок напрямів змінився")
+            self.assertTrue(очікувані)
+
+    def test_ґрунт_лише_по_полю_не_виготовляє_зон(self):
+        """Цілопольний ґрунт — це контекст поля, а не вигадані зони."""
+        д = згорток(ПОЛІССЯ, ґрунт=True, зони=False)
+        self.assertEqual(д.зони("PL-01"), [])
+        self.assertEqual(д.унікальні_зони("PL-01"), [])
+        r = d1(ПОЛІССЯ, "PL-01", ґрунт=True, зони=False)
+        текст = json.dumps(r, ensure_ascii=False, default=str)
+        for вигадане in ("zone_id", "zonal", "soil_zones"):
+            self.assertNotIn(вигадане, текст,
+                             "D1 заговорив про зони, яких у джерелі немає")
+
+    def test_погода_без_ґрунту_не_вигадує_поживності(self):
+        """Ні текстури, ні елементів живлення, ні зон із погоди не виводиться."""
+        r = d1(ПОЛІССЯ, "PL-01", ґрунт=False, зони=False)
+        контекст = r["agronomic_context"]
+        self.assertIsNone(контекст["soil_texture_class"])
+        текст = json.dumps(r, ensure_ascii=False, default=str)
+        for вигадане in ("P_Bray", "pH_KCl", "zone_id", "ЄКО"):
+            self.assertNotIn(вигадане, текст,
+                             "D1 назвав ґрунтову ознаку, якої в джерелі "
+                             "немає")
+
+    def test_сценарій_без_бази_називає_БРАК_БАЗИ_а_не_брак_науки(self):
+        """Контраст підібрався, врожаю немає → причина мусить бути чесною."""
+        # Ровесники з урожаєм є — контраст складається. А Y4 цього поля
+        # немає, отже базової лінії немає: сценарій мусить назвати саме це.
+        r = d1(ПОЛІССЯ, "PL-01", еталон=False)
+        сцен = r["future_opportunity"]
+        self.assertIsNotNone(r["components"]["rate"][
+            "ratio_alternative_over_recorded"],
+            "контраст мусить скластися, інакше тест перевіряє не те")
+        self.assertIsNone(сцен["conditional_delta_y"])
+        self.assertFalse(сцен["baseline_yield_available"])
+        self.assertFalse(сцен["fabricated_yield_baseline_used"])
+        self.assertEqual(сцен["blocked_reason"], D1.БЕЗ_БАЗИ_СЦЕНАРІЮ)
+        self.assertNotEqual(сцен["blocked_reason"], D1.НАУКИ_НЕ_ВИЙШЛО)
+        # І історичного числа на вигаданому врожаї теж не зʼявилось.
+        self.assertIsNone(r["historical_diagnostic"]["effect_t_ha"])
+        self.assertEqual(r["historical_diagnostic"]["reason"],
+                         "NO_VALID_ATTAINABLE_REFERENCE")
+
+    def test_сценарій_без_жодного_контрасту_теж_несе_інваріант(self):
+        """Навіть коли вибирати нема з чого, координати сценарію на місці."""
+        сцен = d1(ПОЛІССЯ, "PL-01", урожай=False,
+                  еталон=False)["future_opportunity"]
+        for ключ in ("baseline_yield_available",
+                     "fabricated_yield_baseline_used", "blocked_reason",
+                     "is_d1_scenario", "horizon"):
+            self.assertIn(ключ, сцен)
+        self.assertFalse(сцен["baseline_yield_available"])
+        self.assertFalse(сцен["fabricated_yield_baseline_used"])
+
     def test_жоден_випадок_не_падає_винятком(self):
         for імʼя, кв in ВИПАДКИ.items():
             for поле in ПОЛІССЯ["fields"]:
@@ -1310,6 +1471,52 @@ def наш_напрям(сезон, ключ):
     return next(н for н in сезон["directions"] if н["direction_key"] == ключ)
 
 
+def покриття_матриці():
+    """ФАКТИЧНЕ покриття по кожному з випадків неповних наборів даних.
+
+    Для кожного випадку addendum: скільки складових отримали число,
+    скільки входів наявні / відсутні / непридатні, скільки напрямів
+    часткові — і точний розподіл причин, чому числа немає. Константи тут
+    не буває: усе рахується прогоном.
+    """
+    рядки = []
+    for імʼя, кв in sorted(ВИПАДКИ.items()):
+        поля = (кв["лише_поля"] if кв.get("лише_поля")
+                else sorted(ПОЛІССЯ["fields"]))
+        рядок = {"case": імʼя, "fields": len(sorted(ПОЛІССЯ["fields"])),
+                 "G_number": 0, "R_number": 0, "A_number": 0, "B_number": 0,
+                 "availability": {}, "partial": 0, "reasons": {}}
+        for поле in sorted(ПОЛІССЯ["fields"]):
+            r = d1(ПОЛІССЯ, поле, **кв)
+            if r.get("direction_is_partial"):
+                рядок["partial"] += 1
+            if (r["historical_diagnostic"].get("effect_t_ha") or 0) > 0:
+                рядок["A_number"] += 1
+            if (r["future_opportunity"].get("conditional_delta_y") or 0) > 0:
+                рядок["B_number"] += 1
+            for імʼя_скл, ключ in (("gene", "G_number"), ("rate", "R_number")):
+                складова = r["components"][імʼя_скл]
+                клас = "%s:%s" % (імʼя_скл[0].upper(),
+                                  складова.get("availability"))
+                рядок["availability"][клас] = рядок["availability"].get(
+                    клас, 0) + 1
+                if складова.get("ratio_alternative_over_recorded") is not None:
+                    рядок[ключ] += 1
+                else:
+                    причина = складова.get(
+                        "numeric_value_or_typed_missing_reason") or "UNNAMED"
+                    рядок["reasons"][причина] = рядок["reasons"].get(
+                        причина, 0) + 1
+            сцен = r["future_opportunity"]
+            if сцен.get("conditional_delta_y") is None and сцен.get(
+                    "blocked_reason"):
+                ключ = "scenario:" + сцен["blocked_reason"]
+                рядок["reasons"][ключ] = рядок["reasons"].get(ключ, 0) + 1
+        рядок["peer_fields_with_a_journal"] = len(поля)
+        рядки.append(рядок)
+    return рядки
+
+
 def звіт():
     """Агрегати для receipt. Жодної приватної тожсамості."""
     return {
@@ -1317,6 +1524,7 @@ def звіт():
         "evidence": Н.специфікація(),
         "d1_spec": D1.специфікація(),
         "coverage": [покриття(о) for о in (ПОЛІССЯ, ПОЛИВНЕ, СТЕП)],
+        "partial_data_matrix": покриття_матриці(),
     }
 
 
@@ -1342,6 +1550,18 @@ def main():
               "· часткових напрямів:", п["partial_directions"])
         if п["reasons"]:
             print("        причини непокриття:", п["reasons"])
+    print("=== D1 · ФАКТИЧНЕ покриття по випадках неповних наборів даних")
+    print("    %-34s %3s %3s %3s %3s %4s  %s"
+          % ("випадок", "G", "R", "A", "B", "част", "доступність"))
+    for р in покриття_матриці():
+        print("    %-34s %3d %3d %3d %3d %4d  %s"
+              % (р["case"], р["G_number"], р["R_number"], р["A_number"],
+                 р["B_number"], р["partial"],
+                 " ".join("%s=%d" % (к, в)
+                          for к, в in sorted(р["availability"].items()))))
+        if р["reasons"]:
+            for причина, скільки in sorted(р["reasons"].items()):
+                print("        %-58s × %d" % (причина, скільки))
     print("=== D1 · матриця приймання")
     прогін = unittest.TextTestRunner(verbosity=1).run(
         unittest.defaultTestLoader.loadTestsFromModule(
