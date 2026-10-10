@@ -267,6 +267,62 @@ def місцева_практика(ціль_норма, інші, сезон):
                     "rest on too little" % МІНІМУМ_ПРАКТИКИ)
 
 
+def _зовнішній_ґрунт_для_d1(шар):
+    """Transfer *evidence*, not pseudo-measured soil or crop response.
+
+    The offline SoilGrids layer is ONE public 250-m, 0–5 cm pixel at a
+    field/weak farmland coordinate. It is not a sampled laboratory
+    profile, a field-area estimate, an agronomic optimum, or a source of
+    genotype/rate yield coefficients. Provenance here is WHITELISTED:
+    the global private raster metadata includes real field identities
+    under centroid_provenance_per_field and must NEVER be copied into a
+    tracked masked Screen03 example through a D1 signal.
+    """
+    шар = шар if isinstance(шар, dict) else {}
+    джерело = шар.get("_provenance") or {}
+    продукт = джерело.get("source_product")
+    глибина = джерело.get("depth_interval")
+    опора = джерело.get("spatial_support")
+    властивості = {}
+    for ключ in ("phh2o", "sand", "clay"):
+        запис = шар.get(ключ) or {}
+        if not isinstance(запис, dict):
+            continue
+        число = _число(запис.get("value"))
+        if число is not None and число == число:
+            властивості[ключ] = {
+                "value": число,
+                "unit": запис.get("unit"),
+                "producer_uncertainty_ratio": _число(
+                    запис.get("producer_uncertainty_ratio")),
+                "uncertainty_is_not_an_error_bar": True}
+    придатний_контекст = bool(продукт and глибина and опора
+                              and властивості)
+    return {
+        "evidence_class": ("MODELLED_OR_TRANSFERRED"
+                           if придатний_контекст else "NOT_ESTABLISHED"),
+        "source_product": продукт if придатний_контекст else None,
+        "sampling_depth": глибина if придатний_контекст else None,
+        "spatial_support": опора if придатний_контекст else None,
+        "spatial_resolution_m": джерело.get("spatial_resolution_m")
+        if придатний_контекст else None,
+        "properties": властивості if придатний_контекст else {},
+        "confidence": "LOW_CONTEXT_ONLY" if придатний_контекст
+        else "UNKNOWN",
+        "source_url": джерело.get("units_documentation")
+        if придатний_контекст else None,
+        "is_a_measured_field_soil_profile": False,
+        "is_a_field_area_average": False,
+        "soil_lab_depth_comparable": False,
+        "is_fitted_for_field_agronomic_decisions": False,
+        "can_create_a_numeric_genotype_or_seeding_response": False,
+        "can_upgrade_y4_p2_money_or_causal_evidence": False,
+        "source_includes_private_centroids_or_field_ids": False,
+        "missing_reason": None if придатний_контекст
+        else "NO_VALID_SOURCE_AND_UNITED_MODELLED_SOIL_VALUES",
+    }
+
+
 def контекст_поля(ц, дані):
     """Усе, за чим світова бібліотека вирішує придатність. Без країни."""
     журнал = дані.операція(ц["field"], ц["season"]) or {}
@@ -306,6 +362,12 @@ def контекст_поля(ц, дані):
         "critical_phase_water_deficit": дефіцит_критичної_фази(
             дані.оцінки_p1(ц)),
         "soil_texture_class": ознаки.get("USDA_texture"),
+        # The accepted measured field features remain the ONLY source
+        # for the local numeric comparator. External soil is an explicit
+        # separate low-confidence contextual layer for hypothesis search.
+        "external_modelled_soil": _зовнішній_ґрунт_для_d1(
+            (getattr(дані, "ґрунт_модельований", {}) or {}).get(
+                ц["field"])),
         "nitrogen_kg_ha": _число(журнал.get("N_кг_га")),
         "recorded_sowing_date": журнал.get("дата_посіву"),
         "soil_context": {
