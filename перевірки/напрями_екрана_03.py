@@ -254,6 +254,28 @@ def _знімок_ухвалений_у_проєкті():
     return відпечаток
 
 
+def перевірити_явний_знімок(оголошений):
+    """CLI cannot grant itself accepted Y4 by declaring its own replay ID.
+
+    The caller may request comparison to any snapshot, but only an ID
+    EXACTLY MATCHING the versioned Owner-approved Y4 summary is allowed
+    through to the money-authority seam. This is independent of the
+    current source-fingerprint check performed later by клас_еталона.
+    """
+    ухвалений = _знімок_ухвалений_у_проєкті()
+    збіг = bool(ухвалений and оголошений == ухвалений)
+    return (оголошений if збіг else None), {
+        "source": "CLI_EXPLICIT_ACCEPTED_SNAPSHOT_ARGUMENT",
+        "accepted_snapshot_id": оголошений,
+        "approved_summary_snapshot_id": ухвалений,
+        "approved_summary_match": збіг,
+        "canonical_money_stays_shut": not збіг,
+        "why_absent": (None if збіг else
+                       "the explicit snapshot ID does not match the "
+                       "versioned Owner-approved Y4 summary"),
+    }
+
+
 def прийнятий_знімок_із_картотеки(корінь):
     """Відпечаток ПРИЙНЯТОГО знімка еталона — з приватного носія.
 
@@ -325,7 +347,12 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
     # виглядати прийнятою. Тепер, коли аргумент не названий, прогін сам
     # читає приватний носій приймання: немає носія — немає авторитету.
     носій_приймання = None
-    if not прийнятий_знімок:
+    if прийнятий_знімок:
+        # Explicit --accepted-snapshot is NOT a bypass around the
+        # Owner-approved summary: the exact same authority check applies.
+        прийнятий_знімок, носій_приймання = перевірити_явний_знімок(
+            прийнятий_знімок)
+    else:
         прийнятий_знімок, носій_приймання = прийнятий_знімок_із_картотеки(
             корінь)
     terrain = рельєф(корінь, farm_id, terrain)
