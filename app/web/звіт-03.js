@@ -1026,6 +1026,17 @@ window.Фактор03 = (() => {
     NO_PRICE_RECORD_FOR_THIS_CROP:'Ціни цієї культури в таблиці господарства немає.',
     PRICE_PROVENANCE_INCOMPLETE:'Ціна є, але її походження неповне: множити таке число не можна.',
     NO_DIAGNOSTIC_PHYSICAL_ESTIMATE:'Фізичної оцінки немає, тому гривні теж немає.',
+    PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED:'Ціна цієї культури лежить у спільній базі й не оголошує, якому господарству належить, тому множити на неї не можна. Виправляється в кабінеті цін.',
+    PRICE_VALUE_INVALID:'Запис ціни непридатний: потрібна додатна ціна з датою у звичайному форматі та названим класом.',
+    NO_ELIGIBLE_PHYSICAL_SHORTFALL:'Придатного фізичного недобору для оцінювання немає.',
+    OUTPERFORMANCE_IS_NOT_VALUED_AS_LOSS:'Поле перевищило досяжний рівень; перевищення не оцінюється як втрата.',
+    MISSING_SCENARIO_HORIZON:'Сценарій не називає періоду, а валова вартість без періоду не має змісту.',
+    SCENARIO_NOT_VALUATION_ELIGIBLE:'Сценарій позначений як гіпотеза, тому в гривні не оцінюється.',
+    NO_CONDITIONAL_DELTA_Y:'Умовного приросту не пораховано, тому й гривні немає.',
+    EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN:'Метод лабораторної витяжки не зведений із калібруванням відгуку, тому відгук лишається позначеною гіпотезою.',
+    NO_INDEPENDENTLY_JUSTIFIED_YIELD_BASELINE_FOR_THE_SCENARIO:'Немає обґрунтованої базової лінії врожаю, від якої рахувати сценарій; вигаданого врожаю тут не показуємо.',
+    RATE_RESPONSE_INSUFFICIENT_MATCHED_PEER_ARMS:'Порівнянних полів тієї самої культури й сезону замало, щоб назвати вплив норми висіву числом.',
+    VALUED:'',
     REFERENCE_NOT_MONEY_ELIGIBLE:'Еталон цього сезону не має достатньої доказової опори для історичної гривневої оцінки. Фізичну діагностику збережено.',
   };
   const d1Classes={
@@ -1102,7 +1113,25 @@ window.Фактор03 = (() => {
     const gainTonnes=d1Tonnes(scenario?.conditional_delta_y);
     const gainReason=d1Reason(scenario?.preplanning_state)||d1Reason(scenario?.blocked_reason)||'';
     const basis=d1Classes[String((effect&&effect.evidence_class)||(scenario&&scenario.evidence&&scenario.evidence.evidence_class)||'')]||'';
-    return `<div class="е03-decision-money"><div class="loss"><span>Орієнтовний історичний недобір</span><strong>${esc(histMoney||histTonnes||'Не встановлено')}</strong><small>${esc([histTonnes&&histMoney?histTonnes:'',share,histReason,'Це орієнтовне пояснення частини недобору сезону, а не суворо атрибутована втрата і не бюджет.'].filter(Boolean).join(' '))}</small></div><div class="gain"><span>Умовний валовий потенціал</span><strong>${esc(gainMoney||gainTonnes||'Не встановлено')}</strong><small>${esc([gainTonnes&&gainMoney?gainTonnes:'',gainReason,basis?`Підстава: ${basis}.`:'','Це можливий валовий приріст наступного сезону, не повернення історичного недобору і не чистий прибуток. Витрати на насіння тут не відняті.'].filter(Boolean).join(' '))}</small></div></div><p class="е03-decision-note">Два числа не складаються: перше про те, що вже сталося, друге про те, що може дати інший вибір. Конкретної норми висіву й конкретного гібрида цей екран не призначає.</p>${d1PeerPatternMarkup(direction)}`;
+    /* ГРИВНІ НЕМА, А ФІЗИЧНЕ ЧИСЛО Є · причина мусить бути НАЗВАНА.
+       На реальному господарстві ціна лежить у спільній базі без
+       оголошеної належності, тому ворота ціни відмовляють — і раніше
+       клієнт про це МОВЧАВ, показуючи лише т/га. Контракт цього не
+       дозволяє: `null` показується з названою причиною. */
+    const histMoneyNote=!histMoney&&histTonnes?'Гривня недоступна, фізичну оцінку збережено.':'';
+    const gainMoneyNote=!gainMoney&&gainTonnes?'Гривня недоступна, фізичну оцінку збережено.':'';
+    const histNoMoneyWhy=!histMoney&&histTonnes?(d1Reason(effect?.valuation_state)||d1Reason((effect?.price_gate||{}).state)||'Причину відсутньої гривні не названо у відповіді.'):'';
+    const gainNoMoneyWhy=!gainMoney&&gainTonnes?(d1Reason(scenario?.preplanning_state)||'Причину відсутньої гривні не названо у відповіді.'):'';
+    /* ОДНА ПРИЧИНА — ОДНЕ РЕЧЕННЯ. Якщо те саме пояснення стосується і
+       червоного, і зеленого числа, читач отримує його РАЗ, спільною
+       нотою під блоком. Жодна причина при цьому не зникає: з карток
+       прибираються лише дослівні повтори спільної ноти. */
+    const histParts=[histTonnes&&histMoney?histTonnes:'',share,histMoneyNote,histNoMoneyWhy,histReason];
+    const gainParts=[gainTonnes&&gainMoney?gainTonnes:'',gainMoneyNote,gainNoMoneyWhy,gainReason,basis?`Підстава: ${basis}.`:''];
+    const спільні=new Set(histParts.filter(Boolean).filter(x=>gainParts.includes(x)&&String(x).length>24));
+    const sharedNoMoneyWhy=[...спільні].join(' ');
+    const once=parts=>[...new Set(parts.filter(Boolean).filter(x=>!спільні.has(x)))].join(' ');
+    return `<div class="е03-decision-money"><div class="loss"><span>Орієнтовний історичний недобір</span><strong>${esc(histMoney||histTonnes||'Не встановлено')}</strong><small>${esc(once([...histParts,'Це орієнтовне пояснення частини недобору сезону, а не суворо атрибутована втрата і не бюджет.']))}</small></div><div class="gain"><span>Умовний валовий потенціал</span><strong>${esc(gainMoney||gainTonnes||'Не встановлено')}</strong><small>${esc(once([...gainParts,'Це можливий валовий приріст наступного сезону, не повернення історичного недобору і не чистий прибуток. Витрати на насіння тут не відняті.']))}</small></div></div><p class="е03-decision-note">${sharedNoMoneyWhy?esc(sharedNoMoneyWhy)+' ':''}Два числа не складаються: перше про те, що вже сталося, друге про те, що може дати інший вибір. Конкретної норми висіву й конкретного гібрида цей екран не призначає.</p>${d1PeerPatternMarkup(direction)}`;
   }
   function effectMarkup(direction) {
     const effects=direction?.effect_estimates||[];

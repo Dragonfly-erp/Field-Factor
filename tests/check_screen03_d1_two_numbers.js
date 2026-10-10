@@ -113,6 +113,53 @@ assert.match(слабкийЕталон,/не має достатньої док
 assert.doesNotMatch(слабкийЕталон.split('<div class="gain">')[0],/грн\/га<\/strong>/,'red-money card must not display unapproved money');
 assert.doesNotMatch(слабкийЕталон,/REFERENCE_NOT_MONEY_ELIGIBLE/,'API state stays internal');
 
+/* 5а · РЕАЛЬНИЙ СТАН ГОСПОДАРСТВА · ціна у спільній базі без належності.
+   РЕГРЕСІЯ, знайдена на справжніх даних: фізичне число показувалось, а
+   причина відсутньої гривні — НІ. Контракт вимагає названого `null`. */
+const власністьЦіни=context.d1Markup(direction(
+  {effect_claim_id:EFFECT,status:'ESTIMATED',
+   diagnostic_contribution_to_yield_gap_t_ha:0.815,
+   orientative_diagnostic_uah_per_ha:null,
+   percent_of_the_y4_shortfall_explained:0.53268,
+   valuation_state:'PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED',
+   evidence_class:'LOCAL_OBSERVATIONAL_ASSOCIATION'},
+  {d1_component:'GENOTYPE',conditional_delta_y:0.815,
+   preplanning_state:'PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED',
+   preplanning_gross_uah_per_ha:null}));
+assert.match(власністьЦіни,/0,82 т\/га/u,'the physical estimate must stay visible');
+assert.match(власністьЦіни,/Гривня недоступна/u,'an absent UAH must say so');
+assert.match(власністьЦіни,/не оголошує, якому господарству належить/u,'the real price-gate reason must be named in Ukrainian');
+assert.match(власністьЦіни,/кабінеті цін/u,'the reader must learn where it is fixed');
+assert.doesNotMatch(власністьЦіни,/PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED/,'no machine state may reach the reader');
+assert.doesNotMatch(власністьЦіни,/Причину відсутньої гривні не названо/u,'this state must have a Ukrainian string, not the fallback');
+/* І жодне речення не повторюється двічі. */
+{
+  const текст=власністьЦіни.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  const речення=текст.split('.').map(s=>s.trim()).filter(s=>s.length>24);
+  assert.strictEqual(new Set(речення).size,речення.length,'a reason sentence must not be repeated to the reader');
+}
+/* Кожен стан воріт, який бекенд УМІЄ видати, має український рядок —
+   перевіряється поведінково, через сам рендер, а не через внутрішній
+   хелпер: читачеві важить те, що він побачить. */
+for(const стан of ['PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED','PRICE_VALUE_INVALID',
+  'PRICE_PROVENANCE_INCOMPLETE','NO_PRICE_RECORD_FOR_THIS_CROP',
+  'REFERENCE_NOT_MONEY_ELIGIBLE','NO_ELIGIBLE_PHYSICAL_SHORTFALL',
+  'OUTPERFORMANCE_IS_NOT_VALUED_AS_LOSS','MISSING_SCENARIO_HORIZON',
+  'SCENARIO_NOT_VALUATION_ELIGIBLE','NO_CONDITIONAL_DELTA_Y',
+  'NO_INDEPENDENTLY_JUSTIFIED_YIELD_BASELINE_FOR_THE_SCENARIO',
+  'RATE_RESPONSE_INSUFFICIENT_MATCHED_PEER_ARMS']){
+  const рендер=context.d1Markup(direction(
+    {effect_claim_id:EFFECT,status:'ESTIMATED',
+     diagnostic_contribution_to_yield_gap_t_ha:0.5,
+     orientative_diagnostic_uah_per_ha:null,valuation_state:стан},
+    {d1_component:'GENOTYPE',conditional_delta_y:0.5,
+     preplanning_state:стан,preplanning_gross_uah_per_ha:null}));
+  assert.doesNotMatch(рендер,/Причину відсутньої гривні не названо/u,
+    `${стан}: every gate state the backend can emit needs a Ukrainian string`);
+  assert.doesNotMatch(рендер,new RegExp(стан),
+    `${стан}: no machine state may reach the reader`);
+}
+
 /* 6 · ЦЕЙ БЛОК НАЛЕЖИТЬ ОДНОМУ НАПРЯМОВІ · решта вісьмох його не малює */
 for(const key of ['sowing','rotation','nutrition','water','protection','tillage','liming','precision'])
   assert.strictEqual(context.d1Markup(direction({effect_claim_id:EFFECT,status:'ESTIMATED'},null,key)),'',

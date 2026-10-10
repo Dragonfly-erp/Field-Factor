@@ -497,7 +497,21 @@ class СкладоваГенотипу(unittest.TestCase):
         ген = r["components"]["gene"]
         локальне = ген["local_match"]
         self.assertEqual(локальне["evidence_class"], D1.ЛОКАЛЬНИЙ_ПАРНИЙ)
-        self.assertFalse(локальне["season_is_shared_so_weather_is_controlled"])
+        # ДВА РІЗНІ ФАКТИ, НЕ ОДИН. Ровесники взяті з того самого сезону —
+        # це факт побудови контрасту. Що спільного календарного року НЕ
+        # досить для контролю погоди — це окреме твердження. Один ключ на
+        # два питання читався солвером як «сезон не спільний», і це була
+        # неправда про реальні дані.
+        self.assertTrue(локальне["peers_are_from_the_same_crop_season"])
+        self.assertFalse(локальне[
+            "shared_calendar_season_alone_controls_the_weather"])
+        self.assertIn("DEPRECATED", локальне[
+            "season_is_shared_so_weather_is_controlled_note"])
+        # Азот: правило — РІВНІСТЬ, без вигаданого допуску, і розкид видно.
+        self.assertEqual(локальне["declared_total_n_comparability_rule"],
+                         "EXACT_EQUALITY_OF_THE_RECORDED_TOTAL_N_NO_"
+                         "INVENTED_TOLERANCE")
+        self.assertIn("declared_total_n_kg_ha_in_the_contrast", локальне)
         self.assertTrue(локальне["weather_point_match_is_not_a_full_phase_weather_control"])
         self.assertTrue(локальне["leave_target_field_out"])
         self.assertTrue(локальне["alternative_arm_is_pooled_not_cherry_"

@@ -475,7 +475,20 @@ def локальний_генотип(ц, контекст):
         "alternative_arm_fields": len(чуже),
         "alternative_hybrids_pooled": sorted({р["hybrid"] for р in чуже}),
         "alternative_arm_is_pooled_not_cherry_picked": True,
+        # ДВА РІЗНІ ФАКТИ, ЯКІ РАНІШЕ СТОЯЛИ В ОДНОМУ КЛЮЧІ.
+        #
+        # Перший — чи ровесники взяті з ТОГО САМОГО сезону. Це факт
+        # побудови контрасту, і він істинний: інших сезонів у плечі немає.
+        # Другий — чи спільного календарного року ДОСИТЬ, щоб назвати
+        # погоду контрольованою. Це твердження, і воно хибне. Один ключ на
+        # два питання читався солвером як «сезон не спільний», що неправда.
+        "peers_are_from_the_same_crop_season": True,
+        "shared_calendar_season_alone_controls_the_weather": False,
         "season_is_shared_so_weather_is_controlled": False,
+        "season_is_shared_so_weather_is_controlled_note":
+            "DEPRECATED AND AMBIGUOUS: read "
+            "peers_are_from_the_same_crop_season together with "
+            "shared_calendar_season_alone_controls_the_weather instead",
         "compared_peer_weather_point_ids": sorted({
             p.get("weather_point_id") for p in того_сезону
             if p.get("weather_point_id")}),
@@ -484,6 +497,15 @@ def локальний_генотип(ц, контекст):
         "soil_texture_comparable": bool(текстура) and текстури == {текстура},
         "weather_point_comparable": погодна_опора,
         "declared_total_n_rate_comparable": азот_опора,
+        # СКІЛЬКИ САМЕ розійшовся азот · щоб солвер судив сам, а не вірив
+        # одному булевому слову. Порога тут не вигадується: наводиться
+        # спостережений розкид, і лише рівність лишається воротами.
+        "declared_total_n_kg_ha_target": контекст.get("nitrogen_kg_ha"),
+        "declared_total_n_kg_ha_in_the_contrast": sorted({
+            р["nitrogen_kg_ha"] for р in того_сезону
+            if р.get("nitrogen_kg_ha") is not None}),
+        "declared_total_n_comparability_rule":
+            "EXACT_EQUALITY_OF_THE_RECORDED_TOTAL_N_NO_INVENTED_TOLERANCE",
         "equal_total_n_does_not_guarantee_equal_available_n": True,
         "soil_texture_classes_in_the_contrast": sorted(текстури),
         "is_causal_identification": False,
@@ -871,7 +893,16 @@ def локальна_норма(ц, контекст):
         matched_weather_point=point,
         low_confidence_due_to_nonrandomized_rate_and_management=True,
         is_causal_identification=False,
+        # Той самий розділ двох фактів, що й у складовій генотипу: сезон
+        # спільний, але спільного календарного року не досить, щоб назвати
+        # погоду контрольованою.
+        peers_are_from_the_same_crop_season=True,
+        shared_calendar_season_alone_controls_the_weather=False,
         season_is_shared_so_weather_is_controlled=False,
+        season_is_shared_so_weather_is_controlled_note=(
+            "DEPRECATED AND AMBIGUOUS: read "
+            "peers_are_from_the_same_crop_season together with "
+            "shared_calendar_season_alone_controls_the_weather instead"),
         shares_observations_with_the_attainable_reference=True,
         origin_type=E.OriginType.LOCAL_ASSOCIATION,
         subtype=Н.ГУСТОТА,

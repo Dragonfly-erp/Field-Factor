@@ -1093,16 +1093,28 @@ class ЗаявиПроПриватність(unittest.TestCase):
         self.assertTrue(звужений["artifact_is_minimised"])
 
     def test_tracked_файли_проходять_сторожу(self):
+        """РЕГРЕСІЯ. Сторожа приватності викликалась ЖОРСТКО ЗАКОДОВАНИМ
+        `runtime/python.exe` сусідньої теки. На Windows це працювало, а в
+        будь-якому іншому середовищі — CI, хмарна сесія, Linux — тест падав
+        `FileNotFoundError`, тобто сама перевірка приватності tracked-файлів
+        там НЕ виконувалась ніколи. Ворота приватності не мають права
+        залежати від однієї операційної системи, тому викликається той самий
+        інтерпретатор, яким запущено цей прогін.
+        """
         import subprocess
 
         тека = КОРІНЬ / "docs" / "validation" / "screen03"
-        for файл in sorted(тека.glob("*.json")):
+        файли = sorted(тека.glob("*.json"))
+        self.assertTrue(файли, "немає tracked-артефактів для перевірки")
+        for файл in файли:
             вихід = subprocess.run(
-                [str(КОРІНЬ.parent / "FieldFactor" / "runtime" / "python.exe"),
-                 "-X", "utf8", str(КОРІНЬ / "перевірки" / "дані_в_git.py"),
+                [sys.executable, "-X", "utf8",
+                 str(КОРІНЬ / "перевірки" / "дані_в_git.py"),
                  "--файл", str(файл.relative_to(КОРІНЬ))],
                 capture_output=True, text=True, cwd=str(КОРІНЬ))
-            self.assertEqual(вихід.returncode, 0, файл.name)
+            self.assertEqual(вихід.returncode, 0,
+                             "%s: %s%s" % (файл.name, вихід.stdout,
+                                           вихід.stderr))
 
 
 # ── ЧИСЛО · `null` НІКОЛИ НЕ РАХУЄТЬСЯ ЗА ПОРАХОВАНЕ ──────────────────────
