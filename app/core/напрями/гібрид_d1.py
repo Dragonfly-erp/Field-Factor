@@ -1475,6 +1475,452 @@ def історичний(вибір, знак):
         why=чому)
 
 
+# ── ЗНАКОВИЙ КОНТРАСТ ЗАПИСАНОЇ ПРАКТИКИ ───────────────────────────────
+#
+# ЩО ЦЕ ВИПРАВЛЯЄ. `історичний()` на стані ЗАПИСАНЕ_КРАЩЕ віддає
+# `effect_t_ha = 0.0`. Для конверта Y4 це правильно: сприятливий вибір не
+# є втратою і втратою рахуватись не має. Але читач бачив НУЛЬ там, де
+# насправді є КОРИСТЬ, і добре рішення господарства лишалось невидимим.
+#
+# Тому тут стоїть ОКРЕМЕ число з власною семантикою, а кандидат-втрата
+# Y4 лишається незмінним. Два питання — дві відповіді:
+#
+#   «яка частина недобору Y4 може об'яснюватись цим вибором»
+#        → `історичний()`, стеля Y4, нуль на сприятливому виборі;
+#   «наскільки записаний вибір виявився кращим або гіршим за названу
+#    здійсненну альтернативу»
+#        → ось це, зі ЗНАКОМ, без стелі Y4.
+#
+# ОРІЄНТАЦІЯ ЗНАКУ ОГОЛОШЕНА СЛОВАМИ. Знак — це внесок ЗАПИСАНОЇ
+# ПРАКТИКИ. `дельта_y(факт, r)` дає приріст, який дала б АЛЬТЕРНАТИВА,
+# тому внесок практики — рівно протилежне число:
+#
+#   альтернатива краща (r > 1) → практика гірша → контраст МІНУС;
+#   альтернатива гірша  (r < 1) → практика краща → контраст ПЛЮС.
+#
+# Одна формула `-дельта_y`, одне правило, жодного виведення знаку з
+# кольору чи зі статусу.
+
+НЕМА_КОМПАРАТОРА = "NO_IDENTIFIED_FEASIBLE_COMPARATOR"
+СЛАБКА_АСОЦІАЦІЯ = "OBSERVED_FAVOURABLE_ASSOCIATION_NOT_A_CAUSAL_SAVING"
+
+
+def контраст_практики(вибір, знак, контекст):
+    """Знаковий контраст «записане проти названої альтернативи».
+
+    Поза конвертом Y4 і поза P2. Числа без названого компаратора тут не
+    буває, і вигаданого рівно-нуля теж: «ефекту не виявлено» лишається
+    власним станом.
+    """
+    # Імпорт локальний із тієї самої причини, що й в `оцінити`: модуль
+    # грошей тягне цей модуль назад, і на рівні файлу це коло.
+    from app.core.напрями import гроші as ГР
+
+    обраний = вибір.get("selected")
+    факт = знак.get("actual_yield_t_ha")
+    спільне = {
+        "crop": контекст["crop"],
+        "season": знак.get("season"),
+        # Орієнтація — у словах, щоб її не читали з кольору.
+        "sign_orientation": (
+            "PLUS means the RECORDED practice turned out BETTER than the "
+            "named feasible alternative, a possible AVOIDED loss. MINUS "
+            "means the recorded practice turned out WORSE than it."),
+        "is_a_y4_loss_candidate": False,
+        "is_bounded_by_the_y4_envelope": False,
+        "is_a_y4_outperformance": False,
+        "changes_the_y4_shortfall": False,
+        "changes_the_attainable_reference": False,
+        "is_a_p2_booking": False,
+        "reduces_p2_unattributed": False,
+        "summable_with_any_other_stream": False,
+        "y4_shortfall_t_ha": знак.get("shortfall_t_ha"),
+        "y4_outperformance_t_ha": знак.get("outperformance_t_ha"),
+    }
+    if обраний is None:
+        return dict(спільне, status=НЕ_ОЦІНЕНО_СКЛАДОВА,
+                    signed_t_ha=None, reason=НЕМА_КОМПАРАТОРА,
+                    why="no component produced a comparator, so there is "
+                        "nothing the recorded practice can be contrasted "
+                        "against",
+                    unknown_was_not_replaced_by_zero=True)
+    if обраний.get("status") == НЕ_ВИЯВЛЕНО_ЕФЕКТУ:
+        # МЕЖА — НЕ НУЛЬ І НЕ ЗНАК. Джерело не побачило різниці, тому ні
+        # плюса, ні мінуса, ні вигаданого рівно-нуля тут не з'являється.
+        return dict(спільне, status=НЕ_ВИЯВЛЕНО_ЕФЕКТУ,
+                    signed_t_ha=None,
+                    reason=НЕ_ВИЯВЛЕНО_ЕФЕКТУ,
+                    detection_bound_t_ha=обраний.get("detection_bound_t_ha"),
+                    equivalence=обраний.get("equivalence"),
+                    undetected_is_not_zero=True,
+                    why="the source could not detect a difference between "
+                        "the recorded practice and the alternative, so "
+                        "neither a plus nor a minus is established",
+                    unknown_was_not_replaced_by_zero=True)
+    r = обраний.get("ratio_alternative_over_recorded")
+    if факт is None or Н.не_число(r):
+        return dict(спільне, status=НЕ_ОЦІНЕНО_СКЛАДОВА, signed_t_ha=None,
+                    reason=НЕМАЄ_ЕТАЛОНА if факт is None else НАУКИ_НЕ_ВИЙШЛО,
+                    ratio_alternative_over_recorded=r,
+                    why="no measured yield for this field-season, so the "
+                        "contrast has no baseline to apply to"
+                        if факт is None else
+                        "the selected component carries no ratio",
+                    unknown_was_not_replaced_by_zero=True)
+
+    приріст_альтернативи = Н.дельта_y(факт, r)
+    підписаний = (None if приріст_альтернативи is None
+                  else round(-приріст_альтернативи, 6))
+    клас = обраний.get("evidence_class")
+    # СЛАБКА АСОЦІАЦІЯ НЕ НАЗИВАЄТЬСЯ «ЗБЕРЕЖЕНИМ». Локальний
+    # спостережний контраст двох полів не є причинним доказом, тому
+    # сприятливий бік такого контрасту лишається АСОЦІАЦІЄЮ.
+    причинно = клас == СВІТОВИЙ_ПЕРЕНОС
+    сприятливо = підписаний is not None and підписаний > 1e-9
+    несприятливо = підписаний is not None and підписаний < -1e-9
+    назва = (ГР.СПРИЯТЛИВИЙ_КОНТРАСТ if сприятливо
+             else ГР.НЕСПРИЯТЛИВИЙ_КОНТРАСТ if несприятливо else None)
+    стан = (ОЦІНЕНО_ЧИСЛОМ if (сприятливо or несприятливо)
+            else БЕЗ_МАТЕРІАЛЬНОГО_ЕФЕКТУ)
+    return dict(
+        спільне,
+        status=стан,
+        signed_t_ha=підписаний,
+        label=назва,
+        # Яка саме складова стоїть за цим числом — видно ОДРАЗУ, щоб
+        # генотипове число не прочитали як нормове.
+        rests_on_component=обраний.get("subtype"),
+        direction=("RECORDED_PRACTICE_WAS_BETTER" if сприятливо else
+                   "RECORDED_PRACTICE_WAS_WORSE" if несприятливо else
+                   "NO_MATERIAL_DIFFERENCE_FROM_THE_COMPARATOR"),
+        favourable_reading=(
+            None if not сприятливо else
+            ("POSSIBLE_AVOIDED_LOSS" if причинно else СЛАБКА_АСОЦІАЦІЯ)),
+        causal_claim_made=False,
+        claim_is_causal_only_if_source_qualified=причинно,
+        comparator={
+            "component": обраний.get("subtype"),
+            "treatment_class": (обраний.get("transfer_match") or {}).get(
+                "alternative_is_a_treatment_class"),
+            "evidence_class": клас,
+            "evidence_strength": обраний.get("strength"),
+            "origin_type": обраний.get("origin_type"),
+            "provenance": (обраний.get("transfer_match") or {}).get(
+                "provenance"),
+            "local_match": обраний.get("local_match"),
+            "comparator_is_named": True,
+        },
+        ratio_alternative_over_recorded=r,
+        alternative_gain_t_ha=приріст_альтернативи,
+        actual_yield_t_ha=факт,
+        denominator_is_the_measured_yield_not_the_reference=True,
+        applicability="the comparator is drawn from this same recorded "
+                      "season, so the contrast speaks about the season that "
+                      "actually happened",
+        confounding_not_removed=True,
+        confounding_note="the recorded practice was not randomised against "
+                         "the alternative: nitrogen, sowing date, "
+                         "predecessor and subfield water are not held",
+        evidence_class=клас,
+        strength=обраний.get("strength"),
+        origin_type=обраний.get("origin_type"),
+        # ЯВНА ТЕОРЕТИЧНА БАЗОВА ЛІНІЯ, І ВОНА ПОЗНАЧЕНА ЯК ТЕОРЕТИЧНА.
+        #
+        # Власник сказав прямо: якщо канонічний розрив 3 000, а
+        # сприятливий контраст +300, то розрив лишається 3 000, а
+        # «без цієї практики» було б 3 300. Не новий Y4 і не 2 700.
+        counterfactual_baseline={
+            "is_a_labelled_theoretical_baseline": True,
+            "is_a_new_reference": False,
+            "corrects_the_canonical_shortfall": False,
+            "shortfall_under_the_named_alternative_t_ha": (
+                None if (знак.get("shortfall_t_ha") is None
+                         or підписаний is None)
+                else round(знак["shortfall_t_ha"] + підписаний, 6)),
+            "canonical_shortfall_stays_t_ha": знак.get("shortfall_t_ha"),
+            # ЩО САМЕ ОЗНАЧАЄ ЦЕ ЧИСЛО — залежить від знаку, тому воно й
+            # назване одним іменем «розрив за названої альтернативи», а
+            # сенс проговорено окремо для кожного боку.
+            "meaning": (
+                "the shortfall this field-season would have shown if the "
+                "NAMED alternative had been used instead of the recorded "
+                "practice. With a FAVOURABLE contrast it is LARGER than "
+                "the canonical shortfall, because the recorded practice "
+                "held part of the loss away. With an UNFAVOURABLE one it "
+                "is SMALLER. In neither case does it replace, correct or "
+                "subtract from the canonical shortfall."),
+            "canonical_shortfall_was_not_adjusted_by_this_number": True,
+        },
+        overlaps=[dict(п) for п in ПЕРЕТИНИ])
+
+
+# ── РОЗРІДЖЕНА 2×2 · ДВА ПОЛЮСИ × ДВА ПОХОДЖЕННЯ ДОКАЗУ ────────────────
+#
+# Чотири клітини НЕ є чотирма обов'язковими сумами. Це розріджена
+# матриця: кожна клітина або несе ЗНАКОВЕ число з усім, що робить його
+# перевірюваним, або несе НАЗВАНУ причину, чому числа немає. Нуля на
+# місці відсутньої клітини не з'являється.
+#
+#                 ВНУТРІШНІЙ доказ        ЗОВНІШНІЙ доказ
+#   МИНУЛЕ    записана практика проти   перенесений/модельний
+#             названої альтернативи     ефект під фактичним сезоном
+#   МАЙБУТНЄ  відгук на дію, якщо є     умовний відгук і спад за
+#             локальна валідація        джерельною моделлю
+#
+# ПОХОДЖЕННЯ — НЕ СИЛА. Внутрішнє не означає HIGH: асоціація двох полів
+# лишається LOW. Зовнішнє не означає LOW: якість дослідження й
+# ПЕРЕНОСИМІСТЬ на це поле оцінюються ОКРЕМО одна від одної. Тому в
+# кожній клітині стоять три різні речі: походження, сила доказу і стан
+# переносу — і жодна з них не виводиться з іншої.
+#
+# КОЛОНКИ Й ПОЛЮСИ НЕ СУМУЮТЬСЯ. Коли два походження не згодні, незгода
+# ПОКАЗУЄТЬСЯ: ні середнього, ні вибору більшої гривні, ні приховування
+# невигідного боку.
+
+ВНУТРІШНІЙ = "INTERNAL_FARM_EVIDENCE"
+ЗОВНІШНІЙ = "EXTERNAL_LIBRARY_EVIDENCE"
+МИНУЛЕ = "PAST_HISTORICAL"
+МАЙБУТНЄ = "FUTURE_CONDITIONAL"
+КЛІТИНКА_ПОРОЖНЯ = "NO_NUMBER_IN_THIS_CELL"
+
+
+def _клітинка(походження, полюс, джерело, знакове, ворота, чому=None,
+              **додатково):
+    """Одна клітина 2×2 · або знакове число з провенансом, або причина."""
+    # `джерело` — це САМА складова походження (локальна або світова), а
+    # не обгортка з вкладеним `transfer_match`: провенанс, переносимість
+    # і звірка середовищ лежать у ній безпосередньо.
+    джерело = джерело or {}
+    провенанс = джерело.get("provenance") or {}
+    локальне = джерело.get("local_coverage") or {}
+    гривня = None
+    if знакове is not None and (ворота or {}).get("eligible"):
+        import decimal
+        гривня = str((decimal.Decimal(str(знакове))
+                      * decimal.Decimal(ворота["price_uah_t"])).quantize(
+            decimal.Decimal("0.01"), rounding=decimal.ROUND_HALF_UP))
+    return dict({
+        "origin_type": походження,
+        "pole": полюс,
+        "signed_t_ha": знакове,
+        "signed_uah_per_ha": гривня,
+        "why_absent": чому if знакове is None else None,
+        "state": КЛІТИНКА_ПОРОЖНЯ if знакове is None else ОЦІНЕНО_ЧИСЛОМ,
+        # ── ТРИ РІЗНІ РЕЧІ, ЖОДНА НЕ ВИВЕДЕНА З ІНШОЇ ────────────────
+        "evidence_class": джерело.get("evidence_class"),
+        "evidence_strength": джерело.get("strength"),
+        "transferability": джерело.get("transferability"),
+        "origin_does_not_set_the_strength": True,
+        # ── що робить число перевірюваним ────────────────────────────
+        "grain": "FIELD_CROP_SEASON",
+        "coverage_n_of_n": локальне or None,
+        "treatment_versus_control": (провенанс.get("comparator")
+                                     or джерело.get(
+                                         "treatment_versus_control")),
+        "source": {"doi": провенанс.get("doi"),
+                   "evidence_id": провенанс.get("evidence_id"),
+                   "publication_type": провенанс.get("publication_type")}
+        if провенанс else None,
+        "environment_match": джерело.get("environment_match"),
+        "applicability": джерело.get("applicability"),
+        "uncertainty": провенанс.get("uncertainty"),
+        "data_state": джерело.get("availability"),
+        "model_version": ВЕРСІЯ,
+        "evidence_registry_version": Н.реєстр().get("model_version"),
+        "price_gate_state": (ворота or {}).get("state"),
+        "no_number_means_a_named_reason_never_a_zero": True,
+    }, **додатково)
+
+
+def не_межа_норми(джерело):
+    """Складова віддала ЧИСЛО, а не межу виявлення."""
+    return (джерело or {}).get("status") != НЕ_ВИЯВЛЕНО_ЕФЕКТУ
+
+
+def дві_на_дві(норма, знак, контекст, ворота, практика, сценарій):
+    """Розріджена 2×2 для складової НОРМИ ВИСІВУ.
+
+    Реалізована й перевіряється саме для норми: решта восьми напрямів і
+    складова генотипу лишаються як були. Форма спільна, щоб її можна
+    було пізніше застосувати до інших напрямів без переписування.
+    """
+    import decimal as _dec
+
+    локальне = норма.get("local_match") or {}
+    світове = норма.get("transfer_match") or {}
+    факт = знак.get("actual_yield_t_ha")
+
+    def _знакове(джерело):
+        """Внесок ЗАПИСАНОЇ практики за цим джерелом · той самий знак."""
+        r = (джерело or {}).get("ratio_alternative_over_recorded")
+        if факт is None or Н.не_число(r):
+            return None
+        приріст = Н.дельта_y(факт, r)
+        return None if приріст is None else round(-приріст, 6)
+
+    # Контраст практики САМОЇ норми: та сама орієнтація знаку, те саме
+    # правило `-дельта_y`, але джерелом є складова норми, хай і не вона
+    # веде напрям. Світова гілка має пріоритет лише тому, що в неї є
+    # провенанс; коли жодна не дала відношення, тут None.
+    контраст_норми = (_знакове(світове) if не_межа_норми(світове)
+                      else None)
+    if контраст_норми is None:
+        контраст_норми = _знакове(локальне)
+
+    чому_локальне = (локальне.get("why") or локальне.get("reason")
+                     or "no comparable local contrast for this field-season")
+    чому_світове = (світове.get("why") or світове.get("reason")
+                    or "no admissible library record for this field-season")
+    # МЕЖА — НЕ ЧИСЛО. Коли джерело не виявило різниці, клітина лишається
+    # порожньою з НАЗВАНОЮ причиною, а межа їде поруч.
+    межа = світове.get("status") == НЕ_ВИЯВЛЕНО_ЕФЕКТУ
+    світове_знак = None if межа else _знакове(світове)
+
+    минуле = {
+        ВНУТРІШНІЙ: _клітинка(
+            ВНУТРІШНІЙ, МИНУЛЕ, локальне, _знакове(локальне), ворота,
+            чому=чому_локальне,
+            comparator_is_the_farms_own_peer_fields=True,
+            confounding_not_removed=True),
+        ЗОВНІШНІЙ: _клітинка(
+            ЗОВНІШНІЙ, МИНУЛЕ, світове, світове_знак, ворота,
+            чому=(НЕ_ВИЯВЛЕНО_ЕФЕКТУ if межа else чому_світове),
+            applies_to_the_season_that_actually_happened=True,
+            detection_bound_t_ha=світове.get("detection_bound_t_ha"),
+            equivalence=світове.get("equivalence"),
+            undetected_is_not_zero=True if межа else None),
+    }
+    # ── МАЙБУТНЄ НОРМИ — ЛИШЕ НОРМИ ──────────────────────────────────
+    #
+    # ТУТ БУВ ДЕФЕКТ. Сценарій напряму веде ОДНА складова, і спершу це
+    # число клалось у клітину норми незалежно від того, чия це складова.
+    # На справжньому поле-сезоні напрям веде ГЕНОТИП — і матриця норми
+    # показувала генотипове число як своє. Це рівно та підміна, яку
+    # Власник заборонив: генотип не має ні ховати норму, ні постачати їй
+    # гроші. Тому клітина заповнюється лише тоді, коли сценарій справді
+    # належить густоті.
+    належить_нормі = (сценарій or {}).get("d1_component") == Н.ГУСТОТА
+    веде = (сценарій or {}).get("evidence", {}).get("evidence_class")
+    знак_майбутнього = ((сценарій or {}).get("signed_conditional_delta_y")
+                        if належить_нормі else None)
+    майбутнє = {}
+    for походження, клас in ((ВНУТРІШНІЙ, ЛОКАЛЬНИЙ_ПАРНИЙ),
+                            (ЗОВНІШНІЙ, СВІТОВИЙ_ПЕРЕНОС)):
+        своє = належить_нормі and (
+            веде == клас or (походження == ВНУТРІШНІЙ
+                             and веде == ЛОКАЛЬНА_АСОЦІАЦІЯ))
+        джерело = локальне if походження == ВНУТРІШНІЙ else світове
+        майбутнє[походження] = _клітинка(
+            походження, МАЙБУТНЄ, джерело,
+            знак_майбутнього if своє else None, ворота,
+            чому=(None if своє else
+                  "the forward scenario of this direction belongs to the "
+                  "genotype component, so the seeding-rate cell carries no "
+                  "number of its own: a genotype number must never be "
+                  "shown as a rate number"
+                  if not належить_нормі else
+                  "the forward scenario of this direction is led by the "
+                  "other evidence origin, so this cell carries no number "
+                  "of its own rather than a copy of it"),
+            positive_prospective_gross_opportunity_t_ha=(
+                (сценарій or {}).get(
+                    "positive_prospective_gross_opportunity_t_ha")
+                if своє else None),
+            possible_negative_signed_downside_t_ha=(
+                (сценарій or {}).get("possible_negative_signed_downside_t_ha")
+                if своє else None),
+            is_a_proven_predictive_model=False,
+            scenario_belongs_to_the_seeding_rate=належить_нормі,
+            scenario_owner_component=(сценарій or {}).get("d1_component"),
+            a_genotype_number_is_never_shown_as_a_rate_number=True,
+            climatic_risk=((сценарій or {}).get("climatic_risk")
+                           if своє else None))
+
+    # ── НЕЗГОДА ПОКАЗУЄТЬСЯ, А НЕ УСЕРЕДНЮЄТЬСЯ ──────────────────────
+    внутр, зовн = (минуле[ВНУТРІШНІЙ]["signed_t_ha"],
+                   минуле[ЗОВНІШНІЙ]["signed_t_ha"])
+    незгода = (внутр is not None and зовн is not None
+               and ((внутр > 1e-9) != (зовн > 1e-9)))
+    заповнені = [(п, о) for п, кл in (("past", минуле),
+                                      ("future", майбутнє))
+                 for о, к in кл.items() if к["signed_t_ha"] is not None]
+    return {
+        "subtype": норма.get("subtype"),
+        "past": минуле,
+        "future": майбутнє,
+        "poles": [МИНУЛЕ, МАЙБУТНЄ],
+        "origins": [ВНУТРІШНІЙ, ЗОВНІШНІЙ],
+        "filled_cells": [list(п) for п in заповнені],
+        "filled_cell_count": len(заповнені),
+        "four_cells_are_optional_not_required": True,
+        "cells_are_summable": False,
+        "poles_are_summable": False,
+        "origins_are_summable": False,
+        "why_not_summable": (
+            "past and future answer different questions, and the two "
+            "origins are two readings of the SAME question. Adding either "
+            "pair would count one effect twice."),
+        "origins_disagree": незгода,
+        "disagreement_resolution": (
+            "both readings are shown with their own provenance and "
+            "strength; they are not averaged, the larger UAH is not "
+            "chosen, and the unfavourable one is not hidden"
+            if незгода else None),
+        "averaged": False,
+        "largest_uah_was_not_chosen": True,
+        "unfavourable_evidence_was_not_hidden": True,
+        "origin_is_not_strength": True,
+        # Клієнтські ярлики полюсів. Ліворуч НЕ «Втрати»: там може
+        # стояти і зелений плюс уникненої втрати поруч із мінусом. Мова
+        # ярликів оголошена в самому ключі, а не в гілці по країні.
+        "pole_labels_uk": {
+            МИНУЛЕ: "Минулі результати",
+            МАЙБУТНЄ: "Майбутні можливості й ризики",
+        },
+        "left_pole_is_not_called_losses_because": (
+            "it may carry a positive avoided-loss contribution beside a "
+            "negative one"),
+        "implemented_for": Н.ГУСТОТА,
+        "other_directions_unchanged": True,
+        "forward_scenario_belongs_to_the_seeding_rate": належить_нормі,
+        "forward_scenario_owner_component": (сценарій or {}).get(
+            "d1_component"),
+        "the_genotype_neither_hides_nor_supplies_the_rate_number": True,
+        # ── КОНТРАСТ ПРАКТИКИ САМОЇ НОРМИ, А НЕ НАПРЯМУ ──────────────
+        #
+        # ТУТ БУЛА ДРУГА ПІДМІНА ТОГО САМОГО РОДУ. Контраст практики
+        # напряму стоїть на складовій, яка напрям ВЕДЕ, а на справжніх
+        # даних це майже завжди ГЕНОТИП. Покласти його в матрицю НОРМИ
+        # означало б показати генотипове число як нормове — рівно те,
+        # що заборонено. Тому тут рахується власний контраст норми, і
+        # коли норма числа не має, тут порожньо з названою причиною.
+        "signed_practice_contrast_of_the_rate": {
+            "signed_t_ha": контраст_норми,
+            "signed_uah_per_ha": (
+                None if (контраст_норми is None
+                         or not (ворота or {}).get("eligible"))
+                else str((_dec.Decimal(str(контраст_норми))
+                          * _dec.Decimal(ворота["price_uah_t"])).quantize(
+                    _dec.Decimal("0.01"), rounding=_dec.ROUND_HALF_UP))),
+            "why_absent": (None if контраст_норми is not None
+                           else "the seeding-rate component produced no "
+                                "ratio of its own on this field-season"),
+            "is_the_rate_own_number_not_the_directions": True,
+        },
+        # Контраст НАПРЯМУ подається окремо й ПІДПИСАНИЙ своєю складовою,
+        # щоб його не прочитали як нормовий.
+        "direction_level_practice_contrast": {
+            "signed_t_ha": (практика or {}).get("signed_t_ha"),
+            "signed_uah_per_ha": (практика or {}).get("signed_uah_per_ha"),
+            "label": (практика or {}).get("label"),
+            "stream": (практика or {}).get("stream"),
+            "rests_on_component": ((практика or {}).get("comparator") or {}
+                                   ).get("component"),
+            "is_not_the_rate_number": True,
+        },
+    }
+
+
 # ── B · УМОВНИЙ МАЙБУТНІЙ ВАЛОВИЙ ПЛЮС ────────────────────────────────
 
 ДІЯ = {Н.ГЕНОТИП: "action.select_hybrid", Н.ГУСТОТА: "action.adjust_seeding_rate"}
@@ -1534,8 +1980,22 @@ def майбутній(вибір, знак, контекст, складові=
             evidence_absence_is_not_a_zero_effect=True)
     r = обраний["ratio_alternative_over_recorded"]
     факт = знак.get("actual_yield_t_ha")
-    дельта = Н.дельта_y(факт, r) if факт is not None else None
-    дельта = None if дельта is None else round(max(0.0, дельта), 6)
+    # ── ЗНАК МАЙБУТНЬОГО ПЕРЕЖИВАЄ РОЗРАХУНОК ────────────────────────
+    #
+    # Тут стояло `max(0.0, дельта)`. Це тихо стирало РЕАЛЬНИЙ мінус:
+    # сценарій, у якому інша норма висіву дала б МЕНШЕ, виглядав як
+    # нульова можливість, тобто як відсутність ризику. Для рішення
+    # наступного сезону це найгірша з можливих підмін: саме мінус і є
+    # те, що господарство мусить побачити перед тим, як змінювати норму.
+    #
+    # Тому дельта лишається ЗНАКОВОЮ, а валова можливість і можливий
+    # спад стоять ОКРЕМИМИ числами: «плюс» ніколи не показує мінус, а
+    # мінус ніколи не подається зеленим.
+    знакова = Н.дельта_y(факт, r) if факт is not None else None
+    знакова = None if знакова is None else round(знакова, 6)
+    плюс = None if знакова is None else round(max(0.0, знакова), 6)
+    спад = None if знакова is None else round(min(0.0, знакова), 6)
+    дельта = плюс
     світове_обрано = обраний.get("evidence_class") == СВІТОВИЙ_ПЕРЕНОС
     перенос = обраний.get("transfer_match") or {}
     # Невизначеність ДЖЕРЕЛА належить лише джерельному числу. Якщо напрям
@@ -1609,6 +2069,24 @@ def майбутній(вибір, знак, контекст, складові=
         # сезонів, сухіших за той, у якому зміряно контраст.
         climatic_risk=контекст.get("forward_precipitation_risk"),
         climatic_risk_is_a_past_frequency_not_a_forecast=True,
+        # ── ДВА ОКРЕМІ ЧИСЛА, А НЕ ОДНЕ ОБРІЗАНЕ ─────────────────────
+        signed_conditional_delta_y=знакова,
+        positive_prospective_gross_opportunity_t_ha=плюс,
+        possible_negative_signed_downside_t_ha=спад,
+        downside_is_not_a_past_loss=True,
+        downside_must_not_be_shown_as_a_gain=True,
+        a_negative_scenario_was_not_clipped_to_zero=True,
+        scenario_direction=(
+            "NOT_ESTABLISHED" if знакова is None else
+            "ALTERNATIVE_WOULD_GIVE_MORE" if знакова > 1e-9 else
+            "ALTERNATIVE_WOULD_GIVE_LESS" if знакова < -1e-9 else
+            "NO_MATERIAL_DIFFERENCE"),
+        # Діапазон — лише якщо ДЖЕРЕЛО його публікує. Чутливісний
+        # інтервал не є ні довірчим інтервалом, ні ймовірністю.
+        range_is_published_by_the_source=bool(
+            невизначеність.get("low") is not None
+            or невизначеність.get("high") is not None),
+        a_sensitivity_interval_is_not_a_probability_or_ci=True,
         модель="%s · %s" % (ВЕРСІЯ, обраний.get("evidence_class")),
         статус=статус,
         рівень=КВ.РІВЕНЬ_ДІАГНОЗ,
@@ -1716,6 +2194,15 @@ def оцінити(ц, дані, знак=None):
 
     ворота = дані.ворота_ціни(ц["crop"])
     icт = ГР.оцінити_діагностичний_внесок(icт, ворота)
+    # ЗНАКОВИЙ КОНТРАСТ ПРАКТИКИ · ОКРЕМЕ ЧИСЛО, ТА САМА ЦІНА.
+    #
+    # Кандидат-втрата Y4 вище лишається незмінним. Це — інше питання й
+    # інша семантика, і вона ніколи не додається ні до канонічного
+    # конверта, ні до орієнтовного масштабу, ні до майбутнього сценарію.
+    практика = ГР.оцінити_контраст_практики(
+        контраст_практики(вибір, знак, контекст), ворота)
+    # Розріджена 2×2 саме для НОРМИ ВИСІВУ · решта напрямів без змін.
+    матриця = дві_на_дві(норма, знак, контекст, ворота, практика, сцен)
     return {
         "d1_model_version": ВЕРСІЯ,
         "evidence_version": Н.реєстр().get("model_version"),
@@ -1735,6 +2222,8 @@ def оцінити(ц, дані, знак=None):
         # (і сторожа) мусить бачити, що напрям і екран стоять на одному.
         "signed_yield": знак,
         "historical_diagnostic": icт,
+        "signed_practice_contrast": практика,
+        "rate_bipolar_2x2": матриця,
         "future_opportunity": сцен,
         "overlaps": [dict(п) for п in ПЕРЕТИНИ],
         "historical_and_forward_streams_are_separate": True,
