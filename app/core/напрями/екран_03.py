@@ -337,7 +337,7 @@ def _неприйнятий_p2_не_є_суворою_бронею(знак, а�
             кількості = напрям.get(к) or {}
             if "strict_attributed_loss" in кількості:
                 кількості["strict_attributed_loss"] = КВ.заблоковано(
-                    "t/ha", КВ.ЗАМОК_КОНТРАКТ,
+                    "t/ha", КВ.ЗАМОК_КОНТРАКТУ,
                     "Y4/Y0 source not jointly verified; unaccepted P2 "
                     "booking is diagnostic-only",
                     рівень=КВ.РІВЕНЬ_СУВОРО)
