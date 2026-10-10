@@ -1752,6 +1752,53 @@ class ВоротаПрийнятогоЗнімка(unittest.TestCase):
         self.assertEqual(о["state"], ГР.ОЦІНЕНО)
         self.assertEqual(о["gross_shortfall_value_uah_per_ha"], "7200.00")
 
+    def test_17_помилковий_збережений_конверт_не_отримує_канонічної_гривні(self):
+        """A valid source price cannot monetise a Y4 envelope mismatch."""
+        y4 = {"actual_t_ha": 5.0, "reference_t_ha": 7.0,
+              "physical_shortfall_central_t_ha": 1.0,
+              "reference_money_eligible": True,
+              "shortfall_money_ready": True}
+        клас = {"reference_class": Е3.ЕТАЛОН_ПРИЙНЯТИЙ}
+        знак = Е3.знакове_відхилення(
+            y4, y0_факт_т_га=5.0, клас=клас)
+        self.assertEqual(знак["shortfall_t_ha"], 2.0)
+        self.assertEqual(знак["stored_physical_shortfall_t_ha"], 1.0)
+        self.assertFalse(знак["agrees_with_stored_shortfall"])
+        self.assertTrue(знак["y4_stored_shortfall_conflict"])
+        self.assertFalse(знак["reference_money_eligible"])
+        self.assertFalse(знак["shortfall_money_ready"])
+        self.assertEqual(знак["reference_class"],
+                         "Y4_STORED_SHORTFALL_CONFLICT")
+        ворота = ГР.ворота_ціни(self.ЦІНА, КУКУРУДЗА)
+        оцінка = ГР.оцінити_недобір(знак, ворота)
+        self.assertEqual(оцінка["state"], "Y4_STORED_SHORTFALL_CONFLICT")
+        self.assertIsNone(оцінка["gross_shortfall_value_uah_per_ha"])
+        self.assertTrue(оцінка["physical_estimate_preserved"])
+        self.assertIsNone(оцінка["ledger_identity_holds"])
+
+        # Positive control: matching Y4 envelope + verified authority can
+        # still calculate money; the new gate is not a blanket block.
+        y4["physical_shortfall_central_t_ha"] = 2.0
+        правильний = Е3.знакове_відхилення(
+            y4, y0_факт_т_га=5.0, клас=клас)
+        self.assertTrue(правильний["agrees_with_stored_shortfall"])
+        self.assertFalse(правильний["y4_stored_shortfall_conflict"])
+        self.assertTrue(правильний["reference_money_eligible"])
+        self.assertEqual(
+            ГР.оцінити_недобір(правильний, ворота)[
+                "gross_shortfall_value_uah_per_ha"], "14400.00")
+
+    def test_17_відсутній_збережений_конверт_не_стає_нулем(self):
+        y4 = {"actual_t_ha": 5.0, "reference_t_ha": 7.0,
+              "reference_money_eligible": True,
+              "shortfall_money_ready": True}
+        знак = Е3.знакове_відхилення(
+            y4, y0_факт_т_га=5.0,
+            клас={"reference_class": Е3.ЕТАЛОН_ПРИЙНЯТИЙ})
+        self.assertIsNone(знак["stored_physical_shortfall_t_ha"])
+        self.assertFalse(знак["y4_stored_shortfall_conflict"])
+        self.assertEqual(знак["shortfall_t_ha"], 2.0)
+
     def test_17_схема_леджера_не_падає_на_закритих_воротах(self):
         """`ledger_identity_holds` існує ключем навіть там, де грошей немає."""
         for клас in (None, "PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT",
