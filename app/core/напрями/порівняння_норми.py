@@ -144,15 +144,27 @@ def порівняти(контекст, season, actual_yield_t_ha, rate_unit_pa
         {"yield_t_ha": _number(p["yield_c_ha"]) / 10.0}
         for p in season_peers
     ]
-    full = [p for p in comparable
-            if not p["quality"]["conflicts"]
-            and p["quality"]["matches"]]
-    # This fallback is deliberate: a matched single comparison may be
-    # inspected as LOW exploratory; it must not be called a controlled
-    # population effect.
-    used = full if full else comparable
+    # A single known equality is NOT a fully matched environment.
+    # Formerly any one matching axis with three unknown axes was named
+    # "MATCHED_GENOTYPE_WEATHER_SOIL_SOWING", a false assertion that could
+    # mislead downstream decisions even when causal strength stayed LOW.
+    fully_matched = [p for p in comparable
+                     if not p["quality"]["conflicts"]
+                     and not p["quality"]["unknown"]
+                     and len(p["quality"]["matches"]) == 4]
+    partially_matched = [p for p in comparable
+                         if not p["quality"]["conflicts"]
+                         and p["quality"]["matches"]
+                         and p["quality"]["unknown"]]
+    # Preserve the partial-data diagnostic: use known non-conflicting
+    # comparisons if full observations are absent, but label their
+    # uncertainty honestly; a field without 4 axes can never be FULL.
+    used = (fully_matched if fully_matched else
+            partially_matched if partially_matched else comparable)
     quality = ("MATCHED_RECORDED_GENOTYPE_WEATHER_POINT_SOIL_CLASS_SOWING"
-               if full else
+               if fully_matched else
+               "PARTIAL_RECORDED_CONTEXT_NO_KNOWN_CONFLICTS"
+               if partially_matched else
                "SAME_CROP_SEASON_RATE_UNIT_WITH_CONTEXT_CONFOUNDING"
                if comparable else
                "SAME_CROP_SEASON_YIELD_ONLY")
@@ -166,7 +178,8 @@ def порівняти(контекст, season, actual_yield_t_ha, rate_unit_pa
                else None)
     exact = [p for p in comparable if rate is not None
              and abs(p["rate"] - rate) < 1e-9]
-    better_context = full if full else comparable
+    better_context = (fully_matched if fully_matched else
+                      partially_matched if partially_matched else comparable)
     less = [p for p in better_context if rate is not None
             and p["rate"] < rate]
     more = [p for p in better_context if rate is not None
@@ -244,7 +257,9 @@ def порівняти(контекст, season, actual_yield_t_ha, rate_unit_pa
         "target_actual_yield_t_ha": target,
         "same_crop_same_season_peer_count": source_count,
         "same_rate_unit_peer_count": len(comparable),
-        "context_matched_peer_count": len(full),
+        "context_matched_peer_count": len(fully_matched),
+        "context_partially_matched_peer_count": len(partially_matched),
+        "context_full_match_requires_all_four_recorded_axes": True,
         "peer_group_used_count": len(used),
         "peer_group_kind": quality,
         "peer_group_median_yield_t_ha": median_yield,
