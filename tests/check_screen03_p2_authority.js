@@ -23,6 +23,7 @@ function render(attribution){
     selectedApiSeason:()=>season,
     state:{seasonAlignment:'aligned'},
     screen03StatusMarkup:()=>'',apiText:v=>typeof v==='string'?v:'',
+    apiLabel:()=> 'Бронь P2',
     apiNumber:v=>v==null?'невідомо':String(v),
     signedApiNumber:v=>v==null?'невідомо':String(v),
     isApiNumber:v=>v!==undefined&&v!==null&&Number.isFinite(Number(v)),
