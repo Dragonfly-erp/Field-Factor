@@ -524,6 +524,7 @@ def гібрид(ц, дані):
                 "ratio_alternative_over_recorded"),
             "local_match": норма_скл.get("local_match"),
             "transfer_match": норма_скл.get("transfer_match"),
+            "peer_yield_comparison": норма_скл.get("peer_yield_comparison"),
             "seed_count_is_not_a_plant_stand": True,
             "emergence_fraction_assumed": False},
         "direction_level_selection": d1["direction_level_selection"],
