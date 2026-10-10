@@ -125,4 +125,41 @@ for(const заборонене of ['Рекомендована норма','Оп
   assert.ok(!екран.includes(заборонене),`Screen 03 must not prescribe: ${заборонене}`);
 assert.match(повний,/не призначає/,'the screen must say it prescribes neither a rate nor a hybrid');
 
+/* 8 · D1 PEER RATE PATTERN: descriptive comparisons never invent money */
+const mkPeer=(observedDirection,comparableUnitCount=3)=>({
+  target_actual_yield_t_ha:6.4,
+  recorded_rate_normalized:81000,
+  recorded_rate_unit:'SOWN_SEEDS_PER_HA',
+  peer_group_median_yield_t_ha:6.7,
+  signed_deviation_vs_peer_group_t_ha:-0.3,
+  peer_group_used_count:3,
+  same_rate_unit_peer_count:comparableUnitCount,
+  observed_rate_direction_to_investigate:observedDirection,
+  observed_better_rate_cohort_median:76000,
+});
+function withPeer(pattern){
+  const d=direction(
+    {effect_claim_id:EFFECT,status:'NOT_ESTIMATED',
+     diagnostic_contribution_to_yield_gap_t_ha:null,
+     orientative_diagnostic_uah_per_ha:null},
+    {d1_component:null,conditional_delta_y:null,
+     preplanning_state:'NO_CONDITIONAL_DELTA_Y'});
+  d.component_assessments={rate:{peer_yield_comparison:pattern}};
+  return context.d1Markup(d);
+}
+const tooHigh=withPeer(mkPeer('INVESTIGATE_DECREASE'));
+assert.match(tooHigh,/Потрібно перевірити можливість зменшення норми/);
+assert.match(tooHigh,/81 тис. насінин\/га/);
+assert.match(tooHigh,/6,40 т\/га/);
+assert.match(tooHigh,/−?0,30|\-0,30/);
+assert.match(tooHigh,/не доведена втрата урожаю/);
+assert.doesNotMatch(tooHigh,/7\s*418,88/,'invalid pooled science money must not reach UI');
+const tooLow=withPeer(mkPeer('INVESTIGATE_INCREASE'));
+assert.match(tooLow,/Потрібно перевірити можливість збільшення норми/);
+const both=withPeer(mkPeer('BOTH_RATE_SIDES_OUTPERFORM_FIELD_NO_SINGLE_DIRECTION'));
+assert.match(both,/Однозначного напряму немає/);
+const noMatch=withPeer(mkPeer('NO_RATE_DIRECTION_ESTABLISHED',0));
+assert.match(noMatch,/підтвердженого порівняння норм немає/);
+assert.doesNotMatch(noMatch,/>0 грн\/га</,'observational rate pattern must not create fake loss');
+
 console.log('PASS: Screen 03 renders the two D1 numbers, names every unknown and prescribes nothing');
