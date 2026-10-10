@@ -396,39 +396,115 @@ class ДвіНаДві(unittest.TestCase):
         self.assertTrue(к["undetected_is_not_zero"])
 
     def test_генотип_не_постачає_нормі_числа(self):
-        """Головна межа дитини «Норма висіву»."""
+        """Тепер це вірно ЗА ПОБУДОВОЮ, а не за ворітною перевіркою.
+
+        Раніше майбутня клітина бралась зі сценарію НАПРЯМУ, і питання
+        «чия це складова» було справжнім. Тепер кожне походження рахує
+        своє майбутнє з власного відношення норми, тому генотипове
+        число фізично не має куди зайти.
+        """
         м = self.матриця(
             локальне={"ratio_alternative_over_recorded": 1.1,
                       "evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ},
             сценарій={"d1_component": Н.ГЕНОТИП,
                       "signed_conditional_delta_y": 1.08,
                       "evidence": {"evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ}})
-        self.assertFalse(м["forward_scenario_belongs_to_the_seeding_rate"])
-        self.assertEqual(м["forward_scenario_owner_component"], Н.ГЕНОТИП)
-        self.assertTrue(м["the_genotype_neither_hides_nor_supplies_the_rate_number"])
-        for к in м["future"].values():
-            self.assertIsNone(к["signed_t_ha"])
-            self.assertIn("genotype", к["why_absent"])
-        # Минуле норми при цьому своє число МАЄ.
-        self.assertIsNotNone(м["past"][D1.ВНУТРІШНІЙ]["signed_t_ha"])
+        self.assertTrue(
+            м["forward_is_computed_per_origin_not_from_the_direction_winner"])
+        self.assertEqual(м["direction_level_scenario_owner_component"],
+                         Н.ГЕНОТИП)
+        self.assertTrue(
+            м["the_genotype_neither_hides_nor_supplies_the_rate_number"])
+        # Майбутнє норми — з ВЛАСНОГО відношення 1.1 на 10 т/га, тобто
+        # +1.0, а НЕ генотипові 1.08.
+        вн = м["future"][D1.ВНУТРІШНІЙ]
+        self.assertAlmostEqual(вн["signed_t_ha"], 1.0, places=6)
+        self.assertNotAlmostEqual(вн["signed_t_ha"], 1.08, places=6)
+        self.assertTrue(
+            вн["computed_from_this_origin_not_from_the_direction_winner"])
 
-    def test_сценарій_норми_заповнює_клітину_свого_походження(self):
+    def test_негативне_майбутнє_походження_зберігає_спад(self):
         м = self.матриця(
-            локальне={"ratio_alternative_over_recorded": 1.1,
-                      "evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ},
-            сценарій={"d1_component": Н.ГУСТОТА,
-                      "signed_conditional_delta_y": -1.5,
-                      "possible_negative_signed_downside_t_ha": -1.5,
-                      "positive_prospective_gross_opportunity_t_ha": 0.0,
-                      "evidence": {"evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ}})
-        self.assertTrue(м["forward_scenario_belongs_to_the_seeding_rate"])
+            локальне={"ratio_alternative_over_recorded": 0.85,
+                      "evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ})
         вн = м["future"][D1.ВНУТРІШНІЙ]
         self.assertAlmostEqual(вн["signed_t_ha"], -1.5, places=6)
         self.assertAlmostEqual(вн["possible_negative_signed_downside_t_ha"],
                                -1.5, places=6)
+        self.assertEqual(вн["positive_prospective_gross_opportunity_t_ha"],
+                         0.0)
+        self.assertEqual(вн["scenario_direction"],
+                         "ALTERNATIVE_WOULD_GIVE_LESS")
         self.assertFalse(вн["is_a_proven_predictive_model"])
-        # Зовнішня клітина майбутнього при цьому порожня з причиною.
-        self.assertIsNone(м["future"][D1.ЗОВНІШНІЙ]["signed_t_ha"])
+        self.assertTrue(вн["downside_must_not_be_shown_as_a_gain"])
+        # Зовнішня клітина порожня з НАЗВАНОЮ причиною свого походження.
+        зовн = м["future"][D1.ЗОВНІШНІЙ]
+        self.assertIsNone(зовн["signed_t_ha"])
+        self.assertIn("no ratio of its own", зовн["why_absent"])
+
+    def test_ОБА_майбутні_походження_видимі_навіть_із_протилежними_знаками(self):
+        """Те, чого вимагав координатор: два незалежні прочитання.
+
+        Раніше обидві клітини підводились до ОДНОГО сценарію-переможця,
+        і друге походження лишалось порожнім навіть маючи власне
+        придатне відношення. Дві клітини на одному переможці — не два
+        незалежно доказані прочитання.
+        """
+        м = self.матриця(
+            локальне={"ratio_alternative_over_recorded": 1.2,
+                      "evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ,
+                      "strength": "LOW"},
+            світове={"ratio_alternative_over_recorded": 0.8,
+                     "evidence_class": D1.СВІТОВИЙ_ПЕРЕНОС,
+                     "strength": "HIGH",
+                     "transferability": {"state": "LIMITED_TRANSFER"}})
+        вн, зовн = м["future"][D1.ВНУТРІШНІЙ], м["future"][D1.ЗОВНІШНІЙ]
+        # ОБИДВІ несуть число, і знаки протилежні.
+        self.assertAlmostEqual(вн["signed_t_ha"], 2.0, places=6)
+        self.assertAlmostEqual(зовн["signed_t_ha"], -2.0, places=6)
+        self.assertGreater(вн["signed_t_ha"], 0)
+        self.assertLess(зовн["signed_t_ha"], 0)
+        # Нічого не усереднено й не складено.
+        self.assertFalse(м["averaged"])
+        self.assertFalse(м["cells_are_summable"])
+        self.assertEqual(м["filled_cell_count"], 4)
+        # Сила й переносимість лишаються своїми в кожній клітині.
+        self.assertEqual(вн["evidence_strength"], "LOW")
+        self.assertEqual(зовн["evidence_strength"], "HIGH")
+        self.assertEqual(зовн["transferability"]["state"], "LIMITED_TRANSFER")
+        self.assertTrue(м["forward_origins_are_independently_evidenced"])
+
+    def test_локальна_асоціація_НЕ_дає_майбутньої_гривні(self):
+        """LOW спостережна асоціація не підвищується до відгуку дії."""
+        м = self.матриця(
+            локальне={"ratio_alternative_over_recorded": 1.2,
+                      "evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ},
+            світове={"ratio_alternative_over_recorded": 1.2,
+                     "evidence_class": D1.СВІТОВИЙ_ПЕРЕНОС})
+        читання = м["forward_readings"]
+        лок = читання[D1.ВНУТРІШНІЙ]
+        світ = читання[D1.ЗОВНІШНІЙ]
+        self.assertIsNone(лок["positive_prospective_gross_uah_per_ha"])
+        self.assertFalse(лок["is_a_source_qualified_response_model"])
+        self.assertIn("not a verified action response",
+                      лок["money_withheld_because"])
+        self.assertTrue(лок[
+            "exploratory_local_association_not_a_response_model"])
+        # Джерельна модель гривню дає, бо за нею стоїть провенанс.
+        self.assertIsNotNone(світ["positive_prospective_gross_uah_per_ha"])
+        self.assertTrue(світ["is_a_source_qualified_response_model"])
+        self.assertIsNone(світ["money_withheld_because"])
+
+    def test_межа_джерела_не_дає_майбутнього_числа(self):
+        м = self.матриця(світове={
+            "status": D1.НЕ_ВИЯВЛЕНО_ЕФЕКТУ, "detection_bound_t_ha": 0.96,
+            "ratio_alternative_over_recorded": None,
+            "evidence_class": D1.СВІТОВИЙ_ПЕРЕНОС})
+        читання = м["forward_readings"][D1.ЗОВНІШНІЙ]
+        self.assertEqual(читання["state"], D1.НЕ_ВИЯВЛЕНО_ЕФЕКТУ)
+        self.assertIsNone(читання["signed_conditional_delta_y"])
+        self.assertEqual(читання["detection_bound_t_ha"], 0.96)
+        self.assertTrue(читання["undetected_is_not_zero"])
 
     def test_ліворуч_НЕ_втрати(self):
         м = self.матриця()
@@ -495,9 +571,14 @@ class ДвіНаДві(unittest.TestCase):
                       "evidence": {"evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ}})
         зв = м["rate_summary"]
         self.assertTrue(зв["contains_no_genotype_number"])
-        # Минуле норми — ВЛАСНЕ число норми, майбутнє генотипове не їде.
+        # Минуле норми -1.0 і майбутнє +1.0 — ОБА з власного відношення
+        # норми 1.1, а не генотипові 1.08. Знаки протилежні, бо це два
+        # різні питання: внесок записаної практики проти приросту від
+        # переходу на альтернативу.
         self.assertAlmostEqual(зв["signed_past_t_ha"], -1.0, places=6)
-        self.assertIsNone(зв["signed_future_t_ha"])
+        self.assertAlmostEqual(зв["signed_future_t_ha"], 1.0, places=6)
+        self.assertNotAlmostEqual(зв["signed_future_t_ha"], 1.08, places=6)
+        self.assertEqual(зв["signed_future_by_origin"][D1.ЗОВНІШНІЙ], None)
         # Контраст напряму стоїть поруч ЛИШЕ щоб сказати, що він не нормовий.
         нп = м["direction_level_practice_contrast"]
         self.assertTrue(нп["shown_here_only_to_say_it_is_NOT_the_rate_number"])
@@ -567,12 +648,18 @@ class НаПовномуПрогоні(unittest.TestCase):
         м = self.прогін()
         r = м.d1(м.ПОЛІССЯ, "PL-01")
         матриця = r["rate_bipolar_2x2"]
-        # Напрям веде генотип, тому майбутнє норми лишається порожнім.
+        # Напрям веде генотип, і майбутнє норми рахується ВЛАСНИМИ
+        # складовими норми, тому генотипове число сюда не заходить.
         self.assertEqual(r["direction_level_selection"]["selected"]["subtype"],
                          Н.ГЕНОТИП)
-        self.assertFalse(матриця["forward_scenario_belongs_to_the_seeding_rate"])
+        self.assertTrue(матриця[
+            "forward_is_computed_per_origin_not_from_the_direction_winner"])
+        генотипове = r["components"]["gene"][
+            "ratio_alternative_over_recorded"]
+        self.assertIsNotNone(генотипове)
         for к in матриця["future"].values():
-            self.assertIsNone(к["signed_t_ha"])
+            self.assertTrue(к[
+                "computed_from_this_origin_not_from_the_direction_winner"])
 
     def test_канонічні_числа_цілі_після_додавання_потоку(self):
         м = self.прогін()

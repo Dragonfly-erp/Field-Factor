@@ -1761,6 +1761,92 @@ def _клітинка(походження, полюс, джерело, знак
     }, **додатково)
 
 
+def майбутнє_походження(джерело, знак, контекст, ворота):
+    """ЗНАКОВА майбутня відповідь ОДНОГО походження доказу.
+
+    ЩО ЦЕ ВИПРАВЛЯЄ. Майбутня клітина 2×2 бралась із ОДНОГО сценарію
+    напряму — того, що виграв відбір, — і другому походженню діставалась
+    порожнеча навіть тоді, коли воно мало власне придатне відношення.
+    Дві клітини, підведені до одного переможця, не є двома незалежно
+    доказаними прочитаннями.
+
+    Тут кожне походження рахує СВОЮ відповідь зі СВОГО відношення, зі
+    своєю силою, своїм станом переносу й своєю придатністю до грошей. Їх
+    не усереднюють і не складають: вони стоять поруч, навіть коли
+    знаки протилежні.
+
+    ГРОШІ — ЛИШЕ ВІД ДЖЕРЕЛЬНОЇ МОДЕЛІ. Локальна спостережна асоціація
+    лишається знаковим діагностичним числом і НЕ підвищується до
+    перевіреного відгуку дії: інакше співвідношення двох груп полів
+    виглядало б обіцяним прибутком наступного сезону.
+    """
+    факт = знак.get("actual_yield_t_ha")
+    r = (джерело or {}).get("ratio_alternative_over_recorded")
+    клас = (джерело or {}).get("evidence_class")
+    спільне = {
+        "evidence_class": клас,
+        "evidence_strength": (джерело or {}).get("strength"),
+        "transferability": (джерело or {}).get("transferability"),
+        "origin_type": (джерело or {}).get("origin_type"),
+        "is_a_proven_predictive_model": False,
+        "exploratory_local_association_not_a_response_model": (
+            клас == ЛОКАЛЬНА_АСОЦІАЦІЯ),
+        "no_target_rate_is_named": True,
+        "climatic_risk": контекст.get("forward_precipitation_risk"),
+        "climatic_risk_is_a_past_frequency_not_a_forecast": True,
+        "a_sensitivity_interval_is_not_a_probability_or_ci": True,
+    }
+    if (джерело or {}).get("status") == НЕ_ВИЯВЛЕНО_ЕФЕКТУ:
+        return dict(спільне, state=НЕ_ВИЯВЛЕНО_ЕФЕКТУ,
+                    signed_conditional_delta_y=None,
+                    why="the source could not detect a difference, so there "
+                        "is no signed forward reading from this origin",
+                    detection_bound_t_ha=(джерело or {}).get(
+                        "detection_bound_t_ha"),
+                    undetected_is_not_zero=True)
+    if факт is None or Н.не_число(r):
+        return dict(спільне, state=НЕ_ОЦІНЕНО_СКЛАДОВА,
+                    signed_conditional_delta_y=None,
+                    why=("no measured yield for this field-season"
+                         if факт is None else
+                         "this evidence origin produced no ratio of its own"))
+    знакова = Н.дельта_y(факт, r)
+    знакова = None if знакова is None else round(знакова, 6)
+    плюс = None if знакова is None else round(max(0.0, знакова), 6)
+    спад = None if знакова is None else round(min(0.0, знакова), 6)
+    джерельна_модель = клас == СВІТОВИЙ_ПЕРЕНОС
+    гривня = None
+    if джерельна_модель and плюс and (ворота or {}).get("eligible"):
+        import decimal as _d
+        гривня = str((_d.Decimal(str(плюс))
+                      * _d.Decimal(ворота["price_uah_t"])).quantize(
+            _d.Decimal("0.01"), rounding=_d.ROUND_HALF_UP))
+    return dict(
+        спільне,
+        state=ОЦІНЕНО_ЧИСЛОМ,
+        signed_conditional_delta_y=знакова,
+        positive_prospective_gross_opportunity_t_ha=плюс,
+        possible_negative_signed_downside_t_ha=спад,
+        positive_prospective_gross_uah_per_ha=гривня,
+        ratio_alternative_over_recorded=r,
+        downside_is_not_a_past_loss=True,
+        downside_must_not_be_shown_as_a_gain=True,
+        a_negative_scenario_was_not_clipped_to_zero=True,
+        scenario_direction=(
+            "ALTERNATIVE_WOULD_GIVE_MORE" if знакова > 1e-9 else
+            "ALTERNATIVE_WOULD_GIVE_LESS" if знакова < -1e-9 else
+            "NO_MATERIAL_DIFFERENCE"),
+        # Гроші лише від джерельної моделі, і причина названа.
+        is_a_source_qualified_response_model=джерельна_модель,
+        money_withheld_because=(
+            None if джерельна_модель else
+            "a local observational association is a signed diagnostic "
+            "number, not a verified action response: no forward UAH is "
+            "computed from it"),
+        provenance=(джерело or {}).get("provenance"),
+    )
+
+
 def не_межа_норми(джерело):
     """Складова віддала ЧИСЛО, а не межу виявлення."""
     return (джерело or {}).get("status") != НЕ_ВИЯВЛЕНО_ЕФЕКТУ
@@ -1819,51 +1905,55 @@ def дві_на_дві(норма, знак, контекст, ворота, п�
             equivalence=світове.get("equivalence"),
             undetected_is_not_zero=True if межа else None),
     }
-    # ── МАЙБУТНЄ НОРМИ — ЛИШЕ НОРМИ ──────────────────────────────────
+    # ── МАЙБУТНЄ · КОЖНЕ ПОХОДЖЕННЯ РАХУЄ СВОЄ ──────────────────────
     #
-    # ТУТ БУВ ДЕФЕКТ. Сценарій напряму веде ОДНА складова, і спершу це
-    # число клалось у клітину норми незалежно від того, чия це складова.
-    # На справжньому поле-сезоні напрям веде ГЕНОТИП — і матриця норми
-    # показувала генотипове число як своє. Це рівно та підміна, яку
-    # Власник заборонив: генотип не має ні ховати норму, ні постачати їй
-    # гроші. Тому клітина заповнюється лише тоді, коли сценарій справді
-    # належить густоті.
-    належить_нормі = (сценарій or {}).get("d1_component") == Н.ГУСТОТА
-    веде = (сценарій or {}).get("evidence", {}).get("evidence_class")
-    знак_майбутнього = ((сценарій or {}).get("signed_conditional_delta_y")
-                        if належить_нормі else None)
+    # ДВА ДЕФЕКТИ ПІДРЯД СТОЯЛИ ТУТ, І ОБИДВА ЗАКРИТІ.
+    #
+    # Перший: клітина бралась зі сценарію НАПРЯМУ незалежно від того,
+    # чия це складова, тому матриця норми показувала генотипове число як
+    # своє. Другий: навіть після того виправлення обидві клітини
+    # підводились до ОДНОГО сценарію-переможця, і друге походження
+    # лишалось порожнім, хоч мало власне придатне відношення. Дві
+    # клітини на одному переможці — не два незалежно доказані
+    # прочитання.
+    #
+    # Тепер кожне походження рахує СВОЮ майбутню відповідь зі СВОГО
+    # відношення. Генотип тут не бере участі за побудовою, тому
+    # підмінити норму він не може в принципі.
+    майбутні = {
+        ВНУТРІШНІЙ: майбутнє_походження(локальне, знак, контекст, ворота),
+        ЗОВНІШНІЙ: майбутнє_походження(світове, знак, контекст, ворота),
+    }
     майбутнє = {}
-    for походження, клас in ((ВНУТРІШНІЙ, ЛОКАЛЬНИЙ_ПАРНИЙ),
-                            (ЗОВНІШНІЙ, СВІТОВИЙ_ПЕРЕНОС)):
-        своє = належить_нормі and (
-            веде == клас or (походження == ВНУТРІШНІЙ
-                             and веде == ЛОКАЛЬНА_АСОЦІАЦІЯ))
+    for походження, читання in майбутні.items():
         джерело = локальне if походження == ВНУТРІШНІЙ else світове
         майбутнє[походження] = _клітинка(
             походження, МАЙБУТНЄ, джерело,
-            знак_майбутнього if своє else None, ворота,
-            чому=(None if своє else
-                  "the forward scenario of this direction belongs to the "
-                  "genotype component, so the seeding-rate cell carries no "
-                  "number of its own: a genotype number must never be "
-                  "shown as a rate number"
-                  if not належить_нормі else
-                  "the forward scenario of this direction is led by the "
-                  "other evidence origin, so this cell carries no number "
-                  "of its own rather than a copy of it"),
-            positive_prospective_gross_opportunity_t_ha=(
-                (сценарій or {}).get(
-                    "positive_prospective_gross_opportunity_t_ha")
-                if своє else None),
-            possible_negative_signed_downside_t_ha=(
-                (сценарій or {}).get("possible_negative_signed_downside_t_ha")
-                if своє else None),
+            читання.get("signed_conditional_delta_y"), ворота,
+            чому=читання.get("why"),
+            positive_prospective_gross_opportunity_t_ha=читання.get(
+                "positive_prospective_gross_opportunity_t_ha"),
+            possible_negative_signed_downside_t_ha=читання.get(
+                "possible_negative_signed_downside_t_ha"),
+            positive_prospective_gross_uah_per_ha=читання.get(
+                "positive_prospective_gross_uah_per_ha"),
+            scenario_direction=читання.get("scenario_direction"),
             is_a_proven_predictive_model=False,
-            scenario_belongs_to_the_seeding_rate=належить_нормі,
-            scenario_owner_component=(сценарій or {}).get("d1_component"),
+            exploratory_local_association_not_a_response_model=читання.get(
+                "exploratory_local_association_not_a_response_model"),
+            is_a_source_qualified_response_model=читання.get(
+                "is_a_source_qualified_response_model"),
+            money_withheld_because=читання.get("money_withheld_because"),
+            downside_is_not_a_past_loss=читання.get(
+                "downside_is_not_a_past_loss"),
+            downside_must_not_be_shown_as_a_gain=читання.get(
+                "downside_must_not_be_shown_as_a_gain"),
+            a_negative_scenario_was_not_clipped_to_zero=читання.get(
+                "a_negative_scenario_was_not_clipped_to_zero"),
+            detection_bound_t_ha=читання.get("detection_bound_t_ha"),
+            computed_from_this_origin_not_from_the_direction_winner=True,
             a_genotype_number_is_never_shown_as_a_rate_number=True,
-            climatic_risk=((сценарій or {}).get("climatic_risk")
-                           if своє else None))
+            climatic_risk=читання.get("climatic_risk"))
 
     # ── НЕЗГОДА ПОКАЗУЄТЬСЯ, А НЕ УСЕРЕДНЮЄТЬСЯ ──────────────────────
     внутр, зовн = (минуле[ВНУТРІШНІЙ]["signed_t_ha"],
@@ -1911,10 +2001,14 @@ def дві_на_дві(норма, знак, контекст, ворота, п�
             "negative one"),
         "implemented_for": Н.ГУСТОТА,
         "other_directions_unchanged": True,
-        "forward_scenario_belongs_to_the_seeding_rate": належить_нормі,
-        "forward_scenario_owner_component": (сценарій or {}).get(
+        # Майбутнє рахується з ВЛАСНИХ складових норми, тому питання
+        # «чия це складова» тут більше не виникає за побудовою.
+        "forward_is_computed_per_origin_not_from_the_direction_winner": True,
+        "forward_origins_are_independently_evidenced": True,
+        "direction_level_scenario_owner_component": (сценарій or {}).get(
             "d1_component"),
         "the_genotype_neither_hides_nor_supplies_the_rate_number": True,
+        "forward_readings": майбутні,
         # ── КОНТРАСТ ПРАКТИКИ САМОЇ НОРМИ, А НЕ НАПРЯМУ ──────────────
         #
         # ТУТ БУЛА ДРУГА ПІДМІНА ТОГО САМОГО РОДУ. Контраст практики
@@ -1958,7 +2052,12 @@ def дві_на_дві(норма, знак, контекст, ворота, п�
         # ── ЗВЕДЕННЯ НОРМИ · ЛИШЕ ВЛАСНІ ЧИСЛА НОРМИ ─────────────────
         "rate_summary": {
             "signed_past_t_ha": контраст_норми,
-            "signed_future_t_ha": знак_майбутнього,
+            "signed_future_t_ha": next(
+                (ч["signed_conditional_delta_y"] for ч in майбутні.values()
+                 if ч.get("signed_conditional_delta_y") is not None), None),
+            "signed_future_by_origin": {
+                о: ч.get("signed_conditional_delta_y")
+                for о, ч in майбутні.items()},
             "contains_no_genotype_number": True,
             "why": "a rate summary carries only numbers the seeding-rate "
                    "component produced itself. A genotype observation is "
