@@ -1,0 +1,243 @@
+# -*- coding: utf-8 -*-
+"""D1 rate direction hard guard: OVER-density as well as UNDER-density.
+
+Only synthetic agronomic cases. Run from repo root:
+    python -X utf8 "перевірки/d1_контекст_норми.py"
+No original farm IDs or private measurements are stored here.
+"""
+import copy
+import pathlib
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from app.core.напрями import гібрид_d1 as D1, наука as SCI  # noqa: E402
+
+
+SEASON = 2025
+CLIMATE = {
+    "precipitation_mm": 440.0,
+    "et0_mm": 580.0,
+    "heat_sum_above_10": 2500.0,
+    "solar_radiation_mj_m2": 2800.0,
+    "days_tmax_over_30": 7.0,
+}
+
+
+def fixture(*, recorded=80, low_yields=(10.0, 10.2, 9.8),
+            high_yields=(8.9, 8.7, 8.8), missing_context=False):
+    rates = (62, 64, 66, 78, 82, 86)
+    yields = tuple(low_yields) + tuple(high_yields)
+    peers = []
+    for i, (rate, yield_t_ha) in enumerate(zip(rates, yields)):
+        peers.append({
+            "field": "TEST-%02d" % (i + 1),
+            "season": SEASON,
+            "yield_c_ha": yield_t_ha * 10.0,
+            "hybrid": "TEST-HYBRID-X",
+            "rate_raw": "%d тис. шт/га" % rate,
+            "texture": None if missing_context else "SANDY LOAM",
+            "soil_cec_cmol_kg": None if missing_context else 8.0,
+            "nitrogen_kg_ha": None if missing_context else 140.0,
+            "weather_point_id": None if missing_context else "WX-TEST-A",
+            "sowing_date": "2025-04-12",
+            "seasonal_climate": {} if missing_context else dict(CLIMATE),
+        })
+    c = {
+        "seeding_rate_record": SCI.одиниця_норми(
+            "%d тис. шт/га" % recorded),
+        "local_practice": {"recorded_rate": {"value": recorded}},
+        "recorded_hybrid": "TEST-HYBRID-X",
+        "weather_point_id": None if missing_context else "WX-TEST-A",
+        "soil_texture_class": None if missing_context else "SANDY LOAM",
+        "soil_context": {} if missing_context else {"CEC_cmol_kg": 8.0},
+        "measured_soil_zone_count": 0,
+        "nitrogen_kg_ha": None if missing_context else 140.0,
+        "recorded_sowing_date": "2025-04-12",
+        "seasonal_climate": {} if missing_context else dict(CLIMATE),
+        "critical_phase_water_deficit": "CRITICAL_PHASE_WATER_DEFICIT_UNKNOWN",
+        "established_plant_population_per_ha": None,
+        "peers": peers,
+    }
+    return c
+
+
+def rate(ctx):
+    return D1.локальна_норма({"season": SEASON}, ctx)
+
+
+class BidirectionalRateResponse(unittest.TestCase):
+    def test_01_high_rate_can_reduce_yield(self):
+        r = rate(fixture(recorded=80))
+        self.assertEqual(r["status"], D1.ОЦІНЕНО_ЧИСЛОМ)
+        self.assertGreater(r["ratio_alternative_over_recorded"], 1.0)
+        self.assertEqual(r["rate_response_direction"],
+                         "POSSIBLE_EXCESS_RATE_YIELD_PENALTY")
+        self.assertTrue(r["high_rate_can_reduce_yield"])
+        self.assertFalse(r["is_causal_identification"])
+        self.assertEqual(r["evidence_class"], D1.ЛОКАЛЬНА_АСОЦІАЦІЯ)
+        self.assertTrue(r["source_weather_and_soil_used_in_matching"])
+        self.assertTrue(r["agroclimatic_soil_support"]["supports_transfer"])
+
+    def test_02_low_rate_can_reduce_yield(self):
+        c = fixture(recorded=64,
+                    low_yields=(8.0, 8.2, 8.1),
+                    high_yields=(10.0, 10.2, 9.9))
+        r = rate(c)
+        self.assertEqual(r["status"], D1.ОЦІНЕНО_ЧИСЛОМ)
+        self.assertEqual(r["rate_response_direction"],
+                         "POSSIBLE_INSUFFICIENT_RATE_YIELD_PENALTY")
+        self.assertTrue(r["low_rate_can_reduce_yield"])
+
+    def test_03_high_rate_is_not_a_penalty_by_definition(self):
+        c = fixture(recorded=80,
+                    low_yields=(8.0, 8.2, 8.1),
+                    high_yields=(10.0, 10.2, 9.9))
+        r = rate(c)
+        self.assertLess(r["ratio_alternative_over_recorded"], 1.0)
+        self.assertFalse(r["high_rate_can_reduce_yield"])
+        self.assertEqual(r["rate_response_direction"],
+                         "RECORDED_RATE_SIDE_OUTPERFORMED_ALTERNATIVE")
+
+    def test_04_different_hybrids_cannot_invent_rate_effect(self):
+        c = fixture()
+        for p in c["peers"][3:]:
+            p["hybrid"] = "OTHER-HYBRID"
+        r = rate(c)
+        self.assertEqual(r["status"], D1.НЕ_ОЦІНЕНО_СКЛАДОВА)
+        self.assertEqual(r["why"], "RATE_RESPONSE_INSUFFICIENT_MATCHED_PEER_ARMS")
+        self.assertEqual(r["peers_rejected_by_gate"]
+                         ["NOT_SAME_RECORDED_GENOTYPE"], 3)
+
+    def test_05_weather_point_is_not_interchangeable(self):
+        c = fixture()
+        for p in c["peers"][3:]:
+            p["weather_point_id"] = "WX-TEST-B"
+        r = rate(c)
+        self.assertEqual(r["status"], D1.НЕ_ОЦІНЕНО_СКЛАДОВА)
+        self.assertEqual(r["peers_rejected_by_gate"]
+                         ["DIFFERENT_WEATHER_POINT"], 3)
+
+    def test_06_soil_texture_is_not_interchangeable(self):
+        c = fixture()
+        for p in c["peers"][3:]:
+            p["texture"] = "HEAVY CLAY"
+        r = rate(c)
+        self.assertEqual(r["status"], D1.НЕ_ОЦІНЕНО_СКЛАДОВА)
+        self.assertEqual(r["peers_rejected_by_gate"]
+                         ["DIFFERENT_SOIL_TEXTURE"], 3)
+
+    def test_07_sowing_decade_must_be_compared_when_recorded(self):
+        c = fixture()
+        for p in c["peers"][3:]:
+            p["sowing_date"] = "2025-05-20"
+        r = rate(c)
+        self.assertEqual(r["status"], D1.НЕ_ОЦІНЕНО_СКЛАДОВА)
+        self.assertEqual(r["peers_rejected_by_gate"]
+                         ["DIFFERENT_SOWING_DEKADE"], 3)
+
+    def test_08_nitrogen_nonoverlap_blocks_density_money(self):
+        c = fixture()
+        for p in c["peers"][:3]:
+            p["nitrogen_kg_ha"] = 80.0
+        for p in c["peers"][3:]:
+            p["nitrogen_kg_ha"] = 160.0
+        r = rate(c)
+        self.assertEqual(r["why"], "RATE_RESPONSE_CONFOUNDED_BY_NONOVERLAPPING_N")
+        self.assertIsNone(r.get("ratio_alternative_over_recorded"))
+        self.assertFalse(r["nitrogen_cohort_check"]
+                         ["N_response_is_not_attributed_to_seeding_rate"] is False)
+
+    def test_09_precipitation_nonoverlap_blocks_density_money(self):
+        c = fixture()
+        for p in c["peers"][:3]:
+            p["seasonal_climate"]["precipitation_mm"] = 410.0
+        for p in c["peers"][3:]:
+            p["seasonal_climate"]["precipitation_mm"] = 460.0
+        r = rate(c)
+        self.assertEqual(r["why"], "RATE_RESPONSE_CONFOUNDED_BY_AGROCLIMATE_OR_SOIL")
+        self.assertIn("SEASON_PRECIPITATION", r["agroclimatic_soil_support"]
+                      ["blocking_features"])
+
+    def test_10_solar_radiation_nonoverlap_blocks_density_money(self):
+        c = fixture()
+        for p in c["peers"][:3]:
+            p["seasonal_climate"]["solar_radiation_mj_m2"] = 2550.0
+        for p in c["peers"][3:]:
+            p["seasonal_climate"]["solar_radiation_mj_m2"] = 2950.0
+        r = rate(c)
+        self.assertIn("SEASON_RADIATION", r["agroclimatic_soil_support"]
+                      ["blocking_features"])
+
+    def test_11_heat_nonoverlap_blocks_density_money(self):
+        c = fixture()
+        for p in c["peers"][:3]:
+            p["seasonal_climate"]["heat_sum_above_10"] = 2400.0
+        for p in c["peers"][3:]:
+            p["seasonal_climate"]["heat_sum_above_10"] = 2600.0
+        r = rate(c)
+        self.assertIn("SEASON_HEAT", r["agroclimatic_soil_support"]
+                      ["blocking_features"])
+
+    def test_12_soil_cec_nonoverlap_blocks_density_money(self):
+        c = fixture()
+        for p in c["peers"][:3]:
+            p["soil_cec_cmol_kg"] = 6.0
+        for p in c["peers"][3:]:
+            p["soil_cec_cmol_kg"] = 15.0
+        r = rate(c)
+        self.assertIn("SOIL_CEC", r["agroclimatic_soil_support"]
+                      ["blocking_features"])
+
+    def test_13_no_extrapolation_beyond_peer_rate_range(self):
+        c = fixture(recorded=105)
+        r = rate(c)
+        self.assertEqual(r["why"],
+                         "TARGET_SEED_RATE_OUTSIDE_COMPARABLE_PEER_SUPPORT")
+        self.assertIsNone(r.get("ratio_alternative_over_recorded"))
+
+    def test_14_missing_weather_soil_still_allows_low_association(self):
+        c = fixture(missing_context=True)
+        r = rate(c)
+        self.assertEqual(r["status"], D1.ОЦІНЕНО_ЧИСЛОМ)
+        self.assertEqual(r["strength"].value if hasattr(r["strength"], "value")
+                         else r["strength"],
+                         "LOW")
+        self.assertTrue(any(x["state"] == "PARTIAL_CONTEXT_MEASUREMENTS"
+                            for x in r["agroclimatic_soil_support"]["checks"]))
+
+    def test_15_unknown_hybrid_cohort_can_still_evaluate_rate(self):
+        c = fixture()
+        c["recorded_hybrid"] = None
+        for p in c["peers"]:
+            p["hybrid"] = None
+        r = rate(c)
+        self.assertEqual(r["status"], D1.ОЦІНЕНО_ЧИСЛОМ)
+        self.assertTrue(r["high_rate_can_reduce_yield"])
+
+    def test_16_actual_recorded_units_not_stands(self):
+        parsed = SCI.одиниця_норми("75 тис. шт/га")
+        self.assertEqual(parsed["unit_class"], SCI.ТИС_НАСІНИН_ГА)
+        self.assertEqual(parsed["value"] * parsed["seeds_per_ha_scale"], 75000)
+        parsed_m2 = SCI.одиниця_норми("7 насінин/м2")
+        self.assertEqual(parsed_m2["value"] * parsed_m2["seeds_per_ha_scale"],
+                         70000)
+        self.assertFalse(D1.специфікація()["seed_count_converted_to_plant_stand"])
+
+    def test_17_seeding_rate_is_separate_solver_action(self):
+        self.assertEqual(D1.ДІЯ[SCI.ГУСТОТА], "action.adjust_seeding_rate")
+        self.assertEqual(D1.ДІЯ[SCI.ГЕНОТИП], "action.select_hybrid")
+
+    def test_18_context_library_does_not_transfer_pooled_11point2pct(self):
+        db = SCI.реєстр()
+        self.assertFalse(any(x["role"] == SCI.ВИКОНУВАНИЙ
+                             for x in db["records"]))
+        self.assertGreaterEqual(len(db["records"]), 9)
+        self.assertEqual(SCI.перевірити(), [])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
