@@ -10,6 +10,7 @@ on:
       - "перевірки/test_ґрунт_модельований.py"
       - "перевірки/test_p2_screen03_acceptance.py"
       - "перевірки/test_округлення_грошей_d1.py"
+      - "перевірки/test_господарства_й_кеш.py"
       - "tests/check_screen03_p2_authority.js"
       - "tests/check_screen03_d1_two_numbers.js"
       - ".github/workflows/fieldfactor-d1-check.yml"
@@ -48,6 +49,8 @@ jobs:
         run: python -X utf8 "перевірки/d1_контекст_норми.py"
       - name: Existing D1 contract and partial-data matrix
         run: python -X utf8 "перевірки/d1_гібрид_норма.py"
+      - name: Farm-scoped API cache and price correctness on Windows and POSIX
+        run: python -X utf8 "перевірки/test_господарства_й_кеш.py"
       - name: Check declared money rounding on half-cent ties (all streams and P2 identity)
         run: python -X utf8 "перевірки/test_округлення_грошей_d1.py"
       - name: Assert unaccepted Y4 cannot leak strict P2 physical booking to solver or UI
