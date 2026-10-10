@@ -181,6 +181,11 @@ def _ровесники(ц, дані):
             "rate_raw": сирий_запис_норми(дані.операція(
                 р["field"], р["season"]) or {}),
             "texture": (дані.ознаки(р["field"]) or {}).get("USDA_texture"),
+            "weather_point_id": (дані.погода(
+                р["field"], ц["crop"], р["season"]) or {}).get("метеоточка_id"),
+            "nitrogen_kg_ha": _число((дані.операція(
+                р["field"], р["season"]) or {}).get("N_кг_га")),
+
         }
         if р["field"] == ц["field"] and р["season"] == ц["season"]:
             свої = запис
@@ -260,6 +265,7 @@ def контекст_поля(ц, дані):
     return {
         "crop": ц["crop"],
         "crop_group": Н.група_культури(ц["crop"]),
+        "weather_point_id": погода_сезону.get("метеоточка_id"),
         "water_regime": водний_режим(журнал, ознаки),
         "water_regime_assumption": (
             "No explicit irrigation status recorded: not automatically "
@@ -371,6 +377,18 @@ def шари_даних(контекст):
 
 # ── ЛОКАЛЬНИЙ ПАРНИЙ КОНТРАСТ ГЕНОТИПУ ─────────────────────────────────
 
+def погодні_аналоги(контекст, кандидати):
+    """Same crop-season does not automatically imply the same weather.
+
+    Use the recorded field weather-point identity for comparability;
+    do not fabricate phase-wise weather equality when points are missing.
+    """
+    станція = контекст.get("weather_point_id")
+    if станція and any(p.get("weather_point_id") for p in кандидати):
+        return [p for p in кандидати if p.get("weather_point_id") == станція]
+    return кандидати
+
+
 def локальний_генотип(ц, контекст):
     """Той самий сезон, та сама культура, інші поля · погода спільна.
 
@@ -382,8 +400,9 @@ def локальний_генотип(ц, контекст):
     if not гібрид:
         return {"status": НЕ_ОЦІНЕНО_СКЛАДОВА, "why": ГІБРИД_НЕ_ЗАПИСАНИЙ}
     текстура = контекст["soil_texture_class"]
-    того_сезону = [р for р in контекст["peers"]
-                   if р["season"] == ц["season"] and р["hybrid"]]
+    того_сезону = погодні_аналоги(контекст, [
+        р for р in контекст["peers"]
+        if р["season"] == ц["season"] and р["hybrid"]])
     своє = [р for р in того_сезону if р["hybrid"] == гібрид]
     чуже = [р for р in того_сезону if р["hybrid"] != гібрид]
     if not своє or not чуже:
@@ -417,6 +436,10 @@ def локальний_генотип(ц, контекст):
         "alternative_hybrids_pooled": sorted({р["hybrid"] for р in чуже}),
         "alternative_arm_is_pooled_not_cherry_picked": True,
         "season_is_shared_so_weather_is_controlled": False,
+        "compared_peer_weather_point_ids": sorted({
+            p.get("weather_point_id") for p in того_сезону
+            if p.get("weather_point_id")}),
+        "weather_point_match_is_not_a_full_phase_weather_control": True,
         "leave_target_field_out": True,
         "soil_texture_comparable": співставна,
         "soil_texture_classes_in_the_contrast": sorted(текстури),
@@ -448,7 +471,8 @@ def локальна_норма(ц, контекст):
         return {"status": НЕ_ОЦІНЕНО_СКЛАДОВА, "why": ПЛЕЧЕЙ_НЕ_ВИЙШЛО,
                 "local_practice": практика}
     медіана = практика["local_practice_median"]
-    того_сезону = [р for р in контекст["peers"] if р["season"] == ц["season"]]
+    того_сезону = погодні_аналоги(контекст, [
+        р for р in контекст["peers"] if р["season"] == ц["season"]])
     за_класом = Н.порівнянні_норми(
         [(р["field"], р["rate_raw"]) for р in того_сезону])
     свої_класу = {ід: ш for ід, _, ш in (за_класом.get(клас_одиниці) or ())}
@@ -489,6 +513,10 @@ def локальна_норма(ц, контекст):
         "local_practice_median": медіана,
         "leave_target_field_out": True,
         "season_is_shared_so_weather_is_controlled": False,
+        "compared_peer_weather_point_ids": sorted({
+            p.get("weather_point_id") for p in того_сезону
+            if p.get("weather_point_id")}),
+        "weather_point_match_is_not_a_full_phase_weather_control": True,
         "is_causal_identification": False,
         "confounded_by": ["field quality",
                           "the seeding rate is chosen IN RESPONSE to the "
