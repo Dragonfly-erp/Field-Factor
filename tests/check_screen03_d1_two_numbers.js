@@ -34,22 +34,22 @@ function direction(effect,scenario,key='hybrid'){
 /* 1 · ОБИДВА ЧИСЛА Є · гривня головна, тонни поруч, частка недобору видна */
 const повний=context.d1Markup(direction(
   {effect_claim_id:EFFECT,status:'ESTIMATED',
-   diagnostic_contribution_to_yield_gap_t_ha:1.0304,
-   orientative_diagnostic_uah_per_ha:'7418.88',
-   percent_of_the_y4_shortfall_explained:0.644,
-   evidence_class:'GLOBAL_MATCHED_TRANSFER'},
-  {d1_component:'SEEDING_DENSITY',conditional_delta_y:1.0304,
-   preplanning_state:'VALUED',preplanning_gross_uah_per_ha:'7418.88'}));
+   diagnostic_contribution_to_yield_gap_t_ha:0.3,
+   orientative_diagnostic_uah_per_ha:'2160.00',
+   percent_of_the_y4_shortfall_explained:0.1875,
+   evidence_class:'LOCAL_OBSERVATIONAL_ASSOCIATION'},
+  {d1_component:'GENOTYPE',conditional_delta_y:0.3,
+   preplanning_state:'VALUED',preplanning_gross_uah_per_ha:'2160.00'}));
 assert.match(повний,/Орієнтовний історичний недобір/,'the red number must be named in Ukrainian');
 assert.match(повний,/Умовний валовий потенціал/,'the green number must be named in Ukrainian');
 assert.match(повний,/грн\/га/,'UAH per hectare must be the prominent unit');
 assert.match(повний,/т\/га/,'tonnes per hectare must remain visible as the secondary unit');
-assert.match(повний,/64% недобору/,'the share of the season shortfall must be shown');
-assert.match(повний,/перевірене світове дослідження/,'the basis of the number must be readable');
+assert.match(повний,/19% недобору/,'the share of the season shortfall must be shown');
+assert.match(повний,/спостережувана асоціація/,'the source must be honestly described as a local observational association');
 assert.match(повний,/не складаються/,'the screen must say the two numbers are not added together');
 assert.match(повний,/не повернення історичного недобору/,'the forward number must not read as a recovered loss');
 assert.match(повний,/не відняті/,'the screen must state that input costs are not subtracted');
-assert.doesNotMatch(повний,/ESTIMATED|GLOBAL_MATCHED_TRANSFER|VALUED|SEEDING_DENSITY/,'no machine state may reach the reader');
+assert.doesNotMatch(повний,/ESTIMATED|GLOBAL_MATCHED_TRANSFER|LOCAL_OBSERVATIONAL_ASSOCIATION|VALUED|SEEDING_DENSITY/,'no machine state may reach the reader');
 
 /* 2 · ЧИСЛА НЕМА · показується НАЗВАНЕ невідоме, а не нуль */
 const порожній=context.d1Markup(direction(
@@ -91,14 +91,27 @@ assert.match(перевищення,/3\s*024\s*грн\/га/u,'the forward scena
 /* 5 · БЕЗ ЦІНИ · фізика лишається, гривня — ні */
 const безЦіни=context.d1Markup(direction(
   {effect_claim_id:EFFECT,status:'ESTIMATED',
-   diagnostic_contribution_to_yield_gap_t_ha:1.0304,
+   diagnostic_contribution_to_yield_gap_t_ha:0.3,
    orientative_diagnostic_uah_per_ha:null,
    valuation_state:'NO_PRICE_RECORD_FOR_THIS_CROP'},
-  {d1_component:'SEEDING_DENSITY',conditional_delta_y:1.0304,
+  {d1_component:'GENOTYPE',conditional_delta_y:0.3,
    preplanning_state:'NO_PRICE_RECORD_FOR_THIS_CROP',preplanning_gross_uah_per_ha:null}));
-assert.match(безЦіни,/1,03 т\/га/,'the physical estimate must survive a missing price');
+assert.match(безЦіни,/0,30 т\/га/,'the physical estimate must survive a missing price');
 assert.match(безЦіни,/Ціни цієї культури/,'the missing price must be named');
 assert.doesNotMatch(безЦіни,/грн\/га<\/strong>/,'no UAH figure may appear without a price');
+
+/* 5b · Y4 DIAGNOSTIC-ONLY · physical stays, red UAH stays absent */
+const слабкийЕталон=context.d1Markup(direction(
+  {effect_claim_id:EFFECT,status:'ESTIMATED',
+   diagnostic_contribution_to_yield_gap_t_ha:0.3,
+   orientative_diagnostic_uah_per_ha:null,
+   valuation_state:'REFERENCE_NOT_MONEY_ELIGIBLE'},
+  {d1_component:'GENOTYPE',conditional_delta_y:0.3,
+   preplanning_state:'VALUED',preplanning_gross_uah_per_ha:'2160.00'}));
+assert.match(слабкийЕталон,/0,30 т\/га/,'physical contrast remains visible');
+assert.match(слабкийЕталон,/не має достатньої доказової опори/,'Y4 red-money gate must be explained in Ukrainian');
+assert.doesNotMatch(слабкийЕталон,/2160.*грн\/га.*Орієнтовний історичний недобір/,'future money must not become historical red money');
+assert.doesNotMatch(слабкийЕталон,/REFERENCE_NOT_MONEY_ELIGIBLE/,'API state stays internal');
 
 /* 6 · ЦЕЙ БЛОК НАЛЕЖИТЬ ОДНОМУ НАПРЯМОВІ · решта вісьмох його не малює */
 for(const key of ['sowing','rotation','nutrition','water','protection','tillage','liming','precision'])
