@@ -1172,6 +1172,16 @@ window.Фактор03 = (() => {
     const gainMoney=d1Money(scenario?.preplanning_gross_uah_per_ha);
     const gainTonnes=d1Tonnes(scenario?.conditional_delta_y);
     const gainReason=d1Reason(scenario?.preplanning_state)||d1Reason(scenario?.blocked_reason)||'';
+    /* LOW LOCAL ASSOCIATION IS NOT AN ESTIMATED ACTION RESPONSE.
+       A signed observational contrast can remain visible as a diagnostic
+       number, but must not be given the prominent "gross potential" name
+       reserved for a response-model-qualified prospective scenario. */
+    const exploratory=(scenario?.status==='LOCAL_ASSOCIATION_EXPLORATORY_SCENARIO'
+      || scenario?.exploratory_local_association_not_a_response_model===true);
+    const gainLabel=exploratory?'Пошуковий орієнтир · не прогноз':'Умовний валовий потенціал';
+    const gainDisclaimer=exploratory
+      ?'Це спостережувана різниця між групами полів, а не доведений приріст від заміни сорту чи норми. Без перевіреної моделі відгуку майбутню гривню не рахуємо.'
+      :'Це можливий валовий приріст наступного сезону, не повернення історичного недобору і не чистий прибуток. Витрати на насіння тут не відняті.';
     const basis=d1Classes[String((effect&&effect.evidence_class)||(scenario&&scenario.evidence&&scenario.evidence.evidence_class)||'')]||'';
     /* ГРИВНІ НЕМА, А ФІЗИЧНЕ ЧИСЛО Є · причина мусить бути НАЗВАНА.
        На реальному господарстві ціна лежить у спільній базі без
@@ -1191,7 +1201,7 @@ window.Фактор03 = (() => {
     const спільні=new Set(histParts.filter(Boolean).filter(x=>gainParts.includes(x)&&String(x).length>24));
     const sharedNoMoneyWhy=[...спільні].join(' ');
     const once=parts=>[...new Set(parts.filter(Boolean).filter(x=>!спільні.has(x)))].join(' ');
-    return `<div class="е03-decision-money"><div class="loss"><span>Орієнтовний історичний недобір</span><strong>${esc(histMoney||histTonnes||'Не встановлено')}</strong><small>${esc(once([...histParts,'Це орієнтовне пояснення частини недобору сезону, а не суворо атрибутована втрата і не бюджет.']))}</small></div><div class="gain"><span>Умовний валовий потенціал</span><strong>${esc(gainMoney||gainTonnes||'Не встановлено')}</strong><small>${esc(once([...gainParts,'Це можливий валовий приріст наступного сезону, не повернення історичного недобору і не чистий прибуток. Витрати на насіння тут не відняті.']))}</small></div></div><p class="е03-decision-note">${sharedNoMoneyWhy?esc(sharedNoMoneyWhy)+' ':''}Два числа не складаються: перше про те, що вже сталося, друге про те, що може дати інший вибір. Конкретної норми висіву й конкретного гібрида цей екран не призначає.</p>${d1PeerPatternMarkup(direction)}`;
+    return `<div class="е03-decision-money"><div class="loss"><span>Орієнтовний історичний недобір</span><strong>${esc(histMoney||histTonnes||'Не встановлено')}</strong><small>${esc(once([...histParts,'Це орієнтовне пояснення частини недобору сезону, а не суворо атрибутована втрата і не бюджет.']))}</small></div><div class="gain"><span>${esc(gainLabel)}</span><strong>${esc(gainMoney||gainTonnes||'Не встановлено')}</strong><small>${esc(once([...gainParts,gainDisclaimer]))}</small></div></div><p class="е03-decision-note">${sharedNoMoneyWhy?esc(sharedNoMoneyWhy)+' ':''}Два числа не складаються: перше про те, що вже сталося, друге про те, що може дати інший вибір. Конкретної норми висіву й конкретного гібрида цей екран не призначає.</p>${d1PeerPatternMarkup(direction)}`;
   }
   function effectMarkup(direction) {
     const effects=direction?.effect_estimates||[];
