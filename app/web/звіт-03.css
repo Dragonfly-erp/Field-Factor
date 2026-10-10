@@ -309,3 +309,44 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 @media(max-width:560px){
   .екран-03 .е03-rate-grid{grid-template-columns:1fr}
 }
+
+/* Контекст записаної норми та межа видимості дитини.
+   `е03-rate-pattern` малювався лише в одночисловому блоці D1 і стилю не
+   мав зовсім; тепер він стоїть у дитині норми, де без стилю зійшов би в
+   нерозрізнений абзац. `е03-rate-scope` прямо називає, числа яких
+   складових поїхали до своєї дитини: тихо зникати їм не можна. */
+.екран-03 .е03-rate-pattern{
+  margin:0 0 7px;
+  padding:8px 9px;
+  border:1px solid #e0e9dc;
+  border-left:3px solid #86aa7b;
+  border-radius:5px;
+  background:#fff;
+}
+.екран-03 .е03-rate-pattern h4{
+  margin:0 0 5px;
+  color:#4c664b;
+  font-size:11px;
+}
+.екран-03 .е03-rate-pattern p{
+  margin:0;
+  color:#4a5a49;
+  font-size:11px;
+  line-height:1.5;
+}
+.екран-03 .е03-rate-pattern small{
+  display:block;
+  margin-top:4px;
+  color:#70806f;
+  font-size:9px;
+  line-height:1.45;
+}
+.екран-03 .е03-rate-scope{
+  margin:7px 0 0;
+  padding:7px 9px;
+  border-left:3px solid #b79445;
+  background:#fffdf5;
+  color:#66562e;
+  font-size:10px;
+  line-height:1.5;
+}
