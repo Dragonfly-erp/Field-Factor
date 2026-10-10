@@ -46,7 +46,12 @@ assert.match(повний,/Орієнтовний історичний недо�
 assert.match(повний,/Умовний валовий потенціал/,'the green number must be named in Ukrainian');
 assert.match(повний,/грн\/га/,'UAH per hectare must be the prominent unit');
 assert.match(повний,/т\/га/,'tonnes per hectare must remain visible as the secondary unit');
-assert.match(повний,/19% недобору/,'the share of the season shortfall must be shown');
+/* Відсоток лишається, але формулювання НЕ має звучати причинно: цей
+   числитель — пошуковий контраст, обмежений недобором Y4, а не виявлена
+   частка втрати ВІД сорту чи норми. */
+assert.match(повний,/Різниця становить 19% від показаного недобору/,'the share of the shown shortfall must be stated');
+assert.match(повний,/не доведена частка втрати від сорту\/норми/,'the percentage must be explicitly denied as a proven causal share');
+assert.doesNotMatch(повний,/Це 19% недобору/,'the old causal-sounding wording must not return');
 assert.match(повний,/спостережувана асоціація/,'the source must be honestly described as a local observational association');
 assert.match(повний,/не складаються/,'the screen must say the two numbers are not added together');
 assert.match(повний,/не повернення історичного недобору/,'the forward number must not read as a recovered loss');

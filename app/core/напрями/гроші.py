@@ -65,6 +65,7 @@ import os
 # прийнятий. Фізична діагностика лишається; канонічні гроші — ні.
 ЕТАЛОН_ПОПЕРЕДНІЙ = "REFERENCE_IS_A_PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT"
 ЕТАЛОН_НЕ_ПЕРЕВІРЕНИЙ = "ACCEPTED_Y4_NOT_VERIFIED"
+ФАКТИЧНИЙ_КОНФЛІКТ = "Y0_FACTUAL_YIELD_CONTRADICTS_THE_Y4_SEAM"
 # ЄДИНИЙ КЛАС ЕТАЛОНА, ЩО ВІДКРИВАЄ КАНОНІЧНІ ГРОШІ.
 #
 # Перелік дозволених, а не перелік заборонених. Раніше ворота
@@ -503,6 +504,22 @@ def оцінити_недобір(знак, ворота, атрибуція=Non
     # прогону, тому вона йде першою. Звірка прийнятого знімка стоїть
     # далі — але однаково ПЕРЕД будь-якою оцінкою, тому канонічні
     # гроші без позитивної звірки не відкриваються жодним шляхом.
+    # СУПЕРЕЧЛИВИЙ ФАКТ НЕ ОЦІНЮЄТЬСЯ ГРОШИМА.
+    #
+    # Якщо шов Y4 цього рядка каже одне, а фактичний урожай Y0 — інше,
+    # невідомо, на якому з двох чисел стоїть недобір. Фізичний факт
+    # лишається (він Y0), діагностика лишається, канонічна історична
+    # вартість — ні: вона не вгадує, яке джерело істинне.
+    if знак.get("canonical_money_blocked_by_a_factual_conflict"):
+        вихід["state"] = ФАКТИЧНИЙ_КОНФЛІКТ
+        вихід["factual_source_reconciliation"] = знак.get(
+            "factual_source_reconciliation")
+        вихід["physical_estimate_preserved"] = True
+        вихід["why"] = ("the Y0 factual yield of this row contradicts the "
+                        "Y4 seam actual: the factual authority is Y0 and "
+                        "stays on screen, but canonical historical money is "
+                        "not computed on a contradicted row")
+        return вихід
     клас_еталона = знак.get("reference_class")
     if клас_еталона != ЕТАЛОН_ДЛЯ_КАНОНІЧНИХ_ГРОШЕЙ:
         вихід["state"] = (
@@ -837,5 +854,6 @@ def специфікація():
         "indicative_gap_uses_the_same_single_price_authority": True,
         "provisional_replay_reference_blocks_canonical_money": True,
         "provisional_replay_reference_blocks_the_physical_estimate": False,
-        "valuation_states_extra": [ЕТАЛОН_ПОПЕРЕДНІЙ, ЕТАЛОН_НЕ_ПЕРЕВІРЕНИЙ],
+        "valuation_states_extra": [ЕТАЛОН_ПОПЕРЕДНІЙ, ЕТАЛОН_НЕ_ПЕРЕВІРЕНИЙ,
+                                  ФАКТИЧНИЙ_КОНФЛІКТ],
     }

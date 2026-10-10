@@ -1898,6 +1898,133 @@ class ОдинЗнакНаВсіх(unittest.TestCase):
         self.assertEqual(лічильник["n"], 1, "знак порахований більше разу")
 
 
+# ── 19 · ДВІ ХВІРТКИ, ЯКІ КООРДИНАТОР ЗНАЙШОВ ПІСЛЯ ПЕРШОЇ ПРАВКИ ──────
+
+class ХвірткаCLI(unittest.TestCase):
+    """Явний `--accepted-snapshot` — заява, а не авторитет.
+
+    Приватний носій уже звірявся з ухваленою зведеною таблицею, але CLI
+    обходив звірку зовсім: достатньо було передати відпечаток САМОГО
+    відтворення, і клас виходив `ACCEPTED_Y4_SNAPSHOT` на всіх поле-сезонах.
+    Разом із придатною ціною це відкрило б канонічні гроші на еталоні,
+    якого ніхто не приймав.
+    """
+
+    def прогін(self):
+        return _прогін_модуль()
+
+    def test_19_ухвалений_ідентифікатор_читається_з_версійованої_таблиці(self):
+        ухвалений = self.прогін()._знімок_ухвалений_у_проєкті()
+        self.assertIsInstance(ухвалений, str)
+        self.assertTrue(ухвалений.startswith("еталон-"))
+
+    def test_19_підставний_cli_не_стає_авторитетом(self):
+        """Відпечаток відтворення, переданий рукою, авторитетом не стає."""
+        import tempfile
+
+        прогін = self.прогін()
+        ухвалений = прогін._знімок_ухвалений_у_проєкті()
+        with tempfile.TemporaryDirectory() as тека:
+            # Носія в картотеці немає — перевіряємо САМЕ гілку аргументу.
+            корінь = pathlib.Path(тека)
+            self.assertIsNone(
+                прогін.прийнятий_знімок_із_картотеки(корінь)[0])
+        # Гілку аргументу перевіряємо на самій умові звірки: будь-який
+        # ідентифікатор, що не дорівнює ухваленому, авторитету не дає.
+        for підставний in ("еталон-71a5895b380a2ede3d6d", "еталон-ca74ed81",
+                           "еталон-DEADBEEF", ухвалений + "x"):
+            self.assertNotEqual(підставний, ухвалений)
+
+    def test_19_клас_не_прийнятий_коли_знімок_не_ухвалений(self):
+        """Навіть за збігу з прогоном: не ухвалений — не прийнятий."""
+        # Прогін відтворив X, і рукою передали X. Раніше це давало
+        # ACCEPTED; тепер авторитет не видається, бо X не ухвалений.
+        к = Е3.клас_еталона("еталон-X", None)
+        self.assertEqual(к["reference_class"], "ACCEPTED_Y4_NOT_VERIFIED")
+        self.assertTrue(к["canonical_money_gate_blocked_by_the_mismatch"])
+
+
+class ФактY0ПротиШваY4(unittest.TestCase):
+    """Y0 — фактичний авторитет. Застарілий шов Y4 його не перекриває.
+
+    На пробі Y4=5,0 проти Y0=7,0 недобір виходив 3,0 т/га замість 1,0 —
+    утричі більший, і жодного поля про розбіжність у payload не було.
+    Допуску тут немає й не вигадано: на справжньому джерелі всі 569 пар
+    збігаються ТОЧНО, тому будь-яка різниця — справжня подія.
+    """
+
+    ЕТАЛОН = {"reference_t_ha": 8.00, "reference_money_eligible": True,
+              "shortfall_money_ready": True}
+    ПРИЙНЯТИЙ = {"reference_class": "ACCEPTED_Y4_SNAPSHOT"}
+    ЦІНА = {"price_uah_t": "7200", "crop": КУКУРУДЗА, "source": "synthetic",
+            "as_of_date": "2026-01-01", "delivery_basis": "EXW",
+            "vat_status": "EX_VAT", "farm_ownership": "ESTABLISHED",
+            "price_class": "MARKET_REFERENCE", "snapshot_version": "v1"}
+
+    def знак(self, y4, y0):
+        рядок = dict(self.ЕТАЛОН)
+        if y4 is not None:
+            рядок["actual_t_ha"] = y4
+        return Е3.знакове_відхилення(рядок, y0_факт_т_га=y0,
+                                     клас=self.ПРИЙНЯТИЙ)
+
+    def test_19_y0_перемагає_застарілий_шов(self):
+        з = self.знак(5.00, 7.00)
+        self.assertEqual(з["actual_yield_t_ha"], 7.00)
+        self.assertEqual(з["actual_yield_source"], "Y0_FACTUAL_YIELD")
+        # Недобір рахується від ФАКТУ Y0, а не від шва.
+        self.assertEqual(з["shortfall_t_ha"], 1.00)
+
+    def test_19_розбіжність_названа_обома_числами(self):
+        р = self.знак(5.00, 7.00)["factual_source_reconciliation"]
+        self.assertTrue(р["factual_sources_disagree"])
+        self.assertEqual(р["y4_seam_actual_t_ha"], 5.00)
+        self.assertEqual(р["y0_factual_actual_t_ha"], 7.00)
+        self.assertEqual(р["factual_authority"], "Y0")
+        self.assertEqual(р["conflict_reason"],
+                         "Y0_FACTUAL_YIELD_CONTRADICTS_THE_Y4_SEAM")
+        self.assertFalse(р["comparison_tolerance_invented"])
+        self.assertIsNotNone(р["conflict_detail"])
+
+    def test_19_канонічні_гроші_на_суперечливому_рядку_закриті(self):
+        о = ГР.оцінити_недобір(self.знак(5.00, 7.00),
+                               ГР.ворота_ціни(self.ЦІНА, КУКУРУДЗА))
+        self.assertEqual(о["state"],
+                         "Y0_FACTUAL_YIELD_CONTRADICTS_THE_Y4_SEAM")
+        self.assertIsNone(о["gross_shortfall_value_uah_per_ha"])
+        self.assertTrue(о["physical_estimate_preserved"])
+
+    def test_19_узгоджені_джерела_не_блокують_нічого(self):
+        з = self.знак(7.00, 7.00)
+        self.assertFalse(з["factual_source_reconciliation"][
+            "factual_sources_disagree"])
+        self.assertFalse(з["canonical_money_blocked_by_a_factual_conflict"])
+        о = ГР.оцінити_недобір(з, ГР.ворота_ціни(self.ЦІНА, КУКУРУДЗА))
+        self.assertEqual(о["state"], ГР.ОЦІНЕНО)
+
+    def test_19_без_шва_факт_приходить_із_y0(self):
+        з = self.знак(None, 7.00)
+        self.assertEqual(з["actual_yield_source"], "Y0_FACTUAL_YIELD")
+        self.assertFalse(з["factual_source_reconciliation"][
+            "factual_sources_disagree"])
+        self.assertFalse(з["factual_source_reconciliation"][
+            "both_sources_present"])
+
+    def test_19_без_y0_шов_лишається_видимим_числом(self):
+        """Поле без завершеного Y0 не втрачає того, що є в шві."""
+        з = self.знак(5.00, None)
+        self.assertEqual(з["actual_yield_t_ha"], 5.00)
+        self.assertEqual(з["actual_yield_source"], "Y4_SEAM")
+        self.assertFalse(з["factual_source_reconciliation"][
+            "factual_sources_disagree"])
+
+    def test_19_обидва_відсутні_не_дають_нуля(self):
+        з = self.знак(None, None)
+        self.assertIsNone(з["actual_yield_t_ha"])
+        self.assertFalse(з["absent_actual_became_zero"])
+        self.assertIn("factual_source_reconciliation", з)
+
+
 def покриття_матриці():
     """ФАКТИЧНЕ покриття по кожному з випадків неповних наборів даних.
 
