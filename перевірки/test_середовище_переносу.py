@@ -678,9 +678,12 @@ class ДаніГ:
 ЦІЛЬ_К = {"field": "F1", "crop": "Кукурудза на зерно", "season": 2025}
 
 
+АВТОРИЗОВАНЕ = "АгроІнвест"
+
+
 def смуга(єко=None, орг=None, текстура=None, норма=None, режим=None,
           культура="Кукурудза на зерно",
-          клас=None):
+          клас=None, farm=АВТОРИЗОВАНЕ):
     ознаки = {}
     if єко is not None:
         ознаки["ЄКО"] = єко
@@ -690,7 +693,7 @@ def смуга(єко=None, орг=None, текстура=None, норма=None,
         ознаки["USDA_texture"] = текстура
     с = СР.описати(ДаніГ(ознаки), dict(ЦІЛЬ_К, crop=культура), режим=режим)
     return СР.експертна_смуга(культура, с, норма,
-                              клас or СР.ТИС_НАСІНИН_ГА)
+                              клас or СР.ТИС_НАСІНИН_ГА, farm=farm)
 
 
 class ЕкспертнаСмуга(unittest.TestCase):
@@ -782,6 +785,7 @@ class ЕкспертнаСмуга(unittest.TestCase):
         с = смуга(єко=7.0, орг=2.0, текстура="SANDY LOAM", норма=50.0)
         self.assertTrue(с["any_match_is_conditional"])
         смуги = {б["condition_id"]: б for б in с["working_bands"]}
+        self.assertEqual(sorted(смуги), ["rainfed_weak_exchange_capacity"])
         б = смуги["rainfed_weak_exchange_capacity"]
         self.assertTrue(б["match_is_conditional"])
         self.assertTrue(any("NOT RECORDED" in п
@@ -815,29 +819,60 @@ class ЕкспертнаСмуга(unittest.TestCase):
         self.assertFalse(с["is_a_slope_per_cec_unit"])
         self.assertFalse(с["is_a_universal_optimum"])
 
-    def test_пороги_схожості_не_вигадані_а_подані_відстанню(self):
-        """ЄКО 7 стоїть за 8 одиниць від умови «близько 15» — і це видно."""
+    def test_точка_без_допуску_це_ПОГЛЯД_а_не_збіг(self):
+        """Виправлення: раніше «близько 15» збігалося з будь-чим.
+
+        Я показував відстань — це було чесно. Але САМ ЯРЛИК «збіг»
+        стверджував застосовність, якої ніщо не підтверджує: поле з ЄКО
+        80 потрапляло у `conditions_matched` і несло твердження
+        «записане вище робочої норми». Тепер точка без оголошеного
+        допуску живе в окремому кошику й не стверджує нічого.
+        """
         с = смуга(єко=7.0, орг=2.0, текстура="SANDY LOAM", норма=50.0)
-        смуги = {б["condition_id"]: б for б in с["working_bands"]}
-        далека = смуги["rainfed_better_exchange_capacity"]
+        self.assertNotIn("rainfed_better_exchange_capacity",
+                         с["conditions_matched"])
+        близькі = {б["condition_id"]: б
+                   for б in с["proximity_only_not_matched"]}
+        далека = близькі["rainfed_better_exchange_capacity"]
         self.assertEqual(далека["stated_cec_about"], 15.0)
         self.assertAlmostEqual(
             далека["cec_distance_from_the_stated_condition"], 8.0, places=4)
-        self.assertTrue(далека["distance_is_not_a_similarity_threshold"])
-        self.assertEqual(с["nearest_stated_condition"],
-                         "rainfed_weak_exchange_capacity")
+        self.assertTrue(далека["this_is_a_proximity_view_not_a_match"])
+        self.assertIn("never as a match", далека["why"])
+        self.assertTrue(
+            с["a_point_without_an_authorized_tolerance_is_not_a_match"])
         self.assertTrue(с["no_similarity_threshold_was_invented"])
 
+    def test_далеке_ЄКО_не_стає_збігом_точки(self):
+        """ЄКО 80 проти «близько 15» — 65 одиниць, і це не збіг."""
+        с = смуга(єко=80.0, орг=3.2, текстура="LOAM", норма=65.0)
+        self.assertEqual(с["conditions_matched"], [])
+        self.assertEqual(с["state"], СР.УМОВИ_НЕ_ЗІЙШЛИСЬ)
+        близькі = {б["condition_id"]: б
+                   for б in с["proximity_only_not_matched"]}
+        self.assertAlmostEqual(
+            близькі["rainfed_better_exchange_capacity"][
+                "cec_distance_from_the_stated_condition"], 65.0, places=4)
+        # І жодної смуги з цього не постає.
+        self.assertNotIn("working_bands", с)
+
     def test_інтерполяція_між_умовами_заборонена(self):
+        """ЄКО 11 між названими 7 і 15 — і лінії через них не проводиться.
+
+        Жодна умова тут не збігається: 7 відкидає «або менше», а 15 —
+        точка без допуску. Саме тому інтерполяція й була б спокусою, і
+        саме тому вона прямо заборонена.
+        """
         с = смуга(єко=11.0, орг=3.0, текстура="LOAM", норма=57.0)
         self.assertFalse(
             с["linear_interpolation_between_conditions_permitted"])
         self.assertIn("manufacture a gradient", с["why_no_interpolation"])
-        self.assertTrue(с["matched_conditions_are_not_averaged"])
+        self.assertEqual(с["conditions_matched"], [])
+        self.assertEqual(с["state"], СР.УМОВИ_НЕ_ЗІЙШЛИСЬ)
 
-    def test_кілька_умов_не_зводяться_в_одну(self):
+    def test_застосовні_умови_не_зводяться_в_одну(self):
         с = смуга(єко=7.0, орг=2.0, текстура="SANDY LOAM", норма=50.0)
-        self.assertGreater(len(с["working_bands"]), 1)
+        self.assertTrue(с["working_bands"])
         self.assertTrue(с["matched_conditions_are_not_averaged"])
         self.assertIn("invent a figure nobody stated", с["why_not_averaged"])
 
@@ -853,6 +888,86 @@ class ЕкспертнаСмуга(unittest.TestCase):
         self.assertEqual(с["state"], СР.НОРМА_НЕ_НА_ШКАЛІ)
         self.assertNotIn("working_bands", с)
         self.assertIn("no unit conversion to seeds is permitted", с["why"])
+
+    def test_гіпотеза_НЕ_їде_до_іншого_господарства(self):
+        """Негативна регресія на два господарства.
+
+        Той самий ґрунт, та сама культура, та сама норма — і лише
+        прямо авторизоване господарство отримує названу смугу. Раніше
+        `farm_scope: THIS_FARM_ONLY` стояв у відповіді ЯРЛИКОМ, а смуга
+        віддавалась усе одно: запис обирався лише за культурою.
+        """
+        своє = смуга(єко=7.0, орг=2.0, текстура="SANDY LOAM", норма=50.0,
+                     farm=АВТОРИЗОВАНЕ)
+        чуже = смуга(єко=7.0, орг=2.0, текстура="SANDY LOAM", норма=50.0,
+                     farm="ІНШЕ-ГОСПОДАРСТВО")
+        self.assertTrue(своє["working_bands"])
+        self.assertEqual(чуже["state"], СР.БЕЗ_АВТОРИЗАЦІЇ)
+        self.assertNotIn("working_bands", чуже)
+        self.assertEqual(чуже["requested_farm"], "ІНШЕ-ГОСПОДАРСТВО")
+        self.assertTrue(чуже["scope_is_enforced_not_merely_labelled"])
+        self.assertTrue(чуже["no_global_fallback_band_exists"])
+        self.assertIn("does not travel", чуже["why"])
+        # І жодного числа смуги в чужій відповіді немає взагалі.
+        self.assertNotIn("local_upper_working_rate_seeds_per_ha", str(чуже))
+
+    def test_неназване_господарство_теж_не_отримує_смуги(self):
+        с = смуга(єко=7.0, орг=2.0, текстура="SANDY LOAM", норма=50.0,
+                  farm=None)
+        self.assertEqual(с["state"], СР.БЕЗ_АВТОРИЗАЦІЇ)
+        self.assertIsNone(с["requested_farm"])
+        self.assertNotIn("working_bands", с)
+
+    def test_відмова_за_правом_НЕ_зветься_відсутністю_гіпотези(self):
+        """Дві різні причини не зливаються в одну.
+
+        «Гіпотези для цієї культури немає» і «гіпотеза є, але вона
+        чужа» — різні твердження, і друге не має права виглядати як
+        перше.
+        """
+        чуже = смуга(єко=7.0, орг=2.0, текстура="SANDY LOAM", норма=50.0,
+                     farm="ІНШЕ-ГОСПОДАРСТВО")
+        self.assertEqual(чуже["state"], СР.БЕЗ_АВТОРИЗАЦІЇ)
+        self.assertNotEqual(чуже["state"], СР.ГІПОТЕЗИ_НЕМА)
+        # А для культури, якої в носії немає, і для чужого господарства
+        # відповідь — відмова за правом, бо право перевіряється ПЕРШИМ.
+        пшениця = смуга(єко=7.0, орг=2.0, текстура="LOAM", норма=200.0,
+                        культура="Пшениця озима", farm=АВТОРИЗОВАНЕ)
+        self.assertEqual(пшениця["state"], СР.ГІПОТЕЗИ_НЕМА)
+
+    def test_оголошена_обовязкова_ковариата_перевіряється(self):
+        """Органіка оголошена обов'язковою — і її відсутність помічена.
+
+        Дощові умови оголошують органіку окремою обов'язковою
+        ковариатою, а перевірки на неї не було зовсім: відсутня органіка
+        маскувалась під встановлений збіг середовища.
+        """
+        без = смуга(єко=7.0, текстура="SANDY LOAM", норма=50.0)
+        self.assertTrue(без["any_match_is_conditional"])
+        б = {x["condition_id"]: x for x in без["working_bands"]}[
+            "rainfed_weak_exchange_capacity"]
+        self.assertTrue(б["match_is_conditional"])
+        self.assertTrue(any("organic matter" in п
+                            for п in б["conditional_because"]))
+        self.assertTrue(any("not established" in п
+                            for п in б["conditional_because"]))
+        # З органікою умова лишається умовною лише через режим води.
+        з_орг = смуга(єко=7.0, орг=2.0, текстура="SANDY LOAM", норма=50.0)
+        б2 = {x["condition_id"]: x for x in з_орг["working_bands"]}[
+            "rainfed_weak_exchange_capacity"]
+        self.assertFalse(any("organic matter" in п
+                             for п in б2["conditional_because"]))
+
+    def test_носій_оголошує_scope_воротами(self):
+        г = СР.гіпотези()
+        а = г["authorization"]
+        self.assertTrue(а["scope_is_enforced_not_merely_labelled"])
+        self.assertTrue(а["default_is_deny"])
+        self.assertTrue(а["no_global_fallback_band_exists"])
+        for з in г["records"]:
+            self.assertTrue(з["requires_explicit_farm_authorization"])
+            self.assertFalse(з["applies_to_an_unnamed_or_unknown_farm"])
+            self.assertTrue(з["authorized_farm_ids"])
 
     def test_культура_без_гіпотези_так_і_сказана(self):
         с = смуга(єко=15.0, орг=3.0, текстура="LOAM", норма=200.0,

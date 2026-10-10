@@ -477,6 +477,18 @@ def ризик_опадів(ряд_30, точка, погода):
 ГІПОТЕЗИ_НЕМА = "NO_EXPERT_HYPOTHESIS_FOR_THIS_CROP"
 УМОВИ_НЕ_ЗІЙШЛИСЬ = "NO_STATED_CONDITION_MATCHES_THIS_FIELD"
 НОРМА_НЕ_НА_ШКАЛІ = "RECORDED_RATE_IS_NOT_ON_THE_SEED_SCALE"
+# ── SCOPE СТАВ ВОРОТАМИ, А НЕ ЯРЛИКОМ ────────────────────────────────────
+#
+# ДЕФЕКТ, ЯКИЙ ЦЕ ЗАКРИВАЄ. `farm_scope: THIS_FARM_ONLY` стояв у відповіді
+# як ПІДПИС, а смуга віддавалась усе одно: запис обирався лише за
+# культурою. Будь-яке інше господарство з кукурудзою отримувало ВЛАСНУ
+# агрономічну думку цього господарства — 50 і 65 тис. — як свою. Це
+# втрата ізоляції даних, а не косметика.
+#
+# Тепер типова відповідь — ВІДМОВА. Запис застосовується лише до
+# господарства, яке він прямо називає; неназване або невідоме
+# господарство не отримує нічого, і глобальної смуги-запасу не існує.
+БЕЗ_АВТОРИЗАЦІЇ = "NO_FARM_SCOPED_HYPOTHESIS"
 
 _ГІПОТЕЗИ = {}
 
@@ -556,13 +568,39 @@ def _умова_підходить(умова, осі):
         if (осі.get("organic_matter") or {}).get("value") is None:
             причини.append("this condition requires MEASURED organic "
                            "matter and the field has none")
-    return (not причини), причини, умовно
+    # ── ОГОЛОШЕНА ОБОВ'ЯЗКОВА КОВАРИАТА МУСИТЬ ПЕРЕВІРЯТИСЬ ──────────
+    #
+    # Дощові умови оголошують органіку окремою обов'язковою ковариатою,
+    # а перевірки на неї не було зовсім. Відсутня органіка не відкидає
+    # умову, але ЗНИЖУЄ її застосовність із названою причиною — бо
+    # інакше вона маскувалась би під встановлений збіг середовища.
+    if умова.get("organic_matter_is_a_separate_required_covariate"):
+        if (осі.get("organic_matter") or {}).get("value") is None:
+            умовно.append("this condition declares organic matter a "
+                          "separate required covariate and the field has "
+                          "no measured value: applicability is lowered, "
+                          "not established")
+    # ── ТОЧКА БЕЗ ОГОЛОШЕНОГО ДОПУСКУ НЕ Є ЗБІГОМ ───────────────────
+    #
+    # Агроном назвав ТОЧКУ «близько 15», а не інтервал. Раніше така
+    # умова не відкидалась ніколи: поле з ЄКО 80 потрапляло в
+    # `conditions_matched` і несло твердження «записане вище робочої
+    # норми». Відстань я показував — але сам ЯРЛИК «збіг» стверджував
+    # застосовність, якої ніщо не підтверджує. Тепер це окремий кошик:
+    # погляд на близькість, не збіг.
+    близькість = bool(умова.get(
+        "cec_is_a_point_without_an_authorized_tolerance"))
+    return (not причини and not близькість), причини, умовно, близькість
 
 
-def експертна_смуга(культура, середовище, норма, клас_одиниці):
+def експертна_смуга(культура, середовище, норма, клас_одиниці, farm=None):
     """Де записана норма стоїть відносно названої робочої смуги.
 
     Віддає ПОРІВНЯННЯ й нічого більше. Числа відгуку тут не буває.
+
+    `farm` — ідентифікатор господарства, для якого рахуємо. Без нього
+    відповідь — відмова: гіпотеза одного господарства не має права
+    поїхати до іншого лише тому, що там та сама культура.
     """
     спільне = {
         "provenance_category": ЕКСПЕРТНА_ГІПОТЕЗА,
@@ -585,8 +623,25 @@ def експертна_смуга(культура, середовище, нор
         "hypotheses_version": гіпотези().get("model_version"),
         "farm_scope": "THIS_FARM_ONLY",
     }
-    запис = next((з for з in гіпотези()["records"] if з.get("crop") == культура),
-                 None)
+    # ВОРОТА ГОСПОДАРСТВА ПЕРШІ. Спершу перевіряється право, і лише
+    # потім культура: інакше відмова виглядала б як «немає гіпотези для
+    # культури» там, де гіпотеза є, але вона чужа.
+    дозволені = [з for з in гіпотези()["records"]
+                 if farm is not None
+                 and farm in (з.get("authorized_farm_ids") or ())]
+    чужі = [з for з in гіпотези()["records"]
+            if з.get("crop") == культура and з not in дозволені]
+    if чужі and not дозволені:
+        return dict(спільне, state=БЕЗ_АВТОРИЗАЦІЇ,
+                    requested_farm=farm,
+                    scope_is_enforced_not_merely_labelled=True,
+                    no_global_fallback_band_exists=True,
+                    why="a working band exists for this crop but it belongs "
+                        "to another farm's agronomist. A farm-scoped "
+                        "hypothesis does not travel to a farm it does not "
+                        "name, and there is no generic band to fall back "
+                        "on.")
+    запис = next((з for з in дозволені if з.get("crop") == культура), None)
     if запис is None:
         return dict(спільне, state=ГІПОТЕЗИ_НЕМА,
                     why="no working band was stated for this crop, and one "
@@ -617,14 +672,28 @@ def експертна_смуга(культура, середовище, нор
                         "conversion to seeds is permitted")
     насінин = float(норма) * 1000.0
 
-    підійшли, відхилені = [], []
+    def _відстань(у):
+        точка = у.get("cation_exchange_capacity_about")
+        якщо = (середовище.get("axes") or {}).get(
+            "cation_exchange_capacity") or {}
+        if точка is None or якщо.get("value") is None:
+            return None
+        return round(abs(float(якщо["value"]) - float(точка)), 4)
+
+    підійшли, відхилені, близькі = [], [], []
     for умова in запис.get("conditions") or ():
-        ок, причини, умовно = _умова_підходить(
+        ок, причини, умовно, близькість = _умова_підходить(
             умова, середовище.get("axes") or {})
-        (підійшли if ок else відхилені).append(
-            dict(умова, matched=ок, why_not=None if ок else причини,
-                 match_is_conditional=bool(умовно),
-                 conditional_because=умовно or None))
+        рядок = dict(умова, matched=ок,
+                     why_not=None if ок else причини,
+                     match_is_conditional=bool(умовно),
+                     conditional_because=умовно or None)
+        if близькість and not причини:
+            близькі.append(рядок)
+        elif ок:
+            підійшли.append(рядок)
+        else:
+            відхилені.append(рядок)
 
     вихід = dict(
         загальне,
@@ -637,20 +706,23 @@ def експертна_смуга(культура, середовище, нор
         at_or_below_the_extreme_low_edge=bool(край and насінин <= край),
         above_the_illustrative_sweep=bool(смуга and насінин > смуга[1]),
     )
+    вихід["proximity_only_not_matched"] = [
+        {"condition_id": у["condition_id"],
+         "stated_cec_about": у.get("cation_exchange_capacity_about"),
+         "cec_distance_from_the_stated_condition": _відстань(у),
+         "this_is_a_proximity_view_not_a_match": True,
+         "why": у.get("why_it_cannot_match_on_its_own")}
+        for у in близькі]
+    вихід["a_point_without_an_authorized_tolerance_is_not_a_match"] = True
     if not підійшли:
         return dict(вихід, state=УМОВИ_НЕ_ЗІЙШЛИСЬ,
                     why="none of the stated conditions applies to this "
-                        "field, so no working band is named for it")
+                        "field, so no working band is named for it. A "
+                        "condition stated as a bare point, with no "
+                        "authorized tolerance around it, is reported under "
+                        "proximity_only_not_matched and asserts nothing.")
     # Коли підійшло кілька умов, вони НЕ зводяться в одну: показуються
     # усі, бо кожна — окремий погляд на окрему ситуацію.
-    def _відстань(у):
-        точка = у.get("cation_exchange_capacity_about")
-        якщо = (середовище.get("axes") or {}).get(
-            "cation_exchange_capacity") or {}
-        if точка is None or якщо.get("value") is None:
-            return None
-        return round(abs(float(якщо["value"]) - float(точка)), 4)
-
     смуги = [{"condition_id": у["condition_id"],
               "stated_cec_about": у.get("cation_exchange_capacity_about"),
               "cec_distance_from_the_stated_condition": _відстань(у),
