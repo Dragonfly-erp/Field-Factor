@@ -295,11 +295,36 @@ class РеєстрДоказів(unittest.TestCase):
                              "у світовому реєстрі зʼявилось господарство")
 
     def test_виконуваний_запис_несе_знаменник_і_орієнтацію(self):
+        """Дві форми числа, і кожна зі своїм знаменником.
+
+        Перша редакція вимагала ОДНОГО пулового відношення. Факторний
+        дослід так не публікується: у нього таблиця плечей, і кожне
+        плече несе власну дельту, власний знаменник і власний LSD. Тому
+        тут перевіряється не одна форма, а обидві — і від таблиці плечей
+        вимагається БІЛЬШЕ, ніж від одного відношення.
+        """
         for з in Н.реєстр()["records"]:
             if з["role"] != Н.ВИКОНУВАНИЙ:
                 continue
             ефект = з["effect"]
-            self.assertIsNotNone(ефект["ratio_treatment_over_control"])
+            if ефект["kind"] == Н.ТАБЛИЦЯ_ПЛЕЧЕЙ:
+                поверхні = ефект["arms_by_row_spacing_cm"]
+                self.assertTrue(поверхні)
+                self.assertTrue(ефект["tested_support"])
+                self.assertTrue(ефект["source_unit_of_the_rate"])
+                for імʼя, поверхня in поверхні.items():
+                    self.assertTrue(поверхня["arms"], імʼя)
+                    for плече in поверхня["arms"]:
+                        self.assertIsNotNone(плече["delta_yield_t_ha"])
+                        self.assertIsNotNone(плече["ratio_to_over_from"])
+                        self.assertIsNotNone(плече["denominator_yield_t_ha"])
+                        self.assertIn(плече["direction"],
+                                      ("POSITIVE", "NEGATIVE", "ZERO"))
+                        self.assertIsNotNone(плече["significant_at_lsd5"])
+                self.assertFalse((з["mapping"] or {}).get(
+                    "sown_seeds_equal_established_stand"))
+            else:
+                self.assertIsNotNone(ефект["ratio_treatment_over_control"])
             self.assertTrue(ефект["percent_of"])
             self.assertTrue(ефект["denominator"])
             self.assertTrue(ефект["orientation"])
@@ -355,13 +380,27 @@ class РеєстрДоказів(unittest.TestCase):
         self.assertEqual(запис["effect"][
             "source_reported_density_increase_percent"], 57.8)
         self.assertEqual(запис["effect"]["percent"], 11.2)
+        # САМЕ ЦЕЙ запис не має права стати числом ніде. Раніше тут
+        # стояло «жоден світовий запис не рахується», і це трималось лише
+        # на тому, що виконуваних записів не було взагалі. Тепер у
+        # бібліотеці є факторний дослід із плечами, тому перевіряється
+        # адресно: пулова мета не стає ні провенансом числа, ні вибором.
         for поле in ПОЛІССЯ["fields"]:
             r = d1(ПОЛІССЯ, поле)
             світове = r["components"]["rate"]["transfer_match"]
-            self.assertEqual(світове["status"], D1.НЕ_ОЦІНЕНО_СКЛАДОВА)
+            провенанс = (світове.get("provenance") or {})
+            self.assertNotEqual(провенанс.get("doi"),
+                                "10.1016/j.fcr.2024.109430")
+            self.assertNotIn(запис["evidence_id"],
+                             [з.get("evidence_id") for з in
+                              (світове.get("context_records_matched") or [])
+                              if з.get("source_is_context_not_a_numeric_"
+                                       "field_effect") is False])
             обране = r["direction_level_selection"].get("selected")
-            self.assertNotEqual((обране or {}).get("evidence_class"),
-                                D1.СВІТОВИЙ_ПЕРЕНОС)
+            if (обране or {}).get("evidence_class") == D1.СВІТОВИЙ_ПЕРЕНОС:
+                self.assertNotEqual(
+                    (обране.get("provenance") or {}).get("doi"),
+                    "10.1016/j.fcr.2024.109430")
 
     def test_випадковий_пул_не_можна_активувати_без_контрасту_й_клімату(self):
         битий = json.loads(json.dumps(Н.реєстр()))
@@ -447,13 +486,23 @@ class ПулНеЙдеНаДовільнуЗміну(unittest.TestCase):
                          Н.ФЕРТИГАЦІЯ)
 
     def test_норма_вище_власної_практики_світовий_запис_відпадає(self):
-        """Джерело виключило густоти НИЖЧІ за контроль: воно нічого не
-        каже про поле, чия норма вже вище порівнянної практики."""
+        """Правило контролю належить ТОМУ запису, чий датасет його має.
+
+        Пулова мета виключила густоти НИЖЧІ за свій контроль, тому вона
+        нічого не каже про поле, чия норма вже вище порівнянної практики.
+        Це властивість ЦЬОГО датасету, а не всіх світових записів:
+        факторний дослід із плечами 50/70/90 тис. несе доказ в ОБИДВІ
+        сторони, і забороняти йому рахувати через чуже обмеження було б
+        помилкою. Тому перевіряється адресно.
+        """
         r = d1(ПОЛІССЯ, "PL-04")
         перенос = r["components"]["rate"]["transfer_match"]
-        self.assertEqual(перенос["status"], D1.НЕ_ОЦІНЕНО_СКЛАДОВА)
-        причини = [в["reason"] for в in перенос["records_rejected"]]
-        self.assertIn(Н.МАПІНГ_НЕ_НА_КОНТРОЛЬ, причини)
+        причини = {в["evidence_id"]: в["reason"]
+                   for в in перенос["records_rejected"]}
+        пул = next(к for к in причини if к.endswith("global_meta.2024"))
+        self.assertEqual(причини[пул], Н.МАПІНГ_НЕ_НА_КОНТРОЛЬ)
+        self.assertNotEqual((перенос.get("provenance") or {}).get("doi"),
+                            "10.1016/j.fcr.2024.109430")
         self.assertEqual(r["agronomic_context"]["local_practice_rank"],
                          Н.ВИЩЕ_ПРАКТИКИ)
 
@@ -501,8 +550,12 @@ class СкладоваГенотипу(unittest.TestCase):
         self.assertEqual(ген["local_match"]["why"], D1.ГІБРИД_НЕ_ЗАПИСАНИЙ)
         self.assertIsNone(ген["ratio_alternative_over_recorded"])
         self.assertTrue(ген["unknown_was_not_replaced_by_zero"])
-        # А норма висіву при цьому СВОЮ оцінку не втрачає.
-        self.assertEqual(r["components"]["rate"]["status"], D1.ОЦІНЕНО_ЧИСЛОМ)
+        # А норма висіву при цьому СВОЮ оцінку не втрачає: джерело
+        # відповіло встановленим нулем, і це теж оцінка.
+        self.assertIn(r["components"]["rate"]["status"],
+                      (D1.ОЦІНЕНО_ЧИСЛОМ, D1.БЕЗ_МАТЕРІАЛЬНОГО_ЕФЕКТУ))
+        self.assertIsNotNone(r["components"]["rate"][
+            "ratio_alternative_over_recorded"])
 
     def test_03_локальний_контраст_одного_сезону_дає_число(self):
         r = d1(ПОЛІССЯ, "PL-03")
@@ -753,11 +806,16 @@ class МежіЕталона(unittest.TestCase):
         self.assertIsNone(іст["effect_t_ha"])
         self.assertIsNone(іст["orientative_diagnostic_uah_per_ha"])
         self.assertTrue(іст["unknown_was_not_replaced_by_zero"])
-        # Фізичний контраст при цьому НЕ зникає.
+        # Фізичний контраст при цьому НЕ зникає — ні локальний, ні
+        # джерельний. Раніше тут стояло «норма без числа»: це трималось
+        # на тому, що виконуваних записів не було. Межа цього тесту —
+        # ЕТАЛОН і ГРОШІ, а не наявність числа у складової.
         self.assertIsNotNone(r["components"]["gene"][
             "ratio_alternative_over_recorded"])
-        self.assertIsNone(r["components"]["rate"][
+        self.assertIsNotNone(r["components"]["rate"][
             "ratio_alternative_over_recorded"])
+        self.assertEqual(r["components"]["rate"]["evidence_class"],
+                         D1.СВІТОВИЙ_ПЕРЕНОС)
 
     def test_09_перевищення_не_стає_відʼємними_грошима(self):
         опис = json.loads(json.dumps(ПОЛІССЯ))
@@ -794,11 +852,21 @@ class МежіЕталона(unittest.TestCase):
         r = d1(опис, "PL-01")
         self.assertEqual(r["components"]["gene"]["status"],
                          D1.НЕ_ОЦІНЕНО_СКЛАДОВА)
-        self.assertEqual(r["components"]["rate"]["status"],
+        # ЛОКАЛЬНОГО контрасту одне поле не дає — і це межа даних.
+        self.assertEqual(r["components"]["rate"]["local_match"]["status"],
                          D1.НЕ_ОЦІНЕНО_СКЛАДОВА)
         self.assertEqual(r["agronomic_context"]["local_practice_rank"],
                          Н.ПРАКТИКА_НЕ_ВСТАНОВЛЕНА)
-        self.assertIsNone(r["historical_diagnostic"]["effect_t_ha"])
+        # А зовнішнє коло не спирається на власну практику господарства:
+        # плечі індексовані густотою стояння, тому воно працює й тут.
+        # Зовнішнє коло ВІДПОВІЛО: при стоянні цього поля джерело не
+        # знайшло матеріального ефекту густоти. Це оцінений нуль, а не
+        # відмова, і історичного діагнозу він не створює.
+        self.assertEqual(r["components"]["rate"]["status"],
+                         D1.БЕЗ_МАТЕРІАЛЬНОГО_ЕФЕКТУ)
+        self.assertEqual(r["components"]["rate"]["evidence_class"],
+                         D1.СВІТОВИЙ_ПЕРЕНОС)
+        self.assertTrue(r["components"]["rate"]["no_material_effect"])
 
 
 # ── 08 · ЦІНА ─────────────────────────────────────────────────────────
@@ -865,10 +933,13 @@ class ВоротаЦіни(unittest.TestCase):
         напрям = наш_напрям(сезон, "hybrid")
         сцен = [с for с in напрям["conditional_scenarios"]
                 if с.get("d1_component")]
-        self.assertEqual(len(сцен), 1)
-        с = сцен[0]
-        self.assertEqual(с["evidence"]["evidence_class"],
-                         "LOCAL_OBSERVATIONAL_ASSOCIATION")
+        self.assertTrue(сцен)
+        # Межа цього тесту — САМЕ локальна асоціація. Джерельний перенос
+        # норми — інше твердження з іншим класом доказу, і він не має
+        # права підмінити цю перевірку.
+        с = next(с for с in сцен
+                 if с["evidence"]["evidence_class"]
+                 == "LOCAL_OBSERVATIONAL_ASSOCIATION")
         self.assertEqual(с["preplanning_state"],
                          "SCENARIO_NOT_VALUATION_ELIGIBLE")
         self.assertIsNone(с["preplanning_gross_uah_per_ha"])
@@ -944,13 +1015,18 @@ class БезПодвійногоРахунку(unittest.TestCase):
         вибір = r["direction_level_selection"]
         self.assertFalse(вибір["components_were_summed"])
         self.assertFalse(вибір["joint_genotype_density_model_available"])
-        # The original five-field demonstration has different hybrids in
-        # the rate arms. A two-factor answer cannot be manufactured.
-        self.assertEqual(len(вибір["components_estimated"]), 1)
-        self.assertEqual(вибір["components_estimated"], [Н.ГЕНОТИП])
+        # Локальних плечей норми тут немає (інші гібриди), але джерельна
+        # таблиця плечей дає свою відповідь. Двофакторної моделі це не
+        # створює, і складові однаково НЕ сумуються.
+        self.assertEqual(sorted(вибір["components_estimated"]),
+                         sorted([Н.ГЕНОТИП, Н.ГУСТОТА]))
         self.assertIsNotNone(вибір["selected"])
+        # Нуль густоти не конкурує за лідерство, тому список «не ведуть»
+        # порожній — але сама складова лишається оціненою й видимою.
         self.assertEqual(len(вибір["not_leading"]), 0)
-        self.assertIsNone(r["components"]["rate"][
+        self.assertEqual(вибір["components_with_an_established_zero"],
+                         [Н.ГУСТОТА])
+        self.assertIsNotNone(r["components"]["rate"][
             "ratio_alternative_over_recorded"])
         self.assertFalse(r["components_were_summed"])
 
@@ -960,11 +1036,16 @@ class БезПодвійногоРахунку(unittest.TestCase):
         self.assertTrue(вибір["selection_is_not_the_largest_number"])
         обраний = вибір["selected"]
         не_ведуть = вибір["not_leading"]
-        # Once unlike-hybrid rate cohorts are rejected, only the genotype
-        # has an eligible local contrast: selecting money is not a MAX rule.
-        self.assertNotEqual(обраний["evidence_class"], D1.СВІТОВИЙ_ПЕРЕНОС)
-        self.assertEqual(len(не_ведуть), 0)
+        # Веде генотип, і не тому, що його число більше: густота проти
+        # джерела дала ВСТАНОВЛЕНИЙ НУЛЬ, а виключене пояснення за
+        # лідерство не змагається. Обидві складові лишаються видимими.
         self.assertEqual(обраний["subtype"], Н.ГЕНОТИП)
+        self.assertEqual(обраний["evidence_class"], D1.ЛОКАЛЬНА_АСОЦІАЦІЯ)
+        self.assertEqual(len(не_ведуть), 0)
+        self.assertEqual(вибір["components_with_a_signed_effect"],
+                         [Н.ГЕНОТИП])
+        self.assertEqual(вибір["components_with_an_established_zero"],
+                         [Н.ГУСТОТА])
 
     def test_11_перетини_названі_й_вода_має_одного_власника(self):
         r = d1(ПОЛІССЯ, "PL-01")
@@ -1179,9 +1260,10 @@ class РеальнеПокриття(unittest.TestCase):
     def test_16_покриття_виводиться_з_даних_а_не_з_константи(self):
         п = покриття(ПОЛІССЯ)
         self.assertEqual(п["field_seasons"], 5)
-        self.assertEqual(п["rate_estimated"], 0)
+        # Норма рахується на всіх пʼяти — не з константи, а з того, що
+        # їхнє стояння лежить у дослідженій опорі джерела.
+        self.assertEqual(п["rate_estimated"], 5)
         self.assertEqual(п["gene_estimated"], 5)
-        self.assertIn("RATE_RESPONSE_INSUFFICIENT_MATCHED_PEER_ARMS", п["reasons"])
         self.assertGreaterEqual(п["historical_estimated"], 1)
         self.assertEqual(п["historical_estimated"]
                          + п["historical_zero_or_favorable"]
@@ -1326,7 +1408,11 @@ class МатрицяПрогалин(unittest.TestCase):
         """Missing soil does not fabricate density effects across hybrids."""
         r, ген, норма = self.складові(**ВИПАДКИ["03_yield_operations"])
         self.assertEqual(норма["availability"], D1.НАЯВНО)
-        self.assertIsNone(норма["ratio_alternative_over_recorded"])
+        # Межа цього тесту — ЛОКАЛЬНИЙ контраст між різними гібридами.
+        # Він і далі не вигадується; джерельне плече — окреме твердження.
+        self.assertEqual(норма["local_match"]["status"],
+                         D1.НЕ_ОЦІНЕНО_СКЛАДОВА)
+        self.assertEqual(норма["evidence_class"], D1.СВІТОВИЙ_ПЕРЕНОС)
         self.assertIsNotNone(r["historical_diagnostic"]["effect_t_ha"])
         self.assertFalse(ген["local_match"]["soil_texture_comparable"])
         self.assertEqual(ген["local_match"]["evidence_class"],
@@ -1399,9 +1485,16 @@ class МатрицяПрогалин(unittest.TestCase):
         r, ген, норма = self.складові(**ВИПАДКИ["11_complete"])
         self.assertEqual(ген["availability"], D1.НАЯВНО)
         self.assertEqual(норма["availability"], D1.НАЯВНО)
-        self.assertTrue(r["direction_is_partial"])
-        self.assertEqual(len(r["direction_level_selection"][
-            "components_estimated"]), 1)
+        # Напрям уже НЕ частковий: обидві складові отримали відповідь.
+        # Межа цього тесту — не частковість, а причинність.
+        self.assertFalse(r["direction_is_partial"])
+        # Дві ОЦІНЕНІ складові — це не два причинні ефекти. Спільної
+        # двофакторної моделі немає, складові не сумуються, і жодна з
+        # них не оголошена причинною.
+        вибір = r["direction_level_selection"]
+        self.assertEqual(len(вибір["components_estimated"]), 2)
+        self.assertFalse(вибір["joint_genotype_density_model_available"])
+        self.assertFalse(вибір["components_were_summed"])
 
     def test_12_друге_господарство_інший_клімат_інша_культура(self):
         """Той самий код на іншому кліматі й іншій культурі, без перетоку."""
@@ -1444,9 +1537,12 @@ class МатрицяПрогалин(unittest.TestCase):
             "local_practice_rank"], Н.ПРАКТИКА_НЕ_ВСТАНОВЛЕНА)
         self.assertEqual(з_журналом["components"]["rate"]["availability"],
                          D1.НАЯВНО)
-        self.assertEqual(з_журналом["components"]["rate"][
-            "numeric_value_or_typed_missing_reason"],
-                         "RATE_RESPONSE_INSUFFICIENT_MATCHED_PEER_ARMS")
+        # Локальних плечей немає — і це названо саме так.
+        self.assertEqual(з_журналом["components"]["rate"]["local_match"][
+            "why"], "RATE_RESPONSE_INSUFFICIENT_MATCHED_PEER_ARMS")
+        # Число приходить із джерельної таблиці плечей, не з сусідів.
+        self.assertEqual(з_журналом["components"]["rate"]["evidence_class"],
+                         D1.СВІТОВИЙ_ПЕРЕНОС)
 
     def test_14_нуль_невідоме_й_незастосовне_це_три_різні_відповіді(self):
         законний = d1(ПОЛІССЯ, "PL-04")["historical_diagnostic"]

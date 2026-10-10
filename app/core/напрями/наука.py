@@ -48,7 +48,20 @@ from app.core import evidence_runtime as E
 # ── ВИДИ ОПУБЛІКОВАНОГО ЕФЕКТУ ───────────────────────────────────────────
 ВІДНОШЕННЯ = "RATIO_TREATMENT_OVER_CONTROL"
 ТРЕНД_ЗА_РІК = "ABSOLUTE_DELTA_PER_BREEDING_YEAR"
-ВИДИ_З_ЧИСЛОМ = (ВІДНОШЕННЯ,)
+# ТАБЛИЦЯ ПЛЕЧЕЙ · ДРУГА ФОРМА ЧИСЛОВОГО ДОКАЗУ.
+#
+# Перша редакція приймала виконуваний запис ЛИШЕ як одне пулове
+# відношення. Справжній source-level доказ так не приходить: польовий
+# факторний дослід публікує ТАБЛИЦЮ плечей — по врожаю на кожен рівень
+# густоти, з власним LSD. Викласти її одним відношенням означало б або
+# вибрати одне плече й замовчати решту, або видати один дослід за
+# пʼятдесят окремих «джерел».
+#
+# Тому тут другий вид ефекту. Він нічого не послаблює: його гілка
+# валідації вимагає БІЛЬШОГО за гілку відношення — самі плечі, оголошену
+# опору, оголошену одиницю рівня й підставу значимості.
+ТАБЛИЦЯ_ПЛЕЧЕЙ = "ARM_TABLE_OF_SIGNED_CONTRASTS"
+ВИДИ_З_ЧИСЛОМ = (ВІДНОШЕННЯ, ТАБЛИЦЯ_ПЛЕЧЕЙ)
 
 # ── ВОДНИЙ РЕЖИМ · із записів, не з вигаданого порога ────────────────────
 БЕЗ_ПОЛИВУ = "RAINFED_NO_IRRIGATION_RECORD"
@@ -96,6 +109,10 @@ from app.core import evidence_runtime as E
 БРАКУЄ_ЗАПИСУ = "REQUIRED_FARM_RECORD_IS_ABSENT"
 МАПІНГ_НЕ_НА_КОНТРОЛЬ = "RECORDED_PRACTICE_DOES_NOT_MAP_TO_THE_SOURCE_CONTROL"
 ЛИШЕ_КОНТЕКСТНИЙ = "RECORD_IS_CONTEXT_ONLY_AND_CARRIES_NO_TRANSFERABLE_NUMBER"
+ПОЗА_ОПОРОЮ = "RECORDED_RATE_LIES_OUTSIDE_THE_TESTED_SUPPORT_OF_THE_SOURCE"
+ОДИНИЦЯ_НЕ_НА_ШКАЛІ = "RECORDED_UNIT_CANNOT_BE_PLACED_ON_THE_SOURCE_SCALE"
+НЕМА_МАТЕРІАЛЬНОГО_ЕФЕКТУ = "NO_MATERIAL_DENSITY_EFFECT_AT_THIS_STAND"
+ПОСІВ_НЕ_СТОЯННЯ = "SOWN_SEEDS_ARE_AN_UPPER_BOUND_ON_THE_STAND_NOT_THE_STAND"
 
 _КЕШ = {}
 
@@ -171,8 +188,11 @@ def перевірити(дані=None):
         if ефект.get("kind") not in ВИДИ_З_ЧИСЛОМ:
             якщо({"where": ід, "problem": "EXECUTABLE_RECORD_WITHOUT_A_"
                                           "TRANSFERABLE_EFFECT_KIND"})
-        if not isinstance(ефект.get("ratio_treatment_over_control"),
-                          (int, float)):
+        таблиця = ефект.get("kind") == ТАБЛИЦЯ_ПЛЕЧЕЙ
+        if таблиця:
+            проблеми.extend(_перевірити_плечі(ід, запис))
+        elif not isinstance(ефект.get("ratio_treatment_over_control"),
+                            (int, float)):
             якщо({"where": ід, "problem": "EXECUTABLE_RECORD_WITHOUT_A_RATIO"})
         if not ефект.get("orientation"):
             якщо({"where": ід, "problem": "EFFECT_ORIENTATION_MISSING"})
@@ -223,6 +243,51 @@ def перевірити(дані=None):
                                           "NUMBER"})
         if not невизначеність.get("type"):
             якщо({"where": ід, "problem": "UNCERTAINTY_TYPE_NOT_DECLARED"})
+    return проблеми
+
+
+def _перевірити_плечі(ід, запис):
+    """Ворота ТАБЛИЦІ ПЛЕЧЕЙ · строгіші за ворота одного відношення.
+
+    Кожне плече мусить нести знакову дельту, свій знаменник і підставу
+    значимості. Без оголошеної опори таблиця не має права виконуватись:
+    інакше перше ж поле поза дослідженим діапазоном отримає число, якого
+    дослід не міряв.
+    """
+    ефект = запис.get("effect") or {}
+    мапінг = запис.get("mapping") or {}
+    проблеми = []
+    якщо = проблеми.append
+    поверхні = ефект.get("arms_by_row_spacing_cm") or ефект.get("arms") or {}
+    if not isinstance(поверхні, dict) or not поверхні:
+        якщо({"where": ід, "problem": "ARM_TABLE_WITHOUT_ARMS"})
+        return проблеми
+    опора = ефект.get("tested_support") or {}
+    if not опора:
+        якщо({"where": ід, "problem": "ARM_TABLE_WITHOUT_A_DECLARED_SUPPORT"})
+    if not ефект.get("source_unit_of_the_rate"):
+        якщо({"where": ід, "problem": "ARM_TABLE_WITHOUT_A_DECLARED_RATE_UNIT"})
+    if not (запис.get("uncertainty") or {}).get("type"):
+        якщо({"where": ід, "problem": "ARM_TABLE_WITHOUT_AN_UNCERTAINTY_TYPE"})
+    if мапінг.get("sown_seeds_equal_established_stand"):
+        якщо({"where": ід,
+              "problem": "ARM_TABLE_CLAIMS_SOWN_SEEDS_ARE_THE_STAND"})
+    if мапінг.get("interpolation_between_tested_steps_permitted"):
+        якщо({"where": ід,
+              "problem": "ARM_TABLE_PERMITS_INTERPOLATION_BETWEEN_STEPS"})
+    for імʼя, поверхня in поверхні.items():
+        плечі = (поверхня or {}).get("arms") if isinstance(поверхня, dict) \
+            else поверхня
+        if not плечі:
+            якщо({"where": ід, "problem": "ARM_SURFACE_WITHOUT_ARMS",
+                  "surface": імʼя})
+            continue
+        for плече in плечі:
+            for ключ in ("delta_yield_t_ha", "denominator_yield_t_ha",
+                         "significant_at_lsd5", "direction"):
+                if плече.get(ключ) is None:
+                    якщо({"where": ід, "problem": "ARM_FIELD_MISSING",
+                          "surface": імʼя, "field": ключ})
     return проблеми
 
 
@@ -433,6 +498,139 @@ def відношення(запис, записане_це="CONTROL"):
         "denominator": ефект.get("denominator"),
         "inverted": записане_це == "TREATMENT",
         "percent_of_a_yield_gap": False,
+    }
+
+
+def конверт_плечей(запис, норма, клас_одиниці, сходість=None):
+    """Знакова відповідь ТАБЛИЦІ ПЛЕЧЕЙ на записану норму господарства.
+
+    ЩО САМЕ ТУТ ВІДБУВАЄТЬСЯ. Плечі індексовані густотою СТОЯННЯ, а
+    господарство записує НОРМУ ВИСІВУ. Це різні величини, і перевідного
+    коефіцієнта тут немає: посіяні насінини — лише ВЕРХНЯ межа стояння.
+    Тому замість вигаданої сходості повертається конверт:
+
+      · `stand_upper_bound` — стояння при 100 % сходості, тобто сама норма;
+      · плечі, застосовні САМЕ при цій верхній межі;
+      · плечі, застосовні при будь-якому стоянні від найнижчого
+        дослідженого рівня до цієї межі;
+      · знаковий конверт лише з тих плечей, які джерело оголосило
+        ЗНАЧИМИМИ за власним LSD.
+
+    Якщо сходість справді виміряна, викликач передає її, і конверт
+    звужується до одного рівня. Без неї точкового числа не буває.
+
+    Нуль тут — РЕЗУЛЬТАТ. Коли жодне застосовне плече не значиме,
+    відповідь — «немає матеріального ефекту», а не відмова.
+    """
+    ефект = запис.get("effect") or {}
+    if ефект.get("kind") != ТАБЛИЦЯ_ПЛЕЧЕЙ:
+        return {"state": "RECORD_IS_NOT_AN_ARM_TABLE",
+                "effect_kind": ефект.get("kind")}
+    масштаб = ШКАЛА_НАСІНИН.get(клас_одиниці)
+    if масштаб is None or не_число(норма):
+        return {"state": ОДИНИЦЯ_НЕ_НА_ШКАЛІ,
+                "recorded_unit_class": клас_одиниці,
+                "scale_known_for": sorted(ШКАЛА_НАСІНИН),
+                "why": "the recorded rate cannot be expressed on the seed "
+                       "scale, so it cannot be compared with a stand at all"}
+    насінин = float(норма) * масштаб
+    опора = ефект.get("tested_support") or {}
+    низ = опора.get("min_tested_plants_per_ha")
+    верх = опора.get("max_tested_plants_per_ha")
+    стояння_межа = насінин if сходість is None else насінин * float(сходість)
+    if низ is not None and стояння_межа < низ:
+        return {"state": ПОЗА_ОПОРОЮ, "sown_seeds_per_ha": насінин,
+                "stand_upper_bound_plants_per_ha": стояння_межа,
+                "tested_support_plants_per_ha": [низ, верх],
+                "side": "BELOW", "emergence_measured": сходість is not None,
+                "why": "even at full emergence this stand is below the "
+                       "lowest density the source tested"}
+    if верх is not None and (сходість is not None and стояння_межа > верх):
+        return {"state": ПОЗА_ОПОРОЮ, "sown_seeds_per_ha": насінин,
+                "stand_plants_per_ha": стояння_межа,
+                "tested_support_plants_per_ha": [низ, верх],
+                "side": "ABOVE", "emergence_measured": True,
+                "why": "the measured stand is above the highest density the "
+                       "source tested"}
+    стеля = min(стояння_межа, верх) if верх is not None else стояння_межа
+    поверхні = ефект.get("arms_by_row_spacing_cm") or {}
+    при_межі, у_діапазоні = [], []
+    for імʼя, поверхня in sorted(поверхні.items()):
+        for плече in (поверхня or {}).get("arms") or ():
+            звідки = плече.get("from_plants_per_ha")
+            куди = плече.get("to_plants_per_ha")
+            if звідки is None or куди is None:
+                continue
+            запис_плеча = dict(плече, surface=імʼя)
+            # УСІ плечі таблиці лежать у дослідженій опорі за побудовою.
+            # Обмежувати їх стоянням поля не можна: питання «що дасть
+            # зміна густоти» саме й означає рух ВГОРУ від того рівня, де
+            # поле стоїть, тобто `куди` має право перевищувати стеля.
+            у_діапазоні.append(запис_плеча)
+            if abs(звідки - стеля) < 1e-6:
+                при_межі.append(запис_плеча)
+    # ── РІШЕННЯ БЕРЕТЬСЯ ВІД ТОГО РІВНЯ, ДЕ ПОЛЕ СТОЇТЬ ─────────────────
+    #
+    # Перша редакція брала НАЙВИГІДНІШЕ плече з усього припустимого
+    # діапазону. Для поля, яке сіє 78 тис., це означало плече «від 50
+    # тис. угору» — тобто обіцянку приросту, якого там немає, бо поле вже
+    # стоїть набагато вище. Саме про цю підміну й попереджав Власник.
+    #
+    # Тому вирішальні плечі — ті, що починаються з НАЙВИЩОГО дослідженого
+    # рівня, який не перевищує стояння поля. Решта лишається окремо
+    # названою ЧУТЛИВІСТЮ на випадок, коли стояння справді нижче, і
+    # вимірювання стояння цю невизначеність закриває.
+    рівні = sorted({п["from_plants_per_ha"] for п in у_діапазоні})
+    опорний = max([р for р in рівні if р <= стеля], default=None)
+    вирішальні = [п for п in у_діапазоні
+                  if опорний is not None
+                  and п["from_plants_per_ha"] == опорний]
+    значимі = [п for п in вирішальні if п.get("significant_at_lsd5")]
+    чутливість = [п for п in у_діапазоні
+                  if опорний is not None
+                  and п["from_plants_per_ha"] < опорний]
+    вище_опори = (опорний is None or not вирішальні)
+    дельти = [float(п["delta_yield_t_ha"]) for п in значимі]
+    return {
+        "state": (НЕМА_МАТЕРІАЛЬНОГО_ЕФЕКТУ if not значимі
+                  else "SIGNED_ARM_ENVELOPE"),
+        "decision_level_plants_per_ha": опорний,
+        "decision_arms": вирішальні,
+        "stand_is_at_or_above_the_highest_tested_level": вище_опори,
+        "why_the_decision_level": (
+            "the arms that start at the highest tested density not above "
+            "this field's stand: a field already standing there cannot be "
+            "promised the gain of moving up from the lowest tested density"),
+        "sensitivity_arms_if_the_stand_is_lower": чутливість,
+        "measuring_the_stand_would_close_this": bool(чутливість)
+        and сходість is None,
+        "sown_seeds_per_ha": насінин,
+        "recorded_unit_class": клас_одиниці,
+        "source_rate_unit": ефект.get("source_unit_of_the_rate"),
+        "emergence_measured": сходість is not None,
+        "stand_upper_bound_plants_per_ha": стояння_межа,
+        "stand_used_plants_per_ha": стеля,
+        "tested_support_plants_per_ha": [низ, верх],
+        "sown_seeds_are_an_upper_bound_on_the_stand": сходість is None,
+        "why_not_a_point_estimate": (
+            None if сходість is not None else ПОСІВ_НЕ_СТОЯННЯ),
+        "arms_applicable_at_the_stand_bound": при_межі,
+        "arms_applicable_across_the_admissible_range": у_діапазоні,
+        "significant_arms": значимі,
+        "signed_envelope_t_ha": {
+            "lower": round(min(дельти), 6) if дельти else 0.0,
+            "upper": round(max(дельти), 6) if дельти else 0.0,
+            "central_is_not_invented": True,
+            "meaning": ("lower and upper are the smallest and largest "
+                        "SIGNIFICANT published arm deltas admissible for "
+                        "this stand; a zero envelope means the source found "
+                        "no material density effect here"),
+        },
+        "no_material_effect": not значимі,
+        "lsd_basis": {імʼя: (п or {}).get("lsd5_density_t_ha")
+                      for імʼя, п in sorted(поверхні.items())},
+        "surfaces_kept_separate_because": (запис.get("mapping") or {}).get(
+            "why_row_spacing_matters"),
     }
 
 
