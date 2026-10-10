@@ -13,6 +13,7 @@ on:
       - "перевірки/test_господарства_й_кеш.py"
       - "перевірки/test_d1_ринкові_котирування.py"
       - "перевірки/test_плечі_густоти.py"
+      - "перевірки/test_середовище_переносу.py"
       - "docs/product/implementation/FIELDFACTOR_COORDINATOR_OPERATING_HANDOFF_D1_2026-10-10.md"
       - "tests/check_screen03_p2_authority.js"
       - "tests/check_screen03_d1_two_numbers.js"
@@ -58,6 +59,8 @@ jobs:
       # прогону. Тут вона стає обовʼязковою.
       - name: Arm table · decision level, detection bound, no kg to seeds
         run: python -X utf8 "перевірки/test_плечі_густоти.py"
+      - name: Field environment vs declared source envelope · silence is not a match
+        run: python -X utf8 "перевірки/test_середовище_переносу.py"
       - name: Farm-scoped API cache and price correctness on Windows and POSIX
         run: python -X utf8 "перевірки/test_господарства_й_кеш.py"
       - name: One-time sourced market quote import · no duplicate farm prices

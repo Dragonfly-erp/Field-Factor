@@ -527,6 +527,11 @@ def гібрид(ц, дані, знак=None):
                 "ratio_alternative_over_recorded"),
             "local_match": ген.get("local_match"),
             "transfer_match": ген.get("transfer_match"),
+            # Числова звірка середовища поля з конвертом джерела. Без
+            # неї «перенос» читався б як зіставлення, якого ніхто не
+            # перевіряв.
+            "environment_match": ((ген.get("transfer_match") or {})
+                                  .get("environment_match")),
             # ── МЕЖА, А НЕ НУЛЬ ─────────────────────────────────
             # Коли джерело не змогло побачити різницю, читач мусить
             # бачити САМУ МЕЖУ. Інакше «не виявлено» зовні не
@@ -568,6 +573,11 @@ def гібрид(ц, дані, знак=None):
                 "ratio_alternative_over_recorded"),
             "local_match": норма_скл.get("local_match"),
             "transfer_match": норма_скл.get("transfer_match"),
+            # Числова звірка середовища поля з конвертом джерела. Без
+            # неї «перенос» читався б як зіставлення, якого ніхто не
+            # перевіряв.
+            "environment_match": ((норма_скл.get("transfer_match") or {})
+                                  .get("environment_match")),
             "peer_yield_comparison": норма_скл.get("peer_yield_comparison"),
             # ── МЕЖА, А НЕ НУЛЬ ─────────────────────────────────
             # Коли джерело не змогло побачити різницю, читач мусить
@@ -582,6 +592,12 @@ def гібрид(ц, дані, знак=None):
             "arm_envelope": норма_скл.get("arm_envelope"),
             "seed_count_is_not_a_plant_stand": True,
             "emergence_fraction_assumed": False},
+        # ── СЕРЕДОВИЩЕ ПОЛЯ · ВІСЬ ЗА ВІССЮ ──────────────────────────
+        #
+        # Один блок на напрям, не копія в кожній складовій: інакше два
+        # списки осей того самого поля могли б розійтись.
+        "field_environment": (d1.get("agronomic_context") or {}).get(
+            "field_environment"),
         "direction_level_selection": d1["direction_level_selection"],
         "source_layers_present": d1["source_layers_present"],
         "external_modelled_soil_context": модель_ґрунту,
