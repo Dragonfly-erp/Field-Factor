@@ -42,7 +42,13 @@ const context={
   esc:v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
   num:(v,digits=0)=>Number.isFinite(Number(v))?Number(v).toLocaleString('uk-UA',{minimumFractionDigits:digits,maximumFractionDigits:digits}):'—',
 };
+/* Дерево рішень · чиста дані-декларація. Воно потрібне в контексті, бо
+   дитини беруться з нього, а не з другого списку в рендерері. */
+const gBegin=source.indexOf('  const decisionGroups = [');
+const gEnd=source.indexOf('\n  ];',gBegin);
+assert(gBegin>=0&&gEnd>gBegin,'the decision tree declaration must be present');
 vm.createContext(context);
+vm.runInContext(source.slice(gBegin,gEnd+5),context);
 vm.runInContext(source.slice(aBegin,aEnd),context);
 vm.runInContext(source.slice(bBegin,bEnd),context);
 /* `const`-помічники живуть у лексичній області контексту й самі
@@ -271,7 +277,14 @@ assert(!ПЛЮС_ЧИСЛА.test(практика),
   'an unfavourable recorded rate must not be rendered with a plus');
 
 /* ── 7 · ДИТЯЧІ ЧІПИ Є В АКТИВНОМУ ШЛЯХУ ─────────────────────────── */
-for(const дитина of ['Підбір гібриду / сорту','Норма висіву','Взаємодія генотипу й густоти'])
+vm.runInContext('globalThis.__children=d1RateChildren;'
+  +"globalThis.__tree=decisionGroups.find(g=>g.key==='hybrid').children;",context);
+/* Дитини НЕ дублюються списком у рендерері: вони беруться з дерева. */
+assert.deepStrictEqual(context.__children,context.__tree,
+  'the rate child chips must come from the decision tree, not from a second list');
+assert(context.__tree.includes('Норма висіву'),
+  'the decision tree must still declare the seeding-rate child');
+for(const дитина of context.__tree)
   assert(html.includes(`data-f03-child="${context.esc(дитина)}"`),
     `the active path must offer the «${дитина}» child chip`);
 assert(/data-f03-child="Норма висіву" aria-pressed="true"/.test(html),
