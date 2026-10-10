@@ -551,6 +551,95 @@ def перевірити_ціну(дані, поля, маски):
          "жодного запиту в мережу під час розрахунку")
 
 
+def перевірити_середовище(поля):
+    """ЧИСЛОВА звірка середовищ · проза більше не рахується за зіставлення.
+
+    До цієї сторожі запис бібліотеки допускався до поля за культурою,
+    режимом води й опорою норми. Власне агроклиматичне зіставлення
+    жило РЕЧЕННЯМ у полі `source_agroclimatic_match_rule`, і ніщо
+    його не перевіряло: поле із зміряною текстурою отримувало плече з
+    кальцієвого чорнозему, бо проза твердила, що це близький аналог.
+
+    Тут перевіряється, що звірка справді їде з кожним переносом, що
+    мовчання джерела рахується мовчанням, і що невідоме на боці поля
+    не підмінене нулем.
+    """
+    print("=== РЕАЛЬНИЙ ПРОДУКТ · ЧИСЛОВА ЗВІРКА СЕРЕДОВИЩ")
+    середовища, звірки = [], []
+    for п in поля:
+        for с in п.get("seasons", ()):
+            for н in с.get("directions", ()):
+                if н.get("direction_key") != "hybrid":
+                    continue
+                ск = н.get("component_assessments") or {}
+                сер = ск.get("field_environment")
+                if сер:
+                    середовища.append(сер)
+                for імʼя in ("gene", "rate"):
+                    зм = (ск.get(імʼя) or {}).get("environment_match")
+                    if зм:
+                        звірки.append((імʼя, зм))
+
+    каже(bool(середовища), "середовище поля складається на поле-сезонах",
+         len(середовища))
+    зміряно = collections.Counter(с["measured_axis_count"] for с in середовища)
+    print("    зміряних осей на поле-сезон:", dict(sorted(зміряно.items())))
+    каже(all(с["missing_axis_is_omitted_never_zeroed"] for с in середовища),
+         "незміряна вісь ВИПАДАЄ, а не стає нулем")
+    каже(all(с["axes"]["water_regime"][
+                 "irrigation_was_not_inferred_from_rainfall"]
+             for с in середовища),
+         "полив НІДЕ не виведений з опадів")
+    каже(all(с["no_root_zone_water_balance"]
+             and с["no_pedotransfer_or_moisture_prediction"]
+             and с["no_independent_water_penalty"] for с in середовища),
+         "жодного запасу вологи, педотрансферу чи власної водної кари")
+    каже(all(с["fertility_mechanism"][
+                 "no_synthetic_fertility_index_is_computed"]
+             for с in середовища),
+         "синтетичного індексу родючості не пораховано ніде")
+    нулі = [с for с in середовища
+            if any((с["axes"][і]["value"] == 0
+                    and с["axes"][і]["measurement"] != "MEASURED_HERE")
+                   for і in с["axis_order"])]
+    каже(not нулі, "жодна НЕзміряна вісь не несе нуля", len(нулі))
+
+    каже(bool(звірки), "звірка середовищ їде з переносами", len(звірки))
+    if звірки:
+        порівнянних = collections.Counter(
+            зм["comparable_axis_count"] for _, зм in звірки)
+        мовчань = collections.Counter(
+            len(зм["source_is_silent_about"]) for _, зм in звірки)
+        print("    порівнянних осей у переносах:", dict(sorted(порівнянних.items())))
+        print("    осей, про які джерело МОВЧИТЬ:", dict(sorted(мовчань.items())))
+        каже(all(зм["silence_counts_as_neither_match_nor_mismatch"]
+                 for _, зм in звірки),
+             "мовчання джерела НЕ зараховане ні за збіг, ні за розбіжність")
+        каже(all(не_перетинаються(зм) for _, зм in звірки),
+             "кошики станів не перетинаються: вісь стоїть рівно в одному")
+        каже(all(зм["comparable_axis_count"]
+                 == len(зм["inside"]) + len(зм["outside"])
+                 for _, зм in звірки),
+             "порівнянними названо рівно ті осі, які справді порівняно")
+        без_опори = [зм for _, зм in звірки if зм["comparable_axis_count"] == 0]
+        каже(bool(без_опори) == bool(
+                 [зм for _, зм in звірки if зм["unstated_axes_lower_confidence"]
+                  and зм["comparable_axis_count"] == 0]),
+             "перенос без жодної порівнянної осі прямо це оголошує",
+             len(без_опори))
+        print("    переносів, де не зійшлась ЖОДНА вісь: %d з %d"
+              % (len(без_опори), len(звірки)))
+
+
+def не_перетинаються(зм):
+    кошики = ("inside", "outside", "source_is_silent_about",
+              "field_is_not_measured_for",
+              "compatible_only_because_the_field_side_is_not_recorded",
+              "not_comparable")
+    усі = [і for к in кошики for і in зм[к]]
+    return len(усі) == len(set(усі)) == len(зм["axis_order"])
+
+
 def перевірити_деградацію(корінь, farm):
     """Екран без допоміжних носіїв · 133 поля лишаються, числа — названі.
 
@@ -646,6 +735,7 @@ def main():
             корінь, args.farm_id, args.accepted_snapshot)
         перевірити_ціну(дані, поля, маски)
         перевірити_тожсамість(корінь, дані, поля)
+        перевірити_середовище(поля)
         перевірити_деградацію(корінь, args.farm_id)
     except FileNotFoundError as біда:
         if args.вимагати_джерело:
