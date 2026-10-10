@@ -110,7 +110,7 @@ const слабкийЕталон=context.d1Markup(direction(
    preplanning_state:'VALUED',preplanning_gross_uah_per_ha:'2160.00'}));
 assert.match(слабкийЕталон,/0,30 т\/га/,'physical contrast remains visible');
 assert.match(слабкийЕталон,/не має достатньої доказової опори/,'Y4 red-money gate must be explained in Ukrainian');
-assert.doesNotMatch(слабкийЕталон,/2160.*грн\/га.*Орієнтовний історичний недобір/,'future money must not become historical red money');
+assert.doesNotMatch(слабкийЕталон.split('<div class="gain">')[0],/грн\/га<\/strong>/,'red-money card must not display unapproved money');
 assert.doesNotMatch(слабкийЕталон,/REFERENCE_NOT_MONEY_ELIGIBLE/,'API state stays internal');
 
 /* 6 · ЦЕЙ БЛОК НАЛЕЖИТЬ ОДНОМУ НАПРЯМОВІ · решта вісьмох його не малює */
