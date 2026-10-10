@@ -1,0 +1,525 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Два полюси × два походження доказу · і ЗНАКОВА записана практика.
+
+Що тут стережеться і чому.
+
+**Минуле було беззнаковим.** `історичний()` на стані ЗАПИСАНЕ_КРАЩЕ
+віддає `effect_t_ha = 0.0`. Для конверта Y4 це правильно — сприятливий
+вибір не є втратою. Але читач бачив НУЛЬ там, де є КОРИСТЬ, і добре
+рішення господарства лишалось невидимим. Тепер поруч стоїть окреме
+знакове число з власною семантикою, а кандидат-втрата Y4 — незмінний.
+
+**Майбутнє було обрізаним.** `майбутній()` рахував `max(0, delta)`, тобто
+тихо стирав реальний МІНУС: сценарій, у якому інша норма дала б менше,
+виглядав нульовою можливістю. Саме цей мінус господарство й мусить
+бачити перед тим, як змінювати норму.
+
+**Походження не є силою.** Внутрішній доказ не означає HIGH, зовнішній
+не означає LOW. Якість дослідження й переносимість на це поле — дві
+різні речі, і жодна не виводиться з походження.
+"""
+
+import pathlib
+import sys
+import unittest
+
+КОРІНЬ = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(КОРІНЬ))
+
+from app.core.напрями import гібрид_d1 as D1    # noqa: E402
+from app.core.напрями import гроші as ГР        # noqa: E402
+from app.core.напрями import наука as Н         # noqa: E402
+
+ЦІНА = {"eligible": True, "price_uah_t": "1000.00", "state": "VALUED"}
+БЕЗ_ЦІНИ = {"eligible": False, "state": "NO_PRICE_RECORD_FOR_THIS_CROP",
+            "missing_fields": ["price"], "why": "no record for this crop"}
+КОНТЕКСТ = {"crop": "Кукурудза на зерно"}
+
+
+def знак(факт=10.0, недобір=3.0, перевищення=None):
+    return {"actual_yield_t_ha": факт, "shortfall_t_ha": недобір,
+            "season": 2025, "outperformance_t_ha": перевищення,
+            "reference_t_ha": None, "reference_money_eligible": True,
+            "shortfall_money_ready": True, "reference_class": None}
+
+
+def вибір(r, стан=None, клас=None, **кв):
+    складова = {
+        "subtype": Н.ГУСТОТА,
+        "status": стан or D1.ОЦІНЕНО_ЧИСЛОМ,
+        "ratio_alternative_over_recorded": r,
+        "evidence_class": клас or D1.СВІТОВИЙ_ПЕРЕНОС,
+        "strength": "LOW",
+        "origin_type": "TRANSFERRED_BENCHMARK",
+        "transfer_match": {}, "local_match": {},
+    }
+    складова.update(кв)
+    return {"selected": складова}
+
+
+def контраст(r, **кв):
+    к = D1.контраст_практики(вибір(r, **кв), знак(**kw_знак(кв)), КОНТЕКСТ)
+    return ГР.оцінити_контраст_практики(к, ЦІНА)
+
+
+def kw_знак(кв):
+    return {}
+
+
+# ── 1 · ЗНАК МИНУЛОГО В ОБИДВА БОКИ ─────────────────────────────────────
+
+class ЗнаковеМинуле(unittest.TestCase):
+
+    def test_записане_гірше_дає_мінус(self):
+        """Альтернатива краща (r>1) → внесок практики НЕГАТИВНИЙ."""
+        к = контраст(1.2)
+        self.assertEqual(к["direction"], "RECORDED_PRACTICE_WAS_WORSE")
+        self.assertAlmostEqual(к["signed_t_ha"], -2.0, places=6)
+        self.assertEqual(к["signed_uah_per_ha"], "-2000.00")
+        self.assertEqual(к["label"], ГР.НЕСПРИЯТЛИВИЙ_КОНТРАСТ)
+
+    def test_записане_краще_дає_плюс(self):
+        """Альтернатива гірша (r<1) → внесок практики ПОЗИТИВНИЙ."""
+        к = контраст(0.9, стан=D1.ЗАПИСАНЕ_КРАЩЕ)
+        self.assertEqual(к["direction"], "RECORDED_PRACTICE_WAS_BETTER")
+        self.assertAlmostEqual(к["signed_t_ha"], 1.0, places=6)
+        self.assertEqual(к["signed_uah_per_ha"], "1000.00")
+        self.assertEqual(к["label"], ГР.СПРИЯТЛИВИЙ_КОНТРАСТ)
+        self.assertEqual(к["favourable_reading"], "POSSIBLE_AVOIDED_LOSS")
+
+    def test_інверсія_компаратора_перевертає_знак(self):
+        """Та сама пара, зчитана навпаки, дає рівно протилежне число."""
+        гірше = контраст(1.25)
+        краще = контраст(1.0 / 1.25, стан=D1.ЗАПИСАНЕ_КРАЩЕ)
+        self.assertLess(гірше["signed_t_ha"], 0)
+        self.assertGreater(краще["signed_t_ha"], 0)
+        self.assertNotEqual(гірше["direction"], краще["direction"])
+
+    def test_орієнтація_знаку_оголошена_словами(self):
+        """Знак не читається з кольору: він описаний текстом."""
+        к = контраст(1.2)
+        self.assertIn("PLUS means the RECORDED practice turned out BETTER",
+                      к["sign_orientation"])
+        self.assertIn("MINUS", к["sign_orientation"])
+
+    def test_слабка_асоціація_не_називається_збереженим(self):
+        """Два поля господарства — не причинний доказ «зекономленого»."""
+        к = контраст(0.9, стан=D1.ЗАПИСАНЕ_КРАЩЕ,
+                     клас=D1.ЛОКАЛЬНА_АСОЦІАЦІЯ)
+        self.assertEqual(к["favourable_reading"], D1.СЛАБКА_АСОЦІАЦІЯ)
+        self.assertFalse(к["causal_claim_made"])
+        self.assertFalse(к["claim_is_causal_only_if_source_qualified"])
+
+    def test_світовий_перенос_дозволяє_уникнену_втрату(self):
+        к = контраст(0.9, стан=D1.ЗАПИСАНЕ_КРАЩЕ, клас=D1.СВІТОВИЙ_ПЕРЕНОС)
+        self.assertEqual(к["favourable_reading"], "POSSIBLE_AVOIDED_LOSS")
+        self.assertTrue(к["claim_is_causal_only_if_source_qualified"])
+        # Навіть так ПРИЧИННОЇ претензії не робиться.
+        self.assertFalse(к["causal_claim_made"])
+
+
+# ── 2 · ПЛЮС НЕ ЗСУВАЄ КАНОНІЧНІ ЧИСЛА ──────────────────────────────────
+
+class КанонічнеНеЗсувається(unittest.TestCase):
+
+    def test_плюс_не_змінює_розриву_перевищення_і_p2(self):
+        """Приклад Власника: розрив 3 000 лишається 3 000."""
+        к = контраст(0.9, стан=D1.ЗАПИСАНЕ_КРАЩЕ)
+        self.assertEqual(к["y4_shortfall_t_ha"], 3.0)
+        self.assertFalse(к["changes_the_y4_shortfall"])
+        self.assertFalse(к["changes_the_y4_outperformance"])
+        self.assertFalse(к["changes_the_attainable_reference"])
+        self.assertFalse(к["is_a_p2_booking"])
+        self.assertFalse(к["reduces_p2_unattributed"])
+        self.assertFalse(к["adds_to_the_canonical_historical_value"])
+        self.assertFalse(к["is_a_y4_outperformance"])
+
+    def test_теоретична_база_БІЛЬША_а_не_виправлений_розрив(self):
+        """+1 на розриві 3 дає 4 «за альтернативи», а не 2."""
+        к = контраст(0.9, стан=D1.ЗАПИСАНЕ_КРАЩЕ)
+        cb = к["counterfactual_baseline"]
+        self.assertEqual(cb["canonical_shortfall_stays_t_ha"], 3.0)
+        self.assertAlmostEqual(cb["shortfall_under_the_named_alternative_t_ha"],
+                               4.0, places=6)
+        self.assertNotAlmostEqual(
+            cb["shortfall_under_the_named_alternative_t_ha"], 2.0, places=6)
+        self.assertTrue(cb["is_a_labelled_theoretical_baseline"])
+        self.assertFalse(cb["is_a_new_reference"])
+        self.assertFalse(cb["corrects_the_canonical_shortfall"])
+        self.assertTrue(cb["canonical_shortfall_was_not_adjusted_by_this_number"])
+
+    def test_мінус_НЕ_обрізається_стелею_Y4_у_цьому_потоці(self):
+        """Стеля Y4 належить кандидату-втраті, не контрасту практики.
+
+        Контраст практики відповідає на інше питання, і його знаменник —
+        зміряний урожай. Нормалізувати його під конверт Y4 означало б
+        відповісти на одне питання числом з іншого.
+        """
+        к = контраст(1.9)          # внесок −9.0 при розриві лише 3.0
+        self.assertAlmostEqual(к["signed_t_ha"], -9.0, places=6)
+        self.assertFalse(к["is_bounded_by_the_y4_envelope"])
+        self.assertFalse(к["is_a_y4_loss_candidate"])
+        self.assertTrue(к["denominator_is_the_measured_yield_not_the_reference"])
+
+    def test_плюс_не_підтягується_в_конверт_Y4(self):
+        к = контраст(0.5, стан=D1.ЗАПИСАНЕ_КРАЩЕ)   # +5.0 при розриві 3.0
+        self.assertAlmostEqual(к["signed_t_ha"], 5.0, places=6)
+        self.assertFalse(к["is_bounded_by_the_y4_envelope"])
+        self.assertEqual(к["y4_shortfall_t_ha"], 3.0)
+
+    def test_четвертий_потік_оголошений_і_не_сумовний(self):
+        к = контраст(1.2)
+        self.assertEqual(к["stream"], "SIGNED_PRACTICE_CONTRAST")
+        self.assertFalse(к["summable_with_any_other_stream"])
+        self.assertFalse(к["is_a_net_budget"])
+        self.assertFalse(к["is_a_return_on_investment"])
+        self.assertFalse(к["includes_input_cost"])
+        спец = ГР.специфікація() if hasattr(ГР, "специфікація") else None
+        if спец:
+            self.assertIn("SIGNED_PRACTICE_CONTRAST", спец["economic_streams"])
+            self.assertFalse(спец["economic_streams_are_summable"])
+
+    def test_без_ціни_фізичне_лишається_а_гривні_немає(self):
+        к = ГР.оцінити_контраст_практики(
+            D1.контраст_практики(вибір(1.2), знак(), КОНТЕКСТ), БЕЗ_ЦІНИ)
+        self.assertAlmostEqual(к["signed_t_ha"], -2.0, places=6)
+        self.assertIsNone(к["signed_uah_per_ha"])
+        self.assertTrue(к["physical_estimate_preserved"])
+        self.assertTrue(к["why"])
+
+    def test_знак_переживає_множення_на_ціну(self):
+        к = контраст(1.2)
+        self.assertTrue(к["sign_survived_the_multiplication"])
+        self.assertTrue(str(к["signed_uah_per_ha"]).startswith("-"))
+
+
+# ── 3 · БЕЗ КОМПАРАТОРА — НІ ЗНАКУ, НІ ВИГАДАНОГО НУЛЯ ──────────────────
+
+class БезКомпаратораЧислаНемає(unittest.TestCase):
+
+    def test_немає_обраної_складової(self):
+        к = D1.контраст_практики({"selected": None}, знак(), КОНТЕКСТ)
+        self.assertIsNone(к["signed_t_ha"])
+        self.assertEqual(к["reason"], D1.НЕМА_КОМПАРАТОРА)
+        self.assertTrue(к["unknown_was_not_replaced_by_zero"])
+
+    def test_невиявлений_ефект_це_межа_а_не_знак(self):
+        """Ні плюса, ні мінуса, ні вигаданого рівно-нуля."""
+        к = D1.контраст_практики(
+            вибір(None, стан=D1.НЕ_ВИЯВЛЕНО_ЕФЕКТУ,
+                  detection_bound_t_ha=0.96,
+                  equivalence=Н.ЕКВІВАЛЕНТНІСТЬ_НЕ_ДОВЕДЕНА),
+            знак(), КОНТЕКСТ)
+        self.assertIsNone(к["signed_t_ha"])
+        self.assertEqual(к["status"], D1.НЕ_ВИЯВЛЕНО_ЕФЕКТУ)
+        self.assertEqual(к["detection_bound_t_ha"], 0.96)
+        self.assertTrue(к["undetected_is_not_zero"])
+        self.assertTrue(к["unknown_was_not_replaced_by_zero"])
+
+    def test_без_зміряного_урожаю_знаку_немає(self):
+        к = D1.контраст_практики(вибір(1.2), знак(факт=None), КОНТЕКСТ)
+        self.assertIsNone(к["signed_t_ha"])
+        self.assertTrue(к["unknown_was_not_replaced_by_zero"])
+
+    def test_без_відношення_знаку_немає(self):
+        к = D1.контраст_практики(вибір(None), знак(), КОНТЕКСТ)
+        self.assertIsNone(к["signed_t_ha"])
+        self.assertEqual(к["reason"], D1.НАУКИ_НЕ_ВИЙШЛО)
+
+
+# ── 4 · МАЙБУТНЄ ТЕЖ ЗНАКОВЕ ────────────────────────────────────────────
+
+class ЗнаковеМайбутнє(unittest.TestCase):
+    """Негативний сценарій зберігається, а не перефарбовується в нуль."""
+
+    def сценарій(self, r):
+        скл = вибір(r)["selected"]
+        return D1.майбутній({"selected": скл}, знак(),
+                            {"crop": КОНТЕКСТ["crop"],
+                             "recorded_hybrid": "H", "seeding_rate_record": {},
+                             "water_regime": Н.РЕЖИМ_НЕ_ЗАПИСАНИЙ,
+                             "critical_phase_water_deficit": "UNKNOWN",
+                             "forward_precipitation_risk": None}, (скл,))
+
+    def test_альтернатива_гірша_лишається_мінусом(self):
+        с = self.сценарій(0.8)
+        self.assertAlmostEqual(с["signed_conditional_delta_y"], -2.0, places=6)
+        self.assertAlmostEqual(с["possible_negative_signed_downside_t_ha"],
+                               -2.0, places=6)
+        self.assertEqual(с["positive_prospective_gross_opportunity_t_ha"], 0.0)
+        self.assertEqual(с["scenario_direction"], "ALTERNATIVE_WOULD_GIVE_LESS")
+        self.assertTrue(с["a_negative_scenario_was_not_clipped_to_zero"])
+
+    def test_мінус_не_подається_як_зиск(self):
+        с = self.сценарій(0.8)
+        self.assertTrue(с["downside_must_not_be_shown_as_a_gain"])
+        self.assertTrue(с["downside_is_not_a_past_loss"])
+        # Валовий ПЛЮС дорівнює нулю, тобто зиску для показу немає.
+        self.assertEqual(с["positive_prospective_gross_opportunity_t_ha"], 0.0)
+
+    def test_альтернатива_краща_дає_плюс_без_спаду(self):
+        с = self.сценарій(1.2)
+        self.assertAlmostEqual(с["signed_conditional_delta_y"], 2.0, places=6)
+        self.assertAlmostEqual(
+            с["positive_prospective_gross_opportunity_t_ha"], 2.0, places=6)
+        self.assertEqual(с["possible_negative_signed_downside_t_ha"], 0.0)
+        self.assertEqual(с["scenario_direction"], "ALTERNATIVE_WOULD_GIVE_MORE")
+
+    def test_доказовий_нуль_це_нуль_а_не_заблоковано(self):
+        с = self.сценарій(1.0)
+        self.assertEqual(с["signed_conditional_delta_y"], 0.0)
+        self.assertEqual(с["scenario_direction"], "NO_MATERIAL_DIFFERENCE")
+
+    def test_діапазон_лише_коли_джерело_його_друкує(self):
+        с = self.сценарій(1.2)
+        self.assertFalse(с["range_is_published_by_the_source"])
+        self.assertTrue(с["a_sensitivity_interval_is_not_a_probability_or_ci"])
+
+
+# ── 5 · РОЗРІДЖЕНА 2×2 ──────────────────────────────────────────────────
+
+class ДвіНаДві(unittest.TestCase):
+
+    def матриця(self, локальне=None, світове=None, сценарій=None):
+        норма = {"subtype": Н.ГУСТОТА,
+                 "local_match": локальне or {},
+                 "transfer_match": світове or {}}
+        практика = {"signed_t_ha": None, "signed_uah_per_ha": None,
+                    "label": None, "stream": "SIGNED_PRACTICE_CONTRAST"}
+        return D1.дві_на_дві(норма, знак(), КОНТЕКСТ, ЦІНА, практика,
+                             сценарій or {})
+
+    def test_чотири_клітини_необовязкові(self):
+        м = self.матриця()
+        self.assertTrue(м["four_cells_are_optional_not_required"])
+        self.assertEqual(м["filled_cell_count"], 0)
+        for полюс in ("past", "future"):
+            for к in м[полюс].values():
+                self.assertIsNone(к["signed_t_ha"])
+                self.assertEqual(к["state"], D1.КЛІТИНКА_ПОРОЖНЯ)
+                self.assertTrue(к["why_absent"])
+                self.assertTrue(к["no_number_means_a_named_reason_never_a_zero"])
+
+    def test_клітини_полюси_й_походження_не_сумуються(self):
+        м = self.матриця()
+        self.assertFalse(м["cells_are_summable"])
+        self.assertFalse(м["poles_are_summable"])
+        self.assertFalse(м["origins_are_summable"])
+        self.assertIn("count one effect twice", м["why_not_summable"])
+
+    def test_походження_не_є_силою(self):
+        """Внутрішній LOW і зовнішній HIGH-джерело/LOW-перенос — окремо."""
+        м = self.матриця(
+            локальне={"evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ,
+                      "strength": "LOW",
+                      "ratio_alternative_over_recorded": 1.1},
+            світове={"evidence_class": D1.СВІТОВИЙ_ПЕРЕНОС,
+                     "strength": "HIGH",
+                     "ratio_alternative_over_recorded": 1.2,
+                     "transferability": {"state": "LIMITED_TRANSFER"}})
+        внутр = м["past"][D1.ВНУТРІШНІЙ]
+        зовн = м["past"][D1.ЗОВНІШНІЙ]
+        self.assertEqual(внутр["origin_type"], D1.ВНУТРІШНІЙ)
+        self.assertEqual(внутр["evidence_strength"], "LOW")
+        self.assertEqual(зовн["origin_type"], D1.ЗОВНІШНІЙ)
+        self.assertEqual(зовн["evidence_strength"], "HIGH")
+        # Переносимість — ТРЕТЯ річ, окрема від сили.
+        self.assertEqual(зовн["transferability"]["state"], "LIMITED_TRANSFER")
+        self.assertTrue(внутр["origin_does_not_set_the_strength"])
+        self.assertTrue(м["origin_is_not_strength"])
+
+    def test_незгода_показується_а_не_усереднюється(self):
+        м = self.матриця(
+            локальне={"ratio_alternative_over_recorded": 1.2,
+                      "evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ},
+            світове={"ratio_alternative_over_recorded": 0.8,
+                     "evidence_class": D1.СВІТОВИЙ_ПЕРЕНОС})
+        self.assertTrue(м["origins_disagree"])
+        self.assertIn("not averaged", м["disagreement_resolution"])
+        self.assertFalse(м["averaged"])
+        self.assertTrue(м["largest_uah_was_not_chosen"])
+        self.assertTrue(м["unfavourable_evidence_was_not_hidden"])
+        # ОБА числа лишаються видимими, з протилежними знаками.
+        self.assertLess(м["past"][D1.ВНУТРІШНІЙ]["signed_t_ha"], 0)
+        self.assertGreater(м["past"][D1.ЗОВНІШНІЙ]["signed_t_ha"], 0)
+
+    def test_межа_джерела_не_стає_числом_клітини(self):
+        м = self.матриця(світове={
+            "status": D1.НЕ_ВИЯВЛЕНО_ЕФЕКТУ, "detection_bound_t_ha": 0.96,
+            "ratio_alternative_over_recorded": None,
+            "evidence_class": D1.СВІТОВИЙ_ПЕРЕНОС})
+        к = м["past"][D1.ЗОВНІШНІЙ]
+        self.assertIsNone(к["signed_t_ha"])
+        self.assertEqual(к["why_absent"], D1.НЕ_ВИЯВЛЕНО_ЕФЕКТУ)
+        self.assertEqual(к["detection_bound_t_ha"], 0.96)
+        self.assertTrue(к["undetected_is_not_zero"])
+
+    def test_генотип_не_постачає_нормі_числа(self):
+        """Головна межа дитини «Норма висіву»."""
+        м = self.матриця(
+            локальне={"ratio_alternative_over_recorded": 1.1,
+                      "evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ},
+            сценарій={"d1_component": Н.ГЕНОТИП,
+                      "signed_conditional_delta_y": 1.08,
+                      "evidence": {"evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ}})
+        self.assertFalse(м["forward_scenario_belongs_to_the_seeding_rate"])
+        self.assertEqual(м["forward_scenario_owner_component"], Н.ГЕНОТИП)
+        self.assertTrue(м["the_genotype_neither_hides_nor_supplies_the_rate_number"])
+        for к in м["future"].values():
+            self.assertIsNone(к["signed_t_ha"])
+            self.assertIn("genotype", к["why_absent"])
+        # Минуле норми при цьому своє число МАЄ.
+        self.assertIsNotNone(м["past"][D1.ВНУТРІШНІЙ]["signed_t_ha"])
+
+    def test_сценарій_норми_заповнює_клітину_свого_походження(self):
+        м = self.матриця(
+            локальне={"ratio_alternative_over_recorded": 1.1,
+                      "evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ},
+            сценарій={"d1_component": Н.ГУСТОТА,
+                      "signed_conditional_delta_y": -1.5,
+                      "possible_negative_signed_downside_t_ha": -1.5,
+                      "positive_prospective_gross_opportunity_t_ha": 0.0,
+                      "evidence": {"evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ}})
+        self.assertTrue(м["forward_scenario_belongs_to_the_seeding_rate"])
+        вн = м["future"][D1.ВНУТРІШНІЙ]
+        self.assertAlmostEqual(вн["signed_t_ha"], -1.5, places=6)
+        self.assertAlmostEqual(вн["possible_negative_signed_downside_t_ha"],
+                               -1.5, places=6)
+        self.assertFalse(вн["is_a_proven_predictive_model"])
+        # Зовнішня клітина майбутнього при цьому порожня з причиною.
+        self.assertIsNone(м["future"][D1.ЗОВНІШНІЙ]["signed_t_ha"])
+
+    def test_ліворуч_НЕ_втрати(self):
+        м = self.матриця()
+        self.assertEqual(м["pole_labels_uk"][D1.МИНУЛЕ], "Минулі результати")
+        self.assertEqual(м["pole_labels_uk"][D1.МАЙБУТНЄ],
+                         "Майбутні можливості й ризики")
+        self.assertNotEqual(м["pole_labels_uk"][D1.МИНУЛЕ], "Втрати")
+        self.assertIn("avoided-loss", м["left_pole_is_not_called_losses_because"])
+
+    def test_клітина_несе_те_що_робить_число_перевірюваним(self):
+        м = self.матриця(локальне={"ratio_alternative_over_recorded": 1.1,
+                                   "local_coverage": {"n": 4, "N": 5}})
+        к = м["past"][D1.ВНУТРІШНІЙ]
+        for ключ in ("origin_type", "pole", "evidence_class",
+                     "evidence_strength", "transferability", "grain",
+                     "coverage_n_of_n", "treatment_versus_control", "source",
+                     "applicability", "uncertainty", "data_state",
+                     "model_version", "evidence_registry_version",
+                     "price_gate_state"):
+            self.assertIn(ключ, к, ключ)
+        self.assertEqual(к["grain"], "FIELD_CROP_SEASON")
+        self.assertEqual(к["coverage_n_of_n"], {"n": 4, "N": 5})
+
+    def test_контраст_норми_це_НЕ_контраст_напряму(self):
+        """Друга підміна того самого роду, і вона теж закрита.
+
+        Контраст практики НАПРЯМУ стоїть на складовій, яка напрям веде,
+        а на справжніх даних це майже завжди генотип. Покласти його в
+        матрицю НОРМИ означало б показати генотипове число як нормове.
+        """
+        м = self.матриця(
+            локальне={"ratio_alternative_over_recorded": 1.1,
+                      "evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ})
+        свій = м["signed_practice_contrast_of_the_rate"]
+        напрям = м["direction_level_practice_contrast"]
+        self.assertTrue(свій["is_the_rate_own_number_not_the_directions"])
+        self.assertTrue(напрям["is_not_the_rate_number"])
+        # Норма дала відношення 1.1 на 10 т/га → власний контраст −1.0.
+        self.assertAlmostEqual(свій["signed_t_ha"], -1.0, places=6)
+        self.assertEqual(свій["signed_uah_per_ha"], "-1000.00")
+
+    def test_без_свого_відношення_норма_не_позичає_число(self):
+        м = self.матриця(локальне={}, світове={})
+        свій = м["signed_practice_contrast_of_the_rate"]
+        self.assertIsNone(свій["signed_t_ha"])
+        self.assertIsNone(свій["signed_uah_per_ha"])
+        self.assertIn("no ratio of its own", свій["why_absent"])
+
+    def test_межа_норми_не_дає_їй_контрасту(self):
+        м = self.матриця(світове={
+            "status": D1.НЕ_ВИЯВЛЕНО_ЕФЕКТУ,
+            "ratio_alternative_over_recorded": None,
+            "detection_bound_t_ha": 0.96})
+        self.assertIsNone(
+            м["signed_practice_contrast_of_the_rate"]["signed_t_ha"])
+
+    def test_реалізовано_саме_для_норми(self):
+        м = self.матриця()
+        self.assertEqual(м["implemented_for"], Н.ГУСТОТА)
+        self.assertTrue(м["other_directions_unchanged"])
+
+
+# ── 6 · КАНДИДАТ-ВТРАТА Y4 ЛИШИВСЯ ЯК БУВ ───────────────────────────────
+
+class ІсторичнийКандидатНеЗмінився(unittest.TestCase):
+
+    def test_сприятливий_вибір_і_далі_нуль_у_конверті_Y4(self):
+        """Це НЕ регресія: у конверті Y4 сприятливий вибір — не втрата."""
+        і = D1.історичний(вибір(0.9, стан=D1.ЗАПИСАНЕ_КРАЩЕ), знак())
+        self.assertEqual(і["status"], D1.ЗАПИСАНЕ_КРАЩЕ)
+        self.assertEqual(і["effect_t_ha"], 0.0)
+        self.assertFalse(і["favorable_practice_counted_as_loss"])
+        # А КОРИСТЬ тепер видно в окремому потоці, не замість цього нуля.
+        к = контраст(0.9, стан=D1.ЗАПИСАНЕ_КРАЩЕ)
+        self.assertGreater(к["signed_t_ha"], 0)
+
+    def test_мінус_у_конверті_Y4_і_далі_обмежений_стелею(self):
+        і = D1.історичний(вибір(1.9), знак())
+        self.assertAlmostEqual(і["effect_t_ha"], 3.0, places=6)   # стеля 3.0
+        self.assertAlmostEqual(і["unbounded_effect_t_ha"], 9.0, places=6)
+        self.assertTrue(і["bounded_by_the_y4_envelope"])
+        # Той самий випадок у контрасті практики НЕ обрізаний.
+        self.assertAlmostEqual(контраст(1.9)["signed_t_ha"], -9.0, places=6)
+
+
+# ── 7 · НА СПРАВЖНЬОМУ СИНТЕТИЧНОМУ ГОСПОДАРСТВІ ────────────────────────
+
+class НаПовномуПрогоні(unittest.TestCase):
+
+    def прогін(self):
+        import importlib.util
+        шлях = КОРІНЬ / "перевірки" / "d1_гібрид_норма.py"
+        spec = importlib.util.spec_from_file_location("ff_d1_суміжний", шлях)
+        м = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(м)
+        return м
+
+    def test_обидва_блоки_доїжджають_до_payload_і_до_екрана(self):
+        м = self.прогін()
+        r = м.d1(м.ПОЛІССЯ, "PL-01")
+        self.assertIn("signed_practice_contrast", r)
+        self.assertIn("rate_bipolar_2x2", r)
+        о = м.ОЦ.гібрид(м.ціль(м.ПОЛІССЯ, "PL-01"), м.згорток(м.ПОЛІССЯ))
+        self.assertIsNotNone(о.components["rate_bipolar_2x2"])
+        self.assertIsNotNone(о.components["signed_practice_contrast"])
+
+    def test_на_реальному_виборі_генотип_не_живить_норму(self):
+        м = self.прогін()
+        r = м.d1(м.ПОЛІССЯ, "PL-01")
+        матриця = r["rate_bipolar_2x2"]
+        # Напрям веде генотип, тому майбутнє норми лишається порожнім.
+        self.assertEqual(r["direction_level_selection"]["selected"]["subtype"],
+                         Н.ГЕНОТИП)
+        self.assertFalse(матриця["forward_scenario_belongs_to_the_seeding_rate"])
+        for к in матриця["future"].values():
+            self.assertIsNone(к["signed_t_ha"])
+
+    def test_канонічні_числа_цілі_після_додавання_потоку(self):
+        м = self.прогін()
+        r = м.d1(м.ПОЛІССЯ, "PL-01")
+        і = r["historical_diagnostic"]
+        self.assertFalse(і["NOT_P2_BOOKING"] is False)
+        self.assertFalse(і["is_strict_historical_attribution"])
+        self.assertFalse(і["reduces_p2_unattributed"])
+        self.assertFalse(і["changes_the_attainable_reference"])
+        п = r["signed_practice_contrast"]
+        self.assertFalse(п["adds_to_the_canonical_historical_value"])
+        self.assertFalse(п["summable_with_any_other_stream"])
+        # Недобір Y4 у двох блоках той самий.
+        self.assertEqual(п["y4_shortfall_t_ha"], і["y4_shortfall_t_ha"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

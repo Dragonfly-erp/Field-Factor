@@ -695,6 +695,87 @@ def оцінити_діагностичний_внесок(внесок, вор�
     return вихід
 
 
+КОНТРАСТ_БЕЗ_КОМПАРАТОРА = "NO_IDENTIFIED_FEASIBLE_COMPARATOR"
+КОНТРАСТ_БЕЗ_ЧИСЛА = "NO_SIGNED_PRACTICE_CONTRAST_ESTABLISHED"
+СПРИЯТЛИВИЙ_КОНТРАСТ = "FAVOURABLE_PRACTICE_CONTRIBUTION_POSSIBLE_AVOIDED_LOSS"
+НЕСПРИЯТЛИВИЙ_КОНТРАСТ = "UNFAVOURABLE_PRACTICE_CONTRIBUTION_POSSIBLE_NEGATIVE"
+
+
+def оцінити_контраст_практики(контраст, ворота):
+    """ЧЕТВЕРТА семантика · ЗНАКОВИЙ контраст записаної практики.
+
+    ЧОМУ ОКРЕМА ФУНКЦІЯ, А НЕ ГІЛКА В `оцінити_діагностичний_внесок`.
+    Діагностичний кандидат відповідає на питання «яка частина недобору
+    Y4 може об'яснюватись цим вибором» — його стеля і його знаменник
+    належать конверту Y4, тому він і стоїть за воротами прийнятого
+    еталона. Контраст практики відповідає на ІНШЕ питання: «наскільки
+    записаний вибір виявився кращим або гіршим за названу здійсненну
+    альтернативу». Його знаменник — ЗМІРЯНИЙ урожай цього поле-сезону,
+    а не еталон, тому ворота прийнятого еталона до нього не стосуються:
+    вони стережуть, щоб неприйнятий ЕТАЛОН не продавався як гроші, а тут
+    еталон не бере участі взагалі.
+
+    ЩО ЦЕ НЕ Є — і це головне.
+    · НЕ канонічна історична втрата і НЕ бронь P2;
+    · НЕ зменшує й НЕ збільшує недобір Y4 і НЕ виправляє еталон;
+    · НЕ перевищення еталона: перевищення Y4 лишається своїм числом;
+    · НЕ чистий результат, НЕ ROI, вартості насіння тут немає;
+    · НЕ сумується ні з канонічним конвертом, ні з орієнтовним
+      масштабом, ні з майбутнім сценарієм.
+
+    ЗНАК ОГОЛОШЕНИЙ СЛОВАМИ, А НЕ ВИВЕДЕНИЙ З КОЛЬОРУ. Плюс означає, що
+    записана практика виявилась КРАЩОЮ за названу альтернативу —
+    «можливо уникнена втрата». Мінус означає, що вона виявилась гіршою.
+    """
+    дельта = контраст.get("signed_t_ha")
+    вихід = dict(контраст)
+    вихід.update({
+        "currency": ВАЛЮТА,
+        "valuation_method": "signed_practice_contrast_times_same_crop_price",
+        "price_gate": ворота,
+        "signed_uah_per_ha": None,
+        "semantic_role": "PRACTICE_VS_COUNTERFACTUAL_DIAGNOSTIC",
+        "stream": "SIGNED_PRACTICE_CONTRAST",
+        "is_strict_historical_attribution": False,
+        "is_a_p2_booking": False,
+        "reduces_p2_unattributed": False,
+        "adds_to_the_canonical_historical_value": False,
+        "changes_the_attainable_reference": False,
+        "changes_the_y4_shortfall": False,
+        "changes_the_y4_outperformance": False,
+        "is_a_y4_outperformance": False,
+        "includes_input_cost": False,
+        "is_a_net_budget": False,
+        "is_a_return_on_investment": False,
+        "second_price_authority_used": False,
+        "no_fallback_crop_used": True,
+        "no_web_fetch_performed": True,
+        "summable_with_any_other_stream": False,
+    })
+    if дельта is None:
+        вихід["valuation_state"] = КОНТРАСТ_БЕЗ_ЧИСЛА
+        вихід["unknown_was_not_replaced_by_zero"] = True
+        return вихід
+    if not ворота.get("eligible"):
+        # Фізичне число ЛИШАЄТЬСЯ: ціна відсутня — це про гривню, не про
+        # тонни. Причина названа тією самою мовою, що й усюди.
+        вихід["valuation_state"] = ворота["state"]
+        вихід["missing_price_fields"] = ворота.get("missing_fields")
+        вихід["physical_estimate_preserved"] = True
+        вихід["why"] = ворота.get("why")
+        return вихід
+    ціна = decimal.Decimal(ворота["price_uah_t"])
+    # ЗНАК ПЕРЕЖИВАЄ МНОЖЕННЯ. Жодного `abs`, жодного `max(0, …)`:
+    # мінус мусить доїхати до читача мінусом.
+    валова = (decimal.Decimal(str(дельта)) * ціна).quantize(
+        decimal.Decimal("0.01"), rounding=decimal.ROUND_HALF_UP)
+    вихід["valuation_state"] = ОЦІНЕНО
+    вихід["signed_uah_per_ha"] = str(валова)
+    вихід["price_uah_t"] = str(ціна)
+    вихід["sign_survived_the_multiplication"] = True
+    return вихід
+
+
 def оцінити_орієнтовний_масштаб(знак, ворота, атрибуція=None):
     """ТРЕТІЙ економічний потік · орієнтовна вартість МОЖЛИВОГО недобору.
 
@@ -867,8 +948,19 @@ def специфікація():
         "economic_streams": [
             "CANONICAL_HISTORICAL_SHORTFALL",
             "INDICATIVE_GAP_ECONOMIC_SCALE",
-            "FUTURE_ACTION_OPPORTUNITY"],
+            "FUTURE_ACTION_OPPORTUNITY",
+            # ЧЕТВЕРТА семантика: наскільки записаний вибір виявився
+            # кращим або гіршим за названу здійсненну альтернативу.
+            # Знаменник — зміряний урожай, не еталон. Ні з чим не
+            # сумується, канонічного конверта не торкається.
+            "SIGNED_PRACTICE_CONTRAST"],
         "economic_streams_are_summable": False,
+        "signed_practice_contrast_stream_exists": True,
+        "signed_practice_contrast_is_canonical_historical_value": False,
+        "signed_practice_contrast_is_a_p2_booking": False,
+        "signed_practice_contrast_changes_the_y4_shortfall": False,
+        "signed_practice_contrast_is_a_y4_outperformance": False,
+        "signed_practice_contrast_uses_the_same_single_price_authority": True,
         "indicative_gap_stream_exists": True,
         "indicative_gap_is_canonical_historical_value": False,
         "indicative_gap_is_a_p2_booking": False,

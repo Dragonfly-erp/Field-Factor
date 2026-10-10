@@ -695,6 +695,138 @@ def не_перетинаються(зм):
     return len(усі) == len(set(усі)) == len(зм["axis_order"])
 
 
+def перевірити_двополюсне(поля):
+    """ЗНАКОВА практика й розріджена 2×2 на справжньому маршруті.
+
+    Дві підміни, які ця секція стереже.
+
+    1 · `історичний()` на сприятливому виборі віддає нуль у конверті Y4
+        — і це правильно, бо сприятливий вибір не є втратою. Але читач
+        бачив НУЛЬ там, де є КОРИСТЬ. Тепер поруч стоїть знакове число
+        окремої семантики, і тут перевіряється, що воно справді
+        з'явилось на тих поле-сезонах і НЕ зсунуло канонічних чисел.
+    2 · `майбутній()` обрізав реальний МІНУС до нуля. Тут перевіряється,
+        що негативні сценарії збереглись і не подаються як зиск.
+    """
+    print("=== РЕАЛЬНИЙ ПРОДУКТ · ЗНАКОВА ПРАКТИКА І 2×2 НОРМИ")
+    практики, матриці, сценарії = [], [], []
+    for п in поля:
+        for с in п.get("seasons", ()):
+            for н in с.get("directions", ()):
+                if н.get("direction_key") != "hybrid":
+                    continue
+                ск = н.get("component_assessments") or {}
+                if ск.get("signed_practice_contrast"):
+                    практики.append((с, ск["signed_practice_contrast"]))
+                if ск.get("rate_bipolar_2x2"):
+                    матриці.append(ск["rate_bipolar_2x2"])
+                сценарії.extend(н.get("conditional_scenarios") or ())
+
+    каже(практики_непорожні(практики),
+         "знаковий контраст практики стоїть на поле-сезонах", len(практики))
+    зі_знаком = [к for _, к in практики if к.get("signed_t_ha") is not None]
+    плюси = [к for к in зі_знаком if к["signed_t_ha"] > 0]
+    мінуси = [к for к in зі_знаком if к["signed_t_ha"] < 0]
+    print("    зі знаком %d · ПЛЮСІВ %d · МІНУСІВ %d"
+          % (len(зі_знаком), len(плюси), len(мінуси)))
+    каже(bool(плюси) and bool(мінуси),
+         "на справжніх даних є ОБА боки знаку, а не лише один")
+    каже(all(к["direction"] == "RECORDED_PRACTICE_WAS_BETTER" for к in плюси),
+         "кожен плюс підписаний «записане виявилось кращим»")
+    каже(all(к["direction"] == "RECORDED_PRACTICE_WAS_WORSE" for к in мінуси),
+         "кожен мінус підписаний «записане виявилось гіршим»")
+    каже(all(str(к["signed_uah_per_ha"]).startswith("-") for к in мінуси
+             if к.get("signed_uah_per_ha")),
+         "знак переживає множення на ціну: мінус лишається мінусом")
+
+    # ── КАНОНІЧНІ ЧИСЛА НЕ ЗСУНУЛИСЬ ─────────────────────────────────
+    каже(all(not к["adds_to_the_canonical_historical_value"]
+             and not к["is_a_p2_booking"]
+             and not к["reduces_p2_unattributed"]
+             and not к["changes_the_y4_shortfall"]
+             and not к["changes_the_attainable_reference"]
+             and not к["is_a_y4_outperformance"]
+             and not к["summable_with_any_other_stream"]
+             for _, к in практики),
+         "контраст практики НЕ торкається канонічного конверта, P2 і Y4")
+    каже(all(not к["is_bounded_by_the_y4_envelope"] for _, к in практики),
+         "контраст практики НЕ нормалізований під стелю Y4")
+    каже(all(not к["is_a_net_budget"] and not к["is_a_return_on_investment"]
+             and not к["includes_input_cost"] for _, к in практики),
+         "це не чистий результат, не ROI і без вартості насіння")
+    бази = [к["counterfactual_baseline"] for _, к in практики
+            if к.get("counterfactual_baseline")]
+    каже(all(б["is_a_labelled_theoretical_baseline"]
+             and not б["is_a_new_reference"]
+             and not б["corrects_the_canonical_shortfall"]
+             and б["canonical_shortfall_was_not_adjusted_by_this_number"]
+             for б in бази),
+         "теоретична база підписана теоретичною і канону не виправляє")
+    # На ПЛЮСІ теоретична база мусить бути БІЛЬШОЮ за канонічний розрив.
+    більші = [б for к, б in ((к, к.get("counterfactual_baseline") or {})
+                             for _, к in практики)
+              if (к.get("signed_t_ha") or 0) > 0
+              and б.get("shortfall_under_the_named_alternative_t_ha") is not None
+              and б.get("canonical_shortfall_stays_t_ha") is not None]
+    каже(all(б["shortfall_under_the_named_alternative_t_ha"]
+             > б["canonical_shortfall_stays_t_ha"] for б in більші),
+         "на сприятливому контрасті розрив «за альтернативи» БІЛЬШИЙ",
+         len(більші))
+
+    # ── МАЙБУТНЄ ЗНАКОВЕ ─────────────────────────────────────────────
+    напрями = collections.Counter(
+        с.get("scenario_direction") for с in сценарії
+        if с.get("scenario_direction"))
+    print("    напрями сценаріїв:", dict(напрями))
+    негативні = [с for с in сценарії
+                 if (с.get("possible_negative_signed_downside_t_ha") or 0) < 0]
+    каже(bool(негативні),
+         "негативні сценарії ЗБЕРЕЖЕНІ, а не обрізані в нуль",
+         len(негативні))
+    каже(all(с["positive_prospective_gross_opportunity_t_ha"] == 0.0
+             for с in негативні),
+         "у негативного сценарію валовий ПЛЮС дорівнює нулю")
+    каже(all(с["downside_must_not_be_shown_as_a_gain"]
+             and с["downside_is_not_a_past_loss"]
+             and с["a_negative_scenario_was_not_clipped_to_zero"]
+             for с in сценарії
+             if "downside_is_not_a_past_loss" in с),
+         "спад не подається ні зиском, ні минулою втратою")
+
+    # ── 2×2 ──────────────────────────────────────────────────────────
+    каже(bool(матриці), "матриця 2×2 норми стоїть на поле-сезонах",
+         len(матриці))
+    каже(all(not м["cells_are_summable"] and not м["poles_are_summable"]
+             and not м["origins_are_summable"] for м in матриці),
+         "ні клітини, ні полюси, ні походження не сумуються")
+    каже(all(м["origin_is_not_strength"] for м in матриці),
+         "походження доказу НІДЕ не оголошене силою доказу")
+    каже(all(not м["averaged"] and м["largest_uah_was_not_chosen"]
+             and м["unfavourable_evidence_was_not_hidden"] for м in матриці),
+         "незгода не усереднюється, більша гривня не обирається")
+    каже(all(м["the_genotype_neither_hides_nor_supplies_the_rate_number"]
+             for м in матриці),
+         "генотип НЕ постачає нормі числа й не ховає її")
+    чужі = [м for м in матриці
+            if not м["forward_scenario_belongs_to_the_seeding_rate"]
+            and any(к["signed_t_ha"] is not None
+                    for к in м["future"].values())]
+    каже(not чужі,
+         "жодна клітина майбутнього норми не несе ЧУЖОГО числа", len(чужі))
+    порожні = [к for м in матриці for полюс in ("past", "future")
+               for к in м[полюс].values() if к["signed_t_ha"] is None]
+    каже(all(к["why_absent"] for к in порожні),
+         "кожна порожня клітина несе НАЗВАНУ причину, а не нуль",
+         len(порожні))
+    ярлики = {м["pole_labels_uk"]["PAST_HISTORICAL"] for м in матриці}
+    каже(ярлики == {"Минулі результати"},
+         "лівий полюс названий «Минулі результати», а не «Втрати»", ярлики)
+
+
+def практики_непорожні(практики):
+    return bool(практики)
+
+
 def перевірити_деградацію(корінь, farm):
     """Екран без допоміжних носіїв · 133 поля лишаються, числа — названі.
 
@@ -791,6 +923,7 @@ def main():
         перевірити_ціну(дані, поля, маски)
         перевірити_тожсамість(корінь, дані, поля)
         перевірити_середовище(поля)
+        перевірити_двополюсне(поля)
         перевірити_деградацію(корінь, args.farm_id)
     except FileNotFoundError as біда:
         if args.вимагати_джерело:

@@ -598,6 +598,15 @@ def гібрид(ц, дані, знак=None):
         # списки осей того самого поля могли б розійтись.
         "field_environment": (d1.get("agronomic_context") or {}).get(
             "field_environment"),
+        # ── РОЗРІДЖЕНА 2×2 НОРМИ ВИСІВУ ──────────────────────────────
+        #
+        # Окремий блок саме норми: дитина «Норма висіву» мусить показати
+        # СВОЇ числа, а не один заголовок напряму, обраний між генотипом
+        # і нормою. Генотип тут ні ховає норму, ні постачає їй гроші.
+        "rate_bipolar_2x2": d1.get("rate_bipolar_2x2"),
+        # Знаковий контраст практики · ЧЕТВЕРТА семантика, ні з чим не
+        # сумується й канонічного конверта Y4 не торкається.
+        "signed_practice_contrast": d1.get("signed_practice_contrast"),
         "direction_level_selection": d1["direction_level_selection"],
         "source_layers_present": d1["source_layers_present"],
         "external_modelled_soil_context": модель_ґрунту,
