@@ -23,13 +23,7 @@ function render(attribution){
     selectedApiSeason:()=>season,
     state:{seasonAlignment:'aligned'},
     screen03StatusMarkup:()=>'',apiText:v=>typeof v==='string'?v:'',
-    /* Зріз рендерера кличе `apiLabel`, а контекст його не давав — тому
-       сторожа падала `ReferenceError` ще до першого твердження, тобто в
-       CI вона нічого не перевіряла. Стаб повторює СПРАВЖНІЙ запасний
-       шлях `apiLabel` (ключ без підкреслень), а не вигадує підпис:
-       жодне з тверджень на підпис не спирається — «Історична фізична
-       атрибуція» зашита в шаблоні рендерера. */
-    apiLabel:key=>String(key||'').replace(/_/g,' '),
+    apiLabel:()=> 'Бронь P2',
     apiNumber:v=>v==null?'невідомо':String(v),
     signedApiNumber:v=>v==null?'невідомо':String(v),
     isApiNumber:v=>v!==undefined&&v!==null&&Number.isFinite(Number(v)),
