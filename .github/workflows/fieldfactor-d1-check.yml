@@ -27,9 +27,13 @@ jobs:
           node-version: "22"
       - name: Install required numerical runtime
         run: python -m pip install --disable-pip-version-check numpy
+      - name: Install required numeric core for existing Y4 P2 integration guards
+        run: python -m pip install numpy scipy pandas
       - name: Compile bounded modules and test sources
         run: |
-          python -m py_compile "app/core/напрями/гібрид_d1.py" "app/core/напрями/наука.py" "перевірки/d1_контекст_норми.py" "перевірки/d1_гібрид_норма.py"
+          python -m py_compile "app/core/напрями/гібрид_d1.py" "app/core/напрями/наука.py" "app/core/напрями/порівняння_норми.py" "перевірки/d1_групи_норми.py" "перевірки/d1_контекст_норми.py" "перевірки/d1_гібрид_норма.py"
+      - name: Test independent numeric field yield vs peer group
+        run: python -X utf8 "перевірки/d1_групи_норми.py"
       - name: Test density response in both directions and environment matching
         run: python -X utf8 "перевірки/d1_контекст_норми.py"
       - name: Existing D1 contract and partial-data matrix
