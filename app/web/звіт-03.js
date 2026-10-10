@@ -1176,7 +1176,11 @@ window.Фактор03 = (() => {
   function d1OriginCell(cell,origin) {
     const підпис=origin==='INTERNAL_FARM_EVIDENCE'?'Дані господарства':'Світова бібліотека';
     const т=d1SignedTonnes(cell?.signed_t_ha);
-    const грн=d1SignedMoney(cell?.signed_uah_per_ha);
+    /* ЗАХИСТ У ГЛИБИНУ. Рушій уже ухвалює рішення про гривню один раз
+       на клітину, і названа заборона виключає число. Та якби payload
+       колись приніс і те, і те, екран друкує ПРИЧИНУ, а не гроші:
+       суперечність читачеві не показуємо. */
+    const грн=cell?.money_withheld_because?null:d1SignedMoney(cell?.signed_uah_per_ha);
     const знак=isApiNumber(cell?.signed_t_ha)?(Number(cell.signed_t_ha)>0?'positive':(Number(cell.signed_t_ha)<0?'negative':'neutral')):'unknown';
     /* СПАД НІКОЛИ НЕ ПОДАЄТЬСЯ ЗИСКОМ: мінус несе власний клас і
        власний підпис, і валовий плюс для нього не друкується. */

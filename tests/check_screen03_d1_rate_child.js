@@ -152,7 +152,7 @@ const повна=matrix({
       downside_must_not_be_shown_as_a_gain:true,
       a_negative_scenario_was_not_clipped_to_zero:true}),
     [ЗОВН]:cell({origin_type:ЗОВН,pole:'FUTURE_CONDITIONAL',signed_t_ha:0.4,
-      signed_uah_per_ha:'3400.00',evidence_class:'WORLD_TRANSFER',
+      signed_uah_per_ha:'3400.00',evidence_class:'GLOBAL_MATCHED_TRANSFER',
       source:{doi:'10.1007/s11119-016-9464-7'}}),
   },
 });
@@ -226,6 +226,17 @@ assert(/\+0,40 т\/га/.test(зовнішнє_майбутнє)
   'the other origin computes its own forward reading independently');
 assert(/DOI 10\.1007\/s11119-016-9464-7/.test(зовнішнє_майбутнє),
   'a library forward reading shows its DOI');
+
+/* ── 4б · ГРОШІ Й НАЗВАНА ЗАБОРОНА НЕ СТОЯТЬ РАЗОМ ───────────────── */
+const суперечність=context.d1OriginCell({
+  signed_t_ha:1.5,signed_uah_per_ha:'12750.00',
+  money_withheld_because:'локальна асоціація не є перевіреним відгуком дії',
+},ВНУТР);
+assert(/\+1,50 т\/га/.test(суперечність),'the physical number is still shown');
+assert(!/грн\/га/.test(суперечність),
+  'a cell that names why money is withheld must not also print money');
+assert(/не є перевіреним відгуком дії/.test(суперечність),
+  'the reason must be shown in place of the money');
 
 /* ── 5 · ГЕН — НЕ НОРМА ──────────────────────────────────────────── */
 state.decisionChild='Норма висіву';
