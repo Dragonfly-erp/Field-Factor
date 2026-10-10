@@ -520,6 +520,54 @@ def оцінити_недобір(знак, ворота, атрибуція=Non
     return вихід
 
 
+def оцінити_діагностичний_внесок(внесок, ворота):
+    """Орієнтовна гривня діагностичного кандидата D1 · НЕ бронь і НЕ P2.
+
+    ЧОМУ ОКРЕМА ФУНКЦІЯ, А НЕ ГІЛКА В `оцінити_недобір`. Валова вартість
+    недобору — це КАНОНІЧНЕ історичне число конверта Y4: його знаменник —
+    весь придатний недобір, а його розклад належить P2. Діагностичний
+    кандидат напряму — інша семантична роль: це ОРІЄНТОВНЕ пояснення
+    частини того самого конверта, і воно не має права ні додаватись до
+    канонічного числа, ні зменшувати нічию P2. Щоб ці дві ролі не злились
+    в одну цифру, вони й рахуються окремо — тією САМОЮ ціною того самого
+    господарства й тієї самої культури. Другого авторитету ціни немає.
+    """
+    дельта = внесок.get("effect_t_ha")
+    вихід = dict(внесок)
+    вихід.update({
+        "currency": ВАЛЮТА,
+        "valuation_method": МЕТОД_ОЦІНЮВАННЯ,
+        "price_gate": ворота,
+        "orientative_diagnostic_uah_per_ha": None,
+        "semantic_role": "ORIENTATIVE_DIAGNOSTIC_CONTRIBUTION",
+        "is_strict_historical_attribution": False,
+        "is_a_p2_booking": False,
+        "reduces_p2_unattributed": False,
+        "adds_to_the_canonical_historical_value": False,
+        "includes_input_cost": False,
+        "is_a_net_budget": False,
+        "second_price_authority_used": False,
+        "no_fallback_crop_used": True,
+        "no_web_fetch_performed": True,
+    })
+    if дельта is None:
+        вихід["valuation_state"] = "NO_DIAGNOSTIC_PHYSICAL_ESTIMATE"
+        return вихід
+    if not ворота.get("eligible"):
+        вихід["valuation_state"] = ворота["state"]
+        вихід["missing_price_fields"] = ворота.get("missing_fields")
+        вихід["physical_estimate_preserved"] = True
+        вихід["why"] = ворота.get("why")
+        return вихід
+    ціна = decimal.Decimal(ворота["price_uah_t"])
+    валова = (decimal.Decimal(str(дельта)) * ціна).quantize(
+        decimal.Decimal("0.01"))
+    вихід["valuation_state"] = ОЦІНЕНО
+    вихід["orientative_diagnostic_uah_per_ha"] = str(валова)
+    вихід["price_uah_t"] = str(ціна)
+    return вихід
+
+
 def оцінити_сценарій(сцен, ворота):
     """Валова прогнозна вартість умовного ΔY · для планування, не для бюджету.
 
@@ -598,4 +646,17 @@ def специфікація():
         "historical_and_prospective_are_separate_calculations": True,
         "ledger_identity_required": ("strict attributed + unattributed = "
                                      "eligible historical shortfall"),
+        # ── ТРЕТЯ СЕМАНТИЧНА РОЛЬ, ЯКА НЕ Є ТРЕТІМ ДЖЕРЕЛОМ ГРОШЕЙ ──────
+        # Орієнтовний діагностичний внесок напряму рахується ТІЄЮ САМОЮ
+        # ціною того самого господарства, але окремим числом: інакше
+        # пояснення частини конверта злилося б із канонічним числом
+        # конверта або з'їло б нічию P2.
+        "orientative_diagnostic_valuation_exists": True,
+        "orientative_diagnostic_is_a_strict_attribution": False,
+        "orientative_diagnostic_is_a_p2_booking": False,
+        "orientative_diagnostic_reduces_p2_unattributed": False,
+        "orientative_diagnostic_adds_to_the_canonical_historical_value":
+            False,
+        "orientative_diagnostic_uses_the_same_single_price_authority": True,
+        "third_price_source_created": False,
     }

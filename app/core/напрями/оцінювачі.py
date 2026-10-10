@@ -21,7 +21,9 @@ import statistics as st
 from app.core import canonical_registry as КР
 from app.core import evidence_runtime as E
 from app.core import відгук_ґрунту as ВГ
+from app.core.напрями import гібрид_d1 as D1
 from app.core.напрями import кількісно as КВ
+from app.core.напрями import наука as Н
 from app.core.напрями import (АВТОРИТЕТ_ПОПЕРЕДНІЙ, БЕЗ_АГРОВІКНА, БЕЗ_ВХОДУ,
                               БЕЗ_ЖУРНАЛУ, БЕЗ_ЗОНАЛЬНОГО_ВІДГУКУ,
                               БЕЗ_МОДЕЛІ, ДІЯ_ЛИШЕ_РЕЄСТР, ДІЯ_ЧИННА,
@@ -282,9 +284,18 @@ def _дія(ід, роль, чому, умови=None):
 # ── 1 · КУЛЬТУРА І ГІБРИД ─────────────────────────────────────────────────
 
 def гібрид(ц, дані):
-    """Розміщення культури, її історія на полі й наявні ознаки гібрида."""
+    """Гібрид / сорт і норма висіву · D1 · локальне, потім світова наука.
+
+    ЦЕЙ НАПРЯМ ВОЛОДІЄ ДВОМА СКЛАДОВИМИ. Вибором генотипу (G) і записаною
+    нормою висіву / густотою стояння (R), плюс їхньою взаємодією. Дату
+    сівби він НЕ забирає — вона лишається за «Сівбою та строками»; вибір
+    самої культури він теж не забирає — він за «Ротацією та вибором
+    культури». Числа лічить `гібрид_d1`, а доказову бібліотеку світової
+    науки тримає `наука.py`; другого еталона, другої ціни й нової броні
+    P2 тут не виникає.
+    """
     о = Оцінка(НАПРЯМ_ГІБРИД, ц["field"], ц["crop"], ц["season"])
-    о.method_version = "crop-placement-view/1.0.0"
+    о.method_version = D1.ВЕРСІЯ
     журнал = дані.операція(ц["field"], ц["season"]) or {}
     гібр = (журнал.get("гібрид") or "").strip() or None
     історія = дані.сезони_поля(ц["field"])
@@ -338,14 +349,28 @@ def гібрид(ц, дані):
                            "judged; no suitability score is manufactured"})
         о.unknown.append({"what": "hybrid or variety suitability",
                           "why": "no cultivar recorded for this field-season"})
-    # Жодних характеристик гібрида в довідниках продукту немає — і це
-    # називається прямо, а не закривається вигаданим балом.
-    о.missing_inputs.append("hybrid_agronomic_characteristics_catalogue")
-    о.missing_reasons.append({
-        "reason": БЕЗ_МОДЕЛІ,
-        "what_is_missing": "no catalogue of maturity group, drought or "
-                           "disease tolerance for the recorded hybrids",
-        "consequence": "no hybrid suitability score is produced"})
+    # ── D1 · ЧИСЛО НАПРЯМУ ───────────────────────────────────────────
+    #
+    # Каталогу ознак гібридів у продукті як не було, так і немає — і
+    # вигаданого бала стиглості чи стійкості тут не зʼявляється. Але
+    # відсутність каталогу більше НЕ закриває весь напрям: контраст того
+    # самого сезону між полями господарства й перевірений світовий
+    # контраст густоти дають число там, де вони справді підходять.
+    d1 = D1.оцінити(ц, дані)
+    ген, норма_скл = d1["components"]["gene"], d1["components"]["rate"]
+    o_іст, o_сцен = d1["historical_diagnostic"], d1["future_opportunity"]
+    о.source_version = d1["evidence_version"]
+    о.scenarios.append(o_сцен)
+    о.notes.append({
+        "what": "the recorded genotype has no trait or vintage catalogue in "
+                "this product",
+        "consequence": "no maturity, drought or disease score is produced for "
+                       "the named genotype, and no trait is inferred from "
+                       "the crop name",
+        "what_is_produced_instead": "a season-controlled contrast between "
+                                    "this farm's own fields, and a verified "
+                                    "world density contrast where its gates "
+                                    "actually match"})
 
     # ПРИДАТНІСТЬ РОЗМІЩЕННЯ НЕ ВСТАНОВЛЮЄТЬСЯ ЦИМ КОНТРАСТОМ.
     #
@@ -387,42 +412,170 @@ def гібрид(ц, дані):
                     "the alternatives",
             "why": "fewer than two completed seasons of this crop on this "
                    "field"})
-    # Напрям оцінки каже рівно те, що встановлено: придатність розміщення —
-    # не встановлена. Сам контраст лишається видимим окремим полем.
-    о.direction = НЕВІДОМО if контраст is None else НЕЙТРАЛЬНО
+    # ── ДОКАЗ, ЯКИЙ ЧИТАЄ КЛІЄНТ ─────────────────────────────────────
+    іст_стан = o_іст.get("status")
+    if іст_стан == D1.ОЦІНЕНО_ЧИСЛОМ:
+        о.negative.append({
+            "what": "orientative diagnostic contribution of the recorded "
+                    "hybrid or seeding rate to this season's yield shortfall",
+            "component": o_іст.get("subtype"),
+            "effect_t_ha": o_іст.get("effect_t_ha"),
+            "orientative_diagnostic_uah_per_ha": o_іст.get(
+                "orientative_diagnostic_uah_per_ha"),
+            "evidence_class": o_іст.get("evidence_class"),
+            "is_strict_historical_attribution": False})
+    elif іст_стан == D1.ЗАПИСАНЕ_КРАЩЕ:
+        о.positive.append({
+            "what": "the recorded hybrid outperformed the compared "
+                    "alternative on this farm in this season",
+            "ratio_alternative_over_recorded": o_іст.get(
+                "ratio_alternative_over_recorded"),
+            "why_it_matters": "a favorable recorded choice is a result, not a "
+                              "loss, and it is never valued as one"})
+    elif іст_стан == D1.БЕЗ_МАТЕРІАЛЬНОГО_ЕФЕКТУ:
+        о.neutral.append({
+            "what": "no material effect of the recorded hybrid or seeding "
+                    "rate was established for this season",
+            "evidence_class": o_іст.get("evidence_class")})
+    for складова, імʼя in ((ген, "genotype choice"),
+                           (норма_скл, "recorded seeding rate")):
+        if складова.get("status") != D1.НЕ_ОЦІНЕНО_СКЛАДОВА:
+            continue
+        о.unknown.append({
+            "what": "the yield effect of the %s on this field-season" % імʼя,
+            "why": складова.get("reason"),
+            "unknown_was_not_replaced_by_zero": True})
+        о.missing_reasons.append({
+            "reason": (БЕЗ_ВХОДУ if складова.get("reason") in (
+                D1.ГІБРИД_НЕ_ЗАПИСАНИЙ, D1.НОРМА_НЕ_ЗАПИСАНА,
+                D1.ОЗНАК_ГІБРИДА_НЕМА, D1.ОДИНИЦЯ_НЕ_РОЗІБРАНА,
+                D1.СТОЯННЯ_НЕ_ЗАПИСАНЕ) else БЕЗ_МОДЕЛІ),
+            "component": складова.get("subtype"),
+            "what_is_missing": складова.get("reason"),
+            "consequence": "no effect is produced for this component, and "
+                           "the absence of evidence is not a zero effect"})
+
+    # Напрям оцінки стоїть на тому, що ВСТАНОВЛЕНО. Спостережуваний
+    # контраст культури з її ж медіаною причинності не дає й присудом не
+    # стає; присуд дає рівно складова D1, якщо вона порахувалась.
+    о.direction = (ОБМЕЖУЄ if іст_стан == D1.ОЦІНЕНО_ЧИСЛОМ else
+                   СПРИЯТЛИВО if іст_стан == D1.ЗАПИСАНЕ_КРАЩЕ else
+                   НЕЙТРАЛЬНО if іст_стан in (
+                       D1.БЕЗ_МАТЕРІАЛЬНОГО_ЕФЕКТУ,
+                       "NO_Y4_SHORTFALL_TO_EXPLAIN") else
+                   НЕВІДОМО if контраст is None else НЕЙТРАЛЬНО)
     о.components = {
         "hybrid_recorded": "RECORDED" if гібр else "NOT_RECORDED",
         "observed_performance_contrast": контраст or "NOT_ESTABLISHED",
         "crop_placement_suitability": "NOT_ESTABLISHED",
-        "hybrid_suitability": "NOT_ESTABLISHED",
-        "why_not_established": "no replicated or weather-controlled "
-                               "comparison, and no cultivar characteristics "
-                               "catalogue",
+        "crop_placement_suitability_owner": НАПРЯМ_РОТАЦІЯ,
+        "hybrid_trait_catalogue": "ABSENT",
+        # ── G · ГЕНОТИП ──────────────────────────────────────────────
+        "gene": {
+            "known_id": гібр,
+            "status": ген.get("status"),
+            "reason": ген.get("reason"),
+            "evidence_class": ген.get("evidence_class"),
+            "strength": ген.get("strength"),
+            "ratio_alternative_over_recorded": ген.get(
+                "ratio_alternative_over_recorded"),
+            "local_match": ген.get("local_match"),
+            "transfer_match": ген.get("transfer_match"),
+            "traits_were_not_inferred_from_the_crop_name": True,
+            "class_level_opportunity_is_not_a_defect_of_this_hybrid": True},
+        # ── R · НОРМА ВИСІВУ ────────────────────────────────────────
+        "rate": {
+            "recorded_value": d1["agronomic_context"]["seeding_rate_value"],
+            "recorded_unit": d1["agronomic_context"][
+                "seeding_rate_unit_class"],
+            "actual_plant_population_status": (
+                "RECORDED" if d1["agronomic_context"][
+                    "established_plant_population_per_ha"]
+                else D1.СТОЯННЯ_НЕ_ЗАПИСАНЕ),
+            "status": норма_скл.get("status"),
+            "reason": норма_скл.get("reason"),
+            "evidence_class": норма_скл.get("evidence_class"),
+            "strength": норма_скл.get("strength"),
+            "ratio_alternative_over_recorded": норма_скл.get(
+                "ratio_alternative_over_recorded"),
+            "local_match": норма_скл.get("local_match"),
+            "transfer_match": норма_скл.get("transfer_match"),
+            "seed_count_is_not_a_plant_stand": True,
+            "emergence_fraction_assumed": False},
+        "direction_level_selection": d1["direction_level_selection"],
+        "components_were_summed": False,
+        "seeding_rate_effect_owner": НАПРЯМ_ГІБРИД,
+        "sowing_date_effect_owner": НАПРЯМ_СІВБА,
+        "crop_choice_effect_owner": НАПРЯМ_РОТАЦІЯ,
     }
 
-    о.quantities = КВ.гібрид_кількісно(ц["crop"], історія, ц["season"], гібр)
+    о.quantities = dict(
+        КВ.гібрид_кількісно(ц["crop"], історія, ц["season"], гібр),
+        **КВ.d1_кількісно(d1))
+    о.effects.append({
+        "effect_claim_id": "effect.d1.hybrid_and_seeding_rate",
+        "component": o_іст.get("subtype"),
+        "diagnostic_contribution_to_yield_gap_t_ha": o_іст.get("effect_t_ha"),
+        "unit": "t/ha",
+        "semantic_role": o_іст.get("semantic_role"),
+        "status": іст_стан,
+        "orientative_diagnostic_uah_per_ha": o_іст.get(
+            "orientative_diagnostic_uah_per_ha"),
+        "y4_shortfall_t_ha": o_іст.get("y4_shortfall_t_ha"),
+        "percent_of_the_y4_shortfall_explained": o_іст.get(
+            "percent_of_the_y4_shortfall_explained"),
+        "diagnostic_contribution_bounded_by_yield_gap": True,
+        # ТІ САМІ МЕЖІ, ЩО В КОЖНОГО НЕВОДНОГО ЕФЕКТУ. Сувора бронь має
+        # рівно одного власника, і це не цей напрям; канонічними грошима
+        # конверта це число теж не стає. Орієнтовна гривня поруч —
+        # ОКРЕМА семантична роль, і вона це про себе й каже.
+        "result_status": КВ.ЛИШЕ_ДІАГНОСТИКА,
+        "evidence_level": КВ.РІВЕНЬ_ДІАГНОЗ,
+        "is_strictly_attributed": False,
+        "is_money_eligible": False,
+        "orientative_diagnostic_valuation_is_not_canonical_money": True,
+        "is_strict_historical_attribution": False,
+        "is_a_p2_booking": False,
+        "reduces_p2_unattributed": False,
+        "overlaps": o_іст.get("overlaps"),
+        "why_not": o_іст.get("reason") or o_іст.get("why")})
     о.mechanisms.append("signal.crop_field_mismatch")
-    о.actions.append(_дія("action.place_crop", "ADAPT",
-                          "crop placement is reviewable from the recorded "
-                          "sequence and the field's own history"))
-    о.actions.append(_дія("action.select_hybrid", "CANDIDATE",
-                          "a hybrid choice exists every season, but no "
-                          "cultivar catalogue supports ranking them here",
-                          "requires hybrid characteristics"))
-    о.response = ВІДПОВІДЬ_КАНДИДАТ
-    о.applicability = ("placement can be changed next season; neither the "
-                       "placement nor the hybrid decision is evaluated here, "
-                       "because no cultivar catalogue and no controlled "
-                       "comparison exist")
-    о.risk = ("changing a crop whose observed contrast looks good may lose a "
-              "placement that works for reasons this contrast cannot see"
-              if контраст == "ABOVE_OWN_FIELD_MEDIAN"
-              else "a different crop carries its own rotation and market "
-                   "constraints")
-    о.origin = E.OriginType.OBSERVED_RECORD
-    о.strength = (E.EvidenceStrength.LOW if порівняння
-                  else E.EvidenceStrength.UNASSESSED)
+    о.actions.append(_дія("action.select_hybrid",
+                          "ADAPT" if іст_стан in (
+                              D1.ОЦІНЕНО_ЧИСЛОМ,
+                              D1.БЕЗ_МАТЕРІАЛЬНОГО_ЕФЕКТУ) else "CANDIDATE",
+                          "the genotype and the seeding rate are both decided "
+                          "again next season for the same crop",
+                          "a comparable contrast must actually match: no "
+                          "target rate and no named hybrid is prescribed"))
+    о.actions.append(_дія("action.place_crop", "CANDIDATE",
+                          "which crop stands on this field is reviewable, but "
+                          "that decision belongs to rotation and crop choice",
+                          "evaluated by the rotation direction, not here"))
+    о.response = (ВІДПОВІДЬ_ПІДТРИМАНА
+                  if (o_сцен.get("conditional_delta_y") or 0) > 0 else
+                  ВІДПОВІДЬ_ЗБЕРЕГТИ if іст_стан == D1.ЗАПИСАНЕ_КРАЩЕ
+                  else ВІДПОВІДЬ_КАНДИДАТ)
+    о.applicability = ("the genotype and the seeding rate can both be chosen "
+                       "again next season; the crop placement itself is "
+                       "evaluated by rotation and crop choice, not here")
+    о.risk = ("a different genotype or a higher density carries its own "
+              "establishment, lodging and seed-cost risk, and the estimated "
+              "gain is conditional on a comparable season")
+    обрана = (d1["direction_level_selection"].get("selected") or {})
+    о.origin = обрана.get("origin_type") or E.OriginType.OBSERVED_RECORD
+    о.strength = (обрана.get("strength") or
+                  (E.EvidenceStrength.LOW if порівняння
+                   else E.EvidenceStrength.UNASSESSED))
+    о.transferability = (
+        E.TransferabilityState.LIMITED_TRANSFER
+        if обрана.get("evidence_class") == D1.СВІТОВИЙ_ПЕРЕНОС else None)
     о.temporal = E.TemporalState.CURRENT_BY_RULE
+    о.notes.append({"what": "D1 model and evidence versions",
+                    "d1_model_version": d1["d1_model_version"],
+                    "evidence_version": d1["evidence_version"],
+                    "agronomic_context": d1["agronomic_context"],
+                    "overlaps": d1["overlaps"]})
     return о
 
 
@@ -431,7 +584,15 @@ def гібрид(ц, дані):
 def сівба(ц, дані):
     """Фактична дата й норма сівби проти агрономічного вікна культури."""
     о = Оцінка(НАПРЯМ_СІВБА, ц["field"], ц["crop"], ц["season"])
-    о.method_version = "sowing-window-view/1.0.0"
+    о.method_version = "sowing-window-view/1.1.0"
+    # МЕЖА ВЛАСНОСТІ ЧИСЛА · оголошується до будь-якої оцінки.
+    # Записана норма висіву лишається тут видимим історичним фактом, а її
+    # ефект на урожай оцінює напрям «Гібрид / сорт і норма висіву»: одне
+    # число має рівно одного власника.
+    о.components = {
+        "seeding_rate_yield_effect_owner": НАПРЯМ_ГІБРИД,
+        "sowing_date_yield_effect_owner": НАПРЯМ_СІВБА,
+    }
     журнал = дані.операція(ц["field"], ц["season"]) or {}
     погода = дані.погода(ц["field"], ц["crop"], ц["season"]) or {}
     дата = журнал.get("дата_посіву") or погода.get("дата_посіву")
@@ -520,6 +681,16 @@ def сівба(ц, дані):
         о.missing_inputs.append("seeding_rate")
         о.unknown.append({"what": "seeding density",
                           "why": "no seeding rate recorded"})
+    # МЕЖА ВЛАСНОСТІ ЧИСЛА. Записана норма висіву лишається тут видимим
+    # історичним фактом, але її ефект на урожай оцінює напрям «Гібрид /
+    # сорт і норма висіву»: одне число має рівно одного власника.
+    о.missing_reasons.append({
+        "reason": ВЛАСНИК_ЧИСЛА_ІНШИЙ,
+        "what_is_missing": "a seeding-rate yield effect under sowing",
+        "owner_direction": НАПРЯМ_ГІБРИД,
+        "consequence": "the recorded seeding rate stays here as a documented "
+                       "fact; its yield effect is evaluated once, by the "
+                       "hybrid, variety and seeding-rate direction"})
     о.missing_inputs.append("agronomic_sowing_window_for_this_crop")
     о.missing_reasons.append({
         "reason": БЕЗ_АГРОВІКНА,
@@ -550,8 +721,9 @@ def сівба(ц, дані):
             "explicit_warning": "a finding computed at an inferred date is a "
                                 "hypothesis about this season, not an "
                                 "established season-specific limitation"})
-    о.components = {
+    о.components = dict(о.components, **{
         "establishment_conditions": стан_сходів,
+        "seeding_rate_recorded": норма is not None,
         "assessment_direction_describes": "THIS_FIELD_SEASON",
         "assessment_direction_describes_this_season": True,
         "establishment_conditions_evaluated_at": (
@@ -566,7 +738,7 @@ def сівба(ц, дані):
                                 if фактична else
                                 "no recorded sowing date AND no sourced "
                                 "agronomic window for this crop"),
-    }
+    })
 
     о.quantities = КВ.сівба_кількісно(дата, джерело_дати, норма, фактична)
     о.missing_reasons.append({
@@ -861,7 +1033,27 @@ def живлення(ц, дані):
 def ротація(ц, дані):
     """Попередник, послідовність, інтервал повернення, монокультура."""
     о = Оцінка(НАПРЯМ_РОТАЦІЯ, ц["field"], ц["crop"], ц["season"])
-    о.method_version = "rotation-view/1.0.0"
+    о.method_version = "rotation-view/1.1.0"
+    # МЕЖА ВЛАСНОСТІ, ЯКУ ЦЕЙ ПАКЕТ ЛИШЕ НАЗИВАЄ, А НЕ РАХУЄ.
+    #
+    # Вибір САМОЇ КУЛЬТУРИ на це поле належить цьому напрямові; варіанти
+    # ВСЕРЕДИНІ записаної культури — гібрид, сорт і норма висіву — ні.
+    # Роль напряму оголошується до будь-якої оцінки: вона не залежить від
+    # того, чи P1 дав цьому поле-сезону свій присуд про сівозміну.
+    о.components = {
+        "crop_choice_effect_owner": НАПРЯМ_РОТАЦІЯ,
+        "crop_choice_effect_status": "NOT_QUANTIFIED_IN_THIS_PACKAGE",
+        "within_crop_variant_effect_owner": НАПРЯМ_ГІБРИД,
+        "within_crop_variant_effect_includes": ["genotype or variety choice",
+                                                "recorded seeding rate"],
+    }
+    о.missing_reasons.append({
+        "reason": БЕЗ_МОДЕЛІ,
+        "what_is_missing": "a sourced response model for the CROP CHOICE "
+                           "itself on this field",
+        "consequence": "the crop choice is named as this direction's own "
+                       "decision and stays unquantified; no number is "
+                       "borrowed from the within-crop variant direction"})
     сезон = дані.сезон(ц["field"], ц["season"]) or {}
     попередники = [п for п in (сезон.get("predecessors") or ())]
     п1 = дані.оцінки_p1(ц)
@@ -963,9 +1155,12 @@ def ротація(ц, дані):
     о.response = (ВІДПОВІДЬ_ЗБЕРЕГТИ if о.direction == СПРИЯТЛИВО
                   else ВІДПОВІДЬ_КАНДИДАТ if о.negative
                   else ВІДПОВІДЬ_НЕМАЄ)
-    о.applicability = ("the sequence is controllable; the size of the "
-                       "biological-pressure effect is not quantified in this "
-                       "product")
+    о.applicability = ("the sequence and the choice of crop for this field "
+                       "are controllable; the size of the biological-pressure "
+                       "effect and of the crop-choice effect is not "
+                       "quantified in this product, and variants within the "
+                       "recorded crop belong to the hybrid, variety and "
+                       "seeding-rate direction")
     о.risk = ("lengthening the interval constrains the cropping plan and the "
               "market mix")
     о.origin = E.OriginType.OBSERVED_RECORD

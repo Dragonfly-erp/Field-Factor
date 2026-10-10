@@ -1,0 +1,115 @@
+/* Behavioral guard for the two primary D1 numbers on Screen 03.
+   It executes the real frontend helpers against synthetic direction
+   payloads; no real field identity, geometry or private farm row is used.
+
+   The boundary it protects: the orientative historical shortfall and the
+   conditional gross potential are rendered as TWO separate cards, in
+   Ukrainian, with UAH/ha first and t/ha second; a null is rendered as a
+   named unknown and never as a zero; and the screen never prescribes a
+   seeding rate or a named hybrid. */
+'use strict';
+const assert=require('assert');
+const fs=require('fs');
+const vm=require('vm');
+
+const source=fs.readFileSync('app/web/звіт-03.js','utf8');
+const begin=source.indexOf('  /* D1 · ДВА ГОЛОВНІ ЧИСЛА НАПРЯМУ');
+const end=source.indexOf('  function effectMarkup(direction) {',begin);
+assert(begin>=0&&end>begin,'the D1 renderer helpers must be present');
+const context={
+  Set, Number, String, Object, Array, Math, isFinite,
+  esc:value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])),
+  isApiNumber:value=>value!==null&&value!==undefined&&Number.isFinite(Number(value)),
+};
+vm.createContext(context);
+vm.runInContext(source.slice(begin,end),context);
+
+const EFFECT='effect.d1.hybrid_and_seeding_rate';
+function direction(effect,scenario,key='hybrid'){
+  return {direction_key:key,
+    effect_estimates:effect?[effect]:[],
+    conditional_scenarios:scenario?[Object.assign({is_d1_scenario:true},scenario)]:[]};
+}
+
+/* 1 · ОБИДВА ЧИСЛА Є · гривня головна, тонни поруч, частка недобору видна */
+const повний=context.d1Markup(direction(
+  {effect_claim_id:EFFECT,status:'ESTIMATED',
+   diagnostic_contribution_to_yield_gap_t_ha:1.0304,
+   orientative_diagnostic_uah_per_ha:'7418.88',
+   percent_of_the_y4_shortfall_explained:0.644,
+   evidence_class:'GLOBAL_MATCHED_TRANSFER'},
+  {d1_component:'SEEDING_DENSITY',conditional_delta_y:1.0304,
+   preplanning_state:'VALUED',preplanning_gross_uah_per_ha:'7418.88'}));
+assert.match(повний,/Орієнтовний історичний недобір/,'the red number must be named in Ukrainian');
+assert.match(повний,/Умовний валовий потенціал/,'the green number must be named in Ukrainian');
+assert.match(повний,/грн\/га/,'UAH per hectare must be the prominent unit');
+assert.match(повний,/т\/га/,'tonnes per hectare must remain visible as the secondary unit');
+assert.match(повний,/64% недобору/,'the share of the season shortfall must be shown');
+assert.match(повний,/перевірене світове дослідження/,'the basis of the number must be readable');
+assert.match(повний,/не складаються/,'the screen must say the two numbers are not added together');
+assert.match(повний,/не повернення історичного недобору/,'the forward number must not read as a recovered loss');
+assert.match(повний,/не відняті/,'the screen must state that input costs are not subtracted');
+assert.doesNotMatch(повний,/ESTIMATED|GLOBAL_MATCHED_TRANSFER|VALUED|SEEDING_DENSITY/,'no machine state may reach the reader');
+
+/* 2 · ЧИСЛА НЕМА · показується НАЗВАНЕ невідоме, а не нуль */
+const порожній=context.d1Markup(direction(
+  {effect_claim_id:EFFECT,status:'NOT_ESTIMATED',
+   diagnostic_contribution_to_yield_gap_t_ha:null,
+   orientative_diagnostic_uah_per_ha:null,
+   why_not:'NO_COMPARABLE_LOCAL_CONTRAST_ARMS'},
+  {d1_component:null,conditional_delta_y:null,
+   preplanning_state:'NO_CONDITIONAL_DELTA_Y',blocked_reason:'NO_APPLICABLE_VERIFIED_WORLD_EVIDENCE'}));
+assert.match(порожній,/Не встановлено/,'an absent number must read as not established');
+assert.doesNotMatch(порожній,/>0 грн\/га</,'an unknown must never be rendered as zero money');
+assert.match(порожній,/немає порівнянних полів|Перевіреного світового дослідження/,'the reason must be named in Ukrainian');
+assert.doesNotMatch(порожній,/NO_COMPARABLE_LOCAL_CONTRAST_ARMS|NO_APPLICABLE_VERIFIED_WORLD_EVIDENCE/,'no machine reason code may reach the reader');
+
+/* 3 · ЗАКОННИЙ НУЛЬ · це результат, і він НЕ видається за невідоме */
+const нуль=context.d1Markup(direction(
+  {effect_claim_id:EFFECT,
+   status:'RECORDED_CHOICE_OUTPERFORMED_THE_COMPARED_ALTERNATIVE',
+   diagnostic_contribution_to_yield_gap_t_ha:0.0,
+   orientative_diagnostic_uah_per_ha:'0.00',
+   evidence_class:'LOCAL_SEASON_CONTROLLED_PAIRED_CONTRAST'},
+  {d1_component:'GENOTYPE',conditional_delta_y:0.0,
+   preplanning_state:'VALUED',preplanning_gross_uah_per_ha:'0.00'}));
+assert.match(нуль,/0 грн\/га/,'a legitimate zero must be rendered as zero, not hidden');
+assert.doesNotMatch(нуль,/Не встановлено/,'a computed zero must not be reported as unknown');
+assert.match(нуль,/кращим за порівняну альтернативу/,'a favorable recorded choice must be readable as a result');
+assert.match(нуль,/той самий сезон/,'the local season-controlled basis must be readable');
+
+/* 4 · ПЕРЕВИЩЕННЯ ЕТАЛОНА · немає чого пояснювати, і це сказано прямо */
+const перевищення=context.d1Markup(direction(
+  {effect_claim_id:EFFECT,status:'NO_Y4_SHORTFALL_TO_EXPLAIN',
+   diagnostic_contribution_to_yield_gap_t_ha:0.0,
+   orientative_diagnostic_uah_per_ha:'0.00'},
+  {d1_component:'SEEDING_DENSITY',conditional_delta_y:0.42,
+   preplanning_state:'VALUED',preplanning_gross_uah_per_ha:'3024.00'}));
+assert.match(перевищення,/перевищило досяжний рівень/,'outperformance must be stated, not shown as a loss');
+assert.match(перевищення,/3\s*024\s*грн\/га/u,'the forward scenario survives an absent historical shortfall');
+
+/* 5 · БЕЗ ЦІНИ · фізика лишається, гривня — ні */
+const безЦіни=context.d1Markup(direction(
+  {effect_claim_id:EFFECT,status:'ESTIMATED',
+   diagnostic_contribution_to_yield_gap_t_ha:1.0304,
+   orientative_diagnostic_uah_per_ha:null,
+   valuation_state:'NO_PRICE_RECORD_FOR_THIS_CROP'},
+  {d1_component:'SEEDING_DENSITY',conditional_delta_y:1.0304,
+   preplanning_state:'NO_PRICE_RECORD_FOR_THIS_CROP',preplanning_gross_uah_per_ha:null}));
+assert.match(безЦіни,/1,03 т\/га/,'the physical estimate must survive a missing price');
+assert.match(безЦіни,/Ціни цієї культури/,'the missing price must be named');
+assert.doesNotMatch(безЦіни,/грн\/га<\/strong>/,'no UAH figure may appear without a price');
+
+/* 6 · ЦЕЙ БЛОК НАЛЕЖИТЬ ОДНОМУ НАПРЯМОВІ · решта вісьмох його не малює */
+for(const key of ['sowing','rotation','nutrition','water','protection','tillage','liming','precision'])
+  assert.strictEqual(context.d1Markup(direction({effect_claim_id:EFFECT,status:'ESTIMATED'},null,key)),'',
+    `${key}: the D1 block belongs to the hybrid direction only`);
+assert.strictEqual(context.d1Markup(direction(null,null)),'','without a D1 payload the block stays absent');
+
+/* 7 · ЖОДНОГО ПРИЗНАЧЕННЯ НОРМИ ЧИ ГІБРИДА */
+const екран=fs.readFileSync('app/web/звіт-03.js','utf8');
+for(const заборонене of ['Рекомендована норма','Оптимальна норма висіву','Рекомендований гібрид','насінин/га рекомендовано'])
+  assert.ok(!екран.includes(заборонене),`Screen 03 must not prescribe: ${заборонене}`);
+assert.match(повний,/не призначає/,'the screen must say it prescribes neither a rate nor a hybrid');
+
+console.log('PASS: Screen 03 renders the two D1 numbers, names every unknown and prescribes nothing');

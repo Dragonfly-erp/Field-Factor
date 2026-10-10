@@ -918,6 +918,119 @@ def гібрид_кількісно(культура, історія, сезон
     }
 
 
+def d1_кількісно(d1):
+    """Числа D1 з їхніми статусами · `null` лишається `null`.
+
+    ДВА ЧИСЛА, ЯКІ НІКОЛИ НЕ СКЛАДАЮТЬСЯ. Орієнтовний історичний внесок
+    усередині конверта Y4 і умовний майбутній приріст — це різні
+    твердження про різні періоди. Тут вони стоять поруч як два окремі
+    показники, і третього «разом» не буває.
+    """
+    іст = d1["historical_diagnostic"]
+    сцен = d1["future_opportunity"]
+    контекст = d1["agronomic_context"]
+    ген = d1["components"]["gene"]
+    норма = d1["components"]["rate"]
+    обрана = (d1["direction_level_selection"].get("selected") or {})
+
+    def _величина_складової(складова):
+        r = складова.get("ratio_alternative_over_recorded")
+        if r is None:
+            return заблоковано(
+                "ratio", НЕМА_МЕТОДУ, складова.get("reason")
+                or "no applicable contrast for this component",
+                рівень=РІВЕНЬ_ДІАГНОЗ,
+                component=складова.get("subtype"),
+                evidence_absence_is_not_a_zero_effect=True)
+        return величина(
+            r, "ratio", рівень=РІВЕНЬ_ДІАГНОЗ,
+            метод=складова.get("evidence_class"),
+            джерело=(складова.get("transfer_match") or {}).get("provenance"),
+            невизначеність=складова.get("strength"),
+            component=складова.get("subtype"),
+            ratio_is_alternative_over_recorded=True)
+
+    іст_величина = (
+        величина(іст.get("effect_t_ha"), "t/ha", рівень=РІВЕНЬ_ДІАГНОЗ,
+                 метод=іст.get("evidence_class"),
+                 невизначеність=іст.get("strength"),
+                 semantic_role=іст.get("semantic_role"),
+                 is_strict_historical_attribution=False,
+                 is_a_p2_booking=False,
+                 bounded_by_the_y4_envelope=True)
+        if іст.get("effect_t_ha") is not None else
+        заблоковано("t/ha", НЕМА_МЕТОДУ,
+                    іст.get("reason") or іст.get("why")
+                    or "no applicable contrast for this field-season",
+                    рівень=РІВЕНЬ_ДІАГНОЗ,
+                    evidence_absence_is_not_a_zero_effect=True))
+    return {
+        "d1_crop_group": величина(контекст.get("crop_group"), "crop group",
+                                  статус=ПОРАХОВАНО
+                                  if контекст.get("crop_group")
+                                  else ЗАБЛОКОВАНО,
+                                  перешкода=None if контекст.get("crop_group")
+                                  else НЕМА_МЕТОДУ),
+        "d1_water_regime": величина(контекст.get("water_regime"),
+                                    "water regime class"),
+        "d1_critical_phase_water_deficit": величина(
+            контекст.get("critical_phase_water_deficit"),
+            "deficit class", метод="canonical P1 state assessment"),
+        "d1_recorded_hybrid": величина(
+            контекст.get("recorded_hybrid"), "hybrid name",
+            статус=ПОРАХОВАНО if контекст.get("recorded_hybrid")
+            else ЗАБЛОКОВАНО,
+            перешкода=None if контекст.get("recorded_hybrid") else НЕМА_ВИМІРУ,
+            чому=None if контекст.get("recorded_hybrid")
+            else "no hybrid or variety in the operation journal"),
+        "d1_recorded_seeding_rate": величина(
+            контекст.get("seeding_rate_value"),
+            контекст.get("seeding_rate_unit_class") or "unit not recorded",
+            чому=(контекст.get("seeding_rate_record") or {}).get("why"),
+            seed_count_is_not_a_plant_stand=True,
+            kg_per_ha_was_not_converted_to_seeds=True),
+        "d1_established_plant_population": величина(
+            контекст.get("established_plant_population_per_ha"), "plants/ha",
+            статус=None if контекст.get("established_plant_population_per_ha")
+            else ЗАБЛОКОВАНО,
+            перешкода=None if контекст.get(
+                "established_plant_population_per_ha") else НЕМА_ВИМІРУ,
+            чому=None if контекст.get("established_plant_population_per_ha")
+            else "the journal records a seeding rate, not an established "
+                 "stand; emergence is not assumed to be complete"),
+        "d1_local_practice_rank": величина(
+            контекст.get("local_practice_rank"), "practice rank",
+            метод="the farm's OWN records of the same crop in the same "
+                  "recorded unit",
+            external_regional_benchmark_used=False),
+        "d1_gene_ratio": _величина_складової(ген),
+        "d1_rate_ratio": _величина_складової(норма),
+        "d1_selected_component": величина(обрана.get("subtype"), "component",
+                                          метод=обрана.get("evidence_class")),
+        "d1_historical_diagnostic_t_ha": іст_величина,
+        "d1_y4_shortfall_t_ha": величина(
+            іст.get("y4_shortfall_t_ha"), "t/ha", рівень=РІВЕНЬ_ФАКТ,
+            джерело="accepted Y4 seam, taken as is"),
+        "d1_share_of_the_y4_shortfall": величина(
+            іст.get("percent_of_the_y4_shortfall_explained"), "fraction",
+            рівень=РІВЕНЬ_ДІАГНОЗ,
+            метод="bounded diagnostic candidate divided by the Y4 shortfall",
+            percent_of_yield_and_fraction_of_the_gap_are_different=True),
+        "d1_future_opportunity_t_ha": величина(
+            сцен.get("conditional_delta_y"), "t/ha", рівень=РІВЕНЬ_ДІАГНОЗ,
+            метод=сцен.get("response_model"),
+            статус=None if сцен.get("conditional_delta_y") is not None
+            else ЗАБЛОКОВАНО,
+            перешкода=None if сцен.get("conditional_delta_y") is not None
+            else НЕМА_ВІДГУКУ_ДІЇ,
+            чому=сцен.get("blocked_reason"),
+            is_historical_yield_recovery=False),
+        "d1_two_numbers_are_additive": False,
+        "d1_component_effects_are_additive": False,
+        "d1_null_is_never_zero": True,
+    }
+
+
 def сівба_кількісно(дата, джерело, норма, фактична, вікно=None):
     """Факти сівби плюс точна причина, чому вікна немає."""
     return {
@@ -927,9 +1040,14 @@ def сівба_кількісно(дата, джерело, норма, факт
                                 перешкода=None if дата else НЕМА_ВИМІРУ),
         "sowing_date_is_a_recorded_fact": фактична,
         "sowing_date_source": джерело,
+        # НОРМА ВИСІВУ ЛИШАЄТЬСЯ ТУТ ЯК ІСТОРИЧНИЙ ФАКТ ЗАПИСУ — і лише.
+        # Її ефект на урожай належить напряму «Гібрид / сорт і норма
+        # висіву», і подвійного власника в одного числа не буває.
         "seeding_rate": величина(норма, "units as recorded",
                                  чому=None if норма is not None
-                                 else "no seeding rate in the record"),
+                                 else "no seeding rate in the record",
+                                 is_a_recorded_fact_only=True,
+                                 yield_effect_owner="hybrid"),
         "agronomic_window": вікно or заблоковано(
             "day of year", НЕМА_МЕТОДУ,
             "no sourced optimal sowing window (date range and rate band) for "
@@ -939,9 +1057,11 @@ def сівба_кількісно(дата, джерело, норма, факт
             "a deviation needs a window to deviate from"),
         "sowing_response_delta_y": заблоковано(
             "t/ha", НЕМА_ВІДГУКУ_ДІЇ,
-            "no published function mapping sowing date or seeding rate to a "
-            "yield fraction for these crops in this zone",
-            рівень=РІВЕНЬ_ДІАГНОЗ),
+            "no published function mapping the SOWING DATE to a yield "
+            "fraction for these crops in this agronomic context",
+            рівень=РІВЕНЬ_ДІАГНОЗ,
+            seeding_rate_effect_is_not_evaluated_here=True,
+            seeding_rate_effect_owner="hybrid"),
     }
 
 
