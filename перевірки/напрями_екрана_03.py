@@ -226,7 +226,7 @@ def рельєф(корінь, farm_id, заданий=None):
 
 
 def зібрати(корінь, farm_id, terrain=None, артефакт_шлях=None,
-            профілі_шлях=None, добові_шлях=None):
+            профілі_шлях=None, добові_шлях=None, прийнятий_знімок=None):
     """Повний згорток фактів для девʼяти напрямів. Нічого не рахує наново."""
     корінь = pathlib.Path(корінь)
     terrain = рельєф(корінь, farm_id, terrain)
@@ -303,6 +303,10 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
         захист=НД.шар_захисту(корінь),
         ціни=ціни, ціни_провенанс=ціни_провенанс, farm=farm_id,
         глибокі=глибокі, знімок=контекст.знімок,
+        # ПРИЙНЯТИЙ знімок еталона приходить ВХОДОМ прогону, а не
+        # домислюється методом: якщо відпечаток не збігся, еталон лишається
+        # явно попереднім, а канонічні грошові ворота — закритими.
+        прийнятий_знімок=прийнятий_знімок,
         вапнування_параметри=None)
     return дані, мапа, когорта, записи_p1, розклади_p2
 
@@ -310,14 +314,24 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
 def прогнати(args):
     дані, мапа, когорта, записи_p1, розклади_p2 = зібрати(
         args.private_root, args.farm_id, args.terrain,
-        args.reference_artifact, args.comparator_profiles, args.daily_weather)
+        args.reference_artifact, args.comparator_profiles, args.daily_weather,
+        getattr(args, "accepted_snapshot", None))
     глибокі = sorted(дані.глибокі)
+    # УСІ ПОЛЯ РЕЄСТРУ, А НЕ ГЛИБОКА КОГОРТА.
+    #
+    # Тут був продуктовий блокер: payload будувався лише для глибокої
+    # когорти, `api.py` індексував саме ці payload — і решта реальних полів
+    # господарства отримувала `FIELD_NOT_IN_COHORT`. Поле не має зникати з
+    # екрана через те, що в нього немає журналу операцій або лабораторного
+    # ґрунту: «глибокий профіль» — це ГЛИБИНА ДОКАЗУ, а не фільтр полів.
+    #
     # ЖИВА ТОЖСАМІСТЬ. Payload будується зі СПРАВЖНІМ канонічним кодом поля:
     # localhost показує господарству його власне поле, і жоден сезонний
     # розрахунок не відривається від поля, якому належить. Маскування —
     # не тут, а рівно на межі tracked-артефакту.
-    поля = [Е3.поле(ід, дані) for ід in глибокі]
-    зв = зведення(поля, дані, когорта, глибокі)
+    усі_поля = дані.поля()
+    поля = [Е3.поле(ід, дані) for ід in усі_поля]
+    зв = зведення(поля, дані, когорта, глибокі, усі_поля)
     зв.update({
         "coverage_matrix": матриця_покриття(поля),
         "price_authority": дані.ціни_провенанс,
@@ -331,8 +345,14 @@ def прогнати(args):
     return дані, мапа, поля, зв
 
 
-def зведення(поля, дані, когорта, глибокі):
-    """Неідентифікуючі агрегати прогону напрямів."""
+def зведення(поля, дані, когорта, глибокі, усі_поля=None):
+    """Неідентифікуючі агрегати прогону напрямів.
+
+    ДВА ЗНАМЕННИКИ, А НЕ ОДИН. `registry_fields` — усі поля господарства,
+    які продукт зобовʼязаний показати; `deep_profile_fields` — скільки з
+    них мають повний доказовий шар. Другий НІКОЛИ не підміняє першого.
+    """
+    усі_поля = list(усі_поля if усі_поля is not None else дані.поля())
     сезони = [с for п in поля for с in п["seasons"]]
     напрями = [н for с in сезони for н in с["directions"]]
     по_напряму = {}
@@ -430,14 +450,29 @@ def зведення(поля, дані, когорта, глибокі):
         "schema": СХЕМА,
         "contract": специфікація(),
         "evaluator_inputs": ОЦ.специфікація_оцінювачів(),
+        # ── ДВА ЗНАМЕННИКИ ПОЛІВ ─────────────────────────────────────
+        "registry_fields": len(усі_поля),
+        "fields_in_the_payload": len(поля),
+        "fields_with_a_completed_yield_history": sum(
+            1 for п in поля if п["crop_seasons_count"]),
+        "fields_without_a_completed_yield_history": sum(
+            1 for п in поля if not п["crop_seasons_count"]),
         "deep_profile_fields": len(глибокі),
+        "deep_profile_is_an_evidence_depth_not_a_field_filter": True,
+        "every_registry_field_is_in_the_payload": len(поля) == len(усі_поля),
+        "evidence_depth_distribution": {
+            "DEEP_PROFILE": sum(1 for п in поля
+                                if п.get("evidence_depth") == "DEEP_PROFILE"),
+            "PARTIAL_PROFILE": sum(
+                1 for п in поля
+                if п.get("evidence_depth") == "PARTIAL_PROFILE")},
         "deep_cohort_definition": {к: в for к, в in когорта.items()
                                    if к != "fields"},
         "field_seasons_evaluated": len(сезони),
-        "field_direction_evaluations": len(глибокі) * len(КЛЮЧІ),
+        "field_direction_evaluations": len(поля) * len(КЛЮЧІ),
         "field_season_direction_evaluations": len(напрями),
         "field_direction_denominator": "%d fields x %d directions" % (
-            len(глибокі), len(КЛЮЧІ)),
+            len(поля), len(КЛЮЧІ)),
         "field_season_direction_denominator": "%d field-seasons x %d "
                                               "directions" % (len(сезони),
                                                               len(КЛЮЧІ)),
@@ -676,6 +711,11 @@ def main(argv=None):
     parser.add_argument("--daily-weather")
     parser.add_argument("--reference-artifact")
     parser.add_argument("--comparator-profiles")
+    parser.add_argument("--accepted-snapshot",
+                        help="відпечаток ПРИЙНЯТОГО знімка еталона. Якщо "
+                             "прогін відтворив інший, його результат "
+                             "лишається явно попереднім, а канонічні "
+                             "грошові ворота — закритими")
     parser.add_argument("--tracked-output-dir", type=pathlib.Path)
     parser.add_argument("--write-private", action="store_true")
     parser.add_argument("--example-field")
@@ -732,9 +772,14 @@ def main(argv=None):
         print("FAIL: знакове відхилення розійшлось зі збереженим недобором:",
               зв["signed_yield_disagreeing_with_the_stored_shortfall"])
         return 1
-    print("PASS: екран 03 · напрями %s · полів %d · поле-сезонів %d"
-          % (дані.знімок, зв["deep_profile_fields"],
+    print("PASS: екран 03 · напрями %s · полів реєстру %d (із них глибоких "
+          "%d) · поле-сезонів %d"
+          % (дані.знімок, зв["registry_fields"], зв["deep_profile_fields"],
              зв["field_seasons_evaluated"]))
+    print("  поля: у payload %d · з історією врожаю %d · без історії %d"
+          % (зв["fields_in_the_payload"],
+             зв["fields_with_a_completed_yield_history"],
+             зв["fields_without_a_completed_yield_history"]))
     print("  оцінок поле×напрям: %d · поле-сезон×напрям: %d"
           % (зв["field_direction_evaluations"],
              зв["field_season_direction_evaluations"]))
@@ -759,7 +804,7 @@ def main(argv=None):
         в = зв["by_direction"][ключ]
         print("  %-10s полів %2d/%2d · оцінок %3d · %s"
               % (ключ, в["fields_evaluated_on_at_least_one_season"],
-                 зв["deep_profile_fields"], в["field_season_evaluations"],
+                 зв["registry_fields"], в["field_season_evaluations"],
                  в["assessment_directions"]))
         м_н = зв["coverage_matrix"]["by_direction"][ключ]
         print("             числа %s (факти %d) · сценарії %d (у грн %d) · "

@@ -61,6 +61,9 @@ import os
 НЕПРИДАТНИЙ_ЕТАЛОН = "REFERENCE_NOT_MONEY_ELIGIBLE"
 НЕМА_НЕДОБОРУ = "NO_ELIGIBLE_PHYSICAL_SHORTFALL"
 ПЕРЕВИЩЕННЯ = "OUTPERFORMANCE_IS_NOT_VALUED_AS_LOSS"
+# Еталон, відтворений із доступного джерела, але з іншим відпечатком, ніж
+# прийнятий. Фізична діагностика лишається; канонічні гроші — ні.
+ЕТАЛОН_ПОПЕРЕДНІЙ = "REFERENCE_IS_A_PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT"
 
 
 def _число(x):
@@ -460,6 +463,19 @@ def оцінити_недобір(знак, ворота, атрибуція=Non
                         "shortfall to value, and outperformance is not a "
                         "negative loss")
         return вихід
+    # ВІДТВОРЕНИЙ ЕТАЛОН НЕ СТАЄ АВТОРИТЕТОМ. Якщо прогін відтворив еталон
+    # із доступного джерела й відпечаток не збігся з прийнятим, канонічна
+    # історична вартість не рахується: фізичне число лишається, гроші — ні.
+    if знак.get("reference_class") == (
+            "PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT"):
+        вихід["state"] = ЕТАЛОН_ПОПЕРЕДНІЙ
+        вихід["reference_snapshot"] = знак.get("reference_snapshot")
+        вихід["physical_estimate_preserved"] = True
+        вихід["why"] = ("the reference of this run was reproduced from the "
+                        "available source and its fingerprint is not the "
+                        "accepted one: the physical shortfall stays, the "
+                        "canonical historical value does not")
+        return вихід
     if not придатний:
         вихід["state"] = НЕПРИДАТНИЙ_ЕТАЛОН
         вихід["why"] = ("the reference of this field-season is diagnostic only "
@@ -580,6 +596,83 @@ def оцінити_діагностичний_внесок(внесок, вор�
     return вихід
 
 
+def оцінити_орієнтовний_масштаб(знак, ворота, атрибуція=None):
+    """ТРЕТІЙ економічний потік · орієнтовна вартість МОЖЛИВОГО недобору.
+
+    ЧОМУ ВІН ІСНУЄ. Фізичний недобір буває встановлений навіть тоді, коли
+    канонічні історичні гроші закриті: еталон діагностичний, або відтворений
+    із доступного джерела й не той, що прийнятий. Господарство має право
+    бачити ПОРЯДОК ВЕЛИЧИНИ того, про що йдеться, а не лише тонни.
+
+    ЧИМ ВІН НЕ Є — і це головне.
+    · НЕ доведена історична втрата і НЕ бронь P2;
+    · НЕ причина: він нічого не атрибутує;
+    · НЕ майбутній відгук на дію;
+    · НЕ додається до канонічного конверта й НЕ сумується ні з чим.
+    Це рівно `недобір × ціна тієї самої культури` з явною позначкою
+    «орієнтовно» і з оголошеним класом доказу. Ціна — той самий єдиний
+    авторитет господарства; другого джерела грошей не виникає.
+    """
+    недобір = знак.get("shortfall_t_ha")
+    вихід = {
+        "currency": ВАЛЮТА,
+        "valuation_method": МЕТОД_ОЦІНЮВАННЯ,
+        "stream": "INDICATIVE_GAP_ECONOMIC_SCALE",
+        "label_uk": "Орієнтовна вартість можливого недобору",
+        "what_this_is": ("indicative economic scale of a possible physical "
+                         "shortfall at the same-crop farm price"),
+        "what_this_is_not": [
+            "established historical loss", "P2 strict attribution",
+            "a cause", "a future action response", "net profit"],
+        "price_gate": ворота,
+        "physical_gap_t_ha": недобір,
+        "reference_class": знак.get("reference_class"),
+        "reference_snapshot": знак.get("reference_snapshot"),
+        "indicative_gap_uah_per_ha": None,
+        "is_canonical_historical_value": False,
+        "is_strict_historical_attribution": False,
+        "is_a_p2_booking": False,
+        "is_a_cause": False,
+        "is_a_future_action_response": False,
+        "reduces_p2_unattributed": False,
+        "adds_to_the_canonical_historical_value": False,
+        "summable_with_any_other_stream": False,
+        "includes_input_cost": False,
+        "is_a_net_budget": False,
+        "second_price_authority_used": False,
+        "no_fallback_crop_used": True,
+        "no_web_fetch_performed": True,
+        "confidence": "WEAK_INDICATIVE",
+    }
+    if (знак.get("outperformance_t_ha") or 0) > 0 and not (недобір or 0) > 0:
+        вихід["valuation_state"] = ПЕРЕВИЩЕННЯ
+        вихід["why"] = ("the field performed above its reference: there is no "
+                        "possible shortfall to scale")
+        return вихід
+    if not (недобір or 0) > 0:
+        вихід["valuation_state"] = НЕМА_НЕДОБОРУ
+        вихід["why"] = "no physical shortfall to scale"
+        return вихід
+    if not ворота.get("eligible"):
+        вихід["valuation_state"] = ворота["state"]
+        вихід["missing_price_fields"] = ворота.get("missing_fields")
+        вихід["physical_estimate_preserved"] = True
+        вихід["why"] = ворота.get("why")
+        return вихід
+    ціна = decimal.Decimal(ворота["price_uah_t"])
+    валова = (decimal.Decimal(str(недобір)) * ціна).quantize(
+        decimal.Decimal("0.01"))
+    вихід["valuation_state"] = ОЦІНЕНО
+    вихід["indicative_gap_uah_per_ha"] = str(валова)
+    вихід["price_uah_t"] = str(ціна)
+    вихід["price_class"] = ворота.get("price_class")
+    # ТОЙ САМИЙ НЕДОБІР, ІНША СЕМАНТИКА. Якщо канонічна оцінка теж
+    # відбулась, це ОДНЕ І ТЕ САМЕ число у двох ролях, і складати їх
+    # означало б порахувати недобір двічі.
+    вихід["same_physical_quantity_as_the_canonical_value_when_both_exist"] = True
+    return вихід
+
+
 def оцінити_сценарій(сцен, ворота):
     """Валова прогнозна вартість умовного ΔY · для планування, не для бюджету.
 
@@ -671,4 +764,19 @@ def специфікація():
             False,
         "orientative_diagnostic_uses_the_same_single_price_authority": True,
         "third_price_source_created": False,
+        # ── ТРИ РІЗНІ ЕКОНОМІЧНІ СЕМАНТИКИ · НІКОЛИ НЕ СУМУЮТЬСЯ ───────
+        "economic_streams": [
+            "CANONICAL_HISTORICAL_SHORTFALL",
+            "INDICATIVE_GAP_ECONOMIC_SCALE",
+            "FUTURE_ACTION_OPPORTUNITY"],
+        "economic_streams_are_summable": False,
+        "indicative_gap_stream_exists": True,
+        "indicative_gap_is_canonical_historical_value": False,
+        "indicative_gap_is_a_p2_booking": False,
+        "indicative_gap_is_a_cause": False,
+        "indicative_gap_is_a_future_action_response": False,
+        "indicative_gap_uses_the_same_single_price_authority": True,
+        "provisional_replay_reference_blocks_canonical_money": True,
+        "provisional_replay_reference_blocks_the_physical_estimate": False,
+        "valuation_states_extra": [ЕТАЛОН_ПОПЕРЕДНІЙ],
     }

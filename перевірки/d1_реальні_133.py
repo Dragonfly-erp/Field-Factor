@@ -1,0 +1,245 @@
+# -*- coding: utf-8 -*-
+"""Ворота РЕАЛЬНОГО продукту на 133 полях · не на пʼятьох синтетичних.
+
+ЧОМУ ЦЕЙ ФАЙЛ ІСНУЄ. Зелений CI не перевіряв вимогу Власника. Прогін
+`напрями_екрана_03.py` будував payload лише для глибокої когорти,
+`api.py` індексував саме ці payload — і 111 реальних полів господарства
+отримували `FIELD_NOT_IN_COHORT`. Тест, який нібито стеріг «усі 133»,
+крутився по пʼятьох вигаданих полях: він доводив навігабельність У МЕЖАХ
+того, що йому дали, і НЕ доводив, що справжній маршрут віддає 133.
+
+Тому ця сторожа працює на СПРАВЖНЬОМУ джерелі. Без приватного кореня вона
+звітує `NOT RUN` і кодом 0 — це не PASS і не доказ приймання.
+
+Запуск:
+    python -X utf8 перевірки/d1_реальні_133.py --private-root <корінь>
+    python -X utf8 перевірки/d1_реальні_133.py --catalogue <картотека>
+"""
+import argparse
+import collections
+import json
+import os
+import pathlib
+import sys
+
+КОРІНЬ = pathlib.Path(__file__).resolve().parents[1]
+if str(КОРІНЬ) not in sys.path:
+    sys.path.insert(0, str(КОРІНЬ))
+
+from app.core.напрями import КЛЮЧІ                     # noqa: E402
+from app.core.напрями import екран_03 as Е3            # noqa: E402
+
+провали = []
+
+
+def каже(умова, що, деталь=""):
+    print(("  ok   " if умова else "  ПРОВАЛ ") + що
+          + (("\n         " + str(деталь)) if деталь and not умова else ""))
+    if not умова:
+        провали.append(що)
+
+
+def _прогін():
+    import importlib.util
+
+    шлях = pathlib.Path(__file__).with_name("напрями_екрана_03.py")
+    spec = importlib.util.spec_from_file_location("ff_run_133", шлях)
+    модуль = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(модуль)
+    return модуль
+
+
+def перевірити(корінь, farm, прийнятий=None):
+    """Справжній маршрут: реєстр → payload → резолвер → дев'ять напрямів."""
+    import argparse as _a
+
+    прогін = _прогін()
+    дані, маски, поля, зв = прогін.прогнати(_a.Namespace(
+        private_root=корінь, farm_id=farm, terrain=None, daily_weather=None,
+        reference_artifact=None, comparator_profiles=None,
+        accepted_snapshot=прийнятий))
+
+    реєстр = дані.поля()
+    print("=== РЕАЛЬНИЙ ПРОДУКТ · знімок %s" % дані.знімок)
+    print("    реєстр %d · payload %d · глибоких %d · поле-сезонів %d"
+          % (len(реєстр), len(поля), len(дані.глибокі),
+             зв["field_seasons_evaluated"]))
+
+    # ── 1 · УСІ ПОЛЯ РЕЄСТРУ Є В PAYLOAD ─────────────────────────────
+    у_payload = {п["canonical_field_id"] for п in поля}
+    каже(у_payload == set(реєстр),
+         "кожне поле реєстру має payload екрана 03",
+         "немає: %d" % len(set(реєстр) - у_payload))
+    каже(зв["every_registry_field_is_in_the_payload"],
+         "зведення саме підтверджує повноту знаменника")
+    каже(len(поля) > len(дані.глибокі),
+         "payload ШИРШИЙ за глибоку когорту — глибина не фільтрує полів",
+         "payload %d · глибоких %d" % (len(поля), len(дані.глибокі)))
+
+    # ── 2 · РЕЗОЛВЕР НЕ ВІДМОВЛЯЄ РЕАЛЬНОМУ ПОЛЮ ────────────────────
+    from app.core.напрями import api
+
+    вантаж = {"by_private_id": {п["canonical_field_id"]: п for п in поля},
+              "by_mask": {маски[і]: і for і in у_payload if і in маски},
+              "farm": farm, "snapshot": дані.знімок, "summary": зв}
+    не_розвʼязані = [і for і in реєстр
+                     if api.розвʼязати(вантаж, і)[0] is None]
+    каже(not не_розвʼязані,
+         "жодне реальне поле реєстру не отримує FIELD_NOT_IN_COHORT",
+         "не розвʼязано: %d" % len(не_розвʼязані))
+    за_маскою = [і for і in реєстр
+                 if і in маски
+                 and api.розвʼязати(вантаж, маски[і])[0] is None]
+    каже(not за_маскою,
+         "маскована позиція реєстру веде до того самого поля",
+         "не розвʼязано за маскою: %d" % len(за_маскою))
+    каже(api.розвʼязати(вантаж, "НЕ-ІСНУЄ-X9")[0] is None,
+         "вигаданий код і далі ЧЕСНО відмовляється")
+
+    # ── 3 · ГЛИБИНА ДОКАЗУ ЯК ОЗНАКА, А НЕ ФІЛЬТР ───────────────────
+    глибина = collections.Counter(п.get("evidence_depth") for п in поля)
+    каже(глибина.get("DEEP_PROFILE") == len(дані.глибокі),
+         "глибокі поля позначені глибиною доказу", dict(глибина))
+    каже(глибина.get("PARTIAL_PROFILE", 0) > 0,
+         "часткові поля лишились у продукті", dict(глибина))
+    каже(all(len(п["directions"]) == len(КЛЮЧІ) for п in поля),
+         "кожне поле несе всі девʼять напрямів у тому самому порядку")
+    каже(all([н["direction_key"] for н in п["directions"]] == list(КЛЮЧІ)
+             for п in поля),
+         "порядок девʼяти напрямів не переставлений ніде")
+
+    # ── 4 · ПОЛЕ БЕЗ ІСТОРІЇ ВРОЖАЮ ЛИШАЄТЬСЯ ПОЛЕМ ─────────────────
+    без_урожаю = [п for п in поля if not п["crop_seasons_count"]]
+    з_урожаєм = [п for п in поля if п["crop_seasons_count"]]
+    print("    з історією врожаю %d · без історії %d"
+          % (len(з_урожаєм), len(без_урожаю)))
+    каже(len(з_урожаєм) + len(без_урожаю) == len(поля),
+         "знаменник полів сходиться")
+    for п in без_урожаю:
+        каже(п["has_a_completed_yield_history"] is False,
+             "поле без урожаю названо прямо")
+        каже(not п["seasons"],
+             "поле без урожаю НЕ отримало вигаданого сезону")
+        каже(len(п["directions"]) == len(КЛЮЧІ),
+             "поле без урожаю зберігає картку й девʼять напрямів")
+
+    # ── 5 · ФАКТ Y0 НЕ ЗАЛЕЖИТЬ ВІД ЕТАЛОНА ─────────────────────────
+    сезони = [с for п in поля for с in п["seasons"]]
+    знаки = [с["signed_yield"] for с in сезони]
+    без_факту = [з for з in знаки if з["actual_yield_t_ha"] is None]
+    каже(not без_факту,
+         "кожен завершений поле-сезон має спостережений урожай",
+         "без факту: %d" % len(без_факту))
+    джерела = collections.Counter(з.get("actual_yield_source") for з in знаки)
+    print("    джерело факту:", dict(джерела))
+    без_еталона = [з for з in знаки if з["reference_t_ha"] is None]
+    каже(all(з["actual_yield_t_ha"] is not None for з in без_еталона),
+         "факт ПЕРЕЖИВАЄ відсутній еталон",
+         "сезонів без еталона: %d" % len(без_еталона))
+    каже(all(з["absent_reference_became_zero"] is False for з in знаки),
+         "відсутній еталон НІДЕ не став нулем")
+    каже(all(з.get("absent_actual_became_zero") is not True
+             for з in знаки), "відсутній факт НІДЕ не став нулем")
+
+    # ── 6 · ТРИ ЕКОНОМІЧНІ ПОТОКИ НЕ ЗЛИВАЮТЬСЯ ─────────────────────
+    канон = collections.Counter(с["historical_valuation"]["state"]
+                                for с in сезони)
+    орієнт = collections.Counter(
+        с["indicative_gap_valuation"]["valuation_state"] for с in сезони)
+    print("    канонічні гроші:", dict(канон))
+    print("    орієнтовний масштаб:", dict(орієнт))
+    for с in сезони:
+        о = с["indicative_gap_valuation"]
+        if о.get("indicative_gap_uah_per_ha") is None:
+            continue
+        каже(о["is_canonical_historical_value"] is False
+             and о["is_a_p2_booking"] is False
+             and о["is_a_cause"] is False
+             and о["is_a_future_action_response"] is False
+             and о["summable_with_any_other_stream"] is False,
+             "орієнтовний масштаб не вдає канонічних грошей")
+        break
+    потоки = {с["economic_streams"]["streams_are_never_summed"]
+              for с in сезони} or {True}
+    каже(потоки == {True}, "потоки оголошені незсумовними на кожному сезоні")
+
+    # ── 7 · ПОПЕРЕДНЄ ВІДТВОРЕННЯ НЕ СТАЄ АВТОРИТЕТОМ ───────────────
+    класи = collections.Counter(з.get("reference_class") for з in знаки)
+    print("    клас еталона:", dict(класи))
+    if прийнятий and str(прийнятий) != str(дані.знімок):
+        каже(класи.get(Е3.ЕТАЛОН_ВІДТВОРЕНИЙ, 0) > 0,
+             "розбіжність відпечатка названа класом PROVISIONAL_REPLAY")
+        каже(all(с["historical_valuation"][
+            "gross_shortfall_value_uah_per_ha"] is None for с in сезони),
+            "канонічні гроші ЗАКРИТІ на попередньому відтворенні")
+        каже(all(с["historical_valuation"].get("physical_estimate_preserved")
+                 or с["historical_valuation"]["state"] in (
+                     "OUTPERFORMANCE_IS_NOT_VALUED_AS_LOSS",
+                     "NO_ELIGIBLE_PHYSICAL_SHORTFALL")
+                 for с in сезони),
+            "фізична оцінка при цьому збережена")
+
+    # ── 8 · ҒРУНТОВИЙ КОНТЕКСТ НЕ ВДАЄ ВИМІРЯНОГО ───────────────────
+    ґрунт = collections.Counter(
+        (п["evidence_coverage"].get("soil_context") or {}).get(
+            "soil_context_class") for п in поля)
+    print("    ґрунтовий контекст:", dict(ґрунт))
+    for п in поля:
+        к = п["evidence_coverage"].get("soil_context") or {}
+        каже(к.get("modelled_values_are_presented_as_measured") is False
+             and к.get("within_field_zones_invented") is False
+             and к.get("field_contour_invented") is False,
+             "ґрунтовий контекст не вигадує вимірів, зон і контуру")
+        break
+    вигадані = [п for п in поля
+                if (п["evidence_coverage"].get("soil_context") or {}).get(
+                    "soil_context_class") == Е3.ҒРУНТ_ВИМІРЯНО
+                and not п["evidence_coverage"]["soil_laboratory"]]
+    каже(not вигадані,
+         "«виміряно тут» стоїть лише там, де є лабораторний профіль",
+         "суперечностей: %d" % len(вигадані))
+
+    # ── 9 · УСІ ЗАВЕРШЕНІ ЦІЛІ Y0 ОПРАЦЬОВАНІ ───────────────────────
+    цілі = len(дані.контекст.цілі())
+    каже(len(сезони) == цілі,
+         "опрацьовано ВСІ завершені цілі Y0, а не підмножину",
+         "цілей %d · сезонів у payload %d" % (цілі, len(сезони)))
+
+    # ── 10 · КОЖЕН РЯДОК НАПРЯМУ МАЄ НАЗВАНУ ПРИЧИНУ ────────────────
+    каже(зв["direction_rows_without_any_named_reason"] == 0,
+         "жоден рядок напряму не лишився без названої причини",
+         зв["direction_rows_without_any_named_reason"])
+    return дані, поля, зв
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--private-root")
+    parser.add_argument("--catalogue")
+    parser.add_argument("--farm-id", default="АгроІнвест")
+    parser.add_argument("--accepted-snapshot")
+    args = parser.parse_args()
+    корінь = (args.private_root or args.catalogue
+              or os.environ.get("FIELDFACTOR_WORK_ROOT"))
+    if not корінь or not pathlib.Path(корінь).exists():
+        print("NOT RUN: ворота реального продукту потребують приватного "
+              "кореня (--private-root). Це НЕ PASS і не доказ приймання.")
+        return 0
+    try:
+        перевірити(корінь, args.farm_id, args.accepted_snapshot)
+    except FileNotFoundError as біда:
+        print("NOT RUN: %s: %s" % (type(біда).__name__, біда))
+        print("Це НЕ PASS: приватного джерела або артефакту еталона немає.")
+        return 0
+    if провали:
+        print("ПРОВАЛ: %d" % len(провали))
+        for п in провали:
+            print("   ·", п)
+        return 1
+    print("PASS: справжній маршрут віддає всі поля реєстру, факт Y0 не "
+          "залежить від еталона, три економічні потоки не зливаються")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

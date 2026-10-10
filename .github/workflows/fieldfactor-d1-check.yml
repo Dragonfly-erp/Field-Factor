@@ -32,7 +32,7 @@ jobs:
         run: python -m pip install numpy scipy pandas
       - name: Compile bounded modules and test sources
         run: |
-          python -m py_compile "app/core/напрями/гібрид_d1.py" "app/core/напрями/наука.py" "app/core/напрями/порівняння_норми.py" "перевірки/d1_групи_норми.py" "перевірки/d1_контекст_норми.py" "перевірки/d1_гібрид_норма.py"
+          python -m py_compile "app/core/напрями/гібрид_d1.py" "app/core/напрями/наука.py" "app/core/напрями/порівняння_норми.py" "app/core/напрями/екран_03.py" "app/core/напрями/api.py" "app/core/напрями/гроші.py" "перевірки/d1_групи_норми.py" "перевірки/d1_контекст_норми.py" "перевірки/d1_гібрид_норма.py" "перевірки/d1_реальні_133.py" "перевірки/напрями_екрана_03.py"
       - name: Test independent numeric field yield vs peer group
         run: python -X utf8 "перевірки/d1_групи_норми.py"
       - name: Test density response in both directions and environment matching
@@ -51,3 +51,10 @@ jobs:
       # переведення на поточний інтерпретатор їх можна і треба ганяти тут.
       - name: Nine-direction contract and tracked-artifact privacy gate
         run: python -X utf8 "перевірки/test_напрями_екрана_03.py"
+      # Ворота РЕАЛЬНОГО продукту на всіх полях реєстру. Без приватного
+      # кореня вони звітують NOT RUN кодом 0 — це не PASS, і саме тому
+      # їх можна тримати в CI: тут вони стежать лише за тим, що сам файл
+      # імпортується й не ламається. Справжнє приймання — локальним
+      # прогоном із --private-root.
+      - name: Real 133-field product gate (NOT RUN without a private root)
+        run: python -X utf8 "перевірки/d1_реальні_133.py"

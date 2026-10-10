@@ -579,6 +579,7 @@ window.Фактор03 = (() => {
     DIAGNOSTIC_ONLY:'Лише діагностично', BLOCKED_WITH_REASON:'Не розраховано: є причина', NOT_APPLICABLE:'Не застосовується',
     A_ESTABLISHED_FIELD_FACT:'Виміряно на цьому полі', B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO:'Агрономічна діагностика / сценарій', C_STRICT_HISTORICAL_ATTRIBUTION:'Строга історична атрибуція',
     VALUED:'Оцінено у грн', PRICE_PROVENANCE_INCOMPLETE:'Ціна є, але походження неповне', NO_PRICE_RECORD_FOR_THIS_CROP:'Немає ціни для цієї культури',
+    REFERENCE_IS_A_PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT:'Еталон цього прогону відтворено з доступного джерела, і його відпечаток не той, що прийнятий: фізичну оцінку збережено, канонічну гривню — закрито.',
     REFERENCE_NOT_MONEY_ELIGIBLE:'Референс не допускає грошову оцінку', NO_ELIGIBLE_PHYSICAL_SHORTFALL:'Немає допустимого фізичного недоотримання', OUTPERFORMANCE_IS_NOT_VALUED_AS_LOSS:'Перевищення не є збитком',
     values:'Показники', indicators:'Показники за елементами', acidity_response:'Відгук кислотності',
     theoretical_requirement_caco3_kg_ha:'Теоретична потреба CaCO₃', requirement_interval_caco3_kg_ha:'Інтервал теоретичної потреби CaCO₃',
@@ -984,29 +985,6 @@ window.Фактор03 = (() => {
     if(!scenarios.length)return '';
     return `<section class="е03-scenarios"><h4>Умовні сценарії наступного сезону</h4><p>Сценарії не сумуються й не є історичною втратою, гарантією врожаю чи готовою нормою внесення.</p>${scenarios.map(s=>{const gate=s.preplanning_price_gate||{};const hasMoney=isApiNumber(s.preplanning_gross_uah_per_ha);const hypotheses=[s.method_compatible===false,s.applicable===false,s.valuation_eligible===false].some(Boolean);const baseline=s.baseline||{};const alternative=s.alternative||{};const scenarioState=hypotheses?'Умовна дослідницька гіпотеза — ще не застосовна':'Умовний перенесений сценарій';const applicability=apiText(s.applicability)||'Застосовність потребує локальної перевірки.';const risk=[apiText(s.risk),apiText(s.uncertainty?.why_no_range),apiText(s.hypothesis_assumption)].filter(Boolean).join(' · ')||'Діапазон невизначеності не передано.';const blockedReason=apiText(gate.why)||apiText(s.why)||apiText(s.blocked_reason)||apiText(s.preplanning_state)||'Не виконано одну з умов для грошової оцінки.';return `<article class="${hypotheses?'hypothesis':''}"><div><b>${esc(actionDisplayName(s))}</b><span>${esc(scenarioState)}</span></div><strong>ΔY ${esc(quantityValue(s.conditional_delta_y))}${s.unit?` ${esc(clientUnit(s.unit))}`:''}</strong><div class="е03-scenario-context"><span><b>Вихідний стан:</b> ${esc([apiText(baseline.indicator),quantityValue(baseline.measured),clientUnit(baseline.unit),apiText(baseline.baseline_crop),baseline.baseline_season].filter(Boolean).join(' · ')||'не передано')}</span><span><b>Альтернатива:</b> ${esc([apiText(alternative.target),quantityValue(alternative.target_level),clientUnit(alternative.unit)].filter(Boolean).join(' · ')||'не передано')}</span><span><b>Горизонт:</b> ${esc(apiText(s.horizon)||apiText(baseline.horizon)||'не передано')}</span></div><p>${esc(applicability)}</p><small><b>Сумісність методу:</b> ${esc(s.method_compatible===true?'так':s.method_compatible===false?'ні — не встановлює застосовну дію':'не передано')} · <b>Застосовність:</b> ${esc(s.applicable===true?'так':s.applicable===false?'ні':'не передано')} · <b>Оцінка у грн:</b> ${esc(s.valuation_eligible===true?'допущено':s.valuation_eligible===false?'не допущено':'не передано')}</small><small><b>Походження оцінки:</b> ${hypotheses?'Дослідницька гіпотеза; без застосовної моделі та грошової оцінки.':'Перенесена модель відгуку; це приблизна оцінка, яку слід перевірити локально.'}</small><small><b>Ризик і невизначеність:</b> ${esc(risk)}</small>${hasMoney?`<strong class="е03-money-positive">Валова умовна можливість: ${esc(quantityValue(s.preplanning_gross_uah_per_ha))} грн/га</strong>`:`<small class="е03-money-blocked">Грошовий сценарій не розраховано: ${esc(blockedReason)}</small>`}</article>`;}).join('')}</section>`;
   }
-  function valuationMarkup(season) {
-    const value=season?.historical_valuation||{}; if(!Object.keys(value).length)return '';
-    const amount=value.gross_shortfall_value_uah_per_ha;
-    const reason=apiText(value.why)||apiText(value.price_gate?.why);
-    return `<section class="е03-valuation"><h4>Історична валова оцінка</h4>${isApiNumber(amount)?`<strong>${esc(quantityValue(amount))} грн/га</strong>`:`<strong>Не розраховано</strong>`}<p>${esc(apiText(value.what_this_is)||'Вартість фізичного недоотримання оцінюється окремо від майбутньої можливості.')}</p><small>${reason?esc(reason):'Історичний результат не підмінюється майбутнім сценарієм.'}</small></section>`;
-  }
-  function coverageMarkup(payload,season) {
-    const c=season?.quantitative_coverage||payload?.quantitative_coverage; if(!c)return '';
-    return `<section class="е03-coverage"><h4>Покриття кількісної оцінки</h4><span>${esc(quantityValue(c.quantities_computed))} із ${esc(quantityValue(c.quantities_examined))} розглянутих показників обчислено</span><span>${esc(quantityValue(c.quantities_blocked))} заблоковано з причиною</span>${c.conditional_scenarios!==undefined?`<span>Умовних сценаріїв: ${esc(quantityValue(c.conditional_scenarios))}; у грн: ${esc(quantityValue(c.conditional_scenarios_valued))}</span>`:''}</section>`;
-  }
-  function priceCabinetHoldMarkup(payload) {
-    const authority=payload?.price_authority;
-    if(!authority)return '';
-    const farm=new URLSearchParams(location.search).get('господарство')||'';
-    const href=`/гроші?господарство=${encodeURIComponent(farm)}`;
-    return `<section class="е03-price-hold"><h4>Ціни культур господарства</h4><p>Для господарства визначено ${esc(quantityValue(authority.rows))} записів цін. <a href="${esc(href)}">Відкрити Гроші → Довідники → Ціни продукції</a>: тут редагується єдина таблиця цін цього господарства.</p><small>Ціни іншого господарства не використовуються.</small></section>`;
-  }
-  /* D1 · ДВА ГОЛОВНІ ЧИСЛА НАПРЯМУ «ГІБРИД / СОРТ І НОРМА ВИСІВУ».
-     Червоне — орієнтовний історичний недобір усередині конверта Y4.
-     Зелене — умовний валовий потенціал наступного сезону. Вони НЕ
-     складаються і показуються окремими картками. Машинні коди до
-     читача не виходять: кожен має свій український рядок, а якщо
-     рядка немає — показується назване невідоме, а не нуль. */
   const d1Reasons={
     ESTIMATED:'Оцінено за підібраним контрастом.',
     NO_MATERIAL_EFFECT_ESTABLISHED:'Матеріального ефекту не встановлено: порівняння не показало різниці.',
@@ -1045,6 +1023,38 @@ window.Фактор03 = (() => {
     GLOBAL_MATCHED_TRANSFER:'перевірене світове дослідження з підібраними умовами',
   };
   const d1Reason=code=>d1Reasons[String(code||'')]||'';
+  function valuationMarkup(season) {
+    const value=season?.historical_valuation||{}; if(!Object.keys(value).length)return '';
+    const amount=value.gross_shortfall_value_uah_per_ha;
+    const reason=apiText(value.why)||apiText(value.price_gate?.why);
+    /* ТРЕТІЙ ЕКОНОМІЧНИЙ ПОТІК · показується ПОРУЧ, а не замість.
+       Канонічна історична вартість існує лише під прийнятим еталоном і
+       суворими воротами. Коли вона закрита, а фізичний недобір є,
+       господарство все одно має право бачити ПОРЯДОК ВЕЛИЧИНИ — окремим
+       числом, окремою назвою, без жодного складання. */
+    const ind=season?.indicative_gap_valuation||{};
+    const indAmount=ind.indicative_gap_uah_per_ha;
+    const indReason=d1Reason(ind.valuation_state)||apiText(ind.why)||'';
+    const indBlock=Object.keys(ind).length?`<section class="е03-valuation"><h4>Орієнтовна вартість можливого недобору</h4>${isApiNumber(indAmount)?`<strong>${esc(quantityValue(indAmount))} грн/га</strong>`:`<strong>Не розраховано</strong>`}<p>Це орієнтовний масштаб можливого недобору, а не доведена історична втрата, не причина й не майбутній відгук на дію. З канонічною оцінкою не складається.</p><small>${esc([isApiNumber(ind.physical_gap_t_ha)?`Фізичний розрив ${quantityValue(ind.physical_gap_t_ha)} т/га.`:'',indReason].filter(Boolean).join(' '))||'Підстава не передана.'}</small></section>`:'';
+    return `<section class="е03-valuation"><h4>Історична валова оцінка</h4>${isApiNumber(amount)?`<strong>${esc(quantityValue(amount))} грн/га</strong>`:`<strong>Не розраховано</strong>`}<p>${esc(apiText(value.what_this_is)||'Вартість фізичного недоотримання оцінюється окремо від майбутньої можливості.')}</p><small>${reason?esc(reason):'Історичний результат не підмінюється майбутнім сценарієм.'}</small></section>${indBlock}`;
+  }
+  function coverageMarkup(payload,season) {
+    const c=season?.quantitative_coverage||payload?.quantitative_coverage; if(!c)return '';
+    return `<section class="е03-coverage"><h4>Покриття кількісної оцінки</h4><span>${esc(quantityValue(c.quantities_computed))} із ${esc(quantityValue(c.quantities_examined))} розглянутих показників обчислено</span><span>${esc(quantityValue(c.quantities_blocked))} заблоковано з причиною</span>${c.conditional_scenarios!==undefined?`<span>Умовних сценаріїв: ${esc(quantityValue(c.conditional_scenarios))}; у грн: ${esc(quantityValue(c.conditional_scenarios_valued))}</span>`:''}</section>`;
+  }
+  function priceCabinetHoldMarkup(payload) {
+    const authority=payload?.price_authority;
+    if(!authority)return '';
+    const farm=new URLSearchParams(location.search).get('господарство')||'';
+    const href=`/гроші?господарство=${encodeURIComponent(farm)}`;
+    return `<section class="е03-price-hold"><h4>Ціни культур господарства</h4><p>Для господарства визначено ${esc(quantityValue(authority.rows))} записів цін. <a href="${esc(href)}">Відкрити Гроші → Довідники → Ціни продукції</a>: тут редагується єдина таблиця цін цього господарства.</p><small>Ціни іншого господарства не використовуються.</small></section>`;
+  }
+  /* D1 · ДВА ГОЛОВНІ ЧИСЛА НАПРЯМУ «ГІБРИД / СОРТ І НОРМА ВИСІВУ».
+     Червоне — орієнтовний історичний недобір усередині конверта Y4.
+     Зелене — умовний валовий потенціал наступного сезону. Вони НЕ
+     складаються і показуються окремими картками. Машинні коди до
+     читача не виходять: кожен має свій український рядок, а якщо
+     рядка немає — показується назване невідоме, а не нуль. */
   function d1Money(value) {
     if(value===null||value===undefined||value==='')return null;
     const число=Number(value);

@@ -22,6 +22,7 @@ from app.core import canonical_registry as КР
 from app.core import evidence_runtime as E
 from app.core import відгук_ґрунту as ВГ
 from app.core.напрями import гібрид_d1 as D1
+from app.core.напрями.дані import r_bool as НД_r_bool
 from app.core.напрями import кількісно as КВ
 from app.core.напрями import наука as Н
 from app.core.напрями import (АВТОРИТЕТ_ПОПЕРЕДНІЙ, БЕЗ_АГРОВІКНА, БЕЗ_ВХОДУ,
@@ -2017,7 +2018,9 @@ def точність(ц, дані):
         "duplicate_value_conflicts": конфлікти,
         "spatial_support_class": клас_підтримки,
         "zones_declared_in_the_soil_summary": ознаки.get("soil_zones"),
-        "field_contour_available": bool(геометрія.get("має_контур")),
+        # Той самий нормалізатор «так/ні»: `bool("ні")` правдивий, і без
+        # нього контур виглядав би знятим на кожному полі.
+        "field_contour_available": НД_r_bool(геометрія.get("має_контур")),
         "field_area_ha": геометрія.get("площа_га"),
         "modelled_zones": None,
         "measured_zonal_yield": None,
