@@ -12,6 +12,7 @@ on:
       - "перевірки/test_округлення_грошей_d1.py"
       - "перевірки/test_господарства_й_кеш.py"
       - "перевірки/test_d1_ринкові_котирування.py"
+      - "docs/product/implementation/FIELDFACTOR_COORDINATOR_OPERATING_HANDOFF_D1_2026-10-10.md"
       - "tests/check_screen03_p2_authority.js"
       - "tests/check_screen03_d1_two_numbers.js"
       - ".github/workflows/fieldfactor-d1-check.yml"
