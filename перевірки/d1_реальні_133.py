@@ -454,7 +454,7 @@ def перевірити_ціну(дані, поля, маски):
              len(орієнтовні))
         for с in орієнтовні[:1]:
             і = с["indicative_gap_valuation"]
-            print("    приклад: поле №%s · %s %s · розрив %s т/га × %s грн/т "
+            print("    приклад: %s · %s %s · розрив %s т/га × %s грн/т "
                   "= %s грн/га"
                   % (маски.get(с["canonical_field_id"]), с["crop"],
                      с["season"], і["physical_gap_t_ha"],
@@ -474,6 +474,19 @@ def перевірити_ціну(дані, поля, маски):
         каже(not any((с["indicative_gap_valuation"]["price_gate"] or {}).get(
                 "is_an_actual_farm_sale") for с in орієнтовні),
              "ринкове котирування НЕ подане як доведений продаж господарства")
+        # БАЗИС НЕ ПЕРЕРАХОВАНИЙ І НЕ СПЛОЩЕНИЙ.
+        #
+        # Котирування CPT, FCA і CIF у джерелі є, але перерахунок у EXW
+        # без джерельного фрахту заборонений, тому такі рядки до носія не
+        # потрапляють узагалі. Якщо колись потраплять — ця сторожа
+        # червоніє, а не промовчить.
+        базиси = {(с["indicative_gap_valuation"]["price_gate"] or {}).get(
+            "delivery_basis") for с in орієнтовні}
+        print("    базиси в оцінених рядках:", sorted(б for б in базиси if б))
+        каже(all(str(б).upper().startswith("EXW") for б in базиси if б),
+             "жоден CPT/FCA/CIF не перерахований у EXW", sorted(
+                 б for б in базиси if б
+                 and not str(б).upper().startswith("EXW")))
         культури_ціни = set(провенанс.get("crops_with_a_price") or ())
         чужі = {с["crop"] for с in орієнтовні} - культури_ціни
         каже(not чужі,
