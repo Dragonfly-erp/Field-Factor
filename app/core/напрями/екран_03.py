@@ -181,6 +181,26 @@ def знакове_відхилення(рядок, y0_факт_т_га=None, к
     збережений = _число(рядок.get("physical_shortfall_central_t_ha"))
     if збережений is None:
         збережений = _число(рядок.get("shortfall_t_ha"))
+    # An accepted historical Y4 reference must value EXACTLY its approved
+    # shortfall envelope. The old implementation EXPOSED disagreement as a
+    # boolean, yet continued forwarding its money-eligibility flags as true:
+    # that can give canonical UAH for a physical gap whose stored Y4
+    # envelope says something else. Missing stored value remains UNKNOWN
+    # (not automatically a contradiction); an explicit mismatched value
+    # closes the dependent historical money, not the physical diagnostic.
+    узгоджено_із_еталоном = (
+        збережений is None or abs(збережений - недобір) <= 5e-4)
+    конфлікт_конверта = not узгоджено_із_еталоном
+    if конфлікт_конверта and not конфлікт:
+        клас["source_reference_class_before_conflict"] = клас.get(
+            "reference_class")
+        клас["reference_class"] = "Y4_STORED_SHORTFALL_CONFLICT"
+        клас["canonical_money_gate_blocked_by_the_mismatch"] = True
+        клас["why"] = (
+            "the stored Y4 physical shortfall disagrees with the gap "
+            "recomputed from canonical Y0 actual and the Y4 reference; "
+            "the physical diagnostic survives, the historical money "
+            "gate closes pending reconciliation")
     return {
         "state": стан,
         "actual_yield_t_ha": факт,
@@ -198,9 +218,10 @@ def знакове_відхилення(рядок, y0_факт_т_га=None, к
         "shortfall_t_ha": недобір,
         "outperformance_t_ha": перевищення,
         "stored_physical_shortfall_t_ha": збережений,
-        "agrees_with_stored_shortfall": (
-            збережений is None
-            or abs(збережений - недобір) <= 5e-4),
+        "agrees_with_stored_shortfall": узгоджено_із_еталоном,
+        "y4_stored_shortfall_conflict": конфлікт_конверта,
+        "historical_money_blocked_due_to_stored_shortfall_conflict": (
+            конфлікт_конверта),
         "positive_deviation_is_a_negative_money_loss": False,
         "absent_reference_became_zero": False,
         "absent_actual_became_zero": False,
@@ -210,9 +231,11 @@ def знакове_відхилення(рядок, y0_факт_т_га=None, к
         "reference_method_version": рядок.get("reference_method_version"),
         "reference_profile_id": рядок.get("reference_profile_id"),
         "reference_money_eligible": (
-            False if конфлікт else рядок.get("reference_money_eligible")),
+            False if конфлікт or конфлікт_конверта
+            else рядок.get("reference_money_eligible")),
         "shortfall_money_ready": (
-            False if конфлікт else рядок.get("shortfall_money_ready")),
+            False if конфлікт or конфлікт_конверта
+            else рядок.get("shortfall_money_ready")),
         "y4_original_reference_money_eligible": рядок.get(
             "reference_money_eligible"),
         "y4_original_shortfall_money_ready": рядок.get(
