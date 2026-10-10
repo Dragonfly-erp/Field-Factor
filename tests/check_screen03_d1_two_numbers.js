@@ -204,6 +204,47 @@ assert.strictEqual(context.d1Markup(direction(null,null)),'','without a D1 paylo
   assert.match(обидва,/не складається/u,'it must say it is never summed with the canonical value');
   assert.match(обидва,/1,53 т\/га|1\.53 т\/га/u,'the physical gap behind it must stay visible');
   assert.match(обидва,/Історична валова оцінка/u,'the canonical block must still be present');
+  /* ЦІНА НА КАРТЦІ: ринкова гривня без датованого провенансу
+     виглядала як доведений факт продажу. Показати джерело й припущення
+     без сирих машинних кодів, а небезпечний URL не зробити посиланням. */
+  const джерелоРинку=vm.valuationMarkup({
+    historical_valuation:{state:'ACCEPTED_Y4_NOT_VERIFIED',
+      gross_shortfall_value_uah_per_ha:null},
+    indicative_gap_valuation:{
+      valuation_state:'VALUED',indicative_gap_uah_per_ha:'11016.00',
+      physical_gap_t_ha:1.53,
+      price_gate:{
+        price_uah_t:'7200', source:'UkrAgroConsult',
+        source_url:'https://ukragroconsult.com/grain-prices/',
+        as_of_date:'2026-10-05',delivery_basis:'EXW',
+        vat_status:'ex VAT (working presentation)',
+        source_vat_treatment:'SOURCE_DOES_NOT_STATE_VAT',
+        ex_vat_assumption:'ASSUMED_EX_VAT_BECAUSE_SOURCE_IS_SILENT',
+        price_class:'MARKET_REFERENCE',snapshot_version:'market/2026-10-05',
+        is_an_actual_farm_sale:false}}});
+  for(const обовязкове of [
+    'Робоча ціна: 7200 грн/т',
+    'ринкове котирування (не продаж господарства)',
+    'UkrAgroConsult','2026-10-05','EXW',
+    'ПДВ у джерелі не зазначено',
+    'робоча ціна без ПДВ — припущення',
+    'market/2026-10-05','низька',
+    'https://ukragroconsult.com/grain-prices/'])
+    assert.ok(джерелоРинку.includes(обовязкове),
+      'indicative UAH must show source evidence: '+обовязкове);
+  assert.doesNotMatch(джерелоРинку,/SOURCE_DOES_NOT_STATE_VAT|ASSUMED_EX_VAT_BECAUSE_SOURCE_IS_SILENT/);
+
+  const xss=vm.valuationMarkup({
+    historical_valuation:{state:'REFERENCE_NOT_MONEY_ELIGIBLE'},
+    indicative_gap_valuation:{valuation_state:'VALUED',indicative_gap_uah_per_ha:'120.00',
+      price_gate:{price_uah_t:'100',source:'Bad<script>',source_url:'javascript:alert(1)',
+        as_of_date:'2026-10-10',delivery_basis:'EXW',
+        price_class:'MARKET_REFERENCE'}}});
+  assert.match(xss,/Bad&amp;lt;script&amp;gt;|Bad&lt;script&gt;/,'provider text is escaped');
+  assert.doesNotMatch(xss,/href="javascript:/,'unsafe quote URL must never become a link');
+  assert.match(xss,/Джерельне трактування ПДВ не передано/u,
+    'unknown VAT is not silently treated as verified ex-VAT');
+
   /* І коли орієнтовного числа немає, причина названа, а не змовчана. */
   const безЧисла=vm.valuationMarkup({
     historical_valuation:{state:'REFERENCE_NOT_MONEY_ELIGIBLE',gross_shortfall_value_uah_per_ha:null},
