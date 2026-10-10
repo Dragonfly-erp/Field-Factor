@@ -38,6 +38,25 @@
 **Рішення Owner, які вже існують:** 133/133 полів, максимальні обґрунтовані числові оцінки при неповних шарах, за потреби `LOW/MODELLED/TRANSFERRED`, факт Y0 окремо від Y4; слабкий зовнішній Yield Gap і `INDICATIVE_GAP_ECONOMIC_SCALE` можуть показуватися, але це не доведений P2; canonical money requires original accepted Y4; відповіді повинні бути продуктом, а не нескінченними документами.
 
 
+
+## 0б. Підсумок фінального хмарного приймання · після 0а, актуальніший
+
+**Поточний PRODUCT/CODE HEAD на момент перевірки:** `4cbeaac641c047d6613a19c3ba18d7aa87d7cfa6`; GitHub Actions **SUCCESS**, https://github.com/Dragonfly-erp/Field-Factor/actions/runs/38057314276 . Власне оновлення цього handoff створить **документаційний** новий HEAD; наступна сесія має брати SHA із live PR. **PR #70 DRAFT OPEN, NOT MERGED**.
+
+**Claude Code повернувся після незалежних coordinator repairs та виконав ТАКОЖ реальний cloud-прогін на кодовому HEAD `4cbeaac`, не лише synthetic CI.** Результат у коментарі https://github.com/Dragonfly-erp/Field-Factor/pull/70#issuecomment-6098182599 та маскованому receipt `docs/product/implementation/FF_D1_EXACT_HEAD_REAL_ACCEPTANCE_17774C2.md` (receipt писався на проміжному code-head `17774c2`; автор в PR окремо підтвердив повтор на `4cbeaac`). Приватний корінь даних було перебудовано з read-only `Field-Factor-Data`, приватний SoilGrids carrier — за новим правилом `farm_id` + raw field-registry SHA256, попередній unbound носій правильно відхилений і не підмішав ґрунти.
+
+**Факти того REAL replay:**
+- Y0 історія 657: **569 COMPLETED / 88 UNFINISHED**; payload **133/133 fields**, 132 зі завершеним урожаєм, 1 без; **22 DEEP + 111 PARTIAL**.
+- Контур **45/133**; SoilGrids+lab **23 MEASURED_HERE / 59 MODELLED_OR_TRANSFERRED / 51 NOT_ESTABLISHED**; readiness **82**. Змодельоване є private LOW/point 0–5cm, не лабораторія й не дозова рекомендація; без плиток немає модельованих значень.
+- 7 рядків ціни, 6 активних культур (UkrAgroConsult/GrainTrade dated `MARKET_REFERENCE` у приватному тестовому carrier). Із 486 фізичних недоборів **382 мають окрему ORIENTATIVE гривню** (169 corn + 96 wheat + 66 soy + 49 sunflower + 2 pea); 104 без придатної ціни (rapeseed 99, rye 19, buckwheat 6); **83 outperformance**. FCA buckwheat/quality-specific rape-rye candidate НЕ підмінені EXW і не активовані; жодних історичних продажів Owner не вигадано.
+- **0 canonical historical UAH**, **0 accepted strict P2 bookings**, **0 source-qualified future D1 opportunity UAH** — accepted Y4 фізично недоступний. Усі 569 D1 кількісні референсні розриви маркируються `DIAGNOSTIC_ONLY`, `ACCEPTED_Y4_NOT_VERIFIED`, accepted=false. Усі 16 LOW forward локальних контрастів — **«Пошуковий орієнтир · не прогноз»**, не джерельний future gross. Класи з інших напрямів не переписувати на D1; 306 transferred scenarios інших напрямів не є D1.
+- Справжній gate `d1_реальні_133.py --вимагати-джерело`: **PASS exit 0, 63 assertions**. Python suites, D1 price, soil, rounding, privacy та 9 JS guards — OK. GitHub CI PASS на цьому HEAD — окремо; `склад_набору_даних.py --вимагати-джерело` still **NOT RUN, exit 1**, бо приватний `склад_бази.json` відсутній у cloud (і ніхто його не вигадував). Windows/BAT/browser **NOT RUN**, чекатимуть доступу Owner до ПК.
+
+**Отже хмарні дефекти, які могли бути перевірені та виправлені, ДОРОБЛЕНО І ПОВТОРНО ПРИЙНЯТО на реальній хмарній картотеці. Але перша пелюстка в загальному продукті НЕ FINAL ACCEPTED:** прийнятий Owner Y4 `еталон-ca74ed810e317cf64a0f`, comparator, старий method SHA, `склад_бази.json`, Windows/локальні ціни й браузерна поведінка фізично чекають на сигнал Owner. Грошові замки не знімати, merge не робити.
+
+**Дія для нової сесії:** спочатку live HEAD/CI + коментар `6098182599`. Якщо Owner ще НЕ повідомив про доступ Windows, не закидати його однаковими запитами й не запускати нові PR. Якщо він повідомив — bounded protected backup/read-only Y4 original vs replay verification (sources+method+per-target 569/comparator/accepted digests), real P2/price + Screen03 Windows acceptance. Лише після відсутності справжніх блокерів рекомендувати Owner true merge commit, NO squash. Після Owner merge — наступна пелюстка з цими самими принципами, без починання з нуля.
+
+
 ## 1. Навіщо існує FieldFactor
 
 FieldFactor — центральний **відбиток пальця поля**, **компас** для агронома й послідовний перехід до реостатів/інструментів рішень. Ланцюг Owner: історія поля → факти природи/стану → результат → механізми/взаємодії → оцінені історичні відхилення → майбутня реакція конкретної дії → Rotation / Hybrid+Seeding / Nutrition / Protection / Tillage / Budget → виконання → перевірена історія → навчання. Мета — не рейтинг заради рейтингу і не тільки UI: пояснити, **чому конкретне поле дає результат, що може його змінити, наскільки, на підставі яких доказів**.
