@@ -207,5 +207,109 @@ class SoilModelCentroidProvenance(unittest.TestCase):
         self.assertEqual(джерела["measured_geometry_centroid"], 3)
 
 
+class PrivateFarmSoilCarrier(unittest.TestCase):
+    """The same public SoilGrids tile MUST NOT mix private farms.
+
+    Synthetic farm names/coordinates only. Production source IDs never
+    enter tracked tests; this verifies exact farm and raw-registry version.
+    """
+
+    @staticmethod
+    def load_runner():
+        path = ROOT / "перевірки" / "напрями_екрана_03.py"
+        spec = importlib.util.spec_from_file_location("s03_soil_private_gate", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    @staticmethod
+    def write_registry(root):
+        path = (pathlib.Path(root) / "_АІК_база" / "проміжне" /
+                "fields_all.json")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps([
+            {"field_id": "TEST_SHARED_ID", "площа_га": 15},
+            {"field_id": "TEST_OTHER_ID", "площа_га": 22}],
+            ensure_ascii=False), encoding="utf-8")
+        import hashlib
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    @staticmethod
+    def write_layer(root, farm, declared_farm, digest, *, legacy=False,
+                    add_orphan=False):
+        path = pathlib.Path(root) / (
+            "_АІК_звіт/ґрунт" if legacy else farm + "/_АІК_звіт/ґрунт"
+        ) / "ґрунт_модельований.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        rows = {"TEST_SHARED_ID": {"phh2o": {
+            "value": 5.4, "unit": "pH (H2O)"}}}
+        if add_orphan:
+            rows["TEST_OUTSIDE_REGISTRY"] = {"phh2o": {"value": 7.9}}
+        path.write_text(json.dumps({
+            "provenance": {"farm_id": declared_farm,
+                           "field_registry_sha256": digest,
+                           "source_product": "SoilGrids250m v2.0"},
+            "fields": rows}), encoding="utf-8")
+        return path
+
+    def test_valid_farm_scoped_soil_is_loaded_and_orphan_excluded(self):
+        with tempfile.TemporaryDirectory() as td:
+            dig = self.write_registry(td)
+            self.write_layer(td, "TEST_FARM_A", "TEST_FARM_A", dig,
+                             add_orphan=True)
+            get = self.load_runner().прочитати_ґрунт_лише_свого_господарства
+            values, check = get(td, "TEST_FARM_A")
+            self.assertEqual(check["state"], "SOIL_CARRIER_EXACT_PROVENANCE_VERIFIED")
+            self.assertEqual(check["modelled_field_records"], 1)
+            self.assertEqual(check["unregistered_records_excluded"], 1)
+            self.assertEqual(values["TEST_SHARED_ID"]["phh2o"]["value"], 5.4)
+            self.assertNotIn("TEST_OUTSIDE_REGISTRY", values)
+
+    def test_another_farm_cannot_inherit_the_same_field_code(self):
+        with tempfile.TemporaryDirectory() as td:
+            dig = self.write_registry(td)
+            self.write_layer(td, "TEST_FARM_B", "TEST_FARM_A", dig)
+            values, gate = self.load_runner().прочитати_ґрунт_лише_свого_господарства(
+                td, "TEST_FARM_B")
+            self.assertEqual(values, {})
+            self.assertEqual(gate["state"], "SOIL_CARRIER_REJECTED_UNVERIFIED_PROVENANCE")
+            self.assertIn("SOIL_CARRIER_DIFFERENT_OR_UNDECLARED_FARM",
+                          gate["rejected_reason_codes"])
+
+    def test_changed_registry_disables_stale_soil_pixel(self):
+        with tempfile.TemporaryDirectory() as td:
+            self.write_registry(td)
+            self.write_layer(td, "TEST_FARM_A", "TEST_FARM_A", "0" * 64)
+            values, gate = self.load_runner().прочитати_ґрунт_лише_свого_господарства(
+                td, "TEST_FARM_A")
+            self.assertEqual(values, {})
+            self.assertIn("SOIL_CARRIER_DIFFERENT_OR_UNDECLARED_REGISTRY",
+                          gate["rejected_reason_codes"])
+
+    def test_legacy_shared_root_requires_explicit_farm_and_registry_proof(self):
+        with tempfile.TemporaryDirectory() as td:
+            dig = self.write_registry(td)
+            self.write_layer(td, "TEST_FARM_A", "TEST_FARM_A", dig,
+                             legacy=True)
+            get = self.load_runner().прочитати_ґрунт_лише_свого_господарства
+            own, verified = get(td, "TEST_FARM_A")
+            self.assertEqual(verified["origin"], "LEGACY_SHARED")
+            self.assertEqual(len(own), 1)
+            stranger, refused = get(td, "TEST_FARM_B")
+            self.assertEqual(stranger, {})
+            self.assertIn("SOIL_CARRIER_DIFFERENT_OR_UNDECLARED_FARM",
+                          refused["rejected_reason_codes"])
+
+    def test_invalid_farm_path_cannot_read_arbitrary_private_soil(self):
+        with tempfile.TemporaryDirectory() as td:
+            self.write_registry(td)
+            get = self.load_runner().прочитати_ґрунт_лише_свого_господарства
+            for bad in ("", "../TEST_FARM_A", "TEST\\FARM", "_internal"):
+                with self.subTest(farm=bad):
+                    values, gate = get(td, bad)
+                    self.assertEqual(values, {})
+                    self.assertEqual(gate["state"], "SOIL_CARRIER_INVALID_FARM")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
