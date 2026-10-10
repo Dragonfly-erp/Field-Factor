@@ -271,14 +271,15 @@ def перевірити_явний_знімок(оголошений):
         "accepted_snapshot_id": оголошений,
         "approved_summary_snapshot_id": ухвалений,
         "approved_summary_match": збіг,
-        "canonical_money_stays_shut": not збіг,
+        "canonical_money_stays_shut": True,
+        "candidate_snapshot_id_only_not_original_artifact_authority": True,
         "why_absent": (None if збіг else
                        "the explicit snapshot ID does not match the "
                        "versioned Owner-approved Y4 summary"),
     }
 
 
-def прийнятий_знімок_із_картотеки(корінь):
+def прийнятий_знімок_із_картотеки(корінь, farm_id):
     """Відпечаток ПРИЙНЯТОГО знімка еталона — з приватного носія.
 
     НАВІЩО НОСІЙ, А НЕ КОНСТАНТА. Відпечаток прийнятого знімка не може
@@ -320,7 +321,11 @@ def прийнятий_знімок_із_картотеки(корінь):
     # The carrier can be created or edited in a private work folder.
     # Its claim cannot promote its own arbitrary snapshot. Fail CLOSED
     # unless it agrees with the versioned Owner-approved Y4 summary.
-    підтверджено = bool(ухвалений and оголошений == ухвалений)
+    # A carrier for another farm is NOT even an approved-ID CANDIDATE.
+    # The numeric output still requires original digests in a later gate.
+    збіг_id = bool(ухвалений and оголошений == ухвалений)
+    farm_ok = bool(farm_id and запис.get("farm_id") == farm_id)
+    підтверджено = bool(збіг_id and farm_ok)
     return (оголошений if підтверджено else None), {
         "accepted_snapshot_carrier": str(шлях.name),
         "carrier_present": True,
@@ -330,12 +335,16 @@ def прийнятий_знімок_із_картотеки(корінь):
         "accepted_at": запис.get("accepted_at"),
         "accepted_decision": запис.get("accepted_decision"),
         "declared_source_state_sha256": запис.get("source_state_sha256"),
-        "approved_summary_match": підтверджено,
+        "approved_summary_match": збіг_id,
+        "carrier_farm_matches_request": farm_ok,
+        "candidate_snapshot_id_only_not_original_artifact_authority": True,
         "why_absent": (None if підтверджено else
-                       "the private carrier does not match the versioned "
-                       "Owner-approved Y4_REFERENCE_SUMMARY.json identity, "
-                       "or the approved summary cannot be verified"),
-        "canonical_money_stays_shut": not підтверджено}
+                       "the private accepted-reference carrier is for a "
+                       "different farm or does not match the versioned "
+                       "Owner-approved Y4 snapshot identity"),
+        # Even the right ID/farm is only a claim. Full Y4/comparator
+        # hashes must be checked before canonical money ever opens.
+        "canonical_money_stays_shut": True}
 
 
 def _sha256_байти_файлу(шлях):
@@ -492,7 +501,7 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
             прийнятий_знімок)
     else:
         прийнятий_знімок, носій_приймання = прийнятий_знімок_із_картотеки(
-            корінь)
+            корінь, farm_id)
     terrain = рельєф(корінь, farm_id, terrain)
     контекст = ДЖ.прочитати(корінь, farm_id, "", terrain, (), _y0())
     p2 = _p2()
