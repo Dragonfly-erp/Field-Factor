@@ -42,7 +42,7 @@ if str(КОРІНЬ) not in sys.path:
     sys.path.insert(0, str(КОРІНЬ))
 
 from app.core import evidence_runtime as E          # noqa: E402
-from app.core.напрями import КЛЮЧІ, НАЗВИ           # noqa: E402
+from app.core.напрями import КЛЮЧІ, НАЗВИ, ОБМЕЖУЄ   # noqa: E402
 from app.core.напрями import гібрид_d1 as D1        # noqa: E402
 from app.core.напрями import гроші as ГР            # noqa: E402
 from app.core.напрями import дані as НД             # noqa: E402
@@ -553,9 +553,7 @@ class СкладоваГенотипу(unittest.TestCase):
         # А норма висіву при цьому СВОЮ оцінку не втрачає: джерело
         # відповіло встановленим нулем, і це теж оцінка.
         self.assertIn(r["components"]["rate"]["status"],
-                      (D1.ОЦІНЕНО_ЧИСЛОМ, D1.БЕЗ_МАТЕРІАЛЬНОГО_ЕФЕКТУ))
-        self.assertIsNotNone(r["components"]["rate"][
-            "ratio_alternative_over_recorded"])
+                      (D1.ОЦІНЕНО_ЧИСЛОМ, D1.НЕ_ВИЯВЛЕНО_ЕФЕКТУ))
 
     def test_03_локальний_контраст_одного_сезону_дає_число(self):
         r = d1(ПОЛІССЯ, "PL-03")
@@ -812,8 +810,10 @@ class МежіЕталона(unittest.TestCase):
         # ЕТАЛОН і ГРОШІ, а не наявність числа у складової.
         self.assertIsNotNone(r["components"]["gene"][
             "ratio_alternative_over_recorded"])
-        self.assertIsNotNone(r["components"]["rate"][
+        self.assertIsNone(r["components"]["rate"][
             "ratio_alternative_over_recorded"])
+        self.assertEqual(r["components"]["rate"]["status"],
+                         D1.НЕ_ВИЯВЛЕНО_ЕФЕКТУ)
         self.assertEqual(r["components"]["rate"]["evidence_class"],
                          D1.СВІТОВИЙ_ПЕРЕНОС)
 
@@ -863,10 +863,11 @@ class МежіЕталона(unittest.TestCase):
         # знайшло матеріального ефекту густоти. Це оцінений нуль, а не
         # відмова, і історичного діагнозу він не створює.
         self.assertEqual(r["components"]["rate"]["status"],
-                         D1.БЕЗ_МАТЕРІАЛЬНОГО_ЕФЕКТУ)
+                         D1.НЕ_ВИЯВЛЕНО_ЕФЕКТУ)
         self.assertEqual(r["components"]["rate"]["evidence_class"],
                          D1.СВІТОВИЙ_ПЕРЕНОС)
-        self.assertTrue(r["components"]["rate"]["no_material_effect"])
+        self.assertTrue(r["components"]["rate"]["no_effect_detected"])
+        self.assertTrue(r["components"]["rate"]["undetected_is_not_zero"])
 
 
 # ── 08 · ЦІНА ─────────────────────────────────────────────────────────
@@ -1018,15 +1019,16 @@ class БезПодвійногоРахунку(unittest.TestCase):
         # Локальних плечей норми тут немає (інші гібриди), але джерельна
         # таблиця плечей дає свою відповідь. Двофакторної моделі це не
         # створює, і складові однаково НЕ сумуються.
-        self.assertEqual(sorted(вибір["components_estimated"]),
+        # Генотип дав ЧИСЛО, густота — МЕЖУ. Обидві відповіли, але
+        # оціненою числом лишається одна, тому сумування не виникає.
+        self.assertEqual(вибір["components_estimated"], [Н.ГЕНОТИП])
+        self.assertEqual(sorted(вибір["components_answered"]),
                          sorted([Н.ГЕНОТИП, Н.ГУСТОТА]))
-        self.assertIsNotNone(вибір["selected"])
-        # Нуль густоти не конкурує за лідерство, тому список «не ведуть»
-        # порожній — але сама складова лишається оціненою й видимою.
-        self.assertEqual(len(вибір["not_leading"]), 0)
-        self.assertEqual(вибір["components_with_an_established_zero"],
+        self.assertEqual(вибір["components_with_no_detected_effect"],
                          [Н.ГУСТОТА])
-        self.assertIsNotNone(r["components"]["rate"][
+        self.assertIsNotNone(вибір["selected"])
+        self.assertEqual(len(вибір["not_leading"]), 0)
+        self.assertIsNone(r["components"]["rate"][
             "ratio_alternative_over_recorded"])
         self.assertFalse(r["components_were_summed"])
 
@@ -1044,7 +1046,7 @@ class БезПодвійногоРахунку(unittest.TestCase):
         self.assertEqual(len(не_ведуть), 0)
         self.assertEqual(вибір["components_with_a_signed_effect"],
                          [Н.ГЕНОТИП])
-        self.assertEqual(вибір["components_with_an_established_zero"],
+        self.assertEqual(вибір["components_with_no_detected_effect"],
                          [Н.ГУСТОТА])
 
     def test_11_перетини_названі_й_вода_має_одного_власника(self):
@@ -1222,6 +1224,7 @@ def покриття(опис, **кв):
     д = згорток(опис, **кв)
     підсумок = {"farm": опис["farm"], "crop": опис["crop"],
                 "availability": {}, "partial_directions": 0,
+                "rate_bounded": 0, "gene_bounded": 0,
                 "field_seasons": 0, "historical_estimated": 0,
                 "historical_zero_or_favorable": 0,
                 "historical_not_estimated": 0, "forward_estimated": 0,
@@ -1248,6 +1251,11 @@ def покриття(опис, **кв):
                 клас, 0) + 1
             if складова.get("ratio_alternative_over_recorded") is not None:
                 підсумок[ключ] += 1
+            elif складова.get("status") == D1.НЕ_ВИЯВЛЕНО_ЕФЕКТУ:
+                # Відповідь МЕЖЕЮ не є непокриттям і не стає в один
+                # стовпець із «входу немає»: інакше звіт читався б так,
+                # ніби питання не ставилось.
+                підсумок[імʼя + "_bounded"] += 1
             else:
                 причина = складова.get("reason") or "UNNAMED"
                 підсумок["reasons"][причина] = підсумок["reasons"].get(
@@ -1260,9 +1268,12 @@ class РеальнеПокриття(unittest.TestCase):
     def test_16_покриття_виводиться_з_даних_а_не_з_константи(self):
         п = покриття(ПОЛІССЯ)
         self.assertEqual(п["field_seasons"], 5)
-        # Норма рахується на всіх пʼяти — не з константи, а з того, що
-        # їхнє стояння лежить у дослідженій опорі джерела.
-        self.assertEqual(п["rate_estimated"], 5)
+        # Норма на цих пʼяти не дає ЧИСЛА і не дає нуля: єдине джерело
+        # з таблицею плечей не виявило різниці в межах своєї роздільної
+        # здатності, тому всі пʼять стоять у стовпці МЕЖІ.
+        self.assertEqual(п["rate_estimated"], 0)
+        self.assertEqual(п["rate_bounded"], 5)
+        self.assertNotIn("UNNAMED", п["reasons"])
         self.assertEqual(п["gene_estimated"], 5)
         self.assertGreaterEqual(п["historical_estimated"], 1)
         self.assertEqual(п["historical_estimated"]
@@ -1412,7 +1423,9 @@ class МатрицяПрогалин(unittest.TestCase):
         # Він і далі не вигадується; джерельне плече — окреме твердження.
         self.assertEqual(норма["local_match"]["status"],
                          D1.НЕ_ОЦІНЕНО_СКЛАДОВА)
+        self.assertEqual(норма["status"], D1.НЕ_ВИЯВЛЕНО_ЕФЕКТУ)
         self.assertEqual(норма["evidence_class"], D1.СВІТОВИЙ_ПЕРЕНОС)
+        self.assertIsNotNone(норма["detection_bound_t_ha"])
         self.assertIsNotNone(r["historical_diagnostic"]["effect_t_ha"])
         self.assertFalse(ген["local_match"]["soil_texture_comparable"])
         self.assertEqual(ген["local_match"]["evidence_class"],
@@ -1492,7 +1505,7 @@ class МатрицяПрогалин(unittest.TestCase):
         # двофакторної моделі немає, складові не сумуються, і жодна з
         # них не оголошена причинною.
         вибір = r["direction_level_selection"]
-        self.assertEqual(len(вибір["components_estimated"]), 2)
+        self.assertEqual(len(вибір["components_answered"]), 2)
         self.assertFalse(вибір["joint_genotype_density_model_available"])
         self.assertFalse(вибір["components_were_summed"])
 
@@ -1762,6 +1775,146 @@ class МатрицяПрогалин(unittest.TestCase):
 
 # ── допоміжне ────────────────────────────────────────────────────────
 
+
+
+class НульЗапитівУМережу(unittest.TestCase):
+    """Бібліотека доказів ОФЛАЙНОВА — і це доводиться, а не оголошується.
+
+    Прапорець `no_web_fetch_performed` сам себе не доказує: його ставить
+    той самий код, який перевіряють. Тут мережа ЗАКРИВАЄТЬСЯ на рівні
+    сокета, і розрахунок мусить пройти цілим. Будь-яке звернення до
+    мережі всередині — зокрема тихий добір ціни чи дозавантаження
+    джерела — упаде тут, а не в продакшені у Власника.
+    """
+
+    def налаштувати(self):
+        import socket
+        import urllib.request
+
+        журнал = []
+
+        def сокет_заборонено(*args, **kw):
+            журнал.append(("socket", args[:2]))
+            raise AssertionError(
+                "D1 намагався відкрити сокет: бібліотека доказів мусить "
+                "бути офлайновою")
+
+        def відкрити_заборонено(*args, **kw):
+            журнал.append(("urlopen", args[:1]))
+            raise AssertionError("D1 намагався відкрити URL")
+
+        латки = [
+            (socket, "socket", socket.socket),
+            (socket, "create_connection", socket.create_connection),
+            (socket, "getaddrinfo", socket.getaddrinfo),
+            (urllib.request, "urlopen", urllib.request.urlopen),
+        ]
+        for модуль, імʼя, _ in латки:
+            setattr(модуль, імʼя,
+                    відкрити_заборонено if імʼя == "urlopen"
+                    else сокет_заборонено)
+        self.addCleanup(lambda: [setattr(м, і, о) for м, і, о in латки])
+        return журнал
+
+    def test_увесь_розрахунок_проходить_із_закритою_мережею(self):
+        журнал = self.налаштувати()
+        # Кеш реєстру скидається навмисно: інакше перевірка не торкнулася
+        # б читання бібліотеки з диска.
+        Н._КЕШ.clear()
+        результати = [d1(ПОЛІССЯ, поле) for поле in ПОЛІССЯ["fields"]]
+        self.assertEqual(len(результати), 5)
+        self.assertEqual(журнал, [])
+        # Розрахунок справді відбувся, а не впав у порожнечу.
+        self.assertTrue(any(
+            р["components"]["gene"]["ratio_alternative_over_recorded"]
+            is not None for р in результати))
+        self.assertTrue(all(
+            р["evidence_version"] for р in результати))
+
+    def test_екран_і_ціна_теж_проходять_офлайн(self):
+        журнал = self.налаштувати()
+        Н._КЕШ.clear()
+        д = згорток(ПОЛІССЯ)
+        о = ОЦ.гібрид(ціль(ПОЛІССЯ, "PL-01"), д)
+        self.assertEqual(журнал, [])
+        self.assertTrue(о.effects)
+        # Саме ціна — місце, де тихий запит у мережу був би спокусою.
+        self.assertIsNotNone(
+            о.effects[0]["orientative_diagnostic_uah_per_ha"])
+
+
+class МежаДоїжджаєДоЕкрана(unittest.TestCase):
+    """МЕЖА мусить бути видимою В ЕКРАНІ, а не лишитись у payload D1.
+
+    Інакше зовні «не виявлено різниці» нічим не відрізняється ні від
+    встановленого нуля, ні від «про це не питали» — тобто та сама
+    підміна, тільки на один шар вище.
+    """
+
+    def налаштувати(self):
+        д = згорток(ПОЛІССЯ)
+        return ОЦ.гібрид(ціль(ПОЛІССЯ, "PL-01"), д)
+
+    def test_складова_норми_несе_межу_а_не_нуль(self):
+        о = self.налаштувати()
+        норма = о.components["rate"]
+        self.assertEqual(норма["status"], D1.НЕ_ВИЯВЛЕНО_ЕФЕКТУ)
+        self.assertIsNone(норма["ratio_alternative_over_recorded"])
+        self.assertTrue(норма["no_effect_detected"])
+        self.assertTrue(норма["undetected_is_not_zero"])
+        # Сама межа — ЧИСЛО, і воно доїжджає до екрана.
+        self.assertGreater(норма["detection_bound_t_ha"], 0)
+        self.assertEqual(норма["equivalence"], Н.ЕКВІВАЛЕНТНІСТЬ_НЕ_ДОВЕДЕНА)
+        self.assertEqual(норма["evidence_class"], D1.СВІТОВИЙ_ПЕРЕНОС)
+        # Слабкості переносу лишаються названими, а не припущеними.
+        self.assertTrue(норма["transfer_caveats"])
+        self.assertTrue(any("ESTABLISHED" in к
+                            for к in норма["transfer_caveats"]))
+
+    def test_межа_йде_в_невідоме_а_не_в_нейтральне(self):
+        о = self.налаштувати()
+        # НЕЙТРАЛЬНЕ означає «ефекту не встановлено». Тут ефект міг бути
+        # і просто не видно, тому цей рядок там зʼявитись не має права.
+        self.assertFalse([x for x in о.neutral
+                          if "seeding rate" in (x.get("what") or "")])
+        рядок = [x for x in о.unknown
+                 if "recorded seeding rate" in (x.get("what") or "")]
+        self.assertEqual(len(рядок), 1)
+        self.assertTrue(рядок[0]["this_is_a_bound_not_a_zero_effect"])
+        self.assertGreater(
+            рядок[0]["smallest_difference_the_source_could_see_t_ha"], 0)
+        self.assertTrue(рядок[0]["unknown_was_not_replaced_by_zero"])
+
+    def test_невиявлена_норма_не_забирає_присуд_у_генотипу(self):
+        """Саме цим нуль був шкідливий: він ховав знакову знахідку."""
+        о = self.налаштувати()
+        self.assertEqual(о.components["gene"]["status"], D1.ОЦІНЕНО_ЧИСЛОМ)
+        self.assertEqual(о.direction, ОБМЕЖУЄ)
+        вибір = о.components["direction_level_selection"]
+        self.assertEqual(вибір["components_with_a_signed_effect"],
+                         [Н.ГЕНОТИП])
+        self.assertEqual(вибір["components_with_no_detected_effect"],
+                         [Н.ГУСТОТА])
+        self.assertEqual(вибір["components_with_an_established_zero"], [])
+
+    def test_межа_не_стає_гривнею(self):
+        """Гривня стоїть на ЗНАКОВІЙ складовій, а не на межі.
+
+        До виправлення норма з «нулем» могла забрати лідерство і внести
+        у відсоток недобору те, чого джерело не бачило. Тут перевіряється
+        саме це: єдина оцінка ефекту належить генотипу, а межа густоти
+        не отримує ні тонн, ні гривень.
+        """
+        о = self.налаштувати()
+        компоненти = [е.get("component") for е in о.effects]
+        self.assertEqual(компоненти, [Н.ГЕНОТИП])
+        (е,) = о.effects
+        self.assertGreater(е["diagnostic_contribution_to_yield_gap_t_ha"], 0)
+        self.assertIsNotNone(е["orientative_diagnostic_uah_per_ha"])
+        # Орієнтовна оцінка лишається НЕ канонічними грошима.
+        self.assertFalse(е["is_money_eligible"])
+        self.assertTrue(
+            е["orientative_diagnostic_valuation_is_not_canonical_money"])
 
 
 class D1ModelledSoilInFinalDirection(unittest.TestCase):
@@ -2471,9 +2624,12 @@ def main():
               "сприятливо %d · не пораховано %d"
               % (п["historical_estimated"], п["historical_zero_or_favorable"],
                  п["historical_not_estimated"]))
-        print("        складові: генотип %d · норма %d · майбутній плюс %d"
-              % (п["gene_estimated"], п["rate_estimated"],
-                 п["forward_estimated"]))
+        print("        складові числом: генотип %d · норма %d · "
+              "майбутній плюс %d" % (п["gene_estimated"],
+                                     п["rate_estimated"],
+                                     п["forward_estimated"]))
+        print("        відповідь МЕЖЕЮ (не нуль): генотип %d · норма %d"
+              % (п["gene_bounded"], п["rate_bounded"]))
         print("        за класом доступності:", п["availability"],
               "· часткових напрямів:", п["partial_directions"])
         if п["reasons"]:

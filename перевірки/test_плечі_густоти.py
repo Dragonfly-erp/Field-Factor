@@ -41,12 +41,28 @@ class ТаблицяПлечей(unittest.TestCase):
             self.assertEqual(плече["from_plants_per_ha"], 70000)
         self.assertTrue(к["sensitivity_arms_if_the_stand_is_lower"])
 
-    def test_нуль_це_результат_а_не_відмова(self):
+    def test_невиявлений_ефект_це_межа_а_не_нуль(self):
+        """Відсутність значимого плеча — це МЕЖА, не нуль.
+
+        Це була моя власна помилка: конверт віддавав 0.0/0.0, тобто
+        точковий нуль, і читач бачив «ефекту немає». Джерело такого не
+        казало. Воно сказало лише, що різниці меншої за власний LSD воно
+        побачити не могло, тому ефект лежить десь у цій смузі.
+        """
         к = Н.конверт_плечей(ЗАПИС, 78.0, Н.ТИС_НАСІНИН_ГА)
-        self.assertEqual(к["state"], Н.НЕМА_МАТЕРІАЛЬНОГО_ЕФЕКТУ)
-        self.assertTrue(к["no_material_effect"])
-        self.assertEqual(к["signed_envelope_t_ha"]["lower"], 0.0)
-        self.assertEqual(к["signed_envelope_t_ha"]["upper"], 0.0)
+        self.assertEqual(к["state"], Н.НЕ_ВИЯВЛЕНО_ЕФЕКТУ)
+        self.assertTrue(к["no_effect_detected"])
+        self.assertTrue(к["undetected_is_not_zero"])
+        # Старий ключ, що читався як встановлений нуль, не повертається.
+        self.assertNotIn("no_material_effect", к)
+        # Еквівалентність — окреме твердження, і це джерело його не робило.
+        self.assertEqual(к["equivalence"], Н.ЕКВІВАЛЕНТНІСТЬ_НЕ_ДОВЕДЕНА)
+        # Межа — це власний LSD джерела, а не нуль.
+        self.assertEqual(к["smallest_detectable_difference_t_ha"], 0.96)
+        self.assertEqual(к["signed_envelope_t_ha"]["lower"], -0.96)
+        self.assertEqual(к["signed_envelope_t_ha"]["upper"], 0.96)
+        self.assertTrue(к["signed_envelope_t_ha"][
+            "is_a_detection_bound_not_an_effect"])
 
     def test_тонке_стояння_отримує_знаковий_конверт(self):
         к = Н.конверт_плечей(ЗАПИС, 55.0, Н.ТИС_НАСІНИН_ГА)

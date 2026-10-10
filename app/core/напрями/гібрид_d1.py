@@ -56,6 +56,11 @@ from app.core.напрями import (БЕЗ_ВХОДУ, БЕЗ_МОДЕЛІ, К�
 # ── СТАНИ СКЛАДОВОЇ ──────────────────────────────────────────────────────
 ОЦІНЕНО_ЧИСЛОМ = "ESTIMATED"
 БЕЗ_МАТЕРІАЛЬНОГО_ЕФЕКТУ = "NO_MATERIAL_EFFECT_ESTABLISHED"
+# НЕ ВИЯВЛЕНО ≠ НУЛЬ. Окремий стан для випадку, коли джерело не змогло
+# побачити різницю: твердження обмежене його роздільною здатністю, а
+# еквівалентність воно не перевіряло. Гривні тут немає — не тому, що
+# ефект нульовий, а тому, що його величина не встановлена.
+НЕ_ВИЯВЛЕНО_ЕФЕКТУ = "NO_EFFECT_DETECTED_WITHIN_SOURCE_RESOLUTION"
 ЗАПИСАНЕ_КРАЩЕ = "RECORDED_CHOICE_OUTPERFORMED_THE_COMPARED_ALTERNATIVE"
 НЕ_ОЦІНЕНО_СКЛАДОВА = "NOT_ESTIMATED"
 
@@ -1005,27 +1010,50 @@ def світовий(підтип, контекст):
     # сходість не записана й не вигадується), і відповідь — конверт
     # знакових плечей, які джерело оголосило значимими.
     #
-    # НУЛЬ ТУТ — РЕЗУЛЬТАТ. Коли жодне застосовне плече не значиме,
-    # складова лишається ОЦІНЕНОЮ з відношенням рівно 1.0: джерело
-    # сказало «матеріального ефекту немає», і це відповідь, а не
-    # відсутність відповіді.
+    # КОЛИ ЖОДНЕ ЗАСТОСОВНЕ ПЛЕЧЕ НЕ ЗНАЧИМЕ — це теж ВІДПОВІДЬ, але
+    # відповідь МЕЖЕЮ, не числом. Складова лишається видимою з власним
+    # класом доказу, провенансом і найменшою різницею, яку це джерело
+    # взагалі здатне побачити; точкового відношення вона не віддає.
     if (обраний.get("effect") or {}).get("kind") == Н.ТАБЛИЦЯ_ПЛЕЧЕЙ:
         розбір = контекст.get("seeding_rate_record") or {}
         конверт = Н.конверт_плечей(
             обраний, розбір.get("value"), розбір.get("unit_class"),
             сходість=контекст.get("measured_emergence_fraction"))
-        порахувалось = конверт.get("state") in (
-            "SIGNED_ARM_ENVELOPE", Н.НЕМА_МАТЕРІАЛЬНОГО_ЕФЕКТУ)
         значимі = конверт.get("significant_arms") or []
         найкраще = max(значимі, key=lambda п: п["delta_yield_t_ha"],
                        default=None) if значимі else None
-        r = (float(найкраще["ratio_to_over_from"]) if найкраще
-             else (1.0 if конверт.get("no_material_effect") else None))
+        # ВІДНОШЕННЯ 1.0 ТУТ БУЛО ХИБНИМ ТОЧКОВИМ НУЛЕМ.
+        #
+        # Коли жодне плече не значиме, джерело не сказало «ефект
+        # нульовий» — воно сказало «різниці не видно в межах моєї
+        # роздільної здатності». Точкового відношення тут немає: є
+        # МЕЖА. Тому r лишається None, а стан — окремий.
+        r = float(найкраще["ratio_to_over_from"]) if найкраще else None
+        не_виявлено = bool(конверт.get("no_effect_detected"))
+        стан_плечей = (ОЦІНЕНО_ЧИСЛОМ if r is not None
+                       else НЕ_ВИЯВЛЕНО_ЕФЕКТУ if не_виявлено
+                       else НЕ_ОЦІНЕНО_СКЛАДОВА)
         return dict(
             спільне,
-            status=(ОЦІНЕНО_ЧИСЛОМ if порахувалось and r is not None
-                    else НЕ_ОЦІНЕНО_СКЛАДОВА),
-            why=(None if порахувалось else конверт.get("state")),
+            status=стан_плечей,
+            why=(None if r is not None or не_виявлено
+                 else конверт.get("state")),
+            detection_bound_t_ha=конверт.get(
+                "smallest_detectable_difference_t_ha"),
+            equivalence=конверт.get("equivalence"),
+            undetected_is_not_zero=True,
+            why_no_point_estimate=конверт.get("why_not_a_zero"),
+            # Слабкості переносу лишаються ВИДИМИМИ, а не припущеними.
+            transfer_caveats=[
+                "the source arms are ESTABLISHED plants; the farm records "
+                "SOWN seeds and the actual stand is not measured",
+                "row spacing is a published factor of this source and the "
+                "farm journal does not record it",
+                "no laboratory CEC or agroclimatic matching to the source "
+                "site-year was performed by this record",
+                "one site-year on one soil: season effects are not "
+                "separable",
+            ],
             evidence_class=СВІТОВИЙ_ПЕРЕНОС,
             strength=E.EvidenceStrength.LOW,
             ratio_alternative_over_recorded=(round(r, 6) if r is not None
@@ -1033,7 +1061,7 @@ def світовий(підтип, контекст):
             arm_envelope=конверт,
             published_absolute_delta_t_ha=(найкраще["delta_yield_t_ha"]
                                            if найкраще else 0.0),
-            no_material_effect=bool(конверт.get("no_material_effect")),
+            no_effect_detected=не_виявлено,
             relative_and_absolute_are_not_the_same_claim=True,
             provenance=Н.провенанс(обраний),
             transferability=Н.стан_переносу(обраний),
@@ -1081,6 +1109,14 @@ def складова(підтип, локальне, світове, конте�
     """
     кандидати = [к for к in (локальне, світове)
                  if к and к.get("status") == ОЦІНЕНО_ЧИСЛОМ]
+    # ТРЕТІЙ ВИХІД, А НЕ «НЕМА КАНДИДАТІВ».
+    #
+    # Результат «джерело не змогло виявити різницю» — це ВІДПОВІДЬ із
+    # власною межею, класом доказу й провенансом. Без цієї гілки він
+    # падав у «нема кандидатів» і втрачав і клас, і джерело, тобто читач
+    # не бачив ні того, що питання ставилось, ні чим обмежене твердження.
+    не_виявлені = [к for к in (локальне, світове)
+                   if к and к.get("status") == НЕ_ВИЯВЛЕНО_ЕФЕКТУ]
     доступ = доступність(підтип, контекст)
     базовий = {
         "subtype": підтип,
@@ -1109,7 +1145,14 @@ def складова(підтип, локальне, світове, конте�
         "a_missing_layer_blocks_only_what_truly_needs_it": True,
     }
     базовий["local_match"] = локальне
-    if not кандидати:
+    # ПОРЯДОК ГІЛОК ТУТ — ЧАСТИНА КОНТРАКТУ.
+    #
+    # «Жодного числа» і «джерело відповіло межею» — два різні виходи, і
+    # другий мусить перехоплюватися ПЕРШИМ. Інакше відповідь із власною
+    # межею, класом доказу й провенансом тихо падає у «нема кандидатів»
+    # і читач не бачить ні того, що питання ставилось, ні чим обмежене
+    # твердження.
+    if not кандидати and not не_виявлені:
         причини = [к.get("why") for к in (локальне, світове)
                    if к and к.get("why")]
         причина = (доступ["why"] or (причини[0] if причини
@@ -1124,6 +1167,35 @@ def складова(підтип, локальне, світове, конте�
                     if доступ["availability"] != НАЯВНО
                     else "INPUT_PRESENT_BUT_NO_COMPARABLE_CONTRAST",
                     unknown_was_not_replaced_by_zero=True)
+    if not кандидати and не_виявлені:
+        джерельне = не_виявлені[0]
+        return dict(
+            базовий,
+            status=НЕ_ВИЯВЛЕНО_ЕФЕКТУ,
+            ratio_alternative_over_recorded=None,
+            # Причина НАЗВАНА навіть тоді, коли числа немає: читач і
+            # лічильник покриття не мають права побачити тут «UNNAMED».
+            reason=НЕ_ВИЯВЛЕНО_ЕФЕКТУ,
+            numeric_value_or_typed_missing_reason=НЕ_ВИЯВЛЕНО_ЕФЕКТУ,
+            no_effect_detected=True,
+            undetected_is_not_zero=True,
+            unknown_was_not_replaced_by_zero=True,
+            detection_bound_t_ha=джерельне.get("detection_bound_t_ha"),
+            equivalence=джерельне.get("equivalence"),
+            why_no_point_estimate=джерельне.get("why_no_point_estimate"),
+            transfer_caveats=джерельне.get("transfer_caveats"),
+            arm_envelope=джерельне.get("arm_envelope"),
+            evidence_class=джерельне.get("evidence_class"),
+            evidence_strength=джерельне.get("strength"),
+            strength=джерельне.get("strength"),
+            applicability="SOURCE_ANSWERED_WITH_A_DETECTION_BOUND",
+            origin=джерельне.get("origin_type"),
+            origin_type=джерельне.get("origin_type"),
+            provenance=джерельне.get("provenance"),
+            transferability=джерельне.get("transferability"),
+            local_match=локальне,
+            world_outcome=(світове or {}).get("status"),
+            local_outcome=(локальне or {}).get("status"))
     обраний = min(кандидати, key=_ключ_вибору)
     r = обраний["ratio_alternative_over_recorded"]
     стан = (ОЦІНЕНО_ЧИСЛОМ if r > 1.0 + 1e-9 else
@@ -1137,7 +1209,10 @@ def складова(підтип, локальне, світове, конте�
         # Встановлений нуль мусить доїхати до рівня напряму: саме за ним
         # напрям вирішує, що ця складова — виключене пояснення, а не
         # конкурентне. Без цього прапорця нуль «перемагав» силою класу.
-        no_material_effect=bool(обраний.get("no_material_effect")),
+        no_effect_detected=bool(обраний.get("no_effect_detected")),
+        detection_bound_t_ha=обраний.get("detection_bound_t_ha"),
+        equivalence=обраний.get("equivalence"),
+        transfer_caveats=обраний.get("transfer_caveats"),
         arm_envelope=обраний.get("arm_envelope"),
         published_absolute_delta_t_ha=обраний.get(
             "published_absolute_delta_t_ha"),
@@ -1235,26 +1310,42 @@ def вибрати_напрям(складові):
                if с.get("status") in (ОЦІНЕНО_ЧИСЛОМ, ЗАПИСАНЕ_КРАЩЕ,
                                       БЕЗ_МАТЕРІАЛЬНОГО_ЕФЕКТУ)
                and с.get("ratio_alternative_over_recorded") is not None]
+    # Складова з МЕЖЕЮ замість числа теж дала відповідь, і вона мусить
+    # бути видимою у зведенні окремою категорією.
+    без_виявленого = [с for с in складові
+                      if с.get("status") == НЕ_ВИЯВЛЕНО_ЕФЕКТУ]
     # ── ВСТАНОВЛЕНИЙ НУЛЬ НЕ ВЕДЕ НАПРЯМУ ────────────────────────────────
     #
-    # Складова, яка проти джерела показала ВІДСУТНІСТЬ матеріального
-    # ефекту, — не конкурентне пояснення, а виключене. Якщо дати їй
-    # лідерство за силою класу доказу, напрям звітує 0,0 і ховає знакову
-    # знахідку другої складової. Тому нуль лишається ВИДИМИМ і оціненим,
-    # але веде лише тоді, коли більше вести нікому.
-    зі_знаком = [с for с in оцінені if not с.get("no_material_effect")]
+    # Складова без ЗНАКУ — не конкурентне пояснення, а виключене. Таких
+    # дві різні: та, де пулове відношення вийшло рівно 1.0 (нуль
+    # ВСТАНОВЛЕНО), і та, де джерело не змогло побачити різницю (нуль
+    # НЕ встановлено, є лише межа). Жодна не має права вести напрям:
+    # інакше напрям звітує 0,0 і ховає знакову знахідку другої
+    # складової. Обидві лишаються ВИДИМИМИ, але ведуть лише тоді, коли
+    # більше вести нікому.
+    зі_знаком = [с for с in оцінені
+                 if not с.get("no_effect_detected")
+                 and с.get("status") != БЕЗ_МАТЕРІАЛЬНОГО_ЕФЕКТУ]
     придатні = зі_знаком or оцінені
     спільне = {
         "components_estimated": [с["subtype"] for с in оцінені],
         "components_with_a_signed_effect": [с["subtype"] for с in зі_знаком],
+        "components_with_no_detected_effect": [
+            с["subtype"] for с in (оцінені + без_виявленого)
+            if с.get("no_effect_detected")],
+        # Встановлений нуль із точкової оцінки — ІНША категорія, ніж
+        # невиявлений ефект, і вони не зливаються в один список.
         "components_with_an_established_zero": [
-            с["subtype"] for с in оцінені if с.get("no_material_effect")],
-        "an_established_zero_does_not_lead_the_direction": True,
-        "why_zero_does_not_lead": "a component that checked a source and "
-                                  "found no material effect is an ELIMINATED "
-                                  "explanation, not a competing one; letting "
-                                  "it lead would hide the other component's "
-                                  "signed finding behind a zero",
+            с["subtype"] for с in оцінені
+            if с.get("status") == БЕЗ_МАТЕРІАЛЬНОГО_ЕФЕКТУ],
+        "components_answered": [с["subtype"] for с in
+                                (оцінені + без_виявленого)],
+        "a_component_without_a_detected_effect_does_not_lead": True,
+        "why_an_undetected_effect_does_not_lead": (
+            "a component whose source could not detect a difference carries "
+            "a BOUND, not a signed effect; letting it lead would replace "
+            "the other component's finding with a non-answer. The bound "
+            "stays visible and is never reported as a zero"),
         "joint_genotype_density_model_available": False,
         "components_were_summed": False,
         "why_not_summed": "no verified paired genotype x density model "
