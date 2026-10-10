@@ -1221,7 +1221,7 @@ window.Фактор03 = (() => {
     const chips=`<div class="е03-rate-children">${d1RateChildren.map(child=>`<button type="button" data-f03-child="${esc(child)}" aria-pressed="${chosen===child}">${esc(child)}</button>`).join('')}</div>`;
     if(chosen!=='Норма висіву')return `${chips}${chosen?`<p class="е03-rate-hint">Для «${esc(chosen)}» окремий розрахунок ще не відкритий: показано загальну оцінку напряму.</p>`:''}`;
     const matrix=direction?.component_assessments?.rate_bipolar_2x2;
-    if(!matrix)return `${chips}<p class="е03-rate-hint">Для норми висіву на цьому поле-сезоні розрахунку немає.</p>`;
+    if(!matrix)return `${chips}<p class="е03-rate-hint">Для норми висіву на цьому поле-сезоні розрахунку немає.</p>${d1PeerPatternMarkup(direction)}`;
     const свій=matrix.signed_practice_contrast_of_the_rate||{};
     const напряму=matrix.direction_level_practice_contrast||{};
     const практика=isApiNumber(свій.signed_t_ha)
@@ -1232,7 +1232,76 @@ window.Фактор03 = (() => {
        тут він підписаний саме так і НЕ є відповіддю про норму. */
     const чуже=isApiNumber(напряму.signed_t_ha)
       ? `<p class="е03-rate-foreign">Окремо: контраст напряму <strong>${esc(d1SignedTonnes(напряму.signed_t_ha))}</strong> стоїть на складовій «${esc(d1Component(напряму.rests_on_component)||'не названій')}» і <b>не є</b> результатом норми висіву.</p>`:'';
-    return `${chips}<section class="е03-rate-2x2"><h4>Норма висіву · минуле та майбутнє, за походженням доказу</h4>${практика}<div class="е03-rate-grid">${d1RatePoleMarkup(matrix,'PAST_HISTORICAL','past')}${d1RatePoleMarkup(matrix,'FUTURE_CONDITIONAL','future')}</div><p class="е03-rate-note">Чотири клітини не складаються: минуле й майбутнє відповідають на різні питання, а два походження — це два прочитання того самого. ${matrix.origins_disagree?'<b>Походження не згодні між собою — обидва показані як є, без усереднення.</b>':''}</p></section>${чуже}`;
+    /* КОНТЕКСТ ЗАПИСАНОЇ НОРМИ ПОВЕРТАЄТЬСЯ В ЦЮ ДИТИНУ. Він жив лише
+       в `d1Markup`, а той під цією дитиною пригнічений — тобто агроном
+       бачив чотири чесні відсутності й ВТРАЧАВ записану норму, її
+       одиницю та кількість порівнянних полів. Функція читається без
+       змін: вона нічого не призначає. */
+    const контекст=d1PeerPatternMarkup(direction);
+    return `${chips}<section class="е03-rate-2x2"><h4>Норма висіву · минуле та майбутнє, за походженням доказу</h4>${контекст}${практика}<div class="е03-rate-grid">${d1RatePoleMarkup(matrix,'PAST_HISTORICAL','past')}${d1RatePoleMarkup(matrix,'FUTURE_CONDITIONAL','future')}</div><p class="е03-rate-note">Чотири клітини не складаються: минуле й майбутнє відповідають на різні питання, а два походження — це два прочитання того самого. ${matrix.origins_disagree?'<b>Походження не згодні між собою — обидва показані як є, без усереднення.</b>':''}</p></section>${чуже}`;
+  }
+  /* ── ДИТИНА НОРМИ БАЧИТЬ ЛИШЕ ЧИСЛА НОРМИ ─────────────────────────
+     Пригнічення одного `d1Markup` НЕ прибирало суперечливий вторинний
+     зміст. `effectMarkup`, `scenarioMarkup` і `quantitiesMarkup`
+     малювались на ВСЬОМУ напрямі, а на справжніх даних числа напряму
+     належать ГЕНОТИПУ: у вибраній деталі НОРМИ генотипове число
+     читалось як нормове — поза захищеною решіткою 2×2. До того ж
+     `scenarioMarkup` читає обрізаний `conditional_delta_y` і показав би
+     0,00 там, де насправді стоїть відʼємний сценарій, тобто ризик
+     виглядав би як «нічого не станеться».
+
+     Тут напрям звужується ДО ВЛАСНИКА складової. Канонічні рядки Y4/P2
+     лишаються під своїми власними підписами; інші вісім пелюсток і
+     семантика цих функцій не зачіпаються. Нічого не зникає молча: що
+     поїхало до своєї дитини, те названо окремим рядком. */
+  const D1_НОРМА='SEEDING_DENSITY';
+  /* `d1_gene_ratio` — завжди генотипове. Два числа рівня напряму
+     належать тому, хто виграв відбір, тому їх долю вирішує
+     `d1_selected_component`. */
+  const d1GenotypeQuantities=['d1_gene_ratio'];
+  const d1DirectionLevelQuantities=['d1_historical_diagnostic_t_ha',
+                                    'd1_future_opportunity_t_ha'];
+  const d1IsD1Effect=e=>String(e?.effect_claim_id||'').startsWith('effect.d1.');
+  function d1RateScopedDirection(direction) {
+    const чуже=new Set();
+    const назва=v=>d1Component(v)||'інша складова D1';
+    const effects=(direction?.effect_estimates||[]).filter(e=>{
+      if(!d1IsD1Effect(e))return true;
+      if(String(e?.component||'')===D1_НОРМА)return true;
+      чуже.add(назва(e?.component));
+      return false;});
+    const scenarios=(direction?.conditional_scenarios||[]).filter(s=>{
+      if(!s?.is_d1_scenario)return true;
+      if(String(s?.d1_component||'')===D1_НОРМА)return true;
+      чуже.add(назва(s?.d1_component));
+      return false;});
+    const q=Object.assign({},direction?.quantities||{});
+    for(const key of d1GenotypeQuantities)
+      if(key in q){delete q[key];чуже.add(назва('GENOTYPE'));}
+    const обрана=String((q.d1_selected_component||{}).value||'');
+    if(обрана&&обрана!==D1_НОРМА)
+      for(const key of d1DirectionLevelQuantities)
+        if(key in q){delete q[key];чуже.add(назва(обрана));}
+    /* Тексти РІВНЯ НАПРЯМУ теж належать переможцю відбору. Коли це не
+       норма, «відгук підтримано», застосовність і виробничий ризик
+       напряму не є відповіддю про норму, тому тут вони замінюються на
+       прямий вказівник, а не лишаються читатись як нормові. */
+    const звужено=чуже.size>0;
+    return Object.assign({},direction,{
+      effect_estimates:effects,
+      conditional_scenarios:scenarios,
+      quantities:q,
+      conditional_response:звужено
+        ? 'Майбутнє норми висіву стоїть у решітці 2×2 вище. Загальна умовна відповідь напряму належить іншій складовій і в цій деталі не наводиться.'
+        : direction?.conditional_response,
+      response_applicability:звужено?null:direction?.response_applicability,
+      production_risk:звужено?null:direction?.production_risk,
+      d1_components_moved_to_their_own_child:[...чуже]});
+  }
+  function d1MovedOutNote(view) {
+    const чуже=view?.d1_components_moved_to_their_own_child||[];
+    if(!чуже.length)return '';
+    return `<p class="е03-rate-scope">У цій деталі стоять лише числа норми висіву. Числа складових ${чуже.map(n=>`«${esc(n)}»`).join(', ')} показані у своїй дитині рішення, а не тут: вони не є результатом норми.</p>`;
   }
   function d1PeerPatternMarkup(direction) {
     const p=direction?.component_assessments?.rate?.peer_yield_comparison;
@@ -1349,14 +1418,20 @@ window.Фактор03 = (() => {
   }
   function apiDirectionDetail(direction) {
     if(!direction)return `<div class="е03-api-state unavailable">Оцінка напряму для вибраного сезону відсутня.</div>`;
-    const response=direction.conditional_response;
+    /* Звуження до власника складової рахується ПЕРШИМ: усе, що нижче
+       читає напрям, мусить читати вже звужений вид, інакше секція
+       «Майбутнє поліпшення й економіка» посилалась би на сценарії, яких
+       у цій деталі не показано. */
+    const rateChild=state.decisionChild==='Норма висіву'&&direction.direction_key==='hybrid';
+    const вид=rateChild?d1RateScopedDirection(direction):direction;
+    const response=вид.conditional_response;
     const blocked=[...(direction.missing_model_reasons||[]),...(direction.missing_inputs||[])];
-    const hasScenarios=Array.isArray(direction.conditional_scenarios)&&direction.conditional_scenarios.length>0;
-    const clientApplicability=ukrainianApiText(direction.response_applicability);
-    const clientRisk=ukrainianApiText(direction.production_risk);
+    const hasScenarios=Array.isArray(вид.conditional_scenarios)&&вид.conditional_scenarios.length>0;
+    const clientApplicability=ukrainianApiText(вид.response_applicability);
+    const clientRisk=ukrainianApiText(вид.production_risk);
     const missing=blocked.map(item=>apiText(item)).filter(Boolean);
     const provenance=[apiText(direction.evidence_strength),apiText(direction.transferability),apiText(direction.temporal_validity)].filter(Boolean).join(' · ');
-    return `<div class="е03-direction-detail"><div class="е03-detail-head"><div><h3>${esc(direction.direction_label||apiLabel(direction.direction_key))}</h3><p>Оцінка: <b>${esc(apiText(direction.assessment_direction)||'не встановлено')}</b> · ${esc(apiText(direction.assessment_scope)||'обсяг оцінки не вказано')}</p></div><span class="е03-status ${String(direction.assessment_direction||'').toLowerCase()}">${esc(apiText(direction.evaluation_state)||'стан не вказано')}</span></div>${d1RateChildMarkup(direction)}${state.decisionChild==='Норма висіву'&&direction.direction_key==='hybrid'?'':d1Markup(direction)}${observationFactsMarkup(direction)}${quantitiesMarkup(direction)}${scopeNoticeMarkup(direction)}${evidenceMarkup('Сприятливі свідчення',direction.positive_evidence,'positive')}${evidenceMarkup('Обмежувальні свідчення',direction.negative_evidence,'negative')}${evidenceMarkup('Нейтральні / діагностичні свідчення',direction.neutral_evidence,'neutral')}${evidenceMarkup('Що не встановлено',direction.unknown_evidence,'unknown')}${effectMarkup(direction)}${scenarioMarkup(direction)}${actionMarkup(direction)}<section class="е03-opportunity"><h4>Майбутнє поліпшення й економіка</h4><p>${esc(hasScenarios?'Див. умовні сценарії вище: вони відокремлені від історичної атрибуції та не сумуються.':apiText(response)||'Не розраховано — відсутня підтримана модель відгуку дії, ціна або застосовність.')}</p>${clientApplicability||clientRisk?`<small>${esc([clientApplicability,clientRisk].filter(Boolean).join(' '))}</small>`:''}</section>${missing.length?`<details class="е03-missing"><summary>Чому частина оцінки не встановлена</summary><ul>${missing.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></details>`:''}<details class="е03-provenance"><summary>Джерело та часові межі</summary><p>${esc(provenance||'Джерело й часові межі не деталізовано у клієнтській формі.')}</p></details></div>`;
+    return `<div class="е03-direction-detail"><div class="е03-detail-head"><div><h3>${esc(direction.direction_label||apiLabel(direction.direction_key))}</h3><p>Оцінка: <b>${esc(apiText(direction.assessment_direction)||'не встановлено')}</b> · ${esc(apiText(direction.assessment_scope)||'обсяг оцінки не вказано')}</p></div><span class="е03-status ${String(direction.assessment_direction||'').toLowerCase()}">${esc(apiText(direction.evaluation_state)||'стан не вказано')}</span></div>${d1RateChildMarkup(direction)}${d1MovedOutNote(вид)}${rateChild?'':d1Markup(direction)}${observationFactsMarkup(direction)}${quantitiesMarkup(вид)}${scopeNoticeMarkup(direction)}${evidenceMarkup('Сприятливі свідчення',direction.positive_evidence,'positive')}${evidenceMarkup('Обмежувальні свідчення',direction.negative_evidence,'negative')}${evidenceMarkup('Нейтральні / діагностичні свідчення',direction.neutral_evidence,'neutral')}${evidenceMarkup('Що не встановлено',direction.unknown_evidence,'unknown')}${effectMarkup(вид)}${scenarioMarkup(вид)}${actionMarkup(direction)}<section class="е03-opportunity"><h4>Майбутнє поліпшення й економіка</h4><p>${esc(hasScenarios?'Див. умовні сценарії вище: вони відокремлені від історичної атрибуції та не сумуються.':apiText(response)||'Не розраховано — відсутня підтримана модель відгуку дії, ціна або застосовність.')}</p>${clientApplicability||clientRisk?`<small>${esc([clientApplicability,clientRisk].filter(Boolean).join(' '))}</small>`:''}</section>${missing.length?`<details class="е03-missing"><summary>Чому частина оцінки не встановлена</summary><ul>${missing.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></details>`:''}<details class="е03-provenance"><summary>Джерело та часові межі</summary><p>${esc(provenance||'Джерело й часові межі не деталізовано у клієнтській формі.')}</p></details></div>`;
   }
   function screen03DecisionGraph() {
     const payload=currentPayload(); if(!payload)return screen03StatusMarkup();

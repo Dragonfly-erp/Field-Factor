@@ -25,16 +25,16 @@ const vm=require('vm');
 
 const source=fs.readFileSync('app/web/звіт-03.js','utf8');
 
-/* Зріз А · справжні словники й текстові помічники: ярлики полюсів і
-   причини відсутності мусять проходити через той самий `apiText`, яким
-   користується решта екрана, інакше тест перевіряв би свою заглушку. */
+/* ОДИН ЗРІЗ, І В НЬОМУ ПОВНА АКТИВНА ДЕТАЛЬ.
+   Раніше тут були два вузькі зрізи, а композиція `apiDirectionDetail`
+   перевірялась РЯДКОВИМ порівнянням джерела. Рядок не бачить, що поруч
+   із захищеною решіткою 2×2 малюються ще `effectMarkup`,
+   `scenarioMarkup` і `quantitiesMarkup` на ВСЬОМУ напрямі. Тепер зріз
+   іде від словників до `screen03DecisionGraph`, тобто містить саму
+   `apiDirectionDetail`, і перевіряється те, що читач бачить. */
 const aBegin=source.indexOf('  const screen03Labels = {');
-const aEnd=source.indexOf('  const clientUnit = value =>',aBegin);
-/* Зріз Б · самі рендерери D1 разом з дитиною «Норма висіву». */
-const bBegin=source.indexOf('  const d1Reasons={');
-const bEnd=source.indexOf('  function effectMarkup(direction) {',bBegin);
-assert(aBegin>=0&&aEnd>aBegin,'the shared Screen 03 text helpers must be present');
-assert(bBegin>=0&&bEnd>bBegin,'the D1 renderer helpers must be present');
+const aEnd=source.indexOf('  function screen03DecisionGraph() {',aBegin);
+assert(aBegin>=0&&aEnd>aBegin,'the active Screen 03 direction detail must be present');
 
 const state={decisionChild:null};
 const context={
@@ -50,12 +50,14 @@ assert(gBegin>=0&&gEnd>gBegin,'the decision tree declaration must be present');
 vm.createContext(context);
 vm.runInContext(source.slice(gBegin,gEnd+5),context);
 vm.runInContext(source.slice(aBegin,aEnd),context);
-vm.runInContext(source.slice(bBegin,bEnd),context);
 /* `const`-помічники живуть у лексичній області контексту й самі
    властивостями глобального обʼєкта не стають: щоб тест читав САМ
    `apiText`, а не свою заглушку, він експортується зсередини. */
 vm.runInContext('globalThis.__apiText=apiText;globalThis.__d1CellReason=d1CellReason;'
-  +'globalThis.__d1CellReasons=d1CellReasons;',context);
+  +'globalThis.__d1CellReasons=d1CellReasons;'
+  +'globalThis.__detail=apiDirectionDetail;',context);
+assert(typeof context.__detail==='function',
+  'the full active direction detail must be callable, not merely greppable');
 
 /* Ключі словника причин мусять дослівно збігатися з тим, що віддає
    `гібрид_d1.py`. Розійдуться — читач побачить англійське речення або
@@ -375,13 +377,101 @@ assert(/\+0,50 т\/га/.test(незгода)&&/-0,30 т\/га|−0,30 т\/га/
 assert(!/0,10 т\/га|0,20 т\/га/.test(незгода),
   'no average or difference of the two origins may be rendered');
 
-/* ── 13 · ДИТИНА ВМОНТОВАНА В АКТИВНИЙ ШЛЯХ, А НЕ В LEGACY ───────── */
-const деталь=source.slice(source.indexOf('е03-direction-detail'));
-assert(/\$\{d1RateChildMarkup\(direction\)\}/.test(деталь),
-  'the rate child must be wired into the active direction detail');
-assert(/state\.decisionChild==='Норма висіву'&&direction\.direction_key==='hybrid'\?'':d1Markup\(direction\)/
-  .test(деталь),
-  'under the rate child the single-number D1 block must be suppressed, not shown beside it');
+/* ── 13 · ПОВНА АКТИВНА ДЕТАЛЬ · ВОРОЖИЙ ВИПАДОК ──────────────────
+   Матриця норми ПОРОЖНЯ, а рівень напряму належить ГЕНОТИПУ: велике
+   додатне історичне порівняння і ВІДʼЄМНИЙ майбутній сценарій, у якого
+   обрізаний `conditional_delta_y` дорівнює нулю. Саме так виглядають
+   справжні дані цього господарства. Вибрана деталь НОРМИ не має права
+   подати це як результат норми, не має права показати хибний нуль у
+   блоці зиску чи ризику, і мусить лишити записану норму видимою. */
+const РЕКОРД={direction_key:'hybrid',direction_label:'Гібрид / сорт і норма висіву',
+  assessment_direction:'NEUTRAL',evaluation_state:'ESTIMATED',
+  conditional_response:'RESPONSE_SUPPORTED',
+  response_applicability:'перенесена модель відгуку застосовна до цього поля',
+  production_risk:'ризик напряму описаний джерелом',
+  component_assessments:{
+    rate_bipolar_2x2:matrix({}),
+    rate:{peer_yield_comparison:{
+      recorded_rate_normalized:65000,recorded_rate_unit:'SOWN_SEEDS_PER_HA',
+      target_actual_yield_t_ha:8.4,peer_group_median_yield_t_ha:9.1,
+      peer_group_used_count:7,same_recorded_rate_peer_count:0,
+      observed_rate_direction_to_investigate:'NO_RATE_DIRECTION_ESTABLISHED'}}},
+  effect_estimates:[{
+    effect_claim_id:'effect.d1.hybrid_and_seeding_rate',component:'GENOTYPE',
+    diagnostic_contribution_to_yield_gap_t_ha:2.169,
+    orientative_diagnostic_uah_per_ha:'18436.50',status:'ESTIMATED'},
+   /* Канонічний рядок НЕ з D1: він мусить пережити звуження. */
+   {effect_claim_id:'effect.p2.booked_physical_loss',
+    booked_physical_loss_t_ha:0.73,status:'BOOKED'}],
+  strict_historical_attributions:[{strict_booked_t_ha:0.42}],
+  conditional_scenarios:[{is_d1_scenario:true,d1_component:'GENOTYPE',
+    conditional_delta_y:0,signed_conditional_delta_y:-2.0,
+    action_id:'action.select_hybrid',unit:'t/ha',
+    applicability:'перенесена модель',method_compatible:true,applicable:true,
+    valuation_eligible:false}],
+  quantities:{
+    d1_selected_component:{value:'GENOTYPE',unit:'component',status:'COMPUTED'},
+    d1_gene_ratio:{value:1.26,unit:'ratio',status:'COMPUTED'},
+    d1_rate_ratio:{status:'BLOCKED',why:'no applicable contrast for this component'},
+    d1_historical_diagnostic_t_ha:{value:2.169,unit:'t/ha',status:'COMPUTED'},
+    d1_future_opportunity_t_ha:{value:0,unit:'t/ha',status:'COMPUTED'},
+    d1_recorded_seeding_rate:{value:65000,unit:'SOWN_SEEDS_PER_HA',status:'COMPUTED'}}};
+
+state.decisionChild='Норма висіву';
+const повнаДеталь=context.__detail(РЕКОРД);
+state.decisionChild=null;
+const безДитини=context.__detail(РЕКОРД);
+
+/* Дитина справді вмонтована в активну деталь. */
+assert(/е03-rate-children/.test(повнаДеталь)&&/е03-rate-2x2/.test(повнаДеталь),
+  'the rate child must render inside the active direction detail');
+/* Одночислий блок D1 під цією дитиною не показується. */
+assert(!/е03-decision-money/.test(повнаДеталь),
+  'the single-number D1 block must be suppressed under the rate child');
+assert(/е03-decision-money/.test(безДитини),
+  'and it must still render when the rate child is not selected');
+
+/* ГОЛОВНЕ: генотипові числа НЕ стоять у загальних секціях деталі норми. */
+assert(!/2,17|18 ?436|18436/.test(повнаДеталь.replace(/\u00a0/g,' ')),
+  'a genotype-owned D1 number must not appear anywhere in the selected rate detail');
+assert(/2,17/.test(безДитини),
+  'the same number must still be shown where it belongs — outside the rate child');
+/* Канонічний рядок Y4/P2 лишається під своїм підписом. */
+assert(/0,42/.test(повнаДеталь),
+  'a canonical strict attribution must stay visible under its own label');
+assert(/0,73/.test(повнаДеталь),
+  'a canonical non-D1 effect row must survive the owner scoping');
+/* Хибний нуль обрізаного сценарію не показується як «ризику немає». */
+assert(!/ΔY 0\b|ΔY 0,00|ΔY 0 т\/га/.test(повнаДеталь),
+  'a clipped zero must not be rendered as a true no-risk finding in the rate detail');
+assert(!/Умовні сценарії наступного сезону/.test(повнаДеталь),
+  'a genotype-owned scenario must not head the rate detail as a conditional scenario');
+assert(/Умовні сценарії наступного сезону/.test(безДитини),
+  'the scenario section itself is not deleted for other views');
+/* Секція економіки не посилається на сценарії, яких тут немає. */
+assert(!/Див\. умовні сценарії вище/.test(повнаДеталь),
+  'the economics section must not point at scenarios this detail does not show');
+assert(/решітці 2×2 вище/.test(повнаДеталь),
+  'it must point at the rate 2×2 instead');
+/* Застосовність і ризик рівня напряму не читаються як нормові. */
+assert(!/перенесена модель відгуку застосовна|ризик напряму описаний/.test(повнаДеталь),
+  'direction-level applicability and risk belong to the winning component, not to the rate');
+/* Що поїхало до своєї дитини — НАЗВАНО. */
+assert(/е03-rate-scope/.test(повнаДеталь)&&/добір гібриду \/ сорту/.test(повнаДеталь),
+  'what was moved out must be named, never silently dropped');
+
+/* КОНТЕКСТ ЗАПИСАНОЇ НОРМИ ВИДНО. */
+assert(/65 тис\. насінин\/га/.test(повнаДеталь.replace(/\u00a0/g,' ')),
+  'the recorded seeding rate with its unit must stay visible in the rate child');
+assert(!/Записана норма: не встановлено/.test(повнаДеталь),
+  'the recorded rate must be read from the key the engine actually sends');
+assert(/полів у порівнянні: 7|Порівнюваний урожай/.test(повнаДеталь),
+  'the honest matched-peer context must stay visible in the rate child');
+assert(!/рекоменд|оптимальн/i.test(повнаДеталь),
+  'the context must prescribe nothing');
+/* Порожня матриця все одно каже чотири названі відсутності. */
+assert.strictEqual((повнаДеталь.match(/Не встановлено<\/em>/g)||[]).length,4,
+  'all four cells still state their named absence inside the full detail');
 
 /* ── 14 · ГЕОМЕТРІЯ ДЕВʼЯТИ ПЕЛЮСТОК НЕ ЗМІНЕНА ─────────────────── */
 assert(!/е03-rate/.test(source.slice(0,source.indexOf('  const d1Reasons={'))),
@@ -399,6 +489,12 @@ for(const розмітка of [html,зГеном,своє,інша,порожн�
 assert(класи.size>=8,'the rate child must emit its own named classes');
 for(const к of класи)
   assert(css.includes(`.${к}`),`the stylesheet must style .${к}`);
+/* Два класи, що зʼявляються лише в повній деталі, перевіряються окремо:
+   контекст записаної норми і межа видимості дитини. */
+for(const к of ['е03-rate-pattern','е03-rate-scope']) {
+  assert(повнаДеталь.includes(к),`the full detail must render .${к}`);
+  assert(css.includes(`.${к}`),`the stylesheet must style .${к}`);
+}
 for(const знак of ['positive','negative','unknown'])
   assert(new RegExp(`\\.е03-rate-cell\\.${знак}`).test(css),
     `a ${знак} cell must be visually distinct, not merely class-tagged`);
