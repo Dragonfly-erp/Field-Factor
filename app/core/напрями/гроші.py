@@ -486,6 +486,20 @@ def оцінити_недобір(знак, ворота, атрибуція=Non
                         "shortfall to value, and outperformance is not a "
                         "negative loss")
         return вихід
+    # A stored canonical Y4 shortfall that materially contradicts the
+    # recomputed Y0-vs-Y4-reference shortfall is never money-authoritative.
+    # This is an explicit, typed failure independent from mere low evidence.
+    if знак.get("y4_stored_shortfall_conflict") is True:
+        вихід["state"] = "Y4_STORED_SHORTFALL_CONFLICT"
+        вихід["why"] = (
+            "the stored Y4 physical shortfall conflicts with the shortfall "
+            "recomputed from canonical Y0 yield and the Y4 reference: "
+            "historical money is blocked, while physical values survive")
+        вихід["stored_shortfall_t_ha"] = знак.get(
+            "stored_physical_shortfall_t_ha")
+        вихід["physical_estimate_preserved"] = True
+        вихід["strict_attribution_disabled_due_to_conflict"] = True
+        return вихід
     # ВІДТВОРЕНИЙ ЕТАЛОН НЕ СТАЄ АВТОРИТЕТОМ. Якщо прогін відтворив еталон
     # із доступного джерела й відпечаток не збігся з прийнятим, канонічна
     # історична вартість не рахується: фізичне число лишається, гроші — ні.
