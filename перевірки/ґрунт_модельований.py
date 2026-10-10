@@ -281,6 +281,20 @@ def побудувати(корінь, farm_id, тека_плиток=None, ви
             "laboratory measurement", "measured here",
             "within-field zoning", "canonical Y4 or P2 input"],
     }
+    # Source completeness gate: a TIFF of only "uncertainty" is not a
+    # numerical soil estimate. Do not report a successful build if no
+    # sample contains a real modelled mean value.
+    число_полів_із_середнім = sum(
+        1 for ознаки in шар.values()
+        if any((ознаки.get(назва) or {}).get("value") is not None
+               for назва in ВЛАСТИВОСТІ))
+    провенанс["fields_with_modelled_mean_value"] = число_полів_із_середнім
+    if число_полів_із_середнім == 0:
+        return None, dict(провенанс,
+                          state="BLOCKED_NO_MEAN_SOIL_VALUES",
+                          why="the public tiles contained no valid mean "
+                              "soil predictions at registered centroids")
+
     # ЗВІРКА ЗБЕРІГАЄТЬСЯ РАЗОМ ІЗ ШАРОМ.
     #
     # Інакше якість лишилась би в консолі того, хто будував, а продукт
