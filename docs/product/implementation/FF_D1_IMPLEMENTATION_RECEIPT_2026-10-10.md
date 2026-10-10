@@ -1,3 +1,40 @@
+# SUPERSEDED CORRECTION · D1 scientific acceptance (2026-10-10)
+
+**ATTENTION:** The original implementation receipt below refers to the
+older D1 implementation before the Owner's review. Its claim that global
+mean +11.2% is EXECUTABLE and its related synthetic historical
+7,418.88 UAH/ha result are **INVALIDATED** and MUST NOT be used
+for acceptance, UI forecasts, scientific calibration, or source authority.
+
+Publisher Highlights confirm +57.8% density increase for the pooled
++11.2% maize yield increase; a farm's 78→83 thousand seed-rate contrast is
+NOT the published experiment. The library has since been updated to
+**9 CONTEXT_ONLY records and 0 executable world field coefficients**.
+Experimental direction-of-response under HIGH and LOW rate is now
+modeled only with actual comparable source treatment/context; unmatched
+cases remain UNKNOWN, not zero or fabricated money.
+
+The D1 rate and seed-unit code now reads the real operation source
+magnitude and units; retains soil/CEC and P1/water/heat/radiation context;
+checks same-crop-season/genotype/weather/soil/sowing-dekade,
+empirical N and agroclimatic overlap; and labels possible excessive
+seeding separately from insufficient seeding. The existing Y4 historical
+money eligibility is preserved.
+
+**Actual GitHub farm-source gate audit:** see
+FF_D1_REAL_GITHUB_SOIL_CLIMATE_RATE_AUDIT_2026-10-10.md
+(97 source-joined numeric-yield operation rows, 93 source-rate entries,
+0 sufficiently matched 2+2 same-treatment arms in the PRELIMINARY
+data-level comparator audit; NOT a full canonical Y4 runtime run).
+
+**TESTS:** 18 focused density/environment cases were added, but there is
+NO independent PASS for current head in this connector-only session.
+The original 92-test claim applies to the old head, not current code.
+A narrow GitHub Actions workflow was added; absence of a reported
+run must not be treated as PASS. DO NOT MERGE yet.
+
+---
+
 # КООРДИНАТОРСЬКЕ ВИПРАВЛЕННЯ · 2026-10-10 · ДІЄ ПОНАД ЦИМ ПОПЕРЕДНІМ ЗВІТОМ
 
 **СТАТУС PR #70: НАУКОВЕ ВИПРАВЛЕННЯ ВИКОНАНО ЧАСТКОВО / НЕ ПРИЙНЯТО / НЕ MERGE.**
