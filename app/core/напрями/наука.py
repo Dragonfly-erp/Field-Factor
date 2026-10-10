@@ -467,6 +467,14 @@ def провенанс(запис):
         "countries": джерело.get("countries"),
         "comparator_control": джерело.get("comparator_control"),
         "comparator_treatment": джерело.get("comparator_treatment"),
+        "experimental_source_environment": запис.get("source_environment"),
+        "experimental_density_levels": (запис.get("mapping") or {}).get(
+            "source_population_treatments"),
+        "experimental_density_unit": (запис.get("mapping") or {}).get(
+            "source_population_unit"),
+        "source_is_context_not_a_numeric_field_effect": (
+            запис.get("role") != ВИКОНУВАНИЙ),
+        "field_agroclimatic_similarity_confirmed": False,
         "effect_kind": ефект.get("kind"),
         "published_percent": ефект.get("percent"),
         "percent_of": ефект.get("percent_of"),
