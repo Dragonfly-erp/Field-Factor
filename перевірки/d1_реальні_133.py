@@ -845,12 +845,35 @@ def перевірити_двополюсне(поля):
     каже(all(м["the_genotype_neither_hides_nor_supplies_the_rate_number"]
              for м in матриці),
          "генотип НЕ постачає нормі числа й не ховає її")
-    чужі = [м for м in матриці
-            if not м["forward_scenario_belongs_to_the_seeding_rate"]
-            and any(к["signed_t_ha"] is not None
-                    for к in м["future"].values())]
-    каже(not чужі,
-         "жодна клітина майбутнього норми не несе ЧУЖОГО числа", len(чужі))
+    # МАЙБУТНЄ РАХУЄТЬСЯ ПО ПОХОДЖЕННЮ, А НЕ ВІД ПЕРЕМОЖЦЯ НАПРЯМУ.
+    #
+    # Тут стояла перевірка «чужого числа» через прапорець «сценарій
+    # належить нормі». Вона була потрібна, доки клітина бралась зі
+    # сценарію напряму. Тепер кожне походження рахує своє майбутнє з
+    # власного відношення норми, тому чуже число не має куди зайти за
+    # побудовою — і перевіряється саме це.
+    каже(all(м["forward_is_computed_per_origin_not_from_the_direction_winner"]
+             and м["forward_origins_are_independently_evidenced"]
+             for м in матриці),
+         "майбутнє рахується ПО ПОХОДЖЕННЮ, не від переможця напряму")
+    каже(all(к["computed_from_this_origin_not_from_the_direction_winner"]
+             for м in матриці for к in м["future"].values()),
+         "кожна клітина майбутнього підписана власним походженням")
+    # Локальна асоціація ніде не дає майбутньої гривні.
+    локальні = [ч for м in матриці
+                for ч in м["forward_readings"].values()
+                if ч.get("exploratory_local_association_not_a_response_model")]
+    каже(all(ч.get("positive_prospective_gross_uah_per_ha") is None
+             and not ч.get("is_a_source_qualified_response_model")
+             for ч in локальні),
+         "LOW локальна асоціація НІДЕ не дає майбутньої гривні",
+         len(локальні))
+    напрями_походжень = collections.Counter(
+        ч.get("scenario_direction") for м in матриці
+        for ч in м["forward_readings"].values()
+        if ч.get("scenario_direction"))
+    print("    напрями майбутнього по походженнях:",
+          dict(напрями_походжень))
     порожні = [к for м in матриці for полюс in ("past", "future")
                for к in м[полюс].values() if к["signed_t_ha"] is None]
     каже(all(к["why_absent"] for к in порожні),
