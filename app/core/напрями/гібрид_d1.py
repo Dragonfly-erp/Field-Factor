@@ -186,6 +186,9 @@ def _ровесники(ц, дані):
                 or (дані.реєстр.get(р["field"]) or {}).get("метеоточка_id")),
             "nitrogen_kg_ha": _число((дані.операція(
                 р["field"], р["season"]) or {}).get("N_кг_га")),
+            "soil_cec_cmol_kg": _число(
+                (дані.ознаки(р["field"]) or {}).get("ЄКО")
+                or (дані.ознаки(р["field"]) or {}).get("CEC")),
             "sowing_date": (дані.операція(
                 р["field"], р["season"]) or {}).get("дата_посіву"),
             "seasonal_climate": {
@@ -552,6 +555,67 @@ def _середовище_норми(контекст):
     }
 
 
+def _підтримка_контексту(контекст, низькі, високі):
+    """Check empirical common support of water, heat, sunlight and soil.
+
+    No invented drought/heat/radiation threshold. Each observed group must
+    overlap the other's source-value range for a known covariate; a field
+    outside BOTH groups' measured support cannot receive a transferred
+    group ratio. Missing measurements reduce support, NOT become zero.
+    """
+    ознаки = (
+        ("precipitation_mm", "SEASON_PRECIPITATION", "seasonal_climate"),
+        ("et0_mm", "SEASON_ET0", "seasonal_climate"),
+        ("heat_sum_above_10", "SEASON_HEAT", "seasonal_climate"),
+        ("solar_radiation_mj_m2", "SEASON_RADIATION", "seasonal_climate"),
+        ("days_tmax_over_30", "SEASON_HEAT_STRESS_DAYS", "seasonal_climate"),
+        ("soil_cec_cmol_kg", "SOIL_CEC", "soil"),
+    )
+    перевірки, блокери = [], []
+    for ключ, назва, шар in ознаки:
+        if шар == "soil":
+            ціль = (контекст.get("soil_context") or {}).get("CEC_cmol_kg")
+            витягти = lambda p: p.get("soil_cec_cmol_kg")
+        else:
+            ціль = (контекст.get("seasonal_climate") or {}).get(ключ)
+            витягти = lambda p: (p.get("seasonal_climate") or {}).get(ключ)
+        lo = [_число(витягти(p)) for p in низькі]
+        hi = [_число(витягти(p)) for p in високі]
+        опора = {
+            "feature": назва,
+            "target_measured": ціль is not None,
+            "low_arm_complete": all(v is not None for v in lo),
+            "high_arm_complete": all(v is not None for v in hi),
+            "numeric_source_is_not_a_modelled_zero": True,
+        }
+        if not all(v is not None for v in lo + hi):
+            опора["state"] = "PARTIAL_CONTEXT_MEASUREMENTS"
+            перевірки.append(опора)
+            continue
+        lo_range = [min(lo), max(lo)]
+        hi_range = [min(hi), max(hi)]
+        опора.update(low_arm_range=lo_range, high_arm_range=hi_range)
+        if lo_range[1] < hi_range[0] or hi_range[1] < lo_range[0]:
+            опора["state"] = "OBSERVED_ARMS_HAVE_NO_COVARIATE_OVERLAP"
+            блокери.append(назва)
+        elif ціль is not None and (
+                ціль < min(lo_range[0], hi_range[0]) or
+                ціль > max(lo_range[1], hi_range[1])):
+            опора["state"] = "TARGET_IS_OUTSIDE_OBSERVED_CONTEXT_SUPPORT"
+            блокери.append(назва)
+        else:
+            опора["state"] = "EMPIRICAL_CONTEXT_SUPPORT_OVERLAPS"
+        перевірки.append(опора)
+    return {
+        "checks": перевірки,
+        "blocking_features": блокери,
+        "source_feature_overlap_required": True,
+        "unmeasured_is_unknown_not_zero": True,
+        "numeric_weather_or_soil_threshold_invented": False,
+        "supports_transfer": not блокери,
+    }
+
+
 def локальна_норма(ц, контекст):
     """Two-sided rate-yield comparison within matched environments.
 
@@ -663,12 +727,27 @@ def локальна_норма(ц, контекст):
                  high_arm_mean_seeding_rate=(
                      st.mean(p["matched_rate"] for p in high) if high else None),
                  this_rate_above_comparable_peer_median=цільова > med,
-                 median_is_not_an_optimum=True)
+                 median_is_not_an_optimum=True,
+                 recorded_rate_within_observed_peer_range=(
+                     min(p["matched_rate"] for p in matched) <= цільова <=
+                     max(p["matched_rate"] for p in matched)))
     if len(low) < 2 or len(high) < 2:
         return dict(basis, status=НЕ_ОЦІНЕНО_СКЛАДОВА,
                     why=ПЛЕЧЕЙ_НЕ_ВИЙШЛО,
                     rate_response_direction="NOT_ESTABLISHED",
                     minimum_per_arm=2)
+    context_support = _підтримка_контексту(контекст, low, high)
+    basis["agroclimatic_soil_support"] = context_support
+    if not basis["recorded_rate_within_observed_peer_range"]:
+        return dict(basis, status=НЕ_ОЦІНЕНО_СКЛАДОВА,
+                    why="TARGET_SEED_RATE_OUTSIDE_COMPARABLE_PEER_SUPPORT",
+                    rate_response_direction="NOT_ESTABLISHED",
+                    raw_group_contrast_not_extrapolated_to_target=True)
+    if not context_support["supports_transfer"]:
+        return dict(basis, status=НЕ_ОЦІНЕНО_СКЛАДОВА,
+                    why="RATE_RESPONSE_CONFOUNDED_BY_AGROCLIMATE_OR_SOIL",
+                    rate_response_direction="NOT_ESTABLISHED",
+                    numerical_effect_not_claimed=True)
     # If N supply separates entire low/high cohorts, the observed yield
     # contrast cannot be assigned to density. No invented N cutoff:
     # only demonstrably DISJOINT observed input ranges are a veto.
