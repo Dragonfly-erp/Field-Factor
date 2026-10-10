@@ -164,6 +164,7 @@ def точки_полів(реєстр, геометрія):
         "measured_geometry_centroid": 0,
         "canonical_registry_centroid": 0,
     }
+    провенанс_точки = {}
     for ід in sorted(реєстр):
         запис = (реєстр or {}).get(ід) or {}
         гео = (геометрія or {}).get(ід) or {}
@@ -173,6 +174,32 @@ def точки_полів(реєстр, геометрія):
         if lat is None or lon is None:
             lat, lon = запис.get("центроїд_lat"), запис.get("центроїд_lon")
             джерело = "canonical_registry_centroid"
+        # ЦЕНТРОЇД РЕЄСТРУ НЕ ЗАВЖДИ Є ЦЕНТРОЇДОМ ПОЛЯ.
+        #
+        # Реєстр сам каже, звідки взято координату, у `джерело_координат`.
+        # На справжніх даних 47 полів несуть «геокод масиву (OSM
+        # Nominatim, центр села)»: це ЦЕНТР СЕЛА, спільний для багатьох
+        # полів — лише 9 унікальних точок на 47 полів, одна з них на 19.
+        # Такій точці не можна приписувати ґрунт конкретного поля.
+        #
+        # Растр відмовив 43 із них сам (центр села припадає на забудову,
+        # де ґрунту в SoilGrids немає), але ЧОТИРИ значення все ж узялись
+        # — тобто чотири поля отримали б ґрунт із центру села. Покладатись
+        # на випадкову відмову растра не можна: провенанс точки мусить
+        # вирішувати прямо.
+        підпис = str(запис.get("джерело_координат") or "")
+        центр_села = "центр села" in підпис.lower()
+        провенанс_точки[ід] = {
+            "centroid_source": джерело,
+            "registry_coordinate_provenance": підпис or None,
+            "is_a_village_centre_shared_by_many_fields": центр_села,
+            "usable_for_field_level_soil_attribution": not центр_села,
+        }
+        if центр_села:
+            пропущені.append({
+                "field": ід,
+                "why": "CENTROID_IS_A_VILLAGE_CENTRE_NOT_A_FIELD_CENTROID"})
+            continue
         try:
             lat, lon = float(lat), float(lon)
         except (TypeError, ValueError):
@@ -190,7 +217,7 @@ def точки_полів(реєстр, геометрія):
             continue
         точки.append((ід, lat, lon))
         джерела[джерело] += 1
-    return точки, пропущені, джерела
+    return точки, пропущені, джерела, провенанс_точки
 
 
 def побудувати(корінь, farm_id, тека_плиток=None, вихід=None):
@@ -217,7 +244,7 @@ def побудувати(корінь, farm_id, тека_плиток=None, ви
         if isinstance(сире, dict):
             геометрія = {str(к): в for к, в in сире.items()
                          if isinstance(в, dict)}
-    точки, без_центроїда, джерела_координат = точки_полів(
+    точки, без_центроїда, джерела_координат, провенанс_точки = точки_полів(
         реєстр, геометрія)
     if not точки:
         return None, {"state": "BLOCKED",
@@ -255,6 +282,11 @@ def побудувати(корінь, farm_id, тека_плиток=None, ви
                 запис["uncertainty_is_not_a_symmetric_error_bar"] = True
     провенанс = {
         "state": "BUILT",
+        "centroid_provenance_per_field": провенанс_точки,
+        "village_centre_centroids_refused": sum(
+            1 for в in провенанс_точки.values()
+            if в["is_a_village_centre_shared_by_many_fields"]),
+        "village_centre_refusal_does_not_rely_on_raster_nodata": True,
         "soil_context_class": "MODELLED_OR_TRANSFERRED",
         "is_a_laboratory_measurement": False,
         "is_a_within_field_zoning": False,
