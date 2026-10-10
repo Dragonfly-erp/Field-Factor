@@ -486,9 +486,43 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
         / ПРОФІЛІ_КОМПАРАТОРА))
     параметри_комп = {}
     if шлях_профілів.exists():
-        for культура, запис in json.loads(
-                шлях_профілів.read_text(encoding="utf-8")).items():
-            параметри_комп[культура] = p2.параметри_компаратора(запис)
+        try:
+            записані_профілі = json.loads(
+                шлях_профілів.read_text(encoding="utf-8"))
+            if not isinstance(записані_профілі, dict):
+                raise ValueError("comparator_profiles is not a crop-keyed object")
+        except (OSError, ValueError):
+            записані_профілі = {}
+            деградація["degraded"] = True
+            деградація["incompatible_carriers"].append({
+                "carrier": "y4_comparator_profiles",
+                "path_tail": шлях_профілів.name,
+                "state": "COMPARATOR_CARRIER_UNREADABLE_OR_INVALID",
+                "why_it_matters": ("a damaged crop comparator cannot "
+                                   "qualify water or strict P2; Y0 facts "
+                                   "and field navigation remain available"),
+            })
+            деградація["metrics_not_established"].extend(
+                ["water_comparator_qualification", "P2_water_pressure_booking"])
+        for культура, запис in записані_профілі.items():
+            try:
+                параметри = p2.параметри_компаратора(запис)
+            except (ValueError, TypeError, KeyError):
+                параметри = None
+            if параметри is None:
+                деградація["degraded"] = True
+                деградація["incompatible_carriers"].append({
+                    "carrier": "y4_comparator_profiles",
+                    "state": "CROP_COMPARATOR_NOT_ADMISSIBLE",
+                    "crop": культура,
+                    "why_it_matters": ("this crop has no verifiable comparator "
+                                       "parameters; its strict P2 booking "
+                                       "must remain unestablished"),
+                })
+                деградація["metrics_not_established"].extend(
+                    ["water_comparator_qualification", "P2_water_pressure_booking"])
+                continue
+            параметри_комп[культура] = параметри
     else:
         # Знімок у шляху не випадковий: профілі належать САМЕ цьому знімку.
         _немає("y4_comparator_profiles", шлях_профілів,
@@ -515,6 +549,10 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
         запис = ПВ.оцінка_цілі(профіль, оцінки)
         записи_p1.append(запис)
         if ціль["field"] not in глибокі:
+            continue
+        if параметри_комп.get(ціль["crop"]) is None:
+            # Preserve P1 diagnostics. Never book strict water/P2 against
+            # an absent, unreadable or inadmissible crop comparator.
             continue
         склад = p2.склад_цілі(контекст, кеш, ціль,
                               параметри_комп.get(ціль["crop"]),
