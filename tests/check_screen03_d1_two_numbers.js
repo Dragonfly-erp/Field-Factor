@@ -253,6 +253,18 @@ assert.strictEqual(context.d1Markup(direction(null,null)),'','without a D1 paylo
   assert.match(безЧисла,/Не розраховано/u,'an absent indicative amount reads as not calculated');
   assert.match(безЧисла,/не оголошує, якому господарству належить/u,'its reason must be named');
   assert.doesNotMatch(безЧисла,/PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED/,'no machine state reaches the reader');
+  /* Stored Y4 envelope contradiction: never display an unexplained
+     machine status where the Owner sees no historical money. */
+  const суперечливий=vm.valuationMarkup({
+    historical_valuation:{
+      state:'Y4_STORED_SHORTFALL_CONFLICT',
+      gross_shortfall_value_uah_per_ha:null,
+      why:'the stored Y4 physical shortfall conflicts with the recomputed amount'},
+  });
+  assert.match(суперечливий,/Збережений недобір Y4 відрізняється/u);
+  assert.match(суперечливий,/Історичну гривню заблоковано/u);
+  assert.doesNotMatch(суперечливий,/Y4_STORED_SHORTFALL_CONFLICT/u);
+
   /* Без потоку блок просто відсутній — порожнього заголовка не буває. */
   const лишеКанон=vm.valuationMarkup({historical_valuation:{state:'VALUED',gross_shortfall_value_uah_per_ha:'11520.00'}});
   assert.doesNotMatch(лишеКанон,/Орієнтовна вартість можливого недобору/u,'without the stream the block stays absent');
