@@ -1252,8 +1252,20 @@ def майбутній(вибір, знак, контекст, складові=
             СТОЯННЯ_ЗАМІСТЬ_НОРМИ)]
         головна = (вхідні[0] if вхідні else
                    причини[0] if причини else НАУКИ_НЕ_ВИЙШЛО)
+        # ДІЯ МУСИТЬ НАЛЕЖАТИ ТІЙ СКЛАДОВІЙ, ЯКА САМЕ Й ЗАБЛОКОВАНА.
+        #
+        # Раніше заблокований сценарій завжди підписувався добором гібрида.
+        # На справжніх даних це дало чотири поле-сезони, де перешкода —
+        # НОРМА ВИСІВУ (нечитабельна або не записана), а дія в payload
+        # стояла «добір гібрида». Власник розділив ці дії прямо: густота
+        # належить `action.adjust_seeding_rate`. Тому дія виводиться з того,
+        # чия причина стала головною, а не з фіксованого запасу.
+        перешкоджає = next(
+            (с.get("subtype") for с in складові
+             if с.get("numeric_value_or_typed_missing_reason") == головна
+             and с.get("subtype")), None)
         return КВ.сценарій(
-            "action.select_hybrid",
+            ДІЯ.get(перешкоджає, "action.select_hybrid"),
             базова_лінія={"recorded_hybrid": контекст["recorded_hybrid"],
                           "recorded_seeding_rate": контекст[
                               "seeding_rate_record"],
@@ -1270,6 +1282,8 @@ def майбутній(вибір, знак, контекст, складові=
             fabricated_yield_baseline_used=False,
             blocked_reason=головна,
             is_d1_scenario=True, d1_component=None,
+            blocking_component=перешкоджає,
+            action_belongs_to_the_blocking_component=True,
             is_historical_yield_recovery=False,
             evidence_absence_is_not_a_zero_effect=True)
     r = обраний["ratio_alternative_over_recorded"]
