@@ -1,6 +1,6 @@
 {
   "schema": "fieldfactor.global-crop-response-evidence/v1.0",
-  "model_version": "global-crop-response-evidence/1.6.0",
+  "model_version": "global-crop-response-evidence/1.7.0",
   "last_verified": "2026-10-10",
   "what_this_is": "One versioned offline registry of WORLD research facts about genotype and seeding-density yield response. Farm data never enters this file. No country, region, farm or field decides a match: matching uses agronomic context only. Multiple geographically relevant studies are retained with actual experimental population and soil/water context, but no source becomes an executable field coefficient until the recorded alternative and weather/soil/N comparability are established.",
   "runtime_network_access": false,
@@ -2174,6 +2174,205 @@
         "central": null,
         "high": null,
         "note": "Significance is decided by the published LSD05 of the density main effect, 0.03 t/ha. Partial differences carry their own larger LSD05 of 0.08 t/ha and are used where a single cell is read rather than a marginal mean."
+      }
+    },
+    {
+      "evidence_id": "ev.maize.density.interior_optimum.pannonian_chernozem.2024",
+      "model_version": "1.7.0",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "maize",
+      "crop_scientific_name": "Zea mays L.",
+      "role": "CONTEXT_ONLY",
+      "verified": {
+        "full_text_read": true,
+        "date": "2026-10-10",
+        "by": "full text read from the PubMed Central mirror; the publisher page answers 403 to this environment",
+        "source_file": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11244450/",
+        "what_was_read": "the materials and methods (four density levels, two sites, two years, split-plot with three replications, 30 m2 plots, 0.75 m rows, 24 hybrids across five FAO maturity groups), the density means with their standard error and 95 per cent intervals, the Tukey comparisons, and the regression-derived optimum per FAO group.",
+        "what_is_absent": "the paper NEVER states whether its densities are SOWN seeds or ESTABLISHED plants, never states whether the trials were irrigated or rainfed, and gives no seasonal precipitation totals for the trial years. It reports no LSD and no critical difference for the density contrast: the printed standard error of 0.54 t/ha belongs to the mean across 24 hybrids, two sites and two years, not to the density comparison.",
+        "internal_inconsistencies_in_the_source": [
+          "the FAO 300 optimum is 64 300 plants/ha in the abstract and discussion but 64 400 in the results",
+          "the Table 1 caption cites 2015 and 2016 while the climate section cites 2013 and 2014"
+        ],
+        "publication_weight": "a full open-access journal article in Plants (MDPI), 24 hybrids over two sites and two years: a substantial trial, recorded as context because of what it does not declare, not because of where it was published"
+      },
+      "source": {
+        "authors": "Djalovic I., Prasad P.V.V., Dunderski D., Katanski S., Latkovic D., Kolaric L.",
+        "year": 2024,
+        "title": "Optimal Plant Density Is Key for Maximizing Maize Yield in Calcareous Soil of the South Pannonian Basin",
+        "journal": "Plants (Basel) 13(13), article 1799",
+        "doi": "10.3390/plants13131799",
+        "url": "https://doi.org/10.3390/plants13131799",
+        "publication_type": "MULTI_SITE_MULTI_YEAR_SPLIT_PLOT_TRIAL",
+        "studies": 1,
+        "sites": 2,
+        "site_years": 4,
+        "countries": 1,
+        "design": "24 maize hybrids (FAO 200 to FAO 600) at four plant densities (55 000 / 65 000 / 75 000 / 85 000 plants per ha), split-plot with density as the whole plot and hybrid as the subplot, three replications, 30 m2 plots, 0.75 m row spacing, at Rimski Sancevi and Srbobran on chernozem of the southern Pannonian Basin, 2015 and 2016.",
+        "comparator_control": "the trial's own 55 000 density level",
+        "comparator_treatment": "the trial's own 65 000, 75 000 and 85 000 density levels"
+      },
+      "gates": {
+        "crop_group": [
+          "maize"
+        ],
+        "water_regime": [
+          "RAINFED_NO_IRRIGATION_RECORD",
+          "WATER_REGIME_NOT_RECORDED"
+        ],
+        "water_regime_excluded": [
+          "IRRIGATED",
+          "FERTIGATED"
+        ],
+        "why_irrigated_is_excluded_although_the_source_is_silent": "the source never declares its own regime, so it cannot be carried onto a field whose water supply is known to be irrigated: an undeclared regime may stand beside an unrecorded one, never beside a stronger claim.",
+        "requires_context_keys": [
+          "crop_group",
+          "water_regime"
+        ],
+        "requires_recorded": [
+          "seeding_rate_value",
+          "seeding_rate_unit_class"
+        ],
+        "stand_support_plants_per_ha": [
+          55000,
+          85000
+        ],
+        "excludes": [
+          "any ratio or delta: no critical difference for the density contrast is published, and the printed standard error is the across-hybrid mean error, not the density error",
+          "any mapping onto a SOWN seed rate: the source does not declare whether its densities are sown or established",
+          "any stand outside 55 000-85 000 plants per ha"
+        ]
+      },
+      "effect": {
+        "kind": "INTERIOR_OPTIMUM_AND_DIRECTION_NO_FIELD_TRANSFER",
+        "tested_stand_levels_plants_per_ha": [
+          55000,
+          65000,
+          75000,
+          85000
+        ],
+        "mean_grain_yield_t_ha_by_level": {
+          "55000": 9.5,
+          "65000": 9.65,
+          "75000": 9.55,
+          "85000": 9.23
+        },
+        "interior_optimum_plants_per_ha": 65000,
+        "interior_optimum_statement": "averaged over 24 hybrids, grain yield was highest at 65 000 plants per ha; that level was statistically similar to 55 000 and 75 000 but significantly higher than 85 000. 75 000 also differed from 85 000, while 55 000 did not.",
+        "multiple_comparison_method": "Tukey HSD at the 5 per cent level",
+        "printed_standard_error_t_ha": 0.54,
+        "what_the_printed_standard_error_describes": "the error of a density mean taken across 24 hybrids, two sites and two years; it is NOT the critical difference between density levels and must not be used as one",
+        "ninety_five_percent_intervals_t_ha": {
+          "55000": [
+            8.31,
+            10.68
+          ],
+          "65000": [
+            8.46,
+            10.83
+          ],
+          "75000": [
+            8.37,
+            10.74
+          ],
+          "85000": [
+            8.05,
+            10.42
+          ]
+        },
+        "regression_derived_optimum_by_fao_group_plants_per_ha": {
+          "FAO_200": 57600,
+          "FAO_300": 64300,
+          "FAO_400": 68700,
+          "FAO_500": 66800,
+          "FAO_600": 63500
+        },
+        "regression_optimum_caveat": "the abstract and discussion give 64 300 for FAO 300 while the results give 64 400. The record carries the abstract value and names the discrepancy rather than choosing silently.",
+        "hybrid_by_density_interaction": "NOT_SIGNIFICANT",
+        "hybrid_by_density_interaction_p": 0.9657,
+        "why_no_field_number": "three independent blockers, each sufficient on its own: the basis of the density figures is undeclared, so they cannot be compared with a farm record of SOWN seeds; no critical difference for the density contrast is published, so no arm table can be built; and the trial's own water regime is undeclared, so the environment envelope cannot be matched.",
+        "why_this_record_matters_here": "it is an independent published INTERIOR optimum at 65 000 on chernozem in the same macro-region, and its support 55 000-85 000 contains the band this farm actually sows. It therefore serves as a comparison for the farm agronomist's own stated 65 000 working figure for better exchange capacity - agreement between two independent statements of the same number, and nothing more. It is not a response model, it sets no optimum for this farm, and it produces no t/ha and no UAH."
+      },
+      "source_environment_envelope": {
+        "water_regime": {
+          "source_does_not_state": "the paper never says whether these trials were irrigated or rainfed. Its introduction calls Serbian cropland primarily rainfed and its discussion says that sowing is denser under irrigation, but neither sentence describes this experiment."
+        },
+        "soil_texture_class": {
+          "not_comparable": "the source states a soil TYPE (chernozem, called calcareous in the title), not a USDA textural class, so no textural comparison can be computed"
+        },
+        "cation_exchange_capacity": {
+          "source_does_not_state": "not reported by the source"
+        },
+        "organic_matter": {
+          "source_does_not_state": "not reported by the source"
+        },
+        "growing_season_precipitation": {
+          "source_does_not_state": "no seasonal totals for the trial years are printed; the climate paragraph names reduced precipitation in months of 2013, 2014 and 2015 and refers to a figure"
+        },
+        "spring_precipitation": {
+          "source_does_not_state": "not reported by the source"
+        },
+        "autumn_precipitation": {
+          "source_does_not_state": "not reported by the source"
+        },
+        "growing_degree_days_above_10": {
+          "source_does_not_state": "not reported by the source"
+        },
+        "days_tmax_above_30": {
+          "source_does_not_state": "not reported by the source"
+        },
+        "shortwave_radiation": {
+          "source_does_not_state": "not reported by the source"
+        }
+      },
+      "source_environment": {
+        "country": "Serbia",
+        "sites": [
+          "Rimski Sancevi",
+          "Srbobran"
+        ],
+        "soil": "chernozem of the southern Pannonian Basin",
+        "years": [
+          2015,
+          2016
+        ],
+        "water_regime": "SOURCE_DOES_NOT_STATE",
+        "row_spacing_cm": 75,
+        "hybrids": 24,
+        "fao_groups": [
+          200,
+          300,
+          400,
+          500,
+          600
+        ]
+      },
+      "transfer": {
+        "state": "NO_FIELD_TRANSFER",
+        "note": "An interior optimum and a direction. The optimum falls inside this farm's sown band, which makes the record relevant without making it executable.",
+        "limitations": [
+          "the basis of the density figures is undeclared: sown seeds and established stand are not interchangeable and the farm records sown seeds",
+          "no LSD or critical difference for the density contrast; the printed standard error is the across-hybrid mean error",
+          "the trial's own water regime is undeclared, so the environment envelope cannot be matched",
+          "the spread between the best and worst density means, 0.42 t/ha, is smaller than the printed standard error of 0.54 t/ha",
+          "soil stated as a type, not a textural class, and no exchange capacity or organic matter is reported",
+          "two internal inconsistencies in the source itself: the FAO 300 optimum and the trial years"
+        ]
+      },
+      "overlap_claim_id": "overlap.d1.rate_vs_soil_fertility",
+      "mapping": {
+        "source_population_unit": "UNDECLARED_BY_THE_SOURCE",
+        "sown_seeds_equal_established_stand": false,
+        "interpolation_between_tested_steps_permitted": false,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_not": "no effect size is published for the density contrast, so there is nothing to scale, and the unit of the tested levels is not even declared."
+      },
+      "uncertainty": {
+        "type": "DIRECTION_AND_INTERIOR_OPTIMUM_NOT_AN_EFFECT_SIZE",
+        "low": null,
+        "central": null,
+        "high": null,
+        "note": "Tukey HSD at 5 per cent is stated and a standard error of 0.54 t/ha is printed for each density mean, but that error spans hybrids, sites and years. No density-contrast critical difference is published and none is invented."
       }
     }
   ],
