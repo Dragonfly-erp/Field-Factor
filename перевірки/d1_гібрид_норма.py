@@ -2315,6 +2315,51 @@ def звіт():
     }
 
 
+
+class ДовіраКількісногоY4(unittest.TestCase):
+    """A reference-derived D1 physical GAP does NOT self-claim accepted Y4."""
+
+    @staticmethod
+    def макет(клас):
+        return {
+            "historical_diagnostic": {
+                "y4_shortfall_t_ha": 1.25, "effect_t_ha": None,
+                "why": "LOCAL_RATE_EFFECT_NOT_IDENTIFIED"},
+            "future_opportunity": {"conditional_delta_y": None},
+            "agronomic_context": {"crop_group": "maize"},
+            "components": {
+                "gene": {"ratio_alternative_over_recorded": None,
+                         "reason": "UNIDENTIFIED"},
+                "rate": {"ratio_alternative_over_recorded": None,
+                         "reason": "UNIDENTIFIED"}},
+            "direction_level_selection": {"selected": None},
+            "signed_yield": {"reference_class": клас},
+        }
+
+    def test_provisional_y4_gap_is_diagnostic_not_accepted(self):
+        r = КВ.d1_кількісно(self.макет(
+            "PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT"))
+        q = r["d1_y4_shortfall_t_ha"]
+        self.assertEqual(q["value"], 1.25)
+        self.assertEqual(q["status"], КВ.ЛИШЕ_ДІАГНОСТИКА)
+        self.assertEqual(q["evidence_level"], КВ.РІВЕНЬ_ДІАГНОЗ)
+        self.assertFalse(q["is_accepted_reference"])
+        self.assertNotIn("accepted Y4 seam", q["source"])
+
+    def test_unknown_y4_gap_is_not_promoted_by_a_quantity(self):
+        r = КВ.d1_кількісно(self.макет("ACCEPTED_Y4_NOT_VERIFIED"))
+        self.assertFalse(r["d1_y4_shortfall_t_ha"]["is_accepted_reference"])
+        self.assertEqual(r["d1_y4_shortfall_t_ha"]["status"],
+                         КВ.ЛИШЕ_ДІАГНОСТИКА)
+
+    def test_verified_acceptance_uses_distinct_class_not_magic_label(self):
+        r = КВ.d1_кількісно(self.макет("ACCEPTED_Y4_SNAPSHOT"))
+        q = r["d1_y4_shortfall_t_ha"]
+        self.assertTrue(q["is_accepted_reference"])
+        self.assertEqual(q["value"], 1.25)
+        self.assertFalse(q["not_a_canonical_historical_money_claim"] is False)
+
+
 def main():
     print("=== D1 · світова бібліотека доказів")
     спец = Н.специфікація()
