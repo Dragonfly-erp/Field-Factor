@@ -162,4 +162,48 @@ const noMatch=withPeer(mkPeer('NO_RATE_DIRECTION_ESTABLISHED',0));
 assert.match(noMatch,/підтвердженого порівняння норм немає/);
 assert.doesNotMatch(noMatch,/>0 грн\/га</,'observational rate pattern must not create fake loss');
 
+/* 8 · OWNER: field yield vs peers at SAME observed rate, numeric and short. */
+const група=direction(
+  {effect_claim_id:EFFECT,status:'NOT_ESTIMATED',
+   diagnostic_contribution_to_yield_gap_t_ha:null,
+   orientative_diagnostic_uah_per_ha:null},
+  {d1_component:null,conditional_delta_y:null,
+   preplanning_state:'NO_CONDITIONAL_DELTA_Y'});
+група.component_assessments={rate:{peer_yield_comparison:{
+  target_actual_yield_t_ha:12.58,
+  recorded_rate_normalized:75000,
+  recorded_rate_unit:'SOWN_SEEDS_PER_HA',
+  same_recorded_rate_peer_count:2,
+  same_recorded_rate_peer_median_yield_t_ha:13.035,
+  peer_group_used_count:3,
+  peer_group_median_yield_t_ha:12.9,
+  same_rate_unit_peer_count:3,
+  observed_rate_direction_to_investigate:'INVESTIGATE_INCREASE',
+  observed_better_rate_cohort_median:77000,
+}}};
+const peerHtml=context.d1Markup(група);
+assert.match(peerHtml,/Записана норма: 75 тис. насінин\/га/);
+assert.match(peerHtml,/Врожайність цього поля 12,58 т\/га/);
+assert.match(peerHtml,/за такої самої норми 13,04 т\/га/);
+assert.match(peerHtml,/різниця -0,46 т\/га/);
+assert.match(peerHtml,/Потрібно перевірити можливість збільшення норми/);
+assert.match(peerHtml,/не готове призначення/);
+assert.doesNotMatch(peerHtml,/rate_response_direction|observed_better_rate_cohort_median|LOCAL_ASSOCIATION/);
+assert.doesNotMatch(peerHtml,/13,04 грн\/га/,'peer yield difference is not historical money');
+
+/* 9 · No observed yield/peers: do not invent a zero or mandate a rate. */
+група.component_assessments.rate.peer_yield_comparison={
+  target_actual_yield_t_ha:null,
+  recorded_rate_normalized:null,
+  recorded_rate_unit:null,
+  peer_group_median_yield_t_ha:null,
+  peer_group_used_count:0,
+  same_rate_unit_peer_count:0,
+  observed_rate_direction_to_investigate:'NO_RATE_DIRECTION_ESTABLISHED',
+};
+const missingPeerHtml=context.d1Markup(група);
+assert.match(missingPeerHtml,/Фактичної завершеної врожайності для порівняння немає/);
+assert.match(missingPeerHtml,/Напрям корекції норми не встановлено/);
+assert.doesNotMatch(missingPeerHtml,/0 т\/га/, 'missing crop result must not be zero');
+
 console.log('PASS: Screen 03 renders the two D1 numbers, names every unknown and prescribes nothing');
