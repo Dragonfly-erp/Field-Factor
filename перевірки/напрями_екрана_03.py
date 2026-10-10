@@ -469,6 +469,89 @@ def сумісність_носія_еталона(артефакт, знімо�
     }
 
 
+def прочитати_ґрунт_лише_свого_господарства(корінь, farm_id):
+    """Read private modelled soil by EXACT farm+registry provenance.
+
+    A historical common-root carrier is tolerated ONLY if it declares
+    the correct farm and the exact raw registry SHA-256. An arbitrary JSON,
+    a matching field code from another farm, or an older registry must
+    never become this farm's soil evidence. Unknown stays unknown.
+    """
+    root = pathlib.Path(корінь)
+    if (not isinstance(farm_id, str) or not farm_id.strip()
+            or farm_id != farm_id.strip()
+            or farm_id.startswith((".", "_"))
+            or any(c in farm_id for c in ("/", "\\", "\x00"))):
+        return {}, {"state": "SOIL_CARRIER_INVALID_FARM",
+                    "why": "unsafe or missing farm identity"}
+    registry_path = root / ДЖ.ДЖЕРЕЛА["field_registry"][0]
+    if not registry_path.is_file():
+        return {}, {"state": "SOIL_CARRIER_MISSING_REGISTRY",
+                    "why": "the canonical registry is missing"}
+    try:
+        raw = registry_path.read_bytes()
+        registry = json.loads(raw.decode("utf-8"))
+    except (OSError, ValueError, UnicodeError):
+        return {}, {"state": "SOIL_CARRIER_INVALID_REGISTRY"}
+    if not isinstance(registry, list):
+        return {}, {"state": "SOIL_CARRIER_INVALID_REGISTRY_SHAPE"}
+    known = {row.get("field_id") for row in registry
+             if isinstance(row, dict) and row.get("field_id")}
+    digest = hashlib.sha256(raw).hexdigest()
+    name = "ґрунт_модельований.json"
+    paths = (
+        (root / farm_id / "_АІК_звіт" / "ґрунт" / name, "FARM_SCOPED"),
+        (root / "_АІК_звіт" / "ґрунт" / name, "LEGACY_SHARED"),
+    )
+    rejected = []
+    for path, origin in paths:
+        if not path.exists():
+            continue
+        if path.is_symlink() or not path.is_file():
+            rejected.append("SOIL_CARRIER_SYMLINK_OR_NOT_FILE")
+            continue
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            rejected.append("SOIL_CARRIER_UNREADABLE")
+            continue
+        if not isinstance(doc, dict):
+            rejected.append("SOIL_CARRIER_INVALID_SCHEMA")
+            continue
+        prov, entries = doc.get("provenance"), doc.get("fields")
+        if not isinstance(prov, dict) or not isinstance(entries, dict):
+            rejected.append("SOIL_CARRIER_MISSING_PROVENANCE_OR_FIELDS")
+            continue
+        if prov.get("farm_id") != farm_id:
+            rejected.append("SOIL_CARRIER_DIFFERENT_OR_UNDECLARED_FARM")
+            continue
+        if prov.get("field_registry_sha256") != digest:
+            rejected.append("SOIL_CARRIER_DIFFERENT_OR_UNDECLARED_REGISTRY")
+            continue
+        values = {
+            key: dict(record, _provenance=prov)
+            for key, record in entries.items()
+            if key in known and isinstance(record, dict)}
+        return values, {
+            "state": "SOIL_CARRIER_EXACT_PROVENANCE_VERIFIED",
+            "origin": origin,
+            "farm_matches": True,
+            "registry_sha256_matches": True,
+            "modelled_field_records": len(values),
+            "unregistered_records_excluded": len(entries) - len(values),
+            "source_is_not_measured_lab": True,
+            "legacy_without_farm_provenance_is_rejected": True,
+        }
+    return {}, {
+        "state": ("SOIL_CARRIER_REJECTED_UNVERIFIED_PROVENANCE"
+                  if rejected else "SOIL_CARRIER_ABSENT"),
+        "rejected_reason_codes": sorted(set(rejected)),
+        "modelled_field_records": 0,
+        "missing_is_not_zero_soil": True,
+        "foreign_farm_values_attached": False,
+    }
+
+
 def зібрати(корінь, farm_id, terrain=None, артефакт_шлях=None,
             профілі_шлях=None, добові_шлях=None, прийнятий_знімок=None):
     """Повний згорток фактів для девʼяти напрямів. Нічого не рахує наново."""
@@ -686,17 +769,20 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
     # ПРИВАТНИЙ МОДЕЛЬОВАНИЙ ҒРУНТ · поза Git, із власним провенансом і
     # власною звіркою проти лабораторії господарства. Немає шару — немає
     # модельованого класу; рушій у мережу не ходить.
-    модельований = {}
-    шлях_ґрунту = корінь / "_АІК_звіт" / "ґрунт" / "ґрунт_модельований.json"
-    if шлях_ґрунту.exists():
-        try:
-            сире = json.loads(шлях_ґрунту.read_text(encoding="utf-8"))
-            провенанс_ґрунту = сире.get("provenance") or {}
-            for ід, властивості in (сире.get("fields") or {}).items():
-                модельований[ід] = dict(властивості,
-                                        _provenance=провенанс_ґрунту)
-        except (OSError, ValueError, TypeError, AttributeError):
-            модельований = {}
+    модельований, носій_ґрунту = прочитати_ґрунт_лише_свого_господарства(
+        корінь, farm_id)
+    if носій_ґрунту["state"] == "SOIL_CARRIER_REJECTED_UNVERIFIED_PROVENANCE":
+        деградація["degraded"] = True
+        деградація["incompatible_carriers"].append({
+            "carrier": "external_modelled_soil",
+            "state": носій_ґрунту["state"],
+            "reason_codes": носій_ґрунту["rejected_reason_codes"],
+            "why_it_matters": "the modelled-soil carrier has no verified "
+                              "farm and registry ownership: a neighbouring "
+                              "farm's SoilGrids pixel cannot become this "
+                              "field's soil context",
+        })
+    деградація["external_soil_carrier"] = носій_ґрунту
     дані = НД.Дані(
         контекст=контекст, еталон_рядки=еталон_рядки,
         p1=НД.оцінки_p1(записи_p1), p2=НД.атрибуції_p2(розклади_p2),
