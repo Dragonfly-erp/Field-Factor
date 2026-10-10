@@ -15,6 +15,8 @@
 не рахує грошей і не чіпає фронтенду.
 """
 import argparse
+import hashlib
+import re
 import importlib.util
 import json
 import os
@@ -336,6 +338,99 @@ def прийнятий_знімок_із_картотеки(корінь):
         "canonical_money_stays_shut": not підтверджено}
 
 
+def _sha256_байти_файлу(шлях):
+    try:
+        digest = hashlib.sha256()
+        with pathlib.Path(шлях).open("rb") as файл:
+            for блок in iter(lambda: файл.read(1 << 20), b""):
+                digest.update(блок)
+        return digest.hexdigest()
+    except (OSError, TypeError):
+        return None
+
+
+def перевірити_прийняті_оригінали(корінь, farm_id, контекст,
+                                 y4_file, comparator_file,
+                                 підсумок=None, запис_приймання=None):
+    """Accept only an ORIGINAL approved Y4 artifact and comparator.
+
+    A private JSON can self-claim the published snapshot ID. This is not
+    proof of the approved numeric method or original artifact after method
+    drift. The original Y4/comparator SHA256 digests must be independently
+    approved in the ONE versioned Owner-approved Y4 summary. Until they
+    are supplied after the Owner's archived PC files are inspected, canonical
+    money stays CLOSED, but Y0 facts and provisional diagnostics survive.
+    """
+    if підсумок is None:
+        норматив = (КОРІНЬ_ПАКЕТА / "docs" / "validation" /
+                    "yield-reference" / "y4" /
+                    "Y4_REFERENCE_SUMMARY.json")
+        try:
+            підсумок = json.loads(норматив.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            підсумок = {}
+    if запис_приймання is None:
+        носій = pathlib.Path(корінь).joinpath(*ШЛЯХ_НОСІЯ_ПРИЙНЯТОГО)
+        try:
+            запис_приймання = json.loads(носій.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            запис_приймання = {}
+    підсумок = підсумок if isinstance(підсумок, dict) else {}
+    запис_приймання = (запис_приймання if
+                      isinstance(запис_приймання, dict) else {})
+    h1 = підсумок.get("accepted_reference_artifact_sha256")
+    h2 = підсумок.get("accepted_comparator_profiles_sha256")
+    digest_anchor_present = all(
+        isinstance(h, str) and re.fullmatch(r"[a-f0-9]{64}", h)
+        for h in (h1, h2))
+    source_states = підсумок.get("source_states") or {}
+    live_states = getattr(контекст, "стан_джерел", {}) or {}
+    wrong_inputs = [
+        key for key, state in source_states.items()
+        if not state.get("sha256") or
+        (live_states.get(key) or {}).get("sha256") != state["sha256"]]
+    accepted_id = підсумок.get("data_snapshot_id")
+    method_sha = підсумок.get("git_sha")
+    decisions = підсумок.get("authority") or ()
+    decision = запис_приймання.get("accepted_decision")
+    date = запис_приймання.get("accepted_at")
+    farm_ok = bool(farm_id and запис_приймання.get("farm_id") == farm_id)
+    method_ok = bool(
+        method_sha and запис_приймання.get("accepted_method_git_sha")
+        == method_sha)
+    identity_ok = bool(
+        accepted_id and accepted_id == getattr(контекст, "знімок", None)
+        and запис_приймання.get("accepted_snapshot_id") == accepted_id)
+    decision_ok = bool(
+        isinstance(decision, str) and decision in decisions and
+        isinstance(date, str) and re.fullmatch(
+            r"\d{4}-\d{2}-\d{2}(?:T[0-9:.+Z-]+)?", date))
+    file_hashes_ok = bool(
+        digest_anchor_present and _sha256_байти_файлу(y4_file) == h1
+        and _sha256_байти_файлу(comparator_file) == h2
+        and запис_приймання.get("accepted_reference_artifact_sha256") == h1
+        and запис_приймання.get("accepted_comparator_profiles_sha256") == h2)
+    verified = bool(
+        digest_anchor_present and not wrong_inputs and farm_ok and
+        method_ok and identity_ok and decision_ok and file_hashes_ok)
+    return {
+        "original_y4_reference_verified": verified,
+        "approved_artifact_digests_present": bool(digest_anchor_present),
+        "farm_matches_acceptance": farm_ok,
+        "accepted_method_matches_summary": method_ok,
+        "accepted_snapshot_matches_source": identity_ok,
+        "owner_decision_and_date_recorded": decision_ok,
+        "source_state_sha256_mismatch_count": len(wrong_inputs),
+        "reference_and_comparator_bytes_match_approved_digests": file_hashes_ok,
+        "private_carrier_cannot_self_approve": True,
+        "canonical_money_stays_shut": not verified,
+        "why_not_verified": (None if verified else
+            "the original approved Y4 artifact and comparator digests, "
+            "farm, decision, accepted method SHA and original source hashes "
+            "are not jointly verified against the Owner-approved Y4 summary"),
+    }
+
+
 def сумісність_носія_еталона(артефакт, знімок, farm_id):
     """A reference file is NOT valid just because it exists at that path.
 
@@ -532,6 +627,19 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
                "the water comparator qualifies on no field: that is NOT "
                "evidence that water was fine, so the water metric is named "
                "NOT_ESTABLISHED instead of zero")
+
+    # A private acceptance carrier or a CLI argument naming the correct
+    # public snapshot ID CANNOT, by itself, approve a newly recomputed Y4
+    # after estimator/comparator code has changed. The original files'
+    # digests must first be approved independently in the versioned Y4
+    # summary, and the private carrier must match actual farm/source/method.
+    if прийнятий_знімок:
+        original_proof = перевірити_прийняті_оригінали(
+            корінь, farm_id, контекст, шлях, шлях_профілів)
+        носій_приймання = dict(
+            носій_приймання or {}, original_artifact_proof=original_proof)
+        if not original_proof["original_y4_reference_verified"]:
+            прийнятий_знімок = None
 
     когорта = ПВх.глибокий_профіль(контекст)
     глибокі = set(когорта["fields"])
