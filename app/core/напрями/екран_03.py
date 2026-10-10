@@ -564,6 +564,24 @@ def _ґрунтовий_контекст(ознаки, геометрія, зо�
     # верифіковане джерело. Поки значень немає, клас — `NOT_ESTABLISHED`,
     # а готовність опори живе окремим, чесно названим полем.
     метеоточка = bool((геометрія or {}).get("метеоточка_id"))
+    контур = НД.r_bool((геометрія or {}).get("має_контур"))
+    координати_джерело = str(
+        (геометрія or {}).get("джерело_координат") or "")
+    # A known mean of contoured fields in the village is a WEAK spatial
+    # proxy, never a measured individual field centre. Unlike a village
+    # centre, it lies within documented farmland and can be considered for
+    # provisional raster sampling if the coordinates are valid.
+    слабка_просторова_опора = (
+        координати_джерело
+        == "геокод масиву (середнє по полях села з контуром)")
+    широта = _число((геометрія or {}).get("центроїд_lat"))
+    довгота = _число((геометрія or {}).get("центроїд_lon"))
+    координати_коректні = (
+        широта is not None and довгота is not None
+        and широта == широта and довгота == довгота
+        and 40.0 <= широта <= 60.0 and 20.0 <= довгота <= 45.0)
+    поле_можна_просторово_привязати = (
+        контур or (слабка_просторова_опора and координати_коректні))
     # МОДЕЛЬОВАНИЙ КЛАС ДАЮТЬ ЛИШЕ ЗНАЧЕННЯ, А НЕ НАМІР.
     #
     # Приватний шар (`перевірки/ґрунт_модельований.py`) кладе числа,
@@ -592,7 +610,14 @@ def _ґрунтовий_контекст(ознаки, геометрія, зо�
         # точці. У 51 поля з геокодом «центр села» немає ні того, ні
         # того — і саме їх цей прапор більше не підписує готовими.
         "spatial_context_available_for_future_transfer": bool(
-            НД.r_bool((геометрія or {}).get("має_контур")) or значення),
+            поле_можна_просторово_привязати or значення),
+        "spatial_point_provenance_class": (
+            "MEASURED_FIELD_CONTOUR" if контур
+            else "VILLAGE_CONTOURED_FIELDS_MEAN_WEAK"
+            if слабка_просторова_опора and координати_коректні
+            else "VILLAGE_CENTRE_UNUSABLE"
+            if "центр села" in координати_джерело
+            else "UNVERIFIED_FIELD_POINT"),
         "weather_point_present": метеоточка,
         "weather_point_is_not_a_soil_sampling_point": True,
         "spatial_basis_is_not_a_modelled_soil_layer": True,
@@ -641,10 +666,18 @@ def _ґрунтовий_контекст(ознаки, геометрія, зо�
         # перенесений шар САМЕ Є. Твердження було просто неправдиве.
         "why_not_modelled_or_transferred": (
             None if виміряно or значення else
-            "this field has no usable field point for a transfer: its only "
-            "recorded coordinate is a village-centre geocode shared by "
-            "several fields, and a weather-station location is not a soil "
-            "sampling point"),
+            "a measured field contour provides a field sampling point, "
+            "but the private soil layer contains no validated numeric "
+            "prediction for this field" if контур else
+            "a weak farmland-position proxy is recorded, but no valid "
+            "modelled soil value is present for this field; a village "
+            "mean is not an individual measured centroid"
+            if слабка_просторова_опора and координати_коректні else
+            "the only location is a village-centre geocode, not an "
+            "individual field soil sampling point"
+            if "центр села" in координати_джерело else
+            "there is no verified field-level soil sampling position "
+            "and no valid modelled soil prediction for this field"),
         "modelled_values_are_presented_as_measured": False,
         "within_field_zones_invented": False,
         "field_contour_invented": False,
