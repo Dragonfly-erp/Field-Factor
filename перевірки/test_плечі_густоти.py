@@ -109,5 +109,70 @@ class ТаблицяПлечей(unittest.TestCase):
             "linear_scaling_to_an_arbitrary_density_change_permitted"))
 
 
+
+
+# ── КОНТЕКСТНИЙ ЗАПИС НЕ СТАЄ ВИКОНУВАНИМ ЧЕРЕЗ ЧОРНИЙ ХІД ─────────────
+#
+# Паннонський чорнозем 2024 несе внутрішній оптимум 65 000 і друкує
+# стандартну помилку 0,54 т/га. Спокуса тут очевидна: узяти цю помилку
+# за критичну різницю й зібрати «таблицю плечей». Помилка описує
+# середнє по 24 гібридах, двох майданчиках і двох роках, а не контраст
+# густот. До того ж джерело НЕ оголошує ні основи своїх чисел (посіяне
+# чи стояння), ні власного водного режиму. Кожна з трьох причин сама
+# по собі блокує виконуваність.
+ПАННОНІЯ = next(з for з in Н.реєстр()["records"]
+                if з["evidence_id"].endswith("pannonian_chernozem.2024"))
+
+
+class ПаннонськийКонтекстНеВиконуваний(unittest.TestCase):
+
+    def test_роль_контекстна_і_числа_відгуку_немає(self):
+        self.assertEqual(ПАННОНІЯ["role"], "CONTEXT_ONLY")
+        self.assertNotEqual(ПАННОНІЯ["effect"]["kind"], Н.ТАБЛИЦЯ_ПЛЕЧЕЙ)
+        for ключ in ("ratio_treatment_over_control", "percent",
+                     "arms", "arms_by_row_spacing_cm"):
+            self.assertIsNone(ПАННОНІЯ["effect"].get(ключ), ключ)
+
+    def test_основа_чисел_джерелом_НЕ_оголошена(self):
+        self.assertEqual(ПАННОНІЯ["mapping"]["source_population_unit"],
+                         "UNDECLARED_BY_THE_SOURCE")
+        self.assertFalse(
+            ПАННОНІЯ["mapping"]["sown_seeds_equal_established_stand"])
+
+    def test_стандартна_помилка_не_є_критичною_різницею(self):
+        ефект = ПАННОНІЯ["effect"]
+        self.assertEqual(ефект["printed_standard_error_t_ha"], 0.54)
+        опис = ефект["what_the_printed_standard_error_describes"]
+        self.assertIn("NOT the critical difference", опис)
+        # Розкид найкращого й найгіршого середнього МЕНШИЙ за цю помилку.
+        середні = [float(v) for v in
+                   ефект["mean_grain_yield_t_ha_by_level"].values()]
+        self.assertLess(max(середні) - min(середні),
+                        ефект["printed_standard_error_t_ha"])
+
+    def test_водний_режим_джерела_оголошений_невідомим(self):
+        конверт = ПАННОНІЯ["source_environment_envelope"]["water_regime"]
+        self.assertIn("source_does_not_state", конверт)
+        self.assertNotIn("one_of", конверт)
+        self.assertEqual(ПАННОНІЯ["source_environment"]["water_regime"],
+                         "SOURCE_DOES_NOT_STATE")
+        # Невідомий режим НЕ їде на поле, де полив записано.
+        self.assertIn("IRRIGATED", ПАННОНІЯ["gates"]["water_regime_excluded"])
+
+    def test_інтерполяція_й_масштабування_заборонені(self):
+        м = ПАННОНІЯ["mapping"]
+        self.assertFalse(м["interpolation_between_tested_steps_permitted"])
+        self.assertFalse(
+            м["linear_scaling_to_an_arbitrary_density_change_permitted"])
+
+    def test_внутрішній_оптимум_не_є_нормою_для_цього_господарства(self):
+        ефект = ПАННОНІЯ["effect"]
+        self.assertEqual(ефект["interior_optimum_plants_per_ha"], 65000)
+        чому = ефект["why_this_record_matters_here"]
+        self.assertIn("not a response model", чому)
+        self.assertIn("no UAH", чому)
+        self.assertEqual(ПАННОНІЯ["transfer"]["state"], "NO_FIELD_TRANSFER")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
