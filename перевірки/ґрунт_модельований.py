@@ -313,6 +313,10 @@ def побудувати(корінь, farm_id, тека_плиток=None, ви
         "sampling_happened_locally_in_the_private_root": True,
         "spatial_resolution_m": РОЗДІЛЬНІСТЬ_М,
         "depth_interval": "0-5cm",
+        "spatial_support": "ONE_RASTER_CELL_AT_FIELD_CENTROID",
+        "not_a_field_area_mean": True,
+        "soil_lab_sampling_depth_in_normalized_source": "NOT_RECORDED",
+        "soil_lab_comparison_is_not_an_equal_depth_validation": True,
         "properties": sorted(ВЛАСТИВОСТІ),
         "runtime_network_fetch": False,
         "fields_sampled": len(точки),
@@ -358,12 +362,14 @@ def побудувати(корінь, farm_id, тека_плиток=None, ви
 
 
 def звірити_з_лабораторією(корінь, шар):
-    """Модельоване проти ВЛАСНОЇ лабораторії господарства.
+    """Centroid 0–5cm pixel versus LAB field/zone aggregation.
 
-    Це і є перевірка правдоподібності шару: там, де в господарства є
-    вимір, модельоване число мусить лежати поруч. Згода не робить
-    модельоване виміряним — вона лише каже, чи варто його показувати як
-    контекст низької впевненості.
+    The normalized laboratory source does NOT declare its sampling DEPTH.
+    Its observation may be a field-weighted mean across separate zones;
+    SoilGrids is ONE 250m centroid pixel from 0–5cm. The signed numerical
+    difference can be reported, but is NOT an identified model bias,
+    calibration correction, equivalent-depth RMSE, or causal soil error.
+    It MUST NOT become a fit-for-decision green signal.
     """
     from app.core.напрями import дані as НД
 
@@ -379,9 +385,18 @@ def звірити_з_лабораторією(корінь, шар):
         except (TypeError, ValueError):
             continue
         пари.append((ід, модель, лаб))
+    межі_порівняння = {
+        "soilgrids_depth": "0-5cm",
+        "laboratory_depth": "UNKNOWN_IN_NORMALIZED_INPUT",
+        "soilgrids_spatial_support": "CENTROID_250M_PIXEL",
+        "laboratory_spatial_support": "FIELD_OR_ZONAL_AGGREGATE",
+        "depth_and_spatial_support_are_not_equivalent": True,
+        "is_an_unbiased_estimate_of_source_model_error": False,
+        "must_not_calibrate_field_soil_from_this_difference": True,
+    }
     if not пари:
-        return {"state": "NOT_RUN",
-                "why": "немає поля, де є і модельоване, і лабораторне pH"}
+        return dict(межі_порівняння, state="NOT_RUN",
+                    why="немає поля, де є і модельоване, і лабораторне pH")
     різниці = [м - л for _, м, л in пари]
     n = len(різниці)
     середнє = sum(різниці) / n
@@ -396,7 +411,8 @@ def звірити_з_лабораторією(корінь, шар):
         "rmse_ph": round(сер_кв, 3),
         "max_absolute_difference_ph": round(абс[-1], 3),
         "agreement_does_not_make_it_measured": True,
-        "comparison_is_the_only_credibility_evidence_here": True,
+        "comparison_is_the_only_credibility_evidence_here": False,
+        **межі_порівняння,
     }
 
 
