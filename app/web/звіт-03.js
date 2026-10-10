@@ -1120,7 +1120,7 @@ window.Фактор03 = (() => {
     const histTonnes=d1Tonnes(effect?.diagnostic_contribution_to_yield_gap_t_ha);
     const histReason=d1Reason(effect?.why_not)||d1Reason(effect?.valuation_state)||d1Reason(effect?.status)||'';
     const share=isApiNumber(effect?.percent_of_the_y4_shortfall_explained)
-      ? `Це ${Math.round(Number(effect.percent_of_the_y4_shortfall_explained)*100)}% недобору цього сезону.`:'';
+      ? `Орієнтовна різниця становить ${Math.round(Number(effect.percent_of_the_y4_shortfall_explained)*100)}% від показаного недобору. Це не доведена частка втрати від сорту чи норми висіву.`:'';
     const gainMoney=d1Money(scenario?.preplanning_gross_uah_per_ha);
     const gainTonnes=d1Tonnes(scenario?.conditional_delta_y);
     const gainReason=d1Reason(scenario?.preplanning_state)||d1Reason(scenario?.blocked_reason)||'';
