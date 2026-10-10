@@ -798,6 +798,8 @@ def історичний(вибір, знак):
         "y4_shortfall_t_ha": недобір,
         "y4_actual_t_ha": факт,
         "y4_reference_t_ha": знак.get("reference_t_ha"),
+        "y4_reference_money_eligible": знак.get("reference_money_eligible"),
+        "y4_shortfall_money_ready": знак.get("shortfall_money_ready"),
         "y4_outperformance_t_ha": знак.get("outperformance_t_ha"),
         "reference_method_version": знак.get("reference_method_version"),
         "reference_profile_id": знак.get("reference_profile_id"),
