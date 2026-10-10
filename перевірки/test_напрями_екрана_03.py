@@ -1637,13 +1637,100 @@ class ПрогінБезТихогоЗниження(unittest.TestCase):
         self.assertIn("screen_03_merged_reference_artifact", джерело)
         self.assertIn("REFERENCE_NOT_ESTABLISHED", джерело)
 
+    ШАР = {"phh2o": {"value": 6.4, "unit": "pH (H2O)"},
+           "_provenance": {"source_product": "SoilGrids250m v2.0 (ISRIC)",
+                           "lab_comparison": {"state": "COMPARED"}}}
+
+    def test_причина_відсутності_не_стоїть_при_наявних_значеннях(self):
+        """Твердження «перенесеного шару НЕМА» було неправдиве на 59 полях.
+
+        Рядок стверджував відсутність щоразу, коли поле не має
+        лабораторії — отже й там, де перенесений шар САМЕ є.
+        """
+        к = Е3._ґрунтовий_контекст(
+            {"soil_source": None}, {"метеоточка_id": "WX-1",
+                                    "має_контур": "так"}, [], self.ШАР)
+        self.assertEqual(к["soil_context_class"], "MODELLED_OR_TRANSFERRED")
+        self.assertIsNotNone(к["modelled_soil_values"])
+        self.assertIsNone(к["why_not_modelled_or_transferred"])
+        self.assertIsNone(к["modelled_soil_why_absent"])
+
+    def test_причина_відсутності_стоїть_там_де_значень_немає(self):
+        к = Е3._ґрунтовий_контекст(
+            {"soil_source": None}, {"метеоточка_id": "WX-1",
+                                    "має_контур": "ні"}, [], None)
+        self.assertEqual(к["soil_context_class"], "NOT_ESTABLISHED")
+        self.assertIsNotNone(к["why_not_modelled_or_transferred"])
+
+    def test_метеоточка_не_є_готовністю_до_переносу(self):
+        """Метеоточка є у всіх 133 полів — вона не точка відбору ґрунту.
+
+        Прапор готовності стояв на `bool(метеоточка_id)`, тому поле з
+        лише сільським геокодом звітувало готовність, якої немає.
+        """
+        лише_метео = Е3._ґрунтовий_контекст(
+            {}, {"метеоточка_id": "WX-1", "має_контур": "ні"}, [], None)
+        self.assertTrue(лише_метео["weather_point_present"])
+        self.assertFalse(
+            лише_метео["spatial_context_available_for_future_transfer"])
+        self.assertTrue(лише_метео["weather_point_is_not_a_soil_sampling_point"])
+        self.assertFalse(
+            лише_метео["weather_point_presence_was_read_as_transfer_readiness"])
+
+    def test_контур_або_наявні_значення_дають_готовність(self):
+        з_контуром = Е3._ґрунтовий_контекст(
+            {}, {"метеоточка_id": "WX-1", "має_контур": "так"}, [], None)
+        self.assertTrue(
+            з_контуром["spatial_context_available_for_future_transfer"])
+        зі_значеннями = Е3._ґрунтовий_контекст(
+            {}, {"метеоточка_id": "WX-1", "має_контур": "ні"}, [], self.ШАР)
+        self.assertTrue(
+            зі_значеннями["spatial_context_available_for_future_transfer"])
+
+    def test_звірка_з_лабораторією_не_зветься_зсувом_моделі(self):
+        """Різниця точкового растра й лабораторії — не зсув моделі.
+
+        Я назвав цю різницю систематичним зсувом. Порівнюються НЕрівні
+        опори: одна комірка 0–5 см у точці проти лабораторного агрегату
+        поля невідомої глибини. Запис звірки мусить сам нести цю
+        нерівність — і в стані `COMPARED`, і в `NOT_RUN`.
+        """
+        import importlib.util
+        import tempfile
+
+        шлях = КОРІНЬ / "перевірки" / "ґрунт_модельований.py"
+        spec = importlib.util.spec_from_file_location("ff_s03_soil", шлях)
+        ҒМ = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ҒМ)
+        with tempfile.TemporaryDirectory() as тека:
+            порожня = ҒМ.звірити_з_лабораторією(тека, {})
+        self.assertEqual(порожня["state"], "NOT_RUN")
+        self.assertTrue(порожня["depth_and_spatial_support_are_not_equivalent"])
+        self.assertFalse(
+            порожня["is_an_unbiased_estimate_of_source_model_error"])
+        self.assertTrue(
+            порожня["must_not_calibrate_field_soil_from_this_difference"])
+        self.assertEqual(порожня["laboratory_depth"],
+                         "UNKNOWN_IN_NORMALIZED_INPUT")
+        к = Е3._ґрунтовий_контекст(
+            {}, {"має_контур": "так"}, [], self.ШАР)
+        self.assertEqual(к["modelled_soil_validation"]["state"], "COMPARED")
+        self.assertFalse(к["modelled_soil_is_fit_for_agronomic_decisions"])
+        без_шару = Е3._ґрунтовий_контекст({}, {"має_контур": "так"}, [], None)
+        self.assertIsNone(без_шару["modelled_soil_validation"])
+
     def test_метеоточка_не_оголошує_перенесеного_ґрунту(self):
-        """Просторова опора — передумова переносу, а не сам перенос."""
+        """Просторова опора — передумова переносу, а не сам перенос.
+
+        Цей тест раніше стверджував готовність до переносу на полі, яке
+        має лише метеоточку. Це була та сама неправда, що й у продукті:
+        розташування метеостанції не є точкою відбору ґрунту.
+        """
         к = Е3._ґрунтовий_контекст(
             {"soil_source": None}, {"метеоточка_id": "WX-1",
                                     "має_контур": "ні"}, [])
         self.assertEqual(к["soil_context_class"], "NOT_ESTABLISHED")
-        self.assertTrue(к["spatial_context_available_for_future_transfer"])
+        self.assertFalse(к["spatial_context_available_for_future_transfer"])
         self.assertTrue(к["spatial_basis_is_not_a_modelled_soil_layer"])
         self.assertFalse(к["weather_point_presence_was_read_as_modelled_soil"])
         self.assertIsNone(к["modelled_soil_values"])
