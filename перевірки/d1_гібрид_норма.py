@@ -293,10 +293,12 @@ class РеєстрДоказів(unittest.TestCase):
     def test_запис_без_знаменника_реєстр_відхиляє(self):
         """ЧЕРВОНИЙ. Сторожа, яка не валить битий запис, — це напис."""
         битий = json.loads(json.dumps(Н.реєстр()))
-        for з in битий["records"]:
-            if з["role"] == Н.ВИКОНУВАНИЙ:
-                з["effect"]["percent_of"] = None
-                break
+        запис = next(з for з in битий["records"]
+                     if з["evidence_id"].endswith("global_meta.2024"))
+        запис["role"] = Н.ВИКОНУВАНИЙ
+        запис["effect"]["kind"] = Н.ВІДНОШЕННЯ
+        запис["effect"]["ratio_treatment_over_control"] = 1.03
+        запис["effect"]["percent_of"] = None
         проблеми = [п["problem"] for п in Н.перевірити(битий)]
         self.assertIn("PERCENT_DENOMINATOR_MISSING", проблеми)
 
@@ -322,28 +324,37 @@ class РеєстрДоказів(unittest.TestCase):
         self.assertIn("A_PER_YEAR_BREEDING_TREND_IS_NOT_AN_EXECUTABLE_"
                       "SUBSTITUTION_CONTRAST", проблеми)
 
-    def test_незафіксована_величина_густоти_не_стала_знаменником(self):
-        """Те, що не підтвердилось у джерелі, НЕ стає робочим числом.
-
-        Величина кроку густоти «57,8 %», приписана цьому джерелу в
-        handoff-документі D1, у повному тексті статті не знайдена. Тому
-        вона не має права стояти ні в ефекті, ні в воротах, ні в правилі
-        мапінгу — і мусить бути названа у блоці верифікації як те, що
-        підтвердити не вдалося.
+    def test_глобальний_пул_не_стає_польовою_гривнею(self):
+        """Publisher confirms +57.8% density step, +11.2% yield.
+        Without the SAME treatment magnitude and site context the study
+        is CONTEXT ONLY. No mean meta-effect is executable for this farm.
         """
         запис = next(з for з in Н.реєстр()["records"]
                      if з["evidence_id"].endswith("global_meta.2024"))
-        for блок in ("effect", "gates", "mapping", "uncertainty"):
-            self.assertNotIn("57.8", json.dumps(запис[блок],
-                                                ensure_ascii=False),
-                             "непідтверджена величина кроку густоти "
-                             "опинилась у робочому блоці %s" % блок)
-        self.assertFalse(запис["mapping"][
-            "density_step_magnitude_published_in_text"])
-        не_вийшло = " ".join(запис["verified"]["could_not_be_confirmed"])
-        self.assertIn("57.8", не_вийшло,
-                      "розбіжність із handoff-документом мусить бути "
-                      "названа, а не змовчана")
+        self.assertEqual(запис["role"], Н.ЛИШЕ_КОНТЕКСТ)
+        self.assertIsNone(запис["effect"]["ratio_treatment_over_control"])
+        self.assertEqual(запис["effect"][
+            "source_reported_density_increase_percent"], 57.8)
+        self.assertEqual(запис["effect"]["percent"], 11.2)
+        for поле in ПОЛІССЯ["fields"]:
+            r = d1(ПОЛІССЯ, поле)
+            світове = r["components"]["rate"]["transfer_match"]
+            self.assertEqual(світове["status"], D1.НЕ_ОЦІНЕНО_СКЛАДОВА)
+            обране = r["direction_level_selection"].get("selected")
+            self.assertNotEqual((обране or {}).get("evidence_class"),
+                                D1.СВІТОВИЙ_ПЕРЕНОС)
+
+    def test_випадковий_пул_не_можна_активувати_без_контрасту_й_клімату(self):
+        битий = json.loads(json.dumps(Н.реєстр()))
+        запис = next(з for з in битий["records"]
+                     if з["evidence_id"].endswith("global_meta.2024"))
+        запис["role"] = Н.ВИКОНУВАНИЙ
+        запис["effect"]["kind"] = Н.ВІДНОШЕННЯ
+        запис["effect"]["ratio_treatment_over_control"] = 1.112
+        проблеми = [x["problem"] for x in Н.перевірити(битий)]
+        self.assertIn("DENSITY_SOURCE_TREATMENT_MAGNITUDE_UNKNOWN",
+                      проблеми)
+        self.assertIn("DENSITY_SOURCE_ENVIRONMENT_NOT_MATCHED", проблеми)
 
 
 # ── 05 · ОРІЄНТАЦІЯ ВІДСОТКА Й ЗНАМЕННИК ──────────────────────────────
@@ -351,12 +362,16 @@ class РеєстрДоказів(unittest.TestCase):
 class ОрієнтаціяВідсотка(unittest.TestCase):
 
     def запис(self):
-        return next(з for з in Н.реєстр()["records"]
-                    if з["role"] == Н.ВИКОНУВАНИЙ)
+        # Pure denominator/orientation test fixture. The real pooled 11.2%
+        # record is CONTEXT_ONLY and MUST NOT be made executable to test math.
+        з = json.loads(json.dumps(Н.реєстр()["records"][0]))
+        з["effect"]["kind"] = Н.ВІДНОШЕННЯ
+        з["effect"]["ratio_treatment_over_control"] = 1.03
+        return з
 
     def test_записане_на_контролі_дає_опубліковане_відношення(self):
         п = Н.відношення(self.запис(), "CONTROL")
-        self.assertAlmostEqual(п["ratio_alternative_over_recorded"], 1.112, 6)
+        self.assertAlmostEqual(п["ratio_alternative_over_recorded"], 1.03, 6)
         self.assertFalse(п["inverted"])
         self.assertEqual(п["percent_of"], "CONTROL_POPULATION_GRAIN_YIELD")
         self.assertFalse(п["percent_of_a_yield_gap"])
@@ -365,7 +380,7 @@ class ОрієнтаціяВідсотка(unittest.TestCase):
         """+3 % у бік обробки — це НЕ +3 % у бік контролю."""
         п = Н.відношення(self.запис(), "TREATMENT")
         self.assertAlmostEqual(п["ratio_alternative_over_recorded"],
-                               1.0 / 1.112, 6)
+                               1.0 / 1.03, 6)
         self.assertTrue(п["inverted"])
         self.assertLess(п["ratio_alternative_over_recorded"], 1.0)
 
@@ -387,6 +402,30 @@ class ОрієнтаціяВідсотка(unittest.TestCase):
 # ── 06 · ПУЛ 11,2 % НЕ ЙДЕ НА ДОВІЛЬНУ ЗМІНУ ГУСТОТИ ──────────────────
 
 class ПулНеЙдеНаДовільнуЗміну(unittest.TestCase):
+
+
+    def test_реальні_колонки_норми_мають_правильну_одиницю(self):
+        """Actual source: numeric rate + Boolean textual flag + unit column."""
+        сире = D1.сирий_запис_норми({
+            "норма_висіву": 75,
+            "норма_висіву_текстом": False,
+            "одиниця": "тис. шт/га"})
+        self.assertEqual(сире, "75 тис. шт/га")
+        parsed = Н.одиниця_норми(сире)
+        self.assertEqual(parsed["unit_class"], Н.ТИС_НАСІНИН_ГА)
+        self.assertEqual(parsed["value"], 75.0)
+        self.assertEqual(parsed["value"] * parsed["seeds_per_ha_scale"], 75000)
+        bad = D1.сирий_запис_норми({
+            "норма_висіву": "47,8мішк",
+            "норма_висіву_текстом": True,
+            "одиниця": None})
+        self.assertEqual(Н.одиниця_норми(bad)["unit_class"], Н.НЕ_РОЗІБРАНО)
+
+    def test_немає_запису_про_полив_не_значить_богар(self):
+        self.assertEqual(D1.водний_режим({}, {}), Н.РЕЖИМ_НЕ_ЗАПИСАНИЙ)
+        self.assertEqual(D1.водний_режим({"полив": "ні"}, {}), Н.БЕЗ_ПОЛИВУ)
+        self.assertEqual(D1.водний_режим({"полив": "фертигація"}, {}),
+                         Н.ФЕРТИГАЦІЯ)
 
     def test_норма_вище_власної_практики_світовий_запис_відпадає(self):
         """Джерело виключило густоти НИЖЧІ за контроль: воно нічого не
@@ -418,8 +457,9 @@ class ПулНеЙдеНаДовільнуЗміну(unittest.TestCase):
         іст = r["historical_diagnostic"]
         факт, недобір = іст["y4_actual_t_ha"], іст["y4_shortfall_t_ha"]
         сирий = іст["unbounded_effect_t_ha"]
-        self.assertAlmostEqual(сирий, факт * 0.112, 4)
-        self.assertNotAlmostEqual(сирий, недобір * 0.112, 4)
+        r_selected = іст["ratio_alternative_over_recorded"]
+        self.assertAlmostEqual(сирий, факт * (r_selected - 1.0), 4)
+        self.assertNotAlmostEqual(сирий, недобір * (r_selected - 1.0), 4)
         self.assertTrue(іст["percent_is_of_yield_not_of_the_gap"])
 
 
@@ -794,12 +834,12 @@ class БезПодвійногоРахунку(unittest.TestCase):
         self.assertTrue(вибір["selection_is_not_the_largest_number"])
         обраний = вибір["selected"]
         не_ведуть = вибір["not_leading"]
-        # У цьому кейсі більше число має НЕ обрана складова — і саме так
-        # і має бути: клас доказу важить більше за розмір ефекту.
-        self.assertGreater(
-            не_ведуть[0]["ratio_alternative_over_recorded"],
-            обраний["ratio_alternative_over_recorded"])
-        self.assertEqual(обраний["evidence_class"], D1.СВІТОВИЙ_ПЕРЕНОС)
+        # With the invalid global pool disabled, compare two local
+        # observational candidate components. Preserve both, select by
+        # predeclared evidence/support rule, never sum their effects.
+        self.assertNotEqual(обраний["evidence_class"], D1.СВІТОВИЙ_ПЕРЕНОС)
+        self.assertEqual(len(не_ведуть), 1)
+        self.assertEqual(обраний["subtype"], Н.ГЕНОТИП)
 
     def test_11_перетини_названі_й_вода_має_одного_власника(self):
         r = d1(ПОЛІССЯ, "PL-01")
@@ -902,6 +942,7 @@ class РештаНапрямівНеЗмінилась(unittest.TestCase):
         гібрид = наш_напрям(сезон, "hybrid")
         ід = {д_["action_id"] for д_ in гібрид["possible_actions"]}
         self.assertIn("action.select_hybrid", ід)
+        self.assertIn("action.adjust_seeding_rate", ід)
         self.assertIn("action.place_crop", ід)
 
 
