@@ -336,6 +336,35 @@ def прийнятий_знімок_із_картотеки(корінь):
         "canonical_money_stays_shut": not підтверджено}
 
 
+def сумісність_носія_еталона(артефакт, знімок, farm_id):
+    """A reference file is NOT valid just because it exists at that path.
+
+    Y4 publishes its own data_snapshot_id and farm_id. An artifact
+    generated for another source/farm cannot replace this run's Y4.
+    This is separate from accepted-authority gate: even PROVISIONAL
+    diagnostic numbers require a source-compatible artifact.
+    """
+    джерело = артефакт if isinstance(артефакт, dict) else {}
+    версія = джерело.get("data_snapshot_id")
+    господарство = джерело.get("farm_id")
+    збіг_знімка = bool(версія is not None and знімок is not None
+                      and str(версія) == str(знімок))
+    збіг_господарства = bool(
+        господарство is not None and farm_id is not None
+        and str(господарство) == str(farm_id))
+    return {
+        "compatible": збіг_знімка and збіг_господарства,
+        "state": ("REFERENCE_ARTIFACT_SOURCE_VERIFIED"
+                  if збіг_знімка and збіг_господарства
+                  else "REFERENCE_ARTIFACT_INCOMPATIBLE_WITH_RUN"),
+        "snapshot_matches": збіг_знімка,
+        "farm_matches": збіг_господарства,
+        "artifact_declares_snapshot": версія is not None,
+        "artifact_declares_farm": господарство is not None,
+        "absence_is_not_zero_yield_or_gap": True,
+    }
+
+
 def зібрати(корінь, farm_id, terrain=None, артефакт_шлях=None,
             профілі_шлях=None, добові_шлях=None, прийнятий_знімок=None):
     """Повний згорток фактів для девʼяти напрямів. Нічого не рахує наново."""
@@ -393,6 +422,7 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
     # `NOT_ESTABLISHED`, який їде у зведення й у приймання. Залежне число
     # зникає разом із носієм; факт Y0, геометрія, погода й реєстр — ні.
     деградація = {"degraded": False, "absent_carriers": [],
+                  "incompatible_carriers": [],
                   "metrics_not_established": [],
                   "absence_is_not_a_negative_proof": True}
 
@@ -407,8 +437,31 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
         корінь / "_АІК_звіт" / "pipeline" / "out" / АРТЕФАКТ_ЕТАЛОНА))
     if шлях.exists():
         артефакт = json.loads(шлях.read_text(encoding="utf-8"))
-        еталон_рядки = НД.рядки_еталона(артефакт)
-        конверти = ПВх.конверт_з_артефакту(артефакт)
+        перевірка_носія = сумісність_носія_еталона(
+            артефакт, контекст.знімок, farm_id)
+        if перевірка_носія["compatible"]:
+            еталон_рядки = НД.рядки_еталона(артефакт)
+            конверти = ПВх.конверт_з_артефакту(артефакт)
+        else:
+            # Wrong farm/source Y4 is not an "absent carrier": it is
+            # a present but INCOMPATIBLE artifact. Do not use ANY of its
+            # field-crop-season numbers, P1/P2 envelopes or money flags.
+            # The 133 field identities and observed Y0 yields survive.
+            деградація["degraded"] = True
+            деградація["incompatible_carriers"].append({
+                "carrier": "screen_03_merged_reference_artifact",
+                "path_tail": шлях.name,
+                "source_compatibility": перевірка_носія,
+                "why_it_matters": (
+                    "the Y4 artifact declares a different farm or data "
+                    "snapshot, or declares neither; it cannot supply "
+                    "field reference, P1/P2 or canonical money for this run"),
+            })
+            деградація["metrics_not_established"].extend(
+                ["signed_deviation_t_ha", "shortfall_t_ha",
+                 "canonical_historical_shortfall", "P1_cause_assessment",
+                 "P2_strict_attribution"])
+            артефакт, еталон_рядки, конверти = None, {}, {}
     else:
         артефакт, еталон_рядки, конверти = None, {}, {}
         _немає("screen_03_merged_reference_artifact", шлях,
