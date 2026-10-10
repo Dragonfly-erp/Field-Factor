@@ -11,6 +11,7 @@ on:
       - "перевірки/test_p2_screen03_acceptance.py"
       - "перевірки/test_округлення_грошей_d1.py"
       - "перевірки/test_господарства_й_кеш.py"
+      - "перевірки/test_d1_ринкові_котирування.py"
       - "tests/check_screen03_p2_authority.js"
       - "tests/check_screen03_d1_two_numbers.js"
       - ".github/workflows/fieldfactor-d1-check.yml"
@@ -51,6 +52,10 @@ jobs:
         run: python -X utf8 "перевірки/d1_гібрид_норма.py"
       - name: Farm-scoped API cache and price correctness on Windows and POSIX
         run: python -X utf8 "перевірки/test_господарства_й_кеш.py"
+      - name: One-time sourced market quote import · no duplicate farm prices
+        run: |
+          python -m py_compile "перевірки/d1_ринкові_котирування.py" "перевірки/test_d1_ринкові_котирування.py"
+          python -X utf8 "перевірки/test_d1_ринкові_котирування.py"
       - name: Check declared money rounding on half-cent ties (all streams and P2 identity)
         run: python -X utf8 "перевірки/test_округлення_грошей_d1.py"
       - name: Assert unaccepted Y4 cannot leak strict P2 physical booking to solver or UI
