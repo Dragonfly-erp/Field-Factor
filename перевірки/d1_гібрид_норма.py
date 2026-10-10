@@ -497,7 +497,8 @@ class СкладоваГенотипу(unittest.TestCase):
         ген = r["components"]["gene"]
         локальне = ген["local_match"]
         self.assertEqual(локальне["evidence_class"], D1.ЛОКАЛЬНИЙ_ПАРНИЙ)
-        self.assertTrue(локальне["season_is_shared_so_weather_is_controlled"])
+        self.assertFalse(локальне["season_is_shared_so_weather_is_controlled"])
+        self.assertTrue(локальне["weather_point_match_is_not_a_full_phase_weather_control"])
         self.assertTrue(локальне["leave_target_field_out"])
         self.assertTrue(локальне["alternative_arm_is_pooled_not_cherry_"
                                  "picked"])
@@ -608,7 +609,10 @@ class ОдиниціНорми(unittest.TestCase):
         # припущення про одиницю оголошене вголос.
         self.assertTrue(r["agronomic_context"]["local_practice"][
             "unqualified_unit_assumption"])
-        self.assertTrue(норма["local_match"].get("unit_is_unqualified"))
+        self.assertEqual(норма["local_match"].get("normalized_rate_unit"),
+                         "UNQUALIFIED_RATE_UNIT")
+        self.assertEqual(норма["local_match"]["recorded_rate"]["unit_class"],
+                         Н.БЕЗ_ОДИНИЦІ)
 
     def test_різні_одиниці_в_одну_медіану_не_зводяться(self):
         за_класом = Н.порівнянні_норми([
@@ -724,7 +728,9 @@ class МежіЕталона(unittest.TestCase):
         self.assertIsNone(іст["orientative_diagnostic_uah_per_ha"])
         self.assertTrue(іст["unknown_was_not_replaced_by_zero"])
         # Фізичний контраст при цьому НЕ зникає.
-        self.assertIsNotNone(r["components"]["rate"][
+        self.assertIsNotNone(r["components"]["gene"][
+            "ratio_alternative_over_recorded"])
+        self.assertIsNone(r["components"]["rate"][
             "ratio_alternative_over_recorded"])
 
     def test_09_перевищення_не_стає_відʼємними_грошима(self):
