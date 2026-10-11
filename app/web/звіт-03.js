@@ -1227,11 +1227,13 @@ window.Фактор03 = (() => {
     const практика=isApiNumber(свій.signed_t_ha)
       ? `<p class="е03-rate-practice">Внесок записаної норми проти названої альтернативи: <strong>${esc(d1SignedTonnes(свій.signed_t_ha))}</strong>${свій.signed_uah_per_ha?` · <b>${esc(d1SignedMoney(свій.signed_uah_per_ha))}</b>`:''}. Плюс означає, що записана норма виявилась КРАЩОЮ за альтернативу.</p>`
       : `<p class="е03-rate-practice">Внесок записаної норми не встановлено: ${esc(d1CellReason(свій.why_absent)||'причина не названа')}.</p>`;
-    /* ЧУЖЕ ЧИСЛО ПОКАЗУЄТЬСЯ ЛИШЕ ЯК ЧУЖЕ. Контраст напряму стоїть на
-       складовій, яка веде напрям — на справжніх даних це генотип, — тому
-       тут він підписаний саме так і НЕ є відповіддю про норму. */
+    /* ЧУЖЕ ЧИСЛО НЕ ПОКАЗУЄТЬСЯ ЗОВСІМ — НАВІТЬ ПІДПИСАНИМ ЧУЖИМ.
+       Раніше тут стояв сам контраст напряму з числом і підписом «це не
+       норма». Підпис не рятує: у вужчому поданні власника читач однаково
+       бачить ЧИСЛО поруч із заголовком «Норма висіву» й забирає його з
+       собою. Тому тут лишаються лише СЛОВА: де це число живе. */
     const чуже=isApiNumber(напряму.signed_t_ha)
-      ? `<p class="е03-rate-foreign">Окремо: контраст напряму <strong>${esc(d1SignedTonnes(напряму.signed_t_ha))}</strong> стоїть на складовій «${esc(d1Component(напряму.rests_on_component)||'не названій')}» і <b>не є</b> результатом норми висіву.</p>`:'';
+      ? `<p class="е03-rate-foreign">Складова «${esc(d1Component(напряму.rests_on_component)||'інша')}» оцінюється у своїй дитині рішення. Її число тут не наводиться: воно не є результатом норми висіву.</p>`:'';
     /* КОНТЕКСТ ЗАПИСАНОЇ НОРМИ ПОВЕРТАЄТЬСЯ В ЦЮ ДИТИНУ. Він жив лише
        в `d1Markup`, а той під цією дитиною пригнічений — тобто агроном
        бачив чотири чесні відсутності й ВТРАЧАВ записану норму, її
@@ -1297,6 +1299,36 @@ window.Фактор03 = (() => {
       response_applicability:звужено?null:direction?.response_applicability,
       production_risk:звужено?null:direction?.production_risk,
       d1_components_moved_to_their_own_child:[...чуже]});
+  }
+  /* ── СВІДЧЕННЯ БЕЗ ДОВЕДЕНОГО ВЛАСНИКА НЕ Є СВІДЧЕННЯМ НОРМИ ──────
+     Загальні секції свідчень малюються на ВСЬОМУ напрямі. Запис, який
+     прямо оголошує свою складову, можна віддати її дитині; запис без
+     оголошеного власника віддавати НЕ можна — він може належати
+     генотипу, і тоді в поданні норми читався б як нормовий присуд.
+     Правило — заборона за замовчуванням, як і в інших воротах. */
+  function d1RateOwnedEvidence(values) {
+    const список=Array.isArray(values)?values:[];
+    const свої=[],чужі=[],безвласні=[];
+    for(const item of список) {
+      const власник=String(item?.component||'').trim();
+      if(item?.is_shared_context===true||власник===D1_НОРМА)свої.push(item);
+      else if(власник)чужі.push(item);
+      else безвласні.push(item);
+    }
+    return {свої,чужі,безвласні};
+  }
+  function d1RateEvidenceNote(direction) {
+    let чужих=0,безвласних=0;
+    for(const ключ of ['positive_evidence','negative_evidence',
+                       'neutral_evidence','unknown_evidence']) {
+      const {чужі,безвласні}=d1RateOwnedEvidence(direction?.[ключ]);
+      чужих+=чужі.length;безвласних+=безвласні.length;
+    }
+    if(!чужих&&!безвласних)return '';
+    const частини=[];
+    if(чужих)частини.push(`${чужих} — інших складових`);
+    if(безвласних)частини.push(`${безвласних} — рівня напряму, без оголошеного власника`);
+    return `<p class="е03-rate-scope е03-rate-evidence-scope">Свідчень, які тут не показані: ${esc(частини.join('; '))}. Вони читаються у своїй дитині рішення або в поданні напряму: приписати їх нормі висіву немає підстав.</p>`;
   }
   function d1MovedOutNote(view) {
     const чуже=view?.d1_components_moved_to_their_own_child||[];
@@ -1431,7 +1463,16 @@ window.Фактор03 = (() => {
     const clientRisk=ukrainianApiText(вид.production_risk);
     const missing=blocked.map(item=>apiText(item)).filter(Boolean);
     const provenance=[apiText(direction.evidence_strength),apiText(direction.transferability),apiText(direction.temporal_validity)].filter(Boolean).join(' · ');
-    return `<div class="е03-direction-detail"><div class="е03-detail-head"><div><h3>${esc(direction.direction_label||apiLabel(direction.direction_key))}</h3><p>Оцінка: <b>${esc(apiText(direction.assessment_direction)||'не встановлено')}</b> · ${esc(apiText(direction.assessment_scope)||'обсяг оцінки не вказано')}</p></div><span class="е03-status ${String(direction.assessment_direction||'').toLowerCase()}">${esc(apiText(direction.evaluation_state)||'стан не вказано')}</span></div>${d1RateChildMarkup(direction)}${d1MovedOutNote(вид)}${rateChild?'':d1Markup(direction)}${observationFactsMarkup(direction)}${quantitiesMarkup(вид)}${scopeNoticeMarkup(direction)}${evidenceMarkup('Сприятливі свідчення',direction.positive_evidence,'positive')}${evidenceMarkup('Обмежувальні свідчення',direction.negative_evidence,'negative')}${evidenceMarkup('Нейтральні / діагностичні свідчення',direction.neutral_evidence,'neutral')}${evidenceMarkup('Що не встановлено',direction.unknown_evidence,'unknown')}${effectMarkup(вид)}${scenarioMarkup(вид)}${actionMarkup(direction)}<section class="е03-opportunity"><h4>Майбутнє поліпшення й економіка</h4><p>${esc(hasScenarios?'Див. умовні сценарії вище: вони відокремлені від історичної атрибуції та не сумуються.':apiText(response)||'Не розраховано — відсутня підтримана модель відгуку дії, ціна або застосовність.')}</p>${clientApplicability||clientRisk?`<small>${esc([clientApplicability,clientRisk].filter(Boolean).join(' '))}</small>`:''}</section>${missing.length?`<details class="е03-missing"><summary>Чому частина оцінки не встановлена</summary><ul>${missing.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></details>`:''}<details class="е03-provenance"><summary>Джерело та часові межі</summary><p>${esc(provenance||'Джерело й часові межі не деталізовано у клієнтській формі.')}</p></details></div>`;
+    /* ПРИСУД РІВНЯ НАПРЯМУ — НЕ ПРИСУД НОРМИ. `assessment_direction`,
+       `assessment_scope` і `evaluation_state` рахуються по всьому
+       напрямі, тобто на справжніх даних їх веде генотип. У дитині норми
+       вони замінюються областю видимості, а не підставляються. */
+    const голова=rateChild
+      ? `<div><h3>${esc(direction.direction_label||apiLabel(direction.direction_key))} · норма висіву</h3><p>Показано лише те, що належить нормі висіву. Оцінка напряму в цілому стоїть у поданні напряму.</p></div><span class="е03-status unknown">умовна експертна оцінка · низька доказовість</span>`
+      : `<div><h3>${esc(direction.direction_label||apiLabel(direction.direction_key))}</h3><p>Оцінка: <b>${esc(apiText(direction.assessment_direction)||'не встановлено')}</b> · ${esc(apiText(direction.assessment_scope)||'обсяг оцінки не вказано')}</p></div><span class="е03-status ${String(direction.assessment_direction||'').toLowerCase()}">${esc(apiText(direction.evaluation_state)||'стан не вказано')}</span>`;
+    const свідч=(назва,ключ,тон)=>evidenceMarkup(назва,
+      rateChild?d1RateOwnedEvidence(direction[ключ]).свої:direction[ключ],тон);
+    return `<div class="е03-direction-detail"><div class="е03-detail-head">${голова}</div>${d1RateChildMarkup(direction)}${d1MovedOutNote(вид)}${rateChild?'':d1Markup(direction)}${observationFactsMarkup(direction)}${quantitiesMarkup(вид)}${scopeNoticeMarkup(direction)}${свідч('Сприятливі свідчення','positive_evidence','positive')}${свідч('Обмежувальні свідчення','negative_evidence','negative')}${свідч('Нейтральні / діагностичні свідчення','neutral_evidence','neutral')}${свідч('Що не встановлено','unknown_evidence','unknown')}${rateChild?d1RateEvidenceNote(direction):''}${effectMarkup(вид)}${scenarioMarkup(вид)}${actionMarkup(direction)}<section class="е03-opportunity"><h4>Майбутнє поліпшення й економіка</h4><p>${esc(hasScenarios?'Див. умовні сценарії вище: вони відокремлені від історичної атрибуції та не сумуються.':apiText(response)||'Не розраховано — відсутня підтримана модель відгуку дії, ціна або застосовність.')}</p>${clientApplicability||clientRisk?`<small>${esc([clientApplicability,clientRisk].filter(Boolean).join(' '))}</small>`:''}</section>${missing.length?`<details class="е03-missing"><summary>Чому частина оцінки не встановлена</summary><ul>${missing.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></details>`:''}<details class="е03-provenance"><summary>Джерело та часові межі</summary><p>${esc(provenance||'Джерело й часові межі не деталізовано у клієнтській формі.')}</p></details></div>`;
   }
   function screen03DecisionGraph() {
     const payload=currentPayload(); if(!payload)return screen03StatusMarkup();
