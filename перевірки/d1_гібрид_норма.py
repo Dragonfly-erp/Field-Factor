@@ -1878,8 +1878,24 @@ class МежаДоїжджаєДоЕкрана(unittest.TestCase):
         о = self.налаштувати()
         # НЕЙТРАЛЬНЕ означає «ефекту не встановлено». Тут ефект міг бути
         # і просто не видно, тому цей рядок там зʼявитись не має права.
-        self.assertFalse([x for x in о.neutral
-                          if "seeding rate" in (x.get("what") or "")])
+        #
+        # ПЕРЕВІРЯЄТЬСЯ СУТЬ, А НЕ ТЕКСТ. Перша редакція ловила будь-який
+        # нейтральний запис зі словами «seeding rate» у `what`, і тому
+        # падала на сторонньому записі — умовному ЕКСПЕРТНОМУ відгуку, —
+        # який межею виявлення не є зовсім. Межа розпізнається за своїми
+        # власними ключами, і саме їх тут не має бути в нейтральному.
+        межові = [x for x in о.neutral
+                  if x.get("this_is_a_bound_not_a_zero_effect")
+                  or x.get("smallest_difference_the_source_could_see_t_ha")
+                  is not None
+                  or x.get("detection_bound_t_ha") is not None]
+        self.assertFalse(межові)
+        # А нормовий експертний відгук, якщо він є, межею себе не звати.
+        for x in о.neutral:
+            if x.get("component") == Н.ГУСТОТА:
+                self.assertIsNone(
+                    x.get("smallest_difference_the_source_could_see_t_ha"))
+                self.assertFalse(x.get("this_is_a_bound_not_a_zero_effect"))
         рядок = [x for x in о.unknown
                  if "recorded seeding rate" in (x.get("what") or "")]
         self.assertEqual(len(рядок), 1)

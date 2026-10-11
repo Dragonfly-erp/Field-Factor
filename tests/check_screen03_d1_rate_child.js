@@ -351,8 +351,9 @@ assert(/е03-rate-hint/.test(інша),'the other child says its own calculation
 /* ── 9 · БЕЗ МАТРИЦІ — НАЗВАНА ВІДСУТНІСТЬ, БЕЗ ВИГАДАНИХ ЧИСЕЛ ──── */
 state.decisionChild='Норма висіву';
 const без=context.d1RateChildMarkup(direction(null));
-assert(/розрахунку немає/.test(без)&&!/т\/га/.test(без)&&!/грн\/га/.test(без),
-  'with no matrix the child states the absence and invents no number');
+assert(/Опублікованого контрасту норми/.test(без)
+  &&!/т\/га/.test(без)&&!/грн\/га/.test(без),
+  'with no published contrast the child states that and invents no number');
 
 /* ── 10 · СПРАВЖНІ ДАНІ ЦЬОГО ГОСПОДАРСТВА: НУЛЬ ЗАПОВНЕНИХ КЛІТИН ─ */
 const порожня=context.d1RateChildMarkup(direction(matrix({})));

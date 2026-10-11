@@ -953,8 +953,22 @@ def специфікація():
             # кращим або гіршим за названу здійсненну альтернативу.
             # Знаменник — зміряний урожай, не еталон. Ні з чим не
             # сумується, канонічного конверта не торкається.
-            "SIGNED_PRACTICE_CONTRAST"],
+            "SIGNED_PRACTICE_CONTRAST",
+            # ПʼЯТА семантика · Owner GO 2026-10-11. Умовна ВАЛОВА
+            # гривня від ЕКСПЕРТНОЇ моделі відгуку норми висіву. Вона
+            # підписана модельованою й низькодоказовою, живе у власному
+            # потоці й не сумується ні з канонічним конвертом, ні з
+            # орієнтовним масштабом, ні з майбутньою дією, ні зі
+            # знаковим контрастом практики.
+            "EXPERT_MODELLED_CONDITIONAL_GROSS"],
         "economic_streams_are_summable": False,
+        "expert_modelled_conditional_gross_stream_exists": True,
+        "expert_modelled_conditional_gross_is_modelled_not_proven": True,
+        "expert_modelled_conditional_gross_is_canonical_historical_value":
+            False,
+        "expert_modelled_conditional_gross_is_a_p2_booking": False,
+        "expert_modelled_conditional_gross_changes_the_y4_shortfall": False,
+        "expert_modelled_conditional_gross_is_a_return_on_investment": False,
         "signed_practice_contrast_stream_exists": True,
         "signed_practice_contrast_is_canonical_historical_value": False,
         "signed_practice_contrast_is_a_p2_booking": False,

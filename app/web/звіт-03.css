@@ -357,3 +357,50 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 .екран-03 .е03-rate-evidence-scope{
   margin-top:10px;
 }
+
+/* ЕКСПЕРТНИЙ ВІДГУК НОРМИ · підпис у заголовку, не дрібним шрифтом унизу.
+   Амбровий кант, як у всіх застережень екрана: число тут модельоване, і
+   читач має бачити це раніше, ніж саме число. */
+.екран-03 .е03-expert{
+  margin:7px 0 0;
+  padding:9px 10px;
+  border:1px solid #ecdcb4;
+  border-left:3px solid #b79445;
+  border-radius:6px;
+  background:#fffdf5;
+}
+.екран-03 .е03-expert h4{
+  margin:0 0 6px;
+  color:#66562e;
+  font-size:11px;
+  line-height:1.35;
+}
+.екран-03 .е03-expert p{
+  margin:5px 0 0;
+  color:#4a5a49;
+  font-size:11px;
+  line-height:1.5;
+}
+.екран-03 .е03-expert small{
+  color:#70806f;
+  font-size:9px;
+}
+.екран-03 .е03-expert strong{font-size:14px}
+.екран-03 .е03-expert strong.positive{color:#32733f}
+.екран-03 .е03-expert strong.negative{color:#8b473b}
+.екран-03 .е03-expert-money{color:#8a7146}
+.екран-03 .е03-expert-construction,
+.екран-03 .е03-expert-note,
+.екран-03 .е03-expert-absent{color:#66562e!important;font-size:10px!important}
+.екран-03 .е03-expert-recorded{color:#4c664b!important;font-weight:650}
+.екран-03 .е03-expert-band{color:#5f6c5d!important;font-size:10px!important}
+.екран-03 .е03-expert-main{margin-top:7px!important}
+.екран-03 .е03-expert-opposite{
+  margin-top:7px!important;
+  padding-top:6px;
+  border-top:1px solid #ecdcb4;
+}
+.екран-03 .е03-expert-why{margin-top:6px}
+.екран-03 .е03-expert-why summary{cursor:pointer;color:#5f6c5d;font-size:10px}
+.екран-03 .е03-expert-why ul{margin:4px 0 0 14px;padding:0}
+.екран-03 .е03-expert-why li{color:#6d796a;font-size:9px;line-height:1.45}

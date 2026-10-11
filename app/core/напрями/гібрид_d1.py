@@ -35,6 +35,7 @@ import statistics as st
 from app.core import evidence_runtime as E
 from app.core.напрями import кількісно as КВ
 from app.core.напрями import наука as Н
+from app.core.напрями import норма_відгук as НВ
 from app.core.напрями import порівняння_норми as ПН
 from app.core.напрями import середовище as СР
 from app.core.напрями import (БЕЗ_ВХОДУ, БЕЗ_МОДЕЛІ, КОНТРАСТ_НЕ_ПРИЧИННИЙ,
@@ -2410,6 +2411,16 @@ def оцінити(ц, дані, знак=None):
         контраст_практики(вибір, знак, контекст), ворота)
     # Розріджена 2×2 саме для НОРМИ ВИСІВУ · решта напрямів без змін.
     матриця = дві_на_дві(норма, знак, контекст, ворота, практика, сцен)
+    # ── ЕКСПЕРТНИЙ ВІДГУК НОРМИ · ОКРЕМА ПОВЕРХНЯ, НЕ КЛІТИНА 2×2 ────
+    #
+    # Owner GO 2026-10-11 дозволив експертну криву. Вона НЕ заходить у
+    # матрицю: та описує опубліковані контрасти по двох походженнях, і
+    # підсунути туди експертне число означало б зробити його схожим на
+    # вимір. Тому це власна поверхня з власною роллю, власним підписом і
+    # власним потоком грошей.
+    експертний = НВ.оцінити(ц["crop"], контекст,
+                            контекст.get("seeding_rate_record"), знак, ворота,
+                            недобір_y4=знак.get("shortfall_t_ha"))
     return {
         "d1_model_version": ВЕРСІЯ,
         "evidence_version": Н.реєстр().get("model_version"),
@@ -2431,6 +2442,9 @@ def оцінити(ц, дані, знак=None):
         "historical_diagnostic": icт,
         "signed_practice_contrast": практика,
         "rate_bipolar_2x2": матриця,
+        "rate_expert_response": експертний,
+        "the_expert_response_is_not_a_cell_of_the_2x2": True,
+        "the_expert_response_is_never_summed_with_any_other_stream": True,
         "future_opportunity": сцен,
         "overlaps": [dict(п) for п in ПЕРЕТИНИ],
         "historical_and_forward_streams_are_separate": True,
