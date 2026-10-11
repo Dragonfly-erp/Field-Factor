@@ -29,6 +29,8 @@ on:
       - "перевірки/test_ріпак_старт.py"
       - "app/core/напрями/ріпак_старт.py"
       - "перевірки/test_оракул_контрастів.py"
+      - "перевірки/test_форма_збору.py"
+      - "app/core/master_table.py"
       - "app/core/напрями/контрасти.py"
       - "app/core/напрями/params/synthetic_oracle_v1.json"
       - "app/core/напрями/наука.py"
@@ -152,6 +154,10 @@ jobs:
         run: |
           python -m py_compile "app/core/напрями/контрасти.py"
           python -X utf8 "перевірки/test_оракул_контрастів.py"
+      - name: Collection form carries the D1 fields · A02 end to end, unit confusions closed
+        run: |
+          python -m py_compile "app/core/master_table.py"
+          python -X utf8 "перевірки/test_форма_збору.py"
       - name: Farm-scoped API cache and price correctness on Windows and POSIX
         run: python -X utf8 "перевірки/test_господарства_й_кеш.py"
       - name: One-time sourced market quote import · no duplicate farm prices
