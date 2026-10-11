@@ -1785,8 +1785,13 @@ def _клітинка(походження, полюс, джерело, знак
         "why_absent": чому if знакове is None else None,
         "state": КЛІТИНКА_ПОРОЖНЯ if знакове is None else ОЦІНЕНО_ЧИСЛОМ,
         # ── ТРИ РІЗНІ РЕЧІ, ЖОДНА НЕ ВИВЕДЕНА З ІНШОЇ ────────────────
-        "evidence_class": джерело.get("evidence_class"),
-        "evidence_strength": джерело.get("strength"),
+        # Клас доказу можна ЗАМІСТИТИ, і лише явно: експертна крива у
+        # зовнішній клітині мусить називатись експертною, а не класом
+        # того опублікованого запису, який цю клітину не заповнив.
+        "evidence_class": (додатково.pop("evidence_class_override", None)
+                           or джерело.get("evidence_class")),
+        "evidence_strength": (додатково.pop("expert_strength", None)
+                              or джерело.get("strength")),
         "transferability": джерело.get("transferability"),
         "origin_does_not_set_the_strength": True,
         # ── що робить число перевірюваним ────────────────────────────
@@ -1901,7 +1906,179 @@ def не_межа_норми(джерело):
     return (джерело or {}).get("status") != НЕ_ВИЯВЛЕНО_ЕФЕКТУ
 
 
-def дві_на_дві(норма, знак, контекст, ворота, практика, сценарій):
+# ── ЗОВНІШНЄ ПОХОДЖЕННЯ · ОПУБЛІКОВАНЕ ПЕРШЕ, ЕКСПЕРТНЕ ЯК ОГОЛОШЕНА
+#    ЗАМІНА ───────────────────────────────────────────────────────────
+#
+# Власник уточнив 2026-10-11: експертна крива НИЗЬКОЇ доказовості живе у
+# ЗОВНІШНЬОМУ походженні цієї самої 2×2, а не окремою поверхнею збоку, і
+# НІКОЛИ не копіюється у внутрішнє — внутрішнє рахується лише з
+# самостійно придатного доказу господарства й лишається невідомим із
+# НАЗВАНОЮ причиною, коли такого доказу немає.
+#
+# Порядок усередині зовнішнього суворий: ОПУБЛІКОВАНИЙ контраст старший
+# за експертну криву завжди, бо він вимір, а вона — припущення. Клітина
+# прямо каже, ЧИМ вона порахована.
+
+ДЖЕРЕЛО_ОПУБЛІКОВАНЕ = "PUBLISHED_TRANSFERABLE_CONTRAST"
+ДЖЕРЕЛО_ЕКСПЕРТНЕ = "OWNER_AUTHORISED_LOW_EXPERT_MODEL"
+
+
+def _експертне_придатне(експертний):
+    """Експертна крива дала ЧИСЛО, а не названу відмову."""
+    return bool(експертний) and експертний.get(
+        "signed_delta_y_t_ha") is not None
+
+
+def _зовнішнє_минуле(світове, світове_знак, межа, чому, ворота, експертний):
+    """Минула клітина зовнішнього походження.
+
+    ІСТОРИЧНЕ ЕКСПЕРТНЕ ЧИТАННЯ — НЕ ДОВЕДЕНА ПРИЧИНА. Це
+    НЕКАНОНІЧНИЙ гіпотетичний діагностичний контрфакт: скільки названа
+    альтернатива дала б у тому сезоні, що вже стався, за експертною
+    кривою. Канонічними грошима конверта воно не стає ніколи, у P2 не
+    потрапляє, і прийнятий Y4 лишається єдиним авторитетом.
+    """
+    if світове_знак is not None:
+        return _клітинка(
+            ЗОВНІШНІЙ, МИНУЛЕ, світове, світове_знак, ворота,
+            чому=чому,
+            applies_to_the_season_that_actually_happened=True,
+            detection_bound_t_ha=світове.get("detection_bound_t_ha"),
+            equivalence=світове.get("equivalence"),
+            computed_from=ДЖЕРЕЛО_ОПУБЛІКОВАНЕ,
+            a_published_contrast_outranks_the_expert_curve=True)
+    # ── МЕЖА — НЕ ЧИСЛО ──────────────────────────────────────────────
+    #
+    # Опублікований ВИМІР старший за експертну криву завжди. Але межа
+    # виявлення вимірю не дорівнює: вона каже «ефекту понад X я не
+    # побачив», тобто числа не дає. Тому експертна крива має право
+    # заповнити клітину, а межа лишається В ТІЙ САМІЙ клітині — і якщо
+    # експертна оцінка більша за межу, це названо прямо.
+    межа_число = світове.get("detection_bound_t_ha")
+    if межа and not _експертне_придатне(експертний):
+        return _клітинка(
+            ЗОВНІШНІЙ, МИНУЛЕ, світове, None, ворота,
+            чому=НЕ_ВИЯВЛЕНО_ЕФЕКТУ,
+            applies_to_the_season_that_actually_happened=True,
+            detection_bound_t_ha=межа_число,
+            equivalence=світове.get("equivalence"),
+            undetected_is_not_zero=True,
+            computed_from=None)
+    if not _експертне_придатне(експертний):
+        return _клітинка(
+            ЗОВНІШНІЙ, МИНУЛЕ, світове, None, ворота,
+            чому=чому,
+            applies_to_the_season_that_actually_happened=True,
+            computed_from=None,
+            expert_model_state=(експертний or {}).get("state"),
+            why_the_expert_model_did_not_fill_this_cell=(
+                (експертний or {}).get("why")
+                or "no expert response model produced a number for this "
+                   "field-season"))
+    знакове = експертний["signed_delta_y_t_ha"]
+    return _клітинка(
+        ЗОВНІШНІЙ, МИНУЛЕ, світове, знакове, ворота,
+        чому=None,
+        applies_to_the_season_that_actually_happened=True,
+        computed_from=ДЖЕРЕЛО_ЕКСПЕРТНЕ,
+        evidence_class_override=Н.ЕКСПЕРТНА_МОДЕЛЬ,
+        expert_model_id=експертний.get("model_id"),
+        expert_model_version=експертний.get("model_version"),
+        expert_strength=експертний.get("evidence_strength"),
+        signed_low_t_ha=експертний.get("signed_delta_y_low_t_ha"),
+        signed_high_t_ha=експертний.get("signed_delta_y_high_t_ha"),
+        uncertainty_kind=експертний.get("uncertainty_kind"),
+        named_feasible_alternative=експертний.get(
+            "named_feasible_alternative"),
+        is_a_noncanonical_hypothetical_diagnostic_counterfactual=True,
+        is_a_proven_historical_cause=False,
+        is_accepted_y4_or_p2_money=False,
+        a_positive_past_describes_beneficial_recorded_practice=(
+            знакове is not None and знакове < 0),
+        comparison_toward_the_optimum_is_non_negative_by_construction=True,
+        why_this_cell_cannot_be_negative=(
+            "the named alternative is the expert model's own optimum, the "
+            "best point of its curve, so comparing the recorded rate with "
+            "it can never give less. That is a property of the COMPARISON. "
+            "The opposite-direction reading beside it carries the negative "
+            "statement"),
+        why_a_positive_here_is_not_a_loss=(
+            "a positive reading means the named alternative would have "
+            "given MORE; a negative one means the recorded practice was "
+            "already better. Neither is a proven loss"),
+        opposite_direction_signed_t_ha=експертний.get(
+            "opposite_direction_signed_delta_y_t_ha"),
+        expert_parameters=експертний.get("expert_parameters"),
+        model_support=експертний.get("model_rate_basis"),
+        detection_bound_t_ha=межа_число,
+        source_reported_only_a_detection_bound=bool(межа),
+        undetected_is_not_zero=True if межа else None,
+        expert_estimate_exceeds_the_source_detection_bound=(
+            None if (межа_число is None or знакове is None)
+            else abs(знакове) > float(межа_число)),
+        why_the_bound_stays_visible=(
+            "the only admissible published record could not detect a "
+            "difference within its own resolution. That is a bound, not a "
+            "number, so the Owner-authorised expert curve fills the cell "
+            "while the bound stays beside it. An expert estimate larger "
+            "than the bound is flagged, not hidden" if межа else None))
+
+
+def _зовнішнє_майбутнє(світове, знак, контекст, ворота, експертний):
+    """Майбутня клітина зовнішнього походження · та сама черга."""
+    читання = майбутнє_походження(світове, знак, контекст, ворота)
+    if читання.get("signed_conditional_delta_y") is not None:
+        return dict(читання, computed_from=ДЖЕРЕЛО_ОПУБЛІКОВАНЕ,
+                    a_published_contrast_outranks_the_expert_curve=True)
+    if not _експертне_придатне(експертний):
+        return dict(читання, computed_from=None,
+                    expert_model_state=(експертний or {}).get("state"),
+                    why_the_expert_model_did_not_fill_this_cell=(
+                        (експертний or {}).get("why")
+                        or "no expert response model produced a number for "
+                           "this field-season"))
+    знакове = експертний["signed_delta_y_t_ha"]
+    плюс = експертний.get("positive_conditional_gross_t_ha")
+    return dict(
+        читання,
+        state=ОЦІНЕНО_ЧИСЛОМ,
+        computed_from=ДЖЕРЕЛО_ЕКСПЕРТНЕ,
+        evidence_class=Н.ЕКСПЕРТНА_МОДЕЛЬ,
+        evidence_strength=експертний.get("evidence_strength"),
+        signed_conditional_delta_y=знакове,
+        signed_low_t_ha=експертний.get("signed_delta_y_low_t_ha"),
+        signed_high_t_ha=експертний.get("signed_delta_y_high_t_ha"),
+        uncertainty_kind=експертний.get("uncertainty_kind"),
+        positive_prospective_gross_opportunity_t_ha=плюс,
+        possible_negative_signed_downside_t_ha=експертний.get(
+            "possible_negative_signed_downside_t_ha"),
+        positive_prospective_gross_uah_per_ha=експертний.get(
+            "expert_modelled_conditional_gross_uah_per_ha"),
+        money_stream=експертний.get("money_stream"),
+        money_is_modelled_not_proven=True,
+        money_withheld_because=експертний.get("money_withheld_because"),
+        expert_model_id=експертний.get("model_id"),
+        expert_model_version=експертний.get("model_version"),
+        expert_parameters=експертний.get("expert_parameters"),
+        named_feasible_alternative=експертний.get(
+            "named_feasible_alternative"),
+        opposite_direction_signed_t_ha=експертний.get(
+            "opposite_direction_signed_delta_y_t_ha"),
+        is_a_proven_predictive_model=False,
+        is_an_expert_model_not_a_measurement=True,
+        a_negative_scenario_was_not_clipped_to_zero=True,
+        downside_must_not_be_shown_as_a_gain=True,
+        comparison_toward_the_optimum_is_non_negative_by_construction=True,
+        why_this_cell_cannot_be_negative=(
+            "the named alternative is the expert model's own optimum, so "
+            "moving to it can never lower the modelled yield. The "
+            "opposite-direction reading beside it carries the negative "
+            "statement"),
+        why=None)
+
+
+def дві_на_дві(норма, знак, контекст, ворота, практика, сценарій,
+               експертний=None):
     """Розріджена 2×2 для складової НОРМИ ВИСІВУ.
 
     Реалізована й перевіряється саме для норми: решта восьми напрямів і
@@ -1946,13 +2123,8 @@ def дві_на_дві(норма, знак, контекст, ворота, п�
             чому=чому_локальне,
             comparator_is_the_farms_own_peer_fields=True,
             confounding_not_removed=True),
-        ЗОВНІШНІЙ: _клітинка(
-            ЗОВНІШНІЙ, МИНУЛЕ, світове, світове_знак, ворота,
-            чому=(НЕ_ВИЯВЛЕНО_ЕФЕКТУ if межа else чому_світове),
-            applies_to_the_season_that_actually_happened=True,
-            detection_bound_t_ha=світове.get("detection_bound_t_ha"),
-            equivalence=світове.get("equivalence"),
-            undetected_is_not_zero=True if межа else None),
+        ЗОВНІШНІЙ: _зовнішнє_минуле(світове, світове_знак, межа,
+                                     чому_світове, ворота, експертний),
     }
     # ── МАЙБУТНЄ · КОЖНЕ ПОХОДЖЕННЯ РАХУЄ СВОЄ ──────────────────────
     #
@@ -1971,7 +2143,8 @@ def дві_на_дві(норма, знак, контекст, ворота, п�
     # підмінити норму він не може в принципі.
     майбутні = {
         ВНУТРІШНІЙ: майбутнє_походження(локальне, знак, контекст, ворота),
-        ЗОВНІШНІЙ: майбутнє_походження(світове, знак, контекст, ворота),
+        ЗОВНІШНІЙ: _зовнішнє_майбутнє(світове, знак, контекст, ворота,
+                                      експертний),
     }
     майбутнє = {}
     for походження, читання in майбутні.items():
@@ -2002,7 +2175,40 @@ def дві_на_дві(норма, знак, контекст, ворота, п�
             detection_bound_t_ha=читання.get("detection_bound_t_ha"),
             computed_from_this_origin_not_from_the_direction_winner=True,
             a_genotype_number_is_never_shown_as_a_rate_number=True,
-            climatic_risk=читання.get("climatic_risk"))
+            climatic_risk=читання.get("climatic_risk"),
+            # ЧИМ порахована клітина — частина самої клітини, а не лише
+            # читання: інакше читач бачить число без його походження.
+            computed_from=читання.get("computed_from"),
+            evidence_class_override=(читання.get("evidence_class")
+                                     if читання.get("computed_from")
+                                     == ДЖЕРЕЛО_ЕКСПЕРТНЕ else None),
+            expert_strength=(читання.get("evidence_strength")
+                             if читання.get("computed_from")
+                             == ДЖЕРЕЛО_ЕКСПЕРТНЕ else None),
+            expert_model_id=читання.get("expert_model_id"),
+            expert_model_version=читання.get("expert_model_version"),
+            signed_low_t_ha=читання.get("signed_low_t_ha"),
+            signed_high_t_ha=читання.get("signed_high_t_ha"),
+            uncertainty_kind=читання.get("uncertainty_kind"),
+            named_feasible_alternative=читання.get(
+                "named_feasible_alternative"),
+            opposite_direction_signed_t_ha=читання.get(
+                "opposite_direction_signed_t_ha"),
+            expert_parameters=читання.get("expert_parameters"),
+            is_an_expert_model_not_a_measurement=читання.get(
+                "is_an_expert_model_not_a_measurement"),
+            money_stream=читання.get("money_stream"),
+            money_is_modelled_not_proven=читання.get(
+                "money_is_modelled_not_proven"),
+            why_the_expert_model_did_not_fill_this_cell=читання.get(
+                "why_the_expert_model_did_not_fill_this_cell"),
+            expert_model_state=читання.get("expert_model_state"),
+            comparison_toward_the_optimum_is_non_negative_by_construction=(
+                читання.get(
+                    "comparison_toward_the_optimum_is_non_negative_by_"
+                    "construction")),
+            why_this_cell_cannot_be_negative=читання.get(
+                "why_this_cell_cannot_be_negative"))
 
     # ── НЕЗГОДА ПОКАЗУЄТЬСЯ, А НЕ УСЕРЕДНЮЄТЬСЯ ──────────────────────
     внутр, зовн = (минуле[ВНУТРІШНІЙ]["signed_t_ha"],
@@ -2410,17 +2616,17 @@ def оцінити(ц, дані, знак=None):
     практика = ГР.оцінити_контраст_практики(
         контраст_практики(вибір, знак, контекст), ворота)
     # Розріджена 2×2 саме для НОРМИ ВИСІВУ · решта напрямів без змін.
-    матриця = дві_на_дві(норма, знак, контекст, ворота, практика, сцен)
-    # ── ЕКСПЕРТНИЙ ВІДГУК НОРМИ · ОКРЕМА ПОВЕРХНЯ, НЕ КЛІТИНА 2×2 ────
+    # ── ЕКСПЕРТНИЙ ВІДГУК НОРМИ ──────────────────────────────────────
     #
-    # Owner GO 2026-10-11 дозволив експертну криву. Вона НЕ заходить у
-    # матрицю: та описує опубліковані контрасти по двох походженнях, і
-    # підсунути туди експертне число означало б зробити його схожим на
-    # вимір. Тому це власна поверхня з власною роллю, власним підписом і
-    # власним потоком грошей.
+    # Власник уточнив 2026-10-11: експертна крива живе у ЗОВНІШНЬОМУ
+    # походженні цієї самої 2×2, а не окремою поверхнею збоку. Тому вона
+    # рахується ДО матриці й передається в неї; окрема поверхня
+    # лишається як ПРОВЕНАНС і аудит, а числа читач бачить у клітинах.
     експертний = НВ.оцінити(ц["crop"], контекст,
                             контекст.get("seeding_rate_record"), знак, ворота,
                             недобір_y4=знак.get("shortfall_t_ha"))
+    матриця = дві_на_дві(норма, знак, контекст, ворота, практика, сцен,
+                         експертний=експертний)
     return {
         "d1_model_version": ВЕРСІЯ,
         "evidence_version": Н.реєстр().get("model_version"),
@@ -2442,8 +2648,11 @@ def оцінити(ц, дані, знак=None):
         "historical_diagnostic": icт,
         "signed_practice_contrast": практика,
         "rate_bipolar_2x2": матриця,
+        # Поверхня провенансу: припущення, якорі, межі переносу. Числа
+        # читач бачить у КЛІТИНАХ 2×2, і це та сама відповідь.
         "rate_expert_response": експертний,
-        "the_expert_response_is_not_a_cell_of_the_2x2": True,
+        "the_expert_response_fills_the_external_origin_of_the_2x2": True,
+        "the_expert_response_never_fills_the_internal_origin": True,
         "the_expert_response_is_never_summed_with_any_other_stream": True,
         "future_opportunity": сцен,
         "overlaps": [dict(п) for п in ПЕРЕТИНИ],
