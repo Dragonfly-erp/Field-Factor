@@ -21,11 +21,13 @@ import statistics as st
 from app.core import canonical_registry as КР
 from app.core import evidence_runtime as E
 from app.core import відгук_ґрунту as ВГ
+from app.core.напрями import генотип as ГТ
 from app.core.напрями import гібрид_d1 as D1
 from app.core.напрями.дані import r_bool as НД_r_bool
 from app.core.напрями import кількісно as КВ
 from app.core.напрями import наука as Н
 from app.core.напрями import норма_книга as КНИГА
+from app.core.напрями import часові_читання as ЧЧ
 from app.core.напрями import (АВТОРИТЕТ_ПОПЕРЕДНІЙ, БЕЗ_АГРОВІКНА, БЕЗ_ВХОДУ,
                               БЕЗ_ЖУРНАЛУ, БЕЗ_ЗОНАЛЬНОГО_ВІДГУКУ,
                               БЕЗ_МОДЕЛІ, ДІЯ_ЛИШЕ_РЕЄСТР, ДІЯ_ЧИННА,
@@ -314,10 +316,17 @@ def _факт_норми(d1):
     }
 
 
-def _дія(ід, роль, чому, умови=None):
-    """Канонічний кандидат дії. Ід береться з реєстру, а не вигадується."""
+def _дія(ід, роль, чому, умови=None, адреса=None):
+    """Канонічний кандидат дії. Ід береться з реєстру, а не вигадується.
+
+    `адреса` — ключ СПІЛЬНОГО контексту (§11). Без неї споживач сигналу
+    не може сказати, чи генетика й норма дивились на ті самі факти, і
+    два напрями могли б забронювати ту саму гривню двічі.
+    """
     return {"action_id": ід, "role": роль, "why": чому,
             "conditions": умови, "is_a_confirmed_recommendation": False,
+            "shared_context": адреса,
+            "both_d1_children_read_this_same_context": bool(адреса),
             # ── МАШИНОЧИТНА ГОТОВНІСТЬ ────────────────────────────────
             "planning_readiness": [НЕ_ОБРАНО, НЕ_ПРИПИС],
             "is_selected_by_any_planner": False,
@@ -330,7 +339,174 @@ def _дія(ід, роль, чому, умови=None):
             "consumer_must_not_treat_this_as_a_decision": True}
 
 
+def адреса_контексту(ц, дані, сценарій=None, читання=None):
+    """Ключ спільного контексту для цього поле-сезону · §2 і §11.
+
+    Генетика, норма й строк мусять називати ОДНУ адресу. Для озимих рік
+    сівби живе окремо від сезону збирання: інакше ріпак, посіяний у
+    серпні, і ріпак, зібраний наступного літа, злились би в одну подію.
+    """
+    журнал = дані.операція(ц["field"], ц["season"]) or {}
+    дата = журнал.get("дата_посіву")
+    рік_сівби = None
+    if isinstance(дата, str) and len(дата) >= 4 and дата[:4].isdigit():
+        рік_сівби = int(дата[:4])
+    return ЧЧ.адреса(
+        farm=getattr(дані, "farm", None),
+        field=ц["field"], crop=ц["crop"], harvest_season=ц["season"],
+        sowing_year=рік_сівби,
+        sowing_event=(None if not дата else "%s|%s|%s"
+                      % (ц["field"], ц["crop"], дата)),
+        temporal_view=читання, scenario=сценарій,
+        input_snapshot=getattr(дані, "знімок", None),
+        method_version=D1.ВЕРСІЯ)
+
+
+def адаптер_сівби(ц, дані):
+    """ТОНКИЙ read-only адаптер спільного контексту для «Сівби» · A18.
+
+    §11 дозволяє у «Сівбі» лише адаптер, ПОСИЛАННЯ й відображення ВЖЕ
+    ОТРИМАНОГО контексту. Тому тут немає жодного власного обчислення:
+    ні дати, ні глибини, ні рівномірності, ні врожайного ефекту.
+
+    АДАПТЕР ПОСИЛАЄТЬСЯ, А НЕ ПЕРЕРАХОВУЄ — І ЦЕ НЕ ДРІБНИЦЯ.
+    Перша редакція кликала тут `D1.оцінити` ще раз, щоб «показати вже
+    отриманий контекст». Сторожа `d1_гібрид_норма.test_18` одразу
+    впала: знак урожаю цілі порахувався ДВІЧІ. Вона стоїть саме проти
+    цього, бо два обчислення того самого числа — це два числа, які
+    колись розійдуться. Тому адаптер несе АДРЕСУ спільного контексту, а
+    склад читає споживач — за тим самим ключем, із напряму D1.
+
+    І немає ДРУГОЇ гривні: напрям строку посилається на
+    `action.adjust_sowing_date`, але гривня норми в D1 не бронюється
+    вдруге.
+    """
+    адреса = адреса_контексту(ц, дані)
+    return {
+        "adapter_version": D1.ВЕРСІЯ,
+        "is_read_only": True,
+        "computes_nothing_of_its_own": True,
+        "shared_context": адреса,
+        "shared_context_key": ЧЧ.ключ_кешу(адреса),
+        "same_context_id_as_d1": True,
+        "facts_shown_here_are_the_same_objects_d1_read": True,
+        # ЩО САМЕ ВІДОБРАЖАЄТЬСЯ — і нічого більше. Записана дата тут
+        # ЧИТАЄТЬСЯ з журналу, а не рахується: це той самий факт.
+        "recorded_sowing_date": (
+            (дані.операція(ц["field"], ц["season"]) or {}).get("дата_посіву")),
+        # Склад контексту НЕ копіюється сюди: споживач бере його з
+        # напряму D1 за тим самим ключем. Копія розійшлася б з
+        # оригіналом, а друге обчислення порахувало б знак двічі.
+        "read_these_from_the_d1_direction_by_the_same_key": [
+            "pre_sowing_phase_climate",
+            "rape_start_signal",
+            "sourced_sowing_windows",
+        ],
+        "the_adapter_links_and_does_not_recompute": True,
+        "why_it_does_not_recompute": (
+            "повторний виклик оцінки D1 рахує знак урожаю цілі ДВІЧІ. "
+            "Сторожа одного знака на ціль стоїть саме проти цього: два "
+            "обчислення того самого числа — це два числа, які колись "
+            "розійдуться"),
+        # МЕЖІ ВЛАСНОСТІ ЧИСЛА.
+        "creates_no_delta_y": True,
+        "creates_no_money": True,
+        "does_not_book_the_rate_money_a_second_time": True,
+        "why_no_second_money": (
+            "контекст строку посилається на action.adjust_sowing_date, але "
+            "гривня норми належить D1 і вдруге тут не бронюється"),
+        "does_not_open_the_depth_or_uniformity_module": True,
+        "the_sowing_petal_is_not_declared_accepted": True,
+        "why_not_accepted": (
+            "§11 дозволяє тут лише тонкий адаптер. Повний числовий модуль "
+            "строку, глибини й рівномірності — наступна пелюстка, і "
+            "прийнятою вона цим не стає"),
+        "effect_id_is_shared_not_duplicated": True,
+    }
+
+
 # ── 1 · КУЛЬТУРА І ГІБРИД ─────────────────────────────────────────────────
+
+
+def _паспорт_генотипу(ц, сирий, текстура):
+    """Ідентичність, джерельна характеристика й ворота книги.
+
+    ЧОМУ ЦЕ ОКРЕМО ВІД `recorded_hybrid`. У журналі стоїть рядок
+    накладної («Насіння гібриду кукурудзи ЛГ30267 (Пончо)»), а не
+    назва. Дитина рішення «Гібрид / сорт» мусить показувати, ЩО саме
+    розпізнано, що з того джерельно підтверджене, і які рядки книги це
+    відчиняє або закриває.
+
+    ПАСПОРТ НЕ ВИНОСИТЬ ПРИСУДУ ПРО НОРМУ. Присуд норми — у книзі й у
+    своїй дитині; тут лише генетика та її застосовність.
+    """
+    ідентичність = ГТ.розібрати(сирий)
+    характеристики = ГТ.характеристики(ідентичність)
+    код = КНИГА.керована(ц["crop"])
+    базове = {
+        "layer_version": ГТ.ВЕРСІЯ,
+        "recorded_text": сирий,
+        "identity": ідентичність,
+        "characteristics": характеристики,
+        "no_fuzzy_match_to_a_different_genotype": True,
+        "a_missing_passport_does_not_make_the_genotype_wrong": True,
+        "this_passport_produces_no_rate_verdict": True,
+        "why_no_rate_verdict": (
+            "норму цих культур судить канонічна книга у своїй дитині "
+            "рішення. Генетика тут відчиняє або закриває рядки, але "
+            "другої довідки норми не створює"),
+        "produces_no_delta_y": True,
+        "produces_no_money": True,
+    }
+    if not код:
+        return dict(базове, state="CROP_IS_NOT_GOVERNED_BY_THE_WORKBOOK",
+                    rows_opened=None, rows_closed_by_identity=None)
+    # Які рядки книги генетика відчиняє, а які закриває САМЕ нею.
+    відчинені, закриті, умовні = [], [], []
+    for рядок in КНИГА.М.нормові_рядки(код):
+        п = рядок.get("predicates") or {}
+        імена = (п.get("named_genotype") or {})
+        if імена.get("state") != КНИГА.М.ПОВНО:
+            continue
+        з = ГТ.збіг(імена.get("names"), ідентичність)
+        запис = {"rule_id": рядок["rule_id"],
+                 "row_names": імена.get("names"),
+                 "match_state": з["state"]}
+        if з["state"] == ГТ.ЗБІГ:
+            відчинені.append(запис)
+        elif з["state"] == ГТ.НЕ_ТОЙ:
+            закриті.append(запис)
+        else:
+            умовні.append(_рядок_із_причиною(запис, з))
+    # Сумісність: підтверджена, конфліктна, умовна чи невідома.
+    if ідентичність["state"] == ГТ.ВІДСУТНЯ:
+        стан = "NO_GENOTYPE_RECORDED"
+    elif ідентичність["state"] == ГТ.БАГАТО:
+        стан = "AMBIGUOUS_RECORD_SO_COMPATIBILITY_IS_NOT_ESTABLISHED"
+    elif характеристики.get("fao_is_usable_as_a_gate"):
+        стан = "SOURCED_CHARACTERISTICS_AVAILABLE"
+    elif характеристики.get("fao") is not None:
+        стан = "CHARACTERISTIC_EXISTS_BUT_ITS_SOURCE_WAS_NOT_READ"
+    else:
+        стан = "NO_SOURCED_CHARACTERISTICS_FOR_THIS_NAME"
+    return dict(
+        базове,
+        state=стан,
+        soil_texture_class=текстура,
+        rows_opened=відчинені,
+        rows_closed_by_identity=закриті,
+        rows_whose_identity_is_unverified=умовні,
+        maturity_was_not_guessed_from_the_name=True,
+        ear_type_was_not_inferred_from_fao=True,
+    )
+
+
+def _рядок_із_причиною(запис, збіг):
+    """Запис рядка плюс причина невстановленого збігу."""
+    return dict(запис, why=збіг.get("why"),
+                one_of_the_recorded_names_does_match=збіг.get(
+                    "one_of_the_recorded_names_does_match"))
+
 
 def гібрид(ц, дані, знак=None):
     """Гібрид / сорт і норма висіву · D1 · локальне, потім світова наука.
@@ -380,6 +556,9 @@ def гібрид(ц, дані, знак=None):
                 "is_causal_identification": False}
             о.observations.append(dict(порівняння,
                                        what="this crop on this field over time"))
+
+    # ── ПАСПОРТ ГЕНОТИПУ · ІДЕНТИЧНІСТЬ, ХАРАКТЕРИСТИКА, ВОРОТА ─────
+    паспорт_генотипу = _паспорт_генотипу(ц, гібр, тип)
 
     о.state = ОЦІНЕНО if гібр else ОЦІНЕНО_ЧАСТКОВО
     if гібр:
@@ -630,7 +809,19 @@ def гібрид(ц, дані, знак=None):
         "observed_performance_contrast": контраст or "NOT_ESTABLISHED",
         "crop_placement_suitability": "NOT_ESTABLISHED",
         "crop_placement_suitability_owner": НАПРЯМ_РОТАЦІЯ,
-        "hybrid_trait_catalogue": "ABSENT",
+        # ── ПАСПОРТ ГЕНОТИПУ · БІЛЬШЕ НЕ «ABSENT» ────────────────────
+        #
+        # Доки джерельних характеристик не було, тут стояло голе
+        # `ABSENT`, і дитина «Гібрид / сорт» не мала ЧОГО показувати.
+        # Тепер є: ідентичність, відділена від рядка накладної, і
+        # джерельна характеристика там, де первинне джерело справді
+        # прочитане. Там, де не прочитане, стан каже це словом — і
+        # воротами книги таке число не стає.
+        "hybrid_trait_catalogue": (
+            "SOURCED_FOR_THE_GENOTYPES_ACTUALLY_RECORDED"
+            if (паспорт_генотипу or {}).get("characteristics", {}).get("fao")
+            is not None else "NO_SOURCE_FOUND_FOR_THIS_NAME"),
+        "genotype_passport": паспорт_генотипу,
         # ── G · ГЕНОТИП ──────────────────────────────────────────────
         "gene": {
             "known_id": гібр,
@@ -980,6 +1171,14 @@ def сівба(ц, дані):
     # дата в межах джерела, а не скільки центнерів це коштувало.
     вікна = КНИГА.дата_у_вікнах(ц["crop"], дата)
     з_датами = [в for в in вікна if в["state"] == "EXTRACTED"]
+    # ── ТОНКИЙ ЧИТАЛЬНИЙ АДАПТЕР СПІЛЬНОГО КОНТЕКСТУ · §11, A18 ──────
+    #
+    # «Сівба» бачить ТУ САМУ адресу контексту, що й D1, і той самий
+    # погодний сигнал старту. Власного обчислення тут немає, і гривня
+    # норми вдруге не бронюється: один effect ID, не два.
+    о.components = dict(о.components or {}, **{
+        "d1_shared_context_adapter": адаптер_сівби(ц, дані),
+    })
     if з_датами:
         о.components = dict(о.components, **{
             "sourced_sowing_windows": вікна,

@@ -501,3 +501,12 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 .е03-wb-absent{color:var(--е03-текст-мʼякий,#50565e);font-style:italic}
 .е03-wb-state,.е03-wb-why{margin:.35rem 0 0;font-size:.76rem}
 .е03-wb-note{margin:.3rem 0 0;font-size:.72rem;color:var(--е03-текст-мʼякий,#50565e)}
+
+/* ── ВЗАЄМОДІЯ ГЕНОТИПУ Й ГУСТОТИ · перенесена у деталі обох дитин ──
+   Пункт був третьою дитиною рішення; Власник звів дитин до двох, і
+   зміст переїхав СЮДИ, а не зник. Стиль навмисно такий самий, як у
+   решти згортних пояснень деталі: це доказ, а не новий вузол. */
+.екран-03 .е03-interaction{margin-top:8px;padding:6px 8px;border:1px solid var(--е03-межа,#e2e6e0);border-radius:6px;background:var(--е03-тло-блок,#fbfcfa)}
+.екран-03 .е03-interaction summary{cursor:pointer;color:#5f6c5d;font-size:10px;font-weight:600}
+.екран-03 .е03-interaction p{margin:4px 0 0;color:#6d796a;font-size:9px;line-height:1.45}
+.екран-03 .е03-interaction code{font-size:9px;color:#4f5c4d;background:#f1f4ef;padding:0 3px;border-radius:3px}
