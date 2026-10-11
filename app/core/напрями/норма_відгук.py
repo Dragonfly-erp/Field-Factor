@@ -56,6 +56,8 @@ from app.core.напрями import наука as Н
 НИЖЧЕ_ДОВІДКИ = Н.НИЖЧЕ_ДОВІДКИ
 ВИЩЕ_ДОВІДКИ = Н.ВИЩЕ_ДОВІДКИ
 ВИЩЕ_БЕЗ_КАРИ = Н.ВИЩЕ_БЕЗ_КАРИ
+ВІДГУК_ПЛОСКИЙ = Н.ВІДГУК_ПЛОСКИЙ
+НЕ_ОЦІНЮВАНА = Н.НЕ_ОЦІНЮВАНА
 
 # ── ПРИДАТНІСТЬ ВХОДІВ · НАЗВАНИЙ РІВЕНЬ, НЕ ВИГАДАНИЙ МНОЖНИК ───────────
 #
@@ -127,6 +129,25 @@ def умови(контекст):
     }
 
 
+def не_можна_масштабувати(своя, цільова):
+    """Чи ці дві основи — РІЗНІ виміряні речі.
+
+    Переводити можна лише між масштабами ОДНІЄЇ речі: насінини на
+    гектар і насінини на квадратний метр — те саме посіяне насіння в
+    різних одиницях площі. Посіяне насіння й СТОЯННЯ рослин — різні
+    речі; чисті живі насінини — третя. Між ними правила немає, і
+    вигадувати його тут нікому не дозволено.
+    """
+    того_самого = (
+        {"SOWN_SEEDS_PER_HA", "SOWN_SEEDS_PER_SQ_M"},
+        {"ESTABLISHED_PLANTS_PER_HA", "ESTABLISHED_PLANTS_PER_SQ_M"},
+    )
+    if своя == цільова:
+        return False
+    return not any(своя in група and цільова in група
+                   for група in того_самого)
+
+
 def _основа(запис_норми):
     """Основа ЗАПИСАНОЇ норми у словнику експертних основ.
 
@@ -149,6 +170,97 @@ def _основа(запис_норми):
     if клас == Н.РОСЛИН_ГА:
         return "ESTABLISHED_PLANTS_PER_HA", float(число)
     return None, None
+
+
+def поверхня_майбутнього(модель_запис, умови_сезому, страта, норма,
+                        основа, база, проксі_чому):
+    """Відгук і риск через ДОПУСТИМИЙ ІНТЕРВАЛ норми, а не одна точка.
+
+    Координатор #6108397864 §1E: майбутній сигнал мусить давати відгук
+    і риск «across a feasible rate interval», з обома знаками й
+    низьким/центральним/високим там, де вони підтримані.
+
+    Точки тут НАЗВАНІ, а не згенеровані сіткою: межі довідки умов,
+    сама записана норма й межі перевіреної опори. Крок сітки був би
+    вигаданим параметром, а названа точка — ні.
+    """
+    м = модель_запис.get("expert_model") or {}
+    дов = страта.get("condition_reference") or {}
+    опора = м.get("support") or {}
+    точки = [
+        ("THE_RECORDED_RATE", норма,
+         "what this field actually sowed"),
+        ("THE_LOW_EDGE_OF_THE_CONDITION_REFERENCE", дов.get("low"),
+         "the lower edge of the band this stratum's source recommends"),
+        ("THE_HIGH_EDGE_OF_THE_CONDITION_REFERENCE", дов.get("high"),
+         "the upper edge of that band"),
+        ("THE_LOW_EDGE_OF_THE_TESTED_SUPPORT", опора.get("low"),
+         "the lowest rate the source actually tested; shown as an extreme "
+         "sensitivity, not as a candidate practice"),
+        ("THE_HIGH_EDGE_OF_THE_TESTED_SUPPORT", опора.get("high"),
+         "the highest rate the source actually tested; shown as an extreme "
+         "sensitivity, not as a candidate practice"),
+    ]
+    поверхня, бачені = [], set()
+    for імʼя, значення, чому in точки:
+        if не_число(значення):
+            continue
+        ключ = round(float(значення), 6)
+        if ключ in бачені:
+            continue
+        бачені.add(ключ)
+        читання = Н.експертний_відгук(модель_запис, умови_сезому, норма,
+                                      float(значення), основа)
+        рядок = {
+            "point": імʼя,
+            "rate": float(значення),
+            "rate_basis": основа,
+            "why_this_point_is_named": чому,
+            "state": читання.get("state"),
+        }
+        if (читання.get("state") == "EXPERT_RESPONSE_ESTIMATED"
+                and база is not None):
+            for к, суфікс in (("low", "_low"), ("central", ""),
+                              ("high", "_high")):
+                рядок["signed_delta_y%s_t_ha" % суфікс] = round(
+                    float(база) * float(читання["relative_%s" % к]), 6)
+        else:
+            рядок["why_no_number_here"] = читання.get("why")
+        поверхня.append(рядок)
+    числові = [р["signed_delta_y_t_ha"] for р in поверхня
+               if р.get("signed_delta_y_t_ha") is not None]
+    return {
+        "forward_response_surface": поверхня,
+        "surface_points_are_named_rates_not_a_generated_grid": True,
+        "surface_has_an_upside": any(ч > 1e-9 for ч in числові),
+        "surface_has_a_downside": any(ч < -1e-9 for ч in числові),
+        "a_downside_is_not_clipped_to_zero": True,
+        "support_edges_are_extreme_sensitivities_not_candidate_practices":
+            True,
+        # ── БАЗА МАЙБУТНЬОГО · НАЗВАНА ПРОКСІ, НЕ ОЧІКУВАНИЙ УРОЖАЙ ──
+        "forward_baseline": {
+            "value_t_ha": база,
+            "what_it_is": "THE_MEASURED_Y0_OF_THE_SEASON_THAT_ALREADY_"
+                          "HAPPENED",
+            "is_a_historical_proxy_not_an_expected_future_yield": True,
+            "why_it_is_used_anyway": proxy_чому(проксі_чому),
+            "its_uncertainty": (
+                "a future season's yield on this field is unknown: weather, "
+                "genotype and management will all differ. Every tonne figure "
+                "on this surface is therefore proportional to a HISTORICAL "
+                "yield, and scales with whatever the future yield turns out "
+                "to be"),
+            "no_future_season_observation_is_used": True,
+            "no_forecast_is_implied": True,
+        },
+    }
+
+
+def proxy_чому(_):
+    return ("it is the only yield this field has actually produced under "
+            "known conditions, so it is used as a declared SCALE for a "
+            "relative response, never as a prediction of next season's "
+            "yield")
 
 
 def _що_зняло_б(похідне):
@@ -383,11 +495,15 @@ def присуд(страта, норма):
             "model holds an under-seeding deficit on that side")
     кара = страта.get("deficit_above_optimum")
     if кара is None or float(кара) <= 0.0:
-        return ВИЩЕ_БЕЗ_КАРИ, None, (
+        # Координатор назвав цей стан окремо: відгук ПЛОСКИЙ. Позиція
+        # («вище довідки») не губиться — вона їде поруч, бо це інша
+        # річ, ніж сам присуд.
+        return ВІДГУК_ПЛОСКИЙ, None, (
             "the recorded rate lies ABOVE the condition reference, but this "
             "stratum declares the upper side of its curve a PLATEAU: the "
-            "source observed no decline there. No penalty is asserted where "
-            "none is supported, and no zero is drawn in its place")
+            "source observed no decline there. The response is FLAT on this "
+            "side, which is a statement about the source's resolution, not "
+            "a proven zero and not a claim that the rate was fine")
     return ВИЩЕ_ДОВІДКИ, верх, (
         "the recorded rate lies ABOVE the condition reference, and the model "
         "holds an over-seeding deficit on that side")
@@ -506,6 +622,10 @@ def оцінити(культура, контекст, запис_норми, з
     }
     if not моделі:
         return dict(базовий, state=БЕЗ_МОДЕЛІ,
+                    suitability=НЕ_ОЦІНЮВАНА,
+                    why_this_verdict="no expert response model is declared "
+                                     "for this crop group, so the recorded "
+                                     "rate cannot be assessed at all",
                     why="no expert response model is declared for this crop "
                         "group in the versioned authority")
     модель_запис = моделі[0]
@@ -528,9 +648,43 @@ def оцінити(культура, контекст, запис_норми, з
     базовий["recorded_rate_unit_text"] = (запис_норми or {}).get("unit_text")
     if норма is None:
         return dict(базовий, state=БЕЗ_НОРМИ,
+                    suitability=НЕ_ОЦІНЮВАНА,
+                    why_this_verdict="there is no recorded rate to assess; "
+                                     "no historical rate is invented in its "
+                                     "place",
                     why=(запис_норми or {}).get("why")
                         or "the operation journal records no seeding rate",
                     no_historical_rate_is_invented=True)
+    # ── ОСНОВА МУСИТЬ ЗБІГАТИСЬ ДО БУДЬ-ЯКОГО ПРИСУДУ ───────────────
+    #
+    # Знайдено власним контролем невідповідності джерела (§7.1): норма,
+    # записана як СТОЯННЯ рослин, порівнювалась із довідкою, оголошеною
+    # в ПОСІЯНИХ насінинах, і виходила «придатною». Це рівно те тихе
+    # рівняння стояння з посівом, яке §3 забороняє. Перевірка одиниці
+    # жила всередині `експертний_відгук`, тобто ПІСЛЯ присуду — тому
+    # присуд уже був хибним. Тепер вона стоїть перед ним.
+    #
+    # Маса — окремий випадок нижче: для неї існує оголошений похідний
+    # шлях, тож вона не відсікається тут.
+    if (основа != м.get("rate_basis")
+            and основа != "SOWN_KG_PER_HA"
+            and не_можна_масштабувати(основа, м.get("rate_basis"))):
+        return dict(базовий, state=Н.ОДИНИЦЯ_НЕ_ТА,
+                    suitability=НЕ_ОЦІНЮВАНА,
+                    why_this_verdict=(
+                        "the field records %s and this model's reference is "
+                        "declared in %s. These are different measured things, "
+                        "no conversion rule exists between them, and placing "
+                        "one on the other's band would silently equate a "
+                        "stand with a sowing" % (основа, м.get("rate_basis"))),
+                    why="the recorded basis does not match the model basis "
+                        "and no conversion rule exists",
+                    recorded_basis=основа,
+                    model_basis=м.get("rate_basis"),
+                    no_basis_is_silently_equated_with_another=True,
+                    what_would_unblock_it=[
+                        "a record in %s" % м.get("rate_basis"),
+                        "or a model declared in %s" % основа])
     if основа == "SOWN_KG_PER_HA" and м.get("rate_basis") != "SOWN_KG_PER_HA":
         # ── ПОХІДНЕ ПЕРЕТВОРЕННЯ · ДОЗВІЛ ВЛАСНИКА §5 ────────────────
         #
@@ -553,6 +707,9 @@ def оцінити(культура, контекст, запис_норми, з
         if похідне["state"] != ПОХІДНЕ_В_ОПОРІ:
             return dict(
                 спільне, state=Н.МАСА_БЕЗ_ТКВ,
+                suitability=НЕ_ОЦІНЮВАНА,
+                why_this_verdict=(похідне.get("why_this_state")
+                                  or похідне.get("why")),
                 why=похідне.get("why_this_state") or похідне.get("why"),
                 derived_conversion_state=похідне["state"],
                 what_would_unblock_it=_що_зняло_б(похідне),
@@ -578,6 +735,11 @@ def оцінити(культура, контекст, запис_норми, з
     страта, _ = Н._страта(м, умови_сезону)
     if страта is None:
         return dict(базовий, state=Н.СТРАТУ_НЕ_ВИЗНАЧЕНО,
+                    suitability=НЕ_ОЦІНЮВАНА,
+                    why_this_verdict="no declared stratum condition matches "
+                                     "this field-season, so there is no "
+                                     "context-specific reference to assess "
+                                     "the recorded rate against",
                     conditions_read=умови_сезону,
                     why="no declared stratum condition matches this "
                         "field-season and no stratum applies by default")
@@ -586,7 +748,14 @@ def оцінити(культура, контекст, запис_норми, з
     if страта.get("state"):
         базовий["stratum_id"] = страта.get("stratum_id")
         базовий["conditions_read"] = умови_сезону
+        # §1C · КЛАСИФІКАЦІЯ Є НАВІТЬ ТУТ. «Джерело різниці не
+        # виявило» — це окремий присуд, а не різновид невідомого й не
+        # нуль.
         return dict(базовий, state=страта["state"], why=страта.get("why"),
+                    suitability=ВІДГУК_ПЛОСКИЙ,
+                    why_this_verdict=страта.get("why"),
+                    response_is_flat_or_undetectable=True,
+                    this_is_a_detection_limit_not_a_proven_zero=True,
                     undetected_is_not_zero=True,
                     no_optimum_is_invented_for_a_no_effect_stratum=True)
     # ── ДОВІДКА УМОВ · РЕЗУЛЬТАТ ОЦІНКИ, А НЕ ОБРАНИЙ ВХІД ──────────
@@ -654,6 +823,37 @@ def оцінити(культура, контекст, запис_норми, з
             "and it is NOT proof that the recorded decision earned anything"),
         "no_opposite_endpoint_was_chosen_to_manufacture_a_positive": True,
     })
+    # ── ДОДАТНИЙ ІСТОРИЧНИЙ ВНЕСОК · ДОЗВОЛЕНИЙ, АЛЕ НЕ ЗВІДСИ ──────
+    #
+    # Координатор #6108397864 §1D дозволяє додатний внесок там, де
+    # записана практика СПРАВДІ перемагає ЗАХИЩУВАНУ альтернативу — і
+    # забороняє народжувати плюс із «гіршого протилежного краю».
+    #
+    # Захищуваної додатної альтернативи в ЦЬОМУ походженні немає, і це
+    # не недогляд, а властивість походження. Плече досліду, якого на
+    # цьому господарстві ніхто не сіяв, не є осмисленою базою
+    # порівняння; медіану практики господарства координатор прямо
+    # відкинув як агрономічний еталон. Єдина осмислена база для «ця
+    # норма виявилась кращою» — ВЛАСНИЙ парний контраст господарства в
+    # тому самому сезоні, і він живе у ВНУТРІШНЬОМУ походженні 2×2,
+    # де рахується самостійно й де сьогодні порожньо з названих
+    # причин. Тому тут стоїть НАЗВАНА відсутність, а не вигадане число.
+    базовий.update({
+        "no_defensible_positive_comparator_exists_in_this_origin": True,
+        "why_no_positive_is_claimed_here": (
+            "a positive historical contribution would need a comparator that "
+            "is credible for THIS field: a tested arm nobody here would have "
+            "sown is not one, and the farm's median practice is explicitly "
+            "not the agronomic reference. The one meaningful basis for 'this "
+            "rate turned out better' is the farm's own paired contrast in "
+            "the same season, which belongs to the INTERNAL origin of the "
+            "2x2 and is computed there on its own evidence"),
+        "where_a_positive_could_legitimately_come_from": (
+            "INTERNAL_FARM_EVIDENCE of the same pole, when matched peer arms "
+            "exist in the same season"),
+        "a_positive_is_permitted_by_the_directive_but_not_manufacturable_here":
+            True,
+    })
     # ── ПРИДАТНА Й ПЛАТО · ЧИСЛА НЕМА, І ЦЕ НЕ НУЛЬ ─────────────────
     if край is None:
         return dict(
@@ -682,7 +882,11 @@ def оцінити(культура, контекст, запис_норми, з
                                  основа)
     базовий["reference_edge_compared_against"] = край
     if відгук.get("state") != "EXPERT_RESPONSE_ESTIMATED":
+        # Присуд про ПОЛОЖЕННЯ норми вже винесено вище й лишається
+        # чинним; не оцінюваною стає сама ВЕЛИЧИНА.
         return dict(базовий, state=відгук["state"], why=відгук.get("why"),
+                    magnitude_is_not_assessable=True,
+                    why_the_magnitude_is_not_assessable=відгук.get("why"),
                     undetected_is_not_zero=відгук.get(
                         "undetected_is_not_zero"),
                     support=відгук.get("support"))
@@ -715,6 +919,8 @@ def оцінити(культура, контекст, запис_норми, з
         a_negative_past_is_not_proven_historical_loss=True,
         # ── МАЙБУТНЄ · ТА САМА ВЕЛИЧИНА, ІНШЕ ТВЕРДЖЕННЯ ────────────
         forward_opportunity_signed_delta_y_t_ha=round(масштаб, 6),
+        **поверхня_майбутнього(модель_запис, умови_сезону, страта, норма,
+                               основа, round(float(факт), 6), None),
         forward_opportunity_meaning=(
             "what moving the rate to the near edge of the condition "
             "reference could add in a FUTURE season under the stated "

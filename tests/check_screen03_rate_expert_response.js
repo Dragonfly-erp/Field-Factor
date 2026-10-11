@@ -75,6 +75,22 @@ const ПОВНИЙ={
   they_must_never_be_summed:true,
   sensitivity_signed_delta_y_t_ha:-0.434129,
   sensitivity_is_a_labelled_reading_not_the_finding:true,
+  forward_response_surface:[
+    {point:'THE_RECORDED_RATE',rate:68000,rate_basis:'SOWN_SEEDS_PER_HA',
+     why_this_point_is_named:'what this field actually sowed',
+     signed_delta_y_t_ha:0,signed_delta_y_low_t_ha:0,signed_delta_y_high_t_ha:0},
+    {point:'THE_HIGH_EDGE_OF_THE_CONDITION_REFERENCE',rate:60000,rate_basis:'SOWN_SEEDS_PER_HA',
+     why_this_point_is_named:'the upper edge of that band',
+     signed_delta_y_t_ha:0.581263,signed_delta_y_low_t_ha:0.348758,signed_delta_y_high_t_ha:0.813768},
+    {point:'THE_HIGH_EDGE_OF_THE_TESTED_SUPPORT',rate:70000,rate_basis:'SOWN_SEEDS_PER_HA',
+     why_this_point_is_named:'the highest rate the source actually tested; shown as an extreme sensitivity, not as a candidate practice',
+     signed_delta_y_t_ha:-0.226044,signed_delta_y_low_t_ha:-0.316,signed_delta_y_high_t_ha:-0.135}],
+  surface_points_are_named_rates_not_a_generated_grid:true,
+  surface_has_an_upside:true,surface_has_a_downside:true,
+  forward_baseline:{value_t_ha:8.4,
+    what_it_is:'THE_MEASURED_Y0_OF_THE_SEASON_THAT_ALREADY_HAPPENED',
+    is_a_historical_proxy_not_an_expected_future_yield:true,
+    its_uncertainty:'a future season yield on this field is unknown'},
   input_applicability:'MATCHED_BUT_READ_DIMENSIONS_STAY_OUTSIDE_THE_MODEL',
   dimensions_the_stratum_uses:[],
   sensitivity_span_does_not_cover:['cation_exchange_capacity','row_spacing_cm'],
@@ -449,10 +465,61 @@ assert(/Повний текст цього джерела з цього сере
 assert(/DOI 10\.1002\/ael2\.20080/.test(зРеферату),
   'with its DOI available');
 
+/* ── 16 · ПʼЯТЬ СТАНІВ ПРИДАТНОСТІ МАЮТЬ ОКРЕМІ СЛОВА ────────────
+   Координатор #6108397864 §1C і §7.2: TOO_LOW / IN_SUITABLE_BAND /
+   TOO_HIGH / FLAT-OR-UNDETECTABLE / NOT_ASSESSABLE мусять читатись як
+   пʼять різних відповідей, а не зливатись у «не встановлено». */
+const пʼять=['RECORDED_RATE_IS_BELOW_THE_CONDITION_REFERENCE',
+  'RECORDED_RATE_IS_SUITABLE_FOR_THESE_CONDITIONS',
+  'RECORDED_RATE_IS_ABOVE_THE_CONDITION_REFERENCE',
+  'RESPONSE_IS_FLAT_OR_UNDETECTABLE_FOR_THESE_CONDITIONS',
+  'SUITABILITY_IS_NOT_ASSESSABLE_FOR_THIS_FIELD_SEASON'];
+const слова=new Set();
+for(const стан of пʼять) {
+  const r=context.__expert(напрям({state:стан,suitability:стан,
+    recorded_rate:68000,recorded_rate_basis:'SOWN_SEEDS_PER_HA',
+    condition_reference_low:50000,condition_reference_high:60000,
+    condition_reference_unit:'SOWN_SEEDS_PER_HA'}));
+  const м=r.match(/е03-expert-verdict [a-z]+"><strong>([^<]+)</);
+  assert(м,`the verdict for ${стан} must render its own word`);
+  слова.add(м[1]);
+}
+assert.strictEqual(слова.size,5,
+  'all five suitability states must read as five different answers');
+/* Плоский відгук НЕ читається як «норма була доброю» і НЕ як нуль. */
+const плоскийВид=context.__expert(напрям({
+  state:'RESPONSE_IS_FLAT_OR_UNDETECTABLE_FOR_THESE_CONDITIONS',
+  suitability:'RESPONSE_IS_FLAT_OR_UNDETECTABLE_FOR_THESE_CONDITIONS',
+  recorded_rate:75000,recorded_rate_basis:'SOWN_SEEDS_PER_HA'}));
+assert(/МЕЖА ЧУТЛИВОСТІ джерела/.test(плоскийВид),
+  'a flat response must be named a detection limit');
+assert(/не доведений нуль/.test(плоскийВид)
+  &&/не «норма була доброю»/.test(плоскийВид),
+  'and must be distinguished from both a proven zero and a suitable rate');
+
+/* ── 17 · ПОВЕРХНЯ МАЙБУТНЬОГО Й НАЗВАНА БАЗА ────────────────────
+   §1E: відгук через допустимий ІНТЕРВАЛ, обидва знаки, і Y0 не має
+   права тихо стати очікуваним урожаєм наступного сезону. */
+assert(/Відгук через допустимий інтервал норми/.test(повний),
+  'the forward surface must be reachable');
+assert(/нижня межа довідки|верхня межа довідки/.test(повний),
+  'with its points named in Ukrainian');
+assert(/найвища ПЕРЕВІРЕНА норма/.test(повний),
+  'including the tested-support edge');
+assert(/крайня чутливість, а не варіанти для сівби/.test(повний),
+  'which must be declared an extreme sensitivity, not a candidate practice');
+assert(/Точки тут НАЗВАНІ, а не згенеровані сіткою/.test(повний),
+  'and the points must be declared named rather than a generated grid');
+assert(/\+0,58 т\/га/.test(повний)&&/-0,23 т\/га|−0,23 т\/га/.test(повний),
+  'both an upside and a downside must appear on the surface');
+assert(/історична ПРОКСІ для масштабу, а НЕ очікуваний урожай наступного року/
+  .test(повний),
+  'the baseline must be named a historical proxy, never an expected future yield');
+
 /* ── 12 · КОЖЕН КЛАС РОЗМІТКИ МАЄ СТИЛЬ ─────────────────────────── */
 const css=fs.readFileSync('app/web/звіт-03.css','utf8');
 const класи=new Set();
-for(const розмітка of [повний,придатна,плато,маса,зДовідкою,безДовідки,похідне,зРеферату])
+for(const розмітка of [повний,придатна,плато,маса,зДовідкою,безДовідки,похідне,зРеферату,плоскийВид])
   for(const m of розмітка.matchAll(/class="([^"]+)"/g))
     for(const к of m[1].split(/\s+/))if(к.startsWith('е03-'))класи.add(к);
 assert(класи.size>=5,'the expert block must emit its own named classes');

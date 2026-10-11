@@ -250,9 +250,13 @@ class ПрисудПроЗаписануНорму(unittest.TestCase):
         страта = {"condition_reference": {"low": 1.0, "high": 2.0},
                   "deficit_above_optimum": 0.0}
         вердикт, край, чому = НВ.присуд(страта, 3.0)
-        self.assertEqual(вердикт, НВ.ВИЩЕ_БЕЗ_КАРИ)
+        # Координатор #6108397864 §1C назвав цей стан окремо: відгук
+        # ПЛОСКИЙ. Позиція «вище довідки» лишається в тексті причини.
+        self.assertEqual(вердикт, НВ.ВІДГУК_ПЛОСКИЙ)
         self.assertIsNone(край)
         self.assertIn("PLATEAU", чому)
+        self.assertIn("ABOVE the condition reference", чому)
+        self.assertIn("not a proven zero", чому)
 
     def test_величина_рахується_проти_НАЙБЛИЖЧОЇ_межі_довідки(self):
         r = оцінка("Соняшник", 68.0)
@@ -708,6 +712,243 @@ class ПохіднаКількістьІзМаси(unittest.TestCase):
         self.assertFalse(r["is_canonical_envelope_money"])
         self.assertFalse(r["is_a_seeder_prescription"])
         self.assertEqual(r["evidence_strength"], "LOW")
+
+
+class ПʼятьСтанівРозрізнені(unittest.TestCase):
+    """Координатор #6108397864 §1C і §7.2 · рівно пʼять станів.
+
+    TOO_LOW / IN_SUITABLE_BAND / TOO_HIGH / FLAT-OR-UNDETECTABLE /
+    NOT_ASSESSABLE. Кожен мусить мати власну підставу, і жоден не
+    підмінюється ні іншим, ні вимушеним плюсом.
+    """
+
+    СУХО_М = {"seasonal_climate": {"precipitation_mm": 180.0},
+              "soil_context": {}}
+
+    def test_усі_пʼять_станів_досяжні_й_різні(self):
+        стани = {
+            Н.НИЖЧЕ_ДОВІДКИ: оцінка("Соняшник", 45.0),
+            Н.ПРИДАТНА: оцінка("Кукурудза на зерно", 75.0),
+            Н.ВИЩЕ_ДОВІДКИ: оцінка("Соняшник", 68.0),
+            Н.ВІДГУК_ПЛОСКИЙ: оцінка("Кукурудза на зерно", 75.0,
+                                     контекст=self.СУХО_М),
+            Н.НЕ_ОЦІНЮВАНА: оцінка("Пшениця озима", 259.0, "KG_PER_HA"),
+        }
+        for очікуваний, r in стани.items():
+            self.assertEqual(r["suitability"], очікуваний)
+            self.assertTrue(r["why_this_verdict"], очікуваний)
+        self.assertEqual(len(set(стани)), 5)
+        self.assertEqual(set(стани), set(Н.ПРИСУДИ))
+
+    def test_жоден_стан_не_дає_вимушеного_плюса(self):
+        for r in (оцінка("Соняшник", 45.0),
+                  оцінка("Кукурудза на зерно", 75.0),
+                  оцінка("Соняшник", 68.0),
+                  оцінка("Кукурудза на зерно", 75.0, контекст=self.СУХО_М),
+                  оцінка("Пшениця озима", 259.0, "KG_PER_HA")):
+            знак = r.get("signed_delta_y_t_ha")
+            self.assertTrue(знак is None or знак < 0, r["suitability"])
+
+    def test_плоский_НЕ_придатний_і_НЕ_нуль_і_НЕ_невідомий(self):
+        плоский = оцінка("Кукурудза на зерно", 75.0, контекст=self.СУХО_М)
+        self.assertEqual(плоский["suitability"], Н.ВІДГУК_ПЛОСКИЙ)
+        self.assertTrue(плоский["response_is_flat_or_undetectable"])
+        self.assertTrue(плоский["this_is_a_detection_limit_not_a_proven_zero"])
+        self.assertTrue(плоский["undetected_is_not_zero"])
+        self.assertNotEqual(плоский["suitability"], Н.ПРИДАТНА)
+        self.assertNotEqual(плоский["suitability"], Н.НЕ_ОЦІНЮВАНА)
+
+    def test_не_оцінювана_НЕ_те_саме_що_плоский(self):
+        не_оц = оцінка("Пшениця озима", 259.0, "KG_PER_HA")
+        плоский = оцінка("Кукурудза на зерно", 75.0, контекст=self.СУХО_М)
+        self.assertNotEqual(не_оц["suitability"], плоский["suitability"])
+        self.assertFalse(не_оц.get("response_is_flat_or_undetectable"))
+
+    def test_КОЖЕН_шлях_несе_класифікацію(self):
+        """§3: «every attempted case must have a true classification»."""
+        випадки = [
+            оцінка("Гречка", 300.0),                       # без норми? ні
+            НВ.оцінити("Гречка", ВОЛОГО, норма(None, None), ЗНАК, ЦІНА, None),
+            оцінка("Соняшник", 95.0),                      # поза опорою
+            оцінка("Кукурудза на зерно", 75.0,
+                   контекст=БЕЗ_ОПАДІВ),                   # страти немає
+            оцінка("Соя", 194.0, "KG_PER_HA"),             # маса без якоря
+            оцінка("Соняшник", 68.0,
+                   знак={"actual_yield_t_ha": None}),      # без урожаю
+        ]
+        for r in випадки:
+            self.assertIn(r["suitability"], Н.ПРИСУДИ,
+                          "%s -> %s" % (r["state"], r.get("suitability")))
+            self.assertTrue(r.get("why_this_verdict") or r.get("why"))
+
+
+class ПридатністьЗалежитьВідУмовПоля(unittest.TestCase):
+    """Координатор #6108397864 §7.1 · та сама норма, різні умови.
+
+    Та сама записана норма за різних правдоподібних ґрунтово-погодних
+    умов мусить дати або ІНШИЙ захищуваний присуд, або ЯВНО ширшу
+    невизначеність чи UNKNOWN — і ніколи вигадане жорстке правило.
+    """
+
+    НОРМА = 80.0          # кукурудза 80 тис. — приклад Власника
+
+    def умови(self, опади, ґрунт=None, тепло=None):
+        к = {"seasonal_climate": {"precipitation_mm": опади},
+             "soil_context": ґрунт or {}}
+        if тепло is not None:
+            к["seasonal_climate"]["heat_sum_above_10"] = тепло
+        return к
+
+    def test_напружений_пісок_проти_спроможного_ґрунту(self):
+        """ЄКО/органіка різні — присуд той самий, і це ЧЕСНО.
+
+        Жодне джерело бібліотеки не дало схилу на одиницю ЄКО, тож
+        вигадувати різний присуд тут було б саме тим «fake hardcoded
+        rule», який координатор забороняє. Різниця мусить бути ВИДНОЮ
+        в прочитаних умовах, а не в числі.
+        """
+        пісок = оцінка("Кукурудза на зерно", self.НОРМА, контекст=self.умови(
+            440.0, {"CEC_cmol_kg": 7.0, "organic_matter": 1.1}))
+        спроможний = оцінка("Кукурудза на зерно", self.НОРМА,
+                            контекст=self.умови(
+                                440.0, {"CEC_cmol_kg": 22.0,
+                                         "organic_matter": 4.3}))
+        self.assertEqual(пісок["suitability"], спроможний["suitability"])
+        self.assertEqual(пісок["signed_delta_y_t_ha"],
+                         спроможний["signed_delta_y_t_ha"])
+        # Але обидва значення ПРОЧИТАНІ, видимі й названі непокритими.
+        self.assertEqual(пісок["conditions_read"]["cation_exchange_capacity"],
+                         7.0)
+        self.assertEqual(
+            спроможний["conditions_read"]["cation_exchange_capacity"], 22.0)
+        for r in (пісок, спроможний):
+            self.assertIn("cation_exchange_capacity",
+                          r["sensitivity_span_does_not_cover"])
+            self.assertTrue(
+                r["no_widening_factor_was_invented_for_the_unmodelled_"
+                  "dimensions"])
+
+    def test_опади_змінюють_ПРИСУД_бо_модель_їх_використовує(self):
+        волого = оцінка("Кукурудза на зерно", self.НОРМА,
+                        контекст=self.умови(440.0))
+        сухо = оцінка("Кукурудза на зерно", self.НОРМА,
+                      контекст=self.умови(180.0))
+        self.assertNotEqual(волого["suitability"], сухо["suitability"])
+        self.assertEqual(волого["suitability"], Н.ПРИДАТНА)
+        self.assertEqual(сухо["suitability"], Н.ВІДГУК_ПЛОСКИЙ)
+
+    def test_невідома_ЄКО_НАЗВАНА_відсутньою_і_числа_не_рухає(self):
+        """Рівень придатності рухається з ПОВНОТОЮ входів, і це
+        перевіряється окремо в `ПридатністьВходівІНевизначеність`. Тут
+        важливе інше: відсутня ЄКО названа ВІДСУТНЬОЮ, а не нулем, і
+        точкова оцінка від цього не змінюється ні на крок.
+        """
+        відома = оцінка("Кукурудза на зерно", self.НОРМА, контекст=self.умови(
+            440.0, {"CEC_cmol_kg": 15.0, "organic_matter": 3.0}, 2400.0))
+        невідома = оцінка("Кукурудза на зерно", self.НОРМА,
+                          контекст=self.умови(440.0))
+        self.assertEqual(відома["suitability"], невідома["suitability"])
+        self.assertEqual(відома["signed_delta_y_t_ha"],
+                         невідома["signed_delta_y_t_ha"])
+        self.assertIn("cation_exchange_capacity",
+                      невідома["dimensions_absent_on_this_field_season"])
+        self.assertNotIn("cation_exchange_capacity",
+                         відома["dimensions_absent_on_this_field_season"])
+        self.assertIsNone(
+            невідома["conditions_read"]["cation_exchange_capacity"])
+
+    def test_контроль_невідповідності_джерела(self):
+        """Запис, чия ОСНОВА не та, не оцінюється ВЗАГАЛІ.
+
+        Цей тест знайшов справжній дефект: норма, записана як СТОЯННЯ
+        рослин, порівнювалась із довідкою в ПОСІЯНИХ насінинах і
+        виходила «придатною». Перевірка одиниці жила після присуду,
+        тому присуд уже був хибним. Тепер вона стоїть ПЕРЕД ним.
+        """
+        r = оцінка("Кукурудза на зерно", 75000.0, Н.РОСЛИН_ГА)
+        self.assertEqual(r["state"], Н.ОДИНИЦЯ_НЕ_ТА)
+        self.assertEqual(r["suitability"], Н.НЕ_ОЦІНЮВАНА)
+        self.assertIsNone(r.get("signed_delta_y_t_ha"))
+        self.assertTrue(r["no_basis_is_silently_equated_with_another"])
+        self.assertEqual(r["recorded_basis"], "ESTABLISHED_PLANTS_PER_HA")
+        self.assertEqual(r["model_basis"], "SOWN_SEEDS_PER_HA")
+        self.assertIn("stand with a sowing", r["why_this_verdict"])
+
+    def test_масштаб_ОДНІЄЇ_речі_лишається_дозволеним(self):
+        """Тисячі насінин і насінини — те саме посіяне насіння."""
+        тис = оцінка("Кукурудза на зерно", 75.0, Н.ТИС_НАСІНИН_ГА)
+        шт = оцінка("Кукурудза на зерно", 75000.0, Н.НАСІНИН_ГА)
+        self.assertEqual(тис["suitability"], Н.ПРИДАТНА)
+        self.assertEqual(шт["suitability"], Н.ПРИДАТНА)
+        self.assertFalse(НВ.не_можна_масштабувати("SOWN_SEEDS_PER_HA",
+                                                  "SOWN_SEEDS_PER_SQ_M"))
+        # А між посівом і стоянням — ніколи.
+        self.assertTrue(НВ.не_можна_масштабувати(
+            "ESTABLISHED_PLANTS_PER_HA", "SOWN_SEEDS_PER_HA"))
+        self.assertTrue(НВ.не_можна_масштабувати(
+            "PURE_LIVE_SEEDS_PER_SQ_M", "SOWN_SEEDS_PER_SQ_M"))
+
+    def test_гола_довідкова_смуга_НЕ_оцінюється_в_гривні(self):
+        """§7.3 · advisory band alone cannot be valuated."""
+        д = НВ.довідка("winter_wheat", "SOWN_KG_PER_HA", 259.0)
+        self.assertTrue(д["produces_no_money"])
+        self.assertTrue(д["produces_no_yield_response"])
+        r = оцінка("Пшениця озима", 259.0, "KG_PER_HA")
+        self.assertIsNone(
+            r.get("expert_modelled_conditional_gross_uah_per_ha"))
+
+
+class ПоверхняМайбутньогоІБаза(unittest.TestCase):
+    """Координатор #6108397864 §1E · інтервал, обидва знаки, названа база."""
+
+    def test_поверхня_це_НАЗВАНІ_точки_а_не_сітка(self):
+        r = оцінка("Соняшник", 68.0)
+        п = r["forward_response_surface"]
+        self.assertGreaterEqual(len(п), 4)
+        self.assertTrue(r["surface_points_are_named_rates_not_a_generated_"
+                          "grid"])
+        for точка in п:
+            self.assertTrue(точка["point"])
+            self.assertTrue(точка["why_this_point_is_named"])
+            self.assertEqual(точка["rate_basis"], "SOWN_SEEDS_PER_HA")
+
+    def test_поверхня_має_ОБИДВА_боки(self):
+        r = оцінка("Соняшник", 68.0)
+        self.assertTrue(r["surface_has_an_upside"])
+        self.assertTrue(r["surface_has_a_downside"])
+        self.assertTrue(r["a_downside_is_not_clipped_to_zero"])
+
+    def test_краї_опори_підписані_крайньою_чутливістю(self):
+        r = оцінка("Соняшник", 68.0)
+        self.assertTrue(
+            r["support_edges_are_extreme_sensitivities_not_candidate_"
+              "practices"])
+        краї = [т for т in r["forward_response_surface"]
+                if "TESTED_SUPPORT" in т["point"]]
+        self.assertTrue(краї)
+        for т in краї:
+            self.assertIn("not as a candidate practice",
+                          т["why_this_point_is_named"])
+
+    def test_база_майбутнього_НАЗВАНА_проксі_а_не_очікуваний_урожай(self):
+        б = оцінка("Соняшник", 68.0)["forward_baseline"]
+        self.assertEqual(б["value_t_ha"], 8.4)
+        self.assertEqual(б["what_it_is"],
+                         "THE_MEASURED_Y0_OF_THE_SEASON_THAT_ALREADY_HAPPENED")
+        self.assertTrue(б["is_a_historical_proxy_not_an_expected_future_yield"])
+        self.assertIn("never as a prediction", б["why_it_is_used_anyway"])
+        self.assertTrue(б["its_uncertainty"])
+        self.assertTrue(б["no_future_season_observation_is_used"])
+        self.assertTrue(б["no_forecast_is_implied"])
+
+    def test_низький_центральний_високий_на_кожній_числовій_точці(self):
+        r = оцінка("Соняшник", 68.0)
+        числові = [т for т in r["forward_response_surface"]
+                   if т.get("signed_delta_y_t_ha") is not None]
+        self.assertTrue(числові)
+        for т in числові:
+            self.assertIn("signed_delta_y_low_t_ha", т)
+            self.assertIn("signed_delta_y_high_t_ha", т)
 
 
 class ДовідкаВЗаписанійОдиниці(unittest.TestCase):
