@@ -1276,9 +1276,12 @@ window.Фактор03 = (() => {
     RECORDED_RATE_IS_ABOVE_THE_REFERENCE_BUT_NO_PENALTY_IS_SUPPORTED:{
       слово:'норма вище довідки · кари джерело не бачило',тон:'unknown',
       пояснення:'Записана норма вища за довідку, але верхній бік кривої тут оголошений ПЛАТО: спаду джерело не спостерігало. Кари, якої ніхто не міряв, ми не нараховуємо — і нуля замість неї не малюємо.'},
-    SUITABILITY_IS_NOT_DETERMINABLE_FOR_THIS_FIELD_SEASON:{
-      слово:'придатність не визначається',тон:'unknown',
-      пояснення:'Для цього поле-сезону присуду про норму винести не з чого, і причина названа окремо.'},
+    RESPONSE_IS_FLAT_OR_UNDETECTABLE_FOR_THESE_CONDITIONS:{
+      слово:'відгук плоский або невиявний',тон:'unknown',
+      пояснення:'Для таких умов джерело різниці від норми не виявило. Це МЕЖА ЧУТЛИВОСТІ джерела, а не доведений нуль і не «норма була доброю»: питання ставилось, і відповідь — що видимої різниці тут немає.'},
+    SUITABILITY_IS_NOT_ASSESSABLE_FOR_THIS_FIELD_SEASON:{
+      слово:'придатність не оцінювана',тон:'unknown',
+      пояснення:'Присуду про норму тут винести не з чого, і причина названа окремо. Це не нуль і не «все гаразд».'},
   };
   const d1RateVerdict=value=>d1RateVerdicts[String(value||'').trim()]||null;
   /* ПРИДАТНІСТЬ ВХОДІВ. Координатор #6108302230 §2: межу треба
@@ -1403,10 +1406,21 @@ window.Фактор03 = (() => {
       : `<small>${esc(ukrainianApiText(e.money_withheld_because)||d1CellReason(e.money_withheld_because)||'умовної гривні немає')}</small>`;
     const майбутнє=isApiNumber(e.forward_opportunity_signed_delta_y_t_ha)
       ? `<p class="е03-expert-forward">Якщо наступного сезону норму привести до довідки: <strong class="positive">${esc(d1SignedTonnes(e.forward_opportunity_signed_delta_y_t_ha))}</strong>. Це ТА САМА величина, прочитана як МАЙБУТНЯ можливість, а не друга сума: два полюси не додаються.</p>`:'';
+    const поверхня=(e.forward_response_surface||[]).filter(т=>isApiNumber(т.signed_delta_y_t_ha));
+    const назвиТочок={
+      THE_RECORDED_RATE:'записана норма',
+      THE_LOW_EDGE_OF_THE_CONDITION_REFERENCE:'нижня межа довідки',
+      THE_HIGH_EDGE_OF_THE_CONDITION_REFERENCE:'верхня межа довідки',
+      THE_LOW_EDGE_OF_THE_TESTED_SUPPORT:'найнижча ПЕРЕВІРЕНА норма',
+      THE_HIGH_EDGE_OF_THE_TESTED_SUPPORT:'найвища ПЕРЕВІРЕНА норма',
+    };
+    const база=e.forward_baseline||{};
+    const поверхняРядок=поверхня.length
+      ? `<details class="е03-expert-surface"><summary>Відгук через допустимий інтервал норми (${поверхня.length} названих точок)</summary><ul>${поверхня.map(т=>`<li>${esc(назвиТочок[т.point]||т.point)} — <b>${esc(d1RateNumber(т.rate,т.rate_basis))}</b>: <strong class="${Number(т.signed_delta_y_t_ha)>0?'positive':Number(т.signed_delta_y_t_ha)<0?'negative':'neutral'}">${esc(d1SignedTonnes(т.signed_delta_y_t_ha))}</strong>${isApiNumber(т.signed_delta_y_low_t_ha)?` <small>(${esc(d1SignedTonnes(т.signed_delta_y_low_t_ha))} … ${esc(d1SignedTonnes(т.signed_delta_y_high_t_ha))})</small>`:''} <small>${esc(т.why_this_point_is_named||'')}</small></li>`).join('')}</ul><p>Точки тут НАЗВАНІ, а не згенеровані сіткою. Краї перевіреної опори — крайня чутливість, а не варіанти для сівби.</p>${isApiNumber(база.value_t_ha)?`<p><b>База:</b> ${esc(d1SignedTonnes(база.value_t_ha).replace(/^\+/,''))} — це ВИМІРЯНИЙ урожай сезону, що вже стався, тобто історична ПРОКСІ для масштабу, а НЕ очікуваний урожай наступного року. ${esc(база.its_uncertainty||'')}</p>`:''}</details>`:'';
     const чутл=isApiNumber(e.sensitivity_signed_delta_y_t_ha)
       ? `<p class="е03-expert-sensitivity">Помічена чутливість (рух до дальшої межі довідки): <strong class="negative">${esc(d1SignedTonnes(e.sensitivity_signed_delta_y_t_ha))}</strong>. Це риск-читання, а не доказ, що записане рішення щось заробило.</p>`:'';
     return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}${придатність}
-      <p class="е03-expert-main">Чого нормі не вистачило проти довідки: <strong class="negative">${esc(d1SignedTonnes(e.signed_delta_y_t_ha))}</strong> <small>(чутливість ${esc(d1SignedTonnes(e.signed_delta_y_low_t_ha))} … ${esc(d1SignedTonnes(e.signed_delta_y_high_t_ha))})</small> ${гроші}</p>${майбутнє}${чутл}
+      <p class="е03-expert-main">Чого нормі не вистачило проти довідки: <strong class="negative">${esc(d1SignedTonnes(e.signed_delta_y_t_ha))}</strong> <small>(чутливість ${esc(d1SignedTonnes(e.signed_delta_y_low_t_ha))} … ${esc(d1SignedTonnes(e.signed_delta_y_high_t_ha))})</small> ${гроші}</p>${майбутнє}${поверхняРядок}${чутл}
       ${пояснення?`<p class="е03-expert-note">${esc(пояснення)}</p>`:''}
       <details class="е03-expert-why"><summary>Чому?</summary><p>Діапазон — ЕКСПЕРТНА чутливість, а не довірчий інтервал. Жоден із якорів цієї бібліотеки точки розвороту кривої НЕ локалізував, тому найвища перевірена норма не є оптимумом цього поля.</p>${e.why_no_turning_point_was_located?`<p>${esc(e.why_no_turning_point_was_located)}</p>`:''}${e.why_this_comparator_is_credible_here?`<p><b>Чому цей компаратор кредитний саме тут:</b> ${esc(e.why_this_comparator_is_credible_here)}</p>`:''}${(e.dimensions_read_but_outside_the_model||[]).length?`<p><b>Прочитано, але поза моделлю:</b></p><ul>${e.dimensions_read_but_outside_the_model.map(п=>`<li><b>${esc(d1Dimension(п.dimension))}</b>${п.is_present?'':' (на цьому поле-сезоні відсутній)'} — ${esc(п.why_the_model_cannot_use_it||'')}</li>`).join('')}</ul>`:''}${(e.expert_parameters||[]).length?`<ul>${e.expert_parameters.map(п=>`<li><b>${esc(п.parameter)}</b>: ${esc(String(п.value))} — ${esc(п.anchored_on||'')}</li>`).join('')}</ul>`:''}${(e.transfer_limits||[]).length?`<p><b>Межі переносу:</b></p><ul>${e.transfer_limits.map(м=>`<li>${esc(м)}</li>`).join('')}</ul>`:''}${(e.source_anchors||[]).length?`<p><b>Якорі джерел:</b></p><ul>${e.source_anchors.map(я=>`<li>${esc(я.citation||я.doi||я.url||'')} — доводить: ${esc(я.what_it_establishes||'')} · НЕ доводить: ${esc(я.what_it_does_not_establish||'')}</li>`).join('')}</ul>`:''}</details></section>`;
   }

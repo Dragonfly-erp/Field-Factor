@@ -482,3 +482,5 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
   color: var(--е03-текст-тихий, #5a6672);
 }
 .е03-derived-why { margin-top: .35rem; font-size: .82rem; }
+.е03-expert-surface { margin-top: .35rem; font-size: .84rem; }
+.е03-expert-surface ul { margin: .25rem 0 .25rem 1rem; padding: 0; }
