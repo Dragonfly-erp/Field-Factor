@@ -336,6 +336,12 @@ def гібрид(ц, дані, знак=None):
     о.state = ОЦІНЕНО if гібр else ОЦІНЕНО_ЧАСТКОВО
     if гібр:
         о.positive.append({
+            # ── ВЛАСНИК СКЛАДОВОЇ ОГОЛОШЕНИЙ ЯВНО ────────────────────
+            #
+            # Без цього ключа клієнт не може відрізнити генотипове
+            # свідчення від нормового, і в дитині рішення «Норма
+            # висіву» генотипів присуд читався б як нормовий.
+            "component": D1.ГЕНОТИП,
             "what": "the hybrid or variety actually sown is documented",
             "hybrid": гібр,
             "why_it_matters": "a named hybrid makes maturity and placement "
@@ -348,7 +354,8 @@ def гібрид(ц, дані, знак=None):
                                "carries no hybrid or variety",
             "consequence": "maturity group and cultivar suitability cannot be "
                            "judged; no suitability score is manufactured"})
-        о.unknown.append({"what": "hybrid or variety suitability",
+        о.unknown.append({"component": D1.ГЕНОТИП,
+                          "what": "hybrid or variety suitability",
                           "why": "no cultivar recorded for this field-season"})
     # ── D1 · ЧИСЛО НАПРЯМУ ───────────────────────────────────────────
     #
@@ -440,6 +447,7 @@ def гібрид(ц, дані, знак=None):
             "is_strict_historical_attribution": False})
     elif іст_стан == D1.ЗАПИСАНЕ_КРАЩЕ:
         о.positive.append({
+            "component": o_іст.get("subtype"),
             "what": "the recorded hybrid outperformed the compared "
                     "alternative on this farm in this season",
             "ratio_alternative_over_recorded": o_іст.get(
@@ -448,6 +456,7 @@ def гібрид(ц, дані, знак=None):
                               "loss, and it is never valued as one"})
     elif іст_стан == D1.БЕЗ_МАТЕРІАЛЬНОГО_ЕФЕКТУ:
         о.neutral.append({
+            "component": o_іст.get("subtype"),
             "what": "no material effect of the recorded hybrid or seeding "
                     "rate was established for this season",
             "evidence_class": o_іст.get("evidence_class")})
@@ -462,6 +471,7 @@ def гібрид(ц, дані, знак=None):
         # є, і вона — смуга, а не нуль.
         if складова.get("status") == D1.НЕ_ВИЯВЛЕНО_ЕФЕКТУ:
             о.unknown.append({
+                "component": складова.get("subtype"),
                 "what": "the yield effect of the %s on this field-season"
                         % імʼя,
                 "why": "the only admissible source could not detect a "
@@ -476,6 +486,7 @@ def гібрид(ц, дані, знак=None):
         if складова.get("status") != D1.НЕ_ОЦІНЕНО_СКЛАДОВА:
             continue
         о.unknown.append({
+            "component": складова.get("subtype"),
             "what": "the yield effect of the %s on this field-season" % імʼя,
             "why": складова.get("reason"),
             "unknown_was_not_replaced_by_zero": True})

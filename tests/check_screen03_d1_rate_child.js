@@ -277,10 +277,15 @@ const решітка=блок(зГеном,'е03-rate-grid','е03-rate-note');
 assert(!/2,17|2,169/.test(решітка),
   'a genotype number must never appear inside the rate 2×2 grid');
 const чуже=блок(зГеном,'е03-rate-foreign');
-assert(/\+2,17 т\/га/.test(чуже),'the direction-level contrast is shown as itself');
-assert(/добір гібриду \/ сорту/.test(чуже)&&/не є<\/b> результатом норми висіву/.test(чуже),
-  'the direction-level contrast must be labelled as NOT the rate number and name its component');
-assert(!/GENOTYPE/.test(чуже)&&!/не названій/.test(чуже),
+/* ЧУЖЕ ЧИСЛО НЕ ПОКАЗУЄТЬСЯ НАВІТЬ ПІДПИСАНИМ ЧУЖИМ. Підпис «це не
+   норма» не рятує: у поданні власника читач однаково бачить число. */
+assert(!/2,17|2,169|18 ?436|18436/.test(зГеном.replace(/\u00a0/g,' ')),
+  'a foreign component number must not appear anywhere in the rate child, not even labelled foreign');
+assert(/добір гібриду \/ сорту/.test(чуже)&&/оцінюється у своїй дитині рішення/.test(чуже),
+  'the foreign component is named in words, with where its number lives');
+assert(/не є результатом норми висіву/.test(чуже),
+  'and it is stated plainly that it is not the rate result');
+assert(!/GENOTYPE/.test(чуже)&&!/«інша»/.test(чуже),
   'the component must be named in Ukrainian, not left as a machine identifier or unnamed');
 vm.runInContext('globalThis.__d1Components=d1Components;',context);
 /* Назви складових оголошені в `наука.py`; клієнт не вигадує своїх і не
@@ -385,10 +390,27 @@ assert(!/0,10 т\/га|0,20 т\/га/.test(незгода),
    подати це як результат норми, не має права показати хибний нуль у
    блоці зиску чи ризику, і мусить лишити записану норму видимою. */
 const РЕКОРД={direction_key:'hybrid',direction_label:'Гібрид / сорт і норма висіву',
-  assessment_direction:'NEUTRAL',evaluation_state:'ESTIMATED',
+  /* КОНФЛІКТУЮЧИЙ ЗАГАЛЬНИЙ ПРИСУД: напрям оголошений СПРИЯТЛИВИМ, і
+     веде його генотип. У поданні норми цей присуд не має права стояти
+     як присуд норми. */
+  assessment_direction:'FAVORABLE',evaluation_state:'RESPONSE_ESTIMATED',
+  assessment_scope:'оцінка охоплює весь напрям',
   conditional_response:'RESPONSE_SUPPORTED',
   response_applicability:'перенесена модель відгуку застосовна до цього поля',
   production_risk:'ризик напряму описаний джерелом',
+  positive_evidence:[
+    {component:'GENOTYPE',what:'записаний гібрид перевищив порівняну альтернативу',
+     ratio_alternative_over_recorded:0.82},
+    {component:'SEEDING_DENSITY',what:'норму висіву записано з оголошеною одиницею'}],
+  negative_evidence:[
+    {component:'GENOTYPE',what:'орієнтовний діагностичний внесок генотипу',
+     effect_t_ha:2.169,orientative_diagnostic_uah_per_ha:'18436.50'}],
+  neutral_evidence:[
+    {what:'спостережуваний контраст культури проти власної медіани поля',
+     relative:1.19,is_causal_identification:false}],
+  unknown_evidence:[
+    {component:'SEEDING_DENSITY',what:'вплив норми висіву на цей поле-сезон',
+     why:'no comparable local contrast for this field-season'}],
   component_assessments:{
     rate_bipolar_2x2:matrix({}),
     rate:{peer_yield_comparison:{
@@ -404,11 +426,19 @@ const РЕКОРД={direction_key:'hybrid',direction_label:'Гібрид / со�
    {effect_claim_id:'effect.p2.booked_physical_loss',
     booked_physical_loss_t_ha:0.73,status:'BOOKED'}],
   strict_historical_attributions:[{strict_booked_t_ha:0.42}],
-  conditional_scenarios:[{is_d1_scenario:true,d1_component:'GENOTYPE',
-    conditional_delta_y:0,signed_conditional_delta_y:-2.0,
-    action_id:'action.select_hybrid',unit:'t/ha',
-    applicability:'перенесена модель',method_compatible:true,applicable:true,
-    valuation_eligible:false}],
+  conditional_scenarios:[
+    {is_d1_scenario:true,d1_component:'GENOTYPE',
+     conditional_delta_y:0,signed_conditional_delta_y:-2.0,
+     action_id:'action.select_hybrid',unit:'t/ha',
+     applicability:'перенесена модель',method_compatible:true,applicable:true,
+     valuation_eligible:false},
+    /* ВЛАСНИЙ СЦЕНАРІЙ НОРМИ З ПРОТИЛЕЖНИМ ЗНАКОМ: він мусить
+       ПЕРЕЖИТИ звуження, інакше дитина норми ховає власну відповідь. */
+    {is_d1_scenario:true,d1_component:'SEEDING_DENSITY',
+     conditional_delta_y:0.37,signed_conditional_delta_y:0.37,
+     action_id:'action.adjust_seeding_rate',unit:'t/ha',
+     applicability:'умовна експертна оцінка',method_compatible:true,
+     applicable:true,valuation_eligible:false}],
   quantities:{
     d1_selected_component:{value:'GENOTYPE',unit:'component',status:'COMPUTED'},
     d1_gene_ratio:{value:1.26,unit:'ratio',status:'COMPUTED'},
@@ -442,23 +472,80 @@ assert(/0,42/.test(повнаДеталь),
 assert(/0,73/.test(повнаДеталь),
   'a canonical non-D1 effect row must survive the owner scoping');
 /* Хибний нуль обрізаного сценарію не показується як «ризику немає». */
-assert(!/ΔY 0\b|ΔY 0,00|ΔY 0 т\/га/.test(повнаДеталь),
+/* Саме НУЛЬ, а не будь-яке число, що починається з нуля: «ΔY 0,37» —
+   законна власна відповідь норми, «ΔY 0» — обрізаний генотипів мінус. */
+assert(!/ΔY 0(?![,.\d])/.test(повнаДеталь)&&!/ΔY 0,00/.test(повнаДеталь),
   'a clipped zero must not be rendered as a true no-risk finding in the rate detail');
-assert(!/Умовні сценарії наступного сезону/.test(повнаДеталь),
-  'a genotype-owned scenario must not head the rate detail as a conditional scenario');
+/* Секція сценаріїв лишається — але ЛИШЕ з власним сценарієм норми.
+   Генотипів сценарій зі своїм обрізаним нулем сюди не входить. */
+assert(/Умовні сценарії наступного сезону/.test(повнаДеталь),
+  'the rate’s own scenario keeps its section');
+assert(/0,37/.test(повнаДеталь),'and its own signed number survives');
+assert(!/Розміщення культури|action\.select_hybrid|Добір гібриду/.test(
+  блок(повнаДеталь,'Умовні сценарії наступного сезону','е03-actions')),
+  'a genotype-owned scenario must not appear in the rate detail');
+const сценарії=блок(повнаДеталь,'Умовні сценарії наступного сезону','е03-actions');
+assert.strictEqual((сценарії.match(/<article/g)||[]).length,1,
+  'exactly one scenario article inside the rate detail: the rate’s own');
 assert(/Умовні сценарії наступного сезону/.test(безДитини),
   'the scenario section itself is not deleted for other views');
+assert.strictEqual((блок(безДитини,'Умовні сценарії наступного сезону',
+  'е03-actions').match(/<article/g)||[]).length,2,
+  'both scenarios are shown where no child narrows the view');
 /* Секція економіки не посилається на сценарії, яких тут немає. */
-assert(!/Див\. умовні сценарії вище/.test(повнаДеталь),
-  'the economics section must not point at scenarios this detail does not show');
-assert(/решітці 2×2 вище/.test(повнаДеталь),
+/* Коли власний сценарій норми Є, вказівник «див. сценарії вище»
+   правдивий. Коли власного немає — він брехав би, і тоді деталь мусить
+   вказувати на решітку 2×2. Перевіряються ОБА випадки. */
+assert(/Див\. умовні сценарії вище/.test(повнаДеталь),
+  'with its own scenario shown, the pointer to it is truthful');
+const безСвого=JSON.parse(JSON.stringify(РЕКОРД));
+безСвого.conditional_scenarios=безСвого.conditional_scenarios.filter(
+  s=>s.d1_component!=='SEEDING_DENSITY');
+state.decisionChild='Норма висіву';
+const лишеЧуже=context.__detail(безСвого);
+state.decisionChild=null;
+assert(!/Див\. умовні сценарії вище/.test(лишеЧуже),
+  'with no own scenario the economics section must not point at hidden ones');
+assert(/решітці 2×2 вище/.test(лишеЧуже),
   'it must point at the rate 2×2 instead');
+assert(!/Умовні сценарії наступного сезону/.test(лишеЧуже),
+  'and the scenario section itself disappears when only foreign scenarios exist');
 /* Застосовність і ризик рівня напряму не читаються як нормові. */
 assert(!/перенесена модель відгуку застосовна|ризик напряму описаний/.test(повнаДеталь),
   'direction-level applicability and risk belong to the winning component, not to the rate');
 /* Що поїхало до своєї дитини — НАЗВАНО. */
 assert(/е03-rate-scope/.test(повнаДеталь)&&/добір гібриду \/ сорту/.test(повнаДеталь),
   'what was moved out must be named, never silently dropped');
+
+/* ── ПРИСУД РІВНЯ НАПРЯМУ НЕ СТАЄ ПРИСУДОМ НОРМИ ─────────────────── */
+const голова=блок(повнаДеталь,'е03-detail-head','е03-rate-children');
+assert(/норма висіву/.test(голова),
+  'the heading must say the view is narrowed to the rate');
+/* Саме ПРИСУД, а не слово «Сприятливі» в заголовку секції свідчень. */
+assert(!/FAVORABLE/.test(повнаДеталь)&&!/Оцінка: <b>Сприятливо/.test(повнаДеталь)
+  &&!/>Сприятливо</.test(повнаДеталь),
+  'the direction-wide favourable verdict must not appear under the rate child');
+assert(!/оцінка охоплює весь напрям/.test(повнаДеталь),
+  'the direction-wide assessment scope must not be presented as the rate’s');
+assert(/низька доказовість/.test(голова),
+  'the rate view declares its own evidence level instead');
+assert(/Оцінка: <b>Сприятливо/.test(безДитини),
+  'the direction verdict is untouched where no child narrows the view');
+
+/* ── ЧУЖІ Й БЕЗВЛАСНІ СВІДЧЕННЯ НЕ ПРИПИСУЮТЬСЯ НОРМІ ───────────── */
+assert(!/записаний гібрид перевищив/.test(повнаДеталь),
+  'genotype-owned evidence must not appear under the rate child');
+assert(!/проти власної медіани поля/.test(повнаДеталь),
+  'direction-level evidence with no declared owner must not appear either');
+assert(/норму висіву записано з оголошеною одиницею/.test(повнаДеталь),
+  'rate-owned evidence must stay');
+assert(/е03-rate-evidence-scope/.test(повнаДеталь)
+  &&/інших складових/.test(повнаДеталь)
+  &&/без оголошеного власника/.test(повнаДеталь),
+  'what was withheld must be counted and named, never silently dropped');
+assert(/записаний гібрид перевищив/.test(безДитини)
+  &&/проти власної медіани поля/.test(безДитини),
+  'both are untouched in the direction’s own view');
 
 /* КОНТЕКСТ ЗАПИСАНОЇ НОРМИ ВИДНО. */
 assert(/65 тис\. насінин\/га/.test(повнаДеталь.replace(/\u00a0/g,' ')),
@@ -485,8 +572,13 @@ const своєЧисло=context.__detail(норм);
 state.decisionChild=null;
 assert(/0,55/.test(своєЧисло),
   'the rate’s OWN D1 number must not be hidden by the owner scoping');
-assert(!/е03-rate-scope/.test(своєЧисло),
-  'with nothing moved out there is no scope note to show');
+/* Рядок про ПЕРЕНЕСЕНІ ЧИСЛА відсутній, бо нічого не переносилось.
+   Рядок про свідчення інших складових — окремий клас, і він тут
+   законний: генотипові свідчення в цій фікстурі все одно є. */
+assert(!/е03-rate-scope"/.test(своєЧисло),
+  'with no numbers moved out there is no moved-out note');
+assert(/е03-rate-evidence-scope/.test(своєЧисло),
+  'the evidence-scope note stays, since foreign evidence still exists');
 assert(/Умовні сценарії наступного сезону/.test(своєЧисло),
   'a rate-owned scenario stays in the rate detail');
 
