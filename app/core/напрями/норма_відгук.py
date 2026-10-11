@@ -720,6 +720,13 @@ def _факти_для_книги(контекст, основа):
         "row_spacing_cm": (контекст or {}).get("row_spacing_cm"),
         "sowing_date": (контекст or {}).get("recorded_sowing_date"),
         "documented_genotype": (контекст or {}).get("documented_genotype"),
+        # Генетика йде у книгу ТРЬОМА незалежними ознаками: точна
+        # ідентичність для рядків «лише названий генотип», джерельне
+        # ФАО для рядків, що обмежують стиглість, і вид/качан для
+        # спеціалізацій. Жодна з них не виводиться з іншої.
+        "genotype_identity": (контекст or {}).get("genotype_identity"),
+        "genotype_characteristics": (контекст or {}).get(
+            "genotype_characteristics"),
     }
 
 

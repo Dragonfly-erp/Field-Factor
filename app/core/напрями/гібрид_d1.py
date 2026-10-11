@@ -37,6 +37,7 @@ from app.core.напрями import кількісно as КВ
 from app.core.напрями import наука as Н
 from app.core.напрями import норма_відгук as НВ
 from app.core.напрями import норма_книга as КНИГА
+from app.core.напрями import генотип as ГТ
 from app.core.напрями import оголошена_практика as ОП
 from app.core.напрями import погода_фази as ПФ
 from app.core.напрями import порівняння_норми as ПН
@@ -344,6 +345,8 @@ def контекст_поля(ц, дані):
     практика = місцева_практика(норма, інші, ц["season"])
     розбір = Н.одиниця_норми(норма)
     стояння = журнал.get("фактична_густота") or журнал.get("рослин_га")
+    ідентичність = ГТ.розібрати(гібрид)
+    паспорт = ГТ.характеристики(ідентичність)
     міжряддя = ОП.розвʼязати(
         "row_spacing_cm", ц["crop"], ц["season"],
         записане=_число(журнал.get("міжряддя_см")),
@@ -403,6 +406,18 @@ def контекст_поля(ц, дані):
             "source": "canonical field features; no invented values"},
         "measured_soil_zone_count": len(дані.унікальні_зони(ц["field"])),
         "recorded_hybrid": гібрид,
+        # ІДЕНТИЧНІСТЬ І ПАСПОРТ · окремо від сирого рядка накладної.
+        #
+        # `recorded_hybrid` — це те, що написав бухгалтер: назва разом
+        # з обробкою насіння, фасуванням і складським кодом. Рядок
+        # книги, обмежений названим генотипом, мусить звірятися з
+        # ІДЕНТИЧНІСТЮ, а не з цим текстом, інакше рядок для `LAURO`
+        # стає придатним для поля з `P9074`.
+        "genotype_identity": ідентичність,
+        "genotype_characteristics": паспорт,
+        "documented_genotype": (ідентичність.get("name")
+                                if ідентичність["state"] == ГТ.ОДНА
+                                else None),
         "genotype_release_year": журнал.get("рік_реєстрації_гібрида"),
         "alternative_genotype_release_year": None,
         "genotype_tillering_potential": None,

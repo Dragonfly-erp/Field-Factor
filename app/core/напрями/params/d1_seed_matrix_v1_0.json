@@ -115,6 +115,24 @@
      "state": "EXTRACTED",
      "why": null
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО 150–200 (ранньостиглі)",
+     "kind": "RANGE",
+     "fao_min": 150,
+     "fao_max": 200,
+     "expression": "ФАО 150–200"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 150–200 (ранньостиглі)",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 150–200 (ранньостиглі)"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -186,6 +204,24 @@
      "state": "EXTRACTED",
      "why": null
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО 200–250 (середньоранні)",
+     "kind": "RANGE",
+     "fao_min": 200,
+     "fao_max": 250,
+     "expression": "ФАО 200–250"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 200–250 (середньоранні)",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 200–250 (середньоранні)"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -253,6 +289,24 @@
      "why": null,
      "bound": "UPPER_ONLY"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО 260–300 (середньостиглі)",
+     "kind": "RANGE",
+     "fao_min": 260,
+     "fao_max": 300,
+     "expression": "ФАО 260–300"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 260–300 (середньостиглі)",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 260–300 (середньостиглі)"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -322,6 +376,24 @@
      "why": null,
      "bound": "UPPER_ONLY"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО 300–350 (середньостиглі)",
+     "kind": "RANGE",
+     "fao_min": 300,
+     "fao_max": 350,
+     "expression": "ФАО 300–350"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 300–350 (середньостиглі)",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 300–350 (середньостиглі)"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -391,6 +463,24 @@
      "state": "EXTRACTED",
      "why": null
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО 350–400 (середньопізні)",
+     "kind": "RANGE",
+     "fao_min": 350,
+     "fao_max": 400,
+     "expression": "ФАО 350–400"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 350–400 (середньопізні)",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 350–400 (середньопізні)"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -455,6 +545,24 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («оптимальний · сівба в оптимальне вікно; ґрунт ≥10 °C») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО 200–260; середовище високої врожайності (потенціал >12 т/га)",
+     "kind": "RANGE",
+     "fao_min": 200,
+     "fao_max": 260,
+     "expression": "ФАО 200–260"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 200–260; середовище високої врожайності (потенціал >12 т/га)",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 200–260; середовище високої врожайності (потенціал >12 т/га)"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -520,6 +628,24 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («оптимальний · ґрунт ≥10 °C») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО 180–300; середовище середньої врожайності (6,3–9,4 т/га), водолімітоване",
+     "kind": "RANGE",
+     "fao_min": 180,
+     "fao_max": 300,
+     "expression": "ФАО 180–300"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 180–300; середовище середньої врожайності (6,3–9,4 т/га), водолімітоване",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 180–300; середовище середньої врожайності (6,3–9,4 т/га), водолімітоване"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -584,6 +710,24 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («оптимальний · ґрунт ≥10 °C; у посушливих зонах — пізніший по») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО 150–300; середовище низької врожайності (<6,3 т/га), водолімітоване",
+     "kind": "RANGE",
+     "fao_min": 150,
+     "fao_max": 300,
+     "expression": "ФАО 150–300"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 150–300; середовище низької врожайності (<6,3 т/га), водолімітоване",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 150–300; середовище низької врожайності (<6,3 т/га), водолімітоване"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -656,6 +800,24 @@
      "state": "EXTRACTED",
      "why": null
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО ≤200",
+     "kind": "UPPER_LIMIT",
+     "fao_min": null,
+     "fao_max": 200,
+     "expression": "ФАО ≤200"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО ≤200",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО ≤200"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -726,6 +888,24 @@
      "state": "EXTRACTED",
      "why": null
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО 150–250",
+     "kind": "RANGE",
+     "fao_min": 150,
+     "fao_max": 250,
+     "expression": "ФАО 150–250"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 150–250",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 150–250"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -794,6 +974,24 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («оптимальний · ґрунт ≥10 °C») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО 150–260",
+     "kind": "RANGE",
+     "fao_min": 150,
+     "fao_max": 260,
+     "expression": "ФАО 150–260"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 150–260",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 150–260"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -857,6 +1055,28 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («оптимальний · північний Степ») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО 250–300 (ДН Стяг)",
+     "kind": "RANGE",
+     "fao_min": 250,
+     "fao_max": 300,
+     "expression": "ФАО 250–300"
+    },
+    "named_genotype": {
+     "state": "EXTRACTED",
+     "original": "ФАО 250–300 (ДН Стяг)",
+     "names": [
+      "ДН Стяг"
+     ],
+     "match_is_by_identity_not_by_presence": true,
+     "no_fuzzy_match_to_a_different_genotype": true
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 250–300 (ДН Стяг)"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -923,6 +1143,24 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («оптимальний · ґрунт ≥10 °C») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО 150–200",
+     "kind": "RANGE",
+     "fao_min": 150,
+     "fao_max": 200,
+     "expression": "ФАО 150–200"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 150–200",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 150–200"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -986,6 +1224,24 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («оптимальний · ґрунт ≥10 °C») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО 150–220",
+     "kind": "RANGE",
+     "fao_min": 150,
+     "fao_max": 220,
+     "expression": "ФАО 150–220"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 150–220",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 150–220"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1051,6 +1307,24 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («оптимальний · ґрунт ≥10 °C») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО 150–250",
+     "kind": "RANGE",
+     "fao_min": 150,
+     "fao_max": 250,
+     "expression": "ФАО 150–250"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 150–250",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 150–250"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1115,6 +1389,24 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («оптимальний · ґрунт ≥10 °C») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО 150–250",
+     "kind": "RANGE",
+     "fao_min": 150,
+     "fao_max": 250,
+     "expression": "ФАО 150–250"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 150–250",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 150–250"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1176,6 +1468,30 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («оптимальний · Лісостеп (північний схід)») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ДКС 3050 (ФАО 200)",
+     "kind": "POINT",
+     "fao_point": 200,
+     "fao_min": null,
+     "fao_max": null,
+     "a_point_is_not_a_band": true,
+     "expression": "ФАО 200"
+    },
+    "named_genotype": {
+     "state": "EXTRACTED",
+     "original": "ДКС 3050 (ФАО 200)",
+     "names": [
+      "ДКС 3050"
+     ],
+     "match_is_by_identity_not_by_presence": true,
+     "no_fuzzy_match_to_a_different_genotype": true
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ДКС 3050 (ФАО 200)"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1237,6 +1553,30 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («оптимальний · західний Лісостеп») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Анові КС (ФАО 220)",
+     "kind": "POINT",
+     "fao_point": 220,
+     "fao_min": null,
+     "fao_max": null,
+     "a_point_is_not_a_band": true,
+     "expression": "ФАО 220"
+    },
+    "named_genotype": {
+     "state": "EXTRACTED",
+     "original": "Анові КС (ФАО 220)",
+     "names": [
+      "Анові КС"
+     ],
+     "match_is_by_identity_not_by_presence": true,
+     "no_fuzzy_match_to_a_different_genotype": true
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Анові КС (ФАО 220)"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1298,6 +1638,30 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («оптимальний · Лісостеп (північний схід)») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ДКС 4531 (ФАО 350)",
+     "kind": "POINT",
+     "fao_point": 350,
+     "fao_min": null,
+     "fao_max": null,
+     "a_point_is_not_a_band": true,
+     "expression": "ФАО 350"
+    },
+    "named_genotype": {
+     "state": "EXTRACTED",
+     "original": "ДКС 4531 (ФАО 350)",
+     "names": [
+      "ДКС 4531"
+     ],
+     "match_is_by_identity_not_by_presence": true,
+     "no_fuzzy_match_to_a_different_genotype": true
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ДКС 4531 (ФАО 350)"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1359,6 +1723,30 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («оптимальний · Лісостеп (північний схід)») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ДКС 4608 (ФАО 380)",
+     "kind": "POINT",
+     "fao_point": 380,
+     "fao_min": null,
+     "fao_max": null,
+     "a_point_is_not_a_band": true,
+     "expression": "ФАО 380"
+    },
+    "named_genotype": {
+     "state": "EXTRACTED",
+     "original": "ДКС 4608 (ФАО 380)",
+     "names": [
+      "ДКС 4608"
+     ],
+     "match_is_by_identity_not_by_presence": true,
+     "no_fuzzy_match_to_a_different_genotype": true
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ДКС 4608 (ФАО 380)"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1422,6 +1810,24 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («оптимальний / пізній · Степ, богара») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО 180–300",
+     "kind": "RANGE",
+     "fao_min": 180,
+     "fao_max": 300,
+     "expression": "ФАО 180–300"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 180–300",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 180–300"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1495,6 +1901,24 @@
      "state": "EXTRACTED",
      "why": null
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО 200–300",
+     "kind": "RANGE",
+     "fao_min": 200,
+     "fao_max": 300,
+     "expression": "ФАО 200–300"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 200–300",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 200–300"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1561,6 +1985,24 @@
      "why": null,
      "bound": "LOWER_ONLY"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО ≤180 (тільки)",
+     "kind": "UPPER_LIMIT",
+     "fao_min": null,
+     "fao_max": 180,
+     "expression": "ФАО ≤180"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО ≤180 (тільки)",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО ≤180 (тільки)"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1620,6 +2062,30 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Нормальний строк для цього гібрида») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Недостатнє вологозабезпечення · LAURO, ФАО 300. Ґрунт і фазові опади ще треба зіставити.",
+     "kind": "POINT",
+     "fao_point": 300,
+     "fao_min": null,
+     "fao_max": null,
+     "a_point_is_not_a_band": true,
+     "expression": "ФАО 300"
+    },
+    "named_genotype": {
+     "state": "EXTRACTED",
+     "original": "Недостатнє вологозабезпечення · LAURO, ФАО 300. Ґрунт і фазові опади ще треба зіставити.",
+     "names": [
+      "LAURO"
+     ],
+     "match_is_by_identity_not_by_presence": true,
+     "no_fuzzy_match_to_a_different_genotype": true
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Недостатнє вологозабезпечення · LAURO, ФАО 300. Ґрунт і фазові опади ще треба зіставити."
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1679,6 +2145,30 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Нормальний строк для цього гібрида») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Середнє вологозабезпечення · LAURO, ФАО 300. Не прирівнювати до одного порогу річних опадів.",
+     "kind": "POINT",
+     "fao_point": 300,
+     "fao_min": null,
+     "fao_max": null,
+     "a_point_is_not_a_band": true,
+     "expression": "ФАО 300"
+    },
+    "named_genotype": {
+     "state": "EXTRACTED",
+     "original": "Середнє вологозабезпечення · LAURO, ФАО 300. Не прирівнювати до одного порогу річних опадів.",
+     "names": [
+      "LAURO"
+     ],
+     "match_is_by_identity_not_by_presence": true,
+     "no_fuzzy_match_to_a_different_genotype": true
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Середнє вологозабезпечення · LAURO, ФАО 300. Не прирівнювати до одного порогу річних опадів."
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1738,6 +2228,30 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Нормальний строк для цього гібрида») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Достатнє вологозабезпечення · LAURO, ФАО 300. Умови придатності — за джерелом, не довільне «>300 мм».",
+     "kind": "POINT",
+     "fao_point": 300,
+     "fao_min": null,
+     "fao_max": null,
+     "a_point_is_not_a_band": true,
+     "expression": "ФАО 300"
+    },
+    "named_genotype": {
+     "state": "EXTRACTED",
+     "original": "Достатнє вологозабезпечення · LAURO, ФАО 300. Умови придатності — за джерелом, не довільне «>300 мм».",
+     "names": [
+      "LAURO"
+     ],
+     "match_is_by_identity_not_by_presence": true,
+     "no_fuzzy_match_to_a_different_genotype": true
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Достатнє вологозабезпечення · LAURO, ФАО 300. Умови придатності — за джерелом, не довільне «>300 мм»."
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1797,6 +2311,30 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Нормальний строк для цього гібрида») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Недостатнє вологозабезпечення · ACUSTICA, ФАО 350. Окремий генетичний приклад.",
+     "kind": "POINT",
+     "fao_point": 350,
+     "fao_min": null,
+     "fao_max": null,
+     "a_point_is_not_a_band": true,
+     "expression": "ФАО 350"
+    },
+    "named_genotype": {
+     "state": "EXTRACTED",
+     "original": "Недостатнє вологозабезпечення · ACUSTICA, ФАО 350. Окремий генетичний приклад.",
+     "names": [
+      "ACUSTICA"
+     ],
+     "match_is_by_identity_not_by_presence": true,
+     "no_fuzzy_match_to_a_different_genotype": true
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Недостатнє вологозабезпечення · ACUSTICA, ФАО 350. Окремий генетичний приклад."
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1856,6 +2394,30 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Нормальний строк для цього гібрида») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Середнє вологозабезпечення · ACUSTICA, ФАО 350. Джерельна густота нижча, ніж у LAURO.",
+     "kind": "POINT",
+     "fao_point": 350,
+     "fao_min": null,
+     "fao_max": null,
+     "a_point_is_not_a_band": true,
+     "expression": "ФАО 350"
+    },
+    "named_genotype": {
+     "state": "EXTRACTED",
+     "original": "Середнє вологозабезпечення · ACUSTICA, ФАО 350. Джерельна густота нижча, ніж у LAURO.",
+     "names": [
+      "ACUSTICA"
+     ],
+     "match_is_by_identity_not_by_presence": true,
+     "no_fuzzy_match_to_a_different_genotype": true
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Середнє вологозабезпечення · ACUSTICA, ФАО 350. Джерельна густота нижча, ніж у LAURO."
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1915,6 +2477,30 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Нормальний строк для цього гібрида») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Достатнє вологозабезпечення · ACUSTICA, ФАО 350.",
+     "kind": "POINT",
+     "fao_point": 350,
+     "fao_min": null,
+     "fao_max": null,
+     "a_point_is_not_a_band": true,
+     "expression": "ФАО 350"
+    },
+    "named_genotype": {
+     "state": "EXTRACTED",
+     "original": "Достатнє вологозабезпечення · ACUSTICA, ФАО 350.",
+     "names": [
+      "ACUSTICA"
+     ],
+     "match_is_by_identity_not_by_presence": true,
+     "no_fuzzy_match_to_a_different_genotype": true
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Достатнє вологозабезпечення · ACUSTICA, ФАО 350."
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1972,6 +2558,21 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "why": "рядок сам оголошує, що строку не прив'язано («Строк не конкретизований»), тому цього виміру він не обмежує"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Слабкий пісок · локальний орієнтир · ЄКО близько 7 або нижче; ОР і фазові опади мають бути враховані.",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Слабкий пісок · локальний орієнтир · ЄКО близько 7 або нижче; ОР і фазові опади мають бути враховані.",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Слабкий пісок · локальний орієнтир · ЄКО близько 7 або нижче; ОР і фазові опади мають бути враховані."
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2029,6 +2630,21 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "why": "рядок сам оголошує, що строку не прив'язано («Строк не конкретизований»), тому цього виміру він не обмежує"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кращий ґрунт · локальний орієнтир · ЄКО близько 15; ОР і фазові дощі можуть змінити доцільність.",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кращий ґрунт · локальний орієнтир · ЄКО близько 15; ОР і фазові дощі можуть змінити доцільність.",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кращий ґрунт · локальний орієнтир · ЄКО близько 15; ОР і фазові дощі можуть змінити доцільність."
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2087,6 +2703,21 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Орієнтовно близько 1 травня — лише сценарій») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Названий сприятливий кейс · ЄКО 15,14; ОР 3,2%; 405,3 мм ЛИШЕ якщо це вегетація; дощі в критичних фазах.",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Названий сприятливий кейс · ЄКО 15,14; ОР 3,2%; 405,3 мм ЛИШЕ якщо це вегетація; дощі в критичних фазах.",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Названий сприятливий кейс · ЄКО 15,14; ОР 3,2%; 405,3 мм ЛИШЕ якщо це вегетація; дощі в критичних фазах."
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2144,6 +2775,21 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "why": "рядок сам оголошує, що строку не прив'язано («Не визначено»), тому цього виміру він не обмежує"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Крайній малоресурсний сценарій · Лише крайня локальна гіпотеза; не звичайна норма для слабкого ґрунту.",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Крайній малоресурсний сценарій · Лише крайня локальна гіпотеза; не звичайна норма для слабкого ґрунту.",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Крайній малоресурсний сценарій · Лише крайня локальна гіпотеза; не звичайна норма для слабкого ґрунту."
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2205,6 +2851,24 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Оптимальний») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО 200–250; фіксований качан",
+     "kind": "RANGE",
+     "fao_min": 200,
+     "fao_max": 250,
+     "expression": "ФАО 200–250"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 200–250; фіксований качан",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 200–250; фіксований качан"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2266,6 +2930,24 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Оптимальний») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО 250–300; флекс",
+     "kind": "RANGE",
+     "fao_min": 250,
+     "fao_max": 300,
+     "expression": "ФАО 250–300"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 250–300; флекс",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 250–300; флекс"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2327,6 +3009,24 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Пізній») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО 300+",
+     "kind": "LOWER_LIMIT",
+     "fao_min": 300,
+     "fao_max": null,
+     "expression": "ФАО 300+"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 300+",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 300+"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2388,6 +3088,24 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Ранній (холод)») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "ФАО 200–280",
+     "kind": "RANGE",
+     "fao_min": 200,
+     "fao_max": 280,
+     "expression": "ФАО 200–280"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 200–280",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "ФАО 200–280"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2483,6 +3201,24 @@
      "state": "EXTRACTED",
      "why": null
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1 (інтенсивний тип)",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1 (інтенсивний тип)",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "гібрид F1 (інтенсивний тип)",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2555,6 +3291,24 @@
      "state": "EXTRACTED",
      "why": null
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "гібрид F1",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2623,6 +3377,24 @@
      "state": "EXTRACTED",
      "why": null
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "гібрид F1",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2697,6 +3469,24 @@
      "state": "EXTRACTED",
      "why": null
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1 (тільки інтенсивні)",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1 (тільки інтенсивні)",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "гібрид F1 (тільки інтенсивні)",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2770,6 +3560,24 @@
      "state": "EXTRACTED",
      "why": null
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1 (також пізньостиглі)",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1 (також пізньостиглі)",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "гібрид F1 (також пізньостиглі)",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2844,6 +3652,22 @@
      "state": "EXTRACTED",
      "why": null
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "сорт (популяційний)",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "сорт (популяційний)",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "сорт (популяційний)",
+     "kind": "OPEN_POLLINATED_VARIETY_REQUIRED"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2916,6 +3740,24 @@
      "state": "EXTRACTED",
      "why": null
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "гібрид F1",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2985,6 +3827,24 @@
      "state": "EXTRACTED",
      "why": null
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "гібрид F1",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3054,6 +3914,24 @@
      "state": "EXTRACTED",
      "why": null
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "гібрид F1",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3117,6 +3995,24 @@
      "state": "EXTRACTED",
      "why": null
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "гібрид F1",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3186,6 +4082,24 @@
      "state": "EXTRACTED",
      "why": null
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "гібрид F1",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3255,6 +4169,24 @@
      "state": "EXTRACTED",
      "why": null
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "гібрид F1",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3313,6 +4245,23 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок дає одну дату, а не вікно. Одна дата — це точка, і твердою межею вона не є з тієї самої причини, з якої range_role розрізняє точку й смугу"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "сорт Californium, гібрид PR46W31, напівкарлик PR45D03",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "сорт Californium, гібрид PR46W31, напівкарлик PR45D03",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "сорт Californium, гібрид PR46W31, напівкарлик PR45D03",
+     "kind": "HYBRID_OR_VARIETY",
+     "why": "рядок приймає і гібрид, і сорт"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3371,6 +4320,21 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («оптимальний · Бидгощ, Польща») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "—",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "—",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "—"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3429,6 +4393,23 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («оптимальний · Познань, IHAR») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "сорти-популяції та композитні гібриди (1990-ті)",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "сорти-популяції та композитні гібриди (1990-ті)",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "сорти-популяції та композитні гібриди (1990-ті)",
+     "kind": "HYBRID_OR_VARIETY",
+     "why": "рядок приймає і гібрид, і сорт"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3500,6 +4481,23 @@
      "why": null,
      "bound": "LOWER_ONLY"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид / сорт",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид / сорт",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "гібрид / сорт",
+     "kind": "HYBRID_OR_VARIETY",
+     "why": "рядок приймає і гібрид, і сорт"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3570,6 +4568,24 @@
      "state": "EXTRACTED",
      "why": null
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "гібрид F1",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3638,6 +4654,24 @@
      "state": "EXTRACTED",
      "why": null
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "гібрид F1",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3710,6 +4744,24 @@
      "state": "EXTRACTED",
      "why": null
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид F1",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "гібрид F1",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3768,6 +4820,28 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок дає одну дату, а не вікно. Одна дата — це точка, і твердою межею вона не є з тієї самої причини, з якої range_role розрізняє точку й смугу"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "напівкарликовий гібрид (PR45D03)",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "EXTRACTED",
+     "original": "напівкарликовий гібрид (PR45D03)",
+     "names": [
+      "PR45D03"
+     ],
+     "match_is_by_identity_not_by_presence": true,
+     "no_fuzzy_match_to_a_different_genotype": true
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "напівкарликовий гібрид (PR45D03)",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": "напівкарликовий гібрид (PR45D03)",
+     "subtype_is_not_a_gate": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3826,6 +4900,28 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («оптимальний · Лісостеп (ТОВ «Агросленд»), 2 роки») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид Ексайтед",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "EXTRACTED",
+     "original": "гібрид Ексайтед",
+     "names": [
+      "Ексайтед"
+     ],
+     "match_is_by_identity_not_by_presence": true,
+     "no_fuzzy_match_to_a_different_genotype": true
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "гібрид Ексайтед",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3884,6 +4980,28 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («оптимальний · захід України (магістерська робота)») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "гібрид Шерпа",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "EXTRACTED",
+     "original": "гібрид Шерпа",
+     "names": [
+      "Шерпа"
+     ],
+     "match_is_by_identity_not_by_presence": true,
+     "no_fuzzy_match_to_a_different_genotype": true
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "гібрид Шерпа",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3946,6 +5064,26 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Ранній») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "PT305; оптимальні умови отримання сходів; ґрунт середнього/високого бонітету.",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "EXTRACTED",
+     "original": "PT305; оптимальні умови отримання сходів; ґрунт середнього/високого бонітету.",
+     "names": [
+      "PT305"
+     ],
+     "match_is_by_identity_not_by_presence": true,
+     "no_fuzzy_match_to_a_different_genotype": true
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "PT305; оптимальні умови отримання сходів; ґрунт середнього/високого бонітету.",
+     "why": "рядок не говорить про тип генотипу"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -4008,6 +5146,26 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Оптимальний») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "PT305; оптимальні умови отримання сходів.",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "EXTRACTED",
+     "original": "PT305; оптимальні умови отримання сходів.",
+     "names": [
+      "PT305"
+     ],
+     "match_is_by_identity_not_by_presence": true,
+     "no_fuzzy_match_to_a_different_genotype": true
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "PT305; оптимальні умови отримання сходів.",
+     "why": "рядок не говорить про тип генотипу"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -4070,6 +5228,26 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Пізній, не надпізній») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "PT305; оптимальні умови отримання сходів.",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "EXTRACTED",
+     "original": "PT305; оптимальні умови отримання сходів.",
+     "names": [
+      "PT305"
+     ],
+     "match_is_by_identity_not_by_presence": true,
+     "no_fuzzy_match_to_a_different_genotype": true
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "PT305; оптимальні умови отримання сходів.",
+     "why": "рядок не говорить про тип генотипу"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -4128,6 +5306,22 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "why": "рядок сам оголошує, що строку не прив'язано («Строк у джерелі не розбитий»), тому цього виміру він не обмежує"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · малий ризик втрат сходів",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · малий ризик втрат сходів",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · малий ризик втрат сходів",
+     "why": "рядок не говорить про тип генотипу"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -4186,6 +5380,22 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "why": "рядок сам оголошує, що строку не прив'язано («Строк у джерелі не розбитий»), тому цього виміру він не обмежує"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · вищий ризик втрат сходів",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · вищий ризик втрат сходів",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · вищий ризик втрат сходів",
+     "why": "рядок не говорить про тип генотипу"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -4246,6 +5456,22 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "why": "рядок сам оголошує, що строку не прив'язано («Строк у джерелі не розбитий»), тому цього виміру він не обмежує"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · малий ризик втрат сходів",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · малий ризик втрат сходів",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · малий ризик втрат сходів",
+     "why": "рядок не говорить про тип генотипу"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -4306,6 +5532,22 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "why": "рядок сам оголошує, що строку не прив'язано («Строк у джерелі не розбитий»), тому цього виміру він не обмежує"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · вищий ризик втрат сходів",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · вищий ризик втрат сходів",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · вищий ризик втрат сходів",
+     "why": "рядок не говорить про тип генотипу"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -4366,6 +5608,22 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "why": "рядок сам оголошує, що строку не прив'язано («Строк у джерелі не розбитий»), тому цього виміру він не обмежує"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · малий ризик втрат сходів",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · малий ризик втрат сходів",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · малий ризик втрат сходів",
+     "why": "рядок не говорить про тип генотипу"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -4426,6 +5684,22 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "why": "рядок сам оголошує, що строку не прив'язано («Строк у джерелі не розбитий»), тому цього виміру він не обмежує"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · вищий ризик втрат сходів",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · вищий ризик втрат сходів",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · вищий ризик втрат сходів",
+     "why": "рядок не говорить про тип генотипу"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -4488,6 +5762,22 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "why": "рядок сам оголошує, що строку не прив'язано («Строк у джерелі не розбитий»), тому цього виміру він не обмежує"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · малий ризик втрат сходів",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · малий ризик втрат сходів",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · малий ризик втрат сходів",
+     "why": "рядок не говорить про тип генотипу"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -4550,6 +5840,22 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "why": "рядок сам оголошує, що строку не прив'язано («Строк у джерелі не розбитий»), тому цього виміру він не обмежує"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · вищий ризик втрат сходів",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · вищий ризик втрат сходів",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "MAS · вищий ризик втрат сходів",
+     "why": "рядок не говорить про тип генотипу"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -4607,6 +5913,22 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Ранній») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "За достатнього часу розвитку Власник назвав верхню норму.",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "За достатнього часу розвитку Власник назвав верхню норму.",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "За достатнього часу розвитку Власник назвав верхню норму.",
+     "why": "рядок не говорить про тип генотипу"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -4666,6 +5988,22 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Своєчасний, умови перевіряються») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Практика Власника при широкорядному посіві.",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Практика Власника при широкорядному посіві.",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Практика Власника при широкорядному посіві.",
+     "why": "рядок не говорить про тип генотипу"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -4723,6 +6061,22 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "why": "рядок сам оголошує, що строку не прив'язано («Типовий, без точної прив’язки»), тому цього виміру він не обмежує"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Загальний робочий орієнтир Власника.",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Загальний робочий орієнтир Власника.",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Загальний робочий орієнтир Власника.",
+     "why": "рядок не говорить про тип генотипу"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -4782,6 +6136,22 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Не дуже ранній автоматично; перевірити дату») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Вузькорядна сівалка; Horsch Pronto — названа Власником.",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Вузькорядна сівалка; Horsch Pronto — названа Власником.",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Вузькорядна сівалка; Horsch Pronto — названа Власником.",
+     "why": "рядок не говорить про тип генотипу"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -4839,6 +6209,22 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Дуже пізній край локального вікна») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Власник допускає до 800 тис. при пізнішому висіві.",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Власник допускає до 800 тис. при пізнішому висіві.",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Власник допускає до 800 тис. при пізнішому висіві.",
+     "why": "рядок не говорить про тип генотипу"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -4898,6 +6284,22 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Ранній / оптимальний») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "DSV Україна; кліматично придатне вікно, залежно від регіону.",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "DSV Україна; кліматично придатне вікно, залежно від регіону.",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "DSV Україна; кліматично придатне вікно, залежно від регіону.",
+     "why": "рядок не говорить про тип генотипу"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -4959,6 +6361,24 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Оптимальний») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Гібрид, галузистий",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Гібрид, галузистий",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Гібрид, галузистий",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": "Гібрид, галузистий",
+     "subtype_is_not_a_gate": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -5021,6 +6441,24 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Ранній») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Гібрид, галузистий",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Гібрид, галузистий",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Гібрид, галузистий",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": "Гібрид, галузистий",
+     "subtype_is_not_a_gate": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -5082,6 +6520,23 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Оптимальний») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Сорт лінійний, НЕ гібрид",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Сорт лінійний, НЕ гібрид",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Сорт лінійний, НЕ гібрид",
+     "kind": "HYBRID_OR_VARIETY",
+     "why": "рядок приймає і гібрид, і сорт"
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -5143,6 +6598,24 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "why": "рядок називає КЛАС строку («Пізній; посуха») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Гібрид",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Гібрид",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Гібрид",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
