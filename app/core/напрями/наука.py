@@ -53,7 +53,31 @@ from app.core import evidence_runtime as E
 # Чого вона не може НІКОЛИ: історично доведеної причини, P2-брони,
 # канонічних грошей конверта, припису сівалці, ROI.
 ЕКСПЕРТНА_МОДЕЛЬ = "EXPERT_RESPONSE_MODEL"
-РОЛІ = (ВИКОНУВАНИЙ, ЛИШЕ_КОНТЕКСТ, ЕКСПЕРТНА_МОДЕЛЬ)
+# ЧЕТВЕРТА РОЛЬ · ДОВІДКОВА СМУГА В ЗАПИСАНІЙ ОДИНИЦІ.
+#
+# GO §C: «If wheat is in kg/ha without TKW/germination, do not invent a
+# historical seed count; match a valid kg-based study if actually
+# comparable, otherwise show named unknown AND a conditional sowing-rate
+# reference in its own unit.»
+#
+# Друга половина цієї фрази — ця роль. Вона існує саме тому, що в даних
+# господарства НЕМА ні ТКВ, ні схожості: кількість насінин із маси не
+# виводиться ніколи, але агрономічну довідку в тій самій масі показати
+# можна й треба.
+#
+# Ворота цієї ролі СУВОРІ У ЗВОРОТНИЙ БІК. Експертна модель мусить
+# довести, що видно, ЩО в ній експертне. Довідкова смуга мусить довести,
+# що вона НЕ МОЖЕ дати числа: ні форми кривої, ні множників чутливості,
+# ні відношення, ні оптимуму, ні гривні. Інакше «довідка» тихо стала б
+# ще одним коефіцієнтом урожайності — саме те, що GO забороняє:
+# «source-only recommendations/ranges must not silently become
+# scientific yield coefficients».
+ДОВІДКОВА_СМУГА = "EXPERT_RATE_REFERENCE_IN_RECORDED_UNIT"
+РОЛІ = (ВИКОНУВАНИЙ, ЛИШЕ_КОНТЕКСТ, ЕКСПЕРТНА_МОДЕЛЬ, ДОВІДКОВА_СМУГА)
+
+# Станом, коли довідки для цієї культури в записаній одиниці просто
+# немає, лишається НАЗВАНА відсутність, а не вигадана смуга.
+БЕЗ_ДОВІДКИ = "NO_RATE_REFERENCE_EXISTS_FOR_THIS_CROP_IN_THE_RECORDED_UNIT"
 
 # ── ЕКСПЕРТНА МОДЕЛЬ · СТАНИ Й ВИДИ НЕВИЗНАЧЕНОСТІ ───────────────────────
 ЕКСПЕРТНА_ЧУТЛИВІСТЬ = "EXPERT_SENSITIVITY_NOT_A_MEASURED_INTERVAL"
@@ -220,6 +244,9 @@ def перевірити(дані=None):
             якщо({"where": ід, "problem": "OVERLAP_CLAIM_ID_MISSING"})
         ефект = запис.get("effect") or {}
         ворота = запис.get("gates") or {}
+        if запис.get("role") == ДОВІДКОВА_СМУГА:
+            проблеми.extend(_перевірити_довідкову_смугу(ід, запис))
+            continue
         if запис.get("role") == ЕКСПЕРТНА_МОДЕЛЬ:
             # Експертна модель має СВОЇ ворота, і виміряним відношенням
             # вона не прикидається НІКОЛИ.
@@ -305,6 +332,89 @@ def експертні_моделі(культура_група, підтип=No
             if з.get("role") == ЕКСПЕРТНА_МОДЕЛЬ
             and з.get("crop_group") == культура_група
             and (підтип is None or з.get("subtype") == підтип)]
+
+
+def довідкові_смуги(культура_група, основа, підтип=None):
+    """Довідкові смуги норми для цієї культури В ЦІЙ САМІЙ одиниці.
+
+    `основа` — одиниця, у якій норму ЗАПИСАЛИ. Смуга в іншій одиниці не
+    повертається взагалі: перевідного правила немає, і підставити сюди
+    «схожу» одиницю означало б вигадати ТКВ, чого в даних немає.
+    """
+    дані = реєстр()
+    return [з for з in дані.get("records") or ()
+            if з.get("role") == ДОВІДКОВА_СМУГА
+            and з.get("crop_group") == культура_група
+            and ((з.get("reference_band") or {}).get("unit") == основа)
+            and (підтип is None or з.get("subtype") == підтип)]
+
+
+def _перевірити_довідкову_смугу(ід, запис):
+    """Ворота ДОВІДКОВОЇ СМУГИ · вона мусить довести, що числа не дає.
+
+    Тут не питається «чи є число». Тут питається протилежне: чи немає в
+    записі нічого, з чого число могло б народитись, і чи сказано це
+    прямо. Рекомендація, яка тихо обростає кривою, перестає бути
+    рекомендацією й стає коефіцієнтом без жодного плеча позаду.
+    """
+    проблеми = []
+
+    def якщо(запит):
+        проблеми.append(dict(запит, where=ід))
+
+    с = запис.get("reference_band") or {}
+    if not с:
+        якщо({"problem": "REFERENCE_BAND_BLOCK_IS_MISSING"})
+        return проблеми
+    if запис.get("evidence_strength") != E.EvidenceStrength.LOW:
+        якщо({"problem": "RATE_REFERENCE_MUST_DECLARE_LOW_EVIDENCE_STRENGTH"})
+    # ── СМУГА Й ЇЇ ОДИНИЦЯ ───────────────────────────────────────────
+    if с.get("unit") not in ОСНОВИ_ЕКСПЕРТНОЇ_МОДЕЛІ:
+        якщо({"problem": "RATE_REFERENCE_WITHOUT_A_DECLARED_UNIT",
+              "unit": с.get("unit")})
+    if не_число(с.get("low")) or не_число(с.get("high")):
+        якщо({"problem": "RATE_REFERENCE_WITHOUT_A_NUMERIC_BAND"})
+    elif float(с["low"]) >= float(с["high"]):
+        якщо({"problem": "RATE_REFERENCE_BAND_IS_NOT_ASCENDING"})
+    if not с.get("anchored_on"):
+        якщо({"problem": "RATE_REFERENCE_WITHOUT_A_NAMED_ANCHOR_SENTENCE"})
+    if с.get("unit_is_never_converted") is not True:
+        якщо({"problem": "RATE_REFERENCE_DOES_NOT_FORBID_UNIT_CONVERSION"})
+    # ── ЧОТИРИ ЗАПЕРЕЧЕННЯ · БЕЗ НИХ ЦЕ НЕ ДОВІДКА ───────────────────
+    for ключ, проблема in (
+            ("produces_no_yield_response",
+             "RATE_REFERENCE_DOES_NOT_FORBID_A_YIELD_RESPONSE"),
+            ("produces_no_money",
+             "RATE_REFERENCE_DOES_NOT_FORBID_MONEY"),
+            ("is_not_a_proven_optimum",
+             "RATE_REFERENCE_DOES_NOT_DENY_BEING_AN_OPTIMUM"),
+            ("is_a_recommendation_not_an_experimental_arm_table",
+             "RATE_REFERENCE_DOES_NOT_DENY_BEING_AN_ARM_TABLE")):
+        if с.get(ключ) is not True:
+            якщо({"problem": проблема})
+    # ── І НІЧОГО, З ЧОГО ЧИСЛО МОГЛО Б НАРОДИТИСЬ ────────────────────
+    if запис.get("expert_model"):
+        якщо({"problem": "RATE_REFERENCE_MUST_NOT_CARRY_AN_EXPERT_MODEL"})
+    ефект = запис.get("effect") or {}
+    if ефект.get("ratio_treatment_over_control") is not None:
+        якщо({"problem": "RATE_REFERENCE_CARRIES_A_RATIO"})
+    for ключ in ("shape", "sensitivity", "strata", "optimum_rate"):
+        if с.get(ключ) is not None or запис.get(ключ) is not None:
+            якщо({"problem": "RATE_REFERENCE_CARRIES_RESPONSE_MACHINERY",
+                  "key": ключ})
+    # ── ПРОВЕНАНС · ОБИДВА БОКИ, ЯК І ВСЮДИ ──────────────────────────
+    якорі = запис.get("source_anchors")
+    if not isinstance(якорі, list) or not якорі:
+        якщо({"problem": "RATE_REFERENCE_WITHOUT_SOURCE_ANCHORS"})
+        якорі = []
+    for я in якорі:
+        if not (я or {}).get("citation"):
+            якщо({"problem": "RATE_REFERENCE_ANCHOR_WITHOUT_A_CITATION"})
+        for бік in ("what_it_establishes", "what_it_does_not_establish"):
+            if not (я or {}).get(бік):
+                якщо({"problem": "RATE_REFERENCE_ANCHOR_WITHOUT_BOTH_SIDES",
+                      "side": бік})
+    return проблеми
 
 
 def _страта(модель, умови):

@@ -211,10 +211,73 @@ for(const ключ of Object.keys(context.__units))
   assert(оголошені.includes(ключ),
     `the client names a rate basis the engine never declares: ${ключ}`);
 
+/* ── 13 · ДОВІДКА В ЗАПИСАНІЙ ОДИНИЦІ · GO §C ────────────────────
+   Там, де числа бути не може, поле-сезон не лишається в тиші: поруч із
+   названою відмовою стоїть агрономічна довідка В ТІЙ САМІЙ одиниці.
+   Вона мусить бути видимою і мусить бути НЕЗДАТНОЮ дати число. */
+const ДОВІДКА={
+  state:'RATE_REFERENCE_IN_THE_RECORDED_UNIT_SHOWN',
+  reference_id:'ref.winter_wheat.rate_kg_per_ha.v1',
+  evidence_strength:'LOW',
+  band_low:140,band_high:200,band_unit:'SOWN_KG_PER_HA',
+  anchored_on:'Teagasc recommends 140 to 200 kg/ha of seed for winter wheat',
+  why_the_band_is_this_wide:'the same target population spans 140-200 kg/ha on thousand-grain weight alone',
+  establishment_the_recommendation_assumes:'70 per cent in the worked example',
+  sowing_window_the_recommendation_assumes:'end of September to early November',
+  where_the_recorded_rate_sits:'RECORDED_RATE_IS_ABOVE_THE_ADVISORY_BAND',
+  sitting_outside_the_band_is_not_a_proven_loss:true,
+  sitting_inside_the_band_is_not_a_proven_gain:true,
+  produces_no_yield_response:true,produces_no_money:true,
+  is_not_a_proven_optimum:true,is_not_a_response_model:true,
+  source_anchors:[{citation:'Teagasc, Sowing and varieties, winter cereals',
+    what_it_establishes:'that a national advisory service recommends 140-200 kg/ha',
+    what_it_does_not_establish:'any yield response to seed rate whatsoever'}],
+  transfer_limits:['this is an advisory recommendation, not an experiment'],
+};
+const зДовідкою=context.__expert(напрям({
+  state:'RATE_IS_A_MASS_AND_NO_THOUSAND_SEED_WEIGHT_IS_RECORDED',
+  recorded_rate:220,recorded_rate_basis:'SOWN_KG_PER_HA',
+  rate_reference_in_the_recorded_unit:ДОВІДКА}));
+/* Відмова НЕ зникла: довідка стоїть поруч, а не замість неї. */
+assert(/маси тисячі насінин/.test(зДовідкою)&&/не вигадується/.test(зДовідкою),
+  'the named refusal must survive beside the reference');
+/* Смуга видна, і саме в кілограмах. */
+assert(/140 кг\/га\s*–\s*200 кг\/га/.test(зДовідкою.replace(/<\/?b>/g,'')),
+  'the advisory band must be shown in the unit the farm actually records');
+assert(/ВИЩЕ довідкової смуги/.test(зДовідкою),
+  'and where the recorded number sits relative to it must be said in words');
+/* Жодної тонни й жодної гривні з довідки. */
+assert(!/т\/га/.test(зДовідкою.slice(зДовідкою.indexOf('е03-rate-ref'))),
+  'the reference block must never print tonnes');
+assert(!/грн/.test(зДовідкою.slice(зДовідкою.indexOf('е03-rate-ref'))),
+  'the reference block must never print money');
+/* І прямо сказано, що це не присуд практиці. */
+assert(/не доведена втрата/.test(зДовідкою)&&/не доведений виграш/.test(зДовідкою),
+  'sitting outside or inside the band must be declared not a proven loss or gain');
+assert(/не є оптимумом/.test(зДовідкою)&&/не є приписом сівалці/.test(зДовідкою),
+  'and the reference must deny being an optimum or a prescription');
+/* Провенанс доступний, разом із тим, чого джерело НЕ доводить. */
+assert(/Звідки довідка\?/.test(зДовідкою),'the provenance must be reachable');
+assert(/НЕ доводить: any yield response/.test(зДовідкою),
+  'and the anchor must state what it does not establish');
+
+/* Там, де довідки немає, стоїть НАЗВАНА відсутність, а не порожнє місце. */
+const безДовідки=context.__expert(напрям({
+  state:'RATE_IS_A_MASS_AND_NO_THOUSAND_SEED_WEIGHT_IS_RECORDED',
+  recorded_rate:200,recorded_rate_basis:'SOWN_KG_PER_HA',
+  rate_reference_in_the_recorded_unit:{
+    state:'NO_RATE_REFERENCE_EXISTS_FOR_THIS_CROP_IN_THE_RECORDED_UNIT',
+    why:'no advisory sowing-rate reference is declared for this crop group in the unit this farm records',
+    produces_no_yield_response:true,produces_no_money:true}}));
+assert(/е03-rate-ref-absent/.test(безДовідки),
+  'a missing reference must render its own named absence');
+assert(!/140|200 кг/.test(безДовідки.slice(безДовідки.indexOf('е03-rate-ref-absent'))),
+  'and must never borrow another crop\'s band');
+
 /* ── 12 · КОЖЕН КЛАС РОЗМІТКИ МАЄ СТИЛЬ ─────────────────────────── */
 const css=fs.readFileSync('app/web/звіт-03.css','utf8');
 const класи=new Set();
-for(const розмітка of [повний,нуль,маса])
+for(const розмітка of [повний,нуль,маса,зДовідкою,безДовідки])
   for(const m of розмітка.matchAll(/class="([^"]+)"/g))
     for(const к of m[1].split(/\s+/))if(к.startsWith('е03-'))класи.add(к);
 assert(класи.size>=5,'the expert block must emit its own named classes');

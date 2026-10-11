@@ -148,6 +148,72 @@ def _гривня(тонни, ворота):
                            rounding=decimal.ROUND_HALF_UP))
 
 
+def довідка(група, основа, норма=None):
+    """Агрономічна довідка норми В ТІЙ САМІЙ одиниці, що її записали.
+
+    GO §C просить не лишати поле-сезон у тиші там, де число неможливе:
+    поруч із НАЗВАНОЮ відмовою мусить стояти довідка в записаній
+    одиниці. Довідка нічого не рахує: ні `ΔY`, ні гривні, ні оптимуму.
+    Вона каже, що радить джерело, і де стоїть записане число відносно
+    цієї смуги — відношення «нижче / у смузі / вище» і ніколи «краще».
+
+    Немає довідки для цієї культури в цій одиниці — повертається
+    НАЗВАНА відсутність, а не вигадана смуга.
+    """
+    смуги = Н.довідкові_смуги(група, основа, Н.ГУСТОТА) if група else []
+    if not смуги:
+        return {
+            "state": Н.БЕЗ_ДОВІДКИ,
+            "why": "no advisory sowing-rate reference is declared for this "
+                   "crop group in the unit this farm records. Modern "
+                   "guidance for this crop is published in seed counts, "
+                   "and a mass band is not invented to fill the gap",
+            "unit_looked_for": основа,
+            "produces_no_yield_response": True,
+            "produces_no_money": True,
+        }
+    з = смуги[0]
+    с = з.get("reference_band") or {}
+    низ, верх = с.get("low"), с.get("high")
+    де = None
+    if норма is not None and isinstance(низ, (int, float)) and isinstance(
+            верх, (int, float)):
+        if float(норма) < float(низ):
+            де = "RECORDED_RATE_IS_BELOW_THE_ADVISORY_BAND"
+        elif float(норма) > float(верх):
+            де = "RECORDED_RATE_IS_ABOVE_THE_ADVISORY_BAND"
+        else:
+            де = "RECORDED_RATE_IS_INSIDE_THE_ADVISORY_BAND"
+    return {
+        "state": "RATE_REFERENCE_IN_THE_RECORDED_UNIT_SHOWN",
+        "reference_id": з.get("evidence_id"),
+        "reference_version": з.get("model_version"),
+        "evidence_strength": з.get("evidence_strength"),
+        "client_label_uk": з.get("client_label_uk"),
+        "band_low": низ,
+        "band_high": верх,
+        "band_unit": с.get("unit"),
+        "anchored_on": с.get("anchored_on"),
+        "why_the_band_is_this_wide": с.get("why_the_band_is_this_wide"),
+        "sowing_window_the_recommendation_assumes": с.get(
+            "sowing_window_the_recommendation_assumes"),
+        "establishment_the_recommendation_assumes": с.get(
+            "establishment_the_recommendation_assumes"),
+        "source_anchors": з.get("source_anchors"),
+        "transfer_limits": з.get("transfer_limits"),
+        "where_the_recorded_rate_sits": де,
+        # ЦЕ НЕ ПРИСУД. Відношення до смуги — не оцінка практики.
+        "sitting_outside_the_band_is_not_a_proven_loss": True,
+        "sitting_inside_the_band_is_not_a_proven_gain": True,
+        "produces_no_yield_response": True,
+        "produces_no_money": True,
+        "is_not_a_proven_optimum": True,
+        "is_not_a_response_model": True,
+        "is_not_a_seeder_prescription": True,
+        "unit_is_never_converted": True,
+    }
+
+
 def оцінити(культура, контекст, запис_норми, знак, ворота, недобір_y4=None):
     """Повна експертна відповідь норми для одного поле-сезону."""
     група = Н.група_культури(культура)
@@ -201,7 +267,12 @@ def оцінити(культура, контекст, запис_норми, з
                         "invented" % м.get("rate_basis"),
                     what_would_unblock_it=["recorded thousand-seed weight",
                                            "recorded germination or purity"],
-                    a_conditional_band_in_the_recorded_unit_is_shown=False)
+                    # GO §C: НАЗВАНА відмова — і довідка в тій самій
+                    # одиниці поруч, замість тиші. Довідка не скасовує
+                    # відмови й не дає числа.
+                    rate_reference_in_the_recorded_unit=довідка(
+                        група, основа, норма),
+                    a_conditional_band_in_the_recorded_unit_is_shown=True)
     # ── СТРАТА Й ВІДГУК ──────────────────────────────────────────────
     умови_сезону = умови(контекст)
     страта, _ = Н._страта(м, умови_сезону)

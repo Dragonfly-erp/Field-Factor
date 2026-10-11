@@ -1,6 +1,6 @@
 {
   "schema": "fieldfactor.global-crop-response-evidence/v1.0",
-  "model_version": "global-crop-response-evidence/1.8.0",
+  "model_version": "global-crop-response-evidence/1.9.0",
   "last_verified": "2026-10-10",
   "what_this_is": "One versioned offline registry of WORLD research facts about genotype and seeding-density yield response. Farm data never enters this file. No country, region, farm or field decides a match: matching uses agronomic context only. Multiple geographically relevant studies are retained with actual experimental population and soil/water context, but no source becomes an executable field coefficient until the recorded alternative and weather/soil/N comparability are established.",
   "runtime_network_access": false,
@@ -3705,6 +3705,91 @@
         "extrapolation_beyond_the_declared_support_permitted": false,
         "why_context_only": null
       }
+    },
+    {
+      "evidence_id": "ref.winter_wheat.rate_kg_per_ha.v1",
+      "model_version": "1.9.0",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "winter_wheat",
+      "crops_in_the_farm_register": [
+        "Пшениця озима"
+      ],
+      "production_target": "GRAIN_OR_SEED_NOT_BIOMASS",
+      "role": "EXPERT_RATE_REFERENCE_IN_RECORDED_UNIT",
+      "evidence_strength": "LOW",
+      "why_this_record_exists": "This farm records winter wheat in KILOGRAMS per hectare and has no thousand-grain weight and no germination anywhere in its data, so no seed count may ever be constructed from it and the winter-wheat response model cannot be evaluated. GO §C asks for a named unknown AND a conditional sowing-rate reference IN ITS OWN UNIT. This record is that reference and nothing more",
+      "verified": {
+        "primary_source_read": true,
+        "date": "2026-10-11",
+        "by": "the Teagasc sowing-and-varieties page was read in full in this environment",
+        "what_is_absent": "the page carries no publication date, so the year below is the year it was read, not the year it was written; and it reports no trial design and no yield response for the seed rates it recommends, which is exactly why this is a reference and not a response model"
+      },
+      "source": {
+        "authors": "Teagasc",
+        "year": 2026,
+        "title": "Sowing and varieties · winter cereals",
+        "journal": "Teagasc crops knowledge pages",
+        "doi": "teagasc-winter-cereals-sowing-and-varieties",
+        "url": "https://teagasc.ie/crops/crops/cereal-crops/winter-cereals/sowing-and-varieties/",
+        "publication_type": "NATIONAL_ADVISORY_RECOMMENDATION",
+        "countries": 1,
+        "design": "no trial design: an advisory recommendation with a stated seed-rate formula, a stated thousand-grain-weight range, a stated target plant population and a stated establishment assumption",
+        "water_regime": "RAINFED_NO_IRRIGATION_RECORD"
+      },
+      "overlap_claim_id": "overlap.d1.rate_vs_soil_fertility",
+      "reference_band": {
+        "low": 140,
+        "high": 200,
+        "unit": "SOWN_KG_PER_HA",
+        "anchored_on": "Teagasc recommends 140 to 200 kg/ha of seed for winter wheat. Its own formula is kg/ha = thousand-grain weight x target plant population / per-cent establishment, with a thousand-grain weight of 40-55 g, a target of 250-300 plants per square metre and a worked example at 70 per cent establishment: 50 x 280 / 70 = 200",
+        "why_the_band_is_this_wide": "the same target population spans 140-200 kg/ha on thousand-grain weight and establishment alone. That spread is the reason a mass cannot be turned into a seed count, and it is carried here rather than collapsed into one number",
+        "unit_is_never_converted": true,
+        "produces_no_yield_response": true,
+        "produces_no_money": true,
+        "is_not_a_proven_optimum": true,
+        "is_a_recommendation_not_an_experimental_arm_table": true,
+        "sowing_window_the_recommendation_assumes": "end of September to early November, best in the last 10 days of September and the first 10 days of October",
+        "establishment_the_recommendation_assumes": "70 per cent in the worked example; the page notes field germination often falls to 60-70 per cent although the laboratory minimum is 85 per cent"
+      },
+      "source_anchors": [
+        {
+          "url": "https://teagasc.ie/crops/crops/cereal-crops/winter-cereals/sowing-and-varieties/",
+          "citation": "Teagasc, Sowing and varieties, winter cereals",
+          "anchor_role": "ADVISORY_RATE_REFERENCE_IN_THE_RECORDED_UNIT",
+          "what_it_establishes": "that a national advisory service recommends 140-200 kg/ha of seed for winter wheat at a target of 250-300 established plants per square metre, with a thousand-grain weight of 40-55 g and about 70 per cent field establishment, sown between late September and early November",
+          "what_it_does_not_establish": "any yield response to seed rate whatsoever: no arms, no trial design, no dispersion measure, no optimum. It is also Irish, so its winter, disease pressure and establishment losses are not this farm's, and nothing here may be read as a rate this farm should sow",
+          "read_on": "2026-10-11"
+        }
+      ],
+      "transfer_limits": [
+        "this is an advisory recommendation, not an experiment: it may be shown beside a named unit blocker and may never be computed with",
+        "Irish establishment losses, winter and disease pressure are not this farm's; the band is shown as the source states it and is never adjusted to this farm, because adjusting it would require exactly the thousand-grain weight the farm does not record",
+        "the recommendation is for winter wheat sown in its own window; a field-season sown far outside that window is outside what the page describes and the band is still shown as is, with the window named"
+      ],
+      "may_produce": [
+        "AN_INDICATIVE_AGRONOMIC_RATE_BAND_SHOWN_SEPARATELY"
+      ],
+      "may_never_produce": [
+        "A_SIGNED_CONDITIONAL_DELTA_Y_IN_T_PER_HA",
+        "ANY_MONEY_AT_ALL",
+        "HISTORICAL_PROVEN_CAUSE",
+        "P2_BOOKING",
+        "CANONICAL_HISTORICAL_MONEY",
+        "A_SEEDER_PRESCRIPTION",
+        "RETURN_ON_INVESTMENT",
+        "AN_ACCEPTED_Y4_REFERENCE",
+        "A_PROVEN_OPTIMUM_FOR_THIS_FARM",
+        "A_YIELD_COEFFICIENT_OF_ANY_KIND"
+      ],
+      "client_label_uk": "агрономічна довідка в записаній одиниці · не вимір",
+      "mapping": {
+        "source_population_unit": "SOWN_KG_PER_HA",
+        "farm_recorded_unit": "KG_PER_HA",
+        "the_two_units_are_the_same_measured_thing": true,
+        "no_conversion_is_performed": true,
+        "interpolation_between_tested_steps_permitted": null,
+        "why_the_arm_table_flag_does_not_apply": "there are no tested steps: the source recommends a band and reports no arms, so there is nothing to interpolate between"
+      }
     }
   ],
   "next_verification_targets": [
@@ -3715,6 +3800,7 @@
   "record_roles": {
     "ELIGIBLE_EXECUTABLE_CONTRAST": "a published experimental contrast usable as a ratio under the strict gates",
     "CONTEXT_ONLY": "a published study that supports direction or context but carries no transferable number",
-    "EXPERT_RESPONSE_MODEL": "an explicitly parametrised LOW expert response curve, authorised by the Owner GO of 2026-10-11. It is NEVER a measured contrast: its role, its strength and every expert parameter are declared, and it can never produce a historical proven cause, a P2 booking or canonical envelope money."
+    "EXPERT_RESPONSE_MODEL": "an explicitly parametrised LOW expert response curve, authorised by the Owner GO of 2026-10-11. It is NEVER a measured contrast: its role, its strength and every expert parameter are declared, and it can never produce a historical proven cause, a P2 booking or canonical envelope money.",
+    "EXPERT_RATE_REFERENCE_IN_RECORDED_UNIT": "a published agronomic sowing-rate RECOMMENDATION in the unit the farm actually records, shown beside a named unit blocker so the field-season is not left silent. It is NOT a response model: it produces no yield, no money and no optimum, and it never becomes a coefficient. GO 2026-10-11 §C: 'otherwise show named unknown AND a conditional sowing-rate reference in its own unit'"
   }
 }
