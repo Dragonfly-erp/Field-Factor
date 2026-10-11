@@ -768,6 +768,22 @@ def оцінити(культура, контекст, запис_норми, з
         "establishment_risk_defensible": (контекст or {}).get(
             "establishment_risk_defensible"),
     })
+    # ── ЧУТЛИВІСТЬ ПРИСУДУ ДО УМОВ · §10 ────────────────────────────
+    #
+    # Показує, який МЕХАНІЗМ справді рухає присуд книги на цьому
+    # поле-сезоні, а який не оцінюється зовсім. Жодного відсотка,
+    # жодної ваги, жодної гривні: зміна придатності — не зміна тонн.
+    чутливість = КН.чутливість_умов(
+        культура, норма, факти,
+        {"cec": ґрунт.get("CEC_cmol_kg"),
+         "organic_matter": ґрунт.get("organic_matter"),
+         "soil_texture_class": (контекст or {}).get("soil_texture_class"),
+         "weather_limiting": (контекст or {}).get("weather_limiting"),
+         "establishment_risk_defensible": (контекст or {}).get(
+             "establishment_risk_defensible")},
+        альтернативи={"row_spacing_cm": [
+            v for v in (12.5, 45.0, 70.0)
+            if (контекст or {}).get("row_spacing_cm") is not None]})
     смуга = відповідь.pop("indicative_band", None)
     overlay = dict(
         відповідь,
@@ -777,6 +793,7 @@ def оцінити(культура, контекст, запис_норми, з
             "книга FF-D1-SEED-MATRIX/1.0 — єдиний авторитет норми цієї "
             "культури. Дві довідки на одне число означали б дві правди"),
         workbook_rate_verdict=книга,
+        workbook_condition_sensitivity=чутливість,
         # ПРИСУД — КНИЖКОВИЙ. Експертна бібліотека своєї придатності тут
         # не нав'язує.
         suitability=книга["suitability"],

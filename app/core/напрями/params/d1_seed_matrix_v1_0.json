@@ -7484,7 +7484,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "70–78",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "om_min": null,
+    "om_max": null,
+    "om_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "om_expression": "гумус <1,2 %, низька вологоємність",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 150–200 (ціль: тис. рослин/га на збирання)",
+     "kind": "RANGE",
+     "fao_min": 150,
+     "fao_max": 200,
+     "expression": "ФАО 150–200"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200 (ціль: тис. рослин/га на збирання)",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200 (ціль: тис. рослин/га на збирання)"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S1",
+    "text": "S1 — пісок / зв'язнопіщаний: ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-01-B",
@@ -7517,7 +7581,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "60–70",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "om_min": null,
+    "om_max": null,
+    "om_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "om_expression": "гумус <1,2 %, низька вологоємність",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 150–200 (ціль: тис. рослин/га на збирання)",
+     "kind": "RANGE",
+     "fao_min": 150,
+     "fao_max": 200,
+     "expression": "ФАО 150–200"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200 (ціль: тис. рослин/га на збирання)",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200 (ціль: тис. рослин/га на збирання)"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S1",
+    "text": "S1 — пісок / зв'язнопіщаний: ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-01-C",
@@ -7550,7 +7678,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "50–60",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "om_min": null,
+    "om_max": null,
+    "om_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "om_expression": "гумус <1,2 %, низька вологоємність",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 150–200 (ціль: тис. рослин/га на збирання)",
+     "kind": "RANGE",
+     "fao_min": 150,
+     "fao_max": 200,
+     "expression": "ФАО 150–200"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200 (ціль: тис. рослин/га на збирання)",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200 (ціль: тис. рослин/га на збирання)"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S1",
+    "text": "S1 — пісок / зв'язнопіщаний: ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-02-A",
@@ -7584,7 +7776,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "80–85",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 5–10, гумус 1,2–2 %",
+    "om_min": 1.2,
+    "om_max": 2.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 1,2–2",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 150–200",
+     "kind": "RANGE",
+     "fao_min": 150,
+     "fao_max": 200,
+     "expression": "ФАО 150–200"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S2",
+    "text": "S2 — супісок дерново-підзолистий: ЄКО 5–10, гумус 1,2–2 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-02-B",
@@ -7618,7 +7874,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "70–80",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 5–10, гумус 1,2–2 %",
+    "om_min": 1.2,
+    "om_max": 2.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 1,2–2",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 150–200",
+     "kind": "RANGE",
+     "fao_min": 150,
+     "fao_max": 200,
+     "expression": "ФАО 150–200"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S2",
+    "text": "S2 — супісок дерново-підзолистий: ЄКО 5–10, гумус 1,2–2 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-02-C",
@@ -7652,7 +7972,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "55–70",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 5–10, гумус 1,2–2 %",
+    "om_min": 1.2,
+    "om_max": 2.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 1,2–2",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 150–200",
+     "kind": "RANGE",
+     "fao_min": 150,
+     "fao_max": 200,
+     "expression": "ФАО 150–200"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S2",
+    "text": "S2 — супісок дерново-підзолистий: ЄКО 5–10, гумус 1,2–2 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-03-A",
@@ -7682,7 +8066,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "85–90",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 10–18, гумус 2–3 %",
+    "om_min": 2.0,
+    "om_max": 3.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 2–3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 150–200",
+     "kind": "RANGE",
+     "fao_min": 150,
+     "fao_max": 200,
+     "expression": "ФАО 150–200"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S3",
+    "text": "S3 — легкий/середній суглинок, сірі лісові: ЄКО 10–18, гумус 2–3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-03-B",
@@ -7712,7 +8160,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "78–85",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 10–18, гумус 2–3 %",
+    "om_min": 2.0,
+    "om_max": 3.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 2–3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 150–200",
+     "kind": "RANGE",
+     "fao_min": 150,
+     "fao_max": 200,
+     "expression": "ФАО 150–200"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S3",
+    "text": "S3 — легкий/середній суглинок, сірі лісові: ЄКО 10–18, гумус 2–3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-03-C",
@@ -7742,7 +8254,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "65–75",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 10–18, гумус 2–3 %",
+    "om_min": 2.0,
+    "om_max": 3.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 2–3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 150–200",
+     "kind": "RANGE",
+     "fao_min": 150,
+     "fao_max": 200,
+     "expression": "ФАО 150–200"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S3",
+    "text": "S3 — легкий/середній суглинок, сірі лісові: ЄКО 10–18, гумус 2–3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-04-A",
@@ -7774,7 +8350,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "85–92",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО >18, гумус >3 %",
+    "om_min": 3.0,
+    "om_max": null,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус >3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 150–200",
+     "kind": "RANGE",
+     "fao_min": 150,
+     "fao_max": 200,
+     "expression": "ФАО 150–200"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S4",
+    "text": "S4 — чорнозем опідзолений/темно-сірі: ЄКО >18, гумус >3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-04-B",
@@ -7806,7 +8446,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "80–88",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО >18, гумус >3 %",
+    "om_min": 3.0,
+    "om_max": null,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус >3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 150–200",
+     "kind": "RANGE",
+     "fao_min": 150,
+     "fao_max": 200,
+     "expression": "ФАО 150–200"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S4",
+    "text": "S4 — чорнозем опідзолений/темно-сірі: ЄКО >18, гумус >3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-04-C",
@@ -7838,7 +8542,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "70–80",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО >18, гумус >3 %",
+    "om_min": 3.0,
+    "om_max": null,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус >3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 150–200",
+     "kind": "RANGE",
+     "fao_min": 150,
+     "fao_max": 200,
+     "expression": "ФАО 150–200"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 150–200"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S4",
+    "text": "S4 — чорнозем опідзолений/темно-сірі: ЄКО >18, гумус >3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-05-A",
@@ -7868,7 +8636,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "62–72",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "om_min": null,
+    "om_max": null,
+    "om_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "om_expression": "гумус <1,2 %, низька вологоємність",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 200–250",
+     "kind": "RANGE",
+     "fao_min": 200,
+     "fao_max": 250,
+     "expression": "ФАО 200–250"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S1",
+    "text": "S1 — пісок / зв'язнопіщаний: ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-05-B",
@@ -7898,7 +8730,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "55–65",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "om_min": null,
+    "om_max": null,
+    "om_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "om_expression": "гумус <1,2 %, низька вологоємність",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 200–250",
+     "kind": "RANGE",
+     "fao_min": 200,
+     "fao_max": 250,
+     "expression": "ФАО 200–250"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S1",
+    "text": "S1 — пісок / зв'язнопіщаний: ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-05-C",
@@ -7928,7 +8824,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "48–58",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "om_min": null,
+    "om_max": null,
+    "om_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "om_expression": "гумус <1,2 %, низька вологоємність",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 200–250",
+     "kind": "RANGE",
+     "fao_min": 200,
+     "fao_max": 250,
+     "expression": "ФАО 200–250"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S1",
+    "text": "S1 — пісок / зв'язнопіщаний: ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-06-A",
@@ -7960,7 +8920,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "70–80",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 5–10, гумус 1,2–2 %",
+    "om_min": 1.2,
+    "om_max": 2.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 1,2–2",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 200–250",
+     "kind": "RANGE",
+     "fao_min": 200,
+     "fao_max": 250,
+     "expression": "ФАО 200–250"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S2",
+    "text": "S2 — супісок дерново-підзолистий: ЄКО 5–10, гумус 1,2–2 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-06-B",
@@ -7992,7 +9016,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "65–75",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 5–10, гумус 1,2–2 %",
+    "om_min": 1.2,
+    "om_max": 2.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 1,2–2",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 200–250",
+     "kind": "RANGE",
+     "fao_min": 200,
+     "fao_max": 250,
+     "expression": "ФАО 200–250"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S2",
+    "text": "S2 — супісок дерново-підзолистий: ЄКО 5–10, гумус 1,2–2 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-06-C",
@@ -8024,7 +9112,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "55–65",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 5–10, гумус 1,2–2 %",
+    "om_min": 1.2,
+    "om_max": 2.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 1,2–2",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 200–250",
+     "kind": "RANGE",
+     "fao_min": 200,
+     "fao_max": 250,
+     "expression": "ФАО 200–250"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S2",
+    "text": "S2 — супісок дерново-підзолистий: ЄКО 5–10, гумус 1,2–2 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-07-A",
@@ -8054,7 +9206,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "78–85",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 10–18, гумус 2–3 %",
+    "om_min": 2.0,
+    "om_max": 3.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 2–3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 200–250",
+     "kind": "RANGE",
+     "fao_min": 200,
+     "fao_max": 250,
+     "expression": "ФАО 200–250"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S3",
+    "text": "S3 — легкий/середній суглинок, сірі лісові: ЄКО 10–18, гумус 2–3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-07-B",
@@ -8084,7 +9300,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "72–80",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 10–18, гумус 2–3 %",
+    "om_min": 2.0,
+    "om_max": 3.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 2–3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 200–250",
+     "kind": "RANGE",
+     "fao_min": 200,
+     "fao_max": 250,
+     "expression": "ФАО 200–250"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S3",
+    "text": "S3 — легкий/середній суглинок, сірі лісові: ЄКО 10–18, гумус 2–3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-07-C",
@@ -8114,7 +9394,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "62–72",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 10–18, гумус 2–3 %",
+    "om_min": 2.0,
+    "om_max": 3.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 2–3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 200–250",
+     "kind": "RANGE",
+     "fao_min": 200,
+     "fao_max": 250,
+     "expression": "ФАО 200–250"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S3",
+    "text": "S3 — легкий/середній суглинок, сірі лісові: ЄКО 10–18, гумус 2–3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-08-A",
@@ -8146,7 +9490,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "80–88",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО >18, гумус >3 %",
+    "om_min": 3.0,
+    "om_max": null,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус >3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 200–250",
+     "kind": "RANGE",
+     "fao_min": 200,
+     "fao_max": 250,
+     "expression": "ФАО 200–250"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S4",
+    "text": "S4 — чорнозем опідзолений/темно-сірі: ЄКО >18, гумус >3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-08-B",
@@ -8178,7 +9586,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "75–85",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО >18, гумус >3 %",
+    "om_min": 3.0,
+    "om_max": null,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус >3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 200–250",
+     "kind": "RANGE",
+     "fao_min": 200,
+     "fao_max": 250,
+     "expression": "ФАО 200–250"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S4",
+    "text": "S4 — чорнозем опідзолений/темно-сірі: ЄКО >18, гумус >3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-08-C",
@@ -8210,7 +9682,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "65–75",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО >18, гумус >3 %",
+    "om_min": 3.0,
+    "om_max": null,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус >3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 200–250",
+     "kind": "RANGE",
+     "fao_min": 200,
+     "fao_max": 250,
+     "expression": "ФАО 200–250"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 200–250"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S4",
+    "text": "S4 — чорнозем опідзолений/темно-сірі: ЄКО >18, гумус >3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-09-A",
@@ -8234,7 +9770,71 @@
    "active_interpretation": "Вихідне джерело не задає інтервал. Не нуль і не довільна нова норма. Локальні рядки Власника застосовуються за власною сферою.",
    "original_cell_text": "UNKNOWN (не рекомендовано: стиглість)",
    "has_number": false,
-   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль"
+   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль",
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "om_min": null,
+    "om_max": null,
+    "om_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "om_expression": "гумус <1,2 %, низька вологоємність",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 260–300",
+     "kind": "RANGE",
+     "fao_min": 260,
+     "fao_max": 300,
+     "expression": "ФАО 260–300"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S1",
+    "text": "S1 — пісок / зв'язнопіщаний: ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-09-B",
@@ -8258,7 +9858,71 @@
    "active_interpretation": "Вихідне джерело не задає інтервал. Не нуль і не довільна нова норма. Локальні рядки Власника застосовуються за власною сферою.",
    "original_cell_text": "UNKNOWN",
    "has_number": false,
-   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль"
+   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль",
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "om_min": null,
+    "om_max": null,
+    "om_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "om_expression": "гумус <1,2 %, низька вологоємність",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 260–300",
+     "kind": "RANGE",
+     "fao_min": 260,
+     "fao_max": 300,
+     "expression": "ФАО 260–300"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S1",
+    "text": "S1 — пісок / зв'язнопіщаний: ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-09-C",
@@ -8282,7 +9946,71 @@
    "active_interpretation": "Вихідне джерело не задає інтервал. Не нуль і не довільна нова норма. Локальні рядки Власника застосовуються за власною сферою.",
    "original_cell_text": "UNKNOWN",
    "has_number": false,
-   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль"
+   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль",
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "om_min": null,
+    "om_max": null,
+    "om_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "om_expression": "гумус <1,2 %, низька вологоємність",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 260–300",
+     "kind": "RANGE",
+     "fao_min": 260,
+     "fao_max": 300,
+     "expression": "ФАО 260–300"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S1",
+    "text": "S1 — пісок / зв'язнопіщаний: ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-10-A",
@@ -8310,7 +10038,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "70–75 (лише південь області)",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 5–10, гумус 1,2–2 %",
+    "om_min": 1.2,
+    "om_max": 2.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 1,2–2",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 260–300",
+     "kind": "RANGE",
+     "fao_min": 260,
+     "fao_max": 300,
+     "expression": "ФАО 260–300"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S2",
+    "text": "S2 — супісок дерново-підзолистий: ЄКО 5–10, гумус 1,2–2 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-10-B",
@@ -8338,7 +10130,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "65–72",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 5–10, гумус 1,2–2 %",
+    "om_min": 1.2,
+    "om_max": 2.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 1,2–2",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 260–300",
+     "kind": "RANGE",
+     "fao_min": 260,
+     "fao_max": 300,
+     "expression": "ФАО 260–300"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S2",
+    "text": "S2 — супісок дерново-підзолистий: ЄКО 5–10, гумус 1,2–2 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-10-C",
@@ -8366,7 +10222,71 @@
    "active_interpretation": "Вихідне джерело не задає інтервал. Не нуль і не довільна нова норма. Локальні рядки Власника застосовуються за власною сферою.",
    "original_cell_text": "UNKNOWN",
    "has_number": false,
-   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль"
+   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль",
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 5–10, гумус 1,2–2 %",
+    "om_min": 1.2,
+    "om_max": 2.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 1,2–2",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 260–300",
+     "kind": "RANGE",
+     "fao_min": 260,
+     "fao_max": 300,
+     "expression": "ФАО 260–300"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S2",
+    "text": "S2 — супісок дерново-підзолистий: ЄКО 5–10, гумус 1,2–2 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-11-A",
@@ -8396,7 +10316,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "72–80",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 10–18, гумус 2–3 %",
+    "om_min": 2.0,
+    "om_max": 3.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 2–3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 260–300",
+     "kind": "RANGE",
+     "fao_min": 260,
+     "fao_max": 300,
+     "expression": "ФАО 260–300"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S3",
+    "text": "S3 — легкий/середній суглинок, сірі лісові: ЄКО 10–18, гумус 2–3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-11-B",
@@ -8426,7 +10410,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "68–75",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 10–18, гумус 2–3 %",
+    "om_min": 2.0,
+    "om_max": 3.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 2–3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 260–300",
+     "kind": "RANGE",
+     "fao_min": 260,
+     "fao_max": 300,
+     "expression": "ФАО 260–300"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S3",
+    "text": "S3 — легкий/середній суглинок, сірі лісові: ЄКО 10–18, гумус 2–3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-11-C",
@@ -8456,7 +10504,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "60–70",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 10–18, гумус 2–3 %",
+    "om_min": 2.0,
+    "om_max": 3.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 2–3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 260–300",
+     "kind": "RANGE",
+     "fao_min": 260,
+     "fao_max": 300,
+     "expression": "ФАО 260–300"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S3",
+    "text": "S3 — легкий/середній суглинок, сірі лісові: ЄКО 10–18, гумус 2–3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-12-A",
@@ -8488,7 +10600,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "72–82",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО >18, гумус >3 %",
+    "om_min": 3.0,
+    "om_max": null,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус >3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 260–300",
+     "kind": "RANGE",
+     "fao_min": 260,
+     "fao_max": 300,
+     "expression": "ФАО 260–300"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S4",
+    "text": "S4 — чорнозем опідзолений/темно-сірі: ЄКО >18, гумус >3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-12-B",
@@ -8520,7 +10696,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "70–78",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО >18, гумус >3 %",
+    "om_min": 3.0,
+    "om_max": null,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус >3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 260–300",
+     "kind": "RANGE",
+     "fao_min": 260,
+     "fao_max": 300,
+     "expression": "ФАО 260–300"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S4",
+    "text": "S4 — чорнозем опідзолений/темно-сірі: ЄКО >18, гумус >3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-12-C",
@@ -8552,7 +10792,71 @@
    "active_interpretation": "LOW-експертний синтез, прийнятий Власником. G7/G8 не додавати: ґрунт уже у клітинці.",
    "original_cell_text": "62–72",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО >18, гумус >3 %",
+    "om_min": 3.0,
+    "om_max": null,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус >3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "EXTRACTED",
+     "original": "Кукурудза ФАО 260–300",
+     "kind": "RANGE",
+     "fao_min": 260,
+     "fao_max": 300,
+     "expression": "ФАО 260–300"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза ФАО 260–300"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S4",
+    "text": "S4 — чорнозем опідзолений/темно-сірі: ЄКО >18, гумус >3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-13-A",
@@ -8584,7 +10888,71 @@
    "active_interpretation": "Базис схожих насінин узгоджено з аркушем A Claude; не фізичні насінини. Строк/отримання сходів уже у базі, G9 не дублювати.",
    "original_cell_text": "50–55 (+ вапнування)",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "om_min": null,
+    "om_max": null,
+    "om_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "om_expression": "гумус <1,2 %, низька вологоємність",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см (ціль: насінин/м²; рослин/м² на збирання 35–45 у всіх клітинках)",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см (ціль: насінин/м²; рослин/м² на збирання 35–45 у всіх клітинках)",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см (ціль: насінин/м²; рослин/м² на збирання 35–45 у всіх клітинках)",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S1",
+    "text": "S1 — пісок / зв'язнопіщаний: ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-13-B",
@@ -8616,7 +10984,71 @@
    "active_interpretation": "Базис схожих насінин узгоджено з аркушем A Claude; не фізичні насінини. Строк/отримання сходів уже у базі, G9 не дублювати.",
    "original_cell_text": "50–55",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "om_min": null,
+    "om_max": null,
+    "om_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "om_expression": "гумус <1,2 %, низька вологоємність",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см (ціль: насінин/м²; рослин/м² на збирання 35–45 у всіх клітинках)",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см (ціль: насінин/м²; рослин/м² на збирання 35–45 у всіх клітинках)",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см (ціль: насінин/м²; рослин/м² на збирання 35–45 у всіх клітинках)",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S1",
+    "text": "S1 — пісок / зв'язнопіщаний: ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-13-C",
@@ -8648,7 +11080,71 @@
    "active_interpretation": "Базис схожих насінин узгоджено з аркушем A Claude; не фізичні насінини. Строк/отримання сходів уже у базі, G9 не дублювати.",
    "original_cell_text": "55 (макс.) + очікування дощу",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "om_min": null,
+    "om_max": null,
+    "om_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "om_expression": "гумус <1,2 %, низька вологоємність",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см (ціль: насінин/м²; рослин/м² на збирання 35–45 у всіх клітинках)",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см (ціль: насінин/м²; рослин/м² на збирання 35–45 у всіх клітинках)",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см (ціль: насінин/м²; рослин/м² на збирання 35–45 у всіх клітинках)",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S1",
+    "text": "S1 — пісок / зв'язнопіщаний: ЄКО <5 смоль/кг, гумус <1,2 %, низька вологоємність",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-14-A",
@@ -8678,7 +11174,71 @@
    "active_interpretation": "Базис схожих насінин узгоджено з аркушем A Claude; не фізичні насінини. Строк/отримання сходів уже у базі, G9 не дублювати.",
    "original_cell_text": "45–55",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 5–10, гумус 1,2–2 %",
+    "om_min": 1.2,
+    "om_max": 2.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 1,2–2",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S2",
+    "text": "S2 — супісок дерново-підзолистий: ЄКО 5–10, гумус 1,2–2 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-14-B",
@@ -8708,7 +11268,71 @@
    "active_interpretation": "Базис схожих насінин узгоджено з аркушем A Claude; не фізичні насінини. Строк/отримання сходів уже у базі, G9 не дублювати.",
    "original_cell_text": "50–55",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 5–10, гумус 1,2–2 %",
+    "om_min": 1.2,
+    "om_max": 2.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 1,2–2",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S2",
+    "text": "S2 — супісок дерново-підзолистий: ЄКО 5–10, гумус 1,2–2 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-14-C",
@@ -8738,7 +11362,71 @@
    "active_interpretation": "Базис схожих насінин узгоджено з аркушем A Claude; не фізичні насінини. Строк/отримання сходів уже у базі, G9 не дублювати.",
    "original_cell_text": "50–55 + очікування дощу",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 5–10, гумус 1,2–2 %",
+    "om_min": 1.2,
+    "om_max": 2.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 1,2–2",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S2",
+    "text": "S2 — супісок дерново-підзолистий: ЄКО 5–10, гумус 1,2–2 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-15-A",
@@ -8772,7 +11460,71 @@
    "active_interpretation": "Базис схожих насінин узгоджено з аркушем A Claude; не фізичні насінини. Строк/отримання сходів уже у базі, G9 не дублювати.",
    "original_cell_text": "45–50",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 10–18, гумус 2–3 %",
+    "om_min": 2.0,
+    "om_max": 3.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 2–3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S3",
+    "text": "S3 — легкий/середній суглинок, сірі лісові: ЄКО 10–18, гумус 2–3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-15-B",
@@ -8806,7 +11558,71 @@
    "active_interpretation": "Базис схожих насінин узгоджено з аркушем A Claude; не фізичні насінини. Строк/отримання сходів уже у базі, G9 не дублювати.",
    "original_cell_text": "45–55",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 10–18, гумус 2–3 %",
+    "om_min": 2.0,
+    "om_max": 3.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 2–3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S3",
+    "text": "S3 — легкий/середній суглинок, сірі лісові: ЄКО 10–18, гумус 2–3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-15-C",
@@ -8840,7 +11656,71 @@
    "active_interpretation": "Базис схожих насінин узгоджено з аркушем A Claude; не фізичні насінини. Строк/отримання сходів уже у базі, G9 не дублювати.",
    "original_cell_text": "50–55",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО 10–18, гумус 2–3 %",
+    "om_min": 2.0,
+    "om_max": 3.0,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус 2–3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S3",
+    "text": "S3 — легкий/середній суглинок, сірі лісові: ЄКО 10–18, гумус 2–3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-16-A",
@@ -8870,7 +11750,71 @@
    "active_interpretation": "Базис схожих насінин узгоджено з аркушем A Claude; не фізичні насінини. Строк/отримання сходів уже у базі, G9 не дублювати.",
    "original_cell_text": "45–50",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО >18, гумус >3 %",
+    "om_min": 3.0,
+    "om_max": null,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус >3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S4",
+    "text": "S4 — чорнозем опідзолений/темно-сірі: ЄКО >18, гумус >3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-16-B",
@@ -8900,7 +11844,71 @@
    "active_interpretation": "Базис схожих насінин узгоджено з аркушем A Claude; не фізичні насінини. Строк/отримання сходів уже у базі, G9 не дублювати.",
    "original_cell_text": "45–50",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО >18, гумус >3 %",
+    "om_min": 3.0,
+    "om_max": null,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус >3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S4",
+    "text": "S4 — чорнозем опідзолений/темно-сірі: ЄКО >18, гумус >3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-16-C",
@@ -8930,7 +11938,71 @@
    "active_interpretation": "Базис схожих насінин узгоджено з аркушем A Claude; не фізичні насінини. Строк/отримання сходів уже у базі, G9 не дублювати.",
    "original_cell_text": "50–55",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+    "cec_expression": "ЄКО >18, гумус >3 %",
+    "om_min": 3.0,
+    "om_max": null,
+    "om_state": "EXTRACTED",
+    "om_expression": "гумус >3",
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, гібрид F1, 12,5–15 см",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": "S4",
+    "text": "S4 — чорнозем опідзолений/темно-сірі: ЄКО >18, гумус >3 %",
+    "state": "EXTRACTED"
+   }
   },
   {
    "cell_id": "E-17-A",
@@ -8962,7 +12034,69 @@
    "active_interpretation": "Базис схожих насінин узгоджено з аркушем A Claude; не фізичні насінини. Строк/отримання сходів уже у базі, G9 не дублювати.",
    "original_cell_text": "70–90",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "cec_expression": null,
+    "om_min": null,
+    "om_max": null,
+    "om_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "om_expression": null,
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, сорт, 12,5–15 см",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, сорт, 12,5–15 см",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, сорт, 12,5–15 см",
+     "kind": "OPEN_POLLINATED_VARIETY_REQUIRED"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": null,
+    "text": "усі класи",
+    "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT"
+   }
   },
   {
    "cell_id": "E-17-B",
@@ -8994,7 +12128,69 @@
    "active_interpretation": "Базис схожих насінин узгоджено з аркушем A Claude; не фізичні насінини. Строк/отримання сходів уже у базі, G9 не дублювати.",
    "original_cell_text": "75–90",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "cec_expression": null,
+    "om_min": null,
+    "om_max": null,
+    "om_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "om_expression": null,
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, сорт, 12,5–15 см",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, сорт, 12,5–15 см",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, сорт, 12,5–15 см",
+     "kind": "OPEN_POLLINATED_VARIETY_REQUIRED"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": null,
+    "text": "усі класи",
+    "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT"
+   }
   },
   {
    "cell_id": "E-17-C",
@@ -9026,7 +12222,69 @@
    "active_interpretation": "Базис схожих насінин узгоджено з аркушем A Claude; не фізичні насінини. Строк/отримання сходів уже у базі, G9 не дублювати.",
    "original_cell_text": "80–90",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "cec_expression": null,
+    "om_min": null,
+    "om_max": null,
+    "om_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "om_expression": null,
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, сорт, 12,5–15 см",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, сорт, 12,5–15 см",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, сорт, 12,5–15 см",
+     "kind": "OPEN_POLLINATED_VARIETY_REQUIRED"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": null,
+    "text": "усі класи",
+    "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT"
+   }
   },
   {
    "cell_id": "E-18-A",
@@ -9058,7 +12316,71 @@
    "active_interpretation": "Базис схожих насінин узгоджено з аркушем A Claude; не фізичні насінини. Строк/отримання сходів уже у базі, G9 не дублювати.",
    "original_cell_text": "30–45",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "cec_expression": null,
+    "om_min": null,
+    "om_max": null,
+    "om_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "om_expression": null,
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, точний висів 30–45 см",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, точний висів 30–45 см",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, гібрид F1, точний висів 30–45 см",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": null,
+    "text": "усі класи",
+    "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT"
+   }
   },
   {
    "cell_id": "E-18-B",
@@ -9090,7 +12412,71 @@
    "active_interpretation": "Базис схожих насінин узгоджено з аркушем A Claude; не фізичні насінини. Строк/отримання сходів уже у базі, G9 не дублювати.",
    "original_cell_text": "35–45",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "cec_expression": null,
+    "om_min": null,
+    "om_max": null,
+    "om_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "om_expression": null,
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, точний висів 30–45 см",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, точний висів 30–45 см",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, гібрид F1, точний висів 30–45 см",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": null,
+    "text": "усі класи",
+    "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT"
+   }
   },
   {
    "cell_id": "E-18-C",
@@ -9122,7 +12508,71 @@
    "active_interpretation": "Базис схожих насінин узгоджено з аркушем A Claude; не фізичні насінини. Строк/отримання сходів уже у базі, G9 не дублювати.",
    "original_cell_text": "40–45",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "cec_expression": null,
+    "om_min": null,
+    "om_max": null,
+    "om_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "om_expression": null,
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, точний висів 30–45 см",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, точний висів 30–45 см",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, гібрид F1, точний висів 30–45 см",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": null,
+    "text": "усі класи",
+    "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT"
+   }
   },
   {
    "cell_id": "E-19-A",
@@ -9152,7 +12602,71 @@
    "active_interpretation": "Базис схожих насінин узгоджено з аркушем A Claude; не фізичні насінини. Строк/отримання сходів уже у базі, G9 не дублювати.",
    "original_cell_text": "30–40",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "cec_expression": null,
+    "om_min": null,
+    "om_max": null,
+    "om_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "om_expression": null,
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 50 см",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 50 см",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, гібрид F1, 50 см",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": null,
+    "text": "усі класи",
+    "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT"
+   }
   },
   {
    "cell_id": "E-19-B",
@@ -9182,7 +12696,71 @@
    "active_interpretation": "Базис схожих насінин узгоджено з аркушем A Claude; не фізичні насінини. Строк/отримання сходів уже у базі, G9 не дублювати.",
    "original_cell_text": "30–40",
    "has_number": true,
-   "numeric_null_reason": null
+   "numeric_null_reason": null,
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "cec_expression": null,
+    "om_min": null,
+    "om_max": null,
+    "om_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "om_expression": null,
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 50 см",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 50 см",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, гібрид F1, 50 см",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": null,
+    "text": "усі класи",
+    "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT"
+   }
   },
   {
    "cell_id": "E-19-C",
@@ -9212,7 +12790,71 @@
    "active_interpretation": "Вихідне джерело не задає інтервал. Не нуль і не довільна нова норма. Локальні рядки Власника застосовуються за власною сферою.",
    "original_cell_text": "UNKNOWN",
    "has_number": false,
-   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль"
+   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль",
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "cec_expression": null,
+    "om_min": null,
+    "om_max": null,
+    "om_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "om_expression": null,
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 50 см",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 50 см",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, гібрид F1, 50 см",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": null,
+    "text": "усі класи",
+    "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT"
+   }
   },
   {
    "cell_id": "E-20-A",
@@ -9236,7 +12878,71 @@
    "active_interpretation": "Вихідне джерело не задає інтервал. Не нуль і не довільна нова норма. Локальні рядки Власника застосовуються за власною сферою.",
    "original_cell_text": "UNKNOWN (експертна стеля ≤30–35)",
    "has_number": false,
-   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль"
+   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль",
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "cec_expression": null,
+    "om_min": null,
+    "om_max": null,
+    "om_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "om_expression": null,
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 60–70 см",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 60–70 см",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, гібрид F1, 60–70 см",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": null,
+    "text": "усі класи",
+    "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT"
+   }
   },
   {
    "cell_id": "E-20-B",
@@ -9260,7 +12966,71 @@
    "active_interpretation": "Вихідне джерело не задає інтервал. Не нуль і не довільна нова норма. Локальні рядки Власника застосовуються за власною сферою.",
    "original_cell_text": "UNKNOWN",
    "has_number": false,
-   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль"
+   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль",
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "cec_expression": null,
+    "om_min": null,
+    "om_max": null,
+    "om_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "om_expression": null,
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 60–70 см",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 60–70 см",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, гібрид F1, 60–70 см",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": null,
+    "text": "усі класи",
+    "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT"
+   }
   },
   {
    "cell_id": "E-20-C",
@@ -9284,7 +13054,71 @@
    "active_interpretation": "Вихідне джерело не задає інтервал. Не нуль і не довільна нова норма. Локальні рядки Власника застосовуються за власною сферою.",
    "original_cell_text": "UNKNOWN",
    "has_number": false,
-   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль"
+   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль",
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "cec_expression": null,
+    "om_min": null,
+    "om_max": null,
+    "om_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "om_expression": null,
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 60–70 см",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Ріпак озимий, гібрид F1, 60–70 см",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "EXTRACTED",
+     "original": "Ріпак озимий, гібрид F1, 60–70 см",
+     "kind": "HYBRID_F1_REQUIRED",
+     "subtype_text": null,
+     "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": null,
+    "text": "усі класи",
+    "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT"
+   }
   },
   {
    "cell_id": "E-21-A",
@@ -9308,7 +13142,68 @@
    "active_interpretation": "Вихідне джерело не задає інтервал. Не нуль і не довільна нова норма. Локальні рядки Власника застосовуються за власною сферою.",
    "original_cell_text": "UNKNOWN",
    "has_number": false,
-   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль"
+   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль",
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "cec_expression": null,
+    "om_min": null,
+    "om_max": null,
+    "om_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "om_expression": null,
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза: вплив pH <5,0 без вапнування",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза: вплив pH <5,0 без вапнування",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза: вплив pH <5,0 без вапнування"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": null,
+    "text": "усі класи",
+    "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT"
+   }
   },
   {
    "cell_id": "E-21-B",
@@ -9332,7 +13227,68 @@
    "active_interpretation": "Вихідне джерело не задає інтервал. Не нуль і не довільна нова норма. Локальні рядки Власника застосовуються за власною сферою.",
    "original_cell_text": "UNKNOWN",
    "has_number": false,
-   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль"
+   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль",
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "cec_expression": null,
+    "om_min": null,
+    "om_max": null,
+    "om_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "om_expression": null,
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза: вплив pH <5,0 без вапнування",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза: вплив pH <5,0 без вапнування",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза: вплив pH <5,0 без вапнування"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": null,
+    "text": "усі класи",
+    "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT"
+   }
   },
   {
    "cell_id": "E-21-C",
@@ -9356,7 +13312,68 @@
    "active_interpretation": "Вихідне джерело не задає інтервал. Не нуль і не довільна нова норма. Локальні рядки Власника застосовуються за власною сферою.",
    "original_cell_text": "UNKNOWN",
    "has_number": false,
-   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль"
+   "numeric_null_reason": "книга лишила цю клітинку без числа; порожнє НЕ нуль",
+   "predicates": {
+    "cec_min": null,
+    "cec_max": null,
+    "cec_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "cec_expression": null,
+    "om_min": null,
+    "om_max": null,
+    "om_state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+    "om_expression": null,
+    "row_spacing": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
+    "sowing_window": {
+     "text": null,
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок не називає строку сівби"
+    },
+    "fao": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза: вплив pH <5,0 без вапнування",
+     "why": "рядок книги не обмежує ФАО"
+    },
+    "named_genotype": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза: вплив pH <5,0 без вапнування",
+     "why": "рядок книги не обмежений названим генотипом"
+    },
+    "genotype_kind": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кукурудза: вплив pH <5,0 без вапнування"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас клімату клітинки ґрунт×клімат",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
+    "fao_and_ear_type_are_independent_features": true,
+    "extraction_is_conservative_and_versioned": true,
+    "an_unextractable_dimension_never_counts_as_a_match": true
+   },
+   "soil_class": {
+    "code": null,
+    "text": "усі класи",
+    "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT"
+   }
   }
  ],
  "active_adjustments": [

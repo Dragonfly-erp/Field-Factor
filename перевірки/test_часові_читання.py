@@ -344,5 +344,85 @@ class ПрисудиЗакриті(unittest.TestCase):
         self.assertEqual(set(ЧЧ.ПРИСУД_У_КЛАС), set(КН.Н.ПРИСУДИ))
 
 
+class ЧутливістьУмов(unittest.TestCase):
+    """§10 · який механізм справді рухає присуд, без довільних ваг."""
+
+    def setUp(self):
+        self.ф = факти(базис=М.СХОЖІ)
+        self.умови = dict(ҒРУНТ)
+
+    def test_погодний_клас_РУХАЄ_присуд_і_смугу(self):
+        ч = КН.чутливість_умов("Кукурудза на зерно", 75000.0, self.ф,
+                               self.умови)
+        мех = {м["mechanism"]: м for м in ч["mechanisms"]}
+        w = мех["WEATHER_CLASS_W09"]
+        self.assertEqual(w["state"], "EVALUATED")
+        self.assertTrue(w["verdict_changes_with_this_mechanism"])
+        self.assertTrue(w["band_changes_with_this_mechanism"])
+        self.assertIn("WEATHER_CLASS_W09", ч["mechanisms_that_move_the_verdict"])
+        смуги = {(в["band_from"], в["band_to"]) for в in w["variants"]}
+        self.assertIn((75000.0, 92000.0), смуги)
+        self.assertIn((55000.0, 66000.0), смуги)
+
+    def test_механізм_без_підтриманих_пар_НЕ_ОЦІНЕНИЙ(self):
+        ч = КН.чутливість_умов("Кукурудза на зерно", 75000.0, self.ф,
+                               self.умови)
+        мех = {м["mechanism"]: м for м in ч["mechanisms"]}
+        self.assertEqual(мех["SOWING_WINDOW"]["state"], "NOT_EVALUATED")
+        self.assertIn("НЕ ВСТАНОВЛЕНА", мех["SOWING_WINDOW"]["why"])
+        self.assertTrue(
+            ч["a_mechanism_the_workbook_does_not_judge_is_not_evaluated_not_zero"])
+
+    def test_ні_ваг_ні_відсотків_ні_гривень(self):
+        ч = КН.чутливість_умов("Кукурудза на зерно", 75000.0, self.ф,
+                               self.умови)
+        self.assertTrue(ч["no_rank_is_multiplied_by_delta_y_or_uah"])
+        self.assertTrue(ч["no_rank_is_a_share_of_the_yield_gap"])
+        self.assertTrue(ч["this_block_creates_no_delta_y_and_no_money"])
+        self.assertTrue(ч["full_shapley_or_sobol_is_not_a_closing_gate"])
+        # ПЕРЕВІРЯЄТЬСЯ ВІДСУТНІСТЬ ЧИСЛА, А НЕ ПІДРЯДКА. Перша
+        # редакція шукала «share_of» у тексті відповіді й ловила ВЛАСНЕ
+        # ж заперечення `no_rank_is_a_share_of_the_yield_gap`. Ключ, що
+        # ЗАПЕРЕЧУЄ частку, не є часткою.
+        заборонені = ("uah_per_ha", "грн", "delta_y_t_ha", "share_of",
+                      "weight", "percent")
+        ключі = set()
+        стек = [ч]
+        while стек:
+            x = стек.pop()
+            if isinstance(x, dict):
+                ключі.update(x.keys())
+                стек.extend(x.values())
+            elif isinstance(x, list):
+                стек.extend(x)
+        for к in ключі:
+            if к.startswith(("no_", "why_", "this_", "a_", "full_")):
+                continue           # це ЗАПЕРЕЧЕННЯ, а не величина
+            for заборонене in заборонені:
+                self.assertNotIn(заборонене, к,
+                                 "ключ %s виглядає як вага або гривня" % к)
+
+    def test_нерозділюваний_механізм_лишається_ОДНИМ(self):
+        """Три стани W09 — один механізм, а не три незалежні ознаки."""
+        ч = КН.чутливість_умов("Кукурудза на зерно", 75000.0, self.ф,
+                               self.умови)
+        назви = [м["mechanism"] for м in ч["mechanisms"]]
+        self.assertEqual(назви.count("WEATHER_CLASS_W09"), 1)
+        мех = {м["mechanism"]: м for м in ч["mechanisms"]}
+        self.assertEqual(len(мех["WEATHER_CLASS_W09"]["variants"]), 3)
+        self.assertTrue(ч["inseparable_mechanisms_stay_grouped"])
+        self.assertIn("не три", ч["why_grouped"])
+
+    def test_ціла_узгоджена_альтернатива_а_не_уламок(self):
+        ч = КН.чутливість_умов("Кукурудза на зерно", 75000.0, self.ф,
+                               self.умови)
+        for м in ч["mechanisms"]:
+            if м["state"] == "EVALUATED":
+                self.assertTrue(
+                    м["the_whole_consistent_alternative_was_substituted"],
+                    м["mechanism"])
+                self.assertTrue(м["no_weight_and_no_multiplier_was_applied"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
