@@ -463,3 +463,22 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
   font-size: .82rem;
   color: var(--е03-текст-тихий, #5a6672);
 }
+
+/* ── ПОХІДНА КІЛЬКІСТЬ ІЗ МАСИ ──────────────────────────────────────
+   Інтервал, а не число. Тому жодного акценту, який читався б як
+   виміряне значення. */
+.е03-derived {
+  margin: .5rem 0 .25rem;
+  padding: .5rem .65rem;
+  border-left: 3px dashed var(--е03-межа, #cfd6dd);
+  background: var(--е03-тло-тихе, #f6f8fa);
+  border-radius: 0 4px 4px 0;
+}
+.е03-derived-state { margin: 0; font-size: .9rem; }
+.е03-derived-interval { margin: .25rem 0 0; font-size: .88rem; }
+.е03-derived-note {
+  margin: .3rem 0 0;
+  font-size: .82rem;
+  color: var(--е03-текст-тихий, #5a6672);
+}
+.е03-derived-why { margin-top: .35rem; font-size: .82rem; }

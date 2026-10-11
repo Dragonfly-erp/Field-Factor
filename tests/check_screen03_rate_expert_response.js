@@ -382,10 +382,77 @@ function блок14(markup){
   return markup.slice(i);
 }
 
+/* ── 15 · ПОХІДНА КІЛЬКІСТЬ ІЗ МАСИ · ІНТЕРВАЛ, НЕ ЧИСЛО ─────────
+   Уточнення Власника §5 дозволило приблизну ТКВ, але як ОКРЕМУ похідну
+   оцінку з пронесеною невизначеністю. В інтерфейсі це мусить читатись
+   саме так, і НІКОЛИ як виміряна кількість. */
+const похідне=context.__expert(напрям({
+  state:'RATE_IS_A_MASS_AND_NO_THOUSAND_SEED_WEIGHT_IS_RECORDED',
+  recorded_rate:259,recorded_rate_basis:'SOWN_KG_PER_HA',
+  derived_count_from_mass:{
+    state:'DERIVED_COUNT_INTERVAL_LIES_WHOLLY_OUTSIDE_THE_SUPPORT',
+    derived_low:282.5,derived_high:550.4,
+    target_basis:'ESTABLISHED_PLANTS_PER_SQ_M',
+    support_low:70,support_high:250,
+    thousand_seed_weight_assumed_g:[40,55],
+    thousand_seed_weight_source:'Teagasc, Sowing and varieties, winter cereals',
+    thousand_seed_weight_primary_source_read:true,
+    what_the_tsw_source_does_not_give:'it gives an advisory RANGE for the formula, not this farm seed lots',
+    second_assumption:'FIELD_ESTABLISHMENT_FRACTION',
+    second_assumption_range:[0.60,0.85],
+    second_assumption_source:'Teagasc states field germination often falls to 60-70 per cent',
+    is_a_measured_seed_count:false,
+    the_interval_is_the_answer_not_its_midpoint:true,
+    why_this_state:'the derived count interval lies wholly OUTSIDE the tested support'},
+}));
+assert(/Похідна кількість із маси/.test(похідне),
+  'the derived count must be shown');
+assert(/282,5 рослин\/м² – 550,4 рослин\/м²/.test(похідне.replace(/<\/?b>/g,'').replace(/\u00a0/g,' ')),
+  'as an INTERVAL in the model basis, not a single number');
+assert(/40–55 г/.test(похідне),'with the assumed thousand-seed weight range');
+assert(/60 %–85 %/.test(похідне),
+  'and the separate establishment assumption, because sown is not established');
+assert(/Перевірена опора моделі/.test(похідне),
+  'and the tested support it is judged against');
+assert(/увесь похідний інтервал лежить ПОЗА перевіреною опорою/.test(похідне),
+  'and the verdict on the interval in words');
+assert(/НЕ виміряна кількість насінин/.test(похідне),
+  'it must deny being a measured seed count');
+assert(/Записана норма лишається в кілограмах такою, як її записали/.test(похідне),
+  'and confirm the recorded mass is preserved as recorded');
+assert(/Відповідь тут — весь інтервал, а не його середина/.test(похідне),
+  'and say the interval is the answer, not its midpoint');
+/* Жодного знакового числа врожаю з похідного шляху. */
+assert(!/т\/га/.test(похідне),'no tonnes may come out of a derived interval');
+assert(!/грн/.test(похідне),'and no money');
+/* Провенанс припущень доступний. */
+assert(/Звідки припущення\?/.test(похідне)&&/Teagasc/.test(похідне),
+  'the source of the assumption must be reachable');
+assert(/Чого джерело НЕ дає/.test(похідне),
+  'together with what that source does not give');
+/* А де повного тексту не читали — це сказано, не замовчано. */
+const зРеферату=context.__expert(напрям({
+  state:'RATE_IS_A_MASS_AND_NO_THOUSAND_SEED_WEIGHT_IS_RECORDED',
+  recorded_rate:200,recorded_rate_basis:'SOWN_KG_PER_HA',
+  derived_count_from_mass:{
+    state:'DERIVED_COUNT_INTERVAL_STRADDLES_THE_SUPPORT_BOUNDARY',
+    derived_low:555.6,derived_high:1000,
+    target_basis:'SOWN_SEEDS_PER_SQ_M',support_low:300,support_high:600,
+    thousand_seed_weight_assumed_g:[20,36],
+    thousand_seed_weight_doi:'10.1002/ael2.20080',
+    thousand_seed_weight_primary_source_read:false,
+    is_a_measured_seed_count:false}}));
+assert(/ПЕРЕТИНАЄ межу опори/.test(зРеферату),
+  'a straddling interval must say so');
+assert(/Повний текст цього джерела з цього середовища недосяжний/.test(зРеферату),
+  'and an abstract-only reading must be declared, never hidden');
+assert(/DOI 10\.1002\/ael2\.20080/.test(зРеферату),
+  'with its DOI available');
+
 /* ── 12 · КОЖЕН КЛАС РОЗМІТКИ МАЄ СТИЛЬ ─────────────────────────── */
 const css=fs.readFileSync('app/web/звіт-03.css','utf8');
 const класи=new Set();
-for(const розмітка of [повний,придатна,плато,маса,зДовідкою,безДовідки])
+for(const розмітка of [повний,придатна,плато,маса,зДовідкою,безДовідки,похідне,зРеферату])
   for(const m of розмітка.matchAll(/class="([^"]+)"/g))
     for(const к of m[1].split(/\s+/))if(к.startsWith('е03-'))класи.add(к);
 assert(класи.size>=5,'the expert block must emit its own named classes');

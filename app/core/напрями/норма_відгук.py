@@ -39,6 +39,8 @@
 """
 import decimal
 
+from app.core.напрями.наука import не_число  # noqa: F401
+
 from app.core.напрями import наука as Н
 
 ВЕРСІЯ = "rate-expert-response/2.0.0"
@@ -70,6 +72,23 @@ from app.core.напрями import наука as Н
 ПОВНА_ПРИДАТНІСТЬ = "MATCHED_ON_EVERY_DIMENSION_THE_STRATUM_USES"
 ЧАСТКОВА_ПРИДАТНІСТЬ = "MATCHED_BUT_READ_DIMENSIONS_STAY_OUTSIDE_THE_MODEL"
 СЛАБКА_ПРИДАТНІСТЬ = "MATCHED_WHILE_MOST_READ_DIMENSIONS_ARE_ABSENT_OR_UNUSED"
+
+# ── ПОХІДНЕ ПЕРЕТВОРЕННЯ МАСИ В КІЛЬКІСТЬ ────────────────────────────────
+#
+# Уточнення Власника 2026-10-11 (координатор §5) дозволило ПРИБЛИЗНУ
+# масу тисячі насінин там, де виміряної немає. Дозвіл строго обмежений:
+# це ОКРЕМА похідна оцінка з НИЗЬКОЮ доказовістю, із оголошеним
+# припущенням, джерелом, діапазоном і ПРОНЕСЕНОЮ невизначеністю. Це не
+# виміряна кількість насінин і не дозвіл вигадувати історичні
+# спостереження.
+#
+# Тому похідна кількість — це не число, а ІНТЕРВАЛ. І вердикт про нього
+# чесний рівно настільки, наскільки інтервал цілий лежить у опорі.
+ПОХІДНЕ_В_ОПОРІ = "DERIVED_COUNT_INTERVAL_LIES_WHOLLY_INSIDE_THE_SUPPORT"
+ПОХІДНЕ_ПОЗА = "DERIVED_COUNT_INTERVAL_LIES_WHOLLY_OUTSIDE_THE_SUPPORT"
+ПОХІДНЕ_НА_МЕЖІ = "DERIVED_COUNT_INTERVAL_STRADDLES_THE_SUPPORT_BOUNDARY"
+БЕЗ_ЯКОРЯ_ТКВ = "NO_DEFENSIBLE_THOUSAND_SEED_WEIGHT_ANCHOR_FOR_THIS_CROP"
+ДРУГЕ_ПРИПУЩЕННЯ_БЕЗ_ЯКОРЯ = "THE_SECOND_CONVERSION_ASSUMPTION_HAS_NO_ANCHOR"
 
 # Клієнтський підпис, однаковий для кожного числа цього шару.
 ПІДПИС = "умовна експертна оцінка · низька доказовість"
@@ -130,6 +149,150 @@ def _основа(запис_норми):
     if клас == Н.РОСЛИН_ГА:
         return "ESTABLISHED_PLANTS_PER_HA", float(число)
     return None, None
+
+
+def _що_зняло_б(похідне):
+    """Що саме зняло б цей блокер · по стану, а не загальним списком."""
+    стан = похідне.get("state")
+    якщо = ["a measured thousand-seed weight for the actual seed lot"]
+    if стан == БЕЗ_ЯКОРЯ_ТКВ:
+        return якщо + ["or a verifiable published thousand-seed-weight range "
+                       "for this crop, read in its primary source"]
+    if стан == ДРУГЕ_ПРИПУЩЕННЯ_БЕЗ_ЯКОРЯ:
+        return якщо + ["and an anchored %s, since the chain from a mass has "
+                       "two unknowns here"
+                       % (похідне.get("second_assumption") or "second "
+                          "conversion fraction")]
+    if стан == ПОХІДНЕ_НА_МЕЖІ:
+        return якщо + ["a narrower thousand-seed-weight range would decide "
+                       "this field one way or the other"]
+    if стан == ПОХІДНЕ_ПОЗА:
+        return ["nothing about this farm's records would unblock it: the "
+                "recorded mass implies a stand outside what the source "
+                "tested under EVERY thousand-seed weight it allows. What "
+                "would help is a source whose tested support covers this "
+                "region of practice"]
+    return якщо
+
+
+def похідна_кількість(модель, маса_кг_га):
+    """Похідний ІНТЕРВАЛ кількості з маси · окрема оцінка, не вимір.
+
+    Повертає словник, який завжди каже, що саме сталося: інтервал цілий
+    у опорі, цілий поза нею, на межі, або перетворення неможливе через
+    брак якоря. Числа без інтервалу тут не буває: уся суть дозволу
+    Власника в тому, що невизначеність ПРОНОСИТЬСЯ, а не ховається.
+
+    Ніякого середнього значення як «відповіді». Середина показується
+    лише як орієнтир усередині інтервалу, і підписана саме так.
+    """
+    п = (модель.get("derived_rate_conversion") or {})
+    основа = модель.get("rate_basis")
+    опора = модель.get("support") or {}
+    базове = {
+        "state": None,
+        "recorded_mass_kg_per_ha": маса_кг_га,
+        "recorded_unit_is_preserved_as_recorded": True,
+        "target_basis": основа,
+        "is_a_measured_seed_count": False,
+        "is_a_separate_derived_low_estimate": True,
+        "evidence_strength": "LOW",
+        "permitted_by": п.get("permitted_by"),
+    }
+    ткв = п.get("thousand_seed_weight") or {}
+    низ_т, верх_т = ткв.get("assumed_low_g"), ткв.get("assumed_high_g")
+    if не_число(низ_т) or не_число(верх_т):
+        return dict(базове, state=БЕЗ_ЯКОРЯ_ТКВ, why=p_чому(п),
+                    no_count_is_derived_without_an_anchor=True)
+    друге = п.get("second_assumption_required") or {}
+    ч_низ, ч_верх = друге.get("assumed_low"), друге.get("assumed_high")
+    якщо_друге = bool(друге)
+    if якщо_друге and (не_число(ч_низ) or не_число(ч_верх)):
+        return dict(базове, state=ДРУГЕ_ПРИПУЩЕННЯ_БЕЗ_ЯКОРЯ,
+                    second_assumption=друге.get("what"),
+                    why=друге.get("why_absent"),
+                    no_count_is_derived_with_two_unknowns=True)
+    # НАСІНИН НА ГЕКТАР із маси: кг/га → г/га → поділити на ТКВ у грамах
+    # за тисячу → помножити на тисячу. Більша ТКВ дає МЕНШЕ насінин.
+    маса_г = float(маса_кг_га) * 1000.0
+    на_га = {"high_count": маса_г / float(низ_т) * 1000.0,
+             "low_count": маса_г / float(верх_т) * 1000.0}
+    def _у_основу(на_гектар):
+        якщо_м2 = на_гектар / 10000.0
+        if основа == "SOWN_SEEDS_PER_HA":
+            return на_гектар
+        if основа == "SOWN_SEEDS_PER_SQ_M":
+            return якщо_м2
+        if основа == "ESTABLISHED_PLANTS_PER_HA":
+            return на_гектар
+        if основа in ("ESTABLISHED_PLANTS_PER_SQ_M",
+                      "PURE_LIVE_SEEDS_PER_SQ_M"):
+            return якщо_м2
+        return None
+    низ = _у_основу(на_га["low_count"])
+    верх = _у_основу(на_га["high_count"])
+    if низ is None or верх is None:
+        return dict(базове, state=БЕЗ_ЯКОРЯ_ТКВ,
+                    why="the model basis %s is not a count this conversion "
+                        "knows how to reach from a mass" % основа)
+    if якщо_друге:
+        низ, верх = низ * float(ч_низ), верх * float(ч_верх)
+    низ, верх = round(min(низ, верх), 3), round(max(низ, верх), 3)
+    о_низ, о_верх = float(опора["low"]), float(опора["high"])
+    if верх < о_низ or низ > о_верх:
+        стан = ПОХІДНЕ_ПОЗА
+    elif низ >= о_низ and верх <= о_верх:
+        стан = ПОХІДНЕ_В_ОПОРІ
+    else:
+        стан = ПОХІДНЕ_НА_МЕЖІ
+    return dict(
+        базове,
+        state=стан,
+        derived_low=низ,
+        derived_high=верх,
+        derived_midpoint_is_only_a_pointer_inside_the_interval=round(
+            (низ + верх) / 2.0, 3),
+        support_low=о_низ,
+        support_high=о_верх,
+        thousand_seed_weight_assumed_g=[низ_т, верх_т],
+        thousand_seed_weight_source=ткв.get("source"),
+        thousand_seed_weight_doi=ткв.get("source_doi"),
+        thousand_seed_weight_url=ткв.get("source_url"),
+        thousand_seed_weight_primary_source_read=ткв.get(
+            "primary_source_read"),
+        what_the_tsw_source_does_not_give=ткв.get(
+            "what_the_source_does_not_give"),
+        second_assumption=друге.get("what"),
+        second_assumption_range=([ч_низ, ч_верх] if якщо_друге else None),
+        second_assumption_source=друге.get("source"),
+        the_interval_is_the_answer_not_its_midpoint=True,
+        uncertainty_is_propagated_across_the_whole_assumed_range=True,
+        why_this_state=_чому_стан(стан, низ, верх, о_низ, о_верх, основа),
+    )
+
+
+def p_чому(перетворення):
+    """Причина, чому похідна кількість неможлива · з реєстру."""
+    return (перетворення.get("why")
+            or "no thousand-seed-weight anchor is declared for this crop")
+
+
+def _чому_стан(стан, низ, верх, о_низ, о_верх, основа):
+    якщо = ("the derived count interval %.1f-%.1f %s" % (низ, верх, основа))
+    if стан == ПОХІДНЕ_В_ОПОРІ:
+        return (якщо + " lies wholly inside the tested support %.1f-%.1f, so "
+                "the model may be evaluated on it as a LOW derived estimate"
+                % (о_низ, о_верх))
+    if стан == ПОХІДНЕ_ПОЗА:
+        return (якщо + " lies wholly OUTSIDE the tested support %.1f-%.1f. "
+                "Under every thousand-seed weight the anchor allows, this "
+                "recorded mass implies a stand the source never tested, so "
+                "the model is not evaluated and is not extrapolated"
+                % (о_низ, о_верх))
+    return (якщо + " STRADDLES the support boundary %.1f-%.1f: the assumed "
+            "thousand-seed weight alone decides whether the field is inside "
+            "the tested range. A conversion that cannot decide does not get "
+            "to produce a number" % (о_низ, о_верх))
 
 
 def придатність(модель, страта, умови_сезону):
@@ -369,20 +532,47 @@ def оцінити(культура, контекст, запис_норми, з
                         or "the operation journal records no seeding rate",
                     no_historical_rate_is_invented=True)
     if основа == "SOWN_KG_PER_HA" and м.get("rate_basis") != "SOWN_KG_PER_HA":
-        return dict(базовий, state=Н.МАСА_БЕЗ_ТКВ,
-                    why="the field records a MASS per hectare while the model "
-                        "is declared in %s. Thousand-seed weight and "
-                        "germination are not recorded anywhere in this farm's "
-                        "data, so no seed count can be derived and none is "
-                        "invented" % м.get("rate_basis"),
-                    what_would_unblock_it=["recorded thousand-seed weight",
-                                           "recorded germination or purity"],
-                    # GO §C: НАЗВАНА відмова — і довідка в тій самій
-                    # одиниці поруч, замість тиші. Довідка не скасовує
-                    # відмови й не дає числа.
-                    rate_reference_in_the_recorded_unit=довідка(
-                        група, основа, норма),
-                    a_conditional_band_in_the_recorded_unit_is_shown=True)
+        # ── ПОХІДНЕ ПЕРЕТВОРЕННЯ · ДОЗВІЛ ВЛАСНИКА §5 ────────────────
+        #
+        # Виміряної ТКВ у даних немає ніде. Власник дозволив ПРИБЛИЗНУ
+        # з джерела — як ОКРЕМУ похідну оцінку з пронесеною
+        # невизначеністю. Тому тут рахується ІНТЕРВАЛ, і право на число
+        # виникає лише тоді, коли він цілий лежить у опорі моделі.
+        похідне = похідна_кількість(м, норма)
+        спільне = dict(
+            базовий,
+            derived_count_from_mass=похідне,
+            recorded_mass_is_kept_as_recorded=True,
+            no_measured_seed_count_exists_in_this_farm_data=True,
+            # Довідка в ЗАПИСАНІЙ одиниці лишається доступною завжди:
+            # Власник прямо сказав, що native-unit matching нікуди не
+            # зникає.
+            rate_reference_in_the_recorded_unit=довідка(
+                група, основа, норма),
+            a_conditional_band_in_the_recorded_unit_is_shown=True)
+        if похідне["state"] != ПОХІДНЕ_В_ОПОРІ:
+            return dict(
+                спільне, state=Н.МАСА_БЕЗ_ТКВ,
+                why=похідне.get("why_this_state") or похідне.get("why"),
+                derived_conversion_state=похідне["state"],
+                what_would_unblock_it=_що_зняло_б(похідне),
+                a_conversion_that_cannot_decide_produces_no_number=True)
+        # Інтервал цілий у опорі: модель оцінюється на похідній
+        # СЕРЕДИНІ, але доказовість лишається похідною й низькою, а
+        # інтервал їде поруч, щоб його не загубили.
+        основа = м["rate_basis"]
+        норма = похідне[
+            "derived_midpoint_is_only_a_pointer_inside_the_interval"]
+        базовий = dict(
+            спільне,
+            rate_used_by_the_model_is_derived_not_recorded=True,
+            derived_rate_used=норма,
+            derived_rate_basis=основа,
+            why_a_derived_rate_may_be_used_here=(
+                "the whole interval allowed by the assumed thousand-seed "
+                "weight lies inside the tested support, so no choice inside "
+                "it changes whether the model applies. The interval travels "
+                "beside the number and the estimate stays LOW and derived"))
     # ── СТРАТА Й ВІДГУК ──────────────────────────────────────────────
     умови_сезону = умови(контекст)
     страта, _ = Н._страта(м, умови_сезону)
