@@ -21,6 +21,8 @@ on:
       - "перевірки/test_фазова_погода.py"
       - "перевірки/test_норма_книга.py"
       - "перевірки/test_приймання_B_C.py"
+      - "перевірки/test_оголошена_практика.py"
+      - "app/core/напрями/оголошена_практика.py"
       - "app/core/напрями/норма_книга.py"
       - "app/core/напрями/погода_фази.py"
       - "app/core/еталон/джерела.py"
@@ -118,6 +120,10 @@ jobs:
         run: python -X utf8 "перевірки/test_норма_книга.py"
       - name: Owner acceptance controls B and C · conditions differentiate, two time bases
         run: python -X utf8 "перевірки/test_приймання_B_C.py"
+      - name: Owner-declared crop practice · four fact classes, no silent default, no foreign farm
+        run: |
+          python -m py_compile "app/core/напрями/оголошена_практика.py"
+          python -X utf8 "перевірки/test_оголошена_практика.py"
       - name: Farm-scoped API cache and price correctness on Windows and POSIX
         run: python -X utf8 "перевірки/test_господарства_й_кеш.py"
       - name: One-time sourced market quote import · no duplicate farm prices
