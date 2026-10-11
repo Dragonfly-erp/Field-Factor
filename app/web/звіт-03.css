@@ -429,3 +429,32 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
   font-size: .85rem;
   color: var(--е03-текст-тихий, #5a6672);
 }
+
+/* ── ПРИСУД ПРО ЗАПИСАНУ НОРМУ ──────────────────────────────────────
+   Присуд стоїть перед числом і читається першим, тому він важить
+   більше за нього візуально. Довідка умов — тихий орієнтир: вона не
+   число й не повинна виглядати як число. */
+.е03-expert-verdict {
+  margin: .45rem 0 .15rem;
+  font-size: 1rem;
+}
+.е03-expert-verdict strong { font-weight: 650; }
+.е03-expert-verdict.neutral strong { color: var(--е03-нейтраль, #475569); }
+.е03-expert-verdict.negative strong { color: var(--е03-мінус, #b4232a); }
+.е03-expert-verdict.unknown strong { color: var(--е03-невідомо, #6b7280); }
+.е03-expert-verdict-why {
+  margin: 0 0 .35rem;
+  font-size: .85rem;
+  color: var(--е03-текст-тихий, #5a6672);
+}
+.е03-expert-ref {
+  margin: .25rem 0;
+  font-size: .88rem;
+  color: var(--е03-текст-тихий, #5a6672);
+}
+.е03-expert-forward { margin: .25rem 0; font-size: .9rem; }
+.е03-expert-sensitivity {
+  margin: .25rem 0;
+  font-size: .85rem;
+  color: var(--е03-текст-тихий, #5a6672);
+}

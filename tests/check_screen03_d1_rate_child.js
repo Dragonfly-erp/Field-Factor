@@ -243,12 +243,17 @@ assert(/не є перевіреним відгуком дії/.test(супер�
 
 /* ── 4г · КЛІТИНА КАЖЕ, ЧИМ ЇЇ ПОРАХОВАНО ────────────────────────── */
 const експертна=context.d1OriginCell({
-  signed_t_ha:0.15,signed_uah_per_ha:'1275.00',
+  signed_t_ha:-0.15,signed_uah_per_ha:'-1275.00',
   computed_from:'OWNER_AUTHORISED_LOW_EXPERT_MODEL',
   evidence_class:'EXPERT_RESPONSE_MODEL',evidence_strength:'LOW',
-  signed_low_t_ha:0.09,signed_high_t_ha:0.21,
-  comparison_toward_the_optimum_is_non_negative_by_construction:true,
-  opposite_direction_signed_t_ha:-0.65,
+  signed_low_t_ha:-0.21,signed_high_t_ha:-0.09,
+  rate_suitability:'RECORDED_RATE_IS_ABOVE_THE_CONDITION_REFERENCE',
+  condition_reference_low:60000,condition_reference_high:86485,
+  condition_reference_unit:'SOWN_SEEDS_PER_HA',
+  no_opposite_endpoint_was_chosen_to_manufacture_a_positive:true,
+  sensitivity_signed_t_ha:-0.65,
+  sensitivity_is_a_labelled_reading_not_the_finding:true,
+  they_must_never_be_summed:true,
   detection_bound_t_ha:0.96,source_reported_only_a_detection_bound:true,
   expert_estimate_exceeds_the_source_detection_bound:false,
 },ЗОВН);
@@ -256,12 +261,23 @@ assert(/експертна модель відгуку · не вимір/.test(
   'an expert-filled cell must name its class, never borrow a published one');
 assert(/порахована: експертна крива, низька доказовість/.test(експертна),
   'and say plainly what computed it');
-assert(/чутливість \+0,09 т\/га … \+0,21 т\/га/.test(експертна)
+assert(/чутливість -0,21 т\/га … -0,09 т\/га/.test(експертна)
   &&/експертна, не довірчий інтервал/.test(експертна),
   'the sensitivity span belongs in the cell, labelled as a sensitivity');
-assert(/невідʼємне за побудовою/.test(експертна)
-  &&/-0,65 т\/га|−0,65 т\/га/.test(експертна),
-  'the construction property and the opposite-direction number stay together');
+/* КООРДИНАТОР #6108302230 §3 · знак приходить із ПРИСУДУ, не з вибору
+   протилежного краю, і це сказано в самій клітині. */
+assert(/знак узято з присуду про записану норму, а не з вибору протилежного краю/.test(експертна),
+  'the cell must say the sign came from the verdict, not from picking an endpoint');
+assert(!/невідʼємне за побудовою/.test(експертна),
+  'the old non-negative-by-construction line must be gone from the cell');
+assert(/помічена чутливість: -0,65 т\/га|помічена чутливість: −0,65 т\/га/.test(експертна)
+  &&/риск-читання, не знахідка/.test(експертна),
+  'the opposite reading stays but is labelled a sensitivity, not a finding');
+assert(/довідка умов 60 тис\. посіяних насінин\/га – 86,5 тис\. посіяних насінин\/га/
+  .test(експертна.replace(/\u00a0/g,' ')),
+  'and the condition reference the verdict was measured against is in the cell');
+assert(/одна величина, прочитана двічі; вони не додаються/.test(експертна),
+  'and the two poles are declared non-summable inside the cell');
 assert(/дало лише МЕЖУ/.test(експертна),
   'a bound-only published source must stay visible inside the cell');
 assert(!/ПЕРЕВИЩУЄ/.test(експертна),
@@ -715,6 +731,37 @@ assert(/не доведена втрата/.test(довідковий),
 const довідковийБлок=довідковий.slice(0,довідковий.indexOf('</div>'));
 assert(!/т\/га/.test(довідковийБлок)&&!/грн/.test(довідковийБлок),
   'the reference must print neither tonnes nor money inside the full detail');
+
+/* ── 18 · ПРИДАТНА НОРМА В КЛІТИНІ — ВІДПОВІДЬ, А НЕ «НЕ ВСТАНОВЛЕНО»
+   Координатор #6108302230 §3. Клітина без числа через ПРИДАТНІСТЬ
+   мусить казати саме це. «Не встановлено» там читалось би так, ніби
+   про норму нічого не з'ясовано, — а з'ясовано, що вона не була
+   причиною. */
+const придатнаКл=context.d1OriginCell({
+  signed_t_ha:null,
+  rate_suitability:'RECORDED_RATE_IS_SUITABLE_FOR_THESE_CONDITIONS',
+  why_this_verdict:'the recorded rate lies inside the condition reference',
+  condition_reference_low:60000,condition_reference_high:86485,
+  condition_reference_unit:'SOWN_SEEDS_PER_HA',
+  no_quantified_credit_is_defensible:true,
+  this_is_not_a_zero_effect:true,
+  a_suitable_rate_is_a_finding_not_a_missing_value:true,
+},ЗОВН);
+assert(/норма підходить цим умовам/.test(придатнаКл),
+  'a suitable rate must be stated in the cell itself');
+assert(!/Не встановлено/.test(придатнаКл),
+  'and must NOT read as an unestablished value');
+assert(/НЕ те саме, що нульовий вплив/.test(придатнаКл),
+  'and must be distinguished from a zero effect inside the cell');
+assert(/довідка умов 60 тис/.test(придатнаКл.replace(/\u00a0/g,' ')),
+  'and the reference it was judged against stays visible');
+assert(!/т\/га/.test(придатнаКл)&&!/грн/.test(придатнаКл),
+  'and no number is printed for a suitable rate');
+/* А справжня відсутність доказу й далі читається як відсутність. */
+const порожняВнутр=context.d1OriginCell({
+  signed_t_ha:null,why_absent:'SEEDING_RATE_NOT_RECORDED'},ВНУТР);
+assert(/Не встановлено/.test(порожняВнутр),
+  'a genuinely absent cell still reads as absent, with its named reason');
 
 console.log('PASS: Screen 03 seeding-rate child renders both poles × both origins, '
   +'keeps every sign, names every absence, and never lets a genotype number stand in for the rate');

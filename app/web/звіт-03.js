@@ -1219,18 +1219,30 @@ window.Фактор03 = (() => {
     }[String(cell?.computed_from||'').trim()];
     const чутл=isApiNumber(cell?.signed_low_t_ha)&&isApiNumber(cell?.signed_high_t_ha)
       ? `<small>чутливість ${esc(d1SignedTonnes(cell.signed_low_t_ha))} … ${esc(d1SignedTonnes(cell.signed_high_t_ha))} · експертна, не довірчий інтервал</small>`:'';
-    /* Невідʼємність за побудовою й протилежний бік — у тій самій
-       клітині: інакше чотири плюси читались би як «господарство завжди
-       недосіває». */
-    const побудова=cell?.comparison_toward_the_optimum_is_non_negative_by_construction
-      ? `<small>порівняння з оптимумом моделі невідʼємне за побудовою${isApiNumber(cell.opposite_direction_signed_t_ha)?`; рух у протилежний бік: ${esc(d1SignedTonnes(cell.opposite_direction_signed_t_ha))}`:''}</small>`:'';
+    /* ПРИСУД ПРО НОРМУ — ЗМІСТ КЛІТИНИ, А НЕ ПРИКРАСА. Там, де числа
+       немає через ПРИДАТНІСТЬ або через плато, клітина мусить казати
+       саме це: «не встановлено» без присуду читалось би так, ніби про
+       норму нічого не з'ясовано. */
+    const присуд=d1RateVerdict(cell?.rate_suitability);
+    const довідкаКл=isApiNumber(cell?.condition_reference_low)&&isApiNumber(cell?.condition_reference_high)
+      ? `<small>довідка умов ${esc(d1RateNumber(cell.condition_reference_low,cell.condition_reference_unit))} – ${esc(d1RateNumber(cell.condition_reference_high,cell.condition_reference_unit))}</small>`:'';
+    const побудова=[
+      cell?.no_opposite_endpoint_was_chosen_to_manufacture_a_positive
+        ? '<small>знак узято з присуду про записану норму, а не з вибору протилежного краю</small>':'',
+      isApiNumber(cell?.sensitivity_signed_t_ha)
+        ? `<small>помічена чутливість: ${esc(d1SignedTonnes(cell.sensitivity_signed_t_ha))} · риск-читання, не знахідка</small>`:'',
+      cell?.they_must_never_be_summed
+        ? '<small>минулий і майбутній полюси — одна величина, прочитана двічі; вони не додаються</small>':'',
+    ].join('');
     const межа=isApiNumber(cell?.detection_bound_t_ha)&&cell?.source_reported_only_a_detection_bound
       ? `<small class="е03-rate-bound">Опубліковане джерело дало лише МЕЖУ ${esc(d1SignedTonnes(cell.detection_bound_t_ha))}, не число${cell.expert_estimate_exceeds_the_source_detection_bound?'; експертна оцінка цю межу ПЕРЕВИЩУЄ':''}.</small>`:'';
     const джерело=cell?.source&&cell.source.doi?`<small>DOI ${esc(cell.source.doi)}</small>`:'';
     const тіло=т
       ? `<strong class="${знак}">${esc(т)}</strong>${грн?`<b>${esc(грн)}</b>`:''}${спад}${гроші_нема}`
-      : `<em>Не встановлено</em><small>${esc(d1CellReason(cell?.why_absent)||'причина не названа')}</small>`;
-    return `<div class="е03-rate-cell ${знак}"><span>${esc(підпис)}</span>${тіло}${якість?`<small>${esc(якість)}</small>`:''}${чим?`<small>порахована: ${esc(чим)}</small>`:''}${чутл}${побудова}${межа}${джерело}</div>`;
+      : присуд
+        ? `<em class="е03-rate-verdict ${присуд.тон}">${esc(присуд.слово)}</em><small>${esc(присуд.пояснення)}</small>`
+        : `<em>Не встановлено</em><small>${esc(d1CellReason(cell?.why_absent)||'причина не названа')}</small>`;
+    return `<div class="е03-rate-cell ${знак}"><span>${esc(підпис)}</span>${тіло}${якість?`<small>${esc(якість)}</small>`:''}${чим?`<small>порахована: ${esc(чим)}</small>`:''}${чутл}${довідкаКл}${побудова}${межа}${джерело}</div>`;
   }
   function d1RatePoleMarkup(matrix,pole,key) {
     const cells=matrix?.[key]||{};
@@ -1247,9 +1259,33 @@ window.Фактор03 = (() => {
      поруч із ним прямо сказано, що воно невідʼємне ЗА ПОБУДОВОЮ. Друге
      — рух у протилежний бік, і воно відʼємне. Без другого екран казав
      би «будь-яка зміна норми додає врожай». */
+  /* ПРИСУД ПРО ЗАПИСАНУ НОРМУ. Власник питає не «що було б при 65
+     тисячах», а «ми посіяли 80 — для цих умов це правильно чи
+     неправильно». Тому в дитині норми першим стоїть присуд, а число —
+     лише там, де воно захищуване. */
+  const d1RateVerdicts={
+    RECORDED_RATE_IS_SUITABLE_FOR_THESE_CONDITIONS:{
+      слово:'норма підходить цим умовам',тон:'neutral',
+      пояснення:'Записана норма лежить у межах довідки для умов цього поле-сезону. Отже норма не була тим, що стримало цей сезон. Захищуваної суми «заробив» тут НЕ називаємо: придатна норма кредиту за цією моделлю не отримує, і це НЕ те саме, що нульовий вплив.'},
+    RECORDED_RATE_IS_BELOW_THE_CONDITION_REFERENCE:{
+      слово:'норма НИЖЧЕ довідки умов',тон:'negative',
+      пояснення:'Записана норма нижча за довідку для цих умов, і модель тримає на цьому боці недосівний дефіцит. Число поруч — це те, чого нормі НЕ ВИСТАЧИЛО проти довідки: гіпотетичне діагностичне читання, а не доведена історична втрата.'},
+    RECORDED_RATE_IS_ABOVE_THE_CONDITION_REFERENCE:{
+      слово:'норма ВИЩЕ довідки умов',тон:'negative',
+      пояснення:'Записана норма вища за довідку для цих умов, і модель тримає на цьому боці пересівний дефіцит. Число поруч — те, чого нормі не вистачило проти довідки, а не доведена втрата.'},
+    RECORDED_RATE_IS_ABOVE_THE_REFERENCE_BUT_NO_PENALTY_IS_SUPPORTED:{
+      слово:'норма вище довідки · кари джерело не бачило',тон:'unknown',
+      пояснення:'Записана норма вища за довідку, але верхній бік кривої тут оголошений ПЛАТО: спаду джерело не спостерігало. Кари, якої ніхто не міряв, ми не нараховуємо — і нуля замість неї не малюємо.'},
+    SUITABILITY_IS_NOT_DETERMINABLE_FOR_THIS_FIELD_SEASON:{
+      слово:'придатність не визначається',тон:'unknown',
+      пояснення:'Для цього поле-сезону присуду про норму винести не з чого, і причина названа окремо.'},
+  };
+  const d1RateVerdict=value=>d1RateVerdicts[String(value||'').trim()]||null;
   const d1ExpertStates={
-    EXPERT_RATE_RESPONSE_ESTIMATED:'',
-    RECORDED_RATE_IS_AT_THE_MODEL_OPTIMUM:'Записана норма стоїть на оптимумі моделі: нуль тут РОЗРАХОВАНИЙ, а не невідомий.',
+    RECORDED_RATE_IS_SUITABLE_FOR_THESE_CONDITIONS:'',
+    RECORDED_RATE_IS_BELOW_THE_CONDITION_REFERENCE:'',
+    RECORDED_RATE_IS_ABOVE_THE_CONDITION_REFERENCE:'',
+    RECORDED_RATE_IS_ABOVE_THE_REFERENCE_BUT_NO_PENALTY_IS_SUPPORTED:'',
     NO_EXPERT_MODEL_FOR_THIS_CROP_GROUP:'Для цієї культури експертної моделі відгуку не оголошено.',
     NO_RECORDED_SEEDING_RATE_FOR_THIS_FIELD_SEASON:'Норму висіву на цьому поле-сезоні не записано; історичної норми тут не вигадуємо.',
     NO_MEASURED_YIELD_TO_SCALE_THE_RELATIVE_RESPONSE:'Відносний відгук є, але немає виміряного врожаю, щоб перевести його в тонни.',
@@ -1299,30 +1335,34 @@ window.Фактор03 = (() => {
     const e=direction?.component_assessments?.rate_expert_response;
     if(!e)return '';
     const стан=String(e.state||'');
+    const присуд=d1RateVerdict(e.suitability);
     const пояснення=d1ExpertStates[стан];
-    const смуга=e.indicative_band||{};
-    const смугаРядок=isApiNumber(смуга.low)&&isApiNumber(смуга.high)
-      ? `<p class="е03-expert-band">Індикативна агрономічна смуга: <b>${esc(d1RateNumber(смуга.low,смуга.unit))} – ${esc(d1RateNumber(смуга.high,смуга.unit))}</b>. Це орієнтир рекомендацій, а не доведений оптимум цього господарства, і сам по собі він не дає ні тонн, ні гривень.</p>`:'';
-    const записана=`<p class="е03-expert-recorded">Записана норма: <b>${esc(d1RateNumber(e.recorded_rate,e.recorded_rate_basis))}</b>${isApiNumber(e.named_feasible_alternative)?` · названа альтернатива моделі: <b>${esc(d1RateNumber(e.named_feasible_alternative,e.model_rate_basis))}</b>`:''}.</p>`;
+    const записана=`<p class="е03-expert-recorded">Записана норма: <b>${esc(d1RateNumber(e.recorded_rate,e.recorded_rate_basis))}</b>.</p>`;
+    /* ДОВІДКА УМОВ — РЕЗУЛЬТАТ ОЦІНКИ, А НЕ ОБРАНИЙ ВХІД. Тому вона
+       стоїть перед будь-яким числом, разом із тим, чому вона тут
+       кредитна. */
+    const довідка=isApiNumber(e.condition_reference_low)&&isApiNumber(e.condition_reference_high)
+      ? `<p class="е03-expert-ref">Довідка для умов цього поле-сезону: <b>${esc(d1RateNumber(e.condition_reference_low,e.condition_reference_unit))} – ${esc(d1RateNumber(e.condition_reference_high,e.condition_reference_unit))}</b>. Це результат агрономічної оцінки за названим джерелом, а не медіана господарства й не число, обране заради порівняння в гривні. Сама смуга не є доведеним оптимумом цього господарства й сама по собі не дає ні тонн, ні гривень.</p>`:'';
+    /* ПРИСУД ПЕРШИМ. Він і є відповіддю на питання «правильно чи
+       неправильно», навіть коли захищуваного числа немає. */
+    const присудРядок=присуд
+      ? `<p class="е03-expert-verdict ${присуд.тон}"><strong>${esc(присуд.слово)}</strong></p><p class="е03-expert-verdict-why">${esc(присуд.пояснення)}</p>`:'';
     if(!isApiNumber(e.signed_delta_y_t_ha))
-      return `<section class="е03-expert"><h4>Експертний відгук норми · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}<p class="е03-expert-absent">${esc(пояснення||apiText(e.why)||'Відгук не розрахований, причина не названа.')}</p>${d1RateReferenceMarkup(e)}${смугаРядок}</section>`;
-    const зміна={
-      INCREASE_TOWARD_THE_MODEL_OPTIMUM:'модель радить ПЕРЕВІРИТИ збільшення норми',
-      DECREASE_TOWARD_THE_MODEL_OPTIMUM:'модель радить ПЕРЕВІРИТИ зменшення норми',
-      NONE_THE_RECORDED_RATE_IS_AT_THE_MODEL_OPTIMUM:'записана норма вже на оптимумі моделі',
-    }[String(e.required_change_direction||'')]||'';
+      return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}${пояснення||присуд?'':`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number)||'Присуд не винесено, причина не названа.')}</p>`}${пояснення?`<p class="е03-expert-absent">${esc(пояснення)}</p>`:''}${!присуд&&(e.why||e.why_no_number)?`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number))}</p>`:''}${d1RateReferenceMarkup(e)}</section>`;
     const грн=e.expert_modelled_conditional_gross_uah_per_ha;
     const гроші=грн
-      ? `<b class="е03-expert-money">${esc(d1SignedMoney(грн))}</b> <small>умовна ВАЛОВА оцінка за моделлю, не доведені гроші й не чистий результат</small>`
+      ? `<b class="е03-expert-money">${esc(d1SignedMoney(грн))}</b> <small>умовна ВАЛОВА величина недобору за моделлю · не доведені гроші, не проведення й не чистий результат</small>`
       : `<small>${esc(ukrainianApiText(e.money_withheld_because)||d1CellReason(e.money_withheld_because)||'умовної гривні немає')}</small>`;
-    const проти=isApiNumber(e.opposite_direction_signed_delta_y_t_ha)
-      ? `<p class="е03-expert-opposite">Рух у ПРОТИЛЕЖНИЙ бік, до <b>${esc(d1RateNumber(e.opposite_direction_alternative,e.model_rate_basis))}</b>: <strong class="negative">${esc(d1SignedTonnes(e.opposite_direction_signed_delta_y_t_ha))}</strong>. Це окреме твердження: скільки модель очікує ВТРАТИТИ, якщо змінити норму не в той бік.</p>`:'';
-    return `<section class="е03-expert"><h4>Експертний відгук норми · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${смугаРядок}
-      <p class="е03-expert-main">До оптимуму моделі: <strong class="${Number(e.signed_delta_y_t_ha)>0?'positive':Number(e.signed_delta_y_t_ha)<0?'negative':'neutral'}">${esc(d1SignedTonnes(e.signed_delta_y_t_ha))}</strong> <small>(чутливість ${esc(d1SignedTonnes(e.signed_delta_y_low_t_ha))} … ${esc(d1SignedTonnes(e.signed_delta_y_high_t_ha))})</small> ${гроші}</p>
-      <p class="е03-expert-construction">Це порівняння невідʼємне ЗА ПОБУДОВОЮ: альтернатива — власний оптимум моделі, найкраща точка кривої. Властивість порівняння, не висновок про записану норму.${зміна?` Напрям перевірки: ${esc(зміна)}.`:''}</p>${проти}
+    const майбутнє=isApiNumber(e.forward_opportunity_signed_delta_y_t_ha)
+      ? `<p class="е03-expert-forward">Якщо наступного сезону норму привести до довідки: <strong class="positive">${esc(d1SignedTonnes(e.forward_opportunity_signed_delta_y_t_ha))}</strong>. Це ТА САМА величина, прочитана як МАЙБУТНЯ можливість, а не друга сума: два полюси не додаються.</p>`:'';
+    const чутл=isApiNumber(e.sensitivity_signed_delta_y_t_ha)
+      ? `<p class="е03-expert-sensitivity">Помічена чутливість (рух до дальшої межі довідки): <strong class="negative">${esc(d1SignedTonnes(e.sensitivity_signed_delta_y_t_ha))}</strong>. Це риск-читання, а не доказ, що записане рішення щось заробило.</p>`:'';
+    return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}
+      <p class="е03-expert-main">Чого нормі не вистачило проти довідки: <strong class="negative">${esc(d1SignedTonnes(e.signed_delta_y_t_ha))}</strong> <small>(чутливість ${esc(d1SignedTonnes(e.signed_delta_y_low_t_ha))} … ${esc(d1SignedTonnes(e.signed_delta_y_high_t_ha))})</small> ${гроші}</p>${майбутнє}${чутл}
       ${пояснення?`<p class="е03-expert-note">${esc(пояснення)}</p>`:''}
-      <details class="е03-expert-why"><summary>Чому?</summary><p>Діапазон — ЕКСПЕРТНА чутливість, а не довірчий інтервал.</p>${(e.expert_parameters||[]).length?`<ul>${e.expert_parameters.map(п=>`<li><b>${esc(п.parameter)}</b>: ${esc(String(п.value))} — ${esc(п.anchored_on||'')}</li>`).join('')}</ul>`:''}${(e.transfer_limits||[]).length?`<p><b>Межі переносу:</b></p><ul>${e.transfer_limits.map(м=>`<li>${esc(м)}</li>`).join('')}</ul>`:''}${(e.source_anchors||[]).length?`<p><b>Якорі джерел:</b></p><ul>${e.source_anchors.map(я=>`<li>${esc(я.citation||я.doi||я.url||'')} — доводить: ${esc(я.what_it_establishes||'')} · НЕ доводить: ${esc(я.what_it_does_not_establish||'')}</li>`).join('')}</ul>`:''}</details></section>`;
+      <details class="е03-expert-why"><summary>Чому?</summary><p>Діапазон — ЕКСПЕРТНА чутливість, а не довірчий інтервал. Жоден із якорів цієї бібліотеки точки розвороту кривої НЕ локалізував, тому найвища перевірена норма не є оптимумом цього поля.</p>${e.why_no_turning_point_was_located?`<p>${esc(e.why_no_turning_point_was_located)}</p>`:''}${e.why_this_comparator_is_credible_here?`<p><b>Чому цей компаратор кредитний саме тут:</b> ${esc(e.why_this_comparator_is_credible_here)}</p>`:''}${(e.expert_parameters||[]).length?`<ul>${e.expert_parameters.map(п=>`<li><b>${esc(п.parameter)}</b>: ${esc(String(п.value))} — ${esc(п.anchored_on||'')}</li>`).join('')}</ul>`:''}${(e.transfer_limits||[]).length?`<p><b>Межі переносу:</b></p><ul>${e.transfer_limits.map(м=>`<li>${esc(м)}</li>`).join('')}</ul>`:''}${(e.source_anchors||[]).length?`<p><b>Якорі джерел:</b></p><ul>${e.source_anchors.map(я=>`<li>${esc(я.citation||я.doi||я.url||'')} — доводить: ${esc(я.what_it_establishes||'')} · НЕ доводить: ${esc(я.what_it_does_not_establish||'')}</li>`).join('')}</ul>`:''}</details></section>`;
   }
+
   function d1RateChildMarkup(direction) {
     if(direction?.direction_key!=='hybrid')return '';
     const chosen=d1RateChildren.includes(state.decisionChild)?state.decisionChild:null;

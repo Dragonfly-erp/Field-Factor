@@ -1924,9 +1924,56 @@ def не_межа_норми(джерело):
 
 
 def _експертне_придатне(експертний):
-    """Експертна крива дала ЧИСЛО, а не названу відмову."""
+    """Експертна крива дала ЧИСЛО для МИНУЛОГО полюса.
+
+    Після перебудови шару (Owner 2026-10-11, координатор #6108302230)
+    це знакове число — відʼємне діагностичне читання: чого записаній
+    нормі НЕ ВИСТАЧИЛО проти довідки умов. Придатної норми тут немає за
+    змістом, а не через брак даних.
+    """
     return bool(експертний) and експертний.get(
         "signed_delta_y_t_ha") is not None
+
+
+def _експертне_майбутнє_придатне(експертний):
+    """Експертна крива дала ЧИСЛО для МАЙБУТНЬОГО полюса.
+
+    Та сама величина, інше твердження: скільки міг би додати перехід до
+    найближчої межі довідки в МАЙБУТНЬОМУ сезоні. Два полюси ніколи не
+    сумуються, і це оголошено в самій відповіді.
+    """
+    return bool(експертний) and експертний.get(
+        "forward_opportunity_signed_delta_y_t_ha") is not None
+
+
+def _присуд_придатності(експертний):
+    """Присуд придатності як ЗМІСТ порожньої клітини, а не як тиша.
+
+    «Норма придатна» — це ВІДПОВІДЬ, а не відсутня величина. Клітина
+    без числа мусить нести саме її, інакше екран читався б так, ніби
+    про норму нічого не відомо.
+    """
+    e = експертний or {}
+    присуд = e.get("suitability")
+    if not присуд:
+        return {}
+    return {
+        "rate_suitability": присуд,
+        "why_this_verdict": e.get("why_this_verdict"),
+        "condition_reference_low": e.get("condition_reference_low"),
+        "condition_reference_high": e.get("condition_reference_high"),
+        "condition_reference_unit": e.get("condition_reference_unit"),
+        "comparator": e.get("comparator"),
+        "why_this_comparator_is_credible_here": e.get(
+            "why_this_comparator_is_credible_here"),
+        "no_quantified_credit_is_defensible": e.get(
+            "no_quantified_credit_is_defensible"),
+        "no_penalty_is_supported_on_this_side": e.get(
+            "no_penalty_is_supported_on_this_side"),
+        "this_is_not_a_zero_effect": e.get("this_is_not_a_zero_effect"),
+        "a_suitable_rate_is_a_finding_not_a_missing_value": e.get(
+            "a_suitable_rate_is_a_finding_not_a_missing_value"),
+    }
 
 
 def _зовнішнє_минуле(світове, світове_знак, межа, чому, ворота, експертний):
@@ -1973,8 +2020,10 @@ def _зовнішнє_минуле(світове, світове_знак, ме
             expert_model_state=(експертний or {}).get("state"),
             why_the_expert_model_did_not_fill_this_cell=(
                 (експертний or {}).get("why")
+                or (експертний or {}).get("why_no_number")
                 or "no expert response model produced a number for this "
-                   "field-season"))
+                   "field-season"),
+            **_присуд_придатності(експертний))
     знакове = експертний["signed_delta_y_t_ha"]
     return _клітинка(
         ЗОВНІШНІЙ, МИНУЛЕ, світове, знакове, ворота,
@@ -1988,26 +2037,40 @@ def _зовнішнє_минуле(світове, світове_знак, ме
         signed_low_t_ha=експертний.get("signed_delta_y_low_t_ha"),
         signed_high_t_ha=експертний.get("signed_delta_y_high_t_ha"),
         uncertainty_kind=експертний.get("uncertainty_kind"),
-        named_feasible_alternative=експертний.get(
-            "named_feasible_alternative"),
         is_a_noncanonical_hypothetical_diagnostic_counterfactual=True,
         is_a_proven_historical_cause=False,
         is_accepted_y4_or_p2_money=False,
-        a_positive_past_describes_beneficial_recorded_practice=(
-            знакове is not None and знакове < 0),
-        comparison_toward_the_optimum_is_non_negative_by_construction=True,
-        why_this_cell_cannot_be_negative=(
-            "the named alternative is the expert model's own optimum, the "
-            "best point of its curve, so comparing the recorded rate with "
-            "it can never give less. That is a property of the COMPARISON. "
-            "The opposite-direction reading beside it carries the negative "
-            "statement"),
-        why_a_positive_here_is_not_a_loss=(
-            "a positive reading means the named alternative would have "
-            "given MORE; a negative one means the recorded practice was "
-            "already better. Neither is a proven loss"),
-        opposite_direction_signed_t_ha=експертний.get(
-            "opposite_direction_signed_delta_y_t_ha"),
+        # ── ЗНАК ТУТ ПРИХОДИТЬ ІЗ ПРИСУДУ, НЕ З ВИБОРУ КРАЮ ──────────
+        #
+        # Раніше ця клітина була невідʼємною за побудовою, бо
+        # порівнювалась із власним оптимумом кривої. Так народжувалась
+        # вигідна сума там, де її ніхто не доводив. Тепер число — це
+        # те, чого ЗАПИСАНІЙ нормі не вистачило проти довідки умов, і
+        # воно відʼємне саме тому, що записана норма стояла поза
+        # довідкою.
+        signed_reading_is_what_the_recorded_rate_fell_short_by=True,
+        no_opposite_endpoint_was_chosen_to_manufacture_a_positive=True,
+        a_negative_past_is_not_proven_historical_loss=True,
+        sensitivity_signed_t_ha=експертний.get(
+            "sensitivity_signed_delta_y_t_ha"),
+        sensitivity_is_a_labelled_reading_not_the_finding=True,
+        why_this_number_is_negative=(
+            "the recorded rate lies outside the condition reference for the "
+            "stratum this field-season matched, so the model expects it "
+            "fell short of that reference. It is a hypothetical diagnostic "
+            "shortfall, not a proven historical loss, and the accepted Y4 "
+            "remains the only authority on what this field could have "
+            "yielded"),
+        rate_suitability=експертний.get("suitability"),
+        why_this_verdict=експертний.get("why_this_verdict"),
+        reference_edge_compared_against=експертний.get(
+            "reference_edge_compared_against"),
+        condition_reference_low=експертний.get("condition_reference_low"),
+        condition_reference_high=експертний.get("condition_reference_high"),
+        condition_reference_unit=експертний.get("condition_reference_unit"),
+        comparator=експертний.get("comparator"),
+        why_this_comparator_is_credible_here=експертний.get(
+            "why_this_comparator_is_credible_here"),
         expert_parameters=експертний.get("expert_parameters"),
         model_support=експертний.get("model_rate_basis"),
         detection_bound_t_ha=межа_число,
@@ -2030,28 +2093,33 @@ def _зовнішнє_майбутнє(світове, знак, контекс�
     if читання.get("signed_conditional_delta_y") is not None:
         return dict(читання, computed_from=ДЖЕРЕЛО_ОПУБЛІКОВАНЕ,
                     a_published_contrast_outranks_the_expert_curve=True)
-    if not _експертне_придатне(експертний):
+    if not _експертне_майбутнє_придатне(експертний):
         return dict(читання, computed_from=None,
                     expert_model_state=(експертний or {}).get("state"),
                     why_the_expert_model_did_not_fill_this_cell=(
                         (експертний or {}).get("why")
+                        or (експертний or {}).get("why_no_number")
                         or "no expert response model produced a number for "
-                           "this field-season"))
-    знакове = експертний["signed_delta_y_t_ha"]
-    плюс = експертний.get("positive_conditional_gross_t_ha")
+                           "this field-season"),
+                    **_присуд_придатності(експертний))
+    # МАЙБУТНЄ ЧИТАЄ СВІЙ КЛЮЧ. Та сама величина, що в минулому, але
+    # інший знак і інше твердження: перехід до найближчої межі довідки
+    # МОЖЕ додати стільки в майбутньому сезоні. Полюси не сумуються, і
+    # відповідь це прямо оголошує.
+    плюс = експертний["forward_opportunity_signed_delta_y_t_ha"]
     return dict(
         читання,
         state=ОЦІНЕНО_ЧИСЛОМ,
         computed_from=ДЖЕРЕЛО_ЕКСПЕРТНЕ,
         evidence_class=Н.ЕКСПЕРТНА_МОДЕЛЬ,
         evidence_strength=експертний.get("evidence_strength"),
-        signed_conditional_delta_y=знакове,
-        signed_low_t_ha=експертний.get("signed_delta_y_low_t_ha"),
-        signed_high_t_ha=експертний.get("signed_delta_y_high_t_ha"),
+        signed_conditional_delta_y=плюс,
+        signed_low_t_ha=abs(експертний.get("signed_delta_y_high_t_ha") or 0.0)
+        or None,
+        signed_high_t_ha=abs(експертний.get("signed_delta_y_low_t_ha") or 0.0)
+        or None,
         uncertainty_kind=експертний.get("uncertainty_kind"),
         positive_prospective_gross_opportunity_t_ha=плюс,
-        possible_negative_signed_downside_t_ha=експертний.get(
-            "possible_negative_signed_downside_t_ha"),
         positive_prospective_gross_uah_per_ha=експертний.get(
             "expert_modelled_conditional_gross_uah_per_ha"),
         money_stream=експертний.get("money_stream"),
@@ -2060,20 +2128,34 @@ def _зовнішнє_майбутнє(світове, знак, контекс�
         expert_model_id=експертний.get("model_id"),
         expert_model_version=експертний.get("model_version"),
         expert_parameters=експертний.get("expert_parameters"),
-        named_feasible_alternative=експертний.get(
-            "named_feasible_alternative"),
-        opposite_direction_signed_t_ha=експертний.get(
-            "opposite_direction_signed_delta_y_t_ha"),
+        rate_suitability=експертний.get("suitability"),
+        why_this_verdict=експертний.get("why_this_verdict"),
+        reference_edge_compared_against=експертний.get(
+            "reference_edge_compared_against"),
+        condition_reference_low=експертний.get("condition_reference_low"),
+        condition_reference_high=експертний.get("condition_reference_high"),
+        condition_reference_unit=експертний.get("condition_reference_unit"),
+        comparator=експертний.get("comparator"),
+        why_this_comparator_is_credible_here=експертний.get(
+            "why_this_comparator_is_credible_here"),
+        sensitivity_signed_t_ha=експертний.get(
+            "sensitivity_signed_delta_y_t_ha"),
+        sensitivity_is_a_labelled_reading_not_the_finding=True,
+        forward_opportunity_meaning=експертний.get(
+            "forward_opportunity_meaning"),
+        the_past_penalty_and_the_forward_opportunity_are_one_magnitude_read_twice=True,
+        they_must_never_be_summed=True,
         is_a_proven_predictive_model=False,
         is_an_expert_model_not_a_measurement=True,
+        is_a_seeder_prescription=False,
         a_negative_scenario_was_not_clipped_to_zero=True,
         downside_must_not_be_shown_as_a_gain=True,
-        comparison_toward_the_optimum_is_non_negative_by_construction=True,
-        why_this_cell_cannot_be_negative=(
-            "the named alternative is the expert model's own optimum, so "
-            "moving to it can never lower the modelled yield. The "
-            "opposite-direction reading beside it carries the negative "
-            "statement"),
+        no_opposite_endpoint_was_chosen_to_manufacture_a_positive=True,
+        why_this_cell_is_positive=(
+            "it is the opportunity of moving the rate TOWARD the condition "
+            "reference in a future season. The historical pole beside it "
+            "carries the same magnitude with a negative sign and a "
+            "different meaning. The two are never summed"),
         why=None)
 
 
@@ -2190,10 +2272,31 @@ def дві_на_дві(норма, знак, контекст, ворота, п�
             signed_low_t_ha=читання.get("signed_low_t_ha"),
             signed_high_t_ha=читання.get("signed_high_t_ha"),
             uncertainty_kind=читання.get("uncertainty_kind"),
-            named_feasible_alternative=читання.get(
-                "named_feasible_alternative"),
-            opposite_direction_signed_t_ha=читання.get(
-                "opposite_direction_signed_t_ha"),
+            # ПРИСУД ПРИДАТНОСТІ ЇДЕ В КЛІТИНУ РАЗОМ ІЗ ЧИСЛОМ І
+            # ОКРЕМО ВІД НЬОГО: там, де числа немає, присуд і є
+            # відповіддю.
+            rate_suitability=читання.get("rate_suitability"),
+            why_this_verdict=читання.get("why_this_verdict"),
+            comparator=читання.get("comparator"),
+            why_this_comparator_is_credible_here=читання.get(
+                "why_this_comparator_is_credible_here"),
+            condition_reference_low=читання.get("condition_reference_low"),
+            condition_reference_high=читання.get("condition_reference_high"),
+            condition_reference_unit=читання.get("condition_reference_unit"),
+            reference_edge_compared_against=читання.get(
+                "reference_edge_compared_against"),
+            sensitivity_signed_t_ha=читання.get("sensitivity_signed_t_ha"),
+            sensitivity_is_a_labelled_reading_not_the_finding=читання.get(
+                "sensitivity_is_a_labelled_reading_not_the_finding"),
+            no_quantified_credit_is_defensible=читання.get(
+                "no_quantified_credit_is_defensible"),
+            no_penalty_is_supported_on_this_side=читання.get(
+                "no_penalty_is_supported_on_this_side"),
+            this_is_not_a_zero_effect=читання.get("this_is_not_a_zero_effect"),
+            a_suitable_rate_is_a_finding_not_a_missing_value=читання.get(
+                "a_suitable_rate_is_a_finding_not_a_missing_value"),
+            signed_reading_is_what_the_recorded_rate_fell_short_by=читання.get(
+                "signed_reading_is_what_the_recorded_rate_fell_short_by"),
             expert_parameters=читання.get("expert_parameters"),
             is_an_expert_model_not_a_measurement=читання.get(
                 "is_an_expert_model_not_a_measurement"),
@@ -2203,12 +2306,14 @@ def дві_на_дві(норма, знак, контекст, ворота, п�
             why_the_expert_model_did_not_fill_this_cell=читання.get(
                 "why_the_expert_model_did_not_fill_this_cell"),
             expert_model_state=читання.get("expert_model_state"),
-            comparison_toward_the_optimum_is_non_negative_by_construction=(
+            no_opposite_endpoint_was_chosen_to_manufacture_a_positive=(
                 читання.get(
-                    "comparison_toward_the_optimum_is_non_negative_by_"
-                    "construction")),
-            why_this_cell_cannot_be_negative=читання.get(
-                "why_this_cell_cannot_be_negative"))
+                    "no_opposite_endpoint_was_chosen_to_manufacture_a_"
+                    "positive")),
+            why_this_number_is_negative=читання.get(
+                "why_this_number_is_negative"),
+            why_this_cell_is_positive=читання.get("why_this_cell_is_positive"),
+            they_must_never_be_summed=читання.get("they_must_never_be_summed"))
 
     # ── НЕЗГОДА ПОКАЗУЄТЬСЯ, А НЕ УСЕРЕДНЮЄТЬСЯ ──────────────────────
     внутр, зовн = (минуле[ВНУТРІШНІЙ]["signed_t_ha"],

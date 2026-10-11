@@ -28,6 +28,7 @@ if str(КОРІНЬ) not in sys.path:
 
 from app.core.напрями import КЛЮЧІ                     # noqa: E402
 from app.core.напрями import екран_03 as Е3            # noqa: E402
+from app.core.напрями import наука as Н                # noqa: E402
 from app.core.напрями import середовище as СР          # noqa: E402
 
 провали = []
@@ -1048,23 +1049,87 @@ def перевірити_експертний_відгук(поля):
                            for ст, n in за_культурою[культура].most_common())
         print("      %-22s %s" % (культура[:22], рядок))
 
-    # ── ОБИДВА НАПРЯМИ ЗМІНИ ІСНУЮТЬ НА СПРАВЖНІХ ДАНИХ ──────────────
-    напрями = collections.Counter(
-        e.get("required_change_direction") for _, e in числові)
-    каже("INCREASE_TOWARD_THE_MODEL_OPTIMUM" in напрями
-         and "DECREASE_TOWARD_THE_MODEL_OPTIMUM" in напрями,
-         "на справжніх даних є ОБА напрями зміни, не лише «більше краще»",
-         " · ".join("%s=%d" % (к, n) for к, n in напрями.most_common()))
+    # ── ПРИСУДИ НА СПРАВЖНІХ ДАНИХ · ОБИДВА БОКИ Й ПРИДАТНІСТЬ ──────
+    #
+    # Координатор #6108302230 §3: «Meaning and signs, not a count of
+    # filled cells.» Тому тут перевіряється не кількість заповнених
+    # клітин, а те, що на справжньому господарстві зустрічаються РІЗНІ
+    # присуди — і придатна норма серед них теж.
+    присуди = collections.Counter(e.get("suitability") for _, e in відгуки
+                                  if e.get("suitability"))
+    print("    присуди про записану норму:")
+    for п, n in присуди.most_common():
+        print("      %-56s %d" % (п, n))
+    каже(len(присуди) >= 2,
+         "на справжніх даних присуд НЕ один для всіх, а залежить від умов",
+         " · ".join("%s=%d" % (к, n) for к, n in присуди.most_common()))
+    каже(Н.ПРИДАТНА in присуди,
+         "придатна норма на цьому господарстві СПРАВДІ зустрічається",
+         "придатних %d" % присуди.get(Н.ПРИДАТНА, 0))
 
-    # ── ДРУГЕ ЧИТАННЯ ВІДʼЄМНЕ ВСЮДИ, ДЕ ВОНО Є ──────────────────────
-    спади = [e["opposite_direction_signed_delta_y_t_ha"] for _, e in числові
-             if e.get("opposite_direction_signed_delta_y_t_ha") is not None]
-    каже(спади and all(с < 0 for с in спади),
-         "рух у протилежний бік ВСЮДИ відʼємний, і це окреме твердження",
-         "спадів %d" % len(спади))
-    каже(all(e["comparison_toward_the_optimum_is_non_negative_by_construction"]
+    # ── ЖОДНОГО ПЛЮСА В ІСТОРИЧНОМУ ЧИТАННІ ─────────────────────────
+    #
+    # Раніше всі 60 чисел були додатними, бо порівнювались із власним
+    # оптимумом кривої. Координатор це заборонив прямо. Тепер історичне
+    # читання — недобір проти довідки умов, тож воно відʼємне завжди,
+    # а придатна норма числа не отримує зовсім.
+    плюси = [e["signed_delta_y_t_ha"] for _, e in числові
+             if e["signed_delta_y_t_ha"] > 0]
+    каже(not плюси,
+         "в ІСТОРИЧНОМУ читанні немає жодного плюса, народженого вибором краю",
+         "плюсів %d із %d" % (len(плюси), len(числові)))
+    каже(all(e["signed_reading_is_what_the_recorded_rate_fell_short_by"]
              for _, e in числові),
-         "невідʼємність першого читання оголошена в КОЖНІЙ відповіді")
+         "кожне число названо НЕДОБОРОМ проти довідки, а не приростом")
+    каже(all(e["no_opposite_endpoint_was_chosen_to_manufacture_a_positive"]
+             for _, e in відгуки if e.get("suitability")),
+         "і кожна відповідь прямо заперечує вибір краю заради плюса")
+
+    # ── ПРИДАТНА НОРМА · ЗНАХІДКА, А НЕ ПОРОЖНЕЧА Й НЕ НУЛЬ ─────────
+    придатні = [e for _, e in відгуки if e.get("suitability") == Н.ПРИДАТНА]
+    каже(придатні and all(e["signed_delta_y_t_ha"] is None for e in придатні),
+         "придатна норма захищуваного числа НЕ отримує",
+         "придатних %d" % len(придатні))
+    каже(all(e["no_quantified_credit_is_defensible"] for e in придатні),
+         "і це сказано прямо, а не виведено з відсутності числа")
+    каже(all(e["this_is_not_a_zero_effect"] for e in придатні),
+         "і відрізнено від НУЛЬОВОГО впливу")
+    каже(all(e["a_suitable_rate_is_a_finding_not_a_missing_value"]
+             for e in придатні),
+         "і оголошено ЗНАХІДКОЮ, а не відсутнім значенням")
+    каже(not any(e.get("expert_modelled_conditional_gross_uah_per_ha")
+                 for e in придатні),
+         "придатна норма гривні не отримує ніде")
+
+    # ── ДВА ПОЛЮСИ · ОДНА ВЕЛИЧИНА, ПРОЧИТАНА ДВІЧІ ─────────────────
+    каже(all(abs(abs(e["signed_delta_y_t_ha"])
+                 - e["forward_opportunity_signed_delta_y_t_ha"]) < 1e-6
+             for _, e in числові),
+         "минулий недобір і майбутня можливість — одна величина")
+    каже(all(e["they_must_never_be_summed"] for _, e in числові),
+         "і вони оголошені незсумовними в КОЖНІЙ відповіді")
+
+    # ── КОМПАРАТОР ОГОЛОШЕНИЙ ДО ЗНАКА ──────────────────────────────
+    з_присудом = [e for _, e in відгуки if e.get("suitability")]
+    каже(all(e["comparator"] == "THE_CONDITION_REFERENCE_OF_THE_MATCHED_"
+                                "STRATUM" for e in з_присудом),
+         "компаратор назвав себе в КОЖНІЙ відповіді з присудом")
+    каже(all(e["why_this_comparator_is_credible_here"] for e in з_присудом),
+         "і сказав, чому він кредитний саме тут")
+    каже(all(e["the_comparator_is_declared_before_any_sign"]
+             for e in з_присудом),
+         "і це оголошено ДО будь-якого знака")
+    каже(all(e["comparator_is_not_the_farm_median_practice"]
+             for e in з_присудом),
+         "і він не медіана практики господарства")
+
+    # ── НАЙВИЩА ПЕРЕВІРЕНА НОРМА — НЕ ОПТИМУМ ЦЬОГО ПОЛЯ ────────────
+    каже(all(e["optimum_is_a_located_turning_point"] is False
+             for e in з_присудом),
+         "жодна страта не вдає, що джерело локалізувало точку розвороту")
+    каже(all(e["the_highest_tested_rate_is_not_this_field_optimum"]
+             for e in з_присудом),
+         "і найвища перевірена норма прямо НЕ названа оптимумом поля")
 
     # ── НІ P2, НІ КАНОНІЧНИХ ГРОШЕЙ, НІ ПРИПИСУ ──────────────────────
     каже(not any(e.get("is_a_p2_booking") for _, e in відгуки),

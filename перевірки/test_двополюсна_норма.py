@@ -790,23 +790,59 @@ class НаПовномуПрогоні(unittest.TestCase):
 # (а)–(ж).
 
 ЕКСПЕРТ = {
-    "state": "EXPERT_RATE_RESPONSE_ESTIMATED",
+    # Норма ПОЗА довідкою умов: минуле читання відʼємне (чого нормі не
+    # вистачило), майбутнє — та сама величина як можливість.
+    "state": Н.ВИЩЕ_ДОВІДКИ,
+    "suitability": Н.ВИЩЕ_ДОВІДКИ,
+    "why_this_verdict": "the recorded rate lies ABOVE the condition "
+                        "reference and the model holds a deficit there",
     "model_id": "xm.maize.rate_response.v1",
     "model_version": "1.8.0",
     "evidence_strength": "LOW",
     "uncertainty_kind": Н.ЕКСПЕРТНА_ЧУТЛИВІСТЬ,
     "model_rate_basis": "SOWN_SEEDS_PER_HA",
-    "named_feasible_alternative": 86485.0,
-    "signed_delta_y_t_ha": 0.15,
-    "signed_delta_y_low_t_ha": 0.09,
-    "signed_delta_y_high_t_ha": 0.21,
-    "positive_conditional_gross_t_ha": 0.15,
-    "possible_negative_signed_downside_t_ha": None,
-    "opposite_direction_signed_delta_y_t_ha": -0.65,
+    "comparator": "THE_CONDITION_REFERENCE_OF_THE_MATCHED_STRATUM",
+    "why_this_comparator_is_credible_here": "the band the named source "
+                                            "recommends for this stratum",
+    "condition_reference_low": 60000,
+    "condition_reference_high": 86485,
+    "condition_reference_unit": "SOWN_SEEDS_PER_HA",
+    "reference_edge_compared_against": 86485.0,
+    "signed_delta_y_t_ha": -0.15,
+    "signed_delta_y_low_t_ha": -0.21,
+    "signed_delta_y_high_t_ha": -0.09,
+    "forward_opportunity_signed_delta_y_t_ha": 0.15,
+    "forward_opportunity_meaning": "what moving toward the reference could "
+                                   "add in a FUTURE season",
+    "sensitivity_signed_delta_y_t_ha": -0.65,
     "expert_modelled_conditional_gross_uah_per_ha": "1275.00",
     "money_stream": "EXPERT_MODELLED_CONDITIONAL_GROSS",
     "expert_parameters": [{"parameter": "precipitation_threshold_mm",
                            "value": 300, "anchored_on": "expert boundary"}],
+}
+
+# Норма ВСЕРЕДИНІ довідки: присуд є, числа немає, і це НЕ нуль.
+ЕКСПЕРТ_ПРИДАТНА = {
+    "state": Н.ПРИДАТНА,
+    "suitability": Н.ПРИДАТНА,
+    "why_this_verdict": "the recorded rate lies inside the condition "
+                        "reference, so the rate is not what held this "
+                        "season back. No positive amount is claimed",
+    "model_id": "xm.maize.rate_response.v1",
+    "model_version": "1.8.0",
+    "evidence_strength": "LOW",
+    "uncertainty_kind": Н.ЕКСПЕРТНА_ЧУТЛИВІСТЬ,
+    "model_rate_basis": "SOWN_SEEDS_PER_HA",
+    "comparator": "THE_CONDITION_REFERENCE_OF_THE_MATCHED_STRATUM",
+    "condition_reference_low": 60000,
+    "condition_reference_high": 86485,
+    "condition_reference_unit": "SOWN_SEEDS_PER_HA",
+    "signed_delta_y_t_ha": None,
+    "forward_opportunity_signed_delta_y_t_ha": None,
+    "no_quantified_credit_is_defensible": True,
+    "this_is_not_a_zero_effect": True,
+    "a_suitable_rate_is_a_finding_not_a_missing_value": True,
+    "why_no_number": "a suitable rate earns no quantified credit",
 }
 
 
@@ -962,7 +998,7 @@ class ЧотириКлітиниНезалежні(unittest.TestCase):
         внутр = м["past"][D1.ВНУТРІШНІЙ]["signed_t_ha"]
         зовн = м["past"][D1.ЗОВНІШНІЙ]["signed_t_ha"]
         self.assertIsNotNone(внутр)
-        self.assertEqual(зовн, 0.15)
+        self.assertEqual(зовн, -0.15)
         self.assertNotEqual(внутр, зовн)
         # Внутрішнє майбутнє НЕ успадковує зовнішнє експертне.
         self.assertNotEqual(м["future"][D1.ВНУТРІШНІЙ].get("computed_from"),
@@ -977,7 +1013,7 @@ class ЧотириКлітиниНезалежні(unittest.TestCase):
             "equivalence": Н.ЕКВІВАЛЕНТНІСТЬ_НЕ_ДОВЕДЕНА},
             експертний=ЕКСПЕРТ)
         к = м["past"][D1.ЗОВНІШНІЙ]
-        self.assertEqual(к["signed_t_ha"], 0.15)
+        self.assertEqual(к["signed_t_ha"], -0.15)
         self.assertEqual(к["computed_from"], D1.ДЖЕРЕЛО_ЕКСПЕРТНЕ)
         self.assertEqual(к["detection_bound_t_ha"], 0.96)
         self.assertTrue(к["source_reported_only_a_detection_bound"])
@@ -1005,19 +1041,71 @@ class ЧотириКлітиниНезалежні(unittest.TestCase):
         self.assertFalse(к["is_a_proven_historical_cause"])
         self.assertFalse(к["is_accepted_y4_or_p2_money"])
 
-    def test_невідʼємність_за_побудовою_оголошена_в_обох_клітинах(self):
+    def test_вигідний_плюс_НЕ_народжується_з_вибору_краю(self):
+        """Протилежність старого тесту · координатор #6108302230 §3.
+
+        Раніше минула клітина була невідʼємною ЗА ПОБУДОВОЮ: вона
+        порівнювала записану норму з власним оптимумом кривої, тому
+        плюс виходив завжди. Координатор прямо заборонив народжувати
+        вигідну суму автоматичним вибором свідомо гіршого краю, і цей
+        тест стереже саме заборону, а не колишню властивість.
+        """
         м = self.матриця(експертний=ЕКСПЕРТ)
         for полюс in ("past", "future"):
             к = м[полюс][D1.ЗОВНІШНІЙ]
-            self.assertTrue(к[
+            self.assertTrue(
+                к["no_opposite_endpoint_was_chosen_to_manufacture_a_"
+                  "positive"], полюс)
+            # Старої властивості не лишилось ні сліду.
+            self.assertNotIn(
                 "comparison_toward_the_optimum_is_non_negative_by_"
-                "construction"], полюс)
-            self.assertIn("own optimum",
-                          к["why_this_cell_cannot_be_negative"], полюс)
-            self.assertIn("opposite-direction",
-                          к["why_this_cell_cannot_be_negative"], полюс)
-            # А відʼємне твердження лежить поруч, у тій самій клітині.
-            self.assertLess(к["opposite_direction_signed_t_ha"], 0)
+                "construction", {к: v for к, v in к.items() if v}, полюс)
+        # МИНУЛЕ відʼємне: це те, чого записаній нормі не вистачило.
+        минуле = м["past"][D1.ЗОВНІШНІЙ]
+        self.assertLess(минуле["signed_t_ha"], 0)
+        self.assertTrue(
+            минуле["signed_reading_is_what_the_recorded_rate_fell_short_by"])
+        self.assertIn("condition reference",
+                      минуле["why_this_number_is_negative"])
+        # МАЙБУТНЄ додатне й означає ІНШЕ, і їх не сумують.
+        майбутнє = м["future"][D1.ЗОВНІШНІЙ]
+        self.assertGreater(майбутнє["signed_t_ha"], 0)
+        self.assertTrue(майбутнє["they_must_never_be_summed"])
+        self.assertIn("future", майбутнє["why_this_cell_is_positive"])
+        # Чутливість лишилась, але підписана як чутливість.
+        for полюс in ("past", "future"):
+            к = м[полюс][D1.ЗОВНІШНІЙ]
+            self.assertLess(к["sensitivity_signed_t_ha"], 0, полюс)
+            self.assertTrue(
+                к["sensitivity_is_a_labelled_reading_not_the_finding"], полюс)
+
+    def test_придатна_норма_це_ВІДПОВІДЬ_а_не_порожнеча(self):
+        """Координатор §3 · придатність і нуль не одне й те саме."""
+        м = self.матриця(експертний=ЕКСПЕРТ_ПРИДАТНА)
+        for полюс in ("past", "future"):
+            к = м[полюс][D1.ЗОВНІШНІЙ]
+            self.assertIsNone(к["signed_t_ha"], полюс)
+            self.assertEqual(к["rate_suitability"], Н.ПРИДАТНА, полюс)
+            self.assertTrue(к["why_this_verdict"], полюс)
+            self.assertTrue(к["no_quantified_credit_is_defensible"], полюс)
+            self.assertTrue(к["this_is_not_a_zero_effect"], полюс)
+            self.assertTrue(
+                к["a_suitable_rate_is_a_finding_not_a_missing_value"], полюс)
+            # Довідка умов видна навіть там, де числа немає.
+            self.assertEqual(к["condition_reference_low"], 60000, полюс)
+            self.assertEqual(к["condition_reference_high"], 86485, полюс)
+
+    def test_компаратор_оголошений_ДО_знака(self):
+        """Координатор §3 · особа компаратора передує вибору знака."""
+        м = self.матриця(експертний=ЕКСПЕРТ)
+        for полюс in ("past", "future"):
+            к = м[полюс][D1.ЗОВНІШНІЙ]
+            self.assertEqual(к["comparator"],
+                             "THE_CONDITION_REFERENCE_OF_THE_MATCHED_STRATUM",
+                             полюс)
+            self.assertTrue(к["why_this_comparator_is_credible_here"], полюс)
+            self.assertEqual(к["condition_reference_unit"],
+                             "SOWN_SEEDS_PER_HA", полюс)
 
     def test_відʼємний_спад_не_обрізаний_і_не_зиск(self):
         м = self.матриця(експертний=ЕКСПЕРТ)
