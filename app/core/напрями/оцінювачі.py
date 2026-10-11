@@ -596,6 +596,16 @@ def гібрид(ц, дані, знак=None):
     o_іст, o_сцен = d1["historical_diagnostic"], d1["future_opportunity"]
     о.source_version = d1["evidence_version"]
     о.scenarios.append(o_сцен)
+    # ── СЦЕНАРНЕ ЧИСЛО · ОКРЕМИМИ РЯДКАМИ УМОВНИХ СЦЕНАРІЇВ ──────────
+    #
+    # Канал іде саме сюди, у `conditional_scenarios`, а НЕ в
+    # `effect_estimates`: інакше `has_a_computed_numeric_effect` почав
+    # би рахувати сценарій як пораховану величину факту, і покриття
+    # вийшло б завищеним рівно на вигадану частину.
+    for _склад in ("rate", "genotype"):
+        _сц = (d1.get("numeric_scenario") or {}).get(_склад)
+        if _сц:
+            о.scenarios.append(_сц)
     модель_ґрунту = (d1.get("agronomic_context") or {}).get(
         "external_modelled_soil") or {}
     if модель_ґрунту.get("evidence_class") == "MODELLED_OR_TRANSFERRED":

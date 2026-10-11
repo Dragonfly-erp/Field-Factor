@@ -1,0 +1,295 @@
+# -*- coding: utf-8 -*-
+"""Числове покриття D1 на СПРАВЖНІХ 133 полях · із чесним знаменником.
+
+ЧОМУ ЦЕЙ ФАЙЛ ІСНУЄ. Зелений CI і порожні грошові картки — не
+завершений продукт. Координатор #6114777182 вимагає назвати, на скількох
+саме полях D1 дає число, якого саме класу це число і чому його немає там,
+де немає. Ця сторожа рахує саме це й НЕ має права змішати три різні речі:
+
+    ФАКТ         · число з записів господарства, придатне до P2;
+    СЦЕНАРІЙ     · умовне число моделі, підписане й НЕ факт;
+    ГРОШІ        · канонічна гривня проти сценарної гривні.
+
+Жоден із трьох потоків не додається до іншого, і жоден не підміняє
+іншого в знаменнику.
+
+ПРИВАТНІСТЬ. У `stdout` виходять ЛИШЕ агрегати й масковані номери полів
+за порядком у реєстрі. Детальний машинний результат по полях пишеться у
+ПРИВАТНИЙ корінь (`робота/`), який під `.gitignore` і з репозиторію не
+виїжджає. Справжніх кодів полів тут не друкується ніде.
+
+Запуск:
+    python -X utf8 перевірки/d1_числове_покриття.py --private-root робота
+    python -X utf8 перевірки/d1_числове_покриття.py --private-root робота \\
+        --вимагати-джерело
+"""
+import argparse
+import collections
+import importlib.util
+import json
+import pathlib
+import sys
+
+КОРІНЬ = pathlib.Path(__file__).resolve().parents[1]
+if str(КОРІНЬ) not in sys.path:
+    sys.path.insert(0, str(КОРІНЬ))
+
+ВЕРСІЯ = "d1-numeric-coverage/1.0.0"
+
+# Куди ляже приватний машинний результат. Під приватним коренем, тому
+# під `.gitignore`: у Git не потрапляє ні рядок.
+ПРИВАТНА_ТЕКА = ("_АІК_звіт", "d1_числове_покриття")
+ПРИВАТНИЙ_ФАЙЛ = "d1_числове_покриття.jsonl"
+
+провали = []
+
+
+def каже(умова, що, деталь=""):
+    print(("  ok   " if умова else "  ПРОВАЛ ") + що
+          + (("\n         " + str(деталь)) if деталь and not умова else ""))
+    if not умова:
+        провали.append(що)
+
+
+def _прогін():
+    шлях = pathlib.Path(__file__).with_name("напрями_екрана_03.py")
+    spec = importlib.util.spec_from_file_location("ff_coverage", шлях)
+    модуль = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(модуль)
+    return модуль
+
+
+def _d1(сезон):
+    напрями = сезон.get("directions")
+    if isinstance(напрями, list):
+        for н in напрями:
+            if н.get("direction_key") == "hybrid":
+                return н
+        return {}
+    return (напрями or {}).get("hybrid", {})
+
+
+def _сценарії(d1):
+    """Лише підписані сценарні рядки цього шару, за складовою."""
+    зі = {}
+    for сц in (d1.get("conditional_scenarios") or ()):
+        if not isinstance(сц, dict):
+            continue
+        if not сц.get("is_a_labelled_scenario"):
+            continue
+        складова = сц.get("component")
+        if складова in ("SEEDING_DENSITY", "GENOTYPE"):
+            зі[складова] = сц
+    return зі
+
+
+def рядки(дані, поля):
+    """Один рядок на поле × сезон × складову · приватна деталізація."""
+    реєстр = list(дані.поля())
+    маскований = {ід: і + 1 for і, ід in enumerate(реєстр)}
+    із = []
+    for п in поля:
+        ід = п["canonical_field_id"]
+        for с in п.get("seasons") or ():
+            d1 = _d1(с)
+            сц = _сценарії(d1)
+            факт_є = bool(d1.get("has_a_computed_numeric_effect"))
+            канон = ((с.get("historical_valuation") or {})
+                     .get("gross_shortfall_value_uah_per_ha"))
+            for складова in ("SEEDING_DENSITY", "GENOTYPE"):
+                с_рядок = сц.get(складова) or {}
+                гр = с_рядок.get("scenario_money") or {}
+                із.append({
+                    # Справжній код поля лишається у ПРИВАТНОМУ файлі й
+                    # ніколи не йде в stdout.
+                    "field_id": ід,
+                    "masked_field_position": маскований.get(ід),
+                    "crop": с.get("crop"),
+                    "season": с.get("season"),
+                    "component": складова,
+                    "comparison": с_рядок.get("scenario_meaning"),
+                    "comparison_from_rate": с_рядок.get("scenario_from_rate"),
+                    "comparison_to_rate": с_рядок.get("scenario_to_rate"),
+                    "comparison_rate_unit": с_рядок.get("scenario_rate_unit"),
+                    "model_id": с_рядок.get("model_id"),
+                    "model_version": с_рядок.get("model_version"),
+                    "evidence_origin": с_рядок.get("evidence_origin"),
+                    "evidence_strength": с_рядок.get("evidence_strength"),
+                    "signed_delta_y_low": с_рядок.get(
+                        "signed_delta_y_low_t_ha"),
+                    "signed_delta_y_central": с_рядок.get(
+                        "signed_delta_y_central_t_ha"),
+                    "signed_delta_y_high": с_рядок.get(
+                        "signed_delta_y_high_t_ha"),
+                    "gross_uah_ha": гр.get("gross_uah_ha"),
+                    "pricing_class": гр.get("pricing_class"),
+                    "uncertainty": с_рядок.get("sensitivity_multipliers"),
+                    "state": с_рядок.get("state"),
+                    "missing_reason": с_рядок.get("why"),
+                    # Три потоки лишаються роздільними в КОЖНОМУ рядку.
+                    "fact_numeric_effect_present": факт_є,
+                    "canonical_gross_uah_ha": канон,
+                    "scenario_is_not_the_fact": True,
+                    "coverage_tool_version": ВЕРСІЯ,
+                })
+    return із, реєстр, маскований
+
+
+def записати_приватно(корінь, farm, із):
+    """Машинний результат у приватний корінь · не в Git."""
+    тека = pathlib.Path(корінь) / farm
+    for частина in ПРИВАТНА_ТЕКА:
+        тека = тека / частина
+    тека.mkdir(parents=True, exist_ok=True)
+    шлях = тека / ПРИВАТНИЙ_ФАЙЛ
+    with open(шлях, "w", encoding="utf-8") as ф:
+        for р in із:
+            ф.write(json.dumps(р, ensure_ascii=False) + "\n")
+    return шлях
+
+
+def звести(із, реєстр):
+    """Агрегати · ЛИШЕ вони виходять у stdout."""
+    поля_факт, поля_дy, поля_грн, поля_канон = set(), set(), set(), set()
+    стани = collections.defaultdict(collections.Counter)
+    культури = collections.defaultdict(collections.Counter)
+    ціна_клас = collections.Counter()
+    for р in із:
+        ід, складова = р["field_id"], р["component"]
+        if р["fact_numeric_effect_present"]:
+            поля_факт.add(ід)
+        if р["signed_delta_y_central"] is not None:
+            поля_дy.add(ід)
+            культури[р["crop"]][складова] += 1
+        if р["gross_uah_ha"] is not None:
+            поля_грн.add(ід)
+            ціна_клас[р["pricing_class"]] += 1
+        if р["canonical_gross_uah_ha"] is not None:
+            поля_канон.add(ід)
+        стани[складова][р["state"]] += 1
+    return {
+        "fields_in_the_registry": len(реєстр),
+        "fields_with_a_fact_numeric_effect": len(поля_факт),
+        "fields_with_a_scenario_delta_y": len(поля_дy),
+        "fields_with_scenario_uah": len(поля_грн),
+        "fields_with_canonical_farm_uah": len(поля_канон),
+        "states_by_component": {к: dict(v) for к, v in стани.items()},
+        "scenario_delta_y_by_crop": {к: dict(v) for к, v in культури.items()},
+        "scenario_pricing_classes": dict(ціна_клас),
+    }
+
+
+def перевірити(корінь, farm):
+    прогін = _прогін()
+    дані, маски, поля, зв = прогін.прогнати(argparse.Namespace(
+        private_root=корінь, farm_id=farm, terrain=None, daily_weather=None,
+        reference_artifact=None, comparator_profiles=None,
+        accepted_snapshot=None))
+    із, реєстр, маскований = рядки(дані, поля)
+    зведення = звести(із, реєстр)
+    шлях = записати_приватно(корінь, farm, із)
+
+    print("=== D1 ЧИСЛОВЕ ПОКРИТТЯ · знімок %s" % дані.знімок)
+    print("    приватний машинний результат: %d рядків" % len(із))
+    print("    (шлях під приватним коренем, у Git не входить)")
+    print()
+    print("    полів реєстру ................................. %d"
+          % зведення["fields_in_the_registry"])
+    print("    ФАКТ · числовий ефект із записів .............. %d"
+          % зведення["fields_with_a_fact_numeric_effect"])
+    print("    СЦЕНАРІЙ · підписаний ΔY ...................... %d"
+          % зведення["fields_with_a_scenario_delta_y"])
+    print("    СЦЕНАРІЙ · умовна гривня ...................... %d"
+          % зведення["fields_with_scenario_uah"])
+    print("    КАНОН · гривня господарства ................... %d"
+          % зведення["fields_with_canonical_farm_uah"])
+    print()
+    for складова, стани in зведення["states_by_component"].items():
+        print("    %s:" % складова)
+        for стан, скільки in sorted(стани.items(), key=lambda п: -п[1]):
+            print("       %-54s %d" % (стан, скільки))
+    print()
+    print("    сценарний ΔY за культурами (поле-сезонів):")
+    for культура, за_скл in sorted(
+            зведення["scenario_delta_y_by_crop"].items()):
+        print("       %-26s %s" % (str(культура)[:26], dict(за_скл)))
+
+    # ── ВОРОТА · ТРИ ПОТОКИ НЕ ЗЛИВАЮТЬСЯ ────────────────────────────
+    каже(зведення["fields_in_the_registry"] == len(поля),
+         "знаменник полів сходиться з payload",
+         "реєстр %d · payload %d" % (зведення["fields_in_the_registry"],
+                                     len(поля)))
+    каже(all(р["scenario_is_not_the_fact"] for р in із),
+         "кожен сценарний рядок прямо каже, що він НЕ факт")
+    # Сценарій НЕ має права надути фактичне покриття.
+    сценарні_як_факт = [р for р in із
+                        if р["signed_delta_y_central"] is not None
+                        and р["state"] == "SCENARIO_ESTIMATED"
+                        and р["fact_numeric_effect_present"] is True
+                        and р["component"] == "GENOTYPE"]
+    каже(not сценарні_як_факт,
+         "сценарій генотипу не зарахований як фактичний ефект",
+         "таких рядків: %d" % len(сценарні_як_факт))
+    # Канонічна гривня й сценарна гривня — різні класи.
+    змішані = [р for р in із
+               if р["gross_uah_ha"] is not None
+               and р["pricing_class"] != "HYPOTHETICAL_PRICE_SCENARIO"]
+    каже(not змішані,
+         "сценарна гривня НІДЕ не позначена канонічним класом ціни",
+         "таких рядків: %d" % len(змішані))
+    # Нуль не з'являється замість невідомого.
+    нулі = [р for р in із
+            if р["signed_delta_y_central"] == 0
+            and р["state"] != "SCENARIO_ESTIMATED"]
+    каже(not нулі, "порожнє НІДЕ не стало нулем",
+         "таких рядків: %d" % len(нулі))
+    # Кожна відмова названа.
+    безіменні = [р for р in із
+                 if р["signed_delta_y_central"] is None and not р["state"]]
+    каже(not безіменні, "кожна відмова має НАЗВАНИЙ стан",
+         "безіменних: %d" % len(безіменні))
+    # Жоден справжній код поля не виходить у stdout: друкуємо лише
+    # агрегати, і це перевіряється прямо.
+    каже(all(str(ід) not in json.dumps(зведення, ensure_ascii=False)
+             for ід in реєстр),
+         "у зведенні stdout немає жодного справжнього коду поля")
+    return зведення, шлях
+
+
+def main():
+    розбір = argparse.ArgumentParser()
+    розбір.add_argument("--private-root")
+    розбір.add_argument("--farm-id", default="АгроІнвест")
+    розбір.add_argument("--вимагати-джерело", action="store_true",
+                        dest="вимагати_джерело")
+    args = розбір.parse_args()
+    корінь = args.private_root
+    if not корінь or not pathlib.Path(корінь).exists():
+        if args.вимагати_джерело:
+            print("ПРОВАЛ: числове покриття запущено без приватного кореня. "
+                  "У режимі --вимагати-джерело це ПРОВАЛ, а не NOT RUN.")
+            return 1
+        print("NOT RUN: числове покриття потребує приватного кореня "
+              "(--private-root). Це НЕ PASS і не доказ приймання.")
+        return 0
+    try:
+        перевірити(корінь, args.farm_id)
+    except FileNotFoundError as біда:
+        if args.вимагати_джерело:
+            print("ПРОВАЛ: %s: %s" % (type(біда).__name__, біда))
+            return 1
+        print("NOT RUN: %s: %s" % (type(біда).__name__, біда))
+        print("Це НЕ PASS: приватного джерела немає.")
+        return 0
+    if провали:
+        print("ПРОВАЛ: %d" % len(провали))
+        for п in провали:
+            print("   ·", п)
+        return 1
+    print("\nPASS: три потоки роздільні, кожна відмова названа, "
+          "справжніх кодів полів у stdout немає")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

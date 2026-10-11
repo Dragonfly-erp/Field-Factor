@@ -33,6 +33,9 @@ on:
       - "app/core/master_table.py"
       - "перевірки/test_дві_дитини_d1.py"
       - "перевірки/test_приймання_A01_A22.py"
+      - "app/core/напрями/сценарне_число.py"
+      - "перевірки/test_числовий_сценарій.py"
+      - "перевірки/d1_числове_покриття.py"
       - "app/core/напрями/оцінювачі.py"
       - "app/core/напрями/контрасти.py"
       - "app/core/напрями/params/synthetic_oracle_v1.json"
@@ -165,6 +168,12 @@ jobs:
         run: python -X utf8 "перевірки/test_дві_дитини_d1.py"
       - name: Mandatory end-to-end acceptance A01-A22 of the execution addendum
         run: python -X utf8 "перевірки/test_приймання_A01_A22.py"
+      - name: Labelled scenario number, hypothetical price and no fact inflation
+        run: |
+          python -m py_compile "app/core/напрями/сценарне_число.py" "перевірки/d1_числове_покриття.py"
+          python -X utf8 "перевірки/test_числовий_сценарій.py"
+      - name: D1 numeric coverage on the real dataset (NOT RUN without the private root)
+        run: python -X utf8 "перевірки/d1_числове_покриття.py"
       - name: Farm-scoped API cache and price correctness on Windows and POSIX
         run: python -X utf8 "перевірки/test_господарства_й_кеш.py"
       - name: One-time sourced market quote import · no duplicate farm prices

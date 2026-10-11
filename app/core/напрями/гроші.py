@@ -360,6 +360,35 @@ def ворота_ціни(запис, культура):
             "owner_decision_required": (
                 "put the price table in the farm directory, or declare the "
                 "farm inside each shared price row"),
+            # ── СЦЕНАРНА ЦІНА · ОКРЕМО Й ПІДПИСАНО ───────────────────
+            #
+            # Координатор #6114777182 §3 дозволяє показувати умовну
+            # гривню ОКРЕМИМ сценарієм, доки канонічна лишається
+            # `null`. Котирування тут УЖЕ прочитане — воно просто не
+            # належить цьому господарству доведено. Тому воно віддається
+            # НЕ як гроші, а як сценарний вхід із власним підписом.
+            #
+            # Канонічні гроші від цього не зрушуються: `eligible` вище
+            # лишається `False`, і жоден канонічний конверт цього числа
+            # не бачить.
+            "hypothetical_price_scenario": {
+                "price_class": "HYPOTHETICAL_PRICE_SCENARIO",
+                "price_uah_t": запис.get("price_uah_t"),
+                "as_of_date": запис.get("as_of_date"),
+                "source": запис.get("source"),
+                "source_kind": запис.get("source_kind"),
+                "crop": культура,
+                "is_farm_actual_money": False,
+                "is_canonical_envelope_money": False,
+                "is_money_eligible": False,
+                "may_not_be_booked_in_p2": True,
+                "why_it_is_only_a_scenario": (
+                    "the quote exists and was read, but nothing establishes "
+                    "that it belongs to this farm. It may scale a scenario "
+                    "and it may never stand as this farm's realised price"),
+                "no_fallback_crop_used": True,
+                "no_web_fetch_performed": True,
+            },
         }
     # 2 · ЗНАЧЕННЯ. Ціна мусить бути додатною, дата — названою.
     ціна = _число(запис.get("price_uah_t"))
