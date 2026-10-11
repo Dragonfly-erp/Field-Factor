@@ -1,6 +1,6 @@
 {
   "schema": "fieldfactor.global-crop-response-evidence/v1.0",
-  "model_version": "global-crop-response-evidence/1.7.0",
+  "model_version": "global-crop-response-evidence/1.8.0",
   "last_verified": "2026-10-10",
   "what_this_is": "One versioned offline registry of WORLD research facts about genotype and seeding-density yield response. Farm data never enters this file. No country, region, farm or field decides a match: matching uses agronomic context only. Multiple geographically relevant studies are retained with actual experimental population and soil/water context, but no source becomes an executable field coefficient until the recorded alternative and weather/soil/N comparability are established.",
   "runtime_network_access": false,
@@ -2374,11 +2374,1347 @@
         "high": null,
         "note": "Tukey HSD at 5 per cent is stated and a standard error of 0.54 t/ha is printed for each density mean, but that error spans hybrids, sites and years. No density-contrast critical difference is published and none is invented."
       }
+    },
+    {
+      "evidence_id": "xm.maize.rate_response.v1",
+      "model_version": "1.8.0",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "maize",
+      "crops_in_the_farm_register": [
+        "Кукурудза на зерно"
+      ],
+      "production_target": "GRAIN_OR_SEED_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "evidence_strength": "LOW",
+      "verified": {
+        "primary_source_read": true,
+        "date": "2026-10-11",
+        "by": "abstract and opening results read via search; the publisher full text answers HTTP 403 in this environment",
+        "what_is_absent": "per-arm yield table, dispersion for the rate contrast, numeric precipitation classes"
+      },
+      "source": {
+        "authors": "Dhillon J. et al.",
+        "year": 2026,
+        "title": "Optimal management practices of grain corn production under rainfed conditions in southern Alberta",
+        "journal": "Canadian Journal of Plant Science",
+        "doi": "10.1139/cjps-2025-0133",
+        "publication_type": "MULTI_SITE_YEAR_RAINFED_FACTORIAL_TRIAL",
+        "site_years": 8,
+        "countries": 1,
+        "design": "five sown seeding rates (37 065 / 49 420 / 61 775 / 74 130 / 86 485 seeds per ha) x two row spacings (51 and 76 cm) x nitrogen, eight rainfed site-years in southern Alberta",
+        "water_regime": "RAINFED_NO_IRRIGATION_RECORD",
+        "row_spacing_cm": [
+          51,
+          76
+        ],
+        "nitrogen_kg_ha": [
+          113,
+          169
+        ]
+      },
+      "overlap_claim_id": "overlap.d1.rate_vs_soil_fertility",
+      "expert_model": {
+        "rate_basis": "SOWN_SEEDS_PER_HA",
+        "rate_basis_is_never_converted": true,
+        "why_no_conversion": "sown seeds, established plants, pure live seeds and kilograms are four different measurements; thousand-seed weight and germination are not recorded by this farm, so no conversion rule exists",
+        "support": {
+          "low": 37065,
+          "high": 86485,
+          "unit": "SOWN_SEEDS_PER_HA",
+          "derived_from": "the five seeding rates actually tested by the anchor trial",
+          "outside_support_returns": "RATE_IS_OUTSIDE_THE_MODEL_SUPPORT",
+          "no_extrapolation_permitted": true
+        },
+        "shape": "INTERIOR_OPTIMUM_WITH_TWO_INDEPENDENT_SIDES",
+        "shape_is_an_expert_assumption": true,
+        "shape_formula": "r(x) = 1 - d_side * ((x* - x)/(x* - a))^2 below the optimum and 1 - d_side * ((x - x*)/(b - x*))^2 above it, with r(x*) = 1",
+        "shape_note": "the two sides are declared separately so that under-seeding and over-seeding are never the same claim; for this crop the upper side is an explicit plateau inside the tested span",
+        "relative_yield_is_a_fraction_of_the_optimum_not_a_yield": true,
+        "under_and_over_seeding_are_separate_statements": true,
+        "a_plateau_is_expressed_as_a_zero_deficit": true,
+        "strata": [
+          {
+            "stratum_id": "normal_to_high_season_precipitation",
+            "condition": {
+              "growing_season_precipitation_mm": {
+                "at_or_above": 300
+              }
+            },
+            "optimum_rate": 86485,
+            "deficit_below_optimum": 0.219,
+            "deficit_above_optimum": 0.0,
+            "expert_parameters": [
+              {
+                "parameter": "deficit_below_optimum",
+                "value": 0.219,
+                "anchored_on": "the anchor reports grain yield up to 28 per cent HIGHER at higher density in site-years with normal to high precipitation; 1 - 1/1.28 = 0.219 places that span on the curve. The SPAN is source-anchored, the way it is distributed across the span is expert",
+                "kind": "SOURCE_ANCHORED_SPAN_EXPERT_DISTRIBUTION"
+              },
+              {
+                "parameter": "optimum_rate",
+                "value": 86485,
+                "anchored_on": "the anchor observed no decline up to its highest tested rate, so the optimum is placed at the top of the TESTED span and never above it",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "deficit_above_optimum",
+                "value": 0.0,
+                "anchored_on": "no over-seeding penalty is asserted inside a span where the anchor did not observe one; this is a declared plateau, not a measured absence of decline",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "precipitation_threshold_mm",
+                "value": 300,
+                "anchored_on": "the anchor separates low from normal-to-high precipitation site-years but its numeric class boundaries were not readable in this environment; 300 mm is an expert boundary and the whole stratum choice turns on it",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "curve_exponent",
+                "value": 2,
+                "anchored_on": "smoothness assumption only; no source estimated it",
+                "kind": "EXPERT_ASSUMPTION"
+              }
+            ]
+          },
+          {
+            "stratum_id": "low_season_precipitation",
+            "condition": {
+              "growing_season_precipitation_mm": {
+                "below": 300
+              }
+            },
+            "state": "THE_STRATUM_ITSELF_REPORTS_NO_DETECTABLE_EFFECT",
+            "why": "under low precipitation the anchor reports NO significant effect of seeding rate on grain yield. That is a detection statement, not a proven zero, so no number is produced here and none is invented"
+          }
+        ],
+        "sensitivity": {
+          "low": 0.6,
+          "central": 1.0,
+          "high": 1.4,
+          "uncertainty_kind": "EXPERT_SENSITIVITY_NOT_A_MEASURED_INTERVAL",
+          "multipliers_are_expert_assumptions": true,
+          "why_these_multipliers": "the anchor's magnitude is read as a span ceiling rather than a per-step coefficient, and this farm is not southern Alberta: the low multiplier allows most of the effect to be environment, the high one allows it to be larger than the ceiling suggests",
+          "a_sensitivity_span_is_not_a_confidence_interval": true
+        },
+        "indicative_band": {
+          "low": 60000,
+          "high": 86485,
+          "unit": "SOWN_SEEDS_PER_HA",
+          "anchored_on": "the anchor's own recommendation that rates above 60 000 seeds/ha with 113-169 kg N/ha produced yields above 4.24 Mg/ha",
+          "is_a_recommendation_anchor": true,
+          "is_not_a_proven_optimum_for_this_farm": true,
+          "produces_no_yield_and_no_money_on_its_own": true
+        },
+        "band_is_a_recommendation_anchor_not_a_response": true
+      },
+      "source_anchors": [
+        {
+          "doi": "10.1139/cjps-2025-0133",
+          "url": "https://doi.org/10.1139/cjps-2025-0133",
+          "citation": "Dhillon et al. (2026) Optimal management practices of grain corn production under rainfed conditions in southern Alberta. Canadian Journal of Plant Science.",
+          "anchor_role": "DIRECTION_AND_MAGNITUDE_CEILING",
+          "what_it_establishes": "five SOWN seeding rates from 37 065 to 86 485 seeds/ha over eight rainfed site-years at two row spacings; higher density raised grain yield by up to 28 per cent in site-years with normal to high precipitation; seeding rate had NO significant effect under low precipitation; 51 cm rows gave about 12 per cent better emergence and about 15 per cent higher yield than 76 cm rows",
+          "what_it_does_not_establish": "per-arm yields, any dispersion measure for the rate contrast, the numeric precipitation class boundaries, and any transfer to this farm's soils and climate. The full text answers 403 to this environment; the abstract and first results were read",
+          "read_on": "2026-10-11"
+        },
+        {
+          "doi": "10.1007/s11119-016-9464-7",
+          "url": "https://doi.org/10.1007/s11119-016-9464-7",
+          "citation": "Licht, Lenssen & Elmore (2017)",
+          "anchor_role": "CONTEXT_AND_TRANSFER_CHECK",
+          "what_it_establishes": "that the sign of the soil exchange-capacity term in a maize density regression flips between sites in one study",
+          "what_it_does_not_establish": "any marginal rate effect: its coefficients were shown incoherent as marginal effects in this project's own worked check",
+          "read_on": "2026-10-10"
+        }
+      ],
+      "transfer_limits": [
+        "southern Alberta semi-arid rainfed conditions are not automatically a match to this farm: the precipitation stratum is the ONLY declared transfer condition and it is an expert boundary",
+        "row spacing changes the anchor's own outcome by about 15 per cent; where the field's row spacing is unknown the response is shown as is and the dependency is named, never silently corrected",
+        "the anchor's rates are SOWN seeds; this farm's maize rates are also sown seeds, which is the only reason this model may be evaluated at all",
+        "no nitrogen interaction is modelled although the anchor reports one"
+      ],
+      "may_produce": [
+        "A_SIGNED_CONDITIONAL_DELTA_Y_IN_T_PER_HA",
+        "A_CONDITIONAL_GROSS_UAH_PER_HA_UNDER_THE_EXISTING_PRICE_GATE",
+        "AN_INDICATIVE_AGRONOMIC_RATE_BAND_SHOWN_SEPARATELY"
+      ],
+      "may_never_produce": [
+        "HISTORICAL_PROVEN_CAUSE",
+        "P2_BOOKING",
+        "CANONICAL_HISTORICAL_MONEY",
+        "A_SEEDER_PRESCRIPTION",
+        "RETURN_ON_INVESTMENT",
+        "AN_ACCEPTED_Y4_REFERENCE",
+        "A_NET_RESULT_OR_INPUT_COST"
+      ],
+      "cec_and_om_are_one_mechanism_with_two_indicators": true,
+      "no_universal_linear_slope_per_unit_of_exchange_capacity": true,
+      "owner_illustrative_sweeps_are_not_hardcoded_bounds": true,
+      "client_label_uk": "умовна експертна оцінка · низька доказовість",
+      "mapping": {
+        "source_population_unit": "SOWN_SEEDS_PER_HA",
+        "sown_seeds_equal_established_stand": false,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_no_linear_scaling": "the curve is a bounded interior-optimum shape, not a per-unit multiplier: there is no slope here to scale an arbitrary density change by, and nothing is evaluated outside the declared support",
+        "interpolation_between_tested_steps_permitted": null,
+        "why_the_arm_table_flag_does_not_apply": "that flag governs an ARM TABLE, where reading between measured arms would invent a measurement. This record is not an arm table: evaluating the declared EXPERT curve inside its declared support is exactly what it exists for, which is why it carries the expert role and never the executable one. Nothing here is presented as measured.",
+        "interpolation_inside_the_declared_support_is_the_mechanism": true,
+        "extrapolation_beyond_the_declared_support_permitted": false,
+        "why_context_only": null
+      }
+    },
+    {
+      "evidence_id": "xm.sunflower.rate_response.v1",
+      "model_version": "1.8.0",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "sunflower",
+      "crops_in_the_farm_register": [
+        "Соняшник"
+      ],
+      "production_target": "GRAIN_OR_SEED_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "evidence_strength": "LOW",
+      "verified": {
+        "primary_source_read": false,
+        "date": "2026-10-11",
+        "by": "both anchors answer HTTP 403 in this environment; the zone band was read from several independent Ukrainian secondary sources and is carried as a RECOMMENDATION anchor only",
+        "what_is_absent": "per-arm yields and any dispersion measure"
+      },
+      "source": {
+        "authors": "Hutianskyi R. & Kolomatska V.",
+        "year": 2024,
+        "title": "Sunflower plant density and nitrogen in the Ukrainian Eastern Forest-Steppe",
+        "journal": "Plant Breeding and Seed Production 126",
+        "doi": "10.30835/2413-7510.2024.318864",
+        "publication_type": "FACTORIAL_FIELD_TRIAL",
+        "site_years": null,
+        "countries": 1,
+        "design": "four plant densities (40/50/60/70 thousand germinable seeds per ha) x nitrogen x named hybrids, Ukrainian Eastern Forest-Steppe",
+        "water_regime": "RAINFED_NO_IRRIGATION_RECORD"
+      },
+      "overlap_claim_id": "overlap.d1.rate_vs_soil_fertility",
+      "expert_model": {
+        "rate_basis": "SOWN_SEEDS_PER_HA",
+        "rate_basis_is_never_converted": true,
+        "why_no_conversion": "sown seeds, established plants, pure live seeds and kilograms are four different measurements; thousand-seed weight and germination are not recorded by this farm, so no conversion rule exists",
+        "support": {
+          "low": 40000,
+          "high": 70000,
+          "unit": "SOWN_SEEDS_PER_HA",
+          "derived_from": "the density arms actually tested in the Ukrainian Forest-Steppe anchor trials (40/50/60/70 thousand germinable seeds per ha); the support is NOT widened to cover this farm's highest recorded rate",
+          "outside_support_returns": "RATE_IS_OUTSIDE_THE_MODEL_SUPPORT",
+          "no_extrapolation_permitted": true
+        },
+        "shape": "INTERIOR_OPTIMUM_WITH_TWO_INDEPENDENT_SIDES",
+        "shape_is_an_expert_assumption": true,
+        "shape_formula": "r(x) = 1 - d_side * ((x* - x)/(x* - a))^2 below the optimum and 1 - d_side * ((x - x*)/(b - x*))^2 above it, with r(x*) = 1",
+        "shape_note": "the upper side carries the LARGER deficit for this crop, which is the opposite of maize and is exactly why the two sides are separate",
+        "relative_yield_is_a_fraction_of_the_optimum_not_a_yield": true,
+        "under_and_over_seeding_are_separate_statements": true,
+        "a_plateau_is_expressed_as_a_zero_deficit": true,
+        "strata": [
+          {
+            "stratum_id": "forest_steppe_rainfed_or_unrecorded_regime",
+            "condition": {},
+            "condition_is_an_explicit_default": true,
+            "why_a_default_stratum": "the anchors are themselves Forest-Steppe rainfed trials and report no separate numeric stratum boundary, so one declared stratum is honest where two would be invented",
+            "optimum_rate": 55000,
+            "deficit_below_optimum": 0.08,
+            "deficit_above_optimum": 0.1,
+            "expert_parameters": [
+              {
+                "parameter": "optimum_rate",
+                "value": 55000,
+                "anchored_on": "Ukrainian Forest-Steppe sources converge on 50-60 thousand plants per ha, varying by maturity group (ultra-early 60-70, early 55-60, mid-early about 50); 55 000 is the centre of that band and is an EXPERT choice, not a measured optimum",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "deficit_below_optimum",
+                "value": 0.08,
+                "anchored_on": "the anchors report lower yield at 40 thousand than at the optimum but publish no extractable magnitude for this farm's conditions; 8 per cent at the support edge is expert",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "deficit_above_optimum",
+                "value": 0.1,
+                "anchored_on": "sunflower agronomy in this zone attributes a larger penalty to over-thickening than to thinning because of moisture competition; the asymmetry is expert and is declared",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "maturity_group_is_not_modelled",
+                "value": "NOT_MODELLED",
+                "anchored_on": "the band differs by maturity group and the farm journal does not record it, so one optimum is used for all hybrids and that simplification is named",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "curve_exponent",
+                "value": 2,
+                "anchored_on": "smoothness assumption only",
+                "kind": "EXPERT_ASSUMPTION"
+              }
+            ]
+          }
+        ],
+        "sensitivity": {
+          "low": 0.5,
+          "central": 1.0,
+          "high": 1.5,
+          "uncertainty_kind": "EXPERT_SENSITIVITY_NOT_A_MEASURED_INTERVAL",
+          "multipliers_are_expert_assumptions": true,
+          "why_these_multipliers": "both deficits are expert magnitudes rather than source estimates, so the span is wider than for a source-anchored ceiling",
+          "a_sensitivity_span_is_not_a_confidence_interval": true
+        },
+        "indicative_band": {
+          "low": 50000,
+          "high": 60000,
+          "unit": "SOWN_SEEDS_PER_HA",
+          "anchored_on": "the Forest-Steppe recommendation band repeated by several Ukrainian sources, narrowing by maturity group",
+          "is_a_recommendation_anchor": true,
+          "is_not_a_proven_optimum_for_this_farm": true,
+          "produces_no_yield_and_no_money_on_its_own": true
+        },
+        "band_is_a_recommendation_anchor_not_a_response": true
+      },
+      "source_anchors": [
+        {
+          "doi": "10.30835/2413-7510.2024.318864",
+          "url": "https://selektsiia-nasinnytstvo.com.ua/pbsd/en/article/view/2024-126-05",
+          "citation": "Hutianskyi & Kolomatska (2024), Plant Breeding and Seed Production, Ukrainian Eastern Forest-Steppe",
+          "anchor_role": "ARMS_AND_ZONE",
+          "what_it_establishes": "that 40/50/60/70 thousand germinable seeds per ha were tested with nitrogen and named hybrids in the Ukrainian Eastern Forest-Steppe, the zone this farm sits in",
+          "what_it_does_not_establish": "per-arm grain yield effects usable here: the publisher answers 403 in this environment, so no magnitude was extracted from it",
+          "read_on": "2026-10-11"
+        },
+        {
+          "url": "https://journal.sops.gov.ua/article/view/209229",
+          "doi": null,
+          "citation": "Ukrainian state variety-testing bulletin, 50-65 thousand populations near Forest-Steppe and Polissya",
+          "anchor_role": "RECOMMENDATION_BAND",
+          "what_it_establishes": "a recommendation band of 50-65 thousand plants per ha for this zone",
+          "what_it_does_not_establish": "any yield response magnitude: a recommendation is not a coefficient, and this project does not convert one into the other",
+          "read_on": "2026-10-11"
+        }
+      ],
+      "transfer_limits": [
+        "the band is published for established PLANTS in several sources and for germinable SEEDS in others; this model is declared in SOWN seeds because that is what the farm records, and the difference is a named limitation rather than a silent equality",
+        "maturity group, hybrid and nitrogen all move the published optimum and none of them is modelled here",
+        "a recorded rate above 70 thousand lies outside the tested support and returns OUT OF SUPPORT rather than an extrapolated number"
+      ],
+      "may_produce": [
+        "A_SIGNED_CONDITIONAL_DELTA_Y_IN_T_PER_HA",
+        "A_CONDITIONAL_GROSS_UAH_PER_HA_UNDER_THE_EXISTING_PRICE_GATE",
+        "AN_INDICATIVE_AGRONOMIC_RATE_BAND_SHOWN_SEPARATELY"
+      ],
+      "may_never_produce": [
+        "HISTORICAL_PROVEN_CAUSE",
+        "P2_BOOKING",
+        "CANONICAL_HISTORICAL_MONEY",
+        "A_SEEDER_PRESCRIPTION",
+        "RETURN_ON_INVESTMENT",
+        "AN_ACCEPTED_Y4_REFERENCE",
+        "A_NET_RESULT_OR_INPUT_COST"
+      ],
+      "cec_and_om_are_one_mechanism_with_two_indicators": true,
+      "no_universal_linear_slope_per_unit_of_exchange_capacity": true,
+      "owner_illustrative_sweeps_are_not_hardcoded_bounds": true,
+      "client_label_uk": "умовна експертна оцінка · низька доказовість",
+      "mapping": {
+        "source_population_unit": "SOWN_SEEDS_PER_HA",
+        "sown_seeds_equal_established_stand": false,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_no_linear_scaling": "the curve is a bounded interior-optimum shape, not a per-unit multiplier: there is no slope here to scale an arbitrary density change by, and nothing is evaluated outside the declared support",
+        "interpolation_between_tested_steps_permitted": null,
+        "why_the_arm_table_flag_does_not_apply": "that flag governs an ARM TABLE, where reading between measured arms would invent a measurement. This record is not an arm table: evaluating the declared EXPERT curve inside its declared support is exactly what it exists for, which is why it carries the expert role and never the executable one. Nothing here is presented as measured.",
+        "interpolation_inside_the_declared_support_is_the_mechanism": true,
+        "extrapolation_beyond_the_declared_support_permitted": false,
+        "why_context_only": null
+      }
+    },
+    {
+      "evidence_id": "xm.winter_oilseed_rape.rate_response.v1",
+      "model_version": "1.8.0",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "winter_oilseed_rape",
+      "crops_in_the_farm_register": [
+        "Ріпак озимий"
+      ],
+      "production_target": "GRAIN_OR_SEED_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "evidence_strength": "LOW",
+      "verified": {
+        "primary_source_read": true,
+        "date": "2026-10-11",
+        "by": "both AHDB pages read in full in this environment",
+        "what_is_absent": "per-rate yield curves and dispersion; the pages state targets and dependencies, not response magnitudes"
+      },
+      "source": {
+        "authors": "AHDB",
+        "year": 2024,
+        "title": "Early growth stages of oilseed rape (GS0-GS2) and row-spacing effects on achievable stand",
+        "journal": "AHDB knowledge library",
+        "doi": "ahdb.org.uk/knowledge-library/early-growth-stages-of-oilseed-rape-gs0-gs2",
+        "publication_type": "EXTENSION_KNOWLEDGE_LIBRARY_TARGET",
+        "site_years": null,
+        "countries": 1,
+        "design": "extension target band for established plant population with stated adjustment for establishment losses, plus a row-spacing stand ceiling from a separate project",
+        "water_regime": "RAINFED_NO_IRRIGATION_RECORD"
+      },
+      "overlap_claim_id": "overlap.d1.rate_vs_soil_fertility",
+      "expert_model": {
+        "rate_basis": "SOWN_SEEDS_PER_HA",
+        "rate_basis_is_never_converted": true,
+        "why_no_conversion": "sown seeds, established plants, pure live seeds and kilograms are four different measurements; thousand-seed weight and germination are not recorded by this farm, so no conversion rule exists",
+        "support": {
+          "low": 312500,
+          "high": 800000,
+          "unit": "SOWN_SEEDS_PER_HA",
+          "derived_from": "the AHDB target of 25-40 ESTABLISHED plants per square metre divided by the declared establishment envelope 0.5-0.8: 25/0.8 = 31.25 and 40/0.5 = 80 plants per square metre of sown seed, i.e. 312 500-800 000 seeds per ha. The transformation is NAMED, not silent",
+          "outside_support_returns": "RATE_IS_OUTSIDE_THE_MODEL_SUPPORT",
+          "no_extrapolation_permitted": true
+        },
+        "shape": "INTERIOR_OPTIMUM_WITH_TWO_INDEPENDENT_SIDES",
+        "shape_is_an_expert_assumption": true,
+        "shape_formula": "r(x) = 1 - d_side * ((x* - x)/(x* - a))^2 below the optimum and 1 - d_side * ((x - x*)/(b - x*))^2 above it, with r(x*) = 1",
+        "shape_note": "both sides are small because the anchor describes strong compensation; a resilient crop is expressed as shallow deficits, not as no model",
+        "relative_yield_is_a_fraction_of_the_optimum_not_a_yield": true,
+        "under_and_over_seeding_are_separate_statements": true,
+        "a_plateau_is_expressed_as_a_zero_deficit": true,
+        "strata": [
+          {
+            "stratum_id": "standard_row_spacing_autumn_sown",
+            "condition": {},
+            "condition_is_an_explicit_default": true,
+            "why_a_default_stratum": "the anchor states one target band for normal row spacing and a separate stand ceiling for wide rows; row spacing is often unrecorded here, so the default stratum is the normal-row one and the wide-row dependency is named as a limit",
+            "optimum_rate": 500000,
+            "deficit_below_optimum": 0.06,
+            "deficit_above_optimum": 0.08,
+            "expert_parameters": [
+              {
+                "parameter": "establishment_envelope",
+                "value": [
+                  0.5,
+                  0.8
+                ],
+                "anchored_on": "emergence is NOT measured by this farm. The envelope is an explicit expert range and the central 0.65 is what maps the AHDB established-plant target onto a sown rate. Sown is never equated with emerged",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "optimum_rate",
+                "value": 500000,
+                "anchored_on": "the centre of the AHDB target (32.5 established plants per square metre) divided by the central establishment 0.65",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "deficit_below_optimum",
+                "value": 0.06,
+                "anchored_on": "the anchor describes oilseed rape as compensating strongly across a wide population range; a small deficit expresses that resilience and the magnitude is expert",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "deficit_above_optimum",
+                "value": 0.08,
+                "anchored_on": "thick autumn stands raise lodging and disease pressure; the magnitude is expert",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "curve_exponent",
+                "value": 2,
+                "anchored_on": "smoothness assumption only",
+                "kind": "EXPERT_ASSUMPTION"
+              }
+            ]
+          }
+        ],
+        "sensitivity": {
+          "low": 0.4,
+          "central": 1.0,
+          "high": 1.6,
+          "uncertainty_kind": "EXPERT_SENSITIVITY_NOT_A_MEASURED_INTERVAL",
+          "multipliers_are_expert_assumptions": true,
+          "why_these_multipliers": "the sown-to-established step is itself an expert envelope, so the response span must be wider than for a model declared directly in the farm's own unit",
+          "a_sensitivity_span_is_not_a_confidence_interval": true
+        },
+        "indicative_band": {
+          "low": 312500,
+          "high": 615000,
+          "unit": "SOWN_SEEDS_PER_HA",
+          "anchored_on": "the AHDB established-plant target 25-40 per square metre mapped through the central establishment 0.65 (25/0.65 = 38.5 and 40/0.65 = 61.5 sown seeds per square metre)",
+          "is_a_recommendation_anchor": true,
+          "is_not_a_proven_optimum_for_this_farm": true,
+          "produces_no_yield_and_no_money_on_its_own": true
+        },
+        "band_is_a_recommendation_anchor_not_a_response": true
+      },
+      "source_anchors": [
+        {
+          "url": "https://ahdb.org.uk/knowledge-library/early-growth-stages-of-oilseed-rape-gs0-gs2",
+          "doi": null,
+          "citation": "AHDB knowledge library, early growth stages of oilseed rape",
+          "anchor_role": "ESTABLISHED_STAND_TARGET",
+          "what_it_establishes": "a target of 25-40 established plants per square metre, to be adjusted upward for expected establishment losses",
+          "what_it_does_not_establish": "any sown seed rate, any yield response magnitude, and any establishment fraction for this farm's soils and drilling",
+          "read_on": "2026-10-11"
+        },
+        {
+          "url": "https://ahdb.org.uk/new-approaches-to-weed-control-in-oilseed-rape",
+          "doi": null,
+          "citation": "AHDB, new approaches to weed control in oilseed rape",
+          "anchor_role": "ROW_SPACING_DEPENDENCY",
+          "what_it_establishes": "that wide-row systems cap the achievable stand per metre of row, so the same sown rate does not give the same stand",
+          "what_it_does_not_establish": "a numeric correction for any particular row spacing",
+          "read_on": "2026-10-11"
+        }
+      ],
+      "transfer_limits": [
+        "the farm records SOWN seeds and the anchor states ESTABLISHED plants; the bridge is an explicit expert envelope and every number inherits its width",
+        "row spacing materially changes the achievable stand and is not corrected for",
+        "UK autumn conditions are not this farm's; no winterkill term is modelled",
+        "the Owner's illustrative 250-800 thousand sweep is NOT used as the support: the support comes from the anchor and the declared envelope"
+      ],
+      "may_produce": [
+        "A_SIGNED_CONDITIONAL_DELTA_Y_IN_T_PER_HA",
+        "A_CONDITIONAL_GROSS_UAH_PER_HA_UNDER_THE_EXISTING_PRICE_GATE",
+        "AN_INDICATIVE_AGRONOMIC_RATE_BAND_SHOWN_SEPARATELY"
+      ],
+      "may_never_produce": [
+        "HISTORICAL_PROVEN_CAUSE",
+        "P2_BOOKING",
+        "CANONICAL_HISTORICAL_MONEY",
+        "A_SEEDER_PRESCRIPTION",
+        "RETURN_ON_INVESTMENT",
+        "AN_ACCEPTED_Y4_REFERENCE",
+        "A_NET_RESULT_OR_INPUT_COST"
+      ],
+      "cec_and_om_are_one_mechanism_with_two_indicators": true,
+      "no_universal_linear_slope_per_unit_of_exchange_capacity": true,
+      "owner_illustrative_sweeps_are_not_hardcoded_bounds": true,
+      "client_label_uk": "умовна експертна оцінка · низька доказовість",
+      "mapping": {
+        "source_population_unit": "SOWN_SEEDS_PER_HA",
+        "sown_seeds_equal_established_stand": false,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_no_linear_scaling": "the curve is a bounded interior-optimum shape, not a per-unit multiplier: there is no slope here to scale an arbitrary density change by, and nothing is evaluated outside the declared support",
+        "interpolation_between_tested_steps_permitted": null,
+        "why_the_arm_table_flag_does_not_apply": "that flag governs an ARM TABLE, where reading between measured arms would invent a measurement. This record is not an arm table: evaluating the declared EXPERT curve inside its declared support is exactly what it exists for, which is why it carries the expert role and never the executable one. Nothing here is presented as measured.",
+        "interpolation_inside_the_declared_support_is_the_mechanism": true,
+        "extrapolation_beyond_the_declared_support_permitted": false,
+        "why_context_only": null
+      }
+    },
+    {
+      "evidence_id": "xm.winter_wheat.rate_response.v1",
+      "model_version": "1.8.0",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "winter_wheat",
+      "crops_in_the_farm_register": [
+        "Пшениця озима"
+      ],
+      "production_target": "GRAIN_OR_SEED_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "evidence_strength": "LOW",
+      "verified": {
+        "primary_source_read": true,
+        "date": "2026-10-11",
+        "by": "both AHDB project pages read in full in this environment",
+        "what_is_absent": "the project report PDFs were not opened; no dispersion measure appears on the pages read"
+      },
+      "source": {
+        "authors": "AHDB (project PR361)",
+        "year": 2004,
+        "title": "The effect of location and management on the target drilling rate for winter wheat",
+        "journal": "AHDB Cereals and Oilseeds project report PR361",
+        "doi": "ahdb-pr361",
+        "publication_type": "MULTI_SITE_MULTI_YEAR_PROJECT",
+        "site_years": 18,
+        "countries": 1,
+        "design": "six sites over three years, seven experiments, seed rate and plant population against rotational position, slug control, growth regulators, nitrogen nutrition and foliar disease control; conventional and Bayesian response models",
+        "water_regime": "RAINFED_NO_IRRIGATION_RECORD"
+      },
+      "overlap_claim_id": "overlap.d1.rate_vs_soil_fertility",
+      "expert_model": {
+        "rate_basis": "ESTABLISHED_PLANTS_PER_SQ_M",
+        "rate_basis_is_never_converted": true,
+        "why_no_conversion": "sown seeds, established plants, pure live seeds and kilograms are four different measurements; thousand-seed weight and germination are not recorded by this farm, so no conversion rule exists",
+        "support": {
+          "low": 70,
+          "high": 250,
+          "unit": "ESTABLISHED_PLANTS_PER_SQ_M",
+          "derived_from": "the range of fitted optimum populations in the anchor project: about 70 plants per square metre for September drillings in southern England up to about 250 in Scotland",
+          "outside_support_returns": "RATE_IS_OUTSIDE_THE_MODEL_SUPPORT",
+          "no_extrapolation_permitted": true
+        },
+        "shape": "INTERIOR_OPTIMUM_WITH_TWO_INDEPENDENT_SIDES",
+        "shape_is_an_expert_assumption": true,
+        "shape_formula": "r(x) = 1 - d_side * ((x* - x)/(x* - a))^2 below the optimum and 1 - d_side * ((x - x*)/(b - x*))^2 above it, with r(x*) = 1",
+        "shape_note": "a shallow lower side expresses published tillering compensation; the upper side is shallower still because the fitted shape is near flat",
+        "relative_yield_is_a_fraction_of_the_optimum_not_a_yield": true,
+        "under_and_over_seeding_are_separate_statements": true,
+        "a_plateau_is_expressed_as_a_zero_deficit": true,
+        "strata": [
+          {
+            "stratum_id": "first_wheat_normal_drilling",
+            "condition": {},
+            "condition_is_an_explicit_default": true,
+            "why_a_default_stratum": "the anchor's own strata are latitude, rotational position, slug pressure and nitrogen timing; none of them is comparable to this farm without a transfer claim, so one default stratum is declared and the drivers are named",
+            "optimum_rate": 160,
+            "deficit_below_optimum": 0.07,
+            "deficit_above_optimum": 0.05,
+            "expert_parameters": [
+              {
+                "parameter": "optimum_rate",
+                "value": 160,
+                "anchored_on": "the midpoint of the anchor's own fitted optimum range 70-250 plants per square metre; the anchor gives no single optimum and the choice of midpoint is expert",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "deficit_below_optimum",
+                "value": 0.07,
+                "anchored_on": "the anchor reports strong tillering compensation at low populations, which argues for a shallow lower side; the magnitude is expert",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "deficit_above_optimum",
+                "value": 0.05,
+                "anchored_on": "the anchor's exponential-plus-linear shape is nearly flat above the optimum; the magnitude is expert",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "latitude_term_not_applied",
+                "value": "NOT_APPLIED",
+                "anchored_on": "the anchor finds the optimum seed rate rising 7-8 per cent per degree of latitude in its Bayesian analysis, but applying a UK latitude gradient to Ukraine would be extrapolation, so it is recorded and NOT applied",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "curve_exponent",
+                "value": 2,
+                "anchored_on": "smoothness assumption only",
+                "kind": "EXPERT_ASSUMPTION"
+              }
+            ]
+          }
+        ],
+        "sensitivity": {
+          "low": 0.7,
+          "central": 1.0,
+          "high": 1.3,
+          "uncertainty_kind": "EXPERT_SENSITIVITY_NOT_A_MEASURED_INTERVAL",
+          "multipliers_are_expert_assumptions": true,
+          "why_these_multipliers": "the anchor fitted two response shapes that described its data equally well while the inverse-quadratic predicted optima up to 30 per cent higher; that published model ambiguity is what sets this span",
+          "a_sensitivity_span_is_not_a_confidence_interval": true
+        },
+        "indicative_band": {
+          "low": 70,
+          "high": 250,
+          "unit": "ESTABLISHED_PLANTS_PER_SQ_M",
+          "anchored_on": "the anchor's own fitted optimum range across six sites and three years",
+          "is_a_recommendation_anchor": true,
+          "is_not_a_proven_optimum_for_this_farm": true,
+          "produces_no_yield_and_no_money_on_its_own": true
+        },
+        "band_is_a_recommendation_anchor_not_a_response": true
+      },
+      "source_anchors": [
+        {
+          "url": "https://ahdb.org.uk/the-effect-of-location-and-management-on-the-target-drilling-rate-for-winter-wheat",
+          "doi": "ahdb-pr361",
+          "citation": "AHDB project PR361, the effect of location and management on the target drilling rate for winter wheat, six sites over three years",
+          "anchor_role": "RESPONSE_SHAPE_AND_OPTIMUM_RANGE",
+          "what_it_establishes": "an exponential-plus-linear and an inverse-quadratic population-yield model fitting equally well, with the latter predicting optima up to 30 per cent higher; fitted optima from about 70 plants per square metre (September, southern England) to about 250 (Scotland); the optimum seed rate rising 7-8 per cent per degree of latitude; second wheats optimal 30-40 plants per square metre lower than first wheats",
+          "what_it_does_not_establish": "any kilogram-per-hectare seed rate, any value for Ukrainian conditions, and any per-point dispersion: no intervals or p-values were published on the page read",
+          "read_on": "2026-10-11"
+        },
+        {
+          "url": "https://ahdb.org.uk/the-effect-of-cultivation-method-on-optimum-plant-population-in-winter-wheat",
+          "doi": "ahdb-pr405",
+          "citation": "AHDB project PR405, cultivation method and optimum plant population in winter wheat",
+          "anchor_role": "ESTABLISHMENT_DOMINATES",
+          "what_it_establishes": "five sown rates of 40/80/160/320/640 seeds per square metre across three soils; cultivation and seedbed quality changed established plants by 21-54 per cent, and tillering compensation at low density was not limited by cultivation practice",
+          "what_it_does_not_establish": "any fitted optimum or yield curve: the page publishes neither",
+          "read_on": "2026-10-11"
+        }
+      ],
+      "transfer_limits": [
+        "THIS MODEL CANNOT BE EVALUATED ON THIS FARM AS RECORDED. The farm records winter wheat in KILOGRAMS per hectare, the model is declared in ESTABLISHED PLANTS per square metre, and neither thousand-seed weight nor germination is recorded anywhere in the farm data. Two conversions would be needed and both are forbidden, so the field-season returns a NAMED unit blocker and no number",
+        "UK latitude, winter and disease pressure are not this farm's; the published latitude gradient is deliberately NOT applied",
+        "the optimum is declared for ESTABLISHED plants; sown seed is a different measurement"
+      ],
+      "may_produce": [
+        "A_SIGNED_CONDITIONAL_DELTA_Y_IN_T_PER_HA",
+        "A_CONDITIONAL_GROSS_UAH_PER_HA_UNDER_THE_EXISTING_PRICE_GATE",
+        "AN_INDICATIVE_AGRONOMIC_RATE_BAND_SHOWN_SEPARATELY"
+      ],
+      "may_never_produce": [
+        "HISTORICAL_PROVEN_CAUSE",
+        "P2_BOOKING",
+        "CANONICAL_HISTORICAL_MONEY",
+        "A_SEEDER_PRESCRIPTION",
+        "RETURN_ON_INVESTMENT",
+        "AN_ACCEPTED_Y4_REFERENCE",
+        "A_NET_RESULT_OR_INPUT_COST"
+      ],
+      "cec_and_om_are_one_mechanism_with_two_indicators": true,
+      "no_universal_linear_slope_per_unit_of_exchange_capacity": true,
+      "owner_illustrative_sweeps_are_not_hardcoded_bounds": true,
+      "client_label_uk": "умовна експертна оцінка · низька доказовість",
+      "mapping": {
+        "source_population_unit": "ESTABLISHED_PLANTS_PER_SQ_M",
+        "sown_seeds_equal_established_stand": false,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_no_linear_scaling": "the curve is a bounded interior-optimum shape, not a per-unit multiplier: there is no slope here to scale an arbitrary density change by, and nothing is evaluated outside the declared support",
+        "interpolation_between_tested_steps_permitted": null,
+        "why_the_arm_table_flag_does_not_apply": "that flag governs an ARM TABLE, where reading between measured arms would invent a measurement. This record is not an arm table: evaluating the declared EXPERT curve inside its declared support is exactly what it exists for, which is why it carries the expert role and never the executable one. Nothing here is presented as measured.",
+        "interpolation_inside_the_declared_support_is_the_mechanism": true,
+        "extrapolation_beyond_the_declared_support_permitted": false,
+        "why_context_only": null
+      }
+    },
+    {
+      "evidence_id": "xm.soybean.rate_response.v1",
+      "model_version": "1.8.0",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "soybean",
+      "crops_in_the_farm_register": [
+        "Соя"
+      ],
+      "production_target": "GRAIN_OR_SEED_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "evidence_strength": "LOW",
+      "verified": {
+        "primary_source_read": false,
+        "date": "2026-10-11",
+        "by": "the publisher answers HTTP 403 in this environment; the tested span and response family are carried from the lead as given and everything else is declared expert",
+        "what_is_absent": "fitted parameters, optima by date, dispersion"
+      },
+      "source": {
+        "authors": "De Bruin & Pedersen",
+        "year": 2008,
+        "title": "Soybean seed yield response to planting date and seeding rate in the Upper Midwest",
+        "journal": "Agronomy Journal 100",
+        "doi": "10.2134/agronj2007.0210",
+        "publication_type": "MULTI_SITE_MULTI_YEAR_RATE_BY_DATE_TRIAL",
+        "site_years": null,
+        "countries": 1,
+        "design": "sown seeding rates from 43 000 to 560 000 seeds per ha crossed with planting dates, Mitscherlich response",
+        "water_regime": "WATER_REGIME_NOT_RECORDED"
+      },
+      "overlap_claim_id": "overlap.d1.rate_vs_soil_fertility",
+      "expert_model": {
+        "rate_basis": "SOWN_SEEDS_PER_HA",
+        "rate_basis_is_never_converted": true,
+        "why_no_conversion": "sown seeds, established plants, pure live seeds and kilograms are four different measurements; thousand-seed weight and germination are not recorded by this farm, so no conversion rule exists",
+        "support": {
+          "low": 43000,
+          "high": 560000,
+          "unit": "SOWN_SEEDS_PER_HA",
+          "derived_from": "the sown seeding-rate span actually tested by the anchor",
+          "outside_support_returns": "RATE_IS_OUTSIDE_THE_MODEL_SUPPORT",
+          "no_extrapolation_permitted": true
+        },
+        "shape": "INTERIOR_OPTIMUM_WITH_TWO_INDEPENDENT_SIDES",
+        "shape_is_an_expert_assumption": true,
+        "shape_formula": "r(x) = 1 - d_side * ((x* - x)/(x* - a))^2 below the optimum and 1 - d_side * ((x - x*)/(b - x*))^2 above it, with r(x*) = 1",
+        "shape_note": "a saturating crop is expressed as a steep lower side and a near-flat upper one",
+        "relative_yield_is_a_fraction_of_the_optimum_not_a_yield": true,
+        "under_and_over_seeding_are_separate_statements": true,
+        "a_plateau_is_expressed_as_a_zero_deficit": true,
+        "strata": [
+          {
+            "stratum_id": "normal_planting_date",
+            "condition": {},
+            "condition_is_an_explicit_default": true,
+            "why_a_default_stratum": "the anchor's response is conditioned on planting date, which this model does not stratify because the date-specific parameters were not readable here",
+            "optimum_rate": 370000,
+            "deficit_below_optimum": 0.12,
+            "deficit_above_optimum": 0.02,
+            "expert_parameters": [
+              {
+                "parameter": "optimum_rate",
+                "value": 370000,
+                "anchored_on": "a commonly reported agronomically optimum sown rate inside the anchor's tested span; the anchor's own fitted optima by date were not readable in this environment, so this value is expert",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "deficit_below_optimum",
+                "value": 0.12,
+                "anchored_on": "a Mitscherlich-type response rises steeply from very low rates; the magnitude is expert",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "deficit_above_optimum",
+                "value": 0.02,
+                "anchored_on": "such a response saturates rather than declining; a near-zero upper deficit expresses saturation and is expert",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "planting_date_not_stratified",
+                "value": "NOT_STRATIFIED",
+                "anchored_on": "the anchor's effect is date-conditioned and this model is not",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "curve_exponent",
+                "value": 2,
+                "anchored_on": "smoothness assumption only",
+                "kind": "EXPERT_ASSUMPTION"
+              }
+            ]
+          }
+        ],
+        "sensitivity": {
+          "low": 0.4,
+          "central": 1.0,
+          "high": 1.6,
+          "uncertainty_kind": "EXPERT_SENSITIVITY_NOT_A_MEASURED_INTERVAL",
+          "multipliers_are_expert_assumptions": true,
+          "why_these_multipliers": "the optimum and both deficits are expert rather than read from the anchor's fitted parameters",
+          "a_sensitivity_span_is_not_a_confidence_interval": true
+        },
+        "indicative_band": {
+          "low": 300000,
+          "high": 450000,
+          "unit": "SOWN_SEEDS_PER_HA",
+          "anchored_on": "a widely reported sown-rate working band for drilled soybean inside the anchor's tested span",
+          "is_a_recommendation_anchor": true,
+          "is_not_a_proven_optimum_for_this_farm": true,
+          "produces_no_yield_and_no_money_on_its_own": true
+        },
+        "band_is_a_recommendation_anchor_not_a_response": true
+      },
+      "source_anchors": [
+        {
+          "doi": "10.2134/agronj2007.0210",
+          "url": "https://doi.org/10.2134/agronj2007.0210",
+          "citation": "Agronomy Journal, soybean seeding rate and planting date, Mitscherlich response",
+          "anchor_role": "TESTED_SPAN_AND_RESPONSE_FAMILY",
+          "what_it_establishes": "a sown seeding-rate span of 43 000 to 560 000 seeds per ha with a date-conditioned Mitscherlich response family",
+          "what_it_does_not_establish": "its fitted parameters here: the publisher answers 403 in this environment, so the optimum and both deficits are expert",
+          "read_on": "2026-10-11"
+        }
+      ],
+      "transfer_limits": [
+        "THIS MODEL CANNOT BE EVALUATED ON THIS FARM AS RECORDED: soybean rates are recorded in kilograms per hectare and no thousand-seed weight or germination is recorded, so the field-season returns a named unit blocker",
+        "the anchor's environment and maturity groups are not this farm's",
+        "optimum ESTABLISHED stands differ from optimum SOWN rates and the two are not equated"
+      ],
+      "may_produce": [
+        "A_SIGNED_CONDITIONAL_DELTA_Y_IN_T_PER_HA",
+        "A_CONDITIONAL_GROSS_UAH_PER_HA_UNDER_THE_EXISTING_PRICE_GATE",
+        "AN_INDICATIVE_AGRONOMIC_RATE_BAND_SHOWN_SEPARATELY"
+      ],
+      "may_never_produce": [
+        "HISTORICAL_PROVEN_CAUSE",
+        "P2_BOOKING",
+        "CANONICAL_HISTORICAL_MONEY",
+        "A_SEEDER_PRESCRIPTION",
+        "RETURN_ON_INVESTMENT",
+        "AN_ACCEPTED_Y4_REFERENCE",
+        "A_NET_RESULT_OR_INPUT_COST"
+      ],
+      "cec_and_om_are_one_mechanism_with_two_indicators": true,
+      "no_universal_linear_slope_per_unit_of_exchange_capacity": true,
+      "owner_illustrative_sweeps_are_not_hardcoded_bounds": true,
+      "client_label_uk": "умовна експертна оцінка · низька доказовість",
+      "mapping": {
+        "source_population_unit": "SOWN_SEEDS_PER_HA",
+        "sown_seeds_equal_established_stand": false,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_no_linear_scaling": "the curve is a bounded interior-optimum shape, not a per-unit multiplier: there is no slope here to scale an arbitrary density change by, and nothing is evaluated outside the declared support",
+        "interpolation_between_tested_steps_permitted": null,
+        "why_the_arm_table_flag_does_not_apply": "that flag governs an ARM TABLE, where reading between measured arms would invent a measurement. This record is not an arm table: evaluating the declared EXPERT curve inside its declared support is exactly what it exists for, which is why it carries the expert role and never the executable one. Nothing here is presented as measured.",
+        "interpolation_inside_the_declared_support_is_the_mechanism": true,
+        "extrapolation_beyond_the_declared_support_permitted": false,
+        "why_context_only": null
+      }
+    },
+    {
+      "evidence_id": "xm.winter_rye.rate_response.v1",
+      "model_version": "1.8.0",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "winter_rye",
+      "crops_in_the_farm_register": [
+        "Жито озиме"
+      ],
+      "production_target": "GRAIN_OR_SEED_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "evidence_strength": "LOW",
+      "verified": {
+        "primary_source_read": false,
+        "date": "2026-10-11",
+        "by": "arms taken from the leads as given; neither anchor's tables were opened in this environment",
+        "what_is_absent": "per-arm yields, fitted optima, dispersion"
+      },
+      "source": {
+        "authors": "Mediterranean Journal of Agriculture (rainfed rye rate x date trial)",
+        "year": 2022,
+        "title": "Winter rye sowing rate and sowing date under rainfed conditions",
+        "journal": "Mediterranean Journal of Agriculture and Veterinary Life Sciences",
+        "doi": "dergipark-1168148",
+        "publication_type": "RATE_BY_DATE_FIELD_TRIAL",
+        "site_years": null,
+        "countries": 1,
+        "design": "four sown rates (300/400/500/600 seeds per square metre) x five sowing dates, rainfed",
+        "water_regime": "RAINFED_NO_IRRIGATION_RECORD"
+      },
+      "overlap_claim_id": "overlap.d1.rate_vs_soil_fertility",
+      "expert_model": {
+        "rate_basis": "SOWN_SEEDS_PER_SQ_M",
+        "rate_basis_is_never_converted": true,
+        "why_no_conversion": "sown seeds, established plants, pure live seeds and kilograms are four different measurements; thousand-seed weight and germination are not recorded by this farm, so no conversion rule exists",
+        "support": {
+          "low": 300,
+          "high": 600,
+          "unit": "SOWN_SEEDS_PER_SQ_M",
+          "derived_from": "the four sown rates actually tested by the rainfed anchor (300/400/500/600 seeds per square metre)",
+          "outside_support_returns": "RATE_IS_OUTSIDE_THE_MODEL_SUPPORT",
+          "no_extrapolation_permitted": true
+        },
+        "shape": "INTERIOR_OPTIMUM_WITH_TWO_INDEPENDENT_SIDES",
+        "shape_is_an_expert_assumption": true,
+        "shape_formula": "r(x) = 1 - d_side * ((x* - x)/(x* - a))^2 below the optimum and 1 - d_side * ((x - x*)/(b - x*))^2 above it, with r(x*) = 1",
+        "shape_note": "both sides shallow: a strongly tillering cereal is modelled as resilient, not as unresponsive",
+        "relative_yield_is_a_fraction_of_the_optimum_not_a_yield": true,
+        "under_and_over_seeding_are_separate_statements": true,
+        "a_plateau_is_expressed_as_a_zero_deficit": true,
+        "strata": [
+          {
+            "stratum_id": "rainfed_population_rye_normal_date",
+            "condition": {},
+            "condition_is_an_explicit_default": true,
+            "why_a_default_stratum": "the anchor crosses rate with five sowing dates; sowing date is recorded by this farm but the anchor's date-specific parameters were not extracted, so the stratum is declared single and the dependency is named",
+            "optimum_rate": 450,
+            "deficit_below_optimum": 0.06,
+            "deficit_above_optimum": 0.04,
+            "expert_parameters": [
+              {
+                "parameter": "optimum_rate",
+                "value": 450,
+                "anchored_on": "the centre of the anchor's tested span; no fitted optimum was extracted, so the value is expert",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "deficit_below_optimum",
+                "value": 0.06,
+                "anchored_on": "rye tillers strongly, which argues for a shallow lower side; the magnitude is expert",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "deficit_above_optimum",
+                "value": 0.04,
+                "anchored_on": "lodging risk rises with thick stands; the magnitude is expert",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "hybrid_versus_population_not_modelled",
+                "value": "NOT_MODELLED",
+                "anchored_on": "the second anchor is HYBRID rye at 0.4-1.2 million seeds per acre and hybrid traits are not generalised to an unidentified cultivar; this farm's cultivar is not recorded",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "curve_exponent",
+                "value": 2,
+                "anchored_on": "smoothness assumption only",
+                "kind": "EXPERT_ASSUMPTION"
+              }
+            ]
+          }
+        ],
+        "sensitivity": {
+          "low": 0.4,
+          "central": 1.0,
+          "high": 1.6,
+          "uncertainty_kind": "EXPERT_SENSITIVITY_NOT_A_MEASURED_INTERVAL",
+          "multipliers_are_expert_assumptions": true,
+          "why_these_multipliers": "the optimum and both deficits are expert, and the two anchors describe different rye types",
+          "a_sensitivity_span_is_not_a_confidence_interval": true
+        },
+        "indicative_band": {
+          "low": 350,
+          "high": 500,
+          "unit": "SOWN_SEEDS_PER_SQ_M",
+          "anchored_on": "the interior of the rainfed anchor's tested span",
+          "is_a_recommendation_anchor": true,
+          "is_not_a_proven_optimum_for_this_farm": true,
+          "produces_no_yield_and_no_money_on_its_own": true
+        },
+        "band_is_a_recommendation_anchor_not_a_response": true
+      },
+      "source_anchors": [
+        {
+          "url": "https://dergipark.org.tr/en/pub/mjavl/article/1168148",
+          "doi": null,
+          "citation": "Rainfed winter rye, four sown rates (300/400/500/600 seeds per square metre) crossed with five sowing dates",
+          "anchor_role": "TESTED_ARMS_RAINFED",
+          "what_it_establishes": "that these four sown rates were tested under rainfed conditions across five sowing dates",
+          "what_it_does_not_establish": "per-arm yields or a fitted optimum extracted here",
+          "read_on": "2026-10-11"
+        },
+        {
+          "doi": "10.1002/cft2.70052",
+          "url": "https://doi.org/10.1002/cft2.70052",
+          "citation": "Hybrid winter rye date x rate, multi-state, 2025",
+          "anchor_role": "HYBRID_TYPE_LIMIT",
+          "what_it_establishes": "that hybrid winter rye was tested at 0.4-1.2 million seeds per acre across states and dates",
+          "what_it_does_not_establish": "anything about a population cultivar, which is what this farm may be growing: the cultivar is not recorded",
+          "read_on": "2026-10-11"
+        }
+      ],
+      "transfer_limits": [
+        "THIS MODEL CANNOT BE EVALUATED ON THIS FARM AS RECORDED: winter rye is recorded in kilograms per hectare, the model is declared in sown seeds per square metre, and no thousand-seed weight is recorded",
+        "hybrid and population rye respond differently and the cultivar is not recorded",
+        "sowing date conditions the published response and is not stratified here"
+      ],
+      "may_produce": [
+        "A_SIGNED_CONDITIONAL_DELTA_Y_IN_T_PER_HA",
+        "A_CONDITIONAL_GROSS_UAH_PER_HA_UNDER_THE_EXISTING_PRICE_GATE",
+        "AN_INDICATIVE_AGRONOMIC_RATE_BAND_SHOWN_SEPARATELY"
+      ],
+      "may_never_produce": [
+        "HISTORICAL_PROVEN_CAUSE",
+        "P2_BOOKING",
+        "CANONICAL_HISTORICAL_MONEY",
+        "A_SEEDER_PRESCRIPTION",
+        "RETURN_ON_INVESTMENT",
+        "AN_ACCEPTED_Y4_REFERENCE",
+        "A_NET_RESULT_OR_INPUT_COST"
+      ],
+      "cec_and_om_are_one_mechanism_with_two_indicators": true,
+      "no_universal_linear_slope_per_unit_of_exchange_capacity": true,
+      "owner_illustrative_sweeps_are_not_hardcoded_bounds": true,
+      "client_label_uk": "умовна експертна оцінка · низька доказовість",
+      "mapping": {
+        "source_population_unit": "SOWN_SEEDS_PER_SQ_M",
+        "sown_seeds_equal_established_stand": false,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_no_linear_scaling": "the curve is a bounded interior-optimum shape, not a per-unit multiplier: there is no slope here to scale an arbitrary density change by, and nothing is evaluated outside the declared support",
+        "interpolation_between_tested_steps_permitted": null,
+        "why_the_arm_table_flag_does_not_apply": "that flag governs an ARM TABLE, where reading between measured arms would invent a measurement. This record is not an arm table: evaluating the declared EXPERT curve inside its declared support is exactly what it exists for, which is why it carries the expert role and never the executable one. Nothing here is presented as measured.",
+        "interpolation_inside_the_declared_support_is_the_mechanism": true,
+        "extrapolation_beyond_the_declared_support_permitted": false,
+        "why_context_only": null
+      }
+    },
+    {
+      "evidence_id": "xm.field_pea.rate_response.v1",
+      "model_version": "1.8.0",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "field_pea",
+      "crops_in_the_farm_register": [
+        "Горох"
+      ],
+      "production_target": "GRAIN_OR_SEED_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "evidence_strength": "LOW",
+      "verified": {
+        "primary_source_read": false,
+        "date": "2026-10-11",
+        "by": "arms and unit basis taken from the lead as given",
+        "what_is_absent": "fitted optimum, per-arm yields, dispersion"
+      },
+      "source": {
+        "authors": "Carr P. et al.",
+        "year": 2024,
+        "title": "Field pea seeding rate in rainfed Montana",
+        "journal": "Crop, Forage & Turfgrass Management",
+        "doi": "10.1002/cft2.70009",
+        "publication_type": "MULTI_SITE_RAINFED_RATE_TRIAL",
+        "site_years": null,
+        "countries": 1,
+        "design": "pure live seed rates of 3-15 per square foot in rainfed Montana trials",
+        "water_regime": "RAINFED_NO_IRRIGATION_RECORD"
+      },
+      "overlap_claim_id": "overlap.d1.rate_vs_soil_fertility",
+      "expert_model": {
+        "rate_basis": "PURE_LIVE_SEEDS_PER_SQ_M",
+        "rate_basis_is_never_converted": true,
+        "why_no_conversion": "sown seeds, established plants, pure live seeds and kilograms are four different measurements; thousand-seed weight and germination are not recorded by this farm, so no conversion rule exists",
+        "support": {
+          "low": 32,
+          "high": 161,
+          "unit": "PURE_LIVE_SEEDS_PER_SQ_M",
+          "derived_from": "the anchor's own 3-15 PURE LIVE SEEDS per square foot expressed per square metre (x 10.7639): 32.3-161.5. This is a unit conversion of the SAME physical quantity, not a seeds-to-plants conversion",
+          "outside_support_returns": "RATE_IS_OUTSIDE_THE_MODEL_SUPPORT",
+          "no_extrapolation_permitted": true
+        },
+        "shape": "INTERIOR_OPTIMUM_WITH_TWO_INDEPENDENT_SIDES",
+        "shape_is_an_expert_assumption": true,
+        "shape_formula": "r(x) = 1 - d_side * ((x* - x)/(x* - a))^2 below the optimum and 1 - d_side * ((x - x*)/(b - x*))^2 above it, with r(x*) = 1",
+        "shape_note": "a branching legume is modelled as moderately resilient on both sides",
+        "relative_yield_is_a_fraction_of_the_optimum_not_a_yield": true,
+        "under_and_over_seeding_are_separate_statements": true,
+        "a_plateau_is_expressed_as_a_zero_deficit": true,
+        "strata": [
+          {
+            "stratum_id": "rainfed_dry_climate_pls",
+            "condition": {},
+            "condition_is_an_explicit_default": true,
+            "why_a_default_stratum": "the anchor is a dry rainfed Montana trial; no second stratum is invented",
+            "optimum_rate": 97,
+            "deficit_below_optimum": 0.1,
+            "deficit_above_optimum": 0.05,
+            "expert_parameters": [
+              {
+                "parameter": "optimum_rate",
+                "value": 97,
+                "anchored_on": "the centre of the converted span (9 PLS per square foot); the anchor's fitted optimum was not extracted, so this is expert",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "deficit_below_optimum",
+                "value": 0.1,
+                "anchored_on": "pea compensates by branching but thin stands lose yield to weeds; the magnitude is expert",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "deficit_above_optimum",
+                "value": 0.05,
+                "anchored_on": "thick stands raise lodging and disease; the magnitude is expert",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "curve_exponent",
+                "value": 2,
+                "anchored_on": "smoothness assumption only",
+                "kind": "EXPERT_ASSUMPTION"
+              }
+            ]
+          }
+        ],
+        "sensitivity": {
+          "low": 0.4,
+          "central": 1.0,
+          "high": 1.6,
+          "uncertainty_kind": "EXPERT_SENSITIVITY_NOT_A_MEASURED_INTERVAL",
+          "multipliers_are_expert_assumptions": true,
+          "why_these_multipliers": "optimum and both deficits are expert, and the anchor's dry Montana climate is not this farm's",
+          "a_sensitivity_span_is_not_a_confidence_interval": true
+        },
+        "indicative_band": {
+          "low": 54,
+          "high": 129,
+          "unit": "PURE_LIVE_SEEDS_PER_SQ_M",
+          "anchored_on": "5-12 pure live seeds per square foot, the interior of the anchor's tested span, converted to square metres",
+          "is_a_recommendation_anchor": true,
+          "is_not_a_proven_optimum_for_this_farm": true,
+          "produces_no_yield_and_no_money_on_its_own": true
+        },
+        "band_is_a_recommendation_anchor_not_a_response": true
+      },
+      "source_anchors": [
+        {
+          "doi": "10.1002/cft2.70009",
+          "url": "https://doi.org/10.1002/cft2.70009",
+          "citation": "Carr et al. (2024), field pea seeding rate, Montana rainfed trials",
+          "anchor_role": "TESTED_ARMS_AND_UNIT_BASIS",
+          "what_it_establishes": "that 3-15 PURE LIVE SEEDS per square foot were tested in Montana rainfed trials, and that the basis is pure live seed rather than raw sown count",
+          "what_it_does_not_establish": "a fitted optimum or dispersion extracted here, and nothing about a humid-continental environment",
+          "read_on": "2026-10-11"
+        }
+      ],
+      "transfer_limits": [
+        "THIS MODEL CANNOT BE EVALUATED ON THIS FARM AS RECORDED: pea is recorded in kilograms per hectare and the model is declared in pure live seeds per square metre; purity and germination are not recorded, so the PLS basis cannot be reached from a mass",
+        "the anchor's dry Montana climate differs materially from this farm's",
+        "pure live seeds are not raw sown seeds and the two are never equated"
+      ],
+      "may_produce": [
+        "A_SIGNED_CONDITIONAL_DELTA_Y_IN_T_PER_HA",
+        "A_CONDITIONAL_GROSS_UAH_PER_HA_UNDER_THE_EXISTING_PRICE_GATE",
+        "AN_INDICATIVE_AGRONOMIC_RATE_BAND_SHOWN_SEPARATELY"
+      ],
+      "may_never_produce": [
+        "HISTORICAL_PROVEN_CAUSE",
+        "P2_BOOKING",
+        "CANONICAL_HISTORICAL_MONEY",
+        "A_SEEDER_PRESCRIPTION",
+        "RETURN_ON_INVESTMENT",
+        "AN_ACCEPTED_Y4_REFERENCE",
+        "A_NET_RESULT_OR_INPUT_COST"
+      ],
+      "cec_and_om_are_one_mechanism_with_two_indicators": true,
+      "no_universal_linear_slope_per_unit_of_exchange_capacity": true,
+      "owner_illustrative_sweeps_are_not_hardcoded_bounds": true,
+      "client_label_uk": "умовна експертна оцінка · низька доказовість",
+      "mapping": {
+        "source_population_unit": "PURE_LIVE_SEEDS_PER_SQ_M",
+        "sown_seeds_equal_established_stand": false,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_no_linear_scaling": "the curve is a bounded interior-optimum shape, not a per-unit multiplier: there is no slope here to scale an arbitrary density change by, and nothing is evaluated outside the declared support",
+        "interpolation_between_tested_steps_permitted": null,
+        "why_the_arm_table_flag_does_not_apply": "that flag governs an ARM TABLE, where reading between measured arms would invent a measurement. This record is not an arm table: evaluating the declared EXPERT curve inside its declared support is exactly what it exists for, which is why it carries the expert role and never the executable one. Nothing here is presented as measured.",
+        "interpolation_inside_the_declared_support_is_the_mechanism": true,
+        "extrapolation_beyond_the_declared_support_permitted": false,
+        "why_context_only": null
+      }
+    },
+    {
+      "evidence_id": "xm.buckwheat.rate_response.v1",
+      "model_version": "1.8.0",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "buckwheat",
+      "crops_in_the_farm_register": [
+        "Гречка"
+      ],
+      "production_target": "GRAIN_OR_SEED_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "evidence_strength": "LOW",
+      "verified": {
+        "primary_source_read": false,
+        "date": "2026-10-11",
+        "by": "arms taken from the leads as given",
+        "what_is_absent": "per-arm yields, any curve, dispersion"
+      },
+      "source": {
+        "authors": "International Journal of Agronomy",
+        "year": 2024,
+        "title": "Buckwheat sowing rate and sowing date",
+        "journal": "International Journal of Agronomy 2024, 100022",
+        "doi": "10.1016/j.ijagro.2024.100022",
+        "publication_type": "TWO_ARM_RATE_BY_DATE_TRIAL",
+        "site_years": 2,
+        "countries": 1,
+        "design": "two sown rates (250 and 350 seeds per square metre) x three sowing dates over two years",
+        "water_regime": "WATER_REGIME_NOT_RECORDED"
+      },
+      "overlap_claim_id": "overlap.d1.rate_vs_soil_fertility",
+      "expert_model": {
+        "rate_basis": "SOWN_SEEDS_PER_SQ_M",
+        "rate_basis_is_never_converted": true,
+        "why_no_conversion": "sown seeds, established plants, pure live seeds and kilograms are four different measurements; thousand-seed weight and germination are not recorded by this farm, so no conversion rule exists",
+        "support": {
+          "low": 250,
+          "high": 350,
+          "unit": "SOWN_SEEDS_PER_SQ_M",
+          "derived_from": "the two sown rates actually tested by the anchor (250 and 350 seeds per square metre)",
+          "outside_support_returns": "RATE_IS_OUTSIDE_THE_MODEL_SUPPORT",
+          "no_extrapolation_permitted": true
+        },
+        "shape": "INTERIOR_OPTIMUM_WITH_TWO_INDEPENDENT_SIDES",
+        "shape_is_an_expert_assumption": true,
+        "shape_formula": "r(x) = 1 - d_side * ((x* - x)/(x* - a))^2 below the optimum and 1 - d_side * ((x - x*)/(b - x*))^2 above it, with r(x*) = 1",
+        "shape_note": "symmetric and shallow, because two arms justify nothing sharper",
+        "relative_yield_is_a_fraction_of_the_optimum_not_a_yield": true,
+        "under_and_over_seeding_are_separate_statements": true,
+        "a_plateau_is_expressed_as_a_zero_deficit": true,
+        "strata": [
+          {
+            "stratum_id": "two_tested_rates_only",
+            "condition": {},
+            "condition_is_an_explicit_default": true,
+            "why_a_default_stratum": "a two-arm trial supports no stratification",
+            "optimum_rate": 300,
+            "deficit_below_optimum": 0.04,
+            "deficit_above_optimum": 0.04,
+            "expert_parameters": [
+              {
+                "parameter": "optimum_rate",
+                "value": 300,
+                "anchored_on": "the midpoint of a TWO-arm span; with two arms no interior optimum can be estimated at all, so this is expert and the model is deliberately shallow",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "deficit_below_optimum",
+                "value": 0.04,
+                "anchored_on": "an indeterminate crop compensating through continued flowering; the magnitude is expert",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "deficit_above_optimum",
+                "value": 0.04,
+                "anchored_on": "symmetry is assumed because two arms give no asymmetry information; this is expert",
+                "kind": "EXPERT_ASSUMPTION"
+              },
+              {
+                "parameter": "curve_exponent",
+                "value": 2,
+                "anchored_on": "smoothness assumption only",
+                "kind": "EXPERT_ASSUMPTION"
+              }
+            ]
+          }
+        ],
+        "sensitivity": {
+          "low": 0.3,
+          "central": 1.0,
+          "high": 1.7,
+          "uncertainty_kind": "EXPERT_SENSITIVITY_NOT_A_MEASURED_INTERVAL",
+          "multipliers_are_expert_assumptions": true,
+          "why_these_multipliers": "a two-arm anchor supports almost nothing quantitatively; the span is the widest in this library and says so",
+          "a_sensitivity_span_is_not_a_confidence_interval": true
+        },
+        "indicative_band": {
+          "low": 250,
+          "high": 350,
+          "unit": "SOWN_SEEDS_PER_SQ_M",
+          "anchored_on": "the anchor's own two tested rates, which bound what was observed",
+          "is_a_recommendation_anchor": true,
+          "is_not_a_proven_optimum_for_this_farm": true,
+          "produces_no_yield_and_no_money_on_its_own": true
+        },
+        "band_is_a_recommendation_anchor_not_a_response": true
+      },
+      "source_anchors": [
+        {
+          "doi": "10.1016/j.ijagro.2024.100022",
+          "url": "https://doi.org/10.1016/j.ijagro.2024.100022",
+          "citation": "International Journal of Agronomy (2024), buckwheat sowing rate x sowing date, two years",
+          "anchor_role": "TESTED_ARMS",
+          "what_it_establishes": "that 250 and 350 sown seeds per square metre were tested across three sowing dates over two years",
+          "what_it_does_not_establish": "a response curve: two arms cannot identify an interior optimum",
+          "read_on": "2026-10-11"
+        },
+        {
+          "url": "https://agris.fao.org/search/en/records/647391d6ce9437aa76ff9726",
+          "doi": null,
+          "citation": "Latvian buckwheat trial, 150-500 fertile nutlets per square metre x row system and dates",
+          "anchor_role": "WIDER_CONTEXT_SPAN",
+          "what_it_establishes": "that a wider 150-500 span has been tested elsewhere on a FERTILE NUTLET basis",
+          "what_it_does_not_establish": "comparability with a sown-seed basis, so it does not widen this model's support",
+          "read_on": "2026-10-11"
+        }
+      ],
+      "transfer_limits": [
+        "THIS FARM RECORDS NO BUCKWHEAT SEEDING RATE AT ALL. The crop keeps its card and this conditional context, and no historical rate is invented for it",
+        "a two-arm anchor cannot identify an interior optimum; the model is deliberately shallow and its sensitivity span is the widest here",
+        "fertile nutlets and sown seeds are different bases and are not merged"
+      ],
+      "may_produce": [
+        "A_SIGNED_CONDITIONAL_DELTA_Y_IN_T_PER_HA",
+        "A_CONDITIONAL_GROSS_UAH_PER_HA_UNDER_THE_EXISTING_PRICE_GATE",
+        "AN_INDICATIVE_AGRONOMIC_RATE_BAND_SHOWN_SEPARATELY"
+      ],
+      "may_never_produce": [
+        "HISTORICAL_PROVEN_CAUSE",
+        "P2_BOOKING",
+        "CANONICAL_HISTORICAL_MONEY",
+        "A_SEEDER_PRESCRIPTION",
+        "RETURN_ON_INVESTMENT",
+        "AN_ACCEPTED_Y4_REFERENCE",
+        "A_NET_RESULT_OR_INPUT_COST"
+      ],
+      "cec_and_om_are_one_mechanism_with_two_indicators": true,
+      "no_universal_linear_slope_per_unit_of_exchange_capacity": true,
+      "owner_illustrative_sweeps_are_not_hardcoded_bounds": true,
+      "client_label_uk": "умовна експертна оцінка · низька доказовість",
+      "mapping": {
+        "source_population_unit": "SOWN_SEEDS_PER_SQ_M",
+        "sown_seeds_equal_established_stand": false,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_no_linear_scaling": "the curve is a bounded interior-optimum shape, not a per-unit multiplier: there is no slope here to scale an arbitrary density change by, and nothing is evaluated outside the declared support",
+        "interpolation_between_tested_steps_permitted": null,
+        "why_the_arm_table_flag_does_not_apply": "that flag governs an ARM TABLE, where reading between measured arms would invent a measurement. This record is not an arm table: evaluating the declared EXPERT curve inside its declared support is exactly what it exists for, which is why it carries the expert role and never the executable one. Nothing here is presented as measured.",
+        "interpolation_inside_the_declared_support_is_the_mechanism": true,
+        "extrapolation_beyond_the_declared_support_permitted": false,
+        "why_context_only": null
+      }
     }
   ],
   "next_verification_targets": [
     "Gaspar et al. 2020 (10.1002/agj2.20203): recover the agronomically optimal seeding rates with their units, the comparator and the response shape, so soybean can carry an executable contrast.",
     "Shao et al. 2024 (10.1016/j.fcr.2024.109430): digitise the forest-plot 95% CI for grain yield so the maize density record can carry a real source interval instead of a central value alone.",
     "Winter rye, sunflower, field pea, buckwheat, barley and sugar beet: no multi-environment genotype or density contrast has been verified for these crops. Their absence is recorded as missing evidence, never as a zero effect."
-  ]
+  ],
+  "record_roles": {
+    "ELIGIBLE_EXECUTABLE_CONTRAST": "a published experimental contrast usable as a ratio under the strict gates",
+    "CONTEXT_ONLY": "a published study that supports direction or context but carries no transferable number",
+    "EXPERT_RESPONSE_MODEL": "an explicitly parametrised LOW expert response curve, authorised by the Owner GO of 2026-10-11. It is NEVER a measured contrast: its role, its strength and every expert parameter are declared, and it can never produce a historical proven cause, a P2 booking or canonical envelope money."
+  }
 }
