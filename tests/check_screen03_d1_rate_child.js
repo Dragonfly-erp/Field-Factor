@@ -453,6 +453,26 @@ const РЕКОРД={direction_key:'hybrid',direction_label:'Гібрид / со�
      why:'no comparable local contrast for this field-season'}],
   component_assessments:{
     rate_bipolar_2x2:matrix({}),
+    /* GO §C · ВІДМОВА ПО МАСІ З ДОВІДКОЮ В ТІЙ САМІЙ ОДИНИЦІ. Вона
+       мусить дійти до ПОВНОЇ активної деталі, а не лишитись у тесті
+       ізольованого блоку. */
+    rate_expert_response:{
+      state:'RATE_IS_A_MASS_AND_NO_THOUSAND_SEED_WEIGHT_IS_RECORDED',
+      client_label_uk:'умовна експертна оцінка · низька доказовість',
+      recorded_rate:273.6,recorded_rate_basis:'SOWN_KG_PER_HA',
+      rate_reference_in_the_recorded_unit:{
+        state:'RATE_REFERENCE_IN_THE_RECORDED_UNIT_SHOWN',
+        band_low:140,band_high:200,band_unit:'SOWN_KG_PER_HA',
+        anchored_on:'Teagasc recommends 140 to 200 kg/ha of seed for winter wheat',
+        where_the_recorded_rate_sits:'RECORDED_RATE_IS_ABOVE_THE_ADVISORY_BAND',
+        sitting_outside_the_band_is_not_a_proven_loss:true,
+        sitting_inside_the_band_is_not_a_proven_gain:true,
+        produces_no_yield_response:true,produces_no_money:true,
+        is_not_a_proven_optimum:true,is_not_a_response_model:true,
+        source_anchors:[{citation:'Teagasc, Sowing and varieties, winter cereals',
+          what_it_establishes:'that a national advisory service recommends 140-200 kg/ha',
+          what_it_does_not_establish:'any yield response to seed rate whatsoever'}],
+        transfer_limits:['this is an advisory recommendation, not an experiment']}},
     rate:{peer_yield_comparison:{
       recorded_rate_normalized:65000,recorded_rate_unit:'SOWN_SEEDS_PER_HA',
       target_actual_yield_t_ha:8.4,peer_group_median_yield_t_ha:9.1,
@@ -676,6 +696,25 @@ if(звуж){
   assert(JSON.stringify(РЕКОРД)===знімок,
     'and building the scoped view must leave the payload untouched');
 }
+
+/* ── 17 · ДОВІДКА ДОХОДИТЬ ДО ПОВНОЇ АКТИВНОЇ ДЕТАЛІ ─────────────
+   GO §D вимагає перевіряти «entire real active detail», а не лише
+   ізольований блок. Довідка мусить бути видна саме там, і саме там не
+   має права дати ні тонн, ні гривень. */
+assert(/е03-rate-ref/.test(повнаДеталь),
+  'the advisory band must reach the full active detail, not only the isolated block');
+const довідковий=повнаДеталь.slice(повнаДеталь.indexOf('е03-rate-ref'));
+assert(/140 кг\/га/.test(довідковий.replace(/\u00a0/g,' '))
+  &&/200 кг\/га/.test(довідковий.replace(/\u00a0/g,' ')),
+  'in the unit the farm records');
+assert(/ВИЩЕ довідкової смуги/.test(довідковий),
+  'and with where the recorded number sits said in words');
+assert(/не доведена втрата/.test(довідковий),
+  'and declared not a verdict on the practice');
+/* І головне: довідка НЕ стала числом відгуку в повній деталі. */
+const довідковийБлок=довідковий.slice(0,довідковий.indexOf('</div>'));
+assert(!/т\/га/.test(довідковийБлок)&&!/грн/.test(довідковийБлок),
+  'the reference must print neither tonnes nor money inside the full detail');
 
 console.log('PASS: Screen 03 seeding-rate child renders both poles × both origins, '
   +'keeps every sign, names every absence, and never lets a genotype number stand in for the rate');
