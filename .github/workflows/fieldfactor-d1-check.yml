@@ -58,6 +58,13 @@ jobs:
         run: python -m pip install --disable-pip-version-check numpy
       - name: Install required numeric core for existing Y4 P2 integration guards
         run: python -m pip install numpy scipy pandas
+      # `openpyxl` потрібен САМЕ воротам книги: `--перевірити` звіряє
+      # tracked JSON із свіжою компіляцією з `.xlsx` байт у байт, тобто
+      # мусить прочитати саму книгу. Без цього пакета ці ворота падали на
+      # імпорті, і падали ТИХО для того, хто дивився лише локальний
+      # прогін: на машині розробника пакет уже стоїть.
+      - name: Install the workbook reader the canonical matrix gate needs
+        run: python -m pip install openpyxl
       - name: Compile bounded modules and test sources
         run: |
           python -m py_compile "app/core/напрями/гібрид_d1.py" "app/core/напрями/наука.py" "app/core/напрями/порівняння_норми.py" "app/core/напрями/екран_03.py" "app/core/напрями/api.py" "app/core/напрями/гроші.py" "перевірки/d1_групи_норми.py" "перевірки/d1_контекст_норми.py" "перевірки/d1_гібрид_норма.py" "перевірки/d1_реальні_133.py" "перевірки/напрями_екрана_03.py"
