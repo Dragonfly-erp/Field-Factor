@@ -26,6 +26,8 @@ on:
       - "перевірки/test_генотип_селектор.py"
       - "перевірки/test_часові_читання.py"
       - "app/core/напрями/часові_читання.py"
+      - "перевірки/test_ріпак_старт.py"
+      - "app/core/напрями/ріпак_старт.py"
       - "app/core/напрями/генотип.py"
       - "app/core/напрями/params/genotype_characteristics_v1.json"
       - "app/core/напрями/норма_книга.py"
@@ -137,6 +139,10 @@ jobs:
         run: |
           python -m py_compile "app/core/напрями/часові_читання.py"
           python -X utf8 "перевірки/test_часові_читання.py"
+      - name: Rape start signal · one rain is one observation, G9 triggers from facts
+        run: |
+          python -m py_compile "app/core/напрями/ріпак_старт.py"
+          python -X utf8 "перевірки/test_ріпак_старт.py"
       - name: Farm-scoped API cache and price correctness on Windows and POSIX
         run: python -X utf8 "перевірки/test_господарства_й_кеш.py"
       - name: One-time sourced market quote import · no duplicate farm prices

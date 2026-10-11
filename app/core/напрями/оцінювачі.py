@@ -744,6 +744,7 @@ def гібрид(ц, дані, знак=None):
         # `D24` забороняють карати за дощ, якого на дату сівби ніхто не
         # міг знати, тому ці два шари не зливаються.
         "pre_sowing_phase_climate": d1.get("pre_sowing_phase_climate"),
+        "rape_start_signal": d1.get("rape_start_signal"),
         "the_pre_sowing_layer_is_not_the_actual_season_weather": True,
         # ── ФАКТ НОРМИ · ЗНАЧЕННЯ, ОРИГІНАЛЬНА ОСНОВА Й ДЖЕРЕЛО ──────
         #
