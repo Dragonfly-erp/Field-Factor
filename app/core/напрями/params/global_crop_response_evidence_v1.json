@@ -1,7 +1,7 @@
 {
   "schema": "fieldfactor.global-crop-response-evidence/v1.0",
-  "model_version": "global-crop-response-evidence/1.7.0",
-  "last_verified": "2026-10-10",
+  "model_version": "global-crop-response-evidence/1.8.0",
+  "last_verified": "2026-10-11",
   "what_this_is": "One versioned offline registry of WORLD research facts about genotype and seeding-density yield response. Farm data never enters this file. No country, region, farm or field decides a match: matching uses agronomic context only. Multiple geographically relevant studies are retained with actual experimental population and soil/water context, but no source becomes an executable field coefficient until the recorded alternative and weather/soil/N comparability are established.",
   "runtime_network_access": false,
   "farm_data_present": false,
@@ -2374,11 +2374,756 @@
         "high": null,
         "note": "Tukey HSD at 5 per cent is stated and a standard error of 0.54 t/ha is printed for each density mean, but that error spans hybrids, sites and years. No density-contrast critical difference is published and none is invented."
       }
+    },
+    {
+      "evidence_id": "ex.maize.density.expert_curve.v1",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "maize",
+      "crop_scientific_name": "Zea mays L.",
+      "production_target": "GRAIN_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "model_version": "expert-density-response/1.0.0",
+      "evidence_strength": "LOW",
+      "origin_type": "EXPERT_MODEL",
+      "effect_evidence_class": "EXPERT_PARAMETRISED_MODEL",
+      "overlap_claim_id": "oc.maize.density.expert_curve.v1",
+      "rate_basis": {
+        "unit_class": "THOUSAND_SEEDS_PER_HA",
+        "is_sown_seed_not_established_stand": true,
+        "why_this_unit": "the farm records maize as thousand SOWN seeds per hectare, so the band is declared in that same unit and no seed count or plant stand is constructed from another unit",
+        "emergence_was_not_assumed": true
+      },
+      "indicative_band": {
+        "low": 65.0,
+        "centre": 75.0,
+        "high": 85.0,
+        "unit_class": "THOUSAND_SEEDS_PER_HA",
+        "band_basis": "EXPERT_BAND_ANCHORED_ON_SOURCE_ARMS_IN_THE_RECORDED_UNIT",
+        "band_is_a_universal_optimum": false,
+        "why": "the cited rainfed arm tables span roughly 37-86 thousand sown seeds/ha and 50-90 thousand established plants/ha on temperate continental chernozem; for a rainfed forest-steppe grain crop the defensible working centre of that evidence sits near 75 thousand sown seeds/ha. The Owner's illustrative 45-90 thousand sweep brackets this band and is not contradicted by it"
+      },
+      "response_curve": {
+        "form": "relative_yield = 1 - k * ((rate - centre)/centre)**2",
+        "k_below_centre": {
+          "low": 0.18,
+          "central": 0.35,
+          "high": 0.6
+        },
+        "k_above_centre": {
+          "low": 0.135,
+          "central": 0.26249999999999996,
+          "high": 0.44999999999999996
+        },
+        "k_is_an_expert_parameter": true,
+        "k_was_not_estimated_by_any_cited_source": true,
+        "relative_yield_floor": 0.55,
+        "relative_yield_floor_why": "a quadratic penalty would run to absurd negative yields far from the centre; the floor stops the form outside its own plausibility and is itself an expert bound",
+        "asymmetry_why": "under-seeding leaves unused capacity the crop cannot recover, while over-seeding wastes seed and raises competition, lodging and disease; the two sides are not mirror images",
+        "uncertainty_kind": "EXPERT_SENSITIVITY_NOT_A_MEASURED_CONFIDENCE_INTERVAL",
+        "low_central_high_meaning": "low = the mildest penalty this expert model considers defensible, high = the harshest; it is a sensitivity sweep of an assumption, NOT a statistical interval of an estimate"
+      },
+      "condition_strata": [
+        {
+          "driver": "precipitation_mm",
+          "driver_unit": "mm of season precipitation",
+          "shift_points": [
+            {
+              "at": 350.0,
+              "centre_shift": -10.0
+            },
+            {
+              "at": 500.0,
+              "centre_shift": 0.0
+            },
+            {
+              "at": 700.0,
+              "centre_shift": 6.0
+            }
+          ],
+          "shift_is_an_expert_assumption": true,
+          "interpolation_between_points": "LINEAR_WITHIN_THE_NAMED_RANGE",
+          "extrapolation_outside_the_named_range": "CLAMPED_NOT_EXTENDED",
+          "why": "maize density optima rise with water supply; the cited semi-arid and temperate trials differ in exactly this direction, but the SIZE of the shift here is an expert assumption and no cited source estimated it"
+        },
+        {
+          "driver": "heat_sum_above_10",
+          "driver_unit": "degree-days above 10 C",
+          "shift_points": [
+            {
+              "at": 2200.0,
+              "centre_shift": -4.0
+            },
+            {
+              "at": 2800.0,
+              "centre_shift": 0.0
+            },
+            {
+              "at": 3300.0,
+              "centre_shift": 3.0
+            }
+          ],
+          "shift_is_an_expert_assumption": true,
+          "interpolation_between_points": "LINEAR_WITHIN_THE_NAMED_RANGE",
+          "extrapolation_outside_the_named_range": "CLAMPED_NOT_EXTENDED",
+          "why": "a shorter thermal season cannot fill a very high plant population; the direction follows the cited site-years, the magnitude is an expert assumption"
+        }
+      ],
+      "source_anchors": [
+        {
+          "doi": "10.1139/cjps-2025-0133",
+          "url": "https://doi.org/10.1139/cjps-2025-0133",
+          "what_the_source_gives": "Dhillon et al. 2026: five SOWN densities 37.065/49.420/61.775/74.130/86.485 thousand seeds/ha, eight rainfed site-years, 51 vs 76 cm rows, rainfall-conditioned",
+          "role": "ANCHOR_CONTEXT_ONLY_NOT_THE_ESTIMATOR_OF_THESE_PARAMETERS",
+          "transfer_limit": "Alberta semi-arid rainfall is not automatically a match for this farm's forest-steppe seasons"
+        },
+        {
+          "doi": "10.34101/actaagrar/64/1862",
+          "url": "https://doi.org/10.34101/actaagrar/64/1862",
+          "what_the_source_gives": "Muranyi 2015: 50/70/90 thousand ESTABLISHED plants/ha x hybrid x row spacing on calcareous chernozem, one site-year",
+          "role": "ANCHOR_CONTEXT_ONLY_NOT_THE_ESTIMATOR_OF_THESE_PARAMETERS",
+          "transfer_limit": "established plants per ha is a different measurement from sown seeds per ha and is not equated with it here"
+        }
+      ]
+    },
+    {
+      "evidence_id": "ex.sunflower.density.expert_curve.v1",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "sunflower",
+      "crop_scientific_name": "Helianthus annuus L.",
+      "production_target": "GRAIN_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "model_version": "expert-density-response/1.0.0",
+      "evidence_strength": "LOW",
+      "origin_type": "EXPERT_MODEL",
+      "effect_evidence_class": "EXPERT_PARAMETRISED_MODEL",
+      "overlap_claim_id": "oc.sunflower.density.expert_curve.v1",
+      "rate_basis": {
+        "unit_class": "THOUSAND_SEEDS_PER_HA",
+        "is_sown_seed_not_established_stand": true,
+        "why_this_unit": "the farm records sunflower as thousand sown seeds per hectare; the cited Ukrainian trials used GERMINABLE seeds per hectare, which is a near but not identical basis and is declared as such rather than silently equated",
+        "emergence_was_not_assumed": true
+      },
+      "indicative_band": {
+        "low": 50.0,
+        "centre": 57.0,
+        "high": 65.0,
+        "unit_class": "THOUSAND_SEEDS_PER_HA",
+        "band_basis": "EXPERT_BAND_ANCHORED_ON_SOURCE_ARMS_IN_THE_RECORDED_UNIT",
+        "band_is_a_universal_optimum": false,
+        "why": "the cited Eastern Forest-Steppe trials tested 40/50/60/70 thousand germinable seeds/ha and a second Forest-Steppe source works at 50-65 thousand; sunflower loses to self-shading and head size well before maize does, so the defensible band is narrower and its centre lower"
+      },
+      "response_curve": {
+        "form": "relative_yield = 1 - k * ((rate - centre)/centre)**2",
+        "k_below_centre": {
+          "low": 0.25,
+          "central": 0.45,
+          "high": 0.75
+        },
+        "k_above_centre": {
+          "low": 0.2875,
+          "central": 0.5175,
+          "high": 0.8624999999999999
+        },
+        "k_is_an_expert_parameter": true,
+        "k_was_not_estimated_by_any_cited_source": true,
+        "relative_yield_floor": 0.55,
+        "relative_yield_floor_why": "a quadratic penalty would run to absurd negative yields far from the centre; the floor stops the form outside its own plausibility and is itself an expert bound",
+        "asymmetry_why": "under-seeding leaves unused capacity the crop cannot recover, while over-seeding wastes seed and raises competition, lodging and disease; the two sides are not mirror images",
+        "uncertainty_kind": "EXPERT_SENSITIVITY_NOT_A_MEASURED_CONFIDENCE_INTERVAL",
+        "low_central_high_meaning": "low = the mildest penalty this expert model considers defensible, high = the harshest; it is a sensitivity sweep of an assumption, NOT a statistical interval of an estimate"
+      },
+      "condition_strata": [
+        {
+          "driver": "precipitation_mm",
+          "driver_unit": "mm of season precipitation",
+          "shift_points": [
+            {
+              "at": 350.0,
+              "centre_shift": -5.0
+            },
+            {
+              "at": 500.0,
+              "centre_shift": 0.0
+            },
+            {
+              "at": 650.0,
+              "centre_shift": 3.0
+            }
+          ],
+          "shift_is_an_expert_assumption": true,
+          "interpolation_between_points": "LINEAR_WITHIN_THE_NAMED_RANGE",
+          "extrapolation_outside_the_named_range": "CLAMPED_NOT_EXTENDED",
+          "why": "sunflower thins itself under drought; the direction is consistent with the cited trials, the magnitude is an expert assumption"
+        }
+      ],
+      "source_anchors": [
+        {
+          "doi": "10.30835/2413-7510.2024.318864",
+          "url": "https://selektsiia-nasinnytstvo.com.ua/pbsd/en/article/view/2024-126-05",
+          "what_the_source_gives": "Hutianskyi & Kolomatska 2024: 40/50/60/70 thousand germinable seeds/ha x nitrogen x named hybrids, Ukrainian Eastern Forest-Steppe",
+          "role": "ANCHOR_CONTEXT_ONLY_NOT_THE_ESTIMATOR_OF_THESE_PARAMETERS",
+          "transfer_limit": "per-arm grain yields are reported pooled across hybrid and nitrogen, so a single density contrast cannot be isolated from this source as a measured coefficient"
+        },
+        {
+          "doi": null,
+          "url": "https://journal.sops.gov.ua/article/view/209229",
+          "what_the_source_gives": "Forest-Steppe/Polissya populations of 50-65 thousand with weather context",
+          "role": "ANCHOR_CONTEXT_ONLY_NOT_THE_ESTIMATOR_OF_THESE_PARAMETERS",
+          "transfer_limit": "a population range, not a response curve"
+        }
+      ]
+    },
+    {
+      "evidence_id": "ex.winter_oilseed_rape.density.expert_curve.v1",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "winter_oilseed_rape",
+      "crop_scientific_name": "Brassica napus L.",
+      "production_target": "GRAIN_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "model_version": "expert-density-response/1.0.0",
+      "evidence_strength": "LOW",
+      "origin_type": "EXPERT_MODEL",
+      "effect_evidence_class": "EXPERT_PARAMETRISED_MODEL",
+      "overlap_claim_id": "oc.winter_oilseed_rape.density.expert_curve.v1",
+      "rate_basis": {
+        "unit_class": "THOUSAND_SEEDS_PER_HA",
+        "is_sown_seed_not_established_stand": true,
+        "why_this_unit": "the farm records rape as thousand sown seeds per hectare while the cited AHDB guidance targets ESTABLISHED plants per square metre. These are different measurements. The sown band below is therefore the established target PLUS an explicitly declared expert establishment-loss envelope, and the two are never presented as the same number",
+        "emergence_was_not_assumed": false,
+        "declared_establishment_envelope": {
+          "established_target_plants_per_m2": {
+            "low": 25,
+            "high": 40
+          },
+          "assumed_establishment_fraction": {
+            "low": 0.45,
+            "central": 0.6,
+            "high": 0.75
+          },
+          "fraction_is_an_expert_assumption": true,
+          "why": "autumn rape establishment on this kind of seedbed is commonly well under three quarters of the sown seed; the fraction is NOT measured on this farm and its three values are the sensitivity of that assumption"
+        }
+      },
+      "indicative_band": {
+        "low": 400.0,
+        "centre": 550.0,
+        "high": 700.0,
+        "unit_class": "THOUSAND_SEEDS_PER_HA",
+        "band_basis": "EXPERT_BAND_ANCHORED_ON_SOURCE_ARMS_IN_THE_RECORDED_UNIT",
+        "band_is_a_universal_optimum": false,
+        "why": "25-40 established plants/m2 is 250-400 thousand plants/ha; at the declared 45-75 % establishment envelope that needs roughly 330-890 thousand sown seeds/ha, and the working band is the central part of that span. The Owner's illustrative 250-800 thousand sweep covers it. Rape compensates strongly, so the penalty for being inside the band at all is small"
+      },
+      "response_curve": {
+        "form": "relative_yield = 1 - k * ((rate - centre)/centre)**2",
+        "k_below_centre": {
+          "low": 0.1,
+          "central": 0.2,
+          "high": 0.38
+        },
+        "k_above_centre": {
+          "low": 0.09000000000000001,
+          "central": 0.18000000000000002,
+          "high": 0.342
+        },
+        "k_is_an_expert_parameter": true,
+        "k_was_not_estimated_by_any_cited_source": true,
+        "relative_yield_floor": 0.55,
+        "relative_yield_floor_why": "a quadratic penalty would run to absurd negative yields far from the centre; the floor stops the form outside its own plausibility and is itself an expert bound",
+        "asymmetry_why": "under-seeding leaves unused capacity the crop cannot recover, while over-seeding wastes seed and raises competition, lodging and disease; the two sides are not mirror images",
+        "uncertainty_kind": "EXPERT_SENSITIVITY_NOT_A_MEASURED_CONFIDENCE_INTERVAL",
+        "low_central_high_meaning": "low = the mildest penalty this expert model considers defensible, high = the harshest; it is a sensitivity sweep of an assumption, NOT a statistical interval of an estimate"
+      },
+      "condition_strata": [
+        {
+          "driver": "sowing_decade_offset",
+          "driver_unit": "decades later than the local median sowing decade",
+          "shift_points": [
+            {
+              "at": -1.0,
+              "centre_shift": -60.0
+            },
+            {
+              "at": 0.0,
+              "centre_shift": 0.0
+            },
+            {
+              "at": 2.0,
+              "centre_shift": 120.0
+            }
+          ],
+          "shift_is_an_expert_assumption": true,
+          "interpolation_between_points": "LINEAR_WITHIN_THE_NAMED_RANGE",
+          "extrapolation_outside_the_named_range": "CLAMPED_NOT_EXTENDED",
+          "why": "a later autumn sowing has less time to build the rosette, so a higher sown rate is the standard compensation; the direction is agronomic consensus, the magnitude here is an expert assumption"
+        }
+      ],
+      "source_anchors": [
+        {
+          "doi": null,
+          "url": "https://ahdb.org.uk/knowledge-library/early-growth-stages-of-oilseed-rape-gs0-gs2",
+          "what_the_source_gives": "25-40 established plants/m2 target, adjust for losses",
+          "role": "ANCHOR_CONTEXT_ONLY_NOT_THE_ESTIMATOR_OF_THESE_PARAMETERS",
+          "transfer_limit": "an established-plant target under UK conditions, not a sown-seed rate and not a yield response curve"
+        },
+        {
+          "doi": null,
+          "url": "https://ahdb.org.uk/new-approaches-to-weed-control-in-oilseed-rape",
+          "what_the_source_gives": "wide-row per-metre stand ceiling and row-spacing dependency",
+          "role": "ANCHOR_CONTEXT_ONLY_NOT_THE_ESTIMATOR_OF_THESE_PARAMETERS",
+          "transfer_limit": "row spacing of this farm's rape is not recorded, so the dependency is named and not applied as a number"
+        }
+      ]
+    },
+    {
+      "evidence_id": "ex.winter_wheat.density.expert_curve.v1",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "winter_wheat",
+      "crop_scientific_name": "Triticum aestivum L.",
+      "production_target": "GRAIN_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "model_version": "expert-density-response/1.0.0",
+      "evidence_strength": "LOW",
+      "origin_type": "EXPERT_MODEL",
+      "effect_evidence_class": "EXPERT_PARAMETRISED_MODEL",
+      "overlap_claim_id": "oc.winter_wheat.density.expert_curve.v1",
+      "rate_basis": {
+        "unit_class": "KG_PER_HA",
+        "is_sown_seed_not_established_stand": true,
+        "why_this_unit": "the farm records this crop in kilograms per hectare. Thousand-kernel weight, germination and purity are NOT recorded, so no seed count is constructed from the kilograms and the band is declared in kilograms",
+        "seed_count_was_not_constructed": true,
+        "tkw_and_germination_are_not_recorded": true,
+        "emergence_was_not_assumed": true
+      },
+      "indicative_band": {
+        "low": 180.0,
+        "centre": 215.0,
+        "high": 250.0,
+        "unit_class": "KG_PER_HA",
+        "band_basis": "EXPERT_PRACTICE_BAND_IN_THE_RECORDED_UNIT_NO_SOURCE_ARMS",
+        "band_is_a_universal_optimum": false,
+        "band_is_weaker_than_a_source_anchored_band": true,
+        "why": "the cited AHDB experiments are in seeds per square metre and show a flat-topped response over a wide population range; winter wheat tillers to compensate, so the kilogram band is wide and its penalty shallow. The band is a practice band in the recorded unit: without thousand-kernel weight and germination no seed count is constructed from it"
+      },
+      "response_curve": {
+        "form": "relative_yield = 1 - k * ((rate - centre)/centre)**2",
+        "k_below_centre": {
+          "low": 0.14,
+          "central": 0.28,
+          "high": 0.55
+        },
+        "k_above_centre": {
+          "low": 0.11200000000000002,
+          "central": 0.22400000000000003,
+          "high": 0.44000000000000006
+        },
+        "k_is_an_expert_parameter": true,
+        "k_was_not_estimated_by_any_cited_source": true,
+        "relative_yield_floor": 0.55,
+        "relative_yield_floor_why": "a quadratic penalty would run to absurd negative yields far from the centre; the floor stops the form outside its own plausibility and is itself an expert bound",
+        "asymmetry_why": "under-seeding leaves unused capacity the crop cannot recover, while over-seeding wastes seed and raises competition, lodging and disease; the two sides are not mirror images",
+        "uncertainty_kind": "EXPERT_SENSITIVITY_NOT_A_MEASURED_CONFIDENCE_INTERVAL",
+        "low_central_high_meaning": "low = the mildest penalty this expert model considers defensible, high = the harshest; it is a sensitivity sweep of an assumption, NOT a statistical interval of an estimate"
+      },
+      "condition_strata": [
+        {
+          "driver": "precipitation_mm",
+          "driver_unit": "mm of season precipitation",
+          "shift_points": [
+            {
+              "at": 400.0,
+              "centre_shift": -15.0
+            },
+            {
+              "at": 550.0,
+              "centre_shift": 0.0
+            },
+            {
+              "at": 700.0,
+              "centre_shift": 10.0
+            }
+          ],
+          "shift_is_an_expert_assumption": true,
+          "interpolation_between_points": "LINEAR_WITHIN_THE_NAMED_RANGE",
+          "extrapolation_outside_the_named_range": "CLAMPED_NOT_EXTENDED",
+          "why": "a drier season supports fewer productive tillers from a heavier seed rate; direction agronomic, magnitude expert"
+        }
+      ],
+      "source_anchors": [
+        {
+          "doi": null,
+          "url": "https://ahdb.org.uk/the-effect-of-location-and-management-on-the-target-drilling-rate-for-winter-wheat",
+          "what_the_source_gives": "AHDB PR361: 6 sites x 3 years, nonlinear response, experimental plant-population basis",
+          "role": "ANCHOR_CONTEXT_ONLY_NOT_THE_ESTIMATOR_OF_THESE_PARAMETERS",
+          "transfer_limit": "the response is published on a plant-population basis, not in kg/ha, so it anchors the SHAPE and not the band values"
+        },
+        {
+          "doi": null,
+          "url": "https://ahdb.org.uk/the-effect-of-cultivation-method-on-optimum-plant-population-in-winter-wheat",
+          "what_the_source_gives": "AHDB PR405: 40/80/160/320/640 sown seeds/m2 x tillage and soil",
+          "role": "ANCHOR_CONTEXT_ONLY_NOT_THE_ESTIMATOR_OF_THESE_PARAMETERS",
+          "transfer_limit": "sown seeds/m2 cannot become kg/ha without TKW, which this farm does not record"
+        }
+      ]
+    },
+    {
+      "evidence_id": "ex.soybean.density.expert_curve.v1",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "soybean",
+      "crop_scientific_name": "Glycine max (L.) Merr.",
+      "production_target": "GRAIN_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "model_version": "expert-density-response/1.0.0",
+      "evidence_strength": "LOW",
+      "origin_type": "EXPERT_MODEL",
+      "effect_evidence_class": "EXPERT_PARAMETRISED_MODEL",
+      "overlap_claim_id": "oc.soybean.density.expert_curve.v1",
+      "rate_basis": {
+        "unit_class": "KG_PER_HA",
+        "is_sown_seed_not_established_stand": true,
+        "why_this_unit": "the farm records this crop in kilograms per hectare. Thousand-kernel weight, germination and purity are NOT recorded, so no seed count is constructed from the kilograms and the band is declared in kilograms",
+        "seed_count_was_not_constructed": true,
+        "tkw_and_germination_are_not_recorded": true,
+        "emergence_was_not_assumed": true
+      },
+      "indicative_band": {
+        "low": 110.0,
+        "centre": 140.0,
+        "high": 175.0,
+        "unit_class": "KG_PER_HA",
+        "band_basis": "EXPERT_PRACTICE_BAND_IN_THE_RECORDED_UNIT_NO_SOURCE_ARMS",
+        "band_is_a_universal_optimum": false,
+        "band_is_weaker_than_a_source_anchored_band": true,
+        "why": "the cited Mitscherlich response spans 43-560 thousand sown seeds/ha and flattens well before its top arm; soybean branches to compensate. The kilogram band is a practice band in the recorded unit and no seed count is constructed, because neither TKW nor germination is recorded"
+      },
+      "response_curve": {
+        "form": "relative_yield = 1 - k * ((rate - centre)/centre)**2",
+        "k_below_centre": {
+          "low": 0.16,
+          "central": 0.32,
+          "high": 0.6
+        },
+        "k_above_centre": {
+          "low": 0.136,
+          "central": 0.272,
+          "high": 0.51
+        },
+        "k_is_an_expert_parameter": true,
+        "k_was_not_estimated_by_any_cited_source": true,
+        "relative_yield_floor": 0.55,
+        "relative_yield_floor_why": "a quadratic penalty would run to absurd negative yields far from the centre; the floor stops the form outside its own plausibility and is itself an expert bound",
+        "asymmetry_why": "under-seeding leaves unused capacity the crop cannot recover, while over-seeding wastes seed and raises competition, lodging and disease; the two sides are not mirror images",
+        "uncertainty_kind": "EXPERT_SENSITIVITY_NOT_A_MEASURED_CONFIDENCE_INTERVAL",
+        "low_central_high_meaning": "low = the mildest penalty this expert model considers defensible, high = the harshest; it is a sensitivity sweep of an assumption, NOT a statistical interval of an estimate"
+      },
+      "condition_strata": [
+        {
+          "driver": "precipitation_mm",
+          "driver_unit": "mm of season precipitation",
+          "shift_points": [
+            {
+              "at": 350.0,
+              "centre_shift": -15.0
+            },
+            {
+              "at": 550.0,
+              "centre_shift": 0.0
+            },
+            {
+              "at": 700.0,
+              "centre_shift": 10.0
+            }
+          ],
+          "shift_is_an_expert_assumption": true,
+          "interpolation_between_points": "LINEAR_WITHIN_THE_NAMED_RANGE",
+          "extrapolation_outside_the_named_range": "CLAMPED_NOT_EXTENDED",
+          "why": "soybean branching compensates better under good moisture; direction agronomic, magnitude expert"
+        }
+      ],
+      "source_anchors": [
+        {
+          "doi": "https://doi.org/10.2134/agronj2007.0210",
+          "url": "https://doi.org/10.2134/agronj2007.0210",
+          "what_the_source_gives": "43-560 thousand SOWN seeds/ha, sowing-date-conditioned Mitscherlich response",
+          "role": "ANCHOR_CONTEXT_ONLY_NOT_THE_ESTIMATOR_OF_THESE_PARAMETERS",
+          "transfer_limit": "optimum established stands and a different maturity group and environment; it anchors the shape, not the kilogram band"
+        }
+      ]
+    },
+    {
+      "evidence_id": "ex.field_pea.density.expert_curve.v1",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "field_pea",
+      "crop_scientific_name": "Pisum sativum L.",
+      "production_target": "GRAIN_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "model_version": "expert-density-response/1.0.0",
+      "evidence_strength": "LOW",
+      "origin_type": "EXPERT_MODEL",
+      "effect_evidence_class": "EXPERT_PARAMETRISED_MODEL",
+      "overlap_claim_id": "oc.field_pea.density.expert_curve.v1",
+      "rate_basis": {
+        "unit_class": "KG_PER_HA",
+        "is_sown_seed_not_established_stand": true,
+        "why_this_unit": "the farm records this crop in kilograms per hectare. Thousand-kernel weight, germination and purity are NOT recorded, so no seed count is constructed from the kilograms and the band is declared in kilograms",
+        "seed_count_was_not_constructed": true,
+        "tkw_and_germination_are_not_recorded": true,
+        "emergence_was_not_assumed": true
+      },
+      "indicative_band": {
+        "low": 200.0,
+        "centre": 250.0,
+        "high": 300.0,
+        "unit_class": "KG_PER_HA",
+        "band_basis": "EXPERT_PRACTICE_BAND_IN_THE_RECORDED_UNIT_NO_SOURCE_ARMS",
+        "band_is_a_universal_optimum": false,
+        "band_is_weaker_than_a_source_anchored_band": true,
+        "why": "the cited Montana trials are in PURE LIVE SEEDS per square foot in a dry rainfed climate; pea has limited compensation and a fairly flat optimum. The kilogram band is a practice band in the recorded unit; PLS is not equated with raw sown seed count and no conversion is made"
+      },
+      "response_curve": {
+        "form": "relative_yield = 1 - k * ((rate - centre)/centre)**2",
+        "k_below_centre": {
+          "low": 0.18,
+          "central": 0.35,
+          "high": 0.65
+        },
+        "k_above_centre": {
+          "low": 0.162,
+          "central": 0.315,
+          "high": 0.5850000000000001
+        },
+        "k_is_an_expert_parameter": true,
+        "k_was_not_estimated_by_any_cited_source": true,
+        "relative_yield_floor": 0.55,
+        "relative_yield_floor_why": "a quadratic penalty would run to absurd negative yields far from the centre; the floor stops the form outside its own plausibility and is itself an expert bound",
+        "asymmetry_why": "under-seeding leaves unused capacity the crop cannot recover, while over-seeding wastes seed and raises competition, lodging and disease; the two sides are not mirror images",
+        "uncertainty_kind": "EXPERT_SENSITIVITY_NOT_A_MEASURED_CONFIDENCE_INTERVAL",
+        "low_central_high_meaning": "low = the mildest penalty this expert model considers defensible, high = the harshest; it is a sensitivity sweep of an assumption, NOT a statistical interval of an estimate"
+      },
+      "condition_strata": [
+        {
+          "driver": "precipitation_mm",
+          "driver_unit": "mm of season precipitation",
+          "shift_points": [
+            {
+              "at": 300.0,
+              "centre_shift": -25.0
+            },
+            {
+              "at": 500.0,
+              "centre_shift": 0.0
+            },
+            {
+              "at": 650.0,
+              "centre_shift": 15.0
+            }
+          ],
+          "shift_is_an_expert_assumption": true,
+          "interpolation_between_points": "LINEAR_WITHIN_THE_NAMED_RANGE",
+          "extrapolation_outside_the_named_range": "CLAMPED_NOT_EXTENDED",
+          "why": "a dry season carries fewer pods per plant, so a heavier stand helps less; direction agronomic, magnitude expert"
+        }
+      ],
+      "source_anchors": [
+        {
+          "doi": "https://doi.org/10.1002/cft2.70009",
+          "url": "https://doi.org/10.1002/cft2.70009",
+          "what_the_source_gives": "Carr et al. 2024: 3-15 pure live seeds/ft2, Montana rainfed",
+          "role": "ANCHOR_CONTEXT_ONLY_NOT_THE_ESTIMATOR_OF_THESE_PARAMETERS",
+          "transfer_limit": "a PLS basis in a dry continental climate; the documented germinable basis must stay visible and is not a sown seed count"
+        }
+      ]
+    },
+    {
+      "evidence_id": "ex.winter_rye.density.expert_curve.v1",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "winter_rye",
+      "crop_scientific_name": "Secale cereale L.",
+      "production_target": "GRAIN_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "model_version": "expert-density-response/1.0.0",
+      "evidence_strength": "LOW",
+      "origin_type": "EXPERT_MODEL",
+      "effect_evidence_class": "EXPERT_PARAMETRISED_MODEL",
+      "overlap_claim_id": "oc.winter_rye.density.expert_curve.v1",
+      "rate_basis": {
+        "unit_class": "KG_PER_HA",
+        "is_sown_seed_not_established_stand": true,
+        "why_this_unit": "the farm records this crop in kilograms per hectare. Thousand-kernel weight, germination and purity are NOT recorded, so no seed count is constructed from the kilograms and the band is declared in kilograms",
+        "seed_count_was_not_constructed": true,
+        "tkw_and_germination_are_not_recorded": true,
+        "emergence_was_not_assumed": true
+      },
+      "indicative_band": {
+        "low": 120.0,
+        "centre": 160.0,
+        "high": 200.0,
+        "unit_class": "KG_PER_HA",
+        "band_basis": "EXPERT_PRACTICE_BAND_IN_THE_RECORDED_UNIT_NO_SOURCE_ARMS",
+        "band_is_a_universal_optimum": false,
+        "band_is_weaker_than_a_source_anchored_band": true,
+        "why": "the cited trials run 0.4-1.2 million seeds/acre for HYBRID rye and 300-600 seeds/m2 across five sowing dates; rye tillers more than wheat, so the response is flatter still. The kilogram band is a practice band in the recorded unit and the hybrid-versus-population distinction is a declared transfer limit, not a silent equivalence"
+      },
+      "response_curve": {
+        "form": "relative_yield = 1 - k * ((rate - centre)/centre)**2",
+        "k_below_centre": {
+          "low": 0.12,
+          "central": 0.25,
+          "high": 0.5
+        },
+        "k_above_centre": {
+          "low": 0.096,
+          "central": 0.2,
+          "high": 0.4
+        },
+        "k_is_an_expert_parameter": true,
+        "k_was_not_estimated_by_any_cited_source": true,
+        "relative_yield_floor": 0.55,
+        "relative_yield_floor_why": "a quadratic penalty would run to absurd negative yields far from the centre; the floor stops the form outside its own plausibility and is itself an expert bound",
+        "asymmetry_why": "under-seeding leaves unused capacity the crop cannot recover, while over-seeding wastes seed and raises competition, lodging and disease; the two sides are not mirror images",
+        "uncertainty_kind": "EXPERT_SENSITIVITY_NOT_A_MEASURED_CONFIDENCE_INTERVAL",
+        "low_central_high_meaning": "low = the mildest penalty this expert model considers defensible, high = the harshest; it is a sensitivity sweep of an assumption, NOT a statistical interval of an estimate"
+      },
+      "condition_strata": [
+        {
+          "driver": "sowing_decade_offset",
+          "driver_unit": "decades later than the local median sowing decade",
+          "shift_points": [
+            {
+              "at": -1.0,
+              "centre_shift": -20.0
+            },
+            {
+              "at": 0.0,
+              "centre_shift": 0.0
+            },
+            {
+              "at": 2.0,
+              "centre_shift": 35.0
+            }
+          ],
+          "shift_is_an_expert_assumption": true,
+          "interpolation_between_points": "LINEAR_WITHIN_THE_NAMED_RANGE",
+          "extrapolation_outside_the_named_range": "CLAMPED_NOT_EXTENDED",
+          "why": "later autumn sowing leaves less tillering time, so a heavier rate compensates; direction agronomic, magnitude expert"
+        }
+      ],
+      "source_anchors": [
+        {
+          "doi": "https://doi.org/10.1002/cft2.70052",
+          "url": "https://doi.org/10.1002/cft2.70052",
+          "what_the_source_gives": "hybrid winter rye 2025, multi-state sowing date x rate, 0.4-1.2 million seeds/acre",
+          "role": "ANCHOR_CONTEXT_ONLY_NOT_THE_ESTIMATOR_OF_THESE_PARAMETERS",
+          "transfer_limit": "hybrid rye traits are not generalised to an unidentified cultivar"
+        },
+        {
+          "doi": null,
+          "url": "https://dergipark.org.tr/en/pub/mjavl/article/1168148",
+          "what_the_source_gives": "300/400/500/600 seeds/m2 x five sowing dates, rainfed",
+          "role": "ANCHOR_CONTEXT_ONLY_NOT_THE_ESTIMATOR_OF_THESE_PARAMETERS",
+          "transfer_limit": "a seeds/m2 basis that cannot become kg/ha without TKW"
+        }
+      ]
+    },
+    {
+      "evidence_id": "ex.buckwheat.density.expert_curve.v1",
+      "subtype": "SEEDING_DENSITY",
+      "crop_group": "buckwheat",
+      "crop_scientific_name": "Fagopyrum esculentum Moench",
+      "production_target": "GRAIN_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "model_version": "expert-density-response/1.0.0",
+      "evidence_strength": "LOW",
+      "origin_type": "EXPERT_MODEL",
+      "effect_evidence_class": "EXPERT_PARAMETRISED_MODEL",
+      "overlap_claim_id": "oc.buckwheat.density.expert_curve.v1",
+      "rate_basis": {
+        "unit_class": "THOUSAND_SEEDS_PER_HA",
+        "is_sown_seed_not_established_stand": true,
+        "why_this_unit": "the cited trials are in sown seeds per square metre, which is thousand sown seeds per hectare at a factor of ten; that is a unit conversion of the SAME measurement, not an assumption about emergence",
+        "emergence_was_not_assumed": true
+      },
+      "indicative_band": {
+        "low": 2500.0,
+        "centre": 3000.0,
+        "high": 3500.0,
+        "unit_class": "THOUSAND_SEEDS_PER_HA",
+        "band_basis": "EXPERT_BAND_ANCHORED_ON_SOURCE_ARMS_IN_THE_RECORDED_UNIT",
+        "band_is_a_universal_optimum": false,
+        "why": "the cited trials contrast 250 versus 350 sown seeds/m2 across three sowing dates, i.e. 2500-3500 thousand seeds/ha, and a Latvian source works at 150-500 fertile nutlets/m2 across row systems and dates"
+      },
+      "response_curve": {
+        "form": "relative_yield = 1 - k * ((rate - centre)/centre)**2",
+        "k_below_centre": {
+          "low": 0.12,
+          "central": 0.25,
+          "high": 0.5
+        },
+        "k_above_centre": {
+          "low": 0.108,
+          "central": 0.225,
+          "high": 0.45
+        },
+        "k_is_an_expert_parameter": true,
+        "k_was_not_estimated_by_any_cited_source": true,
+        "relative_yield_floor": 0.55,
+        "relative_yield_floor_why": "a quadratic penalty would run to absurd negative yields far from the centre; the floor stops the form outside its own plausibility and is itself an expert bound",
+        "asymmetry_why": "under-seeding leaves unused capacity the crop cannot recover, while over-seeding wastes seed and raises competition, lodging and disease; the two sides are not mirror images",
+        "uncertainty_kind": "EXPERT_SENSITIVITY_NOT_A_MEASURED_CONFIDENCE_INTERVAL",
+        "low_central_high_meaning": "low = the mildest penalty this expert model considers defensible, high = the harshest; it is a sensitivity sweep of an assumption, NOT a statistical interval of an estimate"
+      },
+      "condition_strata": [],
+      "no_recorded_farm_rate": {
+        "state": "NO_RECORDED_SEEDING_RATE_FOR_THIS_CROP_ON_THIS_FARM",
+        "consequence": "this record can serve a conditional rate REFERENCE only. No historical rate is invented for buckwheat and no past contrast is computed from an absent record",
+        "history_was_not_invented": true
+      },
+      "source_anchors": [
+        {
+          "doi": "10.1016/j.ijagro.2024.100022",
+          "url": "https://doi.org/10.1016/j.ijagro.2024.100022",
+          "what_the_source_gives": "250 versus 350 sown seeds/m2 x three sowing dates, two years",
+          "role": "ANCHOR_CONTEXT_ONLY_NOT_THE_ESTIMATOR_OF_THESE_PARAMETERS",
+          "transfer_limit": "two density arms only, so the shape between and beyond them is an expert assumption"
+        },
+        {
+          "doi": null,
+          "url": "https://agris.fao.org/search/en/records/647391d6ce9437aa76ff9726",
+          "what_the_source_gives": "Latvian 150-500 fertile nutlets/m2 x row system and dates",
+          "role": "ANCHOR_CONTEXT_ONLY_NOT_THE_ESTIMATOR_OF_THESE_PARAMETERS",
+          "transfer_limit": "fertile nutlets are not sown seeds"
+        }
+      ]
     }
   ],
   "next_verification_targets": [
     "Gaspar et al. 2020 (10.1002/agj2.20203): recover the agronomically optimal seeding rates with their units, the comparator and the response shape, so soybean can carry an executable contrast.",
     "Shao et al. 2024 (10.1016/j.fcr.2024.109430): digitise the forest-plot 95% CI for grain yield so the maize density record can carry a real source interval instead of a central value alone.",
     "Winter rye, sunflower, field pea, buckwheat, barley and sugar beet: no multi-environment genotype or density contrast has been verified for these crops. Their absence is recorded as missing evidence, never as a zero effect."
-  ]
+  ],
+  "expert_response_models": {
+    "_why": "The Owner authorised versioned EXPERT numerical seeding-rate response curves with LOW evidence strength, explicit assumptions and sensitivity ranges. They live in THIS authority rather than a competing database, and they are typed apart from published experimental arms so that no reader can mistake one for the other.",
+    "role": "EXPERT_RESPONSE_MODEL",
+    "effect_kind": "EXPERT_PARAMETRISED_RESPONSE_CURVE",
+    "evidence_strength": "LOW",
+    "origin_type": "EXPERT_MODEL",
+    "is_a_published_experimental_coefficient": false,
+    "is_a_historical_proven_cause": false,
+    "may_enter_p2_or_canonical_y4_money": false,
+    "uncertainty_kind": "EXPERT_SENSITIVITY_NOT_A_MEASURED_CONFIDENCE_INTERVAL",
+    "band_bases": {
+      "EXPERT_BAND_ANCHORED_ON_SOURCE_ARMS_IN_THE_RECORDED_UNIT": "the band sits inside arms the cited sources actually tested, expressed in the unit the farm records",
+      "EXPERT_PRACTICE_BAND_IN_THE_RECORDED_UNIT_NO_SOURCE_ARMS": "the cited sources measured in another unit (seeds/m2, PLS, established plants) and the farm records kilograms; no seed count was constructed, so the band is a practice band in the recorded unit and is explicitly weaker"
+    },
+    "anchor_role": "ANCHOR_CONTEXT_ONLY_NOT_THE_ESTIMATOR_OF_THESE_PARAMETERS",
+    "crops_covered": [
+      "buckwheat",
+      "field_pea",
+      "maize",
+      "soybean",
+      "sunflower",
+      "winter_oilseed_rape",
+      "winter_rye",
+      "winter_wheat"
+    ]
+  }
 }

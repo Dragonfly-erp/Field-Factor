@@ -40,6 +40,23 @@ from app.core import evidence_runtime as E
 # ── РОЛІ ЗАПИСУ ───────────────────────────────────────────────────────────
 ВИКОНУВАНИЙ = "ELIGIBLE_EXECUTABLE_CONTRAST"
 ЛИШЕ_КОНТЕКСТ = "CONTEXT_ONLY"
+# ── ЕКСПЕРТНА МОДЕЛЬ ВІДГУКУ · ОКРЕМА РОЛЬ, А НЕ ПОСЛАБЛЕНА ПУБЛІКАЦІЯ ──
+#
+# Власник дозволив версійні ЕКСПЕРТНІ кількісні криві відгуку норми висіву
+# з доказовістю LOW. Вони живуть у ЦЬОМУ ж авторитеті, щоб не зʼявилось
+# другої бази, але мають власну роль і власні — СТРОГІШІ — ворота:
+# опублікований запис доводить своє число таблицею плечей, а експертна
+# модель мусить довести протилежне — що кожен її параметр ОГОЛОШЕНИЙ
+# експертним і що жоден DOI не названий його оцінювачем.
+ЕКСПЕРТНА_МОДЕЛЬ = "EXPERT_RESPONSE_MODEL"
+РОЛІ = (ВИКОНУВАНИЙ, ЛИШЕ_КОНТЕКСТ, ЕКСПЕРТНА_МОДЕЛЬ)
+# Якір експертної моделі — КОНТЕКСТ, а не оцінювач її параметрів.
+ЯКІР_КОНТЕКСТУ = "ANCHOR_CONTEXT_ONLY_NOT_THE_ESTIMATOR_OF_THESE_PARAMETERS"
+ЧУТЛИВІСТЬ_ЕКСПЕРТА = "EXPERT_SENSITIVITY_NOT_A_MEASURED_CONFIDENCE_INTERVAL"
+СМУГА_ЯКІРНА = "EXPERT_BAND_ANCHORED_ON_SOURCE_ARMS_IN_THE_RECORDED_UNIT"
+СМУГА_ПРАКТИКИ = "EXPERT_PRACTICE_BAND_IN_THE_RECORDED_UNIT_NO_SOURCE_ARMS"
+КЛАСИ_СМУГИ = (СМУГА_ЯКІРНА, СМУГА_ПРАКТИКИ)
+МІТКИ = ("low", "central", "high")
 
 # ── ПІДТИПИ НАПРЯМУ D1 ────────────────────────────────────────────────────
 ГЕНОТИП = "GENOTYPE"
@@ -98,6 +115,10 @@ from app.core import evidence_runtime as E
 # десятковий префікс того самого виміру, а не агрономічний перевід.
 ШКАЛА_НАСІНИН = {НАСІНИН_ГА: 1.0, ТИС_НАСІНИН_ГА: 1000.0,
                   НАСІНИН_М2: 10000.0}
+
+# Класи, у яких експертна модель узагалі має право оголосити смугу: та
+# сама одиниця, у якій лежить запис господарства, і жодного переводу.
+КЛАСИ_ОДИНИЦІ = (НАСІНИН_ГА, ТИС_НАСІНИН_ГА, НАСІНИН_М2, КГ_ГА, РОСЛИН_ГА)
 
 # ── ЧОМУ ЗАПИС НЕ ПІДІЙШОВ ───────────────────────────────────────────────
 ІНШИЙ_ПІДТИП = "RECORD_IS_FOR_ANOTHER_D1_SUBTYPE"
@@ -172,8 +193,17 @@ def перевірити(дані=None):
         ідентифікатори.add(ід)
         if запис.get("subtype") not in (ГЕНОТИП, ГУСТОТА):
             якщо({"where": ід, "problem": "UNKNOWN_D1_SUBTYPE"})
-        if запис.get("role") not in (ВИКОНУВАНИЙ, ЛИШЕ_КОНТЕКСТ):
+        if запис.get("role") not in РОЛІ:
             якщо({"where": ід, "problem": "UNKNOWN_RESEARCH_ROLE"})
+        if not запис.get("overlap_claim_id"):
+            якщо({"where": ід, "problem": "OVERLAP_CLAIM_ID_MISSING"})
+        if запис.get("role") == ЕКСПЕРТНА_МОДЕЛЬ:
+            # Експертна модель НЕ має одного джерела — і не вдає, що має.
+            # Її ворота перевіряють інше: чи параметр підписаний як
+            # експертний, чи якір оголошений лише контекстом і чи
+            # невизначеність названа чутливістю, а не інтервалом оцінки.
+            проблеми.extend(_перевірити_експерта(ід, запис))
+            continue
         джерело = запис.get("source") or {}
         for поле in ОБОВʼЯЗКОВІ_ДЖЕРЕЛА:
             if джерело.get(поле) in (None, "", []):
@@ -181,8 +211,6 @@ def перевірити(дані=None):
                       "field": поле})
         if not (запис.get("verified") or {}).get("date"):
             якщо({"where": ід, "problem": "RECORD_NEVER_VERIFIED"})
-        if not запис.get("overlap_claim_id"):
-            якщо({"where": ід, "problem": "OVERLAP_CLAIM_ID_MISSING"})
         ефект = запис.get("effect") or {}
         ворота = запис.get("gates") or {}
         if запис.get("role") != ВИКОНУВАНИЙ:
@@ -252,6 +280,106 @@ def перевірити(дані=None):
                                           "NUMBER"})
         if not невизначеність.get("type"):
             якщо({"where": ід, "problem": "UNCERTAINTY_TYPE_NOT_DECLARED"})
+    return проблеми
+
+
+def _перевірити_експерта(ід, запис):
+    """Ворота ЕКСПЕРТНОЇ моделі. Строгіші, не слабші за публікацію.
+
+    Опублікований запис доводить число таблицею плечей. Експертна модель
+    числа з джерела НЕ має, тому мусить довести протилежне: що кожен її
+    параметр оголошений ЕКСПЕРТНИМ, що жоден якір не названий оцінювачем,
+    що невизначеність названа чутливістю припущення, а не інтервалом
+    оцінки, і що смуга стоїть у ТІЙ САМІЙ одиниці, у якій лежить запис
+    господарства — бо саме так і народжується вигадане число насінин із
+    кілограмів.
+    """
+    проблеми = []
+    якщо = проблеми.append
+    if запис.get("evidence_strength") != "LOW":
+        якщо({"where": ід, "problem": "EXPERT_MODEL_MUST_DECLARE_LOW"})
+    if запис.get("origin_type") != "EXPERT_MODEL":
+        якщо({"where": ід, "problem": "EXPERT_MODEL_ORIGIN_NOT_DECLARED"})
+    if запис.get("source"):
+        якщо({"where": ід,
+              "problem": "EXPERT_MODEL_MUST_NOT_CARRY_A_SOURCE_BLOCK_AS_"
+                         "IF_IT_ESTIMATED_THE_PARAMETERS"})
+    основа = запис.get("rate_basis") or {}
+    if основа.get("unit_class") not in КЛАСИ_ОДИНИЦІ:
+        якщо({"where": ід,
+              "problem": "EXPERT_MODEL_WITHOUT_A_RATE_UNIT_CLASS"})
+    if not основа.get("why_this_unit"):
+        якщо({"where": ід,
+              "problem": "EXPERT_MODEL_UNIT_CHOICE_NOT_EXPLAINED"})
+    смуга = запис.get("indicative_band") or {}
+    for поле in ("low", "centre", "high"):
+        if не_число(смуга.get(поле)):
+            якщо({"where": ід, "problem": "EXPERT_BAND_BOUND_MISSING",
+                  "field": поле})
+    if not any(не_число(смуга.get(п)) for п in ("low", "centre", "high")):
+        if not смуга["low"] <= смуга["centre"] <= смуга["high"]:
+            якщо({"where": ід, "problem": "EXPERT_BAND_IS_NOT_ORDERED"})
+    if смуга.get("band_basis") not in КЛАСИ_СМУГИ:
+        якщо({"where": ід, "problem": "EXPERT_BAND_BASIS_NOT_DECLARED"})
+    if смуга.get("unit_class") != основа.get("unit_class"):
+        якщо({"where": ід,
+              "problem": "EXPERT_BAND_UNIT_DOES_NOT_MATCH_THE_RATE_BASIS"})
+    if смуга.get("band_is_a_universal_optimum") is not False:
+        якщо({"where": ід,
+              "problem": "EXPERT_BAND_MUST_DENY_BEING_A_UNIVERSAL_OPTIMUM"})
+    if not смуга.get("why"):
+        якщо({"where": ід, "problem": "EXPERT_BAND_WITHOUT_A_REASON"})
+    крива = запис.get("response_curve") or {}
+    if крива.get("uncertainty_kind") != ЧУТЛИВІСТЬ_ЕКСПЕРТА:
+        якщо({"where": ід,
+              "problem": "EXPERT_CURVE_UNCERTAINTY_NOT_DECLARED_A_"
+                         "SENSITIVITY"})
+    if крива.get("k_is_an_expert_parameter") is not True:
+        якщо({"where": ід,
+              "problem": "EXPERT_CURVE_PARAMETER_NOT_LABELLED_EXPERT"})
+    if крива.get("k_was_not_estimated_by_any_cited_source") is not True:
+        якщо({"where": ід,
+              "problem": "EXPERT_CURVE_DOES_NOT_DISCLAIM_SOURCE_ESTIMATION"})
+    for бік in ("k_below_centre", "k_above_centre"):
+        к = крива.get(бік) or {}
+        if sorted(к) != sorted(МІТКИ):
+            якщо({"where": ід, "field": бік,
+                  "problem": "EXPERT_CURVE_SIDE_WITHOUT_THREE_BOUNDS"})
+            continue
+        if any(не_число(к[м]) for м in МІТКИ):
+            якщо({"where": ід, "field": бік,
+                  "problem": "EXPERT_CURVE_BOUND_NOT_A_NUMBER"})
+            continue
+        if not к["low"] <= к["central"] <= к["high"]:
+            якщо({"where": ід, "field": бік,
+                  "problem": "EXPERT_CURVE_BOUNDS_NOT_ORDERED"})
+        if к["low"] < 0:
+            якщо({"where": ід, "field": бік,
+                  "problem": "EXPERT_CURVE_PENALTY_IS_NEGATIVE"})
+    якорі = запис.get("source_anchors")
+    if not якорі:
+        якщо({"where": ід,
+              "problem": "EXPERT_MODEL_WITHOUT_A_SINGLE_SOURCE_ANCHOR"})
+    for я in якорі or ():
+        if я.get("role") != ЯКІР_КОНТЕКСТУ:
+            якщо({"where": ід, "field": я.get("url") or я.get("doi"),
+                  "problem": "ANCHOR_NOT_TYPED_AS_CONTEXT_ONLY"})
+        if not я.get("url"):
+            якщо({"where": ід, "problem": "ANCHOR_WITHOUT_A_STABLE_URL"})
+        if not я.get("transfer_limit"):
+            якщо({"where": ід, "field": я.get("url"),
+                  "problem": "ANCHOR_WITHOUT_A_TRANSFER_LIMIT"})
+    for страта in запис.get("condition_strata") or ():
+        if страта.get("shift_is_an_expert_assumption") is not True:
+            якщо({"where": ід, "field": страта.get("driver"),
+                  "problem": "CONDITION_SHIFT_NOT_LABELLED_EXPERT"})
+        if страта.get("extrapolation_outside_the_named_range") != (
+                "CLAMPED_NOT_EXTENDED"):
+            якщо({"where": ід, "field": страта.get("driver"),
+                  "problem": "CONDITION_SHIFT_ALLOWS_SILENT_EXTRAPOLATION"})
+        if not (страта.get("shift_points") or ()):
+            якщо({"where": ід, "field": страта.get("driver"),
+                  "problem": "CONDITION_SHIFT_WITHOUT_POINTS"})
     return проблеми
 
 
@@ -738,6 +866,358 @@ def стан_переносу(запис):
     """Стан переносу словником чинного evidence-рантайму, не своїм."""
     стан = (запис.get("transfer") or {}).get("state")
     return _ПЕРЕНОС.get(стан, E.TransferabilityState.UNASSESSED)
+
+
+# ── ЕКСПЕРТНА КРИВА ВІДГУКУ НОРМИ · ЧИСЛО, ЯКЕ ОГОЛОШУЄ СВОЮ ПРИРОДУ ────
+#
+# ЩО ЦЕ РОБИТЬ. Бере записану норму висіву поля, знаходить експертну смугу
+# своєї культури, зсуває її центр за РЕАЛЬНИМИ умовами цього поле-сезону,
+# називає здійсненну альтернативу й віддає знаковий `ΔY low/central/high`.
+#
+# ЧОГО ЦЕ НЕ РОБИТЬ. Не перекладає кілограми в насінини, не вважає
+# посіяне зійшлим, не оголошує смугу оптимумом, не обрізає відʼємний
+# результат і не вдає, що DOI оцінив її параметри. Усе, що тут є
+# припущенням, підписане припущенням.
+#
+# ЧОМУ ВІДНОСНЕ ВІДХИЛЕННЯ. Крива працює на `d = (норма − центр)/центр` —
+# безрозмірній величині. Тому вона однаково коректна для тисяч насінин і
+# для кілограмів, ПОКИ смуга оголошена в тій самій одиниці, що й запис.
+# Саме це й стережуть ворота схеми: смуга в іншій одиниці — не модель, а
+# вигадане число.
+
+НЕМА_МОДЕЛІ_КУЛЬТУРИ = "NO_EXPERT_RESPONSE_MODEL_FOR_THIS_CROP_GROUP"
+ОДИНИЦЯ_НЕ_ТА = "RECORDED_RATE_UNIT_IS_NOT_THE_UNIT_OF_THE_EXPERT_BAND"
+НОРМИ_НЕМА = "NO_RECORDED_SEEDING_RATE_TO_COMPARE"
+НОРМА_НЕ_ЧИСЛО = "RECORDED_SEEDING_RATE_IS_NOT_A_NUMBER"
+БЕЗ_ВРОЖАЮ = "NO_OWN_ACTUAL_YIELD_FOR_THIS_FIELD_SEASON"
+ДАЛЕКО_ВІД_СМУГИ = "RECORDED_RATE_IS_SO_FAR_FROM_THE_BAND_THAT_THE_CURVE_" \
+                   "LEAVES_ITS_DECLARED_PLAUSIBILITY"
+# Наскільки далеко від центру крива ще вважає себе осмисленою.
+МЕЖА_ВІДХИЛЕННЯ = 1.0
+# Стан, коли крива віддала знакове число.
+ЕКСПЕРТНИЙ_ВІДГУК = "SIGNED_EXPERT_CURVE_RESPONSE"
+
+
+def експертна_модель(культура, дані=None):
+    """Експертна модель відгуку норми для цієї культури, або причина."""
+    дані = дані if дані is not None else реєстр()
+    група = група_культури(культура, дані)
+    if not група:
+        return None, КУЛЬТУРА_НЕ_ВІДОБРАЖЕНА, None
+    for запис in дані.get("records") or ():
+        if (запис.get("role") == ЕКСПЕРТНА_МОДЕЛЬ
+                and запис.get("subtype") == ГУСТОТА
+                and запис.get("crop_group") == група):
+            return запис, None, група
+    return None, НЕМА_МОДЕЛІ_КУЛЬТУРИ, група
+
+
+def _між(точки, значення):
+    """Лінійно між НАЗВАНИМИ точками; за межами — притиснуто, не продовжено."""
+    if значення is None or not точки:
+        return None, "DRIVER_NOT_AVAILABLE"
+    впорядковані = sorted(точки, key=lambda т: т["at"])
+    if значення <= впорядковані[0]["at"]:
+        return впорядковані[0]["centre_shift"], "CLAMPED_AT_THE_LOW_POINT"
+    if значення >= впорядковані[-1]["at"]:
+        return впорядковані[-1]["centre_shift"], "CLAMPED_AT_THE_HIGH_POINT"
+    for а, б in zip(впорядковані, впорядковані[1:]):
+        if а["at"] <= значення <= б["at"]:
+            проліт = б["at"] - а["at"]
+            якщо = 0.0 if проліт == 0 else (значення - а["at"]) / проліт
+            зсув = а["centre_shift"] + якщо * (
+                б["centre_shift"] - а["centre_shift"])
+            return зсув, "INTERPOLATED_WITHIN_THE_NAMED_RANGE"
+    return None, "DRIVER_NOT_AVAILABLE"
+
+
+def смуга_для_контексту(запис, контекст):
+    """Смуга цього поле-сезону · базова смуга плюс НАЗВАНІ зсуви.
+
+    Кожен зсув видно окремо: який драйвер, яке його значення на цьому
+    поле-сезоні, скільком одиницям норми він відповідає й чи був він
+    інтерпольований між названими точками, чи притиснутий на межі. Коли
+    драйвера в даних немає, зсув НЕ застосовується й це сказано — поле не
+    викидається й нуль не підставляється.
+    """
+    смуга = запис.get("indicative_band") or {}
+    база = _число_або_нічого(смуга.get("centre"))
+    if база is None:
+        return None
+    низ = _число_або_нічого(смуга.get("low"))
+    верх = _число_або_нічого(смуга.get("high"))
+    застосовані, пропущені = [], []
+    центр = база
+    for страта in запис.get("condition_strata") or ():
+        драйвер = страта.get("driver")
+        значення = (контекст or {}).get(драйвер)
+        зсув, як = _між(страта.get("shift_points") or (), значення)
+        if зсув is None:
+            пропущені.append({
+                "driver": драйвер,
+                "why": "this field-season does not carry the driver, so the "
+                       "shift is NOT applied and the band stays at its base",
+                "driver_value": None})
+            continue
+        центр += зсув
+        застосовані.append({
+            "driver": драйвер, "driver_value": значення,
+            "driver_unit": страта.get("driver_unit"),
+            "centre_shift": round(зсув, 4), "how": як,
+            "shift_is_an_expert_assumption": True,
+            "why": страта.get("why")})
+    # Ширина смуги лишається тією самою: зсувається ЦЕНТР, а не довіра.
+    напів_низ = (база - низ) if низ is not None else None
+    напів_верх = (верх - база) if верх is not None else None
+    return {
+        "unit_class": смуга.get("unit_class"),
+        "band_basis": смуга.get("band_basis"),
+        "base_centre": база,
+        "centre": round(центр, 4),
+        "low": (None if напів_низ is None else round(центр - напів_низ, 4)),
+        "high": (None if напів_верх is None else round(центр + напів_верх, 4)),
+        "shifts_applied": застосовані,
+        "shifts_skipped_for_missing_drivers": пропущені,
+        "band_is_a_universal_optimum": False,
+        "band_width_was_not_narrowed_by_the_shift": True,
+        "why": смуга.get("why"),
+    }
+
+
+def _число_або_нічого(x):
+    try:
+        якщо = float(x)
+    except (TypeError, ValueError):
+        return None
+    return якщо if якщо == якщо and якщо not in (float("inf"),
+                                                 float("-inf")) else None
+
+
+def _відносний_урожай(норма, центр, крива, мітка):
+    """`RY = 1 − k·d²`, з підлогою й несиметричною карою. Не перевіряє одиниць."""
+    if центр in (None, 0):
+        return None
+    d = (норма - центр) / центр
+    бік = "k_below_centre" if d < 0 else "k_above_centre"
+    k = _число_або_нічого(((крива.get(бік) or {}).get(мітка)))
+    if k is None:
+        return None
+    підлога = _число_або_нічого(крива.get("relative_yield_floor")) or 0.0
+    return max(підлога, 1.0 - k * d * d)
+
+
+def альтернатива_далі(норма, смуга):
+    """Друга НАЗВАНА альтернатива: посунутись ДАЛІ в тому ж напрямі.
+
+    НАВІЩО ВОНА ІСНУЄ. Якщо єдиною альтернативою завжди робити кращу
+    норму, знак результату ніколи не буде відʼємним — а це неправда про
+    агрономію. Поле, яке вже стоїть у центрі смуги, має втрачати від
+    дальшого руху, і саме це число є його РИЗИКОМ. Тому тут оголошується
+    друга альтернатива: той край смуги, що лежить у бік, куди поле вже
+    хилиться (а від самого центру — верхній край, бо перевисів є
+    звичайнішою спокусою, ніж недосів).
+
+    Це НЕ порада. Це друга точка порівняння, щоб знак міг піти в обидва
+    боки, і вона підписана власним правилом.
+    """
+    низ, верх, центр = смуга.get("low"), смуга.get("high"), смуга.get("centre")
+    if центр is None:
+        return None, None, None
+    # Коли норма вже ПОЗА смугою, «далі» відмірюється від самої норми, а
+    # не від краю смуги: інакше крок «далі» міг виявитись кроком НАЗАД і
+    # віддати виграш там, де мав бути ризик.
+    if низ is not None and норма < низ:
+        return норма * 0.9, "PUSH_FURTHER_BELOW_THE_RECORDED_RATE", (
+            "the recorded rate is already below the band; a further tenth "
+            "down from where the field actually is, is the risk direction")
+    if верх is not None and норма > верх:
+        return норма * 1.1, "PUSH_FURTHER_ABOVE_THE_RECORDED_RATE", (
+            "the recorded rate is already above the band; a further tenth "
+            "up from where the field actually is, is the risk direction")
+    if норма < центр and низ is not None:
+        return низ, "MOVE_TO_THE_LOWER_EDGE_OF_THE_BAND", (
+            "the recorded rate leans below the band centre; the lower edge "
+            "is the further step in that same direction")
+    if верх is not None:
+        return верх, "MOVE_TO_THE_UPPER_EDGE_OF_THE_BAND", (
+            "the recorded rate is at or above the band centre; the upper "
+            "edge is the further step in that same direction")
+    return None, None, None
+
+
+def альтернатива_норми(норма, смуга):
+    """ЗДІЙСНЕННА альтернатива й чому саме вона. Не «більше завжди краще».
+
+    Норма поза смугою → найближчий край смуги: це найменший крок, який
+    повертає практику в межі. Норма вже у смузі → центр смуги, і якщо
+    норма вже в центрі, альтернативи немає й це НЕ помилка: це
+    підтверджений нуль.
+    """
+    низ, верх, центр = смуга.get("low"), смуга.get("high"), смуга.get("centre")
+    if низ is not None and норма < низ:
+        return низ, "MOVE_UP_TO_THE_NEAREST_EDGE_OF_THE_BAND", (
+            "the recorded rate is below the indicative band; the nearest "
+            "feasible alternative is its lower edge")
+    if верх is not None and норма > верх:
+        return верх, "MOVE_DOWN_TO_THE_NEAREST_EDGE_OF_THE_BAND", (
+            "the recorded rate is above the indicative band; the nearest "
+            "feasible alternative is its upper edge")
+    if центр is None:
+        return None, None, None
+    if abs(норма - центр) <= 1e-9:
+        return None, "RECORDED_RATE_IS_ALREADY_AT_THE_BAND_CENTRE", (
+            "the recorded rate already sits at the centre of the indicative "
+            "band: there is no alternative to compare and the response is a "
+            "supported zero, not an unknown")
+    return центр, "MOVE_TO_THE_BAND_CENTRE", (
+        "the recorded rate is inside the indicative band; the alternative "
+        "compared is the band centre")
+
+
+def відгук_норми(запис, норма, клас_одиниці, контекст, врожай_т_га):
+    """Знаковий `ΔY low/central/high` норми висіву · ОДНА експертна модель.
+
+    Повертає словник із числом або з НАЗВАНОЮ причиною його відсутності.
+    Нуль тут буває справжнім: норма в центрі смуги означає підтверджений
+    нуль, а не невідоме.
+    """
+    спільне = {
+        "model": (запис or {}).get("model_version"),
+        "evidence_id": (запис or {}).get("evidence_id"),
+        "origin_type": "EXPERT_MODEL",
+        "evidence_strength": "LOW",
+        "effect_evidence_class": "EXPERT_PARAMETRISED_MODEL",
+        "uncertainty_kind": ЧУТЛИВІСТЬ_ЕКСПЕРТА,
+        "is_a_published_experimental_coefficient": False,
+        "is_a_historical_proven_cause": False,
+        "may_enter_p2_or_canonical_y4_money": False,
+        "is_a_seeder_prescription": False,
+    }
+    if запис is None:
+        return dict(спільне, state=None, why_not=НЕМА_МОДЕЛІ_КУЛЬТУРИ)
+    основа = запис.get("rate_basis") or {}
+    if норма is None:
+        return dict(спільне, state=None, why_not=НОРМИ_НЕМА)
+    чисельна = _число_або_нічого(норма)
+    if чисельна is None:
+        return dict(спільне, state=None, why_not=НОРМА_НЕ_ЧИСЛО)
+    if клас_одиниці != основа.get("unit_class"):
+        # САМЕ ТУТ і народжувалось би вигадане число: смуга в насінинах,
+        # запис у кілограмах. Переводу немає, тому немає й числа.
+        return dict(
+            спільне, state=None, why_not=ОДИНИЦЯ_НЕ_ТА,
+            recorded_unit_class=клас_одиниці,
+            band_unit_class=основа.get("unit_class"),
+            no_conversion_was_invented=True,
+            why=("the recorded rate and the expert band are in different "
+                 "measurements; converting one into the other would need "
+                 "thousand-kernel weight, germination or an emergence "
+                 "assumption that this farm does not record"))
+    смуга = смуга_для_контексту(запис, контекст)
+    if смуга is None:
+        return dict(спільне, state=None, why_not="EXPERT_BAND_HAS_NO_CENTRE")
+    центр = смуга.get("centre")
+    if центр in (None, 0):
+        return dict(спільне, state=None, why_not="EXPERT_BAND_HAS_NO_CENTRE")
+    відхилення = (чисельна - центр) / центр
+    if abs(відхилення) > МЕЖА_ВІДХИЛЕННЯ:
+        return dict(
+            спільне, state=None, why_not=ДАЛЕКО_ВІД_СМУГИ,
+            band=смуга, recorded_rate=чисельна,
+            relative_deviation=round(відхилення, 4),
+            plausibility_limit=МЕЖА_ВІДХИЛЕННЯ,
+            why=("the recorded rate differs from the band centre by more "
+                 "than the curve declares itself plausible for; a number "
+                 "here would be an extrapolation and is not produced"))
+    альт, правило, чому_альт = альтернатива_норми(чисельна, смуга)
+    крива = запис.get("response_curve") or {}
+    база = _число_або_нічого(врожай_т_га)
+    вихід = dict(
+        спільне,
+        band=смуга,
+        recorded_rate=чисельна,
+        recorded_unit_class=клас_одиниці,
+        relative_deviation=round(відхилення, 4),
+        rate_is_inside_the_band=(
+            смуга.get("low") is not None and смуга.get("high") is not None
+            and смуга["low"] <= чисельна <= смуга["high"]),
+        alternative_rate=альт,
+        alternative_rule=правило,
+        alternative_why=чому_альт,
+        response_curve=dict(крива),
+        baseline_yield_t_ha=база,
+        baseline_is_the_own_actual_yield=True,
+        baseline_is_a_forecast=False,
+    )
+    if альт is None:
+        # Норма вже в центрі: підтверджений нуль, не невідоме.
+        return dict(вихід, state=НЕ_ВИЯВЛЕНО_ЕФЕКТУ,
+                    delta_y_t_ha={м: 0.0 for м in МІТКИ},
+                    relative_yield_change={м: 0.0 for м in МІТКИ},
+                    zero_is_supported_not_unknown=True,
+                    direction="NO_CHANGE_AT_THE_BAND_CENTRE")
+    if база is None:
+        return dict(вихід, state=None, why_not=БЕЗ_ВРОЖАЮ,
+                    why=("the signed yield response is a change relative to "
+                         "this field-season's own actual yield, and that "
+                         "yield is not available here"))
+    дельти, відносні = {}, {}
+    for мітка in МІТКИ:
+        ry_зап = _відносний_урожай(чисельна, центр, крива, мітка)
+        ry_альт = _відносний_урожай(альт, центр, крива, мітка)
+        if ry_зап in (None, 0) or ry_альт is None:
+            дельти[мітка] = None
+            відносні[мітка] = None
+            continue
+        відносна = ry_альт / ry_зап - 1.0
+        відносні[мітка] = round(відносна, 6)
+        дельти[мітка] = round(база * відносна, 6)
+    центральна = дельти.get("central")
+    напрям = ("ALTERNATIVE_WOULD_GIVE_MORE" if (центральна or 0) > 0 else
+              "ALTERNATIVE_WOULD_GIVE_LESS" if (центральна or 0) < 0 else
+              "NO_MATERIAL_DIFFERENCE")
+    # ── ДРУГА НАЗВАНА АЛЬТЕРНАТИВА · ЩОБ ЗНАК МІГ БУТИ ВІДʼЄМНИМ ──────
+    далі, правило_далі, чому_далі = альтернатива_далі(чисельна, смуга)
+    дельти_далі, відносні_далі = {}, {}
+    for мітка in МІТКИ:
+        ry_зап = _відносний_урожай(чисельна, центр, крива, мітка)
+        ry_далі = (None if далі is None
+                   else _відносний_урожай(далі, центр, крива, мітка))
+        if ry_зап in (None, 0) or ry_далі is None:
+            дельти_далі[мітка] = None
+            відносні_далі[мітка] = None
+            continue
+        відносна = ry_далі / ry_зап - 1.0
+        відносні_далі[мітка] = round(відносна, 6)
+        дельти_далі[мітка] = round(база * відносна, 6)
+    далі_центр = дельти_далі.get("central")
+    return dict(
+        вихід, state=ЕКСПЕРТНИЙ_ВІДГУК if центральна is not None else None,
+        why_not=None if центральна is not None else "CURVE_GAVE_NO_NUMBER",
+        delta_y_t_ha=дельти,
+        relative_yield_change=відносні,
+        direction=напрям,
+        # Друга альтернатива їде ОКРЕМО й НЕ додається до першої: це два
+        # різні порівняння тієї самої записаної норми, а не два доданки.
+        alternatives={
+            "TOWARD_THE_BAND": {
+                "alternative_rate": альт, "rule": правило,
+                "why": чому_альт, "delta_y_t_ha": дельти,
+                "relative_yield_change": відносні, "direction": напрям},
+            "FURTHER_FROM_THE_BAND": {
+                "alternative_rate": далі, "rule": правило_далі,
+                "why": чому_далі, "delta_y_t_ha": дельти_далі,
+                "relative_yield_change": відносні_далі,
+                "direction": (
+                    "ALTERNATIVE_WOULD_GIVE_MORE" if (далі_центр or 0) > 0
+                    else "ALTERNATIVE_WOULD_GIVE_LESS"
+                    if (далі_центр or 0) < 0 else "NO_MATERIAL_DIFFERENCE")},
+        },
+        alternatives_are_two_comparisons_not_two_addends=True,
+        both_signs_are_reachable=True,
+        signed_downside_was_not_clipped=True,
+        low_central_high_is_a_sensitivity_not_a_confidence_interval=True,
+    )
 
 
 def специфікація():

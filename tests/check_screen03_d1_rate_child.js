@@ -277,11 +277,19 @@ const решітка=блок(зГеном,'е03-rate-grid','е03-rate-note');
 assert(!/2,17|2,169/.test(решітка),
   'a genotype number must never appear inside the rate 2×2 grid');
 const чуже=блок(зГеном,'е03-rate-foreign');
-assert(/\+2,17 т\/га/.test(чуже),'the direction-level contrast is shown as itself');
-assert(/добір гібриду \/ сорту/.test(чуже)&&/не є<\/b> результатом норми висіву/.test(чуже),
-  'the direction-level contrast must be labelled as NOT the rate number and name its component');
-assert(!/GENOTYPE/.test(чуже)&&!/не названій/.test(чуже),
-  'the component must be named in Ukrainian, not left as a machine identifier or unnamed');
+/* ЖОДНОГО ЧУЖОГО ЧИСЛА — НІ В РЕШІТЦІ, НІ ПОЗА НЕЮ.
+   Рішення Власника 2026-10-11 скасувало попередній компроміс «показати
+   числом, але підписати». У дитині норми агроном читає будь-яке число
+   як нормове, тому генотипове число звідси прибрано ЦІЛКОМ, а
+   належність повідомляється словами. */
+assert(!/2,17|2,169|18 436|18436/.test(зГеном),
+  'no genotype number may appear anywhere in the rate child, labelled or not');
+assert(!/т\/га/.test(чуже)&&!/грн/.test(чуже),
+  'the foreign note must carry no magnitude at all');
+assert(/[Гг]енотип/.test(чуже)&&/окремо/.test(чуже),
+  'the foreign note must still say in words that the genotype is assessed separately');
+assert(!/GENOTYPE/.test(чуже),
+  'the note must be Ukrainian, not a machine identifier');
 vm.runInContext('globalThis.__d1Components=d1Components;',context);
 /* Назви складових оголошені в `наука.py`; клієнт не вигадує своїх і не
    лишає жодної з оголошених без українського імені. */
@@ -515,6 +523,84 @@ for(const к of ['е03-rate-pattern','е03-rate-scope']) {
 for(const знак of ['positive','negative','unknown'])
   assert(new RegExp(`\\.е03-rate-cell\\.${знак}`).test(css),
     `a ${знак} cell must be visually distinct, not merely class-tagged`);
+
+/* ── 9 · ВИРОК І СВІДЧЕННЯ НАПРЯМУ НЕ НАЛЕЖАТЬ НОРМІ ───────────────
+   Повна деталь збирає `assessment_direction` і чотири списки свідчень
+   на ВСЬОМУ напрямі. На справжніх даних їх веде генотип, тому під
+   дитиною норми вони читались як вирок і свідчення про норму. Тут
+   навмисно підсунуто СУПЕРЕЧЛИВИЙ вирок напряму (LIMITING, тобто
+   «обмежує») разом із генотиповими свідченнями й генотиповим числом —
+   і перевіряється, що нічого з цього в дитині норми не зʼявилось, а
+   власні числа норми вціліли. */
+const СУПЕРЕЧЛИВИЙ=Object.assign({},РЕКОРД,{
+  assessment_direction:'LIMITING',
+  assessment_scope:'DIRECTION_WIDE',
+  positive_evidence:[{what:'новіший гібрид дав +2,169 т/га проти старішого',
+    component:'GENOTYPE'}],
+  negative_evidence:[{what:'генотип обмежує врожай на цьому полі',
+    component:'GENOTYPE'}],
+  neutral_evidence:[{what:'генотипова діагностика 18 436,50 грн/га',
+    component:'GENOTYPE'}],
+  unknown_evidence:[{what:'норма висіву не впливає — твердження напряму'}],
+  observation_facts:[{what:'записаний гібрид новішої реєстрації'}],
+  actions:[{action_id:'action.select_hybrid',role:'CANDIDATE',
+    why:'замінити гібрид'}],
+  component_assessments:Object.assign({},РЕКОРД.component_assessments,{
+    rate_bipolar_2x2:matrix({
+      direction_level_practice_contrast:{
+        signed_t_ha:2.169,signed_uah_per_ha:'18436.50',
+        rests_on_component:'GENOTYPE',is_not_the_rate_number:true},
+    })}),
+  conditional_scenarios:[
+    /* Генотиповий сценарій ВІДʼЄМНИЙ, нормовий — ДОДАТНИЙ: знаки
+       протилежні, щоб підміна була видна одразу. */
+    {is_d1_scenario:true,d1_component:'GENOTYPE',conditional_delta_y:0,
+     signed_conditional_delta_y:-2.0,action_id:'action.select_hybrid',
+     unit:'t/ha',valuation_eligible:false},
+    {is_d1_scenario:true,d1_component:'SEEDING_DENSITY',
+     conditional_delta_y:0.31,signed_conditional_delta_y:0.31,
+     action_id:'action.adjust_seeding_rate',unit:'t/ha',
+     applicability:'експертна крива низької доказовості',
+     valuation_eligible:true}],
+});
+state.decisionChild='Норма висіву';
+const змагальна=context.__detail(СУПЕРЕЧЛИВИЙ);
+const безНорми=(()=>{state.decisionChild=null;
+  const д=context.__detail(СУПЕРЕЧЛИВИЙ);state.decisionChild='Норма висіву';
+  return д;})();
+
+/* Жодного генотипового ЧИСЛА в усій деталі норми. */
+const плоско=змагальна.replace(/\u00a0/g,' ');
+for(const число of ['2,17','2,169','18 436','18436','-2,0','−2,0'])
+  assert(!plainIncludes(плоско,число),
+    `the genotype number ${число} must not appear anywhere in the rate detail`);
+function plainIncludes(haystack,needle){return haystack.indexOf(needle)>=0;}
+
+/* Вирок напряму не стає вироком норми. */
+assert(!/Оцінка: <b>/.test(змагальна),
+  'the direction-wide verdict must not head the rate child');
+assert(/Норма висіву · показано лише те, що належить нормі/.test(змагальна),
+  'the rate child must say whose view it is');
+assert(/е03-status [^>]*>норма висіву</.test(змагальна),
+  'the status chip must not carry the direction-wide assessment');
+assert(/Оцінка: <b>/.test(безНорми),
+  'and the direction verdict must still head the direction when no child is selected');
+
+/* Свідчення рівня напряму не малюються під нормою. */
+for(const фраза of ['новіший гібрид','генотип обмежує','генотипова діагностика',
+  'норма висіву не впливає','новішої реєстрації','замінити гібрид'])
+  assert(!plainIncludes(змагальна,фраза),
+    `direction-wide content "${фраза}" must not appear under the rate child`);
+assert(plainIncludes(безНорми,'новіший гібрид'),
+  'and the direction evidence must still render when no child is selected');
+
+/* А ВЛАСНЕ число норми вціліло, разом із канонічними рядками. */
+assert(/0,31/.test(змагальна),
+  'the rate-owned scenario must survive the scoping');
+assert(/0,42/.test(змагальна)&&/0,73/.test(змагальна),
+  'canonical Y4/P2 rows must survive the scoping with their own labels');
+assert(/[Гг]енотип/.test(змагальна)&&/окремо/.test(змагальна),
+  'the detail must still say in words that the genotype is assessed apart');
 
 console.log('PASS: Screen 03 seeding-rate child renders both poles × both origins, '
   +'keeps every sign, names every absence, and never lets a genotype number stand in for the rate');

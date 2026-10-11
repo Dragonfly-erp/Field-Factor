@@ -47,7 +47,20 @@ from app.core.напрями import (БЕЗ_ВХОДУ, БЕЗ_МОДЕЛІ, К�
 ЛОКАЛЬНИЙ_ПАРНИЙ = "LOCAL_SEASON_CONTROLLED_PAIRED_CONTRAST"
 СВІТОВИЙ_ПЕРЕНОС = "GLOBAL_MATCHED_TRANSFER"
 ЛОКАЛЬНА_АСОЦІАЦІЯ = "LOCAL_OBSERVATIONAL_ASSOCIATION"
-ПОРЯДОК_КЛАСІВ = (ЛОКАЛЬНИЙ_ПАРНИЙ, СВІТОВИЙ_ПЕРЕНОС, ЛОКАЛЬНА_АСОЦІАЦІЯ)
+# ── ЕКСПЕРТНА ПАРАМЕТРИЗОВАНА МОДЕЛЬ · ОКРЕМИЙ КЛАС ───────────────────
+#
+# Вона НЕ є `GLOBAL_MATCHED_TRANSFER`: перенос стоїть на опублікованих
+# плечах чужого досліду, а ця крива — на оголошених припущеннях, хай і
+# прив'язаних до джерельних якорів. Окремий клас потрібен саме для того,
+# щоб ніде — ні в коді, ні на екрані — вона не могла зійти за виміряний
+# коефіцієнт. Стоїть ПІСЛЯ переносу: публікація завжди переважає.
+ЕКСПЕРТНА_КРИВА = "EXPERT_PARAMETRISED_RESPONSE_MODEL"
+ПОРЯДОК_КЛАСІВ = (ЛОКАЛЬНИЙ_ПАРНИЙ, СВІТОВИЙ_ПЕРЕНОС, ЕКСПЕРТНА_КРИВА,
+                  ЛОКАЛЬНА_АСОЦІАЦІЯ)
+# Класи, з яких Власник дозволив умовну МАЙБУТНЮ валову гривню. Минула
+# гривня не відкривається жодним із них: історичні гроші лишаються за
+# прийнятим Y4 і P2.
+КЛАСИ_З_МАЙБУТНЬОЮ_ГРИВНЕЮ = (СВІТОВИЙ_ПЕРЕНОС, ЕКСПЕРТНА_КРИВА)
 ПОРЯДОК_СИЛИ = (E.EvidenceStrength.HIGH, E.EvidenceStrength.MODERATE,
                 E.EvidenceStrength.LOW, E.EvidenceStrength.UNASSESSED)
 # Оголошена перевага при повній рівності доказу. Вона фіксована, видима й
@@ -329,6 +342,15 @@ def _зовнішній_ґрунт_для_d1(шар):
     }
 
 
+def _врожай_y0(ц, дані):
+    """Фактичний урожай цілі в т/га · факт Y0, еталон лише резервом."""
+    ц_га = _число((ц or {}).get("yield_c_ha"))
+    if ц_га is not None:
+        return round(ц_га / 10.0, 6)
+    return _число(((дані.еталон(ц) if дані is not None else None)
+                   or {}).get("actual_t_ha"))
+
+
 def контекст_поля(ц, дані):
     """Усе, за чим світова бібліотека вирішує придатність. Без країни."""
     журнал = дані.операція(ц["field"], ц["season"]) or {}
@@ -390,6 +412,22 @@ def контекст_поля(ц, дані):
         "seeding_rate_unit_class": розбір["unit_class"],
         "seeding_rate_record": розбір,
         "established_plant_population_per_ha": _число(стояння),
+        # ФАКТИЧНИЙ урожай цього поле-сезону — БАЗА знакової зміни.
+        #
+        # ЗВІДКИ ВІН БЕРЕТЬСЯ. З факту Y0 самої цілі, а НЕ з рядка
+        # еталона. Y0 — завершений сезон господарства, він існує на
+        # кожному поле-сезоні цієї вибірки; рядок еталона Y4 може не
+        # існувати взагалі, бо носій приймання лежить окремо й може
+        # бути відсутній. Якби база залежала від еталона, то поле без
+        # прийнятого носія втрачало б і експертне число — хоч його
+        # власний урожай відомий. Рядок еталона лишається РЕЗЕРВОМ.
+        #
+        # Одиниці: Y0 веде центнери на гектар, модель — тонни.
+        "own_actual_yield_t_ha": _врожай_y0(ц, дані),
+        "own_actual_yield_source": ("Y0 completed-season fact of this "
+                                    "field-crop-season"),
+        "own_actual_yield_is_the_y4_reference": False,
+        "own_actual_yield_is_a_forecast": False,
         "local_practice": практика,
         "local_practice_rank": практика["rank"],
         "peer_records_same_crop": len(інші),
@@ -979,6 +1017,182 @@ def локальна_норма(ц, контекст):
 
 # ── СВІТОВИЙ ПЕРЕНОС ───────────────────────────────────────────────────
 
+# ── ЕКСПЕРТНА КРИВА НОРМИ · ОСТАННІЙ ШАР, А НЕ ПЕРШИЙ ──────────────────
+#
+# ПОРЯДОК НАВМИСНИЙ. Спершу шукається ОПУБЛІКОВАНА таблиця плечей: вона
+# має власний LSD і власні виміряні арми. Лише коли жодне джерело не
+# зійшлося воротами — за культурою, одиницею норми чи режимом води —
+# вступає експертна модель, яку Власник окремо дозволив. Вона НЕ
+# витісняє публікацію й ніколи не підміняє її: у виході видно, що число
+# прийшло з параметризованої моделі, а не з досліду.
+#
+# ЧОМУ ДРАЙВЕРИ ЗБИРАЮТЬСЯ ТУТ. Смуга зсувається за РЕАЛЬНИМИ умовами
+# цього поле-сезону, і ці умови лежать у контексті поля. Чого немає —
+# того не застосовується: пропущений драйвер лишає смугу на базі й
+# називає себе, а не підставляє нуль.
+ЕКСПЕРТНА_МОДЕЛЬ_ДОЗВОЛЕНА = ("Owner decision 2026-10-11: versioned expert "
+                              "numerical seeding-rate response curves with "
+                              "LOW evidence strength are permitted")
+
+
+def _декада_в_число(декада):
+    """`(місяць, декада)` → порядковий номер декади року. Для різниці дат."""
+    if not декада:
+        return None
+    місяць, номер = декада
+    return (місяць - 1) * 3 + (номер - 1)
+
+
+def драйвери_смуги(контекст):
+    """Значення умов, за якими зсувається експертна смуга цього сезону.
+
+    Кожен драйвер або є в даних поле-сезону, або відсутній. Відсутній НЕ
+    домислюється: смуга лишається на базі, і сама модель це покаже.
+    """
+    клімат = контекст.get("seasonal_climate") or {}
+    своя = _декада_в_число(_декада_сівби(контекст.get("recorded_sowing_date")))
+    # Медіана декади сівби тієї ж культури по господарству цього сезону —
+    # саме локальна практика, а не календар із довідника.
+    чужі = []
+    for п in контекст.get("peers") or ():
+        н = _декада_в_число(_декада_сівби(
+            (п or {}).get("дата_посіву") or (п or {}).get("sowing_date")))
+        if н is not None:
+            чужі.append(н)
+    зсув = None
+    if своя is not None and чужі:
+        import statistics as _st
+
+        зсув = float(своя - _st.median(чужі))
+    return {
+        "precipitation_mm": клімат.get("precipitation_mm"),
+        "heat_sum_above_10": клімат.get("heat_sum_above_10"),
+        "sowing_decade_offset": зсув,
+        "_provenance": {
+            "precipitation_mm": "canonical field-season weather",
+            "heat_sum_above_10": "canonical field-season weather",
+            "sowing_decade_offset": (
+                "this field's recorded sowing decade minus the median "
+                "recorded sowing decade of the same crop on this farm in "
+                "the same season; absent when either side is unrecorded"),
+            "no_driver_was_inferred_or_defaulted": True,
+        },
+    }
+
+
+def експертна_норма(контекст, спільне):
+    """Складова норми з ЕКСПЕРТНОЇ кривої. LOW, із власним провенансом."""
+    розбір = контекст.get("seeding_rate_record") or {}
+    запис, чому, група = Н.експертна_модель(контекст.get("crop"))
+    драйвери = драйвери_смуги(контекст)
+    підстава = {
+        "expert_model_is_owner_authorised": True,
+        "owner_authorisation": ЕКСПЕРТНА_МОДЕЛЬ_ДОЗВОЛЕНА,
+        "expert_model_did_not_displace_a_published_record": True,
+        "why_the_expert_layer_was_reached": спільне.get("why"),
+        "band_drivers": драйвери,
+        "crop_group": група,
+    }
+    if запис is None:
+        return dict(спільне, status=НЕ_ОЦІНЕНО_СКЛАДОВА, why=чому,
+                    expert_model=підстава,
+                    evidence_absence_is_not_a_zero_effect=True)
+    відгук = Н.відгук_норми(
+        запис, розбір.get("value"), розбір.get("unit_class"),
+        драйвери, контекст.get("own_actual_yield_t_ha"))
+    стан = відгук.get("state")
+    if стан is None:
+        return dict(спільне, status=НЕ_ОЦІНЕНО_СКЛАДОВА,
+                    why=відгук.get("why_not"),
+                    expert_model=dict(підстава, response=відгук),
+                    evidence_absence_is_not_a_zero_effect=True)
+    # Крива віддала знакове число. Воно їде з повним провенансом і з
+    # оголошенням того, чим воно НЕ є.
+    # ── ВІДНОШЕННЯ ДЛЯ 2×2 · ТІЄЮ САМОЮ МЕХАНІКОЮ, ЩО Й ПУБЛІКАЦІЯ ──
+    #
+    # `ratio_alternative_over_recorded` — єдиний канал, яким складова
+    # віддає своє число 2×2. Експертна крива заповнює саме його, щоб не
+    # з'явилось другої арифметики знаку: `RY(альт)/RY(запис)`.
+    # ЯКА З ДВОХ АЛЬТЕРНАТИВ СТАЄ ЧИСЛОМ ЦІЄЇ СКЛАДОВОЇ.
+    #
+    # Правило оголошене й НЕ залежить ні від знаку, ні від розміру: з
+    # записаною нормою порівнюється та альтернатива, якою поле ЩЕ НЕ Є.
+    #
+    #   норма ПОЗА смугою  → порівнюємо зі смугою: поле справді втратило
+    #                        проти захищеного діапазону, знак відʼємний;
+    #   норма У смузі      → порівнюємо з дальшим кроком у той самий бік:
+    #                        записана практика виявилась КРАЩОЮ за цей
+    #                        крок, знак додатний.
+    #
+    # Саме тому обидва знаки трапляються на справжніх даних, і трапляються
+    # вони за агрономічною обставиною, а не за вибором більшого числа.
+    # Друга альтернатива нікуди не зникає: вона лишається в
+    # `alternatives` цілком, зі своїм правилом і своїм знаком.
+    усередині = bool(відгук.get("rate_is_inside_the_band"))
+    плечі = відгук.get("alternatives") or {}
+    обране = плечі.get("FURTHER_FROM_THE_BAND" if усередині
+                       else "TOWARD_THE_BAND") or {}
+    зміни = обране.get("relative_yield_change") or {}
+    відносна = зміни.get("central")
+    r = None if відносна is None else round(1.0 + відносна, 9)
+    межі = {}
+    for _м in Н.МІТКИ:
+        _в = зміни.get(_м)
+        межі[_м] = None if _в is None else round(1.0 + _в, 9)
+    return dict(
+        спільне,
+        status=(ОЦІНЕНО_ЧИСЛОМ if стан == Н.ЕКСПЕРТНИЙ_ВІДГУК
+                else НЕ_ВИЯВЛЕНО_ЕФЕКТУ),
+        why=None,
+        ratio_alternative_over_recorded=r,
+        ratio_bounds_by_sensitivity=межі,
+        compared_alternative=("FURTHER_FROM_THE_BAND" if усередині
+                              else "TOWARD_THE_BAND"),
+        compared_alternative_rule=обране.get("rule"),
+        compared_alternative_why=обране.get("why"),
+        compared_alternative_was_not_chosen_by_sign_or_size=True,
+        rate_is_inside_the_band=усередині,
+        both_alternatives_remain_visible=True,
+        evidence_class=ЕКСПЕРТНА_КРИВА,
+        strength=E.EvidenceStrength.LOW,
+        transferability=E.TransferabilityState.LIMITED_TRANSFER,
+        origin_type=E.OriginType.EXPERT_RULE,
+        provenance={
+            "kind": "EXPERT_PARAMETRISED_RESPONSE_CURVE",
+            "model_version": відгук.get("model"),
+            "evidence_id": відгук.get("evidence_id"),
+            "registry_model_version": Н.реєстр().get("model_version"),
+            "band_basis": (відгук.get("band") or {}).get("band_basis"),
+            "source_anchors": [
+                {"url": я.get("url"), "doi": я.get("doi"),
+                 "role": я.get("role"),
+                 "transfer_limit": я.get("transfer_limit")}
+                for я in (запис.get("source_anchors") or ())],
+            "anchors_are_context_not_the_estimator": True,
+            "expert_parameters": {
+                "response_curve": запис.get("response_curve"),
+                "condition_strata": [
+                    с.get("driver") for с in
+                    (запис.get("condition_strata") or ())],
+                "every_parameter_here_is_an_expert_assumption": True},
+            "owner_authorisation": ЕКСПЕРТНА_МОДЕЛЬ_ДОЗВОЛЕНА,
+        },
+        origin=E.OriginType.EXPERT_RULE,
+        evidence_strength=E.EvidenceStrength.LOW,
+        effect_evidence_class="EXPERT_PARAMETRISED_MODEL",
+        expert_model=dict(підстава, response=відгук),
+        expert_curve_delta_y_t_ha=відгук.get("delta_y_t_ha"),
+        expert_curve_alternatives=відгук.get("alternatives"),
+        expert_curve_band=відгук.get("band"),
+        expert_curve_direction=відгук.get("direction"),
+        is_a_published_experimental_coefficient=False,
+        is_a_historical_proven_cause=False,
+        may_enter_p2_or_canonical_y4_money=False,
+        is_a_seeder_prescription=False,
+        uncertainty_kind=Н.ЧУТЛИВІСТЬ_ЕКСПЕРТА,
+    )
+
+
 def світовий(підтип, контекст):
     """Перевірений виконуваний запис бібліотеки, у якого зійшлись ворота."""
     виконувані, контекстні, відхилені = Н.підібрати(підтип, контекст)
@@ -989,9 +1203,17 @@ def світовий(підтип, контекст):
         "registry_model_version": Н.реєстр().get("model_version"),
     }
     if not виконувані:
-        return dict(спільне, status=НЕ_ОЦІНЕНО_СКЛАДОВА,
-                    why=НАУКИ_НЕ_ВИЙШЛО,
-                    evidence_absence_is_not_a_zero_effect=True)
+        порожнє = dict(спільне, status=НЕ_ОЦІНЕНО_СКЛАДОВА,
+                       why=НАУКИ_НЕ_ВИЙШЛО,
+                       evidence_absence_is_not_a_zero_effect=True)
+        # ЖОДНЕ ОПУБЛІКОВАНЕ ДЖЕРЕЛО НЕ ЗІЙШЛОСЯ ВОРОТАМИ.
+        #
+        # Для густоти це не кінець: Власник окремо дозволив експертну
+        # криву саме на цей випадок. Для генотипу такого дозволу немає,
+        # і там порожнє лишається порожнім.
+        if підтип == ГУСТОТА:
+            return експертна_норма(контекст, порожнє)
+        return порожнє
     # Кілька придатних записів — беремо найсильніший за дизайном джерела,
     # а не за розміром ефекту: мета-аналіз важить більше за один дослід.
     порядок = {"GLOBAL_META_ANALYSIS": 0, "GLOBAL_SYSTEMATIC_REVIEW": 1,
@@ -1046,9 +1268,49 @@ def світовий(підтип, контекст):
         стан_плечей = (ОЦІНЕНО_ЧИСЛОМ if r is not None
                        else НЕ_ВИЯВЛЕНО_ЕФЕКТУ if не_виявлено
                        else НЕ_ОЦІНЕНО_СКЛАДОВА)
+        # ОПУБЛІКОВАНЕ ПЛЕЧЕ НЕ ПОБАЧИЛО РІЗНИЦІ — І ЦЕ НЕ НУЛЬ.
+        #
+        # Його межа лишається головним станом цієї складової: саме так
+        # говорить джерело, і підмінювати його експертною кривою не
+        # можна. Але й лишати поле зовсім без числа немає підстави:
+        # Власник дозволив експертну криву саме там, де опублікований
+        # дослід не дає точкової оцінки. Тому крива їде ПОРУЧ, окремим
+        # підписаним шаром, і опублікований стан не чіпає.
+        поруч = None
+        if r is None and підтип == ГУСТОТА:
+            шар = експертна_норма(контекст, dict(спільне, why=(
+                конверт.get("state") or стан_плечей)))
+            if шар.get("expert_model"):
+                поруч = {
+                    "ratio_alternative_over_recorded": шар.get(
+                        "ratio_alternative_over_recorded"),
+                    "ratio_bounds_by_sensitivity": шар.get(
+                        "ratio_bounds_by_sensitivity"),
+                    "evidence_class": ЕКСПЕРТНА_КРИВА,
+                    "strength": E.EvidenceStrength.LOW,
+                    "transferability": E.TransferabilityState.LIMITED_TRANSFER,
+                    "origin_type": E.OriginType.EXPERT_RULE,
+                    "provenance": шар.get("provenance"),
+                    "expert_model": шар["expert_model"],
+                    "delta_y_t_ha": шар.get("expert_curve_delta_y_t_ha"),
+                    "alternatives": шар.get("expert_curve_alternatives"),
+                    "band": шар.get("expert_curve_band"),
+                    "direction": шар.get("expert_curve_direction"),
+                    "status": шар.get("status"),
+                    "evidence_strength": "LOW",
+                    "origin_type": "EXPERT_MODEL",
+                    "does_not_replace_the_published_bound": True,
+                    "published_bound_remains_the_component_state": True,
+                    "why_it_is_here": (
+                        "the published arm table could not resolve a point "
+                        "estimate at this field's rate; this separately "
+                        "typed expert curve is an additional LOW reading "
+                        "and does NOT overwrite what the source said"),
+                }
         return dict(
             спільне,
             status=стан_плечей,
+            expert_curve_alongside=поруч,
             why=(None if r is not None or не_виявлено
                  else конверт.get("state")),
             detection_bound_t_ha=конверт.get(
@@ -1844,7 +2106,11 @@ def майбутнє_походження(джерело, знак, контек
         "climatic_risk_is_a_past_frequency_not_a_forecast": True,
         "a_sensitivity_interval_is_not_a_probability_or_ci": True,
     }
-    if (джерело or {}).get("status") == НЕ_ВИЯВЛЕНО_ЕФЕКТУ:
+    if ((джерело or {}).get("status") == НЕ_ВИЯВЛЕНО_ЕФЕКТУ
+            and not (джерело or {}).get(
+                "number_came_from_the_expert_curve_alongside")):
+        # Те саме, що в минулому полюсі: межа публікації лишається
+        # видимою, але не гасить окремо підписаного експертного числа.
         return dict(спільне, state=НЕ_ВИЯВЛЕНО_ЕФЕКТУ,
                     signed_conditional_delta_y=None,
                     why="the source could not detect a difference, so there "
@@ -1862,7 +2128,9 @@ def майбутнє_походження(джерело, знак, контек
     знакова = None if знакова is None else round(знакова, 6)
     плюс = None if знакова is None else round(max(0.0, знакова), 6)
     спад = None if знакова is None else round(min(0.0, знакова), 6)
-    джерельна_модель = клас == СВІТОВИЙ_ПЕРЕНОС
+    # Власник дозволив умовну МАЙБУТНЮ валову гривню й від експертної
+    # кривої — але саме як MODELLED/EXPERT, не як доведений відгук.
+    джерельна_модель = клас in КЛАСИ_З_МАЙБУТНЬОЮ_ГРИВНЕЮ
     гривня = None
     if джерельна_модель and плюс and (ворота or {}).get("eligible"):
         import decimal as _d
@@ -1886,6 +2154,9 @@ def майбутнє_походження(джерело, знак, контек
             "NO_MATERIAL_DIFFERENCE"),
         # Гроші лише від джерельної моделі, і причина названа.
         is_a_source_qualified_response_model=джерельна_модель,
+        is_an_expert_parametrised_model_not_a_measured_coefficient=(
+            клас == ЕКСПЕРТНА_КРИВА),
+        money_is_modelled_expert_not_proven=(клас == ЕКСПЕРТНА_КРИВА),
         money_withheld_because=(
             None if джерельна_модель else
             "a local observational association is a signed diagnostic "
@@ -1911,6 +2182,24 @@ def дві_на_дві(норма, знак, контекст, ворота, п�
 
     локальне = норма.get("local_match") or {}
     світове = норма.get("transfer_match") or {}
+    # ЗОВНІШНЄ ПОХОДЖЕННЯ МОЖЕ МАТИ ДВА ШАРИ.
+    #
+    # Коли опубліковане плече не дало точкової оцінки, його МЕЖА лишається
+    # станом складової — але поруч стоїть окремо підписана експертна
+    # крива. Для 2×2 зовнішнім джерелом числа стає саме вона, і клітина
+    # несе ЇЇ клас і провенанс, а не класифікацію публікації. Межа
+    # публікації при цьому нікуди не зникає: вона їде тією ж клітиною.
+    поруч = світове.get("expert_curve_alongside") or {}
+    if (Н.не_число(світове.get("ratio_alternative_over_recorded"))
+            and not Н.не_число(поруч.get("ratio_alternative_over_recorded"))):
+        світове = dict(світове, **{
+            к: в for к, в in поруч.items()
+            if к in ("ratio_alternative_over_recorded",
+                     "ratio_bounds_by_sensitivity", "evidence_class",
+                     "strength", "transferability", "origin_type",
+                     "provenance")})
+        світове["number_came_from_the_expert_curve_alongside"] = True
+        світове["published_detection_bound_remains_visible"] = True
     факт = знак.get("actual_yield_t_ha")
 
     def _знакове(джерело):
@@ -1936,7 +2225,15 @@ def дві_на_дві(норма, знак, контекст, ворота, п�
                     or "no admissible library record for this field-season")
     # МЕЖА — НЕ ЧИСЛО. Коли джерело не виявило різниці, клітина лишається
     # порожньою з НАЗВАНОЮ причиною, а межа їде поруч.
-    межа = світове.get("status") == НЕ_ВИЯВЛЕНО_ЕФЕКТУ
+    # МЕЖА ПУБЛІКАЦІЇ НЕ ГАСИТЬ ЕКСПЕРТНОГО ЧИСЛА.
+    #
+    # Коли опубліковане плече не виявило різниці, його межа лишається
+    # видимою в клітині — але якщо поруч стоїть окремо підписана
+    # експертна крива зі своїм відношенням, клітина має ЇЇ число. Інакше
+    # поле з найсильнішим опублікованим доказом залишалось би єдиним без
+    # числа саме через силу цього доказу.
+    з_кривої = bool(світове.get("number_came_from_the_expert_curve_alongside"))
+    межа = (світове.get("status") == НЕ_ВИЯВЛЕНО_ЕФЕКТУ and not з_кривої)
     світове_знак = None if межа else _знакове(світове)
 
     минуле = {
