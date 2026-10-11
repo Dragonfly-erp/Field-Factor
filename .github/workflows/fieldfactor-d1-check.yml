@@ -28,6 +28,11 @@ on:
       - "app/core/напрями/часові_читання.py"
       - "перевірки/test_ріпак_старт.py"
       - "app/core/напрями/ріпак_старт.py"
+      - "перевірки/test_оракул_контрастів.py"
+      - "app/core/напрями/контрасти.py"
+      - "app/core/напрями/params/synthetic_oracle_v1.json"
+      - "app/core/напрями/наука.py"
+      - "app/core/напрями/params/global_crop_response_evidence_v1.json"
       - "app/core/напрями/генотип.py"
       - "app/core/напрями/params/genotype_characteristics_v1.json"
       - "app/core/напрями/норма_книга.py"
@@ -143,6 +148,10 @@ jobs:
         run: |
           python -m py_compile "app/core/напрями/ріпак_старт.py"
           python -X utf8 "перевірки/test_ріпак_старт.py"
+      - name: Synthetic oracle · all nine numbers, and production refuses the record
+        run: |
+          python -m py_compile "app/core/напрями/контрасти.py"
+          python -X utf8 "перевірки/test_оракул_контрастів.py"
       - name: Farm-scoped API cache and price correctness on Windows and POSIX
         run: python -X utf8 "перевірки/test_господарства_й_кеш.py"
       - name: One-time sourced market quote import · no duplicate farm prices
