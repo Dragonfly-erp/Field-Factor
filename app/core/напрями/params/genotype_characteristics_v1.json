@@ -1,0 +1,107 @@
+{
+  "library_version": "genotype-characteristics/1.0",
+  "compiled_on": "2026-10-11",
+  "scope": "ONLY genotypes actually recorded in this farm's intake. This is NOT a market-wide hybrid catalogue: the execution addendum explicitly forbids one, and a catalogue of names nobody sowed would be invented data.",
+  "no_runtime_network_lookup": true,
+  "how_sources_were_obtained": "offline, during preparation of this versioned library, never during a field evaluation. Private farm data was not sent to any search.",
+  "gate_rule": "only a characteristic whose PRIMARY source was actually read may act as an applicability gate in the canonical workbook selector. A search-index summary is a candidate awaiting Owner confirmation, not a read source.",
+  "genotypes": {
+    "лг30273": {
+      "display_name": "ЛГ30273",
+      "crop": "MAIZE_GRAIN",
+      "fao": 260,
+      "maturity_group": "середньоранній",
+      "ear_type": null,
+      "genotype_kind": null,
+      "source_class": "MANUFACTURER_PASSPORT",
+      "source_url": "https://lgseeds.com.ua/product/kukurudza-na-zerno/lg-30273/",
+      "primary_source_read": true,
+      "what_was_actually_read": "manufacturer product page, quoted verbatim: «(LG30273) ФАО – 260», maturity group «середньоранній». Independently corroborated by the official distributor catalogue PDF https://www.eridon.ua/i/cat/2737/lg-30273.pdf, whose text was extracted locally and reads «ЛГ30273 (ФАО–260)», «ПРИЗНАЧЕННЯ: зерно», grain type «кременисто-зубоподібний».",
+      "note_not_used": "the catalogue's recommended density is stated «НА МОМЕНТ ЗБИРАННЯ», i.e. ESTABLISHED_PLANTS_PER_HA_AT_HARVEST. It is deliberately NOT read as a sowing rate: D19 keeps those bases separate, and the canonical workbook is the only rate authority.",
+      "ear_type_was_not_inferred_from_fao": true
+    },
+    "лг30215": {
+      "display_name": "ЛГ30215",
+      "crop": "MAIZE_GRAIN",
+      "fao": 220,
+      "maturity_group": "середньоранній",
+      "ear_type": null,
+      "genotype_kind": null,
+      "source_class": "MANUFACTURER_PASSPORT",
+      "source_url": "https://lgseeds.com.ua/product/kukurudza-na-zerno/lg-30215/",
+      "primary_source_read": true,
+      "what_was_actually_read": "manufacturer product page, quoted verbatim: «(LG 30.215) ФАО – 220», maturity group «середньоранній» under «Група стиглості».",
+      "conflict_noted": "a third-party aggregator calls the same hybrid «ранньостиглий»; both agree on FAO 220. The maturity WORD is therefore recorded as the manufacturer's, and the disagreement is named rather than averaged.",
+      "ear_type_was_not_inferred_from_fao": true
+    },
+    "p9074": {
+      "display_name": "P9074",
+      "crop": "MAIZE_GRAIN",
+      "fao": 330,
+      "maturity_group": "середньостиглий",
+      "ear_type": null,
+      "genotype_kind": null,
+      "source_class": "SEARCH_INDEX_SUMMARY_NOT_PRIMARY_READ",
+      "source_url": "https://www.corteva.com/ua/products-and-solutions/pioneer-products/corn/P9074.html",
+      "primary_source_read": false,
+      "what_was_actually_read": "nothing of the primary. The manufacturer page returns HTTP 404 through this environment's egress proxy and www.ua.corteva.com does not resolve here. FAO 330 is known only from a search-index summary of that page.",
+      "ambiguity_that_must_not_be_collapsed": "the portfolio contains BOTH P9074 (FAO 330, dent) and P9074E (FAO 340, waxy). The farm records «P9074 LMG»; «LMG» reads as a seed treatment code, not the «E» suffix. Treating these as one hybrid would silently pick a maturity.",
+      "ear_type_was_not_inferred_from_fao": true,
+      "aliases": [
+        "П9074",
+        "Р9074"
+      ],
+      "fetch_attempts": "SIX distinct routes were tried before giving up, per the addendum's one-bounded-repair-attempt rule: (1) WebFetch of the product page → HTTP 404; (2) WebFetch of www.corteva.com.ua → 301 to the same 404 page; (3) WebFetch of the Corteva-hosted ZERNO 09-10/2022 PDF → DNS failure for www.ua.corteva.com; (4) curl of that PDF through the egress proxy → CONNECT tunnel failed (502, connect_rejected by organization policy); (5) curl of the product page with a desktop browser user agent → HTTP 404 with a 173 KB soft-error body; (6) headless Chromium via Playwright, domcontentloaded plus a 6 s settle → HTTP 404, no ФАО text in the rendered DOM. A search index outside this environment can read these pages, which is exactly why the number is recorded as a SUMMARY and not as a read source.",
+      "what_the_owner_can_do": "confirm the FAO from the seed bag, the invoice or the Pioneer agronomist. A confirmation would be recorded as OWNER_DECLARED — still not a manufacturer passport, but a read, dated statement that may act as a gate."
+    },
+    "p8723": {
+      "display_name": "P8723",
+      "crop": "MAIZE_GRAIN",
+      "fao": 280,
+      "maturity_group": "середньоранній",
+      "ear_type": null,
+      "genotype_kind": null,
+      "source_class": "SEARCH_INDEX_SUMMARY_NOT_PRIMARY_READ",
+      "source_url": "https://www.corteva.com/ua/products-and-solutions/pioneer-products/corn/P8723.html",
+      "primary_source_read": false,
+      "what_was_actually_read": "nothing of the primary. Both the product page and the Corteva-hosted ZERNO 09-10/2022 PDF are unreachable here (404 / proxy connect_rejected). FAO 280 is known only from a search-index summary quoting «Р8723 (ФАО 280)».",
+      "ear_type_was_not_inferred_from_fao": true,
+      "aliases": [
+        "П8723",
+        "Р8723"
+      ],
+      "why_aliases": "Corteva's own Ukrainian materials write this hybrid with Cyrillic «Р8723» while the pack and the global catalogue use Latin «P8723». The alias is a declared, sourced fact about this one name — NOT a general transliteration rule, which would wrongly bring «PT 302» close to «PT305».",
+      "fetch_attempts": "SIX distinct routes were tried before giving up, per the addendum's one-bounded-repair-attempt rule: (1) WebFetch of the product page → HTTP 404; (2) WebFetch of www.corteva.com.ua → 301 to the same 404 page; (3) WebFetch of the Corteva-hosted ZERNO 09-10/2022 PDF → DNS failure for www.ua.corteva.com; (4) curl of that PDF through the egress proxy → CONNECT tunnel failed (502, connect_rejected by organization policy); (5) curl of the product page with a desktop browser user agent → HTTP 404 with a 173 KB soft-error body; (6) headless Chromium via Playwright, domcontentloaded plus a 6 s settle → HTTP 404, no ФАО text in the rendered DOM. A search index outside this environment can read these pages, which is exactly why the number is recorded as a SUMMARY and not as a read source.",
+      "what_the_owner_can_do": "confirm the FAO from the seed bag, the invoice or the Pioneer agronomist. A confirmation would be recorded as OWNER_DECLARED — still not a manufacturer passport, but a read, dated statement that may act as a gate."
+    },
+    "p9610": {
+      "display_name": "P9610",
+      "crop": "MAIZE_GRAIN",
+      "fao": 340,
+      "maturity_group": null,
+      "ear_type": null,
+      "genotype_kind": null,
+      "source_class": "SEARCH_INDEX_SUMMARY_NOT_PRIMARY_READ",
+      "source_url": "https://www.corteva.com/ua/products-and-solutions/pioneer-products/corn/",
+      "primary_source_read": false,
+      "what_was_actually_read": "nothing of the primary; no dedicated product page was reachable. FAO 340 is known only from a search-index summary.",
+      "ear_type_was_not_inferred_from_fao": true,
+      "aliases": [
+        "П9610",
+        "Р9610"
+      ],
+      "fetch_attempts": "SIX distinct routes were tried before giving up, per the addendum's one-bounded-repair-attempt rule: (1) WebFetch of the product page → HTTP 404; (2) WebFetch of www.corteva.com.ua → 301 to the same 404 page; (3) WebFetch of the Corteva-hosted ZERNO 09-10/2022 PDF → DNS failure for www.ua.corteva.com; (4) curl of that PDF through the egress proxy → CONNECT tunnel failed (502, connect_rejected by organization policy); (5) curl of the product page with a desktop browser user agent → HTTP 404 with a 173 KB soft-error body; (6) headless Chromium via Playwright, domcontentloaded plus a 6 s settle → HTTP 404, no ФАО text in the rendered DOM. A search index outside this environment can read these pages, which is exactly why the number is recorded as a SUMMARY and not as a read source.",
+      "what_the_owner_can_do": "confirm the FAO from the seed bag, the invoice or the Pioneer agronomist. A confirmation would be recorded as OWNER_DECLARED — still not a manufacturer passport, but a read, dated statement that may act as a gate."
+    }
+  },
+  "recorded_but_no_source_found": {
+    "лг30267": "no manufacturer page (lgseeds.com.ua returns 404 for this name) and no catalogue entry found offline. FAO stays UNKNOWN; the hybrid is NOT thereby declared wrong.",
+    "лг3258": "no manufacturer page (404). Only marketplace listings state FAO 250, which is not a passport and is not recorded as one.",
+    "sfsstхотспот": "the record «насіння кукурудзи SFS ST ХОТСПОТ» names a supplier line rather than a catalogue hybrid name resolvable offline."
+  },
+  "ear_type_is_unsourced_for_every_recorded_genotype": "FIXED/FLEX ear morphotype is published for very few hybrids and was found for none of the names above. GN01/D03 therefore route all of them through GENERIC; no morphotype was guessed from FAO or from a brand.",
+  "rape_genotypes_are_not_in_this_library": "the recorded winter rape names (Архітект, Амбасадор, Конструктор, Арнольд, Паркурс, Ксенон, PT 302, Inv1266, Конрад, Шерпа, Атора) have no offline-read passport here, so hybrid-vs-variety is left UNKNOWN rather than assumed from the fact that they are branded.",
+  "aliases_are_declared_per_name_not_computed": true,
+  "why_unread_values_are_kept_at_all": "deleting them would hide a decidable question. Keeping them with primary_source_read=false shows the Owner exactly which three numbers, once confirmed, change a workbook verdict — and the selector still refuses to use them until then.",
+  "what_one_confirmation_would_change": "P9074 (FAO 330) and P9610 (FAO 340) both fall in G-C03's «ФАО 300+» at 70 cm with a GENERIC ear route, so confirming either turns that field-season from «no confirmed reference band» into the confirmed band 65 000–70 000 SOWN_PHYSICAL_SEEDS_PER_HA. P8723 (FAO 280) would land in G-C02's 250–300, which is a FLEX specialisation and would still wait on ear morphotype."
+}

@@ -289,6 +289,24 @@ def присуд(культура, норма, факти, умови=None):
                 "виконує — наприклад записане міжряддя сівби, якого "
                 "господарство не веде",
             ])
+    if підбір["state"] == М.ЛИШЕ_УМОВНІ:
+        # ЖОДЕН РЯДОК НЕ ВІДХИЛЕНИЙ, І ЖОДЕН НЕ ПІДТВЕРДЖЕНИЙ.
+        #
+        # Це НЕ те саме, що «немає придатних»: тут книга має рядки, чиї
+        # умови цьому полю не суперечать — просто кожному бракує
+        # названого факту. Присуду немає, смуги немає, нуля немає. Зате
+        # є точний перелік того, ЧОГО бракує, і саме він показує
+        # Власникові, який запис закриє покриття.
+        return dict(
+            базове, suitability=НЕ_ОЦІНЮВАНА, state=М.ЛИШЕ_УМОВНІ,
+            why_this_verdict=підбір["why"],
+            conditional_scenarios=підбір["conditional_scenarios"],
+            what_is_unknown_blocks_these_rows=підбір[
+                "what_is_unknown_blocks_these_rows"],
+            no_conditional_scenario_became_a_verdict=True,
+            a_conditional_scenario_is_not_a_reference_band=True,
+            what_would_unblock_it=sorted(
+                підбір["what_is_unknown_blocks_these_rows"]))
     if підбір["state"] in (М.БАЗИС_НЕ_ТОЙ, М.БЕЗ_ПРИДАТНИХ):
         return dict(
             базове, suitability=НЕ_ОЦІНЮВАНА, state=підбір["state"],
@@ -310,6 +328,17 @@ def присуд(культура, норма, факти, умови=None):
                     no_tie_breaker_was_invented=True)
 
     рядок = підбір["selected"]
+    if рядок is None:
+        # ЗАПОБІЖНИК, А НЕ ВІТКА ЛОГІКИ. Кожен стан без обраного рядка
+        # обробляється вище й названий. Якщо матриця колись повернула
+        # новий стан без `selected`, продукт мусить сказати це словом,
+        # а не впасти на `None["rate_from"]` — саме так і впало, коли
+        # з'явився стан умовних сценаріїв.
+        return dict(базове, suitability=НЕ_ОЦІНЮВАНА,
+                    state=підбір["state"],
+                    why_this_verdict=(підбір.get("why")
+                                      or підбір.get("why_conflict")),
+                    no_row_was_selected_and_none_was_invented=True)
     код = підбір["crop_code"]
     смуга = _смуга_після_поправок(
         {"rate_from": рядок["rate_from"], "rate_to": рядок["rate_to"],

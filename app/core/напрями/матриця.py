@@ -27,6 +27,8 @@ import collections
 import json
 import os
 
+from app.core.напрями import генотип as Г
+
 # ── БАЗИСИ · три різні виміряні речі ────────────────────────────────────
 СХОЖІ = "GERMINABLE_SEEDS_PER_HA"
 ПОСІЯНІ = "SOWN_PHYSICAL_SEEDS_PER_HA"
@@ -75,6 +77,44 @@ import os
 ПР_СТРОК = "RECORDED_SOWING_DATE_IS_OUTSIDE_THE_ROW_SOWING_WINDOW"
 ПР_СТРОК_НЕМА = "ROW_CONSTRAINS_THE_SOWING_WINDOW_BUT_NO_SOWING_DATE_IS_RECORDED"
 ПР_СТРОК_НЕ_ВИТЯГТИ = "ROW_SOWING_CLASS_HAS_NO_DATES_SO_IT_CANNOT_BE_VERIFIED"
+# ── ГЕНЕТИКА · три незалежні ознаки, кожна зі своїм станом ───────────────
+ПР_ГЕНОТИП_ІНШИЙ = "ROW_IS_FOR_A_DIFFERENT_NAMED_GENOTYPE_THAN_THE_RECORDED_ONE"
+ПР_ГЕНОТИП_НЕ_ВИТЯГТИ = "ROW_SAYS_NAMED_GENOTYPE_ONLY_BUT_NAMES_NONE_EXTRACTABLY"
+ПР_ФАО = "GENOTYPE_FAO_IS_OUTSIDE_THE_ROW_FAO_CONDITION"
+ПР_ФАО_НЕМА = "ROW_CONSTRAINS_FAO_BUT_THE_RECORDED_GENOTYPE_HAS_NO_READ_FAO"
+ПР_ФАО_НЕ_ВИТЯГТИ = "ROW_FAO_CONDITION_IS_NOT_MACHINE_EXTRACTABLE"
+ПР_КАЧАН = "GENOTYPE_EAR_TYPE_DIFFERS_FROM_THE_ROW_SPECIALISATION"
+ПР_КАЧАН_НЕМА = ("ROW_IS_A_NAMED_EAR_MORPHOTYPE_SPECIALISATION_BUT_THE_"
+                 "GENOTYPE_EAR_TYPE_IS_UNDOCUMENTED")
+ПР_ТИП = "GENOTYPE_KIND_DIFFERS_FROM_THE_ROW_CONDITION"
+ПР_ТИП_НЕМА = ("ROW_REQUIRES_A_GENOTYPE_KIND_BUT_HYBRID_OR_VARIETY_IS_"
+               "UNDOCUMENTED_FOR_THIS_NAME")
+
+# ── FALSE ПРОТИ UNKNOWN · додаток R1 §4.1 ───────────────────────────────
+#
+# «Логічний AND: FALSE відхиляє; UNKNOWN не перетворюється на TRUE.
+#  Рядок із UNKNOWN може лишатися умовним сценарієм, але не повністю
+#  підтвердженим історичним висновком.»
+#
+# Доки ці дві причини лежали в одному списку, продукт не міг сказати
+# різниці між «цей рядок НЕ про це поле» і «про це поле нічим
+# перевірити». Перше — закритий факт, друге — відкрите питання до
+# Власника, і саме воно показує, який РІВНО запис закриє покриття.
+НЕВІДОМІ_ПРИЧИНИ = frozenset((
+    ПР_ЄКО_НЕМА, ПР_ЄКО_НЕ_ВИТЯГТИ,
+    ПР_ОМ_НЕМА,
+    ПР_СПЕЙС_НЕМА, ПР_СПЕЙС_НЕ_ВИТЯГТИ,
+    ПР_СТРОК_НЕМА, ПР_СТРОК_НЕ_ВИТЯГТИ,
+    ПР_ГЕНОТИП, ПР_ГЕНОТИП_НЕ_ВИТЯГТИ,
+    ПР_ФАО_НЕМА, ПР_ФАО_НЕ_ВИТЯГТИ,
+    ПР_КАЧАН_НЕМА, ПР_ТИП_НЕМА,
+))
+# Стан рядка після повної перевірки.
+РЯДОК_ТАК = "ALL_PREDICATES_TRUE"
+РЯДОК_НІ = "AT_LEAST_ONE_PREDICATE_IS_FALSE"
+РЯДОК_УМОВНО = "NO_PREDICATE_IS_FALSE_BUT_AT_LEAST_ONE_IS_UNKNOWN"
+# Стан підбору, коли підтверджених рядків немає, а умовні є.
+ЛИШЕ_УМОВНІ = "NO_CONFIRMED_ROW_ONLY_CONDITIONAL_SCENARIOS"
 
 # Витяг предикатів із компілятора.
 ПОВНО = "EXTRACTED"
@@ -152,6 +192,74 @@ def _міжряддя_підходить(предикат, фактичне):
     return False, ПР_СПЕЙС_НЕ_ВИТЯГТИ
 
 
+def _фао_підходить(предикат, характеристики, названий):
+    """ФАО поля проти умови ФАО рядка.
+
+    ФАО Є ВОРОТАМИ ЛИШЕ ТАМ, ДЕ РЯДОК НЕ НАЗИВАЄ ГІБРИДА. Коли книга
+    пише «ДКС 3050 (ФАО 200)» або «LAURO, ФАО 300», воротами є
+    ІДЕНТИЧНІСТЬ: ФАО там — описова властивість саме цього гібрида.
+    Перевіряти її вдруге означало б відхиляти правильний рядок, якщо
+    паспорт гібрида дав інше число, і двічі питати про ту саму річ.
+
+    ЧИСЛО З НЕПРОЧИТАНОГО ДЖЕРЕЛА ВОРОТАМИ НЕ СТАЄ. Якщо ФАО відоме
+    лише з переказу, `fao_is_usable_as_a_gate` = `False`, і вимір
+    лишається UNKNOWN — не TRUE й не FALSE.
+    """
+    стан = предикат.get("state")
+    if стан == НЕ_ЗАДАНО:
+        return True, None
+    if стан == НЕ_ВИТЯГТИ:
+        return False, ПР_ФАО_НЕ_ВИТЯГТИ
+    if названий:
+        return True, None
+    х = характеристики or {}
+    if not х.get("fao_is_usable_as_a_gate"):
+        return False, ПР_ФАО_НЕМА
+    ф = float(х["fao"])
+    точка = предикат.get("fao_point")
+    if точка is not None:
+        # ТОЧКА НЕ СМУГА. Рівність — єдине, що книга тут стверджує.
+        return ((True, None) if abs(ф - float(точка)) < 1e-9
+                else (False, ПР_ФАО))
+    у = _у_межах(ф, предикат.get("fao_min"), предикат.get("fao_max"))
+    if у is None:
+        return False, ПР_ФАО_НЕМА
+    return (True, None) if у else (False, ПР_ФАО)
+
+
+def _качан_підходить(рядок, характеристики):
+    """Спеціалізація за морфотипом качана · `FIXED`/`FLEX` проти GENERIC.
+
+    `GENERIC` — це МАРШРУТ для невідомого качана (GN01/D03), тому такий
+    рядок не обмежує цього виміру взагалі. А `FIXED` і `FLEX` — рядки,
+    написані ПІД морфотип; підтвердити їх нічим, доки тип качана не
+    задокументований. Із ФАО він не виводиться й із бренду не
+    вгадується.
+    """
+    качан = рядок.get("ear_type_model") or ""
+    if качан in ("", "GENERIC") or качан.startswith("NAMED_GENOTYPE_ONLY"):
+        return True, None
+    задокументований = (характеристики or {}).get("ear_type")
+    if not задокументований:
+        return False, ПР_КАЧАН_НЕМА
+    return ((True, None) if задокументований == качан
+            else (False, ПР_КАЧАН))
+
+
+def _тип_підходить(предикат, характеристики):
+    """Гібрид F1 проти сорту-популяції · лише там, де рядок це вимагає."""
+    стан = предикат.get("state")
+    if стан != ПОВНО:
+        return True, None
+    вид = предикат.get("kind")
+    if вид in (None, "HYBRID_OR_VARIETY"):
+        return True, None
+    задокументований = (характеристики or {}).get("genotype_kind")
+    if not задокументований:
+        return False, ПР_ТИП_НЕМА
+    return ((True, None) if задокументований == вид else (False, ПР_ТИП))
+
+
 def оцінити_рядок(рядок, факти):
     """Чи цей рядок книги придатний до цього поле-сезону.
 
@@ -165,11 +273,41 @@ def оцінити_рядок(рядок, факти):
     if рядок.get("basis") != факти.get("recorded_basis"):
         причини.append(ПР_БАЗИС)
 
-    # ── ТІЛЬКИ НАЗВАНИЙ ГЕНОТИП ──────────────────────────────────────
-    качан = рядок.get("ear_type_model")
-    if качан and качан.startswith("NAMED_GENOTYPE_ONLY"):
-        if not факти.get("documented_genotype"):
-            причини.append(ПР_ГЕНОТИП)
+    # ── ТІЛЬКИ НАЗВАНИЙ ГЕНОТИП · ЗБІГ, А НЕ ПРИСУТНІСТЬ ─────────────
+    #
+    # ЩО ТУТ БУЛО ЗЛАМАНО. Перевірялася лише ПРИСУТНІСТЬ будь-якої
+    # задокументованої генетики. Тому рядок `V-K02`, написаний для
+    # `LAURO` (ФАО 300), ставав придатним для поля, засіяного `P9074`.
+    # Довідкова смуга чужого гібрида — це не «низька доказовість», це
+    # неправильний рядок.
+    качан = рядок.get("ear_type_model") or ""
+    названий = качан.startswith("NAMED_GENOTYPE_ONLY")
+    предикат_імені = (рядок.get("predicates") or {}).get("named_genotype") or {}
+    if названий:
+        if предикат_імені.get("state") == НЕ_ВИТЯГТИ:
+            причини.append(ПР_ГЕНОТИП_НЕ_ВИТЯГТИ)
+        else:
+            збіг = Г.збіг(предикат_імені.get("names"),
+                          факти.get("genotype_identity"))
+            if збіг["state"] == Г.НЕ_ТОЙ:
+                причини.append(ПР_ГЕНОТИП_ІНШИЙ)
+            elif збіг["state"] != Г.ЗБІГ:
+                причини.append(ПР_ГЕНОТИП)
+
+    # ── ФАО, ТИП КАЧАНА І ВИД ГЕНОТИПУ · ТРИ НЕЗАЛЕЖНІ ОЗНАКИ ────────
+    #
+    # Додаток прямо вимагає їх не перераховувати одну в одну: з ФАО не
+    # виводиться FIXED/FLEX, з бренду не виводиться вид.
+    характеристики = факти.get("genotype_characteristics")
+    ок, чому = _фао_підходить(п.get("fao") or {}, характеристики, названий)
+    if not ок:
+        причини.append(чому)
+    ок, чому = _качан_підходить(рядок, характеристики)
+    if not ок:
+        причини.append(чому)
+    ок, чому = _тип_підходить(п.get("genotype_kind") or {}, характеристики)
+    if not ок:
+        причини.append(чому)
 
     # ── ЄКО ──────────────────────────────────────────────────────────
     if п.get("cec_state") == НЕ_ВИТЯГТИ:
@@ -327,6 +465,13 @@ def підібрати(культура, факти):
         "recorded_basis": факти.get("recorded_basis"),
         "percent_adjustments_are_not_yield_percent": True,
         "the_matrix_creates_no_delta_y_and_no_money": True,
+        # ЗАПЕВНЕННЯ МУСИТЬ ТРИМАТИСЯ НА КОЖНОМУ ШЛЯХУ, А НЕ ЛИШЕ ТАМ,
+        # ДЕ Є СМУГА. Раніше цей ключ зʼявлявся тільки у відповіді з
+        # обраним рядком: саме на шляхах БЕЗ присуду — «немає межі»,
+        # «лише умовні сценарії» — читач не міг переконатися, що
+        # нічого не усереднено. Запевнення, якого немає там, де його
+        # найбільше потрібно, не є запевненням.
+        "nothing_was_averaged": True,
     }
     if not код:
         return dict(базове, state=НЕ_КЕРОВАНА,
@@ -335,20 +480,68 @@ def підібрати(культура, факти):
                         "14_Інші_культури прямо каже «карта розширення, "
                         "не автоматична норма»")
     рядки = нормові_рядки(код)
-    придатні, відхилені = [], []
+    # ── ТРИ КОШИКИ, А НЕ ДВА · додаток R1 §4.1 ──────────────────────
+    #
+    # «FALSE відхиляє; UNKNOWN не перетворюється на TRUE. Рядок із
+    #  UNKNOWN може лишатися умовним сценарієм, але не повністю
+    #  підтвердженим історичним висновком.»
+    #
+    # Доки «не про це поле» і «перевірити нічим» лежали в одному
+    # списку, продукт не міг показати Власникові, який РІВНО запис
+    # закриє покриття. Тепер умовні рядки видимі окремо — і довідкою
+    # все одно не стають.
+    придатні, умовні, відхилені = [], [], []
     for р in рядки:
         ок, причини = оцінити_рядок(р, факти)
-        (придатні if ок else відхилені).append(
-            {"rule_id": р["rule_id"], "reasons": причини, "row": р,
-             "caveats": застереження_рядка(р, факти) if ок else []})
+        запис = {"rule_id": р["rule_id"], "reasons": причини, "row": р,
+                 "caveats": застереження_рядка(р, факти) if ок else []}
+        if ок:
+            придатні.append(запис)
+            continue
+        if all(пр in НЕВІДОМІ_ПРИЧИНИ for пр in причини):
+            запис["unknown_dimensions"] = причини
+            умовні.append(запис)
+        else:
+            відхилені.append(запис)
     базове["rows_considered"] = len(рядки)
-    базове["rejected"] = [{"rule_id": в["rule_id"], "reasons": в["reasons"]}
-                          for в in відхилені]
+    базове["rejected"] = [
+        {"rule_id": в["rule_id"], "reasons": в["reasons"]}
+        for в in відхилені + умовні]
     базове["rejection_counts"] = dict(collections.Counter(
-        пр for в in відхилені for пр in в["reasons"]))
+        пр for в in відхилені + умовні for пр in в["reasons"]))
+    базове["refused_because_a_predicate_is_false"] = [
+        {"rule_id": в["rule_id"], "reasons": в["reasons"]}
+        for в in відхилені]
+    # УМОВНІ СЦЕНАРІЇ. Жоден із них не є присудом і не дає смуги; вони
+    # кажуть, ЩО САМЕ невідоме, і тому читаються як перелік фактів,
+    # яких бракує.
+    базове["conditional_scenarios"] = [{
+        "rule_id": в["row"]["rule_id"],
+        "rate_from": в["row"]["rate_from"],
+        "rate_to": в["row"]["rate_to"],
+        "basis": в["row"]["basis"],
+        "range_role": в["row"]["range_role"],
+        "evidence_strength": в["row"]["evidence_strength"],
+        "unknown_dimensions": в["unknown_dimensions"],
+        "is_a_confirmed_historical_conclusion": False,
+    } for в in умовні]
+    базове["what_is_unknown_blocks_these_rows"] = dict(collections.Counter(
+        пр for в in умовні for пр in в["unknown_dimensions"]))
+    базове["an_unknown_is_not_a_match_and_not_a_refusal"] = True
     базове["rows_sharing_the_recorded_basis"] = sum(
         1 for р in рядки if р.get("basis") == факти.get("recorded_basis"))
     if not придатні:
+        if умовні:
+            # ПОРОЖНЬОГО ПРИСУДУ НЕ БУВАЄ, КОЛИ Є УМОВНІ СЦЕНАРІЇ.
+            # §4.2: «Якщо дату неможливо класифікувати — повернути всі
+            # доречні умовні сценарії.» Те саме для ФАО й качана.
+            return dict(базове, state=ЛИШЕ_УМОВНІ, selected=None,
+                        applicable=[],
+                        why="жоден рядок книги не ВІДХИЛЕНИЙ умовами цього "
+                            "поле-сезону, але й жоден не підтверджений: "
+                            "кожному бракує названого факту. Смуги немає, "
+                            "а перелік умовних сценаріїв і того, чого "
+                            "саме бракує, є")
         стан = (БАЗИС_НЕ_ТОЙ
                 if базове["rows_sharing_the_recorded_basis"] == 0
                 else БЕЗ_ПРИДАТНИХ)
@@ -470,7 +663,6 @@ def підібрати(культура, факти):
                       else None),
         priority_rule="PR01: локальний сценарій → точна генетика → "
                       "повна комбінація → загальний",
-        nothing_was_averaged=True,
     )
 
 

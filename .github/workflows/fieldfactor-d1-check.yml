@@ -23,6 +23,9 @@ on:
       - "перевірки/test_приймання_B_C.py"
       - "перевірки/test_оголошена_практика.py"
       - "app/core/напрями/оголошена_практика.py"
+      - "перевірки/test_генотип_селектор.py"
+      - "app/core/напрями/генотип.py"
+      - "app/core/напрями/params/genotype_characteristics_v1.json"
       - "app/core/напрями/норма_книга.py"
       - "app/core/напрями/погода_фази.py"
       - "app/core/еталон/джерела.py"
@@ -124,6 +127,10 @@ jobs:
         run: |
           python -m py_compile "app/core/напрями/оголошена_практика.py"
           python -X utf8 "перевірки/test_оголошена_практика.py"
+      - name: Genotype gates the workbook · identity not presence, FAO only from a read source
+        run: |
+          python -m py_compile "app/core/напрями/генотип.py"
+          python -X utf8 "перевірки/test_генотип_селектор.py"
       - name: Farm-scoped API cache and price correctness on Windows and POSIX
         run: python -X utf8 "перевірки/test_господарства_й_кеш.py"
       - name: One-time sourced market quote import · no duplicate farm prices
