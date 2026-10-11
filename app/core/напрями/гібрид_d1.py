@@ -40,6 +40,7 @@ from app.core.напрями import норма_книга as КНИГА
 from app.core.напрями import генотип as ГТ
 from app.core.напрями import оголошена_практика as ОП
 from app.core.напрями import погода_фази as ПФ
+from app.core.напрями import ріпак_старт as РС
 from app.core.напрями import порівняння_норми as ПН
 from app.core.напрями import середовище as СР
 from app.core.напрями import (БЕЗ_ВХОДУ, БЕЗ_МОДЕЛІ, КОНТРАСТ_НЕ_ПРИЧИННИЙ,
@@ -2693,6 +2694,48 @@ def майбутній(вибір, знак, контекст, складові=
                         else НАУКИ_НЕ_ВИЙШЛО))
 
 
+def _сигнал_старту_ріпаку(дані, ц, контекст, погода_сезону):
+    """Погодний сигнал старту ріпаку й тригер `G9` · або названа межа."""
+    базове = {"module_version": РС.ВЕРСІЯ,
+              "establishment_risk_defensible": None,
+              "creates_no_delta_y_and_no_money": True}
+    if КНИГА.керована(ц["crop"]) != ПФ.РІПАК:
+        return dict(базове, state="SIGNAL_IS_DECLARED_FOR_WINTER_RAPE_ONLY")
+    добовий = getattr(дані.контекст, "добовий", None) or {}
+    точка = ((погода_сезону or {}).get("метеоточка_id")
+             or контекст.get("weather_point_id"))
+    ряд = добовий.get(точка)
+    if not ряд:
+        return dict(базове, state="NO_DAILY_SERIES_FOR_THIS_WEATHER_POINT",
+                    weather_point_id=точка)
+    дата = контекст.get("recorded_sowing_date")
+    if not дата:
+        return dict(базове, state="NO_RECORDED_SOWING_DATE")
+    ризик, журнал = РС.ризик_встановлення(ряд, дата)
+    роки = sorted({р for р in range(1991, int(ц["season"]) + 1)})
+    сигнал = РС.сигнал(ряд, ПФ.РІПАК, "RAPE_SOWING_DT04_LOCAL", роки,
+                       дата_сівби=дата)
+    return dict(
+        базове,
+        state=сигнал.get("state"),
+        establishment_risk_defensible=ризик,
+        establishment_risk_log=журнал,
+        weather_point_id=точка,
+        N_years=сигнал.get("N_years"),
+        n_years_with_a_weather_opportunity=сигнал.get(
+            "n_years_with_a_weather_opportunity"),
+        relative_to_the_recorded_sowing_date=сигнал.get(
+            "relative_to_the_recorded_sowing_date"),
+        sensitivity_grid=сигнал.get("sensitivity_grid"),
+        after_sowing_dry_and_heat=сигнал.get("after_sowing_dry_and_heat"),
+        window_ranking=РС.рейтинг_вікон(ряд, роки, (
+            "RAPE_SOWING_DT04_LOCAL", "RAPE_SOWING_DT03_ADVISORY",
+            "RAPE_SOWING_DT02_ALLOWABLE")),
+        main_display_is_a_processing_convention=True,
+        this_signal_alone_does_not_activate_G9=True,
+    )
+
+
 def _передсівний_клімат(дані, ц, контекст, погода_сезону):
     """Фазова кліматологія, доступна до сівби · по НАЗВАНИХ вікнах.
 
@@ -2792,6 +2835,17 @@ def оцінити(ц, дані, знак=None):
     # зливаються й не замінюють один одного.
     контекст["pre_sowing_phase_climate"] = _передсівний_клімат(
         дані, ц, контекст, погода_сезону)
+    # ТРИГЕР `G9` ІЗ ФАКТІВ · поправка переставала бути мертвим кодом.
+    #
+    # `establishment_risk_defensible` читалося шаром поправок, але
+    # контекст його НІКОЛИ не заповнював, тому `G9` спрацьовувала лише
+    # там, де тест ставив прапорець рукою. Тепер він рахується з вікна
+    # сходів за `W11` — і лишається `None`, коли правило порога не дає.
+    контекст["rape_start_signal"] = _сигнал_старту_ріпаку(
+        дані, ц, контекст, погода_сезону)
+    контекст["establishment_risk_defensible"] = (
+        (контекст["rape_start_signal"] or {}).get(
+            "establishment_risk_defensible"))
     # ОДИН ЗНАК НА ВЕСЬ ПОЛЕ-СЕЗОН.
     #
     # Раніше тут стояв власний виклик `знакове_відхилення` з голого рядка
@@ -2887,6 +2941,13 @@ def оцінити(ц, дані, знак=None):
         # `W15` і `D24` не дозволяють їм зливатись.
         "pre_sowing_phase_climate": контекст.get("pre_sowing_phase_climate"),
         "the_pre_sowing_layer_is_not_the_actual_season_weather": True,
+        # ── ПОГОДНИЙ СИГНАЛ СТАРТУ РІПАКУ · ПОРУЧ, НЕ ЗАМІСТЬ ────────
+        #
+        # Стоїть у складових із тієї ж причини: шар, який живе лише в
+        # контексті, екран не бачить, а значить його ніхто не читає.
+        # Сигнал не закриває пелюстку «Сівба» й не створює її гривні.
+        "rape_start_signal": контекст.get("rape_start_signal"),
+        "the_start_signal_does_not_close_the_sowing_petal": True,
         "the_expert_response_fills_the_external_origin_of_the_2x2": True,
         "the_expert_response_never_fills_the_internal_origin": True,
         "the_expert_response_is_never_summed_with_any_other_stream": True,

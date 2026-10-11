@@ -350,12 +350,31 @@ class ПоправкиКладутьсяНаНорму(unittest.TestCase):
         self.assertTrue(см["soil_resource_adjustments_are_mutually_exclusive"])
 
     def test_G7_зменшує_смугу_на_піску(self):
+        """НА ПІСКУ — і це тепер справді перевіряється.
+
+        Тригер книги — «Пісок / супісок; ЄКО <10», дві умови. Перша
+        редакція фікстура подавала лише ЄКО 8, тобто перевіряла
+        половину тригера; на суглинку з тією самою ЄКО поправка
+        застосовувалась помилково.
+        """
         см = НК._смуга_після_поправок(
             {"rate_from": 60000.0, "rate_to": 68000.0,
              "included_mechanisms": []}, М.КУКУРУДЗА,
-            {"cec": 8.0, "organic_matter": 2.0})
+            {"soil_texture_class": "SANDY LOAM",
+             "cec": 8.0, "organic_matter": 2.0})
         self.assertLess(см["adjusted_from"], см["row_from"])
         self.assertLess(см["adjusted_to"], см["row_to"])
+
+    def test_G7_НЕ_зменшує_смугу_на_суглинку(self):
+        """Та сама ЄКО, інша текстура — смуга лишається книжковою."""
+        см = НК._смуга_після_поправок(
+            {"rate_from": 60000.0, "rate_to": 68000.0,
+             "included_mechanisms": []}, М.КУКУРУДЗА,
+            {"soil_texture_class": "LOAM",
+             "cec": 8.0, "organic_matter": 2.0})
+        self.assertEqual(см["adjusted_from"], см["row_from"])
+        self.assertEqual(см["adjusted_to"], см["row_to"])
+        self.assertEqual(см["adjustments_applied"], [])
 
     def test_словник_механізмів_книги_не_змінився(self):
         """Сторожа самої сторожі.

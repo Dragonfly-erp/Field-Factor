@@ -178,19 +178,63 @@ class ПеревіркиКниги(unittest.TestCase):
     """Усі 24 Q-перевірки книги · відтворені арифметикою коду."""
 
     def test_Q01_Q02_G7(self):
+        # ТРИГЕР `G7` — ДВІ УМОВИ: «Пісок / супісок; ЄКО <10». Перша
+        # редакція цього фікстура подавала лише ЄКО, тому перевіряла
+        # половину тригера — і код, який перевіряв ту саму половину,
+        # виглядав правильним.
         r = М.застосувати_поправки(75000, М.КУКУРУДЗА, {
+            "soil_texture_class": "SANDY LOAM",
             "cec": 7.0, "organic_matter": 2.0, "weather_limiting": False})
         self.assertAlmostEqual(r["adjusted_from"], 63750, places=6)
         self.assertAlmostEqual(r["adjusted_to"], 67500, places=6)
 
-    def test_Q03_Q04_G8(self):
+    def test_Q01_Q02_G7_НЕ_на_суглинку(self):
+        """Та сама ЄКО, інша текстура — і поправки немає.
+
+        На справжніх даних господарства це не теоретичний випадок:
+        одне поле має ЄКО 9,996 на СУГЛИНКУ й отримувало зниження
+        норми на 10–15 %, якого книга для суглинку не передбачає.
+        """
         r = М.застосувати_поправки(75000, М.КУКУРУДЗА, {
+            "soil_texture_class": "LOAM",
+            "cec": 9.996, "organic_matter": 2.0, "weather_limiting": False})
+        self.assertTrue(r["adjusted_equals_base"])
+        журнал = {з["adjustment_id"]: з for з in r["log"]}
+        self.assertEqual(журнал["G7"]["state"], "NOT_APPLIED")
+        self.assertIn("ОБИДВІ умови", журнал["G7"]["why"])
+
+    def test_Q01_Q02_G7_без_текстури_НЕВСТАНОВЛЕНИЙ(self):
+        """`UNKNOWN` не дозвіл і не відмова по суті — він названий."""
+        r = М.застосувати_поправки(75000, М.КУКУРУДЗА, {
+            "cec": 7.0, "organic_matter": 2.0, "weather_limiting": False})
+        self.assertTrue(r["adjusted_equals_base"])
+        журнал = {з["adjustment_id"]: з for з in r["log"]}
+        self.assertEqual(журнал["G7"]["state"], "NOT_APPLIED")
+        self.assertIn("ТЕКСТУРИ немає", журнал["G7"]["why"])
+
+    def test_Q03_Q04_G8(self):
+        # ТРИГЕР `G8` — ТРИ умови: «Органіка >4%; сприятливий
+        # ресурсний контекст; погода НЕ обмежує». Фікстур подає всі
+        # три, інакше перевірялися б дві з трьох.
+        r = М.застосувати_поправки(75000, М.КУКУРУДЗА, {
+            "soil_texture_class": "LOAM",
             "cec": 15.0, "organic_matter": 4.5, "weather_limiting": False})
         self.assertAlmostEqual(r["adjusted_from"], 78750, places=6)
         self.assertAlmostEqual(r["adjusted_to"], 82500, places=6)
 
+    def test_Q03_Q04_G8_без_ресурсного_контексту_НЕ_працює(self):
+        """Третя умова тригера, якої код не перевіряв зовсім."""
+        r = М.застосувати_поправки(75000, М.КУКУРУДЗА, {
+            "soil_texture_class": "SANDY LOAM",
+            "cec": 15.0, "organic_matter": 4.5, "weather_limiting": False})
+        self.assertTrue(r["adjusted_equals_base"])
+        журнал = {з["adjustment_id"]: з for з in r["log"]}
+        self.assertEqual(журнал["G8"]["state"], "NOT_APPLIED")
+        self.assertIn("НЕ сприятливий", журнал["G8"]["why"])
+
     def test_Q05_G8_не_працює_за_обмежувальної_погоди(self):
         r = М.застосувати_поправки(75000, М.КУКУРУДЗА, {
+            "soil_texture_class": "LOAM",
             "cec": 15.0, "organic_matter": 4.5, "weather_limiting": True})
         self.assertIsNone(r["adjusted_from"])
         self.assertTrue(r["adjusted_equals_base"])
@@ -234,6 +278,7 @@ class ПеревіркиКниги(unittest.TestCase):
 
     def test_Q12_невідома_погода_не_дає_надбавки_G8(self):
         r = М.застосувати_поправки(75000, М.КУКУРУДЗА, {
+            "soil_texture_class": "LOAM",
             "cec": 15.0, "organic_matter": 4.5, "weather_limiting": None})
         self.assertTrue(r["adjusted_equals_base"])
         журнал = {з["adjustment_id"]: з for з in r["log"]}
@@ -395,8 +440,13 @@ class МутаціїВаляться(unittest.TestCase):
         self.assertEqual(r["applied"], [])
 
     def test_відсоток_норми_НЕ_відсоток_урожаю(self):
+        # Фікстур мусить СПРАЦЮВАТИ поправкою, інакше перевірка
+        # «у блоці немає інших чисел» виконується тривіально — просто
+        # тому, що скоригованих меж немає взагалі.
         r = М.застосувати_поправки(75000, М.КУКУРУДЗА, {
+            "soil_texture_class": "SANDY LOAM",
             "cec": 7.0, "organic_matter": 2.0, "weather_limiting": False})
+        self.assertTrue(r["applied"], "фікстур не спрацював поправкою")
         self.assertTrue(r["a_percent_of_seed_rate_is_not_a_percent_of_yield"])
         self.assertTrue(r["this_block_creates_no_delta_y_and_no_money"])
         # Перевіряється відсутність ЧИСЛА врожаю чи грошей, а не підрядок:
