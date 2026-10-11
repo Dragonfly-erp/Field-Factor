@@ -3788,7 +3788,9 @@
         "the_two_units_are_the_same_measured_thing": true,
         "no_conversion_is_performed": true,
         "interpolation_between_tested_steps_permitted": null,
-        "why_the_arm_table_flag_does_not_apply": "there are no tested steps: the source recommends a band and reports no arms, so there is nothing to interpolate between"
+        "why_the_arm_table_flag_does_not_apply": "there are no tested steps: the source recommends a band and reports no arms, so there is nothing to interpolate between",
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_linear_scaling_is_not_merely_forbidden_but_meaningless_here": "the source reports no density steps and no yield at any of them, so there is no slope to scale: the record carries a recommended band and nothing that could be multiplied"
       }
     }
   ],
