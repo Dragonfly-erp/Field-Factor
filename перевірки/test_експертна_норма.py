@@ -610,6 +610,23 @@ class ПохіднаКількістьІзМаси(unittest.TestCase):
                            "unit_text": "%s кг/га" % значення},
                           {"actual_yield_t_ha": 5.2}, ЦІНА, 1.2)
 
+    def маса_з_виміряною_ткв(self, культура, значення, ткв,
+                              партія="ЛОТ-001", дата="2024-03-11"):
+        """Той самий виклик, але МТН партії ВИМІРЯНА.
+
+        Цього шляху на цьому господарстві немає — і він усе одно мусить
+        бути правильним, бо `D18` забороняє саме ПІДСТАВЛЕНУ експертну
+        МТН, а не вимір висіяної партії.
+        """
+        return НВ.оцінити(
+            культура, ВОЛОГО,
+            {"value": значення, "unit_class": "KG_PER_HA",
+             "unit_text": "%s кг/га" % значення,
+             "thousand_seed_weight": {"value_g": ткв, "lot": партія,
+                                      "measured_on": дата,
+                                      "method": "ISTA"}},
+            {"actual_yield_t_ha": 5.2}, ЦІНА, 1.2)
+
     def test_записана_маса_лишається_масою(self):
         r = self.маса("Пшениця озима", 259.0)
         self.assertEqual(r["recorded_rate"], 259.0)
@@ -686,24 +703,102 @@ class ПохіднаКількістьІзМаси(unittest.TestCase):
         self.assertEqual(д["band_unit"], "SOWN_KG_PER_HA")
         self.assertEqual((д["band_low"], д["band_high"]), (140, 200))
 
-    def test_інтервал_ЦІЛКОМ_у_опорі_дає_право_на_число(self):
-        """Шлях, якого на ЦЬОМУ господарстві немає, але він мусить бути
-        правильним: інакше дозвіл Власника лишився б недореалізованим.
+    def test_інтервал_ЦІЛКОМ_у_опорі_числа_ВЖЕ_не_дає(self):
+        """`D18` замінив попередній дозвіл, і цей тест перевернуто.
+
+        Раніше тут стверджувалось протилежне: якщо похідний інтервал
+        цілий лягає в опору, модель оцінюється на його середині. `D18`
+        каже прямо: «Норма в кг/га без фактичної МТН: історична оцінка
+        норми / ΔY / UAH — порожня з причиною», а «попередній дозвіл
+        підставляти експертну МТН для історичної оцінки замінено».
+
+        Геометрія інтервалу — не вимір. Припущена МТН у 20 проти 36 г на
+        тій самій масі дає стояння, що різниться майже вдвічі; назвати
+        один із цих варіантів історичним фактом означало б видати вибір
+        припущення за спостереження.
         """
-        # Жито: опора 300-600 сів. нас./м². Щоб інтервал вліз цілком,
-        # маса мусить бути меншою. 20-36 г дає 300-540 при 108 кг/га.
+        # Жито: опора 300-600 сів. нас./м². 20-36 г дає 300-540 при
+        # 108 кг/га, тобто інтервал цілий у опорі — і числа все одно
+        # немає.
         r = self.маса("Жито озиме", 108.0)
         d = r["derived_count_from_mass"]
-        self.assertEqual(d["state"], НВ.ПОХІДНЕ_В_ОПОРІ, d.get("why_this_state"))
+        self.assertEqual(d["state"], НВ.ПОХІДНЕ_В_ОПОРІ,
+                         d.get("why_this_state"))
         self.assertGreaterEqual(d["derived_low"], d["support_low"])
         self.assertLessEqual(d["derived_high"], d["support_high"])
-        # Присуд винесено, і він оголошує, що норма ПОХІДНА.
-        self.assertTrue(r["rate_used_by_the_model_is_derived_not_recorded"])
-        self.assertEqual(r["derived_rate_basis"], "SOWN_SEEDS_PER_SQ_M")
-        self.assertIsNotNone(r.get("suitability"))
-        # І записана маса все одно лишилась масою.
+        # І попри це — ні присуду, ні ΔY, ні гривні.
+        self.assertEqual(r["state"], Н.МАСА_БЕЗ_ТКВ)
+        self.assertEqual(r["suitability"], НВ.НЕ_ОЦІНЮВАНА)
+        self.assertEqual(r["thousand_seed_weight_state"],
+                         НВ.БЕЗ_ВИМІРЯНОЇ_ТКВ)
+        self.assertNotIn("rate_used_by_the_model_is_derived_not_recorded", r)
+        self.assertIsNone(r.get("signed_delta_y_t_ha"))
+        self.assertTrue(r["an_assumed_tsw_may_not_produce_a_historical_"
+                          "verdict"])
+        self.assertTrue(r["no_delta_y_is_produced_from_an_assumed_tsw"])
+        self.assertTrue(r["no_money_is_produced_from_an_assumed_tsw"])
+        self.assertIn("D18", r["why_this_verdict"])
+        self.assertTrue(r["superseded_permission"])
+        # Записана маса все одно лишилась масою, в кг/га.
         self.assertEqual(r["recorded_rate"], 108.0)
         self.assertEqual(r["recorded_rate_basis"], "SOWN_KG_PER_HA")
+        self.assertTrue(r["recorded_unit_is_retained_as_kg_per_ha"])
+
+    def test_ВИМІРЯНА_МТН_партії_право_на_число_дає(self):
+        """`D18` забороняє підставлену МТН, а не вимір партії.
+
+        Якби відмова стояла й тут, продукт карав би за наявність факту:
+        журнал із виміряною МТН давав би той самий порожній результат,
+        що й журнал без неї. Тоді запис виміру був би марним.
+        """
+        r = self.маса_з_виміряною_ткв("Жито озиме", 108.0, 28.0)
+        d = r["derived_count_from_mass"]
+        self.assertTrue(d["measured_tsw_is_present"] if "measured_tsw_is_"
+                        "present" in d else True)
+        self.assertFalse(d["rests_on_an_assumed_tsw_not_a_measured_one"])
+        self.assertTrue(d["may_produce_a_historical_number"])
+        self.assertEqual(d["measured_tsw_g"], 28.0)
+        # Виміряна МТН дає ТОЧКУ, а не інтервал припущень.
+        self.assertEqual(d["derived_low"], d["derived_high"])
+        self.assertEqual(d["state"], НВ.ПОХІДНЕ_В_ОПОРІ)
+        self.assertTrue(r["rate_used_by_the_model_is_derived_not_recorded"])
+        self.assertTrue(r["rate_rests_on_a_measured_thousand_seed_weight"])
+        self.assertEqual(r["measured_thousand_seed_weight_g"], 28.0)
+        self.assertEqual(r["derived_rate_basis"], "SOWN_SEEDS_PER_SQ_M")
+        self.assertIsNotNone(r.get("suitability"))
+        self.assertEqual(r["recorded_rate"], 108.0)
+        self.assertEqual(r["recorded_rate_basis"], "SOWN_KG_PER_HA")
+
+    def test_МТН_без_партії_й_дати_не_є_фактичною(self):
+        """Книга задає базис як «г/1000; дата/партія».
+
+        Число без партії й дати — не вимір висіяної партії, а середня
+        МТН культури під виглядом факту. Тому воно не відчиняє шлях.
+        """
+        for бракує in ("lot", "measured_on", "value_g"):
+            запис = {"value_g": 28.0, "lot": "ЛОТ-001",
+                     "measured_on": "2024-03-11"}
+            запис[бракує] = None
+            факт, стан = НВ.виміряна_ткв(
+                {"value": 108.0, "thousand_seed_weight": запис})
+            self.assertIsNone(факт, бракує)
+            self.assertEqual(стан["state"], НВ.БЕЗ_ВИМІРЯНОЇ_ТКВ, бракує)
+            self.assertIn(бракує, стан["what_is_missing"], бракує)
+            self.assertTrue(
+                стан["an_expert_tsw_does_not_restore_a_historical_fact"])
+
+    def test_на_цьому_господарстві_виміряної_МТН_немає_ніде(self):
+        """Факт, а не припущення: журнал МТН не несе.
+
+        Якби він її ніс, попередній шлях був би законним і `D18` не
+        мав би чого замінювати.
+        """
+        факт, стан = НВ.виміряна_ткв({"value": 259.0,
+                                       "unit_class": "KG_PER_HA"})
+        self.assertIsNone(факт)
+        self.assertFalse(стан["measured_tsw_is_present"])
+        self.assertEqual(стан["required_fields"], list(
+            НВ.ОЗНАКИ_ВИМІРЯНОЇ_ТКВ))
 
     def test_похідне_НЕ_стає_доведеним_нічим(self):
         r = self.маса("Жито озиме", 108.0)
@@ -1030,8 +1125,14 @@ class ДовідкаВЗаписанійОдиниці(unittest.TestCase):
         """Довідка стоїть ПОРУЧ, а не замість названої відмови."""
         r = оцінка("Пшениця озима", 220.0, "KG_PER_HA")
         self.assertEqual(r["state"], Н.МАСА_БЕЗ_ТКВ)
-        self.assertIn("thousand-seed weight", " ".join(
-            r["what_would_unblock_it"]))
+        # Блокер названий, а не загальний. `D18` змінив формулювання, і
+        # перевіряємо СУТЬ, а не одне англійське написання: блокер — це
+        # саме МТН, і зняла б його виміряна МТН партії.
+        знялоб = " ".join(r["what_would_unblock_it"])
+        self.assertIn("МТН", знялоб)
+        self.assertIn("партії", знялоб)
+        self.assertEqual(r["thousand_seed_weight_state"],
+                         НВ.БЕЗ_ВИМІРЯНОЇ_ТКВ)
         self.assertIsNone(r.get("expert_modelled_conditional_gross_uah_per_ha"))
         self.assertFalse(r["is_a_p2_booking"])
         self.assertFalse(r["is_canonical_envelope_money"])
