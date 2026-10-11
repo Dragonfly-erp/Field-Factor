@@ -132,6 +132,23 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО 150–200 (ранньостиглі)"
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -221,6 +238,23 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО 200–250 (середньоранні)"
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -305,6 +339,23 @@
     "genotype_kind": {
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО 260–300 (середньостиглі)"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -393,6 +444,23 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО 300–350 (середньостиглі)"
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -480,6 +548,24 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО 350–400 (середньопізні)"
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A/B: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A",
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -561,6 +647,23 @@
     "genotype_kind": {
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО 200–260; середовище високої врожайності (потенціал >12 т/га)"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -645,6 +748,23 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО 180–300; середовище середньої врожайності (6,3–9,4 т/га), водолімітоване"
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -726,6 +846,23 @@
     "genotype_kind": {
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО 150–300; середовище низької врожайності (<6,3 т/га), водолімітоване"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -817,6 +954,24 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО ≤200"
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A/B: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A",
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -905,6 +1060,23 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО 150–250"
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A; клас за фазовими опадами, НЕ за річною сумою",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -991,6 +1163,24 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО 150–260"
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A/B: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A",
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -1076,6 +1266,24 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО 250–300 (ДН Стяг)"
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B/C: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "B",
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -1160,6 +1368,24 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО 150–200"
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A/B: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A",
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -1240,6 +1466,23 @@
     "genotype_kind": {
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО 150–220"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -1324,6 +1567,23 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО 150–250"
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -1405,6 +1665,23 @@
     "genotype_kind": {
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО 150–250"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "C: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -1491,6 +1768,24 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ДКС 3050 (ФАО 200)"
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A/B: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A",
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -1575,6 +1870,23 @@
     "genotype_kind": {
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Анові КС (ФАО 220)"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A; клас за фазовими опадами, НЕ за річною сумою",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -1661,6 +1973,24 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ДКС 4531 (ФАО 350)"
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A/B: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A",
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -1746,6 +2076,24 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ДКС 4608 (ФАО 380)"
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A/B: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A",
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -1826,6 +2174,24 @@
     "genotype_kind": {
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО 180–300"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "B/C: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "B",
+      "C"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -1918,6 +2284,24 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО 200–300"
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A/B: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A",
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -2002,6 +2386,23 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО ≤180 (тільки)"
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A; клас за фазовими опадами, НЕ за річною сумою",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -2084,6 +2485,11 @@
     "genotype_kind": {
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Недостатнє вологозабезпечення · LAURO, ФАО 300. Ґрунт і фазові опади ще треба зіставити."
+    },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Недостатнє вологозабезпечення",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -2168,6 +2574,11 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Середнє вологозабезпечення · LAURO, ФАО 300. Не прирівнювати до одного порогу річних опадів."
     },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Середнє вологозабезпечення",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -2250,6 +2661,11 @@
     "genotype_kind": {
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Достатнє вологозабезпечення · LAURO, ФАО 300. Умови придатності — за джерелом, не довільне «>300 мм»."
+    },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Достатнє вологозабезпечення",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -2334,6 +2750,11 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Недостатнє вологозабезпечення · ACUSTICA, ФАО 350. Окремий генетичний приклад."
     },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Недостатнє вологозабезпечення",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -2416,6 +2837,11 @@
     "genotype_kind": {
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Середнє вологозабезпечення · ACUSTICA, ФАО 350. Джерельна густота нижча, ніж у LAURO."
+    },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Середнє вологозабезпечення",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -2500,6 +2926,11 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Достатнє вологозабезпечення · ACUSTICA, ФАО 350."
     },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Достатнє вологозабезпечення",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -2572,6 +3003,11 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Слабкий пісок · локальний орієнтир · ЄКО близько 7 або нижче; ОР і фазові опади мають бути враховані."
     },
+    "weather_class": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Слабкий пісок · локальний орієнтир",
+     "why": null
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -2643,6 +3079,11 @@
     "genotype_kind": {
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Кращий ґрунт · локальний орієнтир · ЄКО близько 15; ОР і фазові дощі можуть змінити доцільність."
+    },
+    "weather_class": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Кращий ґрунт · локальний орієнтир",
+     "why": null
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -2717,6 +3158,11 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Названий сприятливий кейс · ЄКО 15,14; ОР 3,2%; 405,3 мм ЛИШЕ якщо це вегетація; дощі в критичних фазах."
     },
+    "weather_class": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Названий сприятливий кейс",
+     "why": null
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -2788,6 +3234,11 @@
     "genotype_kind": {
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Крайній малоресурсний сценарій · Лише крайня локальна гіпотеза; не звичайна норма для слабкого ґрунту."
+    },
+    "weather_class": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "Крайній малоресурсний сценарій",
+     "why": null
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -2868,6 +3319,11 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО 200–250; фіксований качан"
     },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Дефіцит опадів у липні",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -2946,6 +3402,11 @@
     "genotype_kind": {
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО 250–300; флекс"
+    },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Баланс опадів (не визначено)",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -3026,6 +3487,11 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО 300+"
     },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Високий ризик посухи",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -3104,6 +3570,11 @@
     "genotype_kind": {
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "ФАО 200–280"
+    },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Баланс опадів (не визначено)",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -3218,6 +3689,11 @@
      "subtype_text": null,
      "subtype_is_not_a_gate": true
     },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Опади у вікні сівби та сходів; без моделювання ґрунтового запасу води",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -3308,6 +3784,11 @@
      "subtype_text": null,
      "subtype_is_not_a_gate": true
     },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "оптимальне зволоження",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -3393,6 +3874,11 @@
      "kind": "HYBRID_F1_REQUIRED",
      "subtype_text": null,
      "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Опади у вікні сівби та сходів; без моделювання ґрунтового запасу води",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -3486,6 +3972,24 @@
      "subtype_text": null,
      "subtype_is_not_a_gate": true
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A/B: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A",
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -3577,6 +4081,11 @@
      "subtype_text": null,
      "subtype_is_not_a_gate": true
     },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "за наявності вологи",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -3666,6 +4175,24 @@
      "state": "EXTRACTED",
      "original": "сорт (популяційний)",
      "kind": "OPEN_POLLINATED_VARIETY_REQUIRED"
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A/B: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A",
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -3757,6 +4284,24 @@
      "subtype_text": null,
      "subtype_is_not_a_gate": true
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A/B: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A",
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -3843,6 +4388,24 @@
      "kind": "HYBRID_F1_REQUIRED",
      "subtype_text": null,
      "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A/B: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A",
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -3931,6 +4494,24 @@
      "subtype_text": null,
      "subtype_is_not_a_gate": true
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A/B: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A",
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -4011,6 +4592,24 @@
      "kind": "HYBRID_F1_REQUIRED",
      "subtype_text": null,
      "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A/B: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A",
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -4099,6 +4698,24 @@
      "subtype_text": null,
      "subtype_is_not_a_gate": true
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A/B: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A",
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -4186,6 +4803,24 @@
      "subtype_text": null,
      "subtype_is_not_a_gate": true
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A/B: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A",
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -4261,6 +4896,11 @@
      "kind": "HYBRID_OR_VARIETY",
      "why": "рядок приймає і гібрид, і сорт"
     },
+    "weather_class": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": "континентально-помірний",
+     "why": null
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -4333,6 +4973,11 @@
     "genotype_kind": {
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "—"
+    },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "дефіцит опадів восени",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -4408,6 +5053,10 @@
      "original": "сорти-популяції та композитні гібриди (1990-ті)",
      "kind": "HYBRID_OR_VARIETY",
      "why": "рядок приймає і гібрид, і сорт"
+    },
+    "weather_class": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -4497,6 +5146,10 @@
      "kind": "HYBRID_OR_VARIETY",
      "why": "рядок приймає і гібрид, і сорт"
     },
+    "weather_class": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -4585,6 +5238,24 @@
      "subtype_text": null,
      "subtype_is_not_a_gate": true
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A/B: клас за опадами критичних фаз; W08/W09. Не річна сума й не автоматичний червень–липень.",
+     "classes": [
+      "A",
+      "B"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -4670,6 +5341,11 @@
      "kind": "HYBRID_F1_REQUIRED",
      "subtype_text": null,
      "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "вологий",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -4761,6 +5437,23 @@
      "subtype_text": null,
      "subtype_is_not_a_gate": true
     },
+    "weather_class": {
+     "state": "EXTRACTED",
+     "original": "A; клас за фазовими опадами, НЕ за річною сумою",
+     "classes": [
+      "A"
+     ],
+     "defined_by": "W09",
+     "thresholds_mm": {
+      "A_at_least": 60,
+      "B_from": 40,
+      "C_below": 40
+     },
+     "window_days_required": 30,
+     "crop_of_the_rule": "MAIZE_GRAIN",
+     "thresholds_are_expert_classification_not_a_proven_limit": true,
+     "no_a_plus_class_was_invented": true
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -4840,6 +5533,10 @@
      "kind": "HYBRID_F1_REQUIRED",
      "subtype_text": "напівкарликовий гібрид (PR45D03)",
      "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -4921,6 +5618,10 @@
      "subtype_text": null,
      "subtype_is_not_a_gate": true
     },
+    "weather_class": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -5000,6 +5701,10 @@
      "kind": "HYBRID_F1_REQUIRED",
      "subtype_text": null,
      "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "original": null
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -5083,6 +5788,11 @@
      "original": "PT305; оптимальні умови отримання сходів; ґрунт середнього/високого бонітету.",
      "why": "рядок не говорить про тип генотипу"
     },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Фазові опади / отримання сходів",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -5164,6 +5874,11 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "PT305; оптимальні умови отримання сходів.",
      "why": "рядок не говорить про тип генотипу"
+    },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Фазові опади / отримання сходів",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -5247,6 +5962,11 @@
      "original": "PT305; оптимальні умови отримання сходів.",
      "why": "рядок не говорить про тип генотипу"
     },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Фазові опади / отримання сходів",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -5321,6 +6041,11 @@
      "original": "MAS · малий ризик втрат сходів",
      "why": "рядок не говорить про тип генотипу"
     },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "малий ризик втрат сходів",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -5394,6 +6119,11 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "MAS · вищий ризик втрат сходів",
      "why": "рядок не говорить про тип генотипу"
+    },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "вищий ризик втрат сходів",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -5471,6 +6201,11 @@
      "original": "MAS · малий ризик втрат сходів",
      "why": "рядок не говорить про тип генотипу"
     },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "малий ризик втрат сходів",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -5546,6 +6281,11 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "MAS · вищий ризик втрат сходів",
      "why": "рядок не говорить про тип генотипу"
+    },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "вищий ризик втрат сходів",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -5623,6 +6363,11 @@
      "original": "MAS · малий ризик втрат сходів",
      "why": "рядок не говорить про тип генотипу"
     },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "малий ризик втрат сходів",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -5698,6 +6443,11 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "MAS · вищий ризик втрат сходів",
      "why": "рядок не говорить про тип генотипу"
+    },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "вищий ризик втрат сходів",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -5777,6 +6527,11 @@
      "original": "MAS · малий ризик втрат сходів",
      "why": "рядок не говорить про тип генотипу"
     },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "малий ризик втрат сходів",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -5855,6 +6610,11 @@
      "original": "MAS · вищий ризик втрат сходів",
      "why": "рядок не говорить про тип генотипу"
     },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "вищий ризик втрат сходів",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -5927,6 +6687,11 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "За достатнього часу розвитку Власник назвав верхню норму.",
      "why": "рядок не говорить про тип генотипу"
+    },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Фазові опади / отримання сходів",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -6003,6 +6768,11 @@
      "original": "Практика Власника при широкорядному посіві.",
      "why": "рядок не говорить про тип генотипу"
     },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Фазові опади / отримання сходів",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -6075,6 +6845,11 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Загальний робочий орієнтир Власника.",
      "why": "рядок не говорить про тип генотипу"
+    },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Фазові опади / отримання сходів",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -6151,6 +6926,11 @@
      "original": "Вузькорядна сівалка; Horsch Pronto — названа Власником.",
      "why": "рядок не говорить про тип генотипу"
     },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Фазові опади / отримання сходів",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -6223,6 +7003,11 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Власник допускає до 800 тис. при пізнішому висіві.",
      "why": "рядок не говорить про тип генотипу"
+    },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Фазові опади / отримання сходів",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -6298,6 +7083,11 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "DSV Україна; кліматично придатне вікно, залежно від регіону.",
      "why": "рядок не говорить про тип генотипу"
+    },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Фазові опади / отримання сходів",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -6377,6 +7167,11 @@
      "kind": "HYBRID_F1_REQUIRED",
      "subtype_text": "Гібрид, галузистий",
      "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "'Опади в нормі'",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -6458,6 +7253,11 @@
      "subtype_text": "Гібрид, галузистий",
      "subtype_is_not_a_gate": true
     },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Достатня волога",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
+    },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -6535,6 +7335,11 @@
      "original": "Сорт лінійний, НЕ гібрид",
      "kind": "HYBRID_OR_VARIETY",
      "why": "рядок приймає і гібрид, і сорт"
+    },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "'Опади в нормі'",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
@@ -6614,6 +7419,11 @@
      "kind": "HYBRID_F1_REQUIRED",
      "subtype_text": null,
      "subtype_is_not_a_gate": true
+    },
+    "weather_class": {
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "original": "Дефіцит вологи",
+     "why": "рядок описує погоду якісно й класу W09 не називає; порогів у такого опису немає"
     },
     "fao_and_ear_type_are_independent_features": true,
     "extraction_is_conservative_and_versioned": true,
