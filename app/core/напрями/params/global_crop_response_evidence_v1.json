@@ -3256,21 +3256,34 @@
       "role": "EXPERT_RESPONSE_MODEL",
       "evidence_strength": "LOW",
       "verified": {
-        "primary_source_read": false,
+        "primary_source_read": "ABSTRACT_ONLY",
         "date": "2026-10-11",
-        "by": "the publisher answers HTTP 403 in this environment; the tested span and response family are carried from the lead as given and everything else is declared expert",
-        "what_is_absent": "fitted parameters, optima by date, dispersion"
+        "what_was_read": "the publisher's abstract, retrieved in full from Crossref (api.crossref.org/works/10.2134/agronj2007.0210) and read here. The publisher's own full text still answers HTTP 403 in this environment.",
+        "what_the_abstract_establishes": [
+          "the tested arms are FIVE SOWN SEEDING RATES, 43 000 to 560 000 seeds/ha",
+          "38-cm rows",
+          "cultivars of relative maturity 2.8 to 4.9",
+          "2003 to 2005, May and/or June planting dates",
+          "yield and economic return explained with a variation of a Mitscherlich equation",
+          "Optimum PLANT POPULATION 108 000-232 000 plants/ha for May planting and 238 000-282 000 plants/ha for June planting",
+          "economically optimum plant populations 7 to 33 percent below the optimum ones",
+          "the paper's own conclusion that seeding rates below those currently recommended could lower seed cost without reducing yield"
+        ],
+        "what_is_still_absent": "the fitted Mitscherlich coefficients, the per-date parameter sets and any dispersion. Those remain EXPERT in this model and are labelled so."
       },
       "source": {
-        "authors": "De Bruin & Pedersen",
+        "authors": "Lee C. D., Egli D. B., TeKrony D. M.",
         "year": 2008,
-        "title": "Soybean seed yield response to planting date and seeding rate in the Upper Midwest",
-        "journal": "Agronomy Journal 100",
+        "title": "Soybean Response to Plant Population at Early and Late Planting Dates in the Mid-South",
+        "journal": "Agronomy Journal 100(4): 971-976",
         "doi": "10.2134/agronj2007.0210",
-        "publication_type": "MULTI_SITE_MULTI_YEAR_RATE_BY_DATE_TRIAL",
-        "site_years": null,
+        "url": "https://doi.org/10.2134/agronj2007.0210",
+        "publication_type": "MULTI_YEAR_SEEDING_RATE_BY_PLANTING_DATE_TRIAL",
+        "site_years": "2003-2005, May and/or June planting dates",
         "countries": 1,
-        "design": "sown seeding rates from 43 000 to 560 000 seeds per ha crossed with planting dates, Mitscherlich response",
+        "region": "Mid-South United States",
+        "design": "five SOWN seeding rates, 43 000 to 560 000 seeds per ha, crossed with normal and late planting dates; cultivars of relative maturity 2.8 to 4.9; 38-cm rows; yield and economic return explained with a variation of a Mitscherlich equation",
+        "row_spacing_cm_in_the_source": 38,
         "water_regime": "WATER_REGIME_NOT_RECORDED"
       },
       "overlap_claim_id": "overlap.d1.rate_vs_soil_fertility",
@@ -3410,7 +3423,9 @@
       "transfer_limits": [
         "THIS MODEL CANNOT BE EVALUATED ON THIS FARM AS RECORDED: soybean rates are recorded in kilograms per hectare and no thousand-seed weight or germination is recorded, so the field-season returns a named unit blocker",
         "the anchor's environment and maturity groups are not this farm's",
-        "optimum ESTABLISHED stands differ from optimum SOWN rates and the two are not equated"
+        "optimum ESTABLISHED stands differ from optimum SOWN rates and the two are not equated",
+        "ROW SPACING DIFFERS FROM THIS FARM'S DECLARED PRACTICE: the source used 38-cm rows, while the Owner declares 25 cm for soybean. This is a named difference, not a blocker, and it is NOT corrected by any factor: no source gives a row-spacing conversion for this response.",
+        "REGION AND MATURITY DIFFER: Mid-South United States, relative maturity 2.8 to 4.9. Transfer to this farm is not established by the abstract."
       ],
       "may_produce": [
         "A_SIGNED_CONDITIONAL_DELTA_Y_IN_T_PER_HA",
@@ -3440,6 +3455,35 @@
         "interpolation_inside_the_declared_support_is_the_mechanism": true,
         "extrapolation_beyond_the_declared_support_permitted": false,
         "why_context_only": null
+      },
+      "bibliography_was_corrected": {
+        "what_was_wrong": "the record carried the authors and title of De Bruin & Pedersen 2008, «Soybean Seed Yield Response to Planting Date and Seeding Rate in the Upper Midwest», together with the DOI 10.2134/agronj2007.0210 — which belongs to a DIFFERENT 2008 Agronomy Journal soybean paper. Two papers were conflated into one citation.",
+        "how_it_was_resolved": "both DOIs were resolved against Crossref, which is a primary bibliographic record and WAS read here: 10.2134/agronj2007.0210 = Lee, Egli & TeKrony 2008, Agron. J. 100(4):971-976; 10.2134/agronj2007.0115 = De Bruin & Pedersen 2008, Agron. J. 100(3):696-703. The record's own design description — sown rates 43 000 to 560 000 crossed with planting dates, Mitscherlich response — matches the FORMER, so the DOI was right and the authors and title were wrong.",
+        "what_was_NOT_changed_and_why": "the basis stayed SOWN_SEEDS_PER_HA and the support span stayed 43 000-560 000. An earlier reading of this record concluded it was a basis mislabel that should be retyped to ESTABLISHED_PLANTS_PER_HA, because the title says «plant population». That conclusion was WRONG, and the execution addendum warned against exactly it: «Не міняти SOWN на ESTABLISHED лише за словом population у назві. Перевірити design/arms.» The arms were checked. The abstract states verbatim: «five seeding rates (43,000 to 560,000 seeds ha-1)». The TREATMENTS are sown seeding rates; plant population is the RESPONSE variable the paper models. Flipping the basis would have broken a correct record.",
+        "corrected_on": "2026-10-11"
+      },
+      "published_optima_are_on_a_different_basis": {
+        "published_quantity": "OPTIMUM_PLANT_POPULATION_AT_HARVEST_RELATED_BASIS",
+        "may_planting_plants_per_ha": [
+          108000,
+          232000
+        ],
+        "june_planting_plants_per_ha": [
+          238000,
+          282000
+        ],
+        "economically_optimum_is_below_the_agronomic_one_by_percent": [
+          7,
+          33
+        ],
+        "must_not_be_used_as_the_sown_optimum": true,
+        "why": "D19 · sown seeds and established plants are different measured things. The published optima are PLANT POPULATIONS; this model's optimum is declared in SOWN seeds. Substituting one for the other would equate a stand with a sowing, which no recorded fact on this farm supports.",
+        "this_is_why_the_expert_optimum_stays_expert": true
+      },
+      "shape_is_confirmed_by_the_read_abstract": {
+        "confirmed": "the abstract names «a variation of a Mitscherlich equation» and defines the optimum at 95 percent of the estimated maximum, i.e. a SATURATING response with no interior maximum. The model expresses that as a steep lower side and a near-flat upper one (deficit_above_optimum 0.02), which the paper's own conclusion supports.",
+        "no_curve_was_recentred_on_a_workbook_midpoint": true,
+        "shape_family_is_read_but_its_coefficients_are_not": true
       }
     },
     {
