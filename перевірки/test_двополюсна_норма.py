@@ -1114,5 +1114,133 @@ class ЧотириКлітиниНезалежні(unittest.TestCase):
         self.assertTrue(к["downside_must_not_be_shown_as_a_gain"])
 
 
+class ОднаПравдаПроГрошіВКлітині(unittest.TestCase):
+    """Одне рішення про гривню знімає ВСІ грошові ключі клітини.
+
+    ЗНАЙДЕНО ВЛАСНОЮ ПЕРЕВІРКОЮ, не за завданням. `_гроші_клітинки`
+    забирав `signed_uah_per_ha`, бо клітина не є джерельною переносною
+    моделлю відгуку, — а та сама клітина далі несла
+    `positive_prospective_gross_uah_per_ha`, бо це число приходило з
+    читання прямо, мимо рішення. Клітина одночасно казала «майбутньої
+    гривні з цього не рахуємо» і показувала гривню. Під активним UI
+    читач побачив би саме число.
+    """
+
+    def ворота(self):
+        return {"eligible": True, "price_uah_t": "7000", "state": "VALUED",
+                "crop": "SYNTHETIC", "price_class": "MARKET_REFERENCE"}
+
+    def клітина_без_джерельної_моделі(self, **інше):
+        return D1._клітинка(
+            D1.ЗОВНІШНІЙ, D1.МАЙБУТНЄ, {}, 0.28, self.ворота(),
+            positive_prospective_gross_uah_per_ha="1960.00",
+            positive_prospective_gross_opportunity_t_ha=0.28,
+            is_a_source_qualified_response_model=None,
+            money_stream="EXPERT_MODELLED_CONDITIONAL_GROSS",
+            computed_from=D1.ДЖЕРЕЛО_ЕКСПЕРТНЕ, **інше)
+
+    def test_жоден_грошовий_ключ_не_переживає_відмову(self):
+        к = self.клітина_без_джерельної_моделі()
+        self.assertIsNone(к["signed_uah_per_ha"])
+        self.assertIsNone(к["positive_prospective_gross_uah_per_ha"])
+        self.assertIsNone(к["money_stream"])
+        self.assertTrue(к["money_withheld_because"])
+        self.assertTrue(
+            к["one_decision_clears_every_money_key_not_just_one"])
+
+    def test_знято_саме_перелічено_а_не_тихо(self):
+        к = self.клітина_без_джерельної_моделі()
+        self.assertEqual(к["money_keys_cleared_by_the_single_decision"],
+                         ["money_stream",
+                          "positive_prospective_gross_uah_per_ha"])
+        self.assertIn("два протилежні твердження",
+                      к["why_those_money_keys_were_cleared"])
+
+    def test_ТОННИ_лишаються_бо_це_інше_твердження(self):
+        """Фізична величина й її оцінка — різні речі.
+
+        Забрати тонни разом із гривнею означало б сказати, що й
+        можливості немає. Відмовлено саме в ОЦІНЦІ.
+        """
+        к = self.клітина_без_джерельної_моделі()
+        self.assertEqual(к["positive_prospective_gross_opportunity_t_ha"],
+                         0.28)
+        self.assertEqual(к["signed_t_ha"], 0.28)
+
+    def test_жодне_число_що_закінчується_на_uah_не_вціліло(self):
+        """Перебір іде по ІМЕНІ, тому майбутній ключ теж не обійде."""
+        к = self.клітина_без_джерельної_моделі(
+            some_future_total_uah_per_ha="4242.00")
+        self.assertIsNone(к["some_future_total_uah_per_ha"])
+        self.assertIn("some_future_total_uah_per_ha",
+                      к["money_keys_cleared_by_the_single_decision"])
+
+    def test_із_джерельною_моделлю_гривня_лишається(self):
+        """Інакше перевірка стерегла б просто «ніколи не платити»."""
+        к = D1._клітинка(
+            D1.ЗОВНІШНІЙ, D1.МАЙБУТНЄ, {}, 0.28, self.ворота(),
+            positive_prospective_gross_uah_per_ha="1960.00",
+            is_a_source_qualified_response_model=True,
+            computed_from=D1.ДЖЕРЕЛО_ЕКСПЕРТНЕ)
+        self.assertEqual(к["signed_uah_per_ha"], "1960.00")
+        self.assertEqual(к["positive_prospective_gross_uah_per_ha"],
+                         "1960.00")
+        self.assertIsNone(к["money_withheld_because"])
+
+    def test_минуле_не_зачеплене(self):
+        """Історична діагностична гривня така, як була."""
+        к = D1._клітинка(D1.ЗОВНІШНІЙ, D1.МИНУЛЕ, {}, -0.28, self.ворота())
+        self.assertEqual(к["signed_uah_per_ha"], "-1960.00")
+        self.assertIsNone(к["money_withheld_because"])
+
+
+class МайбутнєЧислоНеПрогноз(unittest.TestCase):
+    """Дзеркало минулого не оголошується підтвердженим прогнозом."""
+
+    def нижче_довідки(self):
+        """Поле-сезон, який СПРАВДІ дає майбутнє число.
+
+        Соняшник 45 000 нас./га лежить нижче довідки умов, тому
+        історична кара існує — а разом із нею й дзеркальна майбутня
+        можливість. Пропустити цю перевірку означало б нічого не
+        стерегти.
+        """
+        from app.core.напрями import норма_відгук as НВ
+        r = НВ.оцінити(
+            "Соняшник",
+            {"seasonal_climate": {"precipitation_mm": 420.0},
+             "soil_context": {"CEC_cmol_kg": 15.0, "organic_matter": 3.0}},
+            {"value": 45000.0, "unit_class": "SEEDS_PER_HA",
+             "unit_text": "45 тис. нас./га"},
+            {"actual_yield_t_ha": 3.0},
+            {"eligible": False, "state": "NO_PRICE", "crop": "x"}, 1.2)
+        self.assertIsNotNone(r.get("forward_numeric_state"),
+                             "проба мусить давати майбутнє число")
+        return r
+
+    def test_стан_майбутнього_числа_НАЗВАНИЙ(self):
+        from app.core.напрями import норма_відгук as НВ
+        self.assertEqual(НВ.МАЙБУТНЄ_НЕВІДОМЕ, "FUTURE_NUMERIC_UNKNOWN")
+
+    def test_відповідь_оголошує_дзеркало_і_відмовляється_від_прогнозу(self):
+        from app.core.напрями import норма_відгук as НВ
+        r = self.нижче_довідки()
+        self.assertEqual(r["forward_numeric_state"], НВ.МАЙБУТНЄ_НЕВІДОМЕ)
+        self.assertEqual(r["forward_magnitude_origin"],
+                         НВ.МАЙБУТНЄ_ДЗЕРКАЛО)
+        self.assertFalse(r["is_an_independently_validated_future_response"])
+        self.assertFalse(r["is_a_source_qualified_response_model"])
+        self.assertTrue(r["no_forecast_is_implied_by_the_forward_reading"])
+        self.assertIn("прочитана вдруге",
+                      r["why_future_is_not_independently_validated"])
+
+    def test_дзеркало_і_кара_це_ОДНА_величина(self):
+        from app.core.напрями import норма_відгук as НВ
+        r = self.нижче_довідки()
+        self.assertEqual(abs(r["signed_delta_y_t_ha"]),
+                         r["forward_opportunity_signed_delta_y_t_ha"])
+        self.assertTrue(r["they_must_never_be_summed"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
