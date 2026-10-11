@@ -1,6 +1,6 @@
 {
   "schema": "fieldfactor.global-crop-response-evidence/v1.0",
-  "model_version": "global-crop-response-evidence/1.11.0",
+  "model_version": "global-crop-response-evidence/1.12.0",
   "last_verified": "2026-10-10",
   "what_this_is": "One versioned offline registry of WORLD research facts about genotype and seeding-density yield response. Farm data never enters this file. No country, region, farm or field decides a match: matching uses agronomic context only. Multiple geographically relevant studies are retained with actual experimental population and soil/water context, but no source becomes an executable field coefficient until the recorded alternative and weather/soil/N comparability are established.",
   "runtime_network_access": false,
@@ -2535,7 +2535,17 @@
           "solar_radiation_mj_m2": "radiation is read for audit; no anchor in this library conditioned a rate response on it"
         },
         "unmodelled_dimensions_are_disclosed_not_absorbed": true,
-        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover"
+        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover",
+        "derived_rate_conversion": {
+          "permitted_by": "Owner clarification relayed 2026-10-11 (coordinator comment 6108302230 section 5): a scientifically or expertly sourced APPROXIMATE thousand-seed weight is permitted where a measured one is missing. It is a SEPARATE derived LOW estimate, never a measured seed count, and it does not license inventing historical observations",
+          "recorded_unit_is_preserved_as_recorded": true,
+          "is_a_measured_seed_count": false,
+          "is_a_separate_derived_low_estimate": true,
+          "uncertainty_is_propagated_across_the_whole_assumed_range": true,
+          "target_basis": "SOWN_SEEDS_PER_HA",
+          "state": "NO_DEFENSIBLE_THOUSAND_SEED_WEIGHT_ANCHOR",
+          "why": "this model's basis is already a count of sown seeds, so no mass conversion is needed for it"
+        }
       },
       "source_anchors": [
         {
@@ -2733,7 +2743,17 @@
           "solar_radiation_mj_m2": "radiation is read for audit; no anchor in this library conditioned a rate response on it"
         },
         "unmodelled_dimensions_are_disclosed_not_absorbed": true,
-        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover"
+        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover",
+        "derived_rate_conversion": {
+          "permitted_by": "Owner clarification relayed 2026-10-11 (coordinator comment 6108302230 section 5): a scientifically or expertly sourced APPROXIMATE thousand-seed weight is permitted where a measured one is missing. It is a SEPARATE derived LOW estimate, never a measured seed count, and it does not license inventing historical observations",
+          "recorded_unit_is_preserved_as_recorded": true,
+          "is_a_measured_seed_count": false,
+          "is_a_separate_derived_low_estimate": true,
+          "uncertainty_is_propagated_across_the_whole_assumed_range": true,
+          "target_basis": "SOWN_SEEDS_PER_HA",
+          "state": "NO_DEFENSIBLE_THOUSAND_SEED_WEIGHT_ANCHOR",
+          "why": "this model's basis is already a count of sown seeds, so no mass conversion is needed for it"
+        }
       },
       "source_anchors": [
         {
@@ -2933,7 +2953,17 @@
           "solar_radiation_mj_m2": "radiation is read for audit; no anchor in this library conditioned a rate response on it"
         },
         "unmodelled_dimensions_are_disclosed_not_absorbed": true,
-        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover"
+        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover",
+        "derived_rate_conversion": {
+          "permitted_by": "Owner clarification relayed 2026-10-11 (coordinator comment 6108302230 section 5): a scientifically or expertly sourced APPROXIMATE thousand-seed weight is permitted where a measured one is missing. It is a SEPARATE derived LOW estimate, never a measured seed count, and it does not license inventing historical observations",
+          "recorded_unit_is_preserved_as_recorded": true,
+          "is_a_measured_seed_count": false,
+          "is_a_separate_derived_low_estimate": true,
+          "uncertainty_is_propagated_across_the_whole_assumed_range": true,
+          "target_basis": "SOWN_SEEDS_PER_HA",
+          "state": "NO_DEFENSIBLE_THOUSAND_SEED_WEIGHT_ANCHOR",
+          "why": "this model's basis is already a count of sown seeds, so no mass conversion is needed for it"
+        }
       },
       "source_anchors": [
         {
@@ -3131,7 +3161,33 @@
           "solar_radiation_mj_m2": "radiation is read for audit; no anchor in this library conditioned a rate response on it"
         },
         "unmodelled_dimensions_are_disclosed_not_absorbed": true,
-        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover"
+        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover",
+        "derived_rate_conversion": {
+          "permitted_by": "Owner clarification relayed 2026-10-11 (coordinator comment 6108302230 section 5): a scientifically or expertly sourced APPROXIMATE thousand-seed weight is permitted where a measured one is missing. It is a SEPARATE derived LOW estimate, never a measured seed count, and it does not license inventing historical observations",
+          "recorded_unit_is_preserved_as_recorded": true,
+          "is_a_measured_seed_count": false,
+          "is_a_separate_derived_low_estimate": true,
+          "uncertainty_is_propagated_across_the_whole_assumed_range": true,
+          "target_basis": "ESTABLISHED_PLANTS_PER_SQ_M",
+          "thousand_seed_weight": {
+            "assumed_high_g": 55,
+            "assumed_low_g": 40,
+            "primary_source_read": true,
+            "read_on": "2026-10-11",
+            "source": "Teagasc, Sowing and varieties, winter cereals: the seed-rate formula is stated with a thousand-grain weight of 40-55 g for wheat and barley",
+            "source_url": "https://teagasc.ie/crops/crops/cereal-crops/winter-cereals/sowing-and-varieties/",
+            "what_the_source_does_not_give": "it gives an advisory RANGE for the formula, not this farm's seed lots. A seed lot outside 40-55 g is entirely possible and would move the derived count proportionally"
+          },
+          "state": "A_DERIVED_COUNT_MAY_BE_COMPUTED_WITH_ITS_INTERVAL",
+          "second_assumption_required": {
+            "what": "FIELD_ESTABLISHMENT_FRACTION",
+            "assumed_low": 0.6,
+            "assumed_high": 0.85,
+            "source": "Teagasc states that field germination often falls to 60-70 per cent although the laboratory minimum is 85 per cent, and its own worked example assumes 70 per cent",
+            "sown_seeds_are_not_established_plants": true,
+            "this_assumption_is_declared_separately_from_the_tsw": true
+          }
+        }
       },
       "source_anchors": [
         {
@@ -3328,7 +3384,17 @@
           "solar_radiation_mj_m2": "radiation is read for audit; no anchor in this library conditioned a rate response on it"
         },
         "unmodelled_dimensions_are_disclosed_not_absorbed": true,
-        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover"
+        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover",
+        "derived_rate_conversion": {
+          "permitted_by": "Owner clarification relayed 2026-10-11 (coordinator comment 6108302230 section 5): a scientifically or expertly sourced APPROXIMATE thousand-seed weight is permitted where a measured one is missing. It is a SEPARATE derived LOW estimate, never a measured seed count, and it does not license inventing historical observations",
+          "recorded_unit_is_preserved_as_recorded": true,
+          "is_a_measured_seed_count": false,
+          "is_a_separate_derived_low_estimate": true,
+          "uncertainty_is_propagated_across_the_whole_assumed_range": true,
+          "target_basis": "SOWN_SEEDS_PER_HA",
+          "state": "NO_DEFENSIBLE_THOUSAND_SEED_WEIGHT_ANCHOR",
+          "why": "no labelled, verifiable thousand-seed-weight range for soybean was reachable from this environment: the figures the search surfaced came from tables whose units were not labelled, and this project does not record numbers it has not read in a primary source"
+        }
       },
       "source_anchors": [
         {
@@ -3516,7 +3582,25 @@
           "solar_radiation_mj_m2": "radiation is read for audit; no anchor in this library conditioned a rate response on it"
         },
         "unmodelled_dimensions_are_disclosed_not_absorbed": true,
-        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover"
+        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover",
+        "derived_rate_conversion": {
+          "permitted_by": "Owner clarification relayed 2026-10-11 (coordinator comment 6108302230 section 5): a scientifically or expertly sourced APPROXIMATE thousand-seed weight is permitted where a measured one is missing. It is a SEPARATE derived LOW estimate, never a measured seed count, and it does not license inventing historical observations",
+          "recorded_unit_is_preserved_as_recorded": true,
+          "is_a_measured_seed_count": false,
+          "is_a_separate_derived_low_estimate": true,
+          "uncertainty_is_propagated_across_the_whole_assumed_range": true,
+          "target_basis": "SOWN_SEEDS_PER_SQ_M",
+          "thousand_seed_weight": {
+            "assumed_high_g": 36,
+            "assumed_low_g": 20,
+            "primary_source_read": false,
+            "read_on": "2026-10-11",
+            "source": "Lounsbury, Smith, Mirsky et al. (2022), Seed size variability has implications for achieving cover cropping goals, Agricultural & Environmental Letters 7, e20080: seed counts of 27 lots of commercially available winter rye spanned 28 000 to 50 000 seeds per kg, which is 20 to 36 g per thousand seeds",
+            "source_doi": "10.1002/ael2.20080",
+            "what_the_source_does_not_give": "the full text was not reachable from this environment; the measured seed-count range was read from the abstract. The paper's own conclusion is that mass-based rates must be ACCOMPANIED by density metrics, because the same 125 kg/ha gave 3.0 versus 5.6 million live seeds per hectare across its lots — a nearly twofold spread"
+          },
+          "state": "A_DERIVED_COUNT_MAY_BE_COMPUTED_WITH_ITS_INTERVAL"
+        }
       },
       "source_anchors": [
         {
@@ -3707,7 +3791,25 @@
           "solar_radiation_mj_m2": "radiation is read for audit; no anchor in this library conditioned a rate response on it"
         },
         "unmodelled_dimensions_are_disclosed_not_absorbed": true,
-        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover"
+        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover",
+        "derived_rate_conversion": {
+          "permitted_by": "Owner clarification relayed 2026-10-11 (coordinator comment 6108302230 section 5): a scientifically or expertly sourced APPROXIMATE thousand-seed weight is permitted where a measured one is missing. It is a SEPARATE derived LOW estimate, never a measured seed count, and it does not license inventing historical observations",
+          "recorded_unit_is_preserved_as_recorded": true,
+          "is_a_measured_seed_count": false,
+          "is_a_separate_derived_low_estimate": true,
+          "uncertainty_is_propagated_across_the_whole_assumed_range": true,
+          "target_basis": "PURE_LIVE_SEEDS_PER_SQ_M",
+          "state": "NO_DEFENSIBLE_THOUSAND_SEED_WEIGHT_ANCHOR",
+          "why": "no labelled, verifiable thousand-seed-weight range for field pea was reachable from this environment, for the same reason. Pure live seeds would additionally need a germination and purity assumption of its own",
+          "second_assumption_required": {
+            "what": "GERMINATION_AND_PURITY_FRACTION",
+            "assumed_low": null,
+            "assumed_high": null,
+            "source": null,
+            "why_absent": "pure live seeds need a germination and purity fraction, and no verifiable anchor for it was reachable here. Without it the chain mass to PLS has two unknowns, not one",
+            "sown_seeds_are_not_pure_live_seeds": true
+          }
+        }
       },
       "source_anchors": [
         {
@@ -3889,7 +3991,17 @@
           "solar_radiation_mj_m2": "radiation is read for audit; no anchor in this library conditioned a rate response on it"
         },
         "unmodelled_dimensions_are_disclosed_not_absorbed": true,
-        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover"
+        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover",
+        "derived_rate_conversion": {
+          "permitted_by": "Owner clarification relayed 2026-10-11 (coordinator comment 6108302230 section 5): a scientifically or expertly sourced APPROXIMATE thousand-seed weight is permitted where a measured one is missing. It is a SEPARATE derived LOW estimate, never a measured seed count, and it does not license inventing historical observations",
+          "recorded_unit_is_preserved_as_recorded": true,
+          "is_a_measured_seed_count": false,
+          "is_a_separate_derived_low_estimate": true,
+          "uncertainty_is_propagated_across_the_whole_assumed_range": true,
+          "target_basis": "SOWN_SEEDS_PER_SQ_M",
+          "state": "NO_DEFENSIBLE_THOUSAND_SEED_WEIGHT_ANCHOR",
+          "why": "this model's basis is already a count of sown seeds, so no mass conversion is needed for it"
+        }
       },
       "source_anchors": [
         {

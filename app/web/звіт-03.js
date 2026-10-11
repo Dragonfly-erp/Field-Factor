@@ -1341,6 +1341,26 @@ window.Фактор03 = (() => {
     RECORDED_RATE_IS_INSIDE_THE_ADVISORY_BAND:'записане число В МЕЖАХ довідкової смуги',
     RECORDED_RATE_IS_ABOVE_THE_ADVISORY_BAND:'записане число ВИЩЕ довідкової смуги',
   };
+  /* ПОХІДНА КІЛЬКІСТЬ ІЗ МАСИ · дозвіл Власника §5. Дозвіл не на
+     число, а на ОКРЕМУ похідну оцінку з пронесеною невизначеністю,
+     тому в інтерфейсі це завжди ІНТЕРВАЛ із оголошеним припущенням. */
+  const d1DerivedStates={
+    DERIVED_COUNT_INTERVAL_LIES_WHOLLY_INSIDE_THE_SUPPORT:'увесь похідний інтервал лежить у перевіреній опорі',
+    DERIVED_COUNT_INTERVAL_LIES_WHOLLY_OUTSIDE_THE_SUPPORT:'увесь похідний інтервал лежить ПОЗА перевіреною опорою',
+    DERIVED_COUNT_INTERVAL_STRADDLES_THE_SUPPORT_BOUNDARY:'похідний інтервал ПЕРЕТИНАЄ межу опори',
+    NO_DEFENSIBLE_THOUSAND_SEED_WEIGHT_ANCHOR_FOR_THIS_CROP:'захищуваного якоря маси тисячі насінин для цієї культури немає',
+    THE_SECOND_CONVERSION_ASSUMPTION_HAS_NO_ANCHOR:'друге припущення перетворення без якоря',
+  };
+  function d1DerivedMarkup(e) {
+    const d=e?.derived_count_from_mass;
+    if(!d)return '';
+    const стан=d1DerivedStates[String(d.state||'').trim()];
+    const інтервал=isApiNumber(d.derived_low)&&isApiNumber(d.derived_high)
+      ? `<p class="е03-derived-interval">Похідна кількість із маси: <b>${esc(d1RateNumber(d.derived_low,d.target_basis))} – ${esc(d1RateNumber(d.derived_high,d.target_basis))}</b> за припущеної маси тисячі насінин ${esc(String((d.thousand_seed_weight_assumed_g||[]).join('–')))} г${d.second_assumption_range?` і польової схожості ${esc(String(d.second_assumption_range.map(v=>Math.round(v*100)+' %').join('–')))}`:''}. Перевірена опора моделі: ${esc(d1RateNumber(d.support_low,d.target_basis))} – ${esc(d1RateNumber(d.support_high,d.target_basis))}.</p>`:'';
+    return `<div class="е03-derived"><p class="е03-derived-state">${esc(стан||'стан похідного перетворення не названо')}.</p>${інтервал}
+      <p class="е03-derived-note">Це ОКРЕМА похідна оцінка низької доказовості, а НЕ виміряна кількість насінин: ні маси тисячі насінин, ні схожості в даних господарства немає ніде. Записана норма лишається в кілограмах такою, як її записали. Відповідь тут — весь інтервал, а не його середина.</p>
+      <details class="е03-derived-why"><summary>Звідки припущення?</summary>${d.thousand_seed_weight_source?`<p>${esc(d.thousand_seed_weight_source)}</p>`:''}${d.thousand_seed_weight_doi?`<p>DOI ${esc(d.thousand_seed_weight_doi)}</p>`:''}${d.thousand_seed_weight_primary_source_read===false?'<p>Повний текст цього джерела з цього середовища недосяжний: діапазон прочитано з реферату, і це сказано тут, а не замовчано.</p>':''}${d.what_the_tsw_source_does_not_give?`<p><b>Чого джерело НЕ дає:</b> ${esc(d.what_the_tsw_source_does_not_give)}</p>`:''}${d.second_assumption_source?`<p><b>Друге припущення (${esc(d.second_assumption||'')}):</b> ${esc(d.second_assumption_source)}</p>`:''}${d.why?`<p>${esc(d.why)}</p>`:''}${d.why_this_state?`<p>${esc(d.why_this_state)}</p>`:''}</details></div>`;
+  }
   /* GO §C: там, де числа бути не може, поле-сезон не лишається в тиші —
      поруч із названою відмовою стоїть агрономічна довідка В ТІЙ САМІЙ
      одиниці. Довідка нічого не рахує: ні тонн, ні гривень, ні оптимуму,
@@ -1376,7 +1396,7 @@ window.Фактор03 = (() => {
     const придатність=рівень
       ? `<p class="е03-expert-applicability">Придатність входів: ${esc(рівень)}.${непокрито.length?` Смуга чутливості НЕ покриває: ${esc(непокрито.join(', '))} — ці виміри прочитані й названі, але точкову оцінку вони не рухали, і множника розширення для них не вигадано.`:''}</p>`:'';
     if(!isApiNumber(e.signed_delta_y_t_ha))
-      return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}${придатність}${пояснення||присуд?'':`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number)||'Присуд не винесено, причина не названа.')}</p>`}${пояснення?`<p class="е03-expert-absent">${esc(пояснення)}</p>`:''}${!присуд&&(e.why||e.why_no_number)?`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number))}</p>`:''}${d1RateReferenceMarkup(e)}</section>`;
+      return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}${придатність}${пояснення||присуд?'':`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number)||'Присуд не винесено, причина не названа.')}</p>`}${пояснення?`<p class="е03-expert-absent">${esc(пояснення)}</p>`:''}${!присуд&&(e.why||e.why_no_number)?`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number))}</p>`:''}${d1DerivedMarkup(e)}${d1RateReferenceMarkup(e)}</section>`;
     const грн=e.expert_modelled_conditional_gross_uah_per_ha;
     const гроші=грн
       ? `<b class="е03-expert-money">${esc(d1SignedMoney(грн))}</b> <small>умовна ВАЛОВА величина недобору за моделлю · не доведені гроші, не проведення й не чистий результат</small>`

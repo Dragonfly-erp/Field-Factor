@@ -1192,6 +1192,49 @@ def перевірити_експертний_відгук(поля):
     каже(all(e.get("what_would_unblock_it") for e in маса),
          "і сказано, ЩО саме зняло б блокер")
 
+    # ── ПОХІДНА КІЛЬКІСТЬ ІЗ МАСИ · ДОЗВІЛ ВЛАСНИКА §5 ──────────────
+    #
+    # Дозвіл на приблизну ТКВ — це НЕ обіцянка покриття. Тут
+    # перевіряється, що перетворення відбулось і що його стан НАЗВАНИЙ
+    # на кожному поле-сезоні в кілограмах, а право на число виникло
+    # рівно там, де інтервал цілий у опорі.
+    стани_похідного = collections.Counter(
+        (e.get("derived_count_from_mass") or {}).get("state") for e in маса)
+    print("    похідне перетворення маси:")
+    for ст, n in стани_похідного.most_common():
+        print("      %-56s %d" % (ст, n))
+    каже(all(e.get("derived_count_from_mass") for e in маса),
+         "кожне поле-сезон у кілограмах несе блок похідного перетворення")
+    каже(all((e["derived_count_from_mass"].get("state")) for e in маса),
+         "і його стан НАЗВАНИЙ усюди")
+    каже(not any(e["derived_count_from_mass"].get("is_a_measured_seed_count")
+                 for e in маса),
+         "похідна кількість НІДЕ не оголошена виміряною")
+    каже(all(e["recorded_mass_is_kept_as_recorded"] for e in маса),
+         "записана маса НІДЕ не підмінена похідною кількістю")
+    з_інтервалом = [e for e in маса
+                    if e["derived_count_from_mass"].get("derived_low")
+                    is not None]
+    каже(all(e["derived_count_from_mass"]["derived_low"]
+             < e["derived_count_from_mass"]["derived_high"]
+             for e in з_інтервалом),
+         "де інтервал є, він справжній інтервал, а не точка",
+         "з інтервалом %d із %d" % (len(з_інтервалом), len(маса)))
+    каже(all(e["derived_count_from_mass"][
+                 "uncertainty_is_propagated_across_the_whole_assumed_range"]
+             for e in з_інтервалом),
+         "і невизначеність пронесена через увесь припущений діапазон")
+    # ПРАВО НА ЧИСЛО — РІВНО ТАМ, ДЕ ІНТЕРВАЛ ЦІЛИЙ У ОПОРІ.
+    в_опорі = [e for e in маса if e["derived_count_from_mass"].get("state")
+               == "DERIVED_COUNT_INTERVAL_LIES_WHOLLY_INSIDE_THE_SUPPORT"]
+    поза_опорою = [e for e in маса if e not in в_опорі]
+    каже(all(e.get("signed_delta_y_t_ha") is None for e in поза_опорою),
+         "де інтервал не цілий у опорі, числа НЕМА ніде",
+         "поза опорою або без якоря %d" % len(поза_опорою))
+    каже(all(e["a_conversion_that_cannot_decide_produces_no_number"]
+             for e in поза_опорою),
+         "і це оголошено прямо, а не виведено з відсутності числа")
+
     # ── GO §C · ДОВІДКА В ЗАПИСАНІЙ ОДИНИЦІ ПОРУЧ ІЗ ВІДМОВОЮ ───────
     #
     # Названа відмова — половина фрази GO. Друга половина: «and a

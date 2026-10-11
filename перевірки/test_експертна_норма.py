@@ -151,12 +151,29 @@ class ФормаКривої(unittest.TestCase):
 class ОдиниціНеПереводяться(unittest.TestCase):
 
     def test_маса_не_стає_насінинами(self):
+        """Перевіряється СУТЬ, а не текст причини.
+
+        Перша редакція шукала фразу «Thousand-seed weight» у `why`.
+        Після дозволу Власника §5 причина стала конкретнішою — вона
+        тепер називає похідний ІНТЕРВАЛ і те, чому він не дає права на
+        число. Текст змінився, межа ні: маса не стає кількістю, число
+        не зʼявляється, відмова НАЗВАНА.
+        """
         for культура in ("Пшениця озима", "Соя", "Горох", "Жито озиме"):
             r = оцінка(культура, 220.0, "KG_PER_HA")
-            self.assertEqual(r["state"], Н.МАСА_БЕЗ_ТКВ)
-            self.assertIsNone(r.get("signed_delta_y_t_ha"))
-            self.assertIn("Thousand-seed weight", r["why"])
-            self.assertTrue(r["what_would_unblock_it"])
+            self.assertEqual(r["state"], Н.МАСА_БЕЗ_ТКВ, культура)
+            self.assertIsNone(r.get("signed_delta_y_t_ha"), культура)
+            self.assertTrue(r["why"], культура)
+            self.assertTrue(r["what_would_unblock_it"], культура)
+            # Записане лишилось масою, і це сказано.
+            self.assertEqual(r["recorded_rate_basis"], "SOWN_KG_PER_HA",
+                             культура)
+            self.assertTrue(r["recorded_mass_is_kept_as_recorded"], культура)
+            # Похідне перетворення, якщо воно взагалі відбулось, права
+            # на число не дало й виміром себе не назвало.
+            d = r["derived_count_from_mass"]
+            self.assertNotEqual(d["state"], НВ.ПОХІДНЕ_В_ОПОРІ, культура)
+            self.assertFalse(d["is_a_measured_seed_count"], культура)
 
     def test_тисячі_насінин_це_ті_самі_насінини(self):
         """Масштаб 1000 законний: він не міняє виміряної РЕЧІ."""
@@ -572,6 +589,125 @@ class ПридатністьВходівІНевизначеність(unittest.
             "soil_context": {"CEC_cmol_kg": 14.6}})
         self.assertEqual(один["signed_delta_y_t_ha"],
                          другий["signed_delta_y_t_ha"])
+
+
+class ПохіднаКількістьІзМаси(unittest.TestCase):
+    """Уточнення Власника §5 · приблизна ТКВ дозволена, але як ІНТЕРВАЛ.
+
+    Дозвіл не на число, а на ОКРЕМУ похідну оцінку з пронесеною
+    невизначеністю. Тому тут стережеться рівно одне: право на число
+    виникає лише там, де інтервал ЦІЛИЙ лежить у опорі, бо інакше
+    відповідь визначає припущення, а не дані.
+    """
+
+    def маса(self, культура, значення):
+        return НВ.оцінити(культура, ВОЛОГО,
+                          {"value": значення, "unit_class": "KG_PER_HA",
+                           "unit_text": "%s кг/га" % значення},
+                          {"actual_yield_t_ha": 5.2}, ЦІНА, 1.2)
+
+    def test_записана_маса_лишається_масою(self):
+        r = self.маса("Пшениця озима", 259.0)
+        self.assertEqual(r["recorded_rate"], 259.0)
+        self.assertEqual(r["recorded_rate_basis"], "SOWN_KG_PER_HA")
+        self.assertTrue(r["recorded_mass_is_kept_as_recorded"])
+        self.assertTrue(r["no_measured_seed_count_exists_in_this_farm_data"])
+
+    def test_похідна_кількість_це_ІНТЕРВАЛ_а_не_число(self):
+        d = self.маса("Пшениця озима", 259.0)["derived_count_from_mass"]
+        self.assertIsNotNone(d["derived_low"])
+        self.assertIsNotNone(d["derived_high"])
+        self.assertLess(d["derived_low"], d["derived_high"])
+        self.assertTrue(d["the_interval_is_the_answer_not_its_midpoint"])
+        self.assertTrue(
+            d["uncertainty_is_propagated_across_the_whole_assumed_range"])
+        self.assertFalse(d["is_a_measured_seed_count"])
+        self.assertTrue(d["is_a_separate_derived_low_estimate"])
+        self.assertEqual(d["evidence_strength"], "LOW")
+
+    def test_ТКВ_несе_джерело_і_те_чого_джерело_НЕ_дає(self):
+        d = self.маса("Пшениця озима", 259.0)["derived_count_from_mass"]
+        self.assertEqual(d["thousand_seed_weight_assumed_g"], [40, 55])
+        self.assertIn("Teagasc", d["thousand_seed_weight_source"])
+        self.assertIn("seed lots", d["what_the_tsw_source_does_not_give"])
+
+    def test_пшениця_цілком_ПОЗА_опорою_і_це_знахідка(self):
+        """Під КОЖНОЮ дозволеною ТКВ записана маса дає стояння, якого
+        британське джерело не міряло. Це висновок, не відмова «бо нема».
+        """
+        r = self.маса("Пшениця озима", 259.0)
+        d = r["derived_count_from_mass"]
+        self.assertEqual(d["state"], НВ.ПОХІДНЕ_ПОЗА)
+        self.assertEqual(r["state"], Н.МАСА_БЕЗ_ТКВ)
+        self.assertIsNone(r.get("signed_delta_y_t_ha"))
+        self.assertGreater(d["derived_low"], d["support_high"])
+        self.assertIn("EVERY thousand-seed weight",
+                      " ".join(r["what_would_unblock_it"]))
+
+    def test_жито_НА_МЕЖІ_і_тому_числа_не_отримує(self):
+        r = self.маса("Жито озиме", 200.0)
+        d = r["derived_count_from_mass"]
+        self.assertEqual(d["state"], НВ.ПОХІДНЕ_НА_МЕЖІ)
+        self.assertIsNone(r.get("signed_delta_y_t_ha"))
+        self.assertTrue(r["a_conversion_that_cannot_decide_produces_no_number"])
+        self.assertLess(d["derived_low"], d["support_high"])
+        self.assertGreater(d["derived_high"], d["support_high"])
+
+    def test_де_якоря_ТКВ_немає_нічого_не_виводиться(self):
+        for культура in ("Соя", "Горох"):
+            r = self.маса(культура, 194.0)
+            d = r["derived_count_from_mass"]
+            self.assertIn(d["state"], (НВ.БЕЗ_ЯКОРЯ_ТКВ,
+                                       НВ.ДРУГЕ_ПРИПУЩЕННЯ_БЕЗ_ЯКОРЯ),
+                          культура)
+            self.assertTrue(d["why"], культура)
+            self.assertIsNone(d.get("derived_low"), культура)
+            self.assertIsNone(r.get("signed_delta_y_t_ha"), культура)
+
+    def test_друге_припущення_оголошене_ОКРЕМО_від_ТКВ(self):
+        """Посіяне не є стоянням, і це два різні припущення, не одне."""
+        d = self.маса("Пшениця озима", 259.0)["derived_count_from_mass"]
+        self.assertEqual(d["second_assumption"],
+                         "FIELD_ESTABLISHMENT_FRACTION")
+        self.assertEqual(d["second_assumption_range"], [0.60, 0.85])
+        self.assertIn("Teagasc", d["second_assumption_source"])
+
+    def test_довідка_в_кілограмах_нікуди_не_зникла(self):
+        """Власник: «Native-unit matching remains available where
+        justified.» Похідний шлях її не витісняє.
+        """
+        r = self.маса("Пшениця озима", 259.0)
+        self.assertTrue(r["a_conditional_band_in_the_recorded_unit_is_shown"])
+        д = r["rate_reference_in_the_recorded_unit"]
+        self.assertEqual(д["band_unit"], "SOWN_KG_PER_HA")
+        self.assertEqual((д["band_low"], д["band_high"]), (140, 200))
+
+    def test_інтервал_ЦІЛКОМ_у_опорі_дає_право_на_число(self):
+        """Шлях, якого на ЦЬОМУ господарстві немає, але він мусить бути
+        правильним: інакше дозвіл Власника лишився б недореалізованим.
+        """
+        # Жито: опора 300-600 сів. нас./м². Щоб інтервал вліз цілком,
+        # маса мусить бути меншою. 20-36 г дає 300-540 при 108 кг/га.
+        r = self.маса("Жито озиме", 108.0)
+        d = r["derived_count_from_mass"]
+        self.assertEqual(d["state"], НВ.ПОХІДНЕ_В_ОПОРІ, d.get("why_this_state"))
+        self.assertGreaterEqual(d["derived_low"], d["support_low"])
+        self.assertLessEqual(d["derived_high"], d["support_high"])
+        # Присуд винесено, і він оголошує, що норма ПОХІДНА.
+        self.assertTrue(r["rate_used_by_the_model_is_derived_not_recorded"])
+        self.assertEqual(r["derived_rate_basis"], "SOWN_SEEDS_PER_SQ_M")
+        self.assertIsNotNone(r.get("suitability"))
+        # І записана маса все одно лишилась масою.
+        self.assertEqual(r["recorded_rate"], 108.0)
+        self.assertEqual(r["recorded_rate_basis"], "SOWN_KG_PER_HA")
+
+    def test_похідне_НЕ_стає_доведеним_нічим(self):
+        r = self.маса("Жито озиме", 108.0)
+        self.assertFalse(r["is_a_historical_proven_cause"])
+        self.assertFalse(r["is_a_p2_booking"])
+        self.assertFalse(r["is_canonical_envelope_money"])
+        self.assertFalse(r["is_a_seeder_prescription"])
+        self.assertEqual(r["evidence_strength"], "LOW")
 
 
 class ДовідкаВЗаписанійОдиниці(unittest.TestCase):
