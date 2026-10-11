@@ -19,6 +19,8 @@ on:
       - "перевірки/test_сигнал_планувальника.py"
       - "перевірки/test_канонічна_матриця.py"
       - "перевірки/test_фазова_погода.py"
+      - "перевірки/test_норма_книга.py"
+      - "app/core/напрями/норма_книга.py"
       - "app/core/напрями/погода_фази.py"
       - "app/core/еталон/джерела.py"
       - "перевірки/компілятор_матриці.py"
@@ -104,6 +106,8 @@ jobs:
         run: python -X utf8 "перевірки/test_канонічна_матриця.py"
       - name: Pre-sowing phase climate · W09 scope, missing days, across-year quantiles
         run: python -X utf8 "перевірки/test_фазова_погода.py"
+      - name: Workbook is the single rate authority · no second rate truth
+        run: python -X utf8 "перевірки/test_норма_книга.py"
       - name: Farm-scoped API cache and price correctness on Windows and POSIX
         run: python -X utf8 "перевірки/test_господарства_й_кеш.py"
       - name: One-time sourced market quote import · no duplicate farm prices

@@ -336,14 +336,22 @@ class МутаціїВаляться(unittest.TestCase):
                else (п["cec_max"] - 1 if п["cec_max"] is not None else 10.0))
         ом = (п["om_min"] if п["om_min"] is not None
               else (п["om_max"] - 0.1 if п["om_max"] is not None else 2.0))
+        # СТРОК СІВБИ · дата всередині вікна рядка, коли вікно є.
+        ст = п["sowing_window"]
+        дата = None
+        if ст.get("state") == "EXTRACTED":
+            край = ст.get("from") or ст.get("to")
+            дата = "2024-%02d-%02d" % (край[0], край[1])
         return {"recorded_basis": рядок["basis"], "cec": єко,
                 "organic_matter": ом, "row_spacing_cm": міжряддя,
-                "documented_genotype": None}
+                "documented_genotype": None, "sowing_date": дата}
 
     def test_мутація_базису_робить_рядок_непридатним(self):
         рядок = copy.deepcopy(next(
             р for р in М.матриця()["maize_rate_rows"]
             if р["basis"] == М.ПОСІЯНІ
+            and р["predicates"]["sowing_window"]["state"]
+                != "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT"
             and р["predicates"]["cec_state"] != "NOT_EXTRACTABLE_FROM_THE_"
                                                 "ROW_TEXT"
             and р["predicates"]["row_spacing"]["state"] != "NOT_EXTRACTABLE_"
