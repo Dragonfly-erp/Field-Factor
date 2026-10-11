@@ -1,3 +1,11 @@
+> **SUPERSEDED · ІСТОРИЧНИЙ RECEIPT.** Цей файл фіксує виміри СТАРОГО
+> HEAD-а і більше не описує чинний стан D1. Заголовки «FINAL»,
+> «ACCEPTANCE» чи «GO» у ньому стосуються того моменту, а не сьогодні.
+> Чинний стан, присуди, покриття й відкриті питання —
+> `FF_D1_CURRENT_HEAD_ACCEPTANCE_2026-10-11.md`.
+> Файл не видалено свідомо: він несе аудиторський слід конкретного
+> HEAD-а. Класифікація за директивою координатора `#6108397864` §6.
+
 # FIELDFACTOR · D1 · PARTIAL DATA ACCEPTANCE · 2026-10-10
 
 Status: OWNER CLARIFICATION / BOUNDED IMPLEMENTATION ADDENDUM. Applies immediately to PR #70. General design principle for all nine directions; implementation remains D1 ONLY. Not a replacement for LOCKED Evidence/Missing/Data-State Contract.

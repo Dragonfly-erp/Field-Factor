@@ -1,3 +1,8 @@
+> **ЧИННИЙ ПЕРЕЛІК ДОСЛІДЖЕНИХ ДЖЕРЕЛ.** Самі джерела актуальні;
+> їхній стан у реєстрі міг змінитись. Авторитет один —
+> `app/core/напрями/params/global_crop_response_evidence_v1.json`,
+> а поточне покриття — `FF_D1_CURRENT_HEAD_ACCEPTANCE_2026-10-11.md`.
+
 # FieldFactor D1 — GLOBAL EVIDENCE LIBRARY · Verified research intake seeds
 2026-10-10 · TECHNICAL RESEARCH INPUT / NOT OWNER-LOCKED COEFFICIENTS
 
