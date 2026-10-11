@@ -765,3 +765,144 @@ assert(/Не встановлено/.test(порожняВнутр),
 
 console.log('PASS: Screen 03 seeding-rate child renders both poles × both origins, '
   +'keeps every sign, names every absence, and never lets a genotype number stand in for the rate');
+
+/* ── 14 · АГРОНОМІЧНА ЧИСЛОВА ТАБЛИЦЯ КНИГИ · Owner GO §5 ─────────────
+   Таблиця малюється ЛИШЕ для культур, якими керує канонічна книга, і
+   лише всередині чинної дитини «Норма висіву». Тут перевіряється, що
+   вона показує числа з їхнім базисом, правилом і джерелом — і при цьому
+   нічого не призначає. */
+function книжковийНапрям(extra) {
+  const e=Object.assign({
+    crop_is_governed_by_the_canonical_workbook:true,
+    rate_authority:{matrix_version:'FF-D1-SEED-MATRIX/1.0'},
+    recorded_rate:556000,
+    recorded_rate_basis:'SOWN_SEEDS_PER_HA',
+    recorded_rate_unit_text:'556 тис. шт/га',
+    workbook_state:'ROW_GIVES_A_POINT_NOT_A_BAND_SO_NO_DEFICIT_IS_ASSERTED',
+    workbook_rule_id:'V-R10',
+    workbook_direction:'RECORDED_RATE_IS_ABOVE_THE_ROW_VALUE',
+    workbook_range_role:'APPROXIMATE_POINT',
+    workbook_reference_band:{row_from:450000,row_to:550000,
+      adjusted_from:450000,adjusted_to:550000,adjustments_applied:[]},
+    basis_vocabulary_alignment:{product_basis:'SOWN_SEEDS_PER_HA',
+      workbook_basis:'SOWN_PHYSICAL_SEEDS_PER_HA',
+      is_a_vocabulary_alignment_not_a_unit_conversion:true},
+    conditions_read:{recorded_sowing_date:'2021-08-20',row_spacing_cm:null,
+      cation_exchange_capacity:15.45,organic_matter_percent:3.45,
+      soil_texture_class:'LOAM'},
+    workbook_rate_verdict:{
+      rule_id:'V-R10',row_basis:'SOWN_PHYSICAL_SEEDS_PER_HA',
+      range_role:'APPROXIMATE_POINT',rule_status:'ACTIVE_LOCAL_ESTIMATE',
+      evidence_strength:'LOW',source_ids:['L063'],
+      a_point_is_not_a_hard_limit:true,
+      why_this_verdict:'рядок книги дає ТОЧКУ, а не смугу',
+      sourced_sowing_windows:[
+        {rule_id:'DT04',window_text:'15–25 серпня',
+         verdict:'RECORDED_DATE_IS_INSIDE_THIS_WINDOW'},
+        {rule_id:'DT02',window_text:'5 серпня–1 жовтня',
+         verdict:'RECORDED_DATE_IS_INSIDE_THIS_WINDOW'}],
+      matrix_selection:{rows_considered:43,rows_sharing_the_recorded_basis:17,
+        applicable:[{rule_id:'V-R10',range_role:'APPROXIMATE_POINT'}],
+        conflicting_rows:null,
+        conflict_resolution:{set_aside:[{rule_id:'V-R08'},{rule_id:'V-R12'}]},
+        rows_that_decline_to_be_a_limit:[]},
+    },
+  },extra.expert||{});
+  return {direction_key:'hybrid',
+    component_assessments:Object.assign({
+      rate_bipolar_2x2:matrix({}),
+      rate_expert_response:e,
+      pre_sowing_phase_climate:extra.climate===undefined?{
+        state:'PRE_SOWING_WINDOWS_READ',decision_date:'2021-08-20',
+        windows:[{window:{window_id:'RAPE_SOWING_DT04_LOCAL'},
+          state:'PRE_SOWING_CLIMATOLOGY_READY',
+          years_complete:30,years_considered:30,
+          periods_agree_on_the_profile:null,
+          candidate_working_periods:[{period_id:'FULL_SERIES_BEFORE_THE_DECISION',
+            state:'QUANTILES_READY',n:30,p10_mm:2,p50_mm:12,p90_mm:32,
+            w09:{profile:null,state:'W09_IS_MAIZE_ONLY'}}]}],
+      }:extra.climate,
+    },extra.components||{})};
+}
+state.decisionChild='Норма висіву';
+const кн=context.__scoped
+  ?context.__detail(context.__scoped(книжковийНапрям({})))
+  :context.__detail(книжковийНапрям({}));
+
+/* 14а · ЧИСЛО СТОЇТЬ ПРИ КАНОНІЧНОМУ БАЗИСІ КНИГИ, А НЕ САМО. */
+assert(/450\s?000/.test(кн.replace(/ /g,' ')),
+  'the workbook effective interval must be shown');
+assert(/SOWN_PHYSICAL_SEEDS_PER_HA/.test(кн),
+  'the interval must carry the canonical workbook basis, never a bare number');
+assert(/V-R10/.test(кн),'the applicable workbook rule ID must be named');
+assert(/L063/.test(кн),'the source of the selected row must be named');
+assert(/ACTIVE_LOCAL_ESTIMATE/.test(кн),'the rule status must be visible');
+assert(/LOW/.test(кн),'the evidence strength must be visible');
+assert(/FF-D1-SEED-MATRIX\/1\.0/.test(кн),
+  'the authority of the numbers must be named');
+
+/* 14б · ТОЧКА НЕ ВИДАЄТЬСЯ ЗА МЕЖУ. */
+assert(/не тверда межа|НЕ є межею/.test(кн),
+  'a point role must say in words that it is not a hard limit');
+assert(/недобору не оголошено/.test(кн),
+  'a point must not produce a deficit statement');
+assert(/вище/.test(кн),'the direction of the recorded rate must still be stated');
+
+/* 14в · ТАБЛИЦЯ НІЧОГО НЕ ПРИЗНАЧАЄ Й НЕ ДАЄ ГРОШЕЙ. */
+assert(/не припис сівалці/.test(кн),
+  'the table must state it prescribes nothing');
+assert(/не є відсотком урожаю/.test(кн),
+  'the table must separate a seed-rate percent from a yield percent');
+assert(!/рекоменд/i.test(кн),'the table must issue no recommendation');
+/* Розмовна одиниця перевіряється САМЕ В ТАБЛИЦІ: повна деталь напряму
+   законно містить «Записана норма: 65 тис. насінин/га» в іншому місці,
+   і зріз по всій деталі ловив би чужий рядок замість свого. */
+const таблиця=блок(кн,'<section class="е03-wb">','</section>');
+assert(!/насінин|нас\.\/га|тис\. ?нас/.test(таблиця),
+  'the table must not fall back to the colloquial prescription unit');
+assert(!/грн|UAH|₴/.test(таблиця.replace(/е03-/g,'')),
+  'the agronomic table itself must carry no money');
+
+/* 14г · ПЕРЕДСІВНИЙ ШАР НАЗВАНИЙ І НЕ ЗЛИТИЙ ІЗ ФАКТИЧНОЮ ПОГОДОЮ. */
+assert(/p10\/p50\/p90/.test(кн),'the pre-sowing phase quantiles must be shown');
+assert(/n=30/.test(кн),'the coverage n of the quantiles must be shown');
+assert(/робочий період не обрано/.test(кн),
+  'the table must say no working period was chosen (D23)');
+assert(/W15|D24/.test(кн),
+  'the table must separate decision-time climate from the actual season');
+assert(/профіль A\/B\/C для цього вікна не рахувався/.test(кн),
+  'an uncomputed A/B/C profile must be named, not shown as a disagreement');
+
+/* 14д · ВІДКЛАДЕНІ Й КОНФЛІКТНІ РЯДКИ ВИДНО, А НЕ УСЕРЕДНЕНО. */
+assert(/V-R08/.test(кн)&&/V-R12/.test(кн),
+  'rows set aside as unverifiable must stay visible');
+assert(/звірити нічим/.test(кн),
+  'the reason a row was set aside must be named');
+const конфл=context.__detail(книжковийНапрям({expert:{
+  workbook_state:'APPLICABLE_ROWS_CONFLICT_AND_NO_TIE_BREAKER_IS_JUSTIFIED',
+  workbook_rule_id:null,workbook_reference_band:{},
+  workbook_rate_verdict:{conflicting_rows:[{rule_id:'G-C02'},{rule_id:'G-C03'}],
+    matrix_selection:{rows_considered:37,rows_sharing_the_recorded_basis:14,
+      applicable:[],conflicting_rows:[{rule_id:'G-C02'},{rule_id:'G-C03'}],
+      conflict_resolution:null,rows_that_decline_to_be_a_limit:[]}}}}));
+assert(/G-C02/.test(конфл)&&/G-C03/.test(конфл),
+  'a conflict must show both conflicting rule IDs');
+assert(/не усереднено/.test(конфл),
+  'a conflict must say it was not averaged');
+
+/* 14е · ЧУЖА КУЛЬТУРА ТАБЛИЦІ КНИГИ НЕ ОТРИМУЄ ЗОВСІМ. */
+const чужа=context.__detail(книжковийНапрям({
+  expert:{crop_is_governed_by_the_canonical_workbook:false}}));
+assert(!/FF-D1-SEED-MATRIX/.test(чужа),
+  'a crop the workbook does not govern must not get the workbook table');
+
+/* 14ж · ВІДСУТНІЙ ПЕРЕДСІВНИЙ ШАР — НАЗВАНА ВІДСУТНІСТЬ, НЕ НУЛЬ. */
+const безКлімату=context.__detail(книжковийНапрям({climate:{
+  state:'NO_DAILY_SERIES_FOR_THIS_WEATHER_POINT',
+  why:'добового ряду цієї метеоточки немає'}}));
+assert(/не встановлено/.test(безКлімату),
+  'a missing pre-sowing layer must be a named absence');
+assert(!/\b0 мм\b/.test(безКлімату),
+  'a missing pre-sowing layer must never render as zero millimetres');
+state.decisionChild=null;
+console.log('ok · agronomic numeric table of the canonical workbook');

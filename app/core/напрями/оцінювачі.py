@@ -25,6 +25,7 @@ from app.core.напрями import гібрид_d1 as D1
 from app.core.напрями.дані import r_bool as НД_r_bool
 from app.core.напрями import кількісно as КВ
 from app.core.напрями import наука as Н
+from app.core.напрями import норма_книга as КНИГА
 from app.core.напрями import (АВТОРИТЕТ_ПОПЕРЕДНІЙ, БЕЗ_АГРОВІКНА, БЕЗ_ВХОДУ,
                               БЕЗ_ЖУРНАЛУ, БЕЗ_ЗОНАЛЬНОГО_ВІДГУКУ,
                               БЕЗ_МОДЕЛІ, ДІЯ_ЛИШЕ_РЕЄСТР, ДІЯ_ЧИННА,
@@ -736,6 +737,14 @@ def гібрид(ц, дані, знак=None):
         # експертна оцінка · низька доказовість», власний потік грошей.
         # У клітини 2×2 не заходить: та описує опубліковані контрасти.
         "rate_expert_response": d1.get("rate_expert_response"),
+        # ── ПЕРЕДСІВНА ФАЗОВА КЛІМАТОЛОГІЯ · `W01`–`W15`, `D20`–`D24` ─
+        #
+        # Те, що можна було знати НА ДАТУ РІШЕННЯ, поруч із присудом про
+        # норму. Фактична погода сезону лишається окремим шаром: `W15` і
+        # `D24` забороняють карати за дощ, якого на дату сівби ніхто не
+        # міг знати, тому ці два шари не зливаються.
+        "pre_sowing_phase_climate": d1.get("pre_sowing_phase_climate"),
+        "the_pre_sowing_layer_is_not_the_actual_season_weather": True,
         # ── ФАКТ НОРМИ · ЗНАЧЕННЯ, ОРИГІНАЛЬНА ОСНОВА Й ДЖЕРЕЛО ──────
         #
         # Споживач сигналу не має лазити в контекст і не має розбирати
@@ -952,18 +961,77 @@ def сівба(ц, дані):
         "consequence": "the recorded seeding rate stays here as a documented "
                        "fact; its yield effect is evaluated once, by the "
                        "hybrid, variety and seeding-rate direction"})
-    о.missing_inputs.append("agronomic_sowing_window_for_this_crop")
-    о.missing_reasons.append({
-        "reason": БЕЗ_АГРОВІКНА,
-        "what_is_missing": "no sourced agronomic sowing window (optimal date "
-                           "range and seeding rate band) for this crop in "
-                           "this zone",
-        "consequence": "the sowing date cannot be called timely or late, and "
-                       "the practice is not declared favorable merely because "
-                       "two establishment risks were not detected"})
+    # ── ДЖЕРЕЛЬНЕ ВІКНО СІВБИ · ДЛЯ ДВОХ КУЛЬТУР ВОНО ТЕПЕР Є ───────
+    #
+    # ЩО ЦЕ ВИПРАВЛЯЄ. Напрям казав «no sourced agronomic sowing window
+    # for this crop» КОЖНІЙ культурі. Для озимого ріпаку це вже
+    # неправда: канонічна книга називає три різні вікна з датами —
+    # `DT02` допустиме 5.08–1.10, `DT03` дорадче 15.08–5.09, `DT04`
+    # локальне 15–25.08. Твердження «джерела немає» поряд із книгою, де
+    # воно є, — просто хибне.
+    #
+    # Три вікна НЕ зводяться в одне: `DT03` прямо каже, що дорадчий
+    # оптимум «не скасовує ширшого допустимого вікна», а `DT02` називає
+    # 1 жовтня крайнім пізнім строком, а не оптимумом. Тому присуд
+    # окремий по кожному вікну.
+    #
+    # Що НЕ змінилось: ΔY тут не народжується й далі. Вікно каже, чи
+    # дата в межах джерела, а не скільки центнерів це коштувало.
+    вікна = КНИГА.дата_у_вікнах(ц["crop"], дата)
+    з_датами = [в for в in вікна if в["state"] == "EXTRACTED"]
+    if з_датами:
+        о.components = dict(о.components, **{
+            "sourced_sowing_windows": вікна,
+            "sowing_date_vs_sourced_windows": [
+                {"rule_id": в["rule_id"], "window_text": в["window_text"],
+                 "verdict": в["verdict"], "rule_status": в["rule_status"]}
+                for в in з_датами],
+            "windows_are_not_averaged_into_one": True,
+            "why_not_averaged": "DT03 прямо каже, що дорадчий оптимум не "
+                                "скасовує ширшого допустимого вікна, а DT02 "
+                                "називає 1 жовтня крайнім пізнім строком, а "
+                                "не оптимумом. PR02 забороняє усереднювати "
+                                "різні придатні інтервали",
+            "the_window_says_nothing_about_yield": True,
+            "why_no_yield": "вікно каже, чи дата в межах джерела, а не "
+                            "скільки центнерів це коштувало. ΔY потребує "
+                            "окремої кривої (D26)",
+        })
+        о.observations.append({
+            "what": "recorded sowing date against the sourced windows of the "
+                    "canonical seeding matrix",
+            "authority": КНИГА.М.версія(),
+            "windows": [{"rule_id": в["rule_id"], "verdict": в["verdict"]}
+                        for в in з_датами],
+            # Вікна `DT*` — оголошені правила затвердженої книги, а не
+            # спостереження й не модельна оцінка.
+            "origin_type": E.OriginType.NORMATIVE_RULE})
+    else:
+        # Для решти культур, і для кукурудзи, чиє `DT01` називає межу
+        # нечітко («середина квітня»), твердження лишається — але
+        # точніше: не «джерела немає», а «джерело дат не дає».
+        о.missing_inputs.append("agronomic_sowing_window_for_this_crop")
+        о.missing_reasons.append({
+            "reason": БЕЗ_АГРОВІКНА,
+            "what_is_missing": (
+                "the canonical seeding matrix names a sowing window for this "
+                "crop but WITHOUT machine-readable dates"
+                if вікна else
+                "no sourced agronomic sowing window (optimal date range and "
+                "seeding rate band) for this crop in this zone"),
+            "named_windows_without_dates": [
+                {"rule_id": в["rule_id"], "why_no_dates": в["why_no_dates"]}
+                for в in вікна] or None,
+            "consequence": "the sowing date cannot be called timely or late, "
+                           "and the practice is not declared favorable merely "
+                           "because two establishment risks were not "
+                           "detected"})
     о.unknown.append({
         "what": "whether the sowing date and rate were agronomically suitable",
-        "why": "no established agronomic window to compare against",
+        "why": ("the recorded date is placed against each sourced window, but "
+                "neither the window nor this direction turns that into a "
+                "yield effect" if з_датами
+                else "no established agronomic window to compare against"),
         "explicit_warning": "the absence of a cold-start or dry-seedbed "
                             "finding is NOT evidence that the sowing decision "
                             "was optimal"})
@@ -995,10 +1063,18 @@ def сівба(ц, дані):
         "sowing_date_is_a_recorded_fact": фактична,
         "seeding_rate_recorded": норма is not None,
         "sowing_practice_optimality": "NOT_ESTABLISHED",
-        "why_not_established": ("no sourced agronomic window for this crop"
-                                if фактична else
-                                "no recorded sowing date AND no sourced "
-                                "agronomic window for this crop"),
+        # Оптимальність і далі НЕ встановлена — але причина тепер правдива
+        # для кожної культури окремо, а не одна на всіх.
+        "why_not_established": (
+            "the recorded date is placed against each sourced window of the "
+            "canonical matrix, but being inside a window is not a proven "
+            "yield optimum: no sourced curve maps date to yield"
+            if з_датами and фактична else
+            "no recorded sowing date, although the canonical matrix does "
+            "name dated windows for this crop" if з_датами else
+            "no sourced agronomic window for this crop" if фактична else
+            "no recorded sowing date AND no sourced agronomic window for "
+            "this crop"),
     })
 
     о.quantities = КВ.сівба_кількісно(дата, джерело_дати, норма, фактична)

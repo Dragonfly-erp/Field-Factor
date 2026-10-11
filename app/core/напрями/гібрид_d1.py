@@ -36,6 +36,8 @@ from app.core import evidence_runtime as E
 from app.core.напрями import кількісно as КВ
 from app.core.напрями import наука as Н
 from app.core.напрями import норма_відгук as НВ
+from app.core.напрями import норма_книга as КНИГА
+from app.core.напрями import погода_фази as ПФ
 from app.core.напрями import порівняння_норми as ПН
 from app.core.напрями import середовище as СР
 from app.core.напрями import (БЕЗ_ВХОДУ, БЕЗ_МОДЕЛІ, КОНТРАСТ_НЕ_ПРИЧИННИЙ,
@@ -2659,6 +2661,58 @@ def майбутній(вибір, знак, контекст, складові=
                         else НАУКИ_НЕ_ВИЙШЛО))
 
 
+def _передсівний_клімат(дані, ц, контекст, погода_сезону):
+    """Фазова кліматологія, доступна до сівби · по НАЗВАНИХ вікнах.
+
+    Віддає по одному запису на кожне оголошене вікно культури. Жодне
+    вікно не оголошується канонічним, і робочий період не обирається:
+    `D23` відхилив автоматичну медіану всіх 30 років.
+    """
+    культура = ц["crop"]
+    код = КНИГА.керована(культура)
+    базове = {
+        "module_version": ПФ.ВЕРСІЯ,
+        "crop_is_governed_by_the_canonical_workbook": bool(код),
+        "this_layer_is_what_was_knowable_before_sowing": True,
+        "the_actual_season_weather_is_a_separate_layer": True,
+        "why_separate": "W15 і D24 · погода рішення ≠ погода результату",
+        "no_delta_y_and_no_money_here": True,
+    }
+    if not код:
+        return dict(базове, state="CROP_HAS_NO_DECLARED_PHASE_WINDOWS",
+                    why="фазові вікна оголошені лише для культур книги")
+    добовий = getattr(дані.контекст, "добовий", None) or {}
+    точка = ((погода_сезону or {}).get("метеоточка_id")
+             or контекст.get("weather_point_id"))
+    ряд = добовий.get(точка)
+    if not ряд:
+        return dict(базове, state="NO_DAILY_SERIES_FOR_THIS_WEATHER_POINT",
+                    weather_point_id=точка,
+                    why="добового ряду цієї метеоточки немає, і це "
+                        "ВІДСУТНІСТЬ, а не нуль опадів")
+    # Дата рішення — дата сівби, якщо вона записана. Інакше вікно не
+    # можна відсікти по часу, і це сказано, а не домислено.
+    запис = контекст.get("seeding_rate_record") or {}
+    дата = (контекст.get("recorded_sowing_date")
+            or запис.get("sowing_date")
+            or (погода_сезону or {}).get("дата_посіву"))
+    if not дата:
+        return dict(базове, state="NO_RECORDED_SOWING_DATE_AS_DECISION_DATE",
+                    weather_point_id=точка,
+                    why="без записаної дати сівби не можна відділити те, що "
+                        "було відоме до рішення, від того, що сталося потім")
+    вікна = []
+    for в in ПФ.вікна_культури(код):
+        вікна.append(ПФ.передсівна_кліматологія(ряд, в["window_id"], дата))
+    return dict(базове, state="PRE_SOWING_WINDOWS_READ",
+                weather_point_id=точка, decision_date=str(дата)[:10],
+                windows=вікна,
+                no_window_is_declared_canonical=True,
+                no_working_period_is_chosen=True,
+                why_no_working_period="D23 · Власник відхилив автоматичну "
+                                      "медіану всіх 30 років")
+
+
 # ── ВХІД НАПРЯМУ ──────────────────────────────────────────────────────
 
 def оцінити(ц, дані, знак=None):
@@ -2698,6 +2752,14 @@ def оцінити(ц, дані, знак=None):
         (погода_сезону or {}).get("метеоточка_id")
         or контекст.get("weather_point_id"),
         погода_сезону)
+    # ── ПЕРЕДСІВНА ФАЗОВА КЛІМАТОЛОГІЯ · `W01`–`W15`, `D20`–`D24` ────
+    #
+    # Те, що можна було знати НА ДАТУ РІШЕННЯ. Стоїть окремо від
+    # фактичної погоди сезону: `W15` і `D24` забороняють карати за дощ,
+    # якого на дату сівби ніхто не міг знати, тому ці два шари не
+    # зливаються й не замінюють один одного.
+    контекст["pre_sowing_phase_climate"] = _передсівний_клімат(
+        дані, ц, контекст, погода_сезону)
     # ОДИН ЗНАК НА ВЕСЬ ПОЛЕ-СЕЗОН.
     #
     # Раніше тут стояв власний виклик `знакове_відхилення` з голого рядка
@@ -2785,6 +2847,14 @@ def оцінити(ц, дані, знак=None):
         # Поверхня провенансу: припущення, якорі, межі переносу. Числа
         # читач бачить у КЛІТИНАХ 2×2, і це та сама відповідь.
         "rate_expert_response": експертний,
+        # ── ПЕРЕДСІВНА ФАЗОВА КЛІМАТОЛОГІЯ · ПОРУЧ ІЗ ПРИСУДОМ ───────
+        #
+        # Стоїть у складових, а не лише в контексті: саме тут її читає
+        # екран, і саме тут вона мусить бути видимою поряд із присудом
+        # про норму. Фактична погода сезону лишається окремим шаром —
+        # `W15` і `D24` не дозволяють їм зливатись.
+        "pre_sowing_phase_climate": контекст.get("pre_sowing_phase_climate"),
+        "the_pre_sowing_layer_is_not_the_actual_season_weather": True,
         "the_expert_response_fills_the_external_origin_of_the_2x2": True,
         "the_expert_response_never_fills_the_internal_origin": True,
         "the_expert_response_is_never_summed_with_any_other_stream": True,

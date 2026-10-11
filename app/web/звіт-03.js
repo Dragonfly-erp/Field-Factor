@@ -1378,6 +1378,137 @@ window.Фактор03 = (() => {
       <p class="е03-rate-ref-note">Це дорадча довідка, а не дослід: вона не дає ні тонн, ні гривень, не є оптимумом цього господарства й не є приписом сівалці. Стояти поза смугою — не доведена втрата, стояти в ній — не доведений виграш.</p>
       <details class="е03-rate-ref-why"><summary>Звідки довідка?</summary><p>${esc(д.anchored_on||'')}</p>${д.why_the_band_is_this_wide?`<p>${esc(д.why_the_band_is_this_wide)}</p>`:''}${д.establishment_the_recommendation_assumes?`<p>Припущення про польову схожість: ${esc(д.establishment_the_recommendation_assumes)}</p>`:''}${д.sowing_window_the_recommendation_assumes?`<p>Вікно сівби, яке передбачає довідка: ${esc(д.sowing_window_the_recommendation_assumes)}</p>`:''}${(д.source_anchors||[]).length?`<ul>${д.source_anchors.map(я=>`<li>${esc(я.citation||я.url||'')} — доводить: ${esc(я.what_it_establishes||'')} · НЕ доводить: ${esc(я.what_it_does_not_establish||'')}</li>`).join('')}</ul>`:''}${(д.transfer_limits||[]).length?`<p><b>Межі переносу:</b></p><ul>${д.transfer_limits.map(м=>`<li>${esc(м)}</li>`).join('')}</ul>`:''}</details></div>`;
   }
+  /* ── АГРОНОМІЧНА ЧИСЛОВА ТАБЛИЦЯ · ТІЛЬКИ В ЧИННІЙ ДИТИНІ НОРМИ ──
+     Owner GO 2026-10-11 §5. Жодного редизайну: це компактна таблиця
+     ВСЕРЕДИНІ вже наявної дитини «Норма висіву». Чотири таби екрана,
+     згортний список полів, вибір поля, синхронізація сезону й грошовий
+     UX не торкаються.
+
+     ЧОМУ ОСНОВА ПИШЕТЬСЯ КОДОМ КНИГИ, А НЕ «тис. нас./га». Сторожа
+     дитини норми забороняє в ній розмовну одиницю насінин — і не
+     випадково: саме такою одиницею екран почав би ПРИЗНАЧАТИ норму.
+     §5 водночас вимагає показати чинний інтервал книги «with same
+     basis/stage». Обидві вимоги виконуються, якщо число стоїть при
+     КАНОНІЧНОМУ базисі книги: `SOWN_PHYSICAL_SEEDS_PER_HA` — це точна
+     назва виміряної речі, а не припис сівалці. */
+  const d1WbBasisWords={
+    SOWN_PHYSICAL_SEEDS_PER_HA:'фізично висіяні, на гектар',
+    GERMINABLE_SEEDS_PER_HA:'схожі, на гектар',
+    ESTABLISHED_PLANTS_PER_HA_AT_HARVEST:'рослини на збиранні, на гектар'};
+  const d1WbRoleWords={
+    RANGE:'смуга',
+    POINT:'точка — не тверда межа',
+    SCENARIO_POINT:'сценарна точка — не тверда межа',
+    APPROXIMATE_POINT:'орієнтовна точка — не тверда межа',
+    APPROXIMATE_POINT_NOT_A_LIMIT:'орієнтовна точка, яку книга прямо НЕ вважає межею',
+    UPPER_LIMIT:'лише верхня межа',
+    LOWER_LIMIT:'лише нижня межа'};
+  const d1WbStateWords={
+    WORKBOOK_VERDICT:'',
+    ROW_GIVES_A_POINT_NOT_A_BAND_SO_NO_DEFICIT_IS_ASSERTED:
+      'Рядок книги дає точку, а не смугу: напрям названо, недобору не оголошено.',
+    APPLICABLE_ROWS_EXIST_BUT_NONE_DECLARES_ITSELF_A_LIMIT:
+      'Придатні рядки є, але кожен книга оголошує орієнтовною точкою, що НЕ є межею.',
+    APPLICABLE_ROWS_CONFLICT_AND_NO_TIE_BREAKER_IS_JUSTIFIED:
+      'Кілька придатних рядків того самого щабля дають різні інтервали. Їх не усереднено: конфлікт джерел показано як конфлікт.',
+    NO_ROW_SHARES_THE_RECORDED_BASIS:
+      'Жоден рядок книги не оголошений у тій самій одиниці, що записана норма.',
+    NO_ROW_CONDITION_MATCHES_THIS_FIELD_SEASON:
+      'Рядки в тій самій одиниці є, але жоден не описує умови цього поле-сезону.',
+    CROP_IS_NOT_GOVERNED_BY_THIS_MATRIX:
+      'Нормою цієї культури книга не керує.',
+    NO_RECORDED_RATE:'Записаної норми немає.'};
+  const d1WbDirWords={
+    RECORDED_RATE_IS_INSIDE_THE_ROW_VALUE:'усередині',
+    RECORDED_RATE_IS_ABOVE_THE_ROW_VALUE:'вище',
+    RECORDED_RATE_IS_BELOW_THE_ROW_VALUE:'нижче'};
+  const d1WbWindowWords={
+    RECORDED_DATE_IS_INSIDE_THIS_WINDOW:'у межах',
+    RECORDED_DATE_IS_OUTSIDE_THIS_WINDOW:'поза межами',
+    WINDOW_HAS_NO_MACHINE_READABLE_DATES:'вікно без дат',
+    NO_RECORDED_SOWING_DATE:'дати сівби не записано'};
+  const d1WbInt=v=>isApiNumber(v)
+    ?Number(v).toLocaleString('uk-UA',{maximumFractionDigits:0}):null;
+  function d1WbRow(назва,значення,нота) {
+    if(значення===null||значення===undefined||значення==='')
+      return `<tr><th>${esc(назва)}</th><td class="е03-wb-absent">не встановлено${нота?` · ${esc(нота)}`:''}</td></tr>`;
+    return `<tr><th>${esc(назва)}</th><td>${значення}${нота?` <small>${esc(нота)}</small>`:''}</td></tr>`;
+  }
+  function d1WbClimateRows(пк) {
+    if(!пк)return '';
+    if(пк.state!=='PRE_SOWING_WINDOWS_READ')
+      return d1WbRow('Передсівний клімат фази',null,
+        apiText(пк.why)||String(пк.state||''));
+    return (пк.windows||[]).map(в=>{
+      const ід=в?.window?.window_id||'';
+      if(в.state!=='PRE_SOWING_CLIMATOLOGY_READY')
+        return d1WbRow(`Фазове вікно ${ід}`,null,apiText(в.why)||String(в.state||''));
+      const п=(в.candidate_working_periods||[]).filter(x=>x.state==='QUANTILES_READY');
+      if(!п.length)return d1WbRow(`Фазове вікно ${ід}`,null,'вибірка завузька, щоб називати розподіл');
+      const рядки=п.map(x=>`${esc(x.period_id)}: ${esc(String(d1WbInt(x.p10_mm)))} / <b>${esc(String(d1WbInt(x.p50_mm)))}</b> / ${esc(String(d1WbInt(x.p90_mm)))} мм · n=${esc(String(x.n))}${x.w09&&x.w09.profile?` · профіль ${esc(x.w09.profile)}`:''}`).join('<br>');
+      const згода=в.periods_agree_on_the_profile===null
+        ?'профіль A/B/C для цього вікна не рахувався'
+        :(в.periods_agree_on_the_profile?'названі періоди дають той самий профіль'
+          :'названі періоди дають РІЗНИЙ профіль — розбіжність показано, не усереднено');
+      return d1WbRow(`Фазове вікно ${ід} · p10/p50/p90`,рядки,
+        `${згода}; робочий період не обрано (рішення D23)`);
+    }).join('');
+  }
+  function d1WorkbookTableMarkup(direction) {
+    const e=direction?.component_assessments?.rate_expert_response;
+    if(!e||!e.crop_is_governed_by_the_canonical_workbook)return '';
+    const в=e.workbook_rate_verdict||{};
+    const пі=в.matrix_selection||{};
+    const см=e.workbook_reference_band||{};
+    const ба=e.basis_vocabulary_alignment||{};
+    const пк=direction?.component_assessments?.pre_sowing_phase_climate;
+    const умови=e.conditions_read||{};
+    const смугаТекст=(isApiNumber(см.adjusted_from)||isApiNumber(см.adjusted_to))
+      ? `<b>${esc(String(d1WbInt(см.adjusted_from)??'—'))} – ${esc(String(d1WbInt(см.adjusted_to))??'—')}</b> <code>${esc(в.row_basis||'')}</code>${(см.adjusted_from!==см.row_from||см.adjusted_to!==см.row_to)?`<br><small>рядок книги до поправок: ${esc(String(d1WbInt(см.row_from)??'—'))} – ${esc(String(d1WbInt(см.row_to))??'—')}</small>`:''}`
+      : null;
+    const поправки=(см.adjustments_applied||[]).map(п=>esc(п.adjustment_id)).join(', ');
+    const станСлова=d1WbStateWords[String(e.workbook_state||'')];
+    const вікна=(в.sourced_sowing_windows||[]);
+    const придатні=(пі.applicable||[]).map(a=>`${esc(a.rule_id)} (${esc(a.range_role||'')})`).join(', ');
+    const конфлікт=(пі.conflicting_rows||[]).map(c=>esc(c.rule_id)).join(', ');
+    const відкладені=((пі.conflict_resolution||{}).set_aside||[]).map(c=>esc(c.rule_id)).join(', ');
+    const неМежі=(пі.rows_that_decline_to_be_a_limit||[]).map(c=>esc(c.rule_id)).join(', ');
+    return `<section class="е03-wb"><h5>Агрономічна довідка книги · ${esc((e.rate_authority||{}).matrix_version||'')}</h5>
+      <table class="е03-wb-table"><tbody>
+      ${d1WbRow('Записана норма',e.recorded_rate_unit_text?esc(apiText(e.recorded_rate_unit_text)):null,
+        ба.product_basis?`оригінальний базис ${ба.product_basis}`:'')}
+      ${d1WbRow('Базис у словнику книги',ба.workbook_basis?`<code>${esc(String(ба.workbook_basis))}</code> <small>${esc(d1WbBasisWords[ба.workbook_basis]||'')}</small>`:null,
+        ба.is_a_vocabulary_alignment_not_a_unit_conversion?'вирівнювання назв, не перерахунок':'')}
+      ${d1WbRow('Правило книги',в.rule_id?`<code>${esc(в.rule_id)}</code>`:null,
+        в.rule_status?`статус ${в.rule_status} · доказовість ${в.evidence_strength||'—'}`:'')}
+      ${d1WbRow('Чинний інтервал для цих умов',смугаТекст,
+        поправки?`поправки застосовано: ${поправки}`:'поправок не застосовано')}
+      ${d1WbRow('Роль інтервалу',в.range_role?esc(d1WbRoleWords[в.range_role]||в.range_role):null,
+        в.a_point_is_not_a_hard_limit?'точка не стає твердою межею':'')}
+      ${d1WbRow('Де стоїть записана норма',e.workbook_direction?esc(d1WbDirWords[e.workbook_direction]||e.workbook_direction):null,
+        'напрям, а не недобір')}
+      ${d1WbRow('Придатні рядки',придатні||null,
+        `розглянуто ${esc(String(пі.rows_considered??'—'))}, у записаній одиниці ${esc(String(пі.rows_sharing_the_recorded_basis??'—'))}`)}
+      ${конфлікт?d1WbRow('Конфлікт рядків',конфлікт,'не усереднено: PR02'):''}
+      ${відкладені?d1WbRow('Відкладено як неперевірні',відкладені,'клас строку без дат — звірити нічим'):''}
+      ${неМежі?d1WbRow('Рядки, які книга не вважає межею',неМежі,'довідкою не стають'):''}
+      ${d1WbRow('Джерела рядка',(в.source_ids||[]).map(esc).join(', ')||null)}
+      ${d1WbRow('Строк сівби за записом',умови.recorded_sowing_date?esc(String(умови.recorded_sowing_date)):null)}
+      ${вікна.length?d1WbRow('Джерельні вікна сівби',вікна.map(w=>`<code>${esc(w.rule_id)}</code> ${esc(String(w.window_text||''))} — ${esc(d1WbWindowWords[w.verdict]||w.verdict||'')}`).join('<br>'),'вікна не зводяться в одне'):''}
+      ${d1WbRow('Міжряддя за записом',isApiNumber(умови.row_spacing_cm)?`${esc(String(умови.row_spacing_cm))} см`:null,
+        'з переліку техніки НЕ виводиться')}
+      ${d1WbRow('ЄКО / органічна речовина',
+        (isApiNumber(умови.cation_exchange_capacity)||isApiNumber(умови.organic_matter_percent))
+        ?`${esc(String(умови.cation_exchange_capacity??'—'))} / ${esc(String(умови.organic_matter_percent??'—'))} %`:null,
+        умови.soil_texture_class?`текстура ${умови.soil_texture_class}`:'')}
+      ${d1WbClimateRows(пк)}
+      </tbody></table>
+      ${станСлова?`<p class="е03-wb-state">${esc(станСлова)}</p>`:''}
+      ${в.why_this_verdict?`<p class="е03-wb-why">${esc(apiText(в.why_this_verdict))}</p>`:''}
+      <p class="е03-wb-note">Це довідка затвердженої книги, а не припис сівалці й не дослід цього господарства. Вона не дає ні тонн, ні гривень: поправка у відсотках до НАСІННЯ не є відсотком урожаю (рішення D26). Стояти поза інтервалом — не доведена втрата, стояти в ньому — не доведений виграш.</p>
+      <p class="е03-wb-note">Передсівний шар каже те, що можна було знати НА ДАТУ РІШЕННЯ. Фактична погода сезону — окремий шар: правило W15 і рішення D24 не дозволяють карати за дощ, якого на дату сівби ніхто не міг знати.</p>
+      </section>`;
+  }
   function d1ExpertMarkup(direction) {
     const e=direction?.component_assessments?.rate_expert_response;
     if(!e)return '';
@@ -1431,7 +1562,7 @@ window.Фактор03 = (() => {
     const chips=`<div class="е03-rate-children">${d1RateChildren.map(child=>`<button type="button" data-f03-child="${esc(child)}" aria-pressed="${chosen===child}">${esc(child)}</button>`).join('')}</div>`;
     if(chosen!=='Норма висіву')return `${chips}${chosen?`<p class="е03-rate-hint">Для «${esc(chosen)}» окремий розрахунок ще не відкритий: показано загальну оцінку напряму.</p>`:''}`;
     const matrix=direction?.component_assessments?.rate_bipolar_2x2;
-    if(!matrix)return `${chips}<p class="е03-rate-hint">Опублікованого контрасту норми на цьому поле-сезоні немає.</p>${d1PeerPatternMarkup(direction)}${d1ExpertMarkup(direction)}`;
+    if(!matrix)return `${chips}<p class="е03-rate-hint">Опублікованого контрасту норми на цьому поле-сезоні немає.</p>${d1PeerPatternMarkup(direction)}${d1WorkbookTableMarkup(direction)}${d1ExpertMarkup(direction)}`;
     const свій=matrix.signed_practice_contrast_of_the_rate||{};
     const напряму=matrix.direction_level_practice_contrast||{};
     const практика=isApiNumber(свій.signed_t_ha)
@@ -1449,7 +1580,8 @@ window.Фактор03 = (() => {
        бачив чотири чесні відсутності й ВТРАЧАВ записану норму, її
        одиницю та кількість порівнянних полів. Функція читається без
        змін: вона нічого не призначає. */
-    const контекст=d1PeerPatternMarkup(direction)+d1ExpertMarkup(direction);
+    const контекст=d1PeerPatternMarkup(direction)+d1WorkbookTableMarkup(direction)
+      +d1ExpertMarkup(direction);
     return `${chips}<section class="е03-rate-2x2"><h4>Норма висіву · минуле та майбутнє, за походженням доказу</h4>${контекст}${практика}<div class="е03-rate-grid">${d1RatePoleMarkup(matrix,'PAST_HISTORICAL','past')}${d1RatePoleMarkup(matrix,'FUTURE_CONDITIONAL','future')}</div><p class="е03-rate-note">Чотири клітини не складаються: минуле й майбутнє відповідають на різні питання, а два походження — це два прочитання того самого. ${matrix.origins_disagree?'<b>Походження не згодні між собою — обидва показані як є, без усереднення.</b>':''}</p></section>${чуже}`;
   }
   /* ── ДИТИНА НОРМИ БАЧИТЬ ЛИШЕ ЧИСЛА НОРМИ ─────────────────────────
