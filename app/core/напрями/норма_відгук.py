@@ -55,6 +55,22 @@ from app.core.напрями import наука as Н
 ВИЩЕ_ДОВІДКИ = Н.ВИЩЕ_ДОВІДКИ
 ВИЩЕ_БЕЗ_КАРИ = Н.ВИЩЕ_БЕЗ_КАРИ
 
+# ── ПРИДАТНІСТЬ ВХОДІВ · НАЗВАНИЙ РІВЕНЬ, НЕ ВИГАДАНИЙ МНОЖНИК ───────────
+#
+# Координатор #6108302230 §2: «Where a dimension cannot affect the point
+# estimate defensibly, disclose that limit and reflect justified
+# applicability/uncertainty rather than claiming it was numerically
+# accounted for.»
+#
+# Тому тут НЕМА множника розширення смуги: будь-який такий коефіцієнт
+# був би ще одним вигаданим числом, а саме їх цей проєкт і не пише.
+# Замість нього — НАЗВАНИЙ рівень придатності, порахований із фактів
+# (що страта використовує, що прочитано, чого бракує), і пряме
+# твердження, яких вимірів смуга чутливості НЕ покриває.
+ПОВНА_ПРИДАТНІСТЬ = "MATCHED_ON_EVERY_DIMENSION_THE_STRATUM_USES"
+ЧАСТКОВА_ПРИДАТНІСТЬ = "MATCHED_BUT_READ_DIMENSIONS_STAY_OUTSIDE_THE_MODEL"
+СЛАБКА_ПРИДАТНІСТЬ = "MATCHED_WHILE_MOST_READ_DIMENSIONS_ARE_ABSENT_OR_UNUSED"
+
 # Клієнтський підпис, однаковий для кожного числа цього шару.
 ПІДПИС = "умовна експертна оцінка · низька доказовість"
 
@@ -114,6 +130,62 @@ def _основа(запис_норми):
     if клас == Н.РОСЛИН_ГА:
         return "ESTABLISHED_PLANTS_PER_HA", float(число)
     return None, None
+
+
+def придатність(модель, страта, умови_сезону):
+    """Що страта СПРАВДІ використовує, що лише прочитано, чого бракує.
+
+    Нічого не множиться й не додається. Рівень придатності рахується з
+    ФАКТІВ: ключі умови страти — це виміри, якими модель користується;
+    усе інше з `умови()` прочитано для аудиту й у точкову оцінку не
+    входить; частина з прочитаного на цьому поле-сезоні ще й відсутня.
+
+    Причина, ЧОМУ вимір не використовується, приходить із реєстру, а не
+    з цього файлу: інакше вона була б думкою коду, а не версійованим
+    твердженням бібліотеки.
+    """
+    службові = {
+        "no_stratum_in_this_library_uses_exchange_capacity_as_a_slope"}
+    прочитані = [к for к in (умови_сезону or {}) if к not in службові]
+    використані = sorted((страта.get("condition") or {}).keys())
+    чому = (модель.get("why_these_read_dimensions_are_not_used") or {})
+    поза = []
+    for к in sorted(прочитані):
+        if к in використані:
+            continue
+        поза.append({
+            "dimension": к,
+            "value_on_this_field_season": (умови_сезону or {}).get(к),
+            "is_present": (умови_сезону or {}).get(к) is not None,
+            "why_the_model_cannot_use_it": чому.get(
+                к, "no stratum of this model declares a condition on it, and "
+                   "no source in this library estimated a slope for it"),
+        })
+    відсутні = [п["dimension"] for п in поза if not п["is_present"]]
+    if not поза:
+        рівень = ПОВНА_ПРИДАТНІСТЬ
+    elif len(відсутні) * 2 >= len(прочитані):
+        рівень = СЛАБКА_ПРИДАТНІСТЬ
+    else:
+        рівень = ЧАСТКОВА_ПРИДАТНІСТЬ
+    return {
+        "input_applicability": рівень,
+        "dimensions_the_stratum_uses": використані,
+        "dimensions_read_but_outside_the_model": поза,
+        "dimensions_absent_on_this_field_season": відсутні,
+        # ГОЛОВНЕ ТВЕРДЖЕННЯ: смуга чутливості НЕ покриває те, чого
+        # модель не використовує. Сказати це прямо — не те саме, що
+        # порахувати, і саме цього координатор і просив.
+        "sensitivity_span_does_not_cover": [п["dimension"] for п in поза],
+        "the_span_covers_only_the_dimensions_the_stratum_uses": True,
+        "no_widening_factor_was_invented_for_the_unmodelled_dimensions": True,
+        "unmodelled_dimensions_did_not_move_the_point_estimate": True,
+        "why_they_did_not_move_it": (
+            "a dimension no source in this library estimated a slope for "
+            "cannot move a number without that slope being invented. The "
+            "limit is disclosed here instead of being hidden inside the "
+            "estimate"),
+    }
 
 
 def присуд(страта, норма):
@@ -362,6 +434,8 @@ def оцінити(культура, контекст, запис_норми, з
             к: (м.get("sensitivity") or {}).get(к)
             for к in ("low", "central", "high")},
     })
+    # ── ПРИДАТНІСТЬ ВХОДІВ · ЩО МОДЕЛЬ СПРАВДІ ВИКОРИСТАЛА ──────────
+    базовий.update(придатність(м, страта, умови_сезону))
     # ── ПРИСУД · І ЛИШЕ ПОТІМ ЧИСЛО ─────────────────────────────────
     вердикт, край, чому_присуд = присуд(страта, норма)
     базовий.update({

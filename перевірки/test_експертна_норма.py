@@ -450,6 +450,130 @@ class ГрошіТипізованіОкремо(unittest.TestCase):
             self.assertEqual(r["client_label_uk"], НВ.ПІДПИС)
 
 
+class ПридатністьВходівІНевизначеність(unittest.TestCase):
+    """Координатор #6108302230 §2 · §4.
+
+    Прочитані виміри, яких модель не використовує, НЕ рухають точкову
+    оцінку — і саме тому мусять бути НАЗВАНІ. Множника розширення тут
+    немає свідомо: він був би ще одним вигаданим числом.
+    """
+
+    ПОВНО = {
+        "seasonal_climate": {"precipitation_mm": 440.0, "et0_mm": 590.0,
+                             "heat_sum_above_10": 2472.0,
+                             "solar_radiation_mj_m2": 3113.0,
+                             "days_tmax_over_30": 2.0},
+        "soil_context": {"CEC_cmol_kg": 14.6, "organic_matter": 2.9,
+                         "pH": 6.4},
+        "soil_texture_class": "SANDY LOAM", "row_spacing_cm": 70,
+        "recorded_sowing_date": "2025-04-26", "nitrogen_kg_ha": 110.0,
+        "measured_soil_zone_count": 3}
+    БІДНО = {"seasonal_climate": {"precipitation_mm": 440.0},
+             "soil_context": {}}
+
+    def test_рівень_придатності_рухається_з_повнотою_входів(self):
+        повно = оцінка("Соняшник", 68.0, контекст=self.ПОВНО)
+        бідно = оцінка("Соняшник", 68.0, контекст=self.БІДНО)
+        self.assertEqual(повно["input_applicability"],
+                         НВ.ЧАСТКОВА_ПРИДАТНІСТЬ)
+        self.assertEqual(бідно["input_applicability"],
+                         НВ.СЛАБКА_ПРИДАТНІСТЬ)
+
+    def test_а_ТОЧКОВА_оцінка_НЕ_рухається(self):
+        """Головна межа: брак виміру не стає коефіцієнтом."""
+        повно = оцінка("Соняшник", 68.0, контекст=self.ПОВНО)
+        бідно = оцінка("Соняшник", 68.0, контекст=self.БІДНО)
+        self.assertEqual(повно["signed_delta_y_t_ha"],
+                         бідно["signed_delta_y_t_ha"])
+        self.assertEqual(повно["signed_delta_y_low_t_ha"],
+                         бідно["signed_delta_y_low_t_ha"])
+        self.assertEqual(повно["signed_delta_y_high_t_ha"],
+                         бідно["signed_delta_y_high_t_ha"])
+        for r in (повно, бідно):
+            self.assertTrue(
+                r["unmodelled_dimensions_did_not_move_the_point_estimate"])
+            self.assertTrue(
+                r["no_widening_factor_was_invented_for_the_unmodelled_"
+                  "dimensions"])
+
+    def test_кожен_невикористаний_вимір_має_НАЗВАНУ_причину(self):
+        r = оцінка("Соняшник", 68.0, контекст=self.ПОВНО)
+        поза = r["dimensions_read_but_outside_the_model"]
+        self.assertTrue(поза)
+        for п in поза:
+            self.assertTrue(п["dimension"])
+            self.assertTrue(п["why_the_model_cannot_use_it"], п["dimension"])
+            self.assertIn("is_present", п)
+
+    def test_смуга_каже_чого_вона_НЕ_покриває(self):
+        r = оцінка("Соняшник", 68.0, контекст=self.ПОВНО)
+        self.assertTrue(r["sensitivity_span_does_not_cover"])
+        self.assertTrue(
+            r["the_span_covers_only_the_dimensions_the_stratum_uses"])
+        # І те, що страта використовує, не потрапляє в «не покрито».
+        for к in r["dimensions_the_stratum_uses"]:
+            self.assertNotIn(к, r["sensitivity_span_does_not_cover"])
+
+    def test_ЄКО_оголошена_нестабільною_у_літературі_а_не_просто_зайвою(self):
+        r = оцінка("Соняшник", 68.0, контекст=self.ПОВНО)
+        причина = next(п["why_the_model_cannot_use_it"]
+                       for п in r["dimensions_read_but_outside_the_model"]
+                       if п["dimension"] == "cation_exchange_capacity")
+        self.assertIn("universal slope", причина)
+        self.assertIn("flipping", причина)
+
+    # ── §4 · ТА САМА НОРМА В РІЗНИХ УМОВАХ ───────────────────────────
+    def test_та_сама_норма_різні_умови_що_саме_змінюється(self):
+        """Що МОЖЕ змінитись — страта, присуд, придатність. Що НІ — нічого
+        від вимірів, яких модель не використовує.
+        """
+        норма_ = 75.0
+        волого = оцінка("Кукурудза на зерно", норма_, контекст={
+            "seasonal_climate": {"precipitation_mm": 440.0},
+            "soil_context": {"CEC_cmol_kg": 22.0, "organic_matter": 4.4}})
+        сухо = оцінка("Кукурудза на зерно", норма_, контекст={
+            "seasonal_climate": {"precipitation_mm": 180.0},
+            "soil_context": {"CEC_cmol_kg": 22.0, "organic_matter": 4.4}})
+        # ОПАДИ модель використовує → змінюється страта й сам присуд.
+        self.assertNotEqual(волого["state"], сухо["state"])
+        self.assertNotEqual(волого.get("stratum_id"), сухо.get("stratum_id"))
+
+    def test_той_самий_присуд_при_різних_ЄКО_і_органіці(self):
+        """Бо жодне джерело схилу на одиницю ЄКО не дало."""
+        багатий = оцінка("Соняшник", 68.0, контекст={
+            "seasonal_climate": {"precipitation_mm": 440.0},
+            "soil_context": {"CEC_cmol_kg": 28.0, "organic_matter": 5.1}})
+        бідний = оцінка("Соняшник", 68.0, контекст={
+            "seasonal_climate": {"precipitation_mm": 440.0},
+            "soil_context": {"CEC_cmol_kg": 8.0, "organic_matter": 1.2}})
+        self.assertEqual(багатий["state"], бідний["state"])
+        self.assertEqual(багатий["signed_delta_y_t_ha"],
+                         бідний["signed_delta_y_t_ha"])
+        # Рівне — ПРИДАТНЕ, бо так і має бути там, де схилу немає.
+        self.assertEqual(багатий["input_applicability"],
+                         бідний["input_applicability"])
+        # Але значення ПРОЧИТАНІ й видимі, тобто не проглочені.
+        self.assertEqual(
+            багатий["conditions_read"]["cation_exchange_capacity"], 28.0)
+        self.assertEqual(
+            бідний["conditions_read"]["cation_exchange_capacity"], 8.0)
+
+    def test_рівна_відповідь_НЕ_підробляється_під_різні_входи(self):
+        """Координатор: «do not force a different number for every changed
+        input». Плоскість там, де вона підтримана, зберігається.
+        """
+        один = оцінка("Соняшник", 68.0, контекст={
+            "seasonal_climate": {"precipitation_mm": 440.0,
+                                 "heat_sum_above_10": 2100.0},
+            "soil_context": {"CEC_cmol_kg": 14.6}})
+        другий = оцінка("Соняшник", 68.0, контекст={
+            "seasonal_climate": {"precipitation_mm": 650.0,
+                                 "heat_sum_above_10": 2900.0},
+            "soil_context": {"CEC_cmol_kg": 14.6}})
+        self.assertEqual(один["signed_delta_y_t_ha"],
+                         другий["signed_delta_y_t_ha"])
+
+
 class ДовідкаВЗаписанійОдиниці(unittest.TestCase):
     """GO §C · названа відмова І довідка в тій самій одиниці поруч.
 

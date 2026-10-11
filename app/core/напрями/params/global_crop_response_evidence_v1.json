@@ -1,6 +1,6 @@
 {
   "schema": "fieldfactor.global-crop-response-evidence/v1.0",
-  "model_version": "global-crop-response-evidence/1.10.0",
+  "model_version": "global-crop-response-evidence/1.11.0",
   "last_verified": "2026-10-10",
   "what_this_is": "One versioned offline registry of WORLD research facts about genotype and seeding-density yield response. Farm data never enters this file. No country, region, farm or field decides a match: matching uses agronomic context only. Multiple geographically relevant studies are retained with actual experimental population and soil/water context, but no source becomes an executable field coefficient until the recorded alternative and weather/soil/N comparability are established.",
   "runtime_network_access": false,
@@ -2518,7 +2518,24 @@
           "is_not_a_proven_optimum_for_this_farm": true,
           "produces_no_yield_and_no_money_on_its_own": true
         },
-        "band_is_a_recommendation_anchor_not_a_response": true
+        "band_is_a_recommendation_anchor_not_a_response": true,
+        "why_these_read_dimensions_are_not_used": {
+          "cation_exchange_capacity": "no source in this library gave a universal slope per unit of exchange capacity, and Licht et al. 2017 showed the sign of that term flipping between its own sites. A dimension whose sign is unstable in the literature cannot move a point estimate here",
+          "days_tmax_over_30": "heat-stress days are read for audit; no anchor here estimated how they shift the rate response",
+          "growing_season_precipitation_mm": "precipitation IS used by this model's strata; it appears here only when a particular stratum does not condition on it",
+          "heat_sum_above_10": "the heat sum is read because it separates seasons agronomically, but no anchor here fitted a rate response against it",
+          "measured_soil_zone_count": "the number of measured soil zones describes how well the field is known, not how the crop responds to rate",
+          "nitrogen_kg_ha": "the maize anchor reports a rate-by-nitrogen interaction but not its magnitude per arm, so nitrogen is read and named rather than modelled",
+          "organic_matter_percent": "organic matter and exchange capacity are two indicators of ONE fertility mechanism, not two independent bonuses; with no defensible slope for either, neither moves the estimate",
+          "recorded_sowing_date": "sowing date matters agronomically and several anchors cross rate with date, but none of them published per-cell yields this library could carry, so date is not an operative factor here",
+          "row_spacing_cm": "row spacing changes the maize anchor's own outcome by about 15 per cent, but it published no per-spacing rate response, so spacing is disclosed as a dependency instead of being silently corrected for",
+          "season_et0_mm": "evapotranspiration is read as audit context; no anchor in this library reported a seeding-rate response conditioned on it, so there is no slope to apply and none is invented",
+          "soil_ph": "pH is read for audit; no anchor in this library conditioned a seeding-rate response on it",
+          "soil_texture_class": "texture is read for audit; the anchors report soil types in prose rather than as a modelled factor, so it cannot enter the estimate",
+          "solar_radiation_mj_m2": "radiation is read for audit; no anchor in this library conditioned a rate response on it"
+        },
+        "unmodelled_dimensions_are_disclosed_not_absorbed": true,
+        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover"
       },
       "source_anchors": [
         {
@@ -2699,7 +2716,24 @@
           "is_not_a_proven_optimum_for_this_farm": true,
           "produces_no_yield_and_no_money_on_its_own": true
         },
-        "band_is_a_recommendation_anchor_not_a_response": true
+        "band_is_a_recommendation_anchor_not_a_response": true,
+        "why_these_read_dimensions_are_not_used": {
+          "cation_exchange_capacity": "no source in this library gave a universal slope per unit of exchange capacity, and Licht et al. 2017 showed the sign of that term flipping between its own sites. A dimension whose sign is unstable in the literature cannot move a point estimate here",
+          "days_tmax_over_30": "heat-stress days are read for audit; no anchor here estimated how they shift the rate response",
+          "growing_season_precipitation_mm": "precipitation IS used by this model's strata; it appears here only when a particular stratum does not condition on it",
+          "heat_sum_above_10": "the heat sum is read because it separates seasons agronomically, but no anchor here fitted a rate response against it",
+          "measured_soil_zone_count": "the number of measured soil zones describes how well the field is known, not how the crop responds to rate",
+          "nitrogen_kg_ha": "the maize anchor reports a rate-by-nitrogen interaction but not its magnitude per arm, so nitrogen is read and named rather than modelled",
+          "organic_matter_percent": "organic matter and exchange capacity are two indicators of ONE fertility mechanism, not two independent bonuses; with no defensible slope for either, neither moves the estimate",
+          "recorded_sowing_date": "sowing date matters agronomically and several anchors cross rate with date, but none of them published per-cell yields this library could carry, so date is not an operative factor here",
+          "row_spacing_cm": "row spacing changes the maize anchor's own outcome by about 15 per cent, but it published no per-spacing rate response, so spacing is disclosed as a dependency instead of being silently corrected for",
+          "season_et0_mm": "evapotranspiration is read as audit context; no anchor in this library reported a seeding-rate response conditioned on it, so there is no slope to apply and none is invented",
+          "soil_ph": "pH is read for audit; no anchor in this library conditioned a seeding-rate response on it",
+          "soil_texture_class": "texture is read for audit; the anchors report soil types in prose rather than as a modelled factor, so it cannot enter the estimate",
+          "solar_radiation_mj_m2": "radiation is read for audit; no anchor in this library conditioned a rate response on it"
+        },
+        "unmodelled_dimensions_are_disclosed_not_absorbed": true,
+        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover"
       },
       "source_anchors": [
         {
@@ -2882,7 +2916,24 @@
           "is_not_a_proven_optimum_for_this_farm": true,
           "produces_no_yield_and_no_money_on_its_own": true
         },
-        "band_is_a_recommendation_anchor_not_a_response": true
+        "band_is_a_recommendation_anchor_not_a_response": true,
+        "why_these_read_dimensions_are_not_used": {
+          "cation_exchange_capacity": "no source in this library gave a universal slope per unit of exchange capacity, and Licht et al. 2017 showed the sign of that term flipping between its own sites. A dimension whose sign is unstable in the literature cannot move a point estimate here",
+          "days_tmax_over_30": "heat-stress days are read for audit; no anchor here estimated how they shift the rate response",
+          "growing_season_precipitation_mm": "precipitation IS used by this model's strata; it appears here only when a particular stratum does not condition on it",
+          "heat_sum_above_10": "the heat sum is read because it separates seasons agronomically, but no anchor here fitted a rate response against it",
+          "measured_soil_zone_count": "the number of measured soil zones describes how well the field is known, not how the crop responds to rate",
+          "nitrogen_kg_ha": "the maize anchor reports a rate-by-nitrogen interaction but not its magnitude per arm, so nitrogen is read and named rather than modelled",
+          "organic_matter_percent": "organic matter and exchange capacity are two indicators of ONE fertility mechanism, not two independent bonuses; with no defensible slope for either, neither moves the estimate",
+          "recorded_sowing_date": "sowing date matters agronomically and several anchors cross rate with date, but none of them published per-cell yields this library could carry, so date is not an operative factor here",
+          "row_spacing_cm": "row spacing is decisive for oilseed rape, and the AHDB wide-row work shows a different stand ceiling, but it published no per-spacing rate response. The dependency is named, never silently corrected",
+          "season_et0_mm": "evapotranspiration is read as audit context; no anchor in this library reported a seeding-rate response conditioned on it, so there is no slope to apply and none is invented",
+          "soil_ph": "pH is read for audit; no anchor in this library conditioned a seeding-rate response on it",
+          "soil_texture_class": "texture is read for audit; the anchors report soil types in prose rather than as a modelled factor, so it cannot enter the estimate",
+          "solar_radiation_mj_m2": "radiation is read for audit; no anchor in this library conditioned a rate response on it"
+        },
+        "unmodelled_dimensions_are_disclosed_not_absorbed": true,
+        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover"
       },
       "source_anchors": [
         {
@@ -3063,7 +3114,24 @@
           "is_not_a_proven_optimum_for_this_farm": true,
           "produces_no_yield_and_no_money_on_its_own": true
         },
-        "band_is_a_recommendation_anchor_not_a_response": true
+        "band_is_a_recommendation_anchor_not_a_response": true,
+        "why_these_read_dimensions_are_not_used": {
+          "cation_exchange_capacity": "no source in this library gave a universal slope per unit of exchange capacity, and Licht et al. 2017 showed the sign of that term flipping between its own sites. A dimension whose sign is unstable in the literature cannot move a point estimate here",
+          "days_tmax_over_30": "heat-stress days are read for audit; no anchor here estimated how they shift the rate response",
+          "growing_season_precipitation_mm": "precipitation IS used by this model's strata; it appears here only when a particular stratum does not condition on it",
+          "heat_sum_above_10": "the heat sum is read because it separates seasons agronomically, but no anchor here fitted a rate response against it",
+          "measured_soil_zone_count": "the number of measured soil zones describes how well the field is known, not how the crop responds to rate",
+          "nitrogen_kg_ha": "the maize anchor reports a rate-by-nitrogen interaction but not its magnitude per arm, so nitrogen is read and named rather than modelled",
+          "organic_matter_percent": "organic matter and exchange capacity are two indicators of ONE fertility mechanism, not two independent bonuses; with no defensible slope for either, neither moves the estimate",
+          "recorded_sowing_date": "drilling date drives the AHDB target population strongly, and the project reports fitted optima by site and date. Those per-site optima were not readable in this environment, so date is disclosed as an unmodelled driver rather than guessed",
+          "row_spacing_cm": "row spacing changes the maize anchor's own outcome by about 15 per cent, but it published no per-spacing rate response, so spacing is disclosed as a dependency instead of being silently corrected for",
+          "season_et0_mm": "evapotranspiration is read as audit context; no anchor in this library reported a seeding-rate response conditioned on it, so there is no slope to apply and none is invented",
+          "soil_ph": "pH is read for audit; no anchor in this library conditioned a seeding-rate response on it",
+          "soil_texture_class": "texture is read for audit; the anchors report soil types in prose rather than as a modelled factor, so it cannot enter the estimate",
+          "solar_radiation_mj_m2": "radiation is read for audit; no anchor in this library conditioned a rate response on it"
+        },
+        "unmodelled_dimensions_are_disclosed_not_absorbed": true,
+        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover"
       },
       "source_anchors": [
         {
@@ -3243,7 +3311,24 @@
           "is_not_a_proven_optimum_for_this_farm": true,
           "produces_no_yield_and_no_money_on_its_own": true
         },
-        "band_is_a_recommendation_anchor_not_a_response": true
+        "band_is_a_recommendation_anchor_not_a_response": true,
+        "why_these_read_dimensions_are_not_used": {
+          "cation_exchange_capacity": "no source in this library gave a universal slope per unit of exchange capacity, and Licht et al. 2017 showed the sign of that term flipping between its own sites. A dimension whose sign is unstable in the literature cannot move a point estimate here",
+          "days_tmax_over_30": "heat-stress days are read for audit; no anchor here estimated how they shift the rate response",
+          "growing_season_precipitation_mm": "precipitation IS used by this model's strata; it appears here only when a particular stratum does not condition on it",
+          "heat_sum_above_10": "the heat sum is read because it separates seasons agronomically, but no anchor here fitted a rate response against it",
+          "measured_soil_zone_count": "the number of measured soil zones describes how well the field is known, not how the crop responds to rate",
+          "nitrogen_kg_ha": "the maize anchor reports a rate-by-nitrogen interaction but not its magnitude per arm, so nitrogen is read and named rather than modelled",
+          "organic_matter_percent": "organic matter and exchange capacity are two indicators of ONE fertility mechanism, not two independent bonuses; with no defensible slope for either, neither moves the estimate",
+          "recorded_sowing_date": "sowing date matters agronomically and several anchors cross rate with date, but none of them published per-cell yields this library could carry, so date is not an operative factor here",
+          "row_spacing_cm": "row spacing changes the maize anchor's own outcome by about 15 per cent, but it published no per-spacing rate response, so spacing is disclosed as a dependency instead of being silently corrected for",
+          "season_et0_mm": "evapotranspiration is read as audit context; no anchor in this library reported a seeding-rate response conditioned on it, so there is no slope to apply and none is invented",
+          "soil_ph": "pH is read for audit; no anchor in this library conditioned a seeding-rate response on it",
+          "soil_texture_class": "texture is read for audit; the anchors report soil types in prose rather than as a modelled factor, so it cannot enter the estimate",
+          "solar_radiation_mj_m2": "radiation is read for audit; no anchor in this library conditioned a rate response on it"
+        },
+        "unmodelled_dimensions_are_disclosed_not_absorbed": true,
+        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover"
       },
       "source_anchors": [
         {
@@ -3414,7 +3499,24 @@
           "is_not_a_proven_optimum_for_this_farm": true,
           "produces_no_yield_and_no_money_on_its_own": true
         },
-        "band_is_a_recommendation_anchor_not_a_response": true
+        "band_is_a_recommendation_anchor_not_a_response": true,
+        "why_these_read_dimensions_are_not_used": {
+          "cation_exchange_capacity": "no source in this library gave a universal slope per unit of exchange capacity, and Licht et al. 2017 showed the sign of that term flipping between its own sites. A dimension whose sign is unstable in the literature cannot move a point estimate here",
+          "days_tmax_over_30": "heat-stress days are read for audit; no anchor here estimated how they shift the rate response",
+          "growing_season_precipitation_mm": "precipitation IS used by this model's strata; it appears here only when a particular stratum does not condition on it",
+          "heat_sum_above_10": "the heat sum is read because it separates seasons agronomically, but no anchor here fitted a rate response against it",
+          "measured_soil_zone_count": "the number of measured soil zones describes how well the field is known, not how the crop responds to rate",
+          "nitrogen_kg_ha": "the maize anchor reports a rate-by-nitrogen interaction but not its magnitude per arm, so nitrogen is read and named rather than modelled",
+          "organic_matter_percent": "organic matter and exchange capacity are two indicators of ONE fertility mechanism, not two independent bonuses; with no defensible slope for either, neither moves the estimate",
+          "recorded_sowing_date": "the rainfed anchor crosses four sown rates with five sowing dates, but its per-cell yields were not readable here, so date stays disclosed and unmodelled",
+          "row_spacing_cm": "row spacing changes the maize anchor's own outcome by about 15 per cent, but it published no per-spacing rate response, so spacing is disclosed as a dependency instead of being silently corrected for",
+          "season_et0_mm": "evapotranspiration is read as audit context; no anchor in this library reported a seeding-rate response conditioned on it, so there is no slope to apply and none is invented",
+          "soil_ph": "pH is read for audit; no anchor in this library conditioned a seeding-rate response on it",
+          "soil_texture_class": "texture is read for audit; the anchors report soil types in prose rather than as a modelled factor, so it cannot enter the estimate",
+          "solar_radiation_mj_m2": "radiation is read for audit; no anchor in this library conditioned a rate response on it"
+        },
+        "unmodelled_dimensions_are_disclosed_not_absorbed": true,
+        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover"
       },
       "source_anchors": [
         {
@@ -3588,7 +3690,24 @@
           "is_not_a_proven_optimum_for_this_farm": true,
           "produces_no_yield_and_no_money_on_its_own": true
         },
-        "band_is_a_recommendation_anchor_not_a_response": true
+        "band_is_a_recommendation_anchor_not_a_response": true,
+        "why_these_read_dimensions_are_not_used": {
+          "cation_exchange_capacity": "no source in this library gave a universal slope per unit of exchange capacity, and Licht et al. 2017 showed the sign of that term flipping between its own sites. A dimension whose sign is unstable in the literature cannot move a point estimate here",
+          "days_tmax_over_30": "heat-stress days are read for audit; no anchor here estimated how they shift the rate response",
+          "growing_season_precipitation_mm": "precipitation IS used by this model's strata; it appears here only when a particular stratum does not condition on it",
+          "heat_sum_above_10": "the heat sum is read because it separates seasons agronomically, but no anchor here fitted a rate response against it",
+          "measured_soil_zone_count": "the number of measured soil zones describes how well the field is known, not how the crop responds to rate",
+          "nitrogen_kg_ha": "the maize anchor reports a rate-by-nitrogen interaction but not its magnitude per arm, so nitrogen is read and named rather than modelled",
+          "organic_matter_percent": "organic matter and exchange capacity are two indicators of ONE fertility mechanism, not two independent bonuses; with no defensible slope for either, neither moves the estimate",
+          "recorded_sowing_date": "sowing date matters agronomically and several anchors cross rate with date, but none of them published per-cell yields this library could carry, so date is not an operative factor here",
+          "row_spacing_cm": "row spacing changes the maize anchor's own outcome by about 15 per cent, but it published no per-spacing rate response, so spacing is disclosed as a dependency instead of being silently corrected for",
+          "season_et0_mm": "evapotranspiration is read as audit context; no anchor in this library reported a seeding-rate response conditioned on it, so there is no slope to apply and none is invented",
+          "soil_ph": "pH is read for audit; no anchor in this library conditioned a seeding-rate response on it",
+          "soil_texture_class": "texture is read for audit; the anchors report soil types in prose rather than as a modelled factor, so it cannot enter the estimate",
+          "solar_radiation_mj_m2": "radiation is read for audit; no anchor in this library conditioned a rate response on it"
+        },
+        "unmodelled_dimensions_are_disclosed_not_absorbed": true,
+        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover"
       },
       "source_anchors": [
         {
@@ -3753,7 +3872,24 @@
           "is_not_a_proven_optimum_for_this_farm": true,
           "produces_no_yield_and_no_money_on_its_own": true
         },
-        "band_is_a_recommendation_anchor_not_a_response": true
+        "band_is_a_recommendation_anchor_not_a_response": true,
+        "why_these_read_dimensions_are_not_used": {
+          "cation_exchange_capacity": "no source in this library gave a universal slope per unit of exchange capacity, and Licht et al. 2017 showed the sign of that term flipping between its own sites. A dimension whose sign is unstable in the literature cannot move a point estimate here",
+          "days_tmax_over_30": "heat-stress days are read for audit; no anchor here estimated how they shift the rate response",
+          "growing_season_precipitation_mm": "precipitation IS used by this model's strata; it appears here only when a particular stratum does not condition on it",
+          "heat_sum_above_10": "the heat sum is read because it separates seasons agronomically, but no anchor here fitted a rate response against it",
+          "measured_soil_zone_count": "the number of measured soil zones describes how well the field is known, not how the crop responds to rate",
+          "nitrogen_kg_ha": "the maize anchor reports a rate-by-nitrogen interaction but not its magnitude per arm, so nitrogen is read and named rather than modelled",
+          "organic_matter_percent": "organic matter and exchange capacity are two indicators of ONE fertility mechanism, not two independent bonuses; with no defensible slope for either, neither moves the estimate",
+          "recorded_sowing_date": "the anchor crosses two sown rates with three sowing dates; with only two rates there is nothing to fit a date-conditioned response on",
+          "row_spacing_cm": "row spacing changes the maize anchor's own outcome by about 15 per cent, but it published no per-spacing rate response, so spacing is disclosed as a dependency instead of being silently corrected for",
+          "season_et0_mm": "evapotranspiration is read as audit context; no anchor in this library reported a seeding-rate response conditioned on it, so there is no slope to apply and none is invented",
+          "soil_ph": "pH is read for audit; no anchor in this library conditioned a seeding-rate response on it",
+          "soil_texture_class": "texture is read for audit; the anchors report soil types in prose rather than as a modelled factor, so it cannot enter the estimate",
+          "solar_radiation_mj_m2": "radiation is read for audit; no anchor in this library conditioned a rate response on it"
+        },
+        "unmodelled_dimensions_are_disclosed_not_absorbed": true,
+        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover"
       },
       "source_anchors": [
         {

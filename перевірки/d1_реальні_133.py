@@ -1123,6 +1123,43 @@ def перевірити_експертний_відгук(поля):
              for e in з_присудом),
          "і він не медіана практики господарства")
 
+    # ── ПРИДАТНІСТЬ ВХОДІВ НА СПРАВЖНІХ ДАНИХ ───────────────────────
+    #
+    # Координатор #6108302230 §2: межу треба РОЗКРИТИ, а не вдавати, що
+    # вимір «врахований». Тому тут перевіряється, що на справжньому
+    # господарстві рівень придатності справді рухається, а точкова
+    # оцінка від невикористаних вимірів — ні.
+    рівні = collections.Counter(e.get("input_applicability")
+                                for e in з_присудом)
+    print("    придатність входів:")
+    for р, n in рівні.most_common():
+        print("      %-56s %d" % (р, n))
+    каже(all(e["input_applicability"] for e in з_присудом),
+         "кожна відповідь із присудом називає рівень придатності входів")
+    каже(all(e["sensitivity_span_does_not_cover"] is not None
+             for e in з_присудом),
+         "і прямо каже, яких вимірів смуга чутливості НЕ покриває")
+    каже(all(п["why_the_model_cannot_use_it"]
+             for e in з_присудом
+             for п in e["dimensions_read_but_outside_the_model"]),
+         "кожен прочитаний, але невикористаний вимір має НАЗВАНУ причину")
+    каже(all(e["no_widening_factor_was_invented_for_the_unmodelled_"
+               "dimensions"] for e in з_присудом),
+         "і жодного множника розширення смуги не вигадано")
+    каже(all(e["unmodelled_dimensions_did_not_move_the_point_estimate"]
+             for e in з_присудом),
+         "невикористані виміри НІДЕ не зрушили точкову оцінку")
+    # ЄКО читається всюди, де вона є, і ніде не стає схилом.
+    з_єко = [e for e in з_присудом
+             if (e.get("conditions_read") or {}).get(
+                 "cation_exchange_capacity") is not None]
+    каже(bool(з_єко),
+         "ЄКО справді прочитана на справжніх поле-сезонах",
+         "з ЄКО %d із %d" % (len(з_єко), len(з_присудом)))
+    каже(all("cation_exchange_capacity" in e["sensitivity_span_does_not_cover"]
+             for e in з_єко),
+         "і всюди оголошена НЕ покритою смугою, а не врахованою")
+
     # ── НАЙВИЩА ПЕРЕВІРЕНА НОРМА — НЕ ОПТИМУМ ЦЬОГО ПОЛЯ ────────────
     каже(all(e["optimum_is_a_located_turning_point"] is False
              for e in з_присудом),

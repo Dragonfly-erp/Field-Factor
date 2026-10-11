@@ -1281,6 +1281,30 @@ window.Фактор03 = (() => {
       пояснення:'Для цього поле-сезону присуду про норму винести не з чого, і причина названа окремо.'},
   };
   const d1RateVerdict=value=>d1RateVerdicts[String(value||'').trim()]||null;
+  /* ПРИДАТНІСТЬ ВХОДІВ. Координатор #6108302230 §2: межу треба
+     РОЗКРИТИ, а не вдавати, що вимір «врахований». Тому рівень видно,
+     і поруч сказано, яких вимірів смуга чутливості не покриває. */
+  const d1RateApplicability={
+    MATCHED_ON_EVERY_DIMENSION_THE_STRATUM_USES:'модель використала всі виміри, якими вона керується',
+    MATCHED_BUT_READ_DIMENSIONS_STAY_OUTSIDE_THE_MODEL:'частина прочитаних вимірів лежить ПОЗА моделлю',
+    MATCHED_WHILE_MOST_READ_DIMENSIONS_ARE_ABSENT_OR_UNUSED:'більшість прочитаних вимірів відсутня або поза моделлю',
+  };
+  const d1Dimensions={
+    growing_season_precipitation_mm:'опади вегетації',
+    season_et0_mm:'випаровуваність сезону',
+    heat_sum_above_10:'сума тепла понад 10 °C',
+    solar_radiation_mj_m2:'сонячна радіація',
+    days_tmax_over_30:'днів понад 30 °C',
+    cation_exchange_capacity:'ємність катіонного обміну',
+    organic_matter_percent:'органічна речовина',
+    soil_ph:'pH ґрунту',
+    soil_texture_class:'гранулометричний клас',
+    row_spacing_cm:'міжряддя',
+    recorded_sowing_date:'дата сівби',
+    nitrogen_kg_ha:'внесений азот',
+    measured_soil_zone_count:'виміряних ґрунтових зон',
+  };
+  const d1Dimension=v=>d1Dimensions[String(v||'').trim()]||String(v||'');
   const d1ExpertStates={
     RECORDED_RATE_IS_SUITABLE_FOR_THESE_CONDITIONS:'',
     RECORDED_RATE_IS_BELOW_THE_CONDITION_REFERENCE:'',
@@ -1347,8 +1371,12 @@ window.Фактор03 = (() => {
        неправильно», навіть коли захищуваного числа немає. */
     const присудРядок=присуд
       ? `<p class="е03-expert-verdict ${присуд.тон}"><strong>${esc(присуд.слово)}</strong></p><p class="е03-expert-verdict-why">${esc(присуд.пояснення)}</p>`:'';
+    const рівень=d1RateApplicability[String(e.input_applicability||'').trim()];
+    const непокрито=(e.sensitivity_span_does_not_cover||[]).map(d1Dimension).filter(Boolean);
+    const придатність=рівень
+      ? `<p class="е03-expert-applicability">Придатність входів: ${esc(рівень)}.${непокрито.length?` Смуга чутливості НЕ покриває: ${esc(непокрито.join(', '))} — ці виміри прочитані й названі, але точкову оцінку вони не рухали, і множника розширення для них не вигадано.`:''}</p>`:'';
     if(!isApiNumber(e.signed_delta_y_t_ha))
-      return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}${пояснення||присуд?'':`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number)||'Присуд не винесено, причина не названа.')}</p>`}${пояснення?`<p class="е03-expert-absent">${esc(пояснення)}</p>`:''}${!присуд&&(e.why||e.why_no_number)?`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number))}</p>`:''}${d1RateReferenceMarkup(e)}</section>`;
+      return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}${придатність}${пояснення||присуд?'':`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number)||'Присуд не винесено, причина не названа.')}</p>`}${пояснення?`<p class="е03-expert-absent">${esc(пояснення)}</p>`:''}${!присуд&&(e.why||e.why_no_number)?`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number))}</p>`:''}${d1RateReferenceMarkup(e)}</section>`;
     const грн=e.expert_modelled_conditional_gross_uah_per_ha;
     const гроші=грн
       ? `<b class="е03-expert-money">${esc(d1SignedMoney(грн))}</b> <small>умовна ВАЛОВА величина недобору за моделлю · не доведені гроші, не проведення й не чистий результат</small>`
@@ -1357,10 +1385,10 @@ window.Фактор03 = (() => {
       ? `<p class="е03-expert-forward">Якщо наступного сезону норму привести до довідки: <strong class="positive">${esc(d1SignedTonnes(e.forward_opportunity_signed_delta_y_t_ha))}</strong>. Це ТА САМА величина, прочитана як МАЙБУТНЯ можливість, а не друга сума: два полюси не додаються.</p>`:'';
     const чутл=isApiNumber(e.sensitivity_signed_delta_y_t_ha)
       ? `<p class="е03-expert-sensitivity">Помічена чутливість (рух до дальшої межі довідки): <strong class="negative">${esc(d1SignedTonnes(e.sensitivity_signed_delta_y_t_ha))}</strong>. Це риск-читання, а не доказ, що записане рішення щось заробило.</p>`:'';
-    return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}
+    return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}${придатність}
       <p class="е03-expert-main">Чого нормі не вистачило проти довідки: <strong class="negative">${esc(d1SignedTonnes(e.signed_delta_y_t_ha))}</strong> <small>(чутливість ${esc(d1SignedTonnes(e.signed_delta_y_low_t_ha))} … ${esc(d1SignedTonnes(e.signed_delta_y_high_t_ha))})</small> ${гроші}</p>${майбутнє}${чутл}
       ${пояснення?`<p class="е03-expert-note">${esc(пояснення)}</p>`:''}
-      <details class="е03-expert-why"><summary>Чому?</summary><p>Діапазон — ЕКСПЕРТНА чутливість, а не довірчий інтервал. Жоден із якорів цієї бібліотеки точки розвороту кривої НЕ локалізував, тому найвища перевірена норма не є оптимумом цього поля.</p>${e.why_no_turning_point_was_located?`<p>${esc(e.why_no_turning_point_was_located)}</p>`:''}${e.why_this_comparator_is_credible_here?`<p><b>Чому цей компаратор кредитний саме тут:</b> ${esc(e.why_this_comparator_is_credible_here)}</p>`:''}${(e.expert_parameters||[]).length?`<ul>${e.expert_parameters.map(п=>`<li><b>${esc(п.parameter)}</b>: ${esc(String(п.value))} — ${esc(п.anchored_on||'')}</li>`).join('')}</ul>`:''}${(e.transfer_limits||[]).length?`<p><b>Межі переносу:</b></p><ul>${e.transfer_limits.map(м=>`<li>${esc(м)}</li>`).join('')}</ul>`:''}${(e.source_anchors||[]).length?`<p><b>Якорі джерел:</b></p><ul>${e.source_anchors.map(я=>`<li>${esc(я.citation||я.doi||я.url||'')} — доводить: ${esc(я.what_it_establishes||'')} · НЕ доводить: ${esc(я.what_it_does_not_establish||'')}</li>`).join('')}</ul>`:''}</details></section>`;
+      <details class="е03-expert-why"><summary>Чому?</summary><p>Діапазон — ЕКСПЕРТНА чутливість, а не довірчий інтервал. Жоден із якорів цієї бібліотеки точки розвороту кривої НЕ локалізував, тому найвища перевірена норма не є оптимумом цього поля.</p>${e.why_no_turning_point_was_located?`<p>${esc(e.why_no_turning_point_was_located)}</p>`:''}${e.why_this_comparator_is_credible_here?`<p><b>Чому цей компаратор кредитний саме тут:</b> ${esc(e.why_this_comparator_is_credible_here)}</p>`:''}${(e.dimensions_read_but_outside_the_model||[]).length?`<p><b>Прочитано, але поза моделлю:</b></p><ul>${e.dimensions_read_but_outside_the_model.map(п=>`<li><b>${esc(d1Dimension(п.dimension))}</b>${п.is_present?'':' (на цьому поле-сезоні відсутній)'} — ${esc(п.why_the_model_cannot_use_it||'')}</li>`).join('')}</ul>`:''}${(e.expert_parameters||[]).length?`<ul>${e.expert_parameters.map(п=>`<li><b>${esc(п.parameter)}</b>: ${esc(String(п.value))} — ${esc(п.anchored_on||'')}</li>`).join('')}</ul>`:''}${(e.transfer_limits||[]).length?`<p><b>Межі переносу:</b></p><ul>${e.transfer_limits.map(м=>`<li>${esc(м)}</li>`).join('')}</ul>`:''}${(e.source_anchors||[]).length?`<p><b>Якорі джерел:</b></p><ul>${e.source_anchors.map(я=>`<li>${esc(я.citation||я.doi||я.url||'')} — доводить: ${esc(я.what_it_establishes||'')} · НЕ доводить: ${esc(я.what_it_does_not_establish||'')}</li>`).join('')}</ul>`:''}</details></section>`;
   }
 
   function d1RateChildMarkup(direction) {
