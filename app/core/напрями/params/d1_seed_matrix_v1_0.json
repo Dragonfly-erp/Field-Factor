@@ -101,6 +101,20 @@
       70.0
      ]
     },
+    "sowing_window": {
+     "text": "оптимальний · ґрунт на 10 см стійко ≥10 °C (Полісся орієнтовно 25.04–10.05; календар — ілюстративний, критерій — температура)",
+     "from": [
+      4,
+      25
+     ],
+     "to": [
+      5,
+      10
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -158,6 +172,20 @@
       70.0
      ]
     },
+    "sowing_window": {
+     "text": "оптимальний · ґрунт на 10 см стійко ≥10 °C (орієнтовно 25.04–10.05)",
+     "from": [
+      4,
+      25
+     ],
+     "to": [
+      5,
+      10
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -212,6 +240,18 @@
      "values_cm": [
       70.0
      ]
+    },
+    "sowing_window": {
+     "text": "оптимальний · ґрунт ≥10 °C; у Поліссі сівба не пізніше 5.05 (тривалість вегетації)",
+     "from": null,
+     "to": [
+      5,
+      5
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null,
+     "bound": "UPPER_ONLY"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -270,6 +310,18 @@
       70.0
      ]
     },
+    "sowing_window": {
+     "text": "оптимальний · ґрунт ≥10 °C; Лісостеп до 5.05",
+     "from": null,
+     "to": [
+      5,
+      5
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null,
+     "bound": "UPPER_ONLY"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -324,6 +376,20 @@
      "values_cm": [
       70.0
      ]
+    },
+    "sowing_window": {
+     "text": "оптимальний · Лісостеп до 1–5.05",
+     "from": [
+      5,
+      1
+     ],
+     "to": [
+      5,
+      5
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -380,6 +446,14 @@
      "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
      "original": "70–75 (також 50)",
      "why": "форма складніша за чистий діапазон або перелік"
+    },
+    "sowing_window": {
+     "text": "оптимальний · сівба в оптимальне вікно; ґрунт ≥10 °C",
+     "from": null,
+     "to": null,
+     "class_only": "оптимальний · сівба в оптимальне вікно; ґрунт ≥10 °C",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («оптимальний · сівба в оптимальне вікно; ґрунт ≥10 °C») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -438,6 +512,14 @@
       70.0
      ]
     },
+    "sowing_window": {
+     "text": "оптимальний · ґрунт ≥10 °C",
+     "from": null,
+     "to": null,
+     "class_only": "оптимальний · ґрунт ≥10 °C",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («оптимальний · ґрунт ≥10 °C») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -493,6 +575,14 @@
      "values_cm": [
       70.0
      ]
+    },
+    "sowing_window": {
+     "text": "оптимальний · ґрунт ≥10 °C; у посушливих зонах — пізніший посів (S06)",
+     "from": null,
+     "to": null,
+     "class_only": "оптимальний · ґрунт ≥10 °C; у посушливих зонах — пізніший посів (S06)",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («оптимальний · ґрунт ≥10 °C; у посушливих зонах — пізніший по») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -552,6 +642,20 @@
       70.0
      ]
     },
+    "sowing_window": {
+     "text": "пізній · 15–25.05 (Полісся); ґрунт теплий",
+     "from": [
+      5,
+      15
+     ],
+     "to": [
+      5,
+      25
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -607,6 +711,20 @@
      "values_cm": [
       70.0
      ]
+    },
+    "sowing_window": {
+     "text": "ранній / холодний · ґрунт на 10 см 8–10 °C (орієнтовно 15–25.04)",
+     "from": [
+      4,
+      15
+     ],
+     "to": [
+      4,
+      25
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -668,6 +786,14 @@
       50.0
      ]
     },
+    "sowing_window": {
+     "text": "оптимальний · ґрунт ≥10 °C",
+     "from": null,
+     "to": null,
+     "class_only": "оптимальний · ґрунт ≥10 °C",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («оптимальний · ґрунт ≥10 °C») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -722,6 +848,14 @@
       45.0,
       70.0
      ]
+    },
+    "sowing_window": {
+     "text": "оптимальний · північний Степ",
+     "from": null,
+     "to": null,
+     "class_only": "оптимальний · північний Степ",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («оптимальний · північний Степ») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -781,6 +915,14 @@
       70.0
      ]
     },
+    "sowing_window": {
+     "text": "оптимальний · ґрунт ≥10 °C",
+     "from": null,
+     "to": null,
+     "class_only": "оптимальний · ґрунт ≥10 °C",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («оптимальний · ґрунт ≥10 °C») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -835,6 +977,14 @@
      "values_cm": [
       70.0
      ]
+    },
+    "sowing_window": {
+     "text": "оптимальний · ґрунт ≥10 °C",
+     "from": null,
+     "to": null,
+     "class_only": "оптимальний · ґрунт ≥10 °C",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («оптимальний · ґрунт ≥10 °C») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -893,6 +1043,14 @@
       70.0
      ]
     },
+    "sowing_window": {
+     "text": "оптимальний · ґрунт ≥10 °C",
+     "from": null,
+     "to": null,
+     "class_only": "оптимальний · ґрунт ≥10 °C",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («оптимальний · ґрунт ≥10 °C») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -949,6 +1107,14 @@
       70.0
      ]
     },
+    "sowing_window": {
+     "text": "оптимальний · ґрунт ≥10 °C",
+     "from": null,
+     "to": null,
+     "class_only": "оптимальний · ґрунт ≥10 °C",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («оптимальний · ґрунт ≥10 °C») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1001,6 +1167,14 @@
      "values_cm": [
       70.0
      ]
+    },
+    "sowing_window": {
+     "text": "оптимальний · Лісостеп (північний схід)",
+     "from": null,
+     "to": null,
+     "class_only": "оптимальний · Лісостеп (північний схід)",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («оптимальний · Лісостеп (північний схід)») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -1055,6 +1229,14 @@
       70.0
      ]
     },
+    "sowing_window": {
+     "text": "оптимальний · західний Лісостеп",
+     "from": null,
+     "to": null,
+     "class_only": "оптимальний · західний Лісостеп",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («оптимальний · західний Лісостеп») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1108,6 +1290,14 @@
       70.0
      ]
     },
+    "sowing_window": {
+     "text": "оптимальний · Лісостеп (північний схід)",
+     "from": null,
+     "to": null,
+     "class_only": "оптимальний · Лісостеп (північний схід)",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («оптимальний · Лісостеп (північний схід)») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1160,6 +1350,14 @@
      "values_cm": [
       70.0
      ]
+    },
+    "sowing_window": {
+     "text": "оптимальний · Лісостеп (північний схід)",
+     "from": null,
+     "to": null,
+     "class_only": "оптимальний · Лісостеп (північний схід)",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («оптимальний · Лісостеп (північний схід)») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -1215,6 +1413,14 @@
      "values_cm": [
       70.0
      ]
+    },
+    "sowing_window": {
+     "text": "оптимальний / пізній · Степ, богара",
+     "from": null,
+     "to": null,
+     "class_only": "оптимальний / пізній · Степ, богара",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («оптимальний / пізній · Степ, богара») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -1275,6 +1481,20 @@
       70.0
      ]
     },
+    "sowing_window": {
+     "text": "оптимальний · Лісостеп: ґрунт ≥10 °C, 20.04–5.05",
+     "from": [
+      4,
+      20
+     ],
+     "to": [
+      5,
+      5
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1329,6 +1549,18 @@
       70.0
      ]
     },
+    "sowing_window": {
+     "text": "екстремально пізній · після 25.05 (Полісся)",
+     "from": [
+      5,
+      25
+     ],
+     "to": null,
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null,
+     "bound": "LOWER_ONLY"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1379,6 +1611,14 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Не задане джерелом",
      "why": "рядок книги прямо не задає міжряддя"
+    },
+    "sowing_window": {
+     "text": "Нормальний строк для цього гібрида",
+     "from": null,
+     "to": null,
+     "class_only": "Нормальний строк для цього гібрида",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Нормальний строк для цього гібрида») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -1431,6 +1671,14 @@
      "original": "Не задане джерелом",
      "why": "рядок книги прямо не задає міжряддя"
     },
+    "sowing_window": {
+     "text": "Нормальний строк для цього гібрида",
+     "from": null,
+     "to": null,
+     "class_only": "Нормальний строк для цього гібрида",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Нормальний строк для цього гібрида») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1481,6 +1729,14 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Не задане джерелом",
      "why": "рядок книги прямо не задає міжряддя"
+    },
+    "sowing_window": {
+     "text": "Нормальний строк для цього гібрида",
+     "from": null,
+     "to": null,
+     "class_only": "Нормальний строк для цього гібрида",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Нормальний строк для цього гібрида») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -1533,6 +1789,14 @@
      "original": "Не задане джерелом",
      "why": "рядок книги прямо не задає міжряддя"
     },
+    "sowing_window": {
+     "text": "Нормальний строк для цього гібрида",
+     "from": null,
+     "to": null,
+     "class_only": "Нормальний строк для цього гібрида",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Нормальний строк для цього гібрида») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1583,6 +1847,14 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Не задане джерелом",
      "why": "рядок книги прямо не задає міжряддя"
+    },
+    "sowing_window": {
+     "text": "Нормальний строк для цього гібрида",
+     "from": null,
+     "to": null,
+     "class_only": "Нормальний строк для цього гібрида",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Нормальний строк для цього гібрида») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -1635,6 +1907,14 @@
      "original": "Не задане джерелом",
      "why": "рядок книги прямо не задає міжряддя"
     },
+    "sowing_window": {
+     "text": "Нормальний строк для цього гібрида",
+     "from": null,
+     "to": null,
+     "class_only": "Нормальний строк для цього гібрида",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Нормальний строк для цього гібрида») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1684,6 +1964,14 @@
      "original": "Не конкретизоване",
      "why": "рядок книги прямо не задає міжряддя"
     },
+    "sowing_window": {
+     "text": "Строк не конкретизований",
+     "from": null,
+     "to": null,
+     "class_only": "Строк не конкретизований",
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок сам оголошує, що строку не прив'язано («Строк не конкретизований»), тому цього виміру він не обмежує"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1732,6 +2020,14 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Не конкретизоване",
      "why": "рядок книги прямо не задає міжряддя"
+    },
+    "sowing_window": {
+     "text": "Строк не конкретизований",
+     "from": null,
+     "to": null,
+     "class_only": "Строк не конкретизований",
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок сам оголошує, що строку не прив'язано («Строк не конкретизований»), тому цього виміру він не обмежує"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -1783,6 +2079,14 @@
      "original": "Не підтверджене для операції",
      "why": "рядок книги прямо не задає міжряддя"
     },
+    "sowing_window": {
+     "text": "Орієнтовно близько 1 травня — лише сценарій",
+     "from": null,
+     "to": null,
+     "class_only": "Орієнтовно близько 1 травня — лише сценарій",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Орієнтовно близько 1 травня — лише сценарій») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1831,6 +2135,14 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Не визначено",
      "why": "рядок книги прямо не задає міжряддя"
+    },
+    "sowing_window": {
+     "text": "Не визначено",
+     "from": null,
+     "to": null,
+     "class_only": "Не визначено",
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок сам оголошує, що строку не прив'язано («Не визначено»), тому цього виміру він не обмежує"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -1885,6 +2197,14 @@
       70.0
      ]
     },
+    "sowing_window": {
+     "text": "Оптимальний",
+     "from": null,
+     "to": null,
+     "class_only": "Оптимальний",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Оптимальний») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -1937,6 +2257,14 @@
      "values_cm": [
       70.0
      ]
+    },
+    "sowing_window": {
+     "text": "Оптимальний",
+     "from": null,
+     "to": null,
+     "class_only": "Оптимальний",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Оптимальний») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -1991,6 +2319,14 @@
       70.0
      ]
     },
+    "sowing_window": {
+     "text": "Пізній",
+     "from": null,
+     "to": null,
+     "class_only": "Пізній",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Пізній») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2043,6 +2379,14 @@
      "values_cm": [
       50.0
      ]
+    },
+    "sowing_window": {
+     "text": "Ранній (холод)",
+     "from": null,
+     "to": null,
+     "class_only": "Ранній (холод)",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Ранній (холод)») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -2125,6 +2469,20 @@
       15.0
      ]
     },
+    "sowing_window": {
+     "text": "оптимальний · 15–25.08 (ISGP-2026)",
+     "from": [
+      8,
+      15
+     ],
+     "to": [
+      8,
+      25
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2183,6 +2541,20 @@
       15.0
      ]
     },
+    "sowing_window": {
+     "text": "оптимальний · 15–25.08",
+     "from": [
+      8,
+      15
+     ],
+     "to": [
+      8,
+      25
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2236,6 +2608,20 @@
       12.5,
       15.0
      ]
+    },
+    "sowing_window": {
+     "text": "оптимальний / зміщений · 20.08–1.09 (посушливий серпень)",
+     "from": [
+      8,
+      20
+     ],
+     "to": [
+      9,
+      1
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -2297,6 +2683,20 @@
       15.0
      ]
     },
+    "sowing_window": {
+     "text": "пізній · 25.08–5.09; після 1.09 норма +10–15 %",
+     "from": [
+      8,
+      25
+     ],
+     "to": [
+      9,
+      5
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2355,6 +2755,20 @@
       12.5,
       15.0
      ]
+    },
+    "sowing_window": {
+     "text": "ранній · 10–15.08",
+     "from": [
+      8,
+      10
+     ],
+     "to": [
+      8,
+      15
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -2416,6 +2830,20 @@
       15.0
      ]
     },
+    "sowing_window": {
+     "text": "оптимальний · 15–25.08",
+     "from": [
+      8,
+      15
+     ],
+     "to": [
+      8,
+      25
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2474,6 +2902,20 @@
       45.0
      ]
     },
+    "sowing_window": {
+     "text": "оптимальний · 15–25.08",
+     "from": [
+      8,
+      15
+     ],
+     "to": [
+      8,
+      25
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2528,6 +2970,20 @@
      "values_cm": [
       50.0
      ]
+    },
+    "sowing_window": {
+     "text": "оптимальний · 15–25.08",
+     "from": [
+      8,
+      15
+     ],
+     "to": [
+      8,
+      25
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -2584,6 +3040,20 @@
       60.0
      ]
     },
+    "sowing_window": {
+     "text": "оптимальний · 15–25.08",
+     "from": [
+      8,
+      15
+     ],
+     "to": [
+      8,
+      25
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2632,6 +3102,20 @@
      "values_cm": [
       70.0
      ]
+    },
+    "sowing_window": {
+     "text": "оптимальний · 15–25.08",
+     "from": [
+      8,
+      15
+     ],
+     "to": [
+      8,
+      25
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -2688,6 +3172,20 @@
       20.0
      ]
     },
+    "sowing_window": {
+     "text": "оптимальний · 15–25.08",
+     "from": [
+      8,
+      15
+     ],
+     "to": [
+      8,
+      25
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2743,6 +3241,20 @@
       35.0
      ]
     },
+    "sowing_window": {
+     "text": "оптимальний · 15–25.08",
+     "from": [
+      8,
+      15
+     ],
+     "to": [
+      8,
+      25
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2792,6 +3304,14 @@
     "row_spacing": {
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": null
+    },
+    "sowing_window": {
+     "text": "ранній–пізній · 14.08 / 25.08 / 04.09 / 15.09 (Познань, Польща)",
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок дає одну дату, а не вікно. Одна дата — це точка, і твердою межею вона не є з тієї самої причини, з якої range_role розрізняє точку й смугу"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -2843,6 +3363,14 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": null
     },
+    "sowing_window": {
+     "text": "оптимальний · Бидгощ, Польща",
+     "from": null,
+     "to": null,
+     "class_only": "оптимальний · Бидгощ, Польща",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («оптимальний · Бидгощ, Польща») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -2892,6 +3420,14 @@
     "row_spacing": {
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": null
+    },
+    "sowing_window": {
+     "text": "оптимальний · Познань, IHAR",
+     "from": null,
+     "to": null,
+     "class_only": "оптимальний · Познань, IHAR",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («оптимальний · Познань, IHAR») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -2952,6 +3488,18 @@
       45.0
      ]
     },
+    "sowing_window": {
+     "text": "оптимальний · Німеччина: з ~20.08 (південь)",
+     "from": [
+      8,
+      20
+     ],
+     "to": null,
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null,
+     "bound": "LOWER_ONLY"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3008,6 +3556,20 @@
       15.0
      ]
     },
+    "sowing_window": {
+     "text": "оптимальний · 15–25.08",
+     "from": [
+      8,
+      15
+     ],
+     "to": [
+      8,
+      25
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3061,6 +3623,20 @@
       12.5,
       15.0
      ]
+    },
+    "sowing_window": {
+     "text": "оптимальний · 15–25.08",
+     "from": [
+      8,
+      15
+     ],
+     "to": [
+      8,
+      25
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -3120,6 +3696,20 @@
       15.0
      ]
     },
+    "sowing_window": {
+     "text": "оптимальний · 15–25.08",
+     "from": [
+      8,
+      15
+     ],
+     "to": [
+      8,
+      25
+     ],
+     "class_only": null,
+     "state": "EXTRACTED",
+     "why": null
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3169,6 +3759,14 @@
     "row_spacing": {
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": null
+    },
+    "sowing_window": {
+     "text": "оптимальний · 25.08 (Польща)",
+     "from": null,
+     "to": null,
+     "class_only": null,
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок дає одну дату, а не вікно. Одна дата — це точка, і твердою межею вона не є з тієї самої причини, з якої range_role розрізняє точку й смугу"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -3220,6 +3818,14 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": null
     },
+    "sowing_window": {
+     "text": "оптимальний · Лісостеп (ТОВ «Агросленд»), 2 роки",
+     "from": null,
+     "to": null,
+     "class_only": "оптимальний · Лісостеп (ТОВ «Агросленд»), 2 роки",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («оптимальний · Лісостеп (ТОВ «Агросленд»), 2 роки») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3269,6 +3875,14 @@
     "row_spacing": {
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": null
+    },
+    "sowing_window": {
+     "text": "оптимальний · захід України (магістерська робота)",
+     "from": null,
+     "to": null,
+     "class_only": "оптимальний · захід України (магістерська робота)",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («оптимальний · захід України (магістерська робота)») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -3324,6 +3938,14 @@
       15.0
      ]
     },
+    "sowing_window": {
+     "text": "Ранній",
+     "from": null,
+     "to": null,
+     "class_only": "Ранній",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Ранній») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3377,6 +3999,14 @@
       12.5,
       15.0
      ]
+    },
+    "sowing_window": {
+     "text": "Оптимальний",
+     "from": null,
+     "to": null,
+     "class_only": "Оптимальний",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Оптимальний») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -3432,6 +4062,14 @@
       15.0
      ]
     },
+    "sowing_window": {
+     "text": "Пізній, не надпізній",
+     "from": null,
+     "to": null,
+     "class_only": "Пізній, не надпізній",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Пізній, не надпізній») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3482,6 +4120,14 @@
      "original": "Зернова сівалка; см не задані",
      "why": "рядок книги прямо не задає міжряддя"
     },
+    "sowing_window": {
+     "text": "Строк у джерелі не розбитий",
+     "from": null,
+     "to": null,
+     "class_only": "Строк у джерелі не розбитий",
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок сам оголошує, що строку не прив'язано («Строк у джерелі не розбитий»), тому цього виміру він не обмежує"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3531,6 +4177,14 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Зернова сівалка; см не задані",
      "why": "рядок книги прямо не задає міжряддя"
+    },
+    "sowing_window": {
+     "text": "Строк у джерелі не розбитий",
+     "from": null,
+     "to": null,
+     "class_only": "Строк у джерелі не розбитий",
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок сам оголошує, що строку не прив'язано («Строк у джерелі не розбитий»), тому цього виміру він не обмежує"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -3584,6 +4238,14 @@
       40.0
      ]
     },
+    "sowing_window": {
+     "text": "Строк у джерелі не розбитий",
+     "from": null,
+     "to": null,
+     "class_only": "Строк у джерелі не розбитий",
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок сам оголошує, що строку не прив'язано («Строк у джерелі не розбитий»), тому цього виміру він не обмежує"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3635,6 +4297,14 @@
      "values_cm": [
       40.0
      ]
+    },
+    "sowing_window": {
+     "text": "Строк у джерелі не розбитий",
+     "from": null,
+     "to": null,
+     "class_only": "Строк у джерелі не розбитий",
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок сам оголошує, що строку не прив'язано («Строк у джерелі не розбитий»), тому цього виміру він не обмежує"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -3688,6 +4358,14 @@
       60.0
      ]
     },
+    "sowing_window": {
+     "text": "Строк у джерелі не розбитий",
+     "from": null,
+     "to": null,
+     "class_only": "Строк у джерелі не розбитий",
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок сам оголошує, що строку не прив'язано («Строк у джерелі не розбитий»), тому цього виміру він не обмежує"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3739,6 +4417,14 @@
      "values_cm": [
       60.0
      ]
+    },
+    "sowing_window": {
+     "text": "Строк у джерелі не розбитий",
+     "from": null,
+     "to": null,
+     "class_only": "Строк у джерелі не розбитий",
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок сам оголошує, що строку не прив'язано («Строк у джерелі не розбитий»), тому цього виміру він не обмежує"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -3794,6 +4480,14 @@
       80.0
      ]
     },
+    "sowing_window": {
+     "text": "Строк у джерелі не розбитий",
+     "from": null,
+     "to": null,
+     "class_only": "Строк у джерелі не розбитий",
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок сам оголошує, що строку не прив'язано («Строк у джерелі не розбитий»), тому цього виміру він не обмежує"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3848,6 +4542,14 @@
       80.0
      ]
     },
+    "sowing_window": {
+     "text": "Строк у джерелі не розбитий",
+     "from": null,
+     "to": null,
+     "class_only": "Строк у джерелі не розбитий",
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок сам оголошує, що строку не прив'язано («Строк у джерелі не розбитий»), тому цього виміру він не обмежує"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3896,6 +4598,14 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Не встановлюю ширину зі слів",
      "why": "рядок книги прямо не задає міжряддя"
+    },
+    "sowing_window": {
+     "text": "Ранній",
+     "from": null,
+     "to": null,
+     "class_only": "Ранній",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Ранній») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -3948,6 +4658,14 @@
       70.0
      ]
     },
+    "sowing_window": {
+     "text": "Своєчасний, умови перевіряються",
+     "from": null,
+     "to": null,
+     "class_only": "Своєчасний, умови перевіряються",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Своєчасний, умови перевіряються») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -3996,6 +4714,14 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Не конкретизоване",
      "why": "рядок книги прямо не задає міжряддя"
+    },
+    "sowing_window": {
+     "text": "Типовий, без точної прив’язки",
+     "from": null,
+     "to": null,
+     "class_only": "Типовий, без точної прив’язки",
+     "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
+     "why": "рядок сам оголошує, що строку не прив'язано («Типовий, без точної прив’язки»), тому цього виміру він не обмежує"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -4048,6 +4774,14 @@
       12.5
      ]
     },
+    "sowing_window": {
+     "text": "Не дуже ранній автоматично; перевірити дату",
+     "from": null,
+     "to": null,
+     "class_only": "Не дуже ранній автоматично; перевірити дату",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Не дуже ранній автоматично; перевірити дату») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -4096,6 +4830,14 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Вузький; точна ширина не зафіксована",
      "why": "рядок книги прямо не задає міжряддя"
+    },
+    "sowing_window": {
+     "text": "Дуже пізній край локального вікна",
+     "from": null,
+     "to": null,
+     "class_only": "Дуже пізній край локального вікна",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Дуже пізній край локального вікна») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -4147,6 +4889,14 @@
      "state": "ROW_DOES_NOT_CONSTRAIN_THIS_DIMENSION",
      "original": "Не задане джерелом",
      "why": "рядок книги прямо не задає міжряддя"
+    },
+    "sowing_window": {
+     "text": "Ранній / оптимальний",
+     "from": null,
+     "to": null,
+     "class_only": "Ранній / оптимальний",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Ранній / оптимальний») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -4200,6 +4950,14 @@
      "values_cm": [
       35.0
      ]
+    },
+    "sowing_window": {
+     "text": "Оптимальний",
+     "from": null,
+     "to": null,
+     "class_only": "Оптимальний",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Оптимальний») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
@@ -4255,6 +5013,14 @@
       50.0
      ]
     },
+    "sowing_window": {
+     "text": "Ранній",
+     "from": null,
+     "to": null,
+     "class_only": "Ранній",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Ранній») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -4308,6 +5074,14 @@
       15.0
      ]
     },
+    "sowing_window": {
+     "text": "Оптимальний",
+     "from": null,
+     "to": null,
+     "class_only": "Оптимальний",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Оптимальний») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
+    },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true
    }
@@ -4360,6 +5134,14 @@
      "values_cm": [
       15.0
      ]
+    },
+    "sowing_window": {
+     "text": "Пізній; посуха",
+     "from": null,
+     "to": null,
+     "class_only": "Пізній; посуха",
+     "state": "NOT_EXTRACTABLE_FROM_THE_ROW_TEXT",
+     "why": "рядок називає КЛАС строку («Пізній; посуха») без дат. Книга ніде не задає, якими датами цей клас обмежений, тому домалювати межу самому означало б завести число, якого в затвердженому джерелі немає"
     },
     "extraction_is_conservative_and_versioned": true,
     "an_unextractable_dimension_never_counts_as_a_match": true

@@ -45,6 +45,24 @@ def оцінка(культура, значення, клас="THOUSAND_SEEDS_PE
                       знак or ЗНАК, ворота or ЦІНА, y4)
 
 
+def читання_бібліотеки(відповідь):
+    """Присуд ЕКСПЕРТНОЇ БІБЛІОТЕКИ, де б він не стояв.
+
+    Для кукурудзи й озимого ріпаку головний `suitability` оголошує
+    канонічна книга (`FF-D1-SEED-MATRIX/1.0`): вона — єдиний авторитет
+    норми цих двох культур. Читання бібліотеки нікуди не зникло — воно
+    живе в названому полі поруч, бо `D25` дозволяє кілька НЕЗАЛЕЖНИХ
+    читань і забороняє їх складати.
+
+    Перевірки в цьому файлі стережуть властивості САМОЇ БІБЛІОТЕКИ,
+    тому читають її присуд, а не книжковий. Те, що книга перекриває
+    головне поле, стережуть перевірки у `test_норма_книга.py`.
+    """
+    if відповідь.get("crop_is_governed_by_the_canonical_workbook"):
+        return відповідь["expert_library_suitability"]
+    return відповідь["suitability"]
+
+
 class РольОкрема(unittest.TestCase):
 
     def test_реєстр_чистий(self):
@@ -203,7 +221,7 @@ class ПрисудПроЗаписануНорму(unittest.TestCase):
     def test_норма_всередині_довідки_ПРИДАТНА_і_числа_не_дає(self):
         r = оцінка("Кукурудза на зерно", 75.0)
         self.assertEqual(r["state"], НВ.ПРИДАТНА)
-        self.assertEqual(r["suitability"], НВ.ПРИДАТНА)
+        self.assertEqual(читання_бібліотеки(r), НВ.ПРИДАТНА)
         self.assertIsNone(r["signed_delta_y_t_ha"])
         self.assertTrue(r["no_quantified_credit_is_defensible"])
         self.assertTrue(r["this_is_not_a_zero_effect"])
@@ -830,7 +848,7 @@ class ПʼятьСтанівРозрізнені(unittest.TestCase):
             Н.НЕ_ОЦІНЮВАНА: оцінка("Пшениця озима", 259.0, "KG_PER_HA"),
         }
         for очікуваний, r in стани.items():
-            self.assertEqual(r["suitability"], очікуваний)
+            self.assertEqual(читання_бібліотеки(r), очікуваний)
             self.assertTrue(r["why_this_verdict"], очікуваний)
         self.assertEqual(len(set(стани)), 5)
         self.assertEqual(set(стани), set(Н.ПРИСУДИ))
@@ -846,17 +864,18 @@ class ПʼятьСтанівРозрізнені(unittest.TestCase):
 
     def test_плоский_НЕ_придатний_і_НЕ_нуль_і_НЕ_невідомий(self):
         плоский = оцінка("Кукурудза на зерно", 75.0, контекст=self.СУХО_М)
-        self.assertEqual(плоский["suitability"], Н.ВІДГУК_ПЛОСКИЙ)
+        self.assertEqual(читання_бібліотеки(плоский), Н.ВІДГУК_ПЛОСКИЙ)
         self.assertTrue(плоский["response_is_flat_or_undetectable"])
         self.assertTrue(плоский["this_is_a_detection_limit_not_a_proven_zero"])
         self.assertTrue(плоский["undetected_is_not_zero"])
-        self.assertNotEqual(плоский["suitability"], Н.ПРИДАТНА)
-        self.assertNotEqual(плоский["suitability"], Н.НЕ_ОЦІНЮВАНА)
+        self.assertNotEqual(читання_бібліотеки(плоский), Н.ПРИДАТНА)
+        self.assertNotEqual(читання_бібліотеки(плоский), Н.НЕ_ОЦІНЮВАНА)
 
     def test_не_оцінювана_НЕ_те_саме_що_плоский(self):
         не_оц = оцінка("Пшениця озима", 259.0, "KG_PER_HA")
         плоский = оцінка("Кукурудза на зерно", 75.0, контекст=self.СУХО_М)
-        self.assertNotEqual(не_оц["suitability"], плоский["suitability"])
+        self.assertNotEqual(читання_бібліотеки(не_оц),
+                            читання_бібліотеки(плоский))
         self.assertFalse(не_оц.get("response_is_flat_or_undetectable"))
 
     def test_КОЖЕН_шлях_несе_класифікацію(self):
@@ -928,9 +947,10 @@ class ПридатністьЗалежитьВідУмовПоля(unittest.Test
                         контекст=self.умови(440.0))
         сухо = оцінка("Кукурудза на зерно", self.НОРМА,
                       контекст=self.умови(180.0))
-        self.assertNotEqual(волого["suitability"], сухо["suitability"])
-        self.assertEqual(волого["suitability"], Н.ПРИДАТНА)
-        self.assertEqual(сухо["suitability"], Н.ВІДГУК_ПЛОСКИЙ)
+        self.assertNotEqual(читання_бібліотеки(волого),
+                            читання_бібліотеки(сухо))
+        self.assertEqual(читання_бібліотеки(волого), Н.ПРИДАТНА)
+        self.assertEqual(читання_бібліотеки(сухо), Н.ВІДГУК_ПЛОСКИЙ)
 
     def test_невідома_ЄКО_НАЗВАНА_відсутньою_і_числа_не_рухає(self):
         """Рівень придатності рухається з ПОВНОТОЮ входів, і це
@@ -962,19 +982,19 @@ class ПридатністьЗалежитьВідУмовПоля(unittest.Test
         """
         r = оцінка("Кукурудза на зерно", 75000.0, Н.РОСЛИН_ГА)
         self.assertEqual(r["state"], Н.ОДИНИЦЯ_НЕ_ТА)
-        self.assertEqual(r["suitability"], Н.НЕ_ОЦІНЮВАНА)
+        self.assertEqual(читання_бібліотеки(r), Н.НЕ_ОЦІНЮВАНА)
         self.assertIsNone(r.get("signed_delta_y_t_ha"))
         self.assertTrue(r["no_basis_is_silently_equated_with_another"])
         self.assertEqual(r["recorded_basis"], "ESTABLISHED_PLANTS_PER_HA")
         self.assertEqual(r["model_basis"], "SOWN_SEEDS_PER_HA")
-        self.assertIn("stand with a sowing", r["why_this_verdict"])
+        self.assertIn("stand with a sowing", r["expert_library_why"])
 
     def test_масштаб_ОДНІЄЇ_речі_лишається_дозволеним(self):
         """Тисячі насінин і насінини — те саме посіяне насіння."""
         тис = оцінка("Кукурудза на зерно", 75.0, Н.ТИС_НАСІНИН_ГА)
         шт = оцінка("Кукурудза на зерно", 75000.0, Н.НАСІНИН_ГА)
-        self.assertEqual(тис["suitability"], Н.ПРИДАТНА)
-        self.assertEqual(шт["suitability"], Н.ПРИДАТНА)
+        self.assertEqual(читання_бібліотеки(тис), Н.ПРИДАТНА)
+        self.assertEqual(читання_бібліотеки(шт), Н.ПРИДАТНА)
         self.assertFalse(НВ.не_можна_масштабувати("SOWN_SEEDS_PER_HA",
                                                   "SOWN_SEEDS_PER_SQ_M"))
         # А між посівом і стоянням — ніколи.
