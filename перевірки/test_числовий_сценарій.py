@@ -280,6 +280,28 @@ class СценарійНеПідміняєФакт(unittest.TestCase):
         self.assertTrue(
             кук["the_span_is_a_sensitivity_not_a_credible_interval"])
 
+    def test_32a_сценарій_СТРУКТУРНО_не_бачить_історичного_числа(self):
+        """Найсильніший доказ тут не порівняння, а підпис функції.
+
+        Якщо шар не має ДОСТУПУ до історичного читання, він не може
+        бути його дзеркалом — ні зараз, ні після випадкової правки.
+        """
+        import inspect
+        параметри = list(inspect.signature(СЧ.норма).parameters)
+        self.assertEqual(параметри, ["культура", "контекст", "знак",
+                                     "ворота"])
+        # `знак` несе ВИМІРЯНИЙ урожай як масштаб, і більше нічого
+        # історичного з нього не читається.
+        джерело = inspect.getsource(СЧ.норма)
+        for заборонене in ("historical", "signed_delta_y_t_ha",
+                           "shortfall", "y4"):
+            self.assertNotIn(заборонене, джерело.lower(), заборонене)
+
+    def test_32b_масштаб_бере_лише_виміряний_урожай(self):
+        import inspect
+        джерело = inspect.getsource(СЧ.норма)
+        self.assertIn("actual_yield_t_ha", джерело)
+
     def test_33_розкид_не_є_довірчим_інтервалом(self):
         сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
         self.assertTrue(сц["a_sensitivity_span_is_not_a_confidence_interval"])
