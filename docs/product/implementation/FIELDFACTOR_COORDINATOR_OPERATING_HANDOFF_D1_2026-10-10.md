@@ -1,3 +1,6 @@
+> **ЧИННИЙ ОПЕРАЦІЙНИЙ HANDOFF.** Порядок роботи лишається в силі.
+> Поточний стан D1 — `FF_D1_CURRENT_HEAD_ACCEPTANCE_2026-10-11.md`.
+
 # FieldFactor · Штаб / повний протокол координатора та D1 handoff
 **Дата:** 2026-10-10 · **Статус:** LIVE HANDOFF / D1 PRODUCT ACCEPTANCE OPEN · не нормативний новий контракт
 
