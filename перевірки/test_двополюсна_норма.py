@@ -782,5 +782,249 @@ class НаПовномуПрогоні(unittest.TestCase):
         self.assertEqual(п["y4_shortfall_t_ha"], і["y4_shortfall_t_ha"])
 
 
+# ── ЧОТИРИ НЕЗАЛЕЖНІ КЛІТИНИ · ОБОВʼЯЗКОВІ ТЕСТИ ВЛАСНИКА ─────────────
+#
+# Уточнення Власника 2026-10-11: експертна крива НИЗЬКОЇ доказовості
+# живе у ЗОВНІШНЬОМУ походженні цієї самої 2×2 і НІКОЛИ не копіюється у
+# внутрішнє. Кожен тест нижче — один із перелічених Власником випадків
+# (а)–(ж).
+
+ЕКСПЕРТ = {
+    "state": "EXPERT_RATE_RESPONSE_ESTIMATED",
+    "model_id": "xm.maize.rate_response.v1",
+    "model_version": "1.8.0",
+    "evidence_strength": "LOW",
+    "uncertainty_kind": Н.ЕКСПЕРТНА_ЧУТЛИВІСТЬ,
+    "model_rate_basis": "SOWN_SEEDS_PER_HA",
+    "named_feasible_alternative": 86485.0,
+    "signed_delta_y_t_ha": 0.15,
+    "signed_delta_y_low_t_ha": 0.09,
+    "signed_delta_y_high_t_ha": 0.21,
+    "positive_conditional_gross_t_ha": 0.15,
+    "possible_negative_signed_downside_t_ha": None,
+    "opposite_direction_signed_delta_y_t_ha": -0.65,
+    "expert_modelled_conditional_gross_uah_per_ha": "1275.00",
+    "money_stream": "EXPERT_MODELLED_CONDITIONAL_GROSS",
+    "expert_parameters": [{"parameter": "precipitation_threshold_mm",
+                           "value": 300, "anchored_on": "expert boundary"}],
+}
+
+
+class ЧотириКлітиниНезалежні(unittest.TestCase):
+
+    def матриця(self, локальне=None, світове=None, експертний=None,
+                ворота=None):
+        норма = {"subtype": Н.ГУСТОТА,
+                 "local_match": локальне or {},
+                 "transfer_match": світове or {}}
+        return D1.дві_на_дві(норма, знак(), КОНТЕКСТ, ворота or ЦІНА,
+                             {"signed_t_ha": None}, {},
+                             експертний=експертний)
+
+    # ── (а) внутрішнє минуле ЧИСЛОМ і зовнішнє минуле ІНШИМ числом ──
+    def test_а_обидва_минулі_походження_дають_РІЗНІ_числа(self):
+        м = self.матриця(
+            локальне={"ratio_alternative_over_recorded": 1.1,
+                      "evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ},
+            світове={"ratio_alternative_over_recorded": 1.3,
+                     "evidence_class": D1.СВІТОВИЙ_ПЕРЕНОС})
+        внутр = м["past"][D1.ВНУТРІШНІЙ]["signed_t_ha"]
+        зовн = м["past"][D1.ЗОВНІШНІЙ]["signed_t_ha"]
+        self.assertIsNotNone(внутр)
+        self.assertIsNotNone(зовн)
+        self.assertNotEqual(внутр, зовн)
+        self.assertEqual(м["past"][D1.ЗОВНІШНІЙ]["computed_from"],
+                         D1.ДЖЕРЕЛО_ОПУБЛІКОВАНЕ)
+
+    # ── (б) внутрішнє майбутнє НЕДОСТУПНЕ, зовнішнє — експертне LOW ──
+    def test_б_зовнішнє_майбутнє_експертне_коли_внутрішнього_немає(self):
+        м = self.матриця(експертний=ЕКСПЕРТ)
+        внутр = м["future"][D1.ВНУТРІШНІЙ]
+        зовн = м["future"][D1.ЗОВНІШНІЙ]
+        self.assertIsNone(внутр["signed_t_ha"])
+        self.assertTrue(внутр["why_absent"])
+        self.assertEqual(зовн["signed_t_ha"], 0.15)
+        self.assertEqual(зовн["computed_from"], D1.ДЖЕРЕЛО_ЕКСПЕРТНЕ)
+        self.assertEqual(зовн["evidence_class"], Н.ЕКСПЕРТНА_МОДЕЛЬ)
+        self.assertEqual(зовн["evidence_strength"], "LOW")
+        self.assertEqual(зовн["uncertainty_kind"], Н.ЕКСПЕРТНА_ЧУТЛИВІСТЬ)
+
+    def test_б2_експертна_крива_НІКОЛИ_не_заходить_у_внутрішнє(self):
+        """Найважливіша межа уточнення Власника."""
+        м = self.матриця(експертний=ЕКСПЕРТ)
+        for полюс in ("past", "future"):
+            клітина = м[полюс][D1.ВНУТРІШНІЙ]
+            self.assertIsNone(клітина["signed_t_ha"], полюс)
+            self.assertNotEqual(клітина.get("computed_from"),
+                                D1.ДЖЕРЕЛО_ЕКСПЕРТНЕ, полюс)
+            self.assertNotEqual(клітина.get("evidence_class"),
+                                Н.ЕКСПЕРТНА_МОДЕЛЬ, полюс)
+
+    # ── (в) ДВА справді доказані РІЗНІ майбутні значення походжень ───
+    def test_в_два_майбутні_походження_мають_власні_різні_числа(self):
+        м = self.матриця(
+            локальне={"ratio_alternative_over_recorded": 1.05,
+                      "evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ},
+            світове={"ratio_alternative_over_recorded": 1.25,
+                     "evidence_class": D1.СВІТОВИЙ_ПЕРЕНОС})
+        внутр = м["future"][D1.ВНУТРІШНІЙ]
+        зовн = м["future"][D1.ЗОВНІШНІЙ]
+        self.assertIsNotNone(внутр["signed_t_ha"])
+        self.assertIsNotNone(зовн["signed_t_ha"])
+        self.assertNotEqual(внутр["signed_t_ha"], зовн["signed_t_ha"])
+        # Опубліковане старше за експертне навіть коли експертне є.
+        м2 = self.матриця(
+            світове={"ratio_alternative_over_recorded": 1.25,
+                     "evidence_class": D1.СВІТОВИЙ_ПЕРЕНОС},
+            експертний=ЕКСПЕРТ)
+        self.assertEqual(м2["future"][D1.ЗОВНІШНІЙ]["computed_from"],
+                         D1.ДЖЕРЕЛО_ОПУБЛІКОВАНЕ)
+        self.assertNotEqual(м2["future"][D1.ЗОВНІШНІЙ]["signed_t_ha"], 0.15)
+
+    # ── (г) ПРОТИЛЕЖНІ ЗНАКИ й різна впевненість ────────────────────
+    def test_г_протилежні_знаки_показуються_а_не_усереднюються(self):
+        м = self.матриця(
+            локальне={"ratio_alternative_over_recorded": 0.8,
+                      "evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ,
+                      "strength": "LOW"},
+            світове={"ratio_alternative_over_recorded": 1.3,
+                     "evidence_class": D1.СВІТОВИЙ_ПЕРЕНОС,
+                     "strength": "MODERATE"})
+        внутр = м["past"][D1.ВНУТРІШНІЙ]
+        зовн = м["past"][D1.ЗОВНІШНІЙ]
+        self.assertLess(внутр["signed_t_ha"] * зовн["signed_t_ha"], 0)
+        self.assertTrue(м["origins_disagree"])
+        self.assertFalse(м["averaged"])
+        self.assertTrue(м["largest_uah_was_not_chosen"])
+        self.assertTrue(м["unfavourable_evidence_was_not_hidden"])
+        # ПОХОДЖЕННЯ НЕ ВИЗНАЧАЄ СИЛУ.
+        self.assertEqual(внутр["evidence_strength"], "LOW")
+        self.assertEqual(зовн["evidence_strength"], "MODERATE")
+        self.assertTrue(внутр["origin_does_not_set_the_strength"])
+
+    def test_г2_внутрішнє_не_є_автоматично_сильним(self):
+        м = self.матриця(
+            локальне={"ratio_alternative_over_recorded": 1.1,
+                      "evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ,
+                      "strength": "LOW"},
+            світове={"ratio_alternative_over_recorded": 1.1,
+                     "evidence_class": D1.СВІТОВИЙ_ПЕРЕНОС,
+                     "strength": "HIGH"})
+        self.assertEqual(м["past"][D1.ВНУТРІШНІЙ]["evidence_strength"], "LOW")
+        self.assertEqual(м["past"][D1.ЗОВНІШНІЙ]["evidence_strength"], "HIGH")
+
+    # ── (д) немає джерела І немає ціни ──────────────────────────────
+    def test_д_без_джерела_й_без_ціни_тонни_лишаються_гривня_ні(self):
+        м = self.матриця(експертний=ЕКСПЕРТ, ворота=БЕЗ_ЦІНИ)
+        зовн = м["future"][D1.ЗОВНІШНІЙ]
+        self.assertEqual(зовн["signed_t_ha"], 0.15)
+        self.assertIsNone(зовн["signed_uah_per_ha"])
+        self.assertTrue(зовн["money_withheld_because"])
+        # А без жодного джерела взагалі — чотири названі відсутності.
+        порожня = self.матриця()
+        for полюс in ("past", "future"):
+            for к in порожня[полюс].values():
+                self.assertIsNone(к["signed_t_ha"])
+                self.assertTrue(к["why_absent"]
+                                or к.get(
+                                    "why_the_expert_model_did_not_fill_this_"
+                                    "cell"))
+
+    # ── (е) ненульовий контраст ГЕНОТИПУ не входить у дитину норми ──
+    def test_е_генотипове_число_не_стає_нормовим(self):
+        практика = {"signed_t_ha": 2.169, "signed_uah_per_ha": "18436.50",
+                    "comparator": {"component": Н.ГЕНОТИП},
+                    "label": "genotype", "stream": "SIGNED_PRACTICE_CONTRAST"}
+        норма = {"subtype": Н.ГУСТОТА, "local_match": {}, "transfer_match": {}}
+        м = D1.дві_на_дві(норма, знак(), КОНТЕКСТ, ЦІНА, практика, {},
+                          експертний=ЕКСПЕРТ)
+        напряму = м["direction_level_practice_contrast"]
+        self.assertEqual(напряму["rests_on_component"], Н.ГЕНОТИП)
+        self.assertTrue(напряму["is_not_the_rate_number"])
+        свій = м["signed_practice_contrast_of_the_rate"]
+        self.assertIsNone(свій["signed_t_ha"])
+        self.assertTrue(свій["is_the_rate_own_number_not_the_directions"])
+        # Жодна клітина не несе генотипового числа.
+        for полюс in ("past", "future"):
+            for к in м[полюс].values():
+                self.assertNotEqual(к["signed_t_ha"], 2.169)
+
+    # ── (ж) нічого не сумується й не успадковується молча ───────────
+    def test_ж_клітини_не_сумуються_й_не_успадковуються(self):
+        м = self.матриця(
+            локальне={"ratio_alternative_over_recorded": 1.1,
+                      "evidence_class": D1.ЛОКАЛЬНА_АСОЦІАЦІЯ},
+            експертний=ЕКСПЕРТ)
+        self.assertFalse(м["cells_are_summable"])
+        self.assertFalse(м["poles_are_summable"])
+        self.assertFalse(м["origins_are_summable"])
+        # Внутрішнє минуле має власне число, зовнішнє — власне експертне.
+        внутр = м["past"][D1.ВНУТРІШНІЙ]["signed_t_ha"]
+        зовн = м["past"][D1.ЗОВНІШНІЙ]["signed_t_ha"]
+        self.assertIsNotNone(внутр)
+        self.assertEqual(зовн, 0.15)
+        self.assertNotEqual(внутр, зовн)
+        # Внутрішнє майбутнє НЕ успадковує зовнішнє експертне.
+        self.assertNotEqual(м["future"][D1.ВНУТРІШНІЙ].get("computed_from"),
+                            D1.ДЖЕРЕЛО_ЕКСПЕРТНЕ)
+
+    # ── МЕЖА ВИЯВЛЕННЯ ЛИШАЄТЬСЯ ВИДИМОЮ В ТІЙ САМІЙ КЛІТИНІ ────────
+    def test_межа_видима_разом_з_експертним_числом(self):
+        м = self.матриця(світове={
+            "status": D1.НЕ_ВИЯВЛЕНО_ЕФЕКТУ,
+            "detection_bound_t_ha": 0.96,
+            "evidence_class": D1.СВІТОВИЙ_ПЕРЕНОС,
+            "equivalence": Н.ЕКВІВАЛЕНТНІСТЬ_НЕ_ДОВЕДЕНА},
+            експертний=ЕКСПЕРТ)
+        к = м["past"][D1.ЗОВНІШНІЙ]
+        self.assertEqual(к["signed_t_ha"], 0.15)
+        self.assertEqual(к["computed_from"], D1.ДЖЕРЕЛО_ЕКСПЕРТНЕ)
+        self.assertEqual(к["detection_bound_t_ha"], 0.96)
+        self.assertTrue(к["source_reported_only_a_detection_bound"])
+        self.assertTrue(к["undetected_is_not_zero"])
+        self.assertFalse(
+            к["expert_estimate_exceeds_the_source_detection_bound"])
+
+    def test_експертна_оцінка_понад_межу_НАЗВАНА(self):
+        великий = dict(ЕКСПЕРТ, signed_delta_y_t_ha=1.5)
+        м = self.матриця(світове={
+            "status": D1.НЕ_ВИЯВЛЕНО_ЕФЕКТУ,
+            "detection_bound_t_ha": 0.96,
+            "evidence_class": D1.СВІТОВИЙ_ПЕРЕНОС},
+            експертний=великий)
+        к = м["past"][D1.ЗОВНІШНІЙ]
+        self.assertTrue(
+            к["expert_estimate_exceeds_the_source_detection_bound"])
+
+    # ── ІСТОРИЧНЕ ЕКСПЕРТНЕ ЧИТАННЯ — НЕ ДОВЕДЕНА ПРИЧИНА ───────────
+    def test_історичне_експертне_це_неканонічний_контрфакт(self):
+        м = self.матриця(експертний=ЕКСПЕРТ)
+        к = м["past"][D1.ЗОВНІШНІЙ]
+        self.assertTrue(к[
+            "is_a_noncanonical_hypothetical_diagnostic_counterfactual"])
+        self.assertFalse(к["is_a_proven_historical_cause"])
+        self.assertFalse(к["is_accepted_y4_or_p2_money"])
+
+    def test_невідʼємність_за_побудовою_оголошена_в_обох_клітинах(self):
+        м = self.матриця(експертний=ЕКСПЕРТ)
+        for полюс in ("past", "future"):
+            к = м[полюс][D1.ЗОВНІШНІЙ]
+            self.assertTrue(к[
+                "comparison_toward_the_optimum_is_non_negative_by_"
+                "construction"], полюс)
+            self.assertIn("own optimum",
+                          к["why_this_cell_cannot_be_negative"], полюс)
+            self.assertIn("opposite-direction",
+                          к["why_this_cell_cannot_be_negative"], полюс)
+            # А відʼємне твердження лежить поруч, у тій самій клітині.
+            self.assertLess(к["opposite_direction_signed_t_ha"], 0)
+
+    def test_відʼємний_спад_не_обрізаний_і_не_зиск(self):
+        м = self.матриця(експертний=ЕКСПЕРТ)
+        к = м["future"][D1.ЗОВНІШНІЙ]
+        self.assertTrue(к["a_negative_scenario_was_not_clipped_to_zero"])
+        self.assertTrue(к["downside_must_not_be_shown_as_a_gain"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

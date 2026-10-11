@@ -1027,6 +1027,11 @@ window.Фактор03 = (() => {
     LOCAL_SEASON_CONTROLLED_PAIRED_CONTRAST:'власні поля господарства, той самий сезон',
     LOCAL_OBSERVATIONAL_ASSOCIATION:'спостережувана асоціація на власних полях',
     GLOBAL_MATCHED_TRANSFER:'перевірене світове дослідження з підібраними умовами',
+    /* Owner GO 2026-10-11 · експертна крива живе у ЗОВНІШНЬОМУ
+       походженні 2×2, тому її клас мусить мати власне імʼя: без нього
+       клітина показувала б клас того опублікованого запису, який її не
+       заповнив, або нічого. */
+    EXPERT_RESPONSE_MODEL:'експертна модель відгуку · не вимір',
   };
   /* СИЛА ДОКАЗУ СЛОВАМИ. `apiText('LOW')` віддавало саме «LOW», тобто
      читач бачив англійський код там, де має стояти пряме попередження,
@@ -1205,11 +1210,27 @@ window.Фактор03 = (() => {
        сила друкувалась як «LOW». */
     const якість=[d1Classes[String(cell?.evidence_class||'').trim()]||apiText(cell?.evidence_class),
                   d1Strength(cell?.evidence_strength)].filter(Boolean).join(' · ');
+    /* ЧИМ ПОРАХОВАНА КЛІТИНА · частина самої клітини. Опублікований
+       вимір і експертна крива — різні речі, і читач мусить бачити, яка
+       з них дала це число, не розгортаючи нічого. */
+    const чим={
+      PUBLISHED_TRANSFERABLE_CONTRAST:'опублікований контраст',
+      OWNER_AUTHORISED_LOW_EXPERT_MODEL:'експертна крива, низька доказовість',
+    }[String(cell?.computed_from||'').trim()];
+    const чутл=isApiNumber(cell?.signed_low_t_ha)&&isApiNumber(cell?.signed_high_t_ha)
+      ? `<small>чутливість ${esc(d1SignedTonnes(cell.signed_low_t_ha))} … ${esc(d1SignedTonnes(cell.signed_high_t_ha))} · експертна, не довірчий інтервал</small>`:'';
+    /* Невідʼємність за побудовою й протилежний бік — у тій самій
+       клітині: інакше чотири плюси читались би як «господарство завжди
+       недосіває». */
+    const побудова=cell?.comparison_toward_the_optimum_is_non_negative_by_construction
+      ? `<small>порівняння з оптимумом моделі невідʼємне за побудовою${isApiNumber(cell.opposite_direction_signed_t_ha)?`; рух у протилежний бік: ${esc(d1SignedTonnes(cell.opposite_direction_signed_t_ha))}`:''}</small>`:'';
+    const межа=isApiNumber(cell?.detection_bound_t_ha)&&cell?.source_reported_only_a_detection_bound
+      ? `<small class="е03-rate-bound">Опубліковане джерело дало лише МЕЖУ ${esc(d1SignedTonnes(cell.detection_bound_t_ha))}, не число${cell.expert_estimate_exceeds_the_source_detection_bound?'; експертна оцінка цю межу ПЕРЕВИЩУЄ':''}.</small>`:'';
     const джерело=cell?.source&&cell.source.doi?`<small>DOI ${esc(cell.source.doi)}</small>`:'';
     const тіло=т
       ? `<strong class="${знак}">${esc(т)}</strong>${грн?`<b>${esc(грн)}</b>`:''}${спад}${гроші_нема}`
       : `<em>Не встановлено</em><small>${esc(d1CellReason(cell?.why_absent)||'причина не названа')}</small>`;
-    return `<div class="е03-rate-cell ${знак}"><span>${esc(підпис)}</span>${тіло}${якість?`<small>${esc(якість)}</small>`:''}${джерело}</div>`;
+    return `<div class="е03-rate-cell ${знак}"><span>${esc(підпис)}</span>${тіло}${якість?`<small>${esc(якість)}</small>`:''}${чим?`<small>порахована: ${esc(чим)}</small>`:''}${чутл}${побудова}${межа}${джерело}</div>`;
   }
   function d1RatePoleMarkup(matrix,pole,key) {
     const cells=matrix?.[key]||{};

@@ -240,6 +240,44 @@ assert(!/грн\/га/.test(суперечність),
 assert(/не є перевіреним відгуком дії/.test(суперечність),
   'the reason must be shown in place of the money');
 
+/* ── 4г · КЛІТИНА КАЖЕ, ЧИМ ЇЇ ПОРАХОВАНО ────────────────────────── */
+const експертна=context.d1OriginCell({
+  signed_t_ha:0.15,signed_uah_per_ha:'1275.00',
+  computed_from:'OWNER_AUTHORISED_LOW_EXPERT_MODEL',
+  evidence_class:'EXPERT_RESPONSE_MODEL',evidence_strength:'LOW',
+  signed_low_t_ha:0.09,signed_high_t_ha:0.21,
+  comparison_toward_the_optimum_is_non_negative_by_construction:true,
+  opposite_direction_signed_t_ha:-0.65,
+  detection_bound_t_ha:0.96,source_reported_only_a_detection_bound:true,
+  expert_estimate_exceeds_the_source_detection_bound:false,
+},ЗОВН);
+assert(/експертна модель відгуку · не вимір/.test(експертна),
+  'an expert-filled cell must name its class, never borrow a published one');
+assert(/порахована: експертна крива, низька доказовість/.test(експертна),
+  'and say plainly what computed it');
+assert(/чутливість \+0,09 т\/га … \+0,21 т\/га/.test(експертна)
+  &&/експертна, не довірчий інтервал/.test(експертна),
+  'the sensitivity span belongs in the cell, labelled as a sensitivity');
+assert(/невідʼємне за побудовою/.test(експертна)
+  &&/-0,65 т\/га|−0,65 т\/га/.test(експертна),
+  'the construction property and the opposite-direction number stay together');
+assert(/дало лише МЕЖУ/.test(експертна),
+  'a bound-only published source must stay visible inside the cell');
+assert(!/ПЕРЕВИЩУЄ/.test(експертна),
+  'and the exceed warning appears only when it is true');
+const понад=context.d1OriginCell({
+  signed_t_ha:1.5,computed_from:'OWNER_AUTHORISED_LOW_EXPERT_MODEL',
+  detection_bound_t_ha:0.96,source_reported_only_a_detection_bound:true,
+  expert_estimate_exceeds_the_source_detection_bound:true},ЗОВН);
+assert(/ПЕРЕВИЩУЄ/.test(понад),
+  'an expert estimate above the published bound must be named, not hidden');
+const опублікована=context.d1OriginCell({
+  signed_t_ha:0.4,computed_from:'PUBLISHED_TRANSFERABLE_CONTRAST',
+  evidence_class:'GLOBAL_MATCHED_TRANSFER',evidence_strength:'MODERATE'},ЗОВН);
+assert(/порахована: опублікований контраст/.test(опублікована)
+  &&!/експертна крива/.test(опублікована),
+  'a published cell says so and is not confused with the expert curve');
+
 /* ── 4в · КЛАС І СИЛА ДОКАЗУ НАЗВАНІ СЛОВАМИ, А НЕ КОДОМ ─────────── */
 vm.runInContext('globalThis.__classes=d1Classes;globalThis.__strengths=d1Strengths;',context);
 const слабке=клітина(минуле,'Дані господарства');

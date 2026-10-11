@@ -888,6 +888,115 @@ def практики_непорожні(практики):
     return bool(практики)
 
 
+def перевірити_чотири_клітини(поля):
+    """ПОКРИТТЯ ЧОТИРЬОХ КЛІТИН ОКРЕМО · уточнення Власника 2026-10-11.
+
+    Власник просив звітувати покриття саме по клітинах, а не одним
+    числом «стільки-то норм». Чотири клітини — чотири різні питання, і
+    тут видно, яке з них має відповідь, якою саме й чому решта ні.
+    """
+    import collections
+
+    print("=== РЕАЛЬНИЙ ПРОДУКТ · ЧОТИРИ КЛІТИНИ 2×2 ОКРЕМО")
+    клітини = collections.Counter()
+    джерела = collections.Counter()
+    причини = collections.defaultdict(collections.Counter)
+    за_культурою = collections.defaultdict(collections.Counter)
+    межі = перевищ = 0
+    for п in поля:
+        for с in п.get("seasons", ()):
+            for н in с.get("directions", ()):
+                if н.get("direction_key") != "hybrid":
+                    continue
+                м = (н.get("component_assessments") or {}).get(
+                    "rate_bipolar_2x2")
+                if not м:
+                    continue
+                for полюс in ("past", "future"):
+                    for о, к in м[полюс].items():
+                        ключ = "%s/%s" % (полюс, о.split("_")[0])
+                        є = к.get("signed_t_ha") is not None
+                        клітини[(ключ, "число" if є else "порожня")] += 1
+                        if є:
+                            джерела[(ключ, к.get("computed_from"))] += 1
+                            за_культурою[с.get("crop")][ключ] += 1
+                            if к.get(
+                                    "source_reported_only_a_detection_bound"):
+                                межі += 1
+                            if к.get("expert_estimate_exceeds_the_source_"
+                                     "detection_bound"):
+                                перевищ += 1
+                        else:
+                            причини[ключ][str(
+                                к.get("why_absent")
+                                or к.get("why_the_expert_model_did_not_fill_"
+                                         "this_cell"))[:46]] += 1
+    for ключ in ("past/INTERNAL", "past/EXTERNAL",
+                 "future/INTERNAL", "future/EXTERNAL"):
+        print("    %-18s число %-5d порожня %-5d" % (
+            ключ, клітини[(ключ, "число")], клітини[(ключ, "порожня")]))
+    print("    чим порахована заповнена клітина:")
+    for (ключ, дж), n in sorted(джерела.items()):
+        print("      %-18s %-38s %d" % (ключ, str(дж)[:38], n))
+    print("    названі причини порожніх:")
+    for ключ in sorted(причини):
+        for чому, n in причини[ключ].most_common(3):
+            print("      %-18s %-48s %d" % (ключ, чому, n))
+
+    каже(клітини[("past/EXTERNAL", "число")] > 0
+         and клітини[("future/EXTERNAL", "число")] > 0,
+         "зовнішнє походження має власні числа в ОБОХ полюсах",
+         "минуле %d · майбутнє %d" % (клітини[("past/EXTERNAL", "число")],
+                                      клітини[("future/EXTERNAL", "число")]))
+    каже(all(дж == "OWNER_AUTHORISED_LOW_EXPERT_MODEL"
+             or дж == "PUBLISHED_TRANSFERABLE_CONTRAST"
+             for (_, дж) in джерела),
+         "кожна заповнена клітина НАЗИВАЄ, чим її порахували")
+    каже(not any(ключ.endswith("INTERNAL") and дж ==
+                 "OWNER_AUTHORISED_LOW_EXPERT_MODEL"
+                 for (ключ, дж) in джерела),
+         "експертна крива НІКОЛИ не заповнює внутрішнє походження")
+    каже(клітини[("past/INTERNAL", "число")]
+         + клітини[("past/INTERNAL", "порожня")] ==
+         клітини[("past/EXTERNAL", "число")]
+         + клітини[("past/EXTERNAL", "порожня")],
+         "кожна клітина рахується на КОЖНОМУ поле-сезоні, без пропусків")
+    каже(all(sum(причини[к].values()) == клітини[(к, "порожня")]
+             for к in причини),
+         "КОЖНА порожня клітина несе названу причину, а не тишу")
+    print("    межа видима в %d клітинах · експертна оцінка перевищує межу "
+          "в %d" % (межі, перевищ))
+    # ТАВТОЛОГІЇ ТУТ НЕ БУДЕ. `перевищ == 0 or перевищ > 0` завжди
+    # істинне, тобто нічого не перевіряє. Справжнє твердження таке: де
+    # межа видима, там прапорець перевищення ОГОЛОШЕНИЙ — хоч True, хоч
+    # False, — і ніколи не лишається невідомим.
+    оголошені = 0
+    for п in поля:
+        for с in п.get("seasons", ()):
+            for н in с.get("directions", ()):
+                if н.get("direction_key") != "hybrid":
+                    continue
+                м = (н.get("component_assessments") or {}).get(
+                    "rate_bipolar_2x2") or {}
+                для = (м.get("past") or {}).get(
+                    "EXTERNAL_LIBRARY_EVIDENCE") or {}
+                if для.get("source_reported_only_a_detection_bound") and (
+                        для.get("expert_estimate_exceeds_the_source_"
+                                "detection_bound") is not None):
+                    оголошені += 1
+    каже(оголошені == межі,
+         "де межа видима, там прапорець перевищення ОГОЛОШЕНИЙ, не None",
+         "оголошено %d з %d" % (оголошені, межі))
+    print("    заповнені клітини за культурою:")
+    for культура in sorted(за_культурою,
+                           key=lambda к: -sum(за_культурою[к].values())):
+        print("      %-22s %s" % (
+            культура[:22], " · ".join(
+                "%s=%d" % (к, n)
+                for к, n in sorted(за_культурою[культура].items()))))
+    return клітини
+
+
 def перевірити_експертний_відгук(поля):
     """ЕКСПЕРТНИЙ ВІДГУК НОРМИ на справжніх даних · Owner GO 2026-10-11.
 
@@ -1201,6 +1310,7 @@ def main():
         перевірити_двополюсне(поля)
         перевірити_експертну_смугу(поля)
         перевірити_експертний_відгук(поля)
+        перевірити_чотири_клітини(поля)
         перевірити_деградацію(корінь, args.farm_id)
     except FileNotFoundError as біда:
         if args.вимагати_джерело:
