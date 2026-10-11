@@ -536,12 +536,34 @@ def перевірити_ціну(дані, поля, маски):
                  for с in без_ціни),
              "без ціни ТОННИ лишаються — ціна не фільтрує поля")
     else:
+        # ПРИЧИНА МОЖЕ СТОЯТИ НЕ ЛИШЕ В `valuation_state`. Коли недобору
+        # немає, першим блокером законно є саме це, а блокер ціни живе
+        # поруч. Тому дивимось на ВСІ названі блокери рядка — і вимога
+        # від цього стає суворішою, не слабшою: мало того, що причина
+        # мусить бути названа, вона мусить бути названа на КОЖНОМУ
+        # поле-сезоні, а не десь в одному.
+        назви_ціни = {"PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED",
+                      "NO_PRICE_RECORD_FOR_THIS_CROP"}
+        def блокери(с):
+            і = с["indicative_gap_valuation"]
+            назви = {і.get("valuation_state"), і.get("price_blocker_state")}
+            назви |= {б.get("state")
+                      for б in (і.get("all_named_blockers") or ())}
+            назви |= {(і.get("price_gate") or {}).get("state")}
+            return {н for н in назви if н}
         стани = collections.Counter(
             с["indicative_gap_valuation"].get("valuation_state")
             for с in сезони)
-        каже("PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED" in стани
-             or "NO_PRICE_RECORD_FOR_THIS_CROP" in стани,
-             "без носія ціни причина НАЗВАНА, а не проглочена", dict(стани))
+        без_причини = [с for с in сезони if not (блокери(с) & назви_ціни)]
+        каже(not без_причини,
+             "без носія ціни причина НАЗВАНА на КОЖНОМУ поле-сезоні",
+             "перший без причини: %s · стани: %s"
+             % ((без_причини[0]["crop"], без_причини[0]["season"])
+                if без_причини else None, dict(стани)))
+        # І названа причина не підмінена тишею в самому полі стану.
+        каже(all(с["indicative_gap_valuation"].get("valuation_state")
+                 for с in сезони),
+             "жоден поле-сезон не лишився без стану оцінювання")
         каже(all(с["signed_yield"]["actual_yield_t_ha"] is not None
                  for с in сезони),
              "без ціни тонни лишаються на кожному поле-сезоні")

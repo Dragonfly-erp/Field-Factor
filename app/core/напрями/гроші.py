@@ -824,20 +824,43 @@ def оцінити_орієнтовний_масштаб(знак, ворота,
         "no_web_fetch_performed": True,
         "confidence": "WEAK_INDICATIVE",
     }
+    # ── КОЖЕН БЛОКЕР НАЗВАНИЙ, А НЕ ЛИШЕ ПЕРШИЙ ──────────────────────
+    #
+    # ЗНАЙДЕНО ВЛАСНИМ ПРОГОНОМ ПРИЙМАННЯ на справжніх даних. Коли
+    # недобору немає І носій ціни не встановлює господарства, старий
+    # код повертав лише «немає недобору» і виходив. Блокер ціни при
+    # цьому жив у `price_gate.state`, але верхній стан про нього
+    # мовчав — тому читач, який усуне недобір, дізнається про проблему
+    # з ціною тільки наступним прогоном.
+    #
+    # Блокери НЕЗАЛЕЖНІ: усунення одного не знімає другого. Тому тут
+    # перелічуються всі названі блокери одразу, а `valuation_state`
+    # лишається ПЕРШИМ із них — щоб не змінити зміст поля, на яке
+    # спирається решта продукту.
+    блокери = []
     if (знак.get("outperformance_t_ha") or 0) > 0 and not (недобір or 0) > 0:
-        вихід["valuation_state"] = ПЕРЕВИЩЕННЯ
-        вихід["why"] = ("the field performed above its reference: there is no "
-                        "possible shortfall to scale")
-        return вихід
-    if not (недобір or 0) > 0:
-        вихід["valuation_state"] = НЕМА_НЕДОБОРУ
-        вихід["why"] = "no physical shortfall to scale"
-        return вихід
+        блокери.append((ПЕРЕВИЩЕННЯ,
+                        "the field performed above its reference: there is "
+                        "no possible shortfall to scale"))
+    elif not (недобір or 0) > 0:
+        блокери.append((НЕМА_НЕДОБОРУ, "no physical shortfall to scale"))
     if not ворота.get("eligible"):
-        вихід["valuation_state"] = ворота["state"]
-        вихід["missing_price_fields"] = ворота.get("missing_fields")
-        вихід["physical_estimate_preserved"] = True
-        вихід["why"] = ворота.get("why")
+        блокери.append((ворота["state"], ворота.get("why")))
+    if блокери:
+        перший, чому = блокери[0]
+        вихід["valuation_state"] = перший
+        вихід["why"] = чому
+        вихід["all_named_blockers"] = [
+            {"state": с, "why": ч} for с, ч in блокери]
+        вихід["every_blocker_is_named_not_only_the_first"] = True
+        вихід["blockers_are_independent_removing_one_does_not_clear_another"]\
+            = len(блокери) > 1
+        if not ворота.get("eligible"):
+            вихід["price_blocker_state"] = ворота["state"]
+            вихід["missing_price_fields"] = ворота.get("missing_fields")
+            вихід["owner_decision_required"] = ворота.get(
+                "owner_decision_required")
+            вихід["physical_estimate_preserved"] = True
         return вихід
     ціна = decimal.Decimal(ворота["price_uah_t"])
     валова = (decimal.Decimal(str(недобір)) * ціна).quantize(
