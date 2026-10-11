@@ -111,8 +111,29 @@ function matrix(extra) {
       shown_here_only_to_say_it_is_NOT_the_rate_number:true},
   },extra);
 }
+/* ПАСПОРТ ГЕНОТИПУ · фікстур із РЕАЛЬНИМИ формами, які віддає продукт:
+   розпізнана назва окремо від рядка накладної, прочитане ФАО, і рядки
+   книги, закриті саме ІДЕНТИЧНІСТЮ. */
+const ПАСПОРТ={
+  layer_version:'genotype-identity/1.0.0',
+  recorded_text:'насіння кукурудзи ЛГ30273 Форс Зеа Україна',
+  identity:{state:'ONE_GENOTYPE_IDENTIFIED',names:['ЛГ30273'],
+            name:'ЛГ30273',key:'лг30273'},
+  characteristics:{state:'SOURCED_AND_PRIMARY_READ',fao:260,
+    fao_is_usable_as_a_gate:true,maturity_group:'середньоранній',
+    source_class:'MANUFACTURER_PASSPORT',ear_type:null,
+    primary_source_read:true},
+  state:'SOURCED_CHARACTERISTICS_AVAILABLE',
+  rows_opened:[],
+  rows_closed_by_identity:[{rule_id:'V-K02',row_names:['LAURO'],
+                            match_state:'ROW_IS_FOR_A_DIFFERENT_NAMED_GENOTYPE'}],
+  rows_whose_identity_is_unverified:[],
+  this_passport_produces_no_rate_verdict:true,
+  produces_no_money:true,
+};
 function direction(m) {
   return {direction_key:'hybrid',
+    components:{genotype_passport:ПАСПОРТ},
     component_assessments:m?{rate_bipolar_2x2:m}:{}};
 }
 const ПЛЮС_ЧИСЛА=/\+\s*\d/;
@@ -391,17 +412,52 @@ assert(/data-f03-child="Норма висіву" aria-pressed="true"/.test(html)
 assert(/<div class="е03-rate-children">/.test(html),
   'the child chips must be rendered visible, with no hidden or inert container');
 const чіпи=html.slice(html.indexOf('е03-rate-children'),html.indexOf('</div>'));
-assert.strictEqual((чіпи.match(/<button type="button" data-f03-child=/g)||[]).length,3,
-  'all three children must be reachable buttons');
+/* ДИТИН ДВІ, І ЦЕ ПРЯМЕ УТОЧНЕННЯ ВЛАСНИКА. Третій пункт
+   «Взаємодія генотипу й густоти» не видалений: його зміст перенесений
+   УСЕРЕДИНУ деталей обох дитин. Перевірка на це — нижче. */
+assert.strictEqual((чіпи.match(/<button type="button" data-f03-child=/g)||[]).length,2,
+  'both children must be reachable buttons');
+/* Масив приходить із VM-realm, тому `deepStrictEqual` порівняв би ще й
+   прототипи й падав би на однакових рядках. Порівнюємо ЗМІСТ. */
+assert.strictEqual(JSON.stringify(Array.from(context.__tree)),
+  JSON.stringify(['Гібрид / сорт','Норма висіву']),
+  'D1 declares exactly the two children the Owner named');
 assert(!/disabled|aria-disabled|hidden|tabindex="-1"/.test(чіпи),
   'the child chips must not be disabled or removed from the tab order');
 
-/* ── 8 · ІНША ДИТИНА НЕ ПОКАЗУЄ МАТРИЦЮ НОРМИ ────────────────────── */
-state.decisionChild='Підбір гібриду / сорту';
+/* ── 8 · ДИТИНА ГЕНОТИПУ МАЄ ВЛАСНИЙ РОЗРАХУНОК І НЕ ПОКАЗУЄ НОРМИ ─
+   Раніше тут перевірялося, що друга дитина каже «розрахунок ще не
+   відкритий». Тепер він ВІДКРИТИЙ: дитина «Гібрид / сорт» показує
+   паспорт генотипу. Тому перевіряється дві речі водночас — що вона
+   має свій зміст і що числа НОРМИ в неї не протікають. */
+state.decisionChild='Гібрид / сорт';
 const інша=context.d1RateChildMarkup(direction(повна));
 assert(!/е03-rate-2x2/.test(інша)&&!/0,84/.test(інша),
   'the rate matrix and its numbers appear only under the rate child');
-assert(/е03-rate-hint/.test(інша),'the other child says its own calculation is not open yet');
+assert(!/е03-rate-hint/.test(інша),
+  'the genotype child must no longer say its calculation is unopened');
+assert(/Гібрид \/ сорт · що записано/.test(інша),
+  'the genotype child must show its own passport');
+assert(/Розпізнана назва/.test(інша)&&/ФАО \/ стиглість/.test(інша),
+  'the passport must name the parsed identity and the maturity');
+assert(/точна рівність назв/.test(інша),
+  'the passport must state that matching is exact, with no transliteration');
+assert(!/грн\/га/.test(інша),
+  'no money may appear in the genotype child');
+
+/* ── 8а · ВЗАЄМОДІЯ ПЕРЕНЕСЕНА, А НЕ ВИДАЛЕНА ──────────────────────
+   Пункт був третьою дитиною; Власник звів дитин до двох. Зміст мусить
+   жити у деталях ОБОХ дитин, а не зникнути. */
+assert(/е03-interaction/.test(інша)&&/Взаємодія генотипу й густоти/.test(інша),
+  'the interaction content must live inside the genotype child detail');
+state.decisionChild='Норма висіву';
+const зНормою=context.d1RateChildMarkup(direction(повна));
+assert(/е03-interaction/.test(зНормою)&&/Взаємодія генотипу й густоти/.test(зНормою),
+  'the interaction content must live inside the rate child detail too');
+assert(/Y11−Y10−Y01\+Y00/.test(зНормою),
+  'the interaction identity must be shown, not summarised away');
+assert(/не складаються/.test(зНормою),
+  'the interaction must say the separate benefits are not summed');
 
 /* ── 9 · БЕЗ МАТРИЦІ — НАЗВАНА ВІДСУТНІСТЬ, БЕЗ ВИГАДАНИХ ЧИСЕЛ ──── */
 state.decisionChild='Норма висіву';
@@ -693,7 +749,7 @@ for(const знак of ['positive','negative','unknown'])
 const знімок=JSON.stringify(РЕКОРД);
 state.decisionChild='Норма висіву';
 context.__detail(РЕКОРД);
-state.decisionChild='Підбір гібриду / сорту';
+state.decisionChild='Гібрид / сорт';
 context.__detail(РЕКОРД);
 state.decisionChild=null;
 context.__detail(РЕКОРД);

@@ -30,7 +30,7 @@ window.Фактор03 = (() => {
   // Screen 03 decision map is a catalogue, not an attribution of the field gap.
   // A child may show only a supported conditional response and gross pre-planning value; net economics stays in planning.
   const decisionGroups = [
-    {key:'hybrid',label:'Гібрид / сорт і норма висіву',domains:['weather','technology','soil'],axes:['rotation'],children:['Підбір гібриду / сорту','Норма висіву','Взаємодія генотипу й густоти']},
+    {key:'hybrid',label:'Гібрид / сорт і норма висіву',domains:['weather','technology','soil'],axes:['rotation'],children:['Гібрид / сорт','Норма висіву']},
     {key:'sowing',label:'Сівба та строки',domains:['weather','technology'],axes:['sowing'],children:['Строк сівби','Глибина й рівномірність','Погодне вікно сівби']},
     {key:'nutrition',label:'Система живлення',domains:['technology','soil'],axes:['nutrition','limiting_elements'],children:['Азот N','Фосфор P','Калій K','Магній Mg','Сірка S']},
     {key:'rotation',label:'Ротація та вибір культури',domains:['technology','soil'],axes:['rotation'],children:['Черговість культур','Попередник','Вибір культури на поле']},
@@ -1556,10 +1556,100 @@ window.Фактор03 = (() => {
       <details class="е03-expert-why"><summary>Чому?</summary><p>Діапазон — ЕКСПЕРТНА чутливість, а не довірчий інтервал. Жоден із якорів цієї бібліотеки точки розвороту кривої НЕ локалізував, тому найвища перевірена норма не є оптимумом цього поля.</p>${e.why_no_turning_point_was_located?`<p>${esc(e.why_no_turning_point_was_located)}</p>`:''}${e.why_this_comparator_is_credible_here?`<p><b>Чому цей компаратор кредитний саме тут:</b> ${esc(e.why_this_comparator_is_credible_here)}</p>`:''}${(e.dimensions_read_but_outside_the_model||[]).length?`<p><b>Прочитано, але поза моделлю:</b></p><ul>${e.dimensions_read_but_outside_the_model.map(п=>`<li><b>${esc(d1Dimension(п.dimension))}</b>${п.is_present?'':' (на цьому поле-сезоні відсутній)'} — ${esc(п.why_the_model_cannot_use_it||'')}</li>`).join('')}</ul>`:''}${(e.expert_parameters||[]).length?`<ul>${e.expert_parameters.map(п=>`<li><b>${esc(п.parameter)}</b>: ${esc(String(п.value))} — ${esc(п.anchored_on||'')}</li>`).join('')}</ul>`:''}${(e.transfer_limits||[]).length?`<p><b>Межі переносу:</b></p><ul>${e.transfer_limits.map(м=>`<li>${esc(м)}</li>`).join('')}</ul>`:''}${(e.source_anchors||[]).length?`<p><b>Якорі джерел:</b></p><ul>${e.source_anchors.map(я=>`<li>${esc(я.citation||я.doi||я.url||'')} — доводить: ${esc(я.what_it_establishes||'')} · НЕ доводить: ${esc(я.what_it_does_not_establish||'')}</li>`).join('')}</ul>`:''}</details></section>`;
   }
 
+  /* ── ВЗАЄМОДІЯ ГЕНОТИПУ Й ГУСТОТИ · ПЕРЕНЕСЕНА, НЕ ВИДАЛЕНА ────────
+     Пункт «Взаємодія генотипу й густоти» був ТРЕТЬОЮ дитиною рішення.
+     Власник уточнив: дитин ДВІ, а зміст взаємодії переноситься
+     ВСЕРЕДИНУ їхніх деталей — із повним змістом, не викинутий.
+
+     Перетин зберігається й НЕ стає сумою: без належно порівнюваних
+     чотирьох виходів `interaction` не вигадується нулем, а окремі
+     вигоди гібрида й норми не складаються. */
+  function d1InteractionMarkup(direction) {
+    const j=direction?.component_assessments?.genotype_density_interaction;
+    const ідент='<p>Якщо колись будуть чотири належно порівнювані виходи '
+      +'<code>Y00</code>, <code>Y10</code>, <code>Y01</code>, <code>Y11</code>, '
+      +'діагностична тотожність тієї самої моделі така: '
+      +'<code>joint = Y11−Y00</code>, '
+      +'<code>interaction = Y11−Y10−Y01+Y00</code>. Це не нова атрибуція '
+      +'P2 і не друга гривня.</p>';
+    const нема='<p>Спільної (joint) опори для генотипу × густоти немає: '
+      +'жодне придатне джерело не дало чотирьох порівнюваних виходів для '
+      +'цього поле-сезону. Тому взаємодія НЕ оголошується нульовою, а '
+      +'окремі вигоди гібрида й норми НЕ складаються: показано перетин, '
+      +'а не сума.</p>';
+    const зміст=j&&isApiNumber(j.joint_t_ha)
+      ? `<p>Спільний ефект: <strong>${esc(d1SignedTonnes(j.joint_t_ha))}</strong>`
+        +(isApiNumber(j.interaction_t_ha)?` · взаємодія <strong>${esc(d1SignedTonnes(j.interaction_t_ha))}</strong>`:'')
+        +'</p>'
+      : нема;
+    return `<details class="е03-interaction"><summary>Взаємодія генотипу й густоти</summary>${зміст}${ідент}<p class="е03-rate-note">Генетика × густота — ВНУТРІШНЯ взаємодія, а не третя незалежна вигода. Саме тому вона стоїть тут, у деталях дитини, а не окремим вузлом рішення.</p></details>`;
+  }
+
+  const d1GenotypeStateWords={
+    SOURCED_CHARACTERISTICS_AVAILABLE:'джерельна характеристика прочитана',
+    CHARACTERISTIC_EXISTS_BUT_ITS_SOURCE_WAS_NOT_READ:'характеристика відома лише з переказу — первинне джерело не прочитане',
+    NO_SOURCED_CHARACTERISTICS_FOR_THIS_NAME:'джерельної характеристики для цієї назви не знайдено',
+    AMBIGUOUS_RECORD_SO_COMPATIBILITY_IS_NOT_ESTABLISHED:'запис називає кілька генотипів — сумісність не встановлена',
+    NO_GENOTYPE_RECORDED:'генотип у журналі не записаний',
+    CROP_IS_NOT_GOVERNED_BY_THE_WORKBOOK:'нормою цієї культури книга не керує',
+  };
+  const d1IdentityWords={
+    ONE_GENOTYPE_IDENTIFIED:'розпізнано один генотип',
+    AMBIGUOUS_MULTIPLE_GENOTYPES_IN_ONE_RECORD:'у записі кілька генотипів',
+    RECORD_TEXT_YIELDS_NO_GENOTYPE_NAME:'з тексту запису назви не вийняти',
+    NO_GENOTYPE_RECORDED:'назви в журналі немає',
+  };
+
+  /* ── ДИТИНА «ГІБРИД / СОРТ» · ВЛАСНИЙ РОЗРАХУНОК, НЕ ЗАГОЛОВОК ────
+     Вона показує рівно генетику: що розпізнано з рядка накладної, що з
+     того джерельно підтверджене, і які рядки книги ця ідентичність
+     відчиняє або закриває. Присуду про НОРМУ тут немає — він у своїй
+     дитині, і двох довідок на одне число не виникає. */
+  function d1GenotypeChildMarkup(direction) {
+    const п=direction?.components?.genotype_passport
+      ||direction?.component_assessments?.genotype_passport;
+    if(!п)return '<p class="е03-rate-hint">Паспорт генотипу на цьому поле-сезоні не побудований.</p>';
+    const і=п.identity||{};
+    const х=п.characteristics||{};
+    const назва=(і.names||[]).join(' / ')||'не розпізнано';
+    const сирий=п.recorded_text;
+    const фао=isApiNumber(х.fao)
+      ? `${Number(х.fao).toLocaleString('uk-UA')}${х.fao_is_usable_as_a_gate?'':' <em>(не є воротами: джерело не прочитане)</em>'}`
+      : 'не встановлено';
+    const відчинені=(п.rows_opened||[]).map(r=>r.rule_id);
+    const закриті=(п.rows_closed_by_identity||[]).map(r=>r.rule_id);
+    const неперевірені=(п.rows_whose_identity_is_unverified||[]);
+    const рядки=[
+      ['Записано в журналі',сирий?esc(сирий):'—'],
+      ['Розпізнана назва',esc(назва)],
+      ['Стан ідентичності',esc(d1IdentityWords[і.state]||і.state||'—')],
+      ['ФАО / стиглість',фао],
+      ['Група стиглості',х.maturity_group?esc(х.maturity_group):'не встановлено'],
+      ['Клас джерела',х.source_class?esc(х.source_class):'—'],
+      ['Тип качана',х.ear_type?esc(х.ear_type):'не задокументований — маршрут GENERIC'],
+      ['Стан паспорта',esc(d1GenotypeStateWords[п.state]||п.state||'—')],
+    ].map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('');
+    const ворота=`<p class="е03-rate-note">Рядки книги, обмежені НАЗВАНИМ генотипом: `
+      +`відчинено цією ідентичністю — ${відчинені.length?`<b>${esc(відчинені.join(', '))}</b>`:'жодного'}; `
+      +`закрито як «не цей генотип» — ${закриті.length?`<b>${закриті.length}</b>`:'жодного'}; `
+      +`ідентичність не підтверджена — ${неперевірені.length?`<b>${неперевірені.length}</b>`:'жодного'}.</p>`;
+    const межі='<p class="е03-rate-note">Збіг — лише точна рівність назв: ні транслітерації, ні відстаней, ні префіксів. '
+      +'Стиглість не вгадується з назви, а тип качана не виводиться з ФАО. '
+      +'Відсутній паспорт НЕ робить гібрид помилковим.</p>';
+    const умовні=неперевірені.length
+      ? `<details class="е03-expert-why"><summary>Чому ідентичність не підтверджена для ${неперевірені.length} рядків</summary><ul>${неперевірені.map(r=>`<li><b>${esc(r.rule_id)}</b> — для ${esc((r.row_names||[]).join(' / '))}: ${esc(r.why||'ідентичність запису не встановлена')}${(r.one_of_the_recorded_names_does_match||[]).length?` <em>(одна із записаних назв збігається: ${esc(r.one_of_the_recorded_names_does_match.join(', '))})</em>`:''}</li>`).join('')}</ul></details>`
+      : '';
+    return `<section class="е03-wb"><h4>Гібрид / сорт · що записано й що джерельно підтверджено</h4>`
+      +`<table class="е03-wb-table"><tbody>${рядки}</tbody></table>${ворота}${межі}${умовні}`
+      +`<p class="е03-rate-note">Ця деталь НЕ виносить присуду про норму висіву: норму цих культур судить канонічна книга у своїй дитині рішення.</p></section>`;
+  }
+
   function d1RateChildMarkup(direction) {
     if(direction?.direction_key!=='hybrid')return '';
     const chosen=d1RateChildren.includes(state.decisionChild)?state.decisionChild:null;
     const chips=`<div class="е03-rate-children">${d1RateChildren.map(child=>`<button type="button" data-f03-child="${esc(child)}" aria-pressed="${chosen===child}">${esc(child)}</button>`).join('')}</div>`;
+    if(chosen==='Гібрид / сорт')
+      return `${chips}${d1GenotypeChildMarkup(direction)}${d1InteractionMarkup(direction)}`;
     if(chosen!=='Норма висіву')return `${chips}${chosen?`<p class="е03-rate-hint">Для «${esc(chosen)}» окремий розрахунок ще не відкритий: показано загальну оцінку напряму.</p>`:''}`;
     const matrix=direction?.component_assessments?.rate_bipolar_2x2;
     if(!matrix)return `${chips}<p class="е03-rate-hint">Опублікованого контрасту норми на цьому поле-сезоні немає.</p>${d1PeerPatternMarkup(direction)}${d1WorkbookTableMarkup(direction)}${d1ExpertMarkup(direction)}`;
@@ -1582,7 +1672,7 @@ window.Фактор03 = (() => {
        змін: вона нічого не призначає. */
     const контекст=d1PeerPatternMarkup(direction)+d1WorkbookTableMarkup(direction)
       +d1ExpertMarkup(direction);
-    return `${chips}<section class="е03-rate-2x2"><h4>Норма висіву · минуле та майбутнє, за походженням доказу</h4>${контекст}${практика}<div class="е03-rate-grid">${d1RatePoleMarkup(matrix,'PAST_HISTORICAL','past')}${d1RatePoleMarkup(matrix,'FUTURE_CONDITIONAL','future')}</div><p class="е03-rate-note">Чотири клітини не складаються: минуле й майбутнє відповідають на різні питання, а два походження — це два прочитання того самого. ${matrix.origins_disagree?'<b>Походження не згодні між собою — обидва показані як є, без усереднення.</b>':''}</p></section>${чуже}`;
+    return `${chips}<section class="е03-rate-2x2"><h4>Норма висіву · минуле та майбутнє, за походженням доказу</h4>${контекст}${практика}<div class="е03-rate-grid">${d1RatePoleMarkup(matrix,'PAST_HISTORICAL','past')}${d1RatePoleMarkup(matrix,'FUTURE_CONDITIONAL','future')}</div>${d1InteractionMarkup(direction)}<p class="е03-rate-note">Чотири клітини не складаються: минуле й майбутнє відповідають на різні питання, а два походження — це два прочитання того самого. ${matrix.origins_disagree?'<b>Походження не згодні між собою — обидва показані як є, без усереднення.</b>':''}</p></section>${чуже}`;
   }
   /* ── ДИТИНА НОРМИ БАЧИТЬ ЛИШЕ ЧИСЛА НОРМИ ─────────────────────────
      Пригнічення одного `d1Markup` НЕ прибирало суперечливий вторинний
