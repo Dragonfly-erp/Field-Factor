@@ -40,6 +40,41 @@ from app.core import evidence_runtime as E
 # ── РОЛІ ЗАПИСУ ───────────────────────────────────────────────────────────
 ВИКОНУВАНИЙ = "ELIGIBLE_EXECUTABLE_CONTRAST"
 ЛИШЕ_КОНТЕКСТ = "CONTEXT_ONLY"
+# ТРЕТЯ РОЛЬ · ЕКСПЕРТНА МОДЕЛЬ ВІДГУКУ.
+#
+# Owner GO 2026-10-11 дозволив версійні ЕКСПЕРТНІ кількісні криві
+# відгуку норми висіву з LOW-доказовістю, явними припущеннями й
+# діапазонами чутливості. Це НЕ опублікований контраст: роль окрема
+# саме для того, щоб експертна крива НІКОЛИ не пройшла воротами
+# виконуваного запису й не вдала з себе виміряне відношення.
+#
+# Що вона може: знакове умовне `ΔY` і — під чинними ціновими воротами —
+# умовну ВАЛОВУ гривню, обидва підписані як експертні й низькодоказові.
+# Чого вона не може НІКОЛИ: історично доведеної причини, P2-брони,
+# канонічних грошей конверта, припису сівалці, ROI.
+ЕКСПЕРТНА_МОДЕЛЬ = "EXPERT_RESPONSE_MODEL"
+РОЛІ = (ВИКОНУВАНИЙ, ЛИШЕ_КОНТЕКСТ, ЕКСПЕРТНА_МОДЕЛЬ)
+
+# ── ЕКСПЕРТНА МОДЕЛЬ · СТАНИ Й ВИДИ НЕВИЗНАЧЕНОСТІ ───────────────────────
+ЕКСПЕРТНА_ЧУТЛИВІСТЬ = "EXPERT_SENSITIVITY_NOT_A_MEASURED_INTERVAL"
+ПОЗА_ОПОРОЮ_МОДЕЛІ = "RATE_IS_OUTSIDE_THE_MODEL_SUPPORT"
+ОДИНИЦЯ_НЕ_ТА = "RATE_UNIT_DOES_NOT_MATCH_THE_MODEL_BASIS"
+МАСА_БЕЗ_ТКВ = "RATE_IS_A_MASS_AND_NO_THOUSAND_SEED_WEIGHT_IS_RECORDED"
+СТРАТУ_НЕ_ВИЗНАЧЕНО = "NO_STRATUM_CONDITION_MATCHES_THIS_FIELD_SEASON"
+СТРАТА_БЕЗ_ЕФЕКТУ = "THE_STRATUM_ITSELF_REPORTS_NO_DETECTABLE_EFFECT"
+БЕЗ_БАЗИ_ВРОЖАЮ = "NO_MEASURED_YIELD_TO_SCALE_THE_RELATIVE_RESPONSE"
+
+# Основи, у яких експертна модель узагалі має право бути оголошеною.
+# Переліку достатньо рівно тому, що ПЕРЕВІДНИХ правил між ними немає:
+# модель працює у СВОЇЙ основі або не працює зовсім.
+ОСНОВИ_ЕКСПЕРТНОЇ_МОДЕЛІ = (
+    "SOWN_SEEDS_PER_HA",            # посіяні насінини на гектар
+    "SOWN_SEEDS_PER_SQ_M",          # посіяні насінини на квадратний метр
+    "ESTABLISHED_PLANTS_PER_HA",    # фактичне стояння на гектар
+    "ESTABLISHED_PLANTS_PER_SQ_M",  # фактичне стояння на квадратний метр
+    "PURE_LIVE_SEEDS_PER_SQ_M",     # чисті живі насінини (PLS)
+    "SOWN_KG_PER_HA",               # маса на гектар
+)
 
 # ── ПІДТИПИ НАПРЯМУ D1 ────────────────────────────────────────────────────
 ГЕНОТИП = "GENOTYPE"
@@ -172,7 +207,7 @@ def перевірити(дані=None):
         ідентифікатори.add(ід)
         if запис.get("subtype") not in (ГЕНОТИП, ГУСТОТА):
             якщо({"where": ід, "problem": "UNKNOWN_D1_SUBTYPE"})
-        if запис.get("role") not in (ВИКОНУВАНИЙ, ЛИШЕ_КОНТЕКСТ):
+        if запис.get("role") not in РОЛІ:
             якщо({"where": ід, "problem": "UNKNOWN_RESEARCH_ROLE"})
         джерело = запис.get("source") or {}
         for поле in ОБОВʼЯЗКОВІ_ДЖЕРЕЛА:
@@ -185,6 +220,14 @@ def перевірити(дані=None):
             якщо({"where": ід, "problem": "OVERLAP_CLAIM_ID_MISSING"})
         ефект = запис.get("effect") or {}
         ворота = запис.get("gates") or {}
+        if запис.get("role") == ЕКСПЕРТНА_МОДЕЛЬ:
+            # Експертна модель має СВОЇ ворота, і виміряним відношенням
+            # вона не прикидається НІКОЛИ.
+            if ефект.get("ratio_treatment_over_control") is not None:
+                якщо({"where": ід,
+                      "problem": "EXPERT_MODEL_CARRIES_A_MEASURED_RATIO"})
+            проблеми.extend(_перевірити_експертну_модель(ід, запис))
+            continue
         if запис.get("role") != ВИКОНУВАНИЙ:
             # Контекстний запис не має права нести активоване число.
             if ефект.get("kind") in ВИДИ_З_ЧИСЛОМ and ефект.get(
@@ -252,6 +295,287 @@ def перевірити(дані=None):
                                           "NUMBER"})
         if not невизначеність.get("type"):
             якщо({"where": ід, "problem": "UNCERTAINTY_TYPE_NOT_DECLARED"})
+    return проблеми
+
+
+def експертні_моделі(культура_група, підтип=None):
+    """Усі експертні моделі відгуку для цієї групи культур."""
+    дані = реєстр()
+    return [з for з in дані.get("records") or ()
+            if з.get("role") == ЕКСПЕРТНА_МОДЕЛЬ
+            and з.get("crop_group") == культура_група
+            and (підтип is None or з.get("subtype") == підтип)]
+
+
+def _страта(модель, умови):
+    """Перша страта, чия НАЗВАНА умова виконується на цьому поле-сезоні.
+
+    Умова читається буквально. Немає значення — немає збігу: страта не
+    «підходить за замовчуванням», бо саме так народжуються коефіцієнти,
+    застосовані там, де їх ніхто не міряв.
+    """
+    for страта in модель.get("strata") or ():
+        умова = страта.get("condition") or {}
+        if умова == {}:
+            return страта, None          # явно оголошена страта-за-умовчанням
+        ок = True
+        причина = None
+        for ключ, межа in умова.items():
+            значення = (умови or {}).get(ключ)
+            if не_число(значення):
+                ок, причина = False, (
+                    "the stratum condition names %s and the field-season "
+                    "has no measured value for it" % ключ)
+                break
+            ч = float(значення)
+            низ, верх = (межа or {}).get("at_or_above"), (межа or {}).get(
+                "below")
+            if не_число(низ) is False and ч < float(низ):
+                ок, причина = False, "%s %.1f is below the stratum %.1f" % (
+                    ключ, ч, float(низ))
+                break
+            if не_число(верх) is False and ч >= float(верх):
+                ок, причина = False, "%s %.1f is at or above the stratum %.1f" % (
+                    ключ, ч, float(верх))
+                break
+        if ок:
+            return страта, None
+    return None, СТРАТУ_НЕ_ВИЗНАЧЕНО
+
+
+def відносний_урожай(страта, норма):
+    """Відносний урожай у точці `норма` за кривою страти.
+
+    ФОРМА, І ЧОМУ САМЕ ТАКА. Внутрішній оптимум із двома боками:
+
+        r(x) = 1 − d_low  · ((x* − x) / (x* − a))²   для x < x*
+        r(x) = 1 − d_high · ((x − x*) / (b − x*))²   для x > x*
+
+    `r(x*) = 1` за побудовою, тобто крива каже «частка оптимуму», а не
+    урожай. Обидва боки оголошені окремо, тому НЕДОСІВ і ПЕРЕСІВ — різні
+    твердження, а плато — це просто `d = 0`. Квадрат — експертне
+    припущення про гладкість і НІЧИЙ не вимір; він названий у
+    `expert_parameters` кожної страти.
+    """
+    a, b = float(страта["support_low"]), float(страта["support_high"])
+    опт = float(страта["optimum_rate"])
+    x = max(a, min(b, float(норма)))
+    if x <= опт:
+        доля = 0.0 if опт <= a else ((опт - x) / (опт - a))
+        дефіцит = float(страта["deficit_below_optimum"])
+    else:
+        доля = 0.0 if b <= опт else ((x - опт) / (b - опт))
+        дефіцит = float(страта["deficit_above_optimum"])
+    return 1.0 - дефіцит * доля * доля
+
+
+def експертний_відгук(запис, умови, записана_норма, альтернатива,
+                      основа_норми):
+    """Знаковий ВІДНОСНИЙ відгук `альтернатива проти записаної`.
+
+    Віддає трійку low/central/high як ЧАСТКИ врожаю (не тонни): множити
+    на фактичний урожай — справа викликача, бо саме там живе Y0.
+
+    Жодного переводу одиниць. Жодної екстраполяції за опору. Жодного
+    нуля замість невідомого: кожна відмова має названу причину.
+    """
+    м = запис.get("expert_model") or {}
+    базовий = {
+        "model_id": запис.get("evidence_id"),
+        "model_version": запис.get("model_version"),
+        "role": ЕКСПЕРТНА_МОДЕЛЬ,
+        "evidence_strength": запис.get("evidence_strength"),
+        "rate_basis": м.get("rate_basis"),
+        "is_an_expert_model_not_a_measurement": True,
+        "is_a_historical_proven_cause": False,
+        "is_a_p2_booking": False,
+        "uncertainty_kind": (м.get("sensitivity") or {}).get(
+            "uncertainty_kind"),
+    }
+    if основа_норми != м.get("rate_basis"):
+        return dict(базовий, state=ОДИНИЦЯ_НЕ_ТА, relative=None,
+                    why="the field records %s and the model is declared in "
+                        "%s; no conversion rule exists between them"
+                        % (основа_норми, м.get("rate_basis")))
+    опора = м.get("support") or {}
+    низ, верх = float(опора["low"]), float(опора["high"])
+    поза = [("recorded", записана_норма), ("alternative", альтернатива)]
+    for імʼя, значення in поза:
+        if не_число(значення):
+            return dict(базовий, state=ПОЗА_ОПОРОЮ_МОДЕЛІ, relative=None,
+                        why="the %s rate is not a number" % імʼя)
+        if not (низ <= float(значення) <= верх):
+            return dict(базовий, state=ПОЗА_ОПОРОЮ_МОДЕЛІ, relative=None,
+                        support=[низ, верх], which=імʼя,
+                        value=float(значення),
+                        why="the %s rate %.0f lies outside the model support "
+                            "%.0f-%.0f and the model is not extrapolated"
+                            % (імʼя, float(значення), низ, верх))
+    страта, чому = _страта(м, умови)
+    if страта is None:
+        return dict(базовий, state=чому, relative=None,
+                    why="no declared stratum condition matches this "
+                        "field-season, and no stratum applies by default")
+    базовий["stratum_id"] = страта.get("stratum_id")
+    базовий["stratum_condition"] = страта.get("condition")
+    if страта.get("state") == СТРАТА_БЕЗ_ЕФЕКТУ:
+        return dict(базовий, state=СТРАТА_БЕЗ_ЕФЕКТУ, relative=None,
+                    why=страта.get("why"),
+                    undetected_is_not_zero=True)
+    страта = dict(страта, support_low=низ, support_high=верх)
+    r_зап = відносний_урожай(страта, записана_норма)
+    r_альт = відносний_урожай(страта, альтернатива)
+    if r_зап <= 0:
+        return dict(базовий, state="MODEL_RELATIVE_YIELD_IS_NOT_POSITIVE",
+                    relative=None,
+                    why="the curve gives a non-positive relative yield at "
+                        "the recorded rate, so no ratio is formed")
+    центральний = r_альт / r_зап - 1.0
+    ч = м.get("sensitivity") or {}
+    трійка = {}
+    for імʼя in ("low", "central", "high"):
+        трійка[імʼя] = round(центральний * float(ч[імʼя]), 6)
+    низ_ч, верх_ч = min(трійка.values()), max(трійка.values())
+    return dict(
+        базовий,
+        state="EXPERT_RESPONSE_ESTIMATED",
+        relative=round(центральний, 6),
+        relative_low=низ_ч,
+        relative_central=трійка["central"],
+        relative_high=верх_ч,
+        relative_yield_at_recorded=round(r_зап, 6),
+        relative_yield_at_alternative=round(r_альт, 6),
+        optimum_rate=страта.get("optimum_rate"),
+        direction=("ALTERNATIVE_WOULD_GIVE_MORE" if центральний > 1e-9 else
+                   "ALTERNATIVE_WOULD_GIVE_LESS" if центральний < -1e-9 else
+                   "NO_MATERIAL_DIFFERENCE_WITHIN_THE_MODEL"),
+        expert_parameters=страта.get("expert_parameters"),
+        sensitivity_multipliers={к: ч.get(к) for к in
+                                 ("low", "central", "high")},
+        a_sensitivity_span_is_not_a_confidence_interval=True,
+        no_extrapolation_beyond_the_support=True)
+
+
+def _перевірити_експертну_модель(ід, запис):
+    """Ворота ЕКСПЕРТНОЇ моделі відгуку · власні, не позичені.
+
+    Expert-модель дозволена Owner GO, але лише як ЯВНА конструкція. Тому
+    тут перевіряється не «чи є число», а чи видно, ЩО саме в ній
+    експертне: форма кривої, її параметри, множники чутливості, межі
+    опори й кожна страта умов. Невидиме припущення — це те саме, що
+    вигаданий коефіцієнт, лише гірше: воно виглядає як вимір.
+    """
+    проблеми = []
+
+    def якщо(запит):
+        проблеми.append(dict(запит, where=ід))
+
+    м = запис.get("expert_model") or {}
+    if not м:
+        якщо({"problem": "EXPERT_MODEL_BLOCK_IS_MISSING"})
+        return проблеми
+    if запис.get("evidence_strength") != E.EvidenceStrength.LOW:
+        якщо({"problem": "EXPERT_MODEL_MUST_DECLARE_LOW_EVIDENCE_STRENGTH"})
+    if м.get("shape_is_an_expert_assumption") is not True:
+        якщо({"problem": "EXPERT_MODEL_DOES_NOT_ADMIT_ITS_SHAPE_IS_EXPERT"})
+    if not м.get("shape"):
+        якщо({"problem": "EXPERT_MODEL_WITHOUT_A_NAMED_SHAPE"})
+    # ── ОДИНИЦЯ Й ОПОРА ──────────────────────────────────────────────
+    основа = м.get("rate_basis")
+    if основа not in ОСНОВИ_ЕКСПЕРТНОЇ_МОДЕЛІ:
+        якщо({"problem": "EXPERT_MODEL_WITHOUT_A_DECLARED_RATE_BASIS",
+              "rate_basis": основа})
+    if м.get("rate_basis_is_never_converted") is not True:
+        якщо({"problem": "EXPERT_MODEL_DOES_NOT_FORBID_UNIT_CONVERSION"})
+    опора = м.get("support") or {}
+    if (не_число(опора.get("low")) or не_число(опора.get("high"))
+            or not опора.get("unit")):
+        якщо({"problem": "EXPERT_MODEL_WITHOUT_A_NUMERIC_SUPPORT_RANGE"})
+    elif float(опора["low"]) >= float(опора["high"]):
+        якщо({"problem": "EXPERT_MODEL_SUPPORT_RANGE_IS_NOT_ASCENDING"})
+    if опора.get("unit") and опора.get("unit") != основа:
+        якщо({"problem": "EXPERT_MODEL_SUPPORT_UNIT_DIFFERS_FROM_THE_BASIS"})
+    # ── ЧУТЛИВІСТЬ · НЕ ДОВІРЧИЙ ІНТЕРВАЛ ────────────────────────────
+    ч = м.get("sensitivity") or {}
+    if ч.get("uncertainty_kind") != ЕКСПЕРТНА_ЧУТЛИВІСТЬ:
+        якщо({"problem": "EXPERT_SENSITIVITY_IS_NOT_DECLARED_AS_SUCH"})
+    if ч.get("multipliers_are_expert_assumptions") is not True:
+        якщо({"problem": "EXPERT_SENSITIVITY_MULTIPLIERS_NOT_ADMITTED"})
+    низ, центр, верх = ч.get("low"), ч.get("central"), ч.get("high")
+    if any(не_число(в) for в in (низ, центр, верх)):
+        якщо({"problem": "EXPERT_SENSITIVITY_WITHOUT_THREE_MULTIPLIERS"})
+    elif not (float(низ) <= float(центр) <= float(верх)):
+        якщо({"problem": "EXPERT_SENSITIVITY_MULTIPLIERS_NOT_ORDERED"})
+    # ── СТРАТИ УМОВ ──────────────────────────────────────────────────
+    страти = м.get("strata")
+    if not isinstance(страти, list) or not страти:
+        якщо({"problem": "EXPERT_MODEL_WITHOUT_CONDITION_STRATA"})
+        страти = []
+    for страта in страти:
+        сід = (страта or {}).get("stratum_id")
+        if not сід:
+            якщо({"problem": "STRATUM_WITHOUT_AN_ID"})
+            continue
+        if страта.get("condition") is None:
+            якщо({"problem": "STRATUM_WITHOUT_A_NAMED_CONDITION",
+                  "stratum": сід})
+        стан = страта.get("state")
+        if стан == СТРАТА_БЕЗ_ЕФЕКТУ:
+            if not страта.get("why"):
+                якщо({"problem": "NO_EFFECT_STRATUM_WITHOUT_A_REASON",
+                      "stratum": сід})
+            continue
+        if стан is not None:
+            якщо({"problem": "STRATUM_WITH_AN_UNKNOWN_STATE",
+                  "stratum": сід, "state": стан})
+            continue
+        # Крива страти: оптимум і два боки, обидва оголошені експертними.
+        if не_число(страта.get("optimum_rate")):
+            якщо({"problem": "STRATUM_WITHOUT_A_NUMERIC_OPTIMUM",
+                  "stratum": сід})
+        for бік in ("deficit_below_optimum", "deficit_above_optimum"):
+            if не_число(страта.get(бік)):
+                якщо({"problem": "STRATUM_SIDE_IS_NOT_NUMERIC",
+                      "stratum": сід, "side": бік})
+            elif not (0.0 <= float(страта[бік]) < 1.0):
+                якщо({"problem": "STRATUM_SIDE_IS_NOT_A_FRACTION_BELOW_ONE",
+                      "stratum": сід, "side": бік})
+        if not isinstance(страта.get("expert_parameters"), list) or not страта[
+                "expert_parameters"]:
+            якщо({"problem": "STRATUM_DOES_NOT_LIST_ITS_EXPERT_PARAMETERS",
+                  "stratum": сід})
+        else:
+            for пар in страта["expert_parameters"]:
+                if not (пар or {}).get("parameter"):
+                    якщо({"problem": "EXPERT_PARAMETER_WITHOUT_A_NAME",
+                          "stratum": сід})
+                elif not пар.get("anchored_on"):
+                    якщо({"problem": "EXPERT_PARAMETER_WITHOUT_AN_ANCHOR",
+                          "stratum": сід, "parameter": пар["parameter"]})
+    # ── ЯКОРІ ДЖЕРЕЛ · ЩО ВОНИ ДОВОДЯТЬ І ЧОГО НЕ ДОВОДЯТЬ ───────────
+    якорі = запис.get("source_anchors")
+    if not isinstance(якорі, list) or not якорі:
+        якщо({"problem": "EXPERT_MODEL_WITHOUT_SOURCE_ANCHORS"})
+        якорі = []
+    for я in якорі:
+        if not ((я or {}).get("doi") or (я or {}).get("url")):
+            якщо({"problem": "SOURCE_ANCHOR_WITHOUT_A_DOI_OR_URL"})
+        if not (я or {}).get("what_it_establishes"):
+            якщо({"problem": "SOURCE_ANCHOR_WITHOUT_WHAT_IT_ESTABLISHES"})
+        if not (я or {}).get("what_it_does_not_establish"):
+            якщо({"problem": "SOURCE_ANCHOR_WITHOUT_ITS_OWN_LIMIT"})
+    # ── МЕЖІ ВИКОРИСТАННЯ ────────────────────────────────────────────
+    if not запис.get("transfer_limits"):
+        якщо({"problem": "EXPERT_MODEL_WITHOUT_TRANSFER_LIMITS"})
+    забороняє = set(запис.get("may_never_produce") or [])
+    for обовʼязкова in ("HISTORICAL_PROVEN_CAUSE", "P2_BOOKING",
+                        "CANONICAL_HISTORICAL_MONEY",
+                        "A_SEEDER_PRESCRIPTION", "RETURN_ON_INVESTMENT"):
+        if обовʼязкова not in забороняє:
+            якщо({"problem": "EXPERT_MODEL_DOES_NOT_FORBID_WHAT_IT_MUST",
+                  "missing_prohibition": обовʼязкова})
+    if м.get("band_is_a_recommendation_anchor_not_a_response") is not True:
+        якщо({"problem": "INDICATIVE_BAND_NOT_SEPARATED_FROM_THE_RESPONSE"})
     return проблеми
 
 
