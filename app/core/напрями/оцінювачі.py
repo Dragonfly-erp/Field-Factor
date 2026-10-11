@@ -276,10 +276,57 @@ def життєвий_цикл(дія):
     return вихід
 
 
+# ── ГОТОВНІСТЬ ДЛЯ МАЙБУТНЬОГО ПЛАНУВАЛЬНИКА · ОДНЕ ІМʼЯ НА СТАН ─────
+#
+# Координатор просив, щоб сигнал читався машиною без розбору екранного
+# тексту, і назвав саме ці два стани. Прапорці
+# `is_a_confirmed_recommendation` / `is_an_executable_recommendation`
+# уже казали те саме, але НЕ тими іменами, тому споживач мусив би
+# вгадувати. Тут вони отримують канонічне імʼя.
+#
+# Жодного вирішувача це не вмикає: обидва стани — «ще ні».
+НЕ_ОБРАНО = "NOT_YET_SELECTED"
+НЕ_ПРИПИС = "NOT_EXECUTABLE_PRESCRIPTION"
+
+
+def _факт_норми(d1):
+    """Записана норма як ФАКТ: значення, оригінальна основа, джерело."""
+    контекст = d1.get("agronomic_context") or {}
+    запис = контекст.get("seeding_rate_record") or {}
+    експерт = d1.get("rate_expert_response") or {}
+    return {
+        "recorded_value": запис.get("value"),
+        "original_unit_class": запис.get("unit_class"),
+        "original_unit_text_as_written": запис.get("unit_text"),
+        "scaled_basis_used_by_the_model": експерт.get("recorded_rate_basis"),
+        "scaled_value_used_by_the_model": експерт.get("recorded_rate"),
+        "scaling_changed_only_the_magnitude_not_the_measured_thing": True,
+        "source": "FARM_OPERATION_JOURNAL",
+        "evidence_level": "A_ESTABLISHED_FIELD_FACT",
+        "sown_is_not_established_stand": True,
+        "mass_is_not_a_seed_count": True,
+        "thousand_seed_weight_recorded": False,
+        "germination_recorded": False,
+        "why_absent": запис.get("why"),
+        "established_plant_population_per_ha": контекст.get(
+            "established_plant_population_per_ha"),
+    }
+
+
 def _дія(ід, роль, чому, умови=None):
     """Канонічний кандидат дії. Ід береться з реєстру, а не вигадується."""
     return {"action_id": ід, "role": роль, "why": чому,
-            "conditions": умови, "is_a_confirmed_recommendation": False}
+            "conditions": умови, "is_a_confirmed_recommendation": False,
+            # ── МАШИНОЧИТНА ГОТОВНІСТЬ ────────────────────────────────
+            "planning_readiness": [НЕ_ОБРАНО, НЕ_ПРИПИС],
+            "is_selected_by_any_planner": False,
+            "is_an_executable_prescription": False,
+            "why_not_executable": "D1 produces a diagnostic and conditional "
+                                  "signal only. Selecting an action and "
+                                  "turning it into a prescription belongs to "
+                                  "Planning, which is not implemented and is "
+                                  "not called from here",
+            "consumer_must_not_treat_this_as_a_decision": True}
 
 
 # ── 1 · КУЛЬТУРА І ГІБРИД ─────────────────────────────────────────────────
@@ -664,6 +711,12 @@ def гібрид(ц, дані, знак=None):
         # експертна оцінка · низька доказовість», власний потік грошей.
         # У клітини 2×2 не заходить: та описує опубліковані контрасти.
         "rate_expert_response": d1.get("rate_expert_response"),
+        # ── ФАКТ НОРМИ · ЗНАЧЕННЯ, ОРИГІНАЛЬНА ОСНОВА Й ДЖЕРЕЛО ──────
+        #
+        # Споживач сигналу не має лазити в контекст і не має розбирати
+        # екранний текст: сам факт, його ОРИГІНАЛЬНА одиниця так, як
+        # записана в журналі, і звідки вона взялась — тут.
+        "recorded_rate_fact": _факт_норми(d1),
         "the_expert_response_is_not_a_cell_of_the_2x2": True,
         # Експертна смуга господарства · LOW, окрема категорія
         # провенансу, без DOI і без числа відгуку.
