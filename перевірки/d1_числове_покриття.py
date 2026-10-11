@@ -96,6 +96,25 @@ def рядки(дані, поля):
             факт_є = bool(d1.get("has_a_computed_numeric_effect"))
             канон = ((с.get("historical_valuation") or {})
                      .get("gross_shortfall_value_uah_per_ha"))
+            склади = d1.get("component_assessments") or {}
+            # Походження САМОГО входу норми: це той вхід, який сценарій
+            # і заміщує, тому саме його клас тут і рахується. Міжряддя —
+            # інший вхід, і його походження лежить у попередньому
+            # receipt (487 оголошено / 82 UNKNOWN); у payload екрана
+            # воно не виходить, і розширювати payload тут не просили.
+            факт_норми = склади.get("recorded_rate_fact") or {}
+            матриця = склади.get("rate_bipolar_2x2") or {}
+            клітини = {}
+            for полюс in ("past", "future"):
+                for походження in ("INTERNAL_FARM_EVIDENCE",
+                                   "EXTERNAL_LIBRARY_EVIDENCE"):
+                    к = ((матриця.get(полюс) or {}).get(походження)) or {}
+                    клітини["%s/%s" % (полюс.upper(), походження)] = {
+                        "signed_t_ha": к.get("signed_t_ha"),
+                        "signed_uah_per_ha": к.get("signed_uah_per_ha"),
+                        "state": к.get("state"),
+                        "why_absent": к.get("why_absent"),
+                    }
             for складова in ("SEEDING_DENSITY", "GENOTYPE"):
                 с_рядок = сц.get(складова) or {}
                 гр = с_рядок.get("scenario_money") or {}
@@ -130,6 +149,18 @@ def рядки(дані, поля):
                     "fact_numeric_effect_present": факт_є,
                     "canonical_gross_uah_ha": канон,
                     "scenario_is_not_the_fact": True,
+                    # ── РОЗРІЗИ, ЯКИХ КООРДИНАТОР ВИМАГАЄ ОКРЕМО ──────
+                    "input_fact_class": (
+                        "RECORDED_OPERATION_ENTRY"
+                        if факт_норми.get("recorded_value") is not None
+                        else "RATE_NOT_RECORDED_SCENARIO_SUPPLIES_ENDPOINTS"),
+                    "input_rate_recorded_value": факт_норми.get(
+                        "recorded_value"),
+                    "input_rate_unit_class": факт_норми.get(
+                        "original_unit_class"),
+                    "input_rate_evidence_level": факт_норми.get(
+                        "evidence_level"),
+                    "sparse_2x2_cells": клітини,
                     "coverage_tool_version": ВЕРСІЯ,
                 })
     return із, реєстр, маскований
@@ -154,6 +185,8 @@ def звести(із, реєстр):
     стани = collections.defaultdict(collections.Counter)
     культури = collections.defaultdict(collections.Counter)
     ціна_клас = collections.Counter()
+    клітини = collections.defaultdict(collections.Counter)
+    входи = collections.Counter()
     for р in із:
         ід, складова = р["field_id"], р["component"]
         if р["fact_numeric_effect_present"]:
@@ -167,6 +200,13 @@ def звести(із, реєстр):
         if р["canonical_gross_uah_ha"] is not None:
             поля_канон.add(ід)
         стани[складова][р["state"]] += 1
+        if складова == "SEEDING_DENSITY":
+            входи[р["input_fact_class"]] += 1
+            for імʼя, к in (р["sparse_2x2_cells"] or {}).items():
+                клітини[імʼя]["число" if к.get("signed_t_ha") is not None
+                               else "порожньо"] += 1
+                if к.get("signed_uah_per_ha") is not None:
+                    клітини[імʼя]["гривня"] += 1
     return {
         "fields_in_the_registry": len(реєстр),
         "fields_with_a_fact_numeric_effect": len(поля_факт),
@@ -176,6 +216,8 @@ def звести(із, реєстр):
         "states_by_component": {к: dict(v) for к, v in стани.items()},
         "scenario_delta_y_by_crop": {к: dict(v) for к, v in культури.items()},
         "scenario_pricing_classes": dict(ціна_клас),
+        "sparse_2x2_cells": {к: dict(v) for к, v in клітини.items()},
+        "input_fact_classes": dict(входи),
     }
 
 
@@ -208,6 +250,16 @@ def перевірити(корінь, farm):
         print("    %s:" % складова)
         for стан, скільки in sorted(стани.items(), key=lambda п: -п[1]):
             print("       %-54s %d" % (стан, скільки))
+    print()
+    print("    розріджена 2×2 · ПОЛЮС/ПОХОДЖЕННЯ (поле-сезонів):")
+    for імʼя, лічба in sorted(зведення["sparse_2x2_cells"].items()):
+        print("       %-44s %s" % (імʼя, dict(лічба)))
+    print()
+    print("    походження входу НОРМИ (поле-сезонів):")
+    for клас, скільки in sorted(
+            зведення["input_fact_classes"].items(),
+            key=lambda п: -п[1]):
+        print("       %-44s %d" % (клас, скільки))
     print()
     print("    сценарний ΔY за культурами (поле-сезонів):")
     for культура, за_скл in sorted(
