@@ -214,6 +214,33 @@ def норма(культура, контекст, знак, ворота=None):
         the_span_is_a_sensitivity_not_a_credible_interval=True,
         scenario_money=гривня({"low": низ, "central": тонни["central"],
                                "high": верх}, ворота),
+        # ── КЛЮЧІ, ЯКІ ЧИТАЄ ЕКРАН ───────────────────────────────────
+        #
+        # Без них рядок рендерився б як «ΔY не передано», хоч число є:
+        # поле мовчало б там, де воно саме мусить говорити цифрою.
+        # Канонічне поле `preplanning_gross_uah_per_ha` тут НЕ
+        # заповнюється — воно проходить власні ворота в `гроші`, і
+        # підставляти його руками означало б їх обійти.
+        action_id="action.adjust_seeding_rate",
+        unit="t/ha",
+        conditional_delta_y=тонни["central"],
+        signed_conditional_delta_y=тонни["central"],
+        applicability=(
+            "умовний сценарій на моделі LOW: наскільки різняться два "
+            "кінці смуги, яку джерело рекомендує для умов цієї страти. "
+            "Це не записана практика й не припис сівалці"),
+        horizon="наступний сезон цієї ж культури",
+        method_compatible=True,
+        applicable=True,
+        # Для КАНОНІЧНОЇ гривні цей рядок справді не допущений, і так
+        # і написано. Умовна гривня стоїть окремим рядком із власним
+        # класом ціни.
+        valuation_eligible=False,
+        baseline={"indicator": "нижній кінець смуги джерела",
+                  "measured": від, "unit": дов.get("unit"),
+                  "horizon": "наступний сезон цієї ж культури"},
+        alternative={"target": "верхній кінець смуги джерела",
+                     "target_level": до, "unit": дов.get("unit")},
     )
 
 
@@ -287,6 +314,15 @@ def генотип(культура, контекст):
                         "не вигадується")
     return dict(база, state=БЕЗ_ГЕНОТИПНОЇ,
                 signed_delta_y_central_t_ha=None,
+                action_id="action.select_hybrid",
+                unit="t/ha",
+                conditional_delta_y=None,
+                method_compatible=False,
+                applicable=False,
+                valuation_eligible=False,
+                applicability=(
+                    "кількісного сценарію генотипу немає: у реєстрі "
+                    "немає виконуваної моделі відгуку генотипу"),
                 a_genotype_passport_is_not_a_quantified_effect=True,
                 why="у реєстрі немає жодного ВИКОНУВАНОГО запису відгуку "
                     "генотипу: наявні генотипні записи оголошені "

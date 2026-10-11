@@ -36,6 +36,7 @@ on:
       - "app/core/напрями/сценарне_число.py"
       - "перевірки/test_числовий_сценарій.py"
       - "перевірки/d1_числове_покриття.py"
+      - "tests/check_screen03_scenario_number.js"
       - "app/core/напрями/оцінювачі.py"
       - "app/core/напрями/контрасти.py"
       - "app/core/напрями/params/synthetic_oracle_v1.json"
@@ -174,6 +175,8 @@ jobs:
           python -X utf8 "перевірки/test_числовий_сценарій.py"
       - name: D1 numeric coverage on the real dataset (NOT RUN without the private root)
         run: python -X utf8 "перевірки/d1_числове_покриття.py"
+      - name: The scenario number is visible, in its own money class, and does not leak between children
+        run: node tests/check_screen03_scenario_number.js
       - name: Farm-scoped API cache and price correctness on Windows and POSIX
         run: python -X utf8 "перевірки/test_господарства_й_кеш.py"
       - name: One-time sourced market quote import · no duplicate farm prices
