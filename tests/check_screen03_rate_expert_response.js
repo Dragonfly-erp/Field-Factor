@@ -53,30 +53,37 @@ function напрям(expert) {
     component_assessments:{rate_expert_response:expert}};
 }
 const ПОВНИЙ={
-  state:'EXPERT_RATE_RESPONSE_ESTIMATED',
+  state:'RECORDED_RATE_IS_ABOVE_THE_CONDITION_REFERENCE',
+  suitability:'RECORDED_RATE_IS_ABOVE_THE_CONDITION_REFERENCE',
+  why_this_verdict:'the recorded rate lies ABOVE the condition reference',
   client_label_uk:'умовна експертна оцінка · низька доказовість',
-  model_id:'xm.maize.rate_response.v1', model_version:'1.8.0',
+  model_id:'xm.sunflower.rate_response.v1', model_version:'1.8.0',
   evidence_strength:'LOW',
   uncertainty_kind:'EXPERT_SENSITIVITY_NOT_A_MEASURED_INTERVAL',
-  recorded_rate:75000, recorded_rate_basis:'SOWN_SEEDS_PER_HA',
+  recorded_rate:68000, recorded_rate_basis:'SOWN_SEEDS_PER_HA',
   model_rate_basis:'SOWN_SEEDS_PER_HA',
-  named_feasible_alternative:86485,
-  indicative_band:{low:60000,high:86485,unit:'SOWN_SEEDS_PER_HA'},
-  signed_delta_y_t_ha:0.10054,
-  signed_delta_y_low_t_ha:0.060329,
-  signed_delta_y_high_t_ha:0.140759,
-  required_change_direction:'INCREASE_TOWARD_THE_MODEL_OPTIMUM',
-  opposite_direction_alternative:60000,
-  opposite_direction_signed_delta_y_t_ha:-0.434129,
+  comparator:'THE_CONDITION_REFERENCE_OF_THE_MATCHED_STRATUM',
+  why_this_comparator_is_credible_here:'it is the band the named source itself recommends for the conditions this stratum declares',
+  condition_reference_low:50000,condition_reference_high:60000,
+  condition_reference_unit:'SOWN_SEEDS_PER_HA',
+  reference_edge_compared_against:60000,
+  why_no_turning_point_was_located:'the anchor tested 40/50/60/70 thousand seeds per ha and the curve anchor is the middle of a RECOMMENDATION band, not a fitted optimum',
+  signed_delta_y_t_ha:-0.10054,
+  signed_delta_y_low_t_ha:-0.140759,
+  signed_delta_y_high_t_ha:-0.060329,
+  forward_opportunity_signed_delta_y_t_ha:0.10054,
+  they_must_never_be_summed:true,
+  sensitivity_signed_delta_y_t_ha:-0.434129,
+  sensitivity_is_a_labelled_reading_not_the_finding:true,
   expert_modelled_conditional_gross_uah_per_ha:'854.59',
   money_stream:'EXPERT_MODELLED_CONDITIONAL_GROSS',
   expert_parameters:[
     {parameter:'precipitation_threshold_mm',value:300,
      anchored_on:'the anchor separates low from normal-to-high site-years but its numeric boundaries were not readable'}],
-  transfer_limits:['southern Alberta is not automatically a match to this farm'],
-  source_anchors:[{doi:'10.1139/cjps-2025-0133',
-    citation:'Dhillon et al. (2026)',
-    what_it_establishes:'five sown rates over eight rainfed site-years',
+  transfer_limits:['the Ukrainian Forest-Steppe anchor is not automatically a match to this field'],
+  source_anchors:[{doi:'10.30835/2413-7510.2024.318864',
+    citation:'Hutianskyi & Kolomatska (2024)',
+    what_it_establishes:'four density arms in the Ukrainian Eastern Forest-Steppe',
     what_it_does_not_establish:'per-arm yields or any dispersion measure'}],
 };
 
@@ -86,28 +93,55 @@ const заголовок=повний.slice(повний.indexOf('<h4>'),пов�
 assert(/умовна експертна оцінка · низька доказовість/.test(заголовок),
   'the LOW expert label must stand in the heading, not in fine print below');
 
-/* ── 2 · ОБА ЧИТАННЯ, І ДРУГЕ ВІДʼЄМНЕ ───────────────────────────── */
-assert(/\+0,10 т\/га/.test(повний),'the toward-the-optimum reading is shown');
-assert(/-0,43 т\/га|−0,43 т\/га/.test(повний),
-  'the opposite-direction reading is shown AND is negative');
-assert(/ПРОТИЛЕЖНИЙ бік/.test(повний),
-  'the opposite direction is named as such, not merged into one number');
-assert(/окреме твердження/.test(повний),
-  'and it is declared a separate statement');
+/* ── 2 · ПРИСУД СТОЇТЬ ПЕРШИМ, І ЦЕ ВІДПОВІДЬ НА ПИТАННЯ ─────────
+   Власник питає не «що було б при 65 тисячах», а «для цих умов це
+   правильно чи неправильно». Тому присуд мусить бути видимим і мусить
+   стояти ПЕРЕД числом. */
+assert(/норма ВИЩЕ довідки умов/.test(повний),
+  'the suitability verdict must be shown in words');
+assert(повний.indexOf('е03-expert-verdict')<повний.indexOf('е03-expert-main'),
+  'and must stand BEFORE the number, not after it');
+assert(/Довідка для умов цього поле-сезону/.test(повний),
+  'the condition reference must be shown');
+assert(повний.indexOf('е03-expert-ref')<повний.indexOf('е03-expert-verdict'),
+  'and must precede the verdict, because the verdict is measured against it');
+assert(/не медіана господарства й не число, обране заради порівняння в гривні/.test(повний),
+  'the comparator must deny being the farm median or a money-driven choice');
+assert(/50 тис\. посіяних насінин\/га – 60 тис\. посіяних насінин\/га/.test(повний.replace(/<\/?b>/g,'').replace(/\u00a0/g,' ')),
+  'the reference band must be shown in the model basis');
 
-/* ── 3 · НЕВІДʼЄМНІСТЬ ЗА ПОБУДОВОЮ СКАЗАНА ПРЯМО ────────────────── */
-assert(/невідʼємне ЗА ПОБУДОВОЮ/.test(повний),
-  'the construction property of the first reading must be stated plainly');
-assert(/Властивість порівняння, не висновок/.test(повний),
-  'and distinguished from a finding about the recorded rate');
-assert(/модель радить ПЕРЕВІРИТИ збільшення норми/.test(повний),
-  'the direction to investigate is named in words');
+/* ── 3 · МИНУЛЕ ВІДʼЄМНЕ · ПЛЮС НЕ НАРОДЖУЄТЬСЯ З ВИБОРУ КРАЮ ────
+   Координатор #6108302230 §3 заборонив народжувати вигідну суму
+   автоматичним вибором свідомо гіршого протилежного краю. */
+assert(/-0,10 т\/га|−0,10 т\/га/.test(повний),
+  'the past reading is NEGATIVE: what the recorded rate fell short by');
+assert(/Чого нормі не вистачило проти довідки/.test(повний),
+  'and it is named as a shortfall against the reference, not as a what-if gain');
+assert(!/невідʼємне ЗА ПОБУДОВОЮ/.test(повний),
+  'the old non-negative-by-construction framing must be gone entirely');
+assert(!/До оптимуму моделі/.test(повний),
+  'and so must the toward-the-optimum framing');
+/* МАЙБУТНЄ — та сама величина, інше твердження, і не сумується. */
+assert(/\+0,10 т\/га/.test(повний)&&/ТА САМА величина/.test(повний),
+  'the forward opportunity is the same magnitude read as a future statement');
+assert(/два полюси не додаються/.test(повний),
+  'and the two poles are declared non-summable');
+/* ЧУТЛИВІСТЬ лишилась, але підписана чутливістю, не знахідкою. */
+assert(/Помічена чутливість/.test(повний)&&/-0,43 т\/га|−0,43 т\/га/.test(повний),
+  'the sensitivity reading stays and keeps its sign');
+assert(/риск-читання, а не доказ, що записане рішення щось заробило/.test(повний),
+  'and is explicitly not proof the recorded decision earned anything');
 assert(!/рекоменд(ую|ована норма)|встановити норму|виставити/.test(повний),
   'but nothing is prescribed');
+/* НАЙВИЩА ПЕРЕВІРЕНА НОРМА — НЕ ОПТИМУМ ЦЬОГО ПОЛЯ. */
+assert(/точки розвороту кривої НЕ локалізував/.test(повний),
+  'the client must say no anchor located a turning point');
+assert(/найвища перевірена норма не є оптимумом цього поля/.test(повний),
+  'and that the highest tested rate is not this field optimum');
 
 /* ── 4 · ДІАПАЗОН — ЧУТЛИВІСТЬ, А НЕ ДОВІРЧИЙ ІНТЕРВАЛ ───────────── */
-assert(/чутливість \+0,06 т\/га … \+0,14 т\/га/.test(повний),
-  'the sensitivity span is shown as a span');
+assert(/чутливість -0,14 т\/га … -0,06 т\/га/.test(повний),
+  'the sensitivity span is shown as a span, and on the signed side of zero');
 assert(/ЕКСПЕРТНА чутливість, а не довірчий інтервал/.test(повний),
   'and is explicitly not a confidence interval');
 assert(!/довірчий інтервал [^н]/.test(повний.replace('ЕКСПЕРТНА чутливість, а не довірчий інтервал','')),
@@ -116,10 +150,11 @@ assert(!/довірчий інтервал [^н]/.test(повний.replace('Е�
 /* ── 5 · ГРИВНЯ ПІДПИСАНА ВАЛОВОЮ МОДЕЛЬОВАНОЮ ──────────────────── */
 assert(/\+855 грн\/га|\+854 грн\/га/.test(повний.replace(/ /g,' ')),
   'the conditional gross is shown');
-assert(/умовна ВАЛОВА оцінка за моделлю/.test(повний),
-  'and labelled a modelled gross');
-assert(/не доведені гроші й не чистий результат/.test(повний),
-  'and separated from proven money and from a net result');
+assert(/умовна ВАЛОВА величина недобору за моделлю/.test(повний),
+  'and labelled a modelled gross shortfall, not earnings');
+assert(/не доведені гроші, не проведення й не чистий результат/.test(повний),
+  'and denied being proven money, a booking or a net result');
+
 assert(!/ROI|рентабельн|окупн/i.test(повний),'no return on investment anywhere');
 
 /* ── 6 · ПРИПУЩЕННЯ Й МЕЖІ ДОСТУПНІ ─────────────────────────────── */
@@ -132,13 +167,13 @@ assert(/Межі переносу/.test(чому)&&/not automatically a match/.t
 assert(/НЕ доводить/.test(чому)&&/per-arm yields or any dispersion/.test(чому),
   'and what the source anchor does NOT establish');
 
-/* ── 7 · ІНДИКАТИВНА СМУГА — ОРІЄНТИР, НЕ ОПТИМУМ ───────────────── */
-assert(/Індикативна агрономічна смуга/.test(повний)
-  &&/60 тис\. посіяних насінин\/га/.test(повний.replace(/ /g,' ')),
-  'the indicative band is shown with its unit');
-assert(/не доведений оптимум цього господарства/.test(повний)
-  &&/не дає ні тонн, ні гривень/.test(повний),
-  'and is separated from a proven optimum and from any number of its own');
+/* ── 7 · ДОВІДКА УМОВ — ОРІЄНТИР, НЕ ОПТИМУМ ─────────────────────
+   Раніше тут стояла окрема «індикативна смуга» з тими самими числами.
+   Тепер операційною є ДОВІДКА УМОВ, і той самий інваріант стереже її:
+   вона не оптимум цього господарства й сама по собі числа не дає. */
+assert(/не є доведеним оптимумом цього господарства/.test(повний)
+  &&/сама по собі не дає ні тонн, ні гривень/.test(повний),
+  'the condition reference must be separated from a proven optimum and from any number of its own');
 
 /* ── 8 · КОЖНА НАЗВАНА ВІДСУТНІСТЬ МАЄ ЛЮДСЬКЕ ПОЯСНЕННЯ ────────── */
 const блокери=['NO_EXPERT_MODEL_FOR_THIS_CROP_GROUP',
@@ -170,20 +205,55 @@ assert(/маси тисячі насінин/.test(маса)&&/не вигаду
 assert(/220 кг\/га/.test(маса),
   'and the recorded mass stays visible in its own unit');
 
-/* ── 9 · РОЗРАХОВАНИЙ НУЛЬ — НЕ НЕВІДОМЕ ────────────────────────── */
-const нуль=context.__expert(напрям(Object.assign({},ПОВНИЙ,{
-  state:'RECORDED_RATE_IS_AT_THE_MODEL_OPTIMUM',
-  signed_delta_y_t_ha:0,signed_delta_y_low_t_ha:0,signed_delta_y_high_t_ha:0,
-  required_change_direction:'NONE_THE_RECORDED_RATE_IS_AT_THE_MODEL_OPTIMUM',
-  opposite_direction_signed_delta_y_t_ha:-0.21,
+/* ── 9 · ПРИДАТНА НОРМА — ЗНАХІДКА, НЕ НУЛЬ І НЕ НЕВІДОМЕ ────────
+   Координатор #6108302230 §3: «A rate inside a supported band may be
+   appropriate without a defensible quantified positive credit; do not
+   confuse these findings or fabricate zero.» Раніше тут стояв
+   розрахований нуль на оптимумі — стану, якого більше немає, бо
+   оптимуму ніхто не локалізував. */
+const придатна=context.__expert(напрям(Object.assign({},ПОВНИЙ,{
+  state:'RECORDED_RATE_IS_SUITABLE_FOR_THESE_CONDITIONS',
+  suitability:'RECORDED_RATE_IS_SUITABLE_FOR_THESE_CONDITIONS',
+  recorded_rate:55000,
+  signed_delta_y_t_ha:null,signed_delta_y_low_t_ha:null,
+  signed_delta_y_high_t_ha:null,
+  forward_opportunity_signed_delta_y_t_ha:null,
+  sensitivity_signed_delta_y_t_ha:null,
+  no_quantified_credit_is_defensible:true,
+  this_is_not_a_zero_effect:true,
+  a_suitable_rate_is_a_finding_not_a_missing_value:true,
   expert_modelled_conditional_gross_uah_per_ha:null,
-  money_withheld_because:'немає додатного умовного приросту для оцінювання'})));
-assert(/нуль тут РОЗРАХОВАНИЙ, а не невідомий/.test(нуль),
-  'a model-supported zero must say so, never read as unknown');
-assert(/записана норма вже на оптимумі моделі/.test(нуль),
-  'and the direction says no change is indicated');
-assert(/-0,21 т\/га|−0,21 т\/га/.test(нуль),
-  'the downside of moving away from it is still shown');
+  why_no_number:'a suitable rate earns no quantified credit from this model'})));
+assert(/норма підходить цим умовам/.test(придатна),
+  'a suitable rate must be stated as a finding in words');
+assert(/НЕ називаємо/.test(придатна)&&/кредиту за цією моделлю не отримує/.test(придатна),
+  'and must say plainly that no defensible amount is claimed');
+assert(/НЕ те саме, що нульовий вплив/.test(придатна),
+  'and must not be confused with a zero effect');
+/* Жодного числа — ні тонн, ні гривень — у придатному випадку. */
+assert(!/т\/га/.test(придатна),'a suitable rate prints no tonnes');
+assert(!/грн/.test(придатна),'and no money');
+/* Довідка умов усе одно видна: присуд без неї не читається. */
+assert(/Довідка для умов цього поле-сезону/.test(придатна),
+  'the condition reference stays visible even where there is no number');
+
+/* Плато вище довідки: кари немає, і це сказано, а не намальовано нулем. */
+const плато=context.__expert(напрям(Object.assign({},ПОВНИЙ,{
+  state:'RECORDED_RATE_IS_ABOVE_THE_REFERENCE_BUT_NO_PENALTY_IS_SUPPORTED',
+  suitability:'RECORDED_RATE_IS_ABOVE_THE_REFERENCE_BUT_NO_PENALTY_IS_SUPPORTED',
+  signed_delta_y_t_ha:null,forward_opportunity_signed_delta_y_t_ha:null,
+  sensitivity_signed_delta_y_t_ha:null,
+  no_penalty_is_supported_on_this_side:true,
+  this_is_not_a_zero_effect:true,
+  expert_modelled_conditional_gross_uah_per_ha:null})));
+assert(/ПЛАТО/.test(плато)&&/спаду джерело не спостерігало/.test(плато),
+  'a declared plateau must be named as such');
+assert(/Кари, якої ніхто не міряв, ми не нараховуємо/.test(плато),
+  'and no unmeasured penalty may be charged');
+assert(/нуля замість неї не малюємо/.test(плато),
+  'and no zero is drawn in its place');
+assert(!/т\/га/.test(плато)&&!/грн/.test(плато),
+  'the plateau case prints no number at all');
 
 /* ── 10 · БЛОК ЖИВЕ В ДИТИНІ НОРМИ АКТИВНОЇ ДЕТАЛІ ──────────────── */
 state.decisionChild='Норма висіву';
@@ -277,7 +347,7 @@ assert(!/140|200 кг/.test(безДовідки.slice(безДовідки.inde
 /* ── 12 · КОЖЕН КЛАС РОЗМІТКИ МАЄ СТИЛЬ ─────────────────────────── */
 const css=fs.readFileSync('app/web/звіт-03.css','utf8');
 const класи=new Set();
-for(const розмітка of [повний,нуль,маса,зДовідкою,безДовідки])
+for(const розмітка of [повний,придатна,плато,маса,зДовідкою,безДовідки])
   for(const m of розмітка.matchAll(/class="([^"]+)"/g))
     for(const к of m[1].split(/\s+/))if(к.startsWith('е03-'))класи.add(к);
 assert(класи.size>=5,'the expert block must emit its own named classes');

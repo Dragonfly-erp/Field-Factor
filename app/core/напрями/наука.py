@@ -88,6 +88,19 @@ from app.core import evidence_runtime as E
 СТРАТА_БЕЗ_ЕФЕКТУ = "THE_STRATUM_ITSELF_REPORTS_NO_DETECTABLE_EFFECT"
 БЕЗ_БАЗИ_ВРОЖАЮ = "NO_MEASURED_YIELD_TO_SCALE_THE_RELATIVE_RESPONSE"
 
+# ── ПРИДАТНІСТЬ ЗАПИСАНОЇ НОРМИ ДЛЯ УМОВ ПОЛЯ ────────────────────────────
+#
+# Головне питання Власника не «що було б при 65 тисячах», а «ми посіяли
+# 80 — для цих умов це правильно чи неправильно, він утратив чи
+# заробив». Тому первинний вихід шару — ПРИСУД про ЗАПИСАНУ норму
+# проти довідки, що є РЕЗУЛЬТАТОМ агрономічної оцінки, а не входом,
+# обраним заради грошей.
+ПРИДАТНА = "RECORDED_RATE_IS_SUITABLE_FOR_THESE_CONDITIONS"
+НИЖЧЕ_ДОВІДКИ = "RECORDED_RATE_IS_BELOW_THE_CONDITION_REFERENCE"
+ВИЩЕ_ДОВІДКИ = "RECORDED_RATE_IS_ABOVE_THE_CONDITION_REFERENCE"
+ВИЩЕ_БЕЗ_КАРИ = "RECORDED_RATE_IS_ABOVE_THE_REFERENCE_BUT_NO_PENALTY_IS_SUPPORTED"
+ПРИДАТНІСТЬ_НЕВИЗНАЧЕНА = "SUITABILITY_IS_NOT_DETERMINABLE_FOR_THIS_FIELD_SEASON"
+
 # Основи, у яких експертна модель узагалі має право бути оголошеною.
 # Переліку достатньо рівно тому, що ПЕРЕВІДНИХ правил між ними немає:
 # модель працює у СВОЇЙ основі або не працює зовсім.
@@ -643,6 +656,51 @@ def _перевірити_експертну_модель(ід, запис):
         if не_число(страта.get("optimum_rate")):
             якщо({"problem": "STRATUM_WITHOUT_A_NUMERIC_OPTIMUM",
                   "stratum": сід})
+        # ── ОПТИМУМ НА КРАЮ ОПОРИ — НЕ ОПТИМУМ ───────────────────────
+        #
+        # Найвища ПЕРЕВІРЕНА норма не є автоматично оптимумом цього
+        # поля. Коли джерело не побачило спаду до свого найвищого
+        # плеча, воно встановило НАПРЯМ і стелю величини, а не точку
+        # розвороту. Назвати край опори оптимумом означає стверджувати
+        # розворот, якого джерело не знаходило — і саме тому страта
+        # мусить прямо оголосити, знайдене воно чи ні.
+        знайдений = страта.get("optimum_is_a_located_turning_point")
+        if знайдений not in (True, False):
+            якщо({"problem": "STRATUM_DOES_NOT_DECLARE_WHETHER_ITS_OPTIMUM_"
+                             "WAS_LOCATED_BY_THE_SOURCE", "stratum": сід})
+        elif знайдений is True and not не_число(страта.get("optimum_rate")):
+            межі = (опора.get("low"), опора.get("high"))
+            if not any(не_число(м) for м in межі) and not (
+                    float(межі[0]) < float(страта["optimum_rate"])
+                    < float(межі[1])):
+                якщо({"problem": "A_LOCATED_OPTIMUM_MUST_LIE_STRICTLY_INSIDE_"
+                                 "THE_TESTED_SUPPORT", "stratum": сід})
+        elif знайдений is False and not страта.get(
+                "why_no_turning_point_was_located"):
+            якщо({"problem": "AN_UNLOCATED_OPTIMUM_WITHOUT_A_REASON",
+                  "stratum": сід})
+        # ── ДОВІДКА УМОВ · РЕЗУЛЬТАТ ОЦІНКИ, А НЕ ОБРАНИЙ ВХІД ───────
+        дов = страта.get("condition_reference") or {}
+        if (не_число(дов.get("low")) or не_число(дов.get("high"))
+                or not дов.get("unit")):
+            якщо({"problem": "STRATUM_WITHOUT_A_NUMERIC_CONDITION_REFERENCE",
+                  "stratum": сід})
+        else:
+            if float(дов["low"]) > float(дов["high"]):
+                якщо({"problem": "CONDITION_REFERENCE_IS_NOT_ASCENDING",
+                      "stratum": сід})
+            if дов["unit"] != основа:
+                якщо({"problem": "CONDITION_REFERENCE_UNIT_DIFFERS_FROM_THE_"
+                                 "BASIS", "stratum": сід})
+            if not дов.get("derived_from"):
+                якщо({"problem": "CONDITION_REFERENCE_WITHOUT_A_DERIVATION",
+                      "stratum": сід})
+            межі = (опора.get("low"), опора.get("high"))
+            if not any(не_число(м) for м in межі) and (
+                    float(дов["low"]) < float(межі[0])
+                    or float(дов["high"]) > float(межі[1])):
+                якщо({"problem": "CONDITION_REFERENCE_LIES_OUTSIDE_THE_TESTED_"
+                                 "SUPPORT", "stratum": сід})
         for бік in ("deficit_below_optimum", "deficit_above_optimum"):
             if не_число(страта.get(бік)):
                 якщо({"problem": "STRATUM_SIDE_IS_NOT_NUMERIC",

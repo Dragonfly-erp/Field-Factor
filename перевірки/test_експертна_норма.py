@@ -29,6 +29,12 @@ from app.core.напрями import норма_відгук as НВ    # noqa: E
          "soybean", "winter_rye", "field_pea", "buckwheat")
 
 
+def json_копія(об):
+    """Глибока копія через JSON · ламати можна лише копію."""
+    import json
+    return json.loads(json.dumps(об))
+
+
 def норма(значення, клас="THOUSAND_SEEDS_PER_HA"):
     return {"value": значення, "unit_class": клас, "unit_text": "тис/га"}
 
@@ -170,54 +176,173 @@ class ОдиниціНеПереводяться(unittest.TestCase):
         self.assertIsNone(r.get("signed_delta_y_t_ha"))
 
 
-class ОбидваБокиНаСправжніхМежах(unittest.TestCase):
+class ПрисудПроЗаписануНорму(unittest.TestCase):
+    """Головне питання Власника, а не калькулятор «що якби».
 
-    def test_недосів_і_пересів_дають_різні_напрями_зміни(self):
-        нижче = оцінка("Соняшник", 50.9)
-        вище = оцінка("Соняшник", 68.0)
-        self.assertEqual(нижче["required_change_direction"],
-                         "INCREASE_TOWARD_THE_MODEL_OPTIMUM")
-        self.assertEqual(вище["required_change_direction"],
-                         "DECREASE_TOWARD_THE_MODEL_OPTIMUM")
+    «Ми посіяли 80. Ми НЕ хочемо оцінити, що було б при 65 тисячах. …
+    це правильно чи неправильно. Чи втратив він, чи заробив.»
+    """
 
-    def test_перше_читання_невідʼємне_і_це_сказано(self):
+    def test_норма_всередині_довідки_ПРИДАТНА_і_числа_не_дає(self):
         r = оцінка("Кукурудза на зерно", 75.0)
-        self.assertGreaterEqual(r["signed_delta_y_t_ha"], 0.0)
-        self.assertTrue(r[
-            "comparison_toward_the_optimum_is_non_negative_by_construction"])
-        self.assertIn("property of the COMPARISON",
-                      r["why_that_comparison_cannot_be_negative"])
+        self.assertEqual(r["state"], НВ.ПРИДАТНА)
+        self.assertEqual(r["suitability"], НВ.ПРИДАТНА)
+        self.assertIsNone(r["signed_delta_y_t_ha"])
+        self.assertTrue(r["no_quantified_credit_is_defensible"])
+        self.assertTrue(r["this_is_not_a_zero_effect"])
+        self.assertTrue(r["a_suitable_rate_is_a_finding_not_a_missing_value"])
+        self.assertIn("no quantified credit", r["money_withheld_because"])
 
-    def test_друге_читання_відʼємне(self):
-        """Без нього екран казав би «будь-яка зміна норми додає врожай»."""
-        for культура, значення in (("Кукурудза на зерно", 75.0),
-                                   ("Соняшник", 50.9),
-                                   ("Соняшник", 68.0),
-                                   ("Ріпак озимий", 399.0),
+    def test_придатність_не_те_саме_що_нуль_ефекту(self):
+        """Координатор §3 просив цих двох НЕ плутати."""
+        придатна = оцінка("Кукурудза на зерно", 75.0)
+        без_ефекту = оцінка("Кукурудза на зерно", 75.0, контекст=СУХО)
+        self.assertNotEqual(придатна["state"], без_ефекту["state"])
+        self.assertTrue(придатна["this_is_not_a_zero_effect"])
+        self.assertTrue(без_ефекту["undetected_is_not_zero"])
+        # Обидві без числа — але з РІЗНИХ причин, і причини названі.
+        self.assertIsNone(придатна["signed_delta_y_t_ha"])
+        self.assertIsNone(без_ефекту.get("signed_delta_y_t_ha"))
+        self.assertNotEqual(придатна["why_no_number"], без_ефекту["why"])
+
+    def test_нижче_довідки_дає_ВІДʼЄМНЕ_читання(self):
+        r = оцінка("Соняшник", 45.0)
+        self.assertEqual(r["state"], НВ.НИЖЧЕ_ДОВІДКИ)
+        self.assertLess(r["signed_delta_y_t_ha"], 0.0)
+        self.assertTrue(
+            r["signed_reading_is_what_the_recorded_rate_fell_short_by"])
+        self.assertTrue(
+            r["is_a_noncanonical_hypothetical_diagnostic_counterfactual"])
+        self.assertTrue(r["a_negative_past_is_not_proven_historical_loss"])
+
+    def test_вище_довідки_дає_ВІДʼЄМНЕ_читання_де_кара_є(self):
+        r = оцінка("Соняшник", 68.0)
+        self.assertEqual(r["state"], НВ.ВИЩЕ_ДОВІДКИ)
+        self.assertLess(r["signed_delta_y_t_ha"], 0.0)
+
+    def test_вище_плато_кари_НЕ_отримує_і_це_сказано(self):
+        """Кукурудза: верхній бік кривої оголошений плато.
+
+        Норма вище довідки там, де джерело спаду не бачило, не має
+        права отримати кару. І порожнього нуля замість неї теж.
+        """
+        дов = оцінка("Кукурудза на зерно", 75.0)
+        self.assertEqual(дов["condition_reference_high"], 86485)
+        # Усередині опори, але вище довідки кукурудзи не буває: довідка
+        # сягає самої межі опори. Перевіряємо саме механізм плато.
+        страта = {"condition_reference": {"low": 1.0, "high": 2.0},
+                  "deficit_above_optimum": 0.0}
+        вердикт, край, чому = НВ.присуд(страта, 3.0)
+        self.assertEqual(вердикт, НВ.ВИЩЕ_БЕЗ_КАРИ)
+        self.assertIsNone(край)
+        self.assertIn("PLATEAU", чому)
+
+    def test_величина_рахується_проти_НАЙБЛИЖЧОЇ_межі_довідки(self):
+        r = оцінка("Соняшник", 68.0)
+        self.assertEqual(r["reference_edge_compared_against"],
+                         float(r["condition_reference_high"]))
+        r2 = оцінка("Соняшник", 45.0)
+        self.assertEqual(r2["reference_edge_compared_against"],
+                         float(r2["condition_reference_low"]))
+
+    def test_компаратор_і_його_кредитність_ОГОЛОШЕНІ_ДО_знака(self):
+        """Координатор §3 · особа компаратора передує вибору знака."""
+        for значення in (45.0, 55.0, 68.0):
+            r = оцінка("Соняшник", значення)
+            self.assertEqual(r["comparator"],
+                             "THE_CONDITION_REFERENCE_OF_THE_MATCHED_STRATUM")
+            self.assertTrue(r["why_this_comparator_is_credible_here"])
+            self.assertTrue(r["the_comparator_is_declared_before_any_sign"])
+            self.assertTrue(r["comparator_is_not_the_farm_median_practice"])
+            self.assertTrue(
+                r["comparator_was_not_chosen_to_produce_a_monetary_"
+                  "comparison"])
+            self.assertIn("ACTUALLY sowed", r["comparison_meaning"])
+
+    def test_жоден_якір_не_локалізував_точку_розвороту(self):
+        """І кожна страта це оголошує, замість називати край оптимумом."""
+        for група in ВІСІМ:
+            for з in Н.експертні_моделі(група, Н.ГУСТОТА):
+                for страта in з["expert_model"]["strata"]:
+                    if страта.get("state"):
+                        continue
+                    self.assertIs(
+                        страта["optimum_is_a_located_turning_point"], False,
+                        група)
+                    self.assertTrue(страта["why_no_turning_point_was_located"],
+                                    група)
+
+    def test_оптимум_на_краю_опори_більше_НЕ_проходить_воротами(self):
+        """Саме цей артефакт давав кукурудзі лише INCREASE."""
+        з = Н.експертні_моделі("maize", Н.ГУСТОТА)[0]
+        зламаний = json_копія(з)
+        страта = зламаний["expert_model"]["strata"][0]
+        страта["optimum_is_a_located_turning_point"] = True
+        проблеми = Н._перевірити_експертну_модель("зламаний", зламаний)
+        self.assertIn("A_LOCATED_OPTIMUM_MUST_LIE_STRICTLY_INSIDE_THE_TESTED_"
+                      "SUPPORT", [п["problem"] for п in проблеми])
+
+    def test_довідка_умов_лежить_у_межах_опори(self):
+        for група in ВІСІМ:
+            for з in Н.експертні_моделі(група, Н.ГУСТОТА):
+                опора = з["expert_model"]["support"]
+                for страта in з["expert_model"]["strata"]:
+                    if страта.get("state"):
+                        continue
+                    д = страта["condition_reference"]
+                    self.assertGreaterEqual(д["low"], опора["low"], група)
+                    self.assertLessEqual(д["high"], опора["high"], група)
+                    self.assertEqual(д["unit"],
+                                     з["expert_model"]["rate_basis"], група)
+                    self.assertTrue(д["derived_from"], група)
+                    self.assertTrue(
+                        д["is_a_result_of_the_agronomic_evaluation_not_a_"
+                          "chosen_input"], група)
+
+
+class ЧутливістьПідписанаНеВисновок(unittest.TestCase):
+
+    def test_чутливість_є_але_вона_НЕ_знахідка(self):
+        r = оцінка("Соняшник", 68.0)
+        self.assertIsNotNone(r["sensitivity_signed_delta_y_t_ha"])
+        self.assertTrue(r["sensitivity_is_a_labelled_reading_not_the_finding"])
+        self.assertIn("risk reading", r["sensitivity_meaning"])
+        self.assertTrue(
+            r["no_opposite_endpoint_was_chosen_to_manufacture_a_positive"])
+
+    def test_вигідна_сума_НЕ_народжується_з_протилежного_краю(self):
+        """Координатор §3 заборонив це прямо."""
+        for культура, значення in (("Соняшник", 45.0), ("Соняшник", 68.0),
                                    ("Ріпак озимий", 639.0)):
             with self.subTest(культура=культура, норма=значення):
                 r = оцінка(культура, значення)
-                спад = r["opposite_direction_signed_delta_y_t_ha"]
-                self.assertIsNotNone(спад)
-                self.assertLess(спад, 0.0)
-                self.assertTrue(r["opposite_direction_is_a_separate_statement"])
+                # Первинне число відʼємне: воно НЕ плюс від краю.
+                self.assertLess(r["signed_delta_y_t_ha"], 0.0)
 
     def test_знак_переживає_масштабування_на_урожай(self):
         r = оцінка("Соняшник", 68.0)
         self.assertEqual(r["baseline_yield_t_ha"], 8.4)
         self.assertTrue(r["baseline_is_the_measured_y0_not_an_assumption"])
-        self.assertAlmostEqual(r["signed_delta_y_t_ha"],
-                               8.4 * r["relative_central"], places=5)
+        self.assertAlmostEqual(abs(r["signed_delta_y_t_ha"]),
+                               8.4 * abs(r["relative_central"]), places=5)
+
+
+class ДваПолюсиОднаВеличина(unittest.TestCase):
+
+    def test_минуле_відʼємне_майбутнє_додатне_і_не_сумуються(self):
+        r = оцінка("Соняшник", 68.0)
+        self.assertLess(r["signed_delta_y_t_ha"], 0.0)
+        self.assertGreater(r["forward_opportunity_signed_delta_y_t_ha"], 0.0)
+        self.assertAlmostEqual(abs(r["signed_delta_y_t_ha"]),
+                               r["forward_opportunity_signed_delta_y_t_ha"],
+                               places=6)
+        self.assertTrue(r["the_past_penalty_and_the_forward_opportunity_are_"
+                          "one_magnitude_read_twice"])
+        self.assertTrue(r["they_must_never_be_summed"])
+        self.assertIn("FUTURE", r["forward_opportunity_meaning"])
 
 
 class НульРозрахованийНеНевідомий(unittest.TestCase):
-
-    def test_норма_на_оптимумі_дає_РОЗРАХОВАНИЙ_нуль(self):
-        r = оцінка("Соняшник", 55.0)
-        self.assertEqual(r["state"], НВ.НОРМА_НА_ОПТИМУМІ)
-        self.assertEqual(r["signed_delta_y_t_ha"], 0.0)
-        self.assertTrue(r["recorded_rate_is_at_the_model_optimum"])
-        self.assertTrue(r["a_model_supported_zero_is_not_an_unknown"])
 
     def test_суха_страта_дає_МЕЖУ_а_не_нуль(self):
         r = оцінка("Кукурудза на зерно", 75.0, контекст=СУХО)
@@ -231,10 +356,10 @@ class НульРозрахованийНеНевідомий(unittest.TestCase):
         self.assertEqual(r["state"], Н.СТРАТУ_НЕ_ВИЗНАЧЕНО)
         self.assertIsNone(r.get("signed_delta_y_t_ha"))
 
-    def test_без_врожаю_відносне_є_а_тонн_немає(self):
-        r = оцінка("Кукурудза на зерно", 75.0,
-                   знак={"actual_yield_t_ha": None})
+    def test_без_врожаю_присуд_є_а_тонн_немає(self):
+        r = оцінка("Соняшник", 68.0, знак={"actual_yield_t_ha": None})
         self.assertEqual(r["state"], НВ.БЕЗ_ВРОЖАЮ)
+        self.assertEqual(r["suitability"], НВ.ВИЩЕ_ДОВІДКИ)
         self.assertIsNotNone(r["relative_central"])
         self.assertIsNone(r.get("signed_delta_y_t_ha"))
 
@@ -249,7 +374,7 @@ class РізніУмовиРізнийВідгук(unittest.TestCase):
     def test_опади_змінюють_відповідь_де_модель_це_підтримує(self):
         волого = оцінка("Кукурудза на зерно", 75.0, контекст=ВОЛОГО)
         сухо = оцінка("Кукурудза на зерно", 75.0, контекст=СУХО)
-        self.assertEqual(волого["state"], НВ.ОЦІНЕНО)
+        self.assertEqual(волого["state"], НВ.ПРИДАТНА)
         self.assertEqual(сухо["state"], Н.СТРАТА_БЕЗ_ЕФЕКТУ)
         self.assertNotEqual(волого["stratum_id"], сухо["stratum_id"])
 
@@ -265,44 +390,52 @@ class РізніУмовиРізнийВідгук(unittest.TestCase):
         r = оцінка("Кукурудза на зерно", 75.0, контекст={
             "seasonal_climate": {"precipitation_mm": 440.0},
             "soil_context": {}})
-        self.assertEqual(r["state"], НВ.ОЦІНЕНО)
+        self.assertEqual(r["state"], НВ.ПРИДАТНА)
         self.assertIsNone(r["conditions_read"]["cation_exchange_capacity"])
 
 
 class ГрошіТипізованіОкремо(unittest.TestCase):
 
     def test_умовна_валова_гривня_підписана_модельованою(self):
-        r = оцінка("Кукурудза на зерно", 75.0)
+        r = оцінка("Соняшник", 68.0)
         self.assertEqual(r["money_stream"], "EXPERT_MODELLED_CONDITIONAL_GROSS")
         self.assertTrue(r["money_is_modelled_not_proven"])
         self.assertIsNotNone(r["expert_modelled_conditional_gross_uah_per_ha"])
+        self.assertTrue(
+            r["money_is_the_magnitude_of_the_shortfall_not_a_booked_loss"])
         self.assertFalse(r["is_canonical_envelope_money"])
         self.assertFalse(r["is_a_p2_booking"])
         self.assertFalse(r["is_a_return_on_investment"])
         self.assertFalse(r["summable_with_any_other_stream"])
 
+    def test_придатна_норма_гривні_НЕ_отримує(self):
+        r = оцінка("Кукурудза на зерно", 75.0)
+        self.assertIsNone(
+            r.get("expert_modelled_conditional_gross_uah_per_ha"))
+        self.assertTrue(r["money_withheld_because"])
+
     def test_без_ціни_тонни_лишаються_гривня_ні(self):
-        r = оцінка("Кукурудза на зерно", 75.0, ворота=БЕЗ_ЦІНИ)
+        r = оцінка("Соняшник", 68.0, ворота=БЕЗ_ЦІНИ)
         self.assertIsNotNone(r["signed_delta_y_t_ha"])
         self.assertIsNone(r["expert_modelled_conditional_gross_uah_per_ha"])
         self.assertTrue(r["money_withheld_because"])
 
     def test_відʼємне_не_оцінюється_як_зиск(self):
-        """Спад лишається спадом і не стає валовою гривнею."""
         r = оцінка("Соняшник", 68.0)
-        self.assertLess(r["opposite_direction_signed_delta_y_t_ha"], 0)
+        self.assertLess(r["signed_delta_y_t_ha"], 0)
         self.assertTrue(r["downside_must_not_be_shown_as_a_gain"])
         self.assertTrue(r["a_negative_response_was_not_clipped_to_zero"])
 
     def test_нічого_не_обіцяє_як_доведену_причину(self):
-        r = оцінка("Кукурудза на зерно", 75.0)
+        r = оцінка("Соняшник", 68.0)
         self.assertFalse(r["is_a_historical_proven_cause"])
         self.assertFalse(r["is_a_seeder_prescription"])
         self.assertTrue(r["is_an_expert_model_not_a_measurement"])
-        self.assertTrue(r["alternative_is_the_model_optimum_not_a_prescription"])
+        self.assertTrue(r["recorded_rate_was_assessed_not_replaced"])
+        self.assertTrue(r["the_highest_tested_rate_is_not_this_field_optimum"])
 
     def test_межа_Y4_видна_коли_є(self):
-        r = оцінка("Кукурудза на зерно", 75.0)
+        r = оцінка("Соняшник", 68.0)
         self.assertEqual(r["y4_shortfall_t_ha"], 1.71)
         self.assertLessEqual(r["bounded_by_the_y4_shortfall_when_available"],
                              1.71)

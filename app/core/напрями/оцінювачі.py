@@ -514,21 +514,46 @@ def гібрид(ц, дані, знак=None):
     # моделі приходить сюди з `component`, інакше вона була б невидимою
     # саме там, де потрібна.
     експерт = d1.get("rate_expert_response") or {}
-    if експерт.get("state") in ("EXPERT_RATE_RESPONSE_ESTIMATED",
-                                "RECORDED_RATE_IS_AT_THE_MODEL_OPTIMUM"):
+    # ── ПРИСУД ПРО НОРМУ — ЗНАХІДКА, А НЕ НЕВІДОМЕ ──────────────────
+    #
+    # «Норма придатна для цих умов» — це ВІДПОВІДЬ на питання Власника,
+    # навіть коли захищуваного числа за нею немає. Якби вона їхала в
+    # «невідоме», екран казав би, що про норму нічого не з'ясовано, —
+    # а з'ясовано саме те, що вона не була причиною.
+    if експерт.get("suitability"):
         о.neutral.append({
             "component": D1.ГУСТОТА,
-            "what": "conditional expert response of the recorded seeding "
-                    "rate against the model optimum",
+            "what": "suitability of the recorded seeding rate for the "
+                    "conditions of this field-season",
             "client_label_uk": експерт.get("client_label_uk"),
+            "rate_suitability": експерт.get("suitability"),
+            "why_this_verdict": експерт.get("why_this_verdict"),
+            "comparator": експерт.get("comparator"),
+            "why_this_comparator_is_credible_here": експерт.get(
+                "why_this_comparator_is_credible_here"),
+            "condition_reference_low": експерт.get("condition_reference_low"),
+            "condition_reference_high": експерт.get(
+                "condition_reference_high"),
+            "condition_reference_unit": експерт.get(
+                "condition_reference_unit"),
             "signed_delta_y_t_ha": експерт.get("signed_delta_y_t_ha"),
             "signed_delta_y_low_t_ha": експерт.get("signed_delta_y_low_t_ha"),
             "signed_delta_y_high_t_ha": експерт.get(
                 "signed_delta_y_high_t_ha"),
-            "required_change_direction": експерт.get(
-                "required_change_direction"),
-            "opposite_direction_signed_delta_y_t_ha": експерт.get(
-                "opposite_direction_signed_delta_y_t_ha"),
+            "forward_opportunity_signed_delta_y_t_ha": експерт.get(
+                "forward_opportunity_signed_delta_y_t_ha"),
+            "they_must_never_be_summed": експерт.get(
+                "they_must_never_be_summed"),
+            "sensitivity_signed_delta_y_t_ha": експерт.get(
+                "sensitivity_signed_delta_y_t_ha"),
+            "sensitivity_is_a_labelled_reading_not_the_finding": експерт.get(
+                "sensitivity_is_a_labelled_reading_not_the_finding"),
+            "no_quantified_credit_is_defensible": експерт.get(
+                "no_quantified_credit_is_defensible"),
+            "no_penalty_is_supported_on_this_side": експерт.get(
+                "no_penalty_is_supported_on_this_side"),
+            "this_is_not_a_zero_effect": експерт.get(
+                "this_is_not_a_zero_effect"),
             "model_id": експерт.get("model_id"),
             "evidence_strength": експерт.get("evidence_strength"),
             "uncertainty_kind": експерт.get("uncertainty_kind"),
@@ -536,10 +561,10 @@ def гібрид(ц, дані, знак=None):
             "is_a_historical_proven_cause": False,
             "is_a_p2_booking": False,
             "is_causal_identification": False,
-            "why_it_is_not_a_verdict": "an expert curve with declared "
-                                       "assumptions is a conditional "
-                                       "reading, not a measured effect of "
-                                       "this field's own rate"})
+            "why_it_is_not_a_proven_cause": "an expert curve with declared "
+                                            "assumptions is a conditional "
+                                            "reading, not a measured effect "
+                                            "of this field's own rate"})
     elif експерт.get("state"):
         о.unknown.append({
             "component": D1.ГУСТОТА,

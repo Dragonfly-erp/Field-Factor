@@ -1,6 +1,6 @@
 {
   "schema": "fieldfactor.global-crop-response-evidence/v1.0",
-  "model_version": "global-crop-response-evidence/1.9.0",
+  "model_version": "global-crop-response-evidence/1.10.0",
   "last_verified": "2026-10-10",
   "what_this_is": "One versioned offline registry of WORLD research facts about genotype and seeding-density yield response. Farm data never enters this file. No country, region, farm or field decides a match: matching uses agronomic context only. Multiple geographically relevant studies are retained with actual experimental population and soil/water context, but no source becomes an executable field coefficient until the recorded alternative and weather/soil/N comparability are established.",
   "runtime_network_access": false,
@@ -2474,7 +2474,20 @@
                 "anchored_on": "smoothness assumption only; no source estimated it",
                 "kind": "EXPERT_ASSUMPTION"
               }
-            ]
+            ],
+            "optimum_is_a_located_turning_point": false,
+            "why_no_turning_point_was_located": "the anchor observed grain yield still RISING at its highest tested rate of 86 485 seeds/ha and reported no decline, so it establishes a DIRECTION and a magnitude ceiling, not a turning point. The curve is anchored at the top of the tested span because that is the best rate the source observed, NOT because a decline was found above it",
+            "optimum_rate_is_the_curve_anchor_not_a_located_optimum": true,
+            "condition_reference": {
+              "low": 60000,
+              "high": 86485,
+              "unit": "SOWN_SEEDS_PER_HA",
+              "derived_from": "the source-anchored recommendation band for this stratum, clipped to the tested support. the anchor's own recommendation that rates above 60 000 seeds/ha with 113-169 kg N/ha produced yields above 4.24 Mg/ha",
+              "is_a_region_not_a_point": true,
+              "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
+              "is_not_a_proven_optimum_for_this_farm": true,
+              "why_it_is_credible_here": "it is the band the named source itself recommends for the conditions this stratum declares, and the field-season was matched to that stratum by its own recorded conditions. It is not this farm's median practice and not a number chosen to produce a monetary comparison"
+            }
           },
           {
             "stratum_id": "low_season_precipitation",
@@ -2652,7 +2665,20 @@
                 "anchored_on": "smoothness assumption only",
                 "kind": "EXPERT_ASSUMPTION"
               }
-            ]
+            ],
+            "optimum_is_a_located_turning_point": false,
+            "why_no_turning_point_was_located": "the anchor tested 40/50/60/70 thousand seeds per ha and the 55 000 curve anchor is the middle of a RECOMMENDATION band repeated by Ukrainian sources, not a fitted optimum: no source reported a turning point for this farm's conditions",
+            "optimum_rate_is_the_curve_anchor_not_a_located_optimum": true,
+            "condition_reference": {
+              "low": 50000,
+              "high": 60000,
+              "unit": "SOWN_SEEDS_PER_HA",
+              "derived_from": "the source-anchored recommendation band for this stratum, clipped to the tested support. the Forest-Steppe recommendation band repeated by several Ukrainian sources, narrowing by maturity group",
+              "is_a_region_not_a_point": true,
+              "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
+              "is_not_a_proven_optimum_for_this_farm": true,
+              "why_it_is_credible_here": "it is the band the named source itself recommends for the conditions this stratum declares, and the field-season was matched to that stratum by its own recorded conditions. It is not this farm's median practice and not a number chosen to produce a monetary comparison"
+            }
           }
         ],
         "sensitivity": {
@@ -2822,7 +2848,20 @@
                 "anchored_on": "smoothness assumption only",
                 "kind": "EXPERT_ASSUMPTION"
               }
-            ]
+            ],
+            "optimum_is_a_located_turning_point": false,
+            "why_no_turning_point_was_located": "AHDB states a TARGET of 25-40 established plants per square metre, not an experimentally fitted optimum; the 500 000 sown-seed curve anchor is that target's middle carried through a declared establishment envelope, so it is an expert anchor and not a located turning point",
+            "optimum_rate_is_the_curve_anchor_not_a_located_optimum": true,
+            "condition_reference": {
+              "low": 312500,
+              "high": 615000,
+              "unit": "SOWN_SEEDS_PER_HA",
+              "derived_from": "the source-anchored recommendation band for this stratum, clipped to the tested support. the AHDB established-plant target 25-40 per square metre mapped through the central establishment 0.65 (25/0.65 = 38.5 and 40/0.65 = 61.5 sown seeds per square metre)",
+              "is_a_region_not_a_point": true,
+              "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
+              "is_not_a_proven_optimum_for_this_farm": true,
+              "why_it_is_credible_here": "it is the band the named source itself recommends for the conditions this stratum declares, and the field-season was matched to that stratum by its own recorded conditions. It is not this farm's median practice and not a number chosen to produce a monetary comparison"
+            }
           }
         ],
         "sensitivity": {
@@ -2990,7 +3029,20 @@
                 "anchored_on": "smoothness assumption only",
                 "kind": "EXPERT_ASSUMPTION"
               }
-            ]
+            ],
+            "optimum_is_a_located_turning_point": false,
+            "why_no_turning_point_was_located": "the AHDB projects report fitted optimum POPULATIONS that differ by site from about 70 to about 250 plants per square metre; the 160 curve anchor is the middle of that cross-site range and is therefore not the optimum located for any one site, let alone for this farm",
+            "optimum_rate_is_the_curve_anchor_not_a_located_optimum": true,
+            "condition_reference": {
+              "low": 70,
+              "high": 250,
+              "unit": "ESTABLISHED_PLANTS_PER_SQ_M",
+              "derived_from": "the source-anchored recommendation band for this stratum, clipped to the tested support. the anchor's own fitted optimum range across six sites and three years",
+              "is_a_region_not_a_point": true,
+              "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
+              "is_not_a_proven_optimum_for_this_farm": true,
+              "why_it_is_credible_here": "it is the band the named source itself recommends for the conditions this stratum declares, and the field-season was matched to that stratum by its own recorded conditions. It is not this farm's median practice and not a number chosen to produce a monetary comparison"
+            }
           }
         ],
         "sensitivity": {
@@ -3157,7 +3209,20 @@
                 "anchored_on": "smoothness assumption only",
                 "kind": "EXPERT_ASSUMPTION"
               }
-            ]
+            ],
+            "optimum_is_a_located_turning_point": false,
+            "why_no_turning_point_was_located": "the anchor fits a MITSCHERLICH response, which saturates and has no interior maximum at all, so no turning point exists in it to locate; the 370 000 curve anchor is an expert choice inside the tested span",
+            "optimum_rate_is_the_curve_anchor_not_a_located_optimum": true,
+            "condition_reference": {
+              "low": 300000,
+              "high": 450000,
+              "unit": "SOWN_SEEDS_PER_HA",
+              "derived_from": "the source-anchored recommendation band for this stratum, clipped to the tested support. a widely reported sown-rate working band for drilled soybean inside the anchor's tested span",
+              "is_a_region_not_a_point": true,
+              "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
+              "is_not_a_proven_optimum_for_this_farm": true,
+              "why_it_is_credible_here": "it is the band the named source itself recommends for the conditions this stratum declares, and the field-season was matched to that stratum by its own recorded conditions. It is not this farm's median practice and not a number chosen to produce a monetary comparison"
+            }
           }
         ],
         "sensitivity": {
@@ -3315,7 +3380,20 @@
                 "anchored_on": "smoothness assumption only",
                 "kind": "EXPERT_ASSUMPTION"
               }
-            ]
+            ],
+            "optimum_is_a_located_turning_point": false,
+            "why_no_turning_point_was_located": "the anchor tested 300/400/500/600 seeds per square metre and the 450 curve anchor falls BETWEEN tested steps; no fitted optimum was reported",
+            "optimum_rate_is_the_curve_anchor_not_a_located_optimum": true,
+            "condition_reference": {
+              "low": 350,
+              "high": 500,
+              "unit": "SOWN_SEEDS_PER_SQ_M",
+              "derived_from": "the source-anchored recommendation band for this stratum, clipped to the tested support. the interior of the rainfed anchor's tested span",
+              "is_a_region_not_a_point": true,
+              "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
+              "is_not_a_proven_optimum_for_this_farm": true,
+              "why_it_is_credible_here": "it is the band the named source itself recommends for the conditions this stratum declares, and the field-season was matched to that stratum by its own recorded conditions. It is not this farm's median practice and not a number chosen to produce a monetary comparison"
+            }
           }
         ],
         "sensitivity": {
@@ -3476,7 +3554,20 @@
                 "anchored_on": "smoothness assumption only",
                 "kind": "EXPERT_ASSUMPTION"
               }
-            ]
+            ],
+            "optimum_is_a_located_turning_point": false,
+            "why_no_turning_point_was_located": "the anchor states a 3-15 pure-live-seeds per square foot range and the 97 PLS per square metre curve anchor is inside it by expert choice; no optimum was fitted",
+            "optimum_rate_is_the_curve_anchor_not_a_located_optimum": true,
+            "condition_reference": {
+              "low": 54,
+              "high": 129,
+              "unit": "PURE_LIVE_SEEDS_PER_SQ_M",
+              "derived_from": "the source-anchored recommendation band for this stratum, clipped to the tested support. 5-12 pure live seeds per square foot, the interior of the anchor's tested span, converted to square metres",
+              "is_a_region_not_a_point": true,
+              "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
+              "is_not_a_proven_optimum_for_this_farm": true,
+              "why_it_is_credible_here": "it is the band the named source itself recommends for the conditions this stratum declares, and the field-season was matched to that stratum by its own recorded conditions. It is not this farm's median practice and not a number chosen to produce a monetary comparison"
+            }
           }
         ],
         "sensitivity": {
@@ -3628,7 +3719,20 @@
                 "anchored_on": "smoothness assumption only",
                 "kind": "EXPERT_ASSUMPTION"
               }
-            ]
+            ],
+            "optimum_is_a_located_turning_point": false,
+            "why_no_turning_point_was_located": "the anchor tested exactly TWO rates, 250 and 350 seeds per square metre; the 300 curve anchor lies between them and was never tested, so nothing about a turning point can be claimed",
+            "optimum_rate_is_the_curve_anchor_not_a_located_optimum": true,
+            "condition_reference": {
+              "low": 250,
+              "high": 350,
+              "unit": "SOWN_SEEDS_PER_SQ_M",
+              "derived_from": "the source-anchored recommendation band for this stratum, clipped to the tested support. the anchor's own two tested rates, which bound what was observed",
+              "is_a_region_not_a_point": true,
+              "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
+              "is_not_a_proven_optimum_for_this_farm": true,
+              "why_it_is_credible_here": "it is the band the named source itself recommends for the conditions this stratum declares, and the field-season was matched to that stratum by its own recorded conditions. It is not this farm's median practice and not a number chosen to produce a monetary comparison"
+            }
           }
         ],
         "sensitivity": {

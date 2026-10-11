@@ -8,11 +8,28 @@
 рішенням від 2026-10-11 дозволив третю опору: ВЕРСІЙНУ ЕКСПЕРТНУ криву
 з низькою доказовістю, явними припущеннями й діапазоном чутливості.
 
-ЩО ЦЕЙ МОДУЛЬ РОБИТЬ. Бере одну таку криву з ТОГО САМОГО реєстру,
-читає НАЗВАНІ умови поле-сезону, обирає страту, порівнює ЗАПИСАНУ норму
-з НАЗВАНОЮ здійсненною альтернативою і віддає знакове умовне `ΔY`
-low/central/high у тоннах, а під чинними ціновими воротами — умовну
-ВАЛОВУ гривню, підписану експертною.
+ЯКЕ ПИТАННЯ ЦЕЙ МОДУЛЬ ВІДПОВІДАЄ. Власник сформулював його прямо:
+«Ми посіяли 80. Ми НЕ хочемо оцінити, що було б при 65 тисячах. …
+виходячи з тих умов природо-кліматичних, в яких він працює, це
+правильно чи неправильно. Чи втратив він, чи заробив.»
+
+Тому первинний вихід — ПРИСУД ПРО ЗАПИСАНУ НОРМУ, а не калькулятор
+«що якби». Порядок строгий і не змінюється: умови поля → ДОВІДКА УМОВ
+як РЕЗУЛЬТАТ агрономічної оцінки → присуд про записану норму
+(придатна / нижче / вище) → і лише після цього знакове число, якщо воно
+взагалі захищуване.
+
+ЩО З ЦЬОГО ВИХОДИТЬ. Норма ВСЕРЕДИНІ довідки умов — придатна, і
+захищуваного додатного кредиту для неї НЕМА: це не нуль ефекту, а
+відсутність підстав називати суму. Норма ПОЗА довідкою в бік, де модель
+тримає кару, дає ВІДʼЄМНЕ діагностичне число — те саме «чи втратив».
+Норма вище довідки там, де верхній бік кривої оголошений плато, кари НЕ
+отримує, і це сказано словами.
+
+ЧОГО ТУТ БІЛЬШЕ НЕ БУВАЄ. Автоматичного вибору свідомо гіршого
+протилежного краю, щоб народився плюс. Оптимуму, якого джерело не
+локалізувало: жоден із восьми якорів точки розвороту не знайшов, і
+кожна страта це оголошує.
 
 ЧОГО ТУТ НЕ БУВАЄ. Переводу одиниць: кілограми не стають насінинами,
 посіяне не стає стоянням. Екстраполяції за опору моделі. Нуля замість
@@ -24,7 +41,7 @@ import decimal
 
 from app.core.напрями import наука as Н
 
-ВЕРСІЯ = "rate-expert-response/1.0.0"
+ВЕРСІЯ = "rate-expert-response/2.0.0"
 
 # ── СТАНИ ВІДПОВІДІ ──────────────────────────────────────────────────────
 ОЦІНЕНО = "EXPERT_RATE_RESPONSE_ESTIMATED"
@@ -32,6 +49,11 @@ from app.core.напрями import наука as Н
 БЕЗ_МОДЕЛІ = "NO_EXPERT_MODEL_FOR_THIS_CROP_GROUP"
 БЕЗ_НОРМИ = "NO_RECORDED_SEEDING_RATE_FOR_THIS_FIELD_SEASON"
 БЕЗ_ВРОЖАЮ = "NO_MEASURED_YIELD_TO_SCALE_THE_RELATIVE_RESPONSE"
+# Присуди придатності живуть в одному авторитеті — `наука`.
+ПРИДАТНА = Н.ПРИДАТНА
+НИЖЧЕ_ДОВІДКИ = Н.НИЖЧЕ_ДОВІДКИ
+ВИЩЕ_ДОВІДКИ = Н.ВИЩЕ_ДОВІДКИ
+ВИЩЕ_БЕЗ_КАРИ = Н.ВИЩЕ_БЕЗ_КАРИ
 
 # Клієнтський підпис, однаковий для кожного числа цього шару.
 ПІДПИС = "умовна експертна оцінка · низька доказовість"
@@ -94,49 +116,65 @@ def _основа(запис_норми):
     return None, None
 
 
-def _альтернатива(модель, страта):
-    """НАЗВАНА здійсненна альтернатива — власний оптимум страти.
+def присуд(страта, норма):
+    """ПРИСУД про записану норму проти ДОВІДКИ УМОВ цієї страти.
 
-    Це не припис сівалці: це точка, проти якої модель порівнює записану
-    норму, і вона підписана саме так.
+    Повертає `(присуд, край, чому)`. `край` — найближча межа довідки,
+    проти якої рахується величина, або `None`, коли захищуваної
+    величини немає взагалі.
+
+    Три випадки, і жоден не підмінюється іншим:
+
+    · норма ВСЕРЕДИНІ довідки → придатна. Числа немає, і це НЕ нуль
+      ефекту: це відсутність підстав називати суму. Координатор просив
+      цих двох не плутати;
+    · норма НИЖЧЕ довідки → величина рахується проти нижньої межі;
+    · норма ВИЩЕ довідки → величина рахується проти верхньої межі лише
+      якщо верхній бік кривої справді тримає кару. Де він оголошений
+      плато, кари немає, і це сказано словами, а не намальовано нулем.
     """
-    опора = модель.get("support") or {}
-    опт = float(страта["optimum_rate"])
-    return max(float(опора["low"]), min(float(опора["high"]), опт))
+    дов = страта.get("condition_reference") or {}
+    низ, верх = float(дов["low"]), float(дов["high"])
+    if низ <= норма <= верх:
+        return ПРИДАТНА, None, (
+            "the recorded rate lies inside the condition reference for the "
+            "stratum this field-season matched, so the rate itself is not "
+            "what held this season back. No positive amount is claimed: a "
+            "suitable rate earns no quantified credit from this model, and "
+            "that is NOT the same statement as a zero effect")
+    if норма < низ:
+        return НИЖЧЕ_ДОВІДКИ, низ, (
+            "the recorded rate lies BELOW the condition reference, and the "
+            "model holds an under-seeding deficit on that side")
+    кара = страта.get("deficit_above_optimum")
+    if кара is None or float(кара) <= 0.0:
+        return ВИЩЕ_БЕЗ_КАРИ, None, (
+            "the recorded rate lies ABOVE the condition reference, but this "
+            "stratum declares the upper side of its curve a PLATEAU: the "
+            "source observed no decline there. No penalty is asserted where "
+            "none is supported, and no zero is drawn in its place")
+    return ВИЩЕ_ДОВІДКИ, верх, (
+        "the recorded rate lies ABOVE the condition reference, and the model "
+        "holds an over-seeding deficit on that side")
 
 
-def _протилежна(модель, страта, записана):
-    """Альтернатива В ІНШИЙ БІК — край смуги з того боку оптимуму.
+def _чутливість_край(страта, записана):
+    """Дальший край ДОВІДКИ УМОВ — помічена чутливість, а не висновок.
 
-    ЧОМУ ЦЕ ОКРЕМЕ ЧИТАННЯ, А НЕ ПРИКРАСА. Порівняння «записане проти
-    ОПТИМУМУ» невідʼємне ЗА ПОБУДОВОЮ: оптимум — найкраща точка кривої,
-    тож рух до нього ніколи не дає мінуса. Якщо лишити тільке його,
-    екран казав би «будь-яка зміна норми додає врожай», а це хибно.
+    Координатор прямо заборонив народжувати вигідну суму автоматичним
+    вибором свідомо гіршого протилежного краю. Тому цей край більше НЕ
+    дає первинного числа. Він лишається як ПІДПИСАНА чутливість: куди
+    рухається модельний відгук, якщо норма піде до дальшої межі
+    довідки. Це риск-читання, а не доказ, що записане рішення щось
+    заробило.
 
-    Тому друге читання бере НАЗВАНИЙ край індикативної смуги з
-    протилежного боку оптимуму: воно показує, скільки можна ВТРАТИТИ,
-    рухаючись не в той бік. Знак там відʼємний, і це не той самий
-    висновок, що перший.
+    Повертає `None`, коли записана норма збігається з дальшим краєм:
+    чутливості там немає, і вигадувати її нема з чого.
     """
-    опора = модель.get("support") or {}
-    смуга = модель.get("indicative_band") or {}
-    низ_о, верх_о = float(опора["low"]), float(опора["high"])
-    опт = float(страта["optimum_rate"])
-    низ_с = float(смуга.get("low", низ_о))
-    верх_с = float(смуга.get("high", верх_о))
-    # Записане нижче оптимуму → протилежний бік це НИЖНІЙ край; вище →
-    # верхній. Край беремо зі смуги, але ніколи не за межі опори.
-    if записана <= опт:
-        край = min(низ_с, записана) if записана < низ_с else низ_с
-        край = max(низ_о, край)
-        if край >= записана:
-            край = низ_о
-    else:
-        край = max(верх_с, записана) if записана > верх_с else верх_с
-        край = min(верх_о, край)
-        if край <= записана:
-            край = верх_о
-    return край
+    дов = страта.get("condition_reference") or {}
+    низ, верх = float(дов["low"]), float(дов["high"])
+    край = верх if abs(записана - низ) <= abs(записана - верх) else низ
+    return None if abs(край - записана) < 1e-9 else край
 
 
 def _гривня(тонни, ворота):
@@ -289,99 +327,156 @@ def оцінити(культура, контекст, запис_норми, з
         return dict(базовий, state=страта["state"], why=страта.get("why"),
                     undetected_is_not_zero=True,
                     no_optimum_is_invented_for_a_no_effect_stratum=True)
-    альт = _альтернатива(м, страта)
-    відгук = Н.експертний_відгук(модель_запис, умови_сезону, норма, альт,
-                                 основа)
+    # ── ДОВІДКА УМОВ · РЕЗУЛЬТАТ ОЦІНКИ, А НЕ ОБРАНИЙ ВХІД ──────────
+    #
+    # Координатор: «Comparator identity, why it is credible in THIS
+    # environment, and comparison meaning must precede effect/sign
+    # selection.» Тому все це кладеться в відповідь ДО того, як узагалі
+    # зʼявиться знак.
+    дов = страта.get("condition_reference") or {}
     базовий.update({
-        "named_feasible_alternative": альт,
-        "alternative_is_the_model_optimum_not_a_prescription": True,
-        "stratum_id": відгук.get("stratum_id"),
+        "condition_reference_low": дов.get("low"),
+        "condition_reference_high": дов.get("high"),
+        "condition_reference_unit": дов.get("unit"),
+        "condition_reference_derived_from": дов.get("derived_from"),
+        "comparator": "THE_CONDITION_REFERENCE_OF_THE_MATCHED_STRATUM",
+        "why_this_comparator_is_credible_here": дов.get(
+            "why_it_is_credible_here"),
+        "comparator_is_not_the_farm_median_practice": True,
+        "comparator_was_not_chosen_to_produce_a_monetary_comparison": True,
+        "comparison_meaning": (
+            "whether the rate this field ACTUALLY sowed was appropriate for "
+            "the conditions this field ACTUALLY had. It is not an estimate "
+            "of what a different rate would have produced"),
+        "the_comparator_is_declared_before_any_sign": True,
+        "optimum_is_a_located_turning_point": страта.get(
+            "optimum_is_a_located_turning_point"),
+        "why_no_turning_point_was_located": страта.get(
+            "why_no_turning_point_was_located"),
+        "the_highest_tested_rate_is_not_this_field_optimum": True,
+        "stratum_id": страта.get("stratum_id"),
+        "stratum_condition": страта.get("condition"),
         "conditions_read": умови_сезону,
-        "expert_parameters": відгук.get("expert_parameters"),
-        "sensitivity_multipliers": відгук.get("sensitivity_multipliers"),
+        "expert_parameters": страта.get("expert_parameters"),
+        "sensitivity_multipliers": {
+            к: (м.get("sensitivity") or {}).get(к)
+            for к in ("low", "central", "high")},
     })
+    # ── ПРИСУД · І ЛИШЕ ПОТІМ ЧИСЛО ─────────────────────────────────
+    вердикт, край, чому_присуд = присуд(страта, норма)
+    базовий.update({
+        "suitability": вердикт,
+        "why_this_verdict": чому_присуд,
+        "recorded_rate_was_assessed_not_replaced": True,
+    })
+    факт = (знак or {}).get("actual_yield_t_ha")
+    # ── ЧУТЛИВІСТЬ · ПІДПИСАНА, НЕ ВИСНОВОК ─────────────────────────
+    чут_край = _чутливість_край(страта, норма)
+    чут_відгук = (Н.експертний_відгук(модель_запис, умови_сезону, норма,
+                                      чут_край, основа)
+                  if чут_край is not None else {})
+    чут_тонни = None
+    if (факт is not None
+            and чут_відгук.get("state") == "EXPERT_RESPONSE_ESTIMATED"):
+        чут_тонни = round(float(факт) * float(
+            чут_відгук["relative_central"]), 6)
+    базовий.update({
+        "sensitivity_edge_of_the_condition_reference": чут_край,
+        "sensitivity_signed_delta_y_t_ha": чут_тонни,
+        "sensitivity_is_a_labelled_reading_not_the_finding": True,
+        "sensitivity_meaning": (
+            "where the modelled response moves if the rate goes to the "
+            "farther edge of the condition reference. It is a risk reading "
+            "and it is NOT proof that the recorded decision earned anything"),
+        "no_opposite_endpoint_was_chosen_to_manufacture_a_positive": True,
+    })
+    # ── ПРИДАТНА Й ПЛАТО · ЧИСЛА НЕМА, І ЦЕ НЕ НУЛЬ ─────────────────
+    if край is None:
+        return dict(
+            базовий,
+            state=вердикт,
+            signed_delta_y_t_ha=None,
+            no_quantified_credit_is_defensible=(вердикт == ПРИДАТНА),
+            no_penalty_is_supported_on_this_side=(вердикт == ВИЩЕ_БЕЗ_КАРИ),
+            this_is_not_a_zero_effect=True,
+            why_no_number=чому_присуд,
+            a_suitable_rate_is_a_finding_not_a_missing_value=True,
+            baseline_yield_t_ha=(None if факт is None
+                                 else round(float(факт), 6)),
+            baseline_is_the_measured_y0_not_an_assumption=факт is not None,
+            money_withheld_because=(
+                "a suitable rate earns no quantified credit from this model"
+                if вердикт == ПРИДАТНА else
+                "no over-seeding penalty is supported on this side of the "
+                "curve"),
+            price_gate_state=(ворота or {}).get("state"),
+            y4_shortfall_t_ha=недобір_y4,
+            evidence_registry_version=Н.реєстр().get("model_version"),
+        )
+    # ── ПОЗА ДОВІДКОЮ · ВЕЛИЧИНА ПРОТИ НАЙБЛИЖЧОЇ МЕЖІ ──────────────
+    відгук = Н.експертний_відгук(модель_запис, умови_сезону, норма, край,
+                                 основа)
+    базовий["reference_edge_compared_against"] = край
     if відгук.get("state") != "EXPERT_RESPONSE_ESTIMATED":
         return dict(базовий, state=відгук["state"], why=відгук.get("why"),
                     undetected_is_not_zero=відгук.get(
                         "undetected_is_not_zero"),
                     support=відгук.get("support"))
-    факт = (знак or {}).get("actual_yield_t_ha")
     if факт is None:
         return dict(базовий, state=БЕЗ_ВРОЖАЮ,
                     relative_central=відгук.get("relative_central"),
-                    why="the relative response exists but there is no "
-                        "measured yield on this field-season to scale it")
-    тонни = {}
+                    why="the suitability verdict stands, but there is no "
+                        "measured yield on this field-season to scale the "
+                        "relative shortfall into tonnes")
+    # Межа довідки краща за записану норму, тому відносна різниця тут
+    # додатна. ІСТОРИЧНЕ читання — це те, чого записаній нормі
+    # НЕ ВИСТАЧИЛО, тому знак перевертається у мінус.
+    величини = {}
     for імʼя in ("low", "central", "high"):
-        тонни[імʼя] = round(float(факт) * float(
+        величини[імʼя] = round(float(факт) * float(
             відгук["relative_%s" % імʼя]), 6)
-    низ, верх = min(тонни.values()), max(тонни.values())
-    центр = тонни["central"]
-    # ЗНАК ЖИВЕ. Плюс — альтернатива дала б БІЛЬШЕ; мінус — МЕНШЕ.
-    плюс = round(max(0.0, центр), 6)
-    спад = round(min(0.0, центр), 6)
-    на_оптимумі = abs(норма - альт) < 1e-9
-    # ── ДРУГЕ ЧИТАННЯ · РУХ У ПРОТИЛЕЖНИЙ БІК ────────────────────────
-    #
-    # Перше читання невідʼємне за побудовою, і це сказано прямо. Друге
-    # дає ВІДʼЄМНЕ число: що буває, коли норму змінити не в той бік.
-    протилежний = _протилежна(м, страта, норма)
-    зворотне = Н.експертний_відгук(модель_запис, умови_сезону, норма,
-                                   протилежний, основа)
-    спад_інший = None
-    if зворотне.get("state") == "EXPERT_RESPONSE_ESTIMATED":
-        спад_інший = round(float(факт) * float(
-            зворотне["relative_central"]), 6)
-    потрібна_зміна = ("NONE_THE_RECORDED_RATE_IS_AT_THE_MODEL_OPTIMUM"
-                      if на_оптимумі else
-                      "INCREASE_TOWARD_THE_MODEL_OPTIMUM" if альт > норма
-                      else "DECREASE_TOWARD_THE_MODEL_OPTIMUM")
+    масштаб = abs(величини["central"])
+    кара = -round(масштаб, 6)
+    кара_низ = -round(max(abs(в) for в in величини.values()), 6)
+    кара_верх = -round(min(abs(в) for в in величини.values()), 6)
     return dict(
         базовий,
-        required_change_direction=потрібна_зміна,
-        comparison_toward_the_optimum_is_non_negative_by_construction=True,
-        why_that_comparison_cannot_be_negative=(
-            "the named alternative is the model's own optimum, which is the "
-            "best point of the curve by definition, so moving to it can "
-            "never lower the modelled yield. This is a property of the "
-            "COMPARISON, not a finding about the recorded rate"),
-        opposite_direction_alternative=протилежний,
-        opposite_direction_signed_delta_y_t_ha=спад_інший,
-        opposite_direction_is_a_separate_statement=True,
-        opposite_direction_meaning=(
-            "what the model expects to LOSE if the rate moves away from the "
-            "optimum to the far edge of the indicative band"),
-        opposite_direction_state=зворотне.get("state"),
-        state=НОРМА_НА_ОПТИМУМІ if на_оптимумі else ОЦІНЕНО,
-        recorded_rate_is_at_the_model_optimum=на_оптимумі,
-        a_model_supported_zero_is_not_an_unknown=на_оптимумі or None,
-        signed_delta_y_t_ha=центр,
-        signed_delta_y_low_t_ha=низ,
-        signed_delta_y_high_t_ha=верх,
+        state=вердикт,
+        # ── МИНУЛЕ · ВІДʼЄМНЕ ДІАГНОСТИЧНЕ ЧИТАННЯ ──────────────────
+        signed_delta_y_t_ha=кара,
+        signed_delta_y_low_t_ha=кара_низ,
+        signed_delta_y_high_t_ha=кара_верх,
+        signed_reading_is_what_the_recorded_rate_fell_short_by=True,
+        is_a_noncanonical_hypothetical_diagnostic_counterfactual=True,
+        a_negative_past_is_not_proven_historical_loss=True,
+        # ── МАЙБУТНЄ · ТА САМА ВЕЛИЧИНА, ІНШЕ ТВЕРДЖЕННЯ ────────────
+        forward_opportunity_signed_delta_y_t_ha=round(масштаб, 6),
+        forward_opportunity_meaning=(
+            "what moving the rate to the near edge of the condition "
+            "reference could add in a FUTURE season under the stated "
+            "conditions. It is conditional and it is not a prescription"),
+        the_past_penalty_and_the_forward_opportunity_are_one_magnitude_read_twice=True,
+        they_must_never_be_summed=True,
         relative_central=відгук.get("relative_central"),
         relative_yield_at_recorded=відгук.get("relative_yield_at_recorded"),
-        relative_yield_at_alternative=відгук.get(
+        relative_yield_at_the_reference_edge=відгук.get(
             "relative_yield_at_alternative"),
-        direction=відгук.get("direction"),
         baseline_yield_t_ha=round(float(факт), 6),
         baseline_is_the_measured_y0_not_an_assumption=True,
-        positive_conditional_gross_t_ha=плюс or None,
-        possible_negative_signed_downside_t_ha=спад or None,
-        downside_must_not_be_shown_as_a_gain=True,
-        downside_is_not_a_past_loss=True,
         a_negative_response_was_not_clipped_to_zero=True,
-        expert_modelled_conditional_gross_uah_per_ha=_гривня(плюс or None,
-                                                             ворота),
+        downside_must_not_be_shown_as_a_gain=True,
+        expert_modelled_conditional_gross_uah_per_ha=_гривня(
+            round(масштаб, 6), ворота),
         money_stream="EXPERT_MODELLED_CONDITIONAL_GROSS",
         money_is_modelled_not_proven=True,
+        money_is_the_magnitude_of_the_shortfall_not_a_booked_loss=True,
         money_withheld_because=(
-            None if (плюс and (ворота or {}).get("eligible")) else
-            ((ворота or {}).get("state")
-             or "no positive conditional gain to value")),
+            None if (ворота or {}).get("eligible")
+            else ((ворота or {}).get("state") or "no eligible price")),
         y4_shortfall_t_ha=недобір_y4,
         bounded_by_the_y4_shortfall_when_available=(
-            None if недобір_y4 is None or центр <= 0 else
-            round(min(центр, float(недобір_y4)), 6)),
+            None if недобір_y4 is None else
+            round(min(масштаб, float(недобір_y4)), 6)),
         price_gate_state=(ворота or {}).get("state"),
         evidence_registry_version=Н.реєстр().get("model_version"),
     )
