@@ -1,0 +1,363 @@
+# -*- coding: utf-8 -*-
+"""Поведінкові тести сценарного числа · список координатора #6114777182 §4.
+
+Тести стоять на СПРАВЖНЬОМУ версійованому реєстрі моделей, не на
+вигаданих параметрах. Приватних даних господарства тут немає зовсім:
+контексти збираються руками, тому ці тести однаково працюють у CI.
+
+Знаки, які перевіряються, взяті не з уяви: на справжньому прогоні
+кукурудза дає ДОДАТНИЙ сценарій, соняшник — ВІДʼЄМНИЙ, а гречка —
+обчислений НУЛЬ. Саме ці три випадки тут і закріплені.
+"""
+import pathlib
+import sys
+import unittest
+
+КОРІНЬ = pathlib.Path(__file__).resolve().parents[1]
+if str(КОРІНЬ) not in sys.path:
+    sys.path.insert(0, str(КОРІНЬ))
+
+from app.core.напрями import контрасти as КТ          # noqa: E402
+from app.core.напрями import наука as Н               # noqa: E402
+from app.core.напрями import сценарне_число as СЧ     # noqa: E402
+
+# Контекст, якого достатньо стратам цих моделей. Нічого зайвого: кожен
+# ключ тут названий самими умовами страт.
+ВОЛОГИЙ = {"seasonal_climate": {"precipitation_mm": 420.0}}
+СУХИЙ = {"seasonal_climate": {"precipitation_mm": 180.0}}
+ЗНАК = {"actual_yield_t_ha": 10.0}
+
+ВОРОТА = {"state": "PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED", "eligible": False,
+          "hypothetical_price_scenario": {
+              "price_class": "HYPOTHETICAL_PRICE_SCENARIO",
+              "price_uah_t": 7000, "as_of_date": "2026-09-20",
+              "is_farm_actual_money": False}}
+БЕЗ_ВОРІТ = {"state": "PRICE_NOT_FOUND", "eligible": False}
+
+
+class ЗнакСценарію(unittest.TestCase):
+    """1–3 · додатний, відʼємний і ОБҒРУНТОВАНИЙ нуль."""
+
+    def test_01_кукурудза_дає_додатний_знак(self):
+        сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertEqual(сц["state"], СЧ.ОЦІНЕНО)
+        self.assertGreater(сц["signed_delta_y_central_t_ha"], 0)
+        self.assertEqual(сц["direction"], "ALTERNATIVE_WOULD_GIVE_MORE")
+
+    def test_02_соняшник_дає_відʼємний_знак(self):
+        сц = СЧ.норма("Соняшник", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertEqual(сц["state"], СЧ.ОЦІНЕНО)
+        self.assertLess(сц["signed_delta_y_central_t_ha"], 0)
+        self.assertEqual(сц["direction"], "ALTERNATIVE_WOULD_GIVE_LESS")
+
+    def test_03_гречка_дає_обчислений_нуль_а_не_порожнє(self):
+        сц = СЧ.норма("Гречка", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertEqual(сц["state"], СЧ.ОЦІНЕНО)
+        self.assertEqual(сц["signed_delta_y_central_t_ha"], 0.0)
+        # Нуль тут — РЕЗУЛЬТАТ, і він мусить відрізнятися від `None`.
+        self.assertIsNotNone(сц["signed_delta_y_central_t_ha"])
+        self.assertEqual(сц["direction"],
+                         "NO_MATERIAL_DIFFERENCE_WITHIN_THE_MODEL")
+
+    def test_04_нуль_і_порожнє_не_одне_й_те_саме(self):
+        нуль = СЧ.норма("Гречка", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        порожньо = СЧ.норма("Кукурудза на зерно", СУХИЙ, ЗНАК, ВОРОТА)
+        self.assertEqual(нуль["signed_delta_y_central_t_ha"], 0.0)
+        self.assertIsNone(порожньо["signed_delta_y_central_t_ha"])
+        self.assertTrue(порожньо["null_is_never_zero"])
+
+
+class КонтекстРухаєЧисло(unittest.TestCase):
+    """6 · модель із джерела, чиє число СПРАВДІ залежить від умов."""
+
+    def test_05_суха_страта_не_дає_числа_взагалі(self):
+        сц = СЧ.норма("Кукурудза на зерно", СУХИЙ, ЗНАК, ВОРОТА)
+        self.assertEqual(сц["state"],
+                         "THE_STRATUM_ITSELF_REPORTS_NO_DETECTABLE_EFFECT")
+        self.assertIsNone(сц["signed_delta_y_central_t_ha"])
+        self.assertTrue(сц["undetected_is_not_zero"])
+        self.assertTrue(сц["this_is_a_detection_limit_not_a_proven_zero"])
+
+    def test_06_волога_страта_дає_число(self):
+        сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertEqual(сц["state"], СЧ.ОЦІНЕНО)
+        self.assertIsNotNone(сц["signed_delta_y_central_t_ha"])
+
+    def test_07_та_сама_культура_дві_умови_два_різні_присуди(self):
+        a = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        b = СЧ.норма("Кукурудза на зерно", СУХИЙ, ЗНАК, ВОРОТА)
+        self.assertNotEqual(a["state"], b["state"])
+        self.assertNotEqual(a["stratum_id"], b["stratum_id"])
+
+    def test_08_число_масштабується_власним_урожаєм_поля(self):
+        мало = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ,
+                        {"actual_yield_t_ha": 5.0}, ВОРОТА)
+        багато = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ,
+                          {"actual_yield_t_ha": 12.0}, ВОРОТА)
+        self.assertLess(мало["signed_delta_y_central_t_ha"],
+                        багато["signed_delta_y_central_t_ha"])
+        # Та сама ВІДНОСНА частка, різний масштаб — бо база різна.
+        self.assertAlmostEqual(мало["relative_central"],
+                               багато["relative_central"], places=9)
+
+    def test_09_без_урожаю_тонн_немає_і_причина_названа(self):
+        сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, {}, ВОРОТА)
+        self.assertEqual(сц["state"], СЧ.БЕЗ_БАЗИ)
+        self.assertIsNone(сц["signed_delta_y_central_t_ha"])
+        self.assertIsNotNone(сц["relative_central"])
+
+    def test_10_без_умов_страта_не_підходить_за_умовчанням(self):
+        сц = СЧ.норма("Кукурудза на зерно", {}, ЗНАК, ВОРОТА)
+        self.assertEqual(сц["state"], Н.СТРАТУ_НЕ_ВИЗНАЧЕНО)
+        self.assertIsNone(сц["signed_delta_y_central_t_ha"])
+
+
+class КінціСценарію(unittest.TestCase):
+    """Кінці оголошені ДЖЕРЕЛОМ, не обрані тут."""
+
+    def test_11_кінці_це_смуга_умов_страти(self):
+        сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertEqual(сц["scenario_from_rate"], 60000)
+        self.assertEqual(сц["scenario_to_rate"], 86485)
+        self.assertTrue(сц["endpoints_are_source_declared_not_invented"])
+
+    def test_12_кінці_не_є_медіаною_практики_господарства(self):
+        сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertTrue(сц["endpoints_are_not_the_farm_median_practice"])
+        self.assertTrue(сц["endpoints_are_not_a_proven_optimum_for_this_farm"])
+
+    def test_13_опора_не_екстраполюється(self):
+        сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertTrue(сц["no_extrapolation_beyond_the_support"])
+
+
+class БазисНеПереводиться(unittest.TestCase):
+    """10 · незбіжні одиниці · застереження, і НУЛЬ переводів."""
+
+    def test_14_сценарій_у_власному_базисі_моделі(self):
+        сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertTrue(
+            сц["scenario_is_expressed_in_the_models_own_declared_basis"])
+        self.assertTrue(сц["no_basis_conversion_was_performed"])
+
+    def test_15_базис_якого_фарма_не_пише_названий_прямо(self):
+        сц = СЧ.норма("Пшениця озима", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertEqual(сц["scenario_rate_unit"],
+                         "ESTABLISHED_PLANTS_PER_SQ_M")
+        self.assertFalse(сц["farm_records_this_basis"])
+        self.assertFalse(сц["is_actionable_by_this_farm_as_recorded"])
+        self.assertIn("D19", сц["transfer_caveat"])
+
+    def test_16_базис_який_фарма_пише_позначений_діяльним(self):
+        сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertTrue(сц["farm_records_this_basis"])
+        self.assertTrue(сц["is_actionable_by_this_farm_as_recorded"])
+        self.assertNotIn("transfer_caveat", сц)
+
+    def test_17_жодне_число_не_множилось_на_перевідний_коефіцієнт(self):
+        сц = СЧ.норма("Пшениця озима", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        # Кінці мусять лишитися РІВНО тими, що оголосила модель.
+        модель = Н.експертні_моделі(
+            Н.група_культури("Пшениця озима"), Н.ГУСТОТА)[0]
+        дов = None
+        for с in (модель["expert_model"].get("strata") or ()):
+            if с.get("stratum_id") == сц["stratum_id"]:
+                дов = с.get("condition_reference")
+        self.assertEqual(сц["scenario_from_rate"], дов["low"])
+        self.assertEqual(сц["scenario_to_rate"], дов["high"])
+
+
+class ГрошіСценарію(unittest.TestCase):
+    """7, 11, 12 · тожсамість ціни, порожня ціна, канон лишається null."""
+
+    def test_18_тожсамість_дy_на_ціну_тієї_самої_культури(self):
+        сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        гр = сц["scenario_money"]
+        очікувано = round(сц["signed_delta_y_central_t_ha"] * 7000, 2)
+        self.assertEqual(гр["gross_uah_ha"], очікувано)
+        self.assertEqual(гр["identity"],
+                         "SIGNED_DELTA_Y_T_HA x SAME_CROP_PRICE_UAH_T")
+
+    def test_19_клас_ціни_саме_той_що_робить_це_сценарієм(self):
+        гр = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК,
+                      ВОРОТА)["scenario_money"]
+        self.assertEqual(гр["pricing_class"], "HYPOTHETICAL_PRICE_SCENARIO")
+        self.assertFalse(гр["is_farm_actual_money"])
+        self.assertFalse(гр["is_canonical_envelope_money"])
+        self.assertTrue(гр["may_not_be_booked_in_p2"])
+        self.assertTrue(гр["canonical_uah_remains_null"])
+
+    def test_20_без_ціни_гривня_лишається_null_а_не_нулем(self):
+        гр = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК,
+                      БЕЗ_ВОРІТ)["scenario_money"]
+        self.assertIsNone(гр["gross_uah_ha"])
+        self.assertEqual(гр["state"], "NO_SCENARIO_PRICE_FOR_THIS_CROP")
+        self.assertTrue(гр["null_is_never_zero"])
+
+    def test_21_відʼємний_дy_дає_відʼємну_гривню(self):
+        сц = СЧ.норма("Соняшник", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertLess(сц["scenario_money"]["gross_uah_ha"], 0)
+
+    def test_22_нульовий_дy_дає_нульову_гривню_а_не_null(self):
+        сц = СЧ.норма("Гречка", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertEqual(сц["scenario_money"]["gross_uah_ha"], 0.0)
+
+    def test_23_гроші_не_зʼявляються_без_фізичного_числа(self):
+        гр = СЧ.гривня({}, ВОРОТА)
+        self.assertIsNone(гр["gross_uah_ha"])
+        self.assertEqual(гр["state"],
+                         "NO_SIGNED_DELTA_Y_SO_MONEY_IS_UNDEFINED")
+
+
+class ГенотипНеВигадується(unittest.TestCase):
+    """4, 8 · модель відсутня · названо, і подвійного рахунку немає."""
+
+    def test_24_генотип_відмовляє_з_названою_причиною(self):
+        г = СЧ.генотип("Кукурудза на зерно", ВОЛОГИЙ)
+        self.assertEqual(г["state"], СЧ.БЕЗ_ГЕНОТИПНОЇ)
+        self.assertIsNone(г["signed_delta_y_central_t_ha"])
+        self.assertTrue(г["a_genotype_passport_is_not_a_quantified_effect"])
+
+    def test_25_норма_живе_навіть_коли_генотип_відмовив(self):
+        г = СЧ.генотип("Кукурудза на зерно", ВОЛОГИЙ)
+        н = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertIsNone(г["signed_delta_y_central_t_ha"])
+        self.assertIsNotNone(н["signed_delta_y_central_t_ha"])
+
+    def test_26_подвійного_рахунку_генотип_на_густоту_немає(self):
+        # Складові НЕ дають двох чисел на один механізм: генотип не дає
+        # числа зовсім, тому додати його до густоти неможливо.
+        г = СЧ.генотип("Кукурудза на зерно", ВОЛОГИЙ)
+        self.assertIsNone(г["signed_delta_y_central_t_ha"])
+        self.assertFalse(г["summable_with_any_other_stream"])
+
+    def test_27_відмова_не_прикидається_нулем(self):
+        г = СЧ.генотип("Соя", ВОЛОГИЙ)
+        self.assertNotEqual(г["signed_delta_y_central_t_ha"], 0)
+        self.assertTrue(г["null_is_never_zero"])
+
+
+class СценарійНеПідміняєФакт(unittest.TestCase):
+    """5, 9 · ні вигаданої історії, ні перевернутого знака."""
+
+    def test_28_кожен_рядок_каже_що_він_не_факт(self):
+        for виклик in (СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА),
+                       СЧ.генотип("Кукурудза на зерно", ВОЛОГИЙ)):
+            self.assertTrue(виклик["is_a_labelled_scenario"])
+            self.assertFalse(виклик["is_an_observed_record"])
+            self.assertFalse(виклик["is_observed_history"])
+            self.assertFalse(виклик["is_a_historical_proven_cause"])
+            self.assertFalse(виклик["is_a_p2_booking"])
+            self.assertFalse(виклик["reduces_p2_unattributed"])
+
+    def test_29_сценарій_нічого_не_вдає_фактом(self):
+        сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        for ключ in ("impersonates_no_recorded_rate",
+                     "impersonates_no_measured_lot_tsw",
+                     "impersonates_no_genotype_trait",
+                     "impersonates_no_actual_emergence",
+                     "impersonates_no_season_fact",
+                     "impersonates_no_accepted_y4"):
+            self.assertTrue(сц[ключ], ключ)
+
+    def test_30_походження_доказу_саме_сценарне(self):
+        сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertEqual(сц["evidence_origin"], "SCENARIO_PARAMETER")
+        self.assertEqual(сц["evidence_strength"], "LOW")
+
+    def test_31_підпис_клієнта_несе_слово_сценарій(self):
+        сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertIn("сценарій", сц["client_label_uk"])
+
+    def test_32_майбутнє_не_є_перевернутим_минулим(self):
+        # Сценарій будується НАНОВО на кінцях смуги джерела, а не як
+        # мінус історичного читання. Перевіряється прямо: знак залежить
+        # від форми кривої, а не від знака якогось минулого числа.
+        кук = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        сон = СЧ.норма("Соняшник", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertGreater(кук["signed_delta_y_central_t_ha"], 0)
+        self.assertLess(сон["signed_delta_y_central_t_ha"], 0)
+        self.assertTrue(
+            кук["the_span_is_a_sensitivity_not_a_credible_interval"])
+
+    def test_33_розкид_не_є_довірчим_інтервалом(self):
+        сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertTrue(сц["a_sensitivity_span_is_not_a_confidence_interval"])
+        низ = сц["signed_delta_y_low_t_ha"]
+        верх = сц["signed_delta_y_high_t_ha"]
+        self.assertLessEqual(низ, сц["signed_delta_y_central_t_ha"])
+        self.assertLessEqual(сц["signed_delta_y_central_t_ha"], верх)
+
+
+class СинтетикаНеПокриття(unittest.TestCase):
+    """12 · оракул §12.1 не стає доказом НІ ЗА ЯКИХ умов."""
+
+    def test_34_продуктовий_завантажувач_відмовляє_синтетиці(self):
+        запис = {"model_id": "oracle", "role": "SYNTHETIC_TEST_ONLY",
+                 "shape": "QUADRATIC_IN_SCALED_RATE",
+                 "support": {"low": 0, "high": 1e9},
+                 "parameter_set": {"a": 1}}
+        прийняті, відхилені = КТ.завантажити([запис], у_продукті=True)
+        self.assertEqual(прийняті, [])
+        self.assertEqual(відхилені[0]["state"], КТ.СИНТЕТИКА_В_ПРОДУКТІ)
+        self.assertTrue(відхилені[0]["schema_completeness_does_not_matter"])
+
+    def test_35_у_реєстрі_сценарію_синтетики_немає(self):
+        # Сценарій бере моделі з того самого версійованого реєстру, і
+        # жодна з них не має права бути синтетичною.
+        for культура in ("Кукурудза на зерно", "Соняшник", "Соя", "Гречка"):
+            група = Н.група_культури(культура)
+            for м in Н.експертні_моделі(група, Н.ГУСТОТА) or ():
+                self.assertNotEqual(м.get("role"), "SYNTHETIC_TEST_ONLY")
+                self.assertEqual(м.get("role"), "EXPERT_RESPONSE_MODEL")
+
+
+class ПровенансВидимий(unittest.TestCase):
+    """Кожне число показує, З ЧОГО воно."""
+
+    def test_36_модель_названа_разом_із_версією(self):
+        сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertEqual(сц["model_id"], "xm.maize.rate_response.v1")
+        self.assertTrue(сц["model_version"])
+        self.assertTrue(сц["primary_source_read"])
+
+    def test_37_джерело_має_doi_або_назву(self):
+        сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        дж = сц["source"]
+        self.assertTrue(дж.get("doi") or дж.get("title"))
+
+    def test_38_прочитані_умови_видимі_у_кожній_відповіді(self):
+        for контекст in (ВОЛОГИЙ, СУХИЙ, {}):
+            сц = СЧ.норма("Кукурудза на зерно", контекст, ЗНАК, ВОРОТА)
+            self.assertIn("conditions_read", сц)
+
+    def test_39_експертні_параметри_видимі_там_де_число_є(self):
+        сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertTrue(сц["expert_parameters"])
+        види = {п.get("kind") for п in сц["expert_parameters"]}
+        self.assertTrue(види)
+
+    def test_40_версія_шару_в_кожній_відповіді(self):
+        for виклик in (СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА),
+                       СЧ.генотип("Кукурудза на зерно", ВОЛОГИЙ),
+                       СЧ.норма("Кукурудза на зерно", СУХИЙ, ЗНАК, ВОРОТА)):
+            self.assertEqual(виклик["scenario_layer_version"], СЧ.ВЕРСІЯ)
+
+
+class КультураБезМоделі(unittest.TestCase):
+    """Невідома культура · названа відмова, не виняток."""
+
+    def test_41_невідома_культура_не_падає_а_відмовляє(self):
+        сц = СЧ.норма("Амарант", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertIn(сц["state"], (СЧ.БЕЗ_МОДЕЛІ, Н.СТРАТУ_НЕ_ВИЗНАЧЕНО))
+        self.assertIsNone(сц["signed_delta_y_central_t_ha"])
+        self.assertTrue(сц["why"])
+
+    def test_42_відмова_теж_підписана_сценарієм(self):
+        сц = СЧ.норма("Амарант", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertTrue(сц["is_a_labelled_scenario"])
+        self.assertFalse(сц["is_a_p2_booking"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)
