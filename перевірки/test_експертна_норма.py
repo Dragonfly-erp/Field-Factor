@@ -317,5 +317,134 @@ class ГрошіТипізованіОкремо(unittest.TestCase):
             self.assertEqual(r["client_label_uk"], НВ.ПІДПИС)
 
 
+class ДовідкаВЗаписанійОдиниці(unittest.TestCase):
+    """GO §C · названа відмова І довідка в тій самій одиниці поруч.
+
+    Межа цього класу вся в одному: довідка мусить бути ВИДНОЮ й мусить
+    бути НЕЗДАТНОЮ дати число. Рекомендація, яка тихо обростає кривою,
+    перестає бути рекомендацією.
+    """
+
+    def test_роль_окрема_і_реєстр_придатний(self):
+        self.assertIn(Н.ДОВІДКОВА_СМУГА, Н.РОЛІ)
+        self.assertNotEqual(Н.ДОВІДКОВА_СМУГА, Н.ЕКСПЕРТНА_МОДЕЛЬ)
+        self.assertEqual(Н.перевірити(), [])
+
+    def test_смуга_повертається_лише_у_СВОЇЙ_одиниці(self):
+        self.assertTrue(Н.довідкові_смуги("winter_wheat", "SOWN_KG_PER_HA"))
+        # Та сама культура в іншій одиниці — НІЧОГО. Перевідного правила
+        # немає, і «схожа» одиниця тут саме те, з чого народилось би ТКВ.
+        for чужа in ("SOWN_SEEDS_PER_HA", "ESTABLISHED_PLANTS_PER_SQ_M",
+                     "PURE_LIVE_SEEDS_PER_SQ_M"):
+            self.assertEqual(
+                Н.довідкові_смуги("winter_wheat", чужа), [], чужа)
+
+    def test_маса_без_ТКВ_несе_і_відмову_і_довідку(self):
+        r = оцінка("Пшениця озима", 220.0, "KG_PER_HA")
+        self.assertEqual(r["state"], Н.МАСА_БЕЗ_ТКВ)
+        self.assertIsNone(r.get("signed_delta_y_t_ha"))
+        self.assertTrue(r["a_conditional_band_in_the_recorded_unit_is_shown"])
+        д = r["rate_reference_in_the_recorded_unit"]
+        self.assertEqual(д["state"],
+                         "RATE_REFERENCE_IN_THE_RECORDED_UNIT_SHOWN")
+        self.assertEqual(д["band_unit"], "SOWN_KG_PER_HA")
+        self.assertEqual((д["band_low"], д["band_high"]), (140, 200))
+
+    def test_довідка_НЕ_дає_ні_тонн_ні_гривень_ні_оптимуму(self):
+        д = НВ.довідка("winter_wheat", "SOWN_KG_PER_HA", 220.0)
+        for ключ in ("produces_no_yield_response", "produces_no_money",
+                     "is_not_a_proven_optimum", "is_not_a_response_model",
+                     "is_not_a_seeder_prescription",
+                     "unit_is_never_converted"):
+            self.assertTrue(д[ключ], ключ)
+        # І жодного числового відгуку в самому блоці довідки.
+        for заборонене in ("signed_delta_y_t_ha", "relative_central",
+                           "optimum_rate", "sensitivity_multipliers",
+                           "expert_modelled_conditional_gross_uah_per_ha"):
+            self.assertNotIn(заборонене, д, заборонене)
+
+    def test_місце_записаного_числа_це_не_присуд(self):
+        нижче = НВ.довідка("winter_wheat", "SOWN_KG_PER_HA", 120.0)
+        всередині = НВ.довідка("winter_wheat", "SOWN_KG_PER_HA", 180.0)
+        вище = НВ.довідка("winter_wheat", "SOWN_KG_PER_HA", 270.0)
+        self.assertEqual(нижче["where_the_recorded_rate_sits"],
+                         "RECORDED_RATE_IS_BELOW_THE_ADVISORY_BAND")
+        self.assertEqual(всередині["where_the_recorded_rate_sits"],
+                         "RECORDED_RATE_IS_INSIDE_THE_ADVISORY_BAND")
+        self.assertEqual(вище["where_the_recorded_rate_sits"],
+                         "RECORDED_RATE_IS_ABOVE_THE_ADVISORY_BAND")
+        for д in (нижче, всередині, вище):
+            self.assertTrue(д["sitting_outside_the_band_is_not_a_proven_loss"])
+            self.assertTrue(д["sitting_inside_the_band_is_not_a_proven_gain"])
+
+    def test_без_записаного_числа_місця_немає_і_це_не_нуль(self):
+        д = НВ.довідка("winter_wheat", "SOWN_KG_PER_HA")
+        self.assertIsNone(д["where_the_recorded_rate_sits"])
+
+    def test_де_довідки_немає_стоїть_НАЗВАНА_відсутність(self):
+        # Соя, горох і жито записані масою, але довідкової смуги в масі
+        # для них не оголошено: сучасні рекомендації для цих культур
+        # публікуються в НАСІНИНАХ. Смуга тут не вигадується.
+        for група in ("soybean", "field_pea", "winter_rye"):
+            д = НВ.довідка(група, "SOWN_KG_PER_HA", 200.0)
+            self.assertEqual(д["state"], Н.БЕЗ_ДОВІДКИ, група)
+            self.assertTrue(д["why"], група)
+            self.assertNotIn("band_low", д, група)
+            self.assertTrue(д["produces_no_money"], група)
+
+    def test_відмова_не_скасована_довідкою(self):
+        """Довідка стоїть ПОРУЧ, а не замість названої відмови."""
+        r = оцінка("Пшениця озима", 220.0, "KG_PER_HA")
+        self.assertEqual(r["state"], Н.МАСА_БЕЗ_ТКВ)
+        self.assertIn("thousand-seed weight", " ".join(
+            r["what_would_unblock_it"]))
+        self.assertIsNone(r.get("expert_modelled_conditional_gross_uah_per_ha"))
+        self.assertFalse(r["is_a_p2_booking"])
+        self.assertFalse(r["is_canonical_envelope_money"])
+
+    def test_жоден_запис_довідки_не_несе_машинерії_відгуку(self):
+        """Ворота ролі суворі у ЗВОРОТНИЙ бік — і це перевіряється."""
+        дані = Н.реєстр()
+        смуги = [з for з in дані["records"]
+                 if з["role"] == Н.ДОВІДКОВА_СМУГА]
+        self.assertTrue(смуги)
+        for з in смуги:
+            self.assertIsNone(з.get("expert_model"), з["evidence_id"])
+            self.assertIsNone((з.get("effect") or {}).get(
+                "ratio_treatment_over_control"), з["evidence_id"])
+            self.assertEqual(з["evidence_strength"], "LOW")
+            self.assertIn("A_SIGNED_CONDITIONAL_DELTA_Y_IN_T_PER_HA",
+                          з["may_never_produce"], з["evidence_id"])
+            for я in з["source_anchors"]:
+                self.assertTrue(я["what_it_establishes"])
+                self.assertTrue(я["what_it_does_not_establish"])
+
+    def test_ворота_валять_довідку_що_прикидається_моделлю(self):
+        """Зламана фікстура мусить ВПАСТИ, інакше ворота декоративні."""
+        дані = Н.реєстр()
+        зразок = next(з for з in дані["records"]
+                      if з["role"] == Н.ДОВІДКОВА_СМУГА)
+        for ламати in ("produces_no_yield_response", "produces_no_money",
+                       "is_not_a_proven_optimum", "unit_is_never_converted"):
+            зламаний = dict(зразок)
+            зламаний["reference_band"] = {
+                к: v for к, v in зразок["reference_band"].items()
+                if к != ламати}
+            self.assertTrue(
+                Н._перевірити_довідкову_смугу("зламаний", зламаний), ламати)
+        # Довідка з експертною моделлю всередині — теж провал.
+        зламаний = dict(зразок, expert_model={"shape": "parabola"})
+        проблеми = Н._перевірити_довідкову_смугу("зламаний", зламаний)
+        self.assertIn("RATE_REFERENCE_MUST_NOT_CARRY_AN_EXPERT_MODEL",
+                      [п["problem"] for п in проблеми])
+        # І смуга навиворіт.
+        зламаний = dict(зразок)
+        зламаний["reference_band"] = dict(зразок["reference_band"],
+                                          low=300, high=100)
+        self.assertIn("RATE_REFERENCE_BAND_IS_NOT_ASCENDING",
+                      [п["problem"] for п in
+                       Н._перевірити_довідкову_смугу("зламаний", зламаний)])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

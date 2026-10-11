@@ -1276,6 +1276,25 @@ window.Фактор03 = (() => {
       : n.toLocaleString('uk-UA',{maximumFractionDigits:1});
     return `${текст} ${d1RateUnit(unit)}`.trim();
   }
+  const d1RateSeats={
+    RECORDED_RATE_IS_BELOW_THE_ADVISORY_BAND:'записане число НИЖЧЕ довідкової смуги',
+    RECORDED_RATE_IS_INSIDE_THE_ADVISORY_BAND:'записане число В МЕЖАХ довідкової смуги',
+    RECORDED_RATE_IS_ABOVE_THE_ADVISORY_BAND:'записане число ВИЩЕ довідкової смуги',
+  };
+  /* GO §C: там, де числа бути не може, поле-сезон не лишається в тиші —
+     поруч із названою відмовою стоїть агрономічна довідка В ТІЙ САМІЙ
+     одиниці. Довідка нічого не рахує: ні тонн, ні гривень, ні оптимуму,
+     і відношення до смуги тут — не присуд практиці. */
+  function d1RateReferenceMarkup(e) {
+    const д=e?.rate_reference_in_the_recorded_unit;
+    if(!д)return '';
+    if(!isApiNumber(д.band_low)||!isApiNumber(д.band_high))
+      return `<p class="е03-rate-ref-absent">${esc(apiText(д.why)||'Довідки норми в записаній одиниці для цієї культури не оголошено.')}</p>`;
+    const місце=d1RateSeats[String(д.where_the_recorded_rate_sits||'')]||'';
+    return `<div class="е03-rate-ref"><p class="е03-rate-ref-band">Агрономічна довідка в ЗАПИСАНІЙ одиниці: <b>${esc(d1RateNumber(д.band_low,д.band_unit))} – ${esc(d1RateNumber(д.band_high,д.band_unit))}</b>${місце?` · ${esc(місце)}`:''}.</p>
+      <p class="е03-rate-ref-note">Це рекомендація дорадчої служби, а не дослід: вона не дає ні тонн, ні гривень, не є оптимумом цього господарства й не є приписом сівалці. Стояти поза смугою — не доведена втрата, стояти в ній — не доведений виграш.</p>
+      <details class="е03-rate-ref-why"><summary>Звідки довідка?</summary><p>${esc(д.anchored_on||'')}</p>${д.why_the_band_is_this_wide?`<p>${esc(д.why_the_band_is_this_wide)}</p>`:''}${д.establishment_the_recommendation_assumes?`<p>Припущення про польову схожість: ${esc(д.establishment_the_recommendation_assumes)}</p>`:''}${д.sowing_window_the_recommendation_assumes?`<p>Вікно сівби, яке передбачає рекомендація: ${esc(д.sowing_window_the_recommendation_assumes)}</p>`:''}${(д.source_anchors||[]).length?`<ul>${д.source_anchors.map(я=>`<li>${esc(я.citation||я.url||'')} — доводить: ${esc(я.what_it_establishes||'')} · НЕ доводить: ${esc(я.what_it_does_not_establish||'')}</li>`).join('')}</ul>`:''}${(д.transfer_limits||[]).length?`<p><b>Межі переносу:</b></p><ul>${д.transfer_limits.map(м=>`<li>${esc(м)}</li>`).join('')}</ul>`:''}</details></div>`;
+  }
   function d1ExpertMarkup(direction) {
     const e=direction?.component_assessments?.rate_expert_response;
     if(!e)return '';
@@ -1286,7 +1305,7 @@ window.Фактор03 = (() => {
       ? `<p class="е03-expert-band">Індикативна агрономічна смуга: <b>${esc(d1RateNumber(смуга.low,смуга.unit))} – ${esc(d1RateNumber(смуга.high,смуга.unit))}</b>. Це орієнтир рекомендацій, а не доведений оптимум цього господарства, і сам по собі він не дає ні тонн, ні гривень.</p>`:'';
     const записана=`<p class="е03-expert-recorded">Записана норма: <b>${esc(d1RateNumber(e.recorded_rate,e.recorded_rate_basis))}</b>${isApiNumber(e.named_feasible_alternative)?` · названа альтернатива моделі: <b>${esc(d1RateNumber(e.named_feasible_alternative,e.model_rate_basis))}</b>`:''}.</p>`;
     if(!isApiNumber(e.signed_delta_y_t_ha))
-      return `<section class="е03-expert"><h4>Експертний відгук норми · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}<p class="е03-expert-absent">${esc(пояснення||apiText(e.why)||'Відгук не розрахований, причина не названа.')}</p>${смугаРядок}</section>`;
+      return `<section class="е03-expert"><h4>Експертний відгук норми · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}<p class="е03-expert-absent">${esc(пояснення||apiText(e.why)||'Відгук не розрахований, причина не названа.')}</p>${d1RateReferenceMarkup(e)}${смугаРядок}</section>`;
     const зміна={
       INCREASE_TOWARD_THE_MODEL_OPTIMUM:'модель радить ПЕРЕВІРИТИ збільшення норми',
       DECREASE_TOWARD_THE_MODEL_OPTIMUM:'модель радить ПЕРЕВІРИТИ зменшення норми',

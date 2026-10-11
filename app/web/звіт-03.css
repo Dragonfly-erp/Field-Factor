@@ -405,3 +405,27 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 .екран-03 .е03-expert-why ul{margin:4px 0 0 14px;padding:0}
 .екран-03 .е03-expert-why li{color:#6d796a;font-size:9px;line-height:1.45}
 .екран-03 .е03-rate-bound{color:#8a7146!important;font-weight:650}
+
+/* ── ДОВІДКА НОРМИ В ЗАПИСАНІЙ ОДИНИЦІ ──────────────────────────────
+   GO §C. Візуально це НЕ число відгуку: ні кольору знака, ні ваги
+   основного рядка. Довідка стоїть як довідка. */
+.е03-rate-ref {
+  margin: .5rem 0 .25rem;
+  padding: .5rem .65rem;
+  border-left: 3px solid var(--е03-межа, #cfd6dd);
+  background: var(--е03-тло-тихе, #f6f8fa);
+  border-radius: 0 4px 4px 0;
+}
+.е03-rate-ref-band { margin: 0; font-size: .92rem; }
+.е03-rate-ref-note {
+  margin: .3rem 0 0;
+  font-size: .82rem;
+  color: var(--е03-текст-тихий, #5a6672);
+}
+.е03-rate-ref-why { margin-top: .35rem; font-size: .82rem; }
+.е03-rate-ref-why ul { margin: .25rem 0 0 1rem; padding: 0; }
+.е03-rate-ref-absent {
+  margin: .4rem 0 .25rem;
+  font-size: .85rem;
+  color: var(--е03-текст-тихий, #5a6672);
+}
