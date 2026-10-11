@@ -368,3 +368,103 @@ def присуд(культура, норма, факти, умови=None):
         unit_is_never_converted=True,
         priority_rule=підбір["priority_rule"],
     )
+
+
+# ── ЧУТЛИВІСТЬ ПРИСУДУ ДО УМОВ · §10, БЕЗ ДОВІЛЬНИХ ВАГ ─────────────────
+#
+# ЩО ЦЕ Є. Простежуваний аналіз чутливості КОНТРАСТУ, а не відсотки
+# Шеплі. Для фіксованої записаної норми й фіксованих інших фактів
+# змінюється ОДИН механізм цілою узгодженою альтернативою, і
+# повідомляється, як від цього змінився присуд і смуга книги.
+#
+# ЖОДЕН РАНГ НЕ Є ЧАСТКОЮ ВРОЖАЮ. Тут немає ні `ΔY`, ні гривні, ні
+# множника: зміна присуду — це зміна ПРИДАТНОСТІ, а не тонн. Ознака,
+# якої книга не оцінює, лишається `NOT_EVALUATED`, а не нулем.
+#
+# МЕХАНІЗМИ, НЕРОЗДІЛЮВАНІ В КНИЗІ, ЛИШАЮТЬСЯ ЗГРУПОВАНИМИ. Погодний
+# клас `W09` — один механізм із трьома станами, а не три незалежні
+# ознаки; саме тому він тут один рядок із переліком станів.
+МЕХАНІЗМИ_ЧУТЛИВОСТІ = (
+    ("WEATHER_CLASS_W09", "weather_class", ("A", "B", "C")),
+    ("SOWING_WINDOW", "sowing_date", None),
+    ("ROW_SPACING", "row_spacing_cm", None),
+    ("GENOTYPE_FAO", "genotype_characteristics", None),
+)
+
+
+def чутливість_умов(культура, норма, факти, умови=None, альтернативи=None):
+    """Як присуд книги реагує на ПІДТРИМАНУ зміну одного механізму.
+
+    `альтернативи` — `{вимір: [значення, …]}`. Беруться лише ті
+    значення, які книга справді розрізняє; вигадувати альтернативу
+    тут нікому не дозволено, тому за відсутності переліку вимір
+    лишається `NOT_EVALUATED`.
+    """
+    альтернативи = альтернативи or {}
+    базовий = присуд(культура, норма, факти, умови)
+    рядки = []
+    for мех, вимір, вбудовані in МЕХАНІЗМИ_ЧУТЛИВОСТІ:
+        свої = альтернативи.get(вимір)
+        if свої is None:
+            свої = вбудовані
+        if not свої:
+            рядки.append({
+                "mechanism": мех,
+                "dimension": вимір,
+                "state": "NOT_EVALUATED",
+                "why": "підтриманих парних альтернатив для цього виміру "
+                       "немає, тому його важливість НЕ ВСТАНОВЛЕНА. Це не "
+                       "нульова агрономічна важливість",
+            })
+            continue
+        варіанти = []
+        for значення in свої:
+            свої_факти = dict(факти, **{вимір: значення})
+            п = присуд(культура, норма, свої_факти, умови)
+            смуга = п.get("reference_band") or {}
+            варіанти.append({
+                "value": значення,
+                "suitability": п.get("suitability"),
+                "state": п.get("state"),
+                "rule_id": п.get("rule_id"),
+                "band_from": смуга.get("adjusted_from"),
+                "band_to": смуга.get("adjusted_to"),
+            })
+        присуди = {в["suitability"] for в in варіанти}
+        смуги = {(в["band_from"], в["band_to"]) for в in варіанти}
+        рядки.append({
+            "mechanism": мех,
+            "dimension": вимір,
+            "state": "EVALUATED",
+            "variants": варіанти,
+            "verdict_changes_with_this_mechanism": len(присуди) > 1,
+            "band_changes_with_this_mechanism": len(смуги) > 1,
+            "distinct_verdicts": sorted(x for x in присуди if x),
+            "the_whole_consistent_alternative_was_substituted": True,
+            "no_weight_and_no_multiplier_was_applied": True,
+        })
+    рухають = [р["mechanism"] for р in рядки
+               if р.get("verdict_changes_with_this_mechanism")]
+    return {
+        "module_version": ВЕРСІЯ,
+        "baseline_suitability": базовий.get("suitability"),
+        "baseline_state": базовий.get("state"),
+        "mechanisms": рядки,
+        "mechanisms_that_move_the_verdict": рухають,
+        "rank_is_over_evaluated_contrasts_only": True,
+        "ties_and_unstable_ranks_are_allowed": True,
+        "no_rank_is_multiplied_by_delta_y_or_uah": True,
+        "no_rank_is_a_share_of_the_yield_gap": True,
+        "a_mechanism_the_workbook_does_not_judge_is_not_evaluated_not_zero":
+            True,
+        "inseparable_mechanisms_stay_grouped": True,
+        "why_grouped": (
+            "погодний клас W09 — ОДИН механізм із трьома станами, а не три "
+            "незалежні ознаки. Малювати для них три окремі відсотки "
+            "означало б розділити те, чого книга не розділяє"),
+        "this_block_creates_no_delta_y_and_no_money": True,
+        "why_no_money": (
+            "зміна присуду — це зміна ПРИДАТНОСТІ, а не тонн. D26: "
+            "відсоток норми не є відсотком урожаю"),
+        "full_shapley_or_sobol_is_not_a_closing_gate": True,
+    }

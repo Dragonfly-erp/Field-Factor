@@ -1141,3 +1141,121 @@ def маршрут_качана(задокументований):
             "why": "тип качана не задокументований: маршрут GENERIC без "
                    "вгадування FIXED/FLEX і без двох паралельних "
                    "сценаріїв (GN01, рішення D03)"}
+
+
+# ── КЛІТИНКИ ҒРУНТ × КЛІМАТ · 63 ШТУКИ, І КОЖНА МУСИТЬ МАТИ МАРШРУТ ─────
+#
+# ЩО БУЛО. 63 клітинки аркуша `03_Ґрунт_клімат` компілювались у JSON і
+# НІХТО їх не підбирав: ні придатності, ні відмови. Додаток цього прямо
+# не дозволяє — «63 клітини не просто лежать у JSON».
+#
+# ҒРУНТ УЖЕ В КЛІТИНЦІ. Кожна клітинка несе `active_interpretation`, де
+# сказано «G7/G8 не додавати: ґрунт уже у клітинці». Тому механізм
+# `SOIL` оголошується вже врахованим, і поправки на нього поверх
+# готової клітинки не кладуться — це рішення `D07` і перевірка `Q06`.
+ПР_КЛІТ_БАЗИС = "CELL_BASIS_DIFFERS_FROM_THE_RECORDED_BASIS"
+ПР_КЛІТ_КЛІМАТ = "FIELD_SEASON_WEATHER_CLASS_IS_NOT_THIS_CELLS_CLASS"
+ПР_КЛІТ_КЛІМАТ_НЕМА = "CELL_REQUIRES_A_WEATHER_CLASS_THAT_IS_NOT_COMPUTABLE"
+ПР_КЛІТ_ФАО = "GENOTYPE_FAO_IS_OUTSIDE_THIS_CELLS_FAO_GROUP"
+ПР_КЛІТ_ФАО_НЕМА = "CELL_CONSTRAINS_FAO_BUT_NO_READ_FAO_IS_AVAILABLE"
+ПР_КЛІТ_ҒРУНТ_НЕ_ВИТЯГТИ = "CELL_SOIL_CLASS_THRESHOLDS_ARE_NOT_EXTRACTABLE"
+ПР_КЛІТ_БЕЗ_ЧИСЛА = "CELL_CARRIES_NO_NUMBER_AND_EMPTY_IS_NOT_ZERO"
+
+НЕВІДОМІ_ПРИЧИНИ_КЛІТИНКИ = frozenset((
+    ПР_КЛІТ_КЛІМАТ_НЕМА, ПР_КЛІТ_ФАО_НЕМА, ПР_КЛІТ_ҒРУНТ_НЕ_ВИТЯГТИ,
+))
+
+
+def клітинки(код_культури=None):
+    усі = матриця()["soil_climate_cells"]
+    if код_культури is None:
+        return усі
+    return [к for к in усі if к.get("crop") == код_культури]
+
+
+def оцінити_клітинку(клітинка, факти):
+    """`(придатна, [причини])` для однієї клітинки ґрунт×клімат."""
+    причини = []
+    п = клітинка.get("predicates") or {}
+    if клітинка.get("basis") != факти.get("recorded_basis"):
+        причини.append(ПР_КЛІТ_БАЗИС)
+    if not клітинка.get("has_number"):
+        причини.append(ПР_КЛІТ_БЕЗ_ЧИСЛА)
+    # ── КЛАС КЛІМАТУ · той самий `W09`, та сама відмова ──────────────
+    клас_предикат = п.get("weather_class") or {}
+    фактичний = факти.get("weather_class")
+    if клас_предикат.get("state") == ПОВНО:
+        if not фактичний:
+            причини.append(ПР_КЛІТ_КЛІМАТ_НЕМА)
+        elif фактичний not in (клас_предикат.get("classes") or []):
+            причини.append(ПР_КЛІТ_КЛІМАТ)
+    # ── ФАО ──────────────────────────────────────────────────────────
+    ок, чому = _фао_підходить(п.get("fao") or {},
+                               факти.get("genotype_characteristics"), False)
+    if not ок:
+        причини.append(ПР_КЛІТ_ФАО_НЕМА if чому in
+                       (ПР_ФАО_НЕМА, ПР_ФАО_НЕ_ВИТЯГТИ) else ПР_КЛІТ_ФАО)
+    # ── ҒРУНТОВИЙ КЛАС · межі з ТЕКСТУ, не вгадані ───────────────────
+    if п.get("cec_state") == НЕ_ВИТЯГТИ:
+        причини.append(ПР_КЛІТ_ҒРУНТ_НЕ_ВИТЯГТИ)
+    elif п.get("cec_state") == ПОВНО:
+        у = _у_межах(факти.get("cec"), п.get("cec_min"), п.get("cec_max"))
+        if у is None:
+            причини.append(ПР_ЄКО_НЕМА)
+        elif not у:
+            причини.append(ПР_ЄКО)
+    return (not причини), причини
+
+
+def підібрати_клітинку(культура, факти):
+    """Клітинки ґрунт×клімат для поле-сезону · із причинами відмов.
+
+    Жодна клітинка не лишається без вироку: вона або придатна, або
+    умовна (бракує названого факту), або відхилена названою умовою.
+    """
+    код = керована(культура)
+    базове = {
+        "matrix": версія(),
+        "crop": культура,
+        "crop_code": код,
+        "recorded_basis": факти.get("recorded_basis"),
+        "soil_mechanism_is_already_inside_the_cell": True,
+        "why_no_g7_g8_on_top": (
+            "кожна клітинка каже «G7/G8 не додавати: ґрунт уже у "
+            "клітинці». Це рішення D07 і перевірка Q06"),
+        "an_empty_cell_is_not_a_zero": True,
+        "nothing_was_averaged": True,
+        "this_block_creates_no_delta_y_and_no_money": True,
+    }
+    if not код:
+        return dict(базове, state=НЕ_КЕРОВАНА, cells_considered=0,
+                    applicable=[], conditional=[], rejected=[])
+    свої = клітинки(код)
+    придатні, умовні, відхилені = [], [], []
+    for к in свої:
+        ок, причини = оцінити_клітинку(к, факти)
+        опис = {"cell_id": к["cell_id"],
+                "rate_from": к["rate_from"], "rate_to": к["rate_to"],
+                "basis": к["basis"], "climate_class": к["climate_class"],
+                "soil_class": (к.get("soil_class") or {}).get("code"),
+                "evidence_strength": к["evidence_strength"]}
+        if ок:
+            придатні.append(опис)
+        elif all(пр in НЕВІДОМІ_ПРИЧИНИ_КЛІТИНКИ for пр in причини):
+            умовні.append(dict(опис, unknown_dimensions=причини))
+        else:
+            відхилені.append({"cell_id": к["cell_id"], "reasons": причини})
+    усього = len(придатні) + len(умовні) + len(відхилені)
+    return dict(
+        базове,
+        state=(ПІДІБРАНО if придатні else
+               ЛИШЕ_УМОВНІ if умовні else БЕЗ_ПРИДАТНИХ),
+        cells_considered=len(свої),
+        cells_routed=усього,
+        every_cell_has_a_route_or_a_named_refusal=(усього == len(свої)),
+        applicable=придатні,
+        conditional=умовні,
+        rejected=відхилені,
+        rejection_counts=dict(collections.Counter(
+            пр for в in відхилені for пр in в["reasons"])),
+    )
