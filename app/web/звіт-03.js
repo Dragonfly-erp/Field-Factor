@@ -1170,6 +1170,7 @@ window.Фактор03 = (() => {
   /* ОДНЕ ДЖЕРЕЛО ПРАВДИ. Дитини рішення оголошені в `decisionGroups`;
      другий список тут розійшовся б із деревом при першій же правці
      назви, і вибір у графі перестав би збігатися з вибором на екрані. */
+  const ПІДПИС_ЕКСПЕРТА='умовна експертна оцінка · низька доказовість';
   const d1RateChildren=(decisionGroups.find(g=>g.key==='hybrid')||{}).children||[];
   function d1SignedTonnes(value) {
     if(!isApiNumber(value))return null;
@@ -1215,13 +1216,80 @@ window.Фактор03 = (() => {
     const назва=(matrix?.pole_labels_uk||{})[pole]||key;
     return `<div class="е03-rate-pole"><h5>${esc(назва)}</h5>${d1OriginCell(cells['INTERNAL_FARM_EVIDENCE'],'INTERNAL_FARM_EVIDENCE')}${d1OriginCell(cells['EXTERNAL_LIBRARY_EVIDENCE'],'EXTERNAL_LIBRARY_EVIDENCE')}</div>`;
   }
+  /* ── ЕКСПЕРТНИЙ ВІДГУК НОРМИ · ОКРЕМИЙ БЛОК, ОКРЕМИЙ ПІДПИС ──────
+     Owner GO 2026-10-11. Це НЕ клітина 2×2 і не вимір: власна роль,
+     власний рівень доказовості, власний потік грошей. Підпис «умовна
+     експертна оцінка · низька доказовість» стоїть у заголовку, а не
+     дрібним шрифтом унизу.
+
+     Два читання показуються ОБА. Перше — рух до оптимуму моделі, і
+     поруч із ним прямо сказано, що воно невідʼємне ЗА ПОБУДОВОЮ. Друге
+     — рух у протилежний бік, і воно відʼємне. Без другого екран казав
+     би «будь-яка зміна норми додає врожай». */
+  const d1ExpertStates={
+    EXPERT_RATE_RESPONSE_ESTIMATED:'',
+    RECORDED_RATE_IS_AT_THE_MODEL_OPTIMUM:'Записана норма стоїть на оптимумі моделі: нуль тут РОЗРАХОВАНИЙ, а не невідомий.',
+    NO_EXPERT_MODEL_FOR_THIS_CROP_GROUP:'Для цієї культури експертної моделі відгуку не оголошено.',
+    NO_RECORDED_SEEDING_RATE_FOR_THIS_FIELD_SEASON:'Норму висіву на цьому поле-сезоні не записано; історичної норми тут не вигадуємо.',
+    NO_MEASURED_YIELD_TO_SCALE_THE_RELATIVE_RESPONSE:'Відносний відгук є, але немає виміряного врожаю, щоб перевести його в тонни.',
+    RATE_IS_A_MASS_AND_NO_THOUSAND_SEED_WEIGHT_IS_RECORDED:'Норму записано масою на гектар. Ні маси тисячі насінин, ні схожості в даних немає, тому кількість насінин із маси не виводиться — і не вигадується.',
+    RATE_IS_OUTSIDE_THE_MODEL_SUPPORT:'Записана норма лежить поза опорою моделі. За межі дослідженого модель не продовжується.',
+    RATE_UNIT_DOES_NOT_MATCH_THE_MODEL_BASIS:'Одиниця записаної норми не та, в якій оголошена модель; перевідного правила між ними немає.',
+    NO_STRATUM_CONDITION_MATCHES_THIS_FIELD_SEASON:'Жодна оголошена умова страти не виконується на цьому поле-сезоні, і жодна не застосовується за замовчуванням.',
+    THE_STRATUM_ITSELF_REPORTS_NO_DETECTABLE_EFFECT:'Для таких умов джерело не виявило значущого впливу норми. Це МЕЖА ЧУТЛИВОСТІ джерела, а не доведений нуль.',
+  };
+  const d1RateUnits={
+    SOWN_SEEDS_PER_HA:'посіяних насінин/га',
+    SOWN_SEEDS_PER_SQ_M:'посіяних насінин/м²',
+    ESTABLISHED_PLANTS_PER_HA:'рослин/га',
+    ESTABLISHED_PLANTS_PER_SQ_M:'рослин/м²',
+    PURE_LIVE_SEEDS_PER_SQ_M:'чистих живих насінин/м²',
+    SOWN_KG_PER_HA:'кг/га',
+  };
+  const d1RateUnit=value=>d1RateUnits[String(value||'').trim()]||'';
+  function d1RateNumber(value,unit) {
+    if(!isApiNumber(value))return 'не встановлено';
+    const n=Number(value);
+    const текст=n>=10000
+      ? (n/1000).toLocaleString('uk-UA',{maximumFractionDigits:1})+' тис.'
+      : n.toLocaleString('uk-UA',{maximumFractionDigits:1});
+    return `${текст} ${d1RateUnit(unit)}`.trim();
+  }
+  function d1ExpertMarkup(direction) {
+    const e=direction?.component_assessments?.rate_expert_response;
+    if(!e)return '';
+    const стан=String(e.state||'');
+    const пояснення=d1ExpertStates[стан];
+    const смуга=e.indicative_band||{};
+    const смугаРядок=isApiNumber(смуга.low)&&isApiNumber(смуга.high)
+      ? `<p class="е03-expert-band">Індикативна агрономічна смуга: <b>${esc(d1RateNumber(смуга.low,смуга.unit))} – ${esc(d1RateNumber(смуга.high,смуга.unit))}</b>. Це орієнтир рекомендацій, а не доведений оптимум цього господарства, і сам по собі він не дає ні тонн, ні гривень.</p>`:'';
+    const записана=`<p class="е03-expert-recorded">Записана норма: <b>${esc(d1RateNumber(e.recorded_rate,e.recorded_rate_basis))}</b>${isApiNumber(e.named_feasible_alternative)?` · названа альтернатива моделі: <b>${esc(d1RateNumber(e.named_feasible_alternative,e.model_rate_basis))}</b>`:''}.</p>`;
+    if(!isApiNumber(e.signed_delta_y_t_ha))
+      return `<section class="е03-expert"><h4>Експертний відгук норми · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}<p class="е03-expert-absent">${esc(пояснення||apiText(e.why)||'Відгук не розрахований, причина не названа.')}</p>${смугаРядок}</section>`;
+    const зміна={
+      INCREASE_TOWARD_THE_MODEL_OPTIMUM:'модель радить ПЕРЕВІРИТИ збільшення норми',
+      DECREASE_TOWARD_THE_MODEL_OPTIMUM:'модель радить ПЕРЕВІРИТИ зменшення норми',
+      NONE_THE_RECORDED_RATE_IS_AT_THE_MODEL_OPTIMUM:'записана норма вже на оптимумі моделі',
+    }[String(e.required_change_direction||'')]||'';
+    const грн=e.expert_modelled_conditional_gross_uah_per_ha;
+    const гроші=грн
+      ? `<b class="е03-expert-money">${esc(d1SignedMoney(грн))}</b> <small>умовна ВАЛОВА оцінка за моделлю, не доведені гроші й не чистий результат</small>`
+      : `<small>${esc(ukrainianApiText(e.money_withheld_because)||d1CellReason(e.money_withheld_because)||'умовної гривні немає')}</small>`;
+    const проти=isApiNumber(e.opposite_direction_signed_delta_y_t_ha)
+      ? `<p class="е03-expert-opposite">Рух у ПРОТИЛЕЖНИЙ бік, до <b>${esc(d1RateNumber(e.opposite_direction_alternative,e.model_rate_basis))}</b>: <strong class="negative">${esc(d1SignedTonnes(e.opposite_direction_signed_delta_y_t_ha))}</strong>. Це окреме твердження: скільки модель очікує ВТРАТИТИ, якщо змінити норму не в той бік.</p>`:'';
+    return `<section class="е03-expert"><h4>Експертний відгук норми · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${смугаРядок}
+      <p class="е03-expert-main">До оптимуму моделі: <strong class="${Number(e.signed_delta_y_t_ha)>0?'positive':Number(e.signed_delta_y_t_ha)<0?'negative':'neutral'}">${esc(d1SignedTonnes(e.signed_delta_y_t_ha))}</strong> <small>(чутливість ${esc(d1SignedTonnes(e.signed_delta_y_low_t_ha))} … ${esc(d1SignedTonnes(e.signed_delta_y_high_t_ha))})</small> ${гроші}</p>
+      <p class="е03-expert-construction">Це порівняння невідʼємне ЗА ПОБУДОВОЮ: альтернатива — власний оптимум моделі, найкраща точка кривої. Властивість порівняння, не висновок про записану норму.${зміна?` Напрям перевірки: ${esc(зміна)}.`:''}</p>${проти}
+      ${пояснення?`<p class="е03-expert-note">${esc(пояснення)}</p>`:''}
+      <details class="е03-expert-why"><summary>Чому?</summary><p>Діапазон — ЕКСПЕРТНА чутливість, а не довірчий інтервал.</p>${(e.expert_parameters||[]).length?`<ul>${e.expert_parameters.map(п=>`<li><b>${esc(п.parameter)}</b>: ${esc(String(п.value))} — ${esc(п.anchored_on||'')}</li>`).join('')}</ul>`:''}${(e.transfer_limits||[]).length?`<p><b>Межі переносу:</b></p><ul>${e.transfer_limits.map(м=>`<li>${esc(м)}</li>`).join('')}</ul>`:''}${(e.source_anchors||[]).length?`<p><b>Якорі джерел:</b></p><ul>${e.source_anchors.map(я=>`<li>${esc(я.citation||я.doi||я.url||'')} — доводить: ${esc(я.what_it_establishes||'')} · НЕ доводить: ${esc(я.what_it_does_not_establish||'')}</li>`).join('')}</ul>`:''}</details></section>`;
+  }
   function d1RateChildMarkup(direction) {
     if(direction?.direction_key!=='hybrid')return '';
     const chosen=d1RateChildren.includes(state.decisionChild)?state.decisionChild:null;
     const chips=`<div class="е03-rate-children">${d1RateChildren.map(child=>`<button type="button" data-f03-child="${esc(child)}" aria-pressed="${chosen===child}">${esc(child)}</button>`).join('')}</div>`;
     if(chosen!=='Норма висіву')return `${chips}${chosen?`<p class="е03-rate-hint">Для «${esc(chosen)}» окремий розрахунок ще не відкритий: показано загальну оцінку напряму.</p>`:''}`;
     const matrix=direction?.component_assessments?.rate_bipolar_2x2;
-    if(!matrix)return `${chips}<p class="е03-rate-hint">Для норми висіву на цьому поле-сезоні розрахунку немає.</p>${d1PeerPatternMarkup(direction)}`;
+    if(!matrix)return `${chips}<p class="е03-rate-hint">Опублікованого контрасту норми на цьому поле-сезоні немає.</p>${d1PeerPatternMarkup(direction)}${d1ExpertMarkup(direction)}`;
     const свій=matrix.signed_practice_contrast_of_the_rate||{};
     const напряму=matrix.direction_level_practice_contrast||{};
     const практика=isApiNumber(свій.signed_t_ha)
@@ -1239,7 +1307,7 @@ window.Фактор03 = (() => {
        бачив чотири чесні відсутності й ВТРАЧАВ записану норму, її
        одиницю та кількість порівнянних полів. Функція читається без
        змін: вона нічого не призначає. */
-    const контекст=d1PeerPatternMarkup(direction);
+    const контекст=d1PeerPatternMarkup(direction)+d1ExpertMarkup(direction);
     return `${chips}<section class="е03-rate-2x2"><h4>Норма висіву · минуле та майбутнє, за походженням доказу</h4>${контекст}${практика}<div class="е03-rate-grid">${d1RatePoleMarkup(matrix,'PAST_HISTORICAL','past')}${d1RatePoleMarkup(matrix,'FUTURE_CONDITIONAL','future')}</div><p class="е03-rate-note">Чотири клітини не складаються: минуле й майбутнє відповідають на різні питання, а два походження — це два прочитання того самого. ${matrix.origins_disagree?'<b>Походження не згодні між собою — обидва показані як є, без усереднення.</b>':''}</p></section>${чуже}`;
   }
   /* ── ДИТИНА НОРМИ БАЧИТЬ ЛИШЕ ЧИСЛА НОРМИ ─────────────────────────

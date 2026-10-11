@@ -15,6 +15,8 @@ on:
       - "перевірки/test_плечі_густоти.py"
       - "перевірки/test_середовище_переносу.py"
       - "перевірки/test_двополюсна_норма.py"
+      - "перевірки/test_експертна_норма.py"
+      - "tests/check_screen03_rate_expert_response.js"
       - "app/core/напрями/params/farm_expert_hypotheses_v1.json"
       - "docs/product/implementation/FIELDFACTOR_COORDINATOR_OPERATING_HANDOFF_D1_2026-10-10.md"
       - "tests/check_screen03_p2_authority.js"
@@ -68,6 +70,15 @@ jobs:
         run: python -X utf8 "перевірки/test_середовище_переносу.py"
       - name: Signed practice contrast and the sparse 2x2 · past and future both signed
         run: python -X utf8 "перевірки/test_двополюсна_норма.py"
+      # ЕКСПЕРТНА МОДЕЛЬ ВІДГУКУ · Owner GO 2026-10-11. Дозвіл на число
+      # не є дозволом на тишу про те, звідки воно: ці дві сторожі
+      # стережуть видимість припущень, непереводимість одиниць, межі
+      # опори, різницю між розрахованим нулем і невідомим, обидва боки
+      # кривої й окремий потік грошей.
+      - name: Expert rate response · assumptions visible, units never converted
+        run: python -X utf8 "перевірки/test_експертна_норма.py"
+      - name: Screen 03 expert rate response · both directions, nothing dressed as proven
+        run: node "tests/check_screen03_rate_expert_response.js"
       - name: Farm-scoped API cache and price correctness on Windows and POSIX
         run: python -X utf8 "перевірки/test_господарства_й_кеш.py"
       - name: One-time sourced market quote import · no duplicate farm prices

@@ -460,6 +460,49 @@ def гібрид(ц, дані, знак=None):
             "what": "no material effect of the recorded hybrid or seeding "
                     "rate was established for this season",
             "evidence_class": o_іст.get("evidence_class")})
+    # ── ЕКСПЕРТНИЙ ВІДГУК НОРМИ · СВІДЧЕННЯ З ОГОЛОШЕНИМ ВЛАСНИКОМ ───
+    #
+    # Під дитиною «Норма висіву» загальні секції свідчень показують лише
+    # записи, що САМІ називають свою складову. Тому відповідь експертної
+    # моделі приходить сюди з `component`, інакше вона була б невидимою
+    # саме там, де потрібна.
+    експерт = d1.get("rate_expert_response") or {}
+    if експерт.get("state") in ("EXPERT_RATE_RESPONSE_ESTIMATED",
+                                "RECORDED_RATE_IS_AT_THE_MODEL_OPTIMUM"):
+        о.neutral.append({
+            "component": D1.ГУСТОТА,
+            "what": "conditional expert response of the recorded seeding "
+                    "rate against the model optimum",
+            "client_label_uk": експерт.get("client_label_uk"),
+            "signed_delta_y_t_ha": експерт.get("signed_delta_y_t_ha"),
+            "signed_delta_y_low_t_ha": експерт.get("signed_delta_y_low_t_ha"),
+            "signed_delta_y_high_t_ha": експерт.get(
+                "signed_delta_y_high_t_ha"),
+            "required_change_direction": експерт.get(
+                "required_change_direction"),
+            "opposite_direction_signed_delta_y_t_ha": експерт.get(
+                "opposite_direction_signed_delta_y_t_ha"),
+            "model_id": експерт.get("model_id"),
+            "evidence_strength": експерт.get("evidence_strength"),
+            "uncertainty_kind": експерт.get("uncertainty_kind"),
+            "is_an_expert_model_not_a_measurement": True,
+            "is_a_historical_proven_cause": False,
+            "is_a_p2_booking": False,
+            "is_causal_identification": False,
+            "why_it_is_not_a_verdict": "an expert curve with declared "
+                                       "assumptions is a conditional "
+                                       "reading, not a measured effect of "
+                                       "this field's own rate"})
+    elif експерт.get("state"):
+        о.unknown.append({
+            "component": D1.ГУСТОТА,
+            "what": "conditional expert response of the recorded seeding "
+                    "rate",
+            "why": експерт.get("why") or експерт.get("state"),
+            "blocked_state": експерт.get("state"),
+            "model_id": експерт.get("model_id"),
+            "what_would_unblock_it": експерт.get("what_would_unblock_it"),
+            "unknown_was_not_replaced_by_zero": True})
     for складова, імʼя in ((ген, "genotype choice"),
                            (норма_скл, "recorded seeding rate")):
         # ── ОБМЕЖЕНЕ НЕВІДОМЕ — ОКРЕМИЙ РЯДОК ────────────────────────
@@ -615,6 +658,13 @@ def гібрид(ц, дані, знак=None):
         # СВОЇ числа, а не один заголовок напряму, обраний між генотипом
         # і нормою. Генотип тут ні ховає норму, ні постачає їй гроші.
         "rate_bipolar_2x2": d1.get("rate_bipolar_2x2"),
+        # ── ЕКСПЕРТНИЙ ВІДГУК НОРМИ · ОКРЕМА ПОВЕРХНЯ ────────────────
+        #
+        # Owner GO 2026-10-11. Власна роль, власний підпис «умовна
+        # експертна оцінка · низька доказовість», власний потік грошей.
+        # У клітини 2×2 не заходить: та описує опубліковані контрасти.
+        "rate_expert_response": d1.get("rate_expert_response"),
+        "the_expert_response_is_not_a_cell_of_the_2x2": True,
         # Експертна смуга господарства · LOW, окрема категорія
         # провенансу, без DOI і без числа відгуку.
         "farm_expert_band": (d1.get("agronomic_context") or {}).get(
