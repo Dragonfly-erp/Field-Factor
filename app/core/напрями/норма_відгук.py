@@ -52,6 +52,20 @@ from app.core.напрями import норма_книга as КН
 БЕЗ_МОДЕЛІ = "NO_EXPERT_MODEL_FOR_THIS_CROP_GROUP"
 БЕЗ_НОРМИ = "NO_RECORDED_SEEDING_RATE_FOR_THIS_FIELD_SEASON"
 БЕЗ_ВРОЖАЮ = "NO_MEASURED_YIELD_TO_SCALE_THE_RELATIVE_RESPONSE"
+
+# ── МАЙБУТНЄ ЧИСЛО · НАЗВАНИЙ СТАН, А НЕ ТИХЕ ДЗЕРКАЛО ──────────────────
+#
+# Величина майбутньої можливості тут — ТА САМА, що історична кара, лише
+# з іншим знаком і іншим твердженням. Це оголошено давно
+# (`the_past_penalty_and_the_forward_opportunity_are_one_magnitude_read_
+# twice`), але сам стан майбутнього числа назви не мав, тому дзеркало
+# можна було прочитати як незалежно підтверджений прогноз відгуку.
+#
+# Незалежно підтвердженим майбутнє число стає лише від ДЖЕРЕЛЬНОЇ
+# переносної моделі відгуку. Поки такої немає, стан називається прямо:
+# число є, його походження — дзеркало минулого, і прогнозом воно не є.
+МАЙБУТНЄ_НЕВІДОМЕ = "FUTURE_NUMERIC_UNKNOWN"
+МАЙБУТНЄ_ДЗЕРКАЛО = "FUTURE_MAGNITUDE_IS_THE_PAST_MAGNITUDE_READ_AGAIN"
 # Присуди придатності живуть в одному авторитеті — `наука`.
 ПРИДАТНА = Н.ПРИДАТНА
 НИЖЧЕ_ДОВІДКИ = Н.НИЖЧЕ_ДОВІДКИ
@@ -1196,6 +1210,19 @@ def _оцінити_експертно(культура, контекст, за�
             "conditions. It is conditional and it is not a prescription"),
         the_past_penalty_and_the_forward_opportunity_are_one_magnitude_read_twice=True,
         they_must_never_be_summed=True,
+        # ── СТАН МАЙБУТНЬОГО ЧИСЛА · НАЗВАНИЙ ───────────────────────
+        forward_numeric_state=МАЙБУТНЄ_НЕВІДОМЕ,
+        forward_magnitude_origin=МАЙБУТНЄ_ДЗЕРКАЛО,
+        is_an_independently_validated_future_response=False,
+        why_future_is_not_independently_validated=(
+            "ця величина — історична кара, прочитана вдруге з іншим "
+            "знаком, а не окремо підтверджений прогноз відгуку. "
+            "Незалежним майбутнє число стало б лише від ДЖЕРЕЛЬНОЇ "
+            "переносної моделі відгуку, якої для цього поле-сезону "
+            "немає. Тому стан названий FUTURE_NUMERIC_UNKNOWN: число "
+            "видиме, але прогнозом воно не є"),
+        is_a_source_qualified_response_model=False,
+        no_forecast_is_implied_by_the_forward_reading=True,
         relative_central=відгук.get("relative_central"),
         relative_yield_at_recorded=відгук.get("relative_yield_at_recorded"),
         relative_yield_at_the_reference_edge=відгук.get(
