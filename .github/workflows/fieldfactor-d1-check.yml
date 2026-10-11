@@ -17,6 +17,10 @@ on:
       - "перевірки/test_двополюсна_норма.py"
       - "перевірки/test_експертна_норма.py"
       - "перевірки/test_сигнал_планувальника.py"
+      - "перевірки/test_канонічна_матриця.py"
+      - "перевірки/компілятор_матриці.py"
+      - "app/core/напрями/матриця.py"
+      - "app/core/напрями/params/d1_seed_matrix_v1_0.json"
       - "tests/check_screen03_rate_expert_response.js"
       - "app/core/напрями/params/farm_expert_hypotheses_v1.json"
       - "docs/product/implementation/FIELDFACTOR_COORDINATOR_OPERATING_HANDOFF_D1_2026-10-10.md"
@@ -86,6 +90,15 @@ jobs:
       # поле-сезонний payload і читає його, як читав би планувальник.
       - name: D1 field-season signal · complete for a machine reader, no screen-text parsing
         run: python -X utf8 "перевірки/test_сигнал_планувальника.py"
+      # КАНОНІЧНА МАТРИЦЯ НОРМ ВИСІВУ · FF-D1-SEED-MATRIX/1.0.
+      # Книга Власника — єдиний числовий авторитет норми для
+      # кукурудзи й ріпаку. Спершу звіряємо, що скомпільований JSON
+      # збігається з книгою БАЙТ У БАЙТ: інакше рантайм читав би не те,
+      # що затвердив Власник.
+      - name: Canonical seeding matrix · compiled JSON matches the workbook
+        run: python -X utf8 "перевірки/компілятор_матриці.py" --перевірити
+      - name: Canonical seeding matrix · composition, bases, Q01-Q24, mutations
+        run: python -X utf8 "перевірки/test_канонічна_матриця.py"
       - name: Farm-scoped API cache and price correctness on Windows and POSIX
         run: python -X utf8 "перевірки/test_господарства_й_кеш.py"
       - name: One-time sourced market quote import · no duplicate farm prices
