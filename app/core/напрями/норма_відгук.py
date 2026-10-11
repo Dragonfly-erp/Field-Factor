@@ -751,6 +751,17 @@ def оцінити(культура, контекст, запис_норми, з
         # §1C · КЛАСИФІКАЦІЯ Є НАВІТЬ ТУТ. «Джерело різниці не
         # виявило» — це окремий присуд, а не різновид невідомого й не
         # нуль.
+        #
+        # Довідки умов тут немає й бути не може: референсувати нічого,
+        # коли джерело відгуку не знайшло. Але ПРОЧИТАНІ умови видимі,
+        # бо читач мусить бачити, на яких саме даних страта спрацювала.
+        базовий.update(придатність(м, страта, умови_сезону))
+        базовий["no_condition_reference_exists_for_a_no_effect_stratum"] = True
+        базовий["why_no_condition_reference"] = (
+            "this stratum reports no detectable response to the rate, so "
+            "there is no band to reference the recorded rate against. That "
+            "is a statement about the source's resolution, not a missing "
+            "value we failed to fill")
         return dict(базовий, state=страта["state"], why=страта.get("why"),
                     suitability=ВІДГУК_ПЛОСКИЙ,
                     why_this_verdict=страта.get("why"),
