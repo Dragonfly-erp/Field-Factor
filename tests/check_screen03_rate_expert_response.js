@@ -75,6 +75,16 @@ const ПОВНИЙ={
   they_must_never_be_summed:true,
   sensitivity_signed_delta_y_t_ha:-0.434129,
   sensitivity_is_a_labelled_reading_not_the_finding:true,
+  input_applicability:'MATCHED_BUT_READ_DIMENSIONS_STAY_OUTSIDE_THE_MODEL',
+  dimensions_the_stratum_uses:[],
+  sensitivity_span_does_not_cover:['cation_exchange_capacity','row_spacing_cm'],
+  dimensions_read_but_outside_the_model:[
+    {dimension:'cation_exchange_capacity',is_present:true,
+     why_the_model_cannot_use_it:'no source in this library gave a universal slope per unit of exchange capacity'},
+    {dimension:'row_spacing_cm',is_present:false,
+     why_the_model_cannot_use_it:'row spacing changes the anchor outcome but it published no per-spacing rate response'}],
+  no_widening_factor_was_invented_for_the_unmodelled_dimensions:true,
+  unmodelled_dimensions_did_not_move_the_point_estimate:true,
   expert_modelled_conditional_gross_uah_per_ha:'854.59',
   money_stream:'EXPERT_MODELLED_CONDITIONAL_GROSS',
   expert_parameters:[
@@ -343,6 +353,34 @@ assert(/е03-rate-ref-absent/.test(безДовідки),
   'a missing reference must render its own named absence');
 assert(!/140|200 кг/.test(безДовідки.slice(безДовідки.indexOf('е03-rate-ref-absent'))),
   'and must never borrow another crop\'s band');
+
+/* ── 14 · ПРИДАТНІСТЬ ВХОДІВ РОЗКРИТА, А НЕ ПРОГЛОЧЕНА ───────────
+   Координатор #6108302230 §2: там, де вимір не може захищувано
+   зрушити точкову оцінку, межу треба РОЗКРИТИ, а не вдавати, що його
+   враховано. */
+assert(/Придатність входів/.test(повний),
+  'the input applicability level must be visible');
+assert(/частина прочитаних вимірів лежить ПОЗА моделлю/.test(повний),
+  'and named in Ukrainian, not as a code constant');
+assert(/Смуга чутливості НЕ покриває/.test(повний),
+  'and the span must say which dimensions it does not cover');
+assert(/ємність катіонного обміну/.test(повний)&&/міжряддя/.test(повний),
+  'each uncovered dimension must be named in Ukrainian');
+assert(/множника розширення для них не вигадано/.test(повний),
+  'and the absence of an invented widening factor must be stated');
+/* Причина для кожного виміру доступна, і відсутність позначена. */
+const чому14=блок14(повний);
+assert(/Прочитано, але поза моделлю/.test(чому14),
+  'the per-dimension reasons must be reachable');
+assert(/universal slope per unit of exchange capacity/.test(чому14),
+  'with the real reason, not a placeholder');
+assert(/на цьому поле-сезоні відсутній/.test(чому14),
+  'and an absent dimension must be marked absent, never silently zero');
+function блок14(markup){
+  const i=markup.indexOf('<details class="е03-expert-why"');
+  assert(i>=0,'the why block must exist');
+  return markup.slice(i);
+}
 
 /* ── 12 · КОЖЕН КЛАС РОЗМІТКИ МАЄ СТИЛЬ ─────────────────────────── */
 const css=fs.readFileSync('app/web/звіт-03.css','utf8');
