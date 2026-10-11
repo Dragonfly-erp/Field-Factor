@@ -37,6 +37,7 @@ from app.core.напрями import кількісно as КВ
 from app.core.напрями import наука as Н
 from app.core.напрями import норма_відгук as НВ
 from app.core.напрями import норма_книга as КНИГА
+from app.core.напрями import оголошена_практика as ОП
 from app.core.напрями import погода_фази as ПФ
 from app.core.напрями import порівняння_норми as ПН
 from app.core.напрями import середовище as СР
@@ -343,6 +344,11 @@ def контекст_поля(ц, дані):
     практика = місцева_практика(норма, інші, ц["season"])
     розбір = Н.одиниця_норми(норма)
     стояння = журнал.get("фактична_густота") or журнал.get("рослин_га")
+    міжряддя = ОП.розвʼязати(
+        "row_spacing_cm", ц["crop"], ц["season"],
+        записане=_число(журнал.get("міжряддя_см")),
+        оголошення=getattr(дані, "практика", None),
+        сценарій=None)
     return {
         "crop": ц["crop"],
         "season": ц["season"],
@@ -371,6 +377,17 @@ def контекст_поля(ц, дані):
         "critical_phase_water_deficit": дефіцит_критичної_фази(
             дані.оцінки_p1(ц)),
         "soil_texture_class": ознаки.get("USDA_texture"),
+        # МІЖРЯДДЯ · чотири класи факту, не одне «значення».
+        #
+        # Журнал цього господарства колонки міжряддя НЕ МАЄ — жодного
+        # рядка зі 132. Через це `G-C02` і `G-C03` кукурудзи ніколи не
+        # ставали придатними. Власник оголосив фактичну технологію;
+        # шар `оголошена_практика` дає її з повним походженням, а
+        # запис операції, якби він колись з'явився, лишається
+        # сильнішим. Числа тут не домислюються: немає оголошення —
+        # `None` і названа причина.
+        "row_spacing_cm": міжряддя["value"],
+        "row_spacing_provenance": міжряддя,
         # The accepted measured field features remain the ONLY source
         # for the local numeric comparator. External soil is an explicit
         # separate low-confidence contextual layer for hypothesis search.
