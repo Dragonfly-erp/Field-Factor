@@ -55,7 +55,8 @@ vm.runInContext(source.slice(aBegin,aEnd),context);
    `apiText`, а не свою заглушку, він експортується зсередини. */
 vm.runInContext('globalThis.__apiText=apiText;globalThis.__d1CellReason=d1CellReason;'
   +'globalThis.__d1CellReasons=d1CellReasons;'
-  +'globalThis.__detail=apiDirectionDetail;',context);
+  +'globalThis.__detail=apiDirectionDetail;'
+  +'globalThis.__scoped=d1RateScopedDirection;',context);
 assert(typeof context.__detail==='function',
   'the full active direction detail must be callable, not merely greppable');
 
@@ -646,6 +647,35 @@ for(const к of ['е03-rate-pattern','е03-rate-scope']) {
 for(const знак of ['positive','negative','unknown'])
   assert(new RegExp(`\\.е03-rate-cell\\.${знак}`).test(css),
     `a ${знак} cell must be visually distinct, not merely class-tagged`);
+
+/* ── 16 · ВИБІР В ІНТЕРФЕЙСІ НЕ ЧІПАЄ САМ PAYLOAD ─────────────────
+   Координатор просив доказ, що майбутній споживач читає один і той самий
+   сигнал незалежно від того, яку дитину відкрив оператор. Тобто відбір
+   видимості — це КОПІЯ для показу, а не редагування доказу. Знімок
+   робиться до рендера, і після обох рендерів payload мусить бути
+   побітово тим самим. */
+const знімок=JSON.stringify(РЕКОРД);
+state.decisionChild='Норма висіву';
+context.__detail(РЕКОРД);
+state.decisionChild='Підбір гібриду / сорту';
+context.__detail(РЕКОРД);
+state.decisionChild=null;
+context.__detail(РЕКОРД);
+assert(JSON.stringify(РЕКОРД)===знімок,
+  'opening a decision child must not mutate the direction payload a future consumer reads');
+/* І звужений вид мусить бути іншим обʼєктом, а не тим самим напрямом:
+   інакше наступний читач отримав би вже обрізані масиви. */
+const звуж=context.__scoped
+  ? context.__scoped(РЕКОРД)
+  : null;
+if(звуж){
+  assert(звуж!==РЕКОРД,'the scoped view must be a copy, not the payload itself');
+  assert(звуж.effect_estimates!==РЕКОРД.effect_estimates
+    &&звуж.quantities!==РЕКОРД.quantities,
+    'the scoped view must not share the arrays and maps it filters');
+  assert(JSON.stringify(РЕКОРД)===знімок,
+    'and building the scoped view must leave the payload untouched');
+}
 
 console.log('PASS: Screen 03 seeding-rate child renders both poles × both origins, '
   +'keeps every sign, names every absence, and never lets a genotype number stand in for the rate');
