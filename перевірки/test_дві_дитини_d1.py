@@ -191,9 +191,9 @@ class ДваПолюсиДваПоходженняДляОБОХСкладови
     """
 
     @staticmethod
-    def _матриця(сценарне=None, локальне=None):
+    def _матриця(сценарне=None, локальне=None, знак=None):
         from app.core.напрями import гібрид_d1 as D1
-        return D1._генотипна_матриця(сценарне, локальне, None, None)
+        return D1._генотипна_матриця(сценарне, локальне, None, None, знак)
 
     # Локальний контраст, який СПРАВДІ порахувався · форма як у продукті.
     ПОРАХОВАНИЙ = {
@@ -272,14 +272,42 @@ class ДваПолюсиДваПоходженняДляОБОХСкладови
         # І не приховує, що минулий контраст існує.
         self.assertTrue(майб["internal_past_contrast_exists"])
 
+    # ── СИНТЕТИЧНІ ЧИТАННЯ · ФОРМА ЯК У СЦЕНАРНОГО ШАРУ ─────────────
+    #
+    # Два РІЗНІ читання з РІЗНИМИ числами. Саме на них перевіряється
+    # головне: жодне з них не стоїть у двох полюсах водночас.
+    ЕПОХА = {
+        "state": "GENOTYPE_ERA_DELTA_ESTIMATED_INSIDE_THE_DECLARED_DOMAIN",
+        "genotype_axis": "YEAR_OF_FIRST_TESTING",
+        "signed_delta_y_central_t_ha": 0.46,
+        "recorded_cohort_year": 2000.0,
+        "alternative_cohort_year": 2010.0,
+        "slope_kg_ha_per_year": 46.0,
+        "genotype_era_stress_environment": "MANAGED_DROUGHT",
+        "arithmetic": "ΔY = (2010 - 2000) × 46 кг/га/рік ÷ 1000",
+        "is_a_declared_test_or_future_example": True,
+    }
+    ПАРА = {
+        "state": "GENOTYPE_PAIR_DELTA_ESTIMATED_INSIDE_THE_DECLARED_DOMAIN",
+        "genotype_axis": "NAMED_GENOTYPE_SUBSTITUTION",
+        "pair_metric": "ABSOLUTE_YIELD_AT_MATCHED_CONDITIONS",
+        "signed_delta_y_central_t_ha": 1.4,
+        "requested_from": "Sarolta", "requested_to": "NK Lucius",
+        "requested_context": "row45",
+        "source_basis": "THOUSAND_SEEDS_PER_HA",
+        "arm_from_outcome": 11.2, "arm_to_outcome": 12.6,
+        "both_arms_at_the_same_rate": 70.0,
+        "arithmetic": "ΔY = 12.6 − 11.2 = 1.400000000 т/га при 70.0",
+        "is_a_declared_test_or_future_example": True,
+    }
+
     def test_зовнішнє_походження_не_копіюється_у_внутрішнє(self):
-        сц = {"genotype": {
-            "state": "GENOTYPE_ERA_DELTA_ESTIMATED_INSIDE_THE_DECLARED_DOMAIN",
-            "signed_delta_y_central_t_ha": 0.46,
-            "is_a_declared_test_or_future_example": True}}
-        м = self._матриця(сц, локальне=self.БЕЗ_ПЛЕЧЕЙ)
-        зовні = м["past"]["EXTERNAL_LIBRARY_EVIDENCE"]
-        всередині = м["past"]["INTERNAL_FARM_EVIDENCE"]
+        м = self._матриця({"genotype": dict(self.ЕПОХА)},
+                          локальне=self.БЕЗ_ПЛЕЧЕЙ)
+        # Епохальне читання — МАЙБУТНЄ: воно про вибір кохорти, не про
+        # вимір того, що вже посіяно.
+        зовні = м["future"]["EXTERNAL_LIBRARY_EVIDENCE"]
+        всередині = м["future"]["INTERNAL_FARM_EVIDENCE"]
         self.assertEqual(зовні["signed_t_ha"], 0.46)
         self.assertIsNone(всередині["signed_t_ha"])
         self.assertTrue(всередині["no_external_result_was_copied_into_this_"
@@ -287,6 +315,139 @@ class ДваПолюсиДваПоходженняДляОБОХСкладови
         self.assertTrue(м["no_origin_was_copied_into_another"])
         self.assertTrue(
             зовні["must_not_be_counted_as_farm_historical_coverage"])
+
+    def test_ОДНЕ_читання_не_заповнює_ДВА_полюси(self):
+        """Головне виправлення: горизонт — не етикетка на тому ж числі.
+
+        ЩО БУЛО НЕ ТАК. `_зовнішнє(полюс)` брало одне
+        `signed_delta_y_central_t_ha` і віддавало його і в минуле, і в
+        майбутнє, змінюючи лише `horizon`. Дві клітини показували одне
+        читання як два.
+        """
+        лише_епоха = self._матриця({"genotype": dict(self.ЕПОХА)})
+        self.assertEqual(
+            лише_епоха["future"]["EXTERNAL_LIBRARY_EVIDENCE"]["signed_t_ha"],
+            0.46)
+        self.assertIsNone(
+            лише_епоха["past"]["EXTERNAL_LIBRARY_EVIDENCE"]["signed_t_ha"])
+        # І минулий полюс НЕ позичає чужу вісь, а називає свою причину.
+        мин = лише_епоха["past"]["EXTERNAL_LIBRARY_EVIDENCE"]
+        self.assertEqual(мин["state"],
+                         "NO_PAIRED_SUBSTITUTION_READING_FOR_THIS_CROP_GROUP")
+        self.assertTrue(мин["the_other_axis_was_not_borrowed_for_this_pole"])
+
+        лише_пара = self._матриця({"genotype": dict(self.ПАРА)})
+        self.assertEqual(
+            лише_пара["past"]["EXTERNAL_LIBRARY_EVIDENCE"]["signed_t_ha"], 1.4)
+        майб = лише_пара["future"]["EXTERNAL_LIBRARY_EVIDENCE"]
+        self.assertIsNone(майб["signed_t_ha"])
+        self.assertEqual(майб["state"],
+                         "NO_FORWARD_GENOTYPE_READING_FOR_THIS_CROP_GROUP")
+        self.assertTrue(майб["the_past_reading_was_not_relabelled_as_a_"
+                             "forecast"])
+        self.assertEqual(лише_епоха["filled_cell_count"], 1)
+        self.assertEqual(лише_пара["filled_cell_count"], 1)
+
+    def test_два_читання_дають_ДВА_різні_числа_в_різних_полюсах(self):
+        сц = dict(self.ПАРА, other_genotype_readings=[
+            dict(self.ЕПОХА, reading="GENOTYPE_ERA_TREND")],
+            readings_are_independent_not_additive=True)
+        м = self._матриця({"genotype": сц})
+        мин = м["past"]["EXTERNAL_LIBRARY_EVIDENCE"]
+        майб = м["future"]["EXTERNAL_LIBRARY_EVIDENCE"]
+        self.assertEqual(мин["signed_t_ha"], 1.4)
+        self.assertEqual(майб["signed_t_ha"], 0.46)
+        # Кожна клітина називає СВОЮ пару, СВІЙ базис, СВІЙ контекст,
+        # СВІЙ метод і СВІЙ час — і вони різні.
+        self.assertEqual(мин["comparison_a"], "Sarolta")
+        self.assertEqual(майб["comparison_a"], 2000.0)
+        self.assertNotEqual(мин["comparison_basis"], майб["comparison_basis"])
+        self.assertNotEqual(мин["comparison_context"],
+                            майб["comparison_context"])
+        self.assertNotEqual(мин["method"], майб["method"])
+        self.assertNotEqual(мин["time_meaning"], майб["time_meaning"])
+        self.assertNotEqual(мин["genotype_axis"], майб["genotype_axis"])
+        self.assertTrue(м["each_cell_states_its_own_time_pair_basis_context_"
+                          "and_method"])
+        for к in (мин, майб):
+            self.assertTrue(к["no_number_was_copied_from_the_other_pole"])
+            self.assertTrue(к["the_other_pole_was_not_consulted_for_this_"
+                              "cell"])
+        # Демонстрація не стає історією господарства.
+        self.assertTrue(мин["is_a_demonstration_not_this_farms_history"])
+
+    def test_відсутній_один_результат_при_НАЯВНОМУ_іншому(self):
+        """Відмова одного горизонту не гасить інший і не копіює причину."""
+        відмова = {
+            "state": "GENOTYPE_ERA_NEEDS_A_NAMED_STRESS_ENVIRONMENT",
+            "genotype_axis": "YEAR_OF_FIRST_TESTING",
+            "signed_delta_y_central_t_ha": None,
+            "environments_the_source_names": ["MANAGED_DROUGHT", "OPTIMUM"],
+            "why": "без названого середовища схил не вибирається",
+        }
+        м = self._матриця({"genotype": dict(
+            self.ПАРА, other_genotype_readings=[
+                dict(відмова, reading="GENOTYPE_ERA_TREND")])})
+        мин = м["past"]["EXTERNAL_LIBRARY_EVIDENCE"]
+        майб = м["future"]["EXTERNAL_LIBRARY_EVIDENCE"]
+        self.assertEqual(мин["signed_t_ha"], 1.4)
+        self.assertIsNone(майб["signed_t_ha"])
+        self.assertEqual(майб["state"],
+                         "GENOTYPE_ERA_NEEDS_A_NAMED_STRESS_ENVIRONMENT")
+        self.assertIn("середовища", майб["why_absent"])
+        self.assertEqual(майб["environments_the_source_names"],
+                         ["MANAGED_DROUGHT", "OPTIMUM"])
+        self.assertTrue(майб["refusal_is_not_a_zero_effect"])
+        self.assertIsNone(мин["why_absent"])
+
+    def test_суперечливі_знаки_стоять_ПОРУЧ_без_усереднення(self):
+        сц = dict(self.ПАРА, signed_delta_y_central_t_ha=-0.1,
+                  other_genotype_readings=[
+                      dict(self.ЕПОХА, reading="GENOTYPE_ERA_TREND")])
+        м = self._матриця({"genotype": сц})
+        self.assertEqual(м["past"]["EXTERNAL_LIBRARY_EVIDENCE"][
+            "signed_t_ha"], -0.1)
+        self.assertEqual(м["future"]["EXTERNAL_LIBRARY_EVIDENCE"][
+            "signed_t_ha"], 0.46)
+        self.assertFalse(м["cells_are_summable"])
+        self.assertEqual(м["filled_cell_count"], 2)
+
+    def test_справжній_нуль_НЕ_стає_порожньою_клітиною(self):
+        """Нуль — результат розрахунку, порожнеча — його відсутність."""
+        м = self._матриця({"genotype": dict(
+            self.ПАРА, signed_delta_y_central_t_ha=0.0)})
+        к = м["past"]["EXTERNAL_LIBRARY_EVIDENCE"]
+        self.assertEqual(к["signed_t_ha"], 0.0)
+        self.assertEqual(к["state"],
+                         "EXTERNAL_PAIRED_SUBSTITUTION_MEASURED_BY_THE_SOURCE")
+        self.assertIsNone(к["why_absent"])
+        self.assertEqual(м["filled_cell_count"], 1)
+
+    def test_внутрішній_контраст_масштабується_СПІЛЬНОЮ_функцією(self):
+        """Відношення стає тоннами наявним перерахунком, не новим."""
+        м = self._матриця(локальне=self.ПОРАХОВАНИЙ,
+                          знак={"actual_yield_t_ha": 13.0})
+        к = м["past"]["INTERNAL_FARM_EVIDENCE"]
+        # ΔY = 13,0 × (1,00959 − 1) = 0,12467; знак минулого полюса —
+        # внесок ЗАПИСАНОГО генотипу, тому мінус.
+        self.assertEqual(к["signed_t_ha"], -0.12467)
+        self.assertEqual(к["base_measured_yield_t_ha"], 13.0)
+        self.assertTrue(к["rescale_is_the_shared_one_not_a_second_engine"])
+        self.assertEqual(к["evidence_strength"], "LOW")
+        self.assertTrue(к["is_observational_not_causal"])
+        # LOW-асоціація числом є, але гривнею — ні, і причина названа.
+        self.assertIsNone(к["signed_uah_per_ha"])
+        self.assertIn("спостережне", к["money_withheld_because"])
+        # Без виміряного врожаю тонн немає, і це НЕ нуль.
+        без = self._матриця(локальне=self.ПОРАХОВАНИЙ)[
+            "past"]["INTERNAL_FARM_EVIDENCE"]
+        self.assertIsNone(без["signed_t_ha"])
+        self.assertIn("виміряного", без["why_absent"])
+        # Майбутнє так і не стає прогнозом із цього спостереження.
+        майб = м["future"]["INTERNAL_FARM_EVIDENCE"]
+        self.assertIsNone(майб["signed_t_ha"])
+        self.assertTrue(майб["observational_contrast_was_not_turned_into_a_"
+                             "forecast"])
 
     def test_порожні_клітини_НЕ_нулі_й_не_заповнені_силою(self):
         м = self._матриця()
@@ -301,14 +462,32 @@ class ДваПолюсиДваПоходженняДляОБОХСкладови
                 self.assertTrue(к["why_absent"], (полюс, пох))
                 self.assertTrue(к["empty_is_not_zero"])
 
-    def test_повнота_складової_рахується_а_не_оголошується(self):
+    def test_заповненість_картки_НЕ_є_готовністю_складової(self):
+        """Власник, виправлення 1: це дві різні характеристики.
+
+        ЩО БУЛО НЕ ТАК. Матриця оголошувала
+        `this_component_is_numerically_complete: filled_cell_count > 0`.
+        Одне демонстраційне число робило складову «завершеною», а чотири
+        законні порожнечі на полі поза всіма областями — «незавершеною»,
+        хоч механізм в обох випадках той самий.
+        """
         порожня = self._матриця()
-        з_числом = self._матриця({"genotype": {
-            "state": "GENOTYPE_ERA_DELTA_ESTIMATED_INSIDE_THE_DECLARED_DOMAIN",
-            "signed_delta_y_central_t_ha": 0.46}})
-        self.assertFalse(порожня["this_component_is_numerically_complete"])
-        self.assertTrue(з_числом["this_component_is_numerically_complete"])
-        self.assertEqual(з_числом["filled_cell_count"], 2)
+        з_числом = self._матриця({"genotype": dict(self.ЕПОХА)})
+        for м in (порожня, з_числом):
+            self.assertNotIn("this_component_is_numerically_complete", м)
+            мех = м["component_mechanism"]
+            self.assertTrue(мех["a_filled_card_is_not_a_complete_component"])
+            self.assertTrue(
+                мех["an_empty_card_is_not_a_missing_implementation"])
+            self.assertTrue(мех["card_fill_and_mechanism_readiness_are_"
+                                "different_things"])
+        # Реалізованість маршруту читається з самого читання, не з числа.
+        self.assertFalse(порожня["component_mechanism"][
+            "forward_era_reading_is_implemented"])
+        self.assertTrue(з_числом["component_mechanism"][
+            "forward_era_reading_is_implemented"])
+        self.assertFalse(з_числом["component_mechanism"][
+            "paired_substitution_reading_is_implemented"])
 
 
 class ГотовністьПланування(unittest.TestCase):
