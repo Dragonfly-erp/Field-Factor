@@ -1102,7 +1102,8 @@ class МодельованаМТНОкремимКаналом(unittest.TestCase
         с = self._маса("Соя", 120.0)["modelled_tsw_scenario"]
         self.assertIsNone(с["signed_delta_y_t_ha"])
         self.assertIn("немає єдиної М1000", с["why_no_single_number"])
-        self.assertTrue(с["span_is_attributable_to_the_tsw_assumption"])
+        self.assertFalse(с["span_is_attributable_to_the_tsw_assumption"])
+        self.assertTrue(с["alternatives_must_not_be_summed"])
         self.assertTrue(
             с["a_span_from_an_assumption_is_not_a_confidence_interval"])
 
