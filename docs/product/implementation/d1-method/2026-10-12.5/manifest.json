@@ -1,0 +1,22 @@
+{
+  "version": "2026-10-12.5",
+  "previous_method_commit": "6c192450e70f1e74e2c14e2b680f023c3e05b4a4",
+  "product_commit": "7975d77c7e186ba4d863fc1854c608c630d714b5",
+  "files_sha256": {
+    "NEXT_EXECUTION_UA.md": "22415163f1580e438e55ba4ebf8818d0d01bc4ba5df03fbe1808207d54a73a87",
+    "README_UA.md": "5c9d33bef7254b7d5b4511c0fa44d211d99dd3d928f3b745f884521a41741e81",
+    "comparator_results.json": "8f220527858042f0d33b9e4f8b4579fdef585d666a61c6ed4c780136c5bf65b2",
+    "compare_controls.py": "3a47c1ef91d1f81fa112244dc8ee47a2c5a8f5e90a8f8d95ca9543bc5e232681",
+    "extract_weather.py": "ce138935883945edcd426dfd204d36756a67ee6805c919e4e778d18d5061df15",
+    "test_controls_export.py": "ee4f581d04b28ed1dd80777133d2113f92087d5dfa09b13a810b1c7def3cebd8",
+    "test_results.txt": "90fed02ae4a347b87ca5b7ba24f589076685d1de30cf0b4e6116fd8be63cd73d"
+  },
+  "validation": {
+    "new_unit_checks": "12/12 PASS",
+    "exact_private_weather_export": "NOT_RUN",
+    "original_accepted_Y4": "UNAVAILABLE_IN_THIS_WORKSPACE",
+    "product_API_UI_Windows": "NOT_RUN",
+    "D1_PRODUCT_READY": false,
+    "CodeCode_started": false
+  }
+}
