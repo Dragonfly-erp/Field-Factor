@@ -56,10 +56,15 @@ const СЦЕН_НОРМИ={
   conditional_delta_y:0.82759,
   signed_conditional_delta_y:0.82759,
   signed_delta_y_central_t_ha:0.82759,
+  model_is_evaluable:true,
   method_compatible:true,
+  farm_action_feasible:true,
   applicable:true,
   valuation_eligible:false,
-  applicability:'умовний сценарій на моделі LOW',
+  channel:'MODEL_RANGE_SENSITIVITY',
+  is_an_assessment_of_the_recorded_rate:false,
+  recorded_rate_state:'NO_RECORDED_RATE',
+  applicability:'умовна чутливість моделі LOW · базис сумісний із записами господарства',
   horizon:'наступний сезон цієї ж культури',
   baseline:{indicator:'нижній кінець смуги джерела',measured:60000,
             unit:'SOWN_SEEDS_PER_HA'},
@@ -164,5 +169,55 @@ assert(/гіпотеза/.test(сцУсі),
 /* ── 5 · ЕКРАН НЕ ПРИПИСУЄ НОРМУ ──────────────────────────────────── */
 assert(!/рекомендуємо висівати|встановіть норму|припис/i.test(дитинаНорми),
   'the screen must prescribe no seeding rate');
+
+/* ── 6 · F2 · НЕПРИКЛАДНИЙ БАЗИС НЕ СМІЄ ЧИТАТИСЬ ЯК «ТАК» ────────── */
+const НЕПРИКЛАДНИЙ=Object.assign({},СЦЕН_НОРМИ,{
+  scenario_rate_unit:'ESTABLISHED_PLANTS_PER_SQ_M',
+  scenario_from_rate:70, scenario_to_rate:250,
+  farm_action_feasible:false,
+  applicable:false,
+  conditional_delta_y:0.145374,
+  signed_delta_y_central_t_ha:0.145374,
+  applicability:'умовна чутливість моделі LOW · не застосовний до записаної практики за цим базисом',
+  transfer_caveat:'модель оголошена в ESTABLISHED_PLANTS_PER_SQ_M, а господарство цього базису не записує (D19)',
+  scenario_money:{pricing_class:'HYPOTHETICAL_PRICE_SCENARIO',
+                  gross_uah_ha:1090.31,is_farm_actual_money:false},
+});
+state.decisionChild='Норма висіву';
+const непридатна=context.__detail(Object.assign({},НАПРЯМ,
+  {conditional_scenarios:[НЕПРИКЛАДНИЙ]}));
+state.decisionChild=null;
+const блокН=блок(непридатна,'Умовні сценарії наступного сезону','е03-actions');
+assert(/Застосовність:<\/b> ні/.test(блокН),
+  'a model whose basis the farm does not record must read "ні", never "так"');
+assert(!/Застосовність:<\/b> так/.test(блокН),
+  'the contradictory «Застосовність: так» must be gone');
+assert(/не застосовний до записаної практики за цим базисом/i.test(блокН),
+  'the client must see the explicit non-applicability sentence');
+assert(/Не застосовний до записаної практики за цим базисом/.test(блокН),
+  'the money note must repeat that the farm cannot act on this figure');
+assert(/1\s?090,31|1090,31/.test(блокН),
+  'the illustrative figure itself may still be shown');
+assert(!/можливість/.test(блокН),
+  'a non-actionable illustration must not read as a farm monetary opportunity');
+
+/* ── 7 · ВІДʼЄМНА ГРИВНЯ ЧИТАЄТЬСЯ ЯК СПАД, НЕ ЯК ЗИСК ───────────── */
+const ВІДЕМНИЙ=Object.assign({},СЦЕН_НОРМИ,{
+  conditional_delta_y:-0.004865,
+  signed_delta_y_central_t_ha:-0.004865,
+  scenario_money:{pricing_class:'HYPOTHETICAL_PRICE_SCENARIO',
+                  gross_uah_ha:-82.71,is_farm_actual_money:false},
+});
+state.decisionChild='Норма висіву';
+const відємна=context.__detail(Object.assign({},НАПРЯМ,
+  {conditional_scenarios:[ВІДЕМНИЙ]}));
+state.decisionChild=null;
+const блокВ=блок(відємна,'Умовні сценарії наступного сезону','е03-actions');
+assert(/Умовний СПАД сценарію/.test(блокВ),
+  'a negative scenario amount must read as a downside');
+assert(!/можливість/.test(блокВ),
+  'a negative amount must never be labelled a gain or an opportunity');
+assert(!/е03-money-positive/.test(блокВ),
+  'a negative amount must not borrow the positive-money class');
 
 console.log('ok · labelled scenario number, its conditional UAH and no component leak');

@@ -35,11 +35,13 @@ from . import норма_відгук as НВ
 ВЕРСІЯ = "scenario-number/1.0.0"
 
 # ── СТАНИ · кожна відмова названа, і жодна не стає нулем ─────────────────
-ОЦІНЕНО = "SCENARIO_ESTIMATED"
+ОЦІНЕНО = "MODEL_RANGE_SENSITIVITY_ESTIMATED"
 БЕЗ_МОДЕЛІ = "NO_EXPERT_RESPONSE_MODEL_FOR_THIS_CROP_GROUP"
 БЕЗ_ДОВІДКИ = "THE_MATCHED_STRATUM_DECLARES_NO_CONDITION_REFERENCE"
 БЕЗ_БАЗИ = "NO_MEASURED_YIELD_BASE_SO_TONNES_ARE_UNDEFINED"
 БЕЗ_ГЕНОТИПНОЇ = "NO_EXECUTABLE_GENOTYPE_RESPONSE_MODEL_EXISTS"
+# Норми не записано зовсім · це НЕ різновид оцінки.
+НОРМИ_НЕ_ЗАПИСАНО = "NO_RECORDED_RATE"
 
 # Базиси, які це господарство справді записує. Список НЕ є воротами
 # сценарію — він є джерелом ЗАСТЕРЕЖЕННЯ. Різниця принципова й та сама,
@@ -58,7 +60,7 @@ from . import норма_відгук as НВ
 
 # Підпис клієнта. Один на весь шар, щоб жодне число звідси не могло
 # зʼявитися в екрані без слова «сценарій».
-ПІДПИС = "умовний сценарій · не факт господарства"
+ПІДПИС = ("чутливість до смуги джерела · НЕ оцінка записаної норми")
 
 
 def _мітки():
@@ -82,10 +84,28 @@ def _мітки():
         "impersonates_no_accepted_y4": True,
         "summable_with_any_other_stream": False,
         "null_is_never_zero": True,
+        # ── ЧИМ ЦЕ ЧИСЛО НЕ Є · F1 координатора #6119801938 ──────────
+        #
+        # Кінці контрасту — НИЖНІЙ і ВЕРХНІЙ краї смуги ДЖЕРЕЛА, а не
+        # записана норма проти альтернативи. На 450 з 569 поле-сезонів
+        # записаної норми немає взагалі. Тому це чутливість моделі до
+        # власної смуги, і нижче сказано прямо, чим вона НЕ є.
+        "channel": "MODEL_RANGE_SENSITIVITY",
+        "is_an_assessment_of_the_recorded_rate": False,
+        "is_a_historical_advantage_or_disadvantage_of_the_sowing_decision":
+            False,
+        "is_a_selected_achievable_improvement": False,
+        "is_a_calibrated_future_yield_forecast": False,
+        "is_a_proven_value_of_the_recorded_rate": False,
+        "counts_towards_numeric_diagnostic_coverage": False,
+        "counts_towards_eligible_action_coverage": False,
+        "may_not_be_summed_with_component_attribution_or_canonical_loss":
+            True,
     }
 
 
-def норма(культура, контекст, знак, ворота=None):
+def норма(культура, контекст, знак, ворота=None,
+          запис_норми=None):
     """Сценарій ВАРТОСТІ РІШЕННЯ про норму на цьому поле-сезоні.
 
     Кінці сценарію — `condition_reference` страти, до якої поле-сезон
@@ -151,10 +171,33 @@ def норма(культура, контекст, знак, ворота=None):
         "endpoints_are_not_the_farm_median_practice": True,
         "endpoints_are_not_a_proven_optimum_for_this_farm": True,
         "scenario_meaning": (
-            "чого варте саме РІШЕННЯ про норму на цьому полі: наскільки "
-            "різняться два кінці смуги, яку named джерело рекомендує для "
-            "умов цієї страти. Це НЕ те, що господарство сіяло, і НЕ те, "
-            "що воно отримало"),
+            "наскільки різняться НИЖНІЙ і ВЕРХНІЙ краї смуги, яку named "
+            "джерело рекомендує для цієї страти, якщо перенести цю "
+            "різницю на виміряний урожай поля. Це чутливість МОДЕЛІ до "
+            "власної смуги. Це НЕ оцінка норми, яку господарство "
+            "записало, НЕ її історична перевага чи втрата, НЕ обраний "
+            "досяжний приріст і НЕ калібрований прогноз"),
+        "what_would_make_it_an_assessment": (
+            "записана норма на сумісному базисі плюс обґрунтована "
+            "довідка для умов цього поля. Тоді порівнюється ЗАПИСАНЕ "
+            "проти довідки, а не край проти краю"),
+    })
+    # ── СТАН ЗАПИСАНОЇ НОРМИ · назване, а не домислене ───────────────
+    #
+    # F1: на 450 з 569 поле-сезонів норми немає зовсім. Вигадана оцінка
+    # там неприпустима, а порожнє місце нечитабельне — тому стан
+    # названий прямо, і він ЖОДНОГО числа тут не змінює.
+    є_норма = not Н.не_число((запис_норми or {}).get("value")
+                             if isinstance(запис_норми, dict)
+                             else запис_норми)
+    база.update({
+        "recorded_rate_state": (НОРМИ_НЕ_ЗАПИСАНО if not є_норма
+                                else "RECORDED_RATE_PRESENT"),
+        "recorded_rate_is_not_an_input_to_this_sensitivity": True,
+        "why_the_recorded_rate_is_not_used_here": (
+            "ця чутливість міряє смугу джерела від краю до краю. "
+            "Записана норма оцінюється ОКРЕМО, книгою й моделлю, і "
+            "підмінювати одне одним не можна"),
     })
     # ── БАЗИС · ЗАСТЕРЕЖЕННЯ, А НЕ ВОРОТА ────────────────────────────
     #
@@ -162,14 +205,32 @@ def норма(культура, контекст, знак, ворота=None):
     # одиниць, тому `D19` не торкнуто. Але якщо господарство цього
     # базису не пише, діяти за таким числом воно не зможе, і це
     # сказано прямо.
+    # F2 координатора: раніше тут жило ОДНЕ слово «застосовність», і воно
+    # суперечило саме собі — `is_actionable_by_this_farm_as_recorded:
+    # false` поруч із `applicable: True`, а клієнт друкував «так».
+    # Насправді це ТРИ різні питання, і кожне тепер має власне поле.
     базис_моделі = м.get("rate_basis")
     діяльний = базис_моделі in БАЗИСИ_ЗАПИСУ_ГОСПОДАРСТВА
     база.update({
         "scenario_is_expressed_in_the_models_own_declared_basis": True,
         "no_basis_conversion_was_performed": True,
+        "no_measured_tsw_or_emergence_was_assumed": True,
         "farm_records_this_basis": діяльний,
         "farm_recorded_bases": sorted(БАЗИСИ_ЗАПИСУ_ГОСПОДАРСТВА),
+        # 1 · чи взагалі порахувалось · встановлюється нижче за станом
+        # 2 · чи джерело говорить про такі умови
+        "source_applicability": (
+            "STRATUM_MATCHED_BY_ITS_OWN_DECLARED_CONDITION"
+            if (страта.get("condition") or {}) else
+            "STRATUM_DECLARES_NO_CONDITION_SO_IT_ACCEPTS_EVERY_FIELD"),
+        # 3 · чи господарство МОЖЕ діяти за цим числом
+        "farm_action_feasible": діяльний,
         "is_actionable_by_this_farm_as_recorded": діяльний,
+        "three_questions_are_not_one": (
+            "чи модель порахувалась · чи джерело говорить про такі "
+            "умови · чи господарство може діяти за цим базисом. "
+            "Відповіді різні, і зливати їх в одну «застосовність» "
+            "означає ввести читача в помилку"),
     })
     if not діяльний:
         база["transfer_caveat"] = (
@@ -177,6 +238,11 @@ def норма(культура, контекст, знак, ворота=None):
             "записує. Число лишається чинним твердженням ДЖЕРЕЛА про його "
             "власну смугу, але сіяти за ним господарство не може, і "
             "переводити базиси заборонено (D19)" % базис_моделі)
+        база["client_applicability_uk"] = (
+            "не застосовний до записаної практики за цим базисом")
+    else:
+        база["client_applicability_uk"] = (
+            "базис сумісний із записами господарства")
     відгук = Н.експертний_відгук(запис, умови, від, до, базис_моделі)
     база["model_response"] = відгук
     if відгук.get("state") != "EXPERT_RESPONSE_ESTIMATED":
@@ -212,6 +278,43 @@ def норма(культура, контекст, знак, ворота=None):
         no_extrapolation_beyond_the_support=True,
         expert_parameters=страта.get("expert_parameters"),
         the_span_is_a_sensitivity_not_a_credible_interval=True,
+        # ── F3 · ЯКІ ВИМІРИ СПРАВДІ РУХАЮТЬ ЦЮ ОЦІНКУ ────────────────
+        #
+        # Перевірено прогоном по реєстру: СІМ із восьми моделей мають
+        # єдину числову страту БЕЗ предиката, тобто вона приймає будь-яке
+        # поле. Для них різниця між полями — лише множник `Y0`, і це
+        # САМО СОБОЮ не робить відгук специфічним для поля. Тому тут
+        # перелічено, що є дієвим, а що лише прочитано.
+        operative_dimensions=sorted((страта.get("condition") or {}).keys()),
+        read_but_not_operative_dimensions=sorted(
+            к for к in умови
+            if к not in (страта.get("condition") or {})
+            and not к.startswith("no_")
+            and умови.get(к) is not None),
+        the_same_relative_curve_applies_to_every_field_of_this_crop=not bool(
+            страта.get("condition") or {}),
+        what_differs_between_fields_of_this_crop=(
+            "лише виміряний урожай як множник"
+            if not (страта.get("condition") or {}) else
+            "виміряний урожай як множник І страта, підібрана названою "
+            "умовою"),
+        a_different_y0_alone_does_not_make_this_field_specific=True,
+        # ── F4 · НУЛЬ, НАКЛАДЕНИЙ МОДЕЛЛЮ, НЕ Є ВИЯВЛЕНИМ НУЛЕМ ──────
+        #
+        # Гречка: оптимум 300 стоїть РІВНО між двома випробуваними
+        # плечима 250 і 350, а дефіцити зліва й справа однакові. Контраст
+        # між цими кінцями нульовий ЗА ПОБУДОВОЮ. Дослід із двома
+        # плечима центрованого симетричного оптимуму не оцінює, тому
+        # звати цей нуль науково виявленим не можна.
+        zero_is_imposed_by_the_assumed_symmetry=bool(
+            abs(тонни["central"]) < 1e-12
+            and страта.get(
+                "symmetry_is_an_expert_assumption_not_an_observed_equivalence")),
+        why_this_zero_is_not_a_detected_equivalence=страта.get(
+            "why_the_zero_is_model_imposed"),
+        shape_parameters_are_all_expert_assumptions=all(
+            п.get("kind") == "EXPERT_ASSUMPTION"
+            for п in (страта.get("expert_parameters") or [{}])),
         scenario_money=гривня({"low": низ, "central": тонни["central"],
                                "high": верх}, ворота),
         # ── КЛЮЧІ, ЯКІ ЧИТАЄ ЕКРАН ───────────────────────────────────
@@ -221,17 +324,27 @@ def норма(культура, контекст, знак, ворота=None):
         # Канонічне поле `preplanning_gross_uah_per_ha` тут НЕ
         # заповнюється — воно проходить власні ворота в `гроші`, і
         # підставляти його руками означало б їх обійти.
-        action_id="action.adjust_seeding_rate",
+        # Назва НЕ є дією: `action.adjust_seeding_rate` читався б як
+        # готовий припис сівалці, а це чутливість моделі. Тому тут
+        # власний підпис, а не канонічний ідентифікатор дії.
+        display_name="Чутливість до смуги джерела · не оцінка записаної норми",
         unit="t/ha",
         conditional_delta_y=тонни["central"],
         signed_conditional_delta_y=тонни["central"],
         applicability=(
-            "умовний сценарій на моделі LOW: наскільки різняться два "
-            "кінці смуги, яку джерело рекомендує для умов цієї страти. "
-            "Це не записана практика й не припис сівалці"),
+            ("умовна чутливість моделі LOW від НИЖНЬОГО до ВЕРХНЬОГО "
+             "краю смуги джерела. " )
+            + (база.get("client_applicability_uk") or "")
+            + ". Це не записана практика, не припис сівалці й не "
+              "гарантований зиск"),
         horizon="наступний сезон цієї ж культури",
+        # Модель порахувалась — це перше з трьох питань.
+        model_is_evaluable=True,
         method_compatible=True,
-        applicable=True,
+        # «Застосовність» для клієнта означає САМЕ придатність до дії
+        # цього господарства, тому тут стоїть здійсненність, а не
+        # «математика зійшлася».
+        applicable=bool(база.get("farm_action_feasible")),
         # Для КАНОНІЧНОЇ гривні цей рядок справді не допущений, і так
         # і написано. Умовна гривня стоїть окремим рядком із власним
         # класом ціни.
