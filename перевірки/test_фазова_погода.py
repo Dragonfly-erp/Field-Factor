@@ -396,10 +396,34 @@ class РіпакНеОтримуєЧужого(unittest.TestCase):
     """Правила кукурудзи не переносяться на ріпак."""
 
     def test_вікна_ріпака_це_джерельні_вікна_сівби(self):
-        for в in ПФ.вікна_культури(ПФ.РІПАК):
+        """СІВБОВІ вікна ріпаку — джерельні сівбові. Намір збережений.
+
+        Вікон іншого РОДУ ця умова не стосується: весняне фазове вікно
+        не є сівбовим і не має права вдавати ним. Тому фільтр іде за
+        оголошеним родом розміщення, а не за культурою.
+        """
+        сівбові = [в for в in ПФ.вікна_культури(ПФ.РІПАК)
+                   if not в.get("window_is_a_spring_phase_window_"
+                                "not_a_sowing_window")]
+        self.assertTrue(сівбові)
+        for в in сівбові:
             self.assertEqual(в["placement"], "SOURCED_SOWING_WINDOW")
             self.assertTrue(в["window_is_the_sourced_sowing_window_"
                               "not_a_modelled_emergence_lag"])
+
+    def test_весняне_вікно_ріпаку_не_вдає_сівбового(self):
+        весна = [в for в in ПФ.вікна_культури(ПФ.РІПАК)
+                 if в.get("window_is_a_spring_phase_window_not_a_"
+                          "sowing_window")]
+        self.assertEqual(len(весна), 1)
+        в = весна[0]
+        self.assertEqual(в["placement"], "SOURCED_SPRING_PHASE_WINDOW")
+        self.assertNotEqual(в["placement"], "SOURCED_SOWING_WINDOW")
+        self.assertFalse(в.get("w09_eligible"))
+        # Межі взяті з джерела, не вигадані тут.
+        self.assertEqual(в["source_doi"], "10.1017/S0021859614001373")
+        self.assertTrue(в["is_the_sources_own_window_not_a_local_invention"])
+        self.assertEqual((в["from"], в["to"]), ((3, 1), (4, 30)))
 
     def test_жодне_вікно_ріпака_не_придатне_до_W09(self):
         for в in ПФ.вікна_культури(ПФ.РІПАК):

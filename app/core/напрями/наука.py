@@ -81,6 +81,26 @@ from app.core import evidence_runtime as E
 
 # ── ЕКСПЕРТНА МОДЕЛЬ · СТАНИ Й ВИДИ НЕВИЗНАЧЕНОСТІ ───────────────────────
 ЕКСПЕРТНА_ЧУТЛИВІСТЬ = "EXPERT_SENSITIVITY_NOT_A_MEASURED_INTERVAL"
+# Рід форми, що йде через ВИПРОБУВАНІ плечі джерела.
+ФОРМА_НА_ПЛЕЧАХ = "PIECEWISE_LINEAR_ON_SOURCE_ARMS"
+# Рід чутливості, похідної зі СПОСТЕРЕЖЕНОГО розкиду джерела.
+СПОСТЕРЕЖЕНИЙ_РОЗКИД = "OBSERVED_SITE_YEAR_BY_GENOTYPE_SPREAD"
+# Закритий перелік: кожен рід мусить заперечувати довірчий інтервал.
+РОДИ_ЧУТЛИВОСТІ = frozenset((ЕКСПЕРТНА_ЧУТЛИВІСТЬ, СПОСТЕРЕЖЕНИЙ_РОЗКИД))
+
+
+def не_на_плечах_і_не_визнано(м, на_плечах):
+    """Припущену форму треба визнати; форму на плечах — ні."""
+    return (not на_плечах) and м.get("shape_is_an_expert_assumption") is not True
+
+
+def _огортаюча_перетинає_нуль(м):
+    """Чи хоч одна страта САМА показує перетин нуля спостереженим."""
+    for с in (м.get("strata") or ()):
+        о = с.get("observed_signed_envelope_at_the_top_arm") or {}
+        if о.get("envelope_crosses_zero") is True:
+            return True
+    return False
 ПОЗА_ОПОРОЮ_МОДЕЛІ = "RATE_IS_OUTSIDE_THE_MODEL_SUPPORT"
 ОДИНИЦЯ_НЕ_ТА = "RATE_UNIT_DOES_NOT_MATCH_THE_MODEL_BASIS"
 МАСА_БЕЗ_ТКВ = "RATE_IS_A_MASS_AND_NO_THOUSAND_SEED_WEIGHT_IS_RECORDED"
@@ -534,8 +554,32 @@ def відносний_урожай(страта, норма):
     `expert_parameters` кожної страти.
     """
     a, b = float(страта["support_low"]), float(страта["support_high"])
-    опт = float(страта["optimum_rate"])
     x = max(a, min(b, float(норма)))
+    # ── ФОРМА НА СПРАВЖНІХ ПЛЕЧАХ · КОЛИ ДЖЕРЕЛО ЇХ ДАЛО ─────────────
+    #
+    # Квадрат нижче — експертне припущення про гладкість. Там, де
+    # джерело дало ВЛАСНІ випробувані плечі, припускати форму не треба
+    # й не можна: крива йде рівно через спостережені точки, а між
+    # сусідніми плечима лінійно. Це єдине оголошене припущення цього
+    # маршруту, і воно назване в паспорті.
+    #
+    # Перевірено на ріпаку: квадрат давав при 80 сід/м² 0,9918 проти
+    # спостережених 0,9593, тобто втрату занижував утричі. Нав'язувати
+    # дані формі, яка їх не описує, означало б вигадати агрономію.
+    точки = страта.get("response_points")
+    if точки:
+        пари = sorted((float(r), float(v)) for r, v in точки)
+        if x <= пари[0][0]:
+            return пари[0][1]
+        if x >= пари[-1][0]:
+            return пари[-1][1]
+        for (x1, y1), (x2, y2) in zip(пари, пари[1:]):
+            if x1 <= x <= x2:
+                if x2 == x1:
+                    return y1
+                return y1 + (y2 - y1) * (x - x1) / (x2 - x1)
+        return пари[-1][1]
+    опт = float(страта["optimum_rate"])
     if x <= опт:
         доля = 0.0 if опт <= a else ((опт - x) / (опт - a))
         дефіцит = float(страта["deficit_below_optimum"])
@@ -607,7 +651,13 @@ def експертний_відгук(запис, умови, записана_�
                     why="the curve gives a non-positive relative yield at "
                         "the recorded rate, so no ratio is formed")
     центральний = r_альт / r_зап - 1.0
-    ч = м.get("sensitivity") or {}
+    # ── ЧУТЛИВІСТЬ СТРАТИ ПЕРЕВАЖАЄ МОДЕЛЬНУ ─────────────────────────
+    #
+    # Коли страти мають РІЗНИЙ спостережений розкид, одна модельна
+    # трійка не може описати обидві: вона або звузить одну, або роздує
+    # другу. Тому страта має право оголосити власну, і це не послаблює
+    # ворота — множники так само лишаються оголошеними й названими.
+    ч = страта.get("sensitivity") or м.get("sensitivity") or {}
     трійка = {}
     for імʼя in ("low", "central", "high"):
         трійка[імʼя] = round(центральний * float(ч[імʼя]), 6)
@@ -652,7 +702,15 @@ def _перевірити_експертну_модель(ід, запис):
         return проблеми
     if запис.get("evidence_strength") != E.EvidenceStrength.LOW:
         якщо({"problem": "EXPERT_MODEL_MUST_DECLARE_LOW_EVIDENCE_STRENGTH"})
-    if м.get("shape_is_an_expert_assumption") is not True:
+    # ── ФОРМА · ДВА РОДИ, ОБИДВА З ОБОВ'ЯЗКАМИ ───────────────────────
+    #
+    # Форма або ПРИПУЩЕНА (і тоді це визнається прямо), або йде рівно
+    # через ВИПРОБУВАНІ плечі джерела (і тоді визнавати нема чого, але
+    # плечі мусять бути справжніми й перевіреними). Ворота не слабшають:
+    # вони лише перестають вимагати визнання припущення там, де
+    # припущення немає.
+    на_плечах = bool(м.get("shape") == ФОРМА_НА_ПЛЕЧАХ)
+    if не_на_плечах_і_не_визнано(м, на_плечах):
         якщо({"problem": "EXPERT_MODEL_DOES_NOT_ADMIT_ITS_SHAPE_IS_EXPERT"})
     if not м.get("shape"):
         якщо({"problem": "EXPERT_MODEL_WITHOUT_A_NAMED_SHAPE"})
@@ -673,15 +731,29 @@ def _перевірити_експертну_модель(ід, запис):
         якщо({"problem": "EXPERT_MODEL_SUPPORT_UNIT_DIFFERS_FROM_THE_BASIS"})
     # ── ЧУТЛИВІСТЬ · НЕ ДОВІРЧИЙ ІНТЕРВАЛ ────────────────────────────
     ч = м.get("sensitivity") or {}
-    if ч.get("uncertainty_kind") != ЕКСПЕРТНА_ЧУТЛИВІСТЬ:
-        якщо({"problem": "EXPERT_SENSITIVITY_IS_NOT_DECLARED_AS_SUCH"})
-    if ч.get("multipliers_are_expert_assumptions") is not True:
+    рід = ч.get("uncertainty_kind")
+    if рід not in РОДИ_ЧУТЛИВОСТІ:
+        якщо({"problem": "EXPERT_SENSITIVITY_IS_NOT_DECLARED_AS_SUCH",
+              "kind": рід})
+    if рід == СПОСТЕРЕЖЕНИЙ_РОЗКИД:
+        # Похідна з розкиду трійка не є «експертним припущенням», але
+        # мусить прямо сказати, що вона похідна, і не вдавати виміром
+        # невизначеності.
+        if ч.get("multipliers_are_derived_from_the_observed_spread") is not True:
+            якщо({"problem": "OBSERVED_SPREAD_SENSITIVITY_NOT_DECLARED_DERIVED"})
+    elif ч.get("multipliers_are_expert_assumptions") is not True:
         якщо({"problem": "EXPERT_SENSITIVITY_MULTIPLIERS_NOT_ADMITTED"})
+    if ч.get("a_sensitivity_span_is_not_a_confidence_interval") is not True:
+        якщо({"problem": "SENSITIVITY_DOES_NOT_DENY_BEING_A_CONFIDENCE_INTERVAL"})
     низ, центр, верх = ч.get("low"), ч.get("central"), ч.get("high")
     if any(не_число(в) for в in (низ, центр, верх)):
         якщо({"problem": "EXPERT_SENSITIVITY_WITHOUT_THREE_MULTIPLIERS"})
     elif not (float(низ) <= float(центр) <= float(верх)):
-        якщо({"problem": "EXPERT_SENSITIVITY_MULTIPLIERS_NOT_ORDERED"})
+        # Неупорядкована трійка допустима ЛИШЕ коли сама страта
+        # показує, що спостережена огортаюча перетинає нуль. Інакше це
+        # просто помилка, і ворота мусять її ловити.
+        if not _огортаюча_перетинає_нуль(м):
+            якщо({"problem": "EXPERT_SENSITIVITY_MULTIPLIERS_NOT_ORDERED"})
     # ── СТРАТИ УМОВ ──────────────────────────────────────────────────
     страти = м.get("strata")
     if not isinstance(страти, list) or not страти:
@@ -706,6 +778,32 @@ def _перевірити_експертну_модель(ід, запис):
                   "stratum": сід, "state": стан})
             continue
         # Крива страти: оптимум і два боки, обидва оголошені експертними.
+        точки = страта.get("response_points")
+        if на_плечах or точки:
+            if not isinstance(точки, list) or len(точки) < 2:
+                якщо({"problem": "ARMS_SHAPE_WITHOUT_AT_LEAST_TWO_ARMS",
+                      "stratum": сід})
+            else:
+                норми = [п[0] for п in точки]
+                if норми != sorted(норми) or len(set(норми)) != len(норми):
+                    якщо({"problem": "ARMS_ARE_NOT_STRICTLY_ASCENDING",
+                          "stratum": сід})
+                if any(не_число(п[1]) or float(п[1]) <= 0 for п in точки):
+                    якщо({"problem": "ARM_RELATIVE_YIELD_IS_NOT_POSITIVE",
+                          "stratum": сід})
+            for ключ in ("response_points_are_the_sources_own_observed_arms",
+                         "only_assumption_is_linear_interpolation_"
+                         "between_adjacent_arms"):
+                if страта.get(ключ) is not True:
+                    якщо({"problem": "ARMS_SHAPE_WITHOUT_ITS_OWN_DECLARATION",
+                          "missing": ключ, "stratum": сід})
+            if not страта.get("observed_spread_by_arm"):
+                якщо({"problem": "ARMS_SHAPE_WITHOUT_THE_OBSERVED_SPREAD",
+                      "stratum": сід})
+            if не_число(страта.get("optimum_rate")):
+                якщо({"problem": "STRATUM_WITHOUT_A_NUMERIC_OPTIMUM",
+                      "stratum": сід})
+            continue
         if не_число(страта.get("optimum_rate")):
             якщо({"problem": "STRATUM_WITHOUT_A_NUMERIC_OPTIMUM",
                   "stratum": сід})

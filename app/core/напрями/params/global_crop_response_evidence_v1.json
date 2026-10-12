@@ -1,6 +1,6 @@
 {
   "schema": "fieldfactor.global-crop-response-evidence/v1.0",
-  "model_version": "global-crop-response-evidence/1.12.0",
+  "model_version": "global-crop-response-evidence/1.13.0",
   "last_verified": "2026-10-10",
   "what_this_is": "One versioned offline registry of WORLD research facts about genotype and seeding-density yield response. Farm data never enters this file. No country, region, farm or field decides a match: matching uses agronomic context only. Multiple geographically relevant studies are retained with actual experimental population and soil/water context, but no source becomes an executable field coefficient until the recorded alternative and weather/soil/N comparability are established.",
   "runtime_network_access": false,
@@ -2823,7 +2823,7 @@
     },
     {
       "evidence_id": "xm.winter_oilseed_rape.rate_response.v1",
-      "model_version": "1.8.0",
+      "model_version": "2.0.0",
       "subtype": "SEEDING_DENSITY",
       "crop_group": "winter_oilseed_rape",
       "crops_in_the_farm_register": [
@@ -2833,110 +2833,323 @@
       "role": "EXPERT_RESPONSE_MODEL",
       "evidence_strength": "LOW",
       "verified": {
-        "primary_source_read": true,
-        "date": "2026-10-11",
-        "by": "both AHDB pages read in full in this environment",
-        "what_is_absent": "per-rate yield curves and dispersion; the pages state targets and dependencies, not response magnitudes"
+        "primary_source_read": "ABSTRACT_FULL_PLUS_TRANSCRIBED_TABLE_4",
+        "date": "2026-10-12",
+        "by": "повна анотація прочитана через Crossref; таблиця 4 узята з транскрипції методичного пакета PR #71 @b3b002a",
+        "what_is_absent": "SED-и окремих пар і повний текст методики",
+        "crossref_verified": {
+          "resolved_on": "2026-10-12",
+          "resolved_title": "The yield response of oilseed rape to plant population density",
+          "resolved_authors": "Roques S., Berry P.",
+          "journal": "The Journal of Agricultural Science 154(2):305-320"
+        }
       },
       "source": {
-        "authors": "AHDB",
-        "year": 2024,
-        "title": "Early growth stages of oilseed rape (GS0-GS2) and row-spacing effects on achievable stand",
-        "journal": "AHDB knowledge library",
-        "doi": "ahdb.org.uk/knowledge-library/early-growth-stages-of-oilseed-rape-gs0-gs2",
-        "publication_type": "EXTENSION_KNOWLEDGE_LIBRARY_TARGET",
-        "site_years": null,
+        "authors": "Roques S., Berry P.",
+        "year": 2016,
+        "title": "The yield response of oilseed rape to plant population density",
+        "journal": "The Journal of Agricultural Science 154(2):305-320",
+        "doi": "10.1017/S0021859614001373",
+        "publication_type": "EIGHT_SITE_YEAR_SEED_RATE_BY_GENOTYPE_TRIAL",
+        "site_years": 8,
         "countries": 1,
-        "design": "extension target band for established plant population with stated adjustment for establishment losses, plus a row-spacing stand ceiling from a separate project",
-        "water_regime": "RAINFED_NO_IRRIGATION_RECORD"
+        "design": "вісім зимових майданчик-років у Великій Британії, 2009-2012; щонайменше один гібрид і один сорт вільного запилення; п'ять норм від 10 або 20 до 160 або 200 насінин/м²; N 220 кг/га; міжряддя 12,5 см; чотири повторення",
+        "water_regime": "RAINFED_NO_IRRIGATION_RECORD",
+        "what_the_source_itself_concludes": [
+          "оптимальна густота РОСЛИН була <10-39 на м² у шести дослідах і 73->155 на м² у ДВОХ дослідах «with severe spring droughts»",
+          "оптимальна густота нижча для гібридів, ніж для сортів вільного запилення, частково через кращу компенсацію низької густоти",
+          "сівба 30 насінин/м² замість звичних комерційних 70 для гібридів і 100 для сортів підняла б середню валову маржу на 29 фунтів/га"
+        ]
       },
       "overlap_claim_id": "overlap.d1.rate_vs_soil_fertility",
       "expert_model": {
         "rate_basis": "SOWN_SEEDS_PER_HA",
         "rate_basis_is_never_converted": true,
-        "why_no_conversion": "sown seeds, established plants, pure live seeds and kilograms are four different measurements; thousand-seed weight and germination are not recorded by this farm, so no conversion rule exists",
+        "why_no_conversion": "вісь джерела — ПОСІЯНІ насінини на м², тобто та сама виміряна річ, що й у журналі господарства. Перехід м² → га змінює лише масштаб величини, а не те, що виміряно, тому мостика «посіяне → встановлене» цьому маршруту не потрібно ЗОВСІМ. Саме він був найширшим припущенням попередньої версії цієї моделі",
         "support": {
-          "low": 312500,
-          "high": 800000,
+          "low": 100000,
+          "high": 1600000,
           "unit": "SOWN_SEEDS_PER_HA",
-          "derived_from": "the AHDB target of 25-40 ESTABLISHED plants per square metre divided by the declared establishment envelope 0.5-0.8: 25/0.8 = 31.25 and 40/0.5 = 80 plants per square metre of sown seed, i.e. 312 500-800 000 seeds per ha. The transformation is NAMED, not silent",
+          "derived_from": "найнижче й найвище випробувані плеча таблиці 4: 10 і 160 насінин/м²",
           "outside_support_returns": "RATE_IS_OUTSIDE_THE_MODEL_SUPPORT",
           "no_extrapolation_permitted": true
         },
-        "shape": "INTERIOR_OPTIMUM_WITH_TWO_INDEPENDENT_SIDES",
-        "shape_is_an_expert_assumption": true,
-        "shape_formula": "r(x) = 1 - d_side * ((x* - x)/(x* - a))^2 below the optimum and 1 - d_side * ((x - x*)/(b - x*))^2 above it, with r(x*) = 1",
-        "shape_note": "both sides are small because the anchor describes strong compensation; a resilient crop is expressed as shallow deficits, not as no model",
+        "shape": "PIECEWISE_LINEAR_ON_SOURCE_ARMS",
+        "shape_is_an_expert_assumption": false,
+        "shape_formula": "r(x) лінійно між сусідніми ВИПРОБУВАНИМИ плечима; r(40 сід/м²) = 1 за побудовою, бо 40 — єдине плече, спільне всім восьми майданчик-рокам",
+        "shape_note": "форма не припускається: крива проходить рівно через спостережені медіани плечей. Квадратична форма попередньої версії давала при 80 сід/м² 0,9918 проти спостережених 0,9593, тобто занижувала втрату майже втричі",
         "relative_yield_is_a_fraction_of_the_optimum_not_a_yield": true,
         "under_and_over_seeding_are_separate_statements": true,
         "a_plateau_is_expressed_as_a_zero_deficit": true,
         "strata": [
           {
-            "stratum_id": "standard_row_spacing_autumn_sown",
-            "condition": {},
-            "condition_is_an_explicit_default": true,
-            "why_a_default_stratum": "the anchor states one target band for normal row spacing and a separate stand ceiling for wide rows; row spacing is often unrecorded here, so the default stratum is the normal-row one and the wide-row dependency is named as a limit",
-            "optimum_rate": 500000,
-            "deficit_below_optimum": 0.06,
-            "deficit_above_optimum": 0.08,
-            "expert_parameters": [
+            "stratum_id": "spring_rain_deficit",
+            "condition": {
+              "rape_spring_relative_rain": {
+                "below": 0.355
+              }
+            },
+            "why_this_condition": "джерело САМО розділяє свої майданчик-роки за суворою ВЕСНЯНОЮ засухою й повідомляє для цих дослідів істотно вищий оптимум густоти. Дефіцит, яким воно це описує, — березень-квітень",
+            "source_site_years": [
+              "HM11",
+              "RM11",
+              "TT11"
+            ],
+            "source_arms": 30,
+            "response_points": [
+              [
+                100000,
+                0.816484
+              ],
+              [
+                200000,
+                0.888462
+              ],
+              [
+                400000,
+                1.0
+              ],
+              [
+                800000,
+                1.068795
+              ],
+              [
+                1600000,
+                1.080884
+              ]
+            ],
+            "response_points_are_the_sources_own_observed_arms": true,
+            "only_assumption_is_linear_interpolation_between_adjacent_arms": true,
+            "observed_spread_by_arm": [
               {
-                "parameter": "establishment_envelope",
-                "value": [
-                  0.5,
-                  0.8
-                ],
-                "anchored_on": "emergence is NOT measured by this farm. The envelope is an explicit expert range and the central 0.65 is what maps the AHDB established-plant target onto a sown rate. Sown is never equated with emerged",
-                "kind": "EXPERT_ASSUMPTION"
+                "rate_seeds_per_ha": 100000,
+                "arms": 6,
+                "median": 0.816484,
+                "observed_min": 0.803681,
+                "observed_max": 0.897384
               },
               {
-                "parameter": "optimum_rate",
-                "value": 500000,
-                "anchored_on": "the centre of the AHDB target (32.5 established plants per square metre) divided by the central establishment 0.65",
-                "kind": "EXPERT_ASSUMPTION"
+                "rate_seeds_per_ha": 200000,
+                "arms": 6,
+                "median": 0.888462,
+                "observed_min": 0.825153,
+                "observed_max": 1.022133
               },
               {
-                "parameter": "deficit_below_optimum",
-                "value": 0.06,
-                "anchored_on": "the anchor describes oilseed rape as compensating strongly across a wide population range; a small deficit expresses that resilience and the magnitude is expert",
-                "kind": "EXPERT_ASSUMPTION"
+                "rate_seeds_per_ha": 400000,
+                "arms": 6,
+                "median": 1.0,
+                "observed_min": 1.0,
+                "observed_max": 1.0
               },
               {
-                "parameter": "deficit_above_optimum",
-                "value": 0.08,
-                "anchored_on": "thick autumn stands raise lodging and disease pressure; the magnitude is expert",
-                "kind": "EXPERT_ASSUMPTION"
+                "rate_seeds_per_ha": 800000,
+                "arms": 6,
+                "median": 1.068795,
+                "observed_min": 0.992718,
+                "observed_max": 1.251748
               },
               {
-                "parameter": "curve_exponent",
-                "value": 2,
-                "anchored_on": "smoothness assumption only",
-                "kind": "EXPERT_ASSUMPTION"
+                "rate_seeds_per_ha": 1600000,
+                "arms": 6,
+                "median": 1.080884,
+                "observed_min": 0.963783,
+                "observed_max": 1.190909
               }
             ],
+            "observed_signed_envelope_at_the_top_arm": {
+              "contrast": "40 → 160 сід/м²",
+              "median": 0.080884,
+              "observed_min": -0.036217,
+              "observed_max": 0.190909,
+              "envelope_crosses_zero": true,
+              "what_that_means": "розкид майданчик-рік × генотип ШИРШИЙ за медіанний ефект, тому знак усередині страти НЕ встановлений. Це властивість джерела, а не похибка обчислення, і приховувати її гладкою трійкою не можна"
+            },
+            "sensitivity": {
+              "low": -0.447769,
+              "central": 1.0,
+              "high": 2.360286,
+              "uncertainty_kind": "OBSERVED_SITE_YEAR_BY_GENOTYPE_SPREAD",
+              "multipliers_are_derived_from_the_observed_spread": true,
+              "multipliers_are_not_expert_guesses": true,
+              "a_sensitivity_span_is_not_a_confidence_interval": true,
+              "why_a_multiplier_may_be_negative": "спостережена огортаюча перетинає нуль, і множник лише відтворює її краї точно. Знак краю протилежний знаку медіани саме тому, що джерело такий випадок і показало"
+            },
+            "optimum_rate": 1600000,
             "optimum_is_a_located_turning_point": false,
-            "why_no_turning_point_was_located": "AHDB states a TARGET of 25-40 established plants per square metre, not an experimentally fitted optimum; the 500 000 sown-seed curve anchor is that target's middle carried through a declared establishment envelope, so it is an expert anchor and not a located turning point",
+            "why_no_turning_point_was_located": "оптимум тут — НАЙВИЩЕ СПОСТЕРЕЖЕНЕ плече цієї страти, а не знайдена точка повороту: між плечима джерело нічого не міряло, і підставляти туди вершину кривої не можна",
             "optimum_rate_is_the_curve_anchor_not_a_located_optimum": true,
+            "expert_parameters": [
+              {
+                "parameter": "spring_rain_relative_threshold",
+                "value": 0.355,
+                "kind": "EXPERT_THRESHOLD_INSIDE_AN_OBSERVED_GAP",
+                "anchored_on": "середина спостереженого розриву 0,148..0,562 між найвологішим дефіцитним і найсухішим достатнім майданчик-роком. БУДЬ-ЯКЕ значення в цьому інтервалі дає ту саму класифікацію всіх восьми майданчик-років, тому саме число порогу нічого не вирішує"
+              },
+              {
+                "parameter": "linear_interpolation_between_adjacent_arms",
+                "value": 1,
+                "kind": "EXPERT_ASSUMPTION",
+                "anchored_on": "єдине припущення форми цього маршруту. Між сусідніми випробуваними нормами джерело не міряло нічого"
+              }
+            ],
             "condition_reference": {
-              "low": 312500,
-              "high": 615000,
+              "low": 100000,
+              "high": 1600000,
               "unit": "SOWN_SEEDS_PER_HA",
-              "derived_from": "the source-anchored recommendation band for this stratum, clipped to the tested support. the AHDB established-plant target 25-40 per square metre mapped through the central establishment 0.65 (25/0.65 = 38.5 and 40/0.65 = 61.5 sown seeds per square metre)",
+              "derived_from": "нижнє й верхнє ВИПРОБУВАНІ плеча цієї страти; поза ними джерело не міряло, і екстраполяції немає",
               "is_a_region_not_a_point": true,
               "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
               "is_not_a_proven_optimum_for_this_farm": true,
-              "why_it_is_credible_here": "it is the band the named source itself recommends for the conditions this stratum declares, and the field-season was matched to that stratum by its own recorded conditions. It is not this farm's median practice and not a number chosen to produce a monetary comparison"
+              "why_it_is_credible_here": "це смуга, яку named джерело справді випробувало для умов, що відповідають названій ним самим страті, і поле-сезон потрапляє в цю страту власними прочитаними весняними опадами"
+            }
+          },
+          {
+            "stratum_id": "spring_rain_adequate",
+            "condition": {
+              "rape_spring_relative_rain": {
+                "at_or_above": 0.355
+              }
+            },
+            "why_this_condition": "майданчик-роки без суворого весняного дефіциту: тут джерело дає низький оптимум густоти, і його ж економічний висновок рекомендує 30 насінин/м² замість комерційних 70-100",
+            "source_site_years": [
+              "HM09",
+              "HM10",
+              "HM12",
+              "RM12",
+              "TT12"
+            ],
+            "source_arms": 60,
+            "response_points": [
+              [
+                100000,
+                0.941545
+              ],
+              [
+                200000,
+                0.974596
+              ],
+              [
+                400000,
+                1.0
+              ],
+              [
+                800000,
+                0.959295
+              ],
+              [
+                1200000,
+                0.921941
+              ],
+              [
+                1600000,
+                0.926246
+              ]
+            ],
+            "response_points_are_the_sources_own_observed_arms": true,
+            "only_assumption_is_linear_interpolation_between_adjacent_arms": true,
+            "observed_spread_by_arm": [
+              {
+                "rate_seeds_per_ha": 100000,
+                "arms": 9,
+                "median": 0.941545,
+                "observed_min": 0.789625,
+                "observed_max": 1.004608
+              },
+              {
+                "rate_seeds_per_ha": 200000,
+                "arms": 12,
+                "median": 0.974596,
+                "observed_min": 0.908142,
+                "observed_max": 1.007614
+              },
+              {
+                "rate_seeds_per_ha": 400000,
+                "arms": 12,
+                "median": 1.0,
+                "observed_min": 1.0,
+                "observed_max": 1.0
+              },
+              {
+                "rate_seeds_per_ha": 800000,
+                "arms": 12,
+                "median": 0.959295,
+                "observed_min": 0.834101,
+                "observed_max": 1.053333
+              },
+              {
+                "rate_seeds_per_ha": 1200000,
+                "arms": 3,
+                "median": 0.921941,
+                "observed_min": 0.92,
+                "observed_max": 0.973333
+              },
+              {
+                "rate_seeds_per_ha": 1600000,
+                "arms": 12,
+                "median": 0.926246,
+                "observed_min": 0.629032,
+                "observed_max": 1.013333
+              }
+            ],
+            "observed_signed_envelope_at_the_top_arm": {
+              "contrast": "40 → 160 сід/м²",
+              "median": -0.073754,
+              "observed_min": -0.370968,
+              "observed_max": 0.013333,
+              "envelope_crosses_zero": true,
+              "what_that_means": "розкид майданчик-рік × генотип ШИРШИЙ за медіанний ефект, тому знак усередині страти НЕ встановлений. Це властивість джерела, а не похибка обчислення, і приховувати її гладкою трійкою не можна"
+            },
+            "sensitivity": {
+              "low": 5.029822,
+              "central": 1.0,
+              "high": -0.180782,
+              "uncertainty_kind": "OBSERVED_SITE_YEAR_BY_GENOTYPE_SPREAD",
+              "multipliers_are_derived_from_the_observed_spread": true,
+              "multipliers_are_not_expert_guesses": true,
+              "a_sensitivity_span_is_not_a_confidence_interval": true,
+              "why_a_multiplier_may_be_negative": "спостережена огортаюча перетинає нуль, і множник лише відтворює її краї точно. Знак краю протилежний знаку медіани саме тому, що джерело такий випадок і показало"
+            },
+            "optimum_rate": 400000,
+            "optimum_is_a_located_turning_point": false,
+            "why_no_turning_point_was_located": "оптимум тут — НАЙВИЩЕ СПОСТЕРЕЖЕНЕ плече цієї страти, а не знайдена точка повороту: між плечима джерело нічого не міряло, і підставляти туди вершину кривої не можна",
+            "optimum_rate_is_the_curve_anchor_not_a_located_optimum": true,
+            "expert_parameters": [
+              {
+                "parameter": "spring_rain_relative_threshold",
+                "value": 0.355,
+                "kind": "EXPERT_THRESHOLD_INSIDE_AN_OBSERVED_GAP",
+                "anchored_on": "середина спостереженого розриву 0,148..0,562 між найвологішим дефіцитним і найсухішим достатнім майданчик-роком. БУДЬ-ЯКЕ значення в цьому інтервалі дає ту саму класифікацію всіх восьми майданчик-років, тому саме число порогу нічого не вирішує"
+              },
+              {
+                "parameter": "linear_interpolation_between_adjacent_arms",
+                "value": 1,
+                "kind": "EXPERT_ASSUMPTION",
+                "anchored_on": "єдине припущення форми цього маршруту. Між сусідніми випробуваними нормами джерело не міряло нічого"
+              }
+            ],
+            "condition_reference": {
+              "low": 100000,
+              "high": 1600000,
+              "unit": "SOWN_SEEDS_PER_HA",
+              "derived_from": "нижнє й верхнє ВИПРОБУВАНІ плеча цієї страти; поза ними джерело не міряло, і екстраполяції немає",
+              "is_a_region_not_a_point": true,
+              "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
+              "is_not_a_proven_optimum_for_this_farm": true,
+              "why_it_is_credible_here": "це смуга, яку named джерело справді випробувало для умов, що відповідають названій ним самим страті, і поле-сезон потрапляє в цю страту власними прочитаними весняними опадами"
             }
           }
         ],
         "sensitivity": {
-          "low": 0.4,
+          "low": 5.029822,
           "central": 1.0,
-          "high": 1.6,
-          "uncertainty_kind": "EXPERT_SENSITIVITY_NOT_A_MEASURED_INTERVAL",
-          "multipliers_are_expert_assumptions": true,
-          "why_these_multipliers": "the sown-to-established step is itself an expert envelope, so the response span must be wider than for a model declared directly in the farm's own unit",
-          "a_sensitivity_span_is_not_a_confidence_interval": true
+          "high": -0.180782,
+          "uncertainty_kind": "OBSERVED_SITE_YEAR_BY_GENOTYPE_SPREAD",
+          "multipliers_are_derived_from_the_observed_spread": true,
+          "multipliers_are_not_expert_guesses": true,
+          "a_sensitivity_span_is_not_a_confidence_interval": true,
+          "why_a_multiplier_may_be_negative": "спостережена огортаюча перетинає нуль, і множник лише відтворює її краї точно. Знак краю протилежний знаку медіани саме тому, що джерело такий випадок і показало",
+          "note": "модельна трійка лишається лише як запас: кожна страта оголошує ВЛАСНУ, бо їхні спостережені розкиди різні"
         },
         "indicative_band": {
           "low": 312500,
@@ -2949,22 +3162,14 @@
         },
         "band_is_a_recommendation_anchor_not_a_response": true,
         "why_these_read_dimensions_are_not_used": {
-          "cation_exchange_capacity": "no source in this library gave a universal slope per unit of exchange capacity, and Licht et al. 2017 showed the sign of that term flipping between its own sites. A dimension whose sign is unstable in the literature cannot move a point estimate here",
-          "days_tmax_over_30": "heat-stress days are read for audit; no anchor here estimated how they shift the rate response",
-          "growing_season_precipitation_mm": "precipitation IS used by this model's strata; it appears here only when a particular stratum does not condition on it",
-          "heat_sum_above_10": "the heat sum is read because it separates seasons agronomically, but no anchor here fitted a rate response against it",
-          "measured_soil_zone_count": "the number of measured soil zones describes how well the field is known, not how the crop responds to rate",
-          "nitrogen_kg_ha": "the maize anchor reports a rate-by-nitrogen interaction but not its magnitude per arm, so nitrogen is read and named rather than modelled",
-          "organic_matter_percent": "organic matter and exchange capacity are two indicators of ONE fertility mechanism, not two independent bonuses; with no defensible slope for either, neither moves the estimate",
-          "recorded_sowing_date": "sowing date matters agronomically and several anchors cross rate with date, but none of them published per-cell yields this library could carry, so date is not an operative factor here",
-          "row_spacing_cm": "row spacing is decisive for oilseed rape, and the AHDB wide-row work shows a different stand ceiling, but it published no per-spacing rate response. The dependency is named, never silently corrected",
-          "season_et0_mm": "evapotranspiration is read as audit context; no anchor in this library reported a seeding-rate response conditioned on it, so there is no slope to apply and none is invented",
-          "soil_ph": "pH is read for audit; no anchor in this library conditioned a seeding-rate response on it",
-          "soil_texture_class": "texture is read for audit; the anchors report soil types in prose rather than as a modelled factor, so it cannot enter the estimate",
-          "solar_radiation_mj_m2": "radiation is read for audit; no anchor in this library conditioned a rate response on it"
+          "cation_exchange_capacity": "вісім майданчик-років не ідентифікують окремого ґрунтового ефекту від погодного: джерело прямо каже, що контрасти майданчик-років не розділяють ґрунтової й погодної причинності",
+          "organic_matter": "те саме; ЄКО й органіка — один механізм із двома показниками, і складати їх як два незалежні не можна",
+          "soil_texture_class": "те саме",
+          "row_spacing_cm": "усі майданчик-роки джерела мають 12,5 см, тому інших міжрядь ця модель не описує зовсім",
+          "nitrogen_kg_ha": "усі майданчик-роки мають N 220 кг/га; інших доз модель не описує"
         },
         "unmodelled_dimensions_are_disclosed_not_absorbed": true,
-        "no_widening_factor_is_declared_for_them": "a widening multiplier would be one more invented number; the model instead names which dimensions its sensitivity span does not cover",
+        "no_widening_factor_is_declared_for_them": true,
         "derived_rate_conversion": {
           "permitted_by": "Owner clarification relayed 2026-10-11 (coordinator comment 6108302230 section 5): a scientifically or expertly sourced APPROXIMATE thousand-seed weight is permitted where a measured one is missing. It is a SEPARATE derived LOW estimate, never a measured seed count, and it does not license inventing historical observations",
           "recorded_unit_is_preserved_as_recorded": true,
@@ -2974,7 +3179,10 @@
           "target_basis": "SOWN_SEEDS_PER_HA",
           "state": "NO_DEFENSIBLE_THOUSAND_SEED_WEIGHT_ANCHOR",
           "why": "this model's basis is already a count of sown seeds, so no mass conversion is needed for it"
-        }
+        },
+        "operative_dimensions_of_this_model": [
+          "rape_spring_relative_rain"
+        ]
       },
       "source_anchors": [
         {
