@@ -1532,6 +1532,16 @@ window.Фактор03 = (() => {
       ? `<p class="е03-expert-applicability">Придатність входів: ${esc(рівень)}.${непокрито.length?` Смуга чутливості НЕ покриває: ${esc(непокрито.join(', '))} — ці виміри прочитані й названі, але точкову оцінку вони не рухали, і множника розширення для них не вигадано.`:''}</p>`:'';
     if(!isApiNumber(e.signed_delta_y_t_ha))
       return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}${придатність}${пояснення||присуд?'':`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number)||'Присуд не винесено, причина не названа.')}</p>`}${пояснення?`<p class="е03-expert-absent">${esc(пояснення)}</p>`:''}${!присуд&&(e.why||e.why_no_number)?`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number))}</p>`:''}${d1DerivedMarkup(e)}${d1RateReferenceMarkup(e)}</section>`;
+    /* ── ОБЧИСЛЕНИЙ НУЛЬ · ВЛАСНИЙ РЯДОК, НЕ «НЕДОБІР 0» ───────────
+       A=B дає законний нуль (приймання §6.3). Без цієї гілки картка
+       друкувала б «Чого нормі не вистачило: +0,000» червоним тоном —
+       тобто подавала б ЗБІГ норми з довідкою як втрату нульового
+       розміру. Нуль тут результат, і він нейтральний. */
+    if(e.zero_is_a_computed_result_not_a_missing_value)
+      return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}${придатність}
+      <p class="е03-expert-main е03-expert-zero">Недобір від рішення про норму: <strong class="neutral">0,000 т/га</strong> <small>ОБЧИСЛЕНИЙ нуль, не порожнє місце: записана норма вже лежить у довідці умов цієї страти, тому порівнювати її нема з чим. Це НЕ доведена перевага записаної норми й НЕ заробіток.</small></p>
+      <p class="е03-expert-zero-why">Нуль тотожний: ${esc(apiText(e.zero_is_exact_and_needs_no_scale)||'')} Від плато він відрізняється тим, що ${esc(apiText(e.how_this_zero_differs_from_a_plateau)||'')}</p>
+      ${пояснення?`<p class="е03-expert-note">${esc(пояснення)}</p>`:''}${d1DerivedMarkup(e)}${d1RateReferenceMarkup(e)}</section>`;
     const грн=e.expert_modelled_conditional_gross_uah_per_ha;
     const гроші=грн
       ? `<b class="е03-expert-money">${esc(d1SignedMoney(грн))}</b> <small>умовна ВАЛОВА величина недобору за моделлю · не доведені гроші, не проведення й не чистий результат</small>`

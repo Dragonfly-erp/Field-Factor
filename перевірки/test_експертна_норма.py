@@ -240,27 +240,65 @@ class ПрисудПроЗаписануНорму(unittest.TestCase):
     це правильно чи неправильно. Чи втратив він, чи заробив.»
     """
 
-    def test_норма_всередині_довідки_ПРИДАТНА_і_числа_не_дає(self):
+    def test_норма_всередині_довідки_дає_ЗАКОННИЙ_ОБЧИСЛЕНИЙ_НУЛЬ(self):
+        """Приймання §6.3 · «A=B дає законний нуль».
+
+        Раніше цей випадок віддавав `None`, тобто зливався з невідомим,
+        хоч це протилежні твердження: «порівнювати нема з чим, бо норма
+        вже в довідці» проти «нічого не відомо». Тепер нуль ОБЧИСЛЕНИЙ і
+        точний: B := A, тому r(B) - r(A) = 0 тотожно.
+
+        Відсутність кари й заробіток лишаються РІЗНИМИ твердженнями:
+        нуль не є доведеною перевагою записаної норми.
+        """
         r = оцінка("Кукурудза на зерно", 75.0)
         self.assertEqual(r["state"], НВ.ПРИДАТНА)
         self.assertEqual(читання_бібліотеки(r), НВ.ПРИДАТНА)
-        self.assertIsNone(r["signed_delta_y_t_ha"])
+        self.assertEqual(r["signed_delta_y_t_ha"], 0.0)
+        self.assertEqual(r["signed_delta_y_low_t_ha"], 0.0)
+        self.assertEqual(r["signed_delta_y_high_t_ha"], 0.0)
+        self.assertTrue(r["zero_is_a_computed_result_not_a_missing_value"])
+        self.assertTrue(
+            r["zero_means_no_shortfall_is_attributed_to_the_rate_decision"])
+        self.assertTrue(r["zero_is_not_a_flat_or_undetected_response"])
+        self.assertTrue(r["computed_zero_is_a_separate_coverage_class"])
+        # Нуль НЕ є ні заробітком, ні доведеною перевагою.
         self.assertTrue(r["no_quantified_credit_is_defensible"])
-        self.assertTrue(r["this_is_not_a_zero_effect"])
+        self.assertTrue(
+            r["this_is_not_a_proven_advantage_of_the_recorded_rate"])
         self.assertTrue(r["a_suitable_rate_is_a_finding_not_a_missing_value"])
-        self.assertIn("no quantified credit", r["money_withheld_because"])
+        self.assertTrue(r["zero_shortfall_implies_zero_money"])
+
+    def test_обчислений_нуль_не_залежить_ні_від_Y0_ні_від_множників(self):
+        """Нуль тотожний, тому інший виміряний урожай його не рухає."""
+        один = оцінка("Кукурудза на зерно", 75.0)
+        self.assertEqual(один["signed_delta_y_t_ha"], 0.0)
+        self.assertIn("тотожно", один["zero_is_exact_and_needs_no_scale"])
+
+    def test_без_виміряного_врожаю_нуль_НЕ_друкується(self):
+        """Тонни без виміряної бази цей шар не ставить навіть нулем."""
+        r = оцінка("Кукурудза на зерно", 75.0,
+                   знак={"actual_yield_t_ha": None})
+        self.assertEqual(r["state"], НВ.БЕЗ_ВРОЖАЮ)
+        self.assertIsNone(r["signed_delta_y_t_ha"])
+        self.assertTrue(r["verdict_stands_without_a_yield_base"])
 
     def test_придатність_не_те_саме_що_нуль_ефекту(self):
         """Координатор §3 просив цих двох НЕ плутати."""
         придатна = оцінка("Кукурудза на зерно", 75.0)
         без_ефекту = оцінка("Кукурудза на зерно", 75.0, контекст=СУХО)
         self.assertNotEqual(придатна["state"], без_ефекту["state"])
-        self.assertTrue(придатна["this_is_not_a_zero_effect"])
-        self.assertTrue(без_ефекту["undetected_is_not_zero"])
-        # Обидві без числа — але з РІЗНИХ причин, і причини названі.
-        self.assertIsNone(придатна["signed_delta_y_t_ha"])
+        # Тепер вони різняться НЕ лише станом, а й самим числом, і це
+        # рівно те розрізнення, якого просив координатор: обчислений
+        # нуль проти межі роздільності.
+        self.assertEqual(придатна["signed_delta_y_t_ha"], 0.0)
         self.assertIsNone(без_ефекту.get("signed_delta_y_t_ha"))
-        self.assertNotEqual(придатна["why_no_number"], без_ефекту["why"])
+        self.assertTrue(без_ефекту["undetected_is_not_zero"])
+        self.assertTrue(без_ефекту["this_is_a_detection_limit_not_a_proven_zero"])
+        self.assertFalse(
+            без_ефекту.get("zero_is_a_computed_result_not_a_missing_value",
+                           False))
+        self.assertIn("плато", придатна["how_this_zero_differs_from_a_plateau"])
 
     def test_нижче_довідки_дає_ВІДʼЄМНЕ_читання(self):
         r = оцінка("Соняшник", 45.0)
@@ -874,6 +912,67 @@ class ПохіднаКількістьІзМаси(unittest.TestCase):
         self.assertEqual(r["evidence_strength"], "LOW")
 
 
+class ЗаписанеАлеНечитане(unittest.TestCase):
+    """Приймання §6.2 · 4 проблемні записи рахуються ОКРЕМО від 450.
+
+    Знайдено прогоном по справжніх даних: на чотирьох поле-сезонах
+    журнал несе число з одиницею, яка нормою висіву не є («мішк»,
+    обрізаний текст). Шар казав про них «норми не записано» — а це
+    неправда про журнал, і вона ховала саме ті рядки, які варто
+    виправити в даних, а не в коді.
+    """
+
+    def test_нечитана_одиниця_НЕ_те_саме_що_відсутній_запис(self):
+        нечитано = оцінка("Кукурудза на зерно", 47.8, "UNPARSEABLE")
+        немає = НВ.оцінити("Кукурудза на зерно", ВОЛОГО,
+                           {"value": None, "unit_class": None,
+                            "unit_text": None},
+                           ЗНАК, ЦІНА, 1.71)
+        self.assertEqual(нечитано["state"], НВ.НОРМА_НЕЧИТАНА)
+        self.assertEqual(немає["state"], НВ.БЕЗ_НОРМИ)
+        self.assertNotEqual(нечитано["state"], немає["state"])
+        self.assertTrue(нечитано["a_record_exists_but_its_unit_is_unreadable"])
+        self.assertTrue(нечитано["this_is_not_the_same_as_no_record"])
+        self.assertFalse(немає["a_record_exists_but_its_unit_is_unreadable"])
+
+    def test_нечитаній_одиниці_нічого_не_домислюється(self):
+        r = оцінка("Соя", 4.7, "UNPARSEABLE")
+        self.assertEqual(r["state"], НВ.НОРМА_НЕЧИТАНА)
+        self.assertIsNone(r["recorded_rate"])
+        self.assertIsNone(r["recorded_rate_basis"])
+        self.assertIsNone(r.get("signed_delta_y_t_ha"))
+        self.assertTrue(r["no_unit_is_assumed_for_an_unreadable_record"])
+        self.assertTrue(r["no_historical_rate_is_invented"])
+        self.assertTrue(r["smallest_action_that_would_unblock_it"])
+
+    def test_присуд_нечитаного_запису_НЕ_оцінюваний(self):
+        r = оцінка("Ріпак озимий", 15.4, "UNPARSEABLE")
+        self.assertEqual(читання_бібліотеки(r), НВ.НЕ_ОЦІНЮВАНА)
+
+
+class ДваАвторитетиНазвані(unittest.TestCase):
+    """Книжковий присуд і стан бібліотеки стоять у ОДНОМУ обʼєкті.
+
+    Читач payload бачив `suitability: NOT_ASSESSABLE` поруч із `state:
+    RECORDED_RATE_IS_SUITABLE` і не мав як дізнатися, що це два різні
+    авторитети. Числа не змінені; названо, чиє кожне поле.
+    """
+
+    def test_кожне_верхнє_поле_має_названий_авторитет(self):
+        r = оцінка("Кукурудза на зерно", 75.0)
+        self.assertTrue(r["crop_is_governed_by_the_canonical_workbook"])
+        self.assertEqual(r["top_level_suitability_authority"],
+                         "CANONICAL_WORKBOOK")
+        self.assertEqual(r["top_level_state_authority"],
+                         "EXPERT_LIBRARY_RESPONSE_MODEL")
+        self.assertEqual(r["suitability"], r["workbook_rate_verdict"][
+            "suitability"])
+        self.assertEqual(r["state"], r["expert_library_state"])
+        self.assertTrue(r["the_two_readings_are_never_added_or_averaged"])
+        self.assertIn("не складаються", r[
+            "why_the_two_top_level_fields_have_different_authorities"])
+
+
 class ПʼятьСтанівРозрізнені(unittest.TestCase):
     """Координатор #6108397864 §1C і §7.2 · рівно пʼять станів.
 
@@ -907,7 +1006,12 @@ class ПʼятьСтанівРозрізнені(unittest.TestCase):
                   оцінка("Кукурудза на зерно", 75.0, контекст=self.СУХО_М),
                   оцінка("Пшениця озима", 259.0, "KG_PER_HA")):
             знак = r.get("signed_delta_y_t_ha")
-            self.assertTrue(знак is None or знак < 0, r["suitability"])
+            # Нуль дозволений ЛИШЕ як обчислений результат A=B; плюса
+            # не дає жоден стан.
+            self.assertTrue(знак is None or знак <= 0, r["suitability"])
+            if знак == 0.0:
+                self.assertTrue(
+                    r["zero_is_a_computed_result_not_a_missing_value"])
 
     def test_плоский_НЕ_придатний_і_НЕ_нуль_і_НЕ_невідомий(self):
         плоский = оцінка("Кукурудза на зерно", 75.0, контекст=self.СУХО_М)

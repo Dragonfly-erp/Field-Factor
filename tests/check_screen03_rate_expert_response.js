@@ -241,24 +241,50 @@ const придатна=context.__expert(напрям(Object.assign({},ПОВНИ
   state:'RECORDED_RATE_IS_SUITABLE_FOR_THESE_CONDITIONS',
   suitability:'RECORDED_RATE_IS_SUITABLE_FOR_THESE_CONDITIONS',
   recorded_rate:55000,
-  signed_delta_y_t_ha:null,signed_delta_y_low_t_ha:null,
-  signed_delta_y_high_t_ha:null,
+  /* РЕАЛЬНА форма продукту після §6.3: A=B дає ОБЧИСЛЕНИЙ нуль, а не
+     порожнє. Фікстура з `null` тут стерегла б форму, якої продукт уже
+     не віддає, тобто була б порожньою перевіркою. */
+  signed_delta_y_t_ha:0.0,signed_delta_y_low_t_ha:0.0,
+  signed_delta_y_high_t_ha:0.0,
+  zero_is_a_computed_result_not_a_missing_value:true,
+  zero_means_no_shortfall_is_attributed_to_the_rate_decision:true,
+  zero_is_not_a_flat_or_undetected_response:true,
+  zero_is_exact_and_needs_no_scale:'B := A, тому r(B) - r(A) = 0 тотожно',
+  how_this_zero_differs_from_a_plateau:'плато означає, що джерело '
+    +'різниці НЕ РОЗДІЛЬНИЛО на цьому боці кривої',
   forward_opportunity_signed_delta_y_t_ha:null,
   sensitivity_signed_delta_y_t_ha:null,
   no_quantified_credit_is_defensible:true,
-  this_is_not_a_zero_effect:true,
+  this_is_not_a_proven_advantage_of_the_recorded_rate:true,
   a_suitable_rate_is_a_finding_not_a_missing_value:true,
   expert_modelled_conditional_gross_uah_per_ha:null,
-  why_no_number:'a suitable rate earns no quantified credit from this model'})));
+  why_the_zero:'the recorded rate lies inside the condition reference'})));
 assert(/норма підходить цим умовам/.test(придатна),
   'a suitable rate must be stated as a finding in words');
 assert(/НЕ називаємо/.test(придатна)&&/кредиту за цією моделлю не отримує/.test(придатна),
   'and must say plainly that no defensible amount is claimed');
 assert(/НЕ те саме, що нульовий вплив/.test(придатна),
   'and must not be confused with a zero effect');
-/* Жодного числа — ні тонн, ні гривень — у придатному випадку. */
-assert(!/т\/га/.test(придатна),'a suitable rate prints no tonnes');
-assert(!/грн/.test(придатна),'and no money');
+/* ── ОБЧИСЛЕНИЙ НУЛЬ · ВИДИМИЙ І НЕЙТРАЛЬНИЙ ──────────────────────
+   Нуль мусить бути НАДРУКОВАНИЙ: порожнє місце тут читалося б як
+   «невідомо», а це протилежне твердження. */
+assert(/0,000 т\/га/.test(придатна),
+  'A=B must print its computed zero, not an empty space');
+assert(/ОБЧИСЛЕНИЙ нуль, не порожнє місце/.test(придатна),
+  'and must say in words that this zero is a result, not a gap');
+/* І він НЕ має подаватися як втрата. */
+assert(!/Чого нормі не вистачило/.test(придатна),
+  'a computed zero must not be worded as a shortfall');
+assert(/<strong class="neutral">0,000 т\/га<\/strong>/.test(придатна),
+  'and must carry the neutral tone, never the negative one');
+assert(!/class="negative"/.test(придатна),
+  'nothing in the computed-zero card may be styled as a loss');
+/* Нуль не є заробітком і не є плато. */
+assert(/НЕ доведена перевага записаної норми/.test(придатна),
+  'the zero must deny being a proven advantage of the recorded rate');
+assert(/Від плато він відрізняється/.test(придатна),
+  'and must say how it differs from a plateau');
+assert(!/грн/.test(придатна),'a computed zero prints no money');
 /* Довідка умов усе одно видна: присуд без неї не читається. */
 assert(/Довідка для умов цього поле-сезону/.test(придатна),
   'the condition reference stays visible even where there is no number');
