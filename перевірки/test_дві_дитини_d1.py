@@ -177,67 +177,138 @@ class АдаптерСівби(unittest.TestCase):
 
 
 class ДваПолюсиДваПоходженняДляОБОХСкладових(unittest.TestCase):
-    """Приймання · 2×2 мусить існувати для ОБОХ складових.
+    """Приймання Власника, пункт 2 · клітини виводяться з ДОСТУПНОСТІ.
 
-    Матриця була ЛИШЕ в норми, тому дитина «Гібрид / сорт» показувала
-    ТИШУ там, де мусила показати ПРИЧИНУ. Жодного числа генотипна
-    матриця не народжує: вона народжує чотири клітини, у кожної власна
-    названа причина порожнечі.
+    ЩО БУЛО НЕ ТАК. Попередня редакція зашивала `None` в усі чотири
+    клітини, копіювала однакову причину в минуле й майбутнє, і
+    оголошувала «господарство не сіяло двох генотипів однієї культури в
+    одному сезоні» НЕЗМІННИМ фактом. На справжніх даних це виявилось
+    хибним ДВІЧІ: таких контрастів у господарства 36, і вони давно
+    рахуються.
+
+    Тому тут перевіряється рівно те, що нічого не зашито: та сама
+    матриця на РІЗНИХ входах дає різні клітини.
     """
 
     @staticmethod
-    def _матриця(сценарне=None):
+    def _матриця(сценарне=None, локальне=None):
         from app.core.напрями import гібрид_d1 as D1
-        return D1._генотипна_матриця(сценарне)
+        return D1._генотипна_матриця(сценарне, локальне, None, None)
 
-    def test_чотири_клітини_є_і_всі_порожні(self):
+    # Локальний контраст, який СПРАВДІ порахувався · форма як у продукті.
+    ПОРАХОВАНИЙ = {
+        "status": "ESTIMATED",
+        "evidence_class": "LOCAL_OBSERVATIONAL_ASSOCIATION",
+        "strength": "LOW",
+        "ratio_alternative_over_recorded": 1.00959,
+        "recorded_arm_mean_c_ha": 130.35,
+        "alternative_arm_mean_c_ha": 131.6,
+        "recorded_arm_fields": 2,
+        "alternative_arm_fields": 1,
+        "alternative_hybrids_pooled": ["ІНШИЙ-1"],
+        "alternative_arm_is_pooled_not_cherry_picked": True,
+    }
+    БЕЗ_ПЛЕЧЕЙ = {
+        "status": "NOT_ESTIMATED",
+        "why": "NO_COMPARABLE_LOCAL_CONTRAST_ARMS",
+        "peers_with_the_same_hybrid": 0,
+        "peers_with_another_hybrid": 3,
+        "what_would_be_needed": "at least one OTHER field with the same "
+                                "recorded hybrid and one with a different "
+                                "hybrid, same crop, same season",
+    }
+
+    def test_порахований_контраст_НАПОЛНЮЄ_внутрішню_клітину(self):
+        """Головне: наявність контрасту більше не заперечується."""
+        к = self._матриця(локальне=self.ПОРАХОВАНИЙ)[
+            "past"]["INTERNAL_FARM_EVIDENCE"]
+        self.assertEqual(к["state"], "INTERNAL_OBSERVED_CONTRAST_ESTIMATED")
+        self.assertEqual(к["ratio_alternative_over_recorded"], 1.00959)
+        self.assertEqual(к["recorded_arm_fields"], 2)
+        self.assertEqual(к["alternative_arm_fields"], 1)
+        self.assertEqual(к["evidence_class"],
+                         "LOCAL_OBSERVATIONAL_ASSOCIATION")
+        self.assertTrue(к["is_observational_not_causal"])
+        self.assertTrue(к["randomisation_was_not_performed"])
+        self.assertTrue(к["is_not_presented_as_causal_proof"])
+
+    def test_та_сама_матриця_на_ІНШИХ_входах_дає_інші_клітини(self):
+        """Це і є перевірка «іншого господарства» в найдешевшій формі."""
+        з_контрастом = self._матриця(локальне=self.ПОРАХОВАНИЙ)
+        без_плечей = self._матриця(локальне=self.БЕЗ_ПЛЕЧЕЙ)
+        порожня = self._матриця()
+        стани = {м["past"]["INTERNAL_FARM_EVIDENCE"]["state"]
+                 for м in (з_контрастом, без_плечей, порожня)}
+        self.assertEqual(len(стани), 3, стани)
+        # І жоден із трьох не стверджує незмінного факту про господарство.
+        for м in (з_контрастом, без_плечей, порожня):
+            self.assertTrue(м["availability_is_derived_from_evidence_not_"
+                              "hardcoded"])
+            self.assertTrue(
+                м["nothing_here_asserts_a_permanent_fact_about_any_farm"])
+
+    def test_без_плечей_клітина_несе_ЛІЧИЛЬНИКИ_і_потрібну_дію(self):
+        к = self._матриця(локальне=self.БЕЗ_ПЛЕЧЕЙ)[
+            "past"]["INTERNAL_FARM_EVIDENCE"]
+        self.assertEqual(к["state"], "NOT_ESTIMATED")
+        self.assertEqual(к["recorded_arm_fields"], 0)
+        self.assertEqual(к["alternative_arm_fields"], 3)
+        self.assertIn("same recorded hybrid", к["what_would_be_needed"])
+        self.assertTrue(к["derived_from_actual_peer_availability_not_a_"
+                          "hardcoded_claim"])
+
+    def test_полюси_НЕ_діляться_причиною(self):
+        """Копія причини в минуле й майбутнє була окремим дефектом."""
+        м = self._матриця(локальне=self.ПОРАХОВАНИЙ)
+        мин = м["past"]["INTERNAL_FARM_EVIDENCE"]
+        майб = м["future"]["INTERNAL_FARM_EVIDENCE"]
+        self.assertNotEqual(мин["state"], майб["state"])
+        self.assertNotEqual(мин.get("why_absent"), майб.get("why_absent"))
+        self.assertTrue(м["poles_do_not_share_a_reason"])
+        # Майбутнє прямо каже, що минуле не є прогнозом.
+        self.assertEqual(майб["state"], "NOT_RUN_FOR_THIS_HORIZON")
+        self.assertTrue(майб["the_future_is_not_the_past_with_a_new_label"])
+        self.assertTrue(майб["this_pole_needs_its_own_basis_not_the_past_one"])
+        # І не приховує, що минулий контраст існує.
+        self.assertTrue(майб["internal_past_contrast_exists"])
+
+    def test_зовнішнє_походження_не_копіюється_у_внутрішнє(self):
+        сц = {"genotype": {
+            "state": "GENOTYPE_ERA_DELTA_ESTIMATED_INSIDE_THE_DECLARED_DOMAIN",
+            "signed_delta_y_central_t_ha": 0.46,
+            "is_a_declared_test_or_future_example": True}}
+        м = self._матриця(сц, локальне=self.БЕЗ_ПЛЕЧЕЙ)
+        зовні = м["past"]["EXTERNAL_LIBRARY_EVIDENCE"]
+        всередині = м["past"]["INTERNAL_FARM_EVIDENCE"]
+        self.assertEqual(зовні["signed_t_ha"], 0.46)
+        self.assertIsNone(всередині["signed_t_ha"])
+        self.assertTrue(всередині["no_external_result_was_copied_into_this_"
+                                  "cell"])
+        self.assertTrue(м["no_origin_was_copied_into_another"])
+        self.assertTrue(
+            зовні["must_not_be_counted_as_farm_historical_coverage"])
+
+    def test_порожні_клітини_НЕ_нулі_й_не_заповнені_силою(self):
         м = self._матриця()
-        self.assertEqual(м["poles"], ["past", "future"])
-        self.assertEqual(м["origins"], ["INTERNAL_FARM_EVIDENCE",
-                                        "EXTERNAL_LIBRARY_EVIDENCE"])
         self.assertEqual(м["filled_cell_count"], 0)
+        self.assertTrue(м["no_cell_was_force_filled"])
+        self.assertTrue(м["empty_cells_are_never_zeros"])
+        self.assertFalse(м["cells_are_summable"])
         for полюс in ("past", "future"):
             for пох in м["origins"]:
                 к = м[полюс][пох]
                 self.assertIsNone(к["signed_t_ha"])
-                self.assertIsNone(к["signed_uah_per_ha"])
-                self.assertEqual(к["state"], "NO_NUMBER_IN_THIS_CELL")
-
-    def test_КОЖНА_порожня_клітина_несе_НАЗВАНУ_причину(self):
-        м = self._матриця()
-        self.assertTrue(м["every_empty_cell_carries_a_named_reason"])
-        for полюс in ("past", "future"):
-            for пох in м["origins"]:
-                к = м[полюс][пох]
                 self.assertTrue(к["why_absent"], (полюс, пох))
                 self.assertTrue(к["empty_is_not_zero"])
 
-    def test_внутрішнє_походження_дає_найменшу_потрібну_дію(self):
-        м = self._матриця()
-        к = м["past"]["INTERNAL_FARM_EVIDENCE"]
-        self.assertIn("парного контрасту", к["why_absent"])
-        self.assertIn("два різні генотипи",
-                      к["smallest_action_that_would_fill_it"])
-
-    def test_зовнішнє_походження_несе_стан_самої_моделі(self):
-        сц = {"genotype": {
-            "state": "GENOTYPE_ERA_SLOPE_DOMAIN_EXCLUDES_THIS_FIELD",
-            "why": "область моделі це поле виключає"}}
-        м = self._матриця(сц)
-        к = м["future"]["EXTERNAL_LIBRARY_EVIDENCE"]
-        self.assertTrue(к["the_models_own_domain_excludes_this_field"])
-        self.assertEqual(к["model_state"],
-                         "GENOTYPE_ERA_SLOPE_DOMAIN_EXCLUDES_THIS_FIELD")
-        self.assertIn("виключає", к["why_absent"])
-
-    def test_клітини_НЕ_складаються_і_складова_НЕ_повна(self):
-        м = self._матриця()
-        self.assertFalse(м["cells_are_summable"])
-        self.assertIn("двічі", м["why_not_summable"])
-        self.assertTrue(м["this_component_is_not_numerically_complete"])
-        self.assertTrue(
-            м["the_rate_neither_hides_nor_supplies_the_genotype_number"])
-        self.assertTrue(м["a_genotype_passport_is_not_a_quantified_effect"])
+    def test_повнота_складової_рахується_а_не_оголошується(self):
+        порожня = self._матриця()
+        з_числом = self._матриця({"genotype": {
+            "state": "GENOTYPE_ERA_DELTA_ESTIMATED_INSIDE_THE_DECLARED_DOMAIN",
+            "signed_delta_y_central_t_ha": 0.46}})
+        self.assertFalse(порожня["this_component_is_numerically_complete"])
+        self.assertTrue(з_числом["this_component_is_numerically_complete"])
+        self.assertEqual(з_числом["filled_cell_count"], 2)
 
 
 class ГотовністьПланування(unittest.TestCase):
