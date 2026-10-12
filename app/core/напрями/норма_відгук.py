@@ -799,7 +799,19 @@ def _мтн_сценарій(модель_запис, страта, похідн
                                    .get("thousand_seed_weight") or {}).get(
                                        "source_url"),
         "derived_count_interval": [низ, верх],
-        "derived_count_unit": основа,
+        # ── ОДИНИЦЯ ПОХІДНОЇ КІЛЬКОСТІ · БАЗИС МОДЕЛІ, НЕ ЗАПИСУ ─────
+        #
+        # ЗНАЙДЕНО ПРИ ПІДКЛЮЧЕННІ ДО ЕКРАНА, І ЦЕ БУВ МІЙ ВЛАСНИЙ
+        # ДЕФЕКТ. Тут стояла `основа` — базис ЗАПИСАНОЇ норми, тобто
+        # `KG_PER_HA`. Інтервал же виражений у кількості насінин, у
+        # базисі МОДЕЛІ. Підпис казав «кг/га» над числом 5 555 555, і
+        # це рівно той тихий знак рівності між базисами, який `D19`
+        # забороняє. Записана маса лишається в кілограмах окремим
+        # ключем і нікуди не переводиться.
+        "derived_count_unit": похідне.get("target_basis")
+                              or м.get("rate_basis"),
+        "recorded_mass_unit": основа,
+        "the_derived_count_and_the_recorded_mass_are_different_bases": True,
         "formula": (м.get("derived_rate_conversion") or {}).get("formula"),
         "a_confirmed_lot_value_replaces_this_assumption": True,
     }
@@ -827,6 +839,13 @@ def _мтн_сценарій(модель_запис, страта, похідн
         підсмуга = [round(г / в_верх * 1000.0, 3),
                     round(г / в_низ * 1000.0, 3)] if в_низ and в_верх else None
     кінці = []
+    # Та сама поправка, що в названих парах: край смуги, яку джерело
+    # лише ВИПРОБУВАЛО, не є його рекомендацією, і сценарій не має
+    # права називати його інакше, ніж фактичний маршрут поруч.
+    рід = рід_довідки(страта)
+    придатність_альт = ("SOURCE_RECOMMENDED_FOR_THIS_STRATUM"
+                        if рід == Н.РЕКОМЕНДОВАНА_СМУГА
+                        else "TESTED_SUPPORT_EDGE_NOT_A_RECOMMENDATION")
     for імʼя, значення in (("DERIVED_LOW_COUNT_CLIPPED_TO_SUPPORT", в_низ),
                            ("DERIVED_HIGH_COUNT_CLIPPED_TO_SUPPORT", в_верх)):
         for альт_імʼя, альт in (("THE_LOW_EDGE_OF_THE_CONDITION_REFERENCE",
@@ -846,6 +865,7 @@ def _мтн_сценарій(модель_запис, страта, похідн
                               "derived_rate": значення,
                               "alternative": альт_імʼя,
                               "alternative_rate": альт,
+                              "alternative_applicability": придатність_альт,
                               "state": відгук.get("state"),
                               "signed_delta_y_t_ha": None,
                               "why": відгук.get("why")})
@@ -855,6 +875,7 @@ def _мтн_сценарій(модель_запис, страта, похідн
             кінці.append({
                 "derived_endpoint": імʼя, "derived_rate": значення,
                 "alternative": альт_імʼя, "alternative_rate": альт,
+                "alternative_applicability": придатність_альт,
                 "state": ("MODELLED_PAIR_EFFECT_ESTIMATED" if дy is not None
                           else БЕЗ_ВРОЖАЮ),
                 "signed_delta_y_t_ha": дy,
@@ -881,6 +902,7 @@ def _мтн_сценарій(модель_запис, страта, похідн
             "немає, бо немає єдиної М1000. Середина інтервалу не є "
             "відповіддю й показується лише як орієнтир"),
         conditional_span_t_ha=([min(числа), max(числа)] if числа else None),
+        condition_reference_kind=рід,
         span_is_attributable_to_the_tsw_assumption=True,
         a_span_from_an_assumption_is_not_a_confidence_interval=True,
     )

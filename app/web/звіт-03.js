@@ -1282,7 +1282,37 @@ window.Фактор03 = (() => {
     SUITABILITY_IS_NOT_ASSESSABLE_FOR_THIS_FIELD_SEASON:{
       слово:'придатність не оцінювана',тон:'unknown',
       пояснення:'Присуду про норму тут винести не з чого, і причина названа окремо. Це не нуль і не «все гаразд».'},
+    /* Входження у ВИПРОБУВАНУ смугу не є присудом придатності. Там, де
+       джерело рекомендованої смуги для цієї страти не друкує, присуд
+       прямо оголошується не винесеним — а не підмінюється словом
+       «підходить». */
+    SUITABILITY_NOT_ASSESSED_NO_AGRONOMIC_REFERENCE_EXISTS:{
+      слово:'придатність НЕ оцінюється · агрономічного орієнтира немає',тон:'unknown',
+      пояснення:'Записана норма лежить усередині смуги, яку джерело ВИПРОБУВАЛО, і це дозволяє рахувати контраст проти названої альтернативи. Але рекомендованої смуги для цих умов джерело не друкує, тому придатність самої норми не оцінюється — ні як придатна, ні як непридатна. Можливий недобір від рішення про норму цим НЕ виключений.'},
   };
+  /* ── ЧИМ Є СМУГА · РЕКОМЕНДАЦІЄЮ АБО МЕЖАМИ ДОСЛІДУ ──────────────
+     Без цього рядка читач бачив смугу «100 000 – 1 600 000» і читав її
+     як пораду. Шістнадцятикратний розмах випробуваних доз порадою не
+     є, і екран мусить це казати словом. */
+  const d1RefKindWords={
+    SOURCE_RECOMMENDED_BAND_FOR_THIS_STRATUM:
+      'це смуга, яку named джерело САМО рекомендує для оголошених умов',
+    TESTED_SUPPORT_EXTREMES_ONLY:
+      'це лише нижнє й верхнє плеча, які джерело ВИПРОБУВАЛО — не смуга доброї практики',
+  };
+  function d1ReferenceKindMarkup(e) {
+    const o=e?.agronomic_reference;
+    const рід=String(e?.condition_reference_kind||'').trim();
+    if(!рід&&!o)return '';
+    const слова=d1RefKindWords[рід];
+    const опора=e?.numerically_supported_domain||{};
+    const межі=(isApiNumber(опора.low)&&isApiNumber(опора.high))
+      ? ` Числова опора моделі: <b>${esc(d1RateNumber(опора.low,опора.unit))} – ${esc(d1RateNumber(опора.high,опора.unit))}</b> — усередині неї модель вміє РАХУВАТИ, і це не те саме, що придатність.`:'';
+    const чому=(o&&o.exists===false&&o.why_absent)
+      ? ` ${esc(apiText(o.why_absent))}`
+      : (o&&o.justification?` Підстава смуги: ${esc(apiText(o.justification))}`:'');
+    return `<p class="е03-expert-refkind">Чим є ця смуга: ${esc(слова||рід||'рід смуги не оголошено')}.${чому}${межі}</p>`;
+  }
   const d1RateVerdict=value=>d1RateVerdicts[String(value||'').trim()]||null;
   /* ПРИДАТНІСТЬ ВХОДІВ. Координатор #6108302230 §2: межу треба
      РОЗКРИТИ, а не вдавати, що вимір «врахований». Тому рівень видно,
@@ -1362,13 +1392,74 @@ window.Фактор03 = (() => {
     const інтервал=isApiNumber(d.derived_low)&&isApiNumber(d.derived_high)
       ? `<p class="е03-derived-interval">Похідна кількість із маси: <b>${esc(d1RateNumber(d.derived_low,d.target_basis))} – ${esc(d1RateNumber(d.derived_high,d.target_basis))}</b> за припущеної маси тисячі насінин ${esc(String((d.thousand_seed_weight_assumed_g||[]).join('–')))} г${d.second_assumption_range?` і польової схожості ${esc(String(d.second_assumption_range.map(v=>Math.round(v*100)+' %').join('–')))}`:''}. Перевірена опора моделі: ${esc(d1RateNumber(d.support_low,d.target_basis))} – ${esc(d1RateNumber(d.support_high,d.target_basis))}.</p>`:'';
     return `<div class="е03-derived"><p class="е03-derived-state">${esc(стан||'стан похідного перетворення не названо')}.</p>${інтервал}
-      <p class="е03-derived-note">Це ОКРЕМА похідна оцінка низької доказовості, а НЕ виміряна кількість насінин: ні маси тисячі насінин, ні схожості в даних господарства немає ніде. Записана норма лишається в кілограмах такою, як її записали. Відповідь тут — весь інтервал, а не його середина.</p>
+      <p class="е03-derived-note">Це ОКРЕМА похідна оцінка низької доказовості, а НЕ виміряна кількість насінин.${d.rests_on_an_assumed_tsw_not_a_measured_one===false
+          ? ' Маса тисячі насінин ПАРТІЇ тут виміряна, тому інтервал стискається в точку, а перетворення маси в кількість є перетворенням одиниці, а не підстановкою припущення.'
+          : ' Виміру маси тисячі насінин для ЦІЄЇ партії в даних немає, тому її значення припущене; це твердження про цей запис, а не про господарство взагалі.'} Записана норма лишається в кілограмах такою, як її записали. Відповідь тут — весь інтервал, а не його середина.</p>
       <details class="е03-derived-why"><summary>Звідки припущення?</summary>${d.thousand_seed_weight_source?`<p>${esc(d.thousand_seed_weight_source)}</p>`:''}${d.thousand_seed_weight_doi?`<p>DOI ${esc(d.thousand_seed_weight_doi)}</p>`:''}${d.thousand_seed_weight_primary_source_read===false?'<p>Повний текст цього джерела з цього середовища недосяжний: діапазон прочитано з реферату, і це сказано тут, а не замовчано.</p>':''}${d.what_the_tsw_source_does_not_give?`<p><b>Чого джерело НЕ дає:</b> ${esc(d.what_the_tsw_source_does_not_give)}</p>`:''}${d.second_assumption_source?`<p><b>Друге припущення (${esc(d.second_assumption||'')}):</b> ${esc(d.second_assumption_source)}</p>`:''}${d.why?`<p>${esc(d.why)}</p>`:''}${d.why_this_state?`<p>${esc(d.why_this_state)}</p>`:''}</details></div>`;
   }
   /* GO §C: там, де числа бути не може, поле-сезон не лишається в тиші —
      поруч із названою відмовою стоїть агрономічна довідка В ТІЙ САМІЙ
      одиниці. Довідка нічого не рахує: ні тонн, ні гривень, ні оптимуму,
      і відношення до смуги тут — не присуд практиці. */
+  /* ── СЦЕНАРІЙ ПРИПУЩЕНОЇ М1000 · ОКРЕМИЙ КАНАЛ, НЕ ФАКТ ──────────
+     ЩО БУЛО НЕ ТАК. `modelled_tsw_scenario` рахувався й виходив у
+     payload, а екран показував лише ПОХІДНУ КІЛЬКІСТЬ із
+     `derived_count_from_mass` — тобто інтервал насінин без жодного
+     умовного ефекту. Читач бачив припущення й не бачив, що воно дає.
+
+     Фактичний канал тут не торкається: `D18` лишається, записана маса
+     лишається в кілограмах, а припущена М1000 не стає виміряною.
+     Відповідь — весь інтервал, а не його середина, і підсмуга М1000,
+     яка лишає кількість в опорі, названа прямо. */
+  const d1TswStates={
+    MODELLED_TSW_SCENARIO_ESTIMATED:'умовний ефект обчислено на припущеній М1000',
+    MODELLED_TSW_SCENARIO_PRODUCED_NO_NUMBER:'сценарій числа не дав',
+    NO_DERIVED_INTERVAL_SO_NO_SCENARIO:'похідного інтервалу немає, тому сценарій ні на чому будувати',
+    DERIVED_INTERVAL_IS_WHOLLY_OUTSIDE_THE_SUPPORT_SO_NO_SCENARIO:
+      'весь похідний інтервал поза випробуваною опорою моделі — там рахувати означало б екстраполювати',
+  };
+  const d1TswEndpoints={
+    DERIVED_LOW_COUNT_CLIPPED_TO_SUPPORT:'нижній кінець похідної кількості (у опорі)',
+    DERIVED_HIGH_COUNT_CLIPPED_TO_SUPPORT:'верхній кінець похідної кількості (у опорі)',
+  };
+  function d1TswScenarioMarkup(e) {
+    const с=e?.modelled_tsw_scenario;
+    if(!с)return '';
+    const стан=d1TswStates[String(с.state||'').trim()];
+    const маса=isApiNumber(с.recorded_mass_is_kept_as_recorded)
+      ? `<p class="е03-tsw-mass">Записана маса лишається як записано: <b>${esc(d1RateNumber(с.recorded_mass_is_kept_as_recorded,с.recorded_mass_unit))}</b>. Її ніхто не переводив: похідна кількість стоїть в ІНШОМУ базисі й поруч, а не замість неї.</p>`:'';
+    const мтн=(с.assumed_tsw_g||[]).length
+      ? `<p class="е03-tsw-assumed">Припущена маса тисячі насінин: <b>${esc((с.assumed_tsw_g||[]).join('–'))} г</b>${с.assumed_tsw_role?` <small>(роль: ${esc(String(с.assumed_tsw_role))})</small>`:''}${с.assumed_tsw_source_url?` <small>джерело: ${esc(String(с.assumed_tsw_source_url))}</small>`:''}. Це ПРИПУЩЕННЯ, а не вимір партії; підтверджене значення партії його замінює.</p>`:'';
+    const кільк=(с.derived_count_interval||[]).length===2&&isApiNumber(с.derived_count_interval[0])
+      ? `<p class="е03-tsw-derived">Похідна кількість: <b>${esc(d1RateNumber(с.derived_count_interval[0],с.derived_count_unit))} – ${esc(d1RateNumber(с.derived_count_interval[1],с.derived_count_unit))}</b>${с.formula?` <small>${esc(String(с.formula))}</small>`:''}.</p>`:'';
+    const відсік=с.interval_was_clipped_to_the_support&&(с.clipped_count_interval||[]).length===2
+      ? `<p class="е03-tsw-clip">Оцінюється лише та частина інтервалу, яка справді в опорі: <b>${esc(d1RateNumber(с.clipped_count_interval[0],с.derived_count_unit))} – ${esc(d1RateNumber(с.clipped_count_interval[1],с.derived_count_unit))}</b>${(с.tsw_subrange_that_puts_the_count_inside_the_support_g||[]).length===2?`, і дає її підсмуга М1000 <b>${esc((с.tsw_subrange_that_puts_the_count_inside_the_support_g||[]).join('–'))} г</b>`:''}. ${esc(apiText(с.why_clipping_is_not_extrapolation)||'')}</p>`:'';
+    const рядки=(с.effects_by_derived_endpoint||[]).map(к=>{
+      const є=isApiNumber(к.signed_delta_y_t_ha);
+      const n=є?Number(к.signed_delta_y_t_ha):null;
+      const тон=n===null?'neutral':n>0?'positive':n<0?'negative':'neutral';
+      const альтНазва=(к.alternative_applicability==='TESTED_SUPPORT_EDGE_NOT_A_RECOMMENDATION')
+        ? `${esc(d1TswAltWords[к.alternative]||к.alternative)} <small>(край ЛИШЕ випробуваної смуги, не рекомендація джерела)</small>`
+        : esc(d1TswAltWords[к.alternative]||к.alternative);
+      return `<li><b>${esc(d1TswEndpoints[к.derived_endpoint]||к.derived_endpoint)}</b> ${esc(d1RateNumber(к.derived_rate,с.derived_count_unit))} проти ${альтНазва} ${esc(d1RateNumber(к.alternative_rate,с.derived_count_unit))}: `
+        +(є?`<strong class="${тон}">${esc(d1SignedTonnes(к.signed_delta_y_t_ha))}</strong>`
+            :`<em class="е03-expert-absent">числа немає — ${esc(apiText(к.state)||'')}${к.why?` · ${esc(apiText(к.why))}`:''}</em>`)
+        +'</li>';}).join('');
+    const смуга=(с.conditional_span_t_ha||[]).length===2&&isApiNumber(с.conditional_span_t_ha[0])
+      ? `<p class="е03-tsw-span">Умовний розкид через САМЕ ПРИПУЩЕННЯ М1000: <strong class="negative">${esc(d1SignedTonnes(с.conditional_span_t_ha[0]))}</strong> … <strong class="positive">${esc(d1SignedTonnes(с.conditional_span_t_ha[1]))}</strong>. Це розкид від припущення, а НЕ довірчий інтервал, і його середина відповіддю не є.</p>`:'';
+    const немаЧисла=с.why_no_single_number
+      ? `<p class="е03-tsw-why">${esc(apiText(с.why_no_single_number))}</p>`:'';
+    const чому=с.why?`<p class="е03-tsw-why">${esc(apiText(с.why))}</p>`:'';
+    return `<details class="е03-tsw" open><summary>Окремий сценарій на ПРИПУЩЕНІЙ М1000 · умовно, не факт</summary>
+      <p class="е03-tsw-state">${esc(стан||apiText(с.state)||'стан сценарію не названо')}.</p>
+      ${маса}${мтн}${кільк}${відсік}
+      ${рядки?`<ul class="е03-tsw-effects">${рядки}</ul>`:''}${смуга}${немаЧисла}${чому}
+      <p class="е03-tsw-note">Фактичний канал лишається НЕВІДОМИМ: рішення D18 говорить про ВИМІР партії, і підстановка припущення його не замінює. Цей сценарій не дає ні канонічної гривні, ні проведення в P2, ні припису сівалці. Підтверджене значення М1000 партії замінює припущення й міняє і число, і походження.</p></details>`;
+  }
+  const d1TswAltWords={
+    THE_LOW_EDGE_OF_THE_CONDITION_REFERENCE:'нижня межа довідки умов',
+    THE_HIGH_EDGE_OF_THE_CONDITION_REFERENCE:'верхня межа довідки умов',
+  };
   function d1RateReferenceMarkup(e) {
     const д=e?.rate_reference_in_the_recorded_unit;
     if(!д)return '';
@@ -1563,15 +1654,19 @@ window.Фактор03 = (() => {
       }).join('');
       const т=e.identity_comparison||{};
       return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}${придатність}
-      <p class="е03-expert-main е03-expert-qualitative"><strong class="neutral">Норма придатна для цих умов.</strong> <small>${esc(apiText(e.qualitative_verdict_uk)||'')} Це ЯКІСНИЙ висновок, а не число.</small></p>
+      <p class="е03-expert-main е03-expert-qualitative">${e.suitability_is_not_assessed_here
+          ? `<strong class="unknown">Придатність норми НЕ оцінюється.</strong>`
+          : `<strong class="neutral">Норма придатна для цих умов.</strong>`} <small>${esc(apiText(e.qualitative_verdict_uk)||'')} Це ЯКІСНИЙ висновок, а не число.</small></p>
+      ${e.suitability_is_not_assessed_here?`<p class="е03-expert-noref">${esc(apiText(e.why_suitability_is_not_assessed)||'')} Невідоме тут не є ні нулем, ні підтвердженою придатністю: можливий недобір від рішення про норму не виключений.</p>`:''}
+      ${d1ReferenceKindMarkup(e)}
       <p class="е03-expert-zero-why">Єдиного числа тут немає навмисне: ${esc(apiText(e.why_no_single_number)||'')}</p>
       <details class="е03-expert-pairs" open><summary>Ефект кожної НАЗВАНОЇ альтернативи (${e.numeric_effects_by_named_alternative.length})</summary><ul>${рядкиПар}</ul>
       <p>Альтернативи названі ДО будь-якого знака й жодна не відбиралась за знаком. Ефекти незалежні й НЕ складаються.</p>
       ${isApiNumber(т.signed_delta_y_t_ha)?`<p class="е03-expert-identity">Тотожне порівняння (норма проти себе): <strong class="neutral">0,000 т/га</strong>. Показано на вимогу, але воно НЕ доводить відсутності ефекту щодо іншої альтернативи — порівняння норми із собою не є оцінкою норми.</p>`:''}</details>
-      ${пояснення?`<p class="е03-expert-note">${esc(пояснення)}</p>`:''}${d1DerivedMarkup(e)}${d1RateReferenceMarkup(e)}</section>`;
+      ${пояснення?`<p class="е03-expert-note">${esc(пояснення)}</p>`:''}${d1DerivedMarkup(e)}${d1TswScenarioMarkup(e)}${d1RateReferenceMarkup(e)}</section>`;
     }
     if(!isApiNumber(e.signed_delta_y_t_ha))
-      return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}${придатність}${пояснення||присуд?'':`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number)||'Присуд не винесено, причина не названа.')}</p>`}${пояснення?`<p class="е03-expert-absent">${esc(пояснення)}</p>`:''}${!присуд&&(e.why||e.why_no_number)?`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number))}</p>`:''}${d1DerivedMarkup(e)}${d1RateReferenceMarkup(e)}</section>`;
+      return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}${придатність}${пояснення||присуд?'':`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number)||'Присуд не винесено, причина не названа.')}</p>`}${пояснення?`<p class="е03-expert-absent">${esc(пояснення)}</p>`:''}${!присуд&&(e.why||e.why_no_number)?`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number))}</p>`:''}${d1DerivedMarkup(e)}${d1TswScenarioMarkup(e)}${d1RateReferenceMarkup(e)}</section>`;
     const грн=e.expert_modelled_conditional_gross_uah_per_ha;
     const гроші=грн
       ? `<b class="е03-expert-money">${esc(d1SignedMoney(грн))}</b> <small>умовна ВАЛОВА величина недобору за моделлю · не доведені гроші, не проведення й не чистий результат</small>`
@@ -1594,7 +1689,7 @@ window.Фактор03 = (() => {
     return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}${придатність}
       <p class="е03-expert-main">Чого нормі не вистачило проти довідки: <strong class="negative">${esc(d1SignedTonnes(e.signed_delta_y_t_ha))}</strong> <small>(чутливість ${esc(d1SignedTonnes(e.signed_delta_y_low_t_ha))} … ${esc(d1SignedTonnes(e.signed_delta_y_high_t_ha))})</small> ${гроші}</p>${майбутнє}${поверхняРядок}${чутл}
       ${пояснення?`<p class="е03-expert-note">${esc(пояснення)}</p>`:''}
-      <details class="е03-expert-why"><summary>Чому?</summary><p>Діапазон — ЕКСПЕРТНА чутливість, а не довірчий інтервал. Жоден із якорів цієї бібліотеки точки розвороту кривої НЕ локалізував, тому найвища перевірена норма не є оптимумом цього поля.</p>${e.why_no_turning_point_was_located?`<p>${esc(e.why_no_turning_point_was_located)}</p>`:''}${e.why_this_comparator_is_credible_here?`<p><b>Чому цей компаратор кредитний саме тут:</b> ${esc(e.why_this_comparator_is_credible_here)}</p>`:''}${(e.dimensions_read_but_outside_the_model||[]).length?`<p><b>Прочитано, але поза моделлю:</b></p><ul>${e.dimensions_read_but_outside_the_model.map(п=>`<li><b>${esc(d1Dimension(п.dimension))}</b>${п.is_present?'':' (на цьому поле-сезоні відсутній)'} — ${esc(п.why_the_model_cannot_use_it||'')}</li>`).join('')}</ul>`:''}${(e.expert_parameters||[]).length?`<ul>${e.expert_parameters.map(п=>`<li><b>${esc(п.parameter)}</b>: ${esc(String(п.value))} — ${esc(п.anchored_on||'')}</li>`).join('')}</ul>`:''}${(e.transfer_limits||[]).length?`<p><b>Межі переносу:</b></p><ul>${e.transfer_limits.map(м=>`<li>${esc(м)}</li>`).join('')}</ul>`:''}${(e.source_anchors||[]).length?`<p><b>Якорі джерел:</b></p><ul>${e.source_anchors.map(я=>`<li>${esc(я.citation||я.doi||я.url||'')} — доводить: ${esc(я.what_it_establishes||'')} · НЕ доводить: ${esc(я.what_it_does_not_establish||'')}</li>`).join('')}</ul>`:''}</details></section>`;
+      <details class="е03-expert-why"><summary>Чому?</summary><p>Діапазон — ЕКСПЕРТНА чутливість, а не довірчий інтервал. Жоден із якорів цієї бібліотеки точки розвороту кривої НЕ локалізував, тому найвища перевірена норма не є оптимумом цього поля.</p>${e.why_no_turning_point_was_located?`<p>${esc(e.why_no_turning_point_was_located)}</p>`:''}${e.why_this_comparator_is_credible_here?`<p><b>Чому цей компаратор кредитний саме тут:</b> ${esc(e.why_this_comparator_is_credible_here)}</p>`:''}${(e.dimensions_read_but_outside_the_model||[]).length?`<p><b>Прочитано, але поза моделлю:</b></p><ul>${e.dimensions_read_but_outside_the_model.map(п=>`<li><b>${esc(d1Dimension(п.dimension))}</b>${п.is_present?'':' (на цьому поле-сезоні відсутній)'} — ${esc(п.why_the_model_cannot_use_it||'')}</li>`).join('')}</ul>`:''}${(e.expert_parameters||[]).length?`<ul>${e.expert_parameters.map(п=>`<li><b>${esc(п.parameter)}</b>: ${esc(String(п.value))} — ${esc(п.anchored_on||'')}</li>`).join('')}</ul>`:''}${(e.transfer_limits||[]).length?`<p><b>Межі переносу:</b></p><ul>${e.transfer_limits.map(м=>`<li>${esc(м)}</li>`).join('')}</ul>`:''}${(e.source_anchors||[]).length?`<p><b>Якорі джерел:</b></p><ul>${e.source_anchors.map(я=>`<li>${esc(я.citation||я.doi||я.url||'')} — доводить: ${esc(я.what_it_establishes||'')} · НЕ доводить: ${esc(я.what_it_does_not_establish||'')}</li>`).join('')}</ul>`:''}</details>${d1ReferenceKindMarkup(e)}${d1DerivedMarkup(e)}${d1TswScenarioMarkup(e)}${d1RateReferenceMarkup(e)}</section>`;
   }
 
   /* ── ВЗАЄМОДІЯ ГЕНОТИПУ Й ГУСТОТИ · ПЕРЕНЕСЕНА, НЕ ВИДАЛЕНА ────────
@@ -1685,12 +1780,129 @@ window.Фактор03 = (() => {
       +`<p class="е03-rate-note">Ця деталь НЕ виносить присуду про норму висіву: норму цих культур судить канонічна книга у своїй дитині рішення.</p></section>`;
   }
 
+  /* ── 2×2 СКЛАДОВОЇ ГЕНОТИПУ · ЧОТИРИ НЕЗАЛЕЖНІ ЧИТАННЯ ───────────
+     ЩО БУЛО НЕ ТАК. `genotype_bipolar_2x2` рахувався в ядрі, виходив у
+     payload — і НІДЕ не читався екраном. Деталь «Гібрид / сорт»
+     показувала паспорт і ні слова про те, що питання про ефект
+     генотипу взагалі ставилось. Результат, якого читач не бачить, не є
+     доведеним до продукту.
+
+     Клітина показує або число з походженням, або НАЗВАНУ причину
+     відсутності. Поруч із числом — час, пара A/B, базис, контекст,
+     метод і надійність: читач мусить бачити, ЧОГО саме це число
+     стосується, а не лише його знак. Клітини не складаються, і
+     модельоване тут виміряним не стає. */
+  const d1GenoCellStates={
+    INTERNAL_OBSERVED_CONTRAST_ESTIMATED:
+      'власний парний контраст господарства обчислено',
+    NOT_RUN_FOR_THIS_HORIZON:'для цього горизонту не рахується',
+    NOT_ESTIMATED:'порівнянних плечей на цьому поле-сезоні не вийшло',
+    NO_NUMBER_IN_THIS_CELL:'числа в цій клітині немає',
+    EXTERNAL_PAIRED_SUBSTITUTION_MEASURED_BY_THE_SOURCE:
+      'вимір заміни названих генотипів у досліді джерела',
+    EXTERNAL_ERA_TREND_CONDITIONAL_FOR_A_FUTURE_COHORT:
+      'умовний схил приросту за роком першого випробування кохорти',
+    NO_PAIRED_SUBSTITUTION_READING_FOR_THIS_CROP_GROUP:
+      'читання осі заміни названих генотипів для цієї групи культур немає',
+    NO_FORWARD_GENOTYPE_READING_FOR_THIS_CROP_GROUP:
+      'читання з власною майбутньою підставою для цієї групи культур немає',
+    GENOTYPE_PAIR_DOMAIN_EXCLUDES_THIS_FIELD:
+      'поле поза заявленою областю парної моделі',
+    GENOTYPE_ERA_SLOPE_DOMAIN_EXCLUDES_THIS_FIELD:
+      'поле поза заявленою областю епохальної моделі',
+    GENOTYPE_IS_NOT_IN_THE_DECLARED_PAIR_SET:
+      'цього генотипу джерело не випробувало',
+    CONTEXT_IS_NOT_DECLARED_BY_THE_SOURCE:
+      'такого контексту джерело не оголошує',
+    PAIR_IS_NOT_AT_MATCHED_CONDITIONS:
+      'плеча порівнюються лише при однаковій густоті',
+    THE_SOURCE_HAS_NO_ARM_FOR_THIS_GENOTYPE_HERE:
+      'у цьому контексті джерело не дає плеча для одного з генотипів',
+    GENOTYPE_ERA_YEAR_IS_OUTSIDE_THE_MODEL_SUPPORT:
+      'рік першого випробування поза опорою моделі',
+    GENOTYPE_ERA_NEEDS_TWO_COHORT_YEARS:'схил потребує ДВОХ років кохорт',
+    GENOTYPE_ERA_NEEDS_A_NAMED_STRESS_ENVIRONMENT:
+      'без названого середовища стресу схил не вибирається',
+  };
+  const d1GenoBases={
+    MEASURED_YIELD_C_HA_OF_PEER_FIELDS:'виміряний урожай ровесників, ц/га',
+    KG_PER_HA_PER_YEAR_OF_FIRST_TESTING:'кг/га на рік випробування',
+    THOUSAND_SEEDS_PER_HA:'тис. насінин/га',
+    SOWN_SEEDS_PER_HA:'посіяних насінин/га',
+    GERMINABLE_SEEDS_PER_SQ_M:'схожих насінин/м²',
+  };
+  const d1GenoOriginWords={
+    INTERNAL_FARM_EVIDENCE:'Власні записи господарства',
+    EXTERNAL_LIBRARY_EVIDENCE:'Зовнішня бібліотека доказів',
+  };
+  function d1GenoCell(cell,origin) {
+    const підпис=d1GenoOriginWords[origin]||origin;
+    if(!cell)
+      return `<div class="е03-geno-cell unknown"><span>${esc(підпис)}</span><em>Клітини немає</em><small>матриця цього походження не побудована</small></div>`;
+    const є=isApiNumber(cell.signed_t_ha);
+    const n=є?Number(cell.signed_t_ha):null;
+    const знак=n===null?'unknown':n>0?'positive':n<0?'negative':'neutral';
+    const стан=d1GenoCellStates[String(cell.state||'').trim()];
+    const тіло=є
+      ? `<strong class="${знак}">${esc(d1SignedTonnes(cell.signed_t_ha))}</strong><small>${esc(стан||apiText(cell.state)||'')}</small>`
+      : `<em>Числа немає</em><small>${esc(стан||apiText(cell.state)||'причина не названа')}</small>`;
+    const чому=!є&&cell.why_absent
+      ? `<small>${esc(ukrainianApiText(cell.why_absent)||d1CellReason(cell.why_absent)||'')}</small>`:'';
+    /* ЧАС, ПАРА, БАЗИС, КОНТЕКСТ І МЕТОД · САМЕ ВОНИ РОБЛЯТЬ ЧИСЛО
+       ПЕРЕВІРЮВАНИМ. Без них читач бачив би знак без того, чого він
+       стосується, і два полюси здавались би одним числом двічі. */
+    const час=cell.time_meaning?`<small>час: ${esc(apiText(cell.time_meaning))}</small>`:'';
+    const пара=(cell.comparison_a!==null&&cell.comparison_a!==undefined
+                &&cell.comparison_b!==null&&cell.comparison_b!==undefined)
+      ? `<small>порівняння: ${esc(String(cell.comparison_a))} → ${esc(String(cell.comparison_b))}</small>`:'';
+    const базис=cell.comparison_basis
+      ? `<small>базис: ${esc(d1GenoBases[cell.comparison_basis]||cell.comparison_basis)}</small>`:'';
+    const ктx=cell.comparison_context
+      ? `<small>контекст: ${esc(String(cell.comparison_context))}</small>`:'';
+    const метод=cell.method?`<small>метод: ${esc(apiText(cell.method))}</small>`:'';
+    const відн=isApiNumber(cell.ratio_alternative_over_recorded)
+      ? `<small>відношення плечей: <b>${esc(Number(cell.ratio_alternative_over_recorded).toFixed(5))}</b> (альтернатива / записаний) · плеча ${esc(String(cell.recorded_arm_fields??'—'))} проти ${esc(String(cell.alternative_arm_fields??'—'))} полів</small>`:'';
+    const сила=cell.evidence_strength
+      ? `<small>надійність: ${esc(String(cell.evidence_strength))}${cell.evidence_class?` · ${esc(String(cell.evidence_class))}`:''}</small>`:'';
+    const спостережно=cell.is_observational_not_causal
+      ? '<small>спостережна асоціація, не причинний доказ: рандомізації не було</small>':'';
+    const демо=cell.is_a_demonstration_not_this_farms_history
+      ? '<small>ДЕМОНСТРАЦІЯ чужого досліду — не історія цього господарства</small>':'';
+    const непрогноз=cell.observational_contrast_was_not_turned_into_a_forecast
+      ? '<small>спостереження минулого сезону прогнозом тут не стає</small>':'';
+    const грошіНема=cell.money_withheld_because
+      ? `<small>гривні немає: ${esc(ukrainianApiText(cell.money_withheld_because)||d1CellReason(cell.money_withheld_because)||'')}</small>`:'';
+    const потрібно=cell.what_would_be_needed
+      ? `<small>що відчинило б: ${esc(apiText(cell.what_would_be_needed))}</small>`:'';
+    const арифм=cell.arithmetic?`<small>${esc(String(cell.arithmetic))}</small>`:'';
+    return `<div class="е03-geno-cell ${знак}"><span>${esc(підпис)}</span>${тіло}${чому}${час}${пара}${базис}${ктx}${метод}${відн}${арифм}${сила}${спостережно}${демо}${непрогноз}${грошіНема}${потрібно}</div>`;
+  }
+  function d1GenotypeMatrixMarkup(direction) {
+    const m=direction?.component_assessments?.genotype_bipolar_2x2;
+    if(!m)return '<p class="е03-geno-absent">Розрідженої 2×2 складової генотипу на цьому поле-сезоні не побудовано.</p>';
+    const мех=m.component_mechanism||{};
+    const полюс=(pole,key)=>`<div class="е03-geno-pole"><h5>${esc((m.pole_labels_uk||{})[pole]||key)}</h5>`
+      +`${d1GenoCell((m[key]||{})['INTERNAL_FARM_EVIDENCE'],'INTERNAL_FARM_EVIDENCE')}`
+      +`${d1GenoCell((m[key]||{})['EXTERNAL_LIBRARY_EVIDENCE'],'EXTERNAL_LIBRARY_EVIDENCE')}</div>`;
+    /* ЗАПОВНЕНІСТЬ КАРТКИ Й ГОТОВНІСТЬ МЕХАНІЗМУ — РІЗНІ РЕЧІ, І ЕКРАН
+       КАЖЕ ЦЕ ПРЯМО. Інакше чотири законні порожнечі читались би як
+       «нічого не зроблено», а одне демонстраційне число — як
+       «складову завершено». */
+    const стан=`<p class="е03-geno-note">Клітин із числом: <b>${esc(String(m.filled_cell_count??0))}</b> із чотирьох. `
+      +`Маршрут заміни названих генотипів ${мех.paired_substitution_reading_is_implemented?'реалізований':'для цієї групи культур не оголошений'}; `
+      +`маршрут майбутнього (кохорти року випробування) ${мех.forward_era_reading_is_implemented?'реалізований':'для цієї групи культур не оголошений'}. `
+      +`Заповненість картки НЕ є завершеністю складової: порожня клітина може бути правильним результатом справного механізму.</p>`;
+    return `<section class="е03-geno-2x2"><h4>Гібрид / сорт · минуле та майбутнє, за походженням доказу</h4>`
+      +`<div class="е03-geno-grid">${полюс('PAST_HISTORICAL','past')}${полюс('FUTURE_CONDITIONAL','future')}</div>${стан}`
+      +`<p class="е03-geno-note">Чотири клітини не складаються і не переносяться одна в одну: кожна стоїть на власному читанні з власним часом, парою, базисом, контекстом і методом. ${esc(apiText(m.why_not_summable)||'')}</p>`
+      +`<p class="е03-geno-note">Числа звідси не додаються до чисел норми висіву: це дві різні складові одного рішення, і жодна не постачає іншій ні тонн, ні гривень.</p></section>`;
+  }
   function d1RateChildMarkup(direction) {
     if(direction?.direction_key!=='hybrid')return '';
     const chosen=d1RateChildren.includes(state.decisionChild)?state.decisionChild:null;
     const chips=`<div class="е03-rate-children">${d1RateChildren.map(child=>`<button type="button" data-f03-child="${esc(child)}" aria-pressed="${chosen===child}">${esc(child)}</button>`).join('')}</div>`;
     if(chosen==='Гібрид / сорт')
-      return `${chips}${d1GenotypeChildMarkup(direction)}${d1InteractionMarkup(direction)}`;
+      return `${chips}${d1GenotypeChildMarkup(direction)}${d1GenotypeMatrixMarkup(direction)}${d1InteractionMarkup(direction)}`;
     if(chosen!=='Норма висіву')return `${chips}${chosen?`<p class="е03-rate-hint">Для «${esc(chosen)}» окремий розрахунок ще не відкритий: показано загальну оцінку напряму.</p>`:''}`;
     const matrix=direction?.component_assessments?.rate_bipolar_2x2;
     if(!matrix)return `${chips}<p class="е03-rate-hint">Опублікованого контрасту норми на цьому поле-сезоні немає.</p>${d1PeerPatternMarkup(direction)}${d1WorkbookTableMarkup(direction)}${d1ExpertMarkup(direction)}`;

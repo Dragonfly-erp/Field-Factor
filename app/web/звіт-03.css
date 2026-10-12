@@ -531,3 +531,153 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 .екран-03 .е03-interaction summary{cursor:pointer;color:#5f6c5d;font-size:10px;font-weight:600}
 .екран-03 .е03-interaction p{margin:4px 0 0;color:#6d796a;font-size:9px;line-height:1.45}
 .екран-03 .е03-interaction code{font-size:9px;color:#4f5c4d;background:#f1f4ef;padding:0 3px;border-radius:3px}
+
+/* ── 2×2 СКЛАДОВОЇ ГЕНОТИПУ · ВЛАСНІ КЛАСИ, НЕ ПОЗИЧЕНІ В НОРМИ ─────
+   Матриця генотипу має ту саму геометрію, що матриця норми, але власні
+   назви класів. Позичити класи норми означало б зробити безсилою
+   сторожу, яка стереже, що числа НОРМИ не протікають у дитину
+   генотипу: вона шукає саме `е03-rate-2x2`. Колірна семантика знака
+   та сама — мінус, плюс і невідоме не можуть у двох складових одного
+   напряму означати різне. */
+.екран-03 .е03-geno-absent{
+  margin:7px 0 0;
+  color:#6d796a;
+  font-size:10px;
+  line-height:1.45;
+}
+.екран-03 .е03-geno-2x2{
+  margin-top:11px;
+  padding:10px;
+  border:1px solid #dfe8da;
+  border-radius:7px;
+  background:#f8fbf6;
+}
+.екран-03 .е03-geno-2x2 h4{
+  margin:0 0 7px;
+  color:#365a37;
+  font-size:12px;
+}
+.екран-03 .е03-geno-note{
+  margin:6px 0 0;
+  color:#5f6c5d;
+  font-size:10px;
+  line-height:1.5;
+}
+.екран-03 .е03-geno-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;
+  margin-top:7px;
+}
+.екран-03 .е03-geno-pole{
+  padding:8px;
+  border:1px solid #e0e9dc;
+  border-radius:6px;
+  background:#fff;
+}
+.екран-03 .е03-geno-pole h5{
+  margin:0 0 6px;
+  color:#4c664b;
+  font-size:10px;
+}
+.екран-03 .е03-geno-cell{
+  margin-top:6px;
+  padding:7px;
+  border:1px solid #e6ece2;
+  border-left:3px solid #c9d4c3;
+  border-radius:5px;
+  background:#fcfdfb;
+}
+.екран-03 .е03-geno-cell>span{
+  display:block;
+  color:#70806f;
+  font-size:9px;
+}
+.екран-03 .е03-geno-cell strong{
+  display:block;
+  margin:2px 0;
+  font-size:14px;
+}
+.екран-03 .е03-geno-cell em{
+  display:block;
+  margin:2px 0;
+  color:#7a8578;
+  font-size:11px;
+  font-style:normal;
+}
+.екран-03 .е03-geno-cell small{
+  display:block;
+  margin-top:3px;
+  color:#6d796a;
+  font-size:9px;
+  line-height:1.4;
+}
+.екран-03 .е03-geno-cell.positive{border-left-color:#32733f}
+.екран-03 .е03-geno-cell.positive strong{color:#32733f}
+.екран-03 .е03-geno-cell.negative{border-left-color:#8b473b;background:#fdf8f7}
+.екран-03 .е03-geno-cell.negative strong{color:#8b473b}
+.екран-03 .е03-geno-cell.unknown{border-left-color:#c9d4c3}
+@media(max-width:560px){
+  .екран-03 .е03-geno-grid{grid-template-columns:1fr}
+}
+
+/* ── СЦЕНАРІЙ ПРИПУЩЕНОЇ М1000 · ВИДИМО ВІДОКРЕМЛЕНИЙ ВІД ФАКТУ ────
+   Умовний канал мусить виглядати умовним, інакше припущена М1000
+   читалась би як вимір партії. Тому вся вставка стоїть на жовтій
+   лінійці — тій самій, якою позначається «чуже число» в нормі. */
+.екран-03 .е03-tsw{
+  margin-top:9px;
+  padding:8px 10px;
+  border:1px solid #ece2c6;
+  border-left:3px solid #b79445;
+  border-radius:6px;
+  background:#fffdf5;
+}
+.екран-03 .е03-tsw>summary{
+  color:#66562e;
+  font-size:11px;
+  font-weight:650;
+  cursor:pointer;
+}
+.екран-03 .е03-tsw-state{
+  margin:6px 0 0;
+  color:#66562e;
+  font-size:11px;
+}
+.екран-03 .е03-tsw-mass,
+.екран-03 .е03-tsw-assumed,
+.екран-03 .е03-tsw-derived,
+.екран-03 .е03-tsw-clip,
+.екран-03 .е03-tsw-span,
+.екран-03 .е03-tsw-why,
+.екран-03 .е03-tsw-note{
+  margin:5px 0 0;
+  color:#5f6c5d;
+  font-size:10px;
+  line-height:1.5;
+}
+.екран-03 .е03-tsw-note{color:#7a7158}
+.екран-03 .е03-tsw-effects{
+  margin:5px 0 0;
+  padding-left:16px;
+  color:#5f6c5d;
+  font-size:10px;
+  line-height:1.6;
+}
+.екран-03 .е03-tsw-effects strong.positive{color:#32733f}
+.екран-03 .е03-tsw-effects strong.negative{color:#8b473b}
+
+/* ── ЧИМ Є СМУГА · РЕКОМЕНДАЦІЄЮ АБО МЕЖАМИ ДОСЛІДУ ───────────────
+   Рядок, без якого читач брав шістнадцятикратний розмах випробуваних
+   доз за пораду. Стоїть нейтрально, бо це не присуд, а опис смуги. */
+.екран-03 .е03-expert-refkind,
+.екран-03 .е03-expert-noref{
+  margin:5px 0 0;
+  padding:6px 8px;
+  border-left:3px solid #c9d4c3;
+  background:#fbfdfa;
+  color:#5f6c5d;
+  font-size:10px;
+  line-height:1.5;
+}
+.екран-03 .е03-expert-noref{border-left-color:#b79445;background:#fffdf5;color:#66562e}

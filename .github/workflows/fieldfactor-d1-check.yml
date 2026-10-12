@@ -38,7 +38,8 @@ on:
       - "перевірки/d1_числове_покриття.py"
       - "tests/check_screen03_scenario_number.js"
       - "tests/check_screen03_card_in_a_real_browser.js"
-      - "tests/check_screen03_active_walk.js"
+      - "tests/check_screen03_component_card_probe.js"
+      - "tests/check_screen03_product_walk.js"
       - "перевірки/еталон_d1.py"
       - "перевірки/генератор_генотипних_пар.py"
       - "перевірки/генератор_мтн.py"
@@ -234,16 +235,30 @@ jobs:
             *"NOT RUN"*) echo "ok: сторожа коректно звітує NOT RUN" ;;
             *) echo "ПРОВАЛ: без payload сторожа мусить казати NOT RUN"; exit 1 ;;
           esac
-      # АКТИВНИЙ прохід Screen 03 · у CI звітує NOT RUN кодом 0 з тієї
+      # КОМПОНЕНТНА проба картки · у CI звітує NOT RUN кодом 0 з тієї
       # самої причини, що й браузерна картка: потрібні playwright,
       # Chromium і payload живого API на приватних даних.
-      - name: SMOKE ONLY · active Screen 03 walk must say NOT RUN without a payload
+      #
+      # Її перейменовано з «активного проходу»: та назва завищувала те,
+      # що вона робить. Повний прохід живою сторінкою — наступний крок.
+      - name: SMOKE ONLY · component card probe must say NOT RUN without a payload
         run: |
-          out=$(node "tests/check_screen03_active_walk.js")
+          out=$(node "tests/check_screen03_component_card_probe.js")
           echo "$out"
           case "$out" in
             *"NOT RUN"*) echo "ok: сторожа коректно звітує NOT RUN" ;;
             *) echo "ПРОВАЛ: без payload сторожа мусить казати NOT RUN"; exit 1 ;;
+          esac
+      # ПОВНИЙ ПРОДУКТОВИЙ ПРОХІД · у CI звітує NOT RUN кодом 0: йому
+      # потрібен ЗАПУЩЕНИЙ сервер продукту й картотека господарства з
+      # приватними даними. Справжній прогін приходить receipt-ом.
+      - name: SMOKE ONLY · product walk must say NOT RUN without a live server
+        run: |
+          out=$(node "tests/check_screen03_product_walk.js")
+          echo "$out"
+          case "$out" in
+            *"NOT RUN"*) echo "ok: сторожа коректно звітує NOT RUN" ;;
+            *) echo "ПРОВАЛ: без сервера сторожа мусить казати NOT RUN"; exit 1 ;;
           esac
       - name: Screen 03 · remaining seven behavioural guards
         run: |
