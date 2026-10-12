@@ -1,0 +1,144 @@
+{
+  "package_version": "2026-10-12.2",
+  "supersedes": "2026-10-12.1; previous bytes preserved",
+  "product": {
+    "repository": "Dragonfly-erp/Field-Factor",
+    "pr": 70,
+    "head": "7975d77c7e186ba4d863fc1854c608c630d714b5",
+    "main": "a22d2f1165156d1d1ad990703a49f3a15423bd97",
+    "pr_state": "OPEN_DRAFT"
+  },
+  "data": {
+    "repository": "Dragonfly-erp/Field-Factor-Data",
+    "commit": "114d19b8951a2a95d63bfdfe33d64002a035f601",
+    "files": [
+      {
+        "path": "проміжне/fields_all.json",
+        "git_blob_sha": "a111614bccd3a6bbacd23080b5836b6f98f002e8"
+      },
+      {
+        "path": "проміжне/agronomy.json",
+        "git_blob_sha": "a46f9bfd30ce9f1ef45ed4556a24792783088f6c"
+      },
+      {
+        "path": "проміжне/yields_all.json",
+        "git_blob_sha": "e7745e1669b82cd4046119d876e725eabe2a80ff"
+      }
+    ]
+  },
+  "source_pdf_sha256": {
+    "muranyi2015": "50d75dcd7ac704c34f910fc9839b6dd5fcd3f31e84afddba0ff68aa4dae6e78f",
+    "AHDB2026_27": "66ee357462a930cb9cf230ac5f6ecce28f6867fdb8c03c6d9dd40c1919ae6c14",
+    "rye2023": "d1484ec2c4c20fa38ac33ff12cf37bc2b820041918bd57a60cda4a4db31dcc68",
+    "wheat1999": "5bd428ac3a1b220f5bd4a3d7057d43663809bb7e64c0e053624274c87b02fa89",
+    "soy2026": "c665cd75db2428e0c769af6d407eb341888ca739376f30746acf80fe93d7cfe7",
+    "buck_snau": "6c5213afbb8cc34a511cc13855e53df3a60354ed133be4d02b1958bd9b6aa4ac",
+    "buck_uman": "df37fa6ff43651ceced1b031ebbbcd21d543670965faed342ed4fb670e9b5f67",
+    "wheat_ua2025": "88ed042c890c10fcb509a63449abd930dab08ea360de8b569e6be76a42d20a2c"
+  },
+  "verification": {
+    "reference_tests": 77,
+    "reference_failures": 0,
+    "new_reference_tests": 25,
+    "held_source_arms": 110,
+    "holdout_diagnostics_are_farm_validation": false,
+    "source_route_slots": 16,
+    "required_slots": 16,
+    "source_cards": 13,
+    "new_source_arms": 274,
+    "private_applicability_audit": "READ_ONLY_AGGREGATES_ONLY",
+    "full_product_tests": "NOT_RUN",
+    "private_product_replay": "NOT_RUN",
+    "browser": "NOT_RUN",
+    "production_git_changes": "NONE",
+    "full_D1_model_ready": false,
+    "product_ready": false
+  },
+  "publication_scope": "Existing documentation PR #71; independent reference scripts only; no production changes or execution command to CodeCode",
+  "archive_excludes": [
+    "private source data",
+    "repository source copies",
+    "full scientific PDFs",
+    "credentials",
+    "helper tools",
+    "bytecode"
+  ],
+  "files": [
+    {
+      "path": "APPLICATION_PROTOCOL_UA.md",
+      "sha256": "5ac0abf7cceadc0e49725150810b75abdb8e1a9ea594f1576f1e2bf71d931e38"
+    },
+    {
+      "path": "IMPLEMENTATION_TASK_UA.md",
+      "sha256": "d69957ea0f2d139970d5e629de36cfdb3b1be24a4525a760f3fb8a427302194a"
+    },
+    {
+      "path": "README_UA.md",
+      "sha256": "0c394dbf74f30c6f1ae5061df8501c81730c340e4df28cebbe11eef780ab4d36"
+    },
+    {
+      "path": "applicability_summary.json",
+      "sha256": "f04fb14eef75d9593196a8a0d6679beb1259c72b9d6b92c5891bb7ad6cf4f886"
+    },
+    {
+      "path": "audit_coverage.py",
+      "sha256": "c778ad8b7f06e78d4a6e59fbdc162207d123b2059b5530c9f39fccc8894f2703"
+    },
+    {
+      "path": "audit_m2.py",
+      "sha256": "7539be9089e274459499ba0475a9cc56049ab0ac9be7d8687305837bf51e71d0"
+    },
+    {
+      "path": "bridge_assumptions.json",
+      "sha256": "c74b1f6787ee2fab2d9869e46a56e7c9a220348d187f8587a2df109f32777b49"
+    },
+    {
+      "path": "coverage_summary.json",
+      "sha256": "3ac334c66bdde91d1902bf521db9ba589215443cddbba9fd4c4db633ec659cc7"
+    },
+    {
+      "path": "head_findings.json",
+      "sha256": "c41c8a4f4f610fde99ad7a9af7b0840bad27df0ae368c63abe8e8e5b5b4bbc90"
+    },
+    {
+      "path": "method_reference.py",
+      "sha256": "6581c14217255e95fc6b485b1437d1cf08d7871c987f22879b4aca173a2c5af9"
+    },
+    {
+      "path": "model_cards.json",
+      "sha256": "d9fca1a3705846e7f11faac4c4a107aaefaf2491fbc692dac2c0c7570ca6b07e"
+    },
+    {
+      "path": "model_readiness_matrix.json",
+      "sha256": "9f190d32fd8a48e5026d1b6a1795adef71d97a8c2d66e681128d66aecd3cfe2b"
+    },
+    {
+      "path": "reference.py",
+      "sha256": "8b6cbfcbd7385fb60744fd25f2a776088124324f3aed056f9d71e15aacd2497c"
+    },
+    {
+      "path": "reproduce_head_findings.py",
+      "sha256": "9be04992537854cad581970a77d993294d8945baa69bad6de0ad6a62cf0c4e22"
+    },
+    {
+      "path": "reproduce_validation.py",
+      "sha256": "8546217b8c539ab17606b172f13ac86e723059d5d485a3517820ef056a9c2d08"
+    },
+    {
+      "path": "test_m123.py",
+      "sha256": "57f4b4b06aea972962238ef7c8b3fa05bcc850804e2d3922b9e5b0707b46801f"
+    },
+    {
+      "path": "test_reference.py",
+      "sha256": "7c731aa094233cb3e551da51dfbef2e3b2fb3ce7ee43e0460c57d2be14f51e9f"
+    },
+    {
+      "path": "test_results.txt",
+      "sha256": "ee876c246d813d90002c21f18334fa3629f489e37028f76098833e461510cc8c"
+    },
+    {
+      "path": "validation_results.json",
+      "sha256": "de0e97a47a50e2fa9ce791d3ac66f0e126e0cec48cb823651e52bc6dc2c252e4"
+    }
+  ]
+}
