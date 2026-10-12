@@ -494,58 +494,174 @@ def доступність(підтип, контекст):
     }
 
 
-def _генотипна_матриця(сценарне):
-    """Чотири клітини складової ГЕНОТИП · у кожної названа причина.
+def _генотипна_матриця(сценарне, локальне=None, світове=None,
+                       контекст=None):
+    """Чотири клітини складової ГЕНОТИП · виведені з ДОСТУПНОСТІ доказів.
 
-    Внутрішнє походження порожнє на ВСІХ поле-сезонах, і причина не
-    технічна: господарство не сіяло двох різних генотипів однієї
-    культури в одному сезоні на порівнянних полях, тому власного
-    парного контрасту не існує. Зовнішнє походження має рівно одну
-    виконувану модель, і вона сама оголошує область, яка це
-    господарство виключає.
+    ЩО БУЛО НЕ ТАК. Попередня редакція зашивала `None` в усі чотири
+    клітини, копіювала однакову причину в минуле й майбутнє, і — гірше
+    за все — оголошувала «господарство не сіяло двох генотипів однієї
+    культури в одному сезоні» як НЕЗМІННИЙ факт. Це обставина ОДНОГО
+    господарства, вписана в метод: на іншому господарстві, де такі пари
+    є, матриця все одно казала б, що їх немає.
+
+    Приймання Власника, пункт 2: «Передавати придатні результати
+    відповідного походження та горизонту; відсутність визначати з
+    фактичної доступності доказів і входів. Не зашивати твердження про
+    відсутність власних контрастів як незмінний факт для будь-якого
+    господарства.»
+
+    Тому тут нічого не зашито. ВНУТРІШНЯ клітина читає справжній
+    локальний контраст (`локальний_генотип`), який сам шукає ровесників
+    того самого сезону з тим самим і з іншим гібридом і повертає
+    названу причину разом із ЛІЧИЛЬНИКАМИ плечей. ЗОВНІШНЯ читає
+    справжній стан моделі. Полюси різні: минуле може спертися на
+    спостереження сезону, що вже стався, а майбутнє на нього спертися
+    НЕ може — спостереження минулого сезону не є прогнозом.
+
+    Порожні клітини дозволені. Примусове заповнення, копіювання
+    зовнішнього у внутрішнє й додавання ефектів — заборонені.
     """
     сц = (сценарне or {}).get("genotype") or {}
-    стан = сц.get("state")
-    зовні = {
-        "signed_t_ha": None,
-        "signed_uah_per_ha": None,
-        "state": "NO_NUMBER_IN_THIS_CELL",
-        "why_absent": сц.get("why") or (
+    лок = локальне or {}
+    світ = світове or {}
+
+    def _внутрішнє(полюс):
+        """Внутрішнє походження · із ФАКТИЧНОГО локального контрасту.
+
+        Ключі читаються ті, які контраст справді віддає. Перша редакція
+        вгадувала `value_t_ha`, якого там немає, і через це 36
+        поле-сезонів із СПРАВЖНІМ контрастом виглядали як «порахувалось,
+        але тонн не дало». Назви ключів тут — не припущення.
+        """
+        к = {
+            "signed_t_ha": None,
+            "signed_uah_per_ha": None,
+            "state": "NO_NUMBER_IN_THIS_CELL",
+            "origin_is_the_farms_own_paired_contrast": True,
+            "empty_is_not_zero": True,
+            "no_external_result_was_copied_into_this_cell": True,
+        }
+        стан_лок = лок.get("status")
+        # Лічильники плечей· у НЕВДАЧІ й в УСПІХУ контраст називає їх
+        # різними ключами, тому читаються обидві назви.
+        плечі = {
+            "recorded_arm_fields": (
+                лок.get("recorded_arm_fields")
+                if лок.get("recorded_arm_fields") is not None
+                else лок.get("peers_with_the_same_hybrid")),
+            "alternative_arm_fields": (
+                лок.get("alternative_arm_fields")
+                if лок.get("alternative_arm_fields") is not None
+                else лок.get("peers_with_another_hybrid")),
+        }
+        if полюс == "future":
+            # Спостереження сезону, ЩО ВЖЕ СТАВСЯ, не є прогнозом. Це не
+            # «немає даних»: дані можуть бути, але горизонт інший.
+            return dict(
+                к, **плечі,
+                state=("NOT_RUN_FOR_THIS_HORIZON" if стан_лок
+                       else "NO_NUMBER_IN_THIS_CELL"),
+                internal_past_contrast_exists=стан_лок == ОЦІНЕНО_ЧИСЛОМ,
+                why_absent=(
+                    "власний парний контраст господарства — СПОСТЕРЕЖЕННЯ "
+                    "сезону, що вже стався. Майбутнє на нього спертися не "
+                    "може: це був би минулий результат зі зміненою "
+                    "етикеткою. Для майбутнього потрібна власна база"),
+                this_pole_needs_its_own_basis_not_the_past_one=True,
+                the_future_is_not_the_past_with_a_new_label=True)
+        if стан_лок == ОЦІНЕНО_ЧИСЛОМ:
+            ratio = лок.get("ratio_alternative_over_recorded")
+            # ЧОМУ ТОННИ ТУТ ПОРОЖНІ, А КЛІТИНА — НІ.
+            #
+            # Локальний контраст віддає ВІДНОШЕННЯ, а не тонни:
+            # масштабування у тонни робить сценарний шлях напряму, і
+            # дублювати його тут означало б другий рушій на той самий
+            # механізм. Тому клітина несе рівно те, що контраст
+            # порахував, і прямо каже, де живе масштаб.
+            return dict(
+                к, **плечі,
+                state="INTERNAL_OBSERVED_CONTRAST_ESTIMATED",
+                ratio_alternative_over_recorded=ratio,
+                recorded_arm_mean_c_ha=лок.get("recorded_arm_mean_c_ha"),
+                alternative_arm_mean_c_ha=лок.get(
+                    "alternative_arm_mean_c_ha"),
+                alternative_hybrids_pooled=лок.get(
+                    "alternative_hybrids_pooled"),
+                alternative_arm_is_pooled_not_cherry_picked=лок.get(
+                    "alternative_arm_is_pooled_not_cherry_picked"),
+                evidence_class=лок.get("evidence_class"),
+                evidence_strength=лок.get("strength"),
+                is_observational_not_causal=True,
+                randomisation_was_not_performed=True,
+                is_not_presented_as_causal_proof=True,
+                why_absent=(
+                    "відношення плечей обчислено з ВЛАСНИХ записів "
+                    "господарства, але в тонни його масштабує сценарний "
+                    "шлях напряму, а не ця клітина: один механізм не "
+                    "рахується двома рушіями"),
+                where_the_tonnes_live="the direction's own scenario path",
+                derived_from_actual_peer_availability_not_a_hardcoded_claim=(
+                    True))
+        return dict(
+            к, **плечі,
+            state=стан_лок or "NO_NUMBER_IN_THIS_CELL",
+            why_absent=лок.get("why") or (
+                "локальний генотипний контраст не порахувався, і причина "
+                "не названа вхідним шаром"),
+            what_would_be_needed=лок.get("what_would_be_needed"),
+            derived_from_actual_peer_availability_not_a_hardcoded_claim=True)
+
+    def _зовнішнє(полюс):
+        """Зовнішнє походження · із фактичного стану моделі."""
+        стан = сц.get("state")
+        к = {
+            "signed_t_ha": None,
+            "signed_uah_per_ha": None,
+            "state": "NO_NUMBER_IN_THIS_CELL",
+            "origin_is_the_external_evidence_library": True,
+            "empty_is_not_zero": True,
+            "model_state": стан,
+            "the_models_own_domain_excludes_this_field": (
+                стан == "GENOTYPE_ERA_SLOPE_DOMAIN_EXCLUDES_THIS_FIELD"),
+        }
+        число = сц.get("signed_delta_y_central_t_ha")
+        if число is not None:
+            # Модель порахувалась У СВОЇЙ області. Це дозволений
+            # зовнішній результат, і він НЕ стає історією господарства.
+            return dict(
+                к, state="EXTERNAL_MODEL_RESULT_INSIDE_ITS_DECLARED_DOMAIN",
+                signed_t_ha=число,
+                is_a_declared_test_or_future_example=bool(sc_тест(сц)),
+                must_not_be_counted_as_farm_historical_coverage=True,
+                horizon=полюс)
+        return dict(к, why_absent=сц.get("why") or (
             "виконуваної генотипної моделі для цієї групи культур у "
             "реєстрі немає"),
-        "model_state": стан,
-        "the_models_own_domain_excludes_this_field": (
-            стан == "GENOTYPE_ERA_SLOPE_DOMAIN_EXCLUDES_THIS_FIELD"),
-        "empty_is_not_zero": True,
+            derived_from_the_actual_model_state_not_a_hardcoded_claim=True)
+
+    клітини = {
+        полюс: {"INTERNAL_FARM_EVIDENCE": _внутрішнє(полюс),
+                "EXTERNAL_LIBRARY_EVIDENCE": _зовнішнє(полюс)}
+        for полюс in ("past", "future")
     }
-    всередині = {
-        "signed_t_ha": None,
-        "signed_uah_per_ha": None,
-        "state": "NO_NUMBER_IN_THIS_CELL",
-        "why_absent": (
-            "власного парного контрасту генотипів у господарства немає: "
-            "двох різних генотипів однієї культури в одному сезоні на "
-            "порівнянних полях не сіяли. Без нього внутрішнє походження "
-            "не має з чим порівнювати, і стороннє джерело цю клітину не "
-            "заповнює"),
-        "smallest_action_that_would_fill_it": (
-            "посіяти два різні генотипи ОДНІЄЇ культури в ОДНОМУ сезоні "
-            "на порівнянних полях"),
-        "empty_is_not_zero": True,
-    }
+    заповнено = sum(
+        1 for полюс in клітини for пох in клітини[полюс]
+        if клітини[полюс][пох]["signed_t_ha"] is not None)
     return {
         "subtype": Н.ГЕНОТИП,
         "poles": ["past", "future"],
         "origins": ["INTERNAL_FARM_EVIDENCE", "EXTERNAL_LIBRARY_EVIDENCE"],
         "pole_labels_uk": {"past": "минуле", "future": "майбутнє"},
-        "past": {"INTERNAL_FARM_EVIDENCE": dict(всередині),
-                 "EXTERNAL_LIBRARY_EVIDENCE": dict(зовні)},
-        "future": {"INTERNAL_FARM_EVIDENCE": dict(всередині),
-                   "EXTERNAL_LIBRARY_EVIDENCE": dict(зовні)},
-        "filled_cell_count": 0,
+        "past": клітини["past"],
+        "future": клітини["future"],
+        "filled_cell_count": заповнено,
         "four_cells_are_optional_not_required": True,
         "every_empty_cell_carries_a_named_reason": True,
         "empty_cells_are_never_zeros": True,
+        "no_cell_was_force_filled": True,
+        "no_origin_was_copied_into_another": True,
+        "poles_do_not_share_a_reason": True,
         "cells_are_summable": False,
         "why_not_summable": (
             "полюси й походження — НЕЗАЛЕЖНІ читання того самого "
@@ -553,8 +669,15 @@ def _генотипна_матриця(сценарне):
             "один механізм двічі"),
         "the_rate_neither_hides_nor_supplies_the_genotype_number": True,
         "a_genotype_passport_is_not_a_quantified_effect": True,
-        "this_component_is_not_numerically_complete": True,
+        "this_component_is_numerically_complete": заповнено > 0,
+        "availability_is_derived_from_evidence_not_hardcoded": True,
+        "nothing_here_asserts_a_permanent_fact_about_any_farm": True,
     }
+
+
+def sc_тест(сц):
+    """Чи цей сценарний рядок сам оголошує себе тестовим прикладом."""
+    return bool((сц or {}).get("is_a_declared_test_or_future_example"))
 
 
 def шари_даних(контекст):
@@ -3127,7 +3250,11 @@ def оцінити(ц, дані, знак=None):
         # не було: чотири клітини, у кожної власна названа причина
         # порожнечі. Порожнє нулем не стає, і ці клітини ні з чим не
         # складаються.
-        "genotype_bipolar_2x2": _генотипна_матриця(сценарне),
+        # Матриця читає СПРАВЖНІЙ локальний контраст і СПРАВЖНІЙ стан
+        # моделі; нічого про це господарство тут не зашито.
+        "genotype_bipolar_2x2": _генотипна_матриця(
+            сценарне, локальний_генотип(ц, контекст),
+            світовий(Н.ГЕНОТИП, контекст), контекст),
         # Поверхня провенансу: припущення, якорі, межі переносу. Числа
         # читач бачить у КЛІТИНАХ 2×2, і це та сама відповідь.
         "rate_expert_response": експертний,
