@@ -265,7 +265,13 @@ class ПрисудПроЗаписануНорму(unittest.TestCase):
     def test_якісний_присуд_відділений_від_числа(self):
         r = оцінка("Кукурудза на зерно", 75.0)
         self.assertEqual(r["qualitative_verdict"],
-                         "RATE_IS_INSIDE_THE_CONDITION_REFERENCE")
+                         "RATE_IS_INSIDE_THE_SOURCE_RECOMMENDED_BAND")
+        # Кукурудза — саме той випадок, де смуга Є рекомендацією
+        # джерела, тому присуд придатності тут законний.
+        self.assertEqual(r["condition_reference_kind"],
+                         Н.РЕКОМЕНДОВАНА_СМУГА)
+        self.assertTrue(r["agronomic_reference"]["exists"])
+        self.assertTrue(r["agronomic_reference"]["justification"])
         self.assertTrue(
             r["no_shortfall_is_attributed_to_the_rate_decision"])
         self.assertTrue(r["the_qualitative_verdict_is_not_a_number"])
@@ -284,20 +290,145 @@ class ПрисудПроЗаписануНорму(unittest.TestCase):
             self.assertFalse(п["is_not_a_proven_optimum_for_this_farm"]
                              is not True)
 
-    def test_пари_дають_ОБА_знаки_і_не_складаються(self):
-        """Якби контроль підбирався під знак, усі пари були б одного.
+    def test_перелік_пар_НЕ_залежить_від_того_що_вийшло(self):
+        """Правильність контролю доводить ПІДСТАВА, не набір знаків.
 
-        На цьому поле-сезоні нижня межа довідки дає мінус, а верхня —
-        плюс. Саме це й доводить, що перелік не фільтрувався.
+        ЩО БУЛО НЕ ТАК У ЦЬОМУ Ж ТЕСТІ. Він вимагав, щоб пари дали
+        ОБА знаки, і називав це доказом, що перелік не фільтрувався.
+        Незалежна перевірка справедливо відкинула такий доказ:
+        наявність обох знаків нічого не доводить, а законний набір
+        може бути однобоким або й порожнім. Вимога двох знаків одного
+        дня змусила б підганяти перелік під тест.
+
+        Доводить інше, і перевіряється саме воно: перелік імен і
+        підстав ОДНАКОВИЙ на різних записаних нормах тієї самої
+        страти, кожна пара оголошена до знака, і жодна не викинута.
         """
+        набори = {}
+        for норма_ in (62.0, 70.0, 75.0, 86.0):
+            пари = оцінка("Кукурудза на зерно", норма_)[
+                "numeric_effects_by_named_alternative"]
+            набори[норма_] = tuple(sorted(
+                (п["alternative"], п["alternative_applicability"])
+                for п in пари))
+            for п in пари:
+                self.assertTrue(п["named_before_any_sign"], п)
+                self.assertTrue(п["why_this_alternative_is_named"], п)
+        # Один і той самий набір імен і підстав на всіх чотирьох
+        # нормах: перелік не рухається за результатом.
+        self.assertEqual(len(set(набори.values())), 1, набори)
+        # Усі пʼять названих точок присутні завжди, навіть вироджені.
+        self.assertEqual(len(next(iter(набори.values()))),
+                         len(НВ.НАЗВАНІ_АЛЬТЕРНАТИВИ))
         пари = [п for п in оцінка("Кукурудза на зерно", 75.0)[
             "numeric_effects_by_named_alternative"]
             if п.get("signed_delta_y_t_ha") is not None]
-        знаки = {(-1 if п["signed_delta_y_t_ha"] < 0 else 1) for п in пари}
-        self.assertEqual(знаки, {-1, 1})
         for п in пари:
             self.assertTrue(п["may_not_be_summed_with_another_pair"])
             self.assertTrue(п["is_the_effect_of_THIS_pair_only"])
+
+
+class ВипробуванаСмугаНеЄСмугоюПрактики(unittest.TestCase):
+    """Виправлення 4 · входження в опору не є присудом придатності.
+
+    ЩО БУЛО НЕ ТАК. `condition_reference` частини культур описує ЛИШЕ
+    крайні ВИПРОБУВАНІ дози — у озимого ріпаку 100 000-1 600 000
+    посіяних нас./га, шістнадцятикратний розмах. А присуд повертав
+    «норма придатна, недобору не приписується» саме за входженням у цю
+    смугу. Межі досліду працювали як смуга доброї практики.
+    """
+
+    def test_рекомендована_смуга_дає_присуд_придатності(self):
+        r = оцінка("Кукурудза на зерно", 75.0)
+        self.assertEqual(r["condition_reference_kind"], Н.РЕКОМЕНДОВАНА_СМУГА)
+        self.assertEqual(r["state"], НВ.ПРИДАТНА)
+        self.assertFalse(r.get("suitability_is_not_assessed_here"))
+        self.assertTrue(r["no_shortfall_is_attributed_to_the_rate_decision"])
+
+    def test_лише_випробувані_краї_присуду_НЕ_дають(self):
+        r = оцінка("Жито озиме", 4000.0)
+        self.assertEqual(r["condition_reference_kind"],
+                         Н.ЛИШЕ_ВИПРОБУВАНІ_КРАЇ)
+        self.assertEqual(r["state"], НВ.ОРІЄНТИРА_НЕМА)
+        self.assertEqual(r["qualitative_verdict"],
+                         "RATE_IS_INSIDE_THE_TESTED_SUPPORT_ONLY")
+        self.assertTrue(r["suitability_is_not_assessed_here"])
+        self.assertTrue(r["why_suitability_is_not_assessed"])
+        # Невідоме не є ні нулем, ні придатністю.
+        self.assertTrue(r["unknown_is_not_zero_and_not_suitable"])
+        self.assertFalse(r["no_shortfall_is_attributed_to_the_rate_decision"])
+        self.assertFalse(r["agronomic_reference"]["exists"])
+        self.assertTrue(r["agronomic_reference"]["why_absent"])
+        self.assertIsNone(r["agronomic_reference"]["justification"])
+
+    def test_числовий_контраст_лишається_доступним(self):
+        """Орієнтира немає, але розрахунок опора дозволяє."""
+        r = оцінка("Жито озиме", 4000.0)
+        пари = [п for п in r["numeric_effects_by_named_alternative"]
+                if п.get("signed_delta_y_t_ha") is not None]
+        self.assertTrue(пари)
+        self.assertIsNone(r["signed_delta_y_t_ha"])
+        опора = r["numerically_supported_domain"]
+        self.assertIsNotNone(опора["low"])
+        self.assertIn("РОЗРАХУНОК", опора["what_membership_licenses"])
+        self.assertIn("придатність", опора["what_membership_does_not_license"])
+
+    def test_край_випробуваної_смуги_НЕ_зветься_рекомендацією(self):
+        """Та сама точка не може бути й рекомендацією, і межею досліду."""
+        for культура, норма_ in (("Жито озиме", 4000.0),
+                                 ("Пшениця озима", 2000.0)):
+            r = оцінка(культура, норма_)
+            краї = [п for п in r["numeric_effects_by_named_alternative"]
+                    if п["alternative"].endswith(
+                        "EDGE_OF_THE_CONDITION_REFERENCE")]
+            self.assertEqual(len(краї), 2, культура)
+            for п in краї:
+                self.assertEqual(п["alternative_applicability"],
+                                 "TESTED_SUPPORT_EDGE_NOT_A_RECOMMENDATION",
+                                 (культура, п["alternative"]))
+                self.assertNotIn("рекомендує",
+                                 п["why_this_alternative_is_named"])
+                # Збіг із краєм опори сказаний прямо, а не замовчаний.
+                self.assertTrue(п["coincides_with_the_tested_support_edge"])
+                self.assertTrue(п["why_two_names_give_one_number"])
+
+    def test_незнайомий_рід_НЕ_вважається_рекомендацією(self):
+        """Закрито за замовчуванням: без оголошення — не рекомендація."""
+        страта = {"condition_reference": {"low": 1.0, "high": 2.0,
+                                          "unit": "X"}}
+        self.assertEqual(НВ.рід_довідки(страта), Н.ЛИШЕ_ВИПРОБУВАНІ_КРАЇ)
+        страта["condition_reference"]["reference_kind"] = "ЩОСЬ_НОВЕ"
+        self.assertEqual(НВ.рід_довідки(страта), Н.ЛИШЕ_ВИПРОБУВАНІ_КРАЇ)
+        страта["condition_reference"]["reference_kind"] = Н.РЕКОМЕНДОВАНА_СМУГА
+        self.assertEqual(НВ.рід_довідки(страта), Н.РЕКОМЕНДОВАНА_СМУГА)
+
+    def test_реєстр_ОГОЛОШУЄ_рід_кожної_смуги(self):
+        """Без оголошення реєстр не валідний · ворота дієві."""
+        import copy
+        реєстр = json_копія(Н.реєстр())
+        знайдено = 0
+        for запис in реєстр["records"]:
+            for страта in ((запис.get("expert_model") or {}).get("strata")
+                           or ()):
+                дов = страта.get("condition_reference")
+                if дов:
+                    знайдено += 1
+                    self.assertIn(дов.get("reference_kind"),
+                                  (Н.РЕКОМЕНДОВАНА_СМУГА,
+                                   Н.ЛИШЕ_ВИПРОБУВАНІ_КРАЇ),
+                                  запис.get("evidence_id"))
+        self.assertGreaterEqual(знайдено, 8)
+        self.assertEqual(len(Н.перевірити(реєстр)), 0)
+        # Приберемо оголошення — і реєстр мусить ПЕРЕСТАТИ бути валідним.
+        зламаний = copy.deepcopy(реєстр)
+        for запис in зламаний["records"]:
+            for страта in ((запис.get("expert_model") or {}).get("strata")
+                           or ()):
+                if страта.get("condition_reference"):
+                    страта["condition_reference"].pop("reference_kind")
+        проблеми = Н.перевірити(зламаний)
+        self.assertTrue(any("DOES_NOT_DECLARE" in str(п.get("problem"))
+                            for п in проблеми), проблеми[:3])
 
     def test_тотожне_порівняння_видиме_але_нічого_не_доводить(self):
         т = оцінка("Кукурудза на зерно", 75.0)["identity_comparison"]
