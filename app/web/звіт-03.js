@@ -1666,7 +1666,7 @@ window.Фактор03 = (() => {
       ${пояснення?`<p class="е03-expert-note">${esc(пояснення)}</p>`:''}${d1DerivedMarkup(e)}${d1TswScenarioMarkup(e)}${d1RateReferenceMarkup(e)}</section>`;
     }
     if(!isApiNumber(e.signed_delta_y_t_ha))
-      return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}${придатність}${пояснення||присуд?'':`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number)||'Присуд не винесено, причина не названа.')}</p>`}${пояснення?`<p class="е03-expert-absent">${esc(пояснення)}</p>`:''}${!присуд&&(e.why||e.why_no_number)?`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number))}</p>`:''}${d1DerivedMarkup(e)}${d1TswScenarioMarkup(e)}${d1RateReferenceMarkup(e)}</section>`;
+      return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}${придатність}${пояснення||присуд?'':`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number)||'Присуд не винесено, причина не названа.')}</p>`}${пояснення?`<p class="е03-expert-absent">${esc(пояснення)}</p>`:''}${!присуд&&(e.why||e.why_no_number)?`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number))}</p>`:''}${d1ReferenceKindMarkup(e)}${d1DerivedMarkup(e)}${d1TswScenarioMarkup(e)}${d1RateReferenceMarkup(e)}</section>`;
     const грн=e.expert_modelled_conditional_gross_uah_per_ha;
     const гроші=грн
       ? `<b class="е03-expert-money">${esc(d1SignedMoney(грн))}</b> <small>умовна ВАЛОВА величина недобору за моделлю · не доведені гроші, не проведення й не чистий результат</small>`
