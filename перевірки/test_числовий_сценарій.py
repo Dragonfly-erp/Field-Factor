@@ -515,6 +515,84 @@ class ГлибинаДжерелаВидима(unittest.TestCase):
             self.assertEqual(сц["evidence_strength"], "LOW", культура)
 
 
+class ДевятьПеревірокКоординатора(unittest.TestCase):
+    """P4 · пункти 2 і 4 списку #6119801938, яких ще не було."""
+
+    # ── П.2 · поле БЕЗ записаної норми ────────────────────────────────
+    def test_68_без_норми_чутливість_є_а_атрибуції_практики_немає(self):
+        сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА, None)
+        # Чутливість може бути...
+        self.assertEqual(сц["state"], СЧ.ОЦІНЕНО)
+        self.assertIsNotNone(сц["signed_delta_y_central_t_ha"])
+        # ...але записаної практики тут немає, і приписати їй нічого.
+        self.assertEqual(сц["recorded_rate_state"], СЧ.НОРМИ_НЕ_ЗАПИСАНО)
+        self.assertFalse(сц["is_an_assessment_of_the_recorded_rate"])
+        self.assertFalse(сц["is_a_proven_value_of_the_recorded_rate"])
+        self.assertFalse(сц["counts_towards_numeric_diagnostic_coverage"])
+        self.assertFalse(сц["is_a_p2_booking"])
+        self.assertFalse(сц["reduces_p2_unattributed"])
+
+    def test_69_наявність_норми_не_перетворює_чутливість_в_атрибуцію(self):
+        з_нормою = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА,
+                            {"value": 75000.0})
+        self.assertEqual(з_нормою["recorded_rate_state"],
+                         "RECORDED_RATE_PRESENT")
+        # Навіть із записаною нормою цей КАНАЛ оцінкою не стає.
+        self.assertFalse(з_нормою["is_an_assessment_of_the_recorded_rate"])
+        self.assertFalse(
+            з_нормою["counts_towards_eligible_action_coverage"])
+
+    # ── П.4 · ті самі норма й Y0, різні ҐРУНТ і ФАЗА ──────────────────
+    def test_70_для_семи_культур_ґрунт_оцінки_НЕ_рухає_і_це_сказано(self):
+        """Головне тут — не те, що число однакове, а те, що це ВИДНО.
+
+        Підміняти відсутню чутливість вигаданою не можна, але й
+        промовчати про неї не можна: читач мусить бачити, що ґрунт
+        прочитано й що він на число не впливає.
+        """
+        бідний = {"seasonal_climate": {"precipitation_mm": 420.0},
+                  "soil_context": {"CEC_cmol_kg": 6.0,
+                                   "organic_matter": 1.1, "pH": 5.2}}
+        багатий = {"seasonal_climate": {"precipitation_mm": 420.0},
+                   "soil_context": {"CEC_cmol_kg": 28.0,
+                                    "organic_matter": 4.6, "pH": 6.8}}
+        for культура in ("Пшениця озима", "Соя", "Соняшник", "Ріпак озимий"):
+            a = СЧ.норма(культура, бідний, ЗНАК, ВОРОТА)
+            b = СЧ.норма(культура, багатий, ЗНАК, ВОРОТА)
+            self.assertEqual(a["signed_delta_y_central_t_ha"],
+                             b["signed_delta_y_central_t_ha"], культура)
+            # І саме це мусить бути оголошено, а не замовчано.
+            self.assertEqual(a["operative_dimensions"], [], культура)
+            self.assertIn("cation_exchange_capacity",
+                          a["read_but_not_operative_dimensions"], культура)
+            self.assertTrue(
+                a["a_different_y0_alone_does_not_make_this_field_specific"],
+                культура)
+
+    def test_71_для_кукурудзи_погода_оцінку_таки_рухає(self):
+        a = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        b = СЧ.норма("Кукурудза на зерно", СУХИЙ, ЗНАК, ВОРОТА)
+        self.assertEqual(a["state"], СЧ.ОЦІНЕНО)
+        self.assertNotEqual(b["state"], СЧ.ОЦІНЕНО)
+        self.assertIn("growing_season_precipitation_mm",
+                      a["operative_dimensions"])
+
+    def test_72_ґрунт_не_рухає_навіть_кукурудзу_і_це_теж_сказано(self):
+        # Чесність в обидва боки: у кукурудзи дієва умова — ОПАДИ, а не
+        # ґрунт, тому ЄКО й там лишається лише прочитаним.
+        бідний = {"seasonal_climate": {"precipitation_mm": 420.0},
+                  "soil_context": {"CEC_cmol_kg": 6.0}}
+        багатий = {"seasonal_climate": {"precipitation_mm": 420.0},
+                   "soil_context": {"CEC_cmol_kg": 28.0}}
+        a = СЧ.норма("Кукурудза на зерно", бідний, ЗНАК, ВОРОТА)
+        b = СЧ.норма("Кукурудза на зерно", багатий, ЗНАК, ВОРОТА)
+        self.assertEqual(a["signed_delta_y_central_t_ha"],
+                         b["signed_delta_y_central_t_ha"])
+        self.assertNotIn("cation_exchange_capacity", a["operative_dimensions"])
+        self.assertIn("cation_exchange_capacity",
+                      a["read_but_not_operative_dimensions"])
+
+
 class АудитГенотипуПроведено(unittest.TestCase):
     """P2 координатора #6119801938 · відмова мусить мати ДЖЕРЕЛО."""
 
