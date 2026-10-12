@@ -2491,7 +2491,10 @@
               "is_a_region_not_a_point": true,
               "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
               "is_not_a_proven_optimum_for_this_farm": true,
-              "why_it_is_credible_here": "it is the band the named source itself recommends for the conditions this stratum declares, and the field-season was matched to that stratum by its own recorded conditions. It is not this farm's median practice and not a number chosen to produce a monetary comparison"
+              "why_it_is_credible_here": "it is the band the named source itself recommends for the conditions this stratum declares, and the field-season was matched to that stratum by its own recorded conditions. It is not this farm's median practice and not a number chosen to produce a monetary comparison",
+              "reference_kind": "SOURCE_RECOMMENDED_BAND_FOR_THIS_STRATUM",
+              "agronomic_justification": "джерело-якір само рекомендує норми вище 60 000 нас./га при 113-169 кг N/га як такі, що дали врожай вище 4,24 Мг/га; верхня межа підрізана до випробуваної опори. Це рекомендація джерела для оголошених умов, а не два крайні плеча досліду",
+              "membership_is_an_agronomic_statement": true
             }
           },
           {
@@ -2715,7 +2718,10 @@
               "is_a_region_not_a_point": true,
               "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
               "is_not_a_proven_optimum_for_this_farm": true,
-              "why_it_is_credible_here": "it is the band the named source itself recommends for the conditions this stratum declares, and the field-season was matched to that stratum by its own recorded conditions. It is not this farm's median practice and not a number chosen to produce a monetary comparison"
+              "why_it_is_credible_here": "it is the band the named source itself recommends for the conditions this stratum declares, and the field-season was matched to that stratum by its own recorded conditions. It is not this farm's median practice and not a number chosen to produce a monetary comparison",
+              "reference_kind": "SOURCE_RECOMMENDED_BAND_FOR_THIS_STRATUM",
+              "agronomic_justification": "смуга 50-60 тис./га — рекомендація Лісостепу, повторена кількома українськими джерелами й звужена за групою стиглості. Це рекомендація, а не крайні дози досліду",
+              "membership_is_an_agronomic_statement": true
             }
           }
         ],
@@ -3001,7 +3007,11 @@
               "is_a_region_not_a_point": true,
               "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
               "is_not_a_proven_optimum_for_this_farm": true,
-              "why_it_is_credible_here": "це смуга, яку named джерело справді випробувало для умов, що відповідають названій ним самим страті, і поле-сезон потрапляє в цю страту власними прочитаними весняними опадами"
+              "why_it_is_credible_here": "це смуга, яку named джерело справді випробувало для умов, що відповідають названій ним самим страті, і поле-сезон потрапляє в цю страту власними прочитаними весняними опадами",
+              "reference_kind": "TESTED_SUPPORT_EXTREMES_ONLY",
+              "why_no_agronomic_reference": "нижнє й верхнє ВИПРОБУВАНІ плеча страти, 100 000-1 600 000 посіяних нас./га. Шістнадцятикратний розмах випробуваних доз не є смугою доброї практики: майже будь-яка записана норма потрапляє в нього, і це не твердження про придатність",
+              "membership_is_an_agronomic_statement": false,
+              "membership_licenses_the_calculation_not_the_suitability": "усередині цієї смуги модель має ЧИСЛОВУ опору, тому контраст проти названої альтернативи рахується. Але придатність самої записаної норми з цього не випливає, і можливий недобір не виключений"
             }
           },
           {
@@ -3136,7 +3146,11 @@
               "is_a_region_not_a_point": true,
               "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
               "is_not_a_proven_optimum_for_this_farm": true,
-              "why_it_is_credible_here": "це смуга, яку named джерело справді випробувало для умов, що відповідають названій ним самим страті, і поле-сезон потрапляє в цю страту власними прочитаними весняними опадами"
+              "why_it_is_credible_here": "це смуга, яку named джерело справді випробувало для умов, що відповідають названій ним самим страті, і поле-сезон потрапляє в цю страту власними прочитаними весняними опадами",
+              "reference_kind": "TESTED_SUPPORT_EXTREMES_ONLY",
+              "why_no_agronomic_reference": "нижнє й верхнє ВИПРОБУВАНІ плеча страти, 100 000-1 600 000 посіяних нас./га. Шістнадцятикратний розмах випробуваних доз не є смугою доброї практики: майже будь-яка записана норма потрапляє в нього, і це не твердження про придатність",
+              "membership_is_an_agronomic_statement": false,
+              "membership_licenses_the_calculation_not_the_suitability": "усередині цієї смуги модель має ЧИСЛОВУ опору, тому контраст проти названої альтернативи рахується. Але придатність самої записаної норми з цього не випливає, і можливий недобір не виключений"
             }
           }
         ],
@@ -3388,7 +3402,11 @@
               "is_a_region_not_a_point": true,
               "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
               "is_not_a_proven_optimum_for_this_farm": true,
-              "why_it_is_credible_here": "це рівно ті дві норми, які джерело справді випробувало на 35 сорто-роках"
+              "why_it_is_credible_here": "це рівно ті дві норми, які джерело справді випробувало на 35 сорто-роках",
+              "reference_kind": "TESTED_SUPPORT_EXTREMES_ONLY",
+              "why_no_agronomic_reference": "це РІВНО дві норми, які джерело випробувало на 35 сорто-роках (0,8 і 3,2 млн посіяних нас./га). Четверократний розмах між двома випробуваними точками не є смугою доброї практики, і джерело рекомендації для цієї страти не друкує",
+              "membership_is_an_agronomic_statement": false,
+              "membership_licenses_the_calculation_not_the_suitability": "усередині цієї смуги модель має ЧИСЛОВУ опору, тому контраст проти названої альтернативи рахується. Але придатність самої записаної норми з цього не випливає, і можливий недобір не виключений"
             }
           }
         ],
@@ -3669,7 +3687,10 @@
               "is_a_region_not_a_point": true,
               "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
               "is_not_a_proven_optimum_for_this_farm": true,
-              "why_it_is_credible_here": "it is the band the named source itself recommends for the conditions this stratum declares, and the field-season was matched to that stratum by its own recorded conditions. It is not this farm's median practice and not a number chosen to produce a monetary comparison"
+              "why_it_is_credible_here": "it is the band the named source itself recommends for the conditions this stratum declares, and the field-season was matched to that stratum by its own recorded conditions. It is not this farm's median practice and not a number chosen to produce a monetary comparison",
+              "reference_kind": "SOURCE_RECOMMENDED_BAND_FOR_THIS_STRATUM",
+              "agronomic_justification": "300-450 тис./га — широко повторювана робоча смуга рядкового посіву сої всередині випробуваного прогону якоря. Це рекомендація практики, а не крайні плеча",
+              "membership_is_an_agronomic_statement": true
             }
           }
         ],
@@ -3978,7 +3999,11 @@
               "is_a_region_not_a_point": true,
               "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
               "is_not_a_proven_optimum_for_this_farm": true,
-              "why_it_is_credible_here": "це смуга, яку named джерело справді випробувало"
+              "why_it_is_credible_here": "це смуга, яку named джерело справді випробувало",
+              "reference_kind": "TESTED_SUPPORT_EXTREMES_ONLY",
+              "why_no_agronomic_reference": "нижнє й верхнє ВИПРОБУВАНІ плеча, 3-6 млн посіяних нас./га. Джерело друкує відгук між цими дозами, але смуги, яку воно радить, не друкує",
+              "membership_is_an_agronomic_statement": false,
+              "membership_licenses_the_calculation_not_the_suitability": "усередині цієї смуги модель має ЧИСЛОВУ опору, тому контраст проти названої альтернативи рахується. Але придатність самої записаної норми з цього не випливає, і можливий недобір не виключений"
             }
           }
         ],
@@ -4268,7 +4293,11 @@
               "is_a_region_not_a_point": true,
               "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
               "is_not_a_proven_optimum_for_this_farm": true,
-              "why_it_is_credible_here": "це рівно випробувана смуга цієї комірки"
+              "why_it_is_credible_here": "це рівно випробувана смуга цієї комірки",
+              "reference_kind": "TESTED_SUPPORT_EXTREMES_ONLY",
+              "why_no_agronomic_reference": "випробувані плеча комірки N0/S0, 75-125 схожих нас./м². Це межі досліду, а не рекомендація норми для поля",
+              "membership_is_an_agronomic_statement": false,
+              "membership_licenses_the_calculation_not_the_suitability": "усередині цієї смуги модель має ЧИСЛОВУ опору, тому контраст проти названої альтернативи рахується. Але придатність самої записаної норми з цього не випливає, і можливий недобір не виключений"
             }
           }
         ],
@@ -4574,7 +4603,11 @@
               "is_a_region_not_a_point": true,
               "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
               "is_not_a_proven_optimum_for_this_farm": true,
-              "why_it_is_credible_here": "це смуга, випробувана джерелом саме в цій названій умові"
+              "why_it_is_credible_here": "це смуга, випробувана джерелом саме в цій названій умові",
+              "reference_kind": "TESTED_SUPPORT_EXTREMES_ONLY",
+              "why_no_agronomic_reference": "нижнє й верхнє ВИПРОБУВАНІ плеча названої умови, 2-4 млн посіяних нас./га. Джерело оголошує відгук усередині, але не рекомендовану смугу",
+              "membership_is_an_agronomic_statement": false,
+              "membership_licenses_the_calculation_not_the_suitability": "усередині цієї смуги модель має ЧИСЛОВУ опору, тому контраст проти названої альтернативи рахується. Але придатність самої записаної норми з цього не випливає, і можливий недобір не виключений"
             },
             "farm_declared_row_spacing_is_12_5_cm_which_is_below_the_lowest_tested_15_cm": true,
             "why_that_is_still_this_stratum": "12,5 і 15 см — обидва рядкові сівби вузьким міжряддям, а 45 см — широкорядна. Класифікація тут про РІД сівби, і відстань 2,5 см її не змінює. Але це сказано прямо, а не сховано"
@@ -4686,7 +4719,11 @@
               "is_a_region_not_a_point": true,
               "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
               "is_not_a_proven_optimum_for_this_farm": true,
-              "why_it_is_credible_here": "це смуга, випробувана джерелом саме в цій названій умові"
+              "why_it_is_credible_here": "це смуга, випробувана джерелом саме в цій названій умові",
+              "reference_kind": "TESTED_SUPPORT_EXTREMES_ONLY",
+              "why_no_agronomic_reference": "нижнє й верхнє ВИПРОБУВАНІ плеча названої умови, 2-4 млн посіяних нас./га. Джерело оголошує відгук усередині, але не рекомендовану смугу",
+              "membership_is_an_agronomic_statement": false,
+              "membership_licenses_the_calculation_not_the_suitability": "усередині цієї смуги модель має ЧИСЛОВУ опору, тому контраст проти названої альтернативи рахується. Але придатність самої записаної норми з цього не випливає, і можливий недобір не виключений"
             }
           }
         ],
