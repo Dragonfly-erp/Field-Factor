@@ -1530,18 +1530,48 @@ window.Фактор03 = (() => {
     const непокрито=(e.sensitivity_span_does_not_cover||[]).map(d1Dimension).filter(Boolean);
     const придатність=рівень
       ? `<p class="е03-expert-applicability">Придатність входів: ${esc(рівень)}.${непокрито.length?` Смуга чутливості НЕ покриває: ${esc(непокрито.join(', '))} — ці виміри прочитані й названі, але точкову оцінку вони не рухали, і множника розширення для них не вигадано.`:''}</p>`:'';
+    /* ── НОРМА ВСЕРЕДИНІ ДОВІДКИ · ПРИСУД ПЛЮС НАЗВАНІ ПАРИ ────────
+       Приймання Власника, пункт 3: шар більше не призначає `B := A` і
+       не друкує вироджений нуль як ефект. Картка показує ЯКІСНИЙ
+       присуд окремо від ЧИСЕЛ конкретних названих пар, і тотожне
+       порівняння стоїть видимим, але прямо заперечує, що щось
+       доводить. */
+    if(Array.isArray(e.numeric_effects_by_named_alternative)){
+      const назвиАльт={
+        THE_LOW_EDGE_OF_THE_CONDITION_REFERENCE:'нижня межа довідки умов',
+        THE_HIGH_EDGE_OF_THE_CONDITION_REFERENCE:'верхня межа довідки умов',
+        THE_STRATUM_CURVE_ANCHOR:'якір кривої страти',
+        THE_LOW_EDGE_OF_THE_TESTED_SUPPORT:'найнижча ПЕРЕВІРЕНА норма',
+        THE_HIGH_EDGE_OF_THE_TESTED_SUPPORT:'найвища ПЕРЕВІРЕНА норма',
+      };
+      const станиАльт={
+        EFFECT_OF_THIS_NAMED_PAIR_ESTIMATED:'ефект цієї пари обчислено',
+        IDENTICAL_TO_THE_RECORDED_RATE:'ЗБІГАЄТЬСЯ із записаною нормою · пара вироджена',
+        ALTERNATIVE_IS_NOT_DECLARED_BY_THIS_STRATUM:'страта цієї точки не оголошує',
+      };
+      const рядкиПар=e.numeric_effects_by_named_alternative.map(п=>{
+        const є=isApiNumber(п.signed_delta_y_t_ha);
+        const n=є?Number(п.signed_delta_y_t_ha):null;
+        const тон=n===null?'neutral':n>0?'positive':n<0?'negative':'neutral';
+        const число=є
+          ? `<strong class="${тон}">${esc(d1SignedTonnes(п.signed_delta_y_t_ha))}</strong>${isApiNumber(п.signed_delta_y_low_t_ha)?` <small>(${esc(d1SignedTonnes(п.signed_delta_y_low_t_ha))} … ${esc(d1SignedTonnes(п.signed_delta_y_high_t_ha))})</small>`:''}`
+          : `<em class="е03-expert-absent">числа немає — ${esc(станиАльт[п.state]||apiText(п.state)||'')}</em>`;
+        return `<li><b>${esc(назвиАльт[п.alternative]||п.alternative)}</b>`
+          +`${isApiNumber(п.alternative_rate)?` — ${esc(d1RateNumber(п.alternative_rate,п.alternative_rate_unit))}`:''}: ${число}`
+          +`<small> ${esc(п.why_this_alternative_is_named||'')}</small>`
+          +`${п.why?`<small> · ${esc(apiText(п.why))}</small>`:''}</li>`;
+      }).join('');
+      const т=e.identity_comparison||{};
+      return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}${придатність}
+      <p class="е03-expert-main е03-expert-qualitative"><strong class="neutral">Норма придатна для цих умов.</strong> <small>${esc(apiText(e.qualitative_verdict_uk)||'')} Це ЯКІСНИЙ висновок, а не число.</small></p>
+      <p class="е03-expert-zero-why">Єдиного числа тут немає навмисне: ${esc(apiText(e.why_no_single_number)||'')}</p>
+      <details class="е03-expert-pairs" open><summary>Ефект кожної НАЗВАНОЇ альтернативи (${e.numeric_effects_by_named_alternative.length})</summary><ul>${рядкиПар}</ul>
+      <p>Альтернативи названі ДО будь-якого знака й жодна не відбиралась за знаком. Ефекти незалежні й НЕ складаються.</p>
+      ${isApiNumber(т.signed_delta_y_t_ha)?`<p class="е03-expert-identity">Тотожне порівняння (норма проти себе): <strong class="neutral">0,000 т/га</strong>. Показано на вимогу, але воно НЕ доводить відсутності ефекту щодо іншої альтернативи — порівняння норми із собою не є оцінкою норми.</p>`:''}</details>
+      ${пояснення?`<p class="е03-expert-note">${esc(пояснення)}</p>`:''}${d1DerivedMarkup(e)}${d1RateReferenceMarkup(e)}</section>`;
+    }
     if(!isApiNumber(e.signed_delta_y_t_ha))
       return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}${придатність}${пояснення||присуд?'':`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number)||'Присуд не винесено, причина не названа.')}</p>`}${пояснення?`<p class="е03-expert-absent">${esc(пояснення)}</p>`:''}${!присуд&&(e.why||e.why_no_number)?`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number))}</p>`:''}${d1DerivedMarkup(e)}${d1RateReferenceMarkup(e)}</section>`;
-    /* ── ОБЧИСЛЕНИЙ НУЛЬ · ВЛАСНИЙ РЯДОК, НЕ «НЕДОБІР 0» ───────────
-       A=B дає законний нуль (приймання §6.3). Без цієї гілки картка
-       друкувала б «Чого нормі не вистачило: +0,000» червоним тоном —
-       тобто подавала б ЗБІГ норми з довідкою як втрату нульового
-       розміру. Нуль тут результат, і він нейтральний. */
-    if(e.zero_is_a_computed_result_not_a_missing_value)
-      return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}${придатність}
-      <p class="е03-expert-main е03-expert-zero">Недобір від рішення про норму: <strong class="neutral">0,000 т/га</strong> <small>ОБЧИСЛЕНИЙ нуль, не порожнє місце: записана норма вже лежить у довідці умов цієї страти, тому порівнювати її нема з чим. Це НЕ доведена перевага записаної норми й НЕ заробіток.</small></p>
-      <p class="е03-expert-zero-why">Нуль тотожний: ${esc(apiText(e.zero_is_exact_and_needs_no_scale)||'')} Від плато він відрізняється тим, що ${esc(apiText(e.how_this_zero_differs_from_a_plateau)||'')}</p>
-      ${пояснення?`<p class="е03-expert-note">${esc(пояснення)}</p>`:''}${d1DerivedMarkup(e)}${d1RateReferenceMarkup(e)}</section>`;
     const грн=e.expert_modelled_conditional_gross_uah_per_ha;
     const гроші=грн
       ? `<b class="е03-expert-money">${esc(d1SignedMoney(грн))}</b> <small>умовна ВАЛОВА величина недобору за моделлю · не доведені гроші, не проведення й не чистий результат</small>`

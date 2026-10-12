@@ -240,65 +240,107 @@ class ПрисудПроЗаписануНорму(unittest.TestCase):
     це правильно чи неправильно. Чи втратив він, чи заробив.»
     """
 
-    def test_норма_всередині_довідки_дає_ЗАКОННИЙ_ОБЧИСЛЕНИЙ_НУЛЬ(self):
-        """Приймання §6.3 · «A=B дає законний нуль».
+    def test_всередині_смуги_єдиного_числа_НЕМА_а_є_названі_пари(self):
+        """Приймання Власника, пункт 3 · контроль обґрунтовується до знака.
 
-        Раніше цей випадок віддавав `None`, тобто зливався з невідомим,
-        хоч це протилежні твердження: «порівнювати нема з чим, бо норма
-        вже в довідці» проти «нічого не відомо». Тепер нуль ОБЧИСЛЕНИЙ і
-        точний: B := A, тому r(B) - r(A) = 0 тотожно.
+        Попередня редакція сама призначала `B := A` для КОЖНОЇ норми
+        всередині смуги й писала отриманий нуль як ефект. Вироджена
+        пара дає нуль тотожно, тому це було твердження не про норму, а
+        про те, що шар сам вибрав порівняння, яке нічого не порівнює.
 
-        Відсутність кари й заробіток лишаються РІЗНИМИ твердженнями:
-        нуль не є доведеною перевагою записаної норми.
+        Тепер верхнє число порожнє НАВМИСНЕ, бо єдиної обґрунтованої
+        альтернативи немає, а кожна НАЗВАНА альтернатива несе власний
+        ефект.
         """
         r = оцінка("Кукурудза на зерно", 75.0)
         self.assertEqual(r["state"], НВ.ПРИДАТНА)
-        self.assertEqual(читання_бібліотеки(r), НВ.ПРИДАТНА)
-        self.assertEqual(r["signed_delta_y_t_ha"], 0.0)
-        self.assertEqual(r["signed_delta_y_low_t_ha"], 0.0)
-        self.assertEqual(r["signed_delta_y_high_t_ha"], 0.0)
-        self.assertTrue(r["zero_is_a_computed_result_not_a_missing_value"])
-        self.assertTrue(
-            r["zero_means_no_shortfall_is_attributed_to_the_rate_decision"])
-        self.assertTrue(r["zero_is_not_a_flat_or_undetected_response"])
-        self.assertTrue(r["computed_zero_is_a_separate_coverage_class"])
-        # Нуль НЕ є ні заробітком, ні доведеною перевагою.
-        self.assertTrue(r["no_quantified_credit_is_defensible"])
-        self.assertTrue(
-            r["this_is_not_a_proven_advantage_of_the_recorded_rate"])
-        self.assertTrue(r["a_suitable_rate_is_a_finding_not_a_missing_value"])
-        self.assertTrue(r["zero_shortfall_implies_zero_money"])
+        self.assertIsNone(r["signed_delta_y_t_ha"])
+        self.assertIn("ЄДИНОЇ обґрунтованої", r["why_no_single_number"])
+        пари = r["numeric_effects_by_named_alternative"]
+        self.assertGreaterEqual(len(пари), 3)
+        self.assertTrue(r["alternatives_were_named_before_any_sign"])
+        self.assertTrue(r["no_alternative_was_filtered_by_its_sign"])
+        self.assertTrue(r["no_universal_control_is_chosen_for_this_crop"])
 
-    def test_обчислений_нуль_не_залежить_ні_від_Y0_ні_від_множників(self):
-        """Нуль тотожний, тому інший виміряний урожай його не рухає."""
-        один = оцінка("Кукурудза на зерно", 75.0)
-        self.assertEqual(один["signed_delta_y_t_ha"], 0.0)
-        self.assertIn("тотожно", один["zero_is_exact_and_needs_no_scale"])
+    def test_якісний_присуд_відділений_від_числа(self):
+        r = оцінка("Кукурудза на зерно", 75.0)
+        self.assertEqual(r["qualitative_verdict"],
+                         "RATE_IS_INSIDE_THE_CONDITION_REFERENCE")
+        self.assertTrue(
+            r["no_shortfall_is_attributed_to_the_rate_decision"])
+        self.assertTrue(r["the_qualitative_verdict_is_not_a_number"])
+        # Якісний висновок Є, числа НЕМА — і це не суперечність.
+        self.assertIsNone(r["signed_delta_y_t_ha"])
 
-    def test_без_виміряного_врожаю_нуль_НЕ_друкується(self):
-        """Тонни без виміряної бази цей шар не ставить навіть нулем."""
+    def test_КОЖНА_названа_пара_несе_підставу_й_стан(self):
+        пари = оцінка("Кукурудза на зерно",
+                      75.0)["numeric_effects_by_named_alternative"]
+        for п in пари:
+            self.assertTrue(п["alternative"], п)
+            self.assertTrue(п["why_this_alternative_is_named"], п)
+            self.assertTrue(п["alternative_applicability"], п)
+            self.assertTrue(п["named_before_any_sign"], п)
+            self.assertTrue(п["state"], п)
+            self.assertFalse(п["is_not_a_proven_optimum_for_this_farm"]
+                             is not True)
+
+    def test_пари_дають_ОБА_знаки_і_не_складаються(self):
+        """Якби контроль підбирався під знак, усі пари були б одного.
+
+        На цьому поле-сезоні нижня межа довідки дає мінус, а верхня —
+        плюс. Саме це й доводить, що перелік не фільтрувався.
+        """
+        пари = [п for п in оцінка("Кукурудза на зерно", 75.0)[
+            "numeric_effects_by_named_alternative"]
+            if п.get("signed_delta_y_t_ha") is not None]
+        знаки = {(-1 if п["signed_delta_y_t_ha"] < 0 else 1) for п in пари}
+        self.assertEqual(знаки, {-1, 1})
+        for п in пари:
+            self.assertTrue(п["may_not_be_summed_with_another_pair"])
+            self.assertTrue(п["is_the_effect_of_THIS_pair_only"])
+
+    def test_тотожне_порівняння_видиме_але_нічого_не_доводить(self):
+        т = оцінка("Кукурудза на зерно", 75.0)["identity_comparison"]
+        self.assertEqual(т["signed_delta_y_t_ha"], 0.0)
+        self.assertTrue(т["this_is_shown_explicitly_because_it_was_asked_for"])
+        self.assertTrue(т["proves_nothing_about_any_other_alternative"])
+        self.assertTrue(т["is_not_evidence_of_absence_of_effect"])
+        self.assertIn("не є оцінкою норми", т["why_it_is_not_the_headline_number"])
+
+    def test_вироджена_названа_точка_відкидається_З_ПРИЧИНОЮ(self):
+        """Точка, що збігається із записаною, не дає тихого нуля."""
+        # Верхня межа довідки кукурудзи — 86 485 посіяних насінин/га.
+        r = оцінка("Кукурудза на зерно", 86.485)
+        вироджені = [п for п in r.get(
+            "numeric_effects_by_named_alternative") or []
+            if п["state"] == "IDENTICAL_TO_THE_RECORDED_RATE"]
+        self.assertTrue(вироджені)
+        for п in вироджені:
+            self.assertIsNone(п["signed_delta_y_t_ha"])
+            self.assertTrue(п["this_is_a_degenerate_pair"])
+            self.assertIn("вироджена", п["why"])
+
+    def test_A_не_дорівнює_B_усередині_смуги_дає_число(self):
+        """A≠B усередині смуги · число Є, і воно не нуль."""
+        пари = оцінка("Кукурудза на зерно", 75.0)[
+            "numeric_effects_by_named_alternative"]
+        нижня = [п for п in пари if п["alternative"]
+                 == "THE_LOW_EDGE_OF_THE_CONDITION_REFERENCE"][0]
+        self.assertEqual(нижня["alternative_rate"], 60000)
+        self.assertEqual(нижня["state"], "EFFECT_OF_THIS_NAMED_PAIR_ESTIMATED")
+        self.assertNotEqual(нижня["signed_delta_y_t_ha"], 0.0)
+        # Y0 цієї фікстури · не моє припущення, а те, що в ЗНАК.
+        self.assertEqual(нижня["baseline_yield_t_ha"], ЗНАК["actual_yield_t_ha"])
+
+    def test_без_виміряного_врожаю_пари_числа_не_дають(self):
         r = оцінка("Кукурудза на зерно", 75.0,
                    знак={"actual_yield_t_ha": None})
-        self.assertEqual(r["state"], НВ.БЕЗ_ВРОЖАЮ)
+        self.assertEqual(r["state"], НВ.ПРИДАТНА)
         self.assertIsNone(r["signed_delta_y_t_ha"])
-        self.assertTrue(r["verdict_stands_without_a_yield_base"])
-
-    def test_придатність_не_те_саме_що_нуль_ефекту(self):
-        """Координатор §3 просив цих двох НЕ плутати."""
-        придатна = оцінка("Кукурудза на зерно", 75.0)
-        без_ефекту = оцінка("Кукурудза на зерно", 75.0, контекст=СУХО)
-        self.assertNotEqual(придатна["state"], без_ефекту["state"])
-        # Тепер вони різняться НЕ лише станом, а й самим числом, і це
-        # рівно те розрізнення, якого просив координатор: обчислений
-        # нуль проти межі роздільності.
-        self.assertEqual(придатна["signed_delta_y_t_ha"], 0.0)
-        self.assertIsNone(без_ефекту.get("signed_delta_y_t_ha"))
-        self.assertTrue(без_ефекту["undetected_is_not_zero"])
-        self.assertTrue(без_ефекту["this_is_a_detection_limit_not_a_proven_zero"])
-        self.assertFalse(
-            без_ефекту.get("zero_is_a_computed_result_not_a_missing_value",
-                           False))
-        self.assertIn("плато", придатна["how_this_zero_differs_from_a_plateau"])
+        for п in r["numeric_effects_by_named_alternative"]:
+            self.assertIsNone(п["signed_delta_y_t_ha"])
+            if п["state"] == НВ.БЕЗ_ВРОЖАЮ:
+                self.assertIsNotNone(п["relative_central"])
 
     def test_нижче_довідки_дає_ВІДʼЄМНЕ_читання(self):
         r = оцінка("Соняшник", 45.0)

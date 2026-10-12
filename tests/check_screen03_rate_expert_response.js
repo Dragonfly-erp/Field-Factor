@@ -241,50 +241,111 @@ const придатна=context.__expert(напрям(Object.assign({},ПОВНИ
   state:'RECORDED_RATE_IS_SUITABLE_FOR_THESE_CONDITIONS',
   suitability:'RECORDED_RATE_IS_SUITABLE_FOR_THESE_CONDITIONS',
   recorded_rate:55000,
-  /* РЕАЛЬНА форма продукту після §6.3: A=B дає ОБЧИСЛЕНИЙ нуль, а не
-     порожнє. Фікстура з `null` тут стерегла б форму, якої продукт уже
-     не віддає, тобто була б порожньою перевіркою. */
-  signed_delta_y_t_ha:0.0,signed_delta_y_low_t_ha:0.0,
-  signed_delta_y_high_t_ha:0.0,
-  zero_is_a_computed_result_not_a_missing_value:true,
-  zero_means_no_shortfall_is_attributed_to_the_rate_decision:true,
-  zero_is_not_a_flat_or_undetected_response:true,
-  zero_is_exact_and_needs_no_scale:'B := A, тому r(B) - r(A) = 0 тотожно',
-  how_this_zero_differs_from_a_plateau:'плато означає, що джерело '
-    +'різниці НЕ РОЗДІЛЬНИЛО на цьому боці кривої',
+  /* РЕАЛЬНА форма продукту після приймання Власника (пункт 3): шар
+     БІЛЬШЕ НЕ призначає `B := A` і не друкує вироджений нуль як ефект.
+     Верхнє число порожнє навмисне, а числа несуть НАЗВАНІ пари.
+     Фікстура попередньої форми стерегла б те, чого продукт уже не
+     віддає, тобто була б порожньою перевіркою. */
+  signed_delta_y_t_ha:null,
+  qualitative_verdict:'RATE_IS_INSIDE_THE_CONDITION_REFERENCE',
+  qualitative_verdict_uk:'записана норма лежить у довідці умов цієї '
+    +'страти, тому недобору від рішення про норму модель не приписує',
+  no_shortfall_is_attributed_to_the_rate_decision:true,
+  the_qualitative_verdict_is_not_a_number:true,
+  why_no_single_number:'єдиного числа немає, бо немає ЄДИНОЇ '
+    +'обґрунтованої альтернативи',
+  alternatives_were_named_before_any_sign:true,
+  no_alternative_was_filtered_by_its_sign:true,
+  no_universal_control_is_chosen_for_this_crop:true,
+  numeric_effects_by_named_alternative:[
+    {alternative:'THE_LOW_EDGE_OF_THE_CONDITION_REFERENCE',
+     alternative_rate:50000,alternative_rate_unit:'SOWN_SEEDS_PER_HA',
+     why_this_alternative_is_named:'нижня межа смуги джерела',
+     alternative_applicability:'SOURCE_RECOMMENDED_FOR_THIS_STRATUM',
+     named_before_any_sign:true,is_not_a_proven_optimum_for_this_farm:true,
+     state:'EFFECT_OF_THIS_NAMED_PAIR_ESTIMATED',
+     signed_delta_y_t_ha:-0.0824,signed_delta_y_low_t_ha:-0.1236,
+     signed_delta_y_high_t_ha:-0.0412,baseline_yield_t_ha:2.64,
+     is_the_effect_of_THIS_pair_only:true,
+     may_not_be_summed_with_another_pair:true},
+    {alternative:'THE_HIGH_EDGE_OF_THE_CONDITION_REFERENCE',
+     alternative_rate:60000,alternative_rate_unit:'SOWN_SEEDS_PER_HA',
+     why_this_alternative_is_named:'верхня межа тієї самої смуги',
+     alternative_applicability:'SOURCE_RECOMMENDED_FOR_THIS_STRATUM',
+     named_before_any_sign:true,is_not_a_proven_optimum_for_this_farm:true,
+     state:'EFFECT_OF_THIS_NAMED_PAIR_ESTIMATED',
+     signed_delta_y_t_ha:0.0613,signed_delta_y_low_t_ha:0.0306,
+     signed_delta_y_high_t_ha:0.0919,baseline_yield_t_ha:2.64,
+     is_the_effect_of_THIS_pair_only:true,
+     may_not_be_summed_with_another_pair:true},
+    {alternative:'THE_STRATUM_CURVE_ANCHOR',
+     alternative_rate:55000,alternative_rate_unit:'SOWN_SEEDS_PER_HA',
+     why_this_alternative_is_named:'якір кривої · НЕ доведений оптимум',
+     alternative_applicability:'CURVE_ANCHOR_NOT_A_PROVEN_FIELD_OPTIMUM',
+     named_before_any_sign:true,is_not_a_proven_optimum_for_this_farm:true,
+     state:'IDENTICAL_TO_THE_RECORDED_RATE',
+     signed_delta_y_t_ha:null,this_is_a_degenerate_pair:true,
+     why:'ця названа точка ЗБІГАЄТЬСЯ із записаною нормою, тому пара '
+       +'вироджена'}],
+  identity_comparison:{alternative:'THE_RECORDED_RATE_ITSELF',
+    alternative_rate:55000,signed_delta_y_t_ha:0.0,
+    is_exact_and_needs_no_scale:'B := A, тому r(B) - r(A) = 0 тотожно',
+    this_is_shown_explicitly_because_it_was_asked_for:true,
+    proves_nothing_about_any_other_alternative:true,
+    is_not_evidence_of_absence_of_effect:true,
+    why_it_is_not_the_headline_number:'порівняння норми із собою не є '
+      +'оцінкою норми'},
   forward_opportunity_signed_delta_y_t_ha:null,
   sensitivity_signed_delta_y_t_ha:null,
   no_quantified_credit_is_defensible:true,
   this_is_not_a_proven_advantage_of_the_recorded_rate:true,
   a_suitable_rate_is_a_finding_not_a_missing_value:true,
-  expert_modelled_conditional_gross_uah_per_ha:null,
-  why_the_zero:'the recorded rate lies inside the condition reference'})));
+  expert_modelled_conditional_gross_uah_per_ha:null})));
 assert(/норма підходить цим умовам/.test(придатна),
   'a suitable rate must be stated as a finding in words');
 assert(/НЕ називаємо/.test(придатна)&&/кредиту за цією моделлю не отримує/.test(придатна),
   'and must say plainly that no defensible amount is claimed');
 assert(/НЕ те саме, що нульовий вплив/.test(придатна),
   'and must not be confused with a zero effect');
-/* ── ОБЧИСЛЕНИЙ НУЛЬ · ВИДИМИЙ І НЕЙТРАЛЬНИЙ ──────────────────────
-   Нуль мусить бути НАДРУКОВАНИЙ: порожнє місце тут читалося б як
-   «невідомо», а це протилежне твердження. */
-assert(/0,000 т\/га/.test(придатна),
-  'A=B must print its computed zero, not an empty space');
-assert(/ОБЧИСЛЕНИЙ нуль, не порожнє місце/.test(придатна),
-  'and must say in words that this zero is a result, not a gap');
-/* І він НЕ має подаватися як втрата. */
+/* ── ЯКІСНИЙ ПРИСУД ОКРЕМО ВІД ЧИСЕЛ ──────────────────────────────
+   Приймання Власника, пункт 3. Присуд «норма придатна» мусить стояти
+   словами й бути прямо названий ЯКІСНИМ, а не числом. */
+assert(/Норма придатна для цих умов/.test(придатна),
+  'a suitable rate must be stated as a qualitative finding');
+assert(/ЯКІСНИЙ висновок, а не число/.test(придатна),
+  'and must say in words that it is not a number');
+assert(/Єдиного числа тут немає навмисне/.test(придатна),
+  'and must explain why there is no single headline number');
+/* ── НАЗВАНІ ПАРИ · КОЖНА З ПІДСТАВОЮ, ОБИДВА ЗНАКИ ───────────────── */
+assert(/нижня межа довідки умов/.test(придатна)
+  &&/верхня межа довідки умов/.test(придатна),
+  'every named alternative must be rendered by its human name');
+assert(/-0,08 т\/га|−0,08 т\/га/.test(придатна),
+  'the negative named pair must keep its minus');
+assert(/\+0,06 т\/га/.test(придатна),
+  'and the positive named pair must keep its plus');
+assert(/class="negative"/.test(придатна)&&/class="positive"/.test(придатна),
+  'both signs must be visible: a list of one sign would mean the control '
+  +'was picked for its sign');
+assert(/названі ДО будь-якого знака й жодна не відбиралась за знаком/
+  .test(придатна),
+  'the card must state that alternatives were named before any sign');
+assert(/НЕ складаються/.test(придатна),
+  'and that the independent effects are not summable');
+/* ── ВИРОДЖЕНА ПАРА · НАЗВАНА, А НЕ ТИХИЙ НУЛЬ ─────────────────────── */
+assert(/ЗБІГАЄТЬСЯ із записаною нормою · пара вироджена/.test(придатна),
+  'a named point equal to the recorded rate must be named degenerate, '
+  +'never silently shown as a zero effect');
+/* ── ТОТОЖНЕ ПОРІВНЯННЯ · ВИДИМЕ Й ЗАПЕРЕЧЕНЕ ─────────────────────── */
+assert(/Тотожне порівняння/.test(придатна)
+  &&/<strong class="neutral">0,000 т\/га<\/strong>/.test(придатна),
+  'the identity comparison must be shown with its neutral zero');
+assert(/НЕ доводить відсутності ефекту щодо іншої альтернативи/
+  .test(придатна),
+  'and must deny proving absence of effect against another alternative');
 assert(!/Чого нормі не вистачило/.test(придатна),
-  'a computed zero must not be worded as a shortfall');
-assert(/<strong class="neutral">0,000 т\/га<\/strong>/.test(придатна),
-  'and must carry the neutral tone, never the negative one');
-assert(!/class="negative"/.test(придатна),
-  'nothing in the computed-zero card may be styled as a loss');
-/* Нуль не є заробітком і не є плато. */
-assert(/НЕ доведена перевага записаної норми/.test(придатна),
-  'the zero must deny being a proven advantage of the recorded rate');
-assert(/Від плато він відрізняється/.test(придатна),
-  'and must say how it differs from a plateau');
-assert(!/грн/.test(придатна),'a computed zero prints no money');
+  'the suitable case must not be worded as a shortfall');
+assert(!/грн/.test(придатна),'and prints no money');
 /* Довідка умов усе одно видна: присуд без неї не читається. */
 assert(/Довідка для умов цього поле-сезону/.test(придатна),
   'the condition reference stays visible even where there is no number');

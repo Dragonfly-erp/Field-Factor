@@ -631,6 +631,121 @@ def _чутливість_край(страта, записана):
     return None if abs(край - записана) < 1e-9 else край
 
 
+# ── НАЗВАНІ АЛЬТЕРНАТИВИ · ПІДСТАВА ПЕРЕД ЗНАКОМ ────────────────────────
+#
+# Приймання Власника, пункт 3: «Вибирати обґрунтовану альтернативу за
+# контекстом ДО оцінки знака… Не підбирати контроль під бажаний знак.»
+#
+# Перелік НАЗВАНИЙ і фіксований. Він не залежить ні від того, що вийде,
+# ні від того, що хотілося б: кожна точка має власне імʼя, власну
+# підставу й власний стан придатності, а обчислюються ВСІ. Фільтра за
+# знаком тут немає й бути не може.
+#
+# Той самий порядок, що в методичному пакеті
+# `2026-10-12.5/compare_controls.py`: «Named endpoints declared before
+# calculation, never selected by effect sign», і
+# `chosen_universal_reference: null` — універсального контролю для
+# культури не обирається.
+НАЗВАНІ_АЛЬТЕРНАТИВИ = (
+    ("THE_LOW_EDGE_OF_THE_CONDITION_REFERENCE",
+     "нижня межа смуги, яку named джерело рекомендує для цієї страти",
+     "SOURCE_RECOMMENDED_FOR_THIS_STRATUM"),
+    ("THE_HIGH_EDGE_OF_THE_CONDITION_REFERENCE",
+     "верхня межа тієї самої смуги",
+     "SOURCE_RECOMMENDED_FOR_THIS_STRATUM"),
+    ("THE_STRATUM_CURVE_ANCHOR",
+     "якір кривої цієї страти · НЕ доведений оптимум цього поля",
+     "CURVE_ANCHOR_NOT_A_PROVEN_FIELD_OPTIMUM"),
+    ("THE_LOW_EDGE_OF_THE_TESTED_SUPPORT",
+     "найнижча норма, яку джерело справді випробувало",
+     "EXTREME_SENSITIVITY_NOT_A_CANDIDATE_PRACTICE"),
+    ("THE_HIGH_EDGE_OF_THE_TESTED_SUPPORT",
+     "найвища норма, яку джерело справді випробувало",
+     "EXTREME_SENSITIVITY_NOT_A_CANDIDATE_PRACTICE"),
+)
+
+
+def _названі_пари(модель_запис, страта, норма, основа, умови, факт):
+    """Ефект КОЖНОЇ названої альтернативи проти записаної норми.
+
+    Повертає список, по одному елементу на названу точку. Тотожні
+    точки відкидаються з НАЗВАНОЮ причиною, а не тихо: читач мусить
+    бачити, що порівняння не відбулось, і чому.
+
+    Жодного вибору «найкращого»: усі пари повертаються разом, і
+    складати їх заборонено — це незалежні читання одного рішення.
+    """
+    м = модель_запис.get("expert_model") or {}
+    дов = страта.get("condition_reference") or {}
+    опора = м.get("support") or {}
+    точки = {
+        "THE_LOW_EDGE_OF_THE_CONDITION_REFERENCE": дов.get("low"),
+        "THE_HIGH_EDGE_OF_THE_CONDITION_REFERENCE": дов.get("high"),
+        "THE_STRATUM_CURVE_ANCHOR": страта.get("optimum_rate"),
+        "THE_LOW_EDGE_OF_THE_TESTED_SUPPORT": опора.get("low"),
+        "THE_HIGH_EDGE_OF_THE_TESTED_SUPPORT": опора.get("high"),
+    }
+    із = []
+    for імʼя, підстава, придатність_точки in НАЗВАНІ_АЛЬТЕРНАТИВИ:
+        значення = точки.get(імʼя)
+        рядок = {
+            "alternative": імʼя,
+            "alternative_rate": значення,
+            "alternative_rate_unit": м.get("rate_basis"),
+            "why_this_alternative_is_named": підстава,
+            "alternative_applicability": придатність_точки,
+            "named_before_any_sign": True,
+            "is_not_a_seeder_prescription": True,
+            "is_not_a_proven_optimum_for_this_farm": True,
+        }
+        if Н.не_число(значення):
+            із.append(dict(рядок, state="ALTERNATIVE_IS_NOT_DECLARED_BY_THIS_STRATUM",
+                           signed_delta_y_t_ha=None,
+                           why="страта не оголошує цієї точки, і вигадувати "
+                               "її тут нема з чого"))
+            continue
+        if abs(float(значення) - float(норма)) < 1e-9:
+            із.append(dict(
+                рядок, state="IDENTICAL_TO_THE_RECORDED_RATE",
+                signed_delta_y_t_ha=None,
+                this_is_a_degenerate_pair=True,
+                why="ця названа точка ЗБІГАЄТЬСЯ із записаною нормою, тому "
+                    "пара вироджена: вона дала б нуль тотожно й не була б "
+                    "твердженням про норму"))
+            continue
+        відгук = Н.експертний_відгук(модель_запис, умови, норма,
+                                     float(значення), основа)
+        if відгук.get("state") != "EXPERT_RESPONSE_ESTIMATED":
+            із.append(dict(рядок, state=відгук.get("state"),
+                           signed_delta_y_t_ha=None,
+                           why=відгук.get("why"),
+                           support=відгук.get("support")))
+            continue
+        if факт is None:
+            із.append(dict(рядок, state=БЕЗ_ВРОЖАЮ,
+                           signed_delta_y_t_ha=None,
+                           relative_central=відгук.get("relative_central"),
+                           why="відносний відгук обчислено, але виміряного "
+                               "врожаю немає, тому в тонни його масштабувати "
+                               "нічим"))
+            continue
+        значення_тонн = {і: round(float(факт) * float(
+            відгук["relative_%s" % і]), 6) for і in ("low", "central", "high")}
+        із.append(dict(
+            рядок, state="EFFECT_OF_THIS_NAMED_PAIR_ESTIMATED",
+            signed_delta_y_t_ha=значення_тонн["central"],
+            signed_delta_y_low_t_ha=min(значення_тонн.values()),
+            signed_delta_y_high_t_ha=max(значення_тонн.values()),
+            relative_central=відгук.get("relative_central"),
+            direction=відгук.get("direction"),
+            sensitivity_multipliers=відгук.get("sensitivity_multipliers"),
+            a_sensitivity_span_is_not_a_confidence_interval=True,
+            baseline_yield_t_ha=round(float(факт), 6),
+            is_the_effect_of_THIS_pair_only=True,
+            may_not_be_summed_with_another_pair=True))
+    return із
+
+
 def _гривня(тонни, ворота):
     ціна = (ворота or {}).get("price_uah_t")
     if тонни is None or not (ворота or {}).get("eligible") or ціна is None:
@@ -1226,65 +1341,85 @@ def _оцінити_експертно(культура, контекст, за�
         "a_positive_is_permitted_by_the_directive_but_not_manufacturable_here":
             True,
     })
-    # ── A = B · ЗАКОННИЙ ОБЧИСЛЕНИЙ НУЛЬ ────────────────────────────
+    # ── НОРМА ВСЕРЕДИНІ ДОВІДКИ · ЯКІСНИЙ ПРИСУД ПЛЮС НАЗВАНІ ПАРИ ──
     #
-    # Приймання §6.3 вимагає прямо: «A=B дає законний нуль», і вимагає,
-    # щоб випадки НИЖЧЕ, ВСЕРЕДИНІ, ВИЩЕ, ПЛОСКИЙ відгук і НЕВІДОМИЙ
-    # стан відрізнялися. Раніше «всередині» віддавало `None` — тобто
-    # зливалося з невідомим, хоч це протилежні твердження.
+    # ЩО БУЛО НЕ ТАК І ЧОМУ ЦЕ СЕРЙОЗНО. Попередня редакція сама
+    # призначала `B := A` для КОЖНОЇ норми всередині смуги й писала
+    # отриманий нуль у `signed_delta_y_t_ha`. Приймання Власника
+    # (пункт 3, 12.10.2026) відкинуло це прямо: тест «при заданих A=B
+    # результат нуль» НЕ дозволяє робити `B` рівною `A` для всіх норм
+    # усередині смуги. Вироджена пара дає нуль тотожно, тому такий нуль
+    # не є твердженням про норму — він є твердженням про те, що шар
+    # сам вибрав порівняння, яке нічого не порівнює.
     #
-    # Нуль тут ОБЧИСЛЕНИЙ, а не накладений: довідка є, записана норма
-    # лежить у ній, тому порівняння `B := A` дає r(B) - r(A) = 0 точно,
-    # без жодного припущення й без масштабу. Але «недобору немає» і
-    # «норма заробила» — різні твердження, і друге модель не робить:
-    # відсутність кари лишається названою окремо.
+    # ЩО ТУТ ТЕПЕР. Дві РІЗНІ речі, і вони більше не зливаються:
     #
-    # ПЛОСКИЙ відгук нулем НЕ стає: там джерело різниці не РОЗДІЛЬНИЛО,
-    # і це межа роздільності, а не виміряна рівність.
+    #   1 · ЯКІСНИЙ присуд: «норма придатна, недобору від рішення про
+    #       норму модель не приписує». Це висновок, і він НЕ число;
+    #   2 · ЧИСЛОВИЙ ефект КОНКРЕТНОЇ пари `A/B`, де `B` — НАЗВАНА
+    #       альтернатива з власною підставою й власним станом
+    #       придатності, оголошена ДО будь-якого знака.
+    #
+    # Тотожне порівняння лишається видимим окремим рядком, але воно
+    # прямо заперечує, що доводить відсутність ефекту щодо ІНШОЇ
+    # альтернативи. Жодна альтернатива не фільтрується за знаком:
+    # перелік названий заздалегідь і обчислюється цілком.
     if край is None and вердикт == ПРИДАТНА:
-        if факт is None:
-            return dict(
-                базовий, state=БЕЗ_ВРОЖАЮ,
-                signed_delta_y_t_ha=None,
-                verdict_stands_without_a_yield_base=True,
-                why="записана норма лежить у довідці умов, тому недобору "
-                    "від рішення про норму модель не приписує. Виміряного "
-                    "врожаю цього поля-сезону немає, і ставити тонни без "
-                    "виміряної бази цей шар не має права",
-                price_gate_state=(ворота or {}).get("state"),
-                y4_shortfall_t_ha=недобір_y4,
-                evidence_registry_version=Н.реєстр().get("model_version"))
+        пари = _названі_пари(модель_запис, страта, норма, основа,
+                             умови_сезону, факт)
         return dict(
             базовий,
             state=вердикт,
-            # ── ОБЧИСЛЕНИЙ НУЛЬ · НЕ ПОРОЖНЄ Й НЕ ПЛАТО ─────────────
-            signed_delta_y_t_ha=0.0,
-            signed_delta_y_low_t_ha=0.0,
-            signed_delta_y_high_t_ha=0.0,
-            zero_is_a_computed_result_not_a_missing_value=True,
-            zero_means_no_shortfall_is_attributed_to_the_rate_decision=True,
-            zero_is_exact_and_needs_no_scale=(
-                "B := A, тому r(B) - r(A) = 0 тотожно: нуль не залежить "
-                "ні від Y0, ні від множників чутливості"),
-            zero_is_not_a_claim_of_credit=True,
-            zero_is_not_a_flat_or_undetected_response=True,
-            how_this_zero_differs_from_a_plateau=(
-                "плато означає, що джерело різниці НЕ РОЗДІЛЬНИЛО на "
-                "цьому боці кривої. Цей нуль означає, що порівнювати "
-                "нема з чим: записана норма вже лежить у довідці умов"),
-            computed_zero_is_a_separate_coverage_class=True,
-            # Відсутність кари й заробіток — різні твердження.
+            # ── 1 · ЯКІСНИЙ ПРИСУД · НЕ ЧИСЛО ───────────────────────
+            qualitative_verdict="RATE_IS_INSIDE_THE_CONDITION_REFERENCE",
+            qualitative_verdict_uk=(
+                "записана норма лежить у довідці умов цієї страти, тому "
+                "недобору від рішення про норму модель не приписує"),
+            no_shortfall_is_attributed_to_the_rate_decision=True,
+            the_qualitative_verdict_is_not_a_number=True,
+            # ── 2 · ЧИСЛО · ЛИШЕ ЗА НАЗВАНОЮ ПАРОЮ ──────────────────
+            #
+            # Верхнє поле лишається порожнім НАВМИСНЕ: єдиного числа
+            # тут немає, бо немає єдиної обґрунтованої альтернативи.
+            signed_delta_y_t_ha=None,
+            why_no_single_number=(
+                "єдиного числа немає, бо немає ЄДИНОЇ обґрунтованої "
+                "альтернативи: кожна названа альтернатива має власну "
+                "підставу, власний стан придатності й власний ефект. "
+                "Призначити `B := A` означало б вибрати порівняння, яке "
+                "нічого не порівнює, і видати його нуль за висновок"),
+            numeric_effects_by_named_alternative=пари,
+            alternatives_were_named_before_any_sign=True,
+            no_alternative_was_filtered_by_its_sign=True,
+            no_universal_control_is_chosen_for_this_crop=True,
+            control_choice_follows_the_method_package_qualification=(
+                "`2026-10-12.5/compare_controls.py` оголошує названі "
+                "політики контролю з власними станами придатності й "
+                "лишає `chosen_universal_reference: null`. Той самий "
+                "порядок тут: спершу підстава контролю, потім знак"),
+            # ── ТОТОЖНЕ ПОРІВНЯННЯ · ВИДИМЕ Й ЗАПЕРЕЧЕНЕ ────────────
+            identity_comparison={
+                "alternative": "THE_RECORDED_RATE_ITSELF",
+                "alternative_rate": норма,
+                "signed_delta_y_t_ha": 0.0,
+                "is_exact_and_needs_no_scale": (
+                    "B := A, тому r(B) - r(A) = 0 тотожно"),
+                "this_is_shown_explicitly_because_it_was_asked_for": True,
+                "proves_nothing_about_any_other_alternative": True,
+                "is_not_evidence_of_absence_of_effect": True,
+                "why_it_is_not_the_headline_number": (
+                    "порівняння норми із собою не є оцінкою норми"),
+            },
             no_quantified_credit_is_defensible=True,
             this_is_not_a_proven_advantage_of_the_recorded_rate=True,
-            why_the_zero=чому_присуд,
             a_suitable_rate_is_a_finding_not_a_missing_value=True,
-            baseline_yield_t_ha=round(float(факт), 6),
-            baseline_is_the_measured_y0_not_an_assumption=True,
-            zero_shortfall_implies_zero_money=True,
+            baseline_yield_t_ha=(None if факт is None
+                                 else round(float(факт), 6)),
+            baseline_is_the_measured_y0_not_an_assumption=факт is not None,
             money_withheld_because=(
-                "нуль тонн дає нуль гривень за будь-якої ціни, тому "
-                "канонічна гривня тут не потрібна й не підставляється: "
-                "власні ворота ціни лишаються недоторканими"),
+                "єдиного числа тонн тут немає, тому й єдиної гривні "
+                "немає. Кожна названа пара несе власний ефект окремо, і "
+                "складати їх заборонено"),
             price_gate_state=(ворота or {}).get("state"),
             y4_shortfall_t_ha=недобір_y4,
             evidence_registry_version=Н.реєстр().get("model_version"),
