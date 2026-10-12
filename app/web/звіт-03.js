@@ -1327,6 +1327,7 @@ window.Фактор03 = (() => {
     SOWN_SEEDS_PER_SQ_M:'посіяних насінин/м²',
     ESTABLISHED_PLANTS_PER_HA:'рослин/га',
     ESTABLISHED_PLANTS_PER_SQ_M:'рослин/м²',
+    GERMINABLE_SEEDS_PER_SQ_M:'схожих насінин/м²',
     PURE_LIVE_SEEDS_PER_SQ_M:'чистих живих насінин/м²',
     SOWN_KG_PER_HA:'кг/га',
   };
