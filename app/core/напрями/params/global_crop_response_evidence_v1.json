@@ -1,6 +1,6 @@
 {
   "schema": "fieldfactor.global-crop-response-evidence/v1.0",
-  "model_version": "global-crop-response-evidence/1.13.0",
+  "model_version": "global-crop-response-evidence/1.14.0",
   "last_verified": "2026-10-10",
   "what_this_is": "One versioned offline registry of WORLD research facts about genotype and seeding-density yield response. Farm data never enters this file. No country, region, farm or field decides a match: matching uses agronomic context only. Multiple geographically relevant studies are retained with actual experimental population and soil/water context, but no source becomes an executable field coefficient until the recorded alternative and weather/soil/N comparability are established.",
   "runtime_network_access": false,
@@ -3242,7 +3242,7 @@
     },
     {
       "evidence_id": "xm.winter_wheat.rate_response.v1",
-      "model_version": "1.8.0",
+      "model_version": "2.0.0",
       "subtype": "SEEDING_DENSITY",
       "crop_group": "winter_wheat",
       "crops_in_the_farm_register": [
@@ -3252,107 +3252,156 @@
       "role": "EXPERT_RESPONSE_MODEL",
       "evidence_strength": "LOW",
       "verified": {
-        "primary_source_read": true,
-        "date": "2026-10-11",
-        "by": "both AHDB project pages read in full in this environment",
-        "what_is_absent": "the project report PDFs were not opened; no dispersion measure appears on the pages read"
+        "primary_source_read": "TRANSCRIBED_TABLE_1_FULL_TEXT_AND_RENDER",
+        "date": "2026-10-12",
+        "by": "таблиця 1 транскрибована методичним пакетом PR #71 @b3b002a",
+        "what_is_absent": "повний розподіл майданчиків і дат; дисперсія пар"
       },
       "source": {
-        "authors": "AHDB (project PR361)",
-        "year": 2004,
-        "title": "The effect of location and management on the target drilling rate for winter wheat",
-        "journal": "AHDB Cereals and Oilseeds project report PR361",
-        "doi": "ahdb-pr361",
-        "publication_type": "MULTI_SITE_MULTI_YEAR_PROJECT",
-        "site_years": 18,
-        "countries": 1,
-        "design": "six sites over three years, seven experiments, seed rate and plant population against rotational position, slug control, growth regulators, nitrogen nutrition and foliar disease control; conventional and Bayesian response models",
-        "water_regime": "RAINFED_NO_IRRIGATION_RECORD"
+        "authors": "Spink J. та ін.",
+        "year": 1999,
+        "title": "Effects of sowing date and plant density on winter wheat",
+        "journal": "ADAS / Sutton Bonington trials, таблиця 1",
+        "doi": null,
+        "identifier": "ref.wheat.spink1999.table1 · транскрипція пакета PR #71",
+        "doi_absent_because": "звіт дослідів ADAS/Sutton Bonington DOI не має; таблиця 1 транскрибована методичним пакетом із повного тексту й рендеру",
+        "publication_type": "TWO_ARM_RATE_BY_GENOTYPE_BY_YEAR_TRIAL",
+        "design": "Велика Британія, 1997 і 1998; ДВА плеча посіяної норми 80 і 320 насінин/м²; 17 сортів у 1997 і 18 у 1998",
+        "water_regime": "RAINFED_NO_IRRIGATION_RECORD",
+        "what_the_source_itself_shows": [
+          "1997: медіана 320/80 = 1.0268, додатних 14 із 17",
+          "1998: медіана 320/80 = 0.9729, відʼємних 14 із 18",
+          "об'єднано по 35 сорто-роках медіана РІВНО 1.000000: чотириразова зміна норми не змінює врожаю на медіані"
+        ]
       },
       "overlap_claim_id": "overlap.d1.rate_vs_soil_fertility",
       "expert_model": {
-        "rate_basis": "ESTABLISHED_PLANTS_PER_SQ_M",
+        "rate_basis": "SOWN_SEEDS_PER_HA",
         "rate_basis_is_never_converted": true,
-        "why_no_conversion": "sown seeds, established plants, pure live seeds and kilograms are four different measurements; thousand-seed weight and germination are not recorded by this farm, so no conversion rule exists",
+        "why_no_conversion": "вісь Spink 1999 — ПОСІЯНІ насінини на м², тобто та сама виміряна річ, що й у журналі господарства. Перехід м² → га змінює лише масштаб. Попередня версія стояла на ВСТАНОВЛЕНИХ рослинах/м², яких господарство не записує зовсім",
         "support": {
-          "low": 70,
-          "high": 250,
-          "unit": "ESTABLISHED_PLANTS_PER_SQ_M",
-          "derived_from": "the range of fitted optimum populations in the anchor project: about 70 plants per square metre for September drillings in southern England up to about 250 in Scotland",
+          "low": 800000,
+          "high": 3200000,
+          "unit": "SOWN_SEEDS_PER_HA",
+          "derived_from": "два випробувані плеча: 80 і 320 насінин/м²",
           "outside_support_returns": "RATE_IS_OUTSIDE_THE_MODEL_SUPPORT",
           "no_extrapolation_permitted": true
         },
-        "shape": "INTERIOR_OPTIMUM_WITH_TWO_INDEPENDENT_SIDES",
-        "shape_is_an_expert_assumption": true,
-        "shape_formula": "r(x) = 1 - d_side * ((x* - x)/(x* - a))^2 below the optimum and 1 - d_side * ((x - x*)/(b - x*))^2 above it, with r(x*) = 1",
-        "shape_note": "a shallow lower side expresses published tillering compensation; the upper side is shallower still because the fitted shape is near flat",
+        "shape": "PIECEWISE_LINEAR_ON_SOURCE_ARMS",
+        "shape_is_an_expert_assumption": false,
+        "shape_formula": "r(x) лінійно між двома ВИПРОБУВАНИМИ плечима",
+        "shape_note": "джерело має РІВНО два плеча, тому внутрішнього оптимуму воно не знаходить і цей маршрут його не вигадує",
         "relative_yield_is_a_fraction_of_the_optimum_not_a_yield": true,
         "under_and_over_seeding_are_separate_statements": true,
         "a_plateau_is_expressed_as_a_zero_deficit": true,
         "strata": [
           {
-            "stratum_id": "first_wheat_normal_drilling",
+            "stratum_id": "both_trial_years_pooled",
             "condition": {},
             "condition_is_an_explicit_default": true,
-            "why_a_default_stratum": "the anchor's own strata are latitude, rotational position, slug pressure and nitrogen timing; none of them is comparable to this farm without a transfer claim, so one default stratum is declared and the drivers are named",
-            "optimum_rate": 160,
-            "deficit_below_optimum": 0.07,
-            "deficit_above_optimum": 0.05,
-            "expert_parameters": [
+            "why_a_default_stratum": "рік перевертає знак, але таблиця НЕ називає, чим 1997 відрізняється від 1998. Ставити селектор на рівень урожаю означало б замкнути відгук на Y0, а при двох роках для цього немає жодної опори. Тому страта одна, а розкид років стоїть огортаючою",
+            "source_contexts": [
+              "1997",
+              "1998"
+            ],
+            "source_arms": 35,
+            "response_points": [
+              [
+                800000,
+                1.0
+              ],
+              [
+                3200000,
+                1.0
+              ]
+            ],
+            "response_points_are_the_sources_own_observed_arms": true,
+            "only_assumption_is_linear_interpolation_between_adjacent_arms": true,
+            "observed_spread_by_arm": [
               {
-                "parameter": "optimum_rate",
-                "value": 160,
-                "anchored_on": "the midpoint of the anchor's own fitted optimum range 70-250 plants per square metre; the anchor gives no single optimum and the choice of midpoint is expert",
-                "kind": "EXPERT_ASSUMPTION"
+                "rate_seeds_per_ha": 800000,
+                "arms": 35,
+                "median": 1.0,
+                "observed_min": 1.0,
+                "observed_max": 1.0,
+                "note": "якірне плече: відносне до себе за побудовою"
               },
               {
-                "parameter": "deficit_below_optimum",
-                "value": 0.07,
-                "anchored_on": "the anchor reports strong tillering compensation at low populations, which argues for a shallow lower side; the magnitude is expert",
-                "kind": "EXPERT_ASSUMPTION"
-              },
-              {
-                "parameter": "deficit_above_optimum",
-                "value": 0.05,
-                "anchored_on": "the anchor's exponential-plus-linear shape is nearly flat above the optimum; the magnitude is expert",
-                "kind": "EXPERT_ASSUMPTION"
-              },
-              {
-                "parameter": "latitude_term_not_applied",
-                "value": "NOT_APPLIED",
-                "anchored_on": "the anchor finds the optimum seed rate rising 7-8 per cent per degree of latitude in its Bayesian analysis, but applying a UK latitude gradient to Ukraine would be extrapolation, so it is recorded and NOT applied",
-                "kind": "EXPERT_ASSUMPTION"
-              },
-              {
-                "parameter": "curve_exponent",
-                "value": 2,
-                "anchored_on": "smoothness assumption only",
-                "kind": "EXPERT_ASSUMPTION"
+                "rate_seeds_per_ha": 3200000,
+                "arms": 35,
+                "median": 1.0,
+                "observed_min": 0.871795,
+                "observed_max": 1.102041
               }
             ],
+            "observed_signed_envelope_at_the_top_arm": {
+              "contrast": "80 → 320 насінин/м²",
+              "median": 0.0,
+              "observed_min": -0.128205,
+              "observed_max": 0.102041,
+              "envelope_crosses_zero": true,
+              "what_that_means": "медіана рівно нульова, а розкид від -12,8 % до +10,2 %. Знак окремого сорто-року НЕ встановлений"
+            },
+            "zero_is_the_median_of_observed_contrasts_not_an_imposed_symmetry": true,
+            "why_this_zero_is_different_from_an_imposed_one": "це медіана 35 СПОСТЕРЕЖЕНИХ контрастів сорт×рік, а не наслідок симетричних припущених параметрів. Джерело справді показує, що чотириразова зміна норми на медіані нічого не змінює — це знахідка, а не побудова",
+            "per_year_detail": {
+              "1997": {
+                "arms": 17,
+                "median_320_over_80": 1.026786,
+                "observed_min": 0.982906,
+                "observed_max": 1.102041
+              },
+              "1998": {
+                "arms": 18,
+                "median_320_over_80": 0.972928,
+                "observed_min": 0.871795,
+                "observed_max": 1.034091
+              }
+            },
+            "sensitivity": {
+              "low": 1.0,
+              "central": 1.0,
+              "high": 1.0,
+              "uncertainty_kind": "OBSERVED_SITE_YEAR_BY_GENOTYPE_SPREAD",
+              "multipliers_are_derived_from_the_observed_spread": true,
+              "multipliers_are_not_expert_guesses": true,
+              "a_sensitivity_span_is_not_a_confidence_interval": true,
+              "why_multipliers_are_unity_here": "медіанний ефект рівно нульовий, тому відносного множника до нього не існує. Огортаюча подана АБСОЛЮТНО у `observed_signed_envelope_at_the_top_arm`, і саме вона, а не множник, несе невизначеність цього маршруту"
+            },
+            "optimum_rate": 800000,
             "optimum_is_a_located_turning_point": false,
-            "why_no_turning_point_was_located": "the AHDB projects report fitted optimum POPULATIONS that differ by site from about 70 to about 250 plants per square metre; the 160 curve anchor is the middle of that cross-site range and is therefore not the optimum located for any one site, let alone for this farm",
+            "why_no_turning_point_was_located": "два плеча оптимуму не знаходять. Нижнє плече взяте якорем тому, що медіанний відгук нульовий, а нижча норма дешевша — це не агрономічний оптимум і не припис",
             "optimum_rate_is_the_curve_anchor_not_a_located_optimum": true,
+            "expert_parameters": [
+              {
+                "parameter": "linear_interpolation_between_adjacent_arms",
+                "value": 1,
+                "kind": "EXPERT_ASSUMPTION",
+                "anchored_on": "єдине припущення форми; між 80 і 320 джерело не міряло нічого"
+              }
+            ],
             "condition_reference": {
-              "low": 70,
-              "high": 250,
-              "unit": "ESTABLISHED_PLANTS_PER_SQ_M",
-              "derived_from": "the source-anchored recommendation band for this stratum, clipped to the tested support. the anchor's own fitted optimum range across six sites and three years",
+              "low": 800000,
+              "high": 3200000,
+              "unit": "SOWN_SEEDS_PER_HA",
+              "derived_from": "два випробувані плеча джерела",
               "is_a_region_not_a_point": true,
               "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
               "is_not_a_proven_optimum_for_this_farm": true,
-              "why_it_is_credible_here": "it is the band the named source itself recommends for the conditions this stratum declares, and the field-season was matched to that stratum by its own recorded conditions. It is not this farm's median practice and not a number chosen to produce a monetary comparison"
+              "why_it_is_credible_here": "це рівно ті дві норми, які джерело справді випробувало на 35 сорто-роках"
             }
           }
         ],
         "sensitivity": {
-          "low": 0.7,
+          "low": 1.0,
           "central": 1.0,
-          "high": 1.3,
-          "uncertainty_kind": "EXPERT_SENSITIVITY_NOT_A_MEASURED_INTERVAL",
-          "multipliers_are_expert_assumptions": true,
-          "why_these_multipliers": "the anchor fitted two response shapes that described its data equally well while the inverse-quadratic predicted optima up to 30 per cent higher; that published model ambiguity is what sets this span",
-          "a_sensitivity_span_is_not_a_confidence_interval": true
+          "high": 1.0,
+          "uncertainty_kind": "OBSERVED_SITE_YEAR_BY_GENOTYPE_SPREAD",
+          "multipliers_are_derived_from_the_observed_spread": true,
+          "multipliers_are_not_expert_guesses": true,
+          "a_sensitivity_span_is_not_a_confidence_interval": true,
+          "why_multipliers_are_unity_here": "медіанний ефект рівно нульовий, тому відносного множника до нього не існує. Огортаюча подана АБСОЛЮТНО у `observed_signed_envelope_at_the_top_arm`, і саме вона, а не множник, несе невизначеність цього маршруту",
+          "note": "страта оголошує власну"
         },
         "indicative_band": {
           "low": 70,
@@ -3406,6 +3455,15 @@
             "sown_seeds_are_not_established_plants": true,
             "this_assumption_is_declared_separately_from_the_tsw": true
           }
+        },
+        "source_arm_card": "ref.wheat.spink1999.table1",
+        "operative_dimensions_of_this_model": [],
+        "why_this_model_has_no_operative_condition": "рік перевертає знак, але таблиця не називає жодної ознаки, якою 1997 відрізняється від 1998. Вигадувати селектор на двох роках означало б підігнати форму під знак",
+        "named_open_modelling_task": {
+          "task": "WHAT_DISTINGUISHES_THE_TWO_TRIAL_YEARS",
+          "why": "напрям відгуку пшениці на норму залежить від року, і це видно на 35 сорто-роках. Але спостережної ознаки, яка розділяє роки, таблиця не дає",
+          "what_would_close_it": "джерело з фазовою погодою цих майданчик-років або український дослід норма×рік із погодою",
+          "consequence_now": "медіана нульова, а розкид -12,8..+10,2 % стоїть огортаючою"
         }
       },
       "source_anchors": [
@@ -3707,7 +3765,7 @@
     },
     {
       "evidence_id": "xm.winter_rye.rate_response.v1",
-      "model_version": "1.8.0",
+      "model_version": "2.0.0",
       "subtype": "SEEDING_DENSITY",
       "crop_group": "winter_rye",
       "crops_in_the_farm_register": [
@@ -3717,114 +3775,166 @@
       "role": "EXPERT_RESPONSE_MODEL",
       "evidence_strength": "LOW",
       "verified": {
-        "primary_source_read": false,
-        "date": "2026-10-11",
-        "by": "arms taken from the leads as given; neither anchor's tables were opened in this environment",
-        "what_is_absent": "per-arm yields, fitted optima, dispersion"
+        "primary_source_read": "TRANSCRIBED_TABLE_4_FULL_TEXT_AND_RENDER",
+        "date": "2026-10-12",
+        "by": "таблиця 4 транскрибована методичним пакетом із повного тексту й рендеру; бібліографічний пошук Crossref збігу не дав",
+        "what_is_absent": "DOI; дисперсія окремих пар"
       },
       "source": {
-        "authors": "НЕ ВСТАНОВЛЕНО · у цьому полі стояла назва журналу, не автори",
-        "year": 2022,
+        "authors": "Yagmur M. та ін.",
+        "year": 2023,
         "title": "Winter rye sowing rate and sowing date under rainfed conditions",
         "journal": "Mediterranean Journal of Agriculture and Veterinary Life Sciences",
-        "doi": "dergipark-1168148",
+        "doi": null,
+        "identifier": "dergipark-1168148 · це handle репозиторію, не DOI",
         "publication_type": "RATE_BY_DATE_FIELD_TRIAL",
-        "site_years": null,
-        "countries": 1,
-        "design": "four sown rates (300/400/500/600 seeds per square metre) x five sowing dates, rainfed",
+        "design": "сорт Aslim95; Кіршехір, Туреччина; середні за 2014/15 і 2015/16; без зрошення; три повторення; п'ять строків сівби × чотири норми 300-600 насінин/м²",
         "water_regime": "RAINFED_NO_IRRIGATION_RECORD",
+        "what_the_source_itself_shows": [
+          "усі п'ять строків зростають від 300 до 600 насінин/м²: напрям одностайний",
+          "величина відгуку залежить від строку: +81 % для 1 жовтня проти +33 % для 15 листопада"
+        ],
+        "doi_absent_because": "публікація лежить у репозиторії DergiPark і DOI не має. Існує handle dergipark-1168148; бібліографічний пошук Crossref збігу не дав, тому провенанс цього якоря найслабший у реєстрі, і це сказано прямо",
         "crossref_verified": {
           "resolved_on": "2026-10-12",
           "state": "NOT_RESOLVABLE_FROM_THIS_ENVIRONMENT",
-          "what_was_corrected": "the authors field held a journal name, not authors. It now says so plainly instead of looking like a citation",
-          "identifier_is_not_a_doi": "the stored identifier dergipark-1168148 is a repository handle, not a DOI, so it cannot be resolved through Crossref",
-          "search_attempt": "a Crossref bibliographic search for this anchor returned no matching record. The anchor is therefore the weakest provenance in this registry and is reported as such"
+          "authors_come_from": "атрибуція методичного пакета PR #71 (ідентифікатор картки ref.rye.yagmur2023.table4). Crossref цю публікацію не розвʼязує й бібліографічний пошук збігу не дав, тому автори НЕ підтверджені незалежно",
+          "what_is_confirmed": "таблиця 4 транскрибована з повного тексту й рендеру методичним пакетом"
         }
       },
       "overlap_claim_id": "overlap.d1.rate_vs_soil_fertility",
       "expert_model": {
-        "rate_basis": "SOWN_SEEDS_PER_SQ_M",
+        "rate_basis": "SOWN_SEEDS_PER_HA",
         "rate_basis_is_never_converted": true,
         "why_no_conversion": "sown seeds, established plants, pure live seeds and kilograms are four different measurements; thousand-seed weight and germination are not recorded by this farm, so no conversion rule exists",
         "support": {
-          "low": 300,
-          "high": 600,
-          "unit": "SOWN_SEEDS_PER_SQ_M",
-          "derived_from": "the four sown rates actually tested by the rainfed anchor (300/400/500/600 seeds per square metre)",
+          "low": 3000000,
+          "high": 6000000,
+          "unit": "SOWN_SEEDS_PER_HA",
+          "derived_from": "найнижче й найвище випробувані плеча джерела",
           "outside_support_returns": "RATE_IS_OUTSIDE_THE_MODEL_SUPPORT",
           "no_extrapolation_permitted": true
         },
-        "shape": "INTERIOR_OPTIMUM_WITH_TWO_INDEPENDENT_SIDES",
-        "shape_is_an_expert_assumption": true,
-        "shape_formula": "r(x) = 1 - d_side * ((x* - x)/(x* - a))^2 below the optimum and 1 - d_side * ((x - x*)/(b - x*))^2 above it, with r(x*) = 1",
-        "shape_note": "both sides shallow: a strongly tillering cereal is modelled as resilient, not as unresponsive",
+        "shape": "PIECEWISE_LINEAR_ON_SOURCE_ARMS",
+        "shape_is_an_expert_assumption": false,
+        "shape_formula": "r(x) лінійно між сусідніми ВИПРОБУВАНИМИ плечима; r(якір) = 1 за побудовою",
+        "shape_note": "форма не припускається: крива проходить рівно через спостережені медіани плечей джерела",
         "relative_yield_is_a_fraction_of_the_optimum_not_a_yield": true,
         "under_and_over_seeding_are_separate_statements": true,
         "a_plateau_is_expressed_as_a_zero_deficit": true,
         "strata": [
           {
-            "stratum_id": "rainfed_population_rye_normal_date",
+            "stratum_id": "all_sowing_dates_pooled",
             "condition": {},
-            "condition_is_an_explicit_default": true,
-            "why_a_default_stratum": "the anchor crosses rate with five sowing dates; sowing date is recorded by this farm but the anchor's date-specific parameters were not extracted, so the stratum is declared single and the dependency is named",
-            "optimum_rate": 450,
-            "deficit_below_optimum": 0.06,
-            "deficit_above_optimum": 0.04,
-            "expert_parameters": [
+            "why_this_condition": "строк сівби НАЗВАНИЙ джерелом як дієвий вимір, і всі п'ять його строків зростають із нормою. Але картка джерела прямо забороняє автоматичний перенос турецького календаря, тому страта одна, а розкид МІЖ строками стоїть огортаючою",
+            "source_contexts": [
+              "dec01",
+              "nov01",
+              "nov15",
+              "oct01",
+              "oct15"
+            ],
+            "source_arms": 20,
+            "response_points": [
+              [
+                3000000,
+                1.0
+              ],
+              [
+                4000000,
+                1.201613
+              ],
+              [
+                5000000,
+                1.34375
+              ],
+              [
+                6000000,
+                1.568708
+              ]
+            ],
+            "response_points_are_the_sources_own_observed_arms": true,
+            "only_assumption_is_linear_interpolation_between_adjacent_arms": true,
+            "observed_spread_by_arm": [
               {
-                "parameter": "optimum_rate",
-                "value": 450,
-                "anchored_on": "the centre of the anchor's tested span; no fitted optimum was extracted, so the value is expert",
-                "kind": "EXPERT_ASSUMPTION"
+                "rate_seeds_per_ha": 3000000,
+                "arms": 5,
+                "median": 1.0,
+                "observed_min": 1.0,
+                "observed_max": 1.0
               },
               {
-                "parameter": "deficit_below_optimum",
-                "value": 0.06,
-                "anchored_on": "rye tillers strongly, which argues for a shallow lower side; the magnitude is expert",
-                "kind": "EXPERT_ASSUMPTION"
+                "rate_seeds_per_ha": 4000000,
+                "arms": 5,
+                "median": 1.201613,
+                "observed_min": 1.089552,
+                "observed_max": 1.300183
               },
               {
-                "parameter": "deficit_above_optimum",
-                "value": 0.04,
-                "anchored_on": "lodging risk rises with thick stands; the magnitude is expert",
-                "kind": "EXPERT_ASSUMPTION"
+                "rate_seeds_per_ha": 5000000,
+                "arms": 5,
+                "median": 1.34375,
+                "observed_min": 1.176075,
+                "observed_max": 1.674152
               },
               {
-                "parameter": "hybrid_versus_population_not_modelled",
-                "value": "NOT_MODELLED",
-                "anchored_on": "the second anchor is HYBRID rye at 0.4-1.2 million seeds per acre and hybrid traits are not generalised to an unidentified cultivar; this farm's cultivar is not recorded",
-                "kind": "EXPERT_ASSUMPTION"
-              },
-              {
-                "parameter": "curve_exponent",
-                "value": 2,
-                "anchored_on": "smoothness assumption only",
-                "kind": "EXPERT_ASSUMPTION"
+                "rate_seeds_per_ha": 6000000,
+                "arms": 5,
+                "median": 1.568708,
+                "observed_min": 1.332974,
+                "observed_max": 1.82264
               }
             ],
+            "observed_signed_envelope_at_the_top_arm": {
+              "contrast": "300.0 → 600.0 (одиниці джерела)",
+              "median": 0.568708,
+              "observed_min": 0.332974,
+              "observed_max": 0.82264,
+              "envelope_crosses_zero": false,
+              "what_that_means": "розкид між контекстами джерела проти медіанного ефекту. Де він перетинає нуль, знак усередині страти НЕ встановлений, і це властивість джерела"
+            },
+            "sensitivity": {
+              "low": 0.585492,
+              "central": 1.0,
+              "high": 1.446506,
+              "uncertainty_kind": "OBSERVED_SITE_YEAR_BY_GENOTYPE_SPREAD",
+              "multipliers_are_derived_from_the_observed_spread": true,
+              "multipliers_are_not_expert_guesses": true,
+              "a_sensitivity_span_is_not_a_confidence_interval": true
+            },
+            "optimum_rate": 6000000,
             "optimum_is_a_located_turning_point": false,
-            "why_no_turning_point_was_located": "the anchor tested 300/400/500/600 seeds per square metre and the 450 curve anchor falls BETWEEN tested steps; no fitted optimum was reported",
+            "why_no_turning_point_was_located": "оптимум — НАЙВИЩЕ СПОСТЕРЕЖЕНЕ плече цієї страти. Між плечима й за ними джерело не міряло нічого",
             "optimum_rate_is_the_curve_anchor_not_a_located_optimum": true,
+            "expert_parameters": [
+              {
+                "parameter": "linear_interpolation_between_adjacent_arms",
+                "value": 1,
+                "kind": "EXPERT_ASSUMPTION",
+                "anchored_on": "єдине припущення форми цього маршруту"
+              }
+            ],
             "condition_reference": {
-              "low": 350,
-              "high": 500,
-              "unit": "SOWN_SEEDS_PER_SQ_M",
-              "derived_from": "the source-anchored recommendation band for this stratum, clipped to the tested support. the interior of the rainfed anchor's tested span",
+              "low": 3000000,
+              "high": 6000000,
+              "unit": "SOWN_SEEDS_PER_HA",
+              "derived_from": "нижнє й верхнє ВИПРОБУВАНІ плеча",
               "is_a_region_not_a_point": true,
               "is_a_result_of_the_agronomic_evaluation_not_a_chosen_input": true,
               "is_not_a_proven_optimum_for_this_farm": true,
-              "why_it_is_credible_here": "it is the band the named source itself recommends for the conditions this stratum declares, and the field-season was matched to that stratum by its own recorded conditions. It is not this farm's median practice and not a number chosen to produce a monetary comparison"
+              "why_it_is_credible_here": "це смуга, яку named джерело справді випробувало"
             }
           }
         ],
         "sensitivity": {
-          "low": 0.4,
+          "low": 0.585492,
           "central": 1.0,
-          "high": 1.6,
-          "uncertainty_kind": "EXPERT_SENSITIVITY_NOT_A_MEASURED_INTERVAL",
-          "multipliers_are_expert_assumptions": true,
-          "why_these_multipliers": "the optimum and both deficits are expert, and the two anchors describe different rye types",
-          "a_sensitivity_span_is_not_a_confidence_interval": true
+          "high": 1.446506,
+          "uncertainty_kind": "OBSERVED_SITE_YEAR_BY_GENOTYPE_SPREAD",
+          "multipliers_are_derived_from_the_observed_spread": true,
+          "multipliers_are_not_expert_guesses": true,
+          "a_sensitivity_span_is_not_a_confidence_interval": true,
+          "note": "кожна страта оголошує власну; модельна лишається лише як запас"
         },
         "indicative_band": {
           "low": 350,
@@ -3870,6 +3980,14 @@
             "what_the_source_does_not_give": "the full text was not reachable from this environment; the measured seed-count range was read from the abstract. The paper's own conclusion is that mass-based rates must be ACCOMPANIED by density metrics, because the same 125 kg/ha gave 3.0 versus 5.6 million live seeds per hectare across its lots — a nearly twofold spread"
           },
           "state": "A_DERIVED_COUNT_MAY_BE_COMPUTED_WITH_ITS_INTERVAL"
+        },
+        "source_arm_card": "ref.rye.yagmur2023.table4",
+        "operative_dimensions_of_this_model": [],
+        "named_open_modelling_task": {
+          "task": "CALENDAR_BRIDGE_FOR_THE_SOURCES_OWN_SOWING_DATE_STRATA",
+          "why": "джерело дало ДІЄВУ умову строку й п'ять її рівнів, але перенести турецький календар на український прямо заборонено карткою джерела. Без обґрунтованого мостика поле-сезон у конкретний строковий рівень не ставиться",
+          "what_would_close_it": "або джерельна фенологія озимого жита з власною тепловою базою, або український дослід норма×строк",
+          "consequence_now": "страта одна, і розкид між строками входить у огортаючу замість вибору рівня"
         }
       },
       "source_anchors": [
