@@ -935,8 +935,22 @@ def оцінити_сценарій(сцен, ворота):
     if сцен.get("valuation_eligible") is False:
         вихід["preplanning_state"] = (сцен.get("blocked_reason")
                                      or "SCENARIO_NOT_VALUATION_ELIGIBLE")
-        вихід["why"] = ("the scenario is a marked hypothesis: its response "
-                        "is not method-compatible, so it is not valued")
+        if (сцен.get("signed_conditional_delta_y") is not None
+                and decimal.Decimal(str(
+                    сцен["signed_conditional_delta_y"])) < 0):
+            вихід["why"] = ("the compared alternative has a negative signed "
+                            "result; the clipped positive zero is not a "
+                            "monetary assessment of that downside")
+        elif сцен.get("method_compatible") is False:
+            вихід["why"] = ("the scenario is a marked hypothesis: its response "
+                            "is not method-compatible, so it is not valued")
+        elif сцен.get("is_an_assessment_of_the_recorded_rate") is False:
+            вихід["why"] = ("the model-band sensitivity does not assess the "
+                            "recorded rate or an actionable change, so it "
+                            "has no canonical monetary value")
+        else:
+            вихід["why"] = ("this scenario is not eligible for canonical "
+                            "monetary valuation")
         вихід["physical_estimate_preserved"] = True
         return вихід
     if not ворота.get("eligible"):

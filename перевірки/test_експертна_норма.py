@@ -256,6 +256,7 @@ class ПрисудПроЗаписануНорму(unittest.TestCase):
         self.assertEqual(r["state"], НВ.ПРИДАТНА)
         self.assertIsNone(r["signed_delta_y_t_ha"])
         self.assertIn("ЄДИНОЇ обґрунтованої", r["why_no_single_number"])
+        self.assertTrue(r["this_is_not_a_zero_effect"])
         пари = r["numeric_effects_by_named_alternative"]
         self.assertGreaterEqual(len(пари), 3)
         self.assertTrue(r["alternatives_were_named_before_any_sign"])

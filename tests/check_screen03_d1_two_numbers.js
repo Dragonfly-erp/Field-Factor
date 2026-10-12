@@ -120,6 +120,24 @@ assert.doesNotMatch(нуль,/Не встановлено/,'a computed zero must
 assert.match(нуль,/кращим за порівняну альтернативу/,'a favorable recorded choice must be readable as a result');
 assert.match(нуль,/той самий сезон/,'the local season-controlled basis must be readable');
 
+/* Real-data regression: a worse alternative has a signed downside even when
+   the separate positive-opportunity field is a computed zero. The screen
+   must not turn that negative comparison into a prominent 0 UAH gain. */
+const спад=context.d1Markup(direction(null,
+  {d1_component:'GENOTYPE',status:'COMPUTED_ZERO',
+   exploratory_local_association_not_a_response_model:true,
+   conditional_delta_y:0,preplanning_gross_uah_per_ha:'0.00',
+   signed_conditional_delta_y:-0.347445,
+   possible_negative_signed_downside_t_ha:-0.347445}));
+assert.match(спад,/Ризик зниження за порівняною альтернативою/,
+  'a negative comparison must be named a risk, not a gain');
+assert.match(спад,/<div class="risk">/,
+  'a negative comparison must not keep the green gain card');
+assert.match(спад,/−?[-−]0,35 т\/га/,
+  'the measured negative contrast must survive in the main card');
+assert.doesNotMatch(спад,/0 грн\/га<\/strong>/,
+  'the clipped positive zero must not replace a negative comparison');
+
 /* 4 · ПЕРЕВИЩЕННЯ ЕТАЛОНА · немає чого пояснювати, і це сказано прямо */
 const перевищення=context.d1Markup(direction(
   {effect_claim_id:EFFECT,status:'NO_Y4_SHORTFALL_TO_EXPLAIN',
@@ -154,6 +172,13 @@ assert.match(слабкийЕталон,/0,30 т\/га/,'physical contrast remai
 assert.match(слабкийЕталон,/не має достатньої доказової опори/,'Y4 red-money gate must be explained in Ukrainian');
 assert.doesNotMatch(слабкийЕталон.split('<div class="gain">')[0],/грн\/га<\/strong>/,'red-money card must not display unapproved money');
 assert.doesNotMatch(слабкийЕталон,/REFERENCE_NOT_MONEY_ELIGIBLE/,'API state stays internal');
+const непідтвердженийY4=context.d1Markup(direction(
+  {effect_claim_id:EFFECT,status:'RECORDED_CHOICE_OUTPERFORMED_THE_COMPARED_ALTERNATIVE',
+   diagnostic_contribution_to_yield_gap_t_ha:0,
+   orientative_diagnostic_uah_per_ha:null,
+   valuation_state:'ACCEPTED_Y4_NOT_VERIFIED'},null));
+assert.match(непідтвердженийY4,/Прийнятий знімок еталона Y4.*не підтверджено/u);
+assert.doesNotMatch(непідтвердженийY4,/Причину відсутньої гривні не названо/u);
 
 /* 5а · РЕАЛЬНИЙ СТАН ГОСПОДАРСТВА · ціна у спільній базі без належності.
    РЕГРЕСІЯ, знайдена на справжніх даних: фізичне число показувалось, а

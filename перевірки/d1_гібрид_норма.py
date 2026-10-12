@@ -1009,6 +1009,25 @@ class ВоротаЦіни(unittest.TestCase):
         self.assertEqual(с["status"], "COMPUTED_ZERO")
         self.assertTrue(с["valuation_eligible"])
 
+    def test_08b_відємний_контраст_не_стає_нульовою_гривнею(self):
+        контекст = {"crop": КУКУРУДЗА, "recorded_hybrid": "A",
+                    "seeding_rate_record": "75000 нас/га",
+                    "water_regime": "rainfed",
+                    "critical_phase_water_deficit": None}
+        с = D1.майбутній({"selected": {
+            "subtype": Н.ГЕНОТИП, "ratio_alternative_over_recorded": 0.95,
+            "evidence_class": "LOCAL_OBSERVATIONAL_ASSOCIATION",
+            "strength": "LOW", "transfer_match": None,
+            "selected_by": "test"}},
+            {"actual_yield_t_ha": 8.0, "season": "2025"}, контекст)
+        self.assertLess(с["signed_conditional_delta_y"], 0)
+        self.assertEqual(с["positive_prospective_gross_opportunity_t_ha"], 0)
+        self.assertFalse(с["valuation_eligible"])
+        о = ГР.оцінити_сценарій(с, ГР.ворота_ціни(
+            ВоротаПрийнятогоЗнімка.ЦІНА, КУКУРУДЗА))
+        self.assertIsNone(о["preplanning_gross_uah_per_ha"])
+        self.assertIn("negative signed result", о["why"])
+
 
 # ── 11 · G × R НЕ СКЛАДАЮТЬСЯ · ПЕРЕТИНИ ─────────────────────────────
 

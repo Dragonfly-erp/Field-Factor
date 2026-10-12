@@ -141,6 +141,27 @@ assert(/0,82759|0,83/.test(сцНорми),
 assert(!/ΔY не передано/.test(сцНорми),
   'a computed scenario must never render as "ΔY не передано"');
 
+const ПОШУКОВИЙ_СПАД=Object.assign({},СЦЕН_НОРМИ,{
+  is_d1_scenario:true,
+  d1_component:'GENOTYPE',
+  component:'GENOTYPE',
+  exploratory_local_association_not_a_response_model:true,
+  conditional_delta_y:0,
+  signed_conditional_delta_y:-0.347445,
+  preplanning_gross_uah_per_ha:'0.00',
+  valuation_eligible:true,
+  scenario_money:null,
+});
+const спадНапряму=context.__detail(Object.assign({},НАПРЯМ,
+  {conditional_scenarios:[ПОШУКОВИЙ_СПАД]}));
+const спадСценарію=блок(спадНапряму,'Умовні сценарії наступного сезону','е03-actions');
+assert(/Пошукове порівняння · не прогноз/.test(спадСценарію));
+assert(/ΔY -0,35 т\/га/.test(спадСценарію));
+assert(/Спостережувана різниця між групами полів/.test(спадСценарію));
+assert(!/Перенесена модель відгуку/.test(спадСценарію));
+assert(!/Валова умовна можливість: 0/.test(спадСценарію));
+assert(/не допущено/.test(спадСценарію));
+
 /* ── 3 · УМОВНА ГРИВНЯ · ВЛАСНИЙ КЛАС І ПРЯМА ЗАСТЕРЕЖНА МОВА ─────── */
 assert(/е03-money-scenario/.test(сцНорми),
   'the conditional UAH must render in its own class');
