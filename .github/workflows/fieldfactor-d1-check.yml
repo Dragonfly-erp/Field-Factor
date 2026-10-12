@@ -37,6 +37,8 @@ on:
       - "перевірки/test_числовий_сценарій.py"
       - "перевірки/d1_числове_покриття.py"
       - "tests/check_screen03_scenario_number.js"
+      - "tests/check_screen03_card_in_a_real_browser.js"
+      - "tests/README.md"
       - "app/core/напрями/оцінювачі.py"
       - "app/core/напрями/контрасти.py"
       - "app/core/напрями/params/synthetic_oracle_v1.json"
@@ -201,6 +203,21 @@ jobs:
       # УСІ ОДИНАДЦЯТЬ JS-СТОРОЖ, А НЕ ЧОТИРИ. Сім із них існували, але в
       # жодному workflow не запускались — сторожа, яку CI не запускає,
       # тихо гниє разом із кодом, який вона мала стерегти.
+      # БРАУЗЕРНА перевірка картки · у CI вона звітує NOT RUN кодом 0.
+      #
+      # Їй потрібні playwright, Chromium і payload ЖИВОГО API на
+      # приватних даних — нічого з цього в CI немає й бути не може.
+      # Крок тут стоїть, щоб сторожа не гнила поза жодним прогоном:
+      # вона мусить принаймні завантажуватись і коректно казати
+      # NOT RUN. Справжній прогін приходить receipt-ом.
+      - name: SMOKE ONLY · real-browser card guard must say NOT RUN without a payload
+        run: |
+          вивід=$(node "tests/check_screen03_card_in_a_real_browser.js")
+          echo "$вивід"
+          case "$вивід" in
+            *"NOT RUN"*) echo "ok: сторожа коректно звітує NOT RUN" ;;
+            *) echo "ПРОВАЛ: без payload сторожа мусить казати NOT RUN"; exit 1 ;;
+          esac
       - name: Screen 03 · remaining seven behavioural guards
         run: |
           node "tests/check_screen03_field_data_truth.js"
