@@ -1,0 +1,55 @@
+{
+  "version": "2026-10-12.3",
+  "default_role": "OWNER_AUTHORIZED_REPLACEABLE_MODELLED_INPUT",
+  "count_basis": "SOWN_SEEDS_NOT_ESTABLISHED_PLANTS",
+  "rate_record_semantics": "PLANNED_DRILL_SETTING_TREATED_AS_SOWN_BY_OWNER; NOT_INSTRUMENTALLY_MEASURED",
+  "mass_basis_assumption": "Recorded kg/ha treated as clean seed mass for this preliminary calculation; replace when purity/coating data appear.",
+  "germination_is_not_assumed_for_sown_count": true,
+  "defaults": {
+    "winter_wheat": {
+      "central_g": 35,
+      "sensitivity_g": [
+        35,
+        50
+      ],
+      "basis": "OWNER_EXAMPLE_SELECTED; source table supports sensitivity",
+      "source_url": "https://d1hu4133i4rt3z.cloudfront.net/attachments/7/7043-8747a0b99a2d29aaf26fb88610cda221.pdf"
+    },
+    "soybean": {
+      "central_g": 200,
+      "sensitivity_g": [
+        140,
+        240
+      ],
+      "basis": "OWNER_ALLOWED_200_OR_240; 200 selected as replaceable central, 240 retained in sensitivity; not population mean",
+      "source_url": "https://www.extension.purdue.edu/extmedia/AY/AY-217.html"
+    },
+    "pea": {
+      "central_g": 200,
+      "sensitivity_g": [
+        125,
+        300
+      ],
+      "basis": "EXPERT_ROUND_CENTRAL_WITHIN_PUBLISHED_RANGE; not estimated population mean",
+      "source_url": "https://www1.agric.gov.ab.ca/$department/deptdocs.nsf/all/agdex81"
+    },
+    "winter_rye": {
+      "central_g": 35,
+      "sensitivity_g": [
+        27,
+        50
+      ],
+      "basis": "EXPERT_ROUND_CENTRAL_WITHIN_REPORTED_SEED_LOTS",
+      "source_url": "https://teagasc.ie/wp-content/uploads/uploads/media/website/publications/2026/Teagasc-Rye-Growers-Guide.pdf"
+    },
+    "buckwheat": {
+      "central_g": 30,
+      "sensitivity_g": [
+        25,
+        35
+      ],
+      "basis": "EXPERT_ASSUMPTION; source harvested grain Table2 spans approximately25.9-30.2g, not a measured sowing seed lot; widened sensitivity is expert choice",
+      "source_url": "https://www.pdau.edu.ua/sites/default/files/visnyk/2012/01/55.pdf"
+    }
+  }
+}
