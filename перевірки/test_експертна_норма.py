@@ -703,18 +703,29 @@ class ПохіднаКількістьІзМаси(unittest.TestCase):
         self.assertIn("Teagasc", d["thousand_seed_weight_source"])
         self.assertIn("seed lots", d["what_the_tsw_source_does_not_give"])
 
-    def test_пшениця_цілком_ПОЗА_опорою_і_це_знахідка(self):
-        """Під КОЖНОЮ дозволеною ТКВ записана маса дає стояння, якого
-        британське джерело не міряло. Це висновок, не відмова «бо нема».
+    def test_пшениця_ПЕРЕТИНАЄ_межу_опори_і_це_точніша_знахідка(self):
+        """Після переходу на плечі Spink 1999 твердження стало точнішим.
+
+        Попередня модель стояла на ВСТАНОВЛЕНИХ рослинах/м², і записана
+        маса давала стояння, якого джерело не міряло ЗА ЖОДНОЇ дозволеної
+        ТКВ. Нова модель стоїть на ПОСІЯНИХ насінинах — тому що саме їх
+        і міряв Spink, і саме їх пише господарство. Тепер похідний
+        інтервал 2,83-5,50 млн/га ПЕРЕТИНАЄ верхню межу опори 3,20
+        млн/га: частина дозволеного діапазону ТКВ справді лежить у
+        випробуваній смузі.
+
+        Числа це все одно не дає — перевід, який не може вирішити, числа
+        не народжує. Але причина тепер точніша, а не ширша.
         """
         r = self.маса("Пшениця озима", 259.0)
         d = r["derived_count_from_mass"]
-        self.assertEqual(d["state"], НВ.ПОХІДНЕ_ПОЗА)
+        self.assertEqual(d["state"], НВ.ПОХІДНЕ_НА_МЕЖІ)
         self.assertEqual(r["state"], Н.МАСА_БЕЗ_ТКВ)
         self.assertIsNone(r.get("signed_delta_y_t_ha"))
-        self.assertGreater(d["derived_low"], d["support_high"])
-        self.assertIn("EVERY thousand-seed weight",
-                      " ".join(r["what_would_unblock_it"]))
+        self.assertLess(d["derived_low"], d["support_high"])
+        self.assertGreater(d["derived_high"], d["support_high"])
+        self.assertTrue(
+            r["a_conversion_that_cannot_decide_produces_no_number"])
 
     def test_жито_НА_МЕЖІ_і_тому_числа_не_отримує(self):
         r = self.маса("Жито озиме", 200.0)
@@ -815,7 +826,10 @@ class ПохіднаКількістьІзМаси(unittest.TestCase):
         self.assertTrue(r["rate_used_by_the_model_is_derived_not_recorded"])
         self.assertTrue(r["rate_rests_on_a_measured_thousand_seed_weight"])
         self.assertEqual(r["measured_thousand_seed_weight_g"], 28.0)
-        self.assertEqual(r["derived_rate_basis"], "SOWN_SEEDS_PER_SQ_M")
+        # Жито переведене на `SOWN_SEEDS_PER_HA`: саме це дає формула
+        # Власника `насінин/га = кг/га × 1 000 000 / М1000[г]`, і саме в
+        # цих одиницях лежать плечі джерела після масштабу ×10 000.
+        self.assertEqual(r["derived_rate_basis"], "SOWN_SEEDS_PER_HA")
         self.assertIsNotNone(r.get("suitability"))
         self.assertEqual(r["recorded_rate"], 108.0)
         self.assertEqual(r["recorded_rate_basis"], "SOWN_KG_PER_HA")

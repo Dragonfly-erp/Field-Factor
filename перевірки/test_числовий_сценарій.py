@@ -150,9 +150,16 @@ class БазисНеПереводиться(unittest.TestCase):
         self.assertTrue(сц["no_basis_conversion_was_performed"])
 
     def test_15_базис_якого_фарма_не_пише_названий_прямо(self):
-        сц = СЧ.норма("Пшениця озима", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        """Приклад тепер ГОРОХ, і це результат роботи.
+
+        Пшениця перейшла на ПОСІЯНІ насінини Spink 1999, тобто на
+        базис, який господарство справді пише, тому непридатним
+        прикладом вона бути перестала. Горох лишається оголошеним у
+        ЧИСТИХ ЖИВИХ насінинах — їх не пише ніхто тут.
+        """
+        сц = СЧ.норма("Горох", ВОЛОГИЙ, ЗНАК, ВОРОТА)
         self.assertEqual(сц["scenario_rate_unit"],
-                         "ESTABLISHED_PLANTS_PER_SQ_M")
+                         "PURE_LIVE_SEEDS_PER_SQ_M")
         self.assertFalse(сц["farm_records_this_basis"])
         self.assertFalse(сц["is_actionable_by_this_farm_as_recorded"])
         self.assertIn("D19", сц["transfer_caveat"])
@@ -419,7 +426,7 @@ class ТриПитанняНеОдне(unittest.TestCase):
     """F2 координатора #6119801938 · суперечність застосовності закрита."""
 
     def test_46_застосовність_клієнта_це_здійсненність_а_не_арифметика(self):
-        пш = СЧ.норма("Пшениця озима", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        пш = СЧ.норма("Горох", ВОЛОГИЙ, ЗНАК, ВОРОТА)
         # Модель порахувалась...
         self.assertTrue(пш["model_is_evaluable"])
         self.assertIsNotNone(пш["signed_delta_y_central_t_ha"])
@@ -522,9 +529,9 @@ class ЯкіВиміриРухаютьОцінку(unittest.TestCase):
             кук["the_same_relative_curve_applies_to_every_field_of_this_crop"])
 
     def test_52_прочитані_але_недієві_виміри_перелічені(self):
-        пш = СЧ.норма("Пшениця озима", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        для = СЧ.норма("Горох", ВОЛОГИЙ, ЗНАК, ВОРОТА)
         self.assertIn("growing_season_precipitation_mm",
-                      пш["read_but_not_operative_dimensions"])
+                      для["read_but_not_operative_dimensions"])
 
     def test_53_інший_урожай_сам_не_робить_відгук_польовим(self):
         for культура in ("Пшениця озима", "Соя"):
@@ -555,9 +562,10 @@ class ГлибинаДжерелаВидима(unittest.TestCase):
         протилежне: `False` або відсутність там, де джерело заявлене
         прочитаним.
         """
-        for культура in ("Кукурудза на зерно", "Пшениця озима"):
-            сц = СЧ.норма(культура, ВОЛОГИЙ, ЗНАК, ВОРОТА)
-            self.assertIs(сц["primary_source_read"], True, культура)
+        сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertIs(сц["primary_source_read"], True)
+        пшениця = СЧ.норма("Пшениця озима", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertIn("TABLE_1", пшениця["primary_source_read"])
         ріпак = СЧ.норма("Ріпак озимий", ВОЛОГИЙ_РІПАК, ЗНАК, ВОРОТА)
         рівень = ріпак["primary_source_read"]
         self.assertNotIn(рівень, (False, None))
@@ -774,11 +782,21 @@ class ЦитатиЗвіренізCrossref(unittest.TestCase):
         self.assertIn("гібридів соняшнику", дж["title"])
         self.assertNotIn("nitrogen", дж["title"].lower())
 
-    def test_60_жито_не_прикидається_цитатою(self):
+    def test_60_жито_не_прикидається_підтвердженою_цитатою(self):
+        """Намір збережений: непідтверджене не вдає підтвердженого.
+
+        Автори тепер є — з атрибуції методичного пакета. Але Crossref
+        цю публікацію не розвʼязує, DOI немає зовсім, і обидва факти
+        мусять стояти в записі поряд із авторами, інакше цитата
+        виглядала б перевіреною.
+        """
         дж = self._запис("xm.winter_rye.rate_response.v1")["source"]
-        self.assertIn("НЕ ВСТАНОВЛЕНО", дж["authors"])
-        self.assertEqual(дж["crossref_verified"]["state"],
-                         "NOT_RESOLVABLE_FROM_THIS_ENVIRONMENT")
+        self.assertIsNone(дж["doi"])
+        self.assertIn("не має", дж["doi_absent_because"])
+        self.assertIn("dergipark", дж["identifier"])
+        cr = дж["crossref_verified"]
+        self.assertEqual(cr["state"], "NOT_RESOLVABLE_FROM_THIS_ENVIRONMENT")
+        self.assertIn("НЕ підтверджені", cr["authors_come_from"])
 
     def test_61_кукурудза_має_виправлений_ініціал(self):
         дж = self._запис("xm.maize.rate_response.v1")["source"]
