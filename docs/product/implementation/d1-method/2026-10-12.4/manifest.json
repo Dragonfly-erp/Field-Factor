@@ -1,0 +1,30 @@
+{
+  "version": "2026-10-12.4",
+  "scope": "independent masked rape case; no product code",
+  "product_head": "7975d77c7e186ba4d863fc1854c608c630d714b5",
+  "parent_docs_head": "79249feb9d87d8198cc9ab00419ee00764812d38",
+  "reference_tests": {
+    "passed": 20,
+    "failed": 0
+  },
+  "source_M1_comparison": {
+    "windows": 93,
+    "years": 31,
+    "offset_variants": 3,
+    "result": "PASS"
+  },
+  "field_transport_validation": "NOT_ACCEPTED; 5/8 held-out-year signs",
+  "product_API_UI_Windows": "NOT_RUN",
+  "exact_field_weather_and_Y4": "NOT_RUN",
+  "files": {
+    "IMPLEMENTATION_DELTA_UA.md": "2c2ec838744d112609c06d8302546be3afa1dd31df31efab509a30f94336f6ea",
+    "README_UA.md": "76aaa46fb440f55c0d44e216d3e996171d809096831d7227d1023f92db44882f",
+    "case_inputs.json": "0e5599833b121e82b11b0806040fee7dc582778abac2908ac26442d41961e289",
+    "model.json": "ac00ee41999cb0bbf1ee4b76353c0c90018e8c9c8f450b15cca82340919c05f0",
+    "reference.py": "929ccf08fb4f7f0fabdf4a11a5634fd35d31f9bc372265b0d23a3f380fdf154c",
+    "results.json": "16b2a6e5416e7f209bf457d9ee2ee37d69a06cf93187333e480911356111bc74",
+    "test_reference.py": "93f40efe9612471fa11e273f79a8fd1ffd5e23a90bc2b274f5cc6368813e8e7e",
+    "test_results.txt": "8038c60b259acfa7ea8425c227f52e0fb96bddd879a51ea06f20101598af5584",
+    "weather_features.json": "2ebe88ccca0fc89267aed4d757307195d0ecc901d69632fdc80ec14bf8cad89c"
+  }
+}
