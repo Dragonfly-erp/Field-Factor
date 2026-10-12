@@ -56,9 +56,34 @@ vm.runInContext(source.slice(aBegin,aEnd),context);
 vm.runInContext('globalThis.__apiText=apiText;globalThis.__d1CellReason=d1CellReason;'
   +'globalThis.__d1CellReasons=d1CellReasons;'
   +'globalThis.__detail=apiDirectionDetail;'
+  +'globalThis.__d1Expert=d1ExpertMarkup;'
+  +'globalThis.__d1OriginCell=d1OriginCell;'
   +'globalThis.__scoped=d1RateScopedDirection;',context);
 assert(typeof context.__detail==='function',
   'the full active direction detail must be callable, not merely greppable');
+
+/* Якщо опорне дослідження має протилежні оптимуми за гібридом і
+   удобренням, жодна числова крива не стає присудом цьому полю. */
+const джерельнийКонфлікт=context.__d1Expert({component_assessments:{
+  rate_expert_response:{state:'SOURCE_DOES_NOT_ESTABLISH_RATE_MISFIT_FOR_THIS_CONTEXT',
+    recorded_rate:67000,recorded_rate_basis:'SOWN_SEEDS_PER_HA',
+    condition_reference_low:50000,condition_reference_high:60000,
+    condition_reference_unit:'SOWN_SEEDS_PER_HA',
+    suitability:'SUITABILITY_IS_NOT_ASSESSABLE_FOR_THIS_FIELD_SEASON',
+    why_this_verdict:'Опорний дослід показав різні напрями для різних гібридів.',
+    rate_misfit_applicability_gate:{status:'SOURCE_DIRECTION_CONFLICT'}}}});
+assert(джерельнийКонфлікт.includes('Чи була норма завеликою або замалою — не встановлено'));
+assert(джерельнийКонфлікт.includes('Опорний дослід показав різні напрями'));
+assert(!джерельнийКонфлікт.includes('50 тис.'),
+  'a disputed recommendation must not appear as this field\'s accepted band');
+assert(!джерельнийКонфлікт.includes('0,15 т/га'),
+  'the disputed source must not produce a field effect');
+const порожняКлітина=context.__d1OriginCell({
+  signed_t_ha:null,rate_suitability:'SUITABILITY_IS_NOT_ASSESSABLE_FOR_THIS_FIELD_SEASON',
+  expert_model_state:'SOURCE_DOES_NOT_ESTABLISH_RATE_MISFIT_FOR_THIS_CONTEXT'},
+  'EXTERNAL_LIBRARY_EVIDENCE');
+assert(порожняКлітина.includes('різні напрями ефекту'));
+assert(!порожняКлітина.includes('0,00 т/га'));
 
 /* Ключі словника причин мусять дослівно збігатися з тим, що віддає
    `гібрид_d1.py`. Розійдуться — читач побачить англійське речення або

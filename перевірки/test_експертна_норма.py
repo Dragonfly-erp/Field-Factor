@@ -10,6 +10,7 @@ Owner GO 2026-10-11 дозволив числа від експертної кр
 import pathlib
 import sys
 import unittest
+from unittest import mock
 
 КОРІНЬ = pathlib.Path(__file__).resolve().parents[1]
 if str(КОРІНЬ) not in sys.path:
@@ -41,8 +42,41 @@ def норма(значення, клас="THOUSAND_SEEDS_PER_HA"):
 
 def оцінка(культура, значення, клас="THOUSAND_SEEDS_PER_HA",
            контекст=None, знак=None, ворота=None, y4=1.71):
+    # Старі перевірки форми кривої використовують соняшник як СИНТЕТИЧНУ
+    # криву. Виробничий запис тепер має окремі ворота джерельного конфлікту;
+    # для тесту арифметики знімаємо лише ці ворота на локальній копії
+    # запису. Дійсні ворота перевіряє окремий тест нижче.
+    if культура == "Соняшник":
+        оригінал = Н.експертні_моделі
+
+        def синтетичні_моделі(група, тип):
+            рядки = оригінал(група, тип)
+            return [dict(рядок, rate_misfit_applicability_gate=None)
+                    for рядок in рядки]
+
+        with mock.patch.object(Н, "експертні_моделі",
+                               side_effect=синтетичні_моделі):
+            return НВ.оцінити(культура, контекст or ВОЛОГО,
+                              норма(значення, клас), знак or ЗНАК,
+                              ворота or ЦІНА, y4)
     return НВ.оцінити(культура, контекст or ВОЛОГО, норма(значення, клас),
                       знак or ЗНАК, ворота or ЦІНА, y4)
+
+
+class ДжерельнийКонфліктСоняшнику(unittest.TestCase):
+    def test_реальна_модель_не_називає_67_тис_завеликою_нормою(self):
+        r = НВ.оцінити("Соняшник", ВОЛОГО, норма(67.0), ЗНАК, ЦІНА)
+        self.assertEqual(r["state"], НВ.ДЖЕРЕЛО_НЕ_ВИЗНАЧАЄ_НАПРЯМУ)
+        self.assertEqual(r["suitability"], НВ.НЕ_ОЦІНЮВАНА)
+        self.assertIsNone(r["signed_delta_y_t_ha"])
+        self.assertIsNone(r["forward_opportunity_signed_delta_y_t_ha"])
+        self.assertIsNone(r["expert_modelled_conditional_gross_uah_per_ha"])
+        self.assertTrue(r["this_is_not_a_zero_effect"])
+
+    def test_відсутня_норма_лишається_відсутньою_нормою(self):
+        r = НВ.оцінити("Соняшник", ВОЛОГО, {}, ЗНАК, ЦІНА)
+        self.assertEqual(r["state"], НВ.БЕЗ_НОРМИ)
+        self.assertIsNone(r.get("signed_delta_y_t_ha"))
 
 
 def читання_бібліотеки(відповідь):

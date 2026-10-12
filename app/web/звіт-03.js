@@ -1241,12 +1241,14 @@ window.Фактор03 = (() => {
     const межа=isApiNumber(cell?.detection_bound_t_ha)&&cell?.source_reported_only_a_detection_bound
       ? `<small class="е03-rate-bound">Опубліковане джерело дало лише МЕЖУ ${esc(d1SignedTonnes(cell.detection_bound_t_ha))}, не число${cell.expert_estimate_exceeds_the_source_detection_bound?'; експертна оцінка цю межу ПЕРЕВИЩУЄ':''}.</small>`:'';
     const джерело=cell?.source&&cell.source.doi?`<small>DOI ${esc(cell.source.doi)}</small>`:'';
+    const конфлікт=cell?.expert_model_state==='SOURCE_DOES_NOT_ESTABLISH_RATE_MISFIT_FOR_THIS_CONTEXT'
+      ? '<small>Джерело дає різні напрями ефекту за гібридом та удобренням; пояснення — у присуді про норму вище. Порожнє число не є нулем.</small>':'';
     const тіло=т
       ? `<strong class="${знак}">${esc(т)}</strong>${грн?`<b>${esc(грн)}</b>`:''}${спад}${гроші_нема}`
       : присуд
         ? `<em class="е03-rate-verdict ${присуд.тон}">${esc(присуд.слово)}</em><small>${esc(присуд.пояснення)}</small>`
         : `<em>Не встановлено</em><small>${esc(d1CellReason(cell?.why_absent)||'причина не названа')}</small>`;
-    return `<div class="е03-rate-cell ${знак}"><span>${esc(підпис)}</span>${тіло}${якість?`<small>${esc(якість)}</small>`:''}${чим?`<small>порахована: ${esc(чим)}</small>`:''}${чутл}${довідкаКл}${побудова}${межа}${джерело}</div>`;
+    return `<div class="е03-rate-cell ${знак}"><span>${esc(підпис)}</span>${тіло}${конфлікт}${якість?`<small>${esc(якість)}</small>`:''}${чим?`<small>порахована: ${esc(чим)}</small>`:''}${чутл}${довідкаКл}${побудова}${межа}${джерело}</div>`;
   }
   function d1RatePoleMarkup(matrix,pole,key) {
     const cells=matrix?.[key]||{};
@@ -1630,6 +1632,16 @@ window.Фактор03 = (() => {
     const присуд=d1RateVerdict(e.suitability);
     const пояснення=d1ExpertStates[стан];
     const записана=`<p class="е03-expert-recorded">Записана норма: <b>${esc(d1RateNumber(e.recorded_rate,e.recorded_rate_basis))}</b>.</p>`;
+    /* Числова крива може бути коректною як математика й НЕПРИДАТНОЮ як
+       присуд цьому полю. Коли джерело саме показує різні напрями ефекту
+       за гібридом і удобренням, ні смугу, ні тонни не подаємо як
+       агрономічно встановлені для записаної практики. */
+    if(e?.rate_misfit_applicability_gate?.status==='SOURCE_DIRECTION_CONFLICT')
+      return `<section class="е03-expert"><h4>Норма висіву · застосовність джерела</h4>${записана}`
+        +`<p class="е03-expert-verdict unknown"><strong>Чи була норма завеликою або замалою — не встановлено.</strong></p>`
+        +`<p class="е03-expert-verdict-why">${esc(e.why_this_verdict||e.why||'Напрям впливу джерело для цих умов не визначає.')}</p>`
+        +`<p class="е03-expert-absent">Ефект у т/га та гривнях тут не розраховано. Це невідоме, а не нуль і не підтвердження правильної норми.</p>`
+        +`</section>`;
     /* ДОВІДКА УМОВ — РЕЗУЛЬТАТ ОЦІНКИ, А НЕ ОБРАНИЙ ВХІД. Тому вона
        стоїть перед будь-яким числом, разом із тим, чому вона тут
        кредитна. */

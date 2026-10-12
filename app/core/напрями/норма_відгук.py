@@ -57,6 +57,7 @@ from app.core.напрями import норма_книга as КН
 # означало б сказати про журнал неправду.
 НОРМА_НЕЧИТАНА = "RECORDED_RATE_IS_PRESENT_BUT_ITS_UNIT_CANNOT_BE_READ"
 БЕЗ_ВРОЖАЮ = "NO_MEASURED_YIELD_TO_SCALE_THE_RELATIVE_RESPONSE"
+ДЖЕРЕЛО_НЕ_ВИЗНАЧАЄ_НАПРЯМУ = "SOURCE_DOES_NOT_ESTABLISH_RATE_MISFIT_FOR_THIS_CONTEXT"
 
 # ── МАЙБУТНЄ ЧИСЛО · НАЗВАНИЙ СТАН, А НЕ ТИХЕ ДЗЕРКАЛО ──────────────────
 #
@@ -1648,6 +1649,28 @@ def _оцінити_експертно(культура, контекст, за�
     })
     # ── ПРИДАТНІСТЬ ВХОДІВ · ЩО МОДЕЛЬ СПРАВДІ ВИКОРИСТАЛА ──────────
     базовий.update(придатність(м, страта, умови_сезону))
+    # Реєстр може зберігати дослід і форму кривої, але заборонити
+    # ПЕРЕНОСИТИ її знак на поле. Це окремі права. Для соняшнику той
+    # самий дослід мав протилежні оптимуми за гібридом і удобренням.
+    # Перевірка стоїть ПІСЛЯ читання фактичної норми й умов, але ДО
+    # присуду та будь-якого множення на врожай.
+    ворота_напряму = модель_запис.get("rate_misfit_applicability_gate") or {}
+    if ворота_напряму.get("status") == "SOURCE_DIRECTION_CONFLICT":
+        причина = ворота_напряму.get("why_uk") or (
+            "Джерело не встановлює, чи записана норма була завеликою або "
+            "замалою саме за цих умов.")
+        return dict(
+            базовий,
+            state=ДЖЕРЕЛО_НЕ_ВИЗНАЧАЄ_НАПРЯМУ,
+            suitability=НЕ_ОЦІНЮВАНА,
+            why_this_verdict=причина,
+            why=причина,
+            rate_misfit_applicability_gate=ворота_напряму,
+            a_low_expert_curve_is_not_a_verdict_without_direction=True,
+            signed_delta_y_t_ha=None,
+            forward_opportunity_signed_delta_y_t_ha=None,
+            expert_modelled_conditional_gross_uah_per_ha=None,
+            this_is_not_a_zero_effect=True)
     # ── ПРИСУД · І ЛИШЕ ПОТІМ ЧИСЛО ─────────────────────────────────
     вердикт, край, чому_присуд = присуд(страта, норма)
     базовий.update({
