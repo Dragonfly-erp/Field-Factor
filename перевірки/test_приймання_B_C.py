@@ -181,7 +181,7 @@ class B3_АномальноНизькаНормаБезДовільноїВтр�
     def test_присуд_має_НАЗВУ_а_не_тишу(self):
         for норма in (15000.0, 20000.0):
             п = self.присуд(норма)
-            self.assertIn(п["suitability"], Н.ПРИСУДИ, норма)
+            self.assertIn(п["suitability"], Н.ПРИСУДИ_БІБЛІОТЕКИ, норма)
             self.assertTrue(п["state"], норма)
             self.assertTrue(п.get("why_this_verdict"), норма)
 
