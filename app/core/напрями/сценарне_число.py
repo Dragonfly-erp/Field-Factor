@@ -437,6 +437,177 @@ def гривня(тонни, ворота):
                 the_price_class_is_what_makes_this_a_scenario=True)
 
 
+# ── СТАНИ ЗАМІНИ НАЗВАНОГО ГЕНОТИПУ ─────────────────────────────────────
+ПАРА_ОЦІНЕНО = "GENOTYPE_PAIR_DELTA_ESTIMATED_INSIDE_THE_DECLARED_DOMAIN"
+ПАРА_ПОЗА_ОБЛАСТЮ = "GENOTYPE_PAIR_DOMAIN_EXCLUDES_THIS_FIELD"
+ПАРА_НЕ_НАЗВАНИЙ = "GENOTYPE_IS_NOT_IN_THE_DECLARED_PAIR_SET"
+ПАРА_КОНТЕКСТ = "CONTEXT_IS_NOT_DECLARED_BY_THE_SOURCE"
+ПАРА_НЕ_ЗБІЖНІ = "PAIR_IS_NOT_AT_MATCHED_CONDITIONS"
+ПАРА_БЕЗ_ПЛЕЧА = "THE_SOURCE_HAS_NO_ARM_FOR_THIS_GENOTYPE_HERE"
+
+# Ключ, яким поле просить ДЕМОНСТРАЦІЙНУ пару. Поле господарства його
+# не несе, і саме це робить відмову поза областю дієвою.
+КЛЮЧ_ПАРИ = "genotype_pair_request"
+
+
+def _генотипна_пара(база, запис, контекст):
+    """ΔY заміни одного РІВНО НАЗВАНОГО генотипу іншим.
+
+    Приймання Власника, пункт 1: era-схил «не є ефектом заміни названих
+    гібридів». Цей маршрут саме ним і є: пара рівно названих генотипів
+    ТОГО САМОГО досліду при ЗБІЖНИХ умовах — один рік, одне місце, та
+    сама густота, те саме міжряддя. Сильнішого генотипного контрасту в
+    джерелі не буває.
+
+    Жодного нового рушія: обчислюється рівно те, що джерело виміряло,
+    різницею двох його ж плечей. Ні інтерполяції, ні згладжування, ні
+    вибору «найкращої» пари.
+
+    Два роди метрики:
+      · АБСОЛЮТНИЙ · різниця врожаїв двох плечей при однаковій густоті;
+      · ВІДНОСНИЙ · (індекс B − індекс A)/100 × урожай спільного
+        контролю, як цей рід і оголошений публікатором списку.
+    """
+    м = запис.get("expert_model") or {}
+    область = м.get("declared_domain") or {}
+    назви = м.get("named_genotypes") or []
+    контексти = м.get("contexts") or {}
+    рід = м.get("pair_metric")
+    база = dict(
+        база,
+        model_id=запис.get("evidence_id"),
+        model_version=запис.get("model_version"),
+        evidence_strength=запис.get("evidence_strength"),
+        evidence_origin="SCENARIO_PARAMETER",
+        genotype_axis=м.get("genotype_axis"),
+        pair_metric=рід,
+        named_genotypes=назви,
+        declared_contexts=sorted(контексти),
+        source=запис.get("source"),
+        declared_domain=область,
+        client_label_uk=запис.get("client_label_uk") or ПІДПИС,
+        is_a_declared_test_or_future_example=True,
+        must_not_be_counted_as_farm_historical_coverage=True,
+        counts_towards_numeric_diagnostic_coverage=False,
+        counts_towards_eligible_action_coverage=False,
+        does_not_substitute_for_the_rate_component=True,
+        interpolation_between_tested_arms_permitted=False,
+        bounded_source_audit=ГЕНОТИП_АУДИТ,
+    )
+    запит = (контекст or {}).get(КЛЮЧ_ПАРИ) or {}
+    if not запит:
+        return dict(
+            база, state=ПАРА_ПОЗА_ОБЛАСТЮ,
+            signed_delta_y_central_t_ha=None,
+            model_is_evaluable=False, farm_action_feasible=False,
+            applicable=False, valuation_eligible=False,
+            display_name="Генотип · поле поза заявленою областю моделі",
+            unit="t/ha", conditional_delta_y=None,
+            refusal_is_not_a_zero_effect=True,
+            applicability=("модель заміни названого генотипу оголошує "
+                           "власну область, і це поле до неї не належить"),
+            why=("модель рахує заміну рівно НАЗВАНИХ генотипів того самого "
+                 "досліду. Поле господарства належності до цього досліду "
+                 "оголосити не може: його генотипи не з нього. Це відмова "
+                 "ПОЗА ОБЛАСТЮ, а не нуль і не відсутній вимір"),
+            what_a_field_must_declare=область.get(
+                "what_a_field_must_declare_to_enter_this_domain"))
+    з, у = запит.get("from"), запит.get("to")
+    ктx = запит.get("context")
+    база = dict(база, requested_from=з, requested_to=у,
+                requested_context=ктx)
+    for роль, імʼя in (("from", з), ("to", у)):
+        if імʼя not in назви:
+            return dict(база, state=ПАРА_НЕ_НАЗВАНИЙ,
+                        signed_delta_y_central_t_ha=None,
+                        model_is_evaluable=False, applicable=False,
+                        which=роль, requested=імʼя,
+                        why="джерело цього генотипу не випробувало. "
+                            "Переносити його контраст на генотип, якого "
+                            "в досліді не було, заборонено самою карткою")
+    if ктx not in контексти:
+        return dict(база, state=ПАРА_КОНТЕКСТ,
+                    signed_delta_y_central_t_ha=None,
+                    model_is_evaluable=False, applicable=False,
+                    why="такого контексту джерело не оголошує, а вигадати "
+                        "його тут нема з чого")
+    рядки = (контексти[ктx] or {}).get("rows") or []
+    if рід == Н.ПАРА_ВІДНОСНА:
+        індекси = {р[0]: р[2] for р in рядки}
+        контроль = (контексти[ктx] or {}).get("control_yield_t_ha")
+        if з not in індекси or у not in індекси:
+            return dict(база, state=ПАРА_БЕЗ_ПЛЕЧА,
+                        signed_delta_y_central_t_ha=None,
+                        model_is_evaluable=False, applicable=False,
+                        why="у цьому контексті джерело не дає індексу для "
+                            "одного з двох названих генотипів")
+        дy = round((float(індекси[у]) - float(індекси[з])) / 100.0
+                   * float(контроль), 9)
+        арифметика = ("ΔY = (%s − %s) / 100 × %s т/га = %.9f т/га"
+                      % (індекси[у], індекси[з], контроль, дy))
+        деталі = {"index_from": індекси[з], "index_to": індекси[у],
+                  "shared_control_yield_t_ha": контроль,
+                  "index_is_a_relative_percent_not_a_yield": True}
+    else:
+        # АБСОЛЮТНИЙ рід · лише при ОДНАКОВІЙ густоті в одному контексті.
+        густота = запит.get("at_rate")
+        своє = [р for р in рядки if р[0] == з and р[1] == густота]
+        чуже = [р for р in рядки if р[0] == у and р[1] == густота]
+        if not своє or not чуже:
+            є_з = sorted({р[1] for р in рядки if р[0] == з})
+            є_у = sorted({р[1] for р in рядки if р[0] == у})
+            спільні = sorted(set(є_з) & set(є_у))
+            return dict(база, state=ПАРА_НЕ_ЗБІЖНІ,
+                        signed_delta_y_central_t_ha=None,
+                        model_is_evaluable=False, applicable=False,
+                        requested_at_rate=густота,
+                        rates_tested_for_from=є_з,
+                        rates_tested_for_to=є_у,
+                        rates_where_both_were_tested=спільні,
+                        why="абсолютні плечі порівнюються лише при "
+                            "ОДНАКОВІЙ густоті в одному контексті. Інакше "
+                            "в різницю зайшов би ефект густоти, і вона "
+                            "перестала б бути генотипною")
+        дy = round(float(чуже[0][2]) - float(своє[0][2]), 9)
+        арифметика = ("ΔY = %s − %s = %.9f т/га при %s %s"
+                      % (чуже[0][2], своє[0][2], дy, густота,
+                         м.get("source_basis")))
+        деталі = {"arm_from_outcome": своє[0][2],
+                  "arm_to_outcome": чуже[0][2],
+                  "both_arms_at_the_same_rate": густота,
+                  "source_basis": м.get("source_basis"),
+                  "conditions_are_matched_not_adjusted": True}
+    return dict(
+        база, state=ПАРА_ОЦІНЕНО,
+        signed_delta_y_central_t_ha=дy,
+        signed_delta_y_low_t_ha=дy,
+        signed_delta_y_high_t_ha=дy,
+        arithmetic=арифметика,
+        **деталі,
+        single_value_is_not_a_span_because_the_source_publishes_no_interval=(
+            "джерело друкує точкові середні. Вигадувати смугу навколо "
+            "різниці двох його плечей тут нема з чого, тому "
+            "low = central = high, і це сказано прямо"),
+        a_single_value_is_not_a_confidence_interval=True,
+        operative_dimensions=["genotype_identity"],
+        display_name="Заміна названого генотипу · демонстраційний приклад",
+        unit="t/ha",
+        conditional_delta_y=дy,
+        signed_conditional_delta_y=дy,
+        model_is_evaluable=True,
+        method_compatible=True,
+        # Усередині області це ОГОЛОШЕНИЙ демонстраційний приклад, тому
+        # здійсненність господарства тут хибна за побудовою.
+        farm_action_feasible=False,
+        applicable=False,
+        valuation_eligible=False,
+        applicability=("виконуваний числовий приклад у ЗАЯВЛЕНІЙ області "
+                       "моделі. Це НЕ число цього господарства й не "
+                       "історичне покриття"),
+        horizon="наступний сезон цієї ж культури",
+    )
+
+
 # ── СТАНИ ГЕНОТИПНОЇ ЕПОХИ ───────────────────────────────────────────────
 ЕПОХА_ОЦІНЕНО = "GENOTYPE_ERA_DELTA_ESTIMATED_INSIDE_THE_DECLARED_DOMAIN"
 ЕПОХА_ПОЗА_ОБЛАСТЮ = "GENOTYPE_ERA_SLOPE_DOMAIN_EXCLUDES_THIS_FIELD"
@@ -591,22 +762,69 @@ def _генотипна_епоха(база, запис, контекст):
 
 
 def генотип(культура, контекст):
-    """Сценарій генотипу · НАЗВАНА неможливість, а не вигадане число.
+    """Сценарій генотипу · два маршрути, і обидва оголошують свою область.
 
-    Реєстр не несе жодного ВИКОНУВАНОГО запису відгуку генотипу: наявні
-    генотипні записи оголошені `CONTEXT_ONLY`, і продуктовий
-    завантажувач таку роль не виконує. Паспорт ідентичності числом не є.
+    ЗАМІНА НАЗВАНОГО ГЕНОТИПУ (`NAMED_GENOTYPE_SUBSTITUTION`) — перший і
+    головний: пара рівно названих генотипів того самого досліду при
+    збіжних умовах. Приймання Власника, пункт 1, вимагає саме цього:
+    era-схил «не є ефектом заміни названих гібридів».
 
-    Тому тут стоїть пряма відмова з причиною. Вигадати схил «ФАО на
-    тонни» було б рівно тим коефіцієнтом, якого межа не допускає.
+    ГЕНОТИПНА ЕПОХА (`YEAR_OF_FIRST_TESTING`) лишається поруч як інше
+    питання — тренд селекційної програми, не підміна назв. Вона не
+    замінює парного маршруту й не замінюється ним.
+
+    Де жодної виконуваної моделі немає, стоїть пряма відмова з причиною.
+    Вигадати схил «ФАО на тонни» було б рівно тим коефіцієнтом, якого
+    межа не допускає, і джерело аудиту його прямо заперечує.
     """
     група = Н.група_культури(культура)
-    виконувані = [з for з in (Н.експертні_моделі(група, "GENOTYPE") or ())
-                  if (з.get("expert_model") or {}).get("shape")]
+    усі = Н.експертні_моделі(група, "GENOTYPE") or ()
+    парні = [з for з in усі
+             if (з.get("expert_model") or {}).get("genotype_axis")
+             == Н.ПАРНА_ВІСЬ]
+    епохальні = [з for з in усі
+                 if (з.get("expert_model") or {}).get("genotype_axis")
+                 == Н.ГЕНОТИПНА_ВІСЬ]
     база = dict(_мітки(), component="GENOTYPE", crop=культура,
                 crop_group=група)
-    if виконувані:
-        return _генотипна_епоха(база, виконувані[0], контекст)
+    база["genotype_routes_available"] = sorted(
+        (з.get("expert_model") or {}).get("genotype_axis") for з in усі
+        if (з.get("expert_model") or {}).get("genotype_axis"))
+    # ── ДВА НЕЗАЛЕЖНІ ЧИТАННЯ, А НЕ ОДНЕ ЗАМІСТЬ ІНШОГО ──────────────
+    #
+    # Парний маршрут — головна відповідь складової: він і є ефектом
+    # ЗАМІНИ названих генотипів. Епохальний лишається ПОРУЧ як інше
+    # питання — тренд селекційної програми.
+    #
+    # Віддавати лише один було б гірше за тестову незручність: модель,
+    # до якої продукт не доходить, є мертвим кодом на межі, і читач
+    # ніколи не побачив би, що питання взагалі ставилось. `D25` прямо
+    # дозволяє кілька НЕЗАЛЕЖНИХ читань і забороняє їх складати.
+    інші = []
+    if епохальні and парні:
+        # ПОВНЕ читання, не зведення. Читання, якого читач не може
+        # розглянути, не є збереженим читанням: саме тому тут цілий
+        # словник епохального маршруту, а не кілька полів із нього.
+        епоха = _генотипна_епоха(dict(база), епохальні[0], контекст)
+        інші.append(dict(
+            епоха,
+            reading="GENOTYPE_ERA_TREND",
+            this_is_a_different_genotype_question=(
+                "era-схил міряє ТРЕНД селекційної програми за роком "
+                "першого випробування кохорти, а не підміну одного "
+                "названого гібрида іншим"),
+            is_not_a_named_hybrid_substitution_effect=True,
+            may_not_be_summed_with_the_pair_reading=True,
+            is_a_sibling_reading_not_the_headline=True,
+        ))
+    if парні:
+        г = _генотипна_пара(база, парні[0], контекст)
+        if інші:
+            г = dict(г, other_genotype_readings=інші,
+                     readings_are_independent_not_additive=True)
+        return г
+    if епохальні:
+        return _генотипна_епоха(база, епохальні[0], контекст)
     return dict(база, state=БЕЗ_ГЕНОТИПНОЇ,
                 signed_delta_y_central_t_ha=None,
                 display_name="Генотип · числа немає, причина названа",

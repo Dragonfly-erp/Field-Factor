@@ -331,6 +331,24 @@ def перевірити(дані=None):
                     and джерело.get("identifier")
                     and джерело.get("doi_absent_because")):
                 continue
+            # ── АТРИБУЦІЯ, ЯКОЇ НЕ ЗВІРЕНО · НАЗВАНА, А НЕ ВИГАДАНА ──
+            #
+            # Частина карток методичного пакета несе DOI, URL і таблицю
+            # плечей, але не несе авторів із роком — або джерело
+            # інституційне (описовий список AHDB), і авторів у нього
+            # немає за природою. Два виходи були погані обидва: вигадати
+            # прізвище (рівно той дефект, який уже закривався) або
+            # відкинути справжні плечі.
+            #
+            # Третій вихід: оголосити ВІДСУТНІСТЬ звіреної атрибуції
+            # прямо, разом із ідентифікатором, який справді існує. Тоді
+            # читач бачить, що саме не звірено, і не приймає картку за
+            # повну цитату.
+            if (поле in ("authors", "year", "title", "journal")
+                    and джерело.get(поле) in (None, "", [])
+                    and джерело.get("identifier")
+                    and джерело.get("attribution_is_not_verified_because")):
+                continue
             if джерело.get(поле) in (None, "", []):
                 якщо({"where": ід, "problem": "SOURCE_FIELD_MISSING",
                       "field": поле})
@@ -714,7 +732,110 @@ def експертний_відгук(запис, умови, записана_�
 # Тому модель мусить САМА оголосити свою область і сама сказати, що
 # поза нею вона відмовляє.
 ГЕНОТИПНА_ВІСЬ = "YEAR_OF_FIRST_TESTING"
-ГЕНОТИПНІ_ОСІ = frozenset((ГЕНОТИПНА_ВІСЬ,))
+# ── ДРУГА ВІСЬ · ЗАМІНА НАЗВАНОГО ГЕНОТИПУ ───────────────────────────────
+#
+# Приймання Власника, пункт 1: приклад кукурудзи на осі РОКУ ВИПРОБУВАННЯ
+# КОХОРТИ «не є ефектом заміни названих гібридів». Це правда: era-схил
+# міряє тренд програми, а не підміну одного названого гібрида іншим.
+#
+# Тому поруч стоїть друга вісь. Її одиниця — ІДЕНТИЧНІСТЬ: пара рівно
+# названих генотипів того САМОГО досліду при збіжних умовах. Це
+# найсильніший генотипний контраст, який взагалі існує в джерелі: один
+# рік, одне місце, та сама густота, те саме міжряддя.
+ПАРНА_ВІСЬ = "NAMED_GENOTYPE_SUBSTITUTION"
+ГЕНОТИПНІ_ОСІ = frozenset((ГЕНОТИПНА_ВІСЬ, ПАРНА_ВІСЬ))
+
+# Два роди метрики пари, і кожен має власні обовʼязки.
+ПАРА_АБСОЛЮТНА = "ABSOLUTE_YIELD_AT_MATCHED_CONDITIONS"
+ПАРА_ВІДНОСНА = "RELATIVE_INDEX_AGAINST_A_SHARED_CONTROL"
+РОДИ_ПАРНОЇ_МЕТРИКИ = frozenset((ПАРА_АБСОЛЮТНА, ПАРА_ВІДНОСНА))
+
+
+def _перевірити_парну_модель(ід, запис, м):
+    """Ворота моделі ЗАМІНИ НАЗВАНОГО ГЕНОТИПУ.
+
+    Що мусить бути видно: рівно названі генотипи, рівно названі
+    контексти джерела, рід метрики, заборона інтерполяції між
+    випробуваними плечима, оголошена область, явна тестовість і
+    заборона рахувати це історією господарства.
+
+    Чого тут НЕ вимагається: схилу. Його в цієї осі немає.
+    """
+    проблеми = []
+
+    def якщо(запит):
+        проблеми.append(dict(запит, where=ід))
+
+    рід = м.get("pair_metric")
+    if рід not in РОДИ_ПАРНОЇ_МЕТРИКИ:
+        якщо({"problem": "PAIR_MODEL_WITHOUT_A_DECLARED_METRIC_KIND",
+              "pair_metric": рід})
+    назви = м.get("named_genotypes") or []
+    if len(назви) < 2:
+        якщо({"problem": "PAIR_MODEL_NEEDS_AT_LEAST_TWO_NAMED_GENOTYPES",
+              "named": len(назви)})
+    контексти = м.get("contexts") or {}
+    if not контексти:
+        якщо({"problem": "PAIR_MODEL_WITHOUT_DECLARED_SOURCE_CONTEXTS"})
+    for імʼя, ктx in контексти.items():
+        рядки = ктx.get("rows") or []
+        if not рядки:
+            якщо({"problem": "PAIR_MODEL_CONTEXT_HAS_NO_ARMS",
+                  "context": імʼя})
+            continue
+        for р in рядки:
+            if not isinstance(р, list) or len(р) != 3:
+                якщо({"problem": "PAIR_MODEL_ARM_IS_NOT_A_TRIPLE",
+                      "context": імʼя, "arm": р})
+                break
+            if р[0] not in назви:
+                якщо({"problem": "PAIR_MODEL_ARM_NAMES_AN_UNDECLARED_"
+                                 "GENOTYPE", "context": імʼя,
+                      "genotype": р[0]})
+                break
+            if не_число(р[2]):
+                якщо({"problem": "PAIR_MODEL_ARM_HAS_NO_NUMERIC_OUTCOME",
+                      "context": імʼя, "arm": р})
+                break
+        if рід == ПАРА_ВІДНОСНА and не_число(
+                ктx.get("control_yield_t_ha")):
+            якщо({"problem": "RELATIVE_PAIR_MODEL_CONTEXT_WITHOUT_A_"
+                             "CONTROL_YIELD", "context": імʼя})
+    if м.get("interpolation_between_tested_arms_permitted") is not False:
+        якщо({"problem": "PAIR_MODEL_DOES_NOT_FORBID_INTERPOLATION"})
+    if м.get("arms_are_the_sources_own_transcribed_values") is not True:
+        якщо({"problem": "PAIR_MODEL_DOES_NOT_DECLARE_ITS_ARMS_"
+                         "TRANSCRIBED"})
+    if рід == ПАРА_АБСОЛЮТНА and m_збіжність(м) is not True:
+        якщо({"problem": "ABSOLUTE_PAIR_MODEL_DOES_NOT_REQUIRE_MATCHED_"
+                         "CONDITIONS"})
+    область = м.get("declared_domain") or {}
+    for ключ in ("source_trial", "region",
+                 "why_this_domain_and_no_wider",
+                 "what_a_field_must_declare_to_enter_this_domain"):
+        if not область.get(ключ):
+            якщо({"problem": "PAIR_MODEL_DOMAIN_IS_INCOMPLETE",
+                  "missing": ключ})
+    if м.get("domain_excludes_fields_that_cannot_declare_membership") \
+            is not True:
+        якщо({"problem": "PAIR_MODEL_DOES_NOT_CLOSE_ITS_DOMAIN"})
+    if м.get("is_a_declared_test_or_future_example") is not True:
+        якщо({"problem": "PAIR_MODEL_DOES_NOT_DECLARE_ITSELF_A_TEST_"
+                         "EXAMPLE"})
+    if м.get("must_not_be_counted_as_farm_historical_coverage") is not True:
+        якщо({"problem": "PAIR_MODEL_DOES_NOT_FORBID_COUNTING_IT_AS_FARM_"
+                         "HISTORY"})
+    if м.get("does_not_substitute_for_the_rate_component") is not True:
+        якщо({"problem": "PAIR_MODEL_DOES_NOT_DENY_SUBSTITUTING_THE_RATE"})
+    дж = запис.get("source") or {}
+    if not (дж.get("doi") or дж.get("identifier") or дж.get("url")):
+        якщо({"problem": "PAIR_MODEL_SOURCE_HAS_NO_IDENTIFIER"})
+    return проблеми
+
+
+def m_збіжність(м):
+    """Чи абсолютна парна модель вимагає ЗБІЖНИХ умов."""
+    return м.get("pair_requires_matched_conditions")
 
 
 def _перевірити_генотипну_модель(ід, запис):
@@ -730,11 +851,16 @@ def _перевірити_генотипну_модель(ід, запис):
         return проблеми
     if запис.get("evidence_strength") != E.EvidenceStrength.LOW:
         якщо({"problem": "GENOTYPE_MODEL_MUST_DECLARE_LOW_EVIDENCE_STRENGTH"})
-    # ── ВІСЬ · НЕ ІДЕНТИЧНІСТЬ ГІБРИДА ───────────────────────────────
+    # ── ВІСЬ · ОДНА З ДВОХ ОГОЛОШЕНИХ ────────────────────────────────
     вісь = м.get("genotype_axis")
     if вісь not in ГЕНОТИПНІ_ОСІ:
         якщо({"problem": "GENOTYPE_MODEL_WITHOUT_A_DECLARED_AXIS",
               "genotype_axis": вісь})
+    if вісь == ПАРНА_ВІСЬ:
+        # Парна вісь має ВЛАСНІ ворота: era-обовʼязки до неї не
+        # застосовуються, бо схилу в неї немає й бути не може.
+        проблеми.extend(_перевірити_парну_модель(ід, запис, м))
+        return проблеми
     if м.get("axis_is_not_hybrid_identity") is not True:
         якщо({"problem": "GENOTYPE_MODEL_DOES_NOT_DENY_BEING_A_NAMED_"
                          "HYBRID_SUBSTITUTION"})

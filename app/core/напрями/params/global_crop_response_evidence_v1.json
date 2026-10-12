@@ -4989,6 +4989,2200 @@
         "the_axis_of_this_model_is_not_a_rate": true,
         "why_context_only": null
       }
+    },
+    {
+      "evidence_id": "xm.maize.genotype_pair.v1",
+      "model_version": "1.0.0",
+      "subtype": "GENOTYPE",
+      "crop_group": "maize",
+      "crops_in_the_farm_register": [
+        "Кукурудза на зерно"
+      ],
+      "production_target": "GRAIN_OR_SEED_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "evidence_strength": "LOW",
+      "verified": {
+        "primary_source_read": true,
+        "read_level_declared_by_the_package": "FULL_TEXT_TABLE_AND_RENDER",
+        "date": "2026-10-12",
+        "by": "плечі скопійовані з картки `ref.maize.muranyi2015.table2` методичного пакета PR #71 як є. Другого читання первинного джерела тут не робилося й не вдавалося",
+        "arms_were_not_retyped_by_hand": true
+      },
+      "source": {
+        "authors": "Murányi E.",
+        "year": 2015,
+        "title": "Effect of the plant density on different maize (Zea mays L.) hybrids yield",
+        "journal": "Acta Agraria Debreceniensis 64, 51-56",
+        "publication_type": "FACTORIAL_FIELD_TRIAL",
+        "card_id": "ref.maize.muranyi2015.table2",
+        "doi": "10.34101/actaagrar/64/1862",
+        "url": "https://ojs.lib.unideb.hu/actaagrar/article/view/1862",
+        "identifier": "ref.maize.muranyi2015.table2",
+        "location": "Table 2, printed p.54 / PDF p.4",
+        "design": "Debrecen 2013; calcareous chernozem; four replicates; exact hybrid and row spacing",
+        "output_metric": "GRAIN_T_HA_SOURCE_BASIS",
+        "uncertainty": "Point means only. Reported factor and interaction LSD are not a farm prediction interval. Harvest moisture basis not established here.",
+        "transfer_as_the_package_declares_it": "NOT_PREAPPROVED; no plants=seeds equality; no FAO class substitution.",
+        "attribution_is_not_verified_because": null,
+        "doi_absent_because": null
+      },
+      "overlap_claim_id": "effect.d1.genotype_choice_yield",
+      "expert_model": {
+        "genotype_axis": "NAMED_GENOTYPE_SUBSTITUTION",
+        "why_this_axis": "це ЗАМІНА одного рівно названого генотипу іншим у тому самому досліді, а не тренд селекційної програми й не схил за індексом ФАО",
+        "pair_metric": "ABSOLUTE_YIELD_AT_MATCHED_CONDITIONS",
+        "named_genotypes": [
+          "NK Lucius",
+          "P 9494",
+          "Sarolta"
+        ],
+        "contexts": {
+          "row45": {
+            "source_group": "muranyi2013-row45",
+            "rows": [
+              [
+                "Sarolta",
+                50000,
+                10.8
+              ],
+              [
+                "Sarolta",
+                70000,
+                12.6
+              ],
+              [
+                "Sarolta",
+                90000,
+                12.9
+              ],
+              [
+                "NK Lucius",
+                50000,
+                12.1
+              ],
+              [
+                "NK Lucius",
+                70000,
+                14
+              ],
+              [
+                "NK Lucius",
+                90000,
+                13.7
+              ],
+              [
+                "P 9494",
+                50000,
+                16.7
+              ],
+              [
+                "P 9494",
+                70000,
+                17.5
+              ],
+              [
+                "P 9494",
+                90000,
+                17.7
+              ]
+            ]
+          },
+          "row76": {
+            "source_group": "muranyi2013-row76",
+            "rows": [
+              [
+                "Sarolta",
+                50000,
+                11.9
+              ],
+              [
+                "Sarolta",
+                70000,
+                12
+              ],
+              [
+                "Sarolta",
+                90000,
+                11.8
+              ],
+              [
+                "NK Lucius",
+                50000,
+                13.4
+              ],
+              [
+                "NK Lucius",
+                70000,
+                12.9
+              ],
+              [
+                "NK Lucius",
+                90000,
+                13.8
+              ],
+              [
+                "P 9494",
+                50000,
+                15.1
+              ],
+              [
+                "P 9494",
+                70000,
+                15.6
+              ],
+              [
+                "P 9494",
+                90000,
+                14.3
+              ]
+            ]
+          }
+        },
+        "arms_are_the_sources_own_transcribed_values": true,
+        "interpolation_between_tested_arms_permitted": false,
+        "why_no_interpolation": "DISALLOWED",
+        "pair_requires_matched_conditions": true,
+        "why_matched_conditions": "абсолютні плечі порівнюються лише при ОДНАКОВІЙ густоті в ОДНОМУ контексті. Інакше в різницю зайшов би ефект густоти або року, і вона перестала б бути генотипною",
+        "source_basis": "ESTABLISHED_PLANTS_PER_HA",
+        "basis_is_never_converted": true,
+        "declared_domain": {
+          "source_trial": "Debrecen 2013; calcareous chernozem; four replicates; exact hybrid and row spacing",
+          "region": "Table 2, printed p.54 / PDF p.4",
+          "named_genotypes_only": [
+            "NK Lucius",
+            "P 9494",
+            "Sarolta"
+          ],
+          "declared_contexts_only": [
+            "row45",
+            "row76"
+          ],
+          "why_this_domain_and_no_wider": "картка пакета оголошує перенос як `NOT_PREAPPROVED; no plants=seeds equality; no FAO class substitution.`. Ця модель його не розширює: вона рахує рівно той контраст, який джерело виміряло, і рівно в тих умовах",
+          "what_a_field_must_declare_to_enter_this_domain": "обидві назви генотипів із переліку моделі, названий контекст джерела і — для абсолютного роду — однакову густоту обох плечей. Поле господарства цього оголосити не може: його генотипи не з цього досліду",
+          "no_real_farm_field_can_declare_it": true
+        },
+        "domain_excludes_fields_that_cannot_declare_membership": true,
+        "outside_domain_returns": "GENOTYPE_PAIR_DOMAIN_EXCLUDES_THIS_FIELD",
+        "is_a_declared_test_or_future_example": true,
+        "must_not_be_counted_as_farm_historical_coverage": true,
+        "why_it_is_a_test_example_and_not_farm_history": "приймання §6.1 дозволяє це прямо: «Генотип при невідомій історичній ідентичності — явно ДЕМОНСТРАЦІЙНИЙ/МОДЕЛЬОВАНИЙ сценарій, не приписувати його історії господарства»",
+        "does_not_substitute_for_the_rate_component": true,
+        "produces_no_canonical_money": true,
+        "produces_no_p2_booking": true,
+        "is_not_a_seed_catalogue_recommendation": true,
+        "why_this_card_was_chosen_for_this_crop": "три рівно названі гібриди × три густоти × два міжряддя, повна таблиця 2 з чотирма повтореннями",
+        "not_modelled": [
+          "soil_profile_response",
+          "weather_trajectory_response",
+          "CEC",
+          "OM",
+          "nitrogen_response"
+        ]
+      },
+      "may_produce": [
+        "A_SIGNED_DELTA_Y_IN_T_PER_HA_INSIDE_ITS_DECLARED_DOMAIN"
+      ],
+      "may_never_produce": [
+        "HISTORICAL_PROVEN_CAUSE",
+        "P2_BOOKING",
+        "CANONICAL_HISTORICAL_MONEY",
+        "A_SEEDER_PRESCRIPTION",
+        "FARM_HISTORICAL_COVERAGE",
+        "A_TRANSFER_TO_A_GENOTYPE_THE_SOURCE_DID_NOT_TEST"
+      ],
+      "client_label_uk": "демонстраційна заміна названого генотипу · НЕ число цього господарства",
+      "mapping": {
+        "source_population_unit": "ESTABLISHED_PLANTS_PER_HA",
+        "sown_seeds_equal_established_stand": false,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_no_linear_scaling": "вісь цієї моделі — ІДЕНТИЧНІСТЬ генотипу, не норма висіву. Густота тут умова збіжності, а не те, що модель рухає",
+        "interpolation_between_tested_steps_permitted": false,
+        "extrapolation_beyond_the_declared_support_permitted": false,
+        "the_axis_of_this_model_is_not_a_rate": true,
+        "why_context_only": null
+      }
+    },
+    {
+      "evidence_id": "xm.winter_wheat.genotype_pair.v1",
+      "model_version": "1.0.0",
+      "subtype": "GENOTYPE",
+      "crop_group": "winter_wheat",
+      "crops_in_the_farm_register": [
+        "Пшениця озима"
+      ],
+      "production_target": "GRAIN_OR_SEED_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "evidence_strength": "LOW",
+      "verified": {
+        "primary_source_read": true,
+        "read_level_declared_by_the_package": "FULL_TEXT_TABLE_AND_RENDER",
+        "date": "2026-10-12",
+        "by": "плечі скопійовані з картки `ref.wheat.spink1999.table1` методичного пакета PR #71 як є. Другого читання первинного джерела тут не робилося й не вдавалося",
+        "arms_were_not_retyped_by_hand": true
+      },
+      "source": {
+        "authors": "Spink J. та ін.",
+        "year": 1999,
+        "title": "Effect of seed rate on winter wheat varieties",
+        "journal": "ADAS / Sutton Bonington trials, таблиця 1",
+        "publication_type": "MULTI_VARIETY_SEED_RATE_TRIAL",
+        "card_id": "ref.wheat.spink1999.table1",
+        "doi": null,
+        "url": "https://d1hu4133i4rt3z.cloudfront.net/attachments/7/7043-8747a0b99a2d29aaf26fb88610cda221.pdf",
+        "identifier": "ref.wheat.spink1999.table1",
+        "location": "Table 1, PDF p.2",
+        "design": "UK ADAS/Sutton Bonington trials, 1997/1998; table does not give full site/date allocation",
+        "output_metric": "GRAIN_T_HA_SOURCE_BASIS",
+        "uncertainty": "No arm SE or predictive interval supplied in this summary; incomplete cultivar panel. Historical varieties and sparse 80/320 endpoints cannot define a universal curve.",
+        "transfer_as_the_package_declares_it": "SOURCE_DOMAIN_ONLY; no automatic farm or arbitrary-genotype transfer",
+        "attribution_is_not_verified_because": null,
+        "doi_absent_because": "картка методичного пакета DOI на це джерело не несе; посиланням тут є `identifier` картки плюс її URL, і вигадувати DOI заборонено"
+      },
+      "overlap_claim_id": "effect.d1.genotype_choice_yield",
+      "expert_model": {
+        "genotype_axis": "NAMED_GENOTYPE_SUBSTITUTION",
+        "why_this_axis": "це ЗАМІНА одного рівно названого генотипу іншим у тому самому досліді, а не тренд селекційної програми й не схил за індексом ФАО",
+        "pair_metric": "ABSOLUTE_YIELD_AT_MATCHED_CONDITIONS",
+        "named_genotypes": [
+          "ABBOT",
+          "AVALON",
+          "BRIGADIER",
+          "BUSTER",
+          "CADENZA",
+          "CAXTON",
+          "CHARGER",
+          "CONSORT",
+          "CROFTER",
+          "DRAKE",
+          "EQUINOX",
+          "HARRIER",
+          "HAVEN",
+          "MERCIA",
+          "RALEIGH",
+          "REAPER",
+          "RIALTO",
+          "RIBAND",
+          "SOISSONS",
+          "SPARK"
+        ],
+        "contexts": {
+          "1997": {
+            "source_group": "spink1999-1997",
+            "rows": [
+              [
+                "ABBOT",
+                80,
+                9.8
+              ],
+              [
+                "ABBOT",
+                320,
+                10.8
+              ],
+              [
+                "AVALON",
+                80,
+                9.4
+              ],
+              [
+                "AVALON",
+                320,
+                9.8
+              ],
+              [
+                "BRIGADIER",
+                80,
+                10.9
+              ],
+              [
+                "BRIGADIER",
+                320,
+                11.6
+              ],
+              [
+                "BUSTER",
+                80,
+                10.4
+              ],
+              [
+                "BUSTER",
+                320,
+                10.6
+              ],
+              [
+                "CADENZA",
+                80,
+                11.1
+              ],
+              [
+                "CADENZA",
+                320,
+                11.3
+              ],
+              [
+                "CAXTON",
+                80,
+                10.2
+              ],
+              [
+                "CAXTON",
+                320,
+                10.4
+              ],
+              [
+                "CHARGER",
+                80,
+                10.5
+              ],
+              [
+                "CHARGER",
+                320,
+                10.8
+              ],
+              [
+                "CONSORT",
+                80,
+                11.5
+              ],
+              [
+                "CONSORT",
+                320,
+                11.4
+              ],
+              [
+                "CROFTER",
+                80,
+                10.6
+              ],
+              [
+                "CROFTER",
+                320,
+                11.2
+              ],
+              [
+                "DRAKE",
+                80,
+                11.1
+              ],
+              [
+                "DRAKE",
+                320,
+                11.5
+              ],
+              [
+                "HAVEN",
+                80,
+                11.1
+              ],
+              [
+                "HAVEN",
+                320,
+                11.8
+              ],
+              [
+                "MERCIA",
+                80,
+                9.2
+              ],
+              [
+                "MERCIA",
+                320,
+                9.4
+              ],
+              [
+                "RALEIGH",
+                80,
+                11.7
+              ],
+              [
+                "RALEIGH",
+                320,
+                11.5
+              ],
+              [
+                "RIALTO",
+                80,
+                10.9
+              ],
+              [
+                "RIALTO",
+                320,
+                11.0
+              ],
+              [
+                "RIBAND",
+                80,
+                11.2
+              ],
+              [
+                "RIBAND",
+                320,
+                11.5
+              ],
+              [
+                "SOISSONS",
+                80,
+                9.4
+              ],
+              [
+                "SOISSONS",
+                320,
+                9.4
+              ],
+              [
+                "SPARK",
+                80,
+                10.4
+              ],
+              [
+                "SPARK",
+                320,
+                10.9
+              ]
+            ],
+            "context_role": "joint_trial_year_not_isolated_weather"
+          },
+          "1998": {
+            "source_group": "spink1999-1998",
+            "rows": [
+              [
+                "ABBOT",
+                80,
+                7.8
+              ],
+              [
+                "ABBOT",
+                320,
+                7.7
+              ],
+              [
+                "AVALON",
+                80,
+                7.1
+              ],
+              [
+                "AVALON",
+                320,
+                6.9
+              ],
+              [
+                "BRIGADIER",
+                80,
+                9.4
+              ],
+              [
+                "BRIGADIER",
+                320,
+                9.2
+              ],
+              [
+                "BUSTER",
+                80,
+                8.3
+              ],
+              [
+                "BUSTER",
+                320,
+                8.1
+              ],
+              [
+                "CADENZA",
+                80,
+                8.6
+              ],
+              [
+                "CADENZA",
+                320,
+                8.3
+              ],
+              [
+                "CAXTON",
+                80,
+                7.8
+              ],
+              [
+                "CAXTON",
+                320,
+                7.8
+              ],
+              [
+                "CHARGER",
+                80,
+                8.8
+              ],
+              [
+                "CHARGER",
+                320,
+                8.5
+              ],
+              [
+                "CONSORT",
+                80,
+                9.5
+              ],
+              [
+                "CONSORT",
+                320,
+                9.5
+              ],
+              [
+                "DRAKE",
+                80,
+                8.9
+              ],
+              [
+                "DRAKE",
+                320,
+                9.1
+              ],
+              [
+                "EQUINOX",
+                80,
+                8.8
+              ],
+              [
+                "EQUINOX",
+                320,
+                8.5
+              ],
+              [
+                "HARRIER",
+                80,
+                9.5
+              ],
+              [
+                "HARRIER",
+                320,
+                9.2
+              ],
+              [
+                "HAVEN",
+                80,
+                9.5
+              ],
+              [
+                "HAVEN",
+                320,
+                9.3
+              ],
+              [
+                "MERCIA",
+                80,
+                7.4
+              ],
+              [
+                "MERCIA",
+                320,
+                7.1
+              ],
+              [
+                "REAPER",
+                80,
+                9.1
+              ],
+              [
+                "REAPER",
+                320,
+                8.4
+              ],
+              [
+                "RIALTO",
+                80,
+                8.8
+              ],
+              [
+                "RIALTO",
+                320,
+                9.1
+              ],
+              [
+                "RIBAND",
+                80,
+                9.24
+              ],
+              [
+                "RIBAND",
+                320,
+                9.0
+              ],
+              [
+                "SOISSONS",
+                80,
+                7.8
+              ],
+              [
+                "SOISSONS",
+                320,
+                6.8
+              ],
+              [
+                "SPARK",
+                80,
+                8.2
+              ],
+              [
+                "SPARK",
+                320,
+                7.7
+              ]
+            ],
+            "context_role": "joint_trial_year_not_isolated_weather"
+          }
+        },
+        "arms_are_the_sources_own_transcribed_values": true,
+        "interpolation_between_tested_arms_permitted": false,
+        "why_no_interpolation": "EXACT_ARMS_ONLY; interpolation evaluated separately, not silently admitted",
+        "pair_requires_matched_conditions": true,
+        "why_matched_conditions": "абсолютні плечі порівнюються лише при ОДНАКОВІЙ густоті в ОДНОМУ контексті. Інакше в різницю зайшов би ефект густоти або року, і вона перестала б бути генотипною",
+        "source_basis": "SOWN_SEEDS_PER_SQ_M",
+        "basis_is_never_converted": true,
+        "declared_domain": {
+          "source_trial": "UK ADAS/Sutton Bonington trials, 1997/1998; table does not give full site/date allocation",
+          "region": "Table 1, PDF p.2",
+          "named_genotypes_only": [
+            "ABBOT",
+            "AVALON",
+            "BRIGADIER",
+            "BUSTER",
+            "CADENZA",
+            "CAXTON",
+            "CHARGER",
+            "CONSORT",
+            "CROFTER",
+            "DRAKE",
+            "EQUINOX",
+            "HARRIER",
+            "HAVEN",
+            "MERCIA",
+            "RALEIGH",
+            "REAPER",
+            "RIALTO",
+            "RIBAND",
+            "SOISSONS",
+            "SPARK"
+          ],
+          "declared_contexts_only": [
+            "1997",
+            "1998"
+          ],
+          "why_this_domain_and_no_wider": "картка пакета оголошує перенос як `SOURCE_DOMAIN_ONLY; no automatic farm or arbitrary-genotype transfer`. Ця модель його не розширює: вона рахує рівно той контраст, який джерело виміряло, і рівно в тих умовах",
+          "what_a_field_must_declare_to_enter_this_domain": "обидві назви генотипів із переліку моделі, названий контекст джерела і — для абсолютного роду — однакову густоту обох плечей. Поле господарства цього оголосити не може: його генотипи не з цього досліду",
+          "no_real_farm_field_can_declare_it": true
+        },
+        "domain_excludes_fields_that_cannot_declare_membership": true,
+        "outside_domain_returns": "GENOTYPE_PAIR_DOMAIN_EXCLUDES_THIS_FIELD",
+        "is_a_declared_test_or_future_example": true,
+        "must_not_be_counted_as_farm_historical_coverage": true,
+        "why_it_is_a_test_example_and_not_farm_history": "приймання §6.1 дозволяє це прямо: «Генотип при невідомій історичній ідентичності — явно ДЕМОНСТРАЦІЙНИЙ/МОДЕЛЬОВАНИЙ сценарій, не приписувати його історії господарства»",
+        "does_not_substitute_for_the_rate_component": true,
+        "produces_no_canonical_money": true,
+        "produces_no_p2_booking": true,
+        "is_not_a_seed_catalogue_recommendation": true,
+        "why_this_card_was_chosen_for_this_crop": "ДВАДЦЯТЬ рівно названих сортів у двох роках того самого досліду — найбільший парний набір у пакеті. Український Vinyukov 2025 ближчий агрозоною, але звіреної цитати на нього немає, а ці моделі демонстраційні й не переносяться, тому близькість зони тут нічого не купує, а незвірена атрибуція коштувала б честності",
+        "not_modelled": [
+          "isolated_soil_response",
+          "phase_weather_to_response_selector",
+          "CEC",
+          "OM"
+        ]
+      },
+      "may_produce": [
+        "A_SIGNED_DELTA_Y_IN_T_PER_HA_INSIDE_ITS_DECLARED_DOMAIN"
+      ],
+      "may_never_produce": [
+        "HISTORICAL_PROVEN_CAUSE",
+        "P2_BOOKING",
+        "CANONICAL_HISTORICAL_MONEY",
+        "A_SEEDER_PRESCRIPTION",
+        "FARM_HISTORICAL_COVERAGE",
+        "A_TRANSFER_TO_A_GENOTYPE_THE_SOURCE_DID_NOT_TEST"
+      ],
+      "client_label_uk": "демонстраційна заміна названого генотипу · НЕ число цього господарства",
+      "mapping": {
+        "source_population_unit": "SOWN_SEEDS_PER_SQ_M",
+        "sown_seeds_equal_established_stand": false,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_no_linear_scaling": "вісь цієї моделі — ІДЕНТИЧНІСТЬ генотипу, не норма висіву. Густота тут умова збіжності, а не те, що модель рухає",
+        "interpolation_between_tested_steps_permitted": false,
+        "extrapolation_beyond_the_declared_support_permitted": false,
+        "the_axis_of_this_model_is_not_a_rate": true,
+        "why_context_only": null
+      }
+    },
+    {
+      "evidence_id": "xm.winter_oilseed_rape.genotype_pair.v1",
+      "model_version": "1.0.0",
+      "subtype": "GENOTYPE",
+      "crop_group": "winter_oilseed_rape",
+      "crops_in_the_farm_register": [
+        "Ріпак озимий"
+      ],
+      "production_target": "GRAIN_OR_SEED_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "evidence_strength": "LOW",
+      "verified": {
+        "primary_source_read": false,
+        "read_level_declared_by_the_package": "FULL_TEXT_TABLE",
+        "date": "2026-10-12",
+        "by": "плечі скопійовані з картки `ref.rape.roques2016.table4` методичного пакета PR #71 як є. Другого читання первинного джерела тут не робилося й не вдавалося",
+        "arms_were_not_retyped_by_hand": true
+      },
+      "source": {
+        "authors": "Roques S., Berry P.",
+        "year": 2016,
+        "title": "The yield response of oilseed rape to plant population density",
+        "journal": "The Journal of Agricultural Science 154(2):305-320",
+        "publication_type": "MULTI_SITE_VARIETY_DENSITY_TRIAL",
+        "card_id": "ref.rape.roques2016.table4",
+        "doi": null,
+        "url": "https://www.researchgate.net/publication/276235649_The_yield_response_of_oilseed_rape_to_plant_population_density",
+        "identifier": "ref.rape.roques2016.table4",
+        "location": "Author full text, Table 4; DOI 10.1017/S0021859614001373",
+        "design": "8 UK winter-rape site-years 2008-2012; N220 kg/ha; 12.5 cm rows; 4 replicates; excludes the separate spring-rape trials",
+        "output_metric": "SEED_T_HA_SOURCE_BASIS",
+        "uncertainty": "Reported SEDs are not farm prediction intervals. Seed yield at 91% dry matter (9% moisture). Site-year contrasts do not identify separate soil or weather causality. Table transcribed from author full-text extraction; no local PDF render.",
+        "transfer_as_the_package_declares_it": "SOURCE_DOMAIN_ONLY; no automatic farm or arbitrary-genotype transfer",
+        "attribution_is_not_verified_because": null,
+        "doi_absent_because": "картка методичного пакета DOI на це джерело не несе; посиланням тут є `identifier` картки плюс її URL, і вигадувати DOI заборонено"
+      },
+      "overlap_claim_id": "effect.d1.genotype_choice_yield",
+      "expert_model": {
+        "genotype_axis": "NAMED_GENOTYPE_SUBSTITUTION",
+        "why_this_axis": "це ЗАМІНА одного рівно названого генотипу іншим у тому самому досліді, а не тренд селекційної програми й не схил за індексом ФАО",
+        "pair_metric": "ABSOLUTE_YIELD_AT_MATCHED_CONDITIONS",
+        "named_genotypes": [
+          "Castille",
+          "Catana",
+          "Excalibur",
+          "PR45D03"
+        ],
+        "contexts": {
+          "HM09": {
+            "source_group": "roques2016-HM09",
+            "rows": [
+              [
+                "Castille",
+                20,
+                4.71
+              ],
+              [
+                "Castille",
+                40,
+                4.74
+              ],
+              [
+                "Castille",
+                80,
+                4.54
+              ],
+              [
+                "Castille",
+                120,
+                4.37
+              ],
+              [
+                "Castille",
+                160,
+                4.2
+              ],
+              [
+                "Excalibur",
+                20,
+                4.61
+              ],
+              [
+                "Excalibur",
+                40,
+                4.75
+              ],
+              [
+                "Excalibur",
+                80,
+                4.54
+              ],
+              [
+                "Excalibur",
+                120,
+                4.37
+              ],
+              [
+                "Excalibur",
+                160,
+                4.31
+              ],
+              [
+                "PR45D03",
+                20,
+                4.46
+              ],
+              [
+                "PR45D03",
+                40,
+                4.5
+              ],
+              [
+                "PR45D03",
+                80,
+                4.42
+              ],
+              [
+                "PR45D03",
+                120,
+                4.38
+              ],
+              [
+                "PR45D03",
+                160,
+                4.24
+              ]
+            ],
+            "context_role": "joint_site_year_soil_weather_management",
+            "soil_group": "shallow_silty_clay_loam_over_chalk",
+            "spring_context": "source_other_year"
+          },
+          "HM10": {
+            "source_group": "roques2016-HM10",
+            "rows": [
+              [
+                "Castille",
+                10,
+                4.51
+              ],
+              [
+                "Castille",
+                20,
+                4.35
+              ],
+              [
+                "Castille",
+                40,
+                4.79
+              ],
+              [
+                "Castille",
+                80,
+                4.23
+              ],
+              [
+                "Castille",
+                160,
+                4.39
+              ],
+              [
+                "Excalibur",
+                10,
+                4.4
+              ],
+              [
+                "Excalibur",
+                20,
+                4.37
+              ],
+              [
+                "Excalibur",
+                40,
+                4.61
+              ],
+              [
+                "Excalibur",
+                80,
+                4.31
+              ],
+              [
+                "Excalibur",
+                160,
+                3.91
+              ],
+              [
+                "PR45D03",
+                10,
+                4.81
+              ],
+              [
+                "PR45D03",
+                20,
+                4.67
+              ],
+              [
+                "PR45D03",
+                40,
+                4.97
+              ],
+              [
+                "PR45D03",
+                80,
+                4.68
+              ],
+              [
+                "PR45D03",
+                160,
+                4.51
+              ]
+            ],
+            "context_role": "joint_site_year_soil_weather_management",
+            "soil_group": "shallow_silty_clay_loam_over_chalk",
+            "spring_context": "source_other_year"
+          },
+          "HM11": {
+            "source_group": "roques2016-HM11",
+            "rows": [
+              [
+                "Castille",
+                10,
+                1.81
+              ],
+              [
+                "Castille",
+                20,
+                1.84
+              ],
+              [
+                "Castille",
+                40,
+                2.2
+              ],
+              [
+                "Castille",
+                80,
+                2.28
+              ],
+              [
+                "Castille",
+                160,
+                2.62
+              ],
+              [
+                "Excalibur",
+                10,
+                2.32
+              ],
+              [
+                "Excalibur",
+                20,
+                2.69
+              ],
+              [
+                "Excalibur",
+                40,
+                2.86
+              ],
+              [
+                "Excalibur",
+                80,
+                3.58
+              ],
+              [
+                "Excalibur",
+                160,
+                3.25
+              ]
+            ],
+            "context_role": "joint_site_year_soil_weather_management",
+            "soil_group": "shallow_silty_clay_loam_over_chalk",
+            "spring_context": "very_dry_March_April"
+          },
+          "RM11": {
+            "source_group": "roques2016-RM11",
+            "rows": [
+              [
+                "Castille",
+                10,
+                3.55
+              ],
+              [
+                "Castille",
+                20,
+                4.25
+              ],
+              [
+                "Castille",
+                40,
+                4.33
+              ],
+              [
+                "Castille",
+                80,
+                4.79
+              ],
+              [
+                "Castille",
+                160,
+                4.44
+              ],
+              [
+                "Excalibur",
+                10,
+                4.46
+              ],
+              [
+                "Excalibur",
+                20,
+                5.08
+              ],
+              [
+                "Excalibur",
+                40,
+                4.97
+              ],
+              [
+                "Excalibur",
+                80,
+                5.07
+              ],
+              [
+                "Excalibur",
+                160,
+                4.79
+              ]
+            ],
+            "context_role": "joint_site_year_soil_weather_management",
+            "soil_group": "silty_clay_loam",
+            "spring_context": "very_dry_March_April"
+          },
+          "TT11": {
+            "source_group": "roques2016-TT11",
+            "rows": [
+              [
+                "Catana",
+                10,
+                2.62
+              ],
+              [
+                "Catana",
+                20,
+                2.69
+              ],
+              [
+                "Catana",
+                40,
+                3.26
+              ],
+              [
+                "Catana",
+                80,
+                3.59
+              ],
+              [
+                "Catana",
+                160,
+                3.82
+              ],
+              [
+                "Excalibur",
+                10,
+                3.35
+              ],
+              [
+                "Excalibur",
+                20,
+                3.43
+              ],
+              [
+                "Excalibur",
+                40,
+                4.12
+              ],
+              [
+                "Excalibur",
+                80,
+                4.09
+              ],
+              [
+                "Excalibur",
+                160,
+                4.02
+              ]
+            ],
+            "context_role": "joint_site_year_soil_weather_management",
+            "soil_group": "silty_clay_loam",
+            "spring_context": "very_dry_March_April"
+          },
+          "HM12": {
+            "source_group": "roques2016-HM12",
+            "rows": [
+              [
+                "Castille",
+                10,
+                2.74
+              ],
+              [
+                "Castille",
+                20,
+                3.43
+              ],
+              [
+                "Castille",
+                40,
+                3.47
+              ],
+              [
+                "Castille",
+                80,
+                3.51
+              ],
+              [
+                "Castille",
+                160,
+                3.48
+              ],
+              [
+                "Excalibur",
+                10,
+                3.28
+              ],
+              [
+                "Excalibur",
+                20,
+                3.42
+              ],
+              [
+                "Excalibur",
+                40,
+                3.57
+              ],
+              [
+                "Excalibur",
+                80,
+                3.43
+              ],
+              [
+                "Excalibur",
+                160,
+                3.4
+              ]
+            ],
+            "context_role": "joint_site_year_soil_weather_management",
+            "soil_group": "shallow_silty_clay_loam_over_chalk",
+            "spring_context": "wet_spring"
+          },
+          "RM12": {
+            "source_group": "roques2016-RM12",
+            "rows": [
+              [
+                "Castille",
+                10,
+                3.2
+              ],
+              [
+                "Castille",
+                20,
+                3.56
+              ],
+              [
+                "Castille",
+                40,
+                3.75
+              ],
+              [
+                "Castille",
+                80,
+                3.95
+              ],
+              [
+                "Castille",
+                160,
+                3.51
+              ],
+              [
+                "Excalibur",
+                10,
+                4.36
+              ],
+              [
+                "Excalibur",
+                20,
+                4.26
+              ],
+              [
+                "Excalibur",
+                40,
+                4.34
+              ],
+              [
+                "Excalibur",
+                80,
+                3.62
+              ],
+              [
+                "Excalibur",
+                160,
+                2.73
+              ]
+            ],
+            "context_role": "joint_site_year_soil_weather_management",
+            "soil_group": "silty_clay_loam",
+            "spring_context": "wet_spring"
+          },
+          "TT12": {
+            "source_group": "roques2016-TT12",
+            "rows": [
+              [
+                "Castille",
+                10,
+                3.62
+              ],
+              [
+                "Castille",
+                20,
+                3.67
+              ],
+              [
+                "Castille",
+                40,
+                3.75
+              ],
+              [
+                "Castille",
+                80,
+                3.79
+              ],
+              [
+                "Castille",
+                160,
+                3.8
+              ],
+              [
+                "Excalibur",
+                10,
+                3.66
+              ],
+              [
+                "Excalibur",
+                20,
+                3.97
+              ],
+              [
+                "Excalibur",
+                40,
+                3.94
+              ],
+              [
+                "Excalibur",
+                80,
+                3.88
+              ],
+              [
+                "Excalibur",
+                160,
+                3.78
+              ]
+            ],
+            "context_role": "joint_site_year_soil_weather_management",
+            "soil_group": "silty_clay_loam",
+            "spring_context": "wet_spring"
+          }
+        },
+        "arms_are_the_sources_own_transcribed_values": true,
+        "interpolation_between_tested_arms_permitted": false,
+        "why_no_interpolation": "EXACT_ARMS_ONLY; interpolation evaluated separately, not silently admitted",
+        "pair_requires_matched_conditions": true,
+        "why_matched_conditions": "абсолютні плечі порівнюються лише при ОДНАКОВІЙ густоті в ОДНОМУ контексті. Інакше в різницю зайшов би ефект густоти або року, і вона перестала б бути генотипною",
+        "source_basis": "SOWN_SEEDS_PER_SQ_M",
+        "basis_is_never_converted": true,
+        "declared_domain": {
+          "source_trial": "8 UK winter-rape site-years 2008-2012; N220 kg/ha; 12.5 cm rows; 4 replicates; excludes the separate spring-rape trials",
+          "region": "Author full text, Table 4; DOI 10.1017/S0021859614001373",
+          "named_genotypes_only": [
+            "Castille",
+            "Catana",
+            "Excalibur",
+            "PR45D03"
+          ],
+          "declared_contexts_only": [
+            "HM09",
+            "HM10",
+            "HM11",
+            "HM12",
+            "RM11",
+            "RM12",
+            "TT11",
+            "TT12"
+          ],
+          "why_this_domain_and_no_wider": "картка пакета оголошує перенос як `SOURCE_DOMAIN_ONLY; no automatic farm or arbitrary-genotype transfer`. Ця модель його не розширює: вона рахує рівно той контраст, який джерело виміряло, і рівно в тих умовах",
+          "what_a_field_must_declare_to_enter_this_domain": "обидві назви генотипів із переліку моделі, названий контекст джерела і — для абсолютного роду — однакову густоту обох плечей. Поле господарства цього оголосити не може: його генотипи не з цього досліду",
+          "no_real_farm_field_can_declare_it": true
+        },
+        "domain_excludes_fields_that_cannot_declare_membership": true,
+        "outside_domain_returns": "GENOTYPE_PAIR_DOMAIN_EXCLUDES_THIS_FIELD",
+        "is_a_declared_test_or_future_example": true,
+        "must_not_be_counted_as_farm_historical_coverage": true,
+        "why_it_is_a_test_example_and_not_farm_history": "приймання §6.1 дозволяє це прямо: «Генотип при невідомій історичній ідентичності — явно ДЕМОНСТРАЦІЙНИЙ/МОДЕЛЬОВАНИЙ сценарій, не приписувати його історії господарства»",
+        "does_not_substitute_for_the_rate_component": true,
+        "produces_no_canonical_money": true,
+        "produces_no_p2_booking": true,
+        "is_not_a_seed_catalogue_recommendation": true,
+        "why_this_card_was_chosen_for_this_crop": "чотири названі сорти у восьми зимових контекстах, 90 плечей",
+        "not_modelled": [
+          "isolated_soil_response",
+          "phase_weather_to_response_selector",
+          "CEC",
+          "OM"
+        ]
+      },
+      "may_produce": [
+        "A_SIGNED_DELTA_Y_IN_T_PER_HA_INSIDE_ITS_DECLARED_DOMAIN"
+      ],
+      "may_never_produce": [
+        "HISTORICAL_PROVEN_CAUSE",
+        "P2_BOOKING",
+        "CANONICAL_HISTORICAL_MONEY",
+        "A_SEEDER_PRESCRIPTION",
+        "FARM_HISTORICAL_COVERAGE",
+        "A_TRANSFER_TO_A_GENOTYPE_THE_SOURCE_DID_NOT_TEST"
+      ],
+      "client_label_uk": "демонстраційна заміна названого генотипу · НЕ число цього господарства",
+      "mapping": {
+        "source_population_unit": "SOWN_SEEDS_PER_SQ_M",
+        "sown_seeds_equal_established_stand": false,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_no_linear_scaling": "вісь цієї моделі — ІДЕНТИЧНІСТЬ генотипу, не норма висіву. Густота тут умова збіжності, а не те, що модель рухає",
+        "interpolation_between_tested_steps_permitted": false,
+        "extrapolation_beyond_the_declared_support_permitted": false,
+        "the_axis_of_this_model_is_not_a_rate": true,
+        "why_context_only": null
+      }
+    },
+    {
+      "evidence_id": "xm.soybean.genotype_pair.v1",
+      "model_version": "1.0.0",
+      "subtype": "GENOTYPE",
+      "crop_group": "soybean",
+      "crops_in_the_farm_register": [
+        "Соя"
+      ],
+      "production_target": "GRAIN_OR_SEED_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "evidence_strength": "LOW",
+      "verified": {
+        "primary_source_read": true,
+        "read_level_declared_by_the_package": "FULL_TEXT_TABLE_AND_RENDER",
+        "date": "2026-10-12",
+        "by": "плечі скопійовані з картки `ref.soy.prochazka2026.table3` методичного пакета PR #71 як є. Другого читання первинного джерела тут не робилося й не вдавалося",
+        "arms_were_not_retyped_by_hand": true
+      },
+      "source": {
+        "card_id": "ref.soy.prochazka2026.table3",
+        "doi": null,
+        "url": "https://pse.agriculturejournals.cz/pdfs/pse/2026/06/03.pdf",
+        "identifier": "ref.soy.prochazka2026.table3",
+        "location": "Table 3, printed p.384 / PDF p.5; DOI 10.17221/179/2026-PSE",
+        "design": "Czechia 2023/2024; MG00 Satelia/Tertia; precision planting; 50 cm rows; field strip design",
+        "output_metric": "SEED_T_DM_HA",
+        "uncertainty": "All within-genotype rate yield means share significance letter a. Four segments per strip are sampling units, not independently randomized treatment replicates. Means are descriptive; differences must not be sold as proven gains. kg/ha DRY MATTER converted to t/ha; no automatic commercial-moisture equality.",
+        "transfer_as_the_package_declares_it": "SOURCE_DOMAIN_ONLY; no automatic farm or arbitrary-genotype transfer",
+        "attribution_is_not_verified_because": "картка пакета несе DOI, таблицю плечей і повний опис досліду, але звіреної цитати з авторами й роком у цьому реєстрі на неї немає, а виводити прізвище з ідентифікатора картки `prochazka2026` означало б вигадати написання. Плечі лишаються справжніми; незвіреною є саме АТРИБУЦІЯ",
+        "doi_absent_because": "картка методичного пакета DOI на це джерело не несе; посиланням тут є `identifier` картки плюс її URL, і вигадувати DOI заборонено",
+        "publication_type": "PACKAGE_TRANSCRIBED_ARM_TABLE"
+      },
+      "overlap_claim_id": "effect.d1.genotype_choice_yield",
+      "expert_model": {
+        "genotype_axis": "NAMED_GENOTYPE_SUBSTITUTION",
+        "why_this_axis": "це ЗАМІНА одного рівно названого генотипу іншим у тому самому досліді, а не тренд селекційної програми й не схил за індексом ФАО",
+        "pair_metric": "ABSOLUTE_YIELD_AT_MATCHED_CONDITIONS",
+        "named_genotypes": [
+          "Satelia",
+          "Tertia"
+        ],
+        "contexts": {
+          "2023": {
+            "source_group": "prochazka2026-2023",
+            "rows": [
+              [
+                "Satelia",
+                20,
+                2.73
+              ],
+              [
+                "Satelia",
+                40,
+                2.442
+              ],
+              [
+                "Satelia",
+                60,
+                2.183
+              ],
+              [
+                "Satelia",
+                80,
+                2.348
+              ],
+              [
+                "Tertia",
+                20,
+                2.411
+              ],
+              [
+                "Tertia",
+                40,
+                2.632
+              ],
+              [
+                "Tertia",
+                60,
+                2.929
+              ],
+              [
+                "Tertia",
+                80,
+                2.332
+              ]
+            ],
+            "context_role": "joint_trial_year"
+          },
+          "2024": {
+            "source_group": "prochazka2026-2024",
+            "rows": [
+              [
+                "Satelia",
+                20,
+                1.85
+              ],
+              [
+                "Satelia",
+                40,
+                1.766
+              ],
+              [
+                "Satelia",
+                60,
+                1.981
+              ],
+              [
+                "Satelia",
+                80,
+                2.123
+              ],
+              [
+                "Tertia",
+                20,
+                1.912
+              ],
+              [
+                "Tertia",
+                40,
+                1.895
+              ],
+              [
+                "Tertia",
+                60,
+                1.94
+              ],
+              [
+                "Tertia",
+                80,
+                2.23
+              ]
+            ],
+            "context_role": "joint_trial_year"
+          }
+        },
+        "arms_are_the_sources_own_transcribed_values": true,
+        "interpolation_between_tested_arms_permitted": false,
+        "why_no_interpolation": "EXACT_ARMS_ONLY; interpolation evaluated separately, not silently admitted",
+        "pair_requires_matched_conditions": true,
+        "why_matched_conditions": "абсолютні плечі порівнюються лише при ОДНАКОВІЙ густоті в ОДНОМУ контексті. Інакше в різницю зайшов би ефект густоти або року, і вона перестала б бути генотипною",
+        "source_basis": "GERMINABLE_SEEDS_PER_SQ_M",
+        "basis_is_never_converted": true,
+        "declared_domain": {
+          "source_trial": "Czechia 2023/2024; MG00 Satelia/Tertia; precision planting; 50 cm rows; field strip design",
+          "region": "Table 3, printed p.384 / PDF p.5; DOI 10.17221/179/2026-PSE",
+          "named_genotypes_only": [
+            "Satelia",
+            "Tertia"
+          ],
+          "declared_contexts_only": [
+            "2023",
+            "2024"
+          ],
+          "why_this_domain_and_no_wider": "картка пакета оголошує перенос як `SOURCE_DOMAIN_ONLY; no automatic farm or arbitrary-genotype transfer`. Ця модель його не розширює: вона рахує рівно той контраст, який джерело виміряло, і рівно в тих умовах",
+          "what_a_field_must_declare_to_enter_this_domain": "обидві назви генотипів із переліку моделі, названий контекст джерела і — для абсолютного роду — однакову густоту обох плечей. Поле господарства цього оголосити не може: його генотипи не з цього досліду",
+          "no_real_farm_field_can_declare_it": true
+        },
+        "domain_excludes_fields_that_cannot_declare_membership": true,
+        "outside_domain_returns": "GENOTYPE_PAIR_DOMAIN_EXCLUDES_THIS_FIELD",
+        "is_a_declared_test_or_future_example": true,
+        "must_not_be_counted_as_farm_historical_coverage": true,
+        "why_it_is_a_test_example_and_not_farm_history": "приймання §6.1 дозволяє це прямо: «Генотип при невідомій історичній ідентичності — явно ДЕМОНСТРАЦІЙНИЙ/МОДЕЛЬОВАНИЙ сценарій, не приписувати його історії господарства»",
+        "does_not_substitute_for_the_rate_component": true,
+        "produces_no_canonical_money": true,
+        "produces_no_p2_booking": true,
+        "is_not_a_seed_catalogue_recommendation": true,
+        "why_this_card_was_chosen_for_this_crop": "два названі сорти MG00 × чотири густоти × два роки того самого досліду",
+        "not_modelled": [
+          "isolated_soil_response",
+          "phase_weather_to_response_selector",
+          "CEC",
+          "OM"
+        ]
+      },
+      "may_produce": [
+        "A_SIGNED_DELTA_Y_IN_T_PER_HA_INSIDE_ITS_DECLARED_DOMAIN"
+      ],
+      "may_never_produce": [
+        "HISTORICAL_PROVEN_CAUSE",
+        "P2_BOOKING",
+        "CANONICAL_HISTORICAL_MONEY",
+        "A_SEEDER_PRESCRIPTION",
+        "FARM_HISTORICAL_COVERAGE",
+        "A_TRANSFER_TO_A_GENOTYPE_THE_SOURCE_DID_NOT_TEST"
+      ],
+      "client_label_uk": "демонстраційна заміна названого генотипу · НЕ число цього господарства",
+      "mapping": {
+        "source_population_unit": "GERMINABLE_SEEDS_PER_SQ_M",
+        "sown_seeds_equal_established_stand": false,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_no_linear_scaling": "вісь цієї моделі — ІДЕНТИЧНІСТЬ генотипу, не норма висіву. Густота тут умова збіжності, а не те, що модель рухає",
+        "interpolation_between_tested_steps_permitted": false,
+        "extrapolation_beyond_the_declared_support_permitted": false,
+        "the_axis_of_this_model_is_not_a_rate": true,
+        "why_context_only": null
+      }
+    },
+    {
+      "evidence_id": "xm.sunflower.genotype_pair.v1",
+      "model_version": "1.0.0",
+      "subtype": "GENOTYPE",
+      "crop_group": "sunflower",
+      "crops_in_the_farm_register": [
+        "Соняшник"
+      ],
+      "production_target": "GRAIN_OR_SEED_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "evidence_strength": "LOW",
+      "verified": {
+        "primary_source_read": false,
+        "read_level_declared_by_the_package": "AUTHOR_ABSTRACT_REPRODUCTION_NOT_FULL_TABLE",
+        "date": "2026-10-12",
+        "by": "плечі скопійовані з картки `ref.sunflower.hutianskyi2024.pairs` методичного пакета PR #71 як є. Другого читання первинного джерела тут не робилося й не вдавалося",
+        "arms_were_not_retyped_by_hand": true
+      },
+      "source": {
+        "authors": "Гутянський Р.А., Коломацька В.П.",
+        "year": 2024,
+        "title": "Вплив норм висіву на біометричні показники та врожайність нових гібридів соняшнику",
+        "journal": "Plant Breeding and Seed Production 126",
+        "publication_type": "FACTORIAL_FIELD_TRIAL",
+        "card_id": "ref.sunflower.hutianskyi2024.pairs",
+        "doi": "10.30835/2413-7510.2024.318864",
+        "url": "https://doi.org/10.30835/2413-7510.2024.318864",
+        "identifier": "ref.sunflower.hutianskyi2024.pairs",
+        "location": "Author abstract, reported N30P30K30 arms; article text reproduced by Paperity; author-upload abstract cross-check",
+        "design": "2021/2023 Eastern Forest-Steppe Ukrainian trial; exact named hybrids and N30P30K30",
+        "output_metric": "SEED_T_HA_SOURCE_BASIS",
+        "uncertainty": "No extracted sampling interval. Abstract-rounded means; no fourth corner.",
+        "transfer_as_the_package_declares_it": "NOT_PREAPPROVED; germinable seed basis and identities required; source reproduction must not be labelled full-text read.",
+        "attribution_is_not_verified_because": null,
+        "doi_absent_because": null
+      },
+      "overlap_claim_id": "effect.d1.genotype_choice_yield",
+      "expert_model": {
+        "genotype_axis": "NAMED_GENOTYPE_SUBSTITUTION",
+        "why_this_axis": "це ЗАМІНА одного рівно названого генотипу іншим у тому самому досліді, а не тренд селекційної програми й не схил за індексом ФАО",
+        "pair_metric": "ABSOLUTE_YIELD_AT_MATCHED_CONDITIONS",
+        "named_genotypes": [
+          "Khoryv",
+          "Yarylo"
+        ],
+        "contexts": {
+          "N30P30K30": {
+            "source_group": "hutianskyi2024-npk30",
+            "rows": [
+              [
+                "Yarylo",
+                40000,
+                2.07
+              ],
+              [
+                "Yarylo",
+                50000,
+                2.02
+              ],
+              [
+                "Khoryv",
+                40000,
+                2.24
+              ]
+            ]
+          }
+        },
+        "arms_are_the_sources_own_transcribed_values": true,
+        "interpolation_between_tested_arms_permitted": false,
+        "why_no_interpolation": "DISALLOWED",
+        "pair_requires_matched_conditions": true,
+        "why_matched_conditions": "абсолютні плечі порівнюються лише при ОДНАКОВІЙ густоті в ОДНОМУ контексті. Інакше в різницю зайшов би ефект густоти або року, і вона перестала б бути генотипною",
+        "source_basis": "GERMINABLE_SEEDS_PER_HA",
+        "basis_is_never_converted": true,
+        "declared_domain": {
+          "source_trial": "2021/2023 Eastern Forest-Steppe Ukrainian trial; exact named hybrids and N30P30K30",
+          "region": "Author abstract, reported N30P30K30 arms; article text reproduced by Paperity; author-upload abstract cross-check",
+          "named_genotypes_only": [
+            "Khoryv",
+            "Yarylo"
+          ],
+          "declared_contexts_only": [
+            "N30P30K30"
+          ],
+          "why_this_domain_and_no_wider": "картка пакета оголошує перенос як `NOT_PREAPPROVED; germinable seed basis and identities required; source reproduction must not be labelled full-text read.`. Ця модель його не розширює: вона рахує рівно той контраст, який джерело виміряло, і рівно в тих умовах",
+          "what_a_field_must_declare_to_enter_this_domain": "обидві назви генотипів із переліку моделі, названий контекст джерела і — для абсолютного роду — однакову густоту обох плечей. Поле господарства цього оголосити не може: його генотипи не з цього досліду",
+          "no_real_farm_field_can_declare_it": true
+        },
+        "domain_excludes_fields_that_cannot_declare_membership": true,
+        "outside_domain_returns": "GENOTYPE_PAIR_DOMAIN_EXCLUDES_THIS_FIELD",
+        "is_a_declared_test_or_future_example": true,
+        "must_not_be_counted_as_farm_historical_coverage": true,
+        "why_it_is_a_test_example_and_not_farm_history": "приймання §6.1 дозволяє це прямо: «Генотип при невідомій історичній ідентичності — явно ДЕМОНСТРАЦІЙНИЙ/МОДЕЛЬОВАНИЙ сценарій, не приписувати його історії господарства»",
+        "does_not_substitute_for_the_rate_component": true,
+        "produces_no_canonical_money": true,
+        "produces_no_p2_booking": true,
+        "is_not_a_seed_catalogue_recommendation": true,
+        "why_this_card_was_chosen_for_this_crop": "два названі гібриди УКРАЇНСЬКОГО Східного Лісостепу — тієї самої агрозони, що й це господарство",
+        "not_modelled": [
+          "weather_response",
+          "soil_response",
+          "fertilizer_response",
+          "joint_interaction"
+        ]
+      },
+      "may_produce": [
+        "A_SIGNED_DELTA_Y_IN_T_PER_HA_INSIDE_ITS_DECLARED_DOMAIN"
+      ],
+      "may_never_produce": [
+        "HISTORICAL_PROVEN_CAUSE",
+        "P2_BOOKING",
+        "CANONICAL_HISTORICAL_MONEY",
+        "A_SEEDER_PRESCRIPTION",
+        "FARM_HISTORICAL_COVERAGE",
+        "A_TRANSFER_TO_A_GENOTYPE_THE_SOURCE_DID_NOT_TEST"
+      ],
+      "client_label_uk": "демонстраційна заміна названого генотипу · НЕ число цього господарства",
+      "mapping": {
+        "source_population_unit": "GERMINABLE_SEEDS_PER_HA",
+        "sown_seeds_equal_established_stand": false,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_no_linear_scaling": "вісь цієї моделі — ІДЕНТИЧНІСТЬ генотипу, не норма висіву. Густота тут умова збіжності, а не те, що модель рухає",
+        "interpolation_between_tested_steps_permitted": false,
+        "extrapolation_beyond_the_declared_support_permitted": false,
+        "the_axis_of_this_model_is_not_a_rate": true,
+        "why_context_only": null
+      }
+    },
+    {
+      "evidence_id": "xm.winter_rye.genotype_pair.v1",
+      "model_version": "1.0.0",
+      "subtype": "GENOTYPE",
+      "crop_group": "winter_rye",
+      "crops_in_the_farm_register": [
+        "Жито озиме"
+      ],
+      "production_target": "GRAIN_OR_SEED_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "evidence_strength": "LOW",
+      "verified": {
+        "primary_source_read": false,
+        "read_level_declared_by_the_package": "FULL_TABLE_AND_RENDER",
+        "date": "2026-10-12",
+        "by": "плечі скопійовані з картки `ref.rye.ahdb2026.hybrid_indices` методичного пакета PR #71 як є. Другого читання первинного джерела тут не робилося й не вдавалося",
+        "arms_were_not_retyped_by_hand": true
+      },
+      "source": {
+        "card_id": "ref.rye.ahdb2026.hybrid_indices",
+        "doi": null,
+        "url": "https://projectblue.blob.core.windows.net/media/Default/Cereals%20%26%20Oilseeds/Recommended%20Lists/RL_Handbook26.27_WEB.pdf",
+        "identifier": "ref.rye.ahdb2026.hybrid_indices",
+        "location": "Printed p.37, Grain yield (% treated control), fungicide-treated",
+        "design": "AHDB UK hybrid-rye descriptive list; chosen varieties each19trials",
+        "output_metric": "GRAIN_RELATIVE_PERCENT",
+        "uncertainty": "Point indices; average LSD5.7 percentage points. Five-point difference is not evidence of established superiority.",
+        "transfer_as_the_package_declares_it": "NOT_PREAPPROVED; two hybrid identities only; do not combine with population rye Aslim95 density response.",
+        "attribution_is_not_verified_because": "описовий список AHDB — інституційне джерело, і авторів із роком у нього немає за природою. Ідентифікатор і URL існують, і саме вони тут є посиланням",
+        "doi_absent_because": "картка методичного пакета DOI на це джерело не несе; посиланням тут є `identifier` картки плюс її URL, і вигадувати DOI заборонено",
+        "publication_type": "PACKAGE_TRANSCRIBED_ARM_TABLE"
+      },
+      "overlap_claim_id": "effect.d1.genotype_choice_yield",
+      "expert_model": {
+        "genotype_axis": "NAMED_GENOTYPE_SUBSTITUTION",
+        "why_this_axis": "це ЗАМІНА одного рівно названого генотипу іншим у тому самому досліді, а не тренд селекційної програми й не схил за індексом ФАО",
+        "pair_metric": "RELATIVE_INDEX_AGAINST_A_SHARED_CONTROL",
+        "named_genotypes": [
+          "KWS Serafino",
+          "KWS Tayo"
+        ],
+        "contexts": {
+          "UKtreated": {
+            "source_group": "ahdb-rye-202627-grain-treated",
+            "control_yield_t_ha": 10.3,
+            "control_id": "published treated control",
+            "rows": [
+              [
+                "KWS Tayo",
+                null,
+                101
+              ],
+              [
+                "KWS Serafino",
+                null,
+                96
+              ]
+            ]
+          }
+        },
+        "arms_are_the_sources_own_transcribed_values": true,
+        "interpolation_between_tested_arms_permitted": false,
+        "why_no_interpolation": "DISALLOWED",
+        "pair_requires_matched_conditions": false,
+        "why_matched_conditions": "відносний індекс уже оголошений проти СПІЛЬНОГО контролю, тому збіжність умов забезпечує сам публікатор списку",
+        "source_basis": "GENOTYPE_IDENTITY",
+        "basis_is_never_converted": true,
+        "declared_domain": {
+          "source_trial": "AHDB UK hybrid-rye descriptive list; chosen varieties each19trials",
+          "region": "Printed p.37, Grain yield (% treated control), fungicide-treated",
+          "named_genotypes_only": [
+            "KWS Serafino",
+            "KWS Tayo"
+          ],
+          "declared_contexts_only": [
+            "UKtreated"
+          ],
+          "why_this_domain_and_no_wider": "картка пакета оголошує перенос як `NOT_PREAPPROVED; two hybrid identities only; do not combine with population rye Aslim95 density response.`. Ця модель його не розширює: вона рахує рівно той контраст, який джерело виміряло, і рівно в тих умовах",
+          "what_a_field_must_declare_to_enter_this_domain": "обидві назви генотипів із переліку моделі, названий контекст джерела і — для абсолютного роду — однакову густоту обох плечей. Поле господарства цього оголосити не може: його генотипи не з цього досліду",
+          "no_real_farm_field_can_declare_it": true
+        },
+        "domain_excludes_fields_that_cannot_declare_membership": true,
+        "outside_domain_returns": "GENOTYPE_PAIR_DOMAIN_EXCLUDES_THIS_FIELD",
+        "is_a_declared_test_or_future_example": true,
+        "must_not_be_counted_as_farm_historical_coverage": true,
+        "why_it_is_a_test_example_and_not_farm_history": "приймання §6.1 дозволяє це прямо: «Генотип при невідомій історичній ідентичності — явно ДЕМОНСТРАЦІЙНИЙ/МОДЕЛЬОВАНИЙ сценарій, не приписувати його історії господарства»",
+        "does_not_substitute_for_the_rate_component": true,
+        "produces_no_canonical_money": true,
+        "produces_no_p2_booking": true,
+        "is_not_a_seed_catalogue_recommendation": true,
+        "why_this_card_was_chosen_for_this_crop": "єдине генотипне джерело жита в пакеті; воно дає ВІДНОСНИЙ індекс проти спільного контролю, і це інший рід метрики, не гірший",
+        "not_modelled": [
+          "rate_response",
+          "weather_response",
+          "soil_response",
+          "joint_interaction"
+        ]
+      },
+      "may_produce": [
+        "A_SIGNED_DELTA_Y_IN_T_PER_HA_INSIDE_ITS_DECLARED_DOMAIN"
+      ],
+      "may_never_produce": [
+        "HISTORICAL_PROVEN_CAUSE",
+        "P2_BOOKING",
+        "CANONICAL_HISTORICAL_MONEY",
+        "A_SEEDER_PRESCRIPTION",
+        "FARM_HISTORICAL_COVERAGE",
+        "A_TRANSFER_TO_A_GENOTYPE_THE_SOURCE_DID_NOT_TEST"
+      ],
+      "client_label_uk": "демонстраційна заміна названого генотипу · НЕ число цього господарства",
+      "mapping": {
+        "source_population_unit": "GENOTYPE_IDENTITY",
+        "sown_seeds_equal_established_stand": false,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_no_linear_scaling": "вісь цієї моделі — ІДЕНТИЧНІСТЬ генотипу, не норма висіву. Густота тут умова збіжності, а не те, що модель рухає",
+        "interpolation_between_tested_steps_permitted": false,
+        "extrapolation_beyond_the_declared_support_permitted": false,
+        "the_axis_of_this_model_is_not_a_rate": true,
+        "why_context_only": null
+      }
+    },
+    {
+      "evidence_id": "xm.field_pea.genotype_pair.v1",
+      "model_version": "1.0.0",
+      "subtype": "GENOTYPE",
+      "crop_group": "field_pea",
+      "crops_in_the_farm_register": [
+        "Горох"
+      ],
+      "production_target": "GRAIN_OR_SEED_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "evidence_strength": "LOW",
+      "verified": {
+        "primary_source_read": false,
+        "read_level_declared_by_the_package": "FULL_TEXT_TABLE",
+        "date": "2026-10-12",
+        "by": "плечі скопійовані з картки `ref.pea.mills2024.table3.N0S0` методичного пакета PR #71 як є. Другого читання первинного джерела тут не робилося й не вдавалося",
+        "arms_were_not_retyped_by_hand": true
+      },
+      "source": {
+        "authors": "Mills A. та ін.",
+        "year": 2024,
+        "title": "Field pea seeding rate and cultivar, Harrington PEI",
+        "journal": "транскрипція методичного пакета PR #71, таблиця 3, N0S0",
+        "publication_type": "RATE_BY_CULTIVAR_SPLIT_SPLIT_PLOT",
+        "card_id": "ref.pea.mills2024.table3.N0S0",
+        "doi": null,
+        "url": "https://www.researchgate.net/publication/376692549_Seeding_rate_and_sulfur_drive_field_pea_yields_in_the_Maritime_region_of_Canada",
+        "identifier": "ref.pea.mills2024.table3.N0S0",
+        "location": "Table 3, pp.197-198; DOI 10.1139/CJPS-2023-0124",
+        "design": "Harrington PEI 2017/2018; light sandy loam podzol; barley predecessor; Latinized split-split plot; 3 replicate blocks each year",
+        "output_metric": "GRAIN_T_HA_SOURCE_BASIS",
+        "uncertainty": "Least-square means over years, n6 per cell, source grand SEM220.7 kg/ha; covariance unavailable, so not pair CI. Main cultivar effect ns; rate×cultivar linear contrast p=.037 does not prove every individual pair. Source table moisture around10%; no uniform moisture normalization established here. Germination-adjusted seed targets are not achieved plants.",
+        "transfer_as_the_package_declares_it": "SOURCE_DOMAIN_ONLY; no automatic farm or arbitrary-genotype transfer",
+        "attribution_is_not_verified_because": null,
+        "doi_absent_because": "картка методичного пакета DOI на це джерело не несе; посиланням тут є `identifier` картки плюс її URL, і вигадувати DOI заборонено"
+      },
+      "overlap_claim_id": "effect.d1.genotype_choice_yield",
+      "expert_model": {
+        "genotype_axis": "NAMED_GENOTYPE_SUBSTITUTION",
+        "why_this_axis": "це ЗАМІНА одного рівно названого генотипу іншим у тому самому досліді, а не тренд селекційної програми й не схил за індексом ФАО",
+        "pair_metric": "ABSOLUTE_YIELD_AT_MATCHED_CONDITIONS",
+        "named_genotypes": [
+          "AAC Lacombe",
+          "CDC Limerick",
+          "CDC Raezer",
+          "CDC Saffron"
+        ],
+        "contexts": {
+          "N0S0": {
+            "source_group": "mills2017-2018-N0S0",
+            "rows": [
+              [
+                "CDC Raezer",
+                75,
+                4.51
+              ],
+              [
+                "CDC Raezer",
+                100,
+                4.547
+              ],
+              [
+                "CDC Raezer",
+                125,
+                4.657
+              ],
+              [
+                "CDC Saffron",
+                75,
+                4.627
+              ],
+              [
+                "CDC Saffron",
+                100,
+                4.857
+              ],
+              [
+                "CDC Saffron",
+                125,
+                4.878
+              ],
+              [
+                "CDC Limerick",
+                75,
+                4.436
+              ],
+              [
+                "CDC Limerick",
+                100,
+                4.895
+              ],
+              [
+                "CDC Limerick",
+                125,
+                4.814
+              ],
+              [
+                "AAC Lacombe",
+                75,
+                4.324
+              ],
+              [
+                "AAC Lacombe",
+                100,
+                4.827
+              ],
+              [
+                "AAC Lacombe",
+                125,
+                5.487
+              ]
+            ]
+          }
+        },
+        "arms_are_the_sources_own_transcribed_values": true,
+        "interpolation_between_tested_arms_permitted": false,
+        "why_no_interpolation": "EXACT_ARMS_ONLY; interpolation evaluated separately, not silently admitted",
+        "pair_requires_matched_conditions": true,
+        "why_matched_conditions": "абсолютні плечі порівнюються лише при ОДНАКОВІЙ густоті в ОДНОМУ контексті. Інакше в різницю зайшов би ефект густоти або року, і вона перестала б бути генотипною",
+        "source_basis": "GERMINABLE_SEEDS_PER_SQ_M",
+        "basis_is_never_converted": true,
+        "declared_domain": {
+          "source_trial": "Harrington PEI 2017/2018; light sandy loam podzol; barley predecessor; Latinized split-split plot; 3 replicate blocks each year",
+          "region": "Table 3, pp.197-198; DOI 10.1139/CJPS-2023-0124",
+          "named_genotypes_only": [
+            "AAC Lacombe",
+            "CDC Limerick",
+            "CDC Raezer",
+            "CDC Saffron"
+          ],
+          "declared_contexts_only": [
+            "N0S0"
+          ],
+          "why_this_domain_and_no_wider": "картка пакета оголошує перенос як `SOURCE_DOMAIN_ONLY; no automatic farm or arbitrary-genotype transfer`. Ця модель його не розширює: вона рахує рівно той контраст, який джерело виміряло, і рівно в тих умовах",
+          "what_a_field_must_declare_to_enter_this_domain": "обидві назви генотипів із переліку моделі, названий контекст джерела і — для абсолютного роду — однакову густоту обох плечей. Поле господарства цього оголосити не може: його генотипи не з цього досліду",
+          "no_real_farm_field_can_declare_it": true
+        },
+        "domain_excludes_fields_that_cannot_declare_membership": true,
+        "outside_domain_returns": "GENOTYPE_PAIR_DOMAIN_EXCLUDES_THIS_FIELD",
+        "is_a_declared_test_or_future_example": true,
+        "must_not_be_counted_as_farm_historical_coverage": true,
+        "why_it_is_a_test_example_and_not_farm_history": "приймання §6.1 дозволяє це прямо: «Генотип при невідомій історичній ідентичності — явно ДЕМОНСТРАЦІЙНИЙ/МОДЕЛЬОВАНИЙ сценарій, не приписувати його історії господарства»",
+        "does_not_substitute_for_the_rate_component": true,
+        "produces_no_canonical_money": true,
+        "produces_no_p2_booking": true,
+        "is_not_a_seed_catalogue_recommendation": true,
+        "why_this_card_was_chosen_for_this_crop": "чотири названі сорти × три густоти рівно в комірці N0/S0",
+        "not_modelled": [
+          "isolated_soil_response",
+          "phase_weather_to_response_selector",
+          "CEC",
+          "OM"
+        ]
+      },
+      "may_produce": [
+        "A_SIGNED_DELTA_Y_IN_T_PER_HA_INSIDE_ITS_DECLARED_DOMAIN"
+      ],
+      "may_never_produce": [
+        "HISTORICAL_PROVEN_CAUSE",
+        "P2_BOOKING",
+        "CANONICAL_HISTORICAL_MONEY",
+        "A_SEEDER_PRESCRIPTION",
+        "FARM_HISTORICAL_COVERAGE",
+        "A_TRANSFER_TO_A_GENOTYPE_THE_SOURCE_DID_NOT_TEST"
+      ],
+      "client_label_uk": "демонстраційна заміна названого генотипу · НЕ число цього господарства",
+      "mapping": {
+        "source_population_unit": "GERMINABLE_SEEDS_PER_SQ_M",
+        "sown_seeds_equal_established_stand": false,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_no_linear_scaling": "вісь цієї моделі — ІДЕНТИЧНІСТЬ генотипу, не норма висіву. Густота тут умова збіжності, а не те, що модель рухає",
+        "interpolation_between_tested_steps_permitted": false,
+        "extrapolation_beyond_the_declared_support_permitted": false,
+        "the_axis_of_this_model_is_not_a_rate": true,
+        "why_context_only": null
+      }
+    },
+    {
+      "evidence_id": "xm.buckwheat.genotype_pair.v1",
+      "model_version": "1.0.0",
+      "subtype": "GENOTYPE",
+      "crop_group": "buckwheat",
+      "crops_in_the_farm_register": [
+        "Гречка"
+      ],
+      "production_target": "GRAIN_OR_SEED_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "evidence_strength": "LOW",
+      "verified": {
+        "primary_source_read": false,
+        "read_level_declared_by_the_package": "FULL_TEXT_FIGURE_LABELS_AND_RENDER",
+        "date": "2026-10-12",
+        "by": "плечі скопійовані з картки `ref.buckwheat.berdin.fig1-2` методичного пакета PR #71 як є. Другого читання первинного джерела тут не робилося й не вдавалося",
+        "arms_were_not_retyped_by_hand": true
+      },
+      "source": {
+        "authors": "Бердін С. та ін.",
+        "year": 2017,
+        "title": "Норми висіву й міжряддя гречки в північно-східному Лісостепу України",
+        "journal": "транскрипція методичного пакета PR #71, рисунки 1-2",
+        "publication_type": "FACTORIAL_FIELD_TRIAL",
+        "card_id": "ref.buckwheat.berdin.fig1-2",
+        "doi": null,
+        "url": "https://repo.snau.edu.ua/bitstream/123456789/6559/1/10.pdf",
+        "identifier": "ref.buckwheat.berdin.fig1-2",
+        "location": "Berdin/Strakholis/Klitsenko, figures1-2, PDF p.3; trials2013-2016; publication year not established from PDF",
+        "design": "NE forest-steppe Ukraine; chernozem; two named varieties; 15/45 cm rows; means across2013-2016",
+        "output_metric": "GRAIN_T_HA_14PCT",
+        "uncertainty": "Yield normalized by authors to14% moisture and seed purity; centners/ha divided by10. Figure labels read visually. Seed count reported as million pieces/ha; germination correction not explicit. No SE/LSD for these bars supplied. Do not infer year-specific climate coefficients from pooled means.",
+        "transfer_as_the_package_declares_it": "SOURCE_DOMAIN_ONLY; no automatic farm or arbitrary-genotype transfer",
+        "attribution_is_not_verified_because": null,
+        "doi_absent_because": "картка методичного пакета DOI на це джерело не несе; посиланням тут є `identifier` картки плюс її URL, і вигадувати DOI заборонено"
+      },
+      "overlap_claim_id": "effect.d1.genotype_choice_yield",
+      "expert_model": {
+        "genotype_axis": "NAMED_GENOTYPE_SUBSTITUTION",
+        "why_this_axis": "це ЗАМІНА одного рівно названого генотипу іншим у тому самому досліді, а не тренд селекційної програми й не схил за індексом ФАО",
+        "pair_metric": "ABSOLUTE_YIELD_AT_MATCHED_CONDITIONS",
+        "named_genotypes": [
+          "Слобожанка",
+          "Ювілейна 100"
+        ],
+        "contexts": {
+          "row15": {
+            "source_group": "berdin2013-2016-row15",
+            "rows": [
+              [
+                "Ювілейна 100",
+                200,
+                1.25
+              ],
+              [
+                "Ювілейна 100",
+                250,
+                1.37
+              ],
+              [
+                "Ювілейна 100",
+                300,
+                1.74
+              ],
+              [
+                "Ювілейна 100",
+                350,
+                1.6
+              ],
+              [
+                "Ювілейна 100",
+                400,
+                1.37
+              ],
+              [
+                "Слобожанка",
+                200,
+                1.42
+              ],
+              [
+                "Слобожанка",
+                250,
+                1.46
+              ],
+              [
+                "Слобожанка",
+                300,
+                1.68
+              ],
+              [
+                "Слобожанка",
+                350,
+                1.5
+              ],
+              [
+                "Слобожанка",
+                400,
+                1.4
+              ]
+            ]
+          },
+          "row45": {
+            "source_group": "berdin2013-2016-row45",
+            "rows": [
+              [
+                "Ювілейна 100",
+                200,
+                1.34
+              ],
+              [
+                "Ювілейна 100",
+                250,
+                1.69
+              ],
+              [
+                "Ювілейна 100",
+                300,
+                1.43
+              ],
+              [
+                "Ювілейна 100",
+                350,
+                1.35
+              ],
+              [
+                "Ювілейна 100",
+                400,
+                1.25
+              ],
+              [
+                "Слобожанка",
+                200,
+                1.81
+              ],
+              [
+                "Слобожанка",
+                250,
+                1.7
+              ],
+              [
+                "Слобожанка",
+                300,
+                1.6
+              ],
+              [
+                "Слобожанка",
+                350,
+                1.56
+              ],
+              [
+                "Слобожанка",
+                400,
+                1.47
+              ]
+            ]
+          }
+        },
+        "arms_are_the_sources_own_transcribed_values": true,
+        "interpolation_between_tested_arms_permitted": false,
+        "why_no_interpolation": "EXACT_ARMS_ONLY; interpolation evaluated separately, not silently admitted",
+        "pair_requires_matched_conditions": true,
+        "why_matched_conditions": "абсолютні плечі порівнюються лише при ОДНАКОВІЙ густоті в ОДНОМУ контексті. Інакше в різницю зайшов би ефект густоти або року, і вона перестала б бути генотипною",
+        "source_basis": "REPORTED_SEEDS_PER_SQ_M_VIABILITY_UNSPECIFIED",
+        "basis_is_never_converted": true,
+        "declared_domain": {
+          "source_trial": "NE forest-steppe Ukraine; chernozem; two named varieties; 15/45 cm rows; means across2013-2016",
+          "region": "Berdin/Strakholis/Klitsenko, figures1-2, PDF p.3; trials2013-2016; publication year not established from PDF",
+          "named_genotypes_only": [
+            "Слобожанка",
+            "Ювілейна 100"
+          ],
+          "declared_contexts_only": [
+            "row15",
+            "row45"
+          ],
+          "why_this_domain_and_no_wider": "картка пакета оголошує перенос як `SOURCE_DOMAIN_ONLY; no automatic farm or arbitrary-genotype transfer`. Ця модель його не розширює: вона рахує рівно той контраст, який джерело виміряло, і рівно в тих умовах",
+          "what_a_field_must_declare_to_enter_this_domain": "обидві назви генотипів із переліку моделі, названий контекст джерела і — для абсолютного роду — однакову густоту обох плечей. Поле господарства цього оголосити не може: його генотипи не з цього досліду",
+          "no_real_farm_field_can_declare_it": true
+        },
+        "domain_excludes_fields_that_cannot_declare_membership": true,
+        "outside_domain_returns": "GENOTYPE_PAIR_DOMAIN_EXCLUDES_THIS_FIELD",
+        "is_a_declared_test_or_future_example": true,
+        "must_not_be_counted_as_farm_historical_coverage": true,
+        "why_it_is_a_test_example_and_not_farm_history": "приймання §6.1 дозволяє це прямо: «Генотип при невідомій історичній ідентичності — явно ДЕМОНСТРАЦІЙНИЙ/МОДЕЛЬОВАНИЙ сценарій, не приписувати його історії господарства»",
+        "does_not_substitute_for_the_rate_component": true,
+        "produces_no_canonical_money": true,
+        "produces_no_p2_booking": true,
+        "is_not_a_seed_catalogue_recommendation": true,
+        "why_this_card_was_chosen_for_this_crop": "два названі сорти × пʼять густот × два міжряддя в УКРАЇНСЬКОМУ Лісостепу на чорноземі",
+        "not_modelled": [
+          "isolated_soil_response",
+          "phase_weather_to_response_selector",
+          "CEC",
+          "OM"
+        ]
+      },
+      "may_produce": [
+        "A_SIGNED_DELTA_Y_IN_T_PER_HA_INSIDE_ITS_DECLARED_DOMAIN"
+      ],
+      "may_never_produce": [
+        "HISTORICAL_PROVEN_CAUSE",
+        "P2_BOOKING",
+        "CANONICAL_HISTORICAL_MONEY",
+        "A_SEEDER_PRESCRIPTION",
+        "FARM_HISTORICAL_COVERAGE",
+        "A_TRANSFER_TO_A_GENOTYPE_THE_SOURCE_DID_NOT_TEST"
+      ],
+      "client_label_uk": "демонстраційна заміна названого генотипу · НЕ число цього господарства",
+      "mapping": {
+        "source_population_unit": "REPORTED_SEEDS_PER_SQ_M_VIABILITY_UNSPECIFIED",
+        "sown_seeds_equal_established_stand": false,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_no_linear_scaling": "вісь цієї моделі — ІДЕНТИЧНІСТЬ генотипу, не норма висіву. Густота тут умова збіжності, а не те, що модель рухає",
+        "interpolation_between_tested_steps_permitted": false,
+        "extrapolation_beyond_the_declared_support_permitted": false,
+        "the_axis_of_this_model_is_not_a_rate": true,
+        "why_context_only": null
+      }
     }
   ],
   "next_verification_targets": [

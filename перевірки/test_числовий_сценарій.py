@@ -251,6 +251,161 @@ class ГрошіСценарію(unittest.TestCase):
 }
 
 
+# Вісім ДЕМОНСТРАЦІЙНИХ запитів пари · по одному на культуру. Кожен
+# адресує рівно названі генотипи й рівно названий контекст джерела.
+ПАРИ = {
+    "Кукурудза на зерно": ({"from": "Sarolta", "to": "NK Lucius",
+                            "context": "row45", "at_rate": 70000}, 1.4),
+    "Пшениця озима": ({"from": "AVALON", "to": "BRIGADIER",
+                       "context": "1997", "at_rate": 80}, 1.5),
+    "Ріпак озимий": ({"from": "Castille", "to": "Excalibur",
+                      "context": "HM09", "at_rate": 20}, -0.1),
+    "Соя": ({"from": "Satelia", "to": "Tertia",
+             "context": "2023", "at_rate": 60}, 0.746),
+    "Соняшник": ({"from": "Yarylo", "to": "Khoryv",
+                  "context": "N30P30K30", "at_rate": 40000}, 0.17),
+    "Жито озиме": ({"from": "KWS Serafino", "to": "KWS Tayo",
+                    "context": "UKtreated"}, 0.515),
+    "Горох": ({"from": "CDC Raezer", "to": "CDC Saffron",
+               "context": "N0S0", "at_rate": 100}, 0.31),
+    "Гречка": ({"from": "Ювілейна 100", "to": "Слобожанка",
+                "context": "row15", "at_rate": 300}, -0.06),
+}
+
+
+class ЗамінаНазваногоГенотипуВісімКультур(unittest.TestCase):
+    """Приймання Власника, пункт 1 · ВІСІМ маршрутів заміни назв.
+
+    Era-схил «не є ефектом заміни названих гібридів» — і це правда. Цей
+    маршрут саме ним і є: пара рівно названих генотипів ТОГО САМОГО
+    досліду при збіжних умовах. Один рік, одне місце, та сама густота.
+    """
+
+    def test_g20_ВСІ_вісім_культур_мають_виконуваний_маршрут(self):
+        for культура, (запит, _) in ПАРИ.items():
+            г = СЧ.генотип(культура, {СЧ.КЛЮЧ_ПАРИ: запит})
+            self.assertEqual(г["state"], СЧ.ПАРА_ОЦІНЕНО, культура)
+            self.assertIsNotNone(г["signed_delta_y_central_t_ha"], культура)
+
+    def test_g21_НЕЗАЛЕЖНА_арифметика_до_1e_9(self):
+        """Очікувані числа зафіксовані тут, а не взяті з продукту."""
+        for культура, (запит, очікуване) in ПАРИ.items():
+            г = СЧ.генотип(культура, {СЧ.КЛЮЧ_ПАРИ: запит})
+            self.assertAlmostEqual(г["signed_delta_y_central_t_ha"],
+                                   очікуване, delta=1e-9, msg=культура)
+
+    def test_g22_обидва_знаки_зʼявляються_на_справжніх_парах(self):
+        знаки = set()
+        for культура, (запит, _) in ПАРИ.items():
+            дy = СЧ.генотип(культура, {СЧ.КЛЮЧ_ПАРИ: запит})[
+                "signed_delta_y_central_t_ha"]
+            знаки.add(-1 if дy < 0 else 1 if дy > 0 else 0)
+        # Якби пари підбирались під знак, усі були б одного.
+        self.assertEqual(знаки, {-1, 1})
+
+    def test_g23_справжнє_поле_ЗАВЖДИ_поза_областю(self):
+        for культура in ПАРИ:
+            г = СЧ.генотип(культура, ВОЛОГИЙ)
+            self.assertEqual(г["state"], СЧ.ПАРА_ПОЗА_ОБЛАСТЮ, культура)
+            self.assertIsNone(г["signed_delta_y_central_t_ha"])
+            self.assertTrue(г["refusal_is_not_a_zero_effect"])
+            self.assertFalse(г["applicable"])
+
+    def test_g24_невипробуваний_генотип_ОТРИМУЄ_відмову(self):
+        г = СЧ.генотип("Кукурудза на зерно", {СЧ.КЛЮЧ_ПАРИ: {
+            "from": "Sarolta", "to": "ГІБРИД-ЯКОГО-НЕ-БУЛО",
+            "context": "row45", "at_rate": 70000}})
+        self.assertEqual(г["state"], СЧ.ПАРА_НЕ_НАЗВАНИЙ)
+        self.assertEqual(г["which"], "to")
+        self.assertIsNone(г["signed_delta_y_central_t_ha"])
+        self.assertIn("не випробувало", г["why"])
+
+    def test_g25_неоголошений_контекст_ОТРИМУЄ_відмову(self):
+        г = СЧ.генотип("Кукурудза на зерно", {СЧ.КЛЮЧ_ПАРИ: {
+            "from": "Sarolta", "to": "NK Lucius",
+            "context": "row999", "at_rate": 70000}})
+        self.assertEqual(г["state"], СЧ.ПАРА_КОНТЕКСТ)
+        self.assertIsNone(г["signed_delta_y_central_t_ha"])
+
+    def test_g26_НЕЗБІЖНА_густота_ОТРИМУЄ_відмову_зі_списком(self):
+        """Головна межа абсолютного роду: не змішувати ефект густоти."""
+        г = СЧ.генотип("Кукурудза на зерно", {СЧ.КЛЮЧ_ПАРИ: {
+            "from": "Sarolta", "to": "NK Lucius",
+            "context": "row45", "at_rate": 55000}})
+        self.assertEqual(г["state"], СЧ.ПАРА_НЕ_ЗБІЖНІ)
+        self.assertIsNone(г["signed_delta_y_central_t_ha"])
+        self.assertEqual(г["rates_where_both_were_tested"],
+                         [50000, 70000, 90000])
+        self.assertIn("перестала б бути генотипною", г["why"])
+
+    def test_g27_відносний_рід_рахує_проти_СПІЛЬНОГО_контролю(self):
+        г = СЧ.генотип("Жито озиме", {СЧ.КЛЮЧ_ПАРИ: ПАРИ["Жито озиме"][0]})
+        self.assertEqual(г["pair_metric"], Н.ПАРА_ВІДНОСНА)
+        self.assertEqual(г["index_from"], 96)
+        self.assertEqual(г["index_to"], 101)
+        self.assertEqual(г["shared_control_yield_t_ha"], 10.3)
+        self.assertTrue(г["index_is_a_relative_percent_not_a_yield"])
+
+    def test_g28_абсолютний_рід_називає_ОДНАКОВУ_густоту(self):
+        г = СЧ.генотип("Соя", {СЧ.КЛЮЧ_ПАРИ: ПАРИ["Соя"][0]})
+        self.assertEqual(г["pair_metric"], Н.ПАРА_АБСОЛЮТНА)
+        self.assertEqual(г["both_arms_at_the_same_rate"], 60)
+        self.assertTrue(г["conditions_are_matched_not_adjusted"])
+        self.assertEqual(г["source_basis"], "GERMINABLE_SEEDS_PER_SQ_M")
+
+    def test_g29_жодне_число_НЕ_є_історією_господарства(self):
+        for культура, (запит, _) in ПАРИ.items():
+            для = (СЧ.генотип(культура, {СЧ.КЛЮЧ_ПАРИ: запит}),
+                   СЧ.генотип(культура, ВОЛОГИЙ))
+            for г in для:
+                self.assertTrue(г["is_a_declared_test_or_future_example"])
+                self.assertTrue(
+                    г["must_not_be_counted_as_farm_historical_coverage"])
+                self.assertFalse(
+                    г["counts_towards_numeric_diagnostic_coverage"])
+                self.assertFalse(г["farm_action_feasible"])
+                self.assertFalse(г["valuation_eligible"])
+                self.assertTrue(
+                    г["does_not_substitute_for_the_rate_component"])
+
+    def test_g30_інтерполяція_між_плечима_заборонена(self):
+        for культура, (запит, _) in ПАРИ.items():
+            г = СЧ.генотип(культура, {СЧ.КЛЮЧ_ПАРИ: запит})
+            self.assertFalse(
+                г["interpolation_between_tested_arms_permitted"])
+
+    def test_g31_одне_значення_НЕ_вдає_смугу(self):
+        г = СЧ.генотип("Соняшник", {СЧ.КЛЮЧ_ПАРИ: ПАРИ["Соняшник"][0]})
+        self.assertEqual(г["signed_delta_y_low_t_ha"],
+                         г["signed_delta_y_high_t_ha"])
+        self.assertTrue(г["a_single_value_is_not_a_confidence_interval"])
+
+    def test_g32_обидва_маршрути_видимі_де_обидва_є(self):
+        """Кукурудза має й парний, і епохальний. Вони не підміняють один
+        одного: це два РІЗНІ генотипні питання."""
+        г = СЧ.генотип("Кукурудза на зерно",
+                       {СЧ.КЛЮЧ_ПАРИ: ПАРИ["Кукурудза на зерно"][0]})
+        self.assertEqual(г["genotype_routes_available"],
+                         [Н.ПАРНА_ВІСЬ, Н.ГЕНОТИПНА_ВІСЬ]
+                         if Н.ПАРНА_ВІСЬ < Н.ГЕНОТИПНА_ВІСЬ
+                         else [Н.ГЕНОТИПНА_ВІСЬ, Н.ПАРНА_ВІСЬ])
+        self.assertEqual(г["genotype_axis"], Н.ПАРНА_ВІСЬ)
+
+
+def _епоха(культура, контекст):
+    """Епохальне читання · воно живе ПОРУЧ із парним, а не замість.
+
+    Диспетчер віддає парний маршрут головною відповіддю, тому era-читання
+    читається з `other_genotype_readings`. Де парного маршруту немає,
+    епохальне стає головним і читається прямо.
+    """
+    г = СЧ.генотип(культура, контекст)
+    for ч in (г.get("other_genotype_readings") or ()):
+        if ч.get("genotype_axis") == Н.ГЕНОТИПНА_ВІСЬ:
+            return ч
+    return г
+
+
 class ГенотипнаЕпохаВЗаявленійОбласті(unittest.TestCase):
     """Приймання §6.1 · складова ГЕНОТИП має виконуваний маршрут.
 
@@ -264,18 +419,16 @@ class ГенотипнаЕпохаВЗаявленійОбласті(unittest.Te
     """
 
     def test_g1_справжнє_поле_ЗАВЖДИ_поза_областю(self):
-        г = СЧ.генотип("Кукурудза на зерно", ВОЛОГИЙ)
-        self.assertEqual(г["state"], СЧ.ЕПОХА_ПОЗА_ОБЛАСТЮ)
-        self.assertIsNone(г["signed_delta_y_central_t_ha"])
-        self.assertTrue(г["refusal_is_not_a_zero_effect"])
-        self.assertFalse(г["applicable"])
-        self.assertIn("серії CIMMYT", г["why"])
-        # Область оголошена МОДЕЛЛЮ, а не вибрана тут.
-        self.assertTrue(
-            г["declared_domain"]["no_real_farm_field_can_declare_it"])
+        ч = _епоха("Кукурудза на зерно", ВОЛОГИЙ)
+        self.assertEqual(ч["state"], СЧ.ЕПОХА_ПОЗА_ОБЛАСТЮ)
+        self.assertIsNone(ч["signed_delta_y_central_t_ha"])
+        self.assertIn("серії CIMMYT", ч["why"])
+        # Епохальне читання прямо каже, що воно НЕ заміна назв.
+        self.assertTrue(ч["is_not_a_named_hybrid_substitution_effect"])
+        self.assertTrue(ч["may_not_be_summed_with_the_pair_reading"])
 
     def test_g2_всередині_області_число_Є(self):
-        г = СЧ.генотип("Кукурудза на зерно", ОБЛАСТЬ)
+        г = _епоха("Кукурудза на зерно", ОБЛАСТЬ)
         self.assertEqual(г["state"], СЧ.ЕПОХА_ОЦІНЕНО)
         self.assertEqual(г["signed_delta_y_central_t_ha"], 0.46)
         self.assertEqual(г["slope_kg_ha_per_year"], 46.0)
@@ -289,13 +442,14 @@ class ГенотипнаЕпохаВЗаявленійОбласті(unittest.Te
             для = dict(ОБЛАСТЬ,
                        genotype_era_stress_environment=середовище)
             свій = (2015 - 2005) * схил / 1000.0
-            г = СЧ.генотип("Кукурудза на зерно", для)
-            self.assertAlmostEqual(г["signed_delta_y_central_t_ha"], свій,
+            ч = _епоха("Кукурудза на зерно", для)
+            self.assertEqual(ч["state"], СЧ.ЕПОХА_ОЦІНЕНО, середовище)
+            self.assertAlmostEqual(ч["signed_delta_y_central_t_ha"], свій,
                                    delta=1e-9, msg=середовище)
 
     def test_g4_середовище_ДІЄВЕ_а_не_оформлення(self):
-        засуха = СЧ.генотип("Кукурудза на зерно", ОБЛАСТЬ)
-        оптимум = СЧ.генотип("Кукурудза на зерно", dict(
+        засуха = _епоха("Кукурудза на зерно", ОБЛАСТЬ)
+        оптимум = _епоха("Кукурудза на зерно", dict(
             ОБЛАСТЬ, genotype_era_stress_environment="optimum"))
         self.assertNotEqual(засуха["signed_delta_y_central_t_ha"],
                             оптимум["signed_delta_y_central_t_ha"])
@@ -306,20 +460,20 @@ class ГенотипнаЕпохаВЗаявленійОбласті(unittest.Te
                         оптимум["signed_delta_y_central_t_ha"] / 2)
 
     def test_g5_поза_опорою_років_відмова_а_не_екстраполяція(self):
-        г = СЧ.генотип("Кукурудза на зерно", dict(
+        г = _епоха("Кукурудза на зерно", dict(
             ОБЛАСТЬ, alternative_genotype_release_year=2024))
         self.assertEqual(г["state"], СЧ.ЕПОХА_ПОЗА_ОПОРОЮ)
         self.assertIsNone(г["signed_delta_y_central_t_ha"])
         self.assertEqual(г["support"], [2000.0, 2018.0])
 
     def test_g6_один_рік_не_є_контрастом(self):
-        г = СЧ.генотип("Кукурудза на зерно", dict(
+        г = _епоха("Кукурудза на зерно", dict(
             ОБЛАСТЬ, alternative_genotype_release_year=None))
         self.assertEqual(г["state"], СЧ.ЕПОХА_БЕЗ_КОХОРТ)
         self.assertIsNone(г["signed_delta_y_central_t_ha"])
 
     def test_g7_без_названого_середовища_схил_не_вибирається(self):
-        г = СЧ.генотип("Кукурудза на зерно", dict(
+        г = _епоха("Кукурудза на зерно", dict(
             ОБЛАСТЬ, genotype_era_stress_environment=None))
         self.assertEqual(г["state"], СЧ.ЕПОХА_БЕЗ_СЕРЕДОВИЩА)
         self.assertIsNone(г["signed_delta_y_central_t_ha"])
@@ -341,12 +495,12 @@ class ГенотипнаЕпохаВЗаявленійОбласті(unittest.Te
             self.assertTrue(г["does_not_substitute_for_the_rate_component"])
 
     def test_g9_вісь_це_рік_а_не_назва_гібрида(self):
-        г = СЧ.генотип("Кукурудза на зерно", ОБЛАСТЬ)
+        г = _епоха("Кукурудза на зерно", ОБЛАСТЬ)
         self.assertEqual(г["genotype_axis"], "YEAR_OF_FIRST_TESTING")
         self.assertTrue(г["axis_is_not_hybrid_identity"])
 
     def test_g10_одне_значення_НЕ_вдає_смугу(self):
-        г = СЧ.генотип("Кукурудза на зерно", ОБЛАСТЬ)
+        г = _епоха("Кукурудза на зерно", ОБЛАСТЬ)
         self.assertEqual(г["signed_delta_y_low_t_ha"],
                          г["signed_delta_y_high_t_ha"])
         self.assertTrue(г["a_single_value_is_not_a_confidence_interval"])
@@ -355,7 +509,7 @@ class ГенотипнаЕпохаВЗаявленійОбласті(unittest.Te
             "published"])
 
     def test_g11_аудит_залишається_видимим(self):
-        г = СЧ.генотип("Кукурудза на зерно", ОБЛАСТЬ)
+        г = _епоха("Кукурудза на зерно", ОБЛАСТЬ)
         self.assertTrue(г["bounded_source_audit"]["audit_was_performed"])
         self.assertTrue(г["what_would_make_a_farm_facing_genotype_number_"
                           "possible"])
@@ -365,13 +519,23 @@ class ГенотипНеВигадується(unittest.TestCase):
     """4, 8 · модель відсутня · названо, і подвійного рахунку немає."""
 
     def test_24_генотип_відмовляє_з_названою_причиною(self):
-        # Для культур БЕЗ виконуваної генотипної моделі відмова та сама,
-        # що й раніше. Кукурудза тепер має модель, тому приклад тут —
-        # соя, а маршрут кукурудзи стережуть перевірки нижче.
+        """Усі вісім культур тепер мають парний маршрут, тому стану «моделі
+        немає взагалі» на жодній з них більше нема — і це результат, а не
+        втрата перевірки. Межа, яку вона стерегла, лишається тією самою:
+        на СПРАВЖНЬОМУ полі число не зʼявляється, а відмова названа.
+
+        Стан `БЕЗ_ГЕНОТИПНОЇ` лишається чинним виходом для культури, якої
+        в реєстрі немає зовсім, і це перевіряється прямо.
+        """
         г = СЧ.генотип("Соя", ВОЛОГИЙ)
-        self.assertEqual(г["state"], СЧ.БЕЗ_ГЕНОТИПНОЇ)
+        self.assertEqual(г["state"], СЧ.ПАРА_ПОЗА_ОБЛАСТЮ)
         self.assertIsNone(г["signed_delta_y_central_t_ha"])
-        self.assertTrue(г["a_genotype_passport_is_not_a_quantified_effect"])
+        self.assertTrue(г["refusal_is_not_a_zero_effect"])
+        # Культура поза реєстром і далі отримує «моделі немає».
+        немає = СЧ.генотип("Культура-якої-немає", ВОЛОГИЙ)
+        self.assertEqual(немає["state"], СЧ.БЕЗ_ГЕНОТИПНОЇ)
+        self.assertTrue(
+            немає["a_genotype_passport_is_not_a_quantified_effect"])
 
     def test_25_норма_живе_навіть_коли_генотип_відмовив(self):
         г = СЧ.генотип("Соя", ВОЛОГИЙ)
@@ -859,9 +1023,12 @@ class АудитГенотипуПроведено(unittest.TestCase):
                if з.get("subtype") == "GENOTYPE"
                and з.get("crop_group") == група]
         self.assertGreater(len(усі), 1)
-        виконувані = [з.get("evidence_id") for з in усі
-                      if з.get("role") == "EXPERT_RESPONSE_MODEL"]
-        self.assertEqual(виконувані, ["xm.maize.genotype_era.v1"])
+        виконувані = sorted(з.get("evidence_id") for з in усі
+                            if з.get("role") == "EXPERT_RESPONSE_MODEL")
+        # ДВА виконуваних маршрути, і це два РІЗНІ генотипні питання:
+        # заміна названих гібридів і тренд селекційної програми.
+        self.assertEqual(виконувані, ["xm.maize.genotype_era.v1",
+                                      "xm.maize.genotype_pair.v1"])
         for з in усі:
             if з.get("evidence_id") in виконувані:
                 continue
@@ -870,8 +1037,12 @@ class АудитГенотипуПроведено(unittest.TestCase):
             self.assertIsNone(з.get("expert_model"))
         # І на СПРАВЖНЬОМУ контексті поля число не зʼявляється.
         г = СЧ.генотип("Кукурудза на зерно", ВОЛОГИЙ)
-        self.assertEqual(г["state"], СЧ.ЕПОХА_ПОЗА_ОБЛАСТЮ)
+        # Головна відповідь — парний маршрут, і він теж поза областю.
+        self.assertEqual(г["state"], СЧ.ПАРА_ПОЗА_ОБЛАСТЮ)
         self.assertIsNone(г["signed_delta_y_central_t_ha"])
+        # Епохальне читання поруч, і воно теж не дало числа.
+        self.assertEqual(_епоха("Кукурудза на зерно", ВОЛОГИЙ)["state"],
+                         СЧ.ЕПОХА_ПОЗА_ОБЛАСТЮ)
 
 
 class НульНакладенийМоделлю(unittest.TestCase):
