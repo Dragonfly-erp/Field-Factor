@@ -494,6 +494,69 @@ def доступність(підтип, контекст):
     }
 
 
+def _генотипна_матриця(сценарне):
+    """Чотири клітини складової ГЕНОТИП · у кожної названа причина.
+
+    Внутрішнє походження порожнє на ВСІХ поле-сезонах, і причина не
+    технічна: господарство не сіяло двох різних генотипів однієї
+    культури в одному сезоні на порівнянних полях, тому власного
+    парного контрасту не існує. Зовнішнє походження має рівно одну
+    виконувану модель, і вона сама оголошує область, яка це
+    господарство виключає.
+    """
+    сц = (сценарне or {}).get("genotype") or {}
+    стан = сц.get("state")
+    зовні = {
+        "signed_t_ha": None,
+        "signed_uah_per_ha": None,
+        "state": "NO_NUMBER_IN_THIS_CELL",
+        "why_absent": сц.get("why") or (
+            "виконуваної генотипної моделі для цієї групи культур у "
+            "реєстрі немає"),
+        "model_state": стан,
+        "the_models_own_domain_excludes_this_field": (
+            стан == "GENOTYPE_ERA_SLOPE_DOMAIN_EXCLUDES_THIS_FIELD"),
+        "empty_is_not_zero": True,
+    }
+    всередині = {
+        "signed_t_ha": None,
+        "signed_uah_per_ha": None,
+        "state": "NO_NUMBER_IN_THIS_CELL",
+        "why_absent": (
+            "власного парного контрасту генотипів у господарства немає: "
+            "двох різних генотипів однієї культури в одному сезоні на "
+            "порівнянних полях не сіяли. Без нього внутрішнє походження "
+            "не має з чим порівнювати, і стороннє джерело цю клітину не "
+            "заповнює"),
+        "smallest_action_that_would_fill_it": (
+            "посіяти два різні генотипи ОДНІЄЇ культури в ОДНОМУ сезоні "
+            "на порівнянних полях"),
+        "empty_is_not_zero": True,
+    }
+    return {
+        "subtype": Н.ГЕНОТИП,
+        "poles": ["past", "future"],
+        "origins": ["INTERNAL_FARM_EVIDENCE", "EXTERNAL_LIBRARY_EVIDENCE"],
+        "pole_labels_uk": {"past": "минуле", "future": "майбутнє"},
+        "past": {"INTERNAL_FARM_EVIDENCE": dict(всередині),
+                 "EXTERNAL_LIBRARY_EVIDENCE": dict(зовні)},
+        "future": {"INTERNAL_FARM_EVIDENCE": dict(всередині),
+                   "EXTERNAL_LIBRARY_EVIDENCE": dict(зовні)},
+        "filled_cell_count": 0,
+        "four_cells_are_optional_not_required": True,
+        "every_empty_cell_carries_a_named_reason": True,
+        "empty_cells_are_never_zeros": True,
+        "cells_are_summable": False,
+        "why_not_summable": (
+            "полюси й походження — НЕЗАЛЕЖНІ читання того самого "
+            "рішення, а не доданки. Складати їх означало б рахувати "
+            "один механізм двічі"),
+        "the_rate_neither_hides_nor_supplies_the_genotype_number": True,
+        "a_genotype_passport_is_not_a_quantified_effect": True,
+        "this_component_is_not_numerically_complete": True,
+    }
+
+
 def шари_даних(контекст):
     """Які шари джерела реально є на цьому поле-сезоні. Без воріт повноти."""
     розбір = контекст.get("seeding_rate_record") or {}
@@ -3053,6 +3116,18 @@ def оцінити(ц, дані, знак=None):
         "historical_diagnostic": icт,
         "signed_practice_contrast": практика,
         "rate_bipolar_2x2": матриця,
+        # ── 2×2 СКЛАДОВОЇ ГЕНОТИПУ · ЧОТИРИ НАЗВАНІ ПОРОЖНЕЧІ ────────
+        #
+        # Матриця норми була єдиною, і складова генотипу просто не мала
+        # полюсів та походжень. Читач бачив ТИШУ там, де мусив бачити
+        # ПРИЧИНУ: приймання вимагає двох полюсів × двох походжень для
+        # ОБОХ складових.
+        #
+        # Жодного числа тут не народжується. Народжується рівно те, чого
+        # не було: чотири клітини, у кожної власна названа причина
+        # порожнечі. Порожнє нулем не стає, і ці клітини ні з чим не
+        # складаються.
+        "genotype_bipolar_2x2": _генотипна_матриця(сценарне),
         # Поверхня провенансу: припущення, якорі, межі переносу. Числа
         # читач бачить у КЛІТИНАХ 2×2, і це та сама відповідь.
         "rate_expert_response": експертний,
