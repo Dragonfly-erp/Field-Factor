@@ -783,67 +783,32 @@ class ПохіднаКількістьІзМаси(unittest.TestCase):
         self.assertIn("Teagasc", d["thousand_seed_weight_source"])
         self.assertIn("seed lots", d["what_the_tsw_source_does_not_give"])
 
-    def test_пшениця_ПЕРЕТИНАЄ_межу_опори_і_це_точніша_знахідка(self):
-        """Після переходу на плечі Spink 1999 твердження стало точнішим.
+    def test_пшениця_ЦІЛКОМ_поза_опорою_після_зняття_приживання(self):
+        """Твердження стало ще точнішим, і воно гірше для цього маршруту.
 
-        Попередня модель стояла на ВСТАНОВЛЕНИХ рослинах/м², і записана
-        маса давала стояння, якого джерело не міряло ЗА ЖОДНОЇ дозволеної
-        ТКВ. Нова модель стоїть на ПОСІЯНИХ насінинах — тому що саме їх
-        і міряв Spink, і саме їх пише господарство. Тепер похідний
-        інтервал 2,83-5,50 млн/га ПЕРЕТИНАЄ верхню межу опори 3,20
-        млн/га: частина дозволеного діапазону ТКВ справді лежить у
-        випробуваній смузі.
+        Доки приживання 0,60-0,85 помилково МНОЖИЛОСЬ у похідну
+        кількість, інтервал пшениці виходив 2,83-5,50 млн/га й
+        ПЕРЕТИНАВ верхню межу опори 3,20 млн — тобто частина смуги
+        М1000 начебто лежала у випробуваному. Це була неправда: число
+        множилось на приживання й уже не було посіяними насінинами.
 
-        Числа це все одно не дає — перевід, який не може вирішити, числа
-        не народжує. Але причина тепер точніша, а не ширша.
+        Без цього множення 259 кг/га при звіреній М1000 40-55 г дає
+        4,71-6,48 млн посіяних насінин/га, і це ЦІЛКОМ поза опорою
+        Spink 0,80-3,20 млн. Господарство справді сіє густіше, ніж
+        джерело випробувало, і тепер це видно прямо.
         """
         r = self.маса("Пшениця озима", 259.0)
         d = r["derived_count_from_mass"]
-        self.assertEqual(d["state"], НВ.ПОХІДНЕ_НА_МЕЖІ)
-        self.assertEqual(r["state"], Н.МАСА_БЕЗ_ТКВ)
+        self.assertEqual(d["state"], НВ.ПОХІДНЕ_ПОЗА)
+        self.assertAlmostEqual(d["derived_low"], 259 * 1e6 / 55, delta=1e-3)
+        self.assertAlmostEqual(d["derived_high"], 259 * 1e6 / 40, delta=1e-3)
+        self.assertGreater(d["derived_low"], d["support_high"])
+        # Числа це не дає, і сценарій теж відмовляє з названою причиною.
         self.assertIsNone(r.get("signed_delta_y_t_ha"))
-        self.assertLess(d["derived_low"], d["support_high"])
-        self.assertGreater(d["derived_high"], d["support_high"])
-        self.assertTrue(
-            r["a_conversion_that_cannot_decide_produces_no_number"])
-
-    def test_жито_НА_МЕЖІ_і_тому_числа_не_отримує(self):
-        r = self.маса("Жито озиме", 200.0)
-        d = r["derived_count_from_mass"]
-        self.assertEqual(d["state"], НВ.ПОХІДНЕ_НА_МЕЖІ)
-        self.assertIsNone(r.get("signed_delta_y_t_ha"))
-        self.assertTrue(r["a_conversion_that_cannot_decide_produces_no_number"])
-        self.assertLess(d["derived_low"], d["support_high"])
-        self.assertGreater(d["derived_high"], d["support_high"])
-
-    def test_де_якоря_ТКВ_немає_нічого_не_виводиться(self):
-        for культура in ("Соя", "Горох"):
-            r = self.маса(культура, 194.0)
-            d = r["derived_count_from_mass"]
-            self.assertIn(d["state"], (НВ.БЕЗ_ЯКОРЯ_ТКВ,
-                                       НВ.ДРУГЕ_ПРИПУЩЕННЯ_БЕЗ_ЯКОРЯ),
-                          культура)
-            self.assertTrue(d["why"], культура)
-            self.assertIsNone(d.get("derived_low"), культура)
-            self.assertIsNone(r.get("signed_delta_y_t_ha"), культура)
-
-    def test_друге_припущення_оголошене_ОКРЕМО_від_ТКВ(self):
-        """Посіяне не є стоянням, і це два різні припущення, не одне."""
-        d = self.маса("Пшениця озима", 259.0)["derived_count_from_mass"]
-        self.assertEqual(d["second_assumption"],
-                         "FIELD_ESTABLISHMENT_FRACTION")
-        self.assertEqual(d["second_assumption_range"], [0.60, 0.85])
-        self.assertIn("Teagasc", d["second_assumption_source"])
-
-    def test_довідка_в_кілограмах_нікуди_не_зникла(self):
-        """Власник: «Native-unit matching remains available where
-        justified.» Похідний шлях її не витісняє.
-        """
-        r = self.маса("Пшениця озима", 259.0)
-        self.assertTrue(r["a_conditional_band_in_the_recorded_unit_is_shown"])
-        д = r["rate_reference_in_the_recorded_unit"]
-        self.assertEqual(д["band_unit"], "SOWN_KG_PER_HA")
-        self.assertEqual((д["band_low"], д["band_high"]), (140, 200))
+        с = r["modelled_tsw_scenario"]
+        self.assertEqual(с["state"],
+                         "DERIVED_INTERVAL_IS_WHOLLY_OUTSIDE_THE_SUPPORT_"
+                         "SO_NO_SCENARIO")
 
     def test_інтервал_ЦІЛКОМ_у_опорі_числа_ВЖЕ_не_дає(self):
         """`D18` замінив попередній дозвіл, і цей тест перевернуто.
@@ -952,6 +917,146 @@ class ПохіднаКількістьІзМаси(unittest.TestCase):
         self.assertFalse(r["is_canonical_envelope_money"])
         self.assertFalse(r["is_a_seeder_prescription"])
         self.assertEqual(r["evidence_strength"], "LOW")
+
+
+class МодельованаМТНОкремимКаналом(unittest.TestCase):
+    """Приймання Власника, пункт 4 · дозволений ОКРЕМИЙ сценарій.
+
+    «Відсутність виміру має лишати фактичний канал UNKNOWN, але не
+    автоматично вимикати дозволений окремий сценарій.» Саме так: `D18`
+    цілий, а сценарій поруч рахує й несе невизначеність М1000 наскрізь.
+    """
+
+    @staticmethod
+    def _маса(культура, кг, ткв=None):
+        запис = {"value": кг, "unit_class": "KG_PER_HA",
+                 "unit_text": "%g кг/га" % кг}
+        if ткв:
+            запис["thousand_seed_weight"] = ткв
+        return НВ.оцінити(культура, ВОЛОГО, запис, ЗНАК, ЦІНА, 1.71)
+
+    def test_D18_цілий_фактичний_канал_лишається_UNKNOWN(self):
+        r = self._маса("Жито озиме", 200.0)
+        self.assertEqual(r["state"], Н.МАСА_БЕЗ_ТКВ)
+        self.assertIsNone(r.get("signed_delta_y_t_ha"))
+        с = r["modelled_tsw_scenario"]
+        self.assertTrue(с["factual_channel_remains_unknown_under_d18"])
+        self.assertTrue(
+            с["substituting_an_assumption_does_not_make_the_tsw_measured"])
+        self.assertTrue(r["the_modelled_scenario_is_a_separate_channel"])
+
+    def test_сценарій_НЕ_вимкнений_відсутністю_виміру(self):
+        с = self._маса("Жито озиме", 200.0)["modelled_tsw_scenario"]
+        self.assertEqual(с["state"], "MODELLED_TSW_SCENARIO_ESTIMATED")
+        смуга = с["conditional_span_t_ha"]
+        self.assertEqual(len(смуга), 2)
+        self.assertLess(смуга[0], смуга[1])
+
+    def test_записана_маса_збережена_ЯК_ЗАПИСАНО(self):
+        с = self._маса("Жито озиме", 200.0)["modelled_tsw_scenario"]
+        self.assertEqual(с["recorded_mass_is_kept_as_recorded"], 200.0)
+        # ЗВІРЕНИЙ якір жита (Lounsbury та ін.), не типове
+        # значення пакета: воно стоїть поруч альтернативою.
+        self.assertEqual(с["assumed_tsw_g"], [20, 36])
+        self.assertIn("seeds/ha = kg/ha", с["formula"])
+
+    def test_припущена_МТН_несе_джерело_й_роль(self):
+        с = self._маса("Соя", 120.0)["modelled_tsw_scenario"]
+        self.assertEqual(с["assumed_tsw_role"],
+                         "OWNER_AUTHORIZED_REPLACEABLE_MODELLED_INPUT")
+        self.assertTrue(с["assumed_tsw_source_url"])
+        self.assertTrue(с["a_confirmed_lot_value_replaces_this_assumption"])
+
+    def test_невизначеність_МТН_пронесена_НАСКРІЗЬ(self):
+        с = self._маса("Соя", 120.0)["modelled_tsw_scenario"]
+        self.assertIsNone(с["signed_delta_y_t_ha"])
+        self.assertIn("немає єдиної М1000", с["why_no_single_number"])
+        self.assertTrue(с["span_is_attributable_to_the_tsw_assumption"])
+        self.assertTrue(
+            с["a_span_from_an_assumption_is_not_a_confidence_interval"])
+
+    def test_відсічення_назване_і_НЕ_є_екстраполяцією(self):
+        с = self._маса("Жито озиме", 200.0)["modelled_tsw_scenario"]
+        self.assertTrue(с["interval_was_clipped_to_the_support"])
+        self.assertEqual(с["clipped_count_interval"],
+                         [5555555.556, 6000000.0])
+        підсмуга = с["tsw_subrange_that_puts_the_count_inside_the_support_g"]
+        низ_т, верх_т = с["assumed_tsw_g"]
+        # Підсмуга мусить лежати ВСЕРЕДИНІ припущеної смуги М1000.
+        self.assertGreaterEqual(підсмуга[0], низ_т - 1e-6)
+        self.assertLessEqual(підсмуга[1], верх_т + 1e-6)
+        self.assertIn("ВСЕРЕДИНІ своєї опори",
+                      с["why_clipping_is_not_extrapolation"])
+
+    def test_цілком_поза_опорою_числа_НЕ_дає(self):
+        с = self._маса("Пшениця озима", 230.0)["modelled_tsw_scenario"]
+        self.assertEqual(с["state"],
+                         "DERIVED_INTERVAL_IS_WHOLLY_OUTSIDE_THE_SUPPORT_"
+                         "SO_NO_SCENARIO")
+        self.assertIsNone(с["conditional_span_t_ha"])
+        self.assertIn("екстраполювати", с["why"])
+
+    def test_друге_припущення_без_якоря_блокує_І_ЦЕ_ПРАВИЛЬНО(self):
+        """Горох потребує частки схожості й чистоти, якої пакет не дає."""
+        с = self._маса("Горох", 292.0)["modelled_tsw_scenario"]
+        self.assertEqual(с["state"], "NO_DERIVED_INTERVAL_SO_NO_SCENARIO")
+        self.assertIsNone(с["conditional_span_t_ha"])
+
+    def test_ЗАМІНА_модельованого_входу_реальним_перераховує(self):
+        """Головна перевірка пункту 4: підтверджений вимір витісняє
+        припущення, інтервал стискається в точку, і походження інше."""
+        модель = self._маса("Жито озиме", 200.0)
+        реальний = self._маса("Жито озиме", 200.0, ткв={
+            "value_g": 40.0, "lot": "ПАРТІЯ-ТЕСТ",
+            "measured_on": "2026-09-01", "method": "ваги"})
+        # Стан фактичного каналу змінився: D18 більше не блокує.
+        self.assertEqual(модель["state"], Н.МАСА_БЕЗ_ТКВ)
+        self.assertNotEqual(реальний["state"], Н.МАСА_БЕЗ_ТКВ)
+        п_м = модель["derived_count_from_mass"]
+        п_р = реальний["derived_count_from_mass"]
+        self.assertFalse(п_м["may_produce_a_historical_number"])
+        self.assertTrue(п_р["may_produce_a_historical_number"])
+        # Походження інше, і воно назване.
+        self.assertTrue(п_м["rests_on_an_assumed_tsw_not_a_measured_one"])
+        self.assertFalse(п_р["rests_on_an_assumed_tsw_not_a_measured_one"])
+        self.assertEqual(п_р["measured_tsw_g"], 40.0)
+        # Інтервал стиснувся В ТОЧКУ: 200 кг/га при 40 г = 5 млн/га.
+        self.assertEqual(п_р["derived_low"], п_р["derived_high"])
+        self.assertAlmostEqual(п_р["derived_low"], 5000000.0, delta=1e-6)
+        # І модельований сценарій на фактичному маршруті більше не
+        # потрібен: він належав саме відсутності виміру.
+        self.assertNotIn("modelled_tsw_scenario", реальний)
+
+    def test_приживання_НЕ_множиться_у_посіяні_насінини(self):
+        """Знайдений дефект: пшеничний запис множив на приживання
+        0,6-0,85 і порівнював ВСТАНОВЛЕНІ РОСЛИНИ з опорою ПОСІЯНИХ."""
+        з = [r for r in Н.реєстр()["records"]
+             if r["evidence_id"] == "xm.winter_wheat.rate_response.v1"][0]
+        п = з["expert_model"]["derived_rate_conversion"]
+        self.assertEqual(п["target_basis"],
+                         з["expert_model"]["rate_basis"])
+        self.assertIsNone(п.get("second_assumption_required"))
+        окреме = п["reaching_a_different_basis_would_additionally_need"]
+        self.assertEqual(окреме["what"], "FIELD_ESTABLISHMENT_FRACTION")
+        self.assertTrue(окреме["is_declared_but_not_applied"])
+        self.assertIn("D19", окреме["why_not_applied"])
+        # І похідна кількість тепер та, що дає формула §4.
+        с = self._маса("Пшениця озима", 150.0)["modelled_tsw_scenario"]
+        self.assertAlmostEqual(с["derived_count_interval"][0],
+                               150 * 1e6 / 55, delta=1e-3)
+
+    def test_схожість_НЕ_множиться_двічі(self):
+        """§4 · «схожість не множити двічі»."""
+        for культура, кг in (("Пшениця озима", 150.0), ("Жито озиме", 200.0),
+                             ("Гречка", 70.0), ("Соя", 120.0)):
+            з = [r for r in Н.реєстр()["records"]
+                 if r["crop_group"] == Н.група_культури(культура)
+                 and r["evidence_id"].endswith("rate_response.v1")][0]
+            п = з["expert_model"]["derived_rate_conversion"]
+            self.assertTrue(п["germination_is_not_assumed_for_sown_count"],
+                            культура)
+            self.assertTrue(п["germination_is_never_multiplied_twice"],
+                            культура)
 
 
 class ЗаписанеАлеНечитане(unittest.TestCase):
