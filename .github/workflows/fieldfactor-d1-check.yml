@@ -38,6 +38,10 @@ on:
       - "перевірки/d1_числове_покриття.py"
       - "tests/check_screen03_scenario_number.js"
       - "tests/check_screen03_card_in_a_real_browser.js"
+      - "tests/check_screen03_active_walk.js"
+      - "перевірки/еталон_d1.py"
+      - "перевірки/генератор_генотипних_пар.py"
+      - "перевірки/генератор_мтн.py"
       - "tests/README.md"
       - "app/core/напрями/оцінювачі.py"
       - "app/core/напрями/контрасти.py"
@@ -203,6 +207,15 @@ jobs:
       # УСІ ОДИНАДЦЯТЬ JS-СТОРОЖ, А НЕ ЧОТИРИ. Сім із них існували, але в
       # жодному workflow не запускались — сторожа, яку CI не запускає,
       # тихо гниє разом із кодом, який вона мала стерегти.
+      # НЕЗАЛЕЖНИЙ ЧИСЛОВИЙ ЕТАЛОН · повноцінна перевірка, не дим.
+      #
+      # Приймання Власника, пункт 5: звірка HTTP із тим самим
+      # production-розрахунком доводить узгодженість передачі, але НЕ
+      # замінює незалежного еталона. Цей файл рахує числа ЗАНОВО, з
+      # формул, і лише потім порівнює з продуктом. Приватних даних він
+      # не потребує, тому в CI ганяється повністю.
+      - name: Independent numeric reference · own formulas, then compared to the product
+        run: python -X utf8 "перевірки/еталон_d1.py"
       # БРАУЗЕРНА перевірка картки · у CI вона звітує NOT RUN кодом 0.
       #
       # Їй потрібні playwright, Chromium і payload ЖИВОГО API на
@@ -216,6 +229,17 @@ jobs:
         # found`. Коментарі лишаються українськими, код оболонки — ні.
         run: |
           out=$(node "tests/check_screen03_card_in_a_real_browser.js")
+          echo "$out"
+          case "$out" in
+            *"NOT RUN"*) echo "ok: сторожа коректно звітує NOT RUN" ;;
+            *) echo "ПРОВАЛ: без payload сторожа мусить казати NOT RUN"; exit 1 ;;
+          esac
+      # АКТИВНИЙ прохід Screen 03 · у CI звітує NOT RUN кодом 0 з тієї
+      # самої причини, що й браузерна картка: потрібні playwright,
+      # Chromium і payload живого API на приватних даних.
+      - name: SMOKE ONLY · active Screen 03 walk must say NOT RUN without a payload
+        run: |
+          out=$(node "tests/check_screen03_active_walk.js")
           echo "$out"
           case "$out" in
             *"NOT RUN"*) echo "ok: сторожа коректно звітує NOT RUN" ;;

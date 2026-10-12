@@ -650,9 +650,22 @@ def _генотипна_матриця(сценарне, локальне=None, 
         if клітини[полюс][пох]["signed_t_ha"] is not None)
     return {
         "subtype": Н.ГЕНОТИП,
-        "poles": ["past", "future"],
+        # ── СЛОВНИК ТОЙ САМИЙ, ЩО В МАТРИЦІ НОРМИ ────────────────────
+        #
+        # Знайдено активним проходом екрана: перша редакція оголошувала
+        # полюси як `past`/`future`, а матриця норми — як
+        # `PAST_HISTORICAL`/`FUTURE_CONDITIONAL`. Дві складові одного
+        # напряму з різними назвами тих самих полюсів означали б два
+        # кодові шляхи для машинного читача й зайву запинку для
+        # людського. Ключі лишаються `past`/`future`, як у норми.
+        "poles": ["PAST_HISTORICAL", "FUTURE_CONDITIONAL"],
         "origins": ["INTERNAL_FARM_EVIDENCE", "EXTERNAL_LIBRARY_EVIDENCE"],
-        "pole_labels_uk": {"past": "минуле", "future": "майбутнє"},
+        "pole_labels_uk": {"PAST_HISTORICAL": "Минулі результати",
+                           "FUTURE_CONDITIONAL": "Майбутні можливості "
+                                                 "й ризики"},
+        "pole_keys": {"PAST_HISTORICAL": "past",
+                      "FUTURE_CONDITIONAL": "future"},
+        "vocabulary_matches_the_rate_matrix": True,
         "past": клітини["past"],
         "future": клітини["future"],
         "filled_cell_count": заповнено,
