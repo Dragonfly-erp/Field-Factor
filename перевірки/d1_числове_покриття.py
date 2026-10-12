@@ -85,10 +85,67 @@ def _сценарії(d1):
     return зі
 
 
+# ── КЛАСИ ПОКРИТТЯ · приймання §6 вимагає саме цього розрізнення ────
+#
+# «історичне числове, обчислений нуль, модельоване/демо, майбутнє, лише
+# джерельна чутливість, невідоме й причини». Нижче — КЛАС кожного
+# присуду про ЗАПИСАНУ норму. Порожнє, нуль і межа роздільності тут три
+# різні класи, а не один.
+ІСТОРИЧНЕ_ЧИСЛО = "HISTORICAL_NUMBER_FROM_THE_RECORDED_RATE"
+ОБЧИСЛЕНИЙ_НУЛЬ = "COMPUTED_ZERO_RECORDED_RATE_IS_INSIDE_THE_REFERENCE"
+МЕЖА_РОЗДІЛЬНОСТІ = "FLAT_OR_UNDETECTABLE_NOT_A_ZERO"
+ПОЗА_ОБЛАСТЮ = "REFUSED_OUTSIDE_THE_DECLARED_DOMAIN"
+МАСА_БЕЗ_МТН = "REFUSED_MASS_WITHOUT_A_MEASURED_THOUSAND_SEED_WEIGHT"
+ЗАПИС_НЕЧИТАНИЙ = "REFUSED_RECORD_EXISTS_BUT_ITS_UNIT_IS_UNREADABLE"
+НОРМИ_НЕМА = "NO_RECORDED_RATE_IN_THE_JOURNAL"
+ІНША_ВІДМОВА = "REFUSED_OTHER_NAMED_REASON"
+
+# Коротка НЕДВОЗНАЧНА мітка кожного класу. Перший прохід скорочував по
+# першому слову, і три різні відмови ставали однаковим «REFUSED…» —
+# тобто таблиця по культурах зливала саме те, що мусила розрізнити.
+КОРОТКО = {
+    ІСТОРИЧНЕ_ЧИСЛО: "історичне число",
+    ОБЧИСЛЕНИЙ_НУЛЬ: "обчислений нуль",
+    МЕЖА_РОЗДІЛЬНОСТІ: "межа роздільності",
+    ПОЗА_ОБЛАСТЮ: "поза областю",
+    МАСА_БЕЗ_МТН: "маса без МТН",
+    ЗАПИС_НЕЧИТАНИЙ: "запис нечитаний",
+    НОРМИ_НЕМА: "норми немає",
+    ІНША_ВІДМОВА: "інша названа відмова",
+}
+
+
+def _клас_покриття(оцінка):
+    """Клас покриття ОДНОГО присуду про записану норму."""
+    if not оцінка:
+        return None
+    стан = оцінка.get("state")
+    if оцінка.get("zero_is_a_computed_result_not_a_missing_value"):
+        return ОБЧИСЛЕНИЙ_НУЛЬ
+    if оцінка.get("signed_delta_y_t_ha") is not None:
+        return ІСТОРИЧНЕ_ЧИСЛО
+    if оцінка.get("a_record_exists_but_its_unit_is_unreadable"):
+        return ЗАПИС_НЕЧИТАНИЙ
+    if стан == "NO_RECORDED_SEEDING_RATE_FOR_THIS_FIELD_SEASON":
+        return НОРМИ_НЕМА
+    if стан == "RATE_IS_A_MASS_AND_NO_THOUSAND_SEED_WEIGHT_IS_RECORDED":
+        return МАСА_БЕЗ_МТН
+    if стан == "RATE_IS_OUTSIDE_THE_MODEL_SUPPORT":
+        return ПОЗА_ОБЛАСТЮ
+    if (оцінка.get("response_is_flat_or_undetectable")
+            or оцінка.get("undetected_is_not_zero")):
+        return МЕЖА_РОЗДІЛЬНОСТІ
+    return ІНША_ВІДМОВА
+
+
 def рядки(дані, поля):
     """Один рядок на поле × сезон × складову · приватна деталізація."""
     реєстр = list(дані.поля())
     маскований = {ід: і + 1 for і, ід in enumerate(реєстр)}
+    # Площа живе в ПРИВАТНОМУ реєстрі. У stdout виходить лише сума по
+    # класу: приймання просить розрізняти поля, поле-роки й площу.
+    площі = {ід: (дані.реєстр.get(ід) or {}).get("площа_га")
+             for ід in реєстр}
     із = []
     for п in поля:
         ід = п["canonical_field_id"]
@@ -105,6 +162,10 @@ def рядки(дані, поля):
             # receipt (487 оголошено / 82 UNKNOWN); у payload екрана
             # воно не виходить, і розширювати payload тут не просили.
             факт_норми = склади.get("recorded_rate_fact") or {}
+            # ФАКТИЧНИЙ маршрут · присуд про ЗАПИСАНУ норму. Він НЕ той
+            # самий, що сценарій смуги: приймання §6 вимагає звітувати
+            # класи покриття окремо, а не одним числом.
+            оцінка = склади.get("rate_expert_response") or {}
             матриця = склади.get("rate_bipolar_2x2") or {}
             клітини = {}
             for полюс in ("past", "future"):
@@ -173,6 +234,14 @@ def рядки(дані, поля):
                     "input_rate_evidence_level": факт_норми.get(
                         "evidence_level"),
                     "sparse_2x2_cells": клітини,
+                    # ── КЛАС ПОКРИТТЯ ФАКТИЧНОГО МАРШРУТУ ────────────
+                    "fact_route_state": оцінка.get("state"),
+                    "fact_route_signed_delta_y_t_ha": оцінка.get(
+                        "signed_delta_y_t_ha"),
+                    "fact_route_zero_is_computed": bool(оцінка.get(
+                        "zero_is_a_computed_result_not_a_missing_value")),
+                    "fact_route_coverage_class": _клас_покриття(оцінка),
+                    "field_area_ha": площі.get(ід),
                     "coverage_tool_version": ВЕРСІЯ,
                 })
     return із, реєстр, маскований
@@ -203,6 +272,11 @@ def звести(із, реєстр):
     поля_здійсненні = set()
     накладені_нулі = collections.Counter()
     без_предиката = collections.Counter()
+    # ── ПОКРИТТЯ ФАКТИЧНОГО МАРШРУТУ · поля / поле-роки / площа ──────
+    клас_сезони = collections.Counter()
+    клас_поля = collections.defaultdict(set)
+    клас_площа = collections.defaultdict(float)
+    клас_культура = collections.defaultdict(collections.Counter)
     for р in із:
         ід, складова = р["field_id"], р["component"]
         if р["fact_numeric_effect_present"]:
@@ -226,6 +300,13 @@ def звести(із, реєстр):
                     накладені_нулі[р["crop"]] += 1
                 if not (р["operative_dimensions"] or []):
                     без_предиката[р["crop"]] += 1
+            клас = р.get("fact_route_coverage_class")
+            if клас:
+                клас_сезони[клас] += 1
+                клас_поля[клас].add(ід)
+                клас_культура[р["crop"]][клас] += 1
+                if р.get("field_area_ha") is not None:
+                    клас_площа[клас] += float(р["field_area_ha"])
             for імʼя, к in (р["sparse_2x2_cells"] or {}).items():
                 клітини[імʼя]["число" if к.get("signed_t_ha") is not None
                                else "порожньо"] += 1
@@ -246,6 +327,22 @@ def звести(із, реєстр):
         "fields_with_a_feasible_sensitivity": len(поля_здійсненні),
         "model_imposed_zeros_by_crop": dict(накладені_нулі),
         "no_operative_condition_by_crop": dict(без_предиката),
+        # ── ПОКРИТТЯ ФАКТИЧНОГО МАРШРУТУ ────────────────────────────
+        #
+        # Три різні знаменники НЕ зливаються: поле, поле-рік і площа —
+        # це три різні твердження, і приймання просить саме їх.
+        # Площа — СУМА ПО КЛАСУ, тобто поле-роки одного поля входять у
+        # неї стільки разів, скільки разів поле зустрілося; тому це
+        # «гектаро-поле-роки», а не фізична площа господарства, і
+        # називається так прямо.
+        "fact_route_classes_by_field_season": dict(клас_сезони),
+        "fact_route_classes_by_field": {к: len(v)
+                                        for к, v in клас_поля.items()},
+        "fact_route_class_hectare_field_years": {
+            к: round(v, 1) for к, v in клас_площа.items()},
+        "fact_route_hectares_are_field_year_sums_not_farm_area": True,
+        "fact_route_classes_by_crop": {к: dict(v)
+                                       for к, v in клас_культура.items()},
     }
 
 
@@ -289,6 +386,25 @@ def перевірити(корінь, farm):
     for культура, скільки in sorted(
             зведення["no_operative_condition_by_crop"].items()):
         print("       %-26s %d" % (str(культура)[:26], скільки))
+    print()
+    print("    ФАКТИЧНИЙ МАРШРУТ · класи покриття присуду про ЗАПИСАНУ "
+          "норму")
+    print("    (поля / поле-роки / гектаро-поле-роки · три різні "
+          "знаменники)")
+    for клас, n in sorted(зведення["fact_route_classes_by_field_season"]
+                          .items(), key=lambda п: -п[1]):
+        print("       %-52s %3d поле-років · %3d полів · %8.1f га·поле-рік"
+              % (клас, n,
+                 зведення["fact_route_classes_by_field"].get(клас, 0),
+                 зведення["fact_route_class_hectare_field_years"].get(
+                     клас, 0.0)))
+    print()
+    print("    ФАКТИЧНИЙ МАРШРУТ · за культурою:")
+    for культура in sorted(зведення["fact_route_classes_by_crop"]):
+        розбивка = зведення["fact_route_classes_by_crop"][культура]
+        print("       %-22s %s" % (культура, " · ".join(
+            "%s %d" % (КОРОТКО.get(к, к), v)
+            for к, v in sorted(розбивка.items(), key=lambda п: -п[1]))))
     print()
     print("    розріджена 2×2 · ПОЛЮС/ПОХОДЖЕННЯ (поле-сезонів):")
     for імʼя, лічба in sorted(зведення["sparse_2x2_cells"].items()):
@@ -339,6 +455,35 @@ def перевірити(корінь, farm):
                  if р["signed_delta_y_central"] is None and not р["state"]]
     каже(not безіменні, "кожна відмова має НАЗВАНИЙ стан",
          "безіменних: %d" % len(безіменні))
+    # ── КЛАСИ ПОКРИТТЯ МУСЯТЬ РОЗБИВАТИ ЗНАМЕННИК БЕЗ ЗАЛИШКУ ───────
+    #
+    # Інакше «покриття» можна було б звітувати, не покривши нічого:
+    # частина поле-років просто не попала б ні в один клас.
+    густота = [р for р in із if р["component"] == "SEEDING_DENSITY"]
+    без_класу = [р for р in густота if not р.get("fact_route_coverage_class")]
+    каже(not без_класу,
+         "КОЖЕН поле-рік має клас покриття фактичного маршруту",
+         "без класу: %d" % len(без_класу))
+    каже(sum(зведення["fact_route_classes_by_field_season"].values())
+         == len(густота),
+         "класи покриття розбивають знаменник поле-років без залишку",
+         "сума класів %d проти %d поле-років"
+         % (sum(зведення["fact_route_classes_by_field_season"].values()),
+            len(густота)))
+    # Обчислений нуль НІКОЛИ не рахується історичним числом.
+    сплутані = [р for р in густота
+                if р.get("fact_route_zero_is_computed")
+                and р.get("fact_route_coverage_class") != ОБЧИСЛЕНИЙ_НУЛЬ]
+    каже(not сплутані,
+         "обчислений нуль НЕ зарахований як історичне число",
+         "таких рядків: %d" % len(сплутані))
+    # І жоден історичний присуд не додатний: плюс із цього походження
+    # заборонений прямо, і це перевіряється на СПРАВЖНІХ даних.
+    плюси = [р for р in густота
+             if (р.get("fact_route_signed_delta_y_t_ha") or 0) > 0]
+    каже(not плюси,
+         "жоден присуд про записану норму не дав ДОДАТНОГО числа",
+         "таких рядків: %d" % len(плюси))
     # Жоден справжній код поля не виходить у stdout: друкуємо лише
     # агрегати, і це перевіряється прямо.
     каже(all(str(ід) not in json.dumps(зведення, ensure_ascii=False)
