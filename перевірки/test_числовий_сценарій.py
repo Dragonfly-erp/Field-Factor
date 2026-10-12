@@ -243,17 +243,138 @@ class ГрошіСценарію(unittest.TestCase):
                          "NO_SIGNED_DELTA_Y_SO_MONEY_IS_UNDEFINED")
 
 
+ОБЛАСТЬ = {
+    "genotype_era_trial_series": "CIMMYT_ESA_EARLY_MAIZE_2000_2018",
+    "genotype_release_year": 2005,
+    "alternative_genotype_release_year": 2015,
+    "genotype_era_stress_environment": "managed_drought",
+}
+
+
+class ГенотипнаЕпохаВЗаявленійОбласті(unittest.TestCase):
+    """Приймання §6.1 · складова ГЕНОТИП має виконуваний маршрут.
+
+    «Генотип при невідомій історії — явно тестовий/майбутній приклад;
+    не рахувати його як історичне покриття господарства… немає моделі
+    компонента взагалі — компонент не завершений.»
+
+    Тому модель існує, рахує число ВСЕРЕДИНІ своєї оголошеної області,
+    відмовляє поза нею — і сама забороняє рахувати себе історією цього
+    господарства.
+    """
+
+    def test_g1_справжнє_поле_ЗАВЖДИ_поза_областю(self):
+        г = СЧ.генотип("Кукурудза на зерно", ВОЛОГИЙ)
+        self.assertEqual(г["state"], СЧ.ЕПОХА_ПОЗА_ОБЛАСТЮ)
+        self.assertIsNone(г["signed_delta_y_central_t_ha"])
+        self.assertTrue(г["refusal_is_not_a_zero_effect"])
+        self.assertFalse(г["applicable"])
+        self.assertIn("серії CIMMYT", г["why"])
+        # Область оголошена МОДЕЛЛЮ, а не вибрана тут.
+        self.assertTrue(
+            г["declared_domain"]["no_real_farm_field_can_declare_it"])
+
+    def test_g2_всередині_області_число_Є(self):
+        г = СЧ.генотип("Кукурудза на зерно", ОБЛАСТЬ)
+        self.assertEqual(г["state"], СЧ.ЕПОХА_ОЦІНЕНО)
+        self.assertEqual(г["signed_delta_y_central_t_ha"], 0.46)
+        self.assertEqual(г["slope_kg_ha_per_year"], 46.0)
+        self.assertEqual(г["cohort_year_span"], 10.0)
+
+    def test_g3_НЕЗАЛЕЖНА_арифметика_до_1e_9(self):
+        """Порахувано тут, окремо від production-коду."""
+        for середовище, схил in (("optimum", 118), ("low_nitrogen", 63),
+                                 ("managed_drought", 46),
+                                 ("random_stress", 61)):
+            для = dict(ОБЛАСТЬ,
+                       genotype_era_stress_environment=середовище)
+            свій = (2015 - 2005) * схил / 1000.0
+            г = СЧ.генотип("Кукурудза на зерно", для)
+            self.assertAlmostEqual(г["signed_delta_y_central_t_ha"], свій,
+                                   delta=1e-9, msg=середовище)
+
+    def test_g4_середовище_ДІЄВЕ_а_не_оформлення(self):
+        засуха = СЧ.генотип("Кукурудза на зерно", ОБЛАСТЬ)
+        оптимум = СЧ.генотип("Кукурудза на зерно", dict(
+            ОБЛАСТЬ, genotype_era_stress_environment="optimum"))
+        self.assertNotEqual(засуха["signed_delta_y_central_t_ha"],
+                            оптимум["signed_delta_y_central_t_ha"])
+        self.assertEqual(засуха["operative_dimensions"],
+                         ["genotype_era_stress_environment"])
+        # Та сама різниця років під засухою дає МЕНШЕ половини.
+        self.assertLess(засуха["signed_delta_y_central_t_ha"],
+                        оптимум["signed_delta_y_central_t_ha"] / 2)
+
+    def test_g5_поза_опорою_років_відмова_а_не_екстраполяція(self):
+        г = СЧ.генотип("Кукурудза на зерно", dict(
+            ОБЛАСТЬ, alternative_genotype_release_year=2024))
+        self.assertEqual(г["state"], СЧ.ЕПОХА_ПОЗА_ОПОРОЮ)
+        self.assertIsNone(г["signed_delta_y_central_t_ha"])
+        self.assertEqual(г["support"], [2000.0, 2018.0])
+
+    def test_g6_один_рік_не_є_контрастом(self):
+        г = СЧ.генотип("Кукурудза на зерно", dict(
+            ОБЛАСТЬ, alternative_genotype_release_year=None))
+        self.assertEqual(г["state"], СЧ.ЕПОХА_БЕЗ_КОХОРТ)
+        self.assertIsNone(г["signed_delta_y_central_t_ha"])
+
+    def test_g7_без_названого_середовища_схил_не_вибирається(self):
+        г = СЧ.генотип("Кукурудза на зерно", dict(
+            ОБЛАСТЬ, genotype_era_stress_environment=None))
+        self.assertEqual(г["state"], СЧ.ЕПОХА_БЕЗ_СЕРЕДОВИЩА)
+        self.assertIsNone(г["signed_delta_y_central_t_ha"])
+        self.assertEqual(г["environments_the_source_names"],
+                         ["low_nitrogen", "managed_drought", "optimum",
+                          "random_stress"])
+
+    def test_g8_число_НЕ_є_історією_цього_господарства(self):
+        для = (СЧ.генотип("Кукурудза на зерно", ОБЛАСТЬ),
+               СЧ.генотип("Кукурудза на зерно", ВОЛОГИЙ))
+        for г in для:
+            self.assertTrue(г["is_a_declared_test_or_future_example"])
+            self.assertTrue(
+                г["must_not_be_counted_as_farm_historical_coverage"])
+            self.assertFalse(г["counts_towards_numeric_diagnostic_coverage"])
+            self.assertFalse(г["counts_towards_eligible_action_coverage"])
+            self.assertFalse(г["farm_action_feasible"])
+            self.assertFalse(г["valuation_eligible"])
+            self.assertTrue(г["does_not_substitute_for_the_rate_component"])
+
+    def test_g9_вісь_це_рік_а_не_назва_гібрида(self):
+        г = СЧ.генотип("Кукурудза на зерно", ОБЛАСТЬ)
+        self.assertEqual(г["genotype_axis"], "YEAR_OF_FIRST_TESTING")
+        self.assertTrue(г["axis_is_not_hybrid_identity"])
+
+    def test_g10_одне_значення_НЕ_вдає_смугу(self):
+        г = СЧ.генотип("Кукурудза на зерно", ОБЛАСТЬ)
+        self.assertEqual(г["signed_delta_y_low_t_ha"],
+                         г["signed_delta_y_high_t_ha"])
+        self.assertTrue(г["a_single_value_is_not_a_confidence_interval"])
+        self.assertIn("стандартну помилку", г[
+            "single_value_is_not_a_span_because_no_standard_error_is_"
+            "published"])
+
+    def test_g11_аудит_залишається_видимим(self):
+        г = СЧ.генотип("Кукурудза на зерно", ОБЛАСТЬ)
+        self.assertTrue(г["bounded_source_audit"]["audit_was_performed"])
+        self.assertTrue(г["what_would_make_a_farm_facing_genotype_number_"
+                          "possible"])
+
+
 class ГенотипНеВигадується(unittest.TestCase):
     """4, 8 · модель відсутня · названо, і подвійного рахунку немає."""
 
     def test_24_генотип_відмовляє_з_названою_причиною(self):
-        г = СЧ.генотип("Кукурудза на зерно", ВОЛОГИЙ)
+        # Для культур БЕЗ виконуваної генотипної моделі відмова та сама,
+        # що й раніше. Кукурудза тепер має модель, тому приклад тут —
+        # соя, а маршрут кукурудзи стережуть перевірки нижче.
+        г = СЧ.генотип("Соя", ВОЛОГИЙ)
         self.assertEqual(г["state"], СЧ.БЕЗ_ГЕНОТИПНОЇ)
         self.assertIsNone(г["signed_delta_y_central_t_ha"])
         self.assertTrue(г["a_genotype_passport_is_not_a_quantified_effect"])
 
     def test_25_норма_живе_навіть_коли_генотип_відмовив(self):
-        г = СЧ.генотип("Кукурудза на зерно", ВОЛОГИЙ)
+        г = СЧ.генотип("Соя", ВОЛОГИЙ)
         н = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
         self.assertIsNone(г["signed_delta_y_central_t_ha"])
         self.assertIsNotNone(н["signed_delta_y_central_t_ha"])
@@ -725,15 +846,31 @@ class АудитГенотипуПроведено(unittest.TestCase):
         self.assertEqual(з["verified"]["primary_source_read"], "ABSTRACT_ONLY")
         self.assertEqual(з["source"]["doi"], "10.31210/spi2024.27.04.11")
 
-    def test_67_нове_джерело_НЕ_зробило_генотип_виконуваним(self):
-        # Найтонша пастка: додати генотипний запис і випадково відчинити
-        # ним число. Завантажувач продукту мусить і далі його не брати.
+    def test_67_контекстний_запис_НЕ_стає_виконуваним(self):
+        """Найтонша пастка: випадково відчинити число записом CONTEXT_ONLY.
+
+        Виконувана генотипна модель тепер Є — рівно одна, і вона сама
+        оголошує область, якої це господарство не має. Усі інші
+        генотипні записи лишаються CONTEXT_ONLY, і завантажувач продукту
+        їх не бере.
+        """
         група = Н.група_культури("Кукурудза на зерно")
-        виконувані = [з for з in (Н.експертні_моделі(група, "GENOTYPE") or ())
-                      if (з.get("expert_model") or {}).get("shape")]
-        self.assertEqual(виконувані, [])
+        усі = [з for з in (Н.реєстр().get("records") or ())
+               if з.get("subtype") == "GENOTYPE"
+               and з.get("crop_group") == група]
+        self.assertGreater(len(усі), 1)
+        виконувані = [з.get("evidence_id") for з in усі
+                      if з.get("role") == "EXPERT_RESPONSE_MODEL"]
+        self.assertEqual(виконувані, ["xm.maize.genotype_era.v1"])
+        for з in усі:
+            if з.get("evidence_id") in виконувані:
+                continue
+            self.assertEqual(з.get("role"), "CONTEXT_ONLY",
+                             з.get("evidence_id"))
+            self.assertIsNone(з.get("expert_model"))
+        # І на СПРАВЖНЬОМУ контексті поля число не зʼявляється.
         г = СЧ.генотип("Кукурудза на зерно", ВОЛОГИЙ)
-        self.assertEqual(г["state"], СЧ.БЕЗ_ГЕНОТИПНОЇ)
+        self.assertEqual(г["state"], СЧ.ЕПОХА_ПОЗА_ОБЛАСТЮ)
         self.assertIsNone(г["signed_delta_y_central_t_ha"])
 
 

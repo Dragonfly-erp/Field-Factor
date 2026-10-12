@@ -349,6 +349,16 @@ def перевірити(дані=None):
             if ефект.get("ratio_treatment_over_control") is not None:
                 якщо({"where": ід,
                       "problem": "EXPERT_MODEL_CARRIES_A_MEASURED_RATIO"})
+            # ── ГЕНОТИП МАЄ ІНШУ ВІСЬ, ТОМУ Й ІНШІ ВОРОТА ────────────
+            #
+            # Вісь генотипної моделі — РІК ПЕРШОГО ВИПРОБУВАННЯ кохорти,
+            # а не норма висіву. Проганяти її через воротами норми
+            # означало б або послабити ворота норми, або вимагати від
+            # генотипу `rate_basis`, якого в нього немає. Тому в неї
+            # власні ворота, не слабші.
+            if запис.get("subtype") == ГЕНОТИП:
+                проблеми.extend(_перевірити_генотипну_модель(ід, запис))
+                continue
             проблеми.extend(_перевірити_експертну_модель(ід, запис))
             continue
         if запис.get("role") != ВИКОНУВАНИЙ:
@@ -690,6 +700,95 @@ def експертний_відгук(запис, умови, записана_�
                                  ("low", "central", "high")},
         a_sensitivity_span_is_not_a_confidence_interval=True,
         no_extrapolation_beyond_the_support=True)
+
+
+# ── ВОРОТА ГЕНОТИПНОЇ ЕКСПЕРТНОЇ МОДЕЛІ ──────────────────────────────────
+#
+# Приймання §6.1 вимагає для КОЖНОЇ складової виконуваний числовий
+# приклад у ЗАЯВЛЕНІЙ області плюс перевірку відмови поза нею, і прямо
+# дозволяє, щоб генотипний приклад був явно тестовим/майбутнім, якщо він
+# НЕ рахується історичним покриттям господарства.
+#
+# Головна небезпека саме тут: схил генетичного приросту виглядає як
+# число, яке «можна застосувати», хоч джерело цього прямо не дозволяє.
+# Тому модель мусить САМА оголосити свою область і сама сказати, що
+# поза нею вона відмовляє.
+ГЕНОТИПНА_ВІСЬ = "YEAR_OF_FIRST_TESTING"
+ГЕНОТИПНІ_ОСІ = frozenset((ГЕНОТИПНА_ВІСЬ,))
+
+
+def _перевірити_генотипну_модель(ід, запис):
+    """Ворота генотипної моделі · вісь, область і явна тестовість."""
+    проблеми = []
+
+    def якщо(запит):
+        проблеми.append(dict(запит, where=ід))
+
+    м = запис.get("expert_model") or {}
+    if not м:
+        якщо({"problem": "GENOTYPE_MODEL_BLOCK_IS_MISSING"})
+        return проблеми
+    if запис.get("evidence_strength") != E.EvidenceStrength.LOW:
+        якщо({"problem": "GENOTYPE_MODEL_MUST_DECLARE_LOW_EVIDENCE_STRENGTH"})
+    # ── ВІСЬ · НЕ ІДЕНТИЧНІСТЬ ГІБРИДА ───────────────────────────────
+    вісь = м.get("genotype_axis")
+    if вісь not in ГЕНОТИПНІ_ОСІ:
+        якщо({"problem": "GENOTYPE_MODEL_WITHOUT_A_DECLARED_AXIS",
+              "genotype_axis": вісь})
+    if м.get("axis_is_not_hybrid_identity") is not True:
+        якщо({"problem": "GENOTYPE_MODEL_DOES_NOT_DENY_BEING_A_NAMED_"
+                         "HYBRID_SUBSTITUTION"})
+    # ── ОПОРА ОСІ · ЧИСЛОВА Й ЗРОСТАЮЧА ──────────────────────────────
+    опора = м.get("support") or {}
+    if (не_число(опора.get("low")) or не_число(опора.get("high"))
+            or опора.get("unit") != вісь):
+        якщо({"problem": "GENOTYPE_MODEL_WITHOUT_A_NUMERIC_AXIS_SUPPORT"})
+    elif float(опора["low"]) >= float(опора["high"]):
+        якщо({"problem": "GENOTYPE_MODEL_SUPPORT_IS_NOT_ASCENDING"})
+    if опора.get("no_extrapolation_permitted") is not True:
+        якщо({"problem": "GENOTYPE_MODEL_DOES_NOT_FORBID_EXTRAPOLATION"})
+    if not опора.get("outside_support_returns"):
+        якщо({"problem": "GENOTYPE_MODEL_DOES_NOT_NAME_ITS_REFUSAL_STATE"})
+    # ── СХИЛИ · ЗА НАЗВАНИМ СЕРЕДОВИЩЕМ, І ВСІ ДОДАТНІ АБСОЛЮТНІ ─────
+    схили = м.get("slopes_kg_ha_per_year") or {}
+    if not схили:
+        якщо({"problem": "GENOTYPE_MODEL_WITHOUT_PER_ENVIRONMENT_SLOPES"})
+    for середовище, схил in схили.items():
+        if не_число(схил):
+            якщо({"problem": "GENOTYPE_MODEL_SLOPE_IS_NOT_A_NUMBER",
+                  "environment": середовище})
+    if м.get("slopes_are_absolute_kg_ha_not_a_fraction") is not True:
+        якщо({"problem": "GENOTYPE_MODEL_DOES_NOT_DECLARE_ITS_SLOPES_"
+                         "ABSOLUTE"})
+    if not м.get("why_a_relative_slope_is_not_encoded"):
+        якщо({"problem": "GENOTYPE_MODEL_DOES_NOT_SAY_WHY_NO_RELATIVE_"
+                         "SLOPE_IS_CARRIED"})
+    # ── ОБЛАСТЬ · ОГОЛОШЕНА Й ОБМЕЖЕНА ──────────────────────────────
+    область = м.get("declared_domain") or {}
+    for ключ in ("germplasm_series", "region", "years_of_first_testing",
+                 "why_this_domain_and_no_wider",
+                 "what_a_field_must_declare_to_enter_this_domain"):
+        if not область.get(ключ):
+            якщо({"problem": "GENOTYPE_MODEL_DOMAIN_IS_INCOMPLETE",
+                  "missing": ключ})
+    if м.get("domain_excludes_fields_that_cannot_declare_membership") \
+            is not True:
+        якщо({"problem": "GENOTYPE_MODEL_DOES_NOT_CLOSE_ITS_DOMAIN"})
+    # ── ЯВНА ТЕСТОВІСТЬ · І ЗАБОРОНА РАХУВАТИ ЇЇ ІСТОРІЄЮ ───────────
+    if м.get("is_a_declared_test_or_future_example") is not True:
+        якщо({"problem": "GENOTYPE_MODEL_DOES_NOT_DECLARE_ITSELF_A_TEST_"
+                         "EXAMPLE"})
+    if м.get("must_not_be_counted_as_farm_historical_coverage") is not True:
+        якщо({"problem": "GENOTYPE_MODEL_DOES_NOT_FORBID_COUNTING_IT_AS_"
+                         "FARM_HISTORY"})
+    if м.get("does_not_substitute_for_the_rate_component") is not True:
+        якщо({"problem": "GENOTYPE_MODEL_DOES_NOT_DENY_SUBSTITUTING_THE_"
+                         "RATE"})
+    # ── ДЖЕРЕЛО · ІДЕНТИФІКОВНЕ ─────────────────────────────────────
+    дж = запис.get("source") or {}
+    if not (дж.get("doi") or дж.get("identifier")):
+        якщо({"problem": "GENOTYPE_MODEL_SOURCE_HAS_NO_IDENTIFIER"})
+    return проблеми
 
 
 def _перевірити_експертну_модель(ід, запис):
