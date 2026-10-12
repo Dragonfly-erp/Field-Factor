@@ -4876,6 +4876,119 @@
         "same_agro_zone_family": "Left-Bank Forest-Steppe of Ukraine, which is the same zone family as this farm. That makes the record RELEVANT context and still does not make a ranking into a substitution contrast",
         "what_would_have_to_be_true_to_use_a_number": "a published signed contrast between two NAMED genotypes under conditions exchangeable with this field, or the farm's own paired contrast of two genotypes in one season"
       }
+    },
+    {
+      "evidence_id": "xm.maize.genotype_era.v1",
+      "model_version": "1.0.0",
+      "subtype": "GENOTYPE",
+      "crop_group": "maize",
+      "crops_in_the_farm_register": [
+        "Кукурудза на зерно"
+      ],
+      "production_target": "GRAIN_OR_SEED_NOT_BIOMASS",
+      "role": "EXPERT_RESPONSE_MODEL",
+      "evidence_strength": "LOW",
+      "verified": {
+        "primary_source_read": false,
+        "date": "2026-10-12",
+        "by": "схили взяті РІВНО з уже звіреного запису бібліотеки `ev.maize.genotype.breeding_era_slope.cimmyt_esa.2024`, який перевірявся 2026-10-10 через видавничий abstract і запис репозиторію. Другого читання тут не робилося й не вдавалося",
+        "what_is_absent": "стандартної помилки схилу джерело не друкує, і вона тут не вигадується"
+      },
+      "source": {
+        "authors": "Tarekegne A. et al.",
+        "year": 2024,
+        "title": "Genetic gains in early maturing maize hybrids developed by the International Maize and Wheat Improvement Center in Southern Africa during 2000-2018",
+        "journal": "Frontiers in Plant Science",
+        "doi": "10.3389/fpls.2023.1321308",
+        "url": "https://doi.org/10.3389/fpls.2023.1321308",
+        "publication_type": "MULTI_ENVIRONMENT_ERA_TRIAL",
+        "studies": 1,
+        "sites": 68,
+        "countries": null,
+        "observations": null,
+        "design": "72 CIMMYT hybrids plus 3 commercial checks across 68 stress and non-stress environments; gain is the SLOPE of grain yield regressed on the year each hybrid was first tested.",
+        "comparator_control": "an earlier year of first testing",
+        "comparator_treatment": "a later year of first testing"
+      },
+      "overlap_claim_id": "effect.d1.genotype_choice_yield",
+      "expert_model": {
+        "genotype_axis": "YEAR_OF_FIRST_TESTING",
+        "axis_is_not_hybrid_identity": true,
+        "why_the_axis_is_a_year_not_a_name": "джерело міряло СХИЛ урожаю на рік першого випробування кохорти, а не заміну одного названого гібрида іншим. Назва гібрида тут не є входом, і робити з схилу ефект заміни заборонено самим джерелом (`gates.excludes`)",
+        "support": {
+          "low": 2000,
+          "high": 2018,
+          "unit": "YEAR_OF_FIRST_TESTING",
+          "derived_from": "роки першого випробування серії 2000-2018, рівно ті, на яких джерело будувало регресію",
+          "outside_support_returns": "GENOTYPE_ERA_YEAR_IS_OUTSIDE_THE_MODEL_SUPPORT",
+          "no_extrapolation_permitted": true
+        },
+        "shape": "LINEAR_SLOPE_ON_THE_SOURCES_OWN_REGRESSION_AXIS",
+        "shape_is_an_expert_assumption": false,
+        "shape_formula": "ΔY = (рік_новішої - рік_давнішої) × схил(середовище) / 1000, т/га",
+        "shape_note": "лінійність тут НЕ припущення цього шару: схил і є тим, що джерело опублікувало як результат регресії",
+        "slopes_kg_ha_per_year": {
+          "low_nitrogen": 63,
+          "managed_drought": 46,
+          "optimum": 118,
+          "random_stress": 61
+        },
+        "slopes_are_absolute_kg_ha_not_a_fraction": true,
+        "why_a_relative_slope_is_not_encoded": "звірка 2026-10-10 НЕ підтвердила відносних приростів 1,78 / 2,21 / 2,13 / 1,64 %, які приписувала цьому джерелу попередня передача. Відновлено рівно чотири АБСОЛЮТНІ схили, тому відносних тут немає",
+        "all_four_slopes_are_significant_at_p_under_0_01": true,
+        "no_standard_error_is_published_so_none_is_invented": true,
+        "environment_is_an_operative_dimension": true,
+        "why_environment_is_operative": "схил під керованою засухою 46 кг/га/рік — менше половини схилу за оптимуму 118. Та сама різниця років дає РІЗНЕ число залежно від середовища, і це оголошена, виміряна джерелом умова",
+        "declared_domain": {
+          "germplasm_series": "рання зернова кукурудза CIMMYT, 72 гібриди плюс 3 комерційні контролі",
+          "region": "східна й південна Африка, 68 середовищ зі стресом і без",
+          "years_of_first_testing": [
+            2000,
+            2018
+          ],
+          "why_this_domain_and_no_wider": "схил абсолютний, у кг/га, і виміряний на ВЛАСНОМУ рівні врожаю цієї серії. Перенести його на інший рівень врожаю, інший континент і інший селекційний пул означало б видати тренд однієї програми за універсальний коефіцієнт. Сам запис бібліотеки стоїть як NOT_TRANSFERABLE саме з цієї причини, і ця модель її не скасовує, а оголошує",
+          "what_a_field_must_declare_to_enter_this_domain": "належність до цієї самої серії випробувань (`genotype_era_trial_series: CIMMYT_ESA_EARLY_MAIZE_2000_2018`) плюс роки першого випробування ДВОХ кохорт і назване середовище стресу. Поле господарства цього оголосити не може",
+          "no_real_farm_field_can_declare_it": true
+        },
+        "domain_excludes_fields_that_cannot_declare_membership": true,
+        "outside_domain_returns": "GENOTYPE_ERA_SLOPE_DOMAIN_EXCLUDES_THIS_FIELD",
+        "is_a_declared_test_or_future_example": true,
+        "must_not_be_counted_as_farm_historical_coverage": true,
+        "why_it_is_a_test_example_and_not_farm_history": "приймання §6.1 прямо це дозволяє: «Генотип при невідомій історії — явно тестовий/майбутній приклад; не рахувати його як історичне покриття господарства». Модель існує, щоб складова генотипу мала виконуваний числовий маршрут із паспортом і відмовою поза областю, а не щоб приписати цьому господарству число",
+        "does_not_substitute_for_the_rate_component": true,
+        "produces_no_canonical_money": true,
+        "produces_no_p2_booking": true,
+        "is_not_a_seed_catalogue_recommendation": true,
+        "what_would_make_a_farm_facing_genotype_number_possible": "посіяти два різні генотипи ОДНІЄЇ культури в ОДНОМУ сезоні на порівнянних полях. Це дає ВЛАСНИЙ парний контраст господарства, якого внутрішнє походження 2x2 потребує й так"
+      },
+      "may_produce": [
+        "A_SIGNED_DELTA_Y_IN_T_PER_HA_INSIDE_ITS_DECLARED_DOMAIN"
+      ],
+      "may_never_produce": [
+        "HISTORICAL_PROVEN_CAUSE",
+        "P2_BOOKING",
+        "CANONICAL_HISTORICAL_MONEY",
+        "A_SEEDER_PRESCRIPTION",
+        "A_NAMED_HYBRID_SUBSTITUTION_EFFECT",
+        "FARM_HISTORICAL_COVERAGE"
+      ],
+      "client_label_uk": "генотипний приклад у заявленій області · НЕ число цього господарства",
+      "transfer_limits": [
+        "схил абсолютний у кг/га й виміряний на рівні врожаю власної серії",
+        "селекційний пул і контрольний матеріал специфічні для цієї програми",
+        "era-схил не є карою жодного названого гібрида, який сіяло господарство",
+        "кількість країн у видавничому HTML (шість) розходиться з PDF і записом репозиторію (сім)"
+      ],
+      "mapping": {
+        "source_population_unit": null,
+        "sown_seeds_equal_established_stand": false,
+        "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+        "why_no_linear_scaling": "кроку густоти тут немає ЗОВСІМ: вісь цієї моделі — рік першого випробування кохорти, а не норма висіву. Масштабувати нічого, і густоту ця модель не рухає",
+        "interpolation_between_tested_steps_permitted": null,
+        "extrapolation_beyond_the_declared_support_permitted": false,
+        "the_axis_of_this_model_is_not_a_rate": true,
+        "why_context_only": null
+      }
     }
   ],
   "next_verification_targets": [

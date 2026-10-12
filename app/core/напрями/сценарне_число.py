@@ -437,6 +437,159 @@ def гривня(тонни, ворота):
                 the_price_class_is_what_makes_this_a_scenario=True)
 
 
+# ── СТАНИ ГЕНОТИПНОЇ ЕПОХИ ───────────────────────────────────────────────
+ЕПОХА_ОЦІНЕНО = "GENOTYPE_ERA_DELTA_ESTIMATED_INSIDE_THE_DECLARED_DOMAIN"
+ЕПОХА_ПОЗА_ОБЛАСТЮ = "GENOTYPE_ERA_SLOPE_DOMAIN_EXCLUDES_THIS_FIELD"
+ЕПОХА_ПОЗА_ОПОРОЮ = "GENOTYPE_ERA_YEAR_IS_OUTSIDE_THE_MODEL_SUPPORT"
+ЕПОХА_БЕЗ_КОХОРТ = "GENOTYPE_ERA_NEEDS_TWO_COHORT_YEARS"
+ЕПОХА_БЕЗ_СЕРЕДОВИЩА = "GENOTYPE_ERA_NEEDS_A_NAMED_STRESS_ENVIRONMENT"
+
+# Ключ, яким поле оголошує належність до серії випробувань моделі.
+# Поле господарства його не несе й нести не може — і саме це робить
+# відмову поза областю ДІЄВОЮ, а не декоративною.
+КЛЮЧ_СЕРІЇ = "genotype_era_trial_series"
+
+
+def _генотипна_епоха(база, запис, контекст):
+    """ΔY між двома кохортами РОКУ ПЕРШОГО ВИПРОБУВАННЯ.
+
+    Виконуваний числовий маршрут складової ГЕНОТИП у ЗАЯВЛЕНІЙ області
+    (приймання §6.1), плюс дієва відмова поза нею. Область оголошена
+    самою моделлю й цього господарства НЕ включає: схил абсолютний, у
+    кг/га, виміряний на власному рівні врожаю серії CIMMYT у східній і
+    південній Африці. Тому на кожному справжньому поле-сезоні тут
+    стоїть відмова, а число зʼявляється лише на оголошеному
+    ТЕСТОВОМУ прикладі всередині області.
+
+    Жодного нового рушія: формула — рівно те, що джерело опублікувало
+    як результат регресії, і жодного параметра тут не калібрується.
+    """
+    м = запис.get("expert_model") or {}
+    область = м.get("declared_domain") or {}
+    опора = м.get("support") or {}
+    схили = м.get("slopes_kg_ha_per_year") or {}
+    база = dict(
+        база,
+        model_id=запис.get("evidence_id"),
+        model_version=запис.get("model_version"),
+        evidence_strength=запис.get("evidence_strength"),
+        evidence_origin="SCENARIO_PARAMETER",
+        genotype_axis=м.get("genotype_axis"),
+        axis_is_not_hybrid_identity=True,
+        source=запис.get("source"),
+        declared_domain=область,
+        slopes_kg_ha_per_year=схили,
+        client_label_uk=запис.get("client_label_uk") or ПІДПИС,
+        # Жодне число звідси не є історією цього господарства.
+        is_a_declared_test_or_future_example=True,
+        must_not_be_counted_as_farm_historical_coverage=True,
+        counts_towards_numeric_diagnostic_coverage=False,
+        counts_towards_eligible_action_coverage=False,
+        does_not_substitute_for_the_rate_component=True,
+        transfer_limits=запис.get("transfer_limits"),
+        what_would_make_a_farm_facing_genotype_number_possible=м.get(
+            "what_would_make_a_farm_facing_genotype_number_possible"),
+        bounded_source_audit=ГЕНОТИП_АУДИТ,
+    )
+    # ── ВОРОТА ОБЛАСТІ · ПЕРШІ, І ДІЄВІ ──────────────────────────────
+    серія = (контекст or {}).get(КЛЮЧ_СЕРІЇ)
+    потрібна = "CIMMYT_ESA_EARLY_MAIZE_2000_2018"
+    if серія != потрібна:
+        return dict(
+            база, state=ЕПОХА_ПОЗА_ОБЛАСТЮ,
+            signed_delta_y_central_t_ha=None,
+            model_is_evaluable=False, farm_action_feasible=False,
+            applicable=False, valuation_eligible=False,
+            field_declared_trial_series=серія,
+            domain_requires_trial_series=потрібна,
+            display_name="Генотип · поле поза заявленою областю моделі",
+            unit="t/ha", conditional_delta_y=None,
+            applicability=("модель генотипної епохи оголошує власну "
+                           "область, і це поле до неї не належить"),
+            why=("схил генетичного приросту абсолютний, у кг/га, і "
+                 "виміряний на ВЛАСНОМУ рівні врожаю серії CIMMYT у "
+                 "східній і південній Африці. Поле цього господарства "
+                 "належності до тієї серії оголосити не може, тому "
+                 "число не рахується. Це відмова ПОЗА ОБЛАСТЮ, а не "
+                 "нуль і не відсутній вимір"),
+            why_this_domain_and_no_wider=область.get(
+                "why_this_domain_and_no_wider"),
+            refusal_is_not_a_zero_effect=True)
+    # ── ДВІ КОХОРТИ ──────────────────────────────────────────────────
+    давніша = (контекст or {}).get("genotype_release_year")
+    новіша = (контекст or {}).get("alternative_genotype_release_year")
+    if Н.не_число(давніша) or Н.не_число(новіша):
+        return dict(база, state=ЕПОХА_БЕЗ_КОХОРТ,
+                    signed_delta_y_central_t_ha=None,
+                    model_is_evaluable=False, applicable=False,
+                    recorded_cohort_year=давніша,
+                    alternative_cohort_year=новіша,
+                    why="схил — це різниця МІЖ ДВОМА роками першого "
+                        "випробування. Один рік не є контрастом, і "
+                        "другий тут не домислюється")
+    низ, верх = float(опора["low"]), float(опора["high"])
+    for імʼя, рік in (("recorded", давніша), ("alternative", новіша)):
+        if not (низ <= float(рік) <= верх):
+            return dict(база, state=ЕПОХА_ПОЗА_ОПОРОЮ,
+                        signed_delta_y_central_t_ha=None,
+                        model_is_evaluable=False, applicable=False,
+                        which=імʼя, value=float(рік),
+                        support=[низ, верх],
+                        why="рік першого випробування %.0f лежить поза "
+                            "опорою моделі %.0f-%.0f, а екстраполяція "
+                            "схилу за межі регресії заборонена"
+                            % (float(рік), низ, верх))
+    # ── СЕРЕДОВИЩЕ · ДІЄВИЙ ВИМІР, НЕ ОФОРМЛЕННЯ ─────────────────────
+    середовище = (контекст or {}).get("genotype_era_stress_environment")
+    if середовище not in схили:
+        return dict(база, state=ЕПОХА_БЕЗ_СЕРЕДОВИЩА,
+                    signed_delta_y_central_t_ha=None,
+                    model_is_evaluable=False, applicable=False,
+                    environments_the_source_names=sorted(схили),
+                    field_declared_environment=середовище,
+                    why="той самий інтервал років дає РІЗНЕ число "
+                        "залежно від середовища стресу (46 кг/га/рік під "
+                        "керованою засухою проти 118 за оптимуму). Без "
+                        "названого середовища схил не вибирається")
+    схил = float(схили[середовище])
+    роки = float(новіша) - float(давніша)
+    дy = round(роки * схил / 1000.0, 9)
+    return dict(
+        база, state=ЕПОХА_ОЦІНЕНО,
+        signed_delta_y_central_t_ha=дy,
+        signed_delta_y_low_t_ha=дy,
+        signed_delta_y_high_t_ha=дy,
+        recorded_cohort_year=float(давніша),
+        alternative_cohort_year=float(новіша),
+        cohort_year_span=роки,
+        slope_kg_ha_per_year=схил,
+        operative_dimensions=["genotype_era_stress_environment"],
+        genotype_era_stress_environment=середовище,
+        arithmetic="ΔY = (%.0f - %.0f) × %.0f кг/га/рік ÷ 1000 = %.9f т/га"
+                   % (float(новіша), float(давніша), схил, дy),
+        single_value_is_not_a_span_because_no_standard_error_is_published=(
+            "джерело друкує значущість (p < 0,01), але не стандартну "
+            "помилку схилу. Вигадувати смугу навколо нього тут нема з "
+            "чого, тому low = central = high, і це сказано прямо"),
+        a_single_value_is_not_a_confidence_interval=True,
+        display_name="Генотипна епоха · тестовий приклад у заявленій області",
+        unit="t/ha",
+        conditional_delta_y=дy,
+        signed_conditional_delta_y=дy,
+        model_is_evaluable=True,
+        method_compatible=True,
+        # Поле всередині області — це оголошений ТЕСТОВИЙ приклад, тому
+        # «здійсненність господарства» тут хибна за побудовою.
+        farm_action_feasible=False,
+        applicable=False,
+        valuation_eligible=False,
+        applicability=("виконуваний числовий приклад у ЗАЯВЛЕНІЙ області "
+                       "моделі. Це НЕ число цього господарства й не "
+                       "історичне покриття"),
+        horizon="наступний сезон цієї ж культури",
+    )
+
+
 def генотип(культура, контекст):
     """Сценарій генотипу · НАЗВАНА неможливість, а не вигадане число.
 
@@ -453,15 +606,7 @@ def генотип(культура, контекст):
     база = dict(_мітки(), component="GENOTYPE", crop=культура,
                 crop_group=група)
     if виконувані:
-        # Межа лишається відчиненою: якщо колись зʼявиться виконувана
-        # генотипна модель, цей шар її побачить, а не проігнорує.
-        return dict(база, state="EXECUTABLE_GENOTYPE_MODELS_ARE_PRESENT",
-                    signed_delta_y_central_t_ha=None,
-                    executable_model_ids=[з.get("evidence_id")
-                                          for з in виконувані],
-                    why="виконувані генотипні моделі зʼявилися в реєстрі; "
-                        "сценарій генотипу тут ще не реалізований і число "
-                        "не вигадується")
+        return _генотипна_епоха(база, виконувані[0], контекст)
     return dict(база, state=БЕЗ_ГЕНОТИПНОЇ,
                 signed_delta_y_central_t_ha=None,
                 display_name="Генотип · числа немає, причина названа",
