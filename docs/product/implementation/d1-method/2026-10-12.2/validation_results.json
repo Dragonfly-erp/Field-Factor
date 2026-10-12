@@ -1,0 +1,1083 @@
+{
+  "interpolation_diagnostics": [
+    {
+      "model_id": "ref.rape.roques2016.table4",
+      "n_held_arms": 54,
+      "mae": 0.16654320987654328,
+      "median_abs_error": 0.13166666666666682,
+      "max_abs_error": 0.5900000000000003,
+      "rmse": 0.2242763855588492,
+      "unit": "SEED_T_HA_SOURCE_BASIS",
+      "rows": [
+        {
+          "context": "HM09",
+          "genotype": "Castille",
+          "held_rate": 40.0,
+          "observed": 4.74,
+          "predicted": 4.653333333333333,
+          "error": -0.08666666666666689
+        },
+        {
+          "context": "HM09",
+          "genotype": "Castille",
+          "held_rate": 80.0,
+          "observed": 4.54,
+          "predicted": 4.555,
+          "error": 0.01499999999999968
+        },
+        {
+          "context": "HM09",
+          "genotype": "Castille",
+          "held_rate": 120.0,
+          "observed": 4.37,
+          "predicted": 4.37,
+          "error": 0.0
+        },
+        {
+          "context": "HM09",
+          "genotype": "Excalibur",
+          "held_rate": 40.0,
+          "observed": 4.75,
+          "predicted": 4.586666666666667,
+          "error": -0.1633333333333331
+        },
+        {
+          "context": "HM09",
+          "genotype": "Excalibur",
+          "held_rate": 80.0,
+          "observed": 4.54,
+          "predicted": 4.5600000000000005,
+          "error": 0.020000000000000462
+        },
+        {
+          "context": "HM09",
+          "genotype": "Excalibur",
+          "held_rate": 120.0,
+          "observed": 4.37,
+          "predicted": 4.425,
+          "error": 0.054999999999999716
+        },
+        {
+          "context": "HM09",
+          "genotype": "PR45D03",
+          "held_rate": 40.0,
+          "observed": 4.5,
+          "predicted": 4.446666666666666,
+          "error": -0.05333333333333368
+        },
+        {
+          "context": "HM09",
+          "genotype": "PR45D03",
+          "held_rate": 80.0,
+          "observed": 4.42,
+          "predicted": 4.4399999999999995,
+          "error": 0.019999999999999574
+        },
+        {
+          "context": "HM09",
+          "genotype": "PR45D03",
+          "held_rate": 120.0,
+          "observed": 4.38,
+          "predicted": 4.33,
+          "error": -0.04999999999999982
+        },
+        {
+          "context": "HM10",
+          "genotype": "Castille",
+          "held_rate": 20.0,
+          "observed": 4.35,
+          "predicted": 4.6033333333333335,
+          "error": 0.25333333333333385
+        },
+        {
+          "context": "HM10",
+          "genotype": "Castille",
+          "held_rate": 40.0,
+          "observed": 4.79,
+          "predicted": 4.31,
+          "error": -0.4800000000000004
+        },
+        {
+          "context": "HM10",
+          "genotype": "Castille",
+          "held_rate": 80.0,
+          "observed": 4.23,
+          "predicted": 4.656666666666666,
+          "error": 0.42666666666666586
+        },
+        {
+          "context": "HM10",
+          "genotype": "Excalibur",
+          "held_rate": 20.0,
+          "observed": 4.37,
+          "predicted": 4.470000000000001,
+          "error": 0.10000000000000053
+        },
+        {
+          "context": "HM10",
+          "genotype": "Excalibur",
+          "held_rate": 40.0,
+          "observed": 4.61,
+          "predicted": 4.35,
+          "error": -0.2600000000000007
+        },
+        {
+          "context": "HM10",
+          "genotype": "Excalibur",
+          "held_rate": 80.0,
+          "observed": 4.31,
+          "predicted": 4.376666666666667,
+          "error": 0.06666666666666732
+        },
+        {
+          "context": "HM10",
+          "genotype": "PR45D03",
+          "held_rate": 20.0,
+          "observed": 4.67,
+          "predicted": 4.863333333333333,
+          "error": 0.19333333333333336
+        },
+        {
+          "context": "HM10",
+          "genotype": "PR45D03",
+          "held_rate": 40.0,
+          "observed": 4.97,
+          "predicted": 4.673333333333333,
+          "error": -0.29666666666666686
+        },
+        {
+          "context": "HM10",
+          "genotype": "PR45D03",
+          "held_rate": 80.0,
+          "observed": 4.68,
+          "predicted": 4.816666666666666,
+          "error": 0.13666666666666671
+        },
+        {
+          "context": "HM11",
+          "genotype": "Castille",
+          "held_rate": 20.0,
+          "observed": 1.84,
+          "predicted": 1.9400000000000002,
+          "error": 0.10000000000000009
+        },
+        {
+          "context": "HM11",
+          "genotype": "Castille",
+          "held_rate": 40.0,
+          "observed": 2.2,
+          "predicted": 1.9866666666666666,
+          "error": -0.2133333333333336
+        },
+        {
+          "context": "HM11",
+          "genotype": "Castille",
+          "held_rate": 80.0,
+          "observed": 2.28,
+          "predicted": 2.3400000000000003,
+          "error": 0.0600000000000005
+        },
+        {
+          "context": "HM11",
+          "genotype": "Excalibur",
+          "held_rate": 20.0,
+          "observed": 2.69,
+          "predicted": 2.5,
+          "error": -0.18999999999999995
+        },
+        {
+          "context": "HM11",
+          "genotype": "Excalibur",
+          "held_rate": 40.0,
+          "observed": 2.86,
+          "predicted": 2.986666666666667,
+          "error": 0.12666666666666693
+        },
+        {
+          "context": "HM11",
+          "genotype": "Excalibur",
+          "held_rate": 80.0,
+          "observed": 3.58,
+          "predicted": 2.9899999999999998,
+          "error": -0.5900000000000003
+        },
+        {
+          "context": "RM11",
+          "genotype": "Castille",
+          "held_rate": 20.0,
+          "observed": 4.25,
+          "predicted": 3.81,
+          "error": -0.43999999999999995
+        },
+        {
+          "context": "RM11",
+          "genotype": "Castille",
+          "held_rate": 40.0,
+          "observed": 4.33,
+          "predicted": 4.43,
+          "error": 0.09999999999999964
+        },
+        {
+          "context": "RM11",
+          "genotype": "Castille",
+          "held_rate": 80.0,
+          "observed": 4.79,
+          "predicted": 4.366666666666667,
+          "error": -0.4233333333333329
+        },
+        {
+          "context": "RM11",
+          "genotype": "Excalibur",
+          "held_rate": 20.0,
+          "observed": 5.08,
+          "predicted": 4.63,
+          "error": -0.4500000000000002
+        },
+        {
+          "context": "RM11",
+          "genotype": "Excalibur",
+          "held_rate": 40.0,
+          "observed": 4.97,
+          "predicted": 5.076666666666667,
+          "error": 0.10666666666666735
+        },
+        {
+          "context": "RM11",
+          "genotype": "Excalibur",
+          "held_rate": 80.0,
+          "observed": 5.07,
+          "predicted": 4.91,
+          "error": -0.16000000000000014
+        },
+        {
+          "context": "TT11",
+          "genotype": "Catana",
+          "held_rate": 20.0,
+          "observed": 2.69,
+          "predicted": 2.8333333333333335,
+          "error": 0.14333333333333353
+        },
+        {
+          "context": "TT11",
+          "genotype": "Catana",
+          "held_rate": 40.0,
+          "observed": 3.26,
+          "predicted": 2.9899999999999998,
+          "error": -0.27
+        },
+        {
+          "context": "TT11",
+          "genotype": "Catana",
+          "held_rate": 80.0,
+          "observed": 3.59,
+          "predicted": 3.4466666666666663,
+          "error": -0.14333333333333353
+        },
+        {
+          "context": "TT11",
+          "genotype": "Excalibur",
+          "held_rate": 20.0,
+          "observed": 3.43,
+          "predicted": 3.606666666666667,
+          "error": 0.17666666666666675
+        },
+        {
+          "context": "TT11",
+          "genotype": "Excalibur",
+          "held_rate": 40.0,
+          "observed": 4.12,
+          "predicted": 3.65,
+          "error": -0.4700000000000002
+        },
+        {
+          "context": "TT11",
+          "genotype": "Excalibur",
+          "held_rate": 80.0,
+          "observed": 4.09,
+          "predicted": 4.086666666666667,
+          "error": -0.0033333333333329662
+        },
+        {
+          "context": "HM12",
+          "genotype": "Castille",
+          "held_rate": 20.0,
+          "observed": 3.43,
+          "predicted": 2.9833333333333334,
+          "error": -0.44666666666666677
+        },
+        {
+          "context": "HM12",
+          "genotype": "Castille",
+          "held_rate": 40.0,
+          "observed": 3.47,
+          "predicted": 3.4566666666666666,
+          "error": -0.013333333333333641
+        },
+        {
+          "context": "HM12",
+          "genotype": "Castille",
+          "held_rate": 80.0,
+          "observed": 3.51,
+          "predicted": 3.4733333333333336,
+          "error": -0.03666666666666618
+        },
+        {
+          "context": "HM12",
+          "genotype": "Excalibur",
+          "held_rate": 20.0,
+          "observed": 3.42,
+          "predicted": 3.3766666666666665,
+          "error": -0.043333333333333446
+        },
+        {
+          "context": "HM12",
+          "genotype": "Excalibur",
+          "held_rate": 40.0,
+          "observed": 3.57,
+          "predicted": 3.4233333333333333,
+          "error": -0.1466666666666665
+        },
+        {
+          "context": "HM12",
+          "genotype": "Excalibur",
+          "held_rate": 80.0,
+          "observed": 3.43,
+          "predicted": 3.513333333333333,
+          "error": 0.08333333333333304
+        },
+        {
+          "context": "RM12",
+          "genotype": "Castille",
+          "held_rate": 20.0,
+          "observed": 3.56,
+          "predicted": 3.3833333333333333,
+          "error": -0.17666666666666675
+        },
+        {
+          "context": "RM12",
+          "genotype": "Castille",
+          "held_rate": 40.0,
+          "observed": 3.75,
+          "predicted": 3.69,
+          "error": -0.06000000000000005
+        },
+        {
+          "context": "RM12",
+          "genotype": "Castille",
+          "held_rate": 80.0,
+          "observed": 3.95,
+          "predicted": 3.67,
+          "error": -0.28000000000000025
+        },
+        {
+          "context": "RM12",
+          "genotype": "Excalibur",
+          "held_rate": 20.0,
+          "observed": 4.26,
+          "predicted": 4.3533333333333335,
+          "error": 0.09333333333333371
+        },
+        {
+          "context": "RM12",
+          "genotype": "Excalibur",
+          "held_rate": 40.0,
+          "observed": 4.34,
+          "predicted": 4.046666666666667,
+          "error": -0.293333333333333
+        },
+        {
+          "context": "RM12",
+          "genotype": "Excalibur",
+          "held_rate": 80.0,
+          "observed": 3.62,
+          "predicted": 3.8033333333333332,
+          "error": 0.18333333333333313
+        },
+        {
+          "context": "TT12",
+          "genotype": "Castille",
+          "held_rate": 20.0,
+          "observed": 3.67,
+          "predicted": 3.6633333333333336,
+          "error": -0.0066666666666663765
+        },
+        {
+          "context": "TT12",
+          "genotype": "Castille",
+          "held_rate": 40.0,
+          "observed": 3.75,
+          "predicted": 3.71,
+          "error": -0.040000000000000036
+        },
+        {
+          "context": "TT12",
+          "genotype": "Castille",
+          "held_rate": 80.0,
+          "observed": 3.79,
+          "predicted": 3.7666666666666666,
+          "error": -0.023333333333333428
+        },
+        {
+          "context": "TT12",
+          "genotype": "Excalibur",
+          "held_rate": 20.0,
+          "observed": 3.97,
+          "predicted": 3.7533333333333334,
+          "error": -0.21666666666666679
+        },
+        {
+          "context": "TT12",
+          "genotype": "Excalibur",
+          "held_rate": 40.0,
+          "observed": 3.94,
+          "predicted": 3.94,
+          "error": 0.0
+        },
+        {
+          "context": "TT12",
+          "genotype": "Excalibur",
+          "held_rate": 80.0,
+          "observed": 3.88,
+          "predicted": 3.8866666666666667,
+          "error": 0.006666666666666821
+        }
+      ],
+      "farm_validation": false,
+      "interpolation_automatically_accepted": false
+    },
+    {
+      "model_id": "ref.soy.prochazka2026.table3",
+      "n_held_arms": 8,
+      "mae": 0.13137499999999996,
+      "median_abs_error": 0.08024999999999993,
+      "max_abs_error": 0.4469999999999996,
+      "rmse": 0.18909554463286535,
+      "unit": "SEED_T_DM_HA",
+      "rows": [
+        {
+          "context": "2023",
+          "genotype": "Satelia",
+          "held_rate": 40.0,
+          "observed": 2.442,
+          "predicted": 2.4565,
+          "error": 0.014499999999999957
+        },
+        {
+          "context": "2023",
+          "genotype": "Satelia",
+          "held_rate": 60.0,
+          "observed": 2.183,
+          "predicted": 2.395,
+          "error": 0.2120000000000002
+        },
+        {
+          "context": "2023",
+          "genotype": "Tertia",
+          "held_rate": 40.0,
+          "observed": 2.632,
+          "predicted": 2.67,
+          "error": 0.03799999999999981
+        },
+        {
+          "context": "2023",
+          "genotype": "Tertia",
+          "held_rate": 60.0,
+          "observed": 2.929,
+          "predicted": 2.482,
+          "error": -0.4469999999999996
+        },
+        {
+          "context": "2024",
+          "genotype": "Satelia",
+          "held_rate": 40.0,
+          "observed": 1.766,
+          "predicted": 1.9155000000000002,
+          "error": 0.1495000000000002
+        },
+        {
+          "context": "2024",
+          "genotype": "Satelia",
+          "held_rate": 60.0,
+          "observed": 1.981,
+          "predicted": 1.9445000000000001,
+          "error": -0.03649999999999998
+        },
+        {
+          "context": "2024",
+          "genotype": "Tertia",
+          "held_rate": 40.0,
+          "observed": 1.895,
+          "predicted": 1.926,
+          "error": 0.030999999999999917
+        },
+        {
+          "context": "2024",
+          "genotype": "Tertia",
+          "held_rate": 60.0,
+          "observed": 1.94,
+          "predicted": 2.0625,
+          "error": 0.12250000000000005
+        }
+      ],
+      "farm_validation": false,
+      "interpolation_automatically_accepted": false
+    },
+    {
+      "model_id": "ref.pea.mills2024.table3.N0S0",
+      "n_held_arms": 4,
+      "mae": 0.12237500000000012,
+      "median_abs_error": 0.09150000000000036,
+      "max_abs_error": 0.2699999999999996,
+      "rmse": 0.151091652648318,
+      "unit": "GRAIN_T_HA_SOURCE_BASIS",
+      "rows": [
+        {
+          "context": "N0S0",
+          "genotype": "AAC Lacombe",
+          "held_rate": 100.0,
+          "observed": 4.827,
+          "predicted": 4.9055,
+          "error": 0.07850000000000001
+        },
+        {
+          "context": "N0S0",
+          "genotype": "CDC Limerick",
+          "held_rate": 100.0,
+          "observed": 4.895,
+          "predicted": 4.625,
+          "error": -0.2699999999999996
+        },
+        {
+          "context": "N0S0",
+          "genotype": "CDC Raezer",
+          "held_rate": 100.0,
+          "observed": 4.547,
+          "predicted": 4.5835,
+          "error": 0.0365000000000002
+        },
+        {
+          "context": "N0S0",
+          "genotype": "CDC Saffron",
+          "held_rate": 100.0,
+          "observed": 4.857,
+          "predicted": 4.7524999999999995,
+          "error": -0.1045000000000007
+        }
+      ],
+      "farm_validation": false,
+      "interpolation_automatically_accepted": false
+    },
+    {
+      "model_id": "ref.buckwheat.berdin.fig1-2",
+      "n_held_arms": 12,
+      "mae": 0.10166666666666664,
+      "median_abs_error": 0.0674999999999999,
+      "max_abs_error": 0.30499999999999994,
+      "rmse": 0.13998511825666798,
+      "unit": "GRAIN_T_HA_14PCT",
+      "rows": [
+        {
+          "context": "row15",
+          "genotype": "Слобожанка",
+          "held_rate": 250.0,
+          "observed": 1.46,
+          "predicted": 1.5499999999999998,
+          "error": 0.08999999999999986
+        },
+        {
+          "context": "row15",
+          "genotype": "Слобожанка",
+          "held_rate": 300.0,
+          "observed": 1.68,
+          "predicted": 1.48,
+          "error": -0.19999999999999996
+        },
+        {
+          "context": "row15",
+          "genotype": "Слобожанка",
+          "held_rate": 350.0,
+          "observed": 1.5,
+          "predicted": 1.54,
+          "error": 0.040000000000000036
+        },
+        {
+          "context": "row15",
+          "genotype": "Ювілейна 100",
+          "held_rate": 250.0,
+          "observed": 1.37,
+          "predicted": 1.495,
+          "error": 0.125
+        },
+        {
+          "context": "row15",
+          "genotype": "Ювілейна 100",
+          "held_rate": 300.0,
+          "observed": 1.74,
+          "predicted": 1.485,
+          "error": -0.2549999999999999
+        },
+        {
+          "context": "row15",
+          "genotype": "Ювілейна 100",
+          "held_rate": 350.0,
+          "observed": 1.6,
+          "predicted": 1.5550000000000002,
+          "error": -0.04499999999999993
+        },
+        {
+          "context": "row45",
+          "genotype": "Слобожанка",
+          "held_rate": 250.0,
+          "observed": 1.7,
+          "predicted": 1.705,
+          "error": 0.0050000000000001155
+        },
+        {
+          "context": "row45",
+          "genotype": "Слобожанка",
+          "held_rate": 300.0,
+          "observed": 1.6,
+          "predicted": 1.63,
+          "error": 0.029999999999999805
+        },
+        {
+          "context": "row45",
+          "genotype": "Слобожанка",
+          "held_rate": 350.0,
+          "observed": 1.56,
+          "predicted": 1.5350000000000001,
+          "error": -0.02499999999999991
+        },
+        {
+          "context": "row45",
+          "genotype": "Ювілейна 100",
+          "held_rate": 250.0,
+          "observed": 1.69,
+          "predicted": 1.385,
+          "error": -0.30499999999999994
+        },
+        {
+          "context": "row45",
+          "genotype": "Ювілейна 100",
+          "held_rate": 300.0,
+          "observed": 1.43,
+          "predicted": 1.52,
+          "error": 0.09000000000000008
+        },
+        {
+          "context": "row45",
+          "genotype": "Ювілейна 100",
+          "held_rate": 350.0,
+          "observed": 1.35,
+          "predicted": 1.3399999999999999,
+          "error": -0.010000000000000231
+        }
+      ],
+      "farm_validation": false,
+      "interpolation_automatically_accepted": false
+    },
+    {
+      "model_id": "ref.wheat.vinyukov2025.table2",
+      "n_held_arms": 32,
+      "mae": 0.8890625000000002,
+      "median_abs_error": 0.5750000000000006,
+      "max_abs_error": 3.1500000000000004,
+      "rmse": 1.252216784346864,
+      "unit": "GRAIN_T_HA_SOURCE_BASIS",
+      "rows": [
+        {
+          "context": "2021",
+          "genotype": "Вежа",
+          "held_rate": 250.0,
+          "observed": 4.8,
+          "predicted": 4.95,
+          "error": 0.15000000000000036
+        },
+        {
+          "context": "2021",
+          "genotype": "Вежа",
+          "held_rate": 350.0,
+          "observed": 5.9,
+          "predicted": 5.75,
+          "error": -0.15000000000000036
+        },
+        {
+          "context": "2021",
+          "genotype": "Вежа",
+          "held_rate": 450.0,
+          "observed": 6.7,
+          "predicted": 6.4,
+          "error": -0.2999999999999998
+        },
+        {
+          "context": "2021",
+          "genotype": "Вежа",
+          "held_rate": 550.0,
+          "observed": 6.9,
+          "predicted": 6.35,
+          "error": -0.5500000000000007
+        },
+        {
+          "context": "2021",
+          "genotype": "Юзовська",
+          "held_rate": 250.0,
+          "observed": 5.1,
+          "predicted": 5.65,
+          "error": 0.5500000000000007
+        },
+        {
+          "context": "2021",
+          "genotype": "Юзовська",
+          "held_rate": 350.0,
+          "observed": 7.0,
+          "predicted": 6.199999999999999,
+          "error": -0.8000000000000007
+        },
+        {
+          "context": "2021",
+          "genotype": "Юзовська",
+          "held_rate": 450.0,
+          "observed": 7.3,
+          "predicted": 7.05,
+          "error": -0.25
+        },
+        {
+          "context": "2021",
+          "genotype": "Юзовська",
+          "held_rate": 550.0,
+          "observed": 7.1,
+          "predicted": 6.699999999999999,
+          "error": -0.40000000000000036
+        },
+        {
+          "context": "2022",
+          "genotype": "Вежа",
+          "held_rate": 250.0,
+          "observed": 7.2,
+          "predicted": 6.4,
+          "error": -0.7999999999999998
+        },
+        {
+          "context": "2022",
+          "genotype": "Вежа",
+          "held_rate": 350.0,
+          "observed": 6.2,
+          "predicted": 6.800000000000001,
+          "error": 0.6000000000000005
+        },
+        {
+          "context": "2022",
+          "genotype": "Вежа",
+          "held_rate": 450.0,
+          "observed": 6.4,
+          "predicted": 5.65,
+          "error": -0.75
+        },
+        {
+          "context": "2022",
+          "genotype": "Вежа",
+          "held_rate": 550.0,
+          "observed": 5.1,
+          "predicted": 5.7,
+          "error": 0.6000000000000005
+        },
+        {
+          "context": "2022",
+          "genotype": "Юзовська",
+          "held_rate": 250.0,
+          "observed": 6.6,
+          "predicted": 6.699999999999999,
+          "error": 0.09999999999999964
+        },
+        {
+          "context": "2022",
+          "genotype": "Юзовська",
+          "held_rate": 350.0,
+          "observed": 7.1,
+          "predicted": 6.55,
+          "error": -0.5499999999999998
+        },
+        {
+          "context": "2022",
+          "genotype": "Юзовська",
+          "held_rate": 450.0,
+          "observed": 6.5,
+          "predicted": 6.35,
+          "error": -0.15000000000000036
+        },
+        {
+          "context": "2022",
+          "genotype": "Юзовська",
+          "held_rate": 550.0,
+          "observed": 5.6,
+          "predicted": 6.1,
+          "error": 0.5
+        },
+        {
+          "context": "2023",
+          "genotype": "Вежа",
+          "held_rate": 250.0,
+          "observed": 6.8,
+          "predicted": 5.65,
+          "error": -1.1499999999999995
+        },
+        {
+          "context": "2023",
+          "genotype": "Вежа",
+          "held_rate": 350.0,
+          "observed": 5.5,
+          "predicted": 7.85,
+          "error": 2.3499999999999996
+        },
+        {
+          "context": "2023",
+          "genotype": "Вежа",
+          "held_rate": 450.0,
+          "observed": 8.9,
+          "predicted": 5.95,
+          "error": -2.95
+        },
+        {
+          "context": "2023",
+          "genotype": "Вежа",
+          "held_rate": 550.0,
+          "observed": 6.4,
+          "predicted": 8.549999999999999,
+          "error": 2.1499999999999986
+        },
+        {
+          "context": "2023",
+          "genotype": "Юзовська",
+          "held_rate": 250.0,
+          "observed": 7.4,
+          "predicted": 6.35,
+          "error": -1.0500000000000007
+        },
+        {
+          "context": "2023",
+          "genotype": "Юзовська",
+          "held_rate": 350.0,
+          "observed": 9.3,
+          "predicted": 6.5,
+          "error": -2.8000000000000007
+        },
+        {
+          "context": "2023",
+          "genotype": "Юзовська",
+          "held_rate": 450.0,
+          "observed": 5.6,
+          "predicted": 8.75,
+          "error": 3.1500000000000004
+        },
+        {
+          "context": "2023",
+          "genotype": "Юзовська",
+          "held_rate": 550.0,
+          "observed": 8.2,
+          "predicted": 5.949999999999999,
+          "error": -2.25
+        },
+        {
+          "context": "2024",
+          "genotype": "Вежа",
+          "held_rate": 250.0,
+          "observed": 4.4,
+          "predicted": 3.8499999999999996,
+          "error": -0.5500000000000007
+        },
+        {
+          "context": "2024",
+          "genotype": "Вежа",
+          "held_rate": 350.0,
+          "observed": 3.6,
+          "predicted": 3.6,
+          "error": 0.0
+        },
+        {
+          "context": "2024",
+          "genotype": "Вежа",
+          "held_rate": 450.0,
+          "observed": 2.8,
+          "predicted": 3.4000000000000004,
+          "error": 0.6000000000000005
+        },
+        {
+          "context": "2024",
+          "genotype": "Вежа",
+          "held_rate": 550.0,
+          "observed": 3.2,
+          "predicted": 2.55,
+          "error": -0.6500000000000004
+        },
+        {
+          "context": "2024",
+          "genotype": "Юзовська",
+          "held_rate": 250.0,
+          "observed": 4.8,
+          "predicted": 4.1,
+          "error": -0.7000000000000002
+        },
+        {
+          "context": "2024",
+          "genotype": "Юзовська",
+          "held_rate": 350.0,
+          "observed": 4.0,
+          "predicted": 3.7,
+          "error": -0.2999999999999998
+        },
+        {
+          "context": "2024",
+          "genotype": "Юзовська",
+          "held_rate": 450.0,
+          "observed": 2.6,
+          "predicted": 3.15,
+          "error": 0.5499999999999998
+        },
+        {
+          "context": "2024",
+          "genotype": "Юзовська",
+          "held_rate": 550.0,
+          "observed": 2.3,
+          "predicted": 2.35,
+          "error": 0.050000000000000266
+        }
+      ],
+      "farm_validation": false,
+      "interpolation_automatically_accepted": false
+    }
+  ],
+  "context_transfer_stress_tests": [
+    {
+      "model_id": "ref.rape.roques2016.table4",
+      "genotype": "Excalibur",
+      "A": 80,
+      "B": 40,
+      "covered": 6,
+      "total": 8,
+      "cases": [
+        {
+          "held_context": "HM09",
+          "observed_contrast": -0.20999999999999996,
+          "other_context_envelope": [
+            -0.7199999999999998,
+            0.7200000000000002
+          ],
+          "inside_envelope": true
+        },
+        {
+          "held_context": "HM10",
+          "observed_contrast": -0.3000000000000007,
+          "other_context_envelope": [
+            -0.7199999999999998,
+            0.7200000000000002
+          ],
+          "inside_envelope": true
+        },
+        {
+          "held_context": "HM11",
+          "observed_contrast": 0.7200000000000002,
+          "other_context_envelope": [
+            -0.7199999999999998,
+            0.10000000000000053
+          ],
+          "inside_envelope": false
+        },
+        {
+          "held_context": "RM11",
+          "observed_contrast": 0.10000000000000053,
+          "other_context_envelope": [
+            -0.7199999999999998,
+            0.7200000000000002
+          ],
+          "inside_envelope": true
+        },
+        {
+          "held_context": "TT11",
+          "observed_contrast": -0.03000000000000025,
+          "other_context_envelope": [
+            -0.7199999999999998,
+            0.7200000000000002
+          ],
+          "inside_envelope": true
+        },
+        {
+          "held_context": "HM12",
+          "observed_contrast": -0.13999999999999968,
+          "other_context_envelope": [
+            -0.7199999999999998,
+            0.7200000000000002
+          ],
+          "inside_envelope": true
+        },
+        {
+          "held_context": "RM12",
+          "observed_contrast": -0.7199999999999998,
+          "other_context_envelope": [
+            -0.3000000000000007,
+            0.7200000000000002
+          ],
+          "inside_envelope": false
+        },
+        {
+          "held_context": "TT12",
+          "observed_contrast": -0.06000000000000005,
+          "other_context_envelope": [
+            -0.7199999999999998,
+            0.7200000000000002
+          ],
+          "inside_envelope": true
+        }
+      ],
+      "interpretation": "Descriptive stress test; no climate-conditioned prediction or calibrated coverage probability"
+    },
+    {
+      "model_id": "ref.wheat.vinyukov2025.table2",
+      "genotype": "Вежа",
+      "A": 450,
+      "B": 250,
+      "covered": 2,
+      "total": 4,
+      "cases": [
+        {
+          "held_context": "2021",
+          "observed_contrast": 1.9000000000000004,
+          "other_context_envelope": [
+            -1.6000000000000005,
+            2.1000000000000005
+          ],
+          "inside_envelope": true
+        },
+        {
+          "held_context": "2022",
+          "observed_contrast": -0.7999999999999998,
+          "other_context_envelope": [
+            -1.6000000000000005,
+            2.1000000000000005
+          ],
+          "inside_envelope": true
+        },
+        {
+          "held_context": "2023",
+          "observed_contrast": 2.1000000000000005,
+          "other_context_envelope": [
+            -1.6000000000000005,
+            1.9000000000000004
+          ],
+          "inside_envelope": false
+        },
+        {
+          "held_context": "2024",
+          "observed_contrast": -1.6000000000000005,
+          "other_context_envelope": [
+            -0.7999999999999998,
+            2.1000000000000005
+          ],
+          "inside_envelope": false
+        }
+      ],
+      "interpretation": "Descriptive stress test; no climate-conditioned prediction or calibrated coverage probability"
+    }
+  ],
+  "full_M3_pass": false,
+  "farm_external_validation": "NOT_RUN"
+}
