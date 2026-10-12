@@ -681,3 +681,5 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
   line-height:1.5;
 }
 .екран-03 .е03-expert-noref{border-left-color:#b79445;background:#fffdf5;color:#66562e}
+.е03-decision-money .risk{background:#fff4e8}
+.е03-decision-money .risk strong{color:#a45b2d}

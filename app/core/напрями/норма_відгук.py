@@ -1797,6 +1797,7 @@ def _оцінити_експертно(культура, контекст, за�
                     "порівняння норми із собою не є оцінкою норми"),
             },
             no_quantified_credit_is_defensible=True,
+            this_is_not_a_zero_effect=True,
             this_is_not_a_proven_advantage_of_the_recorded_rate=True,
             a_suitable_rate_is_a_finding_not_a_missing_value=True,
             baseline_yield_t_ha=(None if факт is None
