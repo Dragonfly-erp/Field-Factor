@@ -1,0 +1,268 @@
+{
+  "version": "2026-10-12.5",
+  "case_id": "masked-field-58-rape-2022",
+  "purpose": "CONTROL_APPLICABILITY_AND_SENSITIVITY_NOT_OPTIMIZATION",
+  "method_inputs_sha256": {
+    "reference.py": "929ccf08fb4f7f0fabdf4a11a5634fd35d31f9bc372265b0d23a3f380fdf154c",
+    "model.json": "ac00ee41999cb0bbf1ee4b76353c0c90018e8c9c8f450b15cca82340919c05f0",
+    "case_inputs.json": "0e5599833b121e82b11b0806040fee7dc582778abac2908ac26442d41961e289",
+    "weather_features.json": "2ebe88ccca0fc89267aed4d757307195d0ecc901d69632fdc80ec14bf8cad89c"
+  },
+  "weather_origin": "REGIONAL_REANALYSIS_PROXY_NOT_FIELD_OBSERVATION",
+  "Y0_t_ha": 3.02,
+  "future_scale_t_ha": 2.465,
+  "physical_policies": [
+    {
+      "policy": "V-R10",
+      "applicability": "GENERAL_APPROXIMATE_ORIENTIR_NOT_FULL_FIELD_MATCH",
+      "results": [
+        {
+          "alternative_physical_seeds_ha": 450000,
+          "past_A_minus_B_t_ha": -0.0321670461712695,
+          "past_source_envelope_t_ha": [
+            -0.1501579641038095,
+            0.17605530110516504
+          ],
+          "future_B_minus_A_median_t_ha": 0.025448903113618155,
+          "future_source_envelope_t_ha": [
+            -0.143700767292792,
+            0.12256270911122198
+          ],
+          "historical_gap_share": null,
+          "automatic_violation": false
+        },
+        {
+          "alternative_physical_seeds_ha": 550000,
+          "past_A_minus_B_t_ha": -0.002093983502517209,
+          "past_source_envelope_t_ha": [
+            -0.009602240151102868,
+            0.011843716122819817
+          ],
+          "future_B_minus_A_median_t_ha": 0.001656902608209955,
+          "future_source_envelope_t_ha": [
+            -0.009667139153228758,
+            0.007837590057108797
+          ],
+          "historical_gap_share": null,
+          "automatic_violation": false
+        }
+      ]
+    },
+    {
+      "policy": "OWNER_2026_10_12_LATER_NARROW",
+      "applicability": "DATE_CLASS_CONDITIONAL",
+      "results": [
+        {
+          "alternative_physical_seeds_ha": 450000,
+          "past_A_minus_B_t_ha": -0.0321670461712695,
+          "past_source_envelope_t_ha": [
+            -0.1501579641038095,
+            0.17605530110516504
+          ],
+          "future_B_minus_A_median_t_ha": 0.025448903113618155,
+          "future_source_envelope_t_ha": [
+            -0.143700767292792,
+            0.12256270911122198
+          ],
+          "historical_gap_share": null,
+          "automatic_violation": false
+        },
+        {
+          "alternative_physical_seeds_ha": 600000,
+          "past_A_minus_B_t_ha": 0.012831248250296313,
+          "past_source_envelope_t_ha": [
+            -0.07378421838482047,
+            0.05832111997604382
+          ],
+          "future_B_minus_A_median_t_ha": -0.010153726782750488,
+          "future_source_envelope_t_ha": [
+            -0.04760316580826093,
+            0.06022453586708028
+          ],
+          "historical_gap_share": null,
+          "automatic_violation": false
+        }
+      ]
+    },
+    {
+      "policy": "V-R11",
+      "applicability": "DATE_AND_ESTABLISHMENT_CONDITIONAL",
+      "results": [
+        {
+          "alternative_physical_seeds_ha": 650000,
+          "past_A_minus_B_t_ha": 0.027682768681062526,
+          "past_source_envelope_t_ha": [
+            -0.1618495738493914,
+            0.12472164559052132
+          ],
+          "future_B_minus_A_median_t_ha": -0.021907805468474525,
+          "future_source_envelope_t_ha": [
+            -0.10180094582140234,
+            0.13210569521150653
+          ],
+          "historical_gap_share": null,
+          "automatic_violation": false
+        },
+        {
+          "alternative_physical_seeds_ha": 700000,
+          "past_A_minus_B_t_ha": 0.042460941828282674,
+          "past_source_envelope_t_ha": [
+            -0.2524217320790078,
+            0.18963347848020104
+          ],
+          "future_B_minus_A_median_t_ha": -0.03360560422092689,
+          "future_source_envelope_t_ha": [
+            -0.15478361736877336,
+            0.20603297005786564
+          ],
+          "historical_gap_share": null,
+          "automatic_violation": false
+        }
+      ]
+    }
+  ],
+  "germinable_policy_scenarios": [
+    {
+      "policy": "C-P02",
+      "germination_fraction": 0.85,
+      "germination_origin": "EXPLICIT_SENSITIVITY_ASSUMPTION_NOT_MEASUREMENT_OR_DEFAULT",
+      "requires": [
+        "F1_SCENARIO",
+        "OPTIMAL_ESTABLISHMENT_MOISTURE_SCENARIO",
+        "SOIL_CONTEXT_REPRESENTATIVE_OF_TARGET_SCENARIO"
+      ],
+      "actual_equivalent_germinable_seeds_ha": 473450.0,
+      "inside_germinable_band_in_this_scenario": true,
+      "physical_comparators": [
+        {
+          "alternative_physical_seeds_ha": 529411.7647058824,
+          "past_A_minus_B_t_ha": -0.00826117733279833,
+          "past_source_envelope_t_ha": [
+            -0.038021439142105276,
+            0.04640965103205376
+          ],
+          "future_B_minus_A_median_t_ha": 0.006536603358482249,
+          "future_source_envelope_t_ha": [
+            -0.037880725097355135,
+            0.03103405545870513
+          ],
+          "historical_gap_share": null,
+          "automatic_violation": false
+        },
+        {
+          "alternative_physical_seeds_ha": 588235.2941176471,
+          "past_A_minus_B_t_ha": 0.009326074005749401,
+          "past_source_envelope_t_ha": [
+            -0.05341971561584689,
+            0.04247743614780848
+          ],
+          "future_B_minus_A_median_t_ha": -0.007379852825602657,
+          "future_source_envelope_t_ha": [
+            -0.03467115235243308,
+            0.0436025162228684
+          ],
+          "historical_gap_share": null,
+          "automatic_violation": false
+        }
+      ]
+    },
+    {
+      "policy": "C-P02",
+      "germination_fraction": 0.9,
+      "germination_origin": "EXPLICIT_SENSITIVITY_ASSUMPTION_NOT_MEASUREMENT_OR_DEFAULT",
+      "requires": [
+        "F1_SCENARIO",
+        "OPTIMAL_ESTABLISHMENT_MOISTURE_SCENARIO",
+        "SOIL_CONTEXT_REPRESENTATIVE_OF_TARGET_SCENARIO"
+      ],
+      "actual_equivalent_germinable_seeds_ha": 501300.0,
+      "inside_germinable_band_in_this_scenario": false,
+      "physical_comparators": [
+        {
+          "alternative_physical_seeds_ha": 500000.0,
+          "past_A_minus_B_t_ha": -0.017093292422681445,
+          "past_source_envelope_t_ha": [
+            -0.07908335958905127,
+            0.0951016911728892
+          ],
+          "future_B_minus_A_median_t_ha": 0.013524354779101841,
+          "future_source_envelope_t_ha": [
+            -0.07762439362290459,
+            0.06454982827384483
+          ],
+          "historical_gap_share": null,
+          "automatic_violation": false
+        },
+        {
+          "alternative_physical_seeds_ha": 555555.5555555555,
+          "past_A_minus_B_t_ha": -0.0004319729940722115,
+          "past_source_envelope_t_ha": [
+            -0.001978919373815438,
+            0.0024477537585326213
+          ],
+          "future_B_minus_A_median_t_ha": 0.000341809377952644,
+          "future_source_envelope_t_ha": [
+            -0.0019979182168155334,
+            0.0016152437935281637
+          ],
+          "historical_gap_share": null,
+          "automatic_violation": false
+        }
+      ]
+    },
+    {
+      "policy": "C-P02",
+      "germination_fraction": 0.95,
+      "germination_origin": "EXPLICIT_SENSITIVITY_ASSUMPTION_NOT_MEASUREMENT_OR_DEFAULT",
+      "requires": [
+        "F1_SCENARIO",
+        "OPTIMAL_ESTABLISHMENT_MOISTURE_SCENARIO",
+        "SOIL_CONTEXT_REPRESENTATIVE_OF_TARGET_SCENARIO"
+      ],
+      "actual_equivalent_germinable_seeds_ha": 529150.0,
+      "inside_germinable_band_in_this_scenario": false,
+      "physical_comparators": [
+        {
+          "alternative_physical_seeds_ha": 473684.2105263158,
+          "past_A_minus_B_t_ha": -0.02501754381077458,
+          "past_source_envelope_t_ha": [
+            -0.11629011396353683,
+            0.1379920153293204
+          ],
+          "future_B_minus_A_median_t_ha": 0.019793298208894777,
+          "future_source_envelope_t_ha": [
+            -0.11263255555853469,
+            0.09491891752321797
+          ],
+          "historical_gap_share": null,
+          "automatic_violation": false
+        },
+        {
+          "alternative_physical_seeds_ha": 526315.7894736843,
+          "past_A_minus_B_t_ha": -0.009189662840262063,
+          "past_source_envelope_t_ha": [
+            -0.042318000149594054,
+            0.051573069025602755
+          ],
+          "future_B_minus_A_median_t_ha": 0.007271227439164566,
+          "future_source_envelope_t_ha": [
+            -0.04209523680401019,
+            0.03454101667839382
+          ],
+          "historical_gap_share": null,
+          "automatic_violation": false
+        }
+      ]
+    }
+  ],
+  "germination_interval_putting_557k_in_450k_500k_band": [
+    0.8078994614003591,
+    0.8976660682226212
+  ],
+  "all_nonidentical_pairs_source_envelope_crosses_zero": true,
+  "chosen_universal_reference": null,
+  "conclusion": "NO_ROBUST_DIRECTION_OR_HISTORICAL_VIOLATION_ESTABLISHED",
+  "Y4": "ORIGINAL_ACCEPTED_CARRIER_UNAVAILABLE; EXTERNAL_CONTRAST_REMAINS",
+  "not_additive_across_policies": true,
+  "model_validation": "LOW_CONDITIONAL; WHOLE_YEAR_HELD_OUT_SIGN_5_OF_8"
+}
