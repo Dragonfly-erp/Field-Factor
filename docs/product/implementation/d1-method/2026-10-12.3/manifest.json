@@ -1,0 +1,106 @@
+{
+  "package_version": "2026-10-12.3",
+  "previous_versions_immutable": [
+    "2026-10-12.1",
+    "2026-10-12.2"
+  ],
+  "product": {
+    "repository": "Dragonfly-erp/Field-Factor",
+    "pr": 70,
+    "head": "7975d77c7e186ba4d863fc1854c608c630d714b5",
+    "main": "a22d2f1165156d1d1ad990703a49f3a15423bd97",
+    "pr_state": "OPEN_DRAFT"
+  },
+  "data": {
+    "repository": "Dragonfly-erp/Field-Factor-Data",
+    "commit": "114d19b8951a2a95d63bfdfe33d64002a035f601",
+    "files": [
+      {
+        "path": "проміжне/fields_all.json",
+        "git_blob_sha": "a111614bccd3a6bbacd23080b5836b6f98f002e8"
+      },
+      {
+        "path": "проміжне/agronomy.json",
+        "git_blob_sha": "a46f9bfd30ce9f1ef45ed4556a24792783088f6c"
+      },
+      {
+        "path": "проміжне/yields_all.json",
+        "git_blob_sha": "e7745e1669b82cd4046119d876e725eabe2a80ff"
+      }
+    ]
+  },
+  "catalog_repository": "Dragonfly-erp/agroplace-weather",
+  "catalog_commit": "6b1336928b7ecda39763356ae996c23052d82302",
+  "owner_decision": "2026-10-12 15:01 Europe/Kyiv; planned rate as sown, replaceable TSW, synthetic genotype assignments allowed",
+  "verification": {
+    "new_reference_tests": 18,
+    "new_reference_failures": 0,
+    "historical_version_hashes_verified": 30,
+    "demo_catalog_entries": 16,
+    "synthetic_private_assignments": 569,
+    "recorded_rates_normalized": 115,
+    "modelled_TSW_records": 53,
+    "rape_conditional_numeric_demo": 12,
+    "rape_source_span_excluded": 16,
+    "source_files_unchanged": true,
+    "numeric_demo_is_product_coverage": false,
+    "full_product_tests": "NOT_RUN",
+    "API_UI": "NOT_RUN",
+    "production_git_changes": "NONE",
+    "D1_READY": false
+  },
+  "files": [
+    {
+      "path": "IMPLEMENTATION_DELTA_UA.md",
+      "sha256": "d6ef1dde6cad1b94b927f4862589fd44b63d6c38f83ddebbf1ea091915a12ff7"
+    },
+    {
+      "path": "OWNER_DECISIONS_UA.md",
+      "sha256": "0a4ad8b0910962d6d618bc2f79d7cc0252506bd49156fa5c429c8f9e334e994d"
+    },
+    {
+      "path": "README_UA.md",
+      "sha256": "d46819b89eb5e24a4a5e95d13134aadf6edf870c6bc3c7f42a1da29c3dd6c08a"
+    },
+    {
+      "path": "demo_catalog.json",
+      "sha256": "32754dc2e394a1e59fd939af7883487f63b1148d4fa899111d388fc087eff9eb"
+    },
+    {
+      "path": "demo_reference.py",
+      "sha256": "eaddf4e0572c5d5f9d2be5616e08c91c02cbb046efbc3c1fad2942126fb7266c"
+    },
+    {
+      "path": "demo_results.json",
+      "sha256": "4b660c4c8f31c9c542217388876d87b6f4d35927559b7ad4074fae0ece72cf31"
+    },
+    {
+      "path": "private_replay_summary.json",
+      "sha256": "ca43ed8703a24d7f3ac31c86cf457ecef11651e21392a9e1f5bae342f677fa45"
+    },
+    {
+      "path": "rape_group_source.json",
+      "sha256": "78131e3362b71fcb31a1dc829f93f77ee85593916e3dee715e7b3d01a4b10903"
+    },
+    {
+      "path": "rape_owner_policy.json",
+      "sha256": "ee12a88b5d1f2bceabc4016644faa86cccecfcea944fc57c2abdc3989d656f74"
+    },
+    {
+      "path": "reproduce_demo.py",
+      "sha256": "3ba4c0511a18c70eca9df32829592b6eb537179d47339b87d213ef3d5b146bf9"
+    },
+    {
+      "path": "seed_defaults.json",
+      "sha256": "43594477ed9ed58acb317a0c815c06a1f32fc2a9e0e9d4e9e20b76f74161cdd4"
+    },
+    {
+      "path": "test_demo.py",
+      "sha256": "f32504f1e037a6e13afe835f2d71920c3a2a8b5cc8ce931f31d5cf47ef89e442"
+    },
+    {
+      "path": "test_results.txt",
+      "sha256": "0a6834af2a6b70d155cc3b0205e773505db435629453dab5ce3263dddedc468d"
+    }
+  ]
+}
