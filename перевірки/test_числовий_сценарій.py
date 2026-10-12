@@ -32,6 +32,11 @@ from app.core.напрями import сценарне_число as СЧ     # no
 ВОЛОГИЙ_РІПАК = dict(ВОЛОГИЙ, rape_spring={
     "actual_relative": 0.9, "deficit_frequency": 0.2,
     "state": "RAPE_SPRING_READ"})
+# Гречка тепер має ДІЄВИЙ вимір міжряддя, названий джерелом Berdin:
+# 15 см проти 45 см зсувають оптимум. Оголошене Власником міжряддя
+# гречки 12,5 см потрапляє у вузькорядну страту.
+ВУЗЬКЕ_МІЖРЯДДЯ = dict(ВОЛОГИЙ, row_spacing_cm=12.5)
+ШИРОКЕ_МІЖРЯДДЯ = dict(ВОЛОГИЙ, row_spacing_cm=45.0)
 СУХИЙ_РІПАК = dict(ВОЛОГИЙ, rape_spring={
     "actual_relative": 0.10, "deficit_frequency": 0.2,
     "state": "RAPE_SPRING_READ"})
@@ -59,17 +64,26 @@ class ЗнакСценарію(unittest.TestCase):
         self.assertLess(сц["signed_delta_y_central_t_ha"], 0)
         self.assertEqual(сц["direction"], "ALTERNATIVE_WOULD_GIVE_LESS")
 
-    def test_03_гречка_дає_обчислений_нуль_а_не_порожнє(self):
-        сц = СЧ.норма("Гречка", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+    def test_03_пшениця_дає_обчислений_нуль_а_не_порожнє(self):
+        """Приклад законного нуля переїхав із гречки на ПШЕНИЦЮ.
+
+        І це краще: нуль гречки був наслідком СИМЕТРИЧНИХ припущених
+        параметрів, тобто нульовим за побудовою. Нуль пшениці — медіана
+        35 СПОСТЕРЕЖЕНИХ контрастів сорт×рік у Spink 1999: джерело
+        справді показує, що чотириразова зміна норми на медіані нічого
+        не змінює.
+        """
+        сц = СЧ.норма("Пшениця озима", ВОЛОГИЙ, ЗНАК, ВОРОТА)
         self.assertEqual(сц["state"], СЧ.ОЦІНЕНО)
         self.assertEqual(сц["signed_delta_y_central_t_ha"], 0.0)
-        # Нуль тут — РЕЗУЛЬТАТ, і він мусить відрізнятися від `None`.
         self.assertIsNotNone(сц["signed_delta_y_central_t_ha"])
         self.assertEqual(сц["direction"],
                          "NO_MATERIAL_DIFFERENCE_WITHIN_THE_MODEL")
+        # І він НЕ накладений симетрією.
+        self.assertFalse(сц["zero_is_imposed_by_the_assumed_symmetry"])
 
     def test_04_нуль_і_порожнє_не_одне_й_те_саме(self):
-        нуль = СЧ.норма("Гречка", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        нуль = СЧ.норма("Пшениця озима", ВОЛОГИЙ, ЗНАК, ВОРОТА)
         порожньо = СЧ.норма("Кукурудза на зерно", СУХИЙ, ЗНАК, ВОРОТА)
         self.assertEqual(нуль["signed_delta_y_central_t_ha"], 0.0)
         self.assertIsNone(порожньо["signed_delta_y_central_t_ha"])
@@ -159,7 +173,7 @@ class БазисНеПереводиться(unittest.TestCase):
         """
         сц = СЧ.норма("Горох", ВОЛОГИЙ, ЗНАК, ВОРОТА)
         self.assertEqual(сц["scenario_rate_unit"],
-                         "PURE_LIVE_SEEDS_PER_SQ_M")
+                         "GERMINABLE_SEEDS_PER_SQ_M")
         self.assertFalse(сц["farm_records_this_basis"])
         self.assertFalse(сц["is_actionable_by_this_farm_as_recorded"])
         self.assertIn("D19", сц["transfer_caveat"])
@@ -215,8 +229,12 @@ class ГрошіСценарію(unittest.TestCase):
         self.assertLess(сц["scenario_money"]["gross_uah_ha"], 0)
 
     def test_22_нульовий_дy_дає_нульову_гривню_а_не_null(self):
-        сц = СЧ.норма("Гречка", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        # Нуль переїхав на пшеницю разом із прикладом законного нуля:
+        # гречка тепер має справжній внутрішній оптимум і нуля не дає.
+        сц = СЧ.норма("Пшениця озима", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertEqual(сц["signed_delta_y_central_t_ha"], 0.0)
         self.assertEqual(сц["scenario_money"]["gross_uah_ha"], 0.0)
+        self.assertIsNotNone(сц["scenario_money"]["gross_uah_ha"])
 
     def test_23_гроші_не_зʼявляються_без_фізичного_числа(self):
         гр = СЧ.гривня({}, ВОРОТА)
@@ -474,7 +492,7 @@ class ЯкіВиміриРухаютьОцінку(unittest.TestCase):
     def test_50_сім_культур_мають_ту_саму_криву_на_кожному_полі(self):
         без_предиката = []
         for культура in ("Соняшник", "Пшениця озима", "Соя",
-                         "Жито озиме", "Горох", "Гречка"):
+                         "Жито озиме", "Горох"):
             сц = СЧ.норма(культура, ВОЛОГИЙ, ЗНАК, ВОРОТА)
             self.assertEqual(сц["operative_dimensions"], [], культура)
             self.assertTrue(
@@ -483,7 +501,7 @@ class ЯкіВиміриРухаютьОцінку(unittest.TestCase):
             self.assertEqual(сц["what_differs_between_fields_of_this_crop"],
                              "лише виміряний урожай як множник", культура)
             без_предиката.append(культура)
-        self.assertEqual(len(без_предиката), 6)
+        self.assertEqual(len(без_предиката), 5)
 
     def test_51a_ріпак_має_дієву_умову_названу_його_джерелом(self):
         """Головний результат цієї фази для ріпаку.
@@ -722,14 +740,31 @@ class АудитГенотипуПроведено(unittest.TestCase):
 class НульНакладенийМоделлю(unittest.TestCase):
     """F4 · нуль гречки — за побудовою, а не виявлений."""
 
-    def test_54_нуль_гречки_позначений_накладеним(self):
-        гр = СЧ.норма("Гречка", ВОЛОГИЙ, ЗНАК, ВОРОТА)
-        self.assertEqual(гр["signed_delta_y_central_t_ha"], 0.0)
-        self.assertTrue(гр["zero_is_imposed_by_the_assumed_symmetry"])
-        self.assertTrue(гр["shape_parameters_are_all_expert_assumptions"])
-        причина = гр["why_this_zero_is_not_a_detected_equivalence"]
-        self.assertIn("ZERO BY", причина)
-        self.assertIn("two-arm", причина)
+    def test_54_накладений_нуль_гречки_ЗНИК_і_це_результат(self):
+        """Дефект F4 закритий заміною, а не позначкою.
+
+        Раніше гречка мала симетричні припущені параметри довкола
+        середини двох плечей, через що контраст виходив нульовим ЗА
+        ПОБУДОВОЮ. Тепер її крива йде через п'ять справжніх плечей
+        Berdin з українського Лісостепу, і внутрішній оптимум у неї
+        СПОСТЕРЕЖЕНИЙ.
+        """
+        гр = СЧ.норма("Гречка", ВУЗЬКЕ_МІЖРЯДДЯ, ЗНАК, ВОРОТА)
+        self.assertEqual(гр["state"], СЧ.ОЦІНЕНО)
+        self.assertNotEqual(гр["signed_delta_y_central_t_ha"], 0.0)
+        self.assertFalse(гр["zero_is_imposed_by_the_assumed_symmetry"])
+        # Машинерія позначки лишається дієвою на випадок повернення
+        # накладеного нуля деінде.
+        self.assertIn("zero_is_imposed_by_the_assumed_symmetry", гр)
+
+    def test_54b_гречка_має_дієвий_вимір_міжряддя(self):
+        вузько = СЧ.норма("Гречка", ВУЗЬКЕ_МІЖРЯДДЯ, ЗНАК, ВОРОТА)
+        широко = СЧ.норма("Гречка", ШИРОКЕ_МІЖРЯДДЯ, ЗНАК, ВОРОТА)
+        self.assertEqual(вузько["operative_dimensions"], ["row_spacing_cm"])
+        self.assertNotEqual(вузько["stratum_id"], широко["stratum_id"])
+        self.assertFalse(
+            вузько["the_same_relative_curve_applies_to_every_field_of_"
+                   "this_crop"])
 
     def test_55_ненульове_число_накладеним_нулем_не_зветься(self):
         кук = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
@@ -762,20 +797,36 @@ class ЦитатиЗвіренізCrossref(unittest.TestCase):
                 return з
         raise AssertionError("немає запису " + ід)
 
-    def test_57_гречка_має_справжніх_авторів_а_не_журнал(self):
-        дж = self._запис("xm.buckwheat.rate_response.v1")["source"]
-        self.assertIn("Virili", дж["authors"])
-        self.assertIn("Italian Journal of Agronomy", дж["journal"])
-        self.assertIn("Late summer sowing", дж["title"])
-        self.assertNotIn("International Journal", дж["journal"])
-        self.assertTrue(дж["crossref_verified"]["resolved_title"])
+    def test_57_гречка_стоїть_на_українському_досліді(self):
+        """Джерело гречки замінене на дослід ТІЄЇ САМОЇ агрозони.
 
-    def test_58_горох_несе_названу_суперечність_із_формою(self):
-        дж = self._запис("xm.field_pea.rate_response.v1")["source"]
-        self.assertIn("can be reduced", дж["title"])
-        суперечність = дж["crossref_verified"]["CONFLICT_WITH_THE_MODEL_SHAPE"]
-        self.assertIn("deficit_below_optimum", суперечність)
-        self.assertIn("NOT changed here", суперечність)
+        Virili 2024 (Італія) лишався б переносом через континент; Berdin
+        — північно-східний Лісостеп України, чорнозем, два сорти, п'ять
+        норм, два міжряддя, середні за чотири роки. Для цього
+        господарства це ближче на порядок.
+        """
+        дж = self._запис("xm.buckwheat.rate_response.v1")["source"]
+        self.assertIn("Бердін", дж["authors"])
+        self.assertIn("Лісостеп", дж["design"])
+        self.assertIn("чорнозем", дж["design"])
+        self.assertIsNone(дж["doi"])
+        self.assertIn("DOI", дж["doi_absent_because"])
+
+    def test_58_суперечливі_знаки_джерел_гороху_ВИДИМІ(self):
+        """Приймання §5 · суперечність не згладжена й не усереднена.
+
+        Mills 2024 показує ЗРОСТАННЯ на всіх чотирьох сортах; заголовок
+        Carr 2024 каже, що норму можна знизити без втрати. Узяті плеча
+        Mills, бо саме вони транскрибовані числами, а розбіжність стоїть
+        видимою разом із тим, що її закрило б.
+        """
+        м = self._запис("xm.field_pea.rate_response.v1")["expert_model"]
+        с = м["contradictory_source_signs_are_visible"]
+        self.assertTrue(с["they_disagree"])
+        self.assertIn("Mills", с["this_model"])
+        self.assertIn("Carr", с["the_other_source"])
+        self.assertIn("НЕ згладжена", с["how_it_is_handled"])
+        self.assertTrue(с["what_would_resolve_it"])
 
     def test_59_соняшник_має_справжню_назву_про_гібриди(self):
         дж = self._запис("xm.sunflower.rate_response.v1")["source"]

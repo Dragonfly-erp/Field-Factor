@@ -146,6 +146,7 @@ def _огортаюча_перетинає_нуль(м):
     "SOWN_SEEDS_PER_SQ_M",          # посіяні насінини на квадратний метр
     "ESTABLISHED_PLANTS_PER_HA",    # фактичне стояння на гектар
     "ESTABLISHED_PLANTS_PER_SQ_M",  # фактичне стояння на квадратний метр
+    "GERMINABLE_SEEDS_PER_SQ_M",    # схожі насінини на квадратний метр
     "PURE_LIVE_SEEDS_PER_SQ_M",     # чисті живі насінини (PLS)
     "SOWN_KG_PER_HA",               # маса на гектар
 )
