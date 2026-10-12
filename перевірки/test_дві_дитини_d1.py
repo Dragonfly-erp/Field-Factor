@@ -176,6 +176,70 @@ class АдаптерСівби(unittest.TestCase):
         self.assertIsNone(адреса["sowing_year"])
 
 
+class ДваПолюсиДваПоходженняДляОБОХСкладових(unittest.TestCase):
+    """Приймання · 2×2 мусить існувати для ОБОХ складових.
+
+    Матриця була ЛИШЕ в норми, тому дитина «Гібрид / сорт» показувала
+    ТИШУ там, де мусила показати ПРИЧИНУ. Жодного числа генотипна
+    матриця не народжує: вона народжує чотири клітини, у кожної власна
+    названа причина порожнечі.
+    """
+
+    @staticmethod
+    def _матриця(сценарне=None):
+        from app.core.напрями import гібрид_d1 as D1
+        return D1._генотипна_матриця(сценарне)
+
+    def test_чотири_клітини_є_і_всі_порожні(self):
+        м = self._матриця()
+        self.assertEqual(м["poles"], ["past", "future"])
+        self.assertEqual(м["origins"], ["INTERNAL_FARM_EVIDENCE",
+                                        "EXTERNAL_LIBRARY_EVIDENCE"])
+        self.assertEqual(м["filled_cell_count"], 0)
+        for полюс in ("past", "future"):
+            for пох in м["origins"]:
+                к = м[полюс][пох]
+                self.assertIsNone(к["signed_t_ha"])
+                self.assertIsNone(к["signed_uah_per_ha"])
+                self.assertEqual(к["state"], "NO_NUMBER_IN_THIS_CELL")
+
+    def test_КОЖНА_порожня_клітина_несе_НАЗВАНУ_причину(self):
+        м = self._матриця()
+        self.assertTrue(м["every_empty_cell_carries_a_named_reason"])
+        for полюс in ("past", "future"):
+            for пох in м["origins"]:
+                к = м[полюс][пох]
+                self.assertTrue(к["why_absent"], (полюс, пох))
+                self.assertTrue(к["empty_is_not_zero"])
+
+    def test_внутрішнє_походження_дає_найменшу_потрібну_дію(self):
+        м = self._матриця()
+        к = м["past"]["INTERNAL_FARM_EVIDENCE"]
+        self.assertIn("парного контрасту", к["why_absent"])
+        self.assertIn("два різні генотипи",
+                      к["smallest_action_that_would_fill_it"])
+
+    def test_зовнішнє_походження_несе_стан_самої_моделі(self):
+        сц = {"genotype": {
+            "state": "GENOTYPE_ERA_SLOPE_DOMAIN_EXCLUDES_THIS_FIELD",
+            "why": "область моделі це поле виключає"}}
+        м = self._матриця(сц)
+        к = м["future"]["EXTERNAL_LIBRARY_EVIDENCE"]
+        self.assertTrue(к["the_models_own_domain_excludes_this_field"])
+        self.assertEqual(к["model_state"],
+                         "GENOTYPE_ERA_SLOPE_DOMAIN_EXCLUDES_THIS_FIELD")
+        self.assertIn("виключає", к["why_absent"])
+
+    def test_клітини_НЕ_складаються_і_складова_НЕ_повна(self):
+        м = self._матриця()
+        self.assertFalse(м["cells_are_summable"])
+        self.assertIn("двічі", м["why_not_summable"])
+        self.assertTrue(м["this_component_is_not_numerically_complete"])
+        self.assertTrue(
+            м["the_rate_neither_hides_nor_supplies_the_genotype_number"])
+        self.assertTrue(м["a_genotype_passport_is_not_a_quantified_effect"])
+
+
 class ГотовністьПланування(unittest.TestCase):
 
     def test_кожен_кандидат_дії_несе_обидва_стани(self):
