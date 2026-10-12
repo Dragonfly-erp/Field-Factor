@@ -665,6 +665,139 @@ def _чутливість_край(страта, записана):
 )
 
 
+def _мтн_сценарій(модель_запис, страта, похідне, основа, умови, факт):
+    """ОКРЕМИЙ умовний сценарій на МОДЕЛЬОВАНІЙ М1000.
+
+    Приймання Власника, пункт 4: «Відсутність виміру має лишати
+    фактичний канал UNKNOWN, але НЕ автоматично вимикати дозволений
+    окремий сценарій.»
+
+    Тому фактичний канал тут не торкається зовсім: `D18` лишається, і
+    `may_produce_a_historical_number` далі хибне. Цей сценарій — інший
+    канал, і він прямо каже:
+
+      · записану масу збережено як записано;
+      · М1000 ПРИПУЩЕНА, з джерелом, смугою й роллю;
+      · похідна кількість показана з інтервалом, не точкою;
+      · невизначеність М1000 пронесена НАСКРІЗЬ у ΔY, а не схована
+        серединою інтервалу.
+
+    Де інтервал ПЕРЕТИНАЄ межу опори, оцінюється лише та його частина,
+    яка справді в опорі, і називається підсмуга М1000, яка її дає. Це
+    не екстраполяція: модель рахується всередині своєї опори. Де
+    інтервал цілком поза опорою, числа немає й бути не може.
+    """
+    м = модель_запис.get("expert_model") or {}
+    дов = страта.get("condition_reference") or {}
+    низ, верх = похідне.get("derived_low"), похідне.get("derived_high")
+    о_низ, о_верх = похідне.get("support_low"), похідне.get("support_high")
+    спільне = {
+        "is_a_modelled_input_scenario": True,
+        "is_not_the_factual_channel": True,
+        "factual_channel_remains_unknown_under_d18": True,
+        "substituting_an_assumption_does_not_make_the_tsw_measured": True,
+        "produces_no_canonical_money": True,
+        "produces_no_p2_booking": True,
+        "recorded_mass_is_kept_as_recorded": похідne_маса(похідне),
+        "assumed_tsw_g": похідне.get("thousand_seed_weight_assumed_g"),
+        "assumed_tsw_role": ((м.get("derived_rate_conversion") or {})
+                             .get("thousand_seed_weight") or {}).get("role"),
+        "assumed_tsw_source_url": ((м.get("derived_rate_conversion") or {})
+                                   .get("thousand_seed_weight") or {}).get(
+                                       "source_url"),
+        "derived_count_interval": [низ, верх],
+        "derived_count_unit": основа,
+        "formula": (м.get("derived_rate_conversion") or {}).get("formula"),
+        "a_confirmed_lot_value_replaces_this_assumption": True,
+    }
+    if Н.не_число(низ) or Н.не_число(верх) or Н.не_число(о_низ):
+        return dict(спільне, state="NO_DERIVED_INTERVAL_SO_NO_SCENARIO",
+                    signed_delta_y_t_ha=None, conditional_span_t_ha=None,
+                    why="похідного інтервалу немає, тому сценарій ні на "
+                        "чому будувати")
+    if похідне.get("state") == ПОХІДНЕ_ПОЗА:
+        return dict(спільне, state="DERIVED_INTERVAL_IS_WHOLLY_OUTSIDE_THE_"
+                                   "SUPPORT_SO_NO_SCENARIO",
+                    signed_delta_y_t_ha=None, conditional_span_t_ha=None,
+                    why="цілий похідний інтервал лежить поза випробуваною "
+                        "опорою моделі. Порахувати там означало б "
+                        "екстраполювати, а не оцінити")
+    # Частина інтервалу, яка СПРАВДІ в опорі.
+    в_низ, в_верх = max(низ, о_низ), min(верх, о_верх)
+    # Яка підсмуга М1000 дає цю частину. Більша М1000 дає МЕНШЕ насінин,
+    # тому межі міняються місцями.
+    маса = похідne_маса(похідне)
+    підсмуга = None
+    if маса:
+        г = float(маса) * 1000.0 * (1.0 if основа == "SOWN_SEEDS_PER_HA"
+                                    else 1.0)
+        підсмуга = [round(г / в_верх * 1000.0, 3),
+                    round(г / в_низ * 1000.0, 3)] if в_низ and в_верх else None
+    кінці = []
+    for імʼя, значення in (("DERIVED_LOW_COUNT_CLIPPED_TO_SUPPORT", в_низ),
+                           ("DERIVED_HIGH_COUNT_CLIPPED_TO_SUPPORT", в_верх)):
+        for альт_імʼя, альт in (("THE_LOW_EDGE_OF_THE_CONDITION_REFERENCE",
+                                 дов.get("low")),
+                                ("THE_HIGH_EDGE_OF_THE_CONDITION_REFERENCE",
+                                 дов.get("high"))):
+            if Н.не_число(альт) or abs(float(альт) - значення) < 1e-9:
+                continue
+            # Похідна кількість уже виражена у ВЛАСНОМУ базисі моделі,
+            # тому саме його тут і передаємо. Передавати записаний
+            # масовий базис означало б питати модель про кілограми,
+            # і вона справедливо відмовляла `RATE_UNIT_DOES_NOT_MATCH`.
+            відгук = Н.експертний_відгук(модель_запис, умови, значення,
+                                         float(альт), м.get("rate_basis"))
+            if відгук.get("state") != "EXPERT_RESPONSE_ESTIMATED":
+                кінці.append({"derived_endpoint": імʼя,
+                              "derived_rate": значення,
+                              "alternative": альт_імʼя,
+                              "alternative_rate": альт,
+                              "state": відгук.get("state"),
+                              "signed_delta_y_t_ha": None,
+                              "why": відгук.get("why")})
+                continue
+            дy = (None if факт is None else
+                  round(float(факт) * float(відгук["relative_central"]), 6))
+            кінці.append({
+                "derived_endpoint": імʼя, "derived_rate": значення,
+                "alternative": альт_імʼя, "alternative_rate": альт,
+                "state": ("MODELLED_PAIR_EFFECT_ESTIMATED" if дy is not None
+                          else БЕЗ_ВРОЖАЮ),
+                "signed_delta_y_t_ha": дy,
+                "relative_central": відгук.get("relative_central"),
+                "is_conditional_on_the_assumed_tsw": True,
+            })
+    числа = [к["signed_delta_y_t_ha"] for к in кінці
+             if к.get("signed_delta_y_t_ha") is not None]
+    return dict(
+        спільне,
+        state=("MODELLED_TSW_SCENARIO_ESTIMATED" if числа else
+               "MODELLED_TSW_SCENARIO_PRODUCED_NO_NUMBER"),
+        interval_was_clipped_to_the_support=(в_низ != низ or в_верх != верх),
+        clipped_count_interval=[в_низ, в_верх],
+        tsw_subrange_that_puts_the_count_inside_the_support_g=підсмуга,
+        why_clipping_is_not_extrapolation=(
+            "модель рахується ВСЕРЕДИНІ своєї опори. Відсічено саме ту "
+            "частину інтервалу, якої опора не покриває, і названо "
+            "підсмугу М1000, яка дає решту"),
+        effects_by_derived_endpoint=кінці,
+        signed_delta_y_t_ha=None,
+        why_no_single_number=(
+            "невизначеність М1000 пронесена НАСКРІЗЬ: єдиного числа тут "
+            "немає, бо немає єдиної М1000. Середина інтервалу не є "
+            "відповіддю й показується лише як орієнтир"),
+        conditional_span_t_ha=([min(числа), max(числа)] if числа else None),
+        span_is_attributable_to_the_tsw_assumption=True,
+        a_span_from_an_assumption_is_not_a_confidence_interval=True,
+    )
+
+
+def похідne_маса(похідне):
+    """Записана маса, збережена як записано."""
+    return (похідне or {}).get("recorded_mass_kg_per_ha")
+
+
 def _названі_пари(модель_запис, страта, норма, основа, умови, факт):
     """Ефект КОЖНОЇ названої альтернативи проти записаної норми.
 
@@ -1139,6 +1272,22 @@ def _оцінити_експертно(культура, контекст, за�
             a_conditional_band_in_the_recorded_unit_is_shown=True)
         if ткв_факт is None:
             # `D18` · ПОРОЖНЯ З ПРИЧИНОЮ, а не з нулем і не з припущенням.
+            #
+            # Але відсутність виміру НЕ вимикає дозволеного ОКРЕМОГО
+            # сценарію на модельованій М1000 (приймання, пункт 4). Він
+            # їде поруч, у власному каналі, і фактичного не торкається.
+            спільне = dict(
+                спільне,
+                modelled_tsw_scenario=_мтн_сценарій(
+                    модель_запис, Н._страта(м, умови(контекст))[0] or {},
+                    похідне, основа, умови(контекст), 
+                    (знак or {}).get("actual_yield_t_ha")),
+                the_modelled_scenario_is_a_separate_channel=True,
+                the_modelled_scenario_does_not_restore_the_factual_number=(
+                    "D18 говорить про ФАКТИЧНУ МТН партії. Модельований "
+                    "якір відчиняє умовний сценарій, а не історичне "
+                    "число: підстановка припущення не робить М1000 "
+                    "виміряною"))
             return dict(
                 спільне, state=Н.МАСА_БЕЗ_ТКВ,
                 suitability=НЕ_ОЦІНЮВАНА,
