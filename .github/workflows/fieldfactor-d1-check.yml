@@ -16,6 +16,9 @@ on:
       - "перевірки/test_середовище_переносу.py"
       - "перевірки/test_двополюсна_норма.py"
       - "перевірки/test_експертна_норма.py"
+      - "перевірки/test_d1_tsw_envelope.py"
+      - "перевірки/test_d1_future_bounds.py"
+      - "tests/check_screen03_tsw_envelope.js"
       - "перевірки/test_сигнал_планувальника.py"
       - "перевірки/test_канонічна_матриця.py"
       - "перевірки/test_фазова_погода.py"
@@ -125,6 +128,11 @@ jobs:
       # кривої й окремий потік грошей.
       - name: Expert rate response · assumptions visible, units never converted
         run: python -X utf8 "перевірки/test_експертна_норма.py"
+      - name: D1 uncertainty envelopes and signed interval transport
+        run: |
+          python -X utf8 "перевірки/test_d1_tsw_envelope.py"
+          python -X utf8 "перевірки/test_d1_future_bounds.py"
+          node "tests/check_screen03_tsw_envelope.js"
       - name: Screen 03 expert rate response · both directions, nothing dressed as proven
         run: node "tests/check_screen03_rate_expert_response.js"
       # Майбутній споживач Planning мусить читати цілий сигнал КЛЮЧАМИ,

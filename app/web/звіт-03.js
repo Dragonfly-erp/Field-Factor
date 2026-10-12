@@ -1421,6 +1421,8 @@ window.Фактор03 = (() => {
   const d1TswEndpoints={
     DERIVED_LOW_COUNT_CLIPPED_TO_SUPPORT:'нижній кінець похідної кількості (у опорі)',
     DERIVED_HIGH_COUNT_CLIPPED_TO_SUPPORT:'верхній кінець похідної кількості (у опорі)',
+    INTERIOR_CURVE_ANCHOR:'внутрішня вершина кривої',
+    INTERIOR_RESPONSE_KNOT:'внутрішня опорна точка кривої',
   };
   function d1TswScenarioMarkup(e) {
     const с=e?.modelled_tsw_scenario;
@@ -1434,7 +1436,7 @@ window.Фактор03 = (() => {
       ? `<p class="е03-tsw-derived">Похідна кількість: <b>${esc(d1RateNumber(с.derived_count_interval[0],с.derived_count_unit))} – ${esc(d1RateNumber(с.derived_count_interval[1],с.derived_count_unit))}</b>${с.formula?` <small>${esc(String(с.formula))}</small>`:''}.</p>`:'';
     const відсік=с.interval_was_clipped_to_the_support&&(с.clipped_count_interval||[]).length===2
       ? `<p class="е03-tsw-clip">Оцінюється лише та частина інтервалу, яка справді в опорі: <b>${esc(d1RateNumber(с.clipped_count_interval[0],с.derived_count_unit))} – ${esc(d1RateNumber(с.clipped_count_interval[1],с.derived_count_unit))}</b>${(с.tsw_subrange_that_puts_the_count_inside_the_support_g||[]).length===2?`, і дає її підсмуга М1000 <b>${esc((с.tsw_subrange_that_puts_the_count_inside_the_support_g||[]).join('–'))} г</b>`:''}. ${esc(apiText(с.why_clipping_is_not_extrapolation)||'')}</p>`:'';
-    const рядки=(с.effects_by_derived_endpoint||[]).map(к=>{
+    const рядки=(с.effects_by_derived_rate||с.effects_by_derived_endpoint||[]).map(к=>{
       const є=isApiNumber(к.signed_delta_y_t_ha);
       const n=є?Number(к.signed_delta_y_t_ha):null;
       const тон=n===null?'neutral':n>0?'positive':n<0?'negative':'neutral';
@@ -1445,8 +1447,24 @@ window.Фактор03 = (() => {
         +(є?`<strong class="${тон}">${esc(d1SignedTonnes(к.signed_delta_y_t_ha))}</strong>`
             :`<em class="е03-expert-absent">числа немає — ${esc(apiText(к.state)||'')}${к.why?` · ${esc(apiText(к.why))}`:''}</em>`)
         +'</li>';}).join('');
-    const смуга=(с.conditional_span_t_ha||[]).length===2&&isApiNumber(с.conditional_span_t_ha[0])
-      ? `<p class="е03-tsw-span">Умовний розкид через САМЕ ПРИПУЩЕННЯ М1000: <strong class="negative">${esc(d1SignedTonnes(с.conditional_span_t_ha[0]))}</strong> … <strong class="positive">${esc(d1SignedTonnes(с.conditional_span_t_ha[1]))}</strong>. Це розкид від припущення, а НЕ довірчий інтервал, і його середина відповіддю не є.</p>`:'';
+    const показСмуги=межі=>{
+      if(!Array.isArray(межі)||межі.length!==2||!межі.every(isApiNumber))return 'числа немає';
+      return межі.map(n=>`<strong class="${n>0?'positive':n<0?'negative':'neutral'}">${esc(d1SignedTonnes(n))}</strong>`).join(' … ');
+    };
+    const окремі=(с.effects_by_alternative||[]).map(а=>{
+      const назва=esc(d1TswAltWords[а.alternative]||а.alternative);
+      const опора=а.alternative_applicability==='TESTED_SUPPORT_EDGE_NOT_A_RECOMMENDATION'
+        ? ' · випробуваний край, не рекомендація':'';
+      const повний=а.covers_the_whole_supported_interval;
+      return `<li class="е03-tsw-alternative"><b>${назва}</b> ${esc(d1RateNumber(а.alternative_rate,с.derived_count_unit))}${опора}.
+        <p>Лише припущення М1000, за центральних параметрів кривої: ${показСмуги(а.tsw_only_span_t_ha)}.</p>
+        <p class="е03-tsw-span">М1000 та оголошена чутливість відгуку: ${показСмуги(а.conditional_span_t_ha)}.</p>
+        ${!повний?'<p>Повний інтервал для цієї альтернативи не оцінено.</p>':''}</li>`;
+    }).join('');
+    const смуга=окремі
+      ? `<ul class="е03-tsw-alternatives">${окремі}</ul><p>Кожна альтернатива порівнюється окремо з похідною нормою A. Ці результати не складаються. Діапазони є умовними сценаріями, а не довірчими інтервалами; середина не є відповіддю.</p>`
+      : (с.conditional_span_t_ha||[]).length===2
+        ? `<p class="е03-tsw-span">Загальний розкид показаних сценаріїв: ${показСмуги(с.conditional_span_t_ha)}. Він охоплює різні альтернативи та припущення, не є оцінкою однієї дії чи довірчим інтервалом.</p>`:'';
     const немаЧисла=с.why_no_single_number
       ? `<p class="е03-tsw-why">${esc(apiText(с.why_no_single_number))}</p>`:'';
     const чому=с.why?`<p class="е03-tsw-why">${esc(apiText(с.why))}</p>`:'';

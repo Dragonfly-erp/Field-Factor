@@ -38,6 +38,7 @@
 запиту.
 """
 import decimal
+import math
 
 from app.core.напрями.наука import не_число  # noqa: F401
 
@@ -817,12 +818,15 @@ def _мтн_сценарій(модель_запис, страта, похідн
         "formula": (м.get("derived_rate_conversion") or {}).get("formula"),
         "a_confirmed_lot_value_replaces_this_assumption": True,
     }
-    if Н.не_число(низ) or Н.не_число(верх) or Н.не_число(о_низ):
+    if (any(Н.не_число(x) or not math.isfinite(x)
+            for x in (низ, верх, о_низ, о_верх))
+            or низ > верх or о_низ > о_верх):
         return dict(спільне, state="NO_DERIVED_INTERVAL_SO_NO_SCENARIO",
                     signed_delta_y_t_ha=None, conditional_span_t_ha=None,
                     why="похідного інтервалу немає, тому сценарій ні на "
                         "чому будувати")
-    if похідне.get("state") == ПОХІДНЕ_ПОЗА:
+    if (похідне.get("state") == ПОХІДНЕ_ПОЗА
+            or верх < о_низ or низ > о_верх):
         return dict(спільне, state="DERIVED_INTERVAL_IS_WHOLLY_OUTSIDE_THE_"
                                    "SUPPORT_SO_NO_SCENARIO",
                     signed_delta_y_t_ha=None, conditional_span_t_ha=None,
@@ -840,52 +844,96 @@ def _мтн_сценарій(модель_запис, страта, похідн
                                     else 1.0)
         підсмуга = [round(г / в_верх * 1000.0, 3),
                     round(г / в_низ * 1000.0, 3)] if в_низ and в_верх else None
-    кінці = []
-    # Та сама поправка, що в названих парах: край смуги, яку джерело
-    # лише ВИПРОБУВАЛО, не є його рекомендацією, і сценарій не має
-    # права називати його інакше, ніж фактичний маршрут поруч.
+    # For a fixed B, f(B)/f(A)-1 is monotone in positive f(A).
+    # The implemented curve is piecewise linear or two-sided quadratic:
+    # extrema occur at interval edges, response knots or the curve anchor.
+    # This is an exact finite set for those shapes, not a sampled grid.
+    точки = {
+        float(в_низ): "DERIVED_LOW_COUNT_CLIPPED_TO_SUPPORT",
+        float(в_верх): "DERIVED_HIGH_COUNT_CLIPPED_TO_SUPPORT",
+    }
+    вузли = ([(float(x), "INTERIOR_RESPONSE_KNOT")
+               for x, _ in страта["response_points"]]
+              if страта.get("response_points") else
+              [(страта.get("optimum_rate"), "INTERIOR_CURVE_ANCHOR")])
+    for значення, імʼя in вузли:
+        if not Н.не_число(значення) and в_низ < float(значення) < в_верх:
+            точки[float(значення)] = імʼя
+    ефекти, альтернативи = [], []
     рід = рід_довідки(страта)
     придатність_альт = ("SOURCE_RECOMMENDED_FOR_THIS_STRATUM"
                         if рід == Н.РЕКОМЕНДОВАНА_СМУГА
                         else "TESTED_SUPPORT_EDGE_NOT_A_RECOMMENDATION")
-    for імʼя, значення in (("DERIVED_LOW_COUNT_CLIPPED_TO_SUPPORT", в_низ),
-                           ("DERIVED_HIGH_COUNT_CLIPPED_TO_SUPPORT", в_верх)):
-        for альт_імʼя, альт in (("THE_LOW_EDGE_OF_THE_CONDITION_REFERENCE",
-                                 дов.get("low")),
-                                ("THE_HIGH_EDGE_OF_THE_CONDITION_REFERENCE",
-                                 дов.get("high"))):
-            if Н.не_число(альт) or abs(float(альт) - значення) < 1e-9:
-                continue
-            # Похідна кількість уже виражена у ВЛАСНОМУ базисі моделі,
-            # тому саме його тут і передаємо. Передавати записаний
-            # масовий базис означало б питати модель про кілограми,
-            # і вона справедливо відмовляла `RATE_UNIT_DOES_NOT_MATCH`.
-            відгук = Н.експертний_відгук(модель_запис, умови, значення,
-                                         float(альт), м.get("rate_basis"))
-            if відгук.get("state") != "EXPERT_RESPONSE_ESTIMATED":
-                кінці.append({"derived_endpoint": імʼя,
-                              "derived_rate": значення,
-                              "alternative": альт_імʼя,
-                              "alternative_rate": альт,
-                              "alternative_applicability": придатність_альт,
-                              "state": відгук.get("state"),
-                              "signed_delta_y_t_ha": None,
-                              "why": відгук.get("why")})
-                continue
-            дy = (None if факт is None else
-                  round(float(факт) * float(відгук["relative_central"]), 6))
-            кінці.append({
+    for альт_імʼя, альт in (("THE_LOW_EDGE_OF_THE_CONDITION_REFERENCE",
+                             дов.get("low")),
+                            ("THE_HIGH_EDGE_OF_THE_CONDITION_REFERENCE",
+                             дов.get("high"))):
+        рядок = {
+            "alternative": альт_імʼя, "alternative_rate": альт,
+            "alternative_applicability": придатність_альт,
+            "tsw_only_span_t_ha": None, "conditional_span_t_ha": None,
+            "relative_span": None,
+            "covers_the_whole_supported_interval": False,
+        }
+        if Н.не_число(альт):
+            альтернативи.append(dict(
+                рядок, state="ALTERNATIVE_IS_NOT_DECLARED_BY_THIS_STRATUM"))
+            continue
+        для_альт = []
+        for значення, імʼя in sorted(точки.items()):
+            # Identity A=B is a computed zero inside this interval,
+            # not an absent effect. The factual channel remains UNKNOWN.
+            відгук = Н.експертний_відгук(
+                модель_запис, умови, значення, float(альт),
+                м.get("rate_basis"))
+            ефект = {
                 "derived_endpoint": імʼя, "derived_rate": значення,
                 "alternative": альт_імʼя, "alternative_rate": альт,
                 "alternative_applicability": придатність_альт,
-                "state": ("MODELLED_PAIR_EFFECT_ESTIMATED" if дy is not None
-                          else БЕЗ_ВРОЖАЮ),
-                "signed_delta_y_t_ha": дy,
-                "relative_central": відгук.get("relative_central"),
+                "state": відгук.get("state"),
+                "signed_delta_y_t_ha": None,
+                "signed_delta_y_low_t_ha": None,
+                "signed_delta_y_high_t_ha": None,
                 "is_conditional_on_the_assumed_tsw": True,
-            })
-    числа = [к["signed_delta_y_t_ha"] for к in кінці
-             if к.get("signed_delta_y_t_ha") is not None]
+            }
+            if відгук.get("state") == "EXPERT_RESPONSE_ESTIMATED":
+                for ключ in ("relative_low", "relative_central", "relative_high"):
+                    ефект[ключ] = відгук[ключ]
+                ефект["sensitivity_multipliers"] = відгук["sensitivity_multipliers"]
+                ефект["state"] = ("MODELLED_PAIR_EFFECT_ESTIMATED"
+                                   if факт is not None else БЕЗ_ВРОЖАЮ)
+                if факт is not None:
+                    ефект["signed_delta_y_t_ha"] = round(
+                        float(факт) * відгук["relative_central"], 6)
+                    межі = [round(float(факт) * відгук[к], 6)
+                            for к in ("relative_low", "relative_high")]
+                    ефект["signed_delta_y_low_t_ha"] = min(межі)
+                    ефект["signed_delta_y_high_t_ha"] = max(межі)
+            else:
+                ефект["why"] = відгук.get("why")
+            для_альт.append(ефект)
+        ефекти.extend(для_альт)
+        # A refused interior point invalidates a full-interval envelope.
+        # Retain the refusal and the valid individual evaluations.
+        повний = all("relative_central" in к for к in для_альт)
+        рядок["covers_the_whole_supported_interval"] = повний
+        рядок["state"] = ("MODELLED_PAIR_EFFECT_ESTIMATED"
+                           if повний and факт is not None else
+                           БЕЗ_ВРОЖАЮ if повний else
+                           "SUPPORTED_INTERVAL_NOT_FULLY_ESTIMABLE")
+        if повний:
+            відносні = [к[ім] for к in для_альт
+                        for ім in ("relative_low", "relative_high")]
+            рядок["relative_span"] = [min(відносні), max(відносні)]
+            if факт is not None:
+                центри = [к["signed_delta_y_t_ha"] for к in для_альт]
+                межі = [к[ім] for к in для_альт for ім in
+                         ("signed_delta_y_low_t_ha", "signed_delta_y_high_t_ha")]
+                рядок["tsw_only_span_t_ha"] = [min(центри), max(центри)]
+                рядок["conditional_span_t_ha"] = [min(межі), max(межі)]
+        альтернативи.append(рядок)
+    числа = [ч for а in альтернативи
+             for ч in (а["conditional_span_t_ha"] or [])]
     return dict(
         спільне,
         state=("MODELLED_TSW_SCENARIO_ESTIMATED" if числа else
@@ -897,7 +945,13 @@ def _мтн_сценарій(модель_запис, страта, похідн
             "модель рахується ВСЕРЕДИНІ своєї опори. Відсічено саме ту "
             "частину інтервалу, якої опора не покриває, і названо "
             "підсмугу М1000, яка дає решту"),
-        effects_by_derived_endpoint=кінці,
+        effects_by_derived_endpoint=[к for к in ефекти
+                                    if к["derived_endpoint"].startswith("DERIVED_")],
+        effects_by_derived_rate=ефекти,
+        effects_by_alternative=альтернативи,
+        alternatives_must_not_be_summed=True,
+        interval_method="CURVE_EDGES_AND_INTERIOR_EXTREMA_WITH_DECLARED_SENSITIVITY",
+        interval_method_version="tsw-envelope/1.0.0",
         signed_delta_y_t_ha=None,
         why_no_single_number=(
             "невизначеність М1000 пронесена НАСКРІЗЬ: єдиного числа тут "
@@ -905,7 +959,10 @@ def _мтн_сценарій(модель_запис, страта, похідн
             "відповіддю й показується лише як орієнтир"),
         conditional_span_t_ha=([min(числа), max(числа)] if числа else None),
         condition_reference_kind=рід,
-        span_is_attributable_to_the_tsw_assumption=True,
+        span_is_attributable_to_the_tsw_assumption=False,
+        aggregate_span_sources=["ASSUMED_TSW", "ALTERNATIVE_CHOICE",
+                                "DECLARED_RESPONSE_SENSITIVITY"],
+        aggregate_span_is_not_a_single_action_estimate=True,
         a_span_from_an_assumption_is_not_a_confidence_interval=True,
     )
 

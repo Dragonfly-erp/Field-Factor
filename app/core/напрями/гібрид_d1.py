@@ -2650,10 +2650,13 @@ def _зовнішнє_майбутнє(світове, знак, контекс�
         evidence_class=Н.ЕКСПЕРТНА_МОДЕЛЬ,
         evidence_strength=експертний.get("evidence_strength"),
         signed_conditional_delta_y=плюс,
-        signed_low_t_ha=abs(експертний.get("signed_delta_y_high_t_ha") or 0.0)
-        or None,
-        signed_high_t_ha=abs(експертний.get("signed_delta_y_low_t_ha") or 0.0)
-        or None,
+        # Зміна орієнтації контрасту: [L, U] -> [-U, -L].
+        # Модуль стирає знак, а "or None" стирає розрахований нуль.
+        # Це перенесення меж чинного читання, не нова майбутня модель.
+        signed_low_t_ha=(None if експертний.get("signed_delta_y_high_t_ha")
+                         is None else -експертний["signed_delta_y_high_t_ha"]),
+        signed_high_t_ha=(None if експертний.get("signed_delta_y_low_t_ha")
+                          is None else -експертний["signed_delta_y_low_t_ha"]),
         uncertainty_kind=експертний.get("uncertainty_kind"),
         positive_prospective_gross_opportunity_t_ha=плюс,
         positive_prospective_gross_uah_per_ha=експертний.get(
