@@ -4221,6 +4221,107 @@
     "linear_scaling_to_an_arbitrary_density_change_permitted": false,
     "why_linear_scaling_is_not_merely_forbidden_but_meaningless_here": "the source reports no density steps and no yield at any of them, so there is no slope to scale: the record carries a recommended band and nothing that could be multiplied"
    }
+  },
+  {
+   "evidence_id": "ev.maize.genotype.fao_index_vs_yield.poltava.2024",
+   "model_version": "global-crop-response-evidence/1.1.0",
+   "subtype": "GENOTYPE",
+   "crop_group": "maize",
+   "crop_scientific_name": "Zea mays L.",
+   "role": "CONTEXT_ONLY",
+   "why_this_record_exists": "the Owner asks D1 for a genotype number. The only genotype dimension this farm records for its hybrids is the FAO maturity index. This source measures exactly that relationship in the same agro-zone family and finds it WEAK, which is why no FAO-to-tonnes slope is created. The record therefore carries the refusal's evidence, not a transferable effect",
+   "source": {
+    "authors": "Yurchenko S., Stepanenko B., Khachaturian A.",
+    "year": 2024,
+    "title": "Grain yield of corn hybrids depends on their maturity group",
+    "journal": "Scientific Progress & Innovations 27(4):66-71",
+    "doi": "10.31210/spi2024.27.04.11",
+    "url": "https://journals.pdau.edu.ua/visnyk/article/view/1997",
+    "publication_type": "MULTI_HYBRID_DEMONSTRATION_TRIAL",
+    "studies": 1,
+    "sites": null,
+    "countries": 1,
+    "region": "Poltava region, Left-Bank Forest-Steppe of Ukraine",
+    "design": "16 maize hybrids of different maturity groups over 2023 and 2024: 50 per cent medium early (FAO 201-300), 37.5 per cent medium ripe (FAO 301-400), 12.5 per cent medium late (FAO 401-500)",
+    "comparator_control": "hybrids of a lower FAO maturity index",
+    "comparator_treatment": "hybrids of a higher FAO maturity index"
+   },
+   "effect": {
+    "kind": "CORRELATION_ONLY_NO_TRANSFERABLE_CONTRAST",
+    "fao_index_vs_grain_yield_r": 0.1299,
+    "fao_index_vs_preharvest_moisture_r": 0.3622,
+    "observed_yield_range_t_ha": [
+     9.02,
+     15.28
+    ],
+    "variance_attribution_percent": {
+     "hybrid_characteristics": 40.4,
+     "weather": 31.7,
+     "their_interaction": 24.5,
+     "other": 3.4
+    },
+    "ratio_treatment_over_control": null,
+    "percent": null,
+    "is_a_transferable_number": false
+   },
+   "uncertainty": {
+    "type": "SOURCE_REPORTS_CORRELATION_COEFFICIENTS_ONLY",
+    "low": null,
+    "central": null,
+    "high": null,
+    "note": "the abstract reports r values without a significance test or p-value, and no standard error is transcribed or invented"
+   },
+   "gates": {
+    "crop_group": [
+     "maize"
+    ],
+    "requires_recorded": [
+     "genotype_fao_index"
+    ],
+    "excludes": [
+     "any use as an FAO-to-tonnes slope: r = 0.1299 is the source's own measurement that this relationship is WEAK, so turning it into a coefficient would invert the finding",
+     "any use as the effect of replacing one NAMED commercial hybrid with another: this trial ranks hybrids, it does not estimate a substitution contrast transferable to a named field"
+    ]
+   },
+   "what_it_establishes": [
+    "genotype matters a great deal: hybrid characteristics are credited with 40.4 per cent of yield formation, more than weather at 31.7",
+    "the spread between hybrids in one region and two years is wide, 9.02 to 15.28 t/ha",
+    "the FAO maturity index is a WEAK predictor of grain yield (r = +0.1299) and a clearly stronger one of pre-harvest grain moisture (r = +0.3622)"
+   ],
+   "what_it_does_not_establish": [
+    "any signed yield contrast between two NAMED hybrids on a named field",
+    "any slope from the FAO index to tonnes per hectare",
+    "that this farm's own recorded hybrids rank the way these 16 did"
+   ],
+   "overlap_claim_id": "overlap.d1.genotype_vs_rate",
+   "verified": {
+    "primary_source_read": "ABSTRACT_ONLY",
+    "date": "2026-10-12",
+    "method": "the journal's own article page was read, which carries the abstract, the design and the reported coefficients. The full text PDF was not opened in this environment",
+    "confirmed": [
+     "r = +0.1299 for the FAO index against yield",
+     "r = +0.3622 for the FAO index against pre-harvest grain moisture",
+     "16 hybrids, 2023 and 2024, Poltava region",
+     "yield range 9.02 to 15.28 t/ha",
+     "variance attribution 40.4 / 31.7 / 24.5 / 3.4 per cent"
+    ],
+    "could_not_be_confirmed": [
+     "per-hybrid yield tables and dispersion",
+     "whether any pair of hybrids differed significantly"
+    ]
+   },
+   "mapping": {
+    "how_the_control_is_verified": null,
+    "alternative_is_a_treatment_class_not_a_rate": null,
+    "density_step_magnitude_published_in_text": false,
+    "linear_scaling_to_an_arbitrary_density_change_permitted": false,
+    "why_context_only": "the record carries two CORRELATION coefficients and a variance attribution, not a contrast. r = +0.1299 between the FAO index and yield is the source's own measurement that this relationship is WEAK; turning it into a coefficient would invert the finding. The hybrid ranking belongs to that trial's own 16 hybrids and does not transfer to a named hybrid on a named field, so this record justifies the genotype refusal and carries no number"
+   },
+   "transfer": {
+    "same_crop_group": true,
+    "same_agro_zone_family": "Left-Bank Forest-Steppe of Ukraine, which is the same zone family as this farm. That makes the record RELEVANT context and still does not make a ranking into a substitution contrast",
+    "what_would_have_to_be_true_to_use_a_number": "a published signed contrast between two NAMED genotypes under conditions exchangeable with this field, or the farm's own paired contrast of two genotypes in one season"
+   }
   }
  ],
  "next_verification_targets": [

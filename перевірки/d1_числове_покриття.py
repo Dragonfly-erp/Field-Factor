@@ -34,6 +34,8 @@ import sys
 if str(КОРІНЬ) not in sys.path:
     sys.path.insert(0, str(КОРІНЬ))
 
+from app.core.напрями import сценарне_число as СЧ   # noqa: E402
+
 ВЕРСІЯ = "d1-numeric-coverage/1.0.0"
 
 # Куди ляже приватний машинний результат. Під приватним коренем, тому
@@ -144,6 +146,16 @@ def рядки(дані, поля):
                     "pricing_class": гр.get("pricing_class"),
                     "uncertainty": с_рядок.get("sensitivity_multipliers"),
                     "state": с_рядок.get("state"),
+                    # F2: приклáдна до дії чутливість і просто
+                    # обчислена — різні речі, і знаменник у них різний.
+                    "farm_action_feasible": с_рядок.get(
+                        "farm_action_feasible"),
+                    "model_is_evaluable": с_рядок.get("model_is_evaluable"),
+                    "operative_dimensions": с_рядок.get(
+                        "operative_dimensions"),
+                    "zero_is_imposed_by_the_assumed_symmetry": с_рядок.get(
+                        "zero_is_imposed_by_the_assumed_symmetry"),
+                    "recorded_rate_state": с_рядок.get("recorded_rate_state"),
                     "missing_reason": с_рядок.get("why"),
                     # Три потоки лишаються роздільними в КОЖНОМУ рядку.
                     "fact_numeric_effect_present": факт_є,
@@ -187,6 +199,10 @@ def звести(із, реєстр):
     ціна_клас = collections.Counter()
     клітини = collections.defaultdict(collections.Counter)
     входи = collections.Counter()
+    здійсненні = collections.Counter()
+    поля_здійсненні = set()
+    накладені_нулі = collections.Counter()
+    без_предиката = collections.Counter()
     for р in із:
         ід, складова = р["field_id"], р["component"]
         if р["fact_numeric_effect_present"]:
@@ -202,6 +218,14 @@ def звести(із, реєстр):
         стани[складова][р["state"]] += 1
         if складова == "SEEDING_DENSITY":
             входи[р["input_fact_class"]] += 1
+            if р["signed_delta_y_central"] is not None:
+                здійсненні[bool(р["farm_action_feasible"])] += 1
+                if р["farm_action_feasible"]:
+                    поля_здійсненні.add(р["field_id"])
+                if р["zero_is_imposed_by_the_assumed_symmetry"]:
+                    накладені_нулі[р["crop"]] += 1
+                if not (р["operative_dimensions"] or []):
+                    без_предиката[р["crop"]] += 1
             for імʼя, к in (р["sparse_2x2_cells"] or {}).items():
                 клітини[імʼя]["число" if к.get("signed_t_ha") is not None
                                else "порожньо"] += 1
@@ -218,6 +242,10 @@ def звести(із, реєстр):
         "scenario_pricing_classes": dict(ціна_клас),
         "sparse_2x2_cells": {к: dict(v) for к, v in клітини.items()},
         "input_fact_classes": dict(входи),
+        "sensitivity_farm_action_feasible": dict(здійсненні),
+        "fields_with_a_feasible_sensitivity": len(поля_здійсненні),
+        "model_imposed_zeros_by_crop": dict(накладені_нулі),
+        "no_operative_condition_by_crop": dict(без_предиката),
     }
 
 
@@ -251,6 +279,17 @@ def перевірити(корінь, farm):
         for стан, скільки in sorted(стани.items(), key=lambda п: -п[1]):
             print("       %-54s %d" % (стан, скільки))
     print()
+    print("    СЦЕНАРІЙ · приклáдний до дії господарства .... %d полів"
+          % зведення["fields_with_a_feasible_sensitivity"])
+    print("       поле-сезонів здійсненних/ні: %s"
+          % зведення["sensitivity_farm_action_feasible"])
+    print("    НАКЛАДЕНІ моделлю нулі (не виявлені): %s"
+          % (зведення["model_imposed_zeros_by_crop"] or "немає"))
+    print("    БЕЗ дієвої умови страти (та сама крива на кожному полі):")
+    for культура, скільки in sorted(
+            зведення["no_operative_condition_by_crop"].items()):
+        print("       %-26s %d" % (str(культура)[:26], скільки))
+    print()
     print("    розріджена 2×2 · ПОЛЮС/ПОХОДЖЕННЯ (поле-сезонів):")
     for імʼя, лічба in sorted(зведення["sparse_2x2_cells"].items()):
         print("       %-44s %s" % (імʼя, dict(лічба)))
@@ -276,7 +315,7 @@ def перевірити(корінь, farm):
     # Сценарій НЕ має права надути фактичне покриття.
     сценарні_як_факт = [р for р in із
                         if р["signed_delta_y_central"] is not None
-                        and р["state"] == "SCENARIO_ESTIMATED"
+                        and р["state"] == СЧ.ОЦІНЕНО
                         and р["fact_numeric_effect_present"] is True
                         and р["component"] == "GENOTYPE"]
     каже(not сценарні_як_факт,
@@ -292,7 +331,7 @@ def перевірити(корінь, farm):
     # Нуль не з'являється замість невідомого.
     нулі = [р for р in із
             if р["signed_delta_y_central"] == 0
-            and р["state"] != "SCENARIO_ESTIMATED"]
+            and р["state"] != СЧ.ОЦІНЕНО]
     каже(not нулі, "порожнє НІДЕ не стало нулем",
          "таких рядків: %d" % len(нулі))
     # Кожна відмова названа.
