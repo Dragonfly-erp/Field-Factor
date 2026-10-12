@@ -397,6 +397,17 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 .екран-03 .е03-expert-main{margin-top:7px!important}
 /* ОБЧИСЛЕНИЙ НУЛЬ · нейтральний тон. Збіг норми з довідкою не
    є втратою, тому червоним він стояти не має. */
+.екран-03 .е03-expert-qualitative strong.neutral,
+.екран-03 .е03-expert-identity strong.neutral{
+  color: var(--е03-нейтраль, #475569)!important;
+}
+.екран-03 .е03-expert-pairs{margin-top:6px!important}
+.екран-03 .е03-expert-pairs li{margin-bottom:3px!important}
+.екран-03 .е03-expert-identity{
+  margin-top:6px!important;
+  padding-top:5px;
+  border-top:1px solid #ecdcb4;
+}
 .екран-03 .е03-expert-zero strong.neutral{
   color: var(--е03-нейтраль, #475569)!important;
 }

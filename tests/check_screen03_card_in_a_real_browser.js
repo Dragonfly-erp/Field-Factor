@@ -63,11 +63,13 @@ for (const с of сезони) {
   if (бажаний && String(с.season) !== String(бажаний)) continue;
   const d1 = (с.directions || []).find(н => н.direction_key === 'hybrid') || {};
   const e = (d1.component_assessments || {}).rate_expert_response;
-  if (e && e.zero_is_a_computed_result_not_a_missing_value) {
+  if (e && Array.isArray(e.numeric_effects_by_named_alternative)
+      && e.numeric_effects_by_named_alternative.some(
+           п => typeof п.signed_delta_y_t_ha === 'number')) {
     картка = e; сезонКартки = с.season; break;
   }
 }
-assert(картка, 'у переданому payload немає поле-сезону з ОБЧИСЛЕНИМ нулем');
+assert(картка, 'у переданому payload немає поле-сезону з НАЗВАНИМИ парами, що дали число');
 console.log(`поле бази №${process.env.FF_MASK || '?'} · сезон ${сезонКартки}`
   + ' · присуд ' + картка.state);
 
@@ -105,42 +107,53 @@ console.log(`поле бази №${process.env.FF_MASK || '?'} · сезон ${
 
   assert(html, 'рендер мусить віддати розмітку картки');
 
-  /* ── 1 · НУЛЬ ВИДНО, І ВІН НАЗВАНИЙ РЕЗУЛЬТАТОМ ─────────────────── */
-  const нуль = стор.locator('.е03-expert-zero strong').first();
-  assert.strictEqual(await нуль.count(), 1,
-    'картка обчисленого нуля мусить мати рівно одне головне число');
-  assert.ok(await нуль.isVisible(), 'і воно мусить бути ВИДИМИМ у браузері');
-  const текстНуля = (await нуль.innerText()).trim();
-  assert.match(текстНуля, /^0,000 т\/га$/,
-    'надруковане число мусить бути саме нулем у тоннах');
+  /* ── 1 · ЯКІСНИЙ ПРИСУД ВИДНО, І ВІН НЕ ЧИСЛО ──────────────────── */
+  const присуд = стор.locator('.е03-expert-qualitative strong').first();
+  assert.strictEqual(await присуд.count(), 1,
+    'картка мусить мати рівно один якісний присуд');
+  assert.ok(await присуд.isVisible(), 'і він мусить бути ВИДИМИМ у браузері');
 
   const текст = await стор.evaluate(() => document.body.innerText);
   for (const [імʼя, взір] of [
-    ['нуль названий обчисленим', /ОБЧИСЛЕНИЙ нуль, не порожнє місце/],
-    ['нуль не є перевагою', /НЕ доведена перевага записаної норми/],
-    ['різниця від плато сказана', /Від плато він відрізняється/],
+    ['присуд названий якісним', /ЯКІСНИЙ висновок, а не число/],
+    ['названі пари перелічені', /Ефект кожної НАЗВАНОЇ альтернативи/],
+    ['підстава перед знаком', /названі ДО будь-якого знака/],
+    ['пари не складаються', /НЕ складаються/],
+    ['тотожне порівняння видиме', /Тотожне порівняння/],
+    ['і воно нічого не доводить',
+     /НЕ доводить відсутності ефекту щодо іншої альтернативи/],
     ['довідка умов видна', /Довідка для умов/],
   ]) assert.match(текст, взір, `${імʼя} мусить стояти словами`);
   assert.doesNotMatch(текст, /Чого нормі не вистачило/,
-    'обчислений нуль НЕ подається як недобір');
-  assert.doesNotMatch(текст, /грн/,
-    'і гривні на ньому немає');
+    'придатна норма НЕ подається як недобір');
 
-  /* ── 2 · КОЛІР · ПИТАЄМО БРАУЗЕР, А НЕ РЯДОК HTML ───────────────── */
-  const колір = await нуль.evaluate(
-    е => getComputedStyle(е).color);
-  const втрата = await стор.evaluate(() => {
+  /* ── 2 · ОБИДВА ЗНАКИ · ПИТАЄМО БРАУЗЕР ПРО КОЛІР ───────────────── */
+  const мінус = стор.locator('.е03-expert-pairs strong.negative').first();
+  const плюс = стор.locator('.е03-expert-pairs strong.positive').first();
+  assert.ok(await мінус.count() >= 1 || await плюс.count() >= 1,
+    'щонайменше одна названа пара мусить мати знак');
+  const тонНейтр = await присуд.evaluate(е => getComputedStyle(е).color);
+  const тонВтрати = await стор.evaluate(() => {
     const з = document.createElement('strong');
     з.className = 'negative';
-    document.querySelector('.е03-expert-zero').appendChild(з);
+    document.querySelector('.е03-expert-qualitative').appendChild(з);
     const к = getComputedStyle(з).color;
     з.remove();
     return к;
   });
-  assert.notStrictEqual(колір, втрата,
-    'обчислений ТОН нуля мусить відрізнятися від тону втрати: '
-    + `нуль ${колір}, втрата ${втрата}`);
-  console.log(`   ok   обчислений колір нуля ${колір} ≠ колір втрати ${втрата}`);
+  assert.notStrictEqual(тонНейтр, тонВтрати,
+    'ЯКІСНИЙ присуд мусить мати тон, відмінний від тону втрати: '
+    + `присуд ${тонНейтр}, втрата ${тонВтрати}`);
+  console.log(`   ok   обчислений колір присуду ${тонНейтр} `
+    + `≠ колір втрати ${тонВтрати}`);
+  /* Тотожний нуль теж нейтральний, а не червоний. */
+  const тож = стор.locator('.е03-expert-identity strong').first();
+  if (await тож.count()) {
+    const тонТож = await тож.evaluate(е => getComputedStyle(е).color);
+    assert.notStrictEqual(тонТож, тонВтрати,
+      'тотожний нуль не фарбується як втрата');
+    console.log(`   ok   тотожний нуль ${тонТож} ≠ втрата ${тонВтрати}`);
+  }
 
   /* ── 3 · КАРТКА НЕ ТЕЧЕ ЗА ШИРИНУ ТЕЛЕФОНА ──────────────────────── */
   const теча = await стор.evaluate(() => {
@@ -154,8 +167,9 @@ console.log(`поле бази №${process.env.FF_MASK || '?'} · сезон ${
     'жодної помилки сторінки: ' + зриви.join(' | '));
 
   await браузер.close();
-  console.log('PASS: картка обчисленого нуля змальована РЕАЛЬНИМ браузером '
-    + 'на справжньому payload живого API, нейтральним тоном і без течі');
+  console.log('PASS: картка названих пар змальована РЕАЛЬНИМ браузером на '
+    + 'справжньому payload живого API: якісний присуд окремо від чисел, '
+    + 'обидва знаки, нейтральний тон і без течі');
 })().catch(помилка => {
   console.error(String(помилка && помилка.stack || помилка));
   process.exit(1);

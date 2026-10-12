@@ -92,7 +92,14 @@ def _сценарії(d1):
 # присуду про ЗАПИСАНУ норму. Порожнє, нуль і межа роздільності тут три
 # різні класи, а не один.
 ІСТОРИЧНЕ_ЧИСЛО = "HISTORICAL_NUMBER_FROM_THE_RECORDED_RATE"
-ОБЧИСЛЕНИЙ_НУЛЬ = "COMPUTED_ZERO_RECORDED_RATE_IS_INSIDE_THE_REFERENCE"
+# Норма ВСЕРЕДИНІ довідки · якісний присуд плюс ефекти НАЗВАНИХ пар.
+#
+# Це НЕ відмова: присуд є, і числа є — просто не ОДНЕ. Попередня
+# редакція звала цей випадок «обчислений нуль», бо шар сам призначав
+# `B := A`; приймання Власника (пункт 3) це відкинуло, і разом із
+# семантикою мусив змінитися й клас покриття, інакше 42 поле-роки
+# падали б у «інша названа відмова» й читались як відмова.
+ПРИСУД_І_ПАРИ = "QUALITATIVE_VERDICT_PLUS_NAMED_PAIR_EFFECTS"
 МЕЖА_РОЗДІЛЬНОСТІ = "FLAT_OR_UNDETECTABLE_NOT_A_ZERO"
 ПОЗА_ОБЛАСТЮ = "REFUSED_OUTSIDE_THE_DECLARED_DOMAIN"
 МАСА_БЕЗ_МТН = "REFUSED_MASS_WITHOUT_A_MEASURED_THOUSAND_SEED_WEIGHT"
@@ -105,7 +112,7 @@ def _сценарії(d1):
 # тобто таблиця по культурах зливала саме те, що мусила розрізнити.
 КОРОТКО = {
     ІСТОРИЧНЕ_ЧИСЛО: "історичне число",
-    ОБЧИСЛЕНИЙ_НУЛЬ: "обчислений нуль",
+    ПРИСУД_І_ПАРИ: "присуд + названі пари",
     МЕЖА_РОЗДІЛЬНОСТІ: "межа роздільності",
     ПОЗА_ОБЛАСТЮ: "поза областю",
     МАСА_БЕЗ_МТН: "маса без МТН",
@@ -120,10 +127,10 @@ def _клас_покриття(оцінка):
     if not оцінка:
         return None
     стан = оцінка.get("state")
-    if оцінка.get("zero_is_a_computed_result_not_a_missing_value"):
-        return ОБЧИСЛЕНИЙ_НУЛЬ
     if оцінка.get("signed_delta_y_t_ha") is not None:
         return ІСТОРИЧНЕ_ЧИСЛО
+    if оцінка.get("numeric_effects_by_named_alternative") is not None:
+        return ПРИСУД_І_ПАРИ
     if оцінка.get("a_record_exists_but_its_unit_is_unreadable"):
         return ЗАПИС_НЕЧИТАНИЙ
     if стан == "NO_RECORDED_SEEDING_RATE_FOR_THIS_FIELD_SEASON":
@@ -238,8 +245,25 @@ def рядки(дані, поля):
                     "fact_route_state": оцінка.get("state"),
                     "fact_route_signed_delta_y_t_ha": оцінка.get(
                         "signed_delta_y_t_ha"),
-                    "fact_route_zero_is_computed": bool(оцінка.get(
-                        "zero_is_a_computed_result_not_a_missing_value")),
+                    # Скільки НАЗВАНИХ пар справді дали число, і скільки
+                    # з них якого знака. Інакше «присуд + названі пари»
+                    # не відрізнявся б від «присуд і нуль пар».
+                    "fact_route_named_pairs": len(
+                        оцінка.get("numeric_effects_by_named_alternative")
+                        or ()),
+                    "fact_route_named_pairs_with_a_number": sum(
+                        1 for п in (оцінка.get(
+                            "numeric_effects_by_named_alternative") or ())
+                        if п.get("signed_delta_y_t_ha") is not None),
+                    "fact_route_named_pair_signs": sorted({
+                        ("NEGATIVE" if п["signed_delta_y_t_ha"] < 0 else
+                         "POSITIVE" if п["signed_delta_y_t_ha"] > 0 else
+                         "ZERO")
+                        for п in (оцінка.get(
+                            "numeric_effects_by_named_alternative") or ())
+                        if п.get("signed_delta_y_t_ha") is not None}),
+                    "fact_route_qualitative_verdict": оцінка.get(
+                        "qualitative_verdict"),
                     "fact_route_coverage_class": _клас_покриття(оцінка),
                     "field_area_ha": площі.get(ід),
                     "coverage_tool_version": ВЕРСІЯ,
@@ -470,13 +494,24 @@ def перевірити(корінь, farm):
          "сума класів %d проти %d поле-років"
          % (sum(зведення["fact_route_classes_by_field_season"].values()),
             len(густота)))
-    # Обчислений нуль НІКОЛИ не рахується історичним числом.
+    # «Присуд + названі пари» НІКОЛИ не рахується історичним числом.
     сплутані = [р for р in густота
-                if р.get("fact_route_zero_is_computed")
-                and р.get("fact_route_coverage_class") != ОБЧИСЛЕНИЙ_НУЛЬ]
+                if р.get("fact_route_coverage_class") == ПРИСУД_І_ПАРИ
+                and р.get("fact_route_signed_delta_y_t_ha") is not None]
     каже(not сплутані,
-         "обчислений нуль НЕ зарахований як історичне число",
+         "«присуд + названі пари» НЕ несе єдиного історичного числа",
          "таких рядків: %d" % len(сплутані))
+    # І там, де пари є, вони справді дають числа ОБОХ знаків: перелік,
+    # у якому всі пари одного знака, означав би контроль, підібраний
+    # під знак. Це перевіряється на СПРАВЖНІХ даних.
+    з_парами = [р for р in густота
+                if р.get("fact_route_coverage_class") == ПРИСУД_І_ПАРИ]
+    однобокі = [р for р in з_парами
+                if р.get("fact_route_named_pairs_with_a_number")
+                and len(р.get("fact_route_named_pair_signs") or ()) < 2]
+    каже(not однобокі,
+         "жоден перелік названих пар не однобокий за знаком",
+         "однобоких: %d із %d" % (len(однобокі), len(з_парами)))
     # І жоден історичний присуд не додатний: плюс із цього походження
     # заборонений прямо, і це перевіряється на СПРАВЖНІХ даних.
     плюси = [р for р in густота
