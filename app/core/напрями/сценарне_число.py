@@ -39,6 +39,7 @@ from . import норма_відгук as НВ
 БЕЗ_МОДЕЛІ = "NO_EXPERT_RESPONSE_MODEL_FOR_THIS_CROP_GROUP"
 БЕЗ_ДОВІДКИ = "THE_MATCHED_STRATUM_DECLARES_NO_CONDITION_REFERENCE"
 БЕЗ_БАЗИ = "NO_MEASURED_YIELD_BASE_SO_TONNES_ARE_UNDEFINED"
+КОНФЛІКТ_НАПРЯМУ_ДЖЕРЕЛА = "SOURCE_DIRECTION_CONFLICT_SO_NO_TRANSFERRED_SCENARIO"
 БЕЗ_ГЕНОТИПНОЇ = "NO_EXECUTABLE_GENOTYPE_RESPONSE_MODEL_EXISTS"
 # Норми не записано зовсім · це НЕ різновид оцінки.
 НОРМИ_НЕ_ЗАПИСАНО = "NO_RECORDED_RATE"
@@ -173,6 +174,35 @@ def норма(культура, контекст, знак, ворота=None,
     })
     умови = НВ.умови(контекст)
     база["conditions_read"] = умови
+    # Умовна чутливість теж є перенесенням джерельного відгуку на поле.
+    # Для соняшнику різні гібриди й фони живлення дають протилежні
+    # напрями, тому математично обчислюваний контраст двох країв
+    # загальної смуги не є застосовним сценарієм цього поле-сезону.
+    # Це ті самі ворота, що зупиняють числовий присуд записаної норми.
+    ворота_напряму = запис.get("rate_misfit_applicability_gate") or {}
+    if ворота_напряму.get("status") == "SOURCE_DIRECTION_CONFLICT":
+        причина = (
+            "Джерело не дозволяє визначити напрям відгуку без "
+            "зіставного гібрида, фону удобрення та базису норми.")
+        return dict(
+            база, state=КОНФЛІКТ_НАПРЯМУ_ДЖЕРЕЛА,
+            display_name="Норма висіву · сценарій не розраховано",
+            unit="t/ha",
+            horizon="наступний сезон цієї ж культури",
+            signed_delta_y_central_t_ha=None,
+            signed_delta_y_low_t_ha=None,
+            signed_delta_y_high_t_ha=None,
+            scenario_money=None,
+            source_applicability="SOURCE_DIRECTION_CONFLICT",
+            farm_action_feasible=False,
+            method_compatible=False,
+            applicable=False,
+            valuation_eligible=False,
+            applicability="Застосовність джерела до поля не встановлено.",
+            rate_misfit_applicability_gate=ворота_напряму,
+            why=причина,
+            this_is_unknown_not_zero=True,
+            source_range_has_no_transferable_direction_for_this_field=True)
     # Страта читається ТИМ САМИМ кодом, що й на фактичному маршруті:
     # сценарій не має права збігтися зі стратою, з якою не збігся факт.
     страта, чому_страта = Н._страта(м, умови)

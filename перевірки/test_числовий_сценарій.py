@@ -5,9 +5,9 @@
 вигаданих параметрах. Приватних даних господарства тут немає зовсім:
 контексти збираються руками, тому ці тести однаково працюють у CI.
 
-Знаки, які перевіряються, взяті не з уяви: на справжньому прогоні
-кукурудза дає ДОДАТНИЙ сценарій, соняшник — ВІДʼЄМНИЙ, а гречка —
-обчислений НУЛЬ. Саме ці три випадки тут і закріплені.
+Соняшниковий відʼємний сценарій із попереднього receipt більше не є
+продуктовим доказом: джерело дає протилежні напрями за гібридом і
+удобренням. Тест закріплює відмову від перенесення цього числа.
 """
 import pathlib
 import sys
@@ -50,7 +50,7 @@ from app.core.напрями import сценарне_число as СЧ     # no
 
 
 class ЗнакСценарію(unittest.TestCase):
-    """1–3 · додатний, відʼємний і ОБҒРУНТОВАНИЙ нуль."""
+    """1–3 · додатний, невідомий за конфлікту й обґрунтований нуль."""
 
     def test_01_кукурудза_дає_додатний_знак(self):
         сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
@@ -58,11 +58,14 @@ class ЗнакСценарію(unittest.TestCase):
         self.assertGreater(сц["signed_delta_y_central_t_ha"], 0)
         self.assertEqual(сц["direction"], "ALTERNATIVE_WOULD_GIVE_MORE")
 
-    def test_02_соняшник_дає_відʼємний_знак(self):
+    def test_02_соняшниковий_конфлікт_не_дає_знака(self):
         сц = СЧ.норма("Соняшник", ВОЛОГИЙ, ЗНАК, ВОРОТА)
-        self.assertEqual(сц["state"], СЧ.ОЦІНЕНО)
-        self.assertLess(сц["signed_delta_y_central_t_ha"], 0)
-        self.assertEqual(сц["direction"], "ALTERNATIVE_WOULD_GIVE_LESS")
+        self.assertEqual(сц["state"], СЧ.КОНФЛІКТ_НАПРЯМУ_ДЖЕРЕЛА)
+        self.assertIsNone(сц["signed_delta_y_central_t_ha"])
+        self.assertIsNone(сц["scenario_money"])
+        self.assertFalse(сц["applicable"])
+        self.assertTrue(сц["this_is_unknown_not_zero"])
+        self.assertIn("гібрид", сц["why"])
 
     def test_03_пшениця_дає_обчислений_нуль_а_не_порожнє(self):
         """Приклад законного нуля переїхав із гречки на ПШЕНИЦЮ.
@@ -225,8 +228,10 @@ class ГрошіСценарію(unittest.TestCase):
         self.assertTrue(гр["null_is_never_zero"])
 
     def test_21_відʼємний_дy_дає_відʼємну_гривню(self):
-        сц = СЧ.норма("Соняшник", ВОЛОГИЙ, ЗНАК, ВОРОТА)
-        self.assertLess(сц["scenario_money"]["gross_uah_ha"], 0)
+        гр = СЧ.гривня({"low": -0.4, "central": -0.2,
+                        "high": -0.1}, ВОРОТА)
+        self.assertEqual(гр["gross_uah_ha"], -1400.0)
+        self.assertLess(гр["gross_uah_ha"], 0)
 
     def test_22_нульовий_дy_дає_нульову_гривню_а_не_null(self):
         # Нуль переїхав на пшеницю разом із прикладом законного нуля:
@@ -611,11 +616,11 @@ class СценарійНеПідміняєФакт(unittest.TestCase):
         # мінус історичного читання. Перевіряється прямо: знак залежить
         # від форми кривої, а не від знака якогось минулого числа.
         кук = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
-        сон = СЧ.норма("Соняшник", ВОЛОГИЙ, ЗНАК, ВОРОТА)
         self.assertGreater(кук["signed_delta_y_central_t_ha"], 0)
-        self.assertLess(сон["signed_delta_y_central_t_ha"], 0)
         self.assertTrue(
             кук["the_span_is_a_sensitivity_not_a_credible_interval"])
+        сон = СЧ.норма("Соняшник", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertIsNone(сон["signed_delta_y_central_t_ha"])
 
     def test_32a_сценарій_СТРУКТУРНО_не_бачить_історичного_числа(self):
         """Найсильніший доказ тут не порівняння, а підпис функції.
@@ -774,9 +779,9 @@ class ТриПитанняНеОдне(unittest.TestCase):
 class ЯкіВиміриРухаютьОцінку(unittest.TestCase):
     """F3 · сім із восьми страт предиката не мають, і це сказано."""
 
-    def test_50_сім_культур_мають_ту_саму_криву_на_кожному_полі(self):
+    def test_50_безумовні_криві_не_стають_польовими(self):
         без_предиката = []
-        for культура in ("Соняшник", "Пшениця озима", "Соя",
+        for культура in ("Пшениця озима", "Соя",
                          "Жито озиме", "Горох"):
             сц = СЧ.норма(культура, ВОЛОГИЙ, ЗНАК, ВОРОТА)
             self.assertEqual(сц["operative_dimensions"], [], культура)
@@ -786,7 +791,10 @@ class ЯкіВиміриРухаютьОцінку(unittest.TestCase):
             self.assertEqual(сц["what_differs_between_fields_of_this_crop"],
                              "лише виміряний урожай як множник", культура)
             без_предиката.append(культура)
-        self.assertEqual(len(без_предиката), 5)
+        self.assertEqual(len(без_предиката), 4)
+        self.assertEqual(
+            СЧ.норма("Соняшник", ВОЛОГИЙ, ЗНАК, ВОРОТА)["state"],
+            СЧ.КОНФЛІКТ_НАПРЯМУ_ДЖЕРЕЛА)
 
     def test_51a_ріпак_має_дієву_умову_названу_його_джерелом(self):
         """Головний результат цієї фази для ріпаку.
@@ -848,11 +856,11 @@ class ГлибинаДжерелаВидима(unittest.TestCase):
     """Прочитане джерело й переказ НЕ зрівнюються — і це видно у відповіді."""
 
     def test_43_непрочитане_джерело_не_прикидається_прочитаним(self):
-        # Соняшник — саме той приклад відʼємного знаку з receipt, і його
-        # первинне джерело НЕ прочитане. Відповідь мусить це казати.
+        # Джерело соняшнику прочитано на рівні анотації; глибина
+        # читання та відмова від числа мають бути видимі разом.
         сц = СЧ.норма("Соняшник", ВОЛОГИЙ, ЗНАК, ВОРОТА)
-        self.assertEqual(сц["state"], СЧ.ОЦІНЕНО)
-        self.assertIsNotNone(сц["signed_delta_y_central_t_ha"])
+        self.assertEqual(сц["state"], СЧ.КОНФЛІКТ_НАПРЯМУ_ДЖЕРЕЛА)
+        self.assertIsNone(сц["signed_delta_y_central_t_ha"])
         self.assertIn("primary_source_read", сц)
         self.assertNotEqual(сц["primary_source_read"], True)
 
@@ -923,7 +931,7 @@ class ДевятьПеревірокКоординатора(unittest.TestCase):
         багатий = {"seasonal_climate": {"precipitation_mm": 420.0},
                    "soil_context": {"CEC_cmol_kg": 28.0,
                                     "organic_matter": 4.6, "pH": 6.8}}
-        for культура in ("Пшениця озима", "Соя", "Соняшник"):
+        for культура in ("Пшениця озима", "Соя"):
             a = СЧ.норма(культура, бідний, ЗНАК, ВОРОТА)
             b = СЧ.норма(культура, багатий, ЗНАК, ВОРОТА)
             self.assertEqual(a["signed_delta_y_central_t_ha"],
@@ -935,6 +943,9 @@ class ДевятьПеревірокКоординатора(unittest.TestCase):
             self.assertTrue(
                 a["a_different_y0_alone_does_not_make_this_field_specific"],
                 культура)
+        сон = СЧ.норма("Соняшник", бідний, ЗНАК, ВОРОТА)
+        self.assertEqual(сон["state"], СЧ.КОНФЛІКТ_НАПРЯМУ_ДЖЕРЕЛА)
+        self.assertIsNone(сон["signed_delta_y_central_t_ha"])
 
     def test_71_для_кукурудзи_погода_оцінку_таки_рухає(self):
         a = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
