@@ -1200,20 +1200,31 @@ class МайбутнєЧислоНеПрогноз(unittest.TestCase):
     def нижче_довідки(self):
         """Поле-сезон, який СПРАВДІ дає майбутнє число.
 
-        Соняшник 45 000 нас./га лежить нижче довідки умов, тому
-        історична кара існує — а разом із нею й дзеркальна майбутня
-        можливість. Пропустити цю перевірку означало б нічого не
-        стерегти.
+        Тут перевіряється тільки арифметика СИНТЕТИЧНОЇ кривої. У
+        виробничому реєстрі перенесення її соняшникового знака заборонене
+        через протилежні напрямки в джерелі; окрема сторожа перевіряє цю
+        заборону. Тест не може видавати цей приклад за реальний присуд.
         """
         from app.core.напрями import норма_відгук as НВ
-        r = НВ.оцінити(
-            "Соняшник",
-            {"seasonal_climate": {"precipitation_mm": 420.0},
-             "soil_context": {"CEC_cmol_kg": 15.0, "organic_matter": 3.0}},
-            {"value": 45000.0, "unit_class": "SEEDS_PER_HA",
-             "unit_text": "45 тис. нас./га"},
-            {"actual_yield_t_ha": 3.0},
-            {"eligible": False, "state": "NO_PRICE", "crop": "x"}, 1.2)
+        from app.core.напрями import наука as Н
+        from unittest import mock
+        оригінал = Н.експертні_моделі
+
+        def синтетичні_моделі(група, тип):
+            return [dict(рядок, rate_misfit_applicability_gate=None)
+                    for рядок in оригінал(група, тип)]
+
+        with mock.patch.object(Н, "експертні_моделі",
+                               side_effect=синтетичні_моделі):
+            r = НВ.оцінити(
+                "Соняшник",
+                {"seasonal_climate": {"precipitation_mm": 420.0},
+                 "soil_context": {"CEC_cmol_kg": 15.0,
+                                  "organic_matter": 3.0}},
+                {"value": 45000.0, "unit_class": "SEEDS_PER_HA",
+                 "unit_text": "45 тис. нас./га"},
+                {"actual_yield_t_ha": 3.0},
+                {"eligible": False, "state": "NO_PRICE", "crop": "x"}, 1.2)
         self.assertIsNotNone(r.get("forward_numeric_state"),
                              "проба мусить давати майбутнє число")
         return r

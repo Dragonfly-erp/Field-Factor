@@ -1,7 +1,7 @@
 {
   "schema": "fieldfactor.global-crop-response-evidence/v1.0",
-  "model_version": "global-crop-response-evidence/1.15.0",
-  "last_verified": "2026-10-10",
+  "model_version": "global-crop-response-evidence/1.16.0",
+  "last_verified": "2026-10-13",
   "what_this_is": "One versioned offline registry of WORLD research facts about genotype and seeding-density yield response. Farm data never enters this file. No country, region, farm or field decides a match: matching uses agronomic context only. Multiple geographically relevant studies are retained with actual experimental population and soil/water context, but no source becomes an executable field coefficient until the recorded alternative and weather/soil/N comparability are established.",
   "runtime_network_access": false,
   "farm_data_present": false,
@@ -2613,7 +2613,7 @@
     },
     {
       "evidence_id": "xm.sunflower.rate_response.v1",
-      "model_version": "1.8.0",
+      "model_version": "1.9.0",
       "subtype": "SEEDING_DENSITY",
       "crop_group": "sunflower",
       "crops_in_the_farm_register": [
@@ -2622,10 +2622,17 @@
       "production_target": "GRAIN_OR_SEED_NOT_BIOMASS",
       "role": "EXPERT_RESPONSE_MODEL",
       "evidence_strength": "LOW",
+      "rate_misfit_applicability_gate": {
+        "status": "SOURCE_DIRECTION_CONFLICT",
+        "why_uk": "Для соняшнику присуд про завищення або заниження норми поки не захищений: у тому самому опорному досліді гібрид Хорив без удобрення мав найвищу врожайність при 70 тис. схожих насінин/га, а з N30P30K30 — при 40 тис./га. Гібрид Ярило теж поводився інакше. Єдину смугу 50–60 тис. не можна переносити на кожен гібрид і фон удобрення; до того ж частина рекомендацій стосується стояння рослин, а журнал фіксує висіяні насінини. Це невідомий ефект, не нуль.",
+        "source_doi": "10.30835/2413-7510.2024.318864",
+        "source_abstract_checked_at": "https://paperity.org/p/363323383/effect-of-seeding-rates-on-biometric-parameters-and-yield-of-new-sunflower-hybrids",
+        "what_would_unblock": "Контекстно придатний контраст для записаного гібрида, фону живлення й однакового базису норми або інша явно обґрунтована модель, що враховує цю взаємодію."
+      },
       "verified": {
         "primary_source_read": false,
         "date": "2026-10-11",
-        "by": "both anchors answer HTTP 403 in this environment; the zone band was read from several independent Ukrainian secondary sources and is carried as a RECOMMENDATION anchor only",
+        "by": "the publisher full text remains inaccessible here; on 2026-10-13 the paper's Ukrainian and English abstracts were checked in a reproduced text and show different yield-maximising rates by named hybrid and fertilisation. The broad zone band remains a recommendation anchor only, not a field verdict",
         "what_is_absent": "per-arm yields and any dispersion measure"
       },
       "source": {
