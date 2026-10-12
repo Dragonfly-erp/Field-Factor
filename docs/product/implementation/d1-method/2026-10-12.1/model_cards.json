@@ -1,0 +1,519 @@
+{
+  "notice": "INDEPENDENT_REFERENCE_FIXTURES_AND_CANDIDATE_PARAMETERS; NOT_A_SECOND_PRODUCTION_REGISTRY",
+  "version": "d1-method-qualification/2026-10-12.1",
+  "production_head": "7975d77c7e186ba4d863fc1854c608c630d714b5",
+  "cards": [
+    {
+      "id": "ref.maize.muranyi2015.table2",
+      "version": "2026-10-12.1",
+      "crop": "maize",
+      "components": [
+        "RATE",
+        "GENOTYPE"
+      ],
+      "source_url": "https://ojs.lib.unideb.hu/actaagrar/article/view/1862",
+      "doi": "10.34101/actaagrar/64/1862",
+      "location": "Table 2, printed p.54 / PDF p.4",
+      "read_level": "FULL_TEXT_TABLE_AND_RENDER",
+      "basis": "ESTABLISHED_PLANTS_PER_HA",
+      "output_metric": "GRAIN_T_HA_SOURCE_BASIS",
+      "source_domain": "Debrecen 2013; calcareous chernozem; four replicates; exact hybrid and row spacing",
+      "operative_dimensions": [
+        "plant_density",
+        "genotype",
+        "row_spacing"
+      ],
+      "not_modelled": [
+        "soil_profile_response",
+        "weather_trajectory_response",
+        "CEC",
+        "OM",
+        "nitrogen_response"
+      ],
+      "contexts": {
+        "row45": {
+          "source_group": "muranyi2013-row45",
+          "rows": [
+            [
+              "Sarolta",
+              50000,
+              10.8
+            ],
+            [
+              "Sarolta",
+              70000,
+              12.6
+            ],
+            [
+              "Sarolta",
+              90000,
+              12.9
+            ],
+            [
+              "NK Lucius",
+              50000,
+              12.1
+            ],
+            [
+              "NK Lucius",
+              70000,
+              14
+            ],
+            [
+              "NK Lucius",
+              90000,
+              13.7
+            ],
+            [
+              "P 9494",
+              50000,
+              16.7
+            ],
+            [
+              "P 9494",
+              70000,
+              17.5
+            ],
+            [
+              "P 9494",
+              90000,
+              17.7
+            ]
+          ]
+        },
+        "row76": {
+          "source_group": "muranyi2013-row76",
+          "rows": [
+            [
+              "Sarolta",
+              50000,
+              11.9
+            ],
+            [
+              "Sarolta",
+              70000,
+              12
+            ],
+            [
+              "Sarolta",
+              90000,
+              11.8
+            ],
+            [
+              "NK Lucius",
+              50000,
+              13.4
+            ],
+            [
+              "NK Lucius",
+              70000,
+              12.9
+            ],
+            [
+              "NK Lucius",
+              90000,
+              13.8
+            ],
+            [
+              "P 9494",
+              50000,
+              15.1
+            ],
+            [
+              "P 9494",
+              70000,
+              15.6
+            ],
+            [
+              "P 9494",
+              90000,
+              14.3
+            ]
+          ]
+        }
+      },
+      "uncertainty": "Point means only. Reported factor and interaction LSD are not a farm prediction interval. Harvest moisture basis not established here.",
+      "interpolation": "DISALLOWED",
+      "transfer": "NOT_PREAPPROVED; no plants=seeds equality; no FAO class substitution.",
+      "context_pairs": [
+        [
+          "row45",
+          "row76",
+          "ROW_SPACING"
+        ]
+      ],
+      "existing_target": "ev.maize.density.arms.hungary_chernozem.2015; extend existing exact-arm evidence, do not overwrite with a universal curve",
+      "qualified_scope": "SOURCE_DOMAIN_EXACT_ARMS"
+    },
+    {
+      "id": "ref.sunflower.hutianskyi2024.pairs",
+      "version": "2026-10-12.1",
+      "crop": "sunflower",
+      "components": [
+        "RATE",
+        "GENOTYPE"
+      ],
+      "source_url": "https://doi.org/10.30835/2413-7510.2024.318864",
+      "retrieval_url": "https://paperity.org/p/363323383/effect-of-seeding-rates-on-biometric-parameters-and-yield-of-new-sunflower-hybrids",
+      "doi": "10.30835/2413-7510.2024.318864",
+      "location": "Author abstract, reported N30P30K30 arms; article text reproduced by Paperity; author-upload abstract cross-check",
+      "read_level": "AUTHOR_ABSTRACT_REPRODUCTION_NOT_FULL_TABLE",
+      "basis": "GERMINABLE_SEEDS_PER_HA",
+      "output_metric": "SEED_T_HA_SOURCE_BASIS",
+      "source_domain": "2021/2023 Eastern Forest-Steppe Ukrainian trial; exact named hybrids and N30P30K30",
+      "operative_dimensions": [
+        "seeding_rate",
+        "genotype"
+      ],
+      "not_modelled": [
+        "weather_response",
+        "soil_response",
+        "fertilizer_response",
+        "joint_interaction"
+      ],
+      "contexts": {
+        "N30P30K30": {
+          "source_group": "hutianskyi2024-npk30",
+          "rows": [
+            [
+              "Yarylo",
+              40000,
+              2.07
+            ],
+            [
+              "Yarylo",
+              50000,
+              2.02
+            ],
+            [
+              "Khoryv",
+              40000,
+              2.24
+            ]
+          ]
+        }
+      },
+      "uncertainty": "No extracted sampling interval. Abstract-rounded means; no fourth corner.",
+      "interpolation": "DISALLOWED",
+      "transfer": "NOT_PREAPPROVED; germinable seed basis and identities required; source reproduction must not be labelled full-text read.",
+      "context_pairs": [],
+      "existing_target": "xm.sunflower.rate_response.v1; correct basis, keep published pairs separate from expert curve",
+      "qualified_scope": "ABSTRACT_REPORTED_EXACT_PAIRS_LOW"
+    },
+    {
+      "id": "ref.rye.yagmur2023.table4",
+      "version": "2026-10-12.1",
+      "crop": "winter_rye",
+      "components": [
+        "RATE"
+      ],
+      "source_url": "https://dergipark.org.tr/en/pub/mjavl/article/1168148",
+      "doi": "10.53518/mjavl.1168148",
+      "location": "Table 4, printed p.13 / PDF p.5; kg/decare converted x0.01 to t/ha",
+      "read_level": "FULL_TEXT_TABLE_AND_RENDER",
+      "basis": "SOWN_SEEDS_PER_SQ_M",
+      "output_metric": "GRAIN_T_HA_14PCT",
+      "source_domain": "Aslim95; Kirshehir Turkey; 2014/15 and 2015/16 means; non-irrigated; 3 replicates",
+      "operative_dimensions": [
+        "sown_rate",
+        "sowing_date"
+      ],
+      "not_modelled": [
+        "genotype_response",
+        "weather_trajectory_response",
+        "soil_response"
+      ],
+      "contexts": {
+        "oct01": {
+          "source_group": "yagmur-2yr-oct01",
+          "rows": [
+            [
+              "Aslim95",
+              300,
+              1.83
+            ],
+            [
+              "Aslim95",
+              400,
+              2.153
+            ],
+            [
+              "Aslim95",
+              500,
+              2.627
+            ],
+            [
+              "Aslim95",
+              600,
+              3.313
+            ]
+          ]
+        },
+        "oct15": {
+          "source_group": "yagmur-2yr-oct15",
+          "rows": [
+            [
+              "Aslim95",
+              300,
+              2.182
+            ],
+            [
+              "Aslim95",
+              400,
+              2.837
+            ],
+            [
+              "Aslim95",
+              500,
+              3.653
+            ],
+            [
+              "Aslim95",
+              600,
+              3.977
+            ]
+          ]
+        },
+        "nov01": {
+          "source_group": "yagmur-2yr-nov01",
+          "rows": [
+            [
+              "Aslim95",
+              300,
+              1.943
+            ],
+            [
+              "Aslim95",
+              400,
+              2.117
+            ],
+            [
+              "Aslim95",
+              500,
+              2.3
+            ],
+            [
+              "Aslim95",
+              600,
+              3.048
+            ]
+          ]
+        },
+        "nov15": {
+          "source_group": "yagmur-2yr-nov15",
+          "rows": [
+            [
+              "Aslim95",
+              300,
+              0.928
+            ],
+            [
+              "Aslim95",
+              400,
+              1.178
+            ],
+            [
+              "Aslim95",
+              500,
+              1.247
+            ],
+            [
+              "Aslim95",
+              600,
+              1.237
+            ]
+          ]
+        },
+        "dec01": {
+          "source_group": "yagmur-2yr-dec01",
+          "rows": [
+            [
+              "Aslim95",
+              300,
+              1.488
+            ],
+            [
+              "Aslim95",
+              400,
+              1.788
+            ],
+            [
+              "Aslim95",
+              500,
+              1.75
+            ],
+            [
+              "Aslim95",
+              600,
+              2.058
+            ]
+          ]
+        }
+      },
+      "uncertainty": "Rounded two-year means and Duncan grouping, not a prediction interval.",
+      "interpolation": "DISALLOWED",
+      "transfer": "NOT_PREAPPROVED; no automatic Ukrainian calendar or hybrid-rye transfer; no measured kg/count equivalence.",
+      "context_pairs": [
+        [
+          "oct01",
+          "oct15",
+          "SOWING_DATE"
+        ],
+        [
+          "oct01",
+          "nov15",
+          "SOWING_DATE"
+        ]
+      ],
+      "existing_target": "xm.winter_rye.rate_response.v1; replace unsupported optimum450 with source arms in an evidence record",
+      "qualified_scope": "SOURCE_DOMAIN_EXACT_ARMS",
+      "source_pdf_sha256": "d1484ec2c4c20fa38ac33ff12cf37bc2b820041918bd57a60cda4a4db31dcc68",
+      "extraction_note": "Final values transcribed and visually checked from publisher PDF p5, grain-yield column; PDF overrides earlier web-text extraction. Some printed marginal means differ slightly from reconstructed cell averages; retain published cells, no silent adjustment."
+    },
+    {
+      "id": "ref.wheat.ahdb2026.controls",
+      "version": "as-read-2026-10-12",
+      "crop": "winter_wheat",
+      "components": [
+        "GENOTYPE"
+      ],
+      "source_url": "https://ahdb.org.uk/knowledge-library/winter-wheat-recommended-and-candidate-lists",
+      "location": "Commentary 3 September 2026; 2026 fungicide-treated results; common control varieties",
+      "read_level": "OFFICIAL_RESULTS_COMMENTARY",
+      "basis": "GENOTYPE_IDENTITY",
+      "output_metric": "GRAIN_RELATIVE_PERCENT",
+      "source_domain": "UK fungicide-treated 2026; preliminary 26 trials; both chosen varieties are controls",
+      "operative_dimensions": [
+        "genotype"
+      ],
+      "not_modelled": [
+        "rate_response",
+        "weather_response",
+        "soil_response",
+        "fungicide_causal_effect"
+      ],
+      "contexts": {
+        "UK2026treated": {
+          "source_group": "ahdb-wheat-2026-treated-20260903",
+          "control_yield_t_ha": 9.56,
+          "control_id": "Skyfall+KWS Extase+LG Skyscraper+Bamford+Champion",
+          "rows": [
+            [
+              "KWS Extase",
+              null,
+              100
+            ],
+            [
+              "Skyfall",
+              null,
+              96
+            ]
+          ]
+        }
+      },
+      "uncertainty": "Rounded percentages, preliminary aggregate; no extracted pair-specific interval.",
+      "interpolation": "DISALLOWED",
+      "transfer": "NOT_PREAPPROVED; exact identity and quality/end-use feasible; grain ratio not generic genetics bonus.",
+      "context_pairs": [],
+      "existing_target": "new eligible genotype evidence in existing registry; existing genotype scenario consumer must execute, not merely detect it",
+      "qualified_scope": "COMPARABLE_SOURCE_INDEX_PAIR"
+    },
+    {
+      "id": "ref.rape.ahdb2026.seed_indices",
+      "version": "handbook2026-27-as-read-2026-10-12",
+      "crop": "winter_oilseed_rape",
+      "components": [
+        "GENOTYPE"
+      ],
+      "source_url": "https://projectblue.blob.core.windows.net/media/Default/Cereals%20%26%20Oilseeds/Recommended%20Lists/RL_Handbook26.27_WEB.pdf",
+      "location": "Printed p.42, Seed yield (% treated control), UK; NOT gross output",
+      "read_level": "FULL_TABLE_AND_RENDER",
+      "basis": "GENOTYPE_IDENTITY",
+      "output_metric": "SEED_RELATIVE_PERCENT",
+      "source_domain": "AHDB UK 2026/27 list, multi-year fungicide-treated aggregate",
+      "operative_dimensions": [
+        "genotype"
+      ],
+      "not_modelled": [
+        "rate_response",
+        "weather_response",
+        "soil_response",
+        "oil_premium",
+        "joint_interaction"
+      ],
+      "contexts": {
+        "UKtreated": {
+          "source_group": "ahdb-osr-202627-seed-treated-UK",
+          "control_yield_t_ha": 5,
+          "control_id": "shared treated control in the published seed-yield row",
+          "rows": [
+            [
+              "Turing",
+              null,
+              104
+            ],
+            [
+              "LG Armada",
+              null,
+              102
+            ]
+          ]
+        }
+      },
+      "uncertainty": "Point indices; table average LSD3.6 percentage points is not a pair-specific or transferred CI.",
+      "interpolation": "DISALLOWED",
+      "transfer": "NOT_PREAPPROVED; metric SEED_YIELD only. Regional lists and gross-output indices are not interchangeable.",
+      "context_pairs": [],
+      "existing_target": "new eligible genotype pair in existing registry",
+      "qualified_scope": "COMPARABLE_SOURCE_INDEX_PAIR"
+    },
+    {
+      "id": "ref.rye.ahdb2026.hybrid_indices",
+      "version": "handbook2026-27-as-read-2026-10-12",
+      "crop": "winter_rye",
+      "components": [
+        "GENOTYPE"
+      ],
+      "source_url": "https://projectblue.blob.core.windows.net/media/Default/Cereals%20%26%20Oilseeds/Recommended%20Lists/RL_Handbook26.27_WEB.pdf",
+      "location": "Printed p.37, Grain yield (% treated control), fungicide-treated",
+      "read_level": "FULL_TABLE_AND_RENDER",
+      "basis": "GENOTYPE_IDENTITY",
+      "output_metric": "GRAIN_RELATIVE_PERCENT",
+      "source_domain": "AHDB UK hybrid-rye descriptive list; chosen varieties each19trials",
+      "operative_dimensions": [
+        "genotype"
+      ],
+      "not_modelled": [
+        "rate_response",
+        "weather_response",
+        "soil_response",
+        "joint_interaction"
+      ],
+      "contexts": {
+        "UKtreated": {
+          "source_group": "ahdb-rye-202627-grain-treated",
+          "control_yield_t_ha": 10.3,
+          "control_id": "published treated control",
+          "rows": [
+            [
+              "KWS Tayo",
+              null,
+              101
+            ],
+            [
+              "KWS Serafino",
+              null,
+              96
+            ]
+          ]
+        }
+      },
+      "uncertainty": "Point indices; average LSD5.7 percentage points. Five-point difference is not evidence of established superiority.",
+      "interpolation": "DISALLOWED",
+      "transfer": "NOT_PREAPPROVED; two hybrid identities only; do not combine with population rye Aslim95 density response.",
+      "context_pairs": [],
+      "existing_target": "new eligible genotype pair in existing registry",
+      "qualified_scope": "COMPARABLE_SOURCE_INDEX_PAIR"
+    }
+  ]
+}

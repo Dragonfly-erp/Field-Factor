@@ -1,0 +1,98 @@
+{
+  "package_version": "2026-10-12.1",
+  "product": {
+    "repository": "Dragonfly-erp/Field-Factor",
+    "pr": 70,
+    "head": "7975d77c7e186ba4d863fc1854c608c630d714b5",
+    "main": "a22d2f1165156d1d1ad990703a49f3a15423bd97",
+    "pr_state": "OPEN_DRAFT"
+  },
+  "data": {
+    "repository": "Dragonfly-erp/Field-Factor-Data",
+    "commit": "114d19b8951a2a95d63bfdfe33d64002a035f601",
+    "files": [
+      {
+        "path": "проміжне/fields_all.json",
+        "git_blob_sha": "a111614bccd3a6bbacd23080b5836b6f98f002e8"
+      },
+      {
+        "path": "проміжне/agronomy.json",
+        "git_blob_sha": "a46f9bfd30ce9f1ef45ed4556a24792783088f6c"
+      },
+      {
+        "path": "проміжне/yields_all.json",
+        "git_blob_sha": "e7745e1669b82cd4046119d876e725eabe2a80ff"
+      }
+    ]
+  },
+  "source_pdf_sha256": {
+    "muranyi2015": "50d75dcd7ac704c34f910fc9839b6dd5fcd3f31e84afddba0ff68aa4dae6e78f",
+    "AHDB2026_27": "66ee357462a930cb9cf230ac5f6ecce28f6867fdb8c03c6d9dd40c1919ae6c14",
+    "rye2023": "d1484ec2c4c20fa38ac33ff12cf37bc2b820041918bd57a60cda4a4db31dcc68"
+  },
+  "verification": {
+    "reference_tests": 52,
+    "reference_failures": 0,
+    "helper_defects_reproduced": 3,
+    "full_product_tests": "NOT_RUN",
+    "private_product_replay": "NOT_RUN",
+    "browser": "NOT_RUN",
+    "git_writes": "NONE",
+    "full_D1_model_ready": false,
+    "product_ready": false
+  },
+  "archive_excludes": [
+    "private source data",
+    "repository source copies",
+    "full scientific PDFs",
+    "credentials",
+    "helper tools",
+    "bytecode"
+  ],
+  "files": [
+    {
+      "path": "README_UA.md",
+      "sha256": "06f190b466876cb661b58248066e41e9baa014e832d9771073921018c6c02a1e"
+    },
+    {
+      "path": "IMPLEMENTATION_TASK_UA.md",
+      "sha256": "ac98c7a3e40ad63df06f1bbdf509ae3789b0d6744adbaa779236e21594ca7526"
+    },
+    {
+      "path": "model_cards.json",
+      "sha256": "552abfa3e0999f1568ce3e82a58f477ee9cc6398b0e0f34074f4f7d296b69723"
+    },
+    {
+      "path": "model_readiness_matrix.json",
+      "sha256": "a775fc0377f42303c10cebbcad6f97c93e2379846079c969bfe3863e8f8ce309"
+    },
+    {
+      "path": "reference.py",
+      "sha256": "09733fa94e8ab37d787c66049d1275c76294c5b4c1f4318fd562271929d14e6a"
+    },
+    {
+      "path": "test_reference.py",
+      "sha256": "7c731aa094233cb3e551da51dfbef2e3b2fb3ce7ee43e0460c57d2be14f51e9f"
+    },
+    {
+      "path": "audit_coverage.py",
+      "sha256": "c778ad8b7f06e78d4a6e59fbdc162207d123b2059b5530c9f39fccc8894f2703"
+    },
+    {
+      "path": "coverage_summary.json",
+      "sha256": "3ac334c66bdde91d1902bf521db9ba589215443cddbba9fd4c4db633ec659cc7"
+    },
+    {
+      "path": "reproduce_head_findings.py",
+      "sha256": "9be04992537854cad581970a77d993294d8945baa69bad6de0ad6a62cf0c4e22"
+    },
+    {
+      "path": "head_findings.json",
+      "sha256": "c41c8a4f4f610fde99ad7a9af7b0840bad27df0ae368c63abe8e8e5b5b4bbc90"
+    },
+    {
+      "path": "test_results.txt",
+      "sha256": "3f43123a9b8f07cb573e2eb9b5d6cc93082fba83e7c86e042988861f0c51092b"
+    }
+  ]
+}
