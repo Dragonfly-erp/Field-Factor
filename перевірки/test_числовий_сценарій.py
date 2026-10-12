@@ -515,6 +515,68 @@ class ГлибинаДжерелаВидима(unittest.TestCase):
             self.assertEqual(сц["evidence_strength"], "LOW", культура)
 
 
+class АудитГенотипуПроведено(unittest.TestCase):
+    """P2 координатора #6119801938 · відмова мусить мати ДЖЕРЕЛО."""
+
+    def test_62_відмова_несе_проведений_аудит(self):
+        г = СЧ.генотип("Кукурудза на зерно", ВОЛОГИЙ)
+        а = г["bounded_source_audit"]
+        self.assertTrue(а["audit_was_performed"])
+        self.assertTrue(а["no_private_identifier_was_sent_to_any_open_search"])
+        self.assertTrue(а["the_genotype_child_is_not_numerically_complete"])
+
+    def test_63_аудит_називає_що_література_таки_встановлює(self):
+        а = СЧ.генотип("Кукурудза на зерно", ВОЛОГИЙ)["bounded_source_audit"]
+        текст = " ".join(а["what_the_literature_does_establish"])
+        # Генотип важить багато — це мусить бути сказано, а не змовчано.
+        self.assertIn("40,4", текст)
+        self.assertIn("0,1299", текст)
+
+    def test_64_аудит_називає_чому_числа_все_одно_немає(self):
+        а = СЧ.генотип("Кукурудза на зерно", ВОЛОГИЙ)["bounded_source_audit"]
+        self.assertGreaterEqual(len(а["why_that_is_not_enough_for_a_number"]),
+                                3)
+        текст = " ".join(а["why_that_is_not_enough_for_a_number"])
+        self.assertIn("перевернути висновок", текст)
+
+    def test_65_названо_НАЙМЕНШЕ_рішення_власника(self):
+        а = СЧ.генотип("Кукурудза на зерно", ВОЛОГИЙ)["bounded_source_audit"]
+        рішення = а["smallest_owner_decision_that_would_unlock_a_number"]
+        # Воно мусить бути дією самого господарства, без сторонніх джерел.
+        self.assertIn("два різні генотипи", рішення)
+        self.assertIn("стороннього джерела", рішення)
+
+    def test_66_джерело_аудиту_справді_лежить_у_реєстрі(self):
+        import json
+        import pathlib as _p
+        а = СЧ.генотип("Кукурудза на зерно", ВОЛОГИЙ)["bounded_source_audit"]
+        шлях = (_p.Path(__file__).resolve().parents[1] / "app" / "core"
+                / "напрями" / "params"
+                / "global_crop_response_evidence_v1.json")
+        дані = json.loads(шлях.read_text(encoding="utf-8"))
+        знайдено = [з for з in дані["records"]
+                    if з.get("evidence_id") == а["primary_evidence_id"]]
+        self.assertEqual(len(знайдено), 1)
+        з = знайдено[0]
+        # Воно CONTEXT_ONLY — і НЕ має права стати виконуваним.
+        self.assertEqual(з["role"], "CONTEXT_ONLY")
+        self.assertEqual(з["effect"]["fao_index_vs_grain_yield_r"], 0.1299)
+        self.assertFalse(з["effect"]["is_a_transferable_number"])
+        self.assertEqual(з["verified"]["primary_source_read"], "ABSTRACT_ONLY")
+        self.assertEqual(з["source"]["doi"], "10.31210/spi2024.27.04.11")
+
+    def test_67_нове_джерело_НЕ_зробило_генотип_виконуваним(self):
+        # Найтонша пастка: додати генотипний запис і випадково відчинити
+        # ним число. Завантажувач продукту мусить і далі його не брати.
+        група = Н.група_культури("Кукурудза на зерно")
+        виконувані = [з for з in (Н.експертні_моделі(група, "GENOTYPE") or ())
+                      if (з.get("expert_model") or {}).get("shape")]
+        self.assertEqual(виконувані, [])
+        г = СЧ.генотип("Кукурудза на зерно", ВОЛОГИЙ)
+        self.assertEqual(г["state"], СЧ.БЕЗ_ГЕНОТИПНОЇ)
+        self.assertIsNone(г["signed_delta_y_central_t_ha"])
+
+
 class НульНакладенийМоделлю(unittest.TestCase):
     """F4 · нуль гречки — за побудовою, а не виявлений."""
 

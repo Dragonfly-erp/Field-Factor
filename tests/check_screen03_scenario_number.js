@@ -50,7 +50,7 @@ const СЦЕН_НОРМИ={
   is_a_labelled_scenario:true,
   is_observed_history:false,
   client_label_uk:'умовний сценарій · не факт господарства',
-  state:'SCENARIO_ESTIMATED',
+  state:'MODEL_RANGE_SENSITIVITY_ESTIMATED',
   action_id:'action.adjust_seeding_rate',
   unit:'t/ha',
   conditional_delta_y:0.82759,
