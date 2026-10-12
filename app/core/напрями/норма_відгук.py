@@ -147,7 +147,19 @@ def умови(контекст):
     # на одиницю ЄКО жодне джерело не дало, а Licht 2017 показав, що знак
     # цього члена перевертається між його ж майданчиками. Тут вони —
     # ПРОЧИТАНИЙ контекст для аудиту, а не множник.
+    # ── ВЕСНА РІПАКУ · ПОГОДА РЕЗУЛЬТАТУ, НАЗВАНА ТАК ПРЯМО ──────────
+    #
+    # Roques & Berry 2016 розділяють відгук норми саме за суворою
+    # весняною засухою, і це ДІЄВИЙ вимір для РЕАЛІЗОВАНОГО читання:
+    # він пояснює, що вийшло. Весна врожайного року настає після сівби,
+    # тому карати нею рішення на дату сівби заборонено (`W15`, `D24`), і
+    # ex-ante читання бере не це число, а частоту дефіциту.
+    весна = (контекст or {}).get("rape_spring") or {}
     return {
+        "rape_spring_relative_rain": весна.get("actual_relative"),
+        "rape_spring_relative_rain_is_outcome_weather": True,
+        "rape_spring_deficit_frequency_is_what_was_knowable_at_sowing":
+            весна.get("deficit_frequency"),
         "growing_season_precipitation_mm": клімат.get("precipitation_mm"),
         "season_et0_mm": клімат.get("et0_mm"),
         "heat_sum_above_10": клімат.get("heat_sum_above_10"),

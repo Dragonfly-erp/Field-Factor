@@ -26,6 +26,15 @@ from app.core.напрями import сценарне_число as СЧ     # no
 ВОЛОГИЙ = {"seasonal_climate": {"precipitation_mm": 420.0}}
 СУХИЙ = {"seasonal_climate": {"precipitation_mm": 180.0}}
 ЗНАК = {"actual_yield_t_ha": 10.0}
+# Ріпак тепер має ДІЄВУ умову, названу його ж джерелом: відносні весняні
+# опади. Контекст без неї законно не дає числа, тому для ріпаку потрібен
+# окремий контекст із прочитаною весною.
+ВОЛОГИЙ_РІПАК = dict(ВОЛОГИЙ, rape_spring={
+    "actual_relative": 0.9, "deficit_frequency": 0.2,
+    "state": "RAPE_SPRING_READ"})
+СУХИЙ_РІПАК = dict(ВОЛОГИЙ, rape_spring={
+    "actual_relative": 0.10, "deficit_frequency": 0.2,
+    "state": "RAPE_SPRING_READ"})
 
 ВОРОТА = {"state": "PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED", "eligible": False,
           "hypothetical_price_scenario": {
@@ -457,7 +466,7 @@ class ЯкіВиміриРухаютьОцінку(unittest.TestCase):
 
     def test_50_сім_культур_мають_ту_саму_криву_на_кожному_полі(self):
         без_предиката = []
-        for культура in ("Соняшник", "Ріпак озимий", "Пшениця озима", "Соя",
+        for культура in ("Соняшник", "Пшениця озима", "Соя",
                          "Жито озиме", "Горох", "Гречка"):
             сц = СЧ.норма(культура, ВОЛОГИЙ, ЗНАК, ВОРОТА)
             self.assertEqual(сц["operative_dimensions"], [], культура)
@@ -467,9 +476,45 @@ class ЯкіВиміриРухаютьОцінку(unittest.TestCase):
             self.assertEqual(сц["what_differs_between_fields_of_this_crop"],
                              "лише виміряний урожай як множник", культура)
             без_предиката.append(культура)
-        self.assertEqual(len(без_предиката), 7)
+        self.assertEqual(len(без_предиката), 6)
 
-    def test_51_кукурудза_єдина_має_дієву_умову(self):
+    def test_51a_ріпак_має_дієву_умову_названу_його_джерелом(self):
+        """Головний результат цієї фази для ріпаку.
+
+        Його страта більше не приймає будь-яке поле: вона підбирається
+        ВІДНОСНИМИ ВЕСНЯНИМИ ОПАДАМИ, за якими саме Roques & Berry 2016
+        розділяють свої вісім майданчик-років.
+        """
+        сц = СЧ.норма("Ріпак озимий", ВОЛОГИЙ_РІПАК, ЗНАК, ВОРОТА)
+        self.assertEqual(сц["state"], СЧ.ОЦІНЕНО)
+        self.assertEqual(сц["operative_dimensions"],
+                         ["rape_spring_relative_rain"])
+        self.assertFalse(
+            сц["the_same_relative_curve_applies_to_every_field_of_this_crop"])
+
+    def test_51b_та_сама_норма_дає_ПРОТИЛЕЖНІ_знаки_за_весною(self):
+        """Той самий рядок, той самий Y0 — і протилежний знак.
+
+        Це і є те, чого бракувало: умова, яка справді рухає відповідь, а
+        не текст поруч із незмінною цифрою.
+        """
+        волого = СЧ.норма("Ріпак озимий", ВОЛОГИЙ_РІПАК, ЗНАК, ВОРОТА)
+        сухо = СЧ.норма("Ріпак озимий", СУХИЙ_РІПАК, ЗНАК, ВОРОТА)
+        self.assertEqual(волого["state"], СЧ.ОЦІНЕНО)
+        self.assertEqual(сухо["state"], СЧ.ОЦІНЕНО)
+        self.assertNotEqual(волого["stratum_id"], сухо["stratum_id"])
+        # Крайні ВИПРОБУВАНІ плечі в обох стратах ті самі (10 і 160
+        # насінин/м²), тому смуга однакова. Різниться ФОРМА між ними —
+        # і саме через неї знак протилежний. Це і є дієва умова.
+        self.assertEqual(
+            (волого["scenario_from_rate"], волого["scenario_to_rate"]),
+            (сухо["scenario_from_rate"], сухо["scenario_to_rate"]))
+        self.assertLess(волого["signed_delta_y_central_t_ha"], 0.0)
+        self.assertGreater(сухо["signed_delta_y_central_t_ha"], 0.0)
+        self.assertEqual(волого["direction"], "ALTERNATIVE_WOULD_GIVE_LESS")
+        self.assertEqual(сухо["direction"], "ALTERNATIVE_WOULD_GIVE_MORE")
+
+    def test_51_кукурудза_теж_має_дієву_умову(self):
         кук = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
         self.assertEqual(кук["operative_dimensions"],
                          ["growing_season_precipitation_mm"])
@@ -502,10 +547,21 @@ class ГлибинаДжерелаВидима(unittest.TestCase):
         self.assertNotEqual(сц["primary_source_read"], True)
 
     def test_44_прочитане_джерело_позначене_прочитаним(self):
-        for культура in ("Кукурудза на зерно", "Ріпак озимий",
-                         "Пшениця озима"):
+        """Рівень прочитання може бути РЯДКОМ, і це точніше за `True`.
+
+        «Прочитано» і «прочитано що саме» — різні твердження. Ріпак
+        тепер несе `ABSTRACT_FULL_PLUS_TRANSCRIBED_TABLE_4`, тобто
+        більше інформації, ніж голе `True`. Забороненим лишається
+        протилежне: `False` або відсутність там, де джерело заявлене
+        прочитаним.
+        """
+        for культура in ("Кукурудза на зерно", "Пшениця озима"):
             сц = СЧ.норма(культура, ВОЛОГИЙ, ЗНАК, ВОРОТА)
             self.assertIs(сц["primary_source_read"], True, культура)
+        ріпак = СЧ.норма("Ріпак озимий", ВОЛОГИЙ_РІПАК, ЗНАК, ВОРОТА)
+        рівень = ріпак["primary_source_read"]
+        self.assertNotIn(рівень, (False, None))
+        self.assertIn("TABLE_4", рівень)
 
     def test_45_глибина_джерела_не_підмінює_силу_доказу(self):
         # Обидві групи лишаються LOW: прочитане джерело НЕ підвищує
@@ -556,7 +612,7 @@ class ДевятьПеревірокКоординатора(unittest.TestCase):
         багатий = {"seasonal_climate": {"precipitation_mm": 420.0},
                    "soil_context": {"CEC_cmol_kg": 28.0,
                                     "organic_matter": 4.6, "pH": 6.8}}
-        for культура in ("Пшениця озима", "Соя", "Соняшник", "Ріпак озимий"):
+        for культура in ("Пшениця озима", "Соя", "Соняшник"):
             a = СЧ.норма(культура, бідний, ЗНАК, ВОРОТА)
             b = СЧ.норма(культура, багатий, ЗНАК, ВОРОТА)
             self.assertEqual(a["signed_delta_y_central_t_ha"],
@@ -743,6 +799,134 @@ class КультураБезМоделі(unittest.TestCase):
         сц = СЧ.норма("Амарант", ВОЛОГИЙ, ЗНАК, ВОРОТА)
         self.assertTrue(сц["is_a_labelled_scenario"])
         self.assertFalse(сц["is_a_p2_booking"])
+
+
+
+
+class НезалежнаАрифметикаРіпаку(unittest.TestCase):
+    """Приймання §6 · приклад рахується НЕЗАЛЕЖНО від продукту.
+
+    Нижче відтворюється відносний відгук ріпаку просто з плечей, які
+    лежать у реєстрі, без жодного звернення до `наука.відносний_урожай`
+    чи `експертний_відгук`. Якщо продуктовий шлях розійдеться з цією
+    арифметикою далі ніж на 1e-9, це означає, що одне з двох зламалось.
+    """
+
+    ДОПУСК = 1e-9
+
+    @staticmethod
+    def _страти():
+        import json
+        import pathlib as _p
+        шлях = (_p.Path(__file__).resolve().parents[1] / "app" / "core"
+                / "напрями" / "params"
+                / "global_crop_response_evidence_v1.json")
+        дані = json.loads(шлях.read_text(encoding="utf-8"))
+        for з in дані["records"]:
+            if з.get("evidence_id") == "xm.winter_oilseed_rape.rate_response.v1":
+                return {с["stratum_id"]: с
+                        for с in з["expert_model"]["strata"]}
+        raise AssertionError("немає запису ріпаку")
+
+    @staticmethod
+    def _незалежно(точки, норма):
+        """Кусково-лінійно по плечах · власна реалізація цього тесту."""
+        пари = sorted((float(r), float(v)) for r, v in точки)
+        if норма <= пари[0][0]:
+            return пари[0][1]
+        if норма >= пари[-1][0]:
+            return пари[-1][1]
+        for (x1, y1), (x2, y2) in zip(пари, пари[1:]):
+            if x1 <= норма <= x2:
+                return y1 + (y2 - y1) * (норма - x1) / (x2 - x1)
+        raise AssertionError("норма поза плечами")
+
+    def test_78_крива_продукту_збігається_з_незалежною(self):
+        страти = self._страти()
+        for сід, с in страти.items():
+            точки = с["response_points"]
+            for норма in (100000, 250000, 400000, 639000, 800000,
+                          1200000, 1600000):
+                своє = self._незалежно(точки, норма)
+                продукт = Н.відносний_урожай(
+                    dict(с, support_low=100000, support_high=1600000), норма)
+                self.assertAlmostEqual(своє, продукт, delta=self.ДОПУСК,
+                                       msg="%s @ %d" % (сід, норма))
+
+    def test_79_крива_проходить_РІВНО_через_плечі_джерела(self):
+        for сід, с in self._страти().items():
+            for норма, відносне in с["response_points"]:
+                продукт = Н.відносний_урожай(
+                    dict(с, support_low=100000, support_high=1600000), норма)
+                self.assertAlmostEqual(float(відносне), продукт,
+                                       delta=self.ДОПУСК,
+                                       msg="%s @ %s" % (сід, норма))
+
+    # Продукт САМ округляє відносні величини до шести знаків
+    # (`round(центральний, 6)`), тому допуск цього порівняння задає його
+    # власне оголошене округлення, а не бажання зійтися. Для самої
+    # кривої, яка не округляється, лишається 1e-9 у тестах 78 і 79.
+    ДОПУСК_ВІДНОСНОГО = 1e-6
+
+    def test_80_знаковий_відгук_збігається_з_незалежним(self):
+        """`ΔY/Y = f(альт)/f(записана) − 1` · перерахунок з нуля.
+
+        Виміряне розходження на шести випадках: від 5,6e-17 до 5,0e-7,
+        тобто рівно межа округлення продукту. Логічної розбіжності
+        немає, і саме це тут закріплено.
+        """
+        гр = Н.група_культури("Ріпак озимий")
+        запис = Н.експертні_моделі(гр, Н.ГУСТОТА)[0]
+        страти = self._страти()
+        випадки = [
+            ({"rape_spring_relative_rain": 0.10}, "spring_rain_deficit"),
+            ({"rape_spring_relative_rain": 0.90}, "spring_rain_adequate"),
+        ]
+        for умови, сід in випадки:
+            с = страти[сід]
+            for записана, альтернатива in ((639000, 400000),
+                                           (400000, 800000),
+                                           (1200000, 400000)):
+                в = Н.експертний_відгук(запис, умови, записана,
+                                        альтернатива, "SOWN_SEEDS_PER_HA")
+                self.assertEqual(в["state"], "EXPERT_RESPONSE_ESTIMATED")
+                self.assertEqual(в["stratum_id"], сід)
+                своє = (self._незалежно(с["response_points"], альтернатива)
+                        / self._незалежно(с["response_points"], записана)
+                        - 1.0)
+                self.assertAlmostEqual(своє, в["relative"],
+                                       delta=self.ДОПУСК_ВІДНОСНОГО,
+                                       msg="%s %d→%d" % (сід, записана,
+                                                         альтернатива))
+
+    def test_81_опора_не_екстраполюється_назовні(self):
+        гр = Н.група_культури("Ріпак озимий")
+        запис = Н.експертні_моделі(гр, Н.ГУСТОТА)[0]
+        умови = {"rape_spring_relative_rain": 0.10}
+        for поза in (50000, 2000000):
+            в = Н.експертний_відгук(запис, умови, поза, 400000,
+                                    "SOWN_SEEDS_PER_HA")
+            self.assertEqual(в["state"], Н.ПОЗА_ОПОРОЮ_МОДЕЛІ, поза)
+            self.assertIsNone(в["relative"])
+
+    def test_82_параметри_похідні_з_плечей_а_не_вписані(self):
+        """Кожне плече мусить мати свій спостережений розкид.
+
+        Це й відрізняє похідний параметр від вписаного: за ним стоїть
+        названа кількість плечей джерела.
+        """
+        for сід, с in self._страти().items():
+            розкид = {р["rate_seeds_per_ha"]: р
+                      for р in с["observed_spread_by_arm"]}
+            self.assertEqual(sorted(розкид),
+                             sorted(р for р, _ in с["response_points"]), сід)
+            for норма, відносне in с["response_points"]:
+                р = розкид[норма]
+                self.assertGreaterEqual(р["arms"], 3, "%s @ %s" % (сід, норма))
+                self.assertAlmostEqual(float(р["median"]), float(відносне),
+                                       delta=self.ДОПУСК)
+                self.assertLessEqual(р["observed_min"], р["median"])
+                self.assertLessEqual(р["median"], р["observed_max"])
 
 
 if __name__ == "__main__":

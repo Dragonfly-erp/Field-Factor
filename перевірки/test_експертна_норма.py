@@ -109,12 +109,34 @@ class РольОкрема(unittest.TestCase):
                 self.assertTrue(я["what_it_does_not_establish"])
 
     def test_чутливість_не_довірчий_інтервал(self):
+        """Намір той самий: розкид НЕ є довірчим інтервалом.
+
+        Родів тепер два. Експертна трійка визнає себе припущенням;
+        трійка, похідна зі СПОСТЕРЕЖЕНОГО розкиду джерела, визнає себе
+        похідною. Обидва роди однаково заперечують довірчий інтервал, і
+        саме це тут і перевіряється — а не одне конкретне ім'я роду.
+        """
         for група in ВІСІМ:
-            ч = Н.експертні_моделі(група)[0]["expert_model"]["sensitivity"]
-            self.assertEqual(ч["uncertainty_kind"], Н.ЕКСПЕРТНА_ЧУТЛИВІСТЬ)
-            self.assertTrue(ч["multipliers_are_expert_assumptions"])
-            self.assertLessEqual(ч["low"], ч["central"])
-            self.assertLessEqual(ч["central"], ч["high"])
+            м = Н.експертні_моделі(група)[0]["expert_model"]
+            ч = м["sensitivity"]
+            self.assertIn(ч["uncertainty_kind"], Н.РОДИ_ЧУТЛИВОСТІ, група)
+            self.assertTrue(
+                ч["a_sensitivity_span_is_not_a_confidence_interval"], група)
+            if ч["uncertainty_kind"] == Н.СПОСТЕРЕЖЕНИЙ_РОЗКИД:
+                self.assertTrue(
+                    ч["multipliers_are_derived_from_the_observed_spread"],
+                    група)
+            else:
+                self.assertTrue(ч["multipliers_are_expert_assumptions"], група)
+            # Порядок обов'язковий, КРІМ випадку, коли сама страта
+            # показує, що спостережена огортаюча перетинає нуль.
+            перетин = any(
+                (с.get("observed_signed_envelope_at_the_top_arm") or {})
+                .get("envelope_crosses_zero") is True
+                for с in (м.get("strata") or ()))
+            if not перетин:
+                self.assertLessEqual(ч["low"], ч["central"], група)
+                self.assertLessEqual(ч["central"], ч["high"], група)
 
     def test_пʼять_заборон_оголошені_в_кожній_моделі(self):
         for група in ВІСІМ:
@@ -351,12 +373,23 @@ class ЧутливістьПідписанаНеВисновок(unittest.TestCa
 
     def test_вигідна_сума_НЕ_народжується_з_протилежного_краю(self):
         """Координатор §3 заборонив це прямо."""
-        for культура, значення in (("Соняшник", 45.0), ("Соняшник", 68.0),
-                                   ("Ріпак озимий", 639.0)):
+        for культура, значення in (("Соняшник", 45.0), ("Соняшник", 68.0)):
             with self.subTest(культура=культура, норма=значення):
                 r = оцінка(культура, значення)
                 # Первинне число відʼємне: воно НЕ плюс від краю.
                 self.assertLess(r["signed_delta_y_t_ha"], 0.0)
+
+    def test_ріпак_без_весняної_умови_числа_не_дає_взагалі(self):
+        """Ріпак тепер має ДІЄВУ умову, і без неї числа немає.
+
+        Раніше його страта приймала будь-яке поле, тому число з'являлось
+        завжди. Тепер відсутність прочитаної весни — названа відмова, а
+        не тихий нуль: саме цього вимагає межа «непідключеній ознаці не
+        вигадувати коефіцієнт».
+        """
+        r = оцінка("Ріпак озимий", 639.0)
+        self.assertNotIn("signed_delta_y_t_ha", r)
+        self.assertEqual(r["state"], Н.СТРАТУ_НЕ_ВИЗНАЧЕНО)
 
     def test_знак_переживає_масштабування_на_урожай(self):
         r = оцінка("Соняшник", 68.0)
