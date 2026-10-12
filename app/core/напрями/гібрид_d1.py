@@ -494,37 +494,101 @@ def доступність(підтип, контекст):
     }
 
 
+# ── ДВА ГЕНОТИПНІ ЧИТАННЯ · І ЯКЕ З НИХ ЯКОМУ ГОРИЗОНТУ ВІДПОВІДАЄ ───
+#
+# ЩО БУЛО НЕ ТАК. `_зовнішнє(полюс)` брало ОДНЕ число —
+# `signed_delta_y_central_t_ha` зі спільного сценарію — і віддавало
+# його і в минуле, і в майбутнє, змінюючи лише етикетку горизонту. Два
+# полюси, підведені до одного числа, не є двома незалежними оцінками:
+# читач бачив дві клітини там, де було одне читання.
+#
+# А незалежні читання ВЖЕ рахуються, кожне своєю арифметикою:
+#
+#   · ПАРНЕ · різниця двох плечей ТОГО САМОГО досліду при збіжних
+#     умовах. Це вимір, який у джерела вже ВІДБУВСЯ, і він відповідає
+#     на питання минулого полюса: чого вартий саме той генотип, що
+#     стоїть у записі, проти названої альтернативи;
+#   · ЕПОХАЛЬНЕ · опублікований схил приросту за РОКОМ ПЕРШОГО
+#     ВИПРОБУВАННЯ кохорти. Це питання майбутнього полюса: чого варте
+#     рішення взяти кохорту новішого року.
+#
+# Жодне з них не є другим рушієм іншого: інша вісь, інші дані, інша
+# арифметика, інша область, інша відмова. Саме тому вони можуть стояти
+# в РІЗНИХ полюсах, не підміняючи один одного. І саме тому відсутність
+# одного не робить порожнім інший.
+
+
+def _парне_читання(сц):
+    """Читання осі ЗАМІНИ НАЗВАНОГО генотипу · якщо воно тут є."""
+    if not сц:
+        return None
+    if (сц.get("genotype_axis") == Н.ПАРНА_ВІСЬ
+            or str(сц.get("state") or "").startswith("GENOTYPE_PAIR_")):
+        return сц
+    for ч in (сц.get("other_genotype_readings") or ()):
+        if ч.get("genotype_axis") == Н.ПАРНА_ВІСЬ:
+            return ч
+    return None
+
+
+def _епохальне_читання(сц):
+    """Читання осі РОКУ ПЕРШОГО ВИПРОБУВАННЯ · якщо воно тут є."""
+    if not сц:
+        return None
+    for ч in (сц.get("other_genotype_readings") or ()):
+        if (ч.get("reading") == "GENOTYPE_ERA_TREND"
+                or ч.get("genotype_axis") == Н.ГЕНОТИПНА_ВІСЬ):
+            return ч
+    if (сц.get("genotype_axis") == Н.ГЕНОТИПНА_ВІСЬ
+            or str(сц.get("state") or "").startswith("GENOTYPE_ERA_")):
+        return сц
+    return None
+
+
 def _генотипна_матриця(сценарне, локальне=None, світове=None,
-                       контекст=None):
-    """Чотири клітини складової ГЕНОТИП · виведені з ДОСТУПНОСТІ доказів.
+                       контекст=None, знак=None):
+    """Чотири клітини складової ГЕНОТИП · кожна зі СВОЄЮ підставою.
 
-    ЩО БУЛО НЕ ТАК. Попередня редакція зашивала `None` в усі чотири
-    клітини, копіювала однакову причину в минуле й майбутнє, і — гірше
-    за все — оголошувала «господарство не сіяло двох генотипів однієї
-    культури в одному сезоні» як НЕЗМІННИЙ факт. Це обставина ОДНОГО
-    господарства, вписана в метод: на іншому господарстві, де такі пари
-    є, матриця все одно казала б, що їх немає.
+    ЩО БУЛО НЕ ТАК, ДВІЧІ.
 
-    Приймання Власника, пункт 2: «Передавати придатні результати
-    відповідного походження та горизонту; відсутність визначати з
-    фактичної доступності доказів і входів. Не зашивати твердження про
-    відсутність власних контрастів як незмінний факт для будь-якого
-    господарства.»
+    Перше. Найперша редакція зашивала `None` в усі чотири клітини,
+    копіювала однакову причину в минуле й майбутнє, і — гірше за все —
+    оголошувала «господарство не сіяло двох генотипів однієї культури в
+    одному сезоні» як НЕЗМІННИЙ факт. Це обставина ОДНОГО господарства,
+    вписана в метод.
 
-    Тому тут нічого не зашито. ВНУТРІШНЯ клітина читає справжній
-    локальний контраст (`локальний_генотип`), який сам шукає ровесників
-    того самого сезону з тим самим і з іншим гібридом і повертає
-    названу причину разом із ЛІЧИЛЬНИКАМИ плечей. ЗОВНІШНЯ читає
-    справжній стан моделі. Полюси різні: минуле може спертися на
-    спостереження сезону, що вже стався, а майбутнє на нього спертися
-    НЕ може — спостереження минулого сезону не є прогнозом.
+    Друге, і його знайшла незалежна перевірка. Після того виправлення
+    зовнішня колонка все одно брала ОДНЕ число зі спільного сценарію й
+    віддавала його обом полюсам, змінивши тільки `horizon`. Клітинок
+    стало чотири, читань лишилось три, а виглядало як чотири.
 
-    Порожні клітини дозволені. Примусове заповнення, копіювання
-    зовнішнього у внутрішнє й додавання ефектів — заборонені.
+    Тепер кожна клітина стоїть на власному читанні з власним часом,
+    власною парою A/B, власним базисом, контекстом, походженням і
+    методом:
+
+    ┌───────────┬──────────────────────────┬────────────────────────────┐
+    │           │ ВНУТРІШНЄ                │ ЗОВНІШНЄ                   │
+    ├───────────┼──────────────────────────┼────────────────────────────┤
+    │ МИНУЛЕ    │ власний парний контраст  │ ПАРНЕ читання: вимір       │
+    │           │ господарства того самого │ заміни названих генотипів  │
+    │           │ сезону · спостережний    │ у досліді джерела          │
+    ├───────────┼──────────────────────────┼────────────────────────────┤
+    │ МАЙБУТНЄ  │ не рахується: спостере-  │ ЕПОХАЛЬНЕ читання: схил    │
+    │           │ ження минулого сезону    │ приросту за роком першого  │
+    │           │ прогнозом не є           │ випробування кохорти       │
+    └───────────┴──────────────────────────┴────────────────────────────┘
+
+    Порожні клітини дозволені й НОРМАЛЬНІ. Примусове заповнення,
+    копіювання числа між полюсами чи походженнями й додавання ефектів —
+    заборонені. Відсутність результату для горизонту — це названа
+    причина цього горизонту, а не причина сусіднього.
     """
     сц = (сценарне or {}).get("genotype") or {}
     лок = локальне or {}
     світ = світове or {}
+    парне = _парне_читання(сц)
+    епоха = _епохальне_читання(сц)
+    факт = (знак or {}).get("actual_yield_t_ha")
 
     def _внутрішнє(полюс):
         """Внутрішнє походження · із ФАКТИЧНОГО локального контрасту.
@@ -541,6 +605,7 @@ def _генотипна_матриця(сценарне, локальне=None, 
             "origin_is_the_farms_own_paired_contrast": True,
             "empty_is_not_zero": True,
             "no_external_result_was_copied_into_this_cell": True,
+            "no_number_was_copied_from_the_other_pole": True,
         }
         стан_лок = лок.get("status")
         # Лічильники плечей· у НЕВДАЧІ й в УСПІХУ контраст називає їх
@@ -563,31 +628,47 @@ def _генотипна_матриця(сценарне, локальне=None, 
                 state=("NOT_RUN_FOR_THIS_HORIZON" if стан_лок
                        else "NO_NUMBER_IN_THIS_CELL"),
                 internal_past_contrast_exists=стан_лок == ОЦІНЕНО_ЧИСЛОМ,
+                time_meaning=("умовний майбутній сезон цього поля · "
+                              "власної майбутньої підстави немає"),
+                comparison_a=None, comparison_b=None,
+                comparison_basis=None, comparison_context=None,
+                method=None,
                 why_absent=(
                     "власний парний контраст господарства — СПОСТЕРЕЖЕННЯ "
                     "сезону, що вже стався. Майбутнє на нього спертися не "
                     "може: це був би минулий результат зі зміненою "
                     "етикеткою. Для майбутнього потрібна власна база"),
                 this_pole_needs_its_own_basis_not_the_past_one=True,
-                the_future_is_not_the_past_with_a_new_label=True)
+                the_future_is_not_the_past_with_a_new_label=True,
+                observational_contrast_was_not_turned_into_a_forecast=True)
         if стан_лок == ОЦІНЕНО_ЧИСЛОМ:
             ratio = лок.get("ratio_alternative_over_recorded")
-            # ЧОМУ ТОННИ ТУТ ПОРОЖНІ, А КЛІТИНА — НІ.
+            # ── ВІДНОШЕННЯ У ТОННИ · СПІЛЬНИМ ПЕРЕРАХУНКОМ ───────────
             #
-            # Локальний контраст віддає ВІДНОШЕННЯ, а не тонни:
-            # масштабування у тонни робить сценарний шлях напряму, і
-            # дублювати його тут означало б другий рушій на той самий
-            # механізм. Тому клітина несе рівно те, що контраст
-            # порахував, і прямо каже, де живе масштаб.
+            # Попередня редакція лишала тут тонни порожніми й писала, що
+            # масштабує їх «сценарний шлях напряму». На справжніх даних
+            # це означало клітину, яка порахувала відношення й не
+            # показала жодного числа.
+            #
+            # Перерахунок для цього вже є і він ОДИН: `Н.дельта_y`, та
+            # сама функція й та сама орієнтація знака `-ΔY`, якими живе
+            # минула клітина НОРМИ. Другого рушія тут не зʼявляється:
+            # зʼявляється результат наявного. Знак означає внесок
+            # ЗАПИСАНОГО генотипу: мінус — записаний відстав від
+            # зведеної альтернативи.
+            приріст = (None if (факт is None or Н.не_число(ratio))
+                       else Н.дельта_y(факт, ratio))
+            знакове = None if приріст is None else round(-приріст, 6)
+            чужі = лок.get("alternative_hybrids_pooled") or []
             return dict(
                 к, **плечі,
                 state="INTERNAL_OBSERVED_CONTRAST_ESTIMATED",
+                signed_t_ha=знакове,
                 ratio_alternative_over_recorded=ratio,
                 recorded_arm_mean_c_ha=лок.get("recorded_arm_mean_c_ha"),
                 alternative_arm_mean_c_ha=лок.get(
                     "alternative_arm_mean_c_ha"),
-                alternative_hybrids_pooled=лок.get(
-                    "alternative_hybrids_pooled"),
+                alternative_hybrids_pooled=чужі,
                 alternative_arm_is_pooled_not_cherry_picked=лок.get(
                     "alternative_arm_is_pooled_not_cherry_picked"),
                 evidence_class=лок.get("evidence_class"),
@@ -595,59 +676,242 @@ def _генотипна_матриця(сценарне, локальне=None, 
                 is_observational_not_causal=True,
                 randomisation_was_not_performed=True,
                 is_not_presented_as_causal_proof=True,
-                why_absent=(
-                    "відношення плечей обчислено з ВЛАСНИХ записів "
-                    "господарства, але в тонни його масштабує сценарний "
-                    "шлях напряму, а не ця клітина: один механізм не "
-                    "рахується двома рушіями"),
-                where_the_tonnes_live="the direction's own scenario path",
+                # ── ЧАС, ПАРА, БАЗИС, КОНТЕКСТ, МЕТОД ────────────────
+                time_meaning=("сезон цього поля, що вже відбувся · "
+                              "ровесники того самого сезону"),
+                comparison_a="записаний генотип цього поля",
+                comparison_b=("зведені інші записані генотипи цієї "
+                              "культури того самого сезону"),
+                comparison_basis="MEASURED_YIELD_C_HA_OF_PEER_FIELDS",
+                comparison_context=("та сама культура, той самий сезон, "
+                                    "та сама погодна точка й текстура, "
+                                    "де вони звірені"),
+                method=("відношення середніх двох плечей, масштабоване "
+                        "у тонни ВИМІРЯНИМ урожаєм цього поля-сезону "
+                        "спільною функцією ΔY = Y × (R − 1)"),
+                base_measured_yield_t_ha=факт,
+                rescaled_by="Н.дельта_y · та сама, що в матриці норми",
+                rescale_is_the_shared_one_not_a_second_engine=True,
+                # ── ГРОШЕЙ ТУТ НЕМА, І ПРИЧИНА НАЗВАНА ───────────────
+                money_withheld_because=(
+                    "альтернативне плече ЗВОДИТЬ кілька гібридів із "
+                    "кількох інших полів. Різниця між плечима несе й "
+                    "ґрунт, і історію, і менеджмент цих полів, тому "
+                    "приписати її ІДЕНТИЧНОСТІ генотипу й оцінити "
+                    "гривнею означало б назвати причинним те, що "
+                    "спостережне"),
+                why_absent=None if знакове is not None else (
+                    "відношення плечей обчислено, але виміряного "
+                    "врожаю цього поля-сезону немає, тому масштабувати "
+                    "його в тонни нема чим"),
+                where_the_tonnes_come_from=(
+                    "виміряний урожай ЦЬОГО поля-сезону"),
                 derived_from_actual_peer_availability_not_a_hardcoded_claim=(
                     True))
         return dict(
             к, **плечі,
             state=стан_лок or "NO_NUMBER_IN_THIS_CELL",
+            time_meaning="сезон цього поля, що вже відбувся",
+            comparison_a=None, comparison_b=None,
+            comparison_basis=None, comparison_context=None, method=None,
             why_absent=лок.get("why") or (
                 "локальний генотипний контраст не порахувався, і причина "
                 "не названа вхідним шаром"),
             what_would_be_needed=лок.get("what_would_be_needed"),
             derived_from_actual_peer_availability_not_a_hardcoded_claim=True)
 
-    def _зовнішнє(полюс):
-        """Зовнішнє походження · із фактичного стану моделі."""
-        стан = сц.get("state")
-        к = {
+    def _зовнішнє_спільне(читання):
+        """Те, що однакове в обох зовнішніх клітинах · крім ЧИСЛА."""
+        return {
             "signed_t_ha": None,
             "signed_uah_per_ha": None,
             "state": "NO_NUMBER_IN_THIS_CELL",
             "origin_is_the_external_evidence_library": True,
             "empty_is_not_zero": True,
-            "model_state": стан,
-            "the_models_own_domain_excludes_this_field": (
-                стан == "GENOTYPE_ERA_SLOPE_DOMAIN_EXCLUDES_THIS_FIELD"),
+            "no_number_was_copied_from_the_other_pole": True,
+            "the_other_pole_was_not_consulted_for_this_cell": True,
+            "model_state": (читання or {}).get("state"),
+            "model_id": (читання or {}).get("model_id"),
+            "model_version": (читання or {}).get("model_version"),
+            "genotype_axis": (читання or {}).get("genotype_axis"),
+            "evidence_strength": (читання or {}).get("evidence_strength"),
+            "source": (читання or {}).get("source"),
+            "declared_domain": (читання or {}).get("declared_domain"),
         }
-        число = сц.get("signed_delta_y_central_t_ha")
-        if число is not None:
-            # Модель порахувалась У СВОЇЙ області. Це дозволений
-            # зовнішній результат, і він НЕ стає історією господарства.
+
+    def _зовнішнє_минуле():
+        """ПАРНЕ читання · вимір заміни названих генотипів у джерела.
+
+        Чому саме минуле. Пара плечей того самого досліду при збіжних
+        умовах — це результат, який у джерела ВЖЕ отриманий. Він
+        відповідає на питання минулого полюса: чого вартий саме той
+        генотип, що стоїть у записі, проти названої альтернативи. Це НЕ
+        історія цього господарства й ніколи нею не стає.
+        """
+        if парне is None:
             return dict(
-                к, state="EXTERNAL_MODEL_RESULT_INSIDE_ITS_DECLARED_DOMAIN",
-                signed_t_ha=число,
-                is_a_declared_test_or_future_example=bool(sc_тест(сц)),
-                must_not_be_counted_as_farm_historical_coverage=True,
-                horizon=полюс)
-        return dict(к, why_absent=сц.get("why") or (
-            "виконуваної генотипної моделі для цієї групи культур у "
-            "реєстрі немає"),
-            derived_from_the_actual_model_state_not_a_hardcoded_claim=True)
+                _зовнішнє_спільне(None),
+                state="NO_PAIRED_SUBSTITUTION_READING_FOR_THIS_CROP_GROUP",
+                time_meaning="сезон(и) досліду джерела, що вже відбулися",
+                why_absent=(
+                    "для цієї групи культур у реєстрі немає читання осі "
+                    "ЗАМІНИ НАЗВАНОГО генотипу. Епохальне читання, якщо "
+                    "воно є, стоїть у майбутньому полюсі й сюди не "
+                    "копіюється: це інша вісь і інше питання"),
+                the_other_axis_was_not_borrowed_for_this_pole=True,
+                derived_from_the_actual_model_state_not_a_hardcoded_claim=(
+                    True))
+        к = dict(
+            _зовнішнє_спільне(парне),
+            time_meaning=("сезон(и) досліду джерела, що вже відбулися · "
+                          "НЕ сезон цього поля"),
+            comparison_a=парне.get("requested_from"),
+            comparison_b=парне.get("requested_to"),
+            comparison_basis=(парне.get("source_basis")
+                              or (парне.get("expert_model") or {}).get(
+                                  "source_basis")),
+            comparison_context=парне.get("requested_context"),
+            pair_metric=парне.get("pair_metric"),
+            method=("різниця двох плечей ТОГО САМОГО досліду при "
+                    "збіжних умовах"
+                    if парне.get("pair_metric") != Н.ПАРА_ВІДНОСНА
+                    else "індекси двох плечей проти СПІЛЬНОГО контролю "
+                         "того самого списку"),
+            arithmetic=парне.get("arithmetic"),
+            named_genotypes=парне.get("named_genotypes"),
+            is_a_declared_test_or_future_example=bool(sc_тест(парне)),
+            must_not_be_counted_as_farm_historical_coverage=True,
+            is_a_demonstration_not_this_farms_history=True,
+            the_models_own_domain_excludes_this_field=(
+                парне.get("state") == СЧ.ПАРА_ПОЗА_ОБЛАСТЮ),
+        )
+        число = парне.get("signed_delta_y_central_t_ha")
+        if число is None:
+            # ТОЧНА причина цього горизонту стоїть у СТАНІ клітини, не
+            # лише збоку: читач не має вгадувати, чому саме порожньо.
+            return dict(
+                к,
+                state=парне.get("state") or "NO_NUMBER_IN_THIS_CELL",
+                why_absent=парне.get("why") or (
+                    "парне читання числа не дало, і причина не названа"),
+                what_a_field_must_declare=парне.get(
+                    "what_a_field_must_declare"),
+                refusal_is_not_a_zero_effect=True,
+                derived_from_the_actual_model_state_not_a_hardcoded_claim=(
+                    True))
+        return dict(
+            к,
+            state="EXTERNAL_PAIRED_SUBSTITUTION_MEASURED_BY_THE_SOURCE",
+            signed_t_ha=число,
+            arm_from_outcome=парне.get("arm_from_outcome"),
+            arm_to_outcome=парне.get("arm_to_outcome"),
+            both_arms_at_the_same_rate=парне.get("both_arms_at_the_same_rate"),
+            index_from=парне.get("index_from"),
+            index_to=парне.get("index_to"),
+            shared_control_yield_t_ha=парне.get("shared_control_yield_t_ha"),
+            money_withheld_because=(
+                "це вимір ЧУЖОГО досліду в його власних умовах. "
+                "Оцінювати його гривнею цього поля означало б видати "
+                "демонстрацію за прибуток господарства"),
+            why_absent=None)
+
+    def _зовнішнє_майбутнє():
+        """ЕПОХАЛЬНЕ читання · схил приросту за роком випробування.
+
+        Чому саме майбутнє. Схил відповідає на питання вибору: чого
+        варте рішення взяти кохорту НОВІШОГО року першого випробування.
+        Це умовна оцінка майбутнього рішення, а не вимір того, що вже
+        посіяно. Вона має власну область, власну опору років, власне
+        потрібне середовище стресу й власну відмову — і жодного спільного
+        числа з парним читанням.
+        """
+        if епоха is None:
+            return dict(
+                _зовнішнє_спільне(None),
+                state="NO_FORWARD_GENOTYPE_READING_FOR_THIS_CROP_GROUP",
+                time_meaning="умовний майбутній сезон цієї ж культури",
+                why_absent=(
+                    "для цієї групи культур у реєстрі немає читання з "
+                    "власною МАЙБУТНЬОЮ підставою — осі року першого "
+                    "випробування кохорти. Парне читання стоїть у "
+                    "минулому полюсі: воно є ВИМІРОМ чужого досліду, і "
+                    "перенести його сюди означало б назвати минулий "
+                    "результат прогнозом"),
+                the_past_reading_was_not_relabelled_as_a_forecast=True,
+                derived_from_the_actual_model_state_not_a_hardcoded_claim=(
+                    True))
+        к = dict(
+            _зовнішнє_спільне(епоха),
+            time_meaning=("умовний майбутній сезон цієї ж культури · "
+                          "вибір кохорти новішого року випробування"),
+            comparison_a=епоха.get("recorded_cohort_year"),
+            comparison_b=епоха.get("alternative_cohort_year"),
+            comparison_basis="KG_PER_HA_PER_YEAR_OF_FIRST_TESTING",
+            comparison_context=епоха.get("genotype_era_stress_environment"),
+            method=("опублікований схил регресії за роком першого "
+                    "випробування кохорти, помножений на розрив років"),
+            arithmetic=епоха.get("arithmetic"),
+            slope_kg_ha_per_year=епоха.get("slope_kg_ha_per_year"),
+            slopes_kg_ha_per_year=епоха.get("slopes_kg_ha_per_year"),
+            is_not_a_named_hybrid_substitution_effect=True,
+            is_a_declared_test_or_future_example=bool(sc_тест(епоха)),
+            must_not_be_counted_as_farm_historical_coverage=True,
+            the_models_own_domain_excludes_this_field=(
+                епоха.get("state")
+                == "GENOTYPE_ERA_SLOPE_DOMAIN_EXCLUDES_THIS_FIELD"),
+        )
+        число = епоха.get("signed_delta_y_central_t_ha")
+        if число is None:
+            return dict(
+                к,
+                state=епоха.get("state") or "NO_NUMBER_IN_THIS_CELL",
+                why_absent=епоха.get("why") or (
+                    "епохальне читання числа не дало, і причина не "
+                    "названа"),
+                environments_the_source_names=епоха.get(
+                    "environments_the_source_names"),
+                support=епоха.get("support"),
+                refusal_is_not_a_zero_effect=True,
+                derived_from_the_actual_model_state_not_a_hardcoded_claim=(
+                    True))
+        return dict(
+            к,
+            state="EXTERNAL_ERA_TREND_CONDITIONAL_FOR_A_FUTURE_COHORT",
+            signed_t_ha=число,
+            cohort_year_span=епоха.get("cohort_year_span"),
+            money_withheld_because=(
+                "схил виміряний на ВЛАСНОМУ рівні врожаю чужої серії "
+                "випробувань. Множити його на ціну цього господарства "
+                "означало б видати умовний тренд за очікуваний прибуток"),
+            why_absent=None)
 
     клітини = {
-        полюс: {"INTERNAL_FARM_EVIDENCE": _внутрішнє(полюс),
-                "EXTERNAL_LIBRARY_EVIDENCE": _зовнішнє(полюс)}
-        for полюс in ("past", "future")
+        "past": {"INTERNAL_FARM_EVIDENCE": _внутрішнє("past"),
+                 "EXTERNAL_LIBRARY_EVIDENCE": _зовнішнє_минуле()},
+        "future": {"INTERNAL_FARM_EVIDENCE": _внутрішнє("future"),
+                   "EXTERNAL_LIBRARY_EVIDENCE": _зовнішнє_майбутнє()},
     }
     заповнено = sum(
         1 for полюс in клітини for пох in клітини[полюс]
         if клітини[полюс][пох]["signed_t_ha"] is not None)
+    # ── ЧИМ САМЕ СТОЇТЬ МЕХАНІЗМ · ОКРЕМО ВІД ЗАПОВНЕНОСТІ КАРТКИ ────
+    #
+    # ЩО БУЛО НЕ ТАК. Матриця оголошувала
+    # `this_component_is_numerically_complete: заповнено > 0` — тобто
+    # ототожнювала заповненість ОДНІЄЇ картки з готовністю складової.
+    # Це дві різні характеристики: механізм може бути реалізований
+    # повністю й законно віддавати чотири порожні клітини на полі, до
+    # якого жодна оголошена область не доходить, — і навпаки, одне
+    # демонстраційне число не робить складову завершеною.
+    механізм = {
+        "paired_substitution_reading_is_implemented": парне is not None,
+        "forward_era_reading_is_implemented": епоха is not None,
+        "both_poles_have_their_own_reading_path": (
+            парне is not None and епоха is not None),
+        "a_filled_card_is_not_a_complete_component": True,
+        "an_empty_card_is_not_a_missing_implementation": True,
+        "card_fill_and_mechanism_readiness_are_different_things": True,
+    }
     return {
         "subtype": Н.ГЕНОТИП,
         # ── СЛОВНИК ТОЙ САМИЙ, ЩО В МАТРИЦІ НОРМИ ────────────────────
@@ -674,7 +938,10 @@ def _генотипна_матриця(сценарне, локальне=None, 
         "empty_cells_are_never_zeros": True,
         "no_cell_was_force_filled": True,
         "no_origin_was_copied_into_another": True,
+        "no_pole_was_copied_into_another": True,
         "poles_do_not_share_a_reason": True,
+        "each_cell_states_its_own_time_pair_basis_context_and_method": True,
+        "identical_values_are_allowed_if_independently_derived": True,
         "cells_are_summable": False,
         "why_not_summable": (
             "полюси й походження — НЕЗАЛЕЖНІ читання того самого "
@@ -682,7 +949,7 @@ def _генотипна_матриця(сценарне, локальне=None, 
             "один механізм двічі"),
         "the_rate_neither_hides_nor_supplies_the_genotype_number": True,
         "a_genotype_passport_is_not_a_quantified_effect": True,
-        "this_component_is_numerically_complete": заповнено > 0,
+        "component_mechanism": механізм,
         "availability_is_derived_from_evidence_not_hardcoded": True,
         "nothing_here_asserts_a_permanent_fact_about_any_farm": True,
     }
@@ -3252,22 +3519,22 @@ def оцінити(ц, дані, знак=None):
         "historical_diagnostic": icт,
         "signed_practice_contrast": практика,
         "rate_bipolar_2x2": матриця,
-        # ── 2×2 СКЛАДОВОЇ ГЕНОТИПУ · ЧОТИРИ НАЗВАНІ ПОРОЖНЕЧІ ────────
+        # ── 2×2 СКЛАДОВОЇ ГЕНОТИПУ · ЧОТИРИ НЕЗАЛЕЖНІ ЧИТАННЯ ────────
         #
         # Матриця норми була єдиною, і складова генотипу просто не мала
         # полюсів та походжень. Читач бачив ТИШУ там, де мусив бачити
         # ПРИЧИНУ: приймання вимагає двох полюсів × двох походжень для
         # ОБОХ складових.
         #
-        # Жодного числа тут не народжується. Народжується рівно те, чого
-        # не було: чотири клітини, у кожної власна названа причина
-        # порожнечі. Порожнє нулем не стає, і ці клітини ні з чим не
-        # складаються.
-        # Матриця читає СПРАВЖНІЙ локальний контраст і СПРАВЖНІЙ стан
-        # моделі; нічого про це господарство тут не зашито.
+        # Кожна клітина стоїть на ВЛАСНОМУ читанні з власним часом,
+        # парою A/B, базисом, контекстом і методом. Число між полюсами й
+        # походженнями не копіюється; порожнє нулем не стає; клітини ні
+        # з чим не складаються. Матриця читає СПРАВЖНІЙ локальний
+        # контраст і СПРАВЖНІЙ стан обох моделей — нічого про це
+        # господарство тут не зашито.
         "genotype_bipolar_2x2": _генотипна_матриця(
             сценарне, локальний_генотип(ц, контекст),
-            світовий(Н.ГЕНОТИП, контекст), контекст),
+            світовий(Н.ГЕНОТИП, контекст), контекст, знак),
         # Поверхня провенансу: припущення, якорі, межі переносу. Числа
         # читач бачить у КЛІТИНАХ 2×2, і це та сама відповідь.
         "rate_expert_response": експертний,
