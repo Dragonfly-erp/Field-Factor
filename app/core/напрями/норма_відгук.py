@@ -51,6 +51,10 @@ from app.core.напрями import норма_книга as КН
 НОРМА_НА_ОПТИМУМІ = "RECORDED_RATE_IS_AT_THE_MODEL_OPTIMUM"
 БЕЗ_МОДЕЛІ = "NO_EXPERT_MODEL_FOR_THIS_CROP_GROUP"
 БЕЗ_НОРМИ = "NO_RECORDED_SEEDING_RATE_FOR_THIS_FIELD_SEASON"
+# Записано ЩОСЬ, але одиниця не читається. Це НЕ «нічого не записано»:
+# приймання §6.2 рахує ці записи окремо від 450 без норми, і зливати їх
+# означало б сказати про журнал неправду.
+НОРМА_НЕЧИТАНА = "RECORDED_RATE_IS_PRESENT_BUT_ITS_UNIT_CANNOT_BE_READ"
 БЕЗ_ВРОЖАЮ = "NO_MEASURED_YIELD_TO_SCALE_THE_RELATIVE_RESPONSE"
 
 # ── МАЙБУТНЄ ЧИСЛО · НАЗВАНИЙ СТАН, А НЕ ТИХЕ ДЗЕРКАЛО ──────────────────
@@ -851,6 +855,22 @@ def оцінити(культура, контекст, запис_норми, з
         # складати. Головний присуд один, і він книжковий.
         expert_library_suitability=відповідь.get("suitability"),
         expert_library_state=відповідь.get("state"),
+        # ── ЧИЙ САМЕ ПРИСУД СТОЇТЬ У КОЖНОМУ ВЕРХНЬОМУ ПОЛІ ──────────
+        #
+        # Без цих двох рядків читач payload бачив `suitability:
+        # SUITABILITY_IS_NOT_ASSESSABLE...` поруч із `state:
+        # RECORDED_RATE_IS_SUITABLE...` і не мав як дізнатися, що це
+        # ДВА РІЗНІ авторитети: придатність оголошує книга, а стан
+        # лишається станом відгуку бібліотеки. Числа не змінюються;
+        # змінюється те, що кожне поле тепер названо своїм авторитетом.
+        top_level_suitability_authority="CANONICAL_WORKBOOK",
+        top_level_state_authority="EXPERT_LIBRARY_RESPONSE_MODEL",
+        why_the_two_top_level_fields_have_different_authorities=(
+            "`suitability` — присуд книги FF-D1-SEED-MATRIX, єдиного "
+            "авторитету норми цієї культури. `state` — стан ВІДГУКУ "
+            "експертної бібліотеки, тобто чи порахувалася її модель. "
+            "Вони не суперечать одне одному й не складаються: книга "
+            "каже про придатність, бібліотека — про форму відгуку"),
         expert_library_why=відповідь.get("why_this_verdict"),
         expert_reading_is_a_second_reading_not_a_second_authority=True,
         the_two_readings_are_never_added_or_averaged=True,
@@ -908,6 +928,34 @@ def _оцінити_експертно(культура, контекст, за�
     базовий["recorded_rate_basis"] = основа
     базовий["recorded_rate_unit_text"] = (запис_норми or {}).get("unit_text")
     if норма is None:
+        # ── ЗАПИСАНО, АЛЕ НЕ ПРОЧИТАНО · ОКРЕМИЙ СТАН ────────────────
+        #
+        # Знайдено прогоном по справжніх даних: на чотирьох поле-сезонах
+        # журнал несе число з одиницею, яка не є нормою висіву (мішки,
+        # обрізаний текст). Шар казав про них `NO_RECORDED_SEEDING_RATE`,
+        # тобто «нічого не записано», — а це неправда про журнал і
+        # ховає рівно ті записи, які варто виправити в даних.
+        написано = (запис_норми or {}).get("value")
+        якщо_нечитане = написано is not None
+        if якщо_нечитане:
+            return dict(
+                базовий, state=НОРМА_НЕЧИТАНА,
+                suitability=НЕ_ОЦІНЮВАНА,
+                why_this_verdict=(
+                    "журнал несе запис на цьому поле-сезоні, але його "
+                    "одиниця не читається як норма висіву, тому "
+                    "порівнювати її з довідкою умов нема в чому"),
+                why=("записане значення є, одиниця не розібрана: "
+                     "див. `recorded_rate_unit_text`. Жодна одиниця тут "
+                     "не домислюється й не підставляється"),
+                a_record_exists_but_its_unit_is_unreadable=True,
+                this_is_not_the_same_as_no_record=True,
+                no_unit_is_assumed_for_an_unreadable_record=True,
+                no_historical_rate_is_invented=True,
+                smallest_action_that_would_unblock_it=(
+                    "виправити одиницю цього рядка журналу на одну з "
+                    "читаних: насінин/га, тис. насінин/га, насінин/м² "
+                    "або кг/га"))
         return dict(базовий, state=БЕЗ_НОРМИ,
                     suitability=НЕ_ОЦІНЮВАНА,
                     why_this_verdict="there is no recorded rate to assess; "
@@ -915,6 +963,7 @@ def _оцінити_експертно(культура, контекст, за�
                                      "place",
                     why=(запис_норми or {}).get("why")
                         or "the operation journal records no seeding rate",
+                    a_record_exists_but_its_unit_is_unreadable=False,
                     no_historical_rate_is_invented=True)
     # ── ОСНОВА МУСИТЬ ЗБІГАТИСЬ ДО БУДЬ-ЯКОГО ПРИСУДУ ───────────────
     #
@@ -1177,23 +1226,85 @@ def _оцінити_експертно(культура, контекст, за�
         "a_positive_is_permitted_by_the_directive_but_not_manufacturable_here":
             True,
     })
-    # ── ПРИДАТНА Й ПЛАТО · ЧИСЛА НЕМА, І ЦЕ НЕ НУЛЬ ─────────────────
+    # ── A = B · ЗАКОННИЙ ОБЧИСЛЕНИЙ НУЛЬ ────────────────────────────
+    #
+    # Приймання §6.3 вимагає прямо: «A=B дає законний нуль», і вимагає,
+    # щоб випадки НИЖЧЕ, ВСЕРЕДИНІ, ВИЩЕ, ПЛОСКИЙ відгук і НЕВІДОМИЙ
+    # стан відрізнялися. Раніше «всередині» віддавало `None` — тобто
+    # зливалося з невідомим, хоч це протилежні твердження.
+    #
+    # Нуль тут ОБЧИСЛЕНИЙ, а не накладений: довідка є, записана норма
+    # лежить у ній, тому порівняння `B := A` дає r(B) - r(A) = 0 точно,
+    # без жодного припущення й без масштабу. Але «недобору немає» і
+    # «норма заробила» — різні твердження, і друге модель не робить:
+    # відсутність кари лишається названою окремо.
+    #
+    # ПЛОСКИЙ відгук нулем НЕ стає: там джерело різниці не РОЗДІЛЬНИЛО,
+    # і це межа роздільності, а не виміряна рівність.
+    if край is None and вердикт == ПРИДАТНА:
+        if факт is None:
+            return dict(
+                базовий, state=БЕЗ_ВРОЖАЮ,
+                signed_delta_y_t_ha=None,
+                verdict_stands_without_a_yield_base=True,
+                why="записана норма лежить у довідці умов, тому недобору "
+                    "від рішення про норму модель не приписує. Виміряного "
+                    "врожаю цього поля-сезону немає, і ставити тонни без "
+                    "виміряної бази цей шар не має права",
+                price_gate_state=(ворота or {}).get("state"),
+                y4_shortfall_t_ha=недобір_y4,
+                evidence_registry_version=Н.реєстр().get("model_version"))
+        return dict(
+            базовий,
+            state=вердикт,
+            # ── ОБЧИСЛЕНИЙ НУЛЬ · НЕ ПОРОЖНЄ Й НЕ ПЛАТО ─────────────
+            signed_delta_y_t_ha=0.0,
+            signed_delta_y_low_t_ha=0.0,
+            signed_delta_y_high_t_ha=0.0,
+            zero_is_a_computed_result_not_a_missing_value=True,
+            zero_means_no_shortfall_is_attributed_to_the_rate_decision=True,
+            zero_is_exact_and_needs_no_scale=(
+                "B := A, тому r(B) - r(A) = 0 тотожно: нуль не залежить "
+                "ні від Y0, ні від множників чутливості"),
+            zero_is_not_a_claim_of_credit=True,
+            zero_is_not_a_flat_or_undetected_response=True,
+            how_this_zero_differs_from_a_plateau=(
+                "плато означає, що джерело різниці НЕ РОЗДІЛЬНИЛО на "
+                "цьому боці кривої. Цей нуль означає, що порівнювати "
+                "нема з чим: записана норма вже лежить у довідці умов"),
+            computed_zero_is_a_separate_coverage_class=True,
+            # Відсутність кари й заробіток — різні твердження.
+            no_quantified_credit_is_defensible=True,
+            this_is_not_a_proven_advantage_of_the_recorded_rate=True,
+            why_the_zero=чому_присуд,
+            a_suitable_rate_is_a_finding_not_a_missing_value=True,
+            baseline_yield_t_ha=round(float(факт), 6),
+            baseline_is_the_measured_y0_not_an_assumption=True,
+            zero_shortfall_implies_zero_money=True,
+            money_withheld_because=(
+                "нуль тонн дає нуль гривень за будь-якої ціни, тому "
+                "канонічна гривня тут не потрібна й не підставляється: "
+                "власні ворота ціни лишаються недоторканими"),
+            price_gate_state=(ворота or {}).get("state"),
+            y4_shortfall_t_ha=недобір_y4,
+            evidence_registry_version=Н.реєстр().get("model_version"),
+        )
+    # ── ПЛАТО · ЧИСЛА НЕМА, І ЦЕ НЕ НУЛЬ ────────────────────────────
     if край is None:
         return dict(
             базовий,
             state=вердикт,
             signed_delta_y_t_ha=None,
-            no_quantified_credit_is_defensible=(вердикт == ПРИДАТНА),
+            no_quantified_credit_is_defensible=False,
             no_penalty_is_supported_on_this_side=(вердикт == ВИЩЕ_БЕЗ_КАРИ),
             this_is_not_a_zero_effect=True,
+            this_is_a_detection_limit_not_a_proven_zero=True,
             why_no_number=чому_присуд,
-            a_suitable_rate_is_a_finding_not_a_missing_value=True,
+            a_suitable_rate_is_a_finding_not_a_missing_value=False,
             baseline_yield_t_ha=(None if факт is None
                                  else round(float(факт), 6)),
             baseline_is_the_measured_y0_not_an_assumption=факт is not None,
             money_withheld_because=(
-                "a suitable rate earns no quantified credit from this model"
-                if вердикт == ПРИДАТНА else
                 "no over-seeding penalty is supported on this side of the "
                 "curve"),
             price_gate_state=(ворота or {}).get("state"),
