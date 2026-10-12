@@ -2917,7 +2917,8 @@ def оцінити(ц, дані, знак=None):
     # він не входить у факт, у P2 і в канонічну гривню, і кожне його
     # число підписане як сценарій.
     сценарне = {
-        "rate": СЧ.норма(ц["crop"], контекст, знак, ворота),
+        "rate": СЧ.норма(ц["crop"], контекст, знак, ворота,
+                         контекст.get("seeding_rate_record")),
         "genotype": СЧ.генотип(ц["crop"], контекст),
         "scenario_is_a_separate_channel_not_a_substitute_for_the_fact": True,
         "never_counted_as_recorded_history": True,

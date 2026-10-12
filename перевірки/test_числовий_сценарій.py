@@ -265,9 +265,27 @@ class СценарійНеПідміняєФакт(unittest.TestCase):
         self.assertEqual(сц["evidence_origin"], "SCENARIO_PARAMETER")
         self.assertEqual(сц["evidence_strength"], "LOW")
 
-    def test_31_підпис_клієнта_несе_слово_сценарій(self):
+    def test_31_підпис_клієнта_прямо_заперечує_оцінку_записаної_норми(self):
+        """F1 координатора #6119801938.
+
+        Раніше підпис казав просто «умовний сценарій», і це дозволяло
+        прочитати число як оцінку того, що господарство ЗАПИСАЛО. Тепер
+        підпис заперечує це прямо.
+        """
         сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
-        self.assertIn("сценарій", сц["client_label_uk"])
+        підпис = сц["client_label_uk"]
+        self.assertIn("чутливість", підпис)
+        self.assertIn("НЕ оцінка записаної норми", підпис)
+        self.assertEqual(сц["channel"], "MODEL_RANGE_SENSITIVITY")
+        for ключ in ("is_an_assessment_of_the_recorded_rate",
+                     "is_a_historical_advantage_or_disadvantage_of_the_"
+                     "sowing_decision",
+                     "is_a_selected_achievable_improvement",
+                     "is_a_calibrated_future_yield_forecast",
+                     "is_a_proven_value_of_the_recorded_rate",
+                     "counts_towards_numeric_diagnostic_coverage",
+                     "counts_towards_eligible_action_coverage"):
+            self.assertFalse(сц[ключ], ключ)
 
     def test_32_майбутнє_не_є_перевернутим_минулим(self):
         # Сценарій будується НАНОВО на кінцях смуги джерела, а не як
@@ -289,13 +307,35 @@ class СценарійНеПідміняєФакт(unittest.TestCase):
         import inspect
         параметри = list(inspect.signature(СЧ.норма).parameters)
         self.assertEqual(параметри, ["культура", "контекст", "знак",
-                                     "ворота"])
+                                     "ворота", "запис_норми"])
         # `знак` несе ВИМІРЯНИЙ урожай як масштаб, і більше нічого
         # історичного з нього не читається.
         джерело = inspect.getsource(СЧ.норма)
         for заборонене in ("historical", "signed_delta_y_t_ha",
                            "shortfall", "y4"):
             self.assertNotIn(заборонене, джерело.lower(), заборонене)
+
+    def test_32c_записана_норма_НЕ_входить_в_арифметику(self):
+        """Запис норми тепер передається — але лише щоб НАЗВАТИ стан.
+
+        Якби він потрапив у число, чутливість перестала б бути
+        чутливістю смуги й почала б прикидатися оцінкою записаного.
+        """
+        без = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА, None)
+        з_нормою = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА,
+                            {"value": 75000.0})
+        інша = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА,
+                        {"value": 42000.0})
+        for поле in ("signed_delta_y_central_t_ha", "signed_delta_y_low_t_ha",
+                     "signed_delta_y_high_t_ha", "scenario_from_rate",
+                     "scenario_to_rate", "relative_central"):
+            self.assertEqual(без[поле], з_нормою[поле], поле)
+            self.assertEqual(без[поле], інша[поле], поле)
+        # Але СТАН мусить відрізнятися — інакше читач не побачить, що
+        # норми немає.
+        self.assertEqual(без["recorded_rate_state"], СЧ.НОРМИ_НЕ_ЗАПИСАНО)
+        self.assertEqual(з_нормою["recorded_rate_state"],
+                         "RECORDED_RATE_PRESENT")
 
     def test_32b_масштаб_бере_лише_виміряний_урожай(self):
         import inspect
@@ -366,6 +406,89 @@ class ПровенансВидимий(unittest.TestCase):
             self.assertEqual(виклик["scenario_layer_version"], СЧ.ВЕРСІЯ)
 
 
+class ТриПитанняНеОдне(unittest.TestCase):
+    """F2 координатора #6119801938 · суперечність застосовності закрита."""
+
+    def test_46_застосовність_клієнта_це_здійсненність_а_не_арифметика(self):
+        пш = СЧ.норма("Пшениця озима", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        # Модель порахувалась...
+        self.assertTrue(пш["model_is_evaluable"])
+        self.assertIsNotNone(пш["signed_delta_y_central_t_ha"])
+        # ...але діяти за цим базисом господарство не може, і саме це
+        # бачить клієнт у слові «застосовність».
+        self.assertFalse(пш["farm_action_feasible"])
+        self.assertFalse(пш["applicable"])
+        self.assertEqual(пш["client_applicability_uk"],
+                         "не застосовний до записаної практики за цим базисом")
+
+    def test_47_сумісний_базис_лишається_здійсненним(self):
+        кук = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertTrue(кук["farm_action_feasible"])
+        self.assertTrue(кук["applicable"])
+        self.assertIn("сумісний", кук["client_applicability_uk"])
+
+    def test_48_applicable_НІКОЛИ_не_розходиться_зі_здійсненністю(self):
+        # Саме це розходження й було дефектом: `applicable: True` поруч
+        # із `is_actionable_by_this_farm_as_recorded: false`.
+        for культура in ("Кукурудза на зерно", "Пшениця озима", "Соя",
+                         "Гречка", "Жито озиме", "Горох", "Соняшник",
+                         "Ріпак озимий"):
+            сц = СЧ.норма(культура, ВОЛОГИЙ, ЗНАК, ВОРОТА)
+            if сц["state"] != СЧ.ОЦІНЕНО:
+                continue
+            self.assertEqual(сц["applicable"], сц["farm_action_feasible"],
+                             культура)
+            self.assertEqual(сц["is_actionable_by_this_farm_as_recorded"],
+                             сц["farm_action_feasible"], культура)
+
+    def test_49_джерельна_застосовність_окремо_від_обох(self):
+        кук = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        пш = СЧ.норма("Пшениця озима", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertEqual(
+            кук["source_applicability"],
+            "STRATUM_MATCHED_BY_ITS_OWN_DECLARED_CONDITION")
+        self.assertEqual(
+            пш["source_applicability"],
+            "STRATUM_DECLARES_NO_CONDITION_SO_IT_ACCEPTS_EVERY_FIELD")
+
+
+class ЯкіВиміриРухаютьОцінку(unittest.TestCase):
+    """F3 · сім із восьми страт предиката не мають, і це сказано."""
+
+    def test_50_сім_культур_мають_ту_саму_криву_на_кожному_полі(self):
+        без_предиката = []
+        for культура in ("Соняшник", "Ріпак озимий", "Пшениця озима", "Соя",
+                         "Жито озиме", "Горох", "Гречка"):
+            сц = СЧ.норма(культура, ВОЛОГИЙ, ЗНАК, ВОРОТА)
+            self.assertEqual(сц["operative_dimensions"], [], культура)
+            self.assertTrue(
+                сц["the_same_relative_curve_applies_to_every_field_of_this_crop"],
+                культура)
+            self.assertEqual(сц["what_differs_between_fields_of_this_crop"],
+                             "лише виміряний урожай як множник", культура)
+            без_предиката.append(культура)
+        self.assertEqual(len(без_предиката), 7)
+
+    def test_51_кукурудза_єдина_має_дієву_умову(self):
+        кук = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertEqual(кук["operative_dimensions"],
+                         ["growing_season_precipitation_mm"])
+        self.assertFalse(
+            кук["the_same_relative_curve_applies_to_every_field_of_this_crop"])
+
+    def test_52_прочитані_але_недієві_виміри_перелічені(self):
+        пш = СЧ.норма("Пшениця озима", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertIn("growing_season_precipitation_mm",
+                      пш["read_but_not_operative_dimensions"])
+
+    def test_53_інший_урожай_сам_не_робить_відгук_польовим(self):
+        for культура in ("Пшениця озима", "Соя"):
+            сц = СЧ.норма(культура, ВОЛОГИЙ, ЗНАК, ВОРОТА)
+            self.assertTrue(
+                сц["a_different_y0_alone_does_not_make_this_field_specific"],
+                культура)
+
+
 class ГлибинаДжерелаВидима(unittest.TestCase):
     """Прочитане джерело й переказ НЕ зрівнюються — і це видно у відповіді."""
 
@@ -390,6 +513,81 @@ class ГлибинаДжерелаВидима(unittest.TestCase):
         for культура in ("Кукурудза на зерно", "Соняшник"):
             сц = СЧ.норма(культура, ВОЛОГИЙ, ЗНАК, ВОРОТА)
             self.assertEqual(сц["evidence_strength"], "LOW", культура)
+
+
+class НульНакладенийМоделлю(unittest.TestCase):
+    """F4 · нуль гречки — за побудовою, а не виявлений."""
+
+    def test_54_нуль_гречки_позначений_накладеним(self):
+        гр = СЧ.норма("Гречка", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertEqual(гр["signed_delta_y_central_t_ha"], 0.0)
+        self.assertTrue(гр["zero_is_imposed_by_the_assumed_symmetry"])
+        self.assertTrue(гр["shape_parameters_are_all_expert_assumptions"])
+        причина = гр["why_this_zero_is_not_a_detected_equivalence"]
+        self.assertIn("ZERO BY", причина)
+        self.assertIn("two-arm", причина)
+
+    def test_55_ненульове_число_накладеним_нулем_не_зветься(self):
+        кук = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertNotEqual(кук["signed_delta_y_central_t_ha"], 0.0)
+        self.assertFalse(кук["zero_is_imposed_by_the_assumed_symmetry"])
+
+    def test_56_кукурудза_не_вся_на_припущеннях(self):
+        # Її дефіцит має клас SOURCE_ANCHORED_SPAN, тому прапорець
+        # «усе — припущення» мусить бути хибним. Інакше він нічого не
+        # розрізняв би.
+        кук = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertFalse(кук["shape_parameters_are_all_expert_assumptions"])
+        види = {п.get("kind") for п in кук["expert_parameters"]}
+        self.assertIn("SOURCE_ANCHORED_SPAN_EXPERT_DISTRIBUTION", види)
+
+
+class ЦитатиЗвіренізCrossref(unittest.TestCase):
+    """F4 · цитати мусять збігатися з опублікованими."""
+
+    @staticmethod
+    def _запис(ід):
+        import json
+        import pathlib as _p
+        шлях = (_p.Path(__file__).resolve().parents[1] / "app" / "core"
+                / "напрями" / "params"
+                / "global_crop_response_evidence_v1.json")
+        дані = json.loads(шлях.read_text(encoding="utf-8"))
+        for з in дані["records"]:
+            if з.get("evidence_id") == ід:
+                return з
+        raise AssertionError("немає запису " + ід)
+
+    def test_57_гречка_має_справжніх_авторів_а_не_журнал(self):
+        дж = self._запис("xm.buckwheat.rate_response.v1")["source"]
+        self.assertIn("Virili", дж["authors"])
+        self.assertIn("Italian Journal of Agronomy", дж["journal"])
+        self.assertIn("Late summer sowing", дж["title"])
+        self.assertNotIn("International Journal", дж["journal"])
+        self.assertTrue(дж["crossref_verified"]["resolved_title"])
+
+    def test_58_горох_несе_названу_суперечність_із_формою(self):
+        дж = self._запис("xm.field_pea.rate_response.v1")["source"]
+        self.assertIn("can be reduced", дж["title"])
+        суперечність = дж["crossref_verified"]["CONFLICT_WITH_THE_MODEL_SHAPE"]
+        self.assertIn("deficit_below_optimum", суперечність)
+        self.assertIn("NOT changed here", суперечність)
+
+    def test_59_соняшник_має_справжню_назву_про_гібриди(self):
+        дж = self._запис("xm.sunflower.rate_response.v1")["source"]
+        self.assertIn("гібридів соняшнику", дж["title"])
+        self.assertNotIn("nitrogen", дж["title"].lower())
+
+    def test_60_жито_не_прикидається_цитатою(self):
+        дж = self._запис("xm.winter_rye.rate_response.v1")["source"]
+        self.assertIn("НЕ ВСТАНОВЛЕНО", дж["authors"])
+        self.assertEqual(дж["crossref_verified"]["state"],
+                         "NOT_RESOLVABLE_FROM_THIS_ENVIRONMENT")
+
+    def test_61_кукурудза_має_виправлений_ініціал(self):
+        дж = self._запис("xm.maize.rate_response.v1")["source"]
+        self.assertIn("Dhillon G.", дж["authors"])
+        self.assertNotIn("Dhillon J.", дж["authors"])
 
 
 class КультураБезМоделі(unittest.TestCase):
