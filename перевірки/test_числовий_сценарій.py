@@ -181,11 +181,35 @@ class БазисНеПереводиться(unittest.TestCase):
         self.assertFalse(сц["is_actionable_by_this_farm_as_recorded"])
         self.assertIn("D19", сц["transfer_caveat"])
 
-    def test_16_базис_який_фарма_пише_позначений_діяльним(self):
-        сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+    def test_16_базис_цього_поля_сумісний_із_моделлю(self):
+        запис = {"value": 75, "unit_class": Н.ТИС_НАСІНИН_ГА}
+        сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА,
+                      запис_норми=запис)
         self.assertTrue(сц["farm_records_this_basis"])
+        self.assertEqual(сц["this_fields_recorded_basis"], "SOWN_SEEDS_PER_HA")
         self.assertTrue(сц["is_actionable_by_this_farm_as_recorded"])
         self.assertNotIn("transfer_caveat", сц)
+
+    def test_16a_запис_кг_га_не_робить_модель_насінин_застосовною(self):
+        запис = {"value": 232, "unit_class": Н.КГ_ГА}
+        сц = СЧ.норма("Пшениця озима", ВОЛОГИЙ, ЗНАК, ВОРОТА,
+                      запис_норми=запис)
+        self.assertEqual(сц["state"], СЧ.ОЦІНЕНО)
+        self.assertEqual(сц["this_fields_recorded_basis"], "SOWN_KG_PER_HA")
+        self.assertTrue(сц["farm_records_this_basis"])
+        self.assertFalse(сц["farm_action_feasible"])
+        self.assertFalse(сц["applicable"])
+        self.assertIn("М1000", сц["transfer_caveat"])
+        self.assertIn("кг/га", сц["transfer_caveat"])
+        self.assertTrue(сц["no_basis_conversion_was_performed"])
+
+    def test_16b_без_записаної_норми_немає_дії_навіть_за_базисом_господарства(self):
+        сц = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+        self.assertTrue(сц["farm_records_this_basis"])
+        self.assertFalse(сц["this_fields_recorded_rate_is_present"])
+        self.assertFalse(сц["farm_action_feasible"])
+        self.assertFalse(сц["applicable"])
+        self.assertIn("норму не записано", сц["client_applicability_uk"])
 
     def test_17_жодне_число_не_множилось_на_перевідний_коефіцієнт(self):
         сц = СЧ.норма("Пшениця озима", ВОЛОГИЙ, ЗНАК, ВОРОТА)
@@ -742,11 +766,13 @@ class ТриПитанняНеОдне(unittest.TestCase):
         # бачить клієнт у слові «застосовність».
         self.assertFalse(пш["farm_action_feasible"])
         self.assertFalse(пш["applicable"])
-        self.assertEqual(пш["client_applicability_uk"],
-                         "не застосовний до записаної практики за цим базисом")
+        self.assertIn("не застосовний до записаної практики цього поля",
+                      пш["client_applicability_uk"])
 
-    def test_47_сумісний_базис_лишається_здійсненним(self):
-        кук = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА)
+    def test_47_сумісний_базис_записаної_норми_лишається_здійсненним(self):
+        кук = СЧ.норма("Кукурудза на зерно", ВОЛОГИЙ, ЗНАК, ВОРОТА,
+                       запис_норми={"value": 75,
+                                     "unit_class": Н.ТИС_НАСІНИН_ГА})
         self.assertTrue(кук["farm_action_feasible"])
         self.assertTrue(кук["applicable"])
         self.assertIn("сумісний", кук["client_applicability_uk"])
