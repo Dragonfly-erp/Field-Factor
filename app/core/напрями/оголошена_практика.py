@@ -78,7 +78,7 @@ from app.core.еталон import джерела as ДЖ
 
 # Виміри, які цей шар має право нести. Перелік закритий НАВМИСНО:
 # оголошення — не чорний хід, яким у контекст заходить довільне поле.
-ВИМІРИ = ("row_spacing_cm",)
+ВИМІРИ = ("row_spacing_cm", "irrigation_present")
 
 
 def _безпечний_farm(farm_id):
@@ -263,6 +263,9 @@ def розвʼязати(вимір, культура, сезон, записа�
     значення = запис_культури.get(вимір)
     if значення is None:
         return dict(основа, value=None, origin=НЕВІДОМО, reason=НЕМА_ВИМІРУ)
+    if вимір == "irrigation_present" and not isinstance(значення, bool):
+        return dict(основа, value=None, origin=НЕВІДОМО,
+                    reason="IRRIGATION_DECLARATION_MUST_BE_BOOLEAN")
     у_scope, яке = _у_scope(запис_культури, сезон)
     if not у_scope:
         return dict(основа, value=None, origin=НЕВІДОМО, reason=ПОЗА_SCOPE,
@@ -271,7 +274,7 @@ def розвʼязати(вимір, культура, сезон, записа�
     провенанс = оголошення.get("provenance") or {}
     return dict(
         основа,
-        value=float(значення),
+        value=значення if вимір == "irrigation_present" else float(значення),
         origin=ОГОЛОШЕНО,
         source_locator=(провенанс.get("source_locator")
                         or "оголошення Власника · приватний шар практики"),
@@ -307,7 +310,8 @@ def сценарний(вимір, культура, сезон, значенн�
         "crop": культура,
         "season": сезон,
         "layer_version": ВЕРСІЯ,
-        "value": (None if значення is None else float(значення)),
+        "value": (значення if вимір == "irrigation_present" else
+                  None if значення is None else float(значення)),
         "origin": СЦЕНАРІЙ,
         "scenario_id": scenario_id,
         "recorded_value": None,

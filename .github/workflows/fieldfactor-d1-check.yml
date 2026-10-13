@@ -5,6 +5,8 @@ on:
     paths:
       - "app/core/напрями/**"
       - "перевірки/d1_*.py"
+      - "перевірки/test_d1_owner_v2.py"
+      - "tests/check_screen03_owner_v2.js"
       - "перевірки/test_напрями_екрана_03.py"
       - "перевірки/ґрунт_модельований.py"
       - "перевірки/test_ґрунт_модельований.py"
@@ -101,6 +103,10 @@ jobs:
       - name: Compile bounded modules and test sources
         run: |
           python -m py_compile "app/core/напрями/гібрид_d1.py" "app/core/напрями/наука.py" "app/core/напрями/порівняння_норми.py" "app/core/напрями/екран_03.py" "app/core/напрями/api.py" "app/core/напрями/гроші.py" "перевірки/d1_групи_норми.py" "перевірки/d1_контекст_норми.py" "перевірки/d1_гібрид_норма.py" "перевірки/d1_реальні_133.py" "перевірки/напрями_екрана_03.py"
+      - name: Owner v2 independent anchors and applicability boundaries
+        run: python -X utf8 -m unittest перевірки.test_d1_owner_v2
+      - name: Owner v2 visible uncertainty and separate future
+        run: node tests/check_screen03_owner_v2.js
       - name: SoilGrids public-region private-point acceptance (synthetic 133 / real ISO units)
         run: |
           python -m py_compile "перевірки/ґрунт_модельований.py" "перевірки/test_ґрунт_модельований.py"
