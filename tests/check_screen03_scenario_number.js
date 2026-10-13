@@ -200,7 +200,11 @@ const НЕПРИКЛАДНИЙ=Object.assign({},СЦЕН_НОРМИ,{
   conditional_delta_y:0.145374,
   signed_delta_y_central_t_ha:0.145374,
   applicability:'умовна чутливість моделі LOW · не застосовний до записаної практики за цим базисом',
-  transfer_caveat:'модель оголошена в ESTABLISHED_PLANTS_PER_SQ_M, а господарство цього базису не записує (D19)',
+  client_applicability_uk:'не застосовний до записаної практики цього поля: '
+    +'на цьому полі записано SOWN_KG_PER_HA, а модель працює в SOWN_SEEDS_PER_HA',
+  transfer_caveat:'на цьому полі записано SOWN_KG_PER_HA, а модель працює в '
+    +'SOWN_SEEDS_PER_HA; число описує тільки смугу джерела. Без виміряної М1000 '
+    +'кг/га не переводяться в посіяні насінини/га (D19). Цей контраст не є дією для поля.',
   scenario_money:{pricing_class:'HYPOTHETICAL_PRICE_SCENARIO',
                   gross_uah_ha:1090.31,is_farm_actual_money:false},
 });
@@ -215,8 +219,32 @@ assert(!/Застосовність:<\/b> так/.test(блокН),
   'the contradictory «Застосовність: так» must be gone');
 assert(/не застосовний до записаної практики за цим базисом/i.test(блокН),
   'the client must see the explicit non-applicability sentence');
-assert(/Не застосовний до записаної практики за цим базисом/.test(блокН),
+assert(/не застосовний до записаної практики цього поля/.test(блокН),
   'the money note must repeat that the farm cannot act on this figure');
+assert(/записано SOWN_KG_PER_HA, а модель працює в SOWN_SEEDS_PER_HA/.test(блокН),
+  'the note must carry the core reason for THIS field, not a generic basis claim');
+
+/* ── 6a · НЕЗАПИСАНА НОРМА НЕ СМІЄ ЧИТАТИСЬ ЯК РОЗБІЖНІСТЬ БАЗИСІВ ──
+   Ядро (c7a0832) звузило застосовність до запису САМЕ ЦЬОГО поля, і на
+   399 поле-сезонах причина — норми не записано взагалі. Екран не має
+   права підставляти туди власне речення про базис: це інша причина. */
+const БЕЗ_ЗАПИСУ=Object.assign({},НЕПРИКЛАДНИЙ,{
+  this_fields_recorded_basis:null,
+  this_fields_recorded_rate_is_present:false,
+  client_applicability_uk:'не застосовний до записаної практики цього поля: '
+    +'на цьому полі норму не записано',
+});
+state.decisionChild='Норма висіву';
+const безЗапису=context.__detail(Object.assign({},НАПРЯМ,
+  {conditional_scenarios:[БЕЗ_ЗАПИСУ]}));
+state.decisionChild=null;
+const блокБЗ=блок(безЗапису,'Умовні сценарії наступного сезону','е03-actions');
+assert(/на цьому полі норму не записано/.test(блокБЗ),
+  'a field with no recorded rate must say exactly that');
+assert(!/за цим базисом/.test(блокБЗ.replace(/умовна чутливість[^<]*/g,'')),
+  'the screen must not invent a basis mismatch where none was reported');
+assert(/Діяти за цим числом господарство не може/.test(блокБЗ),
+  'the consequence sentence must still be shown');
 assert(/1\s?090,31|1090,31/.test(блокН),
   'the illustrative figure itself may still be shown');
 assert(!/можливість/.test(блокН),
