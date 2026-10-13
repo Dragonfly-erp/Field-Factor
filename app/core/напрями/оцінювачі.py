@@ -483,9 +483,11 @@ def _паспорт_генотипу(ц, сирий, текстура):
         стан = "NO_GENOTYPE_RECORDED"
     elif ідентичність["state"] == ГТ.БАГАТО:
         стан = "AMBIGUOUS_RECORD_SO_COMPATIBILITY_IS_NOT_ESTABLISHED"
-    elif характеристики.get("fao_is_usable_as_a_gate"):
+    elif характеристики.get("primary_source_read") and any(
+            характеристики.get(k) is not None for k in ("fao", "genotype_kind", "maturity_group", "ear_type")):
         стан = "SOURCED_CHARACTERISTICS_AVAILABLE"
-    elif характеристики.get("fao") is not None:
+    elif any(характеристики.get(k) is not None
+             for k in ("fao", "genotype_kind", "maturity_group", "ear_type")):
         стан = "CHARACTERISTIC_EXISTS_BUT_ITS_SOURCE_WAS_NOT_READ"
     else:
         стан = "NO_SOURCED_CHARACTERISTICS_FOR_THIS_NAME"

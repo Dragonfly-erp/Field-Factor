@@ -103,6 +103,16 @@ class OwnerV2(unittest.TestCase):
             got = R.профіль_v2('D1-M-D-VERY_WEAK', n)
             self.assertIsNone(got['loss_percent'])
 
+    def test_unreadable_unit_and_invalid_value_are_not_missing_rate(self):
+        count = R._кількість_v2('Кукурудза',{'value':70,'unit_class':'UNKNOWN'})
+        self.assertEqual(count['state'],'NOT_A_PHYSICAL_SEEDING_UNIT')
+        self.assertEqual(count['recorded_value'],70)
+        self.assertIsNone(count['values'])
+        for value in ('not-a-number', True, float('nan'), float('inf'), -1):
+            got = R._кількість_v2('Кукурудза',{'value':value,'unit_class':N.ТИС_НАСІНИН_ГА})
+            self.assertEqual(got['state'],'INVALID_RECORDED_RATE')
+        self.assertEqual(R._кількість_v2('Кукурудза',None)['state'],'NO_RECORDED_RATE')
+
     def test_modelled_tsw_crossing_is_not_a_central_penalty(self):
         count = R._кількість_v2('Пшениця озима', {'value': 180, 'unit_class': N.КГ_ГА})
         self.assertAlmostEqual(count['values'][0], 180e6/55)
@@ -137,6 +147,28 @@ class OwnerV2(unittest.TestCase):
         self.assertIsNone(future['rate_suitability'])
         self.assertNotIn('owner_expert_assessment', matrix['past'][D.ВНУТРІШНІЙ])
         self.assertFalse(matrix['cells_are_summable'])
+
+
+    def test_independent_acceptance_rejects_numeric_and_semantic_mutations(self):
+        import copy
+        from перевірки.d1_owner_v2_acceptance import validate
+        ctx = {'owner_matrix_v2': {'matrix_crop': 'Кукурудза',
+               'past_rule_id': 'D1-M-D-VERY_WEAK', 'future_rule_id': 'D1-M-T-VERY_WEAK'}}
+        response = R.оцінити('Кукурудза', ctx,
+            {'value': 40, 'unit_class': N.ТИС_НАСІНИН_ГА}, {'actual_yield_t_ha': 6}, {})
+        self.assertEqual(validate(response,6), [])
+        for path, value in ((('past_assessment','loss_percent','central'), 0),
+                            (('hypothetical_past_delta_t_ha','central'), .06),
+                            (('forward_opportunity_signed_delta_y_t_ha',), .4),
+                            (('evidence_strength',), 'HIGH'),
+                            (('why_this_verdict',), None)):
+            bad=copy.deepcopy(response);target=bad
+            for key in path[:-1]: target=target[key]
+            target[path[-1]]=value
+            self.assertTrue(validate(bad,6), path)
+        missing=R.оцінити('Кукурудза',ctx,None,{'actual_yield_t_ha':6},{})
+        self.assertEqual(validate(missing,6), [])
+        self.assertIn('не записано',missing['why_this_verdict'])
 
 
 if __name__ == '__main__':

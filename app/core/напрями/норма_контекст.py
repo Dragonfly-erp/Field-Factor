@@ -16,6 +16,7 @@ from app.core.напрями import норма_відгук as НВ
 from app.core.напрями import погода_фази as ПФ
 from app.core.напрями import наука as Н
 from app.core.напрями import генотип as ГТ
+from app.core.напрями import погода_матриці as ПМ
 
 CEC_STARTS = (0, 1.25, 2.5, 3.75, 5, 6.25, 7.5, 8.75,
               10, 11.25, 12.5, 13.75, 15, 17.5, 20, 25)
@@ -156,58 +157,7 @@ def select_cell(crop, axes):
 
 
 def phase_weather(ц, data, context):
-    """Only existing phase placement; class must survive all candidate periods.
-
-    We do not choose a new climate period. If candidate periods disagree,
-    the axis stays unresolved. No ET, soil-water model or annual totals.
-    """
-    if matrix_crop(ц['crop']) not in ('Кукурудза', 'Соняшник'):
-        return {'class': None, 'why': 'Цій матриці потрібні інші стартові умови або погодна вісь відсутня'}
-    row = (getattr(data.контекст, 'добовий', None) or {}).get(context.get('weather_point_id'))
-    if not row:
-        return {'class': None, 'why': 'Немає добового погодного ряду'}
-    phase = None
-    for assessment in data.оцінки_p1(ц).values():
-        indicators = (assessment or {}).get('indicators') or {}
-        if indicators.get('critical_phase_start') and indicators.get('critical_phase_end'):
-            try:
-                a = date.fromisoformat(str(indicators['critical_phase_start'])[:10])
-                b = date.fromisoformat(str(indicators['critical_phase_end'])[:10])
-                phase = {'from': (a.month, a.day), 'to': (b.month, b.day),
-                         'placement': 'EXISTING_P1_APPROXIMATE_PHASE'}
-            except ValueError:
-                pass
-            if phase:
-                break
-    if phase is None and matrix_crop(ц['crop']) == 'Кукурудза':
-        phase = dict(ПФ.ВІКНА['MAIZE_OWNER_LOCAL_JULY'])
-    if phase is None:
-        return {'class': None, 'why': 'Не розміщено навіть наближене фазове вікно'}
-    actual = ПФ.фазовий_рік(row, phase, ц['season'])
-    if not actual.get('is_complete'):
-        return {'class': None, 'why': 'Неповні фактичні опади фазового вікна', 'phase': phase}
-    idx, first, _ = ПФ._індекс_для_ряду(row)
-    history = [ПФ.фазовий_рік(row, phase, year, idx)
-               for year in range(first.year, ц['season'])] if first else []
-    history = [r for r in history if r.get('is_complete')]
-    periods = []
-    for name, n in ПФ.ПЕРІОДИ:
-        years = history if n is None else history[-n:]
-        if len(years) < ПФ.МІНІМУМ_РОКІВ:
-            continue
-        values = sorted(r['precipitation_mm'] for r in years)
-        p33, p67 = ПФ._квантиль(values, 1/3), ПФ._квантиль(values, 2/3)
-        value = actual['precipitation_mm']
-        label = 'Сухий' if value < p33 else 'Вологий' if value > p67 else 'Типовий'
-        periods.append({'period_id': name, 'n': len(years), 'p33_mm': p33,
-                        'p67_mm': p67, 'class': label})
-    classes = {p['class'] for p in periods}
-    return {'class': next(iter(classes)) if len(classes) == 1 else None,
-            'candidate_periods': periods, 'selected_period': None,
-            'phase': phase, 'actual_precipitation_mm': actual['precipitation_mm'],
-            'why': None if len(classes) == 1 else 'Клас не стійкий між наявними періодами або історії замало',
-            'class_requires_agreement_across_candidate_periods': True,
-            'is_retrospective_explanation_not_decision_quality': True}
+    return ПМ.build(ц, data, context)
 
 
 def build(ц, data, context):
@@ -264,6 +214,11 @@ def build(ц, data, context):
                           'sandy clay', 'silty clay', 'clay'):
             window = ((5, 1), (5, 10))
     stage = sowing_stage(crop, context.get('recorded_sowing_date'), window)
+    row = (getattr(data.контекст, 'добовий', None) or {}).get(context.get('weather_point_id'))
+    thermal = ПМ.thermal_sowing_window(row, crop, ц['season'], context.get('recorded_sowing_date'))
+    if crop in ('Соя', 'Горох') and thermal['state'] == 'LOCAL_MEDIAN_WINDOWS_COMPUTED':
+        stage, window = thermal['stage'], thermal['window']
+        window_source = 'LOCAL_MEDIAN_TEMPERATURE'
     passport = context.get('genotype_characteristics') or {}
     kind = passport.get('genotype_kind') if passport.get('primary_source_read') else None
     kind_sources = [passport.get('source_url')] if kind else []
@@ -296,20 +251,44 @@ def build(ц, data, context):
             'rainfed': (True if context.get('water_regime') == Н.БЕЗ_ПОЛИВУ else
                         False if context.get('water_regime') in (Н.ПОЛИВ, Н.ФЕРТИГАЦІЯ) else None),
             'weather_or_emergence_context': weather['class']}
+    if crop == 'Гречка':
+        axes['weather_or_emergence_context'] = {
+            'Сухий': 'Обмежена волога', 'Типовий': 'Типова',
+            'Вологий': 'Сприятлива'}.get(weather['class'])
+    start_past = start_future = None
+    if crop in ('Соя', 'Горох'):
+        start_past = ПМ.emergence(row, context.get('recorded_sowing_date'), ц['season'])
+        start_future = ПМ.emergence(row, context.get('recorded_sowing_date'), ц['season'], future=True)
+        def start_axes(start):
+            dry = start['dry']
+            label = (('Сухий старт' if dry else 'Типові умови') if crop == 'Соя' else
+                     ('Сухувато' if dry else 'Нормальна волога')) if dry is not None else None
+            return {'weather_or_emergence_context': label, 'dry_start': dry,
+                    'adequate_emergence_moisture': None if dry is None else not dry,
+                    'moisture_is_owner_assumption_not_measurement': True}
+        axes.update(start_axes(start_past))
     # No dry/wet label is invented from annual rain, ET or missing phase data.
     # Winter cereals and rape do not require this axis.
     past_id, past_reason = select_cell(crop, axes)
     future = dict(axes)
     if crop in ('Кукурудза', 'Соняшник'):
-        future['weather_or_emergence_context'] = 'Типовий'
+        future['weather_or_emergence_context'] = weather['future']['class']
+    elif crop == 'Гречка':
+        future['weather_or_emergence_context'] = {
+            'Сухий': 'Обмежена волога', 'Типовий': 'Типова',
+            'Вологий': 'Сприятлива'}.get(weather['future']['class'])
+    if start_future is not None:
+        future.update(start_axes(start_future))
     # Future uses SAME recorded practice as a labelled scenario, not an
     # alternative rate nor an assumed future operation. A new Y baseline is absent.
     future_id, future_reason = select_cell(crop, future)
     return {'matrix_crop': crop, 'past_rule_id': past_id, 'past_missing_reason': past_reason,
             'future_rule_id': future_id, 'future_missing_reason': future_reason,
             'field_grouping': grouping, 'phase_weather': weather,
+            'emergence_weather': {'past': start_past, 'future': start_future},
+            'thermal_sowing_window': thermal,
             'genotype_type_sources': kind_sources,
             'past_axes': axes, 'future_axes': future,
-            'sowing_window_source': window_source, 'sowing_window': window or WINDOWS.get(crop),
+            'sowing_window_source': window_source, 'sowing_window': (window if window_source == 'LOCAL_MEDIAN_TEMPERATURE' else window or WINDOWS.get(crop)),
             'future_context_kind': 'EXPLICIT_MEDIAN_CLIMATE_SAME_RECORDED_PRACTICE_SCENARIO',
             'future_climate_is_not_an_observed_season': True}

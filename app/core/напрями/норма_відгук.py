@@ -2015,14 +2015,22 @@ def профіль_v2(rule_id, норма):
 
 def _кількість_v2(культура, запис):
     """Фізичне висіяне; М1000 з аркуша 05 — видиме припущення, не схожість."""
-    if isinstance((запис or {}).get('value'), bool):
-        return {'state': 'INVALID_RECORDED_RATE', 'values': None,
-                'recorded_basis': None, 'recorded_value': None, 'modelled': False}
-    основа, число = _основа(запис)
-    базове = {"recorded_basis": основа, "recorded_value": число,
+    raw = (запис or {}).get('value')
+    базове = {"recorded_basis": None, "recorded_value": raw,
+              "recorded_unit_class": (запис or {}).get('unit_class'),
               "modelled": False, "count_basis": "SOWN_PHYSICAL_SEEDS_PER_HA"}
-    if число is None:
+    if raw is None:
         return dict(базове, state="NO_RECORDED_RATE", values=None)
+    try:
+        numeric = float(raw)
+    except (TypeError, ValueError, OverflowError):
+        return dict(базове, state="INVALID_RECORDED_RATE", values=None)
+    if isinstance(raw, bool) or not math.isfinite(numeric) or numeric <= 0:
+        return dict(базове, state="INVALID_RECORDED_RATE", values=None)
+    основа, число = _основа(запис)
+    if основа is None:
+        return dict(базове, state="NOT_A_PHYSICAL_SEEDING_UNIT", values=None)
+    базове.update(recorded_basis=основа, recorded_value=число)
     if не_число(число) or not math.isfinite(число) or число <= 0:
         return dict(базове, state="INVALID_RECORDED_RATE", values=None)
     if основа in ("SOWN_SEEDS_PER_HA", "SOWN_SEEDS_PER_SQ_M"):
@@ -2110,6 +2118,19 @@ def оцінити_матрицю_v2(культура, контекст, зап�
             % (слово, минуле.get("reference_low"), минуле.get("reference_high"),
                минуле.get("rule_id"),
                "" if відх is None else ", відхилення δ=%s" % round(відх, 6)))
+    # A missing matrix reason cannot explain a missing record or an ambiguous
+    # mass conversion. Every v2 outcome keeps its own agronomic explanation.
+    if присуд == НЕ_ОЦІНЮВАНА or підстава is None:
+        підстава = {
+            "NO_RECORDED_RATE": "Норму висіву не записано; її не виводимо з урожайності",
+            "INVALID_RECORDED_RATE": "Записана норма не є додатним скінченним числом",
+            "NOT_A_PHYSICAL_SEEDING_UNIT": "Одиницю не можна ототожнити з фізично посіяним насінням",
+            "NO_TSW_INPUT": "Немає придатної М1000 для переведення записаної маси",
+            "AMBIGUOUS_MODEL_TSW": "Дозволений інтервал М1000 змінює висновок про норму; єдиного присуду немає",
+            "MODEL_TSW_NOT_FULLY_SUPPORTED": "Не весь інтервал М1000 має підтриманий числовий відгук",
+        }.get(минуле["state"], підстава)
+    if підстава is None:
+        підстава = "Для цих записаних умов немає придатного числового профілю v2"
     # Модель рахувала ПОХІДНУ кількість там, де журнал несе не
     # посіяні насінини/га. Без цього прапорця порівняння з довідкою в
     # насінинах читалось як підміна базису, хоч переведення оголошене.
