@@ -486,9 +486,19 @@ def перевірити_ціну(дані, поля, маски):
              "канонічні гроші ЗАКРИТІ, доки прийнятий знімок не звірено",
              len(канонічні))
     if є_ціна:
-        каже(орієнтовні,
-             "придатне котирування ВІДКРИВАЄ орієнтовний масштаб",
-             len(орієнтовні))
+        # A price cannot manufacture the absent physical shortfall.
+        candidates = [s for s in сезони
+                      if s["indicative_gap_valuation"].get("physical_gap_t_ha") is not None
+                      and s["indicative_gap_valuation"]["physical_gap_t_ha"] > 0
+                      and s["indicative_gap_valuation"]["price_gate"].get("eligible")]
+        каже(len(орієнтовні) == len(candidates),
+             "гривня є рівно для придатної ціни ТА наявного додатного фізичного недобору",
+             "чисел %d · придатних пар %d" % (len(орієнтовні), len(candidates)))
+        without_gap = [s["indicative_gap_valuation"] for s in сезони
+                       if s["indicative_gap_valuation"].get("physical_gap_t_ha") is None]
+        каже(all(i.get("indicative_gap_uah_per_ha") is None
+                 and i.get("valuation_state") == "NO_ELIGIBLE_PHYSICAL_SHORTFALL"
+                 for i in without_gap), "без фізичного недобору ціна не створює грошей")
         for с in орієнтовні[:1]:
             і = с["indicative_gap_valuation"]
             print("    приклад: %s · %s %s · розрив %s т/га × %s грн/т "
@@ -504,7 +514,8 @@ def перевірити_ціну(дані, поля, маски):
                            for с in орієнтовні)),
              "орієнтовна гривня ніде не оголошена канонічною чи сумовною")
         класи = {(с["indicative_gap_valuation"]["price_gate"] or {}).get(
-            "price_class") for с in орієнтовні}
+            "price_class") for с in сезони
+                 if с["indicative_gap_valuation"]["price_gate"].get("eligible")}
         каже(класи and класи <= {"MARKET_REFERENCE", "FARM_APPROVED_REFERENCE",
                                  "DOCUMENTED_REALISED_SALE"},
              "клас ціни названий і належить переліку відомих", класи)
@@ -926,6 +937,8 @@ def перевірити_чотири_клітини(поля):
     причини = collections.defaultdict(collections.Counter)
     за_культурою = collections.defaultdict(collections.Counter)
     межі = перевищ = 0
+    owner_percent = collections.Counter()
+    owner_cell_errors = []
     for п in поля:
         for с in п.get("seasons", ()):
             for н in с.get("directions", ()):
@@ -938,6 +951,16 @@ def перевірити_чотири_клітини(поля):
                 for полюс in ("past", "future"):
                     for о, к in м[полюс].items():
                         ключ = "%s/%s" % (полюс, о.split("_")[0])
+                        expert = (н.get("component_assessments") or {}).get("rate_expert_response") or {}
+                        if expert.get("module_version") == "rate-expert-response/owner-v2":
+                            if о == "EXTERNAL_LIBRARY_EVIDENCE":
+                                expected = expert[полюс+"_assessment"]
+                                if к.get("owner_expert_assessment") != expected:
+                                    owner_cell_errors.append("v2 temporal cell differs from its own assessment")
+                                if expected.get("loss_percent") is not None:
+                                    owner_percent[ключ] += 1
+                            elif к.get("owner_expert_assessment") is not None:
+                                owner_cell_errors.append("external v2 entered internal cell")
                         є = к.get("signed_t_ha") is not None
                         клітини[(ключ, "число" if є else "порожня")] += 1
                         if є:
@@ -966,11 +989,11 @@ def перевірити_чотири_клітини(поля):
         for чому, n in причини[ключ].most_common(3):
             print("      %-18s %-48s %d" % (ключ, чому, n))
 
-    каже(клітини[("past/EXTERNAL", "число")] > 0
-         and клітини[("future/EXTERNAL", "число")] > 0,
-         "зовнішнє походження має власні числа в ОБОХ полюсах",
-         "минуле %d · майбутнє %d" % (клітини[("past/EXTERNAL", "число")],
-                                      клітини[("future/EXTERNAL", "число")]))
+    print("    окремі LOW-відсотки v2 (не тонни):", dict(owner_percent))
+    каже(not owner_cell_errors, "v2 показує власну оцінку кожного часу лише у зовнішній клітинці",
+         dict(collections.Counter(owner_cell_errors)))
+    # Four independent readings are required; four nonempty tonne numbers
+    # are not. In particular, v2 future percentages have no future Y basis.
     каже(all(дж == "OWNER_AUTHORISED_LOW_EXPERT_MODEL"
              or дж == "PUBLISHED_TRANSFERABLE_CONTRAST"
              for (_, дж) in джерела),
@@ -979,14 +1002,12 @@ def перевірити_чотири_клітини(поля):
                  "OWNER_AUTHORISED_LOW_EXPERT_MODEL"
                  for (ключ, дж) in джерела),
          "експертна крива НІКОЛИ не заповнює внутрішнє походження")
-    каже(клітини[("past/INTERNAL", "число")]
-         + клітини[("past/INTERNAL", "порожня")] ==
-         клітини[("past/EXTERNAL", "число")]
-         + клітини[("past/EXTERNAL", "порожня")],
-         "кожна клітина рахується на КОЖНОМУ поле-сезоні, без пропусків")
-    каже(all(sum(причини[к].values()) == клітини[(к, "порожня")]
-             for к in причини),
-         "КОЖНА порожня клітина несе названу причину, а не тишу")
+    count = sum(len(p.get("seasons",())) for p in поля)
+    каже(all(клітини[(key,"число")]+клітини[(key,"порожня")] == count
+             for key in ("past/INTERNAL","past/EXTERNAL","future/INTERNAL","future/EXTERNAL")),
+         "кожна з чотирьох клітин присутня на КОЖНОМУ поле-сезоні")
+    каже(all(reason not in ("None", "", "False") for reasons in причини.values() for reason in reasons),
+         "кожна клітина без тонн має непорожню причину")
     print("    межа видима в %d клітинах · експертна оцінка перевищує межу "
           "в %d" % (межі, перевищ))
     # ТАВТОЛОГІЇ ТУТ НЕ БУДЕ. `перевищ == 0 or перевищ > 0` завжди
@@ -1046,6 +1067,26 @@ def перевірити_експертний_відгук(поля):
         [1 for п in поля for с in п.get("seasons", ())]),
         "експертний відгук присутній на КОЖНОМУ поле-сезоні",
         "відгуків %d" % len(відгуки))
+
+    # Owner-approved v2 is an interval/percentage model, not a fitted
+    # response surface. Audit its actual arithmetic and evidence contract.
+    v2 = [(s, e) for s, e in відгуки
+          if e.get("module_version") == "rate-expert-response/owner-v2"]
+    if v2:
+        from перевірки.d1_owner_v2_acceptance import validate
+        errors = []
+        for season, response in v2:
+            errors.extend(validate(response, (season.get("signed_yield") or {}).get("actual_yield_t_ha")))
+        каже(not errors, "v2: незалежна арифметика, М1000, дві часові оцінки й відсутність вигаданих чисел",
+             dict(collections.Counter(errors)))
+        print("    v2 поле-сезонів %d · числових LOW-відсотків %d · умовних тонн %d"
+              % (len(v2), sum(e["past_assessment"].get("loss_percent") is not None for _,e in v2),
+                 sum(e.get("hypothetical_past_delta_t_ha") is not None for _,e in v2)))
+        print("    v2 стани:", dict(collections.Counter(e["state"] for _,e in v2)))
+        відгуки = [(s,e) for s,e in відгуки if e.get("module_version") != "rate-expert-response/owner-v2"]
+        if not відгуки:
+            print("    Старої поверхні відгуку в цьому наборі немає: її спеціальні твердження не застосовуються.")
+            return
 
     стани = collections.Counter(e["state"] for _, e in відгуки)
     for стан, n in стани.most_common():

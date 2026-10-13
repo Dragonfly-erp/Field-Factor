@@ -645,10 +645,11 @@ def _генотипна_матриця(сценарне, локальне=None, 
                 comparison_basis=None, comparison_context=None,
                 method=None,
                 why_absent=(
-                    "власний парний контраст господарства — СПОСТЕРЕЖЕННЯ "
-                    "сезону, що вже стався. Майбутнє на нього спертися не "
-                    "може: це був би минулий результат зі зміненою "
-                    "етикеткою. Для майбутнього потрібна власна база"),
+                    "Локальний контраст показує вже отриману різницю між "
+                    "генотипами. Для умовної оцінки наступного сезону "
+                    "потрібні окремо зіставлення з майбутніми умовами та "
+                    "основа врожайності. Саме копіювання минулих тонн "
+                    "цього не замінює"),
                 this_pole_needs_its_own_basis_not_the_past_one=True,
                 the_future_is_not_the_past_with_a_new_label=True,
                 observational_contrast_was_not_turned_into_a_forecast=True)
@@ -1010,14 +1011,27 @@ def локальний_генотип(ц, контекст):
     найбільше число: контраст один і визначений заздалегідь.
     """
     гібрид = контекст["recorded_hybrid"]
-    if not гібрид:
-        return {"status": НЕ_ОЦІНЕНО_СКЛАДОВА, "why": ГІБРИД_НЕ_ЗАПИСАНИЙ}
+    identity = ГТ.comparison_identity(гібрид)
+    target_key = identity['comparison_key']
+    if target_key is None:
+        return {"status": НЕ_ОЦІНЕНО_СКЛАДОВА,
+                "why": (ГІБРИД_НЕ_ЗАПИСАНИЙ if identity['state'] == ГТ.ВІДСУТНЯ
+                        else identity.get('why') or ГІБРИД_НЕ_ЗАПИСАНИЙ),
+                "identity_explanation": identity.get('why'),
+                "identity_state": identity['state'],
+                "ambiguous_mixture_is_not_a_single_genotype": identity['state'] == ГТ.БАГАТО}
     текстура = контекст["soil_texture_class"]
-    того_сезону = погодні_аналоги(контекст, [
+    candidates = погодні_аналоги(контекст, [
         р for р in контекст["peers"]
         if р["season"] == ц["season"] and р["hybrid"]])
-    своє = [р for р in того_сезону if р["hybrid"] == гібрид]
-    чуже = [р for р in того_сезону if р["hybrid"] != гібрид]
+    того_сезону = []
+    for peer in candidates:
+        peer_identity = ГТ.comparison_identity(peer['hybrid'])
+        if peer_identity['comparison_key'] is not None:
+            того_сезону.append(dict(peer, genotype_comparison_key=peer_identity['comparison_key'],
+                                   genotype_display_name=peer_identity['name']))
+    своє = [р for р in того_сезону if р['genotype_comparison_key'] == target_key]
+    чуже = [р for р in того_сезону if р['genotype_comparison_key'] != target_key]
     if not своє or not чуже:
         return {"status": НЕ_ОЦІНЕНО_СКЛАДОВА, "why": ПЛЕЧЕЙ_НЕ_ВИЙШЛО,
                 "peers_with_the_same_hybrid": len(своє),
@@ -1052,16 +1066,19 @@ def локальний_генотип(ц, контекст):
     сила = (E.EvidenceStrength.MODERATE if клас == ЛОКАЛЬНИЙ_ПАРНИЙ
             else E.EvidenceStrength.LOW)
     return {
-        "status": ОЦІНЕНО_ЧИСЛОМ if r else НЕ_ОЦІНЕНО_СКЛАДОВА,
+        "status": ОЦІНЕНО_ЧИСЛОМ if r is not None else НЕ_ОЦІНЕНО_СКЛАДОВА,
         "evidence_class": клас,
         "strength": сила,
-        "ratio_alternative_over_recorded": round(r, 6) if r else None,
+        "ratio_alternative_over_recorded": round(r, 6) if r is not None else None,
         "recorded_arm_mean_c_ha": round(своя_сер, 4),
         "alternative_arm_mean_c_ha": round(чужа_сер, 4),
         "recorded_arm_fields": len(своє),
         "alternative_arm_fields": len(чуже),
-        "alternative_hybrids_pooled": sorted({р["hybrid"] for р in чуже}),
+        "alternative_hybrids_pooled": sorted({р["genotype_display_name"] for р in чуже}),
         "alternative_arm_is_pooled_not_cherry_picked": True,
+        "comparison_identity_rule": "EXACT_PARSED_NAME_OR_PRIMARY_VERIFIED_ALIAS",
+        "excluded_ambiguous_peer_count": len(candidates)-len(того_сезону),
+        "recorded_comparison_key": target_key,
         # ДВА РІЗНІ ФАКТИ, ЯКІ РАНІШЕ СТОЯЛИ В ОДНОМУ КЛЮЧІ.
         #
         # Перший — чи ровесники взяті з ТОГО САМОГО сезону. Це факт
@@ -2876,6 +2893,15 @@ def дві_на_дві(норма, знак, контекст, ворота, п�
                 cell["condition_reference_low"] = assessment.get("reference_low")
                 cell["condition_reference_high"] = assessment.get("reference_high")
                 cell["condition_reference_unit"] = "SOWN_SEEDS_PER_HA"
+                if cell.get("signed_t_ha") is None:
+                    cell["why_absent"] = (
+                        експертний["forward_numeric_missing_reason"] if temporal == "future"
+                        and assessment.get("loss_percent") is not None else
+                        "Кількість насінин залежить від модельної М1000; умовну оцінку показано окремо"
+                        if експертний["count_input"]["modelled"] and assessment.get("loss_percent") is not None else
+                        cell.get("owner_context_missing_reason") or
+                        (експертний["why_this_verdict"] if temporal == "past" else
+                         "Числового відгуку для майбутньої клітинки v2 немає: "+assessment["state"]))
 
     # ── НЕЗГОДА ПОКАЗУЄТЬСЯ, А НЕ УСЕРЕДНЮЄТЬСЯ ──────────────────────
     внутр, зовн = (минуле[ВНУТРІШНІЙ]["signed_t_ha"],

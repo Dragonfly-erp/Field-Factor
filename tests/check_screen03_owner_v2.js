@@ -45,4 +45,29 @@ html=c.detail({direction_key:'hybrid',component_assessments:{rate_expert_respons
 assert(!html.includes('Підтриманого числового ефекту для цього напряму немає.'));
 assert(!html.includes('Див. умовні сценарії вище:'));
 assert(html.includes('Приріст від зміни норми та його грошову вартість окремо не встановлено.'));
+html=render({...e,matrix_context:{matrix_crop:'Соя',thermal_sowing_window:{candidate_periods:[
+ {from_year:2014,to_year:2023,window:[[4,6],[4,15]],sensitivity_threshold_c:12,sensitivity_window:[[4,16],[4,25]]}]},
+ emergence_weather:{past:{dry:true},future:{dry:false}},phase_weather:{class:'Сухий',phase:{from:[7,1],to:[7,10]},actual_precipitation_mm:10,
+ candidate_periods:[{first_year:2014,last_year:2023,n:10,median_mm:20}],future:{class:'Типовий'}}}});
+assert(html.includes('14 днів без дощу після сівби'));
+assert(html.includes('модельований наближений вхід'));
+assert(html.includes('не записана дата цвітіння'));
+assert(html.includes('2014–2023'));
 console.log('PASS: Owner v2 numbers, modelled inputs, unknowns, future separation and escaping');
+
+// Full genotype detail must not leak legacy rate numbers or future copies.
+c.state.decisionChild='Гібрид / сорт';
+html=c.detail({direction_key:'hybrid',component_assessments:{
+ genotype_passport:{state:'SOURCED_CHARACTERISTICS_AVAILABLE',recorded_text:'demo',
+ identity:{names:['demo'],state:'ONE_GENOTYPE_IDENTIFIED'},
+ characteristics:{genotype_kind:'HYBRID',source_url:'https://example.org/passport'}},
+ genotype_bipolar_2x2:{past:{INTERNAL_FARM_EVIDENCE:{signed_t_ha:.92}},future:{}}
+},quantities:{d1_recorded_seeding_rate:{value:98765},d1_future_opportunity_t_ha:{value:.92}},
+ conditional_scenarios:[{is_d1_scenario:true,d1_component:'GENOTYPE',conditional_delta_y:.92}]});
+assert(html.includes('джерельна характеристика прочитана'));
+assert(html.includes('Тип генотипу'));
+assert(html.includes('Джерело паспорта'));
+assert(!html.includes('98765'));
+assert(!html.includes('Умовний валовий потенціал'));
+assert(!html.includes('Норма висіву · порівняння з полями'));
+assert(html.includes('Історичне порівняння не є прогнозом'));

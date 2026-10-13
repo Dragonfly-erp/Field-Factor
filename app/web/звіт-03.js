@@ -1638,6 +1638,42 @@ window.Фактор03 = (() => {
       <p class="е03-wb-note">Передсівний шар каже те, що можна було знати НА ДАТУ РІШЕННЯ. Фактична погода сезону — окремий шар: правило W15 і рішення D24 не дозволяють карати за дощ, якого на дату сівби ніхто не міг знати.</p>
       </section>`;
   }
+  function d1OwnerWeatherMarkup(context) {
+    const w=context?.phase_weather||{};
+    const n=x=>isApiNumber(x)?Number(x).toLocaleString('uk-UA',{maximumFractionDigits:1}):'—';
+    if(!['Кукурудза','Соняшник','Соя','Горох','Гречка'].includes(context?.matrix_crop))return '';
+    const windowText=p=>p?.from&&p?.to
+      ?`${p.from[1]}.${p.from[0]}–${p.to[1]}.${p.to[0]}`:'не визначено';
+    const row=(label,x)=>{
+      const p=x?.phase;
+      const periods=x?.candidate_periods||[];
+      const rain=isApiNumber(x?.actual_precipitation_mm)?` Опади: ${n(x.actual_precipitation_mm)} мм.`:'';
+      const evidence=periods.map(r=>`${r.first_year}–${r.last_year}: ${r.n} повних років, медіана ${n(r.median_mm)} мм`).join('; ');
+      return `<p><b>${esc(label)}:</b> ${esc(x?.class||'клас не встановлено')}. Період ${esc(windowText(p))}.${rain} ${esc(x?.why||'')}</p>`
+        +(p?`<p>Межі фази наближені, за наявною моделлю розвитку культури; це не записана дата цвітіння. ${esc(p.source||'')}</p>`:'')
+        +(evidence?`<p>Погодна опора: ${esc(evidence)}. Суми опадів обчислено окремо за кожен рік; клас приймається лише за збігу результатів перевірених періодів.</p>`:'');
+    };
+    return `<details class="е03-rate-ref-why"><summary>Яку погоду використано</summary>`
+      +row('Минулий сезон',w)+row('Майбутній умовний сезон',w.future)
+      +`<p>Минулі опади пояснюють отриманий результат, а не оцінюють передбачливість агронома. Майбутній сценарій спирається на місцеву медіану; фактичну майбутню погоду не підставлено.</p></details>`;
+  }
+
+  function d1OwnerStartMarkup(context) {
+    const thermal=context?.thermal_sowing_window||{};
+    const start=context?.emergence_weather||{};
+    const windows=(thermal.candidate_periods||[]).map(p=>{
+      const w=p.window, z=p.sensitivity_window;
+      return `${p.from_year}–${p.to_year}: ${w[0][1]}.${w[0][0]}–${w[1][1]}.${w[1][0]}`
+        +(z?`; за порога ${p.sensitivity_threshold_c} °C — ${z[0][1]}.${z[0][0]}–${z[1][1]}.${z[1][0]}`:'');
+    });
+    const one=(label,x)=>!x?'':`<p><b>${esc(label)}:</b> ${x.dry===true?'сухий старт':x.dry===false?'типова весняна волога за припущенням власника':'умови старту не визначено'}. ${esc(x.why||'')}</p>`;
+    if(!windows.length&&!start.past&&!start.future)return '';
+    return `<details><summary>Строк сівби та умови сходів</summary>`
+      +(windows.length?`<p>Місцеві вікна: ${esc(windows.join('; '))}. П’ять діб стійкого прогрівання, потім десять днів оптимального вікна. Температура шару 0–7 см — модельований наближений вхід для посівного шару 0–10 см.</p>`:'')
+      +one('Минулий старт',start.past)+one('Майбутній типовий старт',start.future)
+      +`<p>Сухий старт — 14 днів без дощу після сівби, день сівби не включено. Типовий весняний запас вологи — погоджене припущення власника, не вимір вологості чи гарантія дружних сходів.</p></details>`;
+  }
+
   function d1OwnerResultMarkup(a,why) {
     a=a||{};
     const n=x=>isApiNumber(x)?Number(x).toLocaleString('uk-UA',{maximumFractionDigits:3}):'не визначено';
@@ -1685,6 +1721,7 @@ window.Фактор03 = (() => {
         +`<p>Записана норма: <b>${esc(d1RateNumber(e.recorded_rate,e.recorded_rate_basis))}</b>.</p>${model}${grouping}`
         +render(e.past_assessment,'Пояснення минулого сезону',context.past_missing_reason)+delta
         +render(e.future_assessment,'Та сама практика за майбутніх умов',context.future_missing_reason)
+        +d1OwnerWeatherMarkup(context)+d1OwnerStartMarkup(context)
         +`<details><summary>Підстави оцінки</summary><p>Матриця та профілі власника, пакет v2 від 13.10.2026. Клітинка: ${esc(e.past_assessment?.rule_id||'не визначена')}.</p><p>Строк сівби: ${context.sowing_window_source==='LOCAL_MEDIAN_TEMPERATURE'?'вікно за місцевою медіанною температурою':'погоджений регіональний календарний орієнтир, а не розрахована місцева медіана'}.</p><p>Центральний відсоток і діапазон — експертні параметри власника. Дослідницьке джерело саме по собі не доводить ці відсотки на цьому полі.</p></details>`
         +`<p>Майбутні тонни не визначено: потрібні окрема основа врожайності та оцінка зміни практики. Минулі тонни сюди не переносяться.</p>`
         +`<p>Відсотки — погоджене експертне припущення, не статистичний довірчий інтервал і не прогноз. Їх не додають до втрат від погоди, живлення чи гібрида.</p></section>`;
@@ -1858,8 +1895,10 @@ window.Фактор03 = (() => {
       ['Стан ідентичності',esc(d1IdentityWords[і.state]||і.state||'—')],
       ['ФАО / стиглість',фао],
       ['Група стиглості',х.maturity_group?esc(х.maturity_group):'не встановлено'],
+      ['Тип генотипу',esc(({HYBRID:'гібрид',F1:'гібрид F1',OPEN_POLLINATED:'сорт / популяційний'})[х.genotype_kind]||'не встановлено')],
       ['Клас джерела',х.source_class?esc(х.source_class):'—'],
-      ['Тип качана',х.ear_type?esc(х.ear_type):'не задокументований — маршрут GENERIC'],
+      ...(direction?.crop==='Кукурудза на зерно'||х.ear_type?[[
+        'Тип качана',х.ear_type?esc(х.ear_type):'не задокументований']]:[]),
       ['Стан паспорта',esc(d1GenotypeStateWords[п.state]||п.state||'—')],
     ].map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('');
     const ворота=`<p class="е03-rate-note">Рядки книги, обмежені НАЗВАНИМ генотипом: `
@@ -1873,7 +1912,7 @@ window.Фактор03 = (() => {
       ? `<details class="е03-expert-why"><summary>Чому ідентичність не підтверджена для ${неперевірені.length} рядків</summary><ul>${неперевірені.map(r=>`<li><b>${esc(r.rule_id)}</b> — для ${esc((r.row_names||[]).join(' / '))}: ${esc(r.why||'ідентичність запису не встановлена')}${(r.one_of_the_recorded_names_does_match||[]).length?` <em>(одна із записаних назв збігається: ${esc(r.one_of_the_recorded_names_does_match.join(', '))})</em>`:''}</li>`).join('')}</ul></details>`
       : '';
     return `<section class="е03-wb"><h4>Гібрид / сорт · що записано й що джерельно підтверджено</h4>`
-      +`<table class="е03-wb-table"><tbody>${рядки}</tbody></table>${ворота}${межі}${умовні}`
+      +`<table class="е03-wb-table"><tbody>${рядки}</tbody></table>${/^https?:\/\//.test(х.source_url||'')?`<p><a href="${esc(х.source_url)}" target="_blank" rel="noopener noreferrer">Джерело паспорта</a></p>`:''}${ворота}${межі}${умовні}`
       +`<p class="е03-rate-note">Ця деталь НЕ виносить присуду про норму висіву: норму цих культур судить канонічна книга у своїй дитині рішення.</p></section>`;
   }
 
@@ -2049,6 +2088,17 @@ window.Фактор03 = (() => {
   const d1DirectionLevelQuantities=['d1_historical_diagnostic_t_ha',
                                     'd1_future_opportunity_t_ha'];
   const d1IsD1Effect=e=>String(e?.effect_claim_id||'').startsWith('effect.d1.');
+  function d1GenotypeScopedDirection(direction) {
+    // The 2x2 is authoritative in this child. Old direction-wide scenarios
+    // must not re-introduce mirrored future tonnes beneath that matrix.
+    const q=Object.assign({},direction?.quantities||{});
+    for(const key of ['d1_rate_ratio','d1_recorded_seeding_rate',
+        'd1_established_plant_population','d1_local_practice_rank',
+        ...d1DirectionLevelQuantities])delete q[key];
+    return Object.assign({},direction,{quantities:q,effect_estimates:[],
+      conditional_scenarios:[],response_applicability:null,production_risk:null,
+      conditional_response:'Окремі результати гібрида наведено в чотирьох клітинах вище. Історичне порівняння не є прогнозом наступного сезону.'});
+  }
   function d1RateScopedDirection(direction) {
     const чуже=new Set();
     const назва=v=>d1Component(v)||'інша складова D1';
@@ -2257,7 +2307,8 @@ window.Фактор03 = (() => {
        «Майбутнє поліпшення й економіка» посилалась би на сценарії, яких
        у цій деталі не показано. */
     const rateChild=state.decisionChild==='Норма висіву'&&direction.direction_key==='hybrid';
-    const вид=rateChild?d1RateScopedDirection(direction):direction;
+    const genotypeChild=state.decisionChild==='Гібрид / сорт'&&direction.direction_key==='hybrid';
+    const вид=rateChild?d1RateScopedDirection(direction):genotypeChild?d1GenotypeScopedDirection(direction):direction;
     const response=вид.conditional_response;
     const blocked=[...(direction.missing_model_reasons||[]),...(direction.missing_inputs||[])];
     const ownerRate=rateChild&&direction?.component_assessments?.rate_expert_response?.owner_matrix_version;
@@ -2273,12 +2324,14 @@ window.Фактор03 = (() => {
        `assessment_scope` і `evaluation_state` рахуються по всьому
        напрямі, тобто на справжніх даних їх веде генотип. У дитині норми
        вони замінюються областю видимості, а не підставляються. */
-    const голова=rateChild
+    const голова=genotypeChild
+      ? `<div><h3>Гібрид / сорт</h3><p>Паспорт і оцінки цієї складової. Висновок про норму висіву показано окремо.</p></div>`
+      : rateChild
       ? `<div><h3>${esc(direction.direction_label||apiLabel(direction.direction_key))} · норма висіву</h3><p>Показано лише те, що належить нормі висіву. Оцінка напряму в цілому стоїть у поданні напряму.</p></div><span class="е03-status unknown">умовна експертна оцінка · низька доказовість</span>`
       : `<div><h3>${esc(direction.direction_label||apiLabel(direction.direction_key))}</h3><p>Оцінка: <b>${esc(apiText(direction.assessment_direction)||'не встановлено')}</b> · ${esc(apiText(direction.assessment_scope)||'обсяг оцінки не вказано')}</p></div><span class="е03-status ${String(direction.assessment_direction||'').toLowerCase()}">${esc(apiText(direction.evaluation_state)||'стан не вказано')}</span>`;
     const свідч=(назва,ключ,тон)=>evidenceMarkup(назва,
-      rateChild?d1RateOwnedEvidence(direction[ключ]).свої:direction[ключ],тон);
-    return `<div class="е03-direction-detail"><div class="е03-detail-head">${голова}</div>${d1RateChildMarkup(direction)}${d1MovedOutNote(вид)}${rateChild?'':d1Markup(direction)}${observationFactsMarkup(direction)}${quantitiesMarkup(вид)}${scopeNoticeMarkup(direction)}${свідч('Сприятливі свідчення','positive_evidence','positive')}${свідч('Обмежувальні свідчення','negative_evidence','negative')}${свідч('Нейтральні / діагностичні свідчення','neutral_evidence','neutral')}${свідч('Що не встановлено','unknown_evidence','unknown')}${rateChild?d1RateEvidenceNote(direction):''}${effectMarkup(вид)}${scenarioMarkup(вид)}${actionMarkup(direction)}<section class="е03-opportunity"><h4>Майбутнє поліпшення й економіка</h4><p>${esc(opportunityNote)}</p>${clientApplicability||clientRisk?`<small>${esc([clientApplicability,clientRisk].filter(Boolean).join(' '))}</small>`:''}</section>${missing.length?`<details class="е03-missing"><summary>Чому частина оцінки не встановлена</summary><ul>${missing.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></details>`:''}<details class="е03-provenance"><summary>Джерело та часові межі</summary><p>${esc(provenance||'Джерело й часові межі не деталізовано у клієнтській формі.')}</p></details></div>`;
+      rateChild?d1RateOwnedEvidence(direction[ключ]).свої:genotypeChild?(direction[ключ]||[]).filter(e=>e.component==='GENOTYPE'||e.is_shared_context===true):direction[ключ],тон);
+    return `<div class="е03-direction-detail"><div class="е03-detail-head">${голова}</div>${d1RateChildMarkup(direction)}${d1MovedOutNote(вид)}${rateChild||genotypeChild?'':d1Markup(direction)}${observationFactsMarkup(direction)}${quantitiesMarkup(вид)}${scopeNoticeMarkup(direction)}${свідч('Сприятливі свідчення','positive_evidence','positive')}${свідч('Обмежувальні свідчення','negative_evidence','negative')}${свідч('Нейтральні / діагностичні свідчення','neutral_evidence','neutral')}${свідч('Що не встановлено','unknown_evidence','unknown')}${rateChild?d1RateEvidenceNote(direction):''}${genotypeChild?'':effectMarkup(вид)+scenarioMarkup(вид)}${actionMarkup(direction)}<section class="е03-opportunity"><h4>Майбутнє поліпшення й економіка</h4><p>${esc(opportunityNote)}</p>${clientApplicability||clientRisk?`<small>${esc([clientApplicability,clientRisk].filter(Boolean).join(' '))}</small>`:''}</section>${missing.length?`<details class="е03-missing"><summary>Чому частина оцінки не встановлена</summary><ul>${missing.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></details>`:''}<details class="е03-provenance"><summary>Джерело та часові межі</summary><p>${esc(provenance||'Джерело й часові межі не деталізовано у клієнтській формі.')}</p></details></div>`;
   }
   function screen03DecisionGraph() {
     const payload=currentPayload(); if(!payload)return screen03StatusMarkup();

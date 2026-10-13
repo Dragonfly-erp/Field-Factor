@@ -81,7 +81,7 @@ import unicodedata
     "насіння", "насiння", "гібриду", "гібрида", "гибрида", "гібрид",
     "кукурудзи", "кукурудза", "озимого", "ріпаку", "рiпаку", "ріпак",
     "соняшнику", "соняшника", "пшениці", "сої", "україна", "ukraine",
-    "ор", "кл", "cl", "cr",
+    "ор", "жита", "протравлене", "протруєне",
 )
 
 # Складські/партійні коди: `UA-17-220/0876-21/5161373`, `F0964M037655SM`,
@@ -125,6 +125,7 @@ def _прибрати_службове(фрагмент):
     for слово in ОБРОБКИ + СЛУЖБОВІ:
         т = re.sub(r"(?<![^\W\d_])%s(?![^\W\d_])" % re.escape(слово), " ", т,
                    flags=re.IGNORECASE)
+    т = re.sub(r"\b(?:[1-5]|[IVX]+)[-а-яіїє]*\s+репродукці[яїю]\b", " ", т, flags=re.IGNORECASE)
     т = КОД_ПАРТІЇ.sub(" ", т)
     т = ФАСУВАННЯ.sub(" ", т)
     т = re.sub(r'["«»„“]', " ", т)
@@ -229,6 +230,7 @@ def характеристики(ідентичність):
         "ear_type": запис.get("ear_type"),
         "genotype_kind": запис.get("genotype_kind"),
         "maturity_group": запис.get("maturity_group"),
+        "ploidy": запис.get("ploidy") if прочитано else None,
         "source_class": запис.get("source_class"),
         "source_url": запис.get("source_url"),
         "primary_source_read": прочитано,
@@ -239,6 +241,23 @@ def характеристики(ідентичність):
                            "індексу, тому воротами придатності воно не "
                            "стає й чекає підтвердження Власником"),
     }
+
+
+def comparison_identity(raw):
+    """One named genotype, with only primary-verified aliases unified.
+
+    Invoice treatment/packaging is not a second genotype. Mixtures never
+    enter a single-genotype contrast, even if a component matches.
+    """
+    identity = розібрати(raw)
+    if identity['state'] != ОДНА:
+        return dict(identity, comparison_key=None)
+    catalog_key = _покажчик().get(identity['key'])
+    passport = (бібліотека().get('genotypes') or {}).get(catalog_key) or {}
+    verified = bool(passport.get('primary_source_read')) and not passport.get('aliases_for_genotype_kind_only')
+    return dict(identity, comparison_key=ключ(catalog_key) if verified else identity['key'],
+                verified_alias_used=verified and ключ(catalog_key) != identity['key'],
+                alias_source=passport.get('source_url') if verified else None)
 
 
 def збіг(назви_рядка, ідентичність):

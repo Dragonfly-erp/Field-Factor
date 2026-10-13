@@ -8,34 +8,56 @@
   "genotypes": {
     "архітект": {
       "ear_type_was_not_inferred_from_fao": true,
-      "display_name": "Архітект", "crop": "WINTER_OILSEED_RAPE", "genotype_kind": "HYBRID",
-      "source_class": "MANUFACTURER_PASSPORT", "primary_source_read": true,
+      "display_name": "Архітект",
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "source_class": "MANUFACTURER_PASSPORT",
+      "primary_source_read": true,
       "source_url": "https://lgseeds.com.ua/product/ripak-ozymyj/arhitekt/",
       "what_was_actually_read": "2026-10-13: manufacturer explicitly describes Architect as a hybrid. Only categorical genotype kind is imported; no yield effect or sowing recommendation is imported."
     },
     "арнольд": {
       "ear_type_was_not_inferred_from_fao": true,
-      "display_name": "ЛГ Арнольд", "aliases": ["ЛГ Арнольд"],
-      "crop": "WINTER_OILSEED_RAPE", "genotype_kind": "HYBRID",
-      "source_class": "MANUFACTURER_PASSPORT", "primary_source_read": true,
+      "display_name": "ЛГ Арнольд",
+      "aliases": [
+        "ЛГ Арнольд"
+      ],
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "source_class": "MANUFACTURER_PASSPORT",
+      "primary_source_read": true,
       "source_url": "https://lgseeds.com.ua/advice/ripak/zdorove-steblo-ripaku/",
       "what_was_actually_read": "2026-10-13: manufacturer lists LG Arnold among its winter rape hybrids. Only genotype kind; no invented numeric response."
     },
     "inv1266": {
       "ear_type_was_not_inferred_from_fao": true,
-      "display_name": "ІНВ1266 КЛ", "aliases": ["ІНВ1266", "ІНВ1266 КЛ", "InV1266 CL"],
-      "crop": "WINTER_OILSEED_RAPE", "genotype_kind": "HYBRID",
-      "source_class": "MANUFACTURER_PASSPORT", "primary_source_read": true,
+      "display_name": "ІНВ1266 КЛ",
+      "aliases": [
+        "ІНВ1266",
+        "ІНВ1266 КЛ",
+        "InV1266 CL"
+      ],
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "source_class": "MANUFACTURER_PASSPORT",
+      "primary_source_read": true,
       "source_url": "https://www.agro.basf.ua/uk/Products/seeds/OSR_seeds/WOSR_seeds/",
-      "what_was_actually_read": "2026-10-13: BASF lists INV1266 CL as a winter rape hybrid. Abbreviated invoice name is used only for genotype-kind classification; CL technology and performance are not inferred."
+      "what_was_actually_read": "2026-10-13: BASF lists INV1266 CL as a winter rape hybrid. Abbreviated invoice name is used only for genotype-kind classification; CL technology and performance are not inferred.",
+      "aliases_for_genotype_kind_only": true
     },
     "інв1188": {
       "ear_type_was_not_inferred_from_fao": true,
-      "display_name": "ІНВ1188", "aliases": ["InV1188"],
-      "crop": "WINTER_OILSEED_RAPE", "genotype_kind": "HYBRID",
-      "source_class": "MANUFACTURER_PASSPORT", "primary_source_read": true,
+      "display_name": "ІНВ1188",
+      "aliases": [
+        "InV1188"
+      ],
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "source_class": "MANUFACTURER_PASSPORT",
+      "primary_source_read": true,
       "source_url": "https://www.agro.basf.ua/uk/Products/seeds/OSR_seeds/WOSR_seeds/",
-      "what_was_actually_read": "2026-10-13: BASF names INV1188 as a winter rape hybrid. Only categorical type is imported."
+      "what_was_actually_read": "2026-10-13: BASF names INV1188 as a winter rape hybrid. Only categorical type is imported.",
+      "aliases_for_genotype_kind_only": true
     },
     "лг30273": {
       "display_name": "ЛГ30273",
@@ -123,6 +145,31 @@
       ],
       "fetch_attempts": "SIX distinct routes were tried before giving up, per the addendum's one-bounded-repair-attempt rule: (1) WebFetch of the product page → HTTP 404; (2) WebFetch of www.corteva.com.ua → 301 to the same 404 page; (3) WebFetch of the Corteva-hosted ZERNO 09-10/2022 PDF → DNS failure for www.ua.corteva.com; (4) curl of that PDF through the egress proxy → CONNECT tunnel failed (502, connect_rejected by organization policy); (5) curl of the product page with a desktop browser user agent → HTTP 404 with a 173 KB soft-error body; (6) headless Chromium via Playwright, domcontentloaded plus a 6 s settle → HTTP 404, no ФАО text in the rendered DOM. A search index outside this environment can read these pages, which is exactly why the number is recorded as a SUMMARY and not as a read source.",
       "what_the_owner_can_do": "confirm the FAO from the seed bag, the invoice or the Pioneer agronomist. A confirmation would be recorded as OWNER_DECLARED — still not a manufacturer passport, but a read, dated statement that may act as a gate."
+    },
+    "амбассадор": {
+      "display_name": "Амбассадор",
+      "aliases": [
+        "Амбасадор",
+        "LG Ambassador"
+      ],
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "primary_source_read": true,
+      "source_class": "MANUFACTURER_PASSPORT",
+      "source_url": "https://lgseeds.com.ua/product/ripak-ozymyj/ambassador/",
+      "alias_source_url": "https://lgseeds.bg/products/lg-ambassador-rapica-azot-nflex/",
+      "what_was_actually_read": "2026-10-13: the Ukrainian and Bulgarian manufacturer pages identify LG Ambassador (Амбассадор / Амбасадор) as a hybrid. Only identity and categorical hybrid kind imported. No performance score is converted into yield loss.",
+      "ear_type_was_not_inferred_from_fao": true
+    },
+    "атора": {
+      "display_name": "Атора",
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "primary_source_read": true,
+      "source_class": "MANUFACTURER_PASSPORT",
+      "source_url": "https://www.rapool.ru/products/osimyj-rapss/atora/",
+      "what_was_actually_read": "2026-10-13: breeder product description explicitly identifies ATORA as a hybrid. Only categorical type imported, no regional recommendations or yield claims transferred.",
+      "ear_type_was_not_inferred_from_fao": true
     }
   },
   "recorded_but_no_source_found": {
@@ -131,7 +178,7 @@
     "sfsstхотспот": "the record «насіння кукурудзи SFS ST ХОТСПОТ» names a supplier line rather than a catalogue hybrid name resolvable offline."
   },
   "ear_type_is_unsourced_for_every_recorded_genotype": "FIXED/FLEX ear morphotype is published for very few hybrids and was found for none of the names above. GN01/D03 therefore route all of them through GENERIC; no morphotype was guessed from FAO or from a brand.",
-  "rape_type_coverage_2026_10_13": "Architect, Arnold, INV1266 and INV1188 have primary-read categorical hybrid kind. Other rape names remain unresolved. No yield response or recommended rate was copied from these passports.",
+  "rape_type_coverage_2026_10_13": "Primary-read categorical hybrid kinds: Architect, Arnold, INV1266, INV1188, Ambassador and Atora. Abbreviated INV aliases qualify type only, not exact genotype identity. Missing passports remain unknown; no numeric response or rate imported.",
   "aliases_are_declared_per_name_not_computed": true,
   "why_unread_values_are_kept_at_all": "deleting them would hide a decidable question. Keeping them with primary_source_read=false shows the Owner exactly which three numbers, once confirmed, change a workbook verdict — and the selector still refuses to use them until then.",
   "what_one_confirmation_would_change": "P9074 (FAO 330) and P9610 (FAO 340) both fall in G-C03's «ФАО 300+» at 70 cm with a GENERIC ear route, so confirming either turns that field-season from «no confirmed reference band» into the confirmed band 65 000–70 000 SOWN_PHYSICAL_SEEDS_PER_HA. P8723 (FAO 280) would land in G-C02's 250–300, which is a FLEX specialisation and would still wait on ear morphotype."

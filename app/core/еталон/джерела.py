@@ -123,6 +123,8 @@ def _прочитати_ряд_30(корінь, farm_id):
 # обробіток. Ці стовпці у файлі ПРИСУТНІ, тому білий список стоїть уже
 # на читанні: заборонений показник не доходить навіть до пам'яті, і
 # правило видно в одному місці, а не розсіяне по викликах.
+# Уточнення Власника 13.10.2026 дозволяє температуру 0–7 см ОКРЕМО
+# для LOW-вікна сівби сої/гороху; вона не входить до водного ряду.
 ДОБОВІ_ПОКАЗНИКИ = (
     "precipitation_sum (mm)",
     "temperature_2m_mean (°C)",
@@ -135,6 +137,8 @@ def _прочитати_ряд_30(корінь, farm_id):
     "soil_temperature_0_to_7cm_mean (°C)",
 )
 
+
+ДОБОВІ_МОДЕЛЬОВАНІ_LOW = ("soil_temperature_0_to_7cm_mean (°C)",)
 
 def _прочитати_добовий(корінь, farm_id):
     """Добові показники на метеоточку · лише дозволені `D21` стовпці.
@@ -157,7 +161,10 @@ def _прочитати_добовий(корінь, farm_id):
                    "stands on data it does not touch",
         "used_for": "pre-sowing phase climate for seeding-rate suitability",
         "indicators_read": list(ДОБОВІ_ПОКАЗНИКИ),
-        "indicators_present_but_not_read": list(ДОБОВІ_ЗАБОРОНЕНІ),
+        "indicators_present_but_not_read": [x for x in ДОБОВІ_ЗАБОРОНЕНІ
+                                             if x not in ДОБОВІ_МОДЕЛЬОВАНІ_LOW],
+        "modelled_low_inputs_read_separately": list(ДОБОВІ_МОДЕЛЬОВАНІ_LOW),
+        "modelled_low_inputs_use": "Owner 2026-10-13: local thermal sowing window only; not soil water",
         "why_those_are_not_read": "Owner decision D21 excludes ET0/ETc, soil "
                                   "water reservoir, cover, residue and "
                                   "tillage from this package",
@@ -179,7 +186,10 @@ def _прочитати_добовий(корінь, farm_id):
             if значення is None:
                 continue
             ряди[показник] = [_число(x) for x in значення]
-        ряд[точка] = {"дати": дати, "ряди": ряди}
+        модельовані = {п: [_число(x) for x in джерело_рядів[п]]
+                       for п in ДОБОВІ_МОДЕЛЬОВАНІ_LOW if п in джерело_рядів}
+        ряд[точка] = {"дати": дати, "ряди": ряди,
+                      "модельовані_ряди": модельовані}
         діб += len(дати)
     межі = файл.get("межі") or {}
     return ряд, dict(провенанс, state="READ",
