@@ -39,6 +39,10 @@
 """
 import decimal
 import math
+import hashlib
+import json
+from functools import lru_cache
+from pathlib import Path
 
 from app.core.напрями.наука import не_число  # noqa: F401
 
@@ -1208,6 +1212,8 @@ def оцінити(культура, контекст, запис_норми, з
     одного якірного досліду проти 37 рядків кукурудзи й 43 рядків
     ріпаку, затверджених Власником.
     """
+    if "owner_matrix_v2" in (контекст or {}):
+        return оцінити_матрицю_v2(культура, контекст, запис_норми, знак, ворота)
     відповідь = _оцінити_експертно(культура, контекст, запис_норми, знак,
                                     ворота, недобір_y4)
     код = КН.керована(культура)
@@ -1937,3 +1943,187 @@ def _оцінити_експертно(культура, контекст, за�
         price_gate_state=(ворота or {}).get("state"),
         evidence_registry_version=Н.реєстр().get("model_version"),
     )
+
+
+# Власник 2026-10-13: параметри v2 погоджені як LOW. Оригінал пропозиції
+# зберігається без змін; дозвіл прив'язаний до його точних байтів.
+@lru_cache(maxsize=1)
+def пакет_v2():
+    корінь = Path(__file__).parent / "params"
+    сире = (корінь / "d1_owner_expert_v2.json").read_bytes()
+    дозвіл = json.loads((корінь / "d1_owner_approval_v2.json").read_text("utf-8"))
+    if (дозвіл.get("status") != "OWNER_APPROVED_LOW" or
+            hashlib.sha256(сире).hexdigest() != дозвіл.get("approved_package_sha256")):
+        raise ValueError("OWNER_V2_APPROVAL_DOES_NOT_MATCH_PACKAGE")
+    пакет = json.loads(сире.decode("utf-8-sig"))
+    return пакет, дозвіл
+
+
+def профіль_v2(rule_id, норма):
+    """Єдина арифметика погодженого LOW-профілю; не оцінює наявність умов."""
+    пакет, _ = пакет_v2()
+    клітина = next((р for р in пакет["matrix_cells"] if р["rule_id"] == rule_id), None)
+    відповідь = {"rule_id": rule_id, "loss_percent": None, "deviation_fraction": None}
+    if клітина is None or клітина["physical_sown_seeds_min_ha"] is None:
+        return dict(відповідь, state="NO_MATRIX")
+    L, U = (float(клітина[к]) for к in
+            ("physical_sown_seeds_min_ha", "physical_sown_seeds_max_ha"))
+    відповідь.update(reference_low=L, reference_high=U,
+                    matrix_status=клітина["matrix_status"])
+    if норма is None:
+        return dict(відповідь, state="NO_RECORDED_RATE")
+    if (не_число(норма) or isinstance(норма, bool) or
+            not math.isfinite(float(норма)) or float(норма) <= 0):
+        return dict(відповідь, state="INVALID_RECORDED_RATE")
+    S = float(норма)
+    if L <= S <= U:
+        return dict(відповідь, state="NO_MISMATCH_DETECTED", side="INSIDE")
+    сторона = "LOW" if S < L else "HIGH"
+    delta = (L-S)/L if S < L else (S-U)/U
+    відповідь.update(side=сторона, deviation_fraction=delta)
+    if delta <= .02 + 1e-12:
+        return dict(відповідь, state="NEAR_BOUNDARY_NO_NUMERIC")
+    п = next((р for р in пакет["response_proposals"]
+              if р["response_id"] == rule_id + "|" + сторона), None)
+    if п is None or п["knot1_fraction_outside_boundary"] is None:
+        return dict(відповідь, state="NO_RESPONSE_PROFILE")
+    k1, k2 = п["knot1_fraction_outside_boundary"], п["knot2_fraction_stop"]
+    відповідь.update(response_id=п["response_id"], supported_max_deviation=k2,
+                    reference_url=п["reference_url"],
+                    reference_limitations=п["reference_limitations"],
+                    shape_provenance=п["shape_provenance"])
+    if delta > k2 + 1e-12:
+        return dict(відповідь, state="OUTSIDE_APPROVED_RESPONSE_DOMAIN")
+    числа = {}
+    for к in ("min", "central", "max"):
+        p1, p2 = п["knot1_"+к+"_effect_percent"], п["knot2_"+к+"_effect_percent"]
+        if delta <= k1 + 1e-12:
+            p = p1 * (min(delta, k1)-.02)/(k1-.02)
+        else:
+            p = p1 + (p2-p1)*(min(delta, k2)-k1)/(k2-k1)
+        числа[к] = round(p, 10)
+    return dict(відповідь, state="OWNER_LOW_RESPONSE_ESTIMATED", loss_percent=числа)
+
+
+def _кількість_v2(культура, запис):
+    """Фізичне висіяне; М1000 з аркуша 05 — видиме припущення, не схожість."""
+    if isinstance((запис or {}).get('value'), bool):
+        return {'state': 'INVALID_RECORDED_RATE', 'values': None,
+                'recorded_basis': None, 'recorded_value': None, 'modelled': False}
+    основа, число = _основа(запис)
+    базове = {"recorded_basis": основа, "recorded_value": число,
+              "modelled": False, "count_basis": "SOWN_PHYSICAL_SEEDS_PER_HA"}
+    if число is None:
+        return dict(базове, state="NO_RECORDED_RATE", values=None)
+    if не_число(число) or not math.isfinite(число) or число <= 0:
+        return dict(базове, state="INVALID_RECORDED_RATE", values=None)
+    if основа in ("SOWN_SEEDS_PER_HA", "SOWN_SEEDS_PER_SQ_M"):
+        n = число * (10000 if основа == "SOWN_SEEDS_PER_SQ_M" else 1)
+        return dict(базове, state="RECORDED_PHYSICAL_COUNT", values=[n, n, n])
+    if основа != "SOWN_KG_PER_HA":
+        return dict(базове, state="NOT_A_PHYSICAL_SEEDING_UNIT", values=None)
+    # Числа дослівно з погодженого пакета, аркуш 05_КГ_М1000.
+    інтервали = {"Пшениця озима": (40, 45, 55), "Соя": (140, 200, 240),
+                 "Горох": (125, 200, 300), "Гречка": (25, 30, 35),
+                 "Жито озиме": (27, 35, 50)}
+    вимір, провенанс = виміряна_ткв(запис)
+    if вимір is not None and вимір > 0:
+        t = (вимір, вимір, вимір)
+    else:
+        t = інтервали.get(культура)
+    if t is None:
+        return dict(базове, state="NO_TSW_INPUT", values=None)
+    return dict(базове, state="MODELLED_TSW" if вимір is None else "MEASURED_TSW",
+                modelled=вимір is None, tsw_g=list(t),
+                tsw_source="Expert Decision Method v2 · 05_КГ_М1000" if вимір is None else провенанс,
+                mass_purity_assumption="Записані кг/га трактуються як маса насіння; домішки не виміряні",
+                germination_is_not_used=True,
+                values=[число*1e6/t[2], число*1e6/t[1], число*1e6/t[0]])
+
+
+def _інтервал_v2(rule_id, кількість):
+    if кількість.get("values") is None:
+        return {"state": кількість["state"], "loss_percent": None}
+    точки = [профіль_v2(rule_id, n) for n in кількість["values"]]
+    центр = dict(точки[1], evaluated_count_interval=кількість["values"])
+    if len({т.get("side") for т in точки}) > 1:
+        return dict(центр, state="AMBIGUOUS_MODEL_TSW", loss_percent=None)
+    if кількість["modelled"]:
+        if any(т["state"] != "OWNER_LOW_RESPONSE_ESTIMATED" for т in точки):
+            # Не видавати центральний штраф, коли край потрапляє за підтримку.
+            if len({т["state"] for т in точки}) != 1:
+                return dict(центр, state="MODEL_TSW_NOT_FULLY_SUPPORTED", loss_percent=None)
+            return центр
+        # Нижній/верхній сценарій за крайніми відхиленнями. Центральна
+        # оцінка — середина δ, як вимагає §15 пакета, не p від середньої М1000.
+        delta = sum(т["deviation_fraction"] for т in (точки[0], точки[2]))/2
+        L, U = центр["reference_low"], центр["reference_high"]
+        середня = профіль_v2(rule_id, L*(1-delta) if центр["side"] == "LOW" else U*(1+delta))
+        центр.update(loss_percent={"min": min(т["loss_percent"]["min"] for т in точки),
+                                  "central": середня["loss_percent"]["central"],
+                                  "max": max(т["loss_percent"]["max"] for т in точки)},
+                     central_is_midpoint_deviation_not_probability=True)
+    return центр
+
+
+def оцінити_матрицю_v2(культура, контекст, запис, знак, ворота):
+    """Вхід чинного producer. Неповний контекст ніколи не стає типовим фактом."""
+    пакет, дозвіл = пакет_v2()
+    к = контекст["owner_matrix_v2"]
+    культура = к.get("matrix_crop", культура)
+    кількість = _кількість_v2(культура, запис)
+    минуле = (_інтервал_v2(к["past_rule_id"], кількість) if к.get("past_rule_id")
+               else {"state": "MATRIX_CONTEXT_UNRESOLVED", "loss_percent": None})
+    майбутнє = (_інтервал_v2(к["future_rule_id"], кількість) if к.get("future_rule_id")
+                 else {"state": "MATRIX_CONTEXT_UNRESOLVED", "loss_percent": None})
+    if кількість.get('values') is None:
+        минуле = {"state": кількість["state"], "loss_percent": None}
+        майбутнє = dict(минуле)
+    присуд = {"LOW": НИЖЧЕ_ДОВІДКИ, "HIGH": ВИЩЕ_ДОВІДКИ,
+               "INSIDE": ПРИДАТНА}.get(минуле.get("side"), НЕ_ОЦІНЮВАНА)
+    if минуле["state"] == "AMBIGUOUS_MODEL_TSW":
+        присуд = НЕ_ОЦІНЮВАНА
+    факт = (знак or {}).get("actual_yield_t_ha")
+    p = минуле.get("loss_percent")
+    тонни = None
+    if (p is not None and факт is not None and not не_число(факт)
+            and math.isfinite(float(факт)) and float(факт) > 0):
+        тонни = {ім: float(факт)*v/(100-v) for ім, v in p.items()}
+    # Модельований вхід не потрапляє до каналу історичного факту.
+    історичний_знак = -тонни["central"] if тонни and not кількість["modelled"] else None
+    return {
+        "module_version": "rate-expert-response/owner-v2",
+        "model_version": "2026-10-13-v2",
+        "uncertainty_kind": "OWNER_APPROVED_EXPERT_RANGE_NOT_STATISTICAL_INTERVAL",
+        "transfer_limits": ["Погодження власником не є причинним доказом для конкретного поля",
+                            "Поза опорними точками відгук не продовжується"],
+        "indicative_band": [минуле.get("reference_low"), минуле.get("reference_high")],
+        "owner_matrix_version": "2026-10-13-v2", "crop": культура,
+        "approval_status": дозвіл["status"], "approval_package_sha256": дозвіл["approved_package_sha256"],
+        "state": минуле["state"], "suitability": присуд,
+        "why": к.get("past_missing_reason"), "why_this_verdict": к.get("past_missing_reason"),
+        "client_label_uk": "Погоджена експертна оцінка · LOW",
+        "evidence_strength": "LOW", "model_id": минуле.get("response_id", минуле.get("rule_id")),
+        "recorded_rate": кількість["recorded_value"], "recorded_rate_basis": кількість["recorded_basis"],
+        "condition_reference_low": минуле.get("reference_low"),
+        "condition_reference_high": минуле.get("reference_high"),
+        "condition_reference_unit": "SOWN_SEEDS_PER_HA",
+        "count_input": кількість, "matrix_context": к,
+        "past_assessment": минуле, "future_assessment": майбутнє,
+        "hypothetical_past_delta_t_ha": тонни,
+        "signed_delta_y_t_ha": історичний_знак,
+        "signed_delta_y_low_t_ha": -тонни["max"] if історичний_знак is not None else None,
+        "signed_delta_y_high_t_ha": -тонни["min"] if історичний_знак is not None else None,
+        "forward_opportunity_signed_delta_y_t_ha": None,
+        "forward_numeric_state": МАЙБУТНЄ_НЕВІДОМЕ,
+        "forward_numeric_missing_reason": "NO_INDEPENDENT_FUTURE_YIELD_BASELINE_AND_AB_RESPONSE",
+        "future_percent_is_a_separate_median_climate_scenario": True,
+        "past_is_explanation_not_hindsight_judgement_of_the_decision": True,
+        "is_an_expert_model_not_a_measurement": True,
+        "is_a_historical_proven_cause": False, "is_a_p2_booking": False,
+        "is_canonical_envelope_money": False, "is_a_seeder_prescription": False,
+        "is_a_return_on_investment": False, "summable_with_any_other_stream": False,
+        "source_anchors": [минуле.get("reference_url")],
+        "loss_percent_is_not_a_statistical_confidence_interval": True,
+        "money_withheld_because": "Умовний відсоток не є доведеним грошовим збитком",
+    }

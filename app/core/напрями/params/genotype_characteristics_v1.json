@@ -6,6 +6,37 @@
   "how_sources_were_obtained": "offline, during preparation of this versioned library, never during a field evaluation. Private farm data was not sent to any search.",
   "gate_rule": "only a characteristic whose PRIMARY source was actually read may act as an applicability gate in the canonical workbook selector. A search-index summary is a candidate awaiting Owner confirmation, not a read source.",
   "genotypes": {
+    "архітект": {
+      "ear_type_was_not_inferred_from_fao": true,
+      "display_name": "Архітект", "crop": "WINTER_OILSEED_RAPE", "genotype_kind": "HYBRID",
+      "source_class": "MANUFACTURER_PASSPORT", "primary_source_read": true,
+      "source_url": "https://lgseeds.com.ua/product/ripak-ozymyj/arhitekt/",
+      "what_was_actually_read": "2026-10-13: manufacturer explicitly describes Architect as a hybrid. Only categorical genotype kind is imported; no yield effect or sowing recommendation is imported."
+    },
+    "арнольд": {
+      "ear_type_was_not_inferred_from_fao": true,
+      "display_name": "ЛГ Арнольд", "aliases": ["ЛГ Арнольд"],
+      "crop": "WINTER_OILSEED_RAPE", "genotype_kind": "HYBRID",
+      "source_class": "MANUFACTURER_PASSPORT", "primary_source_read": true,
+      "source_url": "https://lgseeds.com.ua/advice/ripak/zdorove-steblo-ripaku/",
+      "what_was_actually_read": "2026-10-13: manufacturer lists LG Arnold among its winter rape hybrids. Only genotype kind; no invented numeric response."
+    },
+    "inv1266": {
+      "ear_type_was_not_inferred_from_fao": true,
+      "display_name": "ІНВ1266 КЛ", "aliases": ["ІНВ1266", "ІНВ1266 КЛ", "InV1266 CL"],
+      "crop": "WINTER_OILSEED_RAPE", "genotype_kind": "HYBRID",
+      "source_class": "MANUFACTURER_PASSPORT", "primary_source_read": true,
+      "source_url": "https://www.agro.basf.ua/uk/Products/seeds/OSR_seeds/WOSR_seeds/",
+      "what_was_actually_read": "2026-10-13: BASF lists INV1266 CL as a winter rape hybrid. Abbreviated invoice name is used only for genotype-kind classification; CL technology and performance are not inferred."
+    },
+    "інв1188": {
+      "ear_type_was_not_inferred_from_fao": true,
+      "display_name": "ІНВ1188", "aliases": ["InV1188"],
+      "crop": "WINTER_OILSEED_RAPE", "genotype_kind": "HYBRID",
+      "source_class": "MANUFACTURER_PASSPORT", "primary_source_read": true,
+      "source_url": "https://www.agro.basf.ua/uk/Products/seeds/OSR_seeds/WOSR_seeds/",
+      "what_was_actually_read": "2026-10-13: BASF names INV1188 as a winter rape hybrid. Only categorical type is imported."
+    },
     "лг30273": {
       "display_name": "ЛГ30273",
       "crop": "MAIZE_GRAIN",
@@ -100,7 +131,7 @@
     "sfsstхотспот": "the record «насіння кукурудзи SFS ST ХОТСПОТ» names a supplier line rather than a catalogue hybrid name resolvable offline."
   },
   "ear_type_is_unsourced_for_every_recorded_genotype": "FIXED/FLEX ear morphotype is published for very few hybrids and was found for none of the names above. GN01/D03 therefore route all of them through GENERIC; no morphotype was guessed from FAO or from a brand.",
-  "rape_genotypes_are_not_in_this_library": "the recorded winter rape names (Архітект, Амбасадор, Конструктор, Арнольд, Паркурс, Ксенон, PT 302, Inv1266, Конрад, Шерпа, Атора) have no offline-read passport here, so hybrid-vs-variety is left UNKNOWN rather than assumed from the fact that they are branded.",
+  "rape_type_coverage_2026_10_13": "Architect, Arnold, INV1266 and INV1188 have primary-read categorical hybrid kind. Other rape names remain unresolved. No yield response or recommended rate was copied from these passports.",
   "aliases_are_declared_per_name_not_computed": true,
   "why_unread_values_are_kept_at_all": "deleting them would hide a decidable question. Keeping them with primary_source_read=false shows the Owner exactly which three numbers, once confirmed, change a workbook verdict — and the selector still refuses to use them until then.",
   "what_one_confirmation_would_change": "P9074 (FAO 330) and P9610 (FAO 340) both fall in G-C03's «ФАО 300+» at 70 cm with a GENERIC ear route, so confirming either turns that field-season from «no confirmed reference band» into the confirmed band 65 000–70 000 SOWN_PHYSICAL_SEEDS_PER_HA. P8723 (FAO 280) would land in G-C02's 250–300, which is a FLEX specialisation and would still wait on ear morphotype."

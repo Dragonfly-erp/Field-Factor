@@ -9,3 +9,7 @@
 *.json text eol=lf
 *.md  text eol=lf
 *.txt text eol=crlf
+
+# Approved source artifacts must retain their exact bytes on every platform.
+app/core/напрями/params/d1_owner_expert_v2.json -text
+docs/product/implementation/d1-method/owner-inputs-2026-10-13/EXPERT_PROPOSAL_SOURCE.txt -text whitespace=cr-at-eol

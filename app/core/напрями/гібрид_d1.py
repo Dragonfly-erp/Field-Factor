@@ -36,6 +36,7 @@ from app.core import evidence_runtime as E
 from app.core.напрями import кількісно as КВ
 from app.core.напрями import наука as Н
 from app.core.напрями import норма_відгук as НВ
+from app.core.напрями import норма_контекст as НК
 from app.core.напрями import норма_книга as КНИГА
 from app.core.напрями import генотип as ГТ
 from app.core.напрями import оголошена_практика as ОП
@@ -354,17 +355,27 @@ def контекст_поля(ц, дані):
         записане=_число(журнал.get("міжряддя_см")),
         оголошення=getattr(дані, "практика", None),
         сценарій=None)
+    записаний_режим = водний_режим(журнал, ознаки)
+    полив = ОП.розвʼязати(
+        "irrigation_present", ц["crop"], ц["season"],
+        записане=(False if записаний_режим == Н.БЕЗ_ПОЛИВУ else
+                  True if записаний_режим in (Н.ПОЛИВ, Н.ФЕРТИГАЦІЯ) else None),
+        оголошення=getattr(дані, "практика", None))
+    режим = (записаний_режим if записаний_режим != Н.РЕЖИМ_НЕ_ЗАПИСАНИЙ else
+             Н.БЕЗ_ПОЛИВУ if полив["value"] is False else
+             Н.ПОЛИВ if полив["value"] is True else Н.РЕЖИМ_НЕ_ЗАПИСАНИЙ)
     return {
         "crop": ц["crop"],
         "season": ц["season"],
         "crop_group": Н.група_культури(ц["crop"]),
         "weather_point_id": (погода_сезону.get("метеоточка_id")
                          or (дані.реєстр.get(ц["field"]) or {}).get("метеоточка_id")),
-        "water_regime": водний_режим(журнал, ознаки),
+        "water_regime": режим,
+        "water_regime_provenance": полив,
         "water_regime_assumption": (
             "No explicit irrigation status recorded: not automatically "
             "classified as RAINFED on a different farm."
-            if водний_режим(журнал, ознаки) == Н.РЕЖИМ_НЕ_ЗАПИСАНИЙ
+            if режим == Н.РЕЖИМ_НЕ_ЗАПИСАНИЙ
             else None),
         "seasonal_climate": {
             "precipitation_mm": _число(погода_сезону.get("опади_сума_мм")),
@@ -2848,6 +2859,24 @@ def дві_на_дві(норма, знак, контекст, ворота, п�
             why_this_cell_is_positive=читання.get("why_this_cell_is_positive"),
             they_must_never_be_summed=читання.get("they_must_never_be_summed"))
 
+    # Owner v2 percentages belong to their own temporal cell even without
+    # a yield baseline. Do not copy the past suitability into the future.
+    if (експертний or {}).get("owner_matrix_version"):
+        for temporal, cells in (("past", минуле), ("future", майбутнє)):
+            assessment = експертний[temporal + "_assessment"]
+            cell = cells[ЗОВНІШНІЙ]
+            cell["owner_expert_assessment"] = assessment
+            cell["owner_context_missing_reason"] = експертний["matrix_context"].get(
+                temporal + "_missing_reason")
+            cell["owner_count_is_modelled"] = експертний["count_input"]["modelled"]
+            cell["owner_expert_strength"] = "LOW"
+            cell["owner_percent_is_not_a_proven_loss"] = True
+            if cell.get("computed_from") != ДЖЕРЕЛО_ОПУБЛІКОВАНЕ:
+                cell["rate_suitability"] = None
+                cell["condition_reference_low"] = assessment.get("reference_low")
+                cell["condition_reference_high"] = assessment.get("reference_high")
+                cell["condition_reference_unit"] = "SOWN_SEEDS_PER_HA"
+
     # ── НЕЗГОДА ПОКАЗУЄТЬСЯ, А НЕ УСЕРЕДНЮЄТЬСЯ ──────────────────────
     внутр, зовн = (минуле[ВНУТРІШНІЙ]["signed_t_ha"],
                    минуле[ЗОВНІШНІЙ]["signed_t_ha"])
@@ -3475,6 +3504,7 @@ def оцінити(ц, дані, знак=None):
     # походженні цієї самої 2×2, а не окремою поверхнею збоку. Тому вона
     # рахується ДО матриці й передається в неї; окрема поверхня
     # лишається як ПРОВЕНАНС і аудит, а числа читач бачить у клітинах.
+    контекст["owner_matrix_v2"] = НК.build(ц, дані, контекст)
     експертний = НВ.оцінити(ц["crop"], контекст,
                             контекст.get("seeding_rate_record"), знак, ворота,
                             недобір_y4=знак.get("shortfall_t_ha"))
