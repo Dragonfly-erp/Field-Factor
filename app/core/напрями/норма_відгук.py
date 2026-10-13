@@ -2143,8 +2143,39 @@ def оцінити_матрицю_v2(культура, контекст, зап�
             and math.isfinite(float(факт)) and float(факт) > 0):
         тонни = {ім: float(факт)*v/(100-v) for ім, v in p.items()}
     # Модельований вхід не потрапляє до каналу історичного факту.
+    baseline = к.get("future_yield_baseline") or {}
+    fy = baseline.get("yield_t_ha")
+    fp = майбутнє.get("loss_percent")
+    future_tonnes = None
+    if (baseline.get("state") == "OWNER_APPROVED_CONDITIONAL_MEDIAN" and fp
+            and fy is not None and not не_число(fy) and math.isfinite(float(fy)) and fy >= 0):
+        future_tonnes = {key: float(fy)*v/(100-v) for key, v in fp.items()}
     історичний_знак = -тонни["central"] if тонни and not кількість["modelled"] else None
+    from app.core.напрями.гроші import умовна_вартість
+    гроші = умовна_вартість(
+        -тонни["central"] if тонни else None, -тонни["max"] if тонни else None,
+        -тонни["min"] if тонни else None, ворота,
+        stream="EXPERT_MODELLED_CONDITIONAL_GROSS", modelled_input=кількість["modelled"])
+    future_money = умовна_вартість(
+        future_tonnes["central"] if future_tonnes else None,
+        future_tonnes["min"] if future_tonnes else None,
+        future_tonnes["max"] if future_tonnes else None, ворота,
+        stream="EXPERT_MODELLED_CONDITIONAL_GROSS", modelled_input=кількість["modelled"])
+    gap = (знак or {}).get("shortfall_t_ha")
+    valid_gap = (gap is not None and not не_число(gap) and math.isfinite(float(gap))
+                 and gap >= 0 and (знак or {}).get("reference_class") == "ACCEPTED_Y4_SNAPSHOT"
+                 and (знак or {}).get("reference_money_eligible") is True)
+    contribution = ({key: min(float(gap), value) for key, value in тонни.items()}
+                    if valid_gap and тонни else None)
     return {
+        "yield_gap_relation": {
+            "accepted_shortfall_t_ha": gap if valid_gap else None,
+            "possible_contribution_t_ha": contribution,
+            "exceeds_gap": bool(valid_gap and тонни and тонни["central"] > gap),
+            "is_proven_attribution": False, "changes_y4": False, "reduces_p2_unattributed": False,
+            "why_absent": None if contribution else "Немає прийнятого придатного Y4 або умовної оцінки в тоннах",
+            "future_is_independent_not_capped_or_added": True,
+        },
         "module_version": "rate-expert-response/owner-v2",
         "model_version": "2026-10-13-v2",
         "uncertainty_kind": "OWNER_APPROVED_EXPERT_RANGE_NOT_STATISTICAL_INTERVAL",
@@ -2170,9 +2201,20 @@ def оцінити_матрицю_v2(культура, контекст, зап�
         "signed_delta_y_t_ha": історичний_знак,
         "signed_delta_y_low_t_ha": -тонни["max"] if історичний_знак is not None else None,
         "signed_delta_y_high_t_ha": -тонни["min"] if історичний_знак is not None else None,
-        "forward_opportunity_signed_delta_y_t_ha": None,
-        "forward_numeric_state": МАЙБУТНЄ_НЕВІДОМЕ,
-        "forward_numeric_missing_reason": "NO_INDEPENDENT_FUTURE_YIELD_BASELINE_AND_AB_RESPONSE",
+        "future_yield_baseline": baseline,
+        "future_conditional_delta_t_ha": future_tonnes,
+        "future_money_valuation": future_money,
+        "future_comparison": {
+            "a": "Повторення записаної норми за медіанних умов",
+            "b": "Усунення її невідповідності погодженому діапазону без призначення точної норми",
+            "effect": "Умовний усувний недобір за профілем v2",
+            "not_a_guaranteed_recovery": True},
+        "forward_opportunity_signed_delta_y_t_ha": future_tonnes["central"] if future_tonnes else None,
+        "forward_numeric_state": "OWNER_MEDIAN_CONTEXT_EXPERT_SCENARIO" if future_tonnes else МАЙБУТНЄ_НЕВІДОМЕ,
+        "forward_numeric_missing_reason": None if future_tonnes else "NO_QUALIFIED_FUTURE_PERCENT_OR_OWN_CROP_BASELINE",
+        "future_is_not_capped_by_historical_yield_gap": True,
+        "future_is_not_added_to_historical_yield_gap": True,
+        "future_uses_its_own_percent_and_baseline": True,
         "future_percent_is_a_separate_median_climate_scenario": True,
         "past_is_explanation_not_hindsight_judgement_of_the_decision": True,
         "is_an_expert_model_not_a_measurement": True,
@@ -2181,5 +2223,9 @@ def оцінити_матрицю_v2(культура, контекст, зап�
         "is_a_return_on_investment": False, "summable_with_any_other_stream": False,
         "source_anchors": [минуле.get("reference_url")],
         "loss_percent_is_not_a_statistical_confidence_interval": True,
-        "money_withheld_because": "Умовний відсоток не є доведеним грошовим збитком",
+        "past_money_valuation": гроші,
+        "money_stream": "EXPERT_MODELLED_CONDITIONAL_GROSS",
+        "money_is_modelled_not_proven": True,
+        "money_withheld_because": гроші["money_withheld_because"],
+        "future_money_withheld_because": future_money["money_withheld_because"],
     }

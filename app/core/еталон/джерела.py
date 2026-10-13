@@ -369,6 +369,8 @@ def _ознаки_сезонів(рядки_історії, operations):
             for крок in (1, 2, 3):
                 попередники.append(за_роком.get(рік - крок))
             о = журнал.get((поле, рік)) or {}
+            if о.get("культура") and о["культура"] != за_роком.get(рік):
+                о = {}  # Unresolved crop conflicts cannot supply operations.
             обробіток = tuple(о.get(к) for к in
                               ("обробіток_1", "обробіток_2", "обробіток_3")
                               if о.get(к))
@@ -443,6 +445,16 @@ def прочитати(корінь, farm_id, префікс_поля="", рел
 
     поля = РП.побудувати(прочитане["field_registry"], farm_id, префікс_поля,
                          прочитане.get("geometry_index"))
+    from app.core.еталон import узгоджені_культури as УК
+    рішення, носій = УК.прочитати(корінь, прочитане["yield_history"],
+                                 прочитане.get("operations"), поля)
+    # A used correction changes the reference snapshot. Acceptance of an
+    # old crop must not silently carry over to the corrected history.
+    if рішення:
+        стан["crop_reconciliation"] = dict(носій, state="AVAILABLE")
+    історія = [dict(р, культура=рішення[(р.get("field_id"), р.get("рік"))]["crop"])
+                if (р.get("field_id"), р.get("рік")) in рішення else р
+                for р in прочитане["yield_history"]]
     статуси, рядки = {}, []
     сирі_рядки, статуси_за_рядком = {}, {}
     for індекс, сирий in enumerate(прочитане["yield_history"], 1):
@@ -454,19 +466,25 @@ def прочитати(корінь, farm_id, префікс_поля="", рел
         ключ = сирий.get("field_id")
         if статус != ЗАВЕРШЕНИЙ or ц_га is None or ключ not in поля:
             continue
-        рядки.append({"field": ключ, "crop": сирий.get("культура"),
+        узгодження = рішення.get((ключ, сирий.get("рік")))
+        рядки.append({"field": ключ, "crop": (узгодження or {}).get("crop", сирий.get("культура")),
                       "season": сирий.get("рік"), "yield_c_ha": ц_га,
                       "source_row": індекс,
+                      **({"crop_reconciliation": узгодження} if узгодження else {}),
                       "area_ha": поля[ключ].area_ha})
     ознаки_полів = _ознаки_полів(поля, прочитане.get("soil_field"),
                                  прочитане.get("soil_zones"), рельєф,
                                  зайві_коди)
-    ознаки_сезонів = _ознаки_сезонів(прочитане["yield_history"],
+    ознаки_сезонів = _ознаки_сезонів(історія,
                                      прочитане.get("operations"))
     погода = {}
     for рядок in прочитане.get("weather_season") or ():
         ключ = (рядок.get("field_id"), рядок.get("культура"), рядок.get("рік"))
         if None in ключ:
+            continue
+        if (ключ[0], ключ[2]) in рішення:
+            # The aggregate was built with the wrong crop/harvest window.
+            # D1 may use daily weather; do not relabel the old aggregate.
             continue
         погода[ключ] = рядок
     # Ряд читається ПОЗА станом джерел: див. `_прочитати_ряд_30`.

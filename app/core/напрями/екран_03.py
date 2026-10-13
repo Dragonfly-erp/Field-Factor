@@ -411,6 +411,7 @@ def сезон_поля(ціль, дані):
     return {
         "canonical_field_id": ціль["field"],
         "crop": ціль["crop"],
+        "crop_reconciliation": ціль.get("crop_reconciliation"),
         "season": ціль["season"],
         "signed_yield": знак,
         "historical_attribution": атриб,
@@ -498,6 +499,7 @@ def _покриття_чисел(напрями):
     """
     статуси, перешкоди, рівні = {}, {}, {}
     сценаріїв = оцінених_сценаріїв = 0
+    d1_low_past_money = d1_low_future_money = 0
     суворих = діагностичних = 0
     числових = фактів = нулів = перенесених = 0
     for н in напрями:
@@ -521,6 +523,14 @@ def _покриття_чисел(напрями):
             сценаріїв += 1
             if с.get("preplanning_gross_uah_per_ha"):
                 оцінених_сценаріїв += 1
+        expert = (н.get("component_assessments") or {}).get("rate_expert_response") or {}
+        for horizon in ("past", "future"):
+            value = (expert.get(horizon + "_money_valuation") or {}).get("signed_uah_per_ha")
+            if value is not None:
+                if horizon == "past":
+                    d1_low_past_money += 1
+                else:
+                    d1_low_future_money += 1
         суворих += len(н.get("strict_historical_attributions") or ())
         for е in (н.get("effect_estimates") or ()):
             if е.get("result_status") == КВ.ЛИШЕ_ДІАГНОСТИКА:
@@ -538,6 +548,8 @@ def _покриття_чисел(напрями):
         "obstructions": dict(sorted(перешкоди.items())),
         "conditional_scenarios": сценаріїв,
         "conditional_scenarios_valued": оцінених_сценаріїв,
+        "d1_low_past_money": d1_low_past_money,
+        "d1_low_future_money": d1_low_future_money,
         "strict_attributions": суворих,
         "diagnostic_effects": діагностичних,
         "populated_entries_are_not_quantified_causal_effects": True,
@@ -858,7 +870,7 @@ def _звести_покриття(сезони):
              "transferred_model_values": 0,
              "quantities_blocked": 0, "conditional_scenarios": 0,
              "conditional_scenarios_valued": 0, "strict_attributions": 0,
-             "diagnostic_effects": 0}
+             "diagnostic_effects": 0, "d1_low_past_money": 0, "d1_low_future_money": 0}
     статуси, перешкоди = {}, {}
     for с in сезони:
         п = с.get("quantitative_coverage") or {}

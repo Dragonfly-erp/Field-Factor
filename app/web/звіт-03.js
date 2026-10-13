@@ -1143,7 +1143,7 @@ window.Фактор03 = (() => {
   }
   function coverageMarkup(payload,season) {
     const c=season?.quantitative_coverage||payload?.quantitative_coverage; if(!c)return '';
-    return `<section class="е03-coverage"><h4>Покриття кількісної оцінки</h4><span>${esc(quantityValue(c.quantities_computed))} із ${esc(quantityValue(c.quantities_examined))} розглянутих показників обчислено</span><span>${esc(quantityValue(c.quantities_blocked))} заблоковано з причиною</span>${c.conditional_scenarios!==undefined?`<span>Умовних сценаріїв: ${esc(quantityValue(c.conditional_scenarios))}; у грн: ${esc(quantityValue(c.conditional_scenarios_valued))}</span>`:''}</section>`;
+    return `<section class="е03-coverage"><h4>Покриття кількісної оцінки</h4><span>${esc(quantityValue(c.numeric_values_computed))} із ${esc(quantityValue(c.quantities_examined))} розглянутих показників обчислено</span><span>${esc(quantityValue(c.quantities_blocked))} заблоковано з причиною</span>${c.conditional_scenarios!==undefined?`<span>Умовних сценаріїв: ${esc(quantityValue(c.conditional_scenarios))}; у грн: ${esc(quantityValue(c.conditional_scenarios_valued))}</span>`:''}${c.d1_low_past_money!==undefined?`<span>Окремо D1 у гривнях LOW: минуле ${esc(c.d1_low_past_money)}, майбутнє ${esc(c.d1_low_future_money)}. Оцінки не складаються.</span>`:''}</section>`;
   }
   function priceCabinetHoldMarkup(payload) {
     const authority=payload?.price_authority;
@@ -1198,6 +1198,19 @@ window.Фактор03 = (() => {
     const знак=n>0?'+':'';
     return `${знак}${n.toLocaleString('uk-UA',{minimumFractionDigits:0,maximumFractionDigits:0})} грн/га`;
   }
+
+  function d1ConditionalMoneyMarkup(m) {
+    if(!m)return '';
+    if(m.money_withheld_because)return `<p class="е03-expert-money-absent">Гривні не визначено: ${esc(m.money_withheld_because)}.</p>`;
+    const value=d1SignedMoney(m.signed_uah_per_ha);
+    if(value===null)return '';
+    const lo=d1SignedMoney(m.signed_low_uah_per_ha),hi=d1SignedMoney(m.signed_high_uah_per_ha);
+    const range=lo!==null&&hi!==null?` Діапазон: ${esc(lo)} … ${esc(hi)}.`:'';
+    const p=m.price_provenance||{};
+    const price=p.price_uah_t!==undefined?` Ціна: ${esc(p.price_uah_t)} грн/т, станом на ${esc(p.as_of_date||'дату з таблиці цін')}; ${esc(/ex.?vat/i.test(p.vat_status||'')?'без ПДВ (робоча ціна)':p.vat_status||'базис з таблиці цін')}.`:'';
+    const cls=Number(m.signed_uah_per_ha)>0?'positive':Number(m.signed_uah_per_ha)<0?'negative':'neutral';
+    return `<p class="е03-expert-money ${cls}"><b>${esc(value)}</b> · умовна валова оцінка LOW.${range}${price} Не доведений збиток і не чистий прибуток; з іншими складовими не додається.${m.modelled_input?' Залежить також від модельної М1000.':''}</p>`;
+  }
   function d1OriginCell(cell,origin) {
     const підпис=origin==='INTERNAL_FARM_EVIDENCE'?'Дані господарства':'Світова бібліотека';
     if(cell?.owner_expert_assessment&&cell?.computed_from!=='PUBLISHED_TRANSFERABLE_CONTRAST'){
@@ -1205,8 +1218,8 @@ window.Фактор03 = (() => {
       const band=isApiNumber(a.reference_low)&&isApiNumber(a.reference_high)
         ? `<small>Орієнтир: ${esc(d1RateNumber(a.reference_low,'SOWN_SEEDS_PER_HA'))} – ${esc(d1RateNumber(a.reference_high,'SOWN_SEEDS_PER_HA'))}</small>`:'';
       const tonnes=isApiNumber(cell.signed_t_ha)
-        ? `<small>Умовний перерахунок: ${esc(d1SignedTonnes(cell.signed_t_ha))}; не доведена втрата.</small>`:'';
-      return `<div class="е03-rate-cell"><span>Зовнішня експертна оцінка · LOW</span>${d1OwnerResultMarkup(a,cell.owner_context_missing_reason)}${band}${tonnes}${cell.owner_count_is_modelled?'<small>Кількість насінин залежить від модельної М1000.</small>':''}<small>Погоджений пакет v2; експертний діапазон, не статистичний інтервал.</small></div>`;
+        ? `<small>Умовний перерахунок: ${esc(d1SignedTonnes(cell.signed_t_ha))}; ${cell.pole==='FUTURE_CONDITIONAL'?'не гарантований приріст':'не доведена втрата'}.</small>`:'';
+      return `<div class="е03-rate-cell"><span>Зовнішня експертна оцінка · LOW</span>${d1OwnerResultMarkup(a,cell.owner_context_missing_reason)}${band}${tonnes}${d1ConditionalMoneyMarkup(cell.owner_money_valuation)}${cell.owner_count_is_modelled?'<small>Кількість насінин залежить від модельної М1000.</small>':''}<small>Погоджений пакет v2; експертний діапазон, не статистичний інтервал.</small></div>`;
     }
     const т=d1SignedTonnes(cell?.signed_t_ha);
     /* ЗАХИСТ У ГЛИБИНУ. Рушій уже ухвалює рішення про гривню один раз
@@ -1719,11 +1732,14 @@ window.Фактор03 = (() => {
         +(modelChem.length?`<p><b>Модельні входи:</b> ${esc(modelChem.map(q=>q.element).join(', '))} взяті як середні сумісних аналізів господарства.</p>`:'');
       return `<section class="е03-expert"><h4>Норма висіву · погоджена матриця та експертна оцінка LOW</h4>`
         +`<p>Записана норма: <b>${esc(d1RateNumber(e.recorded_rate,e.recorded_rate_basis))}</b>.</p>${model}${grouping}`
-        +render(e.past_assessment,'Пояснення минулого сезону',context.past_missing_reason)+delta
+        +render(e.past_assessment,'Пояснення минулого сезону',context.past_missing_reason)+delta+d1ConditionalMoneyMarkup(e.past_money_valuation)
+        +(e.yield_gap_relation?.possible_contribution_t_ha?`<p>Можливий внесок у прийнятий недобір урожаю: ${n(e.yield_gap_relation.possible_contribution_t_ha.min)}–${n(e.yield_gap_relation.possible_contribution_t_ha.max)} т/га; не більший за сам недобір ${n(e.yield_gap_relation.accepted_shortfall_t_ha)} т/га. Це не доведена причинна частка й не додаткова сума втрат.</p>`:'')
         +render(e.future_assessment,'Та сама практика за майбутніх умов',context.future_missing_reason)
+        +(e.future_conditional_delta_t_ha?`<p>Умовне усунення невідповідності норми: <b>+${n(e.future_conditional_delta_t_ha.min)}…+${n(e.future_conditional_delta_t_ha.max)} т/га</b>; центрально +${n(e.future_conditional_delta_t_ha.central)} т/га. Основа: медіана власних урожаїв цієї культури ${n(e.future_yield_baseline?.yield_t_ha)} т/га, сезони ${esc((e.future_yield_baseline?.source_seasons||[]).join(', '))}. Це умовний сценарій, не гарантований приріст.</p>`:'')
+        +d1ConditionalMoneyMarkup(e.future_money_valuation)
         +d1OwnerWeatherMarkup(context)+d1OwnerStartMarkup(context)
         +`<details><summary>Підстави оцінки</summary><p>Матриця та профілі власника, пакет v2 від 13.10.2026. Клітинка: ${esc(e.past_assessment?.rule_id||'не визначена')}.</p><p>Строк сівби: ${context.sowing_window_source==='LOCAL_MEDIAN_TEMPERATURE'?'вікно за місцевою медіанною температурою':'погоджений регіональний календарний орієнтир, а не розрахована місцева медіана'}.</p><p>Центральний відсоток і діапазон — експертні параметри власника. Дослідницьке джерело саме по собі не доводить ці відсотки на цьому полі.</p></details>`
-        +`<p>Майбутні тонни не визначено: потрібні окрема основа врожайності та оцінка зміни практики. Минулі тонни сюди не переносяться.</p>`
+        +(e.future_conditional_delta_t_ha?'<p>Майбутня оцінка не змінює еталон урожайності й не додається до історичного недобору.</p>':'<p>Майбутні тонни не визначено: потрібні окрема основа врожайності та оцінка зміни практики. Минулі тонни сюди не переносяться.</p>')
         +`<p>Відсотки — погоджене експертне припущення, не статистичний довірчий інтервал і не прогноз. Їх не додають до втрат від погоди, живлення чи гібрида.</p></section>`;
     }
     const стан=String(e.state||'');
@@ -2361,7 +2377,11 @@ window.Фактор03 = (() => {
     const ownerRate=rateChild&&direction?.component_assessments?.rate_expert_response?.owner_matrix_version;
     const hasScenarios=(вид.conditional_scenarios||[]).some(s=>!(ownerRate&&s.component==='SEEDING_DENSITY'&&s.channel==='MODEL_RANGE_SENSITIVITY'));
     const opportunityNote=ownerRate
-      ? 'Умовну оцінку тієї самої норми за майбутніх умов наведено вище. Приріст від зміни норми та його грошову вартість окремо не встановлено.'
+      ? (direction.component_assessments.rate_expert_response.future_conditional_delta_t_ha
+          ? (direction.component_assessments.rate_expert_response.future_money_valuation?.signed_uah_per_ha!=null
+              ? 'Умовний відгук усунення невідповідності норми та його грошову оцінку LOW наведено вище. Це не гарантований приріст і не додаток до історичних втрат.'
+              : 'Умовні майбутні тонни LOW наведено вище; гривні не встановлені без придатної ціни. Це не гарантований приріст і не додаток до історичних втрат.')
+          : 'Умовну оцінку тієї самої норми за майбутніх умов наведено вище. Для майбутніх тонн або гривень бракує придатного профілю, власної історії врожаю чи ціни.')
       : hasScenarios?'Див. умовні сценарії вище: вони відокремлені від історичної атрибуції та не сумуються.':apiText(response)||'Не розраховано — відсутня підтримана модель відгуку дії, ціна або застосовність.';
     const clientApplicability=ukrainianApiText(вид.response_applicability);
     const clientRisk=ukrainianApiText(вид.production_risk);

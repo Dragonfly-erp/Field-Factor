@@ -8,7 +8,7 @@ from datetime import date
 from functools import lru_cache
 import math
 import re
-from statistics import mean
+from statistics import mean, median
 
 from app.core.еталон import тип_поля as ТП
 from app.core.напрями import кількісно as КВ
@@ -280,8 +280,10 @@ def build(ц, data, context):
     if start_future is not None:
         future.update(start_axes(start_future))
     # Future uses SAME recorded practice as a labelled scenario, not an
-    # alternative rate nor an assumed future operation. A new Y baseline is absent.
+    # alternative rate nor an assumed future operation. The baseline below is
+    # the explicitly approved conditional median, not a new yield reference.
     future_id, future_reason = select_cell(crop, future)
+    baseline = future_yield_baseline(ц, data)
     return {'matrix_crop': crop, 'past_rule_id': past_id, 'past_missing_reason': past_reason,
             'future_rule_id': future_id, 'future_missing_reason': future_reason,
             'field_grouping': grouping, 'phase_weather': weather,
@@ -290,5 +292,24 @@ def build(ц, data, context):
             'genotype_type_sources': kind_sources,
             'past_axes': axes, 'future_axes': future,
             'sowing_window_source': window_source, 'sowing_window': (window if window_source == 'LOCAL_MEDIAN_TEMPERATURE' else window or WINDOWS.get(crop)),
+            'future_yield_baseline': baseline,
             'future_context_kind': 'EXPLICIT_MEDIAN_CLIMATE_SAME_RECORDED_PRACTICE_SCENARIO',
             'future_climate_is_not_an_observed_season': True}
+
+
+def future_yield_baseline(ц, data):
+    """Owner-approved conditional scale; no crop borrowing or future leakage."""
+    baseline_rows = [r for r in data.сезони_поля(ц['field'])
+                     if r['crop'] == ц['crop'] and r['season'] <= ц['season']
+                     and number(r.get('yield_c_ha')) and r['yield_c_ha'] >= 0]
+    baseline = {
+        'state': 'OWNER_APPROVED_CONDITIONAL_MEDIAN' if baseline_rows else 'NO_OWN_CROP_HISTORY',
+        'yield_t_ha': median(r['yield_c_ha']/10 for r in baseline_rows) if baseline_rows else None,
+        'as_of_completed_season': ц['season'],
+        'source_seasons': sorted(r['season'] for r in baseline_rows),
+        'observations': len(baseline_rows),
+        'meaning': 'Умовний урожай за збереження записаної норми; медіана власної історії цієї культури',
+        'is_y4_reference': False, 'is_a_forecast': False,
+        'approval': 'Owner direct clarification 2026-10-14',
+    }
+    return baseline

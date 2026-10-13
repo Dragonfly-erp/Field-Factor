@@ -66,7 +66,8 @@ def validate(e, actual_yield):
                  'is_canonical_envelope_money', 'is_a_seeder_prescription',
                  'summable_with_any_other_stream'):
         check(e.get(name) is False, name)
-    check(e.get('forward_opportunity_signed_delta_y_t_ha') is None, 'no mirrored future tonnes')
+    # Owner clarification 14.10: future has its own conditional median.
+    # Test the independent formula, not a blanket prohibition on any number.
     check(e.get('expert_modelled_conditional_gross_uah_per_ha') is None, 'no unsupported money')
     c = e.get('count_input') or {}
     counts = c.get('values')
@@ -87,6 +88,7 @@ def validate(e, actual_yield):
             check(e.get('signed_delta_y_t_ha') is None, 'modelled input not a historical fact')
     context = e.get('matrix_context') or {}
     expected_past = None
+    expected_future = None
     for pole in ('past', 'future'):
         assessment = e.get(pole+'_assessment') or {}
         rule = context.get(pole+'_rule_id')
@@ -120,6 +122,8 @@ def validate(e, actual_yield):
         if pole == 'past':
             expected_past = wanted
             check(e.get('state') == state, 'top-level state')
+        else:
+            expected_future = wanted
     tonnes = e.get('hypothetical_past_delta_t_ha')
     if expected_past is not None and actual_yield is not None and actual_yield > 0:
         expected_t = {k: actual_yield*v/(100-v) for k,v in expected_past.items()}
@@ -128,4 +132,28 @@ def validate(e, actual_yield):
             check(close(e.get('signed_delta_y_t_ha'), -expected_t['central']), 'past sign')
     else:
         check(tonnes is None and e.get('signed_delta_y_t_ha') is None, 'unknown is not zero')
+    baseline = e.get('future_yield_baseline') or {}
+    fy = baseline.get('yield_t_ha')
+    ft = e.get('future_conditional_delta_t_ha')
+    if (expected_future is not None and baseline.get('state') == 'OWNER_APPROVED_CONDITIONAL_MEDIAN'
+            and close(fy, fy) and fy >= 0):
+        expected = {k: fy*v/(100-v) for k,v in expected_future.items()}
+        check(isinstance(ft, dict) and all(close(ft.get(k),v) for k,v in expected.items()), 'independent future tonnes')
+        check(close(e.get('forward_opportunity_signed_delta_y_t_ha'), expected['central']), 'no mirrored future tonnes')
+        check(e.get('future_uses_its_own_percent_and_baseline') is True, 'independent future provenance')
+    else:
+        check(ft is None and e.get('forward_opportunity_signed_delta_y_t_ha') is None, 'future unknown is not zero')
+    from decimal import Decimal, ROUND_HALF_UP
+    for pole, amount in [('past', tonnes), ('future', ft)]:
+        m = e.get(pole+'_money_valuation') or {}
+        price = m.get('price_provenance') or {}
+        if amount and price.get('eligible') is True:
+            values = ([-amount['central'], -amount['max'], -amount['min']] if pole == 'past'
+                      else [amount['central'], amount['min'], amount['max']])
+            for value, key in zip(values, ['signed_uah_per_ha', 'signed_low_uah_per_ha', 'signed_high_uah_per_ha']):
+                target = (Decimal(str(value))*Decimal(str(price['price_uah_t']))).quantize(Decimal('.01'), rounding=ROUND_HALF_UP)
+                check(m.get(key) is not None and Decimal(str(m[key])) == target, pole+' independent money '+key)
+            check(m.get('evidence_strength') == 'LOW' and m.get('summable_with_any_other_stream') is False, pole+' money class')
+        else:
+            check(m.get('signed_uah_per_ha') is None, pole+' no unsupported money')
     return errors

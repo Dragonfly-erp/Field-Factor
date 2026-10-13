@@ -6,6 +6,8 @@ on:
       - "app/core/напрями/**"
       - "перевірки/d1_*.py"
       - "перевірки/test_d1_owner_v2.py"
+      - "перевірки/test_d1_money_reconciliation.py"
+      - "app/core/еталон/узгоджені_культури.py"
       - "перевірки/test_d1_weather_genotype.py"
       - "перевірки/test_d1_maize_maturity.py"
       - "tests/check_screen03_maize_maturity.js"
@@ -124,6 +126,8 @@ jobs:
         run: python -X utf8 "перевірки/d1_групи_норми.py"
       - name: Test density response in both directions and environment matching
         run: python -X utf8 "перевірки/d1_контекст_норми.py"
+      - name: D1 money and saved crop reconciliation
+        run: python -m unittest перевірки.test_d1_money_reconciliation
       - name: Existing D1 contract and partial-data matrix
         run: python -X utf8 "перевірки/d1_гібрид_норма.py"
       # Сторожа таблиці плечей у CI не ганялась: вона не підпадала ні під
