@@ -10,7 +10,8 @@
 2. [Погоджена стиглість кукурудзи, окремий GO і перевірки](MAIZE_MATURITY_INTEGRATION_2026-10-14.md).
 3. [Поточна карта знань](D1_KNOWLEDGE_MAP_UA.md) та [реєстр джерел](D1_KNOWLEDGE_SOURCES.json).
 4. [Звірка PR71 з PR70](D1_PR71_RECONCILIATION_2026-10-14.json).
-5. [Приймальна збірка й штатний Windows-запуск](D1_RELEASE_ACCEPTANCE_2026-10-14.md).
+5. [Гроші в обидва боки, yield gap і узгоджена культура](D1_MONEY_RECONCILIATION_2026-10-14.md).
+6. [Приймальна збірка й штатний Windows-запуск](D1_RELEASE_ACCEPTANCE_2026-10-14.md).
 
 ## Пріоритет погоджень
 
