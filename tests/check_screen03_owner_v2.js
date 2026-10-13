@@ -44,7 +44,14 @@ html=c.detail({direction_key:'hybrid',component_assessments:{rate_expert_respons
 ]});
 assert(!html.includes('Підтриманого числового ефекту для цього напряму немає.'));
 assert(!html.includes('Див. умовні сценарії вище:'));
-assert(html.includes('Приріст від зміни норми та його грошову вартість окремо не встановлено.'));
+assert(html.includes('Для майбутніх тонн або гривень бракує'));
+const forward={...e,future_conditional_delta_t_ha:{min:0,central:.1,max:.3}};
+html=c.detail({direction_key:'hybrid',component_assessments:{rate_expert_response:forward}});
+assert(html.includes('гривні не встановлені без придатної ціни'));
+html=c.detail({direction_key:'hybrid',component_assessments:{rate_expert_response:{...forward,
+  future_money_valuation:{signed_uah_per_ha:'0.00'}}}});
+assert(html.includes('грошову оцінку LOW наведено вище'));
+assert(!html.includes('гривні не встановлені без придатної ціни'));
 html=render({...e,matrix_context:{matrix_crop:'Соя',thermal_sowing_window:{candidate_periods:[
  {from_year:2014,to_year:2023,window:[[4,6],[4,15]],sensitivity_threshold_c:12,sensitivity_window:[[4,16],[4,25]]}]},
  emergence_weather:{past:{dry:true},future:{dry:false}},phase_weather:{class:'Сухий',phase:{from:[7,1],to:[7,10]},actual_precipitation_mm:10,
@@ -103,3 +110,17 @@ for(const selected of ['Норма висіву','Гібрид / сорт']){
   if(selected==='Норма висіву')assert(html.includes('0–10%'));
 }
 console.log('PASS: D1 parent does not endorse both components; component cards exclude unrelated legacy facts/actions');
+
+// Monetary signs, zero, absent prices and untrusted labels in the real renderer.
+vm.runInContext('globalThis.money=d1ConditionalMoneyMarkup',c);
+const valuation={signed_uah_per_ha:'-2077.33',signed_low_uah_per_ha:'-7366.04',
+ signed_high_uah_per_ha:'0.00',price_provenance:{price_uah_t:'21000',as_of_date:'2026-09-20',vat_status:'EX_VAT'}};
+html=c.money(valuation);assert(html.includes('negative'));assert(html.includes('LOW'));assert(html.includes('2026-09-20'));assert(html.includes('Діапазон'));
+html=c.money({...valuation,signed_uah_per_ha:'2077.33',signed_low_uah_per_ha:'0',signed_high_uah_per_ha:'7366.04'});
+assert(html.includes('positive'));assert(html.includes('+2'));
+assert(c.money({...valuation,signed_uah_per_ha:'0'}).includes('neutral'));
+html=c.money({...valuation,money_withheld_because:'<script>missing</script>'});
+assert(!html.includes('2077'));assert(!html.includes('<script>'));
+html=c.cell({owner_expert_assessment:{loss_percent:{min:0,central:2,max:8}},owner_money_valuation:valuation},'EXTERNAL_LIBRARY_EVIDENCE');
+assert(html.includes('грн/га'));assert(html.includes('LOW'));
+console.log('PASS: signed LOW valuation, uncertainty, prices and withholding are visible');

@@ -125,7 +125,12 @@ class Дані:
     # ── журнал операцій ──────────────────────────────────────────────────
     def операція(self, поле, рік):
         """ПОВНИЙ рядок журналу: гібрид, норма, джерело дати, обробіток."""
-        return self.журнал.get((поле, рік)) or {}
+        row = self.журнал.get((поле, рік)) or {}
+        crop = self.сезон(поле, рік).get("crop")
+        if crop and row.get("культура") and row["культура"] != crop:
+            return {"source_conflict": "OPERATION_CROP_DIFFERS_FROM_RESOLVED_HISTORY",
+                    "recorded_crop": row["культура"], "resolved_crop": crop}
+        return row
 
     def колонки_журналу(self):
         return list(self.журнал_колонки)

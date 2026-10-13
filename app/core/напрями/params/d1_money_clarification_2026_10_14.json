@@ -1,0 +1,13 @@
+{
+  "status": "OWNER_APPROVED_LOW_FUTURE_BASELINE",
+  "date": "2026-10-14",
+  "source": "Direct Owner reply in Codex",
+  "owner_answer": "так. потрібно щоб це також або узгоджувалось або не конфліктувало із yield gap",
+  "baseline": "median completed same-field same-crop yields known as of assessed completed season, treated explicitly as conditional yield under retained recorded rate",
+  "future_response": "independently selected owner-v2 median-climate cell, p denominator is counterfactual B; delta=baseline*p/(100-p)",
+  "counterfactual": "remove diagnosed mismatch with approved band; no exact replacement rate prescription",
+  "no_history": "UNKNOWN; no peer or Y4 substitute",
+  "yield_gap": "historical possible contribution capped by valid Y4; future scenario separate, not capped by or added to historical gap; no P2 booking",
+  "genotype_pooled_observational_money": "NOT_APPROVED; retain existing withholding",
+  "original_expert_package_preserved": true
+}

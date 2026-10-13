@@ -967,6 +967,44 @@ def оцінити_сценарій(сцен, ворота):
     return вихід
 
 
+
+
+def умовна_вартість(central, low, high, gate, *, stream, modelled_input=False):
+    """Signed gross scale only; zero is preserved and missingness is not priced."""
+    import math
+    from decimal import Decimal, ROUND_HALF_UP
+
+    out = {"signed_uah_per_ha": None, "signed_low_uah_per_ha": None,
+           "signed_high_uah_per_ha": None, "money_stream": stream,
+           "money_is_modelled_not_proven": True, "is_a_p2_booking": False,
+           "is_canonical_envelope_money": False, "is_net_profit": False,
+           "summable_with_any_other_stream": False, "modelled_input": modelled_input,
+           "evidence_strength": "LOW", "price_provenance": gate or {},
+           "money_withheld_because": None}
+    def valid(value):
+        try:
+            return value is not None and not isinstance(value, bool) and math.isfinite(float(value))
+        except (ValueError, TypeError, OverflowError):
+            return False
+    if not valid(central):
+        out["money_withheld_because"] = "Немає придатної оцінки в тоннах; це невідоме, не нуль"
+    elif not (gate or {}).get("eligible"):
+        out["money_withheld_because"] = (gate or {}).get("state") or "Немає придатної ціни цієї культури господарства"
+    elif not valid(gate.get("price_uah_t")) or float(gate["price_uah_t"]) <= 0:
+        out["money_withheld_because"] = "Ціна не є додатним скінченним числом"
+    elif (low is not None and (not valid(low) or float(low) > float(central))) or (
+            high is not None and (not valid(high) or float(high) < float(central))):
+        out["money_withheld_because"] = "Межі інтервалу не узгоджені з центральним значенням"
+    else:
+        for key, value in (("signed_uah_per_ha", central),
+                           ("signed_low_uah_per_ha", low),
+                           ("signed_high_uah_per_ha", high)):
+            if valid(value):
+                amount = (Decimal(str(value)) * Decimal(str(gate["price_uah_t"]))).quantize(
+                    Decimal("0.01"), rounding=ROUND_HALF_UP)
+                out[key] = str(amount.copy_abs() if amount == 0 else amount)
+    return out
+
 def специфікація():
     return {
         "version": ВЕРСІЯ,

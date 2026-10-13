@@ -701,7 +701,8 @@ def _генотипна_матриця(сценарне, локальне=None, 
                                     "де вони звірені"),
                 method=("відношення середніх двох плечей, масштабоване "
                         "у тонни ВИМІРЯНИМ урожаєм цього поля-сезону "
-                        "спільною функцією ΔY = Y × (R − 1)"),
+                        "ΔY записаного генотипу = Y × (1 − R); "
+                        "R — урожайність альтернативи / записаного генотипу"),
                 base_measured_yield_t_ha=факт,
                 rescaled_by="Н.дельта_y · та сама, що в матриці норми",
                 rescale_is_the_shared_one_not_a_second_engine=True,
@@ -2896,6 +2897,34 @@ def дві_на_дві(норма, знак, контекст, ворота, п�
             cell["owner_count_is_modelled"] = експертний["count_input"]["modelled"]
             cell["owner_expert_strength"] = "LOW"
             cell["owner_percent_is_not_a_proven_loss"] = True
+            if cell.get("computed_from") != ДЖЕРЕЛО_ОПУБЛІКОВАНЕ:
+                valuation = експертний.get(temporal + "_money_valuation") or {}
+                ft = експертний.get("future_conditional_delta_t_ha")
+                if temporal == "future" and ft and not експертний["count_input"]["modelled"]:
+                    cell.update(signed_t_ha=ft["central"], signed_low_t_ha=ft["min"],
+                                signed_high_t_ha=ft["max"], why_absent=None,
+                                state=ОЦІНЕНО_ЧИСЛОМ, computed_from=ДЖЕРЕЛО_ЕКСПЕРТНЕ,
+                                evidence_class=Н.ЕКСПЕРТНА_МОДЕЛЬ, evidence_strength="LOW",
+                                is_a_source_qualified_response_model=False,
+                                is_an_owner_approved_conditional_expert_scenario=True,
+                                comparison=експертний.get("future_comparison"),
+                                future_yield_baseline=експертний.get("future_yield_baseline"),
+                                expert_model_state=assessment["state"],
+                                why_the_expert_model_did_not_fill_this_cell=None,
+                                is_an_expert_model_not_a_measurement=True,
+                                exploratory_local_association_not_a_response_model=False,
+                                no_forecast_is_implied_by_the_forward_reading=True)
+                    cell["positive_prospective_gross_opportunity_t_ha"] = ft["central"]
+                    cell["positive_prospective_gross_uah_per_ha"] = valuation.get("signed_uah_per_ha")
+                cell["owner_money_valuation"] = valuation
+                # A modelled M1000 stays in its separate scenario, not in the
+                # observed-input 2x2 numerical channel.
+                if not експертний["count_input"]["modelled"]:
+                    for key in ("signed_uah_per_ha", "signed_low_uah_per_ha",
+                                "signed_high_uah_per_ha", "money_stream",
+                                "money_withheld_because", "price_provenance"):
+                        cell[key] = valuation.get(key)
+                    cell["money_is_modelled_not_proven"] = True
             if cell.get("computed_from") != ДЖЕРЕЛО_ОПУБЛІКОВАНЕ:
                 cell["rate_suitability"] = None
                 cell["condition_reference_low"] = assessment.get("reference_low")
