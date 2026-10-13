@@ -13,7 +13,11 @@ import pathlib
 import shutil
 import sys
 import tempfile
+import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from types import SimpleNamespace
+from unittest.mock import patch
 
 КОРІНЬ = pathlib.Path(__file__).resolve().parents[1]
 if str(КОРІНЬ) not in sys.path:
@@ -191,6 +195,76 @@ class КешЗнаєПроЗмінуЦіни(unittest.TestCase):
         self.assertEqual(стан, "CACHED")
         self.assertIs(вантаж, свіже)
         API.скинути_кеш()
+
+
+class КешЗнаєПроЗмінуПольовихДаних(unittest.TestCase):
+    """Кеш не видає старий Screen 03 після зміни вхідного файла."""
+
+    def setUp(self):
+        self.корінь = pathlib.Path(tempfile.mkdtemp(prefix="ff_screen03_sources_"))
+        self.farm = "ФЕРМА-К"
+        тека = self.корінь / self.farm
+        тека.mkdir()
+        (тека / "господарство.json").write_text(
+            json.dumps({"назва": self.farm, "компас": True}, ensure_ascii=False),
+            encoding="utf-8")
+        self.джерело = (self.корінь / "_АІК_база" / "проміжне" /
+                         "fields_all.json")
+        self.джерело.parent.mkdir(parents=True)
+        self.джерело.write_text("[]", encoding="utf-8")
+        self.calls = 0
+        self.during_run = None
+
+    def tearDown(self):
+        API.скинути_кеш()
+        shutil.rmtree(self.корінь, ignore_errors=True)
+
+    def _fake_run(self, args):
+        self.calls += 1
+        time.sleep(0.04)
+        if self.during_run:
+            callback, self.during_run = self.during_run, None
+            callback()
+        дані = SimpleNamespace(знімок="snapshot-%d" % self.calls,
+                               ціни_провенанс={})
+        return дані, {"field-1": "mask-1"}, [
+            {"canonical_field_id": "field-1"}], {"deep_profile_fields": 1}
+
+    def _run(self):
+        fake = SimpleNamespace(
+            ШЛЯХ_НОСІЯ_ПРИЙНЯТОГО=("_АІК_звіт", "прийнятий.json"),
+            прогнати=self._fake_run, контракт=lambda: {})
+        return patch.object(API, "_прогін", return_value=fake)
+
+    def test_зміна_джерела_скидає_старий_результат(self):
+        with self._run():
+            перший, _ = API.когорта(str(self.корінь), self.farm)
+            другий, _ = API.когорта(str(self.корінь), self.farm)
+            self.assertEqual((перший, другий, self.calls),
+                             ("EVALUATED", "CACHED", 1))
+            self.джерело.write_text('[{"new":true}]', encoding="utf-8")
+            третій, вантаж = API.когорта(str(self.корінь), self.farm)
+        self.assertEqual((третій, self.calls, вантаж["snapshot"]),
+                         ("EVALUATED", 2, "snapshot-2"))
+
+    def test_зміна_під_час_прогону_не_кешується(self):
+        self.during_run = lambda: self.джерело.write_text(
+            '[{"changed":true}]', encoding="utf-8")
+        with self._run():
+            стан, вантаж = API.когорта(str(self.корінь), self.farm)
+            self.assertEqual((стан, вантаж),
+                             ("SOURCES_CHANGED_DURING_EVALUATION", None))
+            стан, вантаж = API.когорта(str(self.корінь), self.farm)
+        self.assertEqual((стан, вантаж["snapshot"], self.calls),
+                         ("EVALUATED", "snapshot-2", 2))
+
+    def test_одночасні_запити_рахують_один_раз(self):
+        with self._run(), ThreadPoolExecutor(max_workers=2) as pool:
+            a = pool.submit(API.когорта, str(self.корінь), self.farm)
+            b = pool.submit(API.когорта, str(self.корінь), self.farm)
+            стани = {a.result()[0], b.result()[0]}
+        self.assertEqual(стани, {"EVALUATED", "CACHED"})
+        self.assertEqual(self.calls, 1)
 
 
 if __name__ == "__main__":
