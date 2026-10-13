@@ -9,3 +9,6 @@
 *.json text eol=lf
 *.md  text eol=lf
 *.txt text eol=crlf
+
+# Keep the owner-provided source byte-identical to the PR70 artifact.
+docs/product/implementation/d1-method/owner-inputs-2026-10-13/EXPERT_PROPOSAL_SOURCE.txt -text whitespace=cr-at-eol
