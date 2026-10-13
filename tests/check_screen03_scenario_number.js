@@ -217,12 +217,16 @@ assert(/Застосовність:<\/b> ні/.test(блокН),
   'a model whose basis the farm does not record must read "ні", never "так"');
 assert(!/Застосовність:<\/b> так/.test(блокН),
   'the contradictory «Застосовність: так» must be gone');
-assert(/не застосовний до записаної практики за цим базисом/i.test(блокН),
-  'the client must see the explicit non-applicability sentence');
 assert(/не застосовний до записаної практики цього поля/.test(блокН),
-  'the money note must repeat that the farm cannot act on this figure');
+  'the client must see the core non-applicability reason');
 assert(/записано SOWN_KG_PER_HA, а модель працює в SOWN_SEEDS_PER_HA/.test(блокН),
-  'the note must carry the core reason for THIS field, not a generic basis claim');
+  'the explanation must carry the core reason for THIS field');
+assert(/ΔY Не застосовано до цього поля/.test(блокН),
+  'the model must not headline its result as a field response');
+assert(!/1\s?090,31|1090,31/.test(блокН),
+  'inapplicable conditional money must not be presented for this field');
+assert(!/0,145374/.test(блокН),
+  'the modelled value must not leak back as a field response');
 
 /* ── 6a · НЕЗАПИСАНА НОРМА НЕ СМІЄ ЧИТАТИСЬ ЯК РОЗБІЖНІСТЬ БАЗИСІВ ──
    Ядро (c7a0832) звузило застосовність до запису САМЕ ЦЬОГО поля, і на
@@ -243,10 +247,10 @@ assert(/на цьому полі норму не записано/.test(блок
   'a field with no recorded rate must say exactly that');
 assert(!/за цим базисом/.test(блокБЗ.replace(/умовна чутливість[^<]*/g,'')),
   'the screen must not invent a basis mismatch where none was reported');
-assert(/Діяти за цим числом господарство не може/.test(блокБЗ),
-  'the consequence sentence must still be shown');
-assert(/1\s?090,31|1090,31/.test(блокН),
-  'the illustrative figure itself may still be shown');
+assert(/ΔY Не застосовано до цього поля/.test(блокБЗ),
+  'a field with no rate must not receive a scenario response');
+assert(!/1\s?090,31|1090,31/.test(блокБЗ),
+  'a field with no rate must not receive scenario money');
 assert(!/можливість/.test(блокН),
   'a non-actionable illustration must not read as a farm monetary opportunity');
 

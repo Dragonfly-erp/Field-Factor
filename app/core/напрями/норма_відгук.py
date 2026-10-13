@@ -61,17 +61,15 @@ from app.core.напрями import норма_книга as КН
 
 # ── МАЙБУТНЄ ЧИСЛО · НАЗВАНИЙ СТАН, А НЕ ТИХЕ ДЗЕРКАЛО ──────────────────
 #
-# Величина майбутньої можливості тут — ТА САМА, що історична кара, лише
-# з іншим знаком і іншим твердженням. Це оголошено давно
-# (`the_past_penalty_and_the_forward_opportunity_are_one_magnitude_read_
-# twice`), але сам стан майбутнього числа назви не мав, тому дзеркало
-# можна було прочитати як незалежно підтверджений прогноз відгуку.
-#
-# Незалежно підтвердженим майбутнє число стає лише від ДЖЕРЕЛЬНОЇ
-# переносної моделі відгуку. Поки такої немає, стан називається прямо:
-# число є, його походження — дзеркало минулого, і прогнозом воно не є.
+# Попередня редакція називала майбутнє число невідомим, але одночасно
+# повертала додатну копію історичної кари і навіть її умовну гривню.
+# Інші умови наступного сезону не дозволяють робити це числом поля.
+# Історичне читання й чутливість його моделі лишаються видимими;
+# майбутня клітина отримує число тільки від самостійно придатного
+# джерельного відгуку для майбутнього контексту.
 МАЙБУТНЄ_НЕВІДОМЕ = "FUTURE_NUMERIC_UNKNOWN"
-МАЙБУТНЄ_ДЗЕРКАЛО = "FUTURE_MAGNITUDE_IS_THE_PAST_MAGNITUDE_READ_AGAIN"
+МАЙБУТНЄ_БЕЗ_ОКРЕМОГО_ВІДГУКУ = "NO_INDEPENDENT_FUTURE_RESPONSE"
+МАЙБУТНЄ_ДЖЕРЕЛЬНО_ПІДТВЕРДЖЕНЕ = "FUTURE_RESPONSE_SOURCE_QUALIFIED"
 # Присуди придатності живуть в одному авторитеті — `наука`.
 ПРИДАТНА = Н.ПРИДАТНА
 НИЖЧЕ_ДОВІДКИ = Н.НИЖЧЕ_ДОВІДКИ
@@ -229,11 +227,11 @@ def _основа(запис_норми):
 
 def поверхня_майбутнього(модель_запис, умови_сезому, страта, норма,
                         основа, база, проксі_чому):
-    """Відгук і риск через ДОПУСТИМИЙ ІНТЕРВАЛ норми, а не одна точка.
+    """Чутливість для МИНУЛИХ умов через названий інтервал норми.
 
-    Координатор #6108397864 §1E: майбутній сигнал мусить давати відгук
-    і риск «across a feasible rate interval», з обома знаками й
-    низьким/центральним/високим там, де вони підтримані.
+    Сумісний ключ payload `forward_response_surface` збережений, але
+    обчислення спирається на вже реалізовані умови та Y0. Це не
+    прогноз відгуку наступного сезону й не заповнює майбутню клітину.
 
     Точки тут НАЗВАНІ, а не згенеровані сіткою: межі довідки умов,
     сама записана норма й межі перевіреної опори. Крок сітки був би
@@ -1896,27 +1894,25 @@ def _оцінити_експертно(культура, контекст, за�
         signed_reading_is_what_the_recorded_rate_fell_short_by=True,
         is_a_noncanonical_hypothetical_diagnostic_counterfactual=True,
         a_negative_past_is_not_proven_historical_loss=True,
-        # ── МАЙБУТНЄ · ТА САМА ВЕЛИЧИНА, ІНШЕ ТВЕРДЖЕННЯ ────────────
-        forward_opportunity_signed_delta_y_t_ha=round(масштаб, 6),
+        # ── МАЙБУТНЄ · ІСТОРИЧНА КАРА НЕ Є ПРОГНОЗОМ ─────────────────
+        forward_opportunity_signed_delta_y_t_ha=None,
         **поверхня_майбутнього(модель_запис, умови_сезону, страта, норма,
                                основа, round(float(факт), 6), None),
         forward_opportunity_meaning=(
-            "what moving the rate to the near edge of the condition "
-            "reference could add in a FUTURE season under the stated "
-            "conditions. It is conditional and it is not a prescription"),
-        the_past_penalty_and_the_forward_opportunity_are_one_magnitude_read_twice=True,
+            "майбутній відгук не оцінено: реалізовані умови та врожай "
+            "минулого сезону не є умовами або врожаєм наступного. "
+            "Поверхня нижче є чутливістю моделі для минулих умов, "
+            "а не прогнозом чи приписом"),
+        the_past_penalty_and_the_forward_opportunity_are_one_magnitude_read_twice=False,
         they_must_never_be_summed=True,
         # ── СТАН МАЙБУТНЬОГО ЧИСЛА · НАЗВАНИЙ ───────────────────────
         forward_numeric_state=МАЙБУТНЄ_НЕВІДОМЕ,
-        forward_magnitude_origin=МАЙБУТНЄ_ДЗЕРКАЛО,
+        forward_magnitude_origin=МАЙБУТНЄ_БЕЗ_ОКРЕМОГО_ВІДГУКУ,
         is_an_independently_validated_future_response=False,
         why_future_is_not_independently_validated=(
-            "ця величина — історична кара, прочитана вдруге з іншим "
-            "знаком, а не окремо підтверджений прогноз відгуку. "
-            "Незалежним майбутнє число стало б лише від ДЖЕРЕЛЬНОЇ "
-            "переносної моделі відгуку, якої для цього поле-сезону "
-            "немає. Тому стан названий FUTURE_NUMERIC_UNKNOWN: число "
-            "видиме, але прогнозом воно не є"),
+            "історична кара не є окремим відгуком наступного сезону. "
+            "Без джерельної моделі, придатної до майбутнього контексту, "
+            "його величина невідома; дзеркальне число й гривня не видаються"),
         is_a_source_qualified_response_model=False,
         no_forecast_is_implied_by_the_forward_reading=True,
         relative_central=відгук.get("relative_central"),
@@ -1927,14 +1923,13 @@ def _оцінити_експертно(культура, контекст, за�
         baseline_is_the_measured_y0_not_an_assumption=True,
         a_negative_response_was_not_clipped_to_zero=True,
         downside_must_not_be_shown_as_a_gain=True,
-        expert_modelled_conditional_gross_uah_per_ha=_гривня(
-            round(масштаб, 6), ворота),
+        expert_modelled_conditional_gross_uah_per_ha=None,
         money_stream="EXPERT_MODELLED_CONDITIONAL_GROSS",
         money_is_modelled_not_proven=True,
-        money_is_the_magnitude_of_the_shortfall_not_a_booked_loss=True,
+        money_is_the_magnitude_of_the_shortfall_not_a_booked_loss=False,
         money_withheld_because=(
-            None if (ворота or {}).get("eligible")
-            else ((ворота or {}).get("state") or "no eligible price")),
+            "майбутній відгук не оцінено незалежно від історичної кари; "
+            "підстав для майбутньої гривні немає"),
         y4_shortfall_t_ha=недобір_y4,
         bounded_by_the_y4_shortfall_when_available=(
             None if недобір_y4 is None else

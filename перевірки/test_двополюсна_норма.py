@@ -791,7 +791,7 @@ class НаПовномуПрогоні(unittest.TestCase):
 
 ЕКСПЕРТ = {
     # Норма ПОЗА довідкою умов: минуле читання відʼємне (чого нормі не
-    # вистачило), майбутнє — та сама величина як можливість.
+    # вистачило), майбутнє без окремого контекстного доказу невідоме.
     "state": Н.ВИЩЕ_ДОВІДКИ,
     "suitability": Н.ВИЩЕ_ДОВІДКИ,
     "why_this_verdict": "the recorded rate lies ABOVE the condition "
@@ -811,11 +811,12 @@ class НаПовномуПрогоні(unittest.TestCase):
     "signed_delta_y_t_ha": -0.15,
     "signed_delta_y_low_t_ha": -0.21,
     "signed_delta_y_high_t_ha": -0.09,
-    "forward_opportunity_signed_delta_y_t_ha": 0.15,
-    "forward_opportunity_meaning": "what moving toward the reference could "
-                                   "add in a FUTURE season",
+    "forward_opportunity_signed_delta_y_t_ha": None,
+    "forward_numeric_state": "FUTURE_NUMERIC_UNKNOWN",
+    "why_future_is_not_independently_validated": (
+        "історична кара не є окремим відгуком наступного сезону"),
     "sensitivity_signed_delta_y_t_ha": -0.65,
-    "expert_modelled_conditional_gross_uah_per_ha": "1275.00",
+    "expert_modelled_conditional_gross_uah_per_ha": None,
     "money_stream": "EXPERT_MODELLED_CONDITIONAL_GROSS",
     "expert_parameters": [{"parameter": "precipitation_threshold_mm",
                            "value": 300, "anchored_on": "expert boundary"}],
@@ -872,18 +873,28 @@ class ЧотириКлітиниНезалежні(unittest.TestCase):
         self.assertEqual(м["past"][D1.ЗОВНІШНІЙ]["computed_from"],
                          D1.ДЖЕРЕЛО_ОПУБЛІКОВАНЕ)
 
-    # ── (б) внутрішнє майбутнє НЕДОСТУПНЕ, зовнішнє — експертне LOW ──
-    def test_б_зовнішнє_майбутнє_експертне_коли_внутрішнього_немає(self):
+    # ── (б) історичний штраф не заповнює зовнішнє майбутнє ──────────
+    def test_б_експертне_минуле_не_копіюється_у_майбутнє(self):
         м = self.матриця(експертний=ЕКСПЕРТ)
         внутр = м["future"][D1.ВНУТРІШНІЙ]
         зовн = м["future"][D1.ЗОВНІШНІЙ]
         self.assertIsNone(внутр["signed_t_ha"])
         self.assertTrue(внутр["why_absent"])
-        self.assertEqual(зовн["signed_t_ha"], 0.15)
+        self.assertEqual(м["past"][D1.ЗОВНІШНІЙ]["signed_t_ha"], -0.15)
+        self.assertIsNone(зовн["signed_t_ha"])
+        self.assertIsNone(зовн["computed_from"])
+        self.assertIn("історична кара не є", зовн["why_absent"])
+
+    def test_б3_окремо_підтверджений_майбутній_відгук_може_заповнити_клітину(self):
+        окремий = dict(ЕКСПЕРТ,
+                      forward_opportunity_signed_delta_y_t_ha=0.12,
+                      forward_numeric_state="FUTURE_RESPONSE_SOURCE_QUALIFIED",
+                      expert_modelled_conditional_gross_uah_per_ha="1020.00")
+        м = self.матриця(експертний=окремий)
+        зовн = м["future"][D1.ЗОВНІШНІЙ]
+        self.assertEqual(зовн["signed_t_ha"], 0.12)
         self.assertEqual(зовн["computed_from"], D1.ДЖЕРЕЛО_ЕКСПЕРТНЕ)
         self.assertEqual(зовн["evidence_class"], Н.ЕКСПЕРТНА_МОДЕЛЬ)
-        self.assertEqual(зовн["evidence_strength"], "LOW")
-        self.assertEqual(зовн["uncertainty_kind"], Н.ЕКСПЕРТНА_ЧУТЛИВІСТЬ)
 
     def test_б2_експертна_крива_НІКОЛИ_не_заходить_у_внутрішнє(self):
         """Найважливіша межа уточнення Власника."""
@@ -950,12 +961,12 @@ class ЧотириКлітиниНезалежні(unittest.TestCase):
         self.assertEqual(м["past"][D1.ЗОВНІШНІЙ]["evidence_strength"], "HIGH")
 
     # ── (д) немає джерела І немає ціни ──────────────────────────────
-    def test_д_без_джерела_й_без_ціни_тонни_лишаються_гривня_ні(self):
+    def test_д_без_майбутнього_доказу_й_ціни_порожні_тонни_і_гривня(self):
         м = self.матриця(експертний=ЕКСПЕРТ, ворота=БЕЗ_ЦІНИ)
         зовн = м["future"][D1.ЗОВНІШНІЙ]
-        self.assertEqual(зовн["signed_t_ha"], 0.15)
+        self.assertIsNone(зовн["signed_t_ha"])
         self.assertIsNone(зовн["signed_uah_per_ha"])
-        self.assertTrue(зовн["money_withheld_because"])
+        self.assertTrue(зовн["why_absent"])
         # А без жодного джерела взагалі — чотири названі відсутності.
         порожня = self.матриця()
         for полюс in ("past", "future"):
@@ -1053,9 +1064,6 @@ class ЧотириКлітиниНезалежні(unittest.TestCase):
         м = self.матриця(експертний=ЕКСПЕРТ)
         for полюс in ("past", "future"):
             к = м[полюс][D1.ЗОВНІШНІЙ]
-            self.assertTrue(
-                к["no_opposite_endpoint_was_chosen_to_manufacture_a_"
-                  "positive"], полюс)
             # Старої властивості не лишилось ні сліду.
             self.assertNotIn(
                 "comparison_toward_the_optimum_is_non_negative_by_"
@@ -1063,21 +1071,20 @@ class ЧотириКлітиниНезалежні(unittest.TestCase):
         # МИНУЛЕ відʼємне: це те, чого записаній нормі не вистачило.
         минуле = м["past"][D1.ЗОВНІШНІЙ]
         self.assertLess(минуле["signed_t_ha"], 0)
+        self.assertTrue(минуле[
+            "no_opposite_endpoint_was_chosen_to_manufacture_a_positive"])
         self.assertTrue(
             минуле["signed_reading_is_what_the_recorded_rate_fell_short_by"])
         self.assertIn("condition reference",
                       минуле["why_this_number_is_negative"])
-        # МАЙБУТНЄ додатне й означає ІНШЕ, і їх не сумують.
+        # Майбутнє без окремої опори невідоме; плюс не виникає з мінуса.
         майбутнє = м["future"][D1.ЗОВНІШНІЙ]
-        self.assertGreater(майбутнє["signed_t_ha"], 0)
-        self.assertTrue(майбутнє["they_must_never_be_summed"])
-        self.assertIn("future", майбутнє["why_this_cell_is_positive"])
+        self.assertIsNone(майбутнє["signed_t_ha"])
+        self.assertIn("історична кара не є", майбутнє["why_absent"])
         # Чутливість лишилась, але підписана як чутливість.
-        for полюс in ("past", "future"):
-            к = м[полюс][D1.ЗОВНІШНІЙ]
-            self.assertLess(к["sensitivity_signed_t_ha"], 0, полюс)
-            self.assertTrue(
-                к["sensitivity_is_a_labelled_reading_not_the_finding"], полюс)
+        self.assertLess(минуле["sensitivity_signed_t_ha"], 0)
+        self.assertTrue(минуле[
+            "sensitivity_is_a_labelled_reading_not_the_finding"])
 
     def test_придатна_норма_це_ВІДПОВІДЬ_а_не_порожнеча(self):
         """Координатор §3 · придатність і нуль не одне й те саме."""
@@ -1108,8 +1115,12 @@ class ЧотириКлітиниНезалежні(unittest.TestCase):
                              "SOWN_SEEDS_PER_HA", полюс)
 
     def test_відʼємний_спад_не_обрізаний_і_не_зиск(self):
-        м = self.матриця(експертний=ЕКСПЕРТ)
+        окремий = dict(ЕКСПЕРТ,
+                      forward_numeric_state="FUTURE_RESPONSE_SOURCE_QUALIFIED",
+                      forward_opportunity_signed_delta_y_t_ha=-0.12)
+        м = self.матриця(експертний=окремий)
         к = м["future"][D1.ЗОВНІШНІЙ]
+        self.assertEqual(к["signed_t_ha"], -0.12)
         self.assertTrue(к["a_negative_scenario_was_not_clipped_to_zero"])
         self.assertTrue(к["downside_must_not_be_shown_as_a_gain"])
 
@@ -1233,23 +1244,26 @@ class МайбутнєЧислоНеПрогноз(unittest.TestCase):
         from app.core.напрями import норма_відгук as НВ
         self.assertEqual(НВ.МАЙБУТНЄ_НЕВІДОМЕ, "FUTURE_NUMERIC_UNKNOWN")
 
-    def test_відповідь_оголошує_дзеркало_і_відмовляється_від_прогнозу(self):
+    def test_відповідь_не_видає_дзеркало_за_майбутню_оцінку(self):
         from app.core.напрями import норма_відгук as НВ
         r = self.нижче_довідки()
         self.assertEqual(r["forward_numeric_state"], НВ.МАЙБУТНЄ_НЕВІДОМЕ)
         self.assertEqual(r["forward_magnitude_origin"],
-                         НВ.МАЙБУТНЄ_ДЗЕРКАЛО)
+                         НВ.МАЙБУТНЄ_БЕЗ_ОКРЕМОГО_ВІДГУКУ)
         self.assertFalse(r["is_an_independently_validated_future_response"])
         self.assertFalse(r["is_a_source_qualified_response_model"])
         self.assertTrue(r["no_forecast_is_implied_by_the_forward_reading"])
-        self.assertIn("прочитана вдруге",
+        self.assertIn("історична кара не є",
                       r["why_future_is_not_independently_validated"])
 
-    def test_дзеркало_і_кара_це_ОДНА_величина(self):
+    def test_історична_кара_не_стає_майбутнім_числом(self):
         from app.core.напрями import норма_відгук as НВ
         r = self.нижче_довідки()
-        self.assertEqual(abs(r["signed_delta_y_t_ha"]),
-                         r["forward_opportunity_signed_delta_y_t_ha"])
+        self.assertGreater(abs(r["signed_delta_y_t_ha"]), 0)
+        self.assertIsNone(r["forward_opportunity_signed_delta_y_t_ha"])
+        self.assertIsNone(r["expert_modelled_conditional_gross_uah_per_ha"])
+        self.assertFalse(r[
+            "the_past_penalty_and_the_forward_opportunity_are_one_magnitude_read_twice"])
         self.assertTrue(r["they_must_never_be_summed"])
 
 
