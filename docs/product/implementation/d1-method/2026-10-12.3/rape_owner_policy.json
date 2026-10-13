@@ -1,0 +1,89 @@
+{
+  "version": "2026-10-12.3",
+  "source": "OWNER message 2026-10-12 15:01 Europe/Kyiv",
+  "role": "EXPERT_PRACTICE_REFERENCE_NOT_YIELD_RESPONSE_CURVE",
+  "unit": "thousand_sown_seeds_per_ha",
+  "genotype_required": false,
+  "overall_owner_operating_span": [
+    250,
+    850
+  ],
+  "calendar_boundaries": "Not supplied by Owner; no dates inferred in this fixture. Relative sowing stages are explicit scenario inputs, not reconstructed historical facts.",
+  "disease_background": "Must influence appraisal when evidence supports it; no universal numeric density correction supplied.",
+  "cases": [
+    {
+      "id": "EARLY_70",
+      "stage": "ранній",
+      "row_cm": [
+        70,
+        70
+      ],
+      "reference_rate": [
+        250,
+        250
+      ],
+      "central": 250,
+      "preferred": true
+    },
+    {
+      "id": "LATER_70",
+      "stage": "пізніше від раннього",
+      "row_cm": [
+        70,
+        70
+      ],
+      "reference_rate": [
+        350,
+        350
+      ],
+      "central": 350,
+      "preferred": false,
+      "note": "Owner would prefer moving to35cm at this stage."
+    },
+    {
+      "id": "LATER_35",
+      "stage": "пізніше від раннього",
+      "row_cm": [
+        35,
+        35
+      ],
+      "reference_rate": [
+        350,
+        400
+      ],
+      "central": 375,
+      "preferred": true,
+      "central_origin": "arithmetic midpoint of Owner range, not Owner stated exact rate"
+    },
+    {
+      "id": "LATER_NARROW",
+      "stage": "ще пізніше",
+      "row_cm": [
+        12,
+        25
+      ],
+      "reference_rate": [
+        450,
+        600
+      ],
+      "central": 525,
+      "preferred": true,
+      "central_origin": "arithmetic midpoint of Owner range"
+    },
+    {
+      "id": "LATE_NARROW",
+      "stage": "пізній",
+      "row_cm": [
+        12,
+        12.5
+      ],
+      "reference_rate": [
+        800,
+        800
+      ],
+      "central": 800,
+      "preferred": true,
+      "note": "800 is the explicit late example;850 is separately retained as Owner upper operating example, not a universal penalty threshold."
+    }
+  ]
+}

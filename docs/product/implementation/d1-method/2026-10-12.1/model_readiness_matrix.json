@@ -1,0 +1,140 @@
+{
+  "scope": "8 crops x 2 components; qualification labels are report diagnostics, not new canonical states",
+  "source_domain_routes": 8,
+  "component_slots": 16,
+  "farm_numeric_coverage": {
+    "numerator": null,
+    "denominator": 569,
+    "state": "NOT_RUN"
+  },
+  "rows": [
+    {
+      "crop": "maize",
+      "component": "RATE",
+      "qualification": "QUALIFIED_NARROW",
+      "model_id": "ref.maize.muranyi2015.table2",
+      "remaining": "Plants, not sown seeds; exact50/70/90k and row45/76 only. Sown-density/weather-phase route and farm transfer unresolved.",
+      "farm_transfer_admitted": false
+    },
+    {
+      "crop": "maize",
+      "component": "GENOTYPE",
+      "qualification": "QUALIFIED_NARROW",
+      "model_id": "ref.maize.muranyi2015.table2",
+      "remaining": "Sarolta, NK Lucius, P9494 only; not generic FAO or arbitrary modern hybrid.",
+      "farm_transfer_admitted": false
+    },
+    {
+      "crop": "winter_wheat",
+      "component": "RATE",
+      "qualification": "PARAMETERS_NOT_QUALIFIED",
+      "model_id": null,
+      "remaining": "Bastos2020: achieved population and outcome-defined yield environments are not sown kg/ha. Need supported response arms/coefficients with predecision context and mass/basis bridge.",
+      "farm_transfer_admitted": false
+    },
+    {
+      "crop": "winter_wheat",
+      "component": "GENOTYPE",
+      "qualification": "QUALIFIED_NARROW",
+      "model_id": "ref.wheat.ahdb2026.controls",
+      "remaining": "KWS Extase/Skyfall same2026treated control; other identities require matched trials.",
+      "farm_transfer_admitted": false
+    },
+    {
+      "crop": "winter_oilseed_rape",
+      "component": "RATE",
+      "qualification": "PARAMETERS_NOT_QUALIFIED",
+      "model_id": null,
+      "remaining": "AHDB stand target25-40 is not yield response. Need Roques/Berry winter-trial arms or linear+exponential coefficients and establishment linkage; economic optimum alone insufficient.",
+      "farm_transfer_admitted": false
+    },
+    {
+      "crop": "winter_oilseed_rape",
+      "component": "GENOTYPE",
+      "qualification": "QUALIFIED_NARROW",
+      "model_id": "ref.rape.ahdb2026.seed_indices",
+      "remaining": "Seed-yield row, not gross-output index; two named hybrids; farm transfer unresolved.",
+      "farm_transfer_admitted": false
+    },
+    {
+      "crop": "soybean",
+      "component": "RATE",
+      "qualification": "PARAMETERS_NOT_QUALIFIED",
+      "model_id": null,
+      "remaining": "Lee/Egli/TeKrony2008 gives tested span and May/June optima, not extracted Mitscherlich coefficients or per-rate means. Need a,b,c per planting context; no universal370k.",
+      "farm_transfer_admitted": false
+    },
+    {
+      "crop": "soybean",
+      "component": "GENOTYPE",
+      "qualification": "COMPARABLE_PAIR_NOT_QUALIFIED",
+      "model_id": null,
+      "remaining": "Need named A/B at same maturity-adapted context with common trial/control and yields; no numerical class effect from maturity group alone.",
+      "farm_transfer_admitted": false
+    },
+    {
+      "crop": "sunflower",
+      "component": "RATE",
+      "qualification": "QUALIFIED_ABSTRACT_PAIR_LOW",
+      "model_id": "ref.sunflower.hutianskyi2024.pairs",
+      "remaining": "Yarylo40/50k germinable seeds; NPK30. Need full per-cell table for broader rates/context and uncertainty.",
+      "farm_transfer_admitted": false
+    },
+    {
+      "crop": "sunflower",
+      "component": "GENOTYPE",
+      "qualification": "QUALIFIED_ABSTRACT_PAIR_LOW",
+      "model_id": "ref.sunflower.hutianskyi2024.pairs",
+      "remaining": "Yarylo/Khoryv40k NPK30; fourth corner unavailable; no full joint interaction.",
+      "farm_transfer_admitted": false
+    },
+    {
+      "crop": "winter_rye",
+      "component": "RATE",
+      "qualification": "QUALIFIED_NARROW",
+      "model_id": "ref.rye.yagmur2023.table4",
+      "remaining": "Aslim95 300/400/500/600 sown seeds/m2 and five dates; no Ukrainian calendar optimum or hybrid transfer.",
+      "farm_transfer_admitted": false
+    },
+    {
+      "crop": "winter_rye",
+      "component": "GENOTYPE",
+      "qualification": "QUALIFIED_NARROW",
+      "model_id": "ref.rye.ahdb2026.hybrid_indices",
+      "remaining": "KWS Tayo/KWS Serafino hybrid pair; cannot combine with Aslim95 density model.",
+      "farm_transfer_admitted": false
+    },
+    {
+      "crop": "field_pea",
+      "component": "RATE",
+      "qualification": "PARAMETERS_NOT_QUALIFIED",
+      "model_id": null,
+      "remaining": "Carr2024 full methods/results read. Need Figure2 a,b,c logistic per Moccasin/Havre/Kalispell and Bozeman log-logistic a,g (d2600,f25 reported) or exact arm means; no CI from R2. Null2021/22 significance not zero.",
+      "farm_transfer_admitted": false
+    },
+    {
+      "crop": "field_pea",
+      "component": "GENOTYPE",
+      "qualification": "COMPARABLE_PAIR_NOT_QUALIFIED",
+      "model_id": null,
+      "remaining": "Carr has one intended cultivar; minority off-type is not randomized genotype comparison. Need separate comparable named pair.",
+      "farm_transfer_admitted": false
+    },
+    {
+      "crop": "buckwheat",
+      "component": "RATE",
+      "qualification": "PARAMETERS_NOT_QUALIFIED",
+      "model_id": null,
+      "remaining": "Virili/Petris/Miceli2024: exact yield means of250vs350 seeds/m2 by date/year not extracted. Two treatment arms cannot locate optimum300 or prove equal yield.",
+      "farm_transfer_admitted": false
+    },
+    {
+      "crop": "buckwheat",
+      "component": "GENOTYPE",
+      "qualification": "COMPARABLE_PAIR_NOT_QUALIFIED",
+      "model_id": null,
+      "remaining": "One variety in current anchor. Need same-trial named A/B and means; no universal class replacement.",
+      "farm_transfer_admitted": false
+    }
+  ]
+}
