@@ -1719,9 +1719,13 @@ class МатрицяПрогалин(unittest.TestCase):
         self.assertIsNone(контекст["soil_texture_class"])
         текст = json.dumps(r, ensure_ascii=False, default=str)
         for вигадане in ("P_Bray", "pH_KCl", "zone_id", "ЄКО"):
-            self.assertNotIn(вигадане, текст,
-                             "D1 назвав ґрунтову ознаку, якої в джерелі "
-                             "немає")
+            self.assertNotIn('"' + вигадане + '":', текст,
+                             "D1 додав ґрунтову ознаку, якої в джерелі немає")
+        # Назвати відсутню ЄКО у поясненні потрібно. Це не вимір.
+        група = контекст["owner_matrix_v2"]["field_grouping"]
+        self.assertIsNone(група["cec"])
+        self.assertIsNone(група["group"])
+        self.assertTrue(all(q["value"] is None for q in група["chemistry"]))
 
     def test_сценарій_без_бази_називає_БРАК_БАЗИ_а_не_брак_науки(self):
         """Контраст підібрався, врожаю немає → причина мусить бути чесною."""
