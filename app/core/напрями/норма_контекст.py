@@ -38,13 +38,9 @@ def number(x):
 def field_group(cec, chemical_adjustment, history_code, crop):
     """Missing modifiers propagate through possible groups, never as measured 0."""
     if not number(cec) or cec < 0:
-        # Причина названа тією ж простою мовою, що й сусідні осі
-        # («група поля», «строк сівби»), а не приватним ключем
-        # стовпця проби: у payload D1 ключі ґрунтових вимірів не
-        # зʼявляються там, де ґрунтового джерела немає взагалі.
-        return {'group': None,
-                'why': 'Немає придатної ємності вбирання поля '
-                       'або середнього господарства'}
+        # Власник 46037e1: назвати ВІДСУТНЮ ЄКО у поясненні потрібно —
+        # це не вимір, і сторожа тепер стереже саме ключ `"ЄКО":`.
+        return {'group': None, 'why': 'Немає придатної ЄКО поля або середнього господарства'}
     score = min(16, bisect_right(CEC_STARTS, cec))
     base = (score-1)//4
     history = {'СВ': 1, 'ВН': 0, 'НН': -1, 'СН': -1}.get(history_code)
