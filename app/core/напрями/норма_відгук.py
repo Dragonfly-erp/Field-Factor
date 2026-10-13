@@ -71,6 +71,29 @@ from app.core.напрями import норма_книга as КН
 # Історичне читання й чутливість його моделі лишаються видимими;
 # майбутня клітина отримує число тільки від самостійно придатного
 # джерельного відгуку для майбутнього контексту.
+# ── ВІДСУТНІСТЬ ЗАХИЩУВАНОЇ ДОДАТНОЇ БАЗИ · ОДНЕ ОГОЛОШЕННЯ ─────────────
+#
+# Цей блок читають ОБА шари відгуку — і старий експертний, і погоджений
+# пакет v2. Він жив лише в одному з них, тому ворота приймання падали на
+# числах v2 браком ключа. Два окремі тексти про те саме означали б дві
+# правди, тому оголошення одне.
+БЕЗ_ЗАХИЩУВАНОЇ_ДОДАТНОЇ_БАЗИ = {
+    "no_defensible_positive_comparator_exists_in_this_origin": True,
+    "why_no_positive_is_claimed_here": (
+        "a positive historical contribution would need a comparator that "
+        "is credible for THIS field: a tested arm nobody here would have "
+        "sown is not one, and the farm's median practice is explicitly "
+        "not the agronomic reference. The one meaningful basis for 'this "
+        "rate turned out better' is the farm's own paired contrast in "
+        "the same season, which belongs to the INTERNAL origin of the "
+        "2x2 and is computed there on its own evidence"),
+    "where_a_positive_could_legitimately_come_from": (
+        "INTERNAL_FARM_EVIDENCE of the same pole, when matched peer arms "
+        "exist in the same season"),
+    "a_positive_is_permitted_by_the_directive_but_not_manufacturable_here":
+        True,
+}
+
 МАЙБУТНЄ_НЕВІДОМЕ = "FUTURE_NUMERIC_UNKNOWN"
 МАЙБУТНЄ_БЕЗ_ОКРЕМОГО_ВІДГУКУ = "NO_INDEPENDENT_FUTURE_RESPONSE"
 МАЙБУТНЄ_ДЖЕРЕЛЬНО_ПІДТВЕРДЖЕНЕ = "FUTURE_RESPONSE_SOURCE_QUALIFIED"
@@ -1718,22 +1741,7 @@ def _оцінити_експертно(культура, контекст, за�
     # тому самому сезоні, і він живе у ВНУТРІШНЬОМУ походженні 2×2,
     # де рахується самостійно й де сьогодні порожньо з названих
     # причин. Тому тут стоїть НАЗВАНА відсутність, а не вигадане число.
-    базовий.update({
-        "no_defensible_positive_comparator_exists_in_this_origin": True,
-        "why_no_positive_is_claimed_here": (
-            "a positive historical contribution would need a comparator that "
-            "is credible for THIS field: a tested arm nobody here would have "
-            "sown is not one, and the farm's median practice is explicitly "
-            "not the agronomic reference. The one meaningful basis for 'this "
-            "rate turned out better' is the farm's own paired contrast in "
-            "the same season, which belongs to the INTERNAL origin of the "
-            "2x2 and is computed there on its own evidence"),
-        "where_a_positive_could_legitimately_come_from": (
-            "INTERNAL_FARM_EVIDENCE of the same pole, when matched peer arms "
-            "exist in the same season"),
-        "a_positive_is_permitted_by_the_directive_but_not_manufacturable_here":
-            True,
-    })
+    базовий.update(БЕЗ_ЗАХИЩУВАНОЇ_ДОДАТНОЇ_БАЗИ)
     # ── НОРМА ВСЕРЕДИНІ ДОВІДКИ · ЯКІСНИЙ ПРИСУД ПЛЮС НАЗВАНІ ПАРИ ──
     #
     # ЩО БУЛО НЕ ТАК І ЧОМУ ЦЕ СЕРЙОЗНО. Попередня редакція сама
@@ -2083,6 +2091,30 @@ def оцінити_матрицю_v2(культура, контекст, зап�
                "INSIDE": ПРИДАТНА}.get(минуле.get("side"), НЕ_ОЦІНЮВАНА)
     if минуле["state"] == "AMBIGUOUS_MODEL_TSW":
         присуд = НЕ_ОЦІНЮВАНА
+    # ── ПІДСТАВА ПРИСУДУ · РОЗВʼЯЗАНА КЛІТИНКА ТЕЖ ЇЇ МАЄ ───────────
+    #
+    # `past_missing_reason` існує САМЕ ТОДІ, коли клітинку не підібрано.
+    # Коли вона підібралась, присуд приходив без власної підстави, і
+    # ворота приймання це називали прямо. Підстава тут не вигадана: вона
+    # складена з уже обчислених полів клітинки — бік, смуга, відхилення
+    # й номер правила погодженого пакета.
+    бік = минуле.get("side")
+    слово = {"LOW": "нижче", "HIGH": "вище", "INSIDE": "всередині"}.get(бік)
+    підстава = к.get("past_missing_reason")
+    if підстава is None and слово is not None:
+        відх = минуле.get("deviation_fraction")
+        підстава = (
+            "записана норма — %s погодженої смуги %s–%s насінин/га "
+            "(клітинка %s пакета v2, LOW)%s. Смуга погоджена Власником "
+            "як експертний орієнтир, а не доведена причина втрат"
+            % (слово, минуле.get("reference_low"), минуле.get("reference_high"),
+               минуле.get("rule_id"),
+               "" if відх is None else ", відхилення δ=%s" % round(відх, 6)))
+    # Модель рахувала ПОХІДНУ кількість там, де журнал несе не
+    # посіяні насінини/га. Без цього прапорця порівняння з довідкою в
+    # насінинах читалось як підміна базису, хоч переведення оголошене.
+    похідне = (кількість.get("values") is not None
+               and кількість.get("recorded_basis") != "SOWN_SEEDS_PER_HA")
     факт = (знак or {}).get("actual_yield_t_ha")
     p = минуле.get("loss_percent")
     тонни = None
@@ -2101,7 +2133,10 @@ def оцінити_матрицю_v2(культура, контекст, зап�
         "owner_matrix_version": "2026-10-13-v2", "crop": культура,
         "approval_status": дозвіл["status"], "approval_package_sha256": дозвіл["approved_package_sha256"],
         "state": минуле["state"], "suitability": присуд,
-        "why": к.get("past_missing_reason"), "why_this_verdict": к.get("past_missing_reason"),
+        "why": к.get("past_missing_reason"), "why_this_verdict": підстава,
+        "rate_used_by_the_model_is_derived_not_recorded": похідне,
+        "derived_count_basis": (кількість.get("count_basis") if похідне else None),
+        **БЕЗ_ЗАХИЩУВАНОЇ_ДОДАТНОЇ_БАЗИ,
         "client_label_uk": "Погоджена експертна оцінка · LOW",
         "evidence_strength": "LOW", "model_id": минуле.get("response_id", минуле.get("rule_id")),
         "recorded_rate": кількість["recorded_value"], "recorded_rate_basis": кількість["recorded_basis"],
