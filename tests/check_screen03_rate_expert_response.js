@@ -71,7 +71,9 @@ const ПОВНИЙ={
   signed_delta_y_t_ha:-0.10054,
   signed_delta_y_low_t_ha:-0.140759,
   signed_delta_y_high_t_ha:-0.060329,
-  forward_opportunity_signed_delta_y_t_ha:0.10054,
+  forward_opportunity_signed_delta_y_t_ha:null,
+  forward_numeric_state:'FUTURE_NUMERIC_UNKNOWN',
+  why_future_is_not_independently_validated:'історична кара не є окремим відгуком наступного сезону',
   they_must_never_be_summed:true,
   sensitivity_signed_delta_y_t_ha:-0.434129,
   sensitivity_is_a_labelled_reading_not_the_finding:true,
@@ -101,7 +103,8 @@ const ПОВНИЙ={
      why_the_model_cannot_use_it:'row spacing changes the anchor outcome but it published no per-spacing rate response'}],
   no_widening_factor_was_invented_for_the_unmodelled_dimensions:true,
   unmodelled_dimensions_did_not_move_the_point_estimate:true,
-  expert_modelled_conditional_gross_uah_per_ha:'854.59',
+  expert_modelled_conditional_gross_uah_per_ha:null,
+  money_withheld_because:'майбутній відгук не оцінено незалежно від історичної кари',
   money_stream:'EXPERT_MODELLED_CONDITIONAL_GROSS',
   expert_parameters:[
     {parameter:'precipitation_threshold_mm',value:300,
@@ -147,11 +150,13 @@ assert(!/невідʼємне ЗА ПОБУДОВОЮ/.test(повний),
   'the old non-negative-by-construction framing must be gone entirely');
 assert(!/До оптимуму моделі/.test(повний),
   'and so must the toward-the-optimum framing');
-/* МАЙБУТНЄ — та сама величина, інше твердження, і не сумується. */
-assert(/\+0,10 т\/га/.test(повний)&&/ТА САМА величина/.test(повний),
-  'the forward opportunity is the same magnitude read as a future statement');
-assert(/два полюси не додаються/.test(повний),
-  'and the two poles are declared non-summable');
+/* МАЙБУТНЄ — без самостійної опори дзеркальне число не виводиться. */
+assert(/Майбутній відгук не розраховано/.test(повний),
+  'the future result must be explicitly unknown');
+assert(/Історична кара не є прогнозом/.test(повний),
+  'the past penalty must not masquerade as a future response');
+assert(!/ТА САМА величина/.test(повний),
+  'the misleading mirrored-future claim must be absent');
 /* ЧУТЛИВІСТЬ лишилась, але підписана чутливістю, не знахідкою. */
 assert(/Помічена чутливість/.test(повний)&&/-0,43 т\/га|−0,43 т\/га/.test(повний),
   'the sensitivity reading stays and keeps its sign');
@@ -173,13 +178,11 @@ assert(/ЕКСПЕРТНА чутливість, а не довірчий інт
 assert(!/довірчий інтервал [^н]/.test(повний.replace('ЕКСПЕРТНА чутливість, а не довірчий інтервал','')),
   'the words confidence interval appear nowhere else');
 
-/* ── 5 · ГРИВНЯ ПІДПИСАНА ВАЛОВОЮ МОДЕЛЬОВАНОЮ ──────────────────── */
-assert(/\+855 грн\/га|\+854 грн\/га/.test(повний.replace(/ /g,' ')),
-  'the conditional gross is shown');
-assert(/умовна ВАЛОВА величина недобору за моделлю/.test(повний),
-  'and labelled a modelled gross shortfall, not earnings');
-assert(/не доведені гроші, не проведення й не чистий результат/.test(повний),
-  'and denied being proven money, a booking or a net result');
+/* ── 5 · НЕМА МАЙБУТНЬОГО ВІДГУКУ — НЕМА Й ГРИВНІ ──────────────── */
+assert(!/\+855 грн\/га|\+854 грн\/га/.test(повний.replace(/ /g,' ')),
+  'past penalty must not create future money');
+assert(/майбутній відгук не оцінено незалежно/.test(повний),
+  'the missing money has a concrete reason');
 
 assert(!/ROI|рентабельн|окупн/i.test(повний),'no return on investment anywhere');
 
@@ -584,11 +587,11 @@ assert(/не доведений нуль/.test(плоскийВид)
   &&/не «норма була доброю»/.test(плоскийВид),
   'and must be distinguished from both a proven zero and a suitable rate');
 
-/* ── 17 · ПОВЕРХНЯ МАЙБУТНЬОГО Й НАЗВАНА БАЗА ────────────────────
-   §1E: відгук через допустимий ІНТЕРВАЛ, обидва знаки, і Y0 не має
+/* ── 17 · ЧУТЛИВІСТЬ ЗА МИНУЛИХ УМОВ І НАЗВАНА БАЗА ────────────
+   §1E: відгук через названий інтервал, обидва знаки; Y0 не має
    права тихо стати очікуваним урожаєм наступного сезону. */
-assert(/Відгук через допустимий інтервал норми/.test(повний),
-  'the forward surface must be reachable');
+assert(/Чутливість моделі за минулих умов/.test(повний),
+  'the historical-condition sensitivity surface must be reachable');
 assert(/нижня межа довідки|верхня межа довідки/.test(повний),
   'with its points named in Ukrainian');
 assert(/найвища ПЕРЕВІРЕНА норма/.test(повний),

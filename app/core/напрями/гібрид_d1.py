@@ -2472,14 +2472,12 @@ def _експертне_придатне(експертний):
 
 
 def _експертне_майбутнє_придатне(експертний):
-    """Експертна крива дала ЧИСЛО для МАЙБУТНЬОГО полюса.
-
-    Та сама величина, інше твердження: скільки міг би додати перехід до
-    найближчої межі довідки в МАЙБУТНЬОМУ сезоні. Два полюси ніколи не
-    сумуються, і це оголошено в самій відповіді.
-    """
-    return bool(експертний) and експертний.get(
-        "forward_opportunity_signed_delta_y_t_ha") is not None
+    """Число майбутнього є окремим відгуком, а не дзеркалом минулого."""
+    return (bool(експертний)
+            and експертний.get("forward_numeric_state")
+            == НВ.МАЙБУТНЄ_ДЖЕРЕЛЬНО_ПІДТВЕРДЖЕНЕ
+            and експертний.get("forward_opportunity_signed_delta_y_t_ha")
+            is not None)
 
 
 def _присуд_придатності(експертний):
@@ -2630,18 +2628,20 @@ def _зовнішнє_майбутнє(світове, знак, контекс�
         return dict(читання, computed_from=ДЖЕРЕЛО_ОПУБЛІКОВАНЕ,
                     a_published_contrast_outranks_the_expert_curve=True)
     if not _експертне_майбутнє_придатне(експертний):
+        чому_нема = ((експертний or {}).get(
+            "why_future_is_not_independently_validated")
+            or читання.get("why")
+            or (експертний or {}).get("why")
+            or (експертний or {}).get("why_no_number")
+            or "no independent future response for this field-season")
         return dict(читання, computed_from=None,
                     expert_model_state=(експертний or {}).get("state"),
-                    why_the_expert_model_did_not_fill_this_cell=(
-                        (експертний or {}).get("why")
-                        or (експертний or {}).get("why_no_number")
-                        or "no expert response model produced a number for "
-                           "this field-season"),
+                    why=чому_нема,
+                    why_the_expert_model_did_not_fill_this_cell=чому_нема,
                     **_присуд_придатності(експертний))
-    # МАЙБУТНЄ ЧИТАЄ СВІЙ КЛЮЧ. Та сама величина, що в минулому, але
-    # інший знак і інше твердження: перехід до найближчої межі довідки
-    # МОЖЕ додати стільки в майбутньому сезоні. Полюси не сумуються, і
-    # відповідь це прямо оголошує.
+    # Майбутнє читає лише окремо підтверджений відгук. Його інтервал,
+    # якщо джерело його дало, також має бути незалежним від інтервалу
+    # історичної діагностики. Відсутню межу не домислюємо.
     плюс = експертний["forward_opportunity_signed_delta_y_t_ha"]
     return dict(
         читання,
@@ -2650,13 +2650,8 @@ def _зовнішнє_майбутнє(світове, знак, контекс�
         evidence_class=Н.ЕКСПЕРТНА_МОДЕЛЬ,
         evidence_strength=експертний.get("evidence_strength"),
         signed_conditional_delta_y=плюс,
-        # Зміна орієнтації контрасту: [L, U] -> [-U, -L].
-        # Модуль стирає знак, а "or None" стирає розрахований нуль.
-        # Це перенесення меж чинного читання, не нова майбутня модель.
-        signed_low_t_ha=(None if експертний.get("signed_delta_y_high_t_ha")
-                         is None else -експертний["signed_delta_y_high_t_ha"]),
-        signed_high_t_ha=(None if експертний.get("signed_delta_y_low_t_ha")
-                          is None else -експертний["signed_delta_y_low_t_ha"]),
+        signed_low_t_ha=експертний.get("forward_signed_delta_y_low_t_ha"),
+        signed_high_t_ha=експертний.get("forward_signed_delta_y_high_t_ha"),
         uncertainty_kind=експертний.get("uncertainty_kind"),
         positive_prospective_gross_opportunity_t_ha=плюс,
         positive_prospective_gross_uah_per_ha=експертний.get(
@@ -2682,7 +2677,7 @@ def _зовнішнє_майбутнє(світове, знак, контекс�
         sensitivity_is_a_labelled_reading_not_the_finding=True,
         forward_opportunity_meaning=експертний.get(
             "forward_opportunity_meaning"),
-        the_past_penalty_and_the_forward_opportunity_are_one_magnitude_read_twice=True,
+        the_past_penalty_and_the_forward_opportunity_are_one_magnitude_read_twice=False,
         they_must_never_be_summed=True,
         is_a_proven_predictive_model=False,
         is_an_expert_model_not_a_measurement=True,
@@ -2691,10 +2686,9 @@ def _зовнішнє_майбутнє(світове, знак, контекс�
         downside_must_not_be_shown_as_a_gain=True,
         no_opposite_endpoint_was_chosen_to_manufacture_a_positive=True,
         why_this_cell_is_positive=(
-            "it is the opportunity of moving the rate TOWARD the condition "
-            "reference in a future season. The historical pole beside it "
-            "carries the same magnitude with a negative sign and a "
-            "different meaning. The two are never summed"),
+            "only an independently qualified future response can fill "
+            "this cell; its sign is preserved and the past diagnostic "
+            "is not added to it"),
         why=None)
 
 

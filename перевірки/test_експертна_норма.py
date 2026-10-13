@@ -645,19 +645,17 @@ class ЧутливістьПідписанаНеВисновок(unittest.TestCa
                                8.4 * abs(r["relative_central"]), places=5)
 
 
-class ДваПолюсиОднаВеличина(unittest.TestCase):
+class МинулеНеПрогнозМайбутнього(unittest.TestCase):
 
-    def test_минуле_відʼємне_майбутнє_додатне_і_не_сумуються(self):
+    def test_минуле_відʼємне_майбутнє_без_окремої_опори_невідоме(self):
         r = оцінка("Соняшник", 68.0)
         self.assertLess(r["signed_delta_y_t_ha"], 0.0)
-        self.assertGreater(r["forward_opportunity_signed_delta_y_t_ha"], 0.0)
-        self.assertAlmostEqual(abs(r["signed_delta_y_t_ha"]),
-                               r["forward_opportunity_signed_delta_y_t_ha"],
-                               places=6)
-        self.assertTrue(r["the_past_penalty_and_the_forward_opportunity_are_"
-                          "one_magnitude_read_twice"])
+        self.assertIsNone(r["forward_opportunity_signed_delta_y_t_ha"])
+        self.assertFalse(r["the_past_penalty_and_the_forward_opportunity_are_"
+                           "one_magnitude_read_twice"])
         self.assertTrue(r["they_must_never_be_summed"])
-        self.assertIn("FUTURE", r["forward_opportunity_meaning"])
+        self.assertIn("майбутній відгук не оцінено",
+                      r["forward_opportunity_meaning"])
 
 
 class НульРозрахованийНеНевідомий(unittest.TestCase):
@@ -714,12 +712,14 @@ class РізніУмовиРізнийВідгук(unittest.TestCase):
 
 class ГрошіТипізованіОкремо(unittest.TestCase):
 
-    def test_умовна_валова_гривня_підписана_модельованою(self):
+    def test_без_самостійного_майбутнього_відгуку_гривні_немає(self):
         r = оцінка("Соняшник", 68.0)
         self.assertEqual(r["money_stream"], "EXPERT_MODELLED_CONDITIONAL_GROSS")
         self.assertTrue(r["money_is_modelled_not_proven"])
-        self.assertIsNotNone(r["expert_modelled_conditional_gross_uah_per_ha"])
-        self.assertTrue(
+        self.assertIsNone(r["expert_modelled_conditional_gross_uah_per_ha"])
+        self.assertIn("майбутній відгук не оцінено",
+                      r["money_withheld_because"])
+        self.assertFalse(
             r["money_is_the_magnitude_of_the_shortfall_not_a_booked_loss"])
         self.assertFalse(r["is_canonical_envelope_money"])
         self.assertFalse(r["is_a_p2_booking"])
