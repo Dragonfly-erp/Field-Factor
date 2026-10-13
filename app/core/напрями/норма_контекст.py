@@ -107,11 +107,11 @@ def select_cell(crop, axes):
     if crop == 'Горох' and axes.get('dry_start') is True:
         axes['weather_or_emergence_context'] = 'Сухувато'
     if (crop == 'Соя' and axes.get('sowing_stage') == 'Пізній'
-            and axes.get('weather_or_emergence_context') == 'Сприятлива'
+            and axes.get('weather_or_emergence_context') == 'Добра стартова волога'
             and not all(axes.get(k) is True for k in
                         ('adequate_emergence_moisture', 'favourable_phase_rain', 'maturity_resource_sufficient'))):
         if axes.get('adequate_emergence_moisture') is True:
-            axes['weather_or_emergence_context'] = 'Типова'
+            axes['weather_or_emergence_context'] = 'Типові умови'
         else:
             return None, 'Для верхньої пізньої норми сої не підтверджено три умови застосування'
     package, approval = НВ.пакет_v2()

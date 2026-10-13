@@ -49,6 +49,22 @@ class OwnerV2(unittest.TestCase):
                 else:
                     self.assertEqual(result, row['rule_id'], reason)
 
+    def test_late_soy_upper_requires_all_three_owner_conditions(self):
+        axes = {'sowing_stage': 'Пізній', 'row_spacing_cm': 25,
+                'weather_or_emergence_context': 'Добра стартова волога'}
+        self.assertIsNone(C.select_cell('Соя', axes)[0])
+        keys = ('adequate_emergence_moisture', 'favourable_phase_rain',
+                'maturity_resource_sufficient')
+        complete = dict(axes, **{k: True for k in keys})
+        self.assertEqual(C.select_cell('Соя', complete)[0], 'D1-SY-LATE-W')
+        for key in keys:
+            for missing in (None, False):
+                with self.subTest(key=key, value=missing):
+                    result = C.select_cell('Соя', dict(complete, **{key: missing}))[0]
+                    self.assertEqual(result, None if key == keys[0] else 'D1-SY-LATE-T')
+        self.assertEqual(C.select_cell('Соя', dict(axes,
+            weather_or_emergence_context='Сухий старт'))[0], 'D1-SY-LATE-D')
+
     def test_owner_dates_not_relabelled_local_weather(self):
         self.assertEqual(C.sowing_stage('Ріпак озимий', '2022-09-06'), 'Дуже пізній')
         self.assertEqual(C.sowing_stage('Пшениця озима', '2022-09-05'), 'Оптимальний')
