@@ -1,0 +1,72 @@
+{
+  "id": "ref.rape.ratajczak2017.marginal_rate",
+  "version": "2026-10-12.3",
+  "source_url": "https://doi.org/10.1080/1343943X.2017.1304809",
+  "read_url": "https://www.researchgate.net/publication/315898548_New_winter_oilseed_rape_varieties_-_seed_quality_and_morphological_traits_depending_on_sowing_date_and_rate",
+  "locator": "Table1, printedp264; Methodspp263-264",
+  "crop": "winter_oilseed_rape",
+  "genotype_required": false,
+  "source_cultivars": [
+    "PR45D03",
+    "PR46W31",
+    "Californium"
+  ],
+  "years": [
+    "2008/2009",
+    "2009/2010"
+  ],
+  "sowing_dates": [
+    "August14",
+    "August25",
+    "September4",
+    "September15"
+  ],
+  "row_cm": 35,
+  "design": "Randomized split-split-plot, four field replications; values are marginal means, not full factorial cells.",
+  "soil": "Luvisol, sand over light clay; source alkaline pH KCl7.36. Not an acid-sand response coefficient.",
+  "x_basis": "REPORTED_SOWN_SEEDS_PER_M2",
+  "yield_basis": "CLEAN_SEED_T_HA_AT_13_PERCENT_MOISTURE",
+  "points": [
+    [
+      30,
+      3.89
+    ],
+    [
+      40,
+      4.1
+    ],
+    [
+      50,
+      4.15
+    ],
+    [
+      60,
+      4.14
+    ]
+  ],
+  "rate_tukey_groups": {
+    "30": "b",
+    "40": "a",
+    "50": "a",
+    "60": "a"
+  },
+  "reported_rate_interaction_F": {
+    "season": 0.35,
+    "date": 1.35,
+    "variety": 0.43
+  },
+  "interaction_interpretation": "No significant rate interactions in this study; not proof of equality in every environment.",
+  "comparison_B_seeds_m2": 40,
+  "comparison_rule": "Fixed comparison chosen before field replay, not optimized post hoc; not the Owner date/row recommendation.",
+  "interpolation": "Piecewise linear within30-60 for explicit LOW demonstration; no endpoint extrapolation.",
+  "source_domain_sensitivity": "Leave-one-interior-point-out errors are0.08 and0.03t/ha; not external validation or prediction limits.",
+  "field_transport": "Conditional relative-response assumption only. The demonstration assumes35cm and the source-cohort applicability, keeps genotype unknown or synthetic, and cannot enter historical money ledger.",
+  "not_estimated": [
+    "specific cultivar yield effect",
+    "date-by-rate response",
+    "row-width-by-rate response",
+    "disease loss effect",
+    "soil or phase-weather adjustment"
+  ],
+  "full_D1_ready": false
+}

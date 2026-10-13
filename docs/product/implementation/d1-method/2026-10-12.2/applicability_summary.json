@@ -1,0 +1,116 @@
+{
+  "version": "2026-10-12.2",
+  "source_repo": "Dragonfly-erp/Field-Factor-Data",
+  "source_commit": "114d19b8951a2a95d63bfdfe33d64002a035f601",
+  "grain": "field x year x crop with positive recorded yield",
+  "by_crop": {
+    "soybean": {
+      "positive_yield_records": 79,
+      "no_matching_operation": 73,
+      "matching_operations": 6,
+      "sowing_date_present": 6,
+      "genotype_string_present": 6,
+      "recorded_rates": 6,
+      "mass_to_count_LOW_scenarios": 6,
+      "numeric_count_or_range_computed": 6,
+      "outside_all_source_numeric_spans": 5,
+      "source_numeric_span_partial": 1,
+      "exact_normalized_source_identity_matches": 0
+    },
+    "maize": {
+      "positive_yield_records": 191,
+      "no_matching_operation": 176,
+      "matching_operations": 15,
+      "sowing_date_present": 15,
+      "genotype_string_present": 15,
+      "recorded_rates": 14,
+      "count_unit_conversions": 14,
+      "numeric_count_or_range_computed": 14,
+      "source_numeric_span_full": 14,
+      "no_positive_numeric_rate": 1,
+      "exact_normalized_source_identity_matches": 0
+    },
+    "sunflower": {
+      "positive_yield_records": 59,
+      "no_matching_operation": 39,
+      "matching_operations": 20,
+      "sowing_date_present": 20,
+      "genotype_string_present": 20,
+      "recorded_rates": 20,
+      "count_unit_conversions": 20,
+      "numeric_count_or_range_computed": 20,
+      "outside_all_source_numeric_spans": 20,
+      "exact_normalized_source_identity_matches": 0
+    },
+    "buckwheat": {
+      "positive_yield_records": 6,
+      "no_matching_operation": 6,
+      "exact_normalized_source_identity_matches": 0
+    },
+    "winter_wheat": {
+      "positive_yield_records": 112,
+      "no_matching_operation": 71,
+      "matching_operations": 41,
+      "sowing_date_present": 41,
+      "genotype_string_present": 41,
+      "recorded_rates": 41,
+      "mass_to_count_LOW_scenarios": 41,
+      "numeric_count_or_range_computed": 41,
+      "source_numeric_span_partial": 35,
+      "source_numeric_span_full": 6,
+      "exact_normalized_source_identity_matches": 0
+    },
+    "winter_oilseed_rape": {
+      "positive_yield_records": 99,
+      "no_matching_operation": 68,
+      "matching_operations": 31,
+      "sowing_date_present": 31,
+      "genotype_string_present": 31,
+      "recorded_rates": 28,
+      "count_unit_conversions": 28,
+      "numeric_count_or_range_computed": 28,
+      "source_numeric_span_full": 28,
+      "no_positive_numeric_rate": 3,
+      "exact_normalized_source_identity_matches": 0
+    },
+    "winter_rye": {
+      "positive_yield_records": 19,
+      "no_matching_operation": 17,
+      "matching_operations": 2,
+      "sowing_date_present": 2,
+      "genotype_string_present": 2,
+      "recorded_rates": 2,
+      "mass_to_count_LOW_scenarios": 2,
+      "numeric_count_or_range_computed": 2,
+      "source_numeric_span_partial": 2,
+      "exact_normalized_source_identity_matches": 0
+    },
+    "pea": {
+      "positive_yield_records": 4,
+      "matching_operations": 4,
+      "sowing_date_present": 4,
+      "genotype_string_present": 4,
+      "recorded_rates": 4,
+      "mass_to_count_LOW_scenarios": 4,
+      "numeric_count_or_range_computed": 4,
+      "source_numeric_span_partial": 4,
+      "exact_normalized_source_identity_matches": 0
+    }
+  },
+  "sowing_date_source_counts_on_matched_positive_yields": {
+    "з таблиці": 117,
+    "виправлено, перестановка день/місяць": 1,
+    "реконструкція за аналогією": 1
+  },
+  "source_span_counts_are_model_coverage": false,
+  "identity_rule": "NFKC + casefold + whitespace only; no fuzzy or unverified aliases",
+  "product_numeric_coverage": "NOT_RUN",
+  "private_identifiers_exported": false,
+  "limitations": [
+    "TSW scenarios are explicit LOW assumptions, not measured seed lots",
+    "Mass arithmetic is conditional on clean-seed mass; farm purity/coating basis is not established here",
+    "Numerical span can match while biological basis, genotype and transfer all fail",
+    "No qualified farm-transfer receipt exists in this method package",
+    "Missing historical operations are not fabricated; future scenarios remain separate"
+  ]
+}

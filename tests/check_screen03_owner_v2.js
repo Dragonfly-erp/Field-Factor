@@ -82,3 +82,24 @@ assert(html.includes('LOW-перевірка стиглості'));
 assert(!html.includes('987'));
 assert(!html.includes('Умовний валовий потенціал'));
 assert(!html.includes('Перевіреного світового дослідження'));
+
+// A favorable legacy genotype signal cannot endorse the entire D1 petal.
+vm.runInContext('globalThis.displayAssessment=decisionDisplayAssessment',c);
+const conflicting={direction_key:'hybrid',assessment_direction:'FAVORABLE',
+  component_assessments:{rate_expert_response:{...e,count_input:{modelled:false},
+    past_assessment:{state:'OWNER_LOW_RESPONSE_ESTIMATED',loss_percent:{min:0,central:4,max:10}}},rate_bipolar_2x2:{}},
+  quantities:{hybrid_response_delta_y:{value:987654,unit:'t/ha'}},
+  possible_actions:[{action_id:'foreign',label:'FOREIGN_GENOTYPE_ACTION',why:'FOREIGN_GENOTYPE_ACTION'}]};
+assert.strictEqual(c.displayAssessment(conflicting).label,'Оцінки складових');
+assert.strictEqual(c.displayAssessment(conflicting).state,'UNKNOWN');
+assert.strictEqual(c.displayAssessment({direction_key:'soil',assessment_direction:'FAVORABLE'}).label,'Сприятливо');
+for(const selected of ['Норма висіву','Гібрид / сорт']){
+  c.state.decisionChild=selected;
+  html=c.detail(conflicting);
+  assert(!html.includes('987'));
+  assert(!html.includes('FOREIGN_GENOTYPE_ACTION'));
+  assert(!html.includes('е03-observation-facts'));
+  assert(html.includes('Майбутнє поліпшення й економіка'));
+  if(selected==='Норма висіву')assert(html.includes('0–10%'));
+}
+console.log('PASS: D1 parent does not endorse both components; component cards exclude unrelated legacy facts/actions');

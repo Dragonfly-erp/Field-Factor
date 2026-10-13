@@ -1,0 +1,143 @@
+{
+  "source_repo": "Dragonfly-erp/Field-Factor-Data",
+  "source_commit": "114d19b8951a2a95d63bfdfe33d64002a035f601",
+  "grain": "field_id x year x crop",
+  "totals": {
+    "all_rows": 657,
+    "harvest_yield_rows": 569,
+    "operations": 119,
+    "rate": 115,
+    "genotype": 119,
+    "area_field_years": 31174.49999999997,
+    "rate_area": 7727.899999999996,
+    "genotype_area": 8123.499999999996,
+    "sown_count": 62,
+    "sown_count_area": 3986.3999999999996
+  },
+  "by_crop": {
+    "Соя": {
+      "yield_rows": 79,
+      "area_field_years": 5054.800000000002,
+      "operations": 6,
+      "rate": 6,
+      "genotype": 6,
+      "sown_count": 0,
+      "rate_area": 478,
+      "genotype_area": 478,
+      "units": {
+        "кг/га": 6
+      }
+    },
+    "Кукурудза на зерно": {
+      "yield_rows": 191,
+      "area_field_years": 9502.100000000008,
+      "operations": 15,
+      "rate": 14,
+      "genotype": 15,
+      "sown_count": 14,
+      "rate_area": 954.4,
+      "genotype_area": 1006.3,
+      "units": {
+        "тис. шт/га": 14
+      }
+    },
+    "Соняшник": {
+      "yield_rows": 59,
+      "area_field_years": 2655.2,
+      "operations": 20,
+      "rate": 20,
+      "genotype": 20,
+      "sown_count": 20,
+      "rate_area": 985.9999999999998,
+      "genotype_area": 985.9999999999998,
+      "units": {
+        "тис. шт/га": 20
+      }
+    },
+    "Гречка": {
+      "yield_rows": 6,
+      "area_field_years": 242.9,
+      "operations": 0,
+      "rate": 0,
+      "genotype": 0,
+      "sown_count": 0,
+      "rate_area": 0,
+      "genotype_area": 0,
+      "units": {}
+    },
+    "Пшениця озима": {
+      "yield_rows": 112,
+      "area_field_years": 6345.399999999999,
+      "operations": 41,
+      "rate": 41,
+      "genotype": 41,
+      "sown_count": 0,
+      "rate_area": 2795.6999999999994,
+      "genotype_area": 2795.6999999999994,
+      "units": {
+        "кг/га": 41
+      }
+    },
+    "Ріпак озимий": {
+      "yield_rows": 99,
+      "area_field_years": 5866.499999999996,
+      "operations": 31,
+      "rate": 28,
+      "genotype": 31,
+      "sown_count": 28,
+      "rate_area": 2045.9999999999995,
+      "genotype_area": 2389.6999999999994,
+      "units": {
+        "тис. шт/га": 28
+      }
+    },
+    "Жито озиме": {
+      "yield_rows": 19,
+      "area_field_years": 1305.5000000000002,
+      "operations": 2,
+      "rate": 2,
+      "genotype": 2,
+      "sown_count": 0,
+      "rate_area": 265.7,
+      "genotype_area": 265.7,
+      "units": {
+        "кг/га": 2
+      }
+    },
+    "Горох": {
+      "yield_rows": 4,
+      "area_field_years": 202.1,
+      "operations": 4,
+      "rate": 4,
+      "genotype": 4,
+      "sown_count": 0,
+      "rate_area": 202.1,
+      "genotype_area": 202.1,
+      "units": {
+        "кг/га": 4
+      }
+    }
+  },
+  "positive_yield_records_by_year": {
+    "2021": 101,
+    "2022": 101,
+    "2023": 93,
+    "2024": 97,
+    "2025": 132,
+    "2026": 45
+  },
+  "positive_yield_missing_harvest_date": 1,
+  "positive_yield_missing_area": 2,
+  "area_denominator_role": "known-area subset only; never complete farm area coverage",
+  "duplicate_counts": {
+    "fields": 0,
+    "operations": 0,
+    "yields": 0
+  },
+  "limitations": [
+    "declared registry areas, not a contour audit",
+    "genotype string presence is not identity resolution",
+    "count-unit presence is not biological-basis compatibility",
+    "input presence is not numeric-model coverage"
+  ]
+}

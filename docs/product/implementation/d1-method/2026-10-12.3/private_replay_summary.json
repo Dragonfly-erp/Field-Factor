@@ -1,0 +1,36 @@
+{
+  "version": "2026-10-12.3",
+  "source_data_commit": "114d19b8951a2a95d63bfdfe33d64002a035f601",
+  "grain": "field x year x crop with positive recorded yield",
+  "counts": {
+    "synthetic_genotype_assignments": 569,
+    "matching_operation_records": 119,
+    "normalized_recorded_rates": 115,
+    "modelled_tsw_used": 53,
+    "rape_recorded_numeric_rates": 28,
+    "rape_conditional_numeric_demo": 12,
+    "rape_outside_source_span": 16
+  },
+  "by_crop": {
+    "soybean": 79,
+    "maize": 191,
+    "sunflower": 59,
+    "buckwheat": 6,
+    "winter_wheat": 112,
+    "winter_oilseed_rape": 99,
+    "winter_rye": 19,
+    "pea": 4
+  },
+  "source_files_unchanged": true,
+  "raw_private_rows_published": false,
+  "synthetic_assignments_are_real_history": false,
+  "numeric_demo_is_product_coverage": false,
+  "rape_context_note": "35cm and source-relative transport are hypothetical, not reconstructed farm facts; comparator400k fixed before replay.",
+  "not_run": [
+    "product producer",
+    "API",
+    "UI",
+    "historical ledger",
+    "Y4 recalculation"
+  ]
+}

@@ -1,0 +1,264 @@
+{
+  "version": "2026-10-12.3",
+  "catalog_is_not_farm_history": true,
+  "registry_total_rows": 3197,
+  "registry_crops_are_not_same_as_D1_crops": true,
+  "selection_rule": "Two named examples per D1 crop, selected before field assignment; no best-hybrid ranking.",
+  "scope": "14 entries reused from AgroPlace; 2 known buckwheat entries from prior method sources. Not a new canonical catalog.",
+  "entries": [
+    {
+      "id": "demo.winter_wheat.HYB_WWHEAT_0001",
+      "crop": "winter_wheat",
+      "name": "Аватар Харківський",
+      "source_record_id": "HYB_WWHEAT_0001",
+      "source_repository": "Dragonfly-erp/agroplace-weather",
+      "source_commit": "6b1336928b7ecda39763356ae996c23052d82302",
+      "source_path": "data/audit/kf/t1c1/HYBRID_SOURCE_SNAPSHOT_3197.tsv",
+      "source_claim": "Держреєстр сортів рослин України, ред. 03.11.2025",
+      "traits": {
+        "is_hybrid_reported": false
+      },
+      "catalog_role": "TEST_SELECTION_NOT_FIELD_HISTORY",
+      "quantitative_yield_effect_from_catalog": null
+    },
+    {
+      "id": "demo.winter_wheat.HYB_WWHEAT_0002",
+      "crop": "winter_wheat",
+      "name": "Авеню",
+      "source_record_id": "HYB_WWHEAT_0002",
+      "source_repository": "Dragonfly-erp/agroplace-weather",
+      "source_commit": "6b1336928b7ecda39763356ae996c23052d82302",
+      "source_path": "data/audit/kf/t1c1/HYBRID_SOURCE_SNAPSHOT_3197.tsv",
+      "source_claim": "Держреєстр сортів рослин України, ред. 03.11.2025",
+      "traits": {
+        "is_hybrid_reported": false
+      },
+      "catalog_role": "TEST_SELECTION_NOT_FIELD_HISTORY",
+      "quantitative_yield_effect_from_catalog": null
+    },
+    {
+      "id": "demo.soybean.HYB_SOY_0001",
+      "crop": "soybean",
+      "name": "Абака",
+      "source_record_id": "HYB_SOY_0001",
+      "source_repository": "Dragonfly-erp/agroplace-weather",
+      "source_commit": "6b1336928b7ecda39763356ae996c23052d82302",
+      "source_path": "data/audit/kf/t1c1/HYBRID_SOURCE_SNAPSHOT_3197.tsv",
+      "source_claim": "Держреєстр сортів рослин України, ред. 03.11.2025",
+      "traits": {
+        "is_hybrid_reported": false
+      },
+      "catalog_role": "TEST_SELECTION_NOT_FIELD_HISTORY",
+      "quantitative_yield_effect_from_catalog": null
+    },
+    {
+      "id": "demo.soybean.HYB_SOY_0002",
+      "crop": "soybean",
+      "name": "Абеліна",
+      "source_record_id": "HYB_SOY_0002",
+      "source_repository": "Dragonfly-erp/agroplace-weather",
+      "source_commit": "6b1336928b7ecda39763356ae996c23052d82302",
+      "source_path": "data/audit/kf/t1c1/HYBRID_SOURCE_SNAPSHOT_3197.tsv",
+      "source_claim": "Держреєстр сортів рослин України, ред. 03.11.2025",
+      "traits": {
+        "is_hybrid_reported": false
+      },
+      "catalog_role": "TEST_SELECTION_NOT_FIELD_HISTORY",
+      "quantitative_yield_effect_from_catalog": null
+    },
+    {
+      "id": "demo.sunflower.HYB_SUNF_0001",
+      "crop": "sunflower",
+      "name": "ЕС ЯСМІНІС КЛП",
+      "source_record_id": "HYB_SUNF_0001",
+      "source_repository": "Dragonfly-erp/agroplace-weather",
+      "source_commit": "6b1336928b7ecda39763356ae996c23052d82302",
+      "source_path": "data/audit/kf/t1c1/HYBRID_SOURCE_SNAPSHOT_3197.tsv",
+      "source_claim": "Держреєстр сортів рослин України, ред. 03.11.2025",
+      "traits": {
+        "is_hybrid_reported": true
+      },
+      "catalog_role": "TEST_SELECTION_NOT_FIELD_HISTORY",
+      "quantitative_yield_effect_from_catalog": null
+    },
+    {
+      "id": "demo.sunflower.HYB_SUNF_0002",
+      "crop": "sunflower",
+      "name": "1003Л",
+      "source_record_id": "HYB_SUNF_0002",
+      "source_repository": "Dragonfly-erp/agroplace-weather",
+      "source_commit": "6b1336928b7ecda39763356ae996c23052d82302",
+      "source_path": "data/audit/kf/t1c1/HYBRID_SOURCE_SNAPSHOT_3197.tsv",
+      "source_claim": "Держреєстр сортів рослин України, ред. 03.11.2025",
+      "traits": {
+        "is_hybrid_reported": true
+      },
+      "catalog_role": "TEST_SELECTION_NOT_FIELD_HISTORY",
+      "quantitative_yield_effect_from_catalog": null
+    },
+    {
+      "id": "demo.pea.HYB_PEA_0001",
+      "crop": "pea",
+      "name": "Аватар",
+      "source_record_id": "HYB_PEA_0001",
+      "source_repository": "Dragonfly-erp/agroplace-weather",
+      "source_commit": "6b1336928b7ecda39763356ae996c23052d82302",
+      "source_path": "data/audit/kf/t1c1/HYBRID_SOURCE_SNAPSHOT_3197.tsv",
+      "source_claim": "Держреєстр сортів рослин України, ред. 03.11.2025",
+      "traits": {
+        "is_hybrid_reported": false
+      },
+      "catalog_role": "TEST_SELECTION_NOT_FIELD_HISTORY",
+      "quantitative_yield_effect_from_catalog": null
+    },
+    {
+      "id": "demo.pea.HYB_PEA_0002",
+      "crop": "pea",
+      "name": "Авенгер",
+      "source_record_id": "HYB_PEA_0002",
+      "source_repository": "Dragonfly-erp/agroplace-weather",
+      "source_commit": "6b1336928b7ecda39763356ae996c23052d82302",
+      "source_path": "data/audit/kf/t1c1/HYBRID_SOURCE_SNAPSHOT_3197.tsv",
+      "source_claim": "Держреєстр сортів рослин України, ред. 03.11.2025",
+      "traits": {
+        "is_hybrid_reported": false
+      },
+      "catalog_role": "TEST_SELECTION_NOT_FIELD_HISTORY",
+      "quantitative_yield_effect_from_catalog": null
+    },
+    {
+      "id": "demo.maize.HYB_MAIZE_01",
+      "crop": "maize",
+      "name": "DKC 3050",
+      "source_record_id": "HYB_MAIZE_01",
+      "source_repository": "Dragonfly-erp/agroplace-weather",
+      "source_commit": "6b1336928b7ecda39763356ae996c23052d82302",
+      "source_path": "data/synthetic/hybrids/hybrids_catalog.csv",
+      "source_claim": "Bayer/ринок",
+      "traits": {
+        "fao_reported": "200",
+        "maturity_reported": "ранньостиглий",
+        "evidence_role": "INHERITED_OVERLAY_MEDIUM_NOT_INDEPENDENTLY_REVERIFIED"
+      },
+      "catalog_role": "TEST_SELECTION_NOT_FIELD_HISTORY",
+      "quantitative_yield_effect_from_catalog": null
+    },
+    {
+      "id": "demo.maize.HYB_MAIZE_02",
+      "crop": "maize",
+      "name": "DKC 3203",
+      "source_record_id": "HYB_MAIZE_02",
+      "source_repository": "Dragonfly-erp/agroplace-weather",
+      "source_commit": "6b1336928b7ecda39763356ae996c23052d82302",
+      "source_path": "data/synthetic/hybrids/hybrids_catalog.csv",
+      "source_claim": "ринок",
+      "traits": {
+        "fao_reported": "240",
+        "maturity_reported": "середньоранній",
+        "evidence_role": "INHERITED_OVERLAY_MEDIUM_NOT_INDEPENDENTLY_REVERIFIED"
+      },
+      "catalog_role": "TEST_SELECTION_NOT_FIELD_HISTORY",
+      "quantitative_yield_effect_from_catalog": null
+    },
+    {
+      "id": "demo.winter_oilseed_rape.npz_triatlon",
+      "crop": "winter_oilseed_rape",
+      "name": "ТРІАТЛОН",
+      "source_record_id": "npz_triatlon",
+      "source_repository": "Dragonfly-erp/agroplace-weather",
+      "source_commit": "6b1336928b7ecda39763356ae996c23052d82302",
+      "source_path": "data/proposals/LOCAL_rapeseed_NPZ_2026.csv",
+      "source_claim": "WEB Каталог NPZ 2026 (НПЦ УКРАЇНА / SAATEN-UNION); Google Drive fileId=1NTah_DAsJr1kyQZPRlCIpUtQ3BPOrQzU",
+      "traits": {
+        "season_reported": "озимий",
+        "maturity_reported": "пізній",
+        "phoma_reported": "від високої до дуже високої",
+        "phoma_gene_reported": "Rlm7",
+        "clubroot_reported": null,
+        "evidence_role": "VENDOR_CATALOG_CLAIM_NOT_YIELD_COEFFICIENT"
+      },
+      "catalog_role": "TEST_SELECTION_NOT_FIELD_HISTORY",
+      "quantitative_yield_effect_from_catalog": null
+    },
+    {
+      "id": "demo.winter_oilseed_rape.npz_krokant",
+      "crop": "winter_oilseed_rape",
+      "name": "КРОКАНТ",
+      "source_record_id": "npz_krokant",
+      "source_repository": "Dragonfly-erp/agroplace-weather",
+      "source_commit": "6b1336928b7ecda39763356ae996c23052d82302",
+      "source_path": "data/proposals/LOCAL_rapeseed_NPZ_2026.csv",
+      "source_claim": "WEB Каталог NPZ 2026 (НПЦ УКРАЇНА / SAATEN-UNION); Google Drive fileId=1NTah_DAsJr1kyQZPRlCIpUtQ3BPOrQzU",
+      "traits": {
+        "season_reported": "озимий",
+        "maturity_reported": "пізній",
+        "phoma_reported": "висока",
+        "phoma_gene_reported": "",
+        "clubroot_reported": "стійкий (кила капусти)",
+        "evidence_role": "VENDOR_CATALOG_CLAIM_NOT_YIELD_COEFFICIENT"
+      },
+      "catalog_role": "TEST_SELECTION_NOT_FIELD_HISTORY",
+      "quantitative_yield_effect_from_catalog": null
+    },
+    {
+      "id": "demo.winter_rye.npz_zu_karlsson_rye",
+      "crop": "winter_rye",
+      "name": "ЗУ КАРЛССОН",
+      "source_record_id": "npz_zu_karlsson_rye",
+      "source_repository": "Dragonfly-erp/agroplace-weather",
+      "source_commit": "6b1336928b7ecda39763356ae996c23052d82302",
+      "source_path": "data/proposals/LOCAL_rye_NPZ_2026.csv",
+      "source_claim": "WEB Каталог NPZ 2026 (НПЦ УКРАЇНА / SAATEN-UNION); Google Drive fileId=1NTah_DAsJr1kyQZPRlCIpUtQ3BPOrQzU (split-folder 1wBQRuUdF8QIpOgLfrcxL03T4BVhs8Woh)",
+      "traits": {
+        "brown_rust_reported": "середньовисока",
+        "ergot_reported": null,
+        "evidence_role": "VENDOR_CATALOG_CLAIM_NOT_YIELD_COEFFICIENT"
+      },
+      "catalog_role": "TEST_SELECTION_NOT_FIELD_HISTORY",
+      "quantitative_yield_effect_from_catalog": null
+    },
+    {
+      "id": "demo.winter_rye.npz_zu_performer",
+      "crop": "winter_rye",
+      "name": "ЗУ ПЕРФОРМЕР",
+      "source_record_id": "npz_zu_performer",
+      "source_repository": "Dragonfly-erp/agroplace-weather",
+      "source_commit": "6b1336928b7ecda39763356ae996c23052d82302",
+      "source_path": "data/proposals/LOCAL_rye_NPZ_2026.csv",
+      "source_claim": "WEB Каталог NPZ 2026 (НПЦ УКРАЇНА / SAATEN-UNION); Google Drive fileId=1NTah_DAsJr1kyQZPRlCIpUtQ3BPOrQzU (split-folder 1wBQRuUdF8QIpOgLfrcxL03T4BVhs8Woh)",
+      "traits": {
+        "brown_rust_reported": "середньовисока",
+        "ergot_reported": "середньовисока",
+        "evidence_role": "VENDOR_CATALOG_CLAIM_NOT_YIELD_COEFFICIENT"
+      },
+      "catalog_role": "TEST_SELECTION_NOT_FIELD_HISTORY",
+      "quantitative_yield_effect_from_catalog": null
+    },
+    {
+      "id": "demo.buckwheat.yuvileina100",
+      "crop": "buckwheat",
+      "name": "Ювілейна 100",
+      "source_record_id": "ref.buckwheat.berdin.fig1-2",
+      "source_repository": "Dragonfly-erp/Field-Factor",
+      "source_commit": "9597af65fd2a3fa68e9c0c9d26f71506de017280",
+      "source_path": "docs/product/implementation/d1-method/2026-10-12.2/model_cards.json",
+      "source_url": "https://repo.snau.edu.ua/bitstream/123456789/6559/1/10.pdf",
+      "traits": {},
+      "catalog_role": "KNOWN_SOURCE_VARIETY_FALLBACK_TEST_ONLY",
+      "quantitative_yield_effect_from_catalog": null
+    },
+    {
+      "id": "demo.buckwheat.slobozhanka",
+      "crop": "buckwheat",
+      "name": "Слобожанка",
+      "source_record_id": "ref.buckwheat.berdin.fig1-2",
+      "source_repository": "Dragonfly-erp/Field-Factor",
+      "source_commit": "9597af65fd2a3fa68e9c0c9d26f71506de017280",
+      "source_path": "docs/product/implementation/d1-method/2026-10-12.2/model_cards.json",
+      "source_url": "https://repo.snau.edu.ua/bitstream/123456789/6559/1/10.pdf",
+      "traits": {},
+      "catalog_role": "KNOWN_SOURCE_VARIETY_FALLBACK_TEST_ONLY",
+      "quantitative_yield_effect_from_catalog": null
+    }
+  ]
+}
