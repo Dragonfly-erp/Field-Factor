@@ -1,3 +1,5 @@
+> **ІСТОРИЧНЕ ДОРУЧЕННЯ 12.10.2026.** Чинний стан — [README](README.md). Старі PROPOSED/NOT RUN не скасовують погодження v2 і стиглості від 13–14.10. Це не нове доручення до виконання.
+
 # FIELDFACTOR · CLAUDE 2 · ЗАВЕРШИТИ РОБОЧУ ПЕЛЮСТКУ D1
 
 MODE: METHOD QUALIFICATION + PRODUCT IMPLEMENTATION + REAL ACCEPTANCE

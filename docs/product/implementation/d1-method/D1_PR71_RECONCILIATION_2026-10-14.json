@@ -1,0 +1,357 @@
+{
+  "source_pr": 71,
+  "source_ref": "e881bf27eb9958aea310811ae86870f242fba6f8",
+  "runtime_pr": 70,
+  "runtime_ref": "74d7958a2d229a79b11d57a4ae273da83c405f89",
+  "strategy": "preserve_source_material_in_pr70; reconcile_navigation; no_git_merge",
+  "new_agronomic_rules": false,
+  "owner_merge_authorized": false,
+  "historical_files": [
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.1/IMPLEMENTATION_TASK_UA.md",
+      "source_git_blob": "6f346d583ba65f62c7a2e969875abe8768c0180d",
+      "sha256": "ac98c7a3e40ad63df06f1bbdf509ae3789b0d6744adbaa779236e21594ca7526"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.1/README_UA.md",
+      "source_git_blob": "134b871a5195419f74d1755c2575a60ab15f2abe",
+      "sha256": "06f190b466876cb661b58248066e41e9baa014e832d9771073921018c6c02a1e"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.1/audit_coverage.py",
+      "source_git_blob": "d4a851a69fad8feebb61c3ad8a331dbfb4750e94",
+      "sha256": "c778ad8b7f06e78d4a6e59fbdc162207d123b2059b5530c9f39fccc8894f2703"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.1/coverage_summary.json",
+      "source_git_blob": "3b6de35f7a47c0ecf9908aefb76a3df31484b650",
+      "sha256": "3ac334c66bdde91d1902bf521db9ba589215443cddbba9fd4c4db633ec659cc7"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.1/head_findings.json",
+      "source_git_blob": "1dafb6e3435dc5696c88a19adfe3ef535f519428",
+      "sha256": "c41c8a4f4f610fde99ad7a9af7b0840bad27df0ae368c63abe8e8e5b5b4bbc90"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.1/manifest.json",
+      "source_git_blob": "f00dbf8a0476aad55254f7056a8f2373d63f2062",
+      "sha256": "0606e53427c17116ee94751081b16c2ea63a5c83756dfe03ee077a28084a0b78"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.1/model_cards.json",
+      "source_git_blob": "ef75a012d125cfd22e45a2fd3eed7ffaba970e31",
+      "sha256": "552abfa3e0999f1568ce3e82a58f477ee9cc6398b0e0f34074f4f7d296b69723"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.1/model_readiness_matrix.json",
+      "source_git_blob": "adeda1b02ceaae1d85596403601eb9369017f289",
+      "sha256": "a775fc0377f42303c10cebbcad6f97c93e2379846079c969bfe3863e8f8ce309"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.1/reference.py",
+      "source_git_blob": "6cb7e0f8860ebfbd604c7a0b9a2107c1dc986925",
+      "sha256": "09733fa94e8ab37d787c66049d1275c76294c5b4c1f4318fd562271929d14e6a"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.1/reproduce_head_findings.py",
+      "source_git_blob": "73bac5b217c171eb1aaaa0100feee8ec9b3808b1",
+      "sha256": "9be04992537854cad581970a77d993294d8945baa69bad6de0ad6a62cf0c4e22"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.1/test_reference.py",
+      "source_git_blob": "1941a7a27012170063c065a2d368815fa5543b0b",
+      "sha256": "7c731aa094233cb3e551da51dfbef2e3b2fb3ce7ee43e0460c57d2be14f51e9f"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.1/test_results.txt",
+      "source_git_blob": "b728cc1394913ae314e352c5ac3633488fd1ef9b",
+      "sha256": "3f43123a9b8f07cb573e2eb9b5d6cc93082fba83e7c86e042988861f0c51092b"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.2/APPLICATION_PROTOCOL_UA.md",
+      "source_git_blob": "8682a1312042acc5074f2c93be99cda4d685e41f",
+      "sha256": "5ac0abf7cceadc0e49725150810b75abdb8e1a9ea594f1576f1e2bf71d931e38"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.2/IMPLEMENTATION_TASK_UA.md",
+      "source_git_blob": "b1eff2468d7ba3d00a1eff9076d1c09ee4a16bc9",
+      "sha256": "d69957ea0f2d139970d5e629de36cfdb3b1be24a4525a760f3fb8a427302194a"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.2/README_UA.md",
+      "source_git_blob": "12cd92d04f184db0eb34320fa9d5de902cd0106e",
+      "sha256": "0c394dbf74f30c6f1ae5061df8501c81730c340e4df28cebbe11eef780ab4d36"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.2/applicability_summary.json",
+      "source_git_blob": "cc08c10d8eeae6b587030ad5165759cfcbdbd2ec",
+      "sha256": "f04fb14eef75d9593196a8a0d6679beb1259c72b9d6b92c5891bb7ad6cf4f886"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.2/audit_coverage.py",
+      "source_git_blob": "d4a851a69fad8feebb61c3ad8a331dbfb4750e94",
+      "sha256": "c778ad8b7f06e78d4a6e59fbdc162207d123b2059b5530c9f39fccc8894f2703"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.2/audit_m2.py",
+      "source_git_blob": "1cfb92eff3fdb72f7f911bfec217b94c30cf46e9",
+      "sha256": "7539be9089e274459499ba0475a9cc56049ab0ac9be7d8687305837bf51e71d0"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.2/bridge_assumptions.json",
+      "source_git_blob": "0268889092585839aa2d43818f1b21d6f10ebe23",
+      "sha256": "c74b1f6787ee2fab2d9869e46a56e7c9a220348d187f8587a2df109f32777b49"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.2/coverage_summary.json",
+      "source_git_blob": "3b6de35f7a47c0ecf9908aefb76a3df31484b650",
+      "sha256": "3ac334c66bdde91d1902bf521db9ba589215443cddbba9fd4c4db633ec659cc7"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.2/head_findings.json",
+      "source_git_blob": "1dafb6e3435dc5696c88a19adfe3ef535f519428",
+      "sha256": "c41c8a4f4f610fde99ad7a9af7b0840bad27df0ae368c63abe8e8e5b5b4bbc90"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.2/manifest.json",
+      "source_git_blob": "3ae6131413a80939c457a5ba4d8729b9b515cf1c",
+      "sha256": "0921e9ee4d5bdfd37949b8d8a62cb045a8e799c7124b70374675b2444375cea6"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.2/method_reference.py",
+      "source_git_blob": "3aaf72ca362166a117762945f8f4733e1c5f4b4a",
+      "sha256": "6581c14217255e95fc6b485b1437d1cf08d7871c987f22879b4aca173a2c5af9"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.2/model_cards.json",
+      "source_git_blob": "4caed6f156c8527a38578b7d5363069716e21189",
+      "sha256": "d9fca1a3705846e7f11faac4c4a107aaefaf2491fbc692dac2c0c7570ca6b07e"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.2/model_readiness_matrix.json",
+      "source_git_blob": "53f7f241d50704158db2d3135ad6246be41a208d",
+      "sha256": "9f190d32fd8a48e5026d1b6a1795adef71d97a8c2d66e681128d66aecd3cfe2b"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.2/reference.py",
+      "source_git_blob": "c31f4b06cd30a60dbe076277bbfb4b71c896b3e1",
+      "sha256": "8b6cbfcbd7385fb60744fd25f2a776088124324f3aed056f9d71e15aacd2497c"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.2/reproduce_head_findings.py",
+      "source_git_blob": "73bac5b217c171eb1aaaa0100feee8ec9b3808b1",
+      "sha256": "9be04992537854cad581970a77d993294d8945baa69bad6de0ad6a62cf0c4e22"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.2/reproduce_validation.py",
+      "source_git_blob": "3e8791d5f3e305d7792e925d588a4e8363f30a58",
+      "sha256": "8546217b8c539ab17606b172f13ac86e723059d5d485a3517820ef056a9c2d08"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.2/test_m123.py",
+      "source_git_blob": "46ffa7ebd4e0bd2d7c903a90cd4bf9eef6c185b2",
+      "sha256": "57f4b4b06aea972962238ef7c8b3fa05bcc850804e2d3922b9e5b0707b46801f"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.2/test_reference.py",
+      "source_git_blob": "1941a7a27012170063c065a2d368815fa5543b0b",
+      "sha256": "7c731aa094233cb3e551da51dfbef2e3b2fb3ce7ee43e0460c57d2be14f51e9f"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.2/test_results.txt",
+      "source_git_blob": "6dabf3d765ef0026395d177c91c6b6a2a3e6e4ae",
+      "sha256": "ee876c246d813d90002c21f18334fa3629f489e37028f76098833e461510cc8c"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.2/validation_results.json",
+      "source_git_blob": "b3640ed2ac46e0b7d57ede25a4ceab05a177a664",
+      "sha256": "de0e97a47a50e2fa9ce791d3ac66f0e126e0cec48cb823651e52bc6dc2c252e4"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.3/IMPLEMENTATION_DELTA_UA.md",
+      "source_git_blob": "15c1006d337c0638558245be1a114faa5c635360",
+      "sha256": "d6ef1dde6cad1b94b927f4862589fd44b63d6c38f83ddebbf1ea091915a12ff7"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.3/OWNER_DECISIONS_UA.md",
+      "source_git_blob": "af177b11568a191dbbae1a862c24287f0463eb0e",
+      "sha256": "0a4ad8b0910962d6d618bc2f79d7cc0252506bd49156fa5c429c8f9e334e994d"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.3/README_UA.md",
+      "source_git_blob": "c92bde2c9eb8b2dc1fe83bc4a16b5d75c3578c64",
+      "sha256": "d46819b89eb5e24a4a5e95d13134aadf6edf870c6bc3c7f42a1da29c3dd6c08a"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.3/demo_catalog.json",
+      "source_git_blob": "b56c4b79da827e3e84f273208ded898153ef443c",
+      "sha256": "32754dc2e394a1e59fd939af7883487f63b1148d4fa899111d388fc087eff9eb"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.3/demo_reference.py",
+      "source_git_blob": "db7283b2bd6699c405af65a86e1da67cd5d65ce2",
+      "sha256": "eaddf4e0572c5d5f9d2be5616e08c91c02cbb046efbc3c1fad2942126fb7266c"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.3/demo_results.json",
+      "source_git_blob": "7d3feeca694c7f1cb6787a97b0c8aeb5cf86b1c7",
+      "sha256": "4b660c4c8f31c9c542217388876d87b6f4d35927559b7ad4074fae0ece72cf31"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.3/manifest.json",
+      "source_git_blob": "e1cb332b21556e7f9de6ed735be3c0d2cbb45a0b",
+      "sha256": "42f33925c31c5b0d3e43c22e3d2c1689e83f1cb937b512083ea1fa55a88f0012"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.3/private_replay_summary.json",
+      "source_git_blob": "2ef308177e84f8ae1034ab61f684c3340fce7d8f",
+      "sha256": "ca43ed8703a24d7f3ac31c86cf457ecef11651e21392a9e1f5bae342f677fa45"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.3/rape_group_source.json",
+      "source_git_blob": "d3370990473a8e680f8bc2cf17a85896716b5f36",
+      "sha256": "78131e3362b71fcb31a1dc829f93f77ee85593916e3dee715e7b3d01a4b10903"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.3/rape_owner_policy.json",
+      "source_git_blob": "81c5253bf7768f7bbc7e754d1e7a1cfef14f4012",
+      "sha256": "ee12a88b5d1f2bceabc4016644faa86cccecfcea944fc57c2abdc3989d656f74"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.3/reproduce_demo.py",
+      "source_git_blob": "4ef136d890f9098b359130a468f019cf3b854f87",
+      "sha256": "3ba4c0511a18c70eca9df32829592b6eb537179d47339b87d213ef3d5b146bf9"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.3/seed_defaults.json",
+      "source_git_blob": "cb3d7b3f0c17ea82422ede5b1a09fe0281fbffc1",
+      "sha256": "43594477ed9ed58acb317a0c815c06a1f32fc2a9e0e9d4e9e20b76f74161cdd4"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.3/test_demo.py",
+      "source_git_blob": "7b79b8f9471d9f07d3ccd8ba56077ac992f9e29b",
+      "sha256": "f32504f1e037a6e13afe835f2d71920c3a2a8b5cc8ce931f31d5cf47ef89e442"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.3/test_results.txt",
+      "source_git_blob": "f9d0581c2ec4180c7bb3b6d81d4b3200f6e54fe2",
+      "sha256": "0a6834af2a6b70d155cc3b0205e773505db435629453dab5ce3263dddedc468d"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.4/IMPLEMENTATION_DELTA_UA.md",
+      "source_git_blob": "83dd9afbe276973befe8d0713bcc61b6c092c4fb",
+      "sha256": "2c2ec838744d112609c06d8302546be3afa1dd31df31efab509a30f94336f6ea"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.4/README_UA.md",
+      "source_git_blob": "0a9adfee8ea5db089af84d95853eafbd073a0681",
+      "sha256": "76aaa46fb440f55c0d44e216d3e996171d809096831d7227d1023f92db44882f"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.4/case_inputs.json",
+      "source_git_blob": "4131e726a0f00d9051e1c4f64a592c048b491c96",
+      "sha256": "0e5599833b121e82b11b0806040fee7dc582778abac2908ac26442d41961e289"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.4/manifest.json",
+      "source_git_blob": "a96edaca2526cfad615ff5834784af81239d4fe8",
+      "sha256": "fcfa0dfcad6c512b48df3356c14e1098f5e3a05c7605e31c31541a9b8edee131"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.4/model.json",
+      "source_git_blob": "748721137c4db4a0ed7a0207cc2cdaeaedf0412c",
+      "sha256": "ac00ee41999cb0bbf1ee4b76353c0c90018e8c9c8f450b15cca82340919c05f0"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.4/reference.py",
+      "source_git_blob": "b7d5acbb6dbc69709620a3192815009bed740d04",
+      "sha256": "929ccf08fb4f7f0fabdf4a11a5634fd35d31f9bc372265b0d23a3f380fdf154c"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.4/results.json",
+      "source_git_blob": "d96fc2d3bfec78393523c57db5d53a22ee528b9b",
+      "sha256": "16b2a6e5416e7f209bf457d9ee2ee37d69a06cf93187333e480911356111bc74"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.4/test_reference.py",
+      "source_git_blob": "08e8798824fe328799ff35341bc327c1572780cd",
+      "sha256": "93f40efe9612471fa11e273f79a8fd1ffd5e23a90bc2b274f5cc6368813e8e7e"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.4/test_results.txt",
+      "source_git_blob": "7c833e33f21b7bb9e1851e601891fe0537d54d85",
+      "sha256": "8038c60b259acfa7ea8425c227f52e0fb96bddd879a51ea06f20101598af5584"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.4/weather_features.json",
+      "source_git_blob": "613b5ad8da0bc545c15e7223c644d50858352329",
+      "sha256": "2ebe88ccca0fc89267aed4d757307195d0ecc901d69632fdc80ec14bf8cad89c"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.5/NEXT_EXECUTION_UA.md",
+      "source_git_blob": "6123607f49a307382da7ce32c016cedac70ee9d6",
+      "sha256": "22415163f1580e438e55ba4ebf8818d0d01bc4ba5df03fbe1808207d54a73a87"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.5/README_UA.md",
+      "source_git_blob": "0912f60033dd3aaba50d511239cb7e3d4ab895d7",
+      "sha256": "5c9d33bef7254b7d5b4511c0fa44d211d99dd3d928f3b745f884521a41741e81"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.5/comparator_results.json",
+      "source_git_blob": "cf8e2a912fcc4c3da5355d98e1d36579d429714a",
+      "sha256": "8f220527858042f0d33b9e4f8b4579fdef585d666a61c6ed4c780136c5bf65b2"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.5/compare_controls.py",
+      "source_git_blob": "6928c5e43de79faff23edd1bdd06f0bfa1417484",
+      "sha256": "3a47c1ef91d1f81fa112244dc8ee47a2c5a8f5e90a8f8d95ca9543bc5e232681"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.5/extract_weather.py",
+      "source_git_blob": "a1e17c56a6a1fa3a7a90307cc16d6f4ce9ea6a08",
+      "sha256": "ce138935883945edcd426dfd204d36756a67ee6805c919e4e778d18d5061df15"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.5/manifest.json",
+      "source_git_blob": "4b250b11a149acc21a1172c2400f647bd17480e7",
+      "sha256": "1f414cf505ab80deb373aec4ab011fdd79a992c3af69a7243a7ab475ed2402f8"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.5/test_controls_export.py",
+      "source_git_blob": "44719a1c2a0fe6115495b9ad15b53ab4f207aede",
+      "sha256": "ee4f581d04b28ed1dd80777133d2113f92087d5dfa09b13a810b1c7def3cebd8"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/2026-10-12.5/test_results.txt",
+      "source_git_blob": "0ac2a785591115fdd0c94360c0deaf6c4f3ed991",
+      "sha256": "90fed02ae4a347b87ca5b7ba24f589076685d1de30cf0b4e6116fd8be63cd73d"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/CLAUDE2_D1_COMPLETION_PROMPT_UA.md",
+      "source_git_blob": "8fe14b5537c98b3b42da85271f852ee471a0eaf8",
+      "sha256": "25c8e956b7403ea8ecb27b26adf46abc4aa5a4c8b69693c22be44a77e7a4d377"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/D1_KNOWLEDGE_MAP_UA.md",
+      "source_git_blob": "2b0365f78eeefea10f7805d88794cf694d6cd2f7",
+      "sha256": "6bb25148e58d880ba53f321e9cabaee9be750fbfae75f660a1b149f63867ddd2"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/D1_KNOWLEDGE_SOURCES.json",
+      "source_git_blob": "57ed074a016a667415edc02913e777f1e7aa8f3a",
+      "sha256": "3fcb64d92635507f8802c9155bc18191c5cb9dfe108a96523d46d7e59e49424f"
+    },
+    {
+      "path": "docs/product/implementation/d1-method/README.md",
+      "source_git_blob": "148830b738a5d1e55357cdd145540fa598a541c4",
+      "sha256": "f8fc5ecece1629da3e29b7128fda1067c7c64ba2cc3e2f86e28fb3d97a29e503"
+    }
+  ],
+  "navigation_replaced_with_current": [
+    "README.md",
+    "D1_KNOWLEDGE_MAP_UA.md",
+    "D1_KNOWLEDGE_SOURCES.json"
+  ],
+  "original_navigation_preserved_suffix": "_2026-10-12_HISTORICAL"
+}
