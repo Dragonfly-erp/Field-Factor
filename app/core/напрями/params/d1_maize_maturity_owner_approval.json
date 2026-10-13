@@ -1,0 +1,173 @@
+{
+  "schema": "fieldfactor.d1.maize.maturity.owner-approval-record/v1",
+  "record_version": "2026-10-13.2",
+  "record_date": "2026-10-13",
+  "timezone": "Europe/Kyiv",
+  "approval_origin": "explicit Owner message in current ChatGPT conversation, 2026-10-13",
+  "proof_type": "chat_owner_statement_not_cryptographic_signature",
+  "status": "OWNER_APPROVED_LOW_METHOD",
+  "method_id": "FIELDFACTOR_D1_MAIZE_MATURITY_LOW_V1_0",
+  "method_scope": "MAIZE_GRAIN; GENOTYPE_MATURITY_ONLY",
+  "method_approval": true,
+  "owner_statements_verbatim": {
+    "A": "затверджую 5 груп M1–M5, їхні інтервали, окремий modified-годинник і правила кваліфікації як LOW",
+    "Б": "затверджую запропонований початок і два кінці теплового сезону як LOW-проксі",
+    "В": "затверджую кліматичні періоди 20+15, 80%/20%, без обов’язкового 30-річного вето",
+    "boundary": "Це методичне погодження, не GO на реалізацію чи merge."
+  },
+  "authoritative_policy": "This decision record supersedes the proposal PENDING statuses ONLY for decisions A/B/C. The frozen proposal remains historical evidence with its original bytes and hashes; do not rewrite it in place.",
+  "frozen_proposal": {
+    "proposal_version": "2026-10-13.1",
+    "contract_path_in_source_archive": "01_OWNER_APPROVAL_FULL_CONTRACT.md",
+    "contract_sha256": "2e5418388c0ffd5943c1187bcc4b1dca58961d4bfa5ffa7265c035604cd3fed3",
+    "contract_word_sha256": "732f0e00fad51d359d4a9bd4d1172278d5cadeaf972c26cc6ee9562831650434",
+    "parameter_path_in_source_archive": "research/FieldFactor_D1_Maize_LOW_parameters.json",
+    "parameter_sha256": "67e4abf68066f716ddef0fee0fdd639ff41266ab38782091fe19564fea2040d6",
+    "pending_record_sha256": "c18c42be76eee3c6b6b0bad0670f22a3a6dc4102267ae100805188367b1e170e",
+    "source_archive_filename": "FieldFactor_D1_Maize_OWNER_CLAUDE_HANDOFF_2026-10-13.zip",
+    "source_archive_sha256": "4f4dbbf808fa9012f3dba8ec00f4d66d575f16123a747163a6660df8eeea8550",
+    "raw_weather_sha256": "d56428092eb9fce50cd64b3c54b1f4f9a24e5aa630cc1199b553dda100a64d00"
+  },
+  "approval_decisions": {
+    "A": {
+      "approval_status": "OWNER_APPROVED_LOW_METHOD",
+      "approved_groups": [
+        {
+          "id": "M1",
+          "name_ua": "Дуже рання",
+          "thermal_requirement_C_day": [
+            950,
+            1150
+          ]
+        },
+        {
+          "id": "M2",
+          "name_ua": "Рання",
+          "thermal_requirement_C_day": [
+            1100,
+            1350
+          ]
+        },
+        {
+          "id": "M3",
+          "name_ua": "Середньорання",
+          "thermal_requirement_C_day": [
+            1250,
+            1500
+          ]
+        },
+        {
+          "id": "M4",
+          "name_ua": "Середньостигла",
+          "thermal_requirement_C_day": [
+            1400,
+            1650
+          ]
+        },
+        {
+          "id": "M5",
+          "name_ua": "Пізня",
+          "thermal_requirement_C_day": [
+            1550,
+            1800
+          ]
+        }
+      ],
+      "units": "degC_day",
+      "thermal_clock": {
+        "id": "FF_D1_MAIZE_GDD10_MODIFIED_30_10_PROPOSED",
+        "formula": "max(0, (min(30,max(10,Tmax_C)) + max(10,Tmin_C))/2 - 10)",
+        "start_event": "SOWING_DAY_INCLUDED",
+        "target": "NORMAL_R6_MAXIMUM_KERNEL_DRY_MASS",
+        "temperature_inputs": [
+          "Tmax_C",
+          "Tmin_C"
+        ],
+        "clock_scope": "isolated D1 maize maturity only; no global replacement"
+      },
+      "group_assignment": "specific non-FAO qualifying evidence with source, date, clock/stage compatibility and explicit expert judgement where needed; FAO alone and marketing label alone insufficient",
+      "evidence_level": "LOW; expert group boundaries not observed cultivar biological constants"
+    },
+    "B": {
+      "approval_status": "OWNER_APPROVED_LOW_METHOD",
+      "priority": "documented local optimal sowing window known at decision cutoff; otherwise proposed climate proxy",
+      "proxy_variable": "daily Tmean of air from file, not midpoint of Tmax and Tmin",
+      "threshold_C": 10,
+      "consecutive_days": 7,
+      "search_period_inclusive": "03-01..06-30",
+      "anchor": "SEVENTH_CONFIRMING_DAY",
+      "window_calendar_days": 10,
+      "sowing_offsets_days": [
+        0,
+        5,
+        9
+      ],
+      "frost_start_month_day": "08-01",
+      "frost_tmin_C": [
+        0.0,
+        -2.2
+      ],
+      "frost_day_excluded_from_accumulation": true,
+      "end_event_independent_of_group_requirement": true,
+      "frost_semantics": "climatological LOW screening limits, not measured cessation of kernel fill",
+      "sowing_date_semantics": "LOW thermal window proxy, not agronomic permission to enter field"
+    },
+    "C": {
+      "approval_status": "OWNER_APPROVED_LOW_METHOD",
+      "primary_climate_years": 20,
+      "sensitivity_climate_years": 15,
+      "as_of_2026_primary": [
+        2006,
+        2025
+      ],
+      "as_of_2026_sensitivity": [
+        2011,
+        2025
+      ],
+      "periods_overlap_and_are_not_independent": true,
+      "scenario_dimensions": {
+        "periods": 2,
+        "sowing_offsets": 3,
+        "frost_endpoints": 2
+      },
+      "scenario_count": 12,
+      "fit": "min(f_U across 12 scenarios) >= 0.8",
+      "mismatch": "max(f_L across 12 scenarios) <= 0.2 AND all scenario medians(R) < L",
+      "borderline": "all other complete qualified scenarios; never a numeric midpoint rule",
+      "insufficient": "unqualified group, unknown genotype or weather, incompatible clock, missing scenario data",
+      "30_year_climate": "descriptive sensitivity ONLY; no automatic veto",
+      "denominator": "complete actual years in each climate window; no pooling points; no partial 2026",
+      "decision_type": "risk policy, not biological constant"
+    }
+  },
+  "preexisting_owner_decisions": {
+    "conditional_maturity_loss_percent_low_high": [
+      3,
+      5
+    ],
+    "conditional_maturity_loss_central_percent": null,
+    "approval_status": "OWNER_APPROVED_LOW_CONDITIONAL_PREEXISTING",
+    "eligible_only_for": "one named identified genotype, specifically qualified maturity group, confirmed MISMATCH_LOW, no eligible INTERNAL comparison",
+    "no_automatic_penalty_for": "wet grain, unqualified genotype, borderline, FIT, unknown or FAO-only",
+    "seeding_rate_8_crops_and_194_profiles_unchanged": true,
+    "separate_internal_external_past_future": true
+  },
+  "implementation_authority": {
+    "implementation_go": false,
+    "merge_go": false,
+    "git_changes_authorized_by_this_record": false,
+    "push_or_pr_authorized_by_this_record": false,
+    "create_new_prod_parameters_or_model": false,
+    "allowed_now": "read, verify, preserve and prepare exact-head implementation plan only",
+    "future_rule": "After separate explicit Owner GO, integrate within existing Field-Factor PR70, keep source-of-truth singular, run real API/UI/contract acceptance; no merge without separate authorization."
+  },
+  "source_provenance_note": "Original external research anchors retain their evidence classification. Owner approval makes the LOW decision policy accepted; it does not upgrade expert thresholds to measured physiological facts.",
+  "real_hybrids": {
+    "qualified_m1_m5_assignments_from_original_research": 0,
+    "percent_applied": 0,
+    "unknown_not_zero": true
+  },
+  "open_owner_questions": [],
+  "questions_with_qualifications": [],
+  "software_acceptance": "NOT_RUN_AFTER_APPROVAL"
+}

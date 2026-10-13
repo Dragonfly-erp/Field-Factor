@@ -71,3 +71,14 @@ assert(!html.includes('98765'));
 assert(!html.includes('Умовний валовий потенціал'));
 assert(!html.includes('Норма висіву · порівняння з полями'));
 assert(html.includes('Історичне порівняння не є прогнозом'));
+
+// The default overview must not resurrect stale combined tonnes or refusals.
+c.state.decisionChild=null;
+html=c.detail({direction_key:'hybrid',component_assessments:{rate_expert_response:e,maize_maturity:{}},
+ effect_estimates:[{effect_claim_id:'effect.d1.hybrid_and_seeding_rate',diagnostic_contribution_to_yield_gap_t_ha:987.654}],
+ conditional_scenarios:[{is_d1_scenario:true,conditional_delta_y:987.654}]});
+assert(html.includes('Дві складові оцінюються окремо'));
+assert(html.includes('LOW-перевірка стиглості'));
+assert(!html.includes('987'));
+assert(!html.includes('Умовний валовий потенціал'));
+assert(!html.includes('Перевіреного світового дослідження'));

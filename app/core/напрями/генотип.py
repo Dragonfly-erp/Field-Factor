@@ -230,6 +230,8 @@ def характеристики(ідентичність):
         "ear_type": запис.get("ear_type"),
         "genotype_kind": запис.get("genotype_kind"),
         "maturity_group": запис.get("maturity_group"),
+        "genotype_id": к,
+        "maturity_assignment": запис.get("maturity_assignment"),
         "ploidy": запис.get("ploidy") if прочитано else None,
         "source_class": запис.get("source_class"),
         "source_url": запис.get("source_url"),

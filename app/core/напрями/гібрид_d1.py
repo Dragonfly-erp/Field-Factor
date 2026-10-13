@@ -39,6 +39,7 @@ from app.core.напрями import норма_відгук as НВ
 from app.core.напрями import норма_контекст as НК
 from app.core.напрями import норма_книга as КНИГА
 from app.core.напрями import генотип as ГТ
+from app.core.напрями import maize_maturity as МС
 from app.core.напрями import оголошена_практика as ОП
 from app.core.напрями import погода_фази as ПФ
 from app.core.напрями import ріпак_старт as РС
@@ -48,7 +49,7 @@ from app.core.напрями import середовище as СР
 from app.core.напрями import (БЕЗ_ВХОДУ, БЕЗ_МОДЕЛІ, КОНТРАСТ_НЕ_ПРИЧИННИЙ,
                               НЕМАЄ_ЕТАЛОНА)
 
-ВЕРСІЯ = "screen03-d1-hybrid-and-seeding-rate/1.2.0"
+ВЕРСІЯ = "screen03-d1-hybrid-and-seeding-rate/1.3.0"
 ГОРИЗОНТ = "next completed season of the same crop on this field"
 
 # ── КЛАСИ ДОКАЗУ · саме в цьому порядку вони й обираються ────────────────
@@ -557,7 +558,7 @@ def _епохальне_читання(сц):
 
 
 def _генотипна_матриця(сценарне, локальне=None, світове=None,
-                       контекст=None, знак=None):
+                       контекст=None, знак=None, maturity=None):
     """Чотири клітини складової ГЕНОТИП · кожна зі СВОЄЮ підставою.
 
     ЩО БУЛО НЕ ТАК, ДВІЧІ.
@@ -903,9 +904,15 @@ def _генотипна_матриця(сценарне, локальне=None, 
         "future": {"INTERNAL_FARM_EVIDENCE": _внутрішнє("future"),
                    "EXTERNAL_LIBRARY_EVIDENCE": _зовнішнє_майбутнє()},
     }
+    if maturity:
+        for pole in ("past", "future"):
+            # Independent subreading in the existing external cell. Never
+            # overwrite a source demonstration or move it into INTERNAL.
+            клітини[pole]["EXTERNAL_LIBRARY_EVIDENCE"]["maturity_assessment"] = maturity[pole]
     заповнено = sum(
         1 for полюс in клітини for пох in клітини[полюс]
-        if клітини[полюс][пох]["signed_t_ha"] is not None)
+        if клітини[полюс][пох]["signed_t_ha"] is not None
+        or (клітини[полюс][пох].get("maturity_assessment") or {}).get("loss_percent") is not None)
     # ── ЧИМ САМЕ СТОЇТЬ МЕХАНІЗМ · ОКРЕМО ВІД ЗАПОВНЕНОСТІ КАРТКИ ────
     #
     # ЩО БУЛО НЕ ТАК. Матриця оголошувала
@@ -916,6 +923,7 @@ def _генотипна_матриця(сценарне, локальне=None, 
     # якого жодна оголошена область не доходить, — і навпаки, одне
     # демонстраційне число не робить складову завершеною.
     механізм = {
+        "maize_maturity_low_is_implemented": maturity is not None,
         "paired_substitution_reading_is_implemented": парне is not None,
         "forward_era_reading_is_implemented": епоха is not None,
         "both_poles_have_their_own_reading_path": (
@@ -3484,7 +3492,9 @@ def оцінити(ц, дані, знак=None):
     знак = dict(знак if знак is not None else Е3.знак_цілі(ц, дані),
                 season=ц["season"])
 
-    ген = складова(Н.ГЕНОТИП, локальний_генотип(ц, контекст),
+    локальний_ген = локальний_генотип(ц, контекст)
+    maturity = МС.for_field(ц, дані, контекст, локальний_ген.get("status") == ОЦІНЕНО_ЧИСЛОМ)
+    ген = складова(Н.ГЕНОТИП, локальний_ген,
                    світовий(Н.ГЕНОТИП, контекст), контекст)
     норма = складова(Н.ГУСТОТА, локальна_норма(ц, контекст),
                      світовий(Н.ГУСТОТА, контекст), контекст)
@@ -3588,7 +3598,8 @@ def оцінити(ц, дані, знак=None):
         # господарство тут не зашито.
         "genotype_bipolar_2x2": _генотипна_матриця(
             сценарне, локальний_генотип(ц, контекст),
-            світовий(Н.ГЕНОТИП, контекст), контекст, знак),
+            світовий(Н.ГЕНОТИП, контекст), контекст, знак, maturity=maturity),
+        "maize_maturity": maturity,
         # Поверхня провенансу: припущення, якорі, межі переносу. Числа
         # читач бачить у КЛІТИНАХ 2×2, і це та сама відповідь.
         "rate_expert_response": експертний,

@@ -1,0 +1,13 @@
+{
+  "schema": "fieldfactor.d1.maize.implementation-go/v1",
+  "date": "2026-10-14",
+  "implementation_go": true,
+  "merge_go": false,
+  "method_status": "OWNER_APPROVED_LOW_METHOD",
+  "parameters_sha256": "65b86c76c09a2f51dd2e391e7dfbc6acde2852950c5eedc26bb51523d21e9b78",
+  "approval_sha256": "9233956ff45130648c0e020b0ab7372cfdc25137a604103023a8d5e709c138d3",
+  "owner_statement": "Даю GO на впровадження погодженої методики стиглості кукурудзи в PR #70. Доробляй, перевір усю пелюстку й підготуй до злиття. Не мерджи без окремого дозволу. Якщо бракує конкретного агрономічного рішення — запитай. У нас поки не буде гібридів жодних там погоджених.",
+  "authority": "Explicit Owner message in this Codex conversation; separate from the immutable prior NO_GO record.",
+  "qualified_real_genotype_assignments_at_go": 0,
+  "original_runtime_flags_are_historical_not_mutated": true
+}
