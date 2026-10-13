@@ -7,6 +7,8 @@ on:
       - "перевірки/d1_*.py"
       - "перевірки/test_d1_owner_v2.py"
       - "перевірки/test_d1_weather_genotype.py"
+      - "перевірки/test_d1_maize_maturity.py"
+      - "tests/check_screen03_maize_maturity.js"
       - "tests/check_screen03_owner_v2.js"
       - "перевірки/test_напрями_екрана_03.py"
       - "перевірки/ґрунт_модельований.py"
@@ -108,6 +110,10 @@ jobs:
         run: python -X utf8 -m unittest перевірки.test_d1_owner_v2
       - name: D1 weather independence and exact genotype identity
         run: python -X utf8 -m unittest перевірки.test_d1_weather_genotype
+      - name: Owner approved maize maturity and no fabricated assignments
+        run: |
+          python -X utf8 -m unittest перевірки.test_d1_maize_maturity
+          node tests/check_screen03_maize_maturity.js
       - name: Owner v2 visible uncertainty and separate future
         run: node tests/check_screen03_owner_v2.js
       - name: SoilGrids public-region private-point acceptance (synthetic 133 / real ISO units)

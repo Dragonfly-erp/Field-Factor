@@ -533,8 +533,12 @@ class ДжерелоДобовогоРяду(unittest.TestCase):
 
     def test_білий_список_завантажувача_збігається_з_методом(self):
         from app.core.еталон import джерела as ДЖ
+        from app.core.напрями import maize_maturity as МС
+        # Owner GO adds Tmin for the isolated maize clock, not for the
+        # unchanged phase-rainfall method or the yield reference.
         self.assertEqual(set(ДЖ.ДОБОВІ_ПОКАЗНИКИ),
-                         set(ПФ.ДОЗВОЛЕНІ_ПОКАЗНИКИ))
+                         set(ПФ.ДОЗВОЛЕНІ_ПОКАЗНИКИ) | {МС.TMIN})
+        self.assertNotIn(МС.TMIN, ПФ.ДОЗВОЛЕНІ_ПОКАЗНИКИ)
         self.assertEqual(set(ДЖ.ДОБОВІ_ЗАБОРОНЕНІ),
                          set(ПФ.ЗАБОРОНЕНІ_ПОКАЗНИКИ))
 

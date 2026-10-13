@@ -1971,6 +1971,46 @@ window.Фактор03 = (() => {
     INTERNAL_FARM_EVIDENCE:'Власні записи господарства',
     EXTERNAL_LIBRARY_EVIDENCE:'Зовнішня бібліотека доказів',
   };
+  function d1MaizeMaturityMarkup(m) {
+    if(!m)return '';
+    const reasons={
+      MATURITY_GROUP_NOT_QUALIFIED:'Для записаного гібрида ще немає погодженого віднесення до групи стиглості. Штраф не призначено.',
+      GENOTYPE_IDENTITY_UNKNOWN_OR_MIXED:'Один конкретний гібрид не визначений у записі. Штраф не призначено.',
+      SPECIFIC_GENOTYPE_ASSIGNMENT_NOT_APPROVED:'Віднесення цього гібрида до групи ще не погоджене.',
+      FIELD_WEATHER_POINT_UNMAPPED:'Поле не прив’язане до погодної точки.',
+      WEATHER_ARRAYS_ABSENT_OR_UNALIGNED:'Немає повних узгоджених добових температур.',
+      WEATHER_DATES_DUPLICATE_UNSORTED_OR_GAPPED:'У датах погодного ряду є пропуски, повторення або порушення порядку.',
+      WEATHER_TMAX_BELOW_TMIN:'У погодному ряді максимальна температура нижча за мінімальну.',
+      REQUIRED_CLIMATE_SCENARIOS_INCOMPLETE:'Не всі необхідні кліматичні сценарії мають повні дані.',
+      LOCAL_OPTIMAL_WINDOW_UNQUALIFIED_AT_CUTOFF:'Місцеве оптимальне вікно сівби не підтверджене на дату оцінки.',
+      GROUP_ASSIGNMENT_AMBIGUOUS:'Джерельна потреба допускає кілька груп; обґрунтований вибір не зафіксований.',
+      OUTSIDE_GROUP_LIBRARY:'Потреба гібрида не вкладається в погоджену групу.',
+      PASSPORT_CLOCK_OR_STAGE_INCOMPATIBLE:'Паспорт використовує інший спосіб підрахунку тепла або іншу фазу стиглості.',
+      PASSPORT_THERMAL_INTERVAL_UNKNOWN:'Теплову потребу з паспорта не встановлено.',
+      NON_FAO_ASSIGNMENT_EVIDENCE_INCOMPLETE:'Бракує джерельного обґрунтування групи; одного ФАО недостатньо.',
+      PHENOLOGY_OR_EXPERT_RATIONALE_INCOMPLETE:'Не завершене фенологічне або експертне обґрунтування групи.',
+      ASSIGNMENT_NOT_AVAILABLE_AT_ASSESSMENT_DATE:'Погодження групи або його джерело не були доступні на дату оцінки.',
+      ELIGIBLE_INTERNAL_COMPARISON_EXISTS:'Є придатне власне порівняння: додатковий зовнішній відсоток не призначається.'
+    };
+    const labels={FIT:'Відповідає в межах LOW-методу',MISMATCH_LOW:'Невідповідність підтверджена в межах LOW-методу',BORDERLINE:'Прикордонно',INSUFFICIENT:'Недостатньо відомостей'};
+    const p=m.loss_percent,has=p&&isApiNumber(p.min)&&isApiNumber(p.max);
+    const reason=reasons[m.percent_withheld_reason]||reasons[m.reason_code];
+    const c=m.climate||{},rows=m.scenarios?.length?m.scenarios:(c.scenarios||[]);
+    const n=(v,d=1)=>isApiNumber(v)?esc(Number(v).toFixed(d)):'—';
+    const evidence=m.qualification?.assignment?.assignment_evidence||{};
+    const table=rows.length?`<table><thead><tr><th>Період</th><th>Сівба</th><th>Осіння межа</th><th>Повних років</th><th>Медіана тепла, °C·д</th><th>P10–P90, °C·д</th><th>До нижньої / верхньої потреби</th></tr></thead><tbody>${rows.map(s=>`<tr><td>${esc(s.from_year)}–${esc(s.to_year)}</td><td>${esc(s.sowing_md)}</td><td>${n(s.frost_threshold_c)} °C</td><td>${esc(s.n)} / ${esc(s.n_expected)}</td><td>${n(s.median)}</td><td>${n(s.quantiles?.['0.1'])}–${n(s.quantiles?.['0.9'])}</td><td>${isApiNumber(s.f_L)?n(s.f_L*100,0)+'%':'—'} / ${isApiNumber(s.f_U)?n(s.f_U*100,0)+'%':'—'}</td></tr>`).join('')}</tbody></table>`:'';
+    return `<section class="е03-maize-maturity"><h5>Стиглість кукурудзи · експертна LOW-оцінка</h5><p>${esc(labels[m.state]||'Недостатньо відомостей')}</p>`
+      +(has?`<p><b>Умовна оцінка втрат: ${n(p.min,0)}–${n(p.max,0)}%</b>. Центральне значення не визначене; це не вимір втрати на полі.</p>`:`<p>${esc(reason||'Відсоткова оцінка не призначена. Це не означає нульових втрат.')}</p>`)
+      +(has?'':`<small>Відсутність штрафу не доводить нульового впливу.</small>`)
+      +`<p>Погода до ${esc(m.weather_knowledge_cutoff||'невідомої дати')}; ${m.historical_interpretation==='CURRENT_CLIMATE_CONDITIONAL_FUTURE_NOT_FORECAST'?'типовий майбутній кліматичний сценарій, не прогноз погоди':'ретроспективна оцінка сучасною методикою лише за попередніми сезонами'}. Погода — модельований сітковий ряд.</p>`
+      +(c.reason_code?`<p>Погодні дані: ${esc(reasons[c.reason_code]||'потрібні сценарії не підтверджені')}.</p>`:'')
+      +`<details><summary>Підстави оцінки та кліматичні сценарії (${rows.length})</summary>`
+      +`<p>Група: ${esc(m.group_id||'не погоджена')}. Теплова потреба: ${m.requirement_C_day?m.requirement_C_day.map(v=>n(v,0)).join('–')+' °C·д':'не встановлена'}.</p>`
+      +`<p>Фізіологічна стиглість R6; вологість зерна, сушіння й дата збирання не є підставою цього штрафу. Сівба: ${c.window_source==='DOCUMENTED_LOCAL_OPTIMUM'?'документоване місцеве оптимальне вікно':'кліматичний наближений орієнтир'}.</p>`
+      +`<p>Метод тепла: ${esc(c.formula||'—')}; ${esc(c.clock_id||'—')}. Медіани рахуються з річних сум. Частоти описують минулі роки, а не ймовірність наступного врожаю.</p>`
+      +`<p>Обґрунтування групи: ${esc(evidence.non_fao_basis||'відсутнє')}. Джерело: ${esc(evidence.source||'не задане')}. Перенесення: ${esc(evidence.transfer_assumption||'не задане')}.</p>`
+      +table+`</details><small>Тонни й гривні цим методом не визначені. Оцінка не додається до втрат від норми висіву.</small></section>`;
+  }
   function d1GenoCell(cell,origin) {
     const підпис=d1GenoOriginWords[origin]||origin;
     if(!cell)
@@ -1979,9 +2019,10 @@ window.Фактор03 = (() => {
     const n=є?Number(cell.signed_t_ha):null;
     const знак=n===null?'unknown':n>0?'positive':n<0?'negative':'neutral';
     const стан=d1GenoCellStates[String(cell.state||'').trim()];
-    const тіло=є
+    const maturity=d1MaizeMaturityMarkup(cell.maturity_assessment);
+    const тіло=maturity+(є
       ? `<strong class="${знак}">${esc(d1SignedTonnes(cell.signed_t_ha))}</strong><small>${esc(стан||apiText(cell.state)||'')}</small>`
-      : `<em>Числа немає</em><small>${esc(стан||apiText(cell.state)||'причина не названа')}</small>`;
+      : `<em>Окремого джерельного числа немає</em><small>${esc(стан||apiText(cell.state)||'причина не названа')}</small>`);
     const чому=!є&&cell.why_absent
       ? `<small>${esc(ukrainianApiText(cell.why_absent)||d1CellReason(cell.why_absent)||'')}</small>`:'';
     /* ЧАС, ПАРА, БАЗИС, КОНТЕКСТ І МЕТОД · САМЕ ВОНИ РОБЛЯТЬ ЧИСЛО
@@ -2308,6 +2349,12 @@ window.Фактор03 = (() => {
        у цій деталі не показано. */
     const rateChild=state.decisionChild==='Норма висіву'&&direction.direction_key==='hybrid';
     const genotypeChild=state.decisionChild==='Гібрид / сорт'&&direction.direction_key==='hybrid';
+    if(direction.direction_key==='hybrid'&&!rateChild&&!genotypeChild
+        &&direction.component_assessments?.rate_expert_response?.owner_matrix_version){
+      // The component readings are authoritative. A legacy combined effect
+      // cannot summarize either the owner rate matrix or the maturity method.
+      return `<div class="е03-direction-detail"><h3>Гібрид / сорт і норма висіву</h3><p>Дві складові оцінюються окремо. Оберіть одну, щоб побачити записану практику, результат і підстави.</p>${d1RateChildMarkup(direction)}<p><b>Норма висіву:</b> погоджена матриця умов, власні порівняння та експертний діапазон LOW.</p><p><b>Гібрид / сорт:</b> ідентичність, джерельні характеристики й власні порівняння${direction.component_assessments.maize_maturity?'; для кукурудзи також погоджена LOW-перевірка стиглості':''}.</p><p>У кожної складової — окремі минула й майбутня оцінки, власні та зовнішні докази. Їх не додають в одну втрату. Відсутня оцінка не означає нульових втрат.</p></div>`;
+    }
     const вид=rateChild?d1RateScopedDirection(direction):genotypeChild?d1GenotypeScopedDirection(direction):direction;
     const response=вид.conditional_response;
     const blocked=[...(direction.missing_model_reasons||[]),...(direction.missing_inputs||[])];

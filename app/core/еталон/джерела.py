@@ -129,6 +129,7 @@ def _прочитати_ряд_30(корінь, farm_id):
     "precipitation_sum (mm)",
     "temperature_2m_mean (°C)",
     "temperature_2m_max (°C)",
+    "temperature_2m_min (°C)",  # Owner GO: isolated D1 maize maturity clock
     "shortwave_radiation_sum (MJ/m²)",
 )
 ДОБОВІ_ЗАБОРОНЕНІ = (
@@ -159,7 +160,7 @@ def _прочитати_добовий(корінь, farm_id):
         "why_not": "the yield reference never reads this series; putting it "
                    "in the reference fingerprint would claim the reference "
                    "stands on data it does not touch",
-        "used_for": "pre-sowing phase climate for seeding-rate suitability",
+        "used_for": "pre-sowing phase climate and isolated D1 maize maturity LOW",
         "indicators_read": list(ДОБОВІ_ПОКАЗНИКИ),
         "indicators_present_but_not_read": [x for x in ДОБОВІ_ЗАБОРОНЕНІ
                                              if x not in ДОБОВІ_МОДЕЛЬОВАНІ_LOW],

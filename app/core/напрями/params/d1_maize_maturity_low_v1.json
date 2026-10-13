@@ -1,0 +1,885 @@
+{
+  "schema": "fieldfactor.d1.maize-maturity-low-proposal/v1",
+  "version": "2026-10-13.1",
+  "status": "OWNER_APPROVED_LOW_METHOD_NOT_DEPLOYED",
+  "runtime_activation_allowed": false,
+  "purpose_ua": "Перевірка достатності теплового сезону для нормальної фізіологічної стиглості кукурудзи на зерно; не прогноз урожаю.",
+  "scope": {
+    "crop": "MAIZE_GRAIN",
+    "component": "GENOTYPE_MATURITY_ONLY",
+    "seeding_rate_changes": false,
+    "repo_mutations": false,
+    "not_modelled": [
+      "yield",
+      "drydown",
+      "water_balance",
+      "harvest_operations",
+      "early_hybrid_opportunity_cost"
+    ]
+  },
+  "input": {
+    "file": "weather_daily_no_location.json",
+    "sha256": "d56428092eb9fce50cd64b3c54b1f4f9a24e5aa630cc1199b553dda100a64d00",
+    "origin": "Open-Meteo historical archive",
+    "evidence_origin": "MODELLED_REANALYSIS_NOT_FIELD_MEASUREMENT",
+    "underlying_model": null,
+    "units_source": "file variables metadata",
+    "point_count": 7,
+    "point_days": 91301,
+    "first_date": "1991-01-01",
+    "last_date": "2026-09-16",
+    "location_lookup_allowed": false
+  },
+  "repo_read_receipt": {
+    "agroplace_weather_commit": "6b1336928b7ecda39763356ae996c23052d82302",
+    "main_comparison": "IDENTICAL",
+    "fieldfactor_pr70_head": "d16c49b4f6108e2b0bb883cf87cdcfeb64f99302",
+    "fieldfactor_pr71_head": "e881bf27eb9958aea310811ae86870f242fba6f8",
+    "both_prs": "OPEN_DRAFT_NOT_MERGED",
+    "existing_fieldfactor_all_clocks_audited": false,
+    "scope_note": "Read requested method/code sections, not a whole-repository runtime audit."
+  },
+  "thermal_clock": {
+    "id": "FF_D1_MAIZE_GDD10_MODIFIED_30_10_PROPOSED",
+    "approval_status": "OWNER_APPROVED_LOW_METHOD",
+    "unit": "degC_day",
+    "formula": "max(0, (min(30,max(10,Tmax_C)) + max(10,Tmin_C))/2 - 10)",
+    "start_event": "sowing day included",
+    "target": "NORMAL_R6_MAXIMUM_KERNEL_DRY_MASS",
+    "stage_caveat": "Premature black layer after frost/stress is not proof of normal dry-matter completion.",
+    "source_ids": [
+      "S01",
+      "S02",
+      "S03"
+    ],
+    "base_c": {
+      "value": 10,
+      "unit": "degC",
+      "formula": "lower threshold before averaging",
+      "source_ids": [
+        "S01"
+      ],
+      "approval_status": "OWNER_APPROVED_LOW_METHOD",
+      "evidence_kind": "SOURCE_DEFINED_METHOD",
+      "applicability": "This proposed modified clock"
+    },
+    "max_cap_c": {
+      "value": 30,
+      "unit": "degC",
+      "formula": "Tmax'=min(30,max(10,Tmax))",
+      "source_ids": [
+        "S01"
+      ],
+      "approval_status": "OWNER_APPROVED_LOW_METHOD",
+      "evidence_kind": "SOURCE_DEFINED_METHOD",
+      "applicability": "This proposed modified clock"
+    },
+    "min_floor_c": {
+      "value": 10,
+      "unit": "degC",
+      "formula": "Tmin'=max(10,Tmin)",
+      "source_ids": [
+        "S01"
+      ],
+      "approval_status": "OWNER_APPROVED_LOW_METHOD",
+      "evidence_kind": "SOURCE_DEFINED_METHOD",
+      "applicability": "This proposed modified clock"
+    },
+    "domain": "Temperate grain maize; reject a season with Tmin>30°C for this transfer instead of untested extrapolation.",
+    "reason": "Primary R6 anchors use modified US clock; both plant demand and local resource use the same clock.",
+    "unit_conversion": {
+      "value": 1.8,
+      "unit": "degF_day per degC_day",
+      "formula": "GDD_C=GDD_F/1.8; no subtraction of 32",
+      "source_ids": [
+        "S01",
+        "S02"
+      ],
+      "approval_status": "SOURCE_DEFINED",
+      "evidence_kind": "EXACT_UNIT_CONVERSION",
+      "applicability": "Only identical formulas/start/target; not a conversion between different clocks"
+    },
+    "comparison_only_clock": {
+      "id": "GDD10_M1_NO_CAP",
+      "formula": "max(0,(Tmax_C+Tmin_C)/2-10)",
+      "source_ids": [
+        "G03"
+      ],
+      "requirements_in_this_clock": null,
+      "allow_group_comparison": false,
+      "changes_other_products": false
+    }
+  },
+  "groups": [
+    {
+      "id": "M1",
+      "name_ua": "Дуже рання",
+      "requirement": {
+        "value": [
+          950,
+          1150
+        ],
+        "unit": "degC_day",
+        "formula": "L<=thermal requirement to normal R6<=U",
+        "source_ids": [
+          "S04"
+        ],
+        "approval_status": "OWNER_APPROVED_LOW_METHOD",
+        "evidence_kind": "EXPERT_ENVELOPE_WITH_EXTERNAL_ANCHORS",
+        "applicability": "Temperate grain maize; individually qualified group assignment; overlaps intentional; no universal mapping from regional catalogue labels"
+      },
+      "clock_id": "FF_D1_MAIZE_GDD10_MODIFIED_30_10_PROPOSED",
+      "stage": "NORMAL_R6",
+      "start": "SOWING_DAY_INCLUDED",
+      "rationale_ua": "Дуже короткий цикл: попередня опора E080Q1 ≈1006 за явного припущення годинника. 950 і1150 — експертний обвід, не спостережені крайні значення.",
+      "empirically_validated_in_supplied_weather": false,
+      "is_statistical_confidence_interval": false
+    },
+    {
+      "id": "M2",
+      "name_ua": "Рання",
+      "requirement": {
+        "value": [
+          1100,
+          1350
+        ],
+        "unit": "degC_day",
+        "formula": "L<=thermal requirement to normal R6<=U",
+        "source_ids": [
+          "S05",
+          "S01"
+        ],
+        "approval_status": "OWNER_APPROVED_LOW_METHOD",
+        "evidence_kind": "EXPERT_ENVELOPE_WITH_EXTERNAL_ANCHORS",
+        "applicability": "Temperate grain maize; individually qualified group assignment; overlaps intentional; no universal mapping from regional catalogue labels"
+      },
+      "clock_id": "FF_D1_MAIZE_GDD10_MODIFIED_30_10_PROPOSED",
+      "stage": "NORMAL_R6",
+      "start": "SOWING_DAY_INCLUDED",
+      "rationale_ua": "Короткий цикл: E085Z5 ≈1189 за припущення; широкий нижній обвід узгоджується з короткосезонним масштабом. Межі1100/1350 експертні.",
+      "empirically_validated_in_supplied_weather": false,
+      "is_statistical_confidence_interval": false
+    },
+    {
+      "id": "M3",
+      "name_ua": "Середньорання",
+      "requirement": {
+        "value": [
+          1250,
+          1500
+        ],
+        "unit": "degC_day",
+        "formula": "L<=thermal requirement to normal R6<=U",
+        "source_ids": [
+          "S01",
+          "S03",
+          "S06"
+        ],
+        "approval_status": "OWNER_APPROVED_LOW_METHOD",
+        "evidence_kind": "EXPERT_ENVELOPE_WITH_EXTERNAL_ANCHORS",
+        "applicability": "Temperate grain maize; individually qualified group assignment; overlaps intentional; no universal mapping from regional catalogue labels"
+      },
+      "clock_id": "FF_D1_MAIZE_GDD10_MODIFIED_30_10_PROPOSED",
+      "stage": "NORMAL_R6",
+      "start": "SOWING_DAY_INCLUDED",
+      "rationale_ua": "Перехід до повнішого сезону: пряма опора UMN1306–1333, E094Z4≈1328; верх1500 — пряма загальна R6-опора NCH40. Межі класу експертні.",
+      "empirically_validated_in_supplied_weather": false,
+      "is_statistical_confidence_interval": false
+    },
+    {
+      "id": "M4",
+      "name_ua": "Середньостигла",
+      "requirement": {
+        "value": [
+          1400,
+          1650
+        ],
+        "unit": "degC_day",
+        "formula": "L<=thermal requirement to normal R6<=U",
+        "source_ids": [
+          "S02",
+          "S03",
+          "S07",
+          "S08"
+        ],
+        "approval_status": "OWNER_APPROVED_LOW_METHOD",
+        "evidence_kind": "EXPERT_ENVELOPE_WITH_EXTERNAL_ANCHORS",
+        "applicability": "Temperate grain maize; individually qualified group assignment; overlaps intentional; no universal mapping from regional catalogue labels"
+      },
+      "clock_id": "FF_D1_MAIZE_GDD10_MODIFIED_30_10_PROPOSED",
+      "stage": "NORMAL_R6",
+      "start": "SOWING_DAY_INCLUDED",
+      "rationale_ua": "Повний помірний цикл: Pioneer1433/1517, NCH40 R6=1500, E104D5≈1431; 1400–1650 — експертна оболонка.",
+      "empirically_validated_in_supplied_weather": false,
+      "is_statistical_confidence_interval": false
+    },
+    {
+      "id": "M5",
+      "name_ua": "Пізня",
+      "requirement": {
+        "value": [
+          1550,
+          1800
+        ],
+        "unit": "degC_day",
+        "formula": "L<=thermal requirement to normal R6<=U",
+        "source_ids": [
+          "S09",
+          "S03"
+        ],
+        "approval_status": "OWNER_APPROVED_LOW_METHOD",
+        "evidence_kind": "EXPERT_ENVELOPE_WITH_EXTERNAL_ANCHORS",
+        "applicability": "Temperate grain maize; individually qualified group assignment; overlaps intentional; no universal mapping from regional catalogue labels"
+      },
+      "clock_id": "FF_D1_MAIZE_GDD10_MODIFIED_30_10_PROPOSED",
+      "stage": "NORMAL_R6",
+      "start": "SOWING_DAY_INCLUDED",
+      "rationale_ua": "Довгий цикл: NK1732/G17M19≈1569 за припущення; верх1800 — найслабше підтверджена, явно експертна межа, НЕ перевірений R6-поріг з Table1.",
+      "empirically_validated_in_supplied_weather": false,
+      "is_statistical_confidence_interval": false
+    }
+  ],
+  "window": {
+    "status": "OWNER_APPROVED_LOW_METHOD",
+    "type": "CLIMATOLOGICAL_THERMAL_SOWING_PROXY_NOT_YIELD_OPTIMUM",
+    "temperature_variable": "tmean_c",
+    "threshold_c": {
+      "value": 10,
+      "unit": "degC",
+      "formula": "Tmean_air>=10",
+      "source_ids": [
+        "G04",
+        "S13"
+      ],
+      "approval_status": "OWNER_APPROVED_LOW_METHOD",
+      "evidence_kind": "EXPERT_POLICY",
+      "applicability": "March–June air transition; not soil temperature"
+    },
+    "sustain_days": {
+      "value": 7,
+      "unit": "calendar_day",
+      "formula": "7 consecutive finite actual calendar dates satisfying threshold",
+      "source_ids": [
+        "G04"
+      ],
+      "approval_status": "OWNER_APPROVED_LOW_METHOD",
+      "evidence_kind": "EXPERT_POLICY",
+      "applicability": "Historical weather, first qualifying run"
+    },
+    "search_months": {
+      "value": [
+        3,
+        6
+      ],
+      "unit": "calendar_month",
+      "formula": "March 1 through June 30 inclusive",
+      "source_ids": [
+        "G04"
+      ],
+      "approval_status": "OWNER_APPROVED_LOW_METHOD",
+      "evidence_kind": "EXPERT_POLICY",
+      "applicability": "Spring temperate maize"
+    },
+    "date_used": "seventh day (confirmation), not first day; both output",
+    "aggregation": "median of per-year confirmation month-day ordinals on non-leap reference year; round halves upward",
+    "window_days": {
+      "value": 10,
+      "unit": "calendar_day",
+      "formula": "start..start+9 inclusive",
+      "source_ids": [
+        "G04",
+        "S13"
+      ],
+      "approval_status": "OWNER_APPROVED_LOW_METHOD",
+      "evidence_kind": "EXPERT_POLICY",
+      "applicability": "Explicit operational LOW assumption, not published optimal interval"
+    },
+    "sowing_offsets": {
+      "value": {
+        "early": 0,
+        "middle": 5,
+        "late": 9
+      },
+      "unit": "calendar_day",
+      "formula": "date=median_confirmation+offset",
+      "source_ids": [
+        "G04",
+        "S13"
+      ],
+      "approval_status": "OWNER_APPROVED_LOW_METHOD",
+      "evidence_kind": "EXPERT_POLICY",
+      "applicability": "Sensitivity inside proposed 10-day window"
+    },
+    "soil_variable_diagnostic_only": "soil_tmean_0_7cm_c",
+    "real_field_override": "A separately documented local optimal window, already known by the decision cutoff, may replace the proxy. Recompute all scenarios; never use actual late sowing to penalize genotype alone."
+  },
+  "end": {
+    "status": "OWNER_APPROVED_LOW_METHOD",
+    "independent_of_group": true,
+    "search_start_month_day": {
+      "value": "08-01",
+      "unit": "month_day",
+      "formula": "first qualifying autumn frost on/after August 1",
+      "source_ids": [
+        "S11",
+        "S12"
+      ],
+      "approval_status": "OWNER_APPROVED_LOW_METHOD",
+      "evidence_kind": "EXPERT_POLICY",
+      "applicability": "Northern temperate maize only"
+    },
+    "frost_thresholds_c": {
+      "value": {
+        "conservative": 0.0,
+        "optimistic": -2.2
+      },
+      "unit": "degC",
+      "formula": "first day Tmin<=threshold; exclude that day",
+      "source_ids": [
+        "S11",
+        "S12"
+      ],
+      "approval_status": "OWNER_APPROVED_LOW_METHOD",
+      "evidence_kind": "EXPERT_POLICY",
+      "applicability": "Daily 2m model proxies without canopy/duration observations"
+    },
+    "interpretation": "Optimistic hard-freeze endpoint is an upper screening limit, not a claim of grain filling until November.",
+    "missing_frost": "END_NOT_OBSERVED; resource null; no fixed October/December maturity date inserted",
+    "drydown_buffer_days": null,
+    "harvest_date_used": false
+  },
+  "climate": {
+    "status": "OWNER_APPROVED_LOW_METHOD",
+    "as_of_date": "2026-10-13",
+    "last_complete_year": 2025,
+    "primary_length": {
+      "value": 20,
+      "unit": "completed_year",
+      "formula": "last 20 completed calendar years available before cutoff",
+      "source_ids": [
+        "S15"
+      ],
+      "approval_status": "OWNER_APPROVED_LOW_METHOD",
+      "evidence_kind": "EXPERT_POLICY",
+      "applicability": "Operational baseline; NOT WMO normal"
+    },
+    "robustness_length": {
+      "value": 15,
+      "unit": "completed_year",
+      "formula": "last 15 completed years before cutoff",
+      "source_ids": [
+        "S15"
+      ],
+      "approval_status": "OWNER_APPROVED_LOW_METHOD",
+      "evidence_kind": "EXPERT_POLICY",
+      "applicability": "Required current-climate sensitivity, not independent sample"
+    },
+    "minimum_years": {
+      "value": 15,
+      "unit": "valid_year",
+      "formula": "n>=15 in each required period",
+      "source_ids": [],
+      "approval_status": "OWNER_APPROVED_LOW_METHOD",
+      "evidence_kind": "EXPERT_POLICY",
+      "applicability": "Data sufficiency policy; all selected years must be valid for categorical decision"
+    },
+    "decision_periods": [
+      "RECENT20",
+      "RECENT15"
+    ],
+    "descriptive_periods": {
+      "ROLLING30": [
+        1996,
+        2025
+      ],
+      "FULL35": [
+        1991,
+        2025
+      ],
+      "WMO30": [
+        1991,
+        2020
+      ]
+    },
+    "report_periods": {
+      "RECENT20": [
+        2006,
+        2025
+      ],
+      "RECENT15": [
+        2011,
+        2025
+      ],
+      "ROLLING30": [
+        1996,
+        2025
+      ],
+      "FULL35": [
+        1991,
+        2025
+      ],
+      "WMO30": [
+        1991,
+        2020
+      ]
+    },
+    "descriptive_periods_do_not_veto": true,
+    "rationale": "20 years retains cold-year variation; 15 tests recency. 30/35-year histories reveal sensitivity, but are not automatically equated with the current climate. This choice requires Owner approval.",
+    "historical_rule": "Target Y uses only years <Y. Dates/window derived from those prior years. Current weather year may be shown separately as explanation.",
+    "information_rule": "A historical contemporaneous judgement also requires evidence and parameter versions available by cutoff; otherwise label CURRENT_METHOD_RETROSPECTIVE_WITH_PRESEASON_WEATHER."
+  },
+  "decision": {
+    "status": "OWNER_APPROVED_LOW_METHOD",
+    "comparison": "For each period × sowing offset × frost proxy calculate f_L=count(R>=L)/n and f_U=count(R>=U)/n",
+    "fit_fraction": {
+      "value": 0.8,
+      "unit": "fraction_of_years",
+      "formula": "min(f_U over 12 current-climate scenarios)>=0.8",
+      "source_ids": [],
+      "approval_status": "OWNER_APPROVED_LOW_METHOD",
+      "evidence_kind": "EXPERT_POLICY",
+      "applicability": "Risk acceptance policy, not biological constant"
+    },
+    "mismatch_fraction": {
+      "value": 0.2,
+      "unit": "fraction_of_years",
+      "formula": "max(f_L over 12 current-climate scenarios)<=0.2 AND median(R)<L in all",
+      "source_ids": [],
+      "approval_status": "OWNER_APPROVED_LOW_METHOD",
+      "evidence_kind": "EXPERT_POLICY",
+      "applicability": "Conservative mismatch policy; not yield loss equation"
+    },
+    "primary_display": "RECENT20, middle sowing, optimistic frost; always label endpoint",
+    "outcomes": {
+      "FIT": "Відповідає в межах LOW-методу",
+      "MISMATCH_LOW": "Невідповідність підтверджена в межах LOW-методу",
+      "BORDERLINE": "Прикордонно",
+      "INSUFFICIENT": "Недостатньо відомостей"
+    },
+    "display_three_classes": "BORDERLINE and INSUFFICIENT share the third public class, but retain distinct reasons",
+    "interval_overlap": "Do not select midpoint. Require the upper demand for FIT and test even the lower demand for MISMATCH.",
+    "quantiles": {
+      "value": [
+        0.1,
+        0.5,
+        0.9
+      ],
+      "unit": "fraction",
+      "formula": "linear/type7; Excel PERCENTILE.INC; median annual sums",
+      "source_ids": [],
+      "approval_status": "OWNER_APPROVED_LOW_METHOD",
+      "evidence_kind": "EXPERT_POLICY",
+      "applicability": "Description only, decisions use counts"
+    },
+    "not_a_forecast": true,
+    "historical_frequency_not_next_year_probability": true
+  },
+  "assignment": {
+    "status": "OWNER_APPROVED_LOW_METHOD",
+    "field_names": [
+      "genotype_id",
+      "source_maturity_label",
+      "fao_reference",
+      "maturity_group_id",
+      "assignment_status",
+      "assignment_evidence",
+      "assignment_as_of"
+    ],
+    "fao_to_group_allowed": false,
+    "source_label_automatic_crosswalk_allowed": false,
+    "qualified_paths": [
+      "READ_PRIMARY_THERMAL_PASSPORT_WITH_MATCHED_CLOCK_START_R6",
+      "EXISTING_PHENOLOGY_OR_BREEDER_COMPARISON_WITH_R6_ANCHOR",
+      "DOCUMENTED_AGRONOMIST_LOW_ASSIGNMENT_WITH_SPECIFIC_NON_FAO_EVIDENCE"
+    ],
+    "manual_low_path": "Consultant may propose group using a read breeder maturity description and a documented R6 comparison or phenological rationale; record transfer assumption and explicit assignment approval. A bare marketing label is not a numeric proof.",
+    "overlap_rule": "Source interval must fit wholly within the selected group. When more than one group fits, consultant documents selection; unresolved alternatives remain GROUP_ASSIGNMENT_AMBIGUOUS.",
+    "label_only": "SOURCE_LABEL_KNOWN_THERMAL_GROUP_UNQUALIFIED; no numeric mismatch",
+    "fao_only": "GROUP_UNKNOWN; no mismatch, no percent"
+  },
+  "data_policy": {
+    "duplicate_dates": "reject point",
+    "non_daily_alignment": "reject point",
+    "null_or_nonfinite": "break transition; invalidate affected resource season; never zero-fill",
+    "array_length_mismatch": "reject point",
+    "tmax_less_than_tmin": "reject point",
+    "invalid_year": "preserve row/reason; never count as zero",
+    "partial_2026": "retain visible partial record with heat/resource null; exclude from all climate denominators",
+    "point_pooling": false,
+    "leap_rule": "actual dates for runs and GDD; non-leap month-day ordinal only for cross-year medians after February"
+  },
+  "approved_effect": {
+    "approval_status": "OWNER_APPROVED_LOW_CONDITIONAL",
+    "source_ids": [
+      "G05"
+    ],
+    "unit": "percent",
+    "min": 3,
+    "max": 5,
+    "central": null,
+    "eligibility": "All NEW method parameters and specific group assignment approved; named unambiguous genotype; result MISMATCH_LOW; no eligible internal comparison.",
+    "formula_from_gdd": null,
+    "apply_now": false,
+    "denominator": "Preserve existing D1 approved effect basis; this proposal exports percentage eligibility only, no tonnes or currency.",
+    "four_cells": "INTERNAL/EXTERNAL × PAST/FUTURE remain independent; no summation.",
+    "other_outcomes_percent": null,
+    "wet_grain_only_percent": null
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "University of Minnesota: Selecting corn hybrids for grain production",
+      "url": "https://extension.umn.edu/agriculture/crop-production/corn/selecting-corn-hybrids-for-grain-production",
+      "evidence_kind": "EXTENSION_SYNTHESIS",
+      "read_status": "PRIMARY_READ",
+      "locator": "Maturity; web lines 277–285",
+      "numeric_statement": "2350–2400 °F·d = 1305.56–1333.33 °C·d; cultivar descriptor 95 RM is NOT a conversion input",
+      "stage": "physiological maturity",
+      "accumulation_start": "planting",
+      "thermal_clock": "modified 50/86°F, Tmax cap 86°F, Tmin floor 50°F",
+      "geography": "US, Minnesota; temperate grain maize",
+      "permitted_use": "Direct numerical R6 anchor and clock",
+      "limitations": "Not universal for every 95 RM hybrid; not a Ukrainian group calibration. Drying recommendation 10 days before mean 32°F frost is NOT a yield-loss threshold.",
+      "accessed_on": "2026-10-13"
+    },
+    {
+      "id": "S02",
+      "title": "Pioneer: Comparing maturity of Pioneer corn products",
+      "url": "https://www.pioneer.com/us/agronomy/maturity-pioneer-corn-products.html",
+      "evidence_kind": "MANUFACTURER_METHOD_AND_ILLUSTRATION",
+      "read_status": "PRIMARY_READ",
+      "locator": "18 June 2024; examples E/F and GDU method",
+      "numeric_statement": "Two illustrative CRM111 products: 2580 and 2730 GDU, equivalent to 1433.33 and 1516.67 °C·d; difference 83.33 °C·d",
+      "stage": "physiological maturity / black layer",
+      "accumulation_start": "planting",
+      "thermal_clock": "modified 50/86°F",
+      "geography": "US Corn Belt",
+      "permitted_use": "Distinguish harvest-moisture CRM from physiological maturity; broad overlapping envelopes",
+      "limitations": "Illustrative example, NOT measured Ukrainian hybrids or trial confidence interval. No CRM→GDD conversion.",
+      "accessed_on": "2026-10-13"
+    },
+    {
+      "id": "S03",
+      "title": "Purdue / Nebraska: NCH-40, Growing season characteristics and requirements in the Corn Belt",
+      "url": "https://www.extension.purdue.edu/extmedia/nch/nch-40.html",
+      "evidence_kind": "EXTENSION_SYNTHESIS",
+      "read_status": "PRIMARY_READ",
+      "locator": "Table 3 (direct physiological maturity); Table 1 (context ONLY)",
+      "numeric_statement": "Table 3: 2700 °F·d =1500 °C·d at physiological maturity. Table 1: early 2100–2400, mid 2400–2800, full 2900–3200 °F·d",
+      "stage": "Table 3 physiological maturity; Table 1 harvest endpoint ambiguous",
+      "accumulation_start": "planting",
+      "thermal_clock": "50/86°F narrative; displayed HTML formula has multiplication typo; implementation taken from S01",
+      "geography": "US Corn Belt; Nebraska / Indiana",
+      "permitted_use": "1500 °C·d is an R6 anchor. Table 1 supports broad regional classes, NOT R6 endpoints",
+      "limitations": "Text around Table 1 says planting to harvest. Its values are NOT accepted as verified R6 group needs. Old regional classification is not equivalent to Ukrainian catalogue labels.",
+      "accessed_on": "2026-10-13"
+    },
+    {
+      "id": "S04",
+      "title": "Syngenta US Enogen E080Q1",
+      "url": "https://www.syngenta-us.com/seeds/enogen/corn/e080q1",
+      "evidence_kind": "MANUFACTURER_CLAIM",
+      "read_status": "PRIMARY_READ",
+      "locator": "Maturity Info → Black Layer GDU",
+      "numeric_statement": "Black Layer GDU = 1810; conditional normalization 1810/1.8 = 1005.56 °C·d",
+      "stage": "black layer",
+      "accumulation_start": "NOT SPECIFIED on product page",
+      "thermal_clock": "NOT SPECIFIED on product page; 50/86°F and planting anchor are expert assumptions",
+      "geography": "US temperate maize; exact experimental environments not disclosed",
+      "permitted_use": "Provisional scale anchor only; NOT an automatically qualified hybrid assignment",
+      "limitations": "Conditional normalization is an assumption, not source-defined heat requirement. Enogen grain trait does not establish fit in Ukraine; no Ukrainian validation.",
+      "accessed_on": "2026-10-13"
+    },
+    {
+      "id": "S05",
+      "title": "Syngenta US Enogen E085Z5",
+      "url": "https://www.syngenta-us.com/seeds/enogen/corn/e085z5",
+      "evidence_kind": "MANUFACTURER_CLAIM",
+      "read_status": "PRIMARY_READ",
+      "locator": "Maturity Info → Black Layer GDU",
+      "numeric_statement": "Black Layer GDU = 2140; conditional normalization 2140/1.8 = 1188.89 °C·d",
+      "stage": "black layer",
+      "accumulation_start": "NOT SPECIFIED on product page",
+      "thermal_clock": "NOT SPECIFIED on product page; 50/86°F and planting anchor are expert assumptions",
+      "geography": "US temperate maize; exact experimental environments not disclosed",
+      "permitted_use": "Provisional scale anchor only; NOT an automatically qualified hybrid assignment",
+      "limitations": "Conditional normalization is an assumption, not source-defined heat requirement. Enogen grain trait does not establish fit in Ukraine; no Ukrainian validation.",
+      "accessed_on": "2026-10-13"
+    },
+    {
+      "id": "S06",
+      "title": "Syngenta US Enogen E094Z4",
+      "url": "https://www.syngenta-us.com/seeds/enogen/corn/e094z4",
+      "evidence_kind": "MANUFACTURER_CLAIM",
+      "read_status": "PRIMARY_READ",
+      "locator": "Maturity Info → Black Layer GDU",
+      "numeric_statement": "Black Layer GDU = 2390; conditional normalization 2390/1.8 = 1327.78 °C·d",
+      "stage": "black layer",
+      "accumulation_start": "NOT SPECIFIED on product page",
+      "thermal_clock": "NOT SPECIFIED on product page; 50/86°F and planting anchor are expert assumptions",
+      "geography": "US temperate maize; exact experimental environments not disclosed",
+      "permitted_use": "Provisional scale anchor only; NOT an automatically qualified hybrid assignment",
+      "limitations": "Conditional normalization is an assumption, not source-defined heat requirement. Enogen grain trait does not establish fit in Ukraine; no Ukrainian validation.",
+      "accessed_on": "2026-10-13"
+    },
+    {
+      "id": "S07",
+      "title": "Syngenta US Enogen E104D5",
+      "url": "https://www.syngenta-us.com/seeds/enogen/corn/e104d5",
+      "evidence_kind": "MANUFACTURER_CLAIM",
+      "read_status": "PRIMARY_READ",
+      "locator": "Maturity Info → Black Layer GDU",
+      "numeric_statement": "Black Layer GDU = 2575; conditional normalization 2575/1.8 = 1430.56 °C·d",
+      "stage": "black layer",
+      "accumulation_start": "NOT SPECIFIED on product page",
+      "thermal_clock": "NOT SPECIFIED on product page; 50/86°F and planting anchor are expert assumptions",
+      "geography": "US temperate maize; exact experimental environments not disclosed",
+      "permitted_use": "Provisional scale anchor only; NOT an automatically qualified hybrid assignment",
+      "limitations": "Conditional normalization is an assumption, not source-defined heat requirement. Enogen grain trait does not establish fit in Ukraine; no Ukrainian validation.",
+      "accessed_on": "2026-10-13"
+    },
+    {
+      "id": "S08",
+      "title": "Syngenta US Enogen E112S5",
+      "url": "https://www.syngenta-us.com/seeds/enogen/corn/e112s5",
+      "evidence_kind": "MANUFACTURER_CLAIM",
+      "read_status": "PRIMARY_READ",
+      "locator": "Maturity Info → Black Layer GDU",
+      "numeric_statement": "Black Layer GDU = 2730; conditional normalization 2730/1.8 = 1516.67 °C·d",
+      "stage": "black layer",
+      "accumulation_start": "NOT SPECIFIED on product page",
+      "thermal_clock": "NOT SPECIFIED on product page; 50/86°F and planting anchor are expert assumptions",
+      "geography": "US temperate maize; exact experimental environments not disclosed",
+      "permitted_use": "Provisional scale anchor only; NOT an automatically qualified hybrid assignment",
+      "limitations": "Conditional normalization is an assumption, not source-defined heat requirement. Enogen grain trait does not establish fit in Ukraine; no Ukrainian validation.",
+      "accessed_on": "2026-10-13"
+    },
+    {
+      "id": "S09",
+      "title": "Syngenta NK1732 / Golden Harvest G17M19",
+      "url": "https://www.syngenta-us.com/seeds/nk/corn/nk1732",
+      "evidence_kind": "MANUFACTURER_CLAIM",
+      "read_status": "PRIMARY_READ",
+      "locator": "Maturity Info → Black Layer GDU; companion https://www.goldenharvestseeds.com/products/corn/g17m19",
+      "numeric_statement": "2825 GDU; conditional normalization 1569.44 °C·d",
+      "stage": "black layer",
+      "accumulation_start": "NOT SPECIFIED on product page",
+      "thermal_clock": "NOT SPECIFIED on product page; assumed modified 50/86°F",
+      "geography": "US; G17M19 expressly Western and Central Corn Belt",
+      "permitted_use": "Provisional late-end scale anchor, not a proven Ukrainian demand",
+      "limitations": "Same corporate family, not independent trials. No evidence validating 1800 °C·d upper endpoint; it is an explicit LOW expert envelope.",
+      "accessed_on": "2026-10-13"
+    },
+    {
+      "id": "S10",
+      "title": "University of Minnesota: Corn growth and development",
+      "url": "https://extension.umn.edu/agriculture/crop-production/corn/growth-and-development",
+      "evidence_kind": "EXTENSION_SYNTHESIS",
+      "read_status": "PRIMARY_READ",
+      "locator": "R6: Physiological maturity",
+      "numeric_statement": "Kernel moisture around 32% at normal R6 is illustrative, NOT a penalty threshold",
+      "stage": "maximum kernel dry mass, normal R6",
+      "accumulation_start": "not a thermal threshold",
+      "thermal_clock": "not applicable",
+      "geography": "US temperate maize",
+      "permitted_use": "Separate dry-matter completion from subsequent grain drying",
+      "limitations": "Black layer may follow maximum dry mass; moisture varies. No drying or yield model imported.",
+      "accessed_on": "2026-10-13"
+    },
+    {
+      "id": "S11",
+      "title": "Purdue: Frost / freeze damage to immature corn",
+      "url": "https://www.agry.purdue.edu/ext/corn/news/timeless/FrostFreezeImmatureCorn.html",
+      "evidence_kind": "EXTENSION_SYNTHESIS",
+      "read_status": "PRIMARY_READ",
+      "locator": "Lethal temperatures and premature black layer",
+      "numeric_statement": "32°F for hours or 28°F for minutes can kill tissue; 28°F≈−2.22°C",
+      "stage": "termination of living tissue / incomplete filling",
+      "accumulation_start": "autumn exposure",
+      "thermal_clock": "air-temperature event, NOT GDD requirement",
+      "geography": "US temperate field corn",
+      "permitted_use": "Two weather-only stopping proxies: Tmin≤0 and Tmin≤−2.2°C",
+      "limitations": "Daily 2m reanalysis cannot establish canopy temperature or exposure duration. −2.2 proxy is deliberately optimistic; not proof the crop fills grain until that date.",
+      "accessed_on": "2026-10-13"
+    },
+    {
+      "id": "S12",
+      "title": "North Dakota State University: Frost damage to corn",
+      "url": "https://www.ndsu.edu/agriculture/ag-hub/frost-damage-corn",
+      "evidence_kind": "EXTENSION_SYNTHESIS",
+      "read_status": "PRIMARY_READ",
+      "locator": "Exposure duration, leaves versus stalk",
+      "numeric_statement": "28–32°F for 5–10 minutes or 32°F for 4–5 hours; lighter frost may kill leaves but not stalk",
+      "stage": "frost injury",
+      "accumulation_start": "autumn exposure",
+      "thermal_clock": "canopy temperature and duration",
+      "geography": "North Dakota / northern temperate maize",
+      "permitted_use": "Support explicit endpoint uncertainty",
+      "limitations": "No published yield-loss percentages transferred.",
+      "accessed_on": "2026-10-13"
+    },
+    {
+      "id": "S13",
+      "title": "University of Minnesota: Strategies for successful corn planting",
+      "url": "https://extension.umn.edu/agriculture/crop-production/corn/strategies-for-successful-corn-planting",
+      "evidence_kind": "EXTENSION_SYNTHESIS",
+      "read_status": "PRIMARY_READ",
+      "locator": "Soil temperature and planting",
+      "numeric_statement": "Seed-zone soil 50°F (10°C) and warming",
+      "stage": "planting / germination",
+      "accumulation_start": "planting",
+      "thermal_clock": "soil temperature, not air GDD",
+      "geography": "Minnesota temperate maize",
+      "permitted_use": "Explain why air-temperature window is only climatological proxy",
+      "limitations": "7 air days and ten-day window are proposal, NOT proven optimal planting date. 0–7cm model temperature is diagnostic, not field seed-zone measurement.",
+      "accessed_on": "2026-10-13"
+    },
+    {
+      "id": "S14",
+      "title": "Michigan State University: Using GDD in corn hybrid maturity selections",
+      "url": "https://msu-prod.dotcmscloud.com/news/using-growing-degree-days-in-making-corn-hybrid-maturity-selections",
+      "evidence_kind": "RESEARCH_TRIAL_SUMMARY",
+      "read_status": "PRIMARY_READ",
+      "locator": "19 February 2026; Lansing trials 2021–2023, Table 1",
+      "numeric_statement": "Five hybrids rated 2225–2725 GDD; planting-date compression 3.9–11.0 °F·d/day, average 6.4",
+      "stage": "maturity; source distinguishes start conventions",
+      "accumulation_start": "some company ratings planting, others emergence",
+      "thermal_clock": "modified corn GDD discussed; start must be verified per company",
+      "geography": "Lansing Michigan, 2021–2023",
+      "permitted_use": "Expose plasticity and anchor qualification; no automatic fixed-demand claim",
+      "limitations": "Compression coefficient NOT transferred or implemented. 2026 article not available for contemporaneous historical decisions before publication.",
+      "accessed_on": "2026-10-13"
+    },
+    {
+      "id": "S15",
+      "title": "World Meteorological Organization: Climatological normals",
+      "url": "https://wmo.int/wmo-climatological-normals",
+      "evidence_kind": "OFFICIAL_STANDARD",
+      "read_status": "PRIMARY_READ",
+      "locator": "Climatological standard normals",
+      "numeric_statement": "30-year periods, latest ending in 0: 1991–2020",
+      "stage": "not phenological",
+      "accumulation_start": "calendar period",
+      "thermal_clock": "not a crop clock",
+      "geography": "global standard",
+      "permitted_use": "1991–2020 comparison; distinguishes operational recent baseline",
+      "limitations": "2006–2025 is a proposed 20-year operational baseline, NOT a WMO climate normal. WMO does not prescribe the proposed 15/20 decision policy.",
+      "accessed_on": "2026-10-13"
+    },
+    {
+      "id": "G01",
+      "title": "Agroplace: late FAO band evidence audit (64)",
+      "url": "https://github.com/Dragonfly-erp/agroplace-weather/blob/6b1336928b7ecda39763356ae996c23052d82302/work/agroplace-research/hybrid-evidence/dossiers/64_FAO_TO_GDD_BAND_EVIDENCE_AUDIT.json",
+      "evidence_kind": "PROJECT_AUDIT",
+      "read_status": "PRIMARY_READ",
+      "locator": "maize bands",
+      "numeric_statement": "8/8 NOT_SUPPORTED_FOR_GENOTYPE_THRESHOLD; old 1080/1150/1220/1290/1360/1430/1500/1570 rejected",
+      "stage": "old claimed black layer",
+      "accumulation_start": "unqualified",
+      "thermal_clock": "unqualified beyond base10",
+      "geography": "unqualified",
+      "permitted_use": "Reject old FAO thresholds",
+      "limitations": "Monotonicity and old MEDIUM label do not validate numbers.",
+      "accessed_on": "2026-10-13"
+    },
+    {
+      "id": "G02",
+      "title": "Agroplace: maturity evidence gaps (65)",
+      "url": "https://github.com/Dragonfly-erp/agroplace-weather/blob/6b1336928b7ecda39763356ae996c23052d82302/work/agroplace-research/hybrid-evidence/dossiers/65_MATURITY_EVIDENCE_GAPS.json",
+      "evidence_kind": "PROJECT_AUDIT",
+      "read_status": "PRIMARY_READ",
+      "locator": "entire file",
+      "numeric_statement": "No heat sums in reviewed COBORU/SDOO/UA registry sources",
+      "stage": "harvest is not R6",
+      "accumulation_start": "varies",
+      "thermal_clock": "not specified",
+      "geography": "PL/UA",
+      "permitted_use": "Keep harvest dates and moisture separate",
+      "limitations": "Does not prove no usable thermal sources exist elsewhere.",
+      "accessed_on": "2026-10-13"
+    },
+    {
+      "id": "G03",
+      "title": "Agroplace maize clock canon",
+      "url": "https://github.com/Dragonfly-erp/agroplace-weather/blob/6b1336928b7ecda39763356ae996c23052d82302/docs/weather/MAIZE_THERMAL_CANON.md",
+      "evidence_kind": "EXISTING_OTHER_PRODUCT_CANON",
+      "read_status": "PRIMARY_READ",
+      "locator": "Decision and limits",
+      "numeric_statement": "base10 no cap",
+      "stage": "consumer-dependent thresholds not validated",
+      "accumulation_start": "sowing",
+      "thermal_clock": "GDD10_M1_NO_CAP=max(0,(Tmax+Tmin)/2−10)",
+      "geography": "Agroplace product",
+      "permitted_use": "Parallel resource audit only; no mixed-clock comparison",
+      "limitations": "Does not authorize replacing FieldFactor clocks or validating maturity thresholds.",
+      "accessed_on": "2026-10-13"
+    },
+    {
+      "id": "G04",
+      "title": "Agroplace springSowing.ts",
+      "url": "https://github.com/Dragonfly-erp/agroplace-weather/blob/6b1336928b7ecda39763356ae996c23052d82302/lib/engine/springSowing.ts",
+      "evidence_kind": "EXISTING_OTHER_PRODUCT_RULE",
+      "read_status": "PRIMARY_READ",
+      "locator": "WARM_TRANSITION_POLICY and warmTransition",
+      "numeric_statement": "7 air days≥10°C, March–June; function returns first day",
+      "stage": "thermal spring transition",
+      "accumulation_start": "not GDD",
+      "thermal_clock": "file Tmean, not extrema mean",
+      "geography": "Agroplace product",
+      "permitted_use": "Starting point for separate proposed maize climatological window",
+      "limitations": "Null breaks run, but absent calendar rows and nonfinite values are not guarded; return formatting DD-MM differs from interface MM-DD; no-leap ordinal needs explicit meaning.",
+      "accessed_on": "2026-10-13"
+    },
+    {
+      "id": "G05",
+      "title": "FieldFactor owner approval v2",
+      "url": "https://github.com/Dragonfly-erp/Field-Factor/blob/d16c49b4f6108e2b0bb883cf87cdcfeb64f99302/app/core/напрями/params/d1_owner_approval_v2.json",
+      "evidence_kind": "OWNER_APPROVED_LOW",
+      "read_status": "PRIMARY_READ",
+      "locator": "genotype_maturity_low_amendment",
+      "numeric_statement": "3–5%, central null, maturity thresholds NOT approved",
+      "stage": "conditional genotype mismatch estimate",
+      "accumulation_start": "not applicable",
+      "thermal_clock": "maturity method missing",
+      "geography": "FieldFactor D1",
+      "permitted_use": "Preserve existing conditional interval only",
+      "limitations": "No hybrid mismatch established by approval itself; FAO is reference only.",
+      "accessed_on": "2026-10-13"
+    },
+    {
+      "id": "G06",
+      "title": "FieldFactor PR71 application protocol",
+      "url": "https://github.com/Dragonfly-erp/Field-Factor/blob/e881bf27eb9958aea310811ae86870f242fba6f8/docs/product/implementation/d1-method/2026-10-12.2/APPLICATION_PROTOCOL_UA.md",
+      "evidence_kind": "PROJECT_METHOD_PROPOSAL",
+      "read_status": "PRIMARY_READ",
+      "locator": "Sections 1 and 3",
+      "numeric_statement": "No new numeric thresholds",
+      "stage": "decision-time versus retrospective versus future",
+      "accumulation_start": "information cutoff",
+      "thermal_clock": "not specified",
+      "geography": "FieldFactor",
+      "permitted_use": "Respect evidence publication cutoff as well as weather cutoff",
+      "limitations": "Current-method retrospective assessment is not proof a consultant should have known the method in the past.",
+      "accessed_on": "2026-10-13"
+    }
+  ],
+  "calculation_receipt": {
+    "point_years_complete": 245,
+    "partial_point_years_excluded": 7,
+    "scenario_ledger_rows": 1162,
+    "independent_comparison_max_abs_degC_day": 4.547473508864641e-13,
+    "self_tests": 12,
+    "no_formula_errors_in_reviewed_workbook": true,
+    "important": "Repeated point-years across climate windows are not independent observations."
+  },
+  "owner_method_approval": {
+    "record_file": "02_OWNER_APPROVAL_RECORD_2026-10-13.json",
+    "record_sha256": "9233956ff45130648c0e020b0ab7372cfdc25137a604103023a8d5e709c138d3",
+    "method_status": "OWNER_APPROVED_LOW_METHOD",
+    "implementation_go": false,
+    "merge_go": false,
+    "approved_date": "2026-10-13",
+    "source_proposal_parameters_sha256": "67e4abf68066f716ddef0fee0fdd639ff41266ab38782091fe19564fea2040d6",
+    "original_clock_id_preserved": "_PROPOSED suffix is the historical stable method identifier of the frozen proposal; approval status is determined by record/status, not by changing the clock ID or formula."
+  }
+}
