@@ -2159,13 +2159,14 @@ class ВоротаПрийнятогоЗнімка(unittest.TestCase):
     def test_17_явний_CLI_не_може_затвердити_сам_себе(self):
         """The CLI must obey the same Owner-approved Y4 summary as API."""
         прогін = _прогін_модуль()
+        прогін._знімок_ухвалений_у_проєкті = lambda: "еталон-TEST_APPROVED"
         п, стан = прогін.перевірити_явний_знімок("еталон-FAKE_REPLAY")
         self.assertIsNone(п)
         self.assertFalse(стан["approved_summary_match"])
         self.assertTrue(стан["canonical_money_stays_shut"])
         п, стан = прогін.перевірити_явний_знімок(
-            "еталон-ca74ed810e317cf64a0f")
-        self.assertEqual(п, "еталон-ca74ed810e317cf64a0f")
+            "еталон-TEST_APPROVED")
+        self.assertEqual(п, "еталон-TEST_APPROVED")
         self.assertTrue(стан["approved_summary_match"])
         # ЗБІГ ІДЕНТИФІКАТОРА — НЕ АВТОРИТЕТ ОРИГІНАЛЬНОГО АРТЕФАКТА.
         #
@@ -2225,6 +2226,7 @@ class ВоротаПрийнятогоЗнімка(unittest.TestCase):
         import tempfile
 
         прогін = _прогін_модуль()
+        прогін._знімок_ухвалений_у_проєкті = lambda: "еталон-TEST_APPROVED"
         with tempfile.TemporaryDirectory() as тека:
             корінь = pathlib.Path(тека)
             відп, пров = прогін.прийнятий_знімок_із_картотеки(корінь, "SYNTHETIC-FARM")
@@ -2234,12 +2236,12 @@ class ВоротаПрийнятогоЗнімка(unittest.TestCase):
             носій = корінь / "_АІК_звіт" / "validation" / "y4"
             носій.mkdir(parents=True)
             (носій / "прийнятий_еталон.json").write_text(
-                json.dumps({"accepted_snapshot_id": "еталон-ca74ed810e317cf64a0f",
+                json.dumps({"accepted_snapshot_id": "еталон-TEST_APPROVED",
                             "farm_id": "SYNTHETIC-FARM",
                             "accepted_at": "2026-10-07"}),
                 encoding="utf-8")
             відп, пров = прогін.прийнятий_знімок_із_картотеки(корінь, "SYNTHETIC-FARM")
-            self.assertEqual(відп, "еталон-ca74ed810e317cf64a0f")
+            self.assertEqual(відп, "еталон-TEST_APPROVED")
             self.assertTrue(пров["carrier_present"])
             self.assertTrue(пров["approved_summary_match"])
             self.assertTrue(пров["carrier_farm_matches_request"])
