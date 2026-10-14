@@ -336,6 +336,21 @@ window.Фактор03 = (() => {
     }).join('');
     return `<details class="е03-evidence-passport"><summary><span>Паспорт доказів поля</span><b>${num(coverage?.виміряно)} виміряно · ${num(coverage?.оцінено)} оцінено · ${num(coverage?.невідомо)} немає</b></summary><p>Кожна вкладка використовує лише відповідні сигнали. Відсутній запис обмежує висновок, але не означає нульову операцію чи поганий стан.</p><div class="е03-evidence-groups">${groupRows}</div></details>`;
   }
+  const isWeatherNumber = v => typeof v==='number' && Number.isFinite(v);
+  const weatherValue = (v,unit='',digits=1) => isWeatherNumber(v)?`${num(v,digits)}${unit}`:'Немає даних';
+  function fieldPhaseWeatherMarkup(season,payload=currentPayload()) {
+    // Read the same D1 result as the petal. Never borrow a different crop,
+    // season, field or the future-climate scenario to fill a missing row.
+    const row=(payload?.seasons||[]).find(s=>String(s.season)===String(season.рік)&&sameCrop(s.crop,season.культура));
+    const d1=(row?.directions||[]).find(d=>d.direction_key==='hybrid');
+    const weather=d1?.component_assessments?.rate_expert_response?.matrix_context?.phase_weather;
+    const phase=weather?.phase;
+    if(!phase||!isWeatherNumber(weather.actual_precipitation_mm))
+      return `<p class="е03-factor-empty">Опади фазового вікна для цього поля й сезону не визначено. ${esc(weather?.why||'Окремий розрахунок не передано.')}</p>`;
+    const date=v=>Array.isArray(v)?`${v[1]}.${v[0]}`:'—';
+    return `<div class="е03-season-metrics"><div><span>Опади фазового вікна поля</span><strong>${weatherValue(weather.actual_precipitation_mm,' мм')}</strong></div><div><span>Наближене фазове вікно</span><strong>${esc(date(phase.from))}–${esc(date(phase.to))}</strong></div><div><span>Погодний клас</span><strong>${esc(weather.class||'Не визначено')}</strong></div></div>`
+      +`<p>Модельований погодний ряд для поля · LOW. Межі фази наближені; це не вимір дати цвітіння чи мікроклімату. ${esc(weather.why||'')}</p>`;
+  }
   function факториДетально(f,p) {
     const c=coverage(f);
     const allAxes=p?.осі||[];
@@ -361,7 +376,7 @@ window.Фактор03 = (() => {
     const availability=active.has?'Дані наявні для цього шару':'Цього шару даних немає';
     const missing=active.has?'Показуємо лише доступні сигнали та їхнє походження.':'Поле лишається в картці; цей висновок просто не будується.';
     const factorScreen=С.дані?.екрани?.['погода-деталі']||{};
-    const weatherScreen=factorScreen.погода||{};
+    const weatherScreen=factorScreen;
     const historySeasons=(p.сезони||[]).filter(s=>s.культура).slice().sort((a,b)=>Number(b.рік)-Number(a.рік));
     const seasons=analysisSeasons(p);
     const selectedSeason=seasons.find(s=>String(s.рік)===String(state.factorSeason)&&(!state.factorCrop||sameCrop(s.культура,state.factorCrop)))
@@ -370,35 +385,33 @@ window.Фактор03 = (() => {
     const normal=v=>String(v||'').toLocaleLowerCase('uk').replace(/[^a-zа-яіїєґ0-9]+/gu,' ').trim();
     const crops=weatherScreen.культури||[];
     const crop=crops.find(x=>normal(x.назва)===normal(cropName))||null;
-    // If this crop is not modelled, show a farm-wide weather context only. It
-    // is visibly marked as such and is never substituted for a field crop row.
-    const byYear={};
-    crops.forEach(x=>(x.ризики||[]).forEach(r=>{
-      const row=byYear[r.рік]||(byYear[r.рік]={рік:r.рік,опади_мм:0,дефіцит_мм:0,n:0});
-      row.опади_мм+=Number(r.опади_мм)||0; row.дефіцит_мм+=Number(r.дефіцит_мм)||0; row.n+=1;
-    }));
-    const farmRisks=Object.values(byYear).map(r=>({рік:r.рік,опади_мм:r.опади_мм/r.n,дефіцит_мм:r.дефіцит_мм/r.n}));
-    const risks=(crop?.ризики||farmRisks).filter(r=>numeric(r.опади_мм)||numeric(r.дефіцит_мм));
-    const selectedRisk=(crop?.ризики||[]).find(r=>String(r.рік)===String(selectedSeason.рік))||null;
+    const risks=(crop?.ризики||[]).slice().sort((a,b)=>Number(a.рік)-Number(b.рік));
+    const hasMetrics=r=>r&&['опади_мм','дефіцит_мм','діб_спеки'].some(k=>isWeatherNumber(r[k]));
+    const selectedRisk=risks.find(r=>String(r.рік)===String(selectedSeason.рік)&&hasMetrics(r))||null;
     const seasonLabel=selectedSeason.культура?`${selectedSeason.рік} · ${selectedSeason.культура}`:'Сезон поля не обрано';
     const weatherSvg=()=>{
-      if(!risks.length)return '<p class="е03-factor-empty">Для культури цього поля немає погодного ряду критичних вікон.</p>';
-      const maxRain=Math.max(...risks.map(x=>Number(x.опади_мм)||0),1);
-      const maxGap=Math.max(...risks.map(x=>Math.abs(Number(x.дефіцит_мм)||0)),1);
-      const w=640,h=230,left=42,right=14,top=26,bottom=32,base=h-bottom,inner=w-left-right;
-      const step=inner/risks.length;
-      const points=risks.map((x,i)=>{
-        const x0=left+step*i+step/2;
-        const y=top+(base-top)*(1-Math.abs(Number(x.дефіцит_мм)||0)/maxGap);
-        return `${num(x0,1).replace(',','.')},${num(y,1).replace(',','.')}`;
-      }).join(' ');
+      if(!risks.some(r=>isWeatherNumber(r.опади_мм)||isWeatherNumber(r.дефіцит_мм)))return '<p class="е03-factor-empty">Для культури цього поля немає числового погодного ряду критичних вікон.</p>';
+      const maxRain=Math.max(...risks.filter(x=>isWeatherNumber(x.опади_мм)).map(x=>x.опади_мм),1);
+      const maxGap=Math.max(...risks.filter(x=>isWeatherNumber(x.дефіцит_мм)).map(x=>Math.abs(x.дефіцит_мм)),1);
+      const w=510,h=190,left=28,right=16,top=15,base=154,step=(w-left-right)/Math.max(risks.length,1);
+      const xy=n=>n.toFixed(1), xAt=i=>left+step*i+step/2;
+      const selected=x=>String(x.рік)===String(selectedSeason.рік)?'selected':'';
       const bars=risks.map((x,i)=>{
-        const value=Number(x.опади_мм)||0, bh=(base-top)*value/maxRain, bx=left+step*i+step*.22;
-        return `<rect class="${String(x.рік)===String(selectedSeason.рік)?'selected':''}" x="${num(bx,1).replace(',','.')}" y="${num(base-bh,1).replace(',','.')}" width="${num(step*.56,1).replace(',','.')}" height="${num(bh,1).replace(',','.')}" rx="2"/><text x="${num(left+step*i+step/2,1).replace(',','.')}" y="${h-11}" text-anchor="middle">${esc(x.рік)}</text>`;
+        const bh=isWeatherNumber(x.опади_мм)?(base-top)*x.опади_мм/maxRain:null;
+        return (bh===null?'':`<rect class="${selected(x)}" x="${xy(left+step*i+step*.22)}" y="${xy(base-bh)}" width="${xy(step*.56)}" height="${xy(bh)}" rx="2"/>`)+`<text x="${xy(xAt(i))}" y="${h-11}" text-anchor="middle">${esc(x.рік)}</text>`;
       }).join('');
-      return `<figure class="е03-weather-figure"><figcaption><span><i class="rain"></i>Опади у критичне вікно, мм</span><span><i class="gap"></i>Водний дисбаланс, мм</span></figcaption><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Довідковий ряд опадів та водного дисбалансу за роками"><line x1="${left}" y1="${base}" x2="${w-right}" y2="${base}"/><line x1="${left}" y1="${top}" x2="${left}" y2="${base}"/>${bars}<polyline points="${points}"/><g class="dots">${risks.map((x,i)=>{const x0=left+step*i+step/2,y=top+(base-top)*(1-Math.abs(Number(x.дефіцит_мм)||0)/maxGap);return `<circle class="${String(x.рік)===String(selectedSeason.рік)?'selected':''}" cx="${num(x0,1).replace(',','.')}" cy="${num(y,1).replace(',','.')}" r="4"/>`;}).join('')}</g></svg><p>${crop?`Модельний ряд <b>${esc(crop.назва)}</b> для господарства. ${selectedRisk?`Виділено ${esc(String(selectedSeason.рік))} рік.`:`Для ${esc(String(selectedSeason.рік||'обраного'))} року рядка немає; показано інші роки лише як довідку.`} Кількість точок — не кількість років цієї культури на полі.`:`Модель усереднює доступні культури господарства. Вона не є погодним рядом ${esc(cropName||'цього')} поля і не використовується як доказ причини результату.`}</p></figure>`;
+      // Missing deficits break the line; they are never plotted at zero.
+      const segments=[];let segment=[];const dots=[];
+      risks.forEach((x,i)=>{
+        if(!isWeatherNumber(x.дефіцит_мм)){if(segment.length)segments.push(segment);segment=[];return;}
+        const y=top+(base-top)*(1-Math.abs(x.дефіцит_мм)/maxGap);
+        segment.push(`${xy(xAt(i))},${xy(y)}`);
+        dots.push(`<circle class="${selected(x)}" cx="${xy(xAt(i))}" cy="${xy(y)}" r="4"/>`);
+      });
+      if(segment.length)segments.push(segment);
+      return `<figure class="е03-weather-figure"><figcaption><span><i class="rain"></i>Опади у критичне вікно, мм</span><span><i class="gap"></i>Водний дисбаланс, мм</span></figcaption><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Довідковий ряд опадів та водного дисбалансу за роками"><line x1="${left}" y1="${base}" x2="${w-right}" y2="${base}"/><line x1="${left}" y1="${top}" x2="${left}" y2="${base}"/>${bars}${segments.map(s=>`<polyline points="${s.join(' ')}"/>`).join('')}<g class="dots">${dots.join('')}</g></svg><p>Модельний ряд <b>${esc(crop.назва)}</b> для господарства. ${selectedRisk?`Виділено ${esc(String(selectedSeason.рік))} рік.`:`Для ${esc(String(selectedSeason.рік||'обраного'))} року чисел немає; інші роки показано як довідку.`} Пропуски не є нульовими значеннями. Кількість точок — не кількість років цієї культури на полі.</p></figure>`;
     };
-    const weatherOverview=active.key==='weather'?`<section class="е03-factor-card е03-weather-card"><div class="е03-factor-card-head"><div><h4>Погодні умови обраного сезону поля</h4><p>${esc(seasonLabel)} · сезон належить історії цього поля; погода — контекст господарства, не мікроклімат.</p></div>${tag(crop?'контекст господарства':'ряд відсутній','rule')}</div>${selectedRisk?`<div class="е03-season-metrics"><div><span>Опади у критичне вікно</span><strong>${num(selectedRisk.опади_мм,1)} мм</strong></div><div><span>Водний дисбаланс</span><strong>${num(selectedRisk.дефіцит_мм,1)} мм</strong></div><div><span>Діб спеки ≥ ${num(selectedRisk.поріг_спеки_C)} °C</span><strong>${num(selectedRisk.діб_спеки)}</strong></div></div>`:`<p class="е03-factor-empty">Для ${esc(seasonLabel)} немає модельного рядка критичного вікна. Це не означає, що погодних умов не було.</p>`}<div class="е03-weather-reference"><h4>Довідковий ряд господарства для ${esc(crop?.назва||cropName||'культури')}</h4><p>${crop?`${risks.length} річних рядків моделі культури; це не історія культури вибраного поля.`:'Для культури обраного сезону окремого модельного ряду немає.'}</p>${weatherSvg()}</div></section>`:'';
+    const weatherOverview=active.key==='weather'?`<section class="е03-factor-card е03-weather-card"><div class="е03-factor-card-head"><div><h4>Погодні умови обраного сезону поля</h4><p>${esc(seasonLabel)} · дані вибраного сезону аналізу.</p></div>${tag('модельований контекст','rule')}</div>${fieldPhaseWeatherMarkup(selectedSeason)}<div class="е03-weather-reference"><h4>Довідковий ряд господарства для ${esc(crop?.назва||cropName||'культури')}</h4><p>Це окрема модель господарства зі своїм критичним вікном. Її числа не підміняють фазовий розрахунок поля.</p>${selectedRisk?`<div class="е03-season-metrics"><div><span>Опади у критичне вікно</span><strong>${weatherValue(selectedRisk.опади_мм,' мм')}</strong></div><div><span>Водний дисбаланс</span><strong>${weatherValue(selectedRisk.дефіцит_мм,' мм')}</strong></div><div><span>Діб спеки${isWeatherNumber(selectedRisk.поріг_спеки_C)?` ≥ ${num(selectedRisk.поріг_спеки_C)} °C`:''}</span><strong>${weatherValue(selectedRisk.діб_спеки,'',0)}</strong></div></div>`:`<p class="е03-factor-empty">Для ${esc(seasonLabel)} у довідковому ряді господарства немає числових погодних показників.</p>`}${weatherSvg()}</div></section>`:'';
     const comparisonRows=axes.map(a=>{
       const rank=farmAxis(a.ключ,a.бал);
       const value=numeric(rank.rank)?Math.max(0,Math.min(10,rank.rank)):null;
@@ -409,7 +422,7 @@ window.Фактор03 = (() => {
     const seasonPicker=active.key==='weather'?`<section class="е03-season-picker" aria-label="Вибір сезону поля"><div><b>Сезони цього поля</b><span>Оберіть сезон, для якого читаємо погодний контекст.</span></div><div>${seasons.map(s=>`<button type="button" data-f03-season="${esc(s.рік)}" data-f03-crop="${esc(s.культура)}" aria-pressed="${String(s.рік)===String(selectedSeason.рік)&&sameCrop(s.культура,selectedSeason.культура)}"><b>${esc(s.рік)}</b><small>${esc(s.культура)}</small></button>`).join('')||'<span class="е03-missing">Історія сезонів не передана</span>'}</div></section>`:'';
     return `<div class="е03-factor-detail"><div class="е03-factor-intro"><div><h3>Фактори в деталях</h3><p>Для поля ${esc(f.н)}: від сигналу — до перевірки та межі висновку.</p></div>${tag(availability,active.has?'ok':'rule')}</div>
       <div class="е03-factor-tabs" role="tablist" aria-label="Деталізація факторів поля">${tabs.map(t=>`<button type="button" role="tab" data-f03-factor-tab="${t.key}" aria-selected="${t.key===active.key}"><b>${esc(t.label)}</b><small>${esc(t.desc)}</small></button>`).join('')}</div>${seasonPicker}
-      <div class="е03-factor-grid"><section class="е03-factor-card е03-factor-signals"><div class="е03-factor-card-head"><div><h4>Що видно по полю</h4><p>Ключові сигнали та їхнє походження для цього поля.</p></div></div>${rows||`<p class="е03-factor-empty">${esc(missing)}</p>`}${active.key==='weather'?`<div class="е03-factor-row"><span>Історія культур саме цього поля</span><strong>${esc(historySeasons.map(s=>`${s.рік} · ${s.культура}`).join(' · ')||'не вказано')}</strong><small>${historySeasons.length?`${historySeasons.length} сезонів у завершеному історичному індексі`:'історія поля не завантажена'}</small></div><div class="е03-factor-row"><span>Обраний сезон поля</span><strong>${esc(seasonLabel)}</strong><small>Лише для нього показано погодний контекст праворуч.</small></div><div class="е03-factor-row ${crop?'':'gap'}"><span>Довідковий ряд господарства</span><strong>${crop?'є':'немає'}</strong><small>${crop?`модель культури «${esc(crop.назва)}», а не перелік її років на цьому полі`:`для «${esc(cropName||'культури поля')}» ряду поки немає`}</small></div>`:''}</section>${cardBody}</div>
+      <div class="е03-factor-grid"><section class="е03-factor-card е03-factor-signals"><div class="е03-factor-card-head"><div><h4>Що видно по полю</h4><p>Ключові сигнали та їхнє походження для цього поля.</p></div></div>${rows||`<p class="е03-factor-empty">${esc(missing)}</p>`}${active.key==='weather'?`<div class="е03-factor-row е03-factor-text"><span>Історія культур саме цього поля</span><strong>${esc(historySeasons.map(s=>`${s.рік} · ${s.культура}`).join(' · ')||'не вказано')}</strong><small>${historySeasons.length?`${historySeasons.length} сезонів у завершеному історичному індексі`:'історія поля не завантажена'}</small></div><div class="е03-factor-row е03-factor-text"><span>Обраний сезон поля</span><strong>${esc(seasonLabel)}</strong><small>Лише для нього показано погодний контекст праворуч.</small></div><div class="е03-factor-row е03-factor-text ${crop?'':'gap'}"><span>Довідковий ряд господарства</span><strong>${crop?'є':'немає'}</strong><small>${crop?`модель культури «${esc(crop.назва)}», а не перелік її років на цьому полі`:`для «${esc(cropName||'культури поля')}» ряду поки немає`}</small></div>`:''}</section>${cardBody}</div>
       ${паспортДоказів(p)}<div class="е03-factor-limit"><b>Межа висновку</b><span>${esc(active.limit)}</span></div></div>`;
   }
   function compactProfile(f,p) {

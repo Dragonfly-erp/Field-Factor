@@ -127,6 +127,7 @@ def _прочитати_ряд_30(корінь, farm_id):
 # для LOW-вікна сівби сої/гороху; вона не входить до водного ряду.
 ДОБОВІ_ПОКАЗНИКИ = (
     "precipitation_sum (mm)",
+    "rain_sum (mm)",  # Owner 2026-10-13: prefer rain for the 14-day start rule.
     "temperature_2m_mean (°C)",
     "temperature_2m_max (°C)",
     "temperature_2m_min (°C)",  # Owner GO: isolated D1 maize maturity clock
