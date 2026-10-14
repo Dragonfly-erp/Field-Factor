@@ -10,11 +10,11 @@ window.Фактор03 = (() => {
   const state = {
     // Без параметра URL поле обирається з поточного зрізу в render().
     // Жоден конкретний код поля не має бути зашитий у фронтенд.
-    field: params.get('поле') || null, tab: 'nature', factorTab: 'weather', factorSeason: null,
+    field: params.get('поле') || null, tab: 'nature', factorTab: 'weather', factorSeason: null, factorCrop: null,
     type: 'all', query: '', soil: false, operations: false,
     reading: false, handoff: false, reserveProfileHeight: 0,
     decisionGroup: 'nutrition', decisionChild: null, decisionAction: null, fieldListCollapsed: fieldListInitiallyCollapsed,
-    screen03: {fieldId: null, status: 'idle', payload: null, reason: '', requestId: 0}, screen03Season: null,
+    screen03: {fieldId: null, status: 'idle', payload: null, reason: '', requestId: 0}, screen03Season: null, screen03Crop: null,
     seasonAlignment: 'unresolved',
     bound: false,
   };
@@ -362,8 +362,10 @@ window.Фактор03 = (() => {
     const missing=active.has?'Показуємо лише доступні сигнали та їхнє походження.':'Поле лишається в картці; цей висновок просто не будується.';
     const factorScreen=С.дані?.екрани?.['погода-деталі']||{};
     const weatherScreen=factorScreen.погода||{};
-    const seasons=(p.сезони||[]).filter(s=>s.культура).slice().sort((a,b)=>Number(b.рік)-Number(a.рік));
-    const selectedSeason=seasons.find(s=>String(s.рік)===String(state.factorSeason))||seasons[0]||{};
+    const historySeasons=(p.сезони||[]).filter(s=>s.культура).slice().sort((a,b)=>Number(b.рік)-Number(a.рік));
+    const seasons=analysisSeasons(p);
+    const selectedSeason=seasons.find(s=>String(s.рік)===String(state.factorSeason)&&(!state.factorCrop||sameCrop(s.культура,state.factorCrop)))
+      ||(state.factorSeason===null?seasons[0]:{рік:state.factorSeason,культура:state.factorCrop})||{};
     const cropName=selectedSeason.культура||'';
     const normal=v=>String(v||'').toLocaleLowerCase('uk').replace(/[^a-zа-яіїєґ0-9]+/gu,' ').trim();
     const crops=weatherScreen.культури||[];
@@ -394,7 +396,7 @@ window.Фактор03 = (() => {
         const value=Number(x.опади_мм)||0, bh=(base-top)*value/maxRain, bx=left+step*i+step*.22;
         return `<rect class="${String(x.рік)===String(selectedSeason.рік)?'selected':''}" x="${num(bx,1).replace(',','.')}" y="${num(base-bh,1).replace(',','.')}" width="${num(step*.56,1).replace(',','.')}" height="${num(bh,1).replace(',','.')}" rx="2"/><text x="${num(left+step*i+step/2,1).replace(',','.')}" y="${h-11}" text-anchor="middle">${esc(x.рік)}</text>`;
       }).join('');
-      return `<figure class="е03-weather-figure"><figcaption><span><i class="rain"></i>Опади у критичне вікно, мм</span><span><i class="gap"></i>Водний дисбаланс, мм</span></figcaption><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Довідковий ряд опадів та водного дисбалансу за роками"><line x1="${left}" y1="${base}" x2="${w-right}" y2="${base}"/><line x1="${left}" y1="${top}" x2="${left}" y2="${base}"/>${bars}<polyline points="${points}"/><g class="dots">${risks.map((x,i)=>{const x0=left+step*i+step/2,y=top+(base-top)*(1-Math.abs(Number(x.дефіцит_мм)||0)/maxGap);return `<circle class="${String(x.рік)===String(selectedSeason.рік)?'selected':''}" cx="${num(x0,1).replace(',','.')}" cy="${num(y,1).replace(',','.')}" r="4"/>`;}).join('')}</g></svg><p>${crop?`Модельний ряд <b>${esc(crop.назва)}</b> для господарства. Виділено ${esc(String(selectedSeason.рік||'обраний'))} рік. Кількість точок — не кількість років цієї культури на полі.`:`Модель усереднює доступні культури господарства. Вона не є погодним рядом ${esc(cropName||'цього')} поля і не використовується як доказ причини результату.`}</p></figure>`;
+      return `<figure class="е03-weather-figure"><figcaption><span><i class="rain"></i>Опади у критичне вікно, мм</span><span><i class="gap"></i>Водний дисбаланс, мм</span></figcaption><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Довідковий ряд опадів та водного дисбалансу за роками"><line x1="${left}" y1="${base}" x2="${w-right}" y2="${base}"/><line x1="${left}" y1="${top}" x2="${left}" y2="${base}"/>${bars}<polyline points="${points}"/><g class="dots">${risks.map((x,i)=>{const x0=left+step*i+step/2,y=top+(base-top)*(1-Math.abs(Number(x.дефіцит_мм)||0)/maxGap);return `<circle class="${String(x.рік)===String(selectedSeason.рік)?'selected':''}" cx="${num(x0,1).replace(',','.')}" cy="${num(y,1).replace(',','.')}" r="4"/>`;}).join('')}</g></svg><p>${crop?`Модельний ряд <b>${esc(crop.назва)}</b> для господарства. ${selectedRisk?`Виділено ${esc(String(selectedSeason.рік))} рік.`:`Для ${esc(String(selectedSeason.рік||'обраного'))} року рядка немає; показано інші роки лише як довідку.`} Кількість точок — не кількість років цієї культури на полі.`:`Модель усереднює доступні культури господарства. Вона не є погодним рядом ${esc(cropName||'цього')} поля і не використовується як доказ причини результату.`}</p></figure>`;
     };
     const weatherOverview=active.key==='weather'?`<section class="е03-factor-card е03-weather-card"><div class="е03-factor-card-head"><div><h4>Погодні умови обраного сезону поля</h4><p>${esc(seasonLabel)} · сезон належить історії цього поля; погода — контекст господарства, не мікроклімат.</p></div>${tag(crop?'контекст господарства':'ряд відсутній','rule')}</div>${selectedRisk?`<div class="е03-season-metrics"><div><span>Опади у критичне вікно</span><strong>${num(selectedRisk.опади_мм,1)} мм</strong></div><div><span>Водний дисбаланс</span><strong>${num(selectedRisk.дефіцит_мм,1)} мм</strong></div><div><span>Діб спеки ≥ ${num(selectedRisk.поріг_спеки_C)} °C</span><strong>${num(selectedRisk.діб_спеки)}</strong></div></div>`:`<p class="е03-factor-empty">Для ${esc(seasonLabel)} немає модельного рядка критичного вікна. Це не означає, що погодних умов не було.</p>`}<div class="е03-weather-reference"><h4>Довідковий ряд господарства для ${esc(crop?.назва||cropName||'культури')}</h4><p>${crop?`${risks.length} річних рядків моделі культури; це не історія культури вибраного поля.`:'Для культури обраного сезону окремого модельного ряду немає.'}</p>${weatherSvg()}</div></section>`:'';
     const comparisonRows=axes.map(a=>{
@@ -404,10 +406,10 @@ window.Фактор03 = (() => {
     }).join('');
     const comparisonTitle=active.key==='technology'?'Практика у контексті господарства':'Ґрунтові сигнали у контексті господарства';
     const cardBody=active.key==='weather'?weatherOverview:`<section class="е03-factor-card е03-factor-compare"><div class="е03-factor-card-head"><div><h4>${comparisonTitle}</h4><p>${esc(source)}</p></div>${tag(active.has?'є дані':'шар відсутній',active.has?'ok':'rule')}</div>${comparisonRows||`<p class="е03-factor-empty">${esc(missing)}</p>`}<p class="е03-factor-compare-note">Внутрішній ранг серед полів із наявним показником. Це орієнтир для перевірки, не оцінка якості операції.</p></section>`;
-    const seasonPicker=active.key==='weather'?`<section class="е03-season-picker" aria-label="Вибір сезону поля"><div><b>Сезони цього поля</b><span>Оберіть сезон, для якого читаємо погодний контекст.</span></div><div>${seasons.map(s=>`<button type="button" data-f03-season="${esc(s.рік)}" aria-pressed="${String(s.рік)===String(selectedSeason.рік)}"><b>${esc(s.рік)}</b><small>${esc(s.культура)}</small></button>`).join('')||'<span class="е03-missing">Історія сезонів не передана</span>'}</div></section>`:'';
+    const seasonPicker=active.key==='weather'?`<section class="е03-season-picker" aria-label="Вибір сезону поля"><div><b>Сезони цього поля</b><span>Оберіть сезон, для якого читаємо погодний контекст.</span></div><div>${seasons.map(s=>`<button type="button" data-f03-season="${esc(s.рік)}" data-f03-crop="${esc(s.культура)}" aria-pressed="${String(s.рік)===String(selectedSeason.рік)&&sameCrop(s.культура,selectedSeason.культура)}"><b>${esc(s.рік)}</b><small>${esc(s.культура)}</small></button>`).join('')||'<span class="е03-missing">Історія сезонів не передана</span>'}</div></section>`:'';
     return `<div class="е03-factor-detail"><div class="е03-factor-intro"><div><h3>Фактори в деталях</h3><p>Для поля ${esc(f.н)}: від сигналу — до перевірки та межі висновку.</p></div>${tag(availability,active.has?'ok':'rule')}</div>
       <div class="е03-factor-tabs" role="tablist" aria-label="Деталізація факторів поля">${tabs.map(t=>`<button type="button" role="tab" data-f03-factor-tab="${t.key}" aria-selected="${t.key===active.key}"><b>${esc(t.label)}</b><small>${esc(t.desc)}</small></button>`).join('')}</div>${seasonPicker}
-      <div class="е03-factor-grid"><section class="е03-factor-card е03-factor-signals"><div class="е03-factor-card-head"><div><h4>Що видно по полю</h4><p>Ключові сигнали та їхнє походження для цього поля.</p></div></div>${rows||`<p class="е03-factor-empty">${esc(missing)}</p>`}${active.key==='weather'?`<div class="е03-factor-row"><span>Історія культур саме цього поля</span><strong>${esc(seasons.map(s=>`${s.рік} · ${s.культура}`).join(' · ')||'не вказано')}</strong><small>${seasons.length?`${seasons.length} завершених сезонів у картці поля`:'історія поля не завантажена'}</small></div><div class="е03-factor-row"><span>Обраний сезон поля</span><strong>${esc(seasonLabel)}</strong><small>Лише для нього показано погодний контекст праворуч.</small></div><div class="е03-factor-row ${crop?'':'gap'}"><span>Довідковий ряд господарства</span><strong>${crop?'є':'немає'}</strong><small>${crop?`модель культури «${esc(crop.назва)}», а не перелік її років на цьому полі`:`для «${esc(cropName||'культури поля')}» ряду поки немає`}</small></div>`:''}</section>${cardBody}</div>
+      <div class="е03-factor-grid"><section class="е03-factor-card е03-factor-signals"><div class="е03-factor-card-head"><div><h4>Що видно по полю</h4><p>Ключові сигнали та їхнє походження для цього поля.</p></div></div>${rows||`<p class="е03-factor-empty">${esc(missing)}</p>`}${active.key==='weather'?`<div class="е03-factor-row"><span>Історія культур саме цього поля</span><strong>${esc(historySeasons.map(s=>`${s.рік} · ${s.культура}`).join(' · ')||'не вказано')}</strong><small>${historySeasons.length?`${historySeasons.length} сезонів у завершеному історичному індексі`:'історія поля не завантажена'}</small></div><div class="е03-factor-row"><span>Обраний сезон поля</span><strong>${esc(seasonLabel)}</strong><small>Лише для нього показано погодний контекст праворуч.</small></div><div class="е03-factor-row ${crop?'':'gap'}"><span>Довідковий ряд господарства</span><strong>${crop?'є':'немає'}</strong><small>${crop?`модель культури «${esc(crop.назва)}», а не перелік її років на цьому полі`:`для «${esc(cropName||'культури поля')}» ряду поки немає`}</small></div>`:''}</section>${cardBody}</div>
       ${паспортДоказів(p)}<div class="е03-factor-limit"><b>Межа висновку</b><span>${esc(active.limit)}</span></div></div>`;
   }
   function compactProfile(f,p) {
@@ -777,25 +779,39 @@ window.Фактор03 = (() => {
   const currentScreen03 = () => state.screen03.fieldId===state.field ? state.screen03 : {status:'idle'};
   const currentPayload = () => currentScreen03().payload || null;
   const sameCrop = (a,b) => String(a||'').toLocaleLowerCase('uk').replace(/[^\p{L}\p{N}]+/gu,'')===String(b||'').toLocaleLowerCase('uk').replace(/[^\p{L}\p{N}]+/gu,'');
+  function analysisSeasons(p=profile(), payload=currentPayload()) {
+    const history=(p?.сезони||[]).filter(row=>row.культура);
+    const apiRows=payload?.seasons||[];
+    // This navigation list never changes the completed-history index. API
+    // crop reconciliation is authoritative for years present in the API.
+    return [
+      ...apiRows.map(row=>({рік:row.season,культура:row.crop})),
+      ...history.filter(row=>!apiRows.some(api=>String(api.season)===String(row.рік))),
+    ].sort((a,b)=>Number(b.рік)-Number(a.рік)||String(a.культура).localeCompare(String(b.культура),'uk'));
+  }
   function synchronizeFromApiSeason(apiSeason) {
     if(!apiSeason)return;
+    state.factorSeason=apiSeason.season;state.factorCrop=apiSeason.crop;
+    state.screen03Season=apiSeason.season;state.screen03Crop=apiSeason.crop;
     const localRows=profile()?.сезони || [];
-    const match=localRows.find(row=>Object.values(row||{}).some(v=>String(v)===String(apiSeason.season)) && Object.values(row||{}).some(v=>sameCrop(v,apiSeason.crop)));
-    if(match){state.factorSeason=apiSeason.season;state.seasonAlignment='aligned';}
-    else state.seasonAlignment='api_only';
+    const match=localRows.find(row=>String(row.рік)===String(apiSeason.season)&&sameCrop(row.культура,apiSeason.crop));
+    state.seasonAlignment=match?'aligned':'api_only';
   }
-  function synchronizeFromFactorSeason(value) {
-    state.factorSeason=value;
-    const match=(currentPayload()?.seasons||[]).find(item=>String(item.season)===String(value));
-    if(match){state.screen03Season=match.season;state.seasonAlignment='aligned';}
+  function synchronizeFromFactorSeason(value,crop) {
+    const selected=analysisSeasons().find(row=>String(row.рік)===String(value)&&(!crop||sameCrop(row.культура,crop)));
+    state.factorSeason=value;state.factorCrop=crop||selected?.культура||null;
+    state.screen03Season=value;state.screen03Crop=state.factorCrop;
+    const match=(currentPayload()?.seasons||[]).find(item=>String(item.season)===String(value)&&sameCrop(item.crop,state.factorCrop));
+    if(match)synchronizeFromApiSeason(match);
     else state.seasonAlignment='factor_only';
   }
   function selectedApiSeason(payload=currentPayload()) {
     const seasons=payload?.seasons || [];
     if(!seasons.length)return null;
-    const wanted=seasons.find(item=>String(item.season)===String(state.screen03Season));
+    const wanted=seasons.find(item=>String(item.season)===String(state.screen03Season)&&(!state.screen03Crop||sameCrop(item.crop,state.screen03Crop)));
     if(wanted){synchronizeFromApiSeason(wanted);return wanted;}
-    const first=seasons[0]; state.screen03Season=first.season;synchronizeFromApiSeason(first);return first;
+    if(state.screen03Season!==null){state.seasonAlignment='factor_only';return null;}
+    const first=seasons[0];synchronizeFromApiSeason(first);return first;
   }
   function screen03Reason(raw) {
     return apiText(raw?.reason || raw?.причина || raw?.error || raw?.помилка || raw?.стан) || 'Поглиблена оцінка для цього поля не доступна.';
@@ -839,19 +855,20 @@ window.Фактор03 = (() => {
   function seasonPickerMarkup(payload, selected) {
     const seasons=payload?.seasons||[];
     if(!seasons.length)return '';
-    return `<div class="е03-season-picker" role="group" aria-label="Сезон аналізу"><span>Сезон / культура</span>${seasons.map(item=>`<button data-f03-api-season="${esc(item.season)}" aria-pressed="${item===selected}">${esc(item.season)} · ${esc(item.crop||'культура не вказана')}</button>`).join('')}</div>`;
+    return `<div class="е03-season-picker" role="group" aria-label="Сезон аналізу"><span>Сезон / культура</span>${seasons.map(item=>`<button data-f03-api-season="${esc(item.season)}" data-f03-api-crop="${esc(item.crop)}" aria-pressed="${item===selected}">${esc(item.season)} · ${esc(item.crop||'культура не вказана')}</button>`).join('')}</div>`;
   }
   function seasonAlignmentMarkup() {
     if(state.seasonAlignment==='aligned'||state.seasonAlignment==='unresolved')return '';
-    const text=state.seasonAlignment==='api_only'
-      ? 'Для цього API-сезону не знайдено відповідного сезонного контексту в базовому досьє. Контекст не підмінюється.'
-      : 'Для вибраного сезонного контексту немає відповідного API-результату. Результат і контекст показані окремо.';
-    return `<div class="е03-scope-notice"><b>Сезони не синхронізовані.</b> ${text}</div>`;
+    const apiOnly=state.seasonAlignment==='api_only';
+    const text=apiOnly
+      ? 'Вибраний сезон доступний для аналізу поля. Історичний індекс залишається у своєму підтвердженому періоді. Погодний контекст показано лише для вибраної культури й року, якщо відповідний рядок є.'
+      : 'Для вибраної культури й року поглибленої оцінки немає. Результат іншого сезону не підставляється.';
+    return `<div class="е03-scope-notice"><b>${apiOnly?'Окремий сезон аналізу.':'Оцінка сезону недоступна.'}</b> ${text}</div>`;
   }
   function signedYieldMarkup() {
     const payload=currentPayload();
     if(!payload)return screen03StatusMarkup();
-    const season=selectedApiSeason(payload); if(!season)return `<div class="е03-api-state unavailable">Для поля немає сезонів із поглибленою оцінкою.</div>`;
+    const season=selectedApiSeason(payload); if(!season)return `${seasonPickerMarkup(payload,null)}${seasonAlignmentMarkup()}<div class="е03-api-state unavailable">Для вибраної культури й сезону поглибленої оцінки немає.</div>`;
     const y=season.signed_yield||{};
     const referenceStatus=apiText(y.reference_status||y.reference_class)||'не встановлено';
     const referenceBasis=apiText(y.reference_basis)||(isApiNumber(y.reference_t_ha)?'Основа референсу не передана':'Придатний еталон для поточного знімка даних не встановлено');
@@ -1692,9 +1709,8 @@ window.Фактор03 = (() => {
       +`<p>Сухий старт — 14 днів без дощу після сівби, день сівби не включено. Типовий весняний запас вологи — погоджене припущення власника, не вимір вологості чи гарантія дружних сходів.</p></details>`;
   }
 
-  function d1OwnerResultMarkup(a,why) {
+  function d1OwnerAssessmentReason(a,why) {
     a=a||{};
-    const n=x=>isApiNumber(x)?Number(x).toLocaleString('uk-UA',{maximumFractionDigits:3}):'не визначено';
     const reasons={
       NO_RECORDED_RATE:'Норму висіву не записано.',
       INVALID_RECORDED_RATE:'Запис норми не є додатним скінченним числом.',
@@ -1707,9 +1723,30 @@ window.Фактор03 = (() => {
       NO_TSW_INPUT:'Немає виміряної чи погодженої модельної М1000 для переведення кг у насінини.',
       NOT_A_PHYSICAL_SEEDING_UNIT:'Одиницю запису не можна ототожнити з фізично висіяними насінинами.'
     };
+    return reasons[a.state]||why||'Бракує придатних умов для числової оцінки.';
+  }
+  function d1OwnerResultMarkup(a,why) {
+    a=a||{};
+    const n=x=>isApiNumber(x)?Number(x).toLocaleString('uk-UA',{maximumFractionDigits:3}):'не визначено';
     const p=a.loss_percent;
     return p?`<p>Умовний недобір: <b>${n(p.min)}–${n(p.max)}%</b>; центральна експертна оцінка <b>${n(p.central)}%</b>.</p>`
-      :`<p>${esc(reasons[a.state]||why||'Бракує придатних умов для числової оцінки.')}</p>`;
+      :`<p>${esc(d1OwnerAssessmentReason(a,why))}</p>`;
+  }
+  function d1FutureAbsenceReason(e) {
+    const a=e?.future_assessment||{};
+    if(a.state&&a.state!=='OWNER_LOW_RESPONSE_ESTIMATED')
+      return d1OwnerAssessmentReason(a,e.matrix_context?.future_missing_reason||a.why);
+    if(!isApiNumber(e?.future_yield_baseline?.yield_t_ha))
+      return 'Для цієї культури на цьому полі немає придатної окремої основи майбутньої врожайності.';
+    return 'Основу врожайності встановлено, але придатний перерахунок у тонни не отримано. Потрібно перевірити зв’язок оцінки з її розрахунком.';
+  }
+  function d1FutureStatusMarkup(e) {
+    if(e.future_conditional_delta_t_ha)
+      return '<p>Майбутня оцінка не змінює еталон урожайності й не додається до історичного недобору.</p>';
+    const baseline=e.future_yield_baseline;
+    return `<p>Майбутні тонни не визначено: ${esc(d1FutureAbsenceReason(e))}</p>`
+      +(isApiNumber(baseline?.yield_t_ha)?`<p>Основа майбутньої врожайності вже є: <b>${num(baseline.yield_t_ha,2)} т/га</b>; медіана власної історії цієї культури, сезони ${esc((baseline.source_seasons||[]).join(', '))}. Це умовна основа, не прогноз.</p>`:'')
+      +'<p>Відсутня оцінка не означає нуль. Минулі тонни сюди не переносяться.</p>';
   }
   function d1SeedResourceMarkup(r) {
     if(!r)return '';
@@ -1770,7 +1807,7 @@ window.Фактор03 = (() => {
         +d1ConditionalMoneyMarkup(e.future_money_valuation)
         +d1OwnerWeatherMarkup(context)+d1OwnerStartMarkup(context)
         +`<details><summary>Підстави оцінки</summary><p>Матриця та профілі власника, пакет v2 від 13.10.2026. Клітинка: ${esc(e.past_assessment?.rule_id||'не визначена')}.</p><p>Строк сівби: ${context.sowing_window_source==='LOCAL_MEDIAN_TEMPERATURE'?'вікно за місцевою медіанною температурою':'погоджений регіональний календарний орієнтир, а не розрахована місцева медіана'}.</p><p>Центральний відсоток і діапазон — експертні параметри власника. Дослідницьке джерело саме по собі не доводить ці відсотки на цьому полі.</p></details>`
-        +(e.future_conditional_delta_t_ha?'<p>Майбутня оцінка не змінює еталон урожайності й не додається до історичного недобору.</p>':'<p>Майбутні тонни не визначено: потрібні окрема основа врожайності та оцінка зміни практики. Минулі тонни сюди не переносяться.</p>')
+        +d1FutureStatusMarkup(e)
         +`<p>Відсотки — погоджене експертне припущення, не статистичний довірчий інтервал і не прогноз. Їх не додають до втрат від погоди, живлення чи гібрида.</p></section>`;
     }
     const стан=String(e.state||'');
@@ -2412,7 +2449,7 @@ window.Фактор03 = (() => {
           ? (direction.component_assessments.rate_expert_response.future_money_valuation?.signed_uah_per_ha!=null
               ? 'Умовний відгук усунення невідповідності норми та його грошову оцінку LOW наведено вище. Це не гарантований приріст і не додаток до історичних втрат.'
               : 'Умовні майбутні тонни LOW наведено вище; гривні не встановлені без придатної ціни. Це не гарантований приріст і не додаток до історичних втрат.')
-          : 'Умовну оцінку тієї самої норми за майбутніх умов наведено вище. Для майбутніх тонн або гривень бракує придатного профілю, власної історії врожаю чи ціни.')
+          : `Майбутні тонни не визначено: ${d1FutureAbsenceReason(direction.component_assessments.rate_expert_response)} Причину та наявну основу оцінки наведено вище. Відсутній результат не є нулем.`)
       : hasScenarios?'Див. умовні сценарії вище: вони відокремлені від історичної атрибуції та не сумуються.':apiText(response)||'Не розраховано — відсутня підтримана модель відгуку дії, ціна або застосовність.';
     const clientApplicability=ukrainianApiText(вид.response_applicability);
     const clientRisk=ukrainianApiText(вид.production_risk);
@@ -2614,7 +2651,7 @@ window.Фактор03 = (() => {
   }
   function selectField(id) {
     if(state.field===id)return;
-    state.field=id;state.factorSeason=null;state.screen03Season=null;state.seasonAlignment='unresolved';state.decisionChild=null;state.decisionAction=null;state.handoff=false;
+    state.field=id;state.factorSeason=null;state.factorCrop=null;state.screen03Season=null;state.screen03Crop=null;state.seasonAlignment='unresolved';state.decisionChild=null;state.decisionAction=null;state.handoff=false;
     remember();
     const host=document.getElementById('екран');
     host?.querySelectorAll('[data-f03-row]').forEach(row=>{
@@ -2648,8 +2685,8 @@ window.Фактор03 = (() => {
       else if(b.dataset.f03Step){stepField(Number(b.dataset.f03Step));}
       else if(b.dataset.f03Tab){state.tab=b.dataset.f03Tab;state.handoff=false;repaint();}
       else if(b.dataset.f03FactorTab){state.factorTab=b.dataset.f03FactorTab;refreshProfile();}
-      else if(b.dataset.f03Season){synchronizeFromFactorSeason(b.dataset.f03Season);refreshProfile();}
-      else if(b.dataset.f03ApiSeason){state.screen03Season=b.dataset.f03ApiSeason;synchronizeFromApiSeason(selectedApiSeason());state.decisionAction=null;refreshProfile();}
+      else if(b.dataset.f03Season){synchronizeFromFactorSeason(b.dataset.f03Season,b.dataset.f03Crop);state.decisionAction=null;refreshProfile();}
+      else if(b.dataset.f03ApiSeason){state.screen03Season=b.dataset.f03ApiSeason;state.screen03Crop=b.dataset.f03ApiCrop;selectedApiSeason();state.decisionAction=null;refreshProfile();}
       else if(b.dataset.f03Group){state.decisionGroup=b.dataset.f03Group;state.decisionChild=null;state.decisionAction=null;refreshProfile();}
       else if(b.dataset.f03Child){state.decisionChild=b.dataset.f03Child;refreshProfile();}
       else if(b.dataset.f03Action){state.decisionAction=b.dataset.f03Action;refreshProfile();}

@@ -44,7 +44,17 @@ html=c.detail({direction_key:'hybrid',component_assessments:{rate_expert_respons
 ]});
 assert(!html.includes('Підтриманого числового ефекту для цього напряму немає.'));
 assert(!html.includes('Див. умовні сценарії вище:'));
-assert(html.includes('Для майбутніх тонн або гривень бракує'));
+assert(html.includes('Немає строку'));
+assert(!html.includes('бракує профілю, власної історії врожаю чи ціни'));
+// An available baseline must never be described as missing when the rate
+// is outside the approved response profile. No extrapolation is introduced.
+html=render({...e,future_yield_baseline:{yield_t_ha:6.64,source_seasons:[2022,2024,2026]},
+  future_assessment:{state:'OUTSIDE_APPROVED_RESPONSE_DOMAIN'}});
+assert(html.includes('Відхилення за межами погодженого профілю'));
+assert(html.includes('Основа майбутньої врожайності вже є'));
+assert(html.includes('6,64 т/га'));
+assert(!html.includes('бракує окремої основи'));
+assert(html.includes('Відсутня оцінка не означає нуль'));
 const forward={...e,future_conditional_delta_t_ha:{min:0,central:.1,max:.3}};
 assert(render({...forward,future_yield_baseline:{observations:1,yield_t_ha:3,source_seasons:[2021]}}).includes('не друге підтвердження ефекту'));
 assert(!render({...forward,future_yield_baseline:{observations:2,yield_t_ha:3,source_seasons:[2021,2023]}}).includes('лише один завершений урожай'));
