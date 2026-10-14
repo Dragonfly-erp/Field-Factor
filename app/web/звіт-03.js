@@ -1998,7 +1998,7 @@ window.Фактор03 = (() => {
         'Тип качана',х.ear_type?esc(х.ear_type):'не задокументований']]:[]),
       ['Стан паспорта',esc(d1GenotypeStateWords[п.state]||п.state||'—')],
     ].map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('');
-    const ворота=`<p class="е03-rate-note">Рядки книги, обмежені НАЗВАНИМ генотипом: `
+    const ворота=п.workbook_crop_applicable===false?'':`<p class="е03-rate-note">Рядки книги, обмежені НАЗВАНИМ генотипом: `
       +`відчинено цією ідентичністю — ${відчинені.length?`<b>${esc(відчинені.join(', '))}</b>`:'жодного'}; `
       +`закрито як «не цей генотип» — ${закриті.length?`<b>${закриті.length}</b>`:'жодного'}; `
       +`ідентичність не підтверджена — ${неперевірені.length?`<b>${неперевірені.length}</b>`:'жодного'}.</p>`;
@@ -2026,6 +2026,11 @@ window.Фактор03 = (() => {
      стосується, а не лише його знак. Клітини не складаються, і
      модельоване тут виміряним не стає. */
   const d1GenoCellStates={
+    INTERNAL_FUTURE_CONDITIONAL_SCENARIO_ESTIMATED:'умовний майбутній ефект за власним досвідом',
+    INTERNAL_FUTURE_NO_COMPARISON:'бракує власного порівняння генотипів',
+    INTERNAL_FUTURE_EVIDENCE_INVALID:'потрібна перевірка вихідних записів порівняння',
+    INTERNAL_FUTURE_BASELINE_UNAVAILABLE:'бракує окремої бази майбутнього врожаю',
+    INTERNAL_FUTURE_CONTEXT_UNAVAILABLE:'не визначено майбутні погодні умови',
     INTERNAL_OBSERVED_CONTRAST_ESTIMATED:
       'власний парний контраст господарства обчислено',
     NOT_RUN_FOR_THIS_HORIZON:'для цього горизонту не рахується',
@@ -2058,6 +2063,7 @@ window.Фактор03 = (() => {
       'без названого середовища стресу схил не вибирається',
   };
   const d1GenoBases={
+    OWN_CONDITIONAL_CROP_HISTORY_MEDIAN:'умовна база з власної історії цієї культури на полі',
     MEASURED_YIELD_C_HA_OF_PEER_FIELDS:'виміряний урожай ровесників, ц/га',
     KG_PER_HA_PER_YEAR_OF_FIRST_TESTING:'кг/га на рік випробування',
     THOUSAND_SEEDS_PER_HA:'тис. насінин/га',
@@ -2108,6 +2114,34 @@ window.Фактор03 = (() => {
       +`<p>Обґрунтування групи: ${esc(evidence.non_fao_basis||'відсутнє')}. Джерело: ${esc(evidence.source||'не задане')}. Перенесення: ${esc(evidence.transfer_assumption||'не задане')}.</p>`
       +table+`</details><small>Тонни й гривні цим методом не визначені. Оцінка не додається до втрат від норми висіву.</small></section>`;
   }
+  function d1GenotypeFutureMarkup(cell) {
+    const f=cell.future_conditions||{},b=cell.future_yield_baseline||{},climate=f.climate||{};
+    const n=v=>isApiNumber(v)?num(Number(v),3):'—';
+    const base=isApiNumber(b.yield_t_ha)
+      ? `<small>Умовна база за збереження записаного генотипу: <b>${esc(n(b.yield_t_ha))} т/га</b>. Власна історія культури: ${esc((b.source_seasons||[]).join(', ')||'роки не встановлені')}.</small>`:'';
+    const alternative=isApiNumber(cell.alternative_scenario_yield_t_ha)
+      ? `<small>Урожай за умовної заміни: <b>${esc(n(cell.alternative_scenario_yield_t_ha))} т/га</b>. Це сценарій, не обіцянка врожаю.</small>`:'';
+    const one=b.observations===1?'<small>У базі лише один завершений урожай; це слабка опора, а не друге підтвердження ефекту.</small>':'';
+    const assumptions=(cell.assumptions||[]).map(t=>`<li>${esc(t)}</li>`).join('');
+    const conditions=`<p>Погода сценарію: ${esc(climate.class||'не визначена')}; погодна точка: ${esc(f.weather_point_id||'не визначена')}. Записана дата сівби: ${esc(f.recorded_sowing_date||'немає')}.</p>`;
+    const periods=(climate.candidate_periods||[]).map(p=>`${p.first_year}–${p.last_year}: ${n(p.median_mm)} мм`).join('; ');
+    const rows=(cell.comparison_records||[]).map(r=>`<tr><td>${esc(r.field)}</td><td>${esc(r.season)}</td><td>${esc(r.genotype)}</td><td>${r.arm==='recorded'?'записаний':'альтернатива'}</td><td>${esc(n(isApiNumber(r.yield_c_ha)?r.yield_c_ha/10:null))}</td></tr>`).join('');
+    const table=rows?`<div class="е03-geno-evidence-table"><table><thead><tr><th>Поле</th><th>Сезон</th><th>Генотип</th><th>Група</th><th>Урожай, т/га</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p>Придатних вихідних записів порівняння немає.</p>';
+    const ratio=isApiNumber(cell.ratio_alternative_over_recorded)?`<p>Власне порівняння за сезон ${esc(cell.source_season??'не встановлено')}. Співвідношення альтернативи до записаного генотипу: ${esc(n(cell.ratio_alternative_over_recorded))}. Порівняння охоплює ${esc(cell.recorded_arm_fields??'—')} та ${esc(cell.alternative_arm_fields??'—')} інших полів. Усі альтернативні генотипи об’єднані; найврожайніший окремо не обирався.</p>`:'';
+    const selection=cell.source_selection_rule==='LATEST_AVAILABLE_COMPLETED_COHORT_NOT_MAXIMUM_GAIN'
+      ? (isApiNumber(cell.source_season)&&isApiNumber(cell.ratio_alternative_over_recorded)
+        ? '<p>Використано найновіший завершений сезон із придатним порівнянням. Попередні сезони не обиралися за найбільшим виграшем; цільове поле виключене з обох груп у всіх роках.</p>'
+        : '<p>Перевірено доступні завершені сезони, починаючи з найновішого. Придатного власного порівняння не знайдено; цільове поле виключене з обох груп у всіх роках.</p>'):'';
+    const control=cell.comparison_controls||{};
+    const status=v=>v===true?'збігається':v===false?'не підтверджено збіг':'невідомо';
+    const controls=`<p>Перевірка груп порівняння: текстура ґрунту — ${status(control.soil_texture_comparable)}; погодна точка — ${status(control.weather_point_comparable)}; записана кількість азоту — ${status(control.declared_total_n_rate_comparable)}. Ці перевірки не усувають усіх відмінностей між полями.</p>`;
+    return `<small><b>Умовний сценарій · LOW — низька впевненість.</b></small>`
+      +`<small>${esc(cell.sign_meaning||'')}</small>${base}${alternative}${one}`
+      +`<details class="е03-geno-future-details"><summary>Власні дані, умови та припущення</summary>`
+      +`<ul>${assumptions}</ul>${conditions}${periods?`<p>Медіани опадів у фазовому вікні: ${esc(periods)}. Фазове вікно модельоване.</p>`:''}${ratio}${selection}${controls}${table}`
+      +`<p>${esc(cell.method||'')}${cell.arithmetic?' '+esc(cell.arithmetic):''}</p></details>`
+      +`<small>${esc(cell.money_withheld_because||'Грошова оцінка для цього сценарію не визначена.')}</small>`;
+  }
   function d1GenoCell(cell,origin) {
     const підпис=d1GenoOriginWords[origin]||origin;
     if(!cell)
@@ -2122,6 +2156,12 @@ window.Фактор03 = (() => {
       : `<em>Окремого джерельного числа немає</em><small>${esc(стан||apiText(cell.state)||'причина не названа')}</small>`);
     const чому=!є&&cell.why_absent
       ? `<small>${esc(ukrainianApiText(cell.why_absent)||d1CellReason(cell.why_absent)||'')}</small>`:'';
+    if(cell.is_conditional_scenario){
+      const pair=cell.comparison_a&&cell.comparison_b?`<small>Записаний генотип: ${esc(cell.comparison_a)}. Група альтернатив для порівняння: ${esc(cell.comparison_b)}.</small>`:'';
+      const needed=!є&&cell.what_would_be_needed?`<small>Що потрібно: ${esc(cell.what_would_be_needed)}</small>`:'';
+      return `<div class="е03-geno-cell ${знак}"><span>${esc(підпис)}</span>${тіло}${чому}`
+        +`<small>${esc(cell.time_meaning||'')}</small>${pair}${d1GenotypeFutureMarkup(cell)}${needed}</div>`;
+    }
     /* ЧАС, ПАРА, БАЗИС, КОНТЕКСТ І МЕТОД · САМЕ ВОНИ РОБЛЯТЬ ЧИСЛО
        ПЕРЕВІРЮВАНИМ. Без них читач бачив би знак без того, чого він
        стосується, і два полюси здавались би одним числом двічі. */
@@ -2136,8 +2176,10 @@ window.Фактор03 = (() => {
     const метод=cell.method?`<small>метод: ${esc(apiText(cell.method))}</small>`:'';
     const відн=isApiNumber(cell.ratio_alternative_over_recorded)
       ? `<small>відношення плечей: <b>${esc(Number(cell.ratio_alternative_over_recorded).toFixed(5))}</b> (альтернатива / записаний) · плеча ${esc(String(cell.recorded_arm_fields??'—'))} проти ${esc(String(cell.alternative_arm_fields??'—'))} полів</small>`:'';
+    const confidenceWords={LOW:'LOW — низька',MODERATE:'MODERATE — помірна',HIGH:'HIGH — висока',UNASSESSED:'не оцінено'};
+    const evidenceWords={LOCAL_OBSERVATIONAL_ASSOCIATION:'власні спостереження господарства',LOCAL_SEASON_CONTROLLED_PAIRED_CONTRAST:'власне порівняння груп полів зі звіреними умовами'};
     const сила=cell.evidence_strength
-      ? `<small>надійність: ${esc(String(cell.evidence_strength))}${cell.evidence_class?` · ${esc(String(cell.evidence_class))}`:''}</small>`:'';
+      ? `<small>надійність: ${esc(confidenceWords[cell.evidence_strength]||String(cell.evidence_strength))}${evidenceWords[cell.evidence_class]?` · ${esc(evidenceWords[cell.evidence_class])}`:''}</small>`:'';
     const спостережно=cell.is_observational_not_causal
       ? '<small>спостережна асоціація, не причинний доказ: рандомізації не було</small>':'';
     const демо=cell.is_a_demonstration_not_this_farms_history
@@ -2163,6 +2205,7 @@ window.Фактор03 = (() => {
        «нічого не зроблено», а одне демонстраційне число — як
        «складову завершено». */
     const стан=`<p class="е03-geno-note">Клітин із числом: <b>${esc(String(m.filled_cell_count??0))}</b> із чотирьох. `
+      +`${мех.internal_future_conditional_reading_is_implemented?'Власний умовний сценарій на майбутнє реалізований; його число залежить від придатності порівняння, бази й умов. ':''}`
       +`Маршрут заміни названих генотипів ${мех.paired_substitution_reading_is_implemented?'реалізований':'для цієї групи культур не оголошений'}; `
       +`маршрут майбутнього (кохорти року випробування) ${мех.forward_era_reading_is_implemented?'реалізований':'для цієї групи культур не оголошений'}. `
       +`Заповненість картки НЕ є завершеністю складової: порожня клітина може бути правильним результатом справного механізму.</p>`;

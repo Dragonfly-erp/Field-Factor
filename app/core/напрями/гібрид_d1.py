@@ -39,6 +39,7 @@ from app.core.напрями import норма_відгук as НВ
 from app.core.напрями import норма_контекст as НК
 from app.core.напрями import норма_книга as КНИГА
 from app.core.напрями import генотип as ГТ
+from app.core.напрями import генотип_майбутнє as ГМ
 from app.core.напрями import maize_maturity as МС
 from app.core.напрями import оголошена_практика as ОП
 from app.core.напрями import погода_фази as ПФ
@@ -565,7 +566,7 @@ def _епохальне_читання(сц):
 
 
 def _генотипна_матриця(сценарне, локальне=None, світове=None,
-                       контекст=None, знак=None, maturity=None):
+                       контекст=None, знак=None, maturity=None, internal_future=None):
     """Чотири клітини складової ГЕНОТИП · кожна зі СВОЄЮ підставою.
 
     ЩО БУЛО НЕ ТАК, ДВІЧІ.
@@ -592,9 +593,9 @@ def _генотипна_матриця(сценарне, локальне=None, 
     │           │ господарства того самого │ заміни названих генотипів  │
     │           │ сезону · спостережний    │ у досліді джерела          │
     ├───────────┼──────────────────────────┼────────────────────────────┤
-    │ МАЙБУТНЄ  │ не рахується: спостере-  │ ЕПОХАЛЬНЕ читання: схил    │
-    │           │ ження минулого сезону    │ приросту за роком першого  │
-    │           │ прогнозом не є           │ випробування кохорти       │
+    │ МАЙБУТНЄ  │ умовний перенос власної │ ЕПОХАЛЬНЕ читання: схил    │
+    │           │ різниці на окрему базу  │ приросту за роком першого  │
+    │           │ з явними припущеннями   │ випробування кохорти       │
     └───────────┴──────────────────────────┴────────────────────────────┘
 
     Порожні клітини дозволені й НОРМАЛЬНІ. Примусове заповнення,
@@ -640,27 +641,10 @@ def _генотипна_матриця(сценарне, локальне=None, 
                 else лок.get("peers_with_another_hybrid")),
         }
         if полюс == "future":
-            # Спостереження сезону, ЩО ВЖЕ СТАВСЯ, не є прогнозом. Це не
-            # «немає даних»: дані можуть бути, але горизонт інший.
-            return dict(
-                к, **плечі,
-                state=("NOT_RUN_FOR_THIS_HORIZON" if стан_лок
-                       else "NO_NUMBER_IN_THIS_CELL"),
-                internal_past_contrast_exists=стан_лок == ОЦІНЕНО_ЧИСЛОМ,
-                time_meaning=("умовний майбутній сезон цього поля · "
-                              "власної майбутньої підстави немає"),
-                comparison_a=None, comparison_b=None,
-                comparison_basis=None, comparison_context=None,
-                method=None,
-                why_absent=(
-                    "Локальний контраст показує вже отриману різницю між "
-                    "генотипами. Для умовної оцінки наступного сезону "
-                    "потрібні окремо зіставлення з майбутніми умовами та "
-                    "основа врожайності. Саме копіювання минулих тонн "
-                    "цього не замінює"),
-                this_pole_needs_its_own_basis_not_the_past_one=True,
-                the_future_is_not_the_past_with_a_new_label=True,
-                observational_contrast_was_not_turned_into_a_forecast=True)
+            # Owner 2026-10-14: a labelled LOW what-if is allowed. It is
+            # evaluated separately and never reads the past cell's tonnes.
+            return (internal_future if internal_future is not None else
+                    ГМ.evaluate({}, контекст, лок))
         if стан_лок == ОЦІНЕНО_ЧИСЛОМ:
             ratio = лок.get("ratio_alternative_over_recorded")
             # ── ВІДНОШЕННЯ У ТОННИ · СПІЛЬНИМ ПЕРЕРАХУНКОМ ───────────
@@ -931,6 +915,8 @@ def _генотипна_матриця(сценарне, локальне=None, 
     # якого жодна оголошена область не доходить, — і навпаки, одне
     # демонстраційне число не робить складову завершеною.
     механізм = {
+        "internal_future_conditional_reading_is_implemented": True,
+        "both_internal_horizons_have_their_own_basis": True,
         "maize_maturity_low_is_implemented": maturity is not None,
         "paired_substitution_reading_is_implemented": парне is not None,
         "forward_era_reading_is_implemented": епоха is not None,
@@ -1091,6 +1077,14 @@ def локальний_генотип(ц, контекст):
         "recorded_arm_fields": len(своє),
         "alternative_arm_fields": len(чуже),
         "alternative_hybrids_pooled": sorted({р["genotype_display_name"] for р in чуже}),
+        "comparison_records": [{
+            "field": р["field"], "crop": ц.get("crop"), "season": р["season"],
+            "genotype": р["genotype_display_name"],
+            "arm": "recorded" if р['genotype_comparison_key'] == target_key else "alternative",
+            "yield_c_ha": р["yield_c_ha"],
+            "weather_point_id": р.get("weather_point_id"),
+            "soil_texture": р.get("texture"), "nitrogen_kg_ha": р.get("nitrogen_kg_ha"),
+        } for р in того_сезону],
         "alternative_arm_is_pooled_not_cherry_picked": True,
         "comparison_identity_rule": "EXACT_PARSED_NAME_OR_PRIMARY_VERIFIED_ALIAS",
         "excluded_ambiguous_peer_count": len(candidates)-len(того_сезону),
@@ -1141,6 +1135,34 @@ def локальний_генотип(ц, контекст):
         "origin_type": E.OriginType.LOCAL_ASSOCIATION,
         "subtype": Н.ГЕНОТИП,
     }
+
+
+def майбутнє_власне_порівняння(ц, контекст):
+    """Latest available own comparison, never the largest observed gain.
+
+    The existing within-season genotype method stays unchanged. Only its
+    evidence lookup differs: the future may use an earlier completed cohort.
+    Exclude this field from EVERY source year, not only its selected season.
+    """
+    peers = [p for p in контекст.get('peers', [])
+             if p.get('field') != ц['field'] and isinstance(p.get('season'), int)
+             and p['season'] <= ц['season']]
+    scoped = dict(контекст, peers=peers)
+    years = sorted({ц['season']} | {p['season'] for p in peers}, reverse=True)
+    attempts, first = [], None
+    for year in years:
+        comparison = локальний_генотип(dict(ц, season=year), scoped)
+        attempts.append({'season':year, 'status':comparison.get('status'),
+                         'recorded_arm_fields':comparison.get('recorded_arm_fields', comparison.get('peers_with_the_same_hybrid')),
+                         'alternative_arm_fields':comparison.get('alternative_arm_fields', comparison.get('peers_with_another_hybrid'))})
+        first = first or comparison
+        if comparison.get('status') == ОЦІНЕНО_ЧИСЛОМ:
+            return dict(comparison, source_season=year, searched_source_seasons=attempts,
+                        source_selection_rule='LATEST_AVAILABLE_COMPLETED_COHORT_NOT_MAXIMUM_GAIN',
+                        target_field_excluded_from_all_source_years=True)
+    return dict(first or {}, source_season=None, searched_source_seasons=attempts,
+                source_selection_rule='LATEST_AVAILABLE_COMPLETED_COHORT_NOT_MAXIMUM_GAIN',
+                target_field_excluded_from_all_source_years=True)
 
 
 # ── ЛОКАЛЬНИЙ КОНТРАСТ НОРМИ ВИСІВУ ────────────────────────────────────
@@ -3546,7 +3568,6 @@ def оцінити(ц, дані, знак=None):
                 season=ц["season"])
 
     локальний_ген = локальний_генотип(ц, контекст)
-    maturity = МС.for_field(ц, дані, контекст, локальний_ген.get("status") == ОЦІНЕНО_ЧИСЛОМ)
     ген = складова(Н.ГЕНОТИП, локальний_ген,
                    світовий(Н.ГЕНОТИП, контекст), контекст)
     норма = складова(Н.ГУСТОТА, локальна_норма(ц, контекст),
@@ -3594,6 +3615,10 @@ def оцінити(ц, дані, знак=None):
     # рахується ДО матриці й передається в неї; окрема поверхня
     # лишається як ПРОВЕНАНС і аудит, а числа читач бачить у клітинах.
     контекст["owner_matrix_v2"] = НК.build(ц, дані, контекст)
+    майбутній_ген = ГМ.evaluate(ц, контекст, майбутнє_власне_порівняння(ц, контекст))
+    maturity = МС.for_field(
+        ц, дані, контекст, локальний_ген.get("status") == ОЦІНЕНО_ЧИСЛОМ,
+        internal_future_eligible=майбутній_ген["state"] == ГМ.ESTIMATED)
     експертний = НВ.оцінити(ц["crop"], контекст,
                             контекст.get("seeding_rate_record"), знак, ворота,
                             недобір_y4=знак.get("shortfall_t_ha"))
@@ -3650,8 +3675,9 @@ def оцінити(ц, дані, знак=None):
         # контраст і СПРАВЖНІЙ стан обох моделей — нічого про це
         # господарство тут не зашито.
         "genotype_bipolar_2x2": _генотипна_матриця(
-            сценарне, локальний_генотип(ц, контекст),
-            світовий(Н.ГЕНОТИП, контекст), контекст, знак, maturity=maturity),
+            сценарне, локальний_ген,
+            світовий(Н.ГЕНОТИП, контекст), контекст, знак, maturity=maturity,
+            internal_future=майбутній_ген),
         "maize_maturity": maturity,
         # Поверхня провенансу: припущення, якорі, межі переносу. Числа
         # читач бачить у КЛІТИНАХ 2×2, і це та сама відповідь.

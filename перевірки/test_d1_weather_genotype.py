@@ -178,6 +178,27 @@ class WeatherGenotype(unittest.TestCase):
         self.assertNotEqual(G.comparison_identity('Inv1266')['comparison_key'],
                             G.comparison_identity('Inv1266 CL')['comparison_key'])
 
+    def test_parenthetical_seed_vendor_is_metadata_not_second_genotype(self):
+        record = 'Амбассадор (насіння озимого ріпаку Лімагрейн) (UA-17-220/0876-21/5161373)'
+        parsed = G.розібрати(record)
+        self.assertEqual(parsed['state'], G.ОДНА)
+        self.assertEqual(parsed['name'], 'Амбассадор')
+        self.assertEqual(G.характеристики(parsed)['genotype_kind'], 'HYBRID')
+        self.assertEqual(G.comparison_identity(record)['comparison_key'],
+                         G.comparison_identity('Амбасадор')['comparison_key'])
+
+    def test_vendor_metadata_rule_preserves_real_or_unknown_second_names(self):
+        for record in ['Амбассадор (Шерпа)',
+                       'Амбассадор (насіння озимого ріпаку Лімагрейн, Шерпа)',
+                       'Амбассадор (насіння озимого ріпаку невідома назва)',
+                       'Амбассадор (Лімагрейн)']:
+            with self.subTest(record=record):
+                self.assertEqual(G.розібрати(record)['state'], G.БАГАТО)
+        suffix = G.розібрати('Амбассадор CL (насіння озимого ріпаку Лімагрейн)')
+        self.assertEqual(suffix['name'], 'Амбассадор CL')
+        self.assertNotEqual(G.comparison_identity(suffix['raw'])['comparison_key'],
+                            G.comparison_identity('Амбассадор')['comparison_key'])
+
     def test_local_comparison_excludes_mixtures_and_counts_real_zero(self):
         ctx = {'recorded_hybrid': 'Архітект', 'soil_texture_class': 'sand',
                'weather_point_id': 'demo-weather', 'nitrogen_kg_ha': 100, 'peers': []}

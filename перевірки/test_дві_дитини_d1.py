@@ -108,7 +108,20 @@ class ПаспортГенотипу(unittest.TestCase):
     def test_культура_поза_книгою_названа(self):
         ц = dict(ЦІЛЬ, crop="Соняшник")
         п = О._паспорт_генотипу(ц, "щось", "LOAM")
-        self.assertEqual(п["state"], "CROP_IS_NOT_GOVERNED_BY_THE_WORKBOOK")
+        self.assertEqual(п["state"], "NO_SOURCED_CHARACTERISTICS_FOR_THIS_NAME")
+        self.assertFalse(п["workbook_crop_applicable"])
+        self.assertEqual(п["rows_opened"], [])
+
+    def test_паспорт_поза_книгою_норми_не_прихований(self):
+        from unittest.mock import patch
+        ц = dict(ЦІЛЬ, crop="Соняшник")
+        self.assertEqual(О._паспорт_генотипу(ц, None, "LOAM")["state"], "NO_GENOTYPE_RECORDED")
+        with patch.object(О.ГТ, 'характеристики', return_value={
+                'primary_source_read': True, 'genotype_kind': 'HYBRID'}):
+            п = О._паспорт_генотипу(ц, "Синтетичний-генотип", "LOAM")
+        self.assertEqual(п["state"], "SOURCED_CHARACTERISTICS_AVAILABLE")
+        self.assertFalse(п["workbook_crop_applicable"])
+        self.assertTrue(п["produces_no_delta_y"])
 
 
 class _Дані:
@@ -265,8 +278,9 @@ class ДваПолюсиДваПоходженняДляОБОХСкладови
         self.assertNotEqual(мин["state"], майб["state"])
         self.assertNotEqual(мин.get("why_absent"), майб.get("why_absent"))
         self.assertTrue(м["poles_do_not_share_a_reason"])
-        # Майбутнє прямо каже, що минуле не є прогнозом.
-        self.assertEqual(майб["state"], "NOT_RUN_FOR_THIS_HORIZON")
+        # No target/context/source provenance was supplied. A past number
+        # alone still cannot create an approved conditional future number.
+        self.assertEqual(майб["state"], "INTERNAL_FUTURE_EVIDENCE_INVALID")
         self.assertTrue(майб["the_future_is_not_the_past_with_a_new_label"])
         self.assertTrue(майб["this_pole_needs_its_own_basis_not_the_past_one"])
         # І не приховує, що минулий контраст існує.

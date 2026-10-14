@@ -91,6 +91,11 @@ import unicodedata
 ФАСУВАННЯ = re.compile(r"\b\d+[.,]?\d*\s*[МM]\b")
 ДУЖКИ = re.compile(r"\(([^)]*)\)")
 РОЗДІЛЬНИКИ = re.compile(r"\s*[/,;]\s*|\s+та\s+")
+# Повний опис товару в дужках, а не аліас генотипу. Не прибираємо
+# «Лімагрейн» із довільних назв і не відкидаємо невідомий текст у дужках.
+# Виробник і наявний паспорт: https://lgseeds.com.ua/product/ripak-ozymyj/ambassador/
+ОПИС_НАСІННЯ_ВИРОБНИКА = re.compile(
+    r"нас[іi]ння\s+озимого\s+р[іi]паку\s+лімагрейн", re.IGNORECASE)
 
 _ФАЙЛ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "params",
                      "genotype_characteristics_v1.json")
@@ -153,6 +158,8 @@ def розібрати(сирий):
     # Назва в дужках лишається кандидатом лише якщо вона не обробка й не
     # код: «(Пончо)» зникне, «(PR45D03)» лишиться.
     for фрагмент in у_дужках:
+        if ОПИС_НАСІННЯ_ВИРОБНИКА.fullmatch(фрагмент.strip()):
+            continue
         кандидати.extend(ч for ч in РОЗДІЛЬНИКИ.split(фрагмент) if ч.strip())
     назви, бачені = [], set()
     for к in кандидати:
