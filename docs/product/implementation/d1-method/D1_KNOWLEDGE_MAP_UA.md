@@ -5,6 +5,8 @@
 
 | Питання | Чинний носій |
 |---|---|
+| Єдиний кандидат і доля гілок | [Пакет 5](D1_PACK5_RELEASE_CANDIDATE_2026-10-14.md), [реєстр гілок](D1_PACK5_BRANCH_DISPOSITION_2026-10-14.json) |
+| Повне бачення Власника і шлях до рішень | [Доповнення C з PR48](../../FIELDFACTOR_OWNER_CORE_INTENT_2026-10-06.md), [міст із PR62](../../FIELDFACTOR_SCREEN03_PETAL_INSIGHT_ACTION_BRIDGE_V1.md); пріоритет пізніших D1-рішень позначений |
 | Норми, умови, 194 профілі | [OWNER_V2_INTEGRATION](OWNER_V2_INTEGRATION_2026-10-13.md), книги owner-inputs-2026-10-13, d1_owner_expert_v2.json і d1_owner_approval_v2.json |
 | Ґрунт, тип поля, хімічні винятки | approval v2 та норма_контекст.py; хімія не коригує групу кукурудзи й соняшнику |
 | Строки, опади, сухий старт | Правила обчислення OWNER_V2_INTEGRATION; погода_матриці.py і тести погодної незалежності |
