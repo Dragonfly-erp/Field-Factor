@@ -2013,7 +2013,7 @@ def профіль_v2(rule_id, норма):
     return dict(відповідь, state="OWNER_LOW_RESPONSE_ESTIMATED", loss_percent=числа)
 
 
-def _кількість_v2(культура, запис):
+def _кількість_v2(культура, запис, модельна_м1000=None):
     """Фізичне висіяне; М1000 з аркуша 05 — видиме припущення, не схожість."""
     raw = (запис or {}).get('value')
     базове = {"recorded_basis": None, "recorded_value": raw,
@@ -2043,15 +2043,26 @@ def _кількість_v2(культура, запис):
                  "Горох": (125, 200, 300), "Гречка": (25, 30, 35),
                  "Жито озиме": (27, 35, 50)}
     вимір, провенанс = виміряна_ткв(запис)
+    припущення = модельна_м1000 or {}
+    маса = припущення.get("value_g")
+    власник = (припущення.get("crop") == культура
+               and припущення.get("origin") == "OWNER_APPROVED_FARM_TSW_ASSUMPTION"
+               and not isinstance(маса, bool) and isinstance(маса, (int, float))
+               and math.isfinite(маса) and маса > 0)
     if вимір is not None and вимір > 0:
         t = (вимір, вимір, вимір)
+    elif власник:
+        t = (маса, маса, маса)
     else:
         t = інтервали.get(культура)
     if t is None:
         return dict(базове, state="NO_TSW_INPUT", values=None)
     return dict(базове, state="MODELLED_TSW" if вимір is None else "MEASURED_TSW",
                 modelled=вимір is None, tsw_g=list(t),
-                tsw_source="Expert Decision Method v2 · 05_КГ_М1000" if вимір is None else провенанс,
+                tsw_source=(провенанс if вимір is not None else
+                            припущення.get("source_locator") if власник else
+                            "Expert Decision Method v2 · 05_КГ_М1000"),
+                owner_tsw_assumption=припущення if власник and вимір is None else None,
                 mass_purity_assumption="Записані кг/га трактуються як маса насіння; домішки не виміряні",
                 germination_is_not_used=True,
                 values=[число*1e6/t[2], число*1e6/t[1], число*1e6/t[0]])
@@ -2087,7 +2098,7 @@ def оцінити_матрицю_v2(культура, контекст, зап�
     пакет, дозвіл = пакет_v2()
     к = контекст["owner_matrix_v2"]
     культура = к.get("matrix_crop", культура)
-    кількість = _кількість_v2(культура, запис)
+    кількість = _кількість_v2(культура, запис, контекст.get("owner_tsw_assumption"))
     минуле = (_інтервал_v2(к["past_rule_id"], кількість) if к.get("past_rule_id")
                else {"state": "MATRIX_CONTEXT_UNRESOLVED", "loss_percent": None})
     майбутнє = (_інтервал_v2(к["future_rule_id"], кількість) if к.get("future_rule_id")

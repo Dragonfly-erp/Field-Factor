@@ -2502,3 +2502,10 @@ Fact coverage is not causal HIGH. The canonical evidence contract includes HIGH/
 - Claude F1: equality is reproducible and permitted by the approved single-observation baseline; no new agronomic decision is needed to force unequal values. Explanation added, formula unchanged. F2: explicit flags repaired. F3: lack of HIGH on this dataset is not permission to upgrade observations. F4: cloud lacks the local saved reconciliation; local resolution now visible, unknown/rejected resolution not fabricated. F5: the real browser already translates the cited absence reason into Ukrainian.
 
 Remaining acceptance: Owner disposition of the mass-to-count scenario boundary, review/acceptance of the newly computed Y4 candidate, and explicit acknowledgement of the genotype numeric limits. No merge performed or authorized. Private candidate outputs stay outside Git.
+
+
+## 69. Owner-fixed farm TSW · 14.10.2026
+
+Supersedes §68's pending mass-input decision for the four crops explicitly named by the Owner. See [the current amendment](d1-method/D1_FARM_TSW_AMENDMENT_2026-10-14.md). No partially supported intervals or new response curves were introduced. Fixed farm/crop assumptions are LOW, remain separate from recorded inputs, and expire when replaced/revoked. Unnamed crops retain existing rules. The carrier uses existing farm/registry verification, and invalid/unapproved values do not become fixed defaults.
+
+The ordinary BAT candidate uses the private-copy carrier. 53 mass records use approved point inputs. Six wheat field-seasons now produce 12 additional conditional monetary assessments; totals are 19 past and 26 future. Independent v2 validation covers 569 outputs, matrix check covers 4552 cells, and all 45 monetary results are independently recalculated. All 569 yield-gap source records are unchanged. Farm identity, invalid values, other crops, direct physical counts, LOW/fact separation and both horizons are tested. Python suite: 1633 tests, 13 skipped; relevant browser render guards PASS. MERGE NOT AUTHORIZED. No raw farm source or historical approved parameter package changed.

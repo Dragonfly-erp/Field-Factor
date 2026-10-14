@@ -45,6 +45,7 @@
 """
 import hashlib
 import json
+import math
 import pathlib
 
 from app.core.еталон import джерела as ДЖ
@@ -152,6 +153,8 @@ def прочитати(корінь, farm_id):
                           for назва, запис in неоднозначні.items()
                           if isinstance(запис, dict)},
             "provenance": провенанс,
+            # Separate scenario inputs, never historical practice facts.
+            "modelled_seed_weights": документ.get("modelled_seed_weights", {}),
         }
         return оголошення, {
             "state": НОСІЙ_ОК,
@@ -173,6 +176,38 @@ def прочитати(корінь, farm_id):
         "rejected_reason_codes": sorted(set(відхилено)),
         "declared_crops": [],
         "missing_is_not_a_default": True,
+    }
+
+
+def модельна_м1000(культура, оголошення=None):
+    """Owner-fixed LOW input from the already farm/registry-verified carrier.
+
+    It applies to assessments until replaced, not to seed-lot fact coverage.
+    Crop-specific values never become product-wide defaults.
+    """
+    оголошення = оголошення or {}
+    значення = оголошення.get("modelled_seed_weights")
+    if not isinstance(значення, dict):
+        return None
+    запис = значення.get(культура)
+    if not isinstance(запис, dict):
+        return None
+    маса = запис.get("value_g")
+    if (isinstance(маса, bool) or not isinstance(маса, (int, float))
+            or not math.isfinite(маса) or маса <= 0
+            or запис.get("status") != "OWNER_APPROVED_LOW"
+            or запис.get("applies_until") != "OWNER_REPLACES_OR_REVOKES"
+            or not запис.get("source_locator") or not запис.get("declared_on")):
+        return None
+    return {
+        "crop": культура, "value_g": float(маса),
+        "origin": "OWNER_APPROVED_FARM_TSW_ASSUMPTION",
+        "evidence_strength": "LOW", "is_a_measurement": False,
+        "counts_towards_factual_coverage": False,
+        "declared_on": запис["declared_on"],
+        "source_locator": запис["source_locator"],
+        "applies_until": запис["applies_until"],
+        "farm_id": (оголошення.get("provenance") or {}).get("farm_id"),
     }
 
 

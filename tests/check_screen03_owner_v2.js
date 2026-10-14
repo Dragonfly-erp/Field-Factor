@@ -126,3 +126,15 @@ assert(!html.includes('2077'));assert(!html.includes('<script>'));
 html=c.cell({owner_expert_assessment:{loss_percent:{min:0,central:2,max:8}},owner_money_valuation:valuation},'EXTERNAL_LIBRARY_EVIDENCE');
 assert(html.includes('грн/га'));assert(html.includes('LOW'));
 console.log('PASS: signed LOW valuation, uncertainty, prices and withholding are visible');
+
+// An owner-fixed mass stays a named LOW assumption, never a seed-lot fact.
+html=render({...e,count_input:{modelled:true,tsw_g:[40,40,40],values:[5000000,5000000,5000000],
+  owner_tsw_assumption:{declared_on:'2026-10-14'}}});
+assert(html.includes('М1000 40 г'));
+assert(!html.includes('М1000 40–40'));
+assert(html.includes('діє до зміни Власником'));
+assert(html.includes('Це не вимір партії'));
+html=render({...e,count_input:{modelled:true,tsw_g:[40,40,40],values:[5000000,5000000,5000000],
+  owner_tsw_assumption:{declared_on:'<script>unsafe</script>'}}});
+assert(!html.includes('<script>'));
+console.log('PASS: owner-fixed TSW shown separately with scope, LOW and safe labels');

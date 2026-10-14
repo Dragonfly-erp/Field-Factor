@@ -1727,7 +1727,9 @@ window.Фактор03 = (() => {
         return `<div class="е03-expert-owner-case"><h5>${esc(title)}</h5>${band}${result}${editorial}</div>`;
       };
       const input=e.count_input||{};
-      const model=input.modelled?`<p><b>Модельний вхід — окремо:</b> М1000 ${n(input.tsw_g?.[0])}–${n(input.tsw_g?.[2])} г; похідна кількість ${n(input.values?.[0])}–${n(input.values?.[2])} насінин/га. Це не вимір партії. ${esc(input.mass_purity_assumption||'')}</p>`:'';
+      const span=v=>v?.[0]===v?.[2]?n(v?.[0]):`${n(v?.[0])}–${n(v?.[2])}`;
+      const ownerTsw=input.owner_tsw_assumption;
+      const model=input.modelled?`<p><b>Модельний вхід — окремо:</b> М1000 ${span(input.tsw_g)} г; похідна кількість ${span(input.values)} насінин/га. Це не вимір партії. ${ownerTsw?`Задано Власником для цієї культури й господарства; LOW, діє до зміни Власником. Дата: ${esc(ownerTsw.declared_on||'')}. `:''}${esc(input.mass_purity_assumption||'')}</p>`:'';
       const tonnes=e.hypothetical_past_delta_t_ha;
       const delta=tonnes?`<p>Умовний перерахунок за фактичною врожайністю: <b>${n(tonnes.min)}–${n(tonnes.max)} т/га</b>; центрально ${n(tonnes.central)} т/га. Це припущений недобір, не доведена втрата цього поля${input.modelled?'; розрахунок також залежить від модельної М1000':''}.</p>`:'';
       const group=context.field_grouping||{};
