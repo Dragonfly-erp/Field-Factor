@@ -28,20 +28,29 @@ def crop_parameters():
 
 def phase(crop, season, future=False):
     """Pure existing phase indices. ET/soil-water/P1 are never evaluated."""
+    return phase_with_reason(crop, season, future)[0]
+
+
+def phase_with_reason(crop, season, future=False):
+    """Same geometry with an exact input failure; no replacement dates."""
     params = crop_parameters().get(crop)
     sow = as_date(season.get('дата_посіву'))
-    if params is None or sow is None:
-        return None
+    if params is None:
+        return None, 'У чинній моделі немає параметрів фазового вікна для цієї культури'
+    if sow is None:
+        return None, 'Немає придатної дати сівби для фазового вікна'
     harvest = as_date(season.get('дата_збирання'))
     # A future scenario has its own nominal crop duration, not the target
     # season's realised harvest date. Source phase lengths are not new values.
     days = sum(params['фази']) if future else ((harvest-sow).days if harvest else None)
-    if days is None or not 60 <= days <= 400:
-        return None
+    if days is None:
+        return None, 'Немає придатної дати збирання для минулого фазового вікна'
+    if not 60 <= days <= 400:
+        return None, 'Дати дають тривалість %s діб поза межами моделі 60–400 діб' % days
     a, b = V.критичне_вікно_фаз(params, days)
     start, end = sow+timedelta(days=a), sow+timedelta(days=b)
     if start.year != end.year:
-        return None  # no silent calendar-year truncation
+        return None, 'Наближене фазове вікно перетинає межу календарного року; ця геометрія не підтримана'
     return {'from': (start.month, start.day), 'to': (end.month, end.day),
             'window_id': 'EXISTING_FAO56_APPROXIMATE_MIDSEASON',
             'placement': 'MODELLED_APPROXIMATE_PHASE', 'confidence': 'LOW',
@@ -53,7 +62,7 @@ def phase(crop, season, future=False):
             'duration_days': days, 'duration_source': (
                 'SOURCE_NOMINAL_CROP_DURATION' if future else 'EXISTING_CANONICAL_SEASON_WINDOW'),
             'is_observed_flowering_date': False,
-            'water_balance_was_not_run': True, 'uses_future_actual_weather': False}
+            'water_balance_was_not_run': True, 'uses_future_actual_weather': False}, None
 
 
 def rainfall(row, window, target_year, future=False):
@@ -62,8 +71,10 @@ def rainfall(row, window, target_year, future=False):
             'class_requires_agreement_across_candidate_periods': True,
             'is_retrospective_explanation_not_decision_quality': not future,
             'future_climate_is_not_an_observed_season': future}
-    if not row or not window:
-        return dict(base, why='Немає добового ряду або навіть наближеного фазового вікна')
+    if not row:
+        return dict(base, why='Немає добового погодного ряду для метеоточки поля')
+    if not window:
+        return dict(base, why='Не встановлено фазове вікно; наявність добової погоди сама не задає його дат')
     idx, first, _ = P._індекс_для_ряду(row)
     history = [P.фазовий_рік(row, window, year, idx)
                for year in range(first.year, target_year)] if first else []
@@ -100,8 +111,14 @@ def build(target, data, context):
     # Prefer the actual operation date to the canonical crop-median fallback.
     if context.get('recorded_sowing_date'):
         season = dict(season, дата_посіву=context['recorded_sowing_date'], джерело_вікна='журнал')
-    past = rainfall(row, phase(target['crop'], season), target['season'])
-    future = rainfall(row, phase(target['crop'], season, future=True), target['season'], future=True)
+    past_window, past_reason = phase_with_reason(target['crop'], season)
+    future_window, future_reason = phase_with_reason(target['crop'], season, future=True)
+    past = rainfall(row, past_window, target['season'])
+    future = rainfall(row, future_window, target['season'], future=True)
+    if row and past_reason:
+        past['why'] = past_reason
+    if row and future_reason:
+        future['why'] = future_reason
     return dict(past, future=future)
 
 
@@ -188,8 +205,11 @@ def thermal_sowing_window(row, crop, target_year, sowing_date):
             'source': 'OWNER_APPROVED_LOCAL_MEDIAN_SOIL_TEMPERATURE',
             'confidence': 'LOW', 'soil_layer_cm': [0,7],
             'proxy_for_layer_cm': [0,10], 'stable_days': 5, 'window_days': 10}
+    if limits is None:
+        return dict(base, state='NOT_APPLICABLE_TO_CROP',
+                    why='Температурне правило вікна сівби застосовується лише до сої та гороху')
     vals = ((row or {}).get('модельовані_ряди') or {}).get(SOIL_TEMPERATURE) or []
-    if limits is None or not vals:
+    if not vals:
         return dict(base, state='TEMPERATURE_SERIES_ABSENT', why='Немає температури посівного шару')
     idx, first, _ = P._індекс_для_ряду(row)
     date_sown = as_date(sowing_date)

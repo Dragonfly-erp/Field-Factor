@@ -19,6 +19,43 @@ def daily():
 
 
 class WeatherGenotype(unittest.TestCase):
+    def test_available_rain_reaches_emergence_through_real_loader(self):
+        import tempfile, json
+        from pathlib import Path
+        from app.core.еталон import джерела as S
+        row = daily()
+        row['ряди'][W.RAIN] = [0.0]*len(row['дати'])
+        # Total precipitation can include snow: it is not the rain column.
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder)/'synthetic'/S.ДОБОВИЙ
+            file.parent.mkdir(parents=True)
+            file.write_text(json.dumps({'точки': {'weather': row}}),encoding='utf-8')
+            loaded, provenance = S._прочитати_добовий(folder,'synthetic')
+        got = W.dry_start_year(loaded['weather'], '2024-05-01')
+        self.assertEqual(got['rain_column'], W.RAIN)
+        self.assertTrue(got['dry'])
+        self.assertIn(W.RAIN, provenance['indicators_read'])
+        del loaded['weather']['ряди'][W.RAIN]
+        fallback = W.dry_start_year(loaded['weather'], '2024-05-01')
+        self.assertEqual(fallback['rain_column'], P.ОПАДИ)
+        self.assertFalse(fallback['dry'])
+
+    def test_thermal_rule_not_applicable_is_not_missing_temperature(self):
+        self.assertEqual(W.thermal_sowing_window({}, 'Пшениця озима', 2024, None)['state'],
+                         'NOT_APPLICABLE_TO_CROP')
+
+    def test_available_daily_data_does_not_hide_invalid_phase_dates(self):
+        from types import SimpleNamespace
+        data = SimpleNamespace(контекст=SimpleNamespace(добовий={'w':daily()}),
+            погода=lambda *args: {'дата_посіву':'2024-05-01','дата_збирання':'2024-04-01'})
+        got = W.build({'field':'demo','crop':'Соняшник','season':2024},data,{'weather_point_id':'w'})
+        self.assertIsNone(got['phase'])
+        self.assertIn('тривалість -30 діб',got['why'])
+        self.assertNotIn('Немає добового',got['why'])
+        self.assertIsNotNone(got['future']['phase'])
+        self.assertIn('немає параметрів',W.phase_with_reason('unknown',{})[1])
+        self.assertIn('дати збирання',W.phase_with_reason('Соняшник',{'дата_посіву':'2024-05-01'})[1])
+
     def test_phase_does_not_require_or_run_water_balance(self):
         season = {'дата_посіву': '2024-05-01', 'дата_збирання': '2024-09-08',
                   'джерело_вікна': 'факт'}

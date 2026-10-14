@@ -15,6 +15,7 @@ on:
       - "tests/check_screen03_maize_maturity.js"
       - "tests/check_screen03_owner_v2.js"
       - "tests/check_screen03_season_alignment.js"
+      - "tests/check_screen03_weather_wiring.js"
       - "tests/test_release_passport.py"
       - "setup/stamp_release.py"
       - "перевірки/test_напрями_екрана_03.py"
@@ -306,6 +307,7 @@ jobs:
       - name: Season identity and verified build passport
         run: |
           node "tests/check_screen03_season_alignment.js"
+          node "tests/check_screen03_weather_wiring.js"
           python -X utf8 "tests/test_release_passport.py"
       - name: Preserve numeric and P2 regression
         run: |
