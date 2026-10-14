@@ -971,7 +971,8 @@ def оцінити_сценарій(сцен, ворота):
 
 
 
-def умовна_вартість(central, low, high, gate, *, stream, modelled_input=False):
+def умовна_вартість(central, low, high, gate, *, stream, modelled_input=False,
+                   allow_range_only=False):
     """Signed gross scale only; zero is preserved and missingness is not priced."""
     import math
     from decimal import Decimal, ROUND_HALF_UP
@@ -988,14 +989,16 @@ def умовна_вартість(central, low, high, gate, *, stream, modelled_
             return value is not None and not isinstance(value, bool) and math.isfinite(float(value))
         except (ValueError, TypeError, OverflowError):
             return False
-    if not valid(central):
+    range_only = (allow_range_only and central is None and valid(low) and valid(high)
+                  and float(low) <= float(high))
+    if not valid(central) and not range_only:
         out["money_withheld_because"] = "Немає придатної оцінки в тоннах; це невідоме, не нуль"
     elif not (gate or {}).get("eligible"):
         out["money_withheld_because"] = (gate or {}).get("state") or "Немає придатної ціни цієї культури господарства"
     elif not valid(gate.get("price_uah_t")) or float(gate["price_uah_t"]) <= 0:
         out["money_withheld_because"] = "Ціна не є додатним скінченним числом"
-    elif (low is not None and (not valid(low) or float(low) > float(central))) or (
-            high is not None and (not valid(high) or float(high) < float(central))):
+    elif not range_only and ((low is not None and (not valid(low) or float(low) > float(central))) or (
+            high is not None and (not valid(high) or float(high) < float(central)))):
         out["money_withheld_because"] = "Межі інтервалу не узгоджені з центральним значенням"
     else:
         for key, value in (("signed_uah_per_ha", central),

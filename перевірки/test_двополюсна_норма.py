@@ -30,6 +30,7 @@ sys.path.insert(0, str(КОРІНЬ))
 from app.core.напрями import гібрид_d1 as D1    # noqa: E402
 from app.core.напрями import гроші as ГР        # noqa: E402
 from app.core.напрями import наука as Н         # noqa: E402
+from перевірки.test_d1_method_amendments import qualified_future_for_matrix
 
 ЦІНА = {"eligible": True, "price_uah_t": "1000.00", "state": "VALUED"}
 БЕЗ_ЦІНИ = {"eligible": False, "state": "NO_PRICE_RECORD_FOR_THIS_CROP",
@@ -328,7 +329,7 @@ class ДвіНаДві(unittest.TestCase):
         практика = {"signed_t_ha": None, "signed_uah_per_ha": None,
                     "label": None, "stream": "SIGNED_PRACTICE_CONTRAST"}
         return D1.дві_на_дві(норма, знак(), КОНТЕКСТ, ЦІНА, практика,
-                             сценарій or {})
+                             сценарій or {}, internal_future=qualified_future_for_matrix(локальне))
 
     def test_чотири_клітини_необовязкові(self):
         м = self.матриця()
@@ -486,7 +487,7 @@ class ДвіНаДві(unittest.TestCase):
         світ = читання[D1.ЗОВНІШНІЙ]
         self.assertIsNone(лок["positive_prospective_gross_uah_per_ha"])
         self.assertFalse(лок["is_a_source_qualified_response_model"])
-        self.assertIn("not a verified action response",
+        self.assertIn("грошова оцінка цього внутрішнього сценарію не погоджена",
                       лок["money_withheld_because"])
         self.assertTrue(лок[
             "exploratory_local_association_not_a_response_model"])
@@ -856,7 +857,7 @@ class ЧотириКлітиниНезалежні(unittest.TestCase):
                  "transfer_match": світове or {}}
         return D1.дві_на_дві(норма, знак(), КОНТЕКСТ, ворота or ЦІНА,
                              {"signed_t_ha": None}, {},
-                             експертний=експертний)
+                             експертний=експертний, internal_future=qualified_future_for_matrix(локальне))
 
     # ── (а) внутрішнє минуле ЧИСЛОМ і зовнішнє минуле ІНШИМ числом ──
     def test_а_обидва_минулі_походження_дають_РІЗНІ_числа(self):

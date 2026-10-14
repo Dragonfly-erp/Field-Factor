@@ -36,7 +36,9 @@ def check(fields):
                 if not same:failures.append((key,name,[value,other]))
             for name in ('state','method_id','source_season','future_yield_baseline',
                          'future_conditions','comparison_records','assumptions',
-                         'why_absent','what_would_be_needed','money_withheld_because'):
+                         'why_absent','what_would_be_needed','money_withheld_because',
+                         'strict_money_withheld_because','conditional_money_valuation',
+                         'strict_money_and_conditional_money_are_separate'):
                 if cell.get(name)!=scenario.get(name):failures.append((key,name,'MISMATCH'))
             if scenario.get('strength')!='LOW' or scenario.get('evidence_strength')!='LOW':
                 failures.append((key,'STRENGTH','NOT_LOW'))

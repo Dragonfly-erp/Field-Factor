@@ -50,7 +50,7 @@ from app.core.напрями import середовище as СР
 from app.core.напрями import (БЕЗ_ВХОДУ, БЕЗ_МОДЕЛІ, КОНТРАСТ_НЕ_ПРИЧИННИЙ,
                               НЕМАЄ_ЕТАЛОНА)
 
-ВЕРСІЯ = "screen03-d1-hybrid-and-seeding-rate/1.3.0"
+ВЕРСІЯ = "screen03-d1-hybrid-and-seeding-rate/1.4.0"
 ГОРИЗОНТ = "next completed season of the same crop on this field"
 
 # ── КЛАСИ ДОКАЗУ · саме в цьому порядку вони й обираються ────────────────
@@ -1167,6 +1167,30 @@ def майбутнє_власне_порівняння(ц, контекст):
 
 # ── ЛОКАЛЬНИЙ КОНТРАСТ НОРМИ ВИСІВУ ────────────────────────────────────
 
+def майбутнє_власне_порівняння_норми(ц, контекст):
+    """Latest admissible same-season rate contrast; no historical target climate."""
+    peers = [p for p in контекст.get('peers', [])
+             if p.get('field') != ц['field'] and isinstance(p.get('season'), int)
+             and not isinstance(p['season'], bool) and p['season'] <= ц['season']
+             and p.get('crop') in (None, ц['crop'])
+             and _число(p.get('yield_c_ha')) is not None and p['yield_c_ha'] >= 0]
+    # Source arms still need their own covariate overlap. The assessed past
+    # season's weather must not act as the future target's measured weather.
+    scoped = dict(контекст, peers=peers, seasonal_climate={},
+                  critical_phase_water_deficit=None)
+    attempts, first = [], None
+    for year in sorted({ц['season']} | {p['season'] for p in peers}, reverse=True):
+        comparison = локальна_норма(dict(ц, season=year), dict(scoped, season=year))
+        attempts.append({'season':year, 'status':comparison.get('status'), 'why':comparison.get('why')})
+        first = first or comparison
+        if comparison.get('status') == ОЦІНЕНО_ЧИСЛОМ:
+            return dict(comparison, source_season=year, searched_source_seasons=attempts,
+                        target_field_excluded_from_all_source_years=True,
+                        source_selection_rule='LATEST_ADMISSIBLE_COMPLETED_COHORT_NOT_MAXIMUM_GAIN')
+    return dict(first or {}, source_season=None, searched_source_seasons=attempts,
+                target_field_excluded_from_all_source_years=True)
+
+
 def _число_норми(сире):
     """Compare seed COUNTS using lossless unit scaling; never plants=seeds.
 
@@ -1534,6 +1558,12 @@ def локальна_норма(ц, контекст):
         evidence_class=ЛОКАЛЬНА_АСОЦІАЦІЯ,
         strength=E.EvidenceStrength.LOW,
         ratio_alternative_over_recorded=round(ratio, 6),
+        comparison_records=[{'field':p.get('field'), 'crop':p.get('crop') or ц.get('crop'),
+                             'season':p['season'], 'yield_c_ha':p['yield_c_ha'],
+                             'arm':'recorded' if p in own_arm else 'alternative',
+                             'rate':p['matched_rate'], 'rate_unit':одиниця,
+                             'weather_point_id':p.get('weather_point_id'), 'soil_texture':p.get('texture')}
+                            for p in matched],
         recorded_side=("ABOVE_MATCHED_PRACTICE_MEDIAN" if own_high
                        else "AT_OR_BELOW_MATCHED_PRACTICE_MEDIAN"),
         rate_response_direction=direction,
@@ -2447,6 +2477,9 @@ def майбутнє_походження(джерело, знак, контек
     перевіреного відгуку дії: інакше співвідношення двох груп полів
     виглядало б обіцяним прибутком наступного сезону.
     """
+    if (джерело or {}).get('evidence_class') == ЛОКАЛЬНА_АСОЦІАЦІЯ:
+        from . import норма_майбутнє as RF
+        return RF.evaluate(контекст.get('future_target') or {}, контекст, джерело)
     факт = знак.get("actual_yield_t_ha")
     r = (джерело or {}).get("ratio_alternative_over_recorded")
     клас = (джерело or {}).get("evidence_class")
@@ -2770,7 +2803,7 @@ def _зовнішнє_майбутнє(світове, знак, контекс�
 
 
 def дві_на_дві(норма, знак, контекст, ворота, практика, сценарій,
-               експертний=None):
+               експертний=None, internal_future=None):
     """Розріджена 2×2 для складової НОРМИ ВИСІВУ.
 
     Реалізована й перевіряється саме для норми: решта восьми напрямів і
@@ -2834,13 +2867,15 @@ def дві_на_дві(норма, знак, контекст, ворота, п�
     # відношення. Генотип тут не бере участі за побудовою, тому
     # підмінити норму він не може в принципі.
     майбутні = {
-        ВНУТРІШНІЙ: майбутнє_походження(локальне, знак, контекст, ворота),
+        ВНУТРІШНІЙ: (internal_future if internal_future is not None else
+                       майбутнє_походження(локальне, знак, контекст, ворота)),
         ЗОВНІШНІЙ: _зовнішнє_майбутнє(світове, знак, контекст, ворота,
                                       експертний),
     }
     майбутнє = {}
     for походження, читання in майбутні.items():
-        джерело = локальне if походження == ВНУТРІШНІЙ else світове
+        джерело = ((internal_future if internal_future is not None else локальне)
+                   if походження == ВНУТРІШНІЙ else світове)
         майбутнє[походження] = _клітинка(
             походження, МАЙБУТНЄ, джерело,
             читання.get("signed_conditional_delta_y"), ворота,
@@ -2924,6 +2959,14 @@ def дві_на_дві(норма, знак, контекст, ворота, п�
                 "why_this_number_is_negative"),
             why_this_cell_is_positive=читання.get("why_this_cell_is_positive"),
             they_must_never_be_summed=читання.get("they_must_never_be_summed"))
+    if internal_future is not None:
+        for key in ('method_id', 'future_yield_baseline', 'future_conditions', 'source_season',
+                    'comparison_records', 'searched_source_seasons', 'source_selection_rule',
+                    'assumptions', 'comparison_context', 'arithmetic', 'time_meaning'):
+            майбутнє[ВНУТРІШНІЙ][key] = internal_future.get(key)
+        майбутнє[ВНУТРІШНІЙ]['future_reading_state'] = internal_future['state']
+        майбутнє[ВНУТРІШНІЙ]['evidence_strength'] = 'LOW'
+        майбутнє[ВНУТРІШНІЙ]['is_conditional_scenario'] = True
 
     # Owner v2 percentages belong to their own temporal cell even without
     # a yield baseline. Do not copy the past suitability into the future.
@@ -2932,6 +2975,7 @@ def дві_на_дві(норма, знак, контекст, ворота, п�
             assessment = експертний[temporal + "_assessment"]
             cell = cells[ЗОВНІШНІЙ]
             cell["owner_expert_assessment"] = assessment
+            cell['context_scenarios'] = (експертний.get('context_scenarios') or {}).get(temporal)
             cell["owner_context_missing_reason"] = експертний["matrix_context"].get(
                 temporal + "_missing_reason")
             cell["owner_count_is_modelled"] = експертний["count_input"]["modelled"]
@@ -3148,6 +3192,12 @@ def майбутній(вибір, знак, контекст, складові=
             action_belongs_to_the_blocking_component=True,
             is_historical_yield_recovery=False,
             evidence_absence_is_not_a_zero_effect=True)
+    if (обраний.get('subtype') == Н.ГУСТОТА
+            and обраний.get('evidence_class') == ЛОКАЛЬНА_АСОЦІАЦІЯ):
+        from . import норма_майбутнє as RF
+        target = контекст.get('future_target') or {}
+        reading = RF.evaluate(target, контекст, обраний.get('local_match') or {})
+        return RF.as_scenario(reading, target)
     r = обраний["ratio_alternative_over_recorded"]
     факт = знак.get("actual_yield_t_ha")
     # ── ЗНАК МАЙБУТНЬОГО ПЕРЕЖИВАЄ РОЗРАХУНОК ────────────────────────
@@ -3608,6 +3658,9 @@ def оцінити(ц, дані, знак=None):
     # рахується ДО матриці й передається в неї; окрема поверхня
     # лишається як ПРОВЕНАНС і аудит, а числа читач бачить у клітинах.
     контекст["owner_matrix_v2"] = НК.build(ц, дані, контекст)
+    from . import норма_майбутнє as RF, генотип_гроші as GM
+    контекст['future_target'] = dict(ц)
+    майбутня_норма = RF.evaluate(ц, контекст, майбутнє_власне_порівняння_норми(ц, контекст))
     майбутній_ген = ГМ.evaluate(ц, контекст, майбутнє_власне_порівняння(ц, контекст))
     # The generic route must read the approved future assessment as well.
     # Keep a separate rate scenario when present; never let it hide genotype.
@@ -3617,6 +3670,11 @@ def оцінити(ц, дані, знак=None):
             and сцен.get("blocking_component") != Н.ГУСТОТА):
         сцен = сценарій_генотипу
     майбутні_сценарії = [сцен] if сцен is сценарій_генотипу else [сцен, сценарій_генотипу]
+    if сцен.get('d1_component') == Н.ГУСТОТА and сцен.get('exploratory_local_association_not_a_response_model'):
+        сцен = RF.as_scenario(майбутня_норма, ц)
+        майбутні_сценарії = [сцен, сценарій_генотипу]
+    elif майбутня_норма['state'] == RF.ESTIMATED:
+        майбутні_сценарії.append(RF.as_scenario(майбутня_норма, ц))
     maturity = МС.for_field(
         ц, дані, контекст, локальний_ген.get("status") == ОЦІНЕНО_ЧИСЛОМ,
         internal_future_eligible=майбутній_ген["state"] == ГМ.ESTIMATED)
@@ -3639,7 +3697,14 @@ def оцінити(ц, дані, знак=None):
         "never_counted_as_recorded_history": True,
     }
     матриця = дві_на_дві(норма, знак, контекст, ворота, практика, сцен,
-                         експертний=експертний)
+                         експертний=експертний, internal_future=майбутня_норма)
+    генотипна_матриця = GM.attach(_генотипна_матриця(
+        сценарне, локальний_ген, світовий(Н.ГЕНОТИП, контекст), контекст, знак,
+        maturity=maturity, internal_future=майбутній_ген), ворота, ц['crop'])
+    for key in ('conditional_money_valuation', 'money_withheld_because',
+                'strict_money_withheld_because', 'strict_money_and_conditional_money_are_separate'):
+        сценарій_генотипу[key] = генотипна_матриця['future'][ВНУТРІШНІЙ][key]
+
     return {
         "d1_model_version": ВЕРСІЯ,
         "evidence_version": Н.реєстр().get("model_version"),
@@ -3675,10 +3740,8 @@ def оцінити(ц, дані, знак=None):
         # з чим не складаються. Матриця читає СПРАВЖНІЙ локальний
         # контраст і СПРАВЖНІЙ стан обох моделей — нічого про це
         # господарство тут не зашито.
-        "genotype_bipolar_2x2": _генотипна_матриця(
-            сценарне, локальний_ген,
-            світовий(Н.ГЕНОТИП, контекст), контекст, знак, maturity=maturity,
-            internal_future=майбутній_ген),
+        "genotype_bipolar_2x2": генотипна_матриця,
+        "internal_rate_future": майбутня_норма,
         "maize_maturity": maturity,
         # Поверхня провенансу: припущення, якорі, межі переносу. Числа
         # читач бачить у КЛІТИНАХ 2×2, і це та сама відповідь.

@@ -290,6 +290,7 @@ def build(ц, data, context):
             'emergence_weather': {'past': start_past, 'future': start_future},
             'thermal_sowing_window': thermal,
             'genotype_type_sources': kind_sources,
+            'genotype_type_constraint': {'kind':kind, 'ploidy':passport.get('ploidy')},
             'past_axes': axes, 'future_axes': future,
             'sowing_window_source': window_source, 'sowing_window': (window if window_source == 'LOCAL_MEDIAN_TEMPERATURE' else window or WINDOWS.get(crop)),
             'future_yield_baseline': baseline,
