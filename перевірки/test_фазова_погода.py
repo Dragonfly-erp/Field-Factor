@@ -16,6 +16,7 @@
 стереже.
 """
 import datetime
+import os
 import pathlib
 import sys
 import unittest
@@ -547,7 +548,7 @@ class ДжерелоДобовогоРяду(unittest.TestCase):
 
     def test_заборонені_стовпці_не_доходять_до_памʼяті(self):
         from app.core.еталон import джерела as ДЖ
-        ряд_, п = ДЖ._прочитати_добовий("робота", "_АІК_база")
+        ряд_, п = ДЖ._прочитати_добовий(os.environ.get("FF_PRIVATE_ROOT", "робота"), "_АІК_база")
         if п["state"] != "READ":
             self.skipTest("приватного добового ряду немає — NOT RUN")
         for точка, тіло in ряд_.items():
@@ -556,7 +557,7 @@ class ДжерелоДобовогоРяду(unittest.TestCase):
 
     def test_природа_ряду_названа_прямо(self):
         from app.core.еталон import джерела as ДЖ
-        _, п = ДЖ._прочитати_добовий("робота", "_АІК_база")
+        _, п = ДЖ._прочитати_добовий(os.environ.get("FF_PRIVATE_ROOT", "робота"), "_АІК_база")
         if п["state"] != "READ":
             self.skipTest("приватного добового ряду немає — NOT RUN")
         # Реаналіз на комірці сітки — не вимір на полі, і це сказано.
@@ -569,7 +570,7 @@ class НаСправжніхДаних(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from app.core.еталон import джерела as ДЖ
-        cls.ряд, cls.пров = ДЖ._прочитати_добовий("робота", "_АІК_база")
+        cls.ряд, cls.пров = ДЖ._прочитати_добовий(os.environ.get("FF_PRIVATE_ROOT", "робота"), "_АІК_база")
         if cls.пров["state"] != "READ":
             raise unittest.SkipTest("приватного добового ряду немає — NOT RUN")
         cls.точка = cls.ряд[sorted(cls.ряд)[0]]

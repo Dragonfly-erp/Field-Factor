@@ -2977,14 +2977,7 @@ def дві_на_дві(норма, знак, контекст, ворота, п�
                 cell["condition_reference_high"] = assessment.get("reference_high")
                 cell["condition_reference_unit"] = "SOWN_SEEDS_PER_HA"
                 if cell.get("signed_t_ha") is None:
-                    cell["why_absent"] = (
-                        "Кількість насінин залежить від модельної М1000; умовну оцінку показано окремо"
-                        if експертний["count_input"]["modelled"] and assessment.get("loss_percent") is not None else
-                        експертний["forward_numeric_missing_reason"] if temporal == "future"
-                        and assessment.get("loss_percent") is not None else
-                        cell.get("owner_context_missing_reason") or
-                        (експертний["why_this_verdict"] if temporal == "past" else
-                         "Числового відгуку для майбутньої клітинки v2 немає: "+assessment["state"]))
+                    cell["why_absent"] = НВ.причина_відсутності_тонн_v2(експертний, temporal)
 
     # ── НЕЗГОДА ПОКАЗУЄТЬСЯ, А НЕ УСЕРЕДНЮЄТЬСЯ ──────────────────────
     внутр, зовн = (минуле[ВНУТРІШНІЙ]["signed_t_ha"],
