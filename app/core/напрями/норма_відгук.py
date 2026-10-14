@@ -2093,6 +2093,195 @@ def _інтервал_v2(rule_id, кількість):
     return центр
 
 
+@lru_cache(maxsize=1)
+def ціни_насіння_v1():
+    """One dated, owner-approved seed price registry; never crop sale prices."""
+    package = json.loads((Path(__file__).parent / "params" /
+                          "d1_seed_resource_prices_v1.json").read_text("utf-8"))
+    if package.get("approval", {}).get("status") != "OWNER_APPROVED_LOW":
+        raise ValueError("SEED_REFERENCE_PRICE_APPROVAL_MISSING")
+    return package
+
+
+def _ціна_насіння(category, контекст, запис):
+    """Scoped invoice > approved farm price > dated market reference.
+
+    Optional private prices arrive only through the existing farm/registry
+    verified practice carrier. An invoice additionally needs the SAME lot.
+    Conflicting prices at the winning level are not resolved by row order.
+    """
+    package = ціни_насіння_v1()
+    reference = next((p for p in package["prices"] if p["id"] == category), None)
+    if reference is None:
+        return None, "Немає погодженої ціни цього типу насіння"
+    candidates = []
+    for p in контекст.get("seed_price_records") or []:
+        if not isinstance(p, dict) or p.get("id") != category:
+            continue
+        if not контекст.get("farm_id") or p.get("farm_id") != контекст["farm_id"]:
+            continue
+        scope = p.get("applies_to_seasons")
+        if scope != "ALL_RECORDED_SEASONS" and not (
+                isinstance(scope, list) and контекст.get("season") in scope):
+            continue
+        if p.get("field_id") and p["field_id"] != контекст.get("field_id"):
+            continue
+        if not all(p.get(k) for k in ("as_of", "source", "vat", "version")):
+            continue
+        cls = p.get("price_class")
+        if cls == "VERIFIED_SAME_LOT_INVOICE":
+            lot = (запис or {}).get("seed_lot_id")
+            if not lot or p.get("lot_id") != lot or p.get("verified") is not True:
+                continue
+            priority = 0
+        elif cls == "FARM_SCOPED_SEED_PRICE" and p.get("status") == "OWNER_APPROVED":
+            priority = 1
+        else:
+            continue
+        candidates.append((priority, p))
+    if candidates:
+        best = min(k for k, _ in candidates)
+        selected = [p for k, p in candidates if k == best]
+        if len(selected) != 1:
+            return None, "Кілька цін одного пріоритету; чинну ціну не визначено"
+        return dict(selected[0]), None
+    return dict(reference), None
+
+
+def ресурсна_втрата_v2(культура, контекст, кількість, запис=None):
+    """Excess seed replacement value, independent of the yield-loss curve.
+
+    The existing qualified matrix and physical count own all agronomy. This
+    line never enters yield tonnes, 2x2 causal effects, Y4/P2 or future money.
+    """
+    matrix = контекст.get("owner_matrix_v2") or {}
+    rule = matrix.get("past_rule_id")
+    result = {
+        "state": "NOT_CALCULATED", "why_absent": None,
+        "label": "Втрати через надлишкове використання посівного матеріалу",
+        "money_stream": "SEED_RESOURCE_REPLACEMENT_VALUE",
+        "confidence": "LOW", "rule_id": rule,
+        "recorded_rate": кількість.get("recorded_value"),
+        "recorded_basis": кількість.get("recorded_basis"),
+        "count_input": кількість, "upper_bound_seeds_ha": None,
+        "excess_seeds_ha": None, "excess_kg_ha": None,
+        "loss_uah_ha": None, "loss_uah_field": None,
+        "price": None, "candidate_prices": [],
+        "area_ha": None, "area_source": None,
+        "area_missing_reason": "Немає підтвердженої площі поля",
+        "price_registry_version": ціни_насіння_v1()["version"],
+        "is_historical_purchase_amount": False, "is_yield_loss": False,
+        "is_p2_booking": False, "changes_y4": False,
+        "is_future_gain": False, "summable_with_any_other_stream": False,
+        "uses_yield_loss_percent": False,
+        "reference_is_not_a_biological_or_economic_optimum": True,
+        "past_context_is_retrospective_not_hindsight_judgement": True,
+    }
+    def absent(reason):
+        return dict(result, why_absent=reason)
+    def dec(value):
+        if isinstance(value, bool) or value is None:
+            raise ValueError("invalid numeric input")
+        x = decimal.Decimal(str(value))
+        if not x.is_finite() or x < 0:
+            raise ValueError("invalid numeric input")
+        return x
+    def amount(x):
+        return str(x.quantize(decimal.Decimal("0.01"), rounding=decimal.ROUND_HALF_UP))
+    if not rule:
+        return absent(matrix.get("past_missing_reason") or "Не визначено застосовну клітинку матриці")
+    package, _ = пакет_v2()
+    row = next((r for r in package["matrix_cells"] if r["rule_id"] == rule), None)
+    if (not row or row.get("crop") != культура or
+            row.get("matrix_status") != "OWNER_APPROVED_EXPERT_REFERENCE" or
+            row.get("physical_sown_seeds_max_ha") is None):
+        return absent("Немає погодженої верхньої межі саме цієї культури й умов")
+    U = dec(row["physical_sown_seeds_max_ha"])
+    result["upper_bound_seeds_ha"] = float(U)
+    values = кількість.get("values")
+    try:
+        if not isinstance(values, (list, tuple)) or len(values) != 3:
+            raise ValueError()
+        counts = [dec(x) for x in values]
+        if any(x <= 0 for x in counts) or counts != sorted(counts):
+            raise ValueError()
+    except (ValueError, decimal.InvalidOperation):
+        return absent("Немає придатної записаної норми у фізичних насінинах або перерахунку М1000")
+    excess = [max(decimal.Decimal(0), x-U) for x in counts]
+    labels = ("min", "central", "max")
+    result["excess_seeds_ha"] = dict(zip(labels, map(float, excess)))
+    crop_ids = {"Кукурудза": "MAIZE_F1", "Соняшник": "SUNFLOWER_F1",
+                "Пшениця озима": "WHEAT_WINTER", "Соя": "SOYBEAN",
+                "Горох": "PEA", "Гречка": "BUCKWHEAT"}
+    category = crop_ids.get(культура)
+    if культура in ("Ріпак озимий", "Жито озиме"):
+        category = {"F1": "RAPE_F1", "ПОПУЛЯЦІЙНИЙ": "RAPE_OP"}.get(row.get("genotype_subtype")) if культура == "Ріпак озимий" else {
+            "F1_ГІБРИДНЕ": "RYE_F1", "СОРТОВЕ_ДИПЛОЇДНЕ": "RYE_OP"}.get(row.get("genotype_subtype"))
+    if category is None:
+        result["candidate_prices"] = [p for p in ціни_насіння_v1()["prices"] if p["crop"] == культура]
+        return absent("Тип посівного матеріалу не встановлений; ціну навмання не обрано")
+    price, why = _ціна_насіння(category, контекст, запис)
+    result["price"] = price
+    if why:
+        return absent(why)
+    result["price_category_is_reference_not_genotype_identification"] = True
+    if price.get("currency") != "UAH":
+        return absent("Ціна не в гривнях; погодженого валютного перерахунку немає")
+    basis = price.get("pack_basis")
+    if basis == "GERMINABLE_SEEDS_PER_PACK":
+        return absent("Ціна за схожі насінини; зв'язок із фізично посіяною кількістю партії не встановлений")
+    tsw = кількість.get("tsw_g")
+    if tsw is None:
+        measured, source = виміряна_ткв(запис or {})
+        assumed = контекст.get("owner_tsw_assumption") or {}
+        if measured is not None and measured > 0:
+            tsw = [measured]*3
+            result["mass_conversion"] = {"tsw_g": tsw, "modelled": False, "source": source}
+        elif (assumed.get("origin") == "OWNER_APPROVED_FARM_TSW_ASSUMPTION"
+              and assumed.get("crop") == культура):
+            tsw = [assumed.get("value_g")]*3
+            result["mass_conversion"] = {"tsw_g": tsw, "modelled": True, "source": assumed.get("source_locator")}
+    mass = None
+    try:
+        if tsw is not None:
+            masses = [dec(x) for x in tsw]
+            if len(masses) != 3 or any(x <= 0 for x in masses) or masses != sorted(masses):
+                raise ValueError()
+            if кількість.get("recorded_basis") == "SOWN_KG_PER_HA":
+                # Pair each count with its own mass: do not multiply two
+                # unrelated extremes and manufacture a wider money range.
+                recorded = dec(кількість["recorded_value"])
+                mass = [max(decimal.Decimal(0), recorded-U*t/1000000) for t in reversed(masses)]
+            else:
+                mass = [excess[i]*masses[i]/1000000 for i in range(3)]
+            result["excess_kg_ha"] = dict(zip(labels, map(float, mass)))
+        if basis == "PHYSICAL_SOWN_SEEDS_PER_PACK":
+            size, cost = dec(price.get("pack_count")), dec(price.get("pack_uah"))
+            if size <= 0:
+                raise ValueError()
+            money = [x*cost/size for x in excess]
+        elif basis == "KG_OF_SEED":
+            if mass is None:
+                return absent("Для ціни за кілограм немає придатної М1000; фізичний надлишок показано окремо")
+            cost = dec(price.get("uah_per_kg"))
+            money = [x*cost for x in mass]
+        else:
+            return absent("Одиниця ціни насіння не сумісна з фізичною перевитратою")
+    except (ValueError, decimal.InvalidOperation, TypeError):
+        return absent("Некоректна М1000 або ціна посівного матеріалу")
+    result["loss_uah_ha"] = dict(zip(labels, map(amount, money)))
+    result["state"] = "NO_EXCESS" if all(x == 0 for x in excess) else "RESOURCE_LOSS_ESTIMATED"
+    area = контекст.get("resource_area") or {}
+    try:
+        hectares = dec(area.get("value"))
+        if hectares > 0 and area.get("source") == "CANONICAL_FIELD_REGISTRY":
+            result.update(area_ha=float(hectares), area_source=area["source"], area_missing_reason=None,
+                          loss_uah_field=dict(zip(labels, (amount(x*hectares) for x in money))))
+    except (ValueError, decimal.InvalidOperation):
+        pass
+    return result
+
+
 def оцінити_матрицю_v2(культура, контекст, запис, знак, ворота):
     """Вхід чинного producer. Неповний контекст ніколи не стає типовим фактом."""
     пакет, дозвіл = пакет_v2()
@@ -2179,6 +2368,7 @@ def оцінити_матрицю_v2(культура, контекст, зап�
     contribution = ({key: min(float(gap), value) for key, value in тонни.items()}
                     if valid_gap and тонни else None)
     return {
+        "seed_resource_loss": ресурсна_втрата_v2(культура, контекст, кількість, запис),
         "yield_gap_relation": {
             "accepted_shortfall_t_ha": gap if valid_gap else None,
             "possible_contribution_t_ha": contribution,

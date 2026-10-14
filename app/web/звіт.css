@@ -5886,3 +5886,9 @@ body.власницька-рама .е00-сигнали h3{font-size:13px}
   .е02у-смуга b{text-align:left;min-width:0}
   .е02у-вісь{padding-left:0}
 }
+
+/* Owner-approved seed resource line; excluded from yield-ledger totals. */
+.е03-seed-resource{margin:14px 0;padding:14px;border:1px solid #ccd5c9;border-radius:8px;background:#f8faf7}
+.е03-seed-resource.negative{border-left:4px solid #b74235;background:#fff5f2}
+.е03-seed-resource.negative h4,.е03-seed-resource.negative .е03-seed-resource-value{color:#a12d24}
+.е03-seed-resource details{overflow-wrap:anywhere}

@@ -138,3 +138,28 @@ html=render({...e,count_input:{modelled:true,tsw_g:[40,40,40],values:[5000000,50
   owner_tsw_assumption:{declared_on:'<script>unsafe</script>'}}});
 assert(!html.includes('<script>'));
 console.log('PASS: owner-fixed TSW shown separately with scope, LOW and safe labels');
+
+// Resource money is independent of absent yield percentages and stays in rate.
+vm.runInContext('globalThis.seedResource=d1SeedResourceMarkup',c);
+const seedResource={state:'RESOURCE_LOSS_ESTIMATED',label:'Втрати через надлишкове використання посівного матеріалу',
+ recorded_rate:292,recorded_basis:'SOWN_KG_PER_HA',upper_bound_seeds_ha:1200000,
+ excess_seeds_ha:{min:517647,central:517647,max:517647},excess_kg_ha:{min:88,central:88,max:88},
+ loss_uah_ha:{min:'2288.00',central:'2288.00',max:'2288.00'},
+ count_input:{modelled:true,tsw_g:[170,170,170]},price:{pack_basis:'KG_OF_SEED',uah_per_kg:26,
+ price_class:'DATED_OWNER_AUTHORIZED_SEED_MARKET_REFERENCE',as_of:'2026-10-14',source:'owner source',vat:'UNKNOWN'}};
+html=render({...e,seed_resource_loss:seedResource});
+assert(html.includes('Втратили · Втрати через надлишкове'));
+assert(html.includes('2 288')||html.includes('2 288'));
+assert(html.includes('88 кг/га'));
+assert(html.includes('не фактична сума історичної закупівлі'));
+assert(html.includes('статус ПДВ не підтверджений'));
+assert(html.includes('не додаються до недобору врожаю'));
+assert(!html.includes('Умовний недобір:'));
+html=c.seedResource({...seedResource,why_absent:'<script>basis missing</script>',loss_uah_ha:null});
+assert(!html.includes('<script>'));assert(html.includes('Вартість не розраховано'));assert(html.includes('Це не нуль'));
+html=c.seedResource({...seedResource,state:'NO_EXCESS',loss_uah_ha:{min:'0',central:'0',max:'0'}});
+assert(html.includes('Перевитрата насіння — 0 грн/га'));
+c.state.decisionChild='Гібрид / сорт';
+html=c.detail({direction_key:'hybrid',component_assessments:{rate_expert_response:{...e,seed_resource_loss:seedResource}}});
+assert(!html.includes('надлишкове використання'));
+console.log('PASS: seed resource money independent from yield effect, zero/unknown, scope and escaped provenance');
