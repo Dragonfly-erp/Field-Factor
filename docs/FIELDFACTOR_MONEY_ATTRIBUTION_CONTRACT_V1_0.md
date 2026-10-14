@@ -12,6 +12,10 @@ Depends on:
 
 Implementation status: NOT IMPLEMENTED BY THIS DOCUMENT
 
+Bounded Owner amendment 2026-10-14: [D1 seed resource loss](product/implementation/d1-method/D1_SEED_RESOURCE_AMENDMENT_2026-10-14.md)
+permits a separately labelled valuation of excess seed in D1. It does not
+alter the causal yield ledger, Y4/P2, crop-sale prices or net-profit boundary.
+
 ---
 
 This document defines financial attribution truth.
