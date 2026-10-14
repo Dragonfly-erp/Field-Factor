@@ -2467,3 +2467,38 @@ LOW-оцінок — це **озимий ріпак із ЗАПИСАНОЮ фі
 Межі з §63 чинні. Своїх змін коду не вносив.
 
 `OWNER FINAL ACCEPTANCE — PENDING. MERGE — NOT AUTHORIZED.`
+
+## 68. Independent Windows completeness audit · 14.10.2026
+
+Base inspected: d380b6187479043bbbaeb842f4026ae455d45700. Claude read-only audit: PR comment 6157697048, task 6157488386. This entry supersedes any implication that the entire petal already has numeric coverage. OWNER FINAL ACCEPTANCE PENDING; MERGE NOT AUTHORIZED.
+
+### Supported repairs
+
+- Reuse canonical genotype comparison identity in both rate comparators. Invoice/treatment words and primary-verified aliases no longer discard the same genotype; different identities, unverified aliases and mixtures do not become proven matches. Existing LOW association for two absent names is retained as UNKNOWN genotype comparability.
+- Owner-v2 external cells explicitly declare non-additivity in both horizons. Separately derived values may legitimately coincide; independence of the calculations is not statistical independence and does not require unequal numbers.
+- Screen03 explains a future baseline consisting of one completed yield, exposes a saved crop reconciliation and its inferred-date boundary, and displays the known absent-reference class instead of claiming its status was not supplied. It no longer claims a physical diagnostic was preserved when its number is absent.
+
+### Actual local yield-gap restoration
+
+The previous local process rejected all 569 old Y4 rows because its source snapshot and farm identity did not match. A FULL current-method rebuild, including sensitivity, was executed against the current reconciled inputs and saved only in a separate private candidate. No approved Y4 identity was forged, no original private artifact was relabelled, no accepted carrier or approved summary was changed. The acceptance BAT now reads an isolated full private copy.
+
+Rebuild: 569 records, 174 method-qualified and 395 diagnostic references. Among 568 common old/new keys, eight numeric references changed. This comparison changes code as well as the reconciled input; it does not isolate the crop correction as the cause of all eight differences. Forty-five completed 2026 records have factual yields and harvest dates; 88 unfinished rows remain excluded.
+
+Ordinary localhost API: 133 fields, 569 completed field-seasons, all 569 physical reference/deviation values restored. All carry ACCEPTED_Y4_NOT_VERIFIED. Canonical historical money and strict P2 remain zero. The separate indicative gap stream contains 476 positive values, independently recomputed as Decimal(shortfall × qualified farm reference price), HALF_UP to cents: zero discrepancies. These are WEAK_INDICATIVE values, not accepted historical losses and not sums with D1.
+
+### D1 coverage and limits
+
+All 4,552 cells were inspected before and after repair: each has a state and either a finite number or an explicit absence reason; no missing-reason or money-without-tonnes defect. Recorded norms exist on 119/569 field-seasons. D1 conditional money remains 13 past negative and 20 future positive assessments; all 33 were independently recomputed, including six future baselines with multiple completed own seasons. The 28 past internal genotype contrasts remain unvalued observational comparisons.
+
+Full fixed MODELLED_TSW ranges cannot yield a single numeric penalty under the approved whole-interval response-domain rule for any of the 114 under/over profiles of wheat, rye, soybean, pea and buckwheat. This is a confirmed parameter-domain limitation, not permission to extrapolate or narrow uncertainty. A concrete Owner question about separate partially supported LOW scenarios is pending; no such scenario was silently implemented.
+
+Fact coverage is not causal HIGH. The canonical evidence contract includes HIGH/MODERATE/LOW/UNASSESSED; current real D1 effects remain LOW. No real maize maturity assignments have been approved, so the conditional 3–5% is not fabricated for named farm hybrids. Internal future genotype forecasting has no supported method in the present contract. Numeric completeness across all crops/components must not be claimed.
+
+### Validation and disposition of Claude findings
+
+- Python suite: 1,628 tests passed, 13 skipped before the final non-additivity regression; its final targeted money/identity suite: 13 passed. Final exact-head CI is checked separately.
+- Client tests for owner-v2 money/baseline and Y4/P2/reconciliation passed. Existing workflow guards passed; their two source-less NOT RUN entries were followed by explicit source-required Windows runs, both PASS (real-product gate and dataset-composition manifest).
+- Preservation: 37 existing worktrees and all 3,163 original private files unchanged. PR71's 68 historical source documents and approved parameter hashes preserved.
+- Claude F1: equality is reproducible and permitted by the approved single-observation baseline; no new agronomic decision is needed to force unequal values. Explanation added, formula unchanged. F2: explicit flags repaired. F3: lack of HIGH on this dataset is not permission to upgrade observations. F4: cloud lacks the local saved reconciliation; local resolution now visible, unknown/rejected resolution not fabricated. F5: the real browser already translates the cited absence reason into Ukrainian.
+
+Remaining acceptance: Owner disposition of the mass-to-count scenario boundary, review/acceptance of the newly computed Y4 candidate, and explicit acknowledgement of the genotype numeric limits. No merge performed or authorized. Private candidate outputs stay outside Git.

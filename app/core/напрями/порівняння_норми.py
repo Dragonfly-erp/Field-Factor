@@ -16,6 +16,8 @@ are not copied into the response.
 import statistics as st
 from datetime import date
 
+from app.core.напрями import генотип as ГТ
+
 
 ВЕРСІЯ = "d1-field-vs-rate-peer-pattern/1.1.0"
 
@@ -46,8 +48,11 @@ def _median(rows, key):
 
 def _peer_quality(peer, target):
     """Known dissimilarity matters, but missing does not become 'same'."""
+    target_genotype = ГТ.comparison_identity(target.get("recorded_hybrid"))
+    peer_genotype = ГТ.comparison_identity(peer.get("hybrid"))
     comparisons = (
-        ("GENOTYPE", target.get("recorded_hybrid"), peer.get("hybrid")),
+        ("GENOTYPE", target_genotype["comparison_key"],
+         peer_genotype["comparison_key"]),
         ("WEATHER_POINT", target.get("weather_point_id"),
          peer.get("weather_point_id")),
         ("SOIL_TEXTURE", target.get("soil_texture_class"),

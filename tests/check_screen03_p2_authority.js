@@ -9,13 +9,13 @@ const begin=code.indexOf('  function signedYieldMarkup() {');
 const end=code.indexOf('  function evidenceMarkup(',begin);
 assert(begin>=0&&end>begin,'rendered signed season function exists');
 
-function render(attribution){
+function render(attribution,yieldOverride={},cropReconciliation=null){
   const season={
     crop:'Пшениця озима',season:2025,
     signed_yield:{actual_yield_t_ha:3,reference_t_ha:4,
       signed_deviation_t_ha:-1,shortfall_t_ha:1,
-      reference_status:'REFERENCE_DIAGNOSTIC_ONLY'},
-    historical_attribution:attribution
+      reference_status:'REFERENCE_DIAGNOSTIC_ONLY',...yieldOverride},
+    historical_attribution:attribution,crop_reconciliation:cropReconciliation
   };
   const ctx={
     Number,String,Object,Array,Math,Set,isFinite,
@@ -50,4 +50,17 @@ const accepted=render({state:'AVAILABLE',
     strict_attributed_t_ha:.4,strict_unattributed_t_ha:.6});
 assert.match(accepted,/Історична фізична атрибуція/);
 assert.doesNotMatch(accepted,/Сувору історичну атрибуцію не підтверджено/);
+const absent=render({}, {reference_t_ha:null,signed_deviation_t_ha:null,
+    shortfall_t_ha:null,reference_status:undefined,
+    reference_class:'REFERENCE_NOT_ESTABLISHED'});
+assert.match(absent,/Придатний еталон для поточного знімка даних не встановлено/);
+assert.match(absent,/REFERENCE_NOT_ESTABLISHED/);
+assert.doesNotMatch(absent,/Статус референсу: <b>не вказано/);
+assert.doesNotMatch(absent,/Фізичну діагностику збережено/);
+const reconciled=render({}, {}, {state:'SOURCE_CONFLICT_RESOLVED',
+  raw_crop:'Соя<script>',crop:'Ріпак озимий',inferred_harvest_date:'2025-08-13'});
+assert.match(reconciled,/Культуру узгоджено за збереженим рішенням/);
+assert.match(reconciled,/припущенням, не зафіксованим фактом/);
+assert.doesNotMatch(reconciled,/<script>/);
+assert.doesNotMatch(render({}),/Культуру узгоджено/);
 console.log('PASS: Screen03 visible P2 strict claims need accepted Y4/Y0 authority');
