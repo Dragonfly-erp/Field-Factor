@@ -232,6 +232,19 @@ class MaizeMaturity(unittest.TestCase):
         ctx['crop_group']='WINTER_WHEAT'
         self.assertIsNone(M.for_field({'season':2021,'field':'test'},data,ctx))
 
+    def test_each_horizon_has_its_own_internal_comparison_gate(self):
+        data=SimpleNamespace(контекст=SimpleNamespace(добовий={'p':self.cold},добовий_провенанс={}),
+                             реєстр={'test':{}})
+        ctx={'crop_group':'maize','weather_point_id':'p','genotype_identity':IDENTITY,
+             'genotype_characteristics':assigned(),'recorded_sowing_date':'2021-05-01'}
+        for past,future in [(False,False),(True,False),(False,True),(True,True)]:
+            with self.subTest(past=past,future=future):
+                m=M.for_field({'season':2021,'field':'test'},data,ctx,
+                    internal_past_eligible=past,internal_future_eligible=future,as_of='2026-10-13')
+                for pole,eligible in [('past',past),('future',future)]:
+                    self.assertEqual(m[pole]['internal_comparison_eligible'],eligible)
+                    self.assertEqual(m[pole]['loss_percent'],None if eligible else {'min':3,'max':5,'central':None})
+
 
 if __name__ == '__main__':
     unittest.main()

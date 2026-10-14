@@ -619,6 +619,13 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 .екран-03 .е03-geno-cell.negative{border-left-color:#8b473b;background:#fdf8f7}
 .екран-03 .е03-geno-cell.negative strong{color:#8b473b}
 .екран-03 .е03-geno-cell.unknown{border-left-color:#c9d4c3}
+.екран-03 .е03-geno-future-details{min-width:0;font-size:12px;overflow-wrap:anywhere}
+.екран-03 .е03-geno-future-details summary{cursor:pointer;margin:8px 0;font-weight:600}
+.екран-03 .е03-geno-future-details ul{padding-left:18px}
+.екран-03 .е03-geno-future-details li{margin-bottom:6px}
+.екран-03 .е03-geno-evidence-table{max-width:100%;overflow-x:auto}
+.екран-03 .е03-geno-evidence-table table{border-collapse:collapse;width:100%}
+.екран-03 .е03-geno-evidence-table th,.екран-03 .е03-geno-evidence-table td{padding:5px;text-align:left;border-bottom:1px solid #dce4d8}
 @media(max-width:560px){
   .екран-03 .е03-geno-grid{grid-template-columns:1fr}
 }

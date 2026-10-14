@@ -311,7 +311,8 @@ def assessment(row, identity, passport, weather_cutoff, assessment_date,
                 never_added_to_rate_or_y4_or_p2=True)
 
 
-def for_field(target, data, context, internal_past_eligible=False, as_of=None):
+def for_field(target, data, context, internal_past_eligible=False, as_of=None,
+              internal_future_eligible=False):
     if context.get('crop_group') != 'maize':
         return None
     now = as_date(as_of) if as_of else date.today()
@@ -325,7 +326,7 @@ def for_field(target, data, context, internal_past_eligible=False, as_of=None):
     local_window = (data.реєстр.get(target['field']) or {}).get('maize_optimal_sowing_window')
     common = (row, context.get('genotype_identity'), context.get('genotype_characteristics'))
     past = assessment(*common, past_cutoff, now.isoformat(), internal_past_eligible, local_window)
-    future = assessment(*common, now.isoformat(), now.isoformat(), False, local_window)
+    future = assessment(*common, now.isoformat(), now.isoformat(), internal_future_eligible, local_window)
     future['historical_interpretation'] = 'CURRENT_CLIMATE_CONDITIONAL_FUTURE_NOT_FORECAST'
     for item in (past, future):
         item['weather_point_id'] = point

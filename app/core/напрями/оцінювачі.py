@@ -458,12 +458,11 @@ def _паспорт_генотипу(ц, сирий, текстура):
         "produces_no_delta_y": True,
         "produces_no_money": True,
     }
-    if not код:
-        return dict(базове, state="CROP_IS_NOT_GOVERNED_BY_THE_WORKBOOK",
-                    rows_opened=None, rows_closed_by_identity=None)
+    # Passport availability is independent of the rate workbook's crops.
+    # An absent rate chapter cannot hide a known (or missing) genotype.
     # Які рядки книги генетика відчиняє, а які закриває САМЕ нею.
     відчинені, закриті, умовні = [], [], []
-    for рядок in КНИГА.М.нормові_рядки(код):
+    for рядок in (КНИГА.М.нормові_рядки(код) if код else ()):
         п = рядок.get("predicates") or {}
         імена = (п.get("named_genotype") or {})
         if імена.get("state") != КНИГА.М.ПОВНО:
@@ -494,6 +493,7 @@ def _паспорт_генотипу(ц, сирий, текстура):
     return dict(
         базове,
         state=стан,
+        workbook_crop_applicable=bool(код),
         soil_texture_class=текстура,
         rows_opened=відчинені,
         rows_closed_by_identity=закриті,
