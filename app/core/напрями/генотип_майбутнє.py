@@ -16,6 +16,65 @@ def number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
+def as_scenario(reading, target, *, climatic_risk=None):
+    """Expose the same approved reading to generic consumers; do not recalculate it."""
+    from app.core.напрями import кількісно as Q
+
+    result = deepcopy(reading)
+    delta = result['signed_t_ha']
+    baseline = result['future_yield_baseline']
+    result.update(
+        action_id='action.select_hybrid', d1_component='GENOTYPE',
+        is_d1_scenario=True, is_a_labelled_scenario=True,
+        baseline={'crop': target.get('crop'),
+                  'recorded_hybrid': result.get('comparison_a'),
+                  'baseline_yield_t_ha': baseline.get('yield_t_ha'),
+                  'scenario_baseline': result['comparison_basis']},
+        alternative={'component': 'GENOTYPE',
+                     'comparison_b': result.get('comparison_b'),
+                     'ratio_alternative_over_recorded': result.get('ratio_alternative_over_recorded'),
+                     'alternative_is_a_treatment_class_not_a_prescription': True,
+                     'no_target_rate_named': True, 'no_named_hybrid_recommended': True},
+        conditional_delta_y=delta, signed_conditional_delta_y=delta,
+        positive_prospective_gross_opportunity_t_ha=None if delta is None else max(0, delta),
+        possible_negative_signed_downside_t_ha=None if delta is None else min(0, delta),
+        unit='t/ha', horizon=result['time_meaning'],
+        status=(Q.ЗАБЛОКОВАНО if delta is None else
+                Q.ПОРАХОВАНО_НУЛЬ if delta == 0 else Q.ЛОКАЛЬНИЙ_СЦЕНАРІЙ),
+        strength=result['evidence_strength'], evidence_level=Q.РІВЕНЬ_ДІАГНОЗ,
+        response_model=result['method_id'],
+        evidence={'evidence_class': result['evidence_class'],
+                  'source_season': result['source_season'],
+                  'comparison_records': deepcopy(result['comparison_records'])},
+        applicability=result.get('comparison_context') or result.get('why_absent'),
+        uncertainty={'type': 'CONDITIONAL_ASSUMPTION_NOT_A_VALIDATED_FORECAST',
+                     'why_no_range': 'Прогнозну точність власного порівняння не перевірено; інтервал не вигадуємо.'},
+        risk=' '.join(result['assumptions']),
+        climatic_risk=deepcopy(climatic_risk),
+        climatic_risk_is_a_past_frequency_not_a_forecast=True,
+        baseline_crop=target.get('crop'), baseline_season=target.get('season'),
+        baseline_yield_available=(baseline.get('state') == 'OWNER_APPROVED_CONDITIONAL_MEDIAN'
+                                  and number(baseline.get('yield_t_ha')) and baseline['yield_t_ha'] >= 0),
+        baseline_yield_c_ha=(baseline['yield_t_ha'] * 10
+                             if number(baseline.get('yield_t_ha')) else None),
+        fabricated_yield_baseline_used=False,
+        blocked_reason=result['state'] if delta is None else None,
+        blocking_component='GENOTYPE' if delta is None else None,
+        valuation_eligible=False, preplanning_gross_uah_per_ha=None,
+        is_a_source_qualified_response_model=False,
+        exploratory_local_association_not_a_response_model=True,
+        promised_action_yield=False, is_a_historical_loss=False,
+        is_historical_yield_recovery=False, is_recovered_historical_shortfall=False,
+        is_a_confirmed_prescription=False, additive_with_other_scenarios=False,
+        a_negative_scenario_was_not_clipped_to_zero=True,
+        downside_is_not_a_past_loss=True, downside_must_not_be_shown_as_a_gain=True,
+        scenario_direction=('NOT_ESTABLISHED' if delta is None else
+                            'ALTERNATIVE_WOULD_GIVE_MORE' if delta > 0 else
+                            'ALTERNATIVE_WOULD_GIVE_LESS' if delta < 0 else 'NO_MATERIAL_DIFFERENCE'),
+        canonical_reading_path='component_assessments.genotype_bipolar_2x2.future.INTERNAL_FARM_EVIDENCE')
+    return result
+
+
 def evaluate(target, context, contrast):
     target, context, contrast = target or {}, context or {}, contrast or {}
     matrix = context.get('owner_matrix_v2') or {}

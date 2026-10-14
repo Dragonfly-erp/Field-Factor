@@ -597,7 +597,7 @@ def гібрид(ц, дані, знак=None):
     ген, норма_скл = d1["components"]["gene"], d1["components"]["rate"]
     o_іст, o_сцен = d1["historical_diagnostic"], d1["future_opportunity"]
     о.source_version = d1["evidence_version"]
-    о.scenarios.append(o_сцен)
+    о.scenarios.extend(d1["future_scenarios"])
     # ── СЦЕНАРНЕ ЧИСЛО · ОКРЕМИМИ РЯДКАМИ УМОВНИХ СЦЕНАРІЇВ ──────────
     #
     # Канал іде саме сюди, у `conditional_scenarios`, а НЕ в
@@ -1041,7 +1041,8 @@ def гібрид(ц, дані, знак=None):
                           "that decision belongs to rotation and crop choice",
                           "evaluated by the rotation direction, not here"))
     о.response = (ВІДПОВІДЬ_ПІДТРИМАНА
-                  if (o_сцен.get("conditional_delta_y") or 0) > 0 else
+                  if any((s.get("conditional_delta_y") or 0) > 0
+                         for s in d1["future_scenarios"]) else
                   ВІДПОВІДЬ_ЗБЕРЕГТИ if іст_стан == D1.ЗАПИСАНЕ_КРАЩЕ
                   else ВІДПОВІДЬ_КАНДИДАТ)
     о.applicability = ("the genotype and the seeding rate can both be chosen "
