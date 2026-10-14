@@ -2400,7 +2400,7 @@ def оцінити_матрицю_v2(культура, контекст, зап�
                  and (знак or {}).get("reference_money_eligible") is True)
     contribution = ({key: min(float(gap), value) for key, value in тонни.items()}
                     if valid_gap and тонни else None)
-    return {
+    result = {
         "seed_resource_loss": ресурсна_втрата_v2(культура, контекст, кількість, запис),
         "yield_gap_relation": {
             "accepted_shortfall_t_ha": gap if valid_gap else None,
@@ -2463,3 +2463,11 @@ def оцінити_матрицю_v2(культура, контекст, зап�
         "money_withheld_because": гроші["money_withheld_because"],
         "future_money_withheld_because": future_money["money_withheld_because"],
     }
+
+    from . import неповні_умови as PC
+    result['context_scenarios'] = {
+        horizon: PC.evaluate(культура, к, horizon, кількість, факт, ворота)
+        for horizon in ('past', 'future')
+        if not к.get(horizon + '_rule_id') and кількість.get('values') is not None
+    }
+    return result

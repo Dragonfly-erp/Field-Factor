@@ -982,7 +982,10 @@ class ВоротаЦіни(unittest.TestCase):
                                 "low": 0.05, "central": 0.1, "high": 0.15}},
                 "alternative_is_a_treatment_class": "higher density"}}}
 
-        л = D1.майбутній(локальний, знак, контекст)
+        from перевірки.test_d1_method_amendments import rate_fixture
+        _, future_context, source = rate_fixture()
+        локальний['selected']['local_match'] = source
+        л = D1.майбутній(локальний, знак, future_context)
         self.assertEqual(л["status"],
                          "LOCAL_ASSOCIATION_EXPLORATORY_SCENARIO")
         self.assertFalse(л["valuation_eligible"])
@@ -997,20 +1000,19 @@ class ВоротаЦіни(unittest.TestCase):
         self.assertEqual(о["preplanning_state"], "VALUED")
         self.assertIsNotNone(о["preplanning_gross_uah_per_ha"])
 
-    def test_08_законний_нуль_і_далі_оцінюється_нулем(self):
-        """Нуль — відповідь, а не невідоме: він лишається придатним."""
-        контекст = {"crop": КУКУРУДЗА, "recorded_hybrid": "A",
-                    "seeding_rate_record": "75000 нас/га",
-                    "water_regime": "rainfed",
-                    "critical_phase_water_deficit": None}
-        с = D1.майбутній({"selected": {
-            "subtype": Н.ГУСТОТА, "ratio_alternative_over_recorded": 1.0,
-            "evidence_class": "LOCAL_OBSERVATIONAL_ASSOCIATION",
-            "strength": "LOW", "transfer_match": None,
-            "selected_by": "test"}},
-            {"actual_yield_t_ha": 8.0, "season": "2025"}, контекст)
-        self.assertEqual(с["status"], "COMPUTED_ZERO")
-        self.assertTrue(с["valuation_eligible"])
+    def test_08_законний_нуль_внутрішньої_норми_не_отримує_непогоджених_гривень(self):
+        """DEC-041: actual zero survives, the separate money gate stays closed."""
+        from перевірки.test_d1_method_amendments import rate_fixture
+        _, context, source = rate_fixture(ratio=1)
+        result = D1.майбутній({'selected': {
+            'subtype':Н.ГУСТОТА, 'ratio_alternative_over_recorded':1,
+            'evidence_class':D1.ЛОКАЛЬНА_АСОЦІАЦІЯ,
+            'local_match':source, 'strength':'LOW'}},
+            {'actual_yield_t_ha':8, 'season':2025},context)
+        self.assertEqual(result['status'],'COMPUTED_ZERO')
+        self.assertEqual(result['conditional_delta_y'],0)
+        self.assertFalse(result['valuation_eligible'])
+        self.assertIsNone(result['preplanning_gross_uah_per_ha'])
 
     def test_08b_відємний_контраст_не_стає_нульовою_гривнею(self):
         контекст = {"crop": КУКУРУДЗА, "recorded_hybrid": "A",

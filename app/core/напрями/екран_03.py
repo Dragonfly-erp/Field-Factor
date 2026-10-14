@@ -500,6 +500,7 @@ def _покриття_чисел(напрями):
     статуси, перешкоди, рівні = {}, {}, {}
     сценаріїв = оцінених_сценаріїв = 0
     d1_low_past_money = d1_low_future_money = 0
+    separate = {k:0 for k in ['d1_genotype_past_money', 'd1_genotype_future_money', 'd1_context_past_money', 'd1_context_future_money']}
     суворих = діагностичних = 0
     числових = фактів = нулів = перенесених = 0
     for н in напрями:
@@ -531,6 +532,18 @@ def _покриття_чисел(напрями):
                     d1_low_past_money += 1
                 else:
                     d1_low_future_money += 1
+        components = н.get('component_assessments') or {}
+        for horizon in ('past','future'):
+            genotype = (components.get('genotype_bipolar_2x2') or {}).get(horizon) or {}
+            for cell in genotype.values():
+                money = cell.get('conditional_money_valuation') or {}
+                if money.get('signed_uah_per_ha') is not None and not money.get('money_withheld_because'):
+                    separate['d1_genotype_'+horizon+'_money'] += 1
+            context = (expert.get('context_scenarios') or {}).get(horizon) or {}
+            money = context.get('conditional_money_valuation') or {}
+            if (money.get('signed_low_uah_per_ha') is not None and money.get('signed_high_uah_per_ha') is not None
+                    and not money.get('money_withheld_because')):
+                separate['d1_context_'+horizon+'_money'] += 1
         суворих += len(н.get("strict_historical_attributions") or ())
         for е in (н.get("effect_estimates") or ()):
             if е.get("result_status") == КВ.ЛИШЕ_ДІАГНОСТИКА:
@@ -548,6 +561,7 @@ def _покриття_чисел(напрями):
         "obstructions": dict(sorted(перешкоди.items())),
         "conditional_scenarios": сценаріїв,
         "conditional_scenarios_valued": оцінених_сценаріїв,
+        **separate,
         "d1_low_past_money": d1_low_past_money,
         "d1_low_future_money": d1_low_future_money,
         "strict_attributions": суворих,
@@ -870,7 +884,8 @@ def _звести_покриття(сезони):
              "transferred_model_values": 0,
              "quantities_blocked": 0, "conditional_scenarios": 0,
              "conditional_scenarios_valued": 0, "strict_attributions": 0,
-             "diagnostic_effects": 0, "d1_low_past_money": 0, "d1_low_future_money": 0}
+             "diagnostic_effects": 0, "d1_low_past_money": 0, "d1_low_future_money": 0,
+             'd1_genotype_past_money': 0, 'd1_genotype_future_money': 0, 'd1_context_past_money': 0, 'd1_context_future_money': 0}
     статуси, перешкоди = {}, {}
     for с in сезони:
         п = с.get("quantitative_coverage") or {}
