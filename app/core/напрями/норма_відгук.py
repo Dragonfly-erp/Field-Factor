@@ -2148,6 +2148,14 @@ def _ціна_насіння(category, контекст, запис):
     return dict(reference), None
 
 
+_ПРИЧИНИ_НЕПРИДАТНОЇ_КІЛЬКОСТІ = {
+    "NO_RECORDED_RATE": "Норму висіву не записано; її не виводимо з урожайності",
+    "INVALID_RECORDED_RATE": "Записана норма не є додатним скінченним числом",
+    "NOT_A_PHYSICAL_SEEDING_UNIT": "Одиницю не можна ототожнити з фізично посіяним насінням",
+    "NO_TSW_INPUT": "Немає придатної М1000 для переведення записаної маси",
+}
+
+
 def ресурсна_втрата_v2(культура, контекст, кількість, запис=None):
     """Excess seed replacement value, independent of the yield-loss curve.
 
@@ -2188,8 +2196,9 @@ def ресурсна_втрата_v2(культура, контекст, кіл�
         return x
     def amount(x):
         return str(x.quantize(decimal.Decimal("0.01"), rounding=decimal.ROUND_HALF_UP))
+    count_reason = _ПРИЧИНИ_НЕПРИДАТНОЇ_КІЛЬКОСТІ.get(кількість.get("state"))
     if not rule:
-        return absent(matrix.get("past_missing_reason") or "Не визначено застосовну клітинку матриці")
+        return absent(count_reason or matrix.get("past_missing_reason") or "Не визначено застосовну клітинку матриці")
     package, _ = пакет_v2()
     row = next((r for r in package["matrix_cells"] if r["rule_id"] == rule), None)
     if (not row or row.get("crop") != культура or
@@ -2206,7 +2215,7 @@ def ресурсна_втрата_v2(культура, контекст, кіл�
         if any(x <= 0 for x in counts) or counts != sorted(counts):
             raise ValueError()
     except (ValueError, decimal.InvalidOperation):
-        return absent("Немає придатної записаної норми у фізичних насінинах або перерахунку М1000")
+        return absent(count_reason or "Немає придатної записаної норми у фізичних насінинах або перерахунку М1000")
     excess = [max(decimal.Decimal(0), x-U) for x in counts]
     labels = ("min", "central", "max")
     result["excess_seeds_ha"] = dict(zip(labels, map(float, excess)))
@@ -2280,6 +2289,30 @@ def ресурсна_втрата_v2(культура, контекст, кіл�
     except (ValueError, decimal.InvalidOperation):
         pass
     return result
+
+
+def причина_відсутності_тонн_v2(експертний, temporal):
+    """Explain the actual blocking stage of this horizon, without changing it."""
+    assessment = експертний[temporal + "_assessment"]
+    if assessment.get("loss_percent") is not None:
+        if експертний["count_input"]["modelled"]:
+            return "Кількість насінин залежить від модельної М1000; умовну оцінку показано окремо"
+        if temporal == "future":
+            return "Немає придатної власної бази врожаю для умовного майбутнього розрахунку"
+        return "Немає придатної фактичної врожайності для переведення відсотка в тонни"
+    state = assessment["state"]
+    if state == "MATRIX_CONTEXT_UNRESOLVED":
+        return (експертний["matrix_context"].get(temporal + "_missing_reason")
+                or "Не встановлено умови для вибору погодженої смуги норми")
+    return {
+        **_ПРИЧИНИ_НЕПРИДАТНОЇ_КІЛЬКОСТІ,
+        "AMBIGUOUS_MODEL_TSW": "Дозволений інтервал М1000 змінює висновок про норму; єдиного присуду немає",
+        "MODEL_TSW_NOT_FULLY_SUPPORTED": "Не весь інтервал М1000 має підтриманий числовий відгук",
+        "NO_MISMATCH_DETECTED": "Норма всередині погодженої смуги; окремий ефект у тоннах не встановлено",
+        "NEAR_BOUNDARY_NO_NUMERIC": "Норма близька до межі погодженої смуги; числовий відгук для такого відхилення не задано",
+        "OUTSIDE_APPROVED_RESPONSE_DOMAIN": "Відхилення норми поза погодженими опорними точками; відгук не продовжуємо",
+        "NO_RESPONSE_PROFILE": "Для цих умов немає погодженого числового профілю відгуку",
+    }.get(state, "Для цього горизонту немає придатного числового профілю v2")
 
 
 def оцінити_матрицю_v2(культура, контекст, запис, знак, ворота):

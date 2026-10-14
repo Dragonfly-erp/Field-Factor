@@ -12,7 +12,7 @@
 | Генотип і внутрішні аналоги | генотип.py, гібрид_d1.py, генотип_майбутнє.py; test_d1_weather_genotype.py, test_d1_genotype_future.py |
 | Погодження власного майбутнього ефекту | [Пакет 3: рішення Власника, формула, припущення й до/після](D1_PACK3_GENOTYPE_2026-10-14.md) |
 | M1–M5 та 3–5% | [MAIZE_MATURITY_INTEGRATION](MAIZE_MATURITY_INTEGRATION_2026-10-14.md), окремі params, approval, GO і maize_maturity.py |
-| Живий екран і завершення | [Єдина активна черга](D1_COMPLETION_PLAN_UA.md), [пакет 3](D1_PACK3_GENOTYPE_2026-10-14.md); попереднє [приймання збірки](D1_RELEASE_ACCEPTANCE_2026-10-14.md) збережено як доказ того кандидата |
+| Живий екран і завершення | [Єдина активна черга](D1_COMPLETION_PLAN_UA.md), [пакет 4: приймання й 64 комбінації](D1_PACK4_ACCEPTANCE_2026-10-14.md); попереднє [приймання збірки](D1_RELEASE_ACCEPTANCE_2026-10-14.md) збережено як доказ того кандидата |
 | Старі джерела | [Історичний реєстр](D1_KNOWLEDGE_SOURCES_2026-10-12_HISTORICAL.json); пакети .1–.5 збережені побайтово |
 | Версії чинних параметрів | [Чинний реєстр](D1_KNOWLEDGE_SOURCES.json) |
 

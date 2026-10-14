@@ -15,7 +15,7 @@ window.Фактор03 = (() => {
     reading: false, handoff: false, reserveProfileHeight: 0,
     decisionGroup: 'nutrition', decisionChild: null, decisionAction: null, fieldListCollapsed: fieldListInitiallyCollapsed,
     screen03: {fieldId: null, status: 'idle', payload: null, reason: '', requestId: 0}, screen03Season: null, screen03Crop: null,
-    seasonAlignment: 'unresolved',
+    seasonAlignment: 'unresolved', fieldRequestProblem: null,
     bound: false,
   };
   let source = null;
@@ -58,6 +58,18 @@ window.Фактор03 = (() => {
   const mini = (title, value, foot='', cls='') => `<div class="е03-fact ${cls}"><span>${esc(title)}</span><strong>${esc(value)}</strong><small>${esc(foot)}</small></div>`;
   const coverage = f => f?.доступність_03 || {};
   const allFields = () => source?.поля || [];
+  function resolveFieldReference(reference, fields) {
+    const exact=fields.find(f=>f.id===reference);
+    if(exact)return {state:'RESOLVED',id:exact.id};
+    // Display numbers retain leading zeros; duplicate labels need a canonical ID.
+    const matches=fields.filter(f=>String(f.н)===reference);
+    return matches.length===1 ? {state:'RESOLVED',id:matches[0].id}
+      : {state:matches.length?'AMBIGUOUS':'NOT_FOUND',reference};
+  }
+  function resetFieldContext(id) {
+    state.field=id;state.factorSeason=null;state.factorCrop=null;state.screen03Season=null;state.screen03Crop=null;state.seasonAlignment='unresolved';state.decisionChild=null;state.decisionAction=null;state.handoff=false;
+    state.fieldRequestProblem=null;
+  }
   // Вхід детального пілота затвердив Owner: історія врожайності,
   // лабораторний ґрунт плюс хоча б один документований операційний запис.
   // Це не «повний журнал».
@@ -704,6 +716,7 @@ window.Фактор03 = (() => {
       .replaceAll('CEC','ЄКО')
       .replaceAll('P Bray','P за Bray')
       .replaceAll('no critical-phase water deficit detected','Дефіциту води у критичну фазу не виявлено')
+      .replaceAll('at least one OTHER field with the same recorded hybrid and one with a different hybrid, same crop, same season','Потрібне щонайменше одне інше поле з таким самим записаним генотипом і одне з іншим; та сама культура й сезон')
       .replaceAll('no modelled pressure for this field-season','Для цього поля й сезону модельований водний тиск не встановлено')
       .replaceAll('this field is rainfed: the deficit itself is not a controllable action, and no sourced response function exists for moisture retention on this soil and climate','Поле без зрошення: дефіцит сам по собі не є керованою дією, а підтвердженої функції відгуку на утримання вологи для цього ґрунту й клімату немає')
       .replaceAll('excess water penalty over the reference frontier peers','Додатковий негативний вплив водного стресу порівняно з референтними полями-аналогами')
@@ -1993,7 +2006,7 @@ window.Фактор03 = (() => {
       ['ФАО / стиглість',фао],
       ['Група стиглості',х.maturity_group?esc(х.maturity_group):'не встановлено'],
       ['Тип генотипу',esc(({HYBRID:'гібрид',F1:'гібрид F1',OPEN_POLLINATED:'сорт / популяційний'})[х.genotype_kind]||'не встановлено')],
-      ['Клас джерела',х.source_class?esc(х.source_class):'—'],
+      ['Клас джерела',х.source_class?esc(({MANUFACTURER_PASSPORT:'паспорт виробника',SEARCH_INDEX_SUMMARY_NOT_PRIMARY_READ:'переказ у пошуковому індексі; первинне джерело не прочитане'})[х.source_class]||х.source_class):'—'],
       ...(direction?.crop==='Кукурудза на зерно'||х.ear_type?[[
         'Тип качана',х.ear_type?esc(х.ear_type):'не задокументований']]:[]),
       ['Стан паспорта',esc(d1GenotypeStateWords[п.state]||п.state||'—')],
@@ -2593,7 +2606,7 @@ window.Фактор03 = (() => {
       <p class="е03-money-footnote">Червона точка — відносний діагностичний сигнал, не причинна гривня. Кількісний відгук і валовий ефект зʼявляються тільки з авторитетного передпланувального входу.</p>`;
   }
   function dossier() {
-    const f=field(); if(!f)return `<section class="е03-panel е03-empty">Поле не знайдено в поточній базі.</section>`;
+    const f=field(); if(!f)return `<section id="е03-dossier" class="е03-panel е03-empty"><h2>${state.fieldRequestProblem?.state==='AMBIGUOUS'?'Номер поля неоднозначний':'Поле за посиланням не знайдено'}</h2><p>${state.fieldRequestProblem?`Запитане поле: ${esc(state.fieldRequestProblem.reference)}. `:''}Виберіть потрібне поле зі списку.</p></section>`;
     const visible=sortedFields(), position=visible.findIndex(x=>x.id===f.id);
     const p=profile();
     const deep=pilotEligible(f);
@@ -2639,12 +2652,22 @@ window.Фактор03 = (() => {
   function render(d) {
     source=d;
     const fieldInUrl=new URLSearchParams(location.search).get('поле');
-    if(fieldInUrl && fieldInUrl!==state.field && allFields().some(x=>x.id===fieldInUrl)) {
-      state.field=fieldInUrl; state.tab='nature'; state.handoff=false;
+    if(fieldInUrl) {
+      const resolved=resolveFieldReference(fieldInUrl,allFields());
+      if(resolved.state!=='RESOLVED') {
+        resetFieldContext(null);state.fieldRequestProblem=resolved;state.fieldListCollapsed=false;
+      } else {
+        if(resolved.id!==state.field) {
+          resetFieldContext(resolved.id);state.tab='nature';
+          if(!sortedFields().some(f=>f.id===state.field)) {
+            state.type='all';state.query='';state.soil=false;state.operations=false;
+          }
+        }
+        if(fieldInUrl!==resolved.id)remember();
+      }
+    } else if(!allFields().some(x=>x.id===state.field)) {
+      resetFieldContext((pilotFields().slice().sort((a,b)=>(b.з_оцінкою||0)-(a.з_оцінкою||0))[0]||allFields()[0])?.id||null);
     }
-    if(!allFields().some(x=>x.id===state.field))state.field=(pilotFields().slice().sort((a,b)=>(b.з_оцінкою||0)-(a.з_оцінкою||0))[0]||allFields()[0])?.id||null;
-    const visible=sortedFields();
-    if(visible.length && !visible.some(f=>f.id===state.field)){state.field=visible[0].id;remember();}
     const gate=d.вхід_03 || {};
     const productCount=Number(gate.поля_продукту ?? allFields().length);
     const yieldHistoryCount=Number(gate.поля_з_історією_врожайності ?? historyFields().length);
@@ -2707,7 +2730,7 @@ window.Фактор03 = (() => {
   }
   function selectField(id) {
     if(state.field===id)return;
-    state.field=id;state.factorSeason=null;state.factorCrop=null;state.screen03Season=null;state.screen03Crop=null;state.seasonAlignment='unresolved';state.decisionChild=null;state.decisionAction=null;state.handoff=false;
+    resetFieldContext(id);
     remember();
     const host=document.getElementById('екран');
     host?.querySelectorAll('[data-f03-row]').forEach(row=>{

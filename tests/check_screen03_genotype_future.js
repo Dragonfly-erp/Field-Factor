@@ -24,6 +24,14 @@ const cell={state:'INTERNAL_FUTURE_CONDITIONAL_SCENARIO_ESTIMATED',is_conditiona
                      {field:'own-B',season:2024,genotype:'GEN-B',arm:'alternative',yield_c_ha:110}],
  money_withheld_because:'Гривні для умовного сценарію не призначаємо.'};
 const render=x=>c.render(x,'INTERNAL_FARM_EVIDENCE');
+for(const [code,label] of [['MANUFACTURER_PASSPORT','паспорт виробника'],['SEARCH_INDEX_SUMMARY_NOT_PRIMARY_READ','первинне джерело не прочитане']]) {
+ const passport=c.passport({component_assessments:{genotype_passport:{identity:{},characteristics:{source_class:code}}}});
+ assert(passport.includes(label));assert(!passport.includes(code));
+}
+const missingPair=render({signed_t_ha:null,state:'NO_COMPARABLE_LOCAL_CONTRAST_ARMS',
+ what_would_be_needed:'at least one OTHER field with the same recorded hybrid and one with a different hybrid, same crop, same season'});
+assert(missingPair.includes('Потрібне щонайменше одне інше поле'));
+assert(!missingPair.includes('at least one OTHER'));
 let html=render(cell);
 for(const text of ['LOW — низька впевненість','0,6','6,6','за сезон 2024','2021, 2023, 2025',
                   'own-A','own-B','не обиралися за найбільшим виграшем','Гривні для умовного']) assert(html.includes(text),text);
