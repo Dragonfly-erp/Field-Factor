@@ -53,6 +53,29 @@ class MoneyRepair(unittest.TestCase):
         self.assertEqual(a['future_conditional_delta_t_ha'],self.assess(gap=999)['future_conditional_delta_t_ha'])
 
 
+    def test_owner_v2_temporal_cells_are_not_summable_even_when_values_match(self):
+        def matrix(fact=3.85, baseline=3.85):
+            return G.дві_на_дві({}, {'actual_yield_t_ha':fact}, {},
+                                self.gate(), {}, {}, self.assess(fact=fact, baseline=baseline))
+
+        a=matrix()
+        b=matrix(fact=8)
+        missing=matrix(baseline=None)
+        for result in (a,b,missing):
+            self.assertFalse(result['poles_are_summable'])
+            for pole in ('past','future'):
+                cell=result[pole][G.ЗОВНІШНІЙ]
+                self.assertTrue(cell['they_must_never_be_summed'])
+                self.assertTrue(cell['no_pole_was_copied_into_another'])
+                self.assertTrue(cell['identical_values_are_allowed_if_independently_derived'])
+        past=a['past'][G.ЗОВНІШНІЙ]
+        future=a['future'][G.ЗОВНІШНІЙ]
+        self.assertLess(past['signed_t_ha'],0)
+        self.assertAlmostEqual(-past['signed_t_ha'],future['signed_t_ha'])
+        self.assertEqual(future['signed_t_ha'],b['future'][G.ЗОВНІШНІЙ]['signed_t_ha'])
+        self.assertNotEqual(past['signed_t_ha'],b['past'][G.ЗОВНІШНІЙ]['signed_t_ha'])
+        self.assertIsNone(missing['future'][G.ЗОВНІШНІЙ]['signed_t_ha'])
+
     def test_baseline_excludes_other_crop_other_field_and_later_seasons(self):
         from app.core.напрями import норма_контекст as C
         rows=[dict(crop='C',season=2021,yield_c_ha=40),dict(crop='C',season=2023,yield_c_ha=80),

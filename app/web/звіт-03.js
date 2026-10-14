@@ -853,6 +853,11 @@ window.Фактор03 = (() => {
     if(!payload)return screen03StatusMarkup();
     const season=selectedApiSeason(payload); if(!season)return `<div class="е03-api-state unavailable">Для поля немає сезонів із поглибленою оцінкою.</div>`;
     const y=season.signed_yield||{};
+    const referenceStatus=apiText(y.reference_status||y.reference_class)||'не встановлено';
+    const referenceBasis=apiText(y.reference_basis)||(isApiNumber(y.reference_t_ha)?'Основа референсу не передана':'Придатний еталон для поточного знімка даних не встановлено');
+    const reconciliation=season.crop_reconciliation;
+    const cropNotice=reconciliation?.state==='SOURCE_CONFLICT_RESOLVED'
+      ?`<p class="е03-scope-notice">Культуру узгоджено за збереженим рішенням: у початковій історії — ${esc(reconciliation.raw_crop||'не вказана')}, для розрахунку — ${esc(reconciliation.crop||season.crop)}. Початкові записи збережено.${reconciliation.inferred_harvest_date?' Уточнена дата збирання є припущенням, не зафіксованим фактом.':''}</p>`:'';
     const deviation=y.signed_deviation_t_ha;
     const referenceReady=isApiNumber(y.actual_yield_t_ha) && isApiNumber(y.reference_t_ha) && isApiNumber(deviation);
     const deviationClass=!referenceReady?'unknown':Number(deviation)>0?'positive':Number(deviation)<0?'negative':'neutral';
@@ -863,7 +868,7 @@ window.Фактор03 = (() => {
       :'';
     const metrics=[
       mini('Фактична врожайність',apiNumber(y.actual_yield_t_ha),'дані сезону'),
-      mini('Досяжний референс',apiNumber(y.reference_t_ha),apiText(y.reference_status)||'статус не вказано'),
+      mini('Досяжний референс',apiNumber(y.reference_t_ha),referenceStatus),
       mini('Підписане відхилення',signedApiNumber(deviation),deviationTitle,`е03-yield-${deviationClass}`),
       !referenceReady ? mini('Результат проти референсу','Не встановлено','без референсу немає shortfall чи outperformance')
         : Number(deviation)<0 ? mini('Фізичне недоотримання',apiNumber(y.shortfall_t_ha),'лише для від’ємного відхилення','alert')
@@ -874,7 +879,7 @@ window.Фактор03 = (() => {
       isApiNumber(history.strict_attributed_t_ha)?`<span>${apiLabel('strict_attributed_t_ha')}: <b>${apiNumber(history.strict_attributed_t_ha)}</b></span>`:'',
       isApiNumber(history.strict_unattributed_t_ha)?`<span>${apiLabel('strict_unattributed_t_ha')}: <b>${apiNumber(history.strict_unattributed_t_ha)}</b></span>`:'',
     ].filter(Boolean).join('');
-    return `<section class="е03-result"><div class="е03-result-head"><div><h3>Результат сезону</h3><p>${esc(season.crop||'Культура не вказана')} · ${esc(season.season)} · ${esc(apiText(y.reference_basis)||'Основа референсу не вказана')}</p></div><span class="е03-status ${deviationClass}">${esc(deviationTitle)}</span></div>${seasonPickerMarkup(payload,season)}${seasonAlignmentMarkup()}<div class="е03-result-grid">${metrics}</div><div class="е03-result-meta"><span>Статус референсу: <b>${esc(apiText(y.reference_status)||'не вказано')}</b></span><span>Впевненість: <b>${esc(apiText(y.reference_confidence)||'не вказано')}</b></span></div>${historical?`<div class="е03-physical-ledger"><b>Історична фізична атрибуція</b>${historical}<small>Це фізичний розподіл недоотримання, а не майбутня вигода чи гроші.</small></div>`:''}${p2ProvisionalNotice}${valuationMarkup(season)}${coverageMarkup(payload,season)}</section>`;
+    return `<section class="е03-result"><div class="е03-result-head"><div><h3>Результат сезону</h3><p>${esc(season.crop||'Культура не вказана')} · ${esc(season.season)} · ${esc(referenceBasis)}</p></div><span class="е03-status ${deviationClass}">${esc(deviationTitle)}</span></div>${seasonPickerMarkup(payload,season)}${seasonAlignmentMarkup()}${cropNotice}<div class="е03-result-grid">${metrics}</div><div class="е03-result-meta"><span>Статус референсу: <b>${esc(referenceStatus)}</b></span><span>Впевненість: <b>${esc(apiText(y.reference_confidence)||'не оцінена')}</b></span></div>${historical?`<div class="е03-physical-ledger"><b>Історична фізична атрибуція</b>${historical}<small>Це фізичний розподіл недоотримання, а не майбутня вигода чи гроші.</small></div>`:''}${p2ProvisionalNotice}${valuationMarkup(season)}${coverageMarkup(payload,season)}</section>`;
   }
   function evidenceMarkup(title, values, tone) {
     if(!Array.isArray(values)||!values.length)return '';
@@ -1027,8 +1032,8 @@ window.Фактор03 = (() => {
     NO_INDEPENDENTLY_JUSTIFIED_YIELD_BASELINE_FOR_THE_SCENARIO:'Немає обґрунтованої базової лінії врожаю, від якої рахувати сценарій; вигаданого врожаю тут не показуємо.',
     RATE_RESPONSE_INSUFFICIENT_MATCHED_PEER_ARMS:'Порівнянних полів тієї самої культури й сезону замало, щоб назвати вплив норми висіву числом.',
     VALUED:'',
-    REFERENCE_NOT_MONEY_ELIGIBLE:'Еталон цього сезону не має достатньої доказової опори для історичної гривневої оцінки. Фізичну діагностику збережено.',
-    ACCEPTED_Y4_NOT_VERIFIED:'Прийнятий знімок еталона Y4 для цього сезону не підтверджено; історичну гривню не розраховано. Фізичну діагностику збережено.',
+    REFERENCE_NOT_MONEY_ELIGIBLE:'Еталон цього сезону не має достатньої доказової опори для історичної гривневої оцінки. Наявність фізичного порівняння показано вище.',
+    ACCEPTED_Y4_NOT_VERIFIED:'Прийнятий знімок еталона Y4 для цього сезону не підтверджено; історичну гривню не розраховано. Наявність фізичного порівняння показано вище.',
     Y4_STORED_SHORTFALL_CONFLICT:'Збережений недобір Y4 відрізняється від перевіреного за врожайністю Y0 і референсом. Історичну гривню заблоковано до звірки; тонни залишено.',
   };
   const d1Classes={
@@ -1736,6 +1741,7 @@ window.Фактор03 = (() => {
         +(e.yield_gap_relation?.possible_contribution_t_ha?`<p>Можливий внесок у прийнятий недобір урожаю: ${n(e.yield_gap_relation.possible_contribution_t_ha.min)}–${n(e.yield_gap_relation.possible_contribution_t_ha.max)} т/га; не більший за сам недобір ${n(e.yield_gap_relation.accepted_shortfall_t_ha)} т/га. Це не доведена причинна частка й не додаткова сума втрат.</p>`:'')
         +render(e.future_assessment,'Та сама практика за майбутніх умов',context.future_missing_reason)
         +(e.future_conditional_delta_t_ha?`<p>Умовне усунення невідповідності норми: <b>+${n(e.future_conditional_delta_t_ha.min)}…+${n(e.future_conditional_delta_t_ha.max)} т/га</b>; центрально +${n(e.future_conditional_delta_t_ha.central)} т/га. Основа: медіана власних урожаїв цієї культури ${n(e.future_yield_baseline?.yield_t_ha)} т/га, сезони ${esc((e.future_yield_baseline?.source_seasons||[]).join(', '))}. Це умовний сценарій, не гарантований приріст.</p>`:'')
+        +(e.future_conditional_delta_t_ha&&e.future_yield_baseline?.observations===1?'<p>В основі майбутнього сценарію лише один завершений урожай. За однакової основи й відсотка величина може збігатися з минулою оцінкою. Це не друге підтвердження ефекту; минулу та майбутню суми не додають.</p>':'')
         +d1ConditionalMoneyMarkup(e.future_money_valuation)
         +d1OwnerWeatherMarkup(context)+d1OwnerStartMarkup(context)
         +`<details><summary>Підстави оцінки</summary><p>Матриця та профілі власника, пакет v2 від 13.10.2026. Клітинка: ${esc(e.past_assessment?.rule_id||'не визначена')}.</p><p>Строк сівби: ${context.sowing_window_source==='LOCAL_MEDIAN_TEMPERATURE'?'вікно за місцевою медіанною температурою':'погоджений регіональний календарний орієнтир, а не розрахована місцева медіана'}.</p><p>Центральний відсоток і діапазон — експертні параметри власника. Дослідницьке джерело саме по собі не доводить ці відсотки на цьому полі.</p></details>`

@@ -1363,6 +1363,8 @@ def локальна_норма(ц, контекст):
         "INCOMPATIBLE_RATE_UNIT": 0,
     }
     hybrid = контекст.get("recorded_hybrid")
+    hybrid_identity = ГТ.comparison_identity(hybrid)
+    hybrid_key = hybrid_identity["comparison_key"]
     point = контекст.get("weather_point_id")
     texture = контекст.get("soil_texture_class")
     dekade = _декада_сівби(
@@ -1370,7 +1372,16 @@ def локальна_норма(ц, контекст):
     for p in того_сезону:
         # A different hybrid chosen for better/worse fields cannot stand
         # in for a response to RATE within the recorded target hybrid.
-        if (p.get("hybrid") or None) != (hybrid or None):
+        # Invoice treatments/packaging do not change genotype identity.
+        # Reuse the same exact-name / primary-verified-alias policy as the
+        # genotype component. Preserve the existing LOW association for
+        # two absent names; it does not establish genotype comparability.
+        # A mixture is never a single genotype, even with identical text.
+        peer_identity = ГТ.comparison_identity(p.get("hybrid"))
+        peer_key = peer_identity["comparison_key"]
+        both_unrecorded = (hybrid_identity["state"] == ГТ.ВІДСУТНЯ
+                           and peer_identity["state"] == ГТ.ВІДСУТНЯ)
+        if not both_unrecorded and (hybrid_key is None or peer_key != hybrid_key):
             rejected["NOT_SAME_RECORDED_GENOTYPE"] += 1
             continue
         if point and p.get("weather_point_id") and (
@@ -2897,6 +2908,12 @@ def дві_на_дві(норма, знак, контекст, ворота, п�
             cell["owner_count_is_modelled"] = експертний["count_input"]["modelled"]
             cell["owner_expert_strength"] = "LOW"
             cell["owner_percent_is_not_a_proven_loss"] = True
+            # Each temporal reading keeps its own context and yield basis.
+            # Equal outputs are possible; they remain two views of one effect,
+            # never additive effects or a claim of statistical independence.
+            cell.update(they_must_never_be_summed=True,
+                        no_pole_was_copied_into_another=True,
+                        identical_values_are_allowed_if_independently_derived=True)
             if cell.get("computed_from") != ДЖЕРЕЛО_ОПУБЛІКОВАНЕ:
                 valuation = експертний.get(temporal + "_money_valuation") or {}
                 ft = експертний.get("future_conditional_delta_t_ha")

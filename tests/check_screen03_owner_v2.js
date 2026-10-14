@@ -46,6 +46,8 @@ assert(!html.includes('Підтриманого числового ефекту 
 assert(!html.includes('Див. умовні сценарії вище:'));
 assert(html.includes('Для майбутніх тонн або гривень бракує'));
 const forward={...e,future_conditional_delta_t_ha:{min:0,central:.1,max:.3}};
+assert(render({...forward,future_yield_baseline:{observations:1,yield_t_ha:3,source_seasons:[2021]}}).includes('не друге підтвердження ефекту'));
+assert(!render({...forward,future_yield_baseline:{observations:2,yield_t_ha:3,source_seasons:[2021,2023]}}).includes('лише один завершений урожай'));
 html=c.detail({direction_key:'hybrid',component_assessments:{rate_expert_response:forward}});
 assert(html.includes('гривні не встановлені без придатної ціни'));
 html=c.detail({direction_key:'hybrid',component_assessments:{rate_expert_response:{...forward,
