@@ -326,7 +326,7 @@ jobs:
           python -X utf8 "tests/test_release_passport.py"
       - name: Preserve numeric and P2 regression
         run: |
-          python -X utf8 "перевірки/test_d1_method_amendments.py"
+          python -X utf8 -m unittest перевірки.test_d1_method_amendments
           node "tests/check_screen03_method_amendments.js"
           python -X utf8 "перевірки/test_кількісно_екран_03.py"
           python -X utf8 "перевірки/test_атрибуція_p2.py"
