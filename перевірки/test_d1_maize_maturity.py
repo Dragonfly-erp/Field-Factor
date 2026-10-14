@@ -125,7 +125,50 @@ class MaizeMaturity(unittest.TestCase):
         for raw in (None,'ЛГ30273/ЛГ30215'):
             self.assertEqual(M.qualify(G.розібрати(raw),assigned(),'2026-10-13')['reason_code'],
                              'GENOTYPE_IDENTITY_UNKNOWN_OR_MIXED')
-        self.assertFalse(any(r.get('maturity_assignment') for r in G.бібліотека()['genotypes'].values()))
+        expected={'лг30215':'M2','лг30273':'M3','p8723':'M3','p9074':'M4','p9610':'M4'}
+        actual={k:r['maturity_assignment']['maturity_group_id']
+                for k,r in G.бібліотека()['genotypes'].items() if r.get('maturity_assignment')}
+        self.assertEqual(actual,expected)
+
+    def test_owner_assignments_qualify_only_from_approval_date(self):
+        for name,group in {'ЛГ30215':'M2','ЛГ30273':'M3','P8723':'M3','P9074':'M4','P9610':'M4'}.items():
+            identity=G.розібрати(name);passport=G.характеристики(identity)
+            assignment=passport['maturity_assignment']
+            self.assertEqual(assignment['genotype_id'],passport['genotype_id'])
+            self.assertEqual(assignment['assignment_as_of'],'2026-10-14')
+            self.assertEqual(assignment['assignment_status'],'OWNER_APPROVED_LOW_ASSIGNMENT')
+            self.assertEqual(assignment['assignment_evidence']['path'],
+                             'DOCUMENTED_AGRONOMIST_LOW_ASSIGNMENT_WITH_SPECIFIC_NON_FAO_EVIDENCE')
+            for cutoff in ('2026-10-14','2026-11-01'):
+                q=M.qualify(identity,passport,cutoff)
+                self.assertEqual((q['state'],q['group_id'],q['confidence']),('QUALIFIED_LOW',group,'LOW'))
+            self.assertEqual(M.qualify(identity,passport,'2026-10-13')['reason_code'],
+                             'ASSIGNMENT_NOT_AVAILABLE_AT_ASSESSMENT_DATE')
+            for state,row,internal in [('FIT',self.hot,False),('MISMATCH_LOW',self.cold,False),
+                                       ('MISMATCH_LOW',self.cold,True)]:
+                result=M.assessment(row,identity,passport,'2026-10-14','2026-10-14',internal)
+                self.assertEqual(result['state'],state)
+                self.assertEqual(result['loss_percent'],
+                                 {'min':3,'max':5,'central':None} if state=='MISMATCH_LOW' and not internal else None)
+                self.assertIsNone(result['signed_t_ha']);self.assertIsNone(result['signed_uah_per_ha'])
+
+    def test_owner_assignment_missing_evidence_never_qualifies(self):
+        identity=G.розібрати('P9074');passport=G.характеристики(identity)
+        for field in ('source','source_as_of','non_fao_basis','region','transfer_assumption',
+                      'normal_r6_anchor','phenological_rationale','selection_rationale'):
+            bad=deepcopy(passport);bad['maturity_assignment']['assignment_evidence'].pop(field)
+            self.assertEqual(M.qualify(identity,bad,'2026-10-14')['state'],'INSUFFICIENT',field)
+        for field,value in [('genotype_id','p9074e'),('assignment_status','PROPOSED'),
+                            ('maturity_group_id','M6'),('assignment_as_of','2026-10-15')]:
+            bad=deepcopy(passport);bad['maturity_assignment'][field]=value
+            self.assertEqual(M.qualify(identity,bad,'2026-10-14')['state'],'INSUFFICIENT',field)
+
+    def test_owner_assignment_keeps_lmg_alias_and_rejects_e_and_mixtures(self):
+        identity=G.розібрати('P9074 LMG')
+        self.assertEqual(M.qualify(identity,G.характеристики(identity),'2026-10-14')['group_id'],'M4')
+        for name in (None,'P9074E','P9074/P9610','ЛГ30215/ЛГ30273','невідомий'):
+            identity=G.розібрати(name)
+            self.assertEqual(M.qualify(identity,G.характеристики(identity),'2026-10-14')['state'],'INSUFFICIENT',name)
 
     def test_qualification_identity_source_clock_stage_and_cutoff(self):
         self.assertEqual(M.qualify(IDENTITY,assigned(),'2026-10-13')['state'],'QUALIFIED_LOW')
