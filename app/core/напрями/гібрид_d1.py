@@ -370,6 +370,11 @@ def контекст_поля(ц, дані):
         "season": ц["season"],
         "owner_tsw_assumption": ОП.модельна_м1000(
             ц["crop"], getattr(дані, "практика", None)),
+        "farm_id": getattr(дані, "farm", None) or getattr(дані.контекст, "farm_id", None),
+        "field_id": ц["field"],
+        "resource_area": {"value": (дані.реєстр.get(ц["field"]) or {}).get("площа_га"),
+                          "source": "CANONICAL_FIELD_REGISTRY"},
+        "seed_price_records": (getattr(дані, "практика", None) or {}).get("seed_price_records", []),
         "crop_group": Н.група_культури(ц["crop"]),
         "weather_point_id": (погода_сезону.get("метеоточка_id")
                          or (дані.реєстр.get(ц["field"]) or {}).get("метеоточка_id")),

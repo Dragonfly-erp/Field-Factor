@@ -155,6 +155,9 @@ def прочитати(корінь, farm_id):
             "provenance": провенанс,
             # Separate scenario inputs, never historical practice facts.
             "modelled_seed_weights": документ.get("modelled_seed_weights", {}),
+            # Price records use the same verified farm/registry boundary.
+            "seed_price_records": (документ.get("seed_price_records", [])
+                                   if isinstance(документ.get("seed_price_records", []), list) else []),
         }
         return оголошення, {
             "state": НОСІЙ_ОК,

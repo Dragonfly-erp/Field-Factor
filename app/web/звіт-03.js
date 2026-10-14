@@ -1148,7 +1148,7 @@ window.Фактор03 = (() => {
   }
   function coverageMarkup(payload,season) {
     const c=season?.quantitative_coverage||payload?.quantitative_coverage; if(!c)return '';
-    return `<section class="е03-coverage"><h4>Покриття кількісної оцінки</h4><span>${esc(quantityValue(c.numeric_values_computed))} із ${esc(quantityValue(c.quantities_examined))} розглянутих показників обчислено</span><span>${esc(quantityValue(c.quantities_blocked))} заблоковано з причиною</span>${c.conditional_scenarios!==undefined?`<span>Умовних сценаріїв: ${esc(quantityValue(c.conditional_scenarios))}; у грн: ${esc(quantityValue(c.conditional_scenarios_valued))}</span>`:''}${c.d1_low_past_money!==undefined?`<span>Окремо D1 у гривнях LOW: минуле ${esc(c.d1_low_past_money)}, майбутнє ${esc(c.d1_low_future_money)}. Оцінки не складаються.</span>`:''}</section>`;
+    return `<section class="е03-coverage"><h4>Покриття кількісної оцінки</h4><span>${esc(quantityValue(c.numeric_values_computed))} із ${esc(quantityValue(c.quantities_examined))} розглянутих показників обчислено</span><span>${esc(quantityValue(c.quantities_blocked))} заблоковано з причиною</span>${c.conditional_scenarios!==undefined?`<span>Умовних сценаріїв: ${esc(quantityValue(c.conditional_scenarios))}; у грн: ${esc(quantityValue(c.conditional_scenarios_valued))}</span>`:''}${c.d1_low_past_money!==undefined?`<span>Окремі LOW-оцінки впливу D1 на врожай у гривнях: минуле ${esc(c.d1_low_past_money)}, майбутнє ${esc(c.d1_low_future_money)}. Оцінки не складаються. Перевитрата насіння показана окремо у «Норма висіву» та до цього лічильника не входить.</span>`:''}</section>`;
   }
   function priceCabinetHoldMarkup(payload) {
     const authority=payload?.price_authority;
@@ -1711,6 +1711,28 @@ window.Фактор03 = (() => {
     return p?`<p>Умовний недобір: <b>${n(p.min)}–${n(p.max)}%</b>; центральна експертна оцінка <b>${n(p.central)}%</b>.</p>`
       :`<p>${esc(reasons[a.state]||why||'Бракує придатних умов для числової оцінки.')}</p>`;
   }
+  function d1SeedResourceMarkup(r) {
+    if(!r)return '';
+    const n=x=>x!=null&&Number.isFinite(Number(x))?Number(x).toLocaleString('uk-UA',{maximumFractionDigits:2}):'не визначено';
+    const span=x=>!x?'не визначено':Number(x.min)===Number(x.max)?n(x.central):`${n(x.min)}–${n(x.max)}`;
+    const p=r.price||{};
+    const cost=p.pack_basis==='KG_OF_SEED'?`${n(p.uah_per_kg)} грн/кг`
+      :`${n(p.pack_uah)} грн / ${n(p.pack_count)} ${p.pack_basis==='GERMINABLE_SEEDS_PER_PACK'?'схожих':'фізичних'} насінин`;
+    const vat={INCLUDED_IN_ALL_SELECTED_QUOTES:'у вибраних котируваннях ПДВ включено',INCL_VAT:'ПДВ включено',EX_VAT:'без ПДВ'}[p.vat]||'статус ПДВ не підтверджений однозначно';
+    const cls={VERIFIED_SAME_LOT_INVOICE:'ціна тієї самої партії',FARM_SCOPED_SEED_PRICE:'погоджена ціна господарства',DATED_OWNER_AUTHORIZED_SEED_MARKET_REFERENCE:'погоджений ринковий референс'}[p.price_class]||'джерело ціни не встановлено';
+    const shown=r.loss_uah_ha&&!r.why_absent;
+    const title=r.state==='NO_EXCESS'?'Перевитрата насіння — 0 грн/га':`Втратили · ${esc(r.label||'Надлишкове використання посівного матеріалу')}`;
+    return `<section class="е03-seed-resource ${shown&&r.state!=='NO_EXCESS'?'negative':''}"><h4>${title}</h4>`
+      +`<p>Записана норма: <b>${esc(d1RateNumber(r.recorded_rate,r.recorded_basis))}</b>. Верхній погоджений орієнтир: <b>${n(r.upper_bound_seeds_ha)} фізичних насінин/га</b>.</p>`
+      +(r.excess_seeds_ha?`<p>Надлишок: <b>${span(r.excess_seeds_ha)} насінин/га</b>${r.excess_kg_ha?` · <b>${span(r.excess_kg_ha)} кг/га</b>`:''}.</p>`:'')
+      +(r.price?`<p>Ціна насіння: <b>${cost}</b> · ${cls}; ${vat}. Дата ціни: ${esc(p.as_of||'не визначена')}.</p>`:'')
+      +(shown?`<p class="е03-seed-resource-value"><b>${span(r.loss_uah_ha)} грн/га</b>${r.loss_uah_field?` · ${span(r.loss_uah_field)} грн на поле (${n(r.area_ha)} га)`:`. На поле не підсумовано: ${esc(r.area_missing_reason||'площу не підтверджено')}`}.</p>`
+        :`<p>Вартість не розраховано: ${esc(r.why_absent||'потрібні сумісні входи')}. Це не нуль.</p>`)
+      +(r.count_input?.modelled||r.mass_conversion?.modelled?'<p><b>Модельний вхід:</b> використано погоджену М1000, а не вимір партії. Кількість і гривні залежать від цього припущення.</p>':'')
+      +(r.count_input?.tsw_g?`<p>М1000: ${n(r.count_input.tsw_g[0])}${r.count_input.tsw_g[0]!==r.count_input.tsw_g[2]?`–${n(r.count_input.tsw_g[2])}`:''} г.</p>`:'')
+      +`<p>LOW · нормативна ресурсна оцінка${p.price_class==='DATED_OWNER_AUTHORIZED_SEED_MARKET_REFERENCE'?` у цінах ${esc(p.as_of||'')}; не фактична сума історичної закупівлі`:''}. Вплив норми на врожай оцінюється окремо. Ці гривні не додаються до недобору врожаю, yield gap чи майбутньої вигоди.</p>`
+      +`<details><summary>Джерело й межі оцінки</summary><p>Ціна: ${esc(p.source||'не встановлено')}. Версія: ${esc(p.version||r.price_registry_version||'')}. Клітинка: ${esc(r.rule_id||'не визначена')}.</p><p>Різниця з верхнім погодженим орієнтиром, який не є доведеним економічним оптимумом. Історичний контекст пояснює минулий сезон; це не оцінка рішення за погодою, невідомою на дату сівби. Розрахунок не потребує відсотка недобору врожаю.</p></details></section>`;
+  }
   function d1ExpertMarkup(direction) {
     const e=direction?.component_assessments?.rate_expert_response;
     if(!e)return '';
@@ -1739,6 +1761,7 @@ window.Фактор03 = (() => {
         +(modelChem.length?`<p><b>Модельні входи:</b> ${esc(modelChem.map(q=>q.element).join(', '))} взяті як середні сумісних аналізів господарства.</p>`:'');
       return `<section class="е03-expert"><h4>Норма висіву · погоджена матриця та експертна оцінка LOW</h4>`
         +`<p>Записана норма: <b>${esc(d1RateNumber(e.recorded_rate,e.recorded_rate_basis))}</b>.</p>${model}${grouping}`
+        +d1SeedResourceMarkup(e.seed_resource_loss)
         +render(e.past_assessment,'Пояснення минулого сезону',context.past_missing_reason)+delta+d1ConditionalMoneyMarkup(e.past_money_valuation)
         +(e.yield_gap_relation?.possible_contribution_t_ha?`<p>Можливий внесок у прийнятий недобір урожаю: ${n(e.yield_gap_relation.possible_contribution_t_ha.min)}–${n(e.yield_gap_relation.possible_contribution_t_ha.max)} т/га; не більший за сам недобір ${n(e.yield_gap_relation.accepted_shortfall_t_ha)} т/га. Це не доведена причинна частка й не додаткова сума втрат.</p>`:'')
         +render(e.future_assessment,'Та сама практика за майбутніх умов',context.future_missing_reason)

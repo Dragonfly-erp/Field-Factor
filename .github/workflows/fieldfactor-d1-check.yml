@@ -6,6 +6,7 @@ on:
       - "app/core/напрями/**"
       - "перевірки/d1_*.py"
       - "перевірки/test_d1_owner_v2.py"
+      - "перевірки/test_d1_seed_resource.py"
       - "перевірки/test_d1_money_reconciliation.py"
       - "перевірки/test_d1_rate_genotype_identity.py"
       - "app/core/еталон/узгоджені_культури.py"
@@ -111,6 +112,8 @@ jobs:
           python -m py_compile "app/core/напрями/гібрид_d1.py" "app/core/напрями/наука.py" "app/core/напрями/порівняння_норми.py" "app/core/напрями/екран_03.py" "app/core/напрями/api.py" "app/core/напрями/гроші.py" "перевірки/d1_групи_норми.py" "перевірки/d1_контекст_норми.py" "перевірки/d1_гібрид_норма.py" "перевірки/d1_реальні_133.py" "перевірки/напрями_екрана_03.py"
       - name: Owner v2 independent anchors and applicability boundaries
         run: python -X utf8 -m unittest перевірки.test_d1_owner_v2
+      - name: Owner seed resource prices, units and separate monetary stream
+        run: python -X utf8 -m unittest перевірки.test_d1_seed_resource
       - name: D1 weather independence and exact genotype identity
         run: python -X utf8 -m unittest перевірки.test_d1_weather_genotype
       - name: Owner approved maize maturity and no fabricated assignments
