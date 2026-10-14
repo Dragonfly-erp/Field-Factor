@@ -831,8 +831,10 @@ class МежіЕталона(unittest.TestCase):
         self.assertAlmostEqual(іст["y4_outperformance_t_ha"], 0.8, 6)
         self.assertIsNone(іст["percent_of_the_y4_shortfall_explained"])
         self.assertEqual(іст["orientative_diagnostic_uah_per_ha"], "0.00")
-        # Майбутній сценарій це НЕ скасовує: він стоїть окремо.
-        self.assertIsNotNone(r["future_opportunity"]["conditional_delta_y"])
+        # Future needs its own climate, even when past outperformance is known.
+        future = r["genotype_bipolar_2x2"]["future"]["INTERNAL_FARM_EVIDENCE"]
+        self.assertEqual(r["future_opportunity"]["conditional_delta_y"], future["signed_t_ha"])
+        self.assertEqual(future["state"], "INTERNAL_FUTURE_CONTEXT_UNAVAILABLE")
 
     def test_09_нульовий_розрив_не_ділиться(self):
         опис = json.loads(json.dumps(ПОЛІССЯ))
@@ -943,9 +945,10 @@ class ВоротаЦіни(unittest.TestCase):
         # права підмінити цю перевірку.
         с = next(с for с in сцен
                  if с["evidence"]["evidence_class"]
-                 == "LOCAL_OBSERVATIONAL_ASSOCIATION")
+                 == "OWN_OBSERVATIONS_CONDITIONAL_TRANSFER")
         self.assertEqual(с["preplanning_state"],
-                         "SCENARIO_NOT_VALUATION_ELIGIBLE")
+                         "NO_CONDITIONAL_DELTA_Y")
+        self.assertEqual(с["state"], "INTERNAL_FUTURE_CONTEXT_UNAVAILABLE")
         self.assertIsNone(с["preplanning_gross_uah_per_ha"])
         self.assertFalse(с["is_a_source_qualified_response_model"])
         self.assertTrue(с["exploratory_local_association_not_a_response_model"])
@@ -1727,10 +1730,8 @@ class МатрицяПрогалин(unittest.TestCase):
         self.assertIsNone(група["group"])
         self.assertTrue(all(q["value"] is None for q in група["chemistry"]))
 
-    def test_сценарій_без_бази_називає_БРАК_БАЗИ_а_не_брак_науки(self):
-        """Контраст підібрався, врожаю немає → причина мусить бути чесною."""
-        # Ровесники з урожаєм є — контраст складається. А Y4 цього поля
-        # немає, отже базової лінії немає: сценарій мусить назвати саме це.
+    def test_відсутній_y4_не_підміняє_окрему_майбутню_базу(self):
+        """Own history, not Y4, supplies the approved future baseline."""
         r = d1(ПОЛІССЯ, "PL-01", еталон=False)
         сцен = r["future_opportunity"]
         self.assertIsNotNone(r["components"]["gene"][
@@ -1738,9 +1739,12 @@ class МатрицяПрогалин(unittest.TestCase):
             "контраст генотипів мусить скластися без Y4; норма тут "
             "обмежена браком зіставних плечей")
         self.assertIsNone(сцен["conditional_delta_y"])
-        self.assertFalse(сцен["baseline_yield_available"])
+        self.assertTrue(сцен["baseline_yield_available"])
         self.assertFalse(сцен["fabricated_yield_baseline_used"])
-        self.assertEqual(сцен["blocked_reason"], D1.БЕЗ_БАЗИ_СЦЕНАРІЮ)
+        self.assertEqual(сцен["future_yield_baseline"],
+                         d1(ПОЛІССЯ, "PL-01")["future_opportunity"]["future_yield_baseline"])
+        # This fixture has no eligible climate scenario. Name that real gap.
+        self.assertEqual(сцен["blocked_reason"], "INTERNAL_FUTURE_CONTEXT_UNAVAILABLE")
         self.assertNotEqual(сцен["blocked_reason"], D1.НАУКИ_НЕ_ВИЙШЛО)
         # І історичного числа на вигаданому врожаї теж не зʼявилось.
         self.assertIsNone(r["historical_diagnostic"]["effect_t_ha"])

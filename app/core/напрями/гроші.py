@@ -935,7 +935,9 @@ def оцінити_сценарій(сцен, ворота):
     if сцен.get("valuation_eligible") is False:
         вихід["preplanning_state"] = (сцен.get("blocked_reason")
                                      or "SCENARIO_NOT_VALUATION_ELIGIBLE")
-        if (сцен.get("signed_conditional_delta_y") is not None
+        if сцен.get("money_withheld_because"):
+            вихід["why"] = сцен["money_withheld_because"]
+        elif (сцен.get("signed_conditional_delta_y") is not None
                 and decimal.Decimal(str(
                     сцен["signed_conditional_delta_y"])) < 0):
             вихід["why"] = ("the compared alternative has a negative signed "

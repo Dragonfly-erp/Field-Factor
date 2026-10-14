@@ -12,6 +12,8 @@ on:
       - "app/core/еталон/узгоджені_культури.py"
       - "перевірки/test_d1_weather_genotype.py"
       - "перевірки/test_d1_genotype_future.py"
+      - "перевірки/test_d1_future_consistency.py"
+      - "tests/check_screen03_petal_money.js"
       - "tests/check_screen03_genotype_future.js"
       - "tests/check_screen03_field_links.js"
       - "перевірки/test_d1_absence_reasons.py"
@@ -130,8 +132,9 @@ jobs:
         run: python -X utf8 -m unittest перевірки.test_d1_weather_genotype
       - name: Conditional own genotype future, provenance and visible assumptions
         run: |
-          python -X utf8 -m unittest перевірки.test_d1_genotype_future
+          python -X utf8 -m unittest перевірки.test_d1_genotype_future перевірки.test_d1_future_consistency
           node tests/check_screen03_genotype_future.js
+          node tests/check_screen03_petal_money.js
       - name: Owner approved maize maturity and no fabricated assignments
         run: |
           python -X utf8 -m unittest перевірки.test_d1_maize_maturity

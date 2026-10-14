@@ -3609,6 +3609,14 @@ def оцінити(ц, дані, знак=None):
     # лишається як ПРОВЕНАНС і аудит, а числа читач бачить у клітинах.
     контекст["owner_matrix_v2"] = НК.build(ц, дані, контекст)
     майбутній_ген = ГМ.evaluate(ц, контекст, майбутнє_власне_порівняння(ц, контекст))
+    # The generic route must read the approved future assessment as well.
+    # Keep a separate rate scenario when present; never let it hide genotype.
+    сценарій_генотипу = ГМ.as_scenario(
+        майбутній_ген, ц, climatic_risk=контекст.get("forward_precipitation_risk"))
+    if (сцен.get("d1_component") != Н.ГУСТОТА
+            and сцен.get("blocking_component") != Н.ГУСТОТА):
+        сцен = сценарій_генотипу
+    майбутні_сценарії = [сцен] if сцен is сценарій_генотипу else [сцен, сценарій_генотипу]
     maturity = МС.for_field(
         ц, дані, контекст, локальний_ген.get("status") == ОЦІНЕНО_ЧИСЛОМ,
         internal_future_eligible=майбутній_ген["state"] == ГМ.ESTIMATED)
@@ -3694,6 +3702,7 @@ def оцінити(ц, дані, знак=None):
         "the_expert_response_never_fills_the_internal_origin": True,
         "the_expert_response_is_never_summed_with_any_other_stream": True,
         "future_opportunity": сцен,
+        "future_scenarios": майбутні_сценарії,
         "overlaps": [dict(п) for п in ПЕРЕТИНИ],
         "historical_and_forward_streams_are_separate": True,
         "components_were_summed": False,

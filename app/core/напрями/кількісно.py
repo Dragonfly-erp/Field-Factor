@@ -1048,7 +1048,10 @@ def d1_кількісно(d1):
             else ЗАБЛОКОВАНО,
             перешкода=None if сцен.get("conditional_delta_y") is not None
             else НЕМА_ВІДГУКУ_ДІЇ,
-            чому=сцен.get("blocked_reason"),
+            чому=сцен.get("why_absent") or сцен.get("blocked_reason"),
+            component=сцен.get("d1_component") or сцен.get("blocking_component"),
+            evidence_strength=сцен.get("strength"),
+            is_conditional_scenario=True,
             is_historical_yield_recovery=False),
         "d1_two_numbers_are_additive": False,
         "d1_component_effects_are_additive": False,
