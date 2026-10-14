@@ -136,6 +136,28 @@ class ЧитанняНосія(unittest.TestCase):
             self.assertEqual(пров["origin"], "LEGACY_SHARED")
 
 
+class МодельнаМасаПриватногоНосія(unittest.TestCase):
+    def test_tsw_cannot_cross_farm_or_registry_and_does_not_write_sources(self):
+        with tempfile.TemporaryDirectory() as temp:
+            _побудувати(temp)
+            path=pathlib.Path(temp)/ФЕРМА/'_АІК_звіт'/'практика'/ОП.ІМʼЯ_ФАЙЛУ
+            doc=json.loads(path.read_text('utf8'))
+            doc['modelled_seed_weights']={'Пшениця озима':{
+                'value_g':40,'status':'OWNER_APPROVED_LOW',
+                'applies_until':'OWNER_REPLACES_OR_REVOKES',
+                'source_locator':'owner test','declared_on':'2026-10-14'}}
+            for farm,sha,expected in [(ФЕРМА,doc['provenance']['field_registry_sha256'],40),
+                                      ('AnotherFarm',doc['provenance']['field_registry_sha256'],None),
+                                      (ФЕРМА,'0'*64,None)]:
+                doc['provenance'].update(farm_id=farm,field_registry_sha256=sha)
+                path.write_text(json.dumps(doc),encoding='utf8')
+                before=path.read_bytes()
+                data,_=ОП.прочитати(temp,ФЕРМА)
+                result=ОП.модельна_м1000('Пшениця озима',data)
+                self.assertEqual((result or {}).get('value_g'),expected)
+                self.assertEqual(before,path.read_bytes())
+
+
 class ПорядокКласів(unittest.TestCase):
 
     def setUp(self):

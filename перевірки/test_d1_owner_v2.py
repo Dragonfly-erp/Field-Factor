@@ -171,5 +171,70 @@ class OwnerV2(unittest.TestCase):
         self.assertIn('не записано',missing['why_this_verdict'])
 
 
+
+    def test_farm_fixed_tsw_counts_keep_low_and_do_not_change_other_crops(self):
+        declaration = {'modelled_seed_weights': {
+            crop: {'value_g': mass, 'status': 'OWNER_APPROVED_LOW',
+                   'applies_until': 'OWNER_REPLACES_OR_REVOKES',
+                   'source_locator': 'Owner test decision', 'declared_on': '2026-10-14'}
+            for crop, mass in [('Пшениця озима', 40), ('Соя', 220),
+                               ('Жито озиме', 45), ('Горох', 170)]}}
+        for crop, kg, expected in [('Пшениця озима', 200, 5000000),
+                                   ('Соя', 110, 500000), ('Жито озиме', 180, 4000000),
+                                   ('Горох', 170, 1000000)]:
+            with self.subTest(crop=crop):
+                assumption = O.модельна_м1000(crop, declaration)
+                result = R._кількість_v2(crop, {'value': kg, 'unit_class': N.КГ_ГА}, assumption)
+                self.assertEqual(result['values'], [expected]*3)
+                self.assertTrue(result['modelled'])
+                self.assertFalse(result['owner_tsw_assumption']['is_a_measurement'])
+                self.assertFalse(assumption['counts_towards_factual_coverage'])
+                self.assertEqual(assumption['evidence_strength'], 'LOW')
+        self.assertIsNone(O.модельна_м1000('Гречка', declaration))
+        self.assertEqual(R._кількість_v2('Гречка', {'value': 90, 'unit_class': N.КГ_ГА})['tsw_g'], [25,30,35])
+        wheat=O.модельна_м1000('Пшениця озима', declaration)
+        self.assertEqual(R._кількість_v2('Соя', {'value': 110, 'unit_class': N.КГ_ГА}, wheat)['tsw_g'], [140,200,240])
+        actual=R._кількість_v2('Пшениця озима', {'value': 4000, 'unit_class': N.ТИС_НАСІНИН_ГА}, wheat)
+        self.assertFalse(actual['modelled'])
+        self.assertEqual(actual['values'], [4000000]*3)
+
+    def test_fixed_tsw_enters_both_low_horizons_not_historical_fact(self):
+        assumption={'crop':'Пшениця озима','value_g':40,
+                    'origin':'OWNER_APPROVED_FARM_TSW_ASSUMPTION',
+                    'source_locator':'test owner scenario'}
+        ctx={'owner_tsw_assumption':assumption, 'owner_matrix_v2': {
+            'matrix_crop':'Пшениця озима','past_rule_id':'D1-W-LATE-MEDIUM',
+            'future_rule_id':'D1-W-LATE-MEDIUM',
+            'future_yield_baseline':{'state':'OWNER_APPROVED_CONDITIONAL_MEDIAN','yield_t_ha':8}}}
+        result=R.оцінити('Пшениця озима',ctx,{'value':150,'unit_class':N.КГ_ГА},
+                         {'actual_yield_t_ha':6},{})
+        self.assertEqual(result['count_input']['values'], [3750000]*3)
+        self.assertEqual(result['state'],'OWNER_LOW_RESPONSE_ESTIMATED')
+        p=result['past_assessment']['loss_percent']['central']
+        self.assertAlmostEqual(result['hypothetical_past_delta_t_ha']['central'],6*p/(100-p))
+        self.assertAlmostEqual(result['future_conditional_delta_t_ha']['central'],8*p/(100-p))
+        self.assertIsNone(result['signed_delta_y_t_ha'])
+        self.assertFalse(result['is_a_p2_booking'])
+        self.assertEqual(result['evidence_strength'],'LOW')
+        self.assertFalse(result['summable_with_any_other_stream'])
+        from перевірки.d1_owner_v2_acceptance import validate
+        self.assertEqual(validate(result,6), [])
+        matrix=D.дві_на_дві({'subtype':N.ГУСТОТА},{'actual_yield_t_ha':6,'season':2025},ctx,{}, {},{},експертний=result)
+        for pole in ('past','future'):
+            cell=matrix[pole][D.ЗОВНІШНІЙ]
+            self.assertIsNone(cell['signed_t_ha'])
+            self.assertIn('модельної М1000',cell['why_absent'])
+            self.assertTrue(cell['owner_count_is_modelled'])
+            self.assertTrue(cell['they_must_never_be_summed'])
+
+    def test_tsw_invalid_or_unapproved_assumption_is_not_used(self):
+        entry={'value_g':40,'status':'OWNER_APPROVED_LOW',
+               'applies_until':'OWNER_REPLACES_OR_REVOKES',
+               'source_locator':'test','declared_on':'2026-10-14'}
+        for bad in [dict(entry,value_g=v) for v in (0,-1,True,float('nan'),float('inf'),'40')] + [
+                dict(entry,status='PROPOSED'),dict(entry,source_locator=''),dict(entry,applies_until='REVOKED')]:
+            self.assertIsNone(O.модельна_м1000('Пшениця озима',{'modelled_seed_weights':{'Пшениця озима':bad}}))
+
+
 if __name__ == '__main__':
     unittest.main()
