@@ -2518,3 +2518,76 @@ The [current seed-resource amendment](d1-method/D1_SEED_RESOURCE_AMENDMENT_2026-
 Nine independent examples PASS, including corrected masses and HALF_UP rounding. Python suite: 1,645 tests run, 13 skipped, no failures/errors. Live ordinary Windows BAT/API: 133 fields, 569 completed seasons, zero request failures. Resource output: 39 positive, 12 zero, 518 withheld with explicit reasons. All 306 interval-bound money checks per hectare and field match an independent Decimal oracle. All pre-existing outputs on the 569 records, including signed yield, rate/genotype assessments and 19 past/26 future monetary results, are unchanged after removal of the newly added resource/context fields. No double-counting into Y4/P2 or future gain. Real browser displays the separate rate-only resource card and its modelled input, price, VAT and non-additivity explanation. Corrected Excel preserves six sheets and formulas, all nine checks PASS; source files unchanged.
 
 This closes the resource-loss integration, not the remaining yield-response, genotype identity or Y4 acceptance limits. Owner final acceptance PENDING. MERGE NOT AUTHORIZED.
+
+
+## 71. Незалежна перевірка голови `538cc0c` · 14.10.2026
+
+Перевірено дві зміни цієї голови: приймання знімка Y4 (`0a44960`) і пʼять
+погоджених Власником LOW-призначень стиглості кукурудзи (`538cc0c`).
+
+### Приватність нового відслідковуваного знімка
+
+`дані_в_git.py --усе` — PASS, код 0, репозиторій підтверджено приватним.
+Новий `historical/Y4_REFERENCE_SUMMARY_ca74ed810e317cf64a0f.json` (502 714
+символів) прочитано окремо: зі 132 кириличних рядків 75 унікальні, більшість
+маскована («культура №4» тощо). Немаскованими є лише назви культур, ключ
+псевдоніма господарства, хеші й словник методу. Справжніх кодів полів і
+назв населених пунктів у ньому немає.
+
+### Канонічні гроші не відкрились — і це названо явно
+
+На всіх 569 поле-сезонах `signed_yield.state` = `NOT_ESTABLISHED`,
+`reference_class` = `REFERENCE_NOT_ESTABLISHED`. Жодного числа: ні тонн
+еталона, ні недобору, ні канонічної, ні орієнтовної гривні. Причина
+оголошена, а не проглочена: `ACCEPTED_Y4_NOT_VERIFIED`,
+`canonical_money_gate_blocked_by_the_mismatch: true`,
+`replay_silently_promoted_to_authority: false`, і окремо
+`REFERENCE_NOT_MONEY_ELIGIBLE` на кожному рядку. Факт Y0 вистояв
+(`actual_yield_survives_an_absent_reference: true`). Прийнятий знімок —
+`еталон-4bc7994f37a79617ff68`, хмарне відтворення — інший відпечаток, тому
+ворота закриті правомірно. Жодне місце в коді застосунку не читає
+відслідковуваний шлях як авторитет.
+
+### Пʼять призначень: збіг рядок за рядком
+
+Зі 191 поле-сезону кукурудзи 9 отримали кваліфіковану групу, 176 лишились
+без однозначної ідентичності генотипу, 6 мають розпізнану назву без
+погодженої групи. Це точно те, що заявляє
+[перевірка Власника](d1-method/OWNER_ASSIGNMENTS_VERIFICATION_2026-10-14.md).
+У кожному з 9 вузлів рівно ОДНЕ застосоване призначення — бібліотека
+пʼятірки у картку не протікає, — і всі 9 збіглися з погодженими групами:
+поля бази №58, №61, №62 (p9074→M4), №63 (p9610→M4), №88 (p8723→M3 та
+лг30273→M3), №89 і №125 (p8723→M3), №99 (лг30215→M2). Розбіжностей 0.
+Сила доказу всюди `LOW` або `UNASSESSED`; `HIGH` і `MODERATE` не зустрілись
+ніде. 36 позначок `BORDERLINE` на 9 вузлів підтверджують заявлене «у обох
+горизонтах»; `SUITABLE` чи `NOT_SUITABLE` немає. Придатність самої норми
+лишається `SUITABILITY_IS_NOT_ASSESSABLE_FOR_THIS_FIELD_SEASON` — призначено
+групу, а не вердикт про норму.
+
+### Виправлення: сторожа звірки посилала Власника до скасованих підсумків
+
+`перевірки/y4_звірка_приймання.py` друкувала у кроці 5 плану імпорту
+підсумки `569 / 173 / 396 / 55`, а докстрінг називав прийнятим знімком
+`ca74ed…`. Це числа й імʼя АРХІВНОГО зведення: чинне прийняте оголошує
+`569 / 174 / 395 / 56` і `4bc799…`. Сам прогін читав артефакт правильно, але
+друкована інструкція відправляла Власника звіряти з підсумками скасованого
+знімка — і розбіжність у рівно одиницю в трьох числах виглядала б як дрейф
+даних, а не як заміна знімка. Підсумки тепер рахуються з `totals` прийнятого
+артефакту, а не вписані руками; відсутній підсумок друкується як `?`, не як
+вигадане число. Доведено збуренням: на чинному артефакті друкується
+`569 / 174 / 395 / 56`, на архівному — `569 / 173 / 396 / 55`.
+
+### Ворота
+
+55 із 55 кроків CI — PASS. `еталон_d1.py` — PASS до 1e-09.
+`d1_реальні_133.py --вимагати-джерело --private-root робота` — PASS на 133
+полях і 569 поле-сезонах, зі власним підтвердженням «канонічних грошей без
+еталона немає ніде». `дані_в_git.py --усе` — PASS. Живий продуктовий обхід
+Screen 03 на запущеному сервері — PASS, із прямо названими межами: рід смуги
+й сценарій М1000 цими даними не вправляються.
+
+`склад_набору_даних.py --вимагати-джерело` — **NOT RUN**, код 1: приватного
+`склад_бази.json` у хмарі немає. Це не PASS, тому формулювання «усі сторожі
+пройдено» тут не застосовується.
+
+Owner final acceptance PENDING. MERGE NOT AUTHORIZED.
