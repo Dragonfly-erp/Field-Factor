@@ -21,4 +21,11 @@ html=c.result({...base,past:{...base.past,delta_y_t_ha:0,range_t_ha:{min:0,max:0
 html=c.result({...base,past:{...base.past,delta_y_t_ha:-.01,range_t_ha:{min:-.1,max:0},signs_disagree:true}});assert(html.includes('-0,010000'));assert(html.includes('Знаки профілів розходяться'));
 html=c.form({component_assessments:{rate_comparison:{recorded_rate_a:null}}});assert(html.includes('value="EXPLICIT_SCENARIO" selected'));assert(html.includes('name="comparator_rationale" required'));
 html=c.field({component_assessments:{genotype_field_application:{past:{why:'Немає моделі',model_gap:'NO_MODEL'},future:{why:'Немає моделі',model_gap:'NO_MODEL'}}}});assert(html.includes('бракує погодженої моделі'));assert(html.includes('Спільна числова модель'));
+const evidence={origin:'ALL_RECORDED_NAMES_SHARE_PRIMARY_TYPE',recorded_text:'A/B <img>',passports:[{display_name:'A <img>',source_url:'javascript:alert(1)',source_read_on:'2026-10-15',primary_source_read:true,what_was_actually_read:'primary <script>',provenance:{library_version:'v1',record_id:'a',record_sha256:'hash-a'}}]};
+html=c.field({component_assessments:{genotype_field_application:{past:{type_rule_trace:{evidence,before_rule_ids:[],confirmed_value:'F1'}}}}});
+for(const s of ['Кожна з названих складових','не стає одним генотипом','2026-10-15','hash-a','&lt;img&gt;','&lt;script&gt;','оригінальну вебсторінку він не засвідчує'])assert(html.includes(s),s);
+assert(!html.includes('href="javascript:'));assert(!html.includes('<img>'));assert(!html.includes('<script>'));
+evidence.origin='RECORDED_TYPE_WORDING';evidence.passports=[];
+html=c.field({component_assessments:{genotype_field_application:{past:{type_rule_trace:{evidence,before_rule_ids:[]}}}}});
+assert(html.includes('Тип прямо зазначений у записі операції'));assert(!html.includes('hash-a'));
 console.log('PASS: explicit rate pair signs, zero vs missing, full profiles, escaped rationale and honest field model gaps');

@@ -1,7 +1,7 @@
 {
   "schema": "fieldfactor.global-crop-response-evidence/v1.0",
   "model_version": "global-crop-response-evidence/1.16.0",
-  "last_verified": "2026-10-13",
+  "last_verified": "2026-10-15",
   "what_this_is": "One versioned offline registry of WORLD research facts about genotype and seeding-density yield response. Farm data never enters this file. No country, region, farm or field decides a match: matching uses agronomic context only. Multiple geographically relevant studies are retained with actual experimental population and soil/water context, but no source becomes an executable field coefficient until the recorded alternative and weather/soil/N comparability are established.",
   "runtime_network_access": false,
   "farm_data_present": false,
@@ -2613,7 +2613,7 @@
     },
     {
       "evidence_id": "xm.sunflower.rate_response.v1",
-      "model_version": "1.9.0",
+      "model_version": "1.9.1",
       "subtype": "SEEDING_DENSITY",
       "crop_group": "sunflower",
       "crops_in_the_farm_register": [
@@ -2630,10 +2630,11 @@
         "what_would_unblock": "Контекстно придатний контраст для записаного гібрида, фону живлення й однакового базису норми або інша явно обґрунтована модель, що враховує цю взаємодію."
       },
       "verified": {
-        "primary_source_read": false,
-        "date": "2026-10-11",
-        "by": "the publisher full text remains inaccessible here; on 2026-10-13 the paper's Ukrainian and English abstracts were checked in a reproduced text and show different yield-maximising rates by named hybrid and fertilisation. The broad zone band remains a recommendation anchor only, not a field verdict",
-        "what_is_absent": "per-arm yields and any dispersion measure"
+        "primary_source_read": true,
+        "date": "2026-10-15",
+        "read_level": "PRIMARY_PAPER_METHODS_AND_TABLE_2_TRANSCRIPTION",
+        "by": "Codex checked the primary article full text reproduced on ResearchGate, methods and all 16 Table 2 means. Publisher endpoint redirected to login. Source yields and germinable seeds confirmed; no approval of farm transfer.",
+        "what_is_absent": "Uniform yield moisture basis and raw replicate covariance; no qualified genotype/environment transfer to this farm."
       },
       "source": {
         "authors": "Гутянський Р.А., Коломацька В.П. (Hutianskyi R.A., Kolomatska V.P.)",
@@ -2651,7 +2652,11 @@
           "resolved_title": "Вплив норм висіву на біометричні показники та врожайність нових гібридів соняшнику",
           "what_was_corrected": "the stored English title named nitrogen and the Eastern Forest-Steppe; the registered title names SEEDING RATES and NEW SUNFLOWER HYBRIDS and does not mention nitrogen. The DOI does resolve in Crossref",
           "note_for_the_genotype_question": "this anchor's own title is about NEW HYBRIDS, so it is a candidate for the genotype question, not only the rate question"
-        }
+        },
+        "rate_basis": "GERMINABLE_SEEDS_PER_HA",
+        "row_spacing_cm": 70,
+        "location": "Methods, printed pp.66-67; Table 2, printed p.70",
+        "url": "https://www.researchgate.net/publication/387459335_Vpliv_norm_visivu_na_biometricni_pokazniki_ta_vrozajnist_novih_gibridiv_sonasniku"
       },
       "overlap_claim_id": "overlap.d1.rate_vs_soil_fertility",
       "expert_model": {
@@ -2786,8 +2791,14 @@
           "citation": "Hutianskyi & Kolomatska (2024), Plant Breeding and Seed Production, Ukrainian Eastern Forest-Steppe",
           "anchor_role": "ARMS_AND_ZONE",
           "what_it_establishes": "that 40/50/60/70 thousand germinable seeds per ha were tested with nitrogen and named hybrids in the Ukrainian Eastern Forest-Steppe, the zone this farm sits in",
-          "what_it_does_not_establish": "per-arm grain yield effects usable here: the publisher answers 403 in this environment, so no magnitude was extracted from it",
-          "read_on": "2026-10-11"
+          "what_it_does_not_establish": "Production transport to a different named hybrid, soil or nutrition; Table 2 arm means have now been verified in the reproduced primary paper.",
+          "read_on": "2026-10-15",
+          "verification_history": [
+            {
+              "what_it_does_not_establish": "per-arm grain yield effects usable here: the publisher answers 403 in this environment, so no magnitude was extracted from it",
+              "read_on": "2026-10-11"
+            }
+          ]
         },
         {
           "url": "https://journal.sops.gov.ua/article/view/209229",
@@ -2832,6 +2843,32 @@
         "interpolation_inside_the_declared_support_is_the_mechanism": true,
         "extrapolation_beyond_the_declared_support_permitted": false,
         "why_context_only": null
+      },
+      "verification_history": [
+        {
+          "primary_source_read": false,
+          "date": "2026-10-11",
+          "by": "the publisher full text remains inaccessible here; on 2026-10-13 the paper's Ukrainian and English abstracts were checked in a reproduced text and show different yield-maximising rates by named hybrid and fertilisation. The broad zone band remains a recommendation anchor only, not a field verdict",
+          "what_is_absent": "per-arm yields and any dispersion measure"
+        }
+      ],
+      "metadata_corrections": [
+        {
+          "date": "2026-10-15",
+          "field": "source.rate_basis and source.row_spacing_cm",
+          "before": "No separate source basis or row spacing recorded",
+          "after": "GERMINABLE_SEEDS_PER_HA; 70 cm",
+          "source_doi": "10.30835/2413-7510.2024.318864",
+          "source_location": "Methods, printed pp.66-67; Table 2, printed p.70",
+          "reason": "Primary methods identify germinable seeds, not physical seeds or standing plants. The legacy blocked expert assumption and owner v2 remain unchanged."
+        }
+      ],
+      "source_model_basis_reconciliation": {
+        "source_basis": "GERMINABLE_SEEDS_PER_HA",
+        "legacy_model_basis": "SOWN_SEEDS_PER_HA",
+        "equivalence_established": false,
+        "legacy_source_direction_gate_retained": true,
+        "why": "The legacy expert assumption is retained, not reinterpreted as the primary experiment. No germination conversion or new curve activation is authorized."
       }
     },
     {
@@ -6965,7 +7002,7 @@
     },
     {
       "evidence_id": "xm.field_pea.genotype_pair.v1",
-      "model_version": "1.0.0",
+      "model_version": "1.0.1",
       "subtype": "GENOTYPE",
       "crop_group": "field_pea",
       "crops_in_the_farm_register": [
@@ -6975,29 +7012,30 @@
       "role": "EXPERT_RESPONSE_MODEL",
       "evidence_strength": "LOW",
       "verified": {
-        "primary_source_read": false,
-        "read_level_declared_by_the_package": "FULL_TEXT_TABLE",
-        "date": "2026-10-12",
-        "by": "плечі скопійовані з картки `ref.pea.mills2024.table3.N0S0` методичного пакета PR #71 як є. Другого читання первинного джерела тут не робилося й не вдавалося",
-        "arms_were_not_retyped_by_hand": true
+        "primary_source_read": true,
+        "date": "2026-10-15",
+        "read_level": "PRIMARY_PAPER_METHODS_AND_TABLE_3_TRANSCRIPTION",
+        "by": "Codex independently checked methods and all 12 N0S0 means in the primary article full text reproduced on ResearchGate. DOI and 12% yield moisture confirmed. Source-only gates remain.",
+        "arms_were_not_changed": true
       },
       "source": {
-        "authors": "Mills A. та ін.",
+        "authors": "Mills A., Fillmore S.",
         "year": 2024,
-        "title": "Field pea seeding rate and cultivar, Harrington PEI",
-        "journal": "транскрипція методичного пакета PR #71, таблиця 3, N0S0",
+        "title": "Seeding rate and sulfur drive field pea yields in the Maritime region of Canada",
+        "journal": "Canadian Journal of Plant Science 104:192-203",
         "publication_type": "RATE_BY_CULTIVAR_SPLIT_SPLIT_PLOT",
         "card_id": "ref.pea.mills2024.table3.N0S0",
-        "doi": null,
+        "doi": "10.1139/CJPS-2023-0124",
         "url": "https://www.researchgate.net/publication/376692549_Seeding_rate_and_sulfur_drive_field_pea_yields_in_the_Maritime_region_of_Canada",
         "identifier": "ref.pea.mills2024.table3.N0S0",
         "location": "Table 3, pp.197-198; DOI 10.1139/CJPS-2023-0124",
         "design": "Harrington PEI 2017/2018; light sandy loam podzol; barley predecessor; Latinized split-split plot; 3 replicate blocks each year",
         "output_metric": "GRAIN_T_HA_SOURCE_BASIS",
-        "uncertainty": "Least-square means over years, n6 per cell, source grand SEM220.7 kg/ha; covariance unavailable, so not pair CI. Main cultivar effect ns; rate×cultivar linear contrast p=.037 does not prove every individual pair. Source table moisture around10%; no uniform moisture normalization established here. Germination-adjusted seed targets are not achieved plants.",
+        "uncertainty": "Least-square means pooled over two years, n=6 per cell, not six independent climates. Methods normalize yield to 12% moisture. Raw covariance unavailable; SEM/LSD are not a pair confidence interval. Rate-by-cultivar evidence does not validate each selected pair or farm transfer. Positive sulfur doses conflict between methods/table/figure; only N0S0 is used.",
         "transfer_as_the_package_declares_it": "SOURCE_DOMAIN_ONLY; no automatic farm or arbitrary-genotype transfer",
         "attribution_is_not_verified_because": null,
-        "doi_absent_because": "картка методичного пакета DOI на це джерело не несе; посиланням тут є `identifier` картки плюс її URL, і вигадувати DOI заборонено"
+        "doi_absent_because": null,
+        "yield_moisture_percent": 12
       },
       "overlap_claim_id": "effect.d1.genotype_choice_yield",
       "expert_model": {
@@ -7138,7 +7176,37 @@
         "extrapolation_beyond_the_declared_support_permitted": false,
         "the_axis_of_this_model_is_not_a_rate": true,
         "why_context_only": null
-      }
+      },
+      "verification_history": [
+        {
+          "primary_source_read": false,
+          "read_level_declared_by_the_package": "FULL_TEXT_TABLE",
+          "date": "2026-10-12",
+          "by": "плечі скопійовані з картки `ref.pea.mills2024.table3.N0S0` методичного пакета PR #71 як є. Другого читання первинного джерела тут не робилося й не вдавалося",
+          "arms_were_not_retyped_by_hand": true
+        }
+      ],
+      "metadata_corrections": [
+        {
+          "date": "2026-10-15",
+          "fields": [
+            "source.doi",
+            "source.yield_moisture_percent",
+            "source.uncertainty"
+          ],
+          "before": {
+            "doi": null,
+            "moisture": "unknown"
+          },
+          "after": {
+            "doi": "10.1139/CJPS-2023-0124",
+            "moisture_percent": 12
+          },
+          "source_location": "Methods, yield normalization paragraph; Table 3, pp.197-198",
+          "source_url": "https://www.researchgate.net/publication/376692549_Seeding_rate_and_sulfur_drive_field_pea_yields_in_the_Maritime_region_of_Canada",
+          "reason": "Verified primary metadata; numerical arms and source-only domain unchanged."
+        }
+      ]
     },
     {
       "evidence_id": "xm.buckwheat.genotype_pair.v1",

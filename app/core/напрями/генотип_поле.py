@@ -4,7 +4,7 @@ The supported type -> rate-rule link is not a genotype yield coefficient or a
 joint response. Missing models and missing facts are recorded independently.
 """
 from copy import deepcopy
-from . import норма_контекст as C, неповні_умови as P
+from . import норма_контекст as C, неповні_умови as P, генотип_перенос as T
 
 METHOD = 'D1_FIELD_GENOTYPE_APPLICABILITY_V1'
 
@@ -20,6 +20,8 @@ def build(crop, context, expert, maturity):
         row = {'method_id': METHOD, 'horizon': horizon,
                'identity_state': identity.get('state'),
                'passport_state': passport.get('state'),
+               'passport_evidence': deepcopy(passport),
+               'external_transfer_contract': T.field_domain_status(),
                'source_urls': list(dict.fromkeys(matrix.get('genotype_type_sources') or [])),
                'signed_t_ha': None, 'signed_uah_per_ha': None,
                'genotype_replacement_model_available': False,
@@ -53,6 +55,8 @@ def build(crop, context, expert, maturity):
                      'after_rule_id': rule_id, 'after_missing_reason': reason,
                      'after_assessment': deepcopy(expert.get(horizon+'_assessment') or {}),
                      'effect_owner': 'SEEDING_DENSITY',
+                     'owner_matrix_version': expert.get('owner_matrix_version'),
+                     'evidence': deepcopy(matrix.get('genotype_type_evidence') or {}),
                      'other_inputs_unchanged': True}
             row.update(state='TYPE_SELECTS_RATE_RULE' if subtype else 'TYPE_NOT_ESTABLISHED',
                        route='GENOTYPE_TYPE_TO_APPROVED_RATE_MATRIX', type_rule_trace=trace,

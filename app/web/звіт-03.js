@@ -2015,13 +2015,30 @@ window.Фактор03 = (() => {
     return `<details class="е03-interaction"><summary>Взаємодія генотипу й густоти</summary>${зміст}${ідент}<p class="е03-rate-note">Генетика × густота — ВНУТРІШНЯ взаємодія, а не третя незалежна вигода. Саме тому вона стоїть тут, у деталях дитини, а не окремим вузлом рішення.</p></details>`;
   }
 
+  function d1PassportEvidenceMarkup(p) {
+    if(!p?.provenance)return '';
+    const q=p.provenance;
+    const link=/^https?:\/\//i.test(p.source_url||'')?'<a href="'+esc(p.source_url)+'" target="_blank" rel="noopener noreferrer">Відкрити джерело</a>':'';
+    return '<div class="е03-source-provenance"><p><b>'+esc(p.display_name||q.record_id||'Паспорт')+'</b> · '+(p.primary_source_read?'первинне джерело прочитане':'первинне джерело не підтверджене')+'. Дата перевірки: '+esc(p.source_read_on||'не зазначена')+'. '+link+'</p>'
+      +'<p>'+esc(p.what_was_actually_read||'Місце прочитаного фрагмента не зазначене')+'</p>'
+      +'<details><summary>Версія збереженого доказу</summary><p>Бібліотека: '+esc(q.library_version||'—')+'. Запис: '+esc(q.record_id||'—')+'.</p><p style="overflow-wrap:anywhere">Контрольний відбиток запису: '+esc(q.record_sha256||'—')+'.</p><p>Відбиток стосується збереженого запису бібліотеки; оригінальну вебсторінку він не засвідчує.</p></details></div>';
+  }
+
+  function d1TypeEvidenceMarkup(e) {
+    if(!e?.origin)return '<p>Докладне походження типу не передане в цій версії результату.</p>';
+    const recorded='<p>Вихідний запис: '+esc(e.recorded_text||'не передано')+'.</p>';
+    if(e.origin==='RECORDED_TYPE_WORDING')return recorded+'<p>Тип прямо зазначений у записі операції. Це не підтвердження названого генотипу паспортом.</p>';
+    const mixture=e.origin==='ALL_RECORDED_NAMES_SHARE_PRIMARY_TYPE'?'<p>Кожна з названих складових має підтверджений спільний тип. Запис із кількома назвами не стає одним генотипом.</p>':'';
+    return recorded+mixture+(e.passports||[]).map(d1PassportEvidenceMarkup).join('');
+  }
+
   function d1FieldGenotypeMarkup(direction) {
     const g=direction?.component_assessments?.genotype_field_application;
     if(!g)return '';
     return `<section class="е03-genotype-field"><h4>Застосування зовнішніх властивостей до цього поля</h4>${['past','future'].map(h=>{
       const r=g[h]||{},t=r.type_rule_trace;
       const link=(r.source_urls||[]).filter(u=>/^https?:\/\//i.test(u)).map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Первинне джерело</a>`).join(' · ');
-      return `<h5>${h==='past'?'Минуле':'Майбутній умовний сценарій'}</h5><p>${esc(r.why||'')}</p>${t?`<p>Тип насіння: <b>${esc(t.confirmed_value||'не встановлений')}</b>. Без цієї властивості: ${esc(String(t.before_variant_count))} допустимих варіантів; після її врахування: <b>${esc(t.after_rule_id||t.after_missing_reason||'правило не визначене')}</b>.</p><details><summary>Що саме змінило висновок</summary><p>До — діагностичне читання без відомого типу насіння, зі збереженням решти умов; це не інший фактичний сезон.</p><p>Можливі правила до: ${esc((t.before_rule_ids||[]).map(x=>x||'непідтриманий варіант').join(', '))}.</p><p>Після: ${esc(t.after_rule_id||t.after_missing_reason||'—')}. Висновок про норму: ${esc(d1PairState(t.after_assessment?.state))}. Числа норми наведено у відповідній дитині; окрема генотипна прибавка не обчислюється.</p>${link}</details>`:''}${r.model_gap?'<p>Урожайний перенос генотипу на поле ще не завершений: бракує погодженої моделі або бази для тонн, а не лише факту з журналу.</p>':''}`;
+      return `<h5>${h==='past'?'Минуле':'Майбутній умовний сценарій'}</h5><p>${esc(r.why||'')}</p>${r.external_transfer_contract?'<p>Формулу зовнішнього порівняння та обмежену інтерполяцію погоджено. Область застосування цієї моделі до поля ще потребує окремого погодження.</p>':''}${t?`<p>Тип насіння: <b>${esc(t.confirmed_value||'не встановлений')}</b>. Без цієї властивості: ${esc(String(t.before_variant_count))} допустимих варіантів; після її врахування: <b>${esc(t.after_rule_id||t.after_missing_reason||'правило не визначене')}</b>.</p><details><summary>Що саме змінило висновок</summary><p>До — діагностичне читання без відомого типу насіння, зі збереженням решти умов; це не інший фактичний сезон.</p><p>Можливі правила до: ${esc((t.before_rule_ids||[]).map(x=>x||'непідтриманий варіант').join(', '))}.</p><p>Після: ${esc(t.after_rule_id||t.after_missing_reason||'—')}. Висновок про норму: ${esc(d1PairState(t.after_assessment?.state))}. Числа норми наведено у відповідній дитині; окрема генотипна прибавка не обчислюється.</p>${link}${d1TypeEvidenceMarkup(t.evidence)}</details>`:''}${r.model_gap?'<p>Урожайний перенос генотипу на поле ще не завершений: бракує погодженої моделі або бази для тонн, а не лише факту з журналу.</p>':''}`;
     }).join('')}<p>Зв’язок типу насіння з вибором правила норми виконуваний. Спільна числова модель «генотип × густота» ще відсутня.</p></section>`;
   }
 
@@ -2125,7 +2142,7 @@ window.Фактор03 = (() => {
       ? `<details class="е03-expert-why"><summary>Чому ідентичність не підтверджена для ${неперевірені.length} рядків</summary><ul>${неперевірені.map(r=>`<li><b>${esc(r.rule_id)}</b> — для ${esc((r.row_names||[]).join(' / '))}: ${esc(r.why||'ідентичність запису не встановлена')}${(r.one_of_the_recorded_names_does_match||[]).length?` <em>(одна із записаних назв збігається: ${esc(r.one_of_the_recorded_names_does_match.join(', '))})</em>`:''}</li>`).join('')}</ul></details>`
       : '';
     return `<section class="е03-wb"><h4>Гібрид / сорт · що записано й що джерельно підтверджено</h4>`
-      +`<table class="е03-wb-table"><tbody>${рядки}</tbody></table>${/^https?:\/\//.test(х.source_url||'')?`<p><a href="${esc(х.source_url)}" target="_blank" rel="noopener noreferrer">Джерело паспорта</a></p>`:''}${ворота}${межі}${умовні}`
+      +`<table class="е03-wb-table"><tbody>${рядки}</tbody></table>${/^https?:\/\//.test(х.source_url||'')?`<p><a href="${esc(х.source_url)}" target="_blank" rel="noopener noreferrer">Джерело паспорта</a></p>`:''}${ворота}${межі}${умовні}${х.provenance?`<details><summary>Походження збереженого паспорта</summary>${d1PassportEvidenceMarkup(х)}</details>`:''}`
       +`<p class="е03-rate-note">Ця деталь НЕ виносить присуду про норму висіву: норму цих культур судить канонічна книга у своїй дитині рішення.</p></section>`;
   }
 

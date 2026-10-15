@@ -1,0 +1,100 @@
+[
+  {
+    "field_no": 61,
+    "season": 2025,
+    "crop": "Кукурудза на зерно",
+    "producer_equals_api": true,
+    "pair_matches_producer": true,
+    "response_sha256": "75f983ed41cc4fc4f27a84fca7e2582cddd4af1c2e88832dd3efeda9d86f4e37",
+    "boundary_checks": [
+      {
+        "B": 77000,
+        "future_state": "CONDITIONAL_LOW_PAIR_EVALUATED",
+        "future_delta": 0.0
+      },
+      {
+        "B": 80000,
+        "future_state": "CONDITIONAL_LOW_PAIR_EVALUATED",
+        "future_delta": -0.06222286290526746
+      },
+      {
+        "B": 68000,
+        "future_state": "NO_NUMERIC_PAIR",
+        "future_delta": null
+      },
+      {
+        "B": 71400,
+        "future_state": "NO_NUMERIC_PAIR",
+        "future_delta": null
+      },
+      {
+        "B": 100000,
+        "future_state": "NO_NUMERIC_PAIR",
+        "future_delta": null
+      }
+    ]
+  },
+  {
+    "field_no": 66,
+    "season": 2021,
+    "crop": "Ріпак озимий",
+    "producer_equals_api": true,
+    "pair_matches_producer": true,
+    "response_sha256": "9bb471e314f314f33464a32e95d270c133a672b82ba27008e1bbecc5e40934b3",
+    "boundary_checks": []
+  },
+  {
+    "field_no": 76,
+    "season": 2025,
+    "crop": "Соя",
+    "producer_equals_api": true,
+    "pair_matches_producer": true,
+    "response_sha256": "22eab7b355dae70d017245b5b4af101f5380e2874a6deae3565f6e15bb5eab7b",
+    "boundary_checks": []
+  },
+  {
+    "field_no": 92,
+    "season": 2022,
+    "crop": "Соняшник",
+    "producer_equals_api": true,
+    "pair_matches_producer": true,
+    "response_sha256": "203a29f00924af59b02cd169d705758c30e2f4045ebda5ef93396a60c555bb45",
+    "boundary_checks": []
+  },
+  {
+    "field_no": 14,
+    "season": 2023,
+    "crop": "Гречка",
+    "producer_equals_api": true,
+    "pair_matches_producer": true,
+    "response_sha256": "8a8236d4077bb80530b8511f1a41a713a425be40638c6d7b18dd9727f5ec6a88",
+    "boundary_checks": []
+  },
+  {
+    "field_no": 58,
+    "season": 2021,
+    "crop": "Пшениця озима",
+    "producer_equals_api": true,
+    "pair_matches_producer": true,
+    "response_sha256": "9a057882949818e24dd6ab3481b0469db4f78d3793fa7865259a093ffb54a6e9",
+    "boundary_checks": []
+  },
+  {
+    "field_no": 110,
+    "season": 2022,
+    "crop": "Жито озиме",
+    "producer_equals_api": true,
+    "pair_matches_producer": true,
+    "response_sha256": "b3044cb601d829d6bc2628f3b2439fd7cba4fb9b8a61d6e66456ce071a223c6c",
+    "boundary_checks": []
+  },
+  {
+    "field_no": 58,
+    "season": 2026,
+    "crop": "Горох",
+    "producer_equals_api": true,
+    "pair_matches_producer": true,
+    "response_sha256": "9a057882949818e24dd6ab3481b0469db4f78d3793fa7865259a093ffb54a6e9",
+    "boundary_checks": []
+  }
+]
