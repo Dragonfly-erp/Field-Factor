@@ -1,0 +1,208 @@
+{
+  "date": "2026-10-15",
+  "baseline_head": "2e0a40fb795d21e3ce8b833f85b64f81d2fcabea",
+  "tested_application_changed": false,
+  "independent_review_url": "https://github.com/Dragonfly-erp/Field-Factor/pull/76#issuecomment-6194633506",
+  "supplied_review_sha256": "f192ffe55a4bbdacde59141d99a81fd604911feaf6177442cb0564f292543b64",
+  "reviewer_baseline_js_counts": {
+    "PASS": 23,
+    "NOT_RUN": 3,
+    "FAIL": 1
+  },
+  "python": {
+    "total": 1530,
+    "skipped": 1,
+    "passed": 1529
+  },
+  "js_counts": {
+    "PASS": 25,
+    "NOT_RUN": 2,
+    "FAIL": 0
+  },
+  "js_inventory": [
+    {
+      "test": "check_screen03_card_in_a_real_browser.js",
+      "status": "NOT_RUN",
+      "reason": "Separate legacy component payload was not supplied; not counted as current UI acceptance"
+    },
+    {
+      "test": "check_screen03_component_card_probe.js",
+      "status": "NOT_RUN",
+      "reason": "Separate legacy component payload was not supplied; not counted as current UI acceptance"
+    },
+    {
+      "test": "check_screen03_d1_rate_child.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_d1_two_numbers.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_explicit_rate_pair.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_field_data_truth.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_field_links.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_field_list_toggle.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_genotype_future.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_live_api_guard.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_maize_maturity.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_method_amendments.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_nature_facts.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_owner_v2.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_p2_authority.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_passport_render.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_petal_money.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_preplanning_guard.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_product_walk.js",
+      "status": "PASS",
+      "mode": "live_server_two_shell_route_substitutions",
+      "evidence": "final-eight-crops.log"
+    },
+    {
+      "test": "check_screen03_quantitative_render.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_rate_expert_response.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_rate_release.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_rate_release_browser.js",
+      "status": "PASS",
+      "mode": "live_private_report_zero_route_substitutions",
+      "evidence": "browser.log"
+    },
+    {
+      "test": "check_screen03_scenario_number.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_season_alignment.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_tsw_envelope.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    },
+    {
+      "test": "check_screen03_weather_wiring.js",
+      "status": "PASS",
+      "mode": "node_source_or_render_guard"
+    }
+  ],
+  "public_browser_gate_local": {
+    "status": "PASS",
+    "data": "PUBLIC_SYNTHETIC_ONLY",
+    "source_sha256": "2668635a86b1165223adea05068788244b26c76b942a86167ebb1ebc55964fe0",
+    "api_crops": 8,
+    "report_shell_routes_substituted": 2,
+    "d1_routes_substituted": 0,
+    "private_windows_acceptance": "NOT_CLAIMED"
+  },
+  "private_live_browser": {
+    "status": "PASS",
+    "crops": 8,
+    "mocked_routes": 0,
+    "correction_restored": true,
+    "mobile_width_px": 420
+  },
+  "previous_full_producer_sha256": "0db0f87eefd767e21d3d4c6b7759c8755415d176d85ff1f5e165777b7fd192ad",
+  "full_producer_rerun_in_this_packet": false,
+  "final_ci_status": "See exact final commit GitHub Actions; not inferred from local execution",
+  "independent_recheck_after_repair": "NOT_RUN",
+  "logs_sha256": {
+    "before.log": "2c57692cad861b61b1b706b331cdea2cfe795d7c53e6ab9bd36787ed4a97e829",
+    "after.log": "59465e8b4a7261e20ec884f3257fc8eb7b5e55026f6106a22580cee2e6456dfe",
+    "after-label.log": "c1a4317c048b61bd57564ff426886df0d3c084c35f8f8a913a7b9af4f1add960",
+    "final-eight-crops.log": "4bde859a3c19b4370d6e9413d2b16a26c680db52264af7ec3e08b5f28c9bc300",
+    "public-final.log": "660f0f92aef6e733f34be762694df9331cae1d317900f8869306030497aff6ae",
+    "browser.log": "cd8d3975d0dd01f19c85455ac88d282a62cc33b7fa56b62f8d50060b7ae650b8",
+    "tests.json": "4bb9dc8de657c2d3b2d54a7ac7b43055ebf04ffe90baf9101c9fdcffa9d42620",
+    "browser-results-private.json": "f8fe74e6bd0baae600bcff72944b54928188479f2545388400b7d6f6ed295ff7"
+  },
+  "test_sources_sha256": {
+    "tests/check_screen03_product_walk.js": "c9786415fce432b031331bed957097d1fe9af8e69bdcc7318a42ed51ea2ee5ed",
+    "tests/run_d1_browser_ci.py": "d957959df311925396ee46a7ba4716435cbf5d75e37af273a88ec9058ce77a60",
+    "tests/check_screen03_rate_release_browser.js": "a920f8991addc8e031bdea81486e6636ddf452e17cb10c45ca52b64c3b101486",
+    ".github/workflows/fieldfactor-d1-check.yml": "cf1b1bdbf9debd066c2ebf0c6dbe8d112b7c7e04807df877d840e712c559b0c9"
+  },
+  "merge_go": false,
+  "main_installation_updated": false,
+  "ci_configuration_history": [
+    {
+      "commit": "a05bdfb4f856d6c0e8e391ce94cd7df50c9aff36",
+      "workflow_sha256": "298d0ef76a17bb077b9a334f6661d5d03eaa4cc7070232f8baf23b70d0f0b33e",
+      "status": "RUNNER_CONTEXT_MOVED_TO_STEP_ENV",
+      "why": "runner context is unavailable in job-level env; initial workflow was not a successful CI run",
+      "source": "https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#context-availability"
+    }
+  ]
+}

@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const source = fs.readFileSync('app/web/звіт-03.js', 'utf8');
+const source = fs.readFileSync('app/web/звіт-03.js', 'utf8').replace(/\r\n/g, '\n');
 const css = fs.readFileSync('app/web/звіт-03.css', 'utf8');
 
 const helperStart = source.indexOf('  function fieldListToggleMarkup(placement) {');

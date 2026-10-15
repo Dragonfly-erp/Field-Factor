@@ -1,0 +1,109 @@
+{
+  "schema": "D1_SOURCE_REVIEW_RECEIPT_V1",
+  "reviewed_on": "2026-10-15",
+  "status": "RESEARCH_EVIDENCE_NOT_PRODUCTION_DOMAIN_APPROVAL",
+  "original_arms_sha256": "09025c680ae64ac617fc11390915de02683460f500db26124f9123f86f04809c",
+  "primary_document_hashes_available": false,
+  "hash_limitation": "The saved input/record hashes do not certify a preserved publisher PDF. Web text was read; no original primary PDF is archived in this receipt.",
+  "sources": [
+    {
+      "id": "S-R01",
+      "doi": "10.1017/S0021859614001373",
+      "url": "https://www.researchgate.net/publication/276235649_The_yield_response_of_oilseed_rape_to_plant_population_density",
+      "location": "Methods; Table 4; discussion of row spacing and site response",
+      "means_checked": 90,
+      "read_scope": "PRIMARY_FULL_TEXT_REPRODUCTION",
+      "basis": "reported_sown_seeds_per_m2",
+      "moisture": "9%",
+      "row_spacing_cm": 12.5
+    },
+    {
+      "id": "S-P01",
+      "doi": "10.1139/CJPS-2023-0124",
+      "url": "https://www.researchgate.net/publication/376692549_Seeding_rate_and_sulfur_drive_field_pea_yields_in_the_Maritime_region_of_Canada",
+      "location": "Methods; Table 2 N0S0 rows; sulphur inconsistency in methods/table/figure",
+      "means_checked": 12,
+      "read_scope": "PRIMARY_FULL_TEXT_REPRODUCTION",
+      "basis": "viable_seeds_per_m2",
+      "moisture": "12%",
+      "row_spacing_cm": 15
+    },
+    {
+      "id": "S-M01",
+      "doi": "10.34101/actaagrar/64/1862",
+      "url": "https://ojs.lib.unideb.hu/actaagrar/article/download/1862/1768/3116",
+      "location": "Table 2, printed p.54; methods",
+      "means_checked": 18,
+      "read_scope": "PRIMARY_PDF_TEXT",
+      "basis": "plants_per_ha",
+      "moisture": "UNKNOWN",
+      "row_spacing_cm": [
+        45,
+        76
+      ]
+    },
+    {
+      "id": "S-W01",
+      "url": "https://d1hu4133i4rt3z.cloudfront.net/attachments/7/7043-8747a0b99a2d29aaf26fb88610cda221.pdf",
+      "location": "Table 1, p.2",
+      "means_checked": 10,
+      "read_scope": "PRIMARY_PDF_TEXT",
+      "basis": "seeds_per_m2",
+      "moisture": "UNKNOWN"
+    },
+    {
+      "id": "S-S01",
+      "doi": "10.17221/179/2026-PSE",
+      "url": "https://www.agriculturejournals.cz/pdfs/pse/2026/06/03.pdf",
+      "location": "Table 3, printed p.384; methods",
+      "means_checked": 16,
+      "read_scope": "PRIMARY_PDF_TEXT",
+      "basis": "germinable_seeds_per_m2",
+      "moisture": "DRY_MATTER",
+      "row_spacing_cm": 50,
+      "inference_limit": "All yield letters a; subsamples do not become independent plot replicates."
+    },
+    {
+      "id": "S-H01",
+      "doi": "10.30835/2413-7510.2024.318864",
+      "url": "https://www.researchgate.net/publication/387459335_Vpliv_norm_visivu_na_biometricni_pokazniki_ta_vrozajnist_novih_gibridiv_sonasniku",
+      "location": "Methods printed pp.66-67; Table 2 printed p.70",
+      "means_checked": 16,
+      "read_scope": "PRIMARY_FULL_TEXT_REPRODUCTION",
+      "basis": "germinable_seeds_per_ha",
+      "moisture": "UNKNOWN",
+      "row_spacing_cm": 70,
+      "correction": "Supplied CSV keeps UNKNOWN spacing; methods establish 70 cm. Original CSV unchanged."
+    },
+    {
+      "id": "S-Y01",
+      "url": "https://projectblue.blob.core.windows.net/media/Default/Cereals%20%26%20Oilseeds/Recommended%20Lists/RL_Handbook26.27_WEB.pdf",
+      "location": "Printed p.37; winter rye, fungicide treated",
+      "means_checked": 0,
+      "indices_checked": {
+        "Tayo": 101,
+        "Serafino": 96,
+        "control_t_ha": 10.3,
+        "trials": 19,
+        "LSD_percent": 5.7
+      },
+      "read_scope": "PRIMARY_PDF_TEXT",
+      "inference_limit": "Relative indices are not measured cultivar yields; no density axis."
+    },
+    {
+      "id": "S-B01",
+      "url": "https://repo.snau.edu.ua/bitstream/123456789/6559/1/10.pdf",
+      "location": "Methods; figures 1-2 require visual verification",
+      "means_checked": 0,
+      "means_pending": 20,
+      "read_scope": "METHODS_TEXT_ONLY_FIGURE_VALUES_UNVERIFIED",
+      "basis": "reported_seeds_per_ha",
+      "moisture": "14%",
+      "row_spacing_cm": [
+        15,
+        45
+      ],
+      "failure": "PDF screenshot cache miss; direct download DNS error. No visual verification claimed."
+    }
+  ]
+}

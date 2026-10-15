@@ -15,6 +15,8 @@
 не рахує грошей і не чіпає фронтенду.
 """
 import argparse
+import hashlib
+import re
 import importlib.util
 import json
 import os
@@ -42,6 +44,11 @@ from app.core.причинність import оцінка as О  # noqa: E402
 СХЕМА = "fieldfactor.screen03-nine-directions-run/v1.0"
 АРТЕФАКТ_ЕТАЛОНА = "еталон_03a.json"
 ПРОФІЛІ_КОМПАРАТОРА = "comparator_profiles.json"
+НОСІЙ_ПРИЙНЯТОГО = "прийнятий_еталон.json"
+# Один шлях на обох читачів: прогін і кеш API. Два визначення означали б,
+# що кеш стежить за одним файлом, а авторитет береться з іншого.
+ШЛЯХ_НОСІЯ_ПРИЙНЯТОГО = ("_АІК_звіт", "validation", "y4",
+                         НОСІЙ_ПРИЙНЯТОГО)
 ІМʼЯ_ЗВЕДЕННЯ = "SCREEN03_DIRECTIONS_SUMMARY.json"
 ІМʼЯ_КОНТРАКТУ = "SCREEN03_API_CONTRACT.json"
 ІМʼЯ_ПРИКЛАДУ = "SCREEN03_API_EXAMPLE.json"
@@ -225,10 +232,359 @@ def рельєф(корінь, farm_id, заданий=None):
     return str(типовий) if типовий.exists() else None
 
 
+def _знімок_ухвалений_у_проєкті():
+    """The private carrier is a POINTER, never an authority of its own.
+
+    An arbitrary JSON declaring this run's own fingerprint must NOT turn
+    a provisional diagnostic into accepted Y4 monetary authority. The
+    owner-approved, versioned Y4 summary is the trust anchor. Updating
+    that anchor requires the separate owner-approved canonical Y4 path.
+    """
+    шлях = (КОРІНЬ_ПАКЕТА / "docs" / "validation" /
+            "yield-reference" / "y4" / "Y4_REFERENCE_SUMMARY.json")
+    try:
+        підсумок = json.loads(шлях.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return None
+    відпечаток = підсумок.get("data_snapshot_id")
+    авторитети = підсумок.get("authority") or ()
+    if not isinstance(відпечаток, str) or not відпечаток.startswith("еталон-"):
+        return None
+    if not isinstance(авторитети, list) or not all(
+            ід in авторитети for ід in ("DEC-030", "DEC-031", "DEC-032")):
+        return None
+    return відпечаток
+
+
+def перевірити_явний_знімок(оголошений):
+    """CLI cannot grant itself accepted Y4 by declaring its own replay ID.
+
+    The caller may request comparison to any snapshot, but only an ID
+    EXACTLY MATCHING the versioned Owner-approved Y4 summary is allowed
+    through to the money-authority seam. This is independent of the
+    current source-fingerprint check performed later by клас_еталона.
+    """
+    ухвалений = _знімок_ухвалений_у_проєкті()
+    збіг = bool(ухвалений and оголошений == ухвалений)
+    return (оголошений if збіг else None), {
+        "source": "CLI_EXPLICIT_ACCEPTED_SNAPSHOT_ARGUMENT",
+        "accepted_snapshot_id": оголошений,
+        "approved_summary_snapshot_id": ухвалений,
+        "approved_summary_match": збіг,
+        "canonical_money_stays_shut": True,
+        "candidate_snapshot_id_only_not_original_artifact_authority": True,
+        "why_absent": (None if збіг else
+                       "the explicit snapshot ID does not match the "
+                       "versioned Owner-approved Y4 summary"),
+    }
+
+
+def прийнятий_знімок_із_картотеки(корінь, farm_id):
+    """Відпечаток ПРИЙНЯТОГО знімка еталона — з приватного носія.
+
+    НАВІЩО НОСІЙ, А НЕ КОНСТАНТА. Відпечаток прийнятого знімка не може
+    жити в коді: це дані приймання, а не метод. Поки носія немає, прогін
+    не знає прийнятого авторитету — і саме тому `клас_еталона` називає
+    свій результат `ACCEPTED_Y4_NOT_VERIFIED`, а не «прийнятий».
+
+    ЩО САМЕ ЗВІРЯЄТЬСЯ. Носій оголошує, ЯКИЙ знімок прийнято. Прогін
+    рахує свій відпечаток із самих файлів джерела, тому збіг означає, що
+    файли джерела побайтово ті, на яких стояло приймання. Розбіжність
+    лишає фізичну діагностику й закриває канонічні гроші.
+
+    Повертає `(відпечаток_або_None, провенанс)`. Виняток назовні не летить:
+    відсутній або нечитабельний носій — це НАЗВАНИЙ стан, а не аварія.
+    """
+    шлях = pathlib.Path(корінь).joinpath(*ШЛЯХ_НОСІЯ_ПРИЙНЯТОГО)
+    if not шлях.exists():
+        return None, {
+            "accepted_snapshot_carrier": str(шлях.name),
+            "carrier_present": False,
+            "accepted_snapshot_id": None,
+            "why_absent": "the private accepted-reference carrier is not in "
+                          "this catalogue: the run cannot verify an accepted "
+                          "snapshot identity and does not assume one",
+            "canonical_money_stays_shut": True}
+    try:
+        запис = json.loads(шлях.read_text(encoding="utf-8")) or {}
+    except (OSError, ValueError) as помилка:
+        return None, {
+            "accepted_snapshot_carrier": str(шлях.name),
+            "carrier_present": True,
+            "carrier_readable": False,
+            "accepted_snapshot_id": None,
+            "why_absent": "the accepted-reference carrier exists but cannot "
+                          "be read as JSON: %s" % type(помилка).__name__,
+            "canonical_money_stays_shut": True}
+    оголошений = запис.get("accepted_snapshot_id") or None
+    ухвалений = _знімок_ухвалений_у_проєкті()
+    # The carrier can be created or edited in a private work folder.
+    # Its claim cannot promote its own arbitrary snapshot. Fail CLOSED
+    # unless it agrees with the versioned Owner-approved Y4 summary.
+    # A carrier for another farm is NOT even an approved-ID CANDIDATE.
+    # The numeric output still requires original digests in a later gate.
+    збіг_id = bool(ухвалений and оголошений == ухвалений)
+    farm_ok = bool(farm_id and запис.get("farm_id") == farm_id)
+    підтверджено = bool(збіг_id and farm_ok)
+    return (оголошений if підтверджено else None), {
+        "accepted_snapshot_carrier": str(шлях.name),
+        "carrier_present": True,
+        "carrier_readable": True,
+        "accepted_snapshot_id": оголошений,
+        "approved_summary_snapshot_id": ухвалений,
+        "accepted_at": запис.get("accepted_at"),
+        "accepted_decision": запис.get("accepted_decision"),
+        "declared_source_state_sha256": запис.get("source_state_sha256"),
+        "approved_summary_match": збіг_id,
+        "carrier_farm_matches_request": farm_ok,
+        "candidate_snapshot_id_only_not_original_artifact_authority": True,
+        "why_absent": (None if підтверджено else
+                       "the private accepted-reference carrier is for a "
+                       "different farm or does not match the versioned "
+                       "Owner-approved Y4 snapshot identity"),
+        # Even the right ID/farm is only a claim. Full Y4/comparator
+        # hashes must be checked before canonical money ever opens.
+        "canonical_money_stays_shut": True}
+
+
+def _sha256_байти_файлу(шлях):
+    try:
+        digest = hashlib.sha256()
+        with pathlib.Path(шлях).open("rb") as файл:
+            for блок in iter(lambda: файл.read(1 << 20), b""):
+                digest.update(блок)
+        return digest.hexdigest()
+    except (OSError, TypeError):
+        return None
+
+
+def перевірити_прийняті_оригінали(корінь, farm_id, контекст,
+                                 y4_file, comparator_file,
+                                 підсумок=None, запис_приймання=None):
+    """Accept only an ORIGINAL approved Y4 artifact and comparator.
+
+    A private JSON can self-claim the published snapshot ID. This is not
+    proof of the approved numeric method or original artifact after method
+    drift. The original Y4/comparator SHA256 digests must be independently
+    approved in the ONE versioned Owner-approved Y4 summary. Until they
+    are supplied after the Owner's archived PC files are inspected, canonical
+    money stays CLOSED, but Y0 facts and provisional diagnostics survive.
+    """
+    if підсумок is None:
+        норматив = (КОРІНЬ_ПАКЕТА / "docs" / "validation" /
+                    "yield-reference" / "y4" /
+                    "Y4_REFERENCE_SUMMARY.json")
+        try:
+            підсумок = json.loads(норматив.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            підсумок = {}
+    if запис_приймання is None:
+        носій = pathlib.Path(корінь).joinpath(*ШЛЯХ_НОСІЯ_ПРИЙНЯТОГО)
+        try:
+            запис_приймання = json.loads(носій.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            запис_приймання = {}
+    підсумок = підсумок if isinstance(підсумок, dict) else {}
+    запис_приймання = (запис_приймання if
+                      isinstance(запис_приймання, dict) else {})
+    h1 = підсумок.get("accepted_reference_artifact_sha256")
+    h2 = підсумок.get("accepted_comparator_profiles_sha256")
+    digest_anchor_present = all(
+        isinstance(h, str) and re.fullmatch(r"[a-f0-9]{64}", h)
+        for h in (h1, h2))
+    source_states = підсумок.get("source_states") or {}
+    live_states = getattr(контекст, "стан_джерел", {}) or {}
+    wrong_inputs = [
+        key for key, state in source_states.items()
+        if not state.get("sha256") or
+        (live_states.get(key) or {}).get("sha256") != state["sha256"]]
+    accepted_id = підсумок.get("data_snapshot_id")
+    method_sha = підсумок.get("git_sha")
+    decisions = підсумок.get("authority") or ()
+    decision = запис_приймання.get("accepted_decision")
+    date = запис_приймання.get("accepted_at")
+    farm_ok = bool(farm_id and запис_приймання.get("farm_id") == farm_id)
+    method_ok = bool(
+        method_sha and запис_приймання.get("accepted_method_git_sha")
+        == method_sha)
+    identity_ok = bool(
+        accepted_id and accepted_id == getattr(контекст, "знімок", None)
+        and запис_приймання.get("accepted_snapshot_id") == accepted_id)
+    decision_ok = bool(
+        isinstance(decision, str) and decision in decisions and
+        isinstance(date, str) and re.fullmatch(
+            r"\d{4}-\d{2}-\d{2}(?:T[0-9:.+Z-]+)?", date))
+    file_hashes_ok = bool(
+        digest_anchor_present and _sha256_байти_файлу(y4_file) == h1
+        and _sha256_байти_файлу(comparator_file) == h2
+        and запис_приймання.get("accepted_reference_artifact_sha256") == h1
+        and запис_приймання.get("accepted_comparator_profiles_sha256") == h2)
+    verified = bool(
+        digest_anchor_present and not wrong_inputs and farm_ok and
+        method_ok and identity_ok and decision_ok and file_hashes_ok)
+    return {
+        "original_y4_reference_verified": verified,
+        "approved_artifact_digests_present": bool(digest_anchor_present),
+        "farm_matches_acceptance": farm_ok,
+        "accepted_method_matches_summary": method_ok,
+        "accepted_snapshot_matches_source": identity_ok,
+        "owner_decision_and_date_recorded": decision_ok,
+        "source_state_sha256_mismatch_count": len(wrong_inputs),
+        "reference_and_comparator_bytes_match_approved_digests": file_hashes_ok,
+        "private_carrier_cannot_self_approve": True,
+        "canonical_money_stays_shut": not verified,
+        "why_not_verified": (None if verified else
+            "the original approved Y4 artifact and comparator digests, "
+            "farm, decision, accepted method SHA and original source hashes "
+            "are not jointly verified against the Owner-approved Y4 summary"),
+    }
+
+
+def сумісність_носія_еталона(артефакт, знімок, farm_id):
+    """A reference file is NOT valid just because it exists at that path.
+
+    Y4 publishes its own data_snapshot_id and farm_id. An artifact
+    generated for another source/farm cannot replace this run's Y4.
+    This is separate from accepted-authority gate: even PROVISIONAL
+    diagnostic numbers require a source-compatible artifact.
+    """
+    джерело = артефакт if isinstance(артефакт, dict) else {}
+    версія = джерело.get("data_snapshot_id")
+    господарство = джерело.get("farm_id")
+    збіг_знімка = bool(версія is not None and знімок is not None
+                      and str(версія) == str(знімок))
+    збіг_господарства = bool(
+        господарство is not None and farm_id is not None
+        and str(господарство) == str(farm_id))
+    return {
+        "compatible": збіг_знімка and збіг_господарства,
+        "state": ("REFERENCE_ARTIFACT_SOURCE_VERIFIED"
+                  if збіг_знімка and збіг_господарства
+                  else "REFERENCE_ARTIFACT_INCOMPATIBLE_WITH_RUN"),
+        "snapshot_matches": збіг_знімка,
+        "farm_matches": збіг_господарства,
+        "artifact_declares_snapshot": версія is not None,
+        "artifact_declares_farm": господарство is not None,
+        "absence_is_not_zero_yield_or_gap": True,
+    }
+
+
+def прочитати_ґрунт_лише_свого_господарства(корінь, farm_id):
+    """Read private modelled soil by EXACT farm+registry provenance.
+
+    A historical common-root carrier is tolerated ONLY if it declares
+    the correct farm and the exact raw registry SHA-256. An arbitrary JSON,
+    a matching field code from another farm, or an older registry must
+    never become this farm's soil evidence. Unknown stays unknown.
+    """
+    root = pathlib.Path(корінь)
+    if (not isinstance(farm_id, str) or not farm_id.strip()
+            or farm_id != farm_id.strip()
+            or farm_id.startswith((".", "_"))
+            or any(c in farm_id for c in ("/", "\\", "\x00"))):
+        return {}, {"state": "SOIL_CARRIER_INVALID_FARM",
+                    "why": "unsafe or missing farm identity"}
+    registry_path = root / ДЖ.ДЖЕРЕЛА["field_registry"][0]
+    if not registry_path.is_file():
+        return {}, {"state": "SOIL_CARRIER_MISSING_REGISTRY",
+                    "why": "the canonical registry is missing"}
+    try:
+        raw = registry_path.read_bytes()
+        registry = json.loads(raw.decode("utf-8"))
+    except (OSError, ValueError, UnicodeError):
+        return {}, {"state": "SOIL_CARRIER_INVALID_REGISTRY"}
+    if not isinstance(registry, list):
+        return {}, {"state": "SOIL_CARRIER_INVALID_REGISTRY_SHAPE"}
+    known = {row.get("field_id") for row in registry
+             if isinstance(row, dict) and row.get("field_id")}
+    digest = hashlib.sha256(raw).hexdigest()
+    name = "ґрунт_модельований.json"
+    paths = (
+        (root / farm_id / "_АІК_звіт" / "ґрунт" / name, "FARM_SCOPED"),
+        (root / "_АІК_звіт" / "ґрунт" / name, "LEGACY_SHARED"),
+    )
+    rejected = []
+    for path, origin in paths:
+        if not path.exists():
+            continue
+        if path.is_symlink() or not path.is_file():
+            rejected.append("SOIL_CARRIER_SYMLINK_OR_NOT_FILE")
+            continue
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            rejected.append("SOIL_CARRIER_UNREADABLE")
+            continue
+        if not isinstance(doc, dict):
+            rejected.append("SOIL_CARRIER_INVALID_SCHEMA")
+            continue
+        prov, entries = doc.get("provenance"), doc.get("fields")
+        if not isinstance(prov, dict) or not isinstance(entries, dict):
+            rejected.append("SOIL_CARRIER_MISSING_PROVENANCE_OR_FIELDS")
+            continue
+        if prov.get("farm_id") != farm_id:
+            rejected.append("SOIL_CARRIER_DIFFERENT_OR_UNDECLARED_FARM")
+            continue
+        if prov.get("field_registry_sha256") != digest:
+            rejected.append("SOIL_CARRIER_DIFFERENT_OR_UNDECLARED_REGISTRY")
+            continue
+        values = {
+            key: dict(record, _provenance=prov)
+            for key, record in entries.items()
+            if key in known and isinstance(record, dict)}
+        return values, {
+            "state": "SOIL_CARRIER_EXACT_PROVENANCE_VERIFIED",
+            "origin": origin,
+            "farm_matches": True,
+            "registry_sha256_matches": True,
+            "modelled_field_records": len(values),
+            "unregistered_records_excluded": len(entries) - len(values),
+            "source_is_not_measured_lab": True,
+            "legacy_without_farm_provenance_is_rejected": True,
+        }
+    return {}, {
+        "state": ("SOIL_CARRIER_REJECTED_UNVERIFIED_PROVENANCE"
+                  if rejected else "SOIL_CARRIER_ABSENT"),
+        "rejected_reason_codes": sorted(set(rejected)),
+        "modelled_field_records": 0,
+        "missing_is_not_zero_soil": True,
+        "foreign_farm_values_attached": False,
+    }
+
+
 def зібрати(корінь, farm_id, terrain=None, артефакт_шлях=None,
-            профілі_шлях=None, добові_шлях=None):
+            профілі_шлях=None, добові_шлях=None, прийнятий_знімок=None):
     """Повний згорток фактів для девʼяти напрямів. Нічого не рахує наново."""
     корінь = pathlib.Path(корінь)
+    # АВТОРИТЕТ ЙДЕ ЗВИЧАЙНИМ ШЛЯХОМ, А НЕ ЛИШЕ З CLI.
+    #
+    # Приватний тест передавав `--accepted-snapshot` рукою, а продуктовий
+    # шлях API не передавав нічого — і відтворена діагностика могла
+    # виглядати прийнятою. Тепер, коли аргумент не названий, прогін сам
+    # читає приватний носій приймання: немає носія — немає авторитету.
+    # ЯВНИЙ АРГУМЕНТ — ТЕЖ ЗАЯВА, А НЕ АВТОРИТЕТ.
+    #
+    # Тут була друга хвіртка в тих самих воротах. Приватний носій уже
+    # звірявся з ухваленою зведеною таблицею, але CLI обходив звірку
+    # зовсім: достатньо було передати `--accepted-snapshot` з відпечатком
+    # САМОГО відтворення, і `клас_еталона` бачив збіг, видаючи
+    # `ACCEPTED_Y4_SNAPSHOT` на всіх 569 поле-сезонах. Разом із придатною
+    # ціною це відкрило б канонічні гроші на еталоні, якого ніхто не
+    # приймав — рівно те, що ці ворота мусять унеможливлювати.
+    #
+    # Тепер обидві дороги йдуть через той самий якір: ухвалений
+    # ідентифікатор версійованої зведеної таблиці. Явний аргумент може
+    # НАЗВАТИ діагностичну тожсамість порівняння, але авторитетом стає
+    # лише за збігу з ухваленим.
+    носій_приймання = None
+    if прийнятий_знімок:
+        # Explicit --accepted-snapshot is NOT a bypass around the
+        # Owner-approved summary: the exact same authority check applies.
+        прийнятий_знімок, носій_приймання = перевірити_явний_знімок(
+            прийнятий_знімок)
+    else:
+        прийнятий_знімок, носій_приймання = прийнятий_знімок_із_картотеки(
+            корінь, farm_id)
     terrain = рельєф(корінь, farm_id, terrain)
     контекст = ДЖ.прочитати(корінь, farm_id, "", terrain, (), _y0())
     p2 = _p2()
@@ -238,31 +594,144 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
         reference_artifact=артефакт_шлях, comparator_profiles=профілі_шлях)
     згорток = p2._згорток(корінь, контекст, args)
 
+    # ── ВІДСУТНІЙ НОСІЙ НЕ ВБИВАЄ ЕКРАНА ─────────────────────────────────
+    #
+    # Тут стояли два `raise FileNotFoundError` ПЕРЕД побудовою будь-якого
+    # payload: немає злитого артефакту еталона або профілів компаратора —
+    # і господарство не бачило жодного зі своїх 133 полів. Це суперечить
+    # правилу «усі поля лишаються в продукті»: поле не зникає через те,
+    # чого немає в допоміжному носії.
+    #
+    # ЧОМУ ЦЕ НЕ ПІДМІНА ПРОВАЛУ ТИШЕЮ. Початкова причина була слушна:
+    # без профілів водний компаратор не кваліфікується НІ на одному полі,
+    # і прогін показав би «води немає» там, де вона є. Тому відсутність
+    # носія не стає нулем і не стає доказом — вона стає НАЗВАНИМ станом
+    # `NOT_ESTABLISHED`, який їде у зведення й у приймання. Залежне число
+    # зникає разом із носієм; факт Y0, геометрія, погода й реєстр — ні.
+    деградація = {"degraded": False, "absent_carriers": [],
+                  "incompatible_carriers": [],
+                  "metrics_not_established": [],
+                  "absence_is_not_a_negative_proof": True}
+
+    def _немає(носій, шлях_, метрики, чому):
+        деградація["degraded"] = True
+        деградація["absent_carriers"].append(
+            {"carrier": носій, "path_tail": pathlib.Path(шлях_).name,
+             "why_it_matters": чому})
+        деградація["metrics_not_established"].extend(метрики)
+
     шлях = pathlib.Path(артефакт_шлях or (
         корінь / "_АІК_звіт" / "pipeline" / "out" / АРТЕФАКТ_ЕТАЛОНА))
-    if not шлях.exists():
-        raise FileNotFoundError(
-            "злитого артефакту екрана 03 немає: %s" % шлях)
-    артефакт = json.loads(шлях.read_text(encoding="utf-8"))
-    еталон_рядки = НД.рядки_еталона(артефакт)
-    конверти = ПВх.конверт_з_артефакту(артефакт)
+    if шлях.exists():
+        try:
+            артефакт = json.loads(шлях.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            # An unreadable private Y4 carrier must not hide 133 field
+            # identities or 569 Y0 facts behind a server exception.
+            # Its own reference rows remain fully unavailable.
+            артефакт = None
+        перевірка_носія = сумісність_носія_еталона(
+            артефакт, контекст.знімок, farm_id)
+        if перевірка_носія["compatible"]:
+            еталон_рядки = НД.рядки_еталона(артефакт)
+            конверти = ПВх.конверт_з_артефакту(артефакт)
+        else:
+            # Wrong farm/source Y4 is not an "absent carrier": it is
+            # a present but INCOMPATIBLE artifact. Do not use ANY of its
+            # field-crop-season numbers, P1/P2 envelopes or money flags.
+            # The 133 field identities and observed Y0 yields survive.
+            деградація["degraded"] = True
+            деградація["incompatible_carriers"].append({
+                "carrier": "screen_03_merged_reference_artifact",
+                "path_tail": шлях.name,
+                "source_compatibility": перевірка_носія,
+                "why_it_matters": (
+                    "the Y4 artifact declares a different farm or data "
+                    "snapshot, or declares neither; it cannot supply "
+                    "field reference, P1/P2 or canonical money for this run"),
+            })
+            деградація["metrics_not_established"].extend(
+                ["signed_deviation_t_ha", "shortfall_t_ha",
+                 "canonical_historical_shortfall", "P1_cause_assessment",
+                 "P2_strict_attribution"])
+            артефакт, еталон_рядки, конверти = None, {}, {}
+    else:
+        артефакт, еталон_рядки, конверти = None, {}, {}
+        _немає("screen_03_merged_reference_artifact", шлях,
+               ["signed_deviation_t_ha", "shortfall_t_ha",
+                "canonical_historical_shortfall", "P1_cause_assessment",
+                "P2_strict_attribution"],
+               "without the merged reference artifact there is no attainable "
+               "reference row, so every field-season reports "
+               "REFERENCE_NOT_ESTABLISHED and no canonical money: the "
+               "factual Y0 yield, the field registry, weather and geometry "
+               "stay on screen")
     сезони_артефакту = {к: в for к, в in еталон_рядки.items()}
 
     шлях_профілів = pathlib.Path(профілі_шлях or (
         корінь / "_АІК_звіт" / "validation" / "y4" / str(контекст.знімок)
         / ПРОФІЛІ_КОМПАРАТОРА))
-    if not шлях_профілів.exists():
-        # Без профілів водний компаратор не кваліфікується НІ на одному полі,
-        # і прогін тихо показав би «води немає» там, де вона є. Знімок у
-        # шляху не випадковий: профілі належать САМЕ цьому знімку даних.
-        raise FileNotFoundError(
-            "профілів компаратора для знімка %s немає: %s · прогін без них "
-            "дав би занижену воду, тому він не починається"
-            % (контекст.знімок, шлях_профілів))
     параметри_комп = {}
-    for культура, запис in json.loads(
-            шлях_профілів.read_text(encoding="utf-8")).items():
-        параметри_комп[культура] = p2.параметри_компаратора(запис)
+    if шлях_профілів.exists():
+        try:
+            записані_профілі = json.loads(
+                шлях_профілів.read_text(encoding="utf-8"))
+            if not isinstance(записані_профілі, dict):
+                raise ValueError("comparator_profiles is not a crop-keyed object")
+        except (OSError, ValueError):
+            записані_профілі = {}
+            деградація["degraded"] = True
+            деградація["incompatible_carriers"].append({
+                "carrier": "y4_comparator_profiles",
+                "path_tail": шлях_профілів.name,
+                "state": "COMPARATOR_CARRIER_UNREADABLE_OR_INVALID",
+                "why_it_matters": ("a damaged crop comparator cannot "
+                                   "qualify water or strict P2; Y0 facts "
+                                   "and field navigation remain available"),
+            })
+            деградація["metrics_not_established"].extend(
+                ["water_comparator_qualification", "P2_water_pressure_booking"])
+        for культура, запис in записані_профілі.items():
+            try:
+                параметри = p2.параметри_компаратора(запис)
+            except (ValueError, TypeError, KeyError):
+                параметри = None
+            if параметри is None:
+                деградація["degraded"] = True
+                деградація["incompatible_carriers"].append({
+                    "carrier": "y4_comparator_profiles",
+                    "state": "CROP_COMPARATOR_NOT_ADMISSIBLE",
+                    "crop": культура,
+                    "why_it_matters": ("this crop has no verifiable comparator "
+                                       "parameters; its strict P2 booking "
+                                       "must remain unestablished"),
+                })
+                деградація["metrics_not_established"].extend(
+                    ["water_comparator_qualification", "P2_water_pressure_booking"])
+                continue
+            параметри_комп[культура] = параметри
+    else:
+        # Знімок у шляху не випадковий: профілі належать САМЕ цьому знімку.
+        _немає("y4_comparator_profiles", шлях_профілів,
+               ["water_comparator_qualification",
+                "P2_water_pressure_booking"],
+               "without the comparator profiles of this very data snapshot "
+               "the water comparator qualifies on no field: that is NOT "
+               "evidence that water was fine, so the water metric is named "
+               "NOT_ESTABLISHED instead of zero")
+
+    # A private acceptance carrier or a CLI argument naming the correct
+    # public snapshot ID CANNOT, by itself, approve a newly recomputed Y4
+    # after estimator/comparator code has changed. The original files'
+    # digests must first be approved independently in the versioned Y4
+    # summary, and the private carrier must match actual farm/source/method.
+    if прийнятий_знімок:
+        original_proof = перевірити_прийняті_оригінали(
+            корінь, farm_id, контекст, шлях, шлях_профілів)
+        носій_приймання = dict(
+            носій_приймання or {}, original_artifact_proof=original_proof)
+        if not original_proof["original_y4_reference_verified"]:
+            прийнятий_знімок = None
 
     когорта = ПВх.глибокий_профіль(контекст)
     глибокі = set(когорта["fields"])
@@ -281,6 +750,10 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
         записи_p1.append(запис)
         if ціль["field"] not in глибокі:
             continue
+        if параметри_комп.get(ціль["crop"]) is None:
+            # Preserve P1 diagnostics. Never book strict water/P2 against
+            # an absent, unreadable or inadmissible crop comparator.
+            continue
         склад = p2.склад_цілі(контекст, кеш, ціль,
                               параметри_комп.get(ціль["crop"]),
                               p2._центри_артефакту(сезони_артефакту.get(ключ)))
@@ -293,6 +766,41 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
     from app.core.напрями import гроші as ГР
 
     ціни, ціни_провенанс = ГР.прочитати_ціни(корінь, farm_id)
+    # ПРИВАТНИЙ МОДЕЛЬОВАНИЙ ҒРУНТ · поза Git, із власним провенансом і
+    # власною звіркою проти лабораторії господарства. Немає шару — немає
+    # модельованого класу; рушій у мережу не ходить.
+    модельований, носій_ґрунту = прочитати_ґрунт_лише_свого_господарства(
+        корінь, farm_id)
+    if носій_ґрунту["state"] == "SOIL_CARRIER_REJECTED_UNVERIFIED_PROVENANCE":
+        деградація["degraded"] = True
+        деградація["incompatible_carriers"].append({
+            "carrier": "external_modelled_soil",
+            "state": носій_ґрунту["state"],
+            "reason_codes": носій_ґрунту["rejected_reason_codes"],
+            "why_it_matters": "the modelled-soil carrier has no verified "
+                              "farm and registry ownership: a neighbouring "
+                              "farm's SoilGrids pixel cannot become this "
+                              "field's soil context",
+        })
+    деградація["external_soil_carrier"] = носій_ґрунту
+    # ОГОЛОШЕНА ВЛАСНИКОМ ТЕХНОЛОГІЯ · приватний шар, та сама перевірка
+    # власності, що й у модельованого ґрунту: `farm_id` плюс точний
+    # SHA-256 сирих байтів канонічного реєстру. Оголошення сусіднього
+    # господарства не стає міжряддям цього поля.
+    from app.core.напрями import оголошена_практика as ОП
+
+    практика, носій_практики = ОП.прочитати(корінь, farm_id)
+    if носій_практики["state"] == ОП.НОСІЙ_ВІДХИЛЕНО:
+        деградація["degraded"] = True
+        деградація["incompatible_carriers"].append({
+            "carrier": "owner_declared_practice",
+            "state": носій_практики["state"],
+            "reason_codes": носій_практики.get("rejected_reason_codes"),
+            "why_it_matters": "a practice declaration that does not name "
+                              "this farm and this exact registry cannot "
+                              "supply a row spacing for these fields",
+        })
+    деградація["owner_declared_practice_carrier"] = носій_практики
     дані = НД.Дані(
         контекст=контекст, еталон_рядки=еталон_рядки,
         p1=НД.оцінки_p1(записи_p1), p2=НД.атрибуції_p2(розклади_p2),
@@ -303,6 +811,15 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
         захист=НД.шар_захисту(корінь),
         ціни=ціни, ціни_провенанс=ціни_провенанс, farm=farm_id,
         глибокі=глибокі, знімок=контекст.знімок,
+        # ПРИЙНЯТИЙ знімок еталона приходить ВХОДОМ прогону, а не
+        # домислюється методом: якщо відпечаток не збігся, еталон лишається
+        # явно попереднім, а канонічні грошові ворота — закритими.
+        прийнятий_знімок=прийнятий_знімок,
+        приймання_провенанс=носій_приймання,
+        деградація_носіїв=деградація,
+        ґрунт_модельований=модельований,
+        практика=практика,
+        практика_провенанс=носій_практики,
         вапнування_параметри=None)
     return дані, мапа, когорта, записи_p1, розклади_p2
 
@@ -310,20 +827,40 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
 def прогнати(args):
     дані, мапа, когорта, записи_p1, розклади_p2 = зібрати(
         args.private_root, args.farm_id, args.terrain,
-        args.reference_artifact, args.comparator_profiles, args.daily_weather)
+        args.reference_artifact, args.comparator_profiles, args.daily_weather,
+        getattr(args, "accepted_snapshot", None))
     глибокі = sorted(дані.глибокі)
+    # УСІ ПОЛЯ РЕЄСТРУ, А НЕ ГЛИБОКА КОГОРТА.
+    #
+    # Тут був продуктовий блокер: payload будувався лише для глибокої
+    # когорти, `api.py` індексував саме ці payload — і решта реальних полів
+    # господарства отримувала `FIELD_NOT_IN_COHORT`. Поле не має зникати з
+    # екрана через те, що в нього немає журналу операцій або лабораторного
+    # ґрунту: «глибокий профіль» — це ГЛИБИНА ДОКАЗУ, а не фільтр полів.
+    #
     # ЖИВА ТОЖСАМІСТЬ. Payload будується зі СПРАВЖНІМ канонічним кодом поля:
     # localhost показує господарству його власне поле, і жоден сезонний
     # розрахунок не відривається від поля, якому належить. Маскування —
     # не тут, а рівно на межі tracked-артефакту.
-    поля = [Е3.поле(ід, дані) for ід in глибокі]
-    зв = зведення(поля, дані, когорта, глибокі)
+    усі_поля = дані.поля()
+    поля = [Е3.поле(ід, дані) for ід in усі_поля]
+    зв = зведення(поля, дані, когорта, глибокі, усі_поля)
     зв.update({
         "coverage_matrix": матриця_покриття(поля),
         "price_authority": дані.ціни_провенанс,
         "run_schema": СХЕМА,
         "git_sha": git_sha(),
         "data_snapshot_id": дані.знімок,
+        "carrier_degradation": дані.деградація_носіїв,
+        "accepted_reference_authority": {
+            "accepted_snapshot_id": дані.прийнятий_знімок,
+            "run_snapshot_id": дані.знімок,
+            "verified": bool(дані.прийнятий_знімок)
+            and str(дані.прийнятий_знімок) == str(дані.знімок),
+            "carrier": дані.приймання_провенанс or {
+                "accepted_snapshot_id": дані.прийнятий_знімок,
+                "declared_by": "run argument"},
+            "canonical_money_opens_only_on_a_verified_match": True},
         "p1_targets": len(записи_p1),
         "p2_targets": len(розклади_p2),
         "privacy": ПРИВАТНІСТЬ_ЗВЕДЕННЯ,
@@ -331,8 +868,14 @@ def прогнати(args):
     return дані, мапа, поля, зв
 
 
-def зведення(поля, дані, когорта, глибокі):
-    """Неідентифікуючі агрегати прогону напрямів."""
+def зведення(поля, дані, когорта, глибокі, усі_поля=None):
+    """Неідентифікуючі агрегати прогону напрямів.
+
+    ДВА ЗНАМЕННИКИ, А НЕ ОДИН. `registry_fields` — усі поля господарства,
+    які продукт зобовʼязаний показати; `deep_profile_fields` — скільки з
+    них мають повний доказовий шар. Другий НІКОЛИ не підміняє першого.
+    """
+    усі_поля = list(усі_поля if усі_поля is not None else дані.поля())
     сезони = [с for п in поля for с in п["seasons"]]
     напрями = [н for с in сезони for н in с["directions"]]
     по_напряму = {}
@@ -430,14 +973,29 @@ def зведення(поля, дані, когорта, глибокі):
         "schema": СХЕМА,
         "contract": специфікація(),
         "evaluator_inputs": ОЦ.специфікація_оцінювачів(),
+        # ── ДВА ЗНАМЕННИКИ ПОЛІВ ─────────────────────────────────────
+        "registry_fields": len(усі_поля),
+        "fields_in_the_payload": len(поля),
+        "fields_with_a_completed_yield_history": sum(
+            1 for п in поля if п["crop_seasons_count"]),
+        "fields_without_a_completed_yield_history": sum(
+            1 for п in поля if not п["crop_seasons_count"]),
         "deep_profile_fields": len(глибокі),
+        "deep_profile_is_an_evidence_depth_not_a_field_filter": True,
+        "every_registry_field_is_in_the_payload": len(поля) == len(усі_поля),
+        "evidence_depth_distribution": {
+            "DEEP_PROFILE": sum(1 for п in поля
+                                if п.get("evidence_depth") == "DEEP_PROFILE"),
+            "PARTIAL_PROFILE": sum(
+                1 for п in поля
+                if п.get("evidence_depth") == "PARTIAL_PROFILE")},
         "deep_cohort_definition": {к: в for к, в in когорта.items()
                                    if к != "fields"},
         "field_seasons_evaluated": len(сезони),
-        "field_direction_evaluations": len(глибокі) * len(КЛЮЧІ),
+        "field_direction_evaluations": len(поля) * len(КЛЮЧІ),
         "field_season_direction_evaluations": len(напрями),
         "field_direction_denominator": "%d fields x %d directions" % (
-            len(глибокі), len(КЛЮЧІ)),
+            len(поля), len(КЛЮЧІ)),
         "field_season_direction_denominator": "%d field-seasons x %d "
                                               "directions" % (len(сезони),
                                                               len(КЛЮЧІ)),
@@ -676,6 +1234,11 @@ def main(argv=None):
     parser.add_argument("--daily-weather")
     parser.add_argument("--reference-artifact")
     parser.add_argument("--comparator-profiles")
+    parser.add_argument("--accepted-snapshot",
+                        help="відпечаток ПРИЙНЯТОГО знімка еталона. Якщо "
+                             "прогін відтворив інший, його результат "
+                             "лишається явно попереднім, а канонічні "
+                             "грошові ворота — закритими")
     parser.add_argument("--tracked-output-dir", type=pathlib.Path)
     parser.add_argument("--write-private", action="store_true")
     parser.add_argument("--example-field")
@@ -732,9 +1295,14 @@ def main(argv=None):
         print("FAIL: знакове відхилення розійшлось зі збереженим недобором:",
               зв["signed_yield_disagreeing_with_the_stored_shortfall"])
         return 1
-    print("PASS: екран 03 · напрями %s · полів %d · поле-сезонів %d"
-          % (дані.знімок, зв["deep_profile_fields"],
+    print("PASS: екран 03 · напрями %s · полів реєстру %d (із них глибоких "
+          "%d) · поле-сезонів %d"
+          % (дані.знімок, зв["registry_fields"], зв["deep_profile_fields"],
              зв["field_seasons_evaluated"]))
+    print("  поля: у payload %d · з історією врожаю %d · без історії %d"
+          % (зв["fields_in_the_payload"],
+             зв["fields_with_a_completed_yield_history"],
+             зв["fields_without_a_completed_yield_history"]))
     print("  оцінок поле×напрям: %d · поле-сезон×напрям: %d"
           % (зв["field_direction_evaluations"],
              зв["field_season_direction_evaluations"]))
@@ -759,7 +1327,7 @@ def main(argv=None):
         в = зв["by_direction"][ключ]
         print("  %-10s полів %2d/%2d · оцінок %3d · %s"
               % (ключ, в["fields_evaluated_on_at_least_one_season"],
-                 зв["deep_profile_fields"], в["field_season_evaluations"],
+                 зв["registry_fields"], в["field_season_evaluations"],
                  в["assessment_directions"]))
         м_н = зв["coverage_matrix"]["by_direction"][ключ]
         print("             числа %s (факти %d) · сценарії %d (у грн %d) · "

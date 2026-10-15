@@ -1,0 +1,2380 @@
+{
+  "notice": "INDEPENDENT_REFERENCE_FIXTURES_AND_CANDIDATE_PARAMETERS; NOT_A_SECOND_PRODUCTION_REGISTRY",
+  "version": "d1-method-qualification/2026-10-12.2",
+  "production_head": "7975d77c7e186ba4d863fc1854c608c630d714b5",
+  "cards": [
+    {
+      "id": "ref.maize.muranyi2015.table2",
+      "version": "2026-10-12.1",
+      "crop": "maize",
+      "components": [
+        "RATE",
+        "GENOTYPE"
+      ],
+      "source_url": "https://ojs.lib.unideb.hu/actaagrar/article/view/1862",
+      "doi": "10.34101/actaagrar/64/1862",
+      "location": "Table 2, printed p.54 / PDF p.4",
+      "read_level": "FULL_TEXT_TABLE_AND_RENDER",
+      "basis": "ESTABLISHED_PLANTS_PER_HA",
+      "output_metric": "GRAIN_T_HA_SOURCE_BASIS",
+      "source_domain": "Debrecen 2013; calcareous chernozem; four replicates; exact hybrid and row spacing",
+      "operative_dimensions": [
+        "plant_density",
+        "genotype",
+        "row_spacing"
+      ],
+      "not_modelled": [
+        "soil_profile_response",
+        "weather_trajectory_response",
+        "CEC",
+        "OM",
+        "nitrogen_response"
+      ],
+      "contexts": {
+        "row45": {
+          "source_group": "muranyi2013-row45",
+          "rows": [
+            [
+              "Sarolta",
+              50000,
+              10.8
+            ],
+            [
+              "Sarolta",
+              70000,
+              12.6
+            ],
+            [
+              "Sarolta",
+              90000,
+              12.9
+            ],
+            [
+              "NK Lucius",
+              50000,
+              12.1
+            ],
+            [
+              "NK Lucius",
+              70000,
+              14
+            ],
+            [
+              "NK Lucius",
+              90000,
+              13.7
+            ],
+            [
+              "P 9494",
+              50000,
+              16.7
+            ],
+            [
+              "P 9494",
+              70000,
+              17.5
+            ],
+            [
+              "P 9494",
+              90000,
+              17.7
+            ]
+          ]
+        },
+        "row76": {
+          "source_group": "muranyi2013-row76",
+          "rows": [
+            [
+              "Sarolta",
+              50000,
+              11.9
+            ],
+            [
+              "Sarolta",
+              70000,
+              12
+            ],
+            [
+              "Sarolta",
+              90000,
+              11.8
+            ],
+            [
+              "NK Lucius",
+              50000,
+              13.4
+            ],
+            [
+              "NK Lucius",
+              70000,
+              12.9
+            ],
+            [
+              "NK Lucius",
+              90000,
+              13.8
+            ],
+            [
+              "P 9494",
+              50000,
+              15.1
+            ],
+            [
+              "P 9494",
+              70000,
+              15.6
+            ],
+            [
+              "P 9494",
+              90000,
+              14.3
+            ]
+          ]
+        }
+      },
+      "uncertainty": "Point means only. Reported factor and interaction LSD are not a farm prediction interval. Harvest moisture basis not established here.",
+      "interpolation": "DISALLOWED",
+      "transfer": "NOT_PREAPPROVED; no plants=seeds equality; no FAO class substitution.",
+      "context_pairs": [
+        [
+          "row45",
+          "row76",
+          "ROW_SPACING"
+        ]
+      ],
+      "existing_target": "ev.maize.density.arms.hungary_chernozem.2015; extend existing exact-arm evidence, do not overwrite with a universal curve",
+      "qualified_scope": "SOURCE_DOMAIN_EXACT_ARMS"
+    },
+    {
+      "id": "ref.sunflower.hutianskyi2024.pairs",
+      "version": "2026-10-12.1",
+      "crop": "sunflower",
+      "components": [
+        "RATE",
+        "GENOTYPE"
+      ],
+      "source_url": "https://doi.org/10.30835/2413-7510.2024.318864",
+      "retrieval_url": "https://paperity.org/p/363323383/effect-of-seeding-rates-on-biometric-parameters-and-yield-of-new-sunflower-hybrids",
+      "doi": "10.30835/2413-7510.2024.318864",
+      "location": "Author abstract, reported N30P30K30 arms; article text reproduced by Paperity; author-upload abstract cross-check",
+      "read_level": "AUTHOR_ABSTRACT_REPRODUCTION_NOT_FULL_TABLE",
+      "basis": "GERMINABLE_SEEDS_PER_HA",
+      "output_metric": "SEED_T_HA_SOURCE_BASIS",
+      "source_domain": "2021/2023 Eastern Forest-Steppe Ukrainian trial; exact named hybrids and N30P30K30",
+      "operative_dimensions": [
+        "seeding_rate",
+        "genotype"
+      ],
+      "not_modelled": [
+        "weather_response",
+        "soil_response",
+        "fertilizer_response",
+        "joint_interaction"
+      ],
+      "contexts": {
+        "N30P30K30": {
+          "source_group": "hutianskyi2024-npk30",
+          "rows": [
+            [
+              "Yarylo",
+              40000,
+              2.07
+            ],
+            [
+              "Yarylo",
+              50000,
+              2.02
+            ],
+            [
+              "Khoryv",
+              40000,
+              2.24
+            ]
+          ]
+        }
+      },
+      "uncertainty": "No extracted sampling interval. Abstract-rounded means; no fourth corner.",
+      "interpolation": "DISALLOWED",
+      "transfer": "NOT_PREAPPROVED; germinable seed basis and identities required; source reproduction must not be labelled full-text read.",
+      "context_pairs": [],
+      "existing_target": "xm.sunflower.rate_response.v1; correct basis, keep published pairs separate from expert curve",
+      "qualified_scope": "ABSTRACT_REPORTED_EXACT_PAIRS_LOW"
+    },
+    {
+      "id": "ref.rye.yagmur2023.table4",
+      "version": "2026-10-12.1",
+      "crop": "winter_rye",
+      "components": [
+        "RATE"
+      ],
+      "source_url": "https://dergipark.org.tr/en/pub/mjavl/article/1168148",
+      "doi": "10.53518/mjavl.1168148",
+      "location": "Table 4, printed p.13 / PDF p.5; kg/decare converted x0.01 to t/ha",
+      "read_level": "FULL_TEXT_TABLE_AND_RENDER",
+      "basis": "SOWN_SEEDS_PER_SQ_M",
+      "output_metric": "GRAIN_T_HA_14PCT",
+      "source_domain": "Aslim95; Kirshehir Turkey; 2014/15 and 2015/16 means; non-irrigated; 3 replicates",
+      "operative_dimensions": [
+        "sown_rate",
+        "sowing_date"
+      ],
+      "not_modelled": [
+        "genotype_response",
+        "weather_trajectory_response",
+        "soil_response"
+      ],
+      "contexts": {
+        "oct01": {
+          "source_group": "yagmur-2yr-oct01",
+          "rows": [
+            [
+              "Aslim95",
+              300,
+              1.83
+            ],
+            [
+              "Aslim95",
+              400,
+              2.153
+            ],
+            [
+              "Aslim95",
+              500,
+              2.627
+            ],
+            [
+              "Aslim95",
+              600,
+              3.313
+            ]
+          ]
+        },
+        "oct15": {
+          "source_group": "yagmur-2yr-oct15",
+          "rows": [
+            [
+              "Aslim95",
+              300,
+              2.182
+            ],
+            [
+              "Aslim95",
+              400,
+              2.837
+            ],
+            [
+              "Aslim95",
+              500,
+              3.653
+            ],
+            [
+              "Aslim95",
+              600,
+              3.977
+            ]
+          ]
+        },
+        "nov01": {
+          "source_group": "yagmur-2yr-nov01",
+          "rows": [
+            [
+              "Aslim95",
+              300,
+              1.943
+            ],
+            [
+              "Aslim95",
+              400,
+              2.117
+            ],
+            [
+              "Aslim95",
+              500,
+              2.3
+            ],
+            [
+              "Aslim95",
+              600,
+              3.048
+            ]
+          ]
+        },
+        "nov15": {
+          "source_group": "yagmur-2yr-nov15",
+          "rows": [
+            [
+              "Aslim95",
+              300,
+              0.928
+            ],
+            [
+              "Aslim95",
+              400,
+              1.178
+            ],
+            [
+              "Aslim95",
+              500,
+              1.247
+            ],
+            [
+              "Aslim95",
+              600,
+              1.237
+            ]
+          ]
+        },
+        "dec01": {
+          "source_group": "yagmur-2yr-dec01",
+          "rows": [
+            [
+              "Aslim95",
+              300,
+              1.488
+            ],
+            [
+              "Aslim95",
+              400,
+              1.788
+            ],
+            [
+              "Aslim95",
+              500,
+              1.75
+            ],
+            [
+              "Aslim95",
+              600,
+              2.058
+            ]
+          ]
+        }
+      },
+      "uncertainty": "Rounded two-year means and Duncan grouping, not a prediction interval.",
+      "interpolation": "DISALLOWED",
+      "transfer": "NOT_PREAPPROVED; no automatic Ukrainian calendar or hybrid-rye transfer; no measured kg/count equivalence.",
+      "context_pairs": [
+        [
+          "oct01",
+          "oct15",
+          "SOWING_DATE"
+        ],
+        [
+          "oct01",
+          "nov15",
+          "SOWING_DATE"
+        ]
+      ],
+      "existing_target": "xm.winter_rye.rate_response.v1; replace unsupported optimum450 with source arms in an evidence record",
+      "qualified_scope": "SOURCE_DOMAIN_EXACT_ARMS",
+      "source_pdf_sha256": "d1484ec2c4c20fa38ac33ff12cf37bc2b820041918bd57a60cda4a4db31dcc68",
+      "extraction_note": "Final values transcribed and visually checked from publisher PDF p5, grain-yield column; PDF overrides earlier web-text extraction. Some printed marginal means differ slightly from reconstructed cell averages; retain published cells, no silent adjustment."
+    },
+    {
+      "id": "ref.wheat.ahdb2026.controls",
+      "version": "as-read-2026-10-12",
+      "crop": "winter_wheat",
+      "components": [
+        "GENOTYPE"
+      ],
+      "source_url": "https://ahdb.org.uk/knowledge-library/winter-wheat-recommended-and-candidate-lists",
+      "location": "Commentary 3 September 2026; 2026 fungicide-treated results; common control varieties",
+      "read_level": "OFFICIAL_RESULTS_COMMENTARY",
+      "basis": "GENOTYPE_IDENTITY",
+      "output_metric": "GRAIN_RELATIVE_PERCENT",
+      "source_domain": "UK fungicide-treated 2026; preliminary 26 trials; both chosen varieties are controls",
+      "operative_dimensions": [
+        "genotype"
+      ],
+      "not_modelled": [
+        "rate_response",
+        "weather_response",
+        "soil_response",
+        "fungicide_causal_effect"
+      ],
+      "contexts": {
+        "UK2026treated": {
+          "source_group": "ahdb-wheat-2026-treated-20260903",
+          "control_yield_t_ha": 9.56,
+          "control_id": "Skyfall+KWS Extase+LG Skyscraper+Bamford+Champion",
+          "rows": [
+            [
+              "KWS Extase",
+              null,
+              100
+            ],
+            [
+              "Skyfall",
+              null,
+              96
+            ]
+          ]
+        }
+      },
+      "uncertainty": "Rounded percentages, preliminary aggregate; no extracted pair-specific interval.",
+      "interpolation": "DISALLOWED",
+      "transfer": "NOT_PREAPPROVED; exact identity and quality/end-use feasible; grain ratio not generic genetics bonus.",
+      "context_pairs": [],
+      "existing_target": "new eligible genotype evidence in existing registry; existing genotype scenario consumer must execute, not merely detect it",
+      "qualified_scope": "COMPARABLE_SOURCE_INDEX_PAIR"
+    },
+    {
+      "id": "ref.rape.ahdb2026.seed_indices",
+      "version": "handbook2026-27-as-read-2026-10-12",
+      "crop": "winter_oilseed_rape",
+      "components": [
+        "GENOTYPE"
+      ],
+      "source_url": "https://projectblue.blob.core.windows.net/media/Default/Cereals%20%26%20Oilseeds/Recommended%20Lists/RL_Handbook26.27_WEB.pdf",
+      "location": "Printed p.42, Seed yield (% treated control), UK; NOT gross output",
+      "read_level": "FULL_TABLE_AND_RENDER",
+      "basis": "GENOTYPE_IDENTITY",
+      "output_metric": "SEED_RELATIVE_PERCENT",
+      "source_domain": "AHDB UK 2026/27 list, multi-year fungicide-treated aggregate",
+      "operative_dimensions": [
+        "genotype"
+      ],
+      "not_modelled": [
+        "rate_response",
+        "weather_response",
+        "soil_response",
+        "oil_premium",
+        "joint_interaction"
+      ],
+      "contexts": {
+        "UKtreated": {
+          "source_group": "ahdb-osr-202627-seed-treated-UK",
+          "control_yield_t_ha": 5,
+          "control_id": "shared treated control in the published seed-yield row",
+          "rows": [
+            [
+              "Turing",
+              null,
+              104
+            ],
+            [
+              "LG Armada",
+              null,
+              102
+            ]
+          ]
+        }
+      },
+      "uncertainty": "Point indices; table average LSD3.6 percentage points is not a pair-specific or transferred CI.",
+      "interpolation": "DISALLOWED",
+      "transfer": "NOT_PREAPPROVED; metric SEED_YIELD only. Regional lists and gross-output indices are not interchangeable.",
+      "context_pairs": [],
+      "existing_target": "new eligible genotype pair in existing registry",
+      "qualified_scope": "COMPARABLE_SOURCE_INDEX_PAIR"
+    },
+    {
+      "id": "ref.rye.ahdb2026.hybrid_indices",
+      "version": "handbook2026-27-as-read-2026-10-12",
+      "crop": "winter_rye",
+      "components": [
+        "GENOTYPE"
+      ],
+      "source_url": "https://projectblue.blob.core.windows.net/media/Default/Cereals%20%26%20Oilseeds/Recommended%20Lists/RL_Handbook26.27_WEB.pdf",
+      "location": "Printed p.37, Grain yield (% treated control), fungicide-treated",
+      "read_level": "FULL_TABLE_AND_RENDER",
+      "basis": "GENOTYPE_IDENTITY",
+      "output_metric": "GRAIN_RELATIVE_PERCENT",
+      "source_domain": "AHDB UK hybrid-rye descriptive list; chosen varieties each19trials",
+      "operative_dimensions": [
+        "genotype"
+      ],
+      "not_modelled": [
+        "rate_response",
+        "weather_response",
+        "soil_response",
+        "joint_interaction"
+      ],
+      "contexts": {
+        "UKtreated": {
+          "source_group": "ahdb-rye-202627-grain-treated",
+          "control_yield_t_ha": 10.3,
+          "control_id": "published treated control",
+          "rows": [
+            [
+              "KWS Tayo",
+              null,
+              101
+            ],
+            [
+              "KWS Serafino",
+              null,
+              96
+            ]
+          ]
+        }
+      },
+      "uncertainty": "Point indices; average LSD5.7 percentage points. Five-point difference is not evidence of established superiority.",
+      "interpolation": "DISALLOWED",
+      "transfer": "NOT_PREAPPROVED; two hybrid identities only; do not combine with population rye Aslim95 density response.",
+      "context_pairs": [],
+      "existing_target": "new eligible genotype pair in existing registry",
+      "qualified_scope": "COMPARABLE_SOURCE_INDEX_PAIR"
+    },
+    {
+      "id": "ref.wheat.spink1999.table1",
+      "version": "2026-10-12.2",
+      "crop": "winter_wheat",
+      "components": [
+        "RATE",
+        "GENOTYPE"
+      ],
+      "source_url": "https://d1hu4133i4rt3z.cloudfront.net/attachments/7/7043-8747a0b99a2d29aaf26fb88610cda221.pdf",
+      "location": "Table 1, PDF p.2",
+      "read_level": "FULL_TEXT_TABLE_AND_RENDER",
+      "basis": "SOWN_SEEDS_PER_SQ_M",
+      "output_metric": "GRAIN_T_HA_SOURCE_BASIS",
+      "source_domain": "UK ADAS/Sutton Bonington trials, 1997/1998; table does not give full site/date allocation",
+      "operative_dimensions": [
+        "sown_rate",
+        "genotype",
+        "trial_year"
+      ],
+      "contexts": {
+        "1997": {
+          "source_group": "spink1999-1997",
+          "rows": [
+            [
+              "ABBOT",
+              80,
+              9.8
+            ],
+            [
+              "ABBOT",
+              320,
+              10.8
+            ],
+            [
+              "AVALON",
+              80,
+              9.4
+            ],
+            [
+              "AVALON",
+              320,
+              9.8
+            ],
+            [
+              "BRIGADIER",
+              80,
+              10.9
+            ],
+            [
+              "BRIGADIER",
+              320,
+              11.6
+            ],
+            [
+              "BUSTER",
+              80,
+              10.4
+            ],
+            [
+              "BUSTER",
+              320,
+              10.6
+            ],
+            [
+              "CADENZA",
+              80,
+              11.1
+            ],
+            [
+              "CADENZA",
+              320,
+              11.3
+            ],
+            [
+              "CAXTON",
+              80,
+              10.2
+            ],
+            [
+              "CAXTON",
+              320,
+              10.4
+            ],
+            [
+              "CHARGER",
+              80,
+              10.5
+            ],
+            [
+              "CHARGER",
+              320,
+              10.8
+            ],
+            [
+              "CONSORT",
+              80,
+              11.5
+            ],
+            [
+              "CONSORT",
+              320,
+              11.4
+            ],
+            [
+              "CROFTER",
+              80,
+              10.6
+            ],
+            [
+              "CROFTER",
+              320,
+              11.2
+            ],
+            [
+              "DRAKE",
+              80,
+              11.1
+            ],
+            [
+              "DRAKE",
+              320,
+              11.5
+            ],
+            [
+              "HAVEN",
+              80,
+              11.1
+            ],
+            [
+              "HAVEN",
+              320,
+              11.8
+            ],
+            [
+              "MERCIA",
+              80,
+              9.2
+            ],
+            [
+              "MERCIA",
+              320,
+              9.4
+            ],
+            [
+              "RALEIGH",
+              80,
+              11.7
+            ],
+            [
+              "RALEIGH",
+              320,
+              11.5
+            ],
+            [
+              "RIALTO",
+              80,
+              10.9
+            ],
+            [
+              "RIALTO",
+              320,
+              11.0
+            ],
+            [
+              "RIBAND",
+              80,
+              11.2
+            ],
+            [
+              "RIBAND",
+              320,
+              11.5
+            ],
+            [
+              "SOISSONS",
+              80,
+              9.4
+            ],
+            [
+              "SOISSONS",
+              320,
+              9.4
+            ],
+            [
+              "SPARK",
+              80,
+              10.4
+            ],
+            [
+              "SPARK",
+              320,
+              10.9
+            ]
+          ],
+          "context_role": "joint_trial_year_not_isolated_weather"
+        },
+        "1998": {
+          "source_group": "spink1999-1998",
+          "rows": [
+            [
+              "ABBOT",
+              80,
+              7.8
+            ],
+            [
+              "ABBOT",
+              320,
+              7.7
+            ],
+            [
+              "AVALON",
+              80,
+              7.1
+            ],
+            [
+              "AVALON",
+              320,
+              6.9
+            ],
+            [
+              "BRIGADIER",
+              80,
+              9.4
+            ],
+            [
+              "BRIGADIER",
+              320,
+              9.2
+            ],
+            [
+              "BUSTER",
+              80,
+              8.3
+            ],
+            [
+              "BUSTER",
+              320,
+              8.1
+            ],
+            [
+              "CADENZA",
+              80,
+              8.6
+            ],
+            [
+              "CADENZA",
+              320,
+              8.3
+            ],
+            [
+              "CAXTON",
+              80,
+              7.8
+            ],
+            [
+              "CAXTON",
+              320,
+              7.8
+            ],
+            [
+              "CHARGER",
+              80,
+              8.8
+            ],
+            [
+              "CHARGER",
+              320,
+              8.5
+            ],
+            [
+              "CONSORT",
+              80,
+              9.5
+            ],
+            [
+              "CONSORT",
+              320,
+              9.5
+            ],
+            [
+              "DRAKE",
+              80,
+              8.9
+            ],
+            [
+              "DRAKE",
+              320,
+              9.1
+            ],
+            [
+              "EQUINOX",
+              80,
+              8.8
+            ],
+            [
+              "EQUINOX",
+              320,
+              8.5
+            ],
+            [
+              "HARRIER",
+              80,
+              9.5
+            ],
+            [
+              "HARRIER",
+              320,
+              9.2
+            ],
+            [
+              "HAVEN",
+              80,
+              9.5
+            ],
+            [
+              "HAVEN",
+              320,
+              9.3
+            ],
+            [
+              "MERCIA",
+              80,
+              7.4
+            ],
+            [
+              "MERCIA",
+              320,
+              7.1
+            ],
+            [
+              "REAPER",
+              80,
+              9.1
+            ],
+            [
+              "REAPER",
+              320,
+              8.4
+            ],
+            [
+              "RIALTO",
+              80,
+              8.8
+            ],
+            [
+              "RIALTO",
+              320,
+              9.1
+            ],
+            [
+              "RIBAND",
+              80,
+              9.24
+            ],
+            [
+              "RIBAND",
+              320,
+              9.0
+            ],
+            [
+              "SOISSONS",
+              80,
+              7.8
+            ],
+            [
+              "SOISSONS",
+              320,
+              6.8
+            ],
+            [
+              "SPARK",
+              80,
+              8.2
+            ],
+            [
+              "SPARK",
+              320,
+              7.7
+            ]
+          ],
+          "context_role": "joint_trial_year_not_isolated_weather"
+        }
+      },
+      "not_modelled": [
+        "isolated_soil_response",
+        "phase_weather_to_response_selector",
+        "CEC",
+        "OM"
+      ],
+      "uncertainty": "No arm SE or predictive interval supplied in this summary; incomplete cultivar panel. Historical varieties and sparse 80/320 endpoints cannot define a universal curve.",
+      "interpolation": "EXACT_ARMS_ONLY; interpolation evaluated separately, not silently admitted",
+      "transfer": "SOURCE_DOMAIN_ONLY; no automatic farm or arbitrary-genotype transfer",
+      "context_pairs": [
+        [
+          "1997",
+          "1998"
+        ]
+      ],
+      "reference_rule": "Pre-register explicit A and B; rate control fixed before seeing response; same genotype for RATE; same rate for GENOTYPE",
+      "farm_transfer_admitted": false
+    },
+    {
+      "id": "ref.rape.roques2016.table4",
+      "version": "2026-10-12.2",
+      "crop": "winter_oilseed_rape",
+      "components": [
+        "RATE",
+        "GENOTYPE"
+      ],
+      "source_url": "https://www.researchgate.net/publication/276235649_The_yield_response_of_oilseed_rape_to_plant_population_density",
+      "location": "Author full text, Table 4; DOI 10.1017/S0021859614001373",
+      "read_level": "FULL_TEXT_TABLE",
+      "basis": "SOWN_SEEDS_PER_SQ_M",
+      "output_metric": "SEED_T_HA_SOURCE_BASIS",
+      "source_domain": "8 UK winter-rape site-years 2008-2012; N220 kg/ha; 12.5 cm rows; 4 replicates; excludes the separate spring-rape trials",
+      "operative_dimensions": [
+        "sown_rate",
+        "genotype",
+        "joint_site_year"
+      ],
+      "contexts": {
+        "HM09": {
+          "source_group": "roques2016-HM09",
+          "rows": [
+            [
+              "Castille",
+              20,
+              4.71
+            ],
+            [
+              "Castille",
+              40,
+              4.74
+            ],
+            [
+              "Castille",
+              80,
+              4.54
+            ],
+            [
+              "Castille",
+              120,
+              4.37
+            ],
+            [
+              "Castille",
+              160,
+              4.2
+            ],
+            [
+              "Excalibur",
+              20,
+              4.61
+            ],
+            [
+              "Excalibur",
+              40,
+              4.75
+            ],
+            [
+              "Excalibur",
+              80,
+              4.54
+            ],
+            [
+              "Excalibur",
+              120,
+              4.37
+            ],
+            [
+              "Excalibur",
+              160,
+              4.31
+            ],
+            [
+              "PR45D03",
+              20,
+              4.46
+            ],
+            [
+              "PR45D03",
+              40,
+              4.5
+            ],
+            [
+              "PR45D03",
+              80,
+              4.42
+            ],
+            [
+              "PR45D03",
+              120,
+              4.38
+            ],
+            [
+              "PR45D03",
+              160,
+              4.24
+            ]
+          ],
+          "context_role": "joint_site_year_soil_weather_management",
+          "soil_group": "shallow_silty_clay_loam_over_chalk",
+          "spring_context": "source_other_year"
+        },
+        "HM10": {
+          "source_group": "roques2016-HM10",
+          "rows": [
+            [
+              "Castille",
+              10,
+              4.51
+            ],
+            [
+              "Castille",
+              20,
+              4.35
+            ],
+            [
+              "Castille",
+              40,
+              4.79
+            ],
+            [
+              "Castille",
+              80,
+              4.23
+            ],
+            [
+              "Castille",
+              160,
+              4.39
+            ],
+            [
+              "Excalibur",
+              10,
+              4.4
+            ],
+            [
+              "Excalibur",
+              20,
+              4.37
+            ],
+            [
+              "Excalibur",
+              40,
+              4.61
+            ],
+            [
+              "Excalibur",
+              80,
+              4.31
+            ],
+            [
+              "Excalibur",
+              160,
+              3.91
+            ],
+            [
+              "PR45D03",
+              10,
+              4.81
+            ],
+            [
+              "PR45D03",
+              20,
+              4.67
+            ],
+            [
+              "PR45D03",
+              40,
+              4.97
+            ],
+            [
+              "PR45D03",
+              80,
+              4.68
+            ],
+            [
+              "PR45D03",
+              160,
+              4.51
+            ]
+          ],
+          "context_role": "joint_site_year_soil_weather_management",
+          "soil_group": "shallow_silty_clay_loam_over_chalk",
+          "spring_context": "source_other_year"
+        },
+        "HM11": {
+          "source_group": "roques2016-HM11",
+          "rows": [
+            [
+              "Castille",
+              10,
+              1.81
+            ],
+            [
+              "Castille",
+              20,
+              1.84
+            ],
+            [
+              "Castille",
+              40,
+              2.2
+            ],
+            [
+              "Castille",
+              80,
+              2.28
+            ],
+            [
+              "Castille",
+              160,
+              2.62
+            ],
+            [
+              "Excalibur",
+              10,
+              2.32
+            ],
+            [
+              "Excalibur",
+              20,
+              2.69
+            ],
+            [
+              "Excalibur",
+              40,
+              2.86
+            ],
+            [
+              "Excalibur",
+              80,
+              3.58
+            ],
+            [
+              "Excalibur",
+              160,
+              3.25
+            ]
+          ],
+          "context_role": "joint_site_year_soil_weather_management",
+          "soil_group": "shallow_silty_clay_loam_over_chalk",
+          "spring_context": "very_dry_March_April"
+        },
+        "RM11": {
+          "source_group": "roques2016-RM11",
+          "rows": [
+            [
+              "Castille",
+              10,
+              3.55
+            ],
+            [
+              "Castille",
+              20,
+              4.25
+            ],
+            [
+              "Castille",
+              40,
+              4.33
+            ],
+            [
+              "Castille",
+              80,
+              4.79
+            ],
+            [
+              "Castille",
+              160,
+              4.44
+            ],
+            [
+              "Excalibur",
+              10,
+              4.46
+            ],
+            [
+              "Excalibur",
+              20,
+              5.08
+            ],
+            [
+              "Excalibur",
+              40,
+              4.97
+            ],
+            [
+              "Excalibur",
+              80,
+              5.07
+            ],
+            [
+              "Excalibur",
+              160,
+              4.79
+            ]
+          ],
+          "context_role": "joint_site_year_soil_weather_management",
+          "soil_group": "silty_clay_loam",
+          "spring_context": "very_dry_March_April"
+        },
+        "TT11": {
+          "source_group": "roques2016-TT11",
+          "rows": [
+            [
+              "Catana",
+              10,
+              2.62
+            ],
+            [
+              "Catana",
+              20,
+              2.69
+            ],
+            [
+              "Catana",
+              40,
+              3.26
+            ],
+            [
+              "Catana",
+              80,
+              3.59
+            ],
+            [
+              "Catana",
+              160,
+              3.82
+            ],
+            [
+              "Excalibur",
+              10,
+              3.35
+            ],
+            [
+              "Excalibur",
+              20,
+              3.43
+            ],
+            [
+              "Excalibur",
+              40,
+              4.12
+            ],
+            [
+              "Excalibur",
+              80,
+              4.09
+            ],
+            [
+              "Excalibur",
+              160,
+              4.02
+            ]
+          ],
+          "context_role": "joint_site_year_soil_weather_management",
+          "soil_group": "silty_clay_loam",
+          "spring_context": "very_dry_March_April"
+        },
+        "HM12": {
+          "source_group": "roques2016-HM12",
+          "rows": [
+            [
+              "Castille",
+              10,
+              2.74
+            ],
+            [
+              "Castille",
+              20,
+              3.43
+            ],
+            [
+              "Castille",
+              40,
+              3.47
+            ],
+            [
+              "Castille",
+              80,
+              3.51
+            ],
+            [
+              "Castille",
+              160,
+              3.48
+            ],
+            [
+              "Excalibur",
+              10,
+              3.28
+            ],
+            [
+              "Excalibur",
+              20,
+              3.42
+            ],
+            [
+              "Excalibur",
+              40,
+              3.57
+            ],
+            [
+              "Excalibur",
+              80,
+              3.43
+            ],
+            [
+              "Excalibur",
+              160,
+              3.4
+            ]
+          ],
+          "context_role": "joint_site_year_soil_weather_management",
+          "soil_group": "shallow_silty_clay_loam_over_chalk",
+          "spring_context": "wet_spring"
+        },
+        "RM12": {
+          "source_group": "roques2016-RM12",
+          "rows": [
+            [
+              "Castille",
+              10,
+              3.2
+            ],
+            [
+              "Castille",
+              20,
+              3.56
+            ],
+            [
+              "Castille",
+              40,
+              3.75
+            ],
+            [
+              "Castille",
+              80,
+              3.95
+            ],
+            [
+              "Castille",
+              160,
+              3.51
+            ],
+            [
+              "Excalibur",
+              10,
+              4.36
+            ],
+            [
+              "Excalibur",
+              20,
+              4.26
+            ],
+            [
+              "Excalibur",
+              40,
+              4.34
+            ],
+            [
+              "Excalibur",
+              80,
+              3.62
+            ],
+            [
+              "Excalibur",
+              160,
+              2.73
+            ]
+          ],
+          "context_role": "joint_site_year_soil_weather_management",
+          "soil_group": "silty_clay_loam",
+          "spring_context": "wet_spring"
+        },
+        "TT12": {
+          "source_group": "roques2016-TT12",
+          "rows": [
+            [
+              "Castille",
+              10,
+              3.62
+            ],
+            [
+              "Castille",
+              20,
+              3.67
+            ],
+            [
+              "Castille",
+              40,
+              3.75
+            ],
+            [
+              "Castille",
+              80,
+              3.79
+            ],
+            [
+              "Castille",
+              160,
+              3.8
+            ],
+            [
+              "Excalibur",
+              10,
+              3.66
+            ],
+            [
+              "Excalibur",
+              20,
+              3.97
+            ],
+            [
+              "Excalibur",
+              40,
+              3.94
+            ],
+            [
+              "Excalibur",
+              80,
+              3.88
+            ],
+            [
+              "Excalibur",
+              160,
+              3.78
+            ]
+          ],
+          "context_role": "joint_site_year_soil_weather_management",
+          "soil_group": "silty_clay_loam",
+          "spring_context": "wet_spring"
+        }
+      },
+      "not_modelled": [
+        "isolated_soil_response",
+        "phase_weather_to_response_selector",
+        "CEC",
+        "OM"
+      ],
+      "uncertainty": "Reported SEDs are not farm prediction intervals. Seed yield at 91% dry matter (9% moisture). Site-year contrasts do not identify separate soil or weather causality. Table transcribed from author full-text extraction; no local PDF render.",
+      "interpolation": "EXACT_ARMS_ONLY; interpolation evaluated separately, not silently admitted",
+      "transfer": "SOURCE_DOMAIN_ONLY; no automatic farm or arbitrary-genotype transfer",
+      "context_pairs": [
+        [
+          "HM11",
+          "HM12"
+        ],
+        [
+          "RM11",
+          "RM12"
+        ],
+        [
+          "TT11",
+          "TT12"
+        ]
+      ],
+      "reference_rule": "Pre-register explicit A and B; rate control fixed before seeing response; same genotype for RATE; same rate for GENOTYPE",
+      "farm_transfer_admitted": false,
+      "source_moisture_percent": 9,
+      "publisher_url": "https://www.cambridge.org/core/journals/journal-of-agricultural-science/article/abs/yield-response-of-oilseed-rape-to-plant-population-density/29C7F54A87F8A6EA8F4365BBE48395A5"
+    },
+    {
+      "id": "ref.soy.prochazka2026.table3",
+      "version": "2026-10-12.2",
+      "crop": "soybean",
+      "components": [
+        "RATE",
+        "GENOTYPE"
+      ],
+      "source_url": "https://pse.agriculturejournals.cz/pdfs/pse/2026/06/03.pdf",
+      "location": "Table 3, printed p.384 / PDF p.5; DOI 10.17221/179/2026-PSE",
+      "read_level": "FULL_TEXT_TABLE_AND_RENDER",
+      "basis": "GERMINABLE_SEEDS_PER_SQ_M",
+      "output_metric": "SEED_T_DM_HA",
+      "source_domain": "Czechia 2023/2024; MG00 Satelia/Tertia; precision planting; 50 cm rows; field strip design",
+      "operative_dimensions": [
+        "germinable_rate",
+        "genotype",
+        "trial_year"
+      ],
+      "contexts": {
+        "2023": {
+          "source_group": "prochazka2026-2023",
+          "rows": [
+            [
+              "Satelia",
+              20,
+              2.73
+            ],
+            [
+              "Satelia",
+              40,
+              2.442
+            ],
+            [
+              "Satelia",
+              60,
+              2.183
+            ],
+            [
+              "Satelia",
+              80,
+              2.348
+            ],
+            [
+              "Tertia",
+              20,
+              2.411
+            ],
+            [
+              "Tertia",
+              40,
+              2.632
+            ],
+            [
+              "Tertia",
+              60,
+              2.929
+            ],
+            [
+              "Tertia",
+              80,
+              2.332
+            ]
+          ],
+          "context_role": "joint_trial_year"
+        },
+        "2024": {
+          "source_group": "prochazka2026-2024",
+          "rows": [
+            [
+              "Satelia",
+              20,
+              1.85
+            ],
+            [
+              "Satelia",
+              40,
+              1.766
+            ],
+            [
+              "Satelia",
+              60,
+              1.981
+            ],
+            [
+              "Satelia",
+              80,
+              2.123
+            ],
+            [
+              "Tertia",
+              20,
+              1.912
+            ],
+            [
+              "Tertia",
+              40,
+              1.895
+            ],
+            [
+              "Tertia",
+              60,
+              1.94
+            ],
+            [
+              "Tertia",
+              80,
+              2.23
+            ]
+          ],
+          "context_role": "joint_trial_year"
+        }
+      },
+      "not_modelled": [
+        "isolated_soil_response",
+        "phase_weather_to_response_selector",
+        "CEC",
+        "OM"
+      ],
+      "uncertainty": "All within-genotype rate yield means share significance letter a. Four segments per strip are sampling units, not independently randomized treatment replicates. Means are descriptive; differences must not be sold as proven gains. kg/ha DRY MATTER converted to t/ha; no automatic commercial-moisture equality.",
+      "interpolation": "EXACT_ARMS_ONLY; interpolation evaluated separately, not silently admitted",
+      "transfer": "SOURCE_DOMAIN_ONLY; no automatic farm or arbitrary-genotype transfer",
+      "context_pairs": [
+        [
+          "2023",
+          "2024"
+        ]
+      ],
+      "reference_rule": "Pre-register explicit A and B; rate control fixed before seeing response; same genotype for RATE; same rate for GENOTYPE",
+      "farm_transfer_admitted": false,
+      "source_moisture_percent": 0,
+      "inference_limit": "DESCRIPTIVE_MEAN_CONTRAST; NO_PROVEN_RATE_BENEFIT"
+    },
+    {
+      "id": "ref.pea.mills2024.table3.N0S0",
+      "version": "2026-10-12.2",
+      "crop": "pea",
+      "components": [
+        "RATE",
+        "GENOTYPE"
+      ],
+      "source_url": "https://www.researchgate.net/publication/376692549_Seeding_rate_and_sulfur_drive_field_pea_yields_in_the_Maritime_region_of_Canada",
+      "location": "Table 3, pp.197-198; DOI 10.1139/CJPS-2023-0124",
+      "read_level": "FULL_TEXT_TABLE",
+      "basis": "GERMINABLE_SEEDS_PER_SQ_M",
+      "output_metric": "GRAIN_T_HA_SOURCE_BASIS",
+      "source_domain": "Harrington PEI 2017/2018; light sandy loam podzol; barley predecessor; Latinized split-split plot; 3 replicate blocks each year",
+      "operative_dimensions": [
+        "germinable_rate",
+        "genotype"
+      ],
+      "contexts": {
+        "N0S0": {
+          "source_group": "mills2017-2018-N0S0",
+          "rows": [
+            [
+              "CDC Raezer",
+              75,
+              4.51
+            ],
+            [
+              "CDC Raezer",
+              100,
+              4.547
+            ],
+            [
+              "CDC Raezer",
+              125,
+              4.657
+            ],
+            [
+              "CDC Saffron",
+              75,
+              4.627
+            ],
+            [
+              "CDC Saffron",
+              100,
+              4.857
+            ],
+            [
+              "CDC Saffron",
+              125,
+              4.878
+            ],
+            [
+              "CDC Limerick",
+              75,
+              4.436
+            ],
+            [
+              "CDC Limerick",
+              100,
+              4.895
+            ],
+            [
+              "CDC Limerick",
+              125,
+              4.814
+            ],
+            [
+              "AAC Lacombe",
+              75,
+              4.324
+            ],
+            [
+              "AAC Lacombe",
+              100,
+              4.827
+            ],
+            [
+              "AAC Lacombe",
+              125,
+              5.487
+            ]
+          ]
+        }
+      },
+      "not_modelled": [
+        "isolated_soil_response",
+        "phase_weather_to_response_selector",
+        "CEC",
+        "OM"
+      ],
+      "uncertainty": "Least-square means over years, n6 per cell, source grand SEM220.7 kg/ha; covariance unavailable, so not pair CI. Main cultivar effect ns; rate×cultivar linear contrast p=.037 does not prove every individual pair. Source table moisture around10%; no uniform moisture normalization established here. Germination-adjusted seed targets are not achieved plants.",
+      "interpolation": "EXACT_ARMS_ONLY; interpolation evaluated separately, not silently admitted",
+      "transfer": "SOURCE_DOMAIN_ONLY; no automatic farm or arbitrary-genotype transfer",
+      "context_pairs": [],
+      "reference_rule": "Pre-register explicit A and B; rate control fixed before seeing response; same genotype for RATE; same rate for GENOTYPE",
+      "farm_transfer_admitted": false,
+      "publisher_url": "https://doi.org/10.1139/CJPS-2023-0124",
+      "excluded_arms": "Nonzero sulfur: methods and figure25 vs extracted table15; K/Mg coapplication also precludes isolated sulfur effect."
+    },
+    {
+      "id": "ref.buckwheat.berdin.fig1-2",
+      "version": "2026-10-12.2",
+      "crop": "buckwheat",
+      "components": [
+        "RATE",
+        "GENOTYPE"
+      ],
+      "source_url": "https://repo.snau.edu.ua/bitstream/123456789/6559/1/10.pdf",
+      "location": "Berdin/Strakholis/Klitsenko, figures1-2, PDF p.3; trials2013-2016; publication year not established from PDF",
+      "read_level": "FULL_TEXT_FIGURE_LABELS_AND_RENDER",
+      "basis": "REPORTED_SEEDS_PER_SQ_M_VIABILITY_UNSPECIFIED",
+      "output_metric": "GRAIN_T_HA_14PCT",
+      "source_domain": "NE forest-steppe Ukraine; chernozem; two named varieties; 15/45 cm rows; means across2013-2016",
+      "operative_dimensions": [
+        "reported_seeding_rate",
+        "genotype",
+        "row_spacing"
+      ],
+      "contexts": {
+        "row15": {
+          "source_group": "berdin2013-2016-row15",
+          "rows": [
+            [
+              "Ювілейна 100",
+              200,
+              1.25
+            ],
+            [
+              "Ювілейна 100",
+              250,
+              1.37
+            ],
+            [
+              "Ювілейна 100",
+              300,
+              1.74
+            ],
+            [
+              "Ювілейна 100",
+              350,
+              1.6
+            ],
+            [
+              "Ювілейна 100",
+              400,
+              1.37
+            ],
+            [
+              "Слобожанка",
+              200,
+              1.42
+            ],
+            [
+              "Слобожанка",
+              250,
+              1.46
+            ],
+            [
+              "Слобожанка",
+              300,
+              1.68
+            ],
+            [
+              "Слобожанка",
+              350,
+              1.5
+            ],
+            [
+              "Слобожанка",
+              400,
+              1.4
+            ]
+          ]
+        },
+        "row45": {
+          "source_group": "berdin2013-2016-row45",
+          "rows": [
+            [
+              "Ювілейна 100",
+              200,
+              1.34
+            ],
+            [
+              "Ювілейна 100",
+              250,
+              1.69
+            ],
+            [
+              "Ювілейна 100",
+              300,
+              1.43
+            ],
+            [
+              "Ювілейна 100",
+              350,
+              1.35
+            ],
+            [
+              "Ювілейна 100",
+              400,
+              1.25
+            ],
+            [
+              "Слобожанка",
+              200,
+              1.81
+            ],
+            [
+              "Слобожанка",
+              250,
+              1.7
+            ],
+            [
+              "Слобожанка",
+              300,
+              1.6
+            ],
+            [
+              "Слобожанка",
+              350,
+              1.56
+            ],
+            [
+              "Слобожанка",
+              400,
+              1.47
+            ]
+          ]
+        }
+      },
+      "not_modelled": [
+        "isolated_soil_response",
+        "phase_weather_to_response_selector",
+        "CEC",
+        "OM"
+      ],
+      "uncertainty": "Yield normalized by authors to14% moisture and seed purity; centners/ha divided by10. Figure labels read visually. Seed count reported as million pieces/ha; germination correction not explicit. No SE/LSD for these bars supplied. Do not infer year-specific climate coefficients from pooled means.",
+      "interpolation": "EXACT_ARMS_ONLY; interpolation evaluated separately, not silently admitted",
+      "transfer": "SOURCE_DOMAIN_ONLY; no automatic farm or arbitrary-genotype transfer",
+      "context_pairs": [
+        [
+          "row15",
+          "row45"
+        ]
+      ],
+      "reference_rule": "Pre-register explicit A and B; rate control fixed before seeing response; same genotype for RATE; same rate for GENOTYPE",
+      "farm_transfer_admitted": false,
+      "source_moisture_percent": 14
+    },
+    {
+      "id": "ref.buckwheat.poltoretsky2012.table1",
+      "version": "2026-10-12.2",
+      "crop": "buckwheat",
+      "components": [
+        "GENOTYPE"
+      ],
+      "source_url": "https://www.pdau.edu.ua/sites/default/files/visnyk/2012/01/55.pdf",
+      "location": "Table1, printed p.58 / PDF p.4",
+      "read_level": "FULL_TEXT_TABLE_AND_RENDER",
+      "basis": "GERMINABLE_SEEDS_PER_SQ_M",
+      "output_metric": "GRAIN_T_HA_SOURCE_BASIS",
+      "source_domain": "Uman, Ukraine2009-2011; podzolized heavy-loam chernozem; 3.5% humus; pH KCl6.2; 3 replicates, sequential plot placement; fixed300 germinable seeds/m2",
+      "operative_dimensions": [
+        "genotype",
+        "joint_trial_year",
+        "row_spacing"
+      ],
+      "contexts": {
+        "2009-row15": {
+          "source_group": "poltoretsky2012-2009-row15",
+          "rows": [
+            [
+              "Єлєна",
+              300,
+              1.42
+            ],
+            [
+              "Амазонка",
+              300,
+              1.34
+            ]
+          ],
+          "context_role": "joint_year_plus_fixed_row",
+          "year": "2009",
+          "row_spacing_cm": 15
+        },
+        "2009-row30": {
+          "source_group": "poltoretsky2012-2009-row30",
+          "rows": [
+            [
+              "Єлєна",
+              300,
+              1.55
+            ],
+            [
+              "Амазонка",
+              300,
+              1.45
+            ]
+          ],
+          "context_role": "joint_year_plus_fixed_row",
+          "year": "2009",
+          "row_spacing_cm": 30
+        },
+        "2009-row45": {
+          "source_group": "poltoretsky2012-2009-row45",
+          "rows": [
+            [
+              "Єлєна",
+              300,
+              1.51
+            ],
+            [
+              "Амазонка",
+              300,
+              1.43
+            ]
+          ],
+          "context_role": "joint_year_plus_fixed_row",
+          "year": "2009",
+          "row_spacing_cm": 45
+        },
+        "2010-row15": {
+          "source_group": "poltoretsky2012-2010-row15",
+          "rows": [
+            [
+              "Єлєна",
+              300,
+              1.78
+            ],
+            [
+              "Амазонка",
+              300,
+              1.7
+            ]
+          ],
+          "context_role": "joint_year_plus_fixed_row",
+          "year": "2010",
+          "row_spacing_cm": 15
+        },
+        "2010-row30": {
+          "source_group": "poltoretsky2012-2010-row30",
+          "rows": [
+            [
+              "Єлєна",
+              300,
+              2.37
+            ],
+            [
+              "Амазонка",
+              300,
+              2.29
+            ]
+          ],
+          "context_role": "joint_year_plus_fixed_row",
+          "year": "2010",
+          "row_spacing_cm": 30
+        },
+        "2010-row45": {
+          "source_group": "poltoretsky2012-2010-row45",
+          "rows": [
+            [
+              "Єлєна",
+              300,
+              2.15
+            ],
+            [
+              "Амазонка",
+              300,
+              2.08
+            ]
+          ],
+          "context_role": "joint_year_plus_fixed_row",
+          "year": "2010",
+          "row_spacing_cm": 45
+        },
+        "2011-row15": {
+          "source_group": "poltoretsky2012-2011-row15",
+          "rows": [
+            [
+              "Єлєна",
+              300,
+              1.64
+            ],
+            [
+              "Амазонка",
+              300,
+              1.65
+            ]
+          ],
+          "context_role": "joint_year_plus_fixed_row",
+          "year": "2011",
+          "row_spacing_cm": 15
+        },
+        "2011-row30": {
+          "source_group": "poltoretsky2012-2011-row30",
+          "rows": [
+            [
+              "Єлєна",
+              300,
+              2.03
+            ],
+            [
+              "Амазонка",
+              300,
+              1.91
+            ]
+          ],
+          "context_role": "joint_year_plus_fixed_row",
+          "year": "2011",
+          "row_spacing_cm": 30
+        },
+        "2011-row45": {
+          "source_group": "poltoretsky2012-2011-row45",
+          "rows": [
+            [
+              "Єлєна",
+              300,
+              2.24
+            ],
+            [
+              "Амазонка",
+              300,
+              2.2
+            ]
+          ],
+          "context_role": "joint_year_plus_fixed_row",
+          "year": "2011",
+          "row_spacing_cm": 45
+        }
+      },
+      "not_modelled": [
+        "isolated_soil_response",
+        "phase_weather_to_response_selector",
+        "CEC",
+        "OM"
+      ],
+      "uncertainty": "Source grain centners/ha divided by10; moisture basis not specified here. Sequential, not randomized plot allocation. Article percentages of factors are ANOVA summaries, never field loss shares. Single rate cannot identify rate response.",
+      "interpolation": "EXACT_ARMS_ONLY; interpolation evaluated separately, not silently admitted",
+      "transfer": "SOURCE_DOMAIN_ONLY; no automatic farm or arbitrary-genotype transfer",
+      "context_pairs": [
+        [
+          "2009-row15",
+          "2011-row15"
+        ],
+        [
+          "2009-row30",
+          "2011-row30"
+        ]
+      ],
+      "reference_rule": "Pre-register explicit A and B; rate control fixed before seeing response; same genotype for RATE; same rate for GENOTYPE",
+      "farm_transfer_admitted": false
+    },
+    {
+      "id": "ref.wheat.vinyukov2025.table2",
+      "version": "2026-10-12.2",
+      "crop": "winter_wheat",
+      "components": [
+        "RATE",
+        "GENOTYPE"
+      ],
+      "source_url": "https://eprints.zu.edu.ua/44770/1/17.pdf",
+      "location": "Table2, printed p.159 / PDF p.5; DOI10.32782/naturaljournal.12.2025.15",
+      "read_level": "FULL_TEXT_TABLE_AND_RENDER",
+      "basis": "REPORTED_SEEDS_PER_SQ_M_VIABILITY_UNSPECIFIED",
+      "output_metric": "GRAIN_T_HA_SOURCE_BASIS",
+      "source_domain": "Northern Steppe Ukraine2021-2024; heavy-loam chernozem,humus4.5%; 3 replicates with systematic plot allocation; Vezha/Yuzovska only",
+      "operative_dimensions": [
+        "reported_seeding_rate",
+        "genotype",
+        "joint_trial_year"
+      ],
+      "contexts": {
+        "2021": {
+          "source_group": "vinyukov2025-2021",
+          "rows": [
+            [
+              "Вежа",
+              150,
+              4.0
+            ],
+            [
+              "Вежа",
+              250,
+              4.8
+            ],
+            [
+              "Вежа",
+              350,
+              5.9
+            ],
+            [
+              "Вежа",
+              450,
+              6.7
+            ],
+            [
+              "Вежа",
+              550,
+              6.9
+            ],
+            [
+              "Вежа",
+              650,
+              6.0
+            ],
+            [
+              "Юзовська",
+              150,
+              4.3
+            ],
+            [
+              "Юзовська",
+              250,
+              5.1
+            ],
+            [
+              "Юзовська",
+              350,
+              7.0
+            ],
+            [
+              "Юзовська",
+              450,
+              7.3
+            ],
+            [
+              "Юзовська",
+              550,
+              7.1
+            ],
+            [
+              "Юзовська",
+              650,
+              6.1
+            ]
+          ],
+          "context_role": "joint_trial_year",
+          "weather_description": "source_year"
+        },
+        "2022": {
+          "source_group": "vinyukov2025-2022",
+          "rows": [
+            [
+              "Вежа",
+              150,
+              6.6
+            ],
+            [
+              "Вежа",
+              250,
+              7.2
+            ],
+            [
+              "Вежа",
+              350,
+              6.2
+            ],
+            [
+              "Вежа",
+              450,
+              6.4
+            ],
+            [
+              "Вежа",
+              550,
+              5.1
+            ],
+            [
+              "Вежа",
+              650,
+              5.0
+            ],
+            [
+              "Юзовська",
+              150,
+              6.3
+            ],
+            [
+              "Юзовська",
+              250,
+              6.6
+            ],
+            [
+              "Юзовська",
+              350,
+              7.1
+            ],
+            [
+              "Юзовська",
+              450,
+              6.5
+            ],
+            [
+              "Юзовська",
+              550,
+              5.6
+            ],
+            [
+              "Юзовська",
+              650,
+              5.7
+            ]
+          ],
+          "context_role": "joint_trial_year",
+          "weather_description": "source_year"
+        },
+        "2023": {
+          "source_group": "vinyukov2025-2023",
+          "rows": [
+            [
+              "Вежа",
+              150,
+              5.8
+            ],
+            [
+              "Вежа",
+              250,
+              6.8
+            ],
+            [
+              "Вежа",
+              350,
+              5.5
+            ],
+            [
+              "Вежа",
+              450,
+              8.9
+            ],
+            [
+              "Вежа",
+              550,
+              6.4
+            ],
+            [
+              "Вежа",
+              650,
+              8.2
+            ],
+            [
+              "Юзовська",
+              150,
+              3.4
+            ],
+            [
+              "Юзовська",
+              250,
+              7.4
+            ],
+            [
+              "Юзовська",
+              350,
+              9.3
+            ],
+            [
+              "Юзовська",
+              450,
+              5.6
+            ],
+            [
+              "Юзовська",
+              550,
+              8.2
+            ],
+            [
+              "Юзовська",
+              650,
+              6.3
+            ]
+          ],
+          "context_role": "joint_trial_year",
+          "weather_description": "source_year"
+        },
+        "2024": {
+          "source_group": "vinyukov2025-2024",
+          "rows": [
+            [
+              "Вежа",
+              150,
+              4.1
+            ],
+            [
+              "Вежа",
+              250,
+              4.4
+            ],
+            [
+              "Вежа",
+              350,
+              3.6
+            ],
+            [
+              "Вежа",
+              450,
+              2.8
+            ],
+            [
+              "Вежа",
+              550,
+              3.2
+            ],
+            [
+              "Вежа",
+              650,
+              2.3
+            ],
+            [
+              "Юзовська",
+              150,
+              4.2
+            ],
+            [
+              "Юзовська",
+              250,
+              4.8
+            ],
+            [
+              "Юзовська",
+              350,
+              4.0
+            ],
+            [
+              "Юзовська",
+              450,
+              2.6
+            ],
+            [
+              "Юзовська",
+              550,
+              2.3
+            ],
+            [
+              "Юзовська",
+              650,
+              2.1
+            ]
+          ],
+          "context_role": "joint_trial_year",
+          "weather_description": "dry2024"
+        }
+      },
+      "not_modelled": [
+        "isolated_soil_response",
+        "phase_weather_to_response_selector",
+        "CEC",
+        "OM"
+      ],
+      "uncertainty": "Season-specific means; source pooled LSD .5 genotype/.3 rate/.7 interaction are not per-year prediction intervals. Source says pieces/ha without explicit viable/sown correction, yield moisture basis not established. Systematic allocation limits causal certainty. No independent phase-weather selector; high nonlinearity requires rejecting unverified interpolation.",
+      "interpolation": "EXACT_ARMS_ONLY; interpolation evaluated separately, not silently admitted",
+      "transfer": "SOURCE_DOMAIN_ONLY; no automatic farm or arbitrary-genotype transfer",
+      "context_pairs": [
+        [
+          "2023",
+          "2024"
+        ]
+      ],
+      "reference_rule": "Source declares450 reported seeds/m2 as rate control BEFORE comparison; preserve that reference.",
+      "farm_transfer_admitted": false
+    }
+  ],
+  "supersedes": "2026-10-12.1; prior snapshot immutable",
+  "source_domain_component_slots": 16,
+  "farm_ready": false
+}

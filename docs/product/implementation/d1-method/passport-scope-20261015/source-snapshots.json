@@ -1,0 +1,28 @@
+[
+  {
+    "source_id": "architect",
+    "url": "https://lgseeds.com.ua/product/ripak-ozymyj/arhitekt/",
+    "resolved_url": "https://lgseeds.com.ua/product/ripak-ozymyj/arhitekt/",
+    "captured_utc": "2026-10-15T11:21:40.038529+00:00",
+    "sha256": "90ed469bbda08ceea44ec8f7f93122428a5b08df1b0082f9d5750c6b3e9242e4",
+    "bytes": 176210,
+    "scope": "SAVED_HTTP_RESPONSE_BODY",
+    "file": "architect-primary.html"
+  },
+  {
+    "source_id": "ambassador",
+    "url": "https://lgseeds.com.ua/product/ripak-ozymyj/ambassador/",
+    "resolved_url": "https://lgseeds.com.ua/product/ripak-ozymyj/ambassador/",
+    "captured_utc": "2026-10-15T11:21:40.462669+00:00",
+    "sha256": "d66957b7bdad97548fd489129435cc238f630c8e10c0a36d29a1ac0b385a6015",
+    "bytes": 176846,
+    "scope": "SAVED_HTTP_RESPONSE_BODY",
+    "file": "ambassador-primary.html"
+  },
+  {
+    "source_id": "pt302",
+    "url": "https://www.corteva.com/ua/press-publications/pioneer-wosr-hybrids-innovators-choice.html",
+    "snapshot_state": "NOT_CAPTURED",
+    "error": "HTTP Error 404: Not Found"
+  }
+]

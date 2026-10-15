@@ -1,0 +1,21 @@
+{
+  "start_head": "9643cb0586fd3ce33c73456044240bf44bd878fe",
+  "fields": 133,
+  "seasons": 569,
+  "old_producer_sha256": "d992805e7e451e279dabe890976a8a2bb5523b146baf912a5364ba6d3904dcaa",
+  "new_producer_sha256": "2e5a68e7af11fd8616936279196e51a4839c3b7a405bb3e258f642b9efb19660",
+  "existing_numeric_result_changes": 0,
+  "existing_state_changes": 0,
+  "qualitative_trait_seasons": {
+    "архітект": 8,
+    "амбассадор": 7,
+    "pt302": 1
+  },
+  "total_trait_seasons": 16,
+  "reanalysis_axes_corrected": 3342,
+  "other_directions_exactly_unchanged": 4552,
+  "history_observations_imputed": 0,
+  "new_field_transfer_models_activated": 0,
+  "live_ui": "NOT_RUN_TOOL_TIMEOUT_BEFORE_OBSERVATION",
+  "independent_review": "NOT_RUN"
+}

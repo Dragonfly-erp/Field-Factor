@@ -118,7 +118,15 @@ def дані(**зміни):
                        "масив": "A", "підрозділ": "U", "метеоточка_id": "P1"}},
         хімія={ПОЛЕ: зміни.pop("хімія", {"H_percent": 8.0, "pH_H2O": 6.5,
                                          "pH_буф": 6.6, "bulk_density": None})},
-        глибокі=(ПОЛЕ,), знімок="SYN")
+        глибокі=(ПОЛЕ,), знімок="SYN",
+        # ПРИЙНЯТИЙ ЗНІМОК ОГОЛОШУЄТЬСЯ ЯВНО.
+        #
+        # Більшість перевірок цього файла стверджує суворе бронювання P2
+        # або канонічне історичне число, а це тепер вимагає ПОЗИТИВНО
+        # звіреного прийнятого знімка. Фікстура оголошує той самий
+        # відпечаток, що й прогін, тобто звірка проходить. Перевірка, якій
+        # потрібен саме НЕзвірений стан, передає `прийнятий_знімок=None`.
+        прийнятий_знімок=зміни.pop("прийнятий_знімок", "SYN"))
 
 
 ЦІЛЬ = {"field": ПОЛЕ, "crop": КУЛЬТУРА, "season": СЕЗОН,
@@ -356,9 +364,19 @@ class СприятливіПрактики(unittest.TestCase):
         self.assertEqual(о["conditional_response"], "MAINTAIN_CURRENT_PRACTICE")
 
     def test_позитивне_відхилення_не_вимагає_позитивної_причинності(self):
-        д = дані(еталон={"actual_t_ha": 7.2, "reference_t_ha": 6.0,
+        # This fixture must change the factual Y0 source AND the embedded
+        # Y4 actual together; otherwise the test creates the very
+        # stale-Y4 conflict that production now rejects correctly.
+        позитивна_ціль = dict(ЦІЛЬ, yield_c_ha=72.0)
+        контекст = Контекст(рядки=[
+            dict(позитивна_ціль),
+            {"field": ПОЛЕ, "crop": КУЛЬТУРА, "season": 2021,
+             "yield_c_ha": 40.0}])
+        д = дані(контекст=контекст,
+                 еталон={"actual_t_ha": 7.2, "reference_t_ha": 6.0,
                          "physical_shortfall_central_t_ha": 0.0})
-        с = Е3.сезон_поля(ЦІЛЬ, д)
+        с = Е3.сезон_поля(позитивна_ціль, д)
+        self.assertFalse(с["signed_yield"]["y0_y4_factual_conflict"])
         self.assertEqual(с["signed_yield"]["state"], Е3.ВІДХИЛЕННЯ_ПЛЮС)
         self.assertEqual(с["signed_yield"]["outperformance_t_ha"], 1.2)
         # Жоден напрям не приписує собі додатного ефекту.
@@ -1093,16 +1111,28 @@ class ЗаявиПроПриватність(unittest.TestCase):
         self.assertTrue(звужений["artifact_is_minimised"])
 
     def test_tracked_файли_проходять_сторожу(self):
+        """РЕГРЕСІЯ. Сторожа приватності викликалась ЖОРСТКО ЗАКОДОВАНИМ
+        `runtime/python.exe` сусідньої теки. На Windows це працювало, а в
+        будь-якому іншому середовищі — CI, хмарна сесія, Linux — тест падав
+        `FileNotFoundError`, тобто сама перевірка приватності tracked-файлів
+        там НЕ виконувалась ніколи. Ворота приватності не мають права
+        залежати від однієї операційної системи, тому викликається той самий
+        інтерпретатор, яким запущено цей прогін.
+        """
         import subprocess
 
         тека = КОРІНЬ / "docs" / "validation" / "screen03"
-        for файл in sorted(тека.glob("*.json")):
+        файли = sorted(тека.glob("*.json"))
+        self.assertTrue(файли, "немає tracked-артефактів для перевірки")
+        for файл in файли:
             вихід = subprocess.run(
-                [str(КОРІНЬ.parent / "FieldFactor" / "runtime" / "python.exe"),
-                 "-X", "utf8", str(КОРІНЬ / "перевірки" / "дані_в_git.py"),
+                [sys.executable, "-X", "utf8",
+                 str(КОРІНЬ / "перевірки" / "дані_в_git.py"),
                  "--файл", str(файл.relative_to(КОРІНЬ))],
                 capture_output=True, text=True, cwd=str(КОРІНЬ))
-            self.assertEqual(вихід.returncode, 0, файл.name)
+            self.assertEqual(вихід.returncode, 0,
+                             "%s: %s%s" % (файл.name, вихід.stdout,
+                                           вихід.stderr))
 
 
 # ── ЧИСЛО · `null` НІКОЛИ НЕ РАХУЄТЬСЯ ЗА ПОРАХОВАНЕ ──────────────────────
@@ -1547,7 +1577,19 @@ class ЗастосовністьВапнування(unittest.TestCase):
 # ── ПРОГІН · ЖОДНОГО ТИХОГО ЗНИЖЕННЯ ЯКОСТІ ───────────────────────────────
 
 class ПрогінБезТихогоЗниження(unittest.TestCase):
-    """Прогін мусить падати там, де інакше показав би занижену воду."""
+    """Прогін не має права ТИХО занизити воду — ні нулем, ні зникненням.
+
+    ЩО ЗМІНИЛОСЬ І ЧОМУ ЦЕЙ КЛАС ЛИШИВСЯ. Раніше відсутність профілів
+    компаратора валила весь прогін `FileNotFoundError` — і це справді
+    не давало показати «води немає» там, де вона є. Але та сама аварія
+    забирала з екрана ВСІ 133 поля господарства, хоч поле не винне в
+    тому, чого немає в допоміжному носії.
+
+    Тому вимога тут не ослаблена, а переставлена з аварії на НАЗВАНИЙ
+    стан: залежна метрика мусить вийти `NOT_ESTABLISHED`, відсутність
+    носія — бути прямо оголошеною не доказом благополуччя, а поля й
+    факт Y0 — вистояти. Тихий нуль і досі заборонений.
+    """
 
     def прогін(self):
         import importlib.util
@@ -1557,6 +1599,48 @@ class ПрогінБезТихогоЗниження(unittest.TestCase):
         м = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(м)
         return м
+
+    def test_y4_carrier_must_match_both_snapshot_and_farm(self):
+        """Presence on disk is not proof of the Y4 carrier's origin."""
+        м = self.прогін()
+        добрий = {"data_snapshot_id": "snapshot-A", "farm_id": "FARM-A",
+                  "поля": {"TEST_F": {"seasons": []}}}
+        результат = м.сумісність_носія_еталона(добрий, "snapshot-A", "FARM-A")
+        self.assertTrue(результат["compatible"])
+        self.assertTrue(результат["snapshot_matches"])
+        self.assertTrue(результат["farm_matches"])
+        # Compatible source is still NOT independently accepted Y4.
+        self.assertNotIn("ACCEPTED_Y4_SNAPSHOT", str(результат))
+        інший_знімок = м.сумісність_носія_еталона(
+            добрий, "snapshot-B", "FARM-A")
+        self.assertFalse(інший_знімок["compatible"])
+        self.assertFalse(інший_знімок["snapshot_matches"])
+        інше_господарство = м.сумісність_носія_еталона(
+            добрий, "snapshot-A", "FARM-B")
+        self.assertFalse(інше_господарство["compatible"])
+        self.assertFalse(інше_господарство["farm_matches"])
+
+    def test_y4_missing_or_malformed_provenance_never_fills_gap(self):
+        м = self.прогін()
+        for дані_носія in ({}, {"data_snapshot_id": "SNAP"},
+                            {"farm_id": "FARM"}, None,
+                            {"data_snapshot_id": None, "farm_id": "FARM"}):
+            with self.subTest(носій=str(дані_носія)):
+                стан = м.сумісність_носія_еталона(
+                    дані_носія, "SNAP", "FARM")
+                self.assertFalse(стан["compatible"])
+                self.assertEqual(стан["state"],
+                                 "REFERENCE_ARTIFACT_INCOMPATIBLE_WITH_RUN")
+                self.assertTrue(стан["absence_is_not_zero_yield_or_gap"])
+
+    def test_runner_names_incompatible_y4_as_degradation_not_field_exclusion(self):
+        м = self.прогін()
+        джерело = inspect.getsource(м.зібрати)
+        self.assertIn("incompatible_carriers", джерело)
+        self.assertIn("сумісність_носія_еталона", джерело)
+        self.assertIn("артефакт, еталон_рядки, конверти = None, {}, {}",
+                      джерело)
+        self.assertIn("P2_strict_attribution", джерело)
 
     def test_неіснуючий_рельєф_валить_а_не_зникає(self):
         м = self.прогін()
@@ -1573,13 +1657,205 @@ class ПрогінБезТихогоЗниження(unittest.TestCase):
         корінь, farm = str(КОРІНЬ / "nowhere"), "FARM"
         self.assertEqual(м.рельєф(корінь, farm), api._рельєф(корінь, farm))
 
-    def test_відсутні_профілі_компаратора_валять_прогін(self):
+    def test_відсутні_профілі_компаратора_названі_а_не_проглочені(self):
+        """Носія немає → метрика НЕ ВСТАНОВЛЕНА й названа. Не нуль."""
         м = self.прогін()
         джерело = inspect.getsource(м.зібрати)
-        # Тихого `if шлях_профілів.exists()` тут бути не може.
-        self.assertIn("raise FileNotFoundError", джерело)
-        self.assertIn("профілів компаратора", джерело)
-        self.assertNotIn("if шлях_профілів.exists():", джерело)
+        # Беззвучної гілки тут бути не може: якщо носія немає, прогін
+        # ЗОБОВʼЯЗАНИЙ записати це у деградацію.
+        self.assertIn("_немає(\"y4_comparator_profiles\"", джерело)
+        self.assertIn("water_comparator_qualification", джерело)
+        self.assertIn("NOT_ESTABLISHED instead of zero", джерело)
+        self.assertIn("absence_is_not_a_negative_proof", джерело)
+
+    def test_деградація_не_вміє_бути_порожньою_обіцянкою(self):
+        """Запис деградації мусить нести і носія, і залежні метрики."""
+        м = self.прогін()
+        джерело = inspect.getsource(м.зібрати)
+        for ключ in ("absent_carriers", "metrics_not_established",
+                     "why_it_matters"):
+            self.assertIn(ключ, джерело)
+        # Артефакт еталона так само не зникає мовчки.
+        self.assertIn("screen_03_merged_reference_artifact", джерело)
+        self.assertIn("REFERENCE_NOT_ESTABLISHED", джерело)
+
+    ШАР = {"phh2o": {"value": 6.4, "unit": "pH (H2O)"},
+           "_provenance": {"source_product": "SoilGrids250m v2.0 (ISRIC)",
+                           "lab_comparison": {"state": "COMPARED"}}}
+
+    def test_причина_відсутності_не_стоїть_при_наявних_значеннях(self):
+        """Твердження «перенесеного шару НЕМА» було неправдиве на 59 полях.
+
+        Рядок стверджував відсутність щоразу, коли поле не має
+        лабораторії — отже й там, де перенесений шар САМЕ є.
+        """
+        к = Е3._ґрунтовий_контекст(
+            {"soil_source": None}, {"метеоточка_id": "WX-1",
+                                    "має_контур": "так"}, [], self.ШАР)
+        self.assertEqual(к["soil_context_class"], "MODELLED_OR_TRANSFERRED")
+        self.assertIsNotNone(к["modelled_soil_values"])
+        self.assertIsNone(к["why_not_modelled_or_transferred"])
+        self.assertIsNone(к["modelled_soil_why_absent"])
+
+    def test_контур_є_без_растра_але_це_не_центр_села(self):
+        """A valid contour with absent raster values is not missing location."""
+        к = Е3._ґрунтовий_контекст(
+            {}, {"має_контур": "так", "метеоточка_id": "WX-1",
+                 "джерело_координат": "контур KML"}, [], None)
+        self.assertEqual(к["soil_context_class"], "NOT_ESTABLISHED")
+        self.assertTrue(к["spatial_context_available_for_future_transfer"])
+        self.assertEqual(к["spatial_point_provenance_class"],
+                         "MEASURED_FIELD_CONTOUR")
+        self.assertIn("measured field contour", к["why_not_modelled_or_transferred"])
+        self.assertNotIn("village-centre geocode", к["why_not_modelled_or_transferred"])
+
+    def test_відоме_середнє_контурів_села_це_слабка_опора_не_вимір(self):
+        """Farmland-mean coordinates can be sampled, but are NOT a field centroid."""
+        к = Е3._ґрунтовий_контекст(
+            {}, {"має_контур": "ні", "метеоточка_id": "WX-1",
+                 "джерело_координат":
+                     "геокод масиву (середнє по полях села з контуром)",
+                 "центроїд_lat": 50.0, "центроїд_lon": 28.0}, [], None)
+        self.assertEqual(к["soil_context_class"], "NOT_ESTABLISHED")
+        self.assertEqual(к["spatial_point_provenance_class"],
+                         "VILLAGE_CONTOURED_FIELDS_MEAN_WEAK")
+        self.assertTrue(к["spatial_context_available_for_future_transfer"])
+        self.assertIn("weak farmland-position proxy",
+                      к["why_not_modelled_or_transferred"])
+        self.assertFalse(к["measured_here"])
+
+    def test_центр_села_не_є_ґрунтовою_опорою(self):
+        к = Е3._ґрунтовий_контекст(
+            {}, {"має_контур": "ні", "метеоточка_id": "WX-1",
+                 "джерело_координат": "геокод масиву (OSM Nominatim, центр села)",
+                 "центроїд_lat": 50.0, "центроїд_lon": 28.0}, [], None)
+        self.assertFalse(к["spatial_context_available_for_future_transfer"])
+        self.assertEqual(к["spatial_point_provenance_class"],
+                         "VILLAGE_CENTRE_UNUSABLE")
+        self.assertIn("village-centre geocode", к["why_not_modelled_or_transferred"])
+        self.assertIsNone(к["modelled_soil_values"])
+
+    def test_причина_відсутності_стоїть_там_де_значень_немає(self):
+        к = Е3._ґрунтовий_контекст(
+            {"soil_source": None}, {"метеоточка_id": "WX-1",
+                                    "має_контур": "ні"}, [], None)
+        self.assertEqual(к["soil_context_class"], "NOT_ESTABLISHED")
+        self.assertIsNotNone(к["why_not_modelled_or_transferred"])
+
+    def test_метеоточка_не_є_готовністю_до_переносу(self):
+        """Метеоточка є у всіх 133 полів — вона не точка відбору ґрунту.
+
+        Прапор готовності стояв на `bool(метеоточка_id)`, тому поле з
+        лише сільським геокодом звітувало готовність, якої немає.
+        """
+        лише_метео = Е3._ґрунтовий_контекст(
+            {}, {"метеоточка_id": "WX-1", "має_контур": "ні"}, [], None)
+        self.assertTrue(лише_метео["weather_point_present"])
+        self.assertFalse(
+            лише_метео["spatial_context_available_for_future_transfer"])
+        self.assertTrue(лише_метео["weather_point_is_not_a_soil_sampling_point"])
+        self.assertFalse(
+            лише_метео["weather_point_presence_was_read_as_transfer_readiness"])
+
+    def test_контур_або_наявні_значення_дають_готовність(self):
+        з_контуром = Е3._ґрунтовий_контекст(
+            {}, {"метеоточка_id": "WX-1", "має_контур": "так"}, [], None)
+        self.assertTrue(
+            з_контуром["spatial_context_available_for_future_transfer"])
+        зі_значеннями = Е3._ґрунтовий_контекст(
+            {}, {"метеоточка_id": "WX-1", "має_контур": "ні"}, [], self.ШАР)
+        self.assertTrue(
+            зі_значеннями["spatial_context_available_for_future_transfer"])
+
+    def test_звірка_з_лабораторією_не_зветься_зсувом_моделі(self):
+        """Різниця точкового растра й лабораторії — не зсув моделі.
+
+        Я назвав цю різницю систематичним зсувом. Порівнюються НЕрівні
+        опори: одна комірка 0–5 см у точці проти лабораторного агрегату
+        поля невідомої глибини. Запис звірки мусить сам нести цю
+        нерівність — і в стані `COMPARED`, і в `NOT_RUN`.
+        """
+        import importlib.util
+        import tempfile
+
+        шлях = КОРІНЬ / "перевірки" / "ґрунт_модельований.py"
+        spec = importlib.util.spec_from_file_location("ff_s03_soil", шлях)
+        ҒМ = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ҒМ)
+        with tempfile.TemporaryDirectory() as тека:
+            порожня = ҒМ.звірити_з_лабораторією(тека, {})
+        self.assertEqual(порожня["state"], "NOT_RUN")
+        self.assertTrue(порожня["depth_and_spatial_support_are_not_equivalent"])
+        self.assertFalse(
+            порожня["is_an_unbiased_estimate_of_source_model_error"])
+        self.assertTrue(
+            порожня["must_not_calibrate_field_soil_from_this_difference"])
+        self.assertEqual(порожня["laboratory_depth"],
+                         "UNKNOWN_IN_NORMALIZED_INPUT")
+        к = Е3._ґрунтовий_контекст(
+            {}, {"має_контур": "так"}, [], self.ШАР)
+        self.assertEqual(к["modelled_soil_validation"]["state"], "COMPARED")
+        self.assertFalse(к["modelled_soil_is_fit_for_agronomic_decisions"])
+        без_шару = Е3._ґрунтовий_контекст({}, {"має_контур": "так"}, [], None)
+        self.assertIsNone(без_шару["modelled_soil_validation"])
+
+    def test_метеоточка_не_оголошує_перенесеного_ґрунту(self):
+        """Просторова опора — передумова переносу, а не сам перенос.
+
+        Цей тест раніше стверджував готовність до переносу на полі, яке
+        має лише метеоточку. Це була та сама неправда, що й у продукті:
+        розташування метеостанції не є точкою відбору ґрунту.
+        """
+        к = Е3._ґрунтовий_контекст(
+            {"soil_source": None}, {"метеоточка_id": "WX-1",
+                                    "має_контур": "ні"}, [])
+        self.assertEqual(к["soil_context_class"], "NOT_ESTABLISHED")
+        self.assertFalse(к["spatial_context_available_for_future_transfer"])
+        self.assertTrue(к["spatial_basis_is_not_a_modelled_soil_layer"])
+        self.assertFalse(к["weather_point_presence_was_read_as_modelled_soil"])
+        self.assertIsNone(к["modelled_soil_values"])
+        self.assertIsNotNone(к["why_not_modelled_or_transferred"])
+
+    def test_контур_ні_це_відсутній_контур(self):
+        """`bool("ні")` правдивий — і саме тому тут стоїть r_bool."""
+        немає = Е3._ґрунтовий_контекст(
+            {}, {"метеоточка_id": "WX-1", "має_контур": "ні"}, [])
+        є = Е3._ґрунтовий_контекст(
+            {}, {"метеоточка_id": "WX-1", "має_контур": "так"}, [])
+        self.assertFalse(немає["field_contour_present"])
+        self.assertTrue(є["field_contour_present"])
+        self.assertFalse(немає["field_contour_invented"])
+
+    def test_лабораторія_лишається_виміряною_тут(self):
+        """Правдивий клас не загублений разом із неправдивим."""
+        к = Е3._ґрунтовий_контекст(
+            {"soil_source": "laboratory"}, {"метеоточка_id": "WX-1"}, [])
+        self.assertEqual(к["soil_context_class"], "MEASURED_HERE")
+        self.assertTrue(к["measured_here"])
+        self.assertIsNone(к["modelled_soil_why_absent"])
+
+    def test_лабораторія_старша_за_модель_і_модель_не_стає_виміром(self):
+        """Четвертий випадок межі: лабораторія Є і шар теж Є.
+
+        Клас мусить лишитись `MEASURED_HERE` — лабораторний профіль
+        старший за будь-який перенесений растр. І жодне модельоване число
+        не має права поїхати як виміряне тут: шар лишається видимим
+        окремо, із власною непридатністю для польових рішень.
+        """
+        к = Е3._ґрунтовий_контекст(
+            {"soil_source": "laboratory"},
+            {"метеоточка_id": "WX-1", "має_контур": "так"}, [], self.ШАР)
+        self.assertEqual(к["soil_context_class"], "MEASURED_HERE")
+        self.assertTrue(к["measured_here"])
+        self.assertTrue(к["laboratory_profile_present"])
+        # Шар не зник і не підмінив лабораторію.
+        self.assertIsNotNone(к["modelled_soil_values"])
+        self.assertEqual(к["modelled_soil_source"], "SoilGrids250m v2.0 (ISRIC)")
+        self.assertFalse(к["modelled_values_are_presented_as_measured"])
+        self.assertFalse(к["modelled_soil_is_fit_for_agronomic_decisions"])
+        # Причин відсутності тут немає: є і вимір, і перенесені числа.
+        self.assertIsNone(к["modelled_soil_why_absent"])
+        self.assertIsNone(к["why_not_modelled_or_transferred"])
 
 
 if __name__ == "__main__":

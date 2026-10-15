@@ -1,0 +1,66 @@
+{
+  "past": {
+    "base": 13.08,
+    "state": "NO_NUMERIC_PAIR",
+    "rule_id": "D1-M-W-GOOD",
+    "delta": null,
+    "weather_scenarios": [
+      {
+        "axes": {
+          "field_group": "Добрий",
+          "sowing_stage": null,
+          "genotype_subtype": null,
+          "row_spacing_cm": 70,
+          "rainfed": true,
+          "weather_or_emergence_context": "Сухий"
+        },
+        "rule_id": "D1-M-D-GOOD",
+        "delta": 0.1159854897144772
+      },
+      {
+        "axes": {
+          "field_group": "Добрий",
+          "sowing_stage": null,
+          "genotype_subtype": null,
+          "row_spacing_cm": 70,
+          "rainfed": true,
+          "weather_or_emergence_context": "Типовий"
+        },
+        "rule_id": "D1-M-T-GOOD",
+        "delta": 0.04242467925238991
+      }
+    ]
+  },
+  "future": {
+    "base": 13.080000000000002,
+    "state": "CONDITIONAL_LOW_PAIR_EVALUATED",
+    "rule_id": "D1-M-T-GOOD",
+    "delta": 0.04242467925238991,
+    "weather_scenarios": [
+      {
+        "axes": {
+          "field_group": "Добрий",
+          "sowing_stage": null,
+          "genotype_subtype": null,
+          "row_spacing_cm": 70,
+          "rainfed": true,
+          "weather_or_emergence_context": "Вологий"
+        },
+        "rule_id": "D1-M-W-GOOD",
+        "delta": null
+      },
+      {
+        "axes": {
+          "field_group": "Добрий",
+          "sowing_stage": null,
+          "genotype_subtype": null,
+          "row_spacing_cm": 70,
+          "rainfed": true,
+          "weather_or_emergence_context": "Сухий"
+        },
+        "rule_id": "D1-M-D-GOOD",
+        "delta": 0.1159854897144772
+      }
+    ]
+  }
+}

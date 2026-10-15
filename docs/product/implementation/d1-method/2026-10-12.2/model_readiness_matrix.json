@@ -1,0 +1,186 @@
+{
+  "version": "2026-10-12.2",
+  "scope": "8 crops x 2 components; diagnostic labels, not canonical runtime states",
+  "source_domain_routes": 16,
+  "component_slots": 16,
+  "model_cards": 13,
+  "new_cards": 7,
+  "new_observed_arms": 274,
+  "source_routes_are_farm_ready_models": false,
+  "M1": "SOURCE_GAPS_FILLED; FIELD_QUALIFICATION_OPEN",
+  "M2": "PARTIAL; TRANSFER_AND_ALIASES_OPEN",
+  "M3": "PARTIAL; FIELD_CONTEXT_SELECTOR_AND_EXTERNAL_VALIDATION_OPEN",
+  "farm_numeric_coverage": {
+    "numerator": null,
+    "denominator": 569,
+    "state": "NOT_RUN",
+    "unit": "positive-yield field x year x crop records"
+  },
+  "rows": [
+    {
+      "crop": "maize",
+      "component": "RATE",
+      "qualification": "SOURCE_COMPARISONS_AVAILABLE_ONLY",
+      "model_ids": [
+        "ref.maize.muranyi2015.table2"
+      ],
+      "farm_transfer_admitted": false,
+      "remaining": "Established plants, not sown seeds; establishment bridge and weather-phase transfer remain unresolved."
+    },
+    {
+      "crop": "maize",
+      "component": "GENOTYPE",
+      "qualification": "SOURCE_COMPARISONS_AVAILABLE_ONLY",
+      "model_ids": [
+        "ref.maize.muranyi2015.table2"
+      ],
+      "farm_transfer_admitted": false,
+      "remaining": "Three exact named hybrids; no generic FAO-to-tonnes relationship or farm identity mapping."
+    },
+    {
+      "crop": "winter_wheat",
+      "component": "RATE",
+      "qualification": "SOURCE_COMPARISONS_AVAILABLE_ONLY",
+      "model_ids": [
+        "ref.wheat.spink1999.table1",
+        "ref.wheat.vinyukov2025.table2"
+      ],
+      "farm_transfer_admitted": false,
+      "remaining": "Exact source arms added. Reported-seed basis of UA study must be resolved; kg/ha bridge is conditional. Naive interpolation has large holdout errors."
+    },
+    {
+      "crop": "winter_wheat",
+      "component": "GENOTYPE",
+      "qualification": "SOURCE_COMPARISONS_AVAILABLE_ONLY",
+      "model_ids": [
+        "ref.wheat.ahdb2026.controls",
+        "ref.wheat.spink1999.table1",
+        "ref.wheat.vinyukov2025.table2"
+      ],
+      "farm_transfer_admitted": false,
+      "remaining": "AHDB and same-trial named pairs available. Farm identities and transport remain unqualified."
+    },
+    {
+      "crop": "winter_oilseed_rape",
+      "component": "RATE",
+      "qualification": "SOURCE_COMPARISONS_AVAILABLE_ONLY",
+      "model_ids": [
+        "ref.rape.roques2016.table4"
+      ],
+      "farm_transfer_admitted": false,
+      "remaining": "90 exact source arms, 8 winter contexts; current unknown-genotype farm rates need a qualified group response and context selector."
+    },
+    {
+      "crop": "winter_oilseed_rape",
+      "component": "GENOTYPE",
+      "qualification": "SOURCE_COMPARISONS_AVAILABLE_ONLY",
+      "model_ids": [
+        "ref.rape.ahdb2026.seed_indices",
+        "ref.rape.roques2016.table4"
+      ],
+      "farm_transfer_admitted": false,
+      "remaining": "Same-trial pairs and AHDB seed indices; no farm identities matched by strict normalization."
+    },
+    {
+      "crop": "soybean",
+      "component": "RATE",
+      "qualification": "SOURCE_COMPARISONS_AVAILABLE_ONLY",
+      "model_ids": [
+        "ref.soy.prochazka2026.table3"
+      ],
+      "farm_transfer_admitted": false,
+      "remaining": "Two cultivars, 2 years; dry-matter unit, strip-sampling design and non-significant rate contrasts limit inference. No farm-ready rate curve."
+    },
+    {
+      "crop": "soybean",
+      "component": "GENOTYPE",
+      "qualification": "SOURCE_COMPARISONS_AVAILABLE_ONLY",
+      "model_ids": [
+        "ref.soy.prochazka2026.table3"
+      ],
+      "farm_transfer_admitted": false,
+      "remaining": "Descriptive Satelia/Tertia pair only; early maturity class is not a numerical substitute for arbitrary farm genotypes."
+    },
+    {
+      "crop": "sunflower",
+      "component": "RATE",
+      "qualification": "SOURCE_COMPARISONS_AVAILABLE_ONLY",
+      "model_ids": [
+        "ref.sunflower.hutianskyi2024.pairs"
+      ],
+      "farm_transfer_admitted": false,
+      "remaining": "Abstract pair 40/50k germinable seeds only; all 20 available farm rates exceed its upper numerical endpoint."
+    },
+    {
+      "crop": "sunflower",
+      "component": "GENOTYPE",
+      "qualification": "SOURCE_COMPARISONS_AVAILABLE_ONLY",
+      "model_ids": [
+        "ref.sunflower.hutianskyi2024.pairs"
+      ],
+      "farm_transfer_admitted": false,
+      "remaining": "Yarylo/Khoryv exact pair; other identities, full factorial interaction and transfer unresolved."
+    },
+    {
+      "crop": "winter_rye",
+      "component": "RATE",
+      "qualification": "SOURCE_COMPARISONS_AVAILABLE_ONLY",
+      "model_ids": [
+        "ref.rye.yagmur2023.table4"
+      ],
+      "farm_transfer_admitted": false,
+      "remaining": "Aslim95 exact sown densities/dates; mass conversion alone does not justify Ukrainian calendar or hybrid transfer."
+    },
+    {
+      "crop": "winter_rye",
+      "component": "GENOTYPE",
+      "qualification": "SOURCE_COMPARISONS_AVAILABLE_ONLY",
+      "model_ids": [
+        "ref.rye.ahdb2026.hybrid_indices"
+      ],
+      "farm_transfer_admitted": false,
+      "remaining": "AHDB named hybrid pair; cannot combine with Aslim95 rate response without support."
+    },
+    {
+      "crop": "pea",
+      "component": "RATE",
+      "qualification": "SOURCE_COMPARISONS_AVAILABLE_ONLY",
+      "model_ids": [
+        "ref.pea.mills2024.table3.N0S0"
+      ],
+      "farm_transfer_admitted": false,
+      "remaining": "N0/S0 exact 75/100/125 germinable seeds/m2; mass-to-count scenarios overlap only partly. Broad group/soil/weather response not qualified."
+    },
+    {
+      "crop": "pea",
+      "component": "GENOTYPE",
+      "qualification": "SOURCE_COMPARISONS_AVAILABLE_ONLY",
+      "model_ids": [
+        "ref.pea.mills2024.table3.N0S0"
+      ],
+      "farm_transfer_admitted": false,
+      "remaining": "Four exact cultivars within one trial context; uncertainty of individual differences and farm identities unresolved."
+    },
+    {
+      "crop": "buckwheat",
+      "component": "RATE",
+      "qualification": "SOURCE_COMPARISONS_AVAILABLE_ONLY",
+      "model_ids": [
+        "ref.buckwheat.berdin.fig1-2"
+      ],
+      "farm_transfer_admitted": false,
+      "remaining": "Exact same-trial rates/row widths; reported viability basis unresolved; no historical operations matched to positive-yield records. Future scenarios remain possible."
+    },
+    {
+      "crop": "buckwheat",
+      "component": "GENOTYPE",
+      "qualification": "SOURCE_COMPARISONS_AVAILABLE_ONLY",
+      "model_ids": [
+        "ref.buckwheat.berdin.fig1-2",
+        "ref.buckwheat.poltoretsky2012.table1"
+      ],
+      "farm_transfer_admitted": false,
+      "remaining": "Two separate same-trial named pairs. Do not join trials into unmatched genotype effects; farm identity and context transfer remain open."
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "status": "PASS",
+  "scope": "D1_RATE_RELEASE_DEC_049",
+  "base_head": "1aa8aa9c21e6d471c404a8e86af9875bb0fec5b1",
+  "head_binding": "The commit containing this receipt; exact build receipt is emitted after commit and published in PR #76.",
+  "python_tests": 1530,
+  "python_skipped": 1,
+  "javascript_pass": 23,
+  "producer": {
+    "status": "PASS",
+    "fields": 133,
+    "seasons": 569,
+    "other_direction_records_unchanged": 4552,
+    "all_existing_numerical_results_and_provenance_unchanged": true,
+    "rate_money_counts": {
+      "past": 20,
+      "future": 27
+    },
+    "only_additions": [
+      "DEC-049 product scope",
+      "rate clarification provenance and input contract"
+    ],
+    "previous_producer_sha256": "95b267fd7f38bd3fc796e2e0201060fec0d397a3d728fd3067cdff31c69f09a8",
+    "producer_sha256": "0db0f87eefd767e21d3d4c6b7759c8755415d176d85ff1f5e165777b7fd192ad"
+  },
+  "api_crops_passed": 8,
+  "live_browser": {
+    "status": "PASS",
+    "browser": "Chromium, fresh isolated headless test profile",
+    "mocked_routes": 0,
+    "cultures": [
+      "Кукурудза на зерно",
+      "Ріпак озимий",
+      "Соя",
+      "Соняшник",
+      "Гречка",
+      "Пшениця озима",
+      "Жито озиме",
+      "Горох"
+    ],
+    "boundaries": [
+      {
+        "b": 75000,
+        "future_state": "CONDITIONAL_LOW_PAIR_EVALUATED",
+        "future_delta": 0.04242467925238991
+      },
+      {
+        "b": 77000,
+        "future_state": "CONDITIONAL_LOW_PAIR_EVALUATED",
+        "future_delta": 0
+      },
+      {
+        "b": 80000,
+        "future_state": "CONDITIONAL_LOW_PAIR_EVALUATED",
+        "future_delta": -0.06222286290526746
+      },
+      {
+        "b": 68000,
+        "future_state": "NO_NUMERIC_PAIR",
+        "future_delta": null
+      },
+      {
+        "b": 71400,
+        "future_state": "NO_NUMERIC_PAIR",
+        "future_delta": null
+      },
+      {
+        "b": 100000,
+        "future_state": "NO_NUMERIC_PAIR",
+        "future_delta": null
+      }
+    ],
+    "correction": {
+      "saved": true,
+      "persisted_after_reload": true,
+      "restored": true,
+      "rate_before": 77000,
+      "rate_after": 80000,
+      "original_record_preserved": true
+    },
+    "mobile_layout": {
+      "width": 318,
+      "scroll": 318,
+      "client": 318
+    },
+    "runtime_errors": [],
+    "single_request_per_submit_after_navigation": true
+  },
+  "native_desktop_automation": "NOT_RUN_TECHNICAL_TIMEOUT; live product verified in isolated Chromium on Windows",
+  "independent_review": "NOT_RUN; owner requested a prompt for a separate reviewer",
+  "genotype_development": "DEFERRED_BY_DEC_049",
+  "new_methodical_rules": [],
+  "merge_go": false,
+  "main_install_updated": false,
+  "inputs": {
+    "status": "PASS",
+    "original_files_unchanged": 3168,
+    "candidate_input_files_equal_previous_candidate": 3168
+  }
+}

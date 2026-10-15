@@ -15,6 +15,7 @@ import threading
 
 _ЗАМОК = threading.Lock()
 _КЕШ = {}
+_ВИКОНУЄТЬСЯ = {}
 
 
 def _прогін():
@@ -66,6 +67,36 @@ def господарства(корінь_картотеки):
     return якщо
 
 
+def ключ_це_імʼя(ключ, sep=None, altsep=None):
+    """Чи цей ключ — ІМʼЯ теки, а не шлях. Без залежності від поточної ОС.
+
+    ЧОМУ ЦЕ ОКРЕМА НАЗВАНА УМОВА. Тут був дефект, невидимий саме там, де
+    продукт перевіряли. Стояло `(os.path.altsep or "") in ключ`; на POSIX
+    `os.path.altsep` дорівнює None, вираз зводився до `"" in ключ` —
+    правдивого для КОЖНОГО рядка, — і `господарство_картотеки` повертала
+    None завжди. Кабінет цін (`/api/ціни-господарства`, GET і PUT)
+    відповідав `NO_SUCH_FARM` на будь-яке господарство на всьому, що не
+    Windows. На Windows воно працювало, бо там `altsep` дорівнює "/".
+
+    Роздільники приходять аргументами, щоб обидва світи перевірялись на
+    будь-якій машині, а не лише той, у якому цієї миті запущено тест.
+    """
+    import os
+
+    ключ = (ключ or "").strip()
+    if not ключ or ключ.startswith((".", "_")):
+        return False
+    роздільники = [sep if sep is not None else os.path.sep,
+                   altsep if altsep is not None else os.path.altsep]
+    # Обидва роздільники відхиляються ЗАВЖДИ, а не лише той, що є в цій
+    # ОС: `а\б` не має ставати іменем теки на POSIX через те, що там
+    # зворотна коса — звичайний символ.
+    for р in list(роздільники) + [os.sep, "/", "\\"]:
+        if р and р in ключ:
+            return False
+    return True
+
+
 def господарство_картотеки(корінь_картотеки, ключ=None):
     """Господарство для КАБІНЕТУ · існує в картотеці, звіту не потребує.
 
@@ -95,8 +126,9 @@ def господарство_картотеки(корінь_картотеки,
     # службові знаки сюда не проходять.
     if безпечна_назва(ключ, "") != ключ or ключ.startswith((".", "_")):
         return None
-    if os.path.sep in ключ or (os.path.altsep or "") in ключ:
+    if not ключ_це_імʼя(ключ):
         return None
+
     картотека = Картотека(корінь_картотеки)
     свої = [г for г in картотека.господарства() if г.get("ключ") == ключ]
     if len(свої) != 1:
@@ -128,16 +160,90 @@ def _господарство(корінь_картотеки, ключ=None):
     return None
 
 
-def _відпечаток_джерел(корінь_картотеки, farm):
-    """Відпечаток того, що може змінитись БЕЗ зсуву знімка даних.
+def _відпечаток_джерел(корінь_картотеки, farm, прогін=None):
+    """Ціни, приймання й усі файли-джерела, що визначають живий екран.
 
-    Знімок еталона рахується з файлів бази. Ціни продукції до нього не
-    входять, тому їхня зміна лишалась для кешу невидимою. Тут беруться ті
-    самі шляхи, які читає авторитет ціни, і їхній розмір із часом правки.
+    Канонічний ідентифікатор знімка не можна знати до повного читання
+    джерел. Кеш тому перевіряє їхній стан окремо, не підміняючи ним
+    авторитет канонічного ідентифікатора в самому розрахунку.
     """
     from app.core.напрями import гроші as ГР
 
-    return ГР.відпечаток_джерел(корінь_картотеки, farm)
+    ціни = ГР.відпечаток_джерел(корінь_картотеки, farm)
+    # НОСІЙ ПРИЙМАННЯ ТЕЖ ЛЕЖИТЬ ПОЗА ЗНІМКОМ ДАНИХ.
+    #
+    # Коли власник кладе носій прийнятого еталона в картотеку, знімок даних
+    # не зсувається — і кеш віддавав би попередній прогін, у якому еталон
+    # лишився НЕ звіреним. Тоді канонічні гроші не відкрились би й після
+    # появи авторитету. Тому стан носія входить у ключ так само, як ціни.
+    # ОДИН ВІДПЕЧАТОК НА ОДИН СТАН — НЕЗАЛЕЖНО ВІД ВИКЛИКАЧА.
+    #
+    # Тут я поставив `прогін=None → сентинел`: той самий корінь і те саме
+    # господарство давали ДВА різні відпечатки залежно від того, чи
+    # передав викликач модуль прогону. Ключі кешу з таких викликів ніколи
+    # не сходились: свіжий запис не віддавався, застарілий не прибирався.
+    # Шлях носія — властивість прогону, а не властивість викликача, тому
+    # він читається тут, а сентинел лишається рівно для свого випадку —
+    # коли прогін справді не оголошує шляху носія.
+    частини = getattr(прогін or _прогін(), "ШЛЯХ_НОСІЯ_ПРИЙНЯТОГО", None)
+    if not частини:
+        return (ціни, "ACCEPTED_CARRIER_PATH_UNKNOWN_TO_THIS_CACHE",
+                _стан_входів_екрана(корінь_картотеки, farm))
+    носій = os.path.join(корінь_картотеки, *частини)
+    try:
+        с = os.stat(носій)
+        приймання = (int(с.st_mtime_ns), int(с.st_size))
+    except OSError:
+        приймання = None
+    return (ціни, приймання, _стан_входів_екрана(корінь_картотеки, farm))
+
+
+def _стан_входів_екрана(корінь_картотеки, farm):
+    """Легкий відпечаток файлів, які може прочитати повний прогін.
+
+    Канонічний `data_snapshot_id` з'являється лише ПІСЛЯ читання джерел;
+    користуватись ним для пошуку вже готового кешу неможливо. Натомість
+    перед кожною віддачею кешу звіряємо наявність, розмір і час правки
+    джерел. Включено й носії поза канонічним знімком: погоду, еталон,
+    профілі та ґрунт. Зміна або поява файла мусить зняти старий екран.
+    """
+    from app.core.еталон import джерела as ДЖ
+
+    корінь = os.path.abspath(корінь_картотеки)
+    база = os.path.join(корінь, "_АІК_база", "проміжне")
+    шляхи = [os.path.join(корінь, str(відносний))
+              for відносний, _, _ in ДЖ.ДЖЕРЕЛА.values()]
+    # Напрям захисту читає ці чотири похідні таблиці окремо від еталона.
+    for назва in ("protection_events.json", "ai_load.json",
+                  "resistance.json", "resistance_field.json"):
+        шляхи.append(os.path.join(база, назва))
+    for назва in ("weather_norm_роки.json", "weather_daily_long.json"):
+        шляхи.extend((os.path.join(корінь, farm, "_АІК_база", "проміжне", назва),
+                      os.path.join(база, назва)))
+    шляхи.extend((
+        os.path.join(корінь, "_F5", "звірка.json"),
+        os.path.join(корінь, farm, "_рельєф", "рельєф_полів.json"),
+        os.path.join(корінь, "_АІК_звіт", "pipeline", "out", "еталон_03a.json"),
+        os.path.join(корінь, farm, "_АІК_звіт", "ґрунт", "ґрунт_модельований.json"),
+        os.path.join(корінь, "_АІК_звіт", "ґрунт", "ґрунт_модельований.json"),
+        os.path.join(корінь, farm, "_АІК_звіт", "практика", "оголошена_практика.json"),
+        os.path.join(корінь, "_АІК_звіт", "практика", "оголошена_практика.json"),
+    ))
+    профілі = os.path.join(корінь, "_АІК_звіт", "validation", "y4")
+    if os.path.isdir(профілі):
+        for знімок in sorted(os.listdir(профілі)):
+            шляхи.append(os.path.join(профілі, знімок,
+                                       "comparator_profiles.json"))
+
+    стан = []
+    for шлях in шляхи:
+        try:
+            дані = os.stat(шлях)
+            сигнатура = (дані.st_mtime_ns, дані.st_size)
+        except OSError:
+            сигнатура = None
+        стан.append((os.path.relpath(шлях, корінь), сигнатура))
+    return tuple(стан)
 
 
 def _рельєф(корінь_картотеки, ключ):
@@ -162,16 +268,23 @@ def когорта(корінь_картотеки, ключ=None, оновит�
     # зміна ціни не зсувала знімок — і кеш віддавав стару ціну, називаючи
     # її свіжою. Тепер у ключі ще й відпечаток файлів ціни, а записаний
     # відпечаток звіряється перед віддачею.
-    відпечаток = _відпечаток_джерел(корінь_картотеки, farm)
-    ключ_кешу = (корінь_картотеки, farm, відпечаток)
-    with _ЗАМОК:
-        якщо = _КЕШ.get(ключ_кешу)
-        if якщо is not None and not оновити:
-            if якщо.get("source_fingerprint") == відпечаток:
-                return "CACHED", якщо
-            # Відпечаток розійшовся — запис застарів, прибираємо його.
-            _КЕШ.pop(ключ_кешу, None)
     прогін = _прогін()
+    while True:
+        відпечаток = _відпечаток_джерел(корінь_картотеки, farm, прогін)
+        ключ_кешу = (корінь_картотеки, farm, відпечаток)
+        with _ЗАМОК:
+            якщо = _КЕШ.get(ключ_кешу)
+            if якщо is not None and not оновити:
+                if якщо.get("source_fingerprint") == відпечаток:
+                    return "CACHED", якщо
+                _КЕШ.pop(ключ_кешу, None)
+            очікування = _ВИКОНУЄТЬСЯ.get(ключ_кешу)
+            if очікування is None:
+                очікування = threading.Event()
+                _ВИКОНУЄТЬСЯ[ключ_кешу] = очікування
+                break
+        # Два одночасні відкриття поля не запускають два повні прогони.
+        очікування.wait()
     import argparse
 
     args = argparse.Namespace(
@@ -180,38 +293,45 @@ def когорта(корінь_картотеки, ключ=None, оновит�
         daily_weather=None, reference_artifact=None,
         comparator_profiles=None)
     try:
-        дані, маски, поля, зв = прогін.прогнати(args)
-    except Exception as помилка:          # noqa: BLE001 — причина їде читачеві
-        return "EVALUATION_FAILED: %s: %s" % (
-            type(помилка).__name__, помилка), None
-    # Payload уже несе СПРАВЖНІЙ канонічний код поля, тому індекс будується
-    # з самого payload, а не зі здогаду про порядок списку: поле і його
-    # сезонні розрахунки не можуть розʼїхатись.
-    за_кодом = {п["canonical_field_id"]: п for п in поля}
-    вантаж = {
-        "farm": farm,
-        "snapshot": дані.знімок,
-        "masks": маски,
-        "fields": за_кодом,
-        "by_private_id": за_кодом,
-        "by_mask": {маски[ід]: ід for ід in за_кодом if ід in маски},
-        "summary": зв,
-        "contract": прогін.контракт(),
-        # Межа господарства: жодне поле чужого господарства сюда не зайде.
-        "farm_scope": {
+        try:
+            дані, маски, поля, зв = прогін.прогнати(args)
+        except Exception as помилка:      # noqa: BLE001 — причина їде читачеві
+            return "EVALUATION_FAILED: %s: %s" % (
+                type(помилка).__name__, помилка), None
+        if _відпечаток_джерел(корінь_картотеки, farm, прогін) != відпечаток:
+            return "SOURCES_CHANGED_DURING_EVALUATION", None
+        # Payload уже несе канонічний код поля: не вгадуємо його за номером.
+        за_кодом = {п["canonical_field_id"]: п for п in поля}
+        вантаж = {
             "farm": farm,
-            "fields": len(за_кодом),
-            "field_ids_belong_to_this_farm_only": True,
-            "price_farm_ownership": (дані.ціни_провенанс or {}).get(
-                "farm_ownership_states"),
-            "cache_key_includes_farm_snapshot_and_source_fingerprint": True,
-            "source_fingerprint": відпечаток,
-        },
-    }
-    вантаж["source_fingerprint"] = відпечаток
-    with _ЗАМОК:
-        _КЕШ[ключ_кешу] = вантаж
-    return "EVALUATED", вантаж
+            "snapshot": дані.знімок,
+            "masks": маски,
+            "fields": за_кодом,
+            "by_private_id": за_кодом,
+            "by_mask": {маски[ід]: ід for ід in за_кодом if ід in маски},
+            "summary": зв,
+            "contract": прогін.контракт(),
+            "farm_scope": {
+                "farm": farm,
+                "fields": len(за_кодом),
+                "field_ids_belong_to_this_farm_only": True,
+                "price_farm_ownership": (дані.ціни_провенанс or {}).get(
+                    "farm_ownership_states"),
+                "cache_key_includes_farm_source_file_state": True,
+                "source_fingerprint": відпечаток,
+            },
+        }
+        вантаж["source_fingerprint"] = відпечаток
+        with _ЗАМОК:
+            for старий in list(_КЕШ):
+                if старий[:2] == ключ_кешу[:2] and старий != ключ_кешу:
+                    _КЕШ.pop(старий, None)
+            _КЕШ[ключ_кешу] = вантаж
+        return "EVALUATED", вантаж
+    finally:
+        with _ЗАМОК:
+            _ВИКОНУЄТЬСЯ.pop(ключ_кешу, None)
+            очікування.set()
 
 
 def ціни(корінь_картотеки, ключ=None):
@@ -400,12 +520,21 @@ def поле(корінь_картотеки, поле_ід, ключ=None):
     if знайдене is None:
         return {
             "є": False, "поле": поле_ід,
-            "чому": "такого поля немає в когорті розрахунку",
+            "чому": "такого поля немає в реєстрі цього господарства",
             "стан": "FIELD_NOT_IN_COHORT",
             "як_шукали": спосіб,
+            # ЗНАМЕННИК — РЕЄСТР, А НЕ ГЛИБОКА КОГОРТА. Раніше тут стояло
+            # лише число глибоких полів, і відмова читалась як «поле не
+            # глибоке». Тепер видно обидва знаменники: поле відмовляється
+            # тільки тоді, коли його немає в реєстрі господарства взагалі.
             "когорта": {
+                "registry_fields": вантаж["summary"].get("registry_fields"),
+                "fields_in_the_payload": вантаж["summary"].get(
+                    "fields_in_the_payload"),
                 "deep_profile_fields": вантаж["summary"][
                     "deep_profile_fields"],
+                "deep_profile_is_an_evidence_depth_not_a_field_filter": True,
+                "refused_because_it_is_not_deep_profile": False,
                 "snapshot": вантаж["snapshot"]}}
     return {"є": True, "поле": знайдене["canonical_field_id"],
             "стан": стан, "як_знайшли": спосіб,
@@ -420,3 +549,76 @@ def зведення(корінь_картотеки, ключ=None):
         return {"є": False, "чому": стан, "стан": стан}
     return {"є": True, "стан": стан, "знімок": вантаж["snapshot"],
             "зведення": вантаж["summary"], "контракт": вантаж["contract"]}
+
+
+def порівняння_норми(корінь_картотеки, запит):
+    """DEC-043: evaluate on this farm's immutable producer payload, never client facts."""
+    from . import норма_пара as P
+    if not isinstance(запит, dict) or not all(isinstance(запит.get(k), str) and запит[k].strip()
+                                             for k in ('господарство', 'поле', 'культура')):
+        return {'є': False, 'стан': 'INCOMPLETE_SCOPE', 'чому': 'Потрібні господарство, поле, культура й сезон'}
+    season = запит.get('сезон')
+    if isinstance(season, bool) or not isinstance(season, int):
+        return {'є': False, 'стан': 'INVALID_SEASON', 'чому': 'Сезон має бути цілим роком'}
+    payload = поле(корінь_картотеки, запит['поле'], запит['господарство'])
+    if not payload.get('є'):
+        return payload
+    if запит.get('знімок') is not None and запит['знімок'] != payload['знімок']:
+        return {'є': False, 'стан': 'STALE_FIELD_SNAPSHOT', 'чому': 'Дані поля змінилися. Оновіть екран перед порівнянням'}
+    seasons = [s for s in payload['екран_03']['seasons']
+               if s['season'] == season and s['crop'] == запит['культура']]
+    if len(seasons) != 1:
+        return {'є': False, 'стан': 'SEASON_NOT_IN_THIS_FIELD', 'чому': 'Цього сезону й культури немає на вибраному полі'}
+    directions = [d for d in seasons[0]['directions'] if d['direction_key'] == 'hybrid']
+    if len(directions) != 1:
+        return {'є': False, 'стан': 'NO_D1_RESULT', 'чому': 'Для цього поля немає результату D1'}
+    components = directions[0]['component_assessments']
+    current_revision = (components.get('rate_clarification') or {}).get('revision')
+    if запит.get('rate_revision') != current_revision:
+        return {'є': False, 'стан': 'RATE_CLARIFICATION_CHANGED',
+                'чому': 'Записану норму уточнено. Оновіть картку перед порівнянням'}
+    prepared = components.get('rate_comparison') or {}
+    request = запит.get('comparison')
+    if not isinstance(request, dict) or set(request) - {'baseline_kind','rate_a','rate_b','comparator_rationale'}:
+        return {'є': False, 'стан': 'INVALID_COMPARISON_REQUEST', 'чому': 'Запит містить невідомі поля або не містить пари'}
+    result = P.build(components.get('rate_expert_response') or {},
+                     prepared.get('actual_yield_t_ha'), request)
+    return {'є': True, 'стан': result['state'], 'господарство': запит['господарство'],
+            'поле': payload['поле'], 'культура': запит['культура'], 'сезон': season,
+            'знімок': payload['знімок'], 'comparison': result,
+            'field_inputs_changed': False}
+
+
+def уточнити_норму(корінь_картотеки, запит):
+    """Persist one documented fact; scenario A/B stays in the read-only route."""
+    from . import уточнення_норми as U, дані as D
+    if not isinstance(запит, dict) or set(запит) - {
+            'господарство', 'поле', 'культура', 'сезон', 'clarification'} or not all(
+            isinstance(запит.get(k), str) and запит[k].strip()
+            for k in ('господарство', 'поле', 'культура')):
+        return {'гаразд': False, 'чому': 'Потрібні господарство, поле, культура та сезон'}
+    season = запит.get('сезон')
+    if isinstance(season, bool) or not isinstance(season, int):
+        return {'гаразд': False, 'чому': 'Сезон має бути цілим роком'}
+    payload = поле(корінь_картотеки, запит['поле'], запит['господарство'])
+    if not payload.get('є'):
+        return {'гаразд': False, 'чому': payload.get('чому', 'Поле не знайдено')}
+    crop, field = запит['культура'], payload['поле']
+    matches = [s for s in payload['екран_03']['seasons']
+               if s['season'] == season and s['crop'] == crop]
+    if len(matches) != 1:
+        return {'гаразд': False, 'чому': 'Культура й сезон не належать вибраному полю'}
+    try:
+        with U.LOCK:
+            journal, _ = D.журнал_операцій(корінь_картотеки)
+            row = journal.get((field, season)) or {}
+            if row.get('культура') and row['культура'] != crop:
+                raise ValueError('Спочатку узгодьте культуру первинного запису з історією поля')
+            record = U.write(корінь_картотеки, запит['господарство'], field, crop,
+                             season, row, запит.get('clarification'))
+    except (ValueError, OSError) as error:
+        return {'гаразд': False, 'стан': 'CLARIFICATION_NOT_WRITTEN', 'чому': str(error)}
+    скинуто = скинути_кеш(корінь_картотеки, запит['господарство'])
+    return {'гаразд': True, 'стан': 'WRITTEN', 'поле': field, 'сезон': season,
+            'культура': crop, 'запис': record, 'кеш_скинуто': скинуто,
+            'первинний_журнал_збережено': True}

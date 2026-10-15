@@ -1,0 +1,73 @@
+{
+  "schema": "synthetic-oracle/1.0",
+  "what_this_is": "The arithmetic/behavioural oracle of execution addendum R1 §12.1. These values were INVENTED by the coordinator for a test. They are NOT agronomic parameters, NOT a local trial, NOT runtime evidence and NOT proof of any effect.",
+  "the_production_loader_must_refuse_this_file": true,
+  "why_it_is_kept_in_the_tree_at_all": "so the refusal itself is testable. A refusal that has nothing to refuse is not a guard.",
+  "records": [
+    {
+      "model_id": "oracle.maize.rate_response.synthetic.v1",
+      "role": "SYNTHETIC_TEST_ONLY",
+      "crop_group": "maize",
+      "model_version": "synthetic-oracle/1.0",
+      "rate_basis": "SOWN_PHYSICAL_SEEDS_PER_HA",
+      "shape": "QUADRATIC_IN_SCALED_RATE",
+      "formula": "u = (d - 75000)/10000 ; Y = 8 + b*u - 0.2*u^2  [t/ha]",
+      "support": {
+        "low": 40000,
+        "high": 110000,
+        "unit": "SOWN_PHYSICAL_SEEDS_PER_HA"
+      },
+      "schema_is_deliberately_complete": true,
+      "why_complete": "the addendum requires the production loader to refuse this record EVEN IF its schema is complete. An incomplete record would be refused for the wrong reason and would prove nothing.",
+      "parameter_sets": {
+        "W": {
+          "centre_rate": 75000,
+          "rate_scale": 10000,
+          "intercept": 8.0,
+          "linear_coefficient": 0.4,
+          "quadratic_coefficient": 0.2,
+          "scenario_label": "conditional scenario W"
+        },
+        "D": {
+          "centre_rate": 75000,
+          "rate_scale": 10000,
+          "intercept": 8.0,
+          "linear_coefficient": -0.4,
+          "quadratic_coefficient": 0.2,
+          "scenario_label": "conditional scenario D"
+        },
+        "FLAT": {
+          "centre_rate": 75000,
+          "rate_scale": 10000,
+          "intercept": 8.0,
+          "linear_coefficient": 0.0,
+          "quadratic_coefficient": 0.0,
+          "scenario_label": "legitimate zero: b = 0 and c = 0"
+        }
+      },
+      "test_price_uah_per_t": 8000,
+      "recorded_action": 80000,
+      "pre_named_comparator": 75000,
+      "forward_test_weights": {
+        "W": 0.5,
+        "D": 0.5
+      },
+      "weights_are_a_test_device_not_a_probability": true,
+      "expected": {
+        "Y_75000_W": 8.0,
+        "Y_75000_D": 8.0,
+        "Y_80000_W": 8.15,
+        "Y_80000_D": 7.75,
+        "historical_W_delta_y": 0.15,
+        "historical_W_uah": 1200,
+        "historical_D_delta_y": -0.25,
+        "historical_D_uah": -2000,
+        "forward_W_delta_y": -0.15,
+        "forward_D_delta_y": 0.25,
+        "forward_weighted_delta_y": 0.05,
+        "forward_weighted_uah": 400,
+        "contrast_change_W_to_D": -0.4
+      }
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+> **14.10.2026 · чинне приймання конкретного набору:** [рішення Власника](OWNER_ACCEPTANCE_2026-10-14.md). Поточний реєстр прив’язаний до точних оригіналів; 569 діагностичних / 174 кваліфікованих / 56 умовно грошово придатних рядків. INITIAL не перейменовано на CALIBRATED. Нижче — історія реалізації, не скасування нового рішення. MERGE_GO = NO.
+
 # Y4 canonical attainable reference — 03-A implementation (R6)
 
 Status: **IMPLEMENTATION / INITIAL PROFILE / NOT YET CALIBRATED / NO MONEY /
@@ -339,3 +341,6 @@ runtime/python.exe -X utf8 перевірки/test_еталон_03a.py
 runtime/python.exe -X utf8 перевірки/канонічна_ідентичність_поля.py \
     --private-root <work root> --field-prefix <prefix> --source <registry xlsx>
 ```
+# Виконання погодження 14.10.2026
+
+[Перевірка фактичного API, грошового допуску та браузера](OWNER_ACCEPTANCE_VERIFICATION_2026-10-14.md).

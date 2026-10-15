@@ -1,0 +1,23 @@
+{
+  "base_head": "b3aed8d748504f6df278256ac391e70d004e0ed4",
+  "product_complete": false,
+  "production_domains_activated": 0,
+  "python_tests_run": 1503,
+  "python_skipped": 1,
+  "test_failures": [],
+  "js_pass": 22,
+  "producer": {
+    "field_count": 133,
+    "season_count": 569,
+    "passports_with_hash": 28,
+    "type_traces_with_passports": 21,
+    "mixture_traces": 2,
+    "closed_external_domains": 569,
+    "existing_numeric_changes": 0
+  },
+  "api_crops_passed": 8,
+  "ui_status": "NOT_RUN_COMPUTER_USE_STOPPED_UNVERIFIED_BROWSER_URL",
+  "incoming_original_suite_268_rerun": false,
+  "new_contract_controls_pass": true,
+  "producer_sha256": "d992805e7e451e279dabe890976a8a2bb5523b146baf912a5364ba6d3904dcaa"
+}

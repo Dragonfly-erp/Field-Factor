@@ -1,0 +1,982 @@
+{
+  "schema": "fieldfactor.d1.product-coverage/1",
+  "date": "2026-10-15",
+  "code_head": "c600ad9af30132b9f54a333da806681f16f7b271",
+  "input_result_sha256": "f02f48f40556949ac163f5b9bf1dc0fc4d22f76c365c2a4f76001d8153de6c81",
+  "source": "Accepted Windows RC2 calculation; this script reads its saved output, it is not a new production run.",
+  "fields": 133,
+  "counts": {
+    "field_seasons": 569,
+    "conditional_scenario_objects_all_nine_directions": 2018,
+    "numeric_conditional_delta_y_all_nine_directions": 826,
+    "preplanning_money_objects_all_nine_directions": 189
+  },
+  "numeric_scenario_money_states": {
+    "SCENARIO_NOT_VALUATION_ELIGIBLE": 520,
+    "EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN": 117,
+    "VALUED": 189
+  },
+  "main_matrix_note": "Main 2x2 cells and additional owner-v2 modelled-input valuations are separate channels. Empty main cells do not prove the additional channel is absent.",
+  "rate_count_definition": "Conditional tonne estimates count a finite central value in the existing hypothetical_past_delta_t_ha / future_conditional_delta_t_ha interval. These include explicitly modelled inputs and are not the main matrix signed_t_ha channel. Money counts finite signed_uah_per_ha, including genuine zero.",
+  "rate_owner_v2_channels": {
+    "Кукурудза на зерно": {
+      "seasons": 191,
+      "past_states": {
+        "NO_RECORDED_RATE": 176,
+        "OWNER_LOW_RESPONSE_ESTIMATED": 3,
+        "NO_MISMATCH_DETECTED": 5,
+        "NOT_A_PHYSICAL_SEEDING_UNIT": 1,
+        "MATRIX_CONTEXT_UNRESOLVED": 6
+      },
+      "future_states": {
+        "NO_RECORDED_RATE": 176,
+        "OWNER_LOW_RESPONSE_ESTIMATED": 6,
+        "NOT_A_PHYSICAL_SEEDING_UNIT": 1,
+        "MATRIX_CONTEXT_UNRESOLVED": 6,
+        "OUTSIDE_APPROVED_RESPONSE_DOMAIN": 2
+      },
+      "past_money": 3,
+      "future_money": 6,
+      "past_conditional_tonne_estimates": 3,
+      "future_conditional_tonne_estimates": 6
+    },
+    "Соя": {
+      "seasons": 78,
+      "past_states": {
+        "NO_RECORDED_RATE": 72,
+        "OUTSIDE_APPROVED_RESPONSE_DOMAIN": 6
+      },
+      "future_states": {
+        "NO_RECORDED_RATE": 72,
+        "OUTSIDE_APPROVED_RESPONSE_DOMAIN": 6
+      },
+      "past_money": 0,
+      "future_money": 0,
+      "past_conditional_tonne_estimates": 0,
+      "future_conditional_tonne_estimates": 0
+    },
+    "Соняшник": {
+      "seasons": 59,
+      "past_states": {
+        "NO_RECORDED_RATE": 39,
+        "MATRIX_CONTEXT_UNRESOLVED": 15,
+        "OWNER_LOW_RESPONSE_ESTIMATED": 4,
+        "OUTSIDE_APPROVED_RESPONSE_DOMAIN": 1
+      },
+      "future_states": {
+        "NO_RECORDED_RATE": 39,
+        "MATRIX_CONTEXT_UNRESOLVED": 11,
+        "OWNER_LOW_RESPONSE_ESTIMATED": 8,
+        "OUTSIDE_APPROVED_RESPONSE_DOMAIN": 1
+      },
+      "past_money": 4,
+      "future_money": 8,
+      "past_conditional_tonne_estimates": 4,
+      "future_conditional_tonne_estimates": 8
+    },
+    "Гречка": {
+      "seasons": 6,
+      "past_states": {
+        "NO_RECORDED_RATE": 6
+      },
+      "future_states": {
+        "NO_RECORDED_RATE": 6
+      },
+      "past_money": 0,
+      "future_money": 0,
+      "past_conditional_tonne_estimates": 0,
+      "future_conditional_tonne_estimates": 0
+    },
+    "Пшениця озима": {
+      "seasons": 112,
+      "past_states": {
+        "NO_RECORDED_RATE": 71,
+        "MATRIX_CONTEXT_UNRESOLVED": 26,
+        "OWNER_LOW_RESPONSE_ESTIMATED": 6,
+        "OUTSIDE_APPROVED_RESPONSE_DOMAIN": 9
+      },
+      "future_states": {
+        "NO_RECORDED_RATE": 71,
+        "MATRIX_CONTEXT_UNRESOLVED": 26,
+        "OWNER_LOW_RESPONSE_ESTIMATED": 6,
+        "OUTSIDE_APPROVED_RESPONSE_DOMAIN": 9
+      },
+      "past_money": 6,
+      "future_money": 6,
+      "past_conditional_tonne_estimates": 6,
+      "future_conditional_tonne_estimates": 6
+    },
+    "Ріпак озимий": {
+      "seasons": 100,
+      "past_states": {
+        "NO_RECORDED_RATE": 69,
+        "NO_MISMATCH_DETECTED": 7,
+        "OWNER_LOW_RESPONSE_ESTIMATED": 6,
+        "MATRIX_CONTEXT_UNRESOLVED": 14,
+        "OUTSIDE_APPROVED_RESPONSE_DOMAIN": 1,
+        "NOT_A_PHYSICAL_SEEDING_UNIT": 3
+      },
+      "future_states": {
+        "NO_RECORDED_RATE": 69,
+        "NO_MISMATCH_DETECTED": 7,
+        "OWNER_LOW_RESPONSE_ESTIMATED": 6,
+        "MATRIX_CONTEXT_UNRESOLVED": 14,
+        "OUTSIDE_APPROVED_RESPONSE_DOMAIN": 1,
+        "NOT_A_PHYSICAL_SEEDING_UNIT": 3
+      },
+      "past_money": 6,
+      "future_money": 6,
+      "past_conditional_tonne_estimates": 6,
+      "future_conditional_tonne_estimates": 6
+    },
+    "Жито озиме": {
+      "seasons": 19,
+      "past_states": {
+        "NO_RECORDED_RATE": 17,
+        "MATRIX_CONTEXT_UNRESOLVED": 2
+      },
+      "future_states": {
+        "NO_RECORDED_RATE": 17,
+        "MATRIX_CONTEXT_UNRESOLVED": 2
+      },
+      "past_money": 0,
+      "future_money": 0,
+      "past_conditional_tonne_estimates": 0,
+      "future_conditional_tonne_estimates": 0
+    },
+    "Горох": {
+      "seasons": 4,
+      "past_states": {
+        "OUTSIDE_APPROVED_RESPONSE_DOMAIN": 4
+      },
+      "future_states": {
+        "OUTSIDE_APPROVED_RESPONSE_DOMAIN": 4
+      },
+      "past_money": 0,
+      "future_money": 0,
+      "past_conditional_tonne_estimates": 0,
+      "future_conditional_tonne_estimates": 0
+    }
+  },
+  "product_complete": false,
+  "why_not_complete": [
+    "External genotype production transfer method incomplete",
+    "Own-rate future still depends on actual historical yield in a latent path",
+    "Partial-context policy and remaining method domains need explicit resolution",
+    "End-to-end consultant acceptance after amendments is pending"
+  ],
+  "scope": "Aggregate coverage and an isolated synthetic control. No field identifiers, source rows or original farm inputs. Does not certify unimplemented capabilities.",
+  "grid": [
+    {
+      "crop": "Горох",
+      "component": "genotype",
+      "horizon": "future",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 4,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_FORWARD_GENOTYPE_READING_FOR_THIS_CROP_GROUP": 4
+      }
+    },
+    {
+      "crop": "Горох",
+      "component": "genotype",
+      "horizon": "future",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 4,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "INTERNAL_FUTURE_NO_COMPARISON": 4
+      }
+    },
+    {
+      "crop": "Горох",
+      "component": "genotype",
+      "horizon": "past",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 4,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "GENOTYPE_PAIR_DOMAIN_EXCLUDES_THIS_FIELD": 4
+      }
+    },
+    {
+      "crop": "Горох",
+      "component": "genotype",
+      "horizon": "past",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 4,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NOT_ESTIMATED": 4
+      }
+    },
+    {
+      "crop": "Горох",
+      "component": "rate",
+      "horizon": "future",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 4,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 4
+      }
+    },
+    {
+      "crop": "Горох",
+      "component": "rate",
+      "horizon": "future",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 4,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 4
+      }
+    },
+    {
+      "crop": "Горох",
+      "component": "rate",
+      "horizon": "past",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 4,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 4
+      }
+    },
+    {
+      "crop": "Горох",
+      "component": "rate",
+      "horizon": "past",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 4,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 4
+      }
+    },
+    {
+      "crop": "Гречка",
+      "component": "genotype",
+      "horizon": "future",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 6,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_FORWARD_GENOTYPE_READING_FOR_THIS_CROP_GROUP": 6
+      }
+    },
+    {
+      "crop": "Гречка",
+      "component": "genotype",
+      "horizon": "future",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 6,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "INTERNAL_FUTURE_NO_COMPARISON": 6
+      }
+    },
+    {
+      "crop": "Гречка",
+      "component": "genotype",
+      "horizon": "past",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 6,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "GENOTYPE_PAIR_DOMAIN_EXCLUDES_THIS_FIELD": 6
+      }
+    },
+    {
+      "crop": "Гречка",
+      "component": "genotype",
+      "horizon": "past",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 6,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NOT_ESTIMATED": 6
+      }
+    },
+    {
+      "crop": "Гречка",
+      "component": "rate",
+      "horizon": "future",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 6,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 6
+      }
+    },
+    {
+      "crop": "Гречка",
+      "component": "rate",
+      "horizon": "future",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 6,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 6
+      }
+    },
+    {
+      "crop": "Гречка",
+      "component": "rate",
+      "horizon": "past",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 6,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 6
+      }
+    },
+    {
+      "crop": "Гречка",
+      "component": "rate",
+      "horizon": "past",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 6,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 6
+      }
+    },
+    {
+      "crop": "Жито озиме",
+      "component": "genotype",
+      "horizon": "future",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 19,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_FORWARD_GENOTYPE_READING_FOR_THIS_CROP_GROUP": 19
+      }
+    },
+    {
+      "crop": "Жито озиме",
+      "component": "genotype",
+      "horizon": "future",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 19,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "INTERNAL_FUTURE_NO_COMPARISON": 19
+      }
+    },
+    {
+      "crop": "Жито озиме",
+      "component": "genotype",
+      "horizon": "past",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 19,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "GENOTYPE_PAIR_DOMAIN_EXCLUDES_THIS_FIELD": 19
+      }
+    },
+    {
+      "crop": "Жито озиме",
+      "component": "genotype",
+      "horizon": "past",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 19,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NOT_ESTIMATED": 19
+      }
+    },
+    {
+      "crop": "Жито озиме",
+      "component": "rate",
+      "horizon": "future",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 19,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 19
+      }
+    },
+    {
+      "crop": "Жито озиме",
+      "component": "rate",
+      "horizon": "future",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 19,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 19
+      }
+    },
+    {
+      "crop": "Жито озиме",
+      "component": "rate",
+      "horizon": "past",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 19,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 19
+      }
+    },
+    {
+      "crop": "Жито озиме",
+      "component": "rate",
+      "horizon": "past",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 19,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 19
+      }
+    },
+    {
+      "crop": "Кукурудза на зерно",
+      "component": "genotype",
+      "horizon": "future",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 191,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "GENOTYPE_ERA_SLOPE_DOMAIN_EXCLUDES_THIS_FIELD": 191
+      }
+    },
+    {
+      "crop": "Кукурудза на зерно",
+      "component": "genotype",
+      "horizon": "future",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 191,
+      "numeric": 3,
+      "money": 0,
+      "states": {
+        "INTERNAL_FUTURE_NO_COMPARISON": 188,
+        "INTERNAL_FUTURE_CONDITIONAL_SCENARIO_ESTIMATED": 3
+      }
+    },
+    {
+      "crop": "Кукурудза на зерно",
+      "component": "genotype",
+      "horizon": "past",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 191,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "GENOTYPE_PAIR_DOMAIN_EXCLUDES_THIS_FIELD": 191
+      }
+    },
+    {
+      "crop": "Кукурудза на зерно",
+      "component": "genotype",
+      "horizon": "past",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 191,
+      "numeric": 3,
+      "money": 0,
+      "states": {
+        "NOT_ESTIMATED": 188,
+        "INTERNAL_OBSERVED_CONTRAST_ESTIMATED": 3
+      }
+    },
+    {
+      "crop": "Кукурудза на зерно",
+      "component": "rate",
+      "horizon": "future",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 191,
+      "numeric": 6,
+      "money": 6,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 185,
+        "ESTIMATED": 6
+      }
+    },
+    {
+      "crop": "Кукурудза на зерно",
+      "component": "rate",
+      "horizon": "future",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 191,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 191
+      }
+    },
+    {
+      "crop": "Кукурудза на зерно",
+      "component": "rate",
+      "horizon": "past",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 191,
+      "numeric": 3,
+      "money": 3,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 188,
+        "ESTIMATED": 3
+      }
+    },
+    {
+      "crop": "Кукурудза на зерно",
+      "component": "rate",
+      "horizon": "past",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 191,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 191
+      }
+    },
+    {
+      "crop": "Пшениця озима",
+      "component": "genotype",
+      "horizon": "future",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 112,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_FORWARD_GENOTYPE_READING_FOR_THIS_CROP_GROUP": 112
+      }
+    },
+    {
+      "crop": "Пшениця озима",
+      "component": "genotype",
+      "horizon": "future",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 112,
+      "numeric": 16,
+      "money": 0,
+      "states": {
+        "INTERNAL_FUTURE_NO_COMPARISON": 96,
+        "INTERNAL_FUTURE_CONDITIONAL_SCENARIO_ESTIMATED": 16
+      }
+    },
+    {
+      "crop": "Пшениця озима",
+      "component": "genotype",
+      "horizon": "past",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 112,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "GENOTYPE_PAIR_DOMAIN_EXCLUDES_THIS_FIELD": 112
+      }
+    },
+    {
+      "crop": "Пшениця озима",
+      "component": "genotype",
+      "horizon": "past",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 112,
+      "numeric": 15,
+      "money": 0,
+      "states": {
+        "NOT_ESTIMATED": 97,
+        "INTERNAL_OBSERVED_CONTRAST_ESTIMATED": 15
+      }
+    },
+    {
+      "crop": "Пшениця озима",
+      "component": "rate",
+      "horizon": "future",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 112,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 112
+      }
+    },
+    {
+      "crop": "Пшениця озима",
+      "component": "rate",
+      "horizon": "future",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 112,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 112
+      }
+    },
+    {
+      "crop": "Пшениця озима",
+      "component": "rate",
+      "horizon": "past",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 112,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 112
+      }
+    },
+    {
+      "crop": "Пшениця озима",
+      "component": "rate",
+      "horizon": "past",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 112,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 112
+      }
+    },
+    {
+      "crop": "Ріпак озимий",
+      "component": "genotype",
+      "horizon": "future",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 100,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_FORWARD_GENOTYPE_READING_FOR_THIS_CROP_GROUP": 100
+      }
+    },
+    {
+      "crop": "Ріпак озимий",
+      "component": "genotype",
+      "horizon": "future",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 100,
+      "numeric": 6,
+      "money": 0,
+      "states": {
+        "INTERNAL_FUTURE_NO_COMPARISON": 94,
+        "INTERNAL_FUTURE_CONDITIONAL_SCENARIO_ESTIMATED": 6
+      }
+    },
+    {
+      "crop": "Ріпак озимий",
+      "component": "genotype",
+      "horizon": "past",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 100,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "GENOTYPE_PAIR_DOMAIN_EXCLUDES_THIS_FIELD": 100
+      }
+    },
+    {
+      "crop": "Ріпак озимий",
+      "component": "genotype",
+      "horizon": "past",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 100,
+      "numeric": 6,
+      "money": 0,
+      "states": {
+        "NOT_ESTIMATED": 94,
+        "INTERNAL_OBSERVED_CONTRAST_ESTIMATED": 6
+      }
+    },
+    {
+      "crop": "Ріпак озимий",
+      "component": "rate",
+      "horizon": "future",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 100,
+      "numeric": 6,
+      "money": 6,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 94,
+        "ESTIMATED": 6
+      }
+    },
+    {
+      "crop": "Ріпак озимий",
+      "component": "rate",
+      "horizon": "future",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 100,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 100
+      }
+    },
+    {
+      "crop": "Ріпак озимий",
+      "component": "rate",
+      "horizon": "past",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 100,
+      "numeric": 6,
+      "money": 6,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 94,
+        "ESTIMATED": 6
+      }
+    },
+    {
+      "crop": "Ріпак озимий",
+      "component": "rate",
+      "horizon": "past",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 100,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 100
+      }
+    },
+    {
+      "crop": "Соняшник",
+      "component": "genotype",
+      "horizon": "future",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 59,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_FORWARD_GENOTYPE_READING_FOR_THIS_CROP_GROUP": 59
+      }
+    },
+    {
+      "crop": "Соняшник",
+      "component": "genotype",
+      "horizon": "future",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 59,
+      "numeric": 4,
+      "money": 0,
+      "states": {
+        "INTERNAL_FUTURE_NO_COMPARISON": 55,
+        "INTERNAL_FUTURE_CONDITIONAL_SCENARIO_ESTIMATED": 4
+      }
+    },
+    {
+      "crop": "Соняшник",
+      "component": "genotype",
+      "horizon": "past",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 59,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "GENOTYPE_PAIR_DOMAIN_EXCLUDES_THIS_FIELD": 59
+      }
+    },
+    {
+      "crop": "Соняшник",
+      "component": "genotype",
+      "horizon": "past",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 59,
+      "numeric": 4,
+      "money": 0,
+      "states": {
+        "NOT_ESTIMATED": 55,
+        "INTERNAL_OBSERVED_CONTRAST_ESTIMATED": 4
+      }
+    },
+    {
+      "crop": "Соняшник",
+      "component": "rate",
+      "horizon": "future",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 59,
+      "numeric": 8,
+      "money": 8,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 51,
+        "ESTIMATED": 8
+      }
+    },
+    {
+      "crop": "Соняшник",
+      "component": "rate",
+      "horizon": "future",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 59,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 59
+      }
+    },
+    {
+      "crop": "Соняшник",
+      "component": "rate",
+      "horizon": "past",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 59,
+      "numeric": 4,
+      "money": 4,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 55,
+        "ESTIMATED": 4
+      }
+    },
+    {
+      "crop": "Соняшник",
+      "component": "rate",
+      "horizon": "past",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 59,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 59
+      }
+    },
+    {
+      "crop": "Соя",
+      "component": "genotype",
+      "horizon": "future",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 78,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_FORWARD_GENOTYPE_READING_FOR_THIS_CROP_GROUP": 78
+      }
+    },
+    {
+      "crop": "Соя",
+      "component": "genotype",
+      "horizon": "future",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 78,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "INTERNAL_FUTURE_NO_COMPARISON": 78
+      }
+    },
+    {
+      "crop": "Соя",
+      "component": "genotype",
+      "horizon": "past",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 78,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "GENOTYPE_PAIR_DOMAIN_EXCLUDES_THIS_FIELD": 78
+      }
+    },
+    {
+      "crop": "Соя",
+      "component": "genotype",
+      "horizon": "past",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 78,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NOT_ESTIMATED": 78
+      }
+    },
+    {
+      "crop": "Соя",
+      "component": "rate",
+      "horizon": "future",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 78,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 78
+      }
+    },
+    {
+      "crop": "Соя",
+      "component": "rate",
+      "horizon": "future",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 78,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 78
+      }
+    },
+    {
+      "crop": "Соя",
+      "component": "rate",
+      "horizon": "past",
+      "origin": "EXTERNAL_LIBRARY_EVIDENCE",
+      "rows": 78,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 78
+      }
+    },
+    {
+      "crop": "Соя",
+      "component": "rate",
+      "horizon": "past",
+      "origin": "INTERNAL_FARM_EVIDENCE",
+      "rows": 78,
+      "numeric": 0,
+      "money": 0,
+      "states": {
+        "NO_NUMBER_IN_THIS_CELL": 78
+      }
+    }
+  ],
+  "synthetic_own_rate_future_probe": {
+    "case_kind": "SYNTHETIC_ISOLATED_CONTROL_NOT_FARM_HISTORY",
+    "code_head": "c600ad9af30132b9f54a333da806681f16f7b271",
+    "function_file_sha256": "e01523cd4ba2b4cb05684b37b143b3100e408439adfd8c997d1c2fd107590689",
+    "function": "app/core/напрями/гібрид_d1.py:майбутнє_походження",
+    "observations": [
+      {
+        "historical_actual_t_ha": 3,
+        "separate_future_baseline_t_ha": 6,
+        "observed_future_delta_t_ha": 0.3,
+        "money": null
+      },
+      {
+        "historical_actual_t_ha": 6,
+        "separate_future_baseline_t_ha": 6,
+        "observed_future_delta_t_ha": 0.6,
+        "money": null
+      },
+      {
+        "historical_actual_t_ha": 6,
+        "separate_future_baseline_t_ha": 9,
+        "observed_future_delta_t_ha": 0.6,
+        "money": null
+      }
+    ],
+    "finding": "The latent rate-origin future route uses historical actual yield and ignores the separate future baseline. All real internal-rate cells are currently empty, so real coverage alone cannot validate this path.",
+    "proposed_repair_not_implemented": "Use an explicitly approved independent future baseline and climate/context gates; do not infer permission from the genotype-only amendment."
+  },
+  "comparison_with_claude": "Cloud report counted 1780 generic scenarios / 526 numeric / 0 generic UAH. Local saved accepted output counts 2018 / 826 / 189 across all nine directions. Input equivalence and counting-rule equivalence are not established. These are not comparable claims of a regression, nor a basis to re-request existing price approval."
+}

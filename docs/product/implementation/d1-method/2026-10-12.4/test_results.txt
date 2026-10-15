@@ -1,0 +1,25 @@
+test_actual_rate_enters_arithmetic (test_reference.ReferenceChecks.test_actual_rate_enters_arithmetic) ... ok
+test_climate_years_and_phase_alignment (test_reference.ReferenceChecks.test_climate_years_and_phase_alignment) ... ok
+test_context_can_reverse_same_comparison (test_reference.ReferenceChecks.test_context_can_reverse_same_comparison) ... ok
+test_exact_source_endpoint_ratio (test_reference.ReferenceChecks.test_exact_source_endpoint_ratio) ... ok
+test_full_year_holdout_not_presented_as_eight_successes (test_reference.ReferenceChecks.test_full_year_holdout_not_presented_as_eight_successes) ... ok
+test_future_not_negated_historical_result (test_reference.ReferenceChecks.test_future_not_negated_historical_result) ... ok
+test_future_uses_its_own_decisions (test_reference.ReferenceChecks.test_future_uses_its_own_decisions) ... ok
+test_genotype_demo_keeps_identity_unknown (test_reference.ReferenceChecks.test_genotype_demo_keeps_identity_unknown) ... ok
+test_identical_decisions_are_a_computed_zero (test_reference.ReferenceChecks.test_identical_decisions_are_a_computed_zero) ... ok
+test_independent_sign_and_scale_anchor (test_reference.ReferenceChecks.test_independent_sign_and_scale_anchor) ... ok
+test_internal_null_or_zero_does_not_suppress_external (test_reference.ReferenceChecks.test_internal_null_or_zero_does_not_suppress_external) ... ok
+test_missing_weather_still_has_named_conditional_external_route (test_reference.ReferenceChecks.test_missing_weather_still_has_named_conditional_external_route) ... ok
+test_missing_y4_and_price_preserve_physical_number (test_reference.ReferenceChecks.test_missing_y4_and_price_preserve_physical_number) ... ok
+test_rate_outside_source_segment_rejected (test_reference.ReferenceChecks.test_rate_outside_source_segment_rejected) ... ok
+test_seventy_cm_does_not_reuse_twelve_point_five_curve (test_reference.ReferenceChecks.test_seventy_cm_does_not_reuse_twelve_point_five_curve) ... ok
+test_thermal_weather_is_not_changed_by_anomalous_harvest (test_reference.ReferenceChecks.test_thermal_weather_is_not_changed_by_anomalous_harvest) ... ok
+test_unmodelled_soil_is_not_zero (test_reference.ReferenceChecks.test_unmodelled_soil_is_not_zero) ... ok
+test_weather_outside_anchor_range_is_explicit (test_reference.ReferenceChecks.test_weather_outside_anchor_range_is_explicit) ... ok
+test_wrong_biological_units_rejected (test_reference.ReferenceChecks.test_wrong_biological_units_rejected) ... ok
+test_y4_caps_only_historical_diagnostic_candidate (test_reference.ReferenceChecks.test_y4_caps_only_historical_diagnostic_candidate) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.047s
+
+OK

@@ -1,0 +1,834 @@
+{
+  "schema": "fieldfactor.d1.astra-handoff/v1",
+  "date": "2026-10-14",
+  "owner_request": "Complete truthful handoff, preserve work and publish documentation; no merge.",
+  "full_product_accepted": false,
+  "full_d1_acceptance_completed": false,
+  "merge_go": false,
+  "verified_runtime_head": "538cc0c7af9b4d48f3fbb783f9338d0cd197b883",
+  "late_remote_head": "5be490cafe635b990567ba1a76749b35c16b95d9",
+  "late_remote_diff": [
+    "docs/product/implementation/FF_D1_CURRENT_HEAD_ACCEPTANCE_2026-10-11.md",
+    "перевірки/y4_звірка_приймання.py"
+  ],
+  "late_remote_changes_app_or_parameters": false,
+  "live_windows_uses_verified_runtime_head": true,
+  "ci_at_verified_runtime_head": [
+    {
+      "name": "D1 bidirectional rate and Y4-P2 guards",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/Dragonfly-erp/Field-Factor/actions/runs/38549310309/job/115803090671"
+    }
+  ],
+  "pr70_state_at_first_audit": {
+    "state": "open",
+    "draft": false,
+    "merged": false,
+    "mergeable": true,
+    "mergeable_state": "clean",
+    "head": "538cc0c7af9b4d48f3fbb783f9338d0cd197b883"
+  },
+  "main_at_first_audit": "a22d2f1165156d1d1ad990703a49f3a15423bd97",
+  "open_prs": [
+    {
+      "number": 71,
+      "title": "docs(D1): чинні погодження й методика узгоджені з кандидатом #70",
+      "head": "f84fe4b67a6448dc52f17e77e793f08b4d03268c",
+      "branch": "docs/d1-method-package-2026-10-12",
+      "base": "main",
+      "draft": true,
+      "url": "https://github.com/Dragonfly-erp/Field-Factor/pull/71",
+      "updated_at": "2026-10-14T08:37:56Z"
+    },
+    {
+      "number": 70,
+      "title": "D1: погоджені норми, погода та стиглість кукурудзи — кандидат до приймання",
+      "head": "538cc0c7af9b4d48f3fbb783f9338d0cd197b883",
+      "branch": "work/ff-d1-hybrid-rate-global-evidence-2026-10-10",
+      "base": "main",
+      "draft": false,
+      "url": "https://github.com/Dragonfly-erp/Field-Factor/pull/70",
+      "updated_at": "2026-10-14T10:24:04Z"
+    },
+    {
+      "number": 69,
+      "title": "FF-B: factual Y4 vs partial factor challenger and 9×2×2 evidence money seam",
+      "head": "24f4d3a70852bcecc082e4cf39b516089330bb46",
+      "branch": "feat/screen03-ffb-two-gaps-evidence-2026-10-09",
+      "base": "feat/screen03-p1-quantitative-engine-2026-10-08",
+      "draft": true,
+      "url": "https://github.com/Dragonfly-erp/Field-Factor/pull/69",
+      "updated_at": "2026-10-09T20:24:52Z"
+    },
+    {
+      "number": 68,
+      "title": "feat(screen03): FF-C precision · U0/U1/Z zonal economics on measured soil zones",
+      "head": "1d89ffc443d98530974c520f0c0274a5dd8a7a25",
+      "branch": "feat/screen03-ff-c-precision-zonal-economics-2026-10-09",
+      "base": "feat/screen03-p1-quantitative-engine-2026-10-08",
+      "draft": true,
+      "url": "https://github.com/Dragonfly-erp/Field-Factor/pull/68",
+      "updated_at": "2026-10-09T19:17:27Z"
+    },
+    {
+      "number": 67,
+      "title": "feat(screen00): one canonical farm money aggregation and a read-only comparator against the legacy A/B estimate",
+      "head": "0c4e2699c9a40adda90fa021156ab0cb80a8d242",
+      "branch": "feat/screen00-canonical-money-aggregation-and-comparator",
+      "base": "main",
+      "draft": false,
+      "url": "https://github.com/Dragonfly-erp/Field-Factor/pull/67",
+      "updated_at": "2026-10-09T11:36:47Z"
+    },
+    {
+      "number": 66,
+      "title": "feat(screen03): show two independent money contours, the direction's instruments and a collapsed agronomic explanation",
+      "head": "945f6410fc5acd7f95c1c6fc482ff07d6f06e844",
+      "branch": "feat/screen03-ui-dual-money-instruments-agronomy",
+      "base": "main",
+      "draft": true,
+      "url": "https://github.com/Dragonfly-erp/Field-Factor/pull/66",
+      "updated_at": "2026-10-09T20:27:37Z"
+    },
+    {
+      "number": 65,
+      "title": "feat(screen03): FF-C · equal agronomic depth for all nine directions",
+      "head": "44af2341da30a2de11f7371b9c7ddb55264cc727",
+      "branch": "feat/screen03-ff-c-nine-direction-agronomy",
+      "base": "feat/screen03-ff-a-action-direction-solver-matrix",
+      "draft": false,
+      "url": "https://github.com/Dragonfly-erp/Field-Factor/pull/65",
+      "updated_at": "2026-10-09T15:18:51Z"
+    },
+    {
+      "number": 64,
+      "title": "feat(screen03): FF-A · one binding of all 28 canonical instruments to nine directions and responsible solvers",
+      "head": "204b9b23fd394902d97f133dbb4e37d4b482d9aa",
+      "branch": "feat/screen03-ff-a-action-direction-solver-matrix",
+      "base": "main",
+      "draft": false,
+      "url": "https://github.com/Dragonfly-erp/Field-Factor/pull/64",
+      "updated_at": "2026-10-09T11:55:06Z"
+    },
+    {
+      "number": 62,
+      "title": "docs(fieldfactor): Owner DEC-033 and Screen 03 petal→insight→action→solver bridge",
+      "head": "88d86ab4fb522a8d5b728663578630246c2650d4",
+      "branch": "docs/fieldfactor-petal-insight-action-bridge-2026-10-09",
+      "base": "main",
+      "draft": true,
+      "url": "https://github.com/Dragonfly-erp/Field-Factor/pull/62",
+      "updated_at": "2026-10-09T17:07:16Z"
+    },
+    {
+      "number": 61,
+      "title": "Screen 03 P1: nine-direction UAH/ha money seam and two sourced response models",
+      "head": "9128edf5d96058c4869c9af7b8fbb18e1a4038ec",
+      "branch": "feat/screen03-p1-quantitative-engine-2026-10-08",
+      "base": "main",
+      "draft": false,
+      "url": "https://github.com/Dragonfly-erp/Field-Factor/pull/61",
+      "updated_at": "2026-10-09T11:30:41Z"
+    },
+    {
+      "number": 48,
+      "title": "docs(owner): record signed Yield Gap and nine-direction Screen 03 vision",
+      "head": "3b03c4479d2acdc4c31e31525c28c5925a1622ef",
+      "branch": "docs/owner-vision-screen03-signed-gap-nine-directions-2026-10-08",
+      "base": "main",
+      "draft": true,
+      "url": "https://github.com/Dragonfly-erp/Field-Factor/pull/48",
+      "updated_at": "2026-10-08T10:12:34Z"
+    },
+    {
+      "number": 45,
+      "title": "docs: capture Screen 03 closure plan",
+      "head": "299a2d49c3abcd78c58c9c26f34acfb9422a4fc1",
+      "branch": "docs/screen03-closure-plan-2026-10-07",
+      "base": "main",
+      "draft": true,
+      "url": "https://github.com/Dragonfly-erp/Field-Factor/pull/45",
+      "updated_at": "2026-10-07T13:23:02Z"
+    },
+    {
+      "number": 43,
+      "title": "feat: make soil map analysis client-ready",
+      "head": "920d445d070914ec72d00b2a213c8196d7cb19f8",
+      "branch": "feat/soil-analysis-map-2026-10-07",
+      "base": "main",
+      "draft": false,
+      "url": "https://github.com/Dragonfly-erp/Field-Factor/pull/43",
+      "updated_at": "2026-10-07T10:25:41Z"
+    }
+  ],
+  "open_issues": [
+    {
+      "number": 55,
+      "title": "P1 roadmap: complete Screen 03 decision value, missing action responses and spatial economics",
+      "labels": [],
+      "url": "https://github.com/Dragonfly-erp/Field-Factor/issues/55"
+    },
+    {
+      "number": 54,
+      "title": "P0 UI: visually accept Screen 03 field-list hide/restore and four desktop tabs",
+      "labels": [],
+      "url": "https://github.com/Dragonfly-erp/Field-Factor/issues/54"
+    },
+    {
+      "number": 53,
+      "title": "P0: verify merged Screen 03 on Windows, back up private farm data, and report real acceptance",
+      "labels": [],
+      "url": "https://github.com/Dragonfly-erp/Field-Factor/issues/53"
+    }
+  ],
+  "remote_branches": [
+    {
+      "name": "chore/fieldfactor-preservation-salvage-2026-10-06-privacy-safe-r2",
+      "sha": "2eab5b23e6b1dea1c39baf8c9d578f6fec986ee8"
+    },
+    {
+      "name": "chore/post-merge-stabilization-2026-10-06",
+      "sha": "9f3f0a287dc93dc00da7dc5434a924440fa35869"
+    },
+    {
+      "name": "docs/d1-method-package-2026-10-12",
+      "sha": "f84fe4b67a6448dc52f17e77e793f08b4d03268c"
+    },
+    {
+      "name": "docs/fieldfactor-architecture-action-registry-r1",
+      "sha": "54c2057b6a30912741c3f564974ed1869af310a4"
+    },
+    {
+      "name": "docs/fieldfactor-block5-v1-1-review",
+      "sha": "edd4534435677d6f659ae55f7f8ada58cac51810"
+    },
+    {
+      "name": "docs/fieldfactor-canonical-catalog-v1-0",
+      "sha": "95b10619332fca24b355fa8ad37d32296b30f14c"
+    },
+    {
+      "name": "docs/fieldfactor-checkpoint-private-case-redaction-2026-10-08",
+      "sha": "4de3628026a06cb2869b3bc9307b5742f6f7271b"
+    },
+    {
+      "name": "docs/fieldfactor-d01-method-lock-v1-0",
+      "sha": "079baec7138dba5fb1f2831b03796a08d96ce22f"
+    },
+    {
+      "name": "docs/fieldfactor-decision-architecture-v1",
+      "sha": "707fc21d11b0bda3f8b41894482df27fdfd5e631"
+    },
+    {
+      "name": "docs/fieldfactor-decision-traceability-v1",
+      "sha": "3acc83bfcddf294f92de1e398dec234dccff3752"
+    },
+    {
+      "name": "docs/fieldfactor-evidence-data-state-contract-v1-0",
+      "sha": "10a7b1a1a91fd7e2842dfef23c33c621cede9174"
+    },
+    {
+      "name": "docs/fieldfactor-governance-working-agreement-v1",
+      "sha": "143dc3a92186981fe1ee27ecceb85c51e5232092"
+    },
+    {
+      "name": "docs/fieldfactor-money-attribution-contract-v1-0",
+      "sha": "c5f4511e079cd75029cf1c8811c20e24ee1cfd3b"
+    },
+    {
+      "name": "docs/fieldfactor-operational-memory-v1",
+      "sha": "df6252bd2ec5210b26c5b06791e7b09c15ce3eac"
+    },
+    {
+      "name": "docs/fieldfactor-p4-gate-spatial-support-v1",
+      "sha": "5fa9c74e9bb526d7b4f1d553bc7b84a2b5b39247"
+    },
+    {
+      "name": "docs/fieldfactor-petal-insight-action-bridge-2026-10-09",
+      "sha": "88d86ab4fb522a8d5b728663578630246c2650d4"
+    },
+    {
+      "name": "docs/fieldfactor-route-reconciliation-r2",
+      "sha": "c090738deea862962f237cb56432e7dcde93a9cc"
+    },
+    {
+      "name": "docs/fieldfactor-screen03-audited-next-session-handoff-2026-10-08",
+      "sha": "fbf946439dd3b23525a57d02f38e7a370075de12"
+    },
+    {
+      "name": "docs/fieldfactor-semantic-contract-v1-1",
+      "sha": "e20e679e9ee66b7a319be8eeb2947ad3ba604565"
+    },
+    {
+      "name": "docs/fieldfactor-y4-owner-reference-lock-2026-10-07",
+      "sha": "0d5bdbed5bec8c3e49fdfffdcbd601d6edc8bd31"
+    },
+    {
+      "name": "docs/owner-vision-screen03-signed-gap-nine-directions-2026-10-08",
+      "sha": "3b03c4479d2acdc4c31e31525c28c5925a1622ef"
+    },
+    {
+      "name": "docs/p4-r3-lock-dec018",
+      "sha": "6ab503fa1b9654d6267b9a5dc1479882a29726e1"
+    },
+    {
+      "name": "docs/p4-snapshot-sync-pr19",
+      "sha": "e08515da5d928db8473a41df49e42a8f569debdb"
+    },
+    {
+      "name": "docs/package-0-master-plan-gate-amendment",
+      "sha": "2186988db02579b8f7e7c88fa7734ca0c1ca2ab9"
+    },
+    {
+      "name": "docs/post-merge-sync-p4-closed",
+      "sha": "901586d6a35fbde0be93acaf2933387d49869043"
+    },
+    {
+      "name": "docs/post-merge-sync-package-2",
+      "sha": "25c5d296241963b0ff76bf49fae2f6c8d11e3c09"
+    },
+    {
+      "name": "docs/screen03-closure-plan-2026-10-07",
+      "sha": "299a2d49c3abcd78c58c9c26f34acfb9422a4fc1"
+    },
+    {
+      "name": "docs/screen03-postmerge-checkpoint-2026-10-08",
+      "sha": "7b2e2f77de1eba06a5a7b22b79dc30508c484144"
+    },
+    {
+      "name": "docs/screen03-technical-acceptance-2026-10-08",
+      "sha": "4c49b0f44ab335238becd73425d44f666795b38b"
+    },
+    {
+      "name": "docs/yield-reference-validation-2026-10-06",
+      "sha": "d91232f7ebca9beeed2b3a05f1e8bfcc5ed06dc0"
+    },
+    {
+      "name": "docs/yield-reference-validation-v1-2026-10-06",
+      "sha": "c3b20255a789dd50eba9ebf9662605b4ee41c7f4"
+    },
+    {
+      "name": "feat/fieldfactor-passport-profile-2026-10-06",
+      "sha": "5a47ad6d8d7b6094c4b3beddfefd0c7412edb171"
+    },
+    {
+      "name": "feat/fieldfactor-screen03-03a-attainable-reference-2026-10-07",
+      "sha": "0ae33e3b3bbdd8fb207ed9b1b28330fd9a4b63eb"
+    },
+    {
+      "name": "feat/fieldfactor-screen03-cause-attribution-p2-2026-10-08",
+      "sha": "f9fbae2866dedb0998f2fcd3aa5976335ac10284"
+    },
+    {
+      "name": "feat/fieldfactor-screen03-cause-engine-p1-2026-10-08",
+      "sha": "a1984d57b07339ec05bdd01870de00eff9bae757"
+    },
+    {
+      "name": "feat/fieldfactor-screen03-field-data-truth-2026-10-07",
+      "sha": "6e06a077ddb54482ce5260b0880d680981986667"
+    },
+    {
+      "name": "feat/fieldfactor-screen03-frontend-work-2026-10-08",
+      "sha": "66e7fe8a095d660e7f3692cde5a9a9eb296e43db"
+    },
+    {
+      "name": "feat/fieldfactor-screen03-nature-profile-2026-10-07",
+      "sha": "824456b6dd1a2fa9539ff239eae9f32da338c1d4"
+    },
+    {
+      "name": "feat/fieldfactor-screen03-nine-directions-backend-2026-10-08",
+      "sha": "d380488af905e1668e108632854192fd2767d4ea"
+    },
+    {
+      "name": "feat/fieldfactor-screen03-passport-ux-2026-10-07",
+      "sha": "99f0a712c6d69e843ce89d4e8c9a93e784cf78a0"
+    },
+    {
+      "name": "feat/p4-acidity-liming-vertical-slice",
+      "sha": "30c6d49e31f474d761fbf39c00757807fd9274a1"
+    },
+    {
+      "name": "feat/screen00-canonical-money-aggregation-and-comparator",
+      "sha": "0c4e2699c9a40adda90fa021156ab0cb80a8d242"
+    },
+    {
+      "name": "feat/screen03-ff-a-action-direction-solver-matrix",
+      "sha": "204b9b23fd394902d97f133dbb4e37d4b482d9aa"
+    },
+    {
+      "name": "feat/screen03-ff-c-nine-direction-agronomy",
+      "sha": "44af2341da30a2de11f7371b9c7ddb55264cc727"
+    },
+    {
+      "name": "feat/screen03-ff-c-precision-zonal-economics-2026-10-09",
+      "sha": "1d89ffc443d98530974c520f0c0274a5dd8a7a25"
+    },
+    {
+      "name": "feat/screen03-ffb-two-gaps-evidence-2026-10-09",
+      "sha": "24f4d3a70852bcecc082e4cf39b516089330bb46"
+    },
+    {
+      "name": "feat/screen03-p1-quantitative-engine-2026-10-08",
+      "sha": "9128edf5d96058c4869c9af7b8fbb18e1a4038ec"
+    },
+    {
+      "name": "feat/screen03-ui-dual-money-instruments-agronomy",
+      "sha": "945f6410fc5acd7f95c1c6fc482ff07d6f06e844"
+    },
+    {
+      "name": "feat/soil-analysis-map-2026-10-07",
+      "sha": "920d445d070914ec72d00b2a213c8196d7cb19f8"
+    },
+    {
+      "name": "fix/screen03-field-list-visible-toggle-2026-10-08",
+      "sha": "edca5bd1d51eb4ae7a0242ab8ffba6aacb9ad0ae"
+    },
+    {
+      "name": "fix/screen03-guard-repair-2026-10-08",
+      "sha": "f25d680b93423e7a459aa716da42bc0b6caa28c7"
+    },
+    {
+      "name": "fix/screen03-js-guards-on-merged-main-2026-10-09",
+      "sha": "e1259e2923f6d3eac035c1af046386ef4db860ea"
+    },
+    {
+      "name": "impl/fieldfactor-b6-0-b6-1-canonical-foundation",
+      "sha": "2ad94744b71d9f308daaaafc0f05ca324fb672fc"
+    },
+    {
+      "name": "impl/fieldfactor-b6-2-b6-4-night-foundation",
+      "sha": "a737ce58bced6e638c3e266cbfd33544f7f3b449"
+    },
+    {
+      "name": "impl/fieldfactor-b6-3-r1-money-gates",
+      "sha": "ec53e595572abde4b2b2144be8a2a55187bfc38b"
+    },
+    {
+      "name": "impl/fieldfactor-b6-5a-r1-force-bridge",
+      "sha": "7741c7a51df5addd783215672bac90a005974523"
+    },
+    {
+      "name": "impl/fieldfactor-b6-5a-r2-coverage-provenance",
+      "sha": "6a6f10bb5a0f72bb48c61e270d71d4cfb930bc49"
+    },
+    {
+      "name": "impl/fieldfactor-b6-5a-v2-report-payload",
+      "sha": "47c0f01d4aff8cbe21dc89edbb8829c6ec46fc0b"
+    },
+    {
+      "name": "impl/fieldfactor-b6-v-r1-verification-hardening",
+      "sha": "fe26cc614db5d1d871bd636d633ca60b9ba1eeec"
+    },
+    {
+      "name": "impl/package-2-factor-foundation",
+      "sha": "2f241ef0dd08ccd5123b70e84d79b314e46061a9"
+    },
+    {
+      "name": "main",
+      "sha": "a22d2f1165156d1d1ad990703a49f3a15423bd97"
+    },
+    {
+      "name": "research/package-2-decision-prep-2026-10-03",
+      "sha": "41193dba1b90747333b317b756cd8eb992f5bcda"
+    },
+    {
+      "name": "validation/fieldfactor-y0-factual-data-truth-2026-10-06",
+      "sha": "938d76a4682805f4f9dbc92801d4cf4b5815fceb"
+    },
+    {
+      "name": "validation/fieldfactor-y1-candidate-references-2026-10-06",
+      "sha": "95bd561faea524b81531504c75a7aadd9f12164c"
+    },
+    {
+      "name": "validation/fieldfactor-y2-time-respecting-validation-2026-10-06",
+      "sha": "4a08fd97f9c671109c76ba8b698a1c322f8e1a9a"
+    },
+    {
+      "name": "validation/fieldfactor-y3-case-pack-2026-10-07",
+      "sha": "d6896393f15bd0972dfa211efbaf366dbe869317"
+    },
+    {
+      "name": "validation/fieldfactor-y3-reproducibility-closure-2026-10-07",
+      "sha": "5e0228540e6fc63a997e02d798535a6c40f7189f"
+    },
+    {
+      "name": "work/ff-d1-hybrid-rate-global-evidence-2026-10-10",
+      "sha": "538cc0c7af9b4d48f3fbb783f9338d0cd197b883"
+    },
+    {
+      "name": "work/report-ui-00-01-owner-approved",
+      "sha": "0e3127a90e84d95931df42a5f5f8852a6c07d869"
+    },
+    {
+      "name": "work/report-ui-00-honest-headline",
+      "sha": "c6be88b0d41dbda163e93181698a2c26cc48199e"
+    },
+    {
+      "name": "work/report-ui-02-owner-approved",
+      "sha": "bd2145c52c032ce22add9e518c238c2059780be9"
+    },
+    {
+      "name": "work/screen03-client-facing-ui-cleanup-2026-10-08",
+      "sha": "4b981d60961358b03636448acb5c2aabd288306f"
+    },
+    {
+      "name": "work/screen03-preplanning-r2-2026-10-06",
+      "sha": "969c2cb681eab51965baa53a71807f107a227a5f"
+    }
+  ],
+  "remote_history_comparisons_against_verified_runtime_head": [
+    {
+      "number": 69,
+      "status": "diverged",
+      "ahead_by": 284,
+      "behind_by": 21,
+      "base": "24f4d3a70852bcecc082e4cf39b516089330bb46",
+      "merge_base": "a22d2f1165156d1d1ad990703a49f3a15423bd97"
+    },
+    {
+      "number": 68,
+      "status": "diverged",
+      "ahead_by": 284,
+      "behind_by": 9,
+      "base": "1d89ffc443d98530974c520f0c0274a5dd8a7a25",
+      "merge_base": "a22d2f1165156d1d1ad990703a49f3a15423bd97"
+    },
+    {
+      "number": 67,
+      "status": "diverged",
+      "ahead_by": 284,
+      "behind_by": 3,
+      "base": "0c4e2699c9a40adda90fa021156ab0cb80a8d242",
+      "merge_base": "a22d2f1165156d1d1ad990703a49f3a15423bd97"
+    },
+    {
+      "number": 66,
+      "status": "diverged",
+      "ahead_by": 284,
+      "behind_by": 17,
+      "base": "945f6410fc5acd7f95c1c6fc482ff07d6f06e844",
+      "merge_base": "a22d2f1165156d1d1ad990703a49f3a15423bd97"
+    },
+    {
+      "number": 65,
+      "status": "diverged",
+      "ahead_by": 284,
+      "behind_by": 6,
+      "base": "44af2341da30a2de11f7371b9c7ddb55264cc727",
+      "merge_base": "a22d2f1165156d1d1ad990703a49f3a15423bd97"
+    },
+    {
+      "number": 64,
+      "status": "diverged",
+      "ahead_by": 284,
+      "behind_by": 5,
+      "base": "204b9b23fd394902d97f133dbb4e37d4b482d9aa",
+      "merge_base": "a22d2f1165156d1d1ad990703a49f3a15423bd97"
+    },
+    {
+      "number": 62,
+      "status": "diverged",
+      "ahead_by": 286,
+      "behind_by": 13,
+      "base": "88d86ab4fb522a8d5b728663578630246c2650d4",
+      "merge_base": "ad4df25ea96389f1fa12adb9ac13f843a1909fc4"
+    },
+    {
+      "number": 61,
+      "status": "diverged",
+      "ahead_by": 284,
+      "behind_by": 6,
+      "base": "9128edf5d96058c4869c9af7b8fbb18e1a4038ec",
+      "merge_base": "a22d2f1165156d1d1ad990703a49f3a15423bd97"
+    },
+    {
+      "number": 48,
+      "status": "diverged",
+      "ahead_by": 340,
+      "behind_by": 1,
+      "base": "3b03c4479d2acdc4c31e31525c28c5925a1622ef",
+      "merge_base": "62b57d473a51399f1b60101f0b7854a2dc3c8426"
+    },
+    {
+      "number": 45,
+      "status": "diverged",
+      "ahead_by": 352,
+      "behind_by": 1,
+      "base": "299a2d49c3abcd78c58c9c26f34acfb9422a4fc1",
+      "merge_base": "b068f646aba903606c7234852b596f343e24d6e6"
+    },
+    {
+      "number": 43,
+      "status": "diverged",
+      "ahead_by": 352,
+      "behind_by": 2,
+      "base": "920d445d070914ec72d00b2a213c8196d7cb19f8",
+      "merge_base": "b068f646aba903606c7234852b596f343e24d6e6"
+    },
+    {
+      "number": 71,
+      "status": "diverged",
+      "ahead_by": 284,
+      "behind_by": 14,
+      "base": "f84fe4b67a6448dc52f17e77e793f08b4d03268c",
+      "merge_base": "a22d2f1165156d1d1ad990703a49f3a15423bd97"
+    }
+  ],
+  "history_divergence_is_not_a_content_loss_proof": true,
+  "branch_content_disposition_completed": false,
+  "coverage": {
+    "fields": 133,
+    "field_crop_season_records": 569,
+    "years": {
+      "2023": 93,
+      "2021": 101,
+      "2022": 101,
+      "2024": 97,
+      "2025": 132,
+      "2026": 45
+    },
+    "by_crop": {
+      "Кукурудза на зерно": {
+        "field_seasons": 191,
+        "past.NO_RECORDED_RATE": 176,
+        "future.NO_RECORDED_RATE": 176,
+        "resource_money_absent": 183,
+        "past.OWNER_LOW_RESPONSE_ESTIMATED": 3,
+        "past.money": 3,
+        "future.OWNER_LOW_RESPONSE_ESTIMATED": 6,
+        "future.money": 6,
+        "resource_money_positive": 3,
+        "past.NO_MISMATCH_DETECTED": 5,
+        "resource_money_zero": 5,
+        "past.NOT_A_PHYSICAL_SEEDING_UNIT": 1,
+        "future.NOT_A_PHYSICAL_SEEDING_UNIT": 1,
+        "past.MATRIX_CONTEXT_UNRESOLVED": 6,
+        "future.MATRIX_CONTEXT_UNRESOLVED": 6,
+        "future.OUTSIDE_APPROVED_RESPONSE_DOMAIN": 2
+      },
+      "Соя": {
+        "field_seasons": 78,
+        "past.NO_RECORDED_RATE": 72,
+        "future.NO_RECORDED_RATE": 72,
+        "resource_money_absent": 72,
+        "past.OUTSIDE_APPROVED_RESPONSE_DOMAIN": 6,
+        "future.OUTSIDE_APPROVED_RESPONSE_DOMAIN": 6,
+        "resource_money_positive": 6
+      },
+      "Гречка": {
+        "field_seasons": 6,
+        "past.NO_RECORDED_RATE": 6,
+        "future.NO_RECORDED_RATE": 6,
+        "resource_money_absent": 6
+      },
+      "Соняшник": {
+        "field_seasons": 59,
+        "past.NO_RECORDED_RATE": 39,
+        "future.NO_RECORDED_RATE": 39,
+        "resource_money_absent": 54,
+        "past.MATRIX_CONTEXT_UNRESOLVED": 15,
+        "future.MATRIX_CONTEXT_UNRESOLVED": 11,
+        "future.OWNER_LOW_RESPONSE_ESTIMATED": 8,
+        "future.money": 8,
+        "past.OWNER_LOW_RESPONSE_ESTIMATED": 4,
+        "past.money": 4,
+        "resource_money_positive": 4,
+        "past.OUTSIDE_APPROVED_RESPONSE_DOMAIN": 1,
+        "future.OUTSIDE_APPROVED_RESPONSE_DOMAIN": 1,
+        "resource_money_zero": 1
+      },
+      "Пшениця озима": {
+        "field_seasons": 112,
+        "past.NO_RECORDED_RATE": 71,
+        "future.NO_RECORDED_RATE": 71,
+        "resource_money_absent": 97,
+        "past.MATRIX_CONTEXT_UNRESOLVED": 26,
+        "future.MATRIX_CONTEXT_UNRESOLVED": 26,
+        "past.OWNER_LOW_RESPONSE_ESTIMATED": 6,
+        "past.money": 6,
+        "future.OWNER_LOW_RESPONSE_ESTIMATED": 6,
+        "future.money": 6,
+        "resource_money_positive": 15,
+        "past.OUTSIDE_APPROVED_RESPONSE_DOMAIN": 9,
+        "future.OUTSIDE_APPROVED_RESPONSE_DOMAIN": 9
+      },
+      "Ріпак озимий": {
+        "field_seasons": 100,
+        "past.NO_RECORDED_RATE": 69,
+        "future.NO_RECORDED_RATE": 69,
+        "resource_money_absent": 87,
+        "past.NO_MISMATCH_DETECTED": 6,
+        "future.NO_MISMATCH_DETECTED": 6,
+        "resource_money_zero": 6,
+        "past.OWNER_LOW_RESPONSE_ESTIMATED": 6,
+        "past.money": 6,
+        "future.OWNER_LOW_RESPONSE_ESTIMATED": 6,
+        "future.money": 6,
+        "resource_money_positive": 7,
+        "past.MATRIX_CONTEXT_UNRESOLVED": 15,
+        "future.MATRIX_CONTEXT_UNRESOLVED": 15,
+        "past.OUTSIDE_APPROVED_RESPONSE_DOMAIN": 1,
+        "future.OUTSIDE_APPROVED_RESPONSE_DOMAIN": 1,
+        "past.NOT_A_PHYSICAL_SEEDING_UNIT": 3,
+        "future.NOT_A_PHYSICAL_SEEDING_UNIT": 3
+      },
+      "Жито озиме": {
+        "field_seasons": 19,
+        "past.NO_RECORDED_RATE": 17,
+        "future.NO_RECORDED_RATE": 17,
+        "resource_money_absent": 19,
+        "past.MATRIX_CONTEXT_UNRESOLVED": 2,
+        "future.MATRIX_CONTEXT_UNRESOLVED": 2
+      },
+      "Горох": {
+        "field_seasons": 4,
+        "past.OUTSIDE_APPROVED_RESPONSE_DOMAIN": 4,
+        "future.OUTSIDE_APPROVED_RESPONSE_DOMAIN": 4,
+        "resource_money_positive": 4
+      }
+    },
+    "cells": {
+      "rate_bipolar_2x2|past|INTERNAL_FARM_EVIDENCE": {
+        "rows": 569
+      },
+      "rate_bipolar_2x2|past|EXTERNAL_LIBRARY_EVIDENCE": {
+        "rows": 569,
+        "signed_t_ha": 13,
+        "signed_t_ha_negative": 13,
+        "signed_uah_per_ha": 13,
+        "signed_uah_per_ha_negative": 13,
+        "signed_low_t_ha": 13,
+        "signed_low_t_ha_negative": 13,
+        "signed_high_t_ha": 13,
+        "signed_high_t_ha_zero": 13,
+        "signed_low_uah_per_ha": 13,
+        "signed_low_uah_per_ha_negative": 13,
+        "signed_high_uah_per_ha": 13,
+        "signed_high_uah_per_ha_zero": 13,
+        "numeric_strength.LOW": 13
+      },
+      "rate_bipolar_2x2|future|INTERNAL_FARM_EVIDENCE": {
+        "rows": 569
+      },
+      "rate_bipolar_2x2|future|EXTERNAL_LIBRARY_EVIDENCE": {
+        "rows": 569,
+        "signed_t_ha": 20,
+        "signed_t_ha_positive": 20,
+        "signed_uah_per_ha": 20,
+        "signed_uah_per_ha_positive": 20,
+        "signed_low_t_ha": 20,
+        "signed_low_t_ha_zero": 20,
+        "signed_high_t_ha": 20,
+        "signed_high_t_ha_positive": 20,
+        "signed_low_uah_per_ha": 20,
+        "signed_low_uah_per_ha_zero": 20,
+        "signed_high_uah_per_ha": 20,
+        "signed_high_uah_per_ha_positive": 20,
+        "numeric_strength.LOW": 20
+      },
+      "genotype_bipolar_2x2|past|INTERNAL_FARM_EVIDENCE": {
+        "rows": 569,
+        "signed_t_ha": 28,
+        "signed_t_ha_negative": 13,
+        "numeric_strength.LOW": 28,
+        "signed_t_ha_positive": 15
+      },
+      "genotype_bipolar_2x2|past|EXTERNAL_LIBRARY_EVIDENCE": {
+        "rows": 569
+      },
+      "genotype_bipolar_2x2|future|INTERNAL_FARM_EVIDENCE": {
+        "rows": 569
+      },
+      "genotype_bipolar_2x2|future|EXTERNAL_LIBRARY_EVIDENCE": {
+        "rows": 569
+      }
+    },
+    "numeric_confidence": {
+      "rate_bipolar_2x2|past|INTERNAL_FARM_EVIDENCE|None": 569,
+      "rate_bipolar_2x2|past|EXTERNAL_LIBRARY_EVIDENCE|LOW": 569,
+      "rate_bipolar_2x2|future|INTERNAL_FARM_EVIDENCE|None": 569,
+      "rate_bipolar_2x2|future|EXTERNAL_LIBRARY_EVIDENCE|LOW": 569,
+      "genotype_bipolar_2x2|past|INTERNAL_FARM_EVIDENCE|None": 541,
+      "genotype_bipolar_2x2|past|EXTERNAL_LIBRARY_EVIDENCE|LOW": 569,
+      "genotype_bipolar_2x2|future|INTERNAL_FARM_EVIDENCE|None": 569,
+      "genotype_bipolar_2x2|future|EXTERNAL_LIBRARY_EVIDENCE|LOW": 191,
+      "genotype_bipolar_2x2|future|EXTERNAL_LIBRARY_EVIDENCE|None": 378,
+      "genotype_bipolar_2x2|past|INTERNAL_FARM_EVIDENCE|LOW": 28
+    },
+    "owner_response_states": {
+      "past|NO_RECORDED_RATE": 450,
+      "future|NO_RECORDED_RATE": 450,
+      "past|OUTSIDE_APPROVED_RESPONSE_DOMAIN": 21,
+      "future|OUTSIDE_APPROVED_RESPONSE_DOMAIN": 23,
+      "past|OWNER_LOW_RESPONSE_ESTIMATED": 19,
+      "future|OWNER_LOW_RESPONSE_ESTIMATED": 26,
+      "past|MATRIX_CONTEXT_UNRESOLVED": 64,
+      "future|MATRIX_CONTEXT_UNRESOLVED": 60,
+      "past|NO_MISMATCH_DETECTED": 11,
+      "future|NO_MISMATCH_DETECTED": 6,
+      "past|NOT_A_PHYSICAL_SEEDING_UNIT": 4,
+      "future|NOT_A_PHYSICAL_SEEDING_UNIT": 4
+    },
+    "recorded_rate_context_gaps": {
+      "past|Не встановлено: група поля": 42,
+      "future|Не встановлено: група поля": 43,
+      "past|Не встановлено: гібридний чи сортовий тип насіння": 16,
+      "future|Не встановлено: гібридний чи сортовий тип насіння": 16,
+      "past|Не встановлено: погодні/стартові умови": 4,
+      "past|Не встановлено: група поля, погодні/стартові умови": 1,
+      "past|Не встановлено: група поля, гібридний чи сортовий тип насіння": 1,
+      "future|Не встановлено: група поля, гібридний чи сортовий тип насіння": 1
+    },
+    "internal_rate_absence": {
+      "SEEDING_RATE_NOT_RECORDED": 450,
+      "RATE_RESPONSE_INSUFFICIENT_MATCHED_PEER_ARMS": 115,
+      "SEEDING_RATE_NOT_READABLE": 4
+    },
+    "maize_maturity": {
+      "past|INSUFFICIENT": 182,
+      "future|INSUFFICIENT": 182,
+      "past|BORDERLINE": 9,
+      "future|BORDERLINE": 9
+    }
+  },
+  "y4": {
+    "snapshot": "еталон-4bc7994f37a79617ff68",
+    "artifact_sha256": "4e1b33a1fac2c097f4cae12b52c07b684c72d235198f0fe43aac106148c31211",
+    "profiles_sha256": "2f93b1a0ec21a6850a0c3b12ab40eaf54d2e28e39c58fc22f5ead6749d402578",
+    "producer_head": "d380b6187479043bbbaeb842f4026ae455d45700",
+    "established": 174,
+    "diagnostic_only": 395,
+    "historical_gross_valued": 56,
+    "not_historical_gross_valued": 513,
+    "indicative_gross_valued_separate": 476,
+    "extreme_gap_cases_not_approved": 42,
+    "profiles": "INITIAL_NOT_YET_CALIBRATED",
+    "cloud_snapshot_is_not_windows_private_snapshot": true
+  },
+  "latest_local_composition_source_required": "PASS",
+  "tests_on_verified_runtime": {
+    "unittest": 1648,
+    "skipped": 13,
+    "failures": 0,
+    "workflow_python_commands": 33,
+    "workflow_js_commands": 18,
+    "browser_js_not_run": 3,
+    "manual_browser_separate": true,
+    "independent_y4_checks": 13497
+  },
+  "known_remaining": [
+    "D1-CLOSE-01: season context mismatch 2026 versus 2021-2025 dossier",
+    "D1-CLOSE-02: trace missing context and identities through existing sources",
+    "D1-CLOSE-03: genotype application and money scope not universally complete",
+    "D1-CLOSE-04: comprehensive UI/API acceptance with named NOT RUN limits",
+    "D1-CLOSE-05: semantic disposition of all branches and local commits",
+    "D1-CLOSE-06: reviewed release, preservation and rollback; no deployment/merge authorization"
+  ],
+  "private_data_included": false,
+  "ci_at_late_remote_head": {
+    "head": "5be490cafe635b990567ba1a76749b35c16b95d9",
+    "run_id": 38551991627,
+    "conclusion": "success"
+  },
+  "pr70_description_is_stale_at_handoff": true
+}

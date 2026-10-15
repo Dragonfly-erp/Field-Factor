@@ -61,6 +61,19 @@ import os
 НЕПРИДАТНИЙ_ЕТАЛОН = "REFERENCE_NOT_MONEY_ELIGIBLE"
 НЕМА_НЕДОБОРУ = "NO_ELIGIBLE_PHYSICAL_SHORTFALL"
 ПЕРЕВИЩЕННЯ = "OUTPERFORMANCE_IS_NOT_VALUED_AS_LOSS"
+# Еталон, відтворений із доступного джерела, але з іншим відпечатком, ніж
+# прийнятий. Фізична діагностика лишається; канонічні гроші — ні.
+ЕТАЛОН_ПОПЕРЕДНІЙ = "REFERENCE_IS_A_PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT"
+ЕТАЛОН_НЕ_ПЕРЕВІРЕНИЙ = "ACCEPTED_Y4_NOT_VERIFIED"
+ФАКТИЧНИЙ_КОНФЛІКТ = "Y0_FACTUAL_YIELD_CONTRADICTS_THE_Y4_SEAM"
+# ЄДИНИЙ КЛАС ЕТАЛОНА, ЩО ВІДКРИВАЄ КАНОНІЧНІ ГРОШІ.
+#
+# Перелік дозволених, а не перелік заборонених. Раніше ворота
+# закривались на ОДИН відомий рядок відтвореного еталона, тому будь-який
+# новий або невідомий клас проходив як придатний: ворота відмовляли
+# ВІДКРИТИМИ. Тепер відкриває лише позитивна звірка з прийнятим
+# знімком, а все інше — зокрема невідоме — лишається закритим.
+ЕТАЛОН_ДЛЯ_КАНОНІЧНИХ_ГРОШЕЙ = "ACCEPTED_Y4_SNAPSHOT"
 
 
 def _число(x):
@@ -347,6 +360,35 @@ def ворота_ціни(запис, культура):
             "owner_decision_required": (
                 "put the price table in the farm directory, or declare the "
                 "farm inside each shared price row"),
+            # ── СЦЕНАРНА ЦІНА · ОКРЕМО Й ПІДПИСАНО ───────────────────
+            #
+            # Координатор #6114777182 §3 дозволяє показувати умовну
+            # гривню ОКРЕМИМ сценарієм, доки канонічна лишається
+            # `null`. Котирування тут УЖЕ прочитане — воно просто не
+            # належить цьому господарству доведено. Тому воно віддається
+            # НЕ як гроші, а як сценарний вхід із власним підписом.
+            #
+            # Канонічні гроші від цього не зрушуються: `eligible` вище
+            # лишається `False`, і жоден канонічний конверт цього числа
+            # не бачить.
+            "hypothetical_price_scenario": {
+                "price_class": "HYPOTHETICAL_PRICE_SCENARIO",
+                "price_uah_t": запис.get("price_uah_t"),
+                "as_of_date": запис.get("as_of_date"),
+                "source": запис.get("source"),
+                "source_kind": запис.get("source_kind"),
+                "crop": культура,
+                "is_farm_actual_money": False,
+                "is_canonical_envelope_money": False,
+                "is_money_eligible": False,
+                "may_not_be_booked_in_p2": True,
+                "why_it_is_only_a_scenario": (
+                    "the quote exists and was read, but nothing establishes "
+                    "that it belongs to this farm. It may scale a scenario "
+                    "and it may never stand as this farm's realised price"),
+                "no_fallback_crop_used": True,
+                "no_web_fetch_performed": True,
+            },
         }
     # 2 · ЗНАЧЕННЯ. Ціна мусить бути додатною, дата — названою.
     ціна = _число(запис.get("price_uah_t"))
@@ -394,9 +436,17 @@ def ворота_ціни(запис, культура):
         "price_uah_t": str(_число(запис["price_uah_t"])),
         "as_of_date": запис["as_of_date"],
         "source": запис["source"],
+        "source_url": запис.get("source_url"),
+        "quoted_price_uah_t": запис.get("quoted_price_uah_t"),
         "vat_status": запис["vat_status"],
+        "source_vat_treatment": запис.get("source_vat_treatment"),
+        "ex_vat_basis": запис.get("ex_vat_basis"),
+        "ex_vat_assumption": запис.get("ex_vat_assumption"),
+        "vat_rate": запис.get("vat_rate"),
         "delivery_basis": запис["delivery_basis"],
         "price_class": запис["price_class"],
+        "quality_terms": запис.get("quality_terms"),
+        "is_an_actual_farm_sale": запис.get("is_an_actual_farm_sale"),
         "snapshot_version": запис["snapshot_version"],
         "farm": запис.get("farm"),
         "farm_ownership": власність,
@@ -453,6 +503,20 @@ def оцінити_недобір(знак, ворота, атрибуція=Non
         "outperformance_valued_as_negative_loss": False,
         "gross_shortfall_value_uah_per_ha": None,
         "state": None,
+        # СХЕМА НЕ ЗАЛЕЖИТЬ ВІД ТОГО, ЯКІ ВОРОТА ЗАКРИЛИСЬ.
+        #
+        # Раніше ключі леджера зʼявлялись ЛИШЕ на оціненому шляху, тому
+        # читач, який питав `ledger_identity_holds`, отримував KeyError
+        # рівно тоді, коли гроші були закриті — тобто в найчастішому
+        # реальному стані. Числа немає → ключ є й дорівнює None: «невідомо»
+        # має імʼя, а не виняток.
+        "strict_attributed_value_uah_per_ha": None,
+        "unattributed_value_uah_per_ha": None,
+        "strict_attributed_t_ha": None,
+        "unattributed_t_ha": None,
+        "price_uah_t": None,
+        "ledger_identity_holds": None,
+        "ledger_identity_is_asserted_only_when_valued": True,
     }
     if (перевищення or 0) > 0 and not (недобір or 0) > 0:
         вихід["state"] = ПЕРЕВИЩЕННЯ
@@ -460,11 +524,74 @@ def оцінити_недобір(знак, ворота, атрибуція=Non
                         "shortfall to value, and outperformance is not a "
                         "negative loss")
         return вихід
+    # A stored canonical Y4 shortfall that materially contradicts the
+    # recomputed Y0-vs-Y4-reference shortfall is never money-authoritative.
+    # This is an explicit, typed failure independent from mere low evidence.
+    if знак.get("y4_stored_shortfall_conflict") is True:
+        вихід["state"] = "Y4_STORED_SHORTFALL_CONFLICT"
+        вихід["why"] = (
+            "the stored Y4 physical shortfall conflicts with the shortfall "
+            "recomputed from canonical Y0 yield and the Y4 reference: "
+            "historical money is blocked, while physical values survive")
+        вихід["stored_shortfall_t_ha"] = знак.get(
+            "stored_physical_shortfall_t_ha")
+        вихід["physical_estimate_preserved"] = True
+        вихід["strict_attribution_disabled_due_to_conflict"] = True
+        return вихід
+    # ВІДТВОРЕНИЙ ЕТАЛОН НЕ СТАЄ АВТОРИТЕТОМ. Якщо прогін відтворив еталон
+    # із доступного джерела й відпечаток не збігся з прийнятим, канонічна
+    # історична вартість не рахується: фізичне число лишається, гроші — ні.
     if not придатний:
         вихід["state"] = НЕПРИДАТНИЙ_ЕТАЛОН
         вихід["why"] = ("the reference of this field-season is diagnostic only "
                         "or its shortfall is not money-ready: a diagnostic "
                         "reference does not become canonical historical money")
+        return вихід
+    # ПОРЯДОК ВОРІТ НЕ ВИПАДКОВИЙ.
+    #
+    # Обидві перевірки закривають гроші, тому порядок вирішує лише те,
+    # ЯКУ причину побачить читач. Конкретна фізична причина («еталон
+    # цього поле-сезону діагностичний») корисніша за глобальний стан
+    # прогону, тому вона йде першою. Звірка прийнятого знімка стоїть
+    # далі — але однаково ПЕРЕД будь-якою оцінкою, тому канонічні
+    # гроші без позитивної звірки не відкриваються жодним шляхом.
+    # СУПЕРЕЧЛИВИЙ ФАКТ НЕ ОЦІНЮЄТЬСЯ ГРОШИМА.
+    #
+    # Якщо шов Y4 цього рядка каже одне, а фактичний урожай Y0 — інше,
+    # невідомо, на якому з двох чисел стоїть недобір. Фізичний факт
+    # лишається (він Y0), діагностика лишається, канонічна історична
+    # вартість — ні: вона не вгадує, яке джерело істинне.
+    if знак.get("historical_money_blocked_due_to_factual_conflict"):
+        вихід["state"] = ФАКТИЧНИЙ_КОНФЛІКТ
+        вихід["y0_actual_t_ha"] = знак.get("y0_actual_t_ha")
+        вихід["y4_embedded_actual_t_ha"] = знак.get(
+            "y4_embedded_actual_t_ha")
+        вихід["physical_estimate_preserved"] = True
+        вихід["why"] = ("the Y0 factual yield of this row contradicts the "
+                        "Y4 seam actual: the factual authority is Y0 and "
+                        "stays on screen, but canonical historical money is "
+                        "not computed on a contradicted row")
+        return вихід
+    клас_еталона = знак.get("reference_class")
+    if клас_еталона != ЕТАЛОН_ДЛЯ_КАНОНІЧНИХ_ГРОШЕЙ:
+        вихід["state"] = (
+            ЕТАЛОН_ПОПЕРЕДНІЙ
+            if клас_еталона == "PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT"
+            else ЕТАЛОН_НЕ_ПЕРЕВІРЕНИЙ)
+        вихід["reference_class"] = клас_еталона
+        вихід["reference_snapshot"] = знак.get("reference_snapshot")
+        вихід["physical_estimate_preserved"] = True
+        вихід["only_a_verified_accepted_snapshot_opens_this_gate"] = True
+        вихід["why"] = (
+            "the reference of this run was reproduced from the available "
+            "source and its fingerprint is not the accepted one: the "
+            "physical shortfall stays, the canonical historical value does "
+            "not"
+            if клас_еталона == "PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT"
+            else "no accepted Y4 snapshot identity was verified for this "
+                 "run: canonical historical money is reachable only through "
+                 "a positively verified accepted snapshot, so the physical "
+                 "shortfall stays and the money gate does not open")
         return вихід
     if not (недобір or 0) > 0:
         вихід["state"] = НЕМА_НЕДОБОРУ
@@ -479,7 +606,7 @@ def оцінити_недобір(знак, ворота, атрибуція=Non
 
     ціна = decimal.Decimal(ворота["price_uah_t"])
     т = decimal.Decimal(str(недобір))
-    валова = (т * ціна).quantize(decimal.Decimal("0.01"))
+    валова = (т * ціна).quantize(decimal.Decimal("0.01"), rounding=decimal.ROUND_HALF_UP)
     вихід["state"] = ОЦІНЕНО
     вихід["gross_shortfall_value_uah_per_ha"] = str(валова)
     вихід["price_uah_t"] = str(ціна)
@@ -520,6 +647,264 @@ def оцінити_недобір(знак, ворота, атрибуція=Non
     return вихід
 
 
+def оцінити_діагностичний_внесок(внесок, ворота):
+    """Орієнтовна гривня діагностичного кандидата D1 · НЕ бронь і НЕ P2.
+
+    ЧОМУ ОКРЕМА ФУНКЦІЯ, А НЕ ГІЛКА В `оцінити_недобір`. Валова вартість
+    недобору — це КАНОНІЧНЕ історичне число конверта Y4: його знаменник —
+    весь придатний недобір, а його розклад належить P2. Діагностичний
+    кандидат напряму — інша семантична роль: це ОРІЄНТОВНЕ пояснення
+    частини того самого конверта, і воно не має права ні додаватись до
+    канонічного числа, ні зменшувати нічию P2. Щоб ці дві ролі не злились
+    в одну цифру, вони й рахуються окремо — тією САМОЮ ціною того самого
+    господарства й тієї самої культури. Другого авторитету ціни немає.
+    """
+    дельта = внесок.get("effect_t_ha")
+    вихід = dict(внесок)
+    вихід.update({
+        "currency": ВАЛЮТА,
+        "valuation_method": МЕТОД_ОЦІНЮВАННЯ,
+        "price_gate": ворота,
+        "orientative_diagnostic_uah_per_ha": None,
+        "semantic_role": "ORIENTATIVE_DIAGNOSTIC_CONTRIBUTION",
+        "is_strict_historical_attribution": False,
+        "is_a_p2_booking": False,
+        "reduces_p2_unattributed": False,
+        "adds_to_the_canonical_historical_value": False,
+        "includes_input_cost": False,
+        "is_a_net_budget": False,
+        "second_price_authority_used": False,
+        "no_fallback_crop_used": True,
+        "no_web_fetch_performed": True,
+    })
+    if дельта is None:
+        вихід["valuation_state"] = "NO_DIAGNOSTIC_PHYSICAL_ESTIMATE"
+        return вихід
+    # An orientative Y4-based RED amount cannot bypass the very Y4
+    # reference-eligibility gate that prevents diagnostic-only comparisons
+    # from being sold as actual historical money. Physical t/ha survives.
+    # Той самий перелік ДОЗВОЛЕНИХ, що й у канонічних воріт: орієнтовне
+    # число стоїть на тому самому еталоні, тому не може спиратись на
+    # авторитет, якого канонічне число не має.
+    клас = внесок.get("y4_reference_class")
+    if клас is not None and клас != ЕТАЛОН_ДЛЯ_КАНОНІЧНИХ_ГРОШЕЙ:
+        вихід["valuation_state"] = (
+            ЕТАЛОН_ПОПЕРЕДНІЙ
+            if клас == "PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT"
+            else ЕТАЛОН_НЕ_ПЕРЕВІРЕНИЙ)
+        вихід["reference_class"] = клас
+        вихід["why"] = ("the Y4 reference behind this diagnostic is not a "
+                        "verified accepted snapshot: the physical effect "
+                        "stays, an orientative UAH on an unaccepted "
+                        "reference does not")
+        вихід["physical_estimate_preserved"] = True
+        вихід["canonical_reference_gate_was_respected"] = True
+        return вихід
+    if (внесок.get("y4_reference_money_eligible") is not True
+            or внесок.get("y4_shortfall_money_ready") is not True):
+        вихід["valuation_state"] = НЕПРИДАТНИЙ_ЕТАЛОН
+        вихід["why"] = ("Y4 reference is not eligible for historical "
+                        "monetary valuation; physical diagnostic estimate "
+                        "is preserved but UAH is not calculated")
+        вихід["physical_estimate_preserved"] = True
+        вихід["canonical_reference_gate_was_respected"] = True
+        return вихід
+    if not ворота.get("eligible"):
+        вихід["valuation_state"] = ворота["state"]
+        вихід["missing_price_fields"] = ворота.get("missing_fields")
+        вихід["physical_estimate_preserved"] = True
+        вихід["why"] = ворота.get("why")
+        return вихід
+    ціна = decimal.Decimal(ворота["price_uah_t"])
+    валова = (decimal.Decimal(str(дельта)) * ціна).quantize(
+        decimal.Decimal("0.01"), rounding=decimal.ROUND_HALF_UP)
+    вихід["valuation_state"] = ОЦІНЕНО
+    вихід["orientative_diagnostic_uah_per_ha"] = str(валова)
+    вихід["price_uah_t"] = str(ціна)
+    return вихід
+
+
+КОНТРАСТ_БЕЗ_КОМПАРАТОРА = "NO_IDENTIFIED_FEASIBLE_COMPARATOR"
+КОНТРАСТ_БЕЗ_ЧИСЛА = "NO_SIGNED_PRACTICE_CONTRAST_ESTABLISHED"
+СПРИЯТЛИВИЙ_КОНТРАСТ = "FAVOURABLE_PRACTICE_CONTRIBUTION_POSSIBLE_AVOIDED_LOSS"
+НЕСПРИЯТЛИВИЙ_КОНТРАСТ = "UNFAVOURABLE_PRACTICE_CONTRIBUTION_POSSIBLE_NEGATIVE"
+
+
+def оцінити_контраст_практики(контраст, ворота):
+    """ЧЕТВЕРТА семантика · ЗНАКОВИЙ контраст записаної практики.
+
+    ЧОМУ ОКРЕМА ФУНКЦІЯ, А НЕ ГІЛКА В `оцінити_діагностичний_внесок`.
+    Діагностичний кандидат відповідає на питання «яка частина недобору
+    Y4 може об'яснюватись цим вибором» — його стеля і його знаменник
+    належать конверту Y4, тому він і стоїть за воротами прийнятого
+    еталона. Контраст практики відповідає на ІНШЕ питання: «наскільки
+    записаний вибір виявився кращим або гіршим за названу здійсненну
+    альтернативу». Його знаменник — ЗМІРЯНИЙ урожай цього поле-сезону,
+    а не еталон, тому ворота прийнятого еталона до нього не стосуються:
+    вони стережуть, щоб неприйнятий ЕТАЛОН не продавався як гроші, а тут
+    еталон не бере участі взагалі.
+
+    ЩО ЦЕ НЕ Є — і це головне.
+    · НЕ канонічна історична втрата і НЕ бронь P2;
+    · НЕ зменшує й НЕ збільшує недобір Y4 і НЕ виправляє еталон;
+    · НЕ перевищення еталона: перевищення Y4 лишається своїм числом;
+    · НЕ чистий результат, НЕ ROI, вартості насіння тут немає;
+    · НЕ сумується ні з канонічним конвертом, ні з орієнтовним
+      масштабом, ні з майбутнім сценарієм.
+
+    ЗНАК ОГОЛОШЕНИЙ СЛОВАМИ, А НЕ ВИВЕДЕНИЙ З КОЛЬОРУ. Плюс означає, що
+    записана практика виявилась КРАЩОЮ за названу альтернативу —
+    «можливо уникнена втрата». Мінус означає, що вона виявилась гіршою.
+    """
+    дельта = контраст.get("signed_t_ha")
+    вихід = dict(контраст)
+    вихід.update({
+        "currency": ВАЛЮТА,
+        "valuation_method": "signed_practice_contrast_times_same_crop_price",
+        "price_gate": ворота,
+        "signed_uah_per_ha": None,
+        "semantic_role": "PRACTICE_VS_COUNTERFACTUAL_DIAGNOSTIC",
+        "stream": "SIGNED_PRACTICE_CONTRAST",
+        "is_strict_historical_attribution": False,
+        "is_a_p2_booking": False,
+        "reduces_p2_unattributed": False,
+        "adds_to_the_canonical_historical_value": False,
+        "changes_the_attainable_reference": False,
+        "changes_the_y4_shortfall": False,
+        "changes_the_y4_outperformance": False,
+        "is_a_y4_outperformance": False,
+        "includes_input_cost": False,
+        "is_a_net_budget": False,
+        "is_a_return_on_investment": False,
+        "second_price_authority_used": False,
+        "no_fallback_crop_used": True,
+        "no_web_fetch_performed": True,
+        "summable_with_any_other_stream": False,
+    })
+    if дельта is None:
+        вихід["valuation_state"] = КОНТРАСТ_БЕЗ_ЧИСЛА
+        вихід["unknown_was_not_replaced_by_zero"] = True
+        return вихід
+    if not ворота.get("eligible"):
+        # Фізичне число ЛИШАЄТЬСЯ: ціна відсутня — це про гривню, не про
+        # тонни. Причина названа тією самою мовою, що й усюди.
+        вихід["valuation_state"] = ворота["state"]
+        вихід["missing_price_fields"] = ворота.get("missing_fields")
+        вихід["physical_estimate_preserved"] = True
+        вихід["why"] = ворота.get("why")
+        return вихід
+    ціна = decimal.Decimal(ворота["price_uah_t"])
+    # ЗНАК ПЕРЕЖИВАЄ МНОЖЕННЯ. Жодного `abs`, жодного `max(0, …)`:
+    # мінус мусить доїхати до читача мінусом.
+    валова = (decimal.Decimal(str(дельта)) * ціна).quantize(
+        decimal.Decimal("0.01"), rounding=decimal.ROUND_HALF_UP)
+    вихід["valuation_state"] = ОЦІНЕНО
+    вихід["signed_uah_per_ha"] = str(валова)
+    вихід["price_uah_t"] = str(ціна)
+    вихід["sign_survived_the_multiplication"] = True
+    return вихід
+
+
+def оцінити_орієнтовний_масштаб(знак, ворота, атрибуція=None):
+    """ТРЕТІЙ економічний потік · орієнтовна вартість МОЖЛИВОГО недобору.
+
+    ЧОМУ ВІН ІСНУЄ. Фізичний недобір буває встановлений навіть тоді, коли
+    канонічні історичні гроші закриті: еталон діагностичний, або відтворений
+    із доступного джерела й не той, що прийнятий. Господарство має право
+    бачити ПОРЯДОК ВЕЛИЧИНИ того, про що йдеться, а не лише тонни.
+
+    ЧИМ ВІН НЕ Є — і це головне.
+    · НЕ доведена історична втрата і НЕ бронь P2;
+    · НЕ причина: він нічого не атрибутує;
+    · НЕ майбутній відгук на дію;
+    · НЕ додається до канонічного конверта й НЕ сумується ні з чим.
+    Це рівно `недобір × ціна тієї самої культури` з явною позначкою
+    «орієнтовно» і з оголошеним класом доказу. Ціна — той самий єдиний
+    авторитет господарства; другого джерела грошей не виникає.
+    """
+    недобір = знак.get("shortfall_t_ha")
+    вихід = {
+        "currency": ВАЛЮТА,
+        "valuation_method": МЕТОД_ОЦІНЮВАННЯ,
+        "stream": "INDICATIVE_GAP_ECONOMIC_SCALE",
+        "label_uk": "Орієнтовна вартість можливого недобору",
+        "what_this_is": ("indicative economic scale of a possible physical "
+                         "shortfall at the same-crop farm price"),
+        "what_this_is_not": [
+            "established historical loss", "P2 strict attribution",
+            "a cause", "a future action response", "net profit"],
+        "price_gate": ворота,
+        "physical_gap_t_ha": недобір,
+        "reference_class": знак.get("reference_class"),
+        "reference_snapshot": знак.get("reference_snapshot"),
+        "indicative_gap_uah_per_ha": None,
+        "is_canonical_historical_value": False,
+        "is_strict_historical_attribution": False,
+        "is_a_p2_booking": False,
+        "is_a_cause": False,
+        "is_a_future_action_response": False,
+        "reduces_p2_unattributed": False,
+        "adds_to_the_canonical_historical_value": False,
+        "summable_with_any_other_stream": False,
+        "includes_input_cost": False,
+        "is_a_net_budget": False,
+        "second_price_authority_used": False,
+        "no_fallback_crop_used": True,
+        "no_web_fetch_performed": True,
+        "confidence": "WEAK_INDICATIVE",
+    }
+    # ── КОЖЕН БЛОКЕР НАЗВАНИЙ, А НЕ ЛИШЕ ПЕРШИЙ ──────────────────────
+    #
+    # ЗНАЙДЕНО ВЛАСНИМ ПРОГОНОМ ПРИЙМАННЯ на справжніх даних. Коли
+    # недобору немає І носій ціни не встановлює господарства, старий
+    # код повертав лише «немає недобору» і виходив. Блокер ціни при
+    # цьому жив у `price_gate.state`, але верхній стан про нього
+    # мовчав — тому читач, який усуне недобір, дізнається про проблему
+    # з ціною тільки наступним прогоном.
+    #
+    # Блокери НЕЗАЛЕЖНІ: усунення одного не знімає другого. Тому тут
+    # перелічуються всі названі блокери одразу, а `valuation_state`
+    # лишається ПЕРШИМ із них — щоб не змінити зміст поля, на яке
+    # спирається решта продукту.
+    блокери = []
+    if (знак.get("outperformance_t_ha") or 0) > 0 and not (недобір or 0) > 0:
+        блокери.append((ПЕРЕВИЩЕННЯ,
+                        "the field performed above its reference: there is "
+                        "no possible shortfall to scale"))
+    elif not (недобір or 0) > 0:
+        блокери.append((НЕМА_НЕДОБОРУ, "no physical shortfall to scale"))
+    if not ворота.get("eligible"):
+        блокери.append((ворота["state"], ворота.get("why")))
+    if блокери:
+        перший, чому = блокери[0]
+        вихід["valuation_state"] = перший
+        вихід["why"] = чому
+        вихід["all_named_blockers"] = [
+            {"state": с, "why": ч} for с, ч in блокери]
+        вихід["every_blocker_is_named_not_only_the_first"] = True
+        вихід["blockers_are_independent_removing_one_does_not_clear_another"]\
+            = len(блокери) > 1
+        if not ворота.get("eligible"):
+            вихід["price_blocker_state"] = ворота["state"]
+            вихід["missing_price_fields"] = ворота.get("missing_fields")
+            вихід["owner_decision_required"] = ворота.get(
+                "owner_decision_required")
+            вихід["physical_estimate_preserved"] = True
+        return вихід
+    ціна = decimal.Decimal(ворота["price_uah_t"])
+    валова = (decimal.Decimal(str(недобір)) * ціна).quantize(
+        decimal.Decimal("0.01"), rounding=decimal.ROUND_HALF_UP)
+    вихід["valuation_state"] = ОЦІНЕНО
+    вихід["indicative_gap_uah_per_ha"] = str(валова)
+    вихід["price_uah_t"] = str(ціна)
+    вихід["price_class"] = ворота.get("price_class")
+    # ТОЙ САМИЙ НЕДОБІР, ІНША СЕМАНТИКА. Якщо канонічна оцінка теж
+    # відбулась, це ОДНЕ І ТЕ САМЕ число у двох ролях, і складати їх
+    # означало б порахувати недобір двічі.
+    вихід["same_physical_quantity_as_the_canonical_value_when_both_exist"] = True
+    return вихід
+
+
 def оцінити_сценарій(сцен, ворота):
     """Валова прогнозна вартість умовного ΔY · для планування, не для бюджету.
 
@@ -550,8 +935,24 @@ def оцінити_сценарій(сцен, ворота):
     if сцен.get("valuation_eligible") is False:
         вихід["preplanning_state"] = (сцен.get("blocked_reason")
                                      or "SCENARIO_NOT_VALUATION_ELIGIBLE")
-        вихід["why"] = ("the scenario is a marked hypothesis: its response "
-                        "is not method-compatible, so it is not valued")
+        if сцен.get("money_withheld_because"):
+            вихід["why"] = сцен["money_withheld_because"]
+        elif (сцен.get("signed_conditional_delta_y") is not None
+                and decimal.Decimal(str(
+                    сцен["signed_conditional_delta_y"])) < 0):
+            вихід["why"] = ("the compared alternative has a negative signed "
+                            "result; the clipped positive zero is not a "
+                            "monetary assessment of that downside")
+        elif сцен.get("method_compatible") is False:
+            вихід["why"] = ("the scenario is a marked hypothesis: its response "
+                            "is not method-compatible, so it is not valued")
+        elif сцен.get("is_an_assessment_of_the_recorded_rate") is False:
+            вихід["why"] = ("the model-band sensitivity does not assess the "
+                            "recorded rate or an actionable change, so it "
+                            "has no canonical monetary value")
+        else:
+            вихід["why"] = ("this scenario is not eligible for canonical "
+                            "monetary valuation")
         вихід["physical_estimate_preserved"] = True
         return вихід
     if not ворота.get("eligible"):
@@ -561,12 +962,53 @@ def оцінити_сценарій(сцен, ворота):
         return вихід
     ціна = decimal.Decimal(ворота["price_uah_t"])
     валова = (decimal.Decimal(str(дельта)) * ціна).quantize(
-        decimal.Decimal("0.01"))
+        decimal.Decimal("0.01"), rounding=decimal.ROUND_HALF_UP)
     вихід["preplanning_state"] = ОЦІНЕНО
     вихід["preplanning_gross_uah_per_ha"] = str(валова)
     вихід["preplanning_price_uah_t"] = str(ціна)
     return вихід
 
+
+
+
+def умовна_вартість(central, low, high, gate, *, stream, modelled_input=False,
+                   allow_range_only=False):
+    """Signed gross scale only; zero is preserved and missingness is not priced."""
+    import math
+    from decimal import Decimal, ROUND_HALF_UP
+
+    out = {"signed_uah_per_ha": None, "signed_low_uah_per_ha": None,
+           "signed_high_uah_per_ha": None, "money_stream": stream,
+           "money_is_modelled_not_proven": True, "is_a_p2_booking": False,
+           "is_canonical_envelope_money": False, "is_net_profit": False,
+           "summable_with_any_other_stream": False, "modelled_input": modelled_input,
+           "evidence_strength": "LOW", "price_provenance": gate or {},
+           "money_withheld_because": None}
+    def valid(value):
+        try:
+            return value is not None and not isinstance(value, bool) and math.isfinite(float(value))
+        except (ValueError, TypeError, OverflowError):
+            return False
+    range_only = (allow_range_only and central is None and valid(low) and valid(high)
+                  and float(low) <= float(high))
+    if not valid(central) and not range_only:
+        out["money_withheld_because"] = "Немає придатної оцінки в тоннах; це невідоме, не нуль"
+    elif not (gate or {}).get("eligible"):
+        out["money_withheld_because"] = (gate or {}).get("state") or "Немає придатної ціни цієї культури господарства"
+    elif not valid(gate.get("price_uah_t")) or float(gate["price_uah_t"]) <= 0:
+        out["money_withheld_because"] = "Ціна не є додатним скінченним числом"
+    elif not range_only and ((low is not None and (not valid(low) or float(low) > float(central))) or (
+            high is not None and (not valid(high) or float(high) < float(central)))):
+        out["money_withheld_because"] = "Межі інтервалу не узгоджені з центральним значенням"
+    else:
+        for key, value in (("signed_uah_per_ha", central),
+                           ("signed_low_uah_per_ha", low),
+                           ("signed_high_uah_per_ha", high)):
+            if valid(value):
+                amount = (Decimal(str(value)) * Decimal(str(gate["price_uah_t"]))).quantize(
+                    Decimal("0.01"), rounding=ROUND_HALF_UP)
+                out[key] = str(amount.copy_abs() if amount == 0 else amount)
+    return out
 
 def специфікація():
     return {
@@ -598,4 +1040,58 @@ def специфікація():
         "historical_and_prospective_are_separate_calculations": True,
         "ledger_identity_required": ("strict attributed + unattributed = "
                                      "eligible historical shortfall"),
+        # ── ТРЕТЯ СЕМАНТИЧНА РОЛЬ, ЯКА НЕ Є ТРЕТІМ ДЖЕРЕЛОМ ГРОШЕЙ ──────
+        # Орієнтовний діагностичний внесок напряму рахується ТІЄЮ САМОЮ
+        # ціною того самого господарства, але окремим числом: інакше
+        # пояснення частини конверта злилося б із канонічним числом
+        # конверта або з'їло б нічию P2.
+        "orientative_diagnostic_valuation_exists": True,
+        "orientative_diagnostic_is_a_strict_attribution": False,
+        "orientative_diagnostic_is_a_p2_booking": False,
+        "orientative_diagnostic_reduces_p2_unattributed": False,
+        "orientative_diagnostic_adds_to_the_canonical_historical_value":
+            False,
+        "orientative_diagnostic_uses_the_same_single_price_authority": True,
+        "third_price_source_created": False,
+        # ── ТРИ РІЗНІ ЕКОНОМІЧНІ СЕМАНТИКИ · НІКОЛИ НЕ СУМУЮТЬСЯ ───────
+        "economic_streams": [
+            "CANONICAL_HISTORICAL_SHORTFALL",
+            "INDICATIVE_GAP_ECONOMIC_SCALE",
+            "FUTURE_ACTION_OPPORTUNITY",
+            # ЧЕТВЕРТА семантика: наскільки записаний вибір виявився
+            # кращим або гіршим за названу здійсненну альтернативу.
+            # Знаменник — зміряний урожай, не еталон. Ні з чим не
+            # сумується, канонічного конверта не торкається.
+            "SIGNED_PRACTICE_CONTRAST",
+            # ПʼЯТА семантика · Owner GO 2026-10-11. Умовна ВАЛОВА
+            # гривня від ЕКСПЕРТНОЇ моделі відгуку норми висіву. Вона
+            # підписана модельованою й низькодоказовою, живе у власному
+            # потоці й не сумується ні з канонічним конвертом, ні з
+            # орієнтовним масштабом, ні з майбутньою дією, ні зі
+            # знаковим контрастом практики.
+            "EXPERT_MODELLED_CONDITIONAL_GROSS"],
+        "economic_streams_are_summable": False,
+        "expert_modelled_conditional_gross_stream_exists": True,
+        "expert_modelled_conditional_gross_is_modelled_not_proven": True,
+        "expert_modelled_conditional_gross_is_canonical_historical_value":
+            False,
+        "expert_modelled_conditional_gross_is_a_p2_booking": False,
+        "expert_modelled_conditional_gross_changes_the_y4_shortfall": False,
+        "expert_modelled_conditional_gross_is_a_return_on_investment": False,
+        "signed_practice_contrast_stream_exists": True,
+        "signed_practice_contrast_is_canonical_historical_value": False,
+        "signed_practice_contrast_is_a_p2_booking": False,
+        "signed_practice_contrast_changes_the_y4_shortfall": False,
+        "signed_practice_contrast_is_a_y4_outperformance": False,
+        "signed_practice_contrast_uses_the_same_single_price_authority": True,
+        "indicative_gap_stream_exists": True,
+        "indicative_gap_is_canonical_historical_value": False,
+        "indicative_gap_is_a_p2_booking": False,
+        "indicative_gap_is_a_cause": False,
+        "indicative_gap_is_a_future_action_response": False,
+        "indicative_gap_uses_the_same_single_price_authority": True,
+        "provisional_replay_reference_blocks_canonical_money": True,
+        "provisional_replay_reference_blocks_the_physical_estimate": False,
+        "valuation_states_extra": [ЕТАЛОН_ПОПЕРЕДНІЙ, ЕТАЛОН_НЕ_ПЕРЕВІРЕНИЙ,
+                                  ФАКТИЧНИЙ_КОНФЛІКТ],
     }
