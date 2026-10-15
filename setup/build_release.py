@@ -6,7 +6,7 @@ import shutil
 import sys
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from stamp_release import git, sha, stamp
+from stamp_release import git, sha, stamp, LOCAL_ONLY
 
 
 def build(source, target, runtime):
@@ -17,15 +17,17 @@ def build(source, target, runtime):
         raise ValueError('Source checkout must be clean')
     if not (runtime / 'python.exe').is_file():
         raise ValueError('A tested portable Windows runtime is required')
-    target.mkdir(parents=True)
-    for name in git(source, 'ls-files', '-z').split('\0'):
-        if not name or name == 'налаштування.json':
-            continue
+    names = [name for name in git(source, 'ls-files', '-z').split('\0')
+             if name and Path(name).parts[0] not in LOCAL_ONLY]
+    for name in names:
         original, destination = source / name, target / name
         if original.is_symlink() or not original.is_file():
             raise ValueError('Only ordinary tracked files may enter a release: ' + name)
         if Path(name).parts[0] in ('робота', 'runtime', '.git', '.claude', '.codex', 'налаштування.json'):
             raise ValueError('Private/local state must not be tracked: ' + name)
+    target.mkdir(parents=True)
+    for name in names:
+        original, destination = source / name, target / name
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(original, destination)
     shutil.copytree(runtime, target / 'runtime')

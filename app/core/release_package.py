@@ -41,7 +41,7 @@ def safe_file(root, name):
 def verify(root, expected_commit=None):
     root = Path(root).resolve()
     manifest = json.loads(safe_file(root, META[0]).read_text('utf-8'))
-    if manifest.get('schema_version') != 2 or manifest.get('scope') != 'ALL_TRACKED_REPOSITORY_FILES_EXCEPT_LOCAL_SETTINGS':
+    if manifest.get('schema_version') != 2 or manifest.get('scope') != 'ALL_TRACKED_RELEASE_FILES':
         raise ValueError('A complete schema-v2 release manifest is required')
     commit = safe_file(root, META[1]).read_text('utf-8').strip()
     if commit != manifest.get('commit') or (expected_commit and commit != expected_commit):

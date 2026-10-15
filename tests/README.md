@@ -120,4 +120,3 @@ Playwright Chromium і типові Windows Chrome/Edge та Linux Chromium.
 Для локальних приватних перевірок задається `FF_PRIVATE_ROOT`; перевірка
 складу набору даних окремо використовує `FIELDFACTOR_WORK_ROOT` і
 `--вимагати-джерело`. Порядок випуску — [setup/RELEASE_LOCAL_UA.md](../setup/RELEASE_LOCAL_UA.md).
-
