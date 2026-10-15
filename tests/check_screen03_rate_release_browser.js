@@ -8,10 +8,11 @@
 const assert=require('assert'),fs=require('fs'),path=require('path');
 const base=process.env.FF_RATE_RELEASE_BASE,farm=process.env.FF_RATE_RELEASE_FARM;
 const out=process.env.FF_RATE_RELEASE_OUT,casesFile=process.env.FF_RATE_RELEASE_CASES;
-if(!base||!farm||!out||!casesFile){console.log('NOT RUN: live rate release needs an isolated candidate, private cases and output directory; this is not acceptance');process.exit(0);}
+if(!base||!farm||!out||!casesFile){console.log('NOT RUN: live rate release needs an isolated candidate, private cases and output directory; this is not acceptance');process.exit(process.env.FF_BROWSER_REQUIRED==='1'?1:0);}
 const {chromium}=require('playwright');
 const cases=JSON.parse(fs.readFileSync(casesFile,'utf8'));
-const executable=process.env.FF_CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const executable=require('./browser_runtime').chromiumPath(require('playwright'));
+assert(executable,'Chromium is required');
 const url=route=>base+'/api/'+encodeURIComponent(route);
 const read=async route=>{const response=await fetch(route);assert(response.ok);return response.json();};
 const apiField=async id=>read(url('екран-03-поле')+'?'+new URLSearchParams({господарство:farm,поле:id}));
@@ -73,8 +74,25 @@ async function pair(b){
     assert.equal(await page.locator('[data-f03-group]').count(),9);
     const a=d.rate_comparison.recorded_rate_a;
     const result=await pair(c.fieldNo===61?75000:a||75000);
-    receipt.crops.push({crop:c.crop,season:c.season,field_no:c.fieldNo,scope_visible:true,api_pair_state:result.state,past:result.past,future:result.future});
-    console.log('PASS crop',c.crop,'field',c.fieldNo);
+    const missingA=!(typeof a==='number'&&Number.isFinite(a)&&a>0);
+    assert.equal(result.state,missingA?'INVALID_COMPARISON_REQUEST':'PAIR_EVALUATED',c.crop);
+    let explicitScenario=null;
+    if(missingA){
+      assert(result.why,'Missing recorded A must have a named reason');
+      assert(!result.past&&!result.future,'Invalid A must not manufacture effects');
+      const form=page.locator('[data-d1-pair-form]');
+      await form.locator('[name="baseline_kind"]').selectOption('EXPLICIT_SCENARIO');
+      await form.locator('[name="rate_a"]').fill('3000000');
+      explicitScenario=await pair(3100000);
+      assert.equal(explicitScenario.state,'PAIR_EVALUATED');
+      assert.equal(explicitScenario.recorded_rate_a,null,'Scenario must not become a recorded fact');
+      for(const horizon of ['past','future']){
+        assert(['CONDITIONAL_LOW_PAIR_EVALUATED','NO_NUMERIC_PAIR','NO_VALID_YIELD_SCALE'].includes(explicitScenario[horizon].state),explicitScenario[horizon].state);
+      }
+      await form.locator('[name="baseline_kind"]').selectOption('RECORDED');
+    }
+    receipt.crops.push({crop:c.crop,season:c.season,field_no:c.fieldNo,scope_visible:true,api_pair_state:result.state,past:result.past,future:result.future,missing_recorded_a_verified:missingA,explicit_scenario:explicitScenario});
+    console.log('PASS crop',c.crop,'field',c.fieldNo,'state',result.state,missingA?'and explicit scenario evaluated':'');
   }
   const c=cases.find(c=>c.fieldNo===61)||cases[0];await select(c);
   const boundaries=[];

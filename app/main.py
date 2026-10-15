@@ -537,6 +537,9 @@ class Обробник(BaseHTTPRequestHandler):
     # --- GET api ---
 
     def _api_get(self, дія, запит):
+        if дія == "installation-identity":
+            from app.core.installation import identity
+            return self._віддати(identity(БАЗА, НАЛАШТУВАННЯ, self.server.server_port))
         if дія == "карта-ґрунту":
             # Геометрія і зональні значення для карти агрохімії. Читає той
             # самий атлас, що вже зібраний конвеєром звіту, — нічого не
@@ -2320,6 +2323,15 @@ class Сервер(ThreadingHTTPServer):
     кожен такий випадок друкував три екрани трасування — і справжня помилка
     в лозі просто губилась."""
 
+    # Windows SO_REUSEADDR can let a second process bind an occupied port.
+    # Exclusive binding makes an installation's address unambiguous.
+    allow_reuse_address = os.name != 'nt'
+
+    def server_bind(self):
+        if os.name == 'nt':
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
     def handle_error(self, запит, адреса):
         вид = sys.exc_info()[0]
         if вид is not None and issubclass(вид, ОБРИВ):
@@ -2336,6 +2348,33 @@ def вільний_порт(бажаний):
 
 
 def запустити(база):
+    from app.core.installation import identity, installation_lock, running_identity, same_installation
+    if os.path.exists(os.path.join(база, '.fieldfactor-update-pending.json')):
+        raise RuntimeError('Оновлення перерване. Спочатку відновіть попередню версію з резерву.')
+    settings = прочитати_json(os.path.join(база, 'налаштування.json'))
+    port = int(os.environ.get('PORT') or settings.get('порт') or 8756)
+    if not 1 <= port <= 65535:
+        raise ValueError('Некоректний порт програми')
+    expected = identity(база, settings, port)
+    def reuse():
+        if not same_installation(expected, running_identity(port)):
+            return False
+        if settings.get('відкривати_браузер', True) and '--без-браузера' not in sys.argv:
+            webbrowser.open('http://127.0.0.1:{}/'.format(port))
+        print('Ця інсталяція вже працює на порту {}.'.format(port))
+        return True
+    if reuse():
+        return
+    try:
+        with installation_lock(база):
+            return _запустити_під_замком(база, port)
+    except RuntimeError:
+        if reuse():
+            return
+        raise
+
+
+def _запустити_під_замком(база, порт):
     global БАЗА, НАЛАШТУВАННЯ, СЕАНС, КАРТОТЕКА, ВЕРСІЯ
     БАЗА = база
     НАЛАШТУВАННЯ = прочитати_json(os.path.join(база, "налаштування.json"))
@@ -2349,13 +2388,13 @@ def запустити(база):
     # PORT з оточення старший за налаштування: кілька прогонів програми
     # на одній машині інакше бʼються за той самий порт, і другий тихо
     # переїжджає на сусідній, а той, хто його підняв, стукає не туди.
-    з_оточення = os.environ.get("PORT")
-    бажаний = int(з_оточення) if (з_оточення or "").isdigit() else None
-    порт = (бажаний if бажаний
-            else вільний_порт(int(НАЛАШТУВАННЯ.get("порт") or 8756)))
     адреса = "http://127.0.0.1:{}/".format(порт)
 
-    сервер = Сервер(("127.0.0.1", порт), Обробник)
+    try:
+        сервер = Сервер(("127.0.0.1", порт), Обробник)
+    except OSError as error:
+        raise RuntimeError('Порт {} зайнятий іншою програмою або інсталяцією. '
+                           'Автоматичного переходу на інший порт немає.'.format(порт)) from error
     сервер.daemon_threads = True
 
     print("")

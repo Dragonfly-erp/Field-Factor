@@ -9,6 +9,8 @@ import decimal
 import importlib.util
 import pathlib
 import sys
+from pathlib import Path
+import os
 import unittest
 
 КОРІНЬ = pathlib.Path(__file__).resolve().parents[1]
@@ -482,13 +484,13 @@ class ВласністьЦіни(unittest.TestCase):
         self.assertEqual(в["state"], ГР.ЗНАЧЕННЯ_НЕПРИДАТНЕ)
 
     @unittest.skipUnless(
-        (КОРІНЬ / "робота" / "Агроінвест").is_dir(),
+        (Path(os.environ.get("FF_PRIVATE_ROOT") or КОРІНЬ / "робота") / "Агроінвест").is_dir(),
         "перевірка на СПРАВЖНЬОМУ знімку; синтетичний відповідник — у "
         "перевірки/test_ціна_правда_й_метод.py")
     def test_ціни_агроінвесту_авторизовані_через_носій_господарства(self):
         """Рішення Власника 2026-10-08: таблиця НАЛЕЖИТЬ Агроінвесту, і вона
         лежить у його теці. Власність доводиться розташуванням."""
-        таблиця, провенанс = ГР.прочитати_ціни(str(КОРІНЬ / "робота"),
+        таблиця, провенанс = ГР.прочитати_ціни(str(os.environ.get("FF_PRIVATE_ROOT") or КОРІНЬ / "робота"),
                                                "Агроінвест")
         self.assertEqual(провенанс["source_kind"], "farm_price_authority")
         self.assertTrue(провенанс["farm_ownership_established"])
