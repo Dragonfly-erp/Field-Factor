@@ -1,0 +1,455 @@
+[
+  {
+    "test": "перевірки/test_d1_owner_v2.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 17,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_d1_rate_release.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 14,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_d1_absence_reasons.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 5,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_d1_seed_resource.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 12,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_d1_weather_genotype.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 17,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_d1_genotype_future.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 14,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_d1_future_consistency.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 5,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_d1_maize_maturity.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 16,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_ґрунт_модельований.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 17,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/d1_групи_норми.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 14,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/d1_контекст_норми.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 22,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_d1_money_reconciliation.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 8,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_d1_rate_genotype_identity.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 5,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/d1_гібрид_норма.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 143,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_плечі_густоти.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 16,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_середовище_переносу.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 70,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_двополюсна_норма.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 80,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_експертна_норма.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 118,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_d1_tsw_envelope.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 12,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_d1_future_bounds.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 3,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_сигнал_планувальника.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 14,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/компілятор_матриці.py",
+    "status": "PASS",
+    "args": [
+      "--перевірити"
+    ],
+    "tests": null,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_канонічна_матриця.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 43,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_фазова_погода.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 58,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_норма_книга.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 55,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_приймання_B_C.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 42,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_оголошена_практика.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 23,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_генотип_селектор.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 27,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_часові_читання.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 28,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_ріпак_старт.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 29,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_оракул_контрастів.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 35,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_форма_збору.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 11,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_дві_дитини_d1.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 34,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_приймання_A01_A22.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 64,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_числовий_сценарій.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 109,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_господарства_й_кеш.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 13,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_d1_ринкові_котирування.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 10,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_округлення_грошей_d1.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 10,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_p2_screen03_acceptance.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 8,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/еталон_d1.py",
+    "status": "PASS",
+    "args": [],
+    "tests": null,
+    "skipped": 0
+  },
+  {
+    "test": "tests/test_release_passport.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 1,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_d1_method_amendments.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 21,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_d1_explicit_rate_pair.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 15,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_d1_source_provenance.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 9,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_d1_external_transfer_contract.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 12,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_d1_r13_conditional.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 9,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_кількісно_екран_03.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 58,
+    "skipped": 1
+  },
+  {
+    "test": "перевірки/test_атрибуція_p2.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 71,
+    "skipped": 0
+  },
+  {
+    "test": "перевірки/test_напрями_екрана_03.py",
+    "status": "PASS",
+    "args": [],
+    "tests": 113,
+    "skipped": 0
+  },
+  {
+    "test": "check_screen03_card_in_a_real_browser.js",
+    "status": "NOT_RUN_WRAPPER"
+  },
+  {
+    "test": "check_screen03_component_card_probe.js",
+    "status": "NOT_RUN_WRAPPER"
+  },
+  {
+    "test": "check_screen03_d1_rate_child.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_d1_two_numbers.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_explicit_rate_pair.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_field_data_truth.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_field_links.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_field_list_toggle.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_genotype_future.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_live_api_guard.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_maize_maturity.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_method_amendments.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_nature_facts.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_owner_v2.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_p2_authority.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_passport_render.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_petal_money.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_preplanning_guard.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_product_walk.js",
+    "status": "NOT_RUN_WRAPPER"
+  },
+  {
+    "test": "check_screen03_quantitative_render.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_rate_expert_response.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_rate_release.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_rate_release_browser.js",
+    "status": "NOT_RUN_WRAPPER"
+  },
+  {
+    "test": "check_screen03_scenario_number.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_season_alignment.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_tsw_envelope.js",
+    "status": "PASS"
+  },
+  {
+    "test": "check_screen03_weather_wiring.js",
+    "status": "PASS"
+  }
+]

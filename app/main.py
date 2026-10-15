@@ -971,6 +971,15 @@ class Обробник(BaseHTTPRequestHandler):
             from app.core.напрями import api as напрями_api
 
             return self._віддати(напрями_api.порівняння_норми(КАРТОТЕКА.корінь, дані))
+        if дія == "d1-уточнення-норми":
+            from app.core.напрями import api as напрями_api
+
+            origin = self.headers.get('Origin')
+            if (not self.headers.get('Content-Type', '').startswith('application/json')
+                    or self.headers.get('Sec-Fetch-Site') == 'cross-site'
+                    or origin and urlparse(origin).netloc != self.headers.get('Host')):
+                return self._збій('Уточнення приймається лише з цього застосунку', 403)
+            return self._віддати(напрями_api.уточнити_норму(КАРТОТЕКА.корінь, дані))
         if дія == "план/варіант":
             from app.core import plan
 

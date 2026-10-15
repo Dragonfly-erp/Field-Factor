@@ -155,6 +155,9 @@ def прочитати(корінь, farm_id):
             "provenance": провенанс,
             # Separate scenario inputs, never historical practice facts.
             "modelled_seed_weights": документ.get("modelled_seed_weights", {}),
+            "seeding_rate_clarifications": (
+                документ.get("seeding_rate_clarifications", [])
+                if isinstance(документ.get("seeding_rate_clarifications", []), list) else []),
             # Explicit, field/season scoped permissions for conditional models.
             # These are neither observations nor crop-wide practice defaults.
             "conditional_genotype_scenarios": (
