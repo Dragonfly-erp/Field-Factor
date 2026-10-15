@@ -13,6 +13,7 @@ import subprocess
 from datetime import datetime, timezone
 
 ENTRY_FILES = {'start.py', 'version.json', 'requirements.txt', 'ЗАПУСК.bat', 'ВСТАНОВИТИ.bat', 'довідник_цін.json'}
+LOCAL_ONLY = {'налаштування.json', '.claude', '.codex'}
 
 
 def git(source: Path, *args: str) -> str:
@@ -37,7 +38,7 @@ def stamp(source: Path, target: Path, data_snapshot: Path | None = None) -> dict
     names = git(source, 'ls-files', '-z').split('\0')
     # Screen 03 executes modules in перевірки/; docs also contain method inputs.
     # Shipping only app/** can silently mix versions of one calculation.
-    names = sorted(name for name in names if name and name != 'налаштування.json')
+    names = sorted(name for name in names if name and Path(name).parts[0] not in LOCAL_ONLY)
     if not names or 'start.py' not in names:
         raise ValueError('Source is not a FieldFactor checkout.')
     hashes = {}
@@ -58,8 +59,8 @@ def stamp(source: Path, target: Path, data_snapshot: Path | None = None) -> dict
         'schema_version': 2, 'commit': commit, 'branch': git(source, 'branch', '--show-current'),
         'verified_at_utc': datetime.now(timezone.utc).isoformat(),
         'verification': 'EXACT_APPLICATION_BYTES_MATCH_CLEAN_CHECKOUT',
-        'scope': 'ALL_TRACKED_REPOSITORY_FILES_EXCEPT_LOCAL_SETTINGS',
-        'excluded_local_state': ['налаштування.json'],
+        'scope': 'ALL_TRACKED_RELEASE_FILES',
+        'excluded_local_state': sorted(LOCAL_ONLY),
         'not_verified': ['runtime libraries', 'local settings', 'private input completeness', 'product acceptance'],
         'files_sha256': hashes,
         'application_manifest_sha256': hashlib.sha256(json.dumps(hashes, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),

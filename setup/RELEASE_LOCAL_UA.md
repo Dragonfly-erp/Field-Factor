@@ -13,7 +13,7 @@
 python setup/build_release.py --source <checkout> --target <нова-тека-кандидата> --runtime <перевірений-portable-runtime>
 ```
 
-Пакет включає всі tracked файли, крім локального `налаштування.json`.
+Пакет включає всі tracked файли, крім локального `налаштування.json` та службових `.claude/` і `.codex/`.
 Це включає виконувані модулі звіту в `перевірки/` і методичні ресурси в
 `docs/`; не можна вручну копіювати лише `app/`. `RELEASE_MANIFEST.json`
 пов'язує код із чистим комітом, `RUNTIME_MANIFEST.json` — із точними байтами
