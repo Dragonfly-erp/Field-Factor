@@ -75,7 +75,18 @@ class ОсіСередовища(unittest.TestCase):
         self.assertEqual(єко["value"], 14.6)
         self.assertEqual(єко["unit"], "cmol(+)/kg")
         self.assertEqual(єко["measurement"], СР.ЗМІРЯНО)
-        self.assertEqual(с["measured_axis_count"], 9)
+        self.assertEqual(с["measured_axis_count"], 3)
+        self.assertEqual(len(с["modelled_axes"]), 6)
+        for name in с["modelled_axes"]:
+            self.assertEqual(с['axes'][name]['source_kind'], 'GRIDDED_REANALYSIS')
+            self.assertFalse(с['axes'][name]['is_field_observation'])
+
+    def test_реаналіз_зберігає_справжній_нуль_і_відсутність(self):
+        с = СР.описати(Дані(погода={'днів_Tmax_вище_30': 0}), ЦІЛЬ)
+        heat = с['axes']['days_tmax_above_30']
+        self.assertEqual(heat['value'], 0)
+        self.assertEqual(heat['measurement'], СР.МОДЕЛЬ)
+        self.assertIsNone(с['axes']['growing_season_precipitation']['value'])
 
     def test_незміряна_вісь_не_стає_нулем(self):
         """Головна межа: відсутнє число не підмінюється нулем."""

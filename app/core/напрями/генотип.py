@@ -46,6 +46,7 @@ import json
 import os
 import re
 import unicodedata
+from copy import deepcopy
 
 ВЕРСІЯ = "genotype-identity/1.0.0"
 
@@ -249,6 +250,13 @@ def характеристики(ідентичність, crop=None):
         "source_document_sha256": None,
         "aliases_for_genotype_kind_only": bool(запис.get("aliases_for_genotype_kind_only")),
     }
+    # A type-only alias cannot transfer the other properties of the full name.
+    # These are manufacturer declarations, never observations of this field.
+    declared_traits = deepcopy(запис.get("declared_traits")) if (
+        прочитано and not запис.get("aliases_for_genotype_kind_only")) else None
+    if declared_traits:
+        declared_traits["record_sha256"] = fingerprint(запис["declared_traits"])
+        declared_traits["hash_scope"] = "LOCAL_TRAIT_RECORD_NOT_SOURCE_DOCUMENT"
     return {
         "state": ("SOURCED_AND_PRIMARY_READ" if прочитано
                   else "SOURCED_BUT_PRIMARY_NOT_READ"),
@@ -262,6 +270,7 @@ def характеристики(ідентичність, crop=None):
         "maturity_group": запис.get("maturity_group"),
         "genotype_id": к,
         "provenance": provenance,
+        "declared_traits": declared_traits,
         "maturity_assignment": запис.get("maturity_assignment"),
         "ploidy": запис.get("ploidy") if прочитано else None,
         "source_class": запис.get("source_class"),

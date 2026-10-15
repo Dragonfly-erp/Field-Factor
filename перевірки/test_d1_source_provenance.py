@@ -83,5 +83,37 @@ class SourceProvenance(unittest.TestCase):
         self.assertIsNone(p.get('provenance'))
         self.assertFalse(p.get('primary_source_read'))
 
+    def test_declared_traits_reach_both_horizons_without_scouting_or_new_yield(self):
+        context = self.context('Архітект')
+        out = F.build('Ріпак озимий', context, {}, {})
+        for horizon in ('past', 'future'):
+            p = out[horizon]['passport_evidence']
+            traits = p['declared_traits']
+            self.assertEqual(len(traits['values']), 6)
+            self.assertFalse(traits['is_field_observation'])
+            self.assertFalse(traits['establishes_historical_pre_sowing_knowledge'])
+            self.assertEqual(traits['effect_role'], 'CONTEXT_ONLY_NO_APPROVED_NUMERIC_COEFFICIENT')
+            self.assertRegex(traits['source_snapshot_sha256'], r'^[0-9a-f]{64}$')
+            self.assertIsNone(out[horizon]['signed_t_ha'])
+        out['past']['passport_evidence']['declared_traits']['values'][0]['value'] = 'mutated'
+        self.assertNotEqual(out['future']['passport_evidence']['declared_traits']['values'][0]['value'], 'mutated')
+        self.assertNotEqual(G.характеристики(G.розібрати('Архітект'))['declared_traits']['values'][0]['value'], 'mutated')
+
+    def test_type_only_alias_or_unread_source_cannot_supply_other_traits(self):
+        library = deepcopy(G.бібліотека())
+        sample = library['genotypes']['архітект']['declared_traits']
+        library['genotypes']['inv1266']['declared_traits'] = sample
+        library['genotypes']['архітект']['primary_source_read'] = False
+        with patch.object(G, 'бібліотека', return_value=library):
+            for name in ('ІНВ1266', 'Архітект'):
+                self.assertIsNone(G.характеристики(G.розібрати(name), 'Ріпак озимий')['declared_traits'])
+        self.assertIsNone(G.характеристики(G.розібрати('Архітект/Шерпа'), 'Ріпак озимий').get('declared_traits'))
+
+    def test_missing_snapshot_is_not_a_fake_source_hash(self):
+        traits = G.характеристики(G.розібрати('PT302'), 'Ріпак озимий')['declared_traits']
+        self.assertIsNone(traits['source_snapshot_sha256'])
+        self.assertRegex(traits['record_sha256'], r'^[0-9a-f]{64}$')
+        self.assertIn('404', traits['retrieval_note'])
+
 if __name__ == '__main__':
     unittest.main()

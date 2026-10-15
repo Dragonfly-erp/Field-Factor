@@ -1,0 +1,9 @@
+{
+  "explicit_incompatibility_blocks_via_api": true,
+  "other_results_unchanged": true,
+  "cache_invalidates_on_existing_carrier_change": true,
+  "original_permission_restored": true,
+  "full_response_after_restore_equals_before": true,
+  "carrier_sha256": "d13c8870e23aecff8f5197c6b71ea352f94ad8ff959ed50447c6b2da0d74f9ba",
+  "evidence_scope": "SYNTHETIC_INCOMPATIBILITY_IN_ISOLATED_RC7_NOT_A_FIELD_OBSERVATION"
+}
