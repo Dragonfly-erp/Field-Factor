@@ -8,6 +8,9 @@ import sys
 if БАЗА not in sys.path:
     sys.path.insert(0, БАЗА)
 
+if os.path.isfile(os.path.join(БАЗА, '.fieldfactor-update-pending.json')):
+    raise SystemExit('Оновлення перерване. Відновіть попередню версію з резерву перед запуском.')
+
 from app.main import запустити  # noqa: E402
 
 if __name__ == "__main__":

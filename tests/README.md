@@ -102,3 +102,22 @@ python -X utf8 tests/run_d1_browser_ci.py
 **25 PASS, 2 NOT RUN, 0 FAIL**. Дві непроведені — №1 і №2: компонентні
 проби попереднього контракту з окремими payload, а не приймання поточної
 живої D1. Їм не приписується PASS. [Докази та повний перелік](../docs/product/implementation/d1-method/rate-review-fix-20261015/ACCEPTANCE_UA.md).
+# Поточне локальне приймання після PR #76
+
+`check_screen03_card_in_a_real_browser.js` і
+`check_screen03_component_card_probe.js` перевіряють поточний маршрут
+норми DEC-049 на переданому payload живого API. Це компонентні проби.
+Живий шлях без підміни маршрутів — `check_screen03_rate_release_browser.js`:
+вісім культур, відсутня записана A, явна сценарна A, знаки/нуль/межі,
+окремі горизонти та запис/відновлення лише в ізольованій копії.
+
+Для приймання встановлюється `FF_BROWSER_REQUIRED=1`; пропуск є помилкою.
+`FF_CHROME` може явно вказати Chromium. Без нього перевіряються installed
+Playwright Chromium і типові Windows Chrome/Edge та Linux Chromium.
+Чужий браузерний профіль не використовується. `NOT RUN` у звичайному
+прогоні не додається до успішного приймання.
+
+Для локальних приватних перевірок задається `FF_PRIVATE_ROOT`; перевірка
+складу набору даних окремо використовує `FIELDFACTOR_WORK_ROOT` і
+`--вимагати-джерело`. Порядок випуску — [setup/RELEASE_LOCAL_UA.md](../setup/RELEASE_LOCAL_UA.md).
+

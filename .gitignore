@@ -34,6 +34,11 @@ Thumbs.db
 *.tmp
 ~$*
 .DS_Store
+.fieldfactor-runtime.lock
+.fieldfactor-update-pending.json
+RELEASE_MANIFEST.json
+RELEASE_COMMIT.txt
+RUNTIME_MANIFEST.json
 
 # Шаблони імпорту лабораторій — місцеве налаштування
 шаблони_лабораторій/

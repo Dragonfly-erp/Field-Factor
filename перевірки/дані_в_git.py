@@ -27,6 +27,7 @@
 """
 import collections
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -34,6 +35,7 @@ import sys
 
 sys.stdout.reconfigure(encoding="utf-8")
 КОРІНЬ = pathlib.Path(__file__).resolve().parent.parent
+ПРИВАТНИЙ_КОРІНЬ = pathlib.Path(os.environ.get('FF_PRIVATE_ROOT') or КОРІНЬ / 'робота')
 
 # ── що дозволено, ким і коли ────────────────────────────────────────────────
 # Кожен рядок — рішення Власника, а не виняток «бо так вийшло».
@@ -106,12 +108,14 @@ _Д = r"(?:27|28|29|30)[.,]\d{3,}"
 # масив стоїть підписом на кожному полі атласу. Одне джерело дало б
 # сторожу, яка не знає Райгородка.
 СЕЛА, ДЖЕРЕЛА_СІЛ = set(), []
-_геокод = КОРІНЬ / "робота" / "_АІК_база" / "проміжне" / "геокод_сіл.json"
+_геокод = ПРИВАТНИЙ_КОРІНЬ / "_АІК_база" / "проміжне" / "геокод_сіл.json"
 if _геокод.exists():
     _д = json.loads(_геокод.read_text(encoding="utf-8"))
     СЕЛА |= {str(k) for k in (_д.keys() if isinstance(_д, dict) else _д)}
     ДЖЕРЕЛА_СІЛ.append(_геокод.name)
-_поля = КОРІНЬ / "робота" / "_АІК_база" / "проміжне" / "fields_all.json"
+_поля = ПРИВАТНИЙ_КОРІНЬ / "_АІК_база" / "проміжне" / "fields_all.json"
+if '--вимагати-джерело' in sys.argv and (not _геокод.is_file() or not _поля.is_file()):
+    raise SystemExit('FAIL: source-required privacy acceptance needs both private registry sources')
 if _поля.exists():
     СЕЛА |= {str(f["масив"]) for f in json.loads(_поля.read_text(encoding="utf-8"))
              if f.get("масив")}

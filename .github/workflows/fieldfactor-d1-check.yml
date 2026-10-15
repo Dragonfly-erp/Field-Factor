@@ -28,6 +28,18 @@ on:
       - "tests/check_screen03_season_alignment.js"
       - "tests/check_screen03_weather_wiring.js"
       - "tests/test_release_passport.py"
+      - "tests/test_installation_readiness.py"
+      - "tests/browser_runtime.js"
+      - "tests/current_rate_component_browser.js"
+      - "перевірки/дані_в_git.py"
+      - "перевірки/test_кількісно_екран_03.py"
+      - "setup/build_release.py"
+      - "docs/product/implementation/d1-method/TECHNICAL_READINESS_2026-10-15.md"
+      - "setup/install_release.py"
+      - "app/core/installation.py"
+      - "app/core/release_package.py"
+      - "app/core/update.py"
+      - "start.py"
       - "setup/stamp_release.py"
       - "перевірки/test_напрями_екрана_03.py"
       - "перевірки/ґрунт_модельований.py"
@@ -125,6 +137,14 @@ jobs:
       - name: Compile bounded modules and test sources
         run: |
           python -m py_compile "app/core/напрями/гібрид_d1.py" "app/core/напрями/наука.py" "app/core/напрями/порівняння_норми.py" "app/core/напрями/екран_03.py" "app/core/напрями/api.py" "app/core/напрями/гроші.py" "перевірки/d1_групи_норми.py" "перевірки/d1_контекст_норми.py" "перевірки/d1_гібрид_норма.py" "перевірки/d1_реальні_133.py" "перевірки/напрями_екрана_03.py"
+      - name: Complete release, recovery and installation identity
+        run: python -X utf8 -m unittest tests.test_installation_readiness tests.test_release_passport
+      - name: Required browser acceptance cannot silently skip
+        run: |
+          if FF_BROWSER_REQUIRED=1 node tests/check_screen03_rate_release_browser.js; then
+            echo "Required browser test accepted missing inputs"
+            exit 1
+          fi
       - name: Owner v2 independent anchors and applicability boundaries
         run: python -X utf8 -m unittest перевірки.test_d1_owner_v2
       - name: Rate release scope and documented corrections
