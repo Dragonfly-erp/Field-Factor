@@ -1,0 +1,974 @@
+{
+  "version": "r13-source-curves/1.0",
+  "source_csv_sha256": "09025c680ae64ac617fc11390915de02683460f500db26124f9123f86f04809c",
+  "source_url": "https://doi.org/10.1017/S0021859614001373",
+  "source_locator": "Roques & Berry, Table 4, winter oilseed rape site-years; moisture 9%",
+  "r13_f1_scenario_ids": [
+    "HM09_Excalibur",
+    "HM09_PR45D03",
+    "HM10_Excalibur",
+    "HM10_PR45D03",
+    "HM11_Excalibur",
+    "HM12_Excalibur",
+    "RM11_Excalibur",
+    "RM12_Excalibur",
+    "TT11_Excalibur",
+    "TT12_Excalibur"
+  ],
+  "series": [
+    {
+      "scenario_id": "HM09_Castille",
+      "source_id": "S-R01",
+      "crop": "winter_oilseed_rape",
+      "context_id": "HM09",
+      "genotype": "Castille",
+      "density_basis": "reported_sown_seeds_per_m2",
+      "row_spacing_cm": 12.5,
+      "yield_basis": "MOISTURE_9_PERCENT",
+      "nutrition": "N220_OTHER_NUTRIENTS_NONLIMITING",
+      "provenance": {
+        "source_url": "https://doi.org/10.1017/S0021859614001373",
+        "source_locator": "Roques & Berry, Table 4, winter oilseed rape site-years; moisture 9%",
+        "source_csv_sha256": "09025c680ae64ac617fc11390915de02683460f500db26124f9123f86f04809c",
+        "source_csv_rows": [
+          30,
+          31,
+          32,
+          33,
+          34
+        ],
+        "primary_table_verified_on": "2026-10-15",
+        "soil": "silty clay loam",
+        "establishment": "site-year trial conditions; not observations of the target field"
+      },
+      "nodes": [
+        {
+          "density": 20.0,
+          "yield_t_ha": 4.71,
+          "source_csv_row": 30
+        },
+        {
+          "density": 40.0,
+          "yield_t_ha": 4.74,
+          "source_csv_row": 31
+        },
+        {
+          "density": 80.0,
+          "yield_t_ha": 4.54,
+          "source_csv_row": 32
+        },
+        {
+          "density": 120.0,
+          "yield_t_ha": 4.37,
+          "source_csv_row": 33
+        },
+        {
+          "density": 160.0,
+          "yield_t_ha": 4.2,
+          "source_csv_row": 34
+        }
+      ]
+    },
+    {
+      "scenario_id": "HM09_Excalibur",
+      "source_id": "S-R01",
+      "crop": "winter_oilseed_rape",
+      "context_id": "HM09",
+      "genotype": "Excalibur",
+      "density_basis": "reported_sown_seeds_per_m2",
+      "row_spacing_cm": 12.5,
+      "yield_basis": "MOISTURE_9_PERCENT",
+      "nutrition": "N220_OTHER_NUTRIENTS_NONLIMITING",
+      "provenance": {
+        "source_url": "https://doi.org/10.1017/S0021859614001373",
+        "source_locator": "Roques & Berry, Table 4, winter oilseed rape site-years; moisture 9%",
+        "source_csv_sha256": "09025c680ae64ac617fc11390915de02683460f500db26124f9123f86f04809c",
+        "source_csv_rows": [
+          35,
+          36,
+          37,
+          38,
+          39
+        ],
+        "primary_table_verified_on": "2026-10-15",
+        "soil": "silty clay loam",
+        "establishment": "site-year trial conditions; not observations of the target field"
+      },
+      "nodes": [
+        {
+          "density": 20.0,
+          "yield_t_ha": 4.61,
+          "source_csv_row": 35
+        },
+        {
+          "density": 40.0,
+          "yield_t_ha": 4.75,
+          "source_csv_row": 36
+        },
+        {
+          "density": 80.0,
+          "yield_t_ha": 4.54,
+          "source_csv_row": 37
+        },
+        {
+          "density": 120.0,
+          "yield_t_ha": 4.37,
+          "source_csv_row": 38
+        },
+        {
+          "density": 160.0,
+          "yield_t_ha": 4.31,
+          "source_csv_row": 39
+        }
+      ]
+    },
+    {
+      "scenario_id": "HM09_PR45D03",
+      "source_id": "S-R01",
+      "crop": "winter_oilseed_rape",
+      "context_id": "HM09",
+      "genotype": "PR45D03",
+      "density_basis": "reported_sown_seeds_per_m2",
+      "row_spacing_cm": 12.5,
+      "yield_basis": "MOISTURE_9_PERCENT",
+      "nutrition": "N220_OTHER_NUTRIENTS_NONLIMITING",
+      "provenance": {
+        "source_url": "https://doi.org/10.1017/S0021859614001373",
+        "source_locator": "Roques & Berry, Table 4, winter oilseed rape site-years; moisture 9%",
+        "source_csv_sha256": "09025c680ae64ac617fc11390915de02683460f500db26124f9123f86f04809c",
+        "source_csv_rows": [
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "primary_table_verified_on": "2026-10-15",
+        "soil": "silty clay loam",
+        "establishment": "site-year trial conditions; not observations of the target field"
+      },
+      "nodes": [
+        {
+          "density": 20.0,
+          "yield_t_ha": 4.46,
+          "source_csv_row": 40
+        },
+        {
+          "density": 40.0,
+          "yield_t_ha": 4.5,
+          "source_csv_row": 41
+        },
+        {
+          "density": 80.0,
+          "yield_t_ha": 4.42,
+          "source_csv_row": 42
+        },
+        {
+          "density": 120.0,
+          "yield_t_ha": 4.38,
+          "source_csv_row": 43
+        },
+        {
+          "density": 160.0,
+          "yield_t_ha": 4.24,
+          "source_csv_row": 44
+        }
+      ]
+    },
+    {
+      "scenario_id": "HM10_Castille",
+      "source_id": "S-R01",
+      "crop": "winter_oilseed_rape",
+      "context_id": "HM10",
+      "genotype": "Castille",
+      "density_basis": "reported_sown_seeds_per_m2",
+      "row_spacing_cm": 12.5,
+      "yield_basis": "MOISTURE_9_PERCENT",
+      "nutrition": "N220_OTHER_NUTRIENTS_NONLIMITING",
+      "provenance": {
+        "source_url": "https://doi.org/10.1017/S0021859614001373",
+        "source_locator": "Roques & Berry, Table 4, winter oilseed rape site-years; moisture 9%",
+        "source_csv_sha256": "09025c680ae64ac617fc11390915de02683460f500db26124f9123f86f04809c",
+        "source_csv_rows": [
+          45,
+          46,
+          47,
+          48,
+          49
+        ],
+        "primary_table_verified_on": "2026-10-15",
+        "soil": "silty clay loam",
+        "establishment": "site-year trial conditions; not observations of the target field"
+      },
+      "nodes": [
+        {
+          "density": 10.0,
+          "yield_t_ha": 4.51,
+          "source_csv_row": 45
+        },
+        {
+          "density": 20.0,
+          "yield_t_ha": 4.35,
+          "source_csv_row": 46
+        },
+        {
+          "density": 40.0,
+          "yield_t_ha": 4.79,
+          "source_csv_row": 47
+        },
+        {
+          "density": 80.0,
+          "yield_t_ha": 4.23,
+          "source_csv_row": 48
+        },
+        {
+          "density": 160.0,
+          "yield_t_ha": 4.39,
+          "source_csv_row": 49
+        }
+      ]
+    },
+    {
+      "scenario_id": "HM10_Excalibur",
+      "source_id": "S-R01",
+      "crop": "winter_oilseed_rape",
+      "context_id": "HM10",
+      "genotype": "Excalibur",
+      "density_basis": "reported_sown_seeds_per_m2",
+      "row_spacing_cm": 12.5,
+      "yield_basis": "MOISTURE_9_PERCENT",
+      "nutrition": "N220_OTHER_NUTRIENTS_NONLIMITING",
+      "provenance": {
+        "source_url": "https://doi.org/10.1017/S0021859614001373",
+        "source_locator": "Roques & Berry, Table 4, winter oilseed rape site-years; moisture 9%",
+        "source_csv_sha256": "09025c680ae64ac617fc11390915de02683460f500db26124f9123f86f04809c",
+        "source_csv_rows": [
+          50,
+          51,
+          52,
+          53,
+          54
+        ],
+        "primary_table_verified_on": "2026-10-15",
+        "soil": "silty clay loam",
+        "establishment": "site-year trial conditions; not observations of the target field"
+      },
+      "nodes": [
+        {
+          "density": 10.0,
+          "yield_t_ha": 4.4,
+          "source_csv_row": 50
+        },
+        {
+          "density": 20.0,
+          "yield_t_ha": 4.37,
+          "source_csv_row": 51
+        },
+        {
+          "density": 40.0,
+          "yield_t_ha": 4.61,
+          "source_csv_row": 52
+        },
+        {
+          "density": 80.0,
+          "yield_t_ha": 4.31,
+          "source_csv_row": 53
+        },
+        {
+          "density": 160.0,
+          "yield_t_ha": 3.91,
+          "source_csv_row": 54
+        }
+      ]
+    },
+    {
+      "scenario_id": "HM10_PR45D03",
+      "source_id": "S-R01",
+      "crop": "winter_oilseed_rape",
+      "context_id": "HM10",
+      "genotype": "PR45D03",
+      "density_basis": "reported_sown_seeds_per_m2",
+      "row_spacing_cm": 12.5,
+      "yield_basis": "MOISTURE_9_PERCENT",
+      "nutrition": "N220_OTHER_NUTRIENTS_NONLIMITING",
+      "provenance": {
+        "source_url": "https://doi.org/10.1017/S0021859614001373",
+        "source_locator": "Roques & Berry, Table 4, winter oilseed rape site-years; moisture 9%",
+        "source_csv_sha256": "09025c680ae64ac617fc11390915de02683460f500db26124f9123f86f04809c",
+        "source_csv_rows": [
+          55,
+          56,
+          57,
+          58,
+          59
+        ],
+        "primary_table_verified_on": "2026-10-15",
+        "soil": "silty clay loam",
+        "establishment": "site-year trial conditions; not observations of the target field"
+      },
+      "nodes": [
+        {
+          "density": 10.0,
+          "yield_t_ha": 4.81,
+          "source_csv_row": 55
+        },
+        {
+          "density": 20.0,
+          "yield_t_ha": 4.67,
+          "source_csv_row": 56
+        },
+        {
+          "density": 40.0,
+          "yield_t_ha": 4.97,
+          "source_csv_row": 57
+        },
+        {
+          "density": 80.0,
+          "yield_t_ha": 4.68,
+          "source_csv_row": 58
+        },
+        {
+          "density": 160.0,
+          "yield_t_ha": 4.51,
+          "source_csv_row": 59
+        }
+      ]
+    },
+    {
+      "scenario_id": "HM11_Castille",
+      "source_id": "S-R01",
+      "crop": "winter_oilseed_rape",
+      "context_id": "HM11",
+      "genotype": "Castille",
+      "density_basis": "reported_sown_seeds_per_m2",
+      "row_spacing_cm": 12.5,
+      "yield_basis": "MOISTURE_9_PERCENT",
+      "nutrition": "N220_OTHER_NUTRIENTS_NONLIMITING",
+      "provenance": {
+        "source_url": "https://doi.org/10.1017/S0021859614001373",
+        "source_locator": "Roques & Berry, Table 4, winter oilseed rape site-years; moisture 9%",
+        "source_csv_sha256": "09025c680ae64ac617fc11390915de02683460f500db26124f9123f86f04809c",
+        "source_csv_rows": [
+          60,
+          61,
+          62,
+          63,
+          64
+        ],
+        "primary_table_verified_on": "2026-10-15",
+        "soil": "silty clay loam",
+        "establishment": "site-year trial conditions; not observations of the target field"
+      },
+      "nodes": [
+        {
+          "density": 10.0,
+          "yield_t_ha": 1.81,
+          "source_csv_row": 60
+        },
+        {
+          "density": 20.0,
+          "yield_t_ha": 1.84,
+          "source_csv_row": 61
+        },
+        {
+          "density": 40.0,
+          "yield_t_ha": 2.2,
+          "source_csv_row": 62
+        },
+        {
+          "density": 80.0,
+          "yield_t_ha": 2.28,
+          "source_csv_row": 63
+        },
+        {
+          "density": 160.0,
+          "yield_t_ha": 2.62,
+          "source_csv_row": 64
+        }
+      ]
+    },
+    {
+      "scenario_id": "HM11_Excalibur",
+      "source_id": "S-R01",
+      "crop": "winter_oilseed_rape",
+      "context_id": "HM11",
+      "genotype": "Excalibur",
+      "density_basis": "reported_sown_seeds_per_m2",
+      "row_spacing_cm": 12.5,
+      "yield_basis": "MOISTURE_9_PERCENT",
+      "nutrition": "N220_OTHER_NUTRIENTS_NONLIMITING",
+      "provenance": {
+        "source_url": "https://doi.org/10.1017/S0021859614001373",
+        "source_locator": "Roques & Berry, Table 4, winter oilseed rape site-years; moisture 9%",
+        "source_csv_sha256": "09025c680ae64ac617fc11390915de02683460f500db26124f9123f86f04809c",
+        "source_csv_rows": [
+          65,
+          66,
+          67,
+          68,
+          69
+        ],
+        "primary_table_verified_on": "2026-10-15",
+        "soil": "silty clay loam",
+        "establishment": "site-year trial conditions; not observations of the target field"
+      },
+      "nodes": [
+        {
+          "density": 10.0,
+          "yield_t_ha": 2.32,
+          "source_csv_row": 65
+        },
+        {
+          "density": 20.0,
+          "yield_t_ha": 2.69,
+          "source_csv_row": 66
+        },
+        {
+          "density": 40.0,
+          "yield_t_ha": 2.86,
+          "source_csv_row": 67
+        },
+        {
+          "density": 80.0,
+          "yield_t_ha": 3.58,
+          "source_csv_row": 68
+        },
+        {
+          "density": 160.0,
+          "yield_t_ha": 3.25,
+          "source_csv_row": 69
+        }
+      ]
+    },
+    {
+      "scenario_id": "HM12_Castille",
+      "source_id": "S-R01",
+      "crop": "winter_oilseed_rape",
+      "context_id": "HM12",
+      "genotype": "Castille",
+      "density_basis": "reported_sown_seeds_per_m2",
+      "row_spacing_cm": 12.5,
+      "yield_basis": "MOISTURE_9_PERCENT",
+      "nutrition": "N220_OTHER_NUTRIENTS_NONLIMITING",
+      "provenance": {
+        "source_url": "https://doi.org/10.1017/S0021859614001373",
+        "source_locator": "Roques & Berry, Table 4, winter oilseed rape site-years; moisture 9%",
+        "source_csv_sha256": "09025c680ae64ac617fc11390915de02683460f500db26124f9123f86f04809c",
+        "source_csv_rows": [
+          90,
+          91,
+          92,
+          93,
+          94
+        ],
+        "primary_table_verified_on": "2026-10-15",
+        "soil": "silty clay loam",
+        "establishment": "site-year trial conditions; not observations of the target field"
+      },
+      "nodes": [
+        {
+          "density": 10.0,
+          "yield_t_ha": 2.74,
+          "source_csv_row": 90
+        },
+        {
+          "density": 20.0,
+          "yield_t_ha": 3.43,
+          "source_csv_row": 91
+        },
+        {
+          "density": 40.0,
+          "yield_t_ha": 3.47,
+          "source_csv_row": 92
+        },
+        {
+          "density": 80.0,
+          "yield_t_ha": 3.51,
+          "source_csv_row": 93
+        },
+        {
+          "density": 160.0,
+          "yield_t_ha": 3.48,
+          "source_csv_row": 94
+        }
+      ]
+    },
+    {
+      "scenario_id": "HM12_Excalibur",
+      "source_id": "S-R01",
+      "crop": "winter_oilseed_rape",
+      "context_id": "HM12",
+      "genotype": "Excalibur",
+      "density_basis": "reported_sown_seeds_per_m2",
+      "row_spacing_cm": 12.5,
+      "yield_basis": "MOISTURE_9_PERCENT",
+      "nutrition": "N220_OTHER_NUTRIENTS_NONLIMITING",
+      "provenance": {
+        "source_url": "https://doi.org/10.1017/S0021859614001373",
+        "source_locator": "Roques & Berry, Table 4, winter oilseed rape site-years; moisture 9%",
+        "source_csv_sha256": "09025c680ae64ac617fc11390915de02683460f500db26124f9123f86f04809c",
+        "source_csv_rows": [
+          95,
+          96,
+          97,
+          98,
+          99
+        ],
+        "primary_table_verified_on": "2026-10-15",
+        "soil": "silty clay loam",
+        "establishment": "site-year trial conditions; not observations of the target field"
+      },
+      "nodes": [
+        {
+          "density": 10.0,
+          "yield_t_ha": 3.28,
+          "source_csv_row": 95
+        },
+        {
+          "density": 20.0,
+          "yield_t_ha": 3.42,
+          "source_csv_row": 96
+        },
+        {
+          "density": 40.0,
+          "yield_t_ha": 3.57,
+          "source_csv_row": 97
+        },
+        {
+          "density": 80.0,
+          "yield_t_ha": 3.43,
+          "source_csv_row": 98
+        },
+        {
+          "density": 160.0,
+          "yield_t_ha": 3.4,
+          "source_csv_row": 99
+        }
+      ]
+    },
+    {
+      "scenario_id": "RM11_Castille",
+      "source_id": "S-R01",
+      "crop": "winter_oilseed_rape",
+      "context_id": "RM11",
+      "genotype": "Castille",
+      "density_basis": "reported_sown_seeds_per_m2",
+      "row_spacing_cm": 12.5,
+      "yield_basis": "MOISTURE_9_PERCENT",
+      "nutrition": "N220_OTHER_NUTRIENTS_NONLIMITING",
+      "provenance": {
+        "source_url": "https://doi.org/10.1017/S0021859614001373",
+        "source_locator": "Roques & Berry, Table 4, winter oilseed rape site-years; moisture 9%",
+        "source_csv_sha256": "09025c680ae64ac617fc11390915de02683460f500db26124f9123f86f04809c",
+        "source_csv_rows": [
+          70,
+          71,
+          72,
+          73,
+          74
+        ],
+        "primary_table_verified_on": "2026-10-15",
+        "soil": "silty clay loam",
+        "establishment": "site-year trial conditions; not observations of the target field"
+      },
+      "nodes": [
+        {
+          "density": 10.0,
+          "yield_t_ha": 3.55,
+          "source_csv_row": 70
+        },
+        {
+          "density": 20.0,
+          "yield_t_ha": 4.25,
+          "source_csv_row": 71
+        },
+        {
+          "density": 40.0,
+          "yield_t_ha": 4.33,
+          "source_csv_row": 72
+        },
+        {
+          "density": 80.0,
+          "yield_t_ha": 4.79,
+          "source_csv_row": 73
+        },
+        {
+          "density": 160.0,
+          "yield_t_ha": 4.44,
+          "source_csv_row": 74
+        }
+      ]
+    },
+    {
+      "scenario_id": "RM11_Excalibur",
+      "source_id": "S-R01",
+      "crop": "winter_oilseed_rape",
+      "context_id": "RM11",
+      "genotype": "Excalibur",
+      "density_basis": "reported_sown_seeds_per_m2",
+      "row_spacing_cm": 12.5,
+      "yield_basis": "MOISTURE_9_PERCENT",
+      "nutrition": "N220_OTHER_NUTRIENTS_NONLIMITING",
+      "provenance": {
+        "source_url": "https://doi.org/10.1017/S0021859614001373",
+        "source_locator": "Roques & Berry, Table 4, winter oilseed rape site-years; moisture 9%",
+        "source_csv_sha256": "09025c680ae64ac617fc11390915de02683460f500db26124f9123f86f04809c",
+        "source_csv_rows": [
+          75,
+          76,
+          77,
+          78,
+          79
+        ],
+        "primary_table_verified_on": "2026-10-15",
+        "soil": "silty clay loam",
+        "establishment": "site-year trial conditions; not observations of the target field"
+      },
+      "nodes": [
+        {
+          "density": 10.0,
+          "yield_t_ha": 4.46,
+          "source_csv_row": 75
+        },
+        {
+          "density": 20.0,
+          "yield_t_ha": 5.08,
+          "source_csv_row": 76
+        },
+        {
+          "density": 40.0,
+          "yield_t_ha": 4.97,
+          "source_csv_row": 77
+        },
+        {
+          "density": 80.0,
+          "yield_t_ha": 5.07,
+          "source_csv_row": 78
+        },
+        {
+          "density": 160.0,
+          "yield_t_ha": 4.79,
+          "source_csv_row": 79
+        }
+      ]
+    },
+    {
+      "scenario_id": "RM12_Castille",
+      "source_id": "S-R01",
+      "crop": "winter_oilseed_rape",
+      "context_id": "RM12",
+      "genotype": "Castille",
+      "density_basis": "reported_sown_seeds_per_m2",
+      "row_spacing_cm": 12.5,
+      "yield_basis": "MOISTURE_9_PERCENT",
+      "nutrition": "N220_OTHER_NUTRIENTS_NONLIMITING",
+      "provenance": {
+        "source_url": "https://doi.org/10.1017/S0021859614001373",
+        "source_locator": "Roques & Berry, Table 4, winter oilseed rape site-years; moisture 9%",
+        "source_csv_sha256": "09025c680ae64ac617fc11390915de02683460f500db26124f9123f86f04809c",
+        "source_csv_rows": [
+          100,
+          101,
+          102,
+          103,
+          104
+        ],
+        "primary_table_verified_on": "2026-10-15",
+        "soil": "silty clay loam",
+        "establishment": "site-year trial conditions; not observations of the target field"
+      },
+      "nodes": [
+        {
+          "density": 10.0,
+          "yield_t_ha": 3.2,
+          "source_csv_row": 100
+        },
+        {
+          "density": 20.0,
+          "yield_t_ha": 3.56,
+          "source_csv_row": 101
+        },
+        {
+          "density": 40.0,
+          "yield_t_ha": 3.75,
+          "source_csv_row": 102
+        },
+        {
+          "density": 80.0,
+          "yield_t_ha": 3.95,
+          "source_csv_row": 103
+        },
+        {
+          "density": 160.0,
+          "yield_t_ha": 3.51,
+          "source_csv_row": 104
+        }
+      ]
+    },
+    {
+      "scenario_id": "RM12_Excalibur",
+      "source_id": "S-R01",
+      "crop": "winter_oilseed_rape",
+      "context_id": "RM12",
+      "genotype": "Excalibur",
+      "density_basis": "reported_sown_seeds_per_m2",
+      "row_spacing_cm": 12.5,
+      "yield_basis": "MOISTURE_9_PERCENT",
+      "nutrition": "N220_OTHER_NUTRIENTS_NONLIMITING",
+      "provenance": {
+        "source_url": "https://doi.org/10.1017/S0021859614001373",
+        "source_locator": "Roques & Berry, Table 4, winter oilseed rape site-years; moisture 9%",
+        "source_csv_sha256": "09025c680ae64ac617fc11390915de02683460f500db26124f9123f86f04809c",
+        "source_csv_rows": [
+          105,
+          106,
+          107,
+          108,
+          109
+        ],
+        "primary_table_verified_on": "2026-10-15",
+        "soil": "silty clay loam",
+        "establishment": "site-year trial conditions; not observations of the target field"
+      },
+      "nodes": [
+        {
+          "density": 10.0,
+          "yield_t_ha": 4.36,
+          "source_csv_row": 105
+        },
+        {
+          "density": 20.0,
+          "yield_t_ha": 4.26,
+          "source_csv_row": 106
+        },
+        {
+          "density": 40.0,
+          "yield_t_ha": 4.34,
+          "source_csv_row": 107
+        },
+        {
+          "density": 80.0,
+          "yield_t_ha": 3.62,
+          "source_csv_row": 108
+        },
+        {
+          "density": 160.0,
+          "yield_t_ha": 2.73,
+          "source_csv_row": 109
+        }
+      ]
+    },
+    {
+      "scenario_id": "TT11_Catana",
+      "source_id": "S-R01",
+      "crop": "winter_oilseed_rape",
+      "context_id": "TT11",
+      "genotype": "Catana",
+      "density_basis": "reported_sown_seeds_per_m2",
+      "row_spacing_cm": 12.5,
+      "yield_basis": "MOISTURE_9_PERCENT",
+      "nutrition": "N220_OTHER_NUTRIENTS_NONLIMITING",
+      "provenance": {
+        "source_url": "https://doi.org/10.1017/S0021859614001373",
+        "source_locator": "Roques & Berry, Table 4, winter oilseed rape site-years; moisture 9%",
+        "source_csv_sha256": "09025c680ae64ac617fc11390915de02683460f500db26124f9123f86f04809c",
+        "source_csv_rows": [
+          80,
+          81,
+          82,
+          83,
+          84
+        ],
+        "primary_table_verified_on": "2026-10-15",
+        "soil": "silty clay loam",
+        "establishment": "site-year trial conditions; not observations of the target field"
+      },
+      "nodes": [
+        {
+          "density": 10.0,
+          "yield_t_ha": 2.62,
+          "source_csv_row": 80
+        },
+        {
+          "density": 20.0,
+          "yield_t_ha": 2.69,
+          "source_csv_row": 81
+        },
+        {
+          "density": 40.0,
+          "yield_t_ha": 3.26,
+          "source_csv_row": 82
+        },
+        {
+          "density": 80.0,
+          "yield_t_ha": 3.59,
+          "source_csv_row": 83
+        },
+        {
+          "density": 160.0,
+          "yield_t_ha": 3.82,
+          "source_csv_row": 84
+        }
+      ]
+    },
+    {
+      "scenario_id": "TT11_Excalibur",
+      "source_id": "S-R01",
+      "crop": "winter_oilseed_rape",
+      "context_id": "TT11",
+      "genotype": "Excalibur",
+      "density_basis": "reported_sown_seeds_per_m2",
+      "row_spacing_cm": 12.5,
+      "yield_basis": "MOISTURE_9_PERCENT",
+      "nutrition": "N220_OTHER_NUTRIENTS_NONLIMITING",
+      "provenance": {
+        "source_url": "https://doi.org/10.1017/S0021859614001373",
+        "source_locator": "Roques & Berry, Table 4, winter oilseed rape site-years; moisture 9%",
+        "source_csv_sha256": "09025c680ae64ac617fc11390915de02683460f500db26124f9123f86f04809c",
+        "source_csv_rows": [
+          85,
+          86,
+          87,
+          88,
+          89
+        ],
+        "primary_table_verified_on": "2026-10-15",
+        "soil": "silty clay loam",
+        "establishment": "site-year trial conditions; not observations of the target field"
+      },
+      "nodes": [
+        {
+          "density": 10.0,
+          "yield_t_ha": 3.35,
+          "source_csv_row": 85
+        },
+        {
+          "density": 20.0,
+          "yield_t_ha": 3.43,
+          "source_csv_row": 86
+        },
+        {
+          "density": 40.0,
+          "yield_t_ha": 4.12,
+          "source_csv_row": 87
+        },
+        {
+          "density": 80.0,
+          "yield_t_ha": 4.09,
+          "source_csv_row": 88
+        },
+        {
+          "density": 160.0,
+          "yield_t_ha": 4.02,
+          "source_csv_row": 89
+        }
+      ]
+    },
+    {
+      "scenario_id": "TT12_Castille",
+      "source_id": "S-R01",
+      "crop": "winter_oilseed_rape",
+      "context_id": "TT12",
+      "genotype": "Castille",
+      "density_basis": "reported_sown_seeds_per_m2",
+      "row_spacing_cm": 12.5,
+      "yield_basis": "MOISTURE_9_PERCENT",
+      "nutrition": "N220_OTHER_NUTRIENTS_NONLIMITING",
+      "provenance": {
+        "source_url": "https://doi.org/10.1017/S0021859614001373",
+        "source_locator": "Roques & Berry, Table 4, winter oilseed rape site-years; moisture 9%",
+        "source_csv_sha256": "09025c680ae64ac617fc11390915de02683460f500db26124f9123f86f04809c",
+        "source_csv_rows": [
+          110,
+          111,
+          112,
+          113,
+          114
+        ],
+        "primary_table_verified_on": "2026-10-15",
+        "soil": "silty clay loam",
+        "establishment": "site-year trial conditions; not observations of the target field"
+      },
+      "nodes": [
+        {
+          "density": 10.0,
+          "yield_t_ha": 3.62,
+          "source_csv_row": 110
+        },
+        {
+          "density": 20.0,
+          "yield_t_ha": 3.67,
+          "source_csv_row": 111
+        },
+        {
+          "density": 40.0,
+          "yield_t_ha": 3.75,
+          "source_csv_row": 112
+        },
+        {
+          "density": 80.0,
+          "yield_t_ha": 3.79,
+          "source_csv_row": 113
+        },
+        {
+          "density": 160.0,
+          "yield_t_ha": 3.8,
+          "source_csv_row": 114
+        }
+      ]
+    },
+    {
+      "scenario_id": "TT12_Excalibur",
+      "source_id": "S-R01",
+      "crop": "winter_oilseed_rape",
+      "context_id": "TT12",
+      "genotype": "Excalibur",
+      "density_basis": "reported_sown_seeds_per_m2",
+      "row_spacing_cm": 12.5,
+      "yield_basis": "MOISTURE_9_PERCENT",
+      "nutrition": "N220_OTHER_NUTRIENTS_NONLIMITING",
+      "provenance": {
+        "source_url": "https://doi.org/10.1017/S0021859614001373",
+        "source_locator": "Roques & Berry, Table 4, winter oilseed rape site-years; moisture 9%",
+        "source_csv_sha256": "09025c680ae64ac617fc11390915de02683460f500db26124f9123f86f04809c",
+        "source_csv_rows": [
+          115,
+          116,
+          117,
+          118,
+          119
+        ],
+        "primary_table_verified_on": "2026-10-15",
+        "soil": "silty clay loam",
+        "establishment": "site-year trial conditions; not observations of the target field"
+      },
+      "nodes": [
+        {
+          "density": 10.0,
+          "yield_t_ha": 3.66,
+          "source_csv_row": 115
+        },
+        {
+          "density": 20.0,
+          "yield_t_ha": 3.97,
+          "source_csv_row": 116
+        },
+        {
+          "density": 40.0,
+          "yield_t_ha": 3.94,
+          "source_csv_row": 117
+        },
+        {
+          "density": 80.0,
+          "yield_t_ha": 3.88,
+          "source_csv_row": 118
+        },
+        {
+          "density": 160.0,
+          "yield_t_ha": 3.78,
+          "source_csv_row": 119
+        }
+      ]
+    }
+  ]
+}

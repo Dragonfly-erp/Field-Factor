@@ -1,0 +1,188 @@
+{
+  "scope": "SOURCE_ARITHMETIC_NOT_APPROVED_PRODUCTION_TRANSFER",
+  "A": 60,
+  "B": 50,
+  "unit": "reported_sown_seeds_per_m2",
+  "rows": [
+    {
+      "context": "HM09",
+      "source_genotype": "Castille",
+      "type": "OP",
+      "mA": 4.64,
+      "mB": 4.69,
+      "R": 1.0107758620689655,
+      "deltaS": 0.032327586206896554,
+      "deltaF": 0.04310344827586207
+    },
+    {
+      "context": "HM09",
+      "source_genotype": "Excalibur",
+      "type": "F1",
+      "mA": 4.645,
+      "mB": 4.6975,
+      "R": 1.011302475780409,
+      "deltaS": 0.03390742734122713,
+      "deltaF": 0.04520990312163617
+    },
+    {
+      "context": "HM09",
+      "source_genotype": "PR45D03",
+      "type": "F1",
+      "mA": 4.46,
+      "mB": 4.48,
+      "R": 1.0044843049327354,
+      "deltaS": 0.013452914798206279,
+      "deltaF": 0.017937219730941704
+    },
+    {
+      "context": "HM10",
+      "source_genotype": "Castille",
+      "type": "OP",
+      "mA": 4.51,
+      "mB": 4.65,
+      "R": 1.0310421286031042,
+      "deltaS": 0.09312638580931264,
+      "deltaF": 0.12416851441241686
+    },
+    {
+      "context": "HM10",
+      "source_genotype": "Excalibur",
+      "type": "F1",
+      "mA": 4.46,
+      "mB": 4.535,
+      "R": 1.0168161434977578,
+      "deltaS": 0.05044843049327354,
+      "deltaF": 0.06726457399103139
+    },
+    {
+      "context": "HM10",
+      "source_genotype": "PR45D03",
+      "type": "F1",
+      "mA": 4.825,
+      "mB": 4.8975,
+      "R": 1.0150259067357512,
+      "deltaS": 0.04507772020725389,
+      "deltaF": 0.06010362694300518
+    },
+    {
+      "context": "HM11",
+      "source_genotype": "Castille",
+      "type": "OP",
+      "mA": 2.24,
+      "mB": 2.22,
+      "R": 0.9910714285714286,
+      "deltaS": -0.026785714285714284,
+      "deltaF": -0.03571428571428571
+    },
+    {
+      "context": "HM11",
+      "source_genotype": "Excalibur",
+      "type": "F1",
+      "mA": 3.22,
+      "mB": 3.04,
+      "R": 0.9440993788819876,
+      "deltaS": -0.16770186335403728,
+      "deltaF": -0.2236024844720497
+    },
+    {
+      "context": "HM12",
+      "source_genotype": "Castille",
+      "type": "OP",
+      "mA": 3.49,
+      "mB": 3.48,
+      "R": 0.997134670487106,
+      "deltaS": -0.008595988538681949,
+      "deltaF": -0.011461318051575931
+    },
+    {
+      "context": "HM12",
+      "source_genotype": "Excalibur",
+      "type": "F1",
+      "mA": 3.5,
+      "mB": 3.535,
+      "R": 1.01,
+      "deltaS": 0.03,
+      "deltaF": 0.04
+    },
+    {
+      "context": "RM11",
+      "source_genotype": "Castille",
+      "type": "OP",
+      "mA": 4.56,
+      "mB": 4.445,
+      "R": 0.9747807017543859,
+      "deltaS": -0.0756578947368421,
+      "deltaF": -0.10087719298245613
+    },
+    {
+      "context": "RM11",
+      "source_genotype": "Excalibur",
+      "type": "F1",
+      "mA": 5.02,
+      "mB": 4.995,
+      "R": 0.9950199203187251,
+      "deltaS": -0.014940239043824702,
+      "deltaF": -0.0199203187250996
+    },
+    {
+      "context": "RM12",
+      "source_genotype": "Castille",
+      "type": "OP",
+      "mA": 3.85,
+      "mB": 3.8,
+      "R": 0.987012987012987,
+      "deltaS": -0.03896103896103896,
+      "deltaF": -0.05194805194805195
+    },
+    {
+      "context": "RM12",
+      "source_genotype": "Excalibur",
+      "type": "F1",
+      "mA": 3.98,
+      "mB": 4.16,
+      "R": 1.0452261306532664,
+      "deltaS": 0.135678391959799,
+      "deltaF": 0.18090452261306533
+    },
+    {
+      "context": "TT11",
+      "source_genotype": "Catana",
+      "type": "OP",
+      "mA": 3.425,
+      "mB": 3.3425,
+      "R": 0.9759124087591241,
+      "deltaS": -0.07226277372262774,
+      "deltaF": -0.09635036496350365
+    },
+    {
+      "context": "TT11",
+      "source_genotype": "Excalibur",
+      "type": "F1",
+      "mA": 4.105,
+      "mB": 4.1125,
+      "R": 1.0018270401948843,
+      "deltaS": 0.0054811205846528625,
+      "deltaF": 0.007308160779537149
+    },
+    {
+      "context": "TT12",
+      "source_genotype": "Castille",
+      "type": "OP",
+      "mA": 3.77,
+      "mB": 3.76,
+      "R": 0.9973474801061007,
+      "deltaS": -0.007957559681697613,
+      "deltaF": -0.010610079575596816
+    },
+    {
+      "context": "TT12",
+      "source_genotype": "Excalibur",
+      "type": "F1",
+      "mA": 3.91,
+      "mB": 3.925,
+      "R": 1.0038363171355498,
+      "deltaS": 0.011508951406649617,
+      "deltaF": 0.015345268542199489
+    }
+  ]
+}

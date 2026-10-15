@@ -1,5 +1,5 @@
 {
-  "library_version": "genotype-characteristics/1.1",
+  "library_version": "genotype-characteristics/1.2",
   "compiled_on": "2026-10-15",
   "scope": "ONLY genotypes actually recorded in this farm's intake. This is NOT a market-wide hybrid catalogue: the execution addendum explicitly forbids one, and a catalogue of names nobody sowed would be invented data.",
   "no_runtime_network_lookup": true,
@@ -14,7 +14,61 @@
       "source_class": "MANUFACTURER_PASSPORT",
       "primary_source_read": true,
       "source_url": "https://lgseeds.com.ua/product/ripak-ozymyj/arhitekt/",
-      "what_was_actually_read": "2026-10-13: manufacturer explicitly describes Architect as a hybrid. Only categorical genotype kind is imported; no yield effect or sowing recommendation is imported."
+      "what_was_actually_read": "2026-10-15: identity/type evidence retained; additional qualitative manufacturer descriptions are recorded in declared_traits with their own source, date and locator. No field observation, yield coefficient, sowing-rate rule or historical decision-time knowledge is inferred.",
+      "declared_traits": {
+        "basis": "MANUFACTURER_DECLARED_NOT_FIELD_OBSERVATION",
+        "source_url": "https://lgseeds.com.ua/product/ripak-ozymyj/arhitekt/",
+        "source_locator": "Опис: група стиглості, весняне відновлення, цвітіння та перелік властивостей",
+        "read_on": "2026-10-15",
+        "source_published_on": null,
+        "source_snapshot_sha256": "90ed469bbda08ceea44ec8f7f93122428a5b08df1b0082f9d5750c6b3e9242e4",
+        "source_snapshot_scope": "SAVED_HTTP_RESPONSE_BODY",
+        "retrieval_note": "Первинну сторінку прочитано; повну HTTP-відповідь збережено локально з контрольним відбитком.",
+        "effect_role": "CONTEXT_ONLY_NO_APPROVED_NUMERIC_COEFFICIENT",
+        "is_field_observation": false,
+        "establishes_historical_pre_sowing_knowledge": false,
+        "values": [
+          {
+            "key": "maturity",
+            "label": "Стиглість",
+            "value": "Середньоранній за класифікацією виробника"
+          },
+          {
+            "key": "spring_restart",
+            "label": "Весняне відновлення",
+            "value": "Середній темп за описом виробника"
+          },
+          {
+            "key": "flowering",
+            "label": "Цвітіння",
+            "value": "Від середнього до середньопізнього"
+          },
+          {
+            "key": "autumn_development",
+            "label": "Осінній розвиток",
+            "value": "Виробник описує швидке наростання восени"
+          },
+          {
+            "key": "branching",
+            "label": "Гілкування",
+            "value": "Виробник відзначає виражену здатність гілкуватися"
+          },
+          {
+            "key": "lodging_resistance",
+            "label": "Вилягання",
+            "value": "Виробник заявляє високу стійкість до вилягання"
+          }
+        ]
+      },
+      "source_read_on": "2026-10-15",
+      "source_read_history": [
+        {
+          "read_on": "2026-10-15",
+          "source_url": "https://lgseeds.com.ua/product/ripak-ozymyj/arhitekt/",
+          "scope": "QUALITATIVE_DECLARED_TRAITS_ONLY",
+          "previous_read_receipt": "2026-10-13: manufacturer explicitly describes Architect as a hybrid. Only categorical genotype kind is imported; no yield effect or sowing recommendation is imported."
+        }
+      ]
     },
     "арнольд": {
       "ear_type_was_not_inferred_from_fao": true,
@@ -243,8 +297,52 @@
       "source_class": "MANUFACTURER_PASSPORT",
       "source_url": "https://lgseeds.com.ua/product/ripak-ozymyj/ambassador/",
       "alias_source_url": "https://lgseeds.bg/products/lg-ambassador-rapica-azot-nflex/",
-      "what_was_actually_read": "2026-10-13: the Ukrainian and Bulgarian manufacturer pages identify LG Ambassador (Амбассадор / Амбасадор) as a hybrid. Only identity and categorical hybrid kind imported. No performance score is converted into yield loss.",
-      "ear_type_was_not_inferred_from_fao": true
+      "what_was_actually_read": "2026-10-15: identity/type evidence retained; additional qualitative manufacturer descriptions are recorded in declared_traits with their own source, date and locator. No field observation, yield coefficient, sowing-rate rule or historical decision-time knowledge is inferred.",
+      "ear_type_was_not_inferred_from_fao": true,
+      "declared_traits": {
+        "basis": "MANUFACTURER_DECLARED_NOT_FIELD_OBSERVATION",
+        "source_url": "https://lgseeds.com.ua/product/ripak-ozymyj/ambassador/",
+        "source_locator": "Опис: група стиглості, терміни сівби, весняне відновлення та цвітіння",
+        "read_on": "2026-10-15",
+        "source_published_on": null,
+        "source_snapshot_sha256": "d66957b7bdad97548fd489129435cc238f630c8e10c0a36d29a1ac0b385a6015",
+        "source_snapshot_scope": "SAVED_HTTP_RESPONSE_BODY",
+        "retrieval_note": "Первинну сторінку прочитано; повну HTTP-відповідь збережено локально з контрольним відбитком.",
+        "effect_role": "CONTEXT_ONLY_NO_APPROVED_NUMERIC_COEFFICIENT",
+        "is_field_observation": false,
+        "establishes_historical_pre_sowing_knowledge": false,
+        "values": [
+          {
+            "key": "maturity",
+            "label": "Стиглість",
+            "value": "Середньоранній за класифікацією виробника"
+          },
+          {
+            "key": "spring_restart",
+            "label": "Весняне відновлення",
+            "value": "Від середнього до середньопізнього"
+          },
+          {
+            "key": "flowering",
+            "label": "Цвітіння",
+            "value": "Середньораннє за класифікацією виробника"
+          },
+          {
+            "key": "sowing_window_description",
+            "label": "Відносний строк сівби",
+            "value": "Виробник описує придатність до оптимальних і пізніх строків; календарні дати не встановлені"
+          }
+        ]
+      },
+      "source_read_on": "2026-10-15",
+      "source_read_history": [
+        {
+          "read_on": "2026-10-15",
+          "source_url": "https://lgseeds.com.ua/product/ripak-ozymyj/ambassador/",
+          "scope": "QUALITATIVE_DECLARED_TRAITS_ONLY",
+          "previous_read_receipt": "2026-10-13: the Ukrainian and Bulgarian manufacturer pages identify LG Ambassador (Амбассадор / Амбасадор) as a hybrid. Only identity and categorical hybrid kind imported. No performance score is converted into yield loss."
+        }
+      ]
     },
     "атора": {
       "display_name": "Атора",
@@ -264,8 +362,51 @@
       "source_class": "MANUFACTURER_PASSPORT",
       "source_url": "https://www.corteva.com/ua/press-publications/pioneer-wosr-hybrids-innovators-choice.html",
       "source_read_on": "2026-10-15",
-      "what_was_actually_read": "2026-10-15: Corteva 2024-07-09, PT302 section: explicitly identified as a winter oilseed rape hybrid. Only categorical hybrid type imported; no yield response, regional recommendation or rate transferred.",
-      "ear_type_was_not_inferred_from_fao": true
+      "what_was_actually_read": "2026-10-15: identity/type evidence retained; additional qualitative manufacturer descriptions are recorded in declared_traits with their own source, date and locator. No field observation, yield coefficient, sowing-rate rule or historical decision-time knowledge is inferred.",
+      "ear_type_was_not_inferred_from_fao": true,
+      "declared_traits": {
+        "basis": "MANUFACTURER_DECLARED_NOT_FIELD_OBSERVATION",
+        "source_url": "https://www.corteva.com/ua/press-publications/pioneer-wosr-hybrids-innovators-choice.html",
+        "source_locator": "Розділ «PT302: менші ризики – більший врожай», абзаци про розвиток і цвітіння; матеріал від 09.07.2024",
+        "read_on": "2026-10-15",
+        "source_published_on": "2024-07-09",
+        "source_snapshot_sha256": null,
+        "source_snapshot_scope": null,
+        "retrieval_note": "Первинний текст сторінки прочитаний через вебінструмент. Пряме повторне отримання повернуло HTTP 404; локального знімка HTML немає.",
+        "effect_role": "CONTEXT_ONLY_NO_APPROVED_NUMERIC_COEFFICIENT",
+        "is_field_observation": false,
+        "establishes_historical_pre_sowing_knowledge": false,
+        "values": [
+          {
+            "key": "architecture",
+            "label": "Архітектура",
+            "value": "Компактний представник високорослого сегмента за описом виробника"
+          },
+          {
+            "key": "autumn_development",
+            "label": "Осінній розвиток",
+            "value": "За сприятливих умов розвиток прискорюється від утворення розетки"
+          },
+          {
+            "key": "flowering",
+            "label": "Цвітіння",
+            "value": "Раннє за класифікацією виробника"
+          },
+          {
+            "key": "maturity",
+            "label": "Стиглість",
+            "value": "Середня за класифікацією виробника"
+          }
+        ]
+      },
+      "source_read_history": [
+        {
+          "read_on": "2026-10-15",
+          "source_url": "https://www.corteva.com/ua/press-publications/pioneer-wosr-hybrids-innovators-choice.html",
+          "scope": "QUALITATIVE_DECLARED_TRAITS_ONLY",
+          "previous_read_receipt": "2026-10-15: Corteva 2024-07-09, PT302 section: explicitly identified as a winter oilseed rape hybrid. Only categorical hybrid type imported; no yield response, regional recommendation or rate transferred."
+        }
+      ]
     },
     "паркурс": {
       "display_name": "Паркурс",

@@ -29,3 +29,35 @@ evidence.origin='RECORDED_TYPE_WORDING';evidence.passports=[];
 html=c.field({component_assessments:{genotype_field_application:{past:{type_rule_trace:{evidence,before_rule_ids:[]}}}}});
 assert(html.includes('Тип прямо зазначений у записі операції'));assert(!html.includes('hash-a'));
 console.log('PASS: explicit rate pair signs, zero vs missing, full profiles, escaped rationale and honest field model gaps');
+vm.runInContext('globalThis.traits=d1DeclaredTraitsMarkup',c);
+const library=JSON.parse(fs.readFileSync('app/core/напрями/params/genotype_characteristics_v1.json','utf8'));
+for(const key of ['архітект','амбассадор','pt302']){
+ const p=library.genotypes[key];html=c.traits(p);
+ assert(html.includes('не спостереження посіву'));
+ assert(html.includes('історичний скаутинг не потрібний'));
+ assert(html.includes('ще не змінюють числовий відгук'));
+ for(const value of p.declared_traits.values)assert(html.includes(value.value));
+ assert.strictEqual(c.traits({...p,primary_source_read:false}),'');
+ assert.strictEqual(c.traits({...p,provenance:{aliases_for_genotype_kind_only:true}}),'');
+}
+html=c.traits({primary_source_read:true,declared_traits:{values:[{label:'<img>',value:'<script>'}],source_url:'javascript:bad'}});
+assert(html.includes('&lt;script&gt;'));assert(!html.includes('<script>'));assert(!html.includes('href="javascript:'));
+console.log('PASS: sourced qualitative traits, no scouting requirement, honest role, restricted aliases and escaping');
+vm.runInContext('globalThis.conditional=d1ConditionalGenotypeMarkup',c);
+const r13={state:'APPROVED_CONDITIONAL_LOW_SCENARIOS',approval:'DEC-048',comparison:{A_seeds_m2:55.6,B_seeds_m2:50,comparator_rationale:'predeclared <script>'},
+ assumptions:['Assumption <img>'],source_url:'javascript:bad',source_csv_sha256:'csv-hash',future_yield_baseline:{source_seasons:[2022],observations:1,approval:'separate future approval'},
+ scenarios:Array.from({length:10},(_,i)=>({scenario_id:`s${i}`,source_genotype:'Source',context_id:`C${i}`,ratio_B_over_A:1.01,
+ A:{yield_t_ha:4,source_nodes:[{density:40,yield_t_ha:3.9},{density:80,yield_t_ha:4.1}],upper_node_weight:.39,series_sha256:'curve-hash'},
+ B:{yield_t_ha:4.01,source_nodes:[{density:40,yield_t_ha:3.9},{density:80,yield_t_ha:4.1}],upper_node_weight:.25}}))};
+const r13rows=r13.scenarios.map((s,i)=>({scenario_id:s.scenario_id,signed_t_ha:i===0?0:i===1?null:i===2?-.122919:.095108,yield_scale_t_ha:3.83}));
+r13.past={scenarios:r13rows,range_t_ha:{min:-.122919,max:.095108},signs_disagree:true};
+r13.future={scenarios:r13rows,range_t_ha:{min:-.122919,max:.095108},signs_disagree:true};
+html=c.conditional(r13,'past');
+for(const s of ['55,6','50,0','-0,122919','+0,095108','0,000000 т/га','не визначено','не гарантовані межі','не включені','вага верхнього вузла 0,3900','csv-hash','curve-hash','&lt;script&gt;','&lt;img&gt;'])assert(html.includes(s),s);
+assert.strictEqual((html.match(/<tr><td>/g)||[]).length,10);
+assert(!html.includes('<script>'));assert(!html.includes('href="javascript:'));
+html=c.conditional(r13,'future');assert(html.includes('Окрема погоджена медіана'));assert(html.includes('записів: 1'));assert(html.includes('не прогноз'));
+html=c.conditional({...r13,state:'CONDITIONAL_SCENARIO_BLOCKED',why:'Changed soil'},'past');assert(html.includes('Changed soil'));assert(!html.includes('<table>'));
+html=c.conditional({...r13,future:{scenarios:r13rows.map(r=>({...r,signed_t_ha:null,yield_scale_t_ha:null})),range_t_ha:null}},'future');assert(html.includes('немає придатної окремої бази'));
+html=c.field({component_assessments:{genotype_field_application:{past:{},future:{},approved_conditional_scenario:r13}}});assert.strictEqual((html.match(/<tr><td>/g)||[]).length,20);
+console.log('PASS: R1.3 two horizons, all ten rows each, signed/zero/missing, separate origins, support/provenance and blocked case');

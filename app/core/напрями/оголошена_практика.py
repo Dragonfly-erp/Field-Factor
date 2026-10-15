@@ -155,6 +155,11 @@ def прочитати(корінь, farm_id):
             "provenance": провенанс,
             # Separate scenario inputs, never historical practice facts.
             "modelled_seed_weights": документ.get("modelled_seed_weights", {}),
+            # Explicit, field/season scoped permissions for conditional models.
+            # These are neither observations nor crop-wide practice defaults.
+            "conditional_genotype_scenarios": (
+                документ.get("conditional_genotype_scenarios", [])
+                if isinstance(документ.get("conditional_genotype_scenarios", []), list) else []),
             # Price records use the same verified farm/registry boundary.
             "seed_price_records": (документ.get("seed_price_records", [])
                                    if isinstance(документ.get("seed_price_records", []), list) else []),

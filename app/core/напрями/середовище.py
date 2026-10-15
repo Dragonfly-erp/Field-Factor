@@ -122,7 +122,7 @@ def описати(дані, ц, режим=None):
 
     `ц` — ціль `{"field", "crop", "season"}`, `режим` — записаний режим
     зволоження з `гібрид_d1.водний_режим`. Нічого не припускається:
-    кожна вісь або несе зміряне число з одиницею, або несе названу
+    кожна вісь або несе наявне число з одиницею та походженням, або несе названу
     причину, чому його немає.
     """
     поле = ц["field"]
@@ -205,6 +205,7 @@ def описати(дані, ц, режим=None):
         "axis_order": list(ОСІ),
         "measured_axes": зміряних,
         "measured_axis_count": len(зміряних),
+        "modelled_axes": [і for і in ОСІ if осі[і]["measurement"] == МОДЕЛЬ],
         "axes_not_established": [і for і in ОСІ
                                  if осі[і]["measurement"] == НЕ_ВСТАНОВЛЕНО],
         # ── ОДИН МЕХАНІЗМ, ДВА ПОКАЗНИКИ ────────────────────────────
@@ -226,13 +227,17 @@ def описати(дані, ц, режим=None):
 
 def _опад(погода, ключ, чому):
     з = _число(погода.get(ключ))
-    return (_вісь(з, "mm", ЗМІРЯНО) if з is not None
+    return (_вісь(з, "mm", МОДЕЛЬ,
+                   "gridded reanalysis, not an observation by a field sensor",
+                   source_kind="GRIDDED_REANALYSIS", is_field_observation=False) if з is not None
             else _вісь(None, "mm", НЕ_ВСТАНОВЛЕНО, чому))
 
 
 def _метео(погода, ключ, одиниця):
     з = _число(погода.get(ключ))
-    return (_вісь(з, одиниця, ЗМІРЯНО) if з is not None
+    return (_вісь(з, одиниця, МОДЕЛЬ,
+                   "gridded reanalysis, not an observation by a field sensor",
+                   source_kind="GRIDDED_REANALYSIS", is_field_observation=False) if з is not None
             else _вісь(None, одиниця, НЕ_ВСТАНОВЛЕНО,
                        "the season weather window for this field-season "
                        "is absent"))

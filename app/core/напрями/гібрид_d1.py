@@ -3705,6 +3705,10 @@ def оцінити(ц, дані, знак=None):
         сценарне, локальний_ген, світовий(Н.ГЕНОТИП, контекст), контекст, знак,
         maturity=maturity, internal_future=майбутній_ген), ворота, ц['crop'])
     польовий_генотип = ГП.build(ц['crop'], контекст, експертний, maturity)
+    from . import генотип_умовний as GU
+    умовний_генотип = GU.evaluate(ц, дані, контекст, експертний, знак.get('actual_yield_t_ha'))
+    if умовний_генотип is not None:
+        польовий_генотип['approved_conditional_scenario'] = умовний_генотип
     for horizon in ('past', 'future'):
         генотипна_матриця[horizon][ЗОВНІШНІЙ]['production_assessment'] = польовий_генотип[horizon]
     пара_норми = НП.build(експертний, знак.get('actual_yield_t_ha'),

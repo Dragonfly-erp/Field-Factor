@@ -2015,12 +2015,25 @@ window.Фактор03 = (() => {
     return `<details class="е03-interaction"><summary>Взаємодія генотипу й густоти</summary>${зміст}${ідент}<p class="е03-rate-note">Генетика × густота — ВНУТРІШНЯ взаємодія, а не третя незалежна вигода. Саме тому вона стоїть тут, у деталях дитини, а не окремим вузлом рішення.</p></details>`;
   }
 
-  function d1PassportEvidenceMarkup(p) {
+  function d1DeclaredTraitsMarkup(p) {
+    const t=p?.declared_traits;
+    if(!p?.primary_source_read||p?.provenance?.aliases_for_genotype_kind_only||!t?.values?.length)return '';
+    const link=/^https?:\/\//i.test(t.source_url||'')?'<a href="'+esc(t.source_url)+'" target="_blank" rel="noopener noreferrer">Джерело властивостей</a>':'';
+    return '<section class="е03-declared-traits"><h5>Властивості за паспортом виробника</h5>'
+      +'<p>Це опис генотипу, а не спостереження посіву на цьому полі. Для показу паспорта історичний скаутинг не потрібний.</p>'
+      +'<table class="е03-wb-table"><tbody>'+t.values.map(v=>'<tr><th>'+esc(v.label)+'</th><td>'+esc(v.value)+'</td></tr>').join('')+'</tbody></table>'
+      +'<p>Роль у чинному розрахунку: контекст для перевірки переносу. Ці властивості ще не змінюють числовий відгук; бали паспорта не переведено в тонни.</p>'
+      +'<details><summary>Походження властивостей</summary><p>'+link+'. Перевірено: '+esc(t.read_on)+'. '+esc(t.source_locator)+'.</p><p>'+esc(t.retrieval_note||'')+'</p>'
+      +(t.source_snapshot_sha256?'<p style="overflow-wrap:anywhere">Відбиток збереженої відповіді вебсторінки: '+esc(t.source_snapshot_sha256)+'.</p>':'<p>Окремий знімок вебсторінки не збережений; відбиток запису не замінює відбитка джерела.</p>')
+      +'<p style="overflow-wrap:anywhere">Відбиток запису властивостей: '+esc(t.record_sha256||'—')+'.</p><p>Властивості прочитані зараз. Наявність цього опису на дату історичної сівби тут не підтверджена.</p></details></section>';
+  }
+
+  function d1PassportEvidenceMarkup(p, showTraits=true) {
     if(!p?.provenance)return '';
     const q=p.provenance;
     const link=/^https?:\/\//i.test(p.source_url||'')?'<a href="'+esc(p.source_url)+'" target="_blank" rel="noopener noreferrer">Відкрити джерело</a>':'';
     return '<div class="е03-source-provenance"><p><b>'+esc(p.display_name||q.record_id||'Паспорт')+'</b> · '+(p.primary_source_read?'первинне джерело прочитане':'первинне джерело не підтверджене')+'. Дата перевірки: '+esc(p.source_read_on||'не зазначена')+'. '+link+'</p>'
-      +'<p>'+esc(p.what_was_actually_read||'Місце прочитаного фрагмента не зазначене')+'</p>'
+      +'<p>'+esc(p.what_was_actually_read||'Місце прочитаного фрагмента не зазначене')+'</p>'+(showTraits?d1DeclaredTraitsMarkup(p):'')
       +'<details><summary>Версія збереженого доказу</summary><p>Бібліотека: '+esc(q.library_version||'—')+'. Запис: '+esc(q.record_id||'—')+'.</p><p style="overflow-wrap:anywhere">Контрольний відбиток запису: '+esc(q.record_sha256||'—')+'.</p><p>Відбиток стосується збереженого запису бібліотеки; оригінальну вебсторінку він не засвідчує.</p></details></div>';
   }
 
@@ -2029,7 +2042,20 @@ window.Фактор03 = (() => {
     const recorded='<p>Вихідний запис: '+esc(e.recorded_text||'не передано')+'.</p>';
     if(e.origin==='RECORDED_TYPE_WORDING')return recorded+'<p>Тип прямо зазначений у записі операції. Це не підтвердження названого генотипу паспортом.</p>';
     const mixture=e.origin==='ALL_RECORDED_NAMES_SHARE_PRIMARY_TYPE'?'<p>Кожна з названих складових має підтверджений спільний тип. Запис із кількома назвами не стає одним генотипом.</p>':'';
-    return recorded+mixture+(e.passports||[]).map(d1PassportEvidenceMarkup).join('');
+    return recorded+mixture+(e.passports||[]).map(p=>d1PassportEvidenceMarkup(p)).join('');
+  }
+
+  function d1ConditionalGenotypeMarkup(c, horizon) {
+    if(!c)return '';
+    const p=c[horizon]||{},number=v=>isApiNumber(v)?`${v>0?'+':''}${num(v,6)} т/га`:'не визначено';
+    if(c.state==='CONDITIONAL_SCENARIO_BLOCKED')return `<section><h5>Умовний перенос R1.3 · недоступний</h5><p>${esc(c.why)}</p><p>Відмова не означає нульового ефекту.</p></section>`;
+    const rows=p.scenarios||[],all=c.scenarios||[],base=rows[0]||{},f=c.future_yield_baseline||{};
+    const source=/^https?:\/\//i.test(c.source_url||'')?`<a href="${esc(c.source_url)}" target="_blank" rel="noopener noreferrer">Roques &amp; Berry · таблиця 4</a>`:'';
+    const table=`<table><thead><tr><th>Дослідний сценарій</th><th>m(A), т/га</th><th>m(B), т/га</th><th>R = m(B)/m(A)</th><th>Умовний ΔY</th></tr></thead><tbody>${rows.map(r=>{
+      const s=all.find(x=>x.scenario_id===r.scenario_id)||{};
+      return `<tr><td>${esc(s.source_genotype||'')} · ${esc(s.context_id||'')}</td><td>${esc(isApiNumber(s.A?.yield_t_ha)?num(s.A.yield_t_ha,6):'—')}</td><td>${esc(isApiNumber(s.B?.yield_t_ha)?num(s.B.yield_t_ha,6):'—')}</td><td>${esc(isApiNumber(s.ratio_B_over_A)?num(s.ratio_B_over_A,9):'—')}</td><td>${esc(number(r.signed_t_ha))}</td></tr>`;
+    }).join('')}</tbody></table>`;
+    return `<section class="е03-conditional-genotype"><h5>R1.3 · окремий умовний LOW-сценарій</h5><p>Лише погоджене поле з Архітектом за 2022 рік. <b>${esc(num(c.comparison?.A_seeds_m2,1))} → ${esc(num(c.comparison?.B_seeds_m2,1))} фізичних насінин/м².</b> ${esc(c.comparison?.comparator_rationale||'')}</p><p>Масштаб: ${esc(isApiNumber(base.yield_scale_t_ha)?num(base.yield_scale_t_ha,3)+' т/га':'відсутній')}. ${horizon==='past'?'Фактичний урожай цього поля-сезону використано як масштаб умовного контрфактичного розрахунку.':'Окрема погоджена медіана історії цієї культури за '+esc((f.source_seasons||[]).join(', '))+'; записів: '+esc(f.observations??'—')+'. Це не вимір урожаю саме за A і не прогноз.'}</p>${p.range_t_ha?`<p>Розмах усіх десяти сценаріїв: <b>${esc(number(p.range_t_ha.min))} … ${esc(number(p.range_t_ha.max))}</b>. Це не довірчий інтервал і не гарантовані межі реакції поля.</p>`:'<p>ΔY не розраховано: немає придатної окремої бази врожаю цього горизонту. Відсутність не підмінена нулем.</p>'}${p.signs_disagree?'<p><b>Знаки розходяться; є і додатні, і від’ємні результати. Середнього й вибору найвигіднішого року немає.</b></p>':''}${table}<p><b>Припущення, а не факти поля:</b></p><ul>${(c.assumptions||[]).map(a=>`<li>${esc(a)}</li>`).join('')}</ul><p>Числа не включені в доведені історичні втрати, підсумкові тонни поля, P2 чи гривні. Заміна Архітекта іншим генотипом тут не оцінюється.</p><details><summary>Інтерполяція та походження кожного результату</summary><p>Спочатку інтерпольовано m(A) і m(B) між сусідніми вузлами того самого генотипу й контексту; потім R та ΔY = база × (R − 1). Інтерпольовані врожаї — LOW-модельні, не виміряні. Екстраполяції немає.</p>${all.map(s=>`<p><b>${esc(s.source_genotype)} · ${esc(s.context_id)}</b> ${['A','B'].map(k=>`${k}: ${esc((s[k]?.source_nodes||[]).map(n=>num(n.density,1)+' → '+num(n.yield_t_ha,3)).join('; '))}; вага верхнього вузла ${esc(s[k]?.upper_node_weight===null?'точний вузол':num(s[k]?.upper_node_weight,4))}`).join(' · ')}. Відбиток кривої: ${esc(s.A?.series_sha256||'—')}.</p>`).join('')}<p>${source} · ${esc(c.source_locator||'')}. Відбиток джерельного CSV: ${esc(c.source_csv_sha256||'—')}; набору кривих: ${esc(c.source_bundle_sha256||'—')}.</p><p>Погодження: ${esc(c.approval)} · ${esc(c.permission_provenance?.approved_on||'')}. Відбиток приватного дозволу: ${esc(c.permission_provenance?.permission_sha256||'—')}. Майбутня база: ${esc(f.approval||'не встановлена')}.</p></details></section>`;
   }
 
   function d1FieldGenotypeMarkup(direction) {
@@ -2038,7 +2064,7 @@ window.Фактор03 = (() => {
     return `<section class="е03-genotype-field"><h4>Застосування зовнішніх властивостей до цього поля</h4>${['past','future'].map(h=>{
       const r=g[h]||{},t=r.type_rule_trace;
       const link=(r.source_urls||[]).filter(u=>/^https?:\/\//i.test(u)).map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Первинне джерело</a>`).join(' · ');
-      return `<h5>${h==='past'?'Минуле':'Майбутній умовний сценарій'}</h5><p>${esc(r.why||'')}</p>${r.external_transfer_contract?'<p>Формулу зовнішнього порівняння та обмежену інтерполяцію погоджено. Область застосування цієї моделі до поля ще потребує окремого погодження.</p>':''}${t?`<p>Тип насіння: <b>${esc(t.confirmed_value||'не встановлений')}</b>. Без цієї властивості: ${esc(String(t.before_variant_count))} допустимих варіантів; після її врахування: <b>${esc(t.after_rule_id||t.after_missing_reason||'правило не визначене')}</b>.</p><details><summary>Що саме змінило висновок</summary><p>До — діагностичне читання без відомого типу насіння, зі збереженням решти умов; це не інший фактичний сезон.</p><p>Можливі правила до: ${esc((t.before_rule_ids||[]).map(x=>x||'непідтриманий варіант').join(', '))}.</p><p>Після: ${esc(t.after_rule_id||t.after_missing_reason||'—')}. Висновок про норму: ${esc(d1PairState(t.after_assessment?.state))}. Числа норми наведено у відповідній дитині; окрема генотипна прибавка не обчислюється.</p>${link}${d1TypeEvidenceMarkup(t.evidence)}</details>`:''}${r.model_gap?'<p>Урожайний перенос генотипу на поле ще не завершений: бракує погодженої моделі або бази для тонн, а не лише факту з журналу.</p>':''}`;
+      return `<h5>${h==='past'?'Минуле':'Майбутній умовний сценарій'}</h5><p>${esc(r.why||'')}</p>${r.external_transfer_contract&&!g.approved_conditional_scenario?'<p>Формулу зовнішнього порівняння та обмежену інтерполяцію погоджено. Область застосування цієї моделі до поля ще потребує окремого погодження.</p>':''}${t?`<p>Тип насіння: <b>${esc(t.confirmed_value||'не встановлений')}</b>. Без цієї властивості: ${esc(String(t.before_variant_count))} допустимих варіантів; після її врахування: <b>${esc(t.after_rule_id||t.after_missing_reason||'правило не визначене')}</b>.</p><details><summary>Що саме змінило висновок</summary><p>До — діагностичне читання без відомого типу насіння, зі збереженням решти умов; це не інший фактичний сезон.</p><p>Можливі правила до: ${esc((t.before_rule_ids||[]).map(x=>x||'непідтриманий варіант').join(', '))}.</p><p>Після: ${esc(t.after_rule_id||t.after_missing_reason||'—')}. Висновок про норму: ${esc(d1PairState(t.after_assessment?.state))}. Числа норми наведено у відповідній дитині; окрема генотипна прибавка не обчислюється.</p>${link}${d1TypeEvidenceMarkup(t.evidence)}</details>`:''}${d1ConditionalGenotypeMarkup(g.approved_conditional_scenario,h)}${r.model_gap?'<p>Урожайний перенос генотипу на поле ще не завершений: бракує погодженої моделі або бази для тонн, а не лише факту з журналу.</p>':''}`;
     }).join('')}<p>Зв’язок типу насіння з вибором правила норми виконуваний. Спільна числова модель «генотип × густота» ще відсутня.</p></section>`;
   }
 
@@ -2142,7 +2168,7 @@ window.Фактор03 = (() => {
       ? `<details class="е03-expert-why"><summary>Чому ідентичність не підтверджена для ${неперевірені.length} рядків</summary><ul>${неперевірені.map(r=>`<li><b>${esc(r.rule_id)}</b> — для ${esc((r.row_names||[]).join(' / '))}: ${esc(r.why||'ідентичність запису не встановлена')}${(r.one_of_the_recorded_names_does_match||[]).length?` <em>(одна із записаних назв збігається: ${esc(r.one_of_the_recorded_names_does_match.join(', '))})</em>`:''}</li>`).join('')}</ul></details>`
       : '';
     return `<section class="е03-wb"><h4>Гібрид / сорт · що записано й що джерельно підтверджено</h4>`
-      +`<table class="е03-wb-table"><tbody>${рядки}</tbody></table>${/^https?:\/\//.test(х.source_url||'')?`<p><a href="${esc(х.source_url)}" target="_blank" rel="noopener noreferrer">Джерело паспорта</a></p>`:''}${ворота}${межі}${умовні}${х.provenance?`<details><summary>Походження збереженого паспорта</summary>${d1PassportEvidenceMarkup(х)}</details>`:''}`
+      +`<table class="е03-wb-table"><tbody>${рядки}</tbody></table>${d1DeclaredTraitsMarkup(х)}${/^https?:\/\//.test(х.source_url||'')?`<p><a href="${esc(х.source_url)}" target="_blank" rel="noopener noreferrer">Джерело паспорта</a></p>`:''}${ворота}${межі}${умовні}${х.provenance?`<details><summary>Походження збереженого паспорта</summary>${d1PassportEvidenceMarkup(х, false)}</details>`:''}`
       +`<p class="е03-rate-note">Ця деталь НЕ виносить присуду про норму висіву: норму цих культур судить канонічна книга у своїй дитині рішення.</p></section>`;
   }
 
