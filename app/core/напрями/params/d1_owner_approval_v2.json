@@ -1,0 +1,97 @@
+{
+  "schema": "fieldfactor.d1.owner-approval/v1",
+  "decision_date": "2026-10-13",
+  "status": "OWNER_APPROVED_LOW",
+  "owner_statement": "Так, затверджую пакет v2 як LOW",
+  "source": "Direct Owner reply in Codex conversation, 2026-10-13",
+  "approved_package_sha256": "c5fb5b96f5f65bb2cfe7967b13303c47331bf5c171c99eea84c6793e1cae1d94",
+  "owner_matrix_sha256": "cddb897c2e19e6600221384969ed65a4b34a2b381f412801383aca4d3131d033",
+  "expert_workbook_sha256": "a9402f829fce8c4a0df846ce99883f1571e690d9e45085bfed7b275e99f9fc02",
+  "approved_numeric_response_profiles": 194,
+  "near_boundary_no_number_fraction": 0.02,
+  "piecewise_linear_between_declared_knots": true,
+  "extrapolation_allowed": false,
+  "matrix_approval_is_independent": true,
+  "editorial_rye_matrix_cells_remain_labelled_low": true,
+  "absent_rape_matrix_cells_remain_unknown": true,
+  "chemistry_changes_field_group_except_crops": [
+    "maize",
+    "sunflower"
+  ],
+  "chemistry_is_not_a_separate_yield_multiplier": true,
+  "historical_type_adjustment": {
+    "СВ": 1,
+    "ВН": 0,
+    "НН": -1,
+    "СН": -1
+  },
+  "historical_type_must_exclude_target_season": true,
+  "maximum_group_shift_from_cec_group": 1,
+  "sunflower_max_physical_seeds_ha": 60000,
+  "weather_class": "LOCAL_PHASE_PRECIPITATION_TERCILES",
+  "winter_cereals_weather_rate_multiplier": false,
+  "pea_dry_priority": true,
+  "pea_row_spacing_applicability_cm": [
+    12.5,
+    15
+  ],
+  "pea_spacing_owner_statement": "Так, для 12,5–15 см ті самі правила",
+  "pea_spacing_amendment_date": "2026-10-13",
+  "late_soy_upper_requires_emergence_and_phase_rain_and_maturity": true,
+  "source_documents_kept_unchanged": true,
+  "merge_acceptance": "REQUIRES_VERIFIED_FINAL_PRODUCT",
+  "spring_start_rule": {
+    "owner_statement": "Сухий старт — це коли два тижні мінімум після посіву не було дощів.",
+    "days_after_sowing_without_rain": 14,
+    "sowing_day_included": false,
+    "all_positive_rain_counts": true,
+    "baseline": "Owner states spring seedbed moisture normally exists after winter",
+    "is_soil_moisture_measurement": false,
+    "approved_date": "2026-10-13"
+  },
+  "local_sowing_temperature_rule": {
+    "owner_statement": "Так, для робочої LOW-оцінки підходить",
+    "stable_days": 5,
+    "next_window_days": 10,
+    "soil_layer_cm": [
+      0,
+      7
+    ],
+    "proxy_for_layer_cm": [
+      0,
+      10
+    ],
+    "soy_threshold_c": 10,
+    "pea_threshold_c": 4,
+    "sensitivity_thresholds_c": {
+      "soy": 12,
+      "pea": 5
+    },
+    "approved_date": "2026-10-13"
+  },
+  "genotype_maturity_low_amendment": {
+    "decision_date": "2026-10-13",
+    "owner_answer": "так",
+    "approval_question_scope": "Known named genotype, confirmed maturity mismatch with normal local thermal season, no eligible internal comparison. 3–5% only for this confirmed case, not universal genotype loss.",
+    "loss_percent_min": 3,
+    "loss_percent_max": 5,
+    "central_percent": null,
+    "confidence": "LOW",
+    "condition": "CONFIRMED_MATURITY_MISMATCH_WITH_LOCAL_MEDIAN_THERMAL_RESOURCE",
+    "name_or_absent_passport_alone_is_not_mismatch": true,
+    "no_generic_fao_to_heat_conversion_was_approved": true,
+    "maturity_threshold_direction": {
+      "decision_date": "2026-10-13",
+      "source": "Direct Owner reply rejecting the proposed LNZ FAO-to-heat table",
+      "fao_is_reference_only": true,
+      "runtime_should_use_maturity_group_not_fao": true,
+      "requested_group_count_candidates": [5, 6, 7],
+      "group_boundaries_approved": false,
+      "next_step": "Research existing Agroplace Weather evidence and propose maturity-group requirements against weather from optimal sowing to maturity; Owner will take the prepared prompt to ChatGPT",
+      "weather_repository": "Dragonfly-erp/agroplace-weather",
+      "reviewed_weather_repository_commit": "6b1336928b7ecda39763356ae996c23052d82302"
+    },
+    "independent_of_rate_response_profiles": true,
+    "this_approval_does_not_prove_any_farm_genotype_is_mismatched": true
+  }
+}

@@ -10,12 +10,12 @@ window.Фактор03 = (() => {
   const state = {
     // Без параметра URL поле обирається з поточного зрізу в render().
     // Жоден конкретний код поля не має бути зашитий у фронтенд.
-    field: params.get('поле') || null, tab: 'nature', factorTab: 'weather', factorSeason: null,
+    field: params.get('поле') || null, tab: 'nature', factorTab: 'weather', factorSeason: null, factorCrop: null,
     type: 'all', query: '', soil: false, operations: false,
     reading: false, handoff: false, reserveProfileHeight: 0,
     decisionGroup: 'nutrition', decisionChild: null, decisionAction: null, fieldListCollapsed: fieldListInitiallyCollapsed,
-    screen03: {fieldId: null, status: 'idle', payload: null, reason: '', requestId: 0}, screen03Season: null,
-    seasonAlignment: 'unresolved',
+    screen03: {fieldId: null, status: 'idle', payload: null, reason: '', requestId: 0}, screen03Season: null, screen03Crop: null,
+    seasonAlignment: 'unresolved', fieldRequestProblem: null,
     bound: false,
   };
   let source = null;
@@ -30,10 +30,10 @@ window.Фактор03 = (() => {
   // Screen 03 decision map is a catalogue, not an attribution of the field gap.
   // A child may show only a supported conditional response and gross pre-planning value; net economics stays in planning.
   const decisionGroups = [
-    {key:'hybrid',label:'Культура і гібрид',domains:['weather','technology','soil'],axes:['rotation'],children:['Відповідність культури полю','Підбір гібриду / сорту','Група стиглості']},
-    {key:'sowing',label:'Сівба',domains:['weather','technology'],axes:['sowing'],children:['Строк сівби','Норма висіву','Глибина й рівномірність']},
+    {key:'hybrid',label:'Гібрид / сорт і норма висіву',domains:['weather','technology','soil'],axes:['rotation'],children:['Гібрид / сорт','Норма висіву']},
+    {key:'sowing',label:'Сівба та строки',domains:['weather','technology'],axes:['sowing'],children:['Строк сівби','Глибина й рівномірність','Погодне вікно сівби']},
     {key:'nutrition',label:'Система живлення',domains:['technology','soil'],axes:['nutrition','limiting_elements'],children:['Азот N','Фосфор P','Калій K','Магній Mg','Сірка S']},
-    {key:'rotation',label:'Ротація',domains:['technology','soil'],axes:['rotation'],children:['Черговість культур','Попередник']},
+    {key:'rotation',label:'Ротація та вибір культури',domains:['technology','soil'],axes:['rotation'],children:['Черговість культур','Попередник','Вибір культури на поле']},
     {key:'protection',label:'Система захисту',domains:['technology','soil'],axes:['protection'],children:['Антирезистентна стратегія','Гербіцидна програма','Фунгіцидна програма','Інсектицидна програма']},
     {key:'tillage',label:'Обробіток і трафік',domains:['weather','technology','soil'],axes:['tillage','physics'],children:['Система обробітку','Контроль трафіку','Локальне розущільнення']},
     {key:'liming',label:'Вапнування',domains:['technology','soil'],axes:['acidity'],children:['Корекція pH за аналізом']},
@@ -58,6 +58,18 @@ window.Фактор03 = (() => {
   const mini = (title, value, foot='', cls='') => `<div class="е03-fact ${cls}"><span>${esc(title)}</span><strong>${esc(value)}</strong><small>${esc(foot)}</small></div>`;
   const coverage = f => f?.доступність_03 || {};
   const allFields = () => source?.поля || [];
+  function resolveFieldReference(reference, fields) {
+    const exact=fields.find(f=>f.id===reference);
+    if(exact)return {state:'RESOLVED',id:exact.id};
+    // Display numbers retain leading zeros; duplicate labels need a canonical ID.
+    const matches=fields.filter(f=>String(f.н)===reference);
+    return matches.length===1 ? {state:'RESOLVED',id:matches[0].id}
+      : {state:matches.length?'AMBIGUOUS':'NOT_FOUND',reference};
+  }
+  function resetFieldContext(id) {
+    state.field=id;state.factorSeason=null;state.factorCrop=null;state.screen03Season=null;state.screen03Crop=null;state.seasonAlignment='unresolved';state.decisionChild=null;state.decisionAction=null;state.handoff=false;
+    state.fieldRequestProblem=null;
+  }
   // Вхід детального пілота затвердив Owner: історія врожайності,
   // лабораторний ґрунт плюс хоча б один документований операційний запис.
   // Це не «повний журнал».
@@ -336,6 +348,21 @@ window.Фактор03 = (() => {
     }).join('');
     return `<details class="е03-evidence-passport"><summary><span>Паспорт доказів поля</span><b>${num(coverage?.виміряно)} виміряно · ${num(coverage?.оцінено)} оцінено · ${num(coverage?.невідомо)} немає</b></summary><p>Кожна вкладка використовує лише відповідні сигнали. Відсутній запис обмежує висновок, але не означає нульову операцію чи поганий стан.</p><div class="е03-evidence-groups">${groupRows}</div></details>`;
   }
+  const isWeatherNumber = v => typeof v==='number' && Number.isFinite(v);
+  const weatherValue = (v,unit='',digits=1) => isWeatherNumber(v)?`${num(v,digits)}${unit}`:'Немає даних';
+  function fieldPhaseWeatherMarkup(season,payload=currentPayload()) {
+    // Read the same D1 result as the petal. Never borrow a different crop,
+    // season, field or the future-climate scenario to fill a missing row.
+    const row=(payload?.seasons||[]).find(s=>String(s.season)===String(season.рік)&&sameCrop(s.crop,season.культура));
+    const d1=(row?.directions||[]).find(d=>d.direction_key==='hybrid');
+    const weather=d1?.component_assessments?.rate_expert_response?.matrix_context?.phase_weather;
+    const phase=weather?.phase;
+    if(!phase||!isWeatherNumber(weather.actual_precipitation_mm))
+      return `<p class="е03-factor-empty">Опади фазового вікна для цього поля й сезону не визначено. ${esc(weather?.why||'Окремий розрахунок не передано.')}</p>`;
+    const date=v=>Array.isArray(v)?`${v[1]}.${v[0]}`:'—';
+    return `<div class="е03-season-metrics"><div><span>Опади фазового вікна поля</span><strong>${weatherValue(weather.actual_precipitation_mm,' мм')}</strong></div><div><span>Наближене фазове вікно</span><strong>${esc(date(phase.from))}–${esc(date(phase.to))}</strong></div><div><span>Погодний клас</span><strong>${esc(weather.class||'Не визначено')}</strong></div></div>`
+      +`<p>Модельований погодний ряд для поля · LOW. Межі фази наближені; це не вимір дати цвітіння чи мікроклімату. ${esc(weather.why||'')}</p>`;
+  }
   function факториДетально(f,p) {
     const c=coverage(f);
     const allAxes=p?.осі||[];
@@ -361,42 +388,42 @@ window.Фактор03 = (() => {
     const availability=active.has?'Дані наявні для цього шару':'Цього шару даних немає';
     const missing=active.has?'Показуємо лише доступні сигнали та їхнє походження.':'Поле лишається в картці; цей висновок просто не будується.';
     const factorScreen=С.дані?.екрани?.['погода-деталі']||{};
-    const weatherScreen=factorScreen.погода||{};
-    const seasons=(p.сезони||[]).filter(s=>s.культура).slice().sort((a,b)=>Number(b.рік)-Number(a.рік));
-    const selectedSeason=seasons.find(s=>String(s.рік)===String(state.factorSeason))||seasons[0]||{};
+    const weatherScreen=factorScreen;
+    const historySeasons=(p.сезони||[]).filter(s=>s.культура).slice().sort((a,b)=>Number(b.рік)-Number(a.рік));
+    const seasons=analysisSeasons(p);
+    const selectedSeason=seasons.find(s=>String(s.рік)===String(state.factorSeason)&&(!state.factorCrop||sameCrop(s.культура,state.factorCrop)))
+      ||(state.factorSeason===null?seasons[0]:{рік:state.factorSeason,культура:state.factorCrop})||{};
     const cropName=selectedSeason.культура||'';
     const normal=v=>String(v||'').toLocaleLowerCase('uk').replace(/[^a-zа-яіїєґ0-9]+/gu,' ').trim();
     const crops=weatherScreen.культури||[];
     const crop=crops.find(x=>normal(x.назва)===normal(cropName))||null;
-    // If this crop is not modelled, show a farm-wide weather context only. It
-    // is visibly marked as such and is never substituted for a field crop row.
-    const byYear={};
-    crops.forEach(x=>(x.ризики||[]).forEach(r=>{
-      const row=byYear[r.рік]||(byYear[r.рік]={рік:r.рік,опади_мм:0,дефіцит_мм:0,n:0});
-      row.опади_мм+=Number(r.опади_мм)||0; row.дефіцит_мм+=Number(r.дефіцит_мм)||0; row.n+=1;
-    }));
-    const farmRisks=Object.values(byYear).map(r=>({рік:r.рік,опади_мм:r.опади_мм/r.n,дефіцит_мм:r.дефіцит_мм/r.n}));
-    const risks=(crop?.ризики||farmRisks).filter(r=>numeric(r.опади_мм)||numeric(r.дефіцит_мм));
-    const selectedRisk=(crop?.ризики||[]).find(r=>String(r.рік)===String(selectedSeason.рік))||null;
+    const risks=(crop?.ризики||[]).slice().sort((a,b)=>Number(a.рік)-Number(b.рік));
+    const hasMetrics=r=>r&&['опади_мм','дефіцит_мм','діб_спеки'].some(k=>isWeatherNumber(r[k]));
+    const selectedRisk=risks.find(r=>String(r.рік)===String(selectedSeason.рік)&&hasMetrics(r))||null;
     const seasonLabel=selectedSeason.культура?`${selectedSeason.рік} · ${selectedSeason.культура}`:'Сезон поля не обрано';
     const weatherSvg=()=>{
-      if(!risks.length)return '<p class="е03-factor-empty">Для культури цього поля немає погодного ряду критичних вікон.</p>';
-      const maxRain=Math.max(...risks.map(x=>Number(x.опади_мм)||0),1);
-      const maxGap=Math.max(...risks.map(x=>Math.abs(Number(x.дефіцит_мм)||0)),1);
-      const w=640,h=230,left=42,right=14,top=26,bottom=32,base=h-bottom,inner=w-left-right;
-      const step=inner/risks.length;
-      const points=risks.map((x,i)=>{
-        const x0=left+step*i+step/2;
-        const y=top+(base-top)*(1-Math.abs(Number(x.дефіцит_мм)||0)/maxGap);
-        return `${num(x0,1).replace(',','.')},${num(y,1).replace(',','.')}`;
-      }).join(' ');
+      if(!risks.some(r=>isWeatherNumber(r.опади_мм)||isWeatherNumber(r.дефіцит_мм)))return '<p class="е03-factor-empty">Для культури цього поля немає числового погодного ряду критичних вікон.</p>';
+      const maxRain=Math.max(...risks.filter(x=>isWeatherNumber(x.опади_мм)).map(x=>x.опади_мм),1);
+      const maxGap=Math.max(...risks.filter(x=>isWeatherNumber(x.дефіцит_мм)).map(x=>Math.abs(x.дефіцит_мм)),1);
+      const w=510,h=190,left=28,right=16,top=15,base=154,step=(w-left-right)/Math.max(risks.length,1);
+      const xy=n=>n.toFixed(1), xAt=i=>left+step*i+step/2;
+      const selected=x=>String(x.рік)===String(selectedSeason.рік)?'selected':'';
       const bars=risks.map((x,i)=>{
-        const value=Number(x.опади_мм)||0, bh=(base-top)*value/maxRain, bx=left+step*i+step*.22;
-        return `<rect class="${String(x.рік)===String(selectedSeason.рік)?'selected':''}" x="${num(bx,1).replace(',','.')}" y="${num(base-bh,1).replace(',','.')}" width="${num(step*.56,1).replace(',','.')}" height="${num(bh,1).replace(',','.')}" rx="2"/><text x="${num(left+step*i+step/2,1).replace(',','.')}" y="${h-11}" text-anchor="middle">${esc(x.рік)}</text>`;
+        const bh=isWeatherNumber(x.опади_мм)?(base-top)*x.опади_мм/maxRain:null;
+        return (bh===null?'':`<rect class="${selected(x)}" x="${xy(left+step*i+step*.22)}" y="${xy(base-bh)}" width="${xy(step*.56)}" height="${xy(bh)}" rx="2"/>`)+`<text x="${xy(xAt(i))}" y="${h-11}" text-anchor="middle">${esc(x.рік)}</text>`;
       }).join('');
-      return `<figure class="е03-weather-figure"><figcaption><span><i class="rain"></i>Опади у критичне вікно, мм</span><span><i class="gap"></i>Водний дисбаланс, мм</span></figcaption><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Довідковий ряд опадів та водного дисбалансу за роками"><line x1="${left}" y1="${base}" x2="${w-right}" y2="${base}"/><line x1="${left}" y1="${top}" x2="${left}" y2="${base}"/>${bars}<polyline points="${points}"/><g class="dots">${risks.map((x,i)=>{const x0=left+step*i+step/2,y=top+(base-top)*(1-Math.abs(Number(x.дефіцит_мм)||0)/maxGap);return `<circle class="${String(x.рік)===String(selectedSeason.рік)?'selected':''}" cx="${num(x0,1).replace(',','.')}" cy="${num(y,1).replace(',','.')}" r="4"/>`;}).join('')}</g></svg><p>${crop?`Модельний ряд <b>${esc(crop.назва)}</b> для господарства. Виділено ${esc(String(selectedSeason.рік||'обраний'))} рік. Кількість точок — не кількість років цієї культури на полі.`:`Модель усереднює доступні культури господарства. Вона не є погодним рядом ${esc(cropName||'цього')} поля і не використовується як доказ причини результату.`}</p></figure>`;
+      // Missing deficits break the line; they are never plotted at zero.
+      const segments=[];let segment=[];const dots=[];
+      risks.forEach((x,i)=>{
+        if(!isWeatherNumber(x.дефіцит_мм)){if(segment.length)segments.push(segment);segment=[];return;}
+        const y=top+(base-top)*(1-Math.abs(x.дефіцит_мм)/maxGap);
+        segment.push(`${xy(xAt(i))},${xy(y)}`);
+        dots.push(`<circle class="${selected(x)}" cx="${xy(xAt(i))}" cy="${xy(y)}" r="4"/>`);
+      });
+      if(segment.length)segments.push(segment);
+      return `<figure class="е03-weather-figure"><figcaption><span><i class="rain"></i>Опади у критичне вікно, мм</span><span><i class="gap"></i>Водний дисбаланс, мм</span></figcaption><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Довідковий ряд опадів та водного дисбалансу за роками"><line x1="${left}" y1="${base}" x2="${w-right}" y2="${base}"/><line x1="${left}" y1="${top}" x2="${left}" y2="${base}"/>${bars}${segments.map(s=>`<polyline points="${s.join(' ')}"/>`).join('')}<g class="dots">${dots.join('')}</g></svg><p>Модельний ряд <b>${esc(crop.назва)}</b> для господарства. ${selectedRisk?`Виділено ${esc(String(selectedSeason.рік))} рік.`:`Для ${esc(String(selectedSeason.рік||'обраного'))} року чисел немає; інші роки показано як довідку.`} Пропуски не є нульовими значеннями. Кількість точок — не кількість років цієї культури на полі.</p></figure>`;
     };
-    const weatherOverview=active.key==='weather'?`<section class="е03-factor-card е03-weather-card"><div class="е03-factor-card-head"><div><h4>Погодні умови обраного сезону поля</h4><p>${esc(seasonLabel)} · сезон належить історії цього поля; погода — контекст господарства, не мікроклімат.</p></div>${tag(crop?'контекст господарства':'ряд відсутній','rule')}</div>${selectedRisk?`<div class="е03-season-metrics"><div><span>Опади у критичне вікно</span><strong>${num(selectedRisk.опади_мм,1)} мм</strong></div><div><span>Водний дисбаланс</span><strong>${num(selectedRisk.дефіцит_мм,1)} мм</strong></div><div><span>Діб спеки ≥ ${num(selectedRisk.поріг_спеки_C)} °C</span><strong>${num(selectedRisk.діб_спеки)}</strong></div></div>`:`<p class="е03-factor-empty">Для ${esc(seasonLabel)} немає модельного рядка критичного вікна. Це не означає, що погодних умов не було.</p>`}<div class="е03-weather-reference"><h4>Довідковий ряд господарства для ${esc(crop?.назва||cropName||'культури')}</h4><p>${crop?`${risks.length} річних рядків моделі культури; це не історія культури вибраного поля.`:'Для культури обраного сезону окремого модельного ряду немає.'}</p>${weatherSvg()}</div></section>`:'';
+    const weatherOverview=active.key==='weather'?`<section class="е03-factor-card е03-weather-card"><div class="е03-factor-card-head"><div><h4>Погодні умови обраного сезону поля</h4><p>${esc(seasonLabel)} · дані вибраного сезону аналізу.</p></div>${tag('модельований контекст','rule')}</div>${fieldPhaseWeatherMarkup(selectedSeason)}<div class="е03-weather-reference"><h4>Довідковий ряд господарства для ${esc(crop?.назва||cropName||'культури')}</h4><p>Це окрема модель господарства зі своїм критичним вікном. Її числа не підміняють фазовий розрахунок поля.</p>${selectedRisk?`<div class="е03-season-metrics"><div><span>Опади у критичне вікно</span><strong>${weatherValue(selectedRisk.опади_мм,' мм')}</strong></div><div><span>Водний дисбаланс</span><strong>${weatherValue(selectedRisk.дефіцит_мм,' мм')}</strong></div><div><span>Діб спеки${isWeatherNumber(selectedRisk.поріг_спеки_C)?` ≥ ${num(selectedRisk.поріг_спеки_C)} °C`:''}</span><strong>${weatherValue(selectedRisk.діб_спеки,'',0)}</strong></div></div>`:`<p class="е03-factor-empty">Для ${esc(seasonLabel)} у довідковому ряді господарства немає числових погодних показників.</p>`}${weatherSvg()}</div></section>`:'';
     const comparisonRows=axes.map(a=>{
       const rank=farmAxis(a.ключ,a.бал);
       const value=numeric(rank.rank)?Math.max(0,Math.min(10,rank.rank)):null;
@@ -404,10 +431,10 @@ window.Фактор03 = (() => {
     }).join('');
     const comparisonTitle=active.key==='technology'?'Практика у контексті господарства':'Ґрунтові сигнали у контексті господарства';
     const cardBody=active.key==='weather'?weatherOverview:`<section class="е03-factor-card е03-factor-compare"><div class="е03-factor-card-head"><div><h4>${comparisonTitle}</h4><p>${esc(source)}</p></div>${tag(active.has?'є дані':'шар відсутній',active.has?'ok':'rule')}</div>${comparisonRows||`<p class="е03-factor-empty">${esc(missing)}</p>`}<p class="е03-factor-compare-note">Внутрішній ранг серед полів із наявним показником. Це орієнтир для перевірки, не оцінка якості операції.</p></section>`;
-    const seasonPicker=active.key==='weather'?`<section class="е03-season-picker" aria-label="Вибір сезону поля"><div><b>Сезони цього поля</b><span>Оберіть сезон, для якого читаємо погодний контекст.</span></div><div>${seasons.map(s=>`<button type="button" data-f03-season="${esc(s.рік)}" aria-pressed="${String(s.рік)===String(selectedSeason.рік)}"><b>${esc(s.рік)}</b><small>${esc(s.культура)}</small></button>`).join('')||'<span class="е03-missing">Історія сезонів не передана</span>'}</div></section>`:'';
+    const seasonPicker=active.key==='weather'?`<section class="е03-season-picker" aria-label="Вибір сезону поля"><div><b>Сезони цього поля</b><span>Оберіть сезон, для якого читаємо погодний контекст.</span></div><div>${seasons.map(s=>`<button type="button" data-f03-season="${esc(s.рік)}" data-f03-crop="${esc(s.культура)}" aria-pressed="${String(s.рік)===String(selectedSeason.рік)&&sameCrop(s.культура,selectedSeason.культура)}"><b>${esc(s.рік)}</b><small>${esc(s.культура)}</small></button>`).join('')||'<span class="е03-missing">Історія сезонів не передана</span>'}</div></section>`:'';
     return `<div class="е03-factor-detail"><div class="е03-factor-intro"><div><h3>Фактори в деталях</h3><p>Для поля ${esc(f.н)}: від сигналу — до перевірки та межі висновку.</p></div>${tag(availability,active.has?'ok':'rule')}</div>
       <div class="е03-factor-tabs" role="tablist" aria-label="Деталізація факторів поля">${tabs.map(t=>`<button type="button" role="tab" data-f03-factor-tab="${t.key}" aria-selected="${t.key===active.key}"><b>${esc(t.label)}</b><small>${esc(t.desc)}</small></button>`).join('')}</div>${seasonPicker}
-      <div class="е03-factor-grid"><section class="е03-factor-card е03-factor-signals"><div class="е03-factor-card-head"><div><h4>Що видно по полю</h4><p>Ключові сигнали та їхнє походження для цього поля.</p></div></div>${rows||`<p class="е03-factor-empty">${esc(missing)}</p>`}${active.key==='weather'?`<div class="е03-factor-row"><span>Історія культур саме цього поля</span><strong>${esc(seasons.map(s=>`${s.рік} · ${s.культура}`).join(' · ')||'не вказано')}</strong><small>${seasons.length?`${seasons.length} завершених сезонів у картці поля`:'історія поля не завантажена'}</small></div><div class="е03-factor-row"><span>Обраний сезон поля</span><strong>${esc(seasonLabel)}</strong><small>Лише для нього показано погодний контекст праворуч.</small></div><div class="е03-factor-row ${crop?'':'gap'}"><span>Довідковий ряд господарства</span><strong>${crop?'є':'немає'}</strong><small>${crop?`модель культури «${esc(crop.назва)}», а не перелік її років на цьому полі`:`для «${esc(cropName||'культури поля')}» ряду поки немає`}</small></div>`:''}</section>${cardBody}</div>
+      <div class="е03-factor-grid"><section class="е03-factor-card е03-factor-signals"><div class="е03-factor-card-head"><div><h4>Що видно по полю</h4><p>Ключові сигнали та їхнє походження для цього поля.</p></div></div>${rows||`<p class="е03-factor-empty">${esc(missing)}</p>`}${active.key==='weather'?`<div class="е03-factor-row е03-factor-text"><span>Історія культур саме цього поля</span><strong>${esc(historySeasons.map(s=>`${s.рік} · ${s.культура}`).join(' · ')||'не вказано')}</strong><small>${historySeasons.length?`${historySeasons.length} сезонів у завершеному історичному індексі`:'історія поля не завантажена'}</small></div><div class="е03-factor-row е03-factor-text"><span>Обраний сезон поля</span><strong>${esc(seasonLabel)}</strong><small>Лише для нього показано погодний контекст праворуч.</small></div><div class="е03-factor-row е03-factor-text ${crop?'':'gap'}"><span>Довідковий ряд господарства</span><strong>${crop?'є':'немає'}</strong><small>${crop?`модель культури «${esc(crop.назва)}», а не перелік її років на цьому полі`:`для «${esc(cropName||'культури поля')}» ряду поки немає`}</small></div>`:''}</section>${cardBody}</div>
       ${паспортДоказів(p)}<div class="е03-factor-limit"><b>Межа висновку</b><span>${esc(active.limit)}</span></div></div>`;
   }
   function compactProfile(f,p) {
@@ -576,9 +603,12 @@ window.Фактор03 = (() => {
     strict_attributed_loss:'Строга історична атрибуція', critical_phase_eta_etc:'Водний баланс критичної фази',
     whole_season_eta_etc:'Водний баланс сезону', critical_phase_days:'Дні критичної фази', irrigation_response_delta_y:'Відгук на зрошення',
     COMPUTED:'Розраховано', COMPUTED_ZERO:'Розраховано: нуль', MODELLED_TRANSFERRED:'Модельований перенесений сценарій',
+    LOCAL_ASSOCIATION_EXPLORATORY_SCENARIO:'Пошукова гіпотеза за власними полями',
     DIAGNOSTIC_ONLY:'Лише діагностично', BLOCKED_WITH_REASON:'Не розраховано: є причина', NOT_APPLICABLE:'Не застосовується',
     A_ESTABLISHED_FIELD_FACT:'Виміряно на цьому полі', B_AGRONOMIC_DIAGNOSTIC_OR_SCENARIO:'Агрономічна діагностика / сценарій', C_STRICT_HISTORICAL_ATTRIBUTION:'Строга історична атрибуція',
     VALUED:'Оцінено у грн', PRICE_PROVENANCE_INCOMPLETE:'Ціна є, але походження неповне', NO_PRICE_RECORD_FOR_THIS_CROP:'Немає ціни для цієї культури',
+    REFERENCE_IS_A_PROVISIONAL_REPLAY_NOT_THE_ACCEPTED_SNAPSHOT:'Еталон цього прогону відтворено з доступного джерела, і його відпечаток не той, що прийнятий: фізичну оцінку збережено, канонічну гривню — закрито.',
+    ACCEPTED_Y4_NOT_VERIFIED:'Прийнятий еталон не звірено для цього прогону: фізичну оцінку збережено, канонічну гривню — закрито.',
     REFERENCE_NOT_MONEY_ELIGIBLE:'Референс не допускає грошову оцінку', NO_ELIGIBLE_PHYSICAL_SHORTFALL:'Немає допустимого фізичного недоотримання', OUTPERFORMANCE_IS_NOT_VALUED_AS_LOSS:'Перевищення не є збитком',
     values:'Показники', indicators:'Показники за елементами', acidity_response:'Відгук кислотності',
     theoretical_requirement_caco3_kg_ha:'Теоретична потреба CaCO₃', requirement_interval_caco3_kg_ha:'Інтервал теоретичної потреби CaCO₃',
@@ -686,6 +716,7 @@ window.Фактор03 = (() => {
       .replaceAll('CEC','ЄКО')
       .replaceAll('P Bray','P за Bray')
       .replaceAll('no critical-phase water deficit detected','Дефіциту води у критичну фазу не виявлено')
+      .replaceAll('at least one OTHER field with the same recorded hybrid and one with a different hybrid, same crop, same season','Потрібне щонайменше одне інше поле з таким самим записаним генотипом і одне з іншим; та сама культура й сезон')
       .replaceAll('no modelled pressure for this field-season','Для цього поля й сезону модельований водний тиск не встановлено')
       .replaceAll('this field is rainfed: the deficit itself is not a controllable action, and no sourced response function exists for moisture retention on this soil and climate','Поле без зрошення: дефіцит сам по собі не є керованою дією, а підтвердженої функції відгуку на утримання вологи для цього ґрунту й клімату немає')
       .replaceAll('excess water penalty over the reference frontier peers','Додатковий негативний вплив водного стресу порівняно з референтними полями-аналогами')
@@ -711,6 +742,9 @@ window.Фактор03 = (() => {
       .replaceAll('the authority publishes one response level per indicator, not a distribution','Джерело подає один орієнтир відгуку для показника, без діапазону невизначеності')
       .replaceAll('assumes the laboratory value is on the same extraction scale the curve was calibrated on; the laboratory did not state the method','Метод витяжки не вказано, тому вимір не можна надійно зіставити зі шкалою моделі')
       .replaceAll('the scenario is a marked hypothesis: its response is not method-compatible, so it is not valued','Сценарій є дослідницькою гіпотезою: метод несумісний, тому оцінку у грн не показано')
+      .replaceAll('the compared alternative has a negative signed result; the clipped positive zero is not a monetary assessment of that downside','Порівняна альтернатива має від’ємний результат; обрізаний до нуля можливий приріст не є грошовою оцінкою цього ризику')
+      .replaceAll('the model-band sensitivity does not assess the recorded rate or an actionable change, so it has no canonical monetary value','Чутливість смуги моделі не оцінює записану норму чи конкретну дію, тому канонічної гривні тут немає')
+      .replaceAll('this scenario is not eligible for canonical monetary valuation','Цей сценарій не допущений до канонічної грошової оцінки')
       .replaceAll('gross value of the physical yield shortfall at the same-crop reference price','Валова вартість фізичного недоотримання за ціною цієї культури'));
     if (typeof value === 'number' || typeof value === 'boolean') return String(value);
     if (Array.isArray(value)) return value.map(apiText).filter(Boolean).join(' · ');
@@ -771,25 +805,39 @@ window.Фактор03 = (() => {
   const currentScreen03 = () => state.screen03.fieldId===state.field ? state.screen03 : {status:'idle'};
   const currentPayload = () => currentScreen03().payload || null;
   const sameCrop = (a,b) => String(a||'').toLocaleLowerCase('uk').replace(/[^\p{L}\p{N}]+/gu,'')===String(b||'').toLocaleLowerCase('uk').replace(/[^\p{L}\p{N}]+/gu,'');
+  function analysisSeasons(p=profile(), payload=currentPayload()) {
+    const history=(p?.сезони||[]).filter(row=>row.культура);
+    const apiRows=payload?.seasons||[];
+    // This navigation list never changes the completed-history index. API
+    // crop reconciliation is authoritative for years present in the API.
+    return [
+      ...apiRows.map(row=>({рік:row.season,культура:row.crop})),
+      ...history.filter(row=>!apiRows.some(api=>String(api.season)===String(row.рік))),
+    ].sort((a,b)=>Number(b.рік)-Number(a.рік)||String(a.культура).localeCompare(String(b.культура),'uk'));
+  }
   function synchronizeFromApiSeason(apiSeason) {
     if(!apiSeason)return;
+    state.factorSeason=apiSeason.season;state.factorCrop=apiSeason.crop;
+    state.screen03Season=apiSeason.season;state.screen03Crop=apiSeason.crop;
     const localRows=profile()?.сезони || [];
-    const match=localRows.find(row=>Object.values(row||{}).some(v=>String(v)===String(apiSeason.season)) && Object.values(row||{}).some(v=>sameCrop(v,apiSeason.crop)));
-    if(match){state.factorSeason=apiSeason.season;state.seasonAlignment='aligned';}
-    else state.seasonAlignment='api_only';
+    const match=localRows.find(row=>String(row.рік)===String(apiSeason.season)&&sameCrop(row.культура,apiSeason.crop));
+    state.seasonAlignment=match?'aligned':'api_only';
   }
-  function synchronizeFromFactorSeason(value) {
-    state.factorSeason=value;
-    const match=(currentPayload()?.seasons||[]).find(item=>String(item.season)===String(value));
-    if(match){state.screen03Season=match.season;state.seasonAlignment='aligned';}
+  function synchronizeFromFactorSeason(value,crop) {
+    const selected=analysisSeasons().find(row=>String(row.рік)===String(value)&&(!crop||sameCrop(row.культура,crop)));
+    state.factorSeason=value;state.factorCrop=crop||selected?.культура||null;
+    state.screen03Season=value;state.screen03Crop=state.factorCrop;
+    const match=(currentPayload()?.seasons||[]).find(item=>String(item.season)===String(value)&&sameCrop(item.crop,state.factorCrop));
+    if(match)synchronizeFromApiSeason(match);
     else state.seasonAlignment='factor_only';
   }
   function selectedApiSeason(payload=currentPayload()) {
     const seasons=payload?.seasons || [];
     if(!seasons.length)return null;
-    const wanted=seasons.find(item=>String(item.season)===String(state.screen03Season));
+    const wanted=seasons.find(item=>String(item.season)===String(state.screen03Season)&&(!state.screen03Crop||sameCrop(item.crop,state.screen03Crop)));
     if(wanted){synchronizeFromApiSeason(wanted);return wanted;}
-    const first=seasons[0]; state.screen03Season=first.season;synchronizeFromApiSeason(first);return first;
+    if(state.screen03Season!==null){state.seasonAlignment='factor_only';return null;}
+    const first=seasons[0];synchronizeFromApiSeason(first);return first;
   }
   function screen03Reason(raw) {
     return apiText(raw?.reason || raw?.причина || raw?.error || raw?.помилка || raw?.стан) || 'Поглиблена оцінка для цього поля не доступна.';
@@ -833,28 +881,37 @@ window.Фактор03 = (() => {
   function seasonPickerMarkup(payload, selected) {
     const seasons=payload?.seasons||[];
     if(!seasons.length)return '';
-    return `<div class="е03-season-picker" role="group" aria-label="Сезон аналізу"><span>Сезон / культура</span>${seasons.map(item=>`<button data-f03-api-season="${esc(item.season)}" aria-pressed="${item===selected}">${esc(item.season)} · ${esc(item.crop||'культура не вказана')}</button>`).join('')}</div>`;
+    return `<div class="е03-season-picker" role="group" aria-label="Сезон аналізу"><span>Сезон / культура</span>${seasons.map(item=>`<button data-f03-api-season="${esc(item.season)}" data-f03-api-crop="${esc(item.crop)}" aria-pressed="${item===selected}">${esc(item.season)} · ${esc(item.crop||'культура не вказана')}</button>`).join('')}</div>`;
   }
   function seasonAlignmentMarkup() {
     if(state.seasonAlignment==='aligned'||state.seasonAlignment==='unresolved')return '';
-    const text=state.seasonAlignment==='api_only'
-      ? 'Для цього API-сезону не знайдено відповідного сезонного контексту в базовому досьє. Контекст не підмінюється.'
-      : 'Для вибраного сезонного контексту немає відповідного API-результату. Результат і контекст показані окремо.';
-    return `<div class="е03-scope-notice"><b>Сезони не синхронізовані.</b> ${text}</div>`;
+    const apiOnly=state.seasonAlignment==='api_only';
+    const text=apiOnly
+      ? 'Вибраний сезон доступний для аналізу поля. Історичний індекс залишається у своєму підтвердженому періоді. Погодний контекст показано лише для вибраної культури й року, якщо відповідний рядок є.'
+      : 'Для вибраної культури й року поглибленої оцінки немає. Результат іншого сезону не підставляється.';
+    return `<div class="е03-scope-notice"><b>${apiOnly?'Окремий сезон аналізу.':'Оцінка сезону недоступна.'}</b> ${text}</div>`;
   }
   function signedYieldMarkup() {
     const payload=currentPayload();
     if(!payload)return screen03StatusMarkup();
-    const season=selectedApiSeason(payload); if(!season)return `<div class="е03-api-state unavailable">Для поля немає сезонів із поглибленою оцінкою.</div>`;
+    const season=selectedApiSeason(payload); if(!season)return `${seasonPickerMarkup(payload,null)}${seasonAlignmentMarkup()}<div class="е03-api-state unavailable">Для вибраної культури й сезону поглибленої оцінки немає.</div>`;
     const y=season.signed_yield||{};
+    const referenceStatus=apiText(y.reference_status||y.reference_class)||'не встановлено';
+    const referenceBasis=apiText(y.reference_basis)||(isApiNumber(y.reference_t_ha)?'Основа референсу не передана':'Придатний еталон для поточного знімка даних не встановлено');
+    const reconciliation=season.crop_reconciliation;
+    const cropNotice=reconciliation?.state==='SOURCE_CONFLICT_RESOLVED'
+      ?`<p class="е03-scope-notice">Культуру узгоджено за збереженим рішенням: у початковій історії — ${esc(reconciliation.raw_crop||'не вказана')}, для розрахунку — ${esc(reconciliation.crop||season.crop)}. Початкові записи збережено.${reconciliation.inferred_harvest_date?' Уточнена дата збирання є припущенням, не зафіксованим фактом.':''}</p>`:'';
     const deviation=y.signed_deviation_t_ha;
     const referenceReady=isApiNumber(y.actual_yield_t_ha) && isApiNumber(y.reference_t_ha) && isApiNumber(deviation);
     const deviationClass=!referenceReady?'unknown':Number(deviation)>0?'positive':Number(deviation)<0?'negative':'neutral';
     const deviationTitle=!referenceReady?'Порівняння не встановлено':Number(deviation)>0?'Вище поточного досяжного референсу':Number(deviation)<0?'Нижче поточного досяжного референсу':'На рівні поточного досяжного референсу';
     const history=season.historical_attribution||{};
+    const p2ProvisionalNotice=history.state==='P2_SOURCE_PROVISIONAL_NOT_CANONICAL'
+      ?'<div class="е03-scope-notice">Джерельний фізичний розклад P2 збережено лише як діагностику. Сувору історичну атрибуцію не підтверджено: Y4, факт урожаю або початковий недобір ще не звірені. Ці тонни не є підтвердженою бронню причин чи грошима.</div>'
+      :'';
     const metrics=[
       mini('Фактична врожайність',apiNumber(y.actual_yield_t_ha),'дані сезону'),
-      mini('Досяжний референс',apiNumber(y.reference_t_ha),apiText(y.reference_status)||'статус не вказано'),
+      mini('Досяжний референс',apiNumber(y.reference_t_ha),referenceStatus),
       mini('Підписане відхилення',signedApiNumber(deviation),deviationTitle,`е03-yield-${deviationClass}`),
       !referenceReady ? mini('Результат проти референсу','Не встановлено','без референсу немає shortfall чи outperformance')
         : Number(deviation)<0 ? mini('Фізичне недоотримання',apiNumber(y.shortfall_t_ha),'лише для від’ємного відхилення','alert')
@@ -865,7 +922,7 @@ window.Фактор03 = (() => {
       isApiNumber(history.strict_attributed_t_ha)?`<span>${apiLabel('strict_attributed_t_ha')}: <b>${apiNumber(history.strict_attributed_t_ha)}</b></span>`:'',
       isApiNumber(history.strict_unattributed_t_ha)?`<span>${apiLabel('strict_unattributed_t_ha')}: <b>${apiNumber(history.strict_unattributed_t_ha)}</b></span>`:'',
     ].filter(Boolean).join('');
-    return `<section class="е03-result"><div class="е03-result-head"><div><h3>Результат сезону</h3><p>${esc(season.crop||'Культура не вказана')} · ${esc(season.season)} · ${esc(apiText(y.reference_basis)||'Основа референсу не вказана')}</p></div><span class="е03-status ${deviationClass}">${esc(deviationTitle)}</span></div>${seasonPickerMarkup(payload,season)}${seasonAlignmentMarkup()}<div class="е03-result-grid">${metrics}</div><div class="е03-result-meta"><span>Статус референсу: <b>${esc(apiText(y.reference_status)||'не вказано')}</b></span><span>Впевненість: <b>${esc(apiText(y.reference_confidence)||'не вказано')}</b></span></div>${historical?`<div class="е03-physical-ledger"><b>Історична фізична атрибуція</b>${historical}<small>Це фізичний розподіл недоотримання, а не майбутня вигода чи гроші.</small></div>`:''}${valuationMarkup(season)}${coverageMarkup(payload,season)}</section>`;
+    return `<section class="е03-result"><div class="е03-result-head"><div><h3>Результат сезону</h3><p>${esc(season.crop||'Культура не вказана')} · ${esc(season.season)} · ${esc(referenceBasis)}</p></div><span class="е03-status ${deviationClass}">${esc(deviationTitle)}</span></div>${seasonPickerMarkup(payload,season)}${seasonAlignmentMarkup()}${cropNotice}<div class="е03-result-grid">${metrics}</div><div class="е03-result-meta"><span>Статус референсу: <b>${esc(referenceStatus)}</b></span><span>Впевненість: <b>${esc(apiText(y.reference_confidence)||'не оцінена')}</b></span></div>${historical?`<div class="е03-physical-ledger"><b>Історична фізична атрибуція</b>${historical}<small>Це фізичний розподіл недоотримання, а не майбутня вигода чи гроші.</small></div>`:''}${p2ProvisionalNotice}${valuationMarkup(season)}${coverageMarkup(payload,season)}</section>`;
   }
   function evidenceMarkup(title, values, tone) {
     if(!Array.isArray(values)||!values.length)return '';
@@ -980,19 +1037,161 @@ window.Фактор03 = (() => {
     return `<section class="е03-quantities"><h4>Фактичні виміри й розраховані індикатори</h4><p class="е03-quantity-legend">A — факт поля; B — перенесена діагностика / сценарій; C — строга історична атрибуція. Нуль показано лише коли він розрахований.</p>${blocks.join('')}</section>`;
   }
   function scenarioMarkup(direction) {
-    const scenarios=Array.isArray(direction?.conditional_scenarios)?direction.conditional_scenarios:[];
+    // Owner v2 diagnoses the recorded rate. The earlier endpoint-to-endpoint
+    // sensitivity remains in audit payloads, not as a proposed farm action.
+    const ownerV2=direction?.component_assessments?.rate_expert_response?.owner_matrix_version;
+    const scenarios=(Array.isArray(direction?.conditional_scenarios)?direction.conditional_scenarios:[])
+      .filter(s=>!(ownerV2&&s.component==='SEEDING_DENSITY'&&s.channel==='MODEL_RANGE_SENSITIVITY'));
     if(!scenarios.length)return '';
-    return `<section class="е03-scenarios"><h4>Умовні сценарії наступного сезону</h4><p>Сценарії не сумуються й не є історичною втратою, гарантією врожаю чи готовою нормою внесення.</p>${scenarios.map(s=>{const gate=s.preplanning_price_gate||{};const hasMoney=isApiNumber(s.preplanning_gross_uah_per_ha);const hypotheses=[s.method_compatible===false,s.applicable===false,s.valuation_eligible===false].some(Boolean);const baseline=s.baseline||{};const alternative=s.alternative||{};const scenarioState=hypotheses?'Умовна дослідницька гіпотеза — ще не застосовна':'Умовний перенесений сценарій';const applicability=apiText(s.applicability)||'Застосовність потребує локальної перевірки.';const risk=[apiText(s.risk),apiText(s.uncertainty?.why_no_range),apiText(s.hypothesis_assumption)].filter(Boolean).join(' · ')||'Діапазон невизначеності не передано.';const blockedReason=apiText(gate.why)||apiText(s.why)||apiText(s.blocked_reason)||apiText(s.preplanning_state)||'Не виконано одну з умов для грошової оцінки.';return `<article class="${hypotheses?'hypothesis':''}"><div><b>${esc(actionDisplayName(s))}</b><span>${esc(scenarioState)}</span></div><strong>ΔY ${esc(quantityValue(s.conditional_delta_y))}${s.unit?` ${esc(clientUnit(s.unit))}`:''}</strong><div class="е03-scenario-context"><span><b>Вихідний стан:</b> ${esc([apiText(baseline.indicator),quantityValue(baseline.measured),clientUnit(baseline.unit),apiText(baseline.baseline_crop),baseline.baseline_season].filter(Boolean).join(' · ')||'не передано')}</span><span><b>Альтернатива:</b> ${esc([apiText(alternative.target),quantityValue(alternative.target_level),clientUnit(alternative.unit)].filter(Boolean).join(' · ')||'не передано')}</span><span><b>Горизонт:</b> ${esc(apiText(s.horizon)||apiText(baseline.horizon)||'не передано')}</span></div><p>${esc(applicability)}</p><small><b>Сумісність методу:</b> ${esc(s.method_compatible===true?'так':s.method_compatible===false?'ні — не встановлює застосовну дію':'не передано')} · <b>Застосовність:</b> ${esc(s.applicable===true?'так':s.applicable===false?'ні':'не передано')} · <b>Оцінка у грн:</b> ${esc(s.valuation_eligible===true?'допущено':s.valuation_eligible===false?'не допущено':'не передано')}</small><small><b>Походження оцінки:</b> ${hypotheses?'Дослідницька гіпотеза; без застосовної моделі та грошової оцінки.':'Перенесена модель відгуку; це приблизна оцінка, яку слід перевірити локально.'}</small><small><b>Ризик і невизначеність:</b> ${esc(risk)}</small>${hasMoney?`<strong class="е03-money-positive">Валова умовна можливість: ${esc(quantityValue(s.preplanning_gross_uah_per_ha))} грн/га</strong>`:`<small class="е03-money-blocked">Грошовий сценарій не розраховано: ${esc(blockedReason)}</small>`}</article>`;}).join('')}</section>`;
+    return `<section class="е03-scenarios"><h4>Умовні сценарії наступного сезону</h4><p>Сценарії не сумуються й не є історичною втратою, гарантією врожаю чи готовою нормою внесення.</p>${scenarios.map(s=>{const conditionalMoney=s.applicable!==false?s.conditional_money_valuation:null;const gate=s.preplanning_price_gate||{};const signedDownside=s.is_d1_scenario===true&&isApiNumber(s.signed_conditional_delta_y)&&Number(s.signed_conditional_delta_y)<0;const hasMoney=s.applicable!==false&&!signedDownside&&isApiNumber(s.preplanning_gross_uah_per_ha);const сценГроші=s.scenario_money||{};const маєСценГроші=s.applicable!==false&&isApiNumber(сценГроші.gross_uah_ha);const обчисленийСценарій=s.applicable!==false&&s.is_a_labelled_scenario===true&&isApiNumber(s.conditional_delta_y);const hypotheses=!обчисленийСценарій&&[s.method_compatible===false,s.applicable===false,s.valuation_eligible===false].some(Boolean);const baseline=s.baseline||{};const alternative=s.alternative||{};const scenarioState=s.channel==='MODEL_RANGE_SENSITIVITY'&&s.applicable===false?'Модель поза застосовністю поля':hypotheses?'Умовна дослідницька гіпотеза — ще не застосовна':s.exploratory_local_association_not_a_response_model===true?'Пошукове порівняння · не прогноз':'Умовний перенесений сценарій';const applicability=apiText(s.applicable===false?s.client_applicability_uk:s.applicability)||apiText(s.applicability)||'Застосовність потребує локальної перевірки.';const risk=[apiText(s.risk),apiText(s.uncertainty?.why_no_range),apiText(s.hypothesis_assumption)].filter(Boolean).join(' · ')||'Діапазон невизначеності не передано.';const fieldDeltaIsBlocked=s.applicable===false;const blockedReason=s.money_withheld_because?apiText(s.money_withheld_because):signedDownside?apiText('the compared alternative has a negative signed result; the clipped positive zero is not a monetary assessment of that downside'):apiText(gate.why)||apiText(s.why)||apiText(s.blocked_reason)||apiText(s.preplanning_state)||'Не виконано одну з умов для грошової оцінки.';return `<article class="${hypotheses?'hypothesis':''}"><div><b>${esc(actionDisplayName(s))}</b><span>${esc(scenarioState)}</span></div><strong>ΔY ${fieldDeltaIsBlocked?'Не застосовано до цього поля':esc(quantityValue(s.is_d1_scenario===true&&Number(s.signed_conditional_delta_y)<0?s.signed_conditional_delta_y:s.conditional_delta_y))}${fieldDeltaIsBlocked?'':s.unit?` ${esc(clientUnit(s.unit))}`:''}</strong><div class="е03-scenario-context"><span><b>Вихідний стан:</b> ${esc([apiText(baseline.indicator),quantityValue(baseline.measured),clientUnit(baseline.unit),apiText(baseline.baseline_crop),baseline.baseline_season].filter(Boolean).join(' · ')||'не передано')}</span><span><b>Альтернатива:</b> ${esc([apiText(alternative.target),quantityValue(alternative.target_level),clientUnit(alternative.unit)].filter(Boolean).join(' · ')||'не передано')}</span><span><b>Горизонт:</b> ${esc(apiText(s.horizon)||apiText(baseline.horizon)||'не передано')}</span></div><p>${esc(applicability)}</p><small><b>Сумісність методу:</b> ${esc(s.method_compatible===true?'так':s.method_compatible===false?'ні — не встановлює застосовну дію':'не передано')} · <b>Застосовність:</b> ${esc(s.applicable===true?'так':s.applicable===false?'ні':'не передано')} · <b>Оцінка у грн:</b> ${esc(conditionalMoney&&!conditionalMoney.money_withheld_because?'окремий умовний розрахунок':!signedDownside&&s.valuation_eligible===true?'допущено':signedDownside||s.valuation_eligible===false?'не допущено':'не передано')}</small><small><b>Походження оцінки:</b> ${hypotheses?'Дослідницька гіпотеза; без застосовної моделі та грошової оцінки.':s.exploratory_local_association_not_a_response_model===true?'Спостережувана різниця між групами полів; це не модель відгуку й не прогноз.':'Перенесена модель відгуку; це приблизна оцінка, яку слід перевірити локально.'}</small><small><b>Ризик і невизначеність:</b> ${esc(risk)}</small>${conditionalMoney?d1SeparateMoneyMarkup(conditionalMoney):hasMoney?`<strong class="е03-money-positive">Валова умовна можливість: ${esc(quantityValue(s.preplanning_gross_uah_per_ha))} грн/га</strong>`:маєСценГроші?`<strong class="е03-money-scenario">${Number(сценГроші.gross_uah_ha)<0?'Умовний СПАД сценарію: ':'Умовна гривня сценарію: '}${esc(quantityValue(сценГроші.gross_uah_ha))} грн/га</strong><small class="е03-money-scenario-note">${s.farm_action_feasible===false?`Сценарій ${esc(apiText(s.client_applicability_uk)||`не застосовний до записаної практики за цим базисом (${apiText(s.scenario_rate_unit)||'базис не передано'})`)}. Діяти за цим числом господарство не може. `:''}Клас ціни: ${esc({HYPOTHETICAL_PRICE_SCENARIO:'умовне котирування (належність господарству не доведена)',MARKET_REFERENCE:'ринкове котирування (не продаж господарства)'}[String(сценГроші.pricing_class||'')]||'клас ціни не передано')} · це НЕ фактична гривня господарства й НЕ канонічний конверт: котирування прочитане, але належність його цьому господарству не доведена, тому канонічна гривня лишається порожньою</small>`:`<small class="е03-money-blocked">Грошовий сценарій не розраховано: ${esc(blockedReason)}</small>`}</article>`;}).join('')}</section>`;
   }
+  const d1Reasons={
+    ESTIMATED:'Оцінено за підібраним контрастом.',
+    NO_MATERIAL_EFFECT_ESTABLISHED:'Матеріального ефекту не встановлено: порівняння не показало різниці.',
+    RECORDED_CHOICE_OUTPERFORMED_THE_COMPARED_ALTERNATIVE:'Записаний вибір виявився кращим за порівняну альтернативу. Це результат, а не втрата.',
+    NO_Y4_SHORTFALL_TO_EXPLAIN:'Поле досягло або перевищило досяжний рівень: історичного недобору, який треба пояснювати, немає.',
+    NOT_ESTIMATED:'Не оцінено.',
+    RECORDED_HYBRID_OR_VARIETY_IDENTITY_ABSENT:'У журналі цього поле-сезону немає гібрида або сорту.',
+    NAMED_GENOTYPE_HAS_NO_RECORDED_TRAITS_OR_VINTAGE:'Гібрид названий, але ні його ознак, ні року реєстрації не записано: ознаки не вигадуються.',
+    SEEDING_RATE_NOT_RECORDED:'Норму висіву не записано.',
+    SEEDING_RATE_UNIT_UNQUALIFIED:'Одиницю норми висіву не оголошено: невідомо, що саме рахує це число.',
+    SEEDING_RATE_NOT_READABLE:'Запис норми висіву не читається як число.',
+    NO_COMPARABLE_LOCAL_CONTRAST_ARMS:'На цьому господарстві немає порівнянних полів того самого сезону, щоб скласти контраст.',
+    NO_APPLICABLE_VERIFIED_WORLD_EVIDENCE:'Перевіреного світового дослідження, умови якого підходять цьому полю, немає.',
+    ESTABLISHED_PLANT_POPULATION_NOT_RECORDED:'Фактичну густоту стояння не записано; схожість не приймається за повну.',
+    NO_VALID_ATTAINABLE_REFERENCE:'Для цього поле-сезону немає чинного досяжного рівня.',
+    NO_FARM_CROP_PRICE:'Ціни цієї культури в таблиці господарства немає.',
+    NO_PRICE_RECORD_FOR_THIS_CROP:'Ціни цієї культури в таблиці господарства немає.',
+    PRICE_PROVENANCE_INCOMPLETE:'Ціна є, але її походження неповне: множити таке число не можна.',
+    NO_DIAGNOSTIC_PHYSICAL_ESTIMATE:'Фізичної оцінки немає, тому гривні теж немає.',
+    PRICE_FARM_OWNERSHIP_NOT_ESTABLISHED:'Ціна цієї культури лежить у спільній базі й не оголошує, якому господарству належить, тому множити на неї не можна. Виправляється в кабінеті цін.',
+    PRICE_VALUE_INVALID:'Запис ціни непридатний: потрібна додатна ціна з датою у звичайному форматі та названим класом.',
+    NO_ELIGIBLE_PHYSICAL_SHORTFALL:'Придатного фізичного недобору для оцінювання немає.',
+    OUTPERFORMANCE_IS_NOT_VALUED_AS_LOSS:'Поле перевищило досяжний рівень; перевищення не оцінюється як втрата.',
+    MISSING_SCENARIO_HORIZON:'Сценарій не називає періоду, а валова вартість без періоду не має змісту.',
+    SCENARIO_NOT_VALUATION_ELIGIBLE:'Сценарій позначений як гіпотеза, тому в гривні не оцінюється.',
+    NO_CONDITIONAL_DELTA_Y:'Умовного приросту не пораховано, тому й гривні немає.',
+    EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN:'Метод лабораторної витяжки не зведений із калібруванням відгуку, тому відгук лишається позначеною гіпотезою.',
+    NO_INDEPENDENTLY_JUSTIFIED_YIELD_BASELINE_FOR_THE_SCENARIO:'Немає обґрунтованої базової лінії врожаю, від якої рахувати сценарій; вигаданого врожаю тут не показуємо.',
+    RATE_RESPONSE_INSUFFICIENT_MATCHED_PEER_ARMS:'Порівнянних полів тієї самої культури й сезону замало, щоб назвати вплив норми висіву числом.',
+    VALUED:'',
+    REFERENCE_NOT_MONEY_ELIGIBLE:'Еталон цього сезону не має достатньої доказової опори для історичної гривневої оцінки. Наявність фізичного порівняння показано вище.',
+    ACCEPTED_Y4_NOT_VERIFIED:'Прийнятий знімок еталона Y4 для цього сезону не підтверджено; історичну гривню не розраховано. Наявність фізичного порівняння показано вище.',
+    Y4_STORED_SHORTFALL_CONFLICT:'Збережений недобір Y4 відрізняється від перевіреного за врожайністю Y0 і референсом. Історичну гривню заблоковано до звірки; тонни залишено.',
+  };
+  const d1Classes={
+    LOCAL_SEASON_CONTROLLED_PAIRED_CONTRAST:'власні поля господарства, той самий сезон',
+    LOCAL_OBSERVATIONAL_ASSOCIATION:'спостережувана асоціація на власних полях',
+    GLOBAL_MATCHED_TRANSFER:'перевірене світове дослідження з підібраними умовами',
+    /* Owner GO 2026-10-11 · експертна крива живе у ЗОВНІШНЬОМУ
+       походженні 2×2, тому її клас мусить мати власне імʼя: без нього
+       клітина показувала б клас того опублікованого запису, який її не
+       заповнив, або нічого. */
+    EXPERT_RESPONSE_MODEL:'експертна модель відгуку · не вимір',
+  };
+  /* СИЛА ДОКАЗУ СЛОВАМИ. `apiText('LOW')` віддавало саме «LOW», тобто
+     читач бачив англійський код там, де має стояти пряме попередження,
+     що число НЕ доведене. Словник оголошений у
+     `app/core/evidence_runtime.py` (`EvidenceStrength`). */
+  const d1Strengths={
+    HIGH:'сильний доказ',
+    MODERATE:'помірний доказ',
+    LOW:'слабкий доказ — не доведено',
+    UNASSESSED:'силу доказу не оцінено',
+  };
+  const d1Strength=value=>d1Strengths[String(value||'').trim()]||'';
+  const d1Reason=code=>d1Reasons[String(code||'')]||'';
+  /* ── ПРИЧИНИ ПОРОЖНІХ КЛІТИН 2×2 · УКРАЇНСЬКОЮ ────────────────────
+     Ці рядки приходять із `гібрид_d1.py` як англійські речення або як
+     один машинний статус. Статус `NO_EFFECT_DETECTED_WITHIN_SOURCE_
+     RESOLUTION` технічний фільтр `apiText` відкидає цілком, і без цього
+     словника найважливіша чесна відповідь — «джерело різниці не
+     виявило, і це МЕЖА, а не нуль» — доходила б до читача як «причина
+     не названа». Ключі тут збігаються з джерелом дослівно: розійдуться —
+     сторожа `tests/check_screen03_d1_rate_child.js` це покаже. */
+  const d1CellReasons={
+    NO_EFFECT_DETECTED_WITHIN_SOURCE_RESOLUTION:'Джерело різниці не виявило. Це МЕЖА ЧУТЛИВОСТІ джерела, а не доведений нуль: ефект, менший за цю межу, лишається невідомим.',
+    'the source could not detect a difference, so there is no signed forward reading from this origin':'Джерело різниці не виявило, тому знакової майбутньої відповіді з цього походження немає. Це межа чутливості, не нуль.',
+    'no comparable local contrast for this field-season':'На цьому господарстві немає порівнянного контрасту для цього поле-сезону.',
+    'no admissible library record for this field-season':'Придатного запису світової бібліотеки для цього поле-сезону немає.',
+    'no measured yield for this field-season':'Для цього поле-сезону немає виміряної врожайності, від якої рахувати.',
+    'this evidence origin produced no ratio of its own':'Це походження доказу не дало власного відношення.',
+    'the seeding-rate component produced no ratio of its own on this field-season':'Складова норми висіву не дала власного відношення на цьому поле-сезоні.',
+    'a local observational association is a signed diagnostic number, not a verified action response: no forward UAH is computed from it':'Локальна спостережна асоціація — знакове діагностичне число, а не перевірений відгук дії: майбутню гривню з неї не рахуємо.',
+  };
+  /* Порядок навмисний: свій словник → словник станів D1 → загальний
+     `apiText`. Коли жоден не впорався, а значення Є, воно показується
+     як заява джерела, а не підмінюється на «причина не названа». */
+  /* Назви складових D1. Без них `apiText` відкидає «GENOTYPE» як
+     машинний ідентифікатор, і рядок про чуже число читався «стоїть на
+     складовій „невідомо“» — тобто саме те, що він має назвати, лишалось
+     безіменним. Ключі беруться з `наука.py`. */
+  const d1Components={
+    GENOTYPE:'добір гібриду / сорту',
+    SEEDING_DENSITY:'норма висіву',
+  };
+  const d1Component=value=>d1Components[String(value||'').trim()]
+    ||apiText(value)||'';
+  const d1CellReason=value=>{
+    const raw=typeof value==='string'?value.trim():'';
+    return d1CellReasons[raw]||d1Reason(raw)||apiText(value)
+      ||(raw?`Стан джерела: ${raw}`:'');
+  };
   function valuationMarkup(season) {
     const value=season?.historical_valuation||{}; if(!Object.keys(value).length)return '';
     const amount=value.gross_shortfall_value_uah_per_ha;
-    const reason=apiText(value.why)||apiText(value.price_gate?.why);
-    return `<section class="е03-valuation"><h4>Історична валова оцінка</h4>${isApiNumber(amount)?`<strong>${esc(quantityValue(amount))} грн/га</strong>`:`<strong>Не розраховано</strong>`}<p>${esc(apiText(value.what_this_is)||'Вартість фізичного недоотримання оцінюється окремо від майбутньої можливості.')}</p><small>${reason?esc(reason):'Історичний результат не підмінюється майбутнім сценарієм.'}</small></section>`;
+    const reason=d1Reason(value.state)||apiText(value.why)||apiText(value.price_gate?.why);
+    /* ТРЕТІЙ ЕКОНОМІЧНИЙ ПОТІК · показується ПОРУЧ, а не замість.
+       Канонічна історична вартість існує лише під прийнятим еталоном і
+       суворими воротами. Коли вона закрита, а фізичний недобір є,
+       господарство все одно має право бачити ПОРЯДОК ВЕЛИЧИНИ — окремим
+       числом, окремою назвою, без жодного складання. */
+    const ind=season?.indicative_gap_valuation||{};
+    const indAmount=ind.indicative_gap_uah_per_ha;
+    const indReason=d1Reason(ind.valuation_state)||apiText(ind.why)||'';
+    // An indicative UAH figure without its quote date, provider and VAT
+    // status is a misleading price. Show the EXACT price authority that
+    // produced the number, not a generic link to the farm price cabinet.
+    const p=ind.price_gate||{};
+    const priceClass={
+      MARKET_REFERENCE:'ринкове котирування (не продаж господарства)',
+      FARM_APPROVED_REFERENCE:'затверджений господарством ціновий орієнтир',
+      DOCUMENTED_REALISED_SALE:'документована ціна реалізації',
+    }[String(p.price_class||'')]||'клас ціни не передано';
+    const sourceVat=String(p.source_vat_treatment||'');
+    const vatExplanation=sourceVat==='SOURCE_DOES_NOT_STATE_VAT'
+      ?'ПДВ у джерелі не зазначено; робоча ціна без ПДВ — припущення.'
+      :sourceVat==='SOURCE_STATES_VAT_INCLUDED'
+      ?'Джерело подає ціну з ПДВ; для розрахунку взято робочу ціну без ПДВ.'
+      :sourceVat==='SOURCE_STATES_VAT_EXCLUDED'
+      ?'Джерело прямо подає ціну без ПДВ.'
+      :p.ex_vat_assumption
+      ?'Для ціни без ПДВ використано припущення; перевірте джерело.'
+      :'Джерельне трактування ПДВ не передано.';
+    const priceDescription=isApiNumber(indAmount)
+      ?[
+          'Робоча ціна: '+(isApiNumber(p.price_uah_t)?quantityValue(p.price_uah_t)+' грн/т':'суму за тонну не передано'),
+          'Клас: '+priceClass,
+          'Джерело: '+(p.source||'не передано'),
+          'Дата котирування: '+(p.as_of_date||'не передано'),
+          'Базис: '+(p.delivery_basis||'не передано'),
+          vatExplanation,
+          'Версія ціни: '+(p.snapshot_version||'не передано'),
+          'Доказовість фізичного недобору: орієнтовна, низька.',
+        ].join(' · ')
+      :'';
+    const quoteUrl=typeof p.source_url==='string'
+      && /^https:\/\/[^\s<>"']+$/i.test(p.source_url.trim())
+      ?p.source_url.trim():null;
+    const quoteLink=isApiNumber(indAmount)&&quoteUrl
+      ?` <a href="${esc(quoteUrl)}" target="_blank" rel="noopener noreferrer">Першоджерело котирування</a>`
+      :'';
+    const indBlock=Object.keys(ind).length?`<section class="е03-valuation"><h4>Орієнтовна вартість можливого недобору</h4>${isApiNumber(indAmount)?`<strong>${esc(quantityValue(indAmount))} грн/га</strong>`:`<strong>Не розраховано</strong>`}<p>Це орієнтовний масштаб можливого недобору, а не доведена історична втрата, не причина й не майбутній відгук на дію. З канонічною оцінкою не складається.</p><small>${esc([isApiNumber(ind.physical_gap_t_ha)?`Фізичний розрив ${quantityValue(ind.physical_gap_t_ha)} т/га.`:'',indReason].filter(Boolean).join(' '))||'Підстава не передана.'}</small>${priceDescription?`<small class="е03-price-source">${esc(priceDescription)}${quoteLink}</small>`:''}</section>`:'';
+    return `<section class="е03-valuation"><h4>Історична валова оцінка</h4>${isApiNumber(amount)?`<strong>${esc(quantityValue(amount))} грн/га</strong>`:`<strong>Не розраховано</strong>`}<p>${esc(apiText(value.what_this_is)||'Вартість фізичного недоотримання оцінюється окремо від майбутньої можливості.')}</p><small>${reason?esc(reason):'Історичний результат не підмінюється майбутнім сценарієм.'}</small></section>${indBlock}`;
   }
   function coverageMarkup(payload,season) {
     const c=season?.quantitative_coverage||payload?.quantitative_coverage; if(!c)return '';
-    return `<section class="е03-coverage"><h4>Покриття кількісної оцінки</h4><span>${esc(quantityValue(c.quantities_computed))} із ${esc(quantityValue(c.quantities_examined))} розглянутих показників обчислено</span><span>${esc(quantityValue(c.quantities_blocked))} заблоковано з причиною</span>${c.conditional_scenarios!==undefined?`<span>Умовних сценаріїв: ${esc(quantityValue(c.conditional_scenarios))}; у грн: ${esc(quantityValue(c.conditional_scenarios_valued))}</span>`:''}</section>`;
+    return `<section class="е03-coverage"><h4>Покриття кількісної оцінки</h4><span>${esc(quantityValue(c.numeric_values_computed))} із ${esc(quantityValue(c.quantities_examined))} розглянутих показників обчислено</span><span>${esc(quantityValue(c.quantities_blocked))} заблоковано з причиною</span>${c.conditional_scenarios!==undefined?`<span>Умовних сценаріїв: ${esc(quantityValue(c.conditional_scenarios))}; у грн: ${esc(quantityValue(c.conditional_scenarios_valued))}</span>`:''}${c.d1_low_past_money!==undefined?`<span>Окремі LOW-оцінки впливу D1 на врожай у гривнях (норма висіву): минуле ${esc(c.d1_low_past_money)}, майбутнє ${esc(c.d1_low_future_money)}. Оцінки не складаються. Перевитрата насіння показана окремо у «Норма висіву» та до цього лічильника не входить.</span>`:''}${c.d1_genotype_past_money!==undefined?`${season?.directions?.some(d1RateRelease)?'':`<span>Генотип — окрема умовна вартість різниці врожаю: минуле ${esc(c.d1_genotype_past_money)}, майбутнє ${esc(c.d1_genotype_future_money)}.</span>`}<span>Норма за неповних умов — окремі грошові діапазони: минуле ${esc(c.d1_context_past_money)}, майбутнє ${esc(c.d1_context_future_money)}. Це кількість оцінок, не сума гривень.</span>`:''}</section>`;
   }
   function priceCabinetHoldMarkup(payload) {
     const authority=payload?.price_authority;
@@ -1001,10 +1200,1482 @@ window.Фактор03 = (() => {
     const href=`/гроші?господарство=${encodeURIComponent(farm)}`;
     return `<section class="е03-price-hold"><h4>Ціни культур господарства</h4><p>Для господарства визначено ${esc(quantityValue(authority.rows))} записів цін. <a href="${esc(href)}">Відкрити Гроші → Довідники → Ціни продукції</a>: тут редагується єдина таблиця цін цього господарства.</p><small>Ціни іншого господарства не використовуються.</small></section>`;
   }
+  /* D1 · ДВА ГОЛОВНІ ЧИСЛА НАПРЯМУ «ГІБРИД / СОРТ І НОРМА ВИСІВУ».
+     Червоне — орієнтовний історичний недобір усередині конверта Y4.
+     Зелене — умовний валовий потенціал наступного сезону. Вони НЕ
+     складаються і показуються окремими картками. Машинні коди до
+     читача не виходять: кожен має свій український рядок, а якщо
+     рядка немає — показується назване невідоме, а не нуль. */
+  function d1Money(value) {
+    if(value===null||value===undefined||value==='')return null;
+    const число=Number(value);
+    if(!isFinite(число))return null;
+    return `${число.toLocaleString('uk-UA',{minimumFractionDigits:0,maximumFractionDigits:0})} грн/га`;
+  }
+  function d1Tonnes(value) {
+    if(!isApiNumber(value))return null;
+    return `${Number(value).toLocaleString('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2})} т/га`;
+  }
+  /* ── ДИТИНА «НОРМА ВИСІВУ» В АКТИВНОМУ ЕКРАНІ ──────────────────────────
+     ЩО ЦЕ ВИПРАВЛЯЄ. Активний Screen03 показував ОДИН заголовок напряму:
+     `effect.diagnostic_contribution_to_yield_gap_t_ha` під назвою
+     «Орієнтовний історичний недобір». Через це двадцять СПРИЯТЛИВИХ
+     минулих результатів лишались невидимими — у конверті Y4 вони
+     законно дорівнюють нулю, — а генотипове число могло читатись як
+     відповідь про НОРМУ. Кнопок дитин у активному шляху не було зовсім:
+     вони жили лише в legacy-поданні.
+     Тут дитина «Норма висіву» вмикається в активному шляху й показує
+     ВЛАСНІ числа норми: два полюси × два походження доказу, кожне зі
+     своїм знаком, провенансом і причиною відсутності. Геометрія
+     девʼяти пелюсток не змінюється. */
+  /* ОДНЕ ДЖЕРЕЛО ПРАВДИ. Дитини рішення оголошені в `decisionGroups`;
+     другий список тут розійшовся б із деревом при першій же правці
+     назви, і вибір у графі перестав би збігатися з вибором на екрані. */
+  const ПІДПИС_ЕКСПЕРТА='умовна експертна оцінка · низька доказовість';
+  const d1RateChildren=(decisionGroups.find(g=>g.key==='hybrid')||{}).children||[];
+  function d1SignedTonnes(value) {
+    if(!isApiNumber(value))return null;
+    const n=Number(value);
+    const знак=n>0?'+':'';
+    return `${знак}${n.toLocaleString('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2})} т/га`;
+  }
+  function d1SignedMoney(value, decimals=0) {
+    if(value===null||value===undefined||value==='')return null;
+    const n=Number(value);
+    if(!isFinite(n))return null;
+    const знак=n>0?'+':'';
+    return `${знак}${n.toLocaleString('uk-UA',{minimumFractionDigits:0,maximumFractionDigits:decimals})} грн/га`;
+  }
+
+  function d1ConditionalMoneyMarkup(m) {
+    if(!m)return '';
+    if(m.money_withheld_because)return `<p class="е03-expert-money-absent">Гривні не визначено: ${esc(m.money_withheld_because)}.</p>`;
+    const value=d1SignedMoney(m.signed_uah_per_ha);
+    if(value===null)return '';
+    const lo=d1SignedMoney(m.signed_low_uah_per_ha),hi=d1SignedMoney(m.signed_high_uah_per_ha);
+    const range=lo!==null&&hi!==null?` Діапазон: ${esc(lo)} … ${esc(hi)}.`:'';
+    const p=m.price_provenance||{};
+    const price=p.price_uah_t!==undefined?` Ціна: ${esc(p.price_uah_t)} грн/т, станом на ${esc(p.as_of_date||'дату з таблиці цін')}; ${esc(/ex.?vat/i.test(p.vat_status||'')?'без ПДВ (робоча ціна)':p.vat_status||'базис з таблиці цін')}.`:'';
+    const cls=Number(m.signed_uah_per_ha)>0?'positive':Number(m.signed_uah_per_ha)<0?'negative':'neutral';
+    return `<p class="е03-expert-money ${cls}"><b>${esc(value)}</b> · умовна валова оцінка LOW.${range}${price} Не доведений збиток і не чистий прибуток; з іншими складовими не додається.${m.modelled_input?' Залежить також від модельної М1000.':''}</p>`;
+  }
+
+  function d1SeparateMoneyMarkup(m) {
+    if(!m)return '';
+    const label=m.label_uk||'Умовна вартість діапазону врожаю';
+    if(m.money_withheld_because)return `<p class="е03-conditional-money unknown">${esc(label)}: не розраховано. ${esc(d1CellReason(m.money_withheld_because)||m.money_withheld_because)}</p>`;
+    const value=d1SignedMoney(m.signed_uah_per_ha,2);
+    const lo=d1SignedMoney(m.signed_low_uah_per_ha,2),hi=d1SignedMoney(m.signed_high_uah_per_ha,2);
+    const range=lo!==null&&hi!==null?`${lo} … ${hi}`:null;
+    if(value===null&&range===null)return '';
+    const p=m.price_provenance||{};
+    const price=isApiNumber(p.price_uah_t)?` Ціна господарства: ${quantityValue(p.price_uah_t)} грн/т; ${p.as_of_date||'дата не передана'}; ${/ex.?vat/i.test(p.vat_status||'')?'без ПДВ':p.vat_status||'базис ціни не передано'}.`:'';
+    return `<p class="е03-conditional-money"><b>${esc(label)}: ${esc(value??range)}</b> · LOW — низька впевненість.${value!==null&&range!==null?` Діапазон: ${esc(range)}.`:''} ${esc(m.meaning_uk||'Грошовий масштаб умовного діапазону.')} ${esc(price)} Не доведений збиток і не чистий прибуток. Минуле, майбутнє, генотип та норму не додають.</p>`;
+  }
+  function d1ContextScenariosMarkup(c) {
+    if(!c)return '';
+    const n=x=>isApiNumber(x)?num(Number(x),3):'—';
+    const labels={field_group:'Група поля',sowing_stage:'Строк сівби',genotype_subtype:'Тип насіння',weather_or_emergence_context:'Погодні та стартові умови'};
+    const title=c.horizon==='past'?'Неповні умови минулого сезону':'Неповні умови майбутнього сценарію';
+    const percent=c.loss_percent_range;
+    const tonnes=c.signed_t_ha_range;
+    const inputs=Object.entries(c.scenario_domains||{}).map(([k,v])=>`${labels[k]||k}: ${v.join(' / ')}`).join('; ');
+    const rows=(c.scenarios||[]).map(x=>{
+      const assumptions=Object.entries(x.assumptions||{}).map(([k,v])=>`${labels[k]||k}: ${v}`).join('; ')||'Відомі умови';
+      const a=x.assessment||{},p=a.loss_percent;
+      const effect=p?`${n(p.min)}…${n(p.max)} %`:'Числовий ефект не встановлено';
+      return `<tr><td>${esc(x.scenario_id)}</td><td>${esc(assumptions)}</td><td>${d1OwnerResultMarkup(a,x.why)}${esc(effect)}</td></tr>`;
+    }).join('');
+    const basis=c.yield_basis?`<p>Основа врожаю: ${esc(n(c.yield_basis.yield_t_ha))} т/га — ${c.horizon==='past'?'факт вибраного сезону':'медіана власної історії цієї культури'}.</p>`:'';
+    return `<section class="е03-context-scenarios"><h5>${esc(title)} · LOW</h5><p><b>${esc(c.common_verdict||'Єдиного висновку не встановлено')}</b>. ${esc(c.why||'')}</p>`
+      +`<p>Перевірено ${esc(c.evaluated_count)} із ${esc(c.variant_count)} допустимих варіантів. ${esc(inputs)}</p>`
+      +(percent?`<p>Повний умовний діапазон відгуку: <b>${esc(n(percent.min))}…${esc(n(percent.max))} %</b>.</p>`:'')
+      +(tonnes?`<p>Умовна різниця врожаю: <b>${esc(d1SignedTonnes(tonnes.min))} … ${esc(d1SignedTonnes(tonnes.max))}</b>.</p>${basis}`:c.tonnes_missing_reason?`<p>${esc(c.tonnes_missing_reason)}</p>`:'')
+      +d1SeparateMoneyMarkup(c.conditional_money_valuation)
+      +`<p>Варіанти не усереднювали; середнього числа та ймовірностей не призначали. Це припущення про невідомі умови, а не виправлення записаних фактів.</p>`
+      +(c.clarifications?.length?`<p>Для уточнення: ${esc(c.clarifications.join('; '))}.</p>`:'')
+      +`<details><summary>Усі варіанти та причини обмежень</summary><table><thead><tr><th>№</th><th>Припущення</th><th>Результат</th></tr></thead><tbody>${rows}</tbody></table></details></section>`;
+  }
+  function d1OwnRateFutureMarkup(cell) {
+    const b=cell.future_yield_baseline||{},f=cell.future_conditions||{};
+    const value=d1SignedTonnes(cell.signed_t_ha);
+    const rows=(cell.comparison_records||[]).map(r=>`<tr><td>${esc(r.field)}</td><td>${esc(r.season)}</td><td>${r.arm==='recorded'?'записана група':'альтернативна група'}</td><td>${esc(d1RateNumber(r.rate,r.rate_unit))}</td><td>${esc(isApiNumber(r.yield_c_ha)?num(r.yield_c_ha/10,3):'—')}</td></tr>`).join('');
+    return `<div class="е03-rate-cell"><span>Дані господарства · майбутній умовний сценарій · LOW</span>`
+      +(value!==null?`<strong>${esc(value)}</strong>`:`<em>Число не встановлено</em><small>${esc(d1CellReason(cell.why_absent)||cell.why_absent||'Немає придатного порівняння.')}</small>`)
+      +(isApiNumber(b.yield_t_ha)?`<small>Окрема основа: ${esc(num(b.yield_t_ha,3))} т/га; медіана власних урожаїв культури за сезони ${esc((b.source_seasons||[]).join(', '))}.</small>`:'')
+      +`<small>Погода сценарію: ${esc(f.class||'не визначена')}. Плюс — умовний приріст; мінус — ризик зниження. Це не прогноз і не призначення точної норми.</small>`
+      +`<details><summary>Власне порівняння й підстава переносу</summary><p>${esc(cell.comparison_context||'Придатного завершеного порівняння не знайдено.')}</p><p>${esc(cell.arithmetic||'')}</p><ul>${(cell.assumptions||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`
+      +`<table><thead><tr><th>Поле</th><th>Сезон</th><th>Група</th><th>Норма</th><th>Урожай, т/га</th></tr></thead><tbody>${rows}</tbody></table></details>`
+      +`<small>${esc(cell.money_withheld_because||'Грошової оцінки цього внутрішнього сценарію немає.')}</small></div>`;
+  }
+  function d1OriginCell(cell,origin) {
+    if(cell?.method_id==='OWN_RATE_CONDITIONAL_TRANSFER_V1')return d1OwnRateFutureMarkup(cell);
+    const підпис=origin==='INTERNAL_FARM_EVIDENCE'?'Дані господарства':'Світова бібліотека';
+    if(cell?.owner_expert_assessment&&cell?.computed_from!=='PUBLISHED_TRANSFERABLE_CONTRAST'){
+      const a=cell.owner_expert_assessment;
+      const band=isApiNumber(a.reference_low)&&isApiNumber(a.reference_high)
+        ? `<small>Орієнтир: ${esc(d1RateNumber(a.reference_low,'SOWN_SEEDS_PER_HA'))} – ${esc(d1RateNumber(a.reference_high,'SOWN_SEEDS_PER_HA'))}</small>`:'';
+      const tonnes=isApiNumber(cell.signed_t_ha)
+        ? `<small>Умовний перерахунок: ${esc(d1SignedTonnes(cell.signed_t_ha))}; ${cell.pole==='FUTURE_CONDITIONAL'?'не гарантований приріст':'не доведена втрата'}.</small>`:'';
+      return `<div class="е03-rate-cell"><span>Зовнішня експертна оцінка · LOW</span>${cell.context_scenarios?d1ContextScenariosMarkup(cell.context_scenarios):d1OwnerResultMarkup(a,cell.owner_context_missing_reason)}${band}${tonnes}${cell.context_scenarios?'':d1ConditionalMoneyMarkup(cell.owner_money_valuation)}${cell.owner_count_is_modelled?'<small>Кількість насінин залежить від модельної М1000.</small>':''}<small>Погоджений пакет v2; експертний діапазон, не статистичний інтервал.</small></div>`;
+    }
+    const т=d1SignedTonnes(cell?.signed_t_ha);
+    /* ЗАХИСТ У ГЛИБИНУ. Рушій уже ухвалює рішення про гривню один раз
+       на клітину, і названа заборона виключає число. Та якби payload
+       колись приніс і те, і те, екран друкує ПРИЧИНУ, а не гроші:
+       суперечність читачеві не показуємо. */
+    const грн=cell?.money_withheld_because?null:d1SignedMoney(cell?.signed_uah_per_ha);
+    const знак=isApiNumber(cell?.signed_t_ha)?(Number(cell.signed_t_ha)>0?'positive':(Number(cell.signed_t_ha)<0?'negative':'neutral')):'unknown';
+    /* СПАД НІКОЛИ НЕ ПОДАЄТЬСЯ ЗИСКОМ: мінус несе власний клас і
+       власний підпис, і валовий плюс для нього не друкується. */
+    const спад=isApiNumber(cell?.possible_negative_signed_downside_t_ha)&&Number(cell.possible_negative_signed_downside_t_ha)<0
+      ? `<small class="е03-rate-downside">Можливий спад: ${esc(d1SignedTonnes(cell.possible_negative_signed_downside_t_ha))} — це ризик, не зиск.</small>`:'';
+    const гроші_нема=cell?.money_withheld_because
+      ? `<small>${esc(d1CellReason(cell.money_withheld_because))}</small>`:'';
+    /* Клас і сила — РІЗНІ речі, і кожна має власне українське імʼя.
+       Через загальний `apiText` клас відкидався технічним фільтром, а
+       сила друкувалась як «LOW». */
+    const якість=[d1Classes[String(cell?.evidence_class||'').trim()]||apiText(cell?.evidence_class),
+                  d1Strength(cell?.evidence_strength)].filter(Boolean).join(' · ');
+    /* ЧИМ ПОРАХОВАНА КЛІТИНА · частина самої клітини. Опублікований
+       вимір і експертна крива — різні речі, і читач мусить бачити, яка
+       з них дала це число, не розгортаючи нічого. */
+    const чим={
+      PUBLISHED_TRANSFERABLE_CONTRAST:'опублікований контраст',
+      OWNER_AUTHORISED_LOW_EXPERT_MODEL:'експертна крива, низька доказовість',
+    }[String(cell?.computed_from||'').trim()];
+    const чутл=isApiNumber(cell?.signed_low_t_ha)&&isApiNumber(cell?.signed_high_t_ha)
+      ? `<small>чутливість ${esc(d1SignedTonnes(cell.signed_low_t_ha))} … ${esc(d1SignedTonnes(cell.signed_high_t_ha))} · експертна, не довірчий інтервал</small>`:'';
+    /* ПРИСУД ПРО НОРМУ — ЗМІСТ КЛІТИНИ, А НЕ ПРИКРАСА. Там, де числа
+       немає через ПРИДАТНІСТЬ або через плато, клітина мусить казати
+       саме це: «не встановлено» без присуду читалось би так, ніби про
+       норму нічого не з'ясовано. */
+    const присуд=d1RateVerdict(cell?.rate_suitability);
+    const довідкаКл=isApiNumber(cell?.condition_reference_low)&&isApiNumber(cell?.condition_reference_high)
+      ? `<small>довідка умов ${esc(d1RateNumber(cell.condition_reference_low,cell.condition_reference_unit))} – ${esc(d1RateNumber(cell.condition_reference_high,cell.condition_reference_unit))}</small>`:'';
+    const побудова=[
+      cell?.no_opposite_endpoint_was_chosen_to_manufacture_a_positive
+        ? '<small>знак узято з присуду про записану норму, а не з вибору протилежного краю</small>':'',
+      isApiNumber(cell?.sensitivity_signed_t_ha)
+        ? `<small>помічена чутливість: ${esc(d1SignedTonnes(cell.sensitivity_signed_t_ha))} · риск-читання, не знахідка</small>`:'',
+      cell?.they_must_never_be_summed
+        ? '<small>минулий і майбутній полюси — одна величина, прочитана двічі; вони не додаються</small>':'',
+    ].join('');
+    const межа=isApiNumber(cell?.detection_bound_t_ha)&&cell?.source_reported_only_a_detection_bound
+      ? `<small class="е03-rate-bound">Опубліковане джерело дало лише МЕЖУ ${esc(d1SignedTonnes(cell.detection_bound_t_ha))}, не число${cell.expert_estimate_exceeds_the_source_detection_bound?'; експертна оцінка цю межу ПЕРЕВИЩУЄ':''}.</small>`:'';
+    const джерело=cell?.source&&cell.source.doi?`<small>DOI ${esc(cell.source.doi)}</small>`:'';
+    const конфлікт=cell?.expert_model_state==='SOURCE_DOES_NOT_ESTABLISH_RATE_MISFIT_FOR_THIS_CONTEXT'
+      ? '<small>Джерело дає різні напрями ефекту за гібридом та удобренням; пояснення — у присуді про норму вище. Порожнє число не є нулем.</small>':'';
+    const тіло=т
+      ? `<strong class="${знак}">${esc(т)}</strong>${грн?`<b>${esc(грн)}</b>`:''}${спад}${гроші_нема}`
+      : присуд
+        ? `<em class="е03-rate-verdict ${присуд.тон}">${esc(присуд.слово)}</em><small>${esc(присуд.пояснення)}</small>`
+        : `<em>Не встановлено</em><small>${esc(d1CellReason(cell?.why_absent)||'причина не названа')}</small>`;
+    return `<div class="е03-rate-cell ${знак}"><span>${esc(підпис)}</span>${тіло}${конфлікт}${якість?`<small>${esc(якість)}</small>`:''}${чим?`<small>порахована: ${esc(чим)}</small>`:''}${чутл}${довідкаКл}${побудова}${межа}${джерело}</div>`;
+  }
+  function d1RatePoleMarkup(matrix,pole,key) {
+    const cells=matrix?.[key]||{};
+    const назва=(matrix?.pole_labels_uk||{})[pole]||key;
+    return `<div class="е03-rate-pole"><h5>${esc(назва)}</h5>${d1OriginCell(cells['INTERNAL_FARM_EVIDENCE'],'INTERNAL_FARM_EVIDENCE')}${d1OriginCell(cells['EXTERNAL_LIBRARY_EVIDENCE'],'EXTERNAL_LIBRARY_EVIDENCE')}</div>`;
+  }
+  /* ── ЕКСПЕРТНИЙ ВІДГУК НОРМИ · ОКРЕМИЙ БЛОК, ОКРЕМИЙ ПІДПИС ──────
+     Owner GO 2026-10-11. Це НЕ клітина 2×2 і не вимір: власна роль,
+     власний рівень доказовості, власний потік грошей. Підпис «умовна
+     експертна оцінка · низька доказовість» стоїть у заголовку, а не
+     дрібним шрифтом унизу.
+
+     Два читання показуються ОБА. Перше — рух до оптимуму моделі, і
+     поруч із ним прямо сказано, що воно невідʼємне ЗА ПОБУДОВОЮ. Друге
+     — рух у протилежний бік, і воно відʼємне. Без другого екран казав
+     би «будь-яка зміна норми додає врожай». */
+  /* ПРИСУД ПРО ЗАПИСАНУ НОРМУ. Власник питає не «що було б при 65
+     тисячах», а «ми посіяли 80 — для цих умов це правильно чи
+     неправильно». Тому в дитині норми першим стоїть присуд, а число —
+     лише там, де воно захищуване. */
+  const d1RateVerdicts={
+    RECORDED_RATE_IS_SUITABLE_FOR_THESE_CONDITIONS:{
+      слово:'норма підходить цим умовам',тон:'neutral',
+      пояснення:'Записана норма лежить у межах довідки для умов цього поле-сезону. Отже норма не була тим, що стримало цей сезон. Захищуваної суми «заробив» тут НЕ називаємо: придатна норма кредиту за цією моделлю не отримує, і це НЕ те саме, що нульовий вплив.'},
+    RECORDED_RATE_IS_BELOW_THE_CONDITION_REFERENCE:{
+      слово:'норма НИЖЧЕ довідки умов',тон:'negative',
+      пояснення:'Записана норма нижча за довідку для цих умов, і модель тримає на цьому боці недосівний дефіцит. Число поруч — це те, чого нормі НЕ ВИСТАЧИЛО проти довідки: гіпотетичне діагностичне читання, а не доведена історична втрата.'},
+    RECORDED_RATE_IS_ABOVE_THE_CONDITION_REFERENCE:{
+      слово:'норма ВИЩЕ довідки умов',тон:'negative',
+      пояснення:'Записана норма вища за довідку для цих умов, і модель тримає на цьому боці пересівний дефіцит. Число поруч — те, чого нормі не вистачило проти довідки, а не доведена втрата.'},
+    RECORDED_RATE_IS_ABOVE_THE_REFERENCE_BUT_NO_PENALTY_IS_SUPPORTED:{
+      слово:'норма вище довідки · кари джерело не бачило',тон:'unknown',
+      пояснення:'Записана норма вища за довідку, але верхній бік кривої тут оголошений ПЛАТО: спаду джерело не спостерігало. Кари, якої ніхто не міряв, ми не нараховуємо — і нуля замість неї не малюємо.'},
+    RESPONSE_IS_FLAT_OR_UNDETECTABLE_FOR_THESE_CONDITIONS:{
+      слово:'відгук плоский або невиявний',тон:'unknown',
+      пояснення:'Для таких умов джерело різниці від норми не виявило. Це МЕЖА ЧУТЛИВОСТІ джерела, а не доведений нуль і не «норма була доброю»: питання ставилось, і відповідь — що видимої різниці тут немає.'},
+    SUITABILITY_IS_NOT_ASSESSABLE_FOR_THIS_FIELD_SEASON:{
+      слово:'придатність не оцінювана',тон:'unknown',
+      пояснення:'Присуду про норму тут винести не з чого, і причина названа окремо. Це не нуль і не «все гаразд».'},
+    /* Входження у ВИПРОБУВАНУ смугу не є присудом придатності. Там, де
+       джерело рекомендованої смуги для цієї страти не друкує, присуд
+       прямо оголошується не винесеним — а не підмінюється словом
+       «підходить». */
+    SUITABILITY_NOT_ASSESSED_NO_AGRONOMIC_REFERENCE_EXISTS:{
+      слово:'придатність НЕ оцінюється · агрономічного орієнтира немає',тон:'unknown',
+      пояснення:'Записана норма лежить усередині смуги, яку джерело ВИПРОБУВАЛО, і це дозволяє рахувати контраст проти названої альтернативи. Але рекомендованої смуги для цих умов джерело не друкує, тому придатність самої норми не оцінюється — ні як придатна, ні як непридатна. Можливий недобір від рішення про норму цим НЕ виключений.'},
+  };
+  /* ── ЧИМ Є СМУГА · РЕКОМЕНДАЦІЄЮ АБО МЕЖАМИ ДОСЛІДУ ──────────────
+     Без цього рядка читач бачив смугу «100 000 – 1 600 000» і читав її
+     як пораду. Шістнадцятикратний розмах випробуваних доз порадою не
+     є, і екран мусить це казати словом. */
+  const d1RefKindWords={
+    SOURCE_RECOMMENDED_BAND_FOR_THIS_STRATUM:
+      'це смуга, яку named джерело САМО рекомендує для оголошених умов',
+    TESTED_SUPPORT_EXTREMES_ONLY:
+      'це лише нижнє й верхнє плеча, які джерело ВИПРОБУВАЛО — не смуга доброї практики',
+  };
+  function d1ReferenceKindMarkup(e) {
+    const o=e?.agronomic_reference;
+    const рід=String(e?.condition_reference_kind||'').trim();
+    if(!рід&&!o)return '';
+    const слова=d1RefKindWords[рід];
+    const опора=e?.numerically_supported_domain||{};
+    const межі=(isApiNumber(опора.low)&&isApiNumber(опора.high))
+      ? ` Числова опора моделі: <b>${esc(d1RateNumber(опора.low,опора.unit))} – ${esc(d1RateNumber(опора.high,опора.unit))}</b> — усередині неї модель вміє РАХУВАТИ, і це не те саме, що придатність.`:'';
+    const чому=(o&&o.exists===false&&o.why_absent)
+      ? ` ${esc(apiText(o.why_absent))}`
+      : (o&&o.justification?` Підстава смуги: ${esc(apiText(o.justification))}`:'');
+    return `<p class="е03-expert-refkind">Чим є ця смуга: ${esc(слова||рід||'рід смуги не оголошено')}.${чому}${межі}</p>`;
+  }
+  const d1RateVerdict=value=>d1RateVerdicts[String(value||'').trim()]||null;
+  /* ПРИДАТНІСТЬ ВХОДІВ. Координатор #6108302230 §2: межу треба
+     РОЗКРИТИ, а не вдавати, що вимір «врахований». Тому рівень видно,
+     і поруч сказано, яких вимірів смуга чутливості не покриває. */
+  const d1RateApplicability={
+    MATCHED_ON_EVERY_DIMENSION_THE_STRATUM_USES:'модель використала всі виміри, якими вона керується',
+    MATCHED_BUT_READ_DIMENSIONS_STAY_OUTSIDE_THE_MODEL:'частина прочитаних вимірів лежить ПОЗА моделлю',
+    MATCHED_WHILE_MOST_READ_DIMENSIONS_ARE_ABSENT_OR_UNUSED:'більшість прочитаних вимірів відсутня або поза моделлю',
+  };
+  const d1Dimensions={
+    growing_season_precipitation_mm:'опади вегетації',
+    season_et0_mm:'випаровуваність сезону',
+    heat_sum_above_10:'сума тепла понад 10 °C',
+    solar_radiation_mj_m2:'сонячна радіація',
+    days_tmax_over_30:'днів понад 30 °C',
+    cation_exchange_capacity:'ємність катіонного обміну',
+    organic_matter_percent:'органічна речовина',
+    soil_ph:'pH ґрунту',
+    soil_texture_class:'гранулометричний клас',
+    row_spacing_cm:'міжряддя',
+    recorded_sowing_date:'дата сівби',
+    nitrogen_kg_ha:'внесений азот',
+    measured_soil_zone_count:'виміряних ґрунтових зон',
+  };
+  const d1Dimension=v=>d1Dimensions[String(v||'').trim()]||String(v||'');
+  const d1ExpertStates={
+    RECORDED_RATE_IS_SUITABLE_FOR_THESE_CONDITIONS:'',
+    RECORDED_RATE_IS_BELOW_THE_CONDITION_REFERENCE:'',
+    RECORDED_RATE_IS_ABOVE_THE_CONDITION_REFERENCE:'',
+    RECORDED_RATE_IS_ABOVE_THE_REFERENCE_BUT_NO_PENALTY_IS_SUPPORTED:'',
+    NO_EXPERT_MODEL_FOR_THIS_CROP_GROUP:'Для цієї культури експертної моделі відгуку не оголошено.',
+    NO_RECORDED_SEEDING_RATE_FOR_THIS_FIELD_SEASON:'Норму висіву на цьому поле-сезоні не записано; історичної норми тут не вигадуємо.',
+    NO_MEASURED_YIELD_TO_SCALE_THE_RELATIVE_RESPONSE:'Відносний відгук є, але немає виміряного врожаю, щоб перевести його в тонни.',
+    RATE_IS_A_MASS_AND_NO_THOUSAND_SEED_WEIGHT_IS_RECORDED:'Норму записано масою на гектар. Ні маси тисячі насінин, ні схожості в даних немає, тому кількість насінин із маси не виводиться — і не вигадується.',
+    RATE_IS_OUTSIDE_THE_MODEL_SUPPORT:'Записана норма лежить поза опорою моделі. За межі дослідженого модель не продовжується.',
+    RATE_UNIT_DOES_NOT_MATCH_THE_MODEL_BASIS:'Одиниця записаної норми не та, в якій оголошена модель; перевідного правила між ними немає.',
+    NO_STRATUM_CONDITION_MATCHES_THIS_FIELD_SEASON:'Жодна оголошена умова страти не виконується на цьому поле-сезоні, і жодна не застосовується за замовчуванням.',
+    THE_STRATUM_ITSELF_REPORTS_NO_DETECTABLE_EFFECT:'Для таких умов джерело не виявило значущого впливу норми. Це МЕЖА ЧУТЛИВОСТІ джерела, а не доведений нуль.',
+  };
+  const d1RateUnits={
+    SOWN_SEEDS_PER_HA:'посіяних насінин/га',
+    SOWN_SEEDS_PER_SQ_M:'посіяних насінин/м²',
+    ESTABLISHED_PLANTS_PER_HA:'рослин/га',
+    ESTABLISHED_PLANTS_PER_SQ_M:'рослин/м²',
+    GERMINABLE_SEEDS_PER_SQ_M:'схожих насінин/м²',
+    PURE_LIVE_SEEDS_PER_SQ_M:'чистих живих насінин/м²',
+    SOWN_KG_PER_HA:'кг/га',
+  };
+  const d1RateUnit=value=>d1RateUnits[String(value||'').trim()]||'';
+  function d1RateNumber(value,unit) {
+    if(!isApiNumber(value))return 'не встановлено';
+    const n=Number(value);
+    const текст=n>=10000
+      ? (n/1000).toLocaleString('uk-UA',{maximumFractionDigits:1})+' тис.'
+      : n.toLocaleString('uk-UA',{maximumFractionDigits:1});
+    return `${текст} ${d1RateUnit(unit)}`.trim();
+  }
+  const d1RateSeats={
+    RECORDED_RATE_IS_BELOW_THE_ADVISORY_BAND:'записане число НИЖЧЕ довідкової смуги',
+    RECORDED_RATE_IS_INSIDE_THE_ADVISORY_BAND:'записане число В МЕЖАХ довідкової смуги',
+    RECORDED_RATE_IS_ABOVE_THE_ADVISORY_BAND:'записане число ВИЩЕ довідкової смуги',
+  };
+  /* ПОХІДНА КІЛЬКІСТЬ ІЗ МАСИ · дозвіл Власника §5. Дозвіл не на
+     число, а на ОКРЕМУ похідну оцінку з пронесеною невизначеністю,
+     тому в інтерфейсі це завжди ІНТЕРВАЛ із оголошеним припущенням. */
+  const d1DerivedStates={
+    DERIVED_COUNT_INTERVAL_LIES_WHOLLY_INSIDE_THE_SUPPORT:'увесь похідний інтервал лежить у перевіреній опорі',
+    DERIVED_COUNT_INTERVAL_LIES_WHOLLY_OUTSIDE_THE_SUPPORT:'увесь похідний інтервал лежить ПОЗА перевіреною опорою',
+    DERIVED_COUNT_INTERVAL_STRADDLES_THE_SUPPORT_BOUNDARY:'похідний інтервал ПЕРЕТИНАЄ межу опори',
+    NO_DEFENSIBLE_THOUSAND_SEED_WEIGHT_ANCHOR_FOR_THIS_CROP:'захищуваного якоря маси тисячі насінин для цієї культури немає',
+    THE_SECOND_CONVERSION_ASSUMPTION_HAS_NO_ANCHOR:'друге припущення перетворення без якоря',
+  };
+  function d1DerivedMarkup(e) {
+    const d=e?.derived_count_from_mass;
+    if(!d)return '';
+    const стан=d1DerivedStates[String(d.state||'').trim()];
+    const інтервал=isApiNumber(d.derived_low)&&isApiNumber(d.derived_high)
+      ? `<p class="е03-derived-interval">Похідна кількість із маси: <b>${esc(d1RateNumber(d.derived_low,d.target_basis))} – ${esc(d1RateNumber(d.derived_high,d.target_basis))}</b> за припущеної маси тисячі насінин ${esc(String((d.thousand_seed_weight_assumed_g||[]).join('–')))} г${d.second_assumption_range?` і польової схожості ${esc(String(d.second_assumption_range.map(v=>Math.round(v*100)+' %').join('–')))}`:''}. Перевірена опора моделі: ${esc(d1RateNumber(d.support_low,d.target_basis))} – ${esc(d1RateNumber(d.support_high,d.target_basis))}.</p>`:'';
+    return `<div class="е03-derived"><p class="е03-derived-state">${esc(стан||'стан похідного перетворення не названо')}.</p>${інтервал}
+      <p class="е03-derived-note">Це ОКРЕМА похідна оцінка низької доказовості, а НЕ виміряна кількість насінин.${d.rests_on_an_assumed_tsw_not_a_measured_one===false
+          ? ' Маса тисячі насінин ПАРТІЇ тут виміряна, тому інтервал стискається в точку, а перетворення маси в кількість є перетворенням одиниці, а не підстановкою припущення.'
+          : ' Виміру маси тисячі насінин для ЦІЄЇ партії в даних немає, тому її значення припущене; це твердження про цей запис, а не про господарство взагалі.'} Записана норма лишається в кілограмах такою, як її записали. Відповідь тут — весь інтервал, а не його середина.</p>
+      <details class="е03-derived-why"><summary>Звідки припущення?</summary>${d.thousand_seed_weight_source?`<p>${esc(d.thousand_seed_weight_source)}</p>`:''}${d.thousand_seed_weight_doi?`<p>DOI ${esc(d.thousand_seed_weight_doi)}</p>`:''}${d.thousand_seed_weight_primary_source_read===false?'<p>Повний текст цього джерела з цього середовища недосяжний: діапазон прочитано з реферату, і це сказано тут, а не замовчано.</p>':''}${d.what_the_tsw_source_does_not_give?`<p><b>Чого джерело НЕ дає:</b> ${esc(d.what_the_tsw_source_does_not_give)}</p>`:''}${d.second_assumption_source?`<p><b>Друге припущення (${esc(d.second_assumption||'')}):</b> ${esc(d.second_assumption_source)}</p>`:''}${d.why?`<p>${esc(d.why)}</p>`:''}${d.why_this_state?`<p>${esc(d.why_this_state)}</p>`:''}</details></div>`;
+  }
+  /* GO §C: там, де числа бути не може, поле-сезон не лишається в тиші —
+     поруч із названою відмовою стоїть агрономічна довідка В ТІЙ САМІЙ
+     одиниці. Довідка нічого не рахує: ні тонн, ні гривень, ні оптимуму,
+     і відношення до смуги тут — не присуд практиці. */
+  /* ── СЦЕНАРІЙ ПРИПУЩЕНОЇ М1000 · ОКРЕМИЙ КАНАЛ, НЕ ФАКТ ──────────
+     ЩО БУЛО НЕ ТАК. `modelled_tsw_scenario` рахувався й виходив у
+     payload, а екран показував лише ПОХІДНУ КІЛЬКІСТЬ із
+     `derived_count_from_mass` — тобто інтервал насінин без жодного
+     умовного ефекту. Читач бачив припущення й не бачив, що воно дає.
+
+     Фактичний канал тут не торкається: `D18` лишається, записана маса
+     лишається в кілограмах, а припущена М1000 не стає виміряною.
+     Відповідь — весь інтервал, а не його середина, і підсмуга М1000,
+     яка лишає кількість в опорі, названа прямо. */
+  const d1TswStates={
+    MODELLED_TSW_SCENARIO_ESTIMATED:'умовний ефект обчислено на припущеній М1000',
+    MODELLED_TSW_SCENARIO_PRODUCED_NO_NUMBER:'сценарій числа не дав',
+    NO_DERIVED_INTERVAL_SO_NO_SCENARIO:'похідного інтервалу немає, тому сценарій ні на чому будувати',
+    DERIVED_INTERVAL_IS_WHOLLY_OUTSIDE_THE_SUPPORT_SO_NO_SCENARIO:
+      'весь похідний інтервал поза випробуваною опорою моделі — там рахувати означало б екстраполювати',
+  };
+  const d1TswEndpoints={
+    DERIVED_LOW_COUNT_CLIPPED_TO_SUPPORT:'нижній кінець похідної кількості (у опорі)',
+    DERIVED_HIGH_COUNT_CLIPPED_TO_SUPPORT:'верхній кінець похідної кількості (у опорі)',
+    INTERIOR_CURVE_ANCHOR:'внутрішня вершина кривої',
+    INTERIOR_RESPONSE_KNOT:'внутрішня опорна точка кривої',
+  };
+  function d1TswScenarioMarkup(e) {
+    const с=e?.modelled_tsw_scenario;
+    if(!с)return '';
+    const стан=d1TswStates[String(с.state||'').trim()];
+    const маса=isApiNumber(с.recorded_mass_is_kept_as_recorded)
+      ? `<p class="е03-tsw-mass">Записана маса лишається як записано: <b>${esc(d1RateNumber(с.recorded_mass_is_kept_as_recorded,с.recorded_mass_unit))}</b>. Її ніхто не переводив: похідна кількість стоїть в ІНШОМУ базисі й поруч, а не замість неї.</p>`:'';
+    const мтн=(с.assumed_tsw_g||[]).length
+      ? `<p class="е03-tsw-assumed">Припущена маса тисячі насінин: <b>${esc((с.assumed_tsw_g||[]).join('–'))} г</b>${с.assumed_tsw_role?` <small>(роль: ${esc(String(с.assumed_tsw_role))})</small>`:''}${с.assumed_tsw_source_url?` <small>джерело: ${esc(String(с.assumed_tsw_source_url))}</small>`:''}. Це ПРИПУЩЕННЯ, а не вимір партії; підтверджене значення партії його замінює.</p>`:'';
+    const кільк=(с.derived_count_interval||[]).length===2&&isApiNumber(с.derived_count_interval[0])
+      ? `<p class="е03-tsw-derived">Похідна кількість: <b>${esc(d1RateNumber(с.derived_count_interval[0],с.derived_count_unit))} – ${esc(d1RateNumber(с.derived_count_interval[1],с.derived_count_unit))}</b>${с.formula?` <small>${esc(String(с.formula))}</small>`:''}.</p>`:'';
+    const відсік=с.interval_was_clipped_to_the_support&&(с.clipped_count_interval||[]).length===2
+      ? `<p class="е03-tsw-clip">Оцінюється лише та частина інтервалу, яка справді в опорі: <b>${esc(d1RateNumber(с.clipped_count_interval[0],с.derived_count_unit))} – ${esc(d1RateNumber(с.clipped_count_interval[1],с.derived_count_unit))}</b>${(с.tsw_subrange_that_puts_the_count_inside_the_support_g||[]).length===2?`, і дає її підсмуга М1000 <b>${esc((с.tsw_subrange_that_puts_the_count_inside_the_support_g||[]).join('–'))} г</b>`:''}. ${esc(apiText(с.why_clipping_is_not_extrapolation)||'')}</p>`:'';
+    const рядки=(с.effects_by_derived_rate||с.effects_by_derived_endpoint||[]).map(к=>{
+      const є=isApiNumber(к.signed_delta_y_t_ha);
+      const n=є?Number(к.signed_delta_y_t_ha):null;
+      const тон=n===null?'neutral':n>0?'positive':n<0?'negative':'neutral';
+      const альтНазва=(к.alternative_applicability==='TESTED_SUPPORT_EDGE_NOT_A_RECOMMENDATION')
+        ? `${esc(d1TswAltWords[к.alternative]||к.alternative)} <small>(край ЛИШЕ випробуваної смуги, не рекомендація джерела)</small>`
+        : esc(d1TswAltWords[к.alternative]||к.alternative);
+      return `<li><b>${esc(d1TswEndpoints[к.derived_endpoint]||к.derived_endpoint)}</b> ${esc(d1RateNumber(к.derived_rate,с.derived_count_unit))} проти ${альтНазва} ${esc(d1RateNumber(к.alternative_rate,с.derived_count_unit))}: `
+        +(є?`<strong class="${тон}">${esc(d1SignedTonnes(к.signed_delta_y_t_ha))}</strong>`
+            :`<em class="е03-expert-absent">числа немає — ${esc(apiText(к.state)||'')}${к.why?` · ${esc(apiText(к.why))}`:''}</em>`)
+        +'</li>';}).join('');
+    const показСмуги=межі=>{
+      if(!Array.isArray(межі)||межі.length!==2||!межі.every(isApiNumber))return 'числа немає';
+      return межі.map(n=>`<strong class="${n>0?'positive':n<0?'negative':'neutral'}">${esc(d1SignedTonnes(n))}</strong>`).join(' … ');
+    };
+    const окремі=(с.effects_by_alternative||[]).map(а=>{
+      const назва=esc(d1TswAltWords[а.alternative]||а.alternative);
+      const опора=а.alternative_applicability==='TESTED_SUPPORT_EDGE_NOT_A_RECOMMENDATION'
+        ? ' · випробуваний край, не рекомендація':'';
+      const повний=а.covers_the_whole_supported_interval;
+      return `<li class="е03-tsw-alternative"><b>${назва}</b> ${esc(d1RateNumber(а.alternative_rate,с.derived_count_unit))}${опора}.
+        <p>Лише припущення М1000, за центральних параметрів кривої: ${показСмуги(а.tsw_only_span_t_ha)}.</p>
+        <p class="е03-tsw-span">М1000 та оголошена чутливість відгуку: ${показСмуги(а.conditional_span_t_ha)}.</p>
+        ${!повний?'<p>Повний інтервал для цієї альтернативи не оцінено.</p>':''}</li>`;
+    }).join('');
+    const смуга=окремі
+      ? `<ul class="е03-tsw-alternatives">${окремі}</ul><p>Кожна альтернатива порівнюється окремо з похідною нормою A. Ці результати не складаються. Діапазони є умовними сценаріями, а не довірчими інтервалами; середина не є відповіддю.</p>`
+      : (с.conditional_span_t_ha||[]).length===2
+        ? `<p class="е03-tsw-span">Загальний розкид показаних сценаріїв: ${показСмуги(с.conditional_span_t_ha)}. Він охоплює різні альтернативи та припущення, не є оцінкою однієї дії чи довірчим інтервалом.</p>`:'';
+    const немаЧисла=с.why_no_single_number
+      ? `<p class="е03-tsw-why">${esc(apiText(с.why_no_single_number))}</p>`:'';
+    const чому=с.why?`<p class="е03-tsw-why">${esc(apiText(с.why))}</p>`:'';
+    return `<details class="е03-tsw" open><summary>Окремий сценарій на ПРИПУЩЕНІЙ М1000 · умовно, не факт</summary>
+      <p class="е03-tsw-state">${esc(стан||apiText(с.state)||'стан сценарію не названо')}.</p>
+      ${маса}${мтн}${кільк}${відсік}
+      ${рядки?`<ul class="е03-tsw-effects">${рядки}</ul>`:''}${смуга}${немаЧисла}${чому}
+      <p class="е03-tsw-note">Фактичний канал лишається НЕВІДОМИМ: рішення D18 говорить про ВИМІР партії, і підстановка припущення його не замінює. Цей сценарій не дає ні канонічної гривні, ні проведення в P2, ні припису сівалці. Підтверджене значення М1000 партії замінює припущення й міняє і число, і походження.</p></details>`;
+  }
+  const d1TswAltWords={
+    THE_LOW_EDGE_OF_THE_CONDITION_REFERENCE:'нижня межа довідки умов',
+    THE_HIGH_EDGE_OF_THE_CONDITION_REFERENCE:'верхня межа довідки умов',
+  };
+  function d1RateReferenceMarkup(e) {
+    const д=e?.rate_reference_in_the_recorded_unit;
+    if(!д)return '';
+    if(!isApiNumber(д.band_low)||!isApiNumber(д.band_high))
+      return `<p class="е03-rate-ref-absent">${esc(apiText(д.why)||'Довідки норми в записаній одиниці для цієї культури не оголошено.')}</p>`;
+    const місце=d1RateSeats[String(д.where_the_recorded_rate_sits||'')]||'';
+    return `<div class="е03-rate-ref"><p class="е03-rate-ref-band">Агрономічна довідка в ЗАПИСАНІЙ одиниці: <b>${esc(d1RateNumber(д.band_low,д.band_unit))} – ${esc(d1RateNumber(д.band_high,д.band_unit))}</b>${місце?` · ${esc(місце)}`:''}.</p>
+      <p class="е03-rate-ref-note">Це дорадча довідка, а не дослід: вона не дає ні тонн, ні гривень, не є оптимумом цього господарства й не є приписом сівалці. Стояти поза смугою — не доведена втрата, стояти в ній — не доведений виграш.</p>
+      <details class="е03-rate-ref-why"><summary>Звідки довідка?</summary><p>${esc(д.anchored_on||'')}</p>${д.why_the_band_is_this_wide?`<p>${esc(д.why_the_band_is_this_wide)}</p>`:''}${д.establishment_the_recommendation_assumes?`<p>Припущення про польову схожість: ${esc(д.establishment_the_recommendation_assumes)}</p>`:''}${д.sowing_window_the_recommendation_assumes?`<p>Вікно сівби, яке передбачає довідка: ${esc(д.sowing_window_the_recommendation_assumes)}</p>`:''}${(д.source_anchors||[]).length?`<ul>${д.source_anchors.map(я=>`<li>${esc(я.citation||я.url||'')} — доводить: ${esc(я.what_it_establishes||'')} · НЕ доводить: ${esc(я.what_it_does_not_establish||'')}</li>`).join('')}</ul>`:''}${(д.transfer_limits||[]).length?`<p><b>Межі переносу:</b></p><ul>${д.transfer_limits.map(м=>`<li>${esc(м)}</li>`).join('')}</ul>`:''}</details></div>`;
+  }
+  /* ── АГРОНОМІЧНА ЧИСЛОВА ТАБЛИЦЯ · ТІЛЬКИ В ЧИННІЙ ДИТИНІ НОРМИ ──
+     Owner GO 2026-10-11 §5. Жодного редизайну: це компактна таблиця
+     ВСЕРЕДИНІ вже наявної дитини «Норма висіву». Чотири таби екрана,
+     згортний список полів, вибір поля, синхронізація сезону й грошовий
+     UX не торкаються.
+
+     ЧОМУ ОСНОВА ПИШЕТЬСЯ КОДОМ КНИГИ, А НЕ «тис. нас./га». Сторожа
+     дитини норми забороняє в ній розмовну одиницю насінин — і не
+     випадково: саме такою одиницею екран почав би ПРИЗНАЧАТИ норму.
+     §5 водночас вимагає показати чинний інтервал книги «with same
+     basis/stage». Обидві вимоги виконуються, якщо число стоїть при
+     КАНОНІЧНОМУ базисі книги: `SOWN_PHYSICAL_SEEDS_PER_HA` — це точна
+     назва виміряної речі, а не припис сівалці. */
+  const d1WbBasisWords={
+    SOWN_PHYSICAL_SEEDS_PER_HA:'фізично висіяні, на гектар',
+    GERMINABLE_SEEDS_PER_HA:'схожі, на гектар',
+    ESTABLISHED_PLANTS_PER_HA_AT_HARVEST:'рослини на збиранні, на гектар'};
+  const d1WbRoleWords={
+    RANGE:'смуга',
+    POINT:'точка — не тверда межа',
+    SCENARIO_POINT:'сценарна точка — не тверда межа',
+    APPROXIMATE_POINT:'орієнтовна точка — не тверда межа',
+    APPROXIMATE_POINT_NOT_A_LIMIT:'орієнтовна точка, яку книга прямо НЕ вважає межею',
+    UPPER_LIMIT:'лише верхня межа',
+    LOWER_LIMIT:'лише нижня межа'};
+  const d1WbStateWords={
+    WORKBOOK_VERDICT:'',
+    ROW_GIVES_A_POINT_NOT_A_BAND_SO_NO_DEFICIT_IS_ASSERTED:
+      'Рядок книги дає точку, а не смугу: напрям названо, недобору не оголошено.',
+    APPLICABLE_ROWS_EXIST_BUT_NONE_DECLARES_ITSELF_A_LIMIT:
+      'Придатні рядки є, але кожен книга оголошує орієнтовною точкою, що НЕ є межею.',
+    APPLICABLE_ROWS_CONFLICT_AND_NO_TIE_BREAKER_IS_JUSTIFIED:
+      'Кілька придатних рядків того самого щабля дають різні інтервали. Їх не усереднено: конфлікт джерел показано як конфлікт.',
+    NO_ROW_SHARES_THE_RECORDED_BASIS:
+      'Жоден рядок книги не оголошений у тій самій одиниці, що записана норма.',
+    NO_ROW_CONDITION_MATCHES_THIS_FIELD_SEASON:
+      'Рядки в тій самій одиниці є, але жоден не описує умови цього поле-сезону.',
+    CROP_IS_NOT_GOVERNED_BY_THIS_MATRIX:
+      'Нормою цієї культури книга не керує.',
+    NO_RECORDED_RATE:'Записаної норми немає.'};
+  const d1WbDirWords={
+    RECORDED_RATE_IS_INSIDE_THE_ROW_VALUE:'усередині',
+    RECORDED_RATE_IS_ABOVE_THE_ROW_VALUE:'вище',
+    RECORDED_RATE_IS_BELOW_THE_ROW_VALUE:'нижче'};
+  const d1WbWindowWords={
+    RECORDED_DATE_IS_INSIDE_THIS_WINDOW:'у межах',
+    RECORDED_DATE_IS_OUTSIDE_THIS_WINDOW:'поза межами',
+    WINDOW_HAS_NO_MACHINE_READABLE_DATES:'вікно без дат',
+    NO_RECORDED_SOWING_DATE:'дати сівби не записано'};
+  const d1WbInt=v=>isApiNumber(v)
+    ?Number(v).toLocaleString('uk-UA',{maximumFractionDigits:0}):null;
+  function d1WbRow(назва,значення,нота) {
+    if(значення===null||значення===undefined||значення==='')
+      return `<tr><th>${esc(назва)}</th><td class="е03-wb-absent">не встановлено${нота?` · ${esc(нота)}`:''}</td></tr>`;
+    return `<tr><th>${esc(назва)}</th><td>${значення}${нота?` <small>${esc(нота)}</small>`:''}</td></tr>`;
+  }
+  function d1WbClimateRows(пк) {
+    if(!пк)return '';
+    if(пк.state!=='PRE_SOWING_WINDOWS_READ')
+      return d1WbRow('Передсівний клімат фази',null,
+        apiText(пк.why)||String(пк.state||''));
+    return (пк.windows||[]).map(в=>{
+      const ід=в?.window?.window_id||'';
+      if(в.state!=='PRE_SOWING_CLIMATOLOGY_READY')
+        return d1WbRow(`Фазове вікно ${ід}`,null,apiText(в.why)||String(в.state||''));
+      const п=(в.candidate_working_periods||[]).filter(x=>x.state==='QUANTILES_READY');
+      if(!п.length)return d1WbRow(`Фазове вікно ${ід}`,null,'вибірка завузька, щоб називати розподіл');
+      const рядки=п.map(x=>`${esc(x.period_id)}: ${esc(String(d1WbInt(x.p10_mm)))} / <b>${esc(String(d1WbInt(x.p50_mm)))}</b> / ${esc(String(d1WbInt(x.p90_mm)))} мм · n=${esc(String(x.n))}${x.w09&&x.w09.profile?` · профіль ${esc(x.w09.profile)}`:''}`).join('<br>');
+      const згода=в.periods_agree_on_the_profile===null
+        ?'профіль A/B/C для цього вікна не рахувався'
+        :(в.periods_agree_on_the_profile?'названі періоди дають той самий профіль'
+          :'названі періоди дають РІЗНИЙ профіль — розбіжність показано, не усереднено');
+      return d1WbRow(`Фазове вікно ${ід} · p10/p50/p90`,рядки,
+        `${згода}; робочий період не обрано (рішення D23)`);
+    }).join('');
+  }
+  function d1WorkbookTableMarkup(direction) {
+    if(direction?.component_assessments?.rate_expert_response?.owner_matrix_version)return '';
+    const e=direction?.component_assessments?.rate_expert_response;
+    if(!e||!e.crop_is_governed_by_the_canonical_workbook)return '';
+    const в=e.workbook_rate_verdict||{};
+    const пі=в.matrix_selection||{};
+    const см=e.workbook_reference_band||{};
+    const ба=e.basis_vocabulary_alignment||{};
+    const пк=direction?.component_assessments?.pre_sowing_phase_climate;
+    const умови=e.conditions_read||{};
+    const смугаТекст=(isApiNumber(см.adjusted_from)||isApiNumber(см.adjusted_to))
+      ? `<b>${esc(String(d1WbInt(см.adjusted_from)??'—'))} – ${esc(String(d1WbInt(см.adjusted_to))??'—')}</b> <code>${esc(в.row_basis||'')}</code>${(см.adjusted_from!==см.row_from||см.adjusted_to!==см.row_to)?`<br><small>рядок книги до поправок: ${esc(String(d1WbInt(см.row_from)??'—'))} – ${esc(String(d1WbInt(см.row_to))??'—')}</small>`:''}`
+      : null;
+    const поправки=(см.adjustments_applied||[]).map(п=>esc(п.adjustment_id)).join(', ');
+    const станСлова=d1WbStateWords[String(e.workbook_state||'')];
+    const вікна=(в.sourced_sowing_windows||[]);
+    const придатні=(пі.applicable||[]).map(a=>`${esc(a.rule_id)} (${esc(a.range_role||'')})`).join(', ');
+    const конфлікт=(пі.conflicting_rows||[]).map(c=>esc(c.rule_id)).join(', ');
+    const відкладені=((пі.conflict_resolution||{}).set_aside||[]).map(c=>esc(c.rule_id)).join(', ');
+    const неМежі=(пі.rows_that_decline_to_be_a_limit||[]).map(c=>esc(c.rule_id)).join(', ');
+    return `<section class="е03-wb"><h5>Агрономічна довідка книги · ${esc((e.rate_authority||{}).matrix_version||'')}</h5>
+      <table class="е03-wb-table"><tbody>
+      ${d1WbRow('Записана норма',e.recorded_rate_unit_text?esc(apiText(e.recorded_rate_unit_text)):null,
+        ба.product_basis?`оригінальний базис ${ба.product_basis}`:'')}
+      ${d1WbRow('Базис у словнику книги',ба.workbook_basis?`<code>${esc(String(ба.workbook_basis))}</code> <small>${esc(d1WbBasisWords[ба.workbook_basis]||'')}</small>`:null,
+        ба.is_a_vocabulary_alignment_not_a_unit_conversion?'вирівнювання назв, не перерахунок':'')}
+      ${d1WbRow('Правило книги',в.rule_id?`<code>${esc(в.rule_id)}</code>`:null,
+        в.rule_status?`статус ${в.rule_status} · доказовість ${в.evidence_strength||'—'}`:'')}
+      ${d1WbRow('Чинний інтервал для цих умов',смугаТекст,
+        поправки?`поправки застосовано: ${поправки}`:'поправок не застосовано')}
+      ${d1WbRow('Роль інтервалу',в.range_role?esc(d1WbRoleWords[в.range_role]||в.range_role):null,
+        в.a_point_is_not_a_hard_limit?'точка не стає твердою межею':'')}
+      ${d1WbRow('Де стоїть записана норма',e.workbook_direction?esc(d1WbDirWords[e.workbook_direction]||e.workbook_direction):null,
+        'напрям, а не недобір')}
+      ${d1WbRow('Придатні рядки',придатні||null,
+        `розглянуто ${esc(String(пі.rows_considered??'—'))}, у записаній одиниці ${esc(String(пі.rows_sharing_the_recorded_basis??'—'))}`)}
+      ${конфлікт?d1WbRow('Конфлікт рядків',конфлікт,'не усереднено: PR02'):''}
+      ${відкладені?d1WbRow('Відкладено як неперевірні',відкладені,'клас строку без дат — звірити нічим'):''}
+      ${неМежі?d1WbRow('Рядки, які книга не вважає межею',неМежі,'довідкою не стають'):''}
+      ${d1WbRow('Джерела рядка',(в.source_ids||[]).map(esc).join(', ')||null)}
+      ${d1WbRow('Строк сівби за записом',умови.recorded_sowing_date?esc(String(умови.recorded_sowing_date)):null)}
+      ${вікна.length?d1WbRow('Джерельні вікна сівби',вікна.map(w=>`<code>${esc(w.rule_id)}</code> ${esc(String(w.window_text||''))} — ${esc(d1WbWindowWords[w.verdict]||w.verdict||'')}`).join('<br>'),'вікна не зводяться в одне'):''}
+      ${d1WbRow('Міжряддя за записом',isApiNumber(умови.row_spacing_cm)?`${esc(String(умови.row_spacing_cm))} см`:null,
+        'з переліку техніки НЕ виводиться')}
+      ${d1WbRow('ЄКО / органічна речовина',
+        (isApiNumber(умови.cation_exchange_capacity)||isApiNumber(умови.organic_matter_percent))
+        ?`${esc(String(умови.cation_exchange_capacity??'—'))} / ${esc(String(умови.organic_matter_percent??'—'))} %`:null,
+        умови.soil_texture_class?`текстура ${умови.soil_texture_class}`:'')}
+      ${d1WbClimateRows(пк)}
+      </tbody></table>
+      ${станСлова?`<p class="е03-wb-state">${esc(станСлова)}</p>`:''}
+      ${в.why_this_verdict?`<p class="е03-wb-why">${esc(apiText(в.why_this_verdict))}</p>`:''}
+      <p class="е03-wb-note">Це довідка затвердженої книги, а не припис сівалці й не дослід цього господарства. Вона не дає ні тонн, ні гривень: поправка у відсотках до НАСІННЯ не є відсотком урожаю (рішення D26). Стояти поза інтервалом — не доведена втрата, стояти в ньому — не доведений виграш.</p>
+      <p class="е03-wb-note">Передсівний шар каже те, що можна було знати НА ДАТУ РІШЕННЯ. Фактична погода сезону — окремий шар: правило W15 і рішення D24 не дозволяють карати за дощ, якого на дату сівби ніхто не міг знати.</p>
+      </section>`;
+  }
+  function d1OwnerWeatherMarkup(context) {
+    const w=context?.phase_weather||{};
+    const n=x=>isApiNumber(x)?Number(x).toLocaleString('uk-UA',{maximumFractionDigits:1}):'—';
+    if(!['Кукурудза','Соняшник','Соя','Горох','Гречка'].includes(context?.matrix_crop))return '';
+    const windowText=p=>p?.from&&p?.to
+      ?`${p.from[1]}.${p.from[0]}–${p.to[1]}.${p.to[0]}`:'не визначено';
+    const row=(label,x)=>{
+      const p=x?.phase;
+      const periods=x?.candidate_periods||[];
+      const rain=isApiNumber(x?.actual_precipitation_mm)?` Опади: ${n(x.actual_precipitation_mm)} мм.`:'';
+      const evidence=periods.map(r=>`${r.first_year}–${r.last_year}: ${r.n} повних років, медіана ${n(r.median_mm)} мм`).join('; ');
+      return `<p><b>${esc(label)}:</b> ${esc(x?.class||'клас не встановлено')}. Період ${esc(windowText(p))}.${rain} ${esc(x?.why||'')}</p>`
+        +(p?`<p>Межі фази наближені, за наявною моделлю розвитку культури; це не записана дата цвітіння. ${esc(p.source||'')}</p>`:'')
+        +(evidence?`<p>Погодна опора: ${esc(evidence)}. Суми опадів обчислено окремо за кожен рік; клас приймається лише за збігу результатів перевірених періодів.</p>`:'');
+    };
+    return `<details class="е03-rate-ref-why"><summary>Яку погоду використано</summary>`
+      +row('Минулий сезон',w)+row('Майбутній умовний сезон',w.future)
+      +`<p>Минулі опади пояснюють отриманий результат, а не оцінюють передбачливість агронома. Майбутній сценарій спирається на місцеву медіану; фактичну майбутню погоду не підставлено.</p></details>`;
+  }
+
+  function d1OwnerStartMarkup(context) {
+    const thermal=context?.thermal_sowing_window||{};
+    const start=context?.emergence_weather||{};
+    const windows=(thermal.candidate_periods||[]).map(p=>{
+      const w=p.window, z=p.sensitivity_window;
+      return `${p.from_year}–${p.to_year}: ${w[0][1]}.${w[0][0]}–${w[1][1]}.${w[1][0]}`
+        +(z?`; за порога ${p.sensitivity_threshold_c} °C — ${z[0][1]}.${z[0][0]}–${z[1][1]}.${z[1][0]}`:'');
+    });
+    const one=(label,x)=>!x?'':`<p><b>${esc(label)}:</b> ${x.dry===true?'сухий старт':x.dry===false?'типова весняна волога за припущенням власника':'умови старту не визначено'}. ${esc(x.why||'')}</p>`;
+    if(!windows.length&&!start.past&&!start.future)return '';
+    return `<details><summary>Строк сівби та умови сходів</summary>`
+      +(windows.length?`<p>Місцеві вікна: ${esc(windows.join('; '))}. П’ять діб стійкого прогрівання, потім десять днів оптимального вікна. Температура шару 0–7 см — модельований наближений вхід для посівного шару 0–10 см.</p>`:'')
+      +one('Минулий старт',start.past)+one('Майбутній типовий старт',start.future)
+      +`<p>Сухий старт — 14 днів без дощу після сівби, день сівби не включено. Типовий весняний запас вологи — погоджене припущення власника, не вимір вологості чи гарантія дружних сходів.</p></details>`;
+  }
+
+  function d1OwnerAssessmentReason(a,why) {
+    a=a||{};
+    const reasons={
+      NO_RECORDED_RATE:'Норму висіву не записано.',
+      INVALID_RECORDED_RATE:'Запис норми не є додатним скінченним числом.',
+      NO_MATRIX:'Для цих умов діапазон не встановлено.',
+      NO_MISMATCH_DETECTED:'Записана кількість у погодженому діапазоні. Це не доводить нульових втрат.',
+      NEAR_BOUNDARY_NO_NUMERIC:'Відхилення до 2%: числовий штраф не призначається. Межі норми не розширено.',
+      OUTSIDE_APPROVED_RESPONSE_DOMAIN:'Відхилення за межами погодженого профілю; продовжувати криву не можна.',
+      AMBIGUOUS_MODEL_TSW:'За різної модельної М1000 висновок змінюється. Єдиного відсотка втрат немає.',
+      MODEL_TSW_NOT_FULLY_SUPPORTED:'Частина інтервалу М1000 виходить за область числової оцінки.',
+      NO_TSW_INPUT:'Немає виміряної чи погодженої модельної М1000 для переведення кг у насінини.',
+      NOT_A_PHYSICAL_SEEDING_UNIT:'Одиницю запису не можна ототожнити з фізично висіяними насінинами.'
+    };
+    return reasons[a.state]||why||'Бракує придатних умов для числової оцінки.';
+  }
+  function d1OwnerResultMarkup(a,why) {
+    a=a||{};
+    const n=x=>isApiNumber(x)?Number(x).toLocaleString('uk-UA',{maximumFractionDigits:3}):'не визначено';
+    const p=a.loss_percent;
+    return p?`<p>Умовний недобір: <b>${n(p.min)}–${n(p.max)}%</b>; центральна експертна оцінка <b>${n(p.central)}%</b>.</p>`
+      :`<p>${esc(d1OwnerAssessmentReason(a,why))}</p>`;
+  }
+  function d1FutureAbsenceReason(e) {
+    const a=e?.future_assessment||{};
+    if(a.state&&a.state!=='OWNER_LOW_RESPONSE_ESTIMATED')
+      return d1OwnerAssessmentReason(a,e.matrix_context?.future_missing_reason||a.why);
+    if(!isApiNumber(e?.future_yield_baseline?.yield_t_ha))
+      return 'Для цієї культури на цьому полі немає придатної окремої основи майбутньої врожайності.';
+    return 'Основу врожайності встановлено, але придатний перерахунок у тонни не отримано. Потрібно перевірити зв’язок оцінки з її розрахунком.';
+  }
+  function d1FutureStatusMarkup(e) {
+    if(e.future_conditional_delta_t_ha)
+      return '<p>Майбутня оцінка не змінює еталон урожайності й не додається до історичного недобору.</p>';
+    const baseline=e.future_yield_baseline;
+    return `<p>Майбутні тонни не визначено: ${esc(d1FutureAbsenceReason(e))}</p>`
+      +(isApiNumber(baseline?.yield_t_ha)?`<p>Основа майбутньої врожайності вже є: <b>${num(baseline.yield_t_ha,2)} т/га</b>; медіана власної історії цієї культури, сезони ${esc((baseline.source_seasons||[]).join(', '))}. Це умовна основа, не прогноз.</p>`:'')
+      +'<p>Відсутня оцінка не означає нуль. Минулі тонни сюди не переносяться.</p>';
+  }
+  function d1SeedResourceMarkup(r) {
+    if(!r)return '';
+    const n=x=>x!=null&&Number.isFinite(Number(x))?Number(x).toLocaleString('uk-UA',{maximumFractionDigits:2}):'не визначено';
+    const span=x=>!x?'не визначено':Number(x.min)===Number(x.max)?n(x.central):`${n(x.min)}–${n(x.max)}`;
+    const p=r.price||{};
+    const cost=p.pack_basis==='KG_OF_SEED'?`${n(p.uah_per_kg)} грн/кг`
+      :`${n(p.pack_uah)} грн / ${n(p.pack_count)} ${p.pack_basis==='GERMINABLE_SEEDS_PER_PACK'?'схожих':'фізичних'} насінин`;
+    const vat={INCLUDED_IN_ALL_SELECTED_QUOTES:'у вибраних котируваннях ПДВ включено',INCL_VAT:'ПДВ включено',EX_VAT:'без ПДВ'}[p.vat]||'статус ПДВ не підтверджений однозначно';
+    const cls={VERIFIED_SAME_LOT_INVOICE:'ціна тієї самої партії',FARM_SCOPED_SEED_PRICE:'погоджена ціна господарства',DATED_OWNER_AUTHORIZED_SEED_MARKET_REFERENCE:'погоджений ринковий референс'}[p.price_class]||'джерело ціни не встановлено';
+    const shown=r.loss_uah_ha&&!r.why_absent;
+    const title=r.state==='NO_EXCESS'?'Перевитрата насіння — 0 грн/га':`Втратили · ${esc(r.label||'Надлишкове використання посівного матеріалу')}`;
+    return `<section class="е03-seed-resource ${shown&&r.state!=='NO_EXCESS'?'negative':''}"><h4>${title}</h4>`
+      +`<p>Записана норма: <b>${esc(d1RateNumber(r.recorded_rate,r.recorded_basis))}</b>. Верхній погоджений орієнтир: <b>${n(r.upper_bound_seeds_ha)} фізичних насінин/га</b>.</p>`
+      +(r.excess_seeds_ha?`<p>Надлишок: <b>${span(r.excess_seeds_ha)} насінин/га</b>${r.excess_kg_ha?` · <b>${span(r.excess_kg_ha)} кг/га</b>`:''}.</p>`:'')
+      +(r.price?`<p>Ціна насіння: <b>${cost}</b> · ${cls}; ${vat}. Дата ціни: ${esc(p.as_of||'не визначена')}.</p>`:'')
+      +(shown?`<p class="е03-seed-resource-value"><b>${span(r.loss_uah_ha)} грн/га</b>${r.loss_uah_field?` · ${span(r.loss_uah_field)} грн на поле (${n(r.area_ha)} га)`:`. На поле не підсумовано: ${esc(r.area_missing_reason||'площу не підтверджено')}`}.</p>`
+        :`<p>Вартість не розраховано: ${esc(r.why_absent||'потрібні сумісні входи')}. Це не нуль.</p>`)
+      +(r.count_input?.modelled||r.mass_conversion?.modelled?'<p><b>Модельний вхід:</b> використано погоджену М1000, а не вимір партії. Кількість і гривні залежать від цього припущення.</p>':'')
+      +(r.count_input?.tsw_g?`<p>М1000: ${n(r.count_input.tsw_g[0])}${r.count_input.tsw_g[0]!==r.count_input.tsw_g[2]?`–${n(r.count_input.tsw_g[2])}`:''} г.</p>`:'')
+      +`<p>LOW · нормативна ресурсна оцінка${p.price_class==='DATED_OWNER_AUTHORIZED_SEED_MARKET_REFERENCE'?` у цінах ${esc(p.as_of||'')}; не фактична сума історичної закупівлі`:''}. Вплив норми на врожай оцінюється окремо. Ці гривні не додаються до недобору врожаю, yield gap чи майбутньої вигоди.</p>`
+      +`<details><summary>Джерело й межі оцінки</summary><p>Ціна: ${esc(p.source||'не встановлено')}. Версія: ${esc(p.version||r.price_registry_version||'')}. Клітинка: ${esc(r.rule_id||'не визначена')}.</p><p>Різниця з верхнім погодженим орієнтиром, який не є доведеним економічним оптимумом. Історичний контекст пояснює минулий сезон; це не оцінка рішення за погодою, невідомою на дату сівби. Розрахунок не потребує відсотка недобору врожаю.</p></details></section>`;
+  }
+  function d1ExpertMarkup(direction) {
+    const e=direction?.component_assessments?.rate_expert_response;
+    if(!e)return '';
+    if(e.owner_matrix_version){
+      const n=x=>isApiNumber(x)?Number(x).toLocaleString('uk-UA',{maximumFractionDigits:3}):'не визначено';
+      const context=e.matrix_context||{};
+      const render=(a,title,why)=>{
+        a=a||{};
+        const band=isApiNumber(a.reference_low)&&isApiNumber(a.reference_high)
+          ?`<p>Орієнтир: <b>${n(a.reference_low)}–${n(a.reference_high)} фізично висіяних насінин/га</b>.</p>`:'';
+        const result=d1OwnerResultMarkup(a,why);
+        const editorial=String(a.matrix_status||'').includes('OWNER_APPROVED')?'':
+          (a.rule_id?'<p>Клітинка має окремий експертний статус; вона не позначена як затверджений власником норматив.</p>':'');
+        return `<div class="е03-expert-owner-case"><h5>${esc(title)}</h5>${band}${result}${editorial}</div>`;
+      };
+      const input=e.count_input||{};
+      const span=v=>v?.[0]===v?.[2]?n(v?.[0]):`${n(v?.[0])}–${n(v?.[2])}`;
+      const ownerTsw=input.owner_tsw_assumption;
+      const model=input.modelled?`<p><b>Модельний вхід — окремо:</b> М1000 ${span(input.tsw_g)} г; похідна кількість ${span(input.values)} насінин/га. Це не вимір партії. ${ownerTsw?`Задано Власником для цієї культури й господарства; LOW, діє до зміни Власником. Дата: ${esc(ownerTsw.declared_on||'')}. `:''}${esc(input.mass_purity_assumption||'')}</p>`:'';
+      const tonnes=e.hypothetical_past_delta_t_ha;
+      const delta=tonnes?`<p>Умовний перерахунок за фактичною врожайністю: <b>${n(tonnes.min)}–${n(tonnes.max)} т/га</b>; центрально ${n(tonnes.central)} т/га. Це припущений недобір, не доведена втрата цього поля${input.modelled?'; розрахунок також залежить від модельної М1000':''}.</p>`:'';
+      const group=context.field_grouping||{};
+      const modelChem=(group.chemistry||[]).filter(q=>String(q.value_source||'').startsWith('MODELLED')&&isApiNumber(q.value));
+      const grouping=(group.group?`<p>Група для матриці: ${esc(group.group)}.</p>`:'')
+        +(group.cec_source==='MODELLED_FARM_MEAN'?'<p><b>Модельний вхід:</b> ЄКО взята як середнє господарства.</p>':'')
+        +(modelChem.length?`<p><b>Модельні входи:</b> ${esc(modelChem.map(q=>q.element).join(', '))} взяті як середні сумісних аналізів господарства.</p>`:'');
+      return `<section class="е03-expert"><h4>Норма висіву · погоджена матриця та експертна оцінка LOW</h4>`
+        +`<p>Записана норма: <b>${esc(d1RateNumber(e.recorded_rate,e.recorded_rate_basis))}</b>.</p>${model}${grouping}`
+        +d1SeedResourceMarkup(e.seed_resource_loss)
+        +(e.context_scenarios?.past?d1ContextScenariosMarkup(e.context_scenarios.past):render(e.past_assessment,'Пояснення минулого сезону',context.past_missing_reason)+delta+d1ConditionalMoneyMarkup(e.past_money_valuation))
+        +(e.yield_gap_relation?.possible_contribution_t_ha?`<p>Можливий внесок у прийнятий недобір урожаю: ${n(e.yield_gap_relation.possible_contribution_t_ha.min)}–${n(e.yield_gap_relation.possible_contribution_t_ha.max)} т/га; не більший за сам недобір ${n(e.yield_gap_relation.accepted_shortfall_t_ha)} т/га. Це не доведена причинна частка й не додаткова сума втрат.</p>`:'')
+        +(e.context_scenarios?.future?d1ContextScenariosMarkup(e.context_scenarios.future):render(e.future_assessment,'Та сама практика за майбутніх умов',context.future_missing_reason))
+        +(e.future_conditional_delta_t_ha?`<p>Умовне усунення невідповідності норми: <b>+${n(e.future_conditional_delta_t_ha.min)}…+${n(e.future_conditional_delta_t_ha.max)} т/га</b>; центрально +${n(e.future_conditional_delta_t_ha.central)} т/га. Основа: медіана власних урожаїв цієї культури ${n(e.future_yield_baseline?.yield_t_ha)} т/га, сезони ${esc((e.future_yield_baseline?.source_seasons||[]).join(', '))}. Це умовний сценарій, не гарантований приріст.</p>`:'')
+        +(e.future_conditional_delta_t_ha&&e.future_yield_baseline?.observations===1?'<p>В основі майбутнього сценарію лише один завершений урожай. За однакової основи й відсотка величина може збігатися з минулою оцінкою. Це не друге підтвердження ефекту; минулу та майбутню суми не додають.</p>':'')
+        +(e.context_scenarios?.future?'':d1ConditionalMoneyMarkup(e.future_money_valuation))
+        +d1OwnerWeatherMarkup(context)+d1OwnerStartMarkup(context)
+        +`<details><summary>Підстави оцінки</summary><p>Матриця та профілі власника, пакет v2 від 13.10.2026. Клітинка: ${esc(e.past_assessment?.rule_id||'не визначена')}.</p><p>Строк сівби: ${context.sowing_window_source==='LOCAL_MEDIAN_TEMPERATURE'?'вікно за місцевою медіанною температурою':'погоджений регіональний календарний орієнтир, а не розрахована місцева медіана'}.</p><p>Центральний відсоток і діапазон — експертні параметри власника. Дослідницьке джерело саме по собі не доводить ці відсотки на цьому полі.</p></details>`
+        +(e.context_scenarios?.future?'':d1FutureStatusMarkup(e))
+        +`<p>Відсотки — погоджене експертне припущення, не статистичний довірчий інтервал і не прогноз. Їх не додають до втрат від погоди, живлення чи гібрида.</p></section>`;
+    }
+    const стан=String(e.state||'');
+    const присуд=d1RateVerdict(e.suitability);
+    const пояснення=d1ExpertStates[стан];
+    const записана=`<p class="е03-expert-recorded">Записана норма: <b>${esc(d1RateNumber(e.recorded_rate,e.recorded_rate_basis))}</b>.</p>`;
+    /* Числова крива може бути коректною як математика й НЕПРИДАТНОЮ як
+       присуд цьому полю. Коли джерело саме показує різні напрями ефекту
+       за гібридом і удобренням, ні смугу, ні тонни не подаємо як
+       агрономічно встановлені для записаної практики. */
+    if(e?.rate_misfit_applicability_gate?.status==='SOURCE_DIRECTION_CONFLICT')
+      return `<section class="е03-expert"><h4>Норма висіву · застосовність джерела</h4>${записана}`
+        +`<p class="е03-expert-verdict unknown"><strong>Чи була норма завеликою або замалою — не встановлено.</strong></p>`
+        +`<p class="е03-expert-verdict-why">${esc(e.why_this_verdict||e.why||'Напрям впливу джерело для цих умов не визначає.')}</p>`
+        +`<p class="е03-expert-absent">Ефект у т/га та гривнях тут не розраховано. Це невідоме, а не нуль і не підтвердження правильної норми.</p>`
+        +`</section>`;
+    /* ДОВІДКА УМОВ — РЕЗУЛЬТАТ ОЦІНКИ, А НЕ ОБРАНИЙ ВХІД. Тому вона
+       стоїть перед будь-яким числом, разом із тим, чому вона тут
+       кредитна. */
+    const довідка=isApiNumber(e.condition_reference_low)&&isApiNumber(e.condition_reference_high)
+      ? `<p class="е03-expert-ref">Довідка для умов цього поле-сезону: <b>${esc(d1RateNumber(e.condition_reference_low,e.condition_reference_unit))} – ${esc(d1RateNumber(e.condition_reference_high,e.condition_reference_unit))}</b>. Це результат агрономічної оцінки за названим джерелом, а не медіана господарства й не число, обране заради порівняння в гривні. Сама смуга не є доведеним оптимумом цього господарства й сама по собі не дає ні тонн, ні гривень.</p>`:'';
+    /* ПРИСУД ПЕРШИМ. Він і є відповіддю на питання «правильно чи
+       неправильно», навіть коли захищуваного числа немає. */
+    const присудРядок=присуд
+      ? `<p class="е03-expert-verdict ${присуд.тон}"><strong>${esc(присуд.слово)}</strong></p><p class="е03-expert-verdict-why">${esc(присуд.пояснення)}</p>`:'';
+    const рівень=d1RateApplicability[String(e.input_applicability||'').trim()];
+    const непокрито=(e.sensitivity_span_does_not_cover||[]).map(d1Dimension).filter(Boolean);
+    const придатність=рівень
+      ? `<p class="е03-expert-applicability">Придатність входів: ${esc(рівень)}.${непокрито.length?` Смуга чутливості НЕ покриває: ${esc(непокрито.join(', '))} — ці виміри прочитані й названі, але точкову оцінку вони не рухали, і множника розширення для них не вигадано.`:''}</p>`:'';
+    /* ── НОРМА ВСЕРЕДИНІ ДОВІДКИ · ПРИСУД ПЛЮС НАЗВАНІ ПАРИ ────────
+       Приймання Власника, пункт 3: шар більше не призначає `B := A` і
+       не друкує вироджений нуль як ефект. Картка показує ЯКІСНИЙ
+       присуд окремо від ЧИСЕЛ конкретних названих пар, і тотожне
+       порівняння стоїть видимим, але прямо заперечує, що щось
+       доводить. */
+    if(Array.isArray(e.numeric_effects_by_named_alternative)){
+      const назвиАльт={
+        THE_LOW_EDGE_OF_THE_CONDITION_REFERENCE:'нижня межа довідки умов',
+        THE_HIGH_EDGE_OF_THE_CONDITION_REFERENCE:'верхня межа довідки умов',
+        THE_STRATUM_CURVE_ANCHOR:'якір кривої страти',
+        THE_LOW_EDGE_OF_THE_TESTED_SUPPORT:'найнижча ПЕРЕВІРЕНА норма',
+        THE_HIGH_EDGE_OF_THE_TESTED_SUPPORT:'найвища ПЕРЕВІРЕНА норма',
+      };
+      const станиАльт={
+        EFFECT_OF_THIS_NAMED_PAIR_ESTIMATED:'ефект цієї пари обчислено',
+        IDENTICAL_TO_THE_RECORDED_RATE:'ЗБІГАЄТЬСЯ із записаною нормою · пара вироджена',
+        ALTERNATIVE_IS_NOT_DECLARED_BY_THIS_STRATUM:'страта цієї точки не оголошує',
+      };
+      const рядкиПар=e.numeric_effects_by_named_alternative.map(п=>{
+        const є=isApiNumber(п.signed_delta_y_t_ha);
+        const n=є?Number(п.signed_delta_y_t_ha):null;
+        const тон=n===null?'neutral':n>0?'positive':n<0?'negative':'neutral';
+        const число=є
+          ? `<strong class="${тон}">${esc(d1SignedTonnes(п.signed_delta_y_t_ha))}</strong>${isApiNumber(п.signed_delta_y_low_t_ha)?` <small>(${esc(d1SignedTonnes(п.signed_delta_y_low_t_ha))} … ${esc(d1SignedTonnes(п.signed_delta_y_high_t_ha))})</small>`:''}`
+          : `<em class="е03-expert-absent">числа немає — ${esc(станиАльт[п.state]||apiText(п.state)||'')}</em>`;
+        return `<li><b>${esc(назвиАльт[п.alternative]||п.alternative)}</b>`
+          +`${isApiNumber(п.alternative_rate)?` — ${esc(d1RateNumber(п.alternative_rate,п.alternative_rate_unit))}`:''}: ${число}`
+          +`<small> ${esc(п.why_this_alternative_is_named||'')}</small>`
+          +`${п.why?`<small> · ${esc(apiText(п.why))}</small>`:''}</li>`;
+      }).join('');
+      const т=e.identity_comparison||{};
+      return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}${придатність}
+      <p class="е03-expert-main е03-expert-qualitative">${e.suitability_is_not_assessed_here
+          ? `<strong class="unknown">Придатність норми НЕ оцінюється.</strong>`
+          : `<strong class="neutral">Норма придатна для цих умов.</strong>`} <small>${esc(apiText(e.qualitative_verdict_uk)||'')} Це ЯКІСНИЙ висновок, а не число.</small></p>
+      ${e.suitability_is_not_assessed_here?`<p class="е03-expert-noref">${esc(apiText(e.why_suitability_is_not_assessed)||'')} Невідоме тут не є ні нулем, ні підтвердженою придатністю: можливий недобір від рішення про норму не виключений.</p>`:''}
+      ${d1ReferenceKindMarkup(e)}
+      <p class="е03-expert-zero-why">Єдиного числа тут немає навмисне: ${esc(apiText(e.why_no_single_number)||'')}</p>
+      <details class="е03-expert-pairs" open><summary>Ефект кожної НАЗВАНОЇ альтернативи (${e.numeric_effects_by_named_alternative.length})</summary><ul>${рядкиПар}</ul>
+      <p>Альтернативи названі ДО будь-якого знака й жодна не відбиралась за знаком. Ефекти незалежні й НЕ складаються.</p>
+      ${isApiNumber(т.signed_delta_y_t_ha)?`<p class="е03-expert-identity">Тотожне порівняння (норма проти себе): <strong class="neutral">0,000 т/га</strong>. Показано на вимогу, але воно НЕ доводить відсутності ефекту щодо іншої альтернативи — порівняння норми із собою не є оцінкою норми.</p>`:''}</details>
+      ${пояснення?`<p class="е03-expert-note">${esc(пояснення)}</p>`:''}${d1DerivedMarkup(e)}${d1TswScenarioMarkup(e)}${d1RateReferenceMarkup(e)}</section>`;
+    }
+    if(!isApiNumber(e.signed_delta_y_t_ha))
+      return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}${придатність}${пояснення||присуд?'':`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number)||'Присуд не винесено, причина не названа.')}</p>`}${пояснення?`<p class="е03-expert-absent">${esc(пояснення)}</p>`:''}${!присуд&&(e.why||e.why_no_number)?`<p class="е03-expert-absent">${esc(apiText(e.why)||apiText(e.why_no_number))}</p>`:''}${d1ReferenceKindMarkup(e)}${d1DerivedMarkup(e)}${d1TswScenarioMarkup(e)}${d1RateReferenceMarkup(e)}</section>`;
+    const грн=e.expert_modelled_conditional_gross_uah_per_ha;
+    const гроші=грн
+      ? `<b class="е03-expert-money">${esc(d1SignedMoney(грн))}</b> <small>умовна ВАЛОВА величина недобору за моделлю · не доведені гроші, не проведення й не чистий результат</small>`
+      : `<small>${esc(ukrainianApiText(e.money_withheld_because)||d1CellReason(e.money_withheld_because)||'умовної гривні немає')}</small>`;
+    const майбутнє=isApiNumber(e.forward_opportunity_signed_delta_y_t_ha)
+      ? `<p class="е03-expert-forward">Умовний майбутній відгук: <strong class="positive">${esc(d1SignedTonnes(e.forward_opportunity_signed_delta_y_t_ha))}</strong>. Він має власну підставу й не додається до історичного читання.</p>`
+      : e.forward_numeric_state==='FUTURE_NUMERIC_UNKNOWN'
+        ? `<p class="е03-expert-forward">Майбутній відгук не розраховано: ${esc(apiText(e.why_future_is_not_independently_validated)||'минулі умови не визначають наступний сезон')}. Історична кара не є прогнозом.</p>`:'';
+    const поверхня=(e.forward_response_surface||[]).filter(т=>isApiNumber(т.signed_delta_y_t_ha));
+    const назвиТочок={
+      THE_RECORDED_RATE:'записана норма',
+      THE_LOW_EDGE_OF_THE_CONDITION_REFERENCE:'нижня межа довідки',
+      THE_HIGH_EDGE_OF_THE_CONDITION_REFERENCE:'верхня межа довідки',
+      THE_LOW_EDGE_OF_THE_TESTED_SUPPORT:'найнижча ПЕРЕВІРЕНА норма',
+      THE_HIGH_EDGE_OF_THE_TESTED_SUPPORT:'найвища ПЕРЕВІРЕНА норма',
+    };
+    const база=e.forward_baseline||{};
+    const поверхняРядок=поверхня.length
+      ? `<details class="е03-expert-surface"><summary>Чутливість моделі за минулих умов (${поверхня.length} названих точок)</summary><ul>${поверхня.map(т=>`<li>${esc(назвиТочок[т.point]||т.point)} — <b>${esc(d1RateNumber(т.rate,т.rate_basis))}</b>: <strong class="${Number(т.signed_delta_y_t_ha)>0?'positive':Number(т.signed_delta_y_t_ha)<0?'negative':'neutral'}">${esc(d1SignedTonnes(т.signed_delta_y_t_ha))}</strong>${isApiNumber(т.signed_delta_y_low_t_ha)?` <small>(${esc(d1SignedTonnes(т.signed_delta_y_low_t_ha))} … ${esc(d1SignedTonnes(т.signed_delta_y_high_t_ha))})</small>`:''} <small>${esc(т.why_this_point_is_named||'')}</small></li>`).join('')}</ul><p>Точки тут НАЗВАНІ, а не згенеровані сіткою. Краї перевіреної опори — крайня чутливість, а не варіанти для сівби.</p>${isApiNumber(база.value_t_ha)?`<p><b>База:</b> ${esc(d1SignedTonnes(база.value_t_ha).replace(/^\+/,''))} — це ВИМІРЯНИЙ урожай сезону, що вже стався, тобто історична ПРОКСІ для масштабу, а НЕ очікуваний урожай наступного року. ${esc(база.its_uncertainty||'')}</p>`:''}</details>`:'';
+    const чутл=isApiNumber(e.sensitivity_signed_delta_y_t_ha)
+      ? `<p class="е03-expert-sensitivity">Помічена чутливість (рух до дальшої межі довідки): <strong class="negative">${esc(d1SignedTonnes(e.sensitivity_signed_delta_y_t_ha))}</strong>. Це риск-читання, а не доказ, що записане рішення щось заробило.</p>`:'';
+    return `<section class="е03-expert"><h4>Присуд про норму висіву · ${esc(ПІДПИС_ЕКСПЕРТА)}</h4>${записана}${довідка}${присудРядок}${придатність}
+      <p class="е03-expert-main">Чого нормі не вистачило проти довідки: <strong class="negative">${esc(d1SignedTonnes(e.signed_delta_y_t_ha))}</strong> <small>(чутливість ${esc(d1SignedTonnes(e.signed_delta_y_low_t_ha))} … ${esc(d1SignedTonnes(e.signed_delta_y_high_t_ha))})</small> ${гроші}</p>${майбутнє}${поверхняРядок}${чутл}
+      ${пояснення?`<p class="е03-expert-note">${esc(пояснення)}</p>`:''}
+      <details class="е03-expert-why"><summary>Чому?</summary><p>Діапазон — ЕКСПЕРТНА чутливість, а не довірчий інтервал. Жоден із якорів цієї бібліотеки точки розвороту кривої НЕ локалізував, тому найвища перевірена норма не є оптимумом цього поля.</p>${e.why_no_turning_point_was_located?`<p>${esc(e.why_no_turning_point_was_located)}</p>`:''}${e.why_this_comparator_is_credible_here?`<p><b>Чому цей компаратор кредитний саме тут:</b> ${esc(e.why_this_comparator_is_credible_here)}</p>`:''}${(e.dimensions_read_but_outside_the_model||[]).length?`<p><b>Прочитано, але поза моделлю:</b></p><ul>${e.dimensions_read_but_outside_the_model.map(п=>`<li><b>${esc(d1Dimension(п.dimension))}</b>${п.is_present?'':' (на цьому поле-сезоні відсутній)'} — ${esc(п.why_the_model_cannot_use_it||'')}</li>`).join('')}</ul>`:''}${(e.expert_parameters||[]).length?`<ul>${e.expert_parameters.map(п=>`<li><b>${esc(п.parameter)}</b>: ${esc(String(п.value))} — ${esc(п.anchored_on||'')}</li>`).join('')}</ul>`:''}${(e.transfer_limits||[]).length?`<p><b>Межі переносу:</b></p><ul>${e.transfer_limits.map(м=>`<li>${esc(м)}</li>`).join('')}</ul>`:''}${(e.source_anchors||[]).length?`<p><b>Якорі джерел:</b></p><ul>${e.source_anchors.map(я=>`<li>${esc(я.citation||я.doi||я.url||'')} — доводить: ${esc(я.what_it_establishes||'')} · НЕ доводить: ${esc(я.what_it_does_not_establish||'')}</li>`).join('')}</ul>`:''}</details>${d1ReferenceKindMarkup(e)}${d1DerivedMarkup(e)}${d1TswScenarioMarkup(e)}${d1RateReferenceMarkup(e)}</section>`;
+  }
+
+  /* ── ВЗАЄМОДІЯ ГЕНОТИПУ Й ГУСТОТИ · ПЕРЕНЕСЕНА, НЕ ВИДАЛЕНА ────────
+     Пункт «Взаємодія генотипу й густоти» був ТРЕТЬОЮ дитиною рішення.
+     Власник уточнив: дитин ДВІ, а зміст взаємодії переноситься
+     ВСЕРЕДИНУ їхніх деталей — із повним змістом, не викинутий.
+
+     Перетин зберігається й НЕ стає сумою: без належно порівнюваних
+     чотирьох виходів `interaction` не вигадується нулем, а окремі
+     вигоди гібрида й норми не складаються. */
+  function d1InteractionMarkup(direction) {
+    const j=direction?.component_assessments?.genotype_density_interaction;
+    const ідент='<p>Якщо колись будуть чотири належно порівнювані виходи '
+      +'<code>Y00</code>, <code>Y10</code>, <code>Y01</code>, <code>Y11</code>, '
+      +'діагностична тотожність тієї самої моделі така: '
+      +'<code>joint = Y11−Y00</code>, '
+      +'<code>interaction = Y11−Y10−Y01+Y00</code>. Це не нова атрибуція '
+      +'P2 і не друга гривня.</p>';
+    const нема='<p>Спільної (joint) опори для генотипу × густоти немає: '
+      +'жодне придатне джерело не дало чотирьох порівнюваних виходів для '
+      +'цього поле-сезону. Тому взаємодія НЕ оголошується нульовою, а '
+      +'окремі вигоди гібрида й норми НЕ складаються: показано перетин, '
+      +'а не сума.</p>';
+    const зміст=j&&isApiNumber(j.joint_t_ha)
+      ? `<p>Спільний ефект: <strong>${esc(d1SignedTonnes(j.joint_t_ha))}</strong>`
+        +(isApiNumber(j.interaction_t_ha)?` · взаємодія <strong>${esc(d1SignedTonnes(j.interaction_t_ha))}</strong>`:'')
+        +'</p>'
+      : нема;
+    return `<details class="е03-interaction"><summary>Взаємодія генотипу й густоти</summary>${зміст}${ідент}<p class="е03-rate-note">Генетика × густота — ВНУТРІШНЯ взаємодія, а не третя незалежна вигода. Саме тому вона стоїть тут, у деталях дитини, а не окремим вузлом рішення.</p></details>`;
+  }
+
+  function d1DeclaredTraitsMarkup(p) {
+    const t=p?.declared_traits;
+    if(!p?.primary_source_read||p?.provenance?.aliases_for_genotype_kind_only||!t?.values?.length)return '';
+    const link=/^https?:\/\//i.test(t.source_url||'')?'<a href="'+esc(t.source_url)+'" target="_blank" rel="noopener noreferrer">Джерело властивостей</a>':'';
+    return '<section class="е03-declared-traits"><h5>Властивості за паспортом виробника</h5>'
+      +'<p>Це опис генотипу, а не спостереження посіву на цьому полі. Для показу паспорта історичний скаутинг не потрібний.</p>'
+      +'<table class="е03-wb-table"><tbody>'+t.values.map(v=>'<tr><th>'+esc(v.label)+'</th><td>'+esc(v.value)+'</td></tr>').join('')+'</tbody></table>'
+      +'<p>Роль у чинному розрахунку: контекст для перевірки переносу. Ці властивості ще не змінюють числовий відгук; бали паспорта не переведено в тонни.</p>'
+      +'<details><summary>Походження властивостей</summary><p>'+link+'. Перевірено: '+esc(t.read_on)+'. '+esc(t.source_locator)+'.</p><p>'+esc(t.retrieval_note||'')+'</p>'
+      +(t.source_snapshot_sha256?'<p style="overflow-wrap:anywhere">Відбиток збереженої відповіді вебсторінки: '+esc(t.source_snapshot_sha256)+'.</p>':'<p>Окремий знімок вебсторінки не збережений; відбиток запису не замінює відбитка джерела.</p>')
+      +'<p style="overflow-wrap:anywhere">Відбиток запису властивостей: '+esc(t.record_sha256||'—')+'.</p><p>Властивості прочитані зараз. Наявність цього опису на дату історичної сівби тут не підтверджена.</p></details></section>';
+  }
+
+  function d1PassportEvidenceMarkup(p, showTraits=true) {
+    if(!p?.provenance)return '';
+    const q=p.provenance;
+    const link=/^https?:\/\//i.test(p.source_url||'')?'<a href="'+esc(p.source_url)+'" target="_blank" rel="noopener noreferrer">Відкрити джерело</a>':'';
+    return '<div class="е03-source-provenance"><p><b>'+esc(p.display_name||q.record_id||'Паспорт')+'</b> · '+(p.primary_source_read?'первинне джерело прочитане':'первинне джерело не підтверджене')+'. Дата перевірки: '+esc(p.source_read_on||'не зазначена')+'. '+link+'</p>'
+      +'<p>'+esc(p.what_was_actually_read||'Місце прочитаного фрагмента не зазначене')+'</p>'+(showTraits?d1DeclaredTraitsMarkup(p):'')
+      +'<details><summary>Версія збереженого доказу</summary><p>Бібліотека: '+esc(q.library_version||'—')+'. Запис: '+esc(q.record_id||'—')+'.</p><p style="overflow-wrap:anywhere">Контрольний відбиток запису: '+esc(q.record_sha256||'—')+'.</p><p>Відбиток стосується збереженого запису бібліотеки; оригінальну вебсторінку він не засвідчує.</p></details></div>';
+  }
+
+  function d1TypeEvidenceMarkup(e) {
+    if(!e?.origin)return '<p>Докладне походження типу не передане в цій версії результату.</p>';
+    const recorded='<p>Вихідний запис: '+esc(e.recorded_text||'не передано')+'.</p>';
+    if(e.origin==='RECORDED_TYPE_WORDING')return recorded+'<p>Тип прямо зазначений у записі операції. Це не підтвердження названого генотипу паспортом.</p>';
+    const mixture=e.origin==='ALL_RECORDED_NAMES_SHARE_PRIMARY_TYPE'?'<p>Кожна з названих складових має підтверджений спільний тип. Запис із кількома назвами не стає одним генотипом.</p>':'';
+    return recorded+mixture+(e.passports||[]).map(p=>d1PassportEvidenceMarkup(p)).join('');
+  }
+
+  function d1ConditionalGenotypeMarkup(c, horizon) {
+    if(!c)return '';
+    const p=c[horizon]||{},number=v=>isApiNumber(v)?`${v>0?'+':''}${num(v,6)} т/га`:'не визначено';
+    if(c.state==='CONDITIONAL_SCENARIO_BLOCKED')return `<section><h5>Умовний перенос R1.3 · недоступний</h5><p>${esc(c.why)}</p><p>Відмова не означає нульового ефекту.</p></section>`;
+    const rows=p.scenarios||[],all=c.scenarios||[],base=rows[0]||{},f=c.future_yield_baseline||{};
+    const source=/^https?:\/\//i.test(c.source_url||'')?`<a href="${esc(c.source_url)}" target="_blank" rel="noopener noreferrer">Roques &amp; Berry · таблиця 4</a>`:'';
+    const table=`<table><thead><tr><th>Дослідний сценарій</th><th>m(A), т/га</th><th>m(B), т/га</th><th>R = m(B)/m(A)</th><th>Умовний ΔY</th></tr></thead><tbody>${rows.map(r=>{
+      const s=all.find(x=>x.scenario_id===r.scenario_id)||{};
+      return `<tr><td>${esc(s.source_genotype||'')} · ${esc(s.context_id||'')}</td><td>${esc(isApiNumber(s.A?.yield_t_ha)?num(s.A.yield_t_ha,6):'—')}</td><td>${esc(isApiNumber(s.B?.yield_t_ha)?num(s.B.yield_t_ha,6):'—')}</td><td>${esc(isApiNumber(s.ratio_B_over_A)?num(s.ratio_B_over_A,9):'—')}</td><td>${esc(number(r.signed_t_ha))}</td></tr>`;
+    }).join('')}</tbody></table>`;
+    return `<section class="е03-conditional-genotype"><h5>R1.3 · окремий умовний LOW-сценарій</h5><p>Лише погоджене поле з Архітектом за 2022 рік. <b>${esc(num(c.comparison?.A_seeds_m2,1))} → ${esc(num(c.comparison?.B_seeds_m2,1))} фізичних насінин/м².</b> ${esc(c.comparison?.comparator_rationale||'')}</p><p>Масштаб: ${esc(isApiNumber(base.yield_scale_t_ha)?num(base.yield_scale_t_ha,3)+' т/га':'відсутній')}. ${horizon==='past'?'Фактичний урожай цього поля-сезону використано як масштаб умовного контрфактичного розрахунку.':'Окрема погоджена медіана історії цієї культури за '+esc((f.source_seasons||[]).join(', '))+'; записів: '+esc(f.observations??'—')+'. Це не вимір урожаю саме за A і не прогноз.'}</p>${p.range_t_ha?`<p>Розмах усіх десяти сценаріїв: <b>${esc(number(p.range_t_ha.min))} … ${esc(number(p.range_t_ha.max))}</b>. Це не довірчий інтервал і не гарантовані межі реакції поля.</p>`:'<p>ΔY не розраховано: немає придатної окремої бази врожаю цього горизонту. Відсутність не підмінена нулем.</p>'}${p.signs_disagree?'<p><b>Знаки розходяться; є і додатні, і від’ємні результати. Середнього й вибору найвигіднішого року немає.</b></p>':''}${table}<p><b>Припущення, а не факти поля:</b></p><ul>${(c.assumptions||[]).map(a=>`<li>${esc(a)}</li>`).join('')}</ul><p>Числа не включені в доведені історичні втрати, підсумкові тонни поля, P2 чи гривні. Заміна Архітекта іншим генотипом тут не оцінюється.</p><details><summary>Інтерполяція та походження кожного результату</summary><p>Спочатку інтерпольовано m(A) і m(B) між сусідніми вузлами того самого генотипу й контексту; потім R та ΔY = база × (R − 1). Інтерпольовані врожаї — LOW-модельні, не виміряні. Екстраполяції немає.</p>${all.map(s=>`<p><b>${esc(s.source_genotype)} · ${esc(s.context_id)}</b> ${['A','B'].map(k=>`${k}: ${esc((s[k]?.source_nodes||[]).map(n=>num(n.density,1)+' → '+num(n.yield_t_ha,3)).join('; '))}; вага верхнього вузла ${esc(s[k]?.upper_node_weight===null?'точний вузол':num(s[k]?.upper_node_weight,4))}`).join(' · ')}. Відбиток кривої: ${esc(s.A?.series_sha256||'—')}.</p>`).join('')}<p>${source} · ${esc(c.source_locator||'')}. Відбиток джерельного CSV: ${esc(c.source_csv_sha256||'—')}; набору кривих: ${esc(c.source_bundle_sha256||'—')}.</p><p>Погодження: ${esc(c.approval)} · ${esc(c.permission_provenance?.approved_on||'')}. Відбиток приватного дозволу: ${esc(c.permission_provenance?.permission_sha256||'—')}. Майбутня база: ${esc(f.approval||'не встановлена')}.</p></details></section>`;
+  }
+
+  function d1FieldGenotypeMarkup(direction) {
+    const g=direction?.component_assessments?.genotype_field_application;
+    if(!g)return '';
+    return `<section class="е03-genotype-field"><h4>Застосування зовнішніх властивостей до цього поля</h4>${['past','future'].map(h=>{
+      const r=g[h]||{},t=r.type_rule_trace;
+      const link=(r.source_urls||[]).filter(u=>/^https?:\/\//i.test(u)).map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Первинне джерело</a>`).join(' · ');
+      return `<h5>${h==='past'?'Минуле':'Майбутній умовний сценарій'}</h5><p>${esc(r.why||'')}</p>${r.external_transfer_contract&&!g.approved_conditional_scenario?'<p>Формулу зовнішнього порівняння та обмежену інтерполяцію погоджено. Область застосування цієї моделі до поля ще потребує окремого погодження.</p>':''}${t?`<p>Тип насіння: <b>${esc(t.confirmed_value||'не встановлений')}</b>. Без цієї властивості: ${esc(String(t.before_variant_count))} допустимих варіантів; після її врахування: <b>${esc(t.after_rule_id||t.after_missing_reason||'правило не визначене')}</b>.</p><details><summary>Що саме змінило висновок</summary><p>До — діагностичне читання без відомого типу насіння, зі збереженням решти умов; це не інший фактичний сезон.</p><p>Можливі правила до: ${esc((t.before_rule_ids||[]).map(x=>x||'непідтриманий варіант').join(', '))}.</p><p>Після: ${esc(t.after_rule_id||t.after_missing_reason||'—')}. Висновок про норму: ${esc(d1PairState(t.after_assessment?.state))}. Числа норми наведено у відповідній дитині; окрема генотипна прибавка не обчислюється.</p>${link}${d1TypeEvidenceMarkup(t.evidence)}</details>`:''}${d1ConditionalGenotypeMarkup(g.approved_conditional_scenario,h)}${r.model_gap?'<p>Урожайний перенос генотипу на поле ще не завершений: бракує погодженої моделі або бази для тонн, а не лише факту з журналу.</p>':''}`;
+    }).join('')}<p>Зв’язок типу насіння з вибором правила норми виконуваний. Спільна числова модель «генотип × густота» ще відсутня.</p></section>`;
+  }
+
+  function d1PairState(value) {
+    return ({OWNER_LOW_RESPONSE_ESTIMATED:'числовий LOW-відгук',NO_MISMATCH_DETECTED:'у погодженій смузі, числового штрафу немає',NEAR_BOUNDARY_NO_NUMERIC:'у 2% допуску, числового штрафу немає',OUTSIDE_APPROVED_RESPONSE_DOMAIN:'поза погодженою опорою',NO_MATRIX:'правило для умов не визначене',NO_RESPONSE_PROFILE:'немає профілю відгуку',NO_RECORDED_RATE:'норма не записана',MATRIX_CONTEXT_UNRESOLVED:'умови не визначають одного правила'})[value]||'числова оцінка не визначена';
+  }
+
+  function d1PairResultMarkup(r) {
+    if(!r?.past&&!r?.future)return `<p>${esc(r?.why||'Результату немає')}</p>`;
+    const number=v=>isApiNumber(v)?`${Number(v)>0?'+':''}${num(v,6)} т/га`:'не визначено';
+    const profiles=p=>`<table><thead><tr><th>Цілий профіль</th><th>p(A), %</th><th>p(B), %</th><th>Умовний ΔY</th></tr></thead><tbody>${(p.profiles||[]).map(x=>`<tr><td>${esc(({min:'Низький',central:'Центральний',max:'Високий'})[x.profile])}</td><td>${esc(num(x.p_A,6))}</td><td>${esc(num(x.p_B,6))}</td><td>${esc(number(x.delta_y_t_ha))}</td></tr>`).join('')}</tbody></table>`;
+    return `<div class="е03-pair-result"><p><b>A → B: ${esc(num(r.comparison.rate_a))} → ${esc(num(r.comparison.rate_b))} фізичних насінин/га.</b> ${esc(r.comparison.comparator_rationale)}</p>${['past','future'].map(h=>{
+      const p=r[h];if(!p)return '';
+      const roleNames={field_group:'Група поля',sowing_stage:'Строк сівби',weather_or_emergence_context:'Погодні умови',genotype_subtype:'Тип насіння'};
+      const roleWords={SELECTS_PROFILE:'вибирає профіль відгуку',REQUIRED_INPUT_UNRESOLVED:'потрібний вхід не встановлений',NOT_A_SELECTION_AXIS:'ця матриця не використовує фактор для вибору профілю',DESCRIPTIVE_CROP_TYPE_NOT_GENOTYPE_RESPONSE:'лише опис культури; генотипний відгук не моделюється'};
+      const roles=`<details><summary>Що впливає на вибір правила</summary><ul>${Object.entries(p.factor_roles||{}).map(([k,v])=>`<li>${esc(roleNames[k]||k)}: ${esc(roleWords[v]||v)}</li>`).join('')}</ul><p>Водний баланс і спільний урожайний відгук генотипу та густоти цим маршрутом не оцінюються.</p></details>`;
+      return `<section><h5>${h==='past'?'Минуле · умовний контрфактичний відгук':'Майбутнє · окремий умовний сценарій'}</h5>${roles}<p>${esc(p.why)}</p><p>Погодний клас: ${esc(p.axes?.weather_or_emergence_context||'не потрібен або не встановлений')}; група поля: ${esc(p.axes?.field_group||'не встановлена')}; правило: ${esc(p.rule_id||'не визначене')}.</p><p>Масштаб: ${esc(isApiNumber(p.yield_scale_t_ha)?num(p.yield_scale_t_ha,3)+' т/га':'відсутній')} — ${h==='past'?'фактичний урожай як масштаб умовного розрахунку; за сценарної A це не вимір урожаю саме за A':'медіана власної історії культури за '+esc((r.future_yield_baseline?.source_seasons||[]).join(', '))+'. Це не вимір за нормою A і не прогноз'}.</p>${isApiNumber(p.delta_y_t_ha)?`<p>Центральний профіль: <strong>${esc(number(p.delta_y_t_ha))}</strong>. Межі цілих профілів: ${esc(number(p.range_t_ha.min))} … ${esc(number(p.range_t_ha.max))}.</p>${profiles(p)}${p.signs_disagree?'<p><b>Знаки профілів розходяться; усереднений висновок не створено.</b></p>':''}${p.has_zero_scenario?'<p>Нуль у модельному сценарії збережено. Він не доводить нульового ефекту на полі.</p>':''}`:`<p>ΔY не визначено. A: ${esc(d1PairState(p.A?.state))}; B: ${esc(d1PairState(p.B?.state))}.</p>`}${(p.weather_scenarios||[]).length?`<details open><summary>Як погода змінює цю саму пару A → B</summary><p>Умовні класи чинної матриці, зі збереженням решти умов і бази. Це не виміряна зміна погоди.</p>${p.weather_scenarios.map(s=>`<div><p><b>${esc(s.axes.weather_or_emergence_context)}</b> · ${esc(s.rule_id||s.context_missing_reason||'правило не визначене')}: ${esc(number(s.delta_y_t_ha))}. ${esc(s.why)}</p><p>Зміна центрального контрасту: ${esc(number(s.sensitivity?.rows?.find(x=>x.profile==='central')?.D_k))}; медіана |D| цілих профілів: ${esc(number(s.sensitivity?.median_abs_D_k))}.</p>${isApiNumber(s.delta_y_t_ha)?profiles(s):''}</div>`).join('')}<p>Ці зміни не є частками Yield Gap. Важливість інших механізмів не ранжована без спільної опори.</p></details>`:''}</section>`;
+    }).join('')}<p>Умовний LOW-відгук. Не доведений збиток, не P2, не чистий прибуток і не призначення оптимальної норми. Числа не додаються до інших потоків D1. Грошова оцінка цього порівняння не виконувалась.</p></div>`;
+  }
+
+  function d1RatePairMarkup(direction) {
+    const p=direction?.component_assessments?.rate_comparison;
+    if(!p)return '';
+    return `<section class="е03-rate-pair"><h4>Порівняти явно задані норми A → B</h4><p>Одиниця — фізичних насінин/га. Компаратор і підставу задайте до розрахунку. Система не обирає найвигіднішу норму.</p>${p.rate_a_is_modelled_count?'<p>Записана норма переведена в насіння за модельною М1000; це умовна кількість.</p>':''}<form data-d1-pair-form><label>Основа A <select name="baseline_kind"><option value="RECORDED"${isApiNumber(p.recorded_rate_a)?'':' disabled'}>Записана практика</option><option value="EXPLICIT_SCENARIO"${isApiNumber(p.recorded_rate_a)?'':' selected'}>Явна базова сценарна норма</option></select></label> <label>Сценарна A <input name="rate_a" type="number" min="0.000001" step="any" value="${esc(p.recorded_rate_a??'')}" aria-label="Сценарна норма A"></label> <label>Компаратор B <input name="rate_b" type="number" min="0.000001" step="any" required aria-label="Норма B"></label><label>Підстава компаратора <textarea name="comparator_rationale" required maxlength="2000" aria-label="Підстава компаратора B"></textarea></label><button type="submit">Розрахувати A → B</button><p>У режимі «Записана практика» A береться з журналу; поле сценарної A застосовується лише в сценарному режимі. Запит не змінює факти поля; після переходу на інше поле результат потрібно розрахувати знову.</p><div data-d1-pair-output role="status" aria-live="polite"></div></form></section>`;
+  }
+
+  async function submitD1RatePair(event) {
+    const form=event.target.closest('[data-d1-pair-form]');if(!form)return;
+    event.preventDefault();
+    const season=selectedApiSeason(),fieldId=state.field;
+    const output=form.querySelector('[data-d1-pair-output]'),button=form.querySelector('button[type="submit"]');
+    if(button.disabled)return;
+    if(!season)return;
+    const values=new FormData(form);
+    const request={господарство:new URLSearchParams(location.search).get('господарство'),поле:fieldId,сезон:Number(season.season),культура:season.crop,знімок:state.screen03.payload?.data_snapshot_id,
+      rate_revision:season.directions?.find(d=>d.direction_key==='hybrid')?.component_assessments?.rate_clarification?.revision??null,
+      comparison:{baseline_kind:values.get('baseline_kind'),rate_a:values.get('rate_a')===''?null:Number(values.get('rate_a')),rate_b:Number(values.get('rate_b')),comparator_rationale:values.get('comparator_rationale')}};
+    button.disabled=true;output.textContent='Розрахунок тієї самої пари за умовами поля…';
+    try {
+      const response=await fetch('/api/d1-порівняння-норми',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(request)});
+      if(!response.ok)throw Error(`HTTP ${response.status}`);
+      const result=await response.json();
+      if(!form.isConnected||state.field!==fieldId)return;
+      output.innerHTML=result.є?d1PairResultMarkup(result.comparison):`<p>${esc(result.чому||'Порівняння не виконане')}</p>`;
+    }catch(error){if(form.isConnected)output.textContent='Порівняння не виконане: '+error.message;}
+    finally{button.disabled=false;}
+  }
+
+  const d1GenotypeStateWords={
+    SOURCED_CHARACTERISTICS_AVAILABLE:'джерельна характеристика прочитана',
+    CHARACTERISTIC_EXISTS_BUT_ITS_SOURCE_WAS_NOT_READ:'характеристика відома лише з переказу — первинне джерело не прочитане',
+    NO_SOURCED_CHARACTERISTICS_FOR_THIS_NAME:'джерельної характеристики для цієї назви не знайдено',
+    AMBIGUOUS_RECORD_SO_COMPATIBILITY_IS_NOT_ESTABLISHED:'запис називає кілька генотипів — сумісність не встановлена',
+    NO_GENOTYPE_RECORDED:'генотип у журналі не записаний',
+    CROP_IS_NOT_GOVERNED_BY_THE_WORKBOOK:'нормою цієї культури книга не керує',
+  };
+  const d1IdentityWords={
+    ONE_GENOTYPE_IDENTIFIED:'розпізнано один генотип',
+    AMBIGUOUS_MULTIPLE_GENOTYPES_IN_ONE_RECORD:'у записі кілька генотипів',
+    RECORD_TEXT_YIELDS_NO_GENOTYPE_NAME:'з тексту запису назви не вийняти',
+    NO_GENOTYPE_RECORDED:'назви в журналі немає',
+  };
+
+  /* ── ДИТИНА «ГІБРИД / СОРТ» · ВЛАСНИЙ РОЗРАХУНОК, НЕ ЗАГОЛОВОК ────
+     Вона показує рівно генетику: що розпізнано з рядка накладної, що з
+     того джерельно підтверджене, і які рядки книги ця ідентичність
+     відчиняє або закриває. Присуду про НОРМУ тут немає — він у своїй
+     дитині, і двох довідок на одне число не виникає. */
+  function d1GenotypeChildMarkup(direction) {
+    const п=direction?.components?.genotype_passport
+      ||direction?.component_assessments?.genotype_passport;
+    if(!п)return '<p class="е03-rate-hint">Паспорт генотипу на цьому поле-сезоні не побудований.</p>';
+    const і=п.identity||{};
+    const х=п.characteristics||{};
+    const назва=(і.names||[]).join(' / ')||'не розпізнано';
+    const сирий=п.recorded_text;
+    const фао=isApiNumber(х.fao)
+      ? `${Number(х.fao).toLocaleString('uk-UA')}${х.fao_is_usable_as_a_gate?'':' <em>(не є воротами: джерело не прочитане)</em>'}`
+      : 'не встановлено';
+    const відчинені=(п.rows_opened||[]).map(r=>r.rule_id);
+    const закриті=(п.rows_closed_by_identity||[]).map(r=>r.rule_id);
+    const неперевірені=(п.rows_whose_identity_is_unverified||[]);
+    const рядки=[
+      ['Записано в журналі',сирий?esc(сирий):'—'],
+      ['Розпізнана назва',esc(назва)],
+      ['Стан ідентичності',esc(d1IdentityWords[і.state]||і.state||'—')],
+      ['ФАО / стиглість',фао],
+      ['Група стиглості',х.maturity_group?esc(х.maturity_group):'не встановлено'],
+      ['Тип генотипу',esc(({HYBRID:'гібрид',F1:'гібрид F1',OPEN_POLLINATED:'сорт / популяційний'})[х.genotype_kind]||'не встановлено')],
+      ['Клас джерела',х.source_class?esc(({MANUFACTURER_PASSPORT:'паспорт виробника',SEARCH_INDEX_SUMMARY_NOT_PRIMARY_READ:'переказ у пошуковому індексі; первинне джерело не прочитане'})[х.source_class]||х.source_class):'—'],
+      ...(direction?.crop==='Кукурудза на зерно'||х.ear_type?[[
+        'Тип качана',х.ear_type?esc(х.ear_type):'не задокументований']]:[]),
+      ['Стан паспорта',esc(d1GenotypeStateWords[п.state]||п.state||'—')],
+    ].map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('');
+    const ворота=п.workbook_crop_applicable===false?'':`<p class="е03-rate-note">Рядки книги, обмежені НАЗВАНИМ генотипом: `
+      +`відчинено цією ідентичністю — ${відчинені.length?`<b>${esc(відчинені.join(', '))}</b>`:'жодного'}; `
+      +`закрито як «не цей генотип» — ${закриті.length?`<b>${закриті.length}</b>`:'жодного'}; `
+      +`ідентичність не підтверджена — ${неперевірені.length?`<b>${неперевірені.length}</b>`:'жодного'}.</p>`;
+    const межі='<p class="е03-rate-note">Збіг — лише точна рівність назв: ні транслітерації, ні відстаней, ні префіксів. '
+      +'Стиглість не вгадується з назви, а тип качана не виводиться з ФАО. '
+      +'Відсутній паспорт НЕ робить гібрид помилковим.</p>';
+    const умовні=неперевірені.length
+      ? `<details class="е03-expert-why"><summary>Чому ідентичність не підтверджена для ${неперевірені.length} рядків</summary><ul>${неперевірені.map(r=>`<li><b>${esc(r.rule_id)}</b> — для ${esc((r.row_names||[]).join(' / '))}: ${esc(r.why||'ідентичність запису не встановлена')}${(r.one_of_the_recorded_names_does_match||[]).length?` <em>(одна із записаних назв збігається: ${esc(r.one_of_the_recorded_names_does_match.join(', '))})</em>`:''}</li>`).join('')}</ul></details>`
+      : '';
+    return `<section class="е03-wb"><h4>Гібрид / сорт · що записано й що джерельно підтверджено</h4>`
+      +`<table class="е03-wb-table"><tbody>${рядки}</tbody></table>${d1DeclaredTraitsMarkup(х)}${/^https?:\/\//.test(х.source_url||'')?`<p><a href="${esc(х.source_url)}" target="_blank" rel="noopener noreferrer">Джерело паспорта</a></p>`:''}${ворота}${межі}${умовні}${х.provenance?`<details><summary>Походження збереженого паспорта</summary>${d1PassportEvidenceMarkup(х, false)}</details>`:''}`
+      +`<p class="е03-rate-note">Ця деталь НЕ виносить присуду про норму висіву: норму цих культур судить канонічна книга у своїй дитині рішення.</p></section>`;
+  }
+
+  /* ── 2×2 СКЛАДОВОЇ ГЕНОТИПУ · ЧОТИРИ НЕЗАЛЕЖНІ ЧИТАННЯ ───────────
+     ЩО БУЛО НЕ ТАК. `genotype_bipolar_2x2` рахувався в ядрі, виходив у
+     payload — і НІДЕ не читався екраном. Деталь «Гібрид / сорт»
+     показувала паспорт і ні слова про те, що питання про ефект
+     генотипу взагалі ставилось. Результат, якого читач не бачить, не є
+     доведеним до продукту.
+
+     Клітина показує або число з походженням, або НАЗВАНУ причину
+     відсутності. Поруч із числом — час, пара A/B, базис, контекст,
+     метод і надійність: читач мусить бачити, ЧОГО саме це число
+     стосується, а не лише його знак. Клітини не складаються, і
+     модельоване тут виміряним не стає. */
+  const d1GenoCellStates={
+    INTERNAL_FUTURE_CONDITIONAL_SCENARIO_ESTIMATED:'умовний майбутній ефект за власним досвідом',
+    INTERNAL_FUTURE_NO_COMPARISON:'бракує власного порівняння генотипів',
+    INTERNAL_FUTURE_EVIDENCE_INVALID:'потрібна перевірка вихідних записів порівняння',
+    INTERNAL_FUTURE_BASELINE_UNAVAILABLE:'бракує окремої бази майбутнього врожаю',
+    INTERNAL_FUTURE_CONTEXT_UNAVAILABLE:'не визначено майбутні погодні умови',
+    INTERNAL_OBSERVED_CONTRAST_ESTIMATED:
+      'власний парний контраст господарства обчислено',
+    NOT_RUN_FOR_THIS_HORIZON:'для цього горизонту не рахується',
+    NOT_ESTIMATED:'порівнянних плечей на цьому поле-сезоні не вийшло',
+    NO_NUMBER_IN_THIS_CELL:'числа в цій клітині немає',
+    EXTERNAL_PAIRED_SUBSTITUTION_MEASURED_BY_THE_SOURCE:
+      'вимір заміни названих генотипів у досліді джерела',
+    EXTERNAL_ERA_TREND_CONDITIONAL_FOR_A_FUTURE_COHORT:
+      'умовний схил приросту за роком першого випробування кохорти',
+    NO_PAIRED_SUBSTITUTION_READING_FOR_THIS_CROP_GROUP:
+      'читання осі заміни названих генотипів для цієї групи культур немає',
+    NO_FORWARD_GENOTYPE_READING_FOR_THIS_CROP_GROUP:
+      'читання з власною майбутньою підставою для цієї групи культур немає',
+    GENOTYPE_PAIR_DOMAIN_EXCLUDES_THIS_FIELD:
+      'поле поза заявленою областю парної моделі',
+    GENOTYPE_ERA_SLOPE_DOMAIN_EXCLUDES_THIS_FIELD:
+      'поле поза заявленою областю епохальної моделі',
+    GENOTYPE_IS_NOT_IN_THE_DECLARED_PAIR_SET:
+      'цього генотипу джерело не випробувало',
+    CONTEXT_IS_NOT_DECLARED_BY_THE_SOURCE:
+      'такого контексту джерело не оголошує',
+    PAIR_IS_NOT_AT_MATCHED_CONDITIONS:
+      'плеча порівнюються лише при однаковій густоті',
+    THE_SOURCE_HAS_NO_ARM_FOR_THIS_GENOTYPE_HERE:
+      'у цьому контексті джерело не дає плеча для одного з генотипів',
+    GENOTYPE_ERA_YEAR_IS_OUTSIDE_THE_MODEL_SUPPORT:
+      'рік першого випробування поза опорою моделі',
+    GENOTYPE_ERA_NEEDS_TWO_COHORT_YEARS:'схил потребує ДВОХ років кохорт',
+    GENOTYPE_ERA_NEEDS_A_NAMED_STRESS_ENVIRONMENT:
+      'без названого середовища стресу схил не вибирається',
+  };
+  const d1GenoBases={
+    OWN_CONDITIONAL_CROP_HISTORY_MEDIAN:'умовна база з власної історії цієї культури на полі',
+    MEASURED_YIELD_C_HA_OF_PEER_FIELDS:'виміряний урожай ровесників, ц/га',
+    KG_PER_HA_PER_YEAR_OF_FIRST_TESTING:'кг/га на рік випробування',
+    THOUSAND_SEEDS_PER_HA:'тис. насінин/га',
+    SOWN_SEEDS_PER_HA:'посіяних насінин/га',
+    GERMINABLE_SEEDS_PER_SQ_M:'схожих насінин/м²',
+  };
+  const d1GenoOriginWords={
+    INTERNAL_FARM_EVIDENCE:'Власні записи господарства',
+    EXTERNAL_LIBRARY_EVIDENCE:'Зовнішня бібліотека доказів',
+  };
+  function d1MaizeMaturityMarkup(m) {
+    if(!m)return '';
+    const reasons={
+      MATURITY_GROUP_NOT_QUALIFIED:'Для записаного гібрида ще немає погодженого віднесення до групи стиглості. Штраф не призначено.',
+      GENOTYPE_IDENTITY_UNKNOWN_OR_MIXED:'Один конкретний гібрид не визначений у записі. Штраф не призначено.',
+      SPECIFIC_GENOTYPE_ASSIGNMENT_NOT_APPROVED:'Віднесення цього гібрида до групи ще не погоджене.',
+      FIELD_WEATHER_POINT_UNMAPPED:'Поле не прив’язане до погодної точки.',
+      WEATHER_ARRAYS_ABSENT_OR_UNALIGNED:'Немає повних узгоджених добових температур.',
+      WEATHER_DATES_DUPLICATE_UNSORTED_OR_GAPPED:'У датах погодного ряду є пропуски, повторення або порушення порядку.',
+      WEATHER_TMAX_BELOW_TMIN:'У погодному ряді максимальна температура нижча за мінімальну.',
+      REQUIRED_CLIMATE_SCENARIOS_INCOMPLETE:'Не всі необхідні кліматичні сценарії мають повні дані.',
+      LOCAL_OPTIMAL_WINDOW_UNQUALIFIED_AT_CUTOFF:'Місцеве оптимальне вікно сівби не підтверджене на дату оцінки.',
+      GROUP_ASSIGNMENT_AMBIGUOUS:'Джерельна потреба допускає кілька груп; обґрунтований вибір не зафіксований.',
+      OUTSIDE_GROUP_LIBRARY:'Потреба гібрида не вкладається в погоджену групу.',
+      PASSPORT_CLOCK_OR_STAGE_INCOMPATIBLE:'Паспорт використовує інший спосіб підрахунку тепла або іншу фазу стиглості.',
+      PASSPORT_THERMAL_INTERVAL_UNKNOWN:'Теплову потребу з паспорта не встановлено.',
+      NON_FAO_ASSIGNMENT_EVIDENCE_INCOMPLETE:'Бракує джерельного обґрунтування групи; одного ФАО недостатньо.',
+      PHENOLOGY_OR_EXPERT_RATIONALE_INCOMPLETE:'Не завершене фенологічне або експертне обґрунтування групи.',
+      ASSIGNMENT_NOT_AVAILABLE_AT_ASSESSMENT_DATE:'Погодження групи або його джерело не були доступні на дату оцінки.',
+      ELIGIBLE_INTERNAL_COMPARISON_EXISTS:'Є придатне власне порівняння: додатковий зовнішній відсоток не призначається.'
+    };
+    const labels={FIT:'Відповідає в межах LOW-методу',MISMATCH_LOW:'Невідповідність підтверджена в межах LOW-методу',BORDERLINE:'Прикордонно',INSUFFICIENT:'Недостатньо відомостей'};
+    const p=m.loss_percent,has=p&&isApiNumber(p.min)&&isApiNumber(p.max);
+    const reason=reasons[m.percent_withheld_reason]||reasons[m.reason_code];
+    const c=m.climate||{},rows=m.scenarios?.length?m.scenarios:(c.scenarios||[]);
+    const n=(v,d=1)=>isApiNumber(v)?esc(Number(v).toFixed(d)):'—';
+    const evidence=m.qualification?.assignment?.assignment_evidence||{};
+    const table=rows.length?`<table><thead><tr><th>Період</th><th>Сівба</th><th>Осіння межа</th><th>Повних років</th><th>Медіана тепла, °C·д</th><th>P10–P90, °C·д</th><th>До нижньої / верхньої потреби</th></tr></thead><tbody>${rows.map(s=>`<tr><td>${esc(s.from_year)}–${esc(s.to_year)}</td><td>${esc(s.sowing_md)}</td><td>${n(s.frost_threshold_c)} °C</td><td>${esc(s.n)} / ${esc(s.n_expected)}</td><td>${n(s.median)}</td><td>${n(s.quantiles?.['0.1'])}–${n(s.quantiles?.['0.9'])}</td><td>${isApiNumber(s.f_L)?n(s.f_L*100,0)+'%':'—'} / ${isApiNumber(s.f_U)?n(s.f_U*100,0)+'%':'—'}</td></tr>`).join('')}</tbody></table>`:'';
+    return `<section class="е03-maize-maturity"><h5>Стиглість кукурудзи · експертна LOW-оцінка</h5><p>${esc(labels[m.state]||'Недостатньо відомостей')}</p>`
+      +(has?`<p><b>Умовна оцінка втрат: ${n(p.min,0)}–${n(p.max,0)}%</b>. Центральне значення не визначене; це не вимір втрати на полі.</p>`:`<p>${esc(reason||'Відсоткова оцінка не призначена. Це не означає нульових втрат.')}</p>`)
+      +(has?'':`<small>Відсутність штрафу не доводить нульового впливу.</small>`)
+      +`<p>Погода до ${esc(m.weather_knowledge_cutoff||'невідомої дати')}; ${m.historical_interpretation==='CURRENT_CLIMATE_CONDITIONAL_FUTURE_NOT_FORECAST'?'типовий майбутній кліматичний сценарій, не прогноз погоди':'ретроспективна оцінка сучасною методикою лише за попередніми сезонами'}. Погода — модельований сітковий ряд.</p>`
+      +(c.reason_code?`<p>Погодні дані: ${esc(reasons[c.reason_code]||'потрібні сценарії не підтверджені')}.</p>`:'')
+      +`<details><summary>Підстави оцінки та кліматичні сценарії (${rows.length})</summary>`
+      +`<p>Група: ${esc(m.group_id||'не погоджена')}. Теплова потреба: ${m.requirement_C_day?m.requirement_C_day.map(v=>n(v,0)).join('–')+' °C·д':'не встановлена'}.</p>`
+      +`<p>Фізіологічна стиглість R6; вологість зерна, сушіння й дата збирання не є підставою цього штрафу. Сівба: ${c.window_source==='DOCUMENTED_LOCAL_OPTIMUM'?'документоване місцеве оптимальне вікно':'кліматичний наближений орієнтир'}.</p>`
+      +`<p>Метод тепла: ${esc(c.formula||'—')}; ${esc(c.clock_id||'—')}. Медіани рахуються з річних сум. Частоти описують минулі роки, а не ймовірність наступного врожаю.</p>`
+      +`<p>Обґрунтування групи: ${esc(evidence.non_fao_basis||'відсутнє')}. Джерело: ${esc(evidence.source||'не задане')}. Перенесення: ${esc(evidence.transfer_assumption||'не задане')}.</p>`
+      +table+`</details><small>Тонни й гривні цим методом не визначені. Оцінка не додається до втрат від норми висіву.</small></section>`;
+  }
+  function d1GenotypeFutureMarkup(cell) {
+    const f=cell.future_conditions||{},b=cell.future_yield_baseline||{},climate=f.climate||{};
+    const n=v=>isApiNumber(v)?num(Number(v),3):'—';
+    const base=isApiNumber(b.yield_t_ha)
+      ? `<small>Умовна база за збереження записаного генотипу: <b>${esc(n(b.yield_t_ha))} т/га</b>. Власна історія культури: ${esc((b.source_seasons||[]).join(', ')||'роки не встановлені')}.</small>`:'';
+    const alternative=isApiNumber(cell.alternative_scenario_yield_t_ha)
+      ? `<small>Урожай за умовної заміни: <b>${esc(n(cell.alternative_scenario_yield_t_ha))} т/га</b>. Це сценарій, не обіцянка врожаю.</small>`:'';
+    const one=b.observations===1?'<small>У базі лише один завершений урожай; це слабка опора, а не друге підтвердження ефекту.</small>':'';
+    const assumptions=(cell.assumptions||[]).map(t=>`<li>${esc(t)}</li>`).join('');
+    const conditions=`<p>Погода сценарію: ${esc(climate.class||'не визначена')}; погодна точка: ${esc(f.weather_point_id||'не визначена')}. Записана дата сівби: ${esc(f.recorded_sowing_date||'немає')}.</p>`;
+    const periods=(climate.candidate_periods||[]).map(p=>`${p.first_year}–${p.last_year}: ${n(p.median_mm)} мм`).join('; ');
+    const rows=(cell.comparison_records||[]).map(r=>`<tr><td>${esc(r.field)}</td><td>${esc(r.season)}</td><td>${esc(r.genotype)}</td><td>${r.arm==='recorded'?'записаний':'альтернатива'}</td><td>${esc(n(isApiNumber(r.yield_c_ha)?r.yield_c_ha/10:null))}</td></tr>`).join('');
+    const table=rows?`<div class="е03-geno-evidence-table"><table><thead><tr><th>Поле</th><th>Сезон</th><th>Генотип</th><th>Група</th><th>Урожай, т/га</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p>Придатних вихідних записів порівняння немає.</p>';
+    const ratio=isApiNumber(cell.ratio_alternative_over_recorded)?`<p>Власне порівняння за сезон ${esc(cell.source_season??'не встановлено')}. Співвідношення альтернативи до записаного генотипу: ${esc(n(cell.ratio_alternative_over_recorded))}. Порівняння охоплює ${esc(cell.recorded_arm_fields??'—')} та ${esc(cell.alternative_arm_fields??'—')} інших полів. Усі альтернативні генотипи об’єднані; найврожайніший окремо не обирався.</p>`:'';
+    const selection=cell.source_selection_rule==='LATEST_AVAILABLE_COMPLETED_COHORT_NOT_MAXIMUM_GAIN'
+      ? (isApiNumber(cell.source_season)&&isApiNumber(cell.ratio_alternative_over_recorded)
+        ? '<p>Використано найновіший завершений сезон із придатним порівнянням. Попередні сезони не обиралися за найбільшим виграшем; цільове поле виключене з обох груп у всіх роках.</p>'
+        : '<p>Перевірено доступні завершені сезони, починаючи з найновішого. Придатного власного порівняння не знайдено; цільове поле виключене з обох груп у всіх роках.</p>'):'';
+    const control=cell.comparison_controls||{};
+    const status=v=>v===true?'збігається':v===false?'не підтверджено збіг':'невідомо';
+    const controls=`<p>Перевірка груп порівняння: текстура ґрунту — ${status(control.soil_texture_comparable)}; погодна точка — ${status(control.weather_point_comparable)}; записана кількість азоту — ${status(control.declared_total_n_rate_comparable)}. Ці перевірки не усувають усіх відмінностей між полями.</p>`;
+    return `<small><b>Умовний сценарій · LOW — низька впевненість.</b></small>`
+      +`<small>${esc(cell.sign_meaning||'')}</small>${base}${alternative}${one}`
+      +`<details class="е03-geno-future-details"><summary>Власні дані, умови та припущення</summary>`
+      +`<ul>${assumptions}</ul>${conditions}${periods?`<p>Медіани опадів у фазовому вікні: ${esc(periods)}. Фазове вікно модельоване.</p>`:''}${ratio}${selection}${controls}${table}`
+      +`<p>${esc(cell.method||'')}${cell.arithmetic?' '+esc(cell.arithmetic):''}</p></details>`
+      +(cell.conditional_money_valuation?d1SeparateMoneyMarkup(cell.conditional_money_valuation):`<small>${esc(cell.money_withheld_because||'Грошова оцінка для цього сценарію не визначена.')}</small>`);
+  }
+  function d1GenoCell(cell,origin) {
+    const підпис=d1GenoOriginWords[origin]||origin;
+    if(!cell)
+      return `<div class="е03-geno-cell unknown"><span>${esc(підпис)}</span><em>Клітини немає</em><small>матриця цього походження не побудована</small></div>`;
+    const є=isApiNumber(cell.signed_t_ha);
+    const n=є?Number(cell.signed_t_ha):null;
+    const знак=n===null?'unknown':n>0?'positive':n<0?'negative':'neutral';
+    const стан=d1GenoCellStates[String(cell.state||'').trim()];
+    const maturity=d1MaizeMaturityMarkup(cell.maturity_assessment);
+    const тіло=maturity+(є
+      ? `<strong class="${знак}">${esc(d1SignedTonnes(cell.signed_t_ha))}</strong><small>${esc(стан||apiText(cell.state)||'')}</small>`
+      : `<em>Окремого джерельного числа немає</em><small>${esc(стан||apiText(cell.state)||'причина не названа')}</small>`);
+    const чому=!є&&cell.why_absent
+      ? `<small>${esc(ukrainianApiText(cell.why_absent)||d1CellReason(cell.why_absent)||'')}</small>`:'';
+    if(cell.is_conditional_scenario){
+      const pair=cell.comparison_a&&cell.comparison_b?`<small>Записаний генотип: ${esc(cell.comparison_a)}. Група альтернатив для порівняння: ${esc(cell.comparison_b)}.</small>`:'';
+      const needed=!є&&cell.what_would_be_needed?`<small>Що потрібно: ${esc(cell.what_would_be_needed)}</small>`:'';
+      return `<div class="е03-geno-cell ${знак}"><span>${esc(підпис)}</span>${тіло}${чому}`
+        +`<small>${esc(cell.time_meaning||'')}</small>${pair}${d1GenotypeFutureMarkup(cell)}${needed}</div>`;
+    }
+    /* ЧАС, ПАРА, БАЗИС, КОНТЕКСТ І МЕТОД · САМЕ ВОНИ РОБЛЯТЬ ЧИСЛО
+       ПЕРЕВІРЮВАНИМ. Без них читач бачив би знак без того, чого він
+       стосується, і два полюси здавались би одним числом двічі. */
+    const час=cell.time_meaning?`<small>час: ${esc(apiText(cell.time_meaning))}</small>`:'';
+    const пара=(cell.comparison_a!==null&&cell.comparison_a!==undefined
+                &&cell.comparison_b!==null&&cell.comparison_b!==undefined)
+      ? `<small>порівняння: ${esc(String(cell.comparison_a))} → ${esc(String(cell.comparison_b))}</small>`:'';
+    const базис=cell.comparison_basis
+      ? `<small>базис: ${esc(d1GenoBases[cell.comparison_basis]||cell.comparison_basis)}</small>`:'';
+    const ктx=cell.comparison_context
+      ? `<small>контекст: ${esc(String(cell.comparison_context))}</small>`:'';
+    const метод=cell.method?`<small>метод: ${esc(apiText(cell.method))}</small>`:'';
+    const відн=isApiNumber(cell.ratio_alternative_over_recorded)
+      ? `<small>відношення плечей: <b>${esc(Number(cell.ratio_alternative_over_recorded).toFixed(5))}</b> (альтернатива / записаний) · плеча ${esc(String(cell.recorded_arm_fields??'—'))} проти ${esc(String(cell.alternative_arm_fields??'—'))} полів</small>`:'';
+    const confidenceWords={LOW:'LOW — низька',MODERATE:'MODERATE — помірна',HIGH:'HIGH — висока',UNASSESSED:'не оцінено'};
+    const evidenceWords={LOCAL_OBSERVATIONAL_ASSOCIATION:'власні спостереження господарства',LOCAL_SEASON_CONTROLLED_PAIRED_CONTRAST:'власне порівняння груп полів зі звіреними умовами'};
+    const сила=cell.evidence_strength
+      ? `<small>надійність: ${esc(confidenceWords[cell.evidence_strength]||String(cell.evidence_strength))}${evidenceWords[cell.evidence_class]?` · ${esc(evidenceWords[cell.evidence_class])}`:''}</small>`:'';
+    const спостережно=cell.is_observational_not_causal
+      ? '<small>спостережна асоціація, не причинний доказ: рандомізації не було</small>':'';
+    const демо=cell.is_a_demonstration_not_this_farms_history
+      ? '<small>ДЕМОНСТРАЦІЯ чужого досліду — не історія цього господарства</small>':'';
+    const непрогноз=cell.observational_contrast_was_not_turned_into_a_forecast
+      ? '<small>спостереження минулого сезону прогнозом тут не стає</small>':'';
+    const грошіНема=cell.conditional_money_valuation?d1SeparateMoneyMarkup(cell.conditional_money_valuation):cell.money_withheld_because
+      ? `<small>гривні немає: ${esc(ukrainianApiText(cell.money_withheld_because)||d1CellReason(cell.money_withheld_because)||'')}</small>`:'';
+    const потрібно=cell.what_would_be_needed
+      ? `<small>що відчинило б: ${esc(apiText(cell.what_would_be_needed))}</small>`:'';
+    const арифм=cell.arithmetic?`<small>${esc(String(cell.arithmetic))}</small>`:'';
+    return `<div class="е03-geno-cell ${знак}"><span>${esc(підпис)}</span>${тіло}${чому}${час}${пара}${базис}${ктx}${метод}${відн}${арифм}${сила}${спостережно}${демо}${непрогноз}${грошіНема}${потрібно}</div>`;
+  }
+  function d1GenotypeMatrixMarkup(direction) {
+    const m=direction?.component_assessments?.genotype_bipolar_2x2;
+    if(!m)return '<p class="е03-geno-absent">Розрідженої 2×2 складової генотипу на цьому поле-сезоні не побудовано.</p>';
+    const мех=m.component_mechanism||{};
+    const полюс=(pole,key)=>`<div class="е03-geno-pole"><h5>${esc((m.pole_labels_uk||{})[pole]||key)}</h5>`
+      +`${d1GenoCell((m[key]||{})['INTERNAL_FARM_EVIDENCE'],'INTERNAL_FARM_EVIDENCE')}`
+      +`${d1GenoCell((m[key]||{})['EXTERNAL_LIBRARY_EVIDENCE'],'EXTERNAL_LIBRARY_EVIDENCE')}</div>`;
+    /* ЗАПОВНЕНІСТЬ КАРТКИ Й ГОТОВНІСТЬ МЕХАНІЗМУ — РІЗНІ РЕЧІ, І ЕКРАН
+       КАЖЕ ЦЕ ПРЯМО. Інакше чотири законні порожнечі читались би як
+       «нічого не зроблено», а одне демонстраційне число — як
+       «складову завершено». */
+    const стан=`<p class="е03-geno-note">Клітин із числом: <b>${esc(String(m.filled_cell_count??0))}</b> із чотирьох. `
+      +`${мех.internal_future_conditional_reading_is_implemented?'Власний умовний сценарій на майбутнє реалізований; його число залежить від придатності порівняння, бази й умов. ':''}`
+      +`Дослідний маршрут заміни названих генотипів ${мех.paired_substitution_reading_is_implemented?'реалізований лише в умовах джерела':'для цієї групи культур не оголошений'}; `
+      +`дослідне читання кохорт року випробування ${мех.forward_era_reading_is_implemented?'реалізоване лише в умовах джерела':'для цієї групи культур не оголошене'}. Виробниче застосування до цього поля описане окремо вище. `
+      +`Заповненість картки НЕ є завершеністю складової: порожня клітина може бути правильним результатом справного механізму.</p>`;
+    return `<section class="е03-geno-2x2"><h4>Гібрид / сорт · минуле та майбутнє, за походженням доказу</h4>`
+      +`<div class="е03-geno-grid">${полюс('PAST_HISTORICAL','past')}${полюс('FUTURE_CONDITIONAL','future')}</div>${стан}`
+      +`<p class="е03-geno-note">Чотири клітини не складаються і не переносяться одна в одну: кожна стоїть на власному читанні з власним часом, парою, базисом, контекстом і методом. ${esc(apiText(m.why_not_summable)||'')}</p>`
+      +`<p class="е03-geno-note">Числа звідси не додаються до чисел норми висіву: це дві різні складові одного рішення, і жодна не постачає іншій ні тонн, ні гривень.</p></section>`;
+  }
+  function d1RateRelease(direction) {
+    return direction?.direction_key==='hybrid'
+      &&direction.component_assessments?.product_scope?.version==='D1_RATE_RELEASE_DEC_049';
+  }
+  function d1DirectionLabel(group,direction) {
+    return d1RateRelease(direction)?'Норма висіву':group.label;
+  }
+  function d1RateClarificationMarkup(direction) {
+    if(!d1RateRelease(direction))return '';
+    const c=direction.component_assessments?.rate_clarification;
+    if(!c)return '';
+    const record=c.record||{},active=c.state==='DOCUMENTED_RATE_CLARIFICATION';
+    const notice={SOURCE_CHANGED_RECHECK_REQUIRED:'Первинний запис змінився після уточнення. Використовується новий первинний запис; уточнення потрібно перевірити.',INVALID_CLARIFICATION:'Уточнення не пройшло перевірку. Використовується первинний запис.',ORIGINAL_RESTORED:'Уточнення скасовано. Використовується первинний запис.'}[c.state]||'';
+    return `<details class="е03-rate-clarification"><summary>Уточнити записану норму та зберегти джерело</summary>
+      <p>Первинний запис: <b>${esc(c.original_value??'не записано')} ${esc(c.original_unit||'')}</b>. ${active?`Діє уточнення: <b>${esc(record.value)} ${esc(record.unit)}</b>.`:''}</p>
+      ${record.revision?`<p>Остання дія: ${record.action==='restore'?'повернення до первинного запису':'уточнення'}. Джерело: ${esc(record.source_locator)}; автор: ${esc(record.author)}; ${esc(record.recorded_at)}.</p>`:''}
+      ${notice?`<p role="status">${esc(notice)}</p>`:''}
+      <p>Укажіть фактичну норму з журналу або підтвердженого документа. Для пробного розрахунку використовуйте порівняння A → B нижче. Мішки спочатку переведіть у фізичну одиницю за документованим фасуванням і площею; підставу переводу внесіть у джерело.</p>
+      <form data-d1-rate-fact data-revision="${esc(c.revision||'')}" data-source-hash="${esc(c.source_operation_sha256)}">
+        <label>Дія <select name="action"><option value="save">Зберегти уточнення</option>${c.revision?'<option value="restore">Повернути первинний запис</option>':''}</select></label>
+        <label>Фактична норма <input name="value" type="number" min="0.000001" step="any" aria-label="Уточнена норма висіву"></label>
+        <label>Одиниця <select name="unit">${(c.allowed_units||[]).map(unit=>`<option>${esc(unit)}</option>`).join('')}</select></label>
+        <label>Джерело і підстава уточнення <textarea name="source_locator" required maxlength="2000" placeholder="Документ, дата, аркуш або рядок; підстава переводу одиниць"></textarea></label>
+        <label>Хто підтвердив <input name="author" required maxlength="2000"></label>
+        <button type="submit">Зберегти й перерахувати</button><p data-d1-rate-fact-status role="status" aria-live="polite"></p>
+      </form><p>Первинний журнал та історія уточнень зберігаються. Зміна стосується лише цього поля, культури й сезону; після нового імпорту уточнення перевіряється повторно. Дати й аналізи уточнюйте у первинних джерелах із повторним імпортом. Відсутні історичні спостереження не вигадуються.</p></details>`;
+  }
+  async function submitD1RateFact(event) {
+    const form=event.target.closest('[data-d1-rate-fact]');if(!form)return;
+    event.preventDefault();
+    const season=selectedApiSeason(),fieldId=state.field;if(!season)return;
+    const values=new FormData(form),output=form.querySelector('[data-d1-rate-fact-status]'),button=form.querySelector('button[type="submit"]');
+    if(button.disabled)return;
+    const request={господарство:new URLSearchParams(location.search).get('господарство'),поле:fieldId,сезон:Number(season.season),культура:season.crop,
+      clarification:{action:values.get('action'),value:values.get('value')===''?null:Number(values.get('value')),unit:values.get('unit'),source_locator:values.get('source_locator'),author:values.get('author'),expected_revision:form.dataset.revision||null,source_operation_sha256:form.dataset.sourceHash}};
+    button.disabled=true;output.textContent='Зберігаю джерело й уточнення…';
+    try {
+      const response=await fetch('/api/d1-уточнення-норми',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(request)});
+      if(!response.ok)throw Error(`HTTP ${response.status}`);
+      const result=await response.json();
+      if(!result.гаразд)throw Error(result.чому||'Уточнення не записано');
+      // Peer contrasts also depend on this record: invalidate this page's farm cache.
+      screen03Cache.clear();
+      if(state.field===fieldId&&form.isConnected){state.screen03={...state.screen03,status:'idle'};loadScreen03(fieldId);refreshProfile();}
+    }catch(error){if(form.isConnected)output.textContent='Не збережено: '+error.message;}
+    finally{button.disabled=false;}
+  }
+  function d1RateChildMarkup(direction) {
+    if(direction?.direction_key!=='hybrid')return '';
+    const rateRelease=d1RateRelease(direction);
+    const chosen=rateRelease?'Норма висіву':d1RateChildren.includes(state.decisionChild)?state.decisionChild:null;
+    const chips=rateRelease?'<p class="е03-rate-hint">Поточна D1: норма висіву, умови та окремі минулий і майбутній результати. Генотип і каталоги відкладено.</p>':`<div class="е03-rate-children">${d1RateChildren.map(child=>`<button type="button" data-f03-child="${esc(child)}" aria-pressed="${chosen===child}">${esc(child)}</button>`).join('')}</div>`;
+    if(chosen==='Гібрид / сорт')
+      return `${chips}${d1GenotypeChildMarkup(direction)}${d1FieldGenotypeMarkup(direction)}${d1GenotypeMatrixMarkup(direction)}${d1InteractionMarkup(direction)}`;
+    if(chosen!=='Норма висіву')return `${chips}${chosen?`<p class="е03-rate-hint">Для «${esc(chosen)}» окремий розрахунок ще не відкритий: показано загальну оцінку напряму.</p>`:''}`;
+    const matrix=direction?.component_assessments?.rate_bipolar_2x2;
+    if(!matrix)return `${chips}<p class="е03-rate-hint">Опублікованого контрасту норми на цьому поле-сезоні немає.</p>${d1PeerPatternMarkup(direction)}${d1WorkbookTableMarkup(direction)}${d1ExpertMarkup(direction)}`;
+    const свій=matrix.signed_practice_contrast_of_the_rate||{};
+    const напряму=matrix.direction_level_practice_contrast||{};
+    const ownerV2=direction?.component_assessments?.rate_expert_response?.owner_matrix_version;
+    const практика=isApiNumber(свій.signed_t_ha)
+      ? `<p class="е03-rate-practice">Внесок записаної норми проти названої альтернативи: <strong>${esc(d1SignedTonnes(свій.signed_t_ha))}</strong>${свій.signed_uah_per_ha?` · <b>${esc(d1SignedMoney(свій.signed_uah_per_ha))}</b>`:''}. Плюс означає, що записана норма виявилась КРАЩОЮ за альтернативу.</p>`
+      : ownerV2
+        ? '<p class="е03-rate-practice">Окремого числового порівняння записаної норми з іншою нормою за даними господарства або опублікованого досліду немає. Експертну LOW-оцінку за погодженою матрицею показано окремо вище.</p>'
+        : `<p class="е03-rate-practice">Внесок записаної норми не встановлено: ${esc(d1CellReason(свій.why_absent)||'причина не названа')}.</p>`;
+    /* ЧУЖЕ ЧИСЛО НЕ ПОКАЗУЄТЬСЯ ЗОВСІМ — НАВІТЬ ПІДПИСАНИМ ЧУЖИМ.
+       Раніше тут стояв сам контраст напряму з числом і підписом «це не
+       норма». Підпис не рятує: у вужчому поданні власника читач однаково
+       бачить ЧИСЛО поруч із заголовком «Норма висіву» й забирає його з
+       собою. Тому тут лишаються лише СЛОВА: де це число живе. */
+    const чуже=!rateRelease&&isApiNumber(напряму.signed_t_ha)
+      ? `<p class="е03-rate-foreign">Складова «${esc(d1Component(напряму.rests_on_component)||'інша')}» оцінюється у своїй дитині рішення. Її число тут не наводиться: воно не є результатом норми висіву.</p>`:'';
+    /* КОНТЕКСТ ЗАПИСАНОЇ НОРМИ ПОВЕРТАЄТЬСЯ В ЦЮ ДИТИНУ. Він жив лише
+       в `d1Markup`, а той під цією дитиною пригнічений — тобто агроном
+       бачив чотири чесні відсутності й ВТРАЧАВ записану норму, її
+       одиницю та кількість порівнянних полів. Функція читається без
+       змін: вона нічого не призначає. */
+    const контекст=d1RateClarificationMarkup(direction)+d1PeerPatternMarkup(direction)+d1WorkbookTableMarkup(direction)
+      +d1ExpertMarkup(direction)+d1RatePairMarkup(direction);
+    return `${chips}<section class="е03-rate-2x2"><h4>Норма висіву · минуле та майбутнє, за походженням доказу</h4>${контекст}${практика}<div class="е03-rate-grid">${d1RatePoleMarkup(matrix,'PAST_HISTORICAL','past')}${d1RatePoleMarkup(matrix,'FUTURE_CONDITIONAL','future')}</div>${rateRelease?'':d1InteractionMarkup(direction)}<p class="е03-rate-note">Чотири клітини не складаються: минуле й майбутнє відповідають на різні питання, а два походження — це два прочитання того самого. ${matrix.origins_disagree?'<b>Походження не згодні між собою — обидва показані як є, без усереднення.</b>':''}</p></section>${чуже}`;
+  }
+  /* ── ДИТИНА НОРМИ БАЧИТЬ ЛИШЕ ЧИСЛА НОРМИ ─────────────────────────
+     Пригнічення одного `d1Markup` НЕ прибирало суперечливий вторинний
+     зміст. `effectMarkup`, `scenarioMarkup` і `quantitiesMarkup`
+     малювались на ВСЬОМУ напрямі, а на справжніх даних числа напряму
+     належать ГЕНОТИПУ: у вибраній деталі НОРМИ генотипове число
+     читалось як нормове — поза захищеною решіткою 2×2. До того ж
+     `scenarioMarkup` читає обрізаний `conditional_delta_y` і показав би
+     0,00 там, де насправді стоїть відʼємний сценарій, тобто ризик
+     виглядав би як «нічого не станеться».
+
+     Тут напрям звужується ДО ВЛАСНИКА складової. Канонічні рядки Y4/P2
+     лишаються під своїми власними підписами; інші вісім пелюсток і
+     семантика цих функцій не зачіпаються. Нічого не зникає молча: що
+     поїхало до своєї дитини, те названо окремим рядком. */
+  const D1_НОРМА='SEEDING_DENSITY';
+  /* `d1_gene_ratio` — завжди генотипове. Два числа рівня напряму
+     належать тому, хто виграв відбір, тому їх долю вирішує
+     `d1_selected_component`. */
+  const d1GenotypeQuantities=['d1_gene_ratio'];
+  const d1DirectionLevelQuantities=['d1_historical_diagnostic_t_ha',
+                                    'd1_future_opportunity_t_ha'];
+  const d1IsD1Effect=e=>String(e?.effect_claim_id||'').startsWith('effect.d1.');
+  function d1GenotypeScopedDirection(direction) {
+    // The 2x2 is authoritative in this child. Old direction-wide scenarios
+    // must not re-introduce mirrored future tonnes beneath that matrix.
+    const q=Object.assign({},direction?.quantities||{});
+    for(const key of ['d1_rate_ratio','d1_recorded_seeding_rate',
+        'd1_established_plant_population','d1_local_practice_rank',
+        ...d1DirectionLevelQuantities])delete q[key];
+    return Object.assign({},direction,{quantities:q,effect_estimates:[],
+      conditional_scenarios:[],response_applicability:null,production_risk:null,
+      conditional_response:'Окремі результати гібрида наведено в чотирьох клітинах вище. Історичне порівняння не є прогнозом наступного сезону.'});
+  }
+  function d1RateScopedDirection(direction) {
+    const чуже=new Set();
+    const назва=v=>d1Component(v)||'інша складова D1';
+    const effects=(direction?.effect_estimates||[]).filter(e=>{
+      if(!d1IsD1Effect(e))return true;
+      if(String(e?.component||'')===D1_НОРМА)return true;
+      чуже.add(назва(e?.component));
+      return false;});
+    const scenarios=(direction?.conditional_scenarios||[]).filter(s=>{
+      /* Сценарний шар підписує свої рядки СКЛАДОВОЮ. Без цієї умови
+         відмова генотипу протікала б у дитину норми — рівно той
+         семантичний протік, який уже закривали. Наявні рядки
+         `component` не несуть, тому ця умова торкається лише
+         сценарного шару. */
+      const скл=String(s?.component||'');
+      if(скл&&скл!==D1_НОРМА){чуже.add(назва(скл));return false;}
+      if(!s?.is_d1_scenario)return true;
+      if(String(s?.d1_component||'')===D1_НОРМА)return true;
+      чуже.add(назва(s?.d1_component));
+      return false;});
+    const q=Object.assign({},direction?.quantities||{});
+    for(const key of d1GenotypeQuantities)
+      if(key in q){delete q[key];чуже.add(назва('GENOTYPE'));}
+    const обрана=String((q.d1_selected_component||{}).value||'');
+    if(обрана&&обрана!==D1_НОРМА)
+      for(const key of d1DirectionLevelQuantities)
+        if(key in q){delete q[key];чуже.add(назва(обрана));}
+    /* Тексти РІВНЯ НАПРЯМУ теж належать переможцю відбору. Коли це не
+       норма, «відгук підтримано», застосовність і виробничий ризик
+       напряму не є відповіддю про норму, тому тут вони замінюються на
+       прямий вказівник, а не лишаються читатись як нормові. */
+    const звужено=чуже.size>0;
+    return Object.assign({},direction,{
+      effect_estimates:effects,
+      conditional_scenarios:scenarios,
+      quantities:q,
+      conditional_response:звужено
+        ? 'Майбутнє норми висіву стоїть у решітці 2×2 вище. Загальна умовна відповідь напряму належить іншій складовій і в цій деталі не наводиться.'
+        : direction?.conditional_response,
+      response_applicability:звужено?null:direction?.response_applicability,
+      production_risk:звужено?null:direction?.production_risk,
+      d1_components_moved_to_their_own_child:[...чуже]});
+  }
+  /* ── СВІДЧЕННЯ БЕЗ ДОВЕДЕНОГО ВЛАСНИКА НЕ Є СВІДЧЕННЯМ НОРМИ ──────
+     Загальні секції свідчень малюються на ВСЬОМУ напрямі. Запис, який
+     прямо оголошує свою складову, можна віддати її дитині; запис без
+     оголошеного власника віддавати НЕ можна — він може належати
+     генотипу, і тоді в поданні норми читався б як нормовий присуд.
+     Правило — заборона за замовчуванням, як і в інших воротах. */
+  function d1RateOwnedEvidence(values) {
+    const список=Array.isArray(values)?values:[];
+    const свої=[],чужі=[],безвласні=[];
+    for(const item of список) {
+      const власник=String(item?.component||'').trim();
+      if(item?.is_shared_context===true||власник===D1_НОРМА)свої.push(item);
+      else if(власник)чужі.push(item);
+      else безвласні.push(item);
+    }
+    return {свої,чужі,безвласні};
+  }
+  function d1RateEvidenceNote(direction) {
+    let чужих=0,безвласних=0;
+    for(const ключ of ['positive_evidence','negative_evidence',
+                       'neutral_evidence','unknown_evidence']) {
+      const {чужі,безвласні}=d1RateOwnedEvidence(direction?.[ключ]);
+      чужих+=чужі.length;безвласних+=безвласні.length;
+    }
+    if(!чужих&&!безвласних)return '';
+    const частини=[];
+    if(чужих)частини.push(`${чужих} — інших складових`);
+    if(безвласних)частини.push(`${безвласних} — рівня напряму, без оголошеного власника`);
+    return `<p class="е03-rate-scope е03-rate-evidence-scope">Свідчень, які тут не показані: ${esc(частини.join('; '))}. Вони читаються у своїй дитині рішення або в поданні напряму: приписати їх нормі висіву немає підстав.</p>`;
+  }
+  function d1MovedOutNote(view) {
+    const чуже=view?.d1_components_moved_to_their_own_child||[];
+    if(!чуже.length)return '';
+    return `<p class="е03-rate-scope">У цій деталі стоять лише числа норми висіву. Числа складових ${чуже.map(n=>`«${esc(n)}»`).join(', ')} показані у своїй дитині рішення, а не тут: вони не є результатом норми.</p>`;
+  }
+  function d1PeerPatternMarkup(direction) {
+    const p=direction?.component_assessments?.rate?.peer_yield_comparison;
+    if(!p)return '';
+    const fmtRate=(v)=>{
+      if(!isApiNumber(v))return 'не встановлено';
+      const n=Number(v);
+      if(p.recorded_rate_unit==='SOWN_SEEDS_PER_HA')
+        return (n/1000).toLocaleString('uk-UA',{maximumFractionDigits:2})+' тис. насінин/га';
+      if(p.recorded_rate_unit==='SOWN_KG_PER_HA')
+        return n.toLocaleString('uk-UA',{maximumFractionDigits:2})+' кг/га';
+      return n.toLocaleString('uk-UA',{maximumFractionDigits:2})+' (одиниця невідома)';
+    };
+    const own=d1Tonnes(p.target_actual_yield_t_ha);
+    const sameRateCount=Number(p.same_recorded_rate_peer_count||0);
+    const usingExactRate=sameRateCount>0&&isApiNumber(p.same_recorded_rate_peer_median_yield_t_ha);
+    const peer=d1Tonnes(usingExactRate?p.same_recorded_rate_peer_median_yield_t_ha:p.peer_group_median_yield_t_ha);
+    const compared=usingExactRate?Number(p.same_recorded_rate_peer_median_yield_t_ha):Number(p.peer_group_median_yield_t_ha);
+    const deviated=own&&peer?Number(p.target_actual_yield_t_ha)-compared:null;
+    const deviation=d1Tonnes(deviated);
+    const positive=deviated!==null&&deviated>0?'+':'';
+    const n=usingExactRate?sameRateCount:Number(p.peer_group_used_count||0);
+    const kind=usingExactRate?'за такої самої норми':'за порівнюваних записів культури й сезону';
+    const comparison=own&&peer
+      ? 'Врожайність цього поля '+own+', на інших полях '+kind+' '+peer+', різниця '+positive+deviation+' (полів у порівнянні: '+n+').'
+      : own?'Урожайність цього поля '+own+'. Порівнюваний урожай інших полів не встановлено.'
+      :'Фактичної завершеної врожайності для порівняння немає.';
+    const messages={
+      INVESTIGATE_INCREASE:'Потрібно перевірити можливість збільшення норми.',
+      INVESTIGATE_DECREASE:'Потрібно перевірити можливість зменшення норми.',
+      BOTH_RATE_SIDES_OUTPERFORM_FIELD_NO_SINGLE_DIRECTION:'За вищої й нижчої норми трапляються кращі результати. Однозначного напряму немає.',
+      NO_HIGHER_YIELD_OBSERVED_IN_ALTERNATIVE_RATE_COHORTS:'Кращого результату в іншій групі норм не виявлено; це не доказ оптимальності.',
+      NO_RATE_DIRECTION_ESTABLISHED:'Напрям корекції норми не встановлено.',
+    };
+    const signal=messages[p.observed_rate_direction_to_investigate]||'Напрям корекції норми не встановлено.';
+    const observed=isApiNumber(p.observed_better_rate_cohort_median)
+      ?' Орієнтир фактично спостереженої норми на інших полях: '+fmtRate(p.observed_better_rate_cohort_median)+'. Це не готове призначення.':'';
+    const groupBasis=Number(p.same_rate_unit_peer_count||0)>0
+      ?'та сама культура і сезон, порівнювана одиниця висіву'
+      :'та сама культура і сезон; підтвердженого порівняння норм немає';
+    return '<section class="е03-rate-pattern"><h4>Норма висіву · порівняння з полями</h4><p>'+
+      esc('Записана норма: '+fmtRate(p.recorded_rate_normalized)+'. '+comparison)+'</p><small>'+
+      esc(groupBasis+'. '+signal+observed+' Різниця між полями — діагностичне спостереження, не доведена втрата урожаю та не додаткова гривня.')+
+      '</small></section>';
+  }
+  function d1Markup(direction) {
+    if(direction?.direction_key!=='hybrid')return '';
+    const effect=(direction.effect_estimates||[]).find(item=>String(item?.effect_claim_id||'')==='effect.d1.hybrid_and_seeding_rate');
+    const scenario=(direction.conditional_scenarios||[]).find(item=>item&&item.is_d1_scenario===true);
+    if(!effect&&!scenario)return '';
+    const histMoney=d1Money(effect?.orientative_diagnostic_uah_per_ha);
+    const histTonnes=d1Tonnes(effect?.diagnostic_contribution_to_yield_gap_t_ha);
+    const histReason=d1Reason(effect?.why_not)||d1Reason(effect?.valuation_state)||d1Reason(effect?.status)||'';
+    /* ЧАСТКА НЕДОБОРУ — НЕ ДОВЕДЕНА ЧАСТКА ВТРАТИ.
+       Чисельник цього відсотка — пошуковий відсезонний контраст між
+       полями, обмежений недобором Y4. Він показує, яку ЧАСТИНУ показаного
+       недобору становить ця різниця, а не яку частину втрати СПРИЧИНИВ
+       сорт чи норма. Старе «Це NN% недобору цього сезону» читалось саме
+       як виявлена причинна частка, тому формулювання змінено, а число й
+       позначка LOW лишились. */
+    const share=isApiNumber(effect?.percent_of_the_y4_shortfall_explained)
+      ? `Орієнтовна різниця становить ${Math.round(Number(effect.percent_of_the_y4_shortfall_explained)*100)}% від показаного недобору. Це не доведена частка втрати від сорту чи норми висіву.`:'';
+    const signedRisk=isApiNumber(scenario?.signed_conditional_delta_y)
+      && Number(scenario.signed_conditional_delta_y)<0;
+    const gainMoney=signedRisk?null:d1Money(scenario?.preplanning_gross_uah_per_ha);
+    const gainTonnes=signedRisk
+      ?d1SignedTonnes(scenario.signed_conditional_delta_y)
+      :d1Tonnes(scenario?.conditional_delta_y);
+    const gainReason=d1Reason(scenario?.preplanning_state)||d1Reason(scenario?.blocked_reason)||'';
+    /* LOW LOCAL ASSOCIATION IS NOT AN ESTIMATED ACTION RESPONSE.
+       A signed observational contrast can remain visible as a diagnostic
+       number, but must not be given the prominent "gross potential" name
+       reserved for a response-model-qualified prospective scenario. */
+    const exploratory=(scenario?.status==='LOCAL_ASSOCIATION_EXPLORATORY_SCENARIO'
+      || scenario?.exploratory_local_association_not_a_response_model===true);
+    const gainLabel=signedRisk?'Ризик зниження за порівняною альтернативою · не прогноз'
+      :exploratory?'Пошуковий орієнтир · не прогноз':'Умовний валовий потенціал';
+    const gainDisclaimer=signedRisk
+      ?'Порівняна альтернатива дала нижчий результат. Це спостережуваний контраст, а не доведений спад на цьому полі в наступному сезоні.'
+      :exploratory
+      ?'Це спостережувана різниця між групами полів, а не доведений приріст від заміни сорту чи норми. Без перевіреної моделі відгуку майбутню гривню не рахуємо.'
+      :'Це можливий валовий приріст наступного сезону, не повернення історичного недобору і не чистий прибуток. Витрати на насіння тут не відняті.';
+    const basis=d1Classes[String((effect&&effect.evidence_class)||(scenario&&scenario.evidence&&scenario.evidence.evidence_class)||'')]||'';
+    /* ГРИВНІ НЕМА, А ФІЗИЧНЕ ЧИСЛО Є · причина мусить бути НАЗВАНА.
+       На реальному господарстві ціна лежить у спільній базі без
+       оголошеної належності, тому ворота ціни відмовляють — і раніше
+       клієнт про це МОВЧАВ, показуючи лише т/га. Контракт цього не
+       дозволяє: `null` показується з названою причиною. */
+    const histMoneyNote=!histMoney&&histTonnes?'Гривня недоступна, фізичну оцінку збережено.':'';
+    const gainMoneyNote=!signedRisk&&!gainMoney&&gainTonnes?'Гривня недоступна, фізичну оцінку збережено.':'';
+    const histNoMoneyWhy=!histMoney&&histTonnes?(d1Reason(effect?.valuation_state)||d1Reason((effect?.price_gate||{}).state)||'Причину відсутньої гривні не названо у відповіді.'):'';
+    const gainNoMoneyWhy=!signedRisk&&!gainMoney&&gainTonnes?(d1Reason(scenario?.preplanning_state)||'Причину відсутньої гривні не названо у відповіді.'):'';
+    /* ОДНА ПРИЧИНА — ОДНЕ РЕЧЕННЯ. Якщо те саме пояснення стосується і
+       червоного, і зеленого числа, читач отримує його РАЗ, спільною
+       нотою під блоком. Жодна причина при цьому не зникає: з карток
+       прибираються лише дослівні повтори спільної ноти. */
+    const histParts=[histTonnes&&histMoney?histTonnes:'',share,histMoneyNote,histNoMoneyWhy,histReason];
+    const gainParts=[gainTonnes&&gainMoney?gainTonnes:'',gainMoneyNote,gainNoMoneyWhy,gainReason,basis?`Підстава: ${basis}.`:''];
+    const спільні=new Set(histParts.filter(Boolean).filter(x=>gainParts.includes(x)&&String(x).length>24));
+    const sharedNoMoneyWhy=[...спільні].join(' ');
+    const once=parts=>[...new Set(parts.filter(Boolean).filter(x=>!спільні.has(x)))].join(' ');
+    return `<div class="е03-decision-money"><div class="loss"><span>Орієнтовний історичний недобір</span><strong>${esc(histMoney||histTonnes||'Не встановлено')}</strong><small>${esc(once([...histParts,'Це орієнтовне пояснення частини недобору сезону, а не суворо атрибутована втрата і не бюджет.']))}</small></div><div class="${signedRisk?'risk':'gain'}"><span>${esc(gainLabel)}</span><strong>${esc(gainMoney||gainTonnes||'Не встановлено')}</strong><small>${esc(once([...gainParts,gainDisclaimer]))}</small></div></div><p class="е03-decision-note">${sharedNoMoneyWhy?esc(sharedNoMoneyWhy)+' ':''}Два числа не складаються: перше про те, що вже сталося, друге про те, що може дати інший вибір. Конкретної норми висіву й конкретного гібрида цей екран не призначає.</p>${d1PeerPatternMarkup(direction)}`;
+  }
   function effectMarkup(direction) {
     const effects=direction?.effect_estimates||[];
     const strict=direction?.strict_historical_attributions||[];
-    if(!effects.length&&!strict.length)return `<section class="е03-effect none"><h4>Що було кількісно оцінено</h4><p>Підтриманого числового ефекту для цього напряму немає.</p></section>`;
+    if(!effects.length&&!strict.length){
+      const ownerV2=direction?.component_assessments?.rate_expert_response?.owner_matrix_version;
+      return `<section class="е03-effect none"><h4>Що було кількісно оцінено</h4><p>${ownerV2?'Окремої історичної атрибуції втрат немає. Експертний діапазон LOW і причини відсутності числа наведено в оцінці норми вище.':'Підтриманого числового ефекту для цього напряму немає.'}</p></section>`;
+    }
     const numericKeys=['raw_modelled_water_pressure_t_ha','diagnostic_contribution_to_yield_gap_t_ha','strict_booked_t_ha','booked_physical_loss_t_ha','physical_shortfall_t_ha'];
     const rows=[];
     effects.forEach(effect=>numericKeys.forEach(key=>{if(isApiNumber(effect?.[key]))rows.push(`<span><small>${esc(apiLabel(key))}</small><b>${apiNumber(effect[key])}</b></span>`);}));
@@ -1021,14 +2692,91 @@ window.Фактор03 = (() => {
   }
   function apiDirectionDetail(direction) {
     if(!direction)return `<div class="е03-api-state unavailable">Оцінка напряму для вибраного сезону відсутня.</div>`;
-    const response=direction.conditional_response;
+    /* Звуження до власника складової рахується ПЕРШИМ: усе, що нижче
+       читає напрям, мусить читати вже звужений вид, інакше секція
+       «Майбутнє поліпшення й економіка» посилалась би на сценарії, яких
+       у цій деталі не показано. */
+    const rateChild=d1RateRelease(direction)||state.decisionChild==='Норма висіву'&&direction.direction_key==='hybrid';
+    const genotypeChild=!d1RateRelease(direction)&&state.decisionChild==='Гібрид / сорт'&&direction.direction_key==='hybrid';
+    if(direction.direction_key==='hybrid'&&!rateChild&&!genotypeChild
+        &&direction.component_assessments?.rate_expert_response?.owner_matrix_version){
+      // The component readings are authoritative. A legacy combined effect
+      // cannot summarize either the owner rate matrix or the maturity method.
+      return `<div class="е03-direction-detail"><h3>Гібрид / сорт і норма висіву</h3><p>Дві складові оцінюються окремо. Оберіть одну, щоб побачити записану практику, результат і підстави.</p>${d1RateChildMarkup(direction)}<p><b>Норма висіву:</b> погоджена матриця умов, власні порівняння та експертний діапазон LOW.</p><p><b>Гібрид / сорт:</b> ідентичність, джерельні характеристики й власні порівняння${direction.component_assessments.maize_maturity?'; для кукурудзи також погоджена LOW-перевірка стиглості':''}.</p><p>У кожної складової — окремі минула й майбутня оцінки, власні та зовнішні докази. Їх не додають в одну втрату. Відсутня оцінка не означає нульових втрат.</p></div>`;
+    }
+    const вид=rateChild?d1RateScopedDirection(direction):genotypeChild?d1GenotypeScopedDirection(direction):direction;
+    const response=вид.conditional_response;
     const blocked=[...(direction.missing_model_reasons||[]),...(direction.missing_inputs||[])];
-    const hasScenarios=Array.isArray(direction.conditional_scenarios)&&direction.conditional_scenarios.length>0;
-    const clientApplicability=ukrainianApiText(direction.response_applicability);
-    const clientRisk=ukrainianApiText(direction.production_risk);
+    const ownerRate=rateChild&&direction?.component_assessments?.rate_expert_response?.owner_matrix_version;
+    const hasScenarios=(вид.conditional_scenarios||[]).some(s=>!(ownerRate&&s.component==='SEEDING_DENSITY'&&s.channel==='MODEL_RANGE_SENSITIVITY'));
+    const opportunityNote=ownerRate
+      ? (direction.component_assessments.rate_expert_response.future_conditional_delta_t_ha
+          ? (direction.component_assessments.rate_expert_response.future_money_valuation?.signed_uah_per_ha!=null
+              ? 'Умовний відгук усунення невідповідності норми та його грошову оцінку LOW наведено вище. Це не гарантований приріст і не додаток до історичних втрат.'
+              : 'Умовні майбутні тонни LOW наведено вище; гривні не встановлені без придатної ціни. Це не гарантований приріст і не додаток до історичних втрат.')
+          : `Майбутні тонни не визначено: ${d1FutureAbsenceReason(direction.component_assessments.rate_expert_response)} Причину та наявну основу оцінки наведено вище. Відсутній результат не є нулем.`)
+      : hasScenarios?'Див. умовні сценарії вище: вони відокремлені від історичної атрибуції та не сумуються.':apiText(response)||'Не розраховано — відсутня підтримана модель відгуку дії, ціна або застосовність.';
+    const clientApplicability=ukrainianApiText(вид.response_applicability);
+    const clientRisk=ukrainianApiText(вид.production_risk);
     const missing=blocked.map(item=>apiText(item)).filter(Boolean);
     const provenance=[apiText(direction.evidence_strength),apiText(direction.transferability),apiText(direction.temporal_validity)].filter(Boolean).join(' · ');
-    return `<div class="е03-direction-detail"><div class="е03-detail-head"><div><h3>${esc(direction.direction_label||apiLabel(direction.direction_key))}</h3><p>Оцінка: <b>${esc(apiText(direction.assessment_direction)||'не встановлено')}</b> · ${esc(apiText(direction.assessment_scope)||'обсяг оцінки не вказано')}</p></div><span class="е03-status ${String(direction.assessment_direction||'').toLowerCase()}">${esc(apiText(direction.evaluation_state)||'стан не вказано')}</span></div>${observationFactsMarkup(direction)}${quantitiesMarkup(direction)}${scopeNoticeMarkup(direction)}${evidenceMarkup('Сприятливі свідчення',direction.positive_evidence,'positive')}${evidenceMarkup('Обмежувальні свідчення',direction.negative_evidence,'negative')}${evidenceMarkup('Нейтральні / діагностичні свідчення',direction.neutral_evidence,'neutral')}${evidenceMarkup('Що не встановлено',direction.unknown_evidence,'unknown')}${effectMarkup(direction)}${scenarioMarkup(direction)}${actionMarkup(direction)}<section class="е03-opportunity"><h4>Майбутнє поліпшення й економіка</h4><p>${esc(hasScenarios?'Див. умовні сценарії вище: вони відокремлені від історичної атрибуції та не сумуються.':apiText(response)||'Не розраховано — відсутня підтримана модель відгуку дії, ціна або застосовність.')}</p>${clientApplicability||clientRisk?`<small>${esc([clientApplicability,clientRisk].filter(Boolean).join(' '))}</small>`:''}</section>${missing.length?`<details class="е03-missing"><summary>Чому частина оцінки не встановлена</summary><ul>${missing.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></details>`:''}<details class="е03-provenance"><summary>Джерело та часові межі</summary><p>${esc(provenance||'Джерело й часові межі не деталізовано у клієнтській формі.')}</p></details></div>`;
+    /* ПРИСУД РІВНЯ НАПРЯМУ — НЕ ПРИСУД НОРМИ. `assessment_direction`,
+       `assessment_scope` і `evaluation_state` рахуються по всьому
+       напрямі, тобто на справжніх даних їх веде генотип. У дитині норми
+       вони замінюються областю видимості, а не підставляються. */
+    const голова=genotypeChild
+      ? `<div><h3>Гібрид / сорт</h3><p>Паспорт і оцінки цієї складової. Висновок про норму висіву показано окремо.</p></div>`
+      : rateChild
+      ? `<div><h3>${d1RateRelease(direction)?'Норма висіву':esc(direction.direction_label||apiLabel(direction.direction_key))+' · норма висіву'}</h3><p>Показано записану норму, умови та підстави окремих оцінок.</p></div><span class="е03-status unknown">умовна експертна оцінка · низька доказовість</span>`
+      : `<div><h3>${esc(direction.direction_label||apiLabel(direction.direction_key))}</h3><p>Оцінка: <b>${esc(apiText(direction.assessment_direction)||'не встановлено')}</b> · ${esc(apiText(direction.assessment_scope)||'обсяг оцінки не вказано')}</p></div><span class="е03-status ${String(direction.assessment_direction||'').toLowerCase()}">${esc(apiText(direction.evaluation_state)||'стан не вказано')}</span>`;
+    const свідч=(назва,ключ,тон)=>evidenceMarkup(назва,
+      rateChild?d1RateOwnedEvidence(direction[ключ]).свої:genotypeChild?(direction[ключ]||[]).filter(e=>e.component==='GENOTYPE'||e.is_shared_context===true):direction[ключ],тон);
+    if((rateChild||genotypeChild)&&direction.component_assessments?.rate_expert_response?.owner_matrix_version){
+      // The component cards already contain their facts, four readings and
+      // provenance. Legacy direction-wide facts/actions can contradict them.
+      const next=rateChild?opportunityNote:'Історичне порівняння не є прогнозом. Майбутню оцінку та її підстави наведено в окремій клітині цієї складової. Норма й генотип не складаються в одну втрату.';
+      return `<div class="е03-direction-detail"><div class="е03-detail-head">${голова}</div>${d1RateChildMarkup(direction)}<section class="е03-opportunity"><h4>Майбутнє поліпшення й економіка</h4><p>${esc(next)}</p></section></div>`;
+    }
+    return `<div class="е03-direction-detail"><div class="е03-detail-head">${голова}</div>${d1RateChildMarkup(direction)}${d1MovedOutNote(вид)}${rateChild||genotypeChild?'':d1Markup(direction)}${observationFactsMarkup(direction)}${quantitiesMarkup(вид)}${scopeNoticeMarkup(direction)}${свідч('Сприятливі свідчення','positive_evidence','positive')}${свідч('Обмежувальні свідчення','negative_evidence','negative')}${свідч('Нейтральні / діагностичні свідчення','neutral_evidence','neutral')}${свідч('Що не встановлено','unknown_evidence','unknown')}${rateChild?d1RateEvidenceNote(direction):''}${genotypeChild?'':effectMarkup(вид)+scenarioMarkup(вид)}${actionMarkup(direction)}<section class="е03-opportunity"><h4>Майбутнє поліпшення й економіка</h4><p>${esc(opportunityNote)}</p>${clientApplicability||clientRisk?`<small>${esc([clientApplicability,clientRisk].filter(Boolean).join(' '))}</small>`:''}</section>${missing.length?`<details class="е03-missing"><summary>Чому частина оцінки не встановлена</summary><ul>${missing.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></details>`:''}<details class="е03-provenance"><summary>Джерело та часові межі</summary><p>${esc(provenance||'Джерело й часові межі не деталізовано у клієнтській формі.')}</p></details></div>`;
+  }
+  function decisionDisplayAssessment(direction) {
+    if(d1RateRelease(direction))return {state:'UNKNOWN',label:'Минуле та майбутнє'};
+    if(direction?.direction_key==='hybrid'&&direction.component_assessments?.rate_expert_response?.owner_matrix_version)
+      return {state:'UNKNOWN',label:'Оцінки складових'};
+    const assessment=direction?.assessment_direction||'UNKNOWN';
+    return {state:assessment,label:apiText(assessment)};
+  }
+  function d1PetalMoneyMarkup(direction) {
+    if(direction?.direction_key!=='hybrid')return '';
+    const e=direction.component_assessments?.rate_expert_response;
+    if(!e?.owner_matrix_version)return '';
+    // Two views of the approved rate model. Display its ready amounts;
+    // no total, price multiplication or selection by the largest amount.
+    const rows=[['past','Минуле'],['future','Майбутнє']].map(([pole,label])=>{
+      const m=e[`${pole}_money_valuation`]||{};
+      const range=e.context_scenarios?.[pole]?.conditional_money_valuation;
+      const raw=m.signed_uah_per_ha;
+      const numeric=(typeof raw==='number'||typeof raw==='string'&&raw.trim()!=='')&&isApiNumber(raw);
+      const rangeValue=range&&!range.money_withheld_because&&d1SignedMoney(range.signed_low_uah_per_ha,2)!==null&&d1SignedMoney(range.signed_high_uah_per_ha,2)!==null?`${d1SignedMoney(range.signed_low_uah_per_ha,2)} … ${d1SignedMoney(range.signed_high_uah_per_ha,2)}`:null;
+      const value=rangeValue??(m.money_withheld_because||!numeric?null:d1SignedMoney(raw,2));
+      const reason=value!==null?'':(isApiNumber(m.signed_uah_per_ha)
+        ? d1CellReason(m.money_withheld_because)
+        : (e[`${pole}_assessment`]?.state!=='OWNER_LOW_RESPONSE_ESTIMATED'
+          ? d1OwnerAssessmentReason(e[`${pole}_assessment`],e.matrix_context?.[`${pole}_missing_reason`])
+          : pole==='future'&&!isApiNumber(e.future_yield_baseline?.yield_t_ha)
+            ? d1FutureAbsenceReason(e)
+            : d1CellReason(m.money_withheld_because)||'Грошову оцінку не передано.'));
+      const tone=value===null?'unknown':Number(m.signed_uah_per_ha)<0?'negative':Number(m.signed_uah_per_ha)>0?'positive':'neutral';
+      return `<small class="е03-petal-money ${tone}" title="${esc(reason||'Умовна валова оцінка норми висіву. Не доведений збиток і не чистий прибуток. Деталі — у складовій «Норма висіву».')}">${esc(label)}: <b>${esc(value??'не розраховано')}</b></small>`;
+    }).join('');
+    const g=direction.component_assessments?.genotype_bipolar_2x2;
+    const geno=!d1RateRelease(direction)&&g?.conditional_money_policy?'<small>Генотип · умовна вартість різниці врожаю · LOW</small>'+[['past','Минуле'],['future','Майбутнє']].map(([pole,label])=>{
+      const m=g[pole]?.INTERNAL_FARM_EVIDENCE?.conditional_money_valuation||{};
+      const value=m.money_withheld_because?null:d1SignedMoney(m.signed_uah_per_ha,2);
+      return `<small class="е03-petal-money" title="${esc(m.money_withheld_because||'Окрема умовна вартість. Деталі — у складовій «Гібрид/сорт».')}">${esc(label)}: <b>${esc(value??'не розраховано')}</b></small>`;
+    }).join(''):'';
+    const modelled=e.past_money_valuation?.modelled_input||e.future_money_valuation?.modelled_input;
+    return `<span id="е03-d1-petal-money" class="е03-petal-money-overview"><small>Норма висіву · умовно · LOW</small>${rows}${geno}<small>${modelled?'Модельна М1000 · ':''}Оцінки не додаються</small></span>`;
   }
   function screen03DecisionGraph() {
     const payload=currentPayload(); if(!payload)return screen03StatusMarkup();
@@ -1040,13 +2788,15 @@ window.Фактор03 = (() => {
     const rings=[45,90,135,180].map(rad=>`<circle cx="${cx}" cy="${cy}" r="${rad}" fill="none" stroke="#e3ebe0"/>`).join('');
     const spokes=decisionGroups.map((_,i)=>{const q=point(i,190);return `<line x1="${cx}" y1="${cy}" x2="${q[0]}" y2="${q[1]}" stroke="#cbdcc8" stroke-width="1"/>`;}).join('');
     const markerColor=assessment=>assessment==='LIMITING'?'#c84334':assessment==='FAVORABLE'?'#4d8d43':assessment==='UNKNOWN'?'#aebbaa':'#c79742';
-    const marks=decisionGroups.map((group,i)=>{const item=byKey.get(group.key),assessment=item?.assessment_direction||'UNKNOWN',q=point(i,132);return `<circle cx="${q[0]}" cy="${q[1]}" r="6" fill="${markerColor(assessment)}"><title>${esc(group.label)}: ${esc(apiText(assessment))}</title></circle>`;}).join('');
-    const actions=selected?.possible_actions||[];
+    const marks=decisionGroups.map((group,i)=>{const item=byKey.get(group.key),display=decisionDisplayAssessment(item),assessment=display.state,q=point(i,132);return `<circle cx="${q[0]}" cy="${q[1]}" r="6" fill="${markerColor(assessment)}"><title>${esc(d1DirectionLabel(group,item))}: ${esc(display.label)}</title></circle>`;}).join('');
+    // D1 v2 is navigated through its two component cards, not legacy actions.
+    const componentNavigation=selected?.direction_key==='hybrid'&&selected.component_assessments?.rate_expert_response?.owner_matrix_version;
+    const actions=componentNavigation?[]:selected?.possible_actions||[];
     const leaves=actions.map((_,i)=>185+i*(actions.length>4?65:80));
     const parent=point(decisionGroups.findIndex(group=>group.key===selected?.direction_key),r);
     const lines=actions.length?`<path d="M ${parent[0]} ${parent[1]} L 680 325" fill="none" stroke="#86aa7b" stroke-width="2"/><line x1="680" y1="${leaves[0]}" x2="680" y2="${leaves.at(-1)}" stroke="#b9d2b3" stroke-width="2"/>${leaves.map(y=>`<line x1="680" y1="${y}" x2="${leafX-23}" y2="${y}" stroke="#b9d2b3" stroke-width="1.5"/>`).join('')}`:'';
     const svg=`<svg viewBox="0 0 880 600" role="img" aria-label="Девʼять напрямів аналізу поля; кільця — структура огляду, колір точки — стан API, праворуч — інструменти вибраного напряму"><circle cx="${cx}" cy="${cy}" r="192" fill="#f7faf5"/>${rings}${spokes}${marks}${lines}</svg>`;
-    const parents=decisionGroups.map((group,i)=>{const item=byKey.get(group.key),q=point(i,r),assessment=item?.assessment_direction||'UNKNOWN',facts=(item?.positive_evidence||[]).length+(item?.negative_evidence||[]).length+(item?.neutral_evidence||[]).length+(item?.unknown_evidence||[]).length;return `<button type="button" class="е03-decision-parent ${String(assessment).toLowerCase()}" data-f03-group="${group.key}" style="left:${(q[0]/880*100).toFixed(2)}%;top:${(q[1]/600*100).toFixed(2)}%" aria-pressed="${group.key===selected?.direction_key}" aria-label="${esc(group.label)}: ${esc(apiText(assessment))}"><i class="е03-decision-halo" style="${decisionHalo(group)}"></i><span>${esc(group.label)}<small>${esc(apiText(assessment))}</small></span><em>+${facts}</em></button>`;}).join('');
+    const parents=decisionGroups.map((group,i)=>{const item=byKey.get(group.key),q=point(i,r),display=decisionDisplayAssessment(item),assessment=display.state,facts=(item?.positive_evidence||[]).length+(item?.negative_evidence||[]).length+(item?.neutral_evidence||[]).length+(item?.unknown_evidence||[]).length;return `<button type="button" class="е03-decision-parent ${String(assessment).toLowerCase()}" data-f03-group="${group.key}" style="left:${(q[0]/880*100).toFixed(2)}%;top:${(q[1]/600*100).toFixed(2)}%" aria-pressed="${group.key===selected?.direction_key}" aria-label="${esc(d1DirectionLabel(group,item))}: ${esc(display.label)}"${group.key==='hybrid'?' aria-describedby="е03-d1-petal-money"':''}><i class="е03-decision-halo" style="${decisionHalo(group)}"></i><span>${esc(d1DirectionLabel(group,item))}<small>${esc(display.label)}</small>${d1PetalMoneyMarkup(item)}</span><em>+${facts}</em></button>`;}).join('');
     const satellites=actions.map((action,i)=>`<button type="button" class="е03-decision-leaf" data-f03-action="${esc(action.action_id)}" style="left:${(leafX/880*100).toFixed(2)}%;top:${(leaves[i]/600*100).toFixed(2)}%" aria-pressed="${String(action.action_id)===String(state.decisionAction)}"><i></i><span>${esc(actionDisplayName(action))}</span><small>${esc(apiText(action.lifecycle_state)||'кандидат')}</small></button>`).join('');
     const moneyText=payload.money_present?'Грошовий шар доступний, але кожна оцінка окремо проходить перевірку референсу, ціни та моделі. Історична оцінка не перетворюється на майбутню вигоду.':'Грошовий шар для цього поля недоступний; нулі не підставляються.';
     return `<section class="е03-money-api"><div class="е03-money-heading"><div><h3>Гроші й рішення</h3><p>Історичний результат, доказові напрями й майбутня дія показані окремо.</p></div><span>Сезон ${esc(season.season)} · ${esc(season.crop||'')}</span></div>${signedYieldMarkup()}${priceCabinetHoldMarkup(payload)}<div class="е03-decision-layout"><div class="е03-decision-board"><div class="е03-decision-graph">${svg}<div class="е03-decision-center"><strong>ІНСТРУМЕНТИ<br>ДЛЯ ПОЛЯ</strong><small>9 напрямів<br>для перевірки</small></div>${parents}${satellites}</div></div><div class="е03-decision-detail">${apiDirectionDetail(selected)}</div></div><div class="е03-money-boundary"><b>Грошова межа</b><span>${esc(moneyText)}</span></div></section>`;
@@ -1085,7 +2835,7 @@ window.Фактор03 = (() => {
       <p class="е03-money-footnote">Червона точка — відносний діагностичний сигнал, не причинна гривня. Кількісний відгук і валовий ефект зʼявляються тільки з авторитетного передпланувального входу.</p>`;
   }
   function dossier() {
-    const f=field(); if(!f)return `<section class="е03-panel е03-empty">Поле не знайдено в поточній базі.</section>`;
+    const f=field(); if(!f)return `<section id="е03-dossier" class="е03-panel е03-empty"><h2>${state.fieldRequestProblem?.state==='AMBIGUOUS'?'Номер поля неоднозначний':'Поле за посиланням не знайдено'}</h2><p>${state.fieldRequestProblem?`Запитане поле: ${esc(state.fieldRequestProblem.reference)}. `:''}Виберіть потрібне поле зі списку.</p></section>`;
     const visible=sortedFields(), position=visible.findIndex(x=>x.id===f.id);
     const p=profile();
     const deep=pilotEligible(f);
@@ -1131,12 +2881,22 @@ window.Фактор03 = (() => {
   function render(d) {
     source=d;
     const fieldInUrl=new URLSearchParams(location.search).get('поле');
-    if(fieldInUrl && fieldInUrl!==state.field && allFields().some(x=>x.id===fieldInUrl)) {
-      state.field=fieldInUrl; state.tab='nature'; state.handoff=false;
+    if(fieldInUrl) {
+      const resolved=resolveFieldReference(fieldInUrl,allFields());
+      if(resolved.state!=='RESOLVED') {
+        resetFieldContext(null);state.fieldRequestProblem=resolved;state.fieldListCollapsed=false;
+      } else {
+        if(resolved.id!==state.field) {
+          resetFieldContext(resolved.id);state.tab='nature';
+          if(!sortedFields().some(f=>f.id===state.field)) {
+            state.type='all';state.query='';state.soil=false;state.operations=false;
+          }
+        }
+        if(fieldInUrl!==resolved.id)remember();
+      }
+    } else if(!allFields().some(x=>x.id===state.field)) {
+      resetFieldContext((pilotFields().slice().sort((a,b)=>(b.з_оцінкою||0)-(a.з_оцінкою||0))[0]||allFields()[0])?.id||null);
     }
-    if(!allFields().some(x=>x.id===state.field))state.field=(pilotFields().slice().sort((a,b)=>(b.з_оцінкою||0)-(a.з_оцінкою||0))[0]||allFields()[0])?.id||null;
-    const visible=sortedFields();
-    if(visible.length && !visible.some(f=>f.id===state.field)){state.field=visible[0].id;remember();}
     const gate=d.вхід_03 || {};
     const productCount=Number(gate.поля_продукту ?? allFields().length);
     const yieldHistoryCount=Number(gate.поля_з_історією_врожайності ?? historyFields().length);
@@ -1199,7 +2959,7 @@ window.Фактор03 = (() => {
   }
   function selectField(id) {
     if(state.field===id)return;
-    state.field=id;state.factorSeason=null;state.screen03Season=null;state.seasonAlignment='unresolved';state.decisionChild=null;state.decisionAction=null;state.handoff=false;
+    resetFieldContext(id);
     remember();
     const host=document.getElementById('екран');
     host?.querySelectorAll('[data-f03-row]').forEach(row=>{
@@ -1225,6 +2985,7 @@ window.Фактор03 = (() => {
     if(state.bound)return;
     state.bound=true;
     const host=document.getElementById('екран');
+    host.addEventListener('submit',e=>{if(С.екран==='03'){submitD1RatePair(e);submitD1RateFact(e);}});
     host.addEventListener('click',e=>{
       if(С.екран!=='03')return;
       const b=e.target.closest('[data-f03-field],[data-f03-step],[data-f03-tab],[data-f03-factor-tab],[data-f03-season],[data-f03-api-season],[data-f03-group],[data-f03-child],[data-f03-action],[data-f03-soil],[data-f03-operations],[data-f03-reading],[data-f03-next],[data-f03-list-toggle]');
@@ -1233,8 +2994,8 @@ window.Фактор03 = (() => {
       else if(b.dataset.f03Step){stepField(Number(b.dataset.f03Step));}
       else if(b.dataset.f03Tab){state.tab=b.dataset.f03Tab;state.handoff=false;repaint();}
       else if(b.dataset.f03FactorTab){state.factorTab=b.dataset.f03FactorTab;refreshProfile();}
-      else if(b.dataset.f03Season){synchronizeFromFactorSeason(b.dataset.f03Season);refreshProfile();}
-      else if(b.dataset.f03ApiSeason){state.screen03Season=b.dataset.f03ApiSeason;synchronizeFromApiSeason(selectedApiSeason());state.decisionAction=null;refreshProfile();}
+      else if(b.dataset.f03Season){synchronizeFromFactorSeason(b.dataset.f03Season,b.dataset.f03Crop);state.decisionAction=null;refreshProfile();}
+      else if(b.dataset.f03ApiSeason){state.screen03Season=b.dataset.f03ApiSeason;state.screen03Crop=b.dataset.f03ApiCrop;selectedApiSeason();state.decisionAction=null;refreshProfile();}
       else if(b.dataset.f03Group){state.decisionGroup=b.dataset.f03Group;state.decisionChild=null;state.decisionAction=null;refreshProfile();}
       else if(b.dataset.f03Child){state.decisionChild=b.dataset.f03Child;refreshProfile();}
       else if(b.dataset.f03Action){state.decisionAction=b.dataset.f03Action;refreshProfile();}

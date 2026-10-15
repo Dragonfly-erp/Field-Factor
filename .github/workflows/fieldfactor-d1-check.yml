@@ -1,0 +1,428 @@
+name: FieldFactor D1 scientific acceptance
+
+on:
+  pull_request:
+    paths:
+      - "app/core/напрями/**"
+      - "app/main.py"
+      - "перевірки/test_d1_rate_release.py"
+      - "tests/check_screen03_rate_release.js"
+      - "tests/check_screen03_rate_release_browser.js"
+      - "tests/run_d1_browser_ci.py"
+      - "перевірки/d1_*.py"
+      - "перевірки/test_d1_owner_v2.py"
+      - "перевірки/test_d1_seed_resource.py"
+      - "перевірки/test_d1_money_reconciliation.py"
+      - "перевірки/test_d1_rate_genotype_identity.py"
+      - "app/core/еталон/узгоджені_культури.py"
+      - "перевірки/test_d1_weather_genotype.py"
+      - "перевірки/test_d1_genotype_future.py"
+      - "перевірки/test_d1_future_consistency.py"
+      - "tests/check_screen03_petal_money.js"
+      - "tests/check_screen03_genotype_future.js"
+      - "tests/check_screen03_field_links.js"
+      - "перевірки/test_d1_absence_reasons.py"
+      - "перевірки/test_d1_maize_maturity.py"
+      - "tests/check_screen03_maize_maturity.js"
+      - "tests/check_screen03_owner_v2.js"
+      - "tests/check_screen03_season_alignment.js"
+      - "tests/check_screen03_weather_wiring.js"
+      - "tests/test_release_passport.py"
+      - "setup/stamp_release.py"
+      - "перевірки/test_напрями_екрана_03.py"
+      - "перевірки/ґрунт_модельований.py"
+      - "перевірки/test_ґрунт_модельований.py"
+      - "перевірки/test_p2_screen03_acceptance.py"
+      - "перевірки/test_округлення_грошей_d1.py"
+      - "перевірки/test_господарства_й_кеш.py"
+      - "перевірки/test_d1_ринкові_котирування.py"
+      - "перевірки/test_плечі_густоти.py"
+      - "перевірки/test_середовище_переносу.py"
+      - "перевірки/test_двополюсна_норма.py"
+      - "перевірки/test_експертна_норма.py"
+      - "перевірки/test_d1_tsw_envelope.py"
+      - "перевірки/test_d1_future_bounds.py"
+      - "tests/check_screen03_tsw_envelope.js"
+      - "перевірки/test_сигнал_планувальника.py"
+      - "перевірки/test_канонічна_матриця.py"
+      - "перевірки/test_фазова_погода.py"
+      - "перевірки/test_норма_книга.py"
+      - "перевірки/test_приймання_B_C.py"
+      - "перевірки/test_оголошена_практика.py"
+      - "app/core/напрями/оголошена_практика.py"
+      - "перевірки/test_генотип_селектор.py"
+      - "перевірки/test_часові_читання.py"
+      - "app/core/напрями/часові_читання.py"
+      - "перевірки/test_ріпак_старт.py"
+      - "app/core/напрями/ріпак_старт.py"
+      - "перевірки/test_оракул_контрастів.py"
+      - "перевірки/test_форма_збору.py"
+      - "app/core/master_table.py"
+      - "перевірки/test_дві_дитини_d1.py"
+      - "перевірки/test_приймання_A01_A22.py"
+      - "app/core/напрями/сценарне_число.py"
+      - "перевірки/test_числовий_сценарій.py"
+      - "перевірки/d1_числове_покриття.py"
+      - "tests/check_screen03_scenario_number.js"
+      - "tests/check_screen03_card_in_a_real_browser.js"
+      - "tests/check_screen03_component_card_probe.js"
+      - "tests/check_screen03_product_walk.js"
+      - "перевірки/еталон_d1.py"
+      - "перевірки/генератор_генотипних_пар.py"
+      - "перевірки/генератор_мтн.py"
+      - "tests/README.md"
+      - "app/core/напрями/оцінювачі.py"
+      - "app/core/напрями/контрасти.py"
+      - "app/core/напрями/params/synthetic_oracle_v1.json"
+      - "app/core/напрями/наука.py"
+      - "app/core/напрями/params/global_crop_response_evidence_v1.json"
+      - "app/core/напрями/генотип.py"
+      - "app/core/напрями/params/genotype_characteristics_v1.json"
+      - "app/core/напрями/норма_книга.py"
+      - "app/core/напрями/погода_фази.py"
+      - "app/core/еталон/джерела.py"
+      - "перевірки/компілятор_матриці.py"
+      - "app/core/напрями/матриця.py"
+      - "app/core/напрями/params/d1_seed_matrix_v1_0.json"
+      - "tests/check_screen03_rate_expert_response.js"
+      - "app/core/напрями/params/farm_expert_hypotheses_v1.json"
+      - "docs/product/implementation/FIELDFACTOR_COORDINATOR_OPERATING_HANDOFF_D1_2026-10-10.md"
+      - "tests/check_screen03_p2_authority.js"
+      - "tests/check_screen03_d1_two_numbers.js"
+      - "tests/check_screen03_d1_rate_child.js"
+      - "app/web/звіт-03.js"
+      - "app/web/звіт-03.css"
+      - ".github/workflows/fieldfactor-d1-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  d1:
+    name: D1 bidirectional rate and Y4-P2 guards
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install required numerical runtime
+        run: python -m pip install --disable-pip-version-check numpy
+      - name: Install required numeric core for existing Y4 P2 integration guards
+        run: python -m pip install numpy scipy pandas
+      # `openpyxl` потрібен САМЕ воротам книги: `--перевірити` звіряє
+      # tracked JSON із свіжою компіляцією з `.xlsx` байт у байт, тобто
+      # мусить прочитати саму книгу. Без цього пакета ці ворота падали на
+      # імпорті, і падали ТИХО для того, хто дивився лише локальний
+      # прогін: на машині розробника пакет уже стоїть.
+      - name: Install the workbook reader the canonical matrix gate needs
+        run: python -m pip install openpyxl
+      - name: Compile bounded modules and test sources
+        run: |
+          python -m py_compile "app/core/напрями/гібрид_d1.py" "app/core/напрями/наука.py" "app/core/напрями/порівняння_норми.py" "app/core/напрями/екран_03.py" "app/core/напрями/api.py" "app/core/напрями/гроші.py" "перевірки/d1_групи_норми.py" "перевірки/d1_контекст_норми.py" "перевірки/d1_гібрид_норма.py" "перевірки/d1_реальні_133.py" "перевірки/напрями_екрана_03.py"
+      - name: Owner v2 independent anchors and applicability boundaries
+        run: python -X utf8 -m unittest перевірки.test_d1_owner_v2
+      - name: Rate release scope and documented corrections
+        run: |
+          python -X utf8 -m unittest перевірки.test_d1_rate_release
+          node tests/check_screen03_rate_release.js
+      - name: SMOKE ONLY - rate release browser must identify missing private acceptance inputs
+        run: |
+          out=$(node tests/check_screen03_rate_release_browser.js)
+          echo "$out"
+          echo "$out" | grep -q 'NOT RUN'
+      - name: Field identity links and reasons for absent D1 numbers
+        run: |
+          node tests/check_screen03_field_links.js
+          python -X utf8 -m unittest перевірки.test_d1_absence_reasons
+      - name: Owner seed resource prices, units and separate monetary stream
+        run: python -X utf8 -m unittest перевірки.test_d1_seed_resource
+      - name: D1 weather independence and exact genotype identity
+        run: python -X utf8 -m unittest перевірки.test_d1_weather_genotype
+      - name: Conditional own genotype future, provenance and visible assumptions
+        run: |
+          python -X utf8 -m unittest перевірки.test_d1_genotype_future перевірки.test_d1_future_consistency
+          node tests/check_screen03_genotype_future.js
+          node tests/check_screen03_petal_money.js
+      - name: Owner approved maize maturity and no fabricated assignments
+        run: |
+          python -X utf8 -m unittest перевірки.test_d1_maize_maturity
+          node tests/check_screen03_maize_maturity.js
+      - name: Owner v2 visible uncertainty and separate future
+        run: node tests/check_screen03_owner_v2.js
+      - name: SoilGrids public-region private-point acceptance (synthetic 133 / real ISO units)
+        run: |
+          python -m py_compile "перевірки/ґрунт_модельований.py" "перевірки/test_ґрунт_модельований.py"
+          python -X utf8 "перевірки/test_ґрунт_модельований.py"
+      - name: Test independent numeric field yield vs peer group
+        run: python -X utf8 "перевірки/d1_групи_норми.py"
+      - name: Test density response in both directions and environment matching
+        run: python -X utf8 "перевірки/d1_контекст_норми.py"
+      - name: D1 money and saved crop reconciliation
+        run: python -m unittest перевірки.test_d1_money_reconciliation перевірки.test_d1_rate_genotype_identity
+      - name: Existing D1 contract and partial-data matrix
+        run: python -X utf8 "перевірки/d1_гібрид_норма.py"
+      # Сторожа таблиці плечей у CI не ганялась: вона не підпадала ні під
+      # `d1_*.py`, ні під названий перелік, тобто доказ рівня рішення,
+      # межі виявлення й заборони перерахунку кг у насінини лежав без
+      # прогону. Тут вона стає обовʼязковою.
+      - name: Arm table · decision level, detection bound, no kg to seeds
+        run: python -X utf8 "перевірки/test_плечі_густоти.py"
+      - name: Field environment vs declared source envelope · silence is not a match
+        run: python -X utf8 "перевірки/test_середовище_переносу.py"
+      - name: Signed practice contrast and the sparse 2x2 · past and future both signed
+        run: python -X utf8 "перевірки/test_двополюсна_норма.py"
+      # ЕКСПЕРТНА МОДЕЛЬ ВІДГУКУ · Owner GO 2026-10-11. Дозвіл на число
+      # не є дозволом на тишу про те, звідки воно: ці дві сторожі
+      # стережуть видимість припущень, непереводимість одиниць, межі
+      # опори, різницю між розрахованим нулем і невідомим, обидва боки
+      # кривої й окремий потік грошей.
+      - name: Expert rate response · assumptions visible, units never converted
+        run: python -X utf8 "перевірки/test_експертна_норма.py"
+      - name: D1 uncertainty envelopes and signed interval transport
+        run: |
+          python -X utf8 "перевірки/test_d1_tsw_envelope.py"
+          python -X utf8 "перевірки/test_d1_future_bounds.py"
+          node "tests/check_screen03_tsw_envelope.js"
+      - name: Screen 03 expert rate response · both directions, nothing dressed as proven
+        run: node "tests/check_screen03_rate_expert_response.js"
+      # Майбутній споживач Planning мусить читати цілий сигнал КЛЮЧАМИ,
+      # а не зворотним розбором екранного тексту. Цей тест нічого не
+      # вирішує й не вводить другого авторитету: він лише серіалізує
+      # поле-сезонний payload і читає його, як читав би планувальник.
+      - name: D1 field-season signal · complete for a machine reader, no screen-text parsing
+        run: python -X utf8 "перевірки/test_сигнал_планувальника.py"
+      # КАНОНІЧНА МАТРИЦЯ НОРМ ВИСІВУ · FF-D1-SEED-MATRIX/1.0.
+      # Книга Власника — єдиний числовий авторитет норми для
+      # кукурудзи й ріпаку. Спершу звіряємо, що скомпільований JSON
+      # збігається з книгою БАЙТ У БАЙТ: інакше рантайм читав би не те,
+      # що затвердив Власник.
+      - name: Canonical seeding matrix · compiled JSON matches the workbook
+        run: python -X utf8 "перевірки/компілятор_матриці.py" --перевірити
+      - name: Canonical seeding matrix · composition, bases, Q01-Q24, mutations
+        run: python -X utf8 "перевірки/test_канонічна_матриця.py"
+      - name: Pre-sowing phase climate · W09 scope, missing days, across-year quantiles
+        run: python -X utf8 "перевірки/test_фазова_погода.py"
+      - name: Workbook is the single rate authority · no second rate truth
+        run: python -X utf8 "перевірки/test_норма_книга.py"
+      - name: Owner acceptance controls B and C · conditions differentiate, two time bases
+        run: python -X utf8 "перевірки/test_приймання_B_C.py"
+      - name: Owner-declared crop practice · four fact classes, no silent default, no foreign farm
+        run: |
+          python -m py_compile "app/core/напрями/оголошена_практика.py"
+          python -X utf8 "перевірки/test_оголошена_практика.py"
+      - name: Genotype gates the workbook · identity not presence, FAO only from a read source
+        run: |
+          python -m py_compile "app/core/напрями/генотип.py"
+          python -X utf8 "перевірки/test_генотип_селектор.py"
+      - name: One addressed context, three readings · J blind to the actual season, no p_min
+        run: |
+          python -m py_compile "app/core/напрями/часові_читання.py"
+          python -X utf8 "перевірки/test_часові_читання.py"
+      - name: Rape start signal · one rain is one observation, G9 triggers from facts
+        run: |
+          python -m py_compile "app/core/напрями/ріпак_старт.py"
+          python -X utf8 "перевірки/test_ріпак_старт.py"
+      - name: Synthetic oracle · all nine numbers, and production refuses the record
+        run: |
+          python -m py_compile "app/core/напрями/контрасти.py"
+          python -X utf8 "перевірки/test_оракул_контрастів.py"
+      - name: Collection form carries the D1 fields · A02 end to end, unit confusions closed
+        run: |
+          python -m py_compile "app/core/master_table.py"
+          python -X utf8 "перевірки/test_форма_збору.py"
+      - name: Two D1 children, genotype passport and one shared context (A18)
+        run: python -X utf8 "перевірки/test_дві_дитини_d1.py"
+      - name: Mandatory end-to-end acceptance A01-A22 of the execution addendum
+        run: python -X utf8 "перевірки/test_приймання_A01_A22.py"
+      - name: Labelled scenario number, hypothetical price and no fact inflation
+        run: |
+          python -m py_compile "app/core/напрями/сценарне_число.py" "перевірки/d1_числове_покриття.py"
+          python -X utf8 "перевірки/test_числовий_сценарій.py"
+      - name: D1 numeric coverage on the real dataset (NOT RUN without the private root)
+        run: python -X utf8 "перевірки/d1_числове_покриття.py"
+      - name: The scenario number is visible, in its own money class, and does not leak between children
+        run: node tests/check_screen03_scenario_number.js
+      - name: Farm-scoped API cache and price correctness on Windows and POSIX
+        run: python -X utf8 "перевірки/test_господарства_й_кеш.py"
+      - name: One-time sourced market quote import · no duplicate farm prices
+        run: |
+          python -m py_compile "перевірки/d1_ринкові_котирування.py" "перевірки/test_d1_ринкові_котирування.py"
+          python -X utf8 "перевірки/test_d1_ринкові_котирування.py"
+      - name: Check declared money rounding on half-cent ties (all streams and P2 identity)
+        run: python -X utf8 "перевірки/test_округлення_грошей_d1.py"
+      - name: Assert unaccepted Y4 cannot leak strict P2 physical booking to solver or UI
+        run: |
+          python -X utf8 "перевірки/test_p2_screen03_acceptance.py"
+          node "tests/check_screen03_p2_authority.js"
+      - name: Screen 03 behavioral money presentation
+        run: node "tests/check_screen03_d1_two_numbers.js"
+      # Дитина «Норма висіву» живе в АКТИВНОМУ поданні екрана, і її
+      # числа — власні числа норми, а не число напряму. Сторожа виконує
+      # справжні помічники розмітки й падає, якщо мінус обрізано до нуля,
+      # якщо генотипове число стало нормовим, якщо названу відсутність
+      # підмінено нулем або якщо чіпи недосяжні.
+      - name: Screen 03 seeding-rate child · both poles, both origins, every sign kept
+        run: node "tests/check_screen03_d1_rate_child.js"
+      # УСІ ОДИНАДЦЯТЬ JS-СТОРОЖ, А НЕ ЧОТИРИ. Сім із них існували, але в
+      # жодному workflow не запускались — сторожа, яку CI не запускає,
+      # тихо гниє разом із кодом, який вона мала стерегти.
+      # НЕЗАЛЕЖНИЙ ЧИСЛОВИЙ ЕТАЛОН · повноцінна перевірка, не дим.
+      #
+      # Приймання Власника, пункт 5: звірка HTTP із тим самим
+      # production-розрахунком доводить узгодженість передачі, але НЕ
+      # замінює незалежного еталона. Цей файл рахує числа ЗАНОВО, з
+      # формул, і лише потім порівнює з продуктом. Приватних даних він
+      # не потребує, тому в CI ганяється повністю.
+      - name: Independent numeric reference · own formulas, then compared to the product
+        run: python -X utf8 "перевірки/еталон_d1.py"
+      # БРАУЗЕРНА перевірка картки · у CI вона звітує NOT RUN кодом 0.
+      #
+      # Їй потрібні playwright, Chromium і payload ЖИВОГО API на
+      # приватних даних — нічого з цього в CI немає й бути не може.
+      # Крок тут стоїть, щоб сторожа не гнила поза жодним прогоном:
+      # вона мусить принаймні завантажуватись і коректно казати
+      # NOT RUN. Справжній прогін приходить receipt-ом.
+      - name: SMOKE ONLY · real-browser card guard must say NOT RUN without a payload
+        # Імʼя змінної тут ASCII умисно: bash не приймає кириличних
+        # імен змінних, і перший варіант упав `вивід=NOT: command not
+        # found`. Коментарі лишаються українськими, код оболонки — ні.
+        run: |
+          out=$(node "tests/check_screen03_card_in_a_real_browser.js")
+          echo "$out"
+          case "$out" in
+            *"NOT RUN"*) echo "ok: сторожа коректно звітує NOT RUN" ;;
+            *) echo "ПРОВАЛ: без payload сторожа мусить казати NOT RUN"; exit 1 ;;
+          esac
+      # КОМПОНЕНТНА проба картки · у CI звітує NOT RUN кодом 0 з тієї
+      # самої причини, що й браузерна картка: потрібні playwright,
+      # Chromium і payload живого API на приватних даних.
+      #
+      # Її перейменовано з «активного проходу»: та назва завищувала те,
+      # що вона робить. Повний прохід живою сторінкою — наступний крок.
+      - name: SMOKE ONLY · component card probe must say NOT RUN without a payload
+        run: |
+          out=$(node "tests/check_screen03_component_card_probe.js")
+          echo "$out"
+          case "$out" in
+            *"NOT RUN"*) echo "ok: сторожа коректно звітує NOT RUN" ;;
+            *) echo "ПРОВАЛ: без payload сторожа мусить казати NOT RUN"; exit 1 ;;
+          esac
+      # Smoke перевіряє чесну відмову без залежностей. Окремий обов'язковий
+      # job d1_browser нижче запускає цей самий прохід із браузером,
+      # справжнім сервером і відкритими синтетичними входами.
+      - name: SMOKE ONLY · product walk must say NOT RUN without a live server
+        run: |
+          out=$(node "tests/check_screen03_product_walk.js")
+          echo "$out"
+          case "$out" in
+            *"NOT RUN"*) echo "ok: сторожа коректно звітує NOT RUN" ;;
+            *) echo "ПРОВАЛ: без сервера сторожа мусить казати NOT RUN"; exit 1 ;;
+          esac
+      - name: Screen 03 · remaining seven behavioural guards
+        run: |
+          node "tests/check_screen03_field_data_truth.js"
+          node "tests/check_screen03_field_list_toggle.js"
+          node "tests/check_screen03_live_api_guard.js"
+          node "tests/check_screen03_nature_facts.js"
+          node "tests/check_screen03_passport_render.js"
+          node "tests/check_screen03_preplanning_guard.js"
+          node "tests/check_screen03_quantitative_render.js"
+      - name: Season identity and verified build passport
+        run: |
+          node "tests/check_screen03_season_alignment.js"
+          node "tests/check_screen03_weather_wiring.js"
+          python -X utf8 "tests/test_release_passport.py"
+      - name: Preserve numeric and P2 regression
+        run: |
+          python -X utf8 -m unittest перевірки.test_d1_method_amendments перевірки.test_d1_explicit_rate_pair перевірки.test_d1_source_provenance перевірки.test_d1_external_transfer_contract перевірки.test_d1_r13_conditional
+          node "tests/check_screen03_method_amendments.js"
+          node "tests/check_screen03_explicit_rate_pair.js"
+          python -X utf8 "перевірки/test_кількісно_екран_03.py"
+          python -X utf8 "перевірки/test_атрибуція_p2.py"
+      # Ці ворота приватності tracked-артефактів раніше в CI не
+      # виконувались: тест кликав жорстко закодований Windows-інтерпретатор
+      # і падав FileNotFoundError усюди, крім однієї машини. Після
+      # переведення на поточний інтерпретатор їх можна і треба ганяти тут.
+      - name: Nine-direction contract and tracked-artifact privacy gate
+        run: python -X utf8 "перевірки/test_напрями_екрана_03.py"
+      # ПРИВАТНІСТЬ ПО ВСІХ TRACKED-ФАЙЛАХ, А НЕ ЛИШЕ ПО ЗМІНЕНИХ.
+      #
+      # Типовий прогін сторожі дивиться на файли, змінені цим
+      # відправленням. Саме тому дванадцять справжніх кодів полів
+      # пролежали в tracked-архіві невидимо: архів ніхто не змінював,
+      # отже його ніхто й не перевіряв. `--усе` проходить усім списком
+      # `git ls-files`. Клас «код поля в комірці таблиці» потребує
+      # приватного реєстру й тут звітує NOT RUN — це не PASS.
+      #
+      # ТОКЕН ТУТ ОБОВʼЯЗКОВИЙ, І ЦЕ НЕ ФОРМАЛЬНІСТЬ. У режимі `--усе`
+      # сторожа доходить до файлів, яким дозвіл дано УМОВНО: «атлас несе
+      # повні дані, бо репозиторій приватний». Умову вона доводить
+      # запитом `gh api repos/{owner}/{repo} --jq .private`, а без токена
+      # відповідь — «спитати не вдалось», що сторожа справедливо
+      # прирівнює до «не доведено» і валить прогін. Саме так цей крок
+      # уперше й упав: намір був правильний, а передумови я не дав.
+      - name: Tracked-artifact privacy across ALL files (not only the diff)
+        run: python -X utf8 "перевірки/дані_в_git.py" --усе
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Privacy guard self-check must pass red and green
+        run: python -X utf8 "перевірки/дані_в_git.py" --самоперевірка
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # ДИМ КОМПІЛЯЦІЇ, А НЕ ПРИЙМАННЯ НА СПРАВЖНІХ ДАНИХ.
+      #
+      # Цей крок НЕ перевіряє 133 реальні поля: приватного кореня в CI
+      # немає, тому ворота звітують NOT RUN кодом 0. Назва крока раніше
+      # починалась зі слів «Real 133-field product gate», і зелений CI
+      # читався як пройдене приймання на справжніх даних. Тепер назва
+      # каже рівно те, що крок робить: файл імпортується й не ламається.
+      #
+      # Справжнє приймання має ОКРЕМИЙ режим, який падає кодом 1, якщо
+      # джерела немає:
+      #   python -X utf8 перевірки/d1_реальні_133.py       #       --private-root <корінь> --вимагати-джерело
+      # Його не можна запустити в цьому CI, бо приватні дані в Git не
+      # виїжджають; його результат приходить receipt-ом прогону.
+      - name: Validate canonical Y4 field-zone identity grain (no private records)
+        run: python -X utf8 -c "from перевірки.y4_звірка_приймання import _перевірити_зерно_зон; _перевірити_зерно_зон()"
+      - name: SMOKE ONLY · real-data gate imports (reports NOT RUN in CI, never a real-data PASS)
+        run: python -X utf8 "перевірки/d1_реальні_133.py"
+      # Той самий файл у режимі приймання МУСИТЬ падати без джерела.
+      # Інакше «справжнє приймання» тихо поверталось би зеленим нулем.
+      - name: Real acceptance mode must FAIL without a source
+        run: |
+          if python -X utf8 "перевірки/d1_реальні_133.py" --вимагати-джерело; then
+            echo "ПРОВАЛ: режим --вимагати-джерело повернув 0 без приватного кореня"
+            exit 1
+          fi
+          echo "ok: режим справжнього приймання відмовляється бути зеленим без джерела"
+
+  d1_browser:
+    name: D1 live browser · public synthetic inputs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install producer and browser runtimes
+        run: |
+          python -m pip install numpy scipy pandas openpyxl
+          npm install --prefix "$RUNNER_TEMP/d1-browser" --no-save --ignore-scripts playwright@1.62.1
+          node "$RUNNER_TEMP/d1-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Live page and D1 API · NOT RUN is a failure
+        env:
+          NODE_PATH: ${{ runner.temp }}/d1-browser/node_modules
+        # Two report-shell routes are declared synthetic by the walk. All D1
+        # requests reach the real producer on public, invented source files.
+        # Private Windows/report-pipeline acceptance remains a separate receipt.
+        run: python -X utf8 tests/run_d1_browser_ci.py

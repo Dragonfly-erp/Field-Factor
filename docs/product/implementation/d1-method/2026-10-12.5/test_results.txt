@@ -1,0 +1,17 @@
+test_exact_station_not_average (test_controls_export.Checks.test_exact_station_not_average) ... ok
+test_export_main_has_grid_provenance_without_proxy_or_identifiers (test_controls_export.Checks.test_export_main_has_grid_provenance_without_proxy_or_identifiers) ... ok
+test_gap_duplicate_and_reversed_dates_rejected (test_controls_export.Checks.test_gap_duplicate_and_reversed_dates_rejected) ... ok
+test_germination_basis_roundtrip (test_controls_export.Checks.test_germination_basis_roundtrip) ... ok
+test_git_blob_known_vector (test_controls_export.Checks.test_git_blob_known_vector) ... ok
+test_impossible_germination_rejected (test_controls_export.Checks.test_impossible_germination_rejected) ... ok
+test_missing_assigned_station_no_other_station_fallback (test_controls_export.Checks.test_missing_assigned_station_no_other_station_fallback) ... ok
+test_negative_rain_rejected (test_controls_export.Checks.test_negative_rain_rejected) ... ok
+test_nonfinite_temperature_rejected (test_controls_export.Checks.test_nonfinite_temperature_rejected) ... ok
+test_report_preserves_conditional_controls_and_both_signs (test_controls_export.Checks.test_report_preserves_conditional_controls_and_both_signs) ... ok
+test_short_column_rejected_before_zip (test_controls_export.Checks.test_short_column_rejected_before_zip) ... ok
+test_wrong_source_bytes_rejected (test_controls_export.Checks.test_wrong_source_bytes_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.037s
+
+OK

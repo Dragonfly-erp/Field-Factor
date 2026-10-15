@@ -1,0 +1,67 @@
+{
+  "fields": 133,
+  "seasons": 569,
+  "approved_conditional_field_seasons": 1,
+  "source_scenarios_each_horizon": 10,
+  "existing_results_unchanged": true,
+  "other_directions_unchanged": 4552,
+  "independent_fraction_controls_match": true,
+  "future_baseline_is_separately_computed": true,
+  "source_nodes": [
+    40,
+    80
+  ],
+  "weights_A_B": [
+    0.39,
+    0.25
+  ],
+  "previous_producer_sha256": "2e5a68e7af11fd8616936279196e51a4839c3b7a405bb3e258f642b9efb19660",
+  "new_producer_sha256": "95b267fd7f38bd3fc796e2e0201060fec0d397a3d728fd3067cdff31c69f09a8",
+  "live_ui": "NOT_RUN_TOOL_TIMEOUT_BEFORE_OBSERVATION",
+  "independent_review": "NOT_RUN",
+  "start_head": "9643cb0586fd3ce33c73456044240bf44bd878fe",
+  "python_total": 1516,
+  "python_skipped": 1,
+  "javascript_passed": 22,
+  "input_receipt": {
+    "files": 3168,
+    "original_and_previous_candidate_unchanged": true,
+    "candidate_changed_files": 1,
+    "only_added_key": "conditional_genotype_scenarios",
+    "all_historical_values_unchanged": true
+  },
+  "api_r13": {
+    "producer_equals_api": true,
+    "source_scenarios_per_horizon": 10,
+    "other_seasons_do_not_inherit_permission": true,
+    "response_sha256": "ca7b9816f46b082b262fbefb46d03a08124fd00ec19da5d1854282e8b2f3d34d"
+  },
+  "eight_crop_api_passed": 8,
+  "approval": "DEC-048",
+  "carrier_receipt": {
+    "old_sha256": "4b74486c04797aca367b6e6b7c483ce3997ac15ad0182477befe16e7bcca4e0e",
+    "new_sha256": "d13c8870e23aecff8f5197c6b71ea352f94ad8ff959ed50447c6b2da0d74f9ba",
+    "changed_keys": [
+      "conditional_genotype_scenarios"
+    ],
+    "approval": "DEC-048",
+    "original_builds_unchanged": true
+  },
+  "python_passed": 1515,
+  "api_incompatibility_recalculation": {
+    "explicit_incompatibility_blocks_via_api": true,
+    "other_results_unchanged": true,
+    "cache_invalidates_on_existing_carrier_change": true,
+    "original_permission_restored": true,
+    "full_response_after_restore_equals_before": true,
+    "carrier_sha256": "d13c8870e23aecff8f5197c6b71ea352f94ad8ff959ed50447c6b2da0d74f9ba",
+    "evidence_scope": "SYNTHETIC_INCOMPATIBILITY_IN_ISOLATED_RC7_NOT_A_FIELD_OBSERVATION"
+  },
+  "actual_api_payload_render": {
+    "actual_api_payload_rendered": true,
+    "horizons": 2,
+    "scenario_values_verified": 20,
+    "source_nodes_and_weights_visible": true,
+    "live_ui": "NOT_RUN_NOT_A_BROWSER_TEST"
+  }
+}

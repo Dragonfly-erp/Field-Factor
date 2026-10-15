@@ -1,0 +1,536 @@
+/* ПОВНИЙ ПРОДУКТОВИЙ ПРОХІД Screen 03 живою сторінкою, справжніми
+   обробниками подій: поле → інше поле → сезон → чотири вкладки →
+   складова, і звірка показаного з відповіддю API для ТОГО САМОГО
+   вибраного контексту.
+
+   ЧОМУ ЦЕЙ ФАЙЛ З'ЯВИВСЯ. Сторожа, яка звалась «активним проходом»,
+   насправді створювала сторінку через `setContent`, сама задавала
+   масив чотирьох вкладок, читала сезони з payload і вставляла картку
+   витягнутими функціями розмітки. Переходів користувача в ній не було
+   ЖОДНОГО. Вона лишилась корисною компонентною пробою під власною
+   назвою (`check_screen03_component_card_probe.js`), а повний прохід —
+   тут.
+
+   ЩО ТУТ СПРАВЖНЄ, І ЩО НАЗВАНО СИНТЕТИЧНИМ. Сервер справжній,
+   сторінка `звіт.html` справжня, `звіт.js` і `звіт-03.js` справжні,
+   кліки йдуть у власну делегацію подій екрана, а відповідь
+   `/api/екран-03-поле` — справжня, від того самого продюсера, що
+   живить продукт.
+
+   Синтетична рівно одна річ, і вона оголошена: ОБОЛОНКА списку полів.
+   `/api/звіт-дані` у хмарі віддає `є: false`, бо збірка звіту потребує
+   ПРИВАТНОГО виходу конвеєра (`screen_01.json`, `типи_полів.json`,
+   профілі полів і решта), якого в хмарі немає й вигадувати який
+   заборонено. Тому перехоплюються РІВНО два запити оболонки —
+   `звіт-дані` і `звіт-профіль` — а контракт версій береться зі
+   СПРАВЖНЬОЇ відповіді сервера, не вигадується. Поля в оболонці
+   названі МАСКОВАНИМИ позиціями реєстру («поле бази №N»), які
+   продуктовий резолвер приймає сам: справжніх кодів поля в цьому
+   прогоні немає ні в запитах, ні в stdout.
+
+   Чого цей прохід НЕ доводить: що приватна збірка звіту сходиться.
+   Вона перевіряється на Windows, де конвеєр є, і там оболонка
+   справжня. Це сказано прямо, а не замовчано.
+
+   Запуск:
+     FF_WALK_BASE=http://127.0.0.1:8791 FF_WALK_FARM=<ключ> \
+       node tests/check_screen03_product_walk.js
+*/
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+
+const ПЛЕЙРАЙТ = (() => {
+  try { return require('playwright'); } catch (_) { return null; } })();
+const ХРОМ = [process.env.FF_CHROME,
+              ПЛЕЙРАЙТ && ПЛЕЙРАЙТ.chromium.executablePath(),
+              '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
+              '/opt/pw-browsers/chromium/chrome-linux/chrome']
+  .find(p => { try { return fs.statSync(p).isFile(); } catch (_) { return false; } });
+const БАЗА = process.env.FF_WALK_BASE;
+const ГОСП = process.env.FF_WALK_FARM;
+
+if (!ПЛЕЙРАЙТ || !ХРОМ || !БАЗА || !ГОСП) {
+  console.log('NOT RUN: продуктовий прохід Screen 03 · '
+    + (!ПЛЕЙРАЙТ ? 'playwright відсутній'
+       : !ХРОМ ? 'Chromium не знайдено'
+       : !БАЗА ? 'FF_WALK_BASE не переданий (потрібен ЗАПУЩЕНИЙ сервер продукту)'
+       : 'FF_WALK_FARM не переданий (ключ господарства в картотеці)'));
+  console.log('Залежність названа: прохід потребує живого сервера продукту '
+    + 'і картотеки господарства. Це НЕ PASS і не доказ приймання.');
+  process.exit(process.env.FF_BROWSER_REQUIRED === '1' ? 1 : 0);
+}
+
+const api = шлях => `${БАЗА}/api/${encodeURIComponent(шлях)}`;
+const з_господарством = (шлях, ще = {}) =>
+  `${api(шлях)}?${new URLSearchParams(Object.assign({господарство: ГОСП}, ще))}`;
+
+/* Маска, а не код. Продуктовий резолвер приймає `поле бази №N` як
+   повноцінний вхід, тому справжній код поля в цьому прогоні не
+   з'являється взагалі. */
+const маска = н => `поле бази №${н}`;
+
+(async () => {
+  /* ── 0 · ЩО САМЕ ШУКАТИ · ВИРІШУЮТЬ ДАНІ, А НЕ ЦЕЙ ФАЙЛ ─────────
+     Прохід не зашиває ні поля, ні сезону: він питає продуктовий API і
+     бере ПЕРШЕ поле-сезон кожного потрібного роду. Якщо такого немає,
+     відповідна перевірка прямо каже, що роду в даних немає, замість
+     вдавати успіх на вигаданому. */
+  const зведення = await (await fetch(з_господарством('екран-03-зведення'))).json();
+  /* Немає когорти — немає проходу, і це NOT RUN, а не провал: прогін без
+     приватних даних господарства не має чого обходити. Відмову названо
+     тим станом, який віддав сам продукт. */
+  if (!зведення['є']) {
+    console.log('NOT RUN: продуктовий прохід Screen 03 · сервер відповів '
+      + 'без когорти: ' + String(зведення['стан'] || зведення['чому']
+        || JSON.stringify(зведення).slice(0, 120)));
+    console.log('Залежність названа: картотека господарства з приватними '
+      + 'даними. Це НЕ PASS і не доказ приймання.');
+    process.exit(process.env.FF_BROWSER_REQUIRED === '1' ? 1 : 0);
+  }
+  const полів = ((зведення['зведення'] || {}).coverage || {}).registry_fields
+    || (зведення['зведення'] || {}).registry_fields
+    || 133;
+  assert(полів >= 1, 'у реєстрі мусить бути хоч одне поле');
+
+  const шукане = {пари: null, v2: null, мтн: null, число: null};
+  const культури_проходу = new Map();
+  const кеш = new Map();
+  const вантаж = async н => {
+    if (кеш.has(н)) return кеш.get(н);
+    const в = await (await fetch(з_господарством('екран-03-поле',
+      {поле: маска(н)}))).json();
+    кеш.set(н, в);
+    return в;
+  };
+  for (let н = 1; н <= полів; н += 1) {
+    const в = await вантаж(н);
+    if (!в['є']) continue;
+    for (const с of (в['екран_03'] || {}).seasons || []) {
+      const d1 = (с.directions || []).find(x => x.direction_key === 'hybrid') || {};
+      const ск = d1.component_assessments || {};
+      if (ск.product_scope?.version === 'D1_RATE_RELEASE_DEC_049'
+          && !культури_проходу.has(с.crop))
+        культури_проходу.set(с.crop, {н, season: с.season, crop: с.crop});
+      const r = ск.rate_expert_response || {};
+      const клітини = ск.rate_bipolar_2x2 || {};
+      if (!шукане.число && ['past', 'future'].some(pole =>
+          Object.values(клітини[pole] || {}).some(cell => typeof cell.signed_t_ha === 'number')))
+        шукане.число = {н, season: с.season, crop: с.crop, rate: r};
+      if (!шукане.пари && Array.isArray(r.numeric_effects_by_named_alternative))
+        шукане.пари = {н, season: с.season, crop: с.crop, rate: r};
+      if (!шукане.мтн && (r.modelled_tsw_scenario || {}).assumed_tsw_g)
+        шукане.мтн = {н, season: с.season, crop: с.crop, rate: r};
+      /* Погоджений пакет v2 — ІНША форма відгуку норми: смуга й відсоток,
+         а не крива з названими парами. Прохід мусить вести живий екран по
+         тій формі, яку метод віддає СЬОГОДНІ, інакше він перевіряє
+         вчорашній продукт. */
+      if (!шукане.v2 && r.module_version === 'rate-expert-response/owner-v2'
+          && r.suitability
+          && r.suitability !== 'SUITABILITY_IS_NOT_ASSESSABLE_FOR_THIS_FIELD_SEASON')
+        шукане.v2 = {н, season: с.season, crop: с.crop, rate: r};
+    }
+    if (шукане.пари && шукане.v2 && шукане.мтн && шукане.число
+        && культури_проходу.size === 8) break;
+  }
+  /* Ціль проходу — будь-який ОЦІНЮВАНИЙ відгук норми: старі названі пари
+     або розвʼязана клітинка v2. Немає ні того, ні того — це NOT RUN із
+     названою залежністю, а не провал і не вдаваний успіх. */
+  const форма = шукане.число ? 'числова клітина норми'
+    : шукане.пари ? 'названі пари (шар кривої)'
+    : шукане.v2 ? 'розвʼязана клітинка пакета v2' : null;
+  шукане.пари = шукане.число || шукане.пари || шукане.v2;
+  if (!шукане.пари) {
+    console.log('NOT RUN: продуктовий прохід Screen 03 · у цих даних немає '
+      + 'жодного оцінюваного відгуку норми — ні названих пар, ні '
+      + 'розвʼязаної клітинки v2.');
+    console.log('Залежність названа: поле-сезон, якому метод норми дає '
+      + 'присуд. Це НЕ PASS і не доказ приймання.');
+    process.exit(process.env.FF_BROWSER_REQUIRED === '1' ? 1 : 0);
+  }
+  console.log('0 · форма відгуку норми, якою ведеться прохід: %s', форма);
+  console.log('0 · знайдено в даних: ціль — поле бази №%d, сезон %s; '
+    + 'сценарій М1000 — %s; числова клітина — %s',
+    шукане.пари.н, шукане.пари.season,
+    шукане.мтн ? `поле бази №${шукане.мтн.н}, сезон ${шукане.мтн.season}`
+      : 'у цих даних немає',
+    шукане.число ? `поле бази №${шукане.число.н}, сезон ${шукане.число.season}`
+      : 'у цих даних немає');
+
+  /* ── ОБОЛОНКА · СИНТЕТИЧНА Й НАЗВАНА ТАКОЮ ──────────────────────── */
+  const справжня_оболонка = await (await fetch(з_господарством('звіт-дані'))).json();
+  const поля = [];
+  for (let н = 1; н <= полів; н += 1)
+    поля.push({id: маска(н), н: String(н), га: 100 + н, тип: 'СВ',
+               масив: 'СИНТЕТИЧНА оболонка проходу', з_оцінкою: 1,
+               врожайність_є: true});
+  const оболонка = Object.assign({}, справжня_оболонка, {
+    'є': true,
+    екрани: Object.assign({}, справжня_оболонка.екрани || {}, {
+      '04': {поля, вхід_03: {поля_продукту: полів,
+                             поля_з_історією_врожайності: полів,
+                             ядро_індексу_й_типу: полів}},
+    }),
+  });
+
+  const браузер = await ПЛЕЙРАЙТ.chromium.launch(
+    {executablePath: ХРОМ, args: ['--no-sandbox']});
+  const стор = await браузер.newPage({viewport: {width: 1400, height: 1400}});
+  const зриви = [];
+  стор.on('pageerror', e => зриви.push(e.message));
+  /* Запити D1 НЕ перехоплюються: вони йдуть у справжній сервер. */
+  const d1_запити = [];
+  стор.on('request', r => {
+    const u = decodeURIComponent(r.url());
+    if (u.includes('екран-03-поле')) d1_запити.push(u);
+  });
+  const перехоплено = [];
+  await стор.route(u => {
+    const ш = decodeURIComponent(u.pathname);
+    return ш.endsWith('звіт-дані') || ш.endsWith('звіт-профіль');
+  }, маршрут => {
+    const ш = decodeURIComponent(new URL(маршрут.request().url()).pathname);
+    перехоплено.push(ш.split('/').pop());
+    if (ш.endsWith('звіт-дані'))
+      return маршрут.fulfill({status: 200,
+        contentType: 'application/json; charset=utf-8',
+        body: JSON.stringify(оболонка)});
+    const ід = decodeURIComponent(
+      new URL(маршрут.request().url()).searchParams.get('поле') || '');
+    return маршрут.fulfill({status: 200,
+      contentType: 'application/json; charset=utf-8',
+      body: JSON.stringify({'є': true, поле: ід,
+        профіль: {покриття: {виміряно: 0, з: 0},
+                  _це: 'СИНТЕТИЧНИЙ профіль оболонки проходу'}})});
+  });
+
+  /* ── 1 · СПРАВЖНЯ СТОРІНКА ЗВІТУ ────────────────────────────────── */
+  await стор.goto(`${БАЗА}/web/${encodeURIComponent('звіт.html')}`
+    + `?${new URLSearchParams({господарство: ГОСП})}#03`,
+    {waitUntil: 'networkidle'});
+  await стор.waitForTimeout(1200);
+  /* Який екран активний, читаємо З САМОЇ СТОРІНКИ: `С` живе в області
+     модуля й глобальною властивістю не стає, тому `window.С` тут завжди
+     був би `undefined` — і перевірка вийшла б порожньою. */
+  const екран = await стор.evaluate(() => ({
+    key: ((document.querySelector('main.екран') || {}).className || '')
+      .split(/\s+/).filter(c => c.startsWith('екран-'))
+      .map(c => c.slice('екран-'.length))[0] || null,
+    fields: document.querySelectorAll('[data-f03-field]').length,
+    tabs: Array.from(document.querySelectorAll('[data-f03-tab]'))
+      .map(x => x.getAttribute('data-f03-tab')),
+  }));
+  assert.strictEqual(екран.key, '03', 'сторінка мусить стояти на екрані 03');
+  assert(екран.fields >= 1, 'перелік полів мусить змалюватись');
+  /* Вкладки читаються З СТОРІНКИ, а не задаються цим файлом. */
+  assert.deepStrictEqual(екран.tabs.slice(0, 4),
+    ['nature', 'practice', 'factors', 'money'],
+    'чотири робочі вкладки мусять бути на самій сторінці');
+  console.log('1 · сторінка звіту відкрита, екран 03, кнопок полів: %d, '
+    + 'вкладки зі сторінки: %s', екран.fields, екран.tabs.join(' → '));
+
+  /* ── 2 · ВИБІР ПОЛЯ, ПЕРЕХІД НА ІНШЕ, ЗМІНА КОНТЕКСТУ ───────────── */
+  const клік = async (сел, пауза = 900) => {
+    await стор.click(сел);
+    await стор.waitForTimeout(пауза);
+  };
+  const заголовок = () => стор.evaluate(() =>
+    (document.querySelector('.е03-field-head h2') || {}).innerText || '');
+  await клік(`[data-f03-field="${маска(шукане.пари.н)}"]`, 1500);
+  const перший = await заголовок();
+  const інший = шукане.пари.н === 1 ? 2 : 1;
+  await клік(`[data-f03-field="${маска(інший)}"]`, 1500);
+  const другий = await заголовок();
+  assert.notStrictEqual(перший, другий,
+    'перехід на інше поле мусить змінити контекст картки');
+  await клік(`[data-f03-field="${маска(шукане.пари.н)}"]`, 1500);
+  assert.strictEqual(await заголовок(), перший,
+    'повернення на перше поле мусить відновити його контекст');
+  console.log('2 · поле → інше поле → назад: контекст змінювався і '
+    + 'відновився');
+
+  /* ── 3 · ЧОТИРИ ВКЛАДКИ · КЛІКАМИ, НЕ СПИСКОМ ───────────────────── */
+  const обрана = () => стор.evaluate(() => {
+    const b = document.querySelector('[data-f03-tab][aria-selected="true"]');
+    return {tab: b && b.getAttribute('data-f03-tab'),
+            len: ((document.querySelector('.е03-tab-body') || {}).innerText
+                  || '').length};
+  });
+  const тіла = {};
+  for (const т of екран.tabs.slice(0, 4)) {
+    await клік(`[data-f03-tab="${т}"]`, 700);
+    const с = await обрана();
+    assert.strictEqual(с.tab, т, `вкладка ${т} мусить стати обраною кліком`);
+    assert(с.len > 0, `вкладка ${т} мусить мати непорожнє тіло`);
+    тіла[т] = с.len;
+  }
+  assert(new Set(Object.values(тіла)).size > 1,
+    'різні вкладки мусять показувати РІЗНЕ, інакше перехід нічого не змінює');
+  console.log('3 · чотири вкладки проклікані, довжини тіл: %s',
+    JSON.stringify(тіла));
+
+  /* ── 4 · СЕЗОН · ПЕРЕМИКАЄТЬСЯ КНОПКОЮ ПРОДУКТУ ─────────────────── */
+  await клік('[data-f03-tab="money"]', 800);
+  const сезони = await стор.$$('[data-f03-api-season]');
+  assert(сезони.length >= 1, 'сезони мусять бути кнопками на сторінці');
+  const обраний_сезон = () => стор.evaluate(() => {
+    const b = document.querySelector('[data-f03-api-season][aria-pressed="true"]');
+    return b && b.getAttribute('data-f03-api-season');
+  });
+  const сезон_1 = await обраний_сезон();
+  if (сезони.length > 1) {
+    const інш = (await стор.$$('[data-f03-api-season]')).find(async () => true);
+    void інш;
+    const кнопки = await стор.$$('[data-f03-api-season]');
+    const цільова = (await Promise.all(кнопки.map(async k =>
+      [k, await k.getAttribute('data-f03-api-season')])))
+      .find(([, v]) => v !== сезон_1);
+    if (цільова) {
+      await цільова[0].click();
+      await стор.waitForTimeout(900);
+      assert.notStrictEqual(await обраний_сезон(), сезон_1,
+        'клік по сезону мусить перемкнути вибраний сезон');
+      console.log('4 · сезон перемкнено: %s → %s', сезон_1,
+        await обраний_сезон());
+    }
+  } else {
+    console.log('4 · у цього поля один сезон — перемикати нема що, і це '
+      + 'сказано, а не видано за успіх');
+  }
+  /* Повертаємось на сезон із названими парами. */
+  const на_сезон = async (поле_н, season, crop) => {
+    await клік(`[data-f03-field="${маска(поле_н)}"]`, 1500);
+    await клік('[data-f03-tab="money"]', 700);
+    const кнопки = await стор.$$('[data-f03-api-season]');
+    for (const k of кнопки)
+      if (await k.getAttribute('data-f03-api-season') === String(season)
+          && await k.getAttribute('data-f03-api-crop') === crop) {
+        await k.click();
+        await стор.waitForTimeout(900);
+        return true;
+      }
+    return false;
+  };
+  assert(await на_сезон(шукане.пари.н, шукане.пари.season, шукане.пари.crop),
+    'сезон із названими парами мусить бути серед кнопок сезонів');
+
+  /* DEC-049: поточна D1 відкриває норму одразу, генотип відкладений.
+     Перевіряємо саме видимі клітини й дані того самого поля/сезону/культури. */
+  await клік('[data-f03-group="hybrid"]', 800);
+  const зріз = () => стор.evaluate(() => {
+    const root = document.querySelector('.е03-direction-detail');
+    return {
+      текст: root ? root.innerText : '',
+      title: (root?.querySelector('h3') || {}).innerText || '',
+      geno: document.querySelectorAll('.е03-geno-2x2').length,
+      genotypeChip: document.querySelectorAll('[data-f03-child="Гібрид / сорт"]').length,
+      rate: document.querySelectorAll('.е03-rate-2x2').length,
+      cells: Array.from(document.querySelectorAll('.е03-rate-cell')).map(c => ({
+        label: c.querySelector('span')?.innerText || '', text: c.innerText,
+      })),
+      poles: Array.from(document.querySelectorAll('.е03-rate-pole h5')).map(x => x.innerText),
+      tsw: document.querySelectorAll('.е03-tsw').length,
+      refkind: document.querySelector('.е03-expert-refkind')?.innerText || '',
+      noref: document.querySelector('.е03-expert-noref')?.innerText || '',
+    };
+  });
+  const норма = await зріз();
+  assert.strictEqual(норма.title, 'Норма висіву');
+  assert.strictEqual(норма.geno, 0, 'відкладена генотипна матриця не показується');
+  assert.strictEqual(норма.genotypeChip, 0, 'генотип не повертається через старий перемикач');
+  assert.strictEqual(норма.rate, 1);
+  assert.strictEqual(норма.cells.length, 4, 'два горизонти й два походження лишаються видимими');
+  assert.strictEqual(норма.poles.length, 2);
+  assert.match(норма.poles[0], /Минул/);
+  assert.match(норма.poles[1], /Майбутн/);
+  assert.match(норма.текст, /Генотип і каталоги відкладено/);
+  assert.match(норма.текст, /Чотири клітини не складаються/);
+  console.log('5 · DEC-049: одразу норма, чотири клітини, генотип відкладений');
+
+  for (const cell of норма.cells) {
+    assert(cell.label, 'походження кожної клітини назване');
+    assert(cell.text.length > cell.label.length + 15,
+      'крім підпису має бути результат або змістовне пояснення відсутності');
+  }
+  assert.doesNotMatch(норма.текст, /Числа немає\s*0[,.]0/);
+  console.log('6 · клітини мають походження та змістовне читання');
+
+  const з_api = await вантаж(шукане.пари.н);
+  const сезон_api = з_api.екран_03.seasons.find(с =>
+    String(с.season) === String(шукане.пари.season) && с.crop === шукане.пари.crop);
+  assert(сезон_api, 'точна культура й сезон проходу мають бути в API');
+  const components = сезон_api.directions.find(d => d.direction_key === 'hybrid').component_assessments;
+  assert.strictEqual(components.product_scope.version, 'D1_RATE_RELEASE_DEC_049');
+  const matrix = components.rate_bipolar_2x2;
+  assert.deepStrictEqual(норма.poles, [matrix.pole_labels_uk.PAST_HISTORICAL,
+                                     matrix.pole_labels_uk.FUTURE_CONDITIONAL]);
+  let звірено = 0;
+  for (const [index, [pole, origin]] of [
+    ['past', 'INTERNAL_FARM_EVIDENCE'], ['past', 'EXTERNAL_LIBRARY_EVIDENCE'],
+    ['future', 'INTERNAL_FARM_EVIDENCE'], ['future', 'EXTERNAL_LIBRARY_EVIDENCE'],
+  ].entries()) {
+    const cell = matrix[pole][origin];
+    const shown = норма.cells[index].text;
+    if (typeof cell.signed_t_ha === 'number') {
+      const value = cell.signed_t_ha;
+      const expected = (value > 0 ? '+' : '') + value.toLocaleString('uk-UA',
+        {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' т/га';
+      assert(shown.includes(expected), `${pole}/${origin}: ${expected} має бути у СВОЇЙ клітині`);
+      звірено++;
+    } else {
+      assert.match(shown, /не встанов|немає|не визнач|не оцін|невідом|бракує|не оголош|не підтвердж|не дає|поза|неузгодж|Норма в погодженій/i,
+        `${pole}/${origin}: відсутність має пояснення, а не нуль`);
+    }
+  }
+  console.log('7 · чотири клітини звірені з API; числових: %d', звірено);
+
+  /* ── 8 · СМУГА · РЕКОМЕНДАЦІЯ АБО ЛИШЕ ВИПРОБУВАНІ КРАЇ ─────────── */
+
+  const н2 = await зріз();
+  const рід = (шукане.пари.rate || {}).condition_reference_kind;
+  let рід_перевірено = false;
+  if (рід) {
+    assert(н2.refkind, 'екран мусить сказати, ЧИМ є смуга довідки');
+    if (рід === 'TESTED_SUPPORT_EXTREMES_ONLY') {
+      assert.match(н2.refkind, /ВИПРОБУВАЛО|випробув/,
+        'лише випробувана смуга мусить бути названа саме такою');
+      assert(н2.noref, 'там, де орієнтира немає, екран мусить сказати, що '
+        + 'придатність НЕ оцінюється');
+      assert.match(н2.noref, /не виключений|НЕ оцін/,
+        'невідоме не показується ні нулем, ні придатністю');
+    } else {
+      assert.match(н2.refkind, /рекомендує|РЕКОМЕНДУЄ|САМО/,
+        'рекомендована смуга мусить бути названа рекомендацією');
+    }
+    console.log('8 · рід смуги видимий на сторінці: %s', рід);
+    рід_перевірено = true;
+  } else {
+    console.log('8 · у цього поле-сезону рід смуги не оголошений — '
+      + 'перевіряти нема що, і це сказано');
+  }
+
+  /* ── 9 · СЦЕНАРІЙ ПРИПУЩЕНОЇ М1000 · ОКРЕМИЙ КАНАЛ ──────────────── */
+  if (шукане.мтн) {
+    assert(await на_сезон(шукане.мтн.н, шукане.мтн.season, шукане.мтн.crop),
+      'сезон зі сценарієм М1000 мусить бути серед кнопок сезонів');
+    await клік('[data-f03-group="hybrid"]', 700);
+
+    const м = await зріз();
+    assert.strictEqual(м.tsw, 1,
+      'сценарій припущеної М1000 мусить бути видимим — саме його екран і '
+      + 'не читав');
+    const с = (шукане.мтн.rate.modelled_tsw_scenario || {});
+    assert.match(м.текст, /ПРИПУЩЕННЯ, а не вимір партії/,
+      'сценарій мусить прямо сказати, що М1000 припущена');
+    assert.match(м.текст, /Записана маса лишається як записано/,
+      'записана маса мусить лишитись як записана');
+    assert.match(м.текст, /D18/,
+      'фактичний канал мусить лишитись невідомим під D18');
+    for (const г of с.assumed_tsw_g || [])
+      assert(м.текст.includes(String(г)),
+        `припущена М1000 ${г} г мусить бути видимою`);
+    /* Одиниця похідної кількості — базис МОДЕЛІ, а не записаної маси. */
+    assert.notStrictEqual(с.derived_count_unit, с.recorded_mass_unit,
+      'похідна кількість і записана маса стоять у РІЗНИХ базисах');
+    console.log('9 · сценарій М1000 видимий: припущення %s г, одиниця '
+      + 'похідної кількості %s, записана маса в %s',
+      (с.assumed_tsw_g || []).join('–'), с.derived_count_unit,
+      с.recorded_mass_unit);
+  } else {
+    console.log('9 · у цих даних немає поле-сезону зі сценарієм М1000 — '
+      + 'перевірка не виконана, і це НЕ успіх');
+  }
+
+  /* ── 10 · КОЛІР ЗНАКА · ПИТАЄМО БРАУЗЕР, А НЕ РОЗМІТКУ ──────────── */
+  await клік('[data-f03-field="' + маска(шукане.пари.н) + '"]', 1500);
+  await клік('[data-f03-tab="money"]', 700);
+  await клік('[data-f03-group="hybrid"]', 700);
+
+  /* ПРОБА МУСИТЬ ПОВТОРЮВАТИ САМ КАСКАД, А НЕ ЗДОГАД ПРО НЬОГО.
+     Правило кольору — `.екран-03 .е03-rate-cell.positive strong`, тобто
+     клас знака стоїть на КЛІТИНІ, а не на `strong`. Перша редакція цієї
+     проби чіпляла `<strong class="positive">` у вже наявну клітину й
+     через це читала однаковий тон для плюса й мінуса — хиба проби, не
+     продукту. Тому тут створюється ціла клітина свого класу, і саме
+     всередині справжньої решітки. */
+  const тони = await стор.evaluate(() => {
+    const сітка = document.querySelector('.е03-rate-grid');
+    if (!сітка) return null;
+    const зроби = клас => {
+      const к = document.createElement('div');
+      к.className = 'е03-rate-cell ' + клас;
+      const з = document.createElement('strong');
+      з.textContent = '0';
+      к.appendChild(з);
+      сітка.appendChild(к);
+      const колір = getComputedStyle(з).color;
+      к.remove();
+      return колір;
+    };
+    return {host: сітка.className, negative: зроби('negative'),
+            positive: зроби('positive'), neutral: зроби('neutral')};
+  });
+  assert(тони, 'проба тонів мусить стояти всередині справжньої решітки');
+  assert.match(String(тони.host), /е03-rate-grid/,
+    'інакше каскад до проби не доходить і перевірка стає порожньою');
+  assert.notStrictEqual(тони.negative, тони.positive,
+    'мінус і плюс мусять мати різні ОБЧИСЛЕНІ тони');
+  console.log('10 · тони знака різні: %s', JSON.stringify(тони));
+
+  /* Scope regression must be exercised through navigation for every crop,
+     not inferred from one render or from API metadata alone. */
+  const потрібні_культури = ['Кукурудза на зерно', 'Ріпак озимий', 'Соя',
+    'Соняшник', 'Гречка', 'Пшениця озима', 'Жито озиме', 'Горох'];
+  for (const crop of потрібні_культури) {
+    const c = культури_проходу.get(crop);
+    if (!c) {
+      assert.notStrictEqual(process.env.FF_WALK_REQUIRE_EIGHT_CROPS, '1',
+        `обов'язкова культура відсутня: ${crop}`);
+      console.log('NOT CHECKED crop: %s — відсутня у переданих даних', crop);
+      continue;
+    }
+    assert(await на_сезон(c.н, c.season, c.crop));
+    await клік('[data-f03-group="hybrid"]', 300);
+    const selected = стор.locator('[data-f03-api-season][aria-pressed="true"]');
+    assert.strictEqual(await selected.getAttribute('data-f03-api-season'), String(c.season));
+    assert.strictEqual(await selected.getAttribute('data-f03-api-crop'), c.crop);
+    const shown = await зріз();
+    assert.strictEqual(shown.title, 'Норма висіву', crop);
+    assert.strictEqual(shown.genotypeChip, 0, crop);
+    assert.strictEqual(shown.geno, 0, crop);
+    assert.strictEqual(shown.cells.length, 4, crop);
+    console.log('PASS navigated crop: %s; season %s', crop, c.season);
+  }
+
+  /* ── 11 · ЩО САМЕ БУЛО ПЕРЕХОПЛЕНО, А ЩО — СПРАВЖНЄ ────────────── */
+  assert(d1_запити.length >= 1,
+    'сторінка мусила СПРАВДІ сходити в продуктовий API за D1');
+  const перехоплені = Array.from(new Set(перехоплено)).sort();
+  assert.deepStrictEqual(перехоплені, ['звіт-дані', 'звіт-профіль'],
+    'перехоплено мусить бути РІВНО дві оболонкові дороги, не більше: '
+    + JSON.stringify(перехоплені));
+  assert(!d1_запити.some(u => /поле=(?!поле\+бази|поле%20бази)/.test(
+    u.replace(/ /g, '+'))),
+    'у запитах мусять стояти МАСКИ, а не справжні коди полів');
+  assert.strictEqual(зриви.length, 0,
+    'жодної помилки сторінки: ' + зриви.join(' | '));
+  await браузер.close();
+
+  /* Повідомлення перелічує ЛИШЕ те, що цей прогін справді виконав.
+     Кроки 8 і 9 умовні: коли в даних немає роду смуги або сценарію
+     М1000, вони друкують це словом, і сюди їх записувати не можна. */
+  console.log('\nPASS: продуктовий прохід Screen 03 живою сторінкою — '
+    + 'поле → інше поле → сезон/культура → чотири вкладки → норма DEC-049, '
+    + '2×2 норми видима й звірена з API того самого контексту, '
+    + 'тони знака обчислені браузером.%s%s',
+    рід_перевірено ? ' Рід смуги перевірено.' : ' Рід смуги в цих даних не оголошений — НЕ перевірявся.',
+    шукане.мтн ? ' Сценарій М1000 перевірено.' : ' Сценарію М1000 в цих даних немає — НЕ перевірявся.');
+  console.log('МЕЖА ЦЬОГО ПРОХОДУ, названа прямо: синтетичними були лише '
+    + 'оболонка списку полів і профіль поля (`звіт-дані`, `звіт-профіль`), '
+    + 'бо приватного виходу конвеєра звіту в хмарі немає. Усе про D1 — '
+    + 'справжнє: сервер, сторінка, обробники, відповідь API. Приватна '
+    + 'збірка звіту перевіряється на Windows.');
+})().catch(помилка => {
+  console.error(String(помилка && помилка.stack || помилка));
+  process.exit(1);
+});

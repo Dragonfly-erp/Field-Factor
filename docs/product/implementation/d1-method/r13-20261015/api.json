@@ -1,0 +1,50 @@
+[
+  {
+    "crop": "Кукурудза на зерно",
+    "producer_equals_api": true,
+    "pair_matches_producer": true,
+    "response_sha256": "f1950ef6326df895644c34e3e55f693dbcc2b48cc43be9ea2ab5d2b08572b2b6"
+  },
+  {
+    "crop": "Ріпак озимий",
+    "producer_equals_api": true,
+    "pair_matches_producer": true,
+    "response_sha256": "62690511a1abe5a77917d5144b431f14f384be1c9d5309b7e2f7c6103de732e2"
+  },
+  {
+    "crop": "Соя",
+    "producer_equals_api": true,
+    "pair_matches_producer": true,
+    "response_sha256": "c159dcb71de4cd496a8c92ff5783192426cfb7fc3635fd0666e81bc574b31f2f"
+  },
+  {
+    "crop": "Соняшник",
+    "producer_equals_api": true,
+    "pair_matches_producer": true,
+    "response_sha256": "a5567919ef4d96cd23e3f97d37549ec3e3776bb59a6b9767e56571d2bccef030"
+  },
+  {
+    "crop": "Гречка",
+    "producer_equals_api": true,
+    "pair_matches_producer": true,
+    "response_sha256": "ed3d29e8285fa872c5b8f0c2477c3a4b8c751f9203e123a3f4d58b4e7e438a8b"
+  },
+  {
+    "crop": "Пшениця озима",
+    "producer_equals_api": true,
+    "pair_matches_producer": true,
+    "response_sha256": "154fd9d0d8776837152f5f53aea43aa3a4b995716aa245c5f982178dfd54cf96"
+  },
+  {
+    "crop": "Жито озиме",
+    "producer_equals_api": true,
+    "pair_matches_producer": true,
+    "response_sha256": "01c45c1d731cf5bccd0582c0f110859c87014ee9ce0163904239d07080d625be"
+  },
+  {
+    "crop": "Горох",
+    "producer_equals_api": true,
+    "pair_matches_producer": true,
+    "response_sha256": "154fd9d0d8776837152f5f53aea43aa3a4b995716aa245c5f982178dfd54cf96"
+  }
+]

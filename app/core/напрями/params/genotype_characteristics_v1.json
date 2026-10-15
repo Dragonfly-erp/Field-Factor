@@ -1,0 +1,455 @@
+{
+  "library_version": "genotype-characteristics/1.2",
+  "compiled_on": "2026-10-15",
+  "scope": "ONLY genotypes actually recorded in this farm's intake. This is NOT a market-wide hybrid catalogue: the execution addendum explicitly forbids one, and a catalogue of names nobody sowed would be invented data.",
+  "no_runtime_network_lookup": true,
+  "how_sources_were_obtained": "offline, during preparation of this versioned library, never during a field evaluation. Private farm data was not sent to any search.",
+  "gate_rule": "only a characteristic whose PRIMARY source was actually read may act as an applicability gate in the canonical workbook selector. A search-index summary is a candidate awaiting Owner confirmation, not a read source.",
+  "genotypes": {
+    "архітект": {
+      "ear_type_was_not_inferred_from_fao": true,
+      "display_name": "Архітект",
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "source_class": "MANUFACTURER_PASSPORT",
+      "primary_source_read": true,
+      "source_url": "https://lgseeds.com.ua/product/ripak-ozymyj/arhitekt/",
+      "what_was_actually_read": "2026-10-15: identity/type evidence retained; additional qualitative manufacturer descriptions are recorded in declared_traits with their own source, date and locator. No field observation, yield coefficient, sowing-rate rule or historical decision-time knowledge is inferred.",
+      "declared_traits": {
+        "basis": "MANUFACTURER_DECLARED_NOT_FIELD_OBSERVATION",
+        "source_url": "https://lgseeds.com.ua/product/ripak-ozymyj/arhitekt/",
+        "source_locator": "Опис: група стиглості, весняне відновлення, цвітіння та перелік властивостей",
+        "read_on": "2026-10-15",
+        "source_published_on": null,
+        "source_snapshot_sha256": "90ed469bbda08ceea44ec8f7f93122428a5b08df1b0082f9d5750c6b3e9242e4",
+        "source_snapshot_scope": "SAVED_HTTP_RESPONSE_BODY",
+        "retrieval_note": "Первинну сторінку прочитано; повну HTTP-відповідь збережено локально з контрольним відбитком.",
+        "effect_role": "CONTEXT_ONLY_NO_APPROVED_NUMERIC_COEFFICIENT",
+        "is_field_observation": false,
+        "establishes_historical_pre_sowing_knowledge": false,
+        "values": [
+          {
+            "key": "maturity",
+            "label": "Стиглість",
+            "value": "Середньоранній за класифікацією виробника"
+          },
+          {
+            "key": "spring_restart",
+            "label": "Весняне відновлення",
+            "value": "Середній темп за описом виробника"
+          },
+          {
+            "key": "flowering",
+            "label": "Цвітіння",
+            "value": "Від середнього до середньопізнього"
+          },
+          {
+            "key": "autumn_development",
+            "label": "Осінній розвиток",
+            "value": "Виробник описує швидке наростання восени"
+          },
+          {
+            "key": "branching",
+            "label": "Гілкування",
+            "value": "Виробник відзначає виражену здатність гілкуватися"
+          },
+          {
+            "key": "lodging_resistance",
+            "label": "Вилягання",
+            "value": "Виробник заявляє високу стійкість до вилягання"
+          }
+        ]
+      },
+      "source_read_on": "2026-10-15",
+      "source_read_history": [
+        {
+          "read_on": "2026-10-15",
+          "source_url": "https://lgseeds.com.ua/product/ripak-ozymyj/arhitekt/",
+          "scope": "QUALITATIVE_DECLARED_TRAITS_ONLY",
+          "previous_read_receipt": "2026-10-13: manufacturer explicitly describes Architect as a hybrid. Only categorical genotype kind is imported; no yield effect or sowing recommendation is imported."
+        }
+      ]
+    },
+    "арнольд": {
+      "ear_type_was_not_inferred_from_fao": true,
+      "display_name": "ЛГ Арнольд",
+      "aliases": [
+        "ЛГ Арнольд"
+      ],
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "source_class": "MANUFACTURER_PASSPORT",
+      "primary_source_read": true,
+      "source_url": "https://lgseeds.com.ua/advice/ripak/zdorove-steblo-ripaku/",
+      "what_was_actually_read": "2026-10-13: manufacturer lists LG Arnold among its winter rape hybrids. Only genotype kind; no invented numeric response."
+    },
+    "inv1266": {
+      "ear_type_was_not_inferred_from_fao": true,
+      "display_name": "ІНВ1266 КЛ",
+      "aliases": [
+        "ІНВ1266",
+        "ІНВ1266 КЛ",
+        "InV1266 CL"
+      ],
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "source_class": "MANUFACTURER_PASSPORT",
+      "primary_source_read": true,
+      "source_url": "https://www.agro.basf.ua/uk/Products/seeds/OSR_seeds/WOSR_seeds/",
+      "what_was_actually_read": "2026-10-13: BASF lists INV1266 CL as a winter rape hybrid. Abbreviated invoice name is used only for genotype-kind classification; CL technology and performance are not inferred.",
+      "aliases_for_genotype_kind_only": true
+    },
+    "інв1188": {
+      "ear_type_was_not_inferred_from_fao": true,
+      "display_name": "ІНВ1188",
+      "aliases": [
+        "InV1188"
+      ],
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "source_class": "MANUFACTURER_PASSPORT",
+      "primary_source_read": true,
+      "source_url": "https://www.agro.basf.ua/uk/Products/seeds/OSR_seeds/WOSR_seeds/",
+      "what_was_actually_read": "2026-10-13: BASF names INV1188 as a winter rape hybrid. Only categorical type is imported.",
+      "aliases_for_genotype_kind_only": true
+    },
+    "лг30273": {
+      "display_name": "ЛГ30273",
+      "crop": "MAIZE_GRAIN",
+      "fao": 260,
+      "maturity_group": "середньоранній",
+      "ear_type": null,
+      "genotype_kind": null,
+      "source_class": "MANUFACTURER_PASSPORT",
+      "source_url": "https://lgseeds.com.ua/product/kukurudza-na-zerno/lg-30273/",
+      "primary_source_read": true,
+      "what_was_actually_read": "manufacturer product page, quoted verbatim: «(LG30273) ФАО – 260», maturity group «середньоранній». Independently corroborated by the official distributor catalogue PDF https://www.eridon.ua/i/cat/2737/lg-30273.pdf, whose text was extracted locally and reads «ЛГ30273 (ФАО–260)», «ПРИЗНАЧЕННЯ: зерно», grain type «кременисто-зубоподібний».",
+      "note_not_used": "the catalogue's recommended density is stated «НА МОМЕНТ ЗБИРАННЯ», i.e. ESTABLISHED_PLANTS_PER_HA_AT_HARVEST. It is deliberately NOT read as a sowing rate: D19 keeps those bases separate, and the canonical workbook is the only rate authority.",
+      "ear_type_was_not_inferred_from_fao": true,
+      "maturity_assignment": {
+        "genotype_id": "лг30273",
+        "maturity_group_id": "M3",
+        "assignment_status": "OWNER_APPROVED_LOW_ASSIGNMENT",
+        "assignment_as_of": "2026-10-14",
+        "assignment_evidence": {
+          "path": "DOCUMENTED_AGRONOMIST_LOW_ASSIGNMENT_WITH_SPECIFIC_NON_FAO_EVIDENCE",
+          "source": "Пряме письмове рішення Власника в ChatGPT від 14.10.2026; docs/product/implementation/d1-method/MAIZE_ASSIGNMENTS_OWNER_2026-10-14.md. Допоміжний паспортний контекст: https://lgseeds.com.ua/product/kukurudza-na-zerno/lg-30273/",
+          "source_as_of": "2026-10-14",
+          "non_fao_basis": "Власник обирає M3, пізніше ЛГ30215 в експертному ранжуванні; середньоранній опис виробника — лише допоміжний контекст. Вибір документований окремим експертним рішенням, без FAO→M перерахунку.",
+          "region": "Північ України, зокрема Житомирська область; кукурудза на зерно.",
+          "transfer_assumption": "Експертне LOW-перенесення якісного опису відносної стиглості до регіону. Індивідуальна теплова потреба гібрида у погодженому годиннику не виміряна; дата джерела — дата рішення, не публікації паспорта.",
+          "normal_r6_anchor": "Експертна опора: NORMAL_R6_MAXIMUM_KERNEL_DRY_MASS — нормальна фізіологічна стиглість і максимальна суха маса зерна. Це не виміряна дата R6, не збиральна вологість і не швидкість висихання.",
+          "phenological_rationale": "Очікувана відносна тривалість розвитку до завершення наливу — експертна інтерпретація Власника, не польове спостереження. Власник обирає M3, пізніше ЛГ30215 в експертному ранжуванні; середньоранній опис виробника — лише допоміжний контекст.",
+          "selection_rationale": "Власник обирає M3, пізніше ЛГ30215 в експертному ранжуванні; середньоранній опис виробника — лише допоміжний контекст. Власник погодив конкретну групу, включно з перекриттями сусідніх інтервалів; виміряні R6 чи GDD не заявляються."
+        }
+      }
+    },
+    "лг30215": {
+      "display_name": "ЛГ30215",
+      "crop": "MAIZE_GRAIN",
+      "fao": 220,
+      "maturity_group": "середньоранній",
+      "ear_type": null,
+      "genotype_kind": null,
+      "source_class": "MANUFACTURER_PASSPORT",
+      "source_url": "https://lgseeds.com.ua/product/kukurudza-na-zerno/lg-30215/",
+      "primary_source_read": true,
+      "what_was_actually_read": "manufacturer product page, quoted verbatim: «(LG 30.215) ФАО – 220», maturity group «середньоранній» under «Група стиглості».",
+      "conflict_noted": "a third-party aggregator calls the same hybrid «ранньостиглий»; both agree on FAO 220. The maturity WORD is therefore recorded as the manufacturer's, and the disagreement is named rather than averaged.",
+      "ear_type_was_not_inferred_from_fao": true,
+      "maturity_assignment": {
+        "genotype_id": "лг30215",
+        "maturity_group_id": "M2",
+        "assignment_status": "OWNER_APPROVED_LOW_ASSIGNMENT",
+        "assignment_as_of": "2026-10-14",
+        "assignment_evidence": {
+          "path": "DOCUMENTED_AGRONOMIST_LOW_ASSIGNMENT_WITH_SPECIFIC_NON_FAO_EVIDENCE",
+          "source": "Пряме письмове рішення Власника в ChatGPT від 14.10.2026; docs/product/implementation/d1-method/MAIZE_ASSIGNMENTS_OWNER_2026-10-14.md. Допоміжний паспортний контекст: https://lgseeds.com.ua/product/kukurudza-na-zerno/lg-30215/",
+          "source_as_of": "2026-10-14",
+          "non_fao_basis": "Власник свідомо обирає M2 у власній LOW-шкалі, раніше ЛГ30273; маркетингове «середньоранній» не є автоматичним правилом. Вибір документований окремим експертним рішенням, без FAO→M перерахунку.",
+          "region": "Північ України, зокрема Житомирська область; кукурудза на зерно.",
+          "transfer_assumption": "Експертне LOW-перенесення якісного опису відносної стиглості до регіону. Індивідуальна теплова потреба гібрида у погодженому годиннику не виміряна; дата джерела — дата рішення, не публікації паспорта.",
+          "normal_r6_anchor": "Експертна опора: NORMAL_R6_MAXIMUM_KERNEL_DRY_MASS — нормальна фізіологічна стиглість і максимальна суха маса зерна. Це не виміряна дата R6, не збиральна вологість і не швидкість висихання.",
+          "phenological_rationale": "Очікувана відносна тривалість розвитку до завершення наливу — експертна інтерпретація Власника, не польове спостереження. Власник свідомо обирає M2 у власній LOW-шкалі, раніше ЛГ30273; маркетингове «середньоранній» не є автоматичним правилом.",
+          "selection_rationale": "Власник свідомо обирає M2 у власній LOW-шкалі, раніше ЛГ30273; маркетингове «середньоранній» не є автоматичним правилом. Власник погодив конкретну групу, включно з перекриттями сусідніх інтервалів; виміряні R6 чи GDD не заявляються."
+        }
+      }
+    },
+    "p9074": {
+      "display_name": "P9074",
+      "crop": "MAIZE_GRAIN",
+      "fao": 330,
+      "maturity_group": "середньостиглий",
+      "ear_type": null,
+      "genotype_kind": null,
+      "source_class": "SEARCH_INDEX_SUMMARY_NOT_PRIMARY_READ",
+      "source_url": "https://www.corteva.com/ua/products-and-solutions/pioneer-products/corn/P9074.html",
+      "primary_source_read": false,
+      "what_was_actually_read": "nothing of the primary. The manufacturer page returns HTTP 404 through this environment's egress proxy and www.ua.corteva.com does not resolve here. FAO 330 is known only from a search-index summary of that page.",
+      "ambiguity_that_must_not_be_collapsed": "the portfolio contains BOTH P9074 (FAO 330, dent) and P9074E (FAO 340, waxy). The farm records «P9074 LMG»; «LMG» reads as a seed treatment code, not the «E» suffix. Treating these as one hybrid would silently pick a maturity.",
+      "ear_type_was_not_inferred_from_fao": true,
+      "aliases": [
+        "П9074",
+        "Р9074"
+      ],
+      "fetch_attempts": "SIX distinct routes were tried before giving up, per the addendum's one-bounded-repair-attempt rule: (1) WebFetch of the product page → HTTP 404; (2) WebFetch of www.corteva.com.ua → 301 to the same 404 page; (3) WebFetch of the Corteva-hosted ZERNO 09-10/2022 PDF → DNS failure for www.ua.corteva.com; (4) curl of that PDF through the egress proxy → CONNECT tunnel failed (502, connect_rejected by organization policy); (5) curl of the product page with a desktop browser user agent → HTTP 404 with a 173 KB soft-error body; (6) headless Chromium via Playwright, domcontentloaded plus a 6 s settle → HTTP 404, no ФАО text in the rendered DOM. A search index outside this environment can read these pages, which is exactly why the number is recorded as a SUMMARY and not as a read source.",
+      "what_the_owner_can_do": "confirm the FAO from the seed bag, the invoice or the Pioneer agronomist. A confirmation would be recorded as OWNER_DECLARED — still not a manufacturer passport, but a read, dated statement that may act as a gate.",
+      "maturity_assignment": {
+        "genotype_id": "p9074",
+        "maturity_group_id": "M4",
+        "assignment_status": "OWNER_APPROVED_LOW_ASSIGNMENT",
+        "assignment_as_of": "2026-10-14",
+        "assignment_evidence": {
+          "path": "DOCUMENTED_AGRONOMIST_LOW_ASSIGNMENT_WITH_SPECIFIC_NON_FAO_EVIDENCE",
+          "source": "Пряме письмове рішення Власника в ChatGPT від 14.10.2026; docs/product/implementation/d1-method/MAIZE_ASSIGNMENTS_OWNER_2026-10-14.md. Допоміжний паспортний контекст: https://www.corteva.com/sk/produkty-a-riesenia/osiva/kukurica/P9074.html",
+          "source_as_of": "2026-10-14",
+          "non_fao_basis": "Власник обирає M4 як пізніший клас серед цієї п’ятірки за експертною інтерпретацією відносної стиглості. P9074E — інший гібрид; це рішення на нього не поширюється. Вибір документований окремим експертним рішенням, без FAO→M перерахунку.",
+          "region": "Північ України, зокрема Житомирська область; кукурудза на зерно.",
+          "transfer_assumption": "Експертне LOW-перенесення якісного опису відносної стиглості до регіону. Індивідуальна теплова потреба гібрида у погодженому годиннику не виміряна; дата джерела — дата рішення, не публікації паспорта.",
+          "normal_r6_anchor": "Експертна опора: NORMAL_R6_MAXIMUM_KERNEL_DRY_MASS — нормальна фізіологічна стиглість і максимальна суха маса зерна. Це не виміряна дата R6, не збиральна вологість і не швидкість висихання.",
+          "phenological_rationale": "Очікувана відносна тривалість розвитку до завершення наливу — експертна інтерпретація Власника, не польове спостереження. Власник обирає M4 як пізніший клас серед цієї п’ятірки за експертною інтерпретацією відносної стиглості. P9074E — інший гібрид; це рішення на нього не поширюється.",
+          "selection_rationale": "Власник обирає M4 як пізніший клас серед цієї п’ятірки за експертною інтерпретацією відносної стиглості. P9074E — інший гібрид; це рішення на нього не поширюється. Власник погодив конкретну групу, включно з перекриттями сусідніх інтервалів; виміряні R6 чи GDD не заявляються."
+        }
+      }
+    },
+    "p8723": {
+      "display_name": "P8723",
+      "crop": "MAIZE_GRAIN",
+      "fao": 280,
+      "maturity_group": "середньоранній",
+      "ear_type": null,
+      "genotype_kind": null,
+      "source_class": "SEARCH_INDEX_SUMMARY_NOT_PRIMARY_READ",
+      "source_url": "https://www.corteva.com/ua/products-and-solutions/pioneer-products/corn/P8723.html",
+      "primary_source_read": false,
+      "what_was_actually_read": "nothing of the primary. Both the product page and the Corteva-hosted ZERNO 09-10/2022 PDF are unreachable here (404 / proxy connect_rejected). FAO 280 is known only from a search-index summary quoting «Р8723 (ФАО 280)».",
+      "ear_type_was_not_inferred_from_fao": true,
+      "aliases": [
+        "П8723",
+        "Р8723"
+      ],
+      "why_aliases": "Corteva's own Ukrainian materials write this hybrid with Cyrillic «Р8723» while the pack and the global catalogue use Latin «P8723». The alias is a declared, sourced fact about this one name — NOT a general transliteration rule, which would wrongly bring «PT 302» close to «PT305».",
+      "fetch_attempts": "SIX distinct routes were tried before giving up, per the addendum's one-bounded-repair-attempt rule: (1) WebFetch of the product page → HTTP 404; (2) WebFetch of www.corteva.com.ua → 301 to the same 404 page; (3) WebFetch of the Corteva-hosted ZERNO 09-10/2022 PDF → DNS failure for www.ua.corteva.com; (4) curl of that PDF through the egress proxy → CONNECT tunnel failed (502, connect_rejected by organization policy); (5) curl of the product page with a desktop browser user agent → HTTP 404 with a 173 KB soft-error body; (6) headless Chromium via Playwright, domcontentloaded plus a 6 s settle → HTTP 404, no ФАО text in the rendered DOM. A search index outside this environment can read these pages, which is exactly why the number is recorded as a SUMMARY and not as a read source.",
+      "what_the_owner_can_do": "confirm the FAO from the seed bag, the invoice or the Pioneer agronomist. A confirmation would be recorded as OWNER_DECLARED — still not a manufacturer passport, but a read, dated statement that may act as a gate.",
+      "maturity_assignment": {
+        "genotype_id": "p8723",
+        "maturity_group_id": "M3",
+        "assignment_status": "OWNER_APPROVED_LOW_ASSIGNMENT",
+        "assignment_as_of": "2026-10-14",
+        "assignment_evidence": {
+          "path": "DOCUMENTED_AGRONOMIST_LOW_ASSIGNMENT_WITH_SPECIFIC_NON_FAO_EVIDENCE",
+          "source": "Пряме письмове рішення Власника в ChatGPT від 14.10.2026; docs/product/implementation/d1-method/MAIZE_ASSIGNMENTS_OWNER_2026-10-14.md. Допоміжний паспортний контекст: https://shop.corteva.com.ua/products/p8723-1",
+          "source_as_of": "2026-10-14",
+          "non_fao_basis": "Власник обирає той самий клас M3, що й ЛГ30273; середньоранній опис Corteva не задає потреби R6 в годиннику FieldFactor. Вибір документований окремим експертним рішенням, без FAO→M перерахунку.",
+          "region": "Північ України, зокрема Житомирська область; кукурудза на зерно.",
+          "transfer_assumption": "Експертне LOW-перенесення якісного опису відносної стиглості до регіону. Індивідуальна теплова потреба гібрида у погодженому годиннику не виміряна; дата джерела — дата рішення, не публікації паспорта.",
+          "normal_r6_anchor": "Експертна опора: NORMAL_R6_MAXIMUM_KERNEL_DRY_MASS — нормальна фізіологічна стиглість і максимальна суха маса зерна. Це не виміряна дата R6, не збиральна вологість і не швидкість висихання.",
+          "phenological_rationale": "Очікувана відносна тривалість розвитку до завершення наливу — експертна інтерпретація Власника, не польове спостереження. Власник обирає той самий клас M3, що й ЛГ30273; середньоранній опис Corteva не задає потреби R6 в годиннику FieldFactor.",
+          "selection_rationale": "Власник обирає той самий клас M3, що й ЛГ30273; середньоранній опис Corteva не задає потреби R6 в годиннику FieldFactor. Власник погодив конкретну групу, включно з перекриттями сусідніх інтервалів; виміряні R6 чи GDD не заявляються."
+        }
+      }
+    },
+    "p9610": {
+      "display_name": "P9610",
+      "crop": "MAIZE_GRAIN",
+      "fao": 340,
+      "maturity_group": null,
+      "ear_type": null,
+      "genotype_kind": null,
+      "source_class": "SEARCH_INDEX_SUMMARY_NOT_PRIMARY_READ",
+      "source_url": "https://www.corteva.com/ua/products-and-solutions/pioneer-products/corn/",
+      "primary_source_read": false,
+      "what_was_actually_read": "nothing of the primary; no dedicated product page was reachable. FAO 340 is known only from a search-index summary.",
+      "ear_type_was_not_inferred_from_fao": true,
+      "aliases": [
+        "П9610",
+        "Р9610"
+      ],
+      "fetch_attempts": "SIX distinct routes were tried before giving up, per the addendum's one-bounded-repair-attempt rule: (1) WebFetch of the product page → HTTP 404; (2) WebFetch of www.corteva.com.ua → 301 to the same 404 page; (3) WebFetch of the Corteva-hosted ZERNO 09-10/2022 PDF → DNS failure for www.ua.corteva.com; (4) curl of that PDF through the egress proxy → CONNECT tunnel failed (502, connect_rejected by organization policy); (5) curl of the product page with a desktop browser user agent → HTTP 404 with a 173 KB soft-error body; (6) headless Chromium via Playwright, domcontentloaded plus a 6 s settle → HTTP 404, no ФАО text in the rendered DOM. A search index outside this environment can read these pages, which is exactly why the number is recorded as a SUMMARY and not as a read source.",
+      "what_the_owner_can_do": "confirm the FAO from the seed bag, the invoice or the Pioneer agronomist. A confirmation would be recorded as OWNER_DECLARED — still not a manufacturer passport, but a read, dated statement that may act as a gate.",
+      "maturity_assignment": {
+        "genotype_id": "p9610",
+        "maturity_group_id": "M4",
+        "assignment_status": "OWNER_APPROVED_LOW_ASSIGNMENT",
+        "assignment_as_of": "2026-10-14",
+        "assignment_evidence": {
+          "path": "DOCUMENTED_AGRONOMIST_LOW_ASSIGNMENT_WITH_SPECIFIC_NON_FAO_EVIDENCE",
+          "source": "Пряме письмове рішення Власника в ChatGPT від 14.10.2026; docs/product/implementation/d1-method/MAIZE_ASSIGNMENTS_OWNER_2026-10-14.md. Допоміжний паспортний контекст: https://www.corteva.com/ua/products-and-solutions/pioneer-products/corn/P9610.html",
+          "source_as_of": "2026-10-14",
+          "non_fao_basis": "Власник обирає M4 з якісним контекстом середньостиглого опису Corteva; чужі теплові одиниці, температурні бази чи кінцеві події не переносяться. Вибір документований окремим експертним рішенням, без FAO→M перерахунку.",
+          "region": "Північ України, зокрема Житомирська область; кукурудза на зерно.",
+          "transfer_assumption": "Експертне LOW-перенесення якісного опису відносної стиглості до регіону. Індивідуальна теплова потреба гібрида у погодженому годиннику не виміряна; дата джерела — дата рішення, не публікації паспорта.",
+          "normal_r6_anchor": "Експертна опора: NORMAL_R6_MAXIMUM_KERNEL_DRY_MASS — нормальна фізіологічна стиглість і максимальна суха маса зерна. Це не виміряна дата R6, не збиральна вологість і не швидкість висихання.",
+          "phenological_rationale": "Очікувана відносна тривалість розвитку до завершення наливу — експертна інтерпретація Власника, не польове спостереження. Власник обирає M4 з якісним контекстом середньостиглого опису Corteva; чужі теплові одиниці, температурні бази чи кінцеві події не переносяться.",
+          "selection_rationale": "Власник обирає M4 з якісним контекстом середньостиглого опису Corteva; чужі теплові одиниці, температурні бази чи кінцеві події не переносяться. Власник погодив конкретну групу, включно з перекриттями сусідніх інтервалів; виміряні R6 чи GDD не заявляються."
+        }
+      }
+    },
+    "амбассадор": {
+      "display_name": "Амбассадор",
+      "aliases": [
+        "Амбасадор",
+        "LG Ambassador"
+      ],
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "primary_source_read": true,
+      "source_class": "MANUFACTURER_PASSPORT",
+      "source_url": "https://lgseeds.com.ua/product/ripak-ozymyj/ambassador/",
+      "alias_source_url": "https://lgseeds.bg/products/lg-ambassador-rapica-azot-nflex/",
+      "what_was_actually_read": "2026-10-15: identity/type evidence retained; additional qualitative manufacturer descriptions are recorded in declared_traits with their own source, date and locator. No field observation, yield coefficient, sowing-rate rule or historical decision-time knowledge is inferred.",
+      "ear_type_was_not_inferred_from_fao": true,
+      "declared_traits": {
+        "basis": "MANUFACTURER_DECLARED_NOT_FIELD_OBSERVATION",
+        "source_url": "https://lgseeds.com.ua/product/ripak-ozymyj/ambassador/",
+        "source_locator": "Опис: група стиглості, терміни сівби, весняне відновлення та цвітіння",
+        "read_on": "2026-10-15",
+        "source_published_on": null,
+        "source_snapshot_sha256": "d66957b7bdad97548fd489129435cc238f630c8e10c0a36d29a1ac0b385a6015",
+        "source_snapshot_scope": "SAVED_HTTP_RESPONSE_BODY",
+        "retrieval_note": "Первинну сторінку прочитано; повну HTTP-відповідь збережено локально з контрольним відбитком.",
+        "effect_role": "CONTEXT_ONLY_NO_APPROVED_NUMERIC_COEFFICIENT",
+        "is_field_observation": false,
+        "establishes_historical_pre_sowing_knowledge": false,
+        "values": [
+          {
+            "key": "maturity",
+            "label": "Стиглість",
+            "value": "Середньоранній за класифікацією виробника"
+          },
+          {
+            "key": "spring_restart",
+            "label": "Весняне відновлення",
+            "value": "Від середнього до середньопізнього"
+          },
+          {
+            "key": "flowering",
+            "label": "Цвітіння",
+            "value": "Середньораннє за класифікацією виробника"
+          },
+          {
+            "key": "sowing_window_description",
+            "label": "Відносний строк сівби",
+            "value": "Виробник описує придатність до оптимальних і пізніх строків; календарні дати не встановлені"
+          }
+        ]
+      },
+      "source_read_on": "2026-10-15",
+      "source_read_history": [
+        {
+          "read_on": "2026-10-15",
+          "source_url": "https://lgseeds.com.ua/product/ripak-ozymyj/ambassador/",
+          "scope": "QUALITATIVE_DECLARED_TRAITS_ONLY",
+          "previous_read_receipt": "2026-10-13: the Ukrainian and Bulgarian manufacturer pages identify LG Ambassador (Амбассадор / Амбасадор) as a hybrid. Only identity and categorical hybrid kind imported. No performance score is converted into yield loss."
+        }
+      ]
+    },
+    "атора": {
+      "display_name": "Атора",
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "primary_source_read": true,
+      "source_class": "MANUFACTURER_PASSPORT",
+      "source_url": "https://www.rapool.ru/products/osimyj-rapss/atora/",
+      "what_was_actually_read": "2026-10-13: breeder product description explicitly identifies ATORA as a hybrid. Only categorical type imported, no regional recommendations or yield claims transferred.",
+      "ear_type_was_not_inferred_from_fao": true
+    },
+    "pt302": {
+      "display_name": "PT302",
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "primary_source_read": true,
+      "source_class": "MANUFACTURER_PASSPORT",
+      "source_url": "https://www.corteva.com/ua/press-publications/pioneer-wosr-hybrids-innovators-choice.html",
+      "source_read_on": "2026-10-15",
+      "what_was_actually_read": "2026-10-15: identity/type evidence retained; additional qualitative manufacturer descriptions are recorded in declared_traits with their own source, date and locator. No field observation, yield coefficient, sowing-rate rule or historical decision-time knowledge is inferred.",
+      "ear_type_was_not_inferred_from_fao": true,
+      "declared_traits": {
+        "basis": "MANUFACTURER_DECLARED_NOT_FIELD_OBSERVATION",
+        "source_url": "https://www.corteva.com/ua/press-publications/pioneer-wosr-hybrids-innovators-choice.html",
+        "source_locator": "Розділ «PT302: менші ризики – більший врожай», абзаци про розвиток і цвітіння; матеріал від 09.07.2024",
+        "read_on": "2026-10-15",
+        "source_published_on": "2024-07-09",
+        "source_snapshot_sha256": null,
+        "source_snapshot_scope": null,
+        "retrieval_note": "Первинний текст сторінки прочитаний через вебінструмент. Пряме повторне отримання повернуло HTTP 404; локального знімка HTML немає.",
+        "effect_role": "CONTEXT_ONLY_NO_APPROVED_NUMERIC_COEFFICIENT",
+        "is_field_observation": false,
+        "establishes_historical_pre_sowing_knowledge": false,
+        "values": [
+          {
+            "key": "architecture",
+            "label": "Архітектура",
+            "value": "Компактний представник високорослого сегмента за описом виробника"
+          },
+          {
+            "key": "autumn_development",
+            "label": "Осінній розвиток",
+            "value": "За сприятливих умов розвиток прискорюється від утворення розетки"
+          },
+          {
+            "key": "flowering",
+            "label": "Цвітіння",
+            "value": "Раннє за класифікацією виробника"
+          },
+          {
+            "key": "maturity",
+            "label": "Стиглість",
+            "value": "Середня за класифікацією виробника"
+          }
+        ]
+      },
+      "source_read_history": [
+        {
+          "read_on": "2026-10-15",
+          "source_url": "https://www.corteva.com/ua/press-publications/pioneer-wosr-hybrids-innovators-choice.html",
+          "scope": "QUALITATIVE_DECLARED_TRAITS_ONLY",
+          "previous_read_receipt": "2026-10-15: Corteva 2024-07-09, PT302 section: explicitly identified as a winter oilseed rape hybrid. Only categorical hybrid type imported; no yield response, regional recommendation or rate transferred."
+        }
+      ]
+    },
+    "паркурс": {
+      "display_name": "Паркурс",
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "primary_source_read": true,
+      "source_class": "MANUFACTURER_PASSPORT",
+      "source_url": "https://npz.com.ua/product/gerakles/",
+      "source_read_on": "2026-10-15",
+      "what_was_actually_read": "2026-10-15: NPZ Herakles product page explicitly refers to Atora and Parcours as hybrids. Only categorical hybrid type imported; no yield response, regional recommendation or rate transferred.",
+      "ear_type_was_not_inferred_from_fao": true
+    },
+    "конрадкл": {
+      "display_name": "Конрад КЛ",
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "primary_source_read": true,
+      "source_class": "OFFICIAL_VARIETY_REGISTER",
+      "source_url": "https://www.rivneprod.gov.ua/wp-content/uploads/2019/05/Derzhavnyj-reyestr-sortiv-roslyn-prydatnyh-dlya-poshyrennya-v-Ukrayini-stanom-na-10.05.2019-roku.pdf",
+      "source_read_on": "2026-10-15",
+      "what_was_actually_read": "2026-10-15: Official Ukrainian variety register as of 2019-05-10, printed page 252, application 16040014: Conrad CL, method F1. Only categorical hybrid type imported; no yield response, regional recommendation or rate transferred.",
+      "ear_type_was_not_inferred_from_fao": true
+    },
+    "шерпа": {
+      "display_name": "Шерпа",
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "primary_source_read": true,
+      "source_class": "OFFICIAL_VARIETY_REGISTER",
+      "source_url": "https://www.rivneprod.gov.ua/wp-content/uploads/2019/05/Derzhavnyj-reyestr-sortiv-roslyn-prydatnyh-dlya-poshyrennya-v-Ukrayini-stanom-na-10.05.2019-roku.pdf",
+      "source_read_on": "2026-10-15",
+      "what_was_actually_read": "2026-10-15: Official Ukrainian variety register as of 2019-05-10, printed page 253, application 09016028: Sherpa, method F1. Only categorical hybrid type imported; no yield response, regional recommendation or rate transferred.",
+      "ear_type_was_not_inferred_from_fao": true
+    }
+  },
+  "recorded_but_no_source_found": {
+    "лг30267": "no manufacturer page (lgseeds.com.ua returns 404 for this name) and no catalogue entry found offline. FAO stays UNKNOWN; the hybrid is NOT thereby declared wrong.",
+    "лг3258": "no manufacturer page (404). Only marketplace listings state FAO 250, which is not a passport and is not recorded as one.",
+    "sfsstхотспот": "the record «насіння кукурудзи SFS ST ХОТСПОТ» names a supplier line rather than a catalogue hybrid name resolvable offline."
+  },
+  "ear_type_is_unsourced_for_every_recorded_genotype": "FIXED/FLEX ear morphotype is published for very few hybrids and was found for none of the names above. GN01/D03 therefore route all of them through GENERIC; no morphotype was guessed from FAO or from a brand.",
+  "rape_type_coverage_2026_10_13": "Primary-read categorical hybrid kinds: Architect, Arnold, INV1266, INV1188, Ambassador and Atora. Abbreviated INV aliases qualify type only, not exact genotype identity. Missing passports remain unknown; no numeric response or rate imported.",
+  "aliases_are_declared_per_name_not_computed": true,
+  "why_unread_values_are_kept_at_all": "deleting them would hide a decidable question. Keeping them with primary_source_read=false shows the Owner exactly which three numbers, once confirmed, change a workbook verdict — and the selector still refuses to use them until then.",
+  "what_one_confirmation_would_change": "P9074 (FAO 330) and P9610 (FAO 340) both fall in G-C03's «ФАО 300+» at 70 cm with a GENERIC ear route, so confirming either turns that field-season from «no confirmed reference band» into the confirmed band 65 000–70 000 SOWN_PHYSICAL_SEEDS_PER_HA. P8723 (FAO 280) would land in G-C02's 250–300, which is a FLEX specialisation and would still wait on ear morphotype."
+}

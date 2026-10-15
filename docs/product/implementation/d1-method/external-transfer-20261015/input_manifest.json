@@ -1,0 +1,57 @@
+{
+  "received_on": "2026-10-15",
+  "base_head": "b3aed8d748504f6df278256ac391e70d004e0ed4",
+  "meaning": "Hashes identify supplied files, not a hash of the publisher document. Originals remain byte-exact in local evidence storage; ChatGPT proposals are not owner approvals.",
+  "files": [
+    {
+      "name": "01_METHOD_PACKAGE_UA (1).md",
+      "bytes": 93064,
+      "sha256": "01a1d856be4bb27cb4d6675098c8871e15e9e8d1cf23f334329d406ba63f0334"
+    },
+    {
+      "name": "02_SOURCES_UA (1).md",
+      "bytes": 20975,
+      "sha256": "aae06bf0273298ef9e4f0a48dac543b520f9eb267e0c3ac0ca98eeafd10a9e1e"
+    },
+    {
+      "name": "03_OWNER_DECISIONS_UA (1).md",
+      "bytes": 31576,
+      "sha256": "0bf88f16efbe78386a1e51d571f41e0c0b710c611c33fbf3207e9cdf0550371f"
+    },
+    {
+      "name": "04_CODEX_IMPLEMENTATION_UA.md",
+      "bytes": 19374,
+      "sha256": "3edeb4ac3b317240c5d43da488680ad21957edb329b1c76acc2a84da173d5389"
+    },
+    {
+      "name": "05_RECONCILIATION_AND_READ_RECEIPT_UA.md",
+      "bytes": 13676,
+      "sha256": "5f9aa12dffa4a7be309b3dbe2c84996d161ea94ca8c46c3d2a62baccaa4d5385"
+    },
+    {
+      "name": "rules_proposed.json",
+      "bytes": 56298,
+      "sha256": "4ac647245fffd6210dc42ae0ba1a50ac319624243c93c39c42e262b4060a2c47"
+    },
+    {
+      "name": "source_arms (1).csv",
+      "bytes": 26708,
+      "sha256": "09025c680ae64ac617fc11390915de02683460f500db26124f9123f86f04809c"
+    },
+    {
+      "name": "control_results.csv",
+      "bytes": 20654,
+      "sha256": "892e0b9c63b737f41f7efd6da744f0499a06ff99772e320088ef8cf9fa786c92"
+    },
+    {
+      "name": "independent_checks.py",
+      "bytes": 21184,
+      "sha256": "b0b8dfd082531461bc6647748f6ef7feecdcb78f7259c7a783d53b06be511694"
+    },
+    {
+      "name": "Вставлений текст.txt",
+      "bytes": 29265,
+      "sha256": "7925b164b5ebf0ae357606501b703466501283616b4e1e913109a8ff900d5ad0"
+    }
+  ]
+}

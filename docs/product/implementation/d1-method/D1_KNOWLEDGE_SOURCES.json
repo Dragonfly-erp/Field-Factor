@@ -1,0 +1,41 @@
+{
+  "version": "2026-10-14",
+  "scope": "navigation_only_not_parameter_authority",
+  "verified_runtime_ref": "74d7958a2d229a79b11d57a4ae273da83c405f89",
+  "historical_source_ref": "e881bf27eb9958aea310811ae86870f242fba6f8",
+  "historical_registry": "D1_KNOWLEDGE_SOURCES_2026-10-12_HISTORICAL.json",
+  "implementation_go": true,
+  "merge_go": false,
+  "sources": [
+    {
+      "path": "app/core/напрями/params/d1_owner_expert_v2.json",
+      "ref": "74d7958a2d229a79b11d57a4ae273da83c405f89",
+      "sha256": "c5fb5b96f5f65bb2cfe7967b13303c47331bf5c171c99eea84c6793e1cae1d94",
+      "source_url": "https://github.com/Dragonfly-erp/Field-Factor/blob/74d7958a2d229a79b11d57a4ae273da83c405f89/app/core/напрями/params/d1_owner_expert_v2.json"
+    },
+    {
+      "path": "app/core/напрями/params/d1_owner_approval_v2.json",
+      "ref": "74d7958a2d229a79b11d57a4ae273da83c405f89",
+      "sha256": "b4e4940ba3ef527814e9055025c93fcdf9c55b2231d0a227e5358773c0ac515c",
+      "source_url": "https://github.com/Dragonfly-erp/Field-Factor/blob/74d7958a2d229a79b11d57a4ae273da83c405f89/app/core/напрями/params/d1_owner_approval_v2.json"
+    },
+    {
+      "path": "app/core/напрями/params/d1_maize_maturity_low_v1.json",
+      "ref": "74d7958a2d229a79b11d57a4ae273da83c405f89",
+      "sha256": "65b86c76c09a2f51dd2e391e7dfbc6acde2852950c5eedc26bb51523d21e9b78",
+      "source_url": "https://github.com/Dragonfly-erp/Field-Factor/blob/74d7958a2d229a79b11d57a4ae273da83c405f89/app/core/напрями/params/d1_maize_maturity_low_v1.json"
+    },
+    {
+      "path": "app/core/напрями/params/d1_maize_maturity_owner_approval.json",
+      "ref": "74d7958a2d229a79b11d57a4ae273da83c405f89",
+      "sha256": "9233956ff45130648c0e020b0ab7372cfdc25137a604103023a8d5e709c138d3",
+      "source_url": "https://github.com/Dragonfly-erp/Field-Factor/blob/74d7958a2d229a79b11d57a4ae273da83c405f89/app/core/напрями/params/d1_maize_maturity_owner_approval.json"
+    },
+    {
+      "path": "app/core/напрями/params/d1_maize_maturity_implementation_go.json",
+      "ref": "74d7958a2d229a79b11d57a4ae273da83c405f89",
+      "sha256": "203f811393becdd4d34486230f559b8d170df2f240b3011acce5fdf62eeac8b7",
+      "source_url": "https://github.com/Dragonfly-erp/Field-Factor/blob/74d7958a2d229a79b11d57a4ae273da83c405f89/app/core/напрями/params/d1_maize_maturity_implementation_go.json"
+    }
+  ]
+}

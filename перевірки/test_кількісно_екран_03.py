@@ -314,11 +314,15 @@ class ВоротаЦіни(unittest.TestCase):
 
 class ІсторичнаОцінка(unittest.TestCase):
 
+    # Канонічні гроші вимагають ПОЗИТИВНО звіреного прийнятого знімка,
+    # тому фікстура, яка їх очікує, оголошує цей авторитет сама.
     ЗНАК_МІНУС = {"shortfall_t_ha": 0.8, "outperformance_t_ha": 0.0,
                   "reference_money_eligible": True,
+                  "reference_class": "ACCEPTED_Y4_SNAPSHOT",
                   "shortfall_money_ready": True}
     ЗНАК_ПЛЮС = {"shortfall_t_ha": 0.0, "outperformance_t_ha": 1.2,
                  "reference_money_eligible": True,
+                 "reference_class": "ACCEPTED_Y4_SNAPSHOT",
                  "shortfall_money_ready": True}
     ЗНАК_ДІАГНОСТИКА = {"shortfall_t_ha": 0.8, "outperformance_t_ha": 0.0,
                         "reference_money_eligible": False,
@@ -399,10 +403,23 @@ class ПрогнознаОцінка(unittest.TestCase):
         self.assertIsNone(оцінений["preplanning_gross_uah_per_ha"])
         self.assertEqual(оцінений["preplanning_state"], "NO_CONDITIONAL_DELTA_Y")
 
+    def test_чутливість_смуги_не_називається_несумісним_методом(self):
+        с = КВ.сценарій("action.adjust_seeding_rate", {}, {}, 0.5,
+                        horizon=КВ.ГОРИЗОНТ_СЦЕНАРІЮ,
+                        method_compatible=True, applicable=True,
+                        is_an_assessment_of_the_recorded_rate=False,
+                        valuation_eligible=False)
+        оцінений = ГР.оцінити_сценарій(
+            с, ГР.ворота_ціни(ПОВНА_ЦІНА, "Соняшник"))
+        self.assertIsNone(оцінений["preplanning_gross_uah_per_ha"])
+        self.assertIn("does not assess the recorded rate", оцінений["why"])
+        self.assertNotIn("not method-compatible", оцінений["why"])
+
     def test_історична_втрата_не_переписується_в_сценарій(self):
         """Прогнозна вартість стоїть на ΔY сценарію, а не на недоборі."""
         знак = {"shortfall_t_ha": 2.0, "outperformance_t_ha": 0.0,
                 "reference_money_eligible": True,
+                "reference_class": "ACCEPTED_Y4_SNAPSHOT",
                 "shortfall_money_ready": True}
         ворота = ГР.ворота_ціни(ПОВНА_ЦІНА, "Соняшник")
         історія = ГР.оцінити_недобір(знак, ворота)
@@ -499,6 +516,7 @@ class ВласністьЦіни(unittest.TestCase):
 class КопійкиЙГоризонт(unittest.TestCase):
 
     ЗНАК = {"shortfall_t_ha": 1.55, "outperformance_t_ha": 0.0,
+            "reference_class": "ACCEPTED_Y4_SNAPSHOT",
             "reference_money_eligible": True, "shortfall_money_ready": True}
 
     def ворота(self):

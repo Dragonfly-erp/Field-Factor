@@ -1,0 +1,131 @@
+{
+  "schema": "fieldfactor.d1.method-amendments-acceptance/1",
+  "date": "2026-10-15",
+  "passed": true,
+  "method_version": "screen03-d1-hybrid-and-seeding-rate/1.4.0",
+  "fields": 133,
+  "crops": {
+    "Кукурудза на зерно": {
+      "seasons": 191,
+      "genotype_past_money": 3,
+      "genotype_future_money": 3,
+      "past_CONTEXT_SCENARIOS_DISAGREE": 5,
+      "future_CONTEXT_COMMON_RANGE": 2,
+      "future_CONTEXT_SCENARIOS_INCOMPLETE": 4,
+      "past_CONTEXT_SCENARIOS_INCOMPLETE": 1
+    },
+    "Соя": {
+      "seasons": 78
+    },
+    "Соняшник": {
+      "seasons": 59,
+      "past_CONTEXT_COMMON_RANGE": 12,
+      "future_CONTEXT_COMMON_RANGE": 11,
+      "past_CONTEXT_SCENARIOS_INCOMPLETE": 3,
+      "genotype_past_money": 4,
+      "genotype_future_money": 4
+    },
+    "Гречка": {
+      "seasons": 6
+    },
+    "Пшениця озима": {
+      "seasons": 112,
+      "past_CONTEXT_SCENARIOS_INCOMPLETE": 23,
+      "future_CONTEXT_SCENARIOS_INCOMPLETE": 23,
+      "genotype_past_money": 15,
+      "genotype_future_money": 16,
+      "past_CONTEXT_SCENARIOS_DISAGREE": 1,
+      "future_CONTEXT_SCENARIOS_DISAGREE": 1,
+      "past_CONTEXT_COMMON_RANGE": 2,
+      "future_CONTEXT_COMMON_RANGE": 2
+    },
+    "Ріпак озимий": {
+      "seasons": 100,
+      "genotype_past_money": 6,
+      "genotype_future_money": 6,
+      "past_CONTEXT_SCENARIOS_DISAGREE": 8,
+      "future_CONTEXT_SCENARIOS_DISAGREE": 8,
+      "past_CONTEXT_SCENARIOS_INCOMPLETE": 6,
+      "future_CONTEXT_SCENARIOS_INCOMPLETE": 6
+    },
+    "Жито озиме": {
+      "seasons": 19,
+      "past_CONTEXT_SCENARIOS_INCOMPLETE": 2,
+      "future_CONTEXT_SCENARIOS_INCOMPLETE": 2
+    },
+    "Горох": {
+      "seasons": 4
+    }
+  },
+  "counts": {
+    "seasons": 569,
+    "rate_past_money": 19,
+    "rate_future_money": 26,
+    "internal_rate_future_numeric": 0,
+    "genotype_past_money": 28,
+    "genotype_past_negative": 13,
+    "genotype_future_money": 29,
+    "genotype_future_positive": 14,
+    "past_CONTEXT_SCENARIOS_INCOMPLETE": 35,
+    "future_CONTEXT_SCENARIOS_INCOMPLETE": 35,
+    "genotype_past_positive": 15,
+    "genotype_future_negative": 15,
+    "past_CONTEXT_SCENARIOS_DISAGREE": 14,
+    "future_CONTEXT_SCENARIOS_DISAGREE": 9,
+    "future_CONTEXT_COMMON_RANGE": 15,
+    "past_CONTEXT_COMMON_RANGE": 14
+  },
+  "before_sha256": "f02f48f40556949ac163f5b9bf1dc0fc4d22f76c365c2a4f76001d8153de6c81",
+  "after_sha256": "7051740fa0b8ef4f5837555b5df321aeebe4a27e1386cfe0b1f6708b8d75fa59",
+  "private_input_files_unchanged": 3168,
+  "other_eight_petals_numbers_and_conclusions_unchanged": true,
+  "shared_d1_adapter_version_updated": true,
+  "y4_p2_and_existing_money_unchanged": true,
+  "genotype_tonnes_unchanged": true,
+  "owner_scalar_profiles_and_results_unchanged": true,
+  "own_rate_control_before": [
+    0.3,
+    0.6,
+    0.6
+  ],
+  "own_rate_control_after": [
+    {
+      "past_actual": 3,
+      "future_baseline": 6,
+      "future_effect": 0.6
+    },
+    {
+      "past_actual": 6,
+      "future_baseline": 6,
+      "future_effect": 0.6
+    },
+    {
+      "past_actual": 6,
+      "future_baseline": 9,
+      "future_effect": 0.9
+    }
+  ],
+  "changed_keys": {
+    "direction.method_version": 569,
+    "direction.notes": 569,
+    "direction.component_assessments": 569,
+    "direction.conditional_scenarios": 569,
+    "component.genotype_bipolar_2x2": 569,
+    "component.rate_bipolar_2x2": 569,
+    "component.rate_expert_response": 569
+  },
+  "product_complete": false,
+  "merge_go": false,
+  "validation": {
+    "python_tests_run": 1470,
+    "python_tests_passed": 1469,
+    "python_tests_skipped": 1,
+    "javascript_checks_passed": 21,
+    "live_api_fields": 7,
+    "live_api_seasons": 36,
+    "browser_crops": 8,
+    "source_required_real133": "PASS",
+    "source_required_dataset_composition": "PASS",
+    "future_consistency_seasons": 569
+  }
+}

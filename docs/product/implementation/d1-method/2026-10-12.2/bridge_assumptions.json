@@ -1,0 +1,41 @@
+{
+  "version": "2026-10-12.2",
+  "role": "EXPLICIT_LOW_SEED_SIZE_SCENARIOS; NOT_MEASURED_SEED_LOTS; NOT_PRODUCTION_DEFAULTS",
+  "formula_seeds_per_m2": "100 * kg_ha / thousand_seed_weight_g",
+  "interval_semantics": "scenario endpoints, not probability bounds and not guaranteed coverage of every seed lot",
+  "priors": {
+    "winter_wheat": {
+      "tsw_g": [35, 50],
+      "source_url": "https://d1hu4133i4rt3z.cloudfront.net/attachments/7/7043-8747a0b99a2d29aaf26fb88610cda221.pdf",
+      "locator": "Table2, PDFp3",
+      "rationale": "Published winter-wheat conversion table spans35/40/45/50g. Using its extent as a sensitivity range is an EXPERT CHOICE, not an empirical95% interval. Wider seed sizes are possible."
+    },
+    "winter_rye": {
+      "tsw_g": [27, 50],
+      "source_url": "https://teagasc.ie/wp-content/uploads/uploads/media/website/publications/2026/Teagasc-Rye-Growers-Guide.pdf",
+      "locator": "Printedp10",
+      "rationale": "Guide explicitly reports27-50g for seed sourced for trials. Transfer to an unknown farm seed lot is LOW."
+    },
+    "pea": {
+      "tsw_g": [125, 300],
+      "source_url": "https://www1.agric.gov.ab.ca/$department/deptdocs.nsf/all/agdex81",
+      "locator": "Table3, special crop seeding rate",
+      "rationale": "Published crop seed-weight range; unknown variety and seed lot need sensitivity over the full range. It is not an observed farm TSW."
+    },
+    "soybean": {
+      "tsw_g": [140, 220],
+      "source_url": "https://www.extension.purdue.edu/extmedia/AY/AY-217.html",
+      "locator": "Table2:2170-3170seeds/lb;1000*453.59237/count=143.09-209.03g",
+      "rationale": "EXPERT sensitivity range rounded outward to140-220g from older public-variety averages. MGII-IV source is not a seed-lot distribution for early European varieties; no claim of95% coverage, no universal bound."
+    }
+  },
+  "not_supplied": ["farm germination", "farm purity", "conditional field emergence", "seed treatment mass fraction"],
+  "rules": [
+    "Actual seed-lot measurement supersedes the crop scenario.",
+    "Keep original kg/ha and its provenance; never overwrite the farm record with estimated seeds.",
+    "Total mass including coating or impurities cannot be treated as clean seed mass without a supported correction.",
+    "Unknown germination is not1; sown, viable and established bases stay distinct.",
+    "Cross-model range exceeding source support is not clipped and renormalized.",
+    "Unknown genotype does not invalidate mass arithmetic, but does block a genotype-specific yield claim."
+  ]
+}

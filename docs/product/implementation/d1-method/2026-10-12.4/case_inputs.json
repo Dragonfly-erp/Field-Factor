@@ -1,0 +1,72 @@
+{
+  "case_id": "masked-field-58-rape-2022",
+  "masked_field_number": 58,
+  "mask_rule": "1-based position in source fields_all.json; no original identity in this package",
+  "data_snapshot": "Field-Factor-Data@114d19b8951a2a95d63bfdfe33d64002a035f601",
+  "crop": "WINTER_OILSEED_RAPE",
+  "season": 2022,
+  "sowing_date": "2021-08-20",
+  "actual_rate": 557000,
+  "rate_basis": "SOWN_PHYSICAL_SEEDS_PER_HA",
+  "rate_provenance": "Recorded planned drill setting, treated as sown by the owner; no established plant count inferred.",
+  "row_spacing_cm": 12.5,
+  "row_spacing_origin": "OWNER_DECLARED_CROP_PRACTICE",
+  "row_spacing_source": "Latest handoff section 12, all recorded historical seasons; recorded operation would override.",
+  "actual_yield_t_ha": 3.02,
+  "reference_rate": 650000,
+  "candidate_rate": 650000,
+  "comparison_basis": "V-R11 local owner approximate point 650000-700000 at 12.5 cm; take the lower named point before calculation. It is not a hard minimum or a model optimum.",
+  "date_applicability": "20 August lies in DT04 local optimal sowing window. Whether the V-R11 full establishment context held is conditional; do not assert historical violation.",
+  "genotype_identity": null,
+  "genotype_group": "UNKNOWN",
+  "recorded_N_kg_ha": 154,
+  "soil_context": {
+    "CEC": 15.1375,
+    "organic_matter_percent": 3.1971,
+    "pH_H2O": 7.2312,
+    "dominant_texture": "SANDY_LOAM",
+    "sample_date": null,
+    "temporal_status": "Source soil summary; historical representativeness not established. Used for applicability narrative, not a numerical soil coefficient."
+  },
+  "historical_data_issue": "Recorded harvest window extends into the next year and is flagged suspicious. Do not use its seasonal weather totals. Thermal phase calculation is independent of this end date.",
+  "internal_past": {
+    "value": null,
+    "state": "NO_QUALIFIED_LOCAL_COUNTERFACTUAL",
+    "reason": "No accepted matched contrast for this field-season at 557000 versus 650000 physical seeds; no randomized local comparison supplied.",
+    "execution": "NOT_RUN_PRODUCT_PATH"
+  },
+  "internal_future": {
+    "value": null,
+    "state": "NO_QUALIFIED_INTERNAL_PREDICTIVE_MODEL",
+    "execution": "NOT_RUN_PRODUCT_PATH"
+  },
+  "accepted_Y4_t_ha": null,
+  "Y4_state": "ACCEPTED_PRIVATE_CARRIER_NOT_AVAILABLE_IN_THIS_REPLAY",
+  "price": null,
+  "price_state": "NO_QUALIFIED_PRICE_BASIS_IN_THIS_REPLAY",
+  "field_rape_yield_history": [
+    {
+      "season": 2022,
+      "yield_t_ha": 3.02
+    },
+    {
+      "season": 2024,
+      "yield_t_ha": 1.91
+    }
+  ],
+  "future_baseline_yield_t_ha": 2.465,
+  "future_baseline_role": "Conditional scale: median of this field’s recorded rape yields. Not Y4, not a weather yield forecast; both decisions share it within each future weather scenario.",
+  "future_baseline_rate": 557000,
+  "assumptions": [
+    "Future repeats 12.5 cm and the same sowing-date class as a scenario, not an owner prescription.",
+    "Relative dose-response is transported from source contexts to the local field at LOW strength.",
+    "Future baseline scale is stationary; uncertainty in absolute future yield is not captured by climate contrast quantiles."
+  ],
+  "transfer_flags": [
+    "SOWING_EARLIER_THAN_SOURCE",
+    "N_MANAGEMENT_DIFFERENT",
+    "SOIL_RESPONSE_UNVALIDATED",
+    "REGIONAL_WEATHER_PROXY",
+    "UNKNOWN_GENOTYPE"
+  ]
+}

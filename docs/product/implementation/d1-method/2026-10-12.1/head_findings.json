@@ -1,0 +1,17 @@
+{
+  "head": "7975d77c7e186ba4d863fc1854c608c630d714b5",
+  "median": {
+    "overall": 0.2999999999999998,
+    "mechanism": 0.5,
+    "expected": 0.3
+  },
+  "missing_context": {
+    "actual_D": 0.0,
+    "expected": null
+  },
+  "partial_future_weights": {
+    "actual": 0.5,
+    "expected": null
+  },
+  "scope": "isolated exact-head helper; not an API/UI replay"
+}
