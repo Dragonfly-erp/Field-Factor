@@ -1,0 +1,133 @@
+{
+  "schema": "D1_PRODUCT02_PROGRESS_V1",
+  "date": "2026-10-15",
+  "parent_head": "cd1a8225300619a9af4864d746750de090d1c9cf",
+  "model_version": "screen03-d1-hybrid-and-seeding-rate/1.5.0",
+  "scope_decisions": [
+    "DEC-042",
+    "DEC-043"
+  ],
+  "product_complete": false,
+  "merge_go": false,
+  "fields": 133,
+  "seasons": 569,
+  "crops": 8,
+  "private_files_verified": 3168,
+  "private_manifest_sha256": "f4ad4576cb528df45eb1e2669c6c52252d31662e214ddd82c618334e66c59e7c",
+  "producer_sha256": "a1ddbf14ec18a0f0651afd879ed5068c05ad434b98933a86b071685f6704165b",
+  "python": {
+    "executed": 1480,
+    "passed": 1479,
+    "skipped": 1,
+    "new_controls": 15
+  },
+  "javascript": {
+    "passed": 22
+  },
+  "api": {
+    "crops": 8,
+    "producer_matches": true,
+    "boundary_and_farm_scope_checks": true,
+    "ignored_environment_metadata": [
+      "price_authority.source_file",
+      "price_authority.fingerprint"
+    ],
+    "identical_price_file_proved_by_private_manifest": true
+  },
+  "live_ui": {
+    "state": "NOT_RUN",
+    "reason": "Browser automation stopped because the tool could not determine the current Windows browser URL confidently enough to enforce policy. No further UI actions attempted."
+  },
+  "canonical_regression": {
+    "Y4_unchanged": true,
+    "P2_unchanged": true,
+    "other_eight_petals_unchanged_after_version_metadata_normalization": true,
+    "M02_internal_rate_unchanged": true,
+    "M04_internal_genotype_money_unchanged": true,
+    "M03_algorithm_unchanged": true,
+    "context_scenarios_unchanged": 565,
+    "passport_refinement_changes": 4
+  },
+  "rate_money_counts": {
+    "past_before": 19,
+    "past_after": 20,
+    "future_before": 26,
+    "future_after": 27
+  },
+  "examples": [
+    {
+      "field": 66,
+      "season": 2021,
+      "crop": "Ріпак озимий",
+      "beforeRule": null,
+      "afterRule": "D1-R-F1-EARLY-12P5",
+      "beforeState": "MATRIX_CONTEXT_UNRESOLVED",
+      "afterState": "OWNER_LOW_RESPONSE_ESTIMATED",
+      "beforeLoss": null,
+      "afterLoss": {
+        "min": 0,
+        "central": 2.736,
+        "max": 9.12
+      },
+      "newKind": {
+        "kind": "HYBRID",
+        "ploidy": null
+      }
+    },
+    {
+      "field": 66,
+      "season": 2025,
+      "crop": "Ріпак озимий",
+      "beforeRule": null,
+      "afterRule": "D1-R-F1-EARLY-12P5",
+      "beforeState": "MATRIX_CONTEXT_UNRESOLVED",
+      "afterState": "OUTSIDE_APPROVED_RESPONSE_DOMAIN",
+      "beforeLoss": null,
+      "afterLoss": null,
+      "newKind": {
+        "kind": "HYBRID",
+        "ploidy": null
+      }
+    },
+    {
+      "field": 75,
+      "season": 2025,
+      "crop": "Ріпак озимий",
+      "beforeRule": null,
+      "afterRule": "D1-R-F1-EARLY-12P5",
+      "beforeState": "MATRIX_CONTEXT_UNRESOLVED",
+      "afterState": "NEAR_BOUNDARY_NO_NUMERIC",
+      "beforeLoss": null,
+      "afterLoss": null,
+      "newKind": {
+        "kind": "HYBRID",
+        "ploidy": null
+      }
+    },
+    {
+      "field": 106,
+      "season": 2024,
+      "crop": "Ріпак озимий",
+      "beforeRule": null,
+      "afterRule": "D1-R-F1-LATER-12P5",
+      "beforeState": "MATRIX_CONTEXT_UNRESOLVED",
+      "afterState": "NO_MISMATCH_DETECTED",
+      "beforeLoss": null,
+      "afterLoss": null,
+      "newKind": {
+        "kind": "HYBRID",
+        "ploidy": null
+      }
+    }
+  ],
+  "application_files": 223,
+  "application_source_sha256": "62f90b2d40f86eeb7123c2b0649975988609d92bb9d2e92e18e8bc934630a348",
+  "real_source_required_gate": "PASS",
+  "privacy_gate": {
+    "all_tracked": "PASS",
+    "self_check": "PASS",
+    "private_repository_verified": true,
+    "village_dictionary": 24,
+    "field_code_suffixes": 133
+  }
+}

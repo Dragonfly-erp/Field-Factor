@@ -549,3 +549,37 @@ def зведення(корінь_картотеки, ключ=None):
         return {"є": False, "чому": стан, "стан": стан}
     return {"є": True, "стан": стан, "знімок": вантаж["snapshot"],
             "зведення": вантаж["summary"], "контракт": вантаж["contract"]}
+
+
+def порівняння_норми(корінь_картотеки, запит):
+    """DEC-043: evaluate on this farm's immutable producer payload, never client facts."""
+    from . import норма_пара as P
+    if not isinstance(запит, dict) or not all(isinstance(запит.get(k), str) and запит[k].strip()
+                                             for k in ('господарство', 'поле', 'культура')):
+        return {'є': False, 'стан': 'INCOMPLETE_SCOPE', 'чому': 'Потрібні господарство, поле, культура й сезон'}
+    season = запит.get('сезон')
+    if isinstance(season, bool) or not isinstance(season, int):
+        return {'є': False, 'стан': 'INVALID_SEASON', 'чому': 'Сезон має бути цілим роком'}
+    payload = поле(корінь_картотеки, запит['поле'], запит['господарство'])
+    if not payload.get('є'):
+        return payload
+    if запит.get('знімок') is not None and запит['знімок'] != payload['знімок']:
+        return {'є': False, 'стан': 'STALE_FIELD_SNAPSHOT', 'чому': 'Дані поля змінилися. Оновіть екран перед порівнянням'}
+    seasons = [s for s in payload['екран_03']['seasons']
+               if s['season'] == season and s['crop'] == запит['культура']]
+    if len(seasons) != 1:
+        return {'є': False, 'стан': 'SEASON_NOT_IN_THIS_FIELD', 'чому': 'Цього сезону й культури немає на вибраному полі'}
+    directions = [d for d in seasons[0]['directions'] if d['direction_key'] == 'hybrid']
+    if len(directions) != 1:
+        return {'є': False, 'стан': 'NO_D1_RESULT', 'чому': 'Для цього поля немає результату D1'}
+    components = directions[0]['component_assessments']
+    prepared = components.get('rate_comparison') or {}
+    request = запит.get('comparison')
+    if not isinstance(request, dict) or set(request) - {'baseline_kind','rate_a','rate_b','comparator_rationale'}:
+        return {'є': False, 'стан': 'INVALID_COMPARISON_REQUEST', 'чому': 'Запит містить невідомі поля або не містить пари'}
+    result = P.build(components.get('rate_expert_response') or {},
+                     prepared.get('actual_yield_t_ha'), request)
+    return {'є': True, 'стан': result['state'], 'господарство': запит['господарство'],
+            'поле': payload['поле'], 'культура': запит['культура'], 'сезон': season,
+            'знімок': payload['знімок'], 'comparison': result,
+            'field_inputs_changed': False}

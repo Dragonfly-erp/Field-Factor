@@ -947,6 +947,8 @@ def гібрид(ц, дані, знак=None):
         # кохорт у майбутньому. Кожна клітина називає свій час, пару,
         # базис, контекст і метод; число між полюсами не копіюється.
         "genotype_bipolar_2x2": d1.get("genotype_bipolar_2x2"),
+        "genotype_field_application": d1.get("genotype_field_application"),
+        "rate_comparison": d1.get("rate_comparison"),
         "maize_maturity": d1.get("maize_maturity"),
         # ── ЕКСПЕРТНИЙ ВІДГУК НОРМИ · ОКРЕМА ПОВЕРХНЯ ────────────────
         #
