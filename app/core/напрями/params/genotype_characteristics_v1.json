@@ -1,6 +1,6 @@
 {
-  "library_version": "genotype-characteristics/1.0",
-  "compiled_on": "2026-10-11",
+  "library_version": "genotype-characteristics/1.1",
+  "compiled_on": "2026-10-15",
   "scope": "ONLY genotypes actually recorded in this farm's intake. This is NOT a market-wide hybrid catalogue: the execution addendum explicitly forbids one, and a catalogue of names nobody sowed would be invented data.",
   "no_runtime_network_lookup": true,
   "how_sources_were_obtained": "offline, during preparation of this versioned library, never during a field evaluation. Private farm data was not sent to any search.",
@@ -254,6 +254,50 @@
       "source_class": "MANUFACTURER_PASSPORT",
       "source_url": "https://www.rapool.ru/products/osimyj-rapss/atora/",
       "what_was_actually_read": "2026-10-13: breeder product description explicitly identifies ATORA as a hybrid. Only categorical type imported, no regional recommendations or yield claims transferred.",
+      "ear_type_was_not_inferred_from_fao": true
+    },
+    "pt302": {
+      "display_name": "PT302",
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "primary_source_read": true,
+      "source_class": "MANUFACTURER_PASSPORT",
+      "source_url": "https://www.corteva.com/ua/press-publications/pioneer-wosr-hybrids-innovators-choice.html",
+      "source_read_on": "2026-10-15",
+      "what_was_actually_read": "2026-10-15: Corteva 2024-07-09, PT302 section: explicitly identified as a winter oilseed rape hybrid. Only categorical hybrid type imported; no yield response, regional recommendation or rate transferred.",
+      "ear_type_was_not_inferred_from_fao": true
+    },
+    "паркурс": {
+      "display_name": "Паркурс",
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "primary_source_read": true,
+      "source_class": "MANUFACTURER_PASSPORT",
+      "source_url": "https://npz.com.ua/product/gerakles/",
+      "source_read_on": "2026-10-15",
+      "what_was_actually_read": "2026-10-15: NPZ Herakles product page explicitly refers to Atora and Parcours as hybrids. Only categorical hybrid type imported; no yield response, regional recommendation or rate transferred.",
+      "ear_type_was_not_inferred_from_fao": true
+    },
+    "конрадкл": {
+      "display_name": "Конрад КЛ",
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "primary_source_read": true,
+      "source_class": "OFFICIAL_VARIETY_REGISTER",
+      "source_url": "https://www.rivneprod.gov.ua/wp-content/uploads/2019/05/Derzhavnyj-reyestr-sortiv-roslyn-prydatnyh-dlya-poshyrennya-v-Ukrayini-stanom-na-10.05.2019-roku.pdf",
+      "source_read_on": "2026-10-15",
+      "what_was_actually_read": "2026-10-15: Official Ukrainian variety register as of 2019-05-10, printed page 252, application 16040014: Conrad CL, method F1. Only categorical hybrid type imported; no yield response, regional recommendation or rate transferred.",
+      "ear_type_was_not_inferred_from_fao": true
+    },
+    "шерпа": {
+      "display_name": "Шерпа",
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "primary_source_read": true,
+      "source_class": "OFFICIAL_VARIETY_REGISTER",
+      "source_url": "https://www.rivneprod.gov.ua/wp-content/uploads/2019/05/Derzhavnyj-reyestr-sortiv-roslyn-prydatnyh-dlya-poshyrennya-v-Ukrayini-stanom-na-10.05.2019-roku.pdf",
+      "source_read_on": "2026-10-15",
+      "what_was_actually_read": "2026-10-15: Official Ukrainian variety register as of 2019-05-10, printed page 253, application 09016028: Sherpa, method F1. Only categorical hybrid type imported; no yield response, regional recommendation or rate transferred.",
       "ear_type_was_not_inferred_from_fao": true
     }
   },

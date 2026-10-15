@@ -967,6 +967,10 @@ class Обробник(BaseHTTPRequestHandler):
 
             return self._віддати(напрями_api.записати_ціну(
                 КАРТОТЕКА.корінь, дані, дані.get("господарство")))
+        if дія == "d1-порівняння-норми":
+            from app.core.напрями import api as напрями_api
+
+            return self._віддати(напрями_api.порівняння_норми(КАРТОТЕКА.корінь, дані))
         if дія == "план/варіант":
             from app.core import plan
 

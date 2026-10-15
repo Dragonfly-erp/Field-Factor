@@ -2015,6 +2015,59 @@ window.Фактор03 = (() => {
     return `<details class="е03-interaction"><summary>Взаємодія генотипу й густоти</summary>${зміст}${ідент}<p class="е03-rate-note">Генетика × густота — ВНУТРІШНЯ взаємодія, а не третя незалежна вигода. Саме тому вона стоїть тут, у деталях дитини, а не окремим вузлом рішення.</p></details>`;
   }
 
+  function d1FieldGenotypeMarkup(direction) {
+    const g=direction?.component_assessments?.genotype_field_application;
+    if(!g)return '';
+    return `<section class="е03-genotype-field"><h4>Застосування зовнішніх властивостей до цього поля</h4>${['past','future'].map(h=>{
+      const r=g[h]||{},t=r.type_rule_trace;
+      const link=(r.source_urls||[]).filter(u=>/^https?:\/\//i.test(u)).map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Первинне джерело</a>`).join(' · ');
+      return `<h5>${h==='past'?'Минуле':'Майбутній умовний сценарій'}</h5><p>${esc(r.why||'')}</p>${t?`<p>Тип насіння: <b>${esc(t.confirmed_value||'не встановлений')}</b>. Без цієї властивості: ${esc(String(t.before_variant_count))} допустимих варіантів; після її врахування: <b>${esc(t.after_rule_id||t.after_missing_reason||'правило не визначене')}</b>.</p><details><summary>Що саме змінило висновок</summary><p>До — діагностичне читання без відомого типу насіння, зі збереженням решти умов; це не інший фактичний сезон.</p><p>Можливі правила до: ${esc((t.before_rule_ids||[]).map(x=>x||'непідтриманий варіант').join(', '))}.</p><p>Після: ${esc(t.after_rule_id||t.after_missing_reason||'—')}. Висновок про норму: ${esc(d1PairState(t.after_assessment?.state))}. Числа норми наведено у відповідній дитині; окрема генотипна прибавка не обчислюється.</p>${link}</details>`:''}${r.model_gap?'<p>Урожайний перенос генотипу на поле ще не завершений: бракує погодженої моделі або бази для тонн, а не лише факту з журналу.</p>':''}`;
+    }).join('')}<p>Зв’язок типу насіння з вибором правила норми виконуваний. Спільна числова модель «генотип × густота» ще відсутня.</p></section>`;
+  }
+
+  function d1PairState(value) {
+    return ({OWNER_LOW_RESPONSE_ESTIMATED:'числовий LOW-відгук',NO_MISMATCH_DETECTED:'у погодженій смузі, числового штрафу немає',NEAR_BOUNDARY_NO_NUMERIC:'у 2% допуску, числового штрафу немає',OUTSIDE_APPROVED_RESPONSE_DOMAIN:'поза погодженою опорою',NO_MATRIX:'правило для умов не визначене',NO_RESPONSE_PROFILE:'немає профілю відгуку',NO_RECORDED_RATE:'норма не записана',MATRIX_CONTEXT_UNRESOLVED:'умови не визначають одного правила'})[value]||'числова оцінка не визначена';
+  }
+
+  function d1PairResultMarkup(r) {
+    if(!r?.past&&!r?.future)return `<p>${esc(r?.why||'Результату немає')}</p>`;
+    const number=v=>isApiNumber(v)?`${Number(v)>0?'+':''}${num(v,6)} т/га`:'не визначено';
+    const profiles=p=>`<table><thead><tr><th>Цілий профіль</th><th>p(A), %</th><th>p(B), %</th><th>Умовний ΔY</th></tr></thead><tbody>${(p.profiles||[]).map(x=>`<tr><td>${esc(({min:'Низький',central:'Центральний',max:'Високий'})[x.profile])}</td><td>${esc(num(x.p_A,6))}</td><td>${esc(num(x.p_B,6))}</td><td>${esc(number(x.delta_y_t_ha))}</td></tr>`).join('')}</tbody></table>`;
+    return `<div class="е03-pair-result"><p><b>A → B: ${esc(num(r.comparison.rate_a))} → ${esc(num(r.comparison.rate_b))} фізичних насінин/га.</b> ${esc(r.comparison.comparator_rationale)}</p>${['past','future'].map(h=>{
+      const p=r[h];if(!p)return '';
+      const roleNames={field_group:'Група поля',sowing_stage:'Строк сівби',weather_or_emergence_context:'Погодні умови',genotype_subtype:'Тип насіння'};
+      const roleWords={SELECTS_PROFILE:'вибирає профіль відгуку',REQUIRED_INPUT_UNRESOLVED:'потрібний вхід не встановлений',NOT_A_SELECTION_AXIS:'ця матриця не використовує фактор для вибору профілю',DESCRIPTIVE_CROP_TYPE_NOT_GENOTYPE_RESPONSE:'лише опис культури; генотипний відгук не моделюється'};
+      const roles=`<details><summary>Що впливає на вибір правила</summary><ul>${Object.entries(p.factor_roles||{}).map(([k,v])=>`<li>${esc(roleNames[k]||k)}: ${esc(roleWords[v]||v)}</li>`).join('')}</ul><p>Водний баланс і спільний урожайний відгук генотипу та густоти цим маршрутом не оцінюються.</p></details>`;
+      return `<section><h5>${h==='past'?'Минуле · умовний контрфактичний відгук':'Майбутнє · окремий умовний сценарій'}</h5>${roles}<p>${esc(p.why)}</p><p>Погодний клас: ${esc(p.axes?.weather_or_emergence_context||'не потрібен або не встановлений')}; група поля: ${esc(p.axes?.field_group||'не встановлена')}; правило: ${esc(p.rule_id||'не визначене')}.</p><p>Масштаб: ${esc(isApiNumber(p.yield_scale_t_ha)?num(p.yield_scale_t_ha,3)+' т/га':'відсутній')} — ${h==='past'?'фактичний урожай як масштаб умовного розрахунку; за сценарної A це не вимір урожаю саме за A':'медіана власної історії культури за '+esc((r.future_yield_baseline?.source_seasons||[]).join(', '))+'. Це не вимір за нормою A і не прогноз'}.</p>${isApiNumber(p.delta_y_t_ha)?`<p>Центральний профіль: <strong>${esc(number(p.delta_y_t_ha))}</strong>. Межі цілих профілів: ${esc(number(p.range_t_ha.min))} … ${esc(number(p.range_t_ha.max))}.</p>${profiles(p)}${p.signs_disagree?'<p><b>Знаки профілів розходяться; усереднений висновок не створено.</b></p>':''}${p.has_zero_scenario?'<p>Нуль у модельному сценарії збережено. Він не доводить нульового ефекту на полі.</p>':''}`:`<p>ΔY не визначено. A: ${esc(d1PairState(p.A?.state))}; B: ${esc(d1PairState(p.B?.state))}.</p>`}${(p.weather_scenarios||[]).length?`<details open><summary>Як погода змінює цю саму пару A → B</summary><p>Умовні класи чинної матриці, зі збереженням решти умов і бази. Це не виміряна зміна погоди.</p>${p.weather_scenarios.map(s=>`<div><p><b>${esc(s.axes.weather_or_emergence_context)}</b> · ${esc(s.rule_id||s.context_missing_reason||'правило не визначене')}: ${esc(number(s.delta_y_t_ha))}. ${esc(s.why)}</p><p>Зміна центрального контрасту: ${esc(number(s.sensitivity?.rows?.find(x=>x.profile==='central')?.D_k))}; медіана |D| цілих профілів: ${esc(number(s.sensitivity?.median_abs_D_k))}.</p>${isApiNumber(s.delta_y_t_ha)?profiles(s):''}</div>`).join('')}<p>Ці зміни не є частками Yield Gap. Важливість інших механізмів не ранжована без спільної опори.</p></details>`:''}</section>`;
+    }).join('')}<p>Умовний LOW-відгук. Не доведений збиток, не P2, не чистий прибуток і не призначення оптимальної норми. Числа не додаються до інших потоків D1. Грошова оцінка цього порівняння не виконувалась.</p></div>`;
+  }
+
+  function d1RatePairMarkup(direction) {
+    const p=direction?.component_assessments?.rate_comparison;
+    if(!p)return '';
+    return `<section class="е03-rate-pair"><h4>Порівняти явно задані норми A → B</h4><p>Одиниця — фізичних насінин/га. Компаратор і підставу задайте до розрахунку. Система не обирає найвигіднішу норму.</p>${p.rate_a_is_modelled_count?'<p>Записана норма переведена в насіння за модельною М1000; це умовна кількість.</p>':''}<form data-d1-pair-form><label>Основа A <select name="baseline_kind"><option value="RECORDED"${isApiNumber(p.recorded_rate_a)?'':' disabled'}>Записана практика</option><option value="EXPLICIT_SCENARIO"${isApiNumber(p.recorded_rate_a)?'':' selected'}>Явна базова сценарна норма</option></select></label> <label>Сценарна A <input name="rate_a" type="number" min="0.000001" step="any" value="${esc(p.recorded_rate_a??'')}" aria-label="Сценарна норма A"></label> <label>Компаратор B <input name="rate_b" type="number" min="0.000001" step="any" required aria-label="Норма B"></label><label>Підстава компаратора <textarea name="comparator_rationale" required maxlength="2000" aria-label="Підстава компаратора B"></textarea></label><button type="submit">Розрахувати A → B</button><p>У режимі «Записана практика» A береться з журналу; поле сценарної A застосовується лише в сценарному режимі. Запит не змінює факти поля; після переходу на інше поле результат потрібно розрахувати знову.</p><div data-d1-pair-output role="status" aria-live="polite"></div></form></section>`;
+  }
+
+  async function submitD1RatePair(event) {
+    const form=event.target.closest('[data-d1-pair-form]');if(!form)return;
+    event.preventDefault();
+    const season=selectedApiSeason(),fieldId=state.field;
+    const output=form.querySelector('[data-d1-pair-output]'),button=form.querySelector('button[type="submit"]');
+    if(!season)return;
+    const values=new FormData(form);
+    const request={господарство:new URLSearchParams(location.search).get('господарство'),поле:fieldId,сезон:Number(season.season),культура:season.crop,знімок:state.screen03.payload?.data_snapshot_id,
+      comparison:{baseline_kind:values.get('baseline_kind'),rate_a:values.get('rate_a')===''?null:Number(values.get('rate_a')),rate_b:Number(values.get('rate_b')),comparator_rationale:values.get('comparator_rationale')}};
+    button.disabled=true;output.textContent='Розрахунок тієї самої пари за умовами поля…';
+    try {
+      const response=await fetch('/api/d1-порівняння-норми',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(request)});
+      if(!response.ok)throw Error(`HTTP ${response.status}`);
+      const result=await response.json();
+      if(!form.isConnected||state.field!==fieldId)return;
+      output.innerHTML=result.є?d1PairResultMarkup(result.comparison):`<p>${esc(result.чому||'Порівняння не виконане')}</p>`;
+    }catch(error){if(form.isConnected)output.textContent='Порівняння не виконане: '+error.message;}
+    finally{button.disabled=false;}
+  }
+
   const d1GenotypeStateWords={
     SOURCED_CHARACTERISTICS_AVAILABLE:'джерельна характеристика прочитана',
     CHARACTERISTIC_EXISTS_BUT_ITS_SOURCE_WAS_NOT_READ:'характеристика відома лише з переказу — первинне джерело не прочитане',
@@ -2269,8 +2322,8 @@ window.Фактор03 = (() => {
        «складову завершено». */
     const стан=`<p class="е03-geno-note">Клітин із числом: <b>${esc(String(m.filled_cell_count??0))}</b> із чотирьох. `
       +`${мех.internal_future_conditional_reading_is_implemented?'Власний умовний сценарій на майбутнє реалізований; його число залежить від придатності порівняння, бази й умов. ':''}`
-      +`Маршрут заміни названих генотипів ${мех.paired_substitution_reading_is_implemented?'реалізований':'для цієї групи культур не оголошений'}; `
-      +`маршрут майбутнього (кохорти року випробування) ${мех.forward_era_reading_is_implemented?'реалізований':'для цієї групи культур не оголошений'}. `
+      +`Дослідний маршрут заміни названих генотипів ${мех.paired_substitution_reading_is_implemented?'реалізований лише в умовах джерела':'для цієї групи культур не оголошений'}; `
+      +`дослідне читання кохорт року випробування ${мех.forward_era_reading_is_implemented?'реалізоване лише в умовах джерела':'для цієї групи культур не оголошене'}. Виробниче застосування до цього поля описане окремо вище. `
       +`Заповненість картки НЕ є завершеністю складової: порожня клітина може бути правильним результатом справного механізму.</p>`;
     return `<section class="е03-geno-2x2"><h4>Гібрид / сорт · минуле та майбутнє, за походженням доказу</h4>`
       +`<div class="е03-geno-grid">${полюс('PAST_HISTORICAL','past')}${полюс('FUTURE_CONDITIONAL','future')}</div>${стан}`
@@ -2282,7 +2335,7 @@ window.Фактор03 = (() => {
     const chosen=d1RateChildren.includes(state.decisionChild)?state.decisionChild:null;
     const chips=`<div class="е03-rate-children">${d1RateChildren.map(child=>`<button type="button" data-f03-child="${esc(child)}" aria-pressed="${chosen===child}">${esc(child)}</button>`).join('')}</div>`;
     if(chosen==='Гібрид / сорт')
-      return `${chips}${d1GenotypeChildMarkup(direction)}${d1GenotypeMatrixMarkup(direction)}${d1InteractionMarkup(direction)}`;
+      return `${chips}${d1GenotypeChildMarkup(direction)}${d1FieldGenotypeMarkup(direction)}${d1GenotypeMatrixMarkup(direction)}${d1InteractionMarkup(direction)}`;
     if(chosen!=='Норма висіву')return `${chips}${chosen?`<p class="е03-rate-hint">Для «${esc(chosen)}» окремий розрахунок ще не відкритий: показано загальну оцінку напряму.</p>`:''}`;
     const matrix=direction?.component_assessments?.rate_bipolar_2x2;
     if(!matrix)return `${chips}<p class="е03-rate-hint">Опублікованого контрасту норми на цьому поле-сезоні немає.</p>${d1PeerPatternMarkup(direction)}${d1WorkbookTableMarkup(direction)}${d1ExpertMarkup(direction)}`;
@@ -2307,7 +2360,7 @@ window.Фактор03 = (() => {
        одиницю та кількість порівнянних полів. Функція читається без
        змін: вона нічого не призначає. */
     const контекст=d1PeerPatternMarkup(direction)+d1WorkbookTableMarkup(direction)
-      +d1ExpertMarkup(direction);
+      +d1ExpertMarkup(direction)+d1RatePairMarkup(direction);
     return `${chips}<section class="е03-rate-2x2"><h4>Норма висіву · минуле та майбутнє, за походженням доказу</h4>${контекст}${практика}<div class="е03-rate-grid">${d1RatePoleMarkup(matrix,'PAST_HISTORICAL','past')}${d1RatePoleMarkup(matrix,'FUTURE_CONDITIONAL','future')}</div>${d1InteractionMarkup(direction)}<p class="е03-rate-note">Чотири клітини не складаються: минуле й майбутнє відповідають на різні питання, а два походження — це два прочитання того самого. ${matrix.origins_disagree?'<b>Походження не згодні між собою — обидва показані як є, без усереднення.</b>':''}</p></section>${чуже}`;
   }
   /* ── ДИТИНА НОРМИ БАЧИТЬ ЛИШЕ ЧИСЛА НОРМИ ─────────────────────────
@@ -2768,6 +2821,7 @@ window.Фактор03 = (() => {
   function repaint() {
     if(С.екран!=='03')return;
     const host=document.getElementById('екран');
+    host.addEventListener('submit',e=>{if(С.екран==='03')submitD1RatePair(e);});
     const top=host?.scrollTop||0;
     const listTop=host?.querySelector('.е03-table-scroll')?.scrollTop||0;
     малювати();

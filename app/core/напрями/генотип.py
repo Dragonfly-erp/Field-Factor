@@ -205,7 +205,7 @@ def _покажчик():
     return _КЕШ["покажчик"]
 
 
-def характеристики(ідентичність):
+def характеристики(ідентичність, crop=None):
     """Джерельні властивості генотипу · або названа відсутність.
 
     `fao_is_usable_as_a_gate` — єдине, на що має право дивитися
@@ -227,11 +227,20 @@ def характеристики(ідентичність):
         return dict(порожньо,
                     why="для цієї назви джерельної характеристики в "
                         "бібліотеці немає; офлайн-джерела не знайдено")
+    crops = {'Кукурудза': 'MAIZE_GRAIN', 'Кукурудза на зерно': 'MAIZE_GRAIN',
+             'Ріпак озимий': 'WINTER_OILSEED_RAPE', 'Жито озиме': 'WINTER_RYE',
+             'Пшениця озима': 'WINTER_WHEAT', 'Соя': 'SOYBEAN', 'Соняшник': 'SUNFLOWER',
+             'Горох': 'PEA', 'Гречка': 'BUCKWHEAT'}
+    if crop is not None and запис.get('crop') != crops.get(crop, crop):
+        return dict(порожньо, state='PASSPORT_CROP_MISMATCH',
+                    why='Паспорт стосується іншої культури; збіг назви не дозволяє переносу')
     прочитано = bool(запис.get("primary_source_read"))
     return {
         "state": ("SOURCED_AND_PRIMARY_READ" if прочитано
                   else "SOURCED_BUT_PRIMARY_NOT_READ"),
         "display_name": запис.get("display_name"),
+        "crop": запис.get("crop"),
+        "source_read_on": запис.get("source_read_on"),
         "fao": запис.get("fao"),
         "fao_is_usable_as_a_gate": прочитано and запис.get("fao") is not None,
         "ear_type": запис.get("ear_type"),

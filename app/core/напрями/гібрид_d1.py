@@ -39,6 +39,8 @@ from app.core.напрями import норма_відгук as НВ
 from app.core.напрями import норма_контекст as НК
 from app.core.напрями import норма_книга as КНИГА
 from app.core.напрями import генотип as ГТ
+from app.core.напрями import генотип_поле as ГП
+from app.core.напрями import норма_пара as НП
 from app.core.напрями import генотип_майбутнє as ГМ
 from app.core.напрями import maize_maturity as МС
 from app.core.напрями import оголошена_практика as ОП
@@ -50,7 +52,7 @@ from app.core.напрями import середовище as СР
 from app.core.напрями import (БЕЗ_ВХОДУ, БЕЗ_МОДЕЛІ, КОНТРАСТ_НЕ_ПРИЧИННИЙ,
                               НЕМАЄ_ЕТАЛОНА)
 
-ВЕРСІЯ = "screen03-d1-hybrid-and-seeding-rate/1.4.0"
+ВЕРСІЯ = "screen03-d1-hybrid-and-seeding-rate/1.5.0"
 ГОРИЗОНТ = "next completed season of the same crop on this field"
 
 # ── КЛАСИ ДОКАЗУ · саме в цьому порядку вони й обираються ────────────────
@@ -351,7 +353,7 @@ def контекст_поля(ц, дані):
     розбір = Н.одиниця_норми(норма)
     стояння = журнал.get("фактична_густота") or журнал.get("рослин_га")
     ідентичність = ГТ.розібрати(гібрид)
-    паспорт = ГТ.характеристики(ідентичність)
+    паспорт = ГТ.характеристики(ідентичність, ц['crop'])
     міжряддя = ОП.розвʼязати(
         "row_spacing_cm", ц["crop"], ц["season"],
         записане=_число(журнал.get("міжряддя_см")),
@@ -3618,7 +3620,8 @@ def оцінити(ц, дані, знак=None):
     # Названий гібрид без ознак і без винтажу: клас-рівневу можливість
     # НЕ видаємо за дефект саме цього гібрида.
     if контекст["recorded_hybrid"] and ген["status"] == НЕ_ОЦІНЕНО_СКЛАДОВА:
-        ген["named_genotype_has_no_traits_or_vintage"] = True
+        primary_traits = bool((контекст.get("genotype_characteristics") or {}).get("primary_source_read"))
+        ген["named_genotype_has_no_traits_or_vintage"] = not primary_traits
         ген["class_level_opportunity_is_not_a_defect_of_this_hybrid"] = True
         ген["traits_were_not_inferred_from_the_crop_name"] = True
         # ДВІ РІЗНІ ПРИЧИНИ, ЯКІ НЕ ЗЛИВАЮТЬСЯ В ОДНУ. «Локальних плечей
@@ -3701,6 +3704,11 @@ def оцінити(ц, дані, знак=None):
     генотипна_матриця = GM.attach(_генотипна_матриця(
         сценарне, локальний_ген, світовий(Н.ГЕНОТИП, контекст), контекст, знак,
         maturity=maturity, internal_future=майбутній_ген), ворота, ц['crop'])
+    польовий_генотип = ГП.build(ц['crop'], контекст, експертний, maturity)
+    for horizon in ('past', 'future'):
+        генотипна_матриця[horizon][ЗОВНІШНІЙ]['production_assessment'] = польовий_генотип[horizon]
+    пара_норми = НП.build(експертний, знак.get('actual_yield_t_ha'),
+                          контекст.get('rate_pair_request'))
     for key in ('conditional_money_valuation', 'money_withheld_because',
                 'strict_money_withheld_because', 'strict_money_and_conditional_money_are_separate'):
         сценарій_генотипу[key] = генотипна_матриця['future'][ВНУТРІШНІЙ][key]
@@ -3741,6 +3749,8 @@ def оцінити(ц, дані, знак=None):
         # контраст і СПРАВЖНІЙ стан обох моделей — нічого про це
         # господарство тут не зашито.
         "genotype_bipolar_2x2": генотипна_матриця,
+        "genotype_field_application": польовий_генотип,
+        "rate_comparison": пара_норми,
         "internal_rate_future": майбутня_норма,
         "maize_maturity": maturity,
         # Поверхня провенансу: припущення, якорі, межі переносу. Числа

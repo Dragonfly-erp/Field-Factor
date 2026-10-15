@@ -226,7 +226,7 @@ def build(ц, data, context):
     if kind is None and identity.get('state') == ГТ.БАГАТО:
         # Several named hybrids do not become ONE genotype. They can share
         # a categorical type only if EVERY parsed name has a read passport.
-        passports = [ГТ.характеристики(ГТ.розібрати(name)) for name in identity.get('names', [])]
+        passports = [ГТ.характеристики(ГТ.розібрати(name), crop) for name in identity.get('names', [])]
         kinds = {p.get('genotype_kind') for p in passports if p.get('primary_source_read')}
         if passports and len(kinds) == 1 and None not in kinds and all(p.get('primary_source_read') for p in passports):
             kind = next(iter(kinds))
