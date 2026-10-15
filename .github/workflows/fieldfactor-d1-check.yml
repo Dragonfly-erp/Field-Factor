@@ -406,8 +406,6 @@ jobs:
     name: D1 live browser · public synthetic inputs
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      NODE_PATH: ${{ runner.temp }}/d1-browser/node_modules
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -420,8 +418,10 @@ jobs:
         run: |
           python -m pip install numpy scipy pandas openpyxl
           npm install --prefix "$RUNNER_TEMP/d1-browser" --no-save --ignore-scripts playwright@1.62.1
-          node "$NODE_PATH/playwright/cli.js" install --with-deps chromium
+          node "$RUNNER_TEMP/d1-browser/node_modules/playwright/cli.js" install --with-deps chromium
       - name: Live page and D1 API · NOT RUN is a failure
+        env:
+          NODE_PATH: ${{ runner.temp }}/d1-browser/node_modules
         # Two report-shell routes are declared synthetic by the walk. All D1
         # requests reach the real producer on public, invented source files.
         # Private Windows/report-pipeline acceptance remains a separate receipt.

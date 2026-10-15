@@ -192,8 +192,17 @@
     "tests/check_screen03_product_walk.js": "c9786415fce432b031331bed957097d1fe9af8e69bdcc7318a42ed51ea2ee5ed",
     "tests/run_d1_browser_ci.py": "d957959df311925396ee46a7ba4716435cbf5d75e37af273a88ec9058ce77a60",
     "tests/check_screen03_rate_release_browser.js": "a920f8991addc8e031bdea81486e6636ddf452e17cb10c45ca52b64c3b101486",
-    ".github/workflows/fieldfactor-d1-check.yml": "298d0ef76a17bb077b9a334f6661d5d03eaa4cc7070232f8baf23b70d0f0b33e"
+    ".github/workflows/fieldfactor-d1-check.yml": "cf1b1bdbf9debd066c2ebf0c6dbe8d112b7c7e04807df877d840e712c559b0c9"
   },
   "merge_go": false,
-  "main_installation_updated": false
+  "main_installation_updated": false,
+  "ci_configuration_history": [
+    {
+      "commit": "a05bdfb4f856d6c0e8e391ce94cd7df50c9aff36",
+      "workflow_sha256": "298d0ef76a17bb077b9a334f6661d5d03eaa4cc7070232f8baf23b70d0f0b33e",
+      "status": "RUNNER_CONTEXT_MOVED_TO_STEP_ENV",
+      "why": "runner context is unavailable in job-level env; initial workflow was not a successful CI run",
+      "source": "https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#context-availability"
+    }
+  ]
 }
