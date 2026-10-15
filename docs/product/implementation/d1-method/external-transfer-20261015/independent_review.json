@@ -1,0 +1,4427 @@
+{
+  "scope": "RESEARCH_REVIEW_NOT_PRODUCT_ACCEPTANCE",
+  "reported_checks": 268,
+  "reported_numeric": 166,
+  "reported_state": 102,
+  "source_arms": 182,
+  "source_counts": {
+    "S-M01": 18,
+    "S-W01": 10,
+    "S-R01": 90,
+    "S-S01": 16,
+    "S-H01": 16,
+    "S-P01": 12,
+    "S-B01": 20
+  },
+  "primary_mean_witnesses": 162,
+  "primary_means_pending_visual_B01": 20,
+  "independent_cases": [
+    {
+      "case": "C-M01",
+      "I": "-3/5",
+      "source-joint": "11/10",
+      "past": "11/21",
+      "future": "44/63",
+      "past_t_ha": 0.5238095238095238,
+      "future_t_ha": 0.6984126984126984,
+      "scale_origin": "SYNTHETIC"
+    },
+    {
+      "case": "C-W01",
+      "I": "-11/10",
+      "source-joint": "8/5",
+      "past": "48/49",
+      "future": "8/7",
+      "past_t_ha": 0.9795918367346939,
+      "future_t_ha": 1.1428571428571428,
+      "scale_origin": "SYNTHETIC"
+    },
+    {
+      "case": "C-W02",
+      "I": "1/10",
+      "source-joint": "17/10",
+      "past": "17/13",
+      "future": "119/78",
+      "past_t_ha": 1.3076923076923077,
+      "future_t_ha": 1.5256410256410255,
+      "scale_origin": "SYNTHETIC"
+    },
+    {
+      "case": "C-R01",
+      "I": "-23/25",
+      "source-joint": "-13/100",
+      "past": "-13/125",
+      "future": "-52/375",
+      "past_t_ha": -0.104,
+      "future_t_ha": -0.13866666666666666,
+      "scale_origin": "SYNTHETIC"
+    },
+    {
+      "case": "C-R02",
+      "I": "-9/25",
+      "source-joint": "37/50",
+      "past": "222/433",
+      "future": "296/433",
+      "past_t_ha": 0.5127020785219399,
+      "future_t_ha": 0.6836027713625866,
+      "scale_origin": "SYNTHETIC"
+    },
+    {
+      "case": "C-S01",
+      "I": "213/200",
+      "source-joint": "199/1000",
+      "past": "199/1365",
+      "future": "199/910",
+      "past_t_ha": 0.1457875457875458,
+      "future_t_ha": 0.21868131868131868,
+      "scale_origin": "SYNTHETIC"
+    },
+    {
+      "case": "C-S02",
+      "I": "-103/1000",
+      "source-joint": "9/100",
+      "past": "18/185",
+      "future": "27/185",
+      "past_t_ha": 0.0972972972972973,
+      "future_t_ha": 0.14594594594594595,
+      "scale_origin": "SYNTHETIC"
+    },
+    {
+      "case": "C-H01",
+      "I": "-1/5",
+      "source-joint": "-2/25",
+      "past": "-16/207",
+      "future": "-8/69",
+      "past_t_ha": -0.07729468599033816,
+      "future_t_ha": -0.11594202898550725,
+      "scale_origin": "SYNTHETIC"
+    },
+    {
+      "case": "C-P01",
+      "I": "127/125",
+      "source-joint": "977/1000",
+      "past": "2931/4510",
+      "future": "1954/2255",
+      "past_t_ha": 0.6498891352549889,
+      "future_t_ha": 0.8665188470066519,
+      "scale_origin": "SYNTHETIC"
+    },
+    {
+      "case": "C-B01",
+      "I": "-23/100",
+      "source-joint": "43/100",
+      "past": "129/250",
+      "future": "86/125",
+      "past_t_ha": 0.516,
+      "future_t_ha": 0.688,
+      "scale_origin": "SYNTHETIC"
+    }
+  ],
+  "rye": {
+    "ratio": "101/96",
+    "past": "25/96",
+    "future": "5/16",
+    "source_control_equivalent_difference": "103/200"
+  },
+  "checks": 858,
+  "passed": 858,
+  "failed": [],
+  "original_268_suite_rerun": false,
+  "missing_original_dependencies": [
+    "control_cases.json",
+    "source_arms.json",
+    "current_v2_control_fixture.json"
+  ],
+  "checks_detail": [
+    {
+      "id": "reported:C-M01-source-lookup-AA",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-M01-source-lookup-AB",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-M01-source-lookup-BA",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-M01-source-lookup-BB",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-M01-I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-M01-source-joint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-M01-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-M01-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-M01-no-double-count",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-M01-ordered-decomposition",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-M01-reverse-updated-base",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-M01-true-zero",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-M01-zero-scale",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-M01-missing-base",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-M01-production-not-approved",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W01-source-lookup-AA",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W01-source-lookup-AB",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W01-source-lookup-BA",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W01-source-lookup-BB",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W01-I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W01-source-joint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W01-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W01-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W01-no-double-count",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W01-ordered-decomposition",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W01-reverse-updated-base",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W01-true-zero",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W01-zero-scale",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W01-missing-base",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W01-production-not-approved",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W02-source-lookup-AA",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W02-source-lookup-AB",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W02-source-lookup-BA",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W02-source-lookup-BB",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W02-I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W02-source-joint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W02-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W02-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W02-no-double-count",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W02-ordered-decomposition",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W02-reverse-updated-base",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W02-true-zero",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W02-zero-scale",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W02-missing-base",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W02-production-not-approved",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R01-source-lookup-AA",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R01-source-lookup-AB",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R01-source-lookup-BA",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R01-source-lookup-BB",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R01-I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R01-source-joint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R01-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R01-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R01-no-double-count",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R01-ordered-decomposition",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R01-reverse-updated-base",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R01-true-zero",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R01-zero-scale",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R01-missing-base",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R01-production-not-approved",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R02-source-lookup-AA",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R02-source-lookup-AB",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R02-source-lookup-BA",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R02-source-lookup-BB",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R02-I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R02-source-joint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R02-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R02-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R02-no-double-count",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R02-ordered-decomposition",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R02-reverse-updated-base",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R02-true-zero",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R02-zero-scale",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R02-missing-base",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-R02-production-not-approved",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S01-source-lookup-AA",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S01-source-lookup-AB",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S01-source-lookup-BA",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S01-source-lookup-BB",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S01-I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S01-source-joint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S01-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S01-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S01-no-double-count",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S01-ordered-decomposition",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S01-reverse-updated-base",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S01-true-zero",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S01-zero-scale",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S01-missing-base",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S01-production-not-approved",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S02-source-lookup-AA",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S02-source-lookup-AB",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S02-source-lookup-BA",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S02-source-lookup-BB",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S02-I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S02-source-joint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S02-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S02-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S02-no-double-count",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S02-ordered-decomposition",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S02-reverse-updated-base",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S02-true-zero",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S02-zero-scale",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S02-missing-base",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-S02-production-not-approved",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-H01-source-lookup-AA",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-H01-source-lookup-AB",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-H01-source-lookup-BA",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-H01-source-lookup-BB",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-H01-I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-H01-source-joint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-H01-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-H01-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-H01-no-double-count",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-H01-ordered-decomposition",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-H01-reverse-updated-base",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-H01-true-zero",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-H01-zero-scale",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-H01-missing-base",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-H01-production-not-approved",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-P01-source-lookup-AA",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-P01-source-lookup-AB",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-P01-source-lookup-BA",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-P01-source-lookup-BB",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-P01-I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-P01-source-joint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-P01-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-P01-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-P01-no-double-count",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-P01-ordered-decomposition",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-P01-reverse-updated-base",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-P01-true-zero",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-P01-zero-scale",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-P01-missing-base",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-P01-production-not-approved",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-B01-source-lookup-AA",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-B01-source-lookup-AB",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-B01-source-lookup-BA",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-B01-source-lookup-BB",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-B01-I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-B01-source-joint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-B01-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-B01-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-B01-no-double-count",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-B01-ordered-decomposition",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-B01-reverse-updated-base",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-B01-true-zero",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-B01-zero-scale",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-B01-missing-base",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-B01-production-not-approved",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-Y01-index-ratio",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-Y01-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-Y01-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-Y01-control-equivalent-difference",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-Y01-joint-absent",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W-TP-mid-plateau-ratio",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W-TP-low-rounded-plateau-zero",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-W-TP-high-plateau-ratio",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-DEC043-dry",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-DEC043-typical",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-DEC043-supported-zero-min-profile",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-DEC043-band-is-not-zero",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-v2-boundary-65000",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-v2-boundary-66300",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-v2-boundary-71500",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-v2-boundary-78000",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-v2-boundary-78001",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-v2-after-near-boundary",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-ANON61-typical",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-ANON61-dry",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-ANON61-past-wet-missing",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-dynamic-same-total",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-dynamic-phase-A",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-dynamic-phase-B",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-dynamic-class-contrast",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-dynamic-soil-77k-stop",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-dynamic-importance-missing-not-zero",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-F-change-keeps-S",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-F-change-own-base",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-J-no-hindsight",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-whole-scenarios-signs",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-whole-scenarios-no-average",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-whole-scenarios-disagree",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-incomplete-scenario-no-envelope",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-source-years-disagree",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-unit-viable",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-unit-viable-not-physical",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-unit-no-germination-default",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-unit-m2-to-ha",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-unit-centner-to-tonne",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-unit-dry-to13pct",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-unit-ratio-moisture-invariant",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-unit-kg-tsw",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-unit-model-tsw-inversion",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-unit-plantcount-not-seeds",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-invalid-scale-None",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-invalid-scale-True",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-invalid-scale-False",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-invalid-scale-NaN",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-invalid-scale-Infinity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-invalid-scale--1",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-zero-source-denominator",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-node-inclusive-10",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-node-inclusive-160",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-node-reject-9.999",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-node-reject-40.001",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-node-reject-160.001",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:maize-source-boundary-50000",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:maize-source-boundary-90000",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:maize-source-outside-49999.999",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:maize-source-outside-90000.001",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:maize-runtime-remains-disabled",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:winter_wheat-source-boundary-80",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:winter_wheat-source-boundary-320",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:winter_wheat-source-outside-79.999",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:winter_wheat-source-outside-320.001",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:winter_wheat-runtime-remains-disabled",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:winter_oilseed_rape-source-boundary-10",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:winter_oilseed_rape-source-boundary-160",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:winter_oilseed_rape-source-outside-9.999",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:winter_oilseed_rape-source-outside-160.001",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:winter_oilseed_rape-runtime-remains-disabled",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:soybean-source-boundary-20",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:soybean-source-boundary-80",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:soybean-source-outside-19.999",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:soybean-source-outside-80.001",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:soybean-runtime-remains-disabled",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:sunflower-source-boundary-40000",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:sunflower-source-boundary-70000",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:sunflower-source-outside-39999.999",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:sunflower-source-outside-70000.001",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:sunflower-runtime-remains-disabled",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:winter_rye-runtime-remains-disabled",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:field_pea-source-boundary-75",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:field_pea-source-boundary-125",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:field_pea-source-outside-74.999",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:field_pea-source-outside-125.001",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:field_pea-runtime-remains-disabled",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:buckwheat-source-boundary-2000000",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:buckwheat-source-boundary-4000000",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:buckwheat-source-outside-1999999.999",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:buckwheat-source-outside-4000000.001",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:buckwheat-runtime-remains-disabled",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-synthetic-conditional-gate",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-gate-genotype_supported",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-gate-row_supported",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-gate-basis_known",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-gate-comparator_predeclared",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-soy-source-not-causal",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-money-signed-example",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-money-no-price-retains-tonnes",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-INTERP-R01-A",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-INTERP-R01-B",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-INTERP-R01-I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-INTERP-R01-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-INTERP-R01-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-INTERP-R01-reconciles",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-INTERP-endpoint-40",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-INTERP-endpoint-80",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-INTERP-no-extrapolation-39",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-INTERP-no-extrapolation-81",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-INTERP-missing-value",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-INTERP-duplicate-nodes",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-INTERP-reversed-nodes",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-source-zero-yield-is-numeric",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-source-zero-joint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-zero-cell-additive-valid",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported:C-zero-cell-relative-I-undefined",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reported_ids_unique",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-M01', 'Latokep2013-45', 'Sarolta', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-M01', 'Latokep2013-45', 'Sarolta', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-M01', 'Latokep2013-45', 'Sarolta', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-M01', 'Latokep2013-45', 'Sarolta', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-M01', 'Latokep2013-45', 'Sarolta', '90000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-M01', 'Latokep2013-45', 'Sarolta', '90000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-M01', 'Latokep2013-45', 'NK Lucius', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-M01', 'Latokep2013-45', 'NK Lucius', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-M01', 'Latokep2013-45', 'NK Lucius', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-M01', 'Latokep2013-45', 'NK Lucius', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-M01', 'Latokep2013-45', 'NK Lucius', '90000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-M01', 'Latokep2013-45', 'NK Lucius', '90000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-M01', 'Latokep2013-45', 'P9494', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-M01', 'Latokep2013-45', 'P9494', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-M01', 'Latokep2013-45', 'P9494', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-M01', 'Latokep2013-45', 'P9494', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-M01', 'Latokep2013-45', 'P9494', '90000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-M01', 'Latokep2013-45', 'P9494', '90000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-M01', 'Latokep2013-76', 'Sarolta', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-M01', 'Latokep2013-76', 'Sarolta', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-M01', 'Latokep2013-76', 'Sarolta', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-M01', 'Latokep2013-76', 'Sarolta', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-M01', 'Latokep2013-76', 'Sarolta', '90000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-M01', 'Latokep2013-76', 'Sarolta', '90000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-M01', 'Latokep2013-76', 'NK Lucius', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-M01', 'Latokep2013-76', 'NK Lucius', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-M01', 'Latokep2013-76', 'NK Lucius', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-M01', 'Latokep2013-76', 'NK Lucius', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-M01', 'Latokep2013-76', 'NK Lucius', '90000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-M01', 'Latokep2013-76', 'NK Lucius', '90000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-M01', 'Latokep2013-76', 'P9494', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-M01', 'Latokep2013-76', 'P9494', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-M01', 'Latokep2013-76', 'P9494', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-M01', 'Latokep2013-76', 'P9494', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-M01', 'Latokep2013-76', 'P9494', '90000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-M01', 'Latokep2013-76', 'P9494', '90000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-W01', 'UK1997', 'Abbot', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-W01', 'UK1997', 'Abbot', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-W01', 'UK1997', 'Abbot', '320')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-W01', 'UK1997', 'Abbot', '320')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-W01', 'UK1997', 'Consort', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-W01', 'UK1997', 'Consort', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-W01', 'UK1997', 'Consort', '320')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-W01', 'UK1997', 'Consort', '320')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-W01', 'UK1997', 'Soissons', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-W01', 'UK1997', 'Soissons', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-W01', 'UK1997', 'Soissons', '320')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-W01', 'UK1997', 'Soissons', '320')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-W01', 'UK1998', 'Abbot', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-W01', 'UK1998', 'Abbot', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-W01', 'UK1998', 'Abbot', '320')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-W01', 'UK1998', 'Abbot', '320')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-W01', 'UK1998', 'Consort', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-W01', 'UK1998', 'Consort', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-W01', 'UK1998', 'Consort', '320')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-W01', 'UK1998', 'Consort', '320')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM09', 'Castille', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM09', 'Castille', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM09', 'Castille', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM09', 'Castille', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM09', 'Castille', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM09', 'Castille', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM09', 'Castille', '120')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM09', 'Castille', '120')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM09', 'Castille', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM09', 'Castille', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM09', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM09', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM09', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM09', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM09', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM09', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM09', 'Excalibur', '120')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM09', 'Excalibur', '120')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM09', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM09', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM09', 'PR45D03', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM09', 'PR45D03', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM09', 'PR45D03', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM09', 'PR45D03', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM09', 'PR45D03', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM09', 'PR45D03', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM09', 'PR45D03', '120')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM09', 'PR45D03', '120')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM09', 'PR45D03', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM09', 'PR45D03', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM10', 'Castille', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM10', 'Castille', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM10', 'Castille', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM10', 'Castille', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM10', 'Castille', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM10', 'Castille', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM10', 'Castille', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM10', 'Castille', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM10', 'Castille', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM10', 'Castille', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM10', 'Excalibur', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM10', 'Excalibur', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM10', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM10', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM10', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM10', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM10', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM10', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM10', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM10', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM10', 'PR45D03', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM10', 'PR45D03', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM10', 'PR45D03', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM10', 'PR45D03', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM10', 'PR45D03', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM10', 'PR45D03', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM10', 'PR45D03', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM10', 'PR45D03', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM10', 'PR45D03', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM10', 'PR45D03', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM11', 'Castille', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM11', 'Castille', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM11', 'Castille', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM11', 'Castille', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM11', 'Castille', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM11', 'Castille', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM11', 'Castille', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM11', 'Castille', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM11', 'Castille', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM11', 'Castille', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM11', 'Excalibur', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM11', 'Excalibur', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM11', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM11', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM11', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM11', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM11', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM11', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM11', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM11', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'RM11', 'Castille', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'RM11', 'Castille', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'RM11', 'Castille', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'RM11', 'Castille', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'RM11', 'Castille', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'RM11', 'Castille', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'RM11', 'Castille', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'RM11', 'Castille', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'RM11', 'Castille', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'RM11', 'Castille', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'RM11', 'Excalibur', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'RM11', 'Excalibur', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'RM11', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'RM11', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'RM11', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'RM11', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'RM11', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'RM11', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'RM11', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'RM11', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'TT11', 'Catana', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'TT11', 'Catana', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'TT11', 'Catana', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'TT11', 'Catana', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'TT11', 'Catana', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'TT11', 'Catana', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'TT11', 'Catana', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'TT11', 'Catana', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'TT11', 'Catana', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'TT11', 'Catana', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'TT11', 'Excalibur', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'TT11', 'Excalibur', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'TT11', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'TT11', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'TT11', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'TT11', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'TT11', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'TT11', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'TT11', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'TT11', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM12', 'Castille', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM12', 'Castille', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM12', 'Castille', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM12', 'Castille', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM12', 'Castille', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM12', 'Castille', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM12', 'Castille', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM12', 'Castille', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM12', 'Castille', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM12', 'Castille', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM12', 'Excalibur', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM12', 'Excalibur', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM12', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM12', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM12', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM12', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM12', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM12', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'HM12', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'HM12', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'RM12', 'Castille', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'RM12', 'Castille', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'RM12', 'Castille', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'RM12', 'Castille', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'RM12', 'Castille', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'RM12', 'Castille', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'RM12', 'Castille', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'RM12', 'Castille', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'RM12', 'Castille', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'RM12', 'Castille', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'RM12', 'Excalibur', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'RM12', 'Excalibur', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'RM12', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'RM12', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'RM12', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'RM12', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'RM12', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'RM12', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'RM12', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'RM12', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'TT12', 'Castille', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'TT12', 'Castille', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'TT12', 'Castille', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'TT12', 'Castille', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'TT12', 'Castille', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'TT12', 'Castille', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'TT12', 'Castille', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'TT12', 'Castille', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'TT12', 'Castille', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'TT12', 'Castille', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'TT12', 'Excalibur', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'TT12', 'Excalibur', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'TT12', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'TT12', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'TT12', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'TT12', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'TT12', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'TT12', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-R01', 'TT12', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-R01', 'TT12', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-S01', 'Zizice2023', 'Satelia', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-S01', 'Zizice2023', 'Satelia', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-S01', 'Zizice2023', 'Satelia', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-S01', 'Zizice2023', 'Satelia', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-S01', 'Zizice2023', 'Satelia', '60')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-S01', 'Zizice2023', 'Satelia', '60')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-S01', 'Zizice2023', 'Satelia', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-S01', 'Zizice2023', 'Satelia', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-S01', 'Zizice2023', 'Tertia', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-S01', 'Zizice2023', 'Tertia', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-S01', 'Zizice2023', 'Tertia', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-S01', 'Zizice2023', 'Tertia', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-S01', 'Zizice2023', 'Tertia', '60')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-S01', 'Zizice2023', 'Tertia', '60')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-S01', 'Zizice2023', 'Tertia', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-S01', 'Zizice2023', 'Tertia', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-S01', 'Zizice2024', 'Satelia', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-S01', 'Zizice2024', 'Satelia', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-S01', 'Zizice2024', 'Satelia', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-S01', 'Zizice2024', 'Satelia', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-S01', 'Zizice2024', 'Satelia', '60')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-S01', 'Zizice2024', 'Satelia', '60')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-S01', 'Zizice2024', 'Satelia', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-S01', 'Zizice2024', 'Satelia', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-S01', 'Zizice2024', 'Tertia', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-S01', 'Zizice2024', 'Tertia', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-S01', 'Zizice2024', 'Tertia', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-S01', 'Zizice2024', 'Tertia', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-S01', 'Zizice2024', 'Tertia', '60')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-S01', 'Zizice2024', 'Tertia', '60')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-S01', 'Zizice2024', 'Tertia', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-S01', 'Zizice2024', 'Tertia', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-H01', 'N0P0K0', 'Yarylo', '40000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-H01', 'N0P0K0', 'Yarylo', '40000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-H01', 'N0P0K0', 'Yarylo', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-H01', 'N0P0K0', 'Yarylo', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-H01', 'N0P0K0', 'Yarylo', '60000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-H01', 'N0P0K0', 'Yarylo', '60000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-H01', 'N0P0K0', 'Yarylo', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-H01', 'N0P0K0', 'Yarylo', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-H01', 'N0P0K0', 'Khoryv', '40000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-H01', 'N0P0K0', 'Khoryv', '40000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-H01', 'N0P0K0', 'Khoryv', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-H01', 'N0P0K0', 'Khoryv', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-H01', 'N0P0K0', 'Khoryv', '60000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-H01', 'N0P0K0', 'Khoryv', '60000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-H01', 'N0P0K0', 'Khoryv', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-H01', 'N0P0K0', 'Khoryv', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-H01', 'N30P30K30', 'Yarylo', '40000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-H01', 'N30P30K30', 'Yarylo', '40000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-H01', 'N30P30K30', 'Yarylo', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-H01', 'N30P30K30', 'Yarylo', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-H01', 'N30P30K30', 'Yarylo', '60000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-H01', 'N30P30K30', 'Yarylo', '60000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-H01', 'N30P30K30', 'Yarylo', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-H01', 'N30P30K30', 'Yarylo', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-H01', 'N30P30K30', 'Khoryv', '40000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-H01', 'N30P30K30', 'Khoryv', '40000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-H01', 'N30P30K30', 'Khoryv', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-H01', 'N30P30K30', 'Khoryv', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-H01', 'N30P30K30', 'Khoryv', '60000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-H01', 'N30P30K30', 'Khoryv', '60000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-H01', 'N30P30K30', 'Khoryv', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-H01', 'N30P30K30', 'Khoryv', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-P01', 'Harrington2017-18-N0S0', 'CDC Raezer', '75')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-P01', 'Harrington2017-18-N0S0', 'CDC Raezer', '75')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-P01', 'Harrington2017-18-N0S0', 'CDC Raezer', '100')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-P01', 'Harrington2017-18-N0S0', 'CDC Raezer', '100')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-P01', 'Harrington2017-18-N0S0', 'CDC Raezer', '125')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-P01', 'Harrington2017-18-N0S0', 'CDC Raezer', '125')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-P01', 'Harrington2017-18-N0S0', 'CDC Saffron', '75')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-P01', 'Harrington2017-18-N0S0', 'CDC Saffron', '75')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-P01', 'Harrington2017-18-N0S0', 'CDC Saffron', '100')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-P01', 'Harrington2017-18-N0S0', 'CDC Saffron', '100')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-P01', 'Harrington2017-18-N0S0', 'CDC Saffron', '125')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-P01', 'Harrington2017-18-N0S0', 'CDC Saffron', '125')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-P01', 'Harrington2017-18-N0S0', 'CDC Limerick', '75')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-P01', 'Harrington2017-18-N0S0', 'CDC Limerick', '75')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-P01', 'Harrington2017-18-N0S0', 'CDC Limerick', '100')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-P01', 'Harrington2017-18-N0S0', 'CDC Limerick', '100')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-P01', 'Harrington2017-18-N0S0', 'CDC Limerick', '125')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-P01', 'Harrington2017-18-N0S0', 'CDC Limerick', '125')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-P01', 'Harrington2017-18-N0S0', 'AAC Lacombe', '75')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-P01', 'Harrington2017-18-N0S0', 'AAC Lacombe', '75')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-P01', 'Harrington2017-18-N0S0', 'AAC Lacombe', '100')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-P01', 'Harrington2017-18-N0S0', 'AAC Lacombe', '100')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-P01', 'Harrington2017-18-N0S0', 'AAC Lacombe', '125')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-P01', 'Harrington2017-18-N0S0', 'AAC Lacombe', '125')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-B01', 'NEUkraine2013-16-15', 'Ювілейна 100', '2000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-B01', 'NEUkraine2013-16-15', 'Ювілейна 100', '2000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-B01', 'NEUkraine2013-16-15', 'Ювілейна 100', '2500000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-B01', 'NEUkraine2013-16-15', 'Ювілейна 100', '2500000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-B01', 'NEUkraine2013-16-15', 'Ювілейна 100', '3000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-B01', 'NEUkraine2013-16-15', 'Ювілейна 100', '3000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-B01', 'NEUkraine2013-16-15', 'Ювілейна 100', '3500000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-B01', 'NEUkraine2013-16-15', 'Ювілейна 100', '3500000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-B01', 'NEUkraine2013-16-15', 'Ювілейна 100', '4000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-B01', 'NEUkraine2013-16-15', 'Ювілейна 100', '4000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-B01', 'NEUkraine2013-16-15', 'Слобожанка', '2000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-B01', 'NEUkraine2013-16-15', 'Слобожанка', '2000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-B01', 'NEUkraine2013-16-15', 'Слобожанка', '2500000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-B01', 'NEUkraine2013-16-15', 'Слобожанка', '2500000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-B01', 'NEUkraine2013-16-15', 'Слобожанка', '3000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-B01', 'NEUkraine2013-16-15', 'Слобожанка', '3000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-B01', 'NEUkraine2013-16-15', 'Слобожанка', '3500000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-B01', 'NEUkraine2013-16-15', 'Слобожанка', '3500000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-B01', 'NEUkraine2013-16-15', 'Слобожанка', '4000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-B01', 'NEUkraine2013-16-15', 'Слобожанка', '4000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-B01', 'NEUkraine2013-16-45', 'Ювілейна 100', '2000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-B01', 'NEUkraine2013-16-45', 'Ювілейна 100', '2000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-B01', 'NEUkraine2013-16-45', 'Ювілейна 100', '2500000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-B01', 'NEUkraine2013-16-45', 'Ювілейна 100', '2500000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-B01', 'NEUkraine2013-16-45', 'Ювілейна 100', '3000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-B01', 'NEUkraine2013-16-45', 'Ювілейна 100', '3000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-B01', 'NEUkraine2013-16-45', 'Ювілейна 100', '3500000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-B01', 'NEUkraine2013-16-45', 'Ювілейна 100', '3500000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-B01', 'NEUkraine2013-16-45', 'Ювілейна 100', '4000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-B01', 'NEUkraine2013-16-45', 'Ювілейна 100', '4000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-B01', 'NEUkraine2013-16-45', 'Слобожанка', '2000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-B01', 'NEUkraine2013-16-45', 'Слобожанка', '2000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-B01', 'NEUkraine2013-16-45', 'Слобожанка', '2500000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-B01', 'NEUkraine2013-16-45', 'Слобожанка', '2500000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-B01', 'NEUkraine2013-16-45', 'Слобожанка', '3000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-B01', 'NEUkraine2013-16-45', 'Слобожанка', '3000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-B01', 'NEUkraine2013-16-45', 'Слобожанка', '3500000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-B01', 'NEUkraine2013-16-45', 'Слобожанка', '3500000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "unique:('S-B01', 'NEUkraine2013-16-45', 'Слобожанка', '4000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "finite_nonnegative:('S-B01', 'NEUkraine2013-16-45', 'Слобожанка', '4000000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-M01', 'Latokep2013-45', 'Sarolta', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-M01', 'Latokep2013-45', 'Sarolta', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-M01', 'Latokep2013-45', 'Sarolta', '90000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-M01', 'Latokep2013-76', 'Sarolta', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-M01', 'Latokep2013-76', 'Sarolta', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-M01', 'Latokep2013-76', 'Sarolta', '90000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-M01', 'Latokep2013-45', 'NK Lucius', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-M01', 'Latokep2013-45', 'NK Lucius', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-M01', 'Latokep2013-45', 'NK Lucius', '90000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-M01', 'Latokep2013-76', 'NK Lucius', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-M01', 'Latokep2013-76', 'NK Lucius', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-M01', 'Latokep2013-76', 'NK Lucius', '90000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-M01', 'Latokep2013-45', 'P9494', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-M01', 'Latokep2013-45', 'P9494', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-M01', 'Latokep2013-45', 'P9494', '90000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-M01', 'Latokep2013-76', 'P9494', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-M01', 'Latokep2013-76', 'P9494', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-M01', 'Latokep2013-76', 'P9494', '90000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-W01', 'UK1997', 'Abbot', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-W01', 'UK1997', 'Abbot', '320')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-W01', 'UK1997', 'Consort', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-W01', 'UK1997', 'Consort', '320')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-W01', 'UK1997', 'Soissons', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-W01', 'UK1997', 'Soissons', '320')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-W01', 'UK1998', 'Abbot', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-W01', 'UK1998', 'Abbot', '320')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-W01', 'UK1998', 'Consort', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-W01', 'UK1998', 'Consort', '320')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM10', 'Castille', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM10', 'Excalibur', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM10', 'PR45D03', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM11', 'Castille', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM11', 'Excalibur', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'RM11', 'Castille', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'RM11', 'Excalibur', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'TT11', 'Catana', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'TT11', 'Excalibur', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM12', 'Castille', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM12', 'Excalibur', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'RM12', 'Castille', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'RM12', 'Excalibur', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'TT12', 'Castille', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'TT12', 'Excalibur', '10')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM09', 'Castille', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM09', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM09', 'PR45D03', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM10', 'Castille', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM10', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM10', 'PR45D03', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM11', 'Castille', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM11', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'RM11', 'Castille', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'RM11', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'TT11', 'Catana', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'TT11', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM12', 'Castille', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM12', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'RM12', 'Castille', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'RM12', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'TT12', 'Castille', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'TT12', 'Excalibur', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM09', 'Castille', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM09', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM09', 'PR45D03', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM10', 'Castille', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM10', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM10', 'PR45D03', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM11', 'Castille', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM11', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'RM11', 'Castille', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'RM11', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'TT11', 'Catana', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'TT11', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM12', 'Castille', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM12', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'RM12', 'Castille', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'RM12', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'TT12', 'Castille', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'TT12', 'Excalibur', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM09', 'Castille', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM09', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM09', 'PR45D03', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM10', 'Castille', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM10', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM10', 'PR45D03', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM11', 'Castille', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM11', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'RM11', 'Castille', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'RM11', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'TT11', 'Catana', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'TT11', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM12', 'Castille', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM12', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'RM12', 'Castille', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'RM12', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'TT12', 'Castille', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'TT12', 'Excalibur', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM09', 'Castille', '120')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM09', 'Excalibur', '120')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM09', 'PR45D03', '120')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM09', 'Castille', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM09', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM09', 'PR45D03', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM10', 'Castille', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM10', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM10', 'PR45D03', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM11', 'Castille', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM11', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'RM11', 'Castille', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'RM11', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'TT11', 'Catana', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'TT11', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM12', 'Castille', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'HM12', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'RM12', 'Castille', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'RM12', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'TT12', 'Castille', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-R01', 'TT12', 'Excalibur', '160')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-S01', 'Zizice2023', 'Satelia', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-S01', 'Zizice2023', 'Satelia', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-S01', 'Zizice2023', 'Satelia', '60')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-S01', 'Zizice2023', 'Satelia', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-S01', 'Zizice2023', 'Tertia', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-S01', 'Zizice2023', 'Tertia', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-S01', 'Zizice2023', 'Tertia', '60')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-S01', 'Zizice2023', 'Tertia', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-S01', 'Zizice2024', 'Satelia', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-S01', 'Zizice2024', 'Satelia', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-S01', 'Zizice2024', 'Satelia', '60')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-S01', 'Zizice2024', 'Satelia', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-S01', 'Zizice2024', 'Tertia', '20')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-S01', 'Zizice2024', 'Tertia', '40')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-S01', 'Zizice2024', 'Tertia', '60')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-S01', 'Zizice2024', 'Tertia', '80')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-H01', 'N0P0K0', 'Yarylo', '40000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-H01', 'N0P0K0', 'Yarylo', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-H01', 'N0P0K0', 'Yarylo', '60000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-H01', 'N0P0K0', 'Yarylo', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-H01', 'N0P0K0', 'Khoryv', '40000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-H01', 'N0P0K0', 'Khoryv', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-H01', 'N0P0K0', 'Khoryv', '60000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-H01', 'N0P0K0', 'Khoryv', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-H01', 'N30P30K30', 'Yarylo', '40000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-H01', 'N30P30K30', 'Yarylo', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-H01', 'N30P30K30', 'Yarylo', '60000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-H01', 'N30P30K30', 'Yarylo', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-H01', 'N30P30K30', 'Khoryv', '40000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-H01', 'N30P30K30', 'Khoryv', '50000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-H01', 'N30P30K30', 'Khoryv', '60000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-H01', 'N30P30K30', 'Khoryv', '70000')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-P01', 'Harrington2017-18-N0S0', 'CDC Raezer', '75')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-P01', 'Harrington2017-18-N0S0', 'CDC Raezer', '100')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-P01', 'Harrington2017-18-N0S0', 'CDC Raezer', '125')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-P01', 'Harrington2017-18-N0S0', 'CDC Saffron', '75')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-P01', 'Harrington2017-18-N0S0', 'CDC Saffron', '100')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-P01', 'Harrington2017-18-N0S0', 'CDC Saffron', '125')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-P01', 'Harrington2017-18-N0S0', 'CDC Limerick', '75')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-P01', 'Harrington2017-18-N0S0', 'CDC Limerick', '100')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-P01', 'Harrington2017-18-N0S0', 'CDC Limerick', '125')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-P01', 'Harrington2017-18-N0S0', 'AAC Lacombe', '75')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-P01', 'Harrington2017-18-N0S0', 'AAC Lacombe', '100')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "primary:('S-P01', 'Harrington2017-18-N0S0', 'AAC Lacombe', '125')",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-M01-I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-M01-source-joint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-M01-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-M01-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "four_corner_identity:C-M01",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-W01-I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-W01-source-joint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-W01-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-W01-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "four_corner_identity:C-W01",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-W02-I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-W02-source-joint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-W02-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-W02-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "four_corner_identity:C-W02",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-R01-I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-R01-source-joint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-R01-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-R01-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "four_corner_identity:C-R01",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-R02-I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-R02-source-joint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-R02-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-R02-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "four_corner_identity:C-R02",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-S01-I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-S01-source-joint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-S01-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-S01-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "four_corner_identity:C-S01",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-S02-I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-S02-source-joint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-S02-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-S02-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "four_corner_identity:C-S02",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-H01-I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-H01-source-joint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-H01-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-H01-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "four_corner_identity:C-H01",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-P01-I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-P01-source-joint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-P01-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-P01-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "four_corner_identity:C-P01",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-B01-I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-B01-source-joint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-B01-past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "recomputed:C-B01-future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "four_corner_identity:C-B01",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "independent_interpolation:A",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "independent_interpolation:B",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "independent_interpolation:I",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "independent_interpolation:past",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "independent_interpolation:future",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "proposal_inactive:FF-D1-PROP-M-GENODENS-001",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "proposal_inactive:FF-D1-PROP-W-GENODENS-001",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "proposal_inactive:FF-D1-PROP-R-GENODENS-001",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "proposal_inactive:FF-D1-PROP-S-GENODENS-001",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "proposal_inactive:FF-D1-PROP-H-GENODENS-001",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "proposal_inactive:FF-D1-PROP-Y-GENODENS-001",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "proposal_inactive:FF-D1-PROP-P-GENODENS-001",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "proposal_inactive:FF-D1-PROP-B-GENODENS-001",
+      "pass": true,
+      "detail": null
+    }
+  ]
+}

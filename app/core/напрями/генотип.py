@@ -41,6 +41,7 @@ Corteva з цього середовища недосяжні: числа ФАО
 станом і воротами НЕ стають — інакше книжковий присуд спирався б на
 джерело, якого ніхто не читав.
 """
+import hashlib
 import json
 import os
 import re
@@ -235,6 +236,19 @@ def характеристики(ідентичність, crop=None):
         return dict(порожньо, state='PASSPORT_CROP_MISMATCH',
                     why='Паспорт стосується іншої культури; збіг назви не дозволяє переносу')
     прочитано = bool(запис.get("primary_source_read"))
+    def fingerprint(value):
+        payload = json.dumps(value, ensure_ascii=False, sort_keys=True,
+                             separators=(",", ":")).encode("utf-8")
+        return hashlib.sha256(payload).hexdigest()
+    provenance = {
+        "library_version": бібліотека().get("library_version"),
+        "library_sha256": fingerprint(бібліотека()),
+        "record_id": к, "record_sha256": fingerprint(запис),
+        "hash_encoding": "CANONICAL_JSON_UTF8_SORTED_KEYS_COMPACT",
+        "hash_scope": "LOCAL_EVIDENCE_RECORD_NOT_SOURCE_DOCUMENT",
+        "source_document_sha256": None,
+        "aliases_for_genotype_kind_only": bool(запис.get("aliases_for_genotype_kind_only")),
+    }
     return {
         "state": ("SOURCED_AND_PRIMARY_READ" if прочитано
                   else "SOURCED_BUT_PRIMARY_NOT_READ"),
@@ -247,6 +261,7 @@ def характеристики(ідентичність, crop=None):
         "genotype_kind": запис.get("genotype_kind"),
         "maturity_group": запис.get("maturity_group"),
         "genotype_id": к,
+        "provenance": provenance,
         "maturity_assignment": запис.get("maturity_assignment"),
         "ploidy": запис.get("ploidy") if прочитано else None,
         "source_class": запис.get("source_class"),

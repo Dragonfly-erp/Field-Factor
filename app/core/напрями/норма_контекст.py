@@ -222,6 +222,8 @@ def build(ц, data, context):
     passport = context.get('genotype_characteristics') or {}
     kind = passport.get('genotype_kind') if passport.get('primary_source_read') else None
     kind_sources = [passport.get('source_url')] if kind else []
+    kind_evidence = [passport] if kind else []
+    kind_origin = 'PRIMARY_PASSPORT' if kind else None
     identity = context.get('genotype_identity') or {}
     if kind is None and identity.get('state') == ГТ.БАГАТО:
         # Several named hybrids do not become ONE genotype. They can share
@@ -231,6 +233,8 @@ def build(ц, data, context):
         if passports and len(kinds) == 1 and None not in kinds and all(p.get('primary_source_read') for p in passports):
             kind = next(iter(kinds))
             kind_sources = [p.get('source_url') for p in passports]
+            kind_evidence = passports
+            kind_origin = 'ALL_RECORDED_NAMES_SHARE_PRIMARY_TYPE'
     # Only explicit passport kind, never deduce F1 from a marketing name.
     subtype = {'F1': 'F1' if crop == 'Ріпак озимий' else 'F1_ГІБРИДНЕ',
                'HYBRID': 'F1' if crop == 'Ріпак озимий' else 'F1_ГІБРИДНЕ',
@@ -245,6 +249,9 @@ def build(ц, data, context):
             subtype = ('F1' if crop == 'Ріпак озимий' else 'F1_ГІБРИДНЕ') if hybrid else (
                 'ПОПУЛЯЦІЙНИЙ' if crop == 'Ріпак озимий' else (
                     'СОРТОВЕ_ДИПЛОЇДНЕ' if 'диплоїд' in raw else None))
+            if subtype is not None:
+                kind_origin = 'RECORDED_TYPE_WORDING'
+                kind_sources, kind_evidence = [], []
     weather = phase_weather(ц, data, context)
     axes = {'field_group': grouping['group'], 'sowing_stage': stage,
             'genotype_subtype': subtype, 'row_spacing_cm': context.get('row_spacing_cm'),
@@ -290,6 +297,11 @@ def build(ц, data, context):
             'emergence_weather': {'past': start_past, 'future': start_future},
             'thermal_sowing_window': thermal,
             'genotype_type_sources': kind_sources,
+            'genotype_type_evidence': {'origin': kind_origin,
+                'recorded_text': context.get('recorded_hybrid'),
+                'identity_state': identity.get('state'),
+                'identity_names': list(identity.get('names') or []),
+                'selected_subtype': subtype, 'passports': kind_evidence},
             'genotype_type_constraint': {'kind':kind, 'ploidy':passport.get('ploidy')},
             'past_axes': axes, 'future_axes': future,
             'sowing_window_source': window_source, 'sowing_window': (window if window_source == 'LOCAL_MEDIAN_TEMPERATURE' else window or WINDOWS.get(crop)),
