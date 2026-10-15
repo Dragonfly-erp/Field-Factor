@@ -715,4 +715,12 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 .е03-decision-parent .е03-petal-money.positive{color:#326c35}
 .е03-decision-parent .е03-petal-money.negative{color:#a4382b}
 .е03-decision-parent .е03-petal-money-reason{font-size:9px;font-weight:400;max-width:none;color:#607065;margin-top:1px}
+.е03-rate-pair,.е03-rate-clarification{margin:14px 0;padding:12px;border:1px solid #d7e2d1;border-radius:10px;background:#f7faf5;overflow-wrap:anywhere}
+.е03-rate-clarification summary{cursor:pointer;font-weight:600}
+.е03-rate-pair form,.е03-rate-clarification form{display:grid;gap:10px;margin-top:10px}
+.е03-rate-pair label,.е03-rate-clarification label{display:grid;gap:4px;font-size:13px}
+.е03-rate-pair input,.е03-rate-pair select,.е03-rate-pair textarea,.е03-rate-clarification input,.е03-rate-clarification select,.е03-rate-clarification textarea{box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:8px;font:inherit;border:1px solid #b8c8b0;border-radius:5px;background:white;color:#263c2a}
+.е03-rate-pair textarea,.е03-rate-clarification textarea{min-height:70px;resize:vertical}
+.е03-rate-pair button,.е03-rate-clarification button{padding:9px 12px;min-height:40px;cursor:pointer}
+.е03-rate-pair button:disabled,.е03-rate-clarification button:disabled{cursor:wait;opacity:.65}
 @media(max-width:760px){.е03-decision-parent[data-f03-group="hybrid"]{max-width:170px}.е03-decision-parent[data-f03-group="hybrid"]>span{max-width:125px}.е03-decision-parent .е03-petal-money{font-size:8px}.е03-decision-parent .е03-petal-money-reason{font-size:7px}}

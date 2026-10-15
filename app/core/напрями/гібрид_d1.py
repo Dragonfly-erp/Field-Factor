@@ -343,6 +343,7 @@ def _зовнішній_ґрунт_для_d1(шар):
 
 def контекст_поля(ц, дані):
     """Усе, за чим світова бібліотека вирішує придатність. Без країни."""
+    from . import уточнення_норми as U
     журнал = дані.операція(ц["field"], ц["season"]) or {}
     ознаки = дані.ознаки(ц["field"]) or {}
     гібрид = (журнал.get("гібрид") or "").strip() or None
@@ -375,6 +376,10 @@ def контекст_поля(ц, дані):
             ц["crop"], getattr(дані, "практика", None)),
         "farm_id": getattr(дані, "farm", None) or getattr(дані.контекст, "farm_id", None),
         "field_id": ц["field"],
+        "rate_clarification": U.describe(
+            (getattr(дані, 'журнал', {}) or {}).get((ц['field'], ц['season'])) or {},
+            (getattr(дані, 'практика', {}) or {}).get(U.KEY, []),
+            ц['field'], ц['crop'], ц['season']),
         "resource_area": {"value": (дані.реєстр.get(ц["field"]) or {}).get("площа_га"),
                           "source": "CANONICAL_FIELD_REGISTRY"},
         "seed_price_records": (getattr(дані, "практика", None) or {}).get("seed_price_records", []),
@@ -3719,6 +3724,14 @@ def оцінити(ц, дані, знак=None):
 
     return {
         "d1_model_version": ВЕРСІЯ,
+        "product_scope": {
+            "version": "D1_RATE_RELEASE_DEC_049",
+            "decision": "DEC-049",
+            "label": "Норма висіву",
+            "active_components": ["SEEDING_DENSITY"],
+            "deferred_components": ["GENOTYPE", "MATURITY", "GENOTYPE_X_DENSITY"],
+            "preserved_results_are_not_release_completion_claims": True,
+        },
         "evidence_version": Н.реєстр().get("model_version"),
         "evidence_registry_schema": Н.реєстр().get("schema"),
         "calculation_scope": "FIELD_CROP_SEASON",

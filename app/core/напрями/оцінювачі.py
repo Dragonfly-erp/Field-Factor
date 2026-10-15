@@ -949,6 +949,8 @@ def гібрид(ц, дані, знак=None):
         "genotype_bipolar_2x2": d1.get("genotype_bipolar_2x2"),
         "genotype_field_application": d1.get("genotype_field_application"),
         "rate_comparison": d1.get("rate_comparison"),
+        "product_scope": d1.get("product_scope"),
+        "rate_clarification": (d1.get("agronomic_context") or {}).get("rate_clarification"),
         "maize_maturity": d1.get("maize_maturity"),
         # ── ЕКСПЕРТНИЙ ВІДГУК НОРМИ · ОКРЕМА ПОВЕРХНЯ ────────────────
         #

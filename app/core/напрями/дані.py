@@ -130,7 +130,8 @@ class Дані:
         if crop and row.get("культура") and row["культура"] != crop:
             return {"source_conflict": "OPERATION_CROP_DIFFERS_FROM_RESOLVED_HISTORY",
                     "recorded_crop": row["культура"], "resolved_crop": crop}
-        return row
+        from . import уточнення_норми as U
+        return U.apply(row, self.практика.get(U.KEY, []), поле, crop, рік)
 
     def колонки_журналу(self):
         return list(self.журнал_колонки)

@@ -1191,7 +1191,7 @@ window.Фактор03 = (() => {
   }
   function coverageMarkup(payload,season) {
     const c=season?.quantitative_coverage||payload?.quantitative_coverage; if(!c)return '';
-    return `<section class="е03-coverage"><h4>Покриття кількісної оцінки</h4><span>${esc(quantityValue(c.numeric_values_computed))} із ${esc(quantityValue(c.quantities_examined))} розглянутих показників обчислено</span><span>${esc(quantityValue(c.quantities_blocked))} заблоковано з причиною</span>${c.conditional_scenarios!==undefined?`<span>Умовних сценаріїв: ${esc(quantityValue(c.conditional_scenarios))}; у грн: ${esc(quantityValue(c.conditional_scenarios_valued))}</span>`:''}${c.d1_low_past_money!==undefined?`<span>Окремі LOW-оцінки впливу D1 на врожай у гривнях (норма висіву): минуле ${esc(c.d1_low_past_money)}, майбутнє ${esc(c.d1_low_future_money)}. Оцінки не складаються. Перевитрата насіння показана окремо у «Норма висіву» та до цього лічильника не входить.</span>`:''}${c.d1_genotype_past_money!==undefined?`<span>Генотип — окрема умовна вартість різниці врожаю: минуле ${esc(c.d1_genotype_past_money)}, майбутнє ${esc(c.d1_genotype_future_money)}.</span><span>Норма за неповних умов — окремі грошові діапазони: минуле ${esc(c.d1_context_past_money)}, майбутнє ${esc(c.d1_context_future_money)}. Це кількість оцінок, не сума гривень.</span>`:''}</section>`;
+    return `<section class="е03-coverage"><h4>Покриття кількісної оцінки</h4><span>${esc(quantityValue(c.numeric_values_computed))} із ${esc(quantityValue(c.quantities_examined))} розглянутих показників обчислено</span><span>${esc(quantityValue(c.quantities_blocked))} заблоковано з причиною</span>${c.conditional_scenarios!==undefined?`<span>Умовних сценаріїв: ${esc(quantityValue(c.conditional_scenarios))}; у грн: ${esc(quantityValue(c.conditional_scenarios_valued))}</span>`:''}${c.d1_low_past_money!==undefined?`<span>Окремі LOW-оцінки впливу D1 на врожай у гривнях (норма висіву): минуле ${esc(c.d1_low_past_money)}, майбутнє ${esc(c.d1_low_future_money)}. Оцінки не складаються. Перевитрата насіння показана окремо у «Норма висіву» та до цього лічильника не входить.</span>`:''}${c.d1_genotype_past_money!==undefined?`${season?.directions?.some(d1RateRelease)?'':`<span>Генотип — окрема умовна вартість різниці врожаю: минуле ${esc(c.d1_genotype_past_money)}, майбутнє ${esc(c.d1_genotype_future_money)}.</span>`}<span>Норма за неповних умов — окремі грошові діапазони: минуле ${esc(c.d1_context_past_money)}, майбутнє ${esc(c.d1_context_future_money)}. Це кількість оцінок, не сума гривень.</span>`:''}</section>`;
   }
   function priceCabinetHoldMarkup(payload) {
     const authority=payload?.price_authority;
@@ -2096,9 +2096,11 @@ window.Фактор03 = (() => {
     event.preventDefault();
     const season=selectedApiSeason(),fieldId=state.field;
     const output=form.querySelector('[data-d1-pair-output]'),button=form.querySelector('button[type="submit"]');
+    if(button.disabled)return;
     if(!season)return;
     const values=new FormData(form);
     const request={господарство:new URLSearchParams(location.search).get('господарство'),поле:fieldId,сезон:Number(season.season),культура:season.crop,знімок:state.screen03.payload?.data_snapshot_id,
+      rate_revision:season.directions?.find(d=>d.direction_key==='hybrid')?.component_assessments?.rate_clarification?.revision??null,
       comparison:{baseline_kind:values.get('baseline_kind'),rate_a:values.get('rate_a')===''?null:Number(values.get('rate_a')),rate_b:Number(values.get('rate_b')),comparator_rationale:values.get('comparator_rationale')}};
     button.disabled=true;output.textContent='Розрахунок тієї самої пари за умовами поля…';
     try {
@@ -2373,10 +2375,58 @@ window.Фактор03 = (() => {
       +`<p class="е03-geno-note">Чотири клітини не складаються і не переносяться одна в одну: кожна стоїть на власному читанні з власним часом, парою, базисом, контекстом і методом. ${esc(apiText(m.why_not_summable)||'')}</p>`
       +`<p class="е03-geno-note">Числа звідси не додаються до чисел норми висіву: це дві різні складові одного рішення, і жодна не постачає іншій ні тонн, ні гривень.</p></section>`;
   }
+  function d1RateRelease(direction) {
+    return direction?.direction_key==='hybrid'
+      &&direction.component_assessments?.product_scope?.version==='D1_RATE_RELEASE_DEC_049';
+  }
+  function d1DirectionLabel(group,direction) {
+    return d1RateRelease(direction)?'Норма висіву':group.label;
+  }
+  function d1RateClarificationMarkup(direction) {
+    if(!d1RateRelease(direction))return '';
+    const c=direction.component_assessments?.rate_clarification;
+    if(!c)return '';
+    const record=c.record||{},active=c.state==='DOCUMENTED_RATE_CLARIFICATION';
+    const notice={SOURCE_CHANGED_RECHECK_REQUIRED:'Первинний запис змінився після уточнення. Використовується новий первинний запис; уточнення потрібно перевірити.',INVALID_CLARIFICATION:'Уточнення не пройшло перевірку. Використовується первинний запис.',ORIGINAL_RESTORED:'Уточнення скасовано. Використовується первинний запис.'}[c.state]||'';
+    return `<details class="е03-rate-clarification"><summary>Уточнити записану норму та зберегти джерело</summary>
+      <p>Первинний запис: <b>${esc(c.original_value??'не записано')} ${esc(c.original_unit||'')}</b>. ${active?`Діє уточнення: <b>${esc(record.value)} ${esc(record.unit)}</b>.`:''}</p>
+      ${record.revision?`<p>Остання дія: ${record.action==='restore'?'повернення до первинного запису':'уточнення'}. Джерело: ${esc(record.source_locator)}; автор: ${esc(record.author)}; ${esc(record.recorded_at)}.</p>`:''}
+      ${notice?`<p role="status">${esc(notice)}</p>`:''}
+      <p>Укажіть фактичну норму з журналу або підтвердженого документа. Для пробного розрахунку використовуйте порівняння A → B нижче. Мішки спочатку переведіть у фізичну одиницю за документованим фасуванням і площею; підставу переводу внесіть у джерело.</p>
+      <form data-d1-rate-fact data-revision="${esc(c.revision||'')}" data-source-hash="${esc(c.source_operation_sha256)}">
+        <label>Дія <select name="action"><option value="save">Зберегти уточнення</option>${c.revision?'<option value="restore">Повернути первинний запис</option>':''}</select></label>
+        <label>Фактична норма <input name="value" type="number" min="0.000001" step="any" aria-label="Уточнена норма висіву"></label>
+        <label>Одиниця <select name="unit">${(c.allowed_units||[]).map(unit=>`<option>${esc(unit)}</option>`).join('')}</select></label>
+        <label>Джерело і підстава уточнення <textarea name="source_locator" required maxlength="2000" placeholder="Документ, дата, аркуш або рядок; підстава переводу одиниць"></textarea></label>
+        <label>Хто підтвердив <input name="author" required maxlength="2000"></label>
+        <button type="submit">Зберегти й перерахувати</button><p data-d1-rate-fact-status role="status" aria-live="polite"></p>
+      </form><p>Первинний журнал та історія уточнень зберігаються. Зміна стосується лише цього поля, культури й сезону; після нового імпорту уточнення перевіряється повторно. Дати й аналізи уточнюйте у первинних джерелах із повторним імпортом. Відсутні історичні спостереження не вигадуються.</p></details>`;
+  }
+  async function submitD1RateFact(event) {
+    const form=event.target.closest('[data-d1-rate-fact]');if(!form)return;
+    event.preventDefault();
+    const season=selectedApiSeason(),fieldId=state.field;if(!season)return;
+    const values=new FormData(form),output=form.querySelector('[data-d1-rate-fact-status]'),button=form.querySelector('button[type="submit"]');
+    if(button.disabled)return;
+    const request={господарство:new URLSearchParams(location.search).get('господарство'),поле:fieldId,сезон:Number(season.season),культура:season.crop,
+      clarification:{action:values.get('action'),value:values.get('value')===''?null:Number(values.get('value')),unit:values.get('unit'),source_locator:values.get('source_locator'),author:values.get('author'),expected_revision:form.dataset.revision||null,source_operation_sha256:form.dataset.sourceHash}};
+    button.disabled=true;output.textContent='Зберігаю джерело й уточнення…';
+    try {
+      const response=await fetch('/api/d1-уточнення-норми',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(request)});
+      if(!response.ok)throw Error(`HTTP ${response.status}`);
+      const result=await response.json();
+      if(!result.гаразд)throw Error(result.чому||'Уточнення не записано');
+      // Peer contrasts also depend on this record: invalidate this page's farm cache.
+      screen03Cache.clear();
+      if(state.field===fieldId&&form.isConnected){state.screen03={...state.screen03,status:'idle'};loadScreen03(fieldId);refreshProfile();}
+    }catch(error){if(form.isConnected)output.textContent='Не збережено: '+error.message;}
+    finally{button.disabled=false;}
+  }
   function d1RateChildMarkup(direction) {
     if(direction?.direction_key!=='hybrid')return '';
-    const chosen=d1RateChildren.includes(state.decisionChild)?state.decisionChild:null;
-    const chips=`<div class="е03-rate-children">${d1RateChildren.map(child=>`<button type="button" data-f03-child="${esc(child)}" aria-pressed="${chosen===child}">${esc(child)}</button>`).join('')}</div>`;
+    const rateRelease=d1RateRelease(direction);
+    const chosen=rateRelease?'Норма висіву':d1RateChildren.includes(state.decisionChild)?state.decisionChild:null;
+    const chips=rateRelease?'<p class="е03-rate-hint">Поточна D1: норма висіву, умови та окремі минулий і майбутній результати. Генотип і каталоги відкладено.</p>':`<div class="е03-rate-children">${d1RateChildren.map(child=>`<button type="button" data-f03-child="${esc(child)}" aria-pressed="${chosen===child}">${esc(child)}</button>`).join('')}</div>`;
     if(chosen==='Гібрид / сорт')
       return `${chips}${d1GenotypeChildMarkup(direction)}${d1FieldGenotypeMarkup(direction)}${d1GenotypeMatrixMarkup(direction)}${d1InteractionMarkup(direction)}`;
     if(chosen!=='Норма висіву')return `${chips}${chosen?`<p class="е03-rate-hint">Для «${esc(chosen)}» окремий розрахунок ще не відкритий: показано загальну оцінку напряму.</p>`:''}`;
@@ -2395,16 +2445,16 @@ window.Фактор03 = (() => {
        норма». Підпис не рятує: у вужчому поданні власника читач однаково
        бачить ЧИСЛО поруч із заголовком «Норма висіву» й забирає його з
        собою. Тому тут лишаються лише СЛОВА: де це число живе. */
-    const чуже=isApiNumber(напряму.signed_t_ha)
+    const чуже=!rateRelease&&isApiNumber(напряму.signed_t_ha)
       ? `<p class="е03-rate-foreign">Складова «${esc(d1Component(напряму.rests_on_component)||'інша')}» оцінюється у своїй дитині рішення. Її число тут не наводиться: воно не є результатом норми висіву.</p>`:'';
     /* КОНТЕКСТ ЗАПИСАНОЇ НОРМИ ПОВЕРТАЄТЬСЯ В ЦЮ ДИТИНУ. Він жив лише
        в `d1Markup`, а той під цією дитиною пригнічений — тобто агроном
        бачив чотири чесні відсутності й ВТРАЧАВ записану норму, її
        одиницю та кількість порівнянних полів. Функція читається без
        змін: вона нічого не призначає. */
-    const контекст=d1PeerPatternMarkup(direction)+d1WorkbookTableMarkup(direction)
+    const контекст=d1RateClarificationMarkup(direction)+d1PeerPatternMarkup(direction)+d1WorkbookTableMarkup(direction)
       +d1ExpertMarkup(direction)+d1RatePairMarkup(direction);
-    return `${chips}<section class="е03-rate-2x2"><h4>Норма висіву · минуле та майбутнє, за походженням доказу</h4>${контекст}${практика}<div class="е03-rate-grid">${d1RatePoleMarkup(matrix,'PAST_HISTORICAL','past')}${d1RatePoleMarkup(matrix,'FUTURE_CONDITIONAL','future')}</div>${d1InteractionMarkup(direction)}<p class="е03-rate-note">Чотири клітини не складаються: минуле й майбутнє відповідають на різні питання, а два походження — це два прочитання того самого. ${matrix.origins_disagree?'<b>Походження не згодні між собою — обидва показані як є, без усереднення.</b>':''}</p></section>${чуже}`;
+    return `${chips}<section class="е03-rate-2x2"><h4>Норма висіву · минуле та майбутнє, за походженням доказу</h4>${контекст}${практика}<div class="е03-rate-grid">${d1RatePoleMarkup(matrix,'PAST_HISTORICAL','past')}${d1RatePoleMarkup(matrix,'FUTURE_CONDITIONAL','future')}</div>${rateRelease?'':d1InteractionMarkup(direction)}<p class="е03-rate-note">Чотири клітини не складаються: минуле й майбутнє відповідають на різні питання, а два походження — це два прочитання того самого. ${matrix.origins_disagree?'<b>Походження не згодні між собою — обидва показані як є, без усереднення.</b>':''}</p></section>${чуже}`;
   }
   /* ── ДИТИНА НОРМИ БАЧИТЬ ЛИШЕ ЧИСЛА НОРМИ ─────────────────────────
      Пригнічення одного `d1Markup` НЕ прибирало суперечливий вторинний
@@ -2646,8 +2696,8 @@ window.Фактор03 = (() => {
        читає напрям, мусить читати вже звужений вид, інакше секція
        «Майбутнє поліпшення й економіка» посилалась би на сценарії, яких
        у цій деталі не показано. */
-    const rateChild=state.decisionChild==='Норма висіву'&&direction.direction_key==='hybrid';
-    const genotypeChild=state.decisionChild==='Гібрид / сорт'&&direction.direction_key==='hybrid';
+    const rateChild=d1RateRelease(direction)||state.decisionChild==='Норма висіву'&&direction.direction_key==='hybrid';
+    const genotypeChild=!d1RateRelease(direction)&&state.decisionChild==='Гібрид / сорт'&&direction.direction_key==='hybrid';
     if(direction.direction_key==='hybrid'&&!rateChild&&!genotypeChild
         &&direction.component_assessments?.rate_expert_response?.owner_matrix_version){
       // The component readings are authoritative. A legacy combined effect
@@ -2677,7 +2727,7 @@ window.Фактор03 = (() => {
     const голова=genotypeChild
       ? `<div><h3>Гібрид / сорт</h3><p>Паспорт і оцінки цієї складової. Висновок про норму висіву показано окремо.</p></div>`
       : rateChild
-      ? `<div><h3>${esc(direction.direction_label||apiLabel(direction.direction_key))} · норма висіву</h3><p>Показано записану норму та її оцінки. Гібрид / сорт оцінюється в окремій складовій.</p></div><span class="е03-status unknown">умовна експертна оцінка · низька доказовість</span>`
+      ? `<div><h3>${d1RateRelease(direction)?'Норма висіву':esc(direction.direction_label||apiLabel(direction.direction_key))+' · норма висіву'}</h3><p>Показано записану норму, умови та підстави окремих оцінок.</p></div><span class="е03-status unknown">умовна експертна оцінка · низька доказовість</span>`
       : `<div><h3>${esc(direction.direction_label||apiLabel(direction.direction_key))}</h3><p>Оцінка: <b>${esc(apiText(direction.assessment_direction)||'не встановлено')}</b> · ${esc(apiText(direction.assessment_scope)||'обсяг оцінки не вказано')}</p></div><span class="е03-status ${String(direction.assessment_direction||'').toLowerCase()}">${esc(apiText(direction.evaluation_state)||'стан не вказано')}</span>`;
     const свідч=(назва,ключ,тон)=>evidenceMarkup(назва,
       rateChild?d1RateOwnedEvidence(direction[ключ]).свої:genotypeChild?(direction[ключ]||[]).filter(e=>e.component==='GENOTYPE'||e.is_shared_context===true):direction[ключ],тон);
@@ -2690,6 +2740,7 @@ window.Фактор03 = (() => {
     return `<div class="е03-direction-detail"><div class="е03-detail-head">${голова}</div>${d1RateChildMarkup(direction)}${d1MovedOutNote(вид)}${rateChild||genotypeChild?'':d1Markup(direction)}${observationFactsMarkup(direction)}${quantitiesMarkup(вид)}${scopeNoticeMarkup(direction)}${свідч('Сприятливі свідчення','positive_evidence','positive')}${свідч('Обмежувальні свідчення','negative_evidence','negative')}${свідч('Нейтральні / діагностичні свідчення','neutral_evidence','neutral')}${свідч('Що не встановлено','unknown_evidence','unknown')}${rateChild?d1RateEvidenceNote(direction):''}${genotypeChild?'':effectMarkup(вид)+scenarioMarkup(вид)}${actionMarkup(direction)}<section class="е03-opportunity"><h4>Майбутнє поліпшення й економіка</h4><p>${esc(opportunityNote)}</p>${clientApplicability||clientRisk?`<small>${esc([clientApplicability,clientRisk].filter(Boolean).join(' '))}</small>`:''}</section>${missing.length?`<details class="е03-missing"><summary>Чому частина оцінки не встановлена</summary><ul>${missing.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></details>`:''}<details class="е03-provenance"><summary>Джерело та часові межі</summary><p>${esc(provenance||'Джерело й часові межі не деталізовано у клієнтській формі.')}</p></details></div>`;
   }
   function decisionDisplayAssessment(direction) {
+    if(d1RateRelease(direction))return {state:'UNKNOWN',label:'Минуле та майбутнє'};
     if(direction?.direction_key==='hybrid'&&direction.component_assessments?.rate_expert_response?.owner_matrix_version)
       return {state:'UNKNOWN',label:'Оцінки складових'};
     const assessment=direction?.assessment_direction||'UNKNOWN';
@@ -2719,7 +2770,7 @@ window.Фактор03 = (() => {
       return `<small class="е03-petal-money ${tone}" title="${esc(reason||'Умовна валова оцінка норми висіву. Не доведений збиток і не чистий прибуток. Деталі — у складовій «Норма висіву».')}">${esc(label)}: <b>${esc(value??'не розраховано')}</b></small>`;
     }).join('');
     const g=direction.component_assessments?.genotype_bipolar_2x2;
-    const geno=g?.conditional_money_policy?'<small>Генотип · умовна вартість різниці врожаю · LOW</small>'+[['past','Минуле'],['future','Майбутнє']].map(([pole,label])=>{
+    const geno=!d1RateRelease(direction)&&g?.conditional_money_policy?'<small>Генотип · умовна вартість різниці врожаю · LOW</small>'+[['past','Минуле'],['future','Майбутнє']].map(([pole,label])=>{
       const m=g[pole]?.INTERNAL_FARM_EVIDENCE?.conditional_money_valuation||{};
       const value=m.money_withheld_because?null:d1SignedMoney(m.signed_uah_per_ha,2);
       return `<small class="е03-petal-money" title="${esc(m.money_withheld_because||'Окрема умовна вартість. Деталі — у складовій «Гібрид/сорт».')}">${esc(label)}: <b>${esc(value??'не розраховано')}</b></small>`;
@@ -2737,7 +2788,7 @@ window.Фактор03 = (() => {
     const rings=[45,90,135,180].map(rad=>`<circle cx="${cx}" cy="${cy}" r="${rad}" fill="none" stroke="#e3ebe0"/>`).join('');
     const spokes=decisionGroups.map((_,i)=>{const q=point(i,190);return `<line x1="${cx}" y1="${cy}" x2="${q[0]}" y2="${q[1]}" stroke="#cbdcc8" stroke-width="1"/>`;}).join('');
     const markerColor=assessment=>assessment==='LIMITING'?'#c84334':assessment==='FAVORABLE'?'#4d8d43':assessment==='UNKNOWN'?'#aebbaa':'#c79742';
-    const marks=decisionGroups.map((group,i)=>{const item=byKey.get(group.key),display=decisionDisplayAssessment(item),assessment=display.state,q=point(i,132);return `<circle cx="${q[0]}" cy="${q[1]}" r="6" fill="${markerColor(assessment)}"><title>${esc(group.label)}: ${esc(display.label)}</title></circle>`;}).join('');
+    const marks=decisionGroups.map((group,i)=>{const item=byKey.get(group.key),display=decisionDisplayAssessment(item),assessment=display.state,q=point(i,132);return `<circle cx="${q[0]}" cy="${q[1]}" r="6" fill="${markerColor(assessment)}"><title>${esc(d1DirectionLabel(group,item))}: ${esc(display.label)}</title></circle>`;}).join('');
     // D1 v2 is navigated through its two component cards, not legacy actions.
     const componentNavigation=selected?.direction_key==='hybrid'&&selected.component_assessments?.rate_expert_response?.owner_matrix_version;
     const actions=componentNavigation?[]:selected?.possible_actions||[];
@@ -2745,7 +2796,7 @@ window.Фактор03 = (() => {
     const parent=point(decisionGroups.findIndex(group=>group.key===selected?.direction_key),r);
     const lines=actions.length?`<path d="M ${parent[0]} ${parent[1]} L 680 325" fill="none" stroke="#86aa7b" stroke-width="2"/><line x1="680" y1="${leaves[0]}" x2="680" y2="${leaves.at(-1)}" stroke="#b9d2b3" stroke-width="2"/>${leaves.map(y=>`<line x1="680" y1="${y}" x2="${leafX-23}" y2="${y}" stroke="#b9d2b3" stroke-width="1.5"/>`).join('')}`:'';
     const svg=`<svg viewBox="0 0 880 600" role="img" aria-label="Девʼять напрямів аналізу поля; кільця — структура огляду, колір точки — стан API, праворуч — інструменти вибраного напряму"><circle cx="${cx}" cy="${cy}" r="192" fill="#f7faf5"/>${rings}${spokes}${marks}${lines}</svg>`;
-    const parents=decisionGroups.map((group,i)=>{const item=byKey.get(group.key),q=point(i,r),display=decisionDisplayAssessment(item),assessment=display.state,facts=(item?.positive_evidence||[]).length+(item?.negative_evidence||[]).length+(item?.neutral_evidence||[]).length+(item?.unknown_evidence||[]).length;return `<button type="button" class="е03-decision-parent ${String(assessment).toLowerCase()}" data-f03-group="${group.key}" style="left:${(q[0]/880*100).toFixed(2)}%;top:${(q[1]/600*100).toFixed(2)}%" aria-pressed="${group.key===selected?.direction_key}" aria-label="${esc(group.label)}: ${esc(display.label)}"${group.key==='hybrid'?' aria-describedby="е03-d1-petal-money"':''}><i class="е03-decision-halo" style="${decisionHalo(group)}"></i><span>${esc(group.label)}<small>${esc(display.label)}</small>${d1PetalMoneyMarkup(item)}</span><em>+${facts}</em></button>`;}).join('');
+    const parents=decisionGroups.map((group,i)=>{const item=byKey.get(group.key),q=point(i,r),display=decisionDisplayAssessment(item),assessment=display.state,facts=(item?.positive_evidence||[]).length+(item?.negative_evidence||[]).length+(item?.neutral_evidence||[]).length+(item?.unknown_evidence||[]).length;return `<button type="button" class="е03-decision-parent ${String(assessment).toLowerCase()}" data-f03-group="${group.key}" style="left:${(q[0]/880*100).toFixed(2)}%;top:${(q[1]/600*100).toFixed(2)}%" aria-pressed="${group.key===selected?.direction_key}" aria-label="${esc(d1DirectionLabel(group,item))}: ${esc(display.label)}"${group.key==='hybrid'?' aria-describedby="е03-d1-petal-money"':''}><i class="е03-decision-halo" style="${decisionHalo(group)}"></i><span>${esc(d1DirectionLabel(group,item))}<small>${esc(display.label)}</small>${d1PetalMoneyMarkup(item)}</span><em>+${facts}</em></button>`;}).join('');
     const satellites=actions.map((action,i)=>`<button type="button" class="е03-decision-leaf" data-f03-action="${esc(action.action_id)}" style="left:${(leafX/880*100).toFixed(2)}%;top:${(leaves[i]/600*100).toFixed(2)}%" aria-pressed="${String(action.action_id)===String(state.decisionAction)}"><i></i><span>${esc(actionDisplayName(action))}</span><small>${esc(apiText(action.lifecycle_state)||'кандидат')}</small></button>`).join('');
     const moneyText=payload.money_present?'Грошовий шар доступний, але кожна оцінка окремо проходить перевірку референсу, ціни та моделі. Історична оцінка не перетворюється на майбутню вигоду.':'Грошовий шар для цього поля недоступний; нулі не підставляються.';
     return `<section class="е03-money-api"><div class="е03-money-heading"><div><h3>Гроші й рішення</h3><p>Історичний результат, доказові напрями й майбутня дія показані окремо.</p></div><span>Сезон ${esc(season.season)} · ${esc(season.crop||'')}</span></div>${signedYieldMarkup()}${priceCabinetHoldMarkup(payload)}<div class="е03-decision-layout"><div class="е03-decision-board"><div class="е03-decision-graph">${svg}<div class="е03-decision-center"><strong>ІНСТРУМЕНТИ<br>ДЛЯ ПОЛЯ</strong><small>9 напрямів<br>для перевірки</small></div>${parents}${satellites}</div></div><div class="е03-decision-detail">${apiDirectionDetail(selected)}</div></div><div class="е03-money-boundary"><b>Грошова межа</b><span>${esc(moneyText)}</span></div></section>`;
@@ -2864,7 +2915,6 @@ window.Фактор03 = (() => {
   function repaint() {
     if(С.екран!=='03')return;
     const host=document.getElementById('екран');
-    host.addEventListener('submit',e=>{if(С.екран==='03')submitD1RatePair(e);});
     const top=host?.scrollTop||0;
     const listTop=host?.querySelector('.е03-table-scroll')?.scrollTop||0;
     малювати();
@@ -2935,6 +2985,7 @@ window.Фактор03 = (() => {
     if(state.bound)return;
     state.bound=true;
     const host=document.getElementById('екран');
+    host.addEventListener('submit',e=>{if(С.екран==='03'){submitD1RatePair(e);submitD1RateFact(e);}});
     host.addEventListener('click',e=>{
       if(С.екран!=='03')return;
       const b=e.target.closest('[data-f03-field],[data-f03-step],[data-f03-tab],[data-f03-factor-tab],[data-f03-season],[data-f03-api-season],[data-f03-group],[data-f03-child],[data-f03-action],[data-f03-soil],[data-f03-operations],[data-f03-reading],[data-f03-next],[data-f03-list-toggle]');

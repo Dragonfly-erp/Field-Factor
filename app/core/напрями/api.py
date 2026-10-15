@@ -573,6 +573,10 @@ def порівняння_норми(корінь_картотеки, запит)
     if len(directions) != 1:
         return {'є': False, 'стан': 'NO_D1_RESULT', 'чому': 'Для цього поля немає результату D1'}
     components = directions[0]['component_assessments']
+    current_revision = (components.get('rate_clarification') or {}).get('revision')
+    if запит.get('rate_revision') != current_revision:
+        return {'є': False, 'стан': 'RATE_CLARIFICATION_CHANGED',
+                'чому': 'Записану норму уточнено. Оновіть картку перед порівнянням'}
     prepared = components.get('rate_comparison') or {}
     request = запит.get('comparison')
     if not isinstance(request, dict) or set(request) - {'baseline_kind','rate_a','rate_b','comparator_rationale'}:
@@ -583,3 +587,38 @@ def порівняння_норми(корінь_картотеки, запит)
             'поле': payload['поле'], 'культура': запит['культура'], 'сезон': season,
             'знімок': payload['знімок'], 'comparison': result,
             'field_inputs_changed': False}
+
+
+def уточнити_норму(корінь_картотеки, запит):
+    """Persist one documented fact; scenario A/B stays in the read-only route."""
+    from . import уточнення_норми as U, дані as D
+    if not isinstance(запит, dict) or set(запит) - {
+            'господарство', 'поле', 'культура', 'сезон', 'clarification'} or not all(
+            isinstance(запит.get(k), str) and запит[k].strip()
+            for k in ('господарство', 'поле', 'культура')):
+        return {'гаразд': False, 'чому': 'Потрібні господарство, поле, культура та сезон'}
+    season = запит.get('сезон')
+    if isinstance(season, bool) or not isinstance(season, int):
+        return {'гаразд': False, 'чому': 'Сезон має бути цілим роком'}
+    payload = поле(корінь_картотеки, запит['поле'], запит['господарство'])
+    if not payload.get('є'):
+        return {'гаразд': False, 'чому': payload.get('чому', 'Поле не знайдено')}
+    crop, field = запит['культура'], payload['поле']
+    matches = [s for s in payload['екран_03']['seasons']
+               if s['season'] == season and s['crop'] == crop]
+    if len(matches) != 1:
+        return {'гаразд': False, 'чому': 'Культура й сезон не належать вибраному полю'}
+    try:
+        with U.LOCK:
+            journal, _ = D.журнал_операцій(корінь_картотеки)
+            row = journal.get((field, season)) or {}
+            if row.get('культура') and row['культура'] != crop:
+                raise ValueError('Спочатку узгодьте культуру первинного запису з історією поля')
+            record = U.write(корінь_картотеки, запит['господарство'], field, crop,
+                             season, row, запит.get('clarification'))
+    except (ValueError, OSError) as error:
+        return {'гаразд': False, 'стан': 'CLARIFICATION_NOT_WRITTEN', 'чому': str(error)}
+    скинуто = скинути_кеш(корінь_картотеки, запит['господарство'])
+    return {'гаразд': True, 'стан': 'WRITTEN', 'поле': field, 'сезон': season,
+            'культура': crop, 'запис': record, 'кеш_скинуто': скинуто,
+            'первинний_журнал_збережено': True}
