@@ -27,6 +27,7 @@ from app.core.напрями.дані import r_bool as НД_r_bool
 from app.core.напрями import кількісно as КВ
 from app.core.напрями import наука as Н
 from app.core.напрями import норма_книга as КНИГА
+from app.core.напрями import подія_сівби as ПСВ
 from app.core.напрями import часові_читання as ЧЧ
 from app.core.напрями import (АВТОРИТЕТ_ПОПЕРЕДНІЙ, БЕЗ_АГРОВІКНА, БЕЗ_ВХОДУ,
                               БЕЗ_ЖУРНАЛУ, БЕЗ_ЗОНАЛЬНОГО_ВІДГУКУ,
@@ -1088,21 +1089,53 @@ def сівба(ц, дані):
     }
     журнал = дані.операція(ц["field"], ц["season"]) or {}
     погода = дані.погода(ц["field"], ц["crop"], ц["season"]) or {}
-    дата = журнал.get("дата_посіву") or погода.get("дата_посіву")
-    джерело_дати = (журнал.get("джерело_дати_посіву")
-                    or погода.get("джерело_вікна"))
+    # ── ПЕРЕВІРЕНИЙ ФАКТИЧНИЙ КОНТЕКСТ D2 · E1b ─────────────────────────
+    #
+    # ЩО ЦЕ ВИПРАВЛЯЄ. Тут стояв власний предикат фактичності дати
+    # (`факт`/`фактична`/`журнал`), якому не відповідало жодне джерело
+    # цього господарства, і погодний fallback: коли журналу не було,
+    # датою ставала `дата_посіву` погодного агрегату — а вона на 531
+    # поле-сезоні є МЕДІАНОЮ по культурі. Присуд джерельного вікна
+    # рахувався саме на цій медіані.
+    #
+    # Тепер подію, походження й придатність дати називає перевірений
+    # селектор D2. Реконструйована дата лишається видимою, але вже не як
+    # дата події: вона супроводжує стан сходів, і тільки його.
+    подія_d2 = ПСВ.для_цілі(ц["field"], ц["crop"], ц["season"], дані)
+    фактична = bool(подія_d2.get("factual_sowing_date_is_available"))
+    факт_день = подія_d2.get("factual_single_day")
+    факт_інтервал = подія_d2.get("factual_interval")
+    джерело_дати = ((подія_d2.get("target_event") or {})
+                    .get("date_provenance", {}).get("stated_provenance")
+                    or журнал.get("джерело_дати_посіву"))
+    реконструйована = погода.get("дата_посіву")
+    # Дата, яку напрям має право назвати датою цього посіву.
+    дата = факт_день or (факт_інтервал or {}).get("from")
     норма = журнал.get("норма_висіву")
-    фактична = str(джерело_дати or "").strip().lower() in (
-        "факт", "фактична", "журнал")
     о.observations.append({
         "what": "sowing record of this field-season",
         "sowing_date": дата, "sowing_date_source": джерело_дати,
         "sowing_date_is_recorded_fact": фактична,
+        "sowing_date_value_state": подія_d2.get("factual_date_value_state"),
+        "sowing_date_interval": факт_інтервал,
+        "why_no_factual_sowing_date": подія_d2.get("no_factual_date_reason"),
         "seeding_rate": норма,
         "seeding_rate_text": журнал.get("норма_висіву_текстом"),
         "origin_type": E.OriginType.OBSERVED_RECORD})
+    if реконструйована and not фактична:
+        о.observations.append({
+            "what": "a sowing date reconstructed from the weather aggregate",
+            "reconstructed_date": реконструйована,
+            "reconstruction_source": погода.get("джерело_вікна"),
+            "it_is_not_the_sowing_date_of_this_event": True,
+            "used_only_for": "the establishment-condition narrative",
+            "origin_type": E.OriginType.MODELLED_ESTIMATE})
 
-    if not дата:
+    # Поріг раннього виходу той самий, що й раніше: у цього поле-сезону
+    # немає ЖОДНОГО запису про дату — ні в журналі, ні в погодному
+    # агрегаті. Непридатний запис раннім виходом не стає: його причина
+    # має бути видимою, а не зникнути разом із напрямом.
+    if not (дата or реконструйована or журнал.get("дата_посіву")):
         о.state = НЕ_ОЦІНЕНО
         о.direction = НЕВІДОМО
         о.missing_inputs.append("sowing_date")
@@ -1111,6 +1144,7 @@ def сівба(ц, дані):
             "what_is_missing": "no sowing date for this field-season",
             "consequence": "the agronomic window cannot be compared at all"})
         о.unknown.append({"what": "sowing timing", "why": "no date recorded"})
+        о.components = dict(о.components or {}, d2_sowing_event=подія_d2)
         return о
 
     # Стан старту приходить із канонічних оцінок P1: холодний ґрунт і сухе
@@ -1200,8 +1234,15 @@ def сівба(ц, дані):
     #
     # Що НЕ змінилось: ΔY тут не народжується й далі. Вікно каже, чи
     # дата в межах джерела, а не скільки центнерів це коштувало.
+    #
+    # E1b · ПРИСУД ВІКНА СТОЇТЬ ЛИШЕ НА ФАКТИЧНІЙ ДАТІ. `з_датами` і далі
+    # означає «ця культура має машинозчитні вікна» — тому всі причини
+    # відсутності лишаються такими самими правдивими, як були. Присуд же
+    # зʼявляється тільки тоді, коли є записана придатна дата: вікно,
+    # порівняне з медіаною по культурі, не є твердженням про цей посів.
     вікна = КНИГА.дата_у_вікнах(ц["crop"], дата)
     з_датами = [в for в in вікна if в["state"] == "EXTRACTED"]
+    присуди = з_датами if дата else []
     # ── ТОНКИЙ ЧИТАЛЬНИЙ АДАПТЕР СПІЛЬНОГО КОНТЕКСТУ · §11, A18 ──────
     #
     # «Сівба» бачить ТУ САМУ адресу контексту, що й D1, і той самий
@@ -1209,14 +1250,18 @@ def сівба(ц, дані):
     # норми вдруге не бронюється: один effect ID, не два.
     о.components = dict(о.components or {}, **{
         "d1_shared_context_adapter": адаптер_сівби(ц, дані),
+        # E1b · перевірений фактичний контекст D2 поруч із рештою:
+        # актуальна подія поля, походження й придатність дати, версії
+        # входу й механізму читання. Чисел тут немає.
+        "d2_sowing_event": подія_d2,
     })
-    if з_датами:
+    if присуди:
         о.components = dict(о.components, **{
             "sourced_sowing_windows": вікна,
             "sowing_date_vs_sourced_windows": [
                 {"rule_id": в["rule_id"], "window_text": в["window_text"],
                  "verdict": в["verdict"], "rule_status": в["rule_status"]}
-                for в in з_датами],
+                for в in присуди],
             "windows_are_not_averaged_into_one": True,
             "why_not_averaged": "DT03 прямо каже, що дорадчий оптимум не "
                                 "скасовує ширшого допустимого вікна, а DT02 "
@@ -1233,7 +1278,7 @@ def сівба(ц, дані):
                     "canonical seeding matrix",
             "authority": КНИГА.М.версія(),
             "windows": [{"rule_id": в["rule_id"], "verdict": в["verdict"]}
-                        for в in з_датами],
+                        for в in присуди],
             # Вікна `DT*` — оголошені правила затвердженої книги, а не
             # спостереження й не модельна оцінка.
             "origin_type": E.OriginType.NORMATIVE_RULE})
@@ -1308,7 +1353,8 @@ def сівба(ц, дані):
             "this crop"),
     })
 
-    о.quantities = КВ.сівба_кількісно(дата, джерело_дати, норма, фактична)
+    о.quantities = КВ.сівба_кількісно(дата, джерело_дати, норма, фактична,
+                                      придатність=подія_d2)
     о.missing_reasons.append({
         "reason": БЕЗ_МОДЕЛІ,
         "what_is_missing": "no published function mapping sowing date or "

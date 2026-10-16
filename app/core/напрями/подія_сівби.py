@@ -101,6 +101,22 @@ import re
 НИЗЬКА = "низька"
 
 
+def _знімок(дані):
+    """Відпечаток знімка · із входу прогону, інакше з контексту.
+
+    Прогін оголошує відпечаток входом, і це авторитетне значення. Стислі
+    контексти його не несуть, тому друге джерело назване явно, а не
+    домислене.
+    """
+    return getattr(дані, "знімок", None) or getattr(дані.контекст, "знімок",
+                                                    None)
+
+
+def _ферма(дані):
+    return getattr(дані, "farm", None) or getattr(дані.контекст, "farm_id",
+                                                  None)
+
+
 def роль_події(статус_y0):
     """Статус чинного Y0 → роль події для D2. Невідоме не стає завершеним."""
     return РОЛІ_Y0.get(статус_y0, НЕВІДОМА)
@@ -198,10 +214,24 @@ def походження_дати(рядок_журналу):
 ПІЗНІШЕ_СЕЗОНУ = "SOWING_IS_AFTER_THE_HARVEST_SEASON"
 ДЖЕРЕЛО_СУПЕРЕЧИТЬ = "SOURCE_VALUE_DISAGREES_WITH_NORMALISED_DATE"
 ІНТЕРВАЛ_НЕОДНОЗНАЧНИЙ = "INTERVAL_RECORD_IS_AMBIGUOUS"
+МЕЖА_НЕ_КАЛЕНДАРНА = "INTERVAL_BOUNDARY_IS_NOT_A_VALID_CALENDAR_DATE"
+ДВІ_АЛЬТЕРНАТИВИ = "TWO_ALTERNATIVE_DATES_ARE_NOT_AN_INTERVAL"
+ЗВʼЯЗКА_НЕ_РОЗПІЗНАНА = "INTERVAL_CONNECTOR_NOT_RECOGNISED"
 ДАТИ_НЕМАЄ = "NO_DATE_IN_THE_RECORD"
 
 ПРИДАТНІ_СТАНИ = frozenset({ОДИН_ДЕНЬ, ОДИН_ДЕНЬ_ПО_ВИПРАВЛЕННІ, ІНТЕРВАЛ})
 _ISO = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+# ОГОЛОШЕНІ ЗВʼЯЗКИ МІЖ ДВОМА ДАТАМИ · із відмовою за замовчуванням.
+#
+# Дві дати в записі не означають інтервал самі собою. «18 або 22» — це
+# дві АЛЬТЕРНАТИВИ: сіяли в один із цих днів, і який саме — невідомо.
+# Суцільний інтервал означає, що сівба тривала всі дні між межами. Ці
+# два випадки не можна зливати, тому звʼязку між датами призначається
+# роль лише з оголошеного переліку, а нерозпізнана звʼязка не стає
+# інтервалом.
+ЗВʼЯЗКИ_ІНТЕРВАЛУ = ("–", "—", "-", "‒", "..", "...", "по", "до")
+ЗВʼЯЗКИ_АЛЬТЕРНАТИВ = ("або", "чи", "/", ",", ";", "|")
 
 
 def _календарні(текст):
@@ -220,6 +250,58 @@ def _календарні(текст):
         except ValueError:
             дати.append(None)
     return знайдено, дати
+
+
+def _звʼязка(текст):
+    """Що саме стоїть МІЖ двома датами запису.
+
+    Дивимось на підрядок між двома знайденими датами, а не на весь текст:
+    дефіс є в кожній ISO-даті, і шукати його всередині всього значення
+    означало б знайти його завжди.
+    """
+    збіги = list(_ISO.finditer(текст or ""))
+    if len(збіги) != 2:
+        return None
+    між = (текст[збіги[0].end():збіги[1].start()] or "").strip().lower()
+    if між in ЗВʼЯЗКИ_ІНТЕРВАЛУ:
+        return "RANGE"
+    if між in ЗВʼЯЗКИ_АЛЬТЕРНАТИВ:
+        return "ALTERNATIVES"
+    return "UNRECOGNISED"
+
+
+def _дві_дати(текст, основа):
+    """Дві дати тексту → інтервал, альтернативи або названа відмова.
+
+    Некоректна межа НЕ відкидається мовчки: вона має власний стан. Якщо
+    межа не є календарним днем, інтервалу немає — навіть коли друга межа
+    випадково дорівнює нормалізованому дню.
+    """
+    форми, дати = _календарні(текст)
+    if len(форми) != 2:
+        return None
+    якщо = {"interval_source_text": текст}
+    if any(д is None for д in дати):
+        зіпсовані = [ф for ф, д in zip(форми, дати) if д is None]
+        return dict(основа, **якщо, date_value_state=МЕЖА_НЕ_КАЛЕНДАРНА,
+                    is_usable_record=False,
+                    invalid_interval_boundaries=зіпсовані,
+                    why=("межа інтервалу не є календарним днем; інтервал "
+                         "не приймається і не скорочується до другої межі"))
+    роль = _звʼязка(текст)
+    if роль == "ALTERNATIVES":
+        return dict(основа, **якщо, date_value_state=ДВІ_АЛЬТЕРНАТИВИ,
+                    is_usable_record=False,
+                    alternative_dates=[д.isoformat() for д in дати],
+                    why=("у записі дві АЛЬТЕРНАТИВНІ дати, а не суцільний "
+                         "інтервал; який день є фактом — не встановлено"))
+    if роль != "RANGE":
+        return dict(основа, **якщо, date_value_state=ЗВʼЯЗКА_НЕ_РОЗПІЗНАНА,
+                    is_usable_record=False,
+                    connector_between_the_dates=(текст or "").strip(),
+                    why=("звʼязка між двома датами не входить до оголошеного "
+                         "переліку; інтервалом вона не стає за замовчуванням"))
+    return {"interval": (min(дати), max(дати)), "interval_source_text": текст}
 
 
 def придатність_дати(походження, подія_):
@@ -256,28 +338,31 @@ def придатність_дати(походження, подія_):
     форми_дж, дати_дж = _календарні(у_джерелі)
     чисті_дж = [д for д in дати_дж if д is not None]
 
-    # Інтервал може стояти і в нормалізованій колонці, і в сирому значенні.
+    # ── ДВІ ДАТИ · у нормалізованій колонці або в сирому значенні ────────
+    #
+    # Нормалізована колонка має перевагу: якщо інтервал записаний саме
+    # там, сире значення вже нічого не додає. Некоректна межа, дві
+    # альтернативи й нерозпізнана звʼязка мають власні стани, і жоден із
+    # них не стає ні інтервалом, ні одним днем.
     інтервал = None
-    if len(дати) == 2:
-        інтервал = (min(дати), max(дати))
-    elif len(дати) > 2:
+    if len(форми) > 2 or len(форми_дж) > 2:
         return dict(основа, date_value_state=ІНТЕРВАЛ_НЕОДНОЗНАЧНИЙ,
                     is_usable_record=False,
                     why="у записі більше двох дат; що саме є подією — неясно")
-    elif len(чисті_дж) == 2 and len(дати_дж) == 2:
-        низ, верх = min(чисті_дж), max(чисті_дж)
-        if низ <= дати[0] <= верх:
-            інтервал = (низ, верх)
+    розбір = _дві_дати(запис, основа) or _дві_дати(у_джерелі, основа)
+    if розбір is not None:
+        if "interval" in розбір:
+            інтервал = розбір["interval"]
+            # Нормалізований день мусить лежати в інтервалі джерела:
+            # інакше невідомо, який саме день запис називає фактом.
+            if len(форми) == 1 and not (інтервал[0] <= дати[0] <= інтервал[1]):
+                return dict(основа, date_value_state=ІНТЕРВАЛ_НЕОДНОЗНАЧНИЙ,
+                            is_usable_record=False,
+                            why=("нормалізований день лежить поза інтервалом "
+                                 "джерела; який день є фактом — не "
+                                 "встановлено"))
         else:
-            return dict(основа,
-                        date_value_state=ІНТЕРВАЛ_НЕОДНОЗНАЧНИЙ,
-                        is_usable_record=False,
-                        why=("нормалізований день лежить поза інтервалом "
-                             "джерела; який день є фактом — не встановлено"))
-    elif len(дати_дж) > 2:
-        return dict(основа, date_value_state=ІНТЕРВАЛ_НЕОДНОЗНАЧНИЙ,
-                    is_usable_record=False,
-                    why="у сирому значенні більше двох дат")
+            return розбір
     elif len(чисті_дж) == 1 and чисті_дж[0] != дати[0]:
         # Оголошене виправлення й МУСИТЬ відрізнятись від сирого значення:
         # у цьому й полягає виправлення. Будь-яка інша розбіжність
@@ -287,11 +372,25 @@ def придатність_дати(походження, подія_):
                         is_usable_record=False,
                         why=("сире значення джерела називає інший день, і "
                              "виправлення в записі не оголошене"))
+    elif len(форми_дж) == 1 and not чисті_дж:
+        return dict(основа, date_value_state=НЕ_КАЛЕНДАРНА,
+                    is_usable_record=False,
+                    source_value_is_the_broken_one=True,
+                    why=("сире значення джерела має форму дати, але такого "
+                         "дня в календарі немає"))
+
+    if інтервал and інтервал[0] == інтервал[1]:
+        # Інтервал з однаковими межами — це один день, і називати його
+        # інтервалом було б перебільшенням запису.
+        інтервал = None
 
     if інтервал:
         вихід = dict(основа, date_value_state=ІНТЕРВАЛ, is_usable_record=True,
                      factual_interval={"from": інтервал[0].isoformat(),
-                                       "to": інтервал[1].isoformat()},
+                                       "to": інтервал[1].isoformat(),
+                                       "days": (інтервал[1]
+                                                - інтервал[0]).days + 1},
+                     interval_is_a_fact_not_a_defect=True,
                      why=("подія записана інтервалом; це факт, але одного "
                           "фактичного дня тут немає"))
         остання = інтервал[1]
@@ -316,12 +415,18 @@ def придатність_дати(походження, подія_):
                     recorded_harvest_date=збирання,
                     why=("сівба пізніша за записане збирання цього самого "
                          "посіву; це суперечність джерела"))
+    # ВЕСЬ інтервал, а не лише його початок, перевіряється щодо сезону:
+    # хвіст, який вийшов за врожайний сезон, — це така сама суперечність
+    # джерела, як і початок за ним.
     сезон = (подія_ or {}).get("harvest_season")
-    if isinstance(сезон, int) and перша.year > сезон:
+    if isinstance(сезон, int) and остання.year > сезон:
+        за_межею = [д.isoformat() for д in {перша, остання} if д.year > сезон]
         return dict(основа, date_value_state=ПІЗНІШЕ_СЕЗОНУ,
                     is_usable_record=False, harvest_season=сезон,
-                    why=("рік сівби пізніший за врожайний сезон; це "
-                         "суперечність джерела, а не нова хронологія"))
+                    boundaries_after_the_harvest_season=sorted(за_межею),
+                    whole_interval_was_checked=True,
+                    why=("сівба пізніша за врожайний сезон; це суперечність "
+                         "джерела, а не нова хронологія"))
     return вихід
 
 
@@ -688,9 +793,9 @@ def вибрати(поле, дані):
 
     вихід = {
         "canonical_field_id": поле,
-        "farm_id": дані.контекст.farm_id,
+        "farm_id": _ферма(дані),
         "method_version": ВЕРСІЯ_ЧИТАННЯ,
-        "input_snapshot": дані.контекст.знімок,
+        "input_snapshot": _знімок(дані),
         "accepted_reference_snapshot": дані.прийнятий_знімок,
         "y0_classifier_is_the_only_completeness_authority": True,
         "events_examined": len(події),
@@ -758,7 +863,7 @@ def вибрати(поле, дані):
     подія_повна["predecessor"] = _попередник(поле, сезон, події)
     подія_повна["area"] = _площа(поле, дані)
     подія_повна.update(ідентичність_події(обрана, події,
-                                          дані.контекст.farm_id))
+                                          _ферма(дані)))
     if обрана["d2_event_role"] == ЗАГИБЕЛЬ:
         подія_повна["ratio_contrast_is_not_applicable"] = True
         подія_повна["why_ratio_blocked"] = (
@@ -794,6 +899,173 @@ def вибрати(поле, дані):
         latest_numerically_eligible_event="NOT_EVALUATED",
         an_older_dated_event_never_replaces_this_one=True,
     )
+
+
+def для_цілі(поле, культура, сезон, дані):
+    """Перевірений фактичний контекст на адресу КОНКРЕТНОЇ цілі пелюстки.
+
+    E1b · ЩО ЦЕ ПІДКЛЮЧАЄ. Пелюстка «Сівба» оцінює одну ціль
+    `поле × культура × сезон`, а D2 питає про останню завершену подію
+    поля. Це два різні питання, і відповідь мусить містити обидві: що
+    відомо про ЦЮ ціль і чи вона взагалі є актуальною подією. Інакше
+    картка показувала б минулий сезон як поточний або навпаки.
+
+    ЧОГО ТУТ НЕМА. Погодної реконструкції дати: вона не є записом про
+    сівбу й не стає нею через те, що лежить у погодному агрегаті. Нових
+    чисел, вікон і порогів теж немає — числова придатність лишається
+    `NOT_EVALUATED`.
+    """
+    from . import часові_читання as ЧЧ
+
+    # Контекст без сирих рядків знімка · НАЗВАНИЙ стан, не аварія.
+    #
+    # Старі читачі й стислі тестові контексти не несуть сирих рядків
+    # урожайності. Тоді порівняння з актуальною подією поля неможливе —
+    # і саме це тут і сказано. Походження й придатність дати однаково
+    # перевіряються, бо вони стоять на рядку журналу: медіана по культурі
+    # фактом не стає ні в повному, ні в скороченому контексті.
+    if not getattr(дані.контекст, "сирі_рядки", None):
+        return _без_знімка(поле, культура, сезон, дані)
+
+    події = події_поля(поле, дані)
+    вибір = вибрати(поле, дані)
+    актуальна = вибір.get("latest_terminal_event") or {}
+    цілі = [п for п in події
+            if str(п.get("crop")) == str(культура)
+            and п.get("harvest_season") == сезон]
+
+    основа = {
+        "method_version": ВЕРСІЯ_ЧИТАННЯ,
+        "input_snapshot": _знімок(дані),
+        "accepted_reference_snapshot": дані.прийнятий_знімок,
+        "latest_event_selection_state": вибір["selection_state"],
+        "latest_terminal_event_address": ({
+            "crop": актуальна.get("crop"),
+            "harvest_season": актуальна.get("harvest_season"),
+            "sowing_event_id": актуальна.get("sowing_event_id"),
+        } if актуальна else None),
+        "numeric_eligibility": "NOT_EVALUATED",
+        "weather_reconstructed_date_is_not_a_sowing_fact": True,
+        "a_missing_date_never_moves_the_card_to_an_older_season": True,
+    }
+    if not цілі:
+        return dict(основа, target_event=None,
+                    this_target_is_the_latest_terminal_event=False,
+                    factual_sowing_date_is_available=False,
+                    no_factual_date_reason="NO_SOURCE_ROW_FOR_THIS_TARGET",
+                    why=("у знімку немає рядка саме на цю культуру й сезон "
+                         "цього поля"))
+    if len(цілі) > 1:
+        return dict(основа, target_event=None,
+                    this_target_is_the_latest_terminal_event=False,
+                    factual_sowing_date_is_available=False,
+                    no_factual_date_reason="AMBIGUOUS_TARGET_SEVERAL_ROWS",
+                    why=("на цю адресу у знімку кілька рядків; яка з подій "
+                         "є ціллю — не встановлено"))
+
+    подія_ = цілі[0]
+    звʼязок = _звʼязок_дати(поле, подія_, дані, події)
+    походження = звʼязок.get("provenance") or {}
+    придатність = придатність_дати(походження, подія_)
+    факт = bool(походження.get("is_recorded_fact")
+                and придатність.get("is_usable_record"))
+    це_актуальна = bool(
+        актуальна
+        and актуальна.get("source_row_in_snapshot")
+        == подія_["source_row_in_snapshot"])
+    рік = рік_сівби(подія_, походження, придатність)
+    адреса = ЧЧ.адреса(
+        _ферма(дані), поле, подія_.get("crop"), сезон,
+        sowing_event=ідентичність_події(
+            подія_, події, _ферма(дані))["sowing_event_id"],
+        input_snapshot=_знімок(дані),
+        method_version=ВЕРСІЯ_ЧИТАННЯ, sowing_year=рік.get("sowing_year"))
+    return dict(
+        основа,
+        address=адреса,
+        target_event=dict(подія_, date_link=звʼязок,
+                          date_provenance=походження,
+                          date_usability=придатність,
+                          predecessor=_попередник(поле, сезон, події),
+                          area=_площа(поле, дані), **рік),
+        this_target_is_the_latest_terminal_event=це_актуальна,
+        factual_sowing_date_is_available=факт,
+        factual_date_value_state=придатність.get("date_value_state"),
+        factual_single_day=придатність.get("factual_single_day"),
+        factual_interval=придатність.get("factual_interval"),
+        no_factual_date_reason=_причина_без_дати(поле, звʼязок, дані,
+                                                 придатність),
+        assessment_identity=тожсамість_оцінки(адреса, дані),
+    )
+
+
+def _без_знімка(поле, культура, сезон, дані):
+    """Та сама перевірка дати, коли сирих рядків знімка в контексті немає."""
+    рядок = дані.операція(поле, сезон) or {}
+    конфлікт = рядок.get("source_conflict")
+    подія_ = {"canonical_field_id": поле, "crop": культура,
+              "harvest_season": сезон, "recorded_harvest_date": None}
+    походження = походження_дати(None if конфлікт else рядок)
+    придатність = придатність_дати(походження, подія_)
+    факт = bool(походження.get("is_recorded_fact")
+                and придатність.get("is_usable_record"))
+    звʼязок = {"link_state": ("BLOCKED_BY_SHARED_READER_CROP_GATE" if конфлікт
+                              else "LINKED" if рядок
+                              else "NO_OPERATION_JOURNAL_ROW_FOR_THIS_KEY"),
+               "provenance": походження}
+    return {
+        "method_version": ВЕРСІЯ_ЧИТАННЯ,
+        "input_snapshot": _знімок(дані),
+        "accepted_reference_snapshot": дані.прийнятий_знімок,
+        "snapshot_rows_state": "SNAPSHOT_ROWS_NOT_AVAILABLE_IN_THIS_CONTEXT",
+        "latest_event_selection_state": "NOT_ESTABLISHED_WITHOUT_SNAPSHOT_ROWS",
+        "latest_terminal_event_address": None,
+        "this_target_is_the_latest_terminal_event": None,
+        "target_event": dict(подія_, date_link=звʼязок,
+                             date_provenance=походження,
+                             date_usability=придатність),
+        "factual_sowing_date_is_available": факт,
+        "factual_date_value_state": придатність.get("date_value_state"),
+        "factual_single_day": придатність.get("factual_single_day"),
+        "factual_interval": придатність.get("factual_interval"),
+        "no_factual_date_reason": _причина_без_дати(поле, звʼязок, дані,
+                                                    придатність),
+        "numeric_eligibility": "NOT_EVALUATED",
+        "weather_reconstructed_date_is_not_a_sowing_fact": True,
+        "a_missing_date_never_moves_the_card_to_an_older_season": True,
+        "why": ("контекст не несе сирих рядків знімка, тому порівняння з "
+                "актуальною подією поля тут не виконується"),
+    }
+
+
+def тожсамість_оцінки(адреса, дані):
+    """Версії входу й механізму читання · щоб оцінку можна було відтворити.
+
+    НОВИЙ ПІДТВЕРДЖЕНИЙ УРОЖАЙ ДАЄ НОВУ ОЦІНКУ, А НЕ ПЕРЕПИСУЄ СТАРУ.
+    Відпечаток знімка входить у тожсамість, а знімок рахується з самих
+    файлів джерела. Тому поява завершеного урожаю змінює `assessment_id`,
+    і попередня оцінка лишається зі своїм власним відпечатком. Чинне
+    приватне сховище прогону кладе пакет у теку з іменем знімка, тому
+    стара оцінка не затирається — другого сховища фактів тут не
+    створюється.
+    """
+    import hashlib
+    import json as _json
+
+    зерно = _json.dumps({"address": адреса,
+                         "reading_mechanism": ВЕРСІЯ_ЧИТАННЯ},
+                        ensure_ascii=False, sort_keys=True, default=str)
+    return {
+        "assessment_id": "d2-sowing-event-" + hashlib.sha256(
+            зерно.encode("utf-8")).hexdigest()[:20],
+        "input_snapshot": _знімок(дані),
+        "accepted_reference_snapshot": дані.прийнятий_знімок,
+        "reading_mechanism_version": ВЕРСІЯ_ЧИТАННЯ,
+        "existing_private_store_is_keyed_by_input_snapshot": True,
+        "a_new_confirmed_harvest_yields_a_new_assessment_id": True,
+        "the_previous_assessment_keeps_its_own_snapshot_and_id": True,
+        "no_parallel_fact_store_or_ledger_was_created": True,
+    }
 
 
 def покриття(дані):
@@ -842,8 +1114,8 @@ def покриття(дані):
 
     return {
         "method_version": ВЕРСІЯ_ЧИТАННЯ,
-        "farm_id": дані.контекст.farm_id,
-        "input_snapshot": дані.контекст.знімок,
+        "farm_id": _ферма(дані),
+        "input_snapshot": _знімок(дані),
         "fields_in_registry": len(поля),
         "yield_rows_in_snapshot": len(дані.номери_рядків_урожайності()),
         "y0_status_counts": статуси,
