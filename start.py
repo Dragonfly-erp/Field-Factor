@@ -14,4 +14,7 @@ if os.path.isfile(os.path.join(БАЗА, '.fieldfactor-update-pending.json')):
 from app.main import запустити  # noqa: E402
 
 if __name__ == "__main__":
-    запустити(БАЗА)
+    try:
+        запустити(БАЗА)
+    except (RuntimeError, ValueError, OSError) as error:
+        raise SystemExit(str(error)) from None

@@ -538,8 +538,8 @@ class Обробник(BaseHTTPRequestHandler):
 
     def _api_get(self, дія, запит):
         if дія == "installation-identity":
-            from app.core.installation import identity
-            return self._віддати(identity(БАЗА, НАЛАШТУВАННЯ, self.server.server_port))
+            from app.core.installation import identity, public_identity
+            return self._віддати(public_identity(identity(БАЗА, НАЛАШТУВАННЯ, self.server.server_port)))
         if дія == "карта-ґрунту":
             # Геометрія і зональні значення для карти агрохімії. Читає той
             # самий атлас, що вже зібраний конвеєром звіту, — нічого не
@@ -2339,19 +2339,11 @@ class Сервер(ThreadingHTTPServer):
         super().handle_error(запит, адреса)
 
 
-def вільний_порт(бажаний):
-    for порт in range(бажаний, бажаний + 20):
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as с:
-            if с.connect_ex(("127.0.0.1", порт)) != 0:
-                return порт
-    return бажаний
-
-
 def запустити(база):
-    from app.core.installation import identity, installation_lock, running_identity, same_installation
+    from app.core.installation import identity, installation_lock, running_identity, same_installation, read_settings
     if os.path.exists(os.path.join(база, '.fieldfactor-update-pending.json')):
         raise RuntimeError('Оновлення перерване. Спочатку відновіть попередню версію з резерву.')
-    settings = прочитати_json(os.path.join(база, 'налаштування.json'))
+    settings = read_settings(база)
     port = int(os.environ.get('PORT') or settings.get('порт') or 8756)
     if not 1 <= port <= 65535:
         raise ValueError('Некоректний порт програми')
@@ -2377,7 +2369,8 @@ def запустити(база):
 def _запустити_під_замком(база, порт):
     global БАЗА, НАЛАШТУВАННЯ, СЕАНС, КАРТОТЕКА, ВЕРСІЯ
     БАЗА = база
-    НАЛАШТУВАННЯ = прочитати_json(os.path.join(база, "налаштування.json"))
+    from app.core.installation import read_settings
+    НАЛАШТУВАННЯ = read_settings(база)
     ВЕРСІЯ = прочитати_json(os.path.join(база, "version.json")).get("version", "0.0.0")
     СЕАНС = Сеанс(база, НАЛАШТУВАННЯ)
     корінь = НАЛАШТУВАННЯ.get("тека_результатів") or "робота"

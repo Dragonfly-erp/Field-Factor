@@ -231,6 +231,8 @@ def _git(аргументи):
     """
     r = subprocess.run(["git", "-c", "core.quotepath=false"] + аргументи,
                        cwd=КОРІНЬ, capture_output=True, text=True, encoding="utf-8")
+    if r.returncode:
+        raise SystemExit('FAIL: Git-перевірка не виконана. Запустіть сторожу з повного репозиторію; порожній список не є PASS.')
     return [ф for ф in r.stdout.splitlines() if ф.strip()]
 
 
@@ -359,6 +361,8 @@ if режим == "--файл":
     файли = sys.argv[2:]
 elif режим == "--усе":
     файли = файли_усієї_історії()
+    if not файли:
+        raise SystemExit('FAIL: у Git немає файлів для повної перевірки. Це не PASS.')
 else:
     файли = файли_у_відправленні()
 

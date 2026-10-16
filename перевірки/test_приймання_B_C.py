@@ -485,10 +485,19 @@ class A_ВоротаДжерелаНеЗеленіютьПорожніми(unitt
     """
 
     def запустити(self, аргументи):
+        import os
         import subprocess
-        return subprocess.run(
-            [sys.executable, "-X", "utf8"] + аргументи,
-            cwd=str(КОРІНЬ), capture_output=True, text=True, timeout=600)
+        import tempfile
+        env = dict(os.environ)
+        env.pop("FIELDFACTOR_WORK_ROOT", None)
+        env.pop("FF_PRIVATE_ROOT", None)
+        with tempfile.TemporaryDirectory() as empty:
+            if "склад_набору_даних.py" in аргументи[0]:
+                env["FIELDFACTOR_WORK_ROOT"] = empty
+            return subprocess.run(
+                [sys.executable, "-X", "utf8", "-B"] + аргументи,
+                cwd=str(КОРІНЬ), env=env, capture_output=True,
+                text=True, encoding="utf-8", timeout=600)
 
     def test_реальні_133_без_кореня_у_режимі_джерела_ПАДАЮТЬ(self):
         r = self.запустити(["перевірки/d1_реальні_133.py",

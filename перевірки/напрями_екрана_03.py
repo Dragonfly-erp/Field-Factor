@@ -73,12 +73,8 @@ def _p2():
 
 
 def git_sha():
-    try:
-        return subprocess.run(["git", "rev-parse", "HEAD"], check=True,
-                              capture_output=True, text=True,
-                              cwd=str(КОРІНЬ_ПАКЕТА)).stdout.strip()
-    except (subprocess.CalledProcessError, OSError):
-        return None
+    from app.core.release_identity import code_commit
+    return code_commit(КОРІНЬ_ПАКЕТА)
 
 
 # ГЕОГРАФІЯ ГОСПОДАРСТВА · ТІЛЬКИ НА ШЛЯХУ ТОЖСАМОСТІ.

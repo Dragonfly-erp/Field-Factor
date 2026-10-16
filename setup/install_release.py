@@ -13,10 +13,14 @@ if __name__ == '__main__':
     parser.add_argument('--expected-commit')
     parser.add_argument('--recover', action='store_true')
     args = parser.parse_args()
-    if args.recover:
-        result = recover(args.target, args.backup)
-    else:
-        if not args.package or not args.expected_commit:
-            parser.error('--package and --expected-commit are required for installation')
-        result = install(args.package, args.target, args.backup, args.expected_commit)
+    try:
+        if args.recover:
+            result = recover(args.target, args.backup)
+        else:
+            if not args.package or not args.expected_commit:
+                parser.error('--package and --expected-commit are required for installation')
+            result = install(args.package, args.target, args.backup, args.expected_commit,
+                             progress=lambda message: print(message, flush=True))
+    except (ValueError, RuntimeError, OSError) as error:
+        raise SystemExit(str(error)) from None
     print(result['state'])

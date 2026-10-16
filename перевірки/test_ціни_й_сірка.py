@@ -2,6 +2,7 @@
 """Сторожі авторитету цін і родоводу методу сірки."""
 import importlib.util
 import json
+import os
 import pathlib
 import shutil
 import sys
@@ -260,7 +261,8 @@ class ApiЦін(unittest.TestCase):
 
 # ── РОДОВІД МЕТОДУ СІРКИ ────────────────────────────────────────────────
 
-ПРИВАТНИЙ_ЗНІМОК = (КОРІНЬ / "робота" / "Агроінвест").is_dir()
+ПРИВАТНИЙ_КОРІНЬ = pathlib.Path(os.environ.get("FF_PRIVATE_ROOT") or КОРІНЬ / "робота")
+ПРИВАТНИЙ_ЗНІМОК = (ПРИВАТНИЙ_КОРІНЬ / "Агроінвест").is_dir()
 
 
 @unittest.skipUnless(
@@ -273,7 +275,7 @@ class РодовідСірки(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.м = _модуль("родовід_сірки")
-        cls.звіт = cls.м.родовід(str(КОРІНЬ / "робота"), "Агроінвест")
+        cls.звіт = cls.м.родовід(str(ПРИВАТНИЙ_КОРІНЬ), "Агроінвест")
 
     def крок(self, імʼя):
         return next(к for к in self.звіт["steps"] if к["step"].endswith(імʼя))
