@@ -358,7 +358,7 @@ class ПридатністьЗапису(unittest.TestCase):
         self.assertTrue(вибір["factual_sowing_date_is_available"])
         self.assertEqual(вибір["factual_date_value_state"], ПС.ОДИН_ДЕНЬ)
         подія = вибір["latest_terminal_event"]
-        self.assertEqual(подія["date_usability"]["factual_single_day"],
+        self.assertEqual(подія["date_usability"]["record_single_day"],
                          "2024-09-20")
         self.assertFalse(подія["date_usability"]
                          ["single_day_is_not_established"])
@@ -421,11 +421,11 @@ class ПридатністьЗапису(unittest.TestCase):
         self.assertTrue(вибір["factual_sowing_date_is_available"])
         self.assertEqual(вибір["factual_date_value_state"], ПС.ІНТЕРВАЛ)
         придатність = вибір["latest_terminal_event"]["date_usability"]
-        self.assertEqual(придатність["factual_interval"],
+        self.assertEqual(придатність["record_interval"],
                          {"from": "2024-09-18", "to": "2024-09-22",
                           "days": 5})
         # Жодного фактичного одиничного дня тут немає.
-        self.assertIsNone(придатність["factual_single_day"])
+        self.assertIsNone(придатність["record_single_day"])
         self.assertTrue(придатність["single_day_is_not_established"])
         self.assertTrue(придатність
                         ["the_middle_of_an_interval_is_never_a_factual_day"])
@@ -505,8 +505,8 @@ class ІнтервалиЗапису(unittest.TestCase):
         пр = self.придатність("2024-09-20", "2024-09-20–2024-09-32")
         self.assertEqual(пр["date_value_state"], ПС.МЕЖА_НЕ_КАЛЕНДАРНА)
         self.assertFalse(пр["is_usable_record"])
-        self.assertIsNone(пр["factual_single_day"])
-        self.assertIsNone(пр["factual_interval"])
+        self.assertIsNone(пр["record_single_day"])
+        self.assertIsNone(пр["record_interval"])
 
     def test_дві_альтернативні_дати_не_стають_інтервалом(self):
         for дж in ("2024-09-18 або 2024-09-22", "2024-09-18, 2024-09-22",
@@ -515,7 +515,7 @@ class ІнтервалиЗапису(unittest.TestCase):
                 пр = self.придатність("2024-09-20", дж)
                 self.assertEqual(пр["date_value_state"], ПС.ДВІ_АЛЬТЕРНАТИВИ)
                 self.assertFalse(пр["is_usable_record"])
-                self.assertIsNone(пр["factual_interval"])
+                self.assertIsNone(пр["record_interval"])
                 self.assertEqual(пр["alternative_dates"],
                                  ["2024-09-18", "2024-09-22"])
 
@@ -549,23 +549,23 @@ class ІнтервалиЗапису(unittest.TestCase):
         self.assertEqual(пр["date_value_state"], ПС.ІНТЕРВАЛ)
         self.assertTrue(пр["is_usable_record"])
         self.assertTrue(пр["interval_is_a_fact_not_a_defect"])
-        self.assertEqual(пр["factual_interval"]["from"], "2024-12-28")
-        self.assertEqual(пр["factual_interval"]["to"], "2025-01-04")
-        self.assertEqual(пр["factual_interval"]["days"], 8)
+        self.assertEqual(пр["record_interval"]["from"], "2024-12-28")
+        self.assertEqual(пр["record_interval"]["to"], "2025-01-04")
+        self.assertEqual(пр["record_interval"]["days"], 8)
 
     def test_середина_інтервалу_не_стає_фактичним_днем(self):
         пр = self.придатність("2024-09-20", "2024-09-18–2024-09-22")
-        self.assertIsNone(пр["factual_single_day"])
+        self.assertIsNone(пр["record_single_day"])
         self.assertTrue(пр["single_day_is_not_established"])
         self.assertTrue(пр["the_middle_of_an_interval_is_never_a_factual_day"])
         # Нормалізований день збережений як запис, але не як фактичний день.
-        self.assertNotEqual(пр["factual_interval"], None)
+        self.assertNotEqual(пр["record_interval"], None)
 
     def test_однакові_межі_це_один_день(self):
         пр = self.придатність("2024-09-20", "2024-09-20–2024-09-20")
         self.assertEqual(пр["date_value_state"], ПС.ОДИН_ДЕНЬ)
-        self.assertEqual(пр["factual_single_day"], "2024-09-20")
-        self.assertIsNone(пр["factual_interval"])
+        self.assertEqual(пр["record_single_day"], "2024-09-20")
+        self.assertIsNone(пр["record_interval"])
 
     def test_три_дати_неоднозначні(self):
         пр = self.придатність("2024-09-20",
@@ -1086,6 +1086,232 @@ class ПідключенняДоПелюстки(unittest.TestCase):
         self.assertFalse(блок["factual_sowing_date_is_available"])
         self.assertEqual(блок["no_factual_date_reason"],
                          ПС.ПОХОДЖЕННЯ_НЕ_ФАКТ)
+
+
+def _шляхи_зі_значенням(o, значення, шлях=()):
+    """Усі місця результату, де взагалі лежить це сире значення."""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            for p in _шляхи_зі_значенням(v, значення, шлях + (str(k),)):
+                yield p
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            for p in _шляхи_зі_значенням(v, значення, шлях + ("[%d]" % i,)):
+                yield p
+    elif isinstance(o, str) and значення in o:
+        yield шлях
+
+
+# Де сире значення запису лежати ПОВИННО: сам запис, його походження,
+# придатність, явно названий інтервал і вхід порівняння з його причиною.
+ХВОСТИ_ЗАПИСУ = ("recorded_date", "recorded_date_as_in_source",
+                 "record_single_day", "recorded_value_in_the_source",
+                 "дата_посіву", "дата_посіву_у_джерелі",
+                 "interval_source_text")
+ГІЛКИ_ЗАПИСУ = ("date_provenance", "date_usability", "sowing_date_interval",
+                "factual_interval", "recorded_interval",
+                "window_comparison_input")
+# Оголошена спільна адреса контексту D1 існувала до D2, її склад і ключ
+# кешу є тожсамістю D1 і цим етапом не змінюються. Вона має бути явно
+# позначена як сирий запис — це перевіряється окремо.
+ГІЛКА_D1 = "d1_shared_context_adapter"
+
+
+class НаскрізноЧерезПелюстку(unittest.TestCase):
+    """E1b · справжня `оцінювачі.сівба`, не лише селектор.
+
+    Перевіряються саме кінцеві `observations`, `quantities` і присуд
+    вікна: саме там споживач обходив обмеження перевіреного контексту.
+    """
+
+    # Ріпак озимий вибраний навмисно: канонічна книга має для нього
+    # джерельні вікна з датами, тому недопустимий присуд вікна тут
+    # справді МОЖЕ зʼявитись, і його відсутність є змістовною.
+    КУЛЬТУРА = "Ріпак озимий"
+
+    def оцінити(self, журнал=(), погода=None):
+        from app.core.напрями import оцінювачі as ОЦ
+        дані = _дані([_рядок(рік=2025, культура=self.КУЛЬТУРА)], журнал,
+                     погода=погода)
+        ціль = {"field": ПОЛЕ, "crop": self.КУЛЬТУРА, "season": 2025}
+        return ОЦ.сівба(ціль, дані).як_словник(), дані
+
+    def журнал(self, **зміни):
+        return [_журнал(рік=2025, культура=self.КУЛЬТУРА, **зміни)]
+
+    def test_книга_справді_має_вікна_для_цієї_культури(self):
+        """Інакше відсутність присуду нічого не доводила б."""
+        from app.core.напрями import норма_книга as КНИГА
+        вікна = КНИГА.дата_у_вікнах(self.КУЛЬТУРА, "2024-08-20")
+        self.assertTrue([в for в in вікна if в["state"] == "EXTRACTED"])
+
+    def test_1_одиничний_фактичний_день(self):
+        о, _ = self.оцінити(self.журнал(дата="2024-08-20"))
+        спост = о["observations"][0]
+        self.assertEqual(спост["sowing_date"], "2024-08-20")
+        self.assertTrue(спост["sowing_date_is_recorded_fact"])
+        self.assertIsNone(спост["sowing_date_interval"])
+        self.assertEqual(о["quantities"]["sowing_date"]["value"], "2024-08-20")
+        self.assertEqual(о["quantities"]["sowing_date"]["status"],
+                         "COMPUTED")
+        # Один день — єдиний випадок, коли присуд вікна дозволений.
+        self.assertIn("sowing_date_vs_sourced_windows",
+                      о["component_assessments"])
+        self.assertEqual(о["component_assessments"]
+                         ["window_comparison_input_state"], ПС.ВХІД_ОДИН_ДЕНЬ)
+
+    def test_2_підтверджений_інтервал(self):
+        о, _ = self.оцінити(self.журнал(
+            дата="2024-08-20", у_джерелі="2024-08-18–2024-08-22"))
+        спост = о["observations"][0]
+        # Інтервал лишається інтервалом; жодна його межа не стає датою.
+        self.assertIsNone(спост["sowing_date"])
+        self.assertEqual(спост["sowing_date_interval"],
+                         {"from": "2024-08-18", "to": "2024-08-22",
+                          "days": 5})
+        self.assertTrue(спост["sowing_date_is_recorded_fact"])
+        self.assertIsNone(о["quantities"]["sowing_date"]["value"])
+        self.assertEqual(о["quantities"]["sowing_date"]["status"],
+                         "BLOCKED_WITH_REASON")
+        # Присуду вікна немає, і причина названа саме інтервалом.
+        self.assertNotIn("sowing_date_vs_sourced_windows",
+                         о["component_assessments"])
+        self.assertEqual(о["component_assessments"]
+                         ["window_comparison_input_state"], ПС.ВХІД_ІНТЕРВАЛ)
+        причини = [р for р in о["missing_model_reasons"]
+                   if р.get("window_comparison_state") == ПС.ВХІД_ІНТЕРВАЛ]
+        self.assertTrue(причини)
+        self.assertIn("single recorded sowing day",
+                      причини[0]["what_is_missing"])
+        # Межі не просочились у жодне інше поле результату.
+        for межа in ("2024-08-18", "2024-08-22"):
+            шляхи = [".".join(ш) for ш
+                     in _шляхи_зі_значенням(о, межа)]
+            недозволені = [ш for ш in шляхи
+                           if not any(ш.endswith(х) for х in ХВОСТИ_ЗАПИСУ)
+                           and not any(г in ш for г in ГІЛКИ_ЗАПИСУ)
+                           and ГІЛКА_D1 not in ш]
+            self.assertEqual(недозволені, [], межа)
+
+    def test_3_реконструкція_в_журналі(self):
+        о, _ = self.оцінити(self.журнал(
+            дата="2024-08-20", джерело="реконструкція за аналогією",
+            впевненість="низька"))
+        спост = о["observations"][0]
+        self.assertIsNone(спост["sowing_date"])
+        self.assertFalse(спост["sowing_date_is_recorded_fact"])
+        # Вихідний запис і причина збережені.
+        self.assertEqual(спост["recorded_value_in_the_source"], "2024-08-20")
+        self.assertEqual(спост["why_no_factual_sowing_date"],
+                         ПС.ПОХОДЖЕННЯ_НЕ_ФАКТ)
+        self.assertIsNone(о["quantities"]["sowing_date"]["value"])
+        self.assertNotIn("sowing_date_vs_sourced_windows",
+                         о["component_assessments"])
+        self.assertEqual(о["component_assessments"]
+                         ["window_comparison_input_state"],
+                         ПС.ВХІД_НЕМА_ДАТИ)
+
+    def test_4_непридатна_дата(self):
+        о, _ = self.оцінити(self.журнал(дата="2025-02-30"))
+        спост = о["observations"][0]
+        self.assertIsNone(спост["sowing_date"])
+        self.assertEqual(спост["recorded_value_in_the_source"], "2025-02-30")
+        self.assertEqual(спост["sowing_date_value_state"], ПС.НЕ_КАЛЕНДАРНА)
+        self.assertIn(ПС.ЗАПИС_НЕПРИДАТНИЙ, спост["why_no_factual_sowing_date"])
+        self.assertIsNone(о["quantities"]["sowing_date"]["value"])
+        self.assertNotIn("sowing_date_vs_sourced_windows",
+                         о["component_assessments"])
+
+    def test_5_відсутня_дата(self):
+        о, _ = self.оцінити([])
+        спост = о["observations"][0]
+        self.assertIsNone(спост["sowing_date"])
+        self.assertEqual(спост["sowing_date_value_state"], ПС.ДАТИ_НЕМАЄ)
+        self.assertEqual(спост["why_no_factual_sowing_date"],
+                         ПС.БЕЗ_ЖУРНАЛУ_ПОЛЯ)
+        self.assertNotIn("sowing_date_vs_sourced_windows",
+                         о["component_assessments"])
+        self.assertEqual(о["evaluation_state"], "NOT_EVALUATED_REQUIRED_INPUT_MISSING")
+
+    def test_медіана_погоди_не_проходить_жодним_полем(self):
+        погода = {(ПОЛЕ, self.КУЛЬТУРА, 2025): {
+            "дата_посіву": "2024-08-15",
+            "джерело_вікна": "медіана по культурі"}}
+        о, _ = self.оцінити([], погода=погода)
+        self.assertIsNone(о["observations"][0]["sowing_date"])
+        self.assertNotIn("sowing_date_vs_sourced_windows",
+                         о["component_assessments"])
+        шляхи = [".".join(ш) for ш in _шляхи_зі_значенням(о, "2024-08-15")]
+        # Реконструйована дата живе ЛИШЕ у своєму названому спостереженні.
+        self.assertTrue(шляхи)
+        for ш in шляхи:
+            self.assertTrue(ш.endswith("reconstructed_date"), ш)
+
+    def test_спільна_адреса_d1_позначена_як_сирий_запис(self):
+        """Адресу D1 цей етап не змінює, але її роль має бути названа."""
+        о, _ = self.оцінити(self.журнал(
+            дата="2024-08-20", джерело="реконструкція за аналогією",
+            впевненість="низька"))
+        блок = о["component_assessments"][ГІЛКА_D1]
+        self.assertEqual(блок["recorded_sowing_date"], "2024-08-20")
+        self.assertTrue(блок["recorded_sowing_date_is_the_raw_journal_record"])
+        self.assertTrue(блок["recorded_sowing_date_is_not_the_d2_admitted_"
+                             "factual_day"])
+        self.assertEqual(блок["the_d2_verdict_on_this_record_is_in"],
+                         "component_assessments.d2_sowing_event")
+
+    def test_усі_споживачі_контексту_тримають_те_саме_обмеження(self):
+        """Прохід споживачами: обмеження не губиться в іншому полі."""
+        from app.core.напрями import оцінювачі as ОЦ
+        for опис, журнал in (
+            ("інтервал", self.журнал(дата="2024-08-20",
+                                     у_джерелі="2024-08-18–2024-08-22")),
+            ("реконструкція", self.журнал(
+                дата="2024-08-20", джерело="реконструкція за аналогією",
+                впевненість="низька")),
+            ("недопущене", self.журнал(дата="2024-08-20",
+                                       джерело="взято з пошти")),
+        ):
+            дані = _дані([_рядок(рік=2025, культура=self.КУЛЬТУРА)], журнал)
+            ціль = {"field": ПОЛЕ, "crop": self.КУЛЬТУРА, "season": 2025}
+            споживачі = {
+                "петал": ОЦ.сівба(ціль, дані).як_словник(),
+                "для_цілі": ПС.для_цілі(ПОЛЕ, self.КУЛЬТУРА, 2025, дані),
+                "вибрати": ПС.вибрати(ПОЛЕ, дані),
+                "покриття": ПС.покриття(дані),
+            }
+            for імʼя, вихід in споживачі.items():
+                with self.subTest(випадок=опис, споживач=імʼя):
+                    шляхи = [".".join(ш) for ш
+                             in _шляхи_зі_значенням(вихід, "2024-08-20")]
+                    недозволені = [
+                        ш for ш in шляхи
+                        if not any(ш.endswith(х) for х in ХВОСТИ_ЗАПИСУ)
+                        and not any(г in ш for г in ГІЛКИ_ЗАПИСУ)
+                        and ГІЛКА_D1 not in ш]
+                    self.assertEqual(недозволені, [])
+
+    def test_жодного_числа_й_жодної_гривні_в_усіх_пʼяти_випадках(self):
+        from app.core.напрями import оцінювачі as ОЦ
+        випадки = [[], self.журнал(дата="2024-08-20"),
+                   self.журнал(дата="2024-08-20",
+                               у_джерелі="2024-08-18–2024-08-22"),
+                   self.журнал(дата="2024-08-20",
+                               джерело="реконструкція за аналогією",
+                               впевненість="низька"),
+                   self.журнал(дата="2025-02-30")]
+        for журнал in випадки:
+            дані = _дані([_рядок(рік=2025, культура=self.КУЛЬТУРА)], журнал)
+            ціль = {"field": ПОЛЕ, "crop": self.КУЛЬТУРА, "season": 2025}
+            о = ОЦ.сівба(ціль, дані).як_словник()
+            with self.subTest(журнал=bool(журнал)):
+                текст = json.dumps(о, ensure_ascii=False, default=str).lower()
+                for токен in ("uah", "грн", "recommended_date",
+                              "optimal_window", "shift_days", "solver",
+                              "planning_private"):
+                    self.assertNotIn(токен, текст)
+                self.assertFalse(о["has_a_computed_numeric_effect"])
+                self.assertEqual(о["conditional_scenarios"], [])
 
 
 if __name__ == "__main__":
