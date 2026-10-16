@@ -35,7 +35,14 @@ from app.core.напрями import профіль_сівби as ПРОФ
 ПРОФІЛЬ_ЗАКРИТИЙ = "PROFILE_PATHWAY_NOT_APPROVED"
 БЕЗ_ФІЗИКИ = "NO_PHYSICAL_CONTRAST_SO_NO_MONEY"
 ПЛОЩА_НЕ_ЗАПИСАНА = "EVENT_AREA_NOT_RECORDED"
+ПЛОЩА_БЕЗ_ПРОВЕНАНСУ = "EVENT_AREA_PROVENANCE_IS_NOT_DECLARED"
+НЕ_ГРОШОВИЙ_ШЛЯХ = "PATHWAY_PRODUCES_NO_MONEY"
+ЦІНА_ІНШОЇ_КУЛЬТУРИ = "PRICE_GATE_IS_FOR_ANOTHER_CROP"
 ОЦІНЕНО = "ADAPTED_THROUGH_THE_EXISTING_MONEY_SERVICE"
+
+# Гроші має рівно два шляхи. `J` — агрономічний присуд строку, і він не
+# виробляє ні тонн, ні гривень: нуль пенальті не є виміряним нулем грошей.
+ГРОШОВІ_ШЛЯХИ = ("S", "F")
 
 
 def _число(значення):
@@ -68,27 +75,68 @@ def _число(значення):
 }
 
 
+def площа_події(оголошення):
+    """Підтверджена площа події · із ПРОСТЕЖУВАНИМ підтвердженням.
+
+    Додатне число саме по собі площею події не є: воно нічим не
+    відрізняється від контуру реєстру або від усієї площі пересіву.
+    Тому площа приходить оголошенням: скільки гектарів, з якого джерела,
+    чим підтверджено й станом на коли.
+    """
+    о = оголошення if isinstance(оголошення, dict) else None
+    якщо = _число(оголошення) if о is None else _число(о.get("ha"))
+    основа = {"declared_ha": якщо,
+              "a_positive_number_alone_is_not_a_confirmed_event_area": True}
+    if якщо is None or якщо <= 0:
+        return dict(основа, passed=False, state=ПЛОЩА_НЕ_ЗАПИСАНА,
+                    why=("площа події не записана; контур реєстру й повна "
+                         "площа пересіву засіяними гектарами не є"))
+    if о is None or not (о.get("source") and о.get("confirmed_by")
+                         and о.get("as_of")):
+        return dict(основа, passed=False, state=ПЛОЩА_БЕЗ_ПРОВЕНАНСУ,
+                    declared=(dict(о) if о else None),
+                    why=("площа мусить назвати джерело, чим підтверджено й "
+                         "станом на коли; інакше її не відрізнити від "
+                         "контуру поля"))
+    return dict(основа, passed=True, state="CONFIRMED_WITH_PROVENANCE",
+                ha=якщо, source=о.get("source"),
+                confirmed_by=о.get("confirmed_by"), as_of=о.get("as_of"))
+
+
 def оцінити(культура, шлях, delta_y_t_ha, ворота_ціни,
-            площа_події_га=None, роль_події=None):
+            площа_події_га=None, роль_події=None, профіль=None):
     """Фізичний контраст строку → умовна валова різниця виручки, або відмова.
 
     Повертає ЗАВЖДИ повний блок: або гроші з провенансом ціни, або
     названу причину їхньої відсутності. Фізика при відмові зберігається:
     брак ціни — це про гривню, не про тонни.
     """
-    дозвіл = ПРОФ.дозвіл(культура, шлях)
+    дозвіл = ПРОФ.дозвіл(культура, шлях, профіль)
+    площа = площа_події(площа_події_га)
     основа = dict(ІНВАРІАНТИ, **{
         "module_version": ВЕРСІЯ,
         "crop": культура,
         "pathway": шлях,
+        "declared_profile": профіль,
         "profile_gate": дозвіл,
         "delta_y_t_ha": _число(delta_y_t_ha),
         "signed_uah_per_ha": None,
         "signed_uah_for_the_event": None,
-        "event_area_ha": _число(площа_події_га),
+        "event_area": площа,
         "reuses": "app/core/напрями/гроші.оцінити_контраст_практики",
         "creates_no_second_money_engine": True,
     })
+    if шлях not in ГРОШОВІ_ШЛЯХИ:
+        return dict(основа, state=НЕ_ГРОШОВИЙ_ШЛЯХ,
+                    money_pathways=list(ГРОШОВІ_ШЛЯХИ),
+                    why=("гроші має рівно два шляхи, S і F; агрономічний "
+                         "присуд строку не виробляє ні тонн, ні гривень"))
+    ціна_культура = (ворота_ціни or {}).get("crop")
+    if ціна_культура is not None and str(ціна_культура) != str(культура):
+        return dict(основа, state=ЦІНА_ІНШОЇ_КУЛЬТУРИ,
+                    price_gate_crop=ціна_культура,
+                    why=("ворота ціни відкриті на іншу культуру; ціна "
+                         "чужої культури цю фізику не оцінює"))
     if not дозвіл.get("allowed"):
         return dict(основа, state=ПРОФІЛЬ_ЗАКРИТИЙ, why=дозвіл.get("why"),
                     the_physical_quantity_is_not_invented_either=True)
@@ -111,16 +159,17 @@ def оцінити(культура, шлях, delta_y_t_ha, ворота_цін
                      "sign_survived_the_multiplication"),
                  the_physical_quantity_is_unchanged_by_the_price=True)
     на_га = _число(оцінка.get("signed_uah_per_ha"))
-    площа = _число(площа_події_га)
     if на_га is None:
         return вихід
-    if площа is None or площа <= 0:
-        return dict(вихід, event_sum_state=ПЛОЩА_НЕ_ЗАПИСАНА,
-                    why_no_event_sum=("площа події не записана; контур "
-                                      "реєстру й повна площа пересіву "
-                                      "засіяними гектарами не є"))
-    return dict(вихід, signed_uah_for_the_event=round(на_га * площа, 2),
-                event_sum_state="MULTIPLIED_BY_THE_CONFIRMED_EVENT_AREA")
+    if not площа["passed"]:
+        return dict(вихід, event_sum_state=площа["state"],
+                    why_no_event_sum=площа.get("why"))
+    return dict(вихід,
+                signed_uah_for_the_event=round(на_га * площа["ha"], 2),
+                event_sum_state="MULTIPLIED_BY_THE_CONFIRMED_EVENT_AREA",
+                event_area_provenance={к: площа.get(к) for к in
+                                       ("ha", "source", "confirmed_by",
+                                        "as_of")})
 
 
 def специфікація():
