@@ -11,9 +11,10 @@ cd /d "%~dp0"
 if not exist "setup\build_runtime.ps1" goto no_script
 
 powershell -NoProfile -ExecutionPolicy Bypass -File "setup\build_runtime.ps1"
+set "FF_SETUP_EXIT=%ERRORLEVEL%"
 echo.
 pause
-exit /b 0
+exit /b %FF_SETUP_EXIT%
 
 :no_script
 echo.

@@ -13,6 +13,7 @@ import subprocess
 from datetime import datetime, timezone
 
 ENTRY_FILES = {'start.py', 'version.json', 'requirements.txt', 'ЗАПУСК.bat', 'ВСТАНОВИТИ.bat', 'довідник_цін.json'}
+LOCAL_ONLY = {'налаштування.json', '.claude', '.codex'}
 
 
 def git(source: Path, *args: str) -> str:
@@ -35,7 +36,9 @@ def stamp(source: Path, target: Path, data_snapshot: Path | None = None) -> dict
         raise ValueError('Source checkout is not clean; commit or preserve changes first.')
     commit = git(source, 'rev-parse', 'HEAD')
     names = git(source, 'ls-files', '-z').split('\0')
-    names = sorted(name for name in names if name.startswith('app/') or name in ENTRY_FILES)
+    # Screen 03 executes modules in перевірки/; docs also contain method inputs.
+    # Shipping only app/** can silently mix versions of one calculation.
+    names = sorted(name for name in names if name and Path(name).parts[0] not in LOCAL_ONLY)
     if not names or 'start.py' not in names:
         raise ValueError('Source is not a FieldFactor checkout.')
     hashes = {}
@@ -53,14 +56,16 @@ def stamp(source: Path, target: Path, data_snapshot: Path | None = None) -> dict
     if git(source, 'rev-parse', 'HEAD') != commit or git(source, 'status', '--porcelain', '--untracked-files=all'):
         raise ValueError('Source changed during verification.')
     manifest = {
-        'schema_version': 1, 'commit': commit, 'branch': git(source, 'branch', '--show-current'),
+        'schema_version': 2, 'commit': commit, 'branch': git(source, 'branch', '--show-current'),
         'verified_at_utc': datetime.now(timezone.utc).isoformat(),
         'verification': 'EXACT_APPLICATION_BYTES_MATCH_CLEAN_CHECKOUT',
-        'scope': 'tracked app/** plus launchers, version, requirements and root price reference',
+        'scope': 'ALL_TRACKED_RELEASE_FILES',
+        'excluded_local_state': sorted(LOCAL_ONLY),
         'not_verified': ['runtime libraries', 'local settings', 'private input completeness', 'product acceptance'],
         'files_sha256': hashes,
         'application_manifest_sha256': hashlib.sha256(json.dumps(hashes, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
         'data_snapshot_sha256': sha(data_snapshot) if data_snapshot else None,
+        'runtime_manifest_sha256': sha(target / 'RUNTIME_MANIFEST.json') if (target / 'RUNTIME_MANIFEST.json').is_file() else None,
     }
     (target / 'RELEASE_MANIFEST.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     (target / 'RELEASE_COMMIT.txt').write_text(commit+'\n', encoding='utf-8')

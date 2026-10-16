@@ -1,0 +1,691 @@
+{
+  "status": "PASS_LOCAL_REVIEW_REPAIR_NOT_MERGE_OR_INSTALL_GO",
+  "reviewed_base": "c11791669553298b15e0d13a7b24bdea79b6f573",
+  "python": {
+    "scope": "all-discovered-TestCase-modules",
+    "modules": 60,
+    "tests": 1968,
+    "skipped": 0,
+    "accepted": true,
+    "results": [
+      {
+        "file": "tests/test_installation_readiness.py",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "tests/test_release_passport.py",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "tests/test_technical_review.py",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/d1_групи_норми.py",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/d1_гібрид_норма.py",
+        "tests": 143,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/d1_контекст_норми.py",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_d1_absence_reasons.py",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_d1_explicit_rate_pair.py",
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_d1_external_transfer_contract.py",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_d1_future_bounds.py",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_d1_future_consistency.py",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_d1_genotype_future.py",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_d1_maize_maturity.py",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_d1_method_amendments.py",
+        "tests": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_d1_money_reconciliation.py",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_d1_owner_v2.py",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_d1_r13_conditional.py",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_d1_rate_genotype_identity.py",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_d1_rate_release.py",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_d1_seed_resource.py",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_d1_source_provenance.py",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_d1_tsw_envelope.py",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_d1_weather_genotype.py",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_d1_weather_index.py",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_d1_ринкові_котирування.py",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_p2_screen03_acceptance.py",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_screen03_soil_facts.py",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_y0_factual_data_truth.py",
+        "tests": 23,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_y1_candidate_references.py",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_y2_time_respecting_validation.py",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_y3_owner_readable_case_pack.py",
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_атрибуція_p2.py",
+        "tests": 71,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_генотип_селектор.py",
+        "tests": 27,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_господарства_й_кеш.py",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_двополюсна_норма.py",
+        "tests": 80,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_дві_дитини_d1.py",
+        "tests": 34,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_експертна_норма.py",
+        "tests": 118,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_еталон_03a.py",
+        "tests": 160,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_кабінет_цін.py",
+        "tests": 25,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_канонічна_матриця.py",
+        "tests": 43,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_кількісно_екран_03.py",
+        "tests": 58,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_напрями_екрана_03.py",
+        "tests": 113,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_норма_книга.py",
+        "tests": 55,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_оголошена_практика.py",
+        "tests": 23,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_округлення_грошей_d1.py",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_оракул_контрастів.py",
+        "tests": 35,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_плечі_густоти.py",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_приймання_A01_A22.py",
+        "tests": 64,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_приймання_B_C.py",
+        "tests": 42,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_причини_p1.py",
+        "tests": 74,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_ріпак_старт.py",
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_середовище_переносу.py",
+        "tests": 70,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_сигнал_планувальника.py",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_фазова_погода.py",
+        "tests": 58,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_форма_збору.py",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_ціна_правда_й_метод.py",
+        "tests": 45,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_ціни_й_сірка.py",
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_часові_читання.py",
+        "tests": 28,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_числовий_сценарій.py",
+        "tests": 109,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      },
+      {
+        "file": "перевірки/test_ґрунт_модельований.py",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0
+      }
+    ]
+  },
+  "ordinary_js": [
+    {
+      "file": "check_screen03_d1_rate_child.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_d1_two_numbers.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_explicit_rate_pair.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_field_data_truth.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_field_links.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_field_list_toggle.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_genotype_future.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_live_api_guard.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_maize_maturity.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_method_amendments.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_nature_facts.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_owner_v2.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_p2_authority.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_passport_render.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_petal_money.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_preplanning_guard.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_quantitative_render.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_rate_expert_response.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_rate_release.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_scenario_number.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_season_alignment.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_tsw_envelope.js",
+      "exit_code": 0
+    },
+    {
+      "file": "check_screen03_weather_wiring.js",
+      "exit_code": 0
+    }
+  ],
+  "private_live_crops": 8,
+  "mocked_routes": 0,
+  "correction_save_reload_restore": "PASS",
+  "report_screens": [
+    "00",
+    "01",
+    "02",
+    "03",
+    "04",
+    "06",
+    "07"
+  ],
+  "report_api_sections": 19,
+  "source_order": {
+    "status": "PASS",
+    "source_records": 55,
+    "exact_order_and_content_equal_across_fresh_processes": true,
+    "sha256": "85acf89b65c22cfa234f39689108884487ff8f5e862e3f6fe8582831daec0e26"
+  },
+  "cli_install_fixture": {
+    "status": "PASS",
+    "BOM_settings_preserved": true,
+    "facts_preserved": true,
+    "verified_backup_retained": true,
+    "progress_stages_visible": true
+  },
+  "preservation": {
+    "status": "PASS",
+    "primary_head": "d23c3b79cdbe51da79dbe6276dc3100ae28b94f4",
+    "unchanged_data_files": 3168,
+    "candidate_data_restored": true,
+    "branches_worktrees_settings_preserved": true,
+    "primary_manifest_files": 233,
+    "backup_preserved": true,
+    "visual_and_agronomy_diff_empty": true
+  },
+  "portable_candidate_technical_tests": 23,
+  "candidate_runtime_verified": true,
+  "all_review_findings_addressed": true,
+  "runtime_upgrade_outside_this_installer": true,
+  "merge_go": false,
+  "install_go": false,
+  "archive_go": false,
+  "delete_go": false
+}

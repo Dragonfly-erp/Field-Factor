@@ -1,20 +1,14 @@
 # -*- coding: utf-8 -*-
 """Оновлення програми.
 
-Програма ходить на GitHub за новою версією, забирає тільки код (кілька МБ)
-і кладе його поверх старого. Вбудований Python, тека `робота` і файл
-`налаштування.json` не чіпаються ніколи.
+Перевірка доступності релізу не змінює інсталяцію.
+Частковий in-process updater замінено контрольованим локальним
+встановленням через setup/install_release.py після резервування.
 """
 
-import io
 import json
-import os
-import shutil
-import zipfile
 from urllib.request import Request, urlopen
 
-# Що перезаписується при оновленні. Решта лишається як є.
-ОНОВЛЮВАНЕ = ("app", "setup", "start.py", "version.json", "ЗАПУСК.bat", "ВСТАНОВИТИ.bat")
 
 
 def _число(версія):
@@ -66,78 +60,12 @@ def перевірити(налаштування, поточна):
 
 
 def поставити(база, налаштування, поточна):
-    """Забрати нову версію і покласти поверх. Стару зберігаємо у _попередня."""
-    звіт = перевірити(налаштування, поточна)
-    if not звіт.get("доступно"):
-        return {"гаразд": False, "повідомлення": звіт.get("причина", "Оновлень немає")}
-
-    try:
-        архів = _запит(звіт["адреса"], як_текст=False, таймаут=120)
-    except Exception as помилка:
-        return {"гаразд": False, "повідомлення": "Не вдалось завантажити: {}".format(помилка)}
-
-    тимчасова = os.path.join(база, "_оновлення")
-    shutil.rmtree(тимчасова, ignore_errors=True)
-    os.makedirs(тимчасова, exist_ok=True)
-    try:
-        with zipfile.ZipFile(io.BytesIO(архів)) as зіп:
-            зіп.extractall(тимчасова)
-    except Exception as помилка:
-        shutil.rmtree(тимчасова, ignore_errors=True)
-        return {"гаразд": False, "повідомлення": "Архів пошкоджений: {}".format(помилка)}
-
-    # GitHub загортає все в одну теку — знаходимо її
-    вміст = [os.path.join(тимчасова, і) for і in os.listdir(тимчасова)]
-    корінь = вміст[0] if len(вміст) == 1 and os.path.isdir(вміст[0]) else тимчасова
-
-    резерв = os.path.join(база, "_попередня_версія")
-    shutil.rmtree(резерв, ignore_errors=True)
-    os.makedirs(резерв, exist_ok=True)
-
-    поставлено = []
-    for імʼя in ОНОВЛЮВАНЕ:
-        нове = os.path.join(корінь, імʼя)
-        старе = os.path.join(база, імʼя)
-        if not os.path.exists(нове):
-            continue
-        if os.path.exists(старе):
-            shutil.move(старе, os.path.join(резерв, імʼя))
-        shutil.move(нове, старе)
-        поставлено.append(імʼя)
-
-    shutil.rmtree(тимчасова, ignore_errors=True)
-    _долити_налаштування(база, корінь)
-
+    """The old partial in-process updater cannot install a complete report release."""
     return {
-        "гаразд": True,
-        "нова": звіт.get("нова"),
-        "оновлено": поставлено,
-        "повідомлення": "Версію {} встановлено. Закрийте програму і запустіть ЗАПУСК.bat "
-                        "ще раз.".format(звіт.get("нова")),
+        "гаразд": False,
+        "стан": "CONTROLLED_PACKAGE_REQUIRED",
+        "помилка": "Потрібен перевірений повний пакет і окреме встановлення після резервування.",
+        "повідомлення": "Потрібен перевірений повний пакет оновлення. "
+                        "Встановлення виконується окремо після резервування й зупинки програми. "
+                        "Поточні файли та дані не змінено.",
     }
-
-
-def _долити_налаштування(база, корінь):
-    """Нові ключі з нової версії додаємо, ваші значення лишаємо недоторканими."""
-    новий = os.path.join(корінь, "налаштування.json")
-    свій = os.path.join(база, "налаштування.json")
-    if not os.path.isfile(новий) or not os.path.isfile(свій):
-        return
-    try:
-        with open(новий, encoding="utf-8") as ф:
-            з_нової = json.load(ф)
-        with open(свій, encoding="utf-8") as ф:
-            моє = json.load(ф)
-    except Exception:
-        return
-
-    def долити(джерело, ціль):
-        for ключ, значення in джерело.items():
-            if ключ not in ціль:
-                ціль[ключ] = значення
-            elif isinstance(значення, dict) and isinstance(ціль.get(ключ), dict):
-                долити(значення, ціль[ключ])
-
-    долити(з_нової, моє)
-    with open(свій, "w", encoding="utf-8") as ф:
-        json.dump(моє, ф, ensure_ascii=False, indent=2)
