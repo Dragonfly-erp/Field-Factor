@@ -1,0 +1,186 @@
+{
+  "schema": "fieldfactor.d2.sowing-window-profiles/v1",
+  "registry_version": "2026-10-17.1",
+  "registry_status": "REVIEW_ONLY",
+  "all_eight_crops_are_present_from_the_first_version": true,
+  "no_numeric_coefficient_is_stored_here": true,
+  "why_no_numbers_are_stored": "Числові вузли пакета D2 мають статус EXPERT_PROPOSED і не погоджені. Скопіювати їх у app/core означало б створити живий реєстр коефіцієнтів, доступний рантайму, і саме цього забороняє методична межа. Картка несе тожсамість, джерела, потрібні входи й названий блокер; числа приходять РАЗОМ із погодженням Власника та прив'язкою parameters_sha256, як це зроблено для D1.",
+  "numbers_arrive_with": "окремий owner-approval носій, який називає культуру, шлях (J/S/F) і parameters_sha256 саме цього реєстру",
+  "pathways": ["J", "S", "F"],
+  "levels": [
+    "CANDIDATE_SOURCE",
+    "SOURCE_REPLAYED",
+    "EXPERT_PROPOSED",
+    "OWNER_REVIEWED_J",
+    "OWNER_REVIEWED_S",
+    "OWNER_REVIEWED_F",
+    "PRODUCTION_ACTIVE"
+  ],
+  "level_meaning": {
+    "CANDIDATE_SOURCE": "джерело й таблиця існують, розрахунок не прийнято",
+    "SOURCE_REPLAYED": "числовий контраст статті відтворено, перенос на господарство не прийнято",
+    "EXPERT_PROPOSED": "спрощена умовна крива, створена в пакеті; не оцінена з дослідів",
+    "OWNER_REVIEWED_J": "Власник підписав область саме J-висновку цього профілю",
+    "OWNER_REVIEWED_S": "Власник підписав область саме історичного S цього профілю",
+    "OWNER_REVIEWED_F": "Власник підписав область саме майбутнього F цього профілю",
+    "PRODUCTION_ACTIVE": "додатково пройдені технічні ворота, знімок і активація"
+  },
+  "what_is_not_a_profile_approval": [
+    "правильна арифметика в книзі",
+    "зелений CI",
+    "успішний синтетичний тест",
+    "PASS у клітинці Excel",
+    "наявність джерела з DOI"
+  ],
+  "profiles": [
+    {
+      "crop": "Кукурудза на зерно",
+      "biological_form": "SPRING",
+      "profile_id": "D2-PROFILE-MAIZE",
+      "version": "v0-card-only",
+      "method_object": "температурний старт, рання й пізня сторони, завершення за теплом",
+      "required_inputs": ["sowing_date", "soil_temperature_or_declared_proxy", "complete_daily_temperature_series", "confirmed_maturity_class"],
+      "sources": [
+        {"id": "S01", "author_year": "Baum et al., 2019", "doi": "10.2134/agronj2018.04.0297", "what_it_supports": "відносна врожайність за датами у 7 місцях Айови, Table 4", "domain": "Айова; RM досліду", "allowed_role": "числовий контраст; перенос окремим рішенням", "named_caveat": "RM не дорівнює FAO; календар досліду не є нормою поля"},
+        {"id": "B01", "author_year": "University of Minnesota Extension", "doi": null, "what_it_supports": "орієнтир старту близько 10 °C температури ҒРУНТУ", "domain": "дорадча сторінка", "allowed_role": "біологічний орієнтир", "named_caveat": "не самостійний yield-response; температура ґрунту, не повітря"},
+        {"id": "B05", "author_year": "Kansas State", "doi": null, "what_it_supports": "стабільна температура 2–3 доби, вимір на глибині", "domain": "дорадча сторінка", "allowed_role": "біологічний орієнтир", "named_caveat": "дорадчий поріг не є біологічним мінімумом"}
+      ],
+      "blocked_reason": "немає погодженого числового профілю: ні межі CORE/ACCEPTABLE, ні кривої дата→врожай, ні критеріїв завершення сезону за теплом",
+      "j_scope": "NOT_APPROVED",
+      "s_scope": "NOT_APPROVED",
+      "f_scope": "NOT_APPROVED",
+      "owner_signature": null,
+      "activation": null
+    },
+    {
+      "crop": "Пшениця озима",
+      "biological_form": "WINTER",
+      "profile_id": "D2-PROFILE-WHEAT-W",
+      "version": "v0-card-only",
+      "method_object": "осінній розвиток, попередник, взаємодія дати й норми",
+      "required_inputs": ["sowing_date", "predecessor_and_its_release_date", "complete_daily_temperature_series", "autumn_thermal_window_rule"],
+      "sources": [
+        {"id": "S02", "author_year": "Kyrylenko et al., 2023", "doi": "10.21498/2518-1017.19.3.2023.287637", "what_it_supports": "Подолянка після соняшнику: 05.10 проти 25.09, заявлена різниця +0,68 т/га", "domain": "центральний Лісостеп України", "allowed_role": "абсолютний контраст одного рядка", "named_caveat": "у книзі немає двох врожайних плечей цього рядка; різниця лишається source-stated до перевірки первинної таблиці"},
+        {"id": "B02", "author_year": "AHDB leaf emergence", "doi": null, "what_it_supports": "122 °C·діб на листок, base 0", "domain": "технічний довідник", "allowed_role": "фенологічний орієнтир", "named_caveat": "не виміряне кущення й не врожайна модель"},
+        {"id": "B03", "author_year": "AHDB establishment", "doi": null, "what_it_supports": "орієнтир сівба–сходи 150 °C·діб", "domain": "технічний довідник", "allowed_role": "фенологічний орієнтир", "named_caveat": "умови сходів мають власні обмеження"}
+      ],
+      "blocked_reason": "немає погодженого числового профілю; абсолютний контраст S02 не відтворюється з двох treatment-значень і потребує первинної таблиці",
+      "j_scope": "NOT_APPROVED",
+      "s_scope": "NOT_APPROVED",
+      "f_scope": "NOT_APPROVED",
+      "owner_signature": null,
+      "activation": null,
+      "note": "саме ця культура має 18 із 22 актуальних записаних дат зрізу, тому її профіль є першим кандидатом на приймання"
+    },
+    {
+      "crop": "Ріпак озимий",
+      "biological_form": "WINTER",
+      "profile_id": "D2-PROFILE-RAPE-W",
+      "version": "v0-card-only",
+      "method_object": "осінній тепловий ресурс, допустиме плато, погодний ризик",
+      "required_inputs": ["sowing_date", "complete_daily_temperature_series", "autumn_thermal_window_rule"],
+      "sources": [
+        {"id": "S03", "author_year": "Jarecki & Bobrecka-Jamro, 2019", "doi": "10.5513/JCEA01/20.3.2274", "what_it_supports": "Table 3: 3,51 проти 3,57 т/га, різниця незначуща", "domain": "Польща, два генотипи, 2013/14–2015/16", "allowed_role": "контрприклад універсального штрафу за день", "named_caveat": "відсутність статистичної різниці НЕ є доведеним нулем ефекту"},
+        {"id": "B04", "author_year": "Sieling, Böttcher & Kage, 2017", "doi": "10.1016/j.eja.2016.11.006", "what_it_supports": "близько 650 °C·діб, base 3, максимум GAI у досліді", "domain": "розвиток GAI; строки × N", "allowed_role": "основа пояснення осінньої теплової осі", "named_caveat": "розвиток GAI не є гарантією перезимівлі; 650 base 3 не переноситься у base 0 або base 5"}
+      ],
+      "blocked_reason": "немає погодженого числового профілю; осіннє тепло як орієнтир розвитку не є кривою дата→врожай",
+      "j_scope": "NOT_APPROVED",
+      "s_scope": "NOT_APPROVED",
+      "f_scope": "NOT_APPROVED",
+      "owner_signature": null,
+      "activation": null,
+      "note": "канонічна книга норм D1 має для цієї культури джерельні вікна DT з датами; вони НЕ є профілем D2 і не дають відгуку врожаю"
+    },
+    {
+      "crop": "Соняшник",
+      "biological_form": "SPRING",
+      "profile_id": "D2-PROFILE-SUNFLOWER",
+      "version": "v0-card-only",
+      "method_object": "прогрівання ґрунту, взаємодія дати з генотипом і умовами",
+      "required_inputs": ["sowing_date", "soil_temperature_or_declared_proxy", "confirmed_hybrid_properties"],
+      "sources": [
+        {"id": "S04", "author_year": "Лихочвор, Гусак, 2022", "doi": "10.31734/agronomy2022.26.057", "what_it_supports": "Table 2: Суміко й Фаусто, п'ять строків, однакові 68 тис. насінин/га", "domain": "Волинь, легкий суглинок, 3 повтори", "allowed_role": "числові парні контрасти", "named_caveat": "календар досліду не є нормою поля; гібрид і сезон можуть змінити сторону реакції"}
+      ],
+      "blocked_reason": "немає погодженого числового профілю; межі перенесення одного українського досліду не визначені",
+      "j_scope": "NOT_APPROVED",
+      "s_scope": "NOT_APPROVED",
+      "f_scope": "NOT_APPROVED",
+      "owner_signature": null,
+      "activation": null
+    },
+    {
+      "crop": "Соя",
+      "biological_form": "SPRING",
+      "profile_id": "D2-PROFILE-SOY",
+      "version": "v0-card-only",
+      "method_object": "тепло, фотоперіод, група стиглості",
+      "required_inputs": ["sowing_date", "soil_temperature_or_declared_proxy", "confirmed_maturity_group"],
+      "sources": [
+        {"id": "S05", "author_year": "Radzka et al., 2025", "doi": "10.3390/agriculture15141556", "what_it_supports": "Tables 2/4: пороги 9/12/15 °C, врожай 2017–2019; знак змінюється між роками", "domain": "Abelina MG000; середні за густотами", "allowed_role": "демонстрація зміни знака між роками", "named_caveat": "норма усереднена, тому це не фіксований genotype×rate контраст; місцева група стиглості невідома"}
+      ],
+      "blocked_reason": "немає погодженого числового профілю; невідома місцева група стиглості не заповнюється припущенням",
+      "j_scope": "NOT_APPROVED",
+      "s_scope": "NOT_APPROVED",
+      "f_scope": "NOT_APPROVED",
+      "owner_signature": null,
+      "activation": null
+    },
+    {
+      "crop": "Жито озиме",
+      "biological_form": "WINTER",
+      "profile_id": "D2-PROFILE-RYE-W",
+      "version": "v0-card-only",
+      "method_object": "осінній розвиток, легкі ґрунти, рання й пізня сторони",
+      "required_inputs": ["sowing_date", "complete_daily_temperature_series", "autumn_thermal_window_rule"],
+      "sources": [
+        {"id": "S06", "author_year": "Безсусідня, випуск 2022 (англійський PDF із колонтитулом 2023)", "doi": "10.31867/2523-4544/0241", "what_it_supports": "Table 5: строк × сорт × попередник × N", "domain": "Північний Степ, 2019–2021", "allowed_role": "порівняння лише за однакових сорту, попередника й N", "named_caveat": "ВІДКРИТА ПРИВ'ЯЗКА: ті самі числові пари знайдено також у статті DOI 10.31867/2523-4544/0216. Прив'язку рядка книги до названого DOI і таблиці треба завершити до будь-якої активації; один дослід у двох публікаціях не є двома незалежними доказами"},
+        {"id": "S07", "author_year": "Macholdt & Honermeier, 2017", "doi": "10.1080/03650340.2017.1319048", "what_it_supports": "пізніша на два тижні сівба й стабільність", "domain": "піщаний ґрунт, 3 роки, 3 сорти", "allowed_role": "контекст стабільності", "named_caveat": "стабільність не дорівнює середній втраті врожаю; таблиць не отримано"}
+      ],
+      "blocked_reason": "немає погодженого числового профілю; додатково не закрита прив'язка джерела S06 до DOI і таблиці",
+      "j_scope": "NOT_APPROVED",
+      "s_scope": "NOT_APPROVED",
+      "f_scope": "NOT_APPROVED",
+      "owner_signature": null,
+      "activation": null,
+      "note": "пороги жита не є пшеничними; копіювати профіль пшениці заборонено"
+    },
+    {
+      "crop": "Горох",
+      "biological_form": "SPRING_OR_WINTER_TO_BE_CONFIRMED",
+      "profile_id": "D2-PROFILE-PEA",
+      "version": "v0-card-only",
+      "method_object": "рання сівба, репродуктивні ризики, форма культури",
+      "required_inputs": ["sowing_date", "confirmed_biological_form", "soil_temperature_or_declared_proxy"],
+      "sources": [
+        {"id": "S08", "author_year": "Amantayev et al., 2024", "doi": "10.3390/agriculture14122367", "what_it_supports": "Table 6: строки, врожай у кг/га; у цьому середовищі пізніше краще", "domain": "Казахстан, сухий Степ", "allowed_role": "числові парні контрасти свого домену", "named_caveat": "дати з методів і таблиці, не з неоднозначного abstract; казахстанський травневий календар не переноситься на Україну"},
+        {"id": "B06", "author_year": "University of Wisconsin: Field Pea", "doi": null, "what_it_supports": "гермінація за 5 °C можлива, але повільніша за 10 °C", "domain": "дорадчий матеріал", "allowed_role": "властивість культури", "named_caveat": "не сучасна місцева крива втрат"}
+      ],
+      "blocked_reason": "немає погодженого числового профілю; біологічна форма конкретних посівів господарства не підтверджена, а домен досліду інший",
+      "j_scope": "NOT_APPROVED",
+      "s_scope": "NOT_APPROVED",
+      "f_scope": "NOT_APPROVED",
+      "owner_signature": null,
+      "activation": null,
+      "note": "саме ця культура має 4 із 22 актуальних записаних дат зрізу"
+    },
+    {
+      "crop": "Гречка",
+      "biological_form": "SPRING",
+      "profile_id": "D2-PROFILE-BUCKWHEAT",
+      "version": "v0-card-only",
+      "method_object": "вид, заморозки, репродуктивна температура",
+      "required_inputs": ["sowing_date", "confirmed_species", "complete_daily_temperature_series"],
+      "sources": [
+        {"id": "S09", "author_year": "Grimes et al., 2025", "doi": "10.1002/agj2.70192", "what_it_supports": "33 записи; змішані середні Tables 2/3", "domain": "F. esculentum і F. tataricum разом", "allowed_role": "НІЧОГО числового: видових парних чисел не витягнуто", "named_caveat": "змішане середнє двох видів не є видовим ефектом дати"},
+        {"id": "S10", "author_year": "Domingos & Bilsborrow, 2021", "doi": "10.1016/j.eja.2021.126264", "what_it_supports": "строк не дав значущого ефекту в цьому досліді", "domain": "Англія; Bamby/Cebelica", "allowed_role": "контекст", "named_caveat": "парних yield-таблиць не отримано; комбайновий і ручний облік різні"},
+        {"id": "B07", "author_year": "University of Wisconsin: Buckwheat", "doi": null, "what_it_supports": "чутливість до заморозку; легкі дреновані ґрунти", "domain": "дорадчий матеріал", "allowed_role": "біологія культури", "named_caveat": "не відсоток урожаю"}
+      ],
+      "blocked_reason": "видового числового контрасту дата→врожай немає в жодному прочитаному джерелі; будь-яка крива для цієї культури була б повністю експертною і потребує окремого приймання",
+      "j_scope": "NOT_APPROVED",
+      "s_scope": "NOT_APPROVED",
+      "f_scope": "NOT_APPROVED",
+      "owner_signature": null,
+      "activation": null
+    }
+  ]
+}
