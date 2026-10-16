@@ -10,7 +10,7 @@ import json
 import os
 import shutil
 import socket
-from .installation import installation_lock
+from .installation import installation_lock, read_settings
 
 META = ('RELEASE_MANIFEST.json', 'RELEASE_COMMIT.txt')
 RUNTIME_META = 'RUNTIME_MANIFEST.json'
@@ -53,7 +53,7 @@ def verify(root, expected_commit=None):
         file = safe_file(root, name)
         if not file.is_file() or sha(file) != digest:
             raise ValueError('Release file mismatch: ' + name)
-    for folder in ('app', 'setup', 'перевірки'):
+    for folder in ('app', 'setup', 'перевірки', 'tests'):
         for file in (root / folder).rglob('*'):
             if file.is_file() and '__pycache__' not in file.parts and file.relative_to(root).as_posix() not in files:
                 raise ValueError('Unmanifested executable/package file: ' + str(file.relative_to(root)))
@@ -78,8 +78,7 @@ def verify_runtime(root, files):
 
 
 def _require_stopped(target):
-    settings_file = target / 'налаштування.json'
-    settings = json.loads(settings_file.read_text('utf-8')) if settings_file.exists() else {}
+    settings = read_settings(target)
     port = int(settings.get('порт') or 8756)
     with socket.socket() as probe:
         probe.settimeout(2)
@@ -143,7 +142,9 @@ def recover(target, backup):
     return journal
 
 
-def install(package, target, backup, expected_commit, _after_replace=None):
+def install(package, target, backup, expected_commit, _after_replace=None, progress=None):
+    report = progress or (lambda message: None)
+    report('1/5 Перевірка пакета та середовища. Файли цілі ще не змінюються.')
     package, target, backup = map(lambda p: Path(p).resolve(), (package, target, backup))
     if any(a == b or a.is_relative_to(b) or b.is_relative_to(a)
            for a, b in ((package, target), (backup, target), (backup, package))):
@@ -168,8 +169,10 @@ def install(package, target, backup, expected_commit, _after_replace=None):
             if file.is_symlink() or (hasattr(file, 'is_junction') and file.is_junction()):
                 raise ValueError('Linked installation contents need an explicit backup procedure')
         # Keep all originals, including private data, runtime and Git metadata.
+        report('2/5 Повна резервна копія. Велика тека може копіюватися кілька хвилин.')
         backup.mkdir(parents=True)
         shutil.copytree(target, backup / 'installation', ignore=shutil.ignore_patterns('.fieldfactor-runtime.lock'))
+        report('3/5 Перевірка байтів резерву; програма цілі ще не змінюється.')
         snapshot = {}
         for file in (backup / 'installation').rglob('*'):
             if file.is_file():
@@ -177,8 +180,11 @@ def install(package, target, backup, expected_commit, _after_replace=None):
                 snapshot[name] = sha(file)
                 if sha(target / name) != snapshot[name]:
                     raise ValueError('Backup verification failed: ' + name)
+                if len(snapshot) % 1000 == 0:
+                    report('Перевірено файлів резерву: ' + str(len(snapshot)))
         _write_json(backup / 'backup-sha256.json', snapshot)
         # Revalidate staged bytes immediately before replacing anything.
+        report('4/5 Повторна перевірка пакета перед заміною програмних файлів.')
         verify(package, expected_commit)
         journal = {'state': 'APPLYING', 'target': str(target), 'commit': expected_commit, 'files': names}
         _write_json(backup / 'transaction.json', journal)
@@ -193,6 +199,7 @@ def install(package, target, backup, expected_commit, _after_replace=None):
                     dst.unlink()
                 if _after_replace:
                     _after_replace(index)
+            report('5/5 Перевірка встановлених файлів. Дані та runtime збережено.')
             verify(target, expected_commit)
         except Exception:
             _rollback(target, backup, journal)

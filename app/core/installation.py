@@ -6,7 +6,30 @@ import os
 from pathlib import Path
 import urllib.request
 
-SCHEMA = 'fieldfactor.installation/v1'
+SCHEMA = 'fieldfactor.installation/v2'
+
+
+def read_settings(base):
+    path = Path(base) / 'налаштування.json'
+    if not path.exists():
+        return {}
+    try:
+        value = json.loads(path.read_text('utf-8-sig'))
+        if not isinstance(value, dict):
+            raise ValueError('expected object')
+        return value
+    except (OSError, ValueError) as error:
+        raise ValueError('Не вдалося прочитати налаштування.json. Перевірте JSON та кодування UTF-8; налаштування не замінено типовими.') from error
+
+
+def public_identity(value):
+    """Stable local matching without exposing filesystem paths over HTTP."""
+    result = {k: v for k, v in value.items() if k not in ('installation_root', 'data_root')}
+    for key in ('installation_root', 'data_root'):
+        if key in value:
+            normalized = os.path.normcase(str(Path(value[key]).resolve()))
+            result[key.replace('_root', '_id')] = hashlib.sha256(normalized.encode('utf-8')).hexdigest()
+    return result
 
 
 def identity(base, settings, port=None):
@@ -23,9 +46,10 @@ def identity(base, settings, port=None):
 
 
 def same_installation(expected, actual):
+    expected, actual = public_identity(expected), public_identity(actual)
     return (actual.get('schema') == SCHEMA and
             all(actual.get(k) == expected.get(k) for k in
-                ('installation_root', 'data_root', 'commit', 'manifest_sha256')))
+                ('installation_id', 'data_id', 'commit', 'manifest_sha256')))
 
 
 def running_identity(port):

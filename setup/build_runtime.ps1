@@ -42,6 +42,14 @@ Write-Host '  FieldFactor - збірка робочого середовища' 
 Write-Host '  ----------------------------------------' -ForegroundColor DarkGray
 Write-Host ''
 
+Say 'Це підготовка середовища, НЕ встановлення чи оновлення випуску.'
+Say 'Для оновлення читайте setup/RELEASE_LOCAL_UA.md.'
+if ((Test-Path (Join-Path $root 'RELEASE_MANIFEST.json')) -or
+    (Test-Path (Join-Path $root 'RELEASE_COMMIT.txt'))) {
+    Bad 'Це підготовлений випуск. Перебудова runtime тут заборонена.'
+    Bad 'Інший runtime потребує окремого приймання; робочі файли не змінено.'
+    exit 1
+}
 if (Test-Path (Join-Path $runtime 'python.exe')) {
     Say 'Середовище вже зібране.'
     $answer = Read-Host '  Перезібрати з нуля? (т/н)'
@@ -49,7 +57,14 @@ if (Test-Path (Join-Path $runtime 'python.exe')) {
         Ok 'Нічого не змінено. Запускайте ЗАПУСК.bat'
         exit 0
     }
-    Remove-Item $runtime -Recurse -Force
+    $checkedRuntime = [IO.Path]::GetFullPath($runtime)
+    $expectedRuntime = [IO.Path]::GetFullPath((Join-Path $root 'runtime'))
+    $runtimeItem = Get-Item -LiteralPath $checkedRuntime -Force
+    if ($checkedRuntime -ne $expectedRuntime -or
+        ($runtimeItem.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        throw 'Unsafe runtime path; nothing removed.'
+    }
+    Remove-Item -LiteralPath $checkedRuntime -Recurse -Force
 }
 
 New-Item -ItemType Directory -Force -Path $dl | Out-Null
