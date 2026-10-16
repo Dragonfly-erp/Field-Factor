@@ -55,8 +55,14 @@ def _статус(рядок):
     return "UNKNOWN", ["zero_without_documented_failure"]
 
 
-def _контекст(урожай_рядки, журнал_рядки=(), поля=(ПОЛЕ,), погода=None):
-    """`Контекст` без файлів: тут перевіряється селектор, не читач файлів."""
+def _контекст(урожай_рядки, журнал_рядки=(), поля=(ПОЛЕ,), погода=None,
+              узгодження=None):
+    """`Контекст` без файлів: тут перевіряється селектор, не читач файлів.
+
+    `узгодження` — погоджені виправлення культури ПО НОМЕРУ сирого рядка,
+    саме так, як їх несе робочий список цілей.
+    """
+    узгодження = узгодження or {}
     сутності = РП.побудувати(
         [{"field_id": п, "площа_га": 40.0} for п in поля], "SYNTH")
     рядки, сирі, статуси_рядка, статуси = [], {}, {}, {}
@@ -66,10 +72,19 @@ def _контекст(урожай_рядки, журнал_рядки=(), по�
         статуси_рядка[номер] = статус
         статуси[статус] = статуси.get(статус, 0) + 1
         if статус == "COMPLETED" and сирий.get("field_id") in сутності:
-            рядки.append({"field": сирий["field_id"], "crop": сирий["культура"],
-                          "season": сирий["рік"], "source_row": номер,
-                          "yield_c_ha": сирий["врожайність_ц_га"],
-                          "area_ha": 40.0})
+            виправлення = узгодження.get(номер)
+            рядок = {"field": сирий["field_id"],
+                     "crop": (виправлення or {}).get("crop")
+                             or сирий["культура"],
+                     "season": сирий["рік"], "source_row": номер,
+                     "yield_c_ha": сирий["врожайність_ц_га"],
+                     "area_ha": 40.0}
+            if виправлення:
+                рядок["crop_reconciliation"] = виправлення
+            рядки.append(рядок)
+    # Канонічні ознаки сезонів тримають ОДНУ культуру на (поле, рік) —
+    # саме той згорнутий контекст, який селектор не має права вважати
+    # виправленням культури окремої події.
     ознаки_сезонів = {}
     for сирий in урожай_рядки:
         ознаки_сезонів[(сирий["field_id"], сирий["рік"])] = {
@@ -80,8 +95,8 @@ def _контекст(урожай_рядки, журнал_рядки=(), по�
 
 
 def _дані(урожай_рядки, журнал_рядки=(), поля=(ПОЛЕ,), погода=None,
-          передати_сирі=True):
-    контекст = _контекст(урожай_рядки, журнал_рядки, поля, погода)
+          передати_сирі=True, узгодження=None):
+    контекст = _контекст(урожай_рядки, журнал_рядки, поля, погода, узгодження)
     журнал = {}
     колонки = set()
     for р in журнал_рядки:
@@ -160,11 +175,18 @@ class ВибірПодії(unittest.TestCase):
         self.assertTrue(подія["crop_biological_form_was_not_asserted_here"])
 
     def test_дата_пізніша_за_сезон_є_суперечністю_джерела(self):
-        дані = _дані([_рядок(рік=2025)], [_журнал(рік=2025, дата="2026-04-01")])
-        подія = ПС.вибрати(ПОЛЕ, дані)["latest_terminal_event"]
+        # Без записаної дати збирання, щоб спрацювала саме сезонна
+        # перевірка: записана дата збирання має власну, конкретнішу.
+        дані = _дані([_рядок(рік=2025, збирання=None)],
+                     [_журнал(рік=2025, дата="2026-04-01")])
+        вибір = ПС.вибрати(ПОЛЕ, дані)
+        подія = вибір["latest_terminal_event"]
         self.assertIsNone(подія["sowing_year"])
         self.assertEqual(подія["sowing_year_state"],
-                         "RECORDED_DATE_IS_AFTER_HARVEST_SEASON")
+                         "NOT_ESTABLISHED_UNUSABLE_RECORD")
+        self.assertEqual(подія["date_usability"]["date_value_state"],
+                         ПС.ПІЗНІШЕ_СЕЗОНУ)
+        self.assertFalse(вибір["factual_sowing_date_is_available"])
 
     def test_документована_загибель_не_зникає(self):
         """T11/X05. Пізніша загибель не відкочується на старий урожай."""
@@ -199,16 +221,24 @@ class ВибірПодії(unittest.TestCase):
         журнал = [_журнал(рік=2025)]
 
         def без_позицій(вибір):
+            """Номер рядка — провенанс, він має право змінитися.
+
+            `sowing_event_id` НЕ видаляється: саме він мусить лишитися
+            тим самим, інакше той самий посів отримує дві тожсамості.
+            """
             текст = json.dumps(вибір, ensure_ascii=False, sort_keys=True,
                                default=str)
             значення = json.loads(текст)
             значення["latest_terminal_event"].pop("source_row_in_snapshot")
-            значення["latest_terminal_event"].pop("sowing_event_id")
+            значення["latest_event_with_a_recorded_date"].pop(
+                "is_the_same_event_as_the_main_card", None)
             return значення
 
         прямо = без_позицій(ПС.вибрати(ПОЛЕ, _дані(рядки, журнал)))
         навпаки = без_позицій(ПС.вибрати(ПОЛЕ, _дані(рядки[::-1], журнал)))
         self.assertEqual(прямо, навпаки)
+        self.assertEqual(прямо["latest_terminal_event"]["sowing_event_id"],
+                         навпаки["latest_terminal_event"]["sowing_event_id"])
 
     def test_кілька_подій_сезону_без_хронології_дають_невизначеність(self):
         """X04. Не last-row-wins і не відкат на старіший сезон."""
@@ -264,13 +294,12 @@ class ПоходженняДати(unittest.TestCase):
         self.assertEqual(р["stated_provenance"],
                          "виправлено, перестановка день/місяць")
 
-    def test_інтервал_не_стає_одним_днем(self):
-        """T26. Середина інтервалу не підставляється як факт."""
+    def test_сире_значення_джерела_зберігається(self):
         р = ПС.походження_дати(_журнал(дата="2025-04-20",
                                        у_джерелі="2025-04-18–2025-04-22"))
-        self.assertTrue(р["single_day_is_not_established"])
         self.assertEqual(р["recorded_date_as_in_source"],
                          "2025-04-18–2025-04-22")
+        self.assertTrue(р["source_value_differs_from_normalised_date"])
 
     def test_погодна_дата_не_потрапляє_в_подію(self):
         """Дата, відтворена з погоди, не є записом про сівбу."""
@@ -283,6 +312,277 @@ class ПоходженняДати(unittest.TestCase):
                         ["date_was_never_reconstructed_from_weather_here"])
         self.assertNotIn("2024-09-15",
                          json.dumps(подія, ensure_ascii=False, default=str))
+
+
+class ПридатністьЗапису(unittest.TestCase):
+    """Дефект 1 · походження запису не може підміняти перевірку дати."""
+
+    def вибір(self, дата, збирання="2025-07-20", сезон=2025, у_джерелі=None):
+        рядки = [_рядок(рік=сезон, збирання=збирання)]
+        журнал = [_журнал(рік=сезон, дата=дата, у_джерелі=у_джерелі)]
+        return ПС.вибрати(ПОЛЕ, _дані(рядки, журнал))
+
+    def test_невалідна_календарна_дата_не_відкриває_ворота(self):
+        вибір = self.вибір("2025-02-30")
+        self.assertFalse(вибір["factual_sowing_date_is_available"])
+        self.assertEqual(вибір["factual_date_value_state"], ПС.НЕ_КАЛЕНДАРНА)
+        self.assertIn(ПС.ЗАПИС_НЕПРИДАТНИЙ, вибір["no_factual_date_reason"])
+        # Сирий запис і походження збережені, а не стерті.
+        походження = вибір["latest_terminal_event"]["date_provenance"]
+        self.assertEqual(походження["recorded_date"], "2025-02-30")
+        self.assertEqual(походження["provenance_class"], ПС.З_ТАБЛИЦІ)
+
+    def test_нечитабельний_запис_не_відкриває_ворота(self):
+        вибір = self.вибір("невідомо", у_джерелі="невідомо")
+        self.assertFalse(вибір["factual_sowing_date_is_available"])
+        self.assertEqual(вибір["factual_date_value_state"], ПС.НЕ_ЧИТАЄТЬСЯ)
+        подія = вибір["latest_terminal_event"]
+        self.assertEqual(подія["date_provenance"]["recorded_date"], "невідомо")
+        self.assertIsNone(подія["sowing_year"])
+        self.assertEqual(подія["sowing_year_state"],
+                         "NOT_ESTABLISHED_UNUSABLE_RECORD")
+
+    def test_сівба_пізніша_за_збирання_не_відкриває_ворота(self):
+        вибір = self.вибір("2025-10-01", збирання="2025-07-20")
+        self.assertFalse(вибір["factual_sowing_date_is_available"])
+        self.assertEqual(вибір["factual_date_value_state"],
+                         ПС.ПІЗНІШЕ_ЗБИРАННЯ)
+
+    def test_сівба_пізніша_за_сезон_не_відкриває_ворота(self):
+        вибір = self.вибір("2027-04-20", сезон=2025, збирання=None)
+        self.assertFalse(вибір["factual_sowing_date_is_available"])
+        self.assertEqual(вибір["factual_date_value_state"], ПС.ПІЗНІШЕ_СЕЗОНУ)
+
+    def test_нормальна_дата_проходить(self):
+        вибір = self.вибір("2024-09-20")
+        self.assertTrue(вибір["factual_sowing_date_is_available"])
+        self.assertEqual(вибір["factual_date_value_state"], ПС.ОДИН_ДЕНЬ)
+        подія = вибір["latest_terminal_event"]
+        self.assertEqual(подія["date_usability"]["factual_single_day"],
+                         "2024-09-20")
+        self.assertFalse(подія["date_usability"]
+                         ["single_day_is_not_established"])
+        self.assertEqual(подія["sowing_year"], 2024)
+
+    def test_непридатний_запис_не_змінює_актуальної_події(self):
+        """Актуальний сезон той самий; відступу на старішу подію немає."""
+        рядки = [_рядок(рік=2024, урожай=55.0, збирання="2024-07-10"),
+                 _рядок(рік=2025, збирання="2025-07-20")]
+        журнал = [_журнал(рік=2024, дата="2023-09-20"),
+                  _журнал(рік=2025, дата="2025-02-30")]
+        вибір = ПС.вибрати(ПОЛЕ, _дані(рядки, журнал))
+        self.assertEqual(вибір["latest_terminal_event"]["harvest_season"], 2025)
+        self.assertEqual(вибір["selection_state"],
+                         "SELECTED_SINGLE_TERMINAL_EVENT")
+        self.assertFalse(вибір["factual_sowing_date_is_available"])
+        self.assertTrue(вибір["an_older_dated_event_never_replaces_this_one"])
+        # Службовий покажчик бачить придатну дату 2024 року й НЕ підміняє
+        # нею головну картку.
+        службовий = вибір["latest_event_with_a_recorded_date"]
+        self.assertEqual(службовий["harvest_season"], 2024)
+        self.assertFalse(службовий["is_the_same_event_as_the_main_card"])
+
+    def test_непридатний_запис_не_збільшує_покриття(self):
+        рядки = [_рядок(поле=ПОЛЕ, рік=2025, збирання="2025-07-20"),
+                 _рядок(поле=ІНШЕ, рік=2025, культура="Горох", урожай=25.0,
+                        збирання="2025-07-01")]
+        журнал = [_журнал(поле=ПОЛЕ, рік=2025, дата="2025-02-30"),
+                  _журнал(поле=ІНШЕ, рік=2025, культура="Горох",
+                          дата="2025-03-28")]
+        зведення = ПС.покриття(_дані(рядки, журнал, поля=(ПОЛЕ, ІНШЕ)))
+        self.assertEqual(зведення["latest_events_with_a_factual_sowing_date"],
+                         1)
+        self.assertEqual(зведення["factual_date_crops"], {"Горох": 1})
+        self.assertEqual(зведення["factual_date_value_states"],
+                         {ПС.ОДИН_ДЕНЬ: 1})
+        причини = зведення["no_factual_date_reasons"]
+        self.assertEqual(sum(причини.values()), 1)
+        self.assertTrue(any(ПС.ЗАПИС_НЕПРИДАТНИЙ in к for к in причини))
+
+    def test_три_стани_запису_розрізнені(self):
+        """Один день, підтверджений інтервал і непридатний запис."""
+        один = self.вибір("2024-09-20")
+        інтервал = self.вибір("2024-09-20",
+                              у_джерелі="2024-09-18–2024-09-22")
+        непридатний = self.вибір("2024-13-45")  # форма є, дня немає
+        стани = {
+            один["factual_date_value_state"],
+            інтервал["factual_date_value_state"],
+            непридатний["factual_date_value_state"],
+        }
+        self.assertEqual(стани, {ПС.ОДИН_ДЕНЬ, ПС.ІНТЕРВАЛ, ПС.НЕ_КАЛЕНДАРНА})
+        # «Форма є, дня немає» і «це взагалі не дата» — різні стани.
+        self.assertEqual(self.вибір("невідомо", у_джерелі="невідомо")
+                         ["factual_date_value_state"], ПС.НЕ_ЧИТАЄТЬСЯ)
+
+    def test_підтверджений_інтервал_лишається_фактом(self):
+        """Справжній інтервал не відкидається за те, що він не один день."""
+        вибір = self.вибір("2024-09-20", у_джерелі="2024-09-18–2024-09-22")
+        self.assertTrue(вибір["factual_sowing_date_is_available"])
+        self.assertEqual(вибір["factual_date_value_state"], ПС.ІНТЕРВАЛ)
+        придатність = вибір["latest_terminal_event"]["date_usability"]
+        self.assertEqual(придатність["factual_interval"],
+                         {"from": "2024-09-18", "to": "2024-09-22"})
+        # Жодного фактичного одиничного дня тут немає.
+        self.assertIsNone(придатність["factual_single_day"])
+        self.assertTrue(придатність["single_day_is_not_established"])
+        self.assertTrue(придатність
+                        ["the_middle_of_an_interval_is_never_a_factual_day"])
+        # Рік сівби з інтервалу встановлюється, бо обидва кінці в одному році.
+        self.assertEqual(вибір["latest_terminal_event"]["sowing_year"], 2024)
+
+    def test_день_поза_інтервалом_джерела_непридатний(self):
+        вибір = self.вибір("2024-10-30", у_джерелі="2024-09-18–2024-09-22")
+        self.assertFalse(вибір["factual_sowing_date_is_available"])
+        self.assertEqual(вибір["factual_date_value_state"],
+                         ПС.ІНТЕРВАЛ_НЕОДНОЗНАЧНИЙ)
+
+    def test_інтервал_через_дві_календарні_роки_не_дає_року_сівби(self):
+        вибір = self.вибір("2024-12-28", у_джерелі="2024-12-28–2025-01-04",
+                           збирання="2025-07-20")
+        self.assertTrue(вибір["factual_sowing_date_is_available"])
+        подія = вибір["latest_terminal_event"]
+        self.assertIsNone(подія["sowing_year"])
+        self.assertEqual(подія["sowing_year_state"],
+                         "NOT_ESTABLISHED_INTERVAL_SPANS_TWO_CALENDAR_YEARS")
+
+    def test_джерело_суперечить_без_оголошеного_виправлення(self):
+        вибір = self.вибір("2024-09-20", у_джерелі="2024-09-02")
+        self.assertFalse(вибір["factual_sowing_date_is_available"])
+        self.assertEqual(вибір["factual_date_value_state"],
+                         ПС.ДЖЕРЕЛО_СУПЕРЕЧИТЬ)
+
+    def test_оголошене_виправлення_має_право_відрізнятись(self):
+        рядки = [_рядок(рік=2025, збирання="2025-07-20")]
+        # Форма справжнього зрізу: обидва значення — валідні календарні
+        # дні, і вони різні саме тому, що день і місяць переставлено.
+        журнал = [_журнал(рік=2025, дата="2024-09-03",
+                          у_джерелі="2024-03-09",
+                          джерело="виправлено, перестановка день/місяць")]
+        вибір = ПС.вибрати(ПОЛЕ, _дані(рядки, журнал))
+        self.assertTrue(вибір["factual_sowing_date_is_available"])
+        self.assertEqual(вибір["factual_date_value_state"],
+                         ПС.ОДИН_ДЕНЬ_ПО_ВИПРАВЛЕННІ)
+        походження = вибір["latest_terminal_event"]["date_provenance"]
+        self.assertEqual(походження["correction_evidence_state"],
+                         "STATED_NOT_DOCUMENTED")
+        self.assertEqual(походження["recorded_date_as_in_source"],
+                         "2024-03-09")
+
+    def test_та_сама_розбіжність_без_виправлення_непридатна(self):
+        """Той самий зсув без оголошеного виправлення воріт не відкриває."""
+        рядки = [_рядок(рік=2025, збирання="2025-07-20")]
+        журнал = [_журнал(рік=2025, дата="2024-09-03",
+                          у_джерелі="2024-03-09", джерело="з таблиці")]
+        вибір = ПС.вибрати(ПОЛЕ, _дані(рядки, журнал))
+        self.assertFalse(вибір["factual_sowing_date_is_available"])
+        self.assertEqual(вибір["factual_date_value_state"],
+                         ПС.ДЖЕРЕЛО_СУПЕРЕЧИТЬ)
+
+
+class ІдентичністьПодії(unittest.TestCase):
+    """Дефект 2 · номер рядка не є тожсамістю посіву."""
+
+    def test_ідентичність_не_містить_номера_рядка(self):
+        подія = ПС.вибрати(ПОЛЕ, _дані([_рядок()], []))["latest_terminal_event"]
+        self.assertEqual(подія["sowing_event_id"],
+                         "SYNTH|%s|Пшениця озима|2025" % ПОЛЕ)
+        self.assertEqual(подія["sowing_event_id_state"],
+                         ПС.ІДЕНТИЧНІСТЬ_ОДНОЗНАЧНА)
+        self.assertNotIn("row", подія["sowing_event_id"])
+        self.assertTrue(подія["sowing_event_id_has_no_source_row_number"])
+        self.assertTrue(подія["source_row_number_is_positional_not_an_identity"])
+
+    def test_перестановка_не_змінює_ідентичності(self):
+        рядки = [_рядок(рік=2024, культура="Соя", урожай=30.0,
+                        збирання="2024-09-10"),
+                 _рядок(рік=2025, збирання="2025-07-20")]
+        прямо = ПС.вибрати(ПОЛЕ, _дані(рядки, []))["latest_terminal_event"]
+        навпаки = ПС.вибрати(ПОЛЕ, _дані(рядки[::-1], []))[
+            "latest_terminal_event"]
+        self.assertEqual(прямо["sowing_event_id"], навпаки["sowing_event_id"])
+        self.assertNotEqual(прямо["source_row_in_snapshot"],
+                            навпаки["source_row_in_snapshot"])
+
+    def test_та_сама_культура_сезону_розрізняється_збиранням(self):
+        рядки = [_рядок(рік=2025, збирання="2025-07-05"),
+                 _рядок(рік=2025, збирання="2025-07-25")]
+        події = ПС.події_поля(ПОЛЕ, _дані(рядки, []))
+        ід = [ПС.ідентичність_події(п, події, "SYNTH") for п in події]
+        self.assertEqual({і["sowing_event_id_state"] for і in ід},
+                         {ПС.ІДЕНТИЧНІСТЬ_ЗА_ЗБИРАННЯМ})
+        self.assertEqual(len({і["sowing_event_id"] for і in ід}), 2)
+        for і in ід:
+            self.assertNotIn("row", і["sowing_event_id"])
+
+    def test_без_підтриманої_ознаки_ідентичність_не_вигадується(self):
+        рядки = [_рядок(рік=2025, збирання=None),
+                 _рядок(рік=2025, збирання=None)]
+        події = ПС.події_поля(ПОЛЕ, _дані(рядки, []))
+        ід = [ПС.ідентичність_події(п, події, "SYNTH") for п in події]
+        for і in ід:
+            self.assertIsNone(і["sowing_event_id"])
+            self.assertEqual(і["sowing_event_id_state"],
+                             ПС.ІДЕНТИЧНІСТЬ_НЕОДНОЗНАЧНА)
+
+
+class ДвіКультуриСезону(unittest.TestCase):
+    """Дефект 3 · згорнутий контекст поле×рік не є виправленням культури."""
+
+    def test_культура_береться_з_власного_рядка(self):
+        рядки = [_рядок(рік=2025, культура="Пшениця озима", урожай=60.0,
+                        збирання="2025-07-05"),
+                 _рядок(рік=2025, культура="Соя", урожай=30.0,
+                        збирання="2025-09-25")]
+        for порядок in (рядки, рядки[::-1]):
+            with self.subTest(порядок=[р["культура"] for р in порядок]):
+                події = ПС.події_поля(ПОЛЕ, _дані(порядок, []))
+                культури = {п["crop"] for п in події}
+                self.assertEqual(культури, {"Пшениця озима", "Соя"})
+                for п in події:
+                    self.assertEqual(п["crop"], п["crop_recorded_in_source"])
+                    self.assertFalse(п["crop_was_reconciled"])
+                    self.assertTrue(п["crop_came_from_this_row_"
+                                      "not_from_a_collapsed_context"])
+
+    def test_погоджене_виправлення_культури_збережене(self):
+        """Підтримане виправлення ПО РЯДКУ й далі діє."""
+        виправлення = {"crop": "Ріпак озимий",
+                       "статус_розвʼязання": "SOURCE_CONFLICT_RESOLVED"}
+        дані = _дані([_рядок(рік=2025, культура="Соя")], [],
+                     узгодження={1: виправлення})
+        подія = ПС.вибрати(ПОЛЕ, дані)["latest_terminal_event"]
+        self.assertEqual(подія["crop"], "Ріпак озимий")
+        self.assertEqual(подія["crop_recorded_in_source"], "Соя")
+        self.assertTrue(подія["crop_was_reconciled"])
+        self.assertEqual(подія["crop_correction"], виправлення)
+
+    def test_кілька_подій_сезону_не_приєднують_журнал_за_ключем(self):
+        рядки = [_рядок(рік=2025, культура="Пшениця озима", урожай=60.0,
+                        збирання="2025-07-05"),
+                 _рядок(рік=2025, культура="Соя", урожай=30.0,
+                        збирання="2025-09-25")]
+        журнал = [_журнал(рік=2025, культура="Пшениця озима",
+                          дата="2024-09-20")]
+        for порядок in (рядки, рядки[::-1]):
+            with self.subTest(порядок=[р["культура"] for р in порядок]):
+                вибір = ПС.вибрати(ПОЛЕ, _дані(порядок, журнал))
+                подія = вибір["latest_terminal_event"]
+                self.assertEqual(подія["crop"], "Соя")
+                self.assertEqual(подія["date_link"]["link_state"],
+                                 "BLOCKED_CROP_MISMATCH")
+                self.assertFalse(вибір["factual_sowing_date_is_available"])
+                self.assertEqual(вибір["no_factual_date_reason"],
+                                 ПС.ЗВʼЯЗОК_ЗАБЛОКОВАНО)
+                # Пшеничній події того ж сезону журнал теж не належить
+                # однозначно: ключ поле×рік її не адресує.
+                події = ПС.події_поля(ПОЛЕ, _дані(порядок, журнал))
+                пшениця = next(п for п in події
+                               if п["crop"] == "Пшениця озима")
+                зв = ПС._звʼязок_дати(ПОЛЕ, пшениця,
+                                      _дані(порядок, журнал), події)
+                self.assertEqual(зв["link_state"],
+                                 "AMBIGUOUS_EVENT_TO_OPERATION_LINK")
 
 
 class ЗвʼязокІПричини(unittest.TestCase):
@@ -426,6 +726,58 @@ class ЧерезСправжнійЧитачДжерел(unittest.TestCase):
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def _прочитати(self, історія, журнал):
+        база = self.root / "_АІК_база" / "проміжне"
+        (база / "yields_all.json").write_text(
+            json.dumps(історія, ensure_ascii=False), encoding="utf-8")
+        (база / "agronomy.json").write_text(
+            json.dumps(журнал, ensure_ascii=False), encoding="utf-8")
+        контекст = ДЖ.прочитати(self.root, "SYNTH",
+                                y0=SimpleNamespace(factual_status=_статус))
+        журнал_словник, колонки = НД.журнал_операцій(self.root)
+        сирі, _ = НД.журнал_операцій_сирі(self.root)
+        return НД.Дані(контекст, журнал=журнал_словник,
+                       журнал_колонки=колонки, журнал_сирі=сирі)
+
+    def test_дві_культури_сезону_в_обох_порядках_рядків(self):
+        """Дефект 3 · через чинний читач і чинний Y0, обидва порядки.
+
+        Журнал має лише пшеницю цього сезону. Згорнутий контекст
+        `поле × рік` залежить від порядку рядків, тому раніше соєва подія
+        у зворотному порядку ставала «пшеницею» і приєднувала пшеничний
+        журнал. Тепер культура приходить із власного рядка, і результат
+        однаковий в обох порядках.
+        """
+        пшениця = _рядок(рік=2025, культура="Пшениця озима", урожай=60.0,
+                         збирання="2025-07-05")
+        соя = _рядок(рік=2025, культура="Соя", урожай=30.0,
+                     збирання="2025-09-25")
+        журнал = [_журнал(рік=2025, культура="Пшениця озима",
+                          дата="2024-09-20", джерело="з таблиці")]
+        результати = []
+        for порядок in ([пшениця, соя], [соя, пшениця]):
+            дані = self._прочитати(порядок, журнал)
+            вибір = ПС.вибрати(ПОЛЕ, дані)
+            подія = вибір["latest_terminal_event"]
+            self.assertEqual(подія["crop"], "Соя")
+            self.assertEqual(подія["crop_recorded_in_source"], "Соя")
+            self.assertFalse(подія["crop_was_reconciled"])
+            self.assertEqual(подія["date_link"]["link_state"],
+                             "BLOCKED_CROP_MISMATCH")
+            self.assertFalse(вибір["factual_sowing_date_is_available"])
+            self.assertEqual(вибір["no_factual_date_reason"],
+                             ПС.ЗВʼЯЗОК_ЗАБЛОКОВАНО)
+            текст = json.dumps(вибір, ensure_ascii=False, sort_keys=True,
+                               default=str)
+            значення = json.loads(текст)
+            значення["latest_terminal_event"].pop("source_row_in_snapshot")
+            значення.pop("input_snapshot")
+            результати.append(значення)
+        self.assertEqual(результати[0], результати[1])
+        self.assertEqual(
+            результати[0]["latest_terminal_event"]["sowing_event_id"],
+            "SYNTH|%s|Соя|2025" % ПОЛЕ)
 
     def test_загибель_є_в_сирих_рядках_і_немає_в_робочому_списку(self):
         контекст = ДЖ.прочитати(
