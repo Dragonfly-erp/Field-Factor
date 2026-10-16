@@ -395,6 +395,19 @@ def адаптер_сівби(ц, дані):
         # ЧИТАЄТЬСЯ з журналу, а не рахується: це той самий факт.
         "recorded_sowing_date": (
             (дані.операція(ц["field"], ц["season"]) or {}).get("дата_посіву")),
+        # ЦЕ СИРИЙ ЗАПИС ЖУРНАЛУ, А НЕ ДОПУЩЕНИЙ ФАКТИЧНИЙ ДЕНЬ D2.
+        #
+        # Спільна адреса контексту D1 будувалась із цього значення ще до
+        # D2 і лишається незмінною: її склад і ключ кешу є оголошеною
+        # тожсамістю D1. Але читач цього блоку мусить бачити, що допуск
+        # походження й придатність запису вирішує НЕ тут. Присуд D2 про
+        # той самий запис лежить поруч, і саме він каже, чи цей день
+        # узагалі є фактичним.
+        "recorded_sowing_date_is_the_raw_journal_record": True,
+        "recorded_sowing_date_is_not_the_d2_admitted_factual_day": True,
+        "the_d2_verdict_on_this_record_is_in": (
+            "component_assessments.d2_sowing_event"),
+        "d1_shared_address_predates_d2_and_is_unchanged": True,
         # Склад контексту НЕ копіюється сюди: споживач бере його з
         # напряму D1 за тим самим ключем. Копія розійшлася б з
         # оригіналом, а друге обчислення порахувало б знак двічі.
@@ -1103,14 +1116,20 @@ def сівба(ц, дані):
     # дата події: вона супроводжує стан сходів, і тільки його.
     подія_d2 = ПСВ.для_цілі(ц["field"], ц["crop"], ц["season"], дані)
     фактична = bool(подія_d2.get("factual_sowing_date_is_available"))
-    факт_день = подія_d2.get("factual_single_day")
+    # ЖОДНОГО ВИВОДУ ДАТИ ТУТ. Перевірений контекст уже сказав, що саме
+    # дозволено взяти: `factual_single_day` заповнений ЛИШЕ коли
+    # походження допущене й запис придатний, а підтверджений інтервал
+    # лишається інтервалом. Початок, кінець і середина інтервалу датою
+    # посіву не стають, і недопущений запис — теж.
+    дата = подія_d2.get("factual_single_day")
     факт_інтервал = подія_d2.get("factual_interval")
-    джерело_дати = ((подія_d2.get("target_event") or {})
-                    .get("date_provenance", {}).get("stated_provenance")
+    вхід_вікна = подія_d2.get("window_comparison_input") or {}
+    день_для_вікна = вхід_вікна.get("single_day")
+    запис_дати = ((подія_d2.get("target_event") or {})
+                  .get("date_provenance") or {})
+    джерело_дати = (запис_дати.get("stated_provenance")
                     or журнал.get("джерело_дати_посіву"))
     реконструйована = погода.get("дата_посіву")
-    # Дата, яку напрям має право назвати датою цього посіву.
-    дата = факт_день or (факт_інтервал or {}).get("from")
     норма = журнал.get("норма_висіву")
     о.observations.append({
         "what": "sowing record of this field-season",
@@ -1118,6 +1137,9 @@ def сівба(ц, дані):
         "sowing_date_is_recorded_fact": фактична,
         "sowing_date_value_state": подія_d2.get("factual_date_value_state"),
         "sowing_date_interval": факт_інтервал,
+        # Сирий запис лишається видимим — як ЗАПИС, не як фактичний день.
+        "recorded_value_in_the_source": запис_дати.get("recorded_date"),
+        "recorded_value_is_not_a_factual_day_unless_stated_above": True,
         "why_no_factual_sowing_date": подія_d2.get("no_factual_date_reason"),
         "seeding_rate": норма,
         "seeding_rate_text": журнал.get("норма_висіву_текстом"),
@@ -1135,7 +1157,8 @@ def сівба(ц, дані):
     # немає ЖОДНОГО запису про дату — ні в журналі, ні в погодному
     # агрегаті. Непридатний запис раннім виходом не стає: його причина
     # має бути видимою, а не зникнути разом із напрямом.
-    if not (дата or реконструйована or журнал.get("дата_посіву")):
+    if not (дата or факт_інтервал or реконструйована
+            or журнал.get("дата_посіву")):
         о.state = НЕ_ОЦІНЕНО
         о.direction = НЕВІДОМО
         о.missing_inputs.append("sowing_date")
@@ -1240,9 +1263,22 @@ def сівба(ц, дані):
     # відсутності лишаються такими самими правдивими, як були. Присуд же
     # зʼявляється тільки тоді, коли є записана придатна дата: вікно,
     # порівняне з медіаною по культурі, не є твердженням про цей посів.
-    вікна = КНИГА.дата_у_вікнах(ц["crop"], дата)
+    вікна = КНИГА.дата_у_вікнах(ц["crop"], день_для_вікна)
     з_датами = [в for в in вікна if в["state"] == "EXTRACTED"]
-    присуди = з_датами if дата else []
+    присуди = з_датами if день_для_вікна else []
+    if з_датами and not день_для_вікна:
+        # Вікно є, а входу для порівняння немає — і причина названа саме
+        # та, яку дав перевірений контекст: недопущений запис, непридатний
+        # запис або підтверджений інтервал, який чинний порівнювач не бере.
+        о.missing_reasons.append({
+            "reason": БЕЗ_ВХОДУ,
+            "what_is_missing": ("a single recorded sowing day to compare "
+                                "against the sourced windows"),
+            "window_comparison_state": вхід_вікна.get("state"),
+            "why": вхід_вікна.get("why"),
+            "consequence": ("the sourced windows stay named but unjudged for "
+                            "this event; no boundary of an interval and no "
+                            "non-admitted record is used as the day")})
     # ── ТОНКИЙ ЧИТАЛЬНИЙ АДАПТЕР СПІЛЬНОГО КОНТЕКСТУ · §11, A18 ──────
     #
     # «Сівба» бачить ТУ САМУ адресу контексту, що й D1, і той самий
@@ -1332,7 +1368,10 @@ def сівба(ц, дані):
         "assessment_direction_describes": "THIS_FIELD_SEASON",
         "assessment_direction_describes_this_season": True,
         "establishment_conditions_evaluated_at": (
-            "DOCUMENTED_SOWING_DATE" if фактична else "INFERRED_SOWING_DATE"),
+            "DOCUMENTED_SOWING_INTERVAL" if (фактична and факт_інтервал)
+            else "DOCUMENTED_SOWING_DATE" if фактична
+            else "INFERRED_SOWING_DATE"),
+        "window_comparison_input_state": вхід_вікна.get("state"),
         "season_specific_establishment_effect": (
             стан_сходів if (фактична and стан_сходів != НЕВІДОМО)
             else "NOT_ESTABLISHED"),

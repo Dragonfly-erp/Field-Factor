@@ -315,8 +315,8 @@ def придатність_дати(походження, подія_):
     у_джерелі = походження.get("recorded_date_as_in_source")
     клас = походження.get("provenance_class")
     основа = {
-        "factual_single_day": None,
-        "factual_interval": None,
+        "record_single_day": None,
+        "record_interval": None,
         "single_day_is_not_established": True,
         "the_middle_of_an_interval_is_never_a_factual_day": True,
     }
@@ -386,7 +386,7 @@ def придатність_дати(походження, подія_):
 
     if інтервал:
         вихід = dict(основа, date_value_state=ІНТЕРВАЛ, is_usable_record=True,
-                     factual_interval={"from": інтервал[0].isoformat(),
+                     record_interval={"from": інтервал[0].isoformat(),
                                        "to": інтервал[1].isoformat(),
                                        "days": (інтервал[1]
                                                 - інтервал[0]).days + 1},
@@ -399,7 +399,7 @@ def придатність_дати(походження, подія_):
         стан = (ОДИН_ДЕНЬ_ПО_ВИПРАВЛЕННІ if клас == З_ВИПРАВЛЕННЯМ
                 and len(чисті_дж) == 1 and чисті_дж[0] != дати[0] else ОДИН_ДЕНЬ)
         вихід = dict(основа, date_value_state=стан, is_usable_record=True,
-                     factual_single_day=дати[0].isoformat(),
+                     record_single_day=дати[0].isoformat(),
                      single_day_is_not_established=False)
         остання = перша = дати[0]
         if not форми_дж:
@@ -458,8 +458,8 @@ def рік_сівби(подія_, походження, придатність=
     if not придатність.get("is_usable_record"):
         return dict(якщо, sowing_year_state="NOT_ESTABLISHED_UNUSABLE_RECORD",
                     date_value_state=придатність.get("date_value_state"))
-    день = придатність.get("factual_single_day")
-    інтервал = придатність.get("factual_interval") or {}
+    день = придатність.get("record_single_day")
+    інтервал = придатність.get("record_interval") or {}
     якщо_роки = [_рік_із_дати(д) for д in
                  ([день] if день else [інтервал.get("from"),
                                        інтервал.get("to")]) if д]
@@ -850,10 +850,8 @@ def вибрати(поле, дані):
     звʼязок = _звʼязок_дати(поле, обрана, дані, події)
     походження = звʼязок.get("provenance") or {}
     придатність = придатність_дати(походження, обрана)
-    # ВОРОТА ФАКТИЧНОЇ ДАТИ ВИМАГАЮТЬ ДВОХ РЕЧЕЙ: допущеного походження
-    # запису І придатного самого запису. Одного опису джерела не досить.
-    факт_дати = bool(походження.get("is_recorded_fact")
-                     and придатність.get("is_usable_record"))
+    # ВОРОТА ФАКТИЧНОЇ ДАТИ рахує `дозволене_для_споживача`: двома
+    # перевірками, в одному місці, під однією назвою.
 
     подія_повна = dict(обрана)
     подія_повна["date_link"] = звʼязок
@@ -891,10 +889,9 @@ def вибрати(поле, дані):
         вихід,
         selection_state=стан,
         latest_terminal_event=подія_повна,
-        factual_sowing_date_is_available=факт_дати,
-        factual_date_value_state=придатність.get("date_value_state"),
         no_factual_date_reason=_причина_без_дати(поле, звʼязок, дані,
                                                  придатність),
+        **дозволене_для_споживача(походження, придатність),
         latest_event_with_a_recorded_date=з_датою,
         latest_numerically_eligible_event="NOT_EVALUATED",
         an_older_dated_event_never_replaces_this_one=True,
@@ -967,8 +964,6 @@ def для_цілі(поле, культура, сезон, дані):
     звʼязок = _звʼязок_дати(поле, подія_, дані, події)
     походження = звʼязок.get("provenance") or {}
     придатність = придатність_дати(походження, подія_)
-    факт = bool(походження.get("is_recorded_fact")
-                and придатність.get("is_usable_record"))
     це_актуальна = bool(
         актуальна
         and актуальна.get("source_row_in_snapshot")
@@ -989,13 +984,10 @@ def для_цілі(поле, культура, сезон, дані):
                           predecessor=_попередник(поле, сезон, події),
                           area=_площа(поле, дані), **рік),
         this_target_is_the_latest_terminal_event=це_актуальна,
-        factual_sowing_date_is_available=факт,
-        factual_date_value_state=придатність.get("date_value_state"),
-        factual_single_day=придатність.get("factual_single_day"),
-        factual_interval=придатність.get("factual_interval"),
         no_factual_date_reason=_причина_без_дати(поле, звʼязок, дані,
                                                  придатність),
         assessment_identity=тожсамість_оцінки(адреса, дані),
+        **дозволене_для_споживача(походження, придатність),
     )
 
 
@@ -1007,8 +999,6 @@ def _без_знімка(поле, культура, сезон, дані):
               "harvest_season": сезон, "recorded_harvest_date": None}
     походження = походження_дати(None if конфлікт else рядок)
     придатність = придатність_дати(походження, подія_)
-    факт = bool(походження.get("is_recorded_fact")
-                and придатність.get("is_usable_record"))
     звʼязок = {"link_state": ("BLOCKED_BY_SHARED_READER_CROP_GATE" if конфлікт
                               else "LINKED" if рядок
                               else "NO_OPERATION_JOURNAL_ROW_FOR_THIS_KEY"),
@@ -1024,10 +1014,6 @@ def _без_знімка(поле, культура, сезон, дані):
         "target_event": dict(подія_, date_link=звʼязок,
                              date_provenance=походження,
                              date_usability=придатність),
-        "factual_sowing_date_is_available": факт,
-        "factual_date_value_state": придатність.get("date_value_state"),
-        "factual_single_day": придатність.get("factual_single_day"),
-        "factual_interval": придатність.get("factual_interval"),
         "no_factual_date_reason": _причина_без_дати(поле, звʼязок, дані,
                                                     придатність),
         "numeric_eligibility": "NOT_EVALUATED",
@@ -1035,6 +1021,67 @@ def _без_знімка(поле, культура, сезон, дані):
         "a_missing_date_never_moves_the_card_to_an_older_season": True,
         "why": ("контекст не несе сирих рядків знімка, тому порівняння з "
                 "актуальною подією поля тут не виконується"),
+        **дозволене_для_споживача(походження, придатність),
+    }
+
+
+# ── ЩО СПОЖИВАЧ МАЄ ПРАВО ВЗЯТИ ЯК ФАКТИЧНУ ДАТУ ────────────────────────
+#
+# ПОМИЛКА, ЯКУ ЦЕ ВИПРАВЛЯЄ. Придатність запису й допуск походження —
+# дві різні перевірки, і контекст віддавав розібраний день запису під
+# іменем `factual_single_day` незалежно від того, чи ворота відкриті.
+# Споживач прочитав цю назву буквально й передав далі день недопущеної
+# реконструкції, а для підтвердженого інтервалу взяв його початок.
+#
+# Другого класифікатора дати тут не зʼявляється. Зʼявляється одна чесна
+# назва: `factual_*` заповнюється ЛИШЕ коли обидві перевірки пройдені, а
+# розібране значення самого запису лишається під власним імʼям
+# `record_*` у блоці придатності. Споживачеві більше нічого не треба
+# вирішувати самому.
+ВХІД_ОДИН_ДЕНЬ = "SINGLE_DAY_AVAILABLE"
+ВХІД_ІНТЕРВАЛ = "INTERVAL_NOT_COMPARABLE_BY_THE_CURRENT_COMPARATOR"
+ВХІД_НЕМА_ДАТИ = "NO_FACTUAL_DATE"
+
+
+def дозволене_для_споживача(походження, придатність):
+    """Фактичний день, фактичний інтервал і вхід для порівняння з вікном.
+
+    Чинний порівнювач вікон приймає ОДИН день. Для підтвердженого
+    інтервалу він не має входу — і це названа відсутність порівняння, а
+    не привід підставити початок, кінець чи середину. Нової агрономічної
+    методики оцінки інтервалу тут не створюється.
+    """
+    ворота = bool(походження.get("is_recorded_fact")
+                  and придатність.get("is_usable_record"))
+    день = придатність.get("record_single_day") if ворота else None
+    інтервал = придатність.get("record_interval") if ворота else None
+    if день:
+        вхід = {"single_day": день, "state": ВХІД_ОДИН_ДЕНЬ}
+    elif інтервал:
+        вхід = {
+            "single_day": None, "state": ВХІД_ІНТЕРВАЛ,
+            "recorded_interval": інтервал,
+            "why": ("подія записана підтвердженим інтервалом, а чинний "
+                    "порівнювач вікон приймає один день; початок, кінець "
+                    "і середина інтервалу фактичним днем не стають"),
+            "no_interval_agronomic_method_was_invented": True,
+        }
+    else:
+        вхід = {
+            "single_day": None, "state": ВХІД_НЕМА_ДАТИ,
+            "why": ("фактичної дати немає: %s"
+                    % (придатність.get("date_value_state")
+                       if походження.get("is_recorded_fact")
+                       else походження.get("provenance_class"))),
+        }
+    return {
+        "factual_sowing_date_is_available": ворота,
+        "factual_single_day": день,
+        "factual_interval": інтервал,
+        "factual_date_value_state": придатність.get("date_value_state"),
+        "window_comparison_input": вхід,
+        "the_record_value_stays_in_date_usability_under_record_keys": True,
+        "a_non_admitted_record_is_never_published_as_a_factual_day": True,
     }
 
 
