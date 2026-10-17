@@ -78,6 +78,26 @@ revised.event_bindings.push(revised.event_bindings[0]);
 assert.equal(ui.selectedApiSeason(),null,'duplicate event bindings are ambiguous');
 revised.event_bindings.pop();
 s.screen03.payload=originalPayload;
+const navigation=JSON.parse(fs.readFileSync('tests/fixtures/d2_r2_3_visual_contract.json','utf8')).navigation_examples;
+for(const example of navigation.cases){
+  const p=navigation.payloads[example.payload];
+  s.field=p.canonical_field_id;s.screen03={fieldId:s.field,status:'ready',payload:p,requestId:0};
+  s.eventSelectionMode=example.mode;s.selectedEventId=example.event_id||null;
+  const selected=ui.selectedD2();
+  if(example.expected_state)assert.equal(selected.selection_state,example.expected_state,example.id);
+  else {
+    assert.equal(selected.projection.context.harvest_season,example.expected_year,example.id);
+    if('expected_date' in example)assert.equal(selected.projection.sowing_date.factual_single_day||null,example.expected_date,example.id);
+  }
+  if(example.expected_portrait_events){
+    s.petalViewMode='HISTORICAL_PORTRAIT';
+    assert.equal(p.historical_portrait.terminal_event_count,example.expected_portrait_events);
+    assert(ui.historicalPortraitMarkup(p).includes('Історичний портрет'));
+    s.petalViewMode='SEASON';assert.equal(ui.selectedD2().projection.context.harvest_season,example.expected_year);
+  }
+}
+assert(ui.d2Money(navigation.value_semantics.zero.value_uah_per_ha).includes('0 грн/га'));
+assert.equal(ui.d2Money(navigation.value_semantics.missing.value_uah_per_ha),null);
 (async()=>{
   // C09: exercise the real asynchronous loader; resolve A after B, then an
   // older request for the same field after its newer generation.

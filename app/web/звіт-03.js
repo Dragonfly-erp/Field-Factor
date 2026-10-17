@@ -964,12 +964,44 @@ window.Фактор03 = (() => {
     }
     refreshProfile();
   }
+  function selectedAssessmentExport() {
+    const payload=currentPayload(),binding=selectedEventBinding(payload);
+    if(currentScreen03().status!=='ready'||!binding)return null;
+    const d2=selectedD2(payload);
+    if(d2.selection_state!=='SELECTED')return null;
+    const descriptor=payload.assessment_revision||null;
+    if(state.assessmentRevision&&descriptor?.revision_id!==state.assessmentRevision)return null;
+    const season=binding.season_index==null?null:payload.seasons[binding.season_index];
+    // Capture exactly the displayed revision and logical event synchronously.
+    // No request or default-to-latest fallback can replace this selection.
+    return JSON.parse(JSON.stringify({
+      schema:'fieldfactor.selected-assessment-export/v1',
+      exported_at:new Date().toISOString(),
+      assessment_mode:state.assessmentRevision?'ARCHIVED':'CURRENT_DISPLAYED',
+      assessment_revision:descriptor,source_revision:payload.source_revision||null,
+      input_snapshot_id:payload.data_snapshot_id||binding.event.input_snapshot_id||null,
+      selection_mode:state.eventSelectionMode,selected_event:binding.event,
+      season_assessment:season,d2_projection:d2.projection,
+      notes:{scope:'Оцінка однієї обраної виробничої події у показаній версії даних.',
+        money:'Умовний валовий ефект. Чотири читання незалежні й не підсумовуються.',
+        missing:'null означає відсутнє значення; числовий нуль збережено як 0.',
+        archive:'Час збереження оцінки не є датою внесення польових фактів.'}
+    }));
+  }
+  function downloadSelectedAssessment() {
+    const snapshot=selectedAssessmentExport();if(!snapshot)return;
+    const blob=new Blob([JSON.stringify(snapshot,null,2)+'\n'],{type:'application/json;charset=utf-8'});
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download='FieldFactor-selected-assessment.json';
+    document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
   function assessmentHistoryMarkup() {
     const revision=currentPayload()?.assessment_revision;
     const stamp=revision?.recorded_at;
     const title=state.assessmentRevision?'Архівна оцінка · лише перегляд':'Поточна оцінка';
     const history=state.assessmentHistory;
-    return `<section class="е03-api-state" data-assessment-history><b>${title}</b>${stamp?`<p>Оцінку збережено: ${esc(stamp)}. Це час збереження оцінки, а не дата внесення польових фактів.</p>`:''}${revision?.state==='ASSESSMENT_ARCHIVE_WRITE_FAILED'?'<p>Поточну оцінку обчислено, але її архівну копію зберегти не вдалося.</p>':''}${state.assessmentRevision?'<p>Показані значення, метод і ціни збереженої версії.</p>':''}<button data-f03-refresh="1">${state.assessmentRevision?'Повернутися до поточних даних':'Оновити дані'}</button> <button data-f03-history="1">Збережені оцінки</button>${history?.status==='loading'?'<p>Завантажую перелік…</p>':history?.status==='error'?'<p>Архів оцінок зараз недоступний.</p>':history?.status==='ready'?`<p>Версії оцінок не додаються до кількості виробничих подій.</p>${history.rows.length?history.rows.map(r=>`<button data-f03-revision="${esc(r.revision_id)}">${esc(r.recorded_at)} · відкрити оцінку</button>`).join(' '):'<p>Збережених оцінок ще немає.</p>'}`:''}</section>`;
+    return `<section class="е03-api-state" data-assessment-history><b>${title}</b>${stamp?`<p>Оцінку збережено: ${esc(stamp)}. Це час збереження оцінки, а не дата внесення польових фактів.</p>`:''}${revision?.state==='ASSESSMENT_ARCHIVE_WRITE_FAILED'?'<p>Поточну оцінку обчислено, але її архівну копію зберегти не вдалося.</p>':''}${state.assessmentRevision?'<p>Показані значення, метод і ціни збереженої версії.</p>':''}<button data-f03-refresh="1">${state.assessmentRevision?'Повернутися до поточних даних':'Оновити дані'}</button> <button data-f03-history="1">Збережені оцінки</button>${selectedAssessmentExport()?' <button data-f03-export="1">Зберегти оцінку обраної події (JSON)</button>':''}${history?.status==='loading'?'<p>Завантажую перелік…</p>':history?.status==='error'?'<p>Архів оцінок зараз недоступний.</p>':history?.status==='ready'?`<p>Версії оцінок не додаються до кількості виробничих подій.</p>${history.rows.length?history.rows.map(r=>`<button data-f03-revision="${esc(r.revision_id)}">${esc(r.recorded_at)} · відкрити оцінку</button>`).join(' '):'<p>Збережених оцінок ще немає.</p>'}`:''}</section>`;
   }
   let freshnessProbeRunning=false;
   async function checkAssessmentFreshness() {
@@ -3167,9 +3199,10 @@ window.Фактор03 = (() => {
     host.addEventListener('submit',e=>{if(С.екран==='03'){submitD1RatePair(e);submitD1RateFact(e);}});
     host.addEventListener('click',e=>{
       if(С.екран!=='03')return;
-      const b=e.target.closest('[data-f03-refresh],[data-f03-history],[data-f03-revision],[data-f03-current],[data-f03-event],[data-f03-view],[data-f03-field],[data-f03-step],[data-f03-tab],[data-f03-factor-tab],[data-f03-season],[data-f03-api-season],[data-f03-group],[data-f03-child],[data-f03-action],[data-f03-soil],[data-f03-operations],[data-f03-reading],[data-f03-next],[data-f03-list-toggle]');
+      const b=e.target.closest('[data-f03-export],[data-f03-refresh],[data-f03-history],[data-f03-revision],[data-f03-current],[data-f03-event],[data-f03-view],[data-f03-field],[data-f03-step],[data-f03-tab],[data-f03-factor-tab],[data-f03-season],[data-f03-api-season],[data-f03-group],[data-f03-child],[data-f03-action],[data-f03-soil],[data-f03-operations],[data-f03-reading],[data-f03-next],[data-f03-list-toggle]');
       if(!b)return;
-      if(b.dataset.f03Refresh){refreshAssessment();}
+      if(b.dataset.f03Export){downloadSelectedAssessment();}
+      else if(b.dataset.f03Refresh){refreshAssessment();}
       else if(b.dataset.f03History){loadAssessmentHistory();}
       else if(b.dataset.f03Revision){refreshAssessment(b.dataset.f03Revision);}
       else if(b.dataset.f03Field){selectField(b.dataset.f03Field);}

@@ -1,5 +1,8 @@
 """R2.2 shared context and descriptive history, controlled synthetic Y0 records."""
 import copy
+import json
+import runpy
+from pathlib import Path
 import unittest
 from перевірки import test_подія_сівби as fixture
 from app.core.напрями import контекст_події as shared
@@ -7,6 +10,12 @@ from app.core.напрями import портрет_поля as portrait
 
 
 class SharedEventTests(unittest.TestCase):
+    def test_visual_navigation_examples_match_current_selector_and_portrait(self):
+        root=Path(__file__).resolve().parents[1]
+        content=json.loads((root/'tests/fixtures/d2_r2_3_visual_contract.json').read_text('utf8'))
+        builder=runpy.run_path(str(root/'tests/build_d2_visual_navigation.py'))['navigation_examples']
+        self.assertEqual(content['navigation_examples'],builder(content['four_computed_readings']))
+
     def data(self, latest=None, rows=None, journals=None):
         return fixture._дані(rows or [fixture._рядок(), latest or fixture._рядок(
             рік=2026, збирання='2026-07-20')], journals or [])
@@ -79,6 +88,34 @@ class SharedEventTests(unittest.TestCase):
         binding=shared.bind(selection,ready)
         self.assertEqual(before,ready)
         self.assertEqual(binding[0]['season_index'],0)
+
+    def test_C06_different_computed_evidence_windows_keep_one_target_and_own_methods(self):
+        from app.core.напрями import норма_контекст as d1, гібрид_d1
+        from app.core.напрями import профіль_сівби as profiles
+        from app.core.напрями.розрахунок_сівби import Evaluator
+        crop='Соя'
+        data=self.data(rows=[fixture._рядок(рік=y,культура=crop,урожай=value,
+            збирання=f'{y}-10-01') for y,value in ((2014,40),(2016,60),(2017,80),(2018,1000))],
+            journals=[fixture._журнал(рік=2017,культура=crop,дата='2017-05-01')])
+        target={'field':fixture.ПОЛЕ,'crop':crop,'season':2017}
+        baseline=d1.future_yield_baseline(target,data)
+        weather_source=json.loads((Path(__file__).parent/'fixtures/d2_r2_3/synthetic_weather.json').read_text('utf8'))
+        self.assertTrue(weather_source['synthetic'])
+        horizon=Evaluator().horizon('SOY',{int(y):rows for y,rows in weather_source['years'].items()},'2017-05-01','MEDIUM')
+        self.assertEqual(baseline['source_seasons'],[2014,2016,2017])
+        self.assertEqual(baseline['yield_t_ha'],6)
+        self.assertTrue(all(y<2017 for y in horizon['years']))
+        self.assertNotEqual(baseline['source_seasons'],horizon['years'])
+        ready=[{'crop':crop,'season':2017,'directions':[
+            {'direction_key':'hybrid','method_version':гібрид_d1.ВЕРСІЯ,'future_yield_baseline':baseline},
+            {'direction_key':'sowing','method_version':profiles.COMPOSITION_VERSION,'weather_horizon':horizon}]}]
+        before=copy.deepcopy(ready)
+        catalog=shared.select(fixture.ПОЛЕ,data)
+        selected=shared.select(fixture.ПОЛЕ,data,next(e for e in catalog['events'] if e['harvest_season']==2017))
+        bound=next(b for b in shared.bind(selected,ready) if b['event']['production_event_id']==selected['context']['production_event_id'])
+        self.assertEqual(bound['season_index'],0)
+        self.assertEqual(ready,before,'Shared event binding cannot align or recalculate the independent evidence windows')
+        self.assertNotEqual(ready[0]['directions'][0]['method_version'],ready[0]['directions'][1]['method_version'])
 
     def test_portrait_scope_does_not_follow_old_selection(self):
         data=self.data()
