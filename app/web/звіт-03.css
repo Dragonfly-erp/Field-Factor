@@ -217,6 +217,45 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
   font-size:10px;
   line-height:1.45;
 }
+.екран-03 .е03-rate-decision-summary{
+  margin-top:11px;
+  padding:12px;
+  border:1px solid #d8e6d2;
+  border-radius:8px;
+  background:#f5faf2;
+}
+.екран-03 .е03-rate-decision-summary h4{
+  margin:0 0 9px;
+  color:#2f5b36;
+  font-size:13px;
+}
+.екран-03 .е03-rate-decision-summary p{
+  margin:9px 0 0;
+  color:#536650;
+  font-size:11px;
+  line-height:1.5;
+}
+.екран-03 .е03-rate-decision-summary .е03-effect-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.екран-03 .е03-rate-decision-summary .е03-effect-grid b,
+.екран-03 .е03-rate-decision-summary .е03-effect-grid strong{
+  display:block;
+  margin-top:3px;
+  color:#2f5f39;
+  font-size:14px;
+}
+.екран-03 .е03-rate-decision-summary .е03-effect-grid span>small:last-child{
+  margin-top:4px;
+  line-height:1.35;
+}
+.екран-03 .е03-rate-method{
+  padding:8px 10px;
+  border-top:1px solid #dfe8da;
+}
+@media(max-width:900px){
+  .екран-03 .е03-rate-decision-summary .е03-effect-grid{grid-template-columns:1fr}
+}
 .екран-03 .е03-rate-2x2{
   margin-top:11px;
   padding:10px;

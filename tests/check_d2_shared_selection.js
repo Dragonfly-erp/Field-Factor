@@ -39,7 +39,8 @@ for(const v of [null,undefined,'',false,NaN,Infinity])assert.equal(ui.d2Money(v)
 assert(ui.d2Money(-.1).includes('<10'));assert(ui.d2Money(0).includes('0 грн/га'));
 const html=ui.d2SowingMarkup(ui.selectedD2());
 assert.equal((html.match(/data-d2-cell=/g)||[]).length,4);
-assert(html.includes('800 грн/га')&&html.includes('LOW')&&html.includes('Діапазон сценаріїв'));
+assert(html.includes('800 грн/га')&&html.includes('Діапазон сценаріїв'));
+assert(!/\bLOW\b/.test(html),'D2 must not expose its internal evidence code');
 assert(!html.includes('т/га т/га'));
 assert(ui.d2PetalMoneyMarkup(direction(2026)).includes('800 грн/га'));
 assert.equal(ui.decisionDisplayAssessment(direction(2026)).state,'LIMITING');
