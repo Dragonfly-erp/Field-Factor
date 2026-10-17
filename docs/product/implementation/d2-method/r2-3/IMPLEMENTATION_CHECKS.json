@@ -974,7 +974,8 @@
     "перевірки/test_d2_r2_3.py": "fc4ead08aff659c9bb3575a5d0fa07ed65a100eb",
     "перевірки/test_shared_event_portrait.py": "cd1258e8623c96f71d04a7262fa8b494931d36da",
     "перевірки/test_ворота_сівби.py": "145b07e0acf271325aacb4db58f68f0e1bc044a9",
-    "перевірки/test_зведення_сівби.py": "8052d8f6fc720eeca8510b47d11b5a0c25865279"
+    "перевірки/test_зведення_сівби.py": "8052d8f6fc720eeca8510b47d11b5a0c25865279",
+    "tests/check_screen03_product_walk.js": "dd287855ddf06dbf4b1e68d58ff9b0f028a6082a"
   },
   "repository_privacy": {
     "all_tracked": true,
@@ -991,5 +992,19 @@
     "immutable_document_copies": 65,
     "runtime_binding_files": 3,
     "checked_against_git_index": true
+  },
+  "public_synthetic_browser_ci": {
+    "status": "PASS",
+    "data": "PUBLIC_SYNTHETIC_ONLY",
+    "source_sha256": "2668635a86b1165223adea05068788244b26c76b942a86167ebb1ebc55964fe0",
+    "api_crops": 8,
+    "navigated_crops": 8,
+    "report_shell_routes_substituted": 2,
+    "d1_routes_substituted": 0,
+    "unique_event_to_d1_binding": true,
+    "explicit_event_url_verified": true,
+    "numeric_d1_cells_in_fixture": 0,
+    "tsw_scenario_in_fixture": false,
+    "private_windows_acceptance": "NOT_CLAIMED_BY_THIS_RUN"
   }
 }
