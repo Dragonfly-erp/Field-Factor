@@ -855,8 +855,11 @@ class СерверннаПроєкція(unittest.TestCase):
                      "factual_sowing_date_is_available": True,
                      "date_provenance_class": "RECORDED_IN_SOURCE_TABLE",
                      "exact_comparator_dates": ["2024-09-01"]},
+            # `why_not_established` ТЕПЕР список кодів, не вільний
+            # текст: вільний рядок на цій адресі саме й виносив
+            # внутрішнє формулювання клієнтові.
             "J": {"class": "UNKNOWN", "penalty_flag": "UNKNOWN",
-                  "why_not_established": "профіль не погоджено",
+                  "why_not_established": ["PROFILE_PATHWAY_NOT_APPROVED"],
                   "candidate_windows": [[1, 2]]},
             "cells": {"S_local": {"state": "NOT_EVALUATED",
                                   "reason": "PROFILE_NOT_APPROVED"}},
@@ -905,6 +908,16 @@ class СерверннаПроєкція(unittest.TestCase):
                          ["d2.J.optimal_window"])
         self.assertTrue(пр["hiding_a_field_with_css_is_not_a_privacy_"
                            "measure"])
+
+    def test_вільний_текст_на_дозволеній_адресі_не_проходить(self):
+        """Дозволене імʼя не дозволяє довільного значення."""
+        п = ПРО.проєкція(self.внутрішня(J={
+            "class": "UNKNOWN", "why_not_established": "профіль не погоджено",
+            "explanation": "Рекомендована дата сівби: 2026-04-20"}))
+        self.assertNotIn("why_not_established", п["J"])
+        self.assertNotIn("2026-04-20", json.dumps(п, ensure_ascii=False))
+        self.assertTrue(п["J"]["explanation_is_composed_from_codes_not_"
+                               "copied"])
 
     def test_приватність_дивиться_лише_на_піддерево_d2(self):
         """Джерельні вікна D1 випущені до D2 і не є знахідкою тут."""
