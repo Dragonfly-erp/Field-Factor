@@ -247,10 +247,13 @@ def _кінець_осені(денні, рік, правило):
     після = _ціле(правило.get("after_doy"))
     if поріг is None or not підряд or після is None:
         return None
-    лічильник, початок = 0, None
+    лічильник, початок, попередній = 0, None, None
     for день in sorted(денні):
         if день.year != рік or день.timetuple().tm_yday < після:
             continue
+        if попередній is not None and (день - попередній).days != 1:
+            лічильник, початок = 0, None
+        попередній = день
         значення = денні.get(день)
         if значення is None:
             лічильник, початок = 0, None
@@ -280,14 +283,16 @@ def _gdd_зимове(денні, рік, параметри):
     return накопичення, кінець
 
 
-def _перетин_ярий(денні, рік, поріг, стабільних):
+def _перетин_ярий(денні, рік, поріг, стабільних, діапазон=None):
     """Перший день стабільного перетину порога знизу вгору."""
-    дні = [д for д in sorted(денні) if д.year == рік]
+    дні = (_кандидатні_дні(рік, діапазон) if діапазон else
+           [д for д in sorted(денні) if д.year == рік])
     for індекс, день in enumerate(дні):
         вікно = дні[індекс:індекс + стабільних]
         if len(вікно) < стабільних:
             return None
-        if all(денні.get(д) is not None and денні[д] >= поріг for д in вікно):
+        if ((вікно[-1] - день).days == стабільних - 1
+                and all(денні.get(д) is not None and денні[д] >= поріг for д in вікно)):
             return день
     return None
 
@@ -347,9 +352,9 @@ def межі(параметри, ряд_точки, роки, рік_цілі=No
             денні = денні_за_роком[рік]
             допустимий = _перетин_ярий(денні, рік,
                                        _число(п["t_acceptable_c"]),
-                                       стабільних)
+                                       стабільних, п["candidate_days"])
             ядровий = _перетин_ярий(денні, рік, _число(п["t_core_c"]),
-                                    стабільних)
+                                    стабільних, п["candidate_days"])
             if допустимий is None or ядровий is None:
                 відмови.append({"year": рік, "why": БЕЗ_ПЕРЕТИНУ})
                 continue
@@ -454,11 +459,11 @@ def клас(день, межі_вікна):
     if за_днем:
         зона = за_днем.get(д.isoformat())
         if зона is None:
-            return dict(якщо, **{"class": ПОЗА,
+            return dict(якщо, **{"class": НЕВІДОМО, "penalty_flag": "UNKNOWN",
                                  "why": "день поза кандидатним діапазоном "
                                         "профілю"})
         return dict(якщо, **{"class": зона,
-                             "penalty_flag": "NO" if зона == ЯДРО else
+                             "penalty_flag": "NO" if зона in (ЯДРО, ДОПУСТИМО) else
                              "UNKNOWN"})
     ядро_від, ядро_до = _дата(м.get("core_from")), _дата(м.get("core_to"))
     д_від, д_до = (_дата(м.get("acceptable_from")),
@@ -470,7 +475,7 @@ def клас(день, межі_вікна):
     else:
         зона = ПОЗА
     return dict(якщо, **{"class": зона,
-                         "penalty_flag": "NO" if зона == ЯДРО else "UNKNOWN"})
+                         "penalty_flag": "NO" if зона in (ЯДРО, ДОПУСТИМО) else "UNKNOWN"})
 
 
 def присуд(культура, день, ряд_точки, роки, параметри=None, статус=None,
@@ -501,7 +506,12 @@ def присуд(культура, день, ряд_точки, роки, пар
             "why": ("прямо передані параметри потребують явного статусу "
                     "джерела, і цей статус не може бути APPROVED"),
         }
-    м = межі(параметри, ряд_точки, роки, статус=статус)
+    д = _дата(день)
+    # Calendar boundaries belong to the sowing year, not the last weather year.
+    # The sowing year itself is not available to a pre-decision replay.
+    роки = [р for р in (роки or ()) if д is not None and р < д.year]
+    м = межі(параметри, ряд_точки, роки,
+             рік_цілі=д.year if д else None, статус=статус)
     к = клас(день, м)
     return dict(к, crop=культура, boundaries=м, state=м.get("state"),
                 profile_gate=(ПРОФ.дозвіл(культура, "J", профіль)

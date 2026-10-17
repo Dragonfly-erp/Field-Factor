@@ -1,0 +1,1006 @@
+{
+  "date": "2026-10-17",
+  "review_scope": "D2 technical acceptance; no agronomic profile activation",
+  "base_main": "c7882ece82a3cf96dfb0fc275ccb364e8bae9508",
+  "claude_head": "c7853a20d9a722cfd25178be9fe9cd1b47a19f11",
+  "branch": "work/d2-independent-acceptance-2026-10-17",
+  "all_unit_modules": {
+    "scope": "all-discovered-TestCase-modules",
+    "modules": 64,
+    "tests": 2200,
+    "skipped": 0,
+    "accepted": true,
+    "results": [
+      {
+        "file": "tests/test_d2_independent_acceptance.py",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.22
+      },
+      {
+        "file": "tests/test_installation_readiness.py",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 25.12
+      },
+      {
+        "file": "tests/test_release_passport.py",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.77
+      },
+      {
+        "file": "tests/test_technical_review.py",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.78
+      },
+      {
+        "file": "перевірки/d1_групи_норми.py",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.28
+      },
+      {
+        "file": "перевірки/d1_гібрид_норма.py",
+        "tests": 143,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 4.77
+      },
+      {
+        "file": "перевірки/d1_контекст_норми.py",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.11
+      },
+      {
+        "file": "перевірки/test_d1_absence_reasons.py",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.08
+      },
+      {
+        "file": "перевірки/test_d1_explicit_rate_pair.py",
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.2
+      },
+      {
+        "file": "перевірки/test_d1_external_transfer_contract.py",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.17
+      },
+      {
+        "file": "перевірки/test_d1_future_bounds.py",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.2
+      },
+      {
+        "file": "перевірки/test_d1_future_consistency.py",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.52
+      },
+      {
+        "file": "перевірки/test_d1_genotype_future.py",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.16
+      },
+      {
+        "file": "перевірки/test_d1_maize_maturity.py",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 3.0
+      },
+      {
+        "file": "перевірки/test_d1_method_amendments.py",
+        "tests": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.31
+      },
+      {
+        "file": "перевірки/test_d1_money_reconciliation.py",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.23
+      },
+      {
+        "file": "перевірки/test_d1_owner_v2.py",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.08
+      },
+      {
+        "file": "перевірки/test_d1_r13_conditional.py",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.05
+      },
+      {
+        "file": "перевірки/test_d1_rate_genotype_identity.py",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.12
+      },
+      {
+        "file": "перевірки/test_d1_rate_release.py",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 2.23
+      },
+      {
+        "file": "перевірки/test_d1_seed_resource.py",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.03
+      },
+      {
+        "file": "перевірки/test_d1_source_provenance.py",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.11
+      },
+      {
+        "file": "перевірки/test_d1_tsw_envelope.py",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.22
+      },
+      {
+        "file": "перевірки/test_d1_weather_genotype.py",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.59
+      },
+      {
+        "file": "перевірки/test_d1_weather_index.py",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.12
+      },
+      {
+        "file": "перевірки/test_d1_ринкові_котирування.py",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.48
+      },
+      {
+        "file": "перевірки/test_p2_screen03_acceptance.py",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.17
+      },
+      {
+        "file": "перевірки/test_screen03_soil_facts.py",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.17
+      },
+      {
+        "file": "перевірки/test_y0_factual_data_truth.py",
+        "tests": 23,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.08
+      },
+      {
+        "file": "перевірки/test_y1_candidate_references.py",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.2
+      },
+      {
+        "file": "перевірки/test_y2_time_respecting_validation.py",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.27
+      },
+      {
+        "file": "перевірки/test_y3_owner_readable_case_pack.py",
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.25
+      },
+      {
+        "file": "перевірки/test_атрибуція_p2.py",
+        "tests": 71,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.03
+      },
+      {
+        "file": "перевірки/test_ворота_сівби.py",
+        "tests": 81,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.75
+      },
+      {
+        "file": "перевірки/test_генотип_селектор.py",
+        "tests": 27,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.22
+      },
+      {
+        "file": "перевірки/test_господарства_й_кеш.py",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 2.08
+      },
+      {
+        "file": "перевірки/test_двополюсна_норма.py",
+        "tests": 80,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.36
+      },
+      {
+        "file": "перевірки/test_дві_дитини_d1.py",
+        "tests": 34,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.25
+      },
+      {
+        "file": "перевірки/test_експертна_норма.py",
+        "tests": 118,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.38
+      },
+      {
+        "file": "перевірки/test_еталон_03a.py",
+        "tests": 160,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 5.91
+      },
+      {
+        "file": "перевірки/test_зведення_сівби.py",
+        "tests": 53,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.28
+      },
+      {
+        "file": "перевірки/test_кабінет_цін.py",
+        "tests": 25,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.16
+      },
+      {
+        "file": "перевірки/test_канонічна_матриця.py",
+        "tests": 43,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.16
+      },
+      {
+        "file": "перевірки/test_кількісно_екран_03.py",
+        "tests": 58,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.38
+      },
+      {
+        "file": "перевірки/test_напрями_екрана_03.py",
+        "tests": 113,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 2.25
+      },
+      {
+        "file": "перевірки/test_норма_книга.py",
+        "tests": 55,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.25
+      },
+      {
+        "file": "перевірки/test_оголошена_практика.py",
+        "tests": 23,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.91
+      },
+      {
+        "file": "перевірки/test_округлення_грошей_d1.py",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.17
+      },
+      {
+        "file": "перевірки/test_оракул_контрастів.py",
+        "tests": 35,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.27
+      },
+      {
+        "file": "перевірки/test_плечі_густоти.py",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.17
+      },
+      {
+        "file": "перевірки/test_подія_сівби.py",
+        "tests": 82,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.38
+      },
+      {
+        "file": "перевірки/test_приймання_A01_A22.py",
+        "tests": 64,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 3.33
+      },
+      {
+        "file": "перевірки/test_приймання_B_C.py",
+        "tests": 42,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 3.51
+      },
+      {
+        "file": "перевірки/test_причини_p1.py",
+        "tests": 74,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.19
+      },
+      {
+        "file": "перевірки/test_ріпак_старт.py",
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.34
+      },
+      {
+        "file": "перевірки/test_середовище_переносу.py",
+        "tests": 70,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.38
+      },
+      {
+        "file": "перевірки/test_сигнал_планувальника.py",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.86
+      },
+      {
+        "file": "перевірки/test_фазова_погода.py",
+        "tests": 58,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.12
+      },
+      {
+        "file": "перевірки/test_форма_збору.py",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.19
+      },
+      {
+        "file": "перевірки/test_ціна_правда_й_метод.py",
+        "tests": 45,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 2.47
+      },
+      {
+        "file": "перевірки/test_ціни_й_сірка.py",
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.58
+      },
+      {
+        "file": "перевірки/test_часові_читання.py",
+        "tests": 28,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.47
+      },
+      {
+        "file": "перевірки/test_числовий_сценарій.py",
+        "tests": 109,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.3
+      },
+      {
+        "file": "перевірки/test_ґрунт_модельований.py",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.88
+      }
+    ]
+  },
+  "javascript_guards_and_syntax": [
+    {
+      "file": "tests\\check_screen03_d1_rate_child.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_d1_two_numbers.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_explicit_rate_pair.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_field_data_truth.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_field_links.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_field_list_toggle.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_genotype_future.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_live_api_guard.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_maize_maturity.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_method_amendments.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_nature_facts.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_owner_v2.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_p2_authority.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_passport_render.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_petal_money.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_preplanning_guard.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_quantitative_render.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_rate_expert_response.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_rate_release.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_scenario_number.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_season_alignment.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_tsw_envelope.js",
+      "passed": true
+    },
+    {
+      "file": "tests\\check_screen03_weather_wiring.js",
+      "passed": true
+    },
+    {
+      "file": "app/web/звіт-03.js syntax",
+      "passed": true
+    }
+  ],
+  "real_producer_and_d1_gate": {
+    "passed": true,
+    "failed_checks": [],
+    "seconds": 168.38,
+    "fields": 133,
+    "seasons": 569,
+    "named_absence_failures": 0
+  },
+  "d1_independent_numeric_reference": {
+    "passed": true,
+    "tolerance": 1e-09
+  },
+  "complete_regression_against_main": {
+    "passed": true,
+    "fields": 133,
+    "completed_seasons": 569,
+    "baseline": "c7882ece82a3cf96dfb0fc275ccb364e8bae9508",
+    "differences": [],
+    "compared": "Entire other eight directions at field and season grain; signed yield, historical attribution and valuation, indicative valuation, economic streams, price authority, field money summaries"
+  },
+  "full_payload_privacy": {
+    "passed": true,
+    "full_field_payloads": 133,
+    "typed_projections_checked": 702,
+    "historical_cells_explicitly_null": 2276,
+    "current_cells_explicitly_null": 532,
+    "current_factual_single_days": 22,
+    "forbidden_token_counts": {
+      "recommended_date": 0,
+      "exact_comparator_dates": 0,
+      "candidate_windows": 0,
+      "candidate_date": 0,
+      "policy_parameters": 0,
+      "machine_signals": 0,
+      "optimal_sowing_date": 0,
+      "shift_days": 0,
+      "planning_private": 0,
+      "solver_payload": 0,
+      "action.adjust_sowing_date": 0
+    },
+    "named_absence_failures": 0
+  },
+  "repository_privacy": {
+    "all_tracked": true,
+    "selfcheck": true,
+    "private_repository_verified": true,
+    "source_registry_required": true,
+    "exit_codes": [
+      0,
+      0
+    ]
+  },
+  "windows_browser": {
+    "browser": "Windows Chromium, fresh isolated profile",
+    "mocked_responses": 0,
+    "write_requests": 0,
+    "cases": [
+      {
+        "case": "recorded-pea",
+        "field_mask": "поле бази №58",
+        "harvest_season": 2026,
+        "crop": "Горох",
+        "sowing_year": 2026,
+        "recorded_day_visible": true,
+        "unfinished_2026_kept_out": false,
+        "full_payload_checked": true,
+        "dom_checked": true,
+        "nine_petals": true,
+        "four_tabs": true,
+        "blocked_cells": 4
+      },
+      {
+        "case": "winter",
+        "field_mask": "поле бази №66",
+        "harvest_season": 2026,
+        "crop": "Пшениця озима",
+        "sowing_year": 2025,
+        "recorded_day_visible": true,
+        "unfinished_2026_kept_out": false,
+        "full_payload_checked": true,
+        "dom_checked": true,
+        "nine_petals": true,
+        "four_tabs": true,
+        "blocked_cells": 4
+      },
+      {
+        "case": "no-journal",
+        "field_mask": "поле бази №1",
+        "harvest_season": 2025,
+        "crop": "Соя",
+        "sowing_year": null,
+        "recorded_day_visible": false,
+        "unfinished_2026_kept_out": true,
+        "full_payload_checked": true,
+        "dom_checked": true,
+        "nine_petals": true,
+        "four_tabs": true,
+        "blocked_cells": 4
+      }
+    ],
+    "page_errors": [],
+    "narrow_layout": true,
+    "passed": true
+  },
+  "protected_originals": {
+    "passed": true,
+    "roots": [
+      {
+        "root_role": "installed",
+        "hashed_files": 5188,
+        "changed_files_count": 0,
+        "git_head_status_refs_unchanged": true,
+        "unreadable_files_count": 1
+      },
+      {
+        "root_role": "claude",
+        "hashed_files": 914,
+        "changed_files_count": 0,
+        "git_head_status_refs_unchanged": true,
+        "unreadable_files_count": 0
+      }
+    ],
+    "excluded_directories": [
+      ".git",
+      "runtime",
+      "__pycache__",
+      "node_modules"
+    ],
+    "unreadable_active_runtime_lock": true
+  },
+  "independent_workbook_arithmetic": {
+    "passed": true,
+    "synthetic_interpolations": 16,
+    "source_pairs_recalculated": 16,
+    "source_pairs_without_recoverable_arms": 1,
+    "excel_engine": "NOT_RUN"
+  },
+  "not_run": {
+    "additional_legacy_browser_scripts": [
+      "tests/check_screen03_card_in_a_real_browser.js",
+      "tests/check_screen03_component_card_probe.js",
+      "tests/check_screen03_product_walk.js",
+      "tests/check_screen03_rate_release_browser.js",
+      "tests/current_rate_component_browser.js"
+    ],
+    "production_numeric_acceptance": "NOT_RUN: no approved D2 J/S/F profile or connected response/policy evaluator",
+    "installer_deployment_merge": "NOT_RUN: outside authorized acceptance scope",
+    "ci_at_local_receipt": "NOT_RUN: runs after PR creation; inspect checks on the final PR head"
+  },
+  "tested_code_blobs": [
+    {
+      "path": ".github/workflows/fieldfactor-d1-check.yml",
+      "git_blob": "9447f7580bc850bd3d581d92b5b2d8b6bf85b71d"
+    },
+    {
+      "path": "app/core/напрями/params/d2_sowing_profiles_v1.json",
+      "git_blob": "391a2ef4bd9de1b0d8444e846f36eeaffd5d9550"
+    },
+    {
+      "path": "app/core/напрями/аналоги_сівби.py",
+      "git_blob": "ed2aabe56b75b6565ba6f77d63ddad2e09368b0d"
+    },
+    {
+      "path": "app/core/напрями/гроші_сівби.py",
+      "git_blob": "6592a9da2c32d6f6e8a4755888481dc69330385b"
+    },
+    {
+      "path": "app/core/напрями/дані.py",
+      "git_blob": "a3dac1075ccdab81b4433de3a246334f812c6417"
+    },
+    {
+      "path": "app/core/напрями/екран_03.py",
+      "git_blob": "6a29e8a0222163c27f909c5aa8464cbeaba82b51"
+    },
+    {
+      "path": "app/core/напрями/зведення_сівби.py",
+      "git_blob": "3dbbd7607b6281f794807e3a4380afb4f79b5bd7"
+    },
+    {
+      "path": "app/core/напрями/клієнт_сівби.py",
+      "git_blob": "6c442c55920dcf4aa55b0921863c20091a902f51"
+    },
+    {
+      "path": "app/core/напрями/контраст_сівби.py",
+      "git_blob": "49c724642d17693fe93ba24e5878463a86bd3c62"
+    },
+    {
+      "path": "app/core/напрями/кількісно.py",
+      "git_blob": "9fe97e484258d9054eaa1cc5abd3992ac74aec21"
+    },
+    {
+      "path": "app/core/напрями/оцінювачі.py",
+      "git_blob": "6c0f7b594dfe7e352a1b6e4b6ced22e0ccac03ce"
+    },
+    {
+      "path": "app/core/напрями/погода_сівби.py",
+      "git_blob": "cf1cf4affd43135a3a915be3d72066412d3201f0"
+    },
+    {
+      "path": "app/core/напрями/подія_сівби.py",
+      "git_blob": "b902d807b5e5c7c79dc1721ad05e793ef335adec"
+    },
+    {
+      "path": "app/core/напрями/присуд_сівби.py",
+      "git_blob": "65d8f237ae4a12e3639e27a512633d2e9f32bff6"
+    },
+    {
+      "path": "app/core/напрями/профіль_сівби.py",
+      "git_blob": "7efaa149447f70837db0f245c4a8041f7fc92c6d"
+    },
+    {
+      "path": "app/core/напрями/проєкція_сівби.py",
+      "git_blob": "114a5a75b9b9142e2c05a70a76934b6bbd8fc1f9"
+    },
+    {
+      "path": "app/web/звіт-03.css",
+      "git_blob": "129fbc989404446887824ff2d6e22a2291a6a24b"
+    },
+    {
+      "path": "app/web/звіт-03.js",
+      "git_blob": "285ed2243c7b33eaa714164143de851d2aea6315"
+    },
+    {
+      "path": "tests/check_d2_browser.js",
+      "git_blob": "d09456ddbdeabf3e744208c9f2e8da094620ed8e"
+    },
+    {
+      "path": "tests/test_d2_independent_acceptance.py",
+      "git_blob": "69ad01714341a8eb61d11615c320d1967202eb3f"
+    },
+    {
+      "path": "перевірки/test_ворота_сівби.py",
+      "git_blob": "79f1f0299fb39e3f700f1c7d73557dc0c59287f6"
+    },
+    {
+      "path": "перевірки/test_зведення_сівби.py",
+      "git_blob": "35d6a4e53d3ea728f5ab60bf2eb2046c4e62a3b0"
+    },
+    {
+      "path": "перевірки/test_подія_сівби.py",
+      "git_blob": "bfba923247683aa1322c739119f62446598f3644"
+    },
+    {
+      "path": "перевірки/напрями_екрана_03.py",
+      "git_blob": "22c75fb84fc3de25f8ebc801a4853ed05480e8b0"
+    },
+    {
+      "path": "перевірки/покриття_події_сівби.py",
+      "git_blob": "6a7d9b9184a2f5eae3c9d69a0d785288c34714d2"
+    }
+  ],
+  "private_evidence": "Raw producer output, source records, browser case ids, screenshots and execution logs remain outside Git."
+}
