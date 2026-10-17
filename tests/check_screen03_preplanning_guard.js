@@ -138,4 +138,15 @@ for (const key of ['поля_продукту', 'поля_з_історією_в
   assert.ok(screen.includes(`gate.${key}`), `frontend must consume population identity ${key}`);
 }
 
+/* The compact D2 context must preserve the accepted D2 semantics: a missing
+   cell is not zero, its human explanation is visible, and money/physical
+   estimates are formatted by their dedicated helpers without duplicate units. */
+contains('apiText(item.reason_text)||apiText(item.baseline_in_words)');
+contains("[money,physical].filter(Boolean).join(' · ')");
+contains("missingReasons.length?'Чому частина оцінок недоступна':'Підстава для оцінок'");
+assert.ok(!screen.includes("${apiNumber(item.value_t_ha)} т/га"),
+  'compact D2 must not append a second t/ha unit');
+assert.ok(screen.includes("${d2?'':genericSections}"),
+  'compact D2 must not append a contradictory generic direction narrative');
+
 console.log('PASS screen03 pre-planning economics and field-list guards');
