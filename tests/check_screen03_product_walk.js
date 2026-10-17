@@ -271,27 +271,24 @@ const маска = н => `поле бази №${н}`;
 
   /* ── 4 · СЕЗОН · ПЕРЕМИКАЄТЬСЯ КНОПКОЮ ПРОДУКТУ ─────────────────── */
   await клік('[data-f03-tab="money"]', 800);
-  const сезони = await стор.$$('[data-f03-api-season]');
-  assert(сезони.length >= 1, 'сезони мусять бути кнопками на сторінці');
+  const сезони = await стор.$$('.е03-season-picker [data-f03-event]');
+  assert(сезони.length >= 1, 'виробничі події мусять бути кнопками на сторінці');
   const обраний_сезон = () => стор.evaluate(() => {
-    const b = document.querySelector('[data-f03-api-season][aria-pressed="true"]');
-    return b && b.getAttribute('data-f03-api-season');
+    const b = document.querySelector('.е03-season-picker [data-f03-event][aria-pressed="true"]');
+    return b && b.getAttribute('data-f03-event');
   });
   const сезон_1 = await обраний_сезон();
   if (сезони.length > 1) {
-    const інш = (await стор.$$('[data-f03-api-season]')).find(async () => true);
-    void інш;
-    const кнопки = await стор.$$('[data-f03-api-season]');
+    const кнопки = await стор.$$('.е03-season-picker [data-f03-event]');
     const цільова = (await Promise.all(кнопки.map(async k =>
-      [k, await k.getAttribute('data-f03-api-season')])))
+      [k, await k.getAttribute('data-f03-event')])))
       .find(([, v]) => v !== сезон_1);
     if (цільова) {
       await цільова[0].click();
       await стор.waitForTimeout(900);
       assert.notStrictEqual(await обраний_сезон(), сезон_1,
         'клік по сезону мусить перемкнути вибраний сезон');
-      console.log('4 · сезон перемкнено: %s → %s', сезон_1,
-        await обраний_сезон());
+      console.log('4 · спільну виробничу подію перемкнено; вибір підтверджено');
     }
   } else {
     console.log('4 · у цього поля один сезон — перемикати нема що, і це '
@@ -301,12 +298,25 @@ const маска = н => `поле бази №${н}`;
   const на_сезон = async (поле_н, season, crop) => {
     await клік(`[data-f03-field="${маска(поле_н)}"]`, 1500);
     await клік('[data-f03-tab="money"]', 700);
-    const кнопки = await стор.$$('[data-f03-api-season]');
+    const payload = (await вантаж(поле_н))['екран_03'];
+    const bindings = (payload.event_bindings || []).filter(b =>
+      b.season_index != null
+      && String(b.event.harvest_season) === String(season)
+      && b.event.crop === crop);
+    assert.strictEqual(bindings.length, 1,
+      'поле/сезон/культура повинні мати одну однозначну привʼязку події до D1');
+    const binding = bindings[0];
+    const boundSeason = payload.seasons[binding.season_index];
+    assert.strictEqual(String(boundSeason.season), String(season));
+    assert.strictEqual(boundSeason.crop, crop);
+    const кнопки = await стор.$$('.е03-season-picker [data-f03-event]');
     for (const k of кнопки)
-      if (await k.getAttribute('data-f03-api-season') === String(season)
-          && await k.getAttribute('data-f03-api-crop') === crop) {
+      if (await k.getAttribute('data-f03-event') === binding.event.production_event_id) {
         await k.click();
         await стор.waitForTimeout(900);
+        assert.strictEqual(await обраний_сезон(), binding.event.production_event_id);
+        assert.strictEqual(new URL(стор.url()).searchParams.get('подія'),
+          binding.event.production_event_id, 'URL має зберігати саме вибрану подію');
         return true;
       }
     return false;
@@ -491,9 +501,10 @@ const маска = н => `поле бази №${н}`;
     }
     assert(await на_сезон(c.н, c.season, c.crop));
     await клік('[data-f03-group="hybrid"]', 300);
-    const selected = стор.locator('[data-f03-api-season][aria-pressed="true"]');
-    assert.strictEqual(await selected.getAttribute('data-f03-api-season'), String(c.season));
-    assert.strictEqual(await selected.getAttribute('data-f03-api-crop'), c.crop);
+    const selected = стор.locator('.е03-season-picker [data-f03-event][aria-pressed="true"]');
+    const selectedText = await selected.innerText();
+    assert(selectedText.includes(String(c.season)), 'вибрана подія повинна показувати свій сезон');
+    assert(selectedText.includes(c.crop), 'вибрана подія повинна показувати свою культуру');
     const shown = await зріз();
     assert.strictEqual(shown.title, 'Норма висіву', crop);
     assert.strictEqual(shown.genotypeChip, 0, crop);
