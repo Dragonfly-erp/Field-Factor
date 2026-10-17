@@ -1,0 +1,128 @@
+[
+  {
+    "id": "X01_CORE_NO_CONTRAST",
+    "case": "SPECIAL",
+    "expected_state": "NO_CONTRAST_NO_PENALTY",
+    "actual_state": "NO_CONTRAST_NO_PENALTY",
+    "passed": true
+  },
+  {
+    "id": "X02_MISSING_A",
+    "case": "SPECIAL",
+    "expected_state": "NO_FACTUAL_DATE",
+    "actual_state": "NO_FACTUAL_DATE",
+    "passed": true
+  },
+  {
+    "id": "X03_MISSING_PRICE",
+    "case": "SPECIAL",
+    "expected_state": "NO_ADMITTED_SAME_CROP_PRICE",
+    "actual_state": "NO_ADMITTED_SAME_CROP_PRICE",
+    "passed": true
+  },
+  {
+    "id": "X04_NO_AREA",
+    "case": "SPECIAL",
+    "expected_state": "PER_HA_ONLY",
+    "actual_state": "PER_HA_ONLY",
+    "passed": true
+  },
+  {
+    "id": "X05_OUTSIDE_21",
+    "case": "SPECIAL",
+    "expected_state": "OUT_OF_EXPERT_DOMAIN",
+    "actual_state": "OUT_OF_EXPERT_DOMAIN",
+    "passed": true
+  },
+  {
+    "id": "X06_ZERO_Y",
+    "case": "SPECIAL",
+    "expected_state": "ZERO_OR_INVALID_Y_FOR_RATIO",
+    "actual_state": "ZERO_OR_INVALID_Y_FOR_RATIO",
+    "passed": true
+  },
+  {
+    "id": "X07_NEGATIVE_Q",
+    "case": "SPECIAL",
+    "expected_state": "INVALID_RESPONSE",
+    "actual_state": "INVALID_RESPONSE",
+    "passed": true
+  },
+  {
+    "id": "X08_CALENDAR_DOMAIN",
+    "case": "SPECIAL",
+    "expected_state": "DOMAIN_NOT_COVERED",
+    "actual_state": "DOMAIN_NOT_COVERED",
+    "passed": true
+  },
+  {
+    "id": "X09_NO_LOCAL_DATE_CONTRAST",
+    "case": "SPECIAL",
+    "expected_state": "INSUFFICIENT_INDEPENDENT_PEERS",
+    "actual_state": "INSUFFICIENT_INDEPENDENT_PEERS",
+    "passed": true
+  },
+  {
+    "id": "X10_F_NO_BASE",
+    "case": "SPECIAL",
+    "expected_state": "NO_INDEPENDENT_BF_SCALE",
+    "actual_state": "NO_INDEPENDENT_BF_SCALE",
+    "passed": true
+  },
+  {
+    "id": "X11_STALE_CLIMATE",
+    "case": "SPECIAL",
+    "expected_state": "CLIMATE_TOO_OLD",
+    "actual_state": "CLIMATE_TOO_OLD",
+    "passed": true
+  },
+  {
+    "id": "X12_F_TIME_LEAK",
+    "case": "SPECIAL",
+    "expected_state": "TRAINING_CUTOFF_AFTER_TEST_START",
+    "actual_state": "TRAINING_CUTOFF_AFTER_TEST_START",
+    "passed": true
+  },
+  {
+    "id": "X13_F_MISSING_CRITICAL_DAY",
+    "case": "SPECIAL",
+    "expected_state": "INCOMPLETE_CRITICAL_TEMPERATURE_YEAR",
+    "actual_state": "INCOMPLETE_CRITICAL_TEMPERATURE_YEAR",
+    "passed": true
+  },
+  {
+    "id": "X14_EXTERNAL_S_PLUS",
+    "case": "CONTRACT_ONLY",
+    "expected_state": "INACTIVE_V1",
+    "actual_state": "SPECIFIED_NOT_PRODUCT_RUN",
+    "passed": null
+  },
+  {
+    "id": "X15_UNFINISHED_TARGET",
+    "case": "CONTRACT_ONLY",
+    "expected_state": "NO_COMPLETED_S_FOR_UNFINISHED_EVENT",
+    "actual_state": "SPECIFIED_NOT_PRODUCT_RUN",
+    "passed": null
+  },
+  {
+    "id": "X16_PREDECESSOR_DELAY",
+    "case": "CONTRACT_ONLY",
+    "expected_state": "CONDITIONAL_EARLY_RELEASE_DOES_NOT_CANCEL_J",
+    "actual_state": "SPECIFIED_NOT_PRODUCT_RUN",
+    "passed": null
+  },
+  {
+    "id": "X17_NO_AREA_NOT_NO_DATA",
+    "case": "CONTRACT_ONLY",
+    "expected_state": "CHECK_RAW_EVENT_AREA_MAPPING",
+    "actual_state": "SPECIFIED_NOT_PRODUCT_RUN",
+    "passed": null
+  },
+  {
+    "id": "X18_LOCAL_NO_N",
+    "case": "CONTRACT_ONLY",
+    "expected_state": "ONE_UNKNOWN_LOW_SENSITIVITY_OR_EXTERNAL_FALLBACK",
+    "actual_state": "SPECIFIED_NOT_PRODUCT_RUN",
+    "passed": null
+  }
+]

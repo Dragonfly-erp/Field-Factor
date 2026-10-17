@@ -14,3 +14,10 @@
 app/core/напрями/params/d1_owner_expert_v2.json -text
 docs/product/implementation/d1-method/owner-inputs-2026-10-13/EXPERT_PROPOSAL_SOURCE.txt -text whitespace=cr-at-eol
 docs/product/implementation/d1-method/external-transfer-20261015/source_arms_supplied.csv -text whitespace=cr-at-eol
+
+# Immutable owner source bytes and their numeric bindings (R2.3).
+app/core/напрями/params/d2_numeric_rules_r2.json -text
+app/core/напрями/params/d2_g01_g02_rules.json -text
+app/core/напрями/params/d2_r2_3_owner_approval.json -text
+docs/product/implementation/d2-method/r2-3/** -text whitespace=cr-at-eol
+перевірки/fixtures/d2_r2_3/** -text whitespace=cr-at-eol

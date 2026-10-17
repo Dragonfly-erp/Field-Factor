@@ -29,6 +29,11 @@ from app.core.напрями import погода_сівби as ПОГ
 from app.core.напрями import присуд_сівби as ПРС
 from app.core.напрями import проєкція_сівби as ПРО
 from app.core.напрями import профіль_сівби as ПРОФ
+from app.core.напрями import контраст_сівби as КС
+from app.core.напрями.розрахунок_сівби import Evaluator
+from datetime import date, timedelta
+import copy
+from . import локальна_сівба as ЛС
 
 ВЕРСІЯ = "d2-sowing-assembly/v1.0"
 
@@ -328,9 +333,9 @@ def готовність(клітини_блок, присуд_блок):
     """Готовність як ФАКТ: скільки клітин відкрито й що саме названо."""
     return {
         "cells_open": sorted(імʼя for імʼя, к in клітини_блок.items()
-                             if к["state"] == "OPEN"),
+                             if к["state"] == "OPEN" or к.get('numeric_eligibility') == 'COMPUTED'),
         "cells_blocked": sorted(імʼя for імʼя, к in клітини_блок.items()
-                                if к["state"] != "OPEN"),
+                                if к["state"] != "OPEN" and к.get('numeric_eligibility') != 'COMPUTED'),
         "named_blockers": sorted({код for к in клітини_блок.values()
                                   for код in к["blockers"]}
                                  | set(присуд_блок.get("blockers") or ())),
@@ -347,6 +352,7 @@ def зведення(ц, дані, подія=None, добові=None, пока�
     """
     блок = внутрішнє(ц, дані, подія=подія, добові=добові,
                      показники=показники)
+    _підключити_числа(блок, ц, дані, подія, добові)
     блок["readiness"] = готовність(блок["cells"], блок["J"])
     проєкція = ПРО.проєкція(блок)
     приватність = ПРО.перевірити_приватність(проєкція)
@@ -357,6 +363,372 @@ def зведення(ц, дані, подія=None, добові=None, пока�
         "internal_block_is_not_published": True,
         "nothing_travels_beside_the_projection": True,
     }
+
+
+def _підключити_числа(block, target, data, event=None, daily=None):
+    """Replace the former numeric placeholders with the approved evaluator.
+
+    The existing event reader, contrast gates, price service and typed public
+    projection retain ownership of their respective facts and outputs.
+    """
+    crop = target['crop']
+    numeric, admission = ПРОФ.числа(crop, 'J')
+    if not admission.get('allowed') or not numeric or numeric.get('composition_version') != ПРОФ.COMPOSITION_VERSION:
+        return
+    event = event or ПСВ.для_цілі(target['field'], crop, target['season'], data)
+    actual = event.get('target_event') or {}
+    if actual.get('d2_event_role') not in ПСВ.ТЕРМІНАЛЬНІ:
+        for name in block['cells']:
+            _numeric_absence(block, name, 'NO_ADMITTED_TERMINAL_EVENT')
+        block['J'].update({'class': 'UNKNOWN', 'penalty_flag': 'UNKNOWN',
+                           'blockers': ['NO_ADMITTED_TERMINAL_EVENT']})
+        return
+    row = (getattr(data, 'реєстр', None) or {}).get(target['field'])
+    link = ПОГ.ряд_поля(row, daily if daily is not None else getattr(data, 'добові_ряди', None), target['field'])
+    engine = Evaluator()
+    crop_id = ПРОФ.CROP_IDS[crop]
+    price = data.ворота_ціни(crop) if hasattr(data, 'ворота_ціни') else {}
+    # No inferred texture class: unknown uses the explicitly approved scenario.
+    soil = 'UNKNOWN'
+    day = event.get('factual_single_day')
+    block['chain'].update(profile_state_j='OWNER_APPROVED_EXPERT_LOW',
+                          profile_state_s='OWNER_APPROVED_EXPERT_LOW',
+                          profile_state_f='OWNER_APPROVED_EXPERT_LOW')
+    for name, cell in block['cells'].items():
+        cell['approval_state'] = 'OWNER_APPROVED_EXPERT_LOW'
+        cell['blockers'] = [b for b in cell.get('blockers', []) if b != НЕ_ПОГОДЖЕНО]
+        cell['reason'] = next(iter(cell['blockers']), None)
+    try:
+        cache = getattr(data, 'd2_cache', {})
+        weather_key = ('normalized_weather', getattr(data, 'знімок', None), id(link.get('series')))
+        if weather_key not in cache:
+            cache[weather_key] = ПОГ.числові_роки(link.get('series'))
+        weather = cache[weather_key]
+        if not weather:
+            raise ValueError('NO_DAILY_SERIES_FOR_THIS_POINT')
+    except ValueError as error:
+        for name in block['cells']:
+            _numeric_absence(block, name, str(error))
+        block['J'].update({'class': 'UNKNOWN', 'penalty_flag': 'UNKNOWN',
+                           'blockers': [str(error)], 'why_not_established': [str(error)]})
+        return
+    horizon = None
+    if day:
+        try:
+            horizon = engine.horizon(crop_id, weather, str(day), soil)
+            cls = engine.classify(crop_id, str(day), horizon['bounds'])
+            jclass = 'OUTSIDE' if cls['state'] in ('EARLY', 'LATE') else cls['state']
+            if jclass not in ('CORE', 'ACCEPTABLE', 'OUTSIDE'):
+                raise ValueError(cls['state'])
+            block['J'].update({'class': jclass,
+                'penalty_flag': 'YES' if cls['penalty'] else 'NO',
+                'boundaries_state': 'BOUNDARIES_ESTABLISHED',
+                'working_horizon_state': horizon['state'],
+                'weather_context_state': 'CLIMATE_CONDITIONAL',
+                'admissible_weather_years': horizon['n'],
+                'missing_profile_parameters': [], 'blockers': [], 'why_not_established': []})
+            block['chain']['j_and_four_cells'] = 'APPROVED_NUMERICAL_PATH_CONNECTED'
+            if not cls['penalty']:
+                _numeric_absence(block, 'S_external', 'NO_CONTRAST_NO_PENALTY')
+            else:
+                _external_s(block, crop, crop_id, engine, weather, soil,
+                            str(day), horizon, cls, actual, price)
+        except ValueError as error:
+            _numeric_absence(block, 'S_external', str(error))
+            if horizon is None:
+                block['J'].update({'class': 'UNKNOWN', 'penalty_flag': 'UNKNOWN',
+                    'blockers': [str(error)], 'why_not_established': [str(error)],
+                    'missing_profile_parameters': []})
+    elif event.get('factual_interval'):
+        _interval_s(block, crop, crop_id, engine, weather, soil, target, data, event, price)
+    else:
+        _numeric_absence(block, 'S_external', event.get('no_factual_date_reason') or БЕЗ_ДАТИ)
+        block['J'].update({'class': 'UNKNOWN', 'penalty_flag': 'UNKNOWN',
+            'blockers': [event.get('no_factual_date_reason') or БЕЗ_ДАТИ],
+            'working_horizon_state': 'NO_FACTUAL_DATE_FOR_J',
+            'missing_profile_parameters': [], 'why_not_established': []})
+    # F has its own decision cutoff and does not depend on the actual A date.
+    _external_f(block, crop, crop_id, engine, weather, soil, target, data, actual, price)
+    _local_cells(block, crop, crop_id, engine, weather, soil, target, data, event, price, horizon)
+
+
+def _local_cells(block, crop, crop_id, engine, weather, soil, target, data, event, price, horizon):
+    day = event.get('factual_single_day')
+    if event.get('factual_interval') and not day:
+        pass  # S already assessed over every admitted factual day.
+    elif not day:
+        _numeric_absence(block, 'S_local', event.get('no_factual_date_reason') or БЕЗ_ДАТИ)
+    elif horizon is None:
+        _numeric_absence(block, 'S_local', next(iter(block['J'].get('blockers') or []), 'NO_PRIOR_WEATHER'))
+    else:
+        try:
+            peers = ЛС.candidates(data, target, event, engine)
+            design = ЛС.select_groups(engine, crop_id, day, horizon['bounds'], peers)
+            y = ЛС.number((event.get('target_event') or {}).get('recorded_yield_c_ha'))
+            result = engine.local_ratio_result(None if y is None else y / 10,
+                ЛС.join_yields(data, design['A']), ЛС.join_yields(data, design['B']), len(design['unknown']))
+            cell = _valued_cell(crop, 'S', (result['S'], result['S_min'], result['S_max']),
+                                price, 'MATCHED_LOCAL_DATE_GROUPS')
+            cell.update(evidence_origin='LOCAL', evidence_class='CONDITIONAL_LOCAL_MODEL',
+                        critical_unknown_count=len(design['unknown']))
+            block['cells']['S_local'] = cell
+        except ValueError as error:
+            _numeric_absence(block, 'S_local', str(error))
+    try:
+        cutoff = date.today().isoformat()
+        peers = ЛС.candidates(data, target, event, engine, same_season=False, cutoff=cutoff)
+        curve = ЛС.local_curve(engine, crop_id, weather, soil, peers, data)
+        rows = _history_rows(data, target, cutoff)
+        bf = engine.BF(rows, crop_id, cutoff, block['context'].get('sowing_event_id'), target['field'])
+        h = engine.horizon(crop_id, weather, cutoff, soil)
+        result = ЛС.future(engine, crop_id, weather, h, rows, bf, curve, cutoff, soil)
+        limits = [result[1], result[2]]
+        incomplete = False
+        for sc_soil, shift, gdd in _uncertainty_scenarios(engine, crop_id, soil):
+            try:
+                sc_h = engine.horizon(crop_id, weather, cutoff, sc_soil, shift, gdd)
+                sc_h = dict(sc_h, years=h['years'])
+                sc_curve = ЛС.local_curve(engine, crop_id, weather, sc_soil, peers, data, shift, gdd)
+                sc = ЛС.future(engine, crop_id, weather, sc_h, rows, bf, sc_curve, cutoff, sc_soil, shift, gdd)
+                limits.extend(sc[1:])
+            except ValueError:
+                incomplete = True
+        cell = _valued_cell(crop, 'F', (result[0], min(limits), max(limits)), price, 'LOCAL_DATE_RESPONSE_POLICY_SCENARIO')
+        if incomplete:
+            cell.update(low=None, high=None, physical_low_t_ha=None, physical_high_t_ha=None,
+                        range_complete=False, conflict_state='UNCERTAINTY_RANGE_INCOMPLETE',
+                        blockers=cell['blockers'] + ['UNCERTAINTY_RANGE_INCOMPLETE'])
+        cell.update(evidence_origin='LOCAL', evidence_class='CONDITIONAL_LOCAL_MODEL',
+                    scenario_mode='CURRENT_POLICY_SCENARIO', is_forecast=False)
+        block['cells']['F_local'] = cell
+    except ValueError as error:
+        _numeric_absence(block, 'F_local', str(error))
+
+
+def _interval_s(block, crop, crop_id, engine, weather, soil, target, data, event, price):
+    interval = event['factual_interval']
+    first, last = (date.fromisoformat(interval[k]) for k in ('from', 'to'))
+    results = {'S_external': [], 'S_local': []}
+    classes, penalties = set(), set()
+    for i in range((last-first).days+1):
+        day = (first+timedelta(days=i)).isoformat()
+        current = copy.deepcopy(block)
+        try:
+            h = engine.horizon(crop_id, weather, day, soil)
+            cls = engine.classify(crop_id, day, h['bounds'])
+            classes.add('OUTSIDE' if cls['state'] in ('EARLY', 'LATE') else cls['state'])
+            penalties.add(cls.get('penalty'))
+            if cls.get('penalty'):
+                _external_s(current, crop, crop_id, engine, weather, soil, day, h, cls,
+                            event.get('target_event') or {}, price)
+            else:
+                _numeric_absence(current, 'S_external', 'NO_CONTRAST_NO_PENALTY')
+            try:
+                peers = ЛС.candidates(data, target, event, engine)
+                design = ЛС.select_groups(engine, crop_id, day, h['bounds'], peers)
+                y = ЛС.number((event.get('target_event') or {}).get('recorded_yield_c_ha'))
+                result = engine.local_ratio_result(None if y is None else y/10,
+                    ЛС.join_yields(data, design['A']), ЛС.join_yields(data, design['B']), len(design['unknown']))
+                current['cells']['S_local'] = _valued_cell(crop, 'S',
+                    (result['S'], result['S_min'], result['S_max']), price, 'MATCHED_LOCAL_DATE_GROUPS')
+                current['cells']['S_local'].update(evidence_origin='LOCAL', evidence_class='CONDITIONAL_LOCAL_MODEL')
+            except ValueError as error:
+                _numeric_absence(current, 'S_local', str(error))
+        except ValueError as error:
+            classes.add('UNKNOWN')
+            penalties.add(None)
+            for name in results:
+                _numeric_absence(current, name, str(error))
+        for name in results:
+            results[name].append(current['cells'][name])
+    for name, cells in results.items():
+        if not cells or any(c.get('physical_low_t_ha') is None or c.get('physical_high_t_ha') is None for c in cells):
+            _numeric_absence(block, name, 'INTERVAL_PARTLY_UNSUPPORTED')
+            continue
+        cell = dict(cells[0])
+        cell.update(value_t_ha=None, value_uah_per_ha=None, value_uah_for_event=None,
+                    central=None, low=min(c['low'] for c in cells), high=max(c['high'] for c in cells),
+                    physical_low_t_ha=min(c['physical_low_t_ha'] for c in cells),
+                    physical_high_t_ha=max(c['physical_high_t_ha'] for c in cells),
+                    state='COMPUTED_INTERVAL_RANGE', reason='INTERVAL_RANGE_ONLY',
+                    blockers=sorted({b for c in cells for b in c['blockers']}))
+        block['cells'][name] = cell
+    jclass = next(iter(classes)) if len(classes) == 1 else 'UNKNOWN'
+    block['J'].update({'class': jclass if jclass in ('CORE','ACCEPTABLE','OUTSIDE') else 'UNKNOWN',
+        'penalty_flag': ('YES' if True in penalties else 'NO') if len(penalties) == 1 and None not in penalties else 'UNKNOWN',
+        'blockers': [] if len(classes) == 1 and 'UNKNOWN' not in classes else ['INTERVAL_MIXED_J'],
+        'missing_profile_parameters': [], 'why_not_established': []})
+
+
+def _numeric_absence(block, name, reason):
+    cell = block['cells'][name]
+    cell.update(state='NOT_EVALUATED', numeric_eligibility='NOT_EVALUATED',
+                reason=reason, blockers=[reason], value_t_ha=None,
+                value_uah_per_ha=None, value_uah_for_event=None,
+                physical_low_t_ha=None, physical_high_t_ha=None,
+                low=None, central=None, high=None, units='NONE')
+
+
+def _valued_cell(crop, pathway, values, price, baseline, area=None):
+    central, low, high = values
+    if not isinstance(price, dict) or not price:
+        price = {'eligible': False, 'state': 'PRICE_GATE_IS_CLOSED', 'crop': crop}
+    money = ГС.оцінити(crop, pathway, central, price, площа_події_га=area)
+    value = КС._число(money.get('signed_uah_per_ha'))
+    if value is not None:
+        limits = [КС._число(ГС.оцінити(crop, pathway, v, price).get('signed_uah_per_ha'))
+                  for v in (low, high)]
+    else:
+        limits = [low, high]
+    blockers = цінові_блокери(price, money) if value is None else []
+    return {'state': 'COMPUTED_CONDITIONAL_LOW', 'numeric_eligibility': 'COMPUTED',
+            'approval_state': 'OWNER_APPROVED_EXPERT_LOW', 'evidence_strength': 'LOW',
+            'evidence_origin': 'EXTERNAL', 'evidence_class': 'EXPERT_CONDITIONAL_MODEL',
+            'value_t_ha': central, 'value_uah_per_ha': value,
+            'value_uah_for_event': КС._число(money.get('signed_uah_for_the_event')),
+            'physical_low_t_ha': low, 'physical_high_t_ha': high,
+            'low': limits[0], 'central': value if value is not None else central,
+            'high': limits[1], 'units': 'UAH_PER_HA' if value is not None else 'T_HA',
+            'sign_is_actual_minus_reference': pathway == 'S',
+            'reason': next(iter(blockers), None), 'blockers': blockers,
+            'range_complete': True,
+            'area_state': 'CONFIRMED_EVENT_AREA' if (money.get('event_area') or {}).get('passed') else 'NO_CURRENT_EVENT_AREA',
+            'baseline': {'reference_arm': baseline},
+            'conflict_state': 'SIGN_UNCERTAIN' if low < 0 < high else 'NO_SIGN_CONFLICT'}
+
+
+def _external_s(block, crop, crop_id, engine, weather, soil, day, horizon, cls, actual, price):
+    b = engine.actual_day(horizon['bounds'][0 if cls['side'] == 'early' else 3],
+                          date.fromisoformat(day).year).isoformat()
+    raw_yield = actual.get('recorded_yield_c_ha')
+    yield_t_ha = float(raw_yield) / 10 if engine.finite(raw_yield) else None
+    card = ПРОФ.картка(crop)
+    context = block['context']
+    def evaluate(bounds, severity):
+        qa, qb = engine.q(crop_id, day, bounds, severity), engine.q(crop_id, b, bounds, severity)
+        result = КС.умовний_контраст({
+            'crop': crop, 'pathway': 'S',
+            'profile': {'profile_id': card['profile_id'], 'version': card['version']},
+            'model_id': 'D2-NUMERIC/2.0.0', 'context': context,
+            'contour': {'origin': 'EXTERNAL', 'evidence_class': 'EXPERT_CONDITIONAL_MODEL'},
+            'baseline': {'baseline_id': 'D2_NEAREST_ACCEPTABLE_BOUNDARY', 'origin': 'EXPERT_RULE',
+                'method': 'NEAREST_ADMITTED_BOUNDARY_BEFORE_YIELD', 'chosen_before_reading_the_effect': True},
+            'observed': {'yield_t_ha': yield_t_ha, 'event_role': actual.get('d2_event_role')},
+            'response': {'q_actual': qa, 'q_alternative': qb,
+                'support_id': card['profile_id'], 'both_arms_within_support': True}})
+        if result.get('delta_y_t_ha') is None:
+            raise ValueError(result['state'])
+        return result['delta_y_t_ha']
+    central = evaluate(horizon['bounds'], 'central')
+    values = [evaluate(horizon['bounds'], severity) for severity in ('low', 'central', 'high')]
+    # The comparison B remains fixed when changing an entire uncertainty scenario.
+    incomplete = False
+    scenarios = _uncertainty_scenarios(engine, crop_id, soil)
+    for sc_soil, shift, gdd in scenarios:
+        try:
+            h = engine.horizon(crop_id, weather, day, sc_soil, shift, gdd)
+            values.extend(evaluate(h['bounds'], sev) for sev in ('low', 'central', 'high'))
+            for candidate in h['candidates']:
+                bounds = engine.med_bounds([engine.year_window(crop_id, weather[y], sc_soil, shift, gdd)
+                                            for y in candidate['years']], True)
+                values.extend(evaluate(bounds, sev) for sev in ('low', 'central', 'high'))
+        except ValueError:
+            incomplete = True
+    cell = _valued_cell(crop, 'S', (central, min(values), max(values)), price,
+                        'NEAREST_ACCEPTABLE_CONDITIONAL_REFERENCE')
+    if incomplete:
+        cell.update(low=None, high=None, physical_low_t_ha=None, physical_high_t_ha=None, range_complete=False,
+                    conflict_state='UNCERTAINTY_RANGE_INCOMPLETE',
+                    blockers=cell['blockers'] + ['UNCERTAINTY_RANGE_INCOMPLETE'])
+    block['cells']['S_external'] = cell
+
+
+def _uncertainty_scenarios(engine, crop_id, soil):
+    if engine.P[crop_id]['winter']:
+        return [(soil, 0, g) for g in engine.K['winter_gdd_shifts']]
+    return [(s, shift, 0) for s in (('LIGHT', 'MEDIUM', 'HEAVY') if soil == 'UNKNOWN' else (soil,))
+            for shift in engine.K['temperature_proxy_sensitivity_C']]
+
+
+def _history_rows(data, target, cutoff):
+    cache = getattr(data, 'd2_cache', {})
+    key = ('history', getattr(data, 'знімок', None), cutoff)
+    def for_target(rows):
+        return [dict(r, target_field=r['field_id'] == target['field'],
+                     context_compatible=ЛС.scale_context_matches(data, target['field'],
+                         r['field_id'], r['harvest_year'], cutoff)) for r in rows]
+    if key in cache:
+        return for_target(cache[key])
+    rows = []
+    for field in data.поля():
+        events = ПСВ.події_поля(field, data)
+        for raw in events:
+            if raw.get('d2_event_role') not in ПСВ.ТЕРМІНАЛЬНІ:
+                continue
+            crop_id = ПРОФ.CROP_IDS.get(raw.get('crop'))
+            if crop_id is None:
+                continue
+            context = ПСВ.для_цілі(field, raw['crop'], raw['harvest_season'], data)
+            event = context.get('target_event')
+            if not event:
+                continue
+            event_id = (context.get('address') or {}).get('sowing_event_id')
+            y = event.get('recorded_yield_c_ha')
+            if КС._число(y) is None or not event_id:
+                continue
+            # Use a recorded harvest date when present. A year-end availability
+            # bound is conservative for older completed harvest seasons.
+            available = event.get('recorded_harvest_date')
+            try:
+                available = date.fromisoformat(str(available)[:10]).isoformat()
+            except ValueError:
+                available = str(event['harvest_season'] + 1) + '-01-01'
+            if available >= cutoff:
+                continue
+            rows.append({'event_id': event_id, 'field_id': field, 'crop': crop_id,
+                'harvest_year': event['harvest_season'], 'completed': True,
+                'yield_t_ha': float(y) / 10, 'available_at': available,
+                'target_field': field == target['field'],
+                'sowing_date': context.get('factual_single_day'),
+                'sowing_year': event.get('sowing_year') or event['harvest_season'],
+                'context_compatible': False})
+    cache[key] = rows
+    return for_target(rows)
+
+
+def _external_f(block, crop, crop_id, engine, weather, soil, target, data, actual, price):
+    cutoff = date.today().isoformat()
+    try:
+        if actual.get('d2_event_role') not in ПСВ.ТЕРМІНАЛЬНІ:
+            raise ValueError('NO_ADMITTED_TERMINAL_EVENT')
+        rows = _history_rows(data, target, cutoff)
+        event_id = block['context'].get('sowing_event_id')
+        if not event_id:
+            raise ValueError('NO_CONFIRMED_EVENT_ID')
+        bf = engine.BF(rows, crop_id, cutoff, event_id, target['field'])
+        h = engine.horizon(crop_id, weather, cutoff, soil)
+        result = engine.future_replay(crop_id, weather, h['years'], rows, bf, soil,
+                                      train_cutoff=cutoff, mode='CURRENT_POLICY_SCENARIO')
+        limits = [result['F_min'], result['F_max']]
+        incomplete = False
+        for sc_soil, shift, gdd in _uncertainty_scenarios(engine, crop_id, soil):
+            try:
+                scenario = engine.future_replay(crop_id, weather, h['years'], rows, bf, sc_soil,
+                    train_cutoff=cutoff, mode='CURRENT_POLICY_SCENARIO', temp_shift=shift, gdd_shift=gdd)
+                limits.extend((scenario['F_min'], scenario['F_max']))
+            except ValueError:
+                incomplete = True
+        cell = _valued_cell(crop, 'F', (result['F'], min(limits), max(limits)),
+                            price, 'INDEPENDENT_HISTORICAL_SCALE_POLICY_SCENARIO')
+        if incomplete:
+            cell.update(low=None, high=None, physical_low_t_ha=None, physical_high_t_ha=None,
+                        range_complete=False, conflict_state='UNCERTAINTY_RANGE_INCOMPLETE',
+                        blockers=cell['blockers'] + ['UNCERTAINTY_RANGE_INCOMPLETE'])
+        cell['scenario_mode'] = 'CURRENT_POLICY_SCENARIO'
+        cell['is_forecast'] = False
+        block['cells']['F_external'] = cell
+    except ValueError as error:
+        _numeric_absence(block, 'F_external', str(error))
 
 
 def специфікація():

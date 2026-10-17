@@ -497,6 +497,32 @@ def присуд(культура, день, ряд_точки, роки, пар
                         "погоджено; клас не друкується"),
                 "what_would_open_it": дозвіл.get("what_would_open_it"),
             }
+        if числа.get('composition_version') == ПРОФ.COMPOSITION_VERSION:
+            from .розрахунок_сівби import Evaluator
+            from .погода_сівби import числові_роки
+            base = {'module_version': ВЕРСІЯ, 'crop': культура, 'profile_gate': дозвіл,
+                    'is_not_a_production_verdict': False}
+            if профіль is not None and not ПРОФ.дозвіл(культура, 'J', профіль)['allowed']:
+                return dict(base, state=ВОРОТА_ЗАКРИТІ, **{'class': НЕВІДОМО, 'penalty_flag': НЕВІДОМО})
+            try:
+                if not день:
+                    raise ValueError(БЕЗ_ДАТИ)
+                engine = Evaluator()
+                weather = числові_роки(ряд_точки)
+                horizon = engine.horizon(числа['id'], weather, str(день))
+                value = engine.classify(числа['id'], str(день), horizon['bounds'])
+                state = value['state']
+                if state not in ('CORE', 'ACCEPTABLE', 'EARLY', 'LATE'):
+                    raise ValueError(state)
+                return dict(base, state='CLIMATE_CONDITIONAL', horizon=horizon,
+                            **{'class': ПОЗА if state in ('EARLY', 'LATE') else state,
+                               'penalty_flag': 'YES' if value['penalty'] else 'NO',
+                               'boundaries': {'state': МЕЖІ_ВСТАНОВЛЕНО,
+                                              'status': 'OWNER_APPROVED_EXPERT_LOW'}})
+            except ValueError as error:
+                return dict(base, state=str(error), why=str(error),
+                            **{'class': НЕВІДОМО, 'penalty_flag': НЕВІДОМО,
+                               'boundaries': {'state': str(error)}})
         параметри, статус = числа, "APPROVED"
     elif (статус or "").strip().casefold() in ("", "approved"):
         return {
