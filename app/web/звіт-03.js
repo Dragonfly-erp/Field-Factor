@@ -2690,6 +2690,41 @@ window.Фактор03 = (() => {
     const actionDetail=selected?`<div class="е03-action-detail"><b>${esc(actionDisplayName(selected))}</b><p>${esc(apiText(selected.why)||'Пояснення не надано.')}</p><p>${esc(apiText(selected.conditions)||'Умови застосовності не вказані.')}</p><small>${esc(apiText(selected.lifecycle_state)||'Стан не вказаний')}${selected.register_only_note?` · ${esc(apiText(selected.register_only_note))}`:''}</small>${selected.is_a_confirmed_recommendation?'<em>Підтверджена рекомендація все одно потребує окремої перевірки застосовності.</em>':'<em>Це кандидат для перевірки, а не підтверджена рекомендація чи доказ прибутковості для цього поля.</em>'}${selected.is_an_executable_recommendation?'<em>Виконання не запускається з Screen 03.</em>':'<em>Не є виконуваною рекомендацією з цього екрана.</em>'}</div>`:'';
     return `<section class="е03-actions"><h4>Що можна зробити</h4><div>${actions.map(action=>`<button data-f03-action="${esc(action.action_id)}" aria-pressed="${String(action.action_id)===String(state.decisionAction)}"><b>${esc(actionDisplayName(action))}</b><small>${esc(apiText(action.lifecycle_state)||'невідомий стан')}${action.is_runtime_connected?' · підключено':' · не підключено'}${action.is_a_confirmed_recommendation?' · підтверджено':' · кандидат'}</small></button>`).join('')}</div>${actionDetail}</section>`;
   }
+  const d2CellNames={S_local:'Минуле · це поле',S_external:'Минуле · інші поля',F_local:'Майбутнє · це поле',F_external:'Майбутнє · зовнішня опора'};
+  const d2ReasonNames={
+    PROFILE_PATHWAY_NOT_APPROVED:'числовий профіль культури ще не погоджено',
+    PROFILE_IS_REVIEW_ONLY:'профіль доступний лише для огляду',
+    WORKING_HORIZON_IS_NOT_CHOSEN:'робочий горизонт ще не обрано',
+    NO_FACTUAL_SOWING_DATE:'немає придатної записаної дати сівби',
+    NO_SECOND_ARM_IN_THE_SAME_SEASON:'немає другого плеча в тому самому сезоні',
+    POOL_IS_ONE_SIDED:'порівняння має лише одне плече',
+    NO_CANDIDATES:'немає придатних кандидатів для порівняння',
+    PRICE_GATE_IS_CLOSED:'немає придатної ціни для цієї оцінки',
+    FUTURE_BASE_IS_NOT_DECLARED:'не оголошено базу майбутнього врожаю',
+  };
+  const d2Reason = value => d2ReasonNames[String(value||'')] || apiText(value) || 'підстава не названа';
+  function d2ProjectionMarkup(direction) {
+    const projection=direction?.component_assessments?.d2_client_projection;
+    if(!projection)return '';
+    const privacy=direction.component_assessments?.d2_projection_privacy;
+    const date=projection.sowing_date||{};
+    const interval=date.factual_interval||{};
+    const eventDate=date.factual_single_day || (interval.from&&interval.to?`${interval.from} — ${interval.to}`:'не встановлено');
+    const verdict=projection.J||{};
+    const readiness=projection.readiness||{};
+    const cells=projection.cells||{};
+    const cell=(key)=>{
+      const item=cells[key]||{};
+      const value=isApiNumber(item.value_t_ha)?`${apiNumber(item.value_t_ha)} т/га`:isApiNumber(item.value_uah_per_ha)?`${apiNumber(item.value_uah_per_ha)} грн/га`:'Оцінки немає';
+      const blockers=[...(item.blockers||[]),item.reason].filter(Boolean).map(d2Reason);
+      return `<div class="е03-d2-cell ${isApiNumber(item.value_t_ha)||isApiNumber(item.value_uah_per_ha)?'has-value':'is-blocked'}"><span>${esc(d2CellNames[key])}</span><strong>${esc(value)}</strong><small>${esc(blockers[0]||d2Reason(item.state))}</small></div>`;
+    };
+    const blockers=[...(readiness.named_blockers||[]),...(verdict.blockers||[]),...(verdict.why_not_established||[])].filter(Boolean);
+    const chain=projection.chain||{};
+    const chainNames={actual_event:'Подія',verified_facts:'Факти',weather_context:'Погода',analog_candidates:'Порівняння',j_and_four_cells:'Оцінка'};
+    const chainItems=['actual_event','verified_facts','weather_context','analog_candidates','j_and_four_cells'].map(key=>`<span class="${/READY|AVAILABLE|VERIFIED|PROJECTED|BUILT|OPEN/.test(String(chain[key]||''))?'ready':'hold'}"><i></i>${chainNames[key]}<small>${esc(apiText(chain[key])||'стан не встановлено')}</small></span>`).join('');
+    return `<section class="е03-d2-projection" data-d2-projection="1"><div class="е03-d2-lead"><div><small>Фактична подія</small><strong>${esc(eventDate)}</strong><span>урожай ${esc(projection.context?.harvest_season||'—')} · ${esc(projection.context?.crop||direction.crop||'')}</span></div><div><small>Висновок про строк</small><strong>${esc(verdict.explanation||'Своєчасність не встановлено')}</strong><span>${privacy?.passed===true?'клієнтська проєкція перевірена':'перевірка проєкції не підтверджена'}</span></div></div><div class="е03-d2-chain">${chainItems}</div><div class="е03-d2-cells">${['S_local','S_external','F_local','F_external'].map(cell).join('')}</div><div class="е03-d2-next"><b>Що потрібно, щоб оцінка зʼявилася</b><p>${esc(blockers.length?[...new Set(blockers.map(d2Reason))].slice(0,3).join(' · '):'Усі необхідні ворота відкриті; дивіться значення в чотирьох окремих клітинах.')}</p><small>Чотири клітини відповідають на різні питання й ніколи не підсумовуються.</small></div></section>`;
+  }
   function apiDirectionDetail(direction) {
     if(!direction)return `<div class="е03-api-state unavailable">Оцінка напряму для вибраного сезону відсутня.</div>`;
     /* Звуження до власника складової рахується ПЕРШИМ: усе, що нижче
@@ -2737,7 +2772,7 @@ window.Фактор03 = (() => {
       const next=rateChild?opportunityNote:'Історичне порівняння не є прогнозом. Майбутню оцінку та її підстави наведено в окремій клітині цієї складової. Норма й генотип не складаються в одну втрату.';
       return `<div class="е03-direction-detail"><div class="е03-detail-head">${голова}</div>${d1RateChildMarkup(direction)}<section class="е03-opportunity"><h4>Майбутнє поліпшення й економіка</h4><p>${esc(next)}</p></section></div>`;
     }
-    return `<div class="е03-direction-detail"><div class="е03-detail-head">${голова}</div>${d1RateChildMarkup(direction)}${d1MovedOutNote(вид)}${rateChild||genotypeChild?'':d1Markup(direction)}${observationFactsMarkup(direction)}${quantitiesMarkup(вид)}${scopeNoticeMarkup(direction)}${свідч('Сприятливі свідчення','positive_evidence','positive')}${свідч('Обмежувальні свідчення','negative_evidence','negative')}${свідч('Нейтральні / діагностичні свідчення','neutral_evidence','neutral')}${свідч('Що не встановлено','unknown_evidence','unknown')}${rateChild?d1RateEvidenceNote(direction):''}${genotypeChild?'':effectMarkup(вид)+scenarioMarkup(вид)}${actionMarkup(direction)}<section class="е03-opportunity"><h4>Майбутнє поліпшення й економіка</h4><p>${esc(opportunityNote)}</p>${clientApplicability||clientRisk?`<small>${esc([clientApplicability,clientRisk].filter(Boolean).join(' '))}</small>`:''}</section>${missing.length?`<details class="е03-missing"><summary>Чому частина оцінки не встановлена</summary><ul>${missing.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></details>`:''}<details class="е03-provenance"><summary>Джерело та часові межі</summary><p>${esc(provenance||'Джерело й часові межі не деталізовано у клієнтській формі.')}</p></details></div>`;
+    return `<div class="е03-direction-detail"><div class="е03-detail-head">${голова}</div>${d2ProjectionMarkup(direction)}${d1RateChildMarkup(direction)}${d1MovedOutNote(вид)}${rateChild||genotypeChild?'':d1Markup(direction)}${observationFactsMarkup(direction)}${quantitiesMarkup(вид)}${scopeNoticeMarkup(direction)}${свідч('Сприятливі свідчення','positive_evidence','positive')}${свідч('Обмежувальні свідчення','negative_evidence','negative')}${свідч('Нейтральні / діагностичні свідчення','neutral_evidence','neutral')}${свідч('Що не встановлено','unknown_evidence','unknown')}${rateChild?d1RateEvidenceNote(direction):''}${genotypeChild?'':effectMarkup(вид)+scenarioMarkup(вид)}${actionMarkup(direction)}<section class="е03-opportunity"><h4>Майбутнє поліпшення й економіка</h4><p>${esc(opportunityNote)}</p>${clientApplicability||clientRisk?`<small>${esc([clientApplicability,clientRisk].filter(Boolean).join(' '))}</small>`:''}</section>${missing.length?`<details class="е03-missing"><summary>Чому частина оцінки не встановлена</summary><ul>${missing.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></details>`:''}<details class="е03-provenance"><summary>Джерело та часові межі</summary><p>${esc(provenance||'Джерело й часові межі не деталізовано у клієнтській формі.')}</p></details></div>`;
   }
   function decisionDisplayAssessment(direction) {
     if(d1RateRelease(direction))return {state:'UNKNOWN',label:'Минуле та майбутнє'};
@@ -2746,7 +2781,25 @@ window.Фактор03 = (() => {
     const assessment=direction?.assessment_direction||'UNKNOWN';
     return {state:assessment,label:apiText(assessment)};
   }
-  function d1PetalMoneyMarkup(direction) {
+  function newDirectionContext(direction) {
+    if(!direction)return '<div class="е03-api-state unavailable">Для цього сезону контекст пелюстки відсутній.</div>';
+    const group=decisionGroups.find(item=>item.key===direction.direction_key);
+    const display=decisionDisplayAssessment(direction);
+    const evidenceCounts=[
+      ['Обмежувальні сигнали',(direction.negative_evidence||[]).length],
+      ['Сприятливі сигнали',(direction.positive_evidence||[]).length],
+      ['Діагностичні сигнали',(direction.neutral_evidence||[]).length],
+    ].filter(([,count])=>count>0);
+    const unknown=(direction.unknown_evidence||[]).map(item=>apiText(item)).filter(Boolean).slice(0,2);
+    const d2=direction.direction_key==='sowing'?d2ProjectionMarkup(direction):'';
+    const d1=direction.direction_key==='hybrid'&&direction.component_assessments?.rate_expert_response?.owner_matrix_version
+      ? `<div class="е03-new-context-choice"><b>Дві окремі складові</b><div>${group.children.map(child=>`<button type="button" data-f03-child="${esc(child)}" aria-pressed="${state.decisionChild===child}">${esc(child)}</button>`).join('')}</div><p>Минуле й майбутнє, власні та зовнішні докази не складаються в один результат.</p></div>`:'';
+    const response=direction.conditional_response;
+    const responseText=apiText(response)||((direction.effect_estimates||[]).length?'Є кількісна діагностика; причинність перевіряється нижче.':'Підтриманого числового впливу на врожай немає.');
+    const actions=(direction.possible_actions||[]).slice(0,3);
+    return `<div class="е03-new-context"><div class="е03-new-context-head"><div><small>Активна пелюстка</small><h3>${esc(direction.direction_label||group?.label||apiLabel(direction.direction_key))}</h3></div><span class="е03-status ${String(display.state).toLowerCase()}">${esc(display.label||'не встановлено')}</span></div>${d2}${d1}<section><h4>Що це означає для врожаю</h4><p>${esc(responseText)}</p></section><section><h4>На чому стоїть висновок</h4>${evidenceCounts.length?`<div class="е03-new-context-counts">${evidenceCounts.map(([label,count])=>`<span><b>${count}</b>${esc(label)}</span>`).join('')}</div><p>Конкретні факти, правила та межі висновку розкрито нижче.</p>`:`<p>${esc(unknown[0]||'Підстави для висновку ще не зібрані.')}</p>`}</section><section><h4>Що робити далі</h4>${actions.length?`<div class="е03-new-context-actions">${actions.map(action=>`<button type="button" data-f03-action="${esc(action.action_id)}">${esc(actionDisplayName(action))}</button>`).join('')}</div>`:'<p>Спершу закрити названий розрив у даних; конкретна дія ще не підтверджена.</p>'}</section><button type="button" class="е03-new-context-more" data-f03-jump-factors="1">Повний розбір нижче ↓</button></div>`;
+  }
+  function d1PetalMoneyMarkup(direction, scope='legacy') {
     if(direction?.direction_key!=='hybrid')return '';
     const e=direction.component_assessments?.rate_expert_response;
     if(!e?.owner_matrix_version)return '';
@@ -2776,9 +2829,10 @@ window.Фактор03 = (() => {
       return `<small class="е03-petal-money" title="${esc(m.money_withheld_because||'Окрема умовна вартість. Деталі — у складовій «Гібрид/сорт».')}">${esc(label)}: <b>${esc(value??'не розраховано')}</b></small>`;
     }).join(''):'';
     const modelled=e.past_money_valuation?.modelled_input||e.future_money_valuation?.modelled_input;
-    return `<span id="е03-d1-petal-money" class="е03-petal-money-overview"><small>Норма висіву · умовно · LOW</small>${rows}${geno}<small>${modelled?'Модельна М1000 · ':''}Оцінки не додаються</small></span>`;
+    return `<span id="е03-d1-petal-money-${esc(scope)}" class="е03-petal-money-overview"><small>Норма висіву · умовно · LOW</small>${rows}${geno}<small>${modelled?'Модельна М1000 · ':''}Оцінки не додаються</small></span>`;
   }
   function screen03DecisionGraph() {
+    const scope=arguments[0]||'legacy';
     const payload=currentPayload(); if(!payload)return screen03StatusMarkup();
     const season=selectedApiSeason(payload); if(!season)return screen03StatusMarkup();
     const directions=season.directions||[];
@@ -2796,10 +2850,11 @@ window.Фактор03 = (() => {
     const parent=point(decisionGroups.findIndex(group=>group.key===selected?.direction_key),r);
     const lines=actions.length?`<path d="M ${parent[0]} ${parent[1]} L 680 325" fill="none" stroke="#86aa7b" stroke-width="2"/><line x1="680" y1="${leaves[0]}" x2="680" y2="${leaves.at(-1)}" stroke="#b9d2b3" stroke-width="2"/>${leaves.map(y=>`<line x1="680" y1="${y}" x2="${leafX-23}" y2="${y}" stroke="#b9d2b3" stroke-width="1.5"/>`).join('')}`:'';
     const svg=`<svg viewBox="0 0 880 600" role="img" aria-label="Девʼять напрямів аналізу поля; кільця — структура огляду, колір точки — стан API, праворуч — інструменти вибраного напряму"><circle cx="${cx}" cy="${cy}" r="192" fill="#f7faf5"/>${rings}${spokes}${marks}${lines}</svg>`;
-    const parents=decisionGroups.map((group,i)=>{const item=byKey.get(group.key),q=point(i,r),display=decisionDisplayAssessment(item),assessment=display.state,facts=(item?.positive_evidence||[]).length+(item?.negative_evidence||[]).length+(item?.neutral_evidence||[]).length+(item?.unknown_evidence||[]).length;return `<button type="button" class="е03-decision-parent ${String(assessment).toLowerCase()}" data-f03-group="${group.key}" style="left:${(q[0]/880*100).toFixed(2)}%;top:${(q[1]/600*100).toFixed(2)}%" aria-pressed="${group.key===selected?.direction_key}" aria-label="${esc(d1DirectionLabel(group,item))}: ${esc(display.label)}"${group.key==='hybrid'?' aria-describedby="е03-d1-petal-money"':''}><i class="е03-decision-halo" style="${decisionHalo(group)}"></i><span>${esc(d1DirectionLabel(group,item))}<small>${esc(display.label)}</small>${d1PetalMoneyMarkup(item)}</span><em>+${facts}</em></button>`;}).join('');
+    const parents=decisionGroups.map((group,i)=>{const item=byKey.get(group.key),q=point(i,r),display=decisionDisplayAssessment(item),assessment=display.state,facts=(item?.positive_evidence||[]).length+(item?.negative_evidence||[]).length+(item?.neutral_evidence||[]).length+(item?.unknown_evidence||[]).length;return `<button type="button" class="е03-decision-parent ${String(assessment).toLowerCase()}" data-f03-group="${group.key}" style="left:${(q[0]/880*100).toFixed(2)}%;top:${(q[1]/600*100).toFixed(2)}%" aria-pressed="${group.key===selected?.direction_key}" aria-label="${esc(d1DirectionLabel(group,item))}: ${esc(display.label)}"${group.key==='hybrid'?` aria-describedby="е03-d1-petal-money-${esc(scope)}"`:''}><i class="е03-decision-halo" style="${decisionHalo(group)}"></i><span>${esc(d1DirectionLabel(group,item))}<small>${esc(display.label)}</small>${d1PetalMoneyMarkup(item,scope)}</span><em>+${facts}</em></button>`;}).join('');
     const satellites=actions.map((action,i)=>`<button type="button" class="е03-decision-leaf" data-f03-action="${esc(action.action_id)}" style="left:${(leafX/880*100).toFixed(2)}%;top:${(leaves[i]/600*100).toFixed(2)}%" aria-pressed="${String(action.action_id)===String(state.decisionAction)}"><i></i><span>${esc(actionDisplayName(action))}</span><small>${esc(apiText(action.lifecycle_state)||'кандидат')}</small></button>`).join('');
     const moneyText=payload.money_present?'Грошовий шар доступний, але кожна оцінка окремо проходить перевірку референсу, ціни та моделі. Історична оцінка не перетворюється на майбутню вигоду.':'Грошовий шар для цього поля недоступний; нулі не підставляються.';
-    return `<section class="е03-money-api"><div class="е03-money-heading"><div><h3>Гроші й рішення</h3><p>Історичний результат, доказові напрями й майбутня дія показані окремо.</p></div><span>Сезон ${esc(season.season)} · ${esc(season.crop||'')}</span></div>${signedYieldMarkup()}${priceCabinetHoldMarkup(payload)}<div class="е03-decision-layout"><div class="е03-decision-board"><div class="е03-decision-graph">${svg}<div class="е03-decision-center"><strong>ІНСТРУМЕНТИ<br>ДЛЯ ПОЛЯ</strong><small>9 напрямів<br>для перевірки</small></div>${parents}${satellites}</div></div><div class="е03-decision-detail">${apiDirectionDetail(selected)}</div></div><div class="е03-money-boundary"><b>Грошова межа</b><span>${esc(moneyText)}</span></div></section>`;
+    const heading=scope==='new'?'<h3>Інструменти для поля</h3><p>Оберіть пелюстку: праворуч зміниться контекст саме цього рішення.</p>':'<h3>Гроші й рішення</h3><p>Історичний результат, доказові напрями й майбутня дія показані окремо.</p>';
+    return `<section class="е03-money-api" data-graph-scope="${esc(scope)}"><div class="е03-money-heading"><div>${heading}</div><span>Сезон ${esc(season.season)} · ${esc(season.crop||'')}</span></div>${scope==='legacy'?signedYieldMarkup()+priceCabinetHoldMarkup(payload):''}<div class="е03-decision-layout"><div class="е03-decision-board"><div class="е03-decision-graph">${svg}<div class="е03-decision-center"><strong>ІНСТРУМЕНТИ<br>ДЛЯ ПОЛЯ</strong><small>9 напрямів<br>для перевірки</small></div>${parents}${satellites}</div></div><div class="е03-decision-detail">${scope==='new'?newDirectionContext(selected):apiDirectionDetail(selected)}</div></div>${scope==='legacy'?`<div class="е03-money-boundary"><b>Грошова межа</b><span>${esc(moneyText)}</span></div>`:''}</section>`;
   }
   function groupedMoney(f,p) {
     const api=currentPayload();
@@ -2834,6 +2889,29 @@ window.Фактор03 = (() => {
       <div class="е03-decision-next"><strong>Першими перевірити за наявними сигналами</strong><div>${priority.length?priority.map((x,i)=>`<button type="button" data-f03-group="${x.g.key}"><b>${i+1}</b>${esc(x.g.label)} <span>перевірити дані →</span></button>`).join(''):'Недостатньо зіставних польових сигналів для ранжування.'}</div></div>
       <p class="е03-money-footnote">Червона точка — відносний діагностичний сигнал, не причинна гривня. Кількісний відгук і валовий ефект зʼявляються тільки з авторитетного передпланувального входу.</p>`;
   }
+  function workTabs() {
+    return `<div class="е03-tabs е03-new-tabs" role="tablist" aria-label="Рівні аналізу поля"><button data-f03-tab="nature" role="tab" aria-selected="${state.tab==='nature'}">♧ &nbsp;Природа й стан</button><button data-f03-tab="practice" role="tab" aria-selected="${state.tab==='practice'}">▤ &nbsp;Результат і практика</button><button data-f03-tab="factors" role="tab" aria-selected="${state.tab==='factors'}">◌ &nbsp;Фактори в деталях</button><button data-f03-tab="money" role="tab" aria-selected="${state.tab==='money'}">◉ &nbsp;Гроші й рішення</button></div>`;
+  }
+  function newFieldNavigator() {
+    const visible=sortedFields(), current=field();
+    return `<aside class="е03-new-fields ${state.fieldListCollapsed?'is-collapsed':''}" aria-label="Поля господарства"><div class="е03-new-fields-head"><div><small>Господарство</small><h3>Поля</h3></div>${fieldListToggleMarkup('new')}</div>${state.fieldListCollapsed?'':`<label class="е03-new-search"><span>Знайти поле</span><input data-f03-query value="${esc(state.query)}" placeholder="Номер або масив"></label><div class="е03-new-field-scroll">${visible.map(f=>`<button type="button" data-f03-field="${esc(f.id)}" aria-current="${f.id===state.field}"><span><b>Поле ${esc(f.н)}</b><small>${esc(f.масив||typeLabel(f.тип))}</small></span><em>${num(f.га,1)} га</em></button>`).join('')||'<p>За цим фільтром полів немає.</p>'}</div><div class="е03-new-fields-foot"><b>${visible.length}</b> із ${allFields().length} полів</div>`}${state.fieldListCollapsed?`<button type="button" class="е03-new-fields-open" data-f03-list-toggle="1" aria-label="Відкрити список полів">›</button>`:''}</aside>`;
+  }
+  function newAnalysisBody() {
+    const f=field(), p=profile();
+    if(!f)return '<div class="е03-empty">Виберіть поле.</div>';
+    if(!p)return `<div class="е03-empty">${Ф04.збій?.поле===f.id?`Не вдалося завантажити профіль: ${esc(Ф04.збій.чому)}`:'Завантажуємо доступні дані поля…'}</div>`;
+    if(state.tab==='nature')return combined(f,p,'nature');
+    if(state.tab==='practice')return `${signedYieldMarkup()}${combined(f,p,'practice')}`;
+    if(state.tab==='factors')return `${signedYieldMarkup()}${currentPayload()?apiDirectionDetail((selectedApiSeason()?.directions||[]).find(item=>item.direction_key===state.decisionGroup)||selectedApiSeason()?.directions?.[0]):screen03StatusMarkup(true)}${факториДетально(f,p)}`;
+    const payload=currentPayload();
+    return `${signedYieldMarkup()}${payload?priceCabinetHoldMarkup(payload):screen03StatusMarkup(true)}<div class="е03-new-money-note"><b>Економіка читається всередині активної пелюстки</b><p>D1 і D2 мають окремі минулі та майбутні оцінки. Суми з різних клітин і різних пелюсток не додаються. Якщо ворота ціни або фізичного відгуку закриті, інтерфейс показує причину замість нуля.</p></div>`;
+  }
+  function newWorkspace() {
+    const f=field(), visible=sortedFields(), position=visible.findIndex(x=>x.id===state.field);
+    const fieldHead=f?`<div class="е03-new-title"><div><small>03 · Фактор поля</small><h2>Поле ${esc(f.н)}</h2><p>${num(f.га,1)} га · ${esc(f.масив||'')} · ${esc(typeLabel(f.тип))}</p></div><div class="е03-field-nav" aria-label="Швидке порівняння полів"><button data-f03-step="-1" ${position<=0?'disabled':''}>←</button><span>${position<0?'—':`${position+1} / ${visible.length}`}</span><button data-f03-step="1" ${position<0||position===visible.length-1?'disabled':''}>→</button></div></div>`:'';
+    const graph=currentPayload()?screen03DecisionGraph('new'):screen03StatusMarkup();
+    return `<section class="е03-new-workspace" data-screen03-new="1">${fieldHead}${workTabs()}<div class="е03-new-main">${newFieldNavigator()}<main class="е03-new-focus">${graph}<section class="е03-new-analysis"><div class="е03-new-analysis-head"><div><small>Нижче на цій самій сторінці</small><h3>${state.tab==='nature'?'Що ми знаємо про поле':state.tab==='practice'?'Як поле працювало':state.tab==='factors'?'Чому поле дало такий результат':'Що можна оцінити в грошах'}</h3></div><span>${state.tab==='factors'?'сигнал → підстава → перевірка':'факт → порівняння → висновок'}</span></div>${newAnalysisBody()}</section></main></div></section>`;
+  }
   function dossier() {
     const f=field(); if(!f)return `<section id="е03-dossier" class="е03-panel е03-empty"><h2>${state.fieldRequestProblem?.state==='AMBIGUOUS'?'Номер поля неоднозначний':'Поле за посиланням не знайдено'}</h2><p>${state.fieldRequestProblem?`Запитане поле: ${esc(state.fieldRequestProblem.reference)}. `:''}Виберіть потрібне поле зі списку.</p></section>`;
     const visible=sortedFields(), position=visible.findIndex(x=>x.id===f.id);
@@ -2845,7 +2923,7 @@ window.Фактор03 = (() => {
       : state.tab==='practice'?`${signedYieldMarkup()}${combined(f,p,'practice')}`
       : state.tab==='factors'?`${signedYieldMarkup()}${currentPayload()?apiDirectionDetail((selectedApiSeason()?.directions||[]).find(item=>item.direction_key===state.decisionGroup)||selectedApiSeason()?.directions?.[0]):screen03StatusMarkup(true)}${факториДетально(f,p)}`
       : groupedMoney(f,p);
-    const tabs=`<div class="е03-tabs" role="tablist" aria-label="Робочі вкладки картки поля"><button data-f03-tab="nature" role="tab" aria-selected="${state.tab==='nature'}">♧ &nbsp;Природа й стан</button><button data-f03-tab="practice" role="tab" aria-selected="${state.tab==='practice'}">▤ &nbsp;Результат і практика</button><button data-f03-tab="factors" role="tab" aria-selected="${state.tab==='factors'}">◌ &nbsp;Фактори в деталях</button><button data-f03-tab="money" role="tab" aria-selected="${state.tab==='money'}">◉ &nbsp;Гроші й рішення</button></div>`;
+    const tabs=workTabs();
     const handoff=state.tab==='money'&&state.handoff?`<div class="е03-handoff"><b>Місток до наступного екрана</b><p>Для вибраного поля уточнити конкретний захід, зону його застосування, повні витрати й локальний відгук. Лише тоді порівняти чистий ефект із варіантом адаптації або зменшення інтенсивності. Екран 05 ще не реалізовано.</p></div>`:'';
     const nextLabel=state.tab==='nature'?'До результату й практики →':state.tab==='practice'?'До факторів →':state.tab==='factors'?'До грошей і рішень →':'Що потрібно для 05 →';
     const bottom=`<div class="е03-bottom"><p>Поле → доступні шари → фактори й межі висновку → рішення. Планування та зонування ще не починаємо.</p><button class="е03-primary" data-f03-next="1">${nextLabel}</button></div>`;
@@ -2908,7 +2986,7 @@ window.Фактор03 = (() => {
       паспорт_даних:{назва:'Дані екрана',шари:['реєстр усіх полів', 'історія врожайності', 'лабораторний протокол ґрунту', 'часткова операційна історія', 'погода як сезонний контекст', 'похідні осі поля зі статусами'],охоплення:[{назва:'усі поля продукту',значення:`${productCount} ${fieldWord(productCount)}`,зерно:'поле; знаменник — реєстр продукту'},{назва:'є історія врожайності',значення:`${yieldHistoryCount} / ${productCount} ${fieldWord(productCount)}`,зерно:'поле; знаменник — усі поля продукту'},{назва:'ядро індексу й типу',значення:`${historyCount} / ${yieldHistoryCount} ${fieldWord(yieldHistoryCount)}`,зерно:'поле; знаменник — поля з історією врожайності'},{назва:'поглиблений профіль',значення:`${pilotCount} / ${productCount} ${fieldWord(productCount)} · ${num(gate.га_поглибленого_профілю,1)} га`,зерно:'поле; глибина даних, не видимий universe'},{назва:'основні блоки щосезону',значення:`${strictCount} / ${productCount} ${fieldWord(productCount)}`,зерно:'поле; суворий all-season subset'}],період:'завершені історичні сезони 2021–2025; 2026 не входить у історичний індекс',походження:'профіль поля з вимірами, записами та похідними осями; кожен сигнал має власний статус',межа:'відсутній шар обмежує лише залежний від нього висновок. Поглиблений профіль потребує історії, лабораторного ґрунту й часткової операційної історії; це не повний журнал',зріз:С.дані?.зріз || null},
       без_охоплення:true,без_містка:true,
       стрічка:`<div class="е03-context"><div class="е03-context-card weather"><i>☁</i><div><b>Погода</b><p>Сезонний контекст. До умов пристосовуємось.</p></div></div><div class="е03-context-card tech"><i>⚙</i><div><b>Технологія</b><p>Сівозміна, живлення, захист, обробіток і сівба.</p></div></div><div class="е03-context-card soil"><i>♧</i><div><b>Ґрунт</b><p>Властивості поля й поточний стан ґрунту перевіряємо окремо.</p></div></div></div>`,
-      основне:`<div class="е03-body ${state.fieldListCollapsed?'is-field-list-collapsed':''}">${matrix()}${dossier()}<div class="е03-footer">03 · Фактор поля · робочі дані господарства<span>Сигнал → перевірка → сценарій, не автоматична причинність</span></div></div>`};
+      основне:`${newWorkspace()}<div class="е03-old-divider"><span>Старий екран</span><small>Повний попередній інтерфейс збережено нижче без видалення інформації та функцій.</small></div><div class="е03-body ${state.fieldListCollapsed?'is-field-list-collapsed':''} е03-old-screen">${matrix()}${dossier()}<div class="е03-footer">03 · Фактор поля · робочі дані господарства<span>Сигнал → перевірка → сценарій, не автоматична причинність</span></div></div>`};
     screen["\u043e\u0441\u043d\u043e\u0432\u043d\u0435"] = passportMarkup(screen["\u043f\u0430\u0441\u043f\u043e\u0440\u0442_\u0434\u0430\u043d\u0438\u0445"]) + screen["\u043e\u0441\u043d\u043e\u0432\u043d\u0435"];
     return screen;
   }
@@ -2951,6 +3029,8 @@ window.Фактор03 = (() => {
     if(state.tab==='nature' && current.querySelector('.е03-combined'))
       state.reserveProfileHeight=Math.max(state.reserveProfileHeight,current.getBoundingClientRect().height);
     const top=host.scrollTop;
+    const workspace=host.querySelector('[data-screen03-new]');
+    if(workspace)workspace.outerHTML=newWorkspace();
     current.outerHTML=dossier();
     syncFieldStatusStrip();
     host.scrollTop=top;
@@ -2988,7 +3068,7 @@ window.Фактор03 = (() => {
     host.addEventListener('submit',e=>{if(С.екран==='03'){submitD1RatePair(e);submitD1RateFact(e);}});
     host.addEventListener('click',e=>{
       if(С.екран!=='03')return;
-      const b=e.target.closest('[data-f03-field],[data-f03-step],[data-f03-tab],[data-f03-factor-tab],[data-f03-season],[data-f03-api-season],[data-f03-group],[data-f03-child],[data-f03-action],[data-f03-soil],[data-f03-operations],[data-f03-reading],[data-f03-next],[data-f03-list-toggle]');
+      const b=e.target.closest('[data-f03-field],[data-f03-step],[data-f03-tab],[data-f03-factor-tab],[data-f03-season],[data-f03-api-season],[data-f03-group],[data-f03-child],[data-f03-action],[data-f03-soil],[data-f03-operations],[data-f03-reading],[data-f03-next],[data-f03-list-toggle],[data-f03-jump-factors]');
       if(!b)return;
       if(b.dataset.f03Field){selectField(b.dataset.f03Field);}
       else if(b.dataset.f03Step){stepField(Number(b.dataset.f03Step));}
@@ -3002,6 +3082,7 @@ window.Фактор03 = (() => {
       else if(b.dataset.f03Soil){state.soil=!state.soil;b.setAttribute('aria-pressed',String(state.soil));refreshRows(true);keepSelectionInFilter();}
       else if(b.dataset.f03Operations){state.operations=!state.operations;b.setAttribute('aria-pressed',String(state.operations));refreshRows(true);keepSelectionInFilter();}
       else if(b.dataset.f03Reading){state.reading=!state.reading;repaint();}
+      else if(b.dataset.f03JumpFactors){state.tab='factors';repaint();host.querySelector('.е03-new-analysis')?.scrollIntoView({behavior:'smooth',block:'start'});}
       else if(b.dataset.f03ListToggle){
         state.fieldListCollapsed = !state.fieldListCollapsed;
         try { sessionStorage.setItem(fieldListStorageKey, state.fieldListCollapsed ? '1' : '0'); }
