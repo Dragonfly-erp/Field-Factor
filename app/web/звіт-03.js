@@ -2871,15 +2871,24 @@ window.Фактор03 = (() => {
     const cells=projection.cells||{};
     const cell=(key)=>{
       const item=cells[key]||{};
-      const value=isApiNumber(item.value_t_ha)?`${apiNumber(item.value_t_ha)} т/га`:isApiNumber(item.value_uah_per_ha)?`${apiNumber(item.value_uah_per_ha)} грн/га`:'Оцінки немає';
-      const blockers=[...(item.blockers||[]),item.reason].filter(Boolean).map(d2Reason);
-      return `<div class="е03-d2-cell ${isApiNumber(item.value_t_ha)||isApiNumber(item.value_uah_per_ha)?'has-value':'is-blocked'}"><span>${esc(d2CellNames[key])}</span><strong>${esc(value)}</strong><small>${esc(blockers[0]||d2Reason(item.state))}</small></div>`;
+      const money=d2Money(item.value_uah_per_ha);
+      const physical=d2Physical(item.value_t_ha);
+      const hasValue=money!==null||physical!==null;
+      const value=hasValue?[money,physical].filter(Boolean).join(' · '):'Оцінки немає';
+      const fallback=[...(item.blockers||[]),item.reason,item.state].filter(Boolean).map(d2Reason)[0];
+      const note=apiText(item.reason_text)||apiText(item.baseline_in_words)||fallback||'Підстава не встановлена';
+      return `<div class="е03-d2-cell ${hasValue?'has-value':'is-blocked'}"><span>${esc(d2CellNames[key])}</span><strong>${esc(value)}</strong><small>${esc(note)}</small></div>`;
     };
     const blockers=[...(readiness.named_blockers||[]),...(verdict.blockers||[]),...(verdict.why_not_established||[])].filter(Boolean);
+    const missingCellReasons=Object.values(cells)
+      .filter(item=>!isApiNumber(item?.value_t_ha)&&!isApiNumber(item?.value_uah_per_ha))
+      .map(item=>apiText(item?.reason_text)||[...(item?.blockers||[]),item?.reason,item?.state].filter(Boolean).map(d2Reason)[0])
+      .filter(Boolean);
+    const missingReasons=[...new Set([...missingCellReasons,...blockers.map(d2Reason)])].slice(0,3);
     const chain=projection.chain||{};
     const chainNames={actual_event:'Подія',verified_facts:'Факти',weather_context:'Погода',analog_candidates:'Порівняння',j_and_four_cells:'Оцінка'};
     const chainItems=['actual_event','verified_facts','weather_context','analog_candidates','j_and_four_cells'].map(key=>`<span class="${/READY|AVAILABLE|VERIFIED|PROJECTED|BUILT|OPEN/.test(String(chain[key]||''))?'ready':'hold'}"><i></i>${chainNames[key]}<small>${esc(apiText(chain[key])||'стан не встановлено')}</small></span>`).join('');
-    return `<section class="е03-d2-projection" data-d2-projection="1"><div class="е03-d2-lead"><div><small>Фактична подія</small><strong>${esc(eventDate)}</strong><span>урожай ${esc(projection.context?.harvest_season||'—')} · ${esc(projection.context?.crop||direction.crop||'')}</span></div><div><small>Висновок про строк</small><strong>${esc(verdict.explanation||'Своєчасність не встановлено')}</strong><span>${privacy?.passed===true?'клієнтська проєкція перевірена':'перевірка проєкції не підтверджена'}</span></div></div><div class="е03-d2-chain">${chainItems}</div><div class="е03-d2-cells">${['S_local','S_external','F_local','F_external'].map(cell).join('')}</div><div class="е03-d2-next"><b>Що потрібно, щоб оцінка зʼявилася</b><p>${esc(blockers.length?[...new Set(blockers.map(d2Reason))].slice(0,3).join(' · '):'Усі необхідні ворота відкриті; дивіться значення в чотирьох окремих клітинах.')}</p><small>Чотири клітини відповідають на різні питання й ніколи не підсумовуються.</small></div></section>`;
+    return `<section class="е03-d2-projection" data-d2-projection="1"><div class="е03-d2-lead"><div><small>Фактична подія</small><strong>${esc(eventDate)}</strong><span>урожай ${esc(projection.context?.harvest_season||'—')} · ${esc(projection.context?.crop||direction.crop||'')}</span></div><div><small>Висновок про строк</small><strong>${esc(verdict.explanation||'Своєчасність не встановлено')}</strong><span>${privacy?.passed===true?'клієнтська проєкція перевірена':'перевірка проєкції не підтверджена'}</span></div></div><div class="е03-d2-chain">${chainItems}</div><div class="е03-d2-cells">${['S_local','S_external','F_local','F_external'].map(cell).join('')}</div><div class="е03-d2-next"><b>${missingReasons.length?'Чому частина оцінок недоступна':'Підстава для оцінок'}</b><p>${esc(missingReasons.length?missingReasons.join(' · '):'Усі необхідні ворота відкриті; підставу кожного значення наведено у відповідній клітині.')}</p><small>Чотири клітини відповідають на різні питання й ніколи не підсумовуються.</small></div></section>`;
   }
   function d2Money(value) {
     if(!(typeof value==='number'||typeof value==='string'&&value.trim()!=='')||!isApiNumber(value))return null;
@@ -3010,7 +3019,8 @@ window.Фактор03 = (() => {
     const response=direction.conditional_response;
     const responseText=apiText(response)||((direction.effect_estimates||[]).length?'Є кількісна діагностика; причинність перевіряється нижче.':'Підтриманого числового впливу на врожай немає.');
     const actions=(direction.possible_actions||[]).slice(0,3);
-    return `<div class="е03-new-context"><div class="е03-new-context-head"><div><small>Активна пелюстка</small><h3>${esc(direction.direction_label||group?.label||apiLabel(direction.direction_key))}</h3></div><span class="е03-status ${String(display.state).toLowerCase()}">${esc(display.label||'не встановлено')}</span></div>${d2}${d1}<section><h4>Що це означає для врожаю</h4><p>${esc(responseText)}</p></section><section><h4>На чому стоїть висновок</h4>${evidenceCounts.length?`<div class="е03-new-context-counts">${evidenceCounts.map(([label,count])=>`<span><b>${count}</b>${esc(label)}</span>`).join('')}</div><p>Конкретні факти, правила та межі висновку розкрито нижче.</p>`:`<p>${esc(unknown[0]||'Підстави для висновку ще не зібрані.')}</p>`}</section><section><h4>Що робити далі</h4>${actions.length?`<div class="е03-new-context-actions">${actions.map(action=>`<button type="button" data-f03-action="${esc(action.action_id)}">${esc(actionDisplayName(action))}</button>`).join('')}</div>`:'<p>Спершу закрити названий розрив у даних; конкретна дія ще не підтверджена.</p>'}</section><button type="button" class="е03-new-context-more" data-f03-jump-factors="1">Повний розбір нижче ↓</button></div>`;
+    const genericSections=`<section><h4>Що це означає для врожаю</h4><p>${esc(responseText)}</p></section><section><h4>На чому стоїть висновок</h4>${evidenceCounts.length?`<div class="е03-new-context-counts">${evidenceCounts.map(([label,count])=>`<span><b>${count}</b>${esc(label)}</span>`).join('')}</div><p>Конкретні факти, правила та межі висновку розкрито нижче.</p>`:`<p>${esc(unknown[0]||'Підстави для висновку ще не зібрані.')}</p>`}</section><section><h4>Що робити далі</h4>${actions.length?`<div class="е03-new-context-actions">${actions.map(action=>`<button type="button" data-f03-action="${esc(action.action_id)}">${esc(actionDisplayName(action))}</button>`).join('')}</div>`:'<p>Спершу закрити названий розрив у даних; конкретна дія ще не підтверджена.</p>'}</section>`;
+    return `<div class="е03-new-context"><div class="е03-new-context-head"><div><small>Активна пелюстка</small><h3>${esc(direction.direction_label||group?.label||apiLabel(direction.direction_key))}</h3></div><span class="е03-status ${String(display.state).toLowerCase()}">${esc(display.label||'не встановлено')}</span></div>${d2}${d1}${d2?'':genericSections}<button type="button" class="е03-new-context-more" data-f03-jump-factors="1">Повний розбір нижче ↓</button></div>`;
   }
   function d1PetalMoneyMarkup(direction, scope='legacy') {
     if(direction?.direction_key!=='hybrid')return '';
