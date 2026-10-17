@@ -1,0 +1,6698 @@
+[
+  {
+    "id": "T-MAIZE-S_EARLY",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "MAIZE",
+    "case": "S_EARLY",
+    "profile_id": "D2-R2-MAIZE",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "A": "2011-04-15",
+    "B": "2011-04-22",
+    "bounds": [
+      112,
+      122,
+      134,
+      141
+    ],
+    "horizon": {
+      "state": "RECENT_CONTEXT_LOW",
+      "n": 10,
+      "years": [
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010
+      ],
+      "bounds": [
+        112,
+        122,
+        134,
+        141
+      ],
+      "candidates": [
+        {
+          "n": 3,
+          "years": [
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112,
+            121,
+            134,
+            141
+          ],
+          "noise": 1.0,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 4,
+          "years": [
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112.0,
+            121.5,
+            134.5,
+            141.5
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 5,
+          "years": [
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112,
+            121,
+            134,
+            141
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 6,
+          "years": [
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112.0,
+            121.5,
+            134.5,
+            141.5
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 7,
+          "years": [
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112,
+            121,
+            134,
+            141
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 8,
+          "years": [
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112.0,
+            121.5,
+            134.5,
+            141.5
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 9,
+          "years": [
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112,
+            121,
+            134,
+            141
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 10,
+          "years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112.0,
+            121.5,
+            134.5,
+            141.5
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        }
+      ],
+      "weather_age_years": 1,
+      "knowledge_cutoff": "2011-01-01",
+      "rejected_years": {},
+      "soil_scenario": "MEDIUM",
+      "temp_shift_C": 0,
+      "gdd_shift": 0
+    },
+    "Yobs": 8.0,
+    "BF": null,
+    "P": 8000,
+    "area_ha": 40,
+    "distance_days": 7,
+    "side": "early",
+    "output": {
+      "state": "EARLY",
+      "penalty": true,
+      "side": "early",
+      "distance_days": 7,
+      "A": "2011-04-15",
+      "B": "2011-04-22",
+      "profile": "D2-R2-MAIZE",
+      "S": -0.16326530612244916,
+      "S_min": -0.3333333333333339,
+      "S_max": 0.0,
+      "detail": [
+        {
+          "severity": "low",
+          "qA": 1.0,
+          "qB": 1.0,
+          "S": 0.0
+        },
+        {
+          "severity": "central",
+          "qA": 0.98,
+          "qB": 1.0,
+          "S": -0.16326530612244916
+        },
+        {
+          "severity": "high",
+          "qA": 0.96,
+          "qB": 1.0,
+          "S": -0.3333333333333339
+        }
+      ],
+      "money": {
+        "uah_ha": -1306.1224489795932,
+        "uah_event": -52244.89795918373,
+        "state": "COMPUTED_GROSS"
+      },
+      "source": "EXPERT_CLIMATE_CONDITIONAL",
+      "price": 8000,
+      "area": 40,
+      "uah_ha_min": -2666.6666666666715,
+      "uah_ha_central": -1306.1224489795932,
+      "uah_ha_max": 0.0,
+      "uah_event_min": -106666.66666666686,
+      "uah_event_central": -52244.89795918373,
+      "uah_event_max": 0.0
+    }
+  },
+  {
+    "id": "T-MAIZE-S_LATE",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "MAIZE",
+    "case": "S_LATE",
+    "profile_id": "D2-R2-MAIZE",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "A": "2011-06-04",
+    "B": "2011-05-21",
+    "bounds": [
+      112,
+      122,
+      134,
+      141
+    ],
+    "horizon": {
+      "state": "RECENT_CONTEXT_LOW",
+      "n": 10,
+      "years": [
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010
+      ],
+      "bounds": [
+        112,
+        122,
+        134,
+        141
+      ],
+      "candidates": [
+        {
+          "n": 3,
+          "years": [
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112,
+            121,
+            134,
+            141
+          ],
+          "noise": 1.0,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 4,
+          "years": [
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112.0,
+            121.5,
+            134.5,
+            141.5
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 5,
+          "years": [
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112,
+            121,
+            134,
+            141
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 6,
+          "years": [
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112.0,
+            121.5,
+            134.5,
+            141.5
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 7,
+          "years": [
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112,
+            121,
+            134,
+            141
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 8,
+          "years": [
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112.0,
+            121.5,
+            134.5,
+            141.5
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 9,
+          "years": [
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112,
+            121,
+            134,
+            141
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 10,
+          "years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112.0,
+            121.5,
+            134.5,
+            141.5
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        }
+      ],
+      "weather_age_years": 1,
+      "knowledge_cutoff": "2011-01-01",
+      "rejected_years": {},
+      "soil_scenario": "MEDIUM",
+      "temp_shift_C": 0,
+      "gdd_shift": 0
+    },
+    "Yobs": 8.0,
+    "BF": null,
+    "P": 8000,
+    "area_ha": 40,
+    "distance_days": 14,
+    "side": "late",
+    "output": {
+      "state": "LATE",
+      "penalty": true,
+      "side": "late",
+      "distance_days": 14,
+      "A": "2011-06-04",
+      "B": "2011-05-21",
+      "profile": "D2-R2-MAIZE",
+      "S": -0.6021505376344098,
+      "S_min": -1.3023255813953494,
+      "S_max": 0.0,
+      "detail": [
+        {
+          "severity": "low",
+          "qA": 1.0,
+          "qB": 1.0,
+          "S": 0.0
+        },
+        {
+          "severity": "central",
+          "qA": 0.9299999999999999,
+          "qB": 1.0,
+          "S": -0.6021505376344098
+        },
+        {
+          "severity": "high",
+          "qA": 0.86,
+          "qB": 1.0,
+          "S": -1.3023255813953494
+        }
+      ],
+      "money": {
+        "uah_ha": -4817.204301075279,
+        "uah_event": -192688.17204301115,
+        "state": "COMPUTED_GROSS"
+      },
+      "source": "EXPERT_CLIMATE_CONDITIONAL",
+      "price": 8000,
+      "area": 40,
+      "uah_ha_min": -10418.604651162796,
+      "uah_ha_central": -4817.204301075279,
+      "uah_ha_max": 0.0,
+      "uah_event_min": -416744.1860465118,
+      "uah_event_central": -192688.17204301115,
+      "uah_event_max": 0.0
+    }
+  },
+  {
+    "id": "T-MAIZE-F",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "MAIZE",
+    "case": "F",
+    "profile_id": "D2-R2-MAIZE",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "history": [
+      {
+        "crop": "MAIZE",
+        "field_id": "SYN_FIELD_MAIZE",
+        "target_field": true,
+        "sowing_year": 2008,
+        "sowing_date": "2008-05-28",
+        "completed": true,
+        "available_at": "2008-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      },
+      {
+        "crop": "MAIZE",
+        "field_id": "SYN_FIELD_MAIZE",
+        "target_field": true,
+        "sowing_year": 2009,
+        "sowing_date": "2009-05-28",
+        "completed": true,
+        "available_at": "2009-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      },
+      {
+        "crop": "MAIZE",
+        "field_id": "SYN_FIELD_MAIZE",
+        "target_field": true,
+        "sowing_year": 2010,
+        "sowing_date": "2010-05-28",
+        "completed": true,
+        "available_at": "2010-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      }
+    ],
+    "yield_history": [
+      {
+        "crop": "MAIZE",
+        "field_id": "SYN_FIELD_MAIZE",
+        "event_id": "SYN-MAIZE-2008",
+        "harvest_year": 2008,
+        "available_at": "2008-12-31",
+        "completed": true,
+        "yield_t_ha": 8.549999999999999,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      },
+      {
+        "crop": "MAIZE",
+        "field_id": "SYN_FIELD_MAIZE",
+        "event_id": "SYN-MAIZE-2009",
+        "harvest_year": 2009,
+        "available_at": "2009-12-31",
+        "completed": true,
+        "yield_t_ha": 9.450000000000001,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      },
+      {
+        "crop": "MAIZE",
+        "field_id": "SYN_FIELD_MAIZE",
+        "event_id": "SYN-MAIZE-2010",
+        "harvest_year": 2010,
+        "available_at": "2010-12-31",
+        "completed": true,
+        "yield_t_ha": 8.0,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      }
+    ],
+    "excluded_target_event_id": "SYN-MAIZE-2010",
+    "Yobs": null,
+    "BF": {
+      "central": 9.0,
+      "min": 7.2,
+      "max": 10.799999999999999,
+      "origin": "FIELD_HISTORY_SCALE",
+      "event_ids": [
+        "SYN-MAIZE-2008",
+        "SYN-MAIZE-2009"
+      ],
+      "target_excluded": true,
+      "is_forecast": false,
+      "is_q1_scale_proxy": true
+    },
+    "P": 8000,
+    "area_ha": 40,
+    "output": {
+      "F": 0.25285714285714256,
+      "F_min": 0.0,
+      "F_max": 0.6068571428571424,
+      "delta_q": {
+        "low": 0.0,
+        "central": 0.028095238095238062,
+        "high": 0.05619047619047616
+      },
+      "rows": [
+        {
+          "year": 2011,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            112,
+            122,
+            134,
+            141
+          ],
+          "outcome_bounds": [
+            115,
+            124,
+            137,
+            144
+          ],
+          "pi0_date": "2011-05-28",
+          "pi1_date": "2011-05-05",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2011-05-05",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9828571428571429,
+              "q1": 1.0,
+              "delta_q": 0.017142857142857126
+            },
+            "high": {
+              "q0": 0.9657142857142857,
+              "q1": 1.0,
+              "delta_q": 0.03428571428571425
+            }
+          }
+        },
+        {
+          "year": 2012,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            112,
+            122,
+            134,
+            141
+          ],
+          "outcome_bounds": [
+            110,
+            119,
+            132,
+            139
+          ],
+          "pi0_date": "2012-05-28",
+          "pi1_date": "2012-05-05",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2012-05-05",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9585714285714286,
+              "q1": 1.0,
+              "delta_q": 0.04142857142857137
+            },
+            "high": {
+              "q0": 0.9171428571428571,
+              "q1": 1.0,
+              "delta_q": 0.08285714285714285
+            }
+          }
+        },
+        {
+          "year": 2013,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            112,
+            122,
+            134,
+            141
+          ],
+          "outcome_bounds": [
+            113,
+            122,
+            135,
+            142
+          ],
+          "pi0_date": "2013-05-28",
+          "pi1_date": "2013-05-05",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2013-05-05",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9742857142857143,
+              "q1": 1.0,
+              "delta_q": 0.02571428571428569
+            },
+            "high": {
+              "q0": 0.9485714285714286,
+              "q1": 1.0,
+              "delta_q": 0.05142857142857138
+            }
+          }
+        }
+      ],
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "BF": {
+        "central": 9.0,
+        "min": 7.2,
+        "max": 10.799999999999999,
+        "origin": "FIELD_HISTORY_SCALE",
+        "event_ids": [
+          "SYN-MAIZE-2008",
+          "SYN-MAIZE-2009"
+        ],
+        "target_excluded": true,
+        "is_forecast": false,
+        "is_q1_scale_proxy": true
+      },
+      "state": "EXPERT_SCENARIO",
+      "is_forecast": false,
+      "all_years_included": true,
+      "money": {
+        "uah_ha": 2022.8571428571404,
+        "uah_event": 80914.28571428562,
+        "state": "COMPUTED_GROSS"
+      },
+      "uah_ha_min": 0.0,
+      "uah_ha_central": 2022.8571428571404,
+      "uah_ha_max": 4854.8571428571395,
+      "uah_event_min": 0.0,
+      "uah_event_central": 80914.28571428562,
+      "uah_event_max": 194194.28571428556
+    }
+  },
+  {
+    "id": "T-WHEAT_W-S_EARLY",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "WHEAT_W",
+    "case": "S_EARLY",
+    "profile_id": "D2-R2-WHEAT_W",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "A": "2011-08-07",
+    "B": "2011-08-14",
+    "bounds": [
+      226,
+      237,
+      251,
+      262
+    ],
+    "horizon": {
+      "state": "RECENT_CONTEXT_LOW",
+      "n": 10,
+      "years": [
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010
+      ],
+      "bounds": [
+        226,
+        237,
+        251,
+        262
+      ],
+      "candidates": [
+        {
+          "n": 3,
+          "years": [
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            226,
+            237,
+            251,
+            262
+          ],
+          "noise": 1.0,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 4,
+          "years": [
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            226.0,
+            237.0,
+            251.0,
+            262.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        },
+        {
+          "n": 5,
+          "years": [
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            226,
+            237,
+            251,
+            262
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 6,
+          "years": [
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            226.0,
+            237.0,
+            251.0,
+            262.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        },
+        {
+          "n": 7,
+          "years": [
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            226,
+            237,
+            251,
+            262
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 8,
+          "years": [
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            226.0,
+            237.0,
+            251.0,
+            262.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        },
+        {
+          "n": 9,
+          "years": [
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            226,
+            237,
+            251,
+            262
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 10,
+          "years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            226.0,
+            237.0,
+            251.0,
+            262.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        }
+      ],
+      "weather_age_years": 1,
+      "knowledge_cutoff": "2011-01-01",
+      "rejected_years": {},
+      "soil_scenario": "MEDIUM",
+      "temp_shift_C": 0,
+      "gdd_shift": 0
+    },
+    "Yobs": 6.0,
+    "BF": null,
+    "P": 8000,
+    "area_ha": 40,
+    "distance_days": 7,
+    "side": "early",
+    "output": {
+      "state": "EARLY",
+      "penalty": true,
+      "side": "early",
+      "distance_days": 7,
+      "A": "2011-08-07",
+      "B": "2011-08-14",
+      "profile": "D2-R2-WHEAT_W",
+      "S": -0.060606060606060996,
+      "S_min": -0.12244897959183687,
+      "S_max": 0.0,
+      "detail": [
+        {
+          "severity": "low",
+          "qA": 1.0,
+          "qB": 1.0,
+          "S": 0.0
+        },
+        {
+          "severity": "central",
+          "qA": 0.99,
+          "qB": 1.0,
+          "S": -0.060606060606060996
+        },
+        {
+          "severity": "high",
+          "qA": 0.98,
+          "qB": 1.0,
+          "S": -0.12244897959183687
+        }
+      ],
+      "money": {
+        "uah_ha": -484.84848484848794,
+        "uah_event": -19393.939393939516,
+        "state": "COMPUTED_GROSS"
+      },
+      "source": "EXPERT_CLIMATE_CONDITIONAL",
+      "price": 8000,
+      "area": 40,
+      "uah_ha_min": -979.591836734695,
+      "uah_ha_central": -484.84848484848794,
+      "uah_ha_max": 0.0,
+      "uah_event_min": -39183.6734693878,
+      "uah_event_central": -19393.939393939516,
+      "uah_event_max": 0.0
+    }
+  },
+  {
+    "id": "T-WHEAT_W-S_LATE",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "WHEAT_W",
+    "case": "S_LATE",
+    "profile_id": "D2-R2-WHEAT_W",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "A": "2011-10-03",
+    "B": "2011-09-19",
+    "bounds": [
+      226,
+      237,
+      251,
+      262
+    ],
+    "horizon": {
+      "state": "RECENT_CONTEXT_LOW",
+      "n": 10,
+      "years": [
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010
+      ],
+      "bounds": [
+        226,
+        237,
+        251,
+        262
+      ],
+      "candidates": [
+        {
+          "n": 3,
+          "years": [
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            226,
+            237,
+            251,
+            262
+          ],
+          "noise": 1.0,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 4,
+          "years": [
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            226.0,
+            237.0,
+            251.0,
+            262.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        },
+        {
+          "n": 5,
+          "years": [
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            226,
+            237,
+            251,
+            262
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 6,
+          "years": [
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            226.0,
+            237.0,
+            251.0,
+            262.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        },
+        {
+          "n": 7,
+          "years": [
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            226,
+            237,
+            251,
+            262
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 8,
+          "years": [
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            226.0,
+            237.0,
+            251.0,
+            262.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        },
+        {
+          "n": 9,
+          "years": [
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            226,
+            237,
+            251,
+            262
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 10,
+          "years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            226.0,
+            237.0,
+            251.0,
+            262.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        }
+      ],
+      "weather_age_years": 1,
+      "knowledge_cutoff": "2011-01-01",
+      "rejected_years": {},
+      "soil_scenario": "MEDIUM",
+      "temp_shift_C": 0,
+      "gdd_shift": 0
+    },
+    "Yobs": 6.0,
+    "BF": null,
+    "P": 8000,
+    "area_ha": 40,
+    "distance_days": 14,
+    "side": "late",
+    "output": {
+      "state": "LATE",
+      "penalty": true,
+      "side": "late",
+      "distance_days": 14,
+      "A": "2011-10-03",
+      "B": "2011-09-19",
+      "profile": "D2-R2-WHEAT_W",
+      "S": -0.3829787234042552,
+      "S_min": -0.8181818181818188,
+      "S_max": 0.0,
+      "detail": [
+        {
+          "severity": "low",
+          "qA": 1.0,
+          "qB": 1.0,
+          "S": 0.0
+        },
+        {
+          "severity": "central",
+          "qA": 0.94,
+          "qB": 1.0,
+          "S": -0.3829787234042552
+        },
+        {
+          "severity": "high",
+          "qA": 0.88,
+          "qB": 1.0,
+          "S": -0.8181818181818188
+        }
+      ],
+      "money": {
+        "uah_ha": -3063.8297872340418,
+        "uah_event": -122553.19148936166,
+        "state": "COMPUTED_GROSS"
+      },
+      "source": "EXPERT_CLIMATE_CONDITIONAL",
+      "price": 8000,
+      "area": 40,
+      "uah_ha_min": -6545.4545454545505,
+      "uah_ha_central": -3063.8297872340418,
+      "uah_ha_max": 0.0,
+      "uah_event_min": -261818.18181818203,
+      "uah_event_central": -122553.19148936166,
+      "uah_event_max": 0.0
+    }
+  },
+  {
+    "id": "T-WHEAT_W-F",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "WHEAT_W",
+    "case": "F",
+    "profile_id": "D2-R2-WHEAT_W",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "history": [
+      {
+        "crop": "WHEAT_W",
+        "field_id": "SYN_FIELD_WHEAT_W",
+        "target_field": true,
+        "sowing_year": 2008,
+        "sowing_date": "2008-09-26",
+        "completed": true,
+        "available_at": "2008-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      },
+      {
+        "crop": "WHEAT_W",
+        "field_id": "SYN_FIELD_WHEAT_W",
+        "target_field": true,
+        "sowing_year": 2009,
+        "sowing_date": "2009-09-26",
+        "completed": true,
+        "available_at": "2009-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      },
+      {
+        "crop": "WHEAT_W",
+        "field_id": "SYN_FIELD_WHEAT_W",
+        "target_field": true,
+        "sowing_year": 2010,
+        "sowing_date": "2010-09-26",
+        "completed": true,
+        "available_at": "2010-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      }
+    ],
+    "yield_history": [
+      {
+        "crop": "WHEAT_W",
+        "field_id": "SYN_FIELD_WHEAT_W",
+        "event_id": "SYN-WHEAT_W-2008",
+        "harvest_year": 2008,
+        "available_at": "2008-12-31",
+        "completed": true,
+        "yield_t_ha": 6.6499999999999995,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      },
+      {
+        "crop": "WHEAT_W",
+        "field_id": "SYN_FIELD_WHEAT_W",
+        "event_id": "SYN-WHEAT_W-2009",
+        "harvest_year": 2009,
+        "available_at": "2009-12-31",
+        "completed": true,
+        "yield_t_ha": 7.3500000000000005,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      },
+      {
+        "crop": "WHEAT_W",
+        "field_id": "SYN_FIELD_WHEAT_W",
+        "event_id": "SYN-WHEAT_W-2010",
+        "harvest_year": 2010,
+        "available_at": "2010-12-31",
+        "completed": true,
+        "yield_t_ha": 6.0,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      }
+    ],
+    "excluded_target_event_id": "SYN-WHEAT_W-2010",
+    "Yobs": null,
+    "BF": {
+      "central": 7.0,
+      "min": 5.6000000000000005,
+      "max": 8.4,
+      "origin": "FIELD_HISTORY_SCALE",
+      "event_ids": [
+        "SYN-WHEAT_W-2008",
+        "SYN-WHEAT_W-2009"
+      ],
+      "target_excluded": true,
+      "is_forecast": false,
+      "is_q1_scale_proxy": true
+    },
+    "P": 8000,
+    "area_ha": 40,
+    "output": {
+      "F": 0.2299999999999999,
+      "F_min": 0.0,
+      "F_max": 0.5520000000000002,
+      "delta_q": {
+        "low": 0.0,
+        "central": 0.03285714285714284,
+        "high": 0.06571428571428573
+      },
+      "rows": [
+        {
+          "year": 2011,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            226,
+            237,
+            251,
+            262
+          ],
+          "outcome_bounds": [
+            223,
+            234,
+            248,
+            259
+          ],
+          "pi0_date": "2011-09-26",
+          "pi1_date": "2011-08-29",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2011-08-29",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9571428571428572,
+              "q1": 1.0,
+              "delta_q": 0.042857142857142816
+            },
+            "high": {
+              "q0": 0.9142857142857143,
+              "q1": 1.0,
+              "delta_q": 0.08571428571428574
+            }
+          }
+        },
+        {
+          "year": 2012,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            226,
+            237,
+            251,
+            262
+          ],
+          "outcome_bounds": [
+            228,
+            239,
+            254,
+            264
+          ],
+          "pi0_date": "2012-09-26",
+          "pi1_date": "2012-08-29",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2012-08-29",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9785714285714285,
+              "q1": 1.0,
+              "delta_q": 0.021428571428571463
+            },
+            "high": {
+              "q0": 0.9571428571428572,
+              "q1": 1.0,
+              "delta_q": 0.042857142857142816
+            }
+          }
+        },
+        {
+          "year": 2013,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            226,
+            237,
+            251,
+            262
+          ],
+          "outcome_bounds": [
+            225,
+            236,
+            250,
+            261
+          ],
+          "pi0_date": "2013-09-26",
+          "pi1_date": "2013-08-29",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2013-08-29",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9657142857142857,
+              "q1": 1.0,
+              "delta_q": 0.03428571428571425
+            },
+            "high": {
+              "q0": 0.9314285714285714,
+              "q1": 1.0,
+              "delta_q": 0.06857142857142862
+            }
+          }
+        }
+      ],
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "BF": {
+        "central": 7.0,
+        "min": 5.6000000000000005,
+        "max": 8.4,
+        "origin": "FIELD_HISTORY_SCALE",
+        "event_ids": [
+          "SYN-WHEAT_W-2008",
+          "SYN-WHEAT_W-2009"
+        ],
+        "target_excluded": true,
+        "is_forecast": false,
+        "is_q1_scale_proxy": true
+      },
+      "state": "EXPERT_SCENARIO",
+      "is_forecast": false,
+      "all_years_included": true,
+      "money": {
+        "uah_ha": 1839.999999999999,
+        "uah_event": 73599.99999999997,
+        "state": "COMPUTED_GROSS"
+      },
+      "uah_ha_min": 0.0,
+      "uah_ha_central": 1839.999999999999,
+      "uah_ha_max": 4416.000000000001,
+      "uah_event_min": 0.0,
+      "uah_event_central": 73599.99999999997,
+      "uah_event_max": 176640.00000000003
+    }
+  },
+  {
+    "id": "T-RAPE_W-S_EARLY",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "RAPE_W",
+    "case": "S_EARLY",
+    "profile_id": "D2-R2-RAPE_W",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "A": "2011-07-22",
+    "B": "2011-07-29",
+    "bounds": [
+      210,
+      222,
+      237,
+      248
+    ],
+    "horizon": {
+      "state": "RECENT_CONTEXT_LOW",
+      "n": 10,
+      "years": [
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010
+      ],
+      "bounds": [
+        210,
+        222,
+        237,
+        248
+      ],
+      "candidates": [
+        {
+          "n": 3,
+          "years": [
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            210,
+            222,
+            237,
+            248
+          ],
+          "noise": 1.0,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 4,
+          "years": [
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            210.0,
+            221.5,
+            237.0,
+            248.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 5,
+          "years": [
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            210,
+            222,
+            237,
+            248
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 6,
+          "years": [
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            210.0,
+            221.5,
+            237.0,
+            248.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 7,
+          "years": [
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            210,
+            222,
+            237,
+            248
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 8,
+          "years": [
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            210.0,
+            221.5,
+            237.0,
+            248.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 9,
+          "years": [
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            210,
+            222,
+            237,
+            248
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 10,
+          "years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            210.0,
+            221.5,
+            237.0,
+            248.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        }
+      ],
+      "weather_age_years": 1,
+      "knowledge_cutoff": "2011-01-01",
+      "rejected_years": {},
+      "soil_scenario": "MEDIUM",
+      "temp_shift_C": 0,
+      "gdd_shift": 0
+    },
+    "Yobs": 3.2,
+    "BF": null,
+    "P": 8000,
+    "area_ha": 40,
+    "distance_days": 7,
+    "side": "early",
+    "output": {
+      "state": "EARLY",
+      "penalty": true,
+      "side": "early",
+      "distance_days": 7,
+      "A": "2011-07-22",
+      "B": "2011-07-29",
+      "profile": "D2-R2-RAPE_W",
+      "S": -0.03232323232323253,
+      "S_min": -0.06530612244897967,
+      "S_max": 0.0,
+      "detail": [
+        {
+          "severity": "low",
+          "qA": 1.0,
+          "qB": 1.0,
+          "S": 0.0
+        },
+        {
+          "severity": "central",
+          "qA": 0.99,
+          "qB": 1.0,
+          "S": -0.03232323232323253
+        },
+        {
+          "severity": "high",
+          "qA": 0.98,
+          "qB": 1.0,
+          "S": -0.06530612244897967
+        }
+      ],
+      "money": {
+        "uah_ha": -258.58585858586025,
+        "uah_event": -10343.43434343441,
+        "state": "COMPUTED_GROSS"
+      },
+      "source": "EXPERT_CLIMATE_CONDITIONAL",
+      "price": 8000,
+      "area": 40,
+      "uah_ha_min": -522.4489795918373,
+      "uah_ha_central": -258.58585858586025,
+      "uah_ha_max": 0.0,
+      "uah_event_min": -20897.95918367349,
+      "uah_event_central": -10343.43434343441,
+      "uah_event_max": 0.0
+    }
+  },
+  {
+    "id": "T-RAPE_W-S_LATE",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "RAPE_W",
+    "case": "S_LATE",
+    "profile_id": "D2-R2-RAPE_W",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "A": "2011-09-19",
+    "B": "2011-09-05",
+    "bounds": [
+      210,
+      222,
+      237,
+      248
+    ],
+    "horizon": {
+      "state": "RECENT_CONTEXT_LOW",
+      "n": 10,
+      "years": [
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010
+      ],
+      "bounds": [
+        210,
+        222,
+        237,
+        248
+      ],
+      "candidates": [
+        {
+          "n": 3,
+          "years": [
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            210,
+            222,
+            237,
+            248
+          ],
+          "noise": 1.0,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 4,
+          "years": [
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            210.0,
+            221.5,
+            237.0,
+            248.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 5,
+          "years": [
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            210,
+            222,
+            237,
+            248
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 6,
+          "years": [
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            210.0,
+            221.5,
+            237.0,
+            248.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 7,
+          "years": [
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            210,
+            222,
+            237,
+            248
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 8,
+          "years": [
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            210.0,
+            221.5,
+            237.0,
+            248.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 9,
+          "years": [
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            210,
+            222,
+            237,
+            248
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 10,
+          "years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            210.0,
+            221.5,
+            237.0,
+            248.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        }
+      ],
+      "weather_age_years": 1,
+      "knowledge_cutoff": "2011-01-01",
+      "rejected_years": {},
+      "soil_scenario": "MEDIUM",
+      "temp_shift_C": 0,
+      "gdd_shift": 0
+    },
+    "Yobs": 3.2,
+    "BF": null,
+    "P": 8000,
+    "area_ha": 40,
+    "distance_days": 14,
+    "side": "late",
+    "output": {
+      "state": "LATE",
+      "penalty": true,
+      "side": "late",
+      "distance_days": 14,
+      "A": "2011-09-19",
+      "B": "2011-09-05",
+      "profile": "D2-R2-RAPE_W",
+      "S": -0.24086021505376395,
+      "S_min": -0.5209302325581397,
+      "S_max": 0.0,
+      "detail": [
+        {
+          "severity": "low",
+          "qA": 1.0,
+          "qB": 1.0,
+          "S": 0.0
+        },
+        {
+          "severity": "central",
+          "qA": 0.9299999999999999,
+          "qB": 1.0,
+          "S": -0.24086021505376395
+        },
+        {
+          "severity": "high",
+          "qA": 0.86,
+          "qB": 1.0,
+          "S": -0.5209302325581397
+        }
+      ],
+      "money": {
+        "uah_ha": -1926.8817204301117,
+        "uah_event": -77075.26881720447,
+        "state": "COMPUTED_GROSS"
+      },
+      "source": "EXPERT_CLIMATE_CONDITIONAL",
+      "price": 8000,
+      "area": 40,
+      "uah_ha_min": -4167.441860465118,
+      "uah_ha_central": -1926.8817204301117,
+      "uah_ha_max": 0.0,
+      "uah_event_min": -166697.67441860473,
+      "uah_event_central": -77075.26881720447,
+      "uah_event_max": 0.0
+    }
+  },
+  {
+    "id": "T-RAPE_W-F",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "RAPE_W",
+    "case": "F",
+    "profile_id": "D2-R2-RAPE_W",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "history": [
+      {
+        "crop": "RAPE_W",
+        "field_id": "SYN_FIELD_RAPE_W",
+        "target_field": true,
+        "sowing_year": 2008,
+        "sowing_date": "2008-09-12",
+        "completed": true,
+        "available_at": "2008-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      },
+      {
+        "crop": "RAPE_W",
+        "field_id": "SYN_FIELD_RAPE_W",
+        "target_field": true,
+        "sowing_year": 2009,
+        "sowing_date": "2009-09-12",
+        "completed": true,
+        "available_at": "2009-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      },
+      {
+        "crop": "RAPE_W",
+        "field_id": "SYN_FIELD_RAPE_W",
+        "target_field": true,
+        "sowing_year": 2010,
+        "sowing_date": "2010-09-12",
+        "completed": true,
+        "available_at": "2010-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      }
+    ],
+    "yield_history": [
+      {
+        "crop": "RAPE_W",
+        "field_id": "SYN_FIELD_RAPE_W",
+        "event_id": "SYN-RAPE_W-2008",
+        "harvest_year": 2008,
+        "available_at": "2008-12-31",
+        "completed": true,
+        "yield_t_ha": 3.42,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      },
+      {
+        "crop": "RAPE_W",
+        "field_id": "SYN_FIELD_RAPE_W",
+        "event_id": "SYN-RAPE_W-2009",
+        "harvest_year": 2009,
+        "available_at": "2009-12-31",
+        "completed": true,
+        "yield_t_ha": 3.7800000000000002,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      },
+      {
+        "crop": "RAPE_W",
+        "field_id": "SYN_FIELD_RAPE_W",
+        "event_id": "SYN-RAPE_W-2010",
+        "harvest_year": 2010,
+        "available_at": "2010-12-31",
+        "completed": true,
+        "yield_t_ha": 3.2,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      }
+    ],
+    "excluded_target_event_id": "SYN-RAPE_W-2010",
+    "Yobs": null,
+    "BF": {
+      "central": 3.6,
+      "min": 2.8800000000000003,
+      "max": 4.32,
+      "origin": "FIELD_HISTORY_SCALE",
+      "event_ids": [
+        "SYN-RAPE_W-2008",
+        "SYN-RAPE_W-2009"
+      ],
+      "target_excluded": true,
+      "is_forecast": false,
+      "is_q1_scale_proxy": true
+    },
+    "P": 8000,
+    "area_ha": 40,
+    "output": {
+      "F": 0.11314285714285703,
+      "F_min": 0.0,
+      "F_max": 0.2715428571428571,
+      "delta_q": {
+        "low": 0.0,
+        "central": 0.031428571428571396,
+        "high": 0.06285714285714283
+      },
+      "rows": [
+        {
+          "year": 2011,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            210,
+            222,
+            237,
+            248
+          ],
+          "outcome_bounds": [
+            207,
+            219,
+            234,
+            246
+          ],
+          "pi0_date": "2011-09-12",
+          "pi1_date": "2011-08-15",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2011-08-15",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9585714285714286,
+              "q1": 1.0,
+              "delta_q": 0.04142857142857137
+            },
+            "high": {
+              "q0": 0.9171428571428571,
+              "q1": 1.0,
+              "delta_q": 0.08285714285714285
+            }
+          }
+        },
+        {
+          "year": 2012,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            210,
+            222,
+            237,
+            248
+          ],
+          "outcome_bounds": [
+            213,
+            224,
+            239,
+            251
+          ],
+          "pi0_date": "2012-09-12",
+          "pi1_date": "2012-08-15",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2012-08-15",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9828571428571429,
+              "q1": 1.0,
+              "delta_q": 0.017142857142857126
+            },
+            "high": {
+              "q0": 0.9657142857142857,
+              "q1": 1.0,
+              "delta_q": 0.03428571428571425
+            }
+          }
+        },
+        {
+          "year": 2013,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            210,
+            222,
+            237,
+            248
+          ],
+          "outcome_bounds": [
+            209,
+            221,
+            236,
+            247
+          ],
+          "pi0_date": "2013-09-12",
+          "pi1_date": "2013-08-15",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2013-08-15",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9642857142857143,
+              "q1": 1.0,
+              "delta_q": 0.0357142857142857
+            },
+            "high": {
+              "q0": 0.9285714285714286,
+              "q1": 1.0,
+              "delta_q": 0.0714285714285714
+            }
+          }
+        }
+      ],
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "BF": {
+        "central": 3.6,
+        "min": 2.8800000000000003,
+        "max": 4.32,
+        "origin": "FIELD_HISTORY_SCALE",
+        "event_ids": [
+          "SYN-RAPE_W-2008",
+          "SYN-RAPE_W-2009"
+        ],
+        "target_excluded": true,
+        "is_forecast": false,
+        "is_q1_scale_proxy": true
+      },
+      "state": "EXPERT_SCENARIO",
+      "is_forecast": false,
+      "all_years_included": true,
+      "money": {
+        "uah_ha": 905.1428571428562,
+        "uah_event": 36205.714285714246,
+        "state": "COMPUTED_GROSS"
+      },
+      "uah_ha_min": 0.0,
+      "uah_ha_central": 905.1428571428562,
+      "uah_ha_max": 2172.3428571428567,
+      "uah_event_min": 0.0,
+      "uah_event_central": 36205.714285714246,
+      "uah_event_max": 86893.71428571426
+    }
+  },
+  {
+    "id": "T-SUNFLOWER-S_EARLY",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "SUNFLOWER",
+    "case": "S_EARLY",
+    "profile_id": "D2-R2-SUNFLOWER",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "A": "2011-04-15",
+    "B": "2011-04-22",
+    "bounds": [
+      112,
+      122,
+      134,
+      148
+    ],
+    "horizon": {
+      "state": "RECENT_CONTEXT_LOW",
+      "n": 10,
+      "years": [
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010
+      ],
+      "bounds": [
+        112,
+        122,
+        134,
+        148
+      ],
+      "candidates": [
+        {
+          "n": 3,
+          "years": [
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112,
+            121,
+            134,
+            148
+          ],
+          "noise": 1.0,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 4,
+          "years": [
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112.0,
+            121.5,
+            134.5,
+            148.5
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 5,
+          "years": [
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112,
+            121,
+            134,
+            148
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 6,
+          "years": [
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112.0,
+            121.5,
+            134.5,
+            148.5
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 7,
+          "years": [
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112,
+            121,
+            134,
+            148
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 8,
+          "years": [
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112.0,
+            121.5,
+            134.5,
+            148.5
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 9,
+          "years": [
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112,
+            121,
+            134,
+            148
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 10,
+          "years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112.0,
+            121.5,
+            134.5,
+            148.5
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        }
+      ],
+      "weather_age_years": 1,
+      "knowledge_cutoff": "2011-01-01",
+      "rejected_years": {},
+      "soil_scenario": "MEDIUM",
+      "temp_shift_C": 0,
+      "gdd_shift": 0
+    },
+    "Yobs": 3.0,
+    "BF": null,
+    "P": 8000,
+    "area_ha": 40,
+    "distance_days": 7,
+    "side": "early",
+    "output": {
+      "state": "EARLY",
+      "penalty": true,
+      "side": "early",
+      "distance_days": 7,
+      "A": "2011-04-15",
+      "B": "2011-04-22",
+      "profile": "D2-R2-SUNFLOWER",
+      "S": -0.061224489795918435,
+      "S_min": -0.12500000000000022,
+      "S_max": 0.0,
+      "detail": [
+        {
+          "severity": "low",
+          "qA": 1.0,
+          "qB": 1.0,
+          "S": 0.0
+        },
+        {
+          "severity": "central",
+          "qA": 0.98,
+          "qB": 1.0,
+          "S": -0.061224489795918435
+        },
+        {
+          "severity": "high",
+          "qA": 0.96,
+          "qB": 1.0,
+          "S": -0.12500000000000022
+        }
+      ],
+      "money": {
+        "uah_ha": -489.7959183673475,
+        "uah_event": -19591.8367346939,
+        "state": "COMPUTED_GROSS"
+      },
+      "source": "EXPERT_CLIMATE_CONDITIONAL",
+      "price": 8000,
+      "area": 40,
+      "uah_ha_min": -1000.0000000000018,
+      "uah_ha_central": -489.7959183673475,
+      "uah_ha_max": 0.0,
+      "uah_event_min": -40000.00000000007,
+      "uah_event_central": -19591.8367346939,
+      "uah_event_max": 0.0
+    }
+  },
+  {
+    "id": "T-SUNFLOWER-S_LATE",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "SUNFLOWER",
+    "case": "S_LATE",
+    "profile_id": "D2-R2-SUNFLOWER",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "A": "2011-06-11",
+    "B": "2011-05-28",
+    "bounds": [
+      112,
+      122,
+      134,
+      148
+    ],
+    "horizon": {
+      "state": "RECENT_CONTEXT_LOW",
+      "n": 10,
+      "years": [
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010
+      ],
+      "bounds": [
+        112,
+        122,
+        134,
+        148
+      ],
+      "candidates": [
+        {
+          "n": 3,
+          "years": [
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112,
+            121,
+            134,
+            148
+          ],
+          "noise": 1.0,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 4,
+          "years": [
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112.0,
+            121.5,
+            134.5,
+            148.5
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 5,
+          "years": [
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112,
+            121,
+            134,
+            148
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 6,
+          "years": [
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112.0,
+            121.5,
+            134.5,
+            148.5
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 7,
+          "years": [
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112,
+            121,
+            134,
+            148
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 8,
+          "years": [
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112.0,
+            121.5,
+            134.5,
+            148.5
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 9,
+          "years": [
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112,
+            121,
+            134,
+            148
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 10,
+          "years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            112.0,
+            121.5,
+            134.5,
+            148.5
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        }
+      ],
+      "weather_age_years": 1,
+      "knowledge_cutoff": "2011-01-01",
+      "rejected_years": {},
+      "soil_scenario": "MEDIUM",
+      "temp_shift_C": 0,
+      "gdd_shift": 0
+    },
+    "Yobs": 3.0,
+    "BF": null,
+    "P": 8000,
+    "area_ha": 40,
+    "distance_days": 14,
+    "side": "late",
+    "output": {
+      "state": "LATE",
+      "penalty": true,
+      "side": "late",
+      "distance_days": 14,
+      "A": "2011-06-11",
+      "B": "2011-05-28",
+      "profile": "D2-R2-SUNFLOWER",
+      "S": -0.2967032967032963,
+      "S_min": -0.6585365853658536,
+      "S_max": 0.0,
+      "detail": [
+        {
+          "severity": "low",
+          "qA": 1.0,
+          "qB": 1.0,
+          "S": 0.0
+        },
+        {
+          "severity": "central",
+          "qA": 0.91,
+          "qB": 1.0,
+          "S": -0.2967032967032963
+        },
+        {
+          "severity": "high",
+          "qA": 0.8200000000000001,
+          "qB": 1.0,
+          "S": -0.6585365853658536
+        }
+      ],
+      "money": {
+        "uah_ha": -2373.6263736263704,
+        "uah_event": -94945.05494505481,
+        "state": "COMPUTED_GROSS"
+      },
+      "source": "EXPERT_CLIMATE_CONDITIONAL",
+      "price": 8000,
+      "area": 40,
+      "uah_ha_min": -5268.292682926829,
+      "uah_ha_central": -2373.6263736263704,
+      "uah_ha_max": 0.0,
+      "uah_event_min": -210731.70731707316,
+      "uah_event_central": -94945.05494505481,
+      "uah_event_max": 0.0
+    }
+  },
+  {
+    "id": "T-SUNFLOWER-F",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "SUNFLOWER",
+    "case": "F",
+    "profile_id": "D2-R2-SUNFLOWER",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "history": [
+      {
+        "crop": "SUNFLOWER",
+        "field_id": "SYN_FIELD_SUNFLOWER",
+        "target_field": true,
+        "sowing_year": 2008,
+        "sowing_date": "2008-06-04",
+        "completed": true,
+        "available_at": "2008-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      },
+      {
+        "crop": "SUNFLOWER",
+        "field_id": "SYN_FIELD_SUNFLOWER",
+        "target_field": true,
+        "sowing_year": 2009,
+        "sowing_date": "2009-06-04",
+        "completed": true,
+        "available_at": "2009-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      },
+      {
+        "crop": "SUNFLOWER",
+        "field_id": "SYN_FIELD_SUNFLOWER",
+        "target_field": true,
+        "sowing_year": 2010,
+        "sowing_date": "2010-06-04",
+        "completed": true,
+        "available_at": "2010-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      }
+    ],
+    "yield_history": [
+      {
+        "crop": "SUNFLOWER",
+        "field_id": "SYN_FIELD_SUNFLOWER",
+        "event_id": "SYN-SUNFLOWER-2008",
+        "harvest_year": 2008,
+        "available_at": "2008-12-31",
+        "completed": true,
+        "yield_t_ha": 3.23,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      },
+      {
+        "crop": "SUNFLOWER",
+        "field_id": "SYN_FIELD_SUNFLOWER",
+        "event_id": "SYN-SUNFLOWER-2009",
+        "harvest_year": 2009,
+        "available_at": "2009-12-31",
+        "completed": true,
+        "yield_t_ha": 3.57,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      },
+      {
+        "crop": "SUNFLOWER",
+        "field_id": "SYN_FIELD_SUNFLOWER",
+        "event_id": "SYN-SUNFLOWER-2010",
+        "harvest_year": 2010,
+        "available_at": "2010-12-31",
+        "completed": true,
+        "yield_t_ha": 3.0,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      }
+    ],
+    "excluded_target_event_id": "SYN-SUNFLOWER-2010",
+    "Yobs": null,
+    "BF": {
+      "central": 3.4,
+      "min": 2.72,
+      "max": 4.08,
+      "origin": "FIELD_HISTORY_SCALE",
+      "event_ids": [
+        "SYN-SUNFLOWER-2008",
+        "SYN-SUNFLOWER-2009"
+      ],
+      "target_excluded": true,
+      "is_forecast": false,
+      "is_q1_scale_proxy": true
+    },
+    "P": 8000,
+    "area_ha": 40,
+    "output": {
+      "F": 0.12628571428571428,
+      "F_min": 0.0,
+      "F_max": 0.3030857142857143,
+      "delta_q": {
+        "low": 0.0,
+        "central": 0.037142857142857144,
+        "high": 0.07428571428571429
+      },
+      "rows": [
+        {
+          "year": 2011,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            112,
+            122,
+            134,
+            148
+          ],
+          "outcome_bounds": [
+            115,
+            124,
+            137,
+            151
+          ],
+          "pi0_date": "2011-06-04",
+          "pi1_date": "2011-05-05",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2011-05-05",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9771428571428571,
+              "q1": 1.0,
+              "delta_q": 0.02285714285714291
+            },
+            "high": {
+              "q0": 0.9542857142857143,
+              "q1": 1.0,
+              "delta_q": 0.04571428571428571
+            }
+          }
+        },
+        {
+          "year": 2012,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            112,
+            122,
+            134,
+            148
+          ],
+          "outcome_bounds": [
+            110,
+            119,
+            132,
+            146
+          ],
+          "pi0_date": "2012-06-04",
+          "pi1_date": "2012-05-05",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2012-05-05",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9457142857142857,
+              "q1": 1.0,
+              "delta_q": 0.05428571428571427
+            },
+            "high": {
+              "q0": 0.8914285714285715,
+              "q1": 1.0,
+              "delta_q": 0.10857142857142854
+            }
+          }
+        },
+        {
+          "year": 2013,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            112,
+            122,
+            134,
+            148
+          ],
+          "outcome_bounds": [
+            113,
+            122,
+            135,
+            149
+          ],
+          "pi0_date": "2013-06-04",
+          "pi1_date": "2013-05-05",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2013-05-05",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9657142857142857,
+              "q1": 1.0,
+              "delta_q": 0.03428571428571425
+            },
+            "high": {
+              "q0": 0.9314285714285714,
+              "q1": 1.0,
+              "delta_q": 0.06857142857142862
+            }
+          }
+        }
+      ],
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "BF": {
+        "central": 3.4,
+        "min": 2.72,
+        "max": 4.08,
+        "origin": "FIELD_HISTORY_SCALE",
+        "event_ids": [
+          "SYN-SUNFLOWER-2008",
+          "SYN-SUNFLOWER-2009"
+        ],
+        "target_excluded": true,
+        "is_forecast": false,
+        "is_q1_scale_proxy": true
+      },
+      "state": "EXPERT_SCENARIO",
+      "is_forecast": false,
+      "all_years_included": true,
+      "money": {
+        "uah_ha": 1010.2857142857142,
+        "uah_event": 40411.428571428565,
+        "state": "COMPUTED_GROSS"
+      },
+      "uah_ha_min": 0.0,
+      "uah_ha_central": 1010.2857142857142,
+      "uah_ha_max": 2424.6857142857143,
+      "uah_event_min": 0.0,
+      "uah_event_central": 40411.428571428565,
+      "uah_event_max": 96987.42857142858
+    }
+  },
+  {
+    "id": "T-SOY-S_EARLY",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "SOY",
+    "case": "S_EARLY",
+    "profile_id": "D2-R2-SOY",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "A": "2011-04-20",
+    "B": "2011-04-27",
+    "bounds": [
+      117,
+      131,
+      140,
+      151
+    ],
+    "horizon": {
+      "state": "RECENT_CONTEXT_LOW",
+      "n": 10,
+      "years": [
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010
+      ],
+      "bounds": [
+        117,
+        131,
+        140,
+        151
+      ],
+      "candidates": [
+        {
+          "n": 3,
+          "years": [
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            117,
+            131,
+            140,
+            151
+          ],
+          "noise": 1.0,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 4,
+          "years": [
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            117.0,
+            131.0,
+            140.0,
+            151.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        },
+        {
+          "n": 5,
+          "years": [
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            117,
+            131,
+            140,
+            151
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 6,
+          "years": [
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            117.0,
+            131.0,
+            140.0,
+            151.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        },
+        {
+          "n": 7,
+          "years": [
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            117,
+            131,
+            140,
+            151
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 8,
+          "years": [
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            117.0,
+            131.0,
+            140.0,
+            151.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        },
+        {
+          "n": 9,
+          "years": [
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            117,
+            131,
+            140,
+            151
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 10,
+          "years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            117.0,
+            131.0,
+            140.0,
+            151.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        }
+      ],
+      "weather_age_years": 1,
+      "knowledge_cutoff": "2011-01-01",
+      "rejected_years": {},
+      "soil_scenario": "MEDIUM",
+      "temp_shift_C": 0,
+      "gdd_shift": 0
+    },
+    "Yobs": 2.8,
+    "BF": null,
+    "P": 8000,
+    "area_ha": 40,
+    "distance_days": 7,
+    "side": "early",
+    "output": {
+      "state": "EARLY",
+      "penalty": true,
+      "side": "early",
+      "distance_days": 7,
+      "A": "2011-04-20",
+      "B": "2011-04-27",
+      "profile": "D2-R2-SOY",
+      "S": -0.0865979381443302,
+      "S_min": -0.17872340425531907,
+      "S_max": 0.0,
+      "detail": [
+        {
+          "severity": "low",
+          "qA": 1.0,
+          "qB": 1.0,
+          "S": 0.0
+        },
+        {
+          "severity": "central",
+          "qA": 0.97,
+          "qB": 1.0,
+          "S": -0.0865979381443302
+        },
+        {
+          "severity": "high",
+          "qA": 0.94,
+          "qB": 1.0,
+          "S": -0.17872340425531907
+        }
+      ],
+      "money": {
+        "uah_ha": -692.7835051546416,
+        "uah_event": -27711.340206185665,
+        "state": "COMPUTED_GROSS"
+      },
+      "source": "EXPERT_CLIMATE_CONDITIONAL",
+      "price": 8000,
+      "area": 40,
+      "uah_ha_min": -1429.7872340425527,
+      "uah_ha_central": -692.7835051546416,
+      "uah_ha_max": 0.0,
+      "uah_event_min": -57191.48936170211,
+      "uah_event_central": -27711.340206185665,
+      "uah_event_max": 0.0
+    }
+  },
+  {
+    "id": "T-SOY-S_LATE",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "SOY",
+    "case": "S_LATE",
+    "profile_id": "D2-R2-SOY",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "A": "2011-06-14",
+    "B": "2011-05-31",
+    "bounds": [
+      117,
+      131,
+      140,
+      151
+    ],
+    "horizon": {
+      "state": "RECENT_CONTEXT_LOW",
+      "n": 10,
+      "years": [
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010
+      ],
+      "bounds": [
+        117,
+        131,
+        140,
+        151
+      ],
+      "candidates": [
+        {
+          "n": 3,
+          "years": [
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            117,
+            131,
+            140,
+            151
+          ],
+          "noise": 1.0,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 4,
+          "years": [
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            117.0,
+            131.0,
+            140.0,
+            151.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        },
+        {
+          "n": 5,
+          "years": [
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            117,
+            131,
+            140,
+            151
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 6,
+          "years": [
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            117.0,
+            131.0,
+            140.0,
+            151.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        },
+        {
+          "n": 7,
+          "years": [
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            117,
+            131,
+            140,
+            151
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 8,
+          "years": [
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            117.0,
+            131.0,
+            140.0,
+            151.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        },
+        {
+          "n": 9,
+          "years": [
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            117,
+            131,
+            140,
+            151
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 10,
+          "years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            117.0,
+            131.0,
+            140.0,
+            151.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        }
+      ],
+      "weather_age_years": 1,
+      "knowledge_cutoff": "2011-01-01",
+      "rejected_years": {},
+      "soil_scenario": "MEDIUM",
+      "temp_shift_C": 0,
+      "gdd_shift": 0
+    },
+    "Yobs": 2.8,
+    "BF": null,
+    "P": 8000,
+    "area_ha": 40,
+    "distance_days": 14,
+    "side": "late",
+    "output": {
+      "state": "LATE",
+      "penalty": true,
+      "side": "late",
+      "distance_days": 14,
+      "A": "2011-06-14",
+      "B": "2011-05-31",
+      "profile": "D2-R2-SOY",
+      "S": -0.21075268817204343,
+      "S_min": -0.4558139534883722,
+      "S_max": 0.0,
+      "detail": [
+        {
+          "severity": "low",
+          "qA": 1.0,
+          "qB": 1.0,
+          "S": 0.0
+        },
+        {
+          "severity": "central",
+          "qA": 0.9299999999999999,
+          "qB": 1.0,
+          "S": -0.21075268817204343
+        },
+        {
+          "severity": "high",
+          "qA": 0.86,
+          "qB": 1.0,
+          "S": -0.4558139534883722
+        }
+      ],
+      "money": {
+        "uah_ha": -1686.0215053763475,
+        "uah_event": -67440.8602150539,
+        "state": "COMPUTED_GROSS"
+      },
+      "source": "EXPERT_CLIMATE_CONDITIONAL",
+      "price": 8000,
+      "area": 40,
+      "uah_ha_min": -3646.511627906978,
+      "uah_ha_central": -1686.0215053763475,
+      "uah_ha_max": 0.0,
+      "uah_event_min": -145860.4651162791,
+      "uah_event_central": -67440.8602150539,
+      "uah_event_max": 0.0
+    }
+  },
+  {
+    "id": "T-SOY-F",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "SOY",
+    "case": "F",
+    "profile_id": "D2-R2-SOY",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "history": [
+      {
+        "crop": "SOY",
+        "field_id": "SYN_FIELD_SOY",
+        "target_field": true,
+        "sowing_year": 2008,
+        "sowing_date": "2008-06-07",
+        "completed": true,
+        "available_at": "2008-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      },
+      {
+        "crop": "SOY",
+        "field_id": "SYN_FIELD_SOY",
+        "target_field": true,
+        "sowing_year": 2009,
+        "sowing_date": "2009-06-07",
+        "completed": true,
+        "available_at": "2009-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      },
+      {
+        "crop": "SOY",
+        "field_id": "SYN_FIELD_SOY",
+        "target_field": true,
+        "sowing_year": 2010,
+        "sowing_date": "2010-06-07",
+        "completed": true,
+        "available_at": "2010-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      }
+    ],
+    "yield_history": [
+      {
+        "crop": "SOY",
+        "field_id": "SYN_FIELD_SOY",
+        "event_id": "SYN-SOY-2008",
+        "harvest_year": 2008,
+        "available_at": "2008-12-31",
+        "completed": true,
+        "yield_t_ha": 3.04,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      },
+      {
+        "crop": "SOY",
+        "field_id": "SYN_FIELD_SOY",
+        "event_id": "SYN-SOY-2009",
+        "harvest_year": 2009,
+        "available_at": "2009-12-31",
+        "completed": true,
+        "yield_t_ha": 3.3600000000000003,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      },
+      {
+        "crop": "SOY",
+        "field_id": "SYN_FIELD_SOY",
+        "event_id": "SYN-SOY-2010",
+        "harvest_year": 2010,
+        "available_at": "2010-12-31",
+        "completed": true,
+        "yield_t_ha": 2.8,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      }
+    ],
+    "excluded_target_event_id": "SYN-SOY-2010",
+    "Yobs": null,
+    "BF": {
+      "central": 3.2,
+      "min": 2.5600000000000005,
+      "max": 3.84,
+      "origin": "FIELD_HISTORY_SCALE",
+      "event_ids": [
+        "SYN-SOY-2008",
+        "SYN-SOY-2009"
+      ],
+      "target_excluded": true,
+      "is_forecast": false,
+      "is_q1_scale_proxy": true
+    },
+    "P": 8000,
+    "area_ha": 40,
+    "output": {
+      "F": 0.09599999999999997,
+      "F_min": 0.0,
+      "F_max": 0.2303999999999999,
+      "delta_q": {
+        "low": 0.0,
+        "central": 0.02999999999999999,
+        "high": 0.05999999999999998
+      },
+      "rows": [
+        {
+          "year": 2011,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            117,
+            131,
+            140,
+            151
+          ],
+          "outcome_bounds": [
+            119,
+            134,
+            143,
+            154
+          ],
+          "pi0_date": "2011-06-07",
+          "pi1_date": "2011-05-14",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2011-05-14",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9828571428571429,
+              "q1": 1.0,
+              "delta_q": 0.017142857142857126
+            },
+            "high": {
+              "q0": 0.9657142857142857,
+              "q1": 1.0,
+              "delta_q": 0.03428571428571425
+            }
+          }
+        },
+        {
+          "year": 2012,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            117,
+            131,
+            140,
+            151
+          ],
+          "outcome_bounds": [
+            114,
+            128,
+            137,
+            148
+          ],
+          "pi0_date": "2012-06-07",
+          "pi1_date": "2012-05-13",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2012-05-13",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9528571428571428,
+              "q1": 1.0,
+              "delta_q": 0.04714285714285715
+            },
+            "high": {
+              "q0": 0.9057142857142857,
+              "q1": 1.0,
+              "delta_q": 0.0942857142857143
+            }
+          }
+        },
+        {
+          "year": 2013,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            117,
+            131,
+            140,
+            151
+          ],
+          "outcome_bounds": [
+            117,
+            132,
+            141,
+            152
+          ],
+          "pi0_date": "2013-06-07",
+          "pi1_date": "2013-05-13",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2013-05-13",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9742857142857143,
+              "q1": 1.0,
+              "delta_q": 0.02571428571428569
+            },
+            "high": {
+              "q0": 0.9485714285714286,
+              "q1": 1.0,
+              "delta_q": 0.05142857142857138
+            }
+          }
+        }
+      ],
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "BF": {
+        "central": 3.2,
+        "min": 2.5600000000000005,
+        "max": 3.84,
+        "origin": "FIELD_HISTORY_SCALE",
+        "event_ids": [
+          "SYN-SOY-2008",
+          "SYN-SOY-2009"
+        ],
+        "target_excluded": true,
+        "is_forecast": false,
+        "is_q1_scale_proxy": true
+      },
+      "state": "EXPERT_SCENARIO",
+      "is_forecast": false,
+      "all_years_included": true,
+      "money": {
+        "uah_ha": 767.9999999999998,
+        "uah_event": 30719.999999999993,
+        "state": "COMPUTED_GROSS"
+      },
+      "uah_ha_min": 0.0,
+      "uah_ha_central": 767.9999999999998,
+      "uah_ha_max": 1843.1999999999994,
+      "uah_event_min": 0.0,
+      "uah_event_central": 30719.999999999993,
+      "uah_event_max": 73727.99999999997
+    }
+  },
+  {
+    "id": "T-RYE_W-S_EARLY",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "RYE_W",
+    "case": "S_EARLY",
+    "profile_id": "D2-R2-RYE_W",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "A": "2011-08-10",
+    "B": "2011-08-17",
+    "bounds": [
+      229,
+      240,
+      251,
+      262
+    ],
+    "horizon": {
+      "state": "RECENT_CONTEXT_LOW",
+      "n": 10,
+      "years": [
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010
+      ],
+      "bounds": [
+        229,
+        240,
+        251,
+        262
+      ],
+      "candidates": [
+        {
+          "n": 3,
+          "years": [
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            229,
+            240,
+            251,
+            262
+          ],
+          "noise": 1.0,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 4,
+          "years": [
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            228.5,
+            239.5,
+            251.0,
+            262.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 5,
+          "years": [
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            229,
+            240,
+            251,
+            262
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 6,
+          "years": [
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            228.5,
+            239.5,
+            251.0,
+            262.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 7,
+          "years": [
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            229,
+            240,
+            251,
+            262
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 8,
+          "years": [
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            228.5,
+            239.5,
+            251.0,
+            262.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 9,
+          "years": [
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            229,
+            240,
+            251,
+            262
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 10,
+          "years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            228.5,
+            239.5,
+            251.0,
+            262.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        }
+      ],
+      "weather_age_years": 1,
+      "knowledge_cutoff": "2011-01-01",
+      "rejected_years": {},
+      "soil_scenario": "MEDIUM",
+      "temp_shift_C": 0,
+      "gdd_shift": 0
+    },
+    "Yobs": 4.5,
+    "BF": null,
+    "P": 8000,
+    "area_ha": 40,
+    "distance_days": 7,
+    "side": "early",
+    "output": {
+      "state": "EARLY",
+      "penalty": true,
+      "side": "early",
+      "distance_days": 7,
+      "A": "2011-08-10",
+      "B": "2011-08-17",
+      "profile": "D2-R2-RYE_W",
+      "S": -0.09183673469387765,
+      "S_min": -0.18750000000000033,
+      "S_max": 0.0,
+      "detail": [
+        {
+          "severity": "low",
+          "qA": 1.0,
+          "qB": 1.0,
+          "S": 0.0
+        },
+        {
+          "severity": "central",
+          "qA": 0.98,
+          "qB": 1.0,
+          "S": -0.09183673469387765
+        },
+        {
+          "severity": "high",
+          "qA": 0.96,
+          "qB": 1.0,
+          "S": -0.18750000000000033
+        }
+      ],
+      "money": {
+        "uah_ha": -734.6938775510213,
+        "uah_event": -29387.75510204085,
+        "state": "COMPUTED_GROSS"
+      },
+      "source": "EXPERT_CLIMATE_CONDITIONAL",
+      "price": 8000,
+      "area": 40,
+      "uah_ha_min": -1500.0000000000027,
+      "uah_ha_central": -734.6938775510213,
+      "uah_ha_max": 0.0,
+      "uah_event_min": -60000.00000000011,
+      "uah_event_central": -29387.75510204085,
+      "uah_event_max": 0.0
+    }
+  },
+  {
+    "id": "T-RYE_W-S_LATE",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "RYE_W",
+    "case": "S_LATE",
+    "profile_id": "D2-R2-RYE_W",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "A": "2011-10-03",
+    "B": "2011-09-19",
+    "bounds": [
+      229,
+      240,
+      251,
+      262
+    ],
+    "horizon": {
+      "state": "RECENT_CONTEXT_LOW",
+      "n": 10,
+      "years": [
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010
+      ],
+      "bounds": [
+        229,
+        240,
+        251,
+        262
+      ],
+      "candidates": [
+        {
+          "n": 3,
+          "years": [
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            229,
+            240,
+            251,
+            262
+          ],
+          "noise": 1.0,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 4,
+          "years": [
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            228.5,
+            239.5,
+            251.0,
+            262.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 5,
+          "years": [
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            229,
+            240,
+            251,
+            262
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 6,
+          "years": [
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            228.5,
+            239.5,
+            251.0,
+            262.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 7,
+          "years": [
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            229,
+            240,
+            251,
+            262
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 8,
+          "years": [
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            228.5,
+            239.5,
+            251.0,
+            262.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 9,
+          "years": [
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            229,
+            240,
+            251,
+            262
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 10,
+          "years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            228.5,
+            239.5,
+            251.0,
+            262.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        }
+      ],
+      "weather_age_years": 1,
+      "knowledge_cutoff": "2011-01-01",
+      "rejected_years": {},
+      "soil_scenario": "MEDIUM",
+      "temp_shift_C": 0,
+      "gdd_shift": 0
+    },
+    "Yobs": 4.5,
+    "BF": null,
+    "P": 8000,
+    "area_ha": 40,
+    "distance_days": 14,
+    "side": "late",
+    "output": {
+      "state": "LATE",
+      "penalty": true,
+      "side": "late",
+      "distance_days": 14,
+      "A": "2011-10-03",
+      "B": "2011-09-19",
+      "profile": "D2-R2-RYE_W",
+      "S": -0.33870967741935554,
+      "S_min": -0.732558139534884,
+      "S_max": 0.0,
+      "detail": [
+        {
+          "severity": "low",
+          "qA": 1.0,
+          "qB": 1.0,
+          "S": 0.0
+        },
+        {
+          "severity": "central",
+          "qA": 0.9299999999999999,
+          "qB": 1.0,
+          "S": -0.33870967741935554
+        },
+        {
+          "severity": "high",
+          "qA": 0.86,
+          "qB": 1.0,
+          "S": -0.732558139534884
+        }
+      ],
+      "money": {
+        "uah_ha": -2709.6774193548445,
+        "uah_event": -108387.09677419378,
+        "state": "COMPUTED_GROSS"
+      },
+      "source": "EXPERT_CLIMATE_CONDITIONAL",
+      "price": 8000,
+      "area": 40,
+      "uah_ha_min": -5860.465116279072,
+      "uah_ha_central": -2709.6774193548445,
+      "uah_ha_max": 0.0,
+      "uah_event_min": -234418.6046511629,
+      "uah_event_central": -108387.09677419378,
+      "uah_event_max": 0.0
+    }
+  },
+  {
+    "id": "T-RYE_W-F",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "RYE_W",
+    "case": "F",
+    "profile_id": "D2-R2-RYE_W",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "history": [
+      {
+        "crop": "RYE_W",
+        "field_id": "SYN_FIELD_RYE_W",
+        "target_field": true,
+        "sowing_year": 2008,
+        "sowing_date": "2008-09-26",
+        "completed": true,
+        "available_at": "2008-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      },
+      {
+        "crop": "RYE_W",
+        "field_id": "SYN_FIELD_RYE_W",
+        "target_field": true,
+        "sowing_year": 2009,
+        "sowing_date": "2009-09-26",
+        "completed": true,
+        "available_at": "2009-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      },
+      {
+        "crop": "RYE_W",
+        "field_id": "SYN_FIELD_RYE_W",
+        "target_field": true,
+        "sowing_year": 2010,
+        "sowing_date": "2010-09-26",
+        "completed": true,
+        "available_at": "2010-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      }
+    ],
+    "yield_history": [
+      {
+        "crop": "RYE_W",
+        "field_id": "SYN_FIELD_RYE_W",
+        "event_id": "SYN-RYE_W-2008",
+        "harvest_year": 2008,
+        "available_at": "2008-12-31",
+        "completed": true,
+        "yield_t_ha": 4.75,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      },
+      {
+        "crop": "RYE_W",
+        "field_id": "SYN_FIELD_RYE_W",
+        "event_id": "SYN-RYE_W-2009",
+        "harvest_year": 2009,
+        "available_at": "2009-12-31",
+        "completed": true,
+        "yield_t_ha": 5.25,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      },
+      {
+        "crop": "RYE_W",
+        "field_id": "SYN_FIELD_RYE_W",
+        "event_id": "SYN-RYE_W-2010",
+        "harvest_year": 2010,
+        "available_at": "2010-12-31",
+        "completed": true,
+        "yield_t_ha": 4.5,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      }
+    ],
+    "excluded_target_event_id": "SYN-RYE_W-2010",
+    "Yobs": null,
+    "BF": {
+      "central": 5.0,
+      "min": 4.0,
+      "max": 6.0,
+      "origin": "FIELD_HISTORY_SCALE",
+      "event_ids": [
+        "SYN-RYE_W-2008",
+        "SYN-RYE_W-2009"
+      ],
+      "target_excluded": true,
+      "is_forecast": false,
+      "is_q1_scale_proxy": true
+    },
+    "P": 8000,
+    "area_ha": 40,
+    "output": {
+      "F": 0.17380952380952386,
+      "F_min": 0.0,
+      "F_max": 0.41714285714285704,
+      "delta_q": {
+        "low": 0.0,
+        "central": 0.03476190476190477,
+        "high": 0.0695238095238095
+      },
+      "rows": [
+        {
+          "year": 2011,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            229,
+            240,
+            251,
+            262
+          ],
+          "outcome_bounds": [
+            226,
+            237,
+            248,
+            259
+          ],
+          "pi0_date": "2011-09-26",
+          "pi1_date": "2011-08-31",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2011-08-31",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9528571428571428,
+              "q1": 1.0,
+              "delta_q": 0.04714285714285715
+            },
+            "high": {
+              "q0": 0.9057142857142857,
+              "q1": 1.0,
+              "delta_q": 0.0942857142857143
+            }
+          }
+        },
+        {
+          "year": 2012,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            229,
+            240,
+            251,
+            262
+          ],
+          "outcome_bounds": [
+            231,
+            242,
+            254,
+            264
+          ],
+          "pi0_date": "2012-09-26",
+          "pi1_date": "2012-08-31",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2012-08-31",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9785714285714285,
+              "q1": 1.0,
+              "delta_q": 0.021428571428571463
+            },
+            "high": {
+              "q0": 0.9571428571428572,
+              "q1": 1.0,
+              "delta_q": 0.042857142857142816
+            }
+          }
+        },
+        {
+          "year": 2013,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            229,
+            240,
+            251,
+            262
+          ],
+          "outcome_bounds": [
+            228,
+            239,
+            250,
+            261
+          ],
+          "pi0_date": "2013-09-26",
+          "pi1_date": "2013-08-31",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2013-08-31",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9642857142857143,
+              "q1": 1.0,
+              "delta_q": 0.0357142857142857
+            },
+            "high": {
+              "q0": 0.9285714285714286,
+              "q1": 1.0,
+              "delta_q": 0.0714285714285714
+            }
+          }
+        }
+      ],
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "BF": {
+        "central": 5.0,
+        "min": 4.0,
+        "max": 6.0,
+        "origin": "FIELD_HISTORY_SCALE",
+        "event_ids": [
+          "SYN-RYE_W-2008",
+          "SYN-RYE_W-2009"
+        ],
+        "target_excluded": true,
+        "is_forecast": false,
+        "is_q1_scale_proxy": true
+      },
+      "state": "EXPERT_SCENARIO",
+      "is_forecast": false,
+      "all_years_included": true,
+      "money": {
+        "uah_ha": 1390.4761904761908,
+        "uah_event": 55619.04761904763,
+        "state": "COMPUTED_GROSS"
+      },
+      "uah_ha_min": 0.0,
+      "uah_ha_central": 1390.4761904761908,
+      "uah_ha_max": 3337.1428571428564,
+      "uah_event_min": 0.0,
+      "uah_event_central": 55619.04761904763,
+      "uah_event_max": 133485.71428571426
+    }
+  },
+  {
+    "id": "T-PEA-S_EARLY",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "PEA",
+    "case": "S_EARLY",
+    "profile_id": "D2-R2-PEA",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "A": "2011-03-24",
+    "B": "2011-03-31",
+    "bounds": [
+      90,
+      99,
+      108,
+      119
+    ],
+    "horizon": {
+      "state": "RECENT_CONTEXT_LOW",
+      "n": 10,
+      "years": [
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010
+      ],
+      "bounds": [
+        90,
+        99,
+        108,
+        119
+      ],
+      "candidates": [
+        {
+          "n": 3,
+          "years": [
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            90,
+            99,
+            108,
+            119
+          ],
+          "noise": 1.0,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 4,
+          "years": [
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            90.0,
+            99.0,
+            108.0,
+            119.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        },
+        {
+          "n": 5,
+          "years": [
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            90,
+            99,
+            108,
+            119
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 6,
+          "years": [
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            90.0,
+            99.0,
+            108.0,
+            119.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        },
+        {
+          "n": 7,
+          "years": [
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            90,
+            99,
+            108,
+            119
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 8,
+          "years": [
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            90.0,
+            99.0,
+            108.0,
+            119.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        },
+        {
+          "n": 9,
+          "years": [
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            90,
+            99,
+            108,
+            119
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 10,
+          "years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            90.0,
+            99.0,
+            108.0,
+            119.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        }
+      ],
+      "weather_age_years": 1,
+      "knowledge_cutoff": "2011-01-01",
+      "rejected_years": {},
+      "soil_scenario": "MEDIUM",
+      "temp_shift_C": 0,
+      "gdd_shift": 0
+    },
+    "Yobs": 3.0,
+    "BF": null,
+    "P": 8000,
+    "area_ha": 40,
+    "distance_days": 7,
+    "side": "early",
+    "output": {
+      "state": "EARLY",
+      "penalty": true,
+      "side": "early",
+      "distance_days": 7,
+      "A": "2011-03-24",
+      "B": "2011-03-31",
+      "profile": "D2-R2-PEA",
+      "S": -0.030303030303030498,
+      "S_min": -0.061224489795918435,
+      "S_max": 0.0,
+      "detail": [
+        {
+          "severity": "low",
+          "qA": 1.0,
+          "qB": 1.0,
+          "S": 0.0
+        },
+        {
+          "severity": "central",
+          "qA": 0.99,
+          "qB": 1.0,
+          "S": -0.030303030303030498
+        },
+        {
+          "severity": "high",
+          "qA": 0.98,
+          "qB": 1.0,
+          "S": -0.061224489795918435
+        }
+      ],
+      "money": {
+        "uah_ha": -242.42424242424397,
+        "uah_event": -9696.969696969758,
+        "state": "COMPUTED_GROSS"
+      },
+      "source": "EXPERT_CLIMATE_CONDITIONAL",
+      "price": 8000,
+      "area": 40,
+      "uah_ha_min": -489.7959183673475,
+      "uah_ha_central": -242.42424242424397,
+      "uah_ha_max": 0.0,
+      "uah_event_min": -19591.8367346939,
+      "uah_event_central": -9696.969696969758,
+      "uah_event_max": 0.0
+    }
+  },
+  {
+    "id": "T-PEA-S_LATE",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "PEA",
+    "case": "S_LATE",
+    "profile_id": "D2-R2-PEA",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "A": "2011-05-13",
+    "B": "2011-04-29",
+    "bounds": [
+      90,
+      99,
+      108,
+      119
+    ],
+    "horizon": {
+      "state": "RECENT_CONTEXT_LOW",
+      "n": 10,
+      "years": [
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010
+      ],
+      "bounds": [
+        90,
+        99,
+        108,
+        119
+      ],
+      "candidates": [
+        {
+          "n": 3,
+          "years": [
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            90,
+            99,
+            108,
+            119
+          ],
+          "noise": 1.0,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 4,
+          "years": [
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            90.0,
+            99.0,
+            108.0,
+            119.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        },
+        {
+          "n": 5,
+          "years": [
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            90,
+            99,
+            108,
+            119
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 6,
+          "years": [
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            90.0,
+            99.0,
+            108.0,
+            119.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        },
+        {
+          "n": 7,
+          "years": [
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            90,
+            99,
+            108,
+            119
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 8,
+          "years": [
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            90.0,
+            99.0,
+            108.0,
+            119.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        },
+        {
+          "n": 9,
+          "years": [
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            90,
+            99,
+            108,
+            119
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 10,
+          "years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            90.0,
+            99.0,
+            108.0,
+            119.0
+          ],
+          "noise": 0.0,
+          "drift": 0.0,
+          "passes": true
+        }
+      ],
+      "weather_age_years": 1,
+      "knowledge_cutoff": "2011-01-01",
+      "rejected_years": {},
+      "soil_scenario": "MEDIUM",
+      "temp_shift_C": 0,
+      "gdd_shift": 0
+    },
+    "Yobs": 3.0,
+    "BF": null,
+    "P": 8000,
+    "area_ha": 40,
+    "distance_days": 14,
+    "side": "late",
+    "output": {
+      "state": "LATE",
+      "penalty": true,
+      "side": "late",
+      "distance_days": 14,
+      "A": "2011-05-13",
+      "B": "2011-04-29",
+      "profile": "D2-R2-PEA",
+      "S": -0.2258064516129037,
+      "S_min": -0.488372093023256,
+      "S_max": 0.0,
+      "detail": [
+        {
+          "severity": "low",
+          "qA": 1.0,
+          "qB": 1.0,
+          "S": 0.0
+        },
+        {
+          "severity": "central",
+          "qA": 0.9299999999999999,
+          "qB": 1.0,
+          "S": -0.2258064516129037
+        },
+        {
+          "severity": "high",
+          "qA": 0.86,
+          "qB": 1.0,
+          "S": -0.488372093023256
+        }
+      ],
+      "money": {
+        "uah_ha": -1806.4516129032295,
+        "uah_event": -72258.06451612918,
+        "state": "COMPUTED_GROSS"
+      },
+      "source": "EXPERT_CLIMATE_CONDITIONAL",
+      "price": 8000,
+      "area": 40,
+      "uah_ha_min": -3906.976744186048,
+      "uah_ha_central": -1806.4516129032295,
+      "uah_ha_max": 0.0,
+      "uah_event_min": -156279.06976744192,
+      "uah_event_central": -72258.06451612918,
+      "uah_event_max": 0.0
+    }
+  },
+  {
+    "id": "T-PEA-F",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "PEA",
+    "case": "F",
+    "profile_id": "D2-R2-PEA",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "history": [
+      {
+        "crop": "PEA",
+        "field_id": "SYN_FIELD_PEA",
+        "target_field": true,
+        "sowing_year": 2008,
+        "sowing_date": "2008-05-06",
+        "completed": true,
+        "available_at": "2008-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      },
+      {
+        "crop": "PEA",
+        "field_id": "SYN_FIELD_PEA",
+        "target_field": true,
+        "sowing_year": 2009,
+        "sowing_date": "2009-05-06",
+        "completed": true,
+        "available_at": "2009-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      },
+      {
+        "crop": "PEA",
+        "field_id": "SYN_FIELD_PEA",
+        "target_field": true,
+        "sowing_year": 2010,
+        "sowing_date": "2010-05-06",
+        "completed": true,
+        "available_at": "2010-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      }
+    ],
+    "yield_history": [
+      {
+        "crop": "PEA",
+        "field_id": "SYN_FIELD_PEA",
+        "event_id": "SYN-PEA-2008",
+        "harvest_year": 2008,
+        "available_at": "2008-12-31",
+        "completed": true,
+        "yield_t_ha": 3.3249999999999997,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      },
+      {
+        "crop": "PEA",
+        "field_id": "SYN_FIELD_PEA",
+        "event_id": "SYN-PEA-2009",
+        "harvest_year": 2009,
+        "available_at": "2009-12-31",
+        "completed": true,
+        "yield_t_ha": 3.6750000000000003,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      },
+      {
+        "crop": "PEA",
+        "field_id": "SYN_FIELD_PEA",
+        "event_id": "SYN-PEA-2010",
+        "harvest_year": 2010,
+        "available_at": "2010-12-31",
+        "completed": true,
+        "yield_t_ha": 3.0,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      }
+    ],
+    "excluded_target_event_id": "SYN-PEA-2010",
+    "Yobs": null,
+    "BF": {
+      "central": 3.5,
+      "min": 2.8000000000000003,
+      "max": 4.2,
+      "origin": "FIELD_HISTORY_SCALE",
+      "event_ids": [
+        "SYN-PEA-2008",
+        "SYN-PEA-2009"
+      ],
+      "target_excluded": true,
+      "is_forecast": false,
+      "is_q1_scale_proxy": true
+    },
+    "P": 8000,
+    "area_ha": 40,
+    "output": {
+      "F": 0.11500000000000009,
+      "F_min": 0.0,
+      "F_max": 0.2760000000000001,
+      "delta_q": {
+        "low": 0.0,
+        "central": 0.03285714285714288,
+        "high": 0.06571428571428573
+      },
+      "rows": [
+        {
+          "year": 2011,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            90,
+            99,
+            108,
+            119
+          ],
+          "outcome_bounds": [
+            92,
+            101,
+            110,
+            121
+          ],
+          "pi0_date": "2011-05-06",
+          "pi1_date": "2011-04-11",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2011-04-11",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9785714285714285,
+              "q1": 1.0,
+              "delta_q": 0.021428571428571463
+            },
+            "high": {
+              "q0": 0.9571428571428572,
+              "q1": 1.0,
+              "delta_q": 0.042857142857142816
+            }
+          }
+        },
+        {
+          "year": 2012,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            90,
+            99,
+            108,
+            119
+          ],
+          "outcome_bounds": [
+            87,
+            96,
+            105,
+            116
+          ],
+          "pi0_date": "2012-05-06",
+          "pi1_date": "2012-04-11",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2012-04-11",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9528571428571428,
+              "q1": 1.0,
+              "delta_q": 0.04714285714285715
+            },
+            "high": {
+              "q0": 0.9057142857142857,
+              "q1": 1.0,
+              "delta_q": 0.0942857142857143
+            }
+          }
+        },
+        {
+          "year": 2013,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            90,
+            99,
+            108,
+            119
+          ],
+          "outcome_bounds": [
+            90,
+            99,
+            108,
+            119
+          ],
+          "pi0_date": "2013-05-06",
+          "pi1_date": "2013-04-11",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2013-04-11",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.97,
+              "q1": 1.0,
+              "delta_q": 0.030000000000000027
+            },
+            "high": {
+              "q0": 0.94,
+              "q1": 1.0,
+              "delta_q": 0.06000000000000005
+            }
+          }
+        }
+      ],
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "BF": {
+        "central": 3.5,
+        "min": 2.8000000000000003,
+        "max": 4.2,
+        "origin": "FIELD_HISTORY_SCALE",
+        "event_ids": [
+          "SYN-PEA-2008",
+          "SYN-PEA-2009"
+        ],
+        "target_excluded": true,
+        "is_forecast": false,
+        "is_q1_scale_proxy": true
+      },
+      "state": "EXPERT_SCENARIO",
+      "is_forecast": false,
+      "all_years_included": true,
+      "money": {
+        "uah_ha": 920.0000000000007,
+        "uah_event": 36800.00000000003,
+        "state": "COMPUTED_GROSS"
+      },
+      "uah_ha_min": 0.0,
+      "uah_ha_central": 920.0000000000007,
+      "uah_ha_max": 2208.0000000000005,
+      "uah_event_min": 0.0,
+      "uah_event_central": 36800.00000000003,
+      "uah_event_max": 88320.00000000001
+    }
+  },
+  {
+    "id": "T-BUCKWHEAT-S_EARLY",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "BUCKWHEAT",
+    "case": "S_EARLY",
+    "profile_id": "D2-R2-BUCKWHEAT",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "A": "2011-04-25",
+    "B": "2011-05-02",
+    "bounds": [
+      122,
+      131,
+      144,
+      158
+    ],
+    "horizon": {
+      "state": "RECENT_CONTEXT_LOW",
+      "n": 10,
+      "years": [
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010
+      ],
+      "bounds": [
+        122,
+        131,
+        144,
+        158
+      ],
+      "candidates": [
+        {
+          "n": 3,
+          "years": [
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            121,
+            131,
+            144,
+            158
+          ],
+          "noise": 1.0,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 4,
+          "years": [
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            121.5,
+            131.0,
+            144.0,
+            158.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 5,
+          "years": [
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            121,
+            131,
+            144,
+            158
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 6,
+          "years": [
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            121.5,
+            131.0,
+            144.0,
+            158.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 7,
+          "years": [
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            121,
+            131,
+            144,
+            158
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 8,
+          "years": [
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            121.5,
+            131.0,
+            144.0,
+            158.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 9,
+          "years": [
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            121,
+            131,
+            144,
+            158
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 10,
+          "years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            121.5,
+            131.0,
+            144.0,
+            158.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        }
+      ],
+      "weather_age_years": 1,
+      "knowledge_cutoff": "2011-01-01",
+      "rejected_years": {},
+      "soil_scenario": "MEDIUM",
+      "temp_shift_C": 0,
+      "gdd_shift": 0
+    },
+    "Yobs": 1.5,
+    "BF": null,
+    "P": 8000,
+    "area_ha": 40,
+    "distance_days": 7,
+    "side": "early",
+    "output": {
+      "state": "EARLY",
+      "penalty": true,
+      "side": "early",
+      "distance_days": 7,
+      "A": "2011-04-25",
+      "B": "2011-05-02",
+      "profile": "D2-R2-BUCKWHEAT",
+      "S": -0.046391752577319756,
+      "S_min": -0.0957446808510638,
+      "S_max": 0.0,
+      "detail": [
+        {
+          "severity": "low",
+          "qA": 1.0,
+          "qB": 1.0,
+          "S": 0.0
+        },
+        {
+          "severity": "central",
+          "qA": 0.97,
+          "qB": 1.0,
+          "S": -0.046391752577319756
+        },
+        {
+          "severity": "high",
+          "qA": 0.94,
+          "qB": 1.0,
+          "S": -0.0957446808510638
+        }
+      ],
+      "money": {
+        "uah_ha": -371.13402061855805,
+        "uah_event": -14845.360824742322,
+        "state": "COMPUTED_GROSS"
+      },
+      "source": "EXPERT_CLIMATE_CONDITIONAL",
+      "price": 8000,
+      "area": 40,
+      "uah_ha_min": -765.9574468085104,
+      "uah_ha_central": -371.13402061855805,
+      "uah_ha_max": 0.0,
+      "uah_event_min": -30638.297872340416,
+      "uah_event_central": -14845.360824742322,
+      "uah_event_max": 0.0
+    }
+  },
+  {
+    "id": "T-BUCKWHEAT-S_LATE",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "BUCKWHEAT",
+    "case": "S_LATE",
+    "profile_id": "D2-R2-BUCKWHEAT",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "A": "2011-06-21",
+    "B": "2011-06-07",
+    "bounds": [
+      122,
+      131,
+      144,
+      158
+    ],
+    "horizon": {
+      "state": "RECENT_CONTEXT_LOW",
+      "n": 10,
+      "years": [
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010
+      ],
+      "bounds": [
+        122,
+        131,
+        144,
+        158
+      ],
+      "candidates": [
+        {
+          "n": 3,
+          "years": [
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            121,
+            131,
+            144,
+            158
+          ],
+          "noise": 1.0,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 4,
+          "years": [
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            121.5,
+            131.0,
+            144.0,
+            158.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 5,
+          "years": [
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            121,
+            131,
+            144,
+            158
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 6,
+          "years": [
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            121.5,
+            131.0,
+            144.0,
+            158.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 7,
+          "years": [
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            121,
+            131,
+            144,
+            158
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 8,
+          "years": [
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            121.5,
+            131.0,
+            144.0,
+            158.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        },
+        {
+          "n": 9,
+          "years": [
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            121,
+            131,
+            144,
+            158
+          ],
+          "noise": 0.5,
+          "drift": 0,
+          "passes": true
+        },
+        {
+          "n": 10,
+          "years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "bounds_raw": [
+            121.5,
+            131.0,
+            144.0,
+            158.0
+          ],
+          "noise": 0.5,
+          "drift": 0.5,
+          "passes": true
+        }
+      ],
+      "weather_age_years": 1,
+      "knowledge_cutoff": "2011-01-01",
+      "rejected_years": {},
+      "soil_scenario": "MEDIUM",
+      "temp_shift_C": 0,
+      "gdd_shift": 0
+    },
+    "Yobs": 1.5,
+    "BF": null,
+    "P": 8000,
+    "area_ha": 40,
+    "distance_days": 14,
+    "side": "late",
+    "output": {
+      "state": "LATE",
+      "penalty": true,
+      "side": "late",
+      "distance_days": 14,
+      "A": "2011-06-21",
+      "B": "2011-06-07",
+      "profile": "D2-R2-BUCKWHEAT",
+      "S": -0.07894736842105254,
+      "S_min": -0.16666666666666674,
+      "S_max": 0.0,
+      "detail": [
+        {
+          "severity": "low",
+          "qA": 1.0,
+          "qB": 1.0,
+          "S": 0.0
+        },
+        {
+          "severity": "central",
+          "qA": 0.95,
+          "qB": 1.0,
+          "S": -0.07894736842105254
+        },
+        {
+          "severity": "high",
+          "qA": 0.9,
+          "qB": 1.0,
+          "S": -0.16666666666666674
+        }
+      ],
+      "money": {
+        "uah_ha": -631.5789473684204,
+        "uah_event": -25263.157894736814,
+        "state": "COMPUTED_GROSS"
+      },
+      "source": "EXPERT_CLIMATE_CONDITIONAL",
+      "price": 8000,
+      "area": 40,
+      "uah_ha_min": -1333.333333333334,
+      "uah_ha_central": -631.5789473684204,
+      "uah_ha_max": 0.0,
+      "uah_event_min": -53333.33333333336,
+      "uah_event_central": -25263.157894736814,
+      "uah_event_max": 0.0
+    }
+  },
+  {
+    "id": "T-BUCKWHEAT-F",
+    "version": "D2-NUMERIC/2.0.0",
+    "crop": "BUCKWHEAT",
+    "case": "F",
+    "profile_id": "D2-R2-BUCKWHEAT",
+    "input_origin": "SYNTHETIC_NOT_FARM",
+    "cutoff": "2011-01-01",
+    "weather_fixture": "checks/synthetic_weather.json",
+    "soil": "MEDIUM",
+    "source_temperature": "EXPERT_AIR_PROXY",
+    "history": [
+      {
+        "crop": "BUCKWHEAT",
+        "field_id": "SYN_FIELD_BUCKWHEAT",
+        "target_field": true,
+        "sowing_year": 2008,
+        "sowing_date": "2008-06-14",
+        "completed": true,
+        "available_at": "2008-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      },
+      {
+        "crop": "BUCKWHEAT",
+        "field_id": "SYN_FIELD_BUCKWHEAT",
+        "target_field": true,
+        "sowing_year": 2009,
+        "sowing_date": "2009-06-14",
+        "completed": true,
+        "available_at": "2009-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      },
+      {
+        "crop": "BUCKWHEAT",
+        "field_id": "SYN_FIELD_BUCKWHEAT",
+        "target_field": true,
+        "sowing_year": 2010,
+        "sowing_date": "2010-06-14",
+        "completed": true,
+        "available_at": "2010-12-31",
+        "source": "SYNTHETIC_OPERATIONS"
+      }
+    ],
+    "yield_history": [
+      {
+        "crop": "BUCKWHEAT",
+        "field_id": "SYN_FIELD_BUCKWHEAT",
+        "event_id": "SYN-BUCKWHEAT-2008",
+        "harvest_year": 2008,
+        "available_at": "2008-12-31",
+        "completed": true,
+        "yield_t_ha": 1.71,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      },
+      {
+        "crop": "BUCKWHEAT",
+        "field_id": "SYN_FIELD_BUCKWHEAT",
+        "event_id": "SYN-BUCKWHEAT-2009",
+        "harvest_year": 2009,
+        "available_at": "2009-12-31",
+        "completed": true,
+        "yield_t_ha": 1.8900000000000001,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      },
+      {
+        "crop": "BUCKWHEAT",
+        "field_id": "SYN_FIELD_BUCKWHEAT",
+        "event_id": "SYN-BUCKWHEAT-2010",
+        "harvest_year": 2010,
+        "available_at": "2010-12-31",
+        "completed": true,
+        "yield_t_ha": 1.5,
+        "context_compatible": true,
+        "source": "SYNTHETIC_YIELD_HISTORY"
+      }
+    ],
+    "excluded_target_event_id": "SYN-BUCKWHEAT-2010",
+    "Yobs": null,
+    "BF": {
+      "central": 1.8,
+      "min": 1.4400000000000002,
+      "max": 2.16,
+      "origin": "FIELD_HISTORY_SCALE",
+      "event_ids": [
+        "SYN-BUCKWHEAT-2008",
+        "SYN-BUCKWHEAT-2009"
+      ],
+      "target_excluded": true,
+      "is_forecast": false,
+      "is_q1_scale_proxy": true
+    },
+    "P": 8000,
+    "area_ha": 40,
+    "output": {
+      "F": 0.0368571428571429,
+      "F_min": 0.0,
+      "F_max": 0.08845714285714289,
+      "delta_q": {
+        "low": 0.0,
+        "central": 0.0204761904761905,
+        "high": 0.04095238095238096
+      },
+      "rows": [
+        {
+          "year": 2011,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            122,
+            131,
+            144,
+            158
+          ],
+          "outcome_bounds": [
+            124,
+            134,
+            147,
+            161
+          ],
+          "pi0_date": "2011-06-14",
+          "pi1_date": "2011-05-15",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2011-05-15",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9885714285714285,
+              "q1": 1.0,
+              "delta_q": 0.011428571428571455
+            },
+            "high": {
+              "q0": 0.9771428571428571,
+              "q1": 1.0,
+              "delta_q": 0.02285714285714291
+            }
+          }
+        },
+        {
+          "year": 2012,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            122,
+            131,
+            144,
+            158
+          ],
+          "outcome_bounds": [
+            119,
+            128,
+            141,
+            155
+          ],
+          "pi0_date": "2012-06-14",
+          "pi1_date": "2012-05-15",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2012-05-15",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9671428571428571,
+              "q1": 1.0,
+              "delta_q": 0.03285714285714292
+            },
+            "high": {
+              "q0": 0.9342857142857143,
+              "q1": 1.0,
+              "delta_q": 0.06571428571428573
+            }
+          }
+        },
+        {
+          "year": 2013,
+          "training_years": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010
+          ],
+          "training_bounds": [
+            122,
+            131,
+            144,
+            158
+          ],
+          "outcome_bounds": [
+            122,
+            132,
+            145,
+            159
+          ],
+          "pi0_date": "2013-06-14",
+          "pi1_date": "2013-05-15",
+          "pi0_origin": "FIELD_MEDIAN",
+          "availability_assumed": true,
+          "rain_trace": [
+            [
+              "2013-05-15",
+              "CLEAR"
+            ]
+          ],
+          "decision_reads_end_at_previous_day": true,
+          "profiles": {
+            "low": {
+              "q0": 1.0,
+              "q1": 1.0,
+              "delta_q": 0.0
+            },
+            "central": {
+              "q0": 0.9828571428571429,
+              "q1": 1.0,
+              "delta_q": 0.017142857142857126
+            },
+            "high": {
+              "q0": 0.9657142857142857,
+              "q1": 1.0,
+              "delta_q": 0.03428571428571425
+            }
+          }
+        }
+      ],
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "BF": {
+        "central": 1.8,
+        "min": 1.4400000000000002,
+        "max": 2.16,
+        "origin": "FIELD_HISTORY_SCALE",
+        "event_ids": [
+          "SYN-BUCKWHEAT-2008",
+          "SYN-BUCKWHEAT-2009"
+        ],
+        "target_excluded": true,
+        "is_forecast": false,
+        "is_q1_scale_proxy": true
+      },
+      "state": "EXPERT_SCENARIO",
+      "is_forecast": false,
+      "all_years_included": true,
+      "money": {
+        "uah_ha": 294.85714285714323,
+        "uah_event": 11794.285714285728,
+        "state": "COMPUTED_GROSS"
+      },
+      "uah_ha_min": 0.0,
+      "uah_ha_central": 294.85714285714323,
+      "uah_ha_max": 707.6571428571431,
+      "uah_event_min": 0.0,
+      "uah_event_central": 11794.285714285728,
+      "uah_event_max": 28306.285714285725
+    }
+  }
+]

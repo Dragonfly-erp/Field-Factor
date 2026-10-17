@@ -148,7 +148,7 @@ def оцінити(культура, шлях, delta_y_t_ha, ворота_цін
                     unknown_was_not_replaced_by_zero=True)
     # ЧИННИЙ сервіс · знак, ціна тієї самої культури, його власні ворота.
     оцінка = ГР.оцінити_контраст_практики({"signed_t_ha": дельта},
-                                          ворота_ціни or {})
+        ворота_ціни or {}, **({'площа_події_га': площа['ha']} if площа['passed'] else {}))
     вихід = dict(основа, state=ОЦІНЕНО,
                  money_service_state=оцінка.get("valuation_state"),
                  signed_uah_per_ha=оцінка.get("signed_uah_per_ha"),
@@ -165,7 +165,7 @@ def оцінити(культура, шлях, delta_y_t_ha, ворота_цін
         return dict(вихід, event_sum_state=площа["state"],
                     why_no_event_sum=площа.get("why"))
     return dict(вихід,
-                signed_uah_for_the_event=round(на_га * площа["ha"], 2),
+                signed_uah_for_the_event=_число(оцінка.get('signed_uah_for_the_event')),
                 event_sum_state="MULTIPLIED_BY_THE_CONFIRMED_EVENT_AREA",
                 event_area_provenance={к: площа.get(к) for к in
                                        ("ha", "source", "confirmed_by",

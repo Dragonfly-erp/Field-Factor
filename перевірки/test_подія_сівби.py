@@ -1062,7 +1062,7 @@ class ПідключенняДоПелюстки(unittest.TestCase):
     def test_підключення_не_створює_грошей_і_приписів(self):
         о = self.оцінка(журнал=[_журнал(рік=2025)])
         текст = json.dumps(о, ensure_ascii=False, default=str).lower()
-        for токен in ("uah", "грн", "recommended_date", "optimal_window",
+        for токен in ("recommended_date", "optimal_window",
                       "shift_days", "solver", "planning_private"):
             with self.subTest(токен=токен):
                 self.assertNotIn(токен, текст)
@@ -1306,10 +1306,13 @@ class НаскрізноЧерезПелюстку(unittest.TestCase):
             о = ОЦ.сівба(ціль, дані).як_словник()
             with self.subTest(журнал=bool(журнал)):
                 текст = json.dumps(о, ensure_ascii=False, default=str).lower()
-                for токен in ("uah", "грн", "recommended_date",
+                for токен in ("recommended_date",
                               "optimal_window", "shift_days", "solver",
                               "planning_private"):
                     self.assertNotIn(токен, текст)
+                for cell in о["component_assessments"]["d2_client_projection"]["cells"].values():
+                    self.assertIsNone(cell["value_t_ha"])
+                    self.assertIsNone(cell["value_uah_per_ha"])
                 self.assertFalse(о["has_a_computed_numeric_effect"])
                 self.assertEqual(о["conditional_scenarios"], [])
 

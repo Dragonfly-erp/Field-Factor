@@ -751,3 +751,20 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 @media(max-width:1250px){.е03-new-focus [data-graph-scope="new"] .е03-decision-layout{grid-template-columns:1fr}.е03-new-focus [data-graph-scope="new"]>.е03-decision-layout>.е03-decision-detail{max-height:none;border-left:0;border-top:1px solid #e1e8dc;padding:14px 0 0}}
 @media(max-width:900px){.е03-new-main{grid-template-columns:1fr}.е03-new-fields{position:static;min-height:0;max-height:330px}.е03-new-fields.is-collapsed{width:auto;min-height:48px}.е03-new-title{align-items:flex-start}.е03-new-tabs{overflow:auto}.е03-d2-lead{grid-template-columns:1fr}.е03-old-divider{align-items:flex-start;flex-direction:column;gap:4px}}
 .е03-new-context-counts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:7px}.е03-new-context-counts span{display:grid;gap:2px;padding:7px;border-radius:6px;background:#f2f6ee;color:#6b7869;font-size:8px}.е03-new-context-counts b{font-size:15px;color:#315b38}
+/* D2 uses the existing field dossier and navigation. */
+.е03-d2-heading{display:flex;gap:12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.е03-d2-heading h3{margin:0}.е03-d2-heading span{color:#5d7059;font-size:12px}
+.е03-d2-context{color:#5d7059;font-size:13px;line-height:1.6}
+.е03-d2-context-note{border-left:3px solid #87a67c;padding:8px 12px;background:#f6f9f3;font-size:13px}
+.е03-d2-fact{padding:16px;background:#f3f7ef;border-radius:12px;margin:16px 0}
+.е03-d2-fact small,.е03-d2-fact strong{display:block}.е03-d2-fact strong{font-size:21px;margin-top:5px;color:#294b2b}
+.е03-d2-fact p,.е03-d2-judgment p{font-size:13px;line-height:1.6;margin-bottom:0}
+.е03-d2-judgment{padding:0 0 16px}.е03-d2-judgment h4{margin:0}
+.е03-d2-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.е03-d2-cell{border:1px solid #dbe5d6;border-radius:12px;padding:14px;min-width:0;background:#fff}
+.е03-d2-cell h4{font-size:13px;margin:0 0 12px}.е03-d2-cell>strong{font-size:20px;display:block;color:#52644d}
+.е03-d2-cell>span{display:block;margin-top:5px;font-size:12px;color:#687762}
+.е03-d2-cell p,.е03-d2-cell small{font-size:12px;line-height:1.5}.е03-d2-cell small{display:block}
+.е03-d2-cell details{font-size:12px;line-height:1.5;margin-top:14px}.е03-d2-cell summary{cursor:pointer;color:#365a30}
+.е03-d2-cell ul{padding-left:16px}.е03-d2-cell li{margin:6px 0}.е03-d2-footnote{font-size:12px;line-height:1.6;color:#687762;margin-top:16px}
+@media(max-width:650px){.е03-d2-grid{grid-template-columns:1fr}}

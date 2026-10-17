@@ -35,6 +35,35 @@ import math
 from app.core.напрями import погода_фази as ФАЗИ
 from app.core.напрями import профіль_сівби as ПРОФ
 
+
+def числові_роки(ряд_точки):
+    """Normalize the existing daily carrier without interpolation or new facts."""
+    source = ряд_точки or {}
+    dates = source.get("дати") or []
+    series = source.get("ряди") or {}
+    columns = {
+        "tmean": "temperature_2m_mean (°C)",
+        "tmin": "temperature_2m_min (°C)",
+        "tmax": "temperature_2m_max (°C)",
+        "rain": "precipitation_sum (mm)",
+    }
+    years, seen = {}, set()
+    for i, raw in enumerate(dates):
+        day = _календарний(raw)
+        if day is None:
+            raise ValueError("INVALID_WEATHER_DATE")
+        if day in seen:
+            raise ValueError("DUPLICATE_WEATHER_DAY")
+        seen.add(day)
+        row = {"date": day.isoformat()}
+        for key, column in columns.items():
+            values = series.get(column) or []
+            value = values[i] if i < len(values) else None
+            row[key] = float(value) if _придатне(value) else None
+        years.setdefault(day.year, []).append(row)
+    from .розрахунок_сівби import FrozenWeatherYear
+    return {year: FrozenWeatherYear(rows) for year, rows in years.items()}
+
 ВЕРСІЯ = "d2-sowing-weather/v1.0"
 
 # Горизонти, які Власник назвав кандидатами (OD-11, документ 01 §4).

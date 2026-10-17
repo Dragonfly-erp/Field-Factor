@@ -271,27 +271,24 @@ const маска = н => `поле бази №${н}`;
 
   /* ── 4 · СЕЗОН · ПЕРЕМИКАЄТЬСЯ КНОПКОЮ ПРОДУКТУ ─────────────────── */
   await клік('[data-f03-tab="money"]', 800);
-  const сезони = await стор.$$('[data-f03-api-season]');
-  assert(сезони.length >= 1, 'сезони мусять бути кнопками на сторінці');
+  const сезони = await стор.$$('.е03-season-picker [data-f03-event]');
+  assert(сезони.length >= 1, 'виробничі події мусять бути кнопками на сторінці');
   const обраний_сезон = () => стор.evaluate(() => {
-    const b = document.querySelector('[data-f03-api-season][aria-pressed="true"]');
-    return b && b.getAttribute('data-f03-api-season');
+    const b = document.querySelector('.е03-season-picker [data-f03-event][aria-pressed="true"]');
+    return b && b.getAttribute('data-f03-event');
   });
   const сезон_1 = await обраний_сезон();
   if (сезони.length > 1) {
-    const інш = (await стор.$$('[data-f03-api-season]')).find(async () => true);
-    void інш;
-    const кнопки = await стор.$$('[data-f03-api-season]');
+    const кнопки = await стор.$$('.е03-season-picker [data-f03-event]');
     const цільова = (await Promise.all(кнопки.map(async k =>
-      [k, await k.getAttribute('data-f03-api-season')])))
+      [k, await k.getAttribute('data-f03-event')])))
       .find(([, v]) => v !== сезон_1);
     if (цільова) {
       await цільова[0].click();
       await стор.waitForTimeout(900);
       assert.notStrictEqual(await обраний_сезон(), сезон_1,
         'клік по сезону мусить перемкнути вибраний сезон');
-      console.log('4 · сезон перемкнено: %s → %s', сезон_1,
-        await обраний_сезон());
+      console.log('4 · спільну виробничу подію перемкнено; вибір підтверджено');
     }
   } else {
     console.log('4 · у цього поля один сезон — перемикати нема що, і це '
@@ -301,12 +298,29 @@ const маска = н => `поле бази №${н}`;
   const на_сезон = async (поле_н, season, crop) => {
     await клік(`[data-f03-field="${маска(поле_н)}"]`, 1500);
     await клік('[data-f03-tab="money"]', 700);
-    const кнопки = await стор.$$('[data-f03-api-season]');
+    const payload = (await вантаж(поле_н))['екран_03'];
+    const bindings = (payload.event_bindings || []).filter(b =>
+      b.season_index != null
+      && String(b.event.harvest_season) === String(season)
+      && b.event.crop === crop);
+    assert.strictEqual(bindings.length, 1,
+      'поле/сезон/культура повинні мати одну однозначну привʼязку події до D1');
+    const binding = bindings[0];
+    const boundSeason = payload.seasons[binding.season_index];
+    assert.strictEqual(String(boundSeason.season), String(season));
+    assert.strictEqual(boundSeason.crop, crop);
+    const кнопки = await стор.$$('.е03-season-picker [data-f03-event]');
     for (const k of кнопки)
-      if (await k.getAttribute('data-f03-api-season') === String(season)
-          && await k.getAttribute('data-f03-api-crop') === crop) {
+      if (await k.getAttribute('data-f03-event') === binding.event.production_event_id) {
         await k.click();
-        await стор.waitForTimeout(900);
+        await стор.waitForFunction(id=>{
+          const selected=document.querySelector('.е03-season-picker [data-f03-event][aria-pressed="true"]');
+          return selected?.getAttribute('data-f03-event')===id
+            && new URL(location.href).searchParams.get('подія')===id;
+        },binding.event.production_event_id,{timeout:15000});
+        assert.strictEqual(await обраний_сезон(), binding.event.production_event_id);
+        assert.strictEqual(new URL(стор.url()).searchParams.get('подія'),
+          binding.event.production_event_id, 'URL має зберігати саме вибрану подію');
         return true;
       }
     return false;
@@ -491,15 +505,114 @@ const маска = н => `поле бази №${н}`;
     }
     assert(await на_сезон(c.н, c.season, c.crop));
     await клік('[data-f03-group="hybrid"]', 300);
-    const selected = стор.locator('[data-f03-api-season][aria-pressed="true"]');
-    assert.strictEqual(await selected.getAttribute('data-f03-api-season'), String(c.season));
-    assert.strictEqual(await selected.getAttribute('data-f03-api-crop'), c.crop);
+    const selected = стор.locator('.е03-season-picker [data-f03-event][aria-pressed="true"]');
+    const selectedText = await selected.innerText();
+    assert(selectedText.includes(String(c.season)), 'вибрана подія повинна показувати свій сезон');
+    assert(selectedText.includes(c.crop), 'вибрана подія повинна показувати свою культуру');
     const shown = await зріз();
     assert.strictEqual(shown.title, 'Норма висіву', crop);
     assert.strictEqual(shown.genotypeChip, 0, crop);
     assert.strictEqual(shown.geno, 0, crop);
     assert.strictEqual(shown.cells.length, 4, crop);
     console.log('PASS navigated crop: %s; season %s', crop, c.season);
+  }
+
+  // Saved assessment route is real, including canonical resolution from the
+  // masked navigator. Archive mode must not offer edits or current scenarios.
+  const beforeArchive = await зріз();
+  await клік('[data-f03-history="1"]', 100);
+  await стор.locator('[data-f03-revision]').first().waitFor();
+  await стор.locator('[data-f03-revision]').first().click();
+  await стор.waitForFunction(()=>document.querySelector('[data-assessment-history]')?.textContent.includes('Архівна оцінка')&&document.querySelectorAll('.е03-rate-cell').length>=4);
+  const archived = await зріз();
+  assert.deepStrictEqual(archived.cells, beforeArchive.cells, 'Archived money must match the saved assessment');
+  assert.strictEqual(await стор.locator('[data-d1-rate-fact],[data-d1-pair-form]').count(), 0,
+    'Saved assessments cannot edit current facts or run a scenario against current data');
+  await клік('[data-f03-refresh="1"]', 100);
+  await стор.waitForFunction(()=>document.querySelector('[data-assessment-history]')?.textContent.includes('Поточна оцінка')&&document.querySelectorAll('.е03-rate-cell').length>=4);
+  assert.deepStrictEqual((await зріз()).cells, beforeArchive.cells);
+  console.log('PASS saved assessment: real archive API, frozen money, read-only forms, return to current');
+
+  if(process.env.FF_WALK_MUTABLE_FIXTURE_ROOT){
+    // Only the runner-created public temporary fixture may be changed. This
+    // branch cannot mutate a real farm when the same walk is used privately.
+    const path=require('path');
+    const root=fs.realpathSync(process.env.FF_WALK_MUTABLE_FIXTURE_ROOT);
+    assert(path.basename(root).startsWith('fieldfactor-public-d1-'));
+    assert.equal(ГОСП,'SYNTHETIC-D1-CI');
+    const c=культури_проходу.get('Горох');
+    const original=(await вантаж(c.н)).екран_03;
+    const fieldId=original.canonical_field_id;
+    assert(fieldId.startsWith('SYNTHETIC-'));
+    const appendHarvest=year=>{
+      for(const name of ['yields_all','agronomy']){
+        const file=path.join(root,'_АІК_база','проміжне',name+'.json');
+        assert(fs.realpathSync(file).startsWith(root+path.sep));
+        const rows=JSON.parse(fs.readFileSync(file,'utf8'));
+        assert(rows.every(row=>String(row.field_id).startsWith('SYNTHETIC-')));
+        const previous=rows.find(row=>row.field_id===fieldId&&row.рік===2024);
+        assert(previous);assert(!rows.some(row=>row.field_id===fieldId&&row.рік===year));
+        const next={...previous,рік:year};
+        if(name==='yields_all')next.дата_збирання=year+'-10-15';
+        else next.дата_посіву=year+'-04-25';
+        rows.push(next);fs.writeFileSync(file,JSON.stringify(rows));
+      }
+    };
+    const refreshByFocus=async()=>{
+      const response=стор.waitForResponse(r=>decodeURIComponent(r.url()).includes('/api/екран-03-поле?'),{timeout:120000});
+      await стор.evaluate(()=>window.dispatchEvent(new Event('focus')));
+      const raw=await (await response).json();assert(raw.є);
+      await стор.locator('[data-f03-group="sowing"]').waitFor();
+      await клік('[data-f03-group="sowing"]',100);
+      return raw.екран_03;
+    };
+    appendHarvest(2025);
+    const explicit=await refreshByFocus();
+    assert.notEqual(explicit.data_snapshot_id,original.data_snapshot_id);
+    assert((await стор.locator('.е03-d2-context').innerText()).includes(String(c.season)),
+      'Source refresh must preserve the explicit older event');
+    assert(explicit.historical_portrait.terminal_event_count>original.historical_portrait.terminal_event_count);
+    await клік('[data-f03-current]',100);
+    assert((await стор.locator('.е03-d2-context').innerText()).includes('2025'));
+    appendHarvest(2026);
+    const automatic=await refreshByFocus();
+    assert((await стор.locator('.е03-d2-context').innerText()).includes('2026'),
+      'AUTO must move to the newly completed harvest after an actual source change');
+    assert.equal(automatic.historical_portrait.terminal_event_count,original.historical_portrait.terminal_event_count+2,
+      'Archive revisions must not inflate event counts');
+    const old=await (await fetch(з_господарством('екран-03-історія',{
+      поле:fieldId,ревізія:original.assessment_revision.revision_id}))).json();
+    assert.equal(old.is_current_evaluation,false);
+    assert.deepStrictEqual(old.екран_03.seasons,original.seasons);
+    assert.equal(old.екран_03.historical_portrait.terminal_event_count,original.historical_portrait.terminal_event_count);
+    console.log('PASS live source update: real file changes, EXPLICIT preserved, AUTO advanced, portrait recounted, old assessment unchanged');
+    const reviewDir=path.join(root,ГОСП,'_АІК_звіт','перегляди');
+    fs.mkdirSync(reviewDir,{recursive:true});assert(fs.realpathSync(reviewDir).startsWith(root+path.sep));
+    fs.writeFileSync(path.join(reviewDir,'строки_сівби.json'),JSON.stringify({
+      schema:'fieldfactor.sowing-review-history/v1',farm_id:ГОСП,records:[{
+        review_id:'PRIVATE_REVIEW',farm_id:ГОСП,canonical_field_id:fieldId,
+        stage:'OBSERVED_CANDIDATE',event_ids:[automatic.shared_selection.context.production_event_id],
+        sources:[{source_id:'synthetic-primary-journal',sha256:'a'.repeat(64)}],
+        candidate_windows:['2026-04-20','2026-04-30'],private_notes:'PRIVATE_WINDOW_REVIEW_NOTES'
+      }]}));
+    const reviewed=await refreshByFocus();
+    assert.deepStrictEqual(reviewed.seasons,automatic.seasons,'Review history must not change any seasonal calculation');
+    assert.deepStrictEqual(reviewed.d2_current,automatic.d2_current,'Review record cannot activate a profile');
+    assert.equal(reviewed.historical_portrait.review_history.records.length,1);
+    assert.equal(reviewed.historical_portrait.terminal_event_count,automatic.historical_portrait.terminal_event_count);
+    assert(!/PRIVATE_REVIEW|PRIVATE_WINDOW_REVIEW_NOTES|candidate_windows/.test(JSON.stringify(reviewed)));
+    await клік('[data-f03-view="HISTORICAL_PORTRAIT"]',100);
+    const reviewPanel=стор.locator('[data-sowing-review-history]');await reviewPanel.waitFor();
+    await reviewPanel.locator('summary').click();
+    assert((await reviewPanel.innerText()).includes('Спостереження для розгляду'));
+    assert((await reviewPanel.innerText()).includes('Джерел: 1'));
+    await reviewPanel.locator('[data-f03-event]').click();
+    assert((await стор.locator('.е03-d2-context').innerText()).includes('2026'));
+    const beforeReview=await (await fetch(з_господарством('екран-03-історія',{
+      поле:fieldId,ревізія:automatic.assessment_revision.revision_id}))).json();
+    assert.equal(beforeReview.екран_03.historical_portrait.review_history.state,'NO_EVIDENCE');
+    console.log('PASS review history: real carrier, current/archive isolation, unchanged calculations, private window hidden, event navigation');
+
   }
 
   /* ── 11 · ЩО САМЕ БУЛО ПЕРЕХОПЛЕНО, А ЩО — СПРАВЖНЄ ────────────── */

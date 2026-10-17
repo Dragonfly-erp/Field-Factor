@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "behavior_assertions": 731,
+  "failures": 0,
+  "contract_only_not_run": 5,
+  "does_not_claim_production_run": true
+}

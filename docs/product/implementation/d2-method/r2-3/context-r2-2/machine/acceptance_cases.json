@@ -1,0 +1,486 @@
+{
+  "schema": "fieldfactor.r22.acceptance-spec/v1",
+  "is_product_test_result": false,
+  "cases": [
+    {
+      "case_id": "E01",
+      "group": "E",
+      "title": "Завершений 2025 і незавершений 2026",
+      "setup": "На полі є один завершений посів 2025, а 2026 ще UNFINISHED.",
+      "expected": "За замовчуванням D1/D2 обирають подію 2025; 2026 не стає нульовим урожаєм.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "E02",
+      "group": "E",
+      "title": "Завершений новіший 2026",
+      "setup": "Є однозначний завершений посів 2026 та попередні сезони.",
+      "expected": "Обидві пелюстки обирають той самий event 2026, незалежно від старого UI cache.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "E03",
+      "group": "E",
+      "title": "У latest немає дати",
+      "setup": "Завершений 2026 без дати; у 2025 дата відома.",
+      "expected": "Ціль лишається 2026; D2 називає відсутню дату, не підставляє 2025.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "E04",
+      "group": "E",
+      "title": "У latest немає норми",
+      "setup": "Завершений 2026 має дату, але немає норми/генотипу.",
+      "expected": "D1 лишається на 2026 з власними missing states; D2 може використати дату цього ж event.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "E05",
+      "group": "E",
+      "title": "Озима культура",
+      "setup": "Сівба восени 2025, урожай 2026.",
+      "expected": "harvest_season=2026, sowing_year=2025; один і той самий посів, попередник за хронологією.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "E06",
+      "group": "E",
+      "title": "Пізніша документована загибель",
+      "setup": "Після успішного врожаю 2025 є Y0-підтверджена кінцева невдала подія 2026.",
+      "expected": "Обрати невдалу подію як актуальну практику; не перейменувати її на позитивний COMPLETED і не запускати ratio з нулем.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "E07",
+      "group": "E",
+      "title": "Незадокументований нуль",
+      "setup": "Рядок має нуль, але Y0 не підтвердив кінцеву загибель/завершеність.",
+      "expected": "Стан визначає Y0; довільний нуль не відкриває completed/latest-monetary шлях.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "E08",
+      "group": "E",
+      "title": "Дві культури в одному році",
+      "setup": "Є дві події 2026 без достатньої хронології завершення.",
+      "expected": "AMBIGUOUS_EVENT; не вибирати за назвою культури або порядком JSON.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "E09",
+      "group": "E",
+      "title": "Повний пересів",
+      "setup": "Первісний і повторний посів пов’язані з кінцевим врожаєм.",
+      "expected": "Selected event/комплекс подій зберігає підтверджений зв’язок; дата першого не стає датою другого.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "E10",
+      "group": "E",
+      "title": "Частковий пересів",
+      "setup": "Частину поля пересіяно; окремі площі/зв’язки невідомі.",
+      "expected": "Не переносити одну норму/дату/ефект на все поле; named event-grain/area gap.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "E11",
+      "group": "E",
+      "title": "Немає кінцевої події",
+      "setup": "Усі події незавершені або невизначені.",
+      "expected": "NO_TERMINAL_EVENT; всі пелюстки мають спільний відсутній target, не довільний старий рядок.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "E12",
+      "group": "E",
+      "title": "Порядок рядків та міжгосподарська ізоляція",
+      "setup": "Ті самі факти переставлені; однаковий field ID у двох farms.",
+      "expected": "Selection незмінний від порядку; farm входить у ключ, факти й кеші не перетікають.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "C01",
+      "group": "C",
+      "title": "Default у всіх поверхнях",
+      "setup": "AUTO_LATEST_TERMINAL після відкриття поля.",
+      "expected": "Заголовок, D1/D2 node, detail, money, Y4 і export мають той самий selected event.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "C02",
+      "group": "C",
+      "title": "Ручний старий сезон",
+      "setup": "Користувач обрав завершений event 2024, latest=2026.",
+      "expected": "D1/D2 показують 2024 або named-unavailable для 2024; D2 latest не лишається в деталі.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "C03",
+      "group": "C",
+      "title": "Непідтриманий historical D2",
+      "setup": "D2 evaluator не підтримує explicit стару подію.",
+      "expected": "UNSUPPORTED_EVENT_VIEW для цієї події; ніякого silent fallback на 2026.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "C04",
+      "group": "C",
+      "title": "Невідома подія у URL",
+      "setup": "URL/event selector посилається на відсутній або чужий event.",
+      "expected": "INVALID_SELECTED_EVENT; не перше поле/рік зі списку.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "C05",
+      "group": "C",
+      "title": "Немає Y4 нової події",
+      "setup": "Selected event=2026, прийнятий Y4 є лише для 2025.",
+      "expected": "Y4 2026 unavailable з причиною; не підставляти reference 2025; незалежний D2 gate збережений.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "C06",
+      "group": "C",
+      "title": "Різні глибини доказової історії",
+      "setup": "D1 потребує одного періоду, D2 — іншого.",
+      "expected": "Shared target однаковий; evidence windows і method versions збережені власними, не насильно зрівняні.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "C07",
+      "group": "C",
+      "title": "Післясівбова погода і J",
+      "setup": "Змінено тільки погоду, невідому на час рішення.",
+      "expected": "Збережено чинну межу J/S/F; зміна контекстної обгортки не дозволяє leakage до J.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "C08",
+      "group": "C",
+      "title": "Перехід portrait і назад",
+      "setup": "Explicit event 2024 → portrait → season.",
+      "expected": "Повертається event 2024; history scope не підмінив selected state.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "C09",
+      "group": "C",
+      "title": "Зміна поля під час запиту",
+      "setup": "Запит A повільний; користувач уже відкрив поле B.",
+      "expected": "Response A відхилено generation/context guard; числа A не намальовані у B.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "C10",
+      "group": "C",
+      "title": "Новий snapshot у AUTO",
+      "setup": "Надійшов підтверджений урожай новішого сезону.",
+      "expected": "Latest та всі залежні сезонні подання оновлені разом; стара оцінка збережена як revision.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "C11",
+      "group": "C",
+      "title": "Новий snapshot у EXPLICIT",
+      "setup": "Надійшли нові факти, але користувач явно обрав старий event.",
+      "expected": "Logical event лишається обраним; його факти revalidated; invalid event не підміняється іншим.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "C12",
+      "group": "C",
+      "title": "Legacy D1 grain",
+      "setup": "Дві sowing events мають той самий field×crop×season.",
+      "expected": "Legacy результат не прив’язується навмання; однозначний mapping або EVENT_GRAIN_NOT_SUPPORTED_BY_D1.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "H01",
+      "group": "H",
+      "title": "Повна доступна історія",
+      "setup": "Шість terminal events, два з них без записаної дати.",
+      "expected": "Портрет показує всі шість у scope; date coverage=4/6, а не 4/4.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "H02",
+      "group": "H",
+      "title": "Перемикання сезону не обрізає портрет",
+      "setup": "З тим самим snapshot selected event змінено 2026→2024.",
+      "expected": "History scope лишається до snapshot, якщо окремий history filter не змінювали.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "H03",
+      "group": "H",
+      "title": "Один LIMITING не постійний стан",
+      "setup": "В одному з п’яти оцінених сезонів є LIMITING.",
+      "expected": "Показ 1/5; не загальний вердикт «завжди LIMITING» і не поточний seasonal penalty.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "H04",
+      "group": "H",
+      "title": "Немає оцінених J",
+      "setup": "N>0 terminal events, M=0 придатних J.",
+      "expected": "J rate=null з coverage 0/N; не 0% порушень і не «все добре».",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "H05",
+      "group": "H",
+      "title": "Повторні revisions",
+      "setup": "Одна подія має стару й нову оцінку різних snapshots.",
+      "expected": "N подій не збільшується; у cohort одна активна версія, стара доступна як архів.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "H06",
+      "group": "H",
+      "title": "Несумісні культури та одиниці",
+      "setup": "Пшениця і ріпак, норми кг/га і насінин/га.",
+      "expected": "Роздільні cohorts; немає спільного mean урожаю/норми у хибній одиниці.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "H07",
+      "group": "H",
+      "title": "Сумісні описові числа",
+      "setup": "Один crop/unit/basis; значення синтетично 2,4,6.",
+      "expected": "n=3, median=4, min=2, max=6; при mean показ=4 з правильним підписом, не річний causal effect.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "H08",
+      "group": "H",
+      "title": "Різні price/baseline/evidence",
+      "setup": "S оцінки мають різні ціни або baseline policy/походження.",
+      "expected": "Не зводити у центральну грн/га; по подіях із поясненням сумісності.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "H09",
+      "group": "H",
+      "title": "S і F не змішуються",
+      "setup": "Є історичний S− та архівний F+.",
+      "expected": "F не додається до realized history або поточного потенціалу; чотири evidence/time streams збережені.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "H10",
+      "group": "H",
+      "title": "Відсутній numeric profile",
+      "setup": "Є дати/норми, але J/S model path не активований.",
+      "expected": "Фактичний опис і coverage працюють, модельні поля unavailable; активація не обходиться через portrait.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "H11",
+      "group": "H",
+      "title": "Кандидат розширення вікна",
+      "setup": "Є добрий локальний випадок із candidate review у R2.1.",
+      "expected": "Кандидат і джерела доступні як аналітична історія; нове вікно не активується й не витікає в client payload.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "H12",
+      "group": "H",
+      "title": "Оновлення та джерельна зрозумілість",
+      "setup": "Новий terminal event і новий snapshot.",
+      "expected": "Portrait N/period/coverage оновлені, старий snapshot відтворюваний; підсумок має закономірності/факти, а не лише сирий список.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "V01",
+      "group": "V",
+      "title": "Visual lane не ідентифікована",
+      "setup": "Пошук PR/worktree не дав точного власника поточного UI.",
+      "expected": "Одне адресне питання; UI files untouched; backend/fixtures/tests продовжуються.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "V02",
+      "group": "V",
+      "title": "Подвійний writer",
+      "setup": "Backend і visual планують редагувати звіт-03.js.",
+      "expected": "Визначити одного writer/передачу ownership до зміни; ніякого overwrite робочої копії.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "V03",
+      "group": "V",
+      "title": "Версія API і fixtures",
+      "setup": "Visual приймає новий selected/history payload.",
+      "expected": "Зафіксована schema version і exact backend/visual head; fixtures synthetic, не production факти.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "V04",
+      "group": "V",
+      "title": "Застарілий visual receipt",
+      "setup": "Visual head змінився після попереднього PASS.",
+      "expected": "Combined acceptance повторено для affected scope; старий PASS не видається за новий.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "V05",
+      "group": "V",
+      "title": "Перемикачі у дизайні",
+      "setup": "Додаються два режими у пелюстці.",
+      "expected": "Не виникають незалежні D1/D2 selectors; погоджені 9 petals/верхні tabs/visual decisions не перекреслені.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "V06",
+      "group": "V",
+      "title": "Одні гроші на всіх поверхнях",
+      "setup": "UI header, node, detail та export читають data.",
+      "expected": "Не лише labels: всі значення прив’язані до same selected context; mismatch блокує неправильну картку.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "V07",
+      "group": "V",
+      "title": "Приховані дані",
+      "setup": "Внутрішній result має B/π/window/planning signals.",
+      "expected": "У браузерному JSON, DOM, data-attributes, tooltip та export немає персональних призначень; записані фактичні дати дозволені.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "V08",
+      "group": "V",
+      "title": "Ізоляція і межа merge",
+      "setup": "Дві гілки й два локальні сервери перевіряються разом.",
+      "expected": "Окремі worktree/cache/ports, exact head-pair test; main/install не змінені без окремого GO.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "R01",
+      "group": "R",
+      "title": "Незмінність старого D1/Y4",
+      "setup": "До/після на тій самій події й snapshot/model/price.",
+      "expected": "Прийняті D1 фізика, гроші, Y4/P2 незмінні; зміни тільки відображення/selection пояснені.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "R02",
+      "group": "R",
+      "title": "Байтова незмінність матриць",
+      "setup": "Порівняти R2.2 з початковим повним ZIP.",
+      "expected": "Усі 144 файли однакові, 64 R2 вузли й усі Excel/CSV/JSON не редагувалися.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "R03",
+      "group": "R",
+      "title": "Попередній scope не загублений",
+      "setup": "Перевірено U-план і попередні E/G tasks.",
+      "expected": "G01–G15/4D/numeric acceptance не закриті автоматично й не викинуті з черги.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    },
+    {
+      "case_id": "R04",
+      "group": "R",
+      "title": "Чесний підсумок і permissions",
+      "setup": "Work завершує U6.",
+      "expected": "Стани context/history/visual/numeric окремі, NOT_RUN не PASS; merge/install не виконані автоматично.",
+      "test_kind": "PRODUCT_ACCEPTANCE_SPECIFICATION",
+      "fixture_origin": "SYNTHETIC_OR_CONTROLLED_PRIVATE_REPLAY_WHERE_DECLARED",
+      "execution_state": "NOT_RUN_IN_PRODUCT_BY_PACKAGE_AUTHOR"
+    }
+  ]
+}

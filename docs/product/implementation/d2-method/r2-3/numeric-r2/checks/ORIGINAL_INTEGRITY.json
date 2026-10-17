@@ -1,0 +1,27 @@
+[
+  {
+    "file": "D2_REQUEST_ORIGINAL_2026-10-17.zip",
+    "sha256": "720e192d8541aebdc23e8be22c93adcbde3d24ea8022c3fa39b9d2e25a0f0acb",
+    "unchanged": true
+  },
+  {
+    "file": "D2_matrix_R1_data.json",
+    "sha256": "ad8a8157c2d7e7b24f71f5dba6e85f56e6d36ff450ef5f5b977d689f6fc307f2",
+    "unchanged": true
+  },
+  {
+    "file": "FIELDFACTOR_D2_02_DYNAMIC_MATRIX_R1_2026-10-16.xlsx",
+    "sha256": "5db901172ee5dad3dedb4a8b0c96fa97039388cdb165c7a879f5865f81347013",
+    "unchanged": true
+  },
+  {
+    "file": "FIELDFACTOR_D2_01_SOWING_WINDOW_METHOD_DRAFT_2026-10-16.md",
+    "sha256": "fad3ebb0971e91c5dbfa352b2bb0046e357ff87e51490d7d9ca63c4393463afd",
+    "unchanged": true
+  },
+  {
+    "file": "FIELDFACTOR_D2_03_EVIDENCE_PHYSICAL_MONEY_METHOD_R1_2026-10-16.md",
+    "sha256": "129925598b25d967e2115e1c52fae938147ccb22b3e31bb6926fec5df503c88d",
+    "unchanged": true
+  }
+]

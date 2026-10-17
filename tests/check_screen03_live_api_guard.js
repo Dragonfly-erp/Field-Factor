@@ -8,7 +8,8 @@ const fs = require('node:fs');
 const screen = fs.readFileSync('app/web/звіт-03.js', 'utf8');
 
 for (const required of [
-  'fetch(`/api/екран-03-поле?',
+  "revision?'екран-03-історія':'екран-03-поле'",
+  "if(revision)query.set('ревізія',revision)",
   'screen03Cache',
   'state.screen03.requestId!==requestId || state.field!==fieldId',
   'signed_deviation_t_ha',

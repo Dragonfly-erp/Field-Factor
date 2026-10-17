@@ -1,0 +1,135 @@
+{
+  "schema": "fieldfactor.d2.g01-g02.review-addendum/1.0",
+  "status": "EXPERT_NUMERIC_PROPOSAL_NOT_OWNER_APPROVED",
+  "purpose": "bounded executable guard proposal for R2 G01/G02, not an alternative active profile registry",
+  "production_activation": false,
+  "is_a_new_yield_response_model": false,
+  "r2_numeric_registry": {
+    "version": "D2-NUMERIC/2.0.0",
+    "sha256": "3c0811fb1f99b2fe8623b0bde8126e9aaa29ac11997c2e73334fccbeecdef2a6",
+    "filename": "reference/ORIGINAL_R2_NUMERIC_RULES_READ_ONLY.json",
+    "numeric_profile_status": "NUMERIC_PROFILE_SIGNATURE_PENDING"
+  },
+  "as_of_policy": {
+    "decision_mode": "observed rows strictly before date_of_decision plus approved prior COMPLETE weather years; no future observed weather",
+    "completed_year_analysis": "full daily rows allowed for calibration and ex-post outcome, never retroactive decision blame",
+    "policy_replay": "policies pi0/pi1 see only prefix and prior training years; outcome q on held-out whole observed years only after actions frozen"
+  },
+  "G01": {
+    "applicable_crops": [
+      "MAIZE",
+      "SUNFLOWER",
+      "SOY",
+      "PEA",
+      "BUCKWHEAT"
+    ],
+    "temperature_thresholds": "INHERIT_PER_CROP_FROM_R2.tacc/tcore_C; no new threshold values",
+    "temperature_input_priority": "qualified daily seed-zone Tsoil > qualified upper-soil model > existing R2 air-mean minus inherited class-specific offset",
+    "parameters": {
+      "lookback_days": 9,
+      "minimum_warm_days": 6,
+      "last_consecutive_days": 3,
+      "relapse_consecutive_days": 4,
+      "relapse_margin_C": 2.0,
+      "relapse_horizon_days": 10
+    },
+    "rule": "decision-day d: exactly 9 observed completed days d-9 through d-1; >=6/9 T>=threshold AND last 3/3 T>=threshold. A 3-day warm pulse alone does NOT confirm. Full-year prior climate only: reject an onset if within d..d+9 there are >=4 consecutive daily T <= threshold-2C; select next nonrejected confirmed onset. Do not use those future days in actual decision d.",
+    "required_inputs": [
+      {
+        "name": "event_decision_date",
+        "units": "YYYY-MM-DD"
+      },
+      {
+        "name": "daily_tmin_C",
+        "units": "°C or qualified daily Tmean"
+      },
+      {
+        "name": "daily_tmax_C",
+        "units": "°C or qualified daily Tmean"
+      },
+      {
+        "name": "qualified_soil_temperature_C",
+        "units": "°C, optional"
+      },
+      {
+        "name": "soil_class",
+        "units": "LIGHT/MEDIUM/HEAVY/UNKNOWN"
+      },
+      {
+        "name": "source_available_at",
+        "units": "YYYY-MM-DD timestamp"
+      }
+    ],
+    "noncomputed_states": [
+      "G01_CRITICAL_TEMPERATURE_GAP",
+      "G01_YEAR_CRITICAL_TEMPERATURE_INCOMPLETE",
+      "G01_NO_PERSISTENT_SPRING_ONSET",
+      "G01_NO_COMPLETE_WINDOW",
+      "G01_WINDOW_CENSORED_BY_DOMAIN",
+      "G01_SHORT_WARM_PULSE_UNCONFIRMED"
+    ],
+    "sensitivity": "Proposed sensitivity only: compare 5/9 vs 7/9 and cold relapse 3/10 vs 5/10; if J/sign changes flag GUARD_SENSITIVITY_MATERIAL and do not silently select the largest money."
+  },
+  "G02": {
+    "applicable_crops": [
+      "WHEAT_W",
+      "RAPE_W",
+      "RYE_W"
+    ],
+    "temperature_input": "same-day qualified Tmean_C; use (Tmin+Tmax)/2 under inherited R2 constraints; no Tsoil correction for autumn stop",
+    "parameters": {
+      "cold_consecutive_days": 7,
+      "cold_threshold_C": 5.0,
+      "search_start": "09-07",
+      "search_latest_start": "12-25",
+      "recovery_consecutive_days": 5,
+      "recovery_threshold_C": 7.0,
+      "minimum_tail_days_to_verify": 14
+    },
+    "rule": "completed past year only: candidate = first of 7 consecutive Tmean<5°C after 09-07. Reject candidate if anywhere AFTER those 7 days through 12-31 there are >=5 consecutive Tmean>=7°C. Choose earliest nonrejected candidate with >=14 observed days after cold run. No qualified stop => NO_TERMINAL_AUTUMN_STOP or UNCERTAIN; do not invent Dec31. For decision in target autumn, use only prior complete autumns; observed target-year cold run is CANDIDATE_NOT_TERMINAL_AS_OF.",
+    "required_inputs": [
+      {
+        "name": "sowing_year",
+        "units": "YYYY"
+      },
+      {
+        "name": "daily_tmean_C",
+        "units": "°C"
+      },
+      {
+        "name": "daily_source_available_at",
+        "units": "YYYY-MM-DD timestamp"
+      },
+      {
+        "name": "prior_full_autumn_weather_years",
+        "units": "years"
+      }
+    ],
+    "noncomputed_states": [
+      "G02_CRITICAL_TEMPERATURE_GAP_AS_OF",
+      "G02_YEAR_CRITICAL_TEMPERATURE_INCOMPLETE",
+      "G02_TERMINAL_STOP_UNCERTAIN",
+      "G02_NO_TERMINAL_AUTUMN_STOP",
+      "G02_NO_THERMAL_WINDOW",
+      "G02_WINDOW_CENSORED_BY_DOMAIN"
+    ],
+    "sensitivity": "Compare recovery 4 vs 6 consecutive days and threshold 6 vs 8 °C without changing inherited 7d <5°C cold detection; status SENSITIVITY_MATERIAL if final marker/window/J/q changes."
+  },
+  "consequences": {
+    "J": "reuse R2 CORE/ACCEPTABLE/EARLY/LATE/UNKNOWN, with guard states and CLIMATE_CONDITIONAL tag. Missing actual target-year weather must not fake an actual outcome and must not necessarily block source-eligible prior-climate LOW.",
+    "S_external": "reuse R2 S=Yobs*(1-qB/qA), only if admitted actual date, profile, prior climate window, response domain and price; do not compute S when eligible climate window missing. S_local separate data contrast may survive if independent of this window.",
+    "F": "reuse prior-only policy π0/π1, same held-out whole weather year for realised q0/q1, independent BF, F=BF*mean(q1-q0). No past S -> F substitution; no future observed data for choosing actions.",
+    "money": "same-crop farm price; if unavailable leave UAH null, preserve physical ΔY; gross not net; do not add between evidence channels, petals, years"
+  },
+  "published_research_scope": [
+    {
+      "url": "https://doi.org/10.1016/j.agrformet.2022.108903",
+      "supports": "need explicit false-onset test, not these thermal numeric thresholds; geography and rain-onset method differ"
+    },
+    {
+      "url": "https://doi.org/10.1016/j.heliyon.2021.e08428",
+      "supports": "false seasonal starts occur; not calibrated threshold for Ukraine"
+    }
+  ],
+  "owner_decision_required": "Approve these NEW expert guard thresholds by exact addendum version/hash before enabling them in production. Permission for general LOW modelling already exists."
+}
