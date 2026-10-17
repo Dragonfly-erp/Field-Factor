@@ -43,6 +43,20 @@ const bad=/recommended_date|exact_comparator_dates|candidate_windows|candidate_d
     assert(!/\b0[,.]0*\s*(т\/га|грн\/га)/.test(await card.locator(`[data-d2-cell="${key}"]`).innerText()),'Missing result was rendered as zero');
   if(c.date)assert((await card.innerText()).includes(c.date));else assert((await card.innerText()).includes('Дату не встановлено'));
   await card.scrollIntoViewIfNeeded();await page.screenshot({path:path.join(out,c.case+'-private.png'),fullPage:false});
+  assert.equal(payload.assessment_revision?.state,'SAVED','Actual assessment must have a durable archive copy');
+  await page.locator('[data-f03-history="1"]').click();
+  await page.locator('[data-f03-revision]').first().waitFor();
+  await page.locator('[data-f03-revision]').first().click();
+  await card.waitFor();
+  assert((await page.locator('[data-assessment-history]').innerText()).includes('Архівна оцінка'));
+  assert((await card.innerText()).includes(String(c.season)));
+  const archivedResponse=await page.request.get(base+'/api/'+encodeURIComponent('екран-03-історія')+'?'+new URLSearchParams({господарство:farm,поле:payload.canonical_field_id,ревізія:payload.assessment_revision.revision_id}));
+  const archivedBody=await archivedResponse.json();
+  assert.equal(archivedBody.is_current_evaluation,false);
+  assert.deepEqual(archivedBody.екран_03.d2_current.projection.cells,p.cells,'Saved D2 numbers must be byte-equivalent values');
+  await page.locator('[data-f03-refresh="1"]').click();await card.waitFor();
+  assert((await page.locator('[data-assessment-history]').innerText()).includes('Поточна оцінка'));
+  receipt.actual_assessment_archive_verified=true;
   const older=(payload.event_bindings||[]).find(b=>b.season_index!=null&&b.event.harvest_season<c.season);
   if(older){
     await page.locator(`[data-f03-event="${older.event.production_event_id}"]`).first().click();

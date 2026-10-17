@@ -107,6 +107,7 @@ def main():
                     component = next(d for d in season["directions"] if d["direction_key"] == "hybrid")["component_assessments"]
                     assert component["product_scope"]["version"] == "D1_RATE_RELEASE_DEC_049"
             env = dict(os.environ, FF_BROWSER_REQUIRED="1", FF_WALK_REQUIRE_EIGHT_CROPS="1", FF_WALK_FARM=FARM,
+                       FF_WALK_MUTABLE_FIXTURE_ROOT=str(root),
                        FF_WALK_BASE=f"http://127.0.0.1:{server.server_port}")
             node = os.environ.get("FF_NODE") or shutil.which("node")
             if not node:

@@ -17,6 +17,7 @@ window.Фактор03 = (() => {
     screen03: {fieldId: null, status: 'idle', payload: null, reason: '', requestId: 0}, screen03Season: null, screen03Crop: null,
     eventSelectionMode: params.has('подія') ? 'EXPLICIT_EVENT' : 'AUTO_LATEST_TERMINAL', selectedEventId: params.get('подія'), petalViewMode: 'SEASON',
     seasonAlignment: 'unresolved', fieldRequestProblem: null,
+    assessmentRevision: null, assessmentField: null, assessmentHistory: null,
     bound: false,
   };
   let source = null;
@@ -71,6 +72,7 @@ window.Фактор03 = (() => {
     state.field=id;state.factorSeason=null;state.factorCrop=null;state.screen03Season=null;state.screen03Crop=null;state.seasonAlignment='unresolved';state.decisionChild=null;state.decisionAction=null;state.handoff=false;
     state.eventSelectionMode='AUTO_LATEST_TERMINAL';state.selectedEventId=null;state.petalViewMode='SEASON';
     state.fieldRequestProblem=null;
+    state.assessmentRevision=null;state.assessmentField=null;state.assessmentHistory=null;
   }
   // Вхід детального пілота затвердив Owner: історія врожайності,
   // лабораторний ґрунт плюс хоча б один документований операційний запис.
@@ -897,7 +899,7 @@ window.Фактор03 = (() => {
     if(!projection||!d2MatchesSelectedEvent(projection,binding.event))return {selection_state:'UNSUPPORTED_EVENT_VIEW',projection:{context:binding.event,
       J:{class:'UNKNOWN',explanation:'Оцінка для обраної події недоступна.'},cells:{}}};
     return {projection,
-      selection_state:'SELECTED',is_current:state.eventSelectionMode==='AUTO_LATEST_TERMINAL'};
+      selection_state:'SELECTED',is_current:!state.assessmentRevision&&state.eventSelectionMode==='AUTO_LATEST_TERMINAL'};
   }
   function screen03Reason(raw) {
     return apiText(raw?.reason || raw?.причина || raw?.error || raw?.помилка || raw?.стан) || 'Поглиблена оцінка для цього поля не доступна.';
@@ -905,7 +907,9 @@ window.Фактор03 = (() => {
   function loadScreen03(fieldId) {
     if(!fieldId)return;
     if(state.screen03.fieldId===fieldId && state.screen03.status==='loading')return;
-    const cached=screen03Cache.get(fieldId);
+    const revision=state.assessmentRevision;
+    const cacheKey=revision?`${fieldId}|${revision}`:fieldId;
+    const cached=screen03Cache.get(cacheKey);
     if(cached){
       const changed=state.screen03.fieldId!==fieldId || state.screen03.payload!==cached.payload || state.screen03.status!==cached.status;
       state.screen03={...cached,fieldId,requestId:state.screen03.requestId};
@@ -915,21 +919,73 @@ window.Фактор03 = (() => {
     }
     const requestId=state.screen03.requestId+1;
     state.screen03={fieldId,status:'loading',payload:null,reason:'',requestId};
-    const query=new URLSearchParams({поле:fieldId});
+    const query=new URLSearchParams({поле:revision?(state.assessmentField||fieldId):fieldId});
     const farm=new URLSearchParams(location.search).get('господарство'); if(farm)query.set('господарство',farm);
-    fetch(`/api/екран-03-поле?${query.toString()}`,{headers:{Accept:'application/json'}})
+    if(revision)query.set('ревізія',revision);
+    fetch(`/api/${revision?'екран-03-історія':'екран-03-поле'}?${query.toString()}`,{headers:{Accept:'application/json'}})
       .then(response=>response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`)))
       .then(raw=>{
         if(state.screen03.requestId!==requestId || state.field!==fieldId)return;
         const payload=raw?.екран_03 || null;
         const next=payload ? {status:'ready',payload,reason:''} : {status:'unavailable',payload:null,reason:screen03Reason(raw)};
-        screen03Cache.set(fieldId,next); state.screen03={...next,fieldId,requestId};
+        screen03Cache.set(cacheKey,next); state.screen03={...next,fieldId,requestId};
         if(payload)selectedApiSeason(payload); refreshProfile();
       })
       .catch(error=>{
         if(state.screen03.requestId!==requestId || state.field!==fieldId)return;
         state.screen03={fieldId,status:'error',payload:null,reason:`Не вдалося завантажити оцінку: ${error.message}`,requestId}; refreshProfile();
       });
+  }
+  function refreshAssessment(revision=null) {
+    if(!state.field)return;
+    state.assessmentField=currentPayload()?.canonical_field_id||state.assessmentField||state.field;
+    state.assessmentRevision=revision;
+    if(revision)state.tab='money';
+    else {screen03Cache.clear();state.assessmentHistory=null;}
+    state.screen03={fieldId:null,status:'idle',payload:null,reason:'',requestId:state.screen03.requestId+1};
+    loadScreen03(state.field);refreshProfile();
+  }
+  async function loadAssessmentHistory() {
+    const fieldId=currentPayload()?.canonical_field_id||state.field;
+    const selectedField=state.field;
+    const marker={fieldId,status:'loading',rows:[]};state.assessmentHistory=marker;refreshProfile();
+    const query=new URLSearchParams({поле:fieldId});
+    const farm=params.get('господарство');if(farm)query.set('господарство',farm);
+    try {
+      const response=await fetch(`/api/екран-03-історія?${query}`,{headers:{Accept:'application/json'}});
+      if(!response.ok)throw new Error('history unavailable');
+      const raw=await response.json();
+      if(state.field!==selectedField||state.assessmentHistory!==marker)return;
+      if(!raw.є)throw new Error('history unavailable');
+      state.assessmentHistory={fieldId,status:'ready',rows:raw.revisions||[]};
+    } catch (_) {
+      if(state.field!==selectedField||state.assessmentHistory!==marker)return;
+      state.assessmentHistory={fieldId,status:'error',rows:[]};
+    }
+    refreshProfile();
+  }
+  function assessmentHistoryMarkup() {
+    const revision=currentPayload()?.assessment_revision;
+    const stamp=revision?.recorded_at;
+    const title=state.assessmentRevision?'Архівна оцінка · лише перегляд':'Поточна оцінка';
+    const history=state.assessmentHistory;
+    return `<section class="е03-api-state" data-assessment-history><b>${title}</b>${stamp?`<p>Оцінку збережено: ${esc(stamp)}. Це час збереження оцінки, а не дата внесення польових фактів.</p>`:''}${revision?.state==='ASSESSMENT_ARCHIVE_WRITE_FAILED'?'<p>Поточну оцінку обчислено, але її архівну копію зберегти не вдалося.</p>':''}${state.assessmentRevision?'<p>Показані значення, метод і ціни збереженої версії.</p>':''}<button data-f03-refresh="1">${state.assessmentRevision?'Повернутися до поточних даних':'Оновити дані'}</button> <button data-f03-history="1">Збережені оцінки</button>${history?.status==='loading'?'<p>Завантажую перелік…</p>':history?.status==='error'?'<p>Архів оцінок зараз недоступний.</p>':history?.status==='ready'?`<p>Версії оцінок не додаються до кількості виробничих подій.</p>${history.rows.length?history.rows.map(r=>`<button data-f03-revision="${esc(r.revision_id)}">${esc(r.recorded_at)} · відкрити оцінку</button>`).join(' '):'<p>Збережених оцінок ще немає.</p>'}`:''}</section>`;
+  }
+  let freshnessProbeRunning=false;
+  async function checkAssessmentFreshness() {
+    if(freshnessProbeRunning||state.assessmentRevision||!state.field||state.screen03.status!=='ready')return;
+    if(typeof С!=='undefined'&&С.екран!=='03')return;
+    const fieldId=state.field, requestId=state.screen03.requestId;
+    const previous=currentPayload()?.source_revision;
+    if(!previous)return;
+    freshnessProbeRunning=true;
+    const query=new URLSearchParams();const farm=params.get('господарство');if(farm)query.set('господарство',farm);
+    try {
+      const response=await fetch(`/api/екран-03-стан?${query}`,{headers:{Accept:'application/json'}});
+      const raw=response.ok?await response.json():null;
+      if(state.field===fieldId&&state.screen03.requestId===requestId&&!state.assessmentRevision&&raw?.є&&raw.source_revision!==previous)refreshAssessment();
+    } catch (_) { /* A failed probe is not evidence that source facts changed. */ }
+    finally {freshnessProbeRunning=false;}
   }
   function screen03StatusMarkup(compact=false) {
     const api=currentScreen03();
@@ -2150,6 +2206,7 @@ window.Фактор03 = (() => {
   }
 
   function d1RatePairMarkup(direction) {
+    if(state.assessmentRevision)return '';
     const p=direction?.component_assessments?.rate_comparison;
     if(!p)return '';
     return `<section class="е03-rate-pair"><h4>Порівняти явно задані норми A → B</h4><p>Одиниця — фізичних насінин/га. Компаратор і підставу задайте до розрахунку. Система не обирає найвигіднішу норму.</p>${p.rate_a_is_modelled_count?'<p>Записана норма переведена в насіння за модельною М1000; це умовна кількість.</p>':''}<form data-d1-pair-form><label>Основа A <select name="baseline_kind"><option value="RECORDED"${isApiNumber(p.recorded_rate_a)?'':' disabled'}>Записана практика</option><option value="EXPLICIT_SCENARIO"${isApiNumber(p.recorded_rate_a)?'':' selected'}>Явна базова сценарна норма</option></select></label> <label>Сценарна A <input name="rate_a" type="number" min="0.000001" step="any" value="${esc(p.recorded_rate_a??'')}" aria-label="Сценарна норма A"></label> <label>Компаратор B <input name="rate_b" type="number" min="0.000001" step="any" required aria-label="Норма B"></label><label>Підстава компаратора <textarea name="comparator_rationale" required maxlength="2000" aria-label="Підстава компаратора B"></textarea></label><button type="submit">Розрахувати A → B</button><p>У режимі «Записана практика» A береться з журналу; поле сценарної A застосовується лише в сценарному режимі. Запит не змінює факти поля; після переходу на інше поле результат потрібно розрахувати знову.</p><div data-d1-pair-output role="status" aria-live="polite"></div></form></section>`;
@@ -2158,6 +2215,7 @@ window.Фактор03 = (() => {
   async function submitD1RatePair(event) {
     const form=event.target.closest('[data-d1-pair-form]');if(!form)return;
     event.preventDefault();
+    if(state.assessmentRevision)return;
     const season=selectedApiSeason(),fieldId=state.field;
     const output=form.querySelector('[data-d1-pair-output]'),button=form.querySelector('button[type="submit"]');
     if(button.disabled)return;
@@ -2447,6 +2505,7 @@ window.Фактор03 = (() => {
     return d1RateRelease(direction)?'Норма висіву':group.label;
   }
   function d1RateClarificationMarkup(direction) {
+    if(state.assessmentRevision)return '';
     if(!d1RateRelease(direction))return '';
     const c=direction.component_assessments?.rate_clarification;
     if(!c)return '';
@@ -2469,6 +2528,7 @@ window.Фактор03 = (() => {
   async function submitD1RateFact(event) {
     const form=event.target.closest('[data-d1-rate-fact]');if(!form)return;
     event.preventDefault();
+    if(state.assessmentRevision)return;
     const season=selectedApiSeason(),fieldId=state.field;if(!season)return;
     const values=new FormData(form),output=form.querySelector('[data-d1-rate-fact-status]'),button=form.querySelector('button[type="submit"]');
     if(button.disabled)return;
@@ -2964,7 +3024,7 @@ window.Фактор03 = (() => {
     const handoff=state.tab==='money'&&state.handoff?`<div class="е03-handoff"><b>Місток до наступного екрана</b><p>Для вибраного поля уточнити конкретний захід, зону його застосування, повні витрати й локальний відгук. Лише тоді порівняти чистий ефект із варіантом адаптації або зменшення інтенсивності. Екран 05 ще не реалізовано.</p></div>`:'';
     const nextLabel=state.tab==='nature'?'До результату й практики →':state.tab==='practice'?'До факторів →':state.tab==='factors'?'До грошей і рішень →':'Що потрібно для 05 →';
     const bottom=`<div class="е03-bottom"><p>Поле → доступні шари → фактори й межі висновку → рішення. Планування та зонування ще не починаємо.</p><button class="е03-primary" data-f03-next="1">${nextLabel}</button></div>`;
-    return `<section class="е03-panel е03-dossier" id="е03-dossier" ${state.tab==='nature'&&state.reserveProfileHeight?`style="min-height:${Math.ceil(state.reserveProfileHeight)}px"`:''}><div class="е03-field-head"><div class="е03-field-icon">⌗</div><div><h2>Поле ${esc(f.н)}</h2><div class="е03-field-sub">${num(f.га,1)} га · ${esc(f.масив||'')} ${tag(typeLabel(f.тип),f.тип==='СВ'||f.тип==='ВН'?'high':'')}</div></div>${fieldListToggleMarkup('field')}<div class="е03-field-nav" aria-label="Швидке порівняння полів"><button data-f03-step="-1" ${position<=0?'disabled':''} aria-label="Попереднє поле">←</button><span>${position<0?'—':`${position+1} / ${visible.length}`}</span><button data-f03-step="1" ${position<0||position===visible.length-1?'disabled':''} aria-label="Наступне поле">→</button></div><div class="е03-evidence"><strong>${evidence}</strong><span>${deep?'Модель і правила позначені окремо':'Глибина визначається наявними шарами'}</span></div></div>${tabs}<div class="е03-tab-body" role="tabpanel">${body}${handoff}</div>${bottom}</section>`;
+    return `<section class="е03-panel е03-dossier" id="е03-dossier" ${state.tab==='nature'&&state.reserveProfileHeight?`style="min-height:${Math.ceil(state.reserveProfileHeight)}px"`:''}><div class="е03-field-head"><div class="е03-field-icon">⌗</div><div><h2>Поле ${esc(f.н)}</h2><div class="е03-field-sub">${num(f.га,1)} га · ${esc(f.масив||'')} ${tag(typeLabel(f.тип),f.тип==='СВ'||f.тип==='ВН'?'high':'')}</div></div>${fieldListToggleMarkup('field')}<div class="е03-field-nav" aria-label="Швидке порівняння полів"><button data-f03-step="-1" ${position<=0?'disabled':''} aria-label="Попереднє поле">←</button><span>${position<0?'—':`${position+1} / ${visible.length}`}</span><button data-f03-step="1" ${position<0||position===visible.length-1?'disabled':''} aria-label="Наступне поле">→</button></div><div class="е03-evidence"><strong>${evidence}</strong><span>${deep?'Модель і правила позначені окремо':'Глибина визначається наявними шарами'}</span></div></div>${tabs}${assessmentHistoryMarkup()}<div class="е03-tab-body" role="tabpanel">${body}${handoff}</div>${bottom}</section>`;
   }
   function passportMarkup(passport) {
     if (!passport || !Array.isArray(passport["\u043e\u0445\u043e\u043f\u043b\u0435\u043d\u043d\u044f"])) return '';
@@ -3107,11 +3167,14 @@ window.Фактор03 = (() => {
     host.addEventListener('submit',e=>{if(С.екран==='03'){submitD1RatePair(e);submitD1RateFact(e);}});
     host.addEventListener('click',e=>{
       if(С.екран!=='03')return;
-      const b=e.target.closest('[data-f03-current],[data-f03-event],[data-f03-view],[data-f03-field],[data-f03-step],[data-f03-tab],[data-f03-factor-tab],[data-f03-season],[data-f03-api-season],[data-f03-group],[data-f03-child],[data-f03-action],[data-f03-soil],[data-f03-operations],[data-f03-reading],[data-f03-next],[data-f03-list-toggle]');
+      const b=e.target.closest('[data-f03-refresh],[data-f03-history],[data-f03-revision],[data-f03-current],[data-f03-event],[data-f03-view],[data-f03-field],[data-f03-step],[data-f03-tab],[data-f03-factor-tab],[data-f03-season],[data-f03-api-season],[data-f03-group],[data-f03-child],[data-f03-action],[data-f03-soil],[data-f03-operations],[data-f03-reading],[data-f03-next],[data-f03-list-toggle]');
       if(!b)return;
-      if(b.dataset.f03Field){selectField(b.dataset.f03Field);}
+      if(b.dataset.f03Refresh){refreshAssessment();}
+      else if(b.dataset.f03History){loadAssessmentHistory();}
+      else if(b.dataset.f03Revision){refreshAssessment(b.dataset.f03Revision);}
+      else if(b.dataset.f03Field){selectField(b.dataset.f03Field);}
       else if(b.dataset.f03Step){stepField(Number(b.dataset.f03Step));}
-      else if(b.dataset.f03Tab){state.tab=b.dataset.f03Tab;state.handoff=false;repaint();}
+      else if(b.dataset.f03Tab){if(state.assessmentRevision&&b.dataset.f03Tab!=='money')refreshAssessment();state.tab=b.dataset.f03Tab;state.handoff=false;repaint();}
       else if(b.dataset.f03FactorTab){state.factorTab=b.dataset.f03FactorTab;refreshProfile();}
       else if(b.dataset.f03Season){synchronizeFromFactorSeason(b.dataset.f03Season,b.dataset.f03Crop);state.decisionAction=null;refreshProfile();}
       else if(b.dataset.f03ApiSeason){synchronizeFromFactorSeason(b.dataset.f03ApiSeason,b.dataset.f03ApiCrop);selectedApiSeason();state.decisionAction=null;remember();refreshProfile();}
@@ -3141,6 +3204,8 @@ window.Фактор03 = (() => {
     host.addEventListener('change',e=>{if(С.екран!=='03')return;if(e.target.matches('[data-f03-type]')){state.type=e.target.value;refreshRows(true);keepSelectionInFilter();}});
     host.addEventListener('input',e=>{if(С.екран!=='03'||!e.target.matches('[data-f03-query]'))return;state.query=e.target.value;refreshRows(true);});
   }
+  window.addEventListener('focus',checkAssessmentFreshness);
+  if(typeof window.setInterval==='function')window.setInterval(()=>{if(typeof document==='undefined'||!document.hidden)checkAssessmentFreshness();},60000);
   window.addEventListener('storage',event=>{
     if(event.key!=='fieldfactor-price-revision'||!event.newValue)return;
     try {
@@ -3148,7 +3213,7 @@ window.Фактор03 = (() => {
       const farm=new URLSearchParams(location.search).get('господарство');
       if(!farm||revision.farm!==farm)return;
       screen03Cache.clear();
-      if(state.field) { state.screen03={fieldId:null,status:'idle',payload:null,reason:'',requestId:state.screen03.requestId+1}; loadScreen03(state.field); }
+      if(state.field&&!state.assessmentRevision)refreshAssessment();
     } catch (_) { /* чужий або пошкоджений browser event не є даними Screen 03 */ }
   });
   return {render,afterRender,refreshProfile};
