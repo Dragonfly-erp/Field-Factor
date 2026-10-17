@@ -1,0 +1,142 @@
+"""R2.2 shared context and descriptive history, controlled synthetic Y0 records."""
+import copy
+import unittest
+from перевірки import test_подія_сівби as fixture
+from app.core.напрями import контекст_події as shared
+from app.core.напрями import портрет_поля as portrait
+
+
+class SharedEventTests(unittest.TestCase):
+    def data(self, latest=None, rows=None, journals=None):
+        return fixture._дані(rows or [fixture._рядок(), latest or fixture._рядок(
+            рік=2026, збирання='2026-07-20')], journals or [])
+
+    def test_latest_before_date_rate_price_and_y4(self):
+        data=self.data(journals=[fixture._журнал()])
+        selection=shared.select(fixture.ПОЛЕ,data)
+        self.assertEqual(selection['context']['harvest_season'],2026)
+        self.assertEqual(selection['context']['selection_state'],'SELECTED')
+        self.assertIsNone(selection['context']['sowing_year'])
+        bindings=shared.bind(selection,[{'crop':'Пшениця озима','season':2025}])
+        latest=next(b for b in bindings if b['event']['harvest_season']==2026)
+        self.assertIsNone(latest['season_index'])
+        self.assertEqual(latest['state'],'EVENT_RESULT_NOT_AVAILABLE')
+
+    def test_unfinished_does_not_displace_completed(self):
+        selection=shared.select(fixture.ПОЛЕ,self.data(latest=fixture._рядок(
+            рік=2026,урожай=None,збирання=None)))
+        self.assertEqual(selection['context']['harvest_season'],2025)
+
+    def test_documented_failure_is_selected_and_counted(self):
+        data=self.data(latest=fixture._рядок(рік=2026,урожай=0,
+            збирання='2026-07-20',documented_failure=True))
+        selection=shared.select(fixture.ПОЛЕ,data)
+        self.assertEqual(selection['context']['harvest_season'],2026)
+        self.assertNotEqual(selection['context']['event_role'],'TERMINAL_COMPLETED')
+        self.assertEqual(portrait.build(fixture.ПОЛЕ,data,selection,[])['terminal_event_count'],2)
+
+    def test_unconfirmed_zero_does_not_become_completed(self):
+        selection=shared.select(fixture.ПОЛЕ,self.data(latest=fixture._рядок(
+            рік=2026,урожай=0,збирання=None)))
+        self.assertEqual(selection['context']['harvest_season'],2025)
+
+    def test_explicit_old_event_and_invalid_address_do_not_fallback(self):
+        data=self.data()
+        original=shared.select(fixture.ПОЛЕ,data)
+        old=next(e for e in original['events'] if e['harvest_season']==2025)
+        selected=shared.select(fixture.ПОЛЕ,data,old)
+        self.assertEqual(selected['context']['harvest_season'],2025)
+        self.assertEqual(selected['context']['selection_mode'],'EXPLICIT_EVENT')
+        for invalid in ({'harvest_season':2025},dict(old,production_event_id='absent'),dict(old,farm_id='foreign')):
+            out=shared.select(fixture.ПОЛЕ,data,invalid)
+            self.assertEqual(out['context']['selection_state'],'INVALID_SELECTED_EVENT')
+            self.assertNotIn('production_event_id',out['context'])
+
+    def test_ambiguous_same_year_has_no_auto_crop_guess(self):
+        data=self.data(rows=[fixture._рядок(рік=2026,збирання=None),
+                            fixture._рядок(рік=2026,культура='Соя',збирання=None)])
+        out=shared.select(fixture.ПОЛЕ,data)
+        self.assertNotEqual(out['context']['selection_state'],'SELECTED')
+
+    def test_duplicate_event_grain_has_no_d1_binding(self):
+        data=self.data(rows=[fixture._рядок(рік=2026),fixture._рядок(рік=2026)])
+        out=shared.select(fixture.ПОЛЕ,data)
+        self.assertEqual(out['events'],[])
+        self.assertGreater(out['unresolved_terminal_events'],0)
+        self.assertEqual(out['unresolved_reason'],'EVENT_GRAIN_NOT_SUPPORTED_BY_D1')
+        history=portrait.build(fixture.ПОЛЕ,data,out,[])
+        self.assertEqual(history['harvest_seasons_present'],[2026])
+
+    def test_winter_sowing_year_is_separate(self):
+        data=self.data(journals=[fixture._журнал(рік=2026,дата='2025-09-20')])
+        out=shared.select(fixture.ПОЛЕ,data)
+        self.assertEqual((out['context']['harvest_season'],out['context']['sowing_year']),(2026,2025))
+
+    def test_binding_preserves_ready_d1_y4_bytes(self):
+        selection=shared.select(fixture.ПОЛЕ,self.data())
+        ready=[{'crop':'Пшениця озима','season':2026,'directions':[{'direction_key':'hybrid','number':123}],'signed_yield':{'value':7}}]
+        before=copy.deepcopy(ready)
+        binding=shared.bind(selection,ready)
+        self.assertEqual(before,ready)
+        self.assertEqual(binding[0]['season_index'],0)
+
+    def test_portrait_scope_does_not_follow_old_selection(self):
+        data=self.data()
+        selection=shared.select(fixture.ПОЛЕ,data)
+        old=next(e for e in selection['events'] if e['harvest_season']==2025)
+        past=shared.select(fixture.ПОЛЕ,data,old)
+        a=portrait.build(fixture.ПОЛЕ,data,selection,[])
+        b=portrait.build(fixture.ПОЛЕ,data,past,[])
+        self.assertEqual(a,b)
+        self.assertEqual(a['harvest_seasons_present'],[2025,2026])
+        self.assertEqual(a['assessed_event_count'],0)
+        self.assertIsNone(a['groups'][0]['j_recurrence']['OUTSIDE']['fraction_of_assessed'])
+        self.assertIsNone(a['new_historical_money_total'])
+
+    def test_portrait_rate_units_separate_and_counts_have_denominators(self):
+        data=self.data(journals=[fixture._журнал(рік=2025,норма_висіву=100,одиниця='кг/га'),
+                                fixture._журнал(рік=2026,норма_висіву=500,одиниця='тис/га')])
+        selection=shared.select(fixture.ПОЛЕ,data)
+        seasons=[{'crop':'Пшениця озима','season':2025,'directions':[{'direction_key':'sowing',
+            'component_assessments':{'d2_client_projection':{'J':{'class':'OUTSIDE'}}}}]}]
+        out=portrait.build(fixture.ПОЛЕ,data,selection,seasons)
+        group=out['groups'][0]
+        self.assertEqual(len(group['rates']),2)
+        self.assertTrue(all(r['one_observation'] for r in group['rates']))
+        self.assertEqual(group['j_recurrence']['OUTSIDE'],{'count':1,'assessed_events':1,'terminal_events':2,'fraction_of_assessed':1.})
+
+    def test_six_event_coverage_and_one_deviation_do_not_become_a_global_verdict(self):
+        years=range(2021,2027)
+        data=self.data(rows=[fixture._рядок(рік=y,збирання=str(y)+'-07-20') for y in years],
+            journals=[fixture._журнал(рік=y,дата=str(y-1)+'-09-20',норма_висіву=n,одиниця='кг/га')
+                      for y,n in zip(range(2021,2025),(2,4,6,4))])
+        selection=shared.select(fixture.ПОЛЕ,data)
+        seasons=[{'crop':'Пшениця озима','season':y,'directions':[{'direction_key':'sowing',
+            'component_assessments':{'d2_client_projection':{'J':{'class':'OUTSIDE' if y==2021 else 'CORE'},
+                'cells':{'S_external':{'value_uah_per_ha':999999},'F_external':{'value_uah_per_ha':999999}}}}}]} for y in range(2021,2026)]
+        out=portrait.build(fixture.ПОЛЕ,data,selection,seasons);g=out['groups'][0]
+        self.assertEqual((g['date_known'],g['terminal_events']),(4,6))
+        self.assertEqual(g['j_recurrence']['OUTSIDE'],{'count':1,'assessed_events':5,'terminal_events':6,'fraction_of_assessed':.2})
+        self.assertEqual((g['rates'][0]['n'],g['rates'][0]['median'],g['rates'][0]['min'],g['rates'][0]['max']),(4,4,2,6))
+        self.assertIsNone(out['new_historical_money_total'])
+        self.assertNotIn('999999',str(out))
+
+    def test_no_terminal_event_is_not_a_fallback_to_a_row(self):
+        data=self.data(rows=[fixture._рядок(рік=2026,урожай=None,збирання=None)])
+        selection=shared.select(fixture.ПОЛЕ,data)
+        self.assertNotEqual(selection['context']['selection_state'],'SELECTED')
+        self.assertEqual(selection['events'],[])
+        self.assertEqual(portrait.build(fixture.ПОЛЕ,data,selection,[])['terminal_event_count'],0)
+
+    def test_order_and_snapshot_do_not_replace_logical_explicit_event(self):
+        rows=[fixture._рядок(рік=2025),fixture._рядок(рік=2026,збирання='2026-07-20')]
+        a=self.data(rows=rows);b=self.data(rows=list(reversed(rows)))
+        old=next(e for e in shared.select(fixture.ПОЛЕ,a)['events'] if e['harvest_season']==2025)
+        first=shared.select(fixture.ПОЛЕ,a,old);second=shared.select(fixture.ПОЛЕ,b,old)
+        self.assertEqual(first['context']['production_event_id'],second['context']['production_event_id'])
+        self.assertEqual(first['events'],second['events'])
+        self.assertEqual(portrait.build(fixture.ПОЛЕ,b,second,[])['terminal_event_count'],2)
+
+
+if __name__ == '__main__':
+    unittest.main()

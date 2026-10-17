@@ -23,6 +23,16 @@ from app.core.напрями.погода_сівби import (  # noqa: E402
 from app.core.напрями import присуд_сівби as ПРС  # noqa: E402
 from app.core.напрями import проєкція_сівби as ПРО  # noqa: E402
 from app.core.напрями import профіль_сівби as ПРОФ  # noqa: E402
+from перевірки import d2_legacy_fixture
+
+
+def setUpModule():
+    global _legacy_state
+    _legacy_state = d2_legacy_fixture.install()
+
+
+def tearDownModule():
+    d2_legacy_fixture.restore(_legacy_state)
 
 ДАТА_ПІДКИНУТА = "2026-04-20"
 
@@ -297,7 +307,11 @@ class ПриватністьЗначень(unittest.TestCase):
 
     def test_складений_текст_ніколи_не_копіюється_з_входу(self):
         адреси = ПРО.специфікація()["composed_text_addresses"]
-        self.assertEqual(sorted(адреси), ["baseline_in_words", "explanation"])
+        self.assertEqual(sorted(адреси), ["baseline_in_words", "explanation", "reason_text"])
+        projected = ПРО.проєкція({'cells': {'S_external': {
+            'reason_text': 'Сійте 2026-04-20', 'reason': 'NO_CONTRAST_NO_PENALTY'}}})
+        self.assertNotIn('2026-04-20', projected['cells']['S_external']['reason_text'])
+        self.assertTrue(ПРО.перевірити_приватність(projected)['passed'])
 
 
 # ── СИНТЕТИЧНИЙ ПОГОДНИЙ РЯД ДЛЯ ПРИСУДУ ───────────────────────────────

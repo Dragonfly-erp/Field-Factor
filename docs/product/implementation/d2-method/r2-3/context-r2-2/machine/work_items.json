@@ -1,0 +1,190 @@
+{
+  "schema": "fieldfactor.r22.work-items/v1",
+  "implementation_go": "BOUNDED_U0_U6",
+  "numeric_activation_changed": false,
+  "tasks": [
+    {
+      "task_id": "U0",
+      "title": "База, регресійний знімок, ownership і visual discovery",
+      "depends_on": [],
+      "owner": "INTEGRATION_WORK",
+      "output": "Один coordination register, baseline SHA/snapshot, existing tasks mapping",
+      "acceptance": [
+        "V01",
+        "V02",
+        "V03"
+      ],
+      "continue_rule": "Після перевірки без другого загального GO переходити до незалежних U1/U2; невідомий visual блокує тільки UI"
+    },
+    {
+      "task_id": "U1",
+      "title": "Спільний selector і event identity",
+      "depends_on": [
+        "U0"
+      ],
+      "owner": "BACKEND_WORK",
+      "output": "AUTO_LATEST_TERMINAL/EXPLICIT_EVENT на чинному Y0",
+      "acceptance": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06",
+        "E07",
+        "E08",
+        "E09",
+        "E10",
+        "E11",
+        "E12"
+      ],
+      "continue_rule": "Профільні числові gates не блокують selector"
+    },
+    {
+      "task_id": "U2",
+      "title": "D1/D2 і всі сезонні поверхні у спільному context",
+      "depends_on": [
+        "U1"
+      ],
+      "owner": "BACKEND_WORK",
+      "output": "Спільна ціль, alias compatibility, no fallback",
+      "acceptance": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12"
+      ],
+      "continue_rule": "Не переписувати агрометоди; недоступність тільки відповідного event/evaluator"
+    },
+    {
+      "task_id": "U3",
+      "title": "Описовий історичний портрет D1/D2",
+      "depends_on": [
+        "U1",
+        "U2"
+      ],
+      "owner": "BACKEND_WORK",
+      "output": "History scope, coverage, сумісні cohorts і facts/assessments",
+      "acceptance": [
+        "H01",
+        "H02",
+        "H03",
+        "H04",
+        "H05",
+        "H06",
+        "H07",
+        "H08",
+        "H09",
+        "H10",
+        "H11",
+        "H12"
+      ],
+      "continue_rule": "Нема активної J/S моделі — факти й coverage продовжуються, не fake numbers"
+    },
+    {
+      "task_id": "U4",
+      "title": "Скоординовані два режими UI",
+      "depends_on": [
+        "U2",
+        "U3"
+      ],
+      "owner": "VISUAL_WORK_WITH_INTEGRATOR",
+      "output": "Visual head, API version, узгоджений selected/history flow",
+      "acceptance": [
+        "V01",
+        "V02",
+        "V03",
+        "V04",
+        "V05",
+        "V06",
+        "V07",
+        "V08"
+      ],
+      "continue_rule": "Ownership discovery починається U0; shared UI без підтвердженого writer не редагувати"
+    },
+    {
+      "task_id": "U5",
+      "title": "Інтеграційне та реальне приймання",
+      "depends_on": [
+        "U4"
+      ],
+      "owner": "INTEGRATION_WORK",
+      "output": "Exact backend+visual head-pair, per-event regression, browser та source checks",
+      "acceptance": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06",
+        "E07",
+        "E08",
+        "E09",
+        "E10",
+        "E11",
+        "E12",
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "H01",
+        "H02",
+        "H03",
+        "H04",
+        "H05",
+        "H06",
+        "H07",
+        "H08",
+        "H09",
+        "H10",
+        "H11",
+        "H12",
+        "V01",
+        "V02",
+        "V03",
+        "V04",
+        "V05",
+        "V06",
+        "V07",
+        "V08",
+        "R01",
+        "R02",
+        "R03",
+        "R04"
+      ],
+      "continue_rule": "Unit checks виконувати раніше; невиконане real/browser не оголошувати PASS"
+    },
+    {
+      "task_id": "U6",
+      "title": "Завершення bounded PR і receipt",
+      "depends_on": [
+        "U5"
+      ],
+      "owner": "INTEGRATION_WORK",
+      "output": "Commit/push у визначену гілку, один receipt, без merge/install",
+      "acceptance": [
+        "R01",
+        "R02",
+        "R03",
+        "R04"
+      ],
+      "continue_rule": "За блокера можна передати PARTIAL receipt без false completion"
+    }
+  ]
+}

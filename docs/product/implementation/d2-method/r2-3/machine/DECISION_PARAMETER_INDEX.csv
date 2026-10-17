@@ -1,0 +1,29 @@
+﻿decision,key,value,unit,source
+OC-01,r2_registry_sha256,3c0811fb1f99b2fe8623b0bde8126e9aaa29ac11997c2e73334fccbeecdef2a6,SHA-256,EXACT_R2
+OC-01,crop_count,8,crops,EXACT_R2
+OC-01,response_node_count,64,nodes,EXACT_R2
+OC-02,bf_history_years,10,years/fields/rows or fraction as named,EXACT_R2
+OC-02,bf_field_min_years,2,years/fields/rows or fraction as named,EXACT_R2
+OC-02,bf_peer_min_fields,3,years/fields/rows or fraction as named,EXACT_R2
+OC-02,bf_peer_min_years,2,years/fields/rows or fraction as named,EXACT_R2
+OC-02,bf_peer_min_rows,6,years/fields/rows or fraction as named,EXACT_R2
+OC-02,bf_field_envelope_fraction,0.2,years/fields/rows or fraction as named,EXACT_R2
+OC-02,bf_peer_envelope_fraction,0.25,years/fields/rows or fraction as named,EXACT_R2
+OC-02,bf_generic_peer_envelope_fraction,0.3,years/fields/rows or fraction as named,EXACT_R2
+OC-03,soil_air_offset_LIGHT,1.0,°C,EXACT_R2
+OC-03,soil_air_offset_MEDIUM,2.0,°C,EXACT_R2
+OC-03,soil_air_offset_HEAVY,3.0,°C,EXACT_R2
+OC-03,soil_air_offset_UNKNOWN,2.0,°C,EXACT_R2
+G01,lookback_days,9,days/count or MM-DD as named,G01_G02_SOURCE
+G01,minimum_warm_days,6,days/count or MM-DD as named,G01_G02_SOURCE
+G01,last_consecutive_days,3,days/count or MM-DD as named,G01_G02_SOURCE
+G01,relapse_consecutive_days,4,days/count or MM-DD as named,G01_G02_SOURCE
+G01,relapse_margin_C,2.0,°C,G01_G02_SOURCE
+G01,relapse_horizon_days,10,days/count or MM-DD as named,G01_G02_SOURCE
+G02,cold_consecutive_days,7,days/count or MM-DD as named,G01_G02_SOURCE
+G02,cold_threshold_C,5.0,°C,G01_G02_SOURCE
+G02,search_start,09-07,days/count or MM-DD as named,G01_G02_SOURCE
+G02,search_latest_start,12-25,days/count or MM-DD as named,G01_G02_SOURCE
+G02,recovery_consecutive_days,5,days/count or MM-DD as named,G01_G02_SOURCE
+G02,recovery_threshold_C,7.0,°C,G01_G02_SOURCE
+G02,minimum_tail_days_to_verify,14,days/count or MM-DD as named,G01_G02_SOURCE

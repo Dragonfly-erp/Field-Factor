@@ -30,26 +30,47 @@ const bad=/recommended_date|exact_comparator_dates|candidate_windows|candidate_d
   assert.equal(p.context.sowing_year||null,c.sowing_year);
   assert.equal(await page.locator('[data-f03-group]').count(),9);assert.equal(await page.locator('[data-f03-tab]').count(),4);
   assert.equal(await card.locator('[data-d2-cell]').count(),4);
-  for(const cell of Object.values(p.cells)){assert.strictEqual(cell.value_t_ha,null);assert.strictEqual(cell.value_uah_per_ha,null);assert(cell.blockers.length);}
-  assert.equal(p.J.class,'UNKNOWN');assert(payload.d2_current.privacy.passed);
+  for(const [key,cell] of Object.entries(p.cells)){
+    if(cell.value_t_ha!=null){assert(Number.isFinite(cell.value_t_ha));assert.equal(cell.evidence_strength,'LOW');}
+    else if(cell.low==null)assert(cell.blockers.length,'Missing cell requires a named reason: '+key);
+    if(cell.value_uah_per_ha!=null){assert(Number.isFinite(cell.value_uah_per_ha));assert.equal(cell.units,'UAH_PER_HA');assert((await card.locator(`[data-d2-cell="${key}"]`).innerText()).includes('грн/га'));}
+  }
+  assert(['CORE','ACCEPTABLE','OUTSIDE','UNKNOWN'].includes(p.J.class));assert(payload.d2_current.privacy.passed);
   assert(!bad.test(JSON.stringify(payload)),'Planning data in full actual payload');
   assert(!bad.test(await page.content()),'Planning data in DOM');
   assert.equal(await page.locator('[data-f03-action]').count(),0);
-  assert(!/0[,.]0*\s*(т\/га|грн\/га)/.test(await card.innerText()),'Missing result was rendered as zero');
+  for(const [key,cell] of Object.entries(p.cells))if(cell.value_t_ha==null&&cell.low==null)
+    assert(!/\b0[,.]0*\s*(т\/га|грн\/га)/.test(await card.locator(`[data-d2-cell="${key}"]`).innerText()),'Missing result was rendered as zero');
   if(c.date)assert((await card.innerText()).includes(c.date));else assert((await card.innerText()).includes('Дату не встановлено'));
-  await card.locator('details').first().locator('summary').click();
   await card.scrollIntoViewIfNeeded();await page.screenshot({path:path.join(out,c.case+'-private.png'),fullPage:false});
-  const seasons=page.locator('[data-f03-api-season]');
-  if(await seasons.count()>1){await seasons.first().click();await page.locator('[data-f03-group="sowing"]').click();assert((await card.innerText()).includes(String(c.season)),'History selection changed the D2 current event');}
+  const older=(payload.event_bindings||[]).find(b=>b.season_index!=null&&b.event.harvest_season<c.season);
+  if(older){
+    await page.locator(`[data-f03-event="${older.event.production_event_id}"]`).first().click();
+    await page.locator('[data-f03-group="sowing"]').click();
+    assert((await card.innerText()).includes(String(older.event.harvest_season)),'D2 must follow the shared explicit event');
+    assert((await page.locator('.е03-money-heading').innerText()).includes(String(older.event.harvest_season)),'Header and D2 differ');
+    await page.locator('[data-f03-view="HISTORICAL_PORTRAIT"]').click();
+    assert((await page.locator('.е03-decision-detail').innerText()).includes('Історичний портрет'));
+    await page.locator('[data-f03-view="SEASON"]').click();
+    assert((await card.innerText()).includes(String(older.event.harvest_season)),'Portrait reset selected event');
+    await page.locator('[data-f03-current]').first().click();
+    assert((await card.innerText()).includes(String(c.season)));
+  }
   for(const tab of ['practice','factors','money']){await page.locator(`[data-f03-tab="${tab}"]`).click();}
   await page.locator('[data-f03-group="hybrid"]').click();assert.equal(await page.locator('.е03-d2').count(),0);
   await page.locator('[data-f03-group="sowing"]').click();
-  receipt.cases.push({case:c.case,field_mask:c.label,harvest_season:c.season,crop:c.crop,sowing_year:c.sowing_year,recorded_day_visible:!!c.date,unfinished_2026_kept_out:!!c.unfinished_2026_present,full_payload_checked:true,dom_checked:true,nine_petals:true,four_tabs:true,blocked_cells:4});
+  receipt.cases.push({case:c.case,field_mask:c.label,harvest_season:c.season,crop:c.crop,sowing_year:c.sowing_year,recorded_day_visible:!!c.date,unfinished_2026_kept_out:!!c.unfinished_2026_present,full_payload_checked:true,dom_checked:true,nine_petals:true,four_tabs:true,shared_old_event_verified:!!older,numeric_cells:Object.values(p.cells).filter(v=>v.value_t_ha!=null).length});
   console.log('PASS '+c.case+' '+c.label);
  }
  await page.setViewportSize({width:600,height:900});await page.locator('.е03-d2').scrollIntoViewIfNeeded();
  assert(await page.locator('.е03-d2').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'D2 overflows at narrow width');
  await page.screenshot({path:path.join(out,'narrow-private.png'),fullPage:false});receipt.narrow_layout=true;
+ await page.goto(base+'/web/'+encodeURIComponent('звіт.html')+'?'+new URLSearchParams({господарство:farm,поле:cases[0].field,подія:'ABSENT-SYNTHETIC-EVENT'})+'#03',{waitUntil:'domcontentloaded'});
+ await page.locator('[data-f03-tab="money"]').waitFor();await page.locator('[data-f03-tab="money"]').click();
+ await page.locator('.е03-d2').waitFor({timeout:240000});
+ assert((await page.locator('.е03-d2').innerText()).includes('Обрану подію не підтверджено'));
+ assert.equal(await page.locator('.е03-petal-money').count(),0,'Invalid URL retained monetary chips from another event');
+ receipt.invalid_event_url_has_no_fallback=true;
  assert.deepEqual(receipt.page_errors,[]);assert.equal(receipt.write_requests,0);receipt.passed=true;
 })().catch(e=>{receipt.passed=false;receipt.error=e.stack;console.error(e.stack);process.exitCode=1;}).finally(async()=>{
  if(page&&!receipt.passed){await page.screenshot({path:path.join(out,'failure-private.png'),fullPage:false}).catch(()=>{});fs.writeFileSync(path.join(out,'failure-private.txt'),await page.locator('body').innerText().catch(()=>''));}

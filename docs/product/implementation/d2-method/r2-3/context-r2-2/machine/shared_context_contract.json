@@ -1,0 +1,158 @@
+{
+  "schema": "fieldfactor.r22.shared-selection-contract/v1",
+  "kind": "IMPLEMENTATION_SPECIFICATION_NOT_NEW_CANONICAL_ONTOLOGY",
+  "repository": "Dragonfly-erp/Field-Factor",
+  "view_modes": [
+    "SEASON",
+    "HISTORICAL_PORTRAIT"
+  ],
+  "selection_modes": [
+    "AUTO_LATEST_TERMINAL",
+    "EXPLICIT_EVENT"
+  ],
+  "default_selection": "AUTO_LATEST_TERMINAL",
+  "completion_authority": "EXISTING_Y0_ONLY",
+  "selection_source_to_reuse": "app/core/напрями/подія_сівби.py",
+  "logical_event_key": [
+    "farm_id",
+    "canonical_field_id",
+    "crop_id",
+    "harvest_season",
+    "production_event_id"
+  ],
+  "shared_context_key": [
+    "farm_id",
+    "canonical_field_id",
+    "crop_id",
+    "harvest_season",
+    "production_event_id",
+    "input_snapshot_id"
+  ],
+  "context_metadata": [
+    "sowing_year",
+    "crop_form",
+    "selection_mode",
+    "selection_state",
+    "selection_context_id",
+    "request_generation"
+  ],
+  "per_result_metadata": [
+    "assessment_id",
+    "method_version",
+    "temporal_reading",
+    "scenario_id",
+    "source_ids",
+    "evidence_strength",
+    "effect_evidence_class",
+    "approval_state",
+    "profile_version",
+    "contrast_id",
+    "baseline_id",
+    "valuation_snapshot"
+  ],
+  "selection_does_not_filter_on": [
+    "has_sowing_date",
+    "has_rate",
+    "has_genotype",
+    "has_price",
+    "has_qualified_y4",
+    "has_response_model"
+  ],
+  "all_ready_season_surfaces_must_match_selected_context": true,
+  "surface_names": [
+    "field_heading",
+    "petal_node",
+    "money_chip",
+    "detail",
+    "evidence",
+    "y4",
+    "table",
+    "map_ready_projection",
+    "export"
+  ],
+  "unsupported_explicit_event_behavior": "NAMED_UNAVAILABLE_FOR_SELECTED_EVENT_NO_LATEST_FALLBACK",
+  "portrait": {
+    "scope_default": "ALL_AVAILABLE_TERMINAL_EVENTS_OF_FIELD_AS_OF_INPUT_SNAPSHOT",
+    "does_not_silently_follow_selected_year_cutoff": true,
+    "must_include": [
+      "scope_id",
+      "farm_id",
+      "canonical_field_id",
+      "input_snapshot_id",
+      "period_from",
+      "period_to",
+      "harvest_seasons_present",
+      "crop_filter",
+      "terminal_event_count",
+      "unique_season_count",
+      "assessed_event_count",
+      "unknown_event_count",
+      "groups",
+      "source_links"
+    ],
+    "dedup_grain": "ONE_ACTIVE_ALLOWED_ASSESSMENT_PER_EVENT_PETAL_COMPONENT_READING_ORIGIN_METHOD_BASELINE_COHORT",
+    "minimum_factual_metrics": [
+      "coverage",
+      "practice_distribution_by_crop_and_unit",
+      "assessment_class_counts_with_denominators",
+      "supporting_event_references",
+      "named_gaps"
+    ],
+    "compatible_descriptive_stats": [
+      "n",
+      "median",
+      "min",
+      "max",
+      "mean_if_explicitly_labeled"
+    ],
+    "money_cohort_requires": [
+      "same_crop_form",
+      "same_unit_and_basis",
+      "same_signed_contrast_orientation",
+      "same_baseline_policy_type",
+      "compatible_method_versions",
+      "same_evidence_origin_and_effect_class",
+      "same_price_snapshot_basis_currency"
+    ],
+    "new_farm_or_historical_money_total_allowed": false,
+    "archived_F_is_realized_history": false,
+    "automatic_field_type_reclassification_allowed": false,
+    "automatic_window_expansion_allowed": false
+  },
+  "unchanged": [
+    "D1_PARAMETERS",
+    "D2_R2_64_NODES",
+    "J_S_F_METHOD_CUTOFFS",
+    "CROP_PRICE_AUTHORITY",
+    "Y4",
+    "P2",
+    "CANONICAL_LEDGER"
+  ],
+  "forbidden_sums": [
+    "D1+D2",
+    "S+F",
+    "LOCAL+EXTERNAL",
+    "D2+Y4",
+    "YIELD_GROSS+SEED_RESOURCE_COST"
+  ],
+  "privacy": {
+    "allowed_if_recorded_and_authorized": [
+      "actual_sowing_date",
+      "actual_crop",
+      "harvest_season",
+      "source_reference",
+      "evidence_summary"
+    ],
+    "internal_only": [
+      "personal_recommended_dates",
+      "model_window_dates",
+      "recommended_date_shifts",
+      "B_alternative_date",
+      "pi_policy_dates",
+      "planning_signals"
+    ],
+    "all_browser_payload_dom_attributes_tooltips_exports_checked": true
+  },
+  "renaming_policy": "MAP_TO_EXISTING_NAMES_IF_SEMANTICS_AND_TESTS_PRESERVED",
+  "approval_note": "Owner approved product/integration direction; this technical shape is coordinator mapping, not numeric activation."
+}

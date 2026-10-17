@@ -797,10 +797,15 @@ def покриття_захисту(поле, дані):
     }
 
 
-def поле(ід, дані):
+def поле(ід, дані, selected_event=None):
     """Повний payload одного поля для екрана 03 · справжня тожсамість."""
     якщо = дані.цілі_поля(ід)
     сезони = [сезон_поля(ц, дані) for ц in якщо]
+    from . import контекст_події as СП
+    from . import портрет_поля as ПП
+    selection = СП.select(ід, дані, selected_event)
+    event_bindings = СП.bind(selection, сезони, дані)
+    portrait = ПП.build(ід, дані, selection, сезони)
     знаки = [с["signed_yield"] for с in сезони]
     встановлені = [з for з in знаки if з["state"] != ВІДХИЛЕННЯ_НЕМАЄ]
     розподіл = {}
@@ -853,7 +858,10 @@ def поле(ід, дані):
         "signed_yield_states": dict(sorted(розподіл.items())),
         "signed_deviation_summary": _зведення_знаку(встановлені),
         "seasons": сезони,
-        "d2_current": КС.актуальне(ід, дані, сезони),
+        "shared_selection": selection,
+        "event_bindings": event_bindings,
+        "historical_portrait": portrait,
+        "d2_current": КС.обране(selection, event_bindings, сезони),
         "directions": [напрями_поля[к] for к in КЛЮЧІ],
         "direction_keys": list(КЛЮЧІ),
         "contract": специфікація(),

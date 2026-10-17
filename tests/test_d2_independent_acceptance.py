@@ -4,6 +4,16 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+from перевірки import d2_legacy_fixture
+
+
+def setUpModule():
+    global _legacy_state
+    _legacy_state = d2_legacy_fixture.install()
+
+
+def tearDownModule():
+    d2_legacy_fixture.restore(_legacy_state)
 from app.core.напрями import клієнт_сівби as client
 from app.core.напрями import оцінювачі as evals
 from app.core.напрями import присуд_сівби as j

@@ -27,6 +27,16 @@ from app.core.напрями import контраст_сівби as КС
 from app.core.напрями import погода_сівби as ПОГ
 from app.core.напрями import проєкція_сівби as ПРО
 from app.core.напрями import профіль_сівби as ПРОФ
+from перевірки import d2_legacy_fixture
+
+
+def setUpModule():
+    global _legacy_state
+    _legacy_state = d2_legacy_fixture.install()
+
+
+def tearDownModule():
+    d2_legacy_fixture.restore(_legacy_state)
 
 КУЛЬТУРА = "Пшениця озима"
 ПРОФІЛЬ = {"profile_id": "D2-PROFILE-WHEAT-W", "version": "v0-card-only"}

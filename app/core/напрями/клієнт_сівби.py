@@ -35,7 +35,9 @@ def напрям(внутрішній):
     причини = (проєкція.get('readiness') or {}).get('named_blockers') or ()
     вихід['missing_model_reasons'] = [{'reason': к, 'what_is_missing': ПР.ФРАЗИ_ПРИЧИН[к]}
         for к in причини if к in ПР.ФРАЗИ_ПРИЧИН]
-    if not вихід['missing_model_reasons']:
+    cells = проєкція.get('cells') or {}
+    computed = any(c.get('numeric_eligibility') == 'COMPUTED' for c in cells.values())
+    if not вихід['missing_model_reasons'] and not computed:
         вихід['missing_model_reasons'] = [{'reason': 'D2_EVIDENCE_CONTEXT_NOT_ESTABLISHED',
             'what_is_missing': 'Доказовий контекст строку сівби ще не визначено.'}]
     норма = (внутрішній.get('quantities') or {}).get('seeding_rate') or {}
@@ -46,7 +48,39 @@ def напрям(внутрішній):
         'sowing_date_yield_effect_owner': 'sowing',
         'd2_client_projection': проєкція,
         'd2_projection_privacy': приватність})
+    if computed:
+        вихід['quantities']['sowing_response_delta_y'].update(
+            status='NOT_APPLICABLE', obstruction='FOUR_INDEPENDENT_READINGS_NOT_ONE_TOTAL')
+        вихід.update(has_a_computed_numeric_effect=True, numeric_effect_state='CONDITIONAL_MODEL_LOW',
+                      evidence_strength='LOW', money_present=any(c.get('value_uah_per_ha') is not None
+                                                               or c.get('units') == 'UAH_PER_HA' for c in cells.values()))
     return вихід
+
+
+def обране(selection, bindings, seasons):
+    context = selection['context']
+    binding = next((b for b in bindings if b['event']['production_event_id'] == context.get('production_event_id')), None)
+    projected = None
+    if binding:
+        if binding['season_index'] is not None:
+            row = seasons[binding['season_index']]
+            direction = next((d for d in row['directions'] if d['direction_key'] == 'sowing'), {})
+            projected = (direction.get('component_assessments') or {}).get('d2_client_projection')
+        else:
+            projected = binding.get('d2_projection')
+    if projected is None:
+        reason = context.get('selection_state') if not binding else 'EVENT_RESULT_NOT_AVAILABLE'
+        projected = ПР.проєкція({'context': {'canonical_field_id': context.get('canonical_field_id'),
+            'crop': context.get('crop'), 'harvest_season': context.get('harvest_season')},
+            'J': {'class': 'UNKNOWN', 'penalty_flag': 'UNKNOWN', 'blockers': [reason]},
+            'cells': {k: {'state': 'NOT_EVALUATED','reason':reason,'blockers':[reason]} for k in ПР.КЛІТИНКИ}})
+    privacy = ПР.перевірити_приватність(projected)
+    if not privacy['passed']:
+        raise ValueError('D2 selected projection failed its privacy contract')
+    return {'projection': projected, 'privacy': privacy, 'selection_state': context['selection_state'],
+            'selection_context_id': context['selection_context_id'],
+            'latest_terminal_event_before_date_and_model': context['selection_mode'] == 'AUTO_LATEST_TERMINAL',
+            'shares_selection_with_all_season_petals': True}
 
 
 def актуальне(поле, дані, сезони):
