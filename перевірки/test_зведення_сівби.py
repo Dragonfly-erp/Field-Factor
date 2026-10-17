@@ -651,10 +651,10 @@ class ЗведенняШляху(unittest.TestCase):
 
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 def spec_chain(спец):
     """Порядок ланок зі специфікації зведення · для читабельності тесту."""
     return list(спец["chain"])
+
+
+if __name__ == "__main__":
+    unittest.main()
