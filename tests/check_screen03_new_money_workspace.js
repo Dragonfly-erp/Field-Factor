@@ -16,7 +16,7 @@ const ctx={Number,String,Object,Array,Math,Set,isFinite,JSON,Intl,
   selectedD2DirectionProjection:direction=>direction?.component_assessments?.d2_client_projection,
   d1CellReason:value=>String(value||''),apiText:value=>String(value||'')};
 vm.createContext(ctx);
-vm.runInContext(source.slice(source.indexOf('  function d1SignedMoney('),source.indexOf('  function d1ConditionalMoneyMarkup(')),ctx);
+vm.runInContext(source.slice(source.indexOf('  function d1SignedTonnes('),source.indexOf('  function d1ConditionalMoneyMarkup(')),ctx);
 vm.runInContext(source.slice(start,end),ctx);
 
 const d1={direction_key:'hybrid',component_assessments:{product_scope:{version:'D1_RATE_RELEASE_DEC_049'},
@@ -47,6 +47,42 @@ assert.equal((d2Html.match(/class="е03-money-quad-cell/g)||[]).length,4);
 for(const value of ['-508,36','+1 803,19','-2 756,25','+5 831,33'])assert(d2Html.includes(value),value);
 assert.match(d2Html,/Немає власної оцінки/);
 assert(!d2Html.includes('NaN'));
+assert.match(d2Html,/Минулий сезон · порівняння полів/);
+assert(!d2Html.includes('власні дані'),'user-facing labels do not expose source plumbing');
+
+const physicalOnly={direction_key:'sowing',component_assessments:{d2_client_projection:{cells:{
+  S_local:{value_uah_per_ha:null,value_t_ha:-0.12,reason_text:'Ціни для події немає'}}}}};
+const physicalHtml=ctx.moneyQuadMarkup(physicalOnly);
+assert.match(physicalHtml,/-0,12<i>т\/га<\/i>/,'physical result survives when money is unavailable');
+assert.match(physicalHtml,/Ціни для події немає/);
+
+ctx.state={decisionGroup:'hybrid'};
+ctx.selectedEventBinding=payload=>payload.event_bindings[0];
+ctx.d1RateNumber=(value,unit)=>`${value} ${unit}`;
+const timelineStart=source.indexOf('  function newPetalEventTimeline(');
+const timelineEnd=source.indexOf('  function newMoneyAnalysisBody(',timelineStart);
+assert(timelineStart>=0&&timelineEnd>timelineStart);
+vm.runInContext(source.slice(timelineStart,timelineEnd),ctx);
+const event=(year,index)=>({season_index:index,event:{production_event_id:`event-${year}`,harvest_season:year}});
+const timelinePayload={event_bindings:[event(2026,0),event(2021,1)],seasons:[
+  {season:2026,crop:'Пшениця озима',directions:[{direction_key:'hybrid',component_assessments:{
+    rate_expert_response:{recorded_rate:269,recorded_rate_basis:'кг/га'},rate_bipolar_2x2:{}}}]},
+  {season:2021,crop:'Ріпак озимий',directions:[{
+    direction_key:'hybrid',component_assessments:{
+      rate_expert_response:{recorded_rate:585000,recorded_rate_basis:'насінин/га'},
+      rate_bipolar_2x2:{
+        past:{EXTERNAL_LIBRARY_EVIDENCE:{signed_uah_per_ha:-2077.33}},
+        future:{EXTERNAL_LIBRARY_EVIDENCE:{signed_uah_per_ha:2077.33}},
+      },
+    },
+  }]},
+]};
+const timeline=ctx.newPetalEventTimeline(timelinePayload);
+assert.match(timeline,/2021 · Ріпак озимий/);
+assert.match(timeline,/2 із 4 грошових оцінок/);
+assert.match(timeline,/Є числова оцінка за 2021 рік/);
+assert.match(timeline,/data-f03-event="event-2021"/);
+assert(!timeline.includes('−2077.33'),'timeline counts independent assessments rather than combining them');
 
 assert.match(source,/function newWorkspace\(\) \{\s*if\(state\.tab!=='money'\)return '';/);
 assert.match(source,/state\.tab==='money'\?`\$\{newWorkspace\(\)\}/);
