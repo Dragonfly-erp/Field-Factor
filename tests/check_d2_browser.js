@@ -7,6 +7,25 @@ const pw=require('playwright'),cases=JSON.parse(fs.readFileSync(input,'utf8'));
 const receipt={browser:'Windows Chromium, fresh isolated profile',mocked_responses:0,write_requests:0,cases:[],page_errors:[]};
 let browser,page;
 const bad=/recommended_date|exact_comparator_dates|candidate_windows|candidate_date|action\.adjust_sowing_date|policy_parameters|machine_signals|optimal_sowing_date|shift_days|planning_private|solver_payload/i;
+async function checkExport(expected,event,mode){
+ const pending=page.waitForEvent('download');
+ await page.locator('[data-f03-export="1"]').click();
+ const download=await pending;
+ assert.equal(download.suggestedFilename(),'FieldFactor-selected-assessment.json');
+ const exported=JSON.parse(fs.readFileSync(await download.path(),'utf8'));
+ assert.equal(exported.selected_event.production_event_id,event.production_event_id);
+ assert.equal(exported.selected_event.canonical_field_id,expected.canonical_field_id);
+ assert.equal(exported.assessment_mode,mode);
+ assert.equal(exported.assessment_revision.revision_id,expected.assessment_revision.revision_id);
+ const binding=expected.event_bindings.find(b=>b.event.production_event_id===event.production_event_id);
+ const season=binding.season_index==null?null:expected.seasons[binding.season_index];
+ const projection=season?.directions.find(d=>d.direction_key==='sowing')?.component_assessments?.d2_client_projection||binding.d2_projection;
+ assert.deepEqual(exported.season_assessment,season);
+ assert.deepEqual(exported.d2_projection,projection);
+ assert(!bad.test(JSON.stringify(exported)),'Planning data in exported assessment');
+ assert(!('seasons' in exported),'Export must not include other selected-event assessments');
+ await download.delete();
+}
 (async()=>{
  browser=await pw.chromium.launch({executablePath:require('./browser_runtime').chromiumPath(pw),headless:true});
  page=await browser.newPage({viewport:{width:1440,height:1000}});page.setDefaultTimeout(30000);
@@ -28,6 +47,15 @@ const bad=/recommended_date|exact_comparator_dates|candidate_windows|candidate_d
   if(c.unfinished_2026_present){assert.equal(c.season,2025);assert.equal(p.context.harvest_season,2025,'Unfinished 2026 displaced completed 2025');}
   assert.equal(p.sowing_date.factual_single_day||null,c.date);
   assert.equal(p.context.sowing_year||null,c.sowing_year);
+  const matching=payload.seasons.find(s=>s.season===c.season&&s.crop===c.crop);
+  const d1=matching?.directions.find(d=>d.direction_key==='hybrid');
+  const ownYears=d1?.component_assessments?.rate_expert_response?.future_yield_baseline?.source_seasons;
+  const climateYears=p.J.admissible_weather_years;
+  if(ownYears?.length&&climateYears>0&&ownYears.length!==climateYears){
+    assert(d1.method_version&&p.context.method_version);
+    assert.notEqual(d1.method_version,p.context.method_version);
+    receipt.independent_evidence_windows_verified=true;
+  }
   assert.equal(await page.locator('[data-f03-group]').count(),9);assert.equal(await page.locator('[data-f03-tab]').count(),4);
   assert.equal(await card.locator('[data-d2-cell]').count(),4);
   for(const [key,cell] of Object.entries(p.cells)){
@@ -44,6 +72,7 @@ const bad=/recommended_date|exact_comparator_dates|candidate_windows|candidate_d
   if(c.date)assert((await card.innerText()).includes(c.date));else assert((await card.innerText()).includes('Дату не встановлено'));
   await card.scrollIntoViewIfNeeded();await page.screenshot({path:path.join(out,c.case+'-private.png'),fullPage:false});
   assert.equal(payload.assessment_revision?.state,'SAVED','Actual assessment must have a durable archive copy');
+  await checkExport(payload,payload.shared_selection.context,'CURRENT_DISPLAYED');
   await page.locator('[data-f03-history="1"]').click();
   await page.locator('[data-f03-revision]').first().waitFor();
   await page.locator('[data-f03-revision]').first().click();
@@ -54,6 +83,7 @@ const bad=/recommended_date|exact_comparator_dates|candidate_windows|candidate_d
   const archivedBody=await archivedResponse.json();
   assert.equal(archivedBody.is_current_evaluation,false);
   assert.deepEqual(archivedBody.екран_03.d2_current.projection.cells,p.cells,'Saved D2 numbers must be byte-equivalent values');
+  await checkExport(archivedBody.екран_03,archivedBody.екран_03.shared_selection.context,'ARCHIVED');
   await page.locator('[data-f03-refresh="1"]').click();await card.waitFor();
   assert((await page.locator('[data-assessment-history]').innerText()).includes('Поточна оцінка'));
   receipt.actual_assessment_archive_verified=true;
@@ -67,6 +97,7 @@ const bad=/recommended_date|exact_comparator_dates|candidate_windows|candidate_d
     assert((await page.locator('.е03-decision-detail').innerText()).includes('Історичний портрет'));
     await page.locator('[data-f03-view="SEASON"]').click();
     assert((await card.innerText()).includes(String(older.event.harvest_season)),'Portrait reset selected event');
+    await checkExport(payload,older.event,'CURRENT_DISPLAYED');
     await page.locator('[data-f03-current]').first().click();
     assert((await card.innerText()).includes(String(c.season)));
   }
@@ -84,8 +115,11 @@ const bad=/recommended_date|exact_comparator_dates|candidate_windows|candidate_d
  await page.locator('.е03-d2').waitFor({timeout:240000});
  assert((await page.locator('.е03-d2').innerText()).includes('Обрану подію не підтверджено'));
  assert.equal(await page.locator('.е03-petal-money').count(),0,'Invalid URL retained monetary chips from another event');
+ assert.equal(await page.locator('[data-f03-export]').count(),0,'Invalid selection cannot export latest');
+ receipt.actual_selected_event_export_verified=true;
  receipt.invalid_event_url_has_no_fallback=true;
  assert.deepEqual(receipt.page_errors,[]);assert.equal(receipt.write_requests,0);receipt.passed=true;
+ assert(receipt.independent_evidence_windows_verified,'At least one real same-event D1/D2 pair must retain different evidence depths');
 })().catch(e=>{receipt.passed=false;receipt.error=e.stack;console.error(e.stack);process.exitCode=1;}).finally(async()=>{
  if(page&&!receipt.passed){await page.screenshot({path:path.join(out,'failure-private.png'),fullPage:false}).catch(()=>{});fs.writeFileSync(path.join(out,'failure-private.txt'),await page.locator('body').innerText().catch(()=>''));}
  fs.writeFileSync(path.join(out,'browser-receipt.json'),JSON.stringify(receipt,null,2));if(browser)await browser.close();

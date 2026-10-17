@@ -1013,8 +1013,8 @@
     "all_cases_complete": false,
     "basis": "Inspected implementation and executable tests, not package-author NOT_RUN flags",
     "counts": {
-      "VERIFIED": 35,
-      "PARTIAL": 4,
+      "VERIFIED": 36,
+      "PARTIAL": 3,
       "DEFERRED_P1": 1,
       "PROCESS_BOUNDARY_RECORDED": 3,
       "WAITING_APPROVED_VISUAL": 4,
@@ -1159,9 +1159,11 @@
         "evidence": [
           "tests/check_d2_shared_selection.js",
           "tests/check_d2_browser.js",
-          "tests/check_screen03_product_walk.js"
+          "tests/check_screen03_product_walk.js",
+          "tests/check_selected_assessment_export.js",
+          "tests/check_d2_browser.js:actual current, archived and older selected-event downloads"
         ],
-        "remaining": "Current heading, event binding, D2 detail, money chip and color checked; full export/map surface inventory and approved visual head still need verification."
+        "remaining": "Current UI surfaces including selected-event JSON export verified. Final approved visual consumer and combined head pair remain unverified."
       },
       {
         "case_id": "C02",
@@ -1210,12 +1212,12 @@
       {
         "case_id": "C06",
         "title": "Різні глибини доказової історії",
-        "status": "PARTIAL",
+        "status": "VERIFIED",
         "evidence": [
-          "app/core/напрями/контекст_події.py:bind",
-          "IMPLEMENTATION_CHECKS.json:regression"
+          "перевірки/test_shared_event_portrait.py::test_C06_different_computed_evidence_windows_keep_one_target_and_own_methods",
+          "tests/check_d2_browser.js:independent_evidence_windows_verified"
         ],
-        "remaining": "Per-event D1 regression and independent D2 methods verified; explicit case with differing evidence windows not individually asserted."
+        "remaining": ""
       },
       {
         "case_id": "C07",
@@ -1419,7 +1421,8 @@
         "status": "PROCESS_BOUNDARY_RECORDED",
         "evidence": [
           "Owner message: visual works only in fieldfactor-visual-review-20261017 on unapproved radar-v2 mockups",
-          "IMPLEMENTATION.md:U0-U4"
+          "IMPLEMENTATION.md:U0-U4",
+          "docs/product/implementation/coordination/FIELDFACTOR_ACTIVE_WORKSTREAMS.json"
         ],
         "remaining": "No future UI writer transfer or new visual approval has occurred."
       },
@@ -1429,7 +1432,8 @@
         "status": "PROCESS_BOUNDARY_RECORDED",
         "evidence": [
           "Owner message: visual works only in fieldfactor-visual-review-20261017 on unapproved radar-v2 mockups",
-          "IMPLEMENTATION.md:U0-U4"
+          "IMPLEMENTATION.md:U0-U4",
+          "docs/product/implementation/coordination/FIELDFACTOR_ACTIVE_WORKSTREAMS.json"
         ],
         "remaining": "No future UI writer transfer or new visual approval has occurred."
       },
@@ -1440,7 +1444,8 @@
         "evidence": [
           "tests/fixtures/d2_r2_3_visual_contract.json",
           "IMPLEMENTATION_CHECKS.json:browser",
-          "IMPLEMENTATION_CHECKS.json:originals"
+          "IMPLEMENTATION_CHECKS.json:originals",
+          "docs/product/implementation/coordination/FIELDFACTOR_ACTIVE_WORKSTREAMS.json"
         ],
         "remaining": "Current functional UI and isolation are checked; an approved visual head and exact backend/visual pair are absent."
       },
@@ -1451,7 +1456,8 @@
         "evidence": [
           "tests/fixtures/d2_r2_3_visual_contract.json",
           "IMPLEMENTATION_CHECKS.json:browser",
-          "IMPLEMENTATION_CHECKS.json:originals"
+          "IMPLEMENTATION_CHECKS.json:originals",
+          "docs/product/implementation/coordination/FIELDFACTOR_ACTIVE_WORKSTREAMS.json"
         ],
         "remaining": "Current functional UI and isolation are checked; an approved visual head and exact backend/visual pair are absent."
       },
@@ -1462,7 +1468,8 @@
         "evidence": [
           "tests/fixtures/d2_r2_3_visual_contract.json",
           "IMPLEMENTATION_CHECKS.json:browser",
-          "IMPLEMENTATION_CHECKS.json:originals"
+          "IMPLEMENTATION_CHECKS.json:originals",
+          "docs/product/implementation/coordination/FIELDFACTOR_ACTIVE_WORKSTREAMS.json"
         ],
         "remaining": "Current functional UI and isolation are checked; an approved visual head and exact backend/visual pair are absent."
       },
@@ -1473,9 +1480,11 @@
         "evidence": [
           "tests/check_d2_shared_selection.js",
           "tests/check_d2_browser.js",
-          "tests/check_screen03_product_walk.js"
+          "tests/check_screen03_product_walk.js",
+          "tests/check_selected_assessment_export.js",
+          "tests/check_d2_browser.js:actual current, archived and older selected-event downloads"
         ],
-        "remaining": "Current heading, event binding, D2 detail, money chip and color checked; full export/map surface inventory and approved visual head still need verification."
+        "remaining": "Current UI surfaces including selected-event JSON export verified. Final approved visual consumer and combined head pair remain unverified."
       },
       {
         "case_id": "V07",
@@ -1484,7 +1493,8 @@
         "evidence": [
           "tests/check_d2_browser.js",
           "IMPLEMENTATION_CHECKS.json:d2_coverage",
-          "tests/test_d2_independent_acceptance.py"
+          "tests/test_d2_independent_acceptance.py",
+          "docs/product/implementation/coordination/FIELDFACTOR_ACTIVE_WORKSTREAMS.json"
         ],
         "remaining": "Typed projection, actual payload and DOM checked; final visual/export surface coverage remains dependent on the approved consumer."
       },
@@ -1495,7 +1505,8 @@
         "evidence": [
           "tests/fixtures/d2_r2_3_visual_contract.json",
           "IMPLEMENTATION_CHECKS.json:browser",
-          "IMPLEMENTATION_CHECKS.json:originals"
+          "IMPLEMENTATION_CHECKS.json:originals",
+          "docs/product/implementation/coordination/FIELDFACTOR_ACTIVE_WORKSTREAMS.json"
         ],
         "remaining": "Current functional UI and isolation are checked; an approved visual head and exact backend/visual pair are absent."
       },
@@ -1793,5 +1804,27 @@
       "перевірки/test_assessment_history.py": "7b0c11a959938def12f5c7f365e5fa8898c56bb5",
       "перевірки/test_d2_numeric_pipeline.py": "1aecfca95e9e146679630caa709614e451c429cf"
     }
+  },
+  "coordination_followup": {
+    "shared_event_tests": 20,
+    "shared_event_tests_passed": true,
+    "navigation_fixture_consumed_by_actual_js": true,
+    "real_browser_independent_evidence_windows": true,
+    "production_code_changed": true,
+    "visual_design_approved": false,
+    "messages_to_other_tasks_sent": false,
+    "register": "docs/product/implementation/coordination/FIELDFACTOR_ACTIVE_WORKSTREAMS.json",
+    "targeted_python_tests": 162,
+    "targeted_python_passed": true,
+    "javascript_checks": 26,
+    "javascript_passed": true,
+    "selected_event_export_schema": "fieldfactor.selected-assessment-export/v1",
+    "selected_event_export_actual_browser": true,
+    "selected_event_export_scope": "JSON only; selected event, immutable displayed snapshot, current/archived revision. No new PDF layout claimed.",
+    "public_synthetic_browser_passed": true,
+    "public_browser_crops": 8,
+    "privacy_all_tracked_files": 1012,
+    "privacy_guard_passed": true,
+    "privacy_selfcheck_passed": true
   }
 }
