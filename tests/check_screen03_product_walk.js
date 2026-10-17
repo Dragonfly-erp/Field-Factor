@@ -513,6 +513,77 @@ const маска = н => `поле бази №${н}`;
     console.log('PASS navigated crop: %s; season %s', crop, c.season);
   }
 
+  // Saved assessment route is real, including canonical resolution from the
+  // masked navigator. Archive mode must not offer edits or current scenarios.
+  const beforeArchive = await зріз();
+  await клік('[data-f03-history="1"]', 100);
+  await стор.locator('[data-f03-revision]').first().waitFor();
+  await стор.locator('[data-f03-revision]').first().click();
+  await стор.waitForFunction(()=>document.querySelector('[data-assessment-history]')?.textContent.includes('Архівна оцінка')&&document.querySelectorAll('.е03-rate-cell').length>=4);
+  const archived = await зріз();
+  assert.deepStrictEqual(archived.cells, beforeArchive.cells, 'Archived money must match the saved assessment');
+  assert.strictEqual(await стор.locator('[data-d1-rate-fact],[data-d1-pair-form]').count(), 0,
+    'Saved assessments cannot edit current facts or run a scenario against current data');
+  await клік('[data-f03-refresh="1"]', 100);
+  await стор.waitForFunction(()=>document.querySelector('[data-assessment-history]')?.textContent.includes('Поточна оцінка')&&document.querySelectorAll('.е03-rate-cell').length>=4);
+  assert.deepStrictEqual((await зріз()).cells, beforeArchive.cells);
+  console.log('PASS saved assessment: real archive API, frozen money, read-only forms, return to current');
+
+  if(process.env.FF_WALK_MUTABLE_FIXTURE_ROOT){
+    // Only the runner-created public temporary fixture may be changed. This
+    // branch cannot mutate a real farm when the same walk is used privately.
+    const path=require('path');
+    const root=fs.realpathSync(process.env.FF_WALK_MUTABLE_FIXTURE_ROOT);
+    assert(path.basename(root).startsWith('fieldfactor-public-d1-'));
+    assert.equal(ГОСП,'SYNTHETIC-D1-CI');
+    const c=культури_проходу.get('Горох');
+    const original=(await вантаж(c.н)).екран_03;
+    const fieldId=original.canonical_field_id;
+    assert(fieldId.startsWith('SYNTHETIC-'));
+    const appendHarvest=year=>{
+      for(const name of ['yields_all','agronomy']){
+        const file=path.join(root,'_АІК_база','проміжне',name+'.json');
+        assert(fs.realpathSync(file).startsWith(root+path.sep));
+        const rows=JSON.parse(fs.readFileSync(file,'utf8'));
+        assert(rows.every(row=>String(row.field_id).startsWith('SYNTHETIC-')));
+        const previous=rows.find(row=>row.field_id===fieldId&&row.рік===2024);
+        assert(previous);assert(!rows.some(row=>row.field_id===fieldId&&row.рік===year));
+        const next={...previous,рік:year};
+        if(name==='yields_all')next.дата_збирання=year+'-10-15';
+        else next.дата_посіву=year+'-04-25';
+        rows.push(next);fs.writeFileSync(file,JSON.stringify(rows));
+      }
+    };
+    const refreshByFocus=async()=>{
+      const response=стор.waitForResponse(r=>decodeURIComponent(r.url()).includes('/api/екран-03-поле?'),{timeout:120000});
+      await стор.evaluate(()=>window.dispatchEvent(new Event('focus')));
+      const raw=await (await response).json();assert(raw.є);
+      await стор.locator('[data-f03-group="sowing"]').waitFor();
+      await клік('[data-f03-group="sowing"]',100);
+      return raw.екран_03;
+    };
+    appendHarvest(2025);
+    const explicit=await refreshByFocus();
+    assert.notEqual(explicit.data_snapshot_id,original.data_snapshot_id);
+    assert((await стор.locator('.е03-d2-context').innerText()).includes(String(c.season)),
+      'Source refresh must preserve the explicit older event');
+    assert(explicit.historical_portrait.terminal_event_count>original.historical_portrait.terminal_event_count);
+    await клік('[data-f03-current]',100);
+    assert((await стор.locator('.е03-d2-context').innerText()).includes('2025'));
+    appendHarvest(2026);
+    const automatic=await refreshByFocus();
+    assert((await стор.locator('.е03-d2-context').innerText()).includes('2026'),
+      'AUTO must move to the newly completed harvest after an actual source change');
+    assert.equal(automatic.historical_portrait.terminal_event_count,original.historical_portrait.terminal_event_count+2,
+      'Archive revisions must not inflate event counts');
+    const old=await (await fetch(з_господарством('екран-03-історія',{
+      поле:fieldId,ревізія:original.assessment_revision.revision_id}))).json();
+    assert.equal(old.is_current_evaluation,false);
+    assert.deepStrictEqual(old.екран_03.seasons,original.seasons);
+    assert.equal(old.екран_03.historical_portrait.terminal_event_count,original.historical_portrait.terminal_event_count);
+    console.log('PASS live source update: real file changes, EXPLICIT preserved, AUTO advanced, portrait recounted, old assessment unchanged');
+  }
+
   /* ── 11 · ЩО САМЕ БУЛО ПЕРЕХОПЛЕНО, А ЩО — СПРАВЖНЄ ────────────── */
   assert(d1_запити.length >= 1,
     'сторінка мусила СПРАВДІ сходити в продуктовий API за D1');

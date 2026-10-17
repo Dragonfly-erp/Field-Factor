@@ -1013,9 +1013,8 @@
     "all_cases_complete": false,
     "basis": "Inspected implementation and executable tests, not package-author NOT_RUN flags",
     "counts": {
-      "VERIFIED": 30,
-      "PARTIAL": 6,
-      "INCOMPLETE": 3,
+      "VERIFIED": 35,
+      "PARTIAL": 4,
       "DEFERRED_P1": 1,
       "PROCESS_BOUNDARY_RECORDED": 3,
       "WAITING_APPROVED_VISUAL": 4,
@@ -1037,13 +1036,15 @@
       {
         "case_id": "E02",
         "title": "Завершений новіший 2026",
-        "status": "PARTIAL",
+        "status": "VERIFIED",
         "evidence": [
           "перевірки/test_shared_event_portrait.py",
           "tests/check_d2_shared_selection.js",
-          "tests/check_screen03_product_walk.js"
+          "tests/check_screen03_product_walk.js",
+          "tests/check_screen03_product_walk.js:controlled actual source changes and archive retrieval",
+          "tests/run_d1_browser_ci.py:public temporary fixture"
         ],
-        "remaining": "New latest and stale-response guards pass separately; live source-update transition is not yet exercised."
+        "remaining": ""
       },
       {
         "case_id": "E03",
@@ -1111,12 +1112,13 @@
       {
         "case_id": "E09",
         "title": "Повний пересів",
-        "status": "INCOMPLETE",
+        "status": "VERIFIED",
         "evidence": [
-          "app/core/напрями/подія_сівби.py:operation association",
-          "app/core/напрями/контекст_події.py:catalog"
+          "reseeding_source_audit",
+          "перевірки/test_d2_numeric_pipeline.py::NumericPipelineTests.test_E09_full_reseeding_without_documented_link_blocks_only_dependent_numbers"
         ],
-        "remaining": "Confirmed initial/replacement sowing-to-harvest links are not consumed. Named ambiguity is safe but does not satisfy the linked-full-reseeding case."
+        "remaining": "",
+        "coverage_limitation": "Verified safe branch authorized by owner: existing sources do not document the reseeding chain or event area. A real confirmed linked reseeding example is not claimed."
       },
       {
         "case_id": "E10",
@@ -1248,13 +1250,15 @@
       {
         "case_id": "C10",
         "title": "Новий snapshot у AUTO",
-        "status": "INCOMPLETE",
+        "status": "VERIFIED",
         "evidence": [
           "перевірки/test_shared_event_portrait.py::test_C10_C11_H12_new_snapshot_revalidates_selection_and_portrait",
-          "tests/check_d2_shared_selection.js",
-          "app/core/напрями/api.py:когорта"
+          "перевірки/test_assessment_history.py",
+          "tests/check_assessment_history.js",
+          "tests/check_screen03_product_walk.js:controlled actual source changes and archive retrieval",
+          "tests/run_d1_browser_ci.py:public temporary fixture"
         ],
-        "remaining": "Recomputation selects the new event, but durable retrieval of old assessment revisions and a live source-update transition are not implemented/proven by these tests."
+        "remaining": ""
       },
       {
         "case_id": "C11",
@@ -1323,12 +1327,14 @@
       {
         "case_id": "H05",
         "title": "Повторні revisions",
-        "status": "INCOMPLETE",
+        "status": "VERIFIED",
         "evidence": [
-          "app/core/напрями/api.py:когорта",
+          "перевірки/test_assessment_history.py",
+          "tests/check_assessment_history.js",
+          "tests/check_screen03_product_walk.js",
           "app/core/напрями/портрет_поля.py:build"
         ],
-        "remaining": "Current snapshot does not count previous snapshots, but old assessments are removed from API cache rather than available as a durable archive."
+        "remaining": ""
       },
       {
         "case_id": "H06",
@@ -1397,12 +1403,15 @@
       {
         "case_id": "H12",
         "title": "Оновлення та джерельна зрозумілість",
-        "status": "PARTIAL",
+        "status": "VERIFIED",
         "evidence": [
           "перевірки/test_shared_event_portrait.py::test_C10_C11_H12_new_snapshot_revalidates_selection_and_portrait",
-          "app/core/напрями/портрет_поля.py:build"
+          "перевірки/test_assessment_history.py",
+          "tests/check_screen03_product_walk.js",
+          "tests/check_screen03_product_walk.js:controlled actual source changes and archive retrieval",
+          "tests/run_d1_browser_ci.py:public temporary fixture"
         ],
-        "remaining": "Counts and scope update reproducibly from retained inputs; runtime retrieval of old snapshots and a sourced update timestamp still need implementation."
+        "remaining": ""
       },
       {
         "case_id": "V01",
@@ -1556,5 +1565,233 @@
     "D2_NUMERIC_READINESS": "OWNER_APPROVED_EXPERT_LOW_IMPLEMENTED_AND_TESTED",
     "OWNER_ACCEPTANCE": "PENDING",
     "MERGE_EXECUTED": false
+  },
+  "reseeding_source_audit": {
+    "checked_on": "2026-10-17",
+    "scope": "Existing private farm sources read without modification; no new farm data requested",
+    "agronomy": {
+      "source": "_АІК_база/проміжне/agronomy.json",
+      "rows": 132,
+      "columns": [
+        "field_id",
+        "рік",
+        "культура",
+        "обробіток_1",
+        "обробіток_2",
+        "обробіток_3",
+        "N_кг_га",
+        "P2O5_кг_га",
+        "K2O_кг_га",
+        "S_кг_га",
+        "Mg_кг_га",
+        "дата_посіву",
+        "дата_посіву_у_джерелі",
+        "джерело_дати_посіву",
+        "впевненість_дати_посіву",
+        "гібрид",
+        "норма_висіву",
+        "норма_висіву_текстом",
+        "одиниця"
+      ]
+    },
+    "harvest": {
+      "source": "_АІК_база/проміжне/yields_all.json",
+      "rows": 657,
+      "columns": [
+        "field_id",
+        "рік",
+        "культура",
+        "врожайність_ц_га",
+        "дата_збирання"
+      ]
+    },
+    "primary_workbook": {
+      "source": "АІК Spectr_Farm_History_Template_v0.8.xlsx",
+      "sha256": "581530205e8c6ec3f8fcdecbc65df18da18f7cb0d893b2e33131b39f5c65c488",
+      "unchanged_after_read": true,
+      "operations": {
+        "sheet": "04_Операції",
+        "headers": "A3:AF3",
+        "grain": "field × year",
+        "sowing_date_column": "L",
+        "event_link_columns": [],
+        "event_area_columns": [],
+        "nonempty_notes": 0
+      },
+      "harvest": {
+        "sheet": "03_Історія_врожайності",
+        "headers": "A3:AG3",
+        "grain": "one crop/yield/harvest date per field and year",
+        "event_link_columns": [],
+        "nonempty_notes": 0
+      },
+      "field_area": {
+        "sheet": "02_Поля",
+        "header": "D2",
+        "meaning": "field area; not confirmed reseeding event area"
+      },
+      "importer": "_АІК_база/крок3_шаблон.py"
+    },
+    "documented_initial_replacement_harvest_chain_found": false,
+    "confirmed_reseeding_event_area_found": false,
+    "classification": "COVERAGE_LIMITATION_NOT_METHOD_OR_RELEASE_BLOCKER",
+    "synthetic_control": "перевірки/test_d2_numeric_pipeline.py::NumericPipelineTests.test_E09_full_reseeding_without_documented_link_blocks_only_dependent_numbers",
+    "proved": [
+      "reversing initial/replacement journal rows does not change result",
+      "explicit AMBIGUOUS_DUPLICATE_JOURNAL_KEY",
+      "no factual sowing day or invented sowing year",
+      "no contour-to-event area substitution",
+      "dependent S numbers absent",
+      "independent F external reaches money per hectare",
+      "no total money without confirmed event area"
+    ]
+  },
+  "assessment_history_followup": {
+    "python": {
+      "tests": 160,
+      "passed": true,
+      "modules": [
+        "test_d2_r2_3",
+        "test_d2_numeric_pipeline",
+        "test_d2_local_numeric",
+        "test_shared_event_portrait",
+        "test_assessment_history",
+        "test_подія_сівби",
+        "test_господарства_й_кеш"
+      ]
+    },
+    "js": [
+      {
+        "file": "check_d2_shared_selection.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_d1_rate_child.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_d1_two_numbers.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_explicit_rate_pair.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_field_data_truth.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_field_links.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_field_list_toggle.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_genotype_future.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_live_api_guard.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_maize_maturity.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_method_amendments.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_nature_facts.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_owner_v2.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_p2_authority.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_passport_render.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_petal_money.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_preplanning_guard.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_quantitative_render.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_rate_expert_response.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_rate_release.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_scenario_number.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_season_alignment.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_tsw_envelope.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_weather_wiring.js",
+        "passed": true
+      },
+      {
+        "file": "check_assessment_history.js",
+        "passed": true
+      }
+    ],
+    "public_browser_archive": "PASS: real history route, masked-to-canonical field, saved values, read-only forms, return to current; 8-crop navigation",
+    "storage": "Private content-addressed field objects and farm/catalog-scoped immutable revision manifests; never an active historical aggregation input",
+    "refresh": "Manual refresh, focus probe and visible-page 60-second probe; generation guard clears old amounts and preserves explicit event identity for revalidation",
+    "timestamp": "recorded_at is assessment archive creation time, explicitly not original fact update time",
+    "private_browser_archive": {
+      "passed": true,
+      "actual_cases": 3,
+      "mocked_responses": 0,
+      "write_requests": 0,
+      "page_errors": 0,
+      "old_d2_cells_equal_current_saved_cells": true,
+      "narrow_width": 600
+    },
+    "original_files_unchanged": 6102,
+    "windows_long_path_regression": "PASS: atomic publication and retrieval beyond 260 characters; found by real-data browser test and fixed",
+    "live_source_browser": "PASS: actual temporary yields_all/agronomy changes add 2025 and 2026; explicit old event retained, AUTO advanced, portrait N increased only by two events, original archived season payload unchanged",
+    "source_fact_update_time": "Not invented; the UI labels recorded_at as assessment archive creation time. H12 requires updated counts/period/coverage and reproducible old snapshot, which the full source-change browser test verifies.",
+    "tested_code_blobs": {
+      "app/core/напрями/api.py": "a9b0a12a456858b9a245acbd15e36a131eab0e0f",
+      "app/core/напрями/історія_оцінок.py": "833cbdc19ff36159de4116d4cd5ab39b285843a5",
+      "app/main.py": "91bdc022bebaa989324b2135eba84cf54d7987ba",
+      "app/web/звіт-03.js": "0bb7741dc6aec1505d5d10819cb7122f37d74e6f",
+      "tests/check_assessment_history.js": "02b6195506392e53a513c300a66dc7734d15baf5",
+      "tests/check_d2_browser.js": "0acf99078b3111a96be2d4867e872bdf3996cd77",
+      "tests/check_screen03_explicit_rate_pair.js": "500302ad2eb478df24a00f108420617cf01bc53d",
+      "tests/check_screen03_live_api_guard.js": "b470c378af4cfc6ec9413b8f9b79f4bc7f18b374",
+      "tests/check_screen03_product_walk.js": "da7882866d049b58824da9fd9e1d4e41c6d6979a",
+      "tests/run_d1_browser_ci.py": "79846f3332cd96155f4cbdb674f1ec84ef559852",
+      "перевірки/test_assessment_history.py": "7b0c11a959938def12f5c7f365e5fa8898c56bb5",
+      "перевірки/test_d2_numeric_pipeline.py": "1aecfca95e9e146679630caa709614e451c429cf"
+    }
   }
 }

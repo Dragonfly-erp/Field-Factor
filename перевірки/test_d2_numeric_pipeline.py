@@ -190,6 +190,56 @@ class NumericPipelineTests(unittest.TestCase):
             self.assertEqual(cell['reason'],'NO_ADMITTED_TERMINAL_EVENT')
             self.assertIsNone(cell['value_t_ha'])
 
+    def test_E09_full_reseeding_without_documented_link_blocks_only_dependent_numbers(self):
+        from перевірки import test_подія_сівби as fixture
+        from app.core.напрями import подія_сівби as events
+        crop = 'Соя'
+        harvest = fixture._рядок(рік=2017, культура=crop, збирання='2017-10-01')
+        class AssessmentDate(date):
+            @classmethod
+            def today(cls):
+                return cls(2017, 12, 31)
+        # Synthetic full reseeding: first sowing failed, second produced the
+        # final harvest. The source schema has no documented parent/harvest
+        # link or operation area, so row order cannot establish that chain.
+        journals = [fixture._журнал(рік=2017, культура=crop, дата='2017-05-01'),
+                    fixture._журнал(рік=2017, культура=crop, дата='2017-06-01')]
+        results = []
+        for ordered in (journals, list(reversed(journals))):
+            data = fixture._дані([harvest], ordered)
+            event = events.для_цілі(fixture.ПОЛЕ, crop, 2017, data)
+            actual = event['target_event']
+            self.assertEqual(actual['date_link']['link_state'], 'AMBIGUOUS_DUPLICATE_JOURNAL_KEY')
+            self.assertIsNone(event['factual_single_day'])
+            self.assertIsNone(actual['sowing_year'])
+            self.assertEqual(actual['area']['registry_contour_ha'], 40)
+            self.assertIsNone(actual['area']['event_area_ha'])
+            block = self.block(crop)
+            block['chain'] = {}
+            block['context']['sowing_event_id'] = event['address']['sowing_event_id']
+            # Only independent historical inputs are supplied. F's actual
+            # numeric evaluator and the money service remain unmocked.
+            with patch.object(assembly, 'date', AssessmentDate), \
+                 patch.object(assembly.ПОГ, 'ряд_поля', return_value={'series': []}), \
+                 patch.object(assembly.ПОГ, 'числові_роки', return_value=self.weather), \
+                 patch.object(assembly, '_history_rows', return_value=[dict(r, field_id=fixture.ПОЛЕ) for r in self.history('SOY')]), \
+                 patch.object(type(data), 'ворота_ціни', return_value=self.price(crop)), \
+                 patch.object(local, 'candidates', side_effect=ValueError('INSUFFICIENT_INDEPENDENT_PEERS')):
+                assembly._підключити_числа(block, {'field':fixture.ПОЛЕ,'crop':crop,'season':2017}, data, event)
+            self.assertEqual(block['J']['class'], 'UNKNOWN')
+            for key in ('S_local', 'S_external'):
+                self.assertEqual(block['cells'][key]['reason'], 'BLOCKED_LINK')
+                self.assertIsNone(block['cells'][key]['value_t_ha'])
+                self.assertIsNone(block['cells'][key]['value_uah_per_ha'])
+            self.assertEqual(block['cells']['F_local']['reason'], 'INSUFFICIENT_INDEPENDENT_PEERS')
+            future = block['cells']['F_external']
+            self.assertIsNotNone(future['value_t_ha'], future)
+            self.assertIsNotNone(future['value_uah_per_ha'])
+            self.assertIsNone(future['value_uah_for_event'])
+            self.assertFalse(future['is_forecast'])
+            results.append(block['cells'])
+        self.assertEqual(results[0], results[1], 'Journal order cannot invent chronology or money')
+
     def test_bf_peer_match_requires_known_same_station_and_prior_soil(self):
         features={'a':{'state_as_of_year':2010,'USDA_texture':'Loam'},
                   'b':{'state_as_of_year':2010,'USDA_texture':'Loam'}}

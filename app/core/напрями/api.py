@@ -6,16 +6,31 @@
 вкладці означало б зробити екран непридатним. Тому когорта оцінюється ОДИН
 раз на процес і на знімок даних, а запит одного поля дістає готовий payload.
 
-ЩО ЦЕЙ МОДУЛЬ НЕ РОБИТЬ. Не рахує методу. Не створює другої бази. Не пише
-на диск. Не чіпає фронтенду. Він лише з'єднує прогін і HTTP.
+Не рахує методу. З'єднує прогін і HTTP та зберігає незмінні копії вже
+спроєктованих оцінок. Архів не є входом до нового розрахунку.
 """
 import json
+import hashlib
 import os
 import threading
 
 _ЗАМОК = threading.Lock()
 _КЕШ = {}
 _ВИКОНУЄТЬСЯ = {}
+
+
+def _source_token(fingerprint):
+    return hashlib.sha256(json.dumps(fingerprint, ensure_ascii=False,
+                                    sort_keys=True).encode('utf-8')).hexdigest()
+
+
+def стан_джерел(корінь_картотеки, ключ=None):
+    """Cheap freshness probe; does not run the cohort or disclose file paths."""
+    farm = _господарство(корінь_картотеки, ключ)
+    if farm is None:
+        return {'є': False, 'стан': 'NO_REPORT_FOR_THIS_FARM'}
+    return {'є': True, 'source_revision': _source_token(
+        _відпечаток_джерел(корінь_картотеки, farm['ключ']))}
 
 
 def _прогін():
@@ -322,6 +337,15 @@ def когорта(корінь_картотеки, ключ=None, оновит�
             },
         }
         вантаж["source_fingerprint"] = відпечаток
+        from . import історія_оцінок
+        try:
+            вантаж['assessment_archive'] = {
+                'state': 'SAVED',
+                **історія_оцінок.save(корінь_картотеки, farm, дані.знімок, за_кодом)}
+        except (OSError, ValueError):
+            # Archive failure must be visible without erasing an otherwise
+            # valid current calculation or pretending the old revision exists.
+            вантаж['assessment_archive'] = {'state': 'ASSESSMENT_ARCHIVE_WRITE_FAILED'}
         with _ЗАМОК:
             for старий in list(_КЕШ):
                 if старий[:2] == ключ_кешу[:2] and старий != ключ_кешу:
@@ -539,7 +563,33 @@ def поле(корінь_картотеки, поле_ід, ключ=None):
     return {"є": True, "поле": знайдене["canonical_field_id"],
             "стан": стан, "як_знайшли": спосіб,
             "знімок": вантаж["snapshot"],
-            "екран_03": знайдене}
+            "екран_03": dict(знайдене, assessment_revision=вантаж.get('assessment_archive'),
+                             source_revision=_source_token(вантаж['source_fingerprint']))}
+
+
+def історія_поля(корінь_картотеки, поле_ід, ключ=None, ревізія=None):
+    """Read saved results by canonical field ID; never evaluate or use latest."""
+    from . import історія_оцінок
+    farm = _господарство(корінь_картотеки, ключ)
+    if farm is None:
+        return {'є': False, 'стан': 'NO_REPORT_FOR_THIS_FARM'}
+    if not isinstance(поле_ід, str) or not поле_ід.strip():
+        return {'є': False, 'стан': 'CANONICAL_FIELD_ID_REQUIRED'}
+    try:
+        if ревізія is None:
+            rows = історія_оцінок.revisions(корінь_картотеки, farm['ключ'], поле_ід)
+            return {'є': True, 'стан': 'SAVED_ASSESSMENT_REVISIONS', 'поле': поле_ід,
+                    'revisions': rows, 'revisions_are_not_additional_production_events': True}
+        payload, descriptor = історія_оцінок.read(корінь_картотеки, farm['ключ'], поле_ід, ревізія)
+        return {'є': True, 'стан': 'ARCHIVED_ASSESSMENT', 'поле': поле_ід,
+                'знімок': descriptor['input_snapshot_id'], 'is_current_evaluation': False,
+                'екран_03': dict(payload, assessment_revision=dict(descriptor, state='ARCHIVED'))}
+    except FileNotFoundError:
+        return {'є': False, 'стан': 'ASSESSMENT_REVISION_NOT_FOUND'}
+    except KeyError:
+        return {'є': False, 'стан': 'FIELD_NOT_IN_ARCHIVED_REVISION'}
+    except (OSError, ValueError):
+        return {'є': False, 'стан': 'ASSESSMENT_ARCHIVE_INVALID_OR_UNREADABLE'}
 
 
 def зведення(корінь_картотеки, ключ=None):
