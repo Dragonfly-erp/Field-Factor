@@ -1,0 +1,57 @@
+/* Real Windows application acceptance. GET requests only; no mocked responses. */
+'use strict';
+const assert=require('assert'),fs=require('fs'),path=require('path');
+const base=process.env.FF_D2_BASE,farm=process.env.FF_D2_FARM,out=process.env.FF_D2_OUT,input=process.env.FF_D2_CASES;
+if(!base||!farm||!out||!input){console.error('NOT RUN: isolated live app and private case list required');process.exit(2);}
+const pw=require('playwright'),cases=JSON.parse(fs.readFileSync(input,'utf8'));
+const receipt={browser:'Windows Chromium, fresh isolated profile',mocked_responses:0,write_requests:0,cases:[],page_errors:[]};
+let browser,page;
+const bad=/recommended_date|exact_comparator_dates|candidate_windows|candidate_date|action\.adjust_sowing_date|policy_parameters|machine_signals|optimal_sowing_date|shift_days|planning_private|solver_payload/i;
+(async()=>{
+ browser=await pw.chromium.launch({executablePath:require('./browser_runtime').chromiumPath(pw),headless:true});
+ page=await browser.newPage({viewport:{width:1440,height:1000}});page.setDefaultTimeout(30000);
+ page.on('pageerror',e=>receipt.page_errors.push(e.message));
+ page.on('request',r=>{if(!['GET','HEAD','OPTIONS'].includes(r.method()))receipt.write_requests++;});
+ await page.goto(base+'/web/'+encodeURIComponent('звіт.html')+'?'+new URLSearchParams({господарство:farm})+'#03',{waitUntil:'domcontentloaded'});
+ await page.locator('[data-f03-field]').first().waitFor({timeout:180000});
+ for(const c of cases){
+  const field=page.locator(`[data-f03-field="${c.field}"]`).first();
+  if(!await field.isVisible())await page.locator('[data-f03-list-toggle]').first().click();
+  await field.click();await page.locator('[data-f03-tab="money"]').click();
+  await page.locator('[data-f03-group="sowing"]').waitFor({timeout:240000});
+  await page.locator('[data-f03-group="sowing"]').click();
+  const card=page.locator('.е03-d2');await card.waitFor();
+  await page.waitForFunction(({crop,season})=>{const x=document.querySelector('.е03-d2-context');return x&&x.textContent.includes(crop)&&x.textContent.includes(String(season));},{crop:c.crop,season:c.season});
+  const response=await page.request.get(base+'/api/'+encodeURIComponent('екран-03-поле')+'?'+new URLSearchParams({господарство:farm,поле:c.field}));
+  assert(response.ok());const body=await response.json(),payload=body.екран_03,p=payload.d2_current.projection;
+  assert.equal(p.context.harvest_season,c.season);assert.equal(p.context.crop,c.crop);
+  if(c.unfinished_2026_present){assert.equal(c.season,2025);assert.equal(p.context.harvest_season,2025,'Unfinished 2026 displaced completed 2025');}
+  assert.equal(p.sowing_date.factual_single_day||null,c.date);
+  assert.equal(p.context.sowing_year||null,c.sowing_year);
+  assert.equal(await page.locator('[data-f03-group]').count(),9);assert.equal(await page.locator('[data-f03-tab]').count(),4);
+  assert.equal(await card.locator('[data-d2-cell]').count(),4);
+  for(const cell of Object.values(p.cells)){assert.strictEqual(cell.value_t_ha,null);assert.strictEqual(cell.value_uah_per_ha,null);assert(cell.blockers.length);}
+  assert.equal(p.J.class,'UNKNOWN');assert(payload.d2_current.privacy.passed);
+  assert(!bad.test(JSON.stringify(payload)),'Planning data in full actual payload');
+  assert(!bad.test(await page.content()),'Planning data in DOM');
+  assert.equal(await page.locator('[data-f03-action]').count(),0);
+  assert(!/0[,.]0*\s*(т\/га|грн\/га)/.test(await card.innerText()),'Missing result was rendered as zero');
+  if(c.date)assert((await card.innerText()).includes(c.date));else assert((await card.innerText()).includes('Дату не встановлено'));
+  await card.locator('details').first().locator('summary').click();
+  await card.scrollIntoViewIfNeeded();await page.screenshot({path:path.join(out,c.case+'-private.png'),fullPage:false});
+  const seasons=page.locator('[data-f03-api-season]');
+  if(await seasons.count()>1){await seasons.first().click();await page.locator('[data-f03-group="sowing"]').click();assert((await card.innerText()).includes(String(c.season)),'History selection changed the D2 current event');}
+  for(const tab of ['practice','factors','money']){await page.locator(`[data-f03-tab="${tab}"]`).click();}
+  await page.locator('[data-f03-group="hybrid"]').click();assert.equal(await page.locator('.е03-d2').count(),0);
+  await page.locator('[data-f03-group="sowing"]').click();
+  receipt.cases.push({case:c.case,field_mask:c.label,harvest_season:c.season,crop:c.crop,sowing_year:c.sowing_year,recorded_day_visible:!!c.date,unfinished_2026_kept_out:!!c.unfinished_2026_present,full_payload_checked:true,dom_checked:true,nine_petals:true,four_tabs:true,blocked_cells:4});
+  console.log('PASS '+c.case+' '+c.label);
+ }
+ await page.setViewportSize({width:600,height:900});await page.locator('.е03-d2').scrollIntoViewIfNeeded();
+ assert(await page.locator('.е03-d2').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'D2 overflows at narrow width');
+ await page.screenshot({path:path.join(out,'narrow-private.png'),fullPage:false});receipt.narrow_layout=true;
+ assert.deepEqual(receipt.page_errors,[]);assert.equal(receipt.write_requests,0);receipt.passed=true;
+})().catch(e=>{receipt.passed=false;receipt.error=e.stack;console.error(e.stack);process.exitCode=1;}).finally(async()=>{
+ if(page&&!receipt.passed){await page.screenshot({path:path.join(out,'failure-private.png'),fullPage:false}).catch(()=>{});fs.writeFileSync(path.join(out,'failure-private.txt'),await page.locator('body').innerText().catch(()=>''));}
+ fs.writeFileSync(path.join(out,'browser-receipt.json'),JSON.stringify(receipt,null,2));if(browser)await browser.close();
+});

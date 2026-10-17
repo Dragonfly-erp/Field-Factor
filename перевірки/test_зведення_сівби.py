@@ -142,7 +142,7 @@ class ТипиЗначень(unittest.TestCase):
         основа = внутрішня()
         основа["cells"]["S_local"]["value_t_ha"] = float("inf")
         п = ПРО.проєкція(основа)
-        self.assertNotIn("value_t_ha", п["cells"]["S_local"])
+        self.assertIsNone(п["cells"]["S_local"]["value_t_ha"])
         self.assertIn("NOT_A_FINITE_NUMBER",
                       п["cells"]["S_local"]["rejected_by_the_type_check"])
         self.assertTrue(п["cells"]["S_local"]["value_is_absent_not_zero"])
@@ -384,7 +384,7 @@ class ПрисудJ(unittest.TestCase):
         ядро = ПРС.клас(м["core_from"], м)
         self.assertEqual(ядро["class"], ПРС.ЯДРО)
         поза = ПРС.клас("2020-07-01", м)
-        self.assertEqual(поза["class"], ПРС.ПОЗА)
+        self.assertEqual(поза["class"], ПРС.НЕВІДОМО)
         self.assertTrue(ядро["is_not_a_production_verdict"])
 
     def test_ярі_межі_стоять_на_стабільному_перетині(self):

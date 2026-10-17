@@ -345,6 +345,10 @@ def ворота_контуру(контур):
                              "evidence_class": к.get("evidence_class")},
                 "why": ("контур мусить назвати походження LOCAL або EXTERNAL "
                         "і клас доказу; походження не є силою доказу")}
+    if к.get("evidence_class") in ("ASSOCIATION_ONLY", "POOL_ONLY", "UNKNOWN"):
+        return {"module_version": ВЕРСІЯ, "passed": False,
+                "state": "EVIDENCE_DOES_NOT_SUPPORT_A_NUMERIC_CONTRAST",
+                "why": "пул або асоціація не є перевіреним контрастом"}
     return {"module_version": ВЕРСІЯ, "passed": True,
             "state": ВОРОТА_ПРОЙДЕНІ, "origin": к["origin"],
             "evidence_class": к["evidence_class"],
@@ -492,6 +496,18 @@ def умовне_майбутнє(майбутнє):
     if not база["passed"]:
         return dict(основа, state=база["state"], base_gate=база,
                     why=база.get("why"))
+    час_бази = ворота_політики(
+        {"inputs": [{"as_of": (м.get("future_base") or {}).get("as_of")}]},
+        м.get("decision_date"))
+    if not час_бази["passed"]:
+        return dict(основа, state="FUTURE_BASE_NOT_AVAILABLE_AT_DECISION",
+                    base_time_gate=час_бази)
+    дата_рішення = _календарна(м.get("decision_date"))
+    if any(not isinstance(с.get("weather_year"), int)
+           or isinstance(с.get("weather_year"), bool)
+           or с["weather_year"] >= дата_рішення.year
+           for с in (м.get("scenarios") or ())):
+        return dict(основа, state="SCENARIO_YEAR_NOT_COMPLETED_BEFORE_DECISION")
     прив = ворота_прив_язки_сценаріїв(м.get("scenarios"), п0, п1,
                                       м.get("future_base"))
     if not прив["passed"]:
@@ -543,7 +559,7 @@ def ворота_прив_язки_сценаріїв(сценарії, полі
         своє = _число(значення.get(рік, значення.get(str(рік))))
         if своє is None and not якщо_по_роках:
             своє = _число((база or {}).get("value_t_ha"))
-        if своє is None:
+        if своє is None or своє <= 0:
             return dict(основа, state=БАЗА_БЕЗ_РОКУ,
                         scenario_id=с.get("scenario_id"), weather_year=рік,
                         base_declares_per_year_values=якщо_по_роках,
@@ -552,7 +568,7 @@ def ворота_прив_язки_сценаріїв(сценарії, полі
                              "заміняє"))
         q0, q1 = _число(с.get("q_policy0")), _число(с.get("q_policy1"))
         дельта = _число(с.get("delta_y_t_ha"))
-        if None in (q0, q1, дельта):
+        if None in (q0, q1, дельта) or q0 < 0 or q1 < 0:
             return dict(основа, state=НЕ_ЧИСЛО,
                         scenario_id=с.get("scenario_id"),
                         why=("сценарій мусить назвати обидві відносні "

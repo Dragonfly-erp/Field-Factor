@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "app/core/напрями/**"
+      - "tests/test_d2_independent_acceptance.py"
+      - "перевірки/test_*сівби.py"
       - "app/main.py"
       - "перевірки/test_d1_rate_release.py"
       - "tests/check_screen03_rate_release.js"
@@ -373,6 +375,10 @@ jobs:
       # виконувались: тест кликав жорстко закодований Windows-інтерпретатор
       # і падав FileNotFoundError усюди, крім однієї машини. Після
       # переведення на поточний інтерпретатор їх можна і треба ганяти тут.
+      - name: D2 event, evidence gates, public projection and independent regressions
+        run: |
+          python -X utf8 -m unittest перевірки.test_подія_сівби перевірки.test_ворота_сівби перевірки.test_зведення_сівби
+          python -X utf8 -m unittest discover -s tests -p test_d2_independent_acceptance.py
       - name: Nine-direction contract and tracked-artifact privacy gate
         run: python -X utf8 "перевірки/test_напрями_екрана_03.py"
       # ПРИВАТНІСТЬ ПО ВСІХ TRACKED-ФАЙЛАХ, А НЕ ЛИШЕ ПО ЗМІНЕНИХ.

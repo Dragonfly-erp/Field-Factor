@@ -53,6 +53,9 @@ from app.core.напрями import профіль_сівби as ПРОФ
 БЕЗ_ПАРАМЕТРІВ = "PROFILE_PARAMETER_IS_NOT_DECLARED"
 БЕЗ_БАЗИ_F = "FUTURE_BASE_IS_NOT_DECLARED"
 БЕЗ_КРИВОЇ = "NO_SOURCED_RESPONSE_CURVE"
+БЕЗ_ЗВЯЗКУ = "CONTRAST_EVALUATOR_NOT_CONNECTED"
+БЕЗ_ДИЗАЙНУ = "LOCAL_CONTRAST_DESIGN_NOT_VALIDATED"
+БЕЗ_ПОЛІТИК = "FUTURE_POLICIES_NOT_DECLARED"
 
 
 def _дата_блокери(подія):
@@ -149,6 +152,7 @@ def клітини(дозволи, пул, погодний, звʼязок, п�
                 блокери.append(код)
         if БЕЗ_КРИВОЇ not in блокери:
             блокери.append(БЕЗ_КРИВОЇ)
+        блокери.append(БЕЗ_ЗВЯЗКУ)
         вміст = {
             "state": "NOT_EVALUATED" if блокери else "OPEN",
             "reason": блокери[0] if блокери else None,
@@ -156,11 +160,12 @@ def клітини(дозволи, пул, погодний, звʼязок, п�
             "approval_state": дозвіл.get("state"),
             "evidence_origin": походження,
             "numeric_eligibility": "NOT_EVALUATED",
-            "sign_is_actual_minus_reference": True,
+            "sign_is_actual_minus_reference": шлях == "S",
+            "value_t_ha": None,
+            "value_uah_per_ha": None,
             "units": "NONE",
-            "baseline": _база_опис(пул) if походження == "LOCAL" else {
-                "reference_arm": "EXTERNAL_TRANSFERRED_CONTRAST",
-                "same_harvest_season": False},
+            # Candidate availability is not an established comparison design.
+            "baseline": {"reference_arm": "NO_REFERENCE_ESTABLISHED"},
         }
         if числові_факти:
             вміст.update(числові_факти)
@@ -173,12 +178,15 @@ def клітини(дозволи, пул, погодний, звʼязок, п�
         "both_arms_present": bool(баланс.get("both_arms_present")),
     }
     return {
-        "S_local": зібрати("S", "LOCAL", дата_блок + погода_блок + пул_блок,
+        "S_local": зібрати("S", "LOCAL", дата_блок + погода_блок + пул_блок + [БЕЗ_ДИЗАЙНУ],
                            локальні_факти),
-        "S_external": зібрати("S", "EXTERNAL", [ЗОВНІШНІЙ_ПЛЮС]),
-        "F_local": зібрати("F", "LOCAL", дата_блок + погода_блок
-                           + [БЕЗ_БАЗИ_F], локальні_факти),
-        "F_external": зібрати("F", "EXTERNAL", [БЕЗ_БАЗИ_F]),
+        # The external-positive restriction is sign dependent and belongs to
+        # the contrast gate. It must not blanket-block an external negative S.
+        "S_external": зібрати("S", "EXTERNAL", дата_блок + погода_блок),
+        # F can use an explicitly conditional policy and an independent base.
+        # Historical A-date and its peer pool are not universal F prerequisites.
+        "F_local": зібрати("F", "LOCAL", [БЕЗ_ПОЛІТИК, БЕЗ_БАЗИ_F, БЕЗ_ДИЗАЙНУ]),
+        "F_external": зібрати("F", "EXTERNAL", [БЕЗ_ПОЛІТИК, БЕЗ_БАЗИ_F]),
     }
 
 
@@ -204,9 +212,13 @@ def внутрішнє(ц, дані, подія=None, добові=None, пок�
     дозволи = {ш: ПРОФ.дозвіл(культура, ш) for ш in ПРОФ.ШЛЯХИ}
     ворота_ціни = (дані.ворота_ціни(культура)
                    if hasattr(дані, "ворота_ціни") else {})
-    j = ПРС.присуд(культура, день, звʼязок.get("series") or {},
-                   ((погодний.get("admissible_years") or {}).get("years")
-                    or ()))
+    # No horizon has been selected. An approval signature alone must not
+    # silently turn the full weather archive into an authorized horizon.
+    j = ПРС.присуд(культура, день, звʼязок.get("series") or {}, ())
+    # A signed J card does not authorize choosing all available weather years.
+    # The working-horizon selector is not yet implemented/approved.
+    if ГОРИЗОНТ in _погодні_блокери(звʼязок, погодний):
+        j = dict(j, **{"class": "UNKNOWN", "penalty_flag": "UNKNOWN"})
     межі_j = j.get("boundaries") or {}
     параметри_j = [і for і in (межі_j.get("missing_parameters") or ())
                    if isinstance(і, str)]
@@ -265,15 +277,16 @@ def внутрішнє(ц, дані, подія=None, добові=None, пок�
                 "biological_form"),
             "harvest_season": сезон,
             "sowing_year": цільова.get("sowing_year"),
-            "sowing_event_id": цільова.get("sowing_event_id"),
+            "sowing_event_id": (подія.get("address") or {}).get("sowing_event_id") or цільова.get("sowing_event_id"),
             "input_snapshot": подія.get("input_snapshot"),
             "method_version": подія.get("method_version"),
-            "assessment_id": (цільова.get("assessment_identity") or {}).get(
+            "assessment_id": (подія.get("assessment_identity") or {}).get(
                 "assessment_id"),
         },
         "date": {
             "factual_single_day": день,
-            "factual_interval": подія.get("factual_interval"),
+            "factual_interval": ({к: подія["factual_interval"][к] for к in ("from", "to")}
+                                 if подія.get("factual_interval") else None),
             "factual_sowing_date_is_available": bool(
                 подія.get("factual_sowing_date_is_available")),
             "factual_date_value_state": подія.get("factual_date_value_state"),

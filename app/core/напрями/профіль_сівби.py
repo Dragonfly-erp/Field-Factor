@@ -208,6 +208,8 @@ def дозвіл(культура, шлях, профіль=None):
         return dict(основа, state=НОСІЙ_НЕ_НАЗИВАЄ,
                     why=("носій погодження не називає саме цю культуру й цей "
                          "шлях; загальне «Excel погоджено» допуском не є"))
+    if профіль is None:
+        профіль = {"profile_id": к.get("profile_id"), "version": к.get("version")}
     if профіль is not None:
         оголошений = ((профіль or {}).get("profile_id"),
                       (профіль or {}).get("version"))

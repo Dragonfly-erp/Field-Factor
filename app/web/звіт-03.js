@@ -2690,7 +2690,43 @@ window.Фактор03 = (() => {
     const actionDetail=selected?`<div class="е03-action-detail"><b>${esc(actionDisplayName(selected))}</b><p>${esc(apiText(selected.why)||'Пояснення не надано.')}</p><p>${esc(apiText(selected.conditions)||'Умови застосовності не вказані.')}</p><small>${esc(apiText(selected.lifecycle_state)||'Стан не вказаний')}${selected.register_only_note?` · ${esc(apiText(selected.register_only_note))}`:''}</small>${selected.is_a_confirmed_recommendation?'<em>Підтверджена рекомендація все одно потребує окремої перевірки застосовності.</em>':'<em>Це кандидат для перевірки, а не підтверджена рекомендація чи доказ прибутковості для цього поля.</em>'}${selected.is_an_executable_recommendation?'<em>Виконання не запускається з Screen 03.</em>':'<em>Не є виконуваною рекомендацією з цього екрана.</em>'}</div>`:'';
     return `<section class="е03-actions"><h4>Що можна зробити</h4><div>${actions.map(action=>`<button data-f03-action="${esc(action.action_id)}" aria-pressed="${String(action.action_id)===String(state.decisionAction)}"><b>${esc(actionDisplayName(action))}</b><small>${esc(apiText(action.lifecycle_state)||'невідомий стан')}${action.is_runtime_connected?' · підключено':' · не підключено'}${action.is_a_confirmed_recommendation?' · підтверджено':' · кандидат'}</small></button>`).join('')}</div>${actionDetail}</section>`;
   }
+  function d2SowingMarkup(current) {
+    if(!current?.projection)return '<div class="е03-api-state">Дані строків сівби ще не завантажено.</div>';
+    const p=current.projection,c=p.context||{},d=p.sowing_date||{},j=p.J||{};
+    const labels={CORE:'У ядрі',ACCEPTABLE:'У допустимій зоні',OUTSIDE:'Поза допустимою зоною',UNKNOWN:'Не встановлено'};
+    const reasons={
+      PROFILE_PATHWAY_NOT_APPROVED:'Числовий профіль культури не погоджено.',
+      NO_FACTUAL_SOWING_DATE:'Придатної фактичної дати сівби немає.',
+      RECORD_IS_AN_INTERVAL_NOT_A_DAY:'Підтверджено інтервал; окремий день не визначено.',
+      PROVENANCE_NOT_ADMITTED:'Походження запису не підтверджує фактичну дату.',
+      WEATHER_CONTEXT_IS_INCOMPLETE:'Немає повного придатного погодного контексту.',
+      WORKING_HORIZON_IS_NOT_CHOSEN:'Період погодних років для оцінки ще не погоджено.',
+      NO_CANDIDATES:'Немає придатних подій для локального порівняння.',
+      NO_SECOND_ARM_IN_THE_SAME_SEASON:'Немає обох сторін локального порівняння в одному сезоні.',
+      LOCAL_CONTRAST_DESIGN_NOT_VALIDATED:'Зіставність умов і вплив інших чинників ще не перевірено.',
+      FUTURE_POLICIES_NOT_DECLARED:'Не визначено двох підтриманих правил для майбутнього порівняння.',
+      FUTURE_BASE_IS_NOT_DECLARED:'Незалежну базу майбутньої оцінки не встановлено.',
+      NO_SOURCED_RESPONSE_CURVE:'Немає прийнятої кривої відгуку врожайності.',
+      CONTRAST_EVALUATOR_NOT_CONNECTED:'Наскрізний розрахунок відгуку ще не пройшов приймання.',
+      PRICE_GATE_IS_CLOSED:'Немає придатної ціни для умовної грошової оцінки.',
+      PRICE_GATE_IS_FOR_ANOTHER_CROP:'Ціна не відповідає культурі цієї події.',
+      FIELD_HAS_NO_DECLARED_WEATHER_POINT:'Для поля не встановлено метеоточки.',
+      DECLARED_WEATHER_POINT_HAS_NO_DAILY_SERIES:'Для метеоточки немає добового ряду.',
+      NO_TERMINAL_EVENT_FOR_FIELD:'Немає підтвердженої завершеної події.',
+      AMBIGUOUS_LATEST_EVENT:'Останню завершену подію неможливо однозначно визначити.'
+    };
+    const noDate={ABSENT_NO_OPERATION_JOURNAL_FOR_FIELD:'Для поля немає журналу операцій.',ABSENT_NO_OPERATION_JOURNAL_FOR_EVENT:'Для цієї події немає запису в журналі.'};
+    const date=d.factual_single_day?esc(d.factual_single_day):d.factual_interval?`${esc(d.factual_interval.from)} — ${esc(d.factual_interval.to)} · інтервал`:'Дату не встановлено';
+    const provenance={RECORDED_IN_SOURCE_TABLE:'День записаний у джерельній таблиці; це факт практики.',RECORDED_IN_OPERATION_JOURNAL:'День записаний у журналі операцій; це факт практики.'};
+    const dateNote=d.factual_single_day?(provenance[d.date_provenance_class]||'Записаний придатний день; це факт практики.'):d.factual_interval?'Межі інтервалу не підміняють фактичний день.':noDate[d.no_factual_date_reason]||'Запис відсутній, непридатний або його фактичність не підтверджено. Реконструйовану дату не підставлено.';
+    const readings=[['S_local','Минуле · власні дані'],['S_external','Минуле · зовнішні докази'],['F_local','Майбутнє · власні дані'],['F_external','Майбутнє · зовнішні докази']];
+    const cards=readings.map(([key,title])=>{const cell=p.cells?.[key]||{},missing=cell.value_t_ha==null,why=[...new Set(cell.blockers||[])];return `<article class="е03-d2-cell" data-d2-cell="${key}"><h4>${title}</h4><strong>${missing?'Не оцінено':`${apiNumber(cell.value_t_ha)} т/га`}</strong><span>${cell.value_uah_per_ha==null?'грн/га — не оцінено':`${apiNumber(cell.value_uah_per_ha)} грн/га`}</span><p>${esc(cell.baseline_in_words||'Базу порівняння не встановлено.')}</p>${key==='S_local'?'<small>Пул аналогів сам по собі не доводить ефекту строку.</small>':''}<details><summary>Підстави відсутності оцінки · ${why.length}</summary><ul>${why.map(code=>`<li>${esc(reasons[code]||'Не виконано одну з умов доказової оцінки.')}</li>`).join('')}</ul></details></article>`;}).join('');
+    const selected=selectedApiSeason();
+    const contextNote=selected&&c.harvest_season&&(selected.season!==c.harvest_season||selected.crop!==c.crop)?'<p class="е03-d2-context-note">Історію поля обрано окремо. Ця картка показує останню завершену подію сівби.</p>':'';
+    return `<section class="е03-direction-detail е03-d2" aria-label="Строки сівби"><div class="е03-d2-heading"><h3>Строки сівби</h3><span>Остання завершена подія</span></div>${contextNote}<p class="е03-d2-context">${esc(c.crop||'Культура не встановлена')} · урожай ${esc(c.harvest_season||'не встановлено')} · рік сівби ${esc(c.sowing_year||'не встановлено')}</p><div class="е03-d2-fact"><small>Фактична практика</small><strong>${date}</strong><p>${esc(reasons[current.selection_state]||dateNote)}</p></div><section class="е03-d2-judgment"><h4>Своєчасність · ${esc(labels[j.class]||labels.UNKNOWN)}</h4><p>${esc(j.explanation||'Для висновку бракує підтверджених умов.')}</p></section><div class="е03-d2-grid">${cards}</div><p class="е03-d2-footnote">Відсутня оцінка не означає нуль. Чотири читання не додаються. Грошова оцінка, якщо доступна, означає умовну валову різницю за ціною тієї самої культури; вона не є чистим прибутком.</p></section>`;
+  }
   function apiDirectionDetail(direction) {
+    if(direction?.direction_key==='sowing')return d2SowingMarkup(currentPayload()?.d2_current);
     if(!direction)return `<div class="е03-api-state unavailable">Оцінка напряму для вибраного сезону відсутня.</div>`;
     /* Звуження до власника складової рахується ПЕРШИМ: усе, що нижче
        читає напрям, мусить читати вже звужений вид, інакше секція
@@ -2740,6 +2776,7 @@ window.Фактор03 = (() => {
     return `<div class="е03-direction-detail"><div class="е03-detail-head">${голова}</div>${d1RateChildMarkup(direction)}${d1MovedOutNote(вид)}${rateChild||genotypeChild?'':d1Markup(direction)}${observationFactsMarkup(direction)}${quantitiesMarkup(вид)}${scopeNoticeMarkup(direction)}${свідч('Сприятливі свідчення','positive_evidence','positive')}${свідч('Обмежувальні свідчення','negative_evidence','negative')}${свідч('Нейтральні / діагностичні свідчення','neutral_evidence','neutral')}${свідч('Що не встановлено','unknown_evidence','unknown')}${rateChild?d1RateEvidenceNote(direction):''}${genotypeChild?'':effectMarkup(вид)+scenarioMarkup(вид)}${actionMarkup(direction)}<section class="е03-opportunity"><h4>Майбутнє поліпшення й економіка</h4><p>${esc(opportunityNote)}</p>${clientApplicability||clientRisk?`<small>${esc([clientApplicability,clientRisk].filter(Boolean).join(' '))}</small>`:''}</section>${missing.length?`<details class="е03-missing"><summary>Чому частина оцінки не встановлена</summary><ul>${missing.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></details>`:''}<details class="е03-provenance"><summary>Джерело та часові межі</summary><p>${esc(provenance||'Джерело й часові межі не деталізовано у клієнтській формі.')}</p></details></div>`;
   }
   function decisionDisplayAssessment(direction) {
+    if(direction?.direction_key==='sowing')return {state:'UNKNOWN',label:'Своєчасність не встановлено'};
     if(d1RateRelease(direction))return {state:'UNKNOWN',label:'Минуле та майбутнє'};
     if(direction?.direction_key==='hybrid'&&direction.component_assessments?.rate_expert_response?.owner_matrix_version)
       return {state:'UNKNOWN',label:'Оцінки складових'};
@@ -2780,7 +2817,7 @@ window.Фактор03 = (() => {
   }
   function screen03DecisionGraph() {
     const payload=currentPayload(); if(!payload)return screen03StatusMarkup();
-    const season=selectedApiSeason(payload); if(!season)return screen03StatusMarkup();
+    const season=selectedApiSeason(payload); if(!season)return `${screen03StatusMarkup()}${d2SowingMarkup(payload.d2_current)}`;
     const directions=season.directions||[];
     const byKey=new Map(directions.map(item=>[item.direction_key,item]));
     const selected=byKey.get(state.decisionGroup)||directions[0]; if(selected && selected.direction_key!==state.decisionGroup)state.decisionGroup=selected.direction_key;

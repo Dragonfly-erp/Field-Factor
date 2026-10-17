@@ -28,6 +28,7 @@ from app.core.напрями import гроші as ГР
 from app.core.напрями import дані as НД
 from app.core.напрями import кількісно as КВ
 from app.core.напрями import оцінювачі as ОЦ
+from app.core.напрями import клієнт_сівби as КС
 
 # Поля знакового відхилення, які адаптер бере з артефакту еталона. Перелік
 # закритий: усе інше екранові 03 не потрібне, а зайве поле — це зайвий шанс
@@ -424,7 +425,7 @@ def сезон_поля(ціль, дані):
             "streams_are_never_summed": True,
             "streams_are_never_conflated": True},
         "quantitative_coverage": _покриття_чисел(напрями),
-        "directions": напрями,
+        "directions": [КС.напрям(н) for н in напрями],
         "direction_evaluation_states": dict(sorted(стани.items())),
         "direction_assessment_directions": dict(
             sorted(напрямки_оцінки.items())),
@@ -852,6 +853,7 @@ def поле(ід, дані):
         "signed_yield_states": dict(sorted(розподіл.items())),
         "signed_deviation_summary": _зведення_знаку(встановлені),
         "seasons": сезони,
+        "d2_current": КС.актуальне(ід, дані, сезони),
         "directions": [напрями_поля[к] for к in КЛЮЧІ],
         "direction_keys": list(КЛЮЧІ),
         "contract": специфікація(),
