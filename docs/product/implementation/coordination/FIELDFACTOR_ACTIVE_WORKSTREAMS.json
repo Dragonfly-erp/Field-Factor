@@ -12,15 +12,16 @@
       "app/core/напрями/портрет_поля.py": "609b319d0b0d7dbe33e809577477aed3ada43be1",
       "app/core/напрями/проєкція_сівби.py": "925c1938aea3c7d93098eabd658ac110766e53b7",
       "app/core/напрями/екран_03.py": "cd9ce90b560145c2bb77db5032f5145c110ad518",
-      "app/core/напрями/api.py": "a9b0a12a456858b9a245acbd15e36a131eab0e0f",
+      "app/core/напрями/api.py": "13028a559516fbc2d85443e126ca2fa1f00c600c",
       "app/core/напрями/історія_оцінок.py": "833cbdc19ff36159de4116d4cd5ab39b285843a5",
-      "app/web/звіт-03.js": "00b4119b89306eae05ab99fc9b959319df7d177b",
+      "app/web/звіт-03.js": "1b40659ddaa41f1d307bc9261a4c436968b13f92",
       "app/web/звіт-03.css": "129fbc989404446887824ff2d6e22a2291a6a24b",
-      "app/main.py": "91bdc022bebaa989324b2135eba84cf54d7987ba"
+      "app/main.py": "91bdc022bebaa989324b2135eba84cf54d7987ba",
+      "app/core/напрями/історія_перегляду.py": "64e95043f2798f91644adad684966bb1d50c7437"
     },
-    "last_production_ci": "https://github.com/Dragonfly-erp/Field-Factor/actions/runs/39058424878",
+    "last_production_ci": "https://github.com/Dragonfly-erp/Field-Factor/actions/runs/39060079973",
     "pin_policy": "Production blobs identify this implementation. Last completed CI head is historical; resolve the live PR head and its CI before integration. No final backend/visual head pair has been accepted.",
-    "last_completed_ci_head": "f8ba4143f1f15366e1374cbf8e52f74db80c0eec"
+    "last_completed_ci_head": "23efd1b10c318bffae71c680420f0bf31d5b9acc"
   },
   "visual": {
     "status": "DESIGN_NOT_APPROVED",
@@ -75,7 +76,9 @@
       "planning candidates or solver state",
       "invented chronology or event area"
     ],
-    "selected_assessment_export": "fieldfactor.selected-assessment-export/v1"
+    "selected_assessment_export": "fieldfactor.selected-assessment-export/v1",
+    "recorded_review_history": "fieldfactor.sowing-review-history/v1",
+    "review_history": "Read-only status and known supporting events; recorded stage is not verified approval; proposed windows stay private; no numerical activation."
   },
   "handoff": {
     "fixtures": "tests/fixtures/d2_r2_3_visual_contract.json",
@@ -98,7 +101,9 @@
       "tests/check_assessment_history.js",
       "tests/check_d2_browser.js",
       "tests/check_screen03_product_walk.js",
-      "tests/check_selected_assessment_export.js"
+      "tests/check_selected_assessment_export.js",
+      "перевірки/test_sowing_review_history.py",
+      "tests/check_sowing_review_history.js"
     ],
     "visual_receipt_required": [
       "approved design identity",

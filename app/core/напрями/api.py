@@ -244,6 +244,8 @@ def _стан_входів_екрана(корінь_картотеки, farm):
         os.path.join(корінь, farm, "_АІК_звіт", "практика", "оголошена_практика.json"),
         os.path.join(корінь, "_АІК_звіт", "практика", "оголошена_практика.json"),
     ))
+    from . import історія_перегляду
+    шляхи.append(str(історія_перегляду.source_path(корінь, farm)))
     профілі = os.path.join(корінь, "_АІК_звіт", "validation", "y4")
     if os.path.isdir(профілі):
         for знімок in sorted(os.listdir(профілі)):
@@ -317,6 +319,10 @@ def когорта(корінь_картотеки, ключ=None, оновит�
             return "SOURCES_CHANGED_DURING_EVALUATION", None
         # Payload уже несе канонічний код поля: не вгадуємо його за номером.
         за_кодом = {п["canonical_field_id"]: п for п in поля}
+        from . import історія_перегляду
+        історія_перегляду.attach(корінь_картотеки, farm, за_кодом)
+        if _відпечаток_джерел(корінь_картотеки, farm, прогін) != відпечаток:
+            return "SOURCES_CHANGED_DURING_EVALUATION", None
         вантаж = {
             "farm": farm,
             "snapshot": дані.знімок,

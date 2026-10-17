@@ -1013,9 +1013,8 @@
     "all_cases_complete": false,
     "basis": "Inspected implementation and executable tests, not package-author NOT_RUN flags",
     "counts": {
-      "VERIFIED": 36,
+      "VERIFIED": 37,
       "PARTIAL": 3,
-      "DEFERRED_P1": 1,
       "PROCESS_BOUNDARY_RECORDED": 3,
       "WAITING_APPROVED_VISUAL": 4,
       "OPEN_SCOPE_PRESERVED": 1
@@ -1396,11 +1395,14 @@
       {
         "case_id": "H11",
         "title": "Кандидат розширення вікна",
-        "status": "DEFERRED_P1",
+        "status": "VERIFIED",
         "evidence": [
-          "IMPLEMENTATION.md:remaining P1/P2"
+          "перевірки/test_sowing_review_history.py",
+          "tests/check_sowing_review_history.js",
+          "tests/check_screen03_product_walk.js:real review carrier/API/archive/DOM"
         ],
-        "remaining": "Candidate-review analytical history remains open with R2.1; absence of automatic window activation alone does not complete this case."
+        "remaining": "",
+        "scope": "Read-only history of already documented proposals and source references; no automatic candidate creation, scientific endorsement or profile activation."
       },
       {
         "case_id": "H12",
@@ -1571,7 +1573,7 @@
   },
   "completion_states": {
     "CONTEXT_UNIFICATION_COMPLETE": false,
-    "HISTORICAL_PORTRAIT_COMPLETE": false,
+    "HISTORICAL_PORTRAIT_COMPLETE": true,
     "VISUAL_INTEGRATION_COMPLETE": false,
     "D2_NUMERIC_READINESS": "OWNER_APPROVED_EXPERT_LOW_IMPLEMENTED_AND_TESTED",
     "OWNER_ACCEPTANCE": "PENDING",
@@ -1824,6 +1826,26 @@
     "public_synthetic_browser_passed": true,
     "public_browser_crops": 8,
     "privacy_all_tracked_files": 1012,
+    "privacy_guard_passed": true,
+    "privacy_selfcheck_passed": true
+  },
+  "review_history_followup": {
+    "targeted_python_tests": 168,
+    "targeted_python_passed": true,
+    "javascript_checks": 27,
+    "javascript_passed": true,
+    "public_live_browser_passed": true,
+    "actual_source_change_checked": true,
+    "old_revision_preserved": true,
+    "numerical_outputs_unchanged_after_review_record": true,
+    "private_window_not_in_payload_or_dom": true,
+    "schema": "fieldfactor.sowing-review-history/v1",
+    "scope": "Read-only recorded proposals. Source stages are assertions, not automated QA or methodology approval. Full R2.1 learning/4D remains separate.",
+    "initial_browser_attempt": "Timed assertion saw no selected button during update; replaced fixed pause with bounded wait for actual event and URL, repeat passed.",
+    "real_browser_cases": 3,
+    "real_browser_passed": true,
+    "real_review_history_state": "NO_EVIDENCE",
+    "privacy_tracked_files": 1015,
     "privacy_guard_passed": true,
     "privacy_selfcheck_passed": true
   }

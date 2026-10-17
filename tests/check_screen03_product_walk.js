@@ -313,7 +313,11 @@ const маска = н => `поле бази №${н}`;
     for (const k of кнопки)
       if (await k.getAttribute('data-f03-event') === binding.event.production_event_id) {
         await k.click();
-        await стор.waitForTimeout(900);
+        await стор.waitForFunction(id=>{
+          const selected=document.querySelector('.е03-season-picker [data-f03-event][aria-pressed="true"]');
+          return selected?.getAttribute('data-f03-event')===id
+            && new URL(location.href).searchParams.get('подія')===id;
+        },binding.event.production_event_id,{timeout:15000});
         assert.strictEqual(await обраний_сезон(), binding.event.production_event_id);
         assert.strictEqual(new URL(стор.url()).searchParams.get('подія'),
           binding.event.production_event_id, 'URL має зберігати саме вибрану подію');
@@ -582,6 +586,33 @@ const маска = н => `поле бази №${н}`;
     assert.deepStrictEqual(old.екран_03.seasons,original.seasons);
     assert.equal(old.екран_03.historical_portrait.terminal_event_count,original.historical_portrait.terminal_event_count);
     console.log('PASS live source update: real file changes, EXPLICIT preserved, AUTO advanced, portrait recounted, old assessment unchanged');
+    const reviewDir=path.join(root,ГОСП,'_АІК_звіт','перегляди');
+    fs.mkdirSync(reviewDir,{recursive:true});assert(fs.realpathSync(reviewDir).startsWith(root+path.sep));
+    fs.writeFileSync(path.join(reviewDir,'строки_сівби.json'),JSON.stringify({
+      schema:'fieldfactor.sowing-review-history/v1',farm_id:ГОСП,records:[{
+        review_id:'PRIVATE_REVIEW',farm_id:ГОСП,canonical_field_id:fieldId,
+        stage:'OBSERVED_CANDIDATE',event_ids:[automatic.shared_selection.context.production_event_id],
+        sources:[{source_id:'synthetic-primary-journal',sha256:'a'.repeat(64)}],
+        candidate_windows:['2026-04-20','2026-04-30'],private_notes:'PRIVATE_WINDOW_REVIEW_NOTES'
+      }]}));
+    const reviewed=await refreshByFocus();
+    assert.deepStrictEqual(reviewed.seasons,automatic.seasons,'Review history must not change any seasonal calculation');
+    assert.deepStrictEqual(reviewed.d2_current,automatic.d2_current,'Review record cannot activate a profile');
+    assert.equal(reviewed.historical_portrait.review_history.records.length,1);
+    assert.equal(reviewed.historical_portrait.terminal_event_count,automatic.historical_portrait.terminal_event_count);
+    assert(!/PRIVATE_REVIEW|PRIVATE_WINDOW_REVIEW_NOTES|candidate_windows/.test(JSON.stringify(reviewed)));
+    await клік('[data-f03-view="HISTORICAL_PORTRAIT"]',100);
+    const reviewPanel=стор.locator('[data-sowing-review-history]');await reviewPanel.waitFor();
+    await reviewPanel.locator('summary').click();
+    assert((await reviewPanel.innerText()).includes('Спостереження для розгляду'));
+    assert((await reviewPanel.innerText()).includes('Джерел: 1'));
+    await reviewPanel.locator('[data-f03-event]').click();
+    assert((await стор.locator('.е03-d2-context').innerText()).includes('2026'));
+    const beforeReview=await (await fetch(з_господарством('екран-03-історія',{
+      поле:fieldId,ревізія:automatic.assessment_revision.revision_id}))).json();
+    assert.equal(beforeReview.екран_03.historical_portrait.review_history.state,'NO_EVIDENCE');
+    console.log('PASS review history: real carrier, current/archive isolation, unchanged calculations, private window hidden, event navigation');
+
   }
 
   /* ── 11 · ЩО САМЕ БУЛО ПЕРЕХОПЛЕНО, А ЩО — СПРАВЖНЄ ────────────── */
