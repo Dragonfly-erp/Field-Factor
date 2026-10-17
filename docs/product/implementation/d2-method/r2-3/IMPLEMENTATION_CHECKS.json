@@ -963,16 +963,16 @@
     "app/core/напрями/профіль_сівби.py": "353355707fb7787faff6dd0c7fed3509aff13cad",
     "app/core/напрями/проєкція_сівби.py": "925c1938aea3c7d93098eabd658ac110766e53b7",
     "app/core/напрями/розрахунок_сівби.py": "555bca77741723d2b36444e3e189f434d91e7547",
-    "app/web/звіт-03.js": "d34d0b81934dfde6185b7a9a4ade5ebad76ec5a7",
+    "app/web/звіт-03.js": "650e67011ad9555f53ad6e4c3d8419c24fe98424",
     "tests/check_d2_browser.js": "d14fb01013c887ed92b565af128abdc03df7eea7",
-    "tests/check_d2_shared_selection.js": "2fb7d921d611f93a31ad126d9f70a4e61be957bd",
+    "tests/check_d2_shared_selection.js": "9d291651c5b27bb46052b352c9f90479b3d81b9c",
     "tests/fixtures/d2_r2_3_visual_contract.json": "260202f64c45015c21f7d21456c5d8410fb9c99f",
     "tests/test_d2_independent_acceptance.py": "29fac5654a0416e3b7babc244aa7374994e900af",
     "перевірки/d2_legacy_fixture.py": "ac963e9f8603717caab1faafca44800e024b446e",
     "перевірки/test_d2_local_numeric.py": "11a7f4f60222b122fbb2db89fa8af3bc3ac95412",
     "перевірки/test_d2_numeric_pipeline.py": "e5a5f29abb1365e10573acab30ebd8af1cb38110",
     "перевірки/test_d2_r2_3.py": "fc4ead08aff659c9bb3575a5d0fa07ed65a100eb",
-    "перевірки/test_shared_event_portrait.py": "cd1258e8623c96f71d04a7262fa8b494931d36da",
+    "перевірки/test_shared_event_portrait.py": "15cad84698d16fd1c47011ee196b21519a3bb74b",
     "перевірки/test_ворота_сівби.py": "145b07e0acf271325aacb4db58f68f0e1bc044a9",
     "перевірки/test_зведення_сівби.py": "8052d8f6fc720eeca8510b47d11b5a0c25865279",
     "tests/check_screen03_product_walk.js": "dd287855ddf06dbf4b1e68d58ff9b0f028a6082a"
@@ -1006,5 +1006,555 @@
     "numeric_d1_cells_in_fixture": 0,
     "tsw_scenario_in_fixture": false,
     "private_windows_acceptance": "NOT_CLAIMED_BY_THIS_RUN"
+  },
+  "acceptance_case_audit": {
+    "specification": "context-r2-2/machine/acceptance_cases.json",
+    "specification_case_count": 48,
+    "all_cases_complete": false,
+    "basis": "Inspected implementation and executable tests, not package-author NOT_RUN flags",
+    "counts": {
+      "VERIFIED": 30,
+      "PARTIAL": 6,
+      "INCOMPLETE": 3,
+      "DEFERRED_P1": 1,
+      "PROCESS_BOUNDARY_RECORDED": 3,
+      "WAITING_APPROVED_VISUAL": 4,
+      "OPEN_SCOPE_PRESERVED": 1
+    },
+    "cases": [
+      {
+        "case_id": "E01",
+        "title": "Завершений 2025 і незавершений 2026",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "перевірки/test_подія_сівби.py",
+          "tests/check_d2_browser.js",
+          "IMPLEMENTATION_CHECKS.json:browser"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "E02",
+        "title": "Завершений новіший 2026",
+        "status": "PARTIAL",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "tests/check_d2_shared_selection.js",
+          "tests/check_screen03_product_walk.js"
+        ],
+        "remaining": "New latest and stale-response guards pass separately; live source-update transition is not yet exercised."
+      },
+      {
+        "case_id": "E03",
+        "title": "У latest немає дати",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "перевірки/test_подія_сівби.py",
+          "tests/check_d2_browser.js",
+          "IMPLEMENTATION_CHECKS.json:browser"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "E04",
+        "title": "У latest немає норми",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py::test_E04_missing_rate_does_not_change_target_or_erase_recorded_date",
+          "перевірки/test_shared_event_portrait.py::test_E12_same_field_in_different_farms_keeps_distinct_event_identity",
+          "перевірки/test_shared_event_portrait.py::test_order_and_snapshot_do_not_replace_logical_explicit_event"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "E05",
+        "title": "Озима культура",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "перевірки/test_подія_сівби.py"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "E06",
+        "title": "Пізніша документована загибель",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "перевірки/test_подія_сівби.py"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "E07",
+        "title": "Незадокументований нуль",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "перевірки/test_подія_сівби.py"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "E08",
+        "title": "Дві культури в одному році",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "перевірки/test_подія_сівби.py"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "E09",
+        "title": "Повний пересів",
+        "status": "INCOMPLETE",
+        "evidence": [
+          "app/core/напрями/подія_сівби.py:operation association",
+          "app/core/напрями/контекст_події.py:catalog"
+        ],
+        "remaining": "Confirmed initial/replacement sowing-to-harvest links are not consumed. Named ambiguity is safe but does not satisfy the linked-full-reseeding case."
+      },
+      {
+        "case_id": "E10",
+        "title": "Частковий пересів",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_подія_сівби.py::test_кілька_подій_сезону_не_приєднують_журнал_за_ключем",
+          "перевірки/test_подія_сівби.py::test_площа_події_не_дорівнює_контуру",
+          "перевірки/test_shared_event_portrait.py::test_duplicate_event_grain_has_no_d1_binding"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "E11",
+        "title": "Немає кінцевої події",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "перевірки/test_подія_сівби.py"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "E12",
+        "title": "Порядок рядків та міжгосподарська ізоляція",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py::test_E04_missing_rate_does_not_change_target_or_erase_recorded_date",
+          "перевірки/test_shared_event_portrait.py::test_E12_same_field_in_different_farms_keeps_distinct_event_identity",
+          "перевірки/test_shared_event_portrait.py::test_order_and_snapshot_do_not_replace_logical_explicit_event"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "C01",
+        "title": "Default у всіх поверхнях",
+        "status": "PARTIAL",
+        "evidence": [
+          "tests/check_d2_shared_selection.js",
+          "tests/check_d2_browser.js",
+          "tests/check_screen03_product_walk.js"
+        ],
+        "remaining": "Current heading, event binding, D2 detail, money chip and color checked; full export/map surface inventory and approved visual head still need verification."
+      },
+      {
+        "case_id": "C02",
+        "title": "Ручний старий сезон",
+        "status": "VERIFIED",
+        "evidence": [
+          "tests/check_d2_shared_selection.js",
+          "tests/check_d2_browser.js",
+          "перевірки/test_shared_event_portrait.py"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "C03",
+        "title": "Непідтриманий historical D2",
+        "status": "VERIFIED",
+        "evidence": [
+          "tests/check_d2_shared_selection.js",
+          "tests/check_d2_browser.js",
+          "перевірки/test_shared_event_portrait.py"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "C04",
+        "title": "Невідома подія у URL",
+        "status": "VERIFIED",
+        "evidence": [
+          "tests/check_d2_shared_selection.js",
+          "tests/check_d2_browser.js",
+          "перевірки/test_shared_event_portrait.py"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "C05",
+        "title": "Немає Y4 нової події",
+        "status": "VERIFIED",
+        "evidence": [
+          "tests/check_d2_shared_selection.js",
+          "tests/check_d2_browser.js",
+          "перевірки/test_shared_event_portrait.py"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "C06",
+        "title": "Різні глибини доказової історії",
+        "status": "PARTIAL",
+        "evidence": [
+          "app/core/напрями/контекст_події.py:bind",
+          "IMPLEMENTATION_CHECKS.json:regression"
+        ],
+        "remaining": "Per-event D1 regression and independent D2 methods verified; explicit case with differing evidence windows not individually asserted."
+      },
+      {
+        "case_id": "C07",
+        "title": "Післясівбова погода і J",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_d2_r2_3.py::test_future_weather_cannot_change_past_decision",
+          "перевірки/test_d2_numeric_pipeline.py::test_rolling_validation_rebuilds_each_years_scale_before_test"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "C08",
+        "title": "Перехід portrait і назад",
+        "status": "VERIFIED",
+        "evidence": [
+          "tests/check_d2_shared_selection.js",
+          "tests/check_d2_browser.js",
+          "перевірки/test_shared_event_portrait.py"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "C09",
+        "title": "Зміна поля під час запиту",
+        "status": "VERIFIED",
+        "evidence": [
+          "tests/check_d2_shared_selection.js:asynchronous loader late A after B and old same-field generation"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "C10",
+        "title": "Новий snapshot у AUTO",
+        "status": "INCOMPLETE",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py::test_C10_C11_H12_new_snapshot_revalidates_selection_and_portrait",
+          "tests/check_d2_shared_selection.js",
+          "app/core/напрями/api.py:когорта"
+        ],
+        "remaining": "Recomputation selects the new event, but durable retrieval of old assessment revisions and a live source-update transition are not implemented/proven by these tests."
+      },
+      {
+        "case_id": "C11",
+        "title": "Новий snapshot у EXPLICIT",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "tests/check_d2_shared_selection.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "C12",
+        "title": "Legacy D1 grain",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "tests/check_d2_shared_selection.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "H01",
+        "title": "Повна доступна історія",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "app/core/напрями/портрет_поля.py:build",
+          "tests/check_d2_browser.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "H02",
+        "title": "Перемикання сезону не обрізає портрет",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "app/core/напрями/портрет_поля.py:build",
+          "tests/check_d2_browser.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "H03",
+        "title": "Один LIMITING не постійний стан",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "app/core/напрями/портрет_поля.py:build",
+          "tests/check_d2_browser.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "H04",
+        "title": "Немає оцінених J",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "app/core/напрями/портрет_поля.py:build",
+          "tests/check_d2_browser.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "H05",
+        "title": "Повторні revisions",
+        "status": "INCOMPLETE",
+        "evidence": [
+          "app/core/напрями/api.py:когорта",
+          "app/core/напрями/портрет_поля.py:build"
+        ],
+        "remaining": "Current snapshot does not count previous snapshots, but old assessments are removed from API cache rather than available as a durable archive."
+      },
+      {
+        "case_id": "H06",
+        "title": "Несумісні культури та одиниці",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "app/core/напрями/портрет_поля.py:build",
+          "tests/check_d2_browser.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "H07",
+        "title": "Сумісні описові числа",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "app/core/напрями/портрет_поля.py:build",
+          "tests/check_d2_browser.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "H08",
+        "title": "Різні price/baseline/evidence",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "app/core/напрями/портрет_поля.py:build",
+          "tests/check_d2_browser.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "H09",
+        "title": "S і F не змішуються",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "app/core/напрями/портрет_поля.py:build",
+          "tests/check_d2_browser.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "H10",
+        "title": "Відсутній numeric profile",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "app/core/напрями/портрет_поля.py:build",
+          "tests/check_d2_browser.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "H11",
+        "title": "Кандидат розширення вікна",
+        "status": "DEFERRED_P1",
+        "evidence": [
+          "IMPLEMENTATION.md:remaining P1/P2"
+        ],
+        "remaining": "Candidate-review analytical history remains open with R2.1; absence of automatic window activation alone does not complete this case."
+      },
+      {
+        "case_id": "H12",
+        "title": "Оновлення та джерельна зрозумілість",
+        "status": "PARTIAL",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py::test_C10_C11_H12_new_snapshot_revalidates_selection_and_portrait",
+          "app/core/напрями/портрет_поля.py:build"
+        ],
+        "remaining": "Counts and scope update reproducibly from retained inputs; runtime retrieval of old snapshots and a sourced update timestamp still need implementation."
+      },
+      {
+        "case_id": "V01",
+        "title": "Visual lane не ідентифікована",
+        "status": "PROCESS_BOUNDARY_RECORDED",
+        "evidence": [
+          "Owner message: visual works only in fieldfactor-visual-review-20261017 on unapproved radar-v2 mockups",
+          "IMPLEMENTATION.md:U0-U4"
+        ],
+        "remaining": "No future UI writer transfer or new visual approval has occurred."
+      },
+      {
+        "case_id": "V02",
+        "title": "Подвійний writer",
+        "status": "PROCESS_BOUNDARY_RECORDED",
+        "evidence": [
+          "Owner message: visual works only in fieldfactor-visual-review-20261017 on unapproved radar-v2 mockups",
+          "IMPLEMENTATION.md:U0-U4"
+        ],
+        "remaining": "No future UI writer transfer or new visual approval has occurred."
+      },
+      {
+        "case_id": "V03",
+        "title": "Версія API і fixtures",
+        "status": "WAITING_APPROVED_VISUAL",
+        "evidence": [
+          "tests/fixtures/d2_r2_3_visual_contract.json",
+          "IMPLEMENTATION_CHECKS.json:browser",
+          "IMPLEMENTATION_CHECKS.json:originals"
+        ],
+        "remaining": "Current functional UI and isolation are checked; an approved visual head and exact backend/visual pair are absent."
+      },
+      {
+        "case_id": "V04",
+        "title": "Застарілий visual receipt",
+        "status": "WAITING_APPROVED_VISUAL",
+        "evidence": [
+          "tests/fixtures/d2_r2_3_visual_contract.json",
+          "IMPLEMENTATION_CHECKS.json:browser",
+          "IMPLEMENTATION_CHECKS.json:originals"
+        ],
+        "remaining": "Current functional UI and isolation are checked; an approved visual head and exact backend/visual pair are absent."
+      },
+      {
+        "case_id": "V05",
+        "title": "Перемикачі у дизайні",
+        "status": "WAITING_APPROVED_VISUAL",
+        "evidence": [
+          "tests/fixtures/d2_r2_3_visual_contract.json",
+          "IMPLEMENTATION_CHECKS.json:browser",
+          "IMPLEMENTATION_CHECKS.json:originals"
+        ],
+        "remaining": "Current functional UI and isolation are checked; an approved visual head and exact backend/visual pair are absent."
+      },
+      {
+        "case_id": "V06",
+        "title": "Одні гроші на всіх поверхнях",
+        "status": "PARTIAL",
+        "evidence": [
+          "tests/check_d2_shared_selection.js",
+          "tests/check_d2_browser.js",
+          "tests/check_screen03_product_walk.js"
+        ],
+        "remaining": "Current heading, event binding, D2 detail, money chip and color checked; full export/map surface inventory and approved visual head still need verification."
+      },
+      {
+        "case_id": "V07",
+        "title": "Приховані дані",
+        "status": "PARTIAL",
+        "evidence": [
+          "tests/check_d2_browser.js",
+          "IMPLEMENTATION_CHECKS.json:d2_coverage",
+          "tests/test_d2_independent_acceptance.py"
+        ],
+        "remaining": "Typed projection, actual payload and DOM checked; final visual/export surface coverage remains dependent on the approved consumer."
+      },
+      {
+        "case_id": "V08",
+        "title": "Ізоляція і межа merge",
+        "status": "WAITING_APPROVED_VISUAL",
+        "evidence": [
+          "tests/fixtures/d2_r2_3_visual_contract.json",
+          "IMPLEMENTATION_CHECKS.json:browser",
+          "IMPLEMENTATION_CHECKS.json:originals"
+        ],
+        "remaining": "Current functional UI and isolation are checked; an approved visual head and exact backend/visual pair are absent."
+      },
+      {
+        "case_id": "R01",
+        "title": "Незмінність старого D1/Y4",
+        "status": "VERIFIED",
+        "evidence": [
+          "IMPLEMENTATION_CHECKS.json:regression",
+          "IMPLEMENTATION_CHECKS.json:source_byte_check",
+          "SOURCE_INDEX.json"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "R02",
+        "title": "Байтова незмінність матриць",
+        "status": "VERIFIED",
+        "evidence": [
+          "IMPLEMENTATION_CHECKS.json:regression",
+          "IMPLEMENTATION_CHECKS.json:source_byte_check",
+          "SOURCE_INDEX.json"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "R03",
+        "title": "Попередній scope не загублений",
+        "status": "OPEN_SCOPE_PRESERVED",
+        "evidence": [
+          "IMPLEMENTATION.md:remaining P1/P2"
+        ],
+        "remaining": "R2.1/4D/window-review work is explicitly retained; not marked complete by the D2 core implementation."
+      },
+      {
+        "case_id": "R04",
+        "title": "Чесний підсумок і permissions",
+        "status": "PROCESS_BOUNDARY_RECORDED",
+        "evidence": [
+          "IMPLEMENTATION.md",
+          "IMPLEMENTATION_CHECKS.json",
+          "PR78"
+        ],
+        "remaining": "Owner acceptance and visual integration remain open; no merge/deploy/install."
+      }
+    ]
+  },
+  "context_followup": {
+    "shared_event_python_tests": 18,
+    "javascript_guards": 24,
+    "javascript_guards_passed": true,
+    "red_before_fix": "Wrong season_index returned another season instead of unavailable",
+    "green_after_fix": [
+      "mismatched event-season binding rejected",
+      "mismatched D2 context clears detail/chip/color",
+      "duplicate binding rejected",
+      "new snapshot preserves valid explicit event and refreshes facts",
+      "late field and same-field generation responses ignored"
+    ],
+    "real_browser_repeated": true,
+    "public_synthetic_browser_repeated": true
+  },
+  "completion_states": {
+    "CONTEXT_UNIFICATION_COMPLETE": false,
+    "HISTORICAL_PORTRAIT_COMPLETE": false,
+    "VISUAL_INTEGRATION_COMPLETE": false,
+    "D2_NUMERIC_READINESS": "OWNER_APPROVED_EXPERT_LOW_IMPLEMENTED_AND_TESTED",
+    "OWNER_ACCEPTANCE": "PENDING",
+    "MERGE_EXECUTED": false
   }
 }

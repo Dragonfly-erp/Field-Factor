@@ -5,7 +5,7 @@ const c={window:{addEventListener(){}},location:{search:''},sessionStorage:{getI
   Ф04:{профілі:{demo:{сезони:[]}}}};
 vm.createContext(c);
 vm.runInContext(source.replace('return {render,afterRender,refreshProfile};',
-  'return {state,selectedApiSeason,selectedEventBinding,selectedD2,d2Money,d2SowingMarkup,d2PetalMoneyMarkup,decisionDisplayAssessment,historicalPortraitMarkup};'),c);
+  'return {state,loadScreen03,selectedApiSeason,selectedEventBinding,selectedD2,d2Money,d2SowingMarkup,d2PetalMoneyMarkup,decisionDisplayAssessment,historicalPortraitMarkup};'),c);
 const ui=c.window.Фактор03,s=ui.state;
 const event=(id,year)=>({production_event_id:id,harvest_season:year,crop:'Соя'});
 const cell={value_t_ha:-.1,value_uah_per_ha:-800,low:-1600,high:0,units:'UAH_PER_HA',evidence_strength:'LOW',
@@ -43,4 +43,66 @@ assert(html.includes('800 грн/га')&&html.includes('LOW')&&html.includes('Д
 assert(!html.includes('т/га т/га'));
 assert(ui.d2PetalMoneyMarkup(direction(2026)).includes('800 грн/га'));
 assert.equal(ui.decisionDisplayAssessment(direction(2026)).state,'LIMITING');
-console.log('PASS: shared event, invalid selection, current snapshot, independent monetary readings and honest small values');
+// C11: a new snapshot may revise facts, but must keep a valid explicit event.
+const originalPayload=payload;
+const revised=JSON.parse(JSON.stringify(payload));
+revised.data_snapshot_id='synthetic-revision-b';
+revised.seasons[0].directions[0].component_assessments.d2_client_projection.cells.S_external.value_uah_per_ha=-1200;
+s.screen03.payload=revised;s.eventSelectionMode='EXPLICIT_EVENT';s.selectedEventId='old';
+assert.equal(ui.selectedApiSeason().season,2024);
+assert.equal(ui.selectedD2().projection.cells.S_external.value_uah_per_ha,-1200);
+assert.equal(originalPayload.seasons[0].directions[0].component_assessments.d2_client_projection.cells.S_external.value_uah_per_ha,-800,
+  'revalidation must not mutate a previous snapshot');
+// V06/C01: even a malformed binding must not paint another event's money.
+revised.event_bindings[0].season_index=1;
+assert.equal(ui.selectedApiSeason(),null,'a binding to another season is not the selected event');
+assert.equal(ui.selectedD2().selection_state,'INVALID_SELECTED_EVENT');
+revised.event_bindings[0].season_index=0;
+const projection=revised.seasons[0].directions[0].component_assessments.d2_client_projection;
+projection.context.harvest_season=2026;
+assert.equal(ui.selectedD2().selection_state,'UNSUPPORTED_EVENT_VIEW','D2 projection must match the selected event');
+assert(!ui.d2PetalMoneyMarkup(revised.seasons[0].directions[0]).includes('грн/га'),
+  'mismatched projection must not leave old money on the petal');
+assert.equal(ui.decisionDisplayAssessment(revised.seasons[0].directions[0]).state,'UNKNOWN');
+projection.context.harvest_season=2024;
+assert(ui.d2PetalMoneyMarkup(revised.seasons[0].directions[0]).includes('200 грн/га'));
+projection.context.sowing_event_id='foreign-event';
+assert.equal(ui.selectedD2().selection_state,'UNSUPPORTED_EVENT_VIEW');
+delete projection.context.sowing_event_id;
+revised.event_bindings[0].event.input_snapshot_id='stale-snapshot';
+revised.shared_selection.events[0].input_snapshot_id='stale-snapshot';
+assert.equal(ui.selectedApiSeason(),null,'an internally coherent but stale event binding cannot represent a new snapshot');
+delete revised.event_bindings[0].event.input_snapshot_id;
+delete revised.shared_selection.events[0].input_snapshot_id;
+revised.event_bindings.push(revised.event_bindings[0]);
+assert.equal(ui.selectedApiSeason(),null,'duplicate event bindings are ambiguous');
+revised.event_bindings.pop();
+s.screen03.payload=originalPayload;
+(async()=>{
+  // C09: exercise the real asynchronous loader; resolve A after B, then an
+  // older request for the same field after its newer generation.
+  c.С={екран:'not-03'};
+  const pending=[];
+  c.fetch=url=>new Promise(resolve=>pending.push({url,resolve}));
+  const settle=async(index,payload)=>{
+    pending[index].resolve({ok:true,json:async()=>({екран_03:payload})});
+    await new Promise(resolve=>setImmediate(resolve));
+  };
+  const payloadA=JSON.parse(JSON.stringify(originalPayload));
+  const payloadB=JSON.parse(JSON.stringify(originalPayload));
+  payloadA.data_snapshot_id='synthetic-a';payloadB.data_snapshot_id='synthetic-b';
+  s.eventSelectionMode='AUTO_LATEST_TERMINAL';s.selectedEventId=null;
+  s.field='SYNTHETIC-ASYNC-A';s.screen03={fieldId:null,status:'idle',requestId:0};
+  ui.loadScreen03(s.field);
+  s.field='SYNTHETIC-ASYNC-B';ui.loadScreen03(s.field);
+  await settle(1,payloadB);
+  assert.strictEqual(s.screen03.payload,payloadB);
+  await settle(0,payloadA);
+  assert.strictEqual(s.screen03.payload,payloadB,'late field A must not overwrite field B');
+  s.field='SYNTHETIC-ASYNC-C';ui.loadScreen03(s.field);
+  s.screen03={fieldId:null,status:'idle',payload:null,requestId:s.screen03.requestId+1};
+  ui.loadScreen03(s.field);
+  await settle(3,payloadB);await settle(2,payloadA);
+  assert.strictEqual(s.screen03.payload,payloadB,'older request generation must not replace a newer snapshot');
+  console.log('PASS: shared event, invalid selection, revised snapshot, context mismatch, async request guards and independent monetary readings');
+})().catch(error=>{console.error(error);process.exitCode=1;});
