@@ -1,0 +1,66 @@
+{
+  "schema": "fieldfactor.r22.coordination-template/v1",
+  "template_not_a_live_lock": true,
+  "maintainer_lane": "BACKEND_INTEGRATION",
+  "repository": "Dragonfly-erp/Field-Factor",
+  "observed_main_sha": "c7882ece82a3cf96dfb0fc275ccb364e8bae9508",
+  "observed_backend": {
+    "pr": 78,
+    "branch": "work/d2-independent-acceptance-2026-10-17",
+    "head": "8d75609418dc077af577aaccc2a76894529fec49",
+    "observed_state": "open",
+    "sole_writer_confirmed": false
+  },
+  "visual": {
+    "status": "NOT_IDENTIFIED",
+    "pr": null,
+    "branch": null,
+    "head": null,
+    "owner": null,
+    "receipt": null,
+    "reason": "Owner reports another visual session; current branch not positively identified by remote review"
+  },
+  "contract_version": "fieldfactor.r22.shared-selection-contract/v1",
+  "owner_of_shared_register": "TO_ASSIGN_AT_U0",
+  "file_ownership": [
+    {
+      "path_pattern": "app/core/напрями/подія_сівби.py or shared selector adapter",
+      "proposed_owner": "BACKEND_INTEGRATION",
+      "ownership_confirmed": false
+    },
+    {
+      "path_pattern": "app/core/напрями/екран_03.py and server projection",
+      "proposed_owner": "BACKEND_INTEGRATION",
+      "ownership_confirmed": false
+    },
+    {
+      "path_pattern": "app/web/звіт-03.js",
+      "proposed_owner": "VISUAL_LANE",
+      "ownership_confirmed": false
+    },
+    {
+      "path_pattern": "app/web/звіт-03.css",
+      "proposed_owner": "VISUAL_LANE",
+      "ownership_confirmed": false
+    },
+    {
+      "path_pattern": "contract fixtures and cross-lane acceptance",
+      "proposed_owner": "BACKEND_INTEGRATION",
+      "ownership_confirmed": false
+    }
+  ],
+  "handoff_channels": [
+    "existing_project_coordination_register",
+    "per_lane_status_note",
+    "addressed_PR_comment"
+  ],
+  "integration_head_pair": {
+    "backend": null,
+    "visual": null,
+    "tested": false
+  },
+  "local_worktree_paths_ports_and_private_snapshot_paths": "RECORD_LOCALLY_NOT_IN_PUBLIC_PR",
+  "next_action": "U0 discover current writers and refs; do not treat this template as acquired ownership",
+  "merge_main_authorized": false,
+  "install_authorized": false
+}

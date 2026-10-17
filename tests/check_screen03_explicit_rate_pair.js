@@ -5,7 +5,7 @@ const groups=source.indexOf('  const decisionGroups = [');
 const groupsEnd=source.indexOf('\n  ];',groups);
 const start=source.indexOf('  const screen03Labels = {');
 const end=source.indexOf('  function screen03DecisionGraph() {',start);
-const c={Set,Number,String,Object,Array,Math,isFinite,RegExp,Intl,JSON,
+const c={Set,Number,String,Object,Array,Math,isFinite,RegExp,Intl,JSON,state:{assessmentRevision:null},
  esc:v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x])),
  num:(v,d=0)=>Number(v).toLocaleString('uk-UA',{minimumFractionDigits:d,maximumFractionDigits:d})};
 vm.createContext(c);vm.runInContext(source.slice(groups,groupsEnd+5),c);vm.runInContext(source.slice(start,end),c);

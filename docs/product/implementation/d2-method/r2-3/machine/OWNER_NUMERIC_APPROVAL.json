@@ -1,0 +1,185 @@
+{
+  "schema": "fieldfactor.d2.owner-numeric-approval/1.0.0",
+  "decision_id": "FF-D2-OWNER-NUMERIC-2026-10-17-01",
+  "approval_date": "2026-10-17",
+  "approval_origin": "Direct Owner message in this conversation, 2026-10-17",
+  "owner_approval_text_verbatim": "Погоджую OC-01, OC-02, OC-03, G01 і G02 у конкретних числових параметрах, які ти щойно навів, як експертні LOW-правила FieldFactor D2. Підготуй остаточне доповнення до архіву для ChatGPT Work, із моїм погодженням, версіями, контрольними тестами та без втрати попередніх матеріалів. Не дозволяю автоматичний merge або deploy.",
+  "approval_kind": "EXPLICIT_OWNER_CHAT_APPROVAL_NOT_CRYPTOGRAPHIC_SIGNATURE",
+  "decision_status": "OWNER_APPROVED_EXPERT_LOW",
+  "selected_numeric_authority": "D2-NUMERIC/2.0.0",
+  "selected_guard_authority": "fieldfactor.d2.g01-g02.review-addendum/1.0",
+  "effective_binding_version": "fieldfactor.d2.owner-approved-composition/1.0.0",
+  "preserve_previous_artifacts_unchanged": true,
+  "decision_ids": [
+    "OC-01",
+    "OC-02",
+    "OC-03",
+    "G01",
+    "G02"
+  ],
+  "decisions": [
+    {
+      "id": "OC-01",
+      "decision": "APPROVED",
+      "kind": "EXPERT_LOW_PROFILE_AND_RESPONSE",
+      "source_version": "D2-NUMERIC/2.0.0",
+      "source_sha256": "3c0811fb1f99b2fe8623b0bde8126e9aaa29ac11997c2e73334fccbeecdef2a6",
+      "crop_ids": [
+        "MAIZE",
+        "WHEAT_W",
+        "RAPE_W",
+        "SUNFLOWER",
+        "SOY",
+        "RYE_W",
+        "PEA",
+        "BUCKWHEAT"
+      ],
+      "crop_count": 8,
+      "response_node_count": 64,
+      "scope": "Approve the exact existing eight J/S/F profiles and all 64 response nodes as expert LOW numeric rules; preserve coefficients, interpolation, per-crop applicability, evidence, ranges, original data-state and four non-summable S/F local/external readings.",
+      "runtime_caveat": "Owner numerical sign-off does NOT prove target-event input presence, local causal identification, comparator validity, price admissibility, runtime tests, or production deployment."
+    },
+    {
+      "id": "OC-02",
+      "decision": "APPROVED",
+      "kind": "INDEPENDENT_FUTURE_BASE",
+      "source_version": "D2-NUMERIC/2.0.0",
+      "source_sha256": "3c0811fb1f99b2fe8623b0bde8126e9aaa29ac11997c2e73334fccbeecdef2a6",
+      "hierarchy": [
+        "F-BF1 same field × crop historical completed events",
+        "F-BF2 comparable farm peers same crop",
+        "F-BF3 broader farm peers same crop with greater uncertainty"
+      ],
+      "exact_preexisting_settings": {
+        "bf_history_years": 10,
+        "bf_field_min_years": 2,
+        "bf_peer_min_fields": 3,
+        "bf_peer_min_years": 2,
+        "bf_peer_min_rows": 6,
+        "bf_field_envelope_fraction": 0.2,
+        "bf_peer_envelope_fraction": 0.25,
+        "bf_generic_peer_envelope_fraction": 0.3
+      },
+      "scope": "Choose an independent BF before evaluating future responses. Use median and R2 min/central/max uncertainty envelope according to eligible tier. Exclude target event and unavailable/later observations. Never BF=target observed yield by default; never F=−S.",
+      "result_label": "CONDITIONAL_FUTURE_GROSS_SCENARIO_NOT_FORECAST"
+    },
+    {
+      "id": "OC-03",
+      "decision": "APPROVED",
+      "kind": "SOIL_TEMPERATURE_EXPERT_PROXY",
+      "source_version": "D2-NUMERIC/2.0.0",
+      "source_sha256": "3c0811fb1f99b2fe8623b0bde8126e9aaa29ac11997c2e73334fccbeecdef2a6",
+      "daily_air_mean_formula": "(Tmin_C + Tmax_C)/2",
+      "tstar_formula": "((Tmin_C + Tmax_C)/2) - soil_class_offset_C",
+      "offsets_C": {
+        "LIGHT": 1.0,
+        "MEDIUM": 2.0,
+        "HEAVY": 3.0,
+        "UNKNOWN": 2.0
+      },
+      "priority": [
+        "QUALIFIED_MEASURED_SEEDZONE_SOIL_T",
+        "QUALIFIED_MODELLED_TOPSOIL_T",
+        "EXPERT_AIR_TEMPERATURE_PROXY"
+      ],
+      "unknown_soil_rule": "Use k=2°C only as an UNKNOWN central low-confidence scenario and report LIGHT/MEDIUM/HEAVY sensitivity (k=1/2/3°C). Never call a proxy measured Tsoil.",
+      "applies_to": "SPRING thermal thresholds; not autumn G02 Tmean stop."
+    },
+    {
+      "id": "G01",
+      "decision": "APPROVED",
+      "kind": "SPRING_FALSE_ONSET_GUARD",
+      "source_version": "fieldfactor.d2.g01-g02.review-addendum/1.0",
+      "source_sha256": "def01d6291b0dadd341fb8254455044f01f06c58789a8f340d669269e2ac3a16",
+      "crop_ids": [
+        "MAIZE",
+        "SUNFLOWER",
+        "SOY",
+        "PEA",
+        "BUCKWHEAT"
+      ],
+      "parameters": {
+        "lookback_days": 9,
+        "minimum_warm_days": 6,
+        "last_consecutive_days": 3,
+        "relapse_consecutive_days": 4,
+        "relapse_margin_C": 2.0,
+        "relapse_horizon_days": 10
+      },
+      "threshold_rule": "Use already approved per-crop tacc/tcore from R2, no new crop-specific temperature thresholds.",
+      "as_of": "For proposed decision day d, exactly nine completed days d-9 through d-1: at least six at/above threshold and last three of three at/above threshold.",
+      "historical_only": "On completed prior weather years reject a candidate start if at least four consecutive days with T* <= crop threshold-2°C occur within next ten days d through d+9; continue to next candidate. Never use future days for an actual as-of decision or retroactive blame.",
+      "missing": "No interpolated critical days. Return named UNKNOWN/critical gap if required data missing."
+    },
+    {
+      "id": "G02",
+      "decision": "APPROVED",
+      "kind": "AUTUMN_FALSE_TERMINAL_STOP_GUARD",
+      "source_version": "fieldfactor.d2.g01-g02.review-addendum/1.0",
+      "source_sha256": "def01d6291b0dadd341fb8254455044f01f06c58789a8f340d669269e2ac3a16",
+      "crop_ids": [
+        "WHEAT_W",
+        "RAPE_W",
+        "RYE_W"
+      ],
+      "parameters": {
+        "cold_consecutive_days": 7,
+        "cold_threshold_C": 5.0,
+        "search_start": "09-07",
+        "search_latest_start": "12-25",
+        "recovery_consecutive_days": 5,
+        "recovery_threshold_C": 7.0,
+        "minimum_tail_days_to_verify": 14
+      },
+      "historical_only": "On completed prior autumns, candidate is first of seven consecutive daily Tmean<5°C starting no earlier than 07 September. Reject a candidate if five consecutive days of Tmean>=7°C are seen after that 7-day run and by 31 December. Verify at least 14 observed days after the cold run. Do not invent 31 December as end of autumn.",
+      "as_of": "A cold run in the target autumn is observed only; finality cannot be asserted from future weather, and prior completed years inform the decision.",
+      "missing": "No qualified terminal marker => named UNKNOWN/uncertain; missing critical weather never zero."
+    }
+  ],
+  "source_receipt": {
+    "r2_numeric_rules": {
+      "path": "PREVIOUS_R2_2/PREVIOUS_PACKAGE/D2_R2_1_CONTEXT_EXTENSION_2026-10-17/BASELINE_R2/machine/d2_numeric_rules_r2.json",
+      "sha256": "3c0811fb1f99b2fe8623b0bde8126e9aaa29ac11997c2e73334fccbeecdef2a6",
+      "version": "D2-NUMERIC/2.0.0",
+      "immutable": true
+    },
+    "g01_g02_rules": {
+      "path": "PREVIOUS_G01_G02/machine/01_G01_G02_RULES.json",
+      "sha256": "def01d6291b0dadd341fb8254455044f01f06c58789a8f340d669269e2ac3a16",
+      "version": "fieldfactor.d2.g01-g02.review-addendum/1.0",
+      "immutable": true
+    },
+    "source_R2_2_archive": {
+      "path": "ORIGINAL_ARCHIVES/FIELDFACTOR_D1_D2_R2_2_COMPLETE_WORK_PACKAGE_2026-10-17.zip",
+      "sha256": "85af474a367827191dda0fc688ca354792aef9e370715cfa88f066433ddcc9c6",
+      "file_count": 168
+    },
+    "source_G01_G02_archive": {
+      "path": "ORIGINAL_ARCHIVES/FIELDFACTOR_ONE_REVIEW_REPLY_G01_G02_2026-10-17.zip",
+      "sha256": "20ec66d30b2765fc8e3c6246ac2fd9ea486559d94a66e06542e2305a4e5299a1",
+      "file_count": 15
+    }
+  },
+  "semantics": {
+    "approval_is_for_exact_bound_numeric_values": true,
+    "permission_to_implement_in_isolated_branch_and_test": true,
+    "owner_numeric_approval_pending": false,
+    "production_deployment_completed": false,
+    "prod_runtime_switch_automatically_authorized": false,
+    "technical_end_to_end_product_acceptance_performed_here": false,
+    "github_merge_authorized": false,
+    "deploy_authorized": false,
+    "installation_authorized": false,
+    "data_fabrication_authorized": false,
+    "d1_y4_p2_money_formula_changes_authorized": false,
+    "new_independent_monetary_engine_authorized": false,
+    "older_origin_status_pending_is_superseded_only_by_this_approval_overlay": true
+  },
+  "producer_contract": {
+    "numeric_source": "existing R2 json read-only, plus approved guard proposal binding, not a second numeric authority",
+    "current_event_grain": "farm × canonical_field_id × crop × harvest_season × sowing_event_id × input_snapshot",
+    "require_named_missing_reasons": true,
+    "require_real_product_guards_before_reporting_active_J_S_F": true,
+    "merges_and_deployments": "EXPLICIT_SEPARATE_OWNER_GO_REQUIRED"
+  }
+}

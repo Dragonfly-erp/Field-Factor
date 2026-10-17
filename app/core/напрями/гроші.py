@@ -730,7 +730,7 @@ def оцінити_діагностичний_внесок(внесок, вор�
 НЕСПРИЯТЛИВИЙ_КОНТРАСТ = "UNFAVOURABLE_PRACTICE_CONTRIBUTION_POSSIBLE_NEGATIVE"
 
 
-def оцінити_контраст_практики(контраст, ворота):
+def оцінити_контраст_практики(контраст, ворота, *, площа_події_га=None):
     """ЧЕТВЕРТА семантика · ЗНАКОВИЙ контраст записаної практики.
 
     ЧОМУ ОКРЕМА ФУНКЦІЯ, А НЕ ГІЛКА В `оцінити_діагностичний_внесок`.
@@ -796,12 +796,20 @@ def оцінити_контраст_практики(контраст, воро�
     ціна = decimal.Decimal(ворота["price_uah_t"])
     # ЗНАК ПЕРЕЖИВАЄ МНОЖЕННЯ. Жодного `abs`, жодного `max(0, …)`:
     # мінус мусить доїхати до читача мінусом.
-    валова = (decimal.Decimal(str(дельта)) * ціна).quantize(
+    без_округлення = decimal.Decimal(str(дельта)) * ціна
+    валова = без_округлення.quantize(
         decimal.Decimal("0.01"), rounding=decimal.ROUND_HALF_UP)
     вихід["valuation_state"] = ОЦІНЕНО
     вихід["signed_uah_per_ha"] = str(валова)
     вихід["price_uah_t"] = str(ціна)
     вихід["sign_survived_the_multiplication"] = True
+    if площа_події_га is not None:
+        # The caller owns event-area admission. Round each displayed amount
+        # once; multiplying rounded UAH/ha accumulates a spurious area error.
+        площа = decimal.Decimal(str(площа_події_га))
+        if площа.is_finite() and площа > 0:
+            вихід["signed_uah_for_the_event"] = str((без_округлення * площа).quantize(
+                decimal.Decimal("0.01"), rounding=decimal.ROUND_HALF_UP))
     return вихід
 
 

@@ -1,0 +1,101 @@
+{
+  "schema": "fieldfactor.d2.numeric-build-report/v2",
+  "version": "D2-NUMERIC/2.0.0",
+  "date": "2026-10-17",
+  "numeric_specification": "COMPLETE_EXPERT_PROPOSAL_WITH_EXPLICIT_DOMAIN",
+  "production_activation": "NOT_PERFORMED",
+  "owner_numeric_signature": "NOT_FABRICATED",
+  "worksheet_names": [
+    "00_GAPS",
+    "01_J",
+    "02_WEATHER",
+    "03_RESPONSE",
+    "04_BASELINE_S",
+    "05_LOCAL",
+    "06_FUTURE",
+    "07_MONEY",
+    "08_TESTS",
+    "09_CHANGES",
+    "10_OWNER_CHOICES"
+  ],
+  "worksheet_count": 11,
+  "response_nodes": 64,
+  "crops": 8,
+  "table_rows": {
+    "00_GAPS": 16,
+    "01_J": 98,
+    "02_WEATHER": 15,
+    "03_RESPONSE": 64,
+    "04_BASELINE_S": 19,
+    "05_LOCAL": 25,
+    "06_FUTURE": 29,
+    "07_MONEY": 12,
+    "08_TESTS": 42,
+    "09_CHANGES": 225,
+    "10_OWNER_CHOICES": 3
+  },
+  "r1_response_nodes_preserved": 64,
+  "source_registry_entries": 17,
+  "original_source_contrasts_preserved": 17,
+  "numeric_vectors": 24,
+  "independent_decimal_assertions": 512,
+  "reference_behavior_assertions": 731,
+  "special_cases": 18,
+  "special_reference_checked": 13,
+  "special_contract_only_NOT_RUN": 5,
+  "schema_assertions": 623,
+  "excel_formula_count": 821,
+  "excel_numeric_rows_checked": 24,
+  "excel_numeric_rows_PASS": 24,
+  "excel_cached_error_cells": [],
+  "machine_dependency_graph": {
+    "nodes": 29,
+    "edges": 48,
+    "acyclic": true
+  },
+  "synthetic_cube_cells": 128,
+  "all_weather_and_yield_fixtures": "SYNTHETIC_NOT_FARM",
+  "original_integrity": [
+    {
+      "file": "D2_REQUEST_ORIGINAL_2026-10-17.zip",
+      "sha256": "720e192d8541aebdc23e8be22c93adcbde3d24ea8022c3fa39b9d2e25a0f0acb",
+      "unchanged": true
+    },
+    {
+      "file": "D2_matrix_R1_data.json",
+      "sha256": "ad8a8157c2d7e7b24f71f5dba6e85f56e6d36ff450ef5f5b977d689f6fc307f2",
+      "unchanged": true
+    },
+    {
+      "file": "FIELDFACTOR_D2_02_DYNAMIC_MATRIX_R1_2026-10-16.xlsx",
+      "sha256": "5db901172ee5dad3dedb4a8b0c96fa97039388cdb165c7a879f5865f81347013",
+      "unchanged": true
+    },
+    {
+      "file": "FIELDFACTOR_D2_01_SOWING_WINDOW_METHOD_DRAFT_2026-10-16.md",
+      "sha256": "fad3ebb0971e91c5dbfa352b2bb0046e357ff87e51490d7d9ca63c4393463afd",
+      "unchanged": true
+    },
+    {
+      "file": "FIELDFACTOR_D2_03_EVIDENCE_PHYSICAL_MONEY_METHOD_R1_2026-10-16.md",
+      "sha256": "129925598b25d967e2115e1c52fae938147ccb22b3e31bb6926fec5df503c88d",
+      "unchanged": true
+    }
+  ],
+  "input_zip_sha256": "720e192d8541aebdc23e8be22c93adcbde3d24ea8022c3fa39b9d2e25a0f0acb",
+  "not_run": [
+    "actual private farm pipeline",
+    "actual 1991–2024 weather replay",
+    "production UI/API",
+    "Windows acceptance",
+    "agronomic local calibration",
+    "GitHub merge/deploy"
+  ],
+  "notes": [
+    "Counts 132/22/110 and real weather coverage are inherited from supplied audit, not recounted.",
+    "Numerical agreement verifies implementation of explicit assumptions, not scientific truth of coefficients.",
+    "Independent Decimal arithmetic does not call reference_calculator; behavioral checks do.",
+    "Current-policy scenario and out-of-sample rolling validation have separate modes.",
+    "Excel formulas reproduce the 24 fixed-input vectors; parameter-source/soil sensitivity is separately specified and reference-checked."
+  ]
+}

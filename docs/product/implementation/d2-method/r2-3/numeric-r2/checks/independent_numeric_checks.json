@@ -1,0 +1,3074 @@
+[
+  {
+    "id": "T-MAIZE-S_EARLY-low-qA",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-MAIZE-S_EARLY-low-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-MAIZE-S_EARLY-low-effect",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-MAIZE-S_EARLY-central-qA",
+    "passed": true,
+    "actual": 0.98,
+    "expected": 0.98
+  },
+  {
+    "id": "T-MAIZE-S_EARLY-central-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-MAIZE-S_EARLY-central-effect",
+    "passed": true,
+    "actual": -0.16326530612244916,
+    "expected": -0.16326530612244897
+  },
+  {
+    "id": "T-MAIZE-S_EARLY-high-qA",
+    "passed": true,
+    "actual": 0.96,
+    "expected": 0.96
+  },
+  {
+    "id": "T-MAIZE-S_EARLY-high-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-MAIZE-S_EARLY-high-effect",
+    "passed": true,
+    "actual": -0.3333333333333339,
+    "expected": -0.3333333333333333
+  },
+  {
+    "id": "T-MAIZE-S_EARLY-central",
+    "passed": true,
+    "actual": -0.16326530612244916,
+    "expected": -0.16326530612244897
+  },
+  {
+    "id": "T-MAIZE-S_EARLY-min",
+    "passed": true,
+    "actual": -0.3333333333333339,
+    "expected": -0.3333333333333333
+  },
+  {
+    "id": "T-MAIZE-S_EARLY-max",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-MAIZE-S_EARLY-min-uah_ha",
+    "passed": true,
+    "actual": -2666.6666666666715,
+    "expected": -2666.6666666666665
+  },
+  {
+    "id": "T-MAIZE-S_EARLY-min-uah_event",
+    "passed": true,
+    "actual": -106666.66666666686,
+    "expected": -106666.66666666667
+  },
+  {
+    "id": "T-MAIZE-S_EARLY-central-uah_ha",
+    "passed": true,
+    "actual": -1306.1224489795932,
+    "expected": -1306.1224489795918
+  },
+  {
+    "id": "T-MAIZE-S_EARLY-central-uah_event",
+    "passed": true,
+    "actual": -52244.89795918373,
+    "expected": -52244.897959183676
+  },
+  {
+    "id": "T-MAIZE-S_EARLY-max-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-MAIZE-S_EARLY-max-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-MAIZE-S_LATE-low-qA",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-MAIZE-S_LATE-low-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-MAIZE-S_LATE-low-effect",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-MAIZE-S_LATE-central-qA",
+    "passed": true,
+    "actual": 0.9299999999999999,
+    "expected": 0.93
+  },
+  {
+    "id": "T-MAIZE-S_LATE-central-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-MAIZE-S_LATE-central-effect",
+    "passed": true,
+    "actual": -0.6021505376344098,
+    "expected": -0.6021505376344086
+  },
+  {
+    "id": "T-MAIZE-S_LATE-high-qA",
+    "passed": true,
+    "actual": 0.86,
+    "expected": 0.86
+  },
+  {
+    "id": "T-MAIZE-S_LATE-high-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-MAIZE-S_LATE-high-effect",
+    "passed": true,
+    "actual": -1.3023255813953494,
+    "expected": -1.302325581395349
+  },
+  {
+    "id": "T-MAIZE-S_LATE-central",
+    "passed": true,
+    "actual": -0.6021505376344098,
+    "expected": -0.6021505376344086
+  },
+  {
+    "id": "T-MAIZE-S_LATE-min",
+    "passed": true,
+    "actual": -1.3023255813953494,
+    "expected": -1.302325581395349
+  },
+  {
+    "id": "T-MAIZE-S_LATE-max",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-MAIZE-S_LATE-min-uah_ha",
+    "passed": true,
+    "actual": -10418.604651162796,
+    "expected": -10418.60465116279
+  },
+  {
+    "id": "T-MAIZE-S_LATE-min-uah_event",
+    "passed": true,
+    "actual": -416744.1860465118,
+    "expected": -416744.18604651163
+  },
+  {
+    "id": "T-MAIZE-S_LATE-central-uah_ha",
+    "passed": true,
+    "actual": -4817.204301075279,
+    "expected": -4817.204301075269
+  },
+  {
+    "id": "T-MAIZE-S_LATE-central-uah_event",
+    "passed": true,
+    "actual": -192688.17204301115,
+    "expected": -192688.17204301077
+  },
+  {
+    "id": "T-MAIZE-S_LATE-max-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-MAIZE-S_LATE-max-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-MAIZE-F-independent_BF",
+    "passed": true,
+    "actual": 9.0,
+    "expected": 9.0
+  },
+  {
+    "id": "T-MAIZE-F-2011-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-MAIZE-F-2011-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-MAIZE-F-2012-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-MAIZE-F-2012-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-MAIZE-F-2013-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-MAIZE-F-2013-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-MAIZE-F-2011-central-q0",
+    "passed": true,
+    "actual": 0.9828571428571429,
+    "expected": 0.9828571428571429
+  },
+  {
+    "id": "T-MAIZE-F-2011-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-MAIZE-F-2012-central-q0",
+    "passed": true,
+    "actual": 0.9585714285714286,
+    "expected": 0.9585714285714285
+  },
+  {
+    "id": "T-MAIZE-F-2012-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-MAIZE-F-2013-central-q0",
+    "passed": true,
+    "actual": 0.9742857142857143,
+    "expected": 0.9742857142857143
+  },
+  {
+    "id": "T-MAIZE-F-2013-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-MAIZE-F-2011-high-q0",
+    "passed": true,
+    "actual": 0.9657142857142857,
+    "expected": 0.9657142857142857
+  },
+  {
+    "id": "T-MAIZE-F-2011-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-MAIZE-F-2012-high-q0",
+    "passed": true,
+    "actual": 0.9171428571428571,
+    "expected": 0.9171428571428571
+  },
+  {
+    "id": "T-MAIZE-F-2012-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-MAIZE-F-2013-high-q0",
+    "passed": true,
+    "actual": 0.9485714285714286,
+    "expected": 0.9485714285714286
+  },
+  {
+    "id": "T-MAIZE-F-2013-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-MAIZE-F-central",
+    "passed": true,
+    "actual": 0.25285714285714256,
+    "expected": 0.25285714285714284
+  },
+  {
+    "id": "T-MAIZE-F-min",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-MAIZE-F-max",
+    "passed": true,
+    "actual": 0.6068571428571424,
+    "expected": 0.6068571428571428
+  },
+  {
+    "id": "T-MAIZE-F-min-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-MAIZE-F-min-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-MAIZE-F-central-uah_ha",
+    "passed": true,
+    "actual": 2022.8571428571404,
+    "expected": 2022.857142857143
+  },
+  {
+    "id": "T-MAIZE-F-central-uah_event",
+    "passed": true,
+    "actual": 80914.28571428562,
+    "expected": 80914.28571428571
+  },
+  {
+    "id": "T-MAIZE-F-max-uah_ha",
+    "passed": true,
+    "actual": 4854.8571428571395,
+    "expected": 4854.857142857142
+  },
+  {
+    "id": "T-MAIZE-F-max-uah_event",
+    "passed": true,
+    "actual": 194194.28571428556,
+    "expected": 194194.2857142857
+  },
+  {
+    "id": "T-WHEAT_W-S_EARLY-low-qA",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-WHEAT_W-S_EARLY-low-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-WHEAT_W-S_EARLY-low-effect",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-WHEAT_W-S_EARLY-central-qA",
+    "passed": true,
+    "actual": 0.99,
+    "expected": 0.99
+  },
+  {
+    "id": "T-WHEAT_W-S_EARLY-central-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-WHEAT_W-S_EARLY-central-effect",
+    "passed": true,
+    "actual": -0.060606060606060996,
+    "expected": -0.06060606060606061
+  },
+  {
+    "id": "T-WHEAT_W-S_EARLY-high-qA",
+    "passed": true,
+    "actual": 0.98,
+    "expected": 0.98
+  },
+  {
+    "id": "T-WHEAT_W-S_EARLY-high-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-WHEAT_W-S_EARLY-high-effect",
+    "passed": true,
+    "actual": -0.12244897959183687,
+    "expected": -0.12244897959183673
+  },
+  {
+    "id": "T-WHEAT_W-S_EARLY-central",
+    "passed": true,
+    "actual": -0.060606060606060996,
+    "expected": -0.06060606060606061
+  },
+  {
+    "id": "T-WHEAT_W-S_EARLY-min",
+    "passed": true,
+    "actual": -0.12244897959183687,
+    "expected": -0.12244897959183673
+  },
+  {
+    "id": "T-WHEAT_W-S_EARLY-max",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-WHEAT_W-S_EARLY-min-uah_ha",
+    "passed": true,
+    "actual": -979.591836734695,
+    "expected": -979.5918367346939
+  },
+  {
+    "id": "T-WHEAT_W-S_EARLY-min-uah_event",
+    "passed": true,
+    "actual": -39183.6734693878,
+    "expected": -39183.67346938775
+  },
+  {
+    "id": "T-WHEAT_W-S_EARLY-central-uah_ha",
+    "passed": true,
+    "actual": -484.84848484848794,
+    "expected": -484.8484848484849
+  },
+  {
+    "id": "T-WHEAT_W-S_EARLY-central-uah_event",
+    "passed": true,
+    "actual": -19393.939393939516,
+    "expected": -19393.939393939392
+  },
+  {
+    "id": "T-WHEAT_W-S_EARLY-max-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-WHEAT_W-S_EARLY-max-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-WHEAT_W-S_LATE-low-qA",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-WHEAT_W-S_LATE-low-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-WHEAT_W-S_LATE-low-effect",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-WHEAT_W-S_LATE-central-qA",
+    "passed": true,
+    "actual": 0.94,
+    "expected": 0.94
+  },
+  {
+    "id": "T-WHEAT_W-S_LATE-central-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-WHEAT_W-S_LATE-central-effect",
+    "passed": true,
+    "actual": -0.3829787234042552,
+    "expected": -0.3829787234042553
+  },
+  {
+    "id": "T-WHEAT_W-S_LATE-high-qA",
+    "passed": true,
+    "actual": 0.88,
+    "expected": 0.88
+  },
+  {
+    "id": "T-WHEAT_W-S_LATE-high-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-WHEAT_W-S_LATE-high-effect",
+    "passed": true,
+    "actual": -0.8181818181818188,
+    "expected": -0.8181818181818182
+  },
+  {
+    "id": "T-WHEAT_W-S_LATE-central",
+    "passed": true,
+    "actual": -0.3829787234042552,
+    "expected": -0.3829787234042553
+  },
+  {
+    "id": "T-WHEAT_W-S_LATE-min",
+    "passed": true,
+    "actual": -0.8181818181818188,
+    "expected": -0.8181818181818182
+  },
+  {
+    "id": "T-WHEAT_W-S_LATE-max",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-WHEAT_W-S_LATE-min-uah_ha",
+    "passed": true,
+    "actual": -6545.4545454545505,
+    "expected": -6545.454545454545
+  },
+  {
+    "id": "T-WHEAT_W-S_LATE-min-uah_event",
+    "passed": true,
+    "actual": -261818.18181818203,
+    "expected": -261818.18181818182
+  },
+  {
+    "id": "T-WHEAT_W-S_LATE-central-uah_ha",
+    "passed": true,
+    "actual": -3063.8297872340418,
+    "expected": -3063.8297872340427
+  },
+  {
+    "id": "T-WHEAT_W-S_LATE-central-uah_event",
+    "passed": true,
+    "actual": -122553.19148936166,
+    "expected": -122553.1914893617
+  },
+  {
+    "id": "T-WHEAT_W-S_LATE-max-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-WHEAT_W-S_LATE-max-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-WHEAT_W-F-independent_BF",
+    "passed": true,
+    "actual": 7.0,
+    "expected": 7.0
+  },
+  {
+    "id": "T-WHEAT_W-F-2011-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-WHEAT_W-F-2011-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-WHEAT_W-F-2012-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-WHEAT_W-F-2012-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-WHEAT_W-F-2013-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-WHEAT_W-F-2013-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-WHEAT_W-F-2011-central-q0",
+    "passed": true,
+    "actual": 0.9571428571428572,
+    "expected": 0.9571428571428572
+  },
+  {
+    "id": "T-WHEAT_W-F-2011-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-WHEAT_W-F-2012-central-q0",
+    "passed": true,
+    "actual": 0.9785714285714285,
+    "expected": 0.9785714285714285
+  },
+  {
+    "id": "T-WHEAT_W-F-2012-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-WHEAT_W-F-2013-central-q0",
+    "passed": true,
+    "actual": 0.9657142857142857,
+    "expected": 0.9657142857142857
+  },
+  {
+    "id": "T-WHEAT_W-F-2013-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-WHEAT_W-F-2011-high-q0",
+    "passed": true,
+    "actual": 0.9142857142857143,
+    "expected": 0.9142857142857143
+  },
+  {
+    "id": "T-WHEAT_W-F-2011-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-WHEAT_W-F-2012-high-q0",
+    "passed": true,
+    "actual": 0.9571428571428572,
+    "expected": 0.9571428571428572
+  },
+  {
+    "id": "T-WHEAT_W-F-2012-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-WHEAT_W-F-2013-high-q0",
+    "passed": true,
+    "actual": 0.9314285714285714,
+    "expected": 0.9314285714285714
+  },
+  {
+    "id": "T-WHEAT_W-F-2013-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-WHEAT_W-F-central",
+    "passed": true,
+    "actual": 0.2299999999999999,
+    "expected": 0.23
+  },
+  {
+    "id": "T-WHEAT_W-F-min",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-WHEAT_W-F-max",
+    "passed": true,
+    "actual": 0.5520000000000002,
+    "expected": 0.552
+  },
+  {
+    "id": "T-WHEAT_W-F-min-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-WHEAT_W-F-min-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-WHEAT_W-F-central-uah_ha",
+    "passed": true,
+    "actual": 1839.999999999999,
+    "expected": 1840.0
+  },
+  {
+    "id": "T-WHEAT_W-F-central-uah_event",
+    "passed": true,
+    "actual": 73599.99999999997,
+    "expected": 73600.0
+  },
+  {
+    "id": "T-WHEAT_W-F-max-uah_ha",
+    "passed": true,
+    "actual": 4416.000000000001,
+    "expected": 4416.0
+  },
+  {
+    "id": "T-WHEAT_W-F-max-uah_event",
+    "passed": true,
+    "actual": 176640.00000000003,
+    "expected": 176640.0
+  },
+  {
+    "id": "T-RAPE_W-S_EARLY-low-qA",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RAPE_W-S_EARLY-low-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RAPE_W-S_EARLY-low-effect",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RAPE_W-S_EARLY-central-qA",
+    "passed": true,
+    "actual": 0.99,
+    "expected": 0.99
+  },
+  {
+    "id": "T-RAPE_W-S_EARLY-central-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RAPE_W-S_EARLY-central-effect",
+    "passed": true,
+    "actual": -0.03232323232323253,
+    "expected": -0.03232323232323232
+  },
+  {
+    "id": "T-RAPE_W-S_EARLY-high-qA",
+    "passed": true,
+    "actual": 0.98,
+    "expected": 0.98
+  },
+  {
+    "id": "T-RAPE_W-S_EARLY-high-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RAPE_W-S_EARLY-high-effect",
+    "passed": true,
+    "actual": -0.06530612244897967,
+    "expected": -0.0653061224489796
+  },
+  {
+    "id": "T-RAPE_W-S_EARLY-central",
+    "passed": true,
+    "actual": -0.03232323232323253,
+    "expected": -0.03232323232323232
+  },
+  {
+    "id": "T-RAPE_W-S_EARLY-min",
+    "passed": true,
+    "actual": -0.06530612244897967,
+    "expected": -0.0653061224489796
+  },
+  {
+    "id": "T-RAPE_W-S_EARLY-max",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RAPE_W-S_EARLY-min-uah_ha",
+    "passed": true,
+    "actual": -522.4489795918373,
+    "expected": -522.4489795918367
+  },
+  {
+    "id": "T-RAPE_W-S_EARLY-min-uah_event",
+    "passed": true,
+    "actual": -20897.95918367349,
+    "expected": -20897.95918367347
+  },
+  {
+    "id": "T-RAPE_W-S_EARLY-central-uah_ha",
+    "passed": true,
+    "actual": -258.58585858586025,
+    "expected": -258.5858585858586
+  },
+  {
+    "id": "T-RAPE_W-S_EARLY-central-uah_event",
+    "passed": true,
+    "actual": -10343.43434343441,
+    "expected": -10343.434343434343
+  },
+  {
+    "id": "T-RAPE_W-S_EARLY-max-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RAPE_W-S_EARLY-max-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RAPE_W-S_LATE-low-qA",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RAPE_W-S_LATE-low-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RAPE_W-S_LATE-low-effect",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RAPE_W-S_LATE-central-qA",
+    "passed": true,
+    "actual": 0.9299999999999999,
+    "expected": 0.93
+  },
+  {
+    "id": "T-RAPE_W-S_LATE-central-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RAPE_W-S_LATE-central-effect",
+    "passed": true,
+    "actual": -0.24086021505376395,
+    "expected": -0.24086021505376345
+  },
+  {
+    "id": "T-RAPE_W-S_LATE-high-qA",
+    "passed": true,
+    "actual": 0.86,
+    "expected": 0.86
+  },
+  {
+    "id": "T-RAPE_W-S_LATE-high-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RAPE_W-S_LATE-high-effect",
+    "passed": true,
+    "actual": -0.5209302325581397,
+    "expected": -0.5209302325581395
+  },
+  {
+    "id": "T-RAPE_W-S_LATE-central",
+    "passed": true,
+    "actual": -0.24086021505376395,
+    "expected": -0.24086021505376345
+  },
+  {
+    "id": "T-RAPE_W-S_LATE-min",
+    "passed": true,
+    "actual": -0.5209302325581397,
+    "expected": -0.5209302325581395
+  },
+  {
+    "id": "T-RAPE_W-S_LATE-max",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RAPE_W-S_LATE-min-uah_ha",
+    "passed": true,
+    "actual": -4167.441860465118,
+    "expected": -4167.441860465116
+  },
+  {
+    "id": "T-RAPE_W-S_LATE-min-uah_event",
+    "passed": true,
+    "actual": -166697.67441860473,
+    "expected": -166697.67441860464
+  },
+  {
+    "id": "T-RAPE_W-S_LATE-central-uah_ha",
+    "passed": true,
+    "actual": -1926.8817204301117,
+    "expected": -1926.8817204301076
+  },
+  {
+    "id": "T-RAPE_W-S_LATE-central-uah_event",
+    "passed": true,
+    "actual": -77075.26881720447,
+    "expected": -77075.2688172043
+  },
+  {
+    "id": "T-RAPE_W-S_LATE-max-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RAPE_W-S_LATE-max-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RAPE_W-F-independent_BF",
+    "passed": true,
+    "actual": 3.6,
+    "expected": 3.6
+  },
+  {
+    "id": "T-RAPE_W-F-2011-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RAPE_W-F-2011-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RAPE_W-F-2012-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RAPE_W-F-2012-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RAPE_W-F-2013-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RAPE_W-F-2013-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RAPE_W-F-2011-central-q0",
+    "passed": true,
+    "actual": 0.9585714285714286,
+    "expected": 0.9585714285714285
+  },
+  {
+    "id": "T-RAPE_W-F-2011-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RAPE_W-F-2012-central-q0",
+    "passed": true,
+    "actual": 0.9828571428571429,
+    "expected": 0.9828571428571429
+  },
+  {
+    "id": "T-RAPE_W-F-2012-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RAPE_W-F-2013-central-q0",
+    "passed": true,
+    "actual": 0.9642857142857143,
+    "expected": 0.9642857142857143
+  },
+  {
+    "id": "T-RAPE_W-F-2013-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RAPE_W-F-2011-high-q0",
+    "passed": true,
+    "actual": 0.9171428571428571,
+    "expected": 0.9171428571428571
+  },
+  {
+    "id": "T-RAPE_W-F-2011-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RAPE_W-F-2012-high-q0",
+    "passed": true,
+    "actual": 0.9657142857142857,
+    "expected": 0.9657142857142857
+  },
+  {
+    "id": "T-RAPE_W-F-2012-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RAPE_W-F-2013-high-q0",
+    "passed": true,
+    "actual": 0.9285714285714286,
+    "expected": 0.9285714285714286
+  },
+  {
+    "id": "T-RAPE_W-F-2013-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RAPE_W-F-central",
+    "passed": true,
+    "actual": 0.11314285714285703,
+    "expected": 0.11314285714285714
+  },
+  {
+    "id": "T-RAPE_W-F-min",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RAPE_W-F-max",
+    "passed": true,
+    "actual": 0.2715428571428571,
+    "expected": 0.27154285714285714
+  },
+  {
+    "id": "T-RAPE_W-F-min-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RAPE_W-F-min-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RAPE_W-F-central-uah_ha",
+    "passed": true,
+    "actual": 905.1428571428562,
+    "expected": 905.1428571428572
+  },
+  {
+    "id": "T-RAPE_W-F-central-uah_event",
+    "passed": true,
+    "actual": 36205.714285714246,
+    "expected": 36205.71428571429
+  },
+  {
+    "id": "T-RAPE_W-F-max-uah_ha",
+    "passed": true,
+    "actual": 2172.3428571428567,
+    "expected": 2172.342857142857
+  },
+  {
+    "id": "T-RAPE_W-F-max-uah_event",
+    "passed": true,
+    "actual": 86893.71428571426,
+    "expected": 86893.71428571429
+  },
+  {
+    "id": "T-SUNFLOWER-S_EARLY-low-qA",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SUNFLOWER-S_EARLY-low-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SUNFLOWER-S_EARLY-low-effect",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SUNFLOWER-S_EARLY-central-qA",
+    "passed": true,
+    "actual": 0.98,
+    "expected": 0.98
+  },
+  {
+    "id": "T-SUNFLOWER-S_EARLY-central-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SUNFLOWER-S_EARLY-central-effect",
+    "passed": true,
+    "actual": -0.061224489795918435,
+    "expected": -0.061224489795918366
+  },
+  {
+    "id": "T-SUNFLOWER-S_EARLY-high-qA",
+    "passed": true,
+    "actual": 0.96,
+    "expected": 0.96
+  },
+  {
+    "id": "T-SUNFLOWER-S_EARLY-high-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SUNFLOWER-S_EARLY-high-effect",
+    "passed": true,
+    "actual": -0.12500000000000022,
+    "expected": -0.125
+  },
+  {
+    "id": "T-SUNFLOWER-S_EARLY-central",
+    "passed": true,
+    "actual": -0.061224489795918435,
+    "expected": -0.061224489795918366
+  },
+  {
+    "id": "T-SUNFLOWER-S_EARLY-min",
+    "passed": true,
+    "actual": -0.12500000000000022,
+    "expected": -0.125
+  },
+  {
+    "id": "T-SUNFLOWER-S_EARLY-max",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SUNFLOWER-S_EARLY-min-uah_ha",
+    "passed": true,
+    "actual": -1000.0000000000018,
+    "expected": -1000.0
+  },
+  {
+    "id": "T-SUNFLOWER-S_EARLY-min-uah_event",
+    "passed": true,
+    "actual": -40000.00000000007,
+    "expected": -40000.0
+  },
+  {
+    "id": "T-SUNFLOWER-S_EARLY-central-uah_ha",
+    "passed": true,
+    "actual": -489.7959183673475,
+    "expected": -489.7959183673469
+  },
+  {
+    "id": "T-SUNFLOWER-S_EARLY-central-uah_event",
+    "passed": true,
+    "actual": -19591.8367346939,
+    "expected": -19591.836734693876
+  },
+  {
+    "id": "T-SUNFLOWER-S_EARLY-max-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SUNFLOWER-S_EARLY-max-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SUNFLOWER-S_LATE-low-qA",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SUNFLOWER-S_LATE-low-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SUNFLOWER-S_LATE-low-effect",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SUNFLOWER-S_LATE-central-qA",
+    "passed": true,
+    "actual": 0.91,
+    "expected": 0.91
+  },
+  {
+    "id": "T-SUNFLOWER-S_LATE-central-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SUNFLOWER-S_LATE-central-effect",
+    "passed": true,
+    "actual": -0.2967032967032963,
+    "expected": -0.2967032967032967
+  },
+  {
+    "id": "T-SUNFLOWER-S_LATE-high-qA",
+    "passed": true,
+    "actual": 0.8200000000000001,
+    "expected": 0.82
+  },
+  {
+    "id": "T-SUNFLOWER-S_LATE-high-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SUNFLOWER-S_LATE-high-effect",
+    "passed": true,
+    "actual": -0.6585365853658536,
+    "expected": -0.6585365853658537
+  },
+  {
+    "id": "T-SUNFLOWER-S_LATE-central",
+    "passed": true,
+    "actual": -0.2967032967032963,
+    "expected": -0.2967032967032967
+  },
+  {
+    "id": "T-SUNFLOWER-S_LATE-min",
+    "passed": true,
+    "actual": -0.6585365853658536,
+    "expected": -0.6585365853658537
+  },
+  {
+    "id": "T-SUNFLOWER-S_LATE-max",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SUNFLOWER-S_LATE-min-uah_ha",
+    "passed": true,
+    "actual": -5268.292682926829,
+    "expected": -5268.292682926829
+  },
+  {
+    "id": "T-SUNFLOWER-S_LATE-min-uah_event",
+    "passed": true,
+    "actual": -210731.70731707316,
+    "expected": -210731.70731707316
+  },
+  {
+    "id": "T-SUNFLOWER-S_LATE-central-uah_ha",
+    "passed": true,
+    "actual": -2373.6263736263704,
+    "expected": -2373.6263736263736
+  },
+  {
+    "id": "T-SUNFLOWER-S_LATE-central-uah_event",
+    "passed": true,
+    "actual": -94945.05494505481,
+    "expected": -94945.05494505494
+  },
+  {
+    "id": "T-SUNFLOWER-S_LATE-max-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SUNFLOWER-S_LATE-max-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SUNFLOWER-F-independent_BF",
+    "passed": true,
+    "actual": 3.4,
+    "expected": 3.4
+  },
+  {
+    "id": "T-SUNFLOWER-F-2011-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SUNFLOWER-F-2011-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SUNFLOWER-F-2012-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SUNFLOWER-F-2012-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SUNFLOWER-F-2013-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SUNFLOWER-F-2013-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SUNFLOWER-F-2011-central-q0",
+    "passed": true,
+    "actual": 0.9771428571428571,
+    "expected": 0.9771428571428571
+  },
+  {
+    "id": "T-SUNFLOWER-F-2011-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SUNFLOWER-F-2012-central-q0",
+    "passed": true,
+    "actual": 0.9457142857142857,
+    "expected": 0.9457142857142857
+  },
+  {
+    "id": "T-SUNFLOWER-F-2012-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SUNFLOWER-F-2013-central-q0",
+    "passed": true,
+    "actual": 0.9657142857142857,
+    "expected": 0.9657142857142857
+  },
+  {
+    "id": "T-SUNFLOWER-F-2013-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SUNFLOWER-F-2011-high-q0",
+    "passed": true,
+    "actual": 0.9542857142857143,
+    "expected": 0.9542857142857143
+  },
+  {
+    "id": "T-SUNFLOWER-F-2011-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SUNFLOWER-F-2012-high-q0",
+    "passed": true,
+    "actual": 0.8914285714285715,
+    "expected": 0.8914285714285715
+  },
+  {
+    "id": "T-SUNFLOWER-F-2012-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SUNFLOWER-F-2013-high-q0",
+    "passed": true,
+    "actual": 0.9314285714285714,
+    "expected": 0.9314285714285714
+  },
+  {
+    "id": "T-SUNFLOWER-F-2013-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SUNFLOWER-F-central",
+    "passed": true,
+    "actual": 0.12628571428571428,
+    "expected": 0.12628571428571428
+  },
+  {
+    "id": "T-SUNFLOWER-F-min",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SUNFLOWER-F-max",
+    "passed": true,
+    "actual": 0.3030857142857143,
+    "expected": 0.3030857142857143
+  },
+  {
+    "id": "T-SUNFLOWER-F-min-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SUNFLOWER-F-min-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SUNFLOWER-F-central-uah_ha",
+    "passed": true,
+    "actual": 1010.2857142857142,
+    "expected": 1010.2857142857143
+  },
+  {
+    "id": "T-SUNFLOWER-F-central-uah_event",
+    "passed": true,
+    "actual": 40411.428571428565,
+    "expected": 40411.42857142857
+  },
+  {
+    "id": "T-SUNFLOWER-F-max-uah_ha",
+    "passed": true,
+    "actual": 2424.6857142857143,
+    "expected": 2424.6857142857143
+  },
+  {
+    "id": "T-SUNFLOWER-F-max-uah_event",
+    "passed": true,
+    "actual": 96987.42857142858,
+    "expected": 96987.42857142857
+  },
+  {
+    "id": "T-SOY-S_EARLY-low-qA",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SOY-S_EARLY-low-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SOY-S_EARLY-low-effect",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SOY-S_EARLY-central-qA",
+    "passed": true,
+    "actual": 0.97,
+    "expected": 0.97
+  },
+  {
+    "id": "T-SOY-S_EARLY-central-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SOY-S_EARLY-central-effect",
+    "passed": true,
+    "actual": -0.0865979381443302,
+    "expected": -0.0865979381443299
+  },
+  {
+    "id": "T-SOY-S_EARLY-high-qA",
+    "passed": true,
+    "actual": 0.94,
+    "expected": 0.94
+  },
+  {
+    "id": "T-SOY-S_EARLY-high-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SOY-S_EARLY-high-effect",
+    "passed": true,
+    "actual": -0.17872340425531907,
+    "expected": -0.17872340425531916
+  },
+  {
+    "id": "T-SOY-S_EARLY-central",
+    "passed": true,
+    "actual": -0.0865979381443302,
+    "expected": -0.0865979381443299
+  },
+  {
+    "id": "T-SOY-S_EARLY-min",
+    "passed": true,
+    "actual": -0.17872340425531907,
+    "expected": -0.17872340425531916
+  },
+  {
+    "id": "T-SOY-S_EARLY-max",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SOY-S_EARLY-min-uah_ha",
+    "passed": true,
+    "actual": -1429.7872340425527,
+    "expected": -1429.787234042553
+  },
+  {
+    "id": "T-SOY-S_EARLY-min-uah_event",
+    "passed": true,
+    "actual": -57191.48936170211,
+    "expected": -57191.48936170213
+  },
+  {
+    "id": "T-SOY-S_EARLY-central-uah_ha",
+    "passed": true,
+    "actual": -692.7835051546416,
+    "expected": -692.7835051546392
+  },
+  {
+    "id": "T-SOY-S_EARLY-central-uah_event",
+    "passed": true,
+    "actual": -27711.340206185665,
+    "expected": -27711.340206185567
+  },
+  {
+    "id": "T-SOY-S_EARLY-max-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SOY-S_EARLY-max-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SOY-S_LATE-low-qA",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SOY-S_LATE-low-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SOY-S_LATE-low-effect",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SOY-S_LATE-central-qA",
+    "passed": true,
+    "actual": 0.9299999999999999,
+    "expected": 0.93
+  },
+  {
+    "id": "T-SOY-S_LATE-central-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SOY-S_LATE-central-effect",
+    "passed": true,
+    "actual": -0.21075268817204343,
+    "expected": -0.210752688172043
+  },
+  {
+    "id": "T-SOY-S_LATE-high-qA",
+    "passed": true,
+    "actual": 0.86,
+    "expected": 0.86
+  },
+  {
+    "id": "T-SOY-S_LATE-high-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SOY-S_LATE-high-effect",
+    "passed": true,
+    "actual": -0.4558139534883722,
+    "expected": -0.4558139534883721
+  },
+  {
+    "id": "T-SOY-S_LATE-central",
+    "passed": true,
+    "actual": -0.21075268817204343,
+    "expected": -0.210752688172043
+  },
+  {
+    "id": "T-SOY-S_LATE-min",
+    "passed": true,
+    "actual": -0.4558139534883722,
+    "expected": -0.4558139534883721
+  },
+  {
+    "id": "T-SOY-S_LATE-max",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SOY-S_LATE-min-uah_ha",
+    "passed": true,
+    "actual": -3646.511627906978,
+    "expected": -3646.5116279069766
+  },
+  {
+    "id": "T-SOY-S_LATE-min-uah_event",
+    "passed": true,
+    "actual": -145860.4651162791,
+    "expected": -145860.46511627908
+  },
+  {
+    "id": "T-SOY-S_LATE-central-uah_ha",
+    "passed": true,
+    "actual": -1686.0215053763475,
+    "expected": -1686.021505376344
+  },
+  {
+    "id": "T-SOY-S_LATE-central-uah_event",
+    "passed": true,
+    "actual": -67440.8602150539,
+    "expected": -67440.86021505376
+  },
+  {
+    "id": "T-SOY-S_LATE-max-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SOY-S_LATE-max-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SOY-F-independent_BF",
+    "passed": true,
+    "actual": 3.2,
+    "expected": 3.2
+  },
+  {
+    "id": "T-SOY-F-2011-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SOY-F-2011-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SOY-F-2012-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SOY-F-2012-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SOY-F-2013-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SOY-F-2013-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SOY-F-2011-central-q0",
+    "passed": true,
+    "actual": 0.9828571428571429,
+    "expected": 0.9828571428571429
+  },
+  {
+    "id": "T-SOY-F-2011-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SOY-F-2012-central-q0",
+    "passed": true,
+    "actual": 0.9528571428571428,
+    "expected": 0.9528571428571428
+  },
+  {
+    "id": "T-SOY-F-2012-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SOY-F-2013-central-q0",
+    "passed": true,
+    "actual": 0.9742857142857143,
+    "expected": 0.9742857142857143
+  },
+  {
+    "id": "T-SOY-F-2013-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SOY-F-2011-high-q0",
+    "passed": true,
+    "actual": 0.9657142857142857,
+    "expected": 0.9657142857142857
+  },
+  {
+    "id": "T-SOY-F-2011-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SOY-F-2012-high-q0",
+    "passed": true,
+    "actual": 0.9057142857142857,
+    "expected": 0.9057142857142857
+  },
+  {
+    "id": "T-SOY-F-2012-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SOY-F-2013-high-q0",
+    "passed": true,
+    "actual": 0.9485714285714286,
+    "expected": 0.9485714285714286
+  },
+  {
+    "id": "T-SOY-F-2013-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-SOY-F-central",
+    "passed": true,
+    "actual": 0.09599999999999997,
+    "expected": 0.096
+  },
+  {
+    "id": "T-SOY-F-min",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SOY-F-max",
+    "passed": true,
+    "actual": 0.2303999999999999,
+    "expected": 0.2304
+  },
+  {
+    "id": "T-SOY-F-min-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SOY-F-min-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-SOY-F-central-uah_ha",
+    "passed": true,
+    "actual": 767.9999999999998,
+    "expected": 768.0
+  },
+  {
+    "id": "T-SOY-F-central-uah_event",
+    "passed": true,
+    "actual": 30719.999999999993,
+    "expected": 30720.0
+  },
+  {
+    "id": "T-SOY-F-max-uah_ha",
+    "passed": true,
+    "actual": 1843.1999999999994,
+    "expected": 1843.2
+  },
+  {
+    "id": "T-SOY-F-max-uah_event",
+    "passed": true,
+    "actual": 73727.99999999997,
+    "expected": 73728.0
+  },
+  {
+    "id": "T-RYE_W-S_EARLY-low-qA",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RYE_W-S_EARLY-low-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RYE_W-S_EARLY-low-effect",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RYE_W-S_EARLY-central-qA",
+    "passed": true,
+    "actual": 0.98,
+    "expected": 0.98
+  },
+  {
+    "id": "T-RYE_W-S_EARLY-central-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RYE_W-S_EARLY-central-effect",
+    "passed": true,
+    "actual": -0.09183673469387765,
+    "expected": -0.09183673469387756
+  },
+  {
+    "id": "T-RYE_W-S_EARLY-high-qA",
+    "passed": true,
+    "actual": 0.96,
+    "expected": 0.96
+  },
+  {
+    "id": "T-RYE_W-S_EARLY-high-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RYE_W-S_EARLY-high-effect",
+    "passed": true,
+    "actual": -0.18750000000000033,
+    "expected": -0.1875
+  },
+  {
+    "id": "T-RYE_W-S_EARLY-central",
+    "passed": true,
+    "actual": -0.09183673469387765,
+    "expected": -0.09183673469387756
+  },
+  {
+    "id": "T-RYE_W-S_EARLY-min",
+    "passed": true,
+    "actual": -0.18750000000000033,
+    "expected": -0.1875
+  },
+  {
+    "id": "T-RYE_W-S_EARLY-max",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RYE_W-S_EARLY-min-uah_ha",
+    "passed": true,
+    "actual": -1500.0000000000027,
+    "expected": -1500.0
+  },
+  {
+    "id": "T-RYE_W-S_EARLY-min-uah_event",
+    "passed": true,
+    "actual": -60000.00000000011,
+    "expected": -60000.0
+  },
+  {
+    "id": "T-RYE_W-S_EARLY-central-uah_ha",
+    "passed": true,
+    "actual": -734.6938775510213,
+    "expected": -734.6938775510204
+  },
+  {
+    "id": "T-RYE_W-S_EARLY-central-uah_event",
+    "passed": true,
+    "actual": -29387.75510204085,
+    "expected": -29387.755102040817
+  },
+  {
+    "id": "T-RYE_W-S_EARLY-max-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RYE_W-S_EARLY-max-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RYE_W-S_LATE-low-qA",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RYE_W-S_LATE-low-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RYE_W-S_LATE-low-effect",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RYE_W-S_LATE-central-qA",
+    "passed": true,
+    "actual": 0.9299999999999999,
+    "expected": 0.93
+  },
+  {
+    "id": "T-RYE_W-S_LATE-central-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RYE_W-S_LATE-central-effect",
+    "passed": true,
+    "actual": -0.33870967741935554,
+    "expected": -0.3387096774193548
+  },
+  {
+    "id": "T-RYE_W-S_LATE-high-qA",
+    "passed": true,
+    "actual": 0.86,
+    "expected": 0.86
+  },
+  {
+    "id": "T-RYE_W-S_LATE-high-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RYE_W-S_LATE-high-effect",
+    "passed": true,
+    "actual": -0.732558139534884,
+    "expected": -0.7325581395348837
+  },
+  {
+    "id": "T-RYE_W-S_LATE-central",
+    "passed": true,
+    "actual": -0.33870967741935554,
+    "expected": -0.3387096774193548
+  },
+  {
+    "id": "T-RYE_W-S_LATE-min",
+    "passed": true,
+    "actual": -0.732558139534884,
+    "expected": -0.7325581395348837
+  },
+  {
+    "id": "T-RYE_W-S_LATE-max",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RYE_W-S_LATE-min-uah_ha",
+    "passed": true,
+    "actual": -5860.465116279072,
+    "expected": -5860.46511627907
+  },
+  {
+    "id": "T-RYE_W-S_LATE-min-uah_event",
+    "passed": true,
+    "actual": -234418.6046511629,
+    "expected": -234418.60465116278
+  },
+  {
+    "id": "T-RYE_W-S_LATE-central-uah_ha",
+    "passed": true,
+    "actual": -2709.6774193548445,
+    "expected": -2709.6774193548385
+  },
+  {
+    "id": "T-RYE_W-S_LATE-central-uah_event",
+    "passed": true,
+    "actual": -108387.09677419378,
+    "expected": -108387.09677419355
+  },
+  {
+    "id": "T-RYE_W-S_LATE-max-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RYE_W-S_LATE-max-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RYE_W-F-independent_BF",
+    "passed": true,
+    "actual": 5.0,
+    "expected": 5.0
+  },
+  {
+    "id": "T-RYE_W-F-2011-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RYE_W-F-2011-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RYE_W-F-2012-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RYE_W-F-2012-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RYE_W-F-2013-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RYE_W-F-2013-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RYE_W-F-2011-central-q0",
+    "passed": true,
+    "actual": 0.9528571428571428,
+    "expected": 0.9528571428571428
+  },
+  {
+    "id": "T-RYE_W-F-2011-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RYE_W-F-2012-central-q0",
+    "passed": true,
+    "actual": 0.9785714285714285,
+    "expected": 0.9785714285714285
+  },
+  {
+    "id": "T-RYE_W-F-2012-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RYE_W-F-2013-central-q0",
+    "passed": true,
+    "actual": 0.9642857142857143,
+    "expected": 0.9642857142857143
+  },
+  {
+    "id": "T-RYE_W-F-2013-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RYE_W-F-2011-high-q0",
+    "passed": true,
+    "actual": 0.9057142857142857,
+    "expected": 0.9057142857142857
+  },
+  {
+    "id": "T-RYE_W-F-2011-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RYE_W-F-2012-high-q0",
+    "passed": true,
+    "actual": 0.9571428571428572,
+    "expected": 0.9571428571428572
+  },
+  {
+    "id": "T-RYE_W-F-2012-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RYE_W-F-2013-high-q0",
+    "passed": true,
+    "actual": 0.9285714285714286,
+    "expected": 0.9285714285714286
+  },
+  {
+    "id": "T-RYE_W-F-2013-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-RYE_W-F-central",
+    "passed": true,
+    "actual": 0.17380952380952386,
+    "expected": 0.1738095238095238
+  },
+  {
+    "id": "T-RYE_W-F-min",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RYE_W-F-max",
+    "passed": true,
+    "actual": 0.41714285714285704,
+    "expected": 0.41714285714285715
+  },
+  {
+    "id": "T-RYE_W-F-min-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RYE_W-F-min-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-RYE_W-F-central-uah_ha",
+    "passed": true,
+    "actual": 1390.4761904761908,
+    "expected": 1390.4761904761904
+  },
+  {
+    "id": "T-RYE_W-F-central-uah_event",
+    "passed": true,
+    "actual": 55619.04761904763,
+    "expected": 55619.04761904762
+  },
+  {
+    "id": "T-RYE_W-F-max-uah_ha",
+    "passed": true,
+    "actual": 3337.1428571428564,
+    "expected": 3337.1428571428573
+  },
+  {
+    "id": "T-RYE_W-F-max-uah_event",
+    "passed": true,
+    "actual": 133485.71428571426,
+    "expected": 133485.7142857143
+  },
+  {
+    "id": "T-PEA-S_EARLY-low-qA",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-PEA-S_EARLY-low-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-PEA-S_EARLY-low-effect",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-PEA-S_EARLY-central-qA",
+    "passed": true,
+    "actual": 0.99,
+    "expected": 0.99
+  },
+  {
+    "id": "T-PEA-S_EARLY-central-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-PEA-S_EARLY-central-effect",
+    "passed": true,
+    "actual": -0.030303030303030498,
+    "expected": -0.030303030303030304
+  },
+  {
+    "id": "T-PEA-S_EARLY-high-qA",
+    "passed": true,
+    "actual": 0.98,
+    "expected": 0.98
+  },
+  {
+    "id": "T-PEA-S_EARLY-high-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-PEA-S_EARLY-high-effect",
+    "passed": true,
+    "actual": -0.061224489795918435,
+    "expected": -0.061224489795918366
+  },
+  {
+    "id": "T-PEA-S_EARLY-central",
+    "passed": true,
+    "actual": -0.030303030303030498,
+    "expected": -0.030303030303030304
+  },
+  {
+    "id": "T-PEA-S_EARLY-min",
+    "passed": true,
+    "actual": -0.061224489795918435,
+    "expected": -0.061224489795918366
+  },
+  {
+    "id": "T-PEA-S_EARLY-max",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-PEA-S_EARLY-min-uah_ha",
+    "passed": true,
+    "actual": -489.7959183673475,
+    "expected": -489.7959183673469
+  },
+  {
+    "id": "T-PEA-S_EARLY-min-uah_event",
+    "passed": true,
+    "actual": -19591.8367346939,
+    "expected": -19591.836734693876
+  },
+  {
+    "id": "T-PEA-S_EARLY-central-uah_ha",
+    "passed": true,
+    "actual": -242.42424242424397,
+    "expected": -242.42424242424244
+  },
+  {
+    "id": "T-PEA-S_EARLY-central-uah_event",
+    "passed": true,
+    "actual": -9696.969696969758,
+    "expected": -9696.969696969696
+  },
+  {
+    "id": "T-PEA-S_EARLY-max-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-PEA-S_EARLY-max-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-PEA-S_LATE-low-qA",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-PEA-S_LATE-low-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-PEA-S_LATE-low-effect",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-PEA-S_LATE-central-qA",
+    "passed": true,
+    "actual": 0.9299999999999999,
+    "expected": 0.93
+  },
+  {
+    "id": "T-PEA-S_LATE-central-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-PEA-S_LATE-central-effect",
+    "passed": true,
+    "actual": -0.2258064516129037,
+    "expected": -0.22580645161290322
+  },
+  {
+    "id": "T-PEA-S_LATE-high-qA",
+    "passed": true,
+    "actual": 0.86,
+    "expected": 0.86
+  },
+  {
+    "id": "T-PEA-S_LATE-high-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-PEA-S_LATE-high-effect",
+    "passed": true,
+    "actual": -0.488372093023256,
+    "expected": -0.4883720930232558
+  },
+  {
+    "id": "T-PEA-S_LATE-central",
+    "passed": true,
+    "actual": -0.2258064516129037,
+    "expected": -0.22580645161290322
+  },
+  {
+    "id": "T-PEA-S_LATE-min",
+    "passed": true,
+    "actual": -0.488372093023256,
+    "expected": -0.4883720930232558
+  },
+  {
+    "id": "T-PEA-S_LATE-max",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-PEA-S_LATE-min-uah_ha",
+    "passed": true,
+    "actual": -3906.976744186048,
+    "expected": -3906.9767441860463
+  },
+  {
+    "id": "T-PEA-S_LATE-min-uah_event",
+    "passed": true,
+    "actual": -156279.06976744192,
+    "expected": -156279.06976744186
+  },
+  {
+    "id": "T-PEA-S_LATE-central-uah_ha",
+    "passed": true,
+    "actual": -1806.4516129032295,
+    "expected": -1806.4516129032259
+  },
+  {
+    "id": "T-PEA-S_LATE-central-uah_event",
+    "passed": true,
+    "actual": -72258.06451612918,
+    "expected": -72258.06451612903
+  },
+  {
+    "id": "T-PEA-S_LATE-max-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-PEA-S_LATE-max-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-PEA-F-independent_BF",
+    "passed": true,
+    "actual": 3.5,
+    "expected": 3.5
+  },
+  {
+    "id": "T-PEA-F-2011-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-PEA-F-2011-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-PEA-F-2012-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-PEA-F-2012-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-PEA-F-2013-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-PEA-F-2013-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-PEA-F-2011-central-q0",
+    "passed": true,
+    "actual": 0.9785714285714285,
+    "expected": 0.9785714285714285
+  },
+  {
+    "id": "T-PEA-F-2011-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-PEA-F-2012-central-q0",
+    "passed": true,
+    "actual": 0.9528571428571428,
+    "expected": 0.9528571428571428
+  },
+  {
+    "id": "T-PEA-F-2012-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-PEA-F-2013-central-q0",
+    "passed": true,
+    "actual": 0.97,
+    "expected": 0.97
+  },
+  {
+    "id": "T-PEA-F-2013-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-PEA-F-2011-high-q0",
+    "passed": true,
+    "actual": 0.9571428571428572,
+    "expected": 0.9571428571428572
+  },
+  {
+    "id": "T-PEA-F-2011-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-PEA-F-2012-high-q0",
+    "passed": true,
+    "actual": 0.9057142857142857,
+    "expected": 0.9057142857142857
+  },
+  {
+    "id": "T-PEA-F-2012-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-PEA-F-2013-high-q0",
+    "passed": true,
+    "actual": 0.94,
+    "expected": 0.94
+  },
+  {
+    "id": "T-PEA-F-2013-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-PEA-F-central",
+    "passed": true,
+    "actual": 0.11500000000000009,
+    "expected": 0.115
+  },
+  {
+    "id": "T-PEA-F-min",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-PEA-F-max",
+    "passed": true,
+    "actual": 0.2760000000000001,
+    "expected": 0.276
+  },
+  {
+    "id": "T-PEA-F-min-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-PEA-F-min-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-PEA-F-central-uah_ha",
+    "passed": true,
+    "actual": 920.0000000000007,
+    "expected": 920.0
+  },
+  {
+    "id": "T-PEA-F-central-uah_event",
+    "passed": true,
+    "actual": 36800.00000000003,
+    "expected": 36800.0
+  },
+  {
+    "id": "T-PEA-F-max-uah_ha",
+    "passed": true,
+    "actual": 2208.0000000000005,
+    "expected": 2208.0
+  },
+  {
+    "id": "T-PEA-F-max-uah_event",
+    "passed": true,
+    "actual": 88320.00000000001,
+    "expected": 88320.0
+  },
+  {
+    "id": "T-BUCKWHEAT-S_EARLY-low-qA",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-BUCKWHEAT-S_EARLY-low-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-BUCKWHEAT-S_EARLY-low-effect",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-BUCKWHEAT-S_EARLY-central-qA",
+    "passed": true,
+    "actual": 0.97,
+    "expected": 0.97
+  },
+  {
+    "id": "T-BUCKWHEAT-S_EARLY-central-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-BUCKWHEAT-S_EARLY-central-effect",
+    "passed": true,
+    "actual": -0.046391752577319756,
+    "expected": -0.04639175257731959
+  },
+  {
+    "id": "T-BUCKWHEAT-S_EARLY-high-qA",
+    "passed": true,
+    "actual": 0.94,
+    "expected": 0.94
+  },
+  {
+    "id": "T-BUCKWHEAT-S_EARLY-high-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-BUCKWHEAT-S_EARLY-high-effect",
+    "passed": true,
+    "actual": -0.0957446808510638,
+    "expected": -0.09574468085106383
+  },
+  {
+    "id": "T-BUCKWHEAT-S_EARLY-central",
+    "passed": true,
+    "actual": -0.046391752577319756,
+    "expected": -0.04639175257731959
+  },
+  {
+    "id": "T-BUCKWHEAT-S_EARLY-min",
+    "passed": true,
+    "actual": -0.0957446808510638,
+    "expected": -0.09574468085106383
+  },
+  {
+    "id": "T-BUCKWHEAT-S_EARLY-max",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-BUCKWHEAT-S_EARLY-min-uah_ha",
+    "passed": true,
+    "actual": -765.9574468085104,
+    "expected": -765.9574468085107
+  },
+  {
+    "id": "T-BUCKWHEAT-S_EARLY-min-uah_event",
+    "passed": true,
+    "actual": -30638.297872340416,
+    "expected": -30638.297872340427
+  },
+  {
+    "id": "T-BUCKWHEAT-S_EARLY-central-uah_ha",
+    "passed": true,
+    "actual": -371.13402061855805,
+    "expected": -371.1340206185567
+  },
+  {
+    "id": "T-BUCKWHEAT-S_EARLY-central-uah_event",
+    "passed": true,
+    "actual": -14845.360824742322,
+    "expected": -14845.360824742267
+  },
+  {
+    "id": "T-BUCKWHEAT-S_EARLY-max-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-BUCKWHEAT-S_EARLY-max-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-BUCKWHEAT-S_LATE-low-qA",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-BUCKWHEAT-S_LATE-low-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-BUCKWHEAT-S_LATE-low-effect",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-BUCKWHEAT-S_LATE-central-qA",
+    "passed": true,
+    "actual": 0.95,
+    "expected": 0.95
+  },
+  {
+    "id": "T-BUCKWHEAT-S_LATE-central-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-BUCKWHEAT-S_LATE-central-effect",
+    "passed": true,
+    "actual": -0.07894736842105254,
+    "expected": -0.07894736842105263
+  },
+  {
+    "id": "T-BUCKWHEAT-S_LATE-high-qA",
+    "passed": true,
+    "actual": 0.9,
+    "expected": 0.9
+  },
+  {
+    "id": "T-BUCKWHEAT-S_LATE-high-qB",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-BUCKWHEAT-S_LATE-high-effect",
+    "passed": true,
+    "actual": -0.16666666666666674,
+    "expected": -0.16666666666666666
+  },
+  {
+    "id": "T-BUCKWHEAT-S_LATE-central",
+    "passed": true,
+    "actual": -0.07894736842105254,
+    "expected": -0.07894736842105263
+  },
+  {
+    "id": "T-BUCKWHEAT-S_LATE-min",
+    "passed": true,
+    "actual": -0.16666666666666674,
+    "expected": -0.16666666666666666
+  },
+  {
+    "id": "T-BUCKWHEAT-S_LATE-max",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-BUCKWHEAT-S_LATE-min-uah_ha",
+    "passed": true,
+    "actual": -1333.333333333334,
+    "expected": -1333.3333333333333
+  },
+  {
+    "id": "T-BUCKWHEAT-S_LATE-min-uah_event",
+    "passed": true,
+    "actual": -53333.33333333336,
+    "expected": -53333.333333333336
+  },
+  {
+    "id": "T-BUCKWHEAT-S_LATE-central-uah_ha",
+    "passed": true,
+    "actual": -631.5789473684204,
+    "expected": -631.578947368421
+  },
+  {
+    "id": "T-BUCKWHEAT-S_LATE-central-uah_event",
+    "passed": true,
+    "actual": -25263.157894736814,
+    "expected": -25263.157894736843
+  },
+  {
+    "id": "T-BUCKWHEAT-S_LATE-max-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-BUCKWHEAT-S_LATE-max-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-BUCKWHEAT-F-independent_BF",
+    "passed": true,
+    "actual": 1.8,
+    "expected": 1.8
+  },
+  {
+    "id": "T-BUCKWHEAT-F-2011-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-BUCKWHEAT-F-2011-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-BUCKWHEAT-F-2012-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-BUCKWHEAT-F-2012-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-BUCKWHEAT-F-2013-low-q0",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-BUCKWHEAT-F-2013-low-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-BUCKWHEAT-F-2011-central-q0",
+    "passed": true,
+    "actual": 0.9885714285714285,
+    "expected": 0.9885714285714285
+  },
+  {
+    "id": "T-BUCKWHEAT-F-2011-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-BUCKWHEAT-F-2012-central-q0",
+    "passed": true,
+    "actual": 0.9671428571428571,
+    "expected": 0.9671428571428572
+  },
+  {
+    "id": "T-BUCKWHEAT-F-2012-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-BUCKWHEAT-F-2013-central-q0",
+    "passed": true,
+    "actual": 0.9828571428571429,
+    "expected": 0.9828571428571429
+  },
+  {
+    "id": "T-BUCKWHEAT-F-2013-central-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-BUCKWHEAT-F-2011-high-q0",
+    "passed": true,
+    "actual": 0.9771428571428571,
+    "expected": 0.9771428571428571
+  },
+  {
+    "id": "T-BUCKWHEAT-F-2011-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-BUCKWHEAT-F-2012-high-q0",
+    "passed": true,
+    "actual": 0.9342857142857143,
+    "expected": 0.9342857142857143
+  },
+  {
+    "id": "T-BUCKWHEAT-F-2012-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-BUCKWHEAT-F-2013-high-q0",
+    "passed": true,
+    "actual": 0.9657142857142857,
+    "expected": 0.9657142857142857
+  },
+  {
+    "id": "T-BUCKWHEAT-F-2013-high-q1",
+    "passed": true,
+    "actual": 1.0,
+    "expected": 1.0
+  },
+  {
+    "id": "T-BUCKWHEAT-F-central",
+    "passed": true,
+    "actual": 0.0368571428571429,
+    "expected": 0.03685714285714286
+  },
+  {
+    "id": "T-BUCKWHEAT-F-min",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-BUCKWHEAT-F-max",
+    "passed": true,
+    "actual": 0.08845714285714289,
+    "expected": 0.08845714285714286
+  },
+  {
+    "id": "T-BUCKWHEAT-F-min-uah_ha",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-BUCKWHEAT-F-min-uah_event",
+    "passed": true,
+    "actual": 0.0,
+    "expected": 0.0
+  },
+  {
+    "id": "T-BUCKWHEAT-F-central-uah_ha",
+    "passed": true,
+    "actual": 294.85714285714323,
+    "expected": 294.8571428571429
+  },
+  {
+    "id": "T-BUCKWHEAT-F-central-uah_event",
+    "passed": true,
+    "actual": 11794.285714285728,
+    "expected": 11794.285714285714
+  },
+  {
+    "id": "T-BUCKWHEAT-F-max-uah_ha",
+    "passed": true,
+    "actual": 707.6571428571431,
+    "expected": 707.6571428571428
+  },
+  {
+    "id": "T-BUCKWHEAT-F-max-uah_event",
+    "passed": true,
+    "actual": 28306.285714285725,
+    "expected": 28306.285714285714
+  }
+]

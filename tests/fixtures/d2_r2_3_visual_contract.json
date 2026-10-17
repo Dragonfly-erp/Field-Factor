@@ -1,0 +1,1766 @@
+{
+  "synthetic": true,
+  "not_farm_facts": true,
+  "purpose": "Visual consumer fixtures; controlled amounts exercise four independent readings, not computed farm effects",
+  "shared_selection_version": "shared-event-context/v1.0",
+  "four_computed_readings": {
+    "module_version": "d2-sowing-projection/v3.0",
+    "projection": "PROJECTED_THROUGH_THE_DECLARED_ALLOWLIST",
+    "context": {
+      "farm_id": "SYNTH",
+      "canonical_field_id": "SYNTH_TARGET",
+      "crop": "Соя",
+      "harvest_season": 2026,
+      "sowing_event_id": "SYNTH_EVENT"
+    },
+    "sowing_date": {},
+    "J": {
+      "class": "OUTSIDE",
+      "penalty_flag": "YES",
+      "explanation": "фактична дата поза допустимою зоною вікна",
+      "explanation_is_composed_from_codes_not_copied": true,
+      "explanation_facts": [],
+      "codes_without_a_phrase": [],
+      "composed_text_carries_no_digit_and_no_month_name": true
+    },
+    "cells": {
+      "S_local": {
+        "value_t_ha": 0.1,
+        "value_uah_per_ha": 800.0,
+        "physical_low_t_ha": -0.05,
+        "physical_high_t_ha": 0.2,
+        "range_complete": true,
+        "area_state": "NO_CURRENT_EVENT_AREA",
+        "low": -400.0,
+        "central": 800.0,
+        "high": 1600.0,
+        "units": "UAH_PER_HA",
+        "sign_is_actual_minus_reference": true,
+        "evidence_origin": "LOCAL",
+        "evidence_class": "CONDITIONAL_LOCAL_MODEL",
+        "evidence_strength": "LOW",
+        "conflict_state": "SIGN_UNCERTAIN",
+        "approval_state": "OWNER_APPROVED_EXPERT_LOW",
+        "state": "COMPUTED_CONDITIONAL_LOW",
+        "blockers": [],
+        "numeric_eligibility": "COMPUTED",
+        "baseline_in_words": "порівняння зіставних місцевих груп посівів того самого сезону",
+        "baseline_code": "MATCHED_LOCAL_DATE_GROUPS",
+        "baseline_in_words_is_composed_not_copied": true,
+        "reason_text": "",
+        "value_is_absent_not_zero": false,
+        "rejected_by_the_type_check": []
+      },
+      "S_external": {
+        "value_t_ha": -0.1,
+        "value_uah_per_ha": -800.0,
+        "physical_low_t_ha": -0.2,
+        "physical_high_t_ha": 0,
+        "range_complete": true,
+        "area_state": "NO_CURRENT_EVENT_AREA",
+        "low": -1600.0,
+        "central": -800.0,
+        "high": 0.0,
+        "units": "UAH_PER_HA",
+        "sign_is_actual_minus_reference": true,
+        "evidence_origin": "EXTERNAL",
+        "evidence_class": "EXPERT_CONDITIONAL_MODEL",
+        "evidence_strength": "LOW",
+        "conflict_state": "NO_SIGN_CONFLICT",
+        "approval_state": "OWNER_APPROVED_EXPERT_LOW",
+        "state": "COMPUTED_CONDITIONAL_LOW",
+        "blockers": [],
+        "numeric_eligibility": "COMPUTED",
+        "baseline_in_words": "порівняння правил сівби на цілих історичних погодних сценаріях з незалежною базою врожайності",
+        "baseline_code": "INDEPENDENT_HISTORICAL_SCALE_POLICY_SCENARIO",
+        "baseline_in_words_is_composed_not_copied": true,
+        "reason_text": "",
+        "value_is_absent_not_zero": false,
+        "rejected_by_the_type_check": []
+      },
+      "F_local": {
+        "value_t_ha": 0.15,
+        "value_uah_per_ha": 1200.0,
+        "physical_low_t_ha": -0.1,
+        "physical_high_t_ha": 0.3,
+        "scenario_mode": "CURRENT_POLICY_SCENARIO",
+        "is_forecast": false,
+        "range_complete": true,
+        "area_state": "NO_CURRENT_EVENT_AREA",
+        "low": -800.0,
+        "central": 1200.0,
+        "high": 2400.0,
+        "units": "UAH_PER_HA",
+        "sign_is_actual_minus_reference": false,
+        "evidence_origin": "LOCAL",
+        "evidence_class": "CONDITIONAL_LOCAL_MODEL",
+        "evidence_strength": "LOW",
+        "conflict_state": "SIGN_UNCERTAIN",
+        "approval_state": "OWNER_APPROVED_EXPERT_LOW",
+        "state": "COMPUTED_CONDITIONAL_LOW",
+        "blockers": [],
+        "numeric_eligibility": "COMPUTED",
+        "baseline_in_words": "порівняння зіставних місцевих груп посівів того самого сезону",
+        "baseline_code": "MATCHED_LOCAL_DATE_GROUPS",
+        "baseline_in_words_is_composed_not_copied": true,
+        "reason_text": "",
+        "value_is_absent_not_zero": false,
+        "rejected_by_the_type_check": []
+      },
+      "F_external": {
+        "value_t_ha": -0.2,
+        "value_uah_per_ha": -1600.0,
+        "physical_low_t_ha": -0.4,
+        "physical_high_t_ha": 0,
+        "scenario_mode": "CURRENT_POLICY_SCENARIO",
+        "is_forecast": false,
+        "range_complete": true,
+        "area_state": "NO_CURRENT_EVENT_AREA",
+        "low": -3200.0,
+        "central": -1600.0,
+        "high": 0.0,
+        "units": "UAH_PER_HA",
+        "sign_is_actual_minus_reference": false,
+        "evidence_origin": "EXTERNAL",
+        "evidence_class": "EXPERT_CONDITIONAL_MODEL",
+        "evidence_strength": "LOW",
+        "conflict_state": "NO_SIGN_CONFLICT",
+        "approval_state": "OWNER_APPROVED_EXPERT_LOW",
+        "state": "COMPUTED_CONDITIONAL_LOW",
+        "blockers": [],
+        "numeric_eligibility": "COMPUTED",
+        "baseline_in_words": "порівняння правил сівби на цілих історичних погодних сценаріях з незалежною базою врожайності",
+        "baseline_code": "INDEPENDENT_HISTORICAL_SCALE_POLICY_SCENARIO",
+        "baseline_in_words_is_composed_not_copied": true,
+        "reason_text": "",
+        "value_is_absent_not_zero": false,
+        "rejected_by_the_type_check": []
+      }
+    },
+    "price": {},
+    "chain": {},
+    "chain_order": [
+      "actual_event",
+      "verified_facts",
+      "weather_context",
+      "analog_candidates",
+      "profile_state_j",
+      "profile_state_s",
+      "profile_state_f",
+      "j_and_four_cells",
+      "public_projection"
+    ],
+    "readiness": {},
+    "the_four_cells_are_separate_readings_not_four_incomes": true,
+    "cells_are_never_summed": true,
+    "harvest_season_is_always_named": true,
+    "no_prescription_is_projected": true,
+    "the_evidence_and_the_reason_stay_visible": true,
+    "allowlist_is_declared_not_derived": true,
+    "every_allowed_address_is_typed": true,
+    "free_text_is_composed_here_not_copied_from_the_input": true,
+    "no_type_is_exempt_from_the_date_scan": true,
+    "nothing_travels_beside_this_object": true,
+    "rejected_by_the_type_check": []
+  },
+  "invalid_selected_event": {
+    "module_version": "d2-sowing-projection/v3.0",
+    "projection": "PROJECTED_THROUGH_THE_DECLARED_ALLOWLIST",
+    "context": {
+      "farm_id": "SYNTH",
+      "canonical_field_id": "SYNTH_TARGET",
+      "crop": "Соя",
+      "harvest_season": 2017,
+      "sowing_event_id": "SYNTH_EVENT"
+    },
+    "sowing_date": {},
+    "J": {
+      "explanation": "клас своєчасності не встановлено",
+      "explanation_is_composed_from_codes_not_copied": true,
+      "explanation_facts": [],
+      "codes_without_a_phrase": [],
+      "composed_text_carries_no_digit_and_no_month_name": true
+    },
+    "cells": {
+      "S_local": {
+        "units": "NONE",
+        "state": "NOT_EVALUATED",
+        "reason": "INVALID_SELECTED_EVENT",
+        "blockers": [
+          "INVALID_SELECTED_EVENT"
+        ],
+        "numeric_eligibility": "NOT_EVALUATED",
+        "value_t_ha": null,
+        "value_uah_per_ha": null,
+        "baseline_in_words": "бази порівняння не встановлено",
+        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+        "baseline_in_words_is_composed_not_copied": true,
+        "reason_text": "Обрана подія відсутня або неоднозначна в поточному знімку даних.",
+        "value_is_absent_not_zero": true,
+        "rejected_by_the_type_check": []
+      },
+      "S_external": {
+        "units": "NONE",
+        "state": "NOT_EVALUATED",
+        "reason": "INVALID_SELECTED_EVENT",
+        "blockers": [
+          "INVALID_SELECTED_EVENT"
+        ],
+        "numeric_eligibility": "NOT_EVALUATED",
+        "value_t_ha": null,
+        "value_uah_per_ha": null,
+        "baseline_in_words": "бази порівняння не встановлено",
+        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+        "baseline_in_words_is_composed_not_copied": true,
+        "reason_text": "Обрана подія відсутня або неоднозначна в поточному знімку даних.",
+        "value_is_absent_not_zero": true,
+        "rejected_by_the_type_check": []
+      },
+      "F_local": {
+        "units": "NONE",
+        "state": "NOT_EVALUATED",
+        "reason": "INVALID_SELECTED_EVENT",
+        "blockers": [
+          "INVALID_SELECTED_EVENT"
+        ],
+        "numeric_eligibility": "NOT_EVALUATED",
+        "value_t_ha": null,
+        "value_uah_per_ha": null,
+        "baseline_in_words": "бази порівняння не встановлено",
+        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+        "baseline_in_words_is_composed_not_copied": true,
+        "reason_text": "Обрана подія відсутня або неоднозначна в поточному знімку даних.",
+        "value_is_absent_not_zero": true,
+        "rejected_by_the_type_check": []
+      },
+      "F_external": {
+        "units": "NONE",
+        "state": "NOT_EVALUATED",
+        "reason": "INVALID_SELECTED_EVENT",
+        "blockers": [
+          "INVALID_SELECTED_EVENT"
+        ],
+        "numeric_eligibility": "NOT_EVALUATED",
+        "value_t_ha": null,
+        "value_uah_per_ha": null,
+        "baseline_in_words": "бази порівняння не встановлено",
+        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+        "baseline_in_words_is_composed_not_copied": true,
+        "reason_text": "Обрана подія відсутня або неоднозначна в поточному знімку даних.",
+        "value_is_absent_not_zero": true,
+        "rejected_by_the_type_check": []
+      }
+    },
+    "price": {},
+    "chain": {},
+    "chain_order": [
+      "actual_event",
+      "verified_facts",
+      "weather_context",
+      "analog_candidates",
+      "profile_state_j",
+      "profile_state_s",
+      "profile_state_f",
+      "j_and_four_cells",
+      "public_projection"
+    ],
+    "readiness": {},
+    "the_four_cells_are_separate_readings_not_four_incomes": true,
+    "cells_are_never_summed": true,
+    "harvest_season_is_always_named": true,
+    "no_prescription_is_projected": true,
+    "the_evidence_and_the_reason_stay_visible": true,
+    "allowlist_is_declared_not_derived": true,
+    "every_allowed_address_is_typed": true,
+    "free_text_is_composed_here_not_copied_from_the_input": true,
+    "no_type_is_exempt_from_the_date_scan": true,
+    "nothing_travels_beside_this_object": true,
+    "rejected_by_the_type_check": []
+  },
+  "constraints": [
+    "Do not sum S/F or local/external",
+    "Keep selected event across portrait toggle",
+    "Only factual dates may reach the browser",
+    "These fixtures do not approve a new visual design"
+  ],
+  "navigation_examples": {
+    "synthetic": true,
+    "minimal_consumer_contract_not_full_nine_direction_payload": true,
+    "numbers_are_ui_controls_not_computed_effects": true,
+    "generated_by": "tests/build_d2_visual_navigation.py",
+    "payloads": {
+      "before_new_harvest": {
+        "farm": "SYNTH",
+        "canonical_field_id": "SYNTH_F1",
+        "data_snapshot_id": "SYNTHETIC-VISUAL-before_new_harvest",
+        "shared_selection": {
+          "version": "shared-event-context/v1.0",
+          "context": {
+            "farm_id": "SYNTH",
+            "canonical_field_id": "SYNTH_F1",
+            "crop": "Соя",
+            "harvest_season": 2025,
+            "production_event_id": "SYNTH|SYNTH_F1|Соя|2025",
+            "sowing_year": 2025,
+            "event_role": "TERMINAL_COMPLETED",
+            "input_snapshot_id": "SYNTHETIC-VISUAL-before_new_harvest",
+            "selection_mode": "AUTO_LATEST_TERMINAL",
+            "selection_state": "SELECTED",
+            "selection_context_id": "d13531d26f1704084a3936bc21112109895efc0c80360923cc51cf52c4646c76"
+          },
+          "events": [
+            {
+              "farm_id": "SYNTH",
+              "canonical_field_id": "SYNTH_F1",
+              "crop": "Соя",
+              "harvest_season": 2025,
+              "production_event_id": "SYNTH|SYNTH_F1|Соя|2025",
+              "sowing_year": 2025,
+              "event_role": "TERMINAL_COMPLETED",
+              "input_snapshot_id": "SYNTHETIC-VISUAL-before_new_harvest"
+            },
+            {
+              "farm_id": "SYNTH",
+              "canonical_field_id": "SYNTH_F1",
+              "crop": "Соя",
+              "harvest_season": 2024,
+              "production_event_id": "SYNTH|SYNTH_F1|Соя|2024",
+              "sowing_year": null,
+              "event_role": "TERMINAL_COMPLETED",
+              "input_snapshot_id": "SYNTHETIC-VISUAL-before_new_harvest"
+            }
+          ],
+          "unresolved_terminal_events": 0,
+          "unresolved_reason": null,
+          "selection_is_independent_of_model_and_money": true
+        },
+        "event_bindings": [
+          {
+            "event": {
+              "farm_id": "SYNTH",
+              "canonical_field_id": "SYNTH_F1",
+              "crop": "Соя",
+              "harvest_season": 2025,
+              "production_event_id": "SYNTH|SYNTH_F1|Соя|2025",
+              "sowing_year": 2025,
+              "event_role": "TERMINAL_COMPLETED",
+              "input_snapshot_id": "SYNTHETIC-VISUAL-before_new_harvest"
+            },
+            "season_index": 0,
+            "state": "BOUND_TO_UNIQUE_EVENT",
+            "unavailable_result_is_not_replaced_by_another_event": true
+          },
+          {
+            "event": {
+              "farm_id": "SYNTH",
+              "canonical_field_id": "SYNTH_F1",
+              "crop": "Соя",
+              "harvest_season": 2024,
+              "production_event_id": "SYNTH|SYNTH_F1|Соя|2024",
+              "sowing_year": null,
+              "event_role": "TERMINAL_COMPLETED",
+              "input_snapshot_id": "SYNTHETIC-VISUAL-before_new_harvest"
+            },
+            "season_index": 1,
+            "state": "BOUND_TO_UNIQUE_EVENT",
+            "unavailable_result_is_not_replaced_by_another_event": true
+          }
+        ],
+        "seasons": [
+          {
+            "crop": "Соя",
+            "season": 2025,
+            "directions": [
+              {
+                "direction_key": "sowing",
+                "component_assessments": {
+                  "d2_client_projection": {
+                    "module_version": "d2-sowing-projection/v3.0",
+                    "projection": "PROJECTED_THROUGH_THE_DECLARED_ALLOWLIST",
+                    "context": {
+                      "farm_id": "SYNTH",
+                      "canonical_field_id": "SYNTH_F1",
+                      "crop": "Соя",
+                      "harvest_season": 2025,
+                      "sowing_year": 2025,
+                      "sowing_event_id": "SYNTH|SYNTH_F1|Соя|2025",
+                      "input_snapshot": "SYNTHETIC-VISUAL-before_new_harvest",
+                      "method_version": "d2-sowing-event/v1.1"
+                    },
+                    "sowing_date": {
+                      "factual_single_day": "2025-05-01",
+                      "factual_sowing_date_is_available": true,
+                      "factual_date_value_state": "FACTUAL_SINGLE_DAY"
+                    },
+                    "J": {
+                      "class": "OUTSIDE",
+                      "penalty_flag": "YES",
+                      "explanation": "фактична дата поза допустимою зоною вікна",
+                      "explanation_is_composed_from_codes_not_copied": true,
+                      "explanation_facts": [],
+                      "codes_without_a_phrase": [],
+                      "composed_text_carries_no_digit_and_no_month_name": true
+                    },
+                    "cells": {
+                      "S_local": {
+                        "value_t_ha": 0.1,
+                        "value_uah_per_ha": 800.0,
+                        "physical_low_t_ha": -0.05,
+                        "physical_high_t_ha": 0.2,
+                        "range_complete": true,
+                        "area_state": "NO_CURRENT_EVENT_AREA",
+                        "low": -400.0,
+                        "central": 800.0,
+                        "high": 1600.0,
+                        "units": "UAH_PER_HA",
+                        "sign_is_actual_minus_reference": true,
+                        "evidence_origin": "LOCAL",
+                        "evidence_class": "CONDITIONAL_LOCAL_MODEL",
+                        "evidence_strength": "LOW",
+                        "conflict_state": "SIGN_UNCERTAIN",
+                        "approval_state": "OWNER_APPROVED_EXPERT_LOW",
+                        "state": "COMPUTED_CONDITIONAL_LOW",
+                        "blockers": [],
+                        "numeric_eligibility": "COMPUTED",
+                        "baseline_in_words": "бази порівняння не встановлено",
+                        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+                        "baseline_in_words_is_composed_not_copied": true,
+                        "reason_text": "",
+                        "value_is_absent_not_zero": false,
+                        "rejected_by_the_type_check": []
+                      },
+                      "S_external": {
+                        "value_t_ha": -0.1,
+                        "value_uah_per_ha": -800.0,
+                        "physical_low_t_ha": -0.2,
+                        "physical_high_t_ha": 0,
+                        "range_complete": true,
+                        "area_state": "NO_CURRENT_EVENT_AREA",
+                        "low": -1600.0,
+                        "central": -800.0,
+                        "high": 0.0,
+                        "units": "UAH_PER_HA",
+                        "sign_is_actual_minus_reference": true,
+                        "evidence_origin": "EXTERNAL",
+                        "evidence_class": "EXPERT_CONDITIONAL_MODEL",
+                        "evidence_strength": "LOW",
+                        "conflict_state": "NO_SIGN_CONFLICT",
+                        "approval_state": "OWNER_APPROVED_EXPERT_LOW",
+                        "state": "COMPUTED_CONDITIONAL_LOW",
+                        "blockers": [],
+                        "numeric_eligibility": "COMPUTED",
+                        "baseline_in_words": "бази порівняння не встановлено",
+                        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+                        "baseline_in_words_is_composed_not_copied": true,
+                        "reason_text": "",
+                        "value_is_absent_not_zero": false,
+                        "rejected_by_the_type_check": []
+                      },
+                      "F_local": {
+                        "value_t_ha": 0.15,
+                        "value_uah_per_ha": 1200.0,
+                        "physical_low_t_ha": -0.1,
+                        "physical_high_t_ha": 0.3,
+                        "scenario_mode": "CURRENT_POLICY_SCENARIO",
+                        "is_forecast": false,
+                        "range_complete": true,
+                        "area_state": "NO_CURRENT_EVENT_AREA",
+                        "low": -800.0,
+                        "central": 1200.0,
+                        "high": 2400.0,
+                        "units": "UAH_PER_HA",
+                        "sign_is_actual_minus_reference": false,
+                        "evidence_origin": "LOCAL",
+                        "evidence_class": "CONDITIONAL_LOCAL_MODEL",
+                        "evidence_strength": "LOW",
+                        "conflict_state": "SIGN_UNCERTAIN",
+                        "approval_state": "OWNER_APPROVED_EXPERT_LOW",
+                        "state": "COMPUTED_CONDITIONAL_LOW",
+                        "blockers": [],
+                        "numeric_eligibility": "COMPUTED",
+                        "baseline_in_words": "бази порівняння не встановлено",
+                        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+                        "baseline_in_words_is_composed_not_copied": true,
+                        "reason_text": "",
+                        "value_is_absent_not_zero": false,
+                        "rejected_by_the_type_check": []
+                      },
+                      "F_external": {
+                        "value_t_ha": -0.2,
+                        "value_uah_per_ha": -1600.0,
+                        "physical_low_t_ha": -0.4,
+                        "physical_high_t_ha": 0,
+                        "scenario_mode": "CURRENT_POLICY_SCENARIO",
+                        "is_forecast": false,
+                        "range_complete": true,
+                        "area_state": "NO_CURRENT_EVENT_AREA",
+                        "low": -3200.0,
+                        "central": -1600.0,
+                        "high": 0.0,
+                        "units": "UAH_PER_HA",
+                        "sign_is_actual_minus_reference": false,
+                        "evidence_origin": "EXTERNAL",
+                        "evidence_class": "EXPERT_CONDITIONAL_MODEL",
+                        "evidence_strength": "LOW",
+                        "conflict_state": "NO_SIGN_CONFLICT",
+                        "approval_state": "OWNER_APPROVED_EXPERT_LOW",
+                        "state": "COMPUTED_CONDITIONAL_LOW",
+                        "blockers": [],
+                        "numeric_eligibility": "COMPUTED",
+                        "baseline_in_words": "бази порівняння не встановлено",
+                        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+                        "baseline_in_words_is_composed_not_copied": true,
+                        "reason_text": "",
+                        "value_is_absent_not_zero": false,
+                        "rejected_by_the_type_check": []
+                      }
+                    },
+                    "price": {},
+                    "chain": {},
+                    "chain_order": [
+                      "actual_event",
+                      "verified_facts",
+                      "weather_context",
+                      "analog_candidates",
+                      "profile_state_j",
+                      "profile_state_s",
+                      "profile_state_f",
+                      "j_and_four_cells",
+                      "public_projection"
+                    ],
+                    "readiness": {},
+                    "the_four_cells_are_separate_readings_not_four_incomes": true,
+                    "cells_are_never_summed": true,
+                    "harvest_season_is_always_named": true,
+                    "no_prescription_is_projected": true,
+                    "the_evidence_and_the_reason_stay_visible": true,
+                    "allowlist_is_declared_not_derived": true,
+                    "every_allowed_address_is_typed": true,
+                    "free_text_is_composed_here_not_copied_from_the_input": true,
+                    "no_type_is_exempt_from_the_date_scan": true,
+                    "nothing_travels_beside_this_object": true,
+                    "rejected_by_the_type_check": []
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "crop": "Соя",
+            "season": 2024,
+            "directions": [
+              {
+                "direction_key": "sowing",
+                "component_assessments": {
+                  "d2_client_projection": {
+                    "module_version": "d2-sowing-projection/v3.0",
+                    "projection": "PROJECTED_THROUGH_THE_DECLARED_ALLOWLIST",
+                    "context": {
+                      "farm_id": "SYNTH",
+                      "canonical_field_id": "SYNTH_F1",
+                      "crop": "Соя",
+                      "harvest_season": 2024,
+                      "sowing_event_id": "SYNTH|SYNTH_F1|Соя|2024",
+                      "input_snapshot": "SYNTHETIC-VISUAL-before_new_harvest",
+                      "method_version": "d2-sowing-event/v1.1"
+                    },
+                    "sowing_date": {
+                      "factual_sowing_date_is_available": false,
+                      "factual_date_value_state": "NO_DATE_IN_THE_RECORD",
+                      "no_factual_date_reason": "ABSENT_NO_JOURNAL_ROW_FOR_THIS_KEY"
+                    },
+                    "J": {
+                      "class": "UNKNOWN",
+                      "penalty_flag": "UNKNOWN",
+                      "blockers": [
+                        "NO_FACTUAL_DATE"
+                      ],
+                      "explanation": "клас своєчасності не встановлено",
+                      "explanation_is_composed_from_codes_not_copied": true,
+                      "explanation_facts": [
+                        "NO_FACTUAL_DATE"
+                      ],
+                      "codes_without_a_phrase": [
+                        "NO_FACTUAL_DATE"
+                      ],
+                      "composed_text_carries_no_digit_and_no_month_name": true
+                    },
+                    "cells": {
+                      "S_local": {
+                        "units": "NONE",
+                        "state": "NOT_EVALUATED",
+                        "reason": "NO_FACTUAL_DATE",
+                        "blockers": [
+                          "NO_FACTUAL_DATE"
+                        ],
+                        "numeric_eligibility": "NOT_EVALUATED",
+                        "value_t_ha": null,
+                        "value_uah_per_ha": null,
+                        "baseline_in_words": "бази порівняння не встановлено",
+                        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+                        "baseline_in_words_is_composed_not_copied": true,
+                        "reason_text": "",
+                        "value_is_absent_not_zero": true,
+                        "rejected_by_the_type_check": []
+                      },
+                      "S_external": {
+                        "units": "NONE",
+                        "state": "NOT_EVALUATED",
+                        "reason": "NO_FACTUAL_DATE",
+                        "blockers": [
+                          "NO_FACTUAL_DATE"
+                        ],
+                        "numeric_eligibility": "NOT_EVALUATED",
+                        "value_t_ha": null,
+                        "value_uah_per_ha": null,
+                        "baseline_in_words": "бази порівняння не встановлено",
+                        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+                        "baseline_in_words_is_composed_not_copied": true,
+                        "reason_text": "",
+                        "value_is_absent_not_zero": true,
+                        "rejected_by_the_type_check": []
+                      },
+                      "F_local": {
+                        "value_t_ha": 0.15,
+                        "value_uah_per_ha": 1200.0,
+                        "physical_low_t_ha": -0.1,
+                        "physical_high_t_ha": 0.3,
+                        "scenario_mode": "CURRENT_POLICY_SCENARIO",
+                        "is_forecast": false,
+                        "range_complete": true,
+                        "area_state": "NO_CURRENT_EVENT_AREA",
+                        "low": -800.0,
+                        "central": 1200.0,
+                        "high": 2400.0,
+                        "units": "UAH_PER_HA",
+                        "sign_is_actual_minus_reference": false,
+                        "evidence_origin": "LOCAL",
+                        "evidence_class": "CONDITIONAL_LOCAL_MODEL",
+                        "evidence_strength": "LOW",
+                        "conflict_state": "SIGN_UNCERTAIN",
+                        "approval_state": "OWNER_APPROVED_EXPERT_LOW",
+                        "state": "COMPUTED_CONDITIONAL_LOW",
+                        "blockers": [],
+                        "numeric_eligibility": "COMPUTED",
+                        "baseline_in_words": "бази порівняння не встановлено",
+                        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+                        "baseline_in_words_is_composed_not_copied": true,
+                        "reason_text": "",
+                        "value_is_absent_not_zero": false,
+                        "rejected_by_the_type_check": []
+                      },
+                      "F_external": {
+                        "value_t_ha": -0.2,
+                        "value_uah_per_ha": -1600.0,
+                        "physical_low_t_ha": -0.4,
+                        "physical_high_t_ha": 0,
+                        "scenario_mode": "CURRENT_POLICY_SCENARIO",
+                        "is_forecast": false,
+                        "range_complete": true,
+                        "area_state": "NO_CURRENT_EVENT_AREA",
+                        "low": -3200.0,
+                        "central": -1600.0,
+                        "high": 0.0,
+                        "units": "UAH_PER_HA",
+                        "sign_is_actual_minus_reference": false,
+                        "evidence_origin": "EXTERNAL",
+                        "evidence_class": "EXPERT_CONDITIONAL_MODEL",
+                        "evidence_strength": "LOW",
+                        "conflict_state": "NO_SIGN_CONFLICT",
+                        "approval_state": "OWNER_APPROVED_EXPERT_LOW",
+                        "state": "COMPUTED_CONDITIONAL_LOW",
+                        "blockers": [],
+                        "numeric_eligibility": "COMPUTED",
+                        "baseline_in_words": "бази порівняння не встановлено",
+                        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+                        "baseline_in_words_is_composed_not_copied": true,
+                        "reason_text": "",
+                        "value_is_absent_not_zero": false,
+                        "rejected_by_the_type_check": []
+                      }
+                    },
+                    "price": {},
+                    "chain": {},
+                    "chain_order": [
+                      "actual_event",
+                      "verified_facts",
+                      "weather_context",
+                      "analog_candidates",
+                      "profile_state_j",
+                      "profile_state_s",
+                      "profile_state_f",
+                      "j_and_four_cells",
+                      "public_projection"
+                    ],
+                    "readiness": {},
+                    "the_four_cells_are_separate_readings_not_four_incomes": true,
+                    "cells_are_never_summed": true,
+                    "harvest_season_is_always_named": true,
+                    "no_prescription_is_projected": true,
+                    "the_evidence_and_the_reason_stay_visible": true,
+                    "allowlist_is_declared_not_derived": true,
+                    "every_allowed_address_is_typed": true,
+                    "free_text_is_composed_here_not_copied_from_the_input": true,
+                    "no_type_is_exempt_from_the_date_scan": true,
+                    "nothing_travels_beside_this_object": true,
+                    "rejected_by_the_type_check": []
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "historical_portrait": {
+          "mode": "HISTORICAL_PORTRAIT",
+          "scope_id": "15953a34105597732a69a5cec167ebfa10fa5cce9c64f3962690f2a6e461bf7a",
+          "farm_id": "SYNTH",
+          "canonical_field_id": "SYNTH_F1",
+          "input_snapshot_id": "SYNTHETIC-VISUAL-before_new_harvest",
+          "scope": "ALL_AVAILABLE_TERMINAL_EVENTS_OF_FIELD_AS_OF_INPUT_SNAPSHOT",
+          "period_from": 2024,
+          "period_to": 2025,
+          "harvest_seasons_present": [
+            2024,
+            2025
+          ],
+          "crop_filter": null,
+          "terminal_event_count": 2,
+          "harvest_seasons_without_terminal_records": [],
+          "unique_season_count": 2,
+          "assessed_event_count": 1,
+          "unknown_event_count": 1,
+          "unresolved_terminal_events": 0,
+          "groups": [
+            {
+              "crop": "Соя",
+              "terminal_events": 2,
+              "rates": [
+                {
+                  "unit": "тис/га",
+                  "n": 1,
+                  "median": 500.0,
+                  "min": 500.0,
+                  "max": 500.0,
+                  "one_observation": true
+                }
+              ],
+              "genotypes": {},
+              "factual_sowing_month_days": {
+                "05-01": 1
+              },
+              "factual_intervals": 0,
+              "date_known": 1,
+              "j_counts": {
+                "OUTSIDE": 1,
+                "UNKNOWN": 1
+              },
+              "d1_rate_states": {
+                "UNKNOWN": 2
+              },
+              "d1_rate_assessed_events": 0,
+              "d1_genotype_states": {},
+              "gaps": {
+                "ABSENT_NO_JOURNAL_ROW_FOR_THIS_KEY": 1,
+                "NO_RECORDED_GENOTYPE": 2,
+                "NO_RECORDED_RATE_WITH_UNIT": 1
+              },
+              "supporting_events": [
+                "SYNTH|SYNTH_F1|Соя|2025",
+                "SYNTH|SYNTH_F1|Соя|2024"
+              ],
+              "j_recurrence": {
+                "CORE": {
+                  "count": 0,
+                  "assessed_events": 1,
+                  "terminal_events": 2,
+                  "fraction_of_assessed": 0.0
+                },
+                "ACCEPTABLE": {
+                  "count": 0,
+                  "assessed_events": 1,
+                  "terminal_events": 2,
+                  "fraction_of_assessed": 0.0
+                },
+                "OUTSIDE": {
+                  "count": 1,
+                  "assessed_events": 1,
+                  "terminal_events": 2,
+                  "fraction_of_assessed": 1.0
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "event": {
+                "farm_id": "SYNTH",
+                "canonical_field_id": "SYNTH_F1",
+                "crop": "Соя",
+                "harvest_season": 2025,
+                "production_event_id": "SYNTH|SYNTH_F1|Соя|2025",
+                "sowing_year": 2025,
+                "event_role": "TERMINAL_COMPLETED",
+                "input_snapshot_id": "SYNTHETIC-VISUAL-before_new_harvest"
+              },
+              "factual_date": "2025-05-01",
+              "factual_interval": null,
+              "recorded_rate": 500.0,
+              "recorded_rate_unit": "тис/га",
+              "recorded_genotype": null,
+              "j_class": "OUTSIDE",
+              "result_available": true,
+              "result_reference": {
+                "production_event_id": "SYNTH|SYNTH_F1|Соя|2025",
+                "crop": "Соя",
+                "harvest_season": 2025
+              },
+              "future_readings_are_scenarios_not_realized_history": true
+            },
+            {
+              "event": {
+                "farm_id": "SYNTH",
+                "canonical_field_id": "SYNTH_F1",
+                "crop": "Соя",
+                "harvest_season": 2024,
+                "production_event_id": "SYNTH|SYNTH_F1|Соя|2024",
+                "sowing_year": null,
+                "event_role": "TERMINAL_COMPLETED",
+                "input_snapshot_id": "SYNTHETIC-VISUAL-before_new_harvest"
+              },
+              "factual_date": null,
+              "factual_interval": null,
+              "recorded_rate": null,
+              "recorded_rate_unit": null,
+              "recorded_genotype": null,
+              "j_class": "UNKNOWN",
+              "result_available": true,
+              "result_reference": {
+                "production_event_id": "SYNTH|SYNTH_F1|Соя|2024",
+                "crop": "Соя",
+                "harvest_season": 2024
+              },
+              "future_readings_are_scenarios_not_realized_history": true
+            }
+          ],
+          "source_links": [
+            {
+              "production_event_id": "SYNTH|SYNTH_F1|Соя|2025",
+              "crop": "Соя",
+              "harvest_season": 2025
+            },
+            {
+              "production_event_id": "SYNTH|SYNTH_F1|Соя|2024",
+              "crop": "Соя",
+              "harvest_season": 2024
+            }
+          ],
+          "dates_are_factual_month_day_distribution_not_arithmetic_mean": true,
+          "selected_season_does_not_filter_history": true,
+          "new_historical_money_total": null,
+          "money_and_readings_are_not_summed": true,
+          "profile_or_field_type_changed_by_portrait": false
+        }
+      },
+      "after_new_harvest": {
+        "farm": "SYNTH",
+        "canonical_field_id": "SYNTH_F1",
+        "data_snapshot_id": "SYNTHETIC-VISUAL-after_new_harvest",
+        "shared_selection": {
+          "version": "shared-event-context/v1.0",
+          "context": {
+            "farm_id": "SYNTH",
+            "canonical_field_id": "SYNTH_F1",
+            "crop": "Соя",
+            "harvest_season": 2026,
+            "production_event_id": "SYNTH|SYNTH_F1|Соя|2026",
+            "sowing_year": null,
+            "event_role": "TERMINAL_COMPLETED",
+            "input_snapshot_id": "SYNTHETIC-VISUAL-after_new_harvest",
+            "selection_mode": "AUTO_LATEST_TERMINAL",
+            "selection_state": "SELECTED",
+            "selection_context_id": "d741014110458c69870653cd6e41dee1a94f82d9f2748c67479e9335573e6317"
+          },
+          "events": [
+            {
+              "farm_id": "SYNTH",
+              "canonical_field_id": "SYNTH_F1",
+              "crop": "Соя",
+              "harvest_season": 2026,
+              "production_event_id": "SYNTH|SYNTH_F1|Соя|2026",
+              "sowing_year": null,
+              "event_role": "TERMINAL_COMPLETED",
+              "input_snapshot_id": "SYNTHETIC-VISUAL-after_new_harvest"
+            },
+            {
+              "farm_id": "SYNTH",
+              "canonical_field_id": "SYNTH_F1",
+              "crop": "Соя",
+              "harvest_season": 2025,
+              "production_event_id": "SYNTH|SYNTH_F1|Соя|2025",
+              "sowing_year": 2025,
+              "event_role": "TERMINAL_COMPLETED",
+              "input_snapshot_id": "SYNTHETIC-VISUAL-after_new_harvest"
+            },
+            {
+              "farm_id": "SYNTH",
+              "canonical_field_id": "SYNTH_F1",
+              "crop": "Соя",
+              "harvest_season": 2024,
+              "production_event_id": "SYNTH|SYNTH_F1|Соя|2024",
+              "sowing_year": null,
+              "event_role": "TERMINAL_COMPLETED",
+              "input_snapshot_id": "SYNTHETIC-VISUAL-after_new_harvest"
+            }
+          ],
+          "unresolved_terminal_events": 0,
+          "unresolved_reason": null,
+          "selection_is_independent_of_model_and_money": true
+        },
+        "event_bindings": [
+          {
+            "event": {
+              "farm_id": "SYNTH",
+              "canonical_field_id": "SYNTH_F1",
+              "crop": "Соя",
+              "harvest_season": 2026,
+              "production_event_id": "SYNTH|SYNTH_F1|Соя|2026",
+              "sowing_year": null,
+              "event_role": "TERMINAL_COMPLETED",
+              "input_snapshot_id": "SYNTHETIC-VISUAL-after_new_harvest"
+            },
+            "season_index": 0,
+            "state": "BOUND_TO_UNIQUE_EVENT",
+            "unavailable_result_is_not_replaced_by_another_event": true
+          },
+          {
+            "event": {
+              "farm_id": "SYNTH",
+              "canonical_field_id": "SYNTH_F1",
+              "crop": "Соя",
+              "harvest_season": 2025,
+              "production_event_id": "SYNTH|SYNTH_F1|Соя|2025",
+              "sowing_year": 2025,
+              "event_role": "TERMINAL_COMPLETED",
+              "input_snapshot_id": "SYNTHETIC-VISUAL-after_new_harvest"
+            },
+            "season_index": 1,
+            "state": "BOUND_TO_UNIQUE_EVENT",
+            "unavailable_result_is_not_replaced_by_another_event": true
+          },
+          {
+            "event": {
+              "farm_id": "SYNTH",
+              "canonical_field_id": "SYNTH_F1",
+              "crop": "Соя",
+              "harvest_season": 2024,
+              "production_event_id": "SYNTH|SYNTH_F1|Соя|2024",
+              "sowing_year": null,
+              "event_role": "TERMINAL_COMPLETED",
+              "input_snapshot_id": "SYNTHETIC-VISUAL-after_new_harvest"
+            },
+            "season_index": 2,
+            "state": "BOUND_TO_UNIQUE_EVENT",
+            "unavailable_result_is_not_replaced_by_another_event": true
+          }
+        ],
+        "seasons": [
+          {
+            "crop": "Соя",
+            "season": 2026,
+            "directions": [
+              {
+                "direction_key": "sowing",
+                "component_assessments": {
+                  "d2_client_projection": {
+                    "module_version": "d2-sowing-projection/v3.0",
+                    "projection": "PROJECTED_THROUGH_THE_DECLARED_ALLOWLIST",
+                    "context": {
+                      "farm_id": "SYNTH",
+                      "canonical_field_id": "SYNTH_F1",
+                      "crop": "Соя",
+                      "harvest_season": 2026,
+                      "sowing_event_id": "SYNTH|SYNTH_F1|Соя|2026",
+                      "input_snapshot": "SYNTHETIC-VISUAL-after_new_harvest",
+                      "method_version": "d2-sowing-event/v1.1"
+                    },
+                    "sowing_date": {
+                      "factual_sowing_date_is_available": false,
+                      "factual_date_value_state": "NO_DATE_IN_THE_RECORD",
+                      "no_factual_date_reason": "ABSENT_NO_JOURNAL_ROW_FOR_THIS_KEY"
+                    },
+                    "J": {
+                      "class": "UNKNOWN",
+                      "penalty_flag": "UNKNOWN",
+                      "blockers": [
+                        "NO_FACTUAL_DATE"
+                      ],
+                      "explanation": "клас своєчасності не встановлено",
+                      "explanation_is_composed_from_codes_not_copied": true,
+                      "explanation_facts": [
+                        "NO_FACTUAL_DATE"
+                      ],
+                      "codes_without_a_phrase": [
+                        "NO_FACTUAL_DATE"
+                      ],
+                      "composed_text_carries_no_digit_and_no_month_name": true
+                    },
+                    "cells": {
+                      "S_local": {
+                        "units": "NONE",
+                        "state": "NOT_EVALUATED",
+                        "reason": "NO_FACTUAL_DATE",
+                        "blockers": [
+                          "NO_FACTUAL_DATE"
+                        ],
+                        "numeric_eligibility": "NOT_EVALUATED",
+                        "value_t_ha": null,
+                        "value_uah_per_ha": null,
+                        "baseline_in_words": "бази порівняння не встановлено",
+                        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+                        "baseline_in_words_is_composed_not_copied": true,
+                        "reason_text": "",
+                        "value_is_absent_not_zero": true,
+                        "rejected_by_the_type_check": []
+                      },
+                      "S_external": {
+                        "units": "NONE",
+                        "state": "NOT_EVALUATED",
+                        "reason": "NO_FACTUAL_DATE",
+                        "blockers": [
+                          "NO_FACTUAL_DATE"
+                        ],
+                        "numeric_eligibility": "NOT_EVALUATED",
+                        "value_t_ha": null,
+                        "value_uah_per_ha": null,
+                        "baseline_in_words": "бази порівняння не встановлено",
+                        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+                        "baseline_in_words_is_composed_not_copied": true,
+                        "reason_text": "",
+                        "value_is_absent_not_zero": true,
+                        "rejected_by_the_type_check": []
+                      },
+                      "F_local": {
+                        "value_t_ha": 0.15,
+                        "value_uah_per_ha": 1200.0,
+                        "physical_low_t_ha": -0.1,
+                        "physical_high_t_ha": 0.3,
+                        "scenario_mode": "CURRENT_POLICY_SCENARIO",
+                        "is_forecast": false,
+                        "range_complete": true,
+                        "area_state": "NO_CURRENT_EVENT_AREA",
+                        "low": -800.0,
+                        "central": 1200.0,
+                        "high": 2400.0,
+                        "units": "UAH_PER_HA",
+                        "sign_is_actual_minus_reference": false,
+                        "evidence_origin": "LOCAL",
+                        "evidence_class": "CONDITIONAL_LOCAL_MODEL",
+                        "evidence_strength": "LOW",
+                        "conflict_state": "SIGN_UNCERTAIN",
+                        "approval_state": "OWNER_APPROVED_EXPERT_LOW",
+                        "state": "COMPUTED_CONDITIONAL_LOW",
+                        "blockers": [],
+                        "numeric_eligibility": "COMPUTED",
+                        "baseline_in_words": "бази порівняння не встановлено",
+                        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+                        "baseline_in_words_is_composed_not_copied": true,
+                        "reason_text": "",
+                        "value_is_absent_not_zero": false,
+                        "rejected_by_the_type_check": []
+                      },
+                      "F_external": {
+                        "value_t_ha": -0.2,
+                        "value_uah_per_ha": -1600.0,
+                        "physical_low_t_ha": -0.4,
+                        "physical_high_t_ha": 0,
+                        "scenario_mode": "CURRENT_POLICY_SCENARIO",
+                        "is_forecast": false,
+                        "range_complete": true,
+                        "area_state": "NO_CURRENT_EVENT_AREA",
+                        "low": -3200.0,
+                        "central": -1600.0,
+                        "high": 0.0,
+                        "units": "UAH_PER_HA",
+                        "sign_is_actual_minus_reference": false,
+                        "evidence_origin": "EXTERNAL",
+                        "evidence_class": "EXPERT_CONDITIONAL_MODEL",
+                        "evidence_strength": "LOW",
+                        "conflict_state": "NO_SIGN_CONFLICT",
+                        "approval_state": "OWNER_APPROVED_EXPERT_LOW",
+                        "state": "COMPUTED_CONDITIONAL_LOW",
+                        "blockers": [],
+                        "numeric_eligibility": "COMPUTED",
+                        "baseline_in_words": "бази порівняння не встановлено",
+                        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+                        "baseline_in_words_is_composed_not_copied": true,
+                        "reason_text": "",
+                        "value_is_absent_not_zero": false,
+                        "rejected_by_the_type_check": []
+                      }
+                    },
+                    "price": {},
+                    "chain": {},
+                    "chain_order": [
+                      "actual_event",
+                      "verified_facts",
+                      "weather_context",
+                      "analog_candidates",
+                      "profile_state_j",
+                      "profile_state_s",
+                      "profile_state_f",
+                      "j_and_four_cells",
+                      "public_projection"
+                    ],
+                    "readiness": {},
+                    "the_four_cells_are_separate_readings_not_four_incomes": true,
+                    "cells_are_never_summed": true,
+                    "harvest_season_is_always_named": true,
+                    "no_prescription_is_projected": true,
+                    "the_evidence_and_the_reason_stay_visible": true,
+                    "allowlist_is_declared_not_derived": true,
+                    "every_allowed_address_is_typed": true,
+                    "free_text_is_composed_here_not_copied_from_the_input": true,
+                    "no_type_is_exempt_from_the_date_scan": true,
+                    "nothing_travels_beside_this_object": true,
+                    "rejected_by_the_type_check": []
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "crop": "Соя",
+            "season": 2025,
+            "directions": [
+              {
+                "direction_key": "sowing",
+                "component_assessments": {
+                  "d2_client_projection": {
+                    "module_version": "d2-sowing-projection/v3.0",
+                    "projection": "PROJECTED_THROUGH_THE_DECLARED_ALLOWLIST",
+                    "context": {
+                      "farm_id": "SYNTH",
+                      "canonical_field_id": "SYNTH_F1",
+                      "crop": "Соя",
+                      "harvest_season": 2025,
+                      "sowing_year": 2025,
+                      "sowing_event_id": "SYNTH|SYNTH_F1|Соя|2025",
+                      "input_snapshot": "SYNTHETIC-VISUAL-after_new_harvest",
+                      "method_version": "d2-sowing-event/v1.1"
+                    },
+                    "sowing_date": {
+                      "factual_single_day": "2025-05-01",
+                      "factual_sowing_date_is_available": true,
+                      "factual_date_value_state": "FACTUAL_SINGLE_DAY"
+                    },
+                    "J": {
+                      "class": "OUTSIDE",
+                      "penalty_flag": "YES",
+                      "explanation": "фактична дата поза допустимою зоною вікна",
+                      "explanation_is_composed_from_codes_not_copied": true,
+                      "explanation_facts": [],
+                      "codes_without_a_phrase": [],
+                      "composed_text_carries_no_digit_and_no_month_name": true
+                    },
+                    "cells": {
+                      "S_local": {
+                        "value_t_ha": 0.1,
+                        "value_uah_per_ha": 800.0,
+                        "physical_low_t_ha": -0.05,
+                        "physical_high_t_ha": 0.2,
+                        "range_complete": true,
+                        "area_state": "NO_CURRENT_EVENT_AREA",
+                        "low": -400.0,
+                        "central": 800.0,
+                        "high": 1600.0,
+                        "units": "UAH_PER_HA",
+                        "sign_is_actual_minus_reference": true,
+                        "evidence_origin": "LOCAL",
+                        "evidence_class": "CONDITIONAL_LOCAL_MODEL",
+                        "evidence_strength": "LOW",
+                        "conflict_state": "SIGN_UNCERTAIN",
+                        "approval_state": "OWNER_APPROVED_EXPERT_LOW",
+                        "state": "COMPUTED_CONDITIONAL_LOW",
+                        "blockers": [],
+                        "numeric_eligibility": "COMPUTED",
+                        "baseline_in_words": "бази порівняння не встановлено",
+                        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+                        "baseline_in_words_is_composed_not_copied": true,
+                        "reason_text": "",
+                        "value_is_absent_not_zero": false,
+                        "rejected_by_the_type_check": []
+                      },
+                      "S_external": {
+                        "value_t_ha": -0.1,
+                        "value_uah_per_ha": -800.0,
+                        "physical_low_t_ha": -0.2,
+                        "physical_high_t_ha": 0,
+                        "range_complete": true,
+                        "area_state": "NO_CURRENT_EVENT_AREA",
+                        "low": -1600.0,
+                        "central": -800.0,
+                        "high": 0.0,
+                        "units": "UAH_PER_HA",
+                        "sign_is_actual_minus_reference": true,
+                        "evidence_origin": "EXTERNAL",
+                        "evidence_class": "EXPERT_CONDITIONAL_MODEL",
+                        "evidence_strength": "LOW",
+                        "conflict_state": "NO_SIGN_CONFLICT",
+                        "approval_state": "OWNER_APPROVED_EXPERT_LOW",
+                        "state": "COMPUTED_CONDITIONAL_LOW",
+                        "blockers": [],
+                        "numeric_eligibility": "COMPUTED",
+                        "baseline_in_words": "бази порівняння не встановлено",
+                        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+                        "baseline_in_words_is_composed_not_copied": true,
+                        "reason_text": "",
+                        "value_is_absent_not_zero": false,
+                        "rejected_by_the_type_check": []
+                      },
+                      "F_local": {
+                        "value_t_ha": 0.15,
+                        "value_uah_per_ha": 1200.0,
+                        "physical_low_t_ha": -0.1,
+                        "physical_high_t_ha": 0.3,
+                        "scenario_mode": "CURRENT_POLICY_SCENARIO",
+                        "is_forecast": false,
+                        "range_complete": true,
+                        "area_state": "NO_CURRENT_EVENT_AREA",
+                        "low": -800.0,
+                        "central": 1200.0,
+                        "high": 2400.0,
+                        "units": "UAH_PER_HA",
+                        "sign_is_actual_minus_reference": false,
+                        "evidence_origin": "LOCAL",
+                        "evidence_class": "CONDITIONAL_LOCAL_MODEL",
+                        "evidence_strength": "LOW",
+                        "conflict_state": "SIGN_UNCERTAIN",
+                        "approval_state": "OWNER_APPROVED_EXPERT_LOW",
+                        "state": "COMPUTED_CONDITIONAL_LOW",
+                        "blockers": [],
+                        "numeric_eligibility": "COMPUTED",
+                        "baseline_in_words": "бази порівняння не встановлено",
+                        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+                        "baseline_in_words_is_composed_not_copied": true,
+                        "reason_text": "",
+                        "value_is_absent_not_zero": false,
+                        "rejected_by_the_type_check": []
+                      },
+                      "F_external": {
+                        "value_t_ha": -0.2,
+                        "value_uah_per_ha": -1600.0,
+                        "physical_low_t_ha": -0.4,
+                        "physical_high_t_ha": 0,
+                        "scenario_mode": "CURRENT_POLICY_SCENARIO",
+                        "is_forecast": false,
+                        "range_complete": true,
+                        "area_state": "NO_CURRENT_EVENT_AREA",
+                        "low": -3200.0,
+                        "central": -1600.0,
+                        "high": 0.0,
+                        "units": "UAH_PER_HA",
+                        "sign_is_actual_minus_reference": false,
+                        "evidence_origin": "EXTERNAL",
+                        "evidence_class": "EXPERT_CONDITIONAL_MODEL",
+                        "evidence_strength": "LOW",
+                        "conflict_state": "NO_SIGN_CONFLICT",
+                        "approval_state": "OWNER_APPROVED_EXPERT_LOW",
+                        "state": "COMPUTED_CONDITIONAL_LOW",
+                        "blockers": [],
+                        "numeric_eligibility": "COMPUTED",
+                        "baseline_in_words": "бази порівняння не встановлено",
+                        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+                        "baseline_in_words_is_composed_not_copied": true,
+                        "reason_text": "",
+                        "value_is_absent_not_zero": false,
+                        "rejected_by_the_type_check": []
+                      }
+                    },
+                    "price": {},
+                    "chain": {},
+                    "chain_order": [
+                      "actual_event",
+                      "verified_facts",
+                      "weather_context",
+                      "analog_candidates",
+                      "profile_state_j",
+                      "profile_state_s",
+                      "profile_state_f",
+                      "j_and_four_cells",
+                      "public_projection"
+                    ],
+                    "readiness": {},
+                    "the_four_cells_are_separate_readings_not_four_incomes": true,
+                    "cells_are_never_summed": true,
+                    "harvest_season_is_always_named": true,
+                    "no_prescription_is_projected": true,
+                    "the_evidence_and_the_reason_stay_visible": true,
+                    "allowlist_is_declared_not_derived": true,
+                    "every_allowed_address_is_typed": true,
+                    "free_text_is_composed_here_not_copied_from_the_input": true,
+                    "no_type_is_exempt_from_the_date_scan": true,
+                    "nothing_travels_beside_this_object": true,
+                    "rejected_by_the_type_check": []
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "crop": "Соя",
+            "season": 2024,
+            "directions": [
+              {
+                "direction_key": "sowing",
+                "component_assessments": {
+                  "d2_client_projection": {
+                    "module_version": "d2-sowing-projection/v3.0",
+                    "projection": "PROJECTED_THROUGH_THE_DECLARED_ALLOWLIST",
+                    "context": {
+                      "farm_id": "SYNTH",
+                      "canonical_field_id": "SYNTH_F1",
+                      "crop": "Соя",
+                      "harvest_season": 2024,
+                      "sowing_event_id": "SYNTH|SYNTH_F1|Соя|2024",
+                      "input_snapshot": "SYNTHETIC-VISUAL-after_new_harvest",
+                      "method_version": "d2-sowing-event/v1.1"
+                    },
+                    "sowing_date": {
+                      "factual_sowing_date_is_available": false,
+                      "factual_date_value_state": "NO_DATE_IN_THE_RECORD",
+                      "no_factual_date_reason": "ABSENT_NO_JOURNAL_ROW_FOR_THIS_KEY"
+                    },
+                    "J": {
+                      "class": "UNKNOWN",
+                      "penalty_flag": "UNKNOWN",
+                      "blockers": [
+                        "NO_FACTUAL_DATE"
+                      ],
+                      "explanation": "клас своєчасності не встановлено",
+                      "explanation_is_composed_from_codes_not_copied": true,
+                      "explanation_facts": [
+                        "NO_FACTUAL_DATE"
+                      ],
+                      "codes_without_a_phrase": [
+                        "NO_FACTUAL_DATE"
+                      ],
+                      "composed_text_carries_no_digit_and_no_month_name": true
+                    },
+                    "cells": {
+                      "S_local": {
+                        "units": "NONE",
+                        "state": "NOT_EVALUATED",
+                        "reason": "NO_FACTUAL_DATE",
+                        "blockers": [
+                          "NO_FACTUAL_DATE"
+                        ],
+                        "numeric_eligibility": "NOT_EVALUATED",
+                        "value_t_ha": null,
+                        "value_uah_per_ha": null,
+                        "baseline_in_words": "бази порівняння не встановлено",
+                        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+                        "baseline_in_words_is_composed_not_copied": true,
+                        "reason_text": "",
+                        "value_is_absent_not_zero": true,
+                        "rejected_by_the_type_check": []
+                      },
+                      "S_external": {
+                        "units": "NONE",
+                        "state": "NOT_EVALUATED",
+                        "reason": "NO_FACTUAL_DATE",
+                        "blockers": [
+                          "NO_FACTUAL_DATE"
+                        ],
+                        "numeric_eligibility": "NOT_EVALUATED",
+                        "value_t_ha": null,
+                        "value_uah_per_ha": null,
+                        "baseline_in_words": "бази порівняння не встановлено",
+                        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+                        "baseline_in_words_is_composed_not_copied": true,
+                        "reason_text": "",
+                        "value_is_absent_not_zero": true,
+                        "rejected_by_the_type_check": []
+                      },
+                      "F_local": {
+                        "value_t_ha": 0.15,
+                        "value_uah_per_ha": 1200.0,
+                        "physical_low_t_ha": -0.1,
+                        "physical_high_t_ha": 0.3,
+                        "scenario_mode": "CURRENT_POLICY_SCENARIO",
+                        "is_forecast": false,
+                        "range_complete": true,
+                        "area_state": "NO_CURRENT_EVENT_AREA",
+                        "low": -800.0,
+                        "central": 1200.0,
+                        "high": 2400.0,
+                        "units": "UAH_PER_HA",
+                        "sign_is_actual_minus_reference": false,
+                        "evidence_origin": "LOCAL",
+                        "evidence_class": "CONDITIONAL_LOCAL_MODEL",
+                        "evidence_strength": "LOW",
+                        "conflict_state": "SIGN_UNCERTAIN",
+                        "approval_state": "OWNER_APPROVED_EXPERT_LOW",
+                        "state": "COMPUTED_CONDITIONAL_LOW",
+                        "blockers": [],
+                        "numeric_eligibility": "COMPUTED",
+                        "baseline_in_words": "бази порівняння не встановлено",
+                        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+                        "baseline_in_words_is_composed_not_copied": true,
+                        "reason_text": "",
+                        "value_is_absent_not_zero": false,
+                        "rejected_by_the_type_check": []
+                      },
+                      "F_external": {
+                        "value_t_ha": -0.2,
+                        "value_uah_per_ha": -1600.0,
+                        "physical_low_t_ha": -0.4,
+                        "physical_high_t_ha": 0,
+                        "scenario_mode": "CURRENT_POLICY_SCENARIO",
+                        "is_forecast": false,
+                        "range_complete": true,
+                        "area_state": "NO_CURRENT_EVENT_AREA",
+                        "low": -3200.0,
+                        "central": -1600.0,
+                        "high": 0.0,
+                        "units": "UAH_PER_HA",
+                        "sign_is_actual_minus_reference": false,
+                        "evidence_origin": "EXTERNAL",
+                        "evidence_class": "EXPERT_CONDITIONAL_MODEL",
+                        "evidence_strength": "LOW",
+                        "conflict_state": "NO_SIGN_CONFLICT",
+                        "approval_state": "OWNER_APPROVED_EXPERT_LOW",
+                        "state": "COMPUTED_CONDITIONAL_LOW",
+                        "blockers": [],
+                        "numeric_eligibility": "COMPUTED",
+                        "baseline_in_words": "бази порівняння не встановлено",
+                        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+                        "baseline_in_words_is_composed_not_copied": true,
+                        "reason_text": "",
+                        "value_is_absent_not_zero": false,
+                        "rejected_by_the_type_check": []
+                      }
+                    },
+                    "price": {},
+                    "chain": {},
+                    "chain_order": [
+                      "actual_event",
+                      "verified_facts",
+                      "weather_context",
+                      "analog_candidates",
+                      "profile_state_j",
+                      "profile_state_s",
+                      "profile_state_f",
+                      "j_and_four_cells",
+                      "public_projection"
+                    ],
+                    "readiness": {},
+                    "the_four_cells_are_separate_readings_not_four_incomes": true,
+                    "cells_are_never_summed": true,
+                    "harvest_season_is_always_named": true,
+                    "no_prescription_is_projected": true,
+                    "the_evidence_and_the_reason_stay_visible": true,
+                    "allowlist_is_declared_not_derived": true,
+                    "every_allowed_address_is_typed": true,
+                    "free_text_is_composed_here_not_copied_from_the_input": true,
+                    "no_type_is_exempt_from_the_date_scan": true,
+                    "nothing_travels_beside_this_object": true,
+                    "rejected_by_the_type_check": []
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "historical_portrait": {
+          "mode": "HISTORICAL_PORTRAIT",
+          "scope_id": "371b1a6abf908f107b87c4282896438dbb396912b5978d842ec69de46deaf615",
+          "farm_id": "SYNTH",
+          "canonical_field_id": "SYNTH_F1",
+          "input_snapshot_id": "SYNTHETIC-VISUAL-after_new_harvest",
+          "scope": "ALL_AVAILABLE_TERMINAL_EVENTS_OF_FIELD_AS_OF_INPUT_SNAPSHOT",
+          "period_from": 2024,
+          "period_to": 2026,
+          "harvest_seasons_present": [
+            2024,
+            2025,
+            2026
+          ],
+          "crop_filter": null,
+          "terminal_event_count": 3,
+          "harvest_seasons_without_terminal_records": [],
+          "unique_season_count": 3,
+          "assessed_event_count": 1,
+          "unknown_event_count": 2,
+          "unresolved_terminal_events": 0,
+          "groups": [
+            {
+              "crop": "Соя",
+              "terminal_events": 3,
+              "rates": [
+                {
+                  "unit": "тис/га",
+                  "n": 1,
+                  "median": 500.0,
+                  "min": 500.0,
+                  "max": 500.0,
+                  "one_observation": true
+                }
+              ],
+              "genotypes": {},
+              "factual_sowing_month_days": {
+                "05-01": 1
+              },
+              "factual_intervals": 0,
+              "date_known": 1,
+              "j_counts": {
+                "OUTSIDE": 1,
+                "UNKNOWN": 2
+              },
+              "d1_rate_states": {
+                "UNKNOWN": 3
+              },
+              "d1_rate_assessed_events": 0,
+              "d1_genotype_states": {},
+              "gaps": {
+                "ABSENT_NO_JOURNAL_ROW_FOR_THIS_KEY": 2,
+                "NO_RECORDED_GENOTYPE": 3,
+                "NO_RECORDED_RATE_WITH_UNIT": 2
+              },
+              "supporting_events": [
+                "SYNTH|SYNTH_F1|Соя|2026",
+                "SYNTH|SYNTH_F1|Соя|2025",
+                "SYNTH|SYNTH_F1|Соя|2024"
+              ],
+              "j_recurrence": {
+                "CORE": {
+                  "count": 0,
+                  "assessed_events": 1,
+                  "terminal_events": 3,
+                  "fraction_of_assessed": 0.0
+                },
+                "ACCEPTABLE": {
+                  "count": 0,
+                  "assessed_events": 1,
+                  "terminal_events": 3,
+                  "fraction_of_assessed": 0.0
+                },
+                "OUTSIDE": {
+                  "count": 1,
+                  "assessed_events": 1,
+                  "terminal_events": 3,
+                  "fraction_of_assessed": 1.0
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "event": {
+                "farm_id": "SYNTH",
+                "canonical_field_id": "SYNTH_F1",
+                "crop": "Соя",
+                "harvest_season": 2026,
+                "production_event_id": "SYNTH|SYNTH_F1|Соя|2026",
+                "sowing_year": null,
+                "event_role": "TERMINAL_COMPLETED",
+                "input_snapshot_id": "SYNTHETIC-VISUAL-after_new_harvest"
+              },
+              "factual_date": null,
+              "factual_interval": null,
+              "recorded_rate": null,
+              "recorded_rate_unit": null,
+              "recorded_genotype": null,
+              "j_class": "UNKNOWN",
+              "result_available": true,
+              "result_reference": {
+                "production_event_id": "SYNTH|SYNTH_F1|Соя|2026",
+                "crop": "Соя",
+                "harvest_season": 2026
+              },
+              "future_readings_are_scenarios_not_realized_history": true
+            },
+            {
+              "event": {
+                "farm_id": "SYNTH",
+                "canonical_field_id": "SYNTH_F1",
+                "crop": "Соя",
+                "harvest_season": 2025,
+                "production_event_id": "SYNTH|SYNTH_F1|Соя|2025",
+                "sowing_year": 2025,
+                "event_role": "TERMINAL_COMPLETED",
+                "input_snapshot_id": "SYNTHETIC-VISUAL-after_new_harvest"
+              },
+              "factual_date": "2025-05-01",
+              "factual_interval": null,
+              "recorded_rate": 500.0,
+              "recorded_rate_unit": "тис/га",
+              "recorded_genotype": null,
+              "j_class": "OUTSIDE",
+              "result_available": true,
+              "result_reference": {
+                "production_event_id": "SYNTH|SYNTH_F1|Соя|2025",
+                "crop": "Соя",
+                "harvest_season": 2025
+              },
+              "future_readings_are_scenarios_not_realized_history": true
+            },
+            {
+              "event": {
+                "farm_id": "SYNTH",
+                "canonical_field_id": "SYNTH_F1",
+                "crop": "Соя",
+                "harvest_season": 2024,
+                "production_event_id": "SYNTH|SYNTH_F1|Соя|2024",
+                "sowing_year": null,
+                "event_role": "TERMINAL_COMPLETED",
+                "input_snapshot_id": "SYNTHETIC-VISUAL-after_new_harvest"
+              },
+              "factual_date": null,
+              "factual_interval": null,
+              "recorded_rate": null,
+              "recorded_rate_unit": null,
+              "recorded_genotype": null,
+              "j_class": "UNKNOWN",
+              "result_available": true,
+              "result_reference": {
+                "production_event_id": "SYNTH|SYNTH_F1|Соя|2024",
+                "crop": "Соя",
+                "harvest_season": 2024
+              },
+              "future_readings_are_scenarios_not_realized_history": true
+            }
+          ],
+          "source_links": [
+            {
+              "production_event_id": "SYNTH|SYNTH_F1|Соя|2026",
+              "crop": "Соя",
+              "harvest_season": 2026
+            },
+            {
+              "production_event_id": "SYNTH|SYNTH_F1|Соя|2025",
+              "crop": "Соя",
+              "harvest_season": 2025
+            },
+            {
+              "production_event_id": "SYNTH|SYNTH_F1|Соя|2024",
+              "crop": "Соя",
+              "harvest_season": 2024
+            }
+          ],
+          "dates_are_factual_month_day_distribution_not_arithmetic_mean": true,
+          "selected_season_does_not_filter_history": true,
+          "new_historical_money_total": null,
+          "money_and_readings_are_not_summed": true,
+          "profile_or_field_type_changed_by_portrait": false
+        }
+      }
+    },
+    "cases": [
+      {
+        "id": "LATEST_BEFORE",
+        "payload": "before_new_harvest",
+        "mode": "AUTO_LATEST_TERMINAL",
+        "expected_year": 2025
+      },
+      {
+        "id": "LATEST_AFTER",
+        "payload": "after_new_harvest",
+        "mode": "AUTO_LATEST_TERMINAL",
+        "expected_year": 2026,
+        "expected_date": null
+      },
+      {
+        "id": "EXPLICIT_OLD_AFTER_UPDATE",
+        "payload": "after_new_harvest",
+        "mode": "EXPLICIT_EVENT",
+        "event_id": "SYNTH|SYNTH_F1|Соя|2025",
+        "expected_year": 2025,
+        "expected_date": "2025-05-01"
+      },
+      {
+        "id": "INVALID_EVENT",
+        "payload": "after_new_harvest",
+        "mode": "EXPLICIT_EVENT",
+        "event_id": "SYNTHETIC-ABSENT",
+        "expected_state": "INVALID_SELECTED_EVENT"
+      },
+      {
+        "id": "PORTRAIT_AND_RETURN",
+        "payload": "after_new_harvest",
+        "mode": "EXPLICIT_EVENT",
+        "event_id": "SYNTH|SYNTH_F1|Соя|2025",
+        "expected_year": 2025,
+        "expected_portrait_events": 3
+      }
+    ],
+    "value_semantics": {
+      "zero": {
+        "value_t_ha": 0,
+        "value_uah_per_ha": 0,
+        "physical_low_t_ha": 0,
+        "physical_high_t_ha": 0,
+        "range_complete": true,
+        "area_state": "NO_CURRENT_EVENT_AREA",
+        "low": 0,
+        "central": 0,
+        "high": 0,
+        "units": "UAH_PER_HA",
+        "sign_is_actual_minus_reference": true,
+        "evidence_origin": "LOCAL",
+        "evidence_class": "CONDITIONAL_LOCAL_MODEL",
+        "evidence_strength": "LOW",
+        "conflict_state": "NO_SIGN_CONFLICT",
+        "approval_state": "OWNER_APPROVED_EXPERT_LOW",
+        "state": "COMPUTED_CONDITIONAL_LOW",
+        "blockers": [],
+        "numeric_eligibility": "COMPUTED",
+        "baseline_in_words": "порівняння зіставних місцевих груп посівів того самого сезону",
+        "baseline_code": "MATCHED_LOCAL_DATE_GROUPS",
+        "baseline_in_words_is_composed_not_copied": true,
+        "reason_text": "",
+        "value_is_absent_not_zero": false,
+        "rejected_by_the_type_check": []
+      },
+      "missing": {
+        "units": "NONE",
+        "state": "NOT_EVALUATED",
+        "reason": "NO_FACTUAL_DATE",
+        "blockers": [
+          "NO_FACTUAL_DATE"
+        ],
+        "numeric_eligibility": "NOT_EVALUATED",
+        "value_t_ha": null,
+        "value_uah_per_ha": null,
+        "baseline_in_words": "бази порівняння не встановлено",
+        "baseline_code": "NO_REFERENCE_ESTABLISHED",
+        "baseline_in_words_is_composed_not_copied": true,
+        "reason_text": "",
+        "value_is_absent_not_zero": true,
+        "rejected_by_the_type_check": []
+      }
+    },
+    "slow_reply_sequence": {
+      "requests": [
+        {
+          "generation": 1,
+          "payload": "before_new_harvest"
+        },
+        {
+          "generation": 2,
+          "payload": "after_new_harvest"
+        }
+      ],
+      "reply_order": [
+        2,
+        1
+      ],
+      "accepted_generation": 2
+    },
+    "archive_contract": {
+      "read_route": "/api/екран-03-історія",
+      "revision_is_not_a_production_event": true,
+      "forms_are_read_only": true,
+      "recorded_at_means_assessment_archive_time": true
+    }
+  }
+}

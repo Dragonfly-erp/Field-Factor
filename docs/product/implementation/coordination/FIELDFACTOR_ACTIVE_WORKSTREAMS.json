@@ -1,0 +1,180 @@
+{
+  "schema": "fieldfactor.active-workstreams/v1",
+  "maintainer_lane": "BACKEND_INTEGRATION",
+  "repository": "Dragonfly-erp/Field-Factor",
+  "observed_on": "2026-10-17",
+  "backend": {
+    "pr": "https://github.com/Dragonfly-erp/Field-Factor/pull/78",
+    "branch": "work/d2-independent-acceptance-2026-10-17",
+    "base": "c7882ece82a3cf96dfb0fc275ccb364e8bae9508",
+    "production_blobs": {
+      "app/core/напрями/контекст_події.py": "71ab914ad6b53ee60a6c1fe6f104a56ebb3276c7",
+      "app/core/напрями/портрет_поля.py": "609b319d0b0d7dbe33e809577477aed3ada43be1",
+      "app/core/напрями/проєкція_сівби.py": "925c1938aea3c7d93098eabd658ac110766e53b7",
+      "app/core/напрями/екран_03.py": "cd9ce90b560145c2bb77db5032f5145c110ad518",
+      "app/core/напрями/api.py": "13028a559516fbc2d85443e126ca2fa1f00c600c",
+      "app/core/напрями/історія_оцінок.py": "833cbdc19ff36159de4116d4cd5ab39b285843a5",
+      "app/web/звіт-03.js": "1b40659ddaa41f1d307bc9261a4c436968b13f92",
+      "app/web/звіт-03.css": "129fbc989404446887824ff2d6e22a2291a6a24b",
+      "app/main.py": "91bdc022bebaa989324b2135eba84cf54d7987ba",
+      "app/core/напрями/історія_перегляду.py": "64e95043f2798f91644adad684966bb1d50c7437"
+    },
+    "last_production_ci": "https://github.com/Dragonfly-erp/Field-Factor/actions/runs/39060079973",
+    "pin_policy": "Production blobs identify this implementation. Last completed CI head is historical; resolve the live PR head and its CI before integration. No final backend/visual head pair has been accepted.",
+    "last_completed_ci_head": "23efd1b10c318bffae71c680420f0bf31d5b9acc"
+  },
+  "visual": {
+    "status": "DESIGN_NOT_APPROVED",
+    "implementation_pr": null,
+    "implementation_branch": null,
+    "implementation_head": null,
+    "combined_receipt": null,
+    "ownership_evidence": "Owner forwarded visual status: separate mockups only; original application and D2 worktree are read-only for that lane. Latest read-only visual task check does not establish design approval or an implementation branch.",
+    "mockup_note": "radar-v2 and later visual proposals are not a product contract or an approval."
+  },
+  "file_ownership": [
+    {
+      "paths": [
+        "app/core/напрями/",
+        "app/main.py",
+        "tests/fixtures/d2_r2_3_visual_contract.json"
+      ],
+      "writer": "BACKEND_INTEGRATION"
+    },
+    {
+      "paths": [
+        "app/web/звіт-03.js",
+        "app/web/звіт-03.css"
+      ],
+      "writer": "BACKEND_INTEGRATION_FOR_CURRENT_FUNCTIONAL_INTEGRATION",
+      "future_visual_transfer": "Pending approved design and explicit shared-file ownership handoff; no concurrent writer presumed."
+    },
+    {
+      "paths": [
+        "separate visual mockup directory"
+      ],
+      "writer": "VISUAL_LANE",
+      "backend_policy": "Read-only; no changes made to mockups"
+    }
+  ],
+  "contracts": {
+    "selection": "shared-event-context/v1.0",
+    "d2_projection": "d2-sowing-projection/v3.0",
+    "assessment_archive": "fieldfactor.assessment-history/v1",
+    "facts": "field, crop, harvest season, documented sowing day/interval; sowing year is separate",
+    "four_readings": [
+      "S_local",
+      "S_external",
+      "F_local",
+      "F_external"
+    ],
+    "numeric_state": "OWNER_APPROVED_EXPERT_LOW_IMPLEMENTED_AND_TESTED",
+    "money": "conditional gross UAH/ha; event total only for confirmed event area; never sum independent readings",
+    "history": "all available terminal events of the field as of input snapshot; revisions are not extra events",
+    "forbidden_in_client": [
+      "alternative model dates or windows",
+      "planning candidates or solver state",
+      "invented chronology or event area"
+    ],
+    "selected_assessment_export": "fieldfactor.selected-assessment-export/v1",
+    "recorded_review_history": "fieldfactor.sowing-review-history/v1",
+    "review_history": "Read-only status and known supporting events; recorded stage is not verified approval; proposed windows stay private; no numerical activation."
+  },
+  "handoff": {
+    "fixtures": "tests/fixtures/d2_r2_3_visual_contract.json",
+    "fixture_sha256": "c736c900bf4f2842b4f895e4aca54d302a71c872ffdc068ff471ca63e4416f0c",
+    "fixture_generator": "tests/build_d2_visual_navigation.py",
+    "fixture_scope": "Synthetic UI controls, not farm facts or computed agronomic effects. Production selector, bindings and descriptive portrait build navigation examples. Minimal consumer contract, not complete nine-direction API fixture.",
+    "covered_cases": [
+      "latest terminal before/after new harvest",
+      "explicit older event after refresh",
+      "invalid selected event",
+      "missing sowing day with independent F controls",
+      "portrait and return without selection loss",
+      "zero versus missing",
+      "late older response",
+      "read-only archived assessment"
+    ],
+    "tests": [
+      "перевірки/test_shared_event_portrait.py",
+      "tests/check_d2_shared_selection.js",
+      "tests/check_assessment_history.js",
+      "tests/check_d2_browser.js",
+      "tests/check_screen03_product_walk.js",
+      "tests/check_selected_assessment_export.js",
+      "перевірки/test_sowing_review_history.py",
+      "tests/check_sowing_review_history.js"
+    ],
+    "visual_receipt_required": [
+      "approved design identity",
+      "exact visual implementation head and base",
+      "current backend head",
+      "schema versions and fixture hash",
+      "files changed and writer handoff",
+      "browser interaction and context/money checks",
+      "privacy checks on payload and DOM",
+      "unresolved points"
+    ],
+    "integration_policy": "Use an isolated integration copy after design approval; validate exact heads and repeat affected tests after either changes."
+  },
+  "surface_inventory": [
+    {
+      "surface": "header and selected event",
+      "source": "app/web/звіт-03.js:selectedApiSeason, selectedEventBinding, seasonPickerMarkup",
+      "state": "CURRENT_UI_VERIFIED"
+    },
+    {
+      "surface": "D1/D2 petal money and color",
+      "source": "app/web/звіт-03.js:d1PetalMoneyMarkup, d2PetalMoneyMarkup, decisionDisplayAssessment",
+      "state": "CURRENT_UI_VERIFIED"
+    },
+    {
+      "surface": "detail and four independent readings",
+      "source": "app/web/звіт-03.js:apiDirectionDetail, selectedD2, d2SowingMarkup",
+      "state": "CURRENT_UI_VERIFIED"
+    },
+    {
+      "surface": "historical portrait",
+      "source": "app/web/звіт-03.js:historicalPortraitMarkup",
+      "state": "CURRENT_UI_VERIFIED",
+      "scope": "separate field history; selected event is navigation state"
+    },
+    {
+      "surface": "archived assessment",
+      "source": "app/core/напрями/api.py:історія_поля; app/web/звіт-03.js:assessmentHistoryMarkup",
+      "state": "CURRENT_UI_VERIFIED",
+      "scope": "saved revision, read-only, explicit return to current"
+    },
+    {
+      "surface": "selected-event export",
+      "source": "app/web/звіт-03.js:selectedAssessmentExport, downloadSelectedAssessment",
+      "state": "CURRENT_UI_VERIFIED",
+      "scope": "JSON download of one displayed event and assessment revision; actual browser checked current, archived and explicit older event; invalid selection disables export"
+    },
+    {
+      "surface": "legacy book PDF",
+      "source": "app/main.py:_звіти_pdf; app/web/звіти-книга.html",
+      "state": "SEPARATE_STATIC_REPORT",
+      "scope": "farm-wide prebuilt report screens, not the selected-event export of Screen 03"
+    },
+    {
+      "surface": "geographic map of selected-event money",
+      "source": "app/web/звіт-03.js inspected",
+      "state": "NO_CURRENT_SELECTED_EVENT_MONEY_MAP",
+      "scope": "No new geographic monetary layer implemented; future visual surface must consume the same selected context"
+    }
+  ],
+  "integration_head_pair": {
+    "backend": null,
+    "visual": null,
+    "tested": false
+  },
+  "merge_main_authorized": false,
+  "deploy_authorized": false,
+  "install_authorized": false,
+  "remaining": [
+    "approved visual design and implementation ownership",
+    "exact combined backend/visual acceptance",
+    "retained P1/P2 analytical extensions are not completed by the D2 core"
+  ]
+}

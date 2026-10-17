@@ -1,0 +1,1852 @@
+{
+  "scope": "R2.3 implementation; separate from unapproved future visual design",
+  "local_full_suite": {
+    "scope": "all-discovered-TestCase-modules",
+    "modules": 68,
+    "tests": 2245,
+    "skipped": 0,
+    "accepted": true,
+    "results": [
+      {
+        "file": "tests/test_d2_independent_acceptance.py",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.5
+      },
+      {
+        "file": "tests/test_installation_readiness.py",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 25.45
+      },
+      {
+        "file": "tests/test_release_passport.py",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.7
+      },
+      {
+        "file": "tests/test_technical_review.py",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.61
+      },
+      {
+        "file": "перевірки/d1_групи_норми.py",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.06
+      },
+      {
+        "file": "перевірки/d1_гібрид_норма.py",
+        "tests": 143,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 4.28
+      },
+      {
+        "file": "перевірки/d1_контекст_норми.py",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.08
+      },
+      {
+        "file": "перевірки/test_d1_absence_reasons.py",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.03
+      },
+      {
+        "file": "перевірки/test_d1_explicit_rate_pair.py",
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.06
+      },
+      {
+        "file": "перевірки/test_d1_external_transfer_contract.py",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.14
+      },
+      {
+        "file": "перевірки/test_d1_future_bounds.py",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.06
+      },
+      {
+        "file": "перевірки/test_d1_future_consistency.py",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.41
+      },
+      {
+        "file": "перевірки/test_d1_genotype_future.py",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.08
+      },
+      {
+        "file": "перевірки/test_d1_maize_maturity.py",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 2.95
+      },
+      {
+        "file": "перевірки/test_d1_method_amendments.py",
+        "tests": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.28
+      },
+      {
+        "file": "перевірки/test_d1_money_reconciliation.py",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.23
+      },
+      {
+        "file": "перевірки/test_d1_owner_v2.py",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.09
+      },
+      {
+        "file": "перевірки/test_d1_r13_conditional.py",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.16
+      },
+      {
+        "file": "перевірки/test_d1_rate_genotype_identity.py",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.12
+      },
+      {
+        "file": "перевірки/test_d1_rate_release.py",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 2.2
+      },
+      {
+        "file": "перевірки/test_d1_seed_resource.py",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.03
+      },
+      {
+        "file": "перевірки/test_d1_source_provenance.py",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.06
+      },
+      {
+        "file": "перевірки/test_d1_tsw_envelope.py",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.22
+      },
+      {
+        "file": "перевірки/test_d1_weather_genotype.py",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.5
+      },
+      {
+        "file": "перевірки/test_d1_weather_index.py",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.14
+      },
+      {
+        "file": "перевірки/test_d1_ринкові_котирування.py",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.48
+      },
+      {
+        "file": "перевірки/test_d2_local_numeric.py",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.23
+      },
+      {
+        "file": "перевірки/test_d2_numeric_pipeline.py",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 4.94
+      },
+      {
+        "file": "перевірки/test_d2_r2_3.py",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.38
+      },
+      {
+        "file": "перевірки/test_p2_screen03_acceptance.py",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.23
+      },
+      {
+        "file": "перевірки/test_screen03_soil_facts.py",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.19
+      },
+      {
+        "file": "перевірки/test_shared_event_portrait.py",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.28
+      },
+      {
+        "file": "перевірки/test_y0_factual_data_truth.py",
+        "tests": 23,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.91
+      },
+      {
+        "file": "перевірки/test_y1_candidate_references.py",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.19
+      },
+      {
+        "file": "перевірки/test_y2_time_respecting_validation.py",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.28
+      },
+      {
+        "file": "перевірки/test_y3_owner_readable_case_pack.py",
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.23
+      },
+      {
+        "file": "перевірки/test_атрибуція_p2.py",
+        "tests": 71,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.98
+      },
+      {
+        "file": "перевірки/test_ворота_сівби.py",
+        "tests": 81,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.81
+      },
+      {
+        "file": "перевірки/test_генотип_селектор.py",
+        "tests": 27,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.22
+      },
+      {
+        "file": "перевірки/test_господарства_й_кеш.py",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 2.11
+      },
+      {
+        "file": "перевірки/test_двополюсна_норма.py",
+        "tests": 80,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.5
+      },
+      {
+        "file": "перевірки/test_дві_дитини_d1.py",
+        "tests": 34,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.31
+      },
+      {
+        "file": "перевірки/test_експертна_норма.py",
+        "tests": 118,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.39
+      },
+      {
+        "file": "перевірки/test_еталон_03a.py",
+        "tests": 160,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 6.16
+      },
+      {
+        "file": "перевірки/test_зведення_сівби.py",
+        "tests": 53,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.41
+      },
+      {
+        "file": "перевірки/test_кабінет_цін.py",
+        "tests": 25,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.23
+      },
+      {
+        "file": "перевірки/test_канонічна_матриця.py",
+        "tests": 43,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.23
+      },
+      {
+        "file": "перевірки/test_кількісно_екран_03.py",
+        "tests": 58,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.91
+      },
+      {
+        "file": "перевірки/test_напрями_екрана_03.py",
+        "tests": 113,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 2.33
+      },
+      {
+        "file": "перевірки/test_норма_книга.py",
+        "tests": 55,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.25
+      },
+      {
+        "file": "перевірки/test_оголошена_практика.py",
+        "tests": 23,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.94
+      },
+      {
+        "file": "перевірки/test_округлення_грошей_d1.py",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.14
+      },
+      {
+        "file": "перевірки/test_оракул_контрастів.py",
+        "tests": 35,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.28
+      },
+      {
+        "file": "перевірки/test_плечі_густоти.py",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.19
+      },
+      {
+        "file": "перевірки/test_подія_сівби.py",
+        "tests": 82,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.53
+      },
+      {
+        "file": "перевірки/test_приймання_A01_A22.py",
+        "tests": 64,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 2.5
+      },
+      {
+        "file": "перевірки/test_приймання_B_C.py",
+        "tests": 42,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 2.92
+      },
+      {
+        "file": "перевірки/test_причини_p1.py",
+        "tests": 74,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.58
+      },
+      {
+        "file": "перевірки/test_ріпак_старт.py",
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.16
+      },
+      {
+        "file": "перевірки/test_середовище_переносу.py",
+        "tests": 70,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.2
+      },
+      {
+        "file": "перевірки/test_сигнал_планувальника.py",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.17
+      },
+      {
+        "file": "перевірки/test_фазова_погода.py",
+        "tests": 58,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.22
+      },
+      {
+        "file": "перевірки/test_форма_збору.py",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.0
+      },
+      {
+        "file": "перевірки/test_ціна_правда_й_метод.py",
+        "tests": 45,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.97
+      },
+      {
+        "file": "перевірки/test_ціни_й_сірка.py",
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.39
+      },
+      {
+        "file": "перевірки/test_часові_читання.py",
+        "tests": 28,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.39
+      },
+      {
+        "file": "перевірки/test_числовий_сценарій.py",
+        "tests": 109,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 0.25
+      },
+      {
+        "file": "перевірки/test_ґрунт_модельований.py",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "accepted": true,
+        "exit_code": 0,
+        "seconds": 1.62
+      }
+    ]
+  },
+  "final_targeted_tests": {
+    "tests": 100,
+    "passed": true,
+    "modules": [
+      "test_d2_numeric_pipeline",
+      "test_d2_r2_3",
+      "test_d2_local_numeric",
+      "test_shared_event_portrait",
+      "test_зведення_сівби"
+    ]
+  },
+  "js": {
+    "passed": true,
+    "checks": 24,
+    "results": [
+      {
+        "file": "check_d2_shared_selection.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_d1_rate_child.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_d1_two_numbers.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_explicit_rate_pair.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_field_data_truth.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_field_links.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_field_list_toggle.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_genotype_future.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_live_api_guard.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_maize_maturity.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_method_amendments.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_nature_facts.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_owner_v2.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_p2_authority.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_passport_render.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_petal_money.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_preplanning_guard.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_quantitative_render.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_rate_expert_response.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_rate_release.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_scenario_number.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_season_alignment.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_tsw_envelope.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_weather_wiring.js",
+        "passed": true
+      }
+    ]
+  },
+  "real_runtime": {
+    "passed": true,
+    "failed_checks": [],
+    "seconds": 223.11,
+    "fields": 133,
+    "seasons": 569,
+    "named_absence_failures": 0
+  },
+  "regression": {
+    "passed": true,
+    "fields": 133,
+    "completed_seasons": 569,
+    "baseline": "c7882ece82a3cf96dfb0fc275ccb364e8bae9508",
+    "differences": [],
+    "compared": "Entire other eight directions at field and season grain; signed yield, historical attribution and valuation, indicative valuation, economic streams, price authority, field money summaries"
+  },
+  "d2_coverage": {
+    "passed": true,
+    "fields": 133,
+    "seasons": 569,
+    "typed_projections_checked": 702,
+    "current_recorded_days": 22,
+    "current_j": {
+      "UNKNOWN": 111,
+      "OUTSIDE": 13,
+      "CORE": 9
+    },
+    "current_money_cells": {
+      "F_external_money": 121,
+      "S_external_money": 11
+    },
+    "all_historical_and_current_cells": {
+      "F_external_physics": 651,
+      "F_external_money": 651,
+      "F_external_range_incomplete": 411,
+      "S_external_physics": 59,
+      "S_external_money": 59,
+      "S_external_range_incomplete": 20
+    },
+    "named_reasons": {
+      "ABSENT_NO_OPERATION_JOURNAL_FOR_FIELD": 1118,
+      "LOCAL_CONTEXT_MISMATCH": 661,
+      "UNCERTAINTY_RANGE_INCOMPLETE": 431,
+      "INSUFFICIENT_INDEPENDENT_PEERS": 41,
+      "NO_INDEPENDENT_BF_SCALE": 14,
+      "LOCAL_REQUIRED_CONTEXT_UNKNOWN": 111,
+      "LOCAL_DATE_CLASS_UNSUPPORTED": 17,
+      "OUT_OF_EXPERT_DOMAIN": 40,
+      "NO_CONTRAST_NO_PENALTY": 77,
+      "LOCAL_NO_REFERENCE_CLUSTER": 10,
+      "NO_THREE_CONSECUTIVE_COMPLETE_YEARS": 2,
+      "PRESENT_BUT_PROVENANCE_NOT_ADMITTED": 2,
+      "NO_TERMINAL_EVENT_FOR_FIELD": 4,
+      "LOCAL_CRITICAL_UNKNOWNS": 1
+    },
+    "privacy_errors": []
+  },
+  "browser": {
+    "browser": "Windows Chromium, fresh isolated profile",
+    "mocked_responses": 0,
+    "write_requests": 0,
+    "cases": [
+      {
+        "case": "recorded-pea",
+        "field_mask": "поле бази №58",
+        "harvest_season": 2026,
+        "crop": "Горох",
+        "sowing_year": 2026,
+        "recorded_day_visible": true,
+        "unfinished_2026_kept_out": false,
+        "full_payload_checked": true,
+        "dom_checked": true,
+        "nine_petals": true,
+        "four_tabs": true,
+        "shared_old_event_verified": true,
+        "numeric_cells": 1
+      },
+      {
+        "case": "winter",
+        "field_mask": "поле бази №66",
+        "harvest_season": 2026,
+        "crop": "Пшениця озима",
+        "sowing_year": 2025,
+        "recorded_day_visible": true,
+        "unfinished_2026_kept_out": false,
+        "full_payload_checked": true,
+        "dom_checked": true,
+        "nine_petals": true,
+        "four_tabs": true,
+        "shared_old_event_verified": true,
+        "numeric_cells": 1
+      },
+      {
+        "case": "no-journal",
+        "field_mask": "поле бази №1",
+        "harvest_season": 2025,
+        "crop": "Соя",
+        "sowing_year": null,
+        "recorded_day_visible": false,
+        "unfinished_2026_kept_out": true,
+        "full_payload_checked": true,
+        "dom_checked": true,
+        "nine_petals": true,
+        "four_tabs": true,
+        "shared_old_event_verified": true,
+        "numeric_cells": 1
+      }
+    ],
+    "page_errors": [],
+    "narrow_layout": true,
+    "invalid_event_url_has_no_fallback": true,
+    "passed": true
+  },
+  "originals": {
+    "passed": true,
+    "roots": [
+      {
+        "root_role": "installed",
+        "hashed_files": 5188,
+        "changed_files_count": 0,
+        "git_unchanged": true,
+        "unreadable_files_count": 1
+      },
+      {
+        "root_role": "original_D2",
+        "hashed_files": 914,
+        "changed_files_count": 0,
+        "git_unchanged": true,
+        "unreadable_files_count": 0
+      }
+    ]
+  },
+  "visual_status": "CURRENT_UI_FUNCTIONALLY_VERIFIED; NEW_DESIGN_HEAD_NOT_APPROVED",
+  "not_run": [
+    "Combined acceptance with a future approved visual head",
+    "Windows installation/BAT update",
+    "Native Excel recalculation"
+  ],
+  "remaining_p1_p2": [
+    "4D interaction and long-history tail-risk extension",
+    "Window-review candidate workflow; no automatic activation"
+  ],
+  "merge_deploy_install": false,
+  "tested_code_blobs": {
+    "app/core/напрями/params/d2_g01_g02_rules.json": "0a0e5a6c92d5c0268c3086b3e3655dbdbc626137",
+    "app/core/напрями/params/d2_numeric_rules_r2.json": "015f898f8033c6e22b038738d45302f90e7297f9",
+    "app/core/напрями/params/d2_r2_3_owner_approval.json": "bd761b74b1b71868886af89edb894be4afd20a17",
+    "app/core/напрями/гроші.py": "9b304ab60f9f23de3f3b59e09f999bb8b4f29626",
+    "app/core/напрями/гроші_сівби.py": "f6b366e8a68af8d9ba5e37ac43dad20d701d037b",
+    "app/core/напрями/дані.py": "df19e4de9de908c78e72766c2897ca0fe4a36dbc",
+    "app/core/напрями/екран_03.py": "cd9ce90b560145c2bb77db5032f5145c110ad518",
+    "app/core/напрями/зведення_сівби.py": "b250d33ed372d378f7509450a16730b4d6cd687f",
+    "app/core/напрями/клієнт_сівби.py": "e27212916fca5f594e3fe97df246f3bb16bae93f",
+    "app/core/напрями/контекст_події.py": "71ab914ad6b53ee60a6c1fe6f104a56ebb3276c7",
+    "app/core/напрями/локальна_сівба.py": "d8e548d255fd12f2568e4d234a9f0141cdf2f3fc",
+    "app/core/напрями/погода_сівби.py": "2bd722da34ff29ca86f0d19359b5f931fb89e6b2",
+    "app/core/напрями/портрет_поля.py": "609b319d0b0d7dbe33e809577477aed3ada43be1",
+    "app/core/напрями/присуд_сівби.py": "99f46819ae30367050fd9f2bf7be3c187893b969",
+    "app/core/напрями/профіль_сівби.py": "353355707fb7787faff6dd0c7fed3509aff13cad",
+    "app/core/напрями/проєкція_сівби.py": "925c1938aea3c7d93098eabd658ac110766e53b7",
+    "app/core/напрями/розрахунок_сівби.py": "555bca77741723d2b36444e3e189f434d91e7547",
+    "app/web/звіт-03.js": "650e67011ad9555f53ad6e4c3d8419c24fe98424",
+    "tests/check_d2_browser.js": "d14fb01013c887ed92b565af128abdc03df7eea7",
+    "tests/check_d2_shared_selection.js": "9d291651c5b27bb46052b352c9f90479b3d81b9c",
+    "tests/fixtures/d2_r2_3_visual_contract.json": "260202f64c45015c21f7d21456c5d8410fb9c99f",
+    "tests/test_d2_independent_acceptance.py": "29fac5654a0416e3b7babc244aa7374994e900af",
+    "перевірки/d2_legacy_fixture.py": "ac963e9f8603717caab1faafca44800e024b446e",
+    "перевірки/test_d2_local_numeric.py": "11a7f4f60222b122fbb2db89fa8af3bc3ac95412",
+    "перевірки/test_d2_numeric_pipeline.py": "e5a5f29abb1365e10573acab30ebd8af1cb38110",
+    "перевірки/test_d2_r2_3.py": "fc4ead08aff659c9bb3575a5d0fa07ed65a100eb",
+    "перевірки/test_shared_event_portrait.py": "15cad84698d16fd1c47011ee196b21519a3bb74b",
+    "перевірки/test_ворота_сівби.py": "145b07e0acf271325aacb4db58f68f0e1bc044a9",
+    "перевірки/test_зведення_сівби.py": "8052d8f6fc720eeca8510b47d11b5a0c25865279",
+    "tests/check_screen03_product_walk.js": "dd287855ddf06dbf4b1e68d58ff9b0f028a6082a"
+  },
+  "repository_privacy": {
+    "all_tracked": true,
+    "selfcheck": true,
+    "private_repository_verified": true,
+    "source_registry_required": true,
+    "exit_codes": [
+      0,
+      0
+    ]
+  },
+  "source_byte_check": {
+    "passed": true,
+    "immutable_document_copies": 65,
+    "runtime_binding_files": 3,
+    "checked_against_git_index": true
+  },
+  "public_synthetic_browser_ci": {
+    "status": "PASS",
+    "data": "PUBLIC_SYNTHETIC_ONLY",
+    "source_sha256": "2668635a86b1165223adea05068788244b26c76b942a86167ebb1ebc55964fe0",
+    "api_crops": 8,
+    "navigated_crops": 8,
+    "report_shell_routes_substituted": 2,
+    "d1_routes_substituted": 0,
+    "unique_event_to_d1_binding": true,
+    "explicit_event_url_verified": true,
+    "numeric_d1_cells_in_fixture": 0,
+    "tsw_scenario_in_fixture": false,
+    "private_windows_acceptance": "NOT_CLAIMED_BY_THIS_RUN"
+  },
+  "acceptance_case_audit": {
+    "specification": "context-r2-2/machine/acceptance_cases.json",
+    "specification_case_count": 48,
+    "all_cases_complete": false,
+    "basis": "Inspected implementation and executable tests, not package-author NOT_RUN flags",
+    "counts": {
+      "VERIFIED": 37,
+      "PARTIAL": 3,
+      "PROCESS_BOUNDARY_RECORDED": 3,
+      "WAITING_APPROVED_VISUAL": 4,
+      "OPEN_SCOPE_PRESERVED": 1
+    },
+    "cases": [
+      {
+        "case_id": "E01",
+        "title": "Завершений 2025 і незавершений 2026",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "перевірки/test_подія_сівби.py",
+          "tests/check_d2_browser.js",
+          "IMPLEMENTATION_CHECKS.json:browser"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "E02",
+        "title": "Завершений новіший 2026",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "tests/check_d2_shared_selection.js",
+          "tests/check_screen03_product_walk.js",
+          "tests/check_screen03_product_walk.js:controlled actual source changes and archive retrieval",
+          "tests/run_d1_browser_ci.py:public temporary fixture"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "E03",
+        "title": "У latest немає дати",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "перевірки/test_подія_сівби.py",
+          "tests/check_d2_browser.js",
+          "IMPLEMENTATION_CHECKS.json:browser"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "E04",
+        "title": "У latest немає норми",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py::test_E04_missing_rate_does_not_change_target_or_erase_recorded_date",
+          "перевірки/test_shared_event_portrait.py::test_E12_same_field_in_different_farms_keeps_distinct_event_identity",
+          "перевірки/test_shared_event_portrait.py::test_order_and_snapshot_do_not_replace_logical_explicit_event"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "E05",
+        "title": "Озима культура",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "перевірки/test_подія_сівби.py"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "E06",
+        "title": "Пізніша документована загибель",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "перевірки/test_подія_сівби.py"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "E07",
+        "title": "Незадокументований нуль",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "перевірки/test_подія_сівби.py"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "E08",
+        "title": "Дві культури в одному році",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "перевірки/test_подія_сівби.py"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "E09",
+        "title": "Повний пересів",
+        "status": "VERIFIED",
+        "evidence": [
+          "reseeding_source_audit",
+          "перевірки/test_d2_numeric_pipeline.py::NumericPipelineTests.test_E09_full_reseeding_without_documented_link_blocks_only_dependent_numbers"
+        ],
+        "remaining": "",
+        "coverage_limitation": "Verified safe branch authorized by owner: existing sources do not document the reseeding chain or event area. A real confirmed linked reseeding example is not claimed."
+      },
+      {
+        "case_id": "E10",
+        "title": "Частковий пересів",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_подія_сівби.py::test_кілька_подій_сезону_не_приєднують_журнал_за_ключем",
+          "перевірки/test_подія_сівби.py::test_площа_події_не_дорівнює_контуру",
+          "перевірки/test_shared_event_portrait.py::test_duplicate_event_grain_has_no_d1_binding"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "E11",
+        "title": "Немає кінцевої події",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "перевірки/test_подія_сівби.py"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "E12",
+        "title": "Порядок рядків та міжгосподарська ізоляція",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py::test_E04_missing_rate_does_not_change_target_or_erase_recorded_date",
+          "перевірки/test_shared_event_portrait.py::test_E12_same_field_in_different_farms_keeps_distinct_event_identity",
+          "перевірки/test_shared_event_portrait.py::test_order_and_snapshot_do_not_replace_logical_explicit_event"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "C01",
+        "title": "Default у всіх поверхнях",
+        "status": "PARTIAL",
+        "evidence": [
+          "tests/check_d2_shared_selection.js",
+          "tests/check_d2_browser.js",
+          "tests/check_screen03_product_walk.js",
+          "tests/check_selected_assessment_export.js",
+          "tests/check_d2_browser.js:actual current, archived and older selected-event downloads"
+        ],
+        "remaining": "Current UI surfaces including selected-event JSON export verified. Final approved visual consumer and combined head pair remain unverified."
+      },
+      {
+        "case_id": "C02",
+        "title": "Ручний старий сезон",
+        "status": "VERIFIED",
+        "evidence": [
+          "tests/check_d2_shared_selection.js",
+          "tests/check_d2_browser.js",
+          "перевірки/test_shared_event_portrait.py"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "C03",
+        "title": "Непідтриманий historical D2",
+        "status": "VERIFIED",
+        "evidence": [
+          "tests/check_d2_shared_selection.js",
+          "tests/check_d2_browser.js",
+          "перевірки/test_shared_event_portrait.py"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "C04",
+        "title": "Невідома подія у URL",
+        "status": "VERIFIED",
+        "evidence": [
+          "tests/check_d2_shared_selection.js",
+          "tests/check_d2_browser.js",
+          "перевірки/test_shared_event_portrait.py"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "C05",
+        "title": "Немає Y4 нової події",
+        "status": "VERIFIED",
+        "evidence": [
+          "tests/check_d2_shared_selection.js",
+          "tests/check_d2_browser.js",
+          "перевірки/test_shared_event_portrait.py"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "C06",
+        "title": "Різні глибини доказової історії",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py::test_C06_different_computed_evidence_windows_keep_one_target_and_own_methods",
+          "tests/check_d2_browser.js:independent_evidence_windows_verified"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "C07",
+        "title": "Післясівбова погода і J",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_d2_r2_3.py::test_future_weather_cannot_change_past_decision",
+          "перевірки/test_d2_numeric_pipeline.py::test_rolling_validation_rebuilds_each_years_scale_before_test"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "C08",
+        "title": "Перехід portrait і назад",
+        "status": "VERIFIED",
+        "evidence": [
+          "tests/check_d2_shared_selection.js",
+          "tests/check_d2_browser.js",
+          "перевірки/test_shared_event_portrait.py"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "C09",
+        "title": "Зміна поля під час запиту",
+        "status": "VERIFIED",
+        "evidence": [
+          "tests/check_d2_shared_selection.js:asynchronous loader late A after B and old same-field generation"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "C10",
+        "title": "Новий snapshot у AUTO",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py::test_C10_C11_H12_new_snapshot_revalidates_selection_and_portrait",
+          "перевірки/test_assessment_history.py",
+          "tests/check_assessment_history.js",
+          "tests/check_screen03_product_walk.js:controlled actual source changes and archive retrieval",
+          "tests/run_d1_browser_ci.py:public temporary fixture"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "C11",
+        "title": "Новий snapshot у EXPLICIT",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "tests/check_d2_shared_selection.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "C12",
+        "title": "Legacy D1 grain",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "tests/check_d2_shared_selection.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "H01",
+        "title": "Повна доступна історія",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "app/core/напрями/портрет_поля.py:build",
+          "tests/check_d2_browser.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "H02",
+        "title": "Перемикання сезону не обрізає портрет",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "app/core/напрями/портрет_поля.py:build",
+          "tests/check_d2_browser.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "H03",
+        "title": "Один LIMITING не постійний стан",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "app/core/напрями/портрет_поля.py:build",
+          "tests/check_d2_browser.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "H04",
+        "title": "Немає оцінених J",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "app/core/напрями/портрет_поля.py:build",
+          "tests/check_d2_browser.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "H05",
+        "title": "Повторні revisions",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_assessment_history.py",
+          "tests/check_assessment_history.js",
+          "tests/check_screen03_product_walk.js",
+          "app/core/напрями/портрет_поля.py:build"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "H06",
+        "title": "Несумісні культури та одиниці",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "app/core/напрями/портрет_поля.py:build",
+          "tests/check_d2_browser.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "H07",
+        "title": "Сумісні описові числа",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "app/core/напрями/портрет_поля.py:build",
+          "tests/check_d2_browser.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "H08",
+        "title": "Різні price/baseline/evidence",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "app/core/напрями/портрет_поля.py:build",
+          "tests/check_d2_browser.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "H09",
+        "title": "S і F не змішуються",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "app/core/напрями/портрет_поля.py:build",
+          "tests/check_d2_browser.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "H10",
+        "title": "Відсутній numeric profile",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py",
+          "app/core/напрями/портрет_поля.py:build",
+          "tests/check_d2_browser.js"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "H11",
+        "title": "Кандидат розширення вікна",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_sowing_review_history.py",
+          "tests/check_sowing_review_history.js",
+          "tests/check_screen03_product_walk.js:real review carrier/API/archive/DOM"
+        ],
+        "remaining": "",
+        "scope": "Read-only history of already documented proposals and source references; no automatic candidate creation, scientific endorsement or profile activation."
+      },
+      {
+        "case_id": "H12",
+        "title": "Оновлення та джерельна зрозумілість",
+        "status": "VERIFIED",
+        "evidence": [
+          "перевірки/test_shared_event_portrait.py::test_C10_C11_H12_new_snapshot_revalidates_selection_and_portrait",
+          "перевірки/test_assessment_history.py",
+          "tests/check_screen03_product_walk.js",
+          "tests/check_screen03_product_walk.js:controlled actual source changes and archive retrieval",
+          "tests/run_d1_browser_ci.py:public temporary fixture"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "V01",
+        "title": "Visual lane не ідентифікована",
+        "status": "PROCESS_BOUNDARY_RECORDED",
+        "evidence": [
+          "Owner message: visual works only in fieldfactor-visual-review-20261017 on unapproved radar-v2 mockups",
+          "IMPLEMENTATION.md:U0-U4",
+          "docs/product/implementation/coordination/FIELDFACTOR_ACTIVE_WORKSTREAMS.json"
+        ],
+        "remaining": "No future UI writer transfer or new visual approval has occurred."
+      },
+      {
+        "case_id": "V02",
+        "title": "Подвійний writer",
+        "status": "PROCESS_BOUNDARY_RECORDED",
+        "evidence": [
+          "Owner message: visual works only in fieldfactor-visual-review-20261017 on unapproved radar-v2 mockups",
+          "IMPLEMENTATION.md:U0-U4",
+          "docs/product/implementation/coordination/FIELDFACTOR_ACTIVE_WORKSTREAMS.json"
+        ],
+        "remaining": "No future UI writer transfer or new visual approval has occurred."
+      },
+      {
+        "case_id": "V03",
+        "title": "Версія API і fixtures",
+        "status": "WAITING_APPROVED_VISUAL",
+        "evidence": [
+          "tests/fixtures/d2_r2_3_visual_contract.json",
+          "IMPLEMENTATION_CHECKS.json:browser",
+          "IMPLEMENTATION_CHECKS.json:originals",
+          "docs/product/implementation/coordination/FIELDFACTOR_ACTIVE_WORKSTREAMS.json"
+        ],
+        "remaining": "Current functional UI and isolation are checked; an approved visual head and exact backend/visual pair are absent."
+      },
+      {
+        "case_id": "V04",
+        "title": "Застарілий visual receipt",
+        "status": "WAITING_APPROVED_VISUAL",
+        "evidence": [
+          "tests/fixtures/d2_r2_3_visual_contract.json",
+          "IMPLEMENTATION_CHECKS.json:browser",
+          "IMPLEMENTATION_CHECKS.json:originals",
+          "docs/product/implementation/coordination/FIELDFACTOR_ACTIVE_WORKSTREAMS.json"
+        ],
+        "remaining": "Current functional UI and isolation are checked; an approved visual head and exact backend/visual pair are absent."
+      },
+      {
+        "case_id": "V05",
+        "title": "Перемикачі у дизайні",
+        "status": "WAITING_APPROVED_VISUAL",
+        "evidence": [
+          "tests/fixtures/d2_r2_3_visual_contract.json",
+          "IMPLEMENTATION_CHECKS.json:browser",
+          "IMPLEMENTATION_CHECKS.json:originals",
+          "docs/product/implementation/coordination/FIELDFACTOR_ACTIVE_WORKSTREAMS.json"
+        ],
+        "remaining": "Current functional UI and isolation are checked; an approved visual head and exact backend/visual pair are absent."
+      },
+      {
+        "case_id": "V06",
+        "title": "Одні гроші на всіх поверхнях",
+        "status": "PARTIAL",
+        "evidence": [
+          "tests/check_d2_shared_selection.js",
+          "tests/check_d2_browser.js",
+          "tests/check_screen03_product_walk.js",
+          "tests/check_selected_assessment_export.js",
+          "tests/check_d2_browser.js:actual current, archived and older selected-event downloads"
+        ],
+        "remaining": "Current UI surfaces including selected-event JSON export verified. Final approved visual consumer and combined head pair remain unverified."
+      },
+      {
+        "case_id": "V07",
+        "title": "Приховані дані",
+        "status": "PARTIAL",
+        "evidence": [
+          "tests/check_d2_browser.js",
+          "IMPLEMENTATION_CHECKS.json:d2_coverage",
+          "tests/test_d2_independent_acceptance.py",
+          "docs/product/implementation/coordination/FIELDFACTOR_ACTIVE_WORKSTREAMS.json"
+        ],
+        "remaining": "Typed projection, actual payload and DOM checked; final visual/export surface coverage remains dependent on the approved consumer."
+      },
+      {
+        "case_id": "V08",
+        "title": "Ізоляція і межа merge",
+        "status": "WAITING_APPROVED_VISUAL",
+        "evidence": [
+          "tests/fixtures/d2_r2_3_visual_contract.json",
+          "IMPLEMENTATION_CHECKS.json:browser",
+          "IMPLEMENTATION_CHECKS.json:originals",
+          "docs/product/implementation/coordination/FIELDFACTOR_ACTIVE_WORKSTREAMS.json"
+        ],
+        "remaining": "Current functional UI and isolation are checked; an approved visual head and exact backend/visual pair are absent."
+      },
+      {
+        "case_id": "R01",
+        "title": "Незмінність старого D1/Y4",
+        "status": "VERIFIED",
+        "evidence": [
+          "IMPLEMENTATION_CHECKS.json:regression",
+          "IMPLEMENTATION_CHECKS.json:source_byte_check",
+          "SOURCE_INDEX.json"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "R02",
+        "title": "Байтова незмінність матриць",
+        "status": "VERIFIED",
+        "evidence": [
+          "IMPLEMENTATION_CHECKS.json:regression",
+          "IMPLEMENTATION_CHECKS.json:source_byte_check",
+          "SOURCE_INDEX.json"
+        ],
+        "remaining": ""
+      },
+      {
+        "case_id": "R03",
+        "title": "Попередній scope не загублений",
+        "status": "OPEN_SCOPE_PRESERVED",
+        "evidence": [
+          "IMPLEMENTATION.md:remaining P1/P2"
+        ],
+        "remaining": "R2.1/4D/window-review work is explicitly retained; not marked complete by the D2 core implementation."
+      },
+      {
+        "case_id": "R04",
+        "title": "Чесний підсумок і permissions",
+        "status": "PROCESS_BOUNDARY_RECORDED",
+        "evidence": [
+          "IMPLEMENTATION.md",
+          "IMPLEMENTATION_CHECKS.json",
+          "PR78"
+        ],
+        "remaining": "Owner acceptance and visual integration remain open; no merge/deploy/install."
+      }
+    ]
+  },
+  "context_followup": {
+    "shared_event_python_tests": 18,
+    "javascript_guards": 24,
+    "javascript_guards_passed": true,
+    "red_before_fix": "Wrong season_index returned another season instead of unavailable",
+    "green_after_fix": [
+      "mismatched event-season binding rejected",
+      "mismatched D2 context clears detail/chip/color",
+      "duplicate binding rejected",
+      "new snapshot preserves valid explicit event and refreshes facts",
+      "late field and same-field generation responses ignored"
+    ],
+    "real_browser_repeated": true,
+    "public_synthetic_browser_repeated": true
+  },
+  "completion_states": {
+    "CONTEXT_UNIFICATION_COMPLETE": false,
+    "HISTORICAL_PORTRAIT_COMPLETE": true,
+    "VISUAL_INTEGRATION_COMPLETE": false,
+    "D2_NUMERIC_READINESS": "OWNER_APPROVED_EXPERT_LOW_IMPLEMENTED_AND_TESTED",
+    "OWNER_ACCEPTANCE": "PENDING",
+    "MERGE_EXECUTED": false
+  },
+  "reseeding_source_audit": {
+    "checked_on": "2026-10-17",
+    "scope": "Existing private farm sources read without modification; no new farm data requested",
+    "agronomy": {
+      "source": "_АІК_база/проміжне/agronomy.json",
+      "rows": 132,
+      "columns": [
+        "field_id",
+        "рік",
+        "культура",
+        "обробіток_1",
+        "обробіток_2",
+        "обробіток_3",
+        "N_кг_га",
+        "P2O5_кг_га",
+        "K2O_кг_га",
+        "S_кг_га",
+        "Mg_кг_га",
+        "дата_посіву",
+        "дата_посіву_у_джерелі",
+        "джерело_дати_посіву",
+        "впевненість_дати_посіву",
+        "гібрид",
+        "норма_висіву",
+        "норма_висіву_текстом",
+        "одиниця"
+      ]
+    },
+    "harvest": {
+      "source": "_АІК_база/проміжне/yields_all.json",
+      "rows": 657,
+      "columns": [
+        "field_id",
+        "рік",
+        "культура",
+        "врожайність_ц_га",
+        "дата_збирання"
+      ]
+    },
+    "primary_workbook": {
+      "source": "АІК Spectr_Farm_History_Template_v0.8.xlsx",
+      "sha256": "581530205e8c6ec3f8fcdecbc65df18da18f7cb0d893b2e33131b39f5c65c488",
+      "unchanged_after_read": true,
+      "operations": {
+        "sheet": "04_Операції",
+        "headers": "A3:AF3",
+        "grain": "field × year",
+        "sowing_date_column": "L",
+        "event_link_columns": [],
+        "event_area_columns": [],
+        "nonempty_notes": 0
+      },
+      "harvest": {
+        "sheet": "03_Історія_врожайності",
+        "headers": "A3:AG3",
+        "grain": "one crop/yield/harvest date per field and year",
+        "event_link_columns": [],
+        "nonempty_notes": 0
+      },
+      "field_area": {
+        "sheet": "02_Поля",
+        "header": "D2",
+        "meaning": "field area; not confirmed reseeding event area"
+      },
+      "importer": "_АІК_база/крок3_шаблон.py"
+    },
+    "documented_initial_replacement_harvest_chain_found": false,
+    "confirmed_reseeding_event_area_found": false,
+    "classification": "COVERAGE_LIMITATION_NOT_METHOD_OR_RELEASE_BLOCKER",
+    "synthetic_control": "перевірки/test_d2_numeric_pipeline.py::NumericPipelineTests.test_E09_full_reseeding_without_documented_link_blocks_only_dependent_numbers",
+    "proved": [
+      "reversing initial/replacement journal rows does not change result",
+      "explicit AMBIGUOUS_DUPLICATE_JOURNAL_KEY",
+      "no factual sowing day or invented sowing year",
+      "no contour-to-event area substitution",
+      "dependent S numbers absent",
+      "independent F external reaches money per hectare",
+      "no total money without confirmed event area"
+    ]
+  },
+  "assessment_history_followup": {
+    "python": {
+      "tests": 160,
+      "passed": true,
+      "modules": [
+        "test_d2_r2_3",
+        "test_d2_numeric_pipeline",
+        "test_d2_local_numeric",
+        "test_shared_event_portrait",
+        "test_assessment_history",
+        "test_подія_сівби",
+        "test_господарства_й_кеш"
+      ]
+    },
+    "js": [
+      {
+        "file": "check_d2_shared_selection.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_d1_rate_child.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_d1_two_numbers.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_explicit_rate_pair.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_field_data_truth.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_field_links.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_field_list_toggle.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_genotype_future.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_live_api_guard.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_maize_maturity.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_method_amendments.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_nature_facts.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_owner_v2.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_p2_authority.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_passport_render.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_petal_money.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_preplanning_guard.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_quantitative_render.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_rate_expert_response.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_rate_release.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_scenario_number.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_season_alignment.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_tsw_envelope.js",
+        "passed": true
+      },
+      {
+        "file": "check_screen03_weather_wiring.js",
+        "passed": true
+      },
+      {
+        "file": "check_assessment_history.js",
+        "passed": true
+      }
+    ],
+    "public_browser_archive": "PASS: real history route, masked-to-canonical field, saved values, read-only forms, return to current; 8-crop navigation",
+    "storage": "Private content-addressed field objects and farm/catalog-scoped immutable revision manifests; never an active historical aggregation input",
+    "refresh": "Manual refresh, focus probe and visible-page 60-second probe; generation guard clears old amounts and preserves explicit event identity for revalidation",
+    "timestamp": "recorded_at is assessment archive creation time, explicitly not original fact update time",
+    "private_browser_archive": {
+      "passed": true,
+      "actual_cases": 3,
+      "mocked_responses": 0,
+      "write_requests": 0,
+      "page_errors": 0,
+      "old_d2_cells_equal_current_saved_cells": true,
+      "narrow_width": 600
+    },
+    "original_files_unchanged": 6102,
+    "windows_long_path_regression": "PASS: atomic publication and retrieval beyond 260 characters; found by real-data browser test and fixed",
+    "live_source_browser": "PASS: actual temporary yields_all/agronomy changes add 2025 and 2026; explicit old event retained, AUTO advanced, portrait N increased only by two events, original archived season payload unchanged",
+    "source_fact_update_time": "Not invented; the UI labels recorded_at as assessment archive creation time. H12 requires updated counts/period/coverage and reproducible old snapshot, which the full source-change browser test verifies.",
+    "tested_code_blobs": {
+      "app/core/напрями/api.py": "a9b0a12a456858b9a245acbd15e36a131eab0e0f",
+      "app/core/напрями/історія_оцінок.py": "833cbdc19ff36159de4116d4cd5ab39b285843a5",
+      "app/main.py": "91bdc022bebaa989324b2135eba84cf54d7987ba",
+      "app/web/звіт-03.js": "0bb7741dc6aec1505d5d10819cb7122f37d74e6f",
+      "tests/check_assessment_history.js": "02b6195506392e53a513c300a66dc7734d15baf5",
+      "tests/check_d2_browser.js": "0acf99078b3111a96be2d4867e872bdf3996cd77",
+      "tests/check_screen03_explicit_rate_pair.js": "500302ad2eb478df24a00f108420617cf01bc53d",
+      "tests/check_screen03_live_api_guard.js": "b470c378af4cfc6ec9413b8f9b79f4bc7f18b374",
+      "tests/check_screen03_product_walk.js": "da7882866d049b58824da9fd9e1d4e41c6d6979a",
+      "tests/run_d1_browser_ci.py": "79846f3332cd96155f4cbdb674f1ec84ef559852",
+      "перевірки/test_assessment_history.py": "7b0c11a959938def12f5c7f365e5fa8898c56bb5",
+      "перевірки/test_d2_numeric_pipeline.py": "1aecfca95e9e146679630caa709614e451c429cf"
+    }
+  },
+  "coordination_followup": {
+    "shared_event_tests": 20,
+    "shared_event_tests_passed": true,
+    "navigation_fixture_consumed_by_actual_js": true,
+    "real_browser_independent_evidence_windows": true,
+    "production_code_changed": true,
+    "visual_design_approved": false,
+    "messages_to_other_tasks_sent": false,
+    "register": "docs/product/implementation/coordination/FIELDFACTOR_ACTIVE_WORKSTREAMS.json",
+    "targeted_python_tests": 162,
+    "targeted_python_passed": true,
+    "javascript_checks": 26,
+    "javascript_passed": true,
+    "selected_event_export_schema": "fieldfactor.selected-assessment-export/v1",
+    "selected_event_export_actual_browser": true,
+    "selected_event_export_scope": "JSON only; selected event, immutable displayed snapshot, current/archived revision. No new PDF layout claimed.",
+    "public_synthetic_browser_passed": true,
+    "public_browser_crops": 8,
+    "privacy_all_tracked_files": 1012,
+    "privacy_guard_passed": true,
+    "privacy_selfcheck_passed": true
+  },
+  "review_history_followup": {
+    "targeted_python_tests": 168,
+    "targeted_python_passed": true,
+    "javascript_checks": 27,
+    "javascript_passed": true,
+    "public_live_browser_passed": true,
+    "actual_source_change_checked": true,
+    "old_revision_preserved": true,
+    "numerical_outputs_unchanged_after_review_record": true,
+    "private_window_not_in_payload_or_dom": true,
+    "schema": "fieldfactor.sowing-review-history/v1",
+    "scope": "Read-only recorded proposals. Source stages are assertions, not automated QA or methodology approval. Full R2.1 learning/4D remains separate.",
+    "initial_browser_attempt": "Timed assertion saw no selected button during update; replaced fixed pause with bounded wait for actual event and URL, repeat passed.",
+    "real_browser_cases": 3,
+    "real_browser_passed": true,
+    "real_review_history_state": "NO_EVIDENCE",
+    "privacy_tracked_files": 1015,
+    "privacy_guard_passed": true,
+    "privacy_selfcheck_passed": true
+  }
+}

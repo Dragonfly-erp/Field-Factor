@@ -23,6 +23,16 @@ from app.core.напрями.погода_сівби import (  # noqa: E402
 from app.core.напрями import присуд_сівби as ПРС  # noqa: E402
 from app.core.напрями import проєкція_сівби as ПРО  # noqa: E402
 from app.core.напрями import профіль_сівби as ПРОФ  # noqa: E402
+from перевірки import d2_legacy_fixture
+
+
+def setUpModule():
+    global _legacy_state
+    _legacy_state = d2_legacy_fixture.install()
+
+
+def tearDownModule():
+    d2_legacy_fixture.restore(_legacy_state)
 
 ДАТА_ПІДКИНУТА = "2026-04-20"
 
@@ -142,7 +152,7 @@ class ТипиЗначень(unittest.TestCase):
         основа = внутрішня()
         основа["cells"]["S_local"]["value_t_ha"] = float("inf")
         п = ПРО.проєкція(основа)
-        self.assertNotIn("value_t_ha", п["cells"]["S_local"])
+        self.assertIsNone(п["cells"]["S_local"]["value_t_ha"])
         self.assertIn("NOT_A_FINITE_NUMBER",
                       п["cells"]["S_local"]["rejected_by_the_type_check"])
         self.assertTrue(п["cells"]["S_local"]["value_is_absent_not_zero"])
@@ -297,7 +307,11 @@ class ПриватністьЗначень(unittest.TestCase):
 
     def test_складений_текст_ніколи_не_копіюється_з_входу(self):
         адреси = ПРО.специфікація()["composed_text_addresses"]
-        self.assertEqual(sorted(адреси), ["baseline_in_words", "explanation"])
+        self.assertEqual(sorted(адреси), ["baseline_in_words", "explanation", "reason_text"])
+        projected = ПРО.проєкція({'cells': {'S_external': {
+            'reason_text': 'Сійте 2026-04-20', 'reason': 'NO_CONTRAST_NO_PENALTY'}}})
+        self.assertNotIn('2026-04-20', projected['cells']['S_external']['reason_text'])
+        self.assertTrue(ПРО.перевірити_приватність(projected)['passed'])
 
 
 # ── СИНТЕТИЧНИЙ ПОГОДНИЙ РЯД ДЛЯ ПРИСУДУ ───────────────────────────────
@@ -384,7 +398,7 @@ class ПрисудJ(unittest.TestCase):
         ядро = ПРС.клас(м["core_from"], м)
         self.assertEqual(ядро["class"], ПРС.ЯДРО)
         поза = ПРС.клас("2020-07-01", м)
-        self.assertEqual(поза["class"], ПРС.ПОЗА)
+        self.assertEqual(поза["class"], ПРС.НЕВІДОМО)
         self.assertTrue(ядро["is_not_a_production_verdict"])
 
     def test_ярі_межі_стоять_на_стабільному_перетині(self):
