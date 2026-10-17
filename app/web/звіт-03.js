@@ -856,7 +856,36 @@ window.Фактор03 = (() => {
     if(!payload?.shared_selection)return null;
     const id=state.eventSelectionMode==='AUTO_LATEST_TERMINAL'
       ?payload.shared_selection.context?.production_event_id:state.selectedEventId;
-    return (payload.event_bindings||[]).find(b=>b.event.production_event_id===id)||null;
+    const matches=(payload.event_bindings||[]).filter(b=>b.event?.production_event_id===id);
+    const events=(payload.shared_selection.events||[]).filter(e=>e.production_event_id===id);
+    if(matches.length!==1||events.length!==1)return null;
+    const binding=matches[0],event=binding.event,known=events[0];
+    for(const key of ['farm_id','canonical_field_id','crop','harvest_season','input_snapshot_id'])
+      if(event[key]!==known[key])return null;
+    if(payload.farm!=null&&event.farm_id!==payload.farm)return null;
+    if(payload.canonical_field_id!=null&&event.canonical_field_id!==payload.canonical_field_id)return null;
+    if(payload.data_snapshot_id!=null&&event.input_snapshot_id!=null&&event.input_snapshot_id!==payload.data_snapshot_id)return null;
+    if(binding.season_index!=null){
+      if(!Number.isInteger(binding.season_index)||binding.season_index<0)return null;
+      const season=payload.seasons?.[binding.season_index];
+      if(!season||season.crop!==event.crop||String(season.season)!==String(event.harvest_season))return null;
+    }
+    return binding;
+  }
+  function d2MatchesSelectedEvent(projection,event) {
+    const context=projection?.context;
+    if(!context||context.crop!==event.crop||String(context.harvest_season)!==String(event.harvest_season))return false;
+    for(const key of ['farm_id','canonical_field_id'])
+      if(event[key]!=null&&context[key]!==event[key])return false;
+    if(context.sowing_event_id!=null&&context.sowing_event_id!==event.production_event_id)return false;
+    if(context.input_snapshot!=null&&event.input_snapshot_id!=null&&context.input_snapshot!==event.input_snapshot_id)return false;
+    return true;
+  }
+  function selectedD2DirectionProjection(direction) {
+    const projection=direction?.component_assessments?.d2_client_projection;
+    if(!currentPayload()?.shared_selection)return projection;
+    const binding=selectedEventBinding();
+    return binding&&d2MatchesSelectedEvent(projection,binding.event)?projection:null;
   }
   function selectedD2(payload=currentPayload()) {
     if(!payload?.shared_selection)return payload?.d2_current;
@@ -865,7 +894,7 @@ window.Фактор03 = (() => {
     const season=binding.season_index==null?null:payload.seasons?.[binding.season_index];
     const direction=season?.directions?.find(d=>d.direction_key==='sowing');
     const projection=direction?.component_assessments?.d2_client_projection||binding.d2_projection;
-    if(!projection)return {selection_state:'UNSUPPORTED_EVENT_VIEW',projection:{context:binding.event,
+    if(!projection||!d2MatchesSelectedEvent(projection,binding.event))return {selection_state:'UNSUPPORTED_EVENT_VIEW',projection:{context:binding.event,
       J:{class:'UNKNOWN',explanation:'Оцінка для обраної події недоступна.'},cells:{}}};
     return {projection,
       selection_state:'SELECTED',is_current:state.eventSelectionMode==='AUTO_LATEST_TERMINAL'};
@@ -2757,7 +2786,7 @@ window.Фактор03 = (() => {
   }
   function d2PetalMoneyMarkup(direction) {
     if(direction?.direction_key!=='sowing')return '';
-    const cells=direction.component_assessments?.d2_client_projection?.cells||{};
+    const cells=selectedD2DirectionProjection(direction)?.cells||{};
     return `<span class="е03-petal-money-overview"><small>Строки сівби · умовно · LOW</small>${[['S_local','Минуле · власні'],['S_external','Минуле · зовнішні'],['F_local','Майбутнє · власні'],['F_external','Майбутнє · зовнішні']].map(([key,label])=>`<small class="е03-petal-money" title="${esc(cells[key]?.reason_text||'Окрема умовна валова оцінка. Оцінки не додаються.')}">${label}: <b>${esc(d2CellMoney(cells[key])||'не розраховано')}</b></small>`).join('')}</span>`;
   }
   function petalViewPicker() {
@@ -2825,7 +2854,7 @@ window.Фактор03 = (() => {
     return `<div class="е03-direction-detail"><div class="е03-detail-head">${голова}</div>${d1RateChildMarkup(direction)}${d1MovedOutNote(вид)}${rateChild||genotypeChild?'':d1Markup(direction)}${observationFactsMarkup(direction)}${quantitiesMarkup(вид)}${scopeNoticeMarkup(direction)}${свідч('Сприятливі свідчення','positive_evidence','positive')}${свідч('Обмежувальні свідчення','negative_evidence','negative')}${свідч('Нейтральні / діагностичні свідчення','neutral_evidence','neutral')}${свідч('Що не встановлено','unknown_evidence','unknown')}${rateChild?d1RateEvidenceNote(direction):''}${genotypeChild?'':effectMarkup(вид)+scenarioMarkup(вид)}${actionMarkup(direction)}<section class="е03-opportunity"><h4>Майбутнє поліпшення й економіка</h4><p>${esc(opportunityNote)}</p>${clientApplicability||clientRisk?`<small>${esc([clientApplicability,clientRisk].filter(Boolean).join(' '))}</small>`:''}</section>${missing.length?`<details class="е03-missing"><summary>Чому частина оцінки не встановлена</summary><ul>${missing.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></details>`:''}<details class="е03-provenance"><summary>Джерело та часові межі</summary><p>${esc(provenance||'Джерело й часові межі не деталізовано у клієнтській формі.')}</p></details></div>`;
   }
   function decisionDisplayAssessment(direction) {
-    if(direction?.direction_key==='sowing'){const j=direction.component_assessments?.d2_client_projection?.J?.class;return {state:j==='OUTSIDE'?'LIMITING':['CORE','ACCEPTABLE'].includes(j)?'NEUTRAL':'UNKNOWN',label:{CORE:'У ядрі',ACCEPTABLE:'Допустимо',OUTSIDE:'Поза допустимою зоною'}[j]||'Своєчасність не встановлено'};}
+    if(direction?.direction_key==='sowing'){const j=selectedD2DirectionProjection(direction)?.J?.class;return {state:j==='OUTSIDE'?'LIMITING':['CORE','ACCEPTABLE'].includes(j)?'NEUTRAL':'UNKNOWN',label:{CORE:'У ядрі',ACCEPTABLE:'Допустимо',OUTSIDE:'Поза допустимою зоною'}[j]||'Своєчасність не встановлено'};}
     if(d1RateRelease(direction))return {state:'UNKNOWN',label:'Минуле та майбутнє'};
     if(direction?.direction_key==='hybrid'&&direction.component_assessments?.rate_expert_response?.owner_matrix_version)
       return {state:'UNKNOWN',label:'Оцінки складових'};

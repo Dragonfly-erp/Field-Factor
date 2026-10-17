@@ -128,6 +128,60 @@ class SharedEventTests(unittest.TestCase):
         self.assertEqual(selection['events'],[])
         self.assertEqual(portrait.build(fixture.ПОЛЕ,data,selection,[])['terminal_event_count'],0)
 
+    def test_E04_missing_rate_does_not_change_target_or_erase_recorded_date(self):
+        data=self.data(journals=[fixture._журнал(рік=2026,дата='2025-09-21')])
+        selection=shared.select(fixture.ПОЛЕ,data)
+        self.assertEqual(selection['context']['harvest_season'],2026)
+        result=portrait.build(fixture.ПОЛЕ,data,selection,[])
+        row=next(r for r in result['events'] if r['event']['harvest_season']==2026)
+        self.assertEqual(row['factual_date'],'2025-09-21')
+        self.assertIsNone(row['recorded_rate'])
+        self.assertIsNone(row['recorded_genotype'])
+
+    def test_E12_same_field_in_different_farms_keeps_distinct_event_identity(self):
+        a=self.data();b=self.data()
+        a.farm='SYNTHETIC-FARM-A';b.farm='SYNTHETIC-FARM-B'
+        first=shared.select(fixture.ПОЛЕ,a);second=shared.select(fixture.ПОЛЕ,b)
+        self.assertNotEqual(first['context']['production_event_id'],second['context']['production_event_id'])
+        self.assertEqual(shared.select(fixture.ПОЛЕ,b,first['context'])['context']['selection_state'],'INVALID_SELECTED_EVENT')
+        self.assertNotEqual(portrait.build(fixture.ПОЛЕ,a,first,[])['farm_id'],
+                            portrait.build(fixture.ПОЛЕ,b,second,[])['farm_id'])
+
+    def test_H06_H07_factual_distributions_do_not_mix_crop_or_unit(self):
+        rows=[fixture._рядок(рік=y,культура=c,збирання=str(y)+'-07-20')
+              for y,c in [(2022,'Пшениця озима'),(2023,'Пшениця озима'),(2024,'Пшениця озима'),(2025,'Ріпак озимий')]]
+        journals=[fixture._журнал(рік=y,культура=c,дата=str(y-1)+'-09-20',норма_висіву=n,одиниця=u)
+                  for y,c,n,u in [(2022,'Пшениця озима',2,'кг/га'),(2023,'Пшениця озима',4,'кг/га'),
+                                  (2024,'Пшениця озима',6,'кг/га'),(2025,'Ріпак озимий',500,'тис/га')]]
+        data=self.data(rows=rows,journals=journals)
+        out=portrait.build(fixture.ПОЛЕ,data,shared.select(fixture.ПОЛЕ,data),[])
+        groups={g['crop']:g for g in out['groups']}
+        wheat=groups['Пшениця озима']['rates'][0]
+        self.assertEqual((wheat['n'],wheat['median'],wheat['min'],wheat['max']),(3,4,2,6))
+        rape=groups['Ріпак озимий']['rates'][0]
+        self.assertEqual((rape['n'],rape['median'],rape['unit']),(1,500,'тис/га'))
+        self.assertTrue(rape['one_observation'])
+
+    def test_C10_C11_H12_new_snapshot_revalidates_selection_and_portrait(self):
+        before=self.data(rows=[fixture._рядок(рік=2024),fixture._рядок(рік=2025)])
+        after=self.data(rows=[fixture._рядок(рік=2024),fixture._рядок(рік=2025),
+                             fixture._рядок(рік=2026,збирання='2026-07-20')])
+        before.знімок='synthetic-before';after.знімок='synthetic-after'
+        old=shared.select(fixture.ПОЛЕ,before)
+        old_portrait=portrait.build(fixture.ПОЛЕ,before,old,[])
+        saved=copy.deepcopy(old_portrait)
+        new=shared.select(fixture.ПОЛЕ,after)
+        explicit=shared.select(fixture.ПОЛЕ,after,old['context'])
+        self.assertEqual((old['context']['harvest_season'],new['context']['harvest_season']),(2025,2026))
+        self.assertEqual(explicit['context']['production_event_id'],old['context']['production_event_id'])
+        self.assertNotEqual(explicit['context']['input_snapshot_id'],old['context']['input_snapshot_id'])
+        new_portrait=portrait.build(fixture.ПОЛЕ,after,new,[])
+        self.assertEqual((old_portrait['terminal_event_count'],new_portrait['terminal_event_count']),(2,3))
+        self.assertEqual(new_portrait['period_to'],2026)
+        self.assertNotEqual(old_portrait['scope_id'],new_portrait['scope_id'])
+        self.assertEqual(old_portrait,saved)
+        self.assertEqual(portrait.build(fixture.ПОЛЕ,before,old,[]),saved)
+
     def test_order_and_snapshot_do_not_replace_logical_explicit_event(self):
         rows=[fixture._рядок(рік=2025),fixture._рядок(рік=2026,збирання='2026-07-20')]
         a=self.data(rows=rows);b=self.data(rows=list(reversed(rows)))
