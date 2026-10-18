@@ -174,7 +174,14 @@ class Evaluator:
             except ValueError as e:
                 rejected[y] = str(e)
         candidates = []
-        if not all((y in ws for y in range(newest - 2, newest + 1))):
+        missing = [y for y in range(newest - 2, newest + 1) if y not in ws]
+        if missing:
+            # Preserve the actual model-window rejection when all missing
+            # windows have that same known cause. Missing data still retains
+            # the original coverage error; no year is skipped or substituted.
+            reasons = {rejected.get(y) for y in missing}
+            if len(reasons) == 1 and None not in reasons:
+                raise ValueError(next(iter(reasons)))
             raise ValueError('NO_THREE_CONSECUTIVE_COMPLETE_YEARS')
         h3 = self.med_bounds([ws[y] for y in range(newest - 2, newest + 1)])
         for n in self.K['horizon_candidates']:
