@@ -1,6 +1,6 @@
 {
-  "library_version": "genotype-characteristics/1.2",
-  "compiled_on": "2026-10-15",
+  "library_version": "genotype-characteristics/1.3",
+  "compiled_on": "2026-10-18",
   "scope": "ONLY genotypes actually recorded in this farm's intake. This is NOT a market-wide hybrid catalogue: the execution addendum explicitly forbids one, and a catalogue of names nobody sowed would be invented data.",
   "no_runtime_network_lookup": true,
   "how_sources_were_obtained": "offline, during preparation of this versioned library, never during a field evaluation. Private farm data was not sent to any search.",
@@ -89,7 +89,9 @@
       "aliases": [
         "ІНВ1266",
         "ІНВ1266 КЛ",
-        "InV1266 CL"
+        "InV1266 CL",
+        "InV1266 CL CR",
+        "ІНВ1266 КЛ CR"
       ],
       "crop": "WINTER_OILSEED_RAPE",
       "genotype_kind": "HYBRID",
@@ -97,13 +99,22 @@
       "primary_source_read": true,
       "source_url": "https://www.agro.basf.ua/uk/Products/seeds/OSR_seeds/WOSR_seeds/",
       "what_was_actually_read": "2026-10-13: BASF lists INV1266 CL as a winter rape hybrid. Abbreviated invoice name is used only for genotype-kind classification; CL technology and performance are not inferred.",
-      "aliases_for_genotype_kind_only": true
+      "aliases_for_genotype_kind_only": true,
+      "alias_source_evidence": {
+        "source_url": "https://www.agro.basf.ua/Documents/Passports-2025/InVigorInV1266CLWH1.5M_30742916_SDS_GEN_UA_uk_1-2_UA01.PDF",
+        "source_locator": "Сторінка 1, назва продукту",
+        "source_document_sha256": "eb87468cbdf3b596f0a3b75d7da6a5375bc27517abd0d1fcb7c2297760b043e5",
+        "read_on": "2026-10-18",
+        "scope": "Exact named seed product; genotype kind only. CR remains in the recorded identity."
+      }
     },
     "інв1188": {
       "ear_type_was_not_inferred_from_fao": true,
       "display_name": "ІНВ1188",
       "aliases": [
-        "InV1188"
+        "InV1188",
+        "ІНВ1188 CR",
+        "InV1188 CR"
       ],
       "crop": "WINTER_OILSEED_RAPE",
       "genotype_kind": "HYBRID",
@@ -111,7 +122,14 @@
       "primary_source_read": true,
       "source_url": "https://www.agro.basf.ua/uk/Products/seeds/OSR_seeds/WOSR_seeds/",
       "what_was_actually_read": "2026-10-13: BASF names INV1188 as a winter rape hybrid. Only categorical type is imported.",
-      "aliases_for_genotype_kind_only": true
+      "aliases_for_genotype_kind_only": true,
+      "alias_source_evidence": {
+        "source_url": "https://download.basf.com/p1/000000000030742915_SDS_GEN_UA/uk_UA/%25D0%259D%25D0%25B0%25D1%2581%25D1%2596%25D0%25BD%25D0%25BD%25D1%258F_OP_%25D0%2586%25D0%259D%25D0%25921188_CR_1.5M_30742915_SDS_GEN_UA_uk_1-3.pdf",
+        "source_locator": "Сторінка 1, назва продукту",
+        "source_document_sha256": "5330bcf5d86fdee97acd8d1b447c9b9f3e98835bae7c1ee1219d09f93adbced6",
+        "read_on": "2026-10-18",
+        "scope": "Exact named seed product; genotype kind only. CR remains in the recorded identity."
+      }
     },
     "лг30273": {
       "display_name": "ЛГ30273",
@@ -440,6 +458,23 @@
       "source_read_on": "2026-10-15",
       "what_was_actually_read": "2026-10-15: Official Ukrainian variety register as of 2019-05-10, printed page 253, application 09016028: Sherpa, method F1. Only categorical hybrid type imported; no yield response, regional recommendation or rate transferred.",
       "ear_type_was_not_inferred_from_fao": true
+    },
+    "лгконструкторкл": {
+      "display_name": "ЛГ Конструктор КЛ",
+      "ear_type_was_not_inferred_from_fao": true,
+      "aliases": [
+        "Конструктор КЛ"
+      ],
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "primary_source_read": true,
+      "source_class": "MANUFACTURER_PASSPORT",
+      "source_url": "https://lgseeds.com.ua/wp-content/uploads/2022/06/lg-katalog-ripak-zernovi-v5-2025-web-1.pdf",
+      "source_read_on": "2026-10-18",
+      "source_locator": "Каталог 2025, сторінка 50",
+      "source_document_sha256": "5d9c39ab9fa1939d31b491dd22fc40703540e83f34ce51858b0549cade77cc64",
+      "aliases_for_genotype_kind_only": true,
+      "what_was_actually_read": "Named winter rape hybrid. Type only: no rate, response coefficient, yield potential or historical pre-sowing knowledge imported."
     }
   },
   "recorded_but_no_source_found": {
