@@ -15,7 +15,13 @@ for(const example of fixture.cases){
   if(example.expected_state){assert.equal(exported,null,example.id);continue;}
   assert(exported,example.id);assert.equal(exported.selected_event.harvest_season,example.expected_year);
   assert.equal(exported.d2_projection.context.harvest_season,example.expected_year);
-  assert.equal(exported.schema,'fieldfactor.selected-assessment-export/v1');
+  assert.equal(exported.schema,'fieldfactor.selected-assessment-export/v2');
+  // Експорт мусить нести походження обраної оцінки, і саме її, а не
+  // версію застосунку, який вивантажує. Для записів без провенансу —
+  // явна відсутність замість вигаданого SHA.
+  assert.ok(exported.provenance,'export must carry provenance');
+  assert.ok('code_commit' in exported.provenance);
+  assert.equal(exported.provenance_is_of_the_run_that_produced_the_assessment,true);
   assert.equal(exported.season_assessment?.season||example.expected_year,example.expected_year);
   assert(!('seasons' in exported));assert(!('historical_portrait' in exported));
   const saved=JSON.stringify(exported);payload.event_bindings.length=0;
