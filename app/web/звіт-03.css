@@ -921,3 +921,15 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
   background:#f4f6ef;color:#6a7566;font-size:11px;font-weight:700}
 .е03-window-chip.is-current{border-color:#2f6b43;background:#dff0dd;color:#1b5333;
   box-shadow:inset 0 0 0 1px #2f6b43}
+
+/* Event facts and source history survive absent monetary estimates. */
+.е03-rate-position svg{display:block;width:100%;max-height:190px;margin:10px 0}
+.е03-rate-position svg text{font:12px system-ui;fill:#345443}
+.е03-evidence-note{padding:10px 14px;background:#fff7e9;border-left:3px solid #b78439}
+.е03-practice-table{width:100%;min-width:720px;border-collapse:collapse}
+.е03-practice-table td,.е03-practice-table th{padding:12px 10px;text-align:left;border-bottom:1px solid #e2eade;vertical-align:top}
+.е03-practice-table .is-selected{background:#e8f3e3}
+.е03-analysis-actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.е03-analysis-actions button{padding:12px 18px;background:#215d3d;color:#fff;border:0;border-radius:8px;font-weight:600;cursor:pointer}
+.е03-comparison-basis .е03-analysis-grid{margin-bottom:0}
+.е03-new-context .е03-new-resource{border-left:3px solid #b78439;background:#fff9ee}

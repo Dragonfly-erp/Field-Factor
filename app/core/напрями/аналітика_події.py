@@ -26,6 +26,34 @@ def build(data, fields, field_id, event_id, snapshot, source_revision):
     result = {'є': True, 'schema': 'screen03-observations/v1',
               'field_id': field_id, 'event_id': event_id, 'snapshot': snapshot,
               'source_revision': source_revision, 'crop': crop, 'harvest_season': year}
+    # Facts remain available independently of either monetary model. Join by
+    # admitted event, crop and harvest year; never borrow another crop's journal.
+    history = []
+    for item in (payload.get('historical_portrait') or {}).get('events') or []:
+        e = item['event']
+        if e['crop'] != crop:
+            continue
+        seasons = [s for s in payload.get('seasons', [])
+                   if s['crop'] == crop and s['season'] == e['harvest_season']]
+        operation = getattr(data, 'операція', lambda *args: {})(field_id, e['harvest_season']) or {}
+        matches = [r for r in (payload.get('historical_portrait') or {}).get('events') or []
+                   if r['event']['crop'] == crop and r['event']['harvest_season'] == e['harvest_season']]
+        valid = (len(matches) == 1 and not operation.get('source_conflict')
+                 and operation.get('культура') == crop)
+        row = {'event_id': e['production_event_id'], 'harvest_season': e['harvest_season'],
+               'date': item.get('factual_date'), 'rate': number(item.get('recorded_rate')),
+               'rate_unit': item.get('recorded_rate_unit'),
+               'yield_t_ha': number((seasons[0].get('signed_yield') or {}).get('actual_yield_t_ha')) if len(seasons) == 1 and len(matches) == 1 else None,
+               'operation_state': 'RECORDED' if valid else 'NO_UNAMBIGUOUS_OPERATION',
+               'nitrogen_kg_ha': number(operation.get('N_кг_га')) if valid else None,
+               'phosphorus_kg_ha': number(operation.get('P2O5_кг_га')) if valid else None,
+               'potassium_kg_ha': number(operation.get('K2O_кг_га')) if valid else None,
+               'sulfur_kg_ha': number(operation.get('S_кг_га')) if valid else None,
+               'tillage': [str(operation[k]) for k in ('обробіток_1', 'обробіток_2', 'обробіток_3')
+                           if valid and operation.get(k)]}
+        history.append(row)
+    result['practice_history'] = {'scope': 'SAME_FIELD_AND_CROP',
+        'is_causal_comparison': False, 'rows': sorted(history, key=lambda r: r['harvest_season'])}
     # Only completed events already admitted by the shared event selector.
     peers = []
     for code, item in fields.items():
