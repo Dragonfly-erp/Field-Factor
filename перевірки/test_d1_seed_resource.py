@@ -55,8 +55,14 @@ class SeedResource(unittest.TestCase):
         record={'value':292,'unit_class':N.КГ_ГА}
         c=context('D1-P-TIMELY-N','Горох',170)
         got=R.оцінити_матрицю_v2('Горох',c,record,{'actual_yield_t_ha':4},{})
-        self.assertIsNone(got['past_assessment']['loss_percent'])
-        self.assertIsNone(got['hypothetical_past_delta_t_ha'])
+        self.assertEqual(got['past_assessment']['response_extension']['decision'],'DEC-050')
+        self.assertIsNotNone(got['hypothetical_past_delta_t_ha'])
+        from unittest.mock import patch
+        profile=R.профіль_v2
+        with patch.object(R,'профіль_v2',side_effect=lambda rule,rate:profile(rule,rate,allow_penalty_extension=False)):
+            original=R.оцінити_матрицю_v2('Горох',c,record,{'actual_yield_t_ha':4},{})
+        self.assertIsNone(original['hypothetical_past_delta_t_ha'])
+        self.assertEqual(got['seed_resource_loss'],original['seed_resource_loss'])
         self.assertEqual(got['seed_resource_loss']['loss_uah_ha']['central'],'2288.00')
         self.assertEqual(got['seed_resource_loss']['excess_kg_ha']['central'],88)
         self.assertEqual(record,{'value':292,'unit_class':N.КГ_ГА})

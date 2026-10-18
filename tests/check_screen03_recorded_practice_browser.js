@@ -55,6 +55,17 @@ const formatted=(n,d=2)=>Number(n).toLocaleString('uk-UA',{maximumFractionDigits
    assert((await page.locator('.е03-rate-position').innerText()).includes('модель не визначає'));
    assert(summary.includes('Неоцінено'));
  }
+ if(d1.rate_expert_response.past_assessment?.response_extension){
+   assert(summary.includes('Модельнийштрафзавідхиленнянорми'));
+   assert(summary.includes('Експертнеприпущення'));
+   assert.equal(await page.locator('.е03-new-context .е03-supported-money section').count(),4);
+   for(const pole of ['past','future']){
+     const cell=d1.rate_bipolar_2x2[pole].EXTERNAL_LIBRARY_EVIDENCE;
+     const amount=cell.owner_count_is_modelled?cell.owner_money_valuation?.signed_uah_per_ha:cell.signed_uah_per_ha;
+     if(amount!=null)assert(summary.includes(compact(formatted(Math.abs(amount)))),'Approved capped amount reaches the right context');
+     if(cell.owner_count_is_modelled)assert(summary.includes('М1000—припущення'));
+   }
+ }
  const shot=async(selector,name)=>{
    await page.locator('#екран').evaluate((el,sel)=>{el.scrollTop+=document.querySelector(sel).getBoundingClientRect().top-el.getBoundingClientRect().top-10;},selector);
    await page.screenshot({path:path.join(out,name+'.png')});

@@ -148,11 +148,25 @@ class PartialContext(unittest.TestCase):
 
     def test_unsupported_variant_is_never_dropped(self):
         m,n=partial_fixture(rate=85000)
-        r=P.evaluate('Кукурудза',m,'past',n,10,price())
+        real=R._інтервал_v2
+        calls=[]
+        def one_unsupported(rule,count):
+            calls.append(rule)
+            return real(rule,count) if len(calls)==1 else {'state':'NO_RESPONSE_PROFILE','loss_percent':None}
+        with patch.object(R,'_інтервал_v2',side_effect=one_unsupported):
+            r=P.evaluate('Кукурудза',m,'past',n,10,price())
         self.assertEqual(r['state'],'CONTEXT_SCENARIOS_INCOMPLETE')
         self.assertEqual(len(r['scenarios']),2)
         self.assertIsNone(r['loss_percent_range'])
         self.assertIsNone(r['signed_t_ha_range'])
+
+    def test_capped_partial_context_retains_all_scenarios_without_inventing_centre(self):
+        m,n=partial_fixture(rate=85000)
+        r=P.evaluate('Кукурудза',m,'past',n,10,price())
+        self.assertEqual(r['state'],'CONTEXT_COMMON_RANGE')
+        self.assertEqual(len(r['scenarios']),2)
+        self.assertIsNone(r['central_estimate'])
+        self.assertTrue(any(x['assessment'].get('response_extension') for x in r['scenarios']))
 
     def test_unknown_type_retains_unsupported_population_rape(self):
         rows=R.пакет_v2()[0]['matrix_cells']
