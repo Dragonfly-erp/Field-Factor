@@ -3163,7 +3163,10 @@ window.Фактор03 = (() => {
           &&cell.state==='COMPUTED_INTERVAL_RANGE'&&cell.reason==='INTERVAL_RANGE_ONLY'
           &&cell.units==='UAH_PER_HA'&&cell.range_complete===true
           &&hasMoneyValue(cell.low)&&hasMoneyValue(cell.high)&&Number(cell.low)<=Number(cell.high);
+        const boundaryPenalty=cell.response_extension_rule==='D2_LOW_BOUNDARY_PENALTY_V1';
         return {label,value:cell.value_uah_per_ha,noPenalty,rangeOnly,
+          penalty:boundaryPenalty?(key==='S_external'?'Модельний штраф за строк сівби':'Можлива зміна модельного штрафу'):null,
+          penaltyNote:boundaryPenalty?'Понад 21 день штраф обмежено. Експертне припущення; не виміряна втрата.':null,
           rangeNote:rangeOnly?'Діапазон для записаного інтервалу сівби. Центральну дату не припускаємо.':null,
           practiceStatus:noPenalty?'Строк сівби в допустимих межах':null,
           physical:cell.value_t_ha,confidence:noPenalty?'LOW':cell.evidence_strength,

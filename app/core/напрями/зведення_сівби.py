@@ -554,6 +554,8 @@ def _interval_s(block, crop, crop_id, engine, weather, soil, target, data, event
             _numeric_absence(block, name, 'INTERVAL_PARTLY_UNSUPPORTED')
             continue
         cell = dict(cells[0])
+        if any(c.get('response_extension_rule') == 'D2_LOW_BOUNDARY_PENALTY_V1' for c in cells):
+            cell['response_extension_rule'] = 'D2_LOW_BOUNDARY_PENALTY_V1'
         cell.update(value_t_ha=None, value_uah_per_ha=None, value_uah_for_event=None,
                     central=None, low=min(c['low'] for c in cells), high=max(c['high'] for c in cells),
                     physical_low_t_ha=min(c['physical_low_t_ha'] for c in cells),
@@ -606,6 +608,7 @@ def _valued_cell(crop, pathway, values, price, baseline, area=None):
 
 
 def _external_s(block, crop, crop_id, engine, weather, soil, day, horizon, cls, actual, price):
+    boundary_calls_before = engine.boundary_penalty_calls
     b = engine.actual_day(horizon['bounds'][0 if cls['side'] == 'early' else 3],
                           date.fromisoformat(day).year).isoformat()
     raw_yield = actual.get('recorded_yield_c_ha')
@@ -648,6 +651,8 @@ def _external_s(block, crop, crop_id, engine, weather, soil, day, horizon, cls, 
         cell.update(low=None, high=None, physical_low_t_ha=None, physical_high_t_ha=None, range_complete=False,
                     conflict_state='UNCERTAINTY_RANGE_INCOMPLETE',
                     blockers=cell['blockers'] + ['UNCERTAINTY_RANGE_INCOMPLETE'])
+    if engine.boundary_penalty_calls > boundary_calls_before:
+        cell['response_extension_rule'] = 'D2_LOW_BOUNDARY_PENALTY_V1'
     block['cells']['S_external'] = cell
 
 
@@ -705,6 +710,7 @@ def _history_rows(data, target, cutoff):
 
 
 def _external_f(block, crop, crop_id, engine, weather, soil, target, data, actual, price):
+    boundary_calls_before = engine.boundary_penalty_calls
     cutoff = date.today().isoformat()
     try:
         if actual.get('d2_event_role') not in ПСВ.ТЕРМІНАЛЬНІ:
@@ -734,6 +740,8 @@ def _external_f(block, crop, crop_id, engine, weather, soil, target, data, actua
                         blockers=cell['blockers'] + ['UNCERTAINTY_RANGE_INCOMPLETE'])
         cell['scenario_mode'] = 'CURRENT_POLICY_SCENARIO'
         cell['is_forecast'] = False
+        if engine.boundary_penalty_calls > boundary_calls_before:
+            cell['response_extension_rule'] = 'D2_LOW_BOUNDARY_PENALTY_V1'
         block['cells']['F_external'] = cell
     except ValueError as error:
         _numeric_absence(block, 'F_external', str(error))
