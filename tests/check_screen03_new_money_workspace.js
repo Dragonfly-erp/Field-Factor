@@ -63,8 +63,8 @@ assert(compact.includes('експертна модель'));
 assert(compact.includes('Немає власної оцінки'));
 const zeroCompact=ctx.supportedMoneyMarkup(d1);
 assert.match(zeroCompact,/money-zero money-high/);
-assert.match(zeroCompact,/0 грн\/га/);
-assert.match(ctx.supportedMoneyMarkup(physicalOnly),/-0,12 т\/га/);
+assert.match(zeroCompact.replace(/<[^>]+>/g,''),/0 грн\/га/);
+assert.match(ctx.supportedMoneyMarkup(physicalOnly).replace(/<[^>]+>/g,''),/-0,12 т\/га/);
 
 ctx.state={decisionGroup:'hybrid'};
 ctx.selectedEventBinding=payload=>payload.event_bindings[0];
@@ -101,3 +101,40 @@ assert(!source.includes('<span>Старий екран</span>'));
 assert.match(source,/function legacyGroupedMoney/,'legacy code remains recoverable');
 assert.match(css,/\.е03-new-main\.is-field-list-collapsed\{grid-template-columns:48px minmax\(0,1fr\)/);
 console.log('PASS: one visible money workspace, retained legacy source, independent readings, zero vs absence and full-width collapse');
+
+// Confidence is attached to each available estimate, including a real zero.
+assert.equal((compact.match(/class="е03-money-confidence"/g)||[]).length,2);
+assert.equal((zeroCompact.match(/class="е03-money-confidence"/g)||[]).length,3);
+assert.match(zeroCompact,/money-zero money-high[\s\S]*?Впевненість: висока[\s\S]*?0 <span class="е03-money-unit">грн\/га/);
+const before=JSON.stringify(d2);
+ctx.supportedMoneyMarkup(d2);
+assert.equal(JSON.stringify(d2),before,'presentation does not change estimates or their evidence');
+
+const capped=JSON.parse(JSON.stringify(d1));
+for(const pole of ['past','future'])capped.component_assessments.rate_bipolar_2x2[pole].EXTERNAL_LIBRARY_EVIDENCE.owner_expert_assessment={loss_percent:{central:2},response_extension:{rule:'HOLD_LAST_APPROVED_KNOT'}};
+const cappedHtml=ctx.supportedMoneyMarkup(capped);
+assert.match(cappedHtml,/Модельний штраф за відхилення норми/);
+assert.match(cappedHtml,/Можливе зменшення модельного штрафу/);
+assert.match(cappedHtml,/Експертне припущення; не виміряна втрата/);
+assert.equal((cappedHtml.match(/class="е03-penalty-label"/g)||[]).length,2);
+assert(!ctx.supportedMoneyMarkup(d2).includes('Модельний штраф за відхилення норми'));
+
+const massScenario=JSON.parse(JSON.stringify(capped));
+massScenario.component_assessments.rate_expert_response={count_input:{tsw_g:[40,40,40]},future_yield_baseline:{observations:1}};
+for(const pole of ['past','future']){
+ const cell=massScenario.component_assessments.rate_bipolar_2x2[pole].EXTERNAL_LIBRARY_EVIDENCE;
+ cell.owner_count_is_modelled=true;
+ cell.owner_money_valuation={signed_uah_per_ha:cell.signed_uah_per_ha,money_stream:'EXPERT_MODELLED_CONDITIONAL_GROSS',modelled_input:true,money_is_modelled_not_proven:true,evidence_strength:'LOW'};
+ cell.signed_uah_per_ha=null;cell.signed_t_ha=null;
+}
+const massBefore=JSON.stringify(massScenario),massHtml=ctx.supportedMoneyMarkup(massScenario);
+assert.match(massHtml,/-2\s?280,19/);
+assert.match(massHtml,/М1000 — припущення 40 г/);
+assert.match(massHtml,/один завершений сезон/);
+assert.match(ctx.moneyQuadMarkup(massScenario),/М1000 — припущення/);
+assert.equal(JSON.stringify(massScenario),massBefore,'conditional money never overwrites factual channels');
+for(const patch of [{money_withheld_because:'Ціну не підтверджено'},{money_stream:'UNAPPROVED'},{evidence_strength:'HIGH'},{modelled_input:false}]){
+ const blocked=JSON.parse(massBefore);
+ Object.assign(blocked.component_assessments.rate_bipolar_2x2.past.EXTERNAL_LIBRARY_EVIDENCE.owner_money_valuation,patch);
+ assert.equal(ctx.moneyQuadReadings(blocked)[1].value,null,'a qualified model scenario is required');
+}

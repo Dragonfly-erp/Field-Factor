@@ -25,7 +25,9 @@ WORDS = {
 
 def contrast(rule_id, a, b, baseline):
     """One context, one yield scale, three whole paired parameter scenarios."""
-    pa, pb = R.профіль_v2(rule_id, a), R.профіль_v2(rule_id, b)
+    # DEC-050 approves single-rate penalties, not comparative tail response.
+    pa = R.профіль_v2(rule_id, a, allow_penalty_extension=False)
+    pb = R.профіль_v2(rule_id, b, allow_penalty_extension=False)
     result = {'rule_id': rule_id, 'A': pa, 'B': pb, 'profiles': [],
               'delta_y_t_ha': None, 'range_t_ha': None,
               'formula': 'Y_A * ((1-p(B)/100)/(1-p(A)/100)-1)',

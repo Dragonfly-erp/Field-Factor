@@ -933,3 +933,27 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 .е03-analysis-actions button{padding:12px 18px;background:#215d3d;color:#fff;border:0;border-radius:8px;font-weight:600;cursor:pointer}
 .е03-comparison-basis .е03-analysis-grid{margin-bottom:0}
 .е03-new-context .е03-new-resource{border-left:3px solid #b78439;background:#fff9ee}
+
+/* Read the amount and its evidence level together; keep all four readings. */
+.е03-new-context .е03-supported-money{gap:10px;align-items:stretch}
+.е03-new-context .е03-supported-money section{padding:12px;justify-content:flex-start}
+.е03-new-context .е03-supported-money section>span{font-size:12px!important;line-height:1.4}
+.е03-new-context .е03-supported-money strong{font-size:24px;line-height:1.25;margin:8px 0;overflow-wrap:anywhere}
+.е03-new-context .е03-supported-money small{font-size:12px;line-height:1.45}
+.е03-new-context .е03-supported-money .е03-money-confidence{align-self:flex-start;font-size:11px;font-weight:650;padding:3px 7px;border:1px solid currentColor;border-radius:5px}
+.е03-supported-money .money-high .е03-money-confidence{color:#245a3e;background:#e2f0e3}
+.е03-supported-money .money-low .е03-money-confidence{color:#775b28;background:#fff8e8}
+.е03-new-context .е03-supported-money .is-missing strong{font-size:16px}
+.е03-new-context .е03-reading-note{font-size:12px;line-height:1.45}
+@media(max-width:650px){.е03-new-context .е03-supported-money{grid-template-columns:1fr}}
+
+.е03-new-context .е03-supported-money strong .е03-money-unit{display:block;white-space:nowrap;font-size:12px;font-weight:500;line-height:1.4}
+
+.е03-penalty-label{display:block;font-size:12px;line-height:1.4;margin:4px 0}
+
+/* Give the four readings space beside the preserved nine-petal geometry. */
+@media(min-width:1401px){
+  .е03-new-focus [data-graph-scope="new"] .е03-decision-layout{grid-template-columns:minmax(470px,1fr) minmax(430px,1fr)}
+}
+.е03-new-context .е03-supported-money section{padding:10px}
+.е03-new-context .е03-supported-money small{line-height:1.35}

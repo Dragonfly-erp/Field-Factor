@@ -28,8 +28,9 @@ class AbsenceReasons(unittest.TestCase):
         m=self.matrix({'value':40,'unit_class':N.ТИС_НАСІНИН_ГА},
                       past_rule_id='D1-M-D-VERY_WEAK',future_rule_id='D1-M-T-VERY_WEAK')
         cell=m['future'][D.ЗОВНІШНІЙ]
-        self.assertEqual(cell['owner_expert_assessment']['state'],'OUTSIDE_APPROVED_RESPONSE_DOMAIN')
-        self.assertIn('поза погодженими',cell['why_absent'])
+        self.assertEqual(cell['owner_expert_assessment']['state'],'OWNER_LOW_RESPONSE_ESTIMATED')
+        self.assertEqual(cell['owner_expert_assessment']['response_extension']['decision'],'DEC-050')
+        self.assertTrue(cell['why_absent'])  # still no independent future yield baseline
         self.assertNotIn('OUTSIDE_',cell['why_absent'])
         self.assertIsNone(cell['signed_t_ha'])
 

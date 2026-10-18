@@ -96,7 +96,12 @@ class OwnerV2(unittest.TestCase):
             self.assertEqual(near['state'], 'NEAR_BOUNDARY_NO_NUMERIC')
             self.assertIsNone(near['loss_percent'])
             stop = R.профіль_v2(r['rule_id'], b*(1+sign*(r['knot2_fraction_stop']+.001)))
-            self.assertIsNone(stop['loss_percent'])
+            self.assertEqual(stop['loss_percent'], {key:r['knot2_'+key+'_effect_percent'] for key in ('min','central','max')})
+            self.assertEqual(stop['response_extension']['rule'], 'HOLD_LAST_APPROVED_KNOT')
+            self.assertEqual(stop['response_extension']['evidence_strength'], 'LOW')
+            legacy = R.профіль_v2(r['rule_id'], b*(1+sign*(r['knot2_fraction_stop']+.001)), allow_penalty_extension=False)
+            self.assertIsNone(legacy['loss_percent'])
+            self.assertEqual(legacy['state'], 'OUTSIDE_APPROVED_RESPONSE_DOMAIN')
 
     def test_unknown_inside_and_zero_are_not_numeric_zero_loss(self):
         for n in (None, 0, -1, math.nan, math.inf, True, 50000):
@@ -131,7 +136,8 @@ class OwnerV2(unittest.TestCase):
         self.assertIsNone(result['forward_opportunity_signed_delta_y_t_ha'])
         self.assertFalse(result['is_a_p2_booking'])
         self.assertFalse(result['summable_with_any_other_stream'])
-        self.assertEqual(result['future_assessment']['state'], 'OUTSIDE_APPROVED_RESPONSE_DOMAIN')
+        self.assertEqual(result['future_assessment']['state'], 'OWNER_LOW_RESPONSE_ESTIMATED')
+        self.assertEqual(result['future_assessment']['response_extension']['decision'], 'DEC-050')
 
     def test_2x2_carries_independent_percent_assessments_without_copying_verdict(self):
         ctx = {'owner_matrix_v2': {'matrix_crop': 'Кукурудза',
@@ -141,8 +147,9 @@ class OwnerV2(unittest.TestCase):
         matrix = D.дві_на_дві({'subtype': N.ГУСТОТА}, sign, ctx, {}, {}, {}, експертний=expert)
         past, future = matrix['past'][D.ЗОВНІШНІЙ], matrix['future'][D.ЗОВНІШНІЙ]
         self.assertIsNotNone(past['owner_expert_assessment']['loss_percent'])
-        self.assertIsNone(future['owner_expert_assessment']['loss_percent'])
-        self.assertEqual(future['owner_expert_assessment']['state'], 'OUTSIDE_APPROVED_RESPONSE_DOMAIN')
+        self.assertIsNotNone(future['owner_expert_assessment']['loss_percent'])
+        self.assertEqual(future['owner_expert_assessment']['response_extension']['decision'], 'DEC-050')
+        # A supported penalty does not invent a missing independent future baseline.
         self.assertIsNone(future['signed_t_ha'])
         self.assertIsNone(future['rate_suitability'])
         self.assertNotIn('owner_expert_assessment', matrix['past'][D.ВНУТРІШНІЙ])
@@ -235,6 +242,69 @@ class OwnerV2(unittest.TestCase):
                 dict(entry,status='PROPOSED'),dict(entry,source_locator=''),dict(entry,applies_until='REVOKED')]:
             self.assertIsNone(O.модельна_м1000('Пшениця озима',{'modelled_seed_weights':{'Пшениця озима':bad}}))
 
+
+    def test_boundary_penalty_is_constant_on_both_sides_and_not_linear_extrapolation(self):
+        package, _ = R.пакет_v2()
+        for profile in package['response_proposals']:
+            if profile['knot1_fraction_outside_boundary'] is None:
+                continue
+            lower = profile['direction'] == 'LOW'
+            boundary = profile['physical_sown_seeds_min_ha' if lower else 'physical_sown_seeds_max_ha']
+            last = profile['knot2_fraction_stop']
+            for deviation in (last+.01, .5, .9):
+                if deviation <= last:
+                    continue
+                got = R.профіль_v2(profile['rule_id'], boundary*(1-deviation if lower else 1+deviation))
+                self.assertEqual(got['loss_percent'], {key:profile['knot2_'+key+'_effect_percent'] for key in ('min','central','max')})
+                self.assertFalse(got['response_extension']['is_empirically_validated_extension'])
+                self.assertAlmostEqual(got['deviation_fraction'], deviation)
+
+    def test_original_domain_unchanged_at_dense_points(self):
+        package, _ = R.пакет_v2()
+        for p in package['response_proposals']:
+            if p['knot1_fraction_outside_boundary'] is None:
+                continue
+            boundary = p['physical_sown_seeds_min_ha' if p['direction']=='LOW' else 'physical_sown_seeds_max_ha']
+            for fraction in range(21):
+                rate = boundary*(1+(-1 if p['direction']=='LOW' else 1)*p['knot2_fraction_stop']*fraction/20)
+                self.assertEqual(R.профіль_v2(p['rule_id'], rate), R.профіль_v2(p['rule_id'], rate, allow_penalty_extension=False))
+
+    def test_capped_penalties_keep_independent_yield_scales_and_provenance(self):
+        from copy import deepcopy
+        from перевірки.d1_owner_v2_acceptance import validate
+        ctx={'owner_matrix_v2': {'matrix_crop':'Кукурудза','past_rule_id':'D1-M-D-GOOD',
+            'future_rule_id':'D1-M-D-GOOD',
+            'future_yield_baseline':{'state':'OWNER_APPROVED_CONDITIONAL_MEDIAN','yield_t_ha':8}}}
+        r=R.оцінити('Кукурудза',ctx,{'value':100,'unit_class':N.ТИС_НАСІНИН_ГА},{'actual_yield_t_ha':6},{})
+        self.assertEqual(validate(r,6),[])
+        p=r['past_assessment']['loss_percent']['central']
+        self.assertAlmostEqual(r['hypothetical_past_delta_t_ha']['central'],6*p/(100-p))
+        self.assertAlmostEqual(r['future_conditional_delta_t_ha']['central'],8*p/(100-p))
+        self.assertNotEqual(r['hypothetical_past_delta_t_ha']['central'],r['future_conditional_delta_t_ha']['central'])
+        self.assertIsNone(r['future_money_valuation']['signed_uah_per_ha'])
+        self.assertFalse(r['is_a_p2_booking'])
+        self.assertFalse(r['summable_with_any_other_stream'])
+        for key in ('past_assessment','future_assessment'):
+            bad=deepcopy(r);del bad[key]['response_extension']
+            self.assertTrue(validate(bad,6))
+
+    def test_partial_tsw_tail_does_not_claim_that_central_percent_is_capped(self):
+        r=R._інтервал_v2('D1-M-D-GOOD',{'values':[74000,76000,79000],'modelled':True})
+        edge=R.профіль_v2('D1-M-D-GOOD',78000)
+        self.assertEqual(r['response_extension']['capped_count_scenarios'],[False,False,True])
+        self.assertFalse(r['response_extension']['central_is_capped'])
+        self.assertLess(r['loss_percent']['central'],edge['loss_percent']['central'])
+        self.assertEqual(r['loss_percent']['max'],edge['loss_percent']['max'])
+
+    def test_boundary_penalty_requires_exact_original_package_approval(self):
+        from unittest.mock import patch
+        R.доповнення_штрафу_v1.cache_clear()
+        try:
+            with patch.object(R,'пакет_v2',return_value=({}, {'approved_package_sha256':'wrong'})):
+                with self.assertRaisesRegex(ValueError,'LOW_BOUNDARY_PENALTY_APPROVAL_MISMATCH'):
+                    R.доповнення_штрафу_v1()
+        finally:
+            R.доповнення_штрафу_v1.cache_clear()
 
 if __name__ == '__main__':
     unittest.main()

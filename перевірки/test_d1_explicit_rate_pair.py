@@ -54,7 +54,7 @@ class ExplicitRatePair(unittest.TestCase):
             self.assertIsNone(P.contrast('D1-M-D-GOOD',bad,75000,6)['delta_y_t_ha'])
 
     def test_crossing_profiles_keep_disagreement_and_order(self):
-        def response(rule,rate):
+        def response(rule,rate,**kwargs):
             return {'state':'OWNER_LOW_RESPONSE_ESTIMATED', 'loss_percent':
                     {'min':1,'central':2,'max':5} if rate==1 else {'min':0,'central':3,'max':4}}
         with patch.object(R,'профіль_v2',side_effect=response):
