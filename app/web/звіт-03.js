@@ -3258,21 +3258,26 @@ window.Фактор03 = (() => {
   function assessedSowingWindow(projection) {
     const j=projection?.J||{},keys=['assessed_acceptable_from','assessed_core_from','assessed_core_to','assessed_acceptable_to'];
     const dates=keys.map(k=>j[k]),actual=projection?.sowing_date?.factual_single_day;
-    if(j.assessed_window_basis!=='PRIOR_WEATHER_SELECTED_HORIZON'||!actual
+    if(!['PRIOR_WEATHER_SELECTED_HORIZON','PRIOR_WEATHER_AND_SOY_CALENDAR_CEILING'].includes(j.assessed_window_basis)||!actual
       ||dates.some(d=>typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d)||d.slice(0,4)!==actual.slice(0,4))
       ||dates.some((d,i)=>i&&d<dates[i-1]))return null;
-    return {dates,actual};
+    if(j.assessed_window_basis==='PRIOR_WEATHER_AND_SOY_CALENDAR_CEILING'
+      &&(projection?.context?.crop!=='Соя'||j.calendar_ceiling_rule!=='D2_SOY_CALENDAR_CEILING_V1'||dates[3].slice(5)!=='05-10'))return null;
+    return {dates,actual,basis:j.assessed_window_basis};
   }
   function sowingCalendarBrief(projection) {
-    const w=assessedSowingWindow(projection);if(!w)return '';
+    const w=assessedSowingWindow(projection);
+    if(!w)return projection?.context?.crop==='Соя'&&projection?.J?.calendar_ceiling_rule==='D2_SOY_CALENDAR_CEILING_V1'
+      ?'<p class="е03-calendar-reference">Після 10.05 строк сої пізній незалежно від погоди. Повного погодного вікна до цієї межі для обраної події не встановлено.</p>':'';
     const fmt=d=>d.slice(8,10)+'.'+d.slice(5,7);
-    return `<p class="е03-calendar-reference"><b>Ядро вікна: ${fmt(w.dates[1])}–${fmt(w.dates[2])}</b><br>Допустимий діапазон: ${fmt(w.dates[0])}–${fmt(w.dates[3])}<br><small>Орієнтир для сівби ${w.actual.slice(0,4)} року · LOW</small></p>`;
+    const ceiling=w.basis==='PRIOR_WEATHER_AND_SOY_CALENDAR_CEILING'?'<br><small>Для сої допустимий діапазон обмежено 10.05 незалежно від погоди.</small>':'';
+    return `<p class="е03-calendar-reference"><b>Ядро вікна: ${fmt(w.dates[1])}–${fmt(w.dates[2])}</b><br>Допустимий діапазон: ${fmt(w.dates[0])}–${fmt(w.dates[3])}${ceiling}<br><small>Орієнтир для сівби ${w.actual.slice(0,4)} року · LOW</small></p>`;
   }
   function sowingWindowMarkup(row,projection) {
     const actual=row?.factual_date||null,J=projection?.J||{},kind=J.class||'UNKNOWN';
     const label={CORE:'У ядрі вікна',ACCEPTABLE:'У допустимій зоні',OUTSIDE:'Поза допустимою зоною'}[kind]||'Не оцінено';
     const w=assessedSowingWindow(projection);
-    if(!w)return `<section class="е03-analysis-card е03-sowing-window"><h4>Строк фактичної сівби</h4><strong>${esc(label)}</strong><p>Записана дата: ${esc(actual||'однозначної дати немає')}</p><small>Календарних меж для цієї події не встановлено, тому відхилення в днях не показуємо.</small></section>`;
+    if(!w)return `<section class="е03-analysis-card е03-sowing-window"><h4>Строк фактичної сівби</h4><strong>${esc(label)}</strong><p>Записана дата: ${esc(actual||'однозначної дати немає')}</p>${sowingCalendarBrief(projection)}<small>Повного погодного вікна для цієї події не встановлено, тому відхилення в днях не показуємо.</small></section>`;
     const day=d=>Date.parse(d+'T00:00:00Z')/86400000;
     const ds=w.dates.map(day),a=day(w.actual),min=Math.min(a,ds[0])-4,max=Math.max(a,ds[3])+4;
     const x=v=>45+(v-min)/(max-min)*510,fmt=d=>d.slice(8,10)+'.'+d.slice(5,7);

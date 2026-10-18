@@ -215,3 +215,17 @@ assert(!calendarHTML.includes('не показуємо'));
 assert.match(ctx.sowingWindowMarkup({},{}),/відхилення в днях не показуємо/);
 const invalidWindow=JSON.parse(JSON.stringify(calendar));invalidWindow.J.assessed_core_from='2026-09-20';
 assert.equal(ctx.assessedSowingWindow(invalidWindow),null);
+const soyWindow={context:{crop:'Соя'},sowing_date:{factual_single_day:'2025-05-11'},J:{
+  class:'OUTSIDE',calendar_ceiling_rule:'D2_SOY_CALENDAR_CEILING_V1',
+  assessed_window_basis:'PRIOR_WEATHER_AND_SOY_CALENDAR_CEILING',
+  assessed_acceptable_from:'2025-04-25',assessed_core_from:'2025-05-03',
+  assessed_core_to:'2025-05-10',assessed_acceptable_to:'2025-05-10'}};
+const soyHTML=ctx.sowingWindowMarkup({factual_date:'2025-05-11'},soyWindow);
+assert.match(soyHTML,/допустимий діапазон обмежено 10.05/);
+assert.match(soyHTML,/1 дн. після завершення/);
+assert(!soyHTML.includes('Фактична дата в допустимому діапазоні'));
+const unboundSoy=JSON.parse(JSON.stringify(soyWindow));unboundSoy.J.calendar_ceiling_rule='UNBOUND';
+assert.equal(ctx.assessedSowingWindow(unboundSoy),null);
+const coldSoy=JSON.parse(JSON.stringify(soyWindow));delete coldSoy.J.assessed_window_basis;
+for(const key of ['assessed_acceptable_from','assessed_core_from','assessed_core_to','assessed_acceptable_to'])delete coldSoy.J[key];
+assert.match(ctx.sowingWindowMarkup({factual_date:'2025-05-11'},coldSoy),/Повного погодного вікна до цієї межі/);

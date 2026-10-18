@@ -32,6 +32,21 @@ class AssessedWindowTests(unittest.TestCase):
         sample=self.sample();sample['date']={}
         self.assertNotIn('assessed_core_from',P.проєкція(sample)['J'])
 
+    def test_soy_calendar_limited_window_requires_the_bound_carrier(self):
+        sample=self.sample()
+        sample['context']={'crop':'Соя'}
+        sample['date']['factual_single_day']='2025-05-11'
+        sample['J'].update({
+            'class':'OUTSIDE','calendar_ceiling_rule':'D2_SOY_CALENDAR_CEILING_V1',
+            'assessed_window_basis':'PRIOR_WEATHER_AND_SOY_CALENDAR_CEILING',
+            'assessed_acceptable_from':'2025-04-24','assessed_core_from':'2025-05-03',
+            'assessed_core_to':'2025-05-10','assessed_acceptable_to':'2025-05-10'})
+        out=P.проєкція(sample)
+        self.assertEqual(out['J']['assessed_acceptable_to'],'2025-05-10')
+        self.assertTrue(P.перевірити_приватність(out)['passed'])
+        sample['J']['calendar_ceiling_rule']='WRONG_RULE'
+        self.assertNotIn('assessed_acceptable_to',P.проєкція(sample)['J'])
+
     def test_permission_does_not_open_planning_dates_or_free_text(self):
         sample=self.sample();sample['J']['recommended_date']='2025-09-23'
         out=P.проєкція(sample)

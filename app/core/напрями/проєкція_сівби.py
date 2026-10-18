@@ -108,6 +108,7 @@ import re
     "assessed_acceptable_from": ДАТА, "assessed_core_from": ДАТА,
     "assessed_core_to": ДАТА, "assessed_acceptable_to": ДАТА,
     "assessed_window_basis": КОД,
+    "calendar_ceiling_rule": КОД,
 
     "missing_profile_parameters": ПАРАМЕТРИ,
     "admissible_weather_years": ЧИСЛО,
@@ -122,6 +123,7 @@ import re
     "range_complete": ЛОГІЧНЕ, "area_state": КОД,
     "critical_unknown_count": ЧИСЛО,
     "response_extension_rule": КОД,
+    "calendar_ceiling_rule": КОД,
     "low": ЧИСЛО, "central": ЧИСЛО, "high": ЧИСЛО,
     "units": КОД, "sign_is_actual_minus_reference": ЛОГІЧНЕ,
     "evidence_origin": КОД, "evidence_class": КОД,
@@ -259,6 +261,10 @@ _ІНДЕКС_ДЕНЬ_МІСЯЦЬ = 2
     "G02_NO_THERMAL_WINDOW": "Осінній тепловий ресурс не утворює придатного вікна цього профілю.",
     "G02_WINDOW_CENSORED_BY_DOMAIN": "Осіннє вікно обрізане областю застосування профілю.",
     "NO_CONTRAST_NO_PENALTY": "Дата допустима; окремого контрасту для грошової оцінки немає.",
+    "NO_ADMITTED_SOY_DATE_BEFORE_CALENDAR_CEILING": "За погодним сценарієм не встановлено придатної дати сої до календарної межі; порівняння з допустимою датою не вигадуємо.",
+    "NO_QUALIFIED_SOY_CORE_BEFORE_CALENDAR_CEILING": "До календарної межі сої не встановлено повного ядра погодного вікна; межі ядра не вигадуємо.",
+    "POLICY_NO_FEASIBLE_DAY_BEFORE_SOY_CEILING": "За чинною політикою до календарної межі сої не знайдено виконуваного дня принаймні в одному потрібному погодному році; повне майбутнє число не встановлено.",
+    "SOY_CALENDAR_CEILING_NOT_BOUND": "Правило календарної межі сої не збігається з погодженими джерелами; оцінку зупинено.",
     "NO_INDEPENDENT_BF_SCALE": "Історії врожаїв недостатньо для незалежного масштабу майбутнього сценарію.",
     "NONPOSITIVE_BF_SCALE": "Історична база не встановлює додатного масштабу врожайності.",
     "NO_DAILY_SERIES_FOR_THIS_POINT": "Для метеоточки поля немає придатного добового ряду.",
@@ -591,6 +597,10 @@ def клітинка(вміст):
     якщо['reason_text'] = ' '.join(ФРАЗИ_ПРИЧИН[c] for c in codes if c in ФРАЗИ_ПРИЧИН)
     if якщо.get('response_extension_rule') == 'D2_LOW_BOUNDARY_PENALTY_V1':
         якщо['reason_text'] = (якщо['reason_text'] + ' За великих відхилень штраф обмежено останнім погодженим рівнем. Це експертне припущення, не виміряна втрата врожаю.').strip()
+    if якщо.get('calendar_ceiling_rule') == 'D2_SOY_CALENDAR_CEILING_V1':
+        якщо['reason_text'] = (якщо['reason_text'] + ' Для сої строк після календарної межі є пізнім незалежно від погоди.').strip()
+        if str(якщо.get('state') or '').startswith('COMPUTED'):
+            якщо['reason_text'] += ' Числовий сценарій застосовує чинну експертну LOW-криву, а не нові коефіцієнти.'
     якщо["value_is_absent_not_zero"] = (
         якщо.get("value_t_ha") is None
         and якщо.get("value_uah_per_ha") is None
@@ -624,7 +634,13 @@ def проєкція(оцінка):
              and all(v[:4] == factual[:4] for v in window)
              and window == sorted(window)
              and присуд.get('boundaries_state') == 'BOUNDARIES_ESTABLISHED'
-             and присуд.get('assessed_window_basis') == 'PRIOR_WEATHER_SELECTED_HORIZON')
+             and присуд.get('assessed_window_basis') in (
+                 'PRIOR_WEATHER_SELECTED_HORIZON',
+                 'PRIOR_WEATHER_AND_SOY_CALENDAR_CEILING'))
+    if valid and присуд.get('assessed_window_basis') == 'PRIOR_WEATHER_AND_SOY_CALENDAR_CEILING':
+        valid = (контекст.get('crop') == 'Соя'
+                 and присуд.get('calendar_ceiling_rule') == 'D2_SOY_CALENDAR_CEILING_V1'
+                 and window[3][5:] == '05-10')
     if valid:
         kind = ('OUTSIDE' if factual < window[0] or factual > window[3]
                 else 'CORE' if window[1] <= factual <= window[2] else 'ACCEPTABLE')

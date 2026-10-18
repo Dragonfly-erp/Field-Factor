@@ -391,6 +391,20 @@ def _підключити_числа(block, target, data, event=None, daily=None
     # No inferred texture class: unknown uses the explicitly approved scenario.
     soil = 'UNKNOWN'
     day = event.get('factual_single_day')
+    try:
+        recorded_day = date.fromisoformat(str(day)) if day else None
+    except ValueError:
+        recorded_day = None
+    calendar_only_late = bool(
+        crop_id == 'SOY' and engine.soy_calendar_ceiling_enabled and recorded_day
+        and recorded_day > date(recorded_day.year, 5, 10))
+    if calendar_only_late:
+        # The owner's categorical judgement does not require a weather row.
+        # A missing horizon still blocks the amount of S, never this verdict.
+        block['J'].update({'class': 'OUTSIDE', 'penalty_flag': 'YES',
+                           'boundaries_state': 'CALENDAR_CEILING_ONLY',
+                           'calendar_ceiling_rule': 'D2_SOY_CALENDAR_CEILING_V1'})
+        block['cells']['S_external']['calendar_ceiling_rule'] = 'D2_SOY_CALENDAR_CEILING_V1'
     block['chain'].update(profile_state_j='OWNER_APPROVED_EXPERT_LOW',
                           profile_state_s='OWNER_APPROVED_EXPERT_LOW',
                           profile_state_f='OWNER_APPROVED_EXPERT_LOW')
@@ -409,14 +423,15 @@ def _підключити_числа(block, target, data, event=None, daily=None
     except ValueError as error:
         for name in block['cells']:
             _numeric_absence(block, name, str(error))
-        block['J'].update({'class': 'UNKNOWN', 'penalty_flag': 'UNKNOWN',
-                           'blockers': [str(error)], 'why_not_established': [str(error)]})
+        if not calendar_only_late:
+            block['J'].update({'class': 'UNKNOWN', 'penalty_flag': 'UNKNOWN'})
+        block['J'].update({'blockers': [str(error)], 'why_not_established': [str(error)]})
         return
     horizon = None
     if day:
         try:
             horizon = engine.horizon(crop_id, weather, str(day), soil)
-            cls = engine.classify(crop_id, str(day), horizon['bounds'])
+            cls = engine.classify(crop_id, str(day), horizon['bounds'], calendar_rule=True)
             jclass = 'OUTSIDE' if cls['state'] in ('EARLY', 'LATE') else cls['state']
             if jclass not in ('CORE', 'ACCEPTABLE', 'OUTSIDE'):
                 raise ValueError(cls['state'])
@@ -427,14 +442,26 @@ def _підключити_числа(block, target, data, event=None, daily=None
                 'weather_context_state': 'CLIMATE_CONDITIONAL',
                 'admissible_weather_years': horizon['n'],
                 'missing_profile_parameters': [], 'blockers': [], 'why_not_established': []})
-            # The same rounded historical horizon used by classify(), not a
-            # selected alternative date or a future policy/planner output.
-            dates = [engine.actual_day(v, date.fromisoformat(day).year).isoformat()
-                     for v in horizon['bounds']]
-            block['J'].update(dict(zip(
-                ('assessed_acceptable_from', 'assessed_core_from',
-                 'assessed_core_to', 'assessed_acceptable_to'), dates)))
-            block['J']['assessed_window_basis'] = 'PRIOR_WEATHER_SELECTED_HORIZON'
+            # The retrospective weather window is limited by the approved
+            # soybean calendar rule. Never turn a cold year with no qualified
+            # core before the limit into an invented calendar interval.
+            dates = engine.assessed_bounds(crop_id, horizon['bounds'], date.fromisoformat(day).year)
+            if dates is not None:
+                block['J'].update(dict(zip(
+                    ('assessed_acceptable_from', 'assessed_core_from',
+                     'assessed_core_to', 'assessed_acceptable_to'),
+                    [d.isoformat() for d in dates])))
+                block['J']['assessed_window_basis'] = (
+                    'PRIOR_WEATHER_AND_SOY_CALENDAR_CEILING'
+                    if crop_id == 'SOY' and dates[-1] < engine.actual_day(horizon['bounds'][3], date.fromisoformat(day).year)
+                    else 'PRIOR_WEATHER_SELECTED_HORIZON')
+            elif crop_id == 'SOY':
+                block['J']['boundaries_state'] = 'NO_QUALIFIED_CORE_BEFORE_SOY_CEILING'
+                block['J']['why_not_established'] = ['NO_QUALIFIED_SOY_CORE_BEFORE_CALENDAR_CEILING']
+            if crop_id == 'SOY':
+                block['J']['calendar_ceiling_rule'] = 'D2_SOY_CALENDAR_CEILING_V1'
+                if day[5:] > '05-10':
+                    block['cells']['S_external']['calendar_ceiling_rule'] = 'D2_SOY_CALENDAR_CEILING_V1'
             block['chain']['j_and_four_cells'] = 'APPROVED_NUMERICAL_PATH_CONNECTED'
             if not cls['penalty']:
                 _numeric_absence(block, 'S_external', 'NO_CONTRAST_NO_PENALTY')
@@ -444,9 +471,10 @@ def _підключити_числа(block, target, data, event=None, daily=None
         except ValueError as error:
             _numeric_absence(block, 'S_external', str(error))
             if horizon is None:
-                block['J'].update({'class': 'UNKNOWN', 'penalty_flag': 'UNKNOWN',
-                    'blockers': [str(error)], 'why_not_established': [str(error)],
-                    'missing_profile_parameters': []})
+                if not calendar_only_late:
+                    block['J'].update({'class': 'UNKNOWN', 'penalty_flag': 'UNKNOWN'})
+                block['J'].update({'blockers': [str(error)],
+                    'why_not_established': [str(error)], 'missing_profile_parameters': []})
     elif event.get('factual_interval'):
         _interval_s(block, crop, crop_id, engine, weather, soil, target, data, event, price)
     else:
@@ -523,7 +551,7 @@ def _interval_s(block, crop, crop_id, engine, weather, soil, target, data, event
         current = copy.deepcopy(block)
         try:
             h = engine.horizon(crop_id, weather, day, soil)
-            cls = engine.classify(crop_id, day, h['bounds'])
+            cls = engine.classify(crop_id, day, h['bounds'], calendar_rule=True)
             classes.add('OUTSIDE' if cls['state'] in ('EARLY', 'LATE') else cls['state'])
             penalties.add(cls.get('penalty'))
             if cls.get('penalty'):
@@ -609,14 +637,17 @@ def _valued_cell(crop, pathway, values, price, baseline, area=None):
 
 def _external_s(block, crop, crop_id, engine, weather, soil, day, horizon, cls, actual, price):
     boundary_calls_before = engine.boundary_penalty_calls
-    b = engine.actual_day(horizon['bounds'][0 if cls['side'] == 'early' else 3],
-                          date.fromisoformat(day).year).isoformat()
+    b = engine.admitted_boundary(crop_id, cls['side'], horizon['bounds'],
+                                 date.fromisoformat(day).year)
     raw_yield = actual.get('recorded_yield_c_ha')
     yield_t_ha = float(raw_yield) / 10 if engine.finite(raw_yield) else None
     card = ПРОФ.картка(crop)
     context = block['context']
     def evaluate(bounds, severity):
-        qa, qb = engine.q(crop_id, day, bounds, severity), engine.q(crop_id, b, bounds, severity)
+        if crop_id == 'SOY':
+            engine.admitted_boundary(crop_id, cls['side'], bounds, date.fromisoformat(day).year)
+        qa, qb = (engine.q(crop_id, candidate, bounds, severity, calendar_rule=True)
+                  for candidate in (day, b))
         result = КС.умовний_контраст({
             'crop': crop, 'pathway': 'S',
             'profile': {'profile_id': card['profile_id'], 'version': card['version']},
@@ -653,6 +684,8 @@ def _external_s(block, crop, crop_id, engine, weather, soil, day, horizon, cls, 
                     blockers=cell['blockers'] + ['UNCERTAINTY_RANGE_INCOMPLETE'])
     if engine.boundary_penalty_calls > boundary_calls_before:
         cell['response_extension_rule'] = 'D2_LOW_BOUNDARY_PENALTY_V1'
+    if crop_id == 'SOY' and day[5:] > '05-10':
+        cell['calendar_ceiling_rule'] = 'D2_SOY_CALENDAR_CEILING_V1'
     block['cells']['S_external'] = cell
 
 
@@ -722,13 +755,15 @@ def _external_f(block, crop, crop_id, engine, weather, soil, target, data, actua
         bf = engine.BF(rows, crop_id, cutoff, event_id, target['field'])
         h = engine.horizon(crop_id, weather, cutoff, soil)
         result = engine.future_replay(crop_id, weather, h['years'], rows, bf, soil,
-                                      train_cutoff=cutoff, mode='CURRENT_POLICY_SCENARIO')
+                                       train_cutoff=cutoff, mode='CURRENT_POLICY_SCENARIO',
+                                       calendar_rule=True)
         limits = [result['F_min'], result['F_max']]
         incomplete = False
         for sc_soil, shift, gdd in _uncertainty_scenarios(engine, crop_id, soil):
             try:
                 scenario = engine.future_replay(crop_id, weather, h['years'], rows, bf, sc_soil,
-                    train_cutoff=cutoff, mode='CURRENT_POLICY_SCENARIO', temp_shift=shift, gdd_shift=gdd)
+                    train_cutoff=cutoff, mode='CURRENT_POLICY_SCENARIO', temp_shift=shift, gdd_shift=gdd,
+                    calendar_rule=True)
                 limits.extend((scenario['F_min'], scenario['F_max']))
             except ValueError:
                 incomplete = True
@@ -740,6 +775,8 @@ def _external_f(block, crop, crop_id, engine, weather, soil, target, data, actua
                         blockers=cell['blockers'] + ['UNCERTAINTY_RANGE_INCOMPLETE'])
         cell['scenario_mode'] = 'CURRENT_POLICY_SCENARIO'
         cell['is_forecast'] = False
+        if crop_id == 'SOY':
+            cell['calendar_ceiling_rule'] = 'D2_SOY_CALENDAR_CEILING_V1'
         if engine.boundary_penalty_calls > boundary_calls_before:
             cell['response_extension_rule'] = 'D2_LOW_BOUNDARY_PENALTY_V1'
         block['cells']['F_external'] = cell
