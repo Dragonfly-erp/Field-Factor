@@ -60,5 +60,39 @@ class Observations(unittest.TestCase):
         self.fields['B']['historical_portrait']['events'][0]['event']['crop']='Інша культура'
         self.assertEqual(self.run_build()['peers']['n_events'],1)
 
+    def test_practice_history_survives_missing_money_and_weather(self):
+        self.data.операція=lambda field,year: {'культура':'Пшениця озима',
+            'N_кг_га':0, 'P2O5_кг_га':None, 'K2O_кг_га':24,
+            'обробіток_1':'Оранка', 'recommended_date':'SECRET_DATE'}
+        self.data.реєстр={}
+        result=self.run_build()
+        row=result['practice_history']['rows'][0]
+        self.assertEqual(row['nitrogen_kg_ha'],0)
+        self.assertIsNone(row['phosphorus_kg_ha'])
+        self.assertEqual(row['potassium_kg_ha'],24)
+        self.assertEqual(row['yield_t_ha'],7.01)
+        self.assertEqual(row['tillage'],['Оранка'])
+        self.assertEqual(row['operation_state'],'RECORDED')
+        self.assertNotIn('SECRET_DATE',json.dumps(result))
+
+    def test_practice_never_borrows_other_crop_or_ambiguous_event(self):
+        import copy
+        self.data.операція=lambda *a: {'культура':'Кукурудза','N_кг_га':100}
+        row=self.run_build()['practice_history']['rows'][0]
+        self.assertIsNone(row['nitrogen_kg_ha'])
+        self.data.операція=lambda *a: {'культура':'Пшениця озима','N_кг_га':100}
+        duplicate=copy.deepcopy(self.fields['A']['historical_portrait']['events'][0])
+        duplicate['event']['production_event_id']='event-second'
+        self.fields['A']['historical_portrait']['events'].append(duplicate)
+        self.assertTrue(all(r['operation_state']=='NO_UNAMBIGUOUS_OPERATION'
+                            for r in self.run_build()['practice_history']['rows']))
+
+    def test_practice_history_separates_harvest_and_sowing_year(self):
+        row=self.run_build()['practice_history']['rows'][0]
+        self.assertEqual(row['harvest_season'],2021)
+        self.assertEqual(row['date'],'2020-09-19')
+        self.assertEqual(row['rate_unit'],'кг/га')
+        self.assertEqual(row['rate'],227)
+
 
 if __name__=='__main__': unittest.main()
