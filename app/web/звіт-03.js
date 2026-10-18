@@ -640,6 +640,9 @@ window.Фактор03 = (() => {
     AUTHORITY_PROVISIONAL_EFFECT_SIZE_NOT_PERMITTED:'Числову оцінку не підтверджено для цього висновку',
     EXTRACTION_METHOD_COMPATIBILITY_UNKNOWN:'Сумісність лабораторного методу не встановлено',
     COMPUTED_LEGITIMATE_ZERO:'Розраховано: нуль', COMPUTED_NONZERO:'Розраховано',
+    // Чотири незалежні умовні читання, а не один порахований історичний
+    // ефект. Без цього рядка стан показувався б сирим кодом.
+    CONDITIONAL_MODEL_LOW:'Умовна оцінка за моделлю · низька доказовість',
     'Bray-1':'Bray-1 (метод лабораторії)',
   };
   const apiLabel = key => (screen03Labels[key] || String(key || '').replace(/_/g,' '))
