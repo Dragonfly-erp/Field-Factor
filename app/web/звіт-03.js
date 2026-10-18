@@ -1441,18 +1441,19 @@ window.Фактор03 = (() => {
     if(!c)return '';
     const n=x=>isApiNumber(x)?num(Number(x),3):'—';
     const labels={field_group:'Група поля',sowing_stage:'Строк сівби',genotype_subtype:'Тип насіння',weather_or_emergence_context:'Погодні та стартові умови'};
-    const title=c.horizon==='past'?'Неповні умови минулого сезону':'Неповні умови майбутнього сценарію';
+    const title=c.horizon==='past'?'Як умови змінюють оцінку норми':'Варіанти зміни норми';
     const percent=c.loss_percent_range;
     const tonnes=c.signed_t_ha_range;
     const inputs=Object.entries(c.scenario_domains||{}).map(([k,v])=>`${labels[k]||k}: ${v.join(' / ')}`).join('; ');
     const rows=(c.scenarios||[]).map(x=>{
       const assumptions=Object.entries(x.assumptions||{}).map(([k,v])=>`${labels[k]||k}: ${v}`).join('; ')||'Відомі умови';
       const a=x.assessment||{},p=a.loss_percent;
-      const effect=p?`${n(p.min)}…${n(p.max)} %`:'Числовий ефект не встановлено';
-      return `<tr><td>${esc(x.scenario_id)}</td><td>${esc(assumptions)}</td><td>${d1OwnerResultMarkup(a,x.why)}${esc(effect)}</td></tr>`;
+      const effect=p?`${n(p.min)}…${n(p.max)} %`:x.penalty_not_accrued?'Штраф не нараховано; вплив на врожай окремо не визначено.':'Числовий ефект не встановлено';
+      const branchTonnes=x.signed_t_ha_range?`<p>${esc(d1SignedTonnes(x.signed_t_ha_range.min))} … ${esc(d1SignedTonnes(x.signed_t_ha_range.max))}</p>`:'';
+      return `<tr><td>${esc(x.scenario_id)}</td><td>${esc(assumptions)}</td><td>${d1OwnerResultMarkup(a,x.why)}${esc(effect)}${branchTonnes}${d1SeparateMoneyMarkup(x.conditional_money_valuation)}${x.tonnes_missing_reason?`<small>${esc(x.tonnes_missing_reason)}</small>`:""}</td></tr>`;
     }).join('');
     const basis=c.yield_basis?`<p>Основа врожаю: ${esc(n(c.yield_basis.yield_t_ha))} т/га — ${c.horizon==='past'?'факт вибраного сезону':'медіана власної історії цієї культури'}.</p>`:'';
-    return `<section class="е03-context-scenarios"><h5>${esc(title)} · LOW</h5><p><b>${esc(c.common_verdict||'Єдиного висновку не встановлено')}</b>. ${esc(c.why||'')}</p>`
+    return `<section class="е03-context-scenarios"><h5>${esc(title)} · LOW</h5><p><b>${esc(c.penalty_not_accrued_in_all_variants?'Норма допустима в усіх перевірених варіантах':c.common_verdict||'Оцінка залежить від умов')}</b>. ${esc(c.why||'')}</p>`
       +`<p>Перевірено ${esc(c.evaluated_count)} із ${esc(c.variant_count)} допустимих варіантів. ${esc(inputs)}</p>`
       +(percent?`<p>Повний умовний діапазон відгуку: <b>${esc(n(percent.min))}…${esc(n(percent.max))} %</b>.</p>`:'')
       +(tonnes?`<p>Умовна різниця врожаю: <b>${esc(d1SignedTonnes(tonnes.min))} … ${esc(d1SignedTonnes(tonnes.max))}</b>.</p>${basis}`:c.tonnes_missing_reason?`<p>${esc(c.tonnes_missing_reason)}</p>`:'')
@@ -2027,6 +2028,11 @@ window.Фактор03 = (() => {
           (a.rule_id?'<p>Клітинка має окремий експертний статус; вона не позначена як затверджений власником норматив.</p>':'');
         return `<div class="е03-expert-owner-case"><h5>${esc(title)}</h5>${band}${result}${editorial}</div>`;
       };
+      const referenceRows=(e.reference_scenarios?.past?.scenarios||[]).map(x=>{
+        const a=x.reference||{},conditions=Object.values(x.assumptions||{}).join(' · ')||'За відомими умовами поля';
+        return `<li>${esc(conditions)}: <b>${isApiNumber(a.reference_low)&&isApiNumber(a.reference_high)?`${n(a.reference_low)}–${n(a.reference_high)} насінин/га`:'фізичний діапазон для цього варіанта не встановлено'}</b></li>`;
+      }).join('');
+      const referenceMarkup=referenceRows?`<section class="е03-reference-only"><h5>Довідкові норми за умовами поля</h5><ul>${referenceRows}</ul><small>Це орієнтири моделі, а не записана норма, оцінка виконаної операції чи розрахована прибавка.</small></section>`:'';
       const input=e.count_input||{};
       const span=v=>v?.[0]===v?.[2]?n(v?.[0]):`${n(v?.[0])}–${n(v?.[2])}`;
       const ownerTsw=input.owner_tsw_assumption;
@@ -2040,7 +2046,7 @@ window.Фактор03 = (() => {
         +(modelChem.length?`<p><b>Модельні входи:</b> ${esc(modelChem.map(q=>q.element).join(', '))} взяті як середні сумісних аналізів господарства.</p>`:'');
       return `<section class="е03-expert"><h4>Норма висіву · оцінка для умов поля</h4>`
         +`<p>Записана норма: <b>${esc(d1RateNumber(e.recorded_rate,e.recorded_rate_basis))}</b>.</p>${model}${grouping}`
-        +d1SeedResourceMarkup(e.seed_resource_loss)
+        +referenceMarkup+d1SeedResourceMarkup(e.seed_resource_loss)
         +(e.context_scenarios?.past?d1ContextScenariosMarkup(e.context_scenarios.past):render(e.past_assessment,'Пояснення минулого сезону',context.past_missing_reason)+delta+d1ConditionalMoneyMarkup(e.past_money_valuation))
         +(e.yield_gap_relation?.possible_contribution_t_ha?`<p>Можливий внесок у прийнятий недобір урожаю: ${n(e.yield_gap_relation.possible_contribution_t_ha.min)}–${n(e.yield_gap_relation.possible_contribution_t_ha.max)} т/га; не більший за сам недобір ${n(e.yield_gap_relation.accepted_shortfall_t_ha)} т/га. Це не доведена причинна частка й не додаткова сума втрат.</p>`:'')
         +(e.context_scenarios?.future?d1ContextScenariosMarkup(e.context_scenarios.future):render(e.future_assessment,'Та сама практика за майбутніх умов',context.future_missing_reason))
@@ -3121,12 +3127,15 @@ window.Фактор03 = (() => {
           &&!hasMoneyValue(value)&&!useRange&&!!assessment?.rule_id
           &&['NO_MISMATCH_DETECTED','NEAR_BOUNDARY_NO_NUMERIC'].includes(assessment?.state)
           &&hasMoneyValue(expert?.recorded_rate)&&Number(expert.recorded_rate)>0;
-        const practiceStatus=noPenalty?'Норма висіву в допустимих межах':null;
+        const contextNoPenalty=origin==='EXTERNAL_LIBRARY_EVIDENCE'&&!hasMoneyValue(value)&&!useRange
+          &&context?.all_admissible_variants_evaluated===true&&context?.penalty_not_accrued_in_all_variants===true;
+        const practiceStatus=(noPenalty||contextNoPenalty)?'Норма висіву в допустимих межах':null;
+        const scenarioStatus=context?.state==='CONTEXT_SCENARIOS_DISAGREE'?'Залежить від умов':null;
         const extension=origin==='EXTERNAL_LIBRARY_EVIDENCE'?assessment?.response_extension:null;
         const penalty=extension?.rule==='HOLD_LAST_APPROVED_KNOT'
           ?pole==='past'?'Модельний штраф за відхилення норми':'Можливе зменшення модельного штрафу':null;
         const penaltyNote=penalty&&extension.central_is_capped===false?'Діапазон М1000 частково виходить за опору. Для цієї частини діє обмежений модельний штраф.':penalty?`Останній опорний штраф${hasMoneyValue(assessment?.loss_percent?.central)?': '+num(assessment.loss_percent.central,2)+'%':''}. Експертне припущення; не виміряна втрата.`:null;
-        return {label,value,noPenalty,practiceStatus,rangeOnly:useRange,rangeNote:useRange?'Повний умовний діапазон за допустимих умов. Середнє не обчислюємо.':null,penalty,penaltyNote,modelledBasis,physical:cell.signed_t_ha,confidence:(useScenario||useRange||noPenalty)?'LOW':cell.evidence_strength||cell.owner_money_valuation?.evidence_strength,
+        return {label,value,noPenalty:noPenalty||contextNoPenalty,practiceStatus,scenarioStatus,rangeOnly:useRange,rangeNote:useRange?'Повний умовний діапазон за допустимих умов. Середнє не обчислюємо.':null,penalty,penaltyNote,modelledBasis,physical:cell.signed_t_ha,confidence:(useScenario||useRange||noPenalty)?'LOW':cell.evidence_strength||cell.owner_money_valuation?.evidence_strength,
           // ОПОРА МАЙБУТНЬОЇ ОЦІНКИ СТОЇТЬ БІЛЯ САМОЇ ОЦІНКИ.
           //
           // «Медіана власної історії культури» звучить як узагальнення,
@@ -3141,7 +3150,7 @@ window.Фактор03 = (() => {
           basis:origin==='INTERNAL_FARM_EVIDENCE'
             ?'Зіставлення записів господарства для цієї культури'
             :pole==='past'?'Записана норма проти експертного орієнтира':'Умовна зміна норми за експертною моделлю',
-          reason:origin==='EXTERNAL_LIBRARY_EVIDENCE'&&!hasMoneyValue(cell.signed_t_ha)&&direction.component_assessments?.rate_expert_response?.state==='OUTSIDE_APPROVED_RESPONSE_DOMAIN'
+          reason:scenarioStatus?context.why:origin==='EXTERNAL_LIBRARY_EVIDENCE'&&!hasMoneyValue(cell.signed_t_ha)&&direction.component_assessments?.rate_expert_response?.state==='OUTSIDE_APPROVED_RESPONSE_DOMAIN'
             ?'Для такого відхилення норми модель не визначає вплив на врожай. Витрати насіння — окрема оцінка.'
             :d1CellReason(hasMoneyValue(cell.signed_t_ha)
             ?cell.money_withheld_because||cell.owner_money_valuation?.money_withheld_because||cell.why_absent
@@ -3198,7 +3207,7 @@ window.Фактор03 = (() => {
     return `<div class="е03-supported-money">${rows.map(r=>{
       const interval=r.rangeOnly&&hasMoneyValue(r.low)&&hasMoneyValue(r.high);
       const money=hasMoneyValue(r.value)||interval||r.noPenalty,physical=hasMoneyValue(r.physical);
-      const value=r.noPenalty?'0 грн/га':interval?`${d1SignedMoney(r.low,2).replace(/ грн\/га$/,'')} … ${d1SignedMoney(r.high,2)}`:money?d1SignedMoney(r.value,2):physical?d1SignedTonnes(r.physical):'Не оцінено';
+      const value=r.noPenalty?'0 грн/га':interval?`${d1SignedMoney(r.low,2).replace(/ грн\/га$/,'')} … ${d1SignedMoney(r.high,2)}`:money?d1SignedMoney(r.value,2):physical?d1SignedTonnes(r.physical):r.scenarioStatus||'Не оцінено';
       const unit=money?'грн/га':physical?'т/га':'';
       const amount=unit?value.slice(0,-unit.length).trim():value;
       const note=r.noPenalty?r.practiceStatus:money?r.rangeNote||r.penaltyNote||r.basis||'Підстава наведена в деталях':physical?r.penaltyNote||'Є оцінка урожаю; гривню не встановлено':r.reason;

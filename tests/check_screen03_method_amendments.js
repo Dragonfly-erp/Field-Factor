@@ -33,7 +33,7 @@ html=c.range(range);
 for(const s of ['Перевірено 2 із 2','2…6 %','100 грн/га','400 грн/га','не усереднювали','Для уточнення','Медіана'])if(s!=='Медіана')assert(html.includes(s),s);
 assert(!html.includes('центрально'));
 html=c.rate({owner_expert_assessment:{},context_scenarios:range},'EXTERNAL_LIBRARY_EVIDENCE');
-assert(html.includes('Неповні умови майбутнього сценарію'));
+assert(html.includes('Варіанти зміни норми')); // Same future scenario section; updated user-facing heading.
 html=c.range({...range,state:'CONTEXT_SCENARIOS_INCOMPLETE',common_verdict:null,loss_percent_range:null,signed_t_ha_range:null,conditional_money_valuation:null,why:'Один варіант не має підтримки'});
 assert(html.includes('Один варіант не має підтримки'));assert(!html.includes('Умовна різниця врожаю:'));
 html=c.rate({method_id:'OWN_RATE_CONDITIONAL_TRANSFER_V1',signed_t_ha:-.6,future_yield_baseline:{yield_t_ha:6,source_seasons:[2023]},future_conditions:{class:'Типовий'},comparison_context:'Порівняння 2023',comparison_records:[]},'INTERNAL_FARM_EVIDENCE');

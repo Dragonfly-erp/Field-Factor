@@ -2178,7 +2178,7 @@ def _ціна_насіння(category, контекст, запис):
 _ПРИЧИНИ_НЕПРИДАТНОЇ_КІЛЬКОСТІ = {
     "NO_RECORDED_RATE": "Норму висіву не записано; її не виводимо з урожайності",
     "INVALID_RECORDED_RATE": "Записана норма не є додатним скінченним числом",
-    "NOT_A_PHYSICAL_SEEDING_UNIT": "Одиницю не можна ототожнити з фізично посіяним насінням",
+    "NOT_A_PHYSICAL_SEEDING_UNIT": "Одиницю запису або вміст упаковки не підтверджено, тому кількість насінин на гектар невідома. Штраф і прибавку не обчислюємо; довідкові норми наведено окремо",
     "NO_TSW_INPUT": "Немає придатної М1000 для переведення записаної маси",
 }
 
@@ -2384,7 +2384,7 @@ def оцінити_матрицю_v2(культура, контекст, зап�
         підстава = {
             "NO_RECORDED_RATE": "Норму висіву не записано; її не виводимо з урожайності",
             "INVALID_RECORDED_RATE": "Записана норма не є додатним скінченним числом",
-            "NOT_A_PHYSICAL_SEEDING_UNIT": "Одиницю не можна ототожнити з фізично посіяним насінням",
+            "NOT_A_PHYSICAL_SEEDING_UNIT": "Одиницю запису або вміст упаковки не підтверджено, тому кількість насінин на гектар невідома. Штраф і прибавку не обчислюємо; довідкові норми наведено окремо",
             "NO_TSW_INPUT": "Немає придатної М1000 для переведення записаної маси",
             "AMBIGUOUS_MODEL_TSW": "Дозволений інтервал М1000 змінює висновок про норму; єдиного присуду немає",
             "MODEL_TSW_NOT_FULLY_SUPPORTED": "Не весь інтервал М1000 має підтриманий числовий відгук",
@@ -2493,6 +2493,17 @@ def оцінити_матрицю_v2(культура, контекст, зап�
     }
 
     from . import неповні_умови as PC
+    if кількість.get('values') is None:
+        # A reference is useful without a recorded rate, but is never an effect.
+        result['reference_scenarios'] = {}
+        for horizon in ('past', 'future'):
+            cases, domains, total, error = PC.variants(культура, к, horizon)
+            for case in cases:
+                case['reference'] = профіль_v2(case['rule_id'], None)
+            result['reference_scenarios'][horizon] = {
+                'scenarios': cases, 'variant_count': total, 'error': error,
+                'is_operation_assessment': False, 'is_yield_gain': False,
+                'all_variants_retained': len(cases) == total}
     result['context_scenarios'] = {
         horizon: PC.evaluate(культура, к, horizon, кількість, факт, ворота)
         for horizon in ('past', 'future')

@@ -1,5 +1,5 @@
 {
-  "library_version": "genotype-characteristics/1.3",
+  "library_version": "genotype-characteristics/1.4",
   "compiled_on": "2026-10-18",
   "scope": "ONLY genotypes actually recorded in this farm's intake. This is NOT a market-wide hybrid catalogue: the execution addendum explicitly forbids one, and a catalogue of names nobody sowed would be invented data.",
   "no_runtime_network_lookup": true,
@@ -475,6 +475,31 @@
       "source_document_sha256": "5d9c39ab9fa1939d31b491dd22fc40703540e83f34ce51858b0549cade77cc64",
       "aliases_for_genotype_kind_only": true,
       "what_was_actually_read": "Named winter rape hybrid. Type only: no rate, response coefficient, yield potential or historical pre-sowing knowledge imported."
+    },
+    "ксенон": {
+      "display_name": "Ксенон",
+      "crop": "WINTER_OILSEED_RAPE",
+      "genotype_kind": "HYBRID",
+      "source_class": "OFFICIAL_VARIETY_DESCRIPTION",
+      "primary_source_read": true,
+      "source_url": "https://www.ufop.de/index.php/download_file/819/621/",
+      "what_was_actually_read": "UFOP, LSV-Phomaresistenzprüfung 2011, table 3, printed page 75: Xenon H, breeder NPZ; H = Hybridsorte. Ukrainian registration 08016027 names Ксенон.",
+      "source_document_sha256": "f387fb53a76cd50ec3af3a888024395e0ef4b8adc5ef0a8161453158f9ad6474",
+      "read_on": "2026-10-18",
+      "ear_type_was_not_inferred_from_fao": true
+    },
+    "пам'ятьхудоєрка": {
+      "display_name": "Пам’ять Худоєрка",
+      "crop": "WINTER_RYE",
+      "genotype_kind": "OPEN_POLLINATED",
+      "source_class": "OFFICIAL_VARIETY_DESCRIPTION",
+      "primary_source_read": true,
+      "source_url": "https://sort.sops.gov.ua/cultivar/view/21500/21386",
+      "what_was_actually_read": "Official 2011 catalogue, printed page 211, application 07003002: winter rye, diploid. Read scanned original. No measured seed mass inferred.",
+      "source_document_sha256": "a2a40627253dccbf5790a6a8901be0be3e4da503bcaf30e97bbb881723864008",
+      "read_on": "2026-10-18",
+      "ploidy": 2,
+      "ear_type_was_not_inferred_from_fao": true
     }
   },
   "recorded_but_no_source_found": {
