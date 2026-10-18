@@ -49,6 +49,9 @@ async function payload(id){const r=await fetch(`${base}/api/${encodeURIComponent
  assert.equal(await page.locator('.е03-new-field-scroll [data-f03-field]').count(),fieldCount);
  await page.locator('[data-f03-group="hybrid"]').click();
  await page.locator('[data-event-analysis="rate"] svg').waitFor({timeout:180000});
+ assert.equal(await page.locator('.е03-new-context .е03-supported-money .е03-money-quad-cell').count(),4,'All four independent D1 readings stay visible');
+ assert.equal(await page.locator('.е03-rate-history-plot').count(),1,'D1 history pairs recorded rate with yield');
+ assert((await page.locator('.е03-peer-micro').innerText()).includes((await page.locator('.е03-new-title p').innerText()).split(' · ').at(-1)),'Peers use the selected field group');
  const season=before.seasons[binding.season_index];
  const rate=season.directions.find(d=>d.direction_key==='hybrid').component_assessments.rate_bipolar_2x2;
  const summary=await page.locator('.е03-new-context').innerText();
@@ -77,6 +80,11 @@ async function payload(id){const r=await fetch(`${base}/api/${encodeURIComponent
  }
  await page.locator('[data-f03-group="sowing"]').click();
  await page.locator('[data-weather-day]').waitFor({timeout:180000});
+ assert.equal(await page.locator('.е03-new-context .е03-supported-money .е03-money-quad-cell').count(),4,'All four independent D2 readings stay visible');
+ assert.equal(await page.locator('.е03-sowing-window').count(),1,'D2 explains the factual date and timing class');
+ assert((await page.locator('.е03-sowing-window').innerText()).includes('відхилення в днях не показуємо'),'Absent verified calendar bounds never become invented day offsets');
+ assert((await page.locator('.е03-date-history').innerText()).includes('т/га'),'D2 history includes factual seasonal yields');
+ assert.equal(await page.locator('.е03-weather-reading').count(),1,'Daily weather has a concise numeric reading');
  const weatherResponse=await fetch(`${base}/api/${encodeURIComponent('екран-03-аналітика-події')}?${new URLSearchParams({господарство:farm,поле:field,подія:event,джерело:before.source_revision})}`).then(r=>r.json());
  assert.equal(weatherResponse.event_id,event);assert.equal(weatherResponse.weather.rows.length,29);
  assert.equal(weatherResponse.weather.is_field_sensor_measurement,false);

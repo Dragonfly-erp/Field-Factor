@@ -3064,6 +3064,9 @@ window.Фактор03 = (() => {
         const cell=matrix[pole]?.[origin]||{};
         const value=cell.money_withheld_because?null:cell.signed_uah_per_ha;
         return {label,value,physical:cell.signed_t_ha,confidence:cell.evidence_strength||cell.owner_money_valuation?.evidence_strength,
+          basis:origin==='INTERNAL_FARM_EVIDENCE'
+            ?'Зіставлення записів господарства для цієї культури'
+            :pole==='past'?'Записана норма проти експертного орієнтира':'Умовна зміна норми за експертною моделлю',
           reason:d1CellReason(hasMoneyValue(cell.signed_t_ha)
             ?cell.money_withheld_because||cell.owner_money_valuation?.money_withheld_because||cell.why_absent
             :cell.why_absent||cell.money_withheld_because||cell.owner_money_valuation?.money_withheld_because)||'Оцінку впливу норми на врожай не встановлено.',
@@ -3075,6 +3078,7 @@ window.Фактор03 = (() => {
       return [['S_local',d2CellNames.S_local],['S_external',d2CellNames.S_external],['F_local',d2CellNames.F_local],['F_external',d2CellNames.F_external]].map(([key,label])=>{
         const cell=cells[key]||{};
         return {label,value:cell.value_uah_per_ha,physical:cell.value_t_ha,confidence:cell.evidence_strength,
+          basis:apiText(cell.baseline_in_words),
           reason:apiText(cell.reason_text)||d2Reason(cell.reason)||'Оцінку не встановлено.',
           low:cell.low,high:cell.high,conflict:cell.conflict_state};
       });
@@ -3097,11 +3101,14 @@ window.Фактор03 = (() => {
     }).join('')}</span>`;
   }
   function supportedMoneyMarkup(direction) {
-    const labels=['Вплив у завершеному сезоні · дані господарства','Вплив у завершеному сезоні · експертна модель','Можливість зміни · дані господарства','Можливість зміни · експертна модель'];
+    const labels=['Завершений сезон · локальна модель','Завершений сезон · експертна модель','Можливість зміни · локальна модель','Можливість зміни · експертна модель'];
     const rows=moneyQuadReadings(direction).map((r,i)=>({...r,label:labels[i]}));
-    const available=rows.filter(r=>hasMoneyValue(r.value)||hasMoneyValue(r.physical));
-    const missing=rows.filter(r=>!hasMoneyValue(r.value)&&!hasMoneyValue(r.physical));
-    return `<div class="е03-supported-money">${available.map(r=>`<section class="е03-money-quad-cell ${moneyToneClass(hasMoneyValue(r.value)?r.value:r.physical,r.confidence,r.low,r.high,r.conflict)}"><span>${esc(r.label)}</span><strong>${esc(hasMoneyValue(r.value)?d1SignedMoney(r.value,2):d1SignedTonnes(r.physical))}</strong><small>${esc(moneyConfidenceLabel(r.confidence))} впевненість${hasMoneyValue(r.low)&&hasMoneyValue(r.high)?` · ${esc(d1SignedMoney(r.low,2))} … ${esc(d1SignedMoney(r.high,2))}`:''}</small>${!hasMoneyValue(r.value)?`<small>${esc(r.reason)}</small>`:''}</section>`).join('')}</div>${missing.length?`<details class="е03-missing-compact"><summary>${available.length?'Інші оцінки недоступні':'Вплив поки не оцінено'}</summary>${missing.map(r=>`<p><b>${esc(r.label)}</b><br>${esc(r.reason)}</p>`).join('')}</details>`:''}<small class="е03-reading-note">Окремі оцінки не додаються. Сценарій зміни не є гарантованим доходом.</small>`;
+    return `<div class="е03-supported-money">${rows.map(r=>{
+      const money=hasMoneyValue(r.value),physical=hasMoneyValue(r.physical);
+      const value=money?d1SignedMoney(r.value,2):physical?d1SignedTonnes(r.physical):'Не оцінено';
+      const note=money?r.basis||'Підстава наведена в деталях':physical?'Є оцінка урожаю; гривню не встановлено':r.reason;
+      return `<section class="е03-money-quad-cell ${moneyToneClass(money?r.value:physical?r.physical:null,r.confidence,r.low,r.high,r.conflict)} ${money||physical?'':'is-missing'}"><span>${esc(r.label)}</span><strong>${esc(value)}</strong><small>${esc(note)}</small>${money||physical?`<small>Впевненість: ${esc(moneyConfidenceLabel(r.confidence))}</small>`:''}</section>`;
+    }).join('')}</div><small class="е03-reading-note">Оцінки мають різні підстави і не додаються. Можливість зміни не є гарантованим доходом.</small>`;
   }
   function observationPlot(points,xLabel,yLabel) {
     const valid=points.filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y));
@@ -3109,6 +3116,49 @@ window.Фактор03 = (() => {
     const xs=valid.map(p=>p.x),ys=valid.map(p=>p.y),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(0,...ys),maxY=Math.max(1,...ys);
     const x=v=>60+(v-minX)/(maxX-minX||1)*460,y=v=>190-(v-minY)/(maxY-minY||1)*145;
     return `<svg class="е03-observation-plot" viewBox="0 0 580 260" role="img" aria-label="${esc(xLabel+'; '+yLabel)}"><path d="M60 30 V190 H535" fill="none" stroke="#b9cbbc"/>${[0,.5,1].map(t=>{const v=minY+(maxY-minY)*t;return `<path d="M60 ${y(v)} H535" stroke="#e5ede4"/><text x="52" y="${y(v)+4}" text-anchor="end">${num(v,1)}</text>`;}).join('')}${valid.map(p=>`<circle cx="${x(p.x)}" cy="${y(p.y)}" r="${p.selected?7:4.5}" fill="${p.selected?'#195f42':'#9bb5a2'}" stroke="#fff" stroke-width="1.5"><title>${esc(p.label)}</title></circle>`).join('')}<text x="60" y="211">${esc(valid.find(p=>p.x===minX)?.xText??num(minX,0))}</text><text x="520" y="211" text-anchor="end">${esc(valid.find(p=>p.x===maxX)?.xText??num(maxX,0))}</text><text x="60" y="20">${esc(yLabel)}</text><text x="290" y="245" text-anchor="middle">${esc(xLabel)}</text></svg><p class="е03-chart-caption">${valid.length} записів · темна точка — обрана подія. Наведіть на точку для значень.</p>`;
+  }
+  function eventHistoryYield(payload,record) {
+    const seasons=(payload?.seasons||[]).filter(s=>s.crop===record.event.crop&&String(s.season)===String(record.event.harvest_season));
+    // One season result cannot be assigned to several production events.
+    return seasons.length===1?seasons[0].signed_yield?.actual_yield_t_ha:null;
+  }
+  function rateHistoryPlot(records,payload,unit) {
+    const rows=records.map(r=>({year:r.event.harvest_season,rate:r.recorded_rate,yield:eventHistoryYield(payload,r),
+      selected:r.event.production_event_id===selectedEventBinding(payload)?.event?.production_event_id}));
+    const complete=rows.filter(r=>hasMoneyValue(r.rate)&&hasMoneyValue(r.yield));
+    if(!complete.length)return '<p class="е03-chart-empty">Немає завершеної події з одночасно записаною нормою та врожайністю. Пропуски не перетворено на нулі.</p>';
+    const maxRate=Math.max(...complete.map(r=>Number(r.rate)),1),maxYield=Math.max(...complete.map(r=>Number(r.yield)),1);
+    const x=i=>70+i*440/Math.max(complete.length,1)+220/Math.max(complete.length,1);
+    const top=25,bottom=185;
+    const dots=complete.map((r,i)=>[x(i),bottom-Number(r.yield)/maxYield*(bottom-top)]);
+    const bars=complete.map((r,i)=>`<rect x="${x(i)-Math.min(23,180/complete.length)}" y="${bottom-Number(r.rate)/maxRate*(bottom-top)}" width="${Math.min(46,360/complete.length)}" height="${Number(r.rate)/maxRate*(bottom-top)}" rx="3" fill="${r.selected?'#286b4a':'#9ac3a5'}"><title>${esc(r.year)}: ${num(r.rate,2)} ${esc(unit)}; ${num(r.yield,2)} т/га</title></rect><circle cx="${dots[i][0]}" cy="${dots[i][1]}" r="5" fill="#c67637"><title>${num(r.yield,2)} т/га</title></circle><text x="${x(i)}" y="205" text-anchor="middle">${esc(r.year)}</text>`).join('');
+    const line=complete.length>1?`<path d="${dots.map((d,i)=>`${i?'L':'M'}${d[0]} ${d[1]}`).join(' ')}" fill="none" stroke="#c67637" stroke-width="2"/>`:'';
+    return `<div class="е03-chart-legend"><span><i class="rate"></i>Норма, ${esc(unit)}</span><span><i class="yield"></i>Урожайність, т/га</span></div><svg class="е03-rate-history-plot" viewBox="0 0 580 230" role="img" aria-label="Записана норма і фактична урожайність за завершеними подіями"><path d="M50 25 V185 H535 M535 25 V185" fill="none" stroke="#b9cbbc"/>${[0,.5,1].map(t=>`<text x="45" y="${bottom-t*(bottom-top)+4}" text-anchor="end">${num(maxRate*t,1)}</text><text x="540" y="${bottom-t*(bottom-top)+4}">${num(maxYield*t,1)}</text>`).join('')}${line}${bars}</svg><p class="е03-chart-caption">Стовпчики — записана норма; помаранчева лінія — урожайність сезону. ${complete.length} повних пар із ${records.length} подій. Збіг не доводить вплив норми.</p>`;
+  }
+  function sowingWindowMarkup(row,projection) {
+    const actual=row?.factual_date||null,J=projection?.J||{},kind=J.class||'UNKNOWN';
+    const label={CORE:'У ядрі',ACCEPTABLE:'У допустимій зоні',OUTSIDE:'Поза допустимою зоною'}[kind]||'Не оцінено';
+    const marker=['CORE','ACCEPTABLE'].includes(kind)?`<span class="е03-window-marker ${kind.toLowerCase()}"><b>●</b> ${esc(actual||'дата не записана')}</span>`:'';
+    return `<section class="е03-analysis-card е03-sowing-window"><div class="е03-section-title"><h4>Строк фактичної сівби</h4><strong>${esc(label)}</strong></div><div class="е03-window-zones" role="img" aria-label="Схема категорій строку сівби; точні календарні межі недоступні"><span>Рання зона</span><span>Допустима зона</span><span>Ядро</span><span>Пізня зона</span></div>${marker}<p><b>Записана дата:</b> ${esc(actual||'однозначної дати немає')}. ${esc(J.explanation||'Клас строку для цієї події не встановлено.')}</p><small>Шкала показує категорію, а не точне положення дати. У доступній оцінці немає календарних меж, тому відхилення в днях не показуємо.</small></section>`;
+  }
+  function eventEvidenceMarkupV2(direction,payload,season) {
+    const sowing=direction.direction_key==='sowing',history=payload.historical_portrait?.events||[];
+    const selected=selectedEventBinding(payload)?.event?.production_event_id;
+    const row=history.find(r=>r.event?.production_event_id===selected);
+    const unit=row?.recorded_rate_unit;
+    const records=history.filter(r=>r.event?.crop===season.crop&&(sowing||r.recorded_rate_unit===unit))
+      .sort((a,b)=>Number(a.event.harvest_season)-Number(b.event.harvest_season));
+    const yieldValue=season.signed_yield?.actual_yield_t_ha;
+    const d2=sowing?selectedD2DirectionProjection(direction):null;
+    const factDate=row?.factual_date||(row?.factual_interval?`${row.factual_interval.from} — ${row.factual_interval.to}`:'Дата не визначена');
+    const rateValue=direction.component_assessments?.rate_expert_response;
+    const facts=`<div class="е03-event-facts"><section><span>Фактична врожайність</span><strong>${hasMoneyValue(yieldValue)?num(yieldValue,2)+' т/га':'Не записана'}</strong><small>${esc(season.crop)} · урожай ${esc(season.season)}</small></section><section><span>${sowing?'Фактична сівба':'Записана норма'}</span><strong>${esc(sowing?factDate:d1RateNumber(rateValue?.recorded_rate,rateValue?.recorded_rate_basis))}</strong><small>${sowing?'Дата з журналу':esc(unit||'Одиницю не підтверджено')}</small></section><section><span>${sowing?'Відповідність строку':'Статус оцінки'}</span><strong>${sowing?esc({CORE:'У ядрі',ACCEPTABLE:'Допустимо',OUTSIDE:'Поза вікном'}[d2?.J?.class]||'Не оцінено'):'Норма → урожай'}</strong><small>Висновок тільки для обраної події</small></section></div>`;
+    const historyRows=records.map(r=>`<tr><td>${esc(r.event.harvest_season)}</td><td>${esc(sowing?r.factual_date||'—':hasMoneyValue(r.recorded_rate)?num(r.recorded_rate,2)+' '+(r.recorded_rate_unit||''):'—')}</td>${sowing?`<td>${esc({CORE:'У ядрі',ACCEPTABLE:'Допустимо',OUTSIDE:'Поза вікном'}[r.j_class]||'Не оцінено')}</td>`:''}<td>${hasMoneyValue(eventHistoryYield(payload,r))?num(eventHistoryYield(payload,r),2)+' т/га':'—'}</td></tr>`).join('');
+    const table=`<details><summary>Фактичні записи (${records.length})</summary><div class="е03-table-scroll"><table class="е03-observation-table"><thead><tr><th>Сезон</th><th>${sowing?'Дата сівби':'Норма'}</th>${sowing?'<th>Строк</th>':''}<th>Урожайність сезону</th></tr></thead><tbody>${historyRows}</tbody></table></div></details>`;
+    const own=`<section class="е03-analysis-card"><h4>${sowing?'Історія строків цього поля':'Як змінювалася норма на полі'}</h4><p>${esc(season.crop)} · ${records.length} завершених подій</p>${sowing?`<div class="е03-date-history">${records.map(r=>`<div class="${r.event.production_event_id===selected?'selected':''}"><b>${esc(r.event.harvest_season)}</b><span>${esc(r.factual_date||'Дату не записано')}</span><small>${esc({CORE:'У ядрі',ACCEPTABLE:'Допустимо',OUTSIDE:'Поза вікном'}[r.j_class]||'Не оцінено')} · ${hasMoneyValue(eventHistoryYield(payload,r))?num(eventHistoryYield(payload,r),2)+' т/га':'урожайність не записана'}</small></div>`).join('')}</div>`:rateHistoryPlot(records,payload,unit||'норма')}${table}</section>`;
+    const peer=`<section class="е03-analysis-card"><h4>${sowing?'Дата сівби та результат на інших полях':'Норма та результат на інших полях'}</h4><div data-event-analysis="${sowing?'date':'rate'}"><p>Завантажуємо порівняння…</p></div></section>`;
+    const weather=sowing?`<section class="е03-analysis-card"><h4>Погода навколо фактичної сівби</h4><div data-event-analysis="weather"><p>Завантажуємо добовий ряд…</p></div></section>`:'';
+    return `${facts}${sowing?sowingWindowMarkup(row,d2):''}<div class="е03-analysis-grid">${own}${sowing?weather:peer}</div>${sowing?peer:''}${consultationMarkup(direction,row,season)}`;
   }
   function eventEvidenceMarkup(direction,payload,season) {
     const sowing=direction.direction_key==='sowing',history=payload.historical_portrait?.events||[],selected=selectedEventBinding(payload)?.event?.production_event_id;
@@ -3143,13 +3193,22 @@ window.Фактор03 = (() => {
           return;
         }
         const mode=m.dataset.eventAnalysis,selectedRow=data.peers.rows.find(r=>r.event_id===event),unit=selectedRow?.rate_unit;
-        const rows=data.peers.rows.filter(r=>mode==='date'||r.rate_unit===unit);
+        const fieldGroups=new Map((source?.поля||[]).map(f=>[f.id,f.тип]));
+        const selectedGroup=fieldGroups.get(fieldId);
+        if(!selectedGroup||!types[selectedGroup]){m.innerHTML='<p class="е03-chart-empty">Для цього поля не підтверджено одну з чотирьох груп. Порівняння з іншими полями не показуємо.</p>';return;}
+        const rows=data.peers.rows.filter(r=>fieldGroups.get(r.field_id)===selectedGroup&&(mode==='date'||r.rate_unit===unit));
         const points=rows.map(r=>({x:mode==='date'?(r.date?Date.parse(r.date)/86400000:null):r.rate,y:r.yield_t_ha,xText:mode==='date'?r.date:undefined,selected:r.event_id===event,label:`${r.field_id}: ${mode==='date'?r.date:r.rate+' '+unit}; ${r.yield_t_ha} т/га`}));
         const completePeers=points.filter(p=>!p.selected&&Number.isFinite(p.x)&&Number.isFinite(p.y));
         const targetX=points.find(p=>p.selected)?.x;
         const bothSides=Number.isFinite(targetX)&&completePeers.some(p=>p.x<targetX)&&completePeers.some(p=>p.x>targetX);
         const peerNote=completePeers.length===0?'Немає повних записів інших полів для зіставлення.':completePeers.length===1?'Є лише один повний запис іншого поля. Цього недостатньо для висновку про вплив.':!bothSides?'Немає повних порівнянь з обох боків фактичного значення. Місцевий ефект цим графіком не підтверджено.':'';
-        m.innerHTML=`<p>${esc(data.crop)} · урожай ${esc(data.harvest_season)}</p>${observationPlot(points,mode==='date'?'Фактична дата сівби':unit||'Норма','Урожайність, т/га')}<p class="е03-chart-caption">${esc(peerNote)} Повних записів інших полів для графіка: ${completePeers.length}. Записи господарства: ${rows.filter(r=>r.event_id!==event).length} інших подій; обране поле показано окремою темною точкою. Та сама культура й сезон. Ґрунт, попередник, погода та інші прийоми можуть відрізнятися; це огляд записів, а не доведений ефект.</p><details><summary>Записи для порівняння (${rows.length})</summary>${rows.map(r=>`<p>${esc(r.field_id)} · ${esc(mode==='date'?r.date||'Дати немає':(r.rate??'Норми немає')+' '+(r.rate_unit||''))} · ${hasMoneyValue(r.yield_t_ha)?num(r.yield_t_ha,2)+' т/га':'Урожай не записано'}</p>`).join('')}</details>`;
+        const peerRows=rows.filter(r=>r.event_id!==event&&hasMoneyValue(r.yield_t_ha)&&(mode==='date'?/^\d{4}-\d{2}-\d{2}$/.test(r.date||''):hasMoneyValue(r.rate)));
+        const peerFields=new Set(peerRows.map(r=>r.field_id)).size;
+        const rates=mode==='rate'?peerRows.map(r=>Number(r.rate)).filter(Number.isFinite):[];
+        const range=rates.length?`${num(Math.min(...rates),2)}–${num(Math.max(...rates),2)} ${esc(unit||'')}`:'не встановлено';
+        const place=rates.length&&Number.isFinite(targetX)?targetX<Math.min(...rates)?'нижче діапазону записів групи':targetX>Math.max(...rates)?'вище діапазону записів групи':'у діапазоні записів групи':'не визначено';
+        const micro=mode==='rate'?`<div class="е03-peer-micro"><span>Група: <b>${esc(types[selectedGroup])}</b></span><span>Норми інших полів: <b>${range}</b></span><span>Активне поле: <b>${esc(place)}</b></span></div>`:'';
+        m.innerHTML=`<p>${esc(data.crop)} · урожай ${esc(data.harvest_season)} · ${esc(types[selectedGroup])}</p>${observationPlot(points,mode==='date'?'Фактична дата сівби':unit||'Норма','Урожайність, т/га')}${micro}<p class="е03-chart-caption">${esc(peerNote)} Зіставних повних записів: ${peerRows.length}; незалежних полів: ${peerFields}. Ті самі культура, сезон і група; темна точка — обрана подія. Ґрунт, попередник, погода та інші прийоми можуть відрізнятися. Це огляд спостережень, не доведений вплив.</p><details><summary>Записи для порівняння (${rows.length})</summary>${rows.map(r=>`<p>${esc(r.field_id)} · ${esc(mode==='date'?r.date||'Дати немає':(r.rate??'Норми немає')+' '+(r.rate_unit||''))} · ${hasMoneyValue(r.yield_t_ha)?num(r.yield_t_ha,2)+' т/га':'Урожай не записано'}</p>`).join('')}</details>`;
       });
     });
   }
@@ -3164,15 +3223,23 @@ window.Фактор03 = (() => {
       const marks=rows.map((r,i)=>{if(!hasMoneyValue(r[key])){previous=false;return '';}
         path+=`${previous?'L':'M'}${x(i)} ${y(r[key])} `;previous=true;
         return key==='rain_mm'?`<rect x="${x(i)-4}" y="${y(r[key])}" width="8" height="${135-y(r[key])}" fill="#7095aa"><title>${r.date}: ${num(r[key],1)} ${unit}</title></rect>`:`<circle cx="${x(i)}" cy="${y(r[key])}" r="${r.is_sowing_date?5:2.5}" fill="#246b49"><title>${r.date}: ${num(r[key],1)} ${unit}</title></circle>`;}).join('');
-      return `<svg class="е03-weather-plot" viewBox="0 0 560 165" role="img" aria-label="${esc(label+' · модельні добові значення')}"><text x="45" y="16">${label}, ${unit}</text><text x="5" y="35">${num(hi,1)}</text><text x="5" y="138">${num(lo,1)}</text><path d="M45 30 V135 H520" stroke="#c8d7cb" fill="none"/><path d="M${x(14)} 25 V138" stroke="#8ba391" stroke-dasharray="3 3"/>${key!=='rain_mm'?`<path d="${path}" fill="none" stroke="#57916b" stroke-width="2"/>`:''}${marks}<text x="45" y="157">${rows[0].date.slice(5)}</text><text x="${x(14)}" y="157" text-anchor="middle">${rows[14].date.slice(5)} · сівба</text><text x="520" y="157" text-anchor="end">${rows.at(-1).date.slice(5)}</text></svg>`;
+      return `<svg class="е03-weather-plot" viewBox="0 0 560 165" role="img" aria-label="${esc(label+' · добові значення за вказаним джерелом')}"><text x="45" y="16">${label}, ${unit}</text><text x="5" y="35">${num(hi,1)}</text><text x="5" y="138">${num(lo,1)}</text><path d="M45 30 V135 H520" stroke="#c8d7cb" fill="none"/><path d="M${x(14)} 25 V138" stroke="#8ba391" stroke-dasharray="3 3"/>${key!=='rain_mm'?`<path d="${path}" fill="none" stroke="#57916b" stroke-width="2"/>`:''}${marks}<text x="45" y="157">${rows[0].date.slice(5)}</text><text x="${x(14)}" y="157" text-anchor="middle">${rows[14].date.slice(5)} · сівба</text><text x="520" y="157" text-anchor="end">${rows.at(-1).date.slice(5)}</text></svg>`;
     };
-    return `<p>Метеоточка ${esc(weather.weather_point)}${hasMoneyValue(weather.distance_km)?' · '+num(weather.distance_km,1)+' км':''}</p><p class="е03-chart-caption">Реаналіз · модельні добові значення, не вимір на полі. 14 діб до та після записаної дати; це історія погоди, не рекомендований строк.</p><p class="е03-chart-caption">Покриття: повітря ${rows.filter(r=>hasMoneyValue(r.air_c)).length}/29 діб; опади ${rows.filter(r=>hasMoneyValue(r.rain_mm)).length}/29 діб. ${weather.source_last_date?'Джерело до '+esc(weather.source_last_date)+'. ':''}Дні після сівби показані ретроспективно.</p>${series('air_c','Повітря','°C')}${series('rain_mm','Опади','мм')}<label class="е03-weather-slider">Перегляд дня<input data-weather-day type="range" min="0" max="28" value="14" step="1" aria-label="День історичної погоди"></label><output data-weather-readout aria-live="polite"></output><details><summary>Добові значення й температура ґрунту</summary><p>Температура ґрунту 0–7 см — модельна, якщо доступна. Пропуск не означає нуль.</p><table class="е03-observation-table"><thead><tr><th>Дата</th><th>Повітря °C</th><th>Опади мм</th><th>Ґрунт °C · модель</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.date)}${r.is_sowing_date?' · сівба':''}</td>${['air_c','rain_mm','modelled_soil_c'].map(k=>`<td>${hasMoneyValue(r[k])?num(r[k],1):'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></details>`;
+    const after=rows.slice(15),air=after.filter(r=>hasMoneyValue(r.air_c)),rain=after.filter(r=>hasMoneyValue(r.rain_mm));
+    const airMean=air.length?num(air.reduce((sum,r)=>sum+Number(r.air_c),0)/air.length,1)+' °C':'немає даних';
+    const rainSum=rain.length?num(rain.reduce((sum,r)=>sum+Number(r.rain_mm),0),1)+' мм':'немає даних';
+    const observation=`<div class="е03-weather-reading"><b>Перші 14 діб після сівби</b><span>Середня температура повітря: ${airMean} (${air.length}/14 діб)</span><span>Сума опадів: ${rainSum} (${rain.length}/14 діб)</span><small>Сприятливість старту не класифіковано: для цього ряду немає погодженого агрономічного порога. Погода описує контекст, але сама не доводить причину врожаю чи ефект строку.</small></div>`;
+    const sourceNature=String(weather.source_nature||'').toUpperCase();
+    const sourceLabel=sourceNature.includes('REANALYSIS')?'Метеодані з реаналізу (модельні)'
+      :sourceNature.includes('MODEL')?'Модельні добові метеодані'
+      :sourceNature.includes('MEASURED')||sourceNature.includes('OBSERVED')?'Виміряні добові метеодані':'Добові метеодані; тип джерела не уточнено';
+    return `<p>Метеоточка ${esc(weather.weather_point)}${hasMoneyValue(weather.distance_km)?' · '+num(weather.distance_km,1)+' км':''}</p><p class="е03-chart-caption">${sourceLabel}; це не вимір на полі. 14 діб до та після записаної дати; це історія погоди, не рекомендований строк.</p><p class="е03-chart-caption">Покриття: повітря ${rows.filter(r=>hasMoneyValue(r.air_c)).length}/29 діб; опади ${rows.filter(r=>hasMoneyValue(r.rain_mm)).length}/29 діб. ${weather.source_last_date?'Джерело до '+esc(weather.source_last_date)+'. ':''}Дні після сівби показані ретроспективно.</p>${series('air_c','Повітря','°C')}${series('rain_mm','Опади','мм')}${observation}<label class="е03-weather-slider">Перегляд дня<input data-weather-day type="range" min="0" max="28" value="14" step="1" aria-label="День історичної погоди"></label><output data-weather-readout aria-live="polite"></output><details><summary>Добові значення й температура ґрунту</summary><p>Температура ґрунту 0–7 см — модельна, якщо доступна. Пропуск не означає нуль.</p><table class="е03-observation-table"><thead><tr><th>Дата</th><th>Повітря °C</th><th>Опади мм</th><th>Ґрунт °C · модель</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.date)}${r.is_sowing_date?' · сівба':''}</td>${['air_c','rain_mm','modelled_soil_c'].map(k=>`<td>${hasMoneyValue(r[k])?num(r[k],1):'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></details>`;
   }
 
   function newRateResourceMarkup(direction) {
     const resource=direction?.component_assessments?.rate_expert_response?.seed_resource_loss||{};
     if(resource.why_absent||!hasMoneyValue(resource.loss_uah_ha?.central))return '';
-    return `<section class="е03-new-resource"><span>Окремо: можлива перевитрата насіння</span><strong>${esc(num(resource.loss_uah_ha.central,2))} грн/га</strong><small>Впевненість: ${esc(moneyConfidenceLabel(resource.confidence))}. Це вартість насіння, а не оцінка втрати врожаю.</small></section>`;
+    return `<section class="е03-new-resource"><span>Витрати на насіння · окремо від урожаю</span><strong>${esc(num(resource.loss_uah_ha.central,2))} грн/га</strong><small>Відповідно до оціненої перевитрати посівного матеріалу. Впевненість: ${esc(moneyConfidenceLabel(resource.confidence))}. Не додається до грошових оцінок впливу на врожай.</small></section>`;
   }
   function newDirectionContext(direction) {
     if(!direction)return '<div class="е03-api-state unavailable">Для цього сезону контекст пелюстки відсутній.</div>';
@@ -3350,7 +3417,7 @@ window.Фактор03 = (() => {
     const title=d1RateRelease(direction)?'Норма висіву':direction?.direction_label||'Виберіть пелюстку';
     const mode=['hybrid','sowing'].includes(direction?.direction_key)?petalViewPicker():'';
     const specialized=['hybrid','sowing'].includes(direction?.direction_key);
-    const full=!direction?screen03StatusMarkup(true):state.petalViewMode==='HISTORICAL_PORTRAIT'?historicalPortraitMarkup(payload):specialized?`${eventEvidenceMarkup(direction,payload,season)}<details class="е03-new-support"><summary>Методика, джерела та уточнення даних</summary>${apiDirectionDetail(direction)}</details>`:`<section class="е03-analysis-card">${effectMarkup(direction)}${scenarioMarkup(direction)}</section><details class="е03-new-support"><summary>Факти, операції, методика та доступні дії</summary>${apiDirectionDetail(direction)}</details>`;
+    const full=!direction?screen03StatusMarkup(true):state.petalViewMode==='HISTORICAL_PORTRAIT'?historicalPortraitMarkup(payload):specialized?`${eventEvidenceMarkupV2(direction,payload,season)}<details class="е03-new-support"><summary>Методика, джерела та уточнення даних</summary>${apiDirectionDetail(direction)}</details>`:`<section class="е03-analysis-card">${effectMarkup(direction)}${scenarioMarkup(direction)}</section><details class="е03-new-support"><summary>Факти, операції, методика та доступні дії</summary>${apiDirectionDetail(direction)}</details>`;
     return `${newPetalEventTimeline(payload)}<section class="е03-new-detail" id="е03-new-detail" aria-label="Докладний розбір активної пелюстки"><div class="е03-new-detail-head"><div><small>Деталі активної пелюстки</small><h3>${esc(title)}</h3><p>${esc(season?.season||'—')} · ${esc(season?.crop||'Культуру не визначено')}</p></div>${mode}</div>${full}</section><details class="е03-new-support"><summary>Загальний результат поля, історичний індекс і ціни</summary>${newFieldDashboard(f,p,payload)}${signedYieldMarkup()}${payload?priceCabinetHoldMarkup(payload):''}</details>`;
   }
 

@@ -842,6 +842,42 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 .е03-new-context .е03-supported-money strong{font-size:25px}
 .е03-new-context .е03-supported-money section>span{font-size:12px!important}
 .е03-new-context .е03-supported-money small{font-size:12px}
+
+/* Screen 03: four readings remain visible without four large empty panels. */
+.е03-supported-money{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0}
+.е03-new-context .е03-supported-money section{min-height:0;padding:8px 9px;border-radius:8px}
+.е03-new-context .е03-supported-money section>span{font-size:10px!important;line-height:1.25}
+.е03-new-context .е03-supported-money strong{font-size:18px;line-height:1.1;margin:5px 0}
+.е03-new-context .е03-supported-money small{font-size:10px;line-height:1.3}
+.е03-supported-money .is-missing{background:#f7f8f5;border-style:dashed}
+.е03-supported-money .is-missing strong{font-size:13px;color:#69776c}
+.е03-reading-note{font-size:10px;line-height:1.35}
+.е03-rate-history-plot{width:100%;display:block}
+.е03-analysis-grid{align-items:start}
+.е03-rate-history-plot text{font-family:inherit;font-size:11px;fill:#5c705f}
+.е03-chart-legend{display:flex;flex-wrap:wrap;gap:15px;margin:8px 0;color:#4f6657;font-size:11px}
+.е03-chart-legend span{display:flex;align-items:center;gap:5px}
+.е03-chart-legend i{display:inline-block;width:14px;height:7px;border-radius:2px}
+.е03-chart-legend .rate{background:#7eaf8d}
+.е03-chart-legend .yield{height:3px;background:#c67637}
+.е03-peer-micro{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}
+.е03-peer-micro span{padding:6px 8px;border-radius:5px;background:#ecf3e9;color:#4e6856;font-size:11px}
+.е03-peer-micro b{color:#24573a}
+.е03-sowing-window{background:#f8fbf5}
+.е03-sowing-window .е03-section-title{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.е03-sowing-window .е03-section-title strong{font-size:14px;color:#286b4a}
+.е03-window-zones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:15px 0 4px}
+.е03-window-zones span{padding:11px 3px;text-align:center;font-size:11px;font-weight:700;background:#eef1e6;color:#667261}
+.е03-window-zones span:nth-child(2){background:#d7e8c9;color:#3c6246}
+.е03-window-zones span:nth-child(3){background:#a5d3a8;color:#1f5637}
+.е03-window-marker{display:block;margin:2px 0 9px;color:#246746;font-size:11px;font-weight:700}
+.е03-window-marker.acceptable{margin-left:25%}
+.е03-window-marker.core{margin-left:50%}
+.е03-sowing-window>small{display:block;color:#70806f;font-size:11px;line-height:1.4}
+.е03-weather-reading{display:grid;gap:5px;margin:12px 0;padding:10px;border-left:3px solid #75a888;background:#edf5ed;color:#3c624b;font-size:11px}
+.е03-weather-reading small{font-size:10px;line-height:1.45;color:#5b6d60}
+.е03-table-scroll{overflow-x:auto}
+@media(max-width:650px){.е03-supported-money{grid-template-columns:repeat(2,minmax(0,1fr))}.е03-window-zones span{font-size:9px;padding:8px 2px}}
 .е03-selected-event-summary{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:12px;font-size:13px}.е03-selected-event-summary>span{padding:6px 9px;background:#eaf1e5;border-radius:6px}.е03-selected-event-summary>.е03-index-scope{background:#f1f3ef;color:#67776d}.е03-selected-event-summary button{font:inherit;border:1px solid #b8cdb8;background:#fff;color:#285e40;border-radius:6px;padding:6px 9px;cursor:pointer}.е03-consultation dl{margin:0}.е03-consultation dl>div{display:grid;grid-template-columns:165px 1fr;gap:12px;padding:10px 0;border-top:1px solid #e3eae0}.е03-consultation dt{font-size:13px;font-weight:700;color:#315f43}.е03-consultation dd{margin:0;font-size:13px;line-height:1.6}.е03-new-workspace .е03-event-timeline-scroll b,.е03-new-workspace .е03-event-timeline-scroll span,.е03-new-workspace .е03-event-timeline-scroll em{font-size:12px}@media(max-width:650px){.е03-consultation dl>div{grid-template-columns:1fr;gap:4px}.е03-new-title{align-items:start}.е03-new-title .е03-field-nav{flex:none}}
 .е03-weather-plot{width:100%;display:block;margin:12px 0}.е03-weather-plot text{font:12px sans-serif;fill:#536e5e}.е03-weather-slider{display:block;font-size:13px}.е03-weather-slider input{display:block;width:100%;accent-color:#246b49;min-height:36px}[data-weather-readout]{display:block;padding:10px;margin-bottom:12px;background:#edf4e8;border-radius:7px;font-size:13px}
 /* D2 uses the existing field dossier and navigation. */
