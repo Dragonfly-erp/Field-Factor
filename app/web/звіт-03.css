@@ -907,7 +907,8 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
    стискається (розміри шрифтів не чіпаємо). */
 .е03-new-workspace .е03-new-title{margin-bottom:8px}
 .е03-new-workspace .е03-new-tabs{margin-bottom:8px;padding:3px}
-.е03-new-workspace .е03-money-heading{margin-bottom:6px}
+.е03-new-workspace .е03-money-heading{margin-bottom:4px;padding-top:10px;padding-bottom:8px}
+.е03-new-workspace .е03-decision-layout{padding-top:8px}
 .е03-new-workspace .е03-new-season-picker{margin-top:0}
 
 /* ── КАТЕГОРІЯ СТРОКУ СІВБИ ──────────────────────────────────────────
