@@ -216,7 +216,55 @@ def статус_репозиторію():
     if r.returncode == 0 and відповідь in ("true", "false"):
         return відповідь == "true", "gh api repos/{owner}/{repo} → private=%s" % відповідь
     причина = (r.stderr or "").strip().splitlines()
-    return None, "спитати не вдалось: %s" % (причина[-1] if причина else "gh не відповів")
+    # `gh` — не єдиний авторизований спосіб спитати. Коли його немає або
+    # він не залогінений, лишається та сама облікова довіреність, якою
+    # git уже ходить у цей самий remote. Це НЕ послаблення: умова та
+    # сама, `private == true`, і недоведеність так само лишається
+    # недоведеністю. Токен нікуди не друкується й нікуди не їде, крім
+    # api.github.com.
+    приватний, як = _приватність_через_git_credential()
+    if приватний is not None:
+        return приватний, як
+    return None, "спитати не вдалось: %s; %s" % (
+        причина[-1] if причина else "gh не відповів", як)
+
+
+def _приватність_через_git_credential():
+    """Запитати GitHub API довіреністю, якою git ходить у цей remote."""
+    import json as _json
+    import urllib.error
+    import urllib.request
+
+    r = subprocess.run(["git", "remote", "get-url", "origin"], cwd=КОРІНЬ,
+                       capture_output=True, text=True, encoding="utf-8")
+    remote = (r.stdout or "").strip()
+    m = re.search(r"github\.com[:/]+([^/]+)/(.+?)(?:\.git)?$", remote)
+    if r.returncode != 0 or not m:
+        return None, "origin не вказує на github.com"
+    власник, назва = m.group(1), m.group(2)
+    c = subprocess.run(["git", "credential", "fill"], cwd=КОРІНЬ,
+                       input="protocol=https\nhost=github.com\n\n",
+                       capture_output=True, text=True, encoding="utf-8")
+    токен = None
+    for рядок in (c.stdout or "").splitlines():
+        if рядок.startswith("password="):
+            токен = рядок.split("=", 1)[1]
+    if not токен:
+        return None, "збереженої довіреності git для github.com немає"
+    запит = urllib.request.Request(
+        "https://api.github.com/repos/%s/%s" % (власник, назва))
+    запит.add_header("Authorization", "Bearer " + токен)
+    запит.add_header("Accept", "application/vnd.github+json")
+    запит.add_header("User-Agent", "fieldfactor-privacy-gate")
+    try:
+        with urllib.request.urlopen(запит, timeout=60) as відповідь:
+            дані = _json.loads(відповідь.read().decode("utf-8"))
+    except (urllib.error.URLError, ValueError, OSError) as помилка:
+        return None, "git credential → API не відповів: %s" % type(помилка).__name__
+    if not isinstance(дані.get("private"), bool):
+        return None, "API не повернув поле private"
+    return дані["private"], ("git credential → api.github.com/repos/%s/%s → private=%s"
+                             % (власник, назва, str(дані["private"]).lower()))
 
 
 def _git(аргументи):
