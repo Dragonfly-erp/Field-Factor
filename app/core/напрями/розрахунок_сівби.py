@@ -6,6 +6,7 @@ This module produces physical scenarios; money remains in гроші_сівби.
 All dates, comparison choices and weather windows stay server-side.
 """
 from datetime import date, timedelta
+from pathlib import Path
 import math
 import statistics
 import hashlib
@@ -42,6 +43,15 @@ class Evaluator:
 
     def __init__(self, temp_shift=0, gdd_shift=0):
         bundle = profiles.погоджені_числа()
+        carrier = json.loads((Path(__file__).parent / 'params/d2_low_boundary_penalty_v1.json').read_text('utf-8'))
+        self.boundary_penalty_enabled = (
+            carrier.get('status') == 'OWNER_APPROVED_LOW'
+            and carrier.get('id') == 'D2_LOW_BOUNDARY_PENALTY_V1'
+            and carrier.get('rule') == 'HOLD_LAST_APPROVED_KNOT'
+            and carrier.get('rules_sha256') == bundle['rules_sha256']
+            and carrier.get('guards_sha256') == bundle['guards_sha256']
+            and carrier.get('boundary_days') == bundle['rules']['settings']['response_max_days'])
+        self.boundary_penalty_calls = 0
         self.CFG = bundle['rules']
         self.P = {p['id']: dict(p) for p in self.CFG['profiles']}
         self.K = self.CFG['settings']
@@ -221,8 +231,13 @@ class Evaluator:
         return {'state': 'CORE' if c <= d <= ce else 'ACCEPTABLE', 'penalty': False, 'side': 'inside', 'distance_days': 0}
 
     def L(self, crop, side, d, severity='central'):
-        if not self.finite(d) or d < 0 or d > self.K['response_max_days']:
+        if not self.finite(d) or d < 0:
             raise ValueError('OUT_OF_EXPERT_DOMAIN')
+        if d > self.K['response_max_days']:
+            if not self.boundary_penalty_enabled:
+                raise ValueError('OUT_OF_EXPERT_DOMAIN')
+            d = self.K['response_max_days']
+            self.boundary_penalty_calls += 1
         if side == 'inside':
             return 0.0
         nodes = [0.0] + self.P[crop][side]

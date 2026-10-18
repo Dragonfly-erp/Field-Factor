@@ -1,0 +1,14 @@
+{
+  "id": "D2_LOW_BOUNDARY_PENALTY_V1",
+  "decision": "DEC-051",
+  "status": "OWNER_APPROVED_LOW",
+  "approved_on": "2026-10-18",
+  "owner_reply": "call_bc2c89641e074ca7aaa9624d42acdecc",
+  "rules_sha256": "3c0811fb1f99b2fe8623b0bde8126e9aaa29ac11997c2e73334fccbeecdef2a6",
+  "guards_sha256": "def01d6291b0dadd341fb8254455044f01f06c58789a8f340d669269e2ac3a16",
+  "rule": "HOLD_LAST_APPROVED_KNOT",
+  "boundary_days": 21,
+  "scope": "EXTERNAL_PAST_AND_INDEPENDENT_FUTURE_SOWING_SCENARIOS",
+  "is_empirically_validated_extension": false,
+  "missing_inputs_become_zero": false
+}

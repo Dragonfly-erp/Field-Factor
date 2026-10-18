@@ -121,6 +121,7 @@ import re
     "scenario_mode": КОД, "is_forecast": ЛОГІЧНЕ,
     "range_complete": ЛОГІЧНЕ, "area_state": КОД,
     "critical_unknown_count": ЧИСЛО,
+    "response_extension_rule": КОД,
     "low": ЧИСЛО, "central": ЧИСЛО, "high": ЧИСЛО,
     "units": КОД, "sign_is_actual_minus_reference": ЛОГІЧНЕ,
     "evidence_origin": КОД, "evidence_class": КОД,
@@ -588,6 +589,8 @@ def клітинка(вміст):
     якщо.update(опис_бази(в.get("baseline")))
     codes = list(dict.fromkeys([*(якщо.get('blockers') or []), якщо.get('reason')]))
     якщо['reason_text'] = ' '.join(ФРАЗИ_ПРИЧИН[c] for c in codes if c in ФРАЗИ_ПРИЧИН)
+    if якщо.get('response_extension_rule') == 'D2_LOW_BOUNDARY_PENALTY_V1':
+        якщо['reason_text'] = (якщо['reason_text'] + ' За великих відхилень штраф обмежено останнім погодженим рівнем. Це експертне припущення, не виміряна втрата врожаю.').strip()
     якщо["value_is_absent_not_zero"] = (
         якщо.get("value_t_ha") is None
         and якщо.get("value_uah_per_ha") is None
