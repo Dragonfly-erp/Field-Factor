@@ -85,6 +85,9 @@ on:
       - "tests/check_screen03_card_in_a_real_browser.js"
       - "tests/check_screen03_component_card_probe.js"
       - "tests/check_screen03_product_walk.js"
+      - "tests/check_screen03_final_browser.js"
+      - "tests/check_screen03_new_money_workspace.js"
+      - "перевірки/test_screen03_observations.py"
       - "перевірки/еталон_d1.py"
       - "перевірки/генератор_генотипних_пар.py"
       - "перевірки/генератор_мтн.py"
@@ -149,6 +152,13 @@ jobs:
         run: |
           if FF_BROWSER_REQUIRED=1 node tests/check_screen03_rate_release_browser.js; then
             echo "Required browser test accepted missing inputs"
+            exit 1
+          fi
+      - name: SMOKE ONLY - private Screen03 walk requires explicit runtime and evidence inputs
+        run: |
+          node --check tests/check_screen03_final_browser.js
+          if node tests/check_screen03_final_browser.js; then
+            echo "Private Screen03 browser test accepted missing inputs"
             exit 1
           fi
       - name: Owner v2 independent anchors and applicability boundaries
