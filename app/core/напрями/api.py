@@ -345,10 +345,17 @@ def когорта(корінь_картотеки, ключ=None, оновит�
         }
         вантаж["source_fingerprint"] = відпечаток
         from . import історія_оцінок
+        import pathlib as _pathlib
+        # Походження береться з того самого джерела, що підписує payload
+        # і проходить сторожу паспарта, а не з окремого способу дізнатись SHA.
+        _провенанс = історія_оцінок.провенанс(
+            _pathlib.Path(__file__).resolve().parents[3],
+            (вантаж['contract'] or {}).get('version'))
         try:
             вантаж['assessment_archive'] = {
                 'state': 'SAVED',
-                **історія_оцінок.save(корінь_картотеки, farm, дані.знімок, за_кодом)}
+                **історія_оцінок.save(корінь_картотеки, farm, дані.знімок,
+                                      за_кодом, _провенанс)}
         except (OSError, ValueError):
             # Archive failure must be visible without erasing an otherwise
             # valid current calculation or pretending the old revision exists.

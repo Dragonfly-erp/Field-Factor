@@ -143,5 +143,90 @@ class AssessmentArchiveIntegration(cache_fixture.КешЗнаєПроЗміну�
         self.assertEqual(result['екран_03']['assessment_revision']['state'], 'ASSESSMENT_ARCHIVE_WRITE_FAILED')
 
 
+class ПровенансРевізії(unittest.TestCase):
+    """Нова оцінка знає, яким кодом її пораховано; стара не бреше про це."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix='ff_prov_')
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.env = patch.dict('os.environ',
+                              {'FF_SCREEN03_HISTORY_ROOT': str(self.root / 'archive')})
+        self.env.start()
+        self.addCleanup(self.env.stop)
+        self.catalog = self.root / 'catalog'
+        self.catalog.mkdir()
+        self.fields = {'f-1': {'canonical_field_id': 'f-1', 'farm': 'Ф', 'x': 1}}
+
+    def _save(self, provenance):
+        return archive.save(str(self.catalog), 'Ф', 'знімок-1', self.fields, provenance)
+
+    def test_нова_оцінка_несе_код_метод_і_знімок_окремо(self):
+        prov = {'code_commit': 'a' * 40, 'method_version': 'screen03/1.2.0',
+                'code_commit_state': 'RECORDED'}
+        d = self._save(prov)
+        self.assertEqual(d['schema'], archive.SCHEMA)
+        self.assertEqual(d['provenance']['code_commit'], 'a' * 40)
+        self.assertEqual(d['provenance']['method_version'], 'screen03/1.2.0')
+        # Знімок даних лишається ОКРЕМИМ полем, не частиною провенансу.
+        self.assertEqual(d['input_snapshot_id'], 'знімок-1')
+        self.assertNotIn('input_snapshot_id', d['provenance'])
+
+    def test_інший_код_на_тих_самих_даних_дає_іншу_ревізію(self):
+        a = self._save({'code_commit': 'a' * 40, 'method_version': 'm',
+                        'code_commit_state': 'RECORDED'})
+        b = self._save({'code_commit': 'b' * 40, 'method_version': 'm',
+                        'code_commit_state': 'RECORDED'})
+        self.assertNotEqual(a['revision_id'], b['revision_id'])
+
+    def test_читання_і_повторне_читання_зберігають_провенанс(self):
+        prov = {'code_commit': 'c' * 40, 'method_version': 'm',
+                'code_commit_state': 'RECORDED'}
+        saved = self._save(prov)
+        payload, d = archive.read(str(self.catalog), 'Ф', 'f-1', saved['revision_id'])
+        self.assertEqual(payload['canonical_field_id'], 'f-1')
+        self.assertEqual(d['provenance']['code_commit'], 'c' * 40)
+        again = archive.revisions(str(self.catalog), 'Ф', 'f-1')
+        self.assertEqual(again[0]['provenance']['code_commit'], 'c' * 40)
+
+    def test_запис_старої_схеми_читається_і_НЕ_отримує_чужої_версії(self):
+        """Ревізія v1 лишається читомою, а версія позначається відсутньою."""
+        root = archive._root(str(self.catalog), 'Ф')
+        objects = {}
+        for field, payload in self.fields.items():
+            content = archive._bytes(payload)
+            digest = archive._sha(content)
+            archive._publish(root / 'objects' / (digest + '.json.gz'), content,
+                             compressed=True)
+            objects[field] = digest
+        identity = {'schema': archive.SCHEMA_V1, 'farm': 'Ф',
+                    'snapshot': 'старий-знімок', 'field_objects': objects}
+        revision = archive._sha(archive._bytes(identity))
+        manifest = dict(identity, recorded_at='2026-01-01T00:00:00+00:00')
+        archive._publish(root / 'revisions' / (revision + '.json'),
+                         archive._bytes(manifest))
+
+        payload, d = archive.read(str(self.catalog), 'Ф', 'f-1', revision)
+        self.assertEqual(payload['canonical_field_id'], 'f-1')
+        self.assertEqual(d['schema'], archive.SCHEMA_V1)
+        self.assertIsNone(d['provenance']['code_commit'])
+        self.assertEqual(d['provenance']['code_commit_state'],
+                         archive.ПРОВЕНАНС_НЕВІДОМИЙ)
+        self.assertTrue(d['not_of_the_application_reading_it_now'])
+
+    def test_провенанс_береться_з_ідентичності_випуску_а_не_вигадується(self):
+        корінь = Path(__file__).resolve().parents[1]
+        p = archive.провенанс(корінь, 'screen03/1.2.0')
+        self.assertEqual(p['method_version'], 'screen03/1.2.0')
+        self.assertIn(p['code_commit_state'], ('RECORDED', archive.ПРОВЕНАНС_НЕВІДОМИЙ))
+        self.assertTrue(p['code_version_is_not_the_method_version'])
+
+    def test_збереження_без_провенансу_не_вдає_що_версія_відома(self):
+        d = archive.save(str(self.catalog), 'Ф', 'знімок-1', self.fields)
+        self.assertIsNone(d['provenance']['code_commit'])
+        self.assertEqual(d['provenance']['code_commit_state'],
+                         archive.ПРОВЕНАНС_НЕВІДОМИЙ)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -14,9 +14,51 @@ import tempfile
 import threading
 from datetime import datetime, timezone
 
-SCHEMA = 'fieldfactor.assessment-history/v1'
+# ── ВЕРСІЯ СХЕМИ · ПИШЕМО v2, ЧИТАЄМО ОБИДВІ ─────────────────────────────
+#
+# v1 не мав де сказати, ЯКИМ кодом пораховано збережену оцінку: у ньому
+# був лише знімок вхідних даних. Тому архівна оцінка не відрізнялась від
+# такої самої, порахованої іншою версією методу.
+#
+# v2 додає провенанс до ТОЖСАМОСТІ ревізії, а не збоку: оцінка є функцією
+# і даних, і коду, тож дві різні версії коду на тих самих даних мусять
+# дати різні ревізії. Старі файли від цього не ламаються — їхній хеш
+# рахується з їхнього ж вмісту, і читання v1 лишається дозволеним.
+#
+# Історичні записи НЕ перепідписуються: у них провенанс просто відсутній,
+# і дескриптор каже це прямо, а не підставляє сьогоднішню версію.
+SCHEMA = 'fieldfactor.assessment-history/v2'
+SCHEMA_V1 = 'fieldfactor.assessment-history/v1'
+СХЕМИ_ДЛЯ_ЧИТАННЯ = (SCHEMA_V1, SCHEMA)
+ПРОВЕНАНС_НЕВІДОМИЙ = 'UNKNOWN_NOT_RECORDED_BY_THIS_SCHEMA'
 _LOCK = threading.RLock()
 _ID = re.compile(r'^[0-9a-f]{64}$')
+
+
+def провенанс(корінь_пакета, контракт_версія=None):
+    """Походження розрахунку · три РІЗНІ речі, і їх не змішують.
+
+    `code_commit` — версія програми, яка рахувала;
+    `method_version` — версія контракту напрямів (методика й параметри);
+    `input_snapshot_id` — знімок вхідних даних, і він уже є окремо.
+
+    Джерело ідентичності випуску тут не вигадується: береться те саме
+    `release_identity.code_commit`, що підписує payload і проходить
+    сторожу паспорта.
+    """
+    from app.core import release_identity
+
+    try:
+        коміт = release_identity.code_commit(корінь_пакета)
+    except (ValueError, OSError):
+        коміт = None
+    return {
+        'code_commit': коміт,
+        'method_version': контракт_версія,
+        'code_commit_state': 'RECORDED' if коміт else ПРОВЕНАНС_НЕВІДОМИЙ,
+        'code_version_is_not_the_method_version': True,
+        'neither_is_the_input_snapshot': True,
+    }
 
 
 def _bytes(value):
@@ -86,19 +128,33 @@ def _manifest(root, revision, farm):
     if not isinstance(value, dict) or not isinstance(value.get('field_objects'), dict) or not isinstance(value.get('recorded_at'), str):
         raise ValueError('ASSESSMENT_ARCHIVE_INVALID_MANIFEST')
     identity = {k: v for k, v in value.items() if k != 'recorded_at'}
-    if value.get('schema') != SCHEMA or value.get('farm') != farm or _sha(_bytes(identity)) != revision:
+    if (value.get('schema') not in СХЕМИ_ДЛЯ_ЧИТАННЯ or value.get('farm') != farm
+            or _sha(_bytes(identity)) != revision):
         raise ValueError('ASSESSMENT_ARCHIVE_INTEGRITY_ERROR')
     return value
 
 
 def _descriptor(revision, value):
-    return {'schema': SCHEMA, 'revision_id': revision,
+    # Провенанс віддається таким, яким він ЗАПИСАНИЙ. Запис без нього —
+    # це запис попередньої схеми, і дескриптор каже саме це, а не
+    # підставляє версію застосунку, який його сьогодні читає.
+    записаний = value.get('provenance')
+    провенанс_поле = записаний if isinstance(записаний, dict) else {
+        'code_commit': None,
+        'method_version': None,
+        'code_commit_state': ПРОВЕНАНС_НЕВІДОМИЙ,
+        'why': 'ревізію збережено схемою, яка версії коду не записувала',
+    }
+    return {'schema': value.get('schema', SCHEMA_V1), 'revision_id': revision,
             'input_snapshot_id': value['snapshot'], 'recorded_at': value['recorded_at'],
             'field_count': len(value['field_objects']),
-            'recorded_at_is_assessment_archive_time': True}
+            'recorded_at_is_assessment_archive_time': True,
+            'provenance': провенанс_поле,
+            'provenance_is_of_the_run_that_produced_it': True,
+            'not_of_the_application_reading_it_now': True}
 
 
-def save(catalog, farm, snapshot, fields):
+def save(catalog, farm, snapshot, fields, provenance=None):
     """Save all produced fields before a newer cohort can replace the cache."""
     root = _root(catalog, farm)
     objects = {}
@@ -112,7 +168,13 @@ def save(catalog, farm, snapshot, fields):
             digest = _sha(content)
             _publish(root / 'objects' / (digest + '.json.gz'), content, compressed=True)
             objects[field] = digest
-        identity = {'schema': SCHEMA, 'farm': farm, 'snapshot': snapshot, 'field_objects': objects}
+        # Провенанс входить у ТОЖСАМІСТЬ: та сама когорта, порахована
+        # іншою версією коду, — інша ревізія, а не мовчазний дублікат.
+        identity = {'schema': SCHEMA, 'farm': farm, 'snapshot': snapshot,
+                    'field_objects': objects,
+                    'provenance': provenance if isinstance(provenance, dict) else {
+                        'code_commit': None, 'method_version': None,
+                        'code_commit_state': ПРОВЕНАНС_НЕВІДОМИЙ}}
         revision = _sha(_bytes(identity))
         manifest = dict(identity, recorded_at=datetime.now(timezone.utc).isoformat())
         _publish(root / 'revisions' / (revision + '.json'), _bytes(manifest))

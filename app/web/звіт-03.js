@@ -980,10 +980,18 @@ window.Фактор03 = (() => {
     // Capture exactly the displayed revision and logical event synchronously.
     // No request or default-to-latest fallback can replace this selection.
     return JSON.parse(JSON.stringify({
-      schema:'fieldfactor.selected-assessment-export/v1',
+      // v2: експорт несе походження САМЕ обраної оцінки — воно лежить
+      // у descriptor.provenance і належить прогону, який її порахував,
+      // а не застосунку, що її сьогодні вивантажує. Для архівної оцінки
+      // це провенанс її ревізії; для записів старої схеми — явна
+      // відсутність, не сьогоднішній SHA.
+      schema:'fieldfactor.selected-assessment-export/v2',
       exported_at:new Date().toISOString(),
       assessment_mode:state.assessmentRevision?'ARCHIVED':'CURRENT_DISPLAYED',
       assessment_revision:descriptor,source_revision:payload.source_revision||null,
+      provenance:descriptor?.provenance||{code_commit:null,method_version:null,
+        code_commit_state:'UNKNOWN_NOT_RECORDED_BY_THIS_SCHEMA'},
+      provenance_is_of_the_run_that_produced_the_assessment:true,
       input_snapshot_id:payload.data_snapshot_id||binding.event.input_snapshot_id||null,
       selection_mode:state.eventSelectionMode,selected_event:binding.event,
       season_assessment:season,d2_projection:d2.projection,
