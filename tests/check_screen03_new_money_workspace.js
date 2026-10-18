@@ -55,6 +55,15 @@ const physicalOnly={direction_key:'sowing',component_assessments:{d2_client_proj
 const physicalHtml=ctx.moneyQuadMarkup(physicalOnly);
 assert.match(physicalHtml,/-0,12<i>т\/га<\/i>/,'physical result survives when money is unavailable');
 assert.match(physicalHtml,/Ціни для події немає/);
+const compact=ctx.supportedMoneyMarkup(d2);
+assert.equal((compact.match(/<section class="е03-money-quad-cell/g)||[]).length,2);
+assert.equal((compact.match(/<details/g)||[]).length,1,'all unavailable channels share one disclosure');
+assert(compact.includes('експертна модель'));
+assert(compact.includes('Немає власної оцінки'));
+const zeroCompact=ctx.supportedMoneyMarkup(d1);
+assert.match(zeroCompact,/money-zero money-high/);
+assert.match(zeroCompact,/0 грн\/га/);
+assert.match(ctx.supportedMoneyMarkup(physicalOnly),/-0,12 т\/га/);
 
 ctx.state={decisionGroup:'hybrid'};
 ctx.selectedEventBinding=payload=>payload.event_bindings[0];
@@ -80,12 +89,14 @@ const timelinePayload={event_bindings:[event(2026,0),event(2021,1)],seasons:[
 const timeline=ctx.newPetalEventTimeline(timelinePayload);
 assert.match(timeline,/2021 · Ріпак озимий/);
 assert.match(timeline,/2 із 4 грошових оцінок/);
-assert.match(timeline,/Є числова оцінка за 2021 рік/);
+assert.match(timeline,/Обрана подія/);
+assert(!timeline.includes('Є числова оцінка за'),'do not promote older years because they have money');
 assert.match(timeline,/data-f03-event="event-2021"/);
 assert(!timeline.includes('−2077.33'),'timeline counts independent assessments rather than combining them');
 
 assert.match(source,/function newWorkspace\(\) \{\s*if\(state\.tab!=='money'\)return '';/);
-assert.match(source,/state\.tab==='money'\?`\$\{newWorkspace\(\)\}/);
-assert.match(source,/Старий екран/);
+assert.match(source,/основне:state\.tab==='money'\?newWorkspace\(\):/);
+assert(!source.includes('<span>Старий екран</span>'));
+assert.match(source,/function legacyGroupedMoney/,'legacy code remains recoverable');
 assert.match(css,/\.е03-new-main\.is-field-list-collapsed\{grid-template-columns:48px minmax\(0,1fr\)/);
-console.log('PASS: new money workspace keeps four independent D1/D2 readings, zero vs absence, old screen and full-width collapse');
+console.log('PASS: one visible money workspace, retained legacy source, independent readings, zero vs absence and full-width collapse');

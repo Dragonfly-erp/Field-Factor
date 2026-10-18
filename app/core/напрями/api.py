@@ -324,6 +324,7 @@ def когорта(корінь_картотеки, ключ=None, оновит�
         if _відпечаток_джерел(корінь_картотеки, farm, прогін) != відпечаток:
             return "SOURCES_CHANGED_DURING_EVALUATION", None
         вантаж = {
+            "_analysis_data": дані,
             "farm": farm,
             "snapshot": дані.знімок,
             "masks": маски,
@@ -571,6 +572,19 @@ def поле(корінь_картотеки, поле_ід, ключ=None):
             "знімок": вантаж["snapshot"],
             "екран_03": dict(знайдене, assessment_revision=вантаж.get('assessment_archive'),
                              source_revision=_source_token(вантаж['source_fingerprint']))}
+
+
+def аналітика_події(корінь, поле_ід, подія, ключ=None, revision=None):
+    """Separate observation DTO; the private model context is never serialized."""
+    from .аналітика_події import build
+    state, cargo = когорта(корінь, ключ)
+    if cargo is None:
+        return {'є': False, 'стан': state}
+    token = _source_token(cargo['source_fingerprint'])
+    if not revision or revision != token:
+        return {'є': False, 'стан': 'SOURCE_REVISION_MISMATCH'}
+    code, _ = розвʼязати(cargo, поле_ід, корінь)
+    return build(cargo['_analysis_data'], cargo['by_private_id'], code, подія, cargo['snapshot'], token)
 
 
 def історія_поля(корінь_картотеки, поле_ід, ключ=None, ревізія=None):

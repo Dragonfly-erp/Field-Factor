@@ -230,9 +230,20 @@ const маска = н => `поле бази №${н}`;
     + 'вкладки зі сторінки: %s', екран.fields, екран.tabs.join(' → '));
 
   /* ── 2 · ВИБІР ПОЛЯ, ПЕРЕХІД НА ІНШЕ, ЗМІНА КОНТЕКСТУ ───────────── */
+  const openEvidence = async () => {
+    // The final workspace deliberately keeps methods and archives collapsed.
+    // Exercise their native disclosure controls before inspecting old contracts.
+    for(let i=0;i<80;i++) {
+      const summaries=стор.locator('[data-screen03-new] details:not([open]) > summary:visible');
+      if(!await summaries.count())break;
+      await summaries.first().click();
+    }
+  };
   const клік = async (сел, пауза = 900) => {
+    await openEvidence();
     await стор.click(сел);
     await стор.waitForTimeout(пауза);
+    await openEvidence();
   };
   const заголовок = () => стор.evaluate(() =>
     (document.querySelector('.е03-field-head h2') || {}).innerText || '');
@@ -253,7 +264,7 @@ const маска = н => `поле бази №${н}`;
   const обрана = () => стор.evaluate(() => {
     const b = document.querySelector('[data-f03-tab][aria-selected="true"]');
     return {tab: b && b.getAttribute('data-f03-tab'),
-            len: ((document.querySelector('.е03-tab-body') || {}).innerText
+            len: ((document.querySelector('.е03-new-focus,.е03-tab-body') || {}).innerText
                   || '').length};
   });
   const тіла = {};
@@ -331,7 +342,7 @@ const маска = н => `поле бази №${н}`;
   /* DEC-049: поточна D1 відкриває норму одразу, генотип відкладений.
      Перевіряємо саме видимі клітини й дані того самого поля/сезону/культури. */
   await клік('[data-f03-group="hybrid"]', 800);
-  const зріз = () => стор.evaluate(() => {
+  const зріз = async () => { await openEvidence(); return стор.evaluate(() => {
     const root = document.querySelector('.е03-direction-detail');
     return {
       текст: root ? root.innerText : '',
@@ -347,7 +358,7 @@ const маска = н => `поле бази №${н}`;
       refkind: document.querySelector('.е03-expert-refkind')?.innerText || '',
       noref: document.querySelector('.е03-expert-noref')?.innerText || '',
     };
-  });
+  }); };
   const норма = await зріз();
   assert.strictEqual(норма.title, 'Норма висіву');
   assert.strictEqual(норма.geno, 0, 'відкладена генотипна матриця не показується');
@@ -357,8 +368,8 @@ const маска = н => `поле бази №${н}`;
   assert.strictEqual(норма.poles.length, 2);
   assert.match(норма.poles[0], /Минул/);
   assert.match(норма.poles[1], /Майбутн/);
-  assert.match(норма.текст, /Генотип і каталоги відкладено/);
-  assert.match(норма.текст, /Чотири клітини не складаються/);
+  assert.match(норма.текст, /Норма висіву аналізується окремо від гібриду/);
+  assert.match(норма.текст, /не підсумовуються|не складаються/);
   console.log('5 · DEC-049: одразу норма, чотири клітини, генотип відкладений');
 
   for (const cell of норма.cells) {
@@ -506,7 +517,7 @@ const маска = н => `поле бази №${н}`;
     assert(await на_сезон(c.н, c.season, c.crop));
     await клік('[data-f03-group="hybrid"]', 300);
     const selected = стор.locator('.е03-season-picker [data-f03-event][aria-pressed="true"]');
-    const selectedText = await selected.innerText();
+    const selectedText = await selected.first().innerText();
     assert(selectedText.includes(String(c.season)), 'вибрана подія повинна показувати свій сезон');
     assert(selectedText.includes(c.crop), 'вибрана подія повинна показувати свою культуру');
     const shown = await зріз();
@@ -603,10 +614,11 @@ const маска = н => `поле бази №${н}`;
     assert(!/PRIVATE_REVIEW|PRIVATE_WINDOW_REVIEW_NOTES|candidate_windows/.test(JSON.stringify(reviewed)));
     await клік('[data-f03-view="HISTORICAL_PORTRAIT"]',100);
     const reviewPanel=стор.locator('[data-sowing-review-history]');await reviewPanel.waitFor();
-    await reviewPanel.locator('summary').click();
+    if(await reviewPanel.getAttribute('open')===null)await reviewPanel.locator('summary').click();
     assert((await reviewPanel.innerText()).includes('Спостереження для розгляду'));
     assert((await reviewPanel.innerText()).includes('Джерел: 1'));
     await reviewPanel.locator('[data-f03-event]').click();
+    await openEvidence();
     assert((await стор.locator('.е03-d2-context').innerText()).includes('2026'));
     const beforeReview=await (await fetch(з_господарством('екран-03-історія',{
       поле:fieldId,ревізія:automatic.assessment_revision.revision_id}))).json();
