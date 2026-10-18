@@ -427,6 +427,14 @@ def _підключити_числа(block, target, data, event=None, daily=None
                 'weather_context_state': 'CLIMATE_CONDITIONAL',
                 'admissible_weather_years': horizon['n'],
                 'missing_profile_parameters': [], 'blockers': [], 'why_not_established': []})
+            # The same rounded historical horizon used by classify(), not a
+            # selected alternative date or a future policy/planner output.
+            dates = [engine.actual_day(v, date.fromisoformat(day).year).isoformat()
+                     for v in horizon['bounds']]
+            block['J'].update(dict(zip(
+                ('assessed_acceptable_from', 'assessed_core_from',
+                 'assessed_core_to', 'assessed_acceptable_to'), dates)))
+            block['J']['assessed_window_basis'] = 'PRIOR_WEATHER_SELECTED_HORIZON'
             block['chain']['j_and_four_cells'] = 'APPROVED_NUMERICAL_PATH_CONNECTED'
             if not cls['penalty']:
                 _numeric_absence(block, 'S_external', 'NO_CONTRAST_NO_PENALTY')

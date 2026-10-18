@@ -105,6 +105,10 @@ import re
     "why_not_established": КОДИ, "blockers": КОДИ,
     "weather_context_state": КОД, "working_horizon_state": КОД,
     "boundaries_state": КОД,
+    "assessed_acceptable_from": ДАТА, "assessed_core_from": ДАТА,
+    "assessed_core_to": ДАТА, "assessed_acceptable_to": ДАТА,
+    "assessed_window_basis": КОД,
+
     "missing_profile_parameters": ПАРАМЕТРИ,
     "admissible_weather_years": ЧИСЛО,
     # Складається тут. Внутрішній текст на цю адресу не копіюється.
@@ -163,6 +167,8 @@ import re
     "sowing_date.factual_interval.from",
     "sowing_date.factual_interval.to",
     "price.price_as_of",
+    "J.assessed_acceptable_from", "J.assessed_core_from",
+    "J.assessed_core_to", "J.assessed_acceptable_to",
 )
 
 # Імена, яких у клієнтській проєкції не буває НІКОЛИ. Перелік дозволеного
@@ -605,6 +611,24 @@ def проєкція(оцінка):
     ціна, в_ц = _взяти(о.get("price"), ЦІНА)
     ланки, в_л = _взяти(о.get("chain"), ЛАНКИ)
     готовність, в_г = _взяти(о.get("readiness"), ГОТОВНІСТЬ)
+    # The date permission is limited to the assessed recorded event. Reject
+    # incomplete, wrong-year, unordered or classification-inconsistent windows.
+    window_keys = ('assessed_acceptable_from', 'assessed_core_from',
+                   'assessed_core_to', 'assessed_acceptable_to')
+    window = [присуд.get(k) for k in window_keys]
+    factual = дата.get('factual_single_day')
+    valid = (isinstance(factual, str) and all(isinstance(v, str) for v in window)
+             and all(v[:4] == factual[:4] for v in window)
+             and window == sorted(window)
+             and присуд.get('boundaries_state') == 'BOUNDARIES_ESTABLISHED'
+             and присуд.get('assessed_window_basis') == 'PRIOR_WEATHER_SELECTED_HORIZON')
+    if valid:
+        kind = ('OUTSIDE' if factual < window[0] or factual > window[3]
+                else 'CORE' if window[1] <= factual <= window[2] else 'ACCEPTABLE')
+        valid = kind == присуд.get('class')
+    if not valid:
+        for key in (*window_keys, 'assessed_window_basis'):
+            присуд.pop(key, None)
     присуд.update(пояснення(присуд))
     вихід = {
         "module_version": ВЕРСІЯ,

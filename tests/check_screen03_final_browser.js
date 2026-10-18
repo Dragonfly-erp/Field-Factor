@@ -82,7 +82,13 @@ async function payload(id){const r=await fetch(`${base}/api/${encodeURIComponent
  await page.locator('[data-weather-day]').waitFor({timeout:180000});
  assert.equal(await page.locator('.е03-new-context .е03-supported-money .е03-money-quad-cell').count(),4,'All four independent D2 readings stay visible');
  assert.equal(await page.locator('.е03-sowing-window').count(),1,'D2 explains the factual date and timing class');
- assert((await page.locator('.е03-sowing-window').innerText()).includes('відхилення в днях не показуємо'),'Absent verified calendar bounds never become invented day offsets');
+ const windowText=await page.locator('.е03-sowing-window').innerText();
+ const chosenSeason=before.seasons[binding.season_index];
+ const windowJ=chosenSeason.directions.find(d=>d.direction_key==='sowing')?.component_assessments?.d2_client_projection?.J||{};
+ if(windowJ.assessed_core_from){
+   const fmt=d=>d.slice(8,10)+'.'+d.slice(5,7);
+   assert(windowText.includes(fmt(windowJ.assessed_core_from))&&windowText.includes(fmt(windowJ.assessed_core_to)),'Verified calendar bounds must be visible');
+ }else assert(windowText.includes('відхилення в днях не показуємо'),'Absent verified calendar bounds never become invented day offsets');
  assert((await page.locator('.е03-date-history').innerText()).includes('т/га'),'D2 history includes factual seasonal yields');
  assert.equal(await page.locator('.е03-weather-reading').count(),1,'Daily weather has a concise numeric reading');
  const weatherResponse=await fetch(`${base}/api/${encodeURIComponent('екран-03-аналітика-події')}?${new URLSearchParams({господарство:farm,поле:field,подія:event,джерело:before.source_revision})}`).then(r=>r.json());
