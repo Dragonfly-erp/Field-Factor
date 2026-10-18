@@ -1,0 +1,16 @@
+{
+  "id": "D2_SOY_CALENDAR_CEILING_V1",
+  "decision": "DEC-053",
+  "status": "OWNER_APPROVED_RULE",
+  "approved_on": "2026-10-18",
+  "crop": "SOY",
+  "last_acceptable_month_day": "05-10",
+  "rule": "POST_CEILING_IS_LATE_INDEPENDENT_OF_WEATHER",
+  "response": "EXISTING_APPROVED_LATE_CURVE_ONLY",
+  "numeric_application_state": "REVIEW_CANDIDATE",
+  "rules_sha256": "3c0811fb1f99b2fe8623b0bde8126e9aaa29ac11997c2e73334fccbeecdef2a6",
+  "guards_sha256": "def01d6291b0dadd341fb8254455044f01f06c58789a8f340d669269e2ac3a16",
+  "new_loss_coefficients": false,
+  "extend_profile_calendar_domain": false,
+  "missing_comparator_becomes_zero": false
+}
