@@ -87,6 +87,7 @@ const timelinePayload={event_bindings:[event(2026,0),event(2021,1)],seasons:[
     },
   }]},
 ]};
+for(const season of timelinePayload.seasons)season.directions[0].component_assessments.product_scope={version:'D1_RATE_RELEASE_DEC_049'};
 const timeline=ctx.newPetalEventTimeline(timelinePayload);
 assert.match(timeline,/2021 · Ріпак озимий/);
 assert.match(timeline,/2 із 4 грошових оцінок/);
@@ -138,3 +139,68 @@ for(const patch of [{money_withheld_because:'Ціну не підтвердже�
  Object.assign(blocked.component_assessments.rate_bipolar_2x2.past.EXTERNAL_LIBRARY_EVIDENCE.owner_money_valuation,patch);
  assert.equal(ctx.moneyQuadReadings(blocked)[1].value,null,'a qualified model scenario is required');
 }
+
+// DEC-041: complete range-only estimates survive the right-hand summary.
+const rangeCase=JSON.parse(massBefore);
+const rangeContext={state:'CONTEXT_COMMON_RANGE',all_admissible_variants_evaluated:true,
+ all_variants_numerically_supported:true,evidence_strength:'LOW',
+ conditional_money_valuation:{money_stream:'D1_CONTEXT_RANGE_CONDITIONAL_GROSS',
+ money_is_modelled_not_proven:true,evidence_strength:'LOW',signed_uah_per_ha:null,
+ signed_low_uah_per_ha:'-1200',signed_high_uah_per_ha:'0'}};
+const rangeCell=rangeCase.component_assessments.rate_bipolar_2x2.past.EXTERNAL_LIBRARY_EVIDENCE;
+rangeCell.owner_money_valuation.signed_uah_per_ha=null;
+rangeCell.context_scenarios=rangeContext;
+const untouched=JSON.stringify(rangeCase);
+const rangeRead=ctx.moneyQuadReadings(rangeCase)[1];
+assert.equal(rangeRead.value,null,'no invented centre');assert.equal(rangeRead.rangeOnly,true);
+for(const render of [ctx.supportedMoneyMarkup,ctx.moneyQuadMarkup]){
+ const h=render(rangeCase);
+ assert.match(h,/-1\s?200 … 0/);assert.match(h,/money-loss money-low/);
+ assert.match(h,/М1000 — припущення/);
+}
+assert.equal(JSON.stringify(rangeCase),untouched);
+for(const patch of [{state:'CONTEXT_SCENARIOS_DISAGREE'}, {all_admissible_variants_evaluated:false},
+ {all_variants_numerically_supported:false},{evidence_strength:'HIGH'}]){
+ const x=JSON.parse(untouched);Object.assign(x.component_assessments.rate_bipolar_2x2.past.EXTERNAL_LIBRARY_EVIDENCE.context_scenarios,patch);
+ assert.equal(ctx.moneyQuadReadings(x)[1].rangeOnly,false);
+}
+for(const patch of [{money_withheld_because:'Немає ціни'}, {signed_high_uah_per_ha:null},
+ {signed_high_uah_per_ha:-1500},{money_stream:'UNAPPROVED'}]){
+ const x=JSON.parse(untouched);Object.assign(x.component_assessments.rate_bipolar_2x2.past.EXTERNAL_LIBRARY_EVIDENCE.context_scenarios.conditional_money_valuation,patch);
+ assert.equal(ctx.moneyQuadReadings(x)[1].rangeOnly,false);
+}
+console.log('PASS: admitted complete LOW ranges shown without averaging, input mutation or bypassing money gates');
+
+// A no-penalty status never becomes a zero causal effect in the payload.
+for(const state of ['NO_MISMATCH_DETECTED','NEAR_BOUNDARY_NO_NUMERIC']){
+ const x=JSON.parse(massBefore),e=x.component_assessments.rate_expert_response;
+ e.recorded_rate=4000000;
+ const c=x.component_assessments.rate_bipolar_2x2.past.EXTERNAL_LIBRARY_EVIDENCE;
+ c.owner_money_valuation.signed_uah_per_ha=null;c.owner_expert_assessment={rule_id:'APPROVED',state};
+ const original=JSON.stringify(x),row=ctx.moneyQuadReadings(x)[1];
+ assert.equal(row.value,null);assert.equal(row.noPenalty,true);
+ assert.match(ctx.supportedMoneyMarkup(x),/Норма висіву в допустимих межах/);
+ assert.equal(JSON.stringify(x),original);
+ e.recorded_rate=null;assert.equal(ctx.moneyQuadReadings(x)[1].noPenalty,false);
+}
+const normalD2={direction_key:'sowing',component_assessments:{d2_client_projection:{
+ J:{class:'CORE',penalty_flag:'NO',blockers:[]},cells:{S_external:{
+ value_uah_per_ha:null,value_t_ha:null,approval_state:'OWNER_APPROVED_EXPERT_LOW',
+ reason:'NO_CONTRAST_NO_PENALTY',blockers:['NO_CONTRAST_NO_PENALTY']}}}}};
+const normalOriginal=JSON.stringify(normalD2);
+assert.equal(ctx.moneyQuadReadings(normalD2)[1].noPenalty,true);
+assert.equal(ctx.moneyQuadReadings(normalD2)[3].noPenalty,false,'past is not future');
+assert.match(ctx.supportedMoneyMarkup(normalD2),/Строк сівби в допустимих межах/);
+assert.equal(JSON.stringify(normalD2),normalOriginal);
+for(const patch of [{class:'UNKNOWN'},{penalty_flag:'YES'},{blockers:['MISSING_WEATHER']}]){
+ const x=JSON.parse(normalOriginal);Object.assign(x.component_assessments.d2_client_projection.J,patch);
+ assert.equal(ctx.moneyQuadReadings(x)[1].noPenalty,false);
+}
+console.log('PASS: normal-practice status separated from absent yield effects, source payload and future scenario unchanged');
+
+const intervalD2=JSON.parse(normalOriginal),ic=intervalD2.component_assessments.d2_client_projection.cells.S_external;
+Object.assign(ic,{state:'COMPUTED_INTERVAL_RANGE',reason:'INTERVAL_RANGE_ONLY',units:'UAH_PER_HA',range_complete:true,low:-300,high:-100,evidence_strength:'LOW'});
+assert.equal(ctx.moneyQuadReadings(intervalD2)[1].rangeOnly,true);
+assert.match(ctx.supportedMoneyMarkup(intervalD2),/-300 … -100/);
+ic.units='T_HA';assert.equal(ctx.moneyQuadReadings(intervalD2)[1].rangeOnly,false,'tonnes cannot be shown as hryvnias');
+ic.units='UAH_PER_HA';ic.range_complete=false;assert.equal(ctx.moneyQuadReadings(intervalD2)[1].rangeOnly,false);
