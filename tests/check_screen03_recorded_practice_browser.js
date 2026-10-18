@@ -1,10 +1,10 @@
 /* Real recorded practice must remain useful when a yield effect is absent. */
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {chromium}=require('playwright');
 const base=process.env.FF_SCREEN03_BASE,farm=process.env.FF_SCREEN03_FARM;
 const field=process.env.FF_SCREEN03_FIELD,out=process.env.FF_SCREEN03_EVIDENCE;
-assert(base&&farm&&field&&out,'Explicit runtime, farm, field and private evidence directory required');
+assert(base&&farm&&field&&out,'MISSING_EXPLICIT_PRIVATE_ACCEPTANCE_INPUTS: runtime, farm, field and evidence directory required');
+const {chromium}=require('playwright');
 const query=values=>new URLSearchParams({господарство:farm,поле:field,...values});
 const read=async(route,args={})=>{const r=await fetch(base+'/api/'+encodeURIComponent(route)+'?'+query(args));assert(r.ok);return r.json();};
 const compact=s=>s.replace(/\s/g,'');

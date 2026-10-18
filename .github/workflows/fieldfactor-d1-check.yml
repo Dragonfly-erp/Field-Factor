@@ -86,6 +86,7 @@ on:
       - "tests/check_screen03_component_card_probe.js"
       - "tests/check_screen03_product_walk.js"
       - "tests/check_screen03_final_browser.js"
+      - "tests/check_screen03_recorded_practice_browser.js"
       - "tests/check_screen03_new_money_workspace.js"
       - "перевірки/test_screen03_observations.py"
       - "перевірки/еталон_d1.py"
@@ -161,6 +162,15 @@ jobs:
             echo "Private Screen03 browser test accepted missing inputs"
             exit 1
           fi
+      - name: SMOKE ONLY - recorded practice requires explicit private acceptance inputs
+        run: |
+          node --check tests/check_screen03_recorded_practice_browser.js
+          if output=$(node tests/check_screen03_recorded_practice_browser.js 2>&1); then
+            echo "::error::Private browser acceptance must fail without its explicit inputs"
+            exit 1
+          fi
+          printf '%s\n' "$output" | grep -q 'MISSING_EXPLICIT_PRIVATE_ACCEPTANCE_INPUTS'
+          echo 'PASS input guard only; real private browser acceptance is not claimed'
       - name: Owner v2 independent anchors and applicability boundaries
         run: python -X utf8 -m unittest перевірки.test_d1_owner_v2
       - name: Rate release scope and documented corrections

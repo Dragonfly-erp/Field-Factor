@@ -136,3 +136,8 @@ Python-запусків у приватному receipt, а не автомат�
 модулів. Незалежний рев’юер отримав інший склад — 1 780. Для нового
 пакета авторитетні точний список `--list` та новий машинний receipt,
 а не ручний підбір під попереднє число. Старі докази не переписуються.
+
+
+### Recorded practice when yield attribution is absent
+
+`check_screen03_recorded_practice_browser.js` requires explicit `FF_SCREEN03_BASE`, `FF_SCREEN03_FARM`, `FF_SCREEN03_FIELD`, `FF_SCREEN03_EVIDENCE`, installed Playwright and Chrome. Use a private field with recorded norms and an expert reference. It checks actual API-to-table values, zero versus absence, same-event D1/D2, a separate seed-resource amount, model limits, weather and the existing pair/fact forms without saving changes. The CI smoke step verifies refusal without inputs; it is not private browser acceptance.
