@@ -381,11 +381,12 @@ jobs:
           python -X utf8 -m unittest discover -s tests -p test_d2_independent_acceptance.py
       - name: D2 R2.3 approved arithmetic, guards, local design and shared event
         run: |
-          python -X utf8 -m unittest перевірки.test_d2_r2_3 перевірки.test_d2_numeric_pipeline перевірки.test_d2_local_numeric перевірки.test_shared_event_portrait перевірки.test_assessment_history перевірки.test_sowing_review_history
+          python -X utf8 -m unittest перевірки.test_d2_r2_3 перевірки.test_d2_numeric_pipeline перевірки.test_d2_local_numeric перевірки.test_shared_event_portrait перевірки.test_assessment_history перевірки.test_sowing_review_history перевірки.test_screen03_observations
           node tests/check_d2_shared_selection.js
           node tests/check_assessment_history.js
           node tests/check_selected_assessment_export.js
           node tests/check_sowing_review_history.js
+          node tests/check_screen03_new_money_workspace.js
       - name: Nine-direction contract and tracked-artifact privacy gate
         run: python -X utf8 "перевірки/test_напрями_екрана_03.py"
       # ПРИВАТНІСТЬ ПО ВСІХ TRACKED-ФАЙЛАХ, А НЕ ЛИШЕ ПО ЗМІНЕНИХ.

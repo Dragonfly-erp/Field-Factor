@@ -40,7 +40,11 @@ html=c.rate({method_id:'OWN_RATE_CONDITIONAL_TRANSFER_V1',signed_t_ha:-.6,future
 for(const s of ['-0,6','Окрема основа: 6','Типовий','не призначення точної норми'])assert(html.includes(s),s);
 const g={conditional_money_policy:{},past:{INTERNAL_FARM_EVIDENCE:{conditional_money_valuation:money}},future:{INTERNAL_FARM_EVIDENCE:{conditional_money_valuation:{...money,signed_uah_per_ha:'-600'}}}};
 html=c.petal({direction_key:'hybrid',component_assessments:{rate_expert_response:{owner_matrix_version:'v2',past_assessment:{},future_assessment:{}},genotype_bipolar_2x2:g}});
-assert(html.includes('Генотип · умовна вартість різниці врожаю'));assert(html.includes('-600'));assert(html.includes('Оцінки не додаються'));
+// DEC-049: genotype remains available to its own renderer, but cannot lend
+// its amount to the rate petal. The genotype cells were checked above.
+assert(html.includes('Норма висіву'));
+assert(!html.includes('-600'));
+assert(!html.includes('Генотип · умовна вартість різниці врожаю'));
 html=c.scenarios({conditional_scenarios:[{is_d1_scenario:true,is_a_labelled_scenario:true,action_id:'action.select_hybrid',conditional_delta_y:-.6,signed_conditional_delta_y:-.6,unit:'t/ha',valuation_eligible:false,conditional_money_valuation:{...money,signed_uah_per_ha:'-600'},money_withheld_because:'OLD BAN'}]});
 assert(html.includes('окремий умовний розрахунок'));assert(html.includes('-600'));assert(!html.includes('OLD BAN'));
 html=c.money({...money,label_uk:'<script>unsafe</script>',price_provenance:{price_uah_t:1000,as_of_date:'<img src=x>'}});

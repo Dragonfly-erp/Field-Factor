@@ -119,8 +119,8 @@ const ПОВНИЙ={
 /* ── 1 · ПІДПИС СТОЇТЬ У ЗАГОЛОВКУ ───────────────────────────────── */
 const повний=context.__expert(напрям(ПОВНИЙ));
 const заголовок=повний.slice(повний.indexOf('<h4>'),повний.indexOf('</h4>'));
-assert(/умовна експертна оцінка · низька доказовість/.test(заголовок),
-  'the LOW expert label must stand in the heading, not in fine print below');
+assert(/Орієнтовна оцінка/.test(заголовок),
+  'the heading must explicitly identify an estimate rather than a measured effect');
 
 /* ── 2 · ПРИСУД СТОЇТЬ ПЕРШИМ, І ЦЕ ВІДПОВІДЬ НА ПИТАННЯ ─────────
    Власник питає не «що було б при 65 тисячах», а «для цих умов це

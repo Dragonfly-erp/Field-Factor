@@ -37,7 +37,7 @@ assert.strictEqual(c.scenarios({component_assessments:{rate_expert_response:e},c
   {component:'SEEDING_DENSITY',channel:'MODEL_RANGE_SENSITIVITY',conditional_delta_y:3}
 ]}),'');
 html=c.child({direction_key:'hybrid',component_assessments:{rate_expert_response:e,rate_bipolar_2x2:{}}});
-assert(html.includes('Експертну LOW-оцінку за погодженою матрицею'));
+assert(html.includes('Попередню експертну оцінку для умов поля показано окремо'));
 assert(!html.includes('Внесок записаної норми не встановлено:'));
 html=c.detail({direction_key:'hybrid',component_assessments:{rate_expert_response:e,rate_bipolar_2x2:{}},conditional_scenarios:[
   {component:'SEEDING_DENSITY',channel:'MODEL_RANGE_SENSITIVITY',conditional_delta_y:3}
@@ -59,11 +59,12 @@ const forward={...e,future_conditional_delta_t_ha:{min:0,central:.1,max:.3}};
 assert(render({...forward,future_yield_baseline:{observations:1,yield_t_ha:3,source_seasons:[2021]}}).includes('не друге підтвердження ефекту'));
 assert(!render({...forward,future_yield_baseline:{observations:2,yield_t_ha:3,source_seasons:[2021,2023]}}).includes('лише один завершений урожай'));
 html=c.detail({direction_key:'hybrid',component_assessments:{rate_expert_response:forward}});
-assert(html.includes('гривні не встановлені без придатної ціни'));
+assert(html.includes('+0…+0,3 т/га'),'physical range remains available without a price');
+assert(!html.includes('class="е03-expert-money'),'missing money must not create a monetary amount');
 html=c.detail({direction_key:'hybrid',component_assessments:{rate_expert_response:{...forward,
   future_money_valuation:{signed_uah_per_ha:'0.00'}}}});
-assert(html.includes('грошову оцінку LOW наведено вище'));
-assert(!html.includes('гривні не встановлені без придатної ціни'));
+assert(html.includes('е03-expert-money neutral'),'a calculated monetary zero is shown');
+assert(html.includes('0 грн/га'));
 html=render({...e,matrix_context:{matrix_crop:'Соя',thermal_sowing_window:{candidate_periods:[
  {from_year:2014,to_year:2023,window:[[4,6],[4,15]],sensitivity_threshold_c:12,sensitivity_window:[[4,16],[4,25]]}]},
  emergence_weather:{past:{dry:true},future:{dry:false}},phase_weather:{class:'Сухий',phase:{from:[7,1],to:[7,10]},actual_precipitation_mm:10,
@@ -109,16 +110,17 @@ const conflicting={direction_key:'hybrid',assessment_direction:'FAVORABLE',
     past_assessment:{state:'OWNER_LOW_RESPONSE_ESTIMATED',loss_percent:{min:0,central:4,max:10}}},rate_bipolar_2x2:{}},
   quantities:{hybrid_response_delta_y:{value:987654,unit:'t/ha'}},
   possible_actions:[{action_id:'foreign',label:'FOREIGN_GENOTYPE_ACTION',why:'FOREIGN_GENOTYPE_ACTION'}]};
-assert.strictEqual(c.displayAssessment(conflicting).label,'Оцінки складових');
+assert.strictEqual(c.displayAssessment(conflicting).label,'Оберіть складову');
 assert.strictEqual(c.displayAssessment(conflicting).state,'UNKNOWN');
-assert.strictEqual(c.displayAssessment({direction_key:'soil',assessment_direction:'FAVORABLE'}).label,'Сприятливо');
+assert.strictEqual(c.displayAssessment({direction_key:'soil',assessment_direction:'FAVORABLE'}).label,'Підтримує результат');
 for(const selected of ['Норма висіву','Гібрид / сорт']){
   c.state.decisionChild=selected;
   html=c.detail(conflicting);
   assert(!html.includes('987'));
   assert(!html.includes('FOREIGN_GENOTYPE_ACTION'));
   assert(!html.includes('е03-observation-facts'));
-  assert(html.includes('Майбутнє поліпшення й економіка'));
+  if(selected==='Гібрид / сорт')assert(html.includes('Майбутнє поліпшення й економіка'));
+  else assert(!html.includes('class="е03-opportunity"'),'rate does not duplicate the generic future narrative');
   if(selected==='Норма висіву')assert(html.includes('0–10%'));
 }
 console.log('PASS: D1 parent does not endorse both components; component cards exclude unrelated legacy facts/actions');
@@ -142,7 +144,7 @@ html=render({...e,count_input:{modelled:true,tsw_g:[40,40,40],values:[5000000,50
   owner_tsw_assumption:{declared_on:'2026-10-14'}}});
 assert(html.includes('М1000 40 г'));
 assert(!html.includes('М1000 40–40'));
-assert(html.includes('діє до зміни Власником'));
+assert(html.includes('робоче припущення до наступного уточнення'));
 assert(html.includes('Це не вимір партії'));
 html=render({...e,count_input:{modelled:true,tsw_g:[40,40,40],values:[5000000,5000000,5000000],
   owner_tsw_assumption:{declared_on:'<script>unsafe</script>'}}});
