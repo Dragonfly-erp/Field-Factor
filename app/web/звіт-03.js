@@ -2619,7 +2619,7 @@ window.Фактор03 = (() => {
     if(direction?.direction_key!=='hybrid')return '';
     const rateRelease=d1RateRelease(direction);
     const chosen=rateRelease?'Норма висіву':d1RateChildren.includes(state.decisionChild)?state.decisionChild:null;
-    const chips=rateRelease?'<p class="е03-rate-hint">Норма висіву аналізується окремо від гібриду: практика на полі, можливий вплив на врожай і гроші.</p>':`<div class="е03-rate-children">${d1RateChildren.map(child=>`<button type="button" data-f03-child="${esc(child)}" aria-pressed="${chosen===child}">${esc(child)}</button>`).join('')}</div>`;
+    const chips=rateRelease?'<p class="е03-rate-hint">Норма висіву аналізується окремо від гібриду: практика на полі, можливий вплив на врожай і гроші. Генотип і каталоги в цій версії відкладено.</p>':`<div class="е03-rate-children">${d1RateChildren.map(child=>`<button type="button" data-f03-child="${esc(child)}" aria-pressed="${chosen===child}">${esc(child)}</button>`).join('')}</div>`;
     if(chosen==='Гібрид / сорт')
       return `${chips}${d1GenotypeChildMarkup(direction)}${d1FieldGenotypeMarkup(direction)}${d1GenotypeMatrixMarkup(direction)}${d1InteractionMarkup(direction)}`;
     if(chosen!=='Норма висіву')return `${chips}${chosen?`<p class="е03-rate-hint">Для «${esc(chosen)}» окремий розрахунок ще не відкритий: показано загальну оцінку напряму.</p>`:''}`;

@@ -19,6 +19,42 @@ const apiField=async id=>read(url('екран-03-поле')+'?'+new URLSearchPar
 const selectorValue=x=>String(x).replace(/\\/g,'\\\\').replace(/"/g,'\\"');
 const receipt={browser:'Chromium, fresh isolated headless test profile',mocked_routes:0,crops:[],errors:[],screenshots:[]};
 let browser,page,postCount=0;
+/* НАВІГАЦІЯ КОРИСТУВАЦЬКИМ ШЛЯХОМ: поле → виробнича подія → пелюстка.
+ *
+ * ЧОМУ ТЕСТ ЗУПИНЯВСЯ. Він чекав на добір сезону
+ * `[data-f03-api-season][data-f03-api-crop]` — елемент СТАРОЇ вкладки,
+ * якого погоджений макет у «Грошах і рішеннях» більше не показує.
+ *
+ * І друга, важливіша причина: одразу після кліку по полю робочий
+ * простір ще вантажить події («Завантажуємо події поля…»), і в цю мить
+ * на сторінці немає ні діаграми, ні подій — `[data-graph-scope]` і
+ * `[data-f03-event]` порожні. Будь-яке очікування, поставлене відразу
+ * після кліку, ганяється з цим завантаженням.
+ *
+ * Тому тут синхронізація йде по ПІДТВЕРДЖЕНОМУ стану, а не по часу:
+ * спершу дочікуємось, що події завантажились, тоді клацаємо саме
+ * потрібну подію, тоді переконуємось, що активна подія — та сама, і
+ * лише потім відкриваємо пелюстку. Довільних пауз немає. */
+const eventId=c=>[farm,c.field,c.crop,c.season].join('|');
+/* Відкрити розкриття так, як це робить користувач: клік по `summary`.
+ * Елемент спершу підводиться у видиму частину — у закритого <details>
+ * вміст площі не має, і без прокручування клік нікуди не влучить. */
+async function відкрити(details){
+  await details.waitFor({state:'attached',timeout:180000});
+  await details.evaluate(d=>d.scrollIntoView({block:'center'}));
+  if(!await details.evaluate(d=>d.open)){
+    await details.locator('summary').first().click({timeout:180000});
+    await details.locator('summary').first()
+      .evaluate(s=>s.parentElement.open||s.click());
+  }
+  await details.evaluate(d=>{if(!d.open)throw new Error('details did not open');});
+}
+async function подіїЗавантажені(){
+  await page.locator('[data-graph-scope="new"]').first()
+    .waitFor({state:'visible',timeout:180000});
+  await page.locator('[data-f03-event]').first()
+    .waitFor({state:'attached',timeout:180000});
+}
 async function select(c){
   const field=page.locator(`[data-f03-field="${selectorValue(c.field)}"]`).first();
   if(!await field.isVisible()){
@@ -26,12 +62,45 @@ async function select(c){
     if(await toggle.count())await toggle.click();
   }
   await field.click();
-  await page.locator('[data-f03-tab="money"]').click();
-  const season=page.locator(`[data-f03-api-season="${c.season}"][data-f03-api-crop="${selectorValue(c.crop)}"]`);
-  await season.waitFor({state:'visible',timeout:120000});await season.click();
-  await page.locator('[data-f03-group="hybrid"]').click();
-  await page.locator('.е03-direction-detail h3').filter({hasText:/^Норма висіву$/}).waitFor();
-  await page.locator('[data-d1-pair-form]').waitFor();
+  await page.locator('[data-f03-tab="money"]').first().click();
+  await подіїЗавантажені();
+  // Подію обирає користувач. Кнопка є у згорнутому доборі «змінити» —
+  // розкриваємо його тим самим кліком по `summary`, а не правкою DOM.
+  const target=`[data-f03-event="${selectorValue(eventId(c))}"]`;
+  if(!await page.locator(target+':visible').count()){
+    const picker=page.locator('details.е03-new-season-picker > summary').first();
+    if(await picker.count())await picker.click();
+  }
+  await page.locator(target+':visible').first().click({timeout:180000});
+  // Подія ПІДТВЕРДЖЕНА: саме вона позначена активною.
+  await page.locator(target+'[aria-pressed="true"]').first()
+    .waitFor({state:'attached',timeout:180000});
+  await подіїЗавантажені();
+  const petal=page.locator('[data-graph-scope="new"] [data-f03-group="hybrid"]').first();
+  await petal.click({timeout:180000});
+  await page.locator('[data-graph-scope="new"] [data-f03-group="hybrid"][aria-pressed="true"]')
+    .first().waitFor({state:'attached',timeout:180000});
+  // Розбір норми справді відкрито: форма пари видима, а заголовок
+  // звіряємо за textContent — innerText у нього порожній.
+  // Форма пари живе ПІД розкриттям «Методика, порівняння та всі вихідні
+  // дані» (`details.е03-provenance`). Поки воно згорнуте, форми на
+  // екрані немає — і Playwright правильно казав «hidden». Відкриваємо
+  // його так само, як це робить користувач: кліком по `summary`.
+  // Розбір пелюстки лежить під ДВОМА вкладеними розкриттями:
+  // `details.е03-new-support` («докладний розбір») і всередині нього
+  // `details.е03-rate-method` («Методика, порівняння та всі вихідні
+  // дані»). Поки вони згорнуті, форми пари на екрані немає, і
+  // Playwright правильно звітував «hidden»: у закритого <details>
+  // вміст не має площі. Відкриваємо обидва так само, як користувач —
+  // кліком по `summary`, а не правкою DOM.
+  await відкрити(page.locator('.е03-new-analysis details.е03-new-support').first());
+  await відкрити(page.locator('.е03-new-analysis details.е03-rate-method').first());
+  await page.locator('.е03-new-analysis [data-d1-pair-form]').first()
+    .waitFor({state:'visible',timeout:180000});
+  await page.waitForFunction(()=>[...document.querySelectorAll('.е03-direction-detail')]
+    .some(d=>d.getBoundingClientRect().height>0
+      && [...d.querySelectorAll('h3')].some(h=>h.textContent.trim()==='Норма висіву')),
+    undefined,{timeout:180000});
 }
 async function pair(b){
   const form=page.locator('[data-d1-pair-form]');
@@ -68,8 +137,21 @@ async function pair(b){
     const d=season.directions.find(d=>d.direction_key==='hybrid').component_assessments;
     assert.equal(d.product_scope.version,'D1_RATE_RELEASE_DEC_049');
     const content=await page.locator('.е03-direction-detail').innerText();
-    assert(content.includes('минуле та майбутнє'));
-    assert(content.includes('Генотип і каталоги відкладено'));
+    /* ДВІ ВИМОГИ, А НЕ ДВА РЯДКИ.
+     *
+     * 1 · Минулий і майбутній горизонти подані ОКРЕМО і не складаються.
+     *     Раніше це стерегла фраза «минуле та майбутнє» у підказці;
+     *     продуктова мова перенесла той самий зміст у картку чотирьох
+     *     читань («різні підстави», «не додаються»). Вимога жива —
+     *     стережемо її за змістом, а не за старим формулюванням.
+     * 2 · Обсяг за DEC-049 названо прямо: генотип і каталоги відкладено.
+     *     Цей напис комміт продуктової мови прибрав зовсім, і жодне інше
+     *     місце його не повторювало. Це був дефект продукту; напис
+     *     повернено, і перевірка його тримає. */
+    assert(/різні підстави/.test(content)&&/не додаються/.test(content),
+      'past and future horizons must stay separate and non-additive');
+    assert(/відкладен/i.test(content)&&/[Гг]енотип/.test(content),
+      'DEC-049 scope must say that genotype and catalogues are deferred');
     assert.equal(await page.locator('[data-f03-child="Гібрид / сорт"]').count(),0);
     assert.equal(await page.locator('[data-f03-group]').count(),9);
     const a=d.rate_comparison.recorded_rate_a;
