@@ -3243,23 +3243,30 @@ window.Фактор03 = (() => {
   // Тому показуємо саме ті категорії, які API вміє назвати, активну
   // позначаємо прямо, а рівних відрізків «як календарних періодів»
   // більше немає: ширина нічого не означає, і сторона не домальовується.
+  function assessedSowingWindow(projection) {
+    const j=projection?.J||{},keys=['assessed_acceptable_from','assessed_core_from','assessed_core_to','assessed_acceptable_to'];
+    const dates=keys.map(k=>j[k]),actual=projection?.sowing_date?.factual_single_day;
+    if(j.assessed_window_basis!=='PRIOR_WEATHER_SELECTED_HORIZON'||!actual
+      ||dates.some(d=>typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d)||d.slice(0,4)!==actual.slice(0,4))
+      ||dates.some((d,i)=>i&&d<dates[i-1]))return null;
+    return {dates,actual};
+  }
+  function sowingCalendarBrief(projection) {
+    const w=assessedSowingWindow(projection);if(!w)return '';
+    const fmt=d=>d.slice(8,10)+'.'+d.slice(5,7);
+    return `<p class="е03-calendar-reference"><b>Ядро вікна: ${fmt(w.dates[1])}–${fmt(w.dates[2])}</b><br>Допустимий діапазон: ${fmt(w.dates[0])}–${fmt(w.dates[3])}<br><small>Орієнтир для сівби ${w.actual.slice(0,4)} року · LOW</small></p>`;
+  }
   function sowingWindowMarkup(row,projection) {
     const actual=row?.factual_date||null,J=projection?.J||{},kind=J.class||'UNKNOWN';
-    const КАТЕГОРІЇ=[['CORE','У ядрі вікна'],['ACCEPTABLE','У допустимій зоні'],
-                     ['OUTSIDE','Поза допустимою зоною']];
-    const label=(КАТЕГОРІЇ.find(([k])=>k===kind)||[null,'Не оцінено'])[1];
-    const відомо=КАТЕГОРІЇ.some(([k])=>k===kind);
-    const chips=КАТЕГОРІЇ.map(([k,т])=>`<span class="е03-window-chip${k===kind?' is-current':''}"${k===kind?' aria-current="true"':''}>${esc(т)}</span>`).join('');
-    const сторона=kind==='OUTSIDE'
-      ? '<small>Оцінка називає тільки вихід за допустиму зону. Ранньої чи пізньої сторони вона не визначає, тому ми її не показуємо.</small>'
-      : '';
-    // Формулювання тримає перевірка приймання: доки перевірений API не
-    // віддає календарних меж, у блоці мусить прямо стояти, що відхилення
-    // в днях не показуємо. Клієнт їх не обчислює й не домальовує.
-    const межі=J.boundaries_state==='BOUNDARIES_ESTABLISHED'
-      ? 'Точних календарних меж ця оцінка не віддає, тому відхилення в днях не показуємо.'
-      : 'Календарних меж для цієї події не встановлено, тому відхилення в днях не показуємо.';
-    return `<section class="е03-analysis-card е03-sowing-window"><div class="е03-section-title"><h4>Строк фактичної сівби</h4><strong>${esc(label)}</strong></div><div class="е03-window-chips" role="group" aria-label="Категорія строку сівби за оцінкою; ширина нічого не вимірює">${chips}</div>${відомо?'':'<small>Категорію строку для цієї події не встановлено.</small>'}${сторона}<p><b>Записана дата:</b> ${esc(actual||'однозначної дати немає')}. ${esc(J.explanation||'Клас строку для цієї події не встановлено.')}</p><small>${esc(межі)}</small></section>`;
+    const label={CORE:'У ядрі вікна',ACCEPTABLE:'У допустимій зоні',OUTSIDE:'Поза допустимою зоною'}[kind]||'Не оцінено';
+    const w=assessedSowingWindow(projection);
+    if(!w)return `<section class="е03-analysis-card е03-sowing-window"><h4>Строк фактичної сівби</h4><strong>${esc(label)}</strong><p>Записана дата: ${esc(actual||'однозначної дати немає')}</p><small>Календарних меж для цієї події не встановлено, тому відхилення в днях не показуємо.</small></section>`;
+    const day=d=>Date.parse(d+'T00:00:00Z')/86400000;
+    const ds=w.dates.map(day),a=day(w.actual),min=Math.min(a,ds[0])-4,max=Math.max(a,ds[3])+4;
+    const x=v=>45+(v-min)/(max-min)*510,fmt=d=>d.slice(8,10)+'.'+d.slice(5,7);
+    const delta=a<ds[0]?ds[0]-a:a>ds[3]?a-ds[3]:0;
+    const position=delta?`${delta} дн. ${a<ds[0]?'раніше початку':'після завершення'} допустимого діапазону`:'Фактична дата в допустимому діапазоні';
+    return `<section class="е03-analysis-card е03-sowing-window"><div class="е03-section-title"><h4>Дата сівби та календарний орієнтир</h4><strong>${esc(label)}</strong></div>${sowingCalendarBrief(projection)}<svg viewBox="0 0 600 150" role="img" aria-label="Фактична сівба ${esc(w.actual)}, ядро ${esc(w.dates[1])} — ${esc(w.dates[2])}, допустимо ${esc(w.dates[0])} — ${esc(w.dates[3])}"><path d="M45 70 H555" stroke="#e0e7dc" stroke-width="16"/><path d="M${x(ds[0])} 70 H${x(ds[3])}" stroke="#bad8ab" stroke-width="20"/><path d="M${x(ds[1])} 70 H${x(ds[2])}" stroke="#43875c" stroke-width="20"/><circle cx="${x(a)}" cy="70" r="7" fill="#b16d27" stroke="white" stroke-width="2"/><text x="${Math.max(85,Math.min(510,x(a)))}" y="35" text-anchor="middle">${fmt(w.actual)} · фактична сівба</text>${w.dates.map((d,i)=>`<text x="${x(ds[i])}" y="${i===0||i===3?102:127}" text-anchor="middle">${fmt(d)}</text>`).join('')}</svg><p>${esc(position)}</p><small>Світла смуга — допустимий діапазон; темна — ядро. Межі з моделі для обраної події за попередніми погодними роками. Це ретроспективний орієнтир, а не рекомендація для майбутнього сезону.</small></section>`;
   }
 
   function ratePositionMarkup(direction) {
@@ -3402,7 +3409,7 @@ window.Фактор03 = (() => {
     const signalNote=[limiting.length?`Обмежувальні сигнали: ${signalNames(limiting)||limiting.length}.`:'',favorable.length?`Сприятливі сигнали: ${signalNames(favorable)||favorable.length}.`:'',other.length?`Інші сигнали: ${signalNames(other)||other.length}.`:''].filter(Boolean).join(' ');
     const actions=(direction.possible_actions||[]).slice(0,2);
     const rateBrief=`<section><h4>Записана практика</h4><strong>${esc(d1RateNumber(rate.recorded_rate,rate.recorded_rate_basis))}</strong><p>${esc(rateReferenceBrief(rate))}</p></section>`;
-    const sowingBrief=`<section><h4>Фактична сівба</h4><strong>${esc(factualDate)}</strong><p>Урожай ${esc(event.harvest_season||direction.season||'—')} · ${esc(event.crop||direction.crop||'культура не вказана')}. ${esc(projection?.J?.explanation||'Своєчасність не встановлено.')}</p></section>`;
+    const sowingBrief=`<section><h4>Фактична сівба</h4><strong>${esc(factualDate)}</strong><p>Урожай ${esc(event.harvest_season||direction.season||'—')} · ${esc(event.crop||direction.crop||'культура не вказана')}. ${esc(projection?.J?.explanation||'Своєчасність не встановлено.')}</p>${sowingCalendarBrief(projection)}</section>`;
     const ordinaryBrief=`<section><h4>Сигнали цього поля</h4><p>${esc(signalNote||'Польових сигналів для цього напряму не встановлено.')}</p></section><section><h4>Вплив на врожай</h4><p>${esc(apiText(direction.conditional_response)||'Числовий вплив на врожай для цього поля не встановлено.')}</p></section>${actions.length?`<section><h4>Наступна перевірка</h4><p>${esc(actions.map(actionDisplayName).join(' · '))}</p></section>`:''}`;
     const title=isRate?'Норма висіву':direction.direction_label||group?.label||apiLabel(direction.direction_key);
     return `<div class="е03-new-context"><div class="е03-new-context-head"><div><small>Активна пелюстка</small><h3>${esc(title)}</h3></div><span class="е03-status ${String(display.state).toLowerCase()}">${esc(display.label||'не встановлено')}</span></div>${isRate?rateBrief:isSowing?sowingBrief:ordinaryBrief}${isRate||isSowing?`<section><h4>Вплив на врожай · окремі оцінки</h4>${supportedMoneyMarkup(direction)}</section>`:''}${isRate?newRateResourceMarkup(direction):''}<button type="button" class="е03-new-context-more" data-f03-jump-factors="1">Розбір цієї пелюстки нижче ↓</button></div>`;

@@ -204,3 +204,14 @@ assert.equal(ctx.moneyQuadReadings(intervalD2)[1].rangeOnly,true);
 assert.match(ctx.supportedMoneyMarkup(intervalD2),/-300 … -100/);
 ic.units='T_HA';assert.equal(ctx.moneyQuadReadings(intervalD2)[1].rangeOnly,false,'tonnes cannot be shown as hryvnias');
 ic.units='UAH_PER_HA';ic.range_complete=false;assert.equal(ctx.moneyQuadReadings(intervalD2)[1].rangeOnly,false);
+
+const calendar={sowing_date:{factual_single_day:'2025-09-23'},J:{class:'CORE',
+ assessed_window_basis:'PRIOR_WEATHER_SELECTED_HORIZON',assessed_acceptable_from:'2025-09-10',
+ assessed_core_from:'2025-09-20',assessed_core_to:'2025-09-25',assessed_acceptable_to:'2025-10-01'}};
+const calendarHTML=ctx.sowingWindowMarkup({factual_date:'2025-09-23'},calendar);
+assert.match(calendarHTML,/20.09–25.09/);assert.match(calendarHTML,/10.09–01.10/);
+assert.match(calendarHTML,/Фактична дата в допустимому діапазоні/);
+assert(!calendarHTML.includes('не показуємо'));
+assert.match(ctx.sowingWindowMarkup({},{}),/відхилення в днях не показуємо/);
+const invalidWindow=JSON.parse(JSON.stringify(calendar));invalidWindow.J.assessed_core_from='2026-09-20';
+assert.equal(ctx.assessedSowingWindow(invalidWindow),null);
