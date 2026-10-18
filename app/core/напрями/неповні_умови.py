@@ -106,6 +106,44 @@ def variants(crop, matrix, horizon):
     return cases, domains, count, None
 
 
+
+def _value_case(case, crop, matrix, horizon, actual_yield, price_gate):
+    """Value each admitted branch separately; never average conflicting states."""
+    from . import норма_контекст as C
+    a = case['assessment']
+    case['penalty_not_accrued'] = a.get('state') in (
+        'NO_MISMATCH_DETECTED', 'NEAR_BOUNDARY_NO_NUMERIC')
+    p = a.get('loss_percent')
+    if not p:
+        return
+    baseline = matrix.get('future_yield_baseline') or {}
+    base = actual_yield if horizon == 'past' else baseline.get('yield_t_ha')
+    as_of = baseline.get('as_of_completed_season')
+    valid = horizon == 'past' or (
+        baseline.get('state') == 'OWNER_APPROVED_CONDITIONAL_MEDIAN'
+        and baseline.get('is_y4_reference') is False
+        and baseline.get('is_a_forecast') is False
+        and isinstance(as_of, int) and not isinstance(as_of, bool)
+        and baseline.get('source_seasons')
+        and all(isinstance(y, int) and not isinstance(y, bool) and y <= as_of
+                for y in baseline['source_seasons']))
+    if not valid or not number(base) or base < 0:
+        case['tonnes_missing_reason'] = 'Немає придатної основи врожайності для цього горизонту.'
+        return
+    lo, hi = p['min'], p['max']
+    low, high = base * lo / (100 - lo), base * hi / (100 - hi)
+    low, high = (-high, -low) if horizon == 'past' else (low, high)
+    case['signed_t_ha_range'] = {'min':low, 'max':high}
+    case['yield_basis'] = {'kind':'MEASURED_SELECTED_SEASON' if horizon == 'past'
+                          else 'OWN_CROP_HISTORY_MEDIAN', 'yield_t_ha':base}
+    gate = deepcopy(price_gate or {})
+    if C.matrix_crop(gate.get('crop')) != crop:
+        gate.update(eligible=False, state='Немає ціни саме цієї культури господарства')
+    case['conditional_money_valuation'] = умовна_вартість(
+        None, low, high, gate, stream='D1_CONTEXT_RANGE_CONDITIONAL_GROSS',
+        modelled_input=True, allow_range_only=True)
+
+
 def evaluate(crop, matrix, horizon, count_input, actual_yield, price_gate):
     from . import норма_відгук as R, норма_контекст as C
     cases, domains, total, error = variants(crop, matrix, horizon)
@@ -125,10 +163,12 @@ def evaluate(crop, matrix, horizon, count_input, actual_yield, price_gate):
         assessment = (R._інтервал_v2(case['rule_id'], count_input) if case['rule_id']
                       else {'state':'UNSUPPORTED_CONTEXT', 'loss_percent':None})
         case['assessment'] = assessment
+        _value_case(case, crop, matrix, horizon, actual_yield, price_gate)
     out.update(evaluated_count=len(cases), all_admissible_variants_evaluated=len(cases)==total)
     assessments = [c['assessment'] for c in cases]
     supported_states = {'OWNER_LOW_RESPONSE_ESTIMATED', 'NO_MISMATCH_DETECTED', 'NEAR_BOUNDARY_NO_NUMERIC'}
     supported = bool(cases) and all(a['state'] in supported_states for a in assessments)
+    out['penalty_not_accrued_in_all_variants'] = supported and all(c.get('penalty_not_accrued') for c in cases)
     sides = {a.get('side') for a in assessments}
     if not supported:
         out['why'] = 'Не всі допустимі варіанти мають підтриманий метод або вхід. Повний числовий діапазон не встановлено.'
@@ -140,7 +180,7 @@ def evaluate(crop, matrix, horizon, count_input, actual_yield, price_gate):
         return out
     if len(sides) != 1 or None in sides:
         return dict(out, state='CONTEXT_SCENARIOS_DISAGREE',
-                    why='Допустимі умови дають різні висновки про норму. Уточніть зазначені умови; єдиного висновку та спільного числа немає.')
+                    why='Результат залежить від невідомих умов: нижче наведено кожен допустимий варіант, його норму та окрему оцінку. Єдину суму не обчислюємо.')
     side = next(iter(sides))
     out['common_verdict'] = {'HIGH':'Вище погодженої смуги', 'LOW':'Нижче погодженої смуги',
                              'INSIDE':'Всередині погодженої смуги'}.get(side)

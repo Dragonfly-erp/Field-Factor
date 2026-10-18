@@ -174,6 +174,10 @@ def розібрати(сирий):
         if к_ключ and к_ключ not in бачені:
             бачені.add(к_ключ)
             назви.append(чисте)
+    # Exact compound spelling confirmed in the owner closeout decision.
+    # Keep both identities: shared type is resolved only from both passports.
+    if len(назви) == 1 and ключ(назви[0]) == 'архітектарнольд':
+        назви = ['Архітект', 'Арнольд']
     if not назви:
         return dict(основа, state=НЕ_РОЗІБРАТИ, names=[],
                     why="після прибирання обробок насіння, фасування й "
