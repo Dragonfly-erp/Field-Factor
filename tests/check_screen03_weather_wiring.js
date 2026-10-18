@@ -29,7 +29,9 @@ s.screen03={fieldId:'demo',status:'ready',payload:{seasons:[
 html=render();
 assert(html.includes('150,3 мм'),'available field phase reaches the weather card');
 assert(html.includes('2.5–24.6'));
-assert(html.includes('LOW'));assert(html.includes('Клас не стійкий'));
+assert(html.includes('Модельований погодний ряд для поля'));
+assert(html.includes('це не вимір дати цвітіння чи мікроклімату'));
+assert(html.includes('Клас не стійкий'));
 assert(!html.includes('150,3 мм</strong></div><div><span>Водний дисбаланс'),'different sources must stay distinct');
 s.factorCrop='Соя';html=render();assert(!html.includes('150,3 мм'),'never borrow same-year other-crop phase');
 s.factorCrop='Пшениця озима';s.factorSeason=2024;html=render();assert(!html.includes('150,3 мм'),'never borrow another year');

@@ -146,7 +146,10 @@ contains("[money,physical].filter(Boolean).join(' · ')");
 contains("missingReasons.length?'Чому частина оцінок недоступна':'Підстава для оцінок'");
 assert.ok(!screen.includes("${apiNumber(item.value_t_ha)} т/га"),
   'compact D2 must not append a second t/ha unit');
-assert.ok(screen.includes("${d2?'':genericSections}"),
-  'compact D2 must not append a contradictory generic direction narrative');
+const detailStart=screen.indexOf('  function apiDirectionDetail(direction) {');
+const detailEnd=screen.indexOf('  function ',detailStart+12);
+const detail=screen.slice(detailStart,detailEnd);
+assert.ok(detail.includes("if(direction?.direction_key==='sowing')return d2SowingMarkup(selectedD2());"),
+  'D2 must return its selected-event view before reaching the generic direction narrative');
 
 console.log('PASS screen03 pre-planning economics and field-list guards');
