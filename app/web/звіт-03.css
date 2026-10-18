@@ -897,3 +897,26 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 .е03-d2-cell details{font-size:12px;line-height:1.5;margin-top:14px}.е03-d2-cell summary{cursor:pointer;color:#365a30}
 .е03-d2-cell ul{padding-left:16px}.е03-d2-cell li{margin:6px 0}.е03-d2-footnote{font-size:12px;line-height:1.6;color:#687762;margin-top:16px}
 @media(max-width:650px){.е03-d2-grid{grid-template-columns:1fr}}
+
+/* ── ВЕРХ ВКЛАДКИ «ГРОШІ Й РІШЕННЯ» ─────────────────────────────────
+   На 1440×1000 діаграма й оцінки починались на 572-му пікселі: більше
+   половини першого екрана йшло на заголовки й повтори. Тут зрізані
+   саме зайві вертикальні відступи — поле, культура, сезон урожаю, рік
+   сівби й доступ до вибору події лишаються на місці, геометрія
+   девʼятипелюсткової діаграми не змінюється, читабельність не
+   стискається (розміри шрифтів не чіпаємо). */
+.е03-new-workspace .е03-new-title{margin-bottom:8px}
+.е03-new-workspace .е03-new-tabs{margin-bottom:8px;padding:3px}
+.е03-new-workspace .е03-money-heading{margin-bottom:6px}
+.е03-new-workspace .е03-new-season-picker{margin-top:0}
+
+/* ── КАТЕГОРІЯ СТРОКУ СІВБИ ──────────────────────────────────────────
+   Колишні чотири рівні зони читались як календарні періоди однакової
+   тривалості й натякали на ранню/пізню сторону, якої оцінка не дає.
+   Тут це перелік категорій: ширина нічого не вимірює, активну видно
+   прямо, решта лишається видимою як контекст. */
+.е03-window-chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
+.е03-window-chip{padding:7px 12px;border:1px solid #dde4d6;border-radius:999px;
+  background:#f4f6ef;color:#6a7566;font-size:11px;font-weight:700}
+.е03-window-chip.is-current{border-color:#2f6b43;background:#dff0dd;color:#1b5333;
+  box-shadow:inset 0 0 0 1px #2f6b43}

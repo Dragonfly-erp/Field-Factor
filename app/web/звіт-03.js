@@ -3165,11 +3165,34 @@ window.Фактор03 = (() => {
     const line=complete.length>1?`<path d="${dots.map((d,i)=>`${i?'L':'M'}${d[0]} ${d[1]}`).join(' ')}" fill="none" stroke="#c67637" stroke-width="2"/>`:'';
     return `<div class="е03-chart-legend"><span><i class="rate"></i>Норма, ${esc(unit)}</span><span><i class="yield"></i>Урожайність, т/га</span></div><svg class="е03-rate-history-plot" viewBox="0 0 580 230" role="img" aria-label="Записана норма і фактична урожайність за завершеними подіями"><path d="M50 25 V185 H535 M535 25 V185" fill="none" stroke="#b9cbbc"/>${[0,.5,1].map(t=>`<text x="45" y="${bottom-t*(bottom-top)+4}" text-anchor="end">${num(maxRate*t,1)}</text><text x="540" y="${bottom-t*(bottom-top)+4}">${num(maxYield*t,1)}</text>`).join('')}${line}${bars}</svg><p class="е03-chart-caption">Стовпчики — записана норма; помаранчева лінія — урожайність сезону. ${complete.length} повних пар із ${records.length} подій. Збіг не доводить вплив норми.</p>`;
   }
+  // КАТЕГОРІЯ СТРОКУ ПОКАЗУЄТЬСЯ ОДНОЗНАЧНО — І РІВНО ТА, ЯКУ ДАЄ API.
+  //
+  // Раніше тут стояли чотири рівні кольорові зони «Рання · Допустима ·
+  // Ядро · Пізня», а позначка ставилась лише для CORE і ACCEPTABLE. Для
+  // класу OUTSIDE не підсвічувалось нічого: читач бачив чотири смужки й
+  // не міг сказати, куди віднесено його подію. Гірше — «Рання» і
+  // «Пізня» натякали на сторону відхилення, якої перевірений API не
+  // дає: він повертає загальний `OUTSIDE` без ранньої чи пізньої
+  // позиції, а його пояснення свідомо не несе ні цифри, ні назви місяця
+  // (`composed_text_carries_no_digit_and_no_month_name`).
+  //
+  // Тому показуємо саме ті категорії, які API вміє назвати, активну
+  // позначаємо прямо, а рівних відрізків «як календарних періодів»
+  // більше немає: ширина нічого не означає, і сторона не домальовується.
   function sowingWindowMarkup(row,projection) {
     const actual=row?.factual_date||null,J=projection?.J||{},kind=J.class||'UNKNOWN';
-    const label={CORE:'У ядрі',ACCEPTABLE:'У допустимій зоні',OUTSIDE:'Поза допустимою зоною'}[kind]||'Не оцінено';
-    const marker=['CORE','ACCEPTABLE'].includes(kind)?`<span class="е03-window-marker ${kind.toLowerCase()}"><b>●</b> ${esc(actual||'дата не записана')}</span>`:'';
-    return `<section class="е03-analysis-card е03-sowing-window"><div class="е03-section-title"><h4>Строк фактичної сівби</h4><strong>${esc(label)}</strong></div><div class="е03-window-zones" role="img" aria-label="Схема категорій строку сівби; точні календарні межі недоступні"><span>Рання зона</span><span>Допустима зона</span><span>Ядро</span><span>Пізня зона</span></div>${marker}<p><b>Записана дата:</b> ${esc(actual||'однозначної дати немає')}. ${esc(J.explanation||'Клас строку для цієї події не встановлено.')}</p><small>Шкала показує категорію, а не точне положення дати. У доступній оцінці немає календарних меж, тому відхилення в днях не показуємо.</small></section>`;
+    const КАТЕГОРІЇ=[['CORE','У ядрі вікна'],['ACCEPTABLE','У допустимій зоні'],
+                     ['OUTSIDE','Поза допустимою зоною']];
+    const label=(КАТЕГОРІЇ.find(([k])=>k===kind)||[null,'Не оцінено'])[1];
+    const відомо=КАТЕГОРІЇ.some(([k])=>k===kind);
+    const chips=КАТЕГОРІЇ.map(([k,т])=>`<span class="е03-window-chip${k===kind?' is-current':''}"${k===kind?' aria-current="true"':''}>${esc(т)}</span>`).join('');
+    const сторона=kind==='OUTSIDE'
+      ? '<small>Оцінка називає тільки вихід за допустиму зону. Ранньої чи пізньої сторони вона не визначає, тому ми її не показуємо.</small>'
+      : '';
+    const межі=J.boundaries_state==='BOUNDARIES_ESTABLISHED'
+      ? 'Точних календарних меж і відхилення в днях ця оцінка не віддає, тому вони не показані.'
+      : 'Календарні межі для цієї події не встановлені.';
+    return `<section class="е03-analysis-card е03-sowing-window"><div class="е03-section-title"><h4>Строк фактичної сівби</h4><strong>${esc(label)}</strong></div><div class="е03-window-chips" role="group" aria-label="Категорія строку сівби за оцінкою; ширина нічого не вимірює">${chips}</div>${відомо?'':'<small>Категорію строку для цієї події не встановлено.</small>'}${сторона}<p><b>Записана дата:</b> ${esc(actual||'однозначної дати немає')}. ${esc(J.explanation||'Клас строку для цієї події не встановлено.')}</p><small>${esc(межі)}</small></section>`;
   }
   function eventEvidenceMarkupV2(direction,payload,season) {
     const sowing=direction.direction_key==='sowing',history=payload.historical_portrait?.events||[];
@@ -3347,10 +3370,19 @@ window.Фактор03 = (() => {
       return `<button type="button" class="е03-decision-parent ${String(assessment).toLowerCase()}" data-f03-group="${group.key}" data-short="${esc(shortNames[group.key]||group.label)}" style="left:${(q[0]/frameW*100).toFixed(2)}%;top:${(q[1]/frameH*100).toFixed(2)}%" aria-pressed="${active}" aria-label="${esc(d1DirectionLabel(group,item))}: ${esc(display.label)}"${scope==='legacy'&&group.key==='hybrid'?` aria-describedby="е03-d1-petal-money-legacy"`:''}><i class="е03-decision-halo" style="${decisionHalo(group)}"></i><span>${esc(d1DirectionLabel(group,item))}<small>${esc(display.label)}</small>${money}</span>${scope==='legacy'&&facts?`<em>${factCountLabel(facts)}</em>`:''}</button>`;}).join('');
     const satellites=actions.map((action,i)=>`<button type="button" class="е03-decision-leaf" data-f03-action="${esc(action.action_id)}" style="left:${(leafX/880*100).toFixed(2)}%;top:${(leaves[i]/600*100).toFixed(2)}%" aria-pressed="${String(action.action_id)===String(state.decisionAction)}"><i></i><span>${esc(actionDisplayName(action))}</span><small>${esc(apiText(action.lifecycle_state)||'кандидат')}</small></button>`).join('');
     const moneyText=payload.money_present?'Грошовий шар доступний, але кожна оцінка окремо проходить перевірку референсу, ціни та моделі. Історична оцінка не перетворюється на майбутню вигоду.':'Грошовий шар для цього поля недоступний; нулі не підставляються.';
-    const heading=scope==='new'?'<h3>Інструменти для поля</h3><p>Оберіть пелюстку: праворуч зміниться контекст саме цього рішення.</p>':'<h3>Гроші й рішення</h3><p>Історичний результат, доказові напрями й майбутня дія показані окремо.</p>';
+    // ВЕРХ ВКЛАДКИ НЕ ПОВТОРЮЄ ТЕ, ЩО ВЖЕ СКАЗАНО ВИЩЕ.
+    //
+    // На 1440×1000 діаграма й оцінки починались аж на 572-му пікселі:
+    // більшу частину першого екрана займали заголовки, а культуру й
+    // сезон урожаю було названо ТРИЧІ — у шапці поля, у чипі події та
+    // ще раз тут. Підказку «Оберіть пелюстку…» прибрано як інструкцію,
+    // яку сама діаграма й так показує, а назву сезону тут знято: вона
+    // лишається в шапці поля разом із роком сівби. Геометрія діаграми
+    // не змінюється, доступ до вибору події лишається.
+    const heading=scope==='new'?'<h3>Інструменти для поля</h3>':'<h3>Гроші й рішення</h3><p>Історичний результат, доказові напрями й майбутня дія показані окремо.</p>';
     const directionDetail=scope==='new'?newDirectionContext(selected):`${['hybrid','sowing'].includes(selected?.direction_key)?petalViewPicker():''}${apiDirectionDetail(selected)}`;
     const eventPicker=scope==='new'&&payload.shared_selection?`<details class="е03-new-season-picker"><summary>Виробнича подія: ${esc(season.season)} · ${esc(season.crop||'')} · змінити</summary>${seasonPickerMarkup(payload,season)}</details>`:'';
-    return `<section class="е03-money-api" data-graph-scope="${esc(scope)}"><div class="е03-money-heading"><div>${heading}</div><span>Сезон ${esc(season.season)} · ${esc(season.crop||'')}</span></div>${eventPicker}${scope==='legacy'?signedYieldMarkup()+priceCabinetHoldMarkup(payload):''}<div class="е03-decision-layout"><div class="е03-decision-board"><div class="е03-decision-graph">${svg}<div class="е03-decision-center"><strong>ІНСТРУМЕНТИ<br>ДЛЯ ПОЛЯ</strong><small>9 напрямів<br>для перевірки</small></div>${parents}${satellites}</div></div><div class="е03-decision-detail">${directionDetail}</div></div>${scope==='legacy'?`<div class="е03-money-boundary"><b>Грошова межа</b><span>${esc(moneyText)}</span></div>`:''}</section>`;
+    return `<section class="е03-money-api" data-graph-scope="${esc(scope)}"><div class="е03-money-heading"><div>${heading}</div>${scope==='new'?'':`<span>Сезон ${esc(season.season)} · ${esc(season.crop||'')}</span>`}</div>${eventPicker}${scope==='legacy'?signedYieldMarkup()+priceCabinetHoldMarkup(payload):''}<div class="е03-decision-layout"><div class="е03-decision-board"><div class="е03-decision-graph">${svg}<div class="е03-decision-center"><strong>ІНСТРУМЕНТИ<br>ДЛЯ ПОЛЯ</strong><small>9 напрямів<br>для перевірки</small></div>${parents}${satellites}</div></div><div class="е03-decision-detail">${directionDetail}</div></div>${scope==='legacy'?`<div class="е03-money-boundary"><b>Грошова межа</b><span>${esc(moneyText)}</span></div>`:''}</section>`;
   }
   function groupedMoney(f,p) {
     const api=currentPayload();
