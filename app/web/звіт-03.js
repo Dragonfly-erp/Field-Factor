@@ -1345,7 +1345,7 @@ window.Фактор03 = (() => {
   }
   function coverageMarkup(payload,season) {
     const c=season?.quantitative_coverage||payload?.quantitative_coverage; if(!c)return '';
-    return `<section class="е03-coverage"><h4>Покриття кількісної оцінки</h4><span>${esc(quantityValue(c.numeric_values_computed))} із ${esc(quantityValue(c.quantities_examined))} розглянутих показників обчислено</span><span>${esc(quantityValue(c.quantities_blocked))} заблоковано з причиною</span>${c.conditional_scenarios!==undefined?`<span>Умовних сценаріїв: ${esc(quantityValue(c.conditional_scenarios))}; у грн: ${esc(quantityValue(c.conditional_scenarios_valued))}</span>`:''}${c.d1_low_past_money!==undefined?`<span>Окремі орієнтовні оцінки впливу D1 на врожай у гривнях (норма висіву): минуле ${esc(c.d1_low_past_money)}, майбутнє ${esc(c.d1_low_future_money)}. Оцінки не складаються. Перевитрата насіння показана окремо у «Норма висіву» та до цього лічильника не входить.</span>`:''}${c.d1_genotype_past_money!==undefined?`${season?.directions?.some(d1RateRelease)?'':`<span>Генотип — окрема умовна вартість різниці врожаю: минуле ${esc(c.d1_genotype_past_money)}, майбутнє ${esc(c.d1_genotype_future_money)}.</span>`}<span>Норма за неповних умов — окремі грошові діапазони: минуле ${esc(c.d1_context_past_money)}, майбутнє ${esc(c.d1_context_future_money)}. Це кількість оцінок, не сума гривень.</span>`:''}</section>`;
+    return `<section class="е03-coverage"><h4>Покриття кількісної оцінки</h4><span>${esc(quantityValue(c.numeric_values_computed))} із ${esc(quantityValue(c.quantities_examined))} розглянутих показників обчислено</span><span>${esc(quantityValue(c.quantities_blocked))} заблоковано з причиною</span>${c.conditional_scenarios!==undefined?`<span>Умовних сценаріїв: ${esc(quantityValue(c.conditional_scenarios))}; у грн: ${esc(quantityValue(c.conditional_scenarios_valued))}</span>`:''}${c.d1_low_past_money!==undefined?`<span>Окремі орієнтовні оцінки впливу D1 на врожай у гривнях (норма висіву): минуле ${esc(c.d1_low_past_money)}, майбутнє ${esc(c.d1_low_future_money)}. Це кількість оцінок, не сума гривень. Оцінки не складаються. Перевитрата насіння показана окремо у «Норма висіву» та до цього лічильника не входить.</span>`:''}${c.d1_genotype_past_money!==undefined?`${season?.directions?.some(d1RateRelease)?'':`<span>Генотип — окрема умовна вартість різниці врожаю: минуле ${esc(c.d1_genotype_past_money)}, майбутнє ${esc(c.d1_genotype_future_money)}.</span>`}<span>Норма за неповних умов — окремі грошові діапазони: минуле ${esc(c.d1_context_past_money)}, майбутнє ${esc(c.d1_context_future_money)}. Це кількість оцінок, не сума гривень.</span>`:''}</section>`;
   }
   function priceCabinetHoldMarkup(payload) {
     const authority=payload?.price_authority;
@@ -2932,10 +2932,18 @@ window.Фактор03 = (() => {
     const chainItems=['actual_event','verified_facts','weather_context','analog_candidates','j_and_four_cells'].map(key=>`<span class="${/READY|AVAILABLE|VERIFIED|PROJECTED|BUILT|OPEN/.test(String(chain[key]||''))?'ready':'hold'}"><i></i>${chainNames[key]}</span>`).join('');
     return `<section class="е03-d2-projection" data-d2-projection="1"><div class="е03-d2-lead"><div><small>Фактична подія</small><strong>${esc(eventDate)}</strong><span>урожай ${esc(projection.context?.harvest_season||'—')} · ${esc(projection.context?.crop||direction.crop||'')}</span></div><div><small>Результат для строку сівби</small><strong>${esc(verdict.explanation||'Своєчасність не встановлено')}</strong><span>${privacy?.passed===true?'Розрахунок узгоджено з даними цієї події':'Потрібно перевірити вихідні дані події'}</span></div></div><div class="е03-d2-chain">${chainItems}</div><div class="е03-d2-cells">${['S_local','S_external','F_local','F_external'].map(cell).join('')}</div><div class="е03-d2-next"><b>${missingReasons.length?'Чому частина оцінок недоступна':'Підстава для оцінок'}</b><p>${esc(missingReasons.length?missingReasons.join(' · '):'Усі необхідні ворота відкриті; підставу кожного значення наведено у відповідній клітині.')}</p><small>Кожна оцінка має власну базу порівняння; їх не підсумовують.</small></div></section>`;
   }
+  // Компактний контекст D2 свідомо огрублює до десятки: вигаданої
+  // точності тут не місце. Але та сама клітина показана поруч точно
+  // (+118,61 грн/га), і без знака наближення «+120 грн/га» нижче
+  // читалось як ДРУГА оцінка, а не як те саме число. Тому огрублене
+  // значення прямо позначається знаком ≈. Саме число не змінюється:
+  // округлення лишається тим самим, що було.
   function d2Money(value) {
     if(!(typeof value==='number'||typeof value==='string'&&value.trim()!=='')||!isApiNumber(value))return null;
     const n=Number(value),sign=n<0?'−':n>0?'+':'';
-    return `${sign}${n!==0&&Math.abs(n)<10?'<10':num(Math.round(Math.abs(n)/10)*10,0)} грн/га`;
+    if(n!==0&&Math.abs(n)<10)return `${sign}<10 грн/га`;
+    const огрублене=Math.round(Math.abs(n)/10)*10;
+    return `${огрублене!==Math.abs(n)?'≈':''}${sign}${num(огрублене,0)} грн/га`;
   }
   function d2CellMoney(cell) {
     const central=d2Money(cell?.value_uah_per_ha);
@@ -3064,6 +3072,17 @@ window.Фактор03 = (() => {
         const cell=matrix[pole]?.[origin]||{};
         const value=cell.money_withheld_because?null:cell.signed_uah_per_ha;
         return {label,value,physical:cell.signed_t_ha,confidence:cell.evidence_strength||cell.owner_money_valuation?.evidence_strength,
+          // ОПОРА МАЙБУТНЬОЇ ОЦІНКИ СТОЇТЬ БІЛЯ САМОЇ ОЦІНКИ.
+          //
+          // «Медіана власної історії культури» звучить як узагальнення,
+          // але на цьому полі вона може спиратися на ОДИН завершений
+          // сезон — і тоді дорівнює врожаю того самого року, який
+          // оцінюють. Основа формально окрема, опора насправді тонка.
+          // `observations` уже є в payload; показуємо його там, де
+          // читач бачить число, а не лише в розборі нижче.
+          опора:cell.future_yield_baseline?.observations===1
+            ?'Основа — один завершений сезон; це слабка опора, не друге підтвердження ефекту.'
+            :null,
           basis:origin==='INTERNAL_FARM_EVIDENCE'
             ?'Зіставлення записів господарства для цієї культури'
             :pole==='past'?'Записана норма проти експертного орієнтира':'Умовна зміна норми за експертною моделлю',
@@ -3094,10 +3113,10 @@ window.Фактор03 = (() => {
         ?`${d1SignedMoney(r.low,2)} … ${d1SignedMoney(r.high,2)}`:null;
       const physical=hasMoneyValue(r.physical)?d1SignedTonnes(r.physical):null;
       const quality=value?moneyConfidenceLabel(r.confidence):physical?'гривні не оцінено':'оцінки немає';
-      const note=value?(range?`Діапазон: ${range}. `:'')+`Впевненість: ${quality}.`:r.reason;
+      const note=[value?(range?`Діапазон: ${range}. `:'')+`Впевненість: ${quality}.`:r.reason,(value||physical)?r.опора:null].filter(Boolean).join(' ');
       const shown=value?value.replace(/ грн\/га$/,''):physical?physical.replace(/ т\/га$/,''):'Не оцінено';
       const unit=value?'грн/га':physical?'т/га':'';
-      return `<span class="е03-money-quad-cell ${moneyToneClass(value!==null?r.value:r.physical,r.confidence,r.low,r.high,r.conflict)}" title="${esc(note)}"><span>${esc(r.label)}</span><strong>${esc(shown)}${unit?`<i>${unit}</i>`:''}</strong>${compact&&value?'' : `<small>${esc(value?`${quality}${range?` · ${range}`:''}`:physical?`${quality}. ${r.reason}`:r.reason)}</small>`}</span>`;
+      return `<span class="е03-money-quad-cell ${moneyToneClass(value!==null?r.value:r.physical,r.confidence,r.low,r.high,r.conflict)}" title="${esc(note)}"><span>${esc(r.label)}</span><strong>${esc(shown)}${unit?`<i>${unit}</i>`:''}</strong>${compact&&value?'' : `<small>${esc(value?`${quality}${range?` · ${range}`:''}`:physical?`${quality}. ${r.reason}`:r.reason)}</small>`}${r.опора&&(value||physical)?`<small class="е03-money-quad-basis">${esc(r.опора)}</small>`:''}</span>`;
     }).join('')}</span>`;
   }
   function supportedMoneyMarkup(direction) {

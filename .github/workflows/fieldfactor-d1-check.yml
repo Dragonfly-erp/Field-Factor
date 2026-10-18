@@ -397,6 +397,11 @@ jobs:
           node tests/check_selected_assessment_export.js
           node tests/check_sowing_review_history.js
           node tests/check_screen03_new_money_workspace.js
+      # ПІДПИС ПІД ДОКАЗОМ МУСИТЬ НАЗИВАТИ ТОЙ КОД, ЩО ЙОГО ПОРАХУВАВ.
+      # Застарілий паспорт випуску підписував кожен payload чужим комітом
+      # і не падав ніде, бо звірявся лише сам із собою. Тепер падає тут.
+      - name: Release passport describes the code that is actually running
+        run: python -X utf8 "перевірки/test_паспорт_випуску.py"
       - name: Nine-direction contract and tracked-artifact privacy gate
         run: python -X utf8 "перевірки/test_напрями_екрана_03.py"
       # ПРИВАТНІСТЬ ПО ВСІХ TRACKED-ФАЙЛАХ, А НЕ ЛИШЕ ПО ЗМІНЕНИХ.
