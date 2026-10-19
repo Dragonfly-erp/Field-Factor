@@ -3418,6 +3418,29 @@ window.Фактор03 = (() => {
     if(resource.why_absent||!hasMoneyValue(resource.loss_uah_ha?.central))return '';
     return `<section class="е03-new-resource"><span>Можлива перевитрата насіння</span><strong>${esc(num(resource.loss_uah_ha.central,2))} грн/га</strong><small>${hasMoneyValue(resource.excess_kg_ha?.central)?`${esc(num(resource.excess_kg_ha.central,1))} кг/га понад експертний орієнтир. `:''}Оцінка за довідковою ціною, окремо від впливу на врожай. Впевненість: ${esc(moneyConfidenceLabel(resource.confidence))}. Не додається до грошових оцінок впливу на врожай.</small></section>`;
   }
+  // ПІДСУМОК ПО ПОЛЮ · відповідь перед сіткою.
+  //
+  // Агроном відкриває поле заради чотирьох речей: де втратили, чому,
+  // скільки це коштує і що зробити. Усі чотири складаються в ядрі
+  // (`app/core/напрями/підсумок_поля.py`), де їх стереже тест; тут
+  // лише показ. Гривні за різні сезони НЕ додаються й незалежні
+  // читання НЕ зводяться до одного — підсумок приходить уже таким.
+  function petalFieldSummaryMarkup(direction) {
+    const key=direction?.direction_key;
+    const summary=currentPayload()?.petal_field_summary?.[key];
+    if(!summary||!summary.seasons_total)return '';
+    const rows=summary.seasons.map(s=>{
+      const readings=(s.readings_with_a_number||[]).map(r=>{
+        const money=d1SignedMoney(r.money_uah_per_ha,2);
+        const shown=money||d1SignedTonnes(r.yield_t_ha);
+        return shown?`<span class="е03-field-summary-reading"><b>${esc(shown)}</b><small>${esc(r.label)}</small></span>`:'';
+      }).filter(Boolean).join('');
+      const answer=readings||`<span class="е03-field-summary-reading"><b>${esc(s.state==='NO_LOSS_FOUND'?'Втрат не знайдено':s.missing_input_labels?.length?'Заповнити: '+s.missing_input_labels.join(', '):'Поза межами моделі')}</b></span>`;
+      return `<tr class="kind-${esc(String(s.state).toLowerCase().replace(/_/g,'-'))}"><th scope="row">${esc(s.season??'—')}</th><td>${esc(s.crop||'')}</td><td>${answer}</td></tr>`;
+    }).join('');
+    const work=(summary.what_to_fill||[]).map(w=>`<li><b>${esc(w.label)}</b> — ${esc(w.seasons.join(', '))}</li>`).join('');
+    return `<section class="е03-field-summary"><h4>Що це поле вже сказало</h4><p class="е03-field-summary-lead">${esc(summary.sentence)}</p><table class="е03-field-summary-table"><caption>Сезон за сезоном. Кожне число має власну базу порівняння; їх не підсумовують і за роки не складають.</caption><tbody>${rows}</tbody></table>${work?`<div class="е03-field-summary-work"><b>Заповнити, щоб порахувати решту</b><ul>${work}</ul></div>`:''}</section>`;
+  }
   function newDirectionContext(direction) {
     if(!direction)return '<div class="е03-api-state unavailable">Для цього сезону контекст пелюстки відсутній.</div>';
     const group=decisionGroups.find(item=>item.key===direction.direction_key);
@@ -3436,7 +3459,7 @@ window.Фактор03 = (() => {
     const sowingBrief=`<section><h4>Фактична сівба</h4><strong>${esc(factualDate)}</strong><p>Урожай ${esc(event.harvest_season||direction.season||'—')} · ${esc(event.crop||direction.crop||'культура не вказана')}. ${esc(projection?.J?.explanation||'Своєчасність не встановлено.')}</p>${sowingCalendarBrief(projection)}</section>`;
     const ordinaryBrief=`<section><h4>Сигнали цього поля</h4><p>${esc(signalNote||'Польових сигналів для цього напряму не встановлено.')}</p></section><section><h4>Вплив на врожай</h4><p>${esc(apiText(direction.conditional_response)||'Числовий вплив на врожай для цього поля не встановлено.')}</p></section>${actions.length?`<section><h4>Наступна перевірка</h4><p>${esc(actions.map(actionDisplayName).join(' · '))}</p></section>`:''}`;
     const title=isRate?'Норма висіву':direction.direction_label||group?.label||apiLabel(direction.direction_key);
-    return `<div class="е03-new-context"><div class="е03-new-context-head"><div><small>Активна пелюстка</small><h3>${esc(title)}</h3></div><span class="е03-status ${String(display.state).toLowerCase()}">${esc(display.label||'не встановлено')}</span></div>${isRate?rateBrief:isSowing?sowingBrief:ordinaryBrief}${isRate||isSowing?`<section><h4>Вплив на врожай · окремі оцінки</h4>${supportedMoneyMarkup(direction)}</section>`:''}${isRate?newRateResourceMarkup(direction):''}<button type="button" class="е03-new-context-more" data-f03-jump-factors="1">Розбір цієї пелюстки нижче ↓</button></div>`;
+    return `<div class="е03-new-context"><div class="е03-new-context-head"><div><small>Активна пелюстка</small><h3>${esc(title)}</h3></div><span class="е03-status ${String(display.state).toLowerCase()}">${esc(display.label||'не встановлено')}</span></div>${petalFieldSummaryMarkup(direction)}${isRate?rateBrief:isSowing?sowingBrief:ordinaryBrief}${isRate||isSowing?`<section><h4>Вплив на врожай · окремі оцінки</h4>${supportedMoneyMarkup(direction)}</section>`:''}${isRate?newRateResourceMarkup(direction):''}<button type="button" class="е03-new-context-more" data-f03-jump-factors="1">Розбір цієї пелюстки нижче ↓</button></div>`;
   }
   function d1PetalMoneyMarkup(direction, scope='legacy') {
     if(direction?.direction_key!=='hybrid')return '';

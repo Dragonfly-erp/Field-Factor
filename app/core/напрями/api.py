@@ -642,6 +642,13 @@ def _анотувати_причини(payload):
                     if isinstance(c, dict):
                         клітина(c, c.get("signed_t_ha") is None,
                                 c.get("why_absent"))
+    # ПІДСУМОК ПО ПОЛЮ · одна відповідь замість шести сіток.
+    #
+    # Рахується тут, на межі подання, з уже готових чисел: нічого не
+    # додає між сезонами, нічого не обирає між незалежними читаннями.
+    from . import підсумок_поля as ПП
+    payload["petal_field_summary"] = {
+        к: ПП.підсумок(payload, к) for к in ("hybrid", "sowing")}
     payload["_reasons_annotated"] = True
     payload["every_empty_cell_names_its_kind"] = True
     return payload
