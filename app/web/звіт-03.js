@@ -3317,6 +3317,194 @@ window.Фактор03 = (() => {
     return `<section class="е03-analysis-card е03-comparison-basis"><h4>На чому ґрунтується оцінка впливу</h4><div class="е03-analysis-grid"><div><b>${esc(count)}</b><p>${esc((hasMoneyValue(rows[0]?.value)||hasMoneyValue(rows[0]?.physical))?rows[0].basis:rows[0]?.reason||'Результат локального порівняння наведено праворуч.')}</p><small>Точки на графіку нижче — огляд записів. До розрахунку впливу допускаються лише ті порівняння, які відповідають вимогам методу.</small></div><div><b>${sowing?'Оцінка строку за моделлю':'Оцінка норми за моделлю'}</b><p>${esc(sowing?projection?.J?.explanation:rateReferenceBrief(direction.component_assessments?.rate_expert_response))}</p><small>${esc((hasMoneyValue(rows[1]?.value)||hasMoneyValue(rows[1]?.physical))?'Числову оцінку та її впевненість наведено праворуч.':rows[1]?.reason||'Числову оцінку та її впевненість наведено праворуч.')}</small></div></div></section>`;
   }
 
+  // ── ІСТОРИЧНА ДОВІДКА ПО НАПРЯМУ ──────────────────────────────────────
+  //
+  // Сітка 2×2 каже, скільки коштувало. Вона не каже, ЧОМУ саме стільки і
+  // що з цим робити. Нижня половина екрана відповідає на це шістьма
+  // блоками з одним хребтом для кожної пелюстки:
+  //
+  //   1 · що зробили насправді      4 · як це йшло роками на цьому полі
+  //   2 · проти чого це міряють     5 · як це роблять інші поля
+  //   3 · що визначає орієнтир      6 · що ще змінювалось / погода
+  //
+  // ЖОДНЕ ЧИСЛО ТУТ НЕ РАХУЄТЬСЯ НАНОВО. Усе вже лежить у відповіді
+  // сервера: записана практика, погоджена смуга матриці з її джерелом,
+  // межі вікна сівби, урожайність сезонів і припущення, на яких
+  // тримається перерахунок. Де числа немає — стоїть прочерк і сказано,
+  // чого бракує.
+  function млнНасінин(v) { return num(Number(v)/1e6,2); }
+  function датаUA(v) {
+    if(!v)return null;
+    const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if(!m)return String(v);
+    const міс=['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'];
+    return `${Number(m[3])} ${міс[Number(m[2])-1]}`;
+  }
+  function деньРоку(v) {
+    const d=new Date(String(v));
+    return isNaN(d)?null:Math.round(d.getTime()/86400000);
+  }
+  function фактабо(v,немає) { return v===null||v===undefined||v===''?(немає||'—'):v; }
+
+  // ── D1 · 1 · що насправді посіяно ────────────────────────────────────
+  // Кілограми стають насінинами через масу 1000. Якщо її не виміряно,
+  // умовною стає вся кількість — і мовчати про це не можна, бо саме тут
+  // число може поїхати в півтора раза.
+  function d1SeedChainMarkup(direction) {
+    const c=direction.component_assessments?.rate_expert_response?.count_input;
+    if(!c)return '<section class="е03-analysis-card"><h4>Що насправді посіяно</h4><p class="е03-factor-empty">Норму висіву для цієї події не записано — перерахунок у насінини неможливий.</p></section>';
+    const tsw=[...new Set((c.tsw_g||[]).filter(v=>Number.isFinite(Number(v))).map(Number))];
+    const seeds=(c.values||[]).filter(v=>Number.isFinite(Number(v))).map(Number);
+    const mid=seeds.length?seeds[Math.floor(seeds.length/2)]:null;
+    const кроки=[
+      {s:'Записано в журналі',v:hasMoneyValue(c.recorded_value)?`${num(c.recorded_value,1)}${c.recorded_unit_class==='KG_PER_HA'?' кг/га':''}`:'—',k:'факт'},
+      {s:'Маса 1000 насінин',v:tsw.length?`${tsw.map(v=>num(v,1)).join('–')} г`:'—',k:c.modelled?'припущення':'факт'},
+      {s:'Насінин на гектар',v:Number.isFinite(mid)?`${млнНасінин(mid)} млн`:'—',k:c.modelled?'похідне від припущення':'похідне'}
+    ];
+    return `<section class="е03-analysis-card е03-chain-card"><h4>Що насправді посіяно</h4><div class="е03-chain">${кроки.map(к=>`<div><span>${esc(к.s)}</span><strong>${esc(к.v)}</strong><small class="${к.k==='факт'?'ok':'assumed'}">${esc(к.k)}</small></div>`).join('<i class="arrow">→</i>')}</div><small>${c.modelled?'Масу 1000 насінин на цьому полі не виміряно — вона взята з припущення, і разом із нею умовною стає вся кількість насінин.':'Кількість насінин похідна від записаних величин.'}${c.mass_purity_assumption?' '+esc(c.mass_purity_assumption)+'.':''}${c.germination_is_not_used?' Схожість у перерахунок не входить.':''}</small>${c.tsw_source?`<small class="е03-band-src">${esc(c.tsw_source)}</small>`:''}</section>`;
+  }
+
+  // ── D1 · 2 · факт проти орієнтиру ────────────────────────────────────
+  // Смуг може бути кілька: коли ознака поля не встановлена, матриця дає
+  // свій діапазон на кожну допустиму умову. Вони стоять поруч і НЕ
+  // усереднюються — середнє між двома різними агрономічними станами не
+  // означає нічого.
+  function d1BandMarkup(direction) {
+    const e=direction.component_assessments?.rate_expert_response;
+    if(!e)return '';
+    const seeds=(e.count_input?.values||[]).filter(v=>Number.isFinite(Number(v))).map(Number);
+    const actual=seeds.length?seeds[Math.floor(seeds.length/2)]:null;
+    const variants=[];
+    for(const horizon of ['past','future']){
+      const список=(e.context_scenarios&&e.context_scenarios[horizon]&&e.context_scenarios[horizon].scenarios)||[];
+      for(const sc of список){
+        const a=sc.assessment||{};
+        if(!Number.isFinite(Number(a.reference_low))||!Number.isFinite(Number(a.reference_high)))continue;
+        if(variants.some(v=>v.rule===a.rule_id))continue;
+        variants.push({rule:a.rule_id,low:Number(a.reference_low),high:Number(a.reference_high),
+          side:a.side,deviation:a.deviation_fraction,note:Object.values(sc.assumptions||{}).join(', '),
+          url:a.reference_url,limits:a.reference_limitations});
+      }
+    }
+    if(!variants.length&&Number.isFinite(Number(e.condition_reference_low))&&Number.isFinite(Number(e.condition_reference_high)))
+      variants.push({rule:e.matrix_context&&e.matrix_context.past_rule_id,low:Number(e.condition_reference_low),high:Number(e.condition_reference_high),note:''});
+    if(!variants.length||!Number.isFinite(actual))
+      return '<section class="е03-analysis-card"><h4>Факт проти орієнтиру</h4><p class="е03-factor-empty">Погодженої смуги для записаних умов цього поля немає — порівнювати нема з чим. Число не вигадуємо.</p></section>';
+    const lo=Math.min(actual,...variants.map(v=>v.low))*0.92;
+    const hi=Math.max(actual,...variants.map(v=>v.high))*1.08;
+    const x=v=>((v-lo)/(hi-lo))*100;
+    const rows=variants.map(v=>{
+      const над=Number.isFinite(Number(v.deviation))&&v.side
+        ?`<b class="${v.side==='HIGH'?'over':'under'}">${v.side==='HIGH'?'вище на':'нижче на'} ${num(Number(v.deviation)*100,1)} %</b>`
+        :'<b class="inside">у смузі</b>';
+      return `<div class="е03-band-row"><span>${esc(v.note||v.rule||'орієнтир')}</span><div class="е03-band-track"><i class="band" style="left:${x(v.low)}%;width:${Math.max(x(v.high)-x(v.low),1)}%"></i><i class="mark" style="left:${x(actual)}%"></i></div><small>${млнНасінин(v.low)} – ${млнНасінин(v.high)} млн</small>${над}</div>`;
+    }).join('');
+    const src=variants.find(v=>v.url)||{};
+    return `<section class="е03-analysis-card е03-band-card"><h4>Факт проти орієнтиру</h4><p class="е03-band-lead">Посіяно <b>${esc(d1RateNumber(e.recorded_rate,e.recorded_rate_basis))}</b> — це <b>${млнНасінин(actual)} млн насінин/га</b>. Риска на шкалі — ваше поле.</p>${rows}<small class="е03-band-note">${variants.length>1?'Ознаку поля не встановлено, тому смугу показано для кожної допустимої умови окремо. Їх не усереднюють.':'Погоджена смуга для записаних умов цього поля.'}${src.limits?' '+esc(src.limits):''}</small>${src.url?`<small class="е03-band-src">Джерело: ${esc(src.url)}</small>`:''}</section>`;
+  }
+
+  // ── D1 · 3 · що визначає цю смугу ────────────────────────────────────
+  // Норма не береться з повітря: матриця обирає колонку за строком
+  // сівби, групою поля, типом насіння, міжряддям, водним режимом і
+  // стартовими умовами. Тут видно, що з цього відомо, а що ні — і через
+  // що саме смуга роздвоюється.
+  function d1AxesMarkup(direction) {
+    const e=direction.component_assessments?.rate_expert_response;
+    const mc=e&&e.matrix_context;
+    if(!mc)return '';
+    const past=(e.context_scenarios&&e.context_scenarios.past)||{};
+    const axes=((past.scenarios||[])[0]||{}).axes||{};
+    const domains=past.scenario_domains||{};
+    const підписи={field_group:'Група поля',sowing_stage:'Строк сівби',genotype_subtype:'Тип насіння',
+      row_spacing_cm:'Міжряддя, см',rainfed:'Богарний режим',weather_or_emergence_context:'Стартові умови'};
+    const показ=(k,v)=>{
+      if(domains[k])return {v:(domains[k]||[]).join(' або '),k:'не встановлено'};
+      if(v===null||v===undefined)return {v:'—',k:'не встановлено'};
+      if(typeof v==='boolean')return {v:v?'так':'ні',k:'відомо'};
+      return {v:String(v),k:'відомо'};
+    };
+    const рядки=Object.keys(підписи).map(k=>{
+      const r=показ(k,axes[k]);
+      return `<div class="е03-axis ${r.k==='відомо'?'ok':'gap'}"><span>${esc(підписи[k])}</span><strong>${esc(r.v)}</strong><small>${esc(r.k)}</small></div>`;
+    }).join('');
+    const g=mc.field_grouping||{};
+    const хімія=(g.chemistry||[]).filter(x=>x&&x.element).map(x=>`${esc(x.element)} ${hasMoneyValue(x.value)?num(x.value,1):'—'}${hasMoneyValue(x.threshold)?` при порозі ${num(x.threshold,1)}`:''} → ${hasMoneyValue(x.points)?(Number(x.points)>0?'+':'')+num(x.points,0):'0'} бал.`).join(' · ');
+    const чому=g.group?`Група поля визначена: <b>${esc(g.group)}</b>.`
+      :(g.possible_groups||[]).length?`Групу поля однозначно не визначено: допустимі <b>${esc((g.possible_groups||[]).join(' і '))}</b>.`:'';
+    const основа=[g.base_group?`базова група за ємністю обміну — ${esc(g.base_group)}`:null,
+      hasMoneyValue(g.cec)?`ЄКО ${num(g.cec,1)}${g.cec_source==='FIELD_LAB'?' (лабораторія поля)':' (модель)'}`:null].filter(Boolean).join(', ');
+    return `<section class="е03-analysis-card е03-axes-card"><h4>Що визначає цю смугу</h4><p>Матриця обирає колонку за цими ознаками. Кожна невстановлена ознака роздвоює відповідь.</p><div class="е03-axes">${рядки}</div>${чому?`<small class="е03-axes-why">${чому}${основа?` Підстава: ${esc(основа)}.`:''}${хімія?` Поправки: ${хімія}`:''}${g.why?` ${esc(g.why)}.`:''}</small>`:''}</section>`;
+  }
+
+  // ── D2 · 1 · коли посіяли ────────────────────────────────────────────
+  function d2FactMarkup(direction,projection) {
+    const sd=(projection&&projection.sowing_date)||{};
+    const j=(projection&&projection.J)||{};
+    const дата=sd.factual_single_day||(sd.factual_interval?`${sd.factual_interval.from} — ${sd.factual_interval.to}`:null);
+    const клас={CORE:'ядро вікна',ACCEPTABLE:'допустимо',OUTSIDE:'поза вікном'}[j.class]||'не оцінено';
+    const джерело={RECORDED_IN_SOURCE_TABLE:'запис у таблиці господарства'}[sd.date_provenance_class]||sd.date_provenance_class||'джерело не вказано';
+    return `<section class="е03-analysis-card е03-chain-card"><h4>Коли посіяли</h4><div class="е03-chain"><div><span>Фактична дата</span><strong>${esc(дата?датаUA(дата)+' '+String(дата).slice(0,4):'—')}</strong><small class="${дата?'ok':'assumed'}">${esc(дата?'факт':'не записано')}</small></div><i class="arrow">→</i><div><span>Куди це потрапило</span><strong>${esc(клас)}</strong><small class="${j.class==='CORE'?'ok':'assumed'}">${esc(j.penalty_flag==='NO'?'штраф не нараховано':'штраф можливий')}</small></div></div><small>${esc(j.explanation||'Своєчасність не встановлено.')} Джерело дати: ${esc(джерело)}.</small></section>`;
+  }
+
+  // ── D2 · 2 · факт проти агрономічного вікна ──────────────────────────
+  // Чотири межі вікна й фактична дата на одній шкалі. Днів відхилення не
+  // показуємо: метод їх не встановлює, і домальовувати їх не можна.
+  function d2WindowMarkup(projection,row) {
+    const j=(projection&&projection.J)||{};
+    const sd=(projection&&projection.sowing_date)||{};
+    const точки={a0:деньРоку(j.assessed_acceptable_from),c0:деньРоку(j.assessed_core_from),
+      c1:деньРоку(j.assessed_core_to),a1:деньРоку(j.assessed_acceptable_to),
+      факт:деньРоку(sd.factual_single_day)};
+    if(!Number.isFinite(точки.a0)||!Number.isFinite(точки.a1))
+      return `<section class="е03-analysis-card"><h4>Факт проти агрономічного вікна</h4><p class="е03-factor-empty">Межі погодженого вікна для цієї культури й сезону не встановлені. ${esc((j.why_not_established||[]).join(' · ')||'Причину не названо.')}</p></section>`;
+    const lo=Math.min(точки.a0,Number.isFinite(точки.факт)?точки.факт:точки.a0)-3;
+    const hi=Math.max(точки.a1,Number.isFinite(точки.факт)?точки.факт:точки.a1)+3;
+    const x=v=>((v-lo)/(hi-lo))*100;
+    const ядро=Number.isFinite(точки.c0)&&Number.isFinite(точки.c1);
+    return `<section class="е03-analysis-card е03-band-card"><h4>Факт проти агрономічного вікна</h4><p class="е03-band-lead">Шкала показує, куди ваша дата потрапила всередині погодженого вікна. Точні межі — під шкалою.</p><div class="е03-band-row"><span>вікно сівби</span><div class="е03-band-track"><i class="band soft" style="left:${x(точки.a0)}%;width:${Math.max(x(точки.a1)-x(точки.a0),1)}%"></i>${ядро?`<i class="band" style="left:${x(точки.c0)}%;width:${Math.max(x(точки.c1)-x(точки.c0),1)}%"></i>`:''}${Number.isFinite(точки.факт)?`<i class="mark" style="left:${x(точки.факт)}%"></i>`:''}</div><small>${esc(датаUA(j.assessed_acceptable_from))} – ${esc(датаUA(j.assessed_acceptable_to))}</small><b class="${j.class==='CORE'?'inside':j.class==='ACCEPTABLE'?'under':'over'}">${esc({CORE:'у ядрі',ACCEPTABLE:'допустимо',OUTSIDE:'поза вікном'}[j.class]||'не оцінено')}</b></div><small class="е03-band-note">Темна смуга — ядро, світла — допустимий край, риска — ваша дата. Відхилення в днях не показуємо: метод його не встановлює.</small>${sowingWindowMarkup(row,projection)}</section>`;
+  }
+
+  // ── D2 · 3 · що визначає це вікно ────────────────────────────────────
+  function d2WindowBasisMarkup(projection) {
+    const j=(projection&&projection.J)||{};
+    const основи={PRIOR_WEATHER_SELECTED_HORIZON:'попередні роки погоди на обраному горизонті',
+      OWNER_APPROVED_COMPOSITION:'погоджена композиція профілю'};
+    const стани={CLIMATE_CONDITIONAL:'кліматично умовний',UNSTABLE_LOW:'нестійкий, низька впевненість',
+      BOUNDARIES_ESTABLISHED:'межі встановлені'};
+    const рядки=[
+      {s:'Профіль вікна',v:j.window_profile_id,k:j.window_profile_id?'відомо':'не встановлено'},
+      {s:'На чому стоять межі',v:основи[j.assessed_window_basis]||j.assessed_window_basis,k:j.assessed_window_basis?'відомо':'не встановлено'},
+      {s:'Років погоди в основі',v:hasMoneyValue(j.admissible_weather_years)?num(j.admissible_weather_years,0):null,k:hasMoneyValue(j.admissible_weather_years)?'відомо':'не встановлено'},
+      {s:'Погодний контекст',v:стани[j.weather_context_state]||j.weather_context_state,k:j.weather_context_state?'відомо':'не встановлено'},
+      {s:'Робочий горизонт',v:стани[j.working_horizon_state]||j.working_horizon_state,k:j.working_horizon_state?'відомо':'не встановлено'},
+      {s:'Стан меж',v:стани[j.boundaries_state]||j.boundaries_state,k:j.boundaries_state?'відомо':'не встановлено'}
+    ].map(r=>`<div class="е03-axis ${r.k==='відомо'?'ok':'gap'}"><span>${esc(r.s)}</span><strong>${esc(фактабо(r.v))}</strong><small>${esc(r.k)}</small></div>`).join('');
+    const бракує=(j.missing_profile_parameters||[]).length?` Бракує параметрів профілю: ${esc((j.missing_profile_parameters||[]).join(', '))}.`:'';
+    return `<section class="е03-analysis-card е03-axes-card"><h4>Що визначає це вікно</h4><p>Вікно не константа календаря: воно зібране з профілю культури й погоди попередніх років.</p><div class="е03-axes">${рядки}</div><small class="е03-axes-why">Нестійкий робочий горизонт означає, що межі можуть зсунутись, коли додасться погода.${бракує}</small></section>`;
+  }
+
+  // ── Довідка цілком ───────────────────────────────────────────────────
+  function historicalBriefMarkup(direction,payload,season) {
+    const sowing=direction.direction_key==='sowing';
+    const history=(payload.historical_portrait&&payload.historical_portrait.events)||[];
+    const selected=selectedEventBinding(payload)?.event?.production_event_id;
+    const row=history.find(r=>r.event&&r.event.production_event_id===selected);
+    const unit=row&&row.recorded_rate_unit;
+    const records=history.filter(r=>r.event&&r.event.crop===season.crop&&(sowing||r.recorded_rate_unit===unit))
+      .sort((a,b)=>Number(a.event.harvest_season)-Number(b.event.harvest_season));
+    const projection=sowing?selectedD2DirectionProjection(direction):null;
+    const рік=`<section class="е03-analysis-card"><h4>Як це йшло роками на цьому полі</h4><p>${esc(season.crop)} · ${records.length} завершених подій</p>${sowing?`<div class="е03-date-history">${records.map(r=>`<div class="${r.event.production_event_id===selected?'selected':''}"><b>${esc(r.event.harvest_season)}</b><span>${esc(r.factual_date?датаUA(r.factual_date):'Дату не записано')}</span><small>${esc({CORE:'У ядрі',ACCEPTABLE:'Допустимо',OUTSIDE:'Поза вікном'}[r.j_class]||'Не оцінено')} · ${hasMoneyValue(eventHistoryYield(payload,r))?num(eventHistoryYield(payload,r),2)+' т/га':'урожайність не записана'}</small></div>`).join('')||'<p class="е03-factor-empty">Завершених подій цієї культури на полі немає.</p>'}</div>`:rateHistoryPlot(records,payload,unit||'норма')}</section>`;
+    const інші=`<section class="е03-analysis-card"><h4>Як це роблять інші поля господарства</h4><div data-event-analysis="${sowing?'date':'rate'}"><p>Завантажуємо порівняння…</p></div></section>`;
+    const останній=sowing
+      ?`<section class="е03-analysis-card"><h4>Погода навколо сівби</h4><div data-event-analysis="weather"><p>Завантажуємо добовий ряд…</p></div></section>`
+      :`<section class="е03-analysis-card"><h4>Що ще змінювалось у ті роки</h4><div data-event-analysis="practice"><p>Завантажуємо історію операцій…</p></div></section>`;
+    const блоки=sowing
+      ?[d2FactMarkup(direction,projection),d2WindowMarkup(projection,row),d2WindowBasisMarkup(projection),рік,інші,останній]
+      :[d1SeedChainMarkup(direction),d1BandMarkup(direction),d1AxesMarkup(direction),рік,інші,останній];
+    const поле=(payload.field_identity&&(payload.field_identity.field_number||payload.field_identity.name))||payload.canonical_field_id||'';
+    return `<div class="е03-historical-brief"><div class="е03-brief-head"><h3>Історична довідка · ${esc(sowing?'сівба та строки':'норма висіву')}</h3><p>Поле ${esc(поле)} · ${esc(season.crop)}, урожай ${esc(season.season)}. Що зробили, проти чого це міряють, що визначає орієнтир, як це йшло роками, як роблять інші й що ще впливало.</p></div><div class="е03-brief-grid">${блоки.filter(Boolean).join('')}</div></div>`;
+  }
+
   function eventEvidenceMarkupV2(direction,payload,season) {
     const sowing=direction.direction_key==='sowing',history=payload.historical_portrait?.events||[];
     const selected=selectedEventBinding(payload)?.event?.production_event_id;
@@ -3331,10 +3519,9 @@ window.Фактор03 = (() => {
     const facts=`<div class="е03-event-facts"><section><span>Фактична врожайність</span><strong>${hasMoneyValue(yieldValue)?num(yieldValue,2)+' т/га':'Не записана'}</strong><small>${esc(season.crop)} · урожай ${esc(season.season)}</small></section><section><span>${sowing?'Фактична сівба':'Записана норма'}</span><strong>${esc(sowing?factDate:d1RateNumber(rateValue?.recorded_rate,rateValue?.recorded_rate_basis))}</strong><small>${sowing?'Дата з журналу':esc(unit||'Одиницю не підтверджено')}</small></section><section><span>${sowing?'Відповідність строку':'Статус оцінки'}</span><strong>${sowing?esc({CORE:'У ядрі',ACCEPTABLE:'Допустимо',OUTSIDE:'Поза вікном'}[d2?.J?.class]||'Не оцінено'):'Норма → урожай'}</strong><small>Висновок тільки для обраної події</small></section></div>`;
     const historyRows=records.map(r=>`<tr><td>${esc(r.event.harvest_season)}</td><td>${esc(sowing?r.factual_date||'—':hasMoneyValue(r.recorded_rate)?num(r.recorded_rate,2)+' '+(r.recorded_rate_unit||''):'—')}</td>${sowing?`<td>${esc({CORE:'У ядрі',ACCEPTABLE:'Допустимо',OUTSIDE:'Поза вікном'}[r.j_class]||'Не оцінено')}</td>`:''}<td>${hasMoneyValue(eventHistoryYield(payload,r))?num(eventHistoryYield(payload,r),2)+' т/га':'—'}</td></tr>`).join('');
     const table=`<details><summary>Фактичні записи (${records.length})</summary><div class="е03-table-scroll"><table class="е03-observation-table"><thead><tr><th>Сезон</th><th>${sowing?'Дата сівби':'Норма'}</th>${sowing?'<th>Строк</th>':''}<th>Урожайність сезону</th></tr></thead><tbody>${historyRows}</tbody></table></div></details>`;
-    const own=`<section class="е03-analysis-card"><h4>${sowing?'Історія строків цього поля':'Як змінювалася норма на полі'}</h4><p>${esc(season.crop)} · ${records.length} завершених подій</p>${sowing?`<div class="е03-date-history">${records.map(r=>`<div class="${r.event.production_event_id===selected?'selected':''}"><b>${esc(r.event.harvest_season)}</b><span>${esc(r.factual_date||'Дату не записано')}</span><small>${esc({CORE:'У ядрі',ACCEPTABLE:'Допустимо',OUTSIDE:'Поза вікном'}[r.j_class]||'Не оцінено')} · ${hasMoneyValue(eventHistoryYield(payload,r))?num(eventHistoryYield(payload,r),2)+' т/га':'урожайність не записана'}</small></div>`).join('')}</div>`:rateHistoryPlot(records,payload,unit||'норма')}${table}</section>`;
-    const peer=`<section class="е03-analysis-card"><h4>${sowing?'Дата сівби та результат на інших полях':'Норма та результат на інших полях'}</h4><div data-event-analysis="${sowing?'date':'rate'}"><p>Завантажуємо порівняння…</p></div></section>`;
-    const weather=sowing?`<section class="е03-analysis-card"><h4>Погода навколо фактичної сівби</h4><div data-event-analysis="weather"><p>Завантажуємо добовий ряд…</p></div></section>`:'';
-    return `${facts}${sowing?sowingWindowMarkup(row,d2):ratePositionMarkup(direction)}${comparisonBasisMarkup(direction)}<div class="е03-analysis-grid">${own}${sowing?weather:peer}</div>${sowing?peer:''}<section class="е03-analysis-card"><h4>Що ще змінювалося в технології поля</h4><div data-event-analysis="practice"><p>Завантажуємо історію операцій…</p></div></section>${consultationMarkup(direction,row,season)}${!sowing&&!state.assessmentRevision?'<div class="е03-analysis-actions"><button type="button" data-f03-open-tool="pair">Порівняти дві норми</button><button type="button" data-f03-open-tool="fact">Уточнити записану норму</button></div>':''}`;
+    // Нижня половина: факти події, історична довідка, підстава методу,
+    // висновок. Кожна картка тут одна — повторів немає.
+    return `${facts}${historicalBriefMarkup(direction,payload,season)}${table}${comparisonBasisMarkup(direction)}${consultationMarkup(direction,row,season)}${!sowing&&!state.assessmentRevision?'<div class="е03-analysis-actions"><button type="button" data-f03-open-tool="pair">Порівняти дві норми</button><button type="button" data-f03-open-tool="fact">Уточнити записану норму</button></div>':''}`;
   }
   function eventEvidenceMarkup(direction,payload,season) {
     const sowing=direction.direction_key==='sowing',history=payload.historical_portrait?.events||[],selected=selectedEventBinding(payload)?.event?.production_event_id;

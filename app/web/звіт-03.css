@@ -991,3 +991,47 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 .е03-field-summary-work{margin-top:9px;padding-top:8px;border-top:1px solid #e3ebdf}
 .е03-field-summary-work b{color:#2f4a36;font-size:11px}
 .е03-field-summary-work ul{margin:4px 0 0;padding-left:16px;color:#516453;font-size:11px;line-height:1.5}
+
+/* Історична довідка по напряму · шість блоків під пелюсткою. */
+.е03-historical-brief{margin:0 0 18px}
+.е03-brief-head{margin:0 0 10px}
+.е03-brief-head h3{margin:0 0 3px;color:#284a32;font-size:15px}
+.е03-brief-head p{margin:0;color:#6c7d6d;font-size:11.5px;line-height:1.45;max-width:72ch}
+.е03-brief-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px}
+.е03-brief-grid .е03-analysis-card{margin:0}
+
+/* Ланцюг «записано → припущено → виходить». */
+.е03-chain{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
+.е03-chain>div{flex:1 1 92px;min-width:92px;padding:8px 9px;border:1px solid #dfe7df;border-radius:8px;background:#f8faf6}
+.е03-chain>div span{display:block;color:#6c7d6d;font-size:9.5px;line-height:1.25}
+.е03-chain>div strong{display:block;margin-top:4px;color:#2f4a36;font-size:15px;line-height:1.1;font-variant-numeric:tabular-nums}
+.е03-chain>div small{display:block;margin-top:3px;font-size:9px;font-weight:600}
+.е03-chain>div small.ok{color:#2f7a4e}
+.е03-chain>div small.assumed{color:#8a6a2f}
+.е03-chain .arrow{align-self:center;color:#9fb0a0;font-style:normal;font-size:13px}
+
+/* Смуга орієнтиру й місце факту на ній. */
+.е03-band-lead{margin:2px 0 9px;color:#3f5544;font-size:11.5px;line-height:1.45}
+.е03-band-row{display:grid;grid-template-columns:minmax(74px,auto) 1fr auto auto;align-items:center;gap:8px;margin:0 0 7px}
+.е03-band-row>span{color:#51634f;font-size:10.5px}
+.е03-band-track{position:relative;height:14px;border-radius:7px;background:#eef2ec;overflow:hidden}
+.е03-band-track .band{position:absolute;top:0;bottom:0;background:#9ec8a6;border-radius:7px}
+.е03-band-track .band.soft{background:#dcebdd}
+.е03-band-track .mark{position:absolute;top:-2px;bottom:-2px;width:3px;margin-left:-1px;background:#1f5c3a;border-radius:2px}
+.е03-band-row>small{color:#7d8c7e;font-size:9.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.е03-band-row>b{font-size:10.5px;white-space:nowrap}
+.е03-band-row>b.over{color:#a33329}
+.е03-band-row>b.under{color:#8a6a2f}
+.е03-band-row>b.inside{color:#2f7a4e}
+.е03-band-note{display:block;margin-top:6px;color:#7d8c7e;font-size:9.5px;line-height:1.4}
+.е03-band-src{display:block;margin-top:4px;color:#8f9d90;font-size:9px;line-height:1.35;word-break:break-all}
+
+/* Ознаки, які обирають колонку матриці або межі вікна. */
+.е03-axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px;margin:7px 0}
+.е03-axis{padding:7px 8px;border:1px solid #e3ebdf;border-radius:7px;background:#f8faf6}
+.е03-axis.gap{border-color:#e7dcc2;background:#fdfaf2}
+.е03-axis span{display:block;color:#6c7d6d;font-size:9.5px;line-height:1.25}
+.е03-axis strong{display:block;margin-top:3px;color:#2f4a36;font-size:12px;line-height:1.15}
+.е03-axis small{display:block;margin-top:2px;font-size:8.5px;font-weight:600;color:#2f7a4e}
+.е03-axis.gap small{color:#8a6a2f}
+.е03-axes-why{display:block;margin-top:5px;color:#6c7d6d;font-size:10px;line-height:1.5}
