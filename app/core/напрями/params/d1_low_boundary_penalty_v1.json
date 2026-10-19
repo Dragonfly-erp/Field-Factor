@@ -1,0 +1,15 @@
+{
+  "id": "D1_LOW_BOUNDARY_PENALTY_V1",
+  "decision": "DEC-050",
+  "status": "OWNER_APPROVED_LOW",
+  "approved_on": "2026-10-18",
+  "approved_package_sha256": "c5fb5b96f5f65bb2cfe7967b13303c47331bf5c171c99eea84c6793e1cae1d94",
+  "rule": "HOLD_LAST_APPROVED_KNOT",
+  "scope": "SEPARATE_PAST_AND_FUTURE_RATE_PENALTIES",
+  "client_label_uk": "Модельний штраф за відхилення норми",
+  "evidence_strength": "LOW",
+  "is_empirically_validated_extension": false,
+  "explanation_uk": "За межами опорного профілю застосовано останній погоджений відсоток штрафу. Це експертне припущення, а не виміряна втрата врожаю.",
+  "explicit_rate_pair_extension_allowed": false,
+  "missing_inputs_become_zero": false
+}

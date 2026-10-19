@@ -105,6 +105,11 @@ import re
     "why_not_established": КОДИ, "blockers": КОДИ,
     "weather_context_state": КОД, "working_horizon_state": КОД,
     "boundaries_state": КОД,
+    "assessed_acceptable_from": ДАТА, "assessed_core_from": ДАТА,
+    "assessed_core_to": ДАТА, "assessed_acceptable_to": ДАТА,
+    "assessed_window_basis": КОД,
+    "calendar_ceiling_rule": КОД,
+
     "missing_profile_parameters": ПАРАМЕТРИ,
     "admissible_weather_years": ЧИСЛО,
     # Складається тут. Внутрішній текст на цю адресу не копіюється.
@@ -117,6 +122,8 @@ import re
     "scenario_mode": КОД, "is_forecast": ЛОГІЧНЕ,
     "range_complete": ЛОГІЧНЕ, "area_state": КОД,
     "critical_unknown_count": ЧИСЛО,
+    "response_extension_rule": КОД,
+    "calendar_ceiling_rule": КОД,
     "low": ЧИСЛО, "central": ЧИСЛО, "high": ЧИСЛО,
     "units": КОД, "sign_is_actual_minus_reference": ЛОГІЧНЕ,
     "evidence_origin": КОД, "evidence_class": КОД,
@@ -163,6 +170,8 @@ import re
     "sowing_date.factual_interval.from",
     "sowing_date.factual_interval.to",
     "price.price_as_of",
+    "J.assessed_acceptable_from", "J.assessed_core_from",
+    "J.assessed_core_to", "J.assessed_acceptable_to",
 )
 
 # Імена, яких у клієнтській проєкції не буває НІКОЛИ. Перелік дозволеного
@@ -245,19 +254,23 @@ _ІНДЕКС_ДЕНЬ_МІСЯЦЬ = 2
     "G01_YEAR_CRITICAL_TEMPERATURE_INCOMPLETE": "У весняному погодному ряді пропущено критичні температурні спостереження.",
     "G01_NO_PERSISTENT_SPRING_ONSET": "У погодному сценарії не підтверджено стійкого весняного прогрівання.",
     "G01_NO_COMPLETE_WINDOW": "У погодному сценарії не встановлено повного весняного вікна.",
-    "G01_WINDOW_CENSORED_BY_DOMAIN": "Весняне вікно обрізане областю застосування профілю.",
+    "G01_WINDOW_CENSORED_BY_DOMAIN": "Погодна історія є, але розраховане весняне вікно виходить за дозволену календарну межу моделі. Це обмеження моделі, а не доведене запізнення сівби.",
     "G02_YEAR_CRITICAL_TEMPERATURE_INCOMPLETE": "У погодному ряді пропущено критичні осінні температури.",
     "G02_TERMINAL_STOP_UNCERTAIN": "Кінцевий осінній холод не підтверджено достатнім подальшим спостереженням.",
     "G02_NO_TERMINAL_AUTUMN_STOP": "У повному погодному році не підтверджено кінцевого осіннього холоду.",
     "G02_NO_THERMAL_WINDOW": "Осінній тепловий ресурс не утворює придатного вікна цього профілю.",
     "G02_WINDOW_CENSORED_BY_DOMAIN": "Осіннє вікно обрізане областю застосування профілю.",
     "NO_CONTRAST_NO_PENALTY": "Дата допустима; окремого контрасту для грошової оцінки немає.",
+    "NO_ADMITTED_SOY_DATE_BEFORE_CALENDAR_CEILING": "За погодним сценарієм не встановлено придатної дати сої до календарної межі; порівняння з допустимою датою не вигадуємо.",
+    "NO_QUALIFIED_SOY_CORE_BEFORE_CALENDAR_CEILING": "До календарної межі сої не встановлено повного ядра погодного вікна; межі ядра не вигадуємо.",
+    "POLICY_NO_FEASIBLE_DAY_BEFORE_SOY_CEILING": "За чинною політикою до календарної межі сої не знайдено виконуваного дня принаймні в одному потрібному погодному році; повне майбутнє число не встановлено.",
+    "SOY_CALENDAR_CEILING_NOT_BOUND": "Правило календарної межі сої не збігається з погодженими джерелами; оцінку зупинено.",
     "NO_INDEPENDENT_BF_SCALE": "Історії врожаїв недостатньо для незалежного масштабу майбутнього сценарію.",
     "NONPOSITIVE_BF_SCALE": "Історична база не встановлює додатного масштабу врожайності.",
     "NO_DAILY_SERIES_FOR_THIS_POINT": "Для метеоточки поля немає придатного добового ряду.",
     "NO_PRIOR_WEATHER": "Немає попередніх погодних років для кліматичного контексту.",
     "CLIMATE_TOO_OLD": "Погодний архів надто давній для цього контексту.",
-    "NO_THREE_CONSECUTIVE_COMPLETE_YEARS": "Бракує послідовних повних погодних років.",
+    "NO_THREE_CONSECUTIVE_COMPLETE_YEARS": "Для трьох послідовних років не встановлено придатні вікна сівби; причина може бути в даних або межах моделі.",
     "DOMAIN_NOT_COVERED": "Дата виходить за область застосування погодженого профілю.",
     "OUT_OF_EXPERT_DOMAIN": "Відхилення виходить за область погодженої кривої відгуку.",
     "ZERO_OR_INVALID_Y_FOR_RATIO": "Фактичний нуль або непридатна врожайність не допускає відносного розрахунку.",
@@ -582,6 +595,12 @@ def клітинка(вміст):
     якщо.update(опис_бази(в.get("baseline")))
     codes = list(dict.fromkeys([*(якщо.get('blockers') or []), якщо.get('reason')]))
     якщо['reason_text'] = ' '.join(ФРАЗИ_ПРИЧИН[c] for c in codes if c in ФРАЗИ_ПРИЧИН)
+    if якщо.get('response_extension_rule') == 'D2_LOW_BOUNDARY_PENALTY_V1':
+        якщо['reason_text'] = (якщо['reason_text'] + ' За великих відхилень штраф обмежено останнім погодженим рівнем. Це експертне припущення, не виміряна втрата врожаю.').strip()
+    if якщо.get('calendar_ceiling_rule') == 'D2_SOY_CALENDAR_CEILING_V1':
+        якщо['reason_text'] = (якщо['reason_text'] + ' Для сої строк після календарної межі є пізнім незалежно від погоди.').strip()
+        if str(якщо.get('state') or '').startswith('COMPUTED'):
+            якщо['reason_text'] += ' Числовий сценарій застосовує чинну експертну LOW-криву, а не нові коефіцієнти.'
     якщо["value_is_absent_not_zero"] = (
         якщо.get("value_t_ha") is None
         and якщо.get("value_uah_per_ha") is None
@@ -605,6 +624,30 @@ def проєкція(оцінка):
     ціна, в_ц = _взяти(о.get("price"), ЦІНА)
     ланки, в_л = _взяти(о.get("chain"), ЛАНКИ)
     готовність, в_г = _взяти(о.get("readiness"), ГОТОВНІСТЬ)
+    # The date permission is limited to the assessed recorded event. Reject
+    # incomplete, wrong-year, unordered or classification-inconsistent windows.
+    window_keys = ('assessed_acceptable_from', 'assessed_core_from',
+                   'assessed_core_to', 'assessed_acceptable_to')
+    window = [присуд.get(k) for k in window_keys]
+    factual = дата.get('factual_single_day')
+    valid = (isinstance(factual, str) and all(isinstance(v, str) for v in window)
+             and all(v[:4] == factual[:4] for v in window)
+             and window == sorted(window)
+             and присуд.get('boundaries_state') == 'BOUNDARIES_ESTABLISHED'
+             and присуд.get('assessed_window_basis') in (
+                 'PRIOR_WEATHER_SELECTED_HORIZON',
+                 'PRIOR_WEATHER_AND_SOY_CALENDAR_CEILING'))
+    if valid and присуд.get('assessed_window_basis') == 'PRIOR_WEATHER_AND_SOY_CALENDAR_CEILING':
+        valid = (контекст.get('crop') == 'Соя'
+                 and присуд.get('calendar_ceiling_rule') == 'D2_SOY_CALENDAR_CEILING_V1'
+                 and window[3][5:] == '05-10')
+    if valid:
+        kind = ('OUTSIDE' if factual < window[0] or factual > window[3]
+                else 'CORE' if window[1] <= factual <= window[2] else 'ACCEPTABLE')
+        valid = kind == присуд.get('class')
+    if not valid:
+        for key in (*window_keys, 'assessed_window_basis'):
+            присуд.pop(key, None)
     присуд.update(пояснення(присуд))
     вихід = {
         "module_version": ВЕРСІЯ,

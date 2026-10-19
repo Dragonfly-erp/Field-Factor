@@ -3,6 +3,7 @@
 Legacy sowing records, model dates and source windows remain server-side.
 They cannot bypass the typed projection in a sibling field of Screen 03.
 """
+from app.core import напрями as Н
 from app.core.напрями import подія_сівби as ПС
 from app.core.напрями import проєкція_сівби as ПР
 from app.core.напрями import зведення_сівби as ЗС
@@ -51,7 +52,7 @@ def напрям(внутрішній):
     if computed:
         вихід['quantities']['sowing_response_delta_y'].update(
             status='NOT_APPLICABLE', obstruction='FOUR_INDEPENDENT_READINGS_NOT_ONE_TOTAL')
-        вихід.update(has_a_computed_numeric_effect=True, numeric_effect_state='CONDITIONAL_MODEL_LOW',
+        вихід.update(has_a_computed_numeric_effect=True, numeric_effect_state=Н.ЧИСЛО_УМОВНЕ_LOW,
                       evidence_strength='LOW', money_present=any(c.get('value_uah_per_ha') is not None
                                                                or c.get('units') == 'UAH_PER_HA' for c in cells.values()))
     return вихід

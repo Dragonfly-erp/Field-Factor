@@ -31,6 +31,7 @@ if str(КОРІНЬ_ПАКЕТА) not in sys.path:
 from app.core import водний_баланс as ВБ  # noqa: E402
 from app.core.еталон import джерела as ДЖ  # noqa: E402
 from app.core.еталон import рушій as Р  # noqa: E402
+from app.core import напрями as Н  # noqa: E402
 from app.core.напрями import КЛЮЧІ, НЕ_ОЦІНЕНО  # noqa: E402
 from app.core.напрями import дані as НД  # noqa: E402
 from app.core.напрями import екран_03 as Е3  # noqa: E402
@@ -891,6 +892,7 @@ def зведення(поля, дані, когорта, глибокі, усі_
         з_числом = 0
         з_нулем = 0
         без_числа = 0
+        умовних = 0
         з_рядком_ефекту = 0
         for н in свої:
             стани[н["evaluation_state"]] = стани.get(
@@ -904,10 +906,20 @@ def зведення(поля, дані, когорта, глибокі, усі_
                 з_рядком_ефекту += 1
             стан_ч = н["numeric_effect_state"]
             числові[стан_ч] = числові.get(стан_ч, 0) + 1
+            # УМОВНЕ ЧИТАННЯ — НЕ «БЕЗ ЧИСЛА».
+            #
+            # `CONDITIONAL_MODEL_LOW` падало в `else` і рахувалось як
+            # «без порахованого числа». На справжніх даних це 555 рядків
+            # із 569: зведення казало, що D2 не має жодного числа, хоча
+            # вона віддає чотири умовні читання на подію. Рахуємо його
+            # окремо й не додаємо до історичних ефектів: умовна модель
+            # не стає порахованим історичним ефектом від перейменування.
             if стан_ч == "COMPUTED_NONZERO":
                 з_числом += 1
             elif стан_ч == "COMPUTED_LEGITIMATE_ZERO":
                 з_нулем += 1
+            elif стан_ч == "CONDITIONAL_MODEL_LOW":
+                умовних += 1
             else:
                 без_числа += 1
             for р in н["missing_model_reasons"]:
@@ -930,6 +942,8 @@ def зведення(поля, дані, когорта, глибокі, усі_
             "field_seasons_with_a_computed_numeric_effect": з_числом,
             "field_seasons_with_a_legitimate_computed_zero": з_нулем,
             "field_seasons_without_a_computed_number": без_числа,
+            "field_seasons_with_a_conditional_model_reading": умовних,
+            "a_conditional_model_reading_is_not_a_computed_historical_effect": True,
             "numeric_states": dict(sorted(числові.items())),
             "null_counted_as_a_number": False,
             "missing_model_reasons": dict(sorted(причини.items())),
@@ -1202,8 +1216,7 @@ def контракт():
             "numeric_state", "numeric_keys_present", "numeric_values_known",
             "null_counted_as_zero", "unit",
         ],
-        "numeric_states": ["COMPUTED_NONZERO", "COMPUTED_LEGITIMATE_ZERO",
-                           "NOT_COMPUTED_VALUE_ABSENT"],
+        "numeric_states": list(Н.СТАНИ_ЧИСЛА),
         "null_counts_as_a_computed_number": False,
         "action_keys": [
             "action_id", "role", "why", "conditions", "lifecycle_state",

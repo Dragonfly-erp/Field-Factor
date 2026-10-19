@@ -42,7 +42,9 @@ def point(rule, count):
         return 'NO_RESPONSE_PROFILE', side, None, deviation
     x, stop = p['knot1_fraction_outside_boundary'], p['knot2_fraction_stop']
     if deviation > stop+1e-12:
-        return 'OUTSIDE_APPROVED_RESPONSE_DOMAIN', side, None, deviation
+        # Independent DEC-050 oracle: hold the three last approved knots.
+        return ('OWNER_LOW_RESPONSE_ESTIMATED', side,
+                {key:p['knot2_'+key+'_effect_percent'] for key in ('min','central','max')}, deviation)
     result = {}
     for label in ('min', 'central', 'max'):
         anchors = [(.02, 0), (x, p['knot1_'+label+'_effect_percent']),
@@ -91,6 +93,13 @@ def validate(e, actual_yield):
     expected_future = None
     for pole in ('past', 'future'):
         assessment = e.get(pole+'_assessment') or {}
+        extension = assessment.get('response_extension')
+        if extension:
+            check(extension.get('rule') == 'HOLD_LAST_APPROVED_KNOT', pole+' extension rule')
+            check(extension.get('decision') == 'DEC-050', pole+' extension decision')
+            check(extension.get('approved_package_sha256') == source()[2], pole+' extension digest')
+            check(extension.get('evidence_strength') == 'LOW', pole+' extension LOW')
+            check(extension.get('is_empirically_validated_extension') is False, pole+' extension assumption')
         rule = context.get(pole+'_rule_id')
         wanted = None
         if counts is None:
@@ -99,6 +108,10 @@ def validate(e, actual_yield):
             state = 'MATRIX_CONTEXT_UNRESOLVED'
         else:
             points = [point(rule, n) for n in counts]
+            profiles = source()[1]
+            capped = any(p[2] is not None and p[3] > profiles[rule+'|'+p[1]]['knot2_fraction_stop']+1e-12 for p in points)
+            if capped and assessment.get('loss_percent') is not None:
+                check(bool(extension), pole+' extension provenance required')
             state, _, wanted, _ = points[1]
             if len({p[1] for p in points}) > 1:
                 state, wanted = 'AMBIGUOUS_MODEL_TSW', None

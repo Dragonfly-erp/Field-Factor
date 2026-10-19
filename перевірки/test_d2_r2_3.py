@@ -63,6 +63,9 @@ class ApprovedD2Tests(unittest.TestCase):
                 for distance, expected in zip((0, 7, 14, 21), [0] + crop[side]):
                     self.assertAlmostEqual(self.engine.L(crop['id'], side, distance), expected)
                     self.assertAlmostEqual(self.engine.L(crop['id'], side, distance, 'high'), 2 * expected)
+        # DEC-051 explicitly approves the held boundary; the original nodes above remain unchanged.
+        self.assertEqual(self.engine.L('MAIZE', 'late', 22), self.engine.L('MAIZE', 'late', 21))
+        self.engine.boundary_penalty_enabled = False
         with self.assertRaisesRegex(ValueError, 'OUT_OF_EXPERT_DOMAIN'):
             self.engine.L('MAIZE', 'late', 22)
 

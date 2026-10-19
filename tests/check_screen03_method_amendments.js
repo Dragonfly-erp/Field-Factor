@@ -33,14 +33,18 @@ html=c.range(range);
 for(const s of ['Перевірено 2 із 2','2…6 %','100 грн/га','400 грн/га','не усереднювали','Для уточнення','Медіана'])if(s!=='Медіана')assert(html.includes(s),s);
 assert(!html.includes('центрально'));
 html=c.rate({owner_expert_assessment:{},context_scenarios:range},'EXTERNAL_LIBRARY_EVIDENCE');
-assert(html.includes('Неповні умови майбутнього сценарію'));
+assert(html.includes('Варіанти зміни норми')); // Same future scenario section; updated user-facing heading.
 html=c.range({...range,state:'CONTEXT_SCENARIOS_INCOMPLETE',common_verdict:null,loss_percent_range:null,signed_t_ha_range:null,conditional_money_valuation:null,why:'Один варіант не має підтримки'});
 assert(html.includes('Один варіант не має підтримки'));assert(!html.includes('Умовна різниця врожаю:'));
 html=c.rate({method_id:'OWN_RATE_CONDITIONAL_TRANSFER_V1',signed_t_ha:-.6,future_yield_baseline:{yield_t_ha:6,source_seasons:[2023]},future_conditions:{class:'Типовий'},comparison_context:'Порівняння 2023',comparison_records:[]},'INTERNAL_FARM_EVIDENCE');
 for(const s of ['-0,6','Окрема основа: 6','Типовий','не призначення точної норми'])assert(html.includes(s),s);
 const g={conditional_money_policy:{},past:{INTERNAL_FARM_EVIDENCE:{conditional_money_valuation:money}},future:{INTERNAL_FARM_EVIDENCE:{conditional_money_valuation:{...money,signed_uah_per_ha:'-600'}}}};
 html=c.petal({direction_key:'hybrid',component_assessments:{rate_expert_response:{owner_matrix_version:'v2',past_assessment:{},future_assessment:{}},genotype_bipolar_2x2:g}});
-assert(html.includes('Генотип · умовна вартість різниці врожаю'));assert(html.includes('-600'));assert(html.includes('Оцінки не додаються'));
+// DEC-049: genotype remains available to its own renderer, but cannot lend
+// its amount to the rate petal. The genotype cells were checked above.
+assert(html.includes('Норма висіву'));
+assert(!html.includes('-600'));
+assert(!html.includes('Генотип · умовна вартість різниці врожаю'));
 html=c.scenarios({conditional_scenarios:[{is_d1_scenario:true,is_a_labelled_scenario:true,action_id:'action.select_hybrid',conditional_delta_y:-.6,signed_conditional_delta_y:-.6,unit:'t/ha',valuation_eligible:false,conditional_money_valuation:{...money,signed_uah_per_ha:'-600'},money_withheld_because:'OLD BAN'}]});
 assert(html.includes('окремий умовний розрахунок'));assert(html.includes('-600'));assert(!html.includes('OLD BAN'));
 html=c.money({...money,label_uk:'<script>unsafe</script>',price_provenance:{price_uah_t:1000,as_of_date:'<img src=x>'}});

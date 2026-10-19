@@ -30,19 +30,37 @@ class NumericPipelineTests(unittest.TestCase):
         return {'eligible':True,'price_uah_t':'8000','farm':'SYNTH','crop':crop,
                 'as_of_date':'2017-01-01','vat_status':'EX_VAT'}
 
+    def test_soy_calendar_judgement_survives_missing_weather(self):
+        data=SimpleNamespace(реєстр={'target':{}},добові_ряди={},знімок='synthetic',d2_cache={})
+        target={'field':'target','crop':'Соя','season':2025}
+        for day,expected in (('2025-05-10',('UNKNOWN','UNKNOWN')),
+                             ('2025-05-11',('OUTSIDE','YES'))):
+            with self.subTest(day=day):
+                block=self.block('Соя');block['chain']={}
+                event={'target_event':{'d2_event_role':'TERMINAL_COMPLETED'},
+                       'factual_single_day':day}
+                with patch.object(assembly.ПОГ,'ряд_поля',return_value={'series':None}), \
+                     patch.object(assembly.ПОГ,'числові_роки',return_value={}):
+                    assembly._підключити_числа(block,target,data,event,daily={})
+                self.assertEqual((block['J']['class'],block['J']['penalty_flag']),expected)
+                self.assertEqual(block['cells']['S_external']['state'],'NOT_EVALUATED')
+                self.assertTrue(projection.перевірити_приватність(projection.проєкція(block))['passed'])
+
     def test_all_eight_crops_both_sides_reach_money_with_ratio_sign(self):
         for crop,id_ in profiles.CROP_IDS.items():
             h=self.engine.horizon(id_,self.weather,'2017-01-01','MEDIUM')
             for side,index,offset in (('early',0,-7),('late',3,7)):
                 with self.subTest(crop=id_,side=side):
                     day=(self.engine.actual_day(h['bounds'][index],2017)+timedelta(days=offset)).isoformat()
-                    cls=self.engine.classify(id_,day,h['bounds'])
+                    cls=self.engine.classify(id_,day,h['bounds'],calendar_rule=True)
                     block=self.block(crop)
                     assembly._external_s(block,crop,id_,self.engine,self.weather,'MEDIUM',day,h,cls,
                         {'recorded_yield_c_ha':60.,'d2_event_role':'TERMINAL_COMPLETED'},self.price(crop))
                     cell=block['cells']['S_external']
-                    loss=self.engine.P[id_][side][0]
-                    expected=6*(1-1/(1-loss))
+                    reference=self.engine.admitted_boundary(id_,side,h['bounds'],2017)
+                    qa=self.engine.q(id_,day,h['bounds'],calendar_rule=True)
+                    qb=self.engine.q(id_,reference,h['bounds'],calendar_rule=True)
+                    expected=self.engine.S_relative(6,qa,qb)
                     self.assertAlmostEqual(cell['value_t_ha'],expected)
                     self.assertAlmostEqual(cell['value_uah_per_ha'],round(expected*8000,2))
                     self.assertLess(cell['value_uah_per_ha'],0)
@@ -233,10 +251,12 @@ class NumericPipelineTests(unittest.TestCase):
                 self.assertIsNone(block['cells'][key]['value_uah_per_ha'])
             self.assertEqual(block['cells']['F_local']['reason'], 'INSUFFICIENT_INDEPENDENT_PEERS')
             future = block['cells']['F_external']
-            self.assertIsNotNone(future['value_t_ha'], future)
-            self.assertIsNotNone(future['value_uah_per_ha'])
-            self.assertIsNone(future['value_uah_for_event'])
-            self.assertFalse(future['is_forecast'])
+            # This weather fixture has no admitted soybean policy date before
+            # the owner's calendar limit. The absence belongs to F's own
+            # weather/calendar gate, never to the ambiguous reseeding link.
+            self.assertEqual(future['reason'], 'POLICY_NO_FEASIBLE_DAY_BEFORE_SOY_CEILING')
+            self.assertIsNone(future['value_t_ha'])
+            self.assertIsNone(future['value_uah_per_ha'])
             results.append(block['cells'])
         self.assertEqual(results[0], results[1], 'Journal order cannot invent chronology or money')
 

@@ -324,6 +324,7 @@ def когорта(корінь_картотеки, ключ=None, оновит�
         if _відпечаток_джерел(корінь_картотеки, farm, прогін) != відпечаток:
             return "SOURCES_CHANGED_DURING_EVALUATION", None
         вантаж = {
+            "_analysis_data": дані,
             "farm": farm,
             "snapshot": дані.знімок,
             "masks": маски,
@@ -344,10 +345,17 @@ def когорта(корінь_картотеки, ключ=None, оновит�
         }
         вантаж["source_fingerprint"] = відпечаток
         from . import історія_оцінок
+        import pathlib as _pathlib
+        # Походження береться з того самого джерела, що підписує payload
+        # і проходить сторожу паспарта, а не з окремого способу дізнатись SHA.
+        _провенанс = історія_оцінок.провенанс(
+            _pathlib.Path(__file__).resolve().parents[3],
+            (вантаж['contract'] or {}).get('version'))
         try:
             вантаж['assessment_archive'] = {
                 'state': 'SAVED',
-                **історія_оцінок.save(корінь_картотеки, farm, дані.знімок, за_кодом)}
+                **історія_оцінок.save(корінь_картотеки, farm, дані.знімок,
+                                      за_кодом, _провенанс)}
         except (OSError, ValueError):
             # Archive failure must be visible without erasing an otherwise
             # valid current calculation or pretending the old revision exists.
@@ -569,8 +577,94 @@ def поле(корінь_картотеки, поле_ід, ключ=None):
     return {"є": True, "поле": знайдене["canonical_field_id"],
             "стан": стан, "як_знайшли": спосіб,
             "знімок": вантаж["snapshot"],
-            "екран_03": dict(знайдене, assessment_revision=вантаж.get('assessment_archive'),
-                             source_revision=_source_token(вантаж['source_fingerprint']))}
+            "екран_03": _анотувати_причини(
+                dict(знайдене, assessment_revision=вантаж.get('assessment_archive'),
+                     source_revision=_source_token(вантаж['source_fingerprint'])))}
+
+
+def _анотувати_причини(payload):
+    """Додати КЛАС причини до кожної порожньої клітини · на виході, не в розрахунку.
+
+    Система знала, чому числа немає, сорока різними способами, а екран
+    показував усі ці випадки однаково — «Не оцінено». Тут до кожної
+    порожньої клітини додається клас причини: це результат (втрат немає),
+    брак названого запису, межа моделі чи відсутня база порівняння.
+
+    ЧОМУ САМЕ ТУТ. Це межа подання, а не розрахунок: анотація нічого не
+    рахує, не змінює жодного числа й не може перетворити відсутність на
+    нуль. Калькулятори лишаються недоторканими, а архів зберігається до
+    анотації, тож збережені оцінки не змінюються.
+
+    Ідемпотентно: повторний виклик нічого не додає.
+    """
+    from . import причини as П
+
+    if not isinstance(payload, dict) or payload.get("_reasons_annotated"):
+        return payload
+
+    def клітина(c, порожня, причина):
+        if not isinstance(c, dict) or not порожня:
+            return
+        c.update({к: в for к, в in П.пояснення(причина).items()
+                  if к in ("kind", "headline", "what_to_do")})
+        # НАЗВАТИ ЗАПИС, А НЕ КЛАС. «Заповнити названий запис» — це
+        # інструкція нікому. Там, де причина назвала, який саме запис
+        # відсутній, клітина каже його імʼя, і та сама назва стоїть у
+        # списку робіт господарства (`список_робіт.py`). Там, де
+        # причина входу не назвала, лишається загальне формулювання:
+        # вгаданий запис пішов би господарству як доручення.
+        входи = П.входи(причина)
+        if входи:
+            c["missing_inputs"] = list(входи)
+            c["missing_input_labels"] = [П.ВХОДИ.get(в, в) for в in входи]
+            названі = [П.ВХОДИ[в] for в in входи if в != П.БЕЗ_ІМЕНІ]
+            if названі:
+                c["what_to_do"] = "Заповнити: %s." % ", ".join(названі)
+
+    def проєкція(p):
+        for c in ((p or {}).get("cells") or {}).values():
+            if not isinstance(c, dict):
+                continue
+            причина = (c.get("reason_text") or "").strip() or None
+            if not причина:
+                блок = c.get("blockers") or []
+                причина = блок[0] if блок else None
+            клітина(c, c.get("value_t_ha") is None, причина)
+
+    проєкція(((payload.get("d2_current") or {}).get("projection")))
+    for s in payload.get("seasons") or []:
+        for d in (s.get("directions") or []):
+            ca = d.get("component_assessments") or {}
+            проєкція(ca.get("d2_client_projection"))
+            матриця = ca.get("rate_bipolar_2x2") or {}
+            for полюс in ("past", "future"):
+                for c in (матриця.get(полюс) or {}).values():
+                    if isinstance(c, dict):
+                        клітина(c, c.get("signed_t_ha") is None,
+                                c.get("why_absent"))
+    # ПІДСУМОК ПО ПОЛЮ · одна відповідь замість шести сіток.
+    #
+    # Рахується тут, на межі подання, з уже готових чисел: нічого не
+    # додає між сезонами, нічого не обирає між незалежними читаннями.
+    from . import підсумок_поля as ПП
+    payload["petal_field_summary"] = {
+        к: ПП.підсумок(payload, к) for к in ("hybrid", "sowing")}
+    payload["_reasons_annotated"] = True
+    payload["every_empty_cell_names_its_kind"] = True
+    return payload
+
+
+def аналітика_події(корінь, поле_ід, подія, ключ=None, revision=None):
+    """Separate observation DTO; the private model context is never serialized."""
+    from .аналітика_події import build
+    state, cargo = когорта(корінь, ключ)
+    if cargo is None:
+        return {'є': False, 'стан': state}
+    token = _source_token(cargo['source_fingerprint'])
+    if not revision or revision != token:
+        return {'є': False, 'стан': 'SOURCE_REVISION_MISMATCH'}
+    code, _ = розвʼязати(cargo, поле_ід, корінь)
+    return build(cargo['_analysis_data'], cargo['by_private_id'], code, подія, cargo['snapshot'], token)
 
 
 def історія_поля(корінь_картотеки, поле_ід, ключ=None, ревізія=None):
@@ -589,7 +683,8 @@ def історія_поля(корінь_картотеки, поле_ід, кл
         payload, descriptor = історія_оцінок.read(корінь_картотеки, farm['ключ'], поле_ід, ревізія)
         return {'є': True, 'стан': 'ARCHIVED_ASSESSMENT', 'поле': поле_ід,
                 'знімок': descriptor['input_snapshot_id'], 'is_current_evaluation': False,
-                'екран_03': dict(payload, assessment_revision=dict(descriptor, state='ARCHIVED'))}
+                'екран_03': _анотувати_причини(
+                    dict(payload, assessment_revision=dict(descriptor, state='ARCHIVED')))}
     except FileNotFoundError:
         return {'є': False, 'стан': 'ASSESSMENT_REVISION_NOT_FOUND'}
     except KeyError:

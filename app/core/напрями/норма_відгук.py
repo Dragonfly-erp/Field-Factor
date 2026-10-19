@@ -1967,7 +1967,20 @@ def пакет_v2():
     return пакет, дозвіл
 
 
-def профіль_v2(rule_id, норма):
+@lru_cache(maxsize=1)
+def доповнення_штрафу_v1():
+    """Separate owner amendment; original parameter bytes remain immutable."""
+    path = Path(__file__).parent / "params" / "d1_low_boundary_penalty_v1.json"
+    amendment = json.loads(path.read_text("utf-8"))
+    _, approval = пакет_v2()
+    if (amendment.get("status") != "OWNER_APPROVED_LOW" or
+            amendment.get("rule") != "HOLD_LAST_APPROVED_KNOT" or
+            amendment.get("approved_package_sha256") != approval["approved_package_sha256"]):
+        raise ValueError("LOW_BOUNDARY_PENALTY_APPROVAL_MISMATCH")
+    return amendment
+
+
+def профіль_v2(rule_id, норма, *, allow_penalty_extension=True):
     """Єдина арифметика погодженого LOW-профілю; не оцінює наявність умов."""
     пакет, _ = пакет_v2()
     клітина = next((р for р in пакет["matrix_cells"] if р["rule_id"] == rule_id), None)
@@ -2001,7 +2014,15 @@ def профіль_v2(rule_id, норма):
                     reference_limitations=п["reference_limitations"],
                     shape_provenance=п["shape_provenance"])
     if delta > k2 + 1e-12:
-        return dict(відповідь, state="OUTSIDE_APPROVED_RESPONSE_DOMAIN")
+        if not allow_penalty_extension:
+            return dict(відповідь, state="OUTSIDE_APPROVED_RESPONSE_DOMAIN")
+        amendment = доповнення_штрафу_v1()
+        # This is a capped expert penalty, not an empirically fitted tail.
+        відповідь["response_extension"] = dict(amendment,
+            applied_boundary_fraction=k2, actual_deviation_fraction=delta,
+            central_is_capped=True,
+            boundary_effect_percent={key: п["knot2_"+key+"_effect_percent"]
+                                     for key in ("min", "central", "max")})
     числа = {}
     for к in ("min", "central", "max"):
         p1, p2 = п["knot1_"+к+"_effect_percent"], п["knot2_"+к+"_effect_percent"]
@@ -2086,6 +2107,12 @@ def _інтервал_v2(rule_id, кількість):
         delta = sum(т["deviation_fraction"] for т in (точки[0], точки[2]))/2
         L, U = центр["reference_low"], центр["reference_high"]
         середня = профіль_v2(rule_id, L*(1-delta) if центр["side"] == "LOW" else U*(1+delta))
+        if any(т.get("response_extension") for т in точки):
+            центр["response_extension"] = dict(доповнення_штрафу_v1(),
+                applies_to_modelled_count_interval=True,
+                central_is_capped=bool(середня.get("response_extension")),
+                capped_count_scenarios=[bool(т.get("response_extension")) for т in точки],
+                applied_boundary_fraction=центр["supported_max_deviation"])
         центр.update(loss_percent={"min": min(т["loss_percent"]["min"] for т in точки),
                                   "central": середня["loss_percent"]["central"],
                                   "max": max(т["loss_percent"]["max"] for т in точки)},
@@ -2151,7 +2178,7 @@ def _ціна_насіння(category, контекст, запис):
 _ПРИЧИНИ_НЕПРИДАТНОЇ_КІЛЬКОСТІ = {
     "NO_RECORDED_RATE": "Норму висіву не записано; її не виводимо з урожайності",
     "INVALID_RECORDED_RATE": "Записана норма не є додатним скінченним числом",
-    "NOT_A_PHYSICAL_SEEDING_UNIT": "Одиницю не можна ототожнити з фізично посіяним насінням",
+    "NOT_A_PHYSICAL_SEEDING_UNIT": "Одиницю запису або вміст упаковки не підтверджено, тому кількість насінин на гектар невідома. Штраф і прибавку не обчислюємо; довідкові норми наведено окремо",
     "NO_TSW_INPUT": "Немає придатної М1000 для переведення записаної маси",
 }
 
@@ -2357,7 +2384,7 @@ def оцінити_матрицю_v2(культура, контекст, зап�
         підстава = {
             "NO_RECORDED_RATE": "Норму висіву не записано; її не виводимо з урожайності",
             "INVALID_RECORDED_RATE": "Записана норма не є додатним скінченним числом",
-            "NOT_A_PHYSICAL_SEEDING_UNIT": "Одиницю не можна ототожнити з фізично посіяним насінням",
+            "NOT_A_PHYSICAL_SEEDING_UNIT": "Одиницю запису або вміст упаковки не підтверджено, тому кількість насінин на гектар невідома. Штраф і прибавку не обчислюємо; довідкові норми наведено окремо",
             "NO_TSW_INPUT": "Немає придатної М1000 для переведення записаної маси",
             "AMBIGUOUS_MODEL_TSW": "Дозволений інтервал М1000 змінює висновок про норму; єдиного присуду немає",
             "MODEL_TSW_NOT_FULLY_SUPPORTED": "Не весь інтервал М1000 має підтриманий числовий відгук",
@@ -2411,10 +2438,11 @@ def оцінити_матрицю_v2(культура, контекст, зап�
             "future_is_independent_not_capped_or_added": True,
         },
         "module_version": "rate-expert-response/owner-v2",
-        "model_version": "2026-10-13-v2",
+        "model_version": "2026-10-18-v2-boundary-penalty-v1",
+        "penalty_amendment": доповнення_штрафу_v1(),
         "uncertainty_kind": "OWNER_APPROVED_EXPERT_RANGE_NOT_STATISTICAL_INTERVAL",
         "transfer_limits": ["Погодження власником не є причинним доказом для конкретного поля",
-                            "Поза опорними точками відгук не продовжується"],
+                            "Поза опорними точками діє окреме припущення: штраф утримується на останньому погодженому відсотку; це не виміряна втрата"],
         "indicative_band": [минуле.get("reference_low"), минуле.get("reference_high")],
         "owner_matrix_version": "2026-10-13-v2", "crop": культура,
         "approval_status": дозвіл["status"], "approval_package_sha256": дозвіл["approved_package_sha256"],
@@ -2465,6 +2493,17 @@ def оцінити_матрицю_v2(культура, контекст, зап�
     }
 
     from . import неповні_умови as PC
+    if кількість.get('values') is None:
+        # A reference is useful without a recorded rate, but is never an effect.
+        result['reference_scenarios'] = {}
+        for horizon in ('past', 'future'):
+            cases, domains, total, error = PC.variants(культура, к, horizon)
+            for case in cases:
+                case['reference'] = профіль_v2(case['rule_id'], None)
+            result['reference_scenarios'][horizon] = {
+                'scenarios': cases, 'variant_count': total, 'error': error,
+                'is_operation_assessment': False, 'is_yield_gain': False,
+                'all_variants_retained': len(cases) == total}
     result['context_scenarios'] = {
         horizon: PC.evaluate(культура, к, horizon, кількість, факт, ворота)
         for horizon in ('past', 'future')

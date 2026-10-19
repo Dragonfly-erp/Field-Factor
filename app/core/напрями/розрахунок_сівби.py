@@ -6,6 +6,7 @@ This module produces physical scenarios; money remains in гроші_сівби.
 All dates, comparison choices and weather windows stay server-side.
 """
 from datetime import date, timedelta
+from pathlib import Path
 import math
 import statistics
 import hashlib
@@ -42,6 +43,29 @@ class Evaluator:
 
     def __init__(self, temp_shift=0, gdd_shift=0):
         bundle = profiles.погоджені_числа()
+        carrier = json.loads((Path(__file__).parent / 'params/d2_low_boundary_penalty_v1.json').read_text('utf-8'))
+        self.boundary_penalty_enabled = (
+            carrier.get('status') == 'OWNER_APPROVED_LOW'
+            and carrier.get('id') == 'D2_LOW_BOUNDARY_PENALTY_V1'
+            and carrier.get('rule') == 'HOLD_LAST_APPROVED_KNOT'
+            and carrier.get('rules_sha256') == bundle['rules_sha256']
+            and carrier.get('guards_sha256') == bundle['guards_sha256']
+            and carrier.get('boundary_days') == bundle['rules']['settings']['response_max_days'])
+        self.boundary_penalty_calls = 0
+        calendar = json.loads((Path(__file__).parent / 'params/d2_soy_calendar_ceiling_v1.json').read_text('utf-8'))
+        self.soy_calendar_ceiling_enabled = (
+            calendar.get('status') == 'OWNER_APPROVED_RULE'
+            and calendar.get('id') == 'D2_SOY_CALENDAR_CEILING_V1'
+            and calendar.get('decision') == 'DEC-053'
+            and calendar.get('crop') == 'SOY'
+            and calendar.get('last_acceptable_month_day') == '05-10'
+            and calendar.get('rule') == 'POST_CEILING_IS_LATE_INDEPENDENT_OF_WEATHER'
+            and calendar.get('response') == 'EXISTING_APPROVED_LATE_CURVE_ONLY'
+            and calendar.get('numeric_application_state') == 'REVIEW_CANDIDATE'
+            and calendar.get('new_loss_coefficients') is False
+            and calendar.get('extend_profile_calendar_domain') is False
+            and calendar.get('rules_sha256') == bundle['rules_sha256']
+            and calendar.get('guards_sha256') == bundle['guards_sha256'])
         self.CFG = bundle['rules']
         self.P = {p['id']: dict(p) for p in self.CFG['profiles']}
         self.K = self.CFG['settings']
@@ -50,7 +74,8 @@ class Evaluator:
         self.G02 = bundle['guards']['G02']['parameters']
         self.temp_shift = temp_shift
         self.gdd_shift = gdd_shift
-        self.source_identity = (bundle['rules_sha256'], bundle['guards_sha256'])
+        self.source_identity = (bundle['rules_sha256'], bundle['guards_sha256'],
+                                'D2_SOY_CALENDAR_CEILING_V1' if self.soy_calendar_ceiling_enabled else None)
         for p in self.P.values():
             if p['winter']:
                 for k in ('gmin', 'gcorelo', 'gcorehi', 'gmax'):
@@ -174,7 +199,14 @@ class Evaluator:
             except ValueError as e:
                 rejected[y] = str(e)
         candidates = []
-        if not all((y in ws for y in range(newest - 2, newest + 1))):
+        missing = [y for y in range(newest - 2, newest + 1) if y not in ws]
+        if missing:
+            # Preserve the actual model-window rejection when all missing
+            # windows have that same known cause. Missing data still retains
+            # the original coverage error; no year is skipped or substituted.
+            reasons = {rejected.get(y) for y in missing}
+            if len(reasons) == 1 and None not in reasons:
+                raise ValueError(next(iter(reasons)))
             raise ValueError('NO_THREE_CONSECUTIVE_COMPLETE_YEARS')
         h3 = self.med_bounds([ws[y] for y in range(newest - 2, newest + 1)])
         for n in self.K['horizon_candidates']:
@@ -199,11 +231,20 @@ class Evaluator:
         self._horizon_cache[cache_key] = result
         return copy.deepcopy(result)
 
-    def classify(self, crop, A, bounds):
+    def classify(self, crop, A, bounds, calendar_rule=False):
         if A is None:
             return {'state': 'NO_FACTUAL_DATE', 'penalty': None}
         d = date.fromisoformat(A)
         p = self.P[crop]
+        if crop == 'SOY' and calendar_rule:
+            if not self.soy_calendar_ceiling_enabled:
+                raise ValueError('SOY_CALENDAR_CEILING_NOT_BOUND')
+            ceiling = date(d.year, 5, 10)
+            if d > ceiling:
+                b = self.actual_day(bounds[3], d.year)
+                return {'state': 'LATE', 'penalty': True, 'side': 'late',
+                        'distance_days': (d - min(b, ceiling)).days,
+                        'numeric_domain_covered': d.strftime('%m-%d') <= p['calendar_end']}
         if not p['calendar_start'] <= d.strftime('%m-%d') <= p['calendar_end']:
             return {'state': 'DOMAIN_NOT_COVERED', 'penalty': None}
         a, c, ce, b = [self.actual_day(v, d.year) for v in bounds]
@@ -213,9 +254,39 @@ class Evaluator:
             return {'state': 'LATE', 'penalty': True, 'side': 'late', 'distance_days': (d - b).days}
         return {'state': 'CORE' if c <= d <= ce else 'ACCEPTABLE', 'penalty': False, 'side': 'inside', 'distance_days': 0}
 
+    def assessed_bounds(self, crop, bounds, year):
+        """Dates that can be shown as an admitted retrospective window."""
+        dates = [self.actual_day(v, year) for v in bounds]
+        if crop != 'SOY':
+            return dates
+        if not self.soy_calendar_ceiling_enabled:
+            raise ValueError('SOY_CALENDAR_CEILING_NOT_BOUND')
+        ceiling = date(year, 5, 10)
+        if dates[1] > ceiling:
+            # There is no weather-qualified core before the calendar limit.
+            return None
+        return [dates[0], dates[1], min(dates[2], ceiling), min(dates[3], ceiling)]
+
+    def admitted_boundary(self, crop, side, bounds, year):
+        """Nearest admissible reference for an observed sowing date."""
+        a, _, _, b = [self.actual_day(v, year) for v in bounds]
+        if crop == 'SOY':
+            if not self.soy_calendar_ceiling_enabled:
+                raise ValueError('SOY_CALENDAR_CEILING_NOT_BOUND')
+            ceiling = date(year, 5, 10)
+            if a > ceiling:
+                raise ValueError('NO_ADMITTED_SOY_DATE_BEFORE_CALENDAR_CEILING')
+            b = min(b, ceiling)
+        return (a if side == 'early' else b).isoformat()
+
     def L(self, crop, side, d, severity='central'):
-        if not self.finite(d) or d < 0 or d > self.K['response_max_days']:
+        if not self.finite(d) or d < 0:
             raise ValueError('OUT_OF_EXPERT_DOMAIN')
+        if d > self.K['response_max_days']:
+            if not self.boundary_penalty_enabled:
+                raise ValueError('OUT_OF_EXPERT_DOMAIN')
+            d = self.K['response_max_days']
+            self.boundary_penalty_calls += 1
         if side == 'inside':
             return 0.0
         nodes = [0.0] + self.P[crop][side]
@@ -225,8 +296,10 @@ class Evaluator:
         val = nodes[i] + (nodes[i + 1] - nodes[i]) * (d - x0) / step
         return val * {'low': self.K['loss_low_multiplier'], 'central': 1.0, 'high': self.K['loss_high_multiplier']}[severity]
 
-    def q(self, crop, A, bounds, severity='central'):
-        c = self.classify(crop, A, bounds)
+    def q(self, crop, A, bounds, severity='central', calendar_rule=False):
+        c = self.classify(crop, A, bounds, calendar_rule=calendar_rule)
+        if c.get('numeric_domain_covered') is False:
+            raise ValueError('DOMAIN_NOT_COVERED')
         if c['state'] in ('NO_FACTUAL_DATE', 'DOMAIN_NOT_COVERED'):
             raise ValueError(c['state'])
         return 1 - self.L(crop, c['side'], c['distance_days'], severity)
@@ -279,7 +352,9 @@ class Evaluator:
             origin = 'CLIMATE_MIDPOINT_SCENARIO'
         return (self.actual_day(math.floor(dd + 0.5), year), origin)
 
-    def policies(self, crop, rows, training_bounds, history, soil='UNKNOWN', available_from=None, baseline_override=None, temp_shift=0):
+    def policies(self, crop, rows, training_bounds, history, soil='UNKNOWN', available_from=None, baseline_override=None, temp_shift=0, calendar_rule=False):
+        if crop == 'SOY' and calendar_rule and not self.soy_calendar_ceiling_enabled:
+            raise ValueError('SOY_CALENDAR_CEILING_NOT_BOUND')
         p = self.P[crop]
         r = self.rows_by_date(rows)
         year = min(r).year
@@ -292,10 +367,11 @@ class Evaluator:
         d0 = max(d0, available)
         start = max(self.actual_day(math.ceil((training_bounds[1] + training_bounds[2]) / 2) - self.K['pi1_target_advance_days'], year), available, self.crop_date(year, p['calendar_start']))
         end = date.fromisoformat(f"{year}-{p['calendar_end']}")
+        policy_end = min(end, date(year, 5, 10)) if crop == 'SOY' and calendar_rule else end
         thermal_start = None
         chosen = None
         flags = []
-        for d in self.dayrange(start, end):
+        for d in self.dayrange(start, policy_end):
             if p['winter']:
                 ok = self.actual_day(training_bounds[1], year) <= d <= self.actual_day(training_bounds[2], year)
                 fallback_ok = self.actual_day(training_bounds[0], year) <= d <= self.actual_day(training_bounds[3], year)
@@ -312,7 +388,8 @@ class Evaluator:
                     chosen = d
                     break
         if chosen is None:
-            raise ValueError('POLICY_NO_FEASIBLE_DAY')
+            raise ValueError('POLICY_NO_FEASIBLE_DAY_BEFORE_SOY_CEILING'
+                             if crop == 'SOY' and calendar_rule else 'POLICY_NO_FEASIBLE_DAY')
         if d0 > end:
             raise ValueError('BASELINE_NO_FEASIBLE_DAY')
         return {'pi0_date': d0.isoformat(), 'pi1_date': chosen.isoformat(), 'pi0_origin': origin, 'availability_assumed': available_from is None, 'rain_trace': flags, 'decision_reads_end_at_previous_day': True}
@@ -345,7 +422,7 @@ class Evaluator:
             raise ValueError('NONPOSITIVE_BF_SCALE')
         return {'central': m, 'min': min(self.quantile(annual, 0.25), (1 - margin) * m), 'max': max(self.quantile(annual, 0.75), (1 + margin) * m), 'origin': origin, 'event_ids': [r['event_id'] for r in v], 'target_excluded': exclude_event not in [r['event_id'] for r in v], 'is_forecast': False, 'is_q1_scale_proxy': True}
 
-    def future_replay(self, crop, weather, eval_years, history, bf, soil='UNKNOWN', train_cutoff=None, mode='ROLLING_VALIDATION', temp_shift=0, gdd_shift=0, field_id=None, exclude_event=None):
+    def future_replay(self, crop, weather, eval_years, history, bf, soil='UNKNOWN', train_cutoff=None, mode='ROLLING_VALIDATION', temp_shift=0, gdd_shift=0, field_id=None, exclude_event=None, calendar_rule=False):
         if len(set(eval_years)) != len(eval_years) or len(eval_years) < self.K['min_complete_weather_years']:
             raise ValueError('INSUFFICIENT_INDEPENDENT_SCENARIO_YEARS')
         if mode == 'ROLLING_VALIDATION' and (field_id is None or exclude_event is None):
@@ -366,12 +443,12 @@ class Evaluator:
                 current_year = date.fromisoformat(cutoff).year + 1
                 bd, bo = self.baseline_date(crop, current_year, hist, hh['bounds'], cutoff)
                 override = (bd.strftime('%m-%d'), bo)
-            po = self.policies(crop, weather[year], hh['bounds'], hist, soil, baseline_override=override, temp_shift=temp_shift)
+            po = self.policies(crop, weather[year], hh['bounds'], hist, soil, baseline_override=override, temp_shift=temp_shift, calendar_rule=calendar_rule)
             actual = self.year_window(crop, weather[year], soil, temp_shift, gdd_shift)
             vals = {}
             for sev in ('low', 'central', 'high'):
-                q0 = self.q(crop, po['pi0_date'], actual['bounds'], sev)
-                q1 = self.q(crop, po['pi1_date'], actual['bounds'], sev)
+                q0 = self.q(crop, po['pi0_date'], actual['bounds'], sev, calendar_rule=calendar_rule)
+                q1 = self.q(crop, po['pi1_date'], actual['bounds'], sev, calendar_rule=calendar_rule)
                 vals[sev] = {'q0': q0, 'q1': q1, 'delta_q': q1 - q0}
             rows.append({'year': year, 'training_years': hh['years'], 'training_bounds': hh['bounds'], 'outcome_bounds': actual['bounds'], **po, 'profiles': vals, 'BF': year_bf})
         return self.aggregate_future(rows, bf, mode)
