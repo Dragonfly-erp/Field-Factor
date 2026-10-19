@@ -3135,7 +3135,9 @@ window.Фактор03 = (() => {
         const penalty=extension?.rule==='HOLD_LAST_APPROVED_KNOT'
           ?pole==='past'?'Модельний штраф за відхилення норми':'Можливе зменшення модельного штрафу':null;
         const penaltyNote=penalty&&extension.central_is_capped===false?'Діапазон М1000 частково виходить за опору. Для цієї частини діє обмежений модельний штраф.':penalty?`Останній опорний штраф${hasMoneyValue(assessment?.loss_percent?.central)?': '+num(assessment.loss_percent.central,2)+'%':''}. Експертне припущення; не виміряна втрата.`:null;
-        return {label,value,noPenalty:noPenalty||contextNoPenalty,practiceStatus,scenarioStatus,rangeOnly:useRange,rangeNote:useRange?'Повний умовний діапазон за допустимих умов. Середнє не обчислюємо.':null,penalty,penaltyNote,modelledBasis,physical:cell.signed_t_ha,confidence:(useScenario||useRange||noPenalty)?'LOW':cell.evidence_strength||cell.owner_money_valuation?.evidence_strength,
+        // Клас причини приходить із бекенда (app/core/напрями/причини.py),
+        // щоб порожня клітина сказала, ЩО саме сталося, а не мовчала.
+        return {label,value,kind:cell.kind,headline:cell.headline,whatToDo:cell.what_to_do,noPenalty:noPenalty||contextNoPenalty,practiceStatus,scenarioStatus,rangeOnly:useRange,rangeNote:useRange?'Повний умовний діапазон за допустимих умов. Середнє не обчислюємо.':null,penalty,penaltyNote,modelledBasis,physical:cell.signed_t_ha,confidence:(useScenario||useRange||noPenalty)?'LOW':cell.evidence_strength||cell.owner_money_valuation?.evidence_strength,
           // ОПОРА МАЙБУТНЬОЇ ОЦІНКИ СТОЇТЬ БІЛЯ САМОЇ ОЦІНКИ.
           //
           // «Медіана власної історії культури» звучить як узагальнення,
@@ -3173,7 +3175,7 @@ window.Фактор03 = (() => {
           &&cell.units==='UAH_PER_HA'&&cell.range_complete===true
           &&hasMoneyValue(cell.low)&&hasMoneyValue(cell.high)&&Number(cell.low)<=Number(cell.high);
         const boundaryPenalty=cell.response_extension_rule==='D2_LOW_BOUNDARY_PENALTY_V1';
-        return {label,value:cell.value_uah_per_ha,noPenalty,rangeOnly,
+        return {label,value:cell.value_uah_per_ha,kind:cell.kind,headline:cell.headline,whatToDo:cell.what_to_do,noPenalty,rangeOnly,
           penalty:boundaryPenalty?(key==='S_external'?'Модельний штраф за строк сівби':'Можлива зміна модельного штрафу'):null,
           penaltyNote:boundaryPenalty?'Понад 21 день штраф обмежено. Експертне припущення; не виміряна втрата.':null,
           rangeNote:rangeOnly?'Діапазон для записаного інтервалу сівби. Центральну дату не припускаємо.':null,
@@ -3195,10 +3197,12 @@ window.Фактор03 = (() => {
         ?`${d1SignedMoney(r.low,2)} … ${d1SignedMoney(r.high,2)}`:null;
       const physical=hasMoneyValue(r.physical)?d1SignedTonnes(r.physical):null;
       const quality=value?moneyConfidenceLabel(r.confidence):physical?'гривні не оцінено':'оцінки немає';
-      const note=[r.noPenalty?r.practiceStatus+'. Штраф не нараховано; вплив на врожай окремо не визначено.':value?(r.rangeOnly?r.rangeNote+' ':range?`Діапазон: ${range}. `:'')+`Впевненість: ${quality}.`:r.reason,(value||physical)?r.опора:null,value?r.modelledBasis:null].filter(Boolean).join(' ');
-      const shown=value?value.replace(/ грн\/га$/,''):physical?physical.replace(/ т\/га$/,''):'Не оцінено';
+      const note=[r.noPenalty?r.practiceStatus+'. Штраф не нараховано; вплив на врожай окремо не визначено.':value?(r.rangeOnly?r.rangeNote+' ':range?`Діапазон: ${range}. `:'')+`Впевненість: ${quality}.`:r.reason,(value||physical)?r.опора:null,value?r.modelledBasis:null,(value||physical)?null:r.whatToDo].filter(Boolean).join(' ');
+      // БУЛО: усі порожні клітини писали однакове «Не оцінено», і
+      // «посіяно вчасно, втрат немає» виглядало як «не змогли».
+      const shown=value?value.replace(/ грн\/га$/,''):physical?physical.replace(/ т\/га$/,''):(r.headline||'Не оцінено');
       const unit=value?'грн/га':physical?'т/га':'';
-      return `<span class="е03-money-quad-cell ${moneyToneClass(r.noPenalty?0:r.rangeOnly?(Number(r.low)||Number(r.high)):value!==null?r.value:r.physical,r.confidence,r.low,r.high,r.conflict)}" title="${esc(note)}"><span>${esc(r.label)}</span><strong>${esc(shown)}${unit?`<i>${unit}</i>`:''}</strong>${compact&&value&&!r.noPenalty?'' : `<small>${esc(r.noPenalty?r.practiceStatus:value?`${quality}${range?` · ${range}`:''}`:physical?`${quality}. ${r.reason}`:r.reason)}</small>`}${value&&r.modelledBasis?`<small>${esc(r.modelledBasis)}</small>`:''}${r.опора&&(value||physical)?`<small class="е03-money-quad-basis">${esc(r.опора)}</small>`:''}</span>`;
+      return `<span class="е03-money-quad-cell ${r.kind?'kind-'+String(r.kind).toLowerCase().replace(/_/g,'-'):''} ${moneyToneClass(r.noPenalty?0:r.rangeOnly?(Number(r.low)||Number(r.high)):value!==null?r.value:r.physical,r.confidence,r.low,r.high,r.conflict)}" title="${esc(note)}"><span>${esc(r.label)}</span><strong>${esc(shown)}${unit?`<i>${unit}</i>`:''}</strong>${compact&&value&&!r.noPenalty?'' : `<small>${esc(r.noPenalty?r.practiceStatus:value?`${quality}${range?` · ${range}`:''}`:physical?`${quality}. ${r.reason}`:r.reason)}</small>`}${value&&r.modelledBasis?`<small>${esc(r.modelledBasis)}</small>`:''}${r.опора&&(value||physical)?`<small class="е03-money-quad-basis">${esc(r.опора)}</small>`:''}</span>`;
     }).join('')}</span>`;
   }
   function supportedMoneyMarkup(direction) {
@@ -3207,13 +3211,16 @@ window.Фактор03 = (() => {
     return `<div class="е03-supported-money">${rows.map(r=>{
       const interval=r.rangeOnly&&hasMoneyValue(r.low)&&hasMoneyValue(r.high);
       const money=hasMoneyValue(r.value)||interval||r.noPenalty,physical=hasMoneyValue(r.physical);
-      const value=r.noPenalty?'0 грн/га':interval?`${d1SignedMoney(r.low,2).replace(/ грн\/га$/,'')} … ${d1SignedMoney(r.high,2)}`:money?d1SignedMoney(r.value,2):physical?d1SignedTonnes(r.physical):r.scenarioStatus||'Не оцінено';
+      const value=r.noPenalty?'0 грн/га':interval?`${d1SignedMoney(r.low,2).replace(/ грн\/га$/,'')} … ${d1SignedMoney(r.high,2)}`:money?d1SignedMoney(r.value,2):physical?d1SignedTonnes(r.physical):r.scenarioStatus||r.headline||'Не оцінено';
       const unit=money?'грн/га':physical?'т/га':'';
       const amount=unit?value.slice(0,-unit.length).trim():value;
-      const note=r.noPenalty?r.practiceStatus:money?r.rangeNote||r.penaltyNote||r.basis||'Підстава наведена в деталях':physical?r.penaltyNote||'Є оцінка урожаю; гривню не встановлено':r.reason;
+      const note=r.noPenalty?r.practiceStatus:money?r.rangeNote||r.penaltyNote||r.basis||'Підстава наведена в деталях':physical?r.penaltyNote||'Є оцінка урожаю; гривню не встановлено':[r.reason,r.whatToDo].filter(Boolean).join(' ');
       const range=money&&!interval&&hasMoneyValue(r.low)&&hasMoneyValue(r.high)&&Number(r.low)!==Number(r.high)?`<small>Діапазон: ${esc(d1SignedMoney(r.low,2))} … ${esc(d1SignedMoney(r.high,2))}</small>`:'';
       const basis=(money||physical)&&r.опора?`<small>${esc(r.опора)}</small>`:'';
-      return `<section class="е03-money-quad-cell ${moneyToneClass(r.noPenalty?0:interval?(Number(r.low)||Number(r.high)):money?r.value:physical?r.physical:null,r.confidence,r.low,r.high,r.conflict)} ${money||physical?'':'is-missing'}"><span>${esc(r.label)}</span>${money||physical?`<small class="е03-money-confidence">Впевненість: ${esc(moneyConfidenceLabel(r.confidence))}</small>`:''}<strong>${esc(amount)}${unit?` <span class="е03-money-unit">${esc(unit)}</span>`:''}</strong>${(money||physical)&&r.penalty?`<b class="е03-penalty-label">${esc(r.penalty)}</b>`:''}<small>${esc(note)}</small>${money&&r.modelledBasis?`<small>${esc(r.modelledBasis)}</small>`:''}${r.noPenalty?`<small>За цією оцінкою штраф не нараховано; вплив на врожай окремо не визначено.</small>`:''}${range}${basis}</section>`;
+      // Клас причини (app/core/напрями/причини.py) робить видимою різницю
+      // між «втрат немає», «бракує даних», «поза моделлю» і «нема з чим
+      // порівняти». Доти всі чотири випадки виглядали однаково сірими.
+      return `<section class="е03-money-quad-cell ${r.kind?'kind-'+String(r.kind).toLowerCase().replace(/_/g,'-'):''} ${moneyToneClass(r.noPenalty?0:interval?(Number(r.low)||Number(r.high)):money?r.value:physical?r.physical:null,r.confidence,r.low,r.high,r.conflict)} ${money||physical?'':'is-missing'}"><span>${esc(r.label)}</span>${money||physical?`<small class="е03-money-confidence">Впевненість: ${esc(moneyConfidenceLabel(r.confidence))}</small>`:''}<strong>${esc(amount)}${unit?` <span class="е03-money-unit">${esc(unit)}</span>`:''}</strong>${(money||physical)&&r.penalty?`<b class="е03-penalty-label">${esc(r.penalty)}</b>`:''}<small>${esc(note)}</small>${money&&r.modelledBasis?`<small>${esc(r.modelledBasis)}</small>`:''}${r.noPenalty?`<small>За цією оцінкою штраф не нараховано; вплив на врожай окремо не визначено.</small>`:''}${range}${basis}</section>`;
     }).join('')}</div><small class="е03-reading-note">Оцінки мають різні підстави і не додаються. Можливість зміни не є гарантованим доходом.</small>`;
   }
   function observationPlot(points,xLabel,yLabel) {

@@ -957,3 +957,17 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 }
 .е03-new-context .е03-supported-money section{padding:10px}
 .е03-new-context .е03-supported-money small{line-height:1.35}
+
+/* ── КЛАС ПРИЧИНИ, ЧОМУ КЛІТИНА ПОРОЖНЯ ──────────────────────────────
+   Раніше всі порожні клітини були однаково сірі й писали «Не оцінено».
+   «Посіяно вчасно — втрат немає» виглядало як збій. Тепер результат
+   видно як результат, брак даних — як брак даних. */
+.е03-money-quad-cell.kind-result-no-loss-found{border-color:#86b48c;background:#eef7ec}
+.е03-money-quad-cell.kind-result-no-loss-found strong{color:#1f5637;font-size:13px}
+.е03-money-quad-cell.kind-missing-recorded-input{border-color:#d9c48a;background:#fdf8ea}
+.е03-money-quad-cell.kind-missing-recorded-input strong{color:#7a6320;font-size:13px}
+.е03-money-quad-cell.kind-outside-approved-model{border-color:#c9cedd;background:#f5f6fa}
+.е03-money-quad-cell.kind-outside-approved-model strong{color:#54607d;font-size:13px}
+.е03-money-quad-cell.kind-no-comparison-base{border-color:#d5d8d2;background:#f6f7f4}
+.е03-money-quad-cell.kind-no-comparison-base strong{color:#6a7566;font-size:13px}
+.е03-money-quad-cell.kind-owned-by-another-direction strong{font-size:13px;color:#6a7566}
