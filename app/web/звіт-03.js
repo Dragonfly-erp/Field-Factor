@@ -91,13 +91,36 @@ window.Фактор03 = (() => {
     return {key:'card',label:'Картка даних'};
   }
 
+  // Номер у базі («поле №67 бази» з документів) — сервер віддає таблицю
+  // «код поля → номер»; «67» або «№67» знаходить саме це поле першим.
+  // Запит ледачий: лише коли список полів малюється або в пошук щось
+  // ввели — завантаження екрана не чекає на нього й не змінює порядку запитів.
+  let baseNumbers={},baseNumbersAsked=false;
+  function ensureBaseNumbers(){
+    if(baseNumbersAsked||typeof fetch!=='function')return;
+    baseNumbersAsked=true;
+    fetch('/api/номери-полів').then(r=>r.json()).then(d=>{
+      baseNumbers=d?.номери||{};
+      if(typeof refreshRows==='function')refreshRows(false);
+    }).catch(()=>{});
+  }
+  function baseQuery(){const m=String(state.query||'').trim().match(/^(?:№|#)?\s*(\d+)$/);return m?Number(m[1]):null;}
+  function fieldMatches(f){
+    if(!state.query)return true;
+    if(baseQuery()!==null&&baseNumbers[f.id]===baseQuery())return true;
+    return `${f.н} ${f.масив} ${f.id}`.toLocaleLowerCase('uk').includes(state.query.toLocaleLowerCase('uk'));
+  }
   function sortedFields() {
+    if(state.query)ensureBaseNumbers();
     const rows=allFields().filter(f => (state.type === 'all' || f.тип === state.type) &&
-      (!state.query || `${f.н} ${f.масив} ${f.id}`.toLocaleLowerCase('uk').includes(state.query.toLocaleLowerCase('uk'))) &&
+      fieldMatches(f) &&
       (!(state.soil || state.operations) ||
         (state.soil && coverage(f).ґрунт) ||
         (state.operations && coverage(f).операційні_блоки_всі_сезони)));
     // Порядок визначений зрізом, не вибором. Клік не пересуває рядок.
+    // Виняток — точний збіг номера в базі: він стоїть першим.
+    const q=baseQuery();
+    if(q!==null){const i=rows.findIndex(f=>baseNumbers[f.id]===q);if(i>0)rows.unshift(rows.splice(i,1)[0]);}
     return rows;
   }
   function rowMarkup(f) {
@@ -118,7 +141,7 @@ window.Фактор03 = (() => {
     const level=profileLevel(f);
     const badges=`<em class="level ${level.key}" title="${esc(level.label)}">${esc(level.label)}</em>${c.ґрунт?'<em title="Є лабораторна проба ґрунту">Ґрунт</em>':''}${c.операційна_історія_є?'<em title="Є щонайменше один документований операційний запис; це не повний журнал">Опер. історія</em>':''}${c.операційні_блоки_всі_сезони?'<em title="Основні блоки практики є в кожному завершеному сезоні; це не доказ повного поопераційного журналу">Блоки щосезону</em>':''}`;
     return `<tr data-f03-row="${esc(f.id)}" ${f.id===state.field?'aria-selected="true"':''}>
-      <td><button class="е03-row" data-f03-field="${esc(f.id)}" aria-current="${f.id===state.field?'true':'false'}"><strong>${esc(f.н)} · ${num(f.га,1)} га</strong><small>${esc(typeLabel(f.тип))} · ${esc(f.масив || '')}</small><span class="е03-row-badges">${badges}</span></button></td>
+      <td><button class="е03-row" data-f03-field="${esc(f.id)}" aria-current="${f.id===state.field?'true':'false'}"><strong>${esc(f.н)} · ${num(f.га,1)} га</strong><small>${baseNumbers[f.id]?`№${esc(baseNumbers[f.id])} у базі · `:''}${esc(typeLabel(f.тип))} · ${esc(f.масив || '')}</small><span class="е03-row-badges">${badges}</span></button></td>
       <td>${weather}</td>
       <td>${tech ? `<span class="е03-signal"><i class="е03-dot amber"></i>${esc(tech.назва)}</span><small>${esc(tech.клас)} · ${esc(tech.довіра || 'сигнал')}</small>` : `<span class="е03-missing">Не встановлено</span><small>Потрібен журнал / перевірка</small>`}</td>
       <td>${soil}</td><td><button class="е03-link" data-f03-field="${esc(f.id)}">${f.id===state.field?'Вибрано ↓':'Профіль →'}</button></td></tr>`;
@@ -149,7 +172,7 @@ window.Фактор03 = (() => {
     const soilCount=fields.filter(f=>coverage(f).ґрунт).length;
     const operationCount=fields.filter(f=>coverage(f).операційні_блоки_всі_сезони).length;
     return `<section id="е03-field-list" class="е03-panel е03-matrix-panel ${state.fieldListCollapsed?'is-collapsed':''}"><div class="е03-panel-head"><div><h2>Що може обмежувати поля</h2><p>Тип поля — відправна точка. Сигнал — привід перевірити конкретне обмеження.</p></div><div class="е03-panel-actions">${fieldListToggleMarkup('list')}<button class="е03-quiet" data-f03-reading="1" aria-expanded="${state.reading}">Як читати</button></div></div>
-      <div class="е03-list-content"><div class="е03-tools"><div class="е03-filters"><select data-f03-type aria-label="Тип полів"><option value="all">Усі типи полів</option>${Object.entries(types).map(([k,v])=>`<option value="${k}" ${state.type===k?'selected':''}>${esc(v)}</option>`).join('')}</select><input data-f03-query aria-label="Знайти поле" placeholder="Номер або масив" value="${esc(state.query)}"></div><span>${fields.length} ${fieldWord(fields.length)} у продукті · ${history.length} з історією · ${pilot.length} поглиблених</span></div>
+      <div class="е03-list-content"><div class="е03-tools"><div class="е03-filters"><select data-f03-type aria-label="Тип полів"><option value="all">Усі типи полів</option>${Object.entries(types).map(([k,v])=>`<option value="${k}" ${state.type===k?'selected':''}>${esc(v)}</option>`).join('')}</select><input data-f03-query aria-label="Знайти поле" placeholder="Номер, № у базі або масив" value="${esc(state.query)}"></div><span>${fields.length} ${fieldWord(fields.length)} у продукті · ${history.length} з історією · ${pilot.length} поглиблених</span></div>
       <div class="е03-data-filters" role="group" aria-label="Уточнити дані в усіх полях"><span>Уточнити вибір:</span><button data-f03-soil="1" aria-pressed="${state.soil}">Лабораторний ґрунт <b>${soilCount}</b></button><button data-f03-operations="1" aria-pressed="${state.operations}">Основні блоки щосезону <b>${operationCount}</b></button><small>Усі поля лишаються видимими. Поглиблений профіль потребує історії врожайності + ґрунту + часткової операційної історії; увімкнені обидва фільтри працюють як АБО.</small></div>
       <div id="е03-rows">${rows()}</div>
       <div class="е03-legend"><span><i class="е03-dot red"></i>Сильний сигнал</span><span><i class="е03-dot amber"></i>Перевірити практику</span><span><i class="е03-dot grey"></i>Даних бракує</span></div>
@@ -3755,13 +3778,14 @@ window.Фактор03 = (() => {
     return `<div class="е03-tabs ${newWorkspaceTabs?'е03-new-tabs':''}" role="tablist" aria-label="Рівні аналізу поля"><button data-f03-tab="nature" role="tab" aria-selected="${state.tab==='nature'}">♧ &nbsp;Природа й стан</button><button data-f03-tab="practice" role="tab" aria-selected="${state.tab==='practice'}">▤ &nbsp;Результат і практика</button><button data-f03-tab="factors" role="tab" aria-selected="${state.tab==='factors'}">◌ &nbsp;Фактори в деталях</button><button data-f03-tab="money" role="tab" aria-selected="${state.tab==='money'}">◉ &nbsp;Гроші й рішення</button></div>`;
   }
   function newFieldRows() {
-    return sortedFields().map(f=>`<button type="button" data-f03-field="${esc(f.id)}" aria-current="${f.id===state.field}"><span><b>Поле ${esc(f.н)}</b><small>${esc(f.масив||typeLabel(f.тип))}</small></span><em>${num(f.га,1)} га</em></button>`).join('')||'<p>За цим відбором полів немає.</p>';
+    ensureBaseNumbers();
+    return sortedFields().map(f=>`<button type="button" data-f03-field="${esc(f.id)}" aria-current="${f.id===state.field}"><span><b>Поле ${esc(f.н)}</b><small>${baseNumbers[f.id]?`№${esc(baseNumbers[f.id])} у базі · `:''}${esc(f.масив||typeLabel(f.тип))}</small></span><em>${num(f.га,1)} га</em></button>`).join('')||'<p>За цим відбором полів немає.</p>';
   }
   function newFieldNavigator() {
     const visible=sortedFields(),fields=allFields();
     const soilCount=fields.filter(f=>coverage(f).ґрунт).length;
     const operationCount=fields.filter(f=>coverage(f).операційні_блоки_всі_сезони).length;
-    return `<aside id="е03-new-field-list" class="е03-new-fields ${state.fieldListCollapsed?'is-collapsed':''}" aria-label="Поля господарства"><div class="е03-new-fields-head"><div><small>Господарство</small><h3>Поля</h3></div>${fieldListToggleMarkup('new')}</div>${state.fieldListCollapsed?'':`<label class="е03-new-search"><span>Знайти поле</span><input data-f03-query value="${esc(state.query)}" placeholder="Номер або масив"></label><div class="е03-new-field-filters"><select data-f03-type aria-label="Тип полів"><option value="all">Усі типи</option>${Object.entries(types).map(([key,label])=>`<option value="${key}" ${state.type===key?'selected':''}>${esc(label)}</option>`).join('')}</select><div role="group" aria-label="Відбір за наявними даними"><button type="button" data-f03-soil="1" aria-pressed="${state.soil}">Ґрунт ${soilCount}</button><button type="button" data-f03-operations="1" aria-pressed="${state.operations}">Практика ${operationCount}</button></div></div><div class="е03-new-field-scroll">${newFieldRows()}</div><div class="е03-new-fields-foot"><b>${visible.length}</b> із ${fields.length} полів</div>`}</aside>`;
+    return `<aside id="е03-new-field-list" class="е03-new-fields ${state.fieldListCollapsed?'is-collapsed':''}" aria-label="Поля господарства"><div class="е03-new-fields-head"><div><small>Господарство</small><h3>Поля</h3></div>${fieldListToggleMarkup('new')}</div>${state.fieldListCollapsed?'':`<label class="е03-new-search"><span>Знайти поле</span><input data-f03-query value="${esc(state.query)}" placeholder="Номер, № у базі або масив"></label><div class="е03-new-field-filters"><select data-f03-type aria-label="Тип полів"><option value="all">Усі типи</option>${Object.entries(types).map(([key,label])=>`<option value="${key}" ${state.type===key?'selected':''}>${esc(label)}</option>`).join('')}</select><div role="group" aria-label="Відбір за наявними даними"><button type="button" data-f03-soil="1" aria-pressed="${state.soil}">Ґрунт ${soilCount}</button><button type="button" data-f03-operations="1" aria-pressed="${state.operations}">Практика ${operationCount}</button></div></div><div class="е03-new-field-scroll">${newFieldRows()}</div><div class="е03-new-fields-foot"><b>${visible.length}</b> із ${fields.length} полів</div>`}</aside>`;
   }
   function newFieldDashboard(f,p,payload) {
     const history=(p?.сезони||[]).filter(row=>numeric(row.індекс)).sort((a,b)=>Number(a.рік)-Number(b.рік));
