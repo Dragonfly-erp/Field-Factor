@@ -391,7 +391,20 @@ def _атом(атоми, назва):
     return next((а.get("value") for а in атоми if а.get("name") == назва), None)
 
 
-def _візуал(п, напрями_сезону, тл, атоми=()):
+def _зони_ґрунту(атоми_ґрунту):
+    """Зонові виміри ґрунту (атоми без сезону) → рядок на зону: pH, P, K, дата."""
+    зони = {}
+    for а in атоми_ґрунту:
+        адр = а.get("address") or {}
+        р = зони.setdefault(адр.get("zone"), {"zone": адр.get("zone"),
+                                              "sampled": str(адр.get("temporal_view") or "").replace("дата відбору ", "")})
+        for ключ, назва in (("pH_KCl", "ph"), ("P_Bray_норм", "p"), ("K", "k")):
+            if а.get("name") == "measured · %s" % ключ:
+                р[назва] = а.get("value")
+    return [зони[к] for к in sorted(зони, key=str)]
+
+
+def _візуал(п, напрями_сезону, тл, атоми=(), атоми_ґрунту=()):
     """Свій вид полиці (план §7; план робочого фактора, C5/F2) — лише з наявних даних.
 
     Гібрид / норма: стан 2×2 D1 (норма й гібрид × минуле й майбутнє).
@@ -414,10 +427,12 @@ def _візуал(п, напрями_сезону, тл, атоми=()):
         виміряно = [{"key": к, "label": л, "value": _атом(атоми, "measured · %s" % к)}
                     for к, л in (("pH_KCl", "pH KCl"), ("P_Bray", "P, мг/кг"), ("K", "K, мг/кг"),
                                  ("Mg", "Mg, мг/кг"), ("S", "S, мг/кг"), ("organic_matter", "гумус, %"))]
-        if all(в["kg_ha"] is None for в in внесено) and all(в["value"] is None for в in виміряно):
+        if all(в["kg_ha"] is None for в in внесено) and all(в["value"] is None for в in виміряно) and not атоми_ґрунту:
             return None
         return {"kind": "nutrient_bars", "applied": внесено, "measured": [в for в in виміряно if в["value"] is not None],
-                "measured_zones": _атом(атоми, "measured_soil_zones"), "unknown_is_not_zero": True}
+                "measured_zones": _атом(атоми, "measured_soil_zones"), "unknown_is_not_zero": True,
+                # Зонові виміри — за датою відбору, не за сезоном (атоми ґрунту, F3).
+                "zones": _зони_ґрунту(атоми_ґрунту)}
     if п["головний"] == "protection":
         обробок = _атом(атоми, "pesticide_events")
         if обробок is None:
@@ -494,7 +509,9 @@ def картка(п, payload, с, зібране, за_ід):
         "headline": підсумок.get("sentence") or І.заголовок_полиці(п, головний, гроші),
         "money": гроші,
         "explanation": _пояснення(п, payload, с, напрями_сезону, тл, атоми_сезону),
-        "visual": _візуал(п, напрями_сезону, свої_тл, атоми_сезону),
+        "visual": _візуал(п, напрями_сезону, свої_тл, атоми_сезону,
+                          [а for а in зібране["atoms"] if (а.get("address") or {}).get("zone")
+                           and а.get("family") in ("хімія", "склад")]),
         "insights": інс,
         "missing": бракує,
         "instruments": інстр,

@@ -53,7 +53,8 @@ const rotationVisual={kind:'rotation_seq',crop:'Горох',predecessors:['Ку�
 const protectionVisual={kind:'protection_events',events:9,by_class:{'гербіцид':5,'фунгіцид':2},modes_of_action:['HRAC 2','FRAC 3']};
 const tillageVisual={kind:'tillage_ops',operations:['Оранка','Культивація'],seasons_with_record:6};
 nutrition.visual={kind:'nutrient_bars',applied:[{element:'N',kg_ha:47},{element:'P2O5',kg_ha:9},{element:'S',kg_ha:null}],
-  measured:[{key:'pH_KCl',label:'pH KCl',value:6.92},{key:'P_Bray',label:'P, мг/кг',value:83.3}],measured_zones:3};
+  measured:[{key:'pH_KCl',label:'pH KCl',value:6.92},{key:'P_Bray',label:'P, мг/кг',value:83.3}],measured_zones:3,
+  zones:[{zone:'F_Z1',sampled:'2026-08-12',ph:5.4,p:28,k:null}]};
 const cards=[card('ротація','Ротація та вибір культури','unknown','rotation',['rotation'],{visual:rotationVisual}),
   card('гібрид','Гібрид / сорт і норма висіву','support','hybrid',['hybrid'],{visual:hybridVisual}),
   card('сівба','Сівба та строки','partial','sowing',['sowing','water'],{visual:sowingVisual}),nutrition,
@@ -120,6 +121,8 @@ assert.match(html,/Ріпак озимий<\/span><i>→<\/i><span>Кукуру�
 assert.match(html,/47 кг\/га/,'applied nitrogen is shown in kg/ha');
 assert.match(html,/<span>S<\/span><div><\/div><b>—<\/b>/,'an unrecorded nutrient is a dash, never a zero bar');
 assert.match(html,/зон 3/,'soil chips name the zones');
+assert.match(html,/зони · відбір 2026-08-12/,'zonal soil carries its sampling date, not a season');
+assert.match(html,/<th>Z1<\/th><td>5,4<\/td><td>28<\/td><td>—<\/td>/,'a zone row shows pH, P and a dash for unmeasured K');
 assert.match(html,/<b>9<\/b><span>обробок у сезоні/,'protection shows the number of applications');
 assert.match(html,/е03-vis-moa">HRAC 2/,'modes of action are listed');
 assert.match(html,/записи обробітку: 6 сезонів/,'tillage shows the recorded operations');

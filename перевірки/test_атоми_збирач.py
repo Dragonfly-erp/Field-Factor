@@ -59,6 +59,30 @@ class ПоходженняЙДовіра(unittest.TestCase):
         self.assertFalse(self.зіб["atoms_are_summable"])
 
 
+class ҐрунтНаЗону(unittest.TestCase):
+    """F3: аналіз ґрунту — атом на зону за датою відбору, не за сезоном."""
+
+    def test_зонові_атоми_з_протоколом_і_без_сезону(self):
+        рядки = [{"zone_id": "П_Z1", "field_id": "П", "протокол": "77/1", "дата_відбору": "2026-08-12",
+                  "pH_KCl": 5.4, "P_Bray_норм": 28.0, "P_method": "Olsen→Bray", "K": None},
+                 {"zone_id": "П_Z2", "field_id": "П", "протокол": "77/1", "дата_відбору": "2026-08-12", "pH_KCl": 6.1}]
+        зіб = З.зібрати(payload(), рядки_ґрунту=рядки)
+        зонові = [а for а in зіб["atoms"] if а["address"]["zone"]]
+        self.assertEqual({а["address"]["zone"] for а in зонові}, {"П_Z1", "П_Z2"})
+        self.assertTrue(all(а["address"]["harvest_season"] is None for а in зонові))
+        ph = next(а for а in зонові if а["name"] == "measured · pH_KCl" and а["address"]["zone"] == "П_Z1")
+        self.assertEqual((ph["value"], ph["origin"], ph["unit"]), (5.4, К.ВИМІРЯНО, "од. pH"))
+        self.assertIn("77/1", ph["source"])
+        self.assertEqual(ph["address"]["temporal_view"], "дата відбору 2026-08-12")
+        k = next(а for а in зонові if а["name"] == "measured · K")
+        self.assertEqual(k["state"], К.НЕВІДОМО, "порожній вимір — невідомо, не нуль")
+        p = next(а for а in зонові if а["name"] == "measured · P_Bray_норм")
+        self.assertEqual(p["method"], "Olsen→Bray")
+
+    def test_без_рядків_зонових_атомів_немає(self):
+        self.assertFalse([а for а in З.зібрати(payload())["atoms"] if а["address"]["zone"]])
+
+
 class ГрошіНеПідміняються(unittest.TestCase):
     def setUp(self):
         self.зіб = З.зібрати(payload())

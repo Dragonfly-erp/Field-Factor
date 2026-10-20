@@ -177,8 +177,9 @@ def індекс_атомів(корінь, farm, вантаж, картки_к�
     індекс = {"schema": "fieldfactor.atoms-index/v1", "version": К.ВЕРСІЯ, "farm": farm,
               "input_snapshot_id": вантаж.get("snapshot"), "fields": {}, "denominator_by_family": {},
               "fields_with_any_atom": 0, "written_at": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")}
+    ґрунт = рядки_ґрунту(корінь, farm)
     for ід, payload in sorted((вантаж.get("fields") or {}).items()):
-        зібране = З.зібрати(payload, (картки_компаса or {}).get(ід))
+        зібране = З.зібрати(payload, (картки_компаса or {}).get(ід), ґрунт.get(ід))
         with open(os.path.join(тека, ід + ".json"), "w", encoding="utf-8") as ф:
             json.dump(зібране, ф, ensure_ascii=False, indent=1)
         індекс["fields"][ід] = {"atoms": len(зібране["atoms"]), "interpretations": len(зібране["interpretations"]),
@@ -197,6 +198,19 @@ def індекс_атомів(корінь, farm, вантаж, картки_к�
     with open(os.path.join(тека, "_індекс.json"), "w", encoding="utf-8") as ф:
         json.dump(індекс, ф, ensure_ascii=False, indent=1)
     return індекс
+
+
+def рядки_ґрунту(корінь, farm):
+    """Аналізи ґрунту з історії полів (блок «ґрунт») → {поле: [рядки ґрунт.json]}."""
+    from app.core import прийом_ґрунту
+    from app.core.catalog import Картотека
+    вихід = {}
+    try:
+        for р in прийом_ґрунту.проєкція(Картотека(корінь), farm):
+            вихід.setdefault(р.get("field_id"), []).append(р)
+    except OSError:
+        return {}
+    return вихід
 
 
 def картки_компаса(корінь):
