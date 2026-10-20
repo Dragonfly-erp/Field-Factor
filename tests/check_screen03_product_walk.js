@@ -569,10 +569,38 @@ const маска = н => `поле бази №${н}`;
         rows.push(next);fs.writeFileSync(file,JSON.stringify(rows));
       }
     };
+    // Відкриття поля не рахує мовчки (план робочого фактора, B7): після зміни
+    // джерела людина натискає «Прийняти й перерахувати». Прохід робить те саме
+    // явним запитом зі сторінки (той самий origin) і чекає кінця перерахунку.
+    const recalcExplicitly=async()=>{
+      const started=await стор.evaluate(async farm=>(await fetch('/api/перерахувати',{method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({господарство:farm,підпис:'прохід CI: джерело змінилось',хто:'CI'})})).json(),ГОСП);
+      assert(started.started,'explicit recalculation must start: '+JSON.stringify(started));
+      for(let i=0;i<240;i+=1){
+        const s=await (await fetch(з_господарством('перерахунок-стан'))).json();
+        if(!s.running){assert(s.last_run_result&&s.last_run_result.ok,'recalculation must succeed: '+JSON.stringify(s.last_run_result));return;}
+        await new Promise(r=>setTimeout(r,1000));
+      }
+      throw new Error('recalculation did not finish in 240 s');
+    };
     const refreshByFocus=async()=>{
-      const response=стор.waitForResponse(r=>decodeURIComponent(r.url()).includes('/api/екран-03-поле?'),{timeout:120000});
+      await recalcExplicitly();
+      // Сторінка й сама раз на 60 с звіряє маркер джерел: за час перерахунку
+      // вона могла вже оновитись. Тоді фокус нічого не запитує, і свіжа оцінка
+      // береться тим самим API, з якого її взяла сторінка.
+      const response=стор.waitForResponse(r=>decodeURIComponent(r.url()).includes('/api/екран-03-поле?'),{timeout:15000})
+        .then(r=>r.json()).catch(()=>null);
       await стор.evaluate(()=>window.dispatchEvent(new Event('focus')));
-      const raw=await (await response).json();assert(raw.є);
+      const raw=(await response)||await (await fetch(з_господарством('екран-03-поле',{поле:маска(c.н)}))).json();
+      assert(raw.є);
+      // Перерахунок пише нові файли еталона, і живий звіт перезавантажує
+      // сторінку (дані справді змінились) — вкладка тоді перша. Напрями — на
+      // «Гроші й рішення»; поле й подія зберігаються в адресі сторінки.
+      if(!(await стор.locator('[data-f03-group="sowing"]').isVisible())){
+        await стор.locator('[data-f03-tab="money"]').waitFor();
+        await клік('[data-f03-tab="money"]',100);
+      }
       await стор.locator('[data-f03-group="sowing"]').waitFor();
       await клік('[data-f03-group="sowing"]',100);
       return raw.екран_03;
