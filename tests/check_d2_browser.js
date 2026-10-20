@@ -42,6 +42,15 @@ const текст=async loc=>(await показати(loc)).innerText();
  * пелюстку відновлюємо тим самим кліком, яким її вибирає користувач. */
 async function карткаD2(){
  const petal=page.locator('[data-graph-scope="new"] [data-f03-group="sowing"]').first();
+ await petal.waitFor({state:'attached',timeout:240000});
+ /* Після перемальовування схема пелюсток знову під згорнутим розкриттям,
+  * а простір може відкритися не на вкладці грошей — відновлюємо обидва
+  * стани так само, як їх задає користувач. */
+ await petal.evaluate(n=>{for(let q=n.parentElement;q;q=q.parentElement)if(q.tagName==='DETAILS'&&!q.open)q.open=true;});
+ if(!await petal.isVisible()){
+   const tab=page.locator('[data-f03-tab="money"]:visible').first();
+   if(await tab.count())await tab.click({timeout:240000});
+ }
  await petal.waitFor({state:'visible',timeout:240000});
  if(await petal.getAttribute('aria-pressed')!=='true'){
    await petal.click({timeout:240000});
@@ -189,8 +198,8 @@ async function checkExport(expected,event,mode){
     assert((await текстD2()).includes(String(c.season)));
   }
   for(const tab of ['practice','factors','money']){await page.locator(`[data-f03-tab="${tab}"]`).click();}
-  await page.locator('[data-f03-group="hybrid"]').click();assert.equal(await page.locator('.е03-d2').count(),0);
-  await page.locator('[data-f03-group="sowing"]').click();
+  await клік(page.locator('[data-graph-scope="new"] [data-f03-group="hybrid"]'));assert.equal(await page.locator('.е03-d2').count(),0);
+  await клік(page.locator('[data-graph-scope="new"] [data-f03-group="sowing"]'));
   receipt.cases.push({case:c.case,field_mask:c.label,harvest_season:c.season,crop:c.crop,sowing_year:c.sowing_year,recorded_day_visible:!!c.date,unfinished_2026_kept_out:!!c.unfinished_2026_present,full_payload_checked:true,dom_checked:true,nine_petals:true,four_tabs:true,shared_old_event_verified:!!older,numeric_cells:Object.values(p.cells).filter(v=>v.value_t_ha!=null).length});
   console.log('PASS '+c.case+' '+c.label);
  }
