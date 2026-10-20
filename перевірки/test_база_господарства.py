@@ -52,6 +52,21 @@ class КоріньБази(unittest.TestCase):
         реєстр(os.path.join(self.к, "Друге", "_АІК_база", "проміжне"), ["D_1"])
         self.assertEqual(БГ.корінь_бази(self.к, "Друге"), os.path.join(self.к, "Друге"))
 
+    def test_одне_господарство_в_картотеці_має_спільну_базу(self):
+        """Синтетична перевірка D1 у CI: господарство без тек полів, єдине в картотеці."""
+        к = tempfile.mkdtemp(dir=self.к)
+        os.makedirs(os.path.join(к, "Єдине"))
+        with open(os.path.join(к, "Єдине", "господарство.json"), "w", encoding="utf-8") as ф:
+            json.dump({"назва": "Єдине"}, ф)
+        реєстр(os.path.join(к, "_АІК_база", "проміжне"), ["S_1", "S_2"])
+        self.assertTrue(БГ.спільна_належить(к, "Єдине"))
+        # Друге господарство в тій самій картотеці — правило знову суворе.
+        os.makedirs(os.path.join(к, "Друге"))
+        with open(os.path.join(к, "Друге", "господарство.json"), "w", encoding="utf-8") as ф:
+            json.dump({"назва": "Друге"}, ф)
+        self.assertFalse(БГ.спільна_належить(к, "Друге"))
+        self.assertFalse(БГ.спільна_належить(к, "Єдине"))
+
     def test_без_господарства_спільний_корінь(self):
         self.assertEqual(БГ.корінь_бази(self.к, None), self.к)
 
