@@ -346,6 +346,11 @@ def _бракує(п, напрями_сезону):
     return рядки
 
 
+# Дії, які належать Плануванню й не виходять на екран 03 (контракт D2:
+# строк сівби не пропонується як інструмент чи варіант — лише вікно й факт).
+ЛИШЕ_ПЛАНУВАННЯ = frozenset({"action.adjust_sowing_date"})
+
+
 def _інструменти(п, напрями_сезону):
     from app.core import canonical_registry as КР
     карта = карта_дій()
@@ -358,6 +363,8 @@ def _інструменти(п, напрями_сезону):
     for роль_полиці, список in (("DECISION", п["дії_рішення"]), ("CONSTRAINT", п["дії_обмеження"]),
                                 ("SPATIAL_EXECUTION", п["дії_режим"])):
         for а in список:
+            if а in ЛИШЕ_ПЛАНУВАННЯ:
+                continue
             сутність = КР.find_entity(а)
             життєвий = getattr(сутність, "lifecycle_state", None) if сутність else None
             з_напряму = ролі_з_напрямів.get(а) or {}
@@ -541,7 +548,11 @@ def проєкція(payload, зібране):
     return {"schema": "fieldfactor.six-shelves/v1", "version": К.ВЕРСІЯ,
             "shelf_order": [п["ключ"] for п in ПОЛИЦІ],
             "shelves_by_season": за_сезоном, "field_shelves": поле,
-            "action_map": карта_дій(), "canonical_action_count": len(карта_дій()),
+            # Карта дій для екрана 03 — без дій Планування (контракт D2);
+            # лічба канонічних дій лишається повною, з позначкою, скільки приховано.
+            "action_map": {к: в for к, в in карта_дій().items() if к not in ЛИШЕ_ПЛАНУВАННЯ},
+            "canonical_action_count": len(карта_дій()),
+            "planning_only_actions_hidden": len(ЛИШЕ_ПЛАНУВАННЯ),
             "no_total_across_shelves": True, "shelves_are_summable": False,
             "nine_direction_keys_unchanged": True}
 

@@ -3609,6 +3609,7 @@ window.Фактор03 = (() => {
     eventAnalyticsCache.get(key).then(data=>{
       if(currentPayload()!==payload||selectedEventBinding(payload)?.event?.production_event_id!==event||state.assessmentRevision)return;
       document.querySelectorAll('[data-event-analysis]').forEach(m=>{
+        if(data.стан==='NOT_EVALUATED'){m.innerHTML='<p>Записи цієї події зʼявляться після «Прийняти й перерахувати» — показано збережену оцінку.</p>';return;}
         if(!data.є||data.event_id!==event||data.source_revision!==revision){m.innerHTML='<p>Не вдалося звірити записи з обраною оцінкою. Оновіть дані поля.</p>';return;}
         if(m.dataset.eventAnalysis==='practice'){m.innerHTML=practiceHistoryMarkup(data.practice_history,event);return;}
         if(m.dataset.eventAnalysis==='weather'){

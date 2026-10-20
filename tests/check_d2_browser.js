@@ -96,6 +96,11 @@ async function checkExport(expected,event,mode){
    * клацаємо в межах робочого простору, розкриття відкриваємо так само,
    * як користувач — кліком по `summary`. Жодне твердження нижче не
    * ослаблене. */
+  /* Після карток шести полиць (20.10.2026) схема дев'яти пелюсток лежить
+   * під своїм розкриттям — відкриваємо його так само, як користувач. */
+  await page.locator('[data-graph-scope="new"]').first().waitFor({state:'attached',timeout:240000});
+  await page.locator('[data-graph-scope="new"]').first().evaluate(s=>{
+    for(let q=s.parentElement;q;q=q.parentElement)if(q.tagName==='DETAILS'&&!q.open)q.open=true;});
   await page.locator('[data-graph-scope="new"]').first().waitFor({state:'visible',timeout:240000});
   const petal=page.locator('[data-graph-scope="new"] [data-f03-group="sowing"]').first();
   await petal.waitFor({state:'visible',timeout:240000});

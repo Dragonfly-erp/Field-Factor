@@ -238,6 +238,17 @@ class Специфікація(unittest.TestCase):
 
 
 
+class ЛишеПланування(unittest.TestCase):
+    """Контракт D2: строк сівби не пропонується на екрані 03 ні інструментом, ні варіантом."""
+
+    def test_зміна_строку_сівби_не_виходить_у_картки(self):
+        п = payload()
+        текст = json.dumps(П.проєкція(п, З.зібрати(п)), ensure_ascii=False)
+        self.assertNotIn("action.adjust_sowing_date", текст)
+        self.assertIn("action.adjust_sowing_date", П.ЗА_КЛЮЧЕМ["сівба"]["дії_рішення"],
+                      "у реєстрі дій вона лишається — за Плануванням")
+
+
 class ВидПолиць(unittest.TestCase):
     """F2: ротація, живлення, захист, обробіток — свій вид з атомів сезону."""
 

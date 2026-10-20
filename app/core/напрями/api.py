@@ -693,8 +693,21 @@ def _збережене_поле(корінь_картотеки, поле_ід,
         payload, опис = історія_оцінок.read(корінь_картотеки, farm, поле_ід, ревізії[0]["revision_id"])
     except (OSError, ValueError, KeyError):
         return {"є": False, "поле": поле_ід, "стан": "ASSESSMENT_ARCHIVE_INVALID_OR_UNREADABLE"}
+    # Збережена оцінка — поточна, якщо після останнього підписаного
+    # перерахунку не змінилось нічого (дані, ціни, погода, код), і вона сама
+    # збережена тим перерахунком. Інакше — «застаріло» і банер з кнопкою.
+    from app.core.атоми import перерахунок as ПР
+    try:
+        пер = ПР.стан(корінь_картотеки, farm, опис.get("input_snapshot_id"))
+    except (OSError, ValueError):
+        пер = {}
+    останній = пер.get("last") or {}
+    поточна = (пер.get("state") == "FRESH"
+               and останній.get("input_snapshot_id") == опис.get("input_snapshot_id")
+               and str(опис.get("recorded_at") or "") >= str(останній.get("recalculated_at") or "")[:10])
     payload = _анотувати_причини(dict(payload, assessment_revision=dict(
-        опис, state="ARCHIVED", freshness="STALE_NOT_RECALCULATED_IN_THIS_SESSION")))
+        опис, state="ARCHIVED",
+        freshness="CURRENT_SAVED_BY_LAST_RECALCULATION" if поточна else "STALE_NOT_RECALCULATED_IN_THIS_SESSION")))
     payload["atoms_projection"] = _проєкція_атомів(
         корінь_картотеки, {"farm": farm, "snapshot": опис["input_snapshot_id"]}, payload)
     return {"є": True, "поле": payload.get("canonical_field_id") or поле_ід,
@@ -905,7 +918,9 @@ def _анотувати_причини(payload):
 def аналітика_події(корінь, поле_ід, подія, ключ=None, revision=None):
     """Separate observation DTO; the private model context is never serialized."""
     from .аналітика_події import build
-    state, cargo = когорта(корінь, ключ)
+    # Як і відкриття поля (B7), аналітика події не запускає мовчки повного
+    # прогону: без розрахунку в памʼяті — чесне «ще не розраховано».
+    state, cargo = когорта(корінь, ключ, запускати=False)
     if cargo is None:
         return {'є': False, 'стан': state}
     token = _source_token(cargo['source_fingerprint'])
