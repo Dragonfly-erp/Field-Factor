@@ -70,10 +70,12 @@ body{display:flex;height:100vh;overflow:hidden}
  padding:5px 11px;font-size:12.5px;cursor:pointer;color:var(--текст)}
 .кн.головна{background:var(--акцент);border-color:var(--акцент);color:var(--на-акценті)}
 .тіло{padding:18px 22px 60px}
-.смужка{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
- gap:1px;background:var(--лінія);border:1px solid var(--лінія);
- border-radius:var(--радіус);overflow:hidden;margin-bottom:18px}
-.кпі{background:var(--картка);padding:12px 14px}
+.смужка{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+ gap:8px;background:none;border:none;margin-bottom:18px;
+ /* стиль.css має .смужка — смужку прогресу заввишки 4 px; без цього
+    показники робочого простору обрізались до 4 px (20.10.2026) */
+ height:auto}
+.кпі{background:var(--картка);padding:12px 14px;border:1px solid var(--лінія);border-radius:var(--радіус)}
 .кпі b{font:650 21px var(--числа);display:block;line-height:1.2}
 .кпі span{font-size:11.5px;color:var(--тихий)}
 h2.розділ{font:600 10px var(--шрифт);letter-spacing:.13em;text-transform:uppercase;
@@ -354,6 +356,7 @@ function екран_огляд() {
       <div class="кпі"><b>${з_пробами}</b><span>з пробами ґрунту</span></div>
       <div class="кпі"><b>${з_планом}</b><span>з бюджетом</span></div>
     </div>
+    <div id="огляд-стан"><div class="порожньо">читаю стан даних і розрахунку…</div></div>
     <h2 class="розділ">Що чекає в цьому господарстві</h2>
     ${черга(г)}
     <h2 class="розділ">Поля</h2>
@@ -361,6 +364,41 @@ function екран_огляд() {
     ${г.поля.length > 12 ? `<div class="чому">Показано 12 із ${г.поля.length}.
       Повний перелік — у пункті «Поля».</div>` : ''}`);
   чіпляти_поля();
+  стан_огляду(г);
+}
+
+/* Огляд як дашборд (візуальний стандарт): дані господарства — з лічби
+   онбордингу, стан розрахунку — з журналу перерахунку, прогалини D1 — з
+   «Чого бракує», кандидат звіту — з «Екранів звіту». Нічого не рахує. */
+async function стан_огляду(г) {
+  const з = адреса => fetch(адреса + encodeURIComponent(г.ключ)).then(р => р.json()).catch(() => null);
+  const [онб, пер, звіт] = await Promise.all([з('/api/онбординг-стан?господарство='),
+    з('/api/перерахунок-стан?господарство='), з('/api/звіт-кандидат?господарство=')]);
+  const місце = document.getElementById('огляд-стан');
+  if (!місце || Е.обране !== г) return;
+  const плитки = ((онб && онб.кроки) || []).filter(к => к.ключ !== 'аналітика').map(к =>
+    `<div class="картка" onclick="location.href='${к.адреса}'"><h3>${екран_т(к.назва)}
+       <span class="мітка ${к.готово ? '' : 'тиха'}">${к.готово ? 'є' : 'бракує'}</span></h3>
+       <div class="мета">${екран_т(к.лічба)}</div></div>`).join('');
+  const СТАН = {FRESH: ['свіжо', ''], STALE_INPUTS_CHANGED: ['застаріло — входи змінились', 'тиха'],
+                NEVER_RECALCULATED_BY_THE_JOURNAL: ['ще не перераховувалось з підписом', 'тиха']};
+  const [підпис, клас] = СТАН[(пер || {}).state] || [(пер || {}).state || 'невідомо', 'тиха'];
+  const останній = пер && пер.last ? `останній: ${(пер.last.recalculated_at || '').slice(0, 16).replace('T', ' ')} · ${екран_т(пер.last.label || '')}` : '';
+  const кандидат = звіт && звіт.кандидат;
+  місце.innerHTML = `
+    <h2 class="розділ">Дані господарства</h2>
+    <div class="сітка">${плитки}</div>
+    <h2 class="розділ">Розрахунок</h2>
+    <div class="сітка">
+      <div class="картка" onclick="location.href='/налаштування#перерахунок'"><h3>Перерахунок
+        <span class="мітка ${клас}">${екран_т(підпис)}</span></h3><div class="мета">${екран_т(останній || 'журнал перерахунків порожній')}</div>
+        ${(пер && (пер.changed_since_last || []).length) ? `<p>змінилось: ${екран_т(пер.changed_since_last.join(', '))}</p>` : ''}</div>
+      <div class="картка" onclick="Е.екран='черга';намалювати()"><h3>Чого бракує</h3>
+        <div class="мета">записи, що оживлять оцінки D1 і решти напрямів</div><p>Відкрити чергу →</p></div>
+      ${кандидат ? `<div class="картка" onclick="location.href='/налаштування#звіт-збірка'"><h3>Новий звіт
+        <span class="мітка тиха">чекає рішення</span></h3><div class="мета">${(кандидат.changed_files || []).length} змінених екранних файлів</div>
+        <p>Порівняти й прийняти — у «Налаштуваннях»</p></div>` : ''}
+    </div>`;
 }
 
 function черга(г) {
@@ -384,7 +422,7 @@ function таблиця_полів(поля) {
   if (!поля.length) return '<div class="порожньо">Полів немає.</div>';
   return `<table class="список">
     <tr><th>поле</th><th>площа</th><th class="ч">шарів</th><th class="ч">проб</th>
-    <th class="ч">років</th></tr>` +
+    <th class="ч">років шарів</th></tr>` +
     поля.map(п => `<tr data-поле="${п.ключ}">
       <td><b>${п.назва}</b></td>
       <td>${га_виміряна(п)
