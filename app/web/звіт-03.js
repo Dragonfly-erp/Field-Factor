@@ -391,7 +391,7 @@ window.Фактор03 = (() => {
       return `<p class="е03-factor-empty">Опади фазового вікна для цього поля й сезону не визначено. ${esc(weather?.why||'Окремий розрахунок не передано.')}</p>`;
     const date=v=>Array.isArray(v)?`${v[1]}.${v[0]}`:'—';
     return `<div class="е03-season-metrics"><div><span>Опади фазового вікна поля</span><strong>${weatherValue(weather.actual_precipitation_mm,' мм')}</strong></div><div><span>Наближене фазове вікно</span><strong>${esc(date(phase.from))}–${esc(date(phase.to))}</strong></div><div><span>Погодний клас</span><strong>${esc(weather.class||'Не визначено')}</strong></div></div>`
-      +`<p class="е03-season-note">Модельований ряд · межі фази наближені, не вимір цвітіння чи мікроклімату.${weather.why?` <details><summary>чому</summary>${esc(weather.why)}</details>`:''}</p>`;
+      +`<p class="е03-season-note">Модельований погодний ряд для поля · межі фази наближені; це не вимір дати цвітіння чи мікроклімату.${weather.why?` <details><summary>чому</summary>${esc(weather.why)}</details>`:''}</p>`;
   }
   function факториДетально(f,p) {
     const c=coverage(f);
