@@ -1,0 +1,17 @@
+{
+  "id": "D2_SOY_TECHNOLOGICAL_WINDOW_V1",
+  "decisions": ["DEC-054", "DEC-057"],
+  "status": "OWNER_APPROVED_RULE",
+  "approved_on": "2026-10-20",
+  "crop": "SOY",
+  "from_month_day": "04-20",
+  "preferred_to_month_day": "05-01",
+  "to_month_day": "05-10",
+  "weather_role": "FAVOURABILITY_INSIDE_THE_TECHNOLOGICAL_WINDOW_ONLY",
+  "weather_moves_the_window": false,
+  "cold_risk_is_shown_not_hidden": true,
+  "money": "TOGETHER_WITH_THE_WINDOW_ON_THE_EXISTING_D2_MONEY_BASE",
+  "response": "EXISTING_APPROVED_EARLY_AND_LATE_CURVES_ONLY",
+  "new_loss_coefficients": false,
+  "regional_expert_boundary_not_a_national_norm": true
+}

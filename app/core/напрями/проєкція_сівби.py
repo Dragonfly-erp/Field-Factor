@@ -109,6 +109,8 @@ import re
     "assessed_core_to": ДАТА, "assessed_acceptable_to": ДАТА,
     "assessed_window_basis": КОД,
     "calendar_ceiling_rule": КОД,
+    # Соя · DEC-054: погода року сівби всередині технологічного вікна.
+    "soy_weather_favourable_from": ДАТА, "soy_weather_state": КОД, "soy_cold_risk": ЛОГІЧНЕ,
 
     "missing_profile_parameters": ПАРАМЕТРИ,
     "admissible_weather_years": ЧИСЛО,
@@ -172,6 +174,8 @@ import re
     "price.price_as_of",
     "J.assessed_acceptable_from", "J.assessed_core_from",
     "J.assessed_core_to", "J.assessed_acceptable_to",
+    # Соя · DEC-054: перший день сприятливого тепла ґрунту в році сівби.
+    "J.soy_weather_favourable_from",
 )
 
 # Імена, яких у клієнтській проєкції не буває НІКОЛИ. Перелік дозволеного
@@ -542,6 +546,15 @@ def _без_сліду(фрази):
     return текст
 
 
+# Соя · DEC-054. Без цифр і назв місяців: дата — окремим полем.
+ФРАЗИ_СОЇ = {
+    "FAVOURABLE_INSIDE_PREFERRED_PART": "Для сої вікно технологічне; у році сівби тепло ґрунту стало сприятливим уже в бажаній частині вікна.",
+    "FAVOURABLE_ONLY_AFTER_PREFERRED_PART_COLD_RISK": "Для сої вікно технологічне; у році сівби тепло ґрунту стало сприятливим лише після бажаної частини вікна — ранній висів мав холодний ризик.",
+    "NO_FAVOURABLE_DAY_IN_TECH_WINDOW_COLD_RISK": "Для сої вікно технологічне; у році сівби всередині вікна не було дня зі сприятливим теплом ґрунту — холодний ризик.",
+    "NO_DAILY_WEATHER_FOR_THE_SOWING_YEAR": "Погоди року сівби немає — сприятливість усередині вікна сої не оцінено.",
+}
+
+
 def пояснення(присуд):
     """Публічне пояснення присуду · складене, не скопійоване."""
     п = присуд if isinstance(присуд, dict) else {}
@@ -552,6 +565,8 @@ def пояснення(присуд):
             if isinstance(к, str) and к not in коди:
                 коди.append(к)
     фрази = [ФРАЗИ_ПРИСУДУ[клас]]
+    if п.get("soy_weather_state") in ФРАЗИ_СОЇ:
+        фрази.append(ФРАЗИ_СОЇ[п["soy_weather_state"]])
     названі = [к for к in коди if к in ФРАЗИ_ПРИЧИН]
     фрази.extend(ФРАЗИ_ПРИЧИН[к] for к in названі)
     безіменні = [к for к in коди if к not in ФРАЗИ_ПРИЧИН]
@@ -636,7 +651,12 @@ def проєкція(оцінка):
              and присуд.get('boundaries_state') == 'BOUNDARIES_ESTABLISHED'
              and присуд.get('assessed_window_basis') in (
                  'PRIOR_WEATHER_SELECTED_HORIZON',
-                 'PRIOR_WEATHER_AND_SOY_CALENDAR_CEILING'))
+                 'PRIOR_WEATHER_AND_SOY_CALENDAR_CEILING',
+                 'OWNER_TECHNOLOGICAL_WINDOW_DEC054'))
+    if valid and присуд.get('assessed_window_basis') == 'OWNER_TECHNOLOGICAL_WINDOW_DEC054':
+        valid = (контекст.get('crop') == 'Соя'
+                 and присуд.get('calendar_ceiling_rule') == 'D2_SOY_CALENDAR_CEILING_V1'
+                 and window[0][5:] == '04-20' and window[3][5:] == '05-10')
     if valid and присуд.get('assessed_window_basis') == 'PRIOR_WEATHER_AND_SOY_CALENDAR_CEILING':
         valid = (контекст.get('crop') == 'Соя'
                  and присуд.get('calendar_ceiling_rule') == 'D2_SOY_CALENDAR_CEILING_V1'

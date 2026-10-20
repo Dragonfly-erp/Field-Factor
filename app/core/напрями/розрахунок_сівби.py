@@ -61,11 +61,22 @@ class Evaluator:
             and calendar.get('last_acceptable_month_day') == '05-10'
             and calendar.get('rule') == 'POST_CEILING_IS_LATE_INDEPENDENT_OF_WEATHER'
             and calendar.get('response') == 'EXISTING_APPROVED_LATE_CURVE_ONLY'
-            and calendar.get('numeric_application_state') == 'REVIEW_CANDIDATE'
+            and calendar.get('numeric_application_state') in ('REVIEW_CANDIDATE', 'OWNER_APPROVED_DEC057')
             and calendar.get('new_loss_coefficients') is False
             and calendar.get('extend_profile_calendar_domain') is False
             and calendar.get('rules_sha256') == bundle['rules_sha256']
             and calendar.get('guards_sha256') == bundle['guards_sha256'])
+        # СОЯ · ТЕХНОЛОГІЧНЕ ВІКНО (DEC-054, гроші разом — DEC-057, 20.10.2026):
+        # пошук сприятливого періоду за погодою лише всередині 20.04–10.05,
+        # бажана частина 20.04–01.05. Погода вікна не переносить; холодний
+        # ризик не ховається. Коефіцієнти — чинні погоджені криві.
+        tech = json.loads((Path(__file__).parent / 'params/d2_soy_technological_window_v1.json').read_text('utf-8'))
+        self.soy_tech_window = (
+            (tech['from_month_day'], tech['from_month_day'], tech['preferred_to_month_day'], tech['to_month_day'])
+            if tech.get('status') == 'OWNER_APPROVED_RULE' and tech.get('id') == 'D2_SOY_TECHNOLOGICAL_WINDOW_V1'
+            and tech.get('new_loss_coefficients') is False and tech.get('weather_moves_the_window') is False
+            and tech.get('to_month_day') == '05-10' and self.soy_calendar_ceiling_enabled
+            else None)
         self.CFG = bundle['rules']
         self.P = {p['id']: dict(p) for p in self.CFG['profiles']}
         self.K = self.CFG['settings']
@@ -75,7 +86,8 @@ class Evaluator:
         self.temp_shift = temp_shift
         self.gdd_shift = gdd_shift
         self.source_identity = (bundle['rules_sha256'], bundle['guards_sha256'],
-                                'D2_SOY_CALENDAR_CEILING_V1' if self.soy_calendar_ceiling_enabled else None)
+                                'D2_SOY_CALENDAR_CEILING_V1' if self.soy_calendar_ceiling_enabled else None,
+                                'D2_SOY_TECHNOLOGICAL_WINDOW_V1' if self.soy_tech_window else None)
         for p in self.P.values():
             if p['winter']:
                 for k in ('gmin', 'gcorelo', 'gcorehi', 'gmax'):
@@ -92,6 +104,10 @@ class Evaluator:
             if isinstance(result, str):
                 raise ValueError(result)
             return copy.deepcopy(result)
+        if crop == 'SOY' and self.soy_tech_window:
+            result = self._soy_tech_year_window(rows, soil, temp_shift, gdd_shift)
+            self._window_cache[key] = result
+            return copy.deepcopy(result)
         w = (self.historical_winter_window(rows, crop) if self.P[crop]['winter']
              else self.historical_spring_window(rows, crop, soil))
         if len(self._window_cache) >= 24000:
@@ -107,6 +123,30 @@ class Evaluator:
                 'guard_version': 'fieldfactor.d2.g01-g02.review-addendum/1.0'}
         self._window_cache[key] = result
         return copy.deepcopy(result)
+
+    def _soy_tech_year_window(self, rows, soil, temp_shift, gdd_shift):
+        """Технологічне вікно сої року + сприятливість за погодою всередині нього."""
+        rmap = self.rows_by_date(rows)
+        year = min(rmap).year
+        ds = [date.fromisoformat('%d-%s' % (year, md)) for md in self.soy_tech_window]
+        p = self.P['SOY']
+        favourable = None
+        for d in self.dayrange(ds[0], ds[3]):
+            if self.thermal_run(rmap, d, p['tacc'], soil, temp_shift):
+                favourable = d
+                break
+        if favourable is None:
+            weather_state = 'NO_FAVOURABLE_DAY_IN_TECH_WINDOW_COLD_RISK'
+        elif favourable > ds[2]:
+            weather_state = 'FAVOURABLE_ONLY_AFTER_PREFERRED_PART_COLD_RISK'
+        else:
+            weather_state = 'FAVOURABLE_INSIDE_PREFERRED_PART'
+        return {'year': year, 'bounds': [self.coord(d) for d in ds], 'dates': [d.isoformat() for d in ds],
+                'soil_scenario': soil, 'temp_shift_C': temp_shift, 'gdd_shift': gdd_shift,
+                'autumn_stop': None, 'origin': 'OWNER_TECHNOLOGICAL_WINDOW_DEC054',
+                'weather_favourable_from': favourable.isoformat() if favourable else None,
+                'weather_state': weather_state, 'cold_risk': weather_state != 'FAVOURABLE_INSIDE_PREFERRED_PART',
+                'guard_version': 'fieldfactor.d2.soy-tech-window/1.0'}
 
     def thermal_run(self, rmap, d, threshold, soil, shift=0):
         n = self.G01['lookback_days']
@@ -387,12 +427,20 @@ class Evaluator:
                 if fallback_ok and (rf in ('CLEAR', 'UNKNOWN') or (d - thermal_start).days >= self.K['pi1_max_rain_wait_days']):
                     chosen = d
                     break
+        cold_risk_day = False
+        if chosen is None and crop == 'SOY' and calendar_rule and self.soy_tech_window:
+            # DEC-054: погода не виводить сівбу сої за технологічне вікно.
+            # Сприятливого дня до межі немає — політика сіє в останній день
+            # вікна, а холодний ризик позначено, не приховано.
+            chosen = policy_end
+            cold_risk_day = True
         if chosen is None:
             raise ValueError('POLICY_NO_FEASIBLE_DAY_BEFORE_SOY_CEILING'
                              if crop == 'SOY' and calendar_rule else 'POLICY_NO_FEASIBLE_DAY')
         if d0 > end:
             raise ValueError('BASELINE_NO_FEASIBLE_DAY')
-        return {'pi0_date': d0.isoformat(), 'pi1_date': chosen.isoformat(), 'pi0_origin': origin, 'availability_assumed': available_from is None, 'rain_trace': flags, 'decision_reads_end_at_previous_day': True}
+        return {'pi0_date': d0.isoformat(), 'pi1_date': chosen.isoformat(), 'pi0_origin': origin, 'availability_assumed': available_from is None, 'rain_trace': flags, 'decision_reads_end_at_previous_day': True,
+                'soy_cold_risk_policy_day': cold_risk_day}
 
     def BF(self, rows, crop, cutoff, exclude_event, field_id):
         cy = date.fromisoformat(cutoff).year

@@ -251,12 +251,13 @@ class NumericPipelineTests(unittest.TestCase):
                 self.assertIsNone(block['cells'][key]['value_uah_per_ha'])
             self.assertEqual(block['cells']['F_local']['reason'], 'INSUFFICIENT_INDEPENDENT_PEERS')
             future = block['cells']['F_external']
-            # This weather fixture has no admitted soybean policy date before
-            # the owner's calendar limit. The absence belongs to F's own
-            # weather/calendar gate, never to the ambiguous reseeding link.
-            self.assertEqual(future['reason'], 'POLICY_NO_FEASIBLE_DAY_BEFORE_SOY_CEILING')
-            self.assertIsNone(future['value_t_ha'])
-            self.assertIsNone(future['value_uah_per_ha'])
+            # DEC-054/057 (20.10.2026): soybean F is searched inside the
+            # owner's technological window 20.04–10.05, so a feasible policy
+            # day exists and F carries a number. F is about the future
+            # policy, never about the ambiguous reseeding link — which still
+            # blocks only the dependent historical cells above.
+            self.assertIsNone(future['reason'])
+            self.assertIsNotNone(future['value_t_ha'])
             results.append(block['cells'])
         self.assertEqual(results[0], results[1], 'Journal order cannot invent chronology or money')
 

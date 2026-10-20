@@ -458,6 +458,21 @@ def _підключити_числа(block, target, data, event=None, daily=None
             elif crop_id == 'SOY':
                 block['J']['boundaries_state'] = 'NO_QUALIFIED_CORE_BEFORE_SOY_CEILING'
                 block['J']['why_not_established'] = ['NO_QUALIFIED_SOY_CORE_BEFORE_CALENDAR_CEILING']
+            if crop_id == 'SOY' and engine.soy_tech_window:
+                # DEC-054: вікно — технологічне (20.04–10.05, бажано до 01.05);
+                # погода року сівби каже, коли в ньому стало сприятливо, і
+                # чи був холодний ризик. Ризик видно, межі вікна не зсуваються.
+                block['J']['assessed_window_basis'] = 'OWNER_TECHNOLOGICAL_WINDOW_DEC054'
+                рік = date.fromisoformat(day).year
+                try:
+                    вікно_року = engine.year_window(crop_id, weather[рік], soil) if рік in weather else None
+                except ValueError:
+                    вікно_року = None
+                block['J'].update(
+                    {'soy_weather_favourable_from': вікно_року.get('weather_favourable_from'),
+                     'soy_weather_state': вікно_року.get('weather_state'),
+                     'soy_cold_risk': вікно_року.get('cold_risk')}
+                    if вікно_року else {'soy_weather_state': 'NO_DAILY_WEATHER_FOR_THE_SOWING_YEAR'})
             if crop_id == 'SOY':
                 block['J']['calendar_ceiling_rule'] = 'D2_SOY_CALENDAR_CEILING_V1'
                 if day[5:] > '05-10':
