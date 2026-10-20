@@ -4003,6 +4003,27 @@ window.Фактор03 = (() => {
         <div class="е03-vis-labels"><span>${esc(dm(v.window[0]))}</span>${f!==null?`<strong>посів ${esc(dm(v.factual))}</strong>`:'<em>дати сівби немає</em>'}<span>${esc(dm(v.window[3]))}</span></div>
         ${v.soy_cold_risk?'<span class="е03-chip amber">холодний ризик</span>':''}</div>`;
     }
+    // Чотири полиці зі своїм видом (план робочого фактора, F2): лише факти
+    // сезону з атомів; невідоме — «—», ніколи нуль; гроші тут не показуються.
+    const n=x=>x===null||x===undefined?null:Number(x);
+    if(v.kind==='rotation_seq'){
+      const seq=(v.predecessors||[]).slice().reverse();
+      return `<div class="е03-vis-seq">${seq.map(c=>`<span>${esc(c)}</span><i>→</i>`).join('')}<span class="now">${esc(v.crop||'—')}</span>${n(v.consecutive_years)>0?'<span class="е03-chip amber">повтор культури</span>':''}</div>`;
+    }
+    if(v.kind==='nutrient_bars'){
+      const max=Math.max(1,...(v.applied||[]).map(a=>n(a.kg_ha)||0));
+      const bars=(v.applied||[]).map(a=>{const x=n(a.kg_ha);return `<div class="е03-vis-bar"><span>${esc(a.element)}</span><div>${x===null?'':`<i style="width:${(x/max*100).toFixed(1)}%"></i>`}</div><b>${x===null?'—':esc(num(x,0))+' кг/га'}</b></div>`;}).join('');
+      const meas=(v.measured||[]).map(m=>`<span class="е03-chip grey">${esc(m.label)} <b>${esc(num(m.value,m.key==='pH_KCl'?1:0))}</b></span>`).join('');
+      return `<div class="е03-vis-nutr"><small>внесено в сезоні</small>${bars}${meas?`<small>ґрунт${v.measured_zones?` · зон ${esc(v.measured_zones)}`:''}</small><div class="е03-vis-chips">${meas}</div>`:''}</div>`;
+    }
+    if(v.kind==='protection_events'){
+      const classes=Object.entries(v.by_class||{}).map(([k,x])=>`<span class="е03-chip grey">${esc(k)} <b>${esc(x)}</b></span>`).join('');
+      const moa=(v.modes_of_action||[]).map(m=>`<span class="е03-vis-moa">${esc(m)}</span>`).join('');
+      return `<div class="е03-vis-prot"><div class="е03-vis-big"><b>${esc(v.events)}</b><span>обробок у сезоні</span></div><div class="е03-vis-chips">${classes}</div>${moa?`<div class="е03-vis-chips">${moa}</div>`:''}</div>`;
+    }
+    if(v.kind==='tillage_ops'){
+      return `<div class="е03-vis-chips">${(v.operations||[]).map(o=>`<span class="е03-chip grey">${esc(o)}</span>`).join('')}${n(v.seasons_with_record)?`<small>записи обробітку: ${esc(v.seasons_with_record)} сезонів</small>`:''}</div>`;
+    }
     return '';
   }
   function shelfCardMarkup(card,active){

@@ -49,11 +49,16 @@ const hybridVisual={kind:'d1_grid',rows:[
   {label:'Гібрид / сорт',cells:[{pole:'минуле',state:'NO_READING'},{pole:'майбутнє',state:'NUMBER',uah_per_ha:446,t_ha:0.06,sign:'POSITIVE'}]}]};
 const sowingVisual={kind:'d2_window',window:['2025-04-20','2025-04-20','2025-05-01','2025-05-10'],factual:'2025-04-28',
   class:'ACCEPTABLE',soy_weather_favourable_from:'2025-04-22',soy_cold_risk:false};
-const cards=[card('ротація','Ротація та вибір культури','unknown','rotation',['rotation']),
+const rotationVisual={kind:'rotation_seq',crop:'Горох',predecessors:['Кукурудза на зерно','Ріпак озимий'],consecutive_years:0};
+const protectionVisual={kind:'protection_events',events:9,by_class:{'гербіцид':5,'фунгіцид':2},modes_of_action:['HRAC 2','FRAC 3']};
+const tillageVisual={kind:'tillage_ops',operations:['Оранка','Культивація'],seasons_with_record:6};
+nutrition.visual={kind:'nutrient_bars',applied:[{element:'N',kg_ha:47},{element:'P2O5',kg_ha:9},{element:'S',kg_ha:null}],
+  measured:[{key:'pH_KCl',label:'pH KCl',value:6.92},{key:'P_Bray',label:'P, мг/кг',value:83.3}],measured_zones:3};
+const cards=[card('ротація','Ротація та вибір культури','unknown','rotation',['rotation'],{visual:rotationVisual}),
   card('гібрид','Гібрид / сорт і норма висіву','support','hybrid',['hybrid'],{visual:hybridVisual}),
   card('сівба','Сівба та строки','partial','sowing',['sowing','water'],{visual:sowingVisual}),nutrition,
-  card('захист','Захист','support','protection',['protection','precision']),
-  card('обробіток','Обробіток і трафік','support','tillage',['tillage','water'])];
+  card('захист','Захист','support','protection',['protection','precision'],{visual:protectionVisual}),
+  card('обробіток','Обробіток і трафік','support','tillage',['tillage','water'],{visual:tillageVisual})];
 const payload={data_snapshot_id:'еталон-тест',assessment_revision:{recorded_at:'2026-10-20T09:01:33+00:00'},
   atoms_projection:{state:'PROJECTED',atom_count:854,interpretation_count:282,shelves_by_season:{'2025|К':cards},
     recalculation:{state:'STALE_INPUTS_CHANGED',last:{label:'закриття сезону 2026',recalculated_at:'2026-10-20T10:00:00+00:00'},changed_since_last:['prices']}}};
@@ -109,6 +114,15 @@ assert.ok(source.includes('${shelves}${graph}'),'cards come before the scheme in
 assert.ok(source.includes('b.dataset.f03Shelf'),'a card click selects the direction like a petal does');
 for(const selector of ['.е03-shelf-grid','.е03-shelf-card.support','.е03-shelf-card.partial','.е03-shelf-card.unknown','.е03-shelf-reading.absent b','.е03-shelf-version.stale_inputs_changed em','.е03-nine-scheme'])
   assert.ok(css.includes(selector),`missing style for ${selector}`);
+// F2 · свій вид ротації, живлення, захисту й обробітку.
+assert.match(html,/class="е03-vis-seq"/,'rotation shelf draws the crop sequence');
+assert.match(html,/Ріпак озимий<\/span><i>→<\/i><span>Кукурудза на зерно<\/span><i>→<\/i><span class="now">Горох/,'oldest predecessor first, current crop last');
+assert.match(html,/47 кг\/га/,'applied nitrogen is shown in kg/ha');
+assert.match(html,/<span>S<\/span><div><\/div><b>—<\/b>/,'an unrecorded nutrient is a dash, never a zero bar');
+assert.match(html,/зон 3/,'soil chips name the zones');
+assert.match(html,/<b>9<\/b><span>обробок у сезоні/,'protection shows the number of applications');
+assert.match(html,/е03-vis-moa">HRAC 2/,'modes of action are listed');
+assert.match(html,/записи обробітку: 6 сезонів/,'tillage shows the recorded operations');
 // «Фактори в деталях»: смужки праворуч і рядки ліворуч — той самий ранг
 // проти оцінок полів (`оцінка`); `бал` давав 10/10 замість 0,8 (20.10.2026).
 for(const call of source.match(/farmAxis\([^)]*\)/g)||[])

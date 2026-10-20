@@ -386,13 +386,52 @@ def d_role(д, к):
     return {"role": д.get("role"), "why": д.get("why"), "conditions": д.get("conditions"), "direction_key": к}
 
 
-def _візуал(п, напрями_сезону, тл):
-    """Свій вид полиці (план §7; план робочого фактора, C5) — лише з наявних даних.
+def _атом(атоми, назва):
+    """Значення першого атома з такою назвою або None (невідоме — не нуль)."""
+    return next((а.get("value") for а in атоми if а.get("name") == назва), None)
+
+
+def _візуал(п, напрями_сезону, тл, атоми=()):
+    """Свій вид полиці (план §7; план робочого фактора, C5/F2) — лише з наявних даних.
 
     Гібрид / норма: стан 2×2 D1 (норма й гібрид × минуле й майбутнє).
     Сівба: дата сівби проти вікна D2 (і погодна сприятливість для сої).
-    Нічого не рахує: бере вже пораховані тлумачення й присуд вікна.
+    Ротація: культура сезону й попередники. Живлення: внесено кг/га за
+    елементами й виміри ґрунту. Захист: обробки за класами й механізми дії.
+    Обробіток: записані операції. Нічого не рахує: бере вже пораховані
+    тлумачення, присуд вікна й атоми сезону; порожнє лишається порожнім.
     """
+    атоми = [а for а in атоми if not (а.get("address") or {}).get("zone")]
+    if п["головний"] == "rotation":
+        культура, попередники = _атом(атоми, "crop"), _атом(атоми, "predecessors_most_recent_first")
+        if not культура and not попередники:
+            return None
+        return {"kind": "rotation_seq", "crop": культура, "predecessors": list(попередники or []),
+                "consecutive_years": _атом(атоми, "indicator.consecutive_crop_years")}
+    if п["головний"] == "nutrition":
+        внесено = [{"element": е, "kg_ha": _атом(атоми, "applied_kg_per_ha · %s" % е)}
+                   for е in ("N", "P2O5", "K2O", "Mg", "S")]
+        виміряно = [{"key": к, "label": л, "value": _атом(атоми, "measured · %s" % к)}
+                    for к, л in (("pH_KCl", "pH KCl"), ("P_Bray", "P, мг/кг"), ("K", "K, мг/кг"),
+                                 ("Mg", "Mg, мг/кг"), ("S", "S, мг/кг"), ("organic_matter", "гумус, %"))]
+        if all(в["kg_ha"] is None for в in внесено) and all(в["value"] is None for в in виміряно):
+            return None
+        return {"kind": "nutrient_bars", "applied": внесено, "measured": [в for в in виміряно if в["value"] is not None],
+                "measured_zones": _атом(атоми, "measured_soil_zones"), "unknown_is_not_zero": True}
+    if п["головний"] == "protection":
+        обробок = _атом(атоми, "pesticide_events")
+        if обробок is None:
+            return None
+        класи = {а["name"].split(" · ", 1)[1]: а.get("value") for а in атоми
+                 if str(а.get("name") or "").startswith("events_by_class · ")}
+        return {"kind": "protection_events", "events": обробок, "by_class": класи,
+                "modes_of_action": list(_атом(атоми, "distinct_modes_of_action") or [])}
+    if п["головний"] == "tillage":
+        операції = _атом(атоми, "operations")
+        if not операції:
+            return None
+        return {"kind": "tillage_ops", "operations": list(операції),
+                "seasons_with_record": _атом(атоми, "seasons_with_a_tillage_record_up_to_this_season")}
     if п["головний"] == "hybrid":
         рядки = []
         for складова, підпис in (("норма висіву", "Норма висіву"), ("гібрид / сорт", "Гібрид / сорт")):
@@ -455,7 +494,7 @@ def картка(п, payload, с, зібране, за_ід):
         "headline": підсумок.get("sentence") or І.заголовок_полиці(п, головний, гроші),
         "money": гроші,
         "explanation": _пояснення(п, payload, с, напрями_сезону, тл, атоми_сезону),
-        "visual": _візуал(п, напрями_сезону, свої_тл),
+        "visual": _візуал(п, напрями_сезону, свої_тл, атоми_сезону),
         "insights": інс,
         "missing": бракує,
         "instruments": інстр,

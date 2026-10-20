@@ -1161,3 +1161,16 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 /* Застереження погоди поля — дрібний підпис, пояснення за «чому» (візуальний стандарт). */
 .е03-season-note{font-size:11.5px;line-height:1.45;color:#6d746a;margin:8px 0 0}
 .е03-season-note details{display:inline}.е03-season-note summary{display:inline;cursor:pointer;text-decoration:underline dotted}
+/* Вид полиць ротації, живлення, захисту й обробітку (план робочого фактора, F2). */
+.е03-vis-seq{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:8px 0;font-size:12px}
+.е03-vis-seq span{border:1px solid #dfe6d8;border-radius:7px;padding:2px 8px;background:#f7f9f4}
+.е03-vis-seq span.now{background:#2f6a36;color:#fff;border-color:#2f6a36;font-weight:650}
+.е03-vis-seq i{color:#9aa594;font-style:normal}
+.е03-vis-nutr{margin:8px 0;display:grid;gap:4px}.е03-vis-nutr small{font-size:10.5px;color:#6d746a;text-transform:uppercase;letter-spacing:.06em}
+.е03-vis-bar{display:grid;grid-template-columns:42px 1fr 74px;align-items:center;gap:8px;font-size:12px}
+.е03-vis-bar div{height:8px;background:#eef1ea;border-radius:4px;overflow:hidden}.е03-vis-bar i{display:block;height:100%;background:#4f8a3c}
+.е03-vis-bar b{font:600 11.5px ui-monospace,monospace;text-align:right}
+.е03-vis-chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.е03-vis-chips small{font-size:11px;color:#6d746a;align-self:center}
+.е03-vis-chips .е03-chip b{font-family:ui-monospace,monospace;margin-left:3px}
+.е03-vis-prot{margin:8px 0}.е03-vis-big{display:flex;align-items:baseline;gap:8px}.е03-vis-big b{font:700 22px ui-monospace,monospace}.е03-vis-big span{font-size:12px;color:#6d746a}
+.е03-vis-moa{font:600 10.5px ui-monospace,monospace;border-radius:5px;padding:2px 6px;background:#eef3fb;color:#2f4f7a}

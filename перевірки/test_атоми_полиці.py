@@ -237,5 +237,35 @@ class Специфікація(unittest.TestCase):
                          ["action.calibrate_application_equipment"])
 
 
+
+class ВидПолиць(unittest.TestCase):
+    """F2: ротація, живлення, захист, обробіток — свій вид з атомів сезону."""
+
+    @staticmethod
+    def атом(назва, значення, зона=None):
+        return {"name": назва, "value": значення, "address": {"zone": зона}}
+
+    def test_живлення_невідоме_не_нуль_і_зонові_не_змішуються(self):
+        атоми = [self.атом("applied_kg_per_ha · N", 47.0), self.атом("applied_kg_per_ha · S", None),
+                 self.атом("measured · P_Bray", 83.3), self.атом("measured · P_Bray", 10.0, "Z1")]
+        в = П._візуал(П.ЗА_КЛЮЧЕМ["живлення"], {}, [], атоми)
+        self.assertEqual(в["kind"], "nutrient_bars")
+        self.assertEqual({а["element"]: а["kg_ha"] for а in в["applied"]}["S"], None)
+        self.assertEqual(в["measured"][0]["value"], 83.3, "зоновий атом не підміняє польовий")
+
+    def test_ротація_захист_обробіток(self):
+        атоми = [self.атом("crop", "Горох"), self.атом("predecessors_most_recent_first", ["Кукурудза", "Ріпак"]),
+                 self.атом("pesticide_events", 9), self.атом("events_by_class · гербіцид", 5),
+                 self.атом("distinct_modes_of_action", ["HRAC 2"]), self.атом("operations", ["Оранка"])]
+        self.assertEqual(П._візуал(П.ЗА_КЛЮЧЕМ["ротація"], {}, [], атоми)["predecessors"], ["Кукурудза", "Ріпак"])
+        захист = П._візуал(П.ЗА_КЛЮЧЕМ["захист"], {}, [], атоми)
+        self.assertEqual((захист["events"], захист["by_class"]), (9, {"гербіцид": 5}))
+        self.assertEqual(П._візуал(П.ЗА_КЛЮЧЕМ["обробіток"], {}, [], атоми)["operations"], ["Оранка"])
+
+    def test_без_атомів_виду_немає(self):
+        for ключ in ("ротація", "живлення", "захист", "обробіток"):
+            self.assertIsNone(П._візуал(П.ЗА_КЛЮЧЕМ[ключ], {}, [], []), ключ)
+
+
 if __name__ == "__main__":
     unittest.main()
