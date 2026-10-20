@@ -9,6 +9,7 @@
 Не рахує методу. З'єднує прогін і HTTP та зберігає незмінні копії вже
 спроєктованих оцінок. Архів не є входом до нового розрахунку.
 """
+import datetime
 import json
 import hashlib
 import os
@@ -612,6 +613,63 @@ def поле(корінь_картотеки, поле_ід, ключ=None, до
             "стан": стан, "як_знайшли": спосіб,
             "знімок": вантаж["snapshot"],
             "екран_03": payload}
+
+
+def черга_даних(корінь_картотеки, ключ=None):
+    """GET · «чого бракує, щоб оцінка зʼявилась» по господарству (план C4).
+
+    Не рахує нічого: групує причини порожніх клітин (`список_робіт`) з
+    оцінок, які вже є — у памʼяті після перерахунку або в архіві оцінок.
+    Справжні коди полів ідуть лише в приватну частину, для екрана програми.
+    """
+    from . import історія_оцінок
+    from . import список_робіт as СР
+    г = _господарство(корінь_картотеки, ключ)
+    if г is None:
+        return {"є": False, "стан": "NO_REPORT_FOR_THIS_FARM"}
+    farm = г["ключ"]
+    стан, вантаж = когорта(корінь_картотеки, farm, запускати=False)
+    if вантаж is not None:
+        поля = list((вантаж.get("fields") or {}).values())
+        звідки = "CURRENT_SESSION"
+    else:
+        поля, звідки = [], "ARCHIVED_ASSESSMENTS"
+        тека = os.path.join(корінь_картотеки, farm)
+        for поле_ід in sorted(і for і in os.listdir(тека)
+                              if not і.startswith("_") and os.path.isdir(os.path.join(тека, і))):
+            try:
+                ревізії = історія_оцінок.revisions(корінь_картотеки, farm, поле_ід)
+                if ревізії:
+                    поля.append(історія_оцінок.read(корінь_картотеки, farm, поле_ід,
+                                                    ревізії[0]["revision_id"])[0])
+            except (OSError, ValueError, KeyError):
+                continue
+    if not поля:
+        return {"є": False, "стан": "NEVER_EVALUATED",
+                "чому": "Оцінок ще немає. Натисніть «Перерахувати»."}
+
+    def з_приватним(список):
+        приватне = {р["missing_input"]: р for р in список["private"]["work"]}
+        return [dict(р, field_ids=приватне.get(р["missing_input"], {}).get("field_ids", []),
+                     field_seasons=приватне.get(р["missing_input"], {}).get("field_seasons", []))
+                for р in список["masked"]["work"]]
+
+    список = СР.зібрати(СР.з_напрямів(поля))
+    роботи = з_приватним(список)
+    # D1 точніше: покриття норми висіву по клітинах 2×2 (`d1_числове_покриття`).
+    d1 = None
+    шлях = os.path.join(корінь_картотеки, farm, "_АІК_звіт", "d1_числове_покриття", "d1_числове_покриття.jsonl")
+    if os.path.isfile(шлях):
+        with open(шлях, encoding="utf-8") as ф:
+            рядки = [json.loads(л) for л in ф if л.strip()]
+        d1 = {"станом_на": datetime.datetime.fromtimestamp(os.path.getmtime(шлях)).isoformat(timespec="minutes"),
+              "поле_сезонів": len(рядки), "роботи": з_приватним(СР.зібрати(СР.з_покриття_d1(рядки)))}
+    return {"є": True, "звідки": звідки, "полів_оцінено": len(поля), "d1": d1,
+            "поле_сезонів": список["masked"]["field_seasons_seen"],
+            "за_видом": список["masked"]["readings_by_kind"],
+            "заголовки_видів": список["masked"]["kind_headlines"],
+            "не_заповнюється_даними": список["masked"]["kinds_not_unlockable_by_filling_in_data"],
+            "роботи": роботи}
 
 
 def _збережене_поле(корінь_картотеки, поле_ід, ключ=None):
