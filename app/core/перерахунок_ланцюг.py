@@ -32,7 +32,12 @@ from app.core import база_господарства as БГ, база_з_іс
 
 
 def _модуль(імʼя, файл):
-    шлях = pathlib.Path(__file__).resolve().parents[2] / "перевірки" / файл
+    # Рушії розрахунку — у ядрі (`app/core/рушій`, B2); сторожі й закріплений
+    # класифікатор Y0 — у `перевірки`.
+    корінь = pathlib.Path(__file__).resolve().parents[2]
+    шлях = корінь / "app" / "core" / "рушій" / файл
+    if not шлях.is_file():
+        шлях = корінь / "перевірки" / файл
     spec = importlib.util.spec_from_file_location(імʼя, шлях)
     модуль = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(модуль)

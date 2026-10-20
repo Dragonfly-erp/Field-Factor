@@ -47,7 +47,7 @@ def verify(root, expected_commit=None):
     if commit != manifest.get('commit') or (expected_commit and commit != expected_commit):
         raise ValueError('Release identity mismatch')
     files = manifest['files_sha256']
-    if not {'start.py', 'app/main.py', 'перевірки/напрями_екрана_03.py'} <= files.keys():
+    if not {'start.py', 'app/main.py', 'перевірки/напрями_екрана_03.py', 'app/core/рушій/напрями_екрана_03.py'} <= files.keys():
         raise ValueError('Incomplete executable report package')
     for name, digest in files.items():
         file = safe_file(root, name)

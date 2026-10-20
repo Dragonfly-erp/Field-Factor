@@ -5,6 +5,7 @@ on:
     paths:
       - "app/core/напрями/**"
       - "app/core/атоми/**"
+      - "app/core/рушій/**"
       - "перевірки/test_атоми_*.py"
       - "перевірки/test_перерахунок.py"
       - "перевірки/test_джерела_довідник.py"
@@ -151,7 +152,7 @@ jobs:
         run: python -m pip install openpyxl
       - name: Compile bounded modules and test sources
         run: |
-          python -m py_compile "app/core/напрями/гібрид_d1.py" "app/core/напрями/наука.py" "app/core/напрями/порівняння_норми.py" "app/core/напрями/екран_03.py" "app/core/напрями/api.py" "app/core/напрями/гроші.py" "перевірки/d1_групи_норми.py" "перевірки/d1_контекст_норми.py" "перевірки/d1_гібрид_норма.py" "перевірки/d1_реальні_133.py" "перевірки/напрями_екрана_03.py"
+          python -m py_compile "app/core/напрями/гібрид_d1.py" "app/core/напрями/наука.py" "app/core/напрями/порівняння_норми.py" "app/core/напрями/екран_03.py" "app/core/напрями/api.py" "app/core/напрями/гроші.py" "перевірки/d1_групи_норми.py" "перевірки/d1_контекст_норми.py" "перевірки/d1_гібрид_норма.py" "перевірки/d1_реальні_133.py" "перевірки/напрями_екрана_03.py" "app/core/рушій/напрями_екрана_03.py" "app/core/рушій/атрибуція_p2.py" "app/core/рушій/еталон_03a.py" "app/core/рушій/ґрунт_модельований.py"
       - name: Complete release, recovery and installation identity
         run: python -X utf8 -B setup/run_tests.py
       - name: Required browser acceptance cannot silently skip

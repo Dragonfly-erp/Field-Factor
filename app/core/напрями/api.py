@@ -40,7 +40,7 @@ def _прогін():
     import pathlib
 
     корінь = pathlib.Path(__file__).resolve().parents[3]
-    шлях = корінь / "перевірки" / "напрями_екрана_03.py"
+    шлях = корінь / "app" / "core" / "рушій" / "напрями_екрана_03.py"
     spec = importlib.util.spec_from_file_location(
         "fieldfactor_screen03_directions_run", шлях)
     модуль = importlib.util.module_from_spec(spec)
