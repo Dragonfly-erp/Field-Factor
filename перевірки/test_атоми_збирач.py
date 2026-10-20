@@ -124,7 +124,8 @@ class D1Клітини(unittest.TestCase):
         тл = [x for x in зіб["interpretations"] if x["direction_key"] == "hybrid"]
         порожня = next(x for x in тл if "власні поля" in str(x["comparison_base"]) and x["money_type"] == К.ІСТОРИЧНА_ДІАГНОСТИКА)
         self.assertEqual(порожня["sign"], К.ЗНАК_НЕВІДОМИЙ)
-        self.assertEqual(порожня["why_no_number"], "RATE_RESPONSE_INSUFFICIENT_MATCHED_PEER_ARMS")
+        # причину виробника агроном читає українською, не кодом
+        self.assertEqual(порожня["why_no_number"], "замало зіставних полів для відгуку норми")
         минуле = next(x for x in тл if "зовнішня" in str(x["comparison_base"]) and x["money_type"] == К.ІСТОРИЧНА_ДІАГНОСТИКА)
         self.assertEqual(минуле["uah_per_ha"], -700.0)
         майбутнє = next(x for x in тл if x["money_type"] == К.ПРОСПЕКТИВНА_ВАЛОВА)

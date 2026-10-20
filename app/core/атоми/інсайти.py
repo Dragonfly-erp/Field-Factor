@@ -16,14 +16,16 @@ def _грн(т):
     v = т.get("uah_per_ha")
     if v is None:
         return None
-    return "%s грн/га" % ("{:,.0f}".format(abs(v)).replace(",", " ") if abs(v) >= 100 else "{:.2f}".format(abs(v)))
+    # Українська нотація: пробіл між тисячами, кома в дробовій частині.
+    return "%s грн/га" % ("{:,.0f}".format(abs(v)).replace(",", " ") if abs(v) >= 100
+                           else "{:.2f}".format(abs(v)).replace(".", ","))
 
 
 def _тон(т):
     v = т.get("t_ha")
     if v is None:
         return None
-    return "%.2f т/га" % abs(v)
+    return ("%.2f" % abs(v)).replace(".", ",") + " т/га"
 
 
 def _речення(т):

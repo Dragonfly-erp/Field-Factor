@@ -266,6 +266,13 @@ def _гроші_напряму(зб, адр, н, факти):
         фіз = _число(е.get("diagnostic_loss_t_ha"))
         if фіз is None:
             фіз = _число(е.get("diagnostic_contribution_to_yield_gap_t_ha"))
+        # Виробник сам каже, чи число пораховане. Заглушка з нулем і станом
+        # «не пораховано» — не законний нуль; заглушка без причини й числа —
+        # взагалі не читання (її пояснюють missing_model_reasons).
+        if е.get("numeric_state") == "NOT_COMPUTED_VALUE_ABSENT":
+            фіз = None
+        if фіз is None and not е.get("cause_id"):
+            continue
         # Виробник віддає втрату величиною; у тлумаченні фізика підписана
         # знаком «−», щоб жоден читач не прийняв втрату за приріст.
         if фіз is not None and фіз > 0:
@@ -294,13 +301,14 @@ def _гроші_напряму(зб, адр, н, факти):
                        база="канонічний леджер P2", метод="P2 strict attribution", довіра="B",
                        джерело=джерело, напрям=ключ, тип_грошей=К.СУВОРА_ІСТОРИЧНА,
                        сума_грн_га=грн, фізика_т_га=тон)
-    for сц in н.get("conditional_scenarios") or []:
-        if not isinstance(сц, dict):
-            continue
+    for сц in n_scen(н):
         грн = _знайти_грн(сц)
         фіз = _число(сц.get("conditional_delta_y"))
         if фіз is None:
             фіз = _число((сц.get("delta_y_t_ha") or {}).get("central")) if isinstance(сц.get("delta_y_t_ha"), dict) else _число(сц.get("delta_y_t_ha"))
+        # Сценарій без дії, без тонн і без гривні — порожня заготовка, не читання.
+        if грн is None and фіз is None and not сц.get("action_id"):
+            continue
         док = сц.get("evidence") or {}
         дж = (док.get("sources") or [None])[0] or док.get("authority") or джерело
         дія = str(сц.get("action_id") or "")
@@ -318,6 +326,10 @@ def _гроші_напряму(зб, адр, н, факти):
             довіра="C", джерело=str(дж)[:200], напрям=ключ, тип_грошей=К.ПРОСПЕКТИВНА_ВАЛОВА,
             сума_грн_га=грн, фізика_т_га=фіз,
             причина_відсутності=None if грн is not None else "гривня сценарію не розрахована (ціна або придатність)")
+
+
+def n_scen(н):
+    return [сц for сц in (н.get("conditional_scenarios") or []) if isinstance(сц, dict)]
 
 
 def atoms_or(факти, зб, адр, ключ, джерело, с):
@@ -390,7 +402,7 @@ def _d1(зб, адр, н):
                     джерело=str(джерело_мод), напрям="hybrid",
                     тип_грошей=К.ІСТОРИЧНА_ДІАГНОСТИКА if полюс == "past" else К.ПРОСПЕКТИВНА_ВАЛОВА,
                     сума_грн_га=грн, фізика_т_га=тон,
-                    причина_відсутності=(кл.get("why_absent") or кл.get("state")) if грн is None and тон is None else None)
+                    причина_відсутності=М.укр(кл.get("why_absent") or кл.get("state")) if грн is None and тон is None else None)
     р = (ka.get("rate_expert_response") or {}).get("seed_resource_loss") or {}
     if р:
         грн = _число(р.get("loss_uah_ha"))
