@@ -113,3 +113,9 @@
   .меню-стрілка { display: none; }
   .меню-пункт { padding: 0 8px; }
 }
+
+/* Вибір поля на сторінці інструмента (меню.js · вибір_поля). */
+.вибір-поля { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin: 12px 0 16px;
+  border: 1px dashed var(--лінія); border-radius: var(--радіус); background: var(--картка); padding: 14px 16px; }
+.вибір-поля label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--тихий); }
+.вибір-поля select { min-width: 240px; }

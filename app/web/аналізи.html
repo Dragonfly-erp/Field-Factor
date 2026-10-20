@@ -496,6 +496,10 @@ fetch("/api/стан").then(в => в.json()).then(с => {
     document.getElementById("де-поле").textContent = "Поле: " + назва;
     document.getElementById("про-поле").textContent =
       "Протокол ляже в теку цього поля, нумерація звіриться з планом відбору.";
+  } else if (typeof вибір_поля === "function") {
+    // Поле обирається тут же, а не «десь у картотеці».
+    const місце = document.getElementById("де-поле").closest(".прийом");
+    місце.parentElement.insertBefore(вибір_поля(), місце.nextSibling);
   }
 }).catch(() => {});
 

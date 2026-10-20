@@ -177,4 +177,44 @@ function намалювати_функції_меню() {
   });
 }
 
+// Вибір поля прямо на сторінці інструмента (нормалізація, відбір, карта,
+// аналізи). До 20.10.2026 ці сторінки без обраного поля були глухим кутом:
+// «оберіть поле в картотеці». Тепер — господарство й поле тут же; вибір
+// іде тим самим `/api/обрати`, що й з картотеки, і сторінка перечитується.
+function вибір_поля() {
+  const блок = document.createElement("div");
+  блок.className = "вибір-поля";
+  блок.innerHTML = '<label>Господарство <select data-вибір="господарство"></select></label>'
+    + '<label>Поле <select data-вибір="поле"><option value="">—</option></select></label>'
+    + '<button type="button" class="головна" data-вибір="так" disabled>Працювати з цим полем</button>';
+  const сг = блок.querySelector('[data-вибір="господарство"]');
+  const сп = блок.querySelector('[data-вибір="поле"]');
+  const кн = блок.querySelector('[data-вибір="так"]');
+  const ек = т => String(т === null || т === undefined ? "" : т).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  let господарства = [];
+  const поля = () => {
+    const г = господарства.find(х => х.ключ === сг.value) || {};
+    сп.innerHTML = '<option value="">—</option>' + (г.поля || []).slice()
+      .sort((а, б) => String(а.назва).localeCompare(String(б.назва), "uk"))
+      .map(п => `<option value="${ек(п.ключ)}">${ек(п.назва || п.ключ)}</option>`).join("");
+    кн.disabled = true;
+  };
+  fetch("/api/картотека").then(в => в.json()).then(д => {
+    господарства = д.господарства || [];
+    сг.innerHTML = господарства.map(г => `<option value="${ек(г.ключ)}">${ек(г.назва || г.ключ)}</option>`).join("");
+    const обране = обране_господарство();
+    if (обране) сг.value = обране.ключ;
+    поля();
+  }).catch(() => { сг.innerHTML = '<option value="">картотека не прочиталась</option>'; });
+  сг.onchange = поля;
+  сп.onchange = () => { кн.disabled = !сп.value; };
+  кн.onclick = async () => {
+    кн.disabled = true;
+    await fetch("/api/обрати", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({господарство: сг.value, поле: сп.value})});
+    location.reload();
+  };
+  return блок;
+}
+
 document.addEventListener("DOMContentLoaded", () => намалювати_меню());
