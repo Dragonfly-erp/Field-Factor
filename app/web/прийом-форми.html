@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="/web/знак.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FieldFactor · форма історії</title>
+<link rel="stylesheet" href="/web/стиль.css">
+<link rel="stylesheet" href="/web/сторінка.css">
+<style>
+/* Прийом форми історії господарства (Farm History Template v0.12).
+   Та сама розкладка, що й у прийманні аналізів: смуга завантаження,
+   далі передпоказ, далі одна кнопка «Закласти». Нічого не пишеться,
+   поки людина не подивилась, що прочиталось. */
+.прийом { display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  border: 1px dashed var(--лінія); border-radius: var(--радіус);
+  background: var(--картка); padding: 16px 18px; margin-bottom: 18px; }
+.прийом input[type=file] { font-size: 14px; max-width: 100%; }
+.прийом select { min-width: 220px; }
+.підсумок { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 14px 0; }
+.підсумок div { border: 1px solid var(--лінія); border-radius: var(--радіус-дрібний); padding: 9px 11px; background: var(--картка); }
+.підсумок b { display: block; font-size: 20px; font-family: var(--числа); }
+.підсумок span { font-size: 11.5px; color: var(--тихий); }
+.звірка table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.звірка th, .звірка td { padding: 5px 8px; border-bottom: 1px solid var(--лінія-тиха); text-align: left; }
+.звірка .ні { color: var(--тривога); }
+.звірка .так { color: var(--акцент); }
+.дії { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 16px 0; }
+.смуга-ок { border-left: 3px solid var(--акцент); padding: 10px 12px; background: var(--картка); margin-top: 12px; }
+details.рядки { margin-top: 12px; }
+details.рядки summary { cursor: pointer; font-weight: 650; }
+.рядок-оп { font-size: 12px; color: var(--тихий); padding: 3px 0; border-bottom: 1px solid var(--лінія-тиха); }
+.рядок-оп b { color: inherit; }
+</style>
+</head>
+<body>
+
+<header class="шапка">
+  <div class="шапка-ряд">
+    <img class="знак" src="/web/логотип.png" alt="">
+    <div class="назва"><b>Field</b>Factor</div>
+    <div class="шапка-права" id="меню"></div>
+  </div>
+</header>
+<nav class="функції" id="функції"></nav>
+
+<main class="сторінка" id="сторінка">
+  <h1>Форма історії господарства</h1>
+  <p class="вступ">
+    Господарство заповнює Excel-форму (Farm History Template, зараз v0.12) —
+    поля, історія врожайності, операції по роках, техніка, витрати. Програма
+    читає її тут і розкладає по історії кожного поля блоками: загальне ·
+    живлення · захист · обробіток · загрози · план. Порожня клітинка
+    лишається порожньою: «не знаємо» — не нуль. Спершу передпоказ, потім
+    «Закласти»; оригінал файла не змінюється.
+  </p>
+
+  <div class="прийом">
+    <label>Господарство
+      <select id="господарство"></select>
+    </label>
+    <label style="margin-left:auto">
+      <input type="file" id="файл" accept=".xlsx,.xlsm">
+    </label>
+  </div>
+
+  <div id="вивід"></div>
+</main>
+
+<script>
+"use strict";
+const $ = с => document.querySelector(с);
+const екран = т => String(т === null || т === undefined ? "" : т)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const ч = (з, зн) => (з === null || з === undefined || з === "") ? "—"
+  : Number(з).toLocaleString("uk-UA", {maximumFractionDigits: зн === undefined ? 2 : зн});
+let ПЕРЕДПОКАЗ = null;
+
+async function господарства() {
+  const в = await fetch("/api/картотека");
+  const д = await в.json();
+  const перелік = д.господарства || д["господарства"] || [];
+  const сел = $("#господарство");
+  сел.innerHTML = перелік.map(г => `<option value="${екран(г.ключ)}">${екран(г.назва || г.ключ)}</option>`).join("")
+    || '<option value="">(господарств у картотеці немає)</option>';
+  const обране = (д.вибір || {}).господарство;
+  if (обране) сел.value = обране;
+}
+
+function картка(число, підпис) { return `<div><b>${екран(число)}</b><span>${екран(підпис)}</span></div>`; }
+
+function малювати(д) {
+  const п = д.підсумок || {};
+  const звірка = д.звірка_полів || [];
+  const застереження = д.застереження || [];
+  const є_незнайдені = звірка.some(з => !з.знайдено);
+  const рядки = (д.операції || []).slice(0, 40).map(о => {
+    const частини = [];
+    if (о.обробітки && о.обробітки.length) частини.push("обробіток: " + о.обробітки.map(т => т.вид + (т.дата ? " " + т.дата : "")).join(", "));
+    if (о.добрива && о.добрива.length) частини.push("добрива: " + о.добрива.map(x => [x.назва, x.норма, x.одиниця].filter(Boolean).join(" ")).join("; "));
+    if (о.дата_посіву || о.гібрид) частини.push("посів: " + [о.дата_посіву, о.гібрид, о.норма_висіву, о.одиниця_висіву].filter(x => x !== null && x !== undefined && x !== "").join(" "));
+    if (о.зрошення !== null && о.зрошення !== undefined) частини.push("зрошення: " + (о.зрошення ? "так" : "ні"));
+    if (о.захист && о.захист.length) частини.push("захист: " + о.захист.length + " препарат(ів)");
+    return `<div class="рядок-оп"><b>${екран(о.поле)} · ${екран(о.рік)} · ${екран((о.культура || {}).підпис || (о.культура || {}).сире || "культуру не впізнано")}</b> — ${екран(частини.join(" · ") || "рядок без записів")}</div>`;
+  }).join("");
+  $("#вивід").innerHTML = `
+    <div class="підсумок">
+      ${картка(п.версія || "?", "версія форми")}
+      ${картка(п.полів_у_формі, "полів у формі")}
+      ${картка(п.полів_знайдено_в_картотеці, "знайдено в картотеці")}
+      ${картка(п.сезонів, "сезонів з урожаєм")}
+      ${картка(п.операцій_поле_рік, "рядків поле-рік")}
+      ${картка((п.роки || []).join(", ") || "—", "роки")}
+      ${картка(п.техніки, "техніки")}
+      ${картка(п.статей_витрат, "статей витрат (по господарству)")}
+    </div>
+    ${застереження.length ? `<div class="смуга"><b>Застереження (${застереження.length})</b><ul>${застереження.slice(0, 20).map(з => `<li><b>${екран(з.що)}</b> — ${екран(з.чому)}</li>`).join("")}</ul></div>` : ""}
+    <div class="звірка"><table><thead><tr><th>ID у формі</th><th>Назва</th><th>Поле в картотеці</th></tr></thead><tbody>
+      ${звірка.map(з => `<tr><td>${екран(з.поле_форми)}</td><td>${екран(з.назва || "")}</td><td class="${з.знайдено ? "так" : "ні"}">${з.знайдено ? екран(з.ключ_картотеки) : "не знайдено"}</td></tr>`).join("")}
+    </tbody></table></div>
+    <details class="рядки"><summary>Що прочиталось у «Операціях» (перші ${Math.min(40, (д.операції || []).length)} рядків)</summary>${рядки || "<div class='тиха'>рядків немає</div>"}</details>
+    <div class="дії">
+      <button class="головна" id="закласти" ${п.полів_у_формі ? "" : "disabled"}>Закласти в історію полів</button>
+      <label><input type="checkbox" id="заводити" ${є_незнайдені ? "" : "disabled"}> завести поля, яких немає в картотеці (без межі, з позначкою)</label>
+    </div>
+    <div id="наслідок"></div>`;
+  $("#закласти").onclick = закласти;
+}
+
+async function закласти() {
+  if (!ПЕРЕДПОКАЗ) return;
+  $("#наслідок").innerHTML = '<div class="смуга">Закладаю…</div>';
+  const в = await fetch("/api/форма-історії-закласти", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({господарство: $("#господарство").value, файл: ПЕРЕДПОКАЗ.файл_у_прийомі,
+                          заводити_відсутні: $("#заводити").checked})});
+  const д = await в.json();
+  if (д.помилка || д.гаразд === false) {
+    $("#наслідок").innerHTML = `<div class="смуга тривога"><b>Не закладено.</b><div class="чому">${екран(д.помилка || д.чому || "нічого не знайшлось")}</div></div>`;
+    return;
+  }
+  const закладено = Object.entries(д.закладено || {}).map(([ф, з]) => `${екран(ф)} → ${екран(з.ключ)} (${екран(з.років)} рок.)`).join("; ");
+  $("#наслідок").innerHTML = `<div class="смуга-ок"><b>Закладено: ${екран(д.полів)} полів.</b>
+    <div class="тиха">${закладено}</div>
+    ${(д.заведено_нових || []).length ? `<div>Заведено нових полів: ${екран(д.заведено_нових.join(", "))} — без межі, контур не звірено.</div>` : ""}
+    ${(д.не_знайшлось || []).length ? `<div class="чому">Не знайшлось у картотеці: ${екран(д.не_знайшлось.join(", "))}</div>` : ""}
+    <div class="тиха">${екран(д.витрати_по_господарству && д.витрати_по_господарству.чому)}</div>
+    <div class="тиха">Джерело кожного року в історії: ${екран(д.джерело)}. Кеш екранів господарства скинуто${д.кеш_скинуто === null ? " не вдалось" : ""}.</div></div>`;
+}
+
+$("#файл").addEventListener("change", подія => {
+  const ф = подія.target.files[0];
+  if (!ф) return;
+  const вивід = $("#вивід");
+  вивід.innerHTML = '<div class="смуга">Читаю форму…</div>';
+  const тіло = new FormData();
+  тіло.append("файл", ф);
+  тіло.append("господарство", $("#господарство").value);
+  fetch("/api/форма-історії", {method: "POST", body: тіло})
+    .then(в => в.json())
+    .then(д => {
+      if (д.помилка || д.гаразд === false) {
+        вивід.innerHTML = '<div class="смуга тривога"><b>Не прочиталось.</b><div class="чому">' + екран(д.помилка || д.чому) + "</div></div>";
+        return;
+      }
+      ПЕРЕДПОКАЗ = д;
+      малювати(д);
+    })
+    .catch(п => { вивід.innerHTML = '<div class="смуга тривога">Збій: ' + екран(п) + "</div>"; });
+});
+
+господарства().catch(() => {});
+</script>
+<script src="/web/меню.js"></script>
+</body>
+</html>
