@@ -65,6 +65,20 @@ class ШарГосподарства(unittest.TestCase):
             self.assertEqual(свої[0]["шар"], "господарство")
             self.assertEqual(свої[0]["decision_use_authorized"], "ні")
             self.assertEqual(ДЖД.довідник_господарства(корінь, "Г2"), [])
+            # видалення — за ключем і лише у шарі господарства
+            в = ДЖД.видалити_у_господарстві(корінь, "Г1", свої[0]["ключ"])
+            self.assertTrue(в["гаразд"])
+            self.assertEqual(ДЖД.довідник_господарства(корінь, "Г1"), [])
+            self.assertFalse(ДЖД.видалити_у_господарстві(корінь, "Г1", "немає")["гаразд"])
+        finally:
+            shutil.rmtree(корінь, ignore_errors=True)
+
+    def test_запис_без_типу_не_приймається_і_в_господарстві(self):
+        корінь = tempfile.mkdtemp(prefix="ff-дж-госп2-")
+        try:
+            р = ДЖД.зберегти_у_господарство(корінь, "Г1", {"назва": "Без типу"})
+            self.assertFalse(р["гаразд"])
+            self.assertTrue(any(з["вага"] == "помилка" for з in р["зауваги"]))
         finally:
             shutil.rmtree(корінь, ignore_errors=True)
 

@@ -140,6 +140,19 @@ def довідник_господарства(корінь, farm):
     return [dict(е, шар="господарство") for е in записи if isinstance(е, dict)]
 
 
+def видалити_у_господарстві(корінь, farm, ключ):
+    шлях = os.path.join(корінь, farm, ФАЙЛ_ГОСПОДАРСТВА)
+    д = _json(шлях) or {}
+    записи = [е for е in (д.get(РОЗДІЛ["ключ"]) or []) if isinstance(е, dict)]
+    лишилось = [е for е in записи if е.get("ключ") != ключ]
+    if len(лишилось) == len(записи):
+        return {"гаразд": False, "повідомлення": "Такого запису немає"}
+    д[РОЗДІЛ["ключ"]] = лишилось
+    with open(шлях, "w", encoding="utf-8") as ф:
+        json.dump(д, ф, ensure_ascii=False, indent=2)
+    return {"гаразд": True, "елементи": лишилось}
+
+
 def зберегти_у_господарство(корінь, farm, елемент):
     from app.core import directory
     зауваги = directory.перевірити(РОЗДІЛ["ключ"], елемент)
