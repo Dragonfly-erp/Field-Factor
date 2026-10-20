@@ -118,6 +118,20 @@ class ПогодаСезону(unittest.TestCase):
         self.assertTrue(all(not а.get("weather_context_atom_ids") for а in інший))
 
 
+class СувораАтрибуція(unittest.TestCase):
+    """Гілка суворої історичної атрибуції P2 (20.10.2026 падала TypeError на справжньому перерахунку)."""
+
+    def test_сувора_бронь_стає_тлумаченням(self):
+        п = payload()
+        н = п["seasons"][0]["directions"][0]
+        н["strict_historical_attributions"] = [{"cause_id": "cause.phosphorus_limitation",
+                                               "booked_uah_per_ha": -1200.0, "booked_t_ha": -0.3}]
+        зіб = З.зібрати(п)
+        сувора = [т for т in зіб["interpretations"] if "сувора бронь" in str(т.get("condition"))]
+        self.assertEqual(len(сувора), 1)
+        self.assertEqual(сувора[0]["uah_per_ha"], -1200.0)
+
+
 class ГрошіНеПідміняються(unittest.TestCase):
     def setUp(self):
         self.зіб = З.зібрати(payload())
