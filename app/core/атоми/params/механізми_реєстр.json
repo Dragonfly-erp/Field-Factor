@@ -1,0 +1,821 @@
+{
+ "schema": "fieldfactor.mechanism-registry/v1",
+ "enabled": false,
+ "source": "docs/product/source/agroplace-2026-08/FIELD_FACTOR_V1_CONTEXTUAL_MECHANISM_REGISTRY_2026-08-25.md",
+ "signals": 16,
+ "mechanisms": 90,
+ "carries_no_numbers_of_its_own": true,
+ "enabling_requires": "окремий GO Власника з підписом сил",
+ "records": [
+  {
+   "mechanism_id": "MECH_MECHANICAL_ROOT_RESTRICTION",
+   "signal_key": "CORE_A_TEXTURE",
+   "signal_number": 1,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "PARTIAL_EXPLICIT__SOURCE/METHOD_REGISTRY_HAS_BOUNDED_MAPPING",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "MECH_SEEDBED_CRUSTING_ESTABLISHMENT",
+   "signal_key": "CORE_A_TEXTURE",
+   "signal_number": 1,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "PARTIAL_EXPLICIT__SOURCE/METHOD_REGISTRY_HAS_BOUNDED_MAPPING",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "MECH_TRAFFIC_PAN_DENSITY_TENSION",
+   "signal_key": "CORE_A_TEXTURE",
+   "signal_number": 1,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "MECH_COARSE_FRAGMENT_PLACEMENT_TENSION",
+   "signal_key": "CORE_A_TEXTURE",
+   "signal_number": 1,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "WATER_BUFFER_SHORTFALL",
+   "signal_key": "CORE_B_WATER_BEHAVIOUR",
+   "signal_number": 2,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "WATERLOG_WETNESS_TENSION",
+   "signal_key": "CORE_B_WATER_BEHAVIOUR",
+   "signal_number": 2,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "WATER_ENTRY_RUNOFF_TENSION",
+   "signal_key": "CORE_B_WATER_BEHAVIOUR",
+   "signal_number": 2,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "STARTING_WATER_RESERVE_CONTEXT",
+   "signal_key": "CORE_B_WATER_BEHAVIOUR",
+   "signal_number": 2,
+   "role": "CONTEXT_MODIFIER_OR_ROUTER",
+   "output_contract": "Modifier/readiness/context to another named mechanism; may change Force there but does not create an independent vote by itself.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "SATELLITE_WATER_RESPONSE_CONTEXT",
+   "signal_key": "CORE_B_WATER_BEHAVIOUR",
+   "signal_number": 2,
+   "role": "CONTEXT_MODIFIER_OR_ROUTER",
+   "output_contract": "Modifier/readiness/context to another named mechanism; may change Force there but does not create an independent vote by itself.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "SOIL_ACIDITY_ROOT_ENVIRONMENT",
+   "signal_key": "CORE_C_PH",
+   "signal_number": 3,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "PARTIAL_EXPLICIT_PH_PRIOR__CROP/AL_BINDING_REQUIRED",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "PHOSPHORUS_AVAILABILITY_PH_CONTEXT",
+   "signal_key": "CORE_C_PH",
+   "signal_number": 3,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "ALKALINE_MICRONUTRIENT_AVAILABILITY_CONTEXT",
+   "signal_key": "CORE_C_PH",
+   "signal_number": 3,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "PH_DEPENDENT_CARRYOVER_CONTEXT",
+   "signal_key": "CORE_C_PH",
+   "signal_number": 3,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "LIME_NEED_CONTEXT",
+   "signal_key": "CORE_C_PH",
+   "signal_number": 3,
+   "role": "FOLLOWUP_OR_ACQUISITION_ROUTER",
+   "output_contract": "Follow-up/scouting/measurement task, contextual alert or `UNKNOWN`; no standalone agronomic score.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "HIGH_PH_SODICITY_CARBONATE_FOLLOWUP",
+   "signal_key": "CORE_C_PH",
+   "signal_number": 3,
+   "role": "FOLLOWUP_OR_ACQUISITION_ROUTER",
+   "output_contract": "Follow-up/scouting/measurement task, contextual alert or `UNKNOWN`; no standalone agronomic score.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "CEC_CATION_RETENTION_CONTEXT",
+   "signal_key": "CORE_C_BASE_SATURATION",
+   "signal_number": 4,
+   "role": "CONTEXT_MODIFIER_OR_ROUTER",
+   "output_contract": "Modifier/readiness/context to another named mechanism; may change Force there but does not create an independent vote by itself.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "K_MG_UPTAKE_TENSION",
+   "signal_key": "CORE_C_BASE_SATURATION",
+   "signal_number": 4,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "DIRECTION/CEILING_PARTIAL__EXACT_CONTEXT_MAPPING_NOT_GLOBALLY_CLOSED",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "EXCHANGEABLE_SODIUM_STRUCTURE_TENSION",
+   "signal_key": "CORE_C_BASE_SATURATION",
+   "signal_number": 4,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "PARTIAL_EXPLICIT_ESP_PRIOR__CONTEXT/HARD_GATE_OPEN",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "ACID_EXCHANGE_COMPLEX_CONTEXT",
+   "signal_key": "CORE_C_BASE_SATURATION",
+   "signal_number": 4,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "CARBONATE_METHOD_INTERFERENCE",
+   "signal_key": "CORE_C_BASE_SATURATION",
+   "signal_number": 4,
+   "role": "CONTEXT_MODIFIER_OR_ROUTER",
+   "output_contract": "Modifier/readiness/context to another named mechanism; may change Force there but does not create an independent vote by itself.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "OM_WATER_BUFFER_MODIFIER",
+   "signal_key": "CORE_C_ORGANIC_MATTER",
+   "signal_number": 5,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "EXPLICIT_PROVISIONAL_LOCAL__TEXTURE_CONDITIONED",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "OM_STRUCTURE_SUPPORT_CONTEXT",
+   "signal_key": "CORE_C_ORGANIC_MATTER",
+   "signal_number": 5,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "OM_CATION_RETENTION_CONTEXT",
+   "signal_key": "CORE_C_ORGANIC_MATTER",
+   "signal_number": 5,
+   "role": "CONTEXT_MODIFIER_OR_ROUTER",
+   "output_contract": "Modifier/readiness/context to another named mechanism; may change Force there but does not create an independent vote by itself.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "OM_N_MINERALIZATION_PRIOR",
+   "signal_key": "CORE_C_ORGANIC_MATTER",
+   "signal_number": 5,
+   "role": "CONTEXT_MODIFIER_OR_ROUTER",
+   "output_contract": "Modifier/readiness/context to another named mechanism; may change Force there but does not create an independent vote by itself.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "OM_PESTICIDE_SORPTION_DEGRADATION_CONTEXT",
+   "signal_key": "CORE_C_ORGANIC_MATTER",
+   "signal_number": 5,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "P_SUPPLY_RESPONSE_TENSION",
+   "signal_key": "CORE_C_NUTRIENT_SUPPLY",
+   "signal_number": 6,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "PARTIAL_EXPLICIT_REFERENCE_PRIOR__CROP/METHOD_BINDING_REQUIRED",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "K_SUPPLY_RESPONSE_TENSION",
+   "signal_key": "CORE_C_NUTRIENT_SUPPLY",
+   "signal_number": 6,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "PARTIAL_EXPLICIT_REFERENCE_PRIOR__CROP/METHOD_BINDING_REQUIRED",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "MG_SUPPLY_TENSION",
+   "signal_key": "CORE_C_NUTRIENT_SUPPLY",
+   "signal_number": 6,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "DIRECTION/CEILING_PARTIAL__EXACT_CONTEXT_MAPPING_NOT_GLOBALLY_CLOSED",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "S_SUPPLY_LIKELIHOOD",
+   "signal_key": "CORE_C_NUTRIENT_SUPPLY",
+   "signal_number": 6,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "ZN_RESPONSE_TENSION",
+   "signal_key": "CORE_C_NUTRIENT_SUPPLY",
+   "signal_number": 6,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "PARTIAL_EXPLICIT_REFERENCE_PRIOR__CROP/METHOD_BINDING_REQUIRED",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "SOIL_EVIDENCE_AVAILABILITY_GATE",
+   "signal_key": "CORE_C_SOIL_ANALYSIS",
+   "signal_number": 7,
+   "role": "EVIDENCE_GATE",
+   "output_contract": "`READY / PARTIAL / HOLD / UNKNOWN` for the affected evidence/consumer; **no agronomic Force**.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "Gate affects evidence eligibility/readiness, not agronomic admission directly."
+  },
+  {
+   "mechanism_id": "SOIL_OBSERVATION_INTEGRITY_GATE",
+   "signal_key": "CORE_C_SOIL_ANALYSIS",
+   "signal_number": 7,
+   "role": "EVIDENCE_GATE",
+   "output_contract": "`READY / PARTIAL / HOLD / UNKNOWN` for the affected evidence/consumer; **no agronomic Force**.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "Gate affects evidence eligibility/readiness, not agronomic admission directly."
+  },
+  {
+   "mechanism_id": "SOIL_METHOD_APPLICABILITY_GATE",
+   "signal_key": "CORE_C_SOIL_ANALYSIS",
+   "signal_number": 7,
+   "role": "EVIDENCE_GATE",
+   "output_contract": "`READY / PARTIAL / HOLD / UNKNOWN` for the affected evidence/consumer; **no agronomic Force**.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "Gate affects evidence eligibility/readiness, not agronomic admission directly."
+  },
+  {
+   "mechanism_id": "SOIL_SOURCE_CONFLICT_GATE",
+   "signal_key": "CORE_C_SOIL_ANALYSIS",
+   "signal_number": 7,
+   "role": "EVIDENCE_GATE",
+   "output_contract": "`READY / PARTIAL / HOLD / UNKNOWN` for the affected evidence/consumer; **no agronomic Force**.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "Gate affects evidence eligibility/readiness, not agronomic admission directly."
+  },
+  {
+   "mechanism_id": "SOIL_ASSIGNMENT_GATE",
+   "signal_key": "CORE_C_SOIL_ANALYSIS",
+   "signal_number": 7,
+   "role": "EVIDENCE_GATE",
+   "output_contract": "`READY / PARTIAL / HOLD / UNKNOWN` for the affected evidence/consumer; **no agronomic Force**.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "Gate affects evidence eligibility/readiness, not agronomic admission directly."
+  },
+  {
+   "mechanism_id": "SOIL_FRESHNESS_GATE",
+   "signal_key": "CORE_C_SOIL_ANALYSIS",
+   "signal_number": 7,
+   "role": "EVIDENCE_GATE",
+   "output_contract": "`READY / PARTIAL / HOLD / UNKNOWN` for the affected evidence/consumer; **no agronomic Force**.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "Gate affects evidence eligibility/readiness, not agronomic admission directly."
+  },
+  {
+   "mechanism_id": "EROSION_TOPOGRAPHIC_EXPOSURE",
+   "signal_key": "CORE_D_RELIEF",
+   "signal_number": 8,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "DIRECTION/CEILING_PARTIAL__EXACT_CONTEXT_MAPPING_NOT_GLOBALLY_CLOSED",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "TERRAIN_WATER_ACCUMULATION_TENSION",
+   "signal_key": "CORE_D_RELIEF",
+   "signal_number": 8,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "TERRAIN_DRYING_EXPOSURE",
+   "signal_key": "CORE_D_RELIEF",
+   "signal_number": 8,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "RUNOFF_AND_INPUT_REDISTRIBUTION",
+   "signal_key": "CORE_D_RELIEF",
+   "signal_number": 8,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "TILLAGE_TOPOGRAPHIC_CONSTRAINT",
+   "signal_key": "CORE_D_RELIEF",
+   "signal_number": 8,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "OPERABILITY_TERRAIN_COMPONENT",
+   "signal_key": "CORE_D_RELIEF",
+   "signal_number": 8,
+   "role": "CONTEXT_MODIFIER_OR_ROUTER",
+   "output_contract": "Modifier/readiness/context to another named mechanism; may change Force there but does not create an independent vote by itself.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "SPATIAL_MANAGEMENT_ZONE_CANDIDATE",
+   "signal_key": "CORE_D_RELIEF",
+   "signal_number": 8,
+   "role": "ZONE_EVALUATION_ROUTER",
+   "output_contract": "`ZONAL_EVALUATION_CANDIDATE` / `INACTIVE`; never an automatic prescription.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "ENTRY_FEASIBILITY",
+   "signal_key": "CORE_E_OPERABILITY",
+   "signal_number": 9,
+   "role": "CONSTRAINT_OR_GATE",
+   "output_contract": "`INACTIVE` or 7-level Force; verified physical impossibility may emit `BLOCK`.",
+   "force_mapping": "EXPLICIT_OUTPUT_VOCABULARY__MACHINE/GEOMETRY_BINDING_REQUIRED",
+   "hard_gate_posture": "Hard gate permitted only for verified physical impossibility against the exact machine/operation envelope."
+  },
+  {
+   "mechanism_id": "HEADLAND_TURNING_CONSTRAINT",
+   "signal_key": "CORE_E_OPERABILITY",
+   "signal_number": 9,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "WET_TRAFFICABILITY_CONTEXT",
+   "signal_key": "CORE_E_OPERABILITY",
+   "signal_number": 9,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "FIELD_CAUSED_TIMING_TENSION",
+   "signal_key": "CORE_E_OPERABILITY",
+   "signal_number": 9,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "OBSTACLE_EXECUTION_CONSTRAINT",
+   "signal_key": "CORE_E_OPERABILITY",
+   "signal_number": 9,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "GEOMETRY_EXECUTION_CONSTRAINT",
+   "signal_key": "CORE_E_OPERABILITY",
+   "signal_number": 9,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "OPERABILITY_ZONE_CANDIDATE",
+   "signal_key": "CORE_E_OPERABILITY",
+   "signal_number": 9,
+   "role": "ZONE_EVALUATION_ROUTER",
+   "output_contract": "`ZONAL_EVALUATION_CANDIDATE` / `INACTIVE`; never an automatic prescription.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "IMMEDIATE_PREDECESSOR_COMPATIBILITY",
+   "signal_key": "MEM_A_ROTATION_PATTERN",
+   "signal_number": 10,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "RETURN_INTERVAL_PRESSURE",
+   "signal_key": "MEM_A_ROTATION_PATTERN",
+   "signal_number": 10,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "BOTANICAL_FAMILY_RECURRENCE_CONTEXT",
+   "signal_key": "MEM_A_ROTATION_PATTERN",
+   "signal_number": 10,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "HOST_CONTINUITY_PRESSURE",
+   "signal_key": "MEM_A_ROTATION_PATTERN",
+   "signal_number": 10,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "ROTATION_CONCENTRATION_CONTEXT",
+   "signal_key": "MEM_A_ROTATION_PATTERN",
+   "signal_number": 10,
+   "role": "CONTEXT_MODIFIER_OR_ROUTER",
+   "output_contract": "Modifier/readiness/context to another named mechanism; may change Force there but does not create an independent vote by itself.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "ROTATION_UNKNOWN_GATE",
+   "signal_key": "MEM_A_ROTATION_PATTERN",
+   "signal_number": 10,
+   "role": "CRITICAL_UNKNOWN_GATE",
+   "output_contract": "`CRITICAL_UNKNOWN / HOLD` when missing history can change a load-bearing conclusion; otherwise `INACTIVE`.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "May HOLD a comparison; UNKNOWN is not a weak negative force."
+  },
+  {
+   "mechanism_id": "DISEASE_RECURRENCE_PRESSURE",
+   "signal_key": "MEM_B_DISEASE",
+   "signal_number": 11,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "CURRENT_DISEASE_ACTIVATION",
+   "signal_key": "MEM_B_DISEASE",
+   "signal_number": 11,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "HYBRID_DISEASE_RESISTANCE_MATCH",
+   "signal_key": "MEM_B_DISEASE",
+   "signal_number": 11,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "PROTECTION_DISEASE_CONTEXT",
+   "signal_key": "MEM_B_DISEASE",
+   "signal_number": 11,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "DISEASE_SCOUTING_PRIORITY",
+   "signal_key": "MEM_B_DISEASE",
+   "signal_number": 11,
+   "role": "FOLLOWUP_OR_ACQUISITION_ROUTER",
+   "output_contract": "Follow-up/scouting/measurement task, contextual alert or `UNKNOWN`; no standalone agronomic score.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "PEST_CURRENT_ABUNDANCE_PRESSURE",
+   "signal_key": "MEM_B_PEST",
+   "signal_number": 12,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "PEST_HISTORICAL_RECURRENCE_CONTEXT",
+   "signal_key": "MEM_B_PEST",
+   "signal_number": 12,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "PEST_MIGRATION_ALERT",
+   "signal_key": "MEM_B_PEST",
+   "signal_number": 12,
+   "role": "FOLLOWUP_OR_ACQUISITION_ROUTER",
+   "output_contract": "Follow-up/scouting/measurement task, contextual alert or `UNKNOWN`; no standalone agronomic score.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "PEST_INJURY_PRESSURE",
+   "signal_key": "MEM_B_PEST",
+   "signal_number": 12,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "BIOLOGICAL_CONTROL_BUFFER",
+   "signal_key": "MEM_B_PEST",
+   "signal_number": 12,
+   "role": "CONTEXT_MODIFIER_OR_ROUTER",
+   "output_contract": "Modifier/readiness/context to another named mechanism; may change Force there but does not create an independent vote by itself.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "SOIL_PEST_ESTABLISHMENT_PRESSURE",
+   "signal_key": "MEM_B_PEST",
+   "signal_number": 12,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "CURRENT_WEED_COMPETITION_PRESSURE",
+   "signal_key": "MEM_B_WEED",
+   "signal_number": 13,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "WEED_EMERGENCE_RECURRENCE_CONTEXT",
+   "signal_key": "MEM_B_WEED",
+   "signal_number": 13,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "SEEDBANK_PERSISTENCE_CONTEXT",
+   "signal_key": "MEM_B_WEED",
+   "signal_number": 13,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "PERENNIAL_PATCH_PERSISTENCE",
+   "signal_key": "MEM_B_WEED",
+   "signal_number": 13,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "VOLUNTEER_CONTROL_CONTEXT",
+   "signal_key": "MEM_B_WEED",
+   "signal_number": 13,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "PARASITIC_WEED_HOST_PRESSURE",
+   "signal_key": "MEM_B_WEED",
+   "signal_number": 13,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "HERBICIDE_RESPONSE_ANOMALY",
+   "signal_key": "MEM_B_WEED",
+   "signal_number": 13,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "WEED_RESISTANCE_SELECTION_PRESSURE",
+   "signal_key": "MEM_B_WEED",
+   "signal_number": 13,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "WEED_SELECTION_PRESSURE_HISTORY",
+   "signal_key": "MEM_C_HERBICIDE_MOA_LEGACY",
+   "signal_number": 14,
+   "role": "FORCE_OR_CONSTRAINT_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "RESISTANCE_SUSPICION",
+   "signal_key": "MEM_C_HERBICIDE_MOA_LEGACY",
+   "signal_number": 14,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "RESISTANCE_CONFIRMED_CONSTRAINT",
+   "signal_key": "MEM_C_HERBICIDE_MOA_LEGACY",
+   "signal_number": 14,
+   "role": "CONSTRAINT_OR_GATE",
+   "output_contract": "Strong contextual constraint on the matching Protection option; admission effect is mechanism-specific, not a universal field score.",
+   "force_mapping": "DIRECTION/CEILING_PARTIAL__EXACT_CONTEXT_MAPPING_NOT_GLOBALLY_CLOSED",
+   "hard_gate_posture": "Can strongly constrain the matching AI/MoA option when resistance identity/evidence is confirmed; do not generalize to unrelated AI/MoA."
+  },
+  {
+   "mechanism_id": "CARRYOVER_PLANTBACK",
+   "signal_key": "MEM_C_HERBICIDE_MOA_LEGACY",
+   "signal_number": 14,
+   "role": "CONSTRAINT_OR_GATE",
+   "output_contract": "`INACTIVE / UNKNOWN / Force / BLOCK`; `BLOCK` only from valid AI-specific plant-back restriction/contract.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "Hard gate permitted only with valid, applicable plant-back/legal/AI-specific contract and required application/context evidence."
+  },
+  {
+   "mechanism_id": "CARRYOVER_GROUP_FALLBACK",
+   "signal_key": "MEM_C_HERBICIDE_MOA_LEGACY",
+   "signal_number": 14,
+   "role": "CONTEXTUAL_MECHANISM",
+   "output_contract": "`INACTIVE / UNKNOWN` or one 7-level Force (`MINIMAL…EXTREME`) inside this named mechanism; `BLOCK` only if a separate explicit gate contract allows it.",
+   "force_mapping": "UNRESOLVED_OR_MECHANISM_SPECIFIC__DO_NOT_INVENT_FORCE_CELLS",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "CROP_SPECIFIC_HISTORICAL_FIT",
+   "signal_key": "MEM_D_YIELD_PERFORMANCE",
+   "signal_number": 15,
+   "role": "HISTORICAL_CONTEXT_OR_TIE_BREAK",
+   "output_contract": "`INACTIVE / UNKNOWN / contextual ordering or tie-break`; never future yield prediction or universal Force.",
+   "force_mapping": "NO_UNIVERSAL_FORCE__TIE_BREAK/CONTEXT_ONLY",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "DOWNSIDE_HISTORY_CONTEXT",
+   "signal_key": "MEM_D_YIELD_PERFORMANCE",
+   "signal_number": 15,
+   "role": "HISTORICAL_CONTEXT_OR_TIE_BREAK",
+   "output_contract": "`INACTIVE / UNKNOWN / contextual ordering or tie-break`; never future yield prediction or universal Force.",
+   "force_mapping": "NO_UNIVERSAL_FORCE__TIE_BREAK/CONTEXT_ONLY",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "RELATIVE_STABILITY_CONTEXT",
+   "signal_key": "MEM_D_YIELD_PERFORMANCE",
+   "signal_number": 15,
+   "role": "HISTORICAL_CONTEXT_OR_TIE_BREAK",
+   "output_contract": "`INACTIVE / UNKNOWN / contextual ordering or tie-break`; never future yield prediction or universal Force.",
+   "force_mapping": "NO_UNIVERSAL_FORCE__TIE_BREAK/CONTEXT_ONLY",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "HISTORICAL_STRESS_RESPONSE_CONTEXT",
+   "signal_key": "MEM_D_YIELD_PERFORMANCE",
+   "signal_number": 15,
+   "role": "HISTORICAL_CONTEXT_OR_TIE_BREAK",
+   "output_contract": "`INACTIVE / UNKNOWN / contextual ordering or tie-break`; never future yield prediction or universal Force.",
+   "force_mapping": "UNRESOLVED__CLASSIFIER_NOT_VALIDATED",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "NUTRIENT_RESPONSE_LOCAL",
+   "signal_key": "MEM_E_MANAGEMENT_RESPONSE",
+   "signal_number": 16,
+   "role": "LOCAL_RESPONSE_INTERPRETER",
+   "output_contract": "`INACTIVE / UNKNOWN / contextual response evidence` inside the matching task; no universal “responsive field” state.",
+   "force_mapping": "NO_UNIVERSAL_FORCE__EVIDENCE_CLASS/CONTEXT_MATCH_REQUIRED",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "SEEDING_RESPONSE_LOCAL",
+   "signal_key": "MEM_E_MANAGEMENT_RESPONSE",
+   "signal_number": 16,
+   "role": "LOCAL_RESPONSE_INTERPRETER",
+   "output_contract": "`INACTIVE / UNKNOWN / contextual response evidence` inside the matching task; no universal “responsive field” state.",
+   "force_mapping": "NO_UNIVERSAL_FORCE__EVIDENCE_CLASS/CONTEXT_MATCH_REQUIRED",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "TILLAGE_RESPONSE_LOCAL",
+   "signal_key": "MEM_E_MANAGEMENT_RESPONSE",
+   "signal_number": 16,
+   "role": "LOCAL_RESPONSE_INTERPRETER",
+   "output_contract": "`INACTIVE / UNKNOWN / contextual response evidence` inside the matching task; no universal “responsive field” state.",
+   "force_mapping": "NO_UNIVERSAL_FORCE__EVIDENCE_CLASS/CONTEXT_MATCH_REQUIRED",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "PROTECTION_RESPONSE_LOCAL",
+   "signal_key": "MEM_E_MANAGEMENT_RESPONSE",
+   "signal_number": 16,
+   "role": "LOCAL_RESPONSE_INTERPRETER",
+   "output_contract": "`INACTIVE / UNKNOWN / contextual response evidence` inside the matching task; no universal “responsive field” state.",
+   "force_mapping": "NO_UNIVERSAL_FORCE__EVIDENCE_CLASS/CONTEXT_MATCH_REQUIRED",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "AMENDMENT_RESPONSE_LOCAL",
+   "signal_key": "MEM_E_MANAGEMENT_RESPONSE",
+   "signal_number": 16,
+   "role": "LOCAL_RESPONSE_INTERPRETER",
+   "output_contract": "`INACTIVE / UNKNOWN / contextual response evidence` inside the matching task; no universal “responsive field” state.",
+   "force_mapping": "NO_UNIVERSAL_FORCE__EVIDENCE_CLASS/CONTEXT_MATCH_REQUIRED",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  },
+  {
+   "mechanism_id": "CONDITIONAL_RESPONSE_ROUTER",
+   "signal_key": "MEM_E_MANAGEMENT_RESPONSE",
+   "signal_number": 16,
+   "role": "CONTEXT_MODIFIER_OR_ROUTER",
+   "output_contract": "Modifier/readiness/context to another named mechanism; may change Force there but does not create an independent vote by itself.",
+   "force_mapping": "NOT_A_STANDALONE_FORCE_TABLE",
+   "hard_gate_posture": "No hard gate by default. Proxy/modelled/declared evidence never becomes BLOCK unless a separate accepted gate contract explicitly authorizes it."
+  }
+ ]
+}
