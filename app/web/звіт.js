@@ -13030,7 +13030,7 @@ function малювати() {
       С.культура_фази = null; С.поле03 = ''; С.посів_доба = null;
       запамʼятати_03(); малювати(); });
   document.querySelectorAll('[data-фаза-культура]').forEach(к =>
-    к.onclick = () => { С.культура_фази = к.dataset.фазаКультура;
+    к.onclick = () => { С.культура_фази = к.getAttribute('data-фаза-культура');
       С.поле03 = ''; С.посів_доба = null; запамʼятати_03(); малювати(); });
   document.querySelectorAll('[data-культура03]').forEach(к =>
     к.onchange = () => { С.культура_фази = к.value; С.поле03 = '';
@@ -13038,7 +13038,7 @@ function малювати() {
   document.querySelectorAll('[data-фаза]').forEach(к =>
     к.onclick = () => { С.фаза = к.dataset.фаза; запамʼятати_03(); малювати(); });
   document.querySelectorAll('[data-рік-рядок]').forEach(к =>
-    к.onclick = () => { С.рік_погоди = Number(к.dataset.рікРядок);
+    к.onclick = () => { С.рік_погоди = Number(к.getAttribute('data-рік-рядок'));
       С.посів_доба = null; запамʼятати_03(); малювати(); });
   document.querySelectorAll('[data-масив03]').forEach(к =>
     к.onchange = () => { С.масив03 = к.value; С.поле03 = '';
@@ -13075,13 +13075,13 @@ function малювати() {
     });
   document.querySelectorAll('[data-до-блоку]').forEach(к =>
     к.onclick = () => {
-      const ц = document.getElementById('блок-' + к.dataset.доБлоку);
+      const ц = document.getElementById('блок-' + к.getAttribute('data-до-блоку'));
       if (ц) ц.scrollIntoView({behavior: 'smooth', block: 'start'});
     });
   document.querySelectorAll('[data-профіль-показник]').forEach(к =>
-    к.onclick = () => { С.профіль_показник = к.dataset.профільПоказник; малювати(); });
+    к.onclick = () => { С.профіль_показник = к.getAttribute('data-профіль-показник'); малювати(); });
   document.querySelectorAll('[data-профіль-зріз]').forEach(к =>
-    к.onclick = () => { С.профіль_зріз = к.dataset.профільЗріз; малювати(); });
+    к.onclick = () => { С.профіль_зріз = к.getAttribute('data-профіль-зріз'); малювати(); });
   document.querySelectorAll('[data-профіль-місяць]').forEach(к =>
     к.onchange = () => { С.профіль_місяць = Number(к.value); малювати(); });
   document.querySelectorAll('[data-профіль-декада]').forEach(к =>

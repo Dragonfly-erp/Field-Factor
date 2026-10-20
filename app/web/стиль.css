@@ -901,3 +901,16 @@ body.робоче-місце .шапка { padding: 0 12px; }
 .ґрунт-таблиця th { font-family: var(--шрифт); font-size: 10.5px; color: var(--тихий); font-weight: 600; }
 .ґрунт-таблиця td:first-child, .ґрунт-таблиця th:first-child { text-align: left; }
 .ґрунт-примітка { color: var(--тихий); font-size: 11px; }
+
+/* Редактор історії поля (план робочого фактора, П2). */
+.кнопка-змінити { margin-left: 8px; border: 1px solid var(--лінія); border-radius: 6px; background: var(--картка); color: var(--акцент-темний); font-size: 11.5px; padding: 2px 9px; cursor: pointer; }
+.кнопка-змінити:hover { background: var(--акцент-світлий); }
+.кнопка-головна { border: 0; border-radius: 6px; background: var(--акцент); color: var(--на-акценті); font-size: 12px; font-weight: 650; padding: 4px 12px; cursor: pointer; }
+.редактор { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin: 6px 0; }
+.ред-поле { display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; color: var(--тихий); }
+.ред-поле input, .ред-поле textarea { font-size: 12.5px; padding: 3px 6px; }
+.ред-примітка, .редактор > .ред-поле:has([data-ред-причина]), .ред-зміни, .ред-дії { grid-column: 1 / -1; }
+.ред-зміни { width: 100%; border-collapse: collapse; font-size: 12px; }
+.ред-зміни th, .ред-зміни td { padding: 3px 6px; border-bottom: 1px solid var(--лінія-тиха); text-align: left; }
+.ред-дії { display: flex; gap: 8px; }
+.додати-блок, .журнал-змін { margin-top: 10px; font-size: 12px; color: var(--тихий); }
