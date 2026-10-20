@@ -742,6 +742,10 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 /* Long season/crop evidence must not squeeze the label into the value. */
 .е03-factor-row.е03-factor-text{grid-template-columns:minmax(0,1fr)}
 .е03-factor-text strong{line-height:1.45;overflow-wrap:anywhere}
+/* Історія культур поля — чипи «рік · культура», а не суцільний рядок (20.10.2026). */
+.е03-crop-seq{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 2px}
+.е03-crop-seq span{display:inline-flex;gap:6px;align-items:baseline;border:1px solid #dfe6d8;border-radius:7px;padding:3px 8px;background:#f7f9f4;font-size:12px;line-height:1.3}
+.е03-crop-seq b{font:700 11px var(--ff-числа,ui-monospace);color:#56634f}
 
 /* Reserve space above the graph for four separate D1 valuations.
    The upper petal grows upward and must not cover the preceding price card. */
@@ -1154,3 +1158,6 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 .е03-vis-labels{display:flex;justify-content:space-between;margin-top:4px;font-size:10.5px;color:#6f7e6d}
 .е03-vis-labels strong{color:#1d3a2c}
 .е03-vis-window .е03-chip{display:inline-block;margin-top:6px}
+/* Застереження погоди поля — дрібний підпис, пояснення за «чому» (візуальний стандарт). */
+.е03-season-note{font-size:11.5px;line-height:1.45;color:#6d746a;margin:8px 0 0}
+.е03-season-note details{display:inline}.е03-season-note summary{display:inline;cursor:pointer;text-decoration:underline dotted}

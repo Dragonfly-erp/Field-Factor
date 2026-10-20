@@ -109,4 +109,9 @@ assert.ok(source.includes('${shelves}${graph}'),'cards come before the scheme in
 assert.ok(source.includes('b.dataset.f03Shelf'),'a card click selects the direction like a petal does');
 for(const selector of ['.е03-shelf-grid','.е03-shelf-card.support','.е03-shelf-card.partial','.е03-shelf-card.unknown','.е03-shelf-reading.absent b','.е03-shelf-version.stale_inputs_changed em','.е03-nine-scheme'])
   assert.ok(css.includes(selector),`missing style for ${selector}`);
+// «Фактори в деталях»: смужки праворуч і рядки ліворуч — той самий ранг
+// проти оцінок полів (`оцінка`); `бал` давав 10/10 замість 0,8 (20.10.2026).
+for(const call of source.match(/farmAxis\([^)]*\)/g)||[])
+  assert.ok(!/\.бал/.test(call),`farmAxis ranks against field scores, not бал: ${call}`);
+assert.ok(source.includes('е03-crop-seq'),'crop history renders as chips, not one run-on line');
 console.log('check_screen03_shelves_render: OK');
