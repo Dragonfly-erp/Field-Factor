@@ -342,3 +342,58 @@ def оновити(тека, до_дати=None, завантажити=_зав�
         підсумок.append({"точка": точка, "додано": len(нові),
                          "по": нові[-1].split(",", 1)[0] if нові else остання})
     return підсумок
+
+
+# ── Метеоточки нового господарства (онбординг) ──────────────────────────────
+# Ті самі змінні й порядок, що в ряді пілота: обчислення сезону читає їх за
+# назвою колонки, тож інший набір зламав би рахунок мовчки.
+ЗМІННІ = ("temperature_2m_max", "temperature_2m_min", "temperature_2m_mean", "precipitation_sum",
+          "rain_sum", "snowfall_sum", "shortwave_radiation_sum", "et0_fao_evapotranspiration",
+          "wind_speed_10m_max", "relative_humidity_2m_mean", "dew_point_2m_mean",
+          "soil_moisture_0_to_7cm_mean", "soil_temperature_0_to_7cm_mean", "vapour_pressure_deficit_max")
+КРОК_КОМІРКИ = 0.1  # градуса: поля ближче за ~10 км ділять одну точку ряду
+
+
+def комірки(центри):
+    """Центри полів → комірки сітки 0,1° (центр комірки — середнє центрів полів у ній)."""
+    групи = collections.defaultdict(list)
+    for ш, д in центри:
+        групи[(round(ш / КРОК_КОМІРКИ), round(д / КРОК_КОМІРКИ))].append((ш, д))
+    return [(round(statistics.fmean(ш for ш, _ in т), 5), round(statistics.fmean(д for _, д in т), 5))
+            for _, т in sorted(групи.items())]
+
+
+def завести_точки(тека, центри, з_дати, до_дати=None, завантажити=_завантажити):
+    """Нове господарство: метеоточки з центрів полів і їхній добовий ряд.
+
+    Точки, що вже є (файл з таким номером), не перезаписуються. Повертає
+    перелік заведених точок. Мережа потрібна; помилка однієї точки не
+    зупиняє решти й видна в результаті.
+    """
+    from urllib.parse import urlencode
+    до_дати = до_дати or (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
+    os.makedirs(тека, exist_ok=True)
+    вихід = []
+    for н, (ш, д) in enumerate(комірки(центри), 1):
+        точка = "AIK_WX-%02d" % н
+        шлях = os.path.join(тека, точка + ".csv")
+        if os.path.isfile(шлях):
+            вихід.append({"точка": точка, "стан": "уже є"})
+            continue
+        запит = urlencode({"latitude": ш, "longitude": д, "start_date": з_дати, "end_date": до_дати,
+                           "daily": ",".join(ЗМІННІ), "timezone": "auto", "format": "csv"})
+        try:
+            текст = завантажити(ТОЧКА_ДОСТУПУ + "?" + запит).replace("\r\n", "\n")
+        except OSError as помилка:
+            вихід.append({"точка": точка, "стан": "помилка", "чому": str(помилка)})
+            continue
+        рядки = текст.split("\n")
+        if len(рядки) < 5 or not рядки[3].startswith("time,"):
+            вихід.append({"точка": точка, "стан": "помилка", "чому": "відповідь не схожа на добовий ряд"})
+            continue
+        with io.open(шлях + ".новий", "w", encoding="utf-8", newline="") as ф:
+            ф.write(текст if текст.endswith("\n") else текст + "\n")
+        os.replace(шлях + ".новий", шлях)
+        вихід.append({"точка": точка, "стан": "заведено", "широта": ш, "довгота": д,
+                      "діб": sum(1 for р in рядки[4:] if р.strip())})
+    return вихід
