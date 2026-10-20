@@ -103,6 +103,23 @@ class НовеГосподарство(unittest.TestCase):
         self.assertEqual(Л.база(self.к, self.г)["state"], "REBUILT_FROM_HISTORY")
         self.assertEqual(Л.погода(self.к, self.г)["state"], "UNCHANGED")
 
+    def test_онбординг_до_розрахованого_екрана_03(self):
+        """Перевірка D: нове господарство отримує розраховану когорту екрана 03."""
+        from app.core import онбординг
+        from app.core.напрями import api as A
+        центри = [(р["центроїд_lat"], р["центроїд_lon"]) for р in РП.рядки(self.карт, self.г)]
+        ПП.завести_точки(os.path.join(self.к, self.г, "_прийом_погоди"), центри, "2024-03-01", "2024-10-31",
+                         завантажити=фальшиве_джерело)
+        self.assertTrue(онбординг.стан(self.карт, self.г)["можна_зібрати"])
+        онбординг.увімкнути_звіт(self.к, self.г)
+        self.assertEqual(Л.база(self.к, self.г)["state"], "BUILT_FOR_NEW_FARM")
+        стан, вантаж = A.когорта(self.к, self.г, оновити=True)
+        self.assertEqual(стан, "EVALUATED")
+        self.assertEqual(set(вантаж["fields"]), {self.п1, self.п2})
+        сезон = вантаж["fields"][self.п1]["seasons"][0]
+        self.assertEqual((сезон["season"], сезон["crop"]), (2024, "Соя"))
+        self.assertTrue(any(н.get("direction_key") == "hybrid" for н in сезон["directions"]))
+
 
 if __name__ == "__main__":
     unittest.main()
