@@ -99,7 +99,8 @@ window.Фактор03 = (() => {
   function ensureBaseNumbers(){
     if(baseNumbersAsked||typeof fetch!=='function')return;
     baseNumbersAsked=true;
-    fetch('/api/номери-полів').then(r=>r.json()).then(d=>{
+    const г=new URLSearchParams(location.search).get('господарство');
+    fetch('/api/номери-полів'+(г?'?господарство='+encodeURIComponent(г):'')).then(r=>r.json()).then(d=>{
       baseNumbers=d?.номери||{};
       if(typeof refreshRows==='function')refreshRows(false);
     }).catch(()=>{});

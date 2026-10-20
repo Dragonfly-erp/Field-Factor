@@ -208,10 +208,15 @@ class КешЗнаєПроЗмінуПольовихДаних(unittest.TestCase
         (тека / "господарство.json").write_text(
             json.dumps({"назва": self.farm, "компас": True}, ensure_ascii=False),
             encoding="utf-8")
-        self.джерело = (self.корінь / "_АІК_база" / "проміжне" /
-                         "fields_all.json")
+        # Власна база господарства (план робочого фактора, B1): відпечаток
+        # кешу дивиться саме сюди. Спільна тека, що не належить цьому
+        # господарству, на його кеш не впливає (окремий тест нижче).
+        self.джерело = (тека / "_АІК_база" / "проміжне" / "fields_all.json")
         self.джерело.parent.mkdir(parents=True)
         self.джерело.write_text("[]", encoding="utf-8")
+        self.чужа = self.корінь / "_АІК_база" / "проміжне" / "fields_all.json"
+        self.чужа.parent.mkdir(parents=True)
+        self.чужа.write_text('[{"field_id": "ЧУЖЕ_1"}]', encoding="utf-8")
         self.calls = 0
         self.during_run = None
 
@@ -246,6 +251,13 @@ class КешЗнаєПроЗмінуПольовихДаних(unittest.TestCase
             третій, вантаж = API.когорта(str(self.корінь), self.farm)
         self.assertEqual((третій, self.calls, вантаж["snapshot"]),
                          ("EVALUATED", 2, "snapshot-2"))
+
+    def test_чужа_спільна_база_не_зачіпає_господарства(self):
+        with self._run():
+            перший, _ = API.когорта(str(self.корінь), self.farm)
+            self.чужа.write_text('[{"field_id": "ЧУЖЕ_2"}]', encoding="utf-8")
+            другий, _ = API.когорта(str(self.корінь), self.farm)
+        self.assertEqual((перший, другий, self.calls), ("EVALUATED", "CACHED", 1))
 
     def test_зміна_під_час_прогону_не_кешується(self):
         self.during_run = lambda: self.джерело.write_text(
