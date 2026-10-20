@@ -52,6 +52,11 @@ class БазаЗІсторії(unittest.TestCase):
         база = os.path.join(self.к, "_АІК_база", "проміжне")
         записати_crlf(os.path.join(база, "fields_all.json"), [{"field_id": "F_1"}, {"field_id": "F_2"}])
         записати_crlf(os.path.join(база, "yields_all.json"), УРОЖАЙ)
+        # Справжня база завжди несе індекс урожайності, похідний від урожаю.
+        from app.core import індекс_урожаю as ІУ
+        for ім, дані in zip(("index.json", "index_field.json", "аномалії_індексу.json"),
+                            ІУ.побудувати(УРОЖАЙ, [{"field_id": "F_1"}, {"field_id": "F_2"}])):
+            записати_crlf(os.path.join(база, ім), дані)
         записати_crlf(os.path.join(база, "agronomy.json"), АГРОНОМІЯ)
         записати_crlf(os.path.join(база, "ґрунт.json"), [])
         записати_crlf(os.path.join(база, "weather_season_all.json"), {"незмінне": True})

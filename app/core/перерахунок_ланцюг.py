@@ -186,9 +186,10 @@ def еталон(корінь, господарство):
             було = json.load(ф).get("data_snapshot_id")
     except (OSError, ValueError):
         було = None
-    стане = знімок_бази(корінь, господарство)
-    if було == стане:
-        return {"step": "reference", "state": "UNCHANGED_SAME_SNAPSHOT", "snapshot": стане}
+    # Еталон перебудовується на КОЖНОМУ підписаному перерахунку (DEC-058):
+    # він залежить не лише від знімка даних, а й від коду розрахунку
+    # (наприклад, правила «сезон закривається по полю»). Прийняття
+    # записується тут же, за версійованим правилом Власника.
     модуль = _модуль("ff_еталон_03a", "еталон_03a.py")
     прогін = _модуль("ff_напрями_екрана_03", "напрями_екрана_03.py")
     args = argparse.Namespace(private_root=БГ.корінь_бази(корінь, господарство), farm_id=господарство,
@@ -206,9 +207,58 @@ def еталон(корінь, господарство):
     модуль._записати(приватне / "money_ready_review_pack.json",
                      модуль.грошовий_пакет(записи, модуль.номери_приватно(контекст)))
     модуль._записати(приватне / "summary.json", зведення)
-    return {"step": "reference", "state": "REBUILT_NEW_SNAPSHOT", "snapshot_before": було,
-            "snapshot": контекст.знімок,
-            "y4_acceptance": "новий знімок не прийнятий: сувора гривня закрита до приймання Власником"}
+    прийняття = _записати_прийняття(корінь_звіту, господарство, контекст,
+                                    вихід / АРТЕФАКТ, приватне / "comparator_profiles.json")
+    return {"step": "reference",
+            "state": "REBUILT_SAME_SNAPSHOT" if було == контекст.знімок else "REBUILT_NEW_SNAPSHOT",
+            "snapshot_before": було, "snapshot": контекст.знімок, "y4_acceptance": прийняття}
+
+
+def _записати_прийняття(корінь_звіту, господарство, контекст, артефакт, профілі):
+    """DEC-058 · прийняття еталона підписаним перерахунком.
+
+    Пише приватний носій прийняття з відбитками саме цих файлів, джерел і
+    коду. Без версійованого правила (`Y4_STANDING_ACCEPTANCE_RULE.json`)
+    нічого не пише: прийняття лишається за попереднім носієм. Попередній
+    носій не губиться — архівується поруч із датою.
+    """
+    import datetime as _dt
+    import hashlib
+    from app.core.атоми import перерахунок as ПР
+    прогін = _модуль("ff_напрями_екрана_03", "напрями_екрана_03.py")
+    рішення = прогін.правило_постійного_прийняття()
+    if not рішення:
+        return {"state": "NOT_ACCEPTED_NO_STANDING_RULE"}
+
+    def sha(шлях):
+        with open(шлях, "rb") as ф:
+            return hashlib.sha256(ф.read()).hexdigest()
+
+    носій = pathlib.Path(корінь_звіту).joinpath(*прогін.ШЛЯХ_НОСІЯ_ПРИЙНЯТОГО)
+    носій.parent.mkdir(parents=True, exist_ok=True)
+    зараз = _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")
+    if носій.exists():
+        архів = носій.parent / "_архів_прийнять"
+        архів.mkdir(exist_ok=True)
+        shutil.copy2(носій, архів / ("прийнятий_еталон_%s.json" % зараз.replace(":", "-")))
+    запис = {
+        "accepted_snapshot_id": контекст.знімок,
+        "farm_id": господарство,
+        "accepted_at": зараз,
+        "accepted_decision": рішення,
+        "accepted_calculation_code_sha256": ПР.відпечаток_коду(),
+        "accepted_reference_artifact_sha256": sha(артефакт),
+        "accepted_comparator_profiles_sha256": sha(профілі),
+        "source_state_sha256": {роль: з.get("sha256") for роль, з
+                                in sorted((контекст.стан_джерел or {}).items()) if з.get("sha256")},
+        "owner_acceptance_scope": {
+            "decision_id": "DEC-058",
+            "rule_document": "docs/validation/yield-reference/y4/Y4_STANDING_ACCEPTANCE_RULE.json",
+            "accepted_by": "signed recalculation of the program"},
+    }
+    with open(носій, "w", encoding="utf-8") as ф:
+        json.dump(запис, ф, ensure_ascii=False, indent=1)
+    return {"state": "ACCEPTED_BY_STANDING_RULE_DEC_058", "accepted_at": зараз}
 
 
 def покриття_d1(корінь, господарство, вантаж):

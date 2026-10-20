@@ -1,0 +1,22 @@
+{
+  "schema": "fieldfactor.y4-standing-acceptance-rule/v1",
+  "decision_id": "DEC-058",
+  "decided_at": "2026-10-20",
+  "carrier_decision_id": "DEC-058-SIGNED-RECALCULATION",
+  "rule": "The attainable-yield reference is always computed on the farm's current data. A reference rebuilt by the program's own signed recalculation is accepted by this standing Owner rule; no separate re-signature per data update.",
+  "season_rule": "A field-season enters history when that field is harvested (Y0 COMPLETED); there is no year boundary.",
+  "accepted_only_when_all_hold": [
+    "the private acceptance carrier names this decision and this farm",
+    "the carrier's snapshot equals the snapshot of the current source files",
+    "the reference artifact and comparator profiles are byte-identical to the digests the recalculation recorded",
+    "every live source state equals the state the recalculation recorded",
+    "the calculation code fingerprint equals the one the recalculation recorded"
+  ],
+  "does_not_change": [
+    "estimator, comparator, similarity and frontier method",
+    "target-safe rule: TYPE(F, Y) MUST NOT use yield(F, Y)",
+    "money gates beyond the reference acceptance",
+    "Y5 and Planning remain closed"
+  ],
+  "historical_anchor": "Y4_REFERENCE_SUMMARY.json (Owner acceptance 2026-10-14) stays the record of the first accepted snapshot"
+}

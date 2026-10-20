@@ -61,6 +61,11 @@ class ЗахистЗІсторії(unittest.TestCase):
         записати_crlf(os.path.join(self.база, "fields_all.json"), [{"field_id": "F_1"}, {"field_id": "F_2"}])
         for ім in ("yields_all.json", "agronomy.json", "ґрунт.json"):
             записати_crlf(os.path.join(self.база, ім), [])
+        # Справжня база завжди несе індекс урожайності, похідний від урожаю.
+        from app.core import індекс_урожаю as ІУ
+        for ім, дані in zip(("index.json", "index_field.json", "аномалії_індексу.json"),
+                            ІУ.побудувати([], [{"field_id": "F_1"}, {"field_id": "F_2"}])):
+            записати_crlf(os.path.join(self.база, ім), дані)
         записати_crlf(os.path.join(self.база, "products.json"), ПРОДУКТИ)
         записати_crlf(os.path.join(self.база, "protection_events.json"), ПОДІЇ)
         r, rf = ЗХ.резистентність(ПОДІЇ, ПРОДУКТИ)

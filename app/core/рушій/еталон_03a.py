@@ -158,8 +158,8 @@ def звірка_ідентичності(контекст, джерело_xlsx=
                 "typed_fields": len(legacy),
                 "emits_canonical_field_id": all(
                     р.get("canonical_field_id") for р in карта),
-                "completed_season_boundary": "closed historical universe "
-                                             "ending спільне.ОСТАННІЙ_ПОВНИЙ_РІК",
+                "completed_season_boundary": "per field: completed "
+                                             "field-seasons only (DEC-058)",
             }
             звіт["type_reconciliation"] = ТП.перевірити_відтворення(
                 контекст.рядки, legacy)

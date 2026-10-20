@@ -253,6 +253,69 @@ def _знімок_ухвалений_у_проєкті():
     return відпечаток
 
 
+def правило_постійного_прийняття():
+    """Версійоване правило Власника DEC-058 → id рішення носія або None.
+
+    Еталон завжди рахується на актуальних даних господарства: підписаний
+    перерахунок програми сам записує прийняття нового знімка. Це правило
+    живе у версійованому файлі поруч із підсумком Y4 — приватний носій не
+    може сам його вигадати, а без файла правила постійне прийняття не діє.
+    """
+    шлях = (КОРІНЬ_ПАКЕТА / "docs" / "validation" /
+            "yield-reference" / "y4" / "Y4_STANDING_ACCEPTANCE_RULE.json")
+    try:
+        правило = json.loads(шлях.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return None
+    if not isinstance(правило, dict) or правило.get("decision_id") != "DEC-058":
+        return None
+    рішення = правило.get("carrier_decision_id")
+    return рішення if isinstance(рішення, str) and рішення else None
+
+
+def перевірити_постійне_прийняття(farm_id, контекст, y4_file, comparator_file,
+                                  запис_приймання):
+    """DEC-058: прийняття, записане підписаним перерахунком, — лише якщо
+    файли, джерела й код рівно ті, на яких перерахунок його записав."""
+    from app.core.атоми import перерахунок as ПР
+    запис = запис_приймання if isinstance(запис_приймання, dict) else {}
+    рішення = правило_постійного_прийняття()
+    рішення_ok = bool(рішення and запис.get("accepted_decision") == рішення)
+    farm_ok = bool(farm_id and запис.get("farm_id") == farm_id)
+    identity_ok = bool(запис.get("accepted_snapshot_id")
+                       and запис.get("accepted_snapshot_id") == getattr(контекст, "знімок", None))
+    file_hashes_ok = bool(
+        запис.get("accepted_reference_artifact_sha256")
+        and _sha256_байти_файлу(y4_file) == запис["accepted_reference_artifact_sha256"]
+        and запис.get("accepted_comparator_profiles_sha256")
+        and _sha256_байти_файлу(comparator_file) == запис["accepted_comparator_profiles_sha256"])
+    записані = запис.get("source_state_sha256") or {}
+    живі = getattr(контекст, "стан_джерел", {}) or {}
+    wrong_inputs = [к for к, sha in записані.items()
+                    if not sha or (живі.get(к) or {}).get("sha256") != sha]
+    sources_ok = bool(записані) and not wrong_inputs
+    code_ok = bool(запис.get("accepted_calculation_code_sha256")
+                   and запис["accepted_calculation_code_sha256"] == ПР.відпечаток_коду())
+    verified = bool(рішення_ok and farm_ok and identity_ok and file_hashes_ok
+                    and sources_ok and code_ok)
+    return {
+        "original_y4_reference_verified": verified,
+        "acceptance_path": "STANDING_RULE_DEC_058_SIGNED_RECALCULATION",
+        "standing_rule_present": bool(рішення),
+        "farm_matches_acceptance": farm_ok,
+        "accepted_snapshot_matches_source": identity_ok,
+        "reference_and_comparator_bytes_match_recorded_digests": file_hashes_ok,
+        "source_state_sha256_mismatch_count": len(wrong_inputs),
+        "calculation_code_matches_recorded": code_ok,
+        "private_carrier_cannot_self_approve": True,
+        "canonical_money_stays_shut": not verified,
+        "why_not_verified": (None if verified else
+            "the signed recalculation's acceptance record does not match the "
+            "current reference files, source states or calculation code: "
+            "recalculate to accept the current data (DEC-058)"),
+    }
+
+
 def перевірити_явний_знімок(оголошений):
     """CLI cannot grant itself accepted Y4 by declaring its own replay ID.
 
@@ -321,6 +384,12 @@ def прийнятий_знімок_із_картотеки(корінь, farm_i
     # A carrier for another farm is NOT even an approved-ID CANDIDATE.
     # The numeric output still requires original digests in a later gate.
     збіг_id = bool(ухвалений and оголошений == ухвалений)
+    # DEC-058: знімок, прийнятий підписаним перерахунком за версійованим
+    # правилом, — теж кандидат. Повна звірка файлів, джерел і коду далі,
+    # у `перевірити_постійне_прийняття`; сам носій нічого не відкриває.
+    постійне = правило_постійного_прийняття()
+    if постійне and запис.get("accepted_decision") == постійне and оголошений:
+        збіг_id = True
     farm_ok = bool(farm_id and запис.get("farm_id") == farm_id)
     підтверджено = bool(збіг_id and farm_ok)
     return (оголошений if підтверджено else None), {
@@ -730,6 +799,17 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
     if прийнятий_знімок:
         original_proof = перевірити_прийняті_оригінали(
             корінь, farm_id, контекст, шлях, шлях_профілів)
+        if not original_proof["original_y4_reference_verified"]:
+            # DEC-058: прийняття підписаним перерахунком на актуальних даних.
+            try:
+                запис_постійного = json.loads(pathlib.Path(корінь).joinpath(
+                    *ШЛЯХ_НОСІЯ_ПРИЙНЯТОГО).read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                запис_постійного = {}
+            постійне = перевірити_постійне_прийняття(
+                farm_id, контекст, шлях, шлях_профілів, запис_постійного)
+            if постійне["original_y4_reference_verified"]:
+                original_proof = постійне
         носій_приймання = dict(
             носій_приймання or {}, original_artifact_proof=original_proof)
         if not original_proof["original_y4_reference_verified"]:
