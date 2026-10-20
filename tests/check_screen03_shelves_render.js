@@ -35,7 +35,7 @@ const card=(shelf_key,label,status,main,keys,extra={})=>({
 const nutrition=card('живлення','Живлення','support','nutrition',['nutrition','liming','precision'],{
   money:{readings:[
     {direction_key:'nutrition',money_type:'HISTORICAL_DIAGNOSTIC',money_type_label:'історія · діагностика',sign:'NEGATIVE',uah_per_ha:null,t_ha:1.07,state:'PHYSICAL_ONLY',why_no_number:null,condition:'оцінка внеску причини P'},
-    {direction_key:'nutrition',money_type:'PROSPECTIVE_ACTION_GROSS',money_type_label:'можливість · валово',sign:'POSITIVE',uah_per_ha:22215.9,t_ha:1.06,state:'NUMBER',condition:'можлива зміна: Скоригувати фосфор'},
+    {direction_key:'nutrition',money_type:'PROSPECTIVE_ACTION_GROSS',money_type_label:'можливість · валово',sign:'POSITIVE',uah_per_ha:22215.9,t_ha:1.06,state:'NUMBER',condition:'можлива зміна: Скоригувати фосфор · клітина F_external (умовно) за правилом (DEC-033) і вікном D2-R2-WHEAT_W-2025-08-30; метод Mehlich-3'},
     {direction_key:'liming',money_type:'HISTORICAL_DIAGNOSTIC',money_type_label:'історія · діагностика',sign:'UNKNOWN',uah_per_ha:null,t_ha:null,state:'ABSENT_WITH_REASON',why_no_number:'протокол датований після сезону'},
     {direction_key:'nutrition',money_type:'HISTORICAL_DIAGNOSTIC',money_type_label:'історія · діагностика',sign:'NEUTRAL',uah_per_ha:0,t_ha:0,state:'LEGITIMATE_ZERO',condition:'K достатньо'},
     {direction_key:'precision',money_type:null,state:'NOT_A_MONEY_OWNER',why_no_number:'точне управління — спосіб виконання тих самих дій',uah_per_ha:null,t_ha:null}],
@@ -78,6 +78,10 @@ assert.match(html,/Розраховано станом на 2026-10-20 10:00/,'t
 assert.match(html,/Заповнити запис у формі прийому даних/,'what to fill reaches the card');
 for(const leaked of ['money_type','uah_per_ha','NOT_A_MONEY_OWNER','PHYSICAL_ONLY','ABSENT_WITH_REASON','is_an_executable_prescription','HISTORICAL_DIAGNOSTIC','direction_keys'])
   assert.ok(!html.includes(leaked),`client markup must not print the API field name ${leaked}`);
+// Візуальний стандарт §2.3: службові коди не доходять до екрана, звичайні назви методів лишаються.
+for(const code of ['F_external','DEC-033','D2-R2-WHEAT_W'])assert.ok(!html.includes(code),`service code ${code} must not reach the screen`);
+assert.match(html,/Mehlich-3/,'a method name with a dash is not mistaken for a code');
+assert.equal((html.match(/<b>\+22\s216 грн\/га<\/b>/g)||[]).length,1,'each reading is shown exactly once on the card');
 assert.equal((html.match(/data-f03-shelf="/g)||[]).length,6+cards.reduce((n,c)=>n+c.sub_petals.length,0),'every sub-petal and every card opens the direction detail');
 assert.ok(!html.includes('data-f03-group'),'shelf cards never pretend to be the nine petal buttons');
 assert.match(html,/aria-pressed="true"/,'the active direction is marked on its sub-petal');

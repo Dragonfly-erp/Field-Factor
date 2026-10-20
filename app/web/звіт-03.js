@@ -3852,6 +3852,21 @@ window.Фактор03 = (() => {
   // читання стоїть окремо зі своїм сенсом і базою порівняння.
   const SHELF_STATUS_LABEL={support:'є підтверджені читання',partial:'частково встановлено',unknown:'не встановлено'};
   const SHELF_RECALC_LABEL={FRESH:'входи не змінювались',STALE_INPUTS_CHANGED:'входи змінились — потрібен перерахунок',NEVER_RECALCULATED_BY_THE_JOURNAL:'журналу перерахунку ще немає'};
+  // Візуальний стандарт §2.3: службові коди (F_external, DEC-033, D2-R2-…,
+  // CORE_…) не потрапляють на екран. Текст виробника лишається, коди — ні.
+  function shelfPlain(text){
+    return String(text??'')
+      .replace(/\s*\((?:[^()]*\b(?:DEC|D\d)-[^()]*)\)/g,'')
+      .replace(/\b(?:DEC|K)-?\d{2,3}\b/g,'')
+      .replace(/\b[A-Z][A-Z0-9]*(?:[_-][A-Za-z0-9]+)+\b|\b[A-Za-z]+_[A-Za-z0-9_]+\b/g,'')
+      .replace(/\s+([,.;:)])/g,'$1').replace(/\(\s*\)/g,'').replace(/\s{2,}/g,' ').trim();
+  }
+  // Короткий підпис типу грошей: перше слово з мітки бекенду («історія ·
+  // діагностика» → «Історія»). Повна мітка — у підказці.
+  function shelfKind(label){
+    const first=String(label||'читання').split('·')[0].trim();
+    return first.charAt(0).toUpperCase()+first.slice(1);
+  }
   function shelfSeasonCards(payload,season){
     const pr=payload?.atoms_projection;
     if(!pr||pr.state!=='PROJECTED'||!season)return null;
@@ -3866,44 +3881,69 @@ window.Фактор03 = (() => {
     const symbol=v===0?'':sign==='NEGATIVE'?'−':sign==='POSITIVE'?'+':v<0?'−':v>0?'+':'';
     return `${symbol}${text} ${unit}`;
   }
+  function shelfTone(r){
+    return r.state==='ABSENT_WITH_REASON'?'absent':r.state==='LEGITIMATE_ZERO'?'zero':r.sign==='NEGATIVE'?'minus':r.sign==='POSITIVE'?'plus':'flat';
+  }
+  function shelfHasNumber(r){
+    return r.state!=='NOT_A_MONEY_OWNER'&&r.state!=='ABSENT_WITH_REASON'&&(shelfSigned(r.uah_per_ha,'грн/га',r.sign)||shelfSigned(r.t_ha,'т/га',r.sign));
+  }
   function shelfReadingMarkup(r){
-    if(r.state==='NOT_A_MONEY_OWNER')return `<li class="е03-shelf-reading owner-none"><span>${esc(r.direction_key==='water'?'вода':'точне управління')}</span><b>—</b><small>${esc(r.why_no_number||'')}</small></li>`;
+    if(r.state==='NOT_A_MONEY_OWNER')return `<li class="е03-shelf-reading owner-none"><span>${esc(r.direction_key==='water'?'Вода':'Точне управління')}</span><b>—</b><small>${esc(shelfPlain(r.why_no_number))}</small></li>`;
     const money=shelfSigned(r.uah_per_ha,'грн/га',r.sign),tonnes=shelfSigned(r.t_ha,'т/га',r.sign);
     const amount=money||tonnes||'не розраховано';
-    const tone=r.state==='ABSENT_WITH_REASON'?'absent':r.state==='LEGITIMATE_ZERO'?'zero':r.sign==='NEGATIVE'?'minus':r.sign==='POSITIVE'?'plus':'flat';
     const why=r.state==='ABSENT_WITH_REASON'?(r.why_no_number||'причину виробник не назвав'):(r.condition||'');
-    return `<li class="е03-shelf-reading ${tone}"><span>${esc(r.money_type_label||'читання')}</span><b>${esc(amount)}</b>${money&&tonnes?`<i>${esc(tonnes)}</i>`:''}<small>${esc(String(why).slice(0,160))}</small></li>`;
+    return `<li class="е03-shelf-reading ${shelfTone(r)}" title="${esc(r.money_type_label||'')}"><span>${esc(shelfKind(r.money_type_label))}</span><b>${esc(amount)}</b>${money&&tonnes?`<i>${esc(tonnes)}</i>`:''}<small>${esc(shelfPlain(why).slice(0,140))}</small></li>`;
+  }
+  // Головне число картки: перше читання з числом, історія раніше за
+  // можливість. Це вибір того, що показати першим, не сума.
+  function shelfHeroReading(readings){
+    const numbered=readings.filter(shelfHasNumber);
+    return numbered.find(x=>/істор/i.test(x.money_type_label||''))||numbered[0]||null;
+  }
+  function shelfHero(r){
+    if(!r)return `<div class="е03-shelf-hero empty"><b>—</b><span>грошей не розраховано</span></div>`;
+    const money=shelfSigned(r.uah_per_ha,'грн/га',r.sign),tonnes=shelfSigned(r.t_ha,'т/га',r.sign);
+    return `<div class="е03-shelf-hero ${shelfTone(r)}" title="${esc(r.money_type_label||'')}"><b>${esc(money||tonnes)}</b><span>${esc(shelfKind(r.money_type_label))}${money&&tonnes?` · ${esc(tonnes)}`:''}</span></div>`;
   }
   function shelfSlotMarkup(slot){
-    if(!slot.applies)return `<div class="е03-shelf-slot na"><b>${esc(slot.label)}</b><i>не застосовується: ${esc(slot.why_not||'')}</i></div>`;
+    if(!slot.applies)return `<div class="е03-shelf-slot na"><b>${esc(slot.label)}</b><i>не застосовується: ${esc(shelfPlain(slot.why_not))}</i></div>`;
     const lines=slot.lines.map(line=>{
       if(line&&typeof line==='object')return `<li>${esc(line.season)} · ${esc(line.crop||'')}: ${esc(line.assessment)} · доказів ${esc(line.evidence_count)} · читань з числом ${esc(line.money_readings_with_a_number)}${line.is_selected?' · обраний сезон':''}</li>`;
-      return `<li>${esc(line)}</li>`;
+      return `<li>${esc(shelfPlain(line))}</li>`;
     }).join('');
     return `<div class="е03-shelf-slot"><b>${esc(slot.label)}</b><ul>${lines}</ul></div>`;
   }
   function shelfInstrumentMarkup(i){
     const readiness=i.is_register_only?'ще не підключений до виконання':'придатність саме для цього поля ще не перевірена';
     const role=i.role_label||i.shelf_role_label||'';
-    return `<li><b>${esc(i.display_name)}</b><span>${esc(role)}${i.decision_owner&&i.shelf_role!=='DECISION'?` · рішення ухвалює полиця «${esc(i.decision_owner)}»`:''}</span><small>${esc(readiness)}${i.why?` · ${esc(i.why)}`:''}</small></li>`;
+    return `<li><b>${esc(i.display_name)}</b><span>${esc(role)}${i.decision_owner&&i.shelf_role!=='DECISION'?` · рішення ухвалює полиця «${esc(i.decision_owner)}»`:''}</span><small>${esc(readiness)}${i.why?` · ${esc(shelfPlain(i.why))}`:''}</small></li>`;
   }
   function shelfCardMarkup(card,active){
     const readings=(card.money?.readings||[]);
-    const shown=readings.slice(0,6),rest=readings.length-shown.length;
-    const insights=(card.insights||[]).slice(0,3).map(ins=>`<li><p>${esc(ins.sentence)}</p>${ins.risk?`<small class="risk">Ризик: ${esc(ins.risk)}</small>`:''}${ins.opportunity?`<small class="chance">Можливість: ${esc(ins.opportunity)}</small>`:''}</li>`).join('');
+    // Кожне читання показано рівно один раз: головне — великим числом,
+    // ще до двох — рядками під ним, решта — у «Детальніше».
+    const hero=shelfHeroReading(readings);
+    const top=readings.filter(r=>r!==hero&&shelfHasNumber(r)).slice(0,2);
+    const rest=readings.filter(r=>r!==hero&&!top.includes(r));
+    const quiet=readings.filter(r=>!shelfHasNumber(r));
+    const insights=(card.insights||[]).slice(0,3).map(ins=>`<li><p>${esc(shelfPlain(ins.sentence))}</p>${ins.risk?`<small class="risk">Ризик: ${esc(shelfPlain(ins.risk))}</small>`:''}${ins.opportunity?`<small class="chance">Можливість: ${esc(shelfPlain(ins.opportunity))}</small>`:''}</li>`).join('');
     const missing=(card.missing||[]);
+    const applies=card.explanation.filter(s=>s.applies).length;
     const petals=(card.sub_petals||[]).map(p=>`<button type="button" class="е03-shelf-petal" data-f03-shelf="${esc(p.direction_key)}" aria-pressed="${p.direction_key===state.decisionGroup}">${esc(p.label)}</button>`).join('');
     return `<article class="е03-shelf-card ${esc(card.status)} ${active?'is-active':''}" data-shelf="${esc(card.shelf_key)}">
       <header><h4>${esc(card.label)}</h4><span class="е03-shelf-status ${esc(card.status)}">${esc(SHELF_STATUS_LABEL[card.status]||card.status)}</span></header>
-      <p class="е03-shelf-head"><b>${esc(card.assessment_label||'не встановлено')}</b><em title="Кількість записів доказу на цій полиці. Це НЕ гривні.">+${esc(card.evidence_count)} записів доказу</em></p>
-      <p class="е03-shelf-sentence">${esc(card.headline||'')}</p>
-      <section class="е03-shelf-money"><h5>Гроші полиці · кожне читання окремо</h5>${shown.length?`<ul>${shown.map(shelfReadingMarkup).join('')}</ul>${rest>0?`<small>…ще ${rest} читань у розборі напряму</small>`:''}`:'<p class="е03-shelf-none">Грошових читань для цього сезону немає. Це не нуль і не відсутність втрат — читання не розраховано.</p>'}</section>
-      <section class="е03-shelf-insights"><h5>Інсайти</h5>${insights?`<ul>${insights}</ul>`:'<p class="е03-shelf-none">Інсайтів немає: бракує тлумачень із доказом.</p>'}</section>
+      <div class="е03-shelf-top">${shelfHero(hero)}<div class="е03-shelf-assess"><b>${esc(card.assessment_label||'не встановлено')}</b><em title="Кількість записів доказу на цій полиці. Це НЕ гривні.">${esc(card.evidence_count)} доказів</em></div></div>
+      ${top.length?`<ul class="е03-shelf-readings">${top.map(shelfReadingMarkup).join('')}</ul>`:''}
+      <div class="е03-shelf-chips">${quiet.length?`<span class="е03-chip grey">${esc(quiet.length)} без числа</span>`:''}${missing.length?`<span class="е03-chip amber">бракує ${esc(missing.length)}</span>`:''}${(card.insights||[]).length?`<span class="е03-chip green">інсайтів ${esc(card.insights.length)}</span>`:''}</div>
       <div class="е03-shelf-petals">${petals}</div>
-      <details class="е03-shelf-more"><summary>Пояснення · ${card.explanation.filter(s=>s.applies).length} із ${card.explanation.length} слотів</summary>${card.explanation.map(shelfSlotMarkup).join('')}</details>
-      <details class="е03-shelf-more"><summary>Чого бракує · ${missing.length}</summary>${missing.length?`<ul class="е03-shelf-missing">${missing.slice(0,10).map(m=>`<li><b>${esc(m.label)}</b>${m.what_to_do?`<small>${esc(m.what_to_do)}</small>`:''}${m.consequence?`<small>${esc(m.consequence)}</small>`:''}</li>`).join('')}</ul>`:'<p class="е03-shelf-none">Названих прогалин немає.</p>'}</details>
-      <details class="е03-shelf-more"><summary>Можливі інструменти · ${(card.instruments||[]).length} · не припис</summary><ul class="е03-shelf-instruments">${(card.instruments||[]).map(shelfInstrumentMarkup).join('')}</ul><small>Перелік показує, що взагалі можливо на цій полиці. Вибір дії й її параметри належать плануванню, яке тут не викликається.</small></details>
-      <button type="button" class="е03-shelf-open" data-f03-shelf="${esc(card.main_direction_key)}">Докладний розбір напряму →</button>
+      <details class="е03-shelf-more"><summary>Детальніше</summary>
+        <section><h5>Гроші полиці · кожне читання окремо</h5>${rest.length?`<ul class="е03-shelf-readings">${rest.map(shelfReadingMarkup).join('')}</ul>`:readings.length?'<p class="е03-shelf-none">Усі читання показано вище.</p>':'<p class="е03-shelf-none">Грошових читань немає. Це не нуль — читання не розраховано.</p>'}</section>
+        <section class="е03-shelf-insights"><h5>Інсайти</h5>${insights?`<ul>${insights}</ul>`:'<p class="е03-shelf-none">Бракує тлумачень із доказом.</p>'}</section>
+        <section><h5>Пояснення · ${applies} із ${card.explanation.length} слотів</h5>${card.explanation.map(shelfSlotMarkup).join('')}</section>
+        <section><h5>Чого бракує · ${missing.length}</h5>${missing.length?`<ul class="е03-shelf-missing">${missing.slice(0,10).map(m=>`<li><b>${esc(shelfPlain(m.label))}</b>${m.what_to_do?`<small>${esc(shelfPlain(m.what_to_do))}</small>`:''}${m.consequence?`<small>${esc(shelfPlain(m.consequence))}</small>`:''}</li>`).join('')}</ul>`:'<p class="е03-shelf-none">Названих прогалин немає.</p>'}</section>
+        <section><h5>Можливі інструменти · ${(card.instruments||[]).length} · не припис</h5><ul class="е03-shelf-instruments">${(card.instruments||[]).map(shelfInstrumentMarkup).join('')}</ul></section>
+      </details>
+      <button type="button" class="е03-shelf-open" data-f03-shelf="${esc(card.main_direction_key)}">Розбір напряму →</button>
     </article>`;
   }
   function shelfVersionMarkup(payload,p){
@@ -3913,16 +3953,17 @@ window.Фактор03 = (() => {
     const label=last?.label||'оцінка збережена автоматично при відкритті когорти';
     const flag=rec.state||'NEVER_RECALCULATED_BY_THE_JOURNAL';
     const changed=(rec.changed_since_last||[]).join(', ');
-    const contour=p?outline(p):'<span>Контур не передано</span>';
-    return `<div class="е03-shelf-version ${esc(String(flag).toLowerCase())}"><div class="е03-shelf-contour" aria-label="Міні-контур поля">${contour}</div><div><b>Розраховано станом на ${esc(when?String(when).slice(0,16).replace('T',' '):'— не записано')}</b><span>${esc(label)} · знімок ${esc(payload?.data_snapshot_id||'—')}</span><em class="е03-shelf-flag">${esc(SHELF_RECALC_LABEL[flag]||flag)}${changed?`: ${esc(changed)}`:''}</em></div><small>${esc(pr.atom_count??'—')} атомів · ${esc(pr.interpretation_count??'—')} тлумачень · нічого не перераховується мовчки</small></div>`;
+    const contour=p?outline(p):'';
+    const service=`${label} · знімок ${payload?.data_snapshot_id||'—'} · ${pr.atom_count??'—'} атомів · ${pr.interpretation_count??'—'} тлумачень`;
+    return `<div class="е03-shelf-version ${esc(String(flag).toLowerCase())}" title="${esc(service)}"><div class="е03-shelf-contour" aria-label="Міні-контур поля">${contour}</div><b>Розраховано станом на ${esc(when?String(when).slice(0,16).replace('T',' '):'— не записано')}</b><em class="е03-shelf-flag">${esc(SHELF_RECALC_LABEL[flag]||flag)}${changed?`: ${esc(changed)}`:''}</em><small>Гроші полиць не додаються ні в рядок, ні в підсумок</small></div>`;
   }
   function shelfCardsMarkup(payload,season,p){
     const cards=shelfSeasonCards(payload,season);
     if(!cards){
       const why=payload?.atoms_projection?.why;
-      return `<section class="е03-shelves"><p class="е03-shelves-hold">Шість полиць для цього сезону не спроєктовано${why?`: ${esc(why)}`:''}. Девʼять напрямів доступні в схемі нижче.</p></section>`;
+      return `<section class="е03-shelves"><p class="е03-shelves-hold">Шість полиць для цього сезону не спроєктовано${why?`: ${esc(shelfPlain(why))}`:''}. Девʼять напрямів доступні в схемі нижче.</p></section>`;
     }
-    return `<section class="е03-shelves" aria-label="Шість полиць поля">${shelfVersionMarkup(payload,p)}<div class="е03-shelf-grid">${cards.map(c=>shelfCardMarkup(c,c.direction_keys.includes(state.decisionGroup))).join('')}</div><p class="е03-shelves-foot">Гроші шести полиць не додаються ні в рядок, ні в підсумок: кожне читання має свій сенс, свою базу порівняння й свою ціну культури. Вода й точне управління — обмеження й спосіб виконання, не власники грошей.</p></section>`;
+    return `<section class="е03-shelves" aria-label="Шість полиць поля">${shelfVersionMarkup(payload,p)}<div class="е03-shelf-grid">${cards.map(c=>shelfCardMarkup(c,c.direction_keys.includes(state.decisionGroup))).join('')}</div></section>`;
   }
   function newWorkspace() {
     if(state.tab!=='money')return '';

@@ -1040,15 +1040,13 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
    дев'яти пелюсток. Статус картки — support · partial · unknown. Гроші —
    список окремих читань, без суми. На 1366×768 — вертикальна прокрутка. */
 .е03-shelves{margin:0 0 14px}
-.е03-shelf-version{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;padding:10px 14px;border:1px solid #dbe4d6;border-radius:12px;background:#f7faf5;margin-bottom:12px}
-.е03-shelf-version>div b{display:block;color:#1d3a2c;font-size:13px}
-.е03-shelf-version>div span{display:block;color:#5f6c5d;font-size:11px;margin-top:2px}
-.е03-shelf-version>div em{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:99px;font-style:normal;font-size:10.5px;background:#edf2e8;color:#526b52}
+.е03-shelf-version{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 14px;border:1px solid #dbe4d6;border-radius:12px;background:#f7faf5;margin-bottom:12px}
+.е03-shelf-version>b{color:#1d3a2c;font-size:13px}
+.е03-shelf-version>em{padding:3px 10px;border-radius:99px;font-style:normal;font-size:11px;font-weight:600;background:#edf2e8;color:#526b52}
 .е03-shelf-version.stale_inputs_changed em{background:#fff3d6;color:#8a6a1f}
 .е03-shelf-version.fresh em{background:#e4f2dd;color:#2f6a36}
-.е03-shelf-version>small{grid-column:1/-1;color:#7a8678;font-size:10px}
-.е03-shelf-contour svg{width:64px;height:64px;display:block}
-.е03-shelf-contour span{display:block;font-size:9px;color:#8a978a;line-height:1.3}
+.е03-shelf-version>small{margin-left:auto;color:#7a8678;font-size:11px}
+.е03-shelf-contour svg{width:34px;height:34px;display:block}
 .е03-shelf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
 @media(max-width:1360px){.е03-shelf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.е03-shelf-grid{grid-template-columns:1fr}.е03-shelf-version{grid-template-columns:1fr}}
@@ -1095,3 +1093,31 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 .е03-shelves-foot,.е03-shelves-hold{margin:10px 2px 0;color:#71806d;font-size:10.5px;line-height:1.5}
 .е03-nine-scheme{margin:0 0 12px;border:1px solid #e1e9db;border-radius:12px;background:#fbfcf9;padding:8px 12px}
 .е03-nine-scheme>summary{cursor:pointer;color:#466642;font-weight:700;font-size:12px;padding:4px 0}
+
+/* Візуальний стандарт 20.10.2026: одне велике число, оцінка поруч, решта —
+   чипами й у «Детальніше». */
+.е03-shelf-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:10px}
+.е03-shelf-hero b{display:block;font:700 24px/1.1 var(--ff-числа,ui-monospace,monospace);letter-spacing:-.5px;color:#3f5243}
+.е03-shelf-hero span{display:block;margin-top:3px;color:#6f7e6d;font-size:11px}
+.е03-shelf-hero.minus b{color:#a2412f}.е03-shelf-hero.plus b{color:#2f6a2a}.е03-shelf-hero.empty b{color:#a7b2a5}
+.е03-shelf-assess{text-align:right}
+.е03-shelf-assess b{display:block;color:#2f4a36;font-size:12.5px}
+.е03-shelf-assess em{font-style:normal;color:#7a8678;font-size:10.5px}
+.е03-shelf-readings{list-style:none;margin:8px 0 0;padding:0}
+.е03-shelf-card>.е03-shelf-readings .е03-shelf-reading small{display:none}
+.е03-shelf-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;min-height:4px}
+.е03-chip{border-radius:99px;padding:2px 9px;font-size:10.5px;font-weight:600}
+.е03-chip.grey{background:#f0f1ec;color:#6d746a}.е03-chip.amber{background:#fff3d6;color:#8a6a1f}.е03-chip.green{background:#e4f2dd;color:#2f6a36}
+.е03-shelf-more section{margin-top:8px}
+.е03-shelf-card{display:flex;flex-direction:column}
+.е03-shelf-grid{align-items:stretch}.е03-shelf-card>.е03-shelf-more{margin-bottom:10px}.е03-shelf-open{margin-top:auto}
+.е03-shelf-card .е03-shelf-petals{margin-bottom:2px}
+.е03-shelf-top{flex-direction:column;align-items:stretch;gap:4px}
+.е03-shelf-hero b{white-space:nowrap;font-size:22px}
+.е03-shelf-assess{display:flex;align-items:baseline;justify-content:space-between;text-align:left}
+.е03-shelf-assess b{font-size:12px;font-weight:600}
+.е03-shelf-card .е03-shelf-petals{gap:4px;margin-top:8px}
+.е03-shelf-card .е03-shelf-petal{font-size:10.5px;padding:2px 8px;line-height:1.5}
+.е03-shelf-card .е03-shelf-petal[aria-pressed="true"]{background:#e4f2dd;border-color:#86aa7b;color:#245026}
+.е03-shelf-card .е03-shelf-open{width:auto;align-self:flex-start;border:0;background:none;padding:4px 0;color:#2f6a36;font-size:12px;font-weight:700;cursor:pointer}
+.е03-shelf-card .е03-shelf-open:hover{text-decoration:underline}
