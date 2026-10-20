@@ -3977,6 +3977,31 @@ window.Фактор03 = (() => {
     const role=i.role_label||i.shelf_role_label||'';
     return `<li><b>${esc(i.display_name)}</b><span>${esc(role)}${i.decision_owner&&i.shelf_role!=='DECISION'?` · рішення ухвалює полиця «${esc(i.decision_owner)}»`:''}</span><small>${esc(readiness)}${i.why?` · ${esc(shelfPlain(i.why))}`:''}</small></li>`;
   }
+  // Свій вид полиці (план §7; C5): D1 — стан 2×2, D2 — дата проти вікна.
+  // Лише показ уже порахованого; порожнє названо, а не намальовано.
+  function shelfVisualMarkup(v){
+    if(!v)return '';
+    if(v.kind==='d1_grid'){
+      const cell=c=>{
+        if(c.state!=='NUMBER')return `<td class="е03-vis-none" title="${esc(shelfPlain(c.why_no_number||'читання немає'))}">—</td>`;
+        const money=shelfSigned(c.uah_per_ha,'грн/га',c.sign),t=shelfSigned(c.t_ha,'т/га',c.sign);
+        const tone=c.sign==='NEGATIVE'?'minus':c.sign==='POSITIVE'?'plus':'flat';
+        return `<td class="е03-vis-${tone}">${esc(money||t)}</td>`;
+      };
+      return `<table class="е03-vis-grid"><thead><tr><th></th><th>минуле</th><th>майбутнє</th></tr></thead><tbody>${(v.rows||[]).map(r=>`<tr><th>${esc(r.label)}</th>${r.cells.map(cell).join('')}</tr>`).join('')}</tbody></table>`;
+    }
+    if(v.kind==='d2_window'){
+      if(!v.window)return `<div class="е03-vis-window none"><span class="е03-chip grey">вікно сівби не встановлено</span>${v.factual?`<small>посів ${esc(v.factual.slice(8,10)+'.'+v.factual.slice(5,7))}</small>`:''}</div>`;
+      const d=x=>Date.parse(x)/864e5, [a,c,ce,b]=v.window.map(d), lo=a-12, hi=b+12, pos=x=>Math.max(0,Math.min(100,(x-lo)/(hi-lo)*100));
+      const f=v.factual?d(v.factual):null, fav=v.soy_weather_favourable_from?d(v.soy_weather_favourable_from):null;
+      const dm=x=>x.slice(8,10)+'.'+x.slice(5,7);
+      return `<div class="е03-vis-window" title="вікно ${esc(dm(v.window[0]))}–${esc(dm(v.window[3]))}, ядро ${esc(dm(v.window[1]))}–${esc(dm(v.window[2]))}">
+        <div class="е03-vis-track"><i class="acc" style="left:${pos(a)}%;width:${pos(b)-pos(a)}%"></i><i class="core" style="left:${pos(c)}%;width:${Math.max(1.5,pos(ce)-pos(c))}%"></i>${fav!==null?`<i class="fav" style="left:${pos(fav)}%" title="тепло ґрунту сприятливе з ${esc(dm(v.soy_weather_favourable_from))}"></i>`:''}${f!==null?`<b style="left:${pos(f)}%"></b>`:''}</div>
+        <div class="е03-vis-labels"><span>${esc(dm(v.window[0]))}</span>${f!==null?`<strong>посів ${esc(dm(v.factual))}</strong>`:'<em>дати сівби немає</em>'}<span>${esc(dm(v.window[3]))}</span></div>
+        ${v.soy_cold_risk?'<span class="е03-chip amber">холодний ризик</span>':''}</div>`;
+    }
+    return '';
+  }
   function shelfCardMarkup(card,active){
     const readings=(card.money?.readings||[]);
     // Кожне читання показано рівно один раз: головне — великим числом,
@@ -3992,6 +4017,7 @@ window.Фактор03 = (() => {
     return `<article class="е03-shelf-card ${esc(card.status)} ${active?'is-active':''}" data-shelf="${esc(card.shelf_key)}">
       <header><h4>${esc(card.label)}</h4><span class="е03-shelf-status ${esc(card.status)}">${esc(SHELF_STATUS_LABEL[card.status]||card.status)}</span></header>
       <div class="е03-shelf-top">${shelfHero(hero)}<div class="е03-shelf-assess"><b>${esc(card.assessment_label||'не встановлено')}</b><em title="Кількість записів доказу на цій полиці. Це НЕ гривні.">${esc(card.evidence_count)} доказів</em></div></div>
+      ${shelfVisualMarkup(card.visual)}
       ${top.length?`<ul class="е03-shelf-readings">${top.map(shelfReadingMarkup).join('')}</ul>`:''}
       <div class="е03-shelf-chips">${quiet.length?`<span class="е03-chip grey">${esc(quiet.length)} без числа</span>`:''}${missing.length?`<span class="е03-chip amber">бракує ${esc(missing.length)}</span>`:''}${(card.insights||[]).length?`<span class="е03-chip green">інсайтів ${esc(card.insights.length)}</span>`:''}</div>
       <div class="е03-shelf-petals">${petals}</div>

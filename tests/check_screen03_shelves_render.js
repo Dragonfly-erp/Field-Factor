@@ -44,9 +44,14 @@ const nutrition=card('живлення','Живлення','support','nutrition'
   missing:[{label:'протокол, датований до сезону',what_to_do:'Заповнити запис у формі прийому даних.',kind:'OUTSIDE_APPROVED_MODEL'}],
   instruments:[{action_id:'action.correct_phosphorus',display_name:'Скоригувати фосфор',shelf_role:'DECISION',shelf_role_label:'тут ухвалюється рішення',role_label:'коригувати після перевірки',is_register_only:false,decision_owner:'живлення',why:'рівень нижче порогу'},
     {action_id:'action.calibrate_application_equipment',display_name:'Відкалібрувати техніку внесення',shelf_role:'SPATIAL_EXECUTION',shelf_role_label:'спосіб виконання',is_register_only:true,decision_owner:null}]});
+const hybridVisual={kind:'d1_grid',rows:[
+  {label:'Норма висіву',cells:[{pole:'минуле',state:'NUMBER',t_ha:-0.12,uah_per_ha:null,sign:'NEGATIVE'},{pole:'майбутнє',state:'NO_NUMBER',why_no_number:'модель поза опорою'}]},
+  {label:'Гібрид / сорт',cells:[{pole:'минуле',state:'NO_READING'},{pole:'майбутнє',state:'NUMBER',uah_per_ha:446,t_ha:0.06,sign:'POSITIVE'}]}]};
+const sowingVisual={kind:'d2_window',window:['2025-04-20','2025-04-20','2025-05-01','2025-05-10'],factual:'2025-04-28',
+  class:'ACCEPTABLE',soy_weather_favourable_from:'2025-04-22',soy_cold_risk:false};
 const cards=[card('ротація','Ротація та вибір культури','unknown','rotation',['rotation']),
-  card('гібрид','Гібрид / сорт і норма висіву','support','hybrid',['hybrid']),
-  card('сівба','Сівба та строки','partial','sowing',['sowing','water']),nutrition,
+  card('гібрид','Гібрид / сорт і норма висіву','support','hybrid',['hybrid'],{visual:hybridVisual}),
+  card('сівба','Сівба та строки','partial','sowing',['sowing','water'],{visual:sowingVisual}),nutrition,
   card('захист','Захист','support','protection',['protection','precision']),
   card('обробіток','Обробіток і трафік','support','tillage',['tillage','water'])];
 const payload={data_snapshot_id:'еталон-тест',assessment_revision:{recorded_at:'2026-10-20T09:01:33+00:00'},
@@ -86,6 +91,14 @@ assert.equal((html.match(/data-f03-shelf="/g)||[]).length,6+cards.reduce((n,c)=>
 assert.ok(!html.includes('data-f03-group'),'shelf cards never pretend to be the nine petal buttons');
 assert.match(html,/aria-pressed="true"/,'the active direction is marked on its sub-petal');
 
+// C5 · свій вид полиці: 2×2 D1 і вікно D2 з датою сівби.
+assert.match(html,/class="е03-vis-grid"/,'D1 shelf draws its 2×2 grid');
+assert.match(html,/−0,12 т\/га/,'a D1 cell shows its signed reading');
+assert.match(html,/е03-vis-none" title="модель поза опорою">—/,'an absent D1 cell is a named dash, not zero');
+assert.match(html,/class="е03-vis-window"/,'D2 shelf draws the sowing window');
+assert.match(html,/посів 28\.04/,'the factual sowing date is marked on the window');
+assert.match(html,/тепло ґрунту сприятливе з 22\.04/,'soy weather favourability is shown');
+assert.ok(!/холодний ризик/.test(html),'no cold-risk chip without cold risk');
 const hold=ctx.shelfCardsMarkup({atoms_projection:{state:'PROJECTION_FAILED',why:'тест'}},season,null);
 assert.match(hold,/не спроєктовано: тест/,'a failed projection is reported, not faked');
 assert.equal((hold.match(/е03-shelf-card/g)||[]).length,0,'no cards without a projection');

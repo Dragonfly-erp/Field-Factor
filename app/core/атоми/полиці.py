@@ -386,6 +386,45 @@ def d_role(д, к):
     return {"role": д.get("role"), "why": д.get("why"), "conditions": д.get("conditions"), "direction_key": к}
 
 
+def _візуал(п, напрями_сезону, тл):
+    """Свій вид полиці (план §7; план робочого фактора, C5) — лише з наявних даних.
+
+    Гібрид / норма: стан 2×2 D1 (норма й гібрид × минуле й майбутнє).
+    Сівба: дата сівби проти вікна D2 (і погодна сприятливість для сої).
+    Нічого не рахує: бере вже пораховані тлумачення й присуд вікна.
+    """
+    if п["головний"] == "hybrid":
+        рядки = []
+        for складова, підпис in (("норма висіву", "Норма висіву"), ("гібрид / сорт", "Гібрид / сорт")):
+            клітини = []
+            for полюс in ("минуле", "майбутнє"):
+                відповідні = [т for т in тл if т.get("direction_key") == "hybrid"
+                              and str(т.get("condition") or "").startswith(складова)
+                              and ("читання %s" % полюс) in str(т.get("condition") or "")]
+                з_числом = next((т for т in відповідні if т.get("uah_per_ha") is not None or т.get("t_ha") is not None), None)
+                т = з_числом or (відповідні[0] if відповідні else None)
+                клітини.append({"pole": полюс,
+                                "uah_per_ha": (т or {}).get("uah_per_ha"), "t_ha": (т or {}).get("t_ha"),
+                                "sign": (т or {}).get("sign"),
+                                "state": "NUMBER" if з_числом else "NO_NUMBER" if т else "NO_READING",
+                                "why_no_number": (т or {}).get("why_no_number") if not з_числом else None})
+            рядки.append({"label": підпис, "cells": клітини})
+        return {"kind": "d1_grid", "rows": рядки, "readings_are_not_summed": True}
+    if п["головний"] == "sowing":
+        ka = (напрями_сезону.get("sowing") or {}).get("component_assessments") or {}
+        проєкція = ka.get("d2_client_projection") or {}
+        j = проєкція.get("J") or {}
+        вікно = [j.get(к) for к in ("assessed_acceptable_from", "assessed_core_from",
+                                    "assessed_core_to", "assessed_acceptable_to")]
+        return {"kind": "d2_window",
+                "window": вікно if all(вікно) else None,
+                "factual": (проєкція.get("sowing_date") or {}).get("factual_single_day"),
+                "class": j.get("class"),
+                "soy_weather_favourable_from": j.get("soy_weather_favourable_from"),
+                "soy_cold_risk": j.get("soy_cold_risk")}
+    return None
+
+
 def картка(п, payload, с, зібране, за_ід):
     напрями_сезону = {н.get("direction_key"): н for н in с.get("directions") or []}
     тл = тлумачення_сезону(payload, с, зібране["interpretations"])
@@ -416,6 +455,7 @@ def картка(п, payload, с, зібране, за_ід):
         "headline": підсумок.get("sentence") or І.заголовок_полиці(п, головний, гроші),
         "money": гроші,
         "explanation": _пояснення(п, payload, с, напрями_сезону, тл, атоми_сезону),
+        "visual": _візуал(п, напрями_сезону, свої_тл),
         "insights": інс,
         "missing": бракує,
         "instruments": інстр,

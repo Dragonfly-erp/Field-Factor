@@ -1138,3 +1138,19 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 .е03-recalc-banner b{font-weight:650}
 .е03-recalc-banner button{margin-left:auto;border:0;border-radius:8px;background:#8a6a1f;color:#fff;font-weight:700;font-size:12.5px;padding:8px 14px;cursor:pointer}
 .е03-recalc-banner.running{background:#eef3fb;border-color:#c9d8ef;color:#2f4f7a}
+/* Свій вид полиці (C5): 2×2 D1 і вікно D2. */
+.е03-vis-grid{width:100%;border-collapse:collapse;margin-top:8px;font-size:11px}
+.е03-vis-grid th{font-weight:600;color:#6f7e6d;text-align:left;padding:3px 4px;font-size:10.5px}
+.е03-vis-grid thead th{text-align:right}
+.е03-vis-grid td{text-align:right;padding:4px 6px;border-radius:6px;font-family:var(--ff-числа,ui-monospace,monospace);background:#f7f9f4}
+.е03-vis-grid td.е03-vis-minus{color:#a2412f;background:#fdeee9}.е03-vis-grid td.е03-vis-plus{color:#2f6a2a;background:#eaf5e4}
+.е03-vis-grid td.е03-vis-none{color:#a7b2a5}
+.е03-vis-window{margin-top:10px}
+.е03-vis-track{position:relative;height:12px;border-radius:99px;background:#eef1ea}
+.е03-vis-track i{position:absolute;top:0;bottom:0;border-radius:99px}
+.е03-vis-track i.acc{background:#d7e8cd}.е03-vis-track i.core{background:#7fb26f}
+.е03-vis-track i.fav{width:3px;background:#2f4f7a;border-radius:0}
+.е03-vis-track b{position:absolute;top:-4px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:#1d3a2c}
+.е03-vis-labels{display:flex;justify-content:space-between;margin-top:4px;font-size:10.5px;color:#6f7e6d}
+.е03-vis-labels strong{color:#1d3a2c}
+.е03-vis-window .е03-chip{display:inline-block;margin-top:6px}
