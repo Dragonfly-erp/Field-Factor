@@ -1,0 +1,261 @@
+[FieldFactor · копія джерела із серпневого хендофу Agroplace (24–26.08.2026). ЧЕРНЕТКА-ДЖЕРЕЛО, НЕ АВТОРИТЕТ: не є погодженням, контрактом чи порядком робіт. Ідентифікатори господарства-пілота замасковано. SHA-256 оригіналу: a4d73e1fc006d5a617162c7d746efd1938e176e9fbda4590bfa3749e39af4415. Опис теки — ЩО_ТУТ.md, перелік — ІНДЕКС.md.]
+
+Початковий порядок був буквально такий:
+
+FINAL OWNER RESOLUTION → 16 SIGNAL CONTRACTS → FINAL SIGNAL REGISTRY → METHOD/PARAMETER REGISTRY → CONTEXTUAL MECHANISM REGISTRY → SHARED LINEAGE / DOUBLE-COUNTING → DATA REQUIREMENTS + DATA OWNERS → LIFECYCLE → MODELLED/PROXY/UNKNOWN REGISTER → ГОСПОДАРСТВО-ПІЛОТ v0.2 → CROSS-SIGNAL GOLDEN CASES → BOUNDED IMPLEMENTATION → SCREEN 03.
+
+1. Пакет №1 — Signal Contract Package — ГОТОВИЙ
+
+Це 17 документів:
+
+FIELD_FACTOR_V1_FINAL_RESOLUTION_SWEEP_2026-08-25.md
+16 документів FIELD_FACTOR_V1_SIGNAL_01...16_*.md
+
+Тобто:
+CORE_A ... CORE_E + MEM_A ... MEM_E.
+
+Цей пакет визначає що означає кожен із 16 сигналів окремо: canonical question, facets, states, evidence, UNKNOWN, methods, causal boundaries, data gaps, implementation delta. Він уже закриває architecture/contract layer.
+
+2. Пакет №2 — Field Factor System Assembly Package
+
+Ось це зараз наша головна робота.
+
+У ньому має бути 7 документів.
+
+2.1 FIELD_FACTOR_V1_FINAL_SIGNAL_REGISTRY_2026-08-25.md
+
+ГОТОВИЙ.
+
+Зводить 16 контрактів у один implementation-facing registry:
+
+signal → facets → states → methods → parameters → maturity → lineage → consumers → gaps → implementation delta.
+
+Це індекс усієї системи, а не нова теорія.
+
+2.2 FIELD_FACTOR_V1_METHOD_PARAMETER_REGISTRY_2026-08-25.md
+
+ПОТРІБЕН.
+
+В одному місці фіксує всю математику і всі load-bearing constants:
+
+method ID;
+parameter ID;
+формула/алгоритм;
+threshold;
+джерело;
+authority;
+version;
+applicability;
+REFERENCE / PROVISIONAL_LOCAL / MODELLED / OWNER_DECLARED / UNKNOWN.
+
+Сюди мають потрапити, наприклад, MEM_C 3+ seasons, MEM_D anchors, soil/water thresholds, historical weather classifier тощо. Мета — жодної прихованої цифри в коді.
+
+2.3 FIELD_FACTOR_V1_CONTEXTUAL_MECHANISM_REGISTRY_2026-08-25.md
+
+ПОТРІБЕН.
+
+Це міст між persistent Field Factor і decision engines:
+
+Field Factor facet × candidate/crop/phase/weather/task → named mechanism → Force / Gate / UNKNOWN.
+
+Наприклад:
+
+RETURN_INTERVAL_PRESSURE
+DISEASE_RECURRENCE_PRESSURE
+CARRYOVER_PLANTBACK
+WEED_SELECTION_PRESSURE_HISTORY
+NUTRIENT_RESPONSE_LOCAL
+
+Для кожного: inputs, causal story, applicability, mapping, falsifier, consumer.
+
+2.4 FIELD_FACTOR_V1_SHARED_LINEAGE_DOUBLE_COUNTING_REGISTRY_2026-08-25.md
+
+ПОТРІБЕН.
+
+Закриває один із найнебезпечніших ризиків — подвійний облік одного причинного факту.
+
+Наприклад:
+
+texture + CEC proxy;
+rotation repeat + return interval;
+host continuity + disease recurrence;
+product + AI + MoA;
+model output + його inputs;
+MEM_D yield outcome + той самий outcome у MEM_E.
+
+Головне правило:
+
+ONE LINEAGE = ONE CAUSAL VOICE.
+
+2.5 FIELD_FACTOR_V1_DATA_REQUIREMENTS_AND_OWNERS_2026-08-25.md
+
+ПОТРІБЕН.
+
+Для кожного load-bearing facet:
+
+required input → best source → fallback → origin → owner → required coverage → Data Gap → acquisition path.
+
+Це каже будівельнику звідки реально брати дані, а не лише як їх рахувати.
+
+2.6 FIELD_FACTOR_V1_LIFECYCLE_STATE_TRANSITION_CONTRACT_2026-08-25.md
+
+ПОТРІБЕН.
+
+Фіксує життя Field Factor state:
+
+RECALCULATE → CANDIDATE → DELTA vs CURRENT → HUMAN CONFIRM → CURRENT → SNAPSHOT
+
+плюс:
+
+override / effective state / reason / version / RESET.
+
+Критично: raw evidence не переписується.
+
+2.7 FIELD_FACTOR_V1_MODELLED_PROXY_UNKNOWN_REGISTER_2026-08-25.md
+
+ПОТРІБЕН.
+
+Один cross-system register:
+
+MEASURED
+DERIVED
+MODELLED
+PROXY
+DECLARED
+UNKNOWN
+open conflicts
+
+Його задача — не допустити model laundering, коли proxy/modelled тихо стає measured truth.
+
+Отже System Assembly зараз:
+
+1/7 готово.
+6 документів ще треба.
+
+3. Пакет №3 — Validation / Calculation Package
+
+Після цих шести документів ще не віддаємо кодеру одразу.
+
+Початковий план вимагав два докази.
+
+3.1 ГОСПОДАРСТВО-ПІЛОТ v0.2 Recalculation
+
+Потрібен результат перерахунку 21 поля за новою системою:
+
+правильні 16 signals;
+facets;
+provenance;
+maturity;
+UNKNOWN;
+identity;
+conflicts;
+reference sets;
+без вигаданих значень.
+
+Причому це має бути не лише prose-документ. Потрібні:
+
+машинний recalculation output + короткий audit/report.
+
+Не треба насильно робити 21/21 поля “заповненими”. UNKNOWN — нормальний результат.
+
+Я б назвав report:
+
+FIELD_FACTOR_V1_ГОСПОДАРСТВО-ПІЛОТ_V0_2_RECALCULATION_REPORT_2026-08-25.md
+
+3.2 FIELD_FACTOR_V1_CROSS_SIGNAL_GOLDEN_CASES_2026-08-25.md
+
+ПОТРІБЕН.
+
+Перевіряє не окремі signals, а їх взаємодію:
+
+same lineage через кілька signals;
+critical UNKNOWN;
+conflict;
+proxy + measured;
+same field / different crop;
+same field / different hybrid;
+carryover + resistance;
+weed + Protection;
+MEM_D + MEM_E same outcomes;
+commerce firewall.
+
+Це фінальний доказ, що зібрана система не ламається між сигналами.
+
+4. Пакет №4 — Build Handoff Package
+
+І тільки після Package 2 + Package 3 ми робимо один фінальний документ для виконавця.
+
+Я б назвав:
+
+FIELD_FACTOR_V1_IMPLEMENTATION_HANDOFF_2026-08-25.md
+
+Він не створює нової логіки. Це wrapper над уже прийнятими документами:
+
+exact canonical docs;
+exact 16 signals;
+final registry;
+methods/parameters;
+mechanisms;
+lineage;
+data contracts;
+lifecycle;
+maturity/UNKNOWN;
+ГОСПОДАРСТВО-ПІЛОТ v0.2 proof;
+cross-signal GCs;
+live runtime delta;
+exact files/modules to change;
+acceptance tests;
+implementation batches;
+explicit prohibitions.
+
+Саме цей документ можна сказати Claude Code:
+
+Ось завершений Field Factor v1. Побудуй його.
+
+5. Screen 03 — НЕ треба завершувати до передачі engine на build
+
+Це важлива деталь.
+
+Початковий план прямо каже:
+
+CROSS-SIGNAL GOLDEN CASES → BOUNDED IMPLEMENTATION → SCREEN 03.
+
+Тому я не став би зараз змішувати Screen 03 із контрактним пакетом.
+
+Спочатку runtime Field Factor має відповідати контракту. Потім окремий:
+
+FIELD_FACTOR_V1_SCREEN03_HANDOFF
+
+для UI/visualization:
+
+без universal score;
+provenance;
+uncertainty;
+UNKNOWN;
+causal explanation;
+contextual tentacles.
+Отже, що нам реально залишилось ДО ПЕРЕДАЧІ НА ПОБУДОВУ
+
+FIELD_FACTOR_V1_FINAL_SIGNAL_REGISTRY уже готовий.
+
+Залишилось 9 основних deliverables:
+
+Method / Parameter Registry
+Contextual Mechanism Registry
+Shared Lineage / Double-Counting Registry
+Data Requirements + Data Owners
+Lifecycle / State Transition Contract
+Modelled / Proxy / UNKNOWN Register
+ГОСПОДАРСТВО-ПІЛОТ v0.2 recalculation + audit report
+Cross-Signal Golden Cases
+Final Implementation Handoff
+
+Після №9 — можна віддавати Field Factor engine на bounded implementation.
+
+Моя рекомендація
+
+Не робити зараз “великий пакет одним махом”. Ідемо рівно по початковому плану.
+
+Наступний документ — METHOD / PARAMETER REGISTRY.
+
+Після кожного документа — наш короткий review і тільки тоді наступний. Це найменший ризик знову роз'їхатися в логіці.
