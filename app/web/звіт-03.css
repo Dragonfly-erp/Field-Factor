@@ -1121,3 +1121,15 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 .е03-shelf-card .е03-shelf-petal[aria-pressed="true"]{background:#e4f2dd;border-color:#86aa7b;color:#245026}
 .е03-shelf-card .е03-shelf-open{width:auto;align-self:flex-start;border:0;background:none;padding:4px 0;color:#2f6a36;font-size:12px;font-weight:700;cursor:pointer}
 .е03-shelf-card .е03-shelf-open:hover{text-decoration:underline}
+/* Візуальний стандарт: сценарії — плитки «назва · ΔY · гроші», умови в розгортці. */
+.е03-scenarios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.е03-scenarios>h4,.е03-scenarios>p{grid-column:1/-1;margin:0}
+.е03-scenarios>p{color:#71806d;font-size:11px}
+.е03-scenarios>article{display:flex;flex-direction:column;gap:6px;margin:0;padding:12px 14px;border:1px solid #dbe4d6;border-radius:12px;background:#fff}
+.е03-scenarios>article>div:first-child{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.е03-scenarios>article>div:first-child span{flex:none;border-radius:99px;padding:2px 8px;font-size:10px;background:#f0f1ec;color:#6d746a}
+.е03-scenarios>article>strong:first-of-type{font:700 20px/1.2 var(--ff-числа,ui-monospace,monospace);color:#2f4a36}
+.е03-scenario-more{order:3;font-size:11px;color:#5f6c5d}
+.е03-scenario-more summary{cursor:pointer;color:#466642;font-weight:700}
+.е03-scenario-more>*:not(summary){margin-top:6px}
+@media(max-width:1100px){.е03-scenarios{grid-template-columns:1fr}}
