@@ -102,12 +102,15 @@ def відпечатки(корінь, farm):
         if not os.path.exists(шлях):
             шлях = os.path.join(корінь, str(відносний))
         погода[роль] = _sha_файла(шлях)
+    # CSV метеоточок — джерело добового ряду (B4): новий день → застаріло.
+    from app.core import погода_прийом
+    погода["weather_source"] = погода_прийом.відпечаток_джерела(корінь, farm)
     # Ревізія даних господарства (пакет змін: форма, ґрунт, ручні правки) і
     # код програми: будь-яка прийнята зміна чи нова версія рахунку робить
     # останній розрахунок застарілим (план робочого фактора, B6/B7).
     from app.core import зміни_даних
     return {"prices": _sha_обʼєкта(ціни), "weather_30_years": погода["weather_30_years"],
-            "weather_daily": погода["weather_daily"],
+            "weather_daily": погода["weather_daily"], "weather_source": погода["weather_source"],
             "data_revision": зміни_даних.голова(os.path.join(корінь, farm)),
             "code_commit": _коміт_коду()}
 

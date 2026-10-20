@@ -28,7 +28,10 @@
   width: 100%; border-collapse: collapse; font-size: 12.5px;
   display: block; overflow-x: auto; max-width: 100%;
 }
-.сторінка table thead, .сторінка table tbody { display: table; width: 100%; }
+/* Шапка й тіло — в одній анонімній таблиці, інакше кожна рахує свої
+   ширини стовпців і заголовки стоять не над своїми числами (20.10.2026). */
+.сторінка table thead { display: table-header-group; }
+.сторінка table tbody { display: table-row-group; }
 .сторінка th {
   text-align: left; font: 700 10.5px var(--шрифт); color: var(--тихий);
   text-transform: uppercase; letter-spacing: .07em;

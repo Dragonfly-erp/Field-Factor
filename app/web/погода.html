@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="/web/знак.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FieldFactor · погода</title>
+<link rel="stylesheet" href="/web/стиль.css">
+<link rel="stylesheet" href="/web/сторінка.css">
+<style>
+/* Погода в програмі (план робочого фактора, B4): добовий ряд метеоточок
+   господарства, його свіжість і «Оновити» з того самого джерела. */
+.прийом { display: grid; grid-template-columns: 240px 1fr; gap: 14px; align-items: end;
+  border: 1px dashed var(--лінія); border-radius: var(--радіус); background: var(--картка); padding: 14px 16px; margin-bottom: 16px; }
+.плитки { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+.плитки div { border: 1px solid var(--лінія); border-radius: var(--радіус-дрібний); padding: 10px 12px; background: var(--картка); }
+.плитки b { display: block; font: 700 22px/1.15 var(--числа); }
+.плитки span { font-size: 11.5px; color: var(--тихий); }
+.плитки .тривога b { color: #a2412f; }
+table.точки { width: 100%; border-collapse: collapse; font-size: 12.5px; background: var(--картка); border-radius: var(--радіус-дрібний); }
+table.точки th, table.точки td { padding: 7px 9px; border-bottom: 1px solid var(--лінія-тиха); text-align: left; }
+table.точки th { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--тихий); }
+table.точки td.ч { font-family: var(--числа); }
+.чип { border-radius: 99px; padding: 2px 9px; font-size: 11px; font-weight: 650; white-space: nowrap; }
+.чип.так { background: #e4f2dd; color: #2f6a36; } .чип.ні { background: #fde4dd; color: #a2412f; }
+.дії { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 16px 0; }
+.смуга-ок { border-left: 3px solid var(--акцент); padding: 10px 12px; background: var(--картка); margin-top: 12px; }
+@media (max-width: 900px) { .прийом { grid-template-columns: 1fr; } .плитки { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+
+<header class="шапка">
+  <div class="шапка-ряд">
+    <img class="знак" src="/web/логотип.png" alt="">
+    <div class="назва"><b>Field</b>Factor</div>
+    <div class="шапка-права" id="меню"></div>
+  </div>
+</header>
+<nav class="функції" id="функції"></nav>
+
+<main class="сторінка">
+  <h1>Погода господарства</h1>
+  <p class="вступ">Добовий ряд кожної метеоточки (Open-Meteo, історичний реаналіз).
+    З нього програма рахує погоду кожного сезону від дати посіву до збирання.
+    «Оновити» дописує нові доби; розрахунки зміняться після «Перерахувати».</p>
+  <div class="прийом">
+    <label>Господарство<select id="господарство"></select></label>
+    <div class="дії" style="margin:0"><button class="головна" id="оновити" disabled>Оновити ряд</button>
+      <a href="/налаштування#перерахунок">Перерахувати →</a></div>
+  </div>
+  <div id="вивід">читаю…</div>
+</main>
+
+<script>
+"use strict";
+const $ = с => document.querySelector(с);
+const екран = т => String(т === null || т === undefined ? "" : т)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const плитка = (число, підпис, клас) => `<div class="${клас || ""}"><b>${екран(число)}</b><span>${екран(підпис)}</span></div>`;
+const дата = д => д ? д.split("-").reverse().join(".") : "—";
+
+function відставання(по) {
+  if (!по) return null;
+  return Math.round((Date.now() - new Date(по + "T00:00:00").getTime()) / 86400000);
+}
+
+function малювати(д) {
+  if (!д.є) {
+    $("#вивід").innerHTML = '<p class="порожньо">Для цього господарства немає добового ряду метеоточок, що покриває всі поля.</p>';
+    $("#оновити").disabled = true;
+    return;
+  }
+  const точки = д.точки || [];
+  const остання = точки.map(т => т.по).filter(Boolean).sort()[0];
+  const днів = відставання(остання);
+  $("#вивід").innerHTML = `<div class="плитки">
+      ${плитка(точки.length, "метеоточок")}
+      ${плитка(д.полів, "полів у реєстрі")}
+      ${плитка(дата(остання), "ряд по (найраніша з точок)")}
+      ${плитка(днів === null ? "—" : днів + " діб", "відставання від сьогодні", днів > 10 ? "тривога" : "")}
+    </div>
+    <table class="точки"><thead><tr><th>Точка</th><th>з</th><th>по</th><th>діб</th><th>змінних</th><th>стан</th></tr></thead><tbody>
+    ${точки.map(т => {
+      const в = відставання(т.по);
+      return `<tr><td>${екран(т.точка)}</td><td class="ч">${дата(т.з)}</td><td class="ч">${дата(т.по)}</td>
+        <td class="ч">${екран(т.діб)}</td><td class="ч">${екран(т.змінних)}</td>
+        <td>${в !== null && в <= 10 ? '<span class="чип так">свіжий</span>' : '<span class="чип ні">треба оновити</span>'}</td></tr>`;
+    }).join("")}</tbody></table>`;
+  $("#оновити").disabled = false;
+}
+
+async function стан() {
+  const г = $("#господарство").value;
+  if (!г) return;
+  $("#вивід").textContent = "читаю…";
+  const д = await fetch("/api/погода-стан?господарство=" + encodeURIComponent(г)).then(в => в.json());
+  малювати(д);
+}
+
+async function господарства() {
+  const д = await fetch("/api/картотека").then(в => в.json());
+  const сел = $("#господарство");
+  сел.innerHTML = (д.господарства || []).map(г => `<option value="${екран(г.ключ)}">${екран(г.назва || г.ключ)}</option>`).join("");
+  const обране = typeof обране_господарство === "function" && (обране_господарство() || {}).ключ;
+  if (обране) сел.value = обране;
+  сел.onchange = стан;
+  await стан();
+}
+
+$("#оновити").onclick = async () => {
+  const кнопка = $("#оновити");
+  кнопка.disabled = true; кнопка.textContent = "оновлюю…";
+  try {
+    const в = await fetch("/api/погода-оновити", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({господарство: $("#господарство").value})});
+    const д = await в.json();
+    await стан();
+    const повідомлення = д.гаразд
+      ? `Додано діб: ${д.додано}. Щоб нова погода дійшла до розрахунків, натисніть «Перерахувати».`
+      : (д.помилка || "не вдалося оновити");
+    $("#вивід").insertAdjacentHTML("beforeend", `<div class="смуга-ок">${екран(повідомлення)}</div>`);
+  } finally { кнопка.textContent = "Оновити ряд"; }
+};
+
+господарства().catch(п => { $("#вивід").textContent = "Не вдалося прочитати: " + п; });
+</script>
+<script src="/web/меню.js"></script>
+</body>
+</html>
