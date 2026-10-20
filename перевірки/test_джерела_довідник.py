@@ -49,6 +49,26 @@ class Засів(unittest.TestCase):
         self.assertIn("матриця_висновків", де)
         self.assertTrue(any(e["тип"] == "власник" for e in к))
 
+    def test_назви_людські_а_не_службові_ключі(self):
+        """«_посилання», «звірено» й «імазапір · gianelli2014» — не джерела (20.10.2026)."""
+        к = ДЖД.кандидати_з_коду(КОРІНЬ)
+        for е in к:
+            self.assertFalse(е["назва"].startswith("_"), е["назва"])
+            self.assertFalse(е["назва"].startswith("звірено"), е["назва"])
+            self.assertNotRegex(е["назва"], r"^\S+ · [a-z0-9_]+$")
+        імазапір = [е for е in к if "імазапір" in е["теги"]]
+        self.assertTrue(імазапір and all(е["doi_url"].startswith("http") for е in імазапір))
+
+    def test_засів_прибирає_давні_службові_записи(self):
+        directory.зберегти(КОРІНЬ, "джерела", {"назва": "імазапір · gianelli2014", "тип": "регуляторне",
+                                               "де_вжито": "params/речовини.json"})
+        directory.зберегти(КОРІНЬ, "джерела", {"назва": "звірено: склад з бази, звірено", "тип": "регуляторне",
+                                               "де_вжито": "params/products_moa.json"})
+        ДЖД.засіяти(КОРІНЬ)
+        назви = [е["назва"] for е in directory.перелік(КОРІНЬ, "джерела")]
+        self.assertNotIn("імазапір · gianelli2014", назви)
+        self.assertNotIn("звірено: склад з бази, звірено", назви)
+
     def test_запис_без_типу_не_приймається(self):
         з = directory.перевірити("джерела", {"назва": "Щось"})
         self.assertTrue(any(x["вага"] == "помилка" for x in з))
