@@ -46,7 +46,7 @@ def база(корінь, господарство):
         тимчасова = tempfile.mkdtemp(prefix="ff_база_")
         try:
             кількість = Б.зібрати(корінь, господарство, тимчасова)
-            for ім in Б.ПОБУДОВАНІ:
+            for ім in кількість:
                 os.replace(os.path.join(тимчасова, ім), os.path.join(власна, ім))
         finally:
             shutil.rmtree(тимчасова, ignore_errors=True)
