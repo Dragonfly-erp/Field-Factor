@@ -1,0 +1,95 @@
+'use strict';
+// Шість полиць на екрані 03: картки рендеряться з проєкції бекенду й
+// нічого не рахують. Сторожа перевіряє РОЗМІТКУ в Node-VM на синтетичному
+// payload: шість карток, статус, окремі грошові читання без суми,
+// відсутнє число — не нуль, незастосовний слот названий, назви полів API
+// не протікають у текст, дев'ять пелюсток у коді лишаються.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+
+const source=fs.readFileSync('app/web/звіт-03.js','utf8');
+const css=fs.readFileSync('app/web/звіт-03.css','utf8');
+const start=source.indexOf('  const SHELF_STATUS_LABEL=');
+const end=source.indexOf('  function newWorkspace() {',start);
+assert(start>=0&&end>start,'the shelf renderers exist in the money workspace');
+
+const ctx={Number,String,Object,Array,Math,Set,isFinite,JSON,Intl,
+  esc:value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])),
+  num:(value,digits=0)=>Number(value).toLocaleString('uk-UA',{minimumFractionDigits:digits,maximumFractionDigits:digits}),
+  state:{decisionGroup:'nutrition'},
+  outline:()=>'<svg></svg>'};
+vm.createContext(ctx);
+vm.runInContext(source.slice(start,end),ctx);
+
+const card=(shelf_key,label,status,main,keys,extra={})=>({
+  shelf_key,label,status,assessment_label:'обмежує',evidence_count:3,main_direction_key:main,direction_keys:keys,
+  headline:`${label}: обмежує; грошових читань з числом 1.`,
+  sub_petals:keys.map(k=>({label:`підпелюстка ${k}`,direction_key:k})),
+  money:{readings:[],readings_with_a_number:0,readings_absent:0,no_total_is_computed:true},
+  insights:[],missing:[],instruments:[],
+  explanation:[{key:'what_was_done',label:'Що зробили',applies:true,lines:['внесено N 100 кг/га']},
+    {key:'peer_fields',label:'Інші поля',applies:false,lines:[],why_not:'порівняння з іншими полями є лише в нормі висіву й строку сівби'},
+    {key:'by_year',label:'По роках',applies:true,lines:[{season:2025,crop:'К',assessment:'обмежує',evidence_count:2,money_readings_with_a_number:1,is_selected:true}]}],
+  ...extra});
+const nutrition=card('живлення','Живлення','support','nutrition',['nutrition','liming','precision'],{
+  money:{readings:[
+    {direction_key:'nutrition',money_type:'HISTORICAL_DIAGNOSTIC',money_type_label:'історія · діагностика',sign:'NEGATIVE',uah_per_ha:null,t_ha:1.07,state:'PHYSICAL_ONLY',why_no_number:null,condition:'оцінка внеску причини P'},
+    {direction_key:'nutrition',money_type:'PROSPECTIVE_ACTION_GROSS',money_type_label:'можливість · валово',sign:'POSITIVE',uah_per_ha:22215.9,t_ha:1.06,state:'NUMBER',condition:'можлива зміна: Скоригувати фосфор'},
+    {direction_key:'liming',money_type:'HISTORICAL_DIAGNOSTIC',money_type_label:'історія · діагностика',sign:'UNKNOWN',uah_per_ha:null,t_ha:null,state:'ABSENT_WITH_REASON',why_no_number:'протокол датований після сезону'},
+    {direction_key:'nutrition',money_type:'HISTORICAL_DIAGNOSTIC',money_type_label:'історія · діагностика',sign:'NEUTRAL',uah_per_ha:0,t_ha:0,state:'LEGITIMATE_ZERO',condition:'K достатньо'},
+    {direction_key:'precision',money_type:null,state:'NOT_A_MONEY_OWNER',why_no_number:'точне управління — спосіб виконання тих самих дій',uah_per_ha:null,t_ha:null}],
+    readings_with_a_number:2,readings_absent:1,no_total_is_computed:true},
+  insights:[{sentence:'Можливість: можлива зміна: Скоригувати фосфор. Масштаб: +22 216 грн/га.',risk:'виправлення одного чинника може не дати відгуку',opportunity:'валова можливість наступного сезону'}],
+  missing:[{label:'протокол, датований до сезону',what_to_do:'Заповнити запис у формі прийому даних.',kind:'OUTSIDE_APPROVED_MODEL'}],
+  instruments:[{action_id:'action.correct_phosphorus',display_name:'Скоригувати фосфор',shelf_role:'DECISION',shelf_role_label:'тут ухвалюється рішення',role_label:'коригувати після перевірки',is_register_only:false,decision_owner:'живлення',why:'рівень нижче порогу'},
+    {action_id:'action.calibrate_application_equipment',display_name:'Відкалібрувати техніку внесення',shelf_role:'SPATIAL_EXECUTION',shelf_role_label:'спосіб виконання',is_register_only:true,decision_owner:null}]});
+const cards=[card('ротація','Ротація та вибір культури','unknown','rotation',['rotation']),
+  card('гібрид','Гібрид / сорт і норма висіву','support','hybrid',['hybrid']),
+  card('сівба','Сівба та строки','partial','sowing',['sowing','water']),nutrition,
+  card('захист','Захист','support','protection',['protection','precision']),
+  card('обробіток','Обробіток і трафік','support','tillage',['tillage','water'])];
+const payload={data_snapshot_id:'еталон-тест',assessment_revision:{recorded_at:'2026-10-20T09:01:33+00:00'},
+  atoms_projection:{state:'PROJECTED',atom_count:854,interpretation_count:282,shelves_by_season:{'2025|К':cards},
+    recalculation:{state:'STALE_INPUTS_CHANGED',last:{label:'закриття сезону 2026',recalculated_at:'2026-10-20T10:00:00+00:00'},changed_since_last:['prices']}}};
+const season={season:2025,crop:'К'};
+
+const html=ctx.shelfCardsMarkup(payload,season,{контур:[]});
+assert.equal((html.match(/<article class="е03-shelf-card/g)||[]).length,6,'six shelf cards, one per shelf');
+assert.ok(html.indexOf('Ротація та вибір культури')<html.indexOf('Гібрид / сорт')&&html.indexOf('Живлення')<html.indexOf('Захист'),'shelf order follows the backend');
+assert.match(html,/є підтверджені читання/);assert.match(html,/частково встановлено/);assert.match(html,/не встановлено/);
+assert.match(html,/\+22 216 грн\/га/,'a prospective amount renders signed in UAH/ha');
+assert.match(html,/−1,07 т\/га/,'a physical-only reading survives without money');
+assert.match(html,/не розраховано/,'an absent reading says so');
+assert.match(html,/протокол датований після сезону/,'the named reason reaches the agronomist');
+assert.match(html,/0,00 грн\/га/,'a legitimate zero is shown as a number');
+assert.equal((html.match(/0,00 грн\/га/g)||[]).length,1,'zero appears only for the legitimate zero, never for an absent reading');
+assert.match(html,/не додаються ні в рядок, ні в підсумок/,'the screen says shelf money is never summed');
+assert.ok(!/Разом|Загальна оцінка поля|Рекомендована культура/.test(html),'no field total and no recommended crop');
+assert.match(html,/точне управління — спосіб виконання/,'a non-owner key explains why it has no money');
+assert.match(html,/не застосовується: порівняння з іншими полями/,'an inapplicable slot is named, not drawn');
+assert.match(html,/2 із 3 слотів/,'the explanation summary counts applicable slots');
+assert.match(html,/Це НЕ гривні/,'the evidence counter is explained');
+assert.match(html,/ще не підключений до виконання/,'a register-only instrument is never offered as ready');
+assert.match(html,/придатність саме для цього поля ще не перевірена/,'an active instrument is not shown as ready');
+assert.match(html,/не припис/,'instruments are declared not a prescription');
+assert.match(html,/входи змінились — потрібен перерахунок: prices/,'the stale flag names what changed');
+assert.match(html,/Розраховано станом на 2026-10-20 10:00/,'the calculation version is visible');
+assert.match(html,/Заповнити запис у формі прийому даних/,'what to fill reaches the card');
+for(const leaked of ['money_type','uah_per_ha','NOT_A_MONEY_OWNER','PHYSICAL_ONLY','ABSENT_WITH_REASON','is_an_executable_prescription','HISTORICAL_DIAGNOSTIC','direction_keys'])
+  assert.ok(!html.includes(leaked),`client markup must not print the API field name ${leaked}`);
+assert.equal((html.match(/data-f03-shelf="/g)||[]).length,6+cards.reduce((n,c)=>n+c.sub_petals.length,0),'every sub-petal and every card opens the direction detail');
+assert.ok(!html.includes('data-f03-group'),'shelf cards never pretend to be the nine petal buttons');
+assert.match(html,/aria-pressed="true"/,'the active direction is marked on its sub-petal');
+
+const hold=ctx.shelfCardsMarkup({atoms_projection:{state:'PROJECTION_FAILED',why:'тест'}},season,null);
+assert.match(hold,/не спроєктовано: тест/,'a failed projection is reported, not faked');
+assert.equal((hold.match(/е03-shelf-card/g)||[]).length,0,'no cards without a projection');
+
+assert.ok(source.includes("data-f03-group"),'the nine petal buttons stay in the source');
+assert.ok(source.includes('<details class="е03-nine-scheme">'),'the nine-direction scheme stays reachable, collapsed');
+assert.ok(source.includes('${shelves}${graph}'),'cards come before the scheme in the money workspace');
+assert.ok(source.includes('b.dataset.f03Shelf'),'a card click selects the direction like a petal does');
+for(const selector of ['.е03-shelf-grid','.е03-shelf-card.support','.е03-shelf-card.partial','.е03-shelf-card.unknown','.е03-shelf-reading.absent b','.е03-shelf-version.stale_inputs_changed em','.е03-nine-scheme'])
+  assert.ok(css.includes(selector),`missing style for ${selector}`);
+console.log('check_screen03_shelves_render: OK');

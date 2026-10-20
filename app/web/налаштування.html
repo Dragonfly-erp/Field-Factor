@@ -61,6 +61,27 @@
 
   <div id="місце"></div>
 
+  <!-- Перерахунок і версія · план генератора атомів §4. Кнопка живе тут,
+       у прийомі даних, а не на екрані 03: екран читає збережене, нічого
+       не перераховує мовчки. -->
+  <div class="розділ" id="перерахунок">
+    <div class="розділ-шапка"><b>Перерахунок і версія</b>
+      <span>Версія розрахунку = дата інгестування. Перерахунок примусовий: програма ніколи не рахує наново мовчки.</span></div>
+    <div class="розділ-тіло">
+      <div class="рядок-н"><div class="імʼя">Стан</div><div class="поле" id="перерахунок-стан">читаю…</div></div>
+      <div class="рядок-н"><div class="імʼя">Підпис перерахунку</div>
+        <div class="поле"><input type="text" id="перерахунок-підпис" placeholder="що змінилось: правка аналізів, закриття півсезону…"></div>
+        <div class="чому">Підпис обовʼязковий: він потрапляє в журнал разом із знімком, відпечатками цін і погоди, версією методу й комітом коду.</div></div>
+      <div class="рядок-н"><div class="імʼя">Хто запускає</div><div class="поле"><input type="text" id="перерахунок-хто" placeholder="імʼя"></div></div>
+      <div class="рядок-н"><div class="імʼя">Сезон для закриття</div><div class="поле"><input type="number" id="перерахунок-сезон" placeholder="наприклад 2026" step="1"></div>
+        <div class="чому">Закриття сезону — робочий процес над Y0: перераховуються ті поле-сезони, які Y0 уже визнав завершеними. Другого визначення завершеності немає.</div></div>
+      <div class="рядок-н"><div class="імʼя"></div><div class="поле">
+        <button type="button" class="головна" id="перерахунок-пуск">Перерахувати</button>
+        <button type="button" id="перерахунок-закрити">Закрити сезон</button></div></div>
+      <div class="рядок-н"><div class="імʼя">Журнал</div><div class="поле" id="перерахунок-журнал"></div></div>
+    </div>
+  </div>
+
   <div class="низ">
     <button class="головна" id="зберегти">Зберегти</button>
     <button class="назад" id="скинути">Повернути як було</button>
@@ -175,8 +196,75 @@ async function прочитати() {
   намалювати(await в.json());
 }
 
+// ── перерахунок і версія ──────────────────────────────────────────────────
+const СТАН_ПЕРЕРАХУНКУ = {
+  FRESH: "свіжо — входи не змінювались після останнього перерахунку",
+  STALE_INPUTS_CHANGED: "застаріло — входи змінились, потрібен перерахунок",
+  NEVER_RECALCULATED_BY_THE_JOURNAL: "журнал порожній — перерахунків із підписом ще не було",
+};
+let ОПИТУВАННЯ = null;
+
+function показати_стан(с) {
+  const місце = $("#перерахунок-стан"); місце.textContent = "";
+  if (!с || с.є === false) { місце.textContent = "господарство не визначено"; return; }
+  const рядок = тег("div", "", (СТАН_ПЕРЕРАХУНКУ[с.state] || с.state || "") +
+    (с.running ? " · перерахунок триває…" : ""));
+  місце.appendChild(рядок);
+  if ((с.changed_since_last || []).length)
+    місце.appendChild(тег("div", "чому", "змінилось: " + с.changed_since_last.join(", ")));
+  if (с.last) {
+    місце.appendChild(тег("div", "чому", "останній: " + (с.last.recalculated_at || "").slice(0, 16).replace("T", " ") +
+      " · " + (с.last.label || "") + " · знімок " + (с.last.input_snapshot_id || "—") +
+      " · метод " + (с.last.method_version || "—") + " · коміт " + ((с.last.code_commit || "—").slice(0, 10))));
+  }
+  if (с.last_run_result && с.last_run_result.ok === false)
+    місце.appendChild(тег("div", "чому", "останній запуск не вдався: " + (с.last_run_result.why || с.last_run_result.state || "")));
+  const журнал = $("#перерахунок-журнал"); журнал.textContent = "";
+  журнал.appendChild(tег_журналу(с));
+  if (с.running && !ОПИТУВАННЯ) ОПИТУВАННЯ = setInterval(стан_перерахунку, 5000);
+  if (!с.running && ОПИТУВАННЯ) { clearInterval(ОПИТУВАННЯ); ОПИТУВАННЯ = null; }
+}
+
+function tег_журналу(с) {
+  const д = tег_div();
+  д.appendChild(тег("div", "", "записів у журналі: " + (с.records || 0)));
+  if (с.last && с.last.details && с.last.details.fields !== undefined)
+    д.appendChild(тег("div", "чому", "полів у когорті: " + с.last.details.fields +
+      (с.last.details.atoms_index ? " · полів з атомами: " + с.last.details.atoms_index.fields_with_any_atom : "")));
+  if (с.last && с.last.type === "SEASON_CLOSE")
+    д.appendChild(тег("div", "чому", "сезон " + с.last.season + ": завершених за Y0 — " +
+      с.last.details.fields_with_a_completed_season_by_y0 + ", очікують — " +
+      с.last.details.fields_awaiting_harvest_or_without_a_record));
+  return д;
+}
+function tег_div() { return document.createElement("div"); }
+
+async function стан_перерахунку() {
+  try {
+    const в = await fetch("/api/перерахунок-стан");
+    показати_стан(await в.json());
+  } catch (п) { $("#перерахунок-стан").textContent = "не вдалось прочитати стан: " + п; }
+}
+
+async function запустити(дія, тіло) {
+  const в = await fetch("/api/" + дія, {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(тіло)});
+  const д = await в.json();
+  if (д.є === false || д.started === false) {
+    сказати("тривога", "Не запущено", [д.чому || д.помилка || д.стан || "невідома причина"]); return;
+  }
+  сказати("жовта", "Запущено. Повний прогін триває кілька хвилин; стан оновлюється сам.", []);
+  стан_перерахунку();
+}
+
+$("#перерахунок-пуск").onclick = () => запустити("перерахувати",
+  {підпис: $("#перерахунок-підпис").value, хто: $("#перерахунок-хто").value});
+$("#перерахунок-закрити").onclick = () => запустити("закрити-сезон",
+  {сезон: Number($("#перерахунок-сезон").value), підпис: $("#перерахунок-підпис").value, хто: $("#перерахунок-хто").value});
+
 намалювати_меню("#меню");
 прочитати().catch(п => сказати("тривога", "Не вдалось прочитати налаштування: " + п));
+стан_перерахунку();
 </script>
 </body>
 </html>

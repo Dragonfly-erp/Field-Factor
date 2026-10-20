@@ -4,6 +4,11 @@ on:
   pull_request:
     paths:
       - "app/core/напрями/**"
+      - "app/core/атоми/**"
+      - "перевірки/test_атоми_*.py"
+      - "перевірки/test_перерахунок.py"
+      - "перевірки/test_джерела_довідник.py"
+      - "tests/check_screen03_shelves_render.js"
       - "tests/test_d2_independent_acceptance.py"
       - "перевірки/test_*сівби.py"
       - "app/main.py"
@@ -407,6 +412,13 @@ jobs:
           node tests/check_selected_assessment_export.js
           node tests/check_sowing_review_history.js
           node tests/check_screen03_new_money_workspace.js
+      # ШІСТЬ ПОЛИЦЬ · фундамент атомів (DEC-055). Контракт атома, карта
+      # 28 дій на шість полиць, збирач, журнал перерахунку, довідник
+      # «Джерела» і рендер карток без суми грошей між полицями.
+      - name: Atoms foundation · six shelves, recalculation journal, sources directory
+        run: |
+          python -X utf8 -m unittest перевірки.test_атоми_контракт перевірки.test_атоми_полиці перевірки.test_атоми_збирач перевірки.test_перерахунок перевірки.test_джерела_довідник
+          node tests/check_screen03_shelves_render.js
       # ПІДПИС ПІД ДОКАЗОМ МУСИТЬ НАЗИВАТИ ТОЙ КОД, ЩО ЙОГО ПОРАХУВАВ.
       # Застарілий паспорт випуску підписував кожен payload чужим комітом
       # і не падав ніде, бо звірявся лише сам із собою. Тепер падає тут.

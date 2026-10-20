@@ -1035,3 +1035,63 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 .е03-axis small{display:block;margin-top:2px;font-size:8.5px;font-weight:600;color:#2f7a4e}
 .е03-axis.gap small{color:#8a6a2f}
 .е03-axes-why{display:block;margin-top:5px;color:#6c7d6d;font-size:10px;line-height:1.5}
+
+/* Шість полиць (рішення Власника 20.10.2026): повні картки замість розсипу
+   дев'яти пелюсток. Статус картки — support · partial · unknown. Гроші —
+   список окремих читань, без суми. На 1366×768 — вертикальна прокрутка. */
+.е03-shelves{margin:0 0 14px}
+.е03-shelf-version{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;padding:10px 14px;border:1px solid #dbe4d6;border-radius:12px;background:#f7faf5;margin-bottom:12px}
+.е03-shelf-version>div b{display:block;color:#1d3a2c;font-size:13px}
+.е03-shelf-version>div span{display:block;color:#5f6c5d;font-size:11px;margin-top:2px}
+.е03-shelf-version>div em{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:99px;font-style:normal;font-size:10.5px;background:#edf2e8;color:#526b52}
+.е03-shelf-version.stale_inputs_changed em{background:#fff3d6;color:#8a6a1f}
+.е03-shelf-version.fresh em{background:#e4f2dd;color:#2f6a36}
+.е03-shelf-version>small{grid-column:1/-1;color:#7a8678;font-size:10px}
+.е03-shelf-contour svg{width:64px;height:64px;display:block}
+.е03-shelf-contour span{display:block;font-size:9px;color:#8a978a;line-height:1.3}
+.е03-shelf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:1360px){.е03-shelf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.е03-shelf-grid{grid-template-columns:1fr}.е03-shelf-version{grid-template-columns:1fr}}
+.е03-shelf-card{border:1px solid #d9e3d4;border-left:4px solid #b9c9b4;border-radius:12px;background:#fff;padding:13px 14px 12px;box-shadow:0 6px 18px rgba(45,70,50,.05);min-width:0}
+.е03-shelf-card.support{border-left-color:#4e8540}
+.е03-shelf-card.partial{border-left-color:#c9a23a}
+.е03-shelf-card.unknown{border-left-color:#aeb8ad}
+.е03-shelf-card.is-active{outline:2px solid #86aa7b;outline-offset:1px}
+.е03-shelf-card header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.е03-shelf-card h4{margin:0;color:#1d3a2c;font-size:14px;line-height:1.3}
+.е03-shelf-card h5{margin:10px 0 5px;color:#4a6549;font-size:10.5px;text-transform:uppercase;letter-spacing:.3px}
+.е03-shelf-status{flex:none;border-radius:99px;padding:3px 8px;font-size:10px;font-weight:700;background:#f2f1eb;color:#716b59;white-space:nowrap}
+.е03-shelf-status.support{background:#e4f2dd;color:#2f6a36}
+.е03-shelf-status.partial{background:#fff3d6;color:#8a6a1f}
+.е03-shelf-head{display:flex;justify-content:space-between;gap:8px;margin:6px 0 0;color:#2f4a36;font-size:12px}
+.е03-shelf-head em{font-style:normal;color:#6f7e6d;font-size:10.5px;white-space:nowrap}
+.е03-shelf-sentence{margin:6px 0 0;color:#3f5243;font-size:11.5px;line-height:1.5}
+.е03-shelf-money ul,.е03-shelf-insights ul,.е03-shelf-missing,.е03-shelf-instruments{list-style:none;margin:0;padding:0}
+.е03-shelf-reading{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:6px 8px;margin-top:4px;border:1px solid #e5ebde;border-radius:7px;background:#f8faf5}
+.е03-shelf-reading span{color:#6f7e6d;font-size:10px;text-transform:uppercase;letter-spacing:.2px}
+.е03-shelf-reading b{grid-row:1/3;align-self:center;font-size:14px;letter-spacing:-.3px;color:#3f5243}
+.е03-shelf-reading.minus b{color:#9c4433}.е03-shelf-reading.plus b{color:#38702d}.е03-shelf-reading.absent b{color:#8a978a;font-weight:600;font-size:11px}.е03-shelf-reading.zero b{color:#4a6549}
+.е03-shelf-reading i{grid-column:2;font-style:normal;font-size:10px;color:#6f7e6d;text-align:right}
+.е03-shelf-reading small{grid-column:1/-1;color:#6d796a;font-size:10px;line-height:1.4}
+.е03-shelf-reading.owner-none{background:#fbfbf8;border-style:dashed}
+.е03-shelf-none{margin:4px 0 0;color:#7a8678;font-size:10.5px;line-height:1.45}
+.е03-shelf-insights li{margin-top:6px;padding-left:10px;border-left:2px solid #cfdcc9}
+.е03-shelf-insights p{margin:0;color:#2f4a36;font-size:11.5px;line-height:1.5}
+.е03-shelf-insights small{display:block;margin-top:2px;font-size:10px;line-height:1.4;color:#6d796a}
+.е03-shelf-insights small.risk{color:#8a4a3a}.е03-shelf-insights small.chance{color:#3a6b3a}
+.е03-shelf-petals{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.е03-shelf-petal{border:1px solid #cfdcc9;border-radius:99px;background:#fff;color:#3f5243;font-size:10.5px;padding:3px 9px}
+.е03-shelf-petal[aria-pressed="true"]{background:#315e30;border-color:#315e30;color:#fff}
+.е03-shelf-more{margin-top:8px;border-top:1px solid #eef2ea;padding-top:6px;color:#5f6c5d;font-size:11px}
+.е03-shelf-more summary{cursor:pointer;color:#466642;font-weight:700;font-size:11px}
+.е03-shelf-slot{margin-top:7px}.е03-shelf-slot b{display:block;color:#4a6549;font-size:10.5px}
+.е03-shelf-slot ul{margin:3px 0 0;padding-left:16px}.е03-shelf-slot li{margin:2px 0;color:#566653;font-size:10.5px;line-height:1.45}
+.е03-shelf-slot.na i{display:block;color:#8a978a;font-size:10.5px}
+.е03-shelf-missing li,.е03-shelf-instruments li{margin-top:6px}
+.е03-shelf-missing b,.е03-shelf-instruments b{display:block;color:#3f5243;font-size:11px}
+.е03-shelf-missing small,.е03-shelf-instruments small,.е03-shelf-instruments span{display:block;color:#6d796a;font-size:10px;line-height:1.4}
+.е03-shelf-more>small{display:block;margin-top:6px;color:#7a8678;font-size:10px;line-height:1.4}
+.е03-shelf-open{margin-top:10px;width:100%;border:1px solid #86aa7b;border-radius:8px;background:#f3f8ef;color:#2f5a2f;font-weight:700;font-size:11.5px;padding:7px 10px}
+.е03-shelves-foot,.е03-shelves-hold{margin:10px 2px 0;color:#71806d;font-size:10.5px;line-height:1.5}
+.е03-nine-scheme{margin:0 0 12px;border:1px solid #e1e9db;border-radius:12px;background:#fbfcf9;padding:8px 12px}
+.е03-nine-scheme>summary{cursor:pointer;color:#466642;font-weight:700;font-size:12px;padding:4px 0}

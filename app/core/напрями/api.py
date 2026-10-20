@@ -574,12 +574,124 @@ def поле(корінь_картотеки, поле_ід, ключ=None):
                 "deep_profile_is_an_evidence_depth_not_a_field_filter": True,
                 "refused_because_it_is_not_deep_profile": False,
                 "snapshot": вантаж["snapshot"]}}
+    payload = _анотувати_причини(
+        dict(знайдене, assessment_revision=вантаж.get('assessment_archive'),
+             source_revision=_source_token(вантаж['source_fingerprint'])))
+    # ШІСТЬ ПОЛИЦЬ — ПРОЄКЦІЯ НА МЕЖІ ПОДАННЯ, як і класи причин вище:
+    # нічого не рахує заново, в архів не пише, девʼять ключів не чіпає.
+    payload["atoms_projection"] = _проєкція_атомів(корінь_картотеки, вантаж, payload)
     return {"є": True, "поле": знайдене["canonical_field_id"],
             "стан": стан, "як_знайшли": спосіб,
             "знімок": вантаж["snapshot"],
-            "екран_03": _анотувати_причини(
-                dict(знайдене, assessment_revision=вантаж.get('assessment_archive'),
-                     source_revision=_source_token(вантаж['source_fingerprint'])))}
+            "екран_03": payload}
+
+
+def _проєкція_атомів(корінь_картотеки, вантаж, payload):
+    """Атоми → тлумачення → інсайти → шість полиць для одного payload поля."""
+    from app.core.атоми import збирач as ЗБ, полиці as ПЛ, перерахунок as ПР
+    try:
+        картки = ПР.картки_компаса(корінь_картотеки)
+        зібране = ЗБ.зібрати(payload, картки.get(payload.get("canonical_field_id")))
+        пр = ПЛ.проєкція(payload, зібране)
+    except Exception as помилка:      # noqa: BLE001 — екран мусить побачити причину
+        return {"state": "PROJECTION_FAILED", "why": "%s: %s" % (type(помилка).__name__, помилка)}
+    пр["state"] = "PROJECTED"
+    пр["atom_count"] = len(зібране["atoms"])
+    пр["interpretation_count"] = len(зібране["interpretations"])
+    пр["denominator_by_family"] = зібране["denominator"]
+    пр["atoms_endpoint"] = "/api/екран-03-атоми?поле=…"
+    пр["recalculation"] = ПР.стан(корінь_картотеки, вантаж["farm"], вантаж.get("snapshot"))
+    return пр
+
+
+def атоми_поля(корінь_картотеки, поле_ід, ключ=None):
+    """Усі атоми й тлумачення одного поля · для таблиці доказів у розгортанні."""
+    from app.core.атоми import збирач as ЗБ, перерахунок as ПР
+    р = поле(корінь_картотеки, поле_ід, ключ)
+    if not р.get("є"):
+        return р
+    payload = р["екран_03"]
+    картки = ПР.картки_компаса(корінь_картотеки)
+    зібране = ЗБ.зібрати(payload, картки.get(payload.get("canonical_field_id")))
+    return {"є": True, "поле": р["поле"], "знімок": р["знімок"], "атоми": зібране}
+
+
+# ── перерахунок і версія · план §4 ─────────────────────────────────────────
+_ПЕРЕРАХУНОК_У_РОБОТІ = {}
+_ОСТАННІЙ_ПЕРЕРАХУНОК = {}
+
+
+def _знімок_з_кешу(корінь_картотеки, farm):
+    with _ЗАМОК:
+        for ключ_кешу, вантаж in _КЕШ.items():
+            if ключ_кешу[:2] == (корінь_картотеки, farm):
+                return вантаж.get("snapshot")
+    return None
+
+
+def перерахунок_стан(корінь_картотеки, ключ=None):
+    from app.core.атоми import перерахунок as ПР
+    г = _господарство(корінь_картотеки, ключ)
+    if г is None:
+        return {"є": False, "стан": "NO_REPORT_FOR_THIS_FARM"}
+    farm = г["ключ"]
+    стан = ПР.стан(корінь_картотеки, farm, _знімок_з_кешу(корінь_картотеки, farm))
+    потік = _ПЕРЕРАХУНОК_У_РОБОТІ.get(farm)
+    стан["running"] = bool(потік and потік.is_alive())
+    стан["last_run_result"] = _ОСТАННІЙ_ПЕРЕРАХУНОК.get(farm)
+    стан["farm"] = farm
+    стан["є"] = True
+    return стан
+
+
+def _запустити_у_фоні(farm, робота):
+    """Повний прогін триває хвилини: кнопка не тримає HTTP-запит відкритим."""
+    потік = _ПЕРЕРАХУНОК_У_РОБОТІ.get(farm)
+    if потік and потік.is_alive():
+        return {"є": True, "started": False, "running": True, "чому": "перерахунок уже триває"}
+
+    def _тіло():
+        try:
+            _ОСТАННІЙ_ПЕРЕРАХУНОК[farm] = робота()
+        except Exception as помилка:      # noqa: BLE001 — результат мусить бути видимим
+            _ОСТАННІЙ_ПЕРЕРАХУНОК[farm] = {"ok": False, "why": "%s: %s" % (type(помилка).__name__, помилка)}
+    потік = threading.Thread(target=_тіло, name="перерахунок-%s" % farm, daemon=True)
+    _ПЕРЕРАХУНОК_У_РОБОТІ[farm] = потік
+    _ОСТАННІЙ_ПЕРЕРАХУНОК[farm] = {"ok": None, "state": "RUNNING"}
+    потік.start()
+    return {"є": True, "started": True, "running": True}
+
+
+def перерахувати(корінь_картотеки, дані):
+    """POST · примусовий перерахунок із підписом; результат — у перерахунок_стан."""
+    from app.core.атоми import перерахунок as ПР
+    дані = дані or {}
+    г = _господарство(корінь_картотеки, дані.get("господарство"))
+    if г is None:
+        return {"є": False, "стан": "NO_REPORT_FOR_THIS_FARM"}
+    farm = г["ключ"]
+    підпис = str(дані.get("підпис") or "").strip()
+    if not підпис:
+        return {"є": False, "чому": "Перерахунок потребує підпису: що саме змінилось у даних"}
+    хто = str(дані.get("хто") or "не названо")[:80]
+    return _запустити_у_фоні(farm, lambda: ПР.перерахувати(корінь_картотеки, farm, підпис, хто, farm))
+
+
+def закрити_сезон(корінь_картотеки, дані):
+    """POST · закриття сезону над Y0: перерахунок + розклад полів за завершеністю."""
+    from app.core.атоми import перерахунок as ПР
+    дані = дані or {}
+    г = _господарство(корінь_картотеки, дані.get("господарство"))
+    if г is None:
+        return {"є": False, "стан": "NO_REPORT_FOR_THIS_FARM"}
+    farm = г["ключ"]
+    try:
+        сезон = int(дані.get("сезон"))
+    except (TypeError, ValueError):
+        return {"є": False, "чому": "Сезон має бути цілим роком"}
+    хто = str(дані.get("хто") or "не названо")[:80]
+    підпис = str(дані.get("підпис") or "").strip() or None
+    return _запустити_у_фоні(farm, lambda: ПР.закрити_сезон(корінь_картотеки, farm, сезон, підпис, хто, farm))
 
 
 def _анотувати_причини(payload):

@@ -1,0 +1,159 @@
+# -*- coding: utf-8 -*-
+"""Збирач не рахує — він переписує вже пораховане з провенансом.
+
+Перевіряється: походження й довіра беруться з виробника; відсутній
+названий вхід стає атомом «невідомо», а не нулем; діагностичний ефект
+стає перенесеною діагностикою, не бронею; клітина D1 без числа несе
+причину; картка компаса дає атоми зі своєю літерою довіри; знаменник
+по родинах рахує відоме й невідоме окремо. Дані синтетичні.
+"""
+import os
+import sys
+import unittest
+
+КОРІНЬ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if КОРІНЬ not in sys.path:
+    sys.path.insert(0, КОРІНЬ)
+
+from app.core.атоми import збирач as З, контракт as К  # noqa: E402
+from перевірки.test_атоми_полиці import payload, напрям, сезон, КЛЮЧІ  # noqa: E402
+
+
+def _за(зіб, назва_частина, родина=None):
+    return [а for а in зіб["atoms"] if назва_частина in а["name"] and (родина is None or а["family"] == родина)]
+
+
+class ПоходженняЙДовіра(unittest.TestCase):
+    def setUp(self):
+        self.зіб = З.зібрати(payload())
+
+    def test_фактичний_урожай_записано_з_довірою_B(self):
+        а = _за(self.зіб, "фактичний урожай", "урожайність")
+        self.assertTrue(а)
+        self.assertEqual(а[0]["origin"], К.ЗАПИСАНО)
+        self.assertEqual(а[0]["confidence"], "B")
+        self.assertEqual(а[0]["value"], 3.1)
+
+    def test_виміряне_значення_доказу_стає_атомом_із_джерелом(self):
+        а = _за(self.зіб, "indicator.soil_phosphorus", "хімія")
+        self.assertTrue(а)
+        self.assertEqual(а[0]["value"], 8.0)
+        self.assertTrue(а[0]["source"])
+
+    def test_відсутній_вхід_це_невідомий_атом_а_не_нуль(self):
+        а = _за(self.зіб, "щільність ґрунту", "склад")
+        self.assertTrue(а)
+        self.assertEqual(а[0]["state"], К.НЕВІДОМО)
+        self.assertIsNone(а[0]["value"])
+        self.assertEqual(а[0]["confidence"], "D")
+
+    def test_похідна_водна_величина_це_модель(self):
+        а = _за(self.зіб, "critical_phase_eta_etc", "погода")
+        self.assertTrue(а)
+        self.assertEqual(а[0]["origin"], К.МОДЕЛЬ)
+
+    def test_знаменник_рахує_відоме_й_невідоме_окремо(self):
+        з = self.зіб["denominator"]
+        self.assertGreaterEqual(з["склад"]["unknown"], 1)
+        self.assertGreaterEqual(з["хімія"]["known"], 1)
+        self.assertFalse(self.зіб["atoms_are_summable"])
+
+
+class ГрошіНеПідміняються(unittest.TestCase):
+    def setUp(self):
+        self.зіб = З.зібрати(payload())
+        self.тл = self.зіб["interpretations"]
+
+    def test_діагностичний_ефект_це_перенесена_діагностика_з_причиною_без_гривні(self):
+        т = [x for x in self.тл if x["direction_key"] == "nutrition" and x["money_type"] == К.ІСТОРИЧНА_ДІАГНОСТИКА]
+        self.assertTrue(т)
+        # виробник дає величину втрати 0,9; тлумачення підписує її знаком «−»
+        self.assertEqual(т[0]["t_ha"], -0.9)
+        self.assertEqual(т[0]["sign"], К.МІНУС)
+        self.assertIsNone(т[0]["uah_per_ha"])
+        self.assertFalse(т[0]["is_a_proven_cause"])
+
+    def test_сценарій_це_проспективні_валові_гроші(self):
+        т = [x for x in self.тл if x["direction_key"] == "nutrition" and x["money_type"] == К.ПРОСПЕКТИВНА_ВАЛОВА]
+        self.assertEqual(len(т), 1)
+        self.assertEqual(т[0]["uah_per_ha"], 12000.0)
+        self.assertEqual(т[0]["sign"], К.ПЛЮС)
+        self.assertIn("Скоригувати фосфор", т[0]["condition"])
+
+    def test_сезон_без_прийнятої_брони_не_стає_суворою_історією(self):
+        т = [x for x in self.тл if x["direction_key"] == "__season__"]
+        self.assertEqual(len(т), 2)
+        self.assertTrue(all(x["money_type"] != К.СУВОРА_ІСТОРИЧНА for x in т))
+        self.assertTrue(all(x["uah_per_ha"] is None for x in т))
+
+    def test_клітина_D2_без_числа_несе_причину(self):
+        т = [x for x in self.тл if x["direction_key"] == "sowing" and "S_local" in str(x["condition"])]
+        self.assertTrue(т)
+        self.assertEqual(т[0]["sign"], К.ЗНАК_НЕВІДОМИЙ)
+        self.assertIn("зіставних полів", т[0]["why_no_number"])
+
+    def test_клітина_D2_з_числом_це_історична_діагностика_зі_знаком(self):
+        т = [x for x in self.тл if x["direction_key"] == "sowing" and "S_external" in str(x["condition"])]
+        self.assertEqual(т[0]["money_type"], К.ІСТОРИЧНА_ДІАГНОСТИКА)
+        self.assertEqual(т[0]["sign"], К.МІНУС)
+        self.assertEqual(т[0]["uah_per_ha"], -180.0)
+
+    def test_строк_поза_вікном_читається_як_мінус_без_грошей(self):
+        т = [x for x in self.тл if x["direction_key"] == "sowing" and "вікна" in str(x["condition"])]
+        self.assertTrue(т)
+        self.assertEqual(т[0]["sign"], К.МІНУС)
+        self.assertIsNone(т[0]["money_type"])
+
+
+class D1Клітини(unittest.TestCase):
+    def test_порожня_клітина_несе_why_absent_а_повна_свій_сенс(self):
+        p = payload()
+        г = next(н for н in p["seasons"][0]["directions"] if н["direction_key"] == "hybrid")
+        г["component_assessments"] = {"rate_bipolar_2x2": {
+            "past": {"INTERNAL_FARM_EVIDENCE": {"signed_uah_per_ha": None, "signed_t_ha": None,
+                                                "why_absent": "RATE_RESPONSE_INSUFFICIENT_MATCHED_PEER_ARMS",
+                                                "model_version": "d1/тест"},
+                     "EXTERNAL_LIBRARY_EVIDENCE": {"signed_uah_per_ha": -700.0, "signed_t_ha": -0.03,
+                                                   "evidence_strength": "LOW", "model_version": "d1/тест"}},
+            "future": {"EXTERNAL_LIBRARY_EVIDENCE": {"signed_uah_per_ha": 700.0, "signed_t_ha": 0.03,
+                                                     "evidence_strength": "LOW", "model_version": "d1/тест"}}},
+            "rate_expert_response": {"seed_resource_loss": {"loss_uah_ha": 1185.0, "recorded_rate": 639000,
+                                                            "recorded_basis": "SOWN_SEEDS_PER_HA",
+                                                            "label": "перевитрата насіння"}}}
+        зіб = З.зібрати(p)
+        тл = [x for x in зіб["interpretations"] if x["direction_key"] == "hybrid"]
+        порожня = next(x for x in тл if "власні поля" in str(x["comparison_base"]) and x["money_type"] == К.ІСТОРИЧНА_ДІАГНОСТИКА)
+        self.assertEqual(порожня["sign"], К.ЗНАК_НЕВІДОМИЙ)
+        self.assertEqual(порожня["why_no_number"], "RATE_RESPONSE_INSUFFICIENT_MATCHED_PEER_ARMS")
+        минуле = next(x for x in тл if "зовнішня" in str(x["comparison_base"]) and x["money_type"] == К.ІСТОРИЧНА_ДІАГНОСТИКА)
+        self.assertEqual(минуле["uah_per_ha"], -700.0)
+        майбутнє = next(x for x in тл if x["money_type"] == К.ПРОСПЕКТИВНА_ВАЛОВА)
+        self.assertEqual(майбутнє["uah_per_ha"], 700.0)
+        ресурс = next(x for x in тл if x["money_type"] == К.РЕСУРСНІ)
+        self.assertEqual(ресурс["uah_per_ha"], 1185.0)
+        # перенесене походження клітини не стає «виміряно тут»
+        атом_зовн = next(a for a in зіб["atoms"] if "EXTERNAL_LIBRARY_EVIDENCE" in a["name"])
+        self.assertEqual(атом_зовн["origin"], К.ПЕРЕНЕСЕНО)
+
+
+class КарткаКомпаса(unittest.TestCase):
+    def test_осі_радара_несуть_літеру_довіри_компаса(self):
+        картка = {"radar_A": {"relief": {"score": 4.2, "confidence": "B", "reference": "DEM 30 м", "status": None},
+                              "water": {"score": None, "confidence": "D", "status": "даних немає"}},
+                  "trend": {"відсотків_на_рік": -0.1, "напрям": "сталий", "сезонів": 5},
+                  "core_B": {"atoms": {"hard_year_reaction": {"value": None, "confidence": "D", "status": "замало сезонів"}}},
+                  "header": {"affinity": [{"crop": "Соя", "delta_pct": 10.3, "seasons": 4, "against": "господарства", "status": "схильне"}]}}
+        зіб = З.зібрати(payload(), картка)
+        рельєф = next(a for a in зіб["atoms"] if a["name"] == "радар А · relief")
+        self.assertEqual(рельєф["confidence"], "B")
+        self.assertEqual(рельєф["family"], "рельєф")
+        self.assertEqual(рельєф["origin"], К.МОДЕЛЬ)
+        вода = next(a for a in зіб["atoms"] if a["name"] == "радар А · water")
+        self.assertEqual(вода["state"], К.НЕВІДОМО)
+        схильність = [t for t in зіб["interpretations"] if "Соя" in str(t["condition"])]
+        self.assertEqual(схильність[0]["sign"], К.ПЛЮС)
+        self.assertEqual(схильність[0]["direction_key"], "rotation")
+
+
+if __name__ == "__main__":
+    unittest.main()

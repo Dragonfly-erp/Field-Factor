@@ -179,6 +179,35 @@
     "historical_valuation_summary",
     "price_authority",
     "quantities_contract",
-    "valuation_contract"
-  ]
+    "valuation_contract",
+    "atoms_projection"
+  ],
+  "atoms_projection": {
+    "schema": "fieldfactor.six-shelves/v1",
+    "what_it_is": "projection at the presentation boundary: atoms → interpretations → insights → six shelves; computed from the same field payload, nothing recalculated, nothing archived",
+    "keys": [
+      "state",
+      "shelf_order",
+      "shelves_by_season",
+      "field_shelves",
+      "action_map",
+      "canonical_action_count",
+      "denominator_by_family",
+      "atom_count",
+      "interpretation_count",
+      "recalculation",
+      "atoms_endpoint"
+    ],
+    "nine_direction_keys_unchanged": true,
+    "shelves_are_summable": false,
+    "money_is_summed_across_shelves": false,
+    "water_and_precision_own_no_shelf_money": true,
+    "atoms_endpoint": "/api/екран-03-атоми?поле=…&господарство=…",
+    "recalculation_endpoints": [
+      "GET /api/перерахунок-стан",
+      "POST /api/перерахувати",
+      "POST /api/закрити-сезон"
+    ],
+    "contract_document": "docs/product/implementation/atoms/ПЛАН_ГЕНЕРАТОРА_АТОМІВ_2026-10-20.md"
+  }
 }

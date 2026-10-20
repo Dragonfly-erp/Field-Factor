@@ -1,0 +1,99 @@
+# -*- coding: utf-8 -*-
+"""Журнал перерахунку: нічого не перераховується мовчки.
+
+Перевіряється на тимчасовій картотеці: до першого запису стан
+«ніколи не перераховано»; після запису — «свіжо»; зміна будь-якого з
+відпечатків (тут — файла добової погоди) робить стан «застаріло» й
+називає, що саме змінилось; закриття сезону розкладає поля за Y0, не
+вводячи другого визначення завершеності.
+"""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+КОРІНЬ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if КОРІНЬ not in sys.path:
+    sys.path.insert(0, КОРІНЬ)
+
+from app.core.атоми import перерахунок as ПР  # noqa: E402
+from app.core.еталон import джерела as ДЖ  # noqa: E402
+
+
+class Журнал(unittest.TestCase):
+    def setUp(self):
+        self.корінь = tempfile.mkdtemp(prefix="ff-перерахунок-")
+        self.farm = "Тестове"
+        self.погода = os.path.join(self.корінь, self.farm, str(ДЖ.ДОБОВИЙ))
+        os.makedirs(os.path.dirname(self.погода), exist_ok=True)
+        with open(self.погода, "w", encoding="utf-8") as ф:
+            json.dump({"точки": {}}, ф)
+
+    def tearDown(self):
+        shutil.rmtree(self.корінь, ignore_errors=True)
+
+    def test_до_запису_стан_ніколи_не_перераховано(self):
+        с = ПР.стан(self.корінь, self.farm)
+        self.assertEqual(с["state"], "NEVER_RECALCULATED_BY_THE_JOURNAL")
+        self.assertFalse(с["fresh"])
+        self.assertIsNone(с["last"])
+
+    def test_запис_робить_стан_свіжим_і_несе_версії(self):
+        з = ПР.записати(self.корінь, self.farm, "закриття сезону 2026", "агроном", "еталон-тест",
+                        провенанс={"method_version": "м/1", "code_commit": "abc"},
+                        архів={"revision_id": "rev1"})
+        self.assertEqual(з["label"], "закриття сезону 2026")
+        self.assertEqual(з["assessment_archive_revision"], "rev1")
+        self.assertTrue(з["code_version_is_not_the_method_version"])
+        с = ПР.стан(self.корінь, self.farm, "еталон-тест")
+        self.assertEqual(с["state"], "FRESH")
+        self.assertTrue(с["fresh"])
+        self.assertEqual(с["records"], 1)
+
+    def test_зміна_погоди_робить_стан_застарілим_і_називає_що_змінилось(self):
+        ПР.записати(self.корінь, self.farm, "перший", "x", "еталон-тест")
+        with open(self.погода, "w", encoding="utf-8") as ф:
+            json.dump({"точки": {"P1": {"дати": ["2026-01-01"]}}}, ф)
+        с = ПР.стан(self.корінь, self.farm, "еталон-тест")
+        self.assertEqual(с["state"], "STALE_INPUTS_CHANGED")
+        self.assertIn("weather_daily", с["changed_since_last"])
+
+    def test_інший_знімок_теж_застаріває(self):
+        ПР.записати(self.корінь, self.farm, "перший", "x", "еталон-а")
+        с = ПР.стан(self.корінь, self.farm, "еталон-б")
+        self.assertIn("input_snapshot", с["changed_since_last"])
+
+    def test_журнал_читається_після_зламаного_файла(self):
+        with open(ПР._шлях(self.корінь, self.farm), "w", encoding="utf-8") as ф:
+            ф.write("{не json")
+        с = ПР.стан(self.корінь, self.farm)
+        self.assertEqual(с["records"], 0)
+
+
+class ЗакриттяСезонуНадY0(unittest.TestCase):
+    def test_розклад_полів_за_наявністю_завершеного_сезону(self):
+        поля = {"A": {"seasons": [{"season": 2026}, {"season": 2024}]},
+                "B": {"seasons": [{"season": 2025}]},
+                "C": {"seasons": []}}
+        завершені, очікують = ПР.розкласти_сезон(поля, 2026)
+        self.assertEqual(завершені, ["A"])
+        self.assertEqual(очікують, ["B", "C"])
+
+    def test_індекс_атомів_пише_файл_на_поле_і_знаменник(self):
+        from перевірки.test_атоми_полиці import payload
+        корінь = tempfile.mkdtemp(prefix="ff-атоми-")
+        try:
+            вантаж = {"snapshot": "еталон-тест", "fields": {"П1": payload(поле="П1"), "П2": payload(поле="П2")}}
+            індекс = ПР.індекс_атомів(корінь, "Г1", вантаж)
+            self.assertEqual(індекс["fields_with_any_atom"], 2)
+            self.assertTrue(os.path.exists(os.path.join(корінь, "Г1", ПР.ТЕКА_АТОМІВ, "П1.json")))
+            self.assertIn("хімія", індекс["denominator_by_family"])
+            self.assertEqual(індекс["denominator_by_family"]["склад"]["fields_with_unknown_only"], 2)
+        finally:
+            shutil.rmtree(корінь, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    unittest.main()
