@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="/web/знак.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FieldFactor · аналізи ґрунту</title>
+<link rel="stylesheet" href="/web/стиль.css">
+<link rel="stylesheet" href="/web/сторінка.css">
+<style>
+/* Прийом аналізів ґрунту за полями й зонами (зауваження Власника №5).
+   Протокол лабораторії (.xlsx) + зони для відбору (.zip з KML) →
+   зразок ↔ поле ↔ зона → «що зміниться» → ревізія даних. */
+.кроки { display: flex; gap: 8px; margin: 4px 0 14px; font-size: 12px; color: var(--тихий); }
+.кроки span { padding: 3px 10px; border-radius: 99px; background: var(--картка2); }
+.кроки span.є { background: var(--акцент); color: var(--на-акценті); }
+.прийом { display: grid; grid-template-columns: 240px 1fr 1fr; gap: 14px; align-items: stretch;
+  border: 1px dashed var(--лінія); border-radius: var(--радіус); background: var(--картка); padding: 14px 16px; margin-bottom: 16px; }
+.прийом label.файл { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--лінія);
+  border-radius: var(--радіус-дрібний); padding: 10px 12px; background: var(--фон, #fff); cursor: pointer; }
+.прийом label.файл b { font-size: 13px; } .прийом label.файл small { color: var(--тихий); font-size: 11.5px; }
+.прийом select { width: 100%; }
+.плитки { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+.плитки div { border: 1px solid var(--лінія); border-radius: var(--радіус-дрібний); padding: 10px 12px; background: var(--картка); }
+.плитки b { display: block; font: 700 22px/1.15 var(--числа); }
+.плитки span { font-size: 11.5px; color: var(--тихий); }
+.плитки .тривога b { color: #a2412f; }
+table.поля { width: 100%; border-collapse: collapse; font-size: 12.5px; background: var(--картка); border-radius: var(--радіус-дрібний); }
+table.поля th, table.поля td { padding: 7px 9px; border-bottom: 1px solid var(--лінія-тиха); text-align: left; vertical-align: top; }
+table.поля th { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--тихий); }
+.зони { display: flex; flex-wrap: wrap; gap: 5px; }
+.зона { border: 1px solid var(--лінія); border-radius: 8px; padding: 3px 7px; font: 11px var(--числа); background: #fff; }
+.зона b { font-family: var(--шрифт); margin-right: 4px; }
+.чип { border-radius: 99px; padding: 2px 9px; font-size: 11px; font-weight: 650; white-space: nowrap; }
+.чип.так { background: #e4f2dd; color: #2f6a36; } .чип.вид { background: #eef3fb; color: #2f4f7a; }
+.додаткові input { margin-left: 6px; } table.поля td:nth-child(3) { white-space: nowrap; } .привʼязка select { font-size: 12px; } .чип.ні { background: #fde4dd; color: #a2412f; } .чип.сірий { background: #f0f1ec; color: #6d746a; }
+details.конфлікти { margin: 12px 0; } details.конфлікти summary { cursor: pointer; font-weight: 650; }
+details.конфлікти li { font-size: 12.5px; margin: 3px 0; }
+.дії { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 16px 0; }
+.смуга-ок { border-left: 3px solid var(--акцент); padding: 10px 12px; background: var(--картка); margin-top: 12px; }
+@media (max-width: 900px) { .прийом { grid-template-columns: 1fr; } .плитки { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+
+<header class="шапка">
+  <div class="шапка-ряд">
+    <img class="знак" src="/web/логотип.png" alt="">
+    <div class="назва"><b>Field</b>Factor</div>
+    <div class="шапка-права" id="меню"></div>
+  </div>
+</header>
+<nav class="функції" id="функції"></nav>
+
+<main class="сторінка">
+  <h1>Аналізи ґрунту за полями й зонами</h1>
+  <p class="вступ">Протокол лабораторії і зони для відбору. Кожен зразок звʼязується
+    з полем картотеки й зоною; нічого не записується, поки не підтвердите.
+    Новий протокол не стирає попереднього.</p>
+  <div class="кроки"><span class="є" id="крок1">1 · файли</span><span id="крок2">2 · що зміниться</span><span id="крок3">3 · підтвердити</span></div>
+  <div class="прийом">
+    <label>Господарство<select id="господарство"></select></label>
+    <label class="файл"><b>Протокол лабораторії</b><small>.xlsx або .csv · колонки «Лаб. ID зразка», «Номер поля»</small>
+      <input type="file" id="протокол" accept=".xlsx,.xlsm,.csv,.txt"></label>
+    <label class="файл"><b>Зони для відбору</b><small>.zip з KML або Shapefile · .gpkg · .geojson</small>
+      <input type="file" id="зони" accept=".zip,.gpkg,.geojson,.kml"></label>
+  </div>
+  <div class="дії додаткові"><label>Номер протоколу <input id="номер" placeholder="з файла"></label>
+    <label>Дата відбору <input id="дата" type="date"></label>
+    <span class="тиха">Якщо у файлі (CSV) немає номера й дати — введіть тут; без дати аналіз не закладається.</span></div>
+  <div class="дії"><button class="головна" id="показати">Показати, що зміниться</button></div>
+  <div id="вивід"></div>
+</main>
+
+<script>
+"use strict";
+const $ = с => document.querySelector(с);
+const екран = т => String(т === null || т === undefined ? "" : т)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const ч = (з, зн) => (з === null || з === undefined || з === "") ? "—"
+  : Number(з).toLocaleString("uk-UA", {maximumFractionDigits: зн === undefined ? 1 : зн});
+const крок = н => [1, 2, 3].forEach(і => $("#крок" + і).classList.toggle("є", і === н));
+let ПОКАЗ = null;
+
+async function господарства() {
+  const д = await fetch("/api/картотека").then(в => в.json());
+  const сел = $("#господарство");
+  сел.innerHTML = (д.господарства || []).map(г => `<option value="${екран(г.ключ)}">${екран(г.назва || г.ключ)}</option>`).join("");
+  const обране = typeof обране_господарство === "function" && (обране_господарство() || {}).ключ;
+  if (обране) сел.value = обране;
+}
+
+function плитка(число, підпис, клас) { return `<div class="${клас || ""}"><b>${екран(число)}</b><span>${екран(підпис)}</span></div>`; }
+
+function малювати(д) {
+  const п = д.протокол || {};
+  const конфлікти = д.конфлікти || [];
+  const підсумок = (д.пакет || {}).підсумок || {};
+  const змін = (підсумок.нове || 0) + (підсумок.змінюється || 0);
+  const рядки = (д.поля || []).slice().sort((а, б) => (б.зразків > 0) - (а.зразків > 0) || а.поле.localeCompare(б.поле)).map(р => `<tr>
+      <td><b>${екран(р.поле)}</b></td>
+      <td><span class="чип ${р.у_картотеці ? "так" : "ні"}">${р.у_картотеці ? "у картотеці" : "немає в картотеці"}</span>
+        ${р.у_картотеці ? "" : `<div class="привʼязка"><select data-поле="${екран(р.поле)}"><option value="">прив'язати до поля…</option>${(д.поля_господарства || []).map(к => `<option value="${екран(к)}" ${(ЗВІРКА[р.поле] || "") === к ? "selected" : ""}>${екран(к)}</option>`).join("")}</select></div>`}</td>
+      <td><span class="чип вид">${р.вид === "поле" ? "по полю" : "по зонах"}</span> ${р.зразків ? `${екран(р.зразків)} зразк.` : '<span class="чип сірий">лише зони</span>'} · ${екран(р.зон)} зон</td>
+      <td><div class="зони">${(р.зразки || []).map(з => `<span class="зона" title="лаб. № ${екран(з.лаб)}${з.площа_га ? " · " + ч(з.площа_га, 2) + " га" : ""}"><b>зона ${екран(з.зона)}</b>pH ${ч(з.pH_KCl, 2)} · P ${ч(з.P, 0)}${з.P_метод === "Olsen→Bray" ? "*" : ""} · K ${ч(з.K, 0)}</span>`).join("")}</div></td></tr>`).join("");
+  $("#вивід").innerHTML = `
+    <div class="плитки">
+      ${плитка(п.номер || "—", п.дата ? "протокол від " + п.дата : "протокол не завантажено")}
+      ${плитка(д.зразків || 0, "зразків у протоколі")}
+      ${плитка((д.поля || []).filter(р => р.у_картотеці).length + " / " + (д.поля || []).length, "полів знайдено в картотеці")}
+      ${плитка(д.зон || 0, "зон у KML")}
+      ${плитка(конфлікти.length, "конфліктів — не записуються", конфлікти.length ? "тривога" : "")}
+    </div>
+    ${конфлікти.length ? `<details class="конфлікти"><summary>Конфлікти · ${конфлікти.length}</summary><ul>${конфлікти.map(к => `<li><b>${екран(к.поле)}</b>${к.зона ? " · зона " + екран(к.зона) : ""} — ${екран(к.що)}</li>`).join("")}</ul></details>` : ""}
+    <table class="поля"><thead><tr><th>Поле</th><th>Картотека</th><th>Зразки · зони</th><th>Зони: pH (KCl) · P · K, мг/кг</th></tr></thead><tbody>${рядки}</tbody></table>
+    <div class="тиха" style="margin-top:6px">* фосфор за Olsen, зведений до шкали Bray (× 1,4); у записі лишаються обидві колонки.</div>
+    ${(д.застереження || []).length ? `<div class="смуга">${(д.застереження || []).map(з => екран(з.що)).join("<br>")}</div>` : ""}
+    <div class="дії">
+      ${(д.поля || []).some(р => !р.у_картотеці) ? '<button id="перепоказати">Застосувати привʼязку полів</button>' : ""}
+      <button class="головна" id="підтвердити" ${змін ? "" : "disabled"}>Підтвердити: ${екран(змін)} записів у історію полів</button>
+      <span class="тиха">${змін ? "" : "Усе з цих файлів уже є в історії полів."}</span>
+    </div>
+    <div id="наслідок"></div>`;
+  $("#підтвердити").onclick = підтвердити;
+  document.querySelectorAll("select[data-поле]").forEach(с => с.onchange = () => {
+    if (с.value) ЗВІРКА[с.dataset.поле] = с.value; else delete ЗВІРКА[с.dataset.поле];
+  });
+  if ($("#перепоказати")) $("#перепоказати").onclick = перепоказати;
+}
+
+let ЗВІРКА = {};
+function параметри(extra) {
+  return Object.assign({господарство: $("#господарство").value, збережено: ПОКАЗ.збережено,
+    номер: $("#номер").value || null, дата: $("#дата").value || null, звірка: ЗВІРКА}, extra || {});
+}
+async function перепоказати() {
+  const д = await fetch("/api/ґрунт-закласти", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(параметри({лише_показати: true}))}).then(в => в.json());
+  if (д.помилка || д.гаразд === false) return;
+  ПОКАЗ = Object.assign(д, {збережено: ПОКАЗ.збережено});
+  малювати(ПОКАЗ);
+}
+
+$("#показати").onclick = async () => {
+  const п = $("#протокол").files[0], з = $("#зони").files[0];
+  if (!п && !з) { $("#вивід").innerHTML = '<div class="смуга">Оберіть протокол, зони або обидва файли.</div>'; return; }
+  $("#вивід").innerHTML = '<div class="смуга">Читаю й звʼязую з картотекою…</div>';
+  const тіло = new FormData();
+  тіло.append("господарство", $("#господарство").value);
+  if ($("#номер").value) тіло.append("номер", $("#номер").value);
+  if ($("#дата").value) тіло.append("дата", $("#дата").value);
+  ЗВІРКА = {};
+  if (п) тіло.append("протокол", п);
+  if (з) тіло.append("зони", з);
+  const д = await fetch("/api/ґрунт-завантажити", {method: "POST", body: тіло}).then(в => в.json()).catch(е => ({помилка: String(е)}));
+  if (д.помилка || д.гаразд === false) {
+    $("#вивід").innerHTML = `<div class="смуга тривога"><b>Не прочиталось.</b><div class="чому">${екран(д.помилка || д.чому)}</div></div>`;
+    return;
+  }
+  ПОКАЗ = д;
+  крок(2);
+  малювати(д);
+};
+
+async function підтвердити() {
+  $("#наслідок").innerHTML = '<div class="смуга">Записую…</div>';
+  const д = await fetch("/api/ґрунт-закласти", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(параметри())}).then(в => в.json());
+  if (д.помилка || д.гаразд === false) {
+    $("#наслідок").innerHTML = `<div class="смуга тривога"><b>Не записано.</b><div class="чому">${екран(д.помилка || д.чому)}</div></div>`;
+    return;
+  }
+  крок(3);
+  const р = д.ревізія;
+  $("#наслідок").innerHTML = `<div class="смуга-ок"><b>${р ? `Ревізія даних № ${екран(р.номер)}: записано ${екран(р.зміни.length)}.` : "Змін не було."}</b>
+    <div>Конфлікти не записано — їх видно вище. ${р ? 'Оцінки господарства треба перерахувати: <a href="/налаштування">Перерахунок і версія</a>.' : ""}</div></div>`;
+}
+
+$("#показати").disabled = true;
+господарства().catch(() => {}).finally(() => { $("#показати").disabled = false; });
+</script>
+<script src="/web/меню.js"></script>
+</body>
+</html>

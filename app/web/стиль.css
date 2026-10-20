@@ -891,3 +891,13 @@ body.робоче-місце .шапка { padding: 0 12px; }
 ::-webkit-scrollbar { width: 9px; height: 9px; }
 ::-webkit-scrollbar-thumb { background: var(--лінія); border-radius: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
+
+/* Аналізи ґрунту в історії поля (зауваження Власника №5). */
+.ґрунт-смуга { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin: 6px 0 4px; font-size: 12.5px; }
+.ґрунт-смуга span { color: var(--тихий); }
+.ґрунт-смуга .ґрунт-вид { border-radius: 99px; padding: 1px 8px; background: var(--акцент-світлий); color: var(--акцент-темний); font-size: 11px; }
+.ґрунт-таблиця { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 6px; }
+.ґрунт-таблиця th, .ґрунт-таблиця td { padding: 3px 6px; border-bottom: 1px solid var(--лінія-тиха); text-align: right; font-family: var(--числа); }
+.ґрунт-таблиця th { font-family: var(--шрифт); font-size: 10.5px; color: var(--тихий); font-weight: 600; }
+.ґрунт-таблиця td:first-child, .ґрунт-таблиця th:first-child { text-align: left; }
+.ґрунт-примітка { color: var(--тихий); font-size: 11px; }
