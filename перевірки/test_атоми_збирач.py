@@ -83,6 +83,41 @@ class ҐрунтНаЗону(unittest.TestCase):
         self.assertFalse([а for а in З.зібрати(payload())["atoms"] if а["address"]["zone"]])
 
 
+class ПогодаСезону(unittest.TestCase):
+    """F5: погода поле-сезону — атоми CONTEXT з метеоточкою; урожай знає свою погоду."""
+
+    РЯДКИ = [{"field_id": "П1", "рік": 2025, "культура": "К", "метеоточка_id": "WX-1", "дата_посіву": "2025-04-25",
+              "дата_збирання": "2025-09-20", "джерело_вікна": "факт", "вікно_підозріле": "ні",
+              "опади_сума_мм": 310.5, "дефіцит_вологи_мм": None},
+             {"field_id": "П1", "рік": 2024, "культура": "К", "метеоточка_id": "WX-1",
+              "вікно_підозріле": "так", "опади_сума_мм": 999.0}]
+
+    def setUp(self):
+        self.зіб = З.зібрати(payload(), рядки_погоди=self.РЯДКИ)
+        self.погода = [а for а in self.зіб["atoms"] if а["name"].startswith("сезон ·")]
+
+    def test_атоми_з_метеоточкою_і_довірою_моделі(self):
+        опади = next(а for а in self.погода if а["name"] == "сезон · опади_сума_мм")
+        self.assertEqual((опади["value"], опади["family"], опади["origin"]), (310.5, "погода", К.МОДЕЛЬ))
+        self.assertEqual(опади["confidence"], "C")
+        self.assertEqual(опади["address"]["weather_point"], "WX-1")
+        self.assertEqual(опади["address"]["harvest_season"], 2025)
+        дефіцит = next(а for а in self.погода if а["name"] == "сезон · дефіцит_вологи_мм")
+        self.assertEqual(дефіцит["state"], К.НЕВІДОМО, "порожня величина — невідомо, не нуль")
+
+    def test_підозріле_вікно_не_стає_погодою(self):
+        self.assertFalse([а for а in self.погода if а["address"]["harvest_season"] == 2024])
+
+    def test_урожай_посилається_на_погоду_свого_сезону(self):
+        урожай = [а for а in self.зіб["atoms"] if а["family"] == "урожайність"
+                  and а["address"]["harvest_season"] == 2025]
+        ід = {а["id"] for а in self.погода}
+        self.assertTrue(урожай and all(set(а.get("weather_context_atom_ids") or []) <= ід
+                                       and а.get("weather_context_atom_ids") for а in урожай))
+        інший = [а for а in self.зіб["atoms"] if а["family"] == "урожайність" and а["address"]["harvest_season"] == 2024]
+        self.assertTrue(all(not а.get("weather_context_atom_ids") for а in інший))
+
+
 class ГрошіНеПідміняються(unittest.TestCase):
     def setUp(self):
         self.зіб = З.зібрати(payload())

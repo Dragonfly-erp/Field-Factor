@@ -178,8 +178,9 @@ def індекс_атомів(корінь, farm, вантаж, картки_к�
               "input_snapshot_id": вантаж.get("snapshot"), "fields": {}, "denominator_by_family": {},
               "fields_with_any_atom": 0, "written_at": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")}
     ґрунт = рядки_ґрунту(корінь, farm)
+    погода = рядки_погоди(корінь, farm)
     for ід, payload in sorted((вантаж.get("fields") or {}).items()):
-        зібране = З.зібрати(payload, (картки_компаса or {}).get(ід), ґрунт.get(ід))
+        зібране = З.зібрати(payload, (картки_компаса or {}).get(ід), ґрунт.get(ід), погода.get(ід))
         with open(os.path.join(тека, ід + ".json"), "w", encoding="utf-8") as ф:
             json.dump(зібране, ф, ensure_ascii=False, indent=1)
         індекс["fields"][ід] = {"atoms": len(зібране["atoms"]), "interpretations": len(зібране["interpretations"]),
@@ -210,6 +211,16 @@ def рядки_ґрунту(корінь, farm):
             вихід.setdefault(р.get("field_id"), []).append(р)
     except OSError:
         return {}
+    return вихід
+
+
+def рядки_погоди(корінь, farm):
+    """Погода поле-сезонів бази господарства (`weather_season_all`) → {поле: [рядки]}."""
+    from app.core import база_господарства as БГ
+    шлях = os.path.join(БГ.тека_бази(корінь, farm), "weather_season_all.json")
+    вихід = {}
+    for р in _json_з_кешем(шлях) or []:
+        вихід.setdefault(р.get("field_id"), []).append(р)
     return вихід
 
 
