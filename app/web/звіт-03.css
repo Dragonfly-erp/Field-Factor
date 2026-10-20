@@ -1133,3 +1133,8 @@ body.власницька-рама:has(.екран-03) .рейка{height:auto;d
 .е03-scenario-more summary{cursor:pointer;color:#466642;font-weight:700}
 .е03-scenario-more>*:not(summary){margin-top:6px}
 @media(max-width:1100px){.е03-scenarios{grid-template-columns:1fr}}
+/* Перерахунок з екрана (план робочого фактора, B7): жовта смуга й одна кнопка. */
+.е03-recalc-banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border:1px solid #ecd9a3;border-radius:12px;background:#fff8e3;color:#6f5414;font-size:12.5px}
+.е03-recalc-banner b{font-weight:650}
+.е03-recalc-banner button{margin-left:auto;border:0;border-radius:8px;background:#8a6a1f;color:#fff;font-weight:700;font-size:12.5px;padding:8px 14px;cursor:pointer}
+.е03-recalc-banner.running{background:#eef3fb;border-color:#c9d8ef;color:#2f4f7a}

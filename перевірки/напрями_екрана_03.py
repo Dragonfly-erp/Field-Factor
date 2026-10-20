@@ -588,7 +588,7 @@ def зібрати(корінь, farm_id, terrain=None, артефакт_шля�
     # бачить полів, урожаїв і ґрунту пілота.
     from app.core import база_господарства as БГ
     база = pathlib.Path(БГ.корінь_бази(корінь, farm_id))
-    контекст = ДЖ.прочитати(база, farm_id, "", terrain, (), _y0())
+    контекст = ДЖ.прочитати(база, farm_id, "", terrain, (), _y0(), корінь_носіїв=корінь)
     p2 = _p2()
     args = argparse.Namespace(
         private_root=str(корінь), farm_id=farm_id, field_prefix="",

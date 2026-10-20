@@ -22,6 +22,9 @@ class RateClarifications(unittest.TestCase):
         self.registry = self.base / 'fields_all.json'
         self.registry.write_text('[{"field_id":"F1"},{"field_id":"F2"}]', encoding='utf-8')
         (self.root / 'Farm').mkdir()
+        # Поля господарства — теки картотеки; спільна база належить йому (B1).
+        for field in ('F1', 'F2'):
+            (self.root / 'Farm' / field).mkdir()
         self.row = {'field_id': 'F1', 'рік': 2022, 'культура': 'Кукурудза',
                     'норма_висіву': '77 мішків', 'одиниця': '', 'N_кг_га': 90}
         self.operation = self.base / 'agronomy.json'

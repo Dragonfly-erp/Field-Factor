@@ -239,16 +239,22 @@ function tег_журналу(с) {
 }
 function tег_div() { return document.createElement("div"); }
 
+// Господарство — те, з яким працюють у робочому просторі (меню.js памʼятає).
+function господарство_перерахунку() {
+  return (typeof обране_господарство === "function" && (обране_господарство() || {}).ключ) || undefined;
+}
+
 async function стан_перерахунку() {
   try {
-    const в = await fetch("/api/перерахунок-стан");
+    const г = господарство_перерахунку();
+    const в = await fetch("/api/перерахунок-стан" + (г ? "?господарство=" + encodeURIComponent(г) : ""));
     показати_стан(await в.json());
   } catch (п) { $("#перерахунок-стан").textContent = "не вдалось прочитати стан: " + п; }
 }
 
 async function запустити(дія, тіло) {
   const в = await fetch("/api/" + дія, {method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify(тіло)});
+    body: JSON.stringify(Object.assign({господарство: господарство_перерахунку()}, тіло))});
   const д = await в.json();
   if (д.є === false || д.started === false) {
     сказати("тривога", "Не запущено", [д.чому || д.помилка || д.стан || "невідома причина"]); return;

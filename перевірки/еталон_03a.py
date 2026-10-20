@@ -963,7 +963,8 @@ def прогнати(args):
     y0 = _y0()
     корінь = pathlib.Path(args.private_root)
     контекст = ДЖ.прочитати(корінь, args.farm_id, args.field_prefix,
-                            args.terrain, args.extra_codes, y0)
+                            args.terrain, args.extra_codes, y0,
+                            корінь_носіїв=getattr(args, "carriers_root", None))
     набори = швидкі_кандидати() if args.fast else None
     крок = (lambda текст: print("  …", текст, flush=True)) if args.verbose else None
     культури = args.crops or None

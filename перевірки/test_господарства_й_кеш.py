@@ -252,6 +252,24 @@ class КешЗнаєПроЗмінуПольовихДаних(unittest.TestCase
         self.assertEqual((третій, self.calls, вантаж["snapshot"]),
                          ("EVALUATED", 2, "snapshot-2"))
 
+    def test_відкриття_поля_не_рахує_мовчки(self):
+        """B7: без розрахунку в памʼяті відкриття поля не запускає прогону."""
+        with self._run():
+            стан, вантаж = API.когорта(str(self.корінь), self.farm, запускати=False)
+            self.assertEqual((стан, вантаж, self.calls), ("NOT_EVALUATED", None, 0))
+            відповідь = API.поле(str(self.корінь), "field-1", self.farm, дозволити_прогін=False)
+        self.assertEqual((відповідь["стан"], self.calls), ("NEVER_EVALUATED", 0))
+        self.assertIn("Перерахувати", відповідь["чому"])
+
+    def test_явна_дія_дозволяє_один_прогін(self):
+        with self._run():
+            API.дозволити_прогін(str(self.корінь), self.farm)
+            стан, _ = API.когорта(str(self.корінь), self.farm, запускати=False)
+            self.assertEqual((стан, self.calls), ("EVALUATED", 1))
+            self.джерело.write_text('[{"знову":true}]', encoding="utf-8")
+            стан, _ = API.когорта(str(self.корінь), self.farm, запускати=False)
+        self.assertEqual((стан, self.calls), ("NOT_EVALUATED", 1), "дозвіл одноразовий")
+
     def test_чужа_спільна_база_не_зачіпає_господарства(self):
         with self._run():
             перший, _ = API.когорта(str(self.корінь), self.farm)

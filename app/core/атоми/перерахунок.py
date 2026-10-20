@@ -102,8 +102,23 @@ def відпечатки(корінь, farm):
         if not os.path.exists(шлях):
             шлях = os.path.join(корінь, str(відносний))
         погода[роль] = _sha_файла(шлях)
+    # Ревізія даних господарства (пакет змін: форма, ґрунт, ручні правки) і
+    # код програми: будь-яка прийнята зміна чи нова версія рахунку робить
+    # останній розрахунок застарілим (план робочого фактора, B6/B7).
+    from app.core import зміни_даних
     return {"prices": _sha_обʼєкта(ціни), "weather_30_years": погода["weather_30_years"],
-            "weather_daily": погода["weather_daily"]}
+            "weather_daily": погода["weather_daily"],
+            "data_revision": зміни_даних.голова(os.path.join(корінь, farm)),
+            "code_commit": _коміт_коду()}
+
+
+def _коміт_коду():
+    import subprocess
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=os.path.dirname(os.path.abspath(__file__)),
+                              capture_output=True, text=True, timeout=5).stdout.strip() or None
+    except (OSError, subprocess.SubprocessError):
+        return None
 
 
 def записати(корінь, farm, підпис, хто, знімок, провенанс=None, архів=None, тип=ПЕРЕРАХУНОК,
@@ -202,17 +217,24 @@ def перерахувати(корінь, farm, підпис, хто="не на
     from app.core.напрями import api as API
     from app.core.напрями import історія_оцінок as ІО
     import pathlib
+    # Ланцюг перед когортою (план робочого фактора, B6): база з історії,
+    # потім еталон — лише якщо змінився знімок даних.
+    from app.core import перерахунок_ланцюг as ЛАНЦЮГ
+    кроки = ЛАНЦЮГ.підготувати(корінь, ключ_господарства or farm)
     стан_прогону, вантаж = API.когорта(корінь, ключ_господарства or farm, оновити=True)
     if вантаж is None:
-        return {"ok": False, "state": стан_прогону, "why": "когортний прогін не дав результату"}
+        return {"ok": False, "state": стан_прогону, "why": "когортний прогін не дав результату",
+                "chain": кроки}
     провенанс = ІО.провенанс(pathlib.Path(__file__).resolve().parents[3],
                              (вантаж.get("contract") or {}).get("version"))
     індекс = індекс_атомів(корінь, вантаж["farm"], вантаж, картки_компаса(корінь))
     запис = записати(корінь, вантаж["farm"], підпис, хто, вантаж.get("snapshot"), провенанс,
                      вантаж.get("assessment_archive"),
                      деталі={"fields": len(вантаж.get("fields") or {}), "cohort_state": стан_прогону,
+                             "chain": кроки,
                              "atoms_index": {"fields_with_any_atom": індекс["fields_with_any_atom"]}})
-    return {"ok": True, "state": стан_прогону, "record": запис, "atoms_index": індекс["denominator_by_family"],
+    return {"ok": True, "state": стан_прогону, "record": запис, "chain": кроки,
+            "atoms_index": індекс["denominator_by_family"],
             "fields": len(вантаж.get("fields") or {})}
 
 

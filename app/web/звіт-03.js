@@ -931,7 +931,40 @@ window.Фактор03 = (() => {
       selection_state:'SELECTED',is_current:!state.assessmentRevision&&state.eventSelectionMode==='AUTO_LATEST_TERMINAL'};
   }
   function screen03Reason(raw) {
-    return apiText(raw?.reason || raw?.причина || raw?.error || raw?.помилка || raw?.стан) || 'Поглиблена оцінка для цього поля не доступна.';
+    return apiText(raw?.reason || raw?.причина || raw?.чому || raw?.error || raw?.помилка || raw?.стан) || 'Поглиблена оцінка для цього поля не доступна.';
+  }
+  // ── ПЕРЕРАХУНОК З ЕКРАНА (план робочого фактора, B7) ──────────────────
+  // Відкриття поля не рахує мовчки: якщо розрахунку в памʼяті немає або
+  // дані змінились після нього, тут жовта смуга й одна кнопка.
+  let recalcRunning=false;
+  function recalcNeeded(payload){
+    const rev=payload?.assessment_revision||{};
+    const st=payload?.atoms_projection?.recalculation?.state;
+    return rev.freshness==='STALE_NOT_RECALCULATED_IN_THIS_SESSION'||st==='STALE_INPUTS_CHANGED';
+  }
+  function recalcBannerMarkup(payload, never=false){
+    if(recalcRunning)return `<div class="е03-recalc-banner running"><b>Перераховую…</b><span>База з історії → еталон → поля → атоми. Це кілька хвилин; екран оновиться сам.</span></div>`;
+    if(!never&&!recalcNeeded(payload))return '';
+    const changed=(payload?.atoms_projection?.recalculation?.changed_since_last||[]).map(x=>({prices:'ціни',weather_daily:'погода',weather_30_years:'норма погоди',data_revision:'дані господарства',code_commit:'версія програми',input_snapshot:'знімок даних'}[x]||x));
+    const why=never?'Поле ще не розраховано.':changed.length?`Після розрахунку змінилось: ${changed.join(', ')}. Показано попередній розрахунок.`:'Показано збережений розрахунок — у цьому сеансі перерахунку ще не було.';
+    return `<div class="е03-recalc-banner"><b>${esc(why)}</b><button type="button" data-f03-recalc="1">Прийняти й перерахувати</button></div>`;
+  }
+  async function startRecalc(){
+    if(recalcRunning)return;
+    recalcRunning=true;refreshProfile();
+    const farm=new URLSearchParams(location.search).get('господарство')||undefined;
+    try{
+      await fetch('/api/перерахувати',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({господарство:farm,підпис:'Прийняти й перерахувати · екран 03',хто:'консультант'})});
+      const q=farm?`?господарство=${encodeURIComponent(farm)}`:'';
+      for(let i=0;i<400;i++){
+        await new Promise(r=>setTimeout(r,3000));
+        const st=await fetch(`/api/перерахунок-стан${q}`).then(r=>r.json()).catch(()=>null);
+        if(st&&!st.running)break;
+      }
+    }finally{
+      recalcRunning=false;screen03Cache.clear();refreshAssessment();
+    }
   }
   function loadScreen03(fieldId) {
     if(!fieldId)return;
@@ -1059,6 +1092,7 @@ window.Фактор03 = (() => {
   function screen03StatusMarkup(compact=false) {
     const api=currentScreen03();
     if(api.status==='loading'||api.status==='idle')return `<div class="е03-api-state loading">Завантажую поглиблену оцінку поля…</div>`;
+    if(api.status==='unavailable'&&/ще не розраховано/.test(api.reason||''))return recalcBannerMarkup(null,true);
     if(api.status==='unavailable')return `<div class="е03-api-state unavailable"><b>Поглиблена оцінка недоступна</b><p>${esc(api.reason)}</p><small>Базове досьє поля залишається доступним. Значення не підставлені.</small></div>`;
     if(api.status==='error')return `<div class="е03-api-state error"><b>Дані Screen 03 не завантажилися</b><p>${esc(api.reason)}</p><small>Попередні значення не показуються як актуальні.</small></div>`;
     return compact ? '' : `<div class="е03-api-state ready">Поглиблена оцінка поля оновлена.</div>`;
@@ -3993,7 +4027,7 @@ window.Фактор03 = (() => {
   function newWorkspace() {
     if(state.tab!=='money')return '';
     const f=field(), visible=sortedFields(), position=visible.findIndex(x=>x.id===state.field);
-    const fieldHead=f?`<div class="е03-new-title"><div><h2>Поле ${esc(f.н)}</h2><p>${num(f.га,1)} га · ${esc(f.масив||'')} · ${esc(typeLabel(f.тип))}</p>${eventSummaryMarkup()}</div><div class="е03-field-nav" aria-label="Швидке порівняння полів"><button data-f03-step="-1" ${position<=0?'disabled':''}>←</button><span>${position<0?'—':`${position+1} / ${visible.length}`}</span><button data-f03-step="1" ${position<0||position===visible.length-1?'disabled':''}>→</button></div></div>`:'';
+    const fieldHead=(f?recalcBannerMarkup(currentPayload()):'')+(f?`<div class="е03-new-title"><div><h2>Поле ${esc(f.н)}</h2><p>${num(f.га,1)} га · ${esc(f.масив||'')} · ${esc(typeLabel(f.тип))}</p>${eventSummaryMarkup()}</div><div class="е03-field-nav" aria-label="Швидке порівняння полів"><button data-f03-step="-1" ${position<=0?'disabled':''}>←</button><span>${position<0?'—':`${position+1} / ${visible.length}`}</span><button data-f03-step="1" ${position<0||position===visible.length-1?'disabled':''}>→</button></div></div>`:'');
     const payload=currentPayload();
     // Шість карток — перше, що бачить консультант; схема дев'яти напрямів
     // лишається в DOM (ключі, тести, навігація не змінюються), але згорнута.
@@ -4205,7 +4239,7 @@ window.Фактор03 = (() => {
     host.addEventListener('submit',e=>{if(С.екран==='03'){submitD1RatePair(e);submitD1RateFact(e);}});
     host.addEventListener('click',e=>{
       if(С.екран!=='03')return;
-      const b=e.target.closest('[data-f03-open-tool],[data-f03-export],[data-f03-refresh],[data-f03-history],[data-f03-revision],[data-f03-current],[data-f03-event],[data-f03-view],[data-f03-field],[data-f03-step],[data-f03-tab],[data-f03-factor-tab],[data-f03-season],[data-f03-api-season],[data-f03-group],[data-f03-child],[data-f03-action],[data-f03-soil],[data-f03-operations],[data-f03-reading],[data-f03-next],[data-f03-list-toggle],[data-f03-jump-factors]');
+      const b=e.target.closest('[data-f03-recalc],[data-f03-open-tool],[data-f03-export],[data-f03-refresh],[data-f03-history],[data-f03-revision],[data-f03-current],[data-f03-event],[data-f03-view],[data-f03-field],[data-f03-step],[data-f03-tab],[data-f03-factor-tab],[data-f03-season],[data-f03-api-season],[data-f03-group],[data-f03-child],[data-f03-action],[data-f03-soil],[data-f03-operations],[data-f03-reading],[data-f03-next],[data-f03-list-toggle],[data-f03-jump-factors]');
       if(!b)return;
       if(b.dataset.f03OpenTool){
         const detail=host.querySelector('#е03-new-detail');
@@ -4213,6 +4247,7 @@ window.Фактор03 = (() => {
         if(target){for(let n=target.parentElement;n&&n!==detail;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;target.scrollIntoView({behavior:'smooth',block:'center'});}
       }
       else if(b.dataset.f03Export){downloadSelectedAssessment();}
+      else if(b.dataset.f03Recalc){startRecalc();}
       else if(b.dataset.f03Refresh){refreshAssessment();}
       else if(b.dataset.f03History){loadAssessmentHistory();}
       else if(b.dataset.f03Revision){refreshAssessment(b.dataset.f03Revision);}
