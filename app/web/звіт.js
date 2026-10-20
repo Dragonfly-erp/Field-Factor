@@ -13343,7 +13343,7 @@ async function завантажити() {
     ? `Аналітика · <b>Звіт</b> · ${е(г.назва)}`
     : 'Аналітика · <b>Звіт</b>';
   document.getElementById('зріз').textContent = С.дані.зріз
-    ? 'дані станом на ' + С.дані.зріз : 'дата даних невідома';
+    ? 'дані станом на ' + дата_зрізу() : 'дата даних невідома';
   document.getElementById('редакція').textContent = С.дані.редакція || '';
   const бракує = С.дані.бракує || [];
   document.getElementById('бракує').textContent = бракує.length
