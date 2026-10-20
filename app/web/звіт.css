@@ -5151,6 +5151,7 @@ body.власницька-рама .рейка a.є span.н{background:#255630;c
 .вл-розділювач{height:1px;background:#D5DFC9;margin:10px 2px 16px}.вл-заголовок{margin:0 8px 8px;
   font-size:9px;font-weight:800;letter-spacing:.16em;color:#617363}.вл-господарство{display:block;padding:5px 8px 8px;font-size:14px;color:#183325}
 .вл-пункт.є{margin:1px -16px 0;padding:9px 24px;background:rgba(173,193,151,.25);color:#173B27}
+a.вл-марка,a.вл-службове,a.вл-пункт,a.вл-селектор{text-decoration:none;cursor:pointer}a.вл-селектор{color:inherit}a.вл-службове{color:#4E6053}a.вл-службове:hover{background:rgba(173,193,151,.18);color:#173B27}
 .вл-низ{margin-top:auto;border-top:1px solid #D6E0CA;padding-top:13px}.вл-селектор{display:flex;flex-direction:column;gap:2px;
   padding:8px 10px;background:#fff;border:1px solid #DDE5D5;border-radius:7px}.вл-селектор small{font-size:8px;letter-spacing:.12em;color:#73816E}.вл-селектор b{font-size:12px;color:#263D2C}
 .вл-користувач{display:flex;gap:8px;align-items:center;margin:13px 1px}.вл-користувач i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#A27729;color:#fff;font-style:normal;font-weight:700}
