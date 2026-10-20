@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="/web/знак.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FieldFactor · майстер-таблиця</title>
+<link rel="stylesheet" href="/web/стиль.css">
+<link rel="stylesheet" href="/web/сторінка.css">
+<style>
+/* Майстер-таблиця господарства (план робочого фактора, D): «рядок — поле,
+   далі роки блоками», як її веде агроном. Та сама розкладка й той самий
+   пакет змін, що й у формі історії. */
+.прийом { display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  border: 1px dashed var(--лінія); border-radius: var(--радіус);
+  background: var(--картка); padding: 16px 18px; margin-bottom: 18px; }
+.прийом input[type=file] { font-size: 14px; max-width: 100%; }
+.прийом select { min-width: 220px; }
+.підсумок { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 14px 0; }
+.підсумок div { border: 1px solid var(--лінія); border-radius: var(--радіус-дрібний); padding: 9px 11px; background: var(--картка); }
+.підсумок b { display: block; font-size: 20px; font-family: var(--числа); }
+.підсумок span { font-size: 11.5px; color: var(--тихий); }
+.звірка table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.звірка th, .звірка td { padding: 5px 8px; border-bottom: 1px solid var(--лінія-тиха); text-align: left; }
+.звірка .ні { color: var(--тривога); }
+.звірка .так { color: var(--акцент); }
+.дії { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 16px 0; }
+.смуга-ок { border-left: 3px solid var(--акцент); padding: 10px 12px; background: var(--картка); margin-top: 12px; }
+details.рядки { margin-top: 12px; }
+details.рядки summary { cursor: pointer; font-weight: 650; }
+.рядок-оп { font-size: 12px; color: var(--тихий); padding: 3px 0; border-bottom: 1px solid var(--лінія-тиха); }
+.рядок-оп b { color: inherit; }
+.режим { display: flex; gap: 6px; }
+.режим label { border: 1px solid var(--лінія); border-radius: 99px; padding: 5px 12px; cursor: pointer; font-size: 13px; background: var(--картка); }
+.режим input { display: none; }
+.режим label:has(input:checked) { background: var(--акцент-світлий); border-color: var(--акцент); color: var(--акцент-темний); font-weight: 650; }
+.кроки { display: flex; gap: 8px; margin: 4px 0 14px; font-size: 12px; color: var(--тихий); }
+.кроки span { padding: 3px 10px; border-radius: 99px; background: var(--картка2); }
+.кроки span.є { background: var(--акцент); color: var(--на-акценті); }
+.чипи { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+.чип { border-radius: 99px; padding: 3px 10px; font-size: 12px; font-weight: 650; }
+.чип.нове { background: #e4f2dd; color: #2f6a36; } .чип.змінюється { background: #fff3d6; color: #8a6a1f; }
+.чип.конфлікт { background: #fde4dd; color: #a2412f; } .чип.без_змін { background: #f0f1ec; color: #6d746a; }
+.чип.прибирається { background: #fde4dd; color: #a2412f; }
+table.зміни { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+table.зміни th, table.зміни td { padding: 5px 8px; border-bottom: 1px solid var(--лінія-тиха); text-align: left; vertical-align: top; }
+table.зміни td.ч { font-family: var(--числа); }
+table.зміни td.стан span { border-radius: 99px; padding: 1px 8px; font-size: 11px; }
+.було { color: var(--тихий); text-decoration: line-through; }
+</style>
+</head>
+<body>
+
+<header class="шапка">
+  <div class="шапка-ряд">
+    <img class="знак" src="/web/логотип.png" alt="">
+    <div class="назва"><b>Field</b>Factor</div>
+    <div class="шапка-права" id="меню"></div>
+  </div>
+</header>
+<nav class="функції" id="функції"></nav>
+
+<main class="сторінка" id="сторінка">
+  <h1>Майстер-таблиця господарства</h1>
+  <p class="вступ">Таблиця, як її веде агроном: рядок — поле, далі роки блоками
+    (культура, гібрид, дата посіву, норма висіву, урожай). Програма знаходить блоки
+    років сама. Порожня клітинка нічого не стирає; перед записом видно кожну зміну
+    «було → стане»; підтвердження — ревізія даних, яку можна скасувати.</p>
+  <div class="кроки"><span class="є" id="крок1">1 · файл</span><span id="крок2">2 · що зміниться</span><span id="крок3">3 · підтвердити</span></div>
+  <div class="прийом">
+    <label>Господарство <select id="господарство"></select></label>
+    <div class="режим" title="Як поводитися з уже прийнятими значеннями">
+      <label><input type="radio" name="режим" value="уточнити" checked>Оновити змінене</label>
+      <label><input type="radio" name="режим" value="додати">Лише додати нове</label>
+    </div>
+    <label style="margin-left:auto"><input type="file" id="файл" accept=".xlsx,.xlsm,.xls,.csv"></label>
+  </div>
+  <div id="вивід"></div>
+</main>
+
+<script>
+"use strict";
+const $ = с => document.querySelector(с);
+const екран = т => String(т === null || т === undefined ? "" : т)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const ч = (з, зн) => (з === null || з === undefined || з === "") ? "—"
+  : Number(з).toLocaleString("uk-UA", {maximumFractionDigits: зн === undefined ? 2 : зн});
+let ПЕРЕДПОКАЗ = null;
+const СТАН = {нове: "нове", змінюється: "змінюється", конфлікт: "конфлікт", без_змін: "без змін", прибирається: "прибирається"};
+const знач = v => v === null || v === undefined ? "—" : v === true ? "так" : v === false ? "ні"
+  : (typeof v === "number" ? ч(v, 3) : (typeof v === "object" ? "…" : String(v)));
+const крок = н => [1, 2, 3].forEach(і => $("#крок" + і).classList.toggle("є", і === н));
+const режим = () => (document.querySelector('input[name="режим"]:checked') || {}).value || "уточнити";
+const картка = (число, підпис) => `<div><b>${екран(число)}</b><span>${екран(підпис)}</span></div>`;
+
+async function господарства() {
+  const д = await fetch("/api/картотека").then(в => в.json());
+  const сел = $("#господарство");
+  сел.innerHTML = (д.господарства || []).map(г => `<option value="${екран(г.ключ)}">${екран(г.назва || г.ключ)}</option>`).join("")
+    || '<option value="">(господарств у картотеці немає)</option>';
+  const обране = typeof обране_господарство === "function" && (обране_господарство() || {}).ключ;
+  if (обране) сел.value = обране;
+}
+
+function малювати(д) {
+  const звірка = д.звірка_полів || [];
+  const знайдено = звірка.filter(з => з.знайдено).length;
+  $("#вивід").innerHTML = `
+    <div class="підсумок">
+      ${картка(звірка.length, "полів у таблиці")}
+      ${картка(знайдено, "знайдено в картотеці")}
+      ${картка((д.роки || []).join(", ") || "—", "роки")}
+      ${картка(д.рядок_шапки, "рядок шапки")}
+      ${картка(д.колонок, "колонок")}
+    </div>
+    ${(д.попередження || []).length ? `<div class="смуга"><b>Попередження</b><ul>${д.попередження.map(п => `<li>${екран(п)}</li>`).join("")}</ul></div>` : ""}
+    <div class="звірка"><table><thead><tr><th>Поле в таблиці</th><th>Років</th><th>Картотека</th></tr></thead><tbody>
+      ${звірка.map(з => `<tr><td>${екран(з.поле)}</td><td>${екран(з.років)}</td><td class="${з.знайдено ? "так" : "ні"}">${з.знайдено ? "знайдено" : "не знайдено"}</td></tr>`).join("")}
+    </tbody></table></div>
+    <div class="дії">
+      <button class="головна" id="показати" ${звірка.length ? "" : "disabled"}>Показати, що зміниться</button>
+      <label><input type="checkbox" id="заводити" ${знайдено < звірка.length ? "" : "disabled"}> завести поля, яких немає в картотеці (без межі, з позначкою)</label>
+    </div>
+    <div id="наслідок"></div>`;
+  $("#показати").onclick = показати;
+}
+
+function тіло_запиту(extra) {
+  return JSON.stringify(Object.assign({господарство: $("#господарство").value, файл: ПЕРЕДПОКАЗ.файл_у_прийомі,
+    назва_файла: ПЕРЕДПОКАЗ.файл, заводити_відсутні: $("#заводити").checked, режим: режим()}, extra || {}));
+}
+
+// Крок 2 · «Що зміниться» — той самий пакет змін, що й у формі історії.
+async function показати() {
+  $("#наслідок").innerHTML = '<div class="смуга">Порівнюю з історією полів…</div>';
+  const д = await fetch("/api/майстер-таблиця-закласти", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: тіло_запиту({лише_показати: true})}).then(в => в.json());
+  if (д.помилка) {
+    $("#наслідок").innerHTML = `<div class="смуга тривога"><b>Не вдалось порівняти.</b><div class="чому">${екран(д.помилка)}</div></div>`;
+    return;
+  }
+  крок(2);
+  const пк = д.пакет || {рядки: [], підсумок: {}};
+  const змістовні = пк.рядки.filter(р => р.стан !== "без_змін");
+  const рядки = змістовні.slice(0, 400).map(р => `<tr class="${р.стан}">
+      <td>${екран(р.поле)}</td><td class="ч">${екран(р.рік)}</td><td>${екран(р.ключ)}</td>
+      <td class="ч"><span class="${["змінюється", "конфлікт"].includes(р.стан) ? "було" : ""}">${екран(знач(р.було))}</span> → <b>${екран(знач(р.стане))}</b></td>
+      <td class="стан"><span class="чип ${р.стан}">${СТАН[р.стан]}</span>${р.стан === "конфлікт" ? ` <label><input type="checkbox" class="взяти" value="${р.ід}"> взяти нове</label>` : ""}</td></tr>`).join("");
+  $("#наслідок").innerHTML = `
+    <div class="чипи">${Object.keys(СТАН).filter(к => (пк.підсумок || {})[к]).map(к => `<span class="чип ${к}">${СТАН[к]} · ${пк.підсумок[к]}</span>`).join("") || '<span class="чип без_змін">змін немає</span>'}</div>
+    ${(д.не_знайшлось || []).length ? `<div class="чому">Не знайшлось у картотеці: ${екран(д.не_знайшлось.join(", "))}</div>` : ""}
+    ${змістовні.length ? `<table class="зміни"><thead><tr><th>Поле</th><th>Рік</th><th>Що</th><th>Було → стане</th><th>Стан</th></tr></thead><tbody>${рядки}</tbody></table>
+      ${змістовні.length > 400 ? `<div class="тиха">Показано 400 із ${змістовні.length} змін.</div>` : ""}` : '<div class="смуга-ок">Усе з таблиці вже є в історії — підтверджувати нічого.</div>'}
+    <div class="дії"><button class="головна" id="підтвердити" ${змістовні.length ? "" : "disabled"}>Підтвердити зміни</button>
+      <span class="тиха">Конфлікти без позначки «взяти нове» лишаються як були.</span></div>
+    <div id="підсумок-ревізії"></div>`;
+  $("#підтвердити").onclick = підтвердити;
+}
+
+// Крок 3 · підтвердження = ревізія даних; перерахунок — окремою кнопкою.
+async function підтвердити() {
+  const конфлікти = [...document.querySelectorAll(".взяти:checked")].map(х => Number(х.value));
+  $("#підсумок-ревізії").innerHTML = '<div class="смуга">Записую…</div>';
+  const д = await fetch("/api/майстер-таблиця-закласти", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: тіло_запиту({прийняти_конфлікти: конфлікти})}).then(в => в.json());
+  if (д.помилка || д.гаразд === false) {
+    $("#підсумок-ревізії").innerHTML = `<div class="смуга тривога"><b>Не записано.</b><div class="чому">${екран(д.помилка || "полів не знайшлось")}</div></div>`;
+    return;
+  }
+  крок(3);
+  const р = д.ревізія;
+  $("#підсумок-ревізії").innerHTML = `<div class="смуга-ок"><b>${р ? `Ревізія даних № ${екран(р.номер)}: записано змін — ${екран(р.зміни.length)}.` : "Змін не було."}</b>
+    ${(д.заведено_нових || []).length ? `<div>Заведено нових полів: ${екран(д.заведено_нових.join(", "))} — без межі, контур не звірено.</div>` : ""}
+    ${р ? `<div>Дані змінились — оцінки господарства треба перерахувати: <a href="/налаштування">Перерахунок і версія</a>.</div>` : ""}</div>`;
+}
+
+$("#файл").addEventListener("change", подія => {
+  const ф = подія.target.files[0];
+  if (!ф) return;
+  $("#вивід").innerHTML = '<div class="смуга">Читаю таблицю…</div>';
+  const тіло = new FormData();
+  тіло.append("файл", ф);
+  тіло.append("господарство", $("#господарство").value);
+  fetch("/api/майстер-таблиця", {method: "POST", body: тіло}).then(в => в.json()).then(д => {
+    if (д.помилка) {
+      $("#вивід").innerHTML = '<div class="смуга тривога"><b>Не прочиталось.</b><div class="чому">' + екран(д.помилка) + "</div></div>";
+      return;
+    }
+    ПЕРЕДПОКАЗ = д; крок(1); малювати(д);
+  }).catch(п => { $("#вивід").innerHTML = '<div class="смуга тривога">Збій: ' + екран(п) + "</div>"; });
+});
+
+господарства().catch(() => {});
+</script>
+<script src="/web/меню.js"></script>
+</body>
+</html>
