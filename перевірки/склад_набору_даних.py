@@ -113,10 +113,9 @@ def _побудувати() -> tuple[dict[str, Any] | None, str | None]:
         "status": "VERSIONED PRODUCT SNAPSHOT / MACHINE-VERIFIED WHEN PRIVATE SOURCE IS AVAILABLE",
         "source_snapshot": snapshot,
         "period": {
-            "completed_yield_history": "2021–2025",
+            "completed_yield_history": "all harvested field-seasons; a season closes per field (DEC-058)",
             "partial_season": {
-                "year": 2026,
-                "status": "outside completed historical index; handle by per-result status",
+                "status": "unharvested fields join the history after their yield is recorded and recalculated",
             },
         },
         "populations": {

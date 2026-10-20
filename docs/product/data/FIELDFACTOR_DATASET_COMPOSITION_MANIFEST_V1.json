@@ -3,13 +3,12 @@
   "status": "VERSIONED PRODUCT SNAPSHOT / MACHINE-VERIFIED WHEN PRIVATE SOURCE IS AVAILABLE",
   "source_snapshot": {
     "private_composition_parameters_sha256": "18f1b4f0efe24e72f2c047870f504fe6847553682454bbd33f0338a8f6770f6b",
-    "screen_03_population_payload_sha256": "6c96e13591d6aa21b906eacbc1d9ef8196d4f33e691603fe7de6b1cb972fff7b"
+    "screen_03_population_payload_sha256": "210ee6544b1151b6f5e04bb4ff8ec845ca19224d4f85372bc7fc170b7796f0b5"
   },
   "period": {
-    "completed_yield_history": "2021–2025",
+    "completed_yield_history": "all harvested field-seasons; a season closes per field (DEC-058)",
     "partial_season": {
-      "year": 2026,
-      "status": "outside completed historical index; handle by per-result status"
+      "status": "unharvested fields join the history after their yield is recorded and recalculated"
     }
   },
   "populations": {
@@ -30,7 +29,7 @@
       "meaning": "yield history + laboratory soil + partial operations history"
     },
     "strict_all_season_operations": {
-      "count": 19,
+      "count": 18,
       "meaning": "deep-profile fields with main operation blocks in every completed season; not a full journal claim"
     }
   },
