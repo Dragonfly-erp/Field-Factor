@@ -948,7 +948,7 @@ window.Фактор03 = (() => {
   function recalcBannerMarkup(payload, never=false){
     if(recalcRunning)return `<div class="е03-recalc-banner running"><b>Перераховую…</b><span>База з історії → еталон → поля → атоми. Це кілька хвилин; екран оновиться сам.</span></div>`;
     if(!never&&!recalcNeeded(payload))return '';
-    const changed=(payload?.atoms_projection?.recalculation?.changed_since_last||[]).map(x=>({prices:'ціни',weather_daily:'погода',weather_30_years:'норма погоди',data_revision:'дані господарства',code_commit:'версія програми',input_snapshot:'знімок даних'}[x]||x));
+    const changed=(payload?.atoms_projection?.recalculation?.changed_since_last||[]).map(x=>({prices:'ціни',weather_daily:'погода',weather_30_years:'норма погоди',data_revision:'дані господарства',calculation_code:'код розрахунку',code_commit:'версія програми',input_snapshot:'знімок даних'}[x]||x));
     const why=never?'Поле ще не розраховано.':changed.length?`Після розрахунку змінилось: ${changed.join(', ')}. Показано попередній розрахунок.`:'Показано збережений розрахунок — у цьому сеансі перерахунку ще не було.';
     return `<div class="е03-recalc-banner"><b>${esc(why)}</b><button type="button" data-f03-recalc="1">Прийняти й перерахувати</button></div>`;
   }

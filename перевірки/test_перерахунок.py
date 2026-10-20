@@ -60,6 +60,34 @@ class Журнал(unittest.TestCase):
         self.assertEqual(с["state"], "STALE_INPUTS_CHANGED")
         self.assertIn("weather_daily", с["changed_since_last"])
 
+    def test_відпечаток_коду_бачить_лише_код_розрахунку(self):
+        пакет = tempfile.mkdtemp(prefix="ff-код-")
+        self.addCleanup(shutil.rmtree, пакет, True)
+        for відносний, текст in (("app/core/рушій/a.py", "X = 1\n"), ("перевірки/y0_factual_data_truth.py", "Y = 1\n"),
+                                 ("docs/STATE.md", "стан\n"), ("tests/check.js", "//\n")):
+            шлях = os.path.join(пакет, *відносний.split("/"))
+            os.makedirs(os.path.dirname(шлях), exist_ok=True)
+            with open(шлях, "w", encoding="utf-8", newline="") as ф:
+                ф.write(текст)
+        до = ПР._відпечаток_коду(пакет)
+        # Документи й тести не змінюють жодного числа — відбиток той самий.
+        for відносний in ("docs/STATE.md", "tests/check.js"):
+            with open(os.path.join(пакет, *відносний.split("/")), "a", encoding="utf-8") as ф:
+                ф.write("ще рядок\n")
+        self.assertEqual(ПР._відпечаток_коду(пакет), до)
+        # Ті самі байти з CRLF — той самий код.
+        with open(os.path.join(пакет, "app", "core", "рушій", "a.py"), "w", encoding="utf-8", newline="") as ф:
+            ф.write("X = 1\r\n")
+        self.assertEqual(ПР._відпечаток_коду(пакет), до)
+        # Зміна коду ядра чи класифікатора Y0 — новий відбиток.
+        with open(os.path.join(пакет, "app", "core", "рушій", "a.py"), "w", encoding="utf-8") as ф:
+            ф.write("X = 2\n")
+        після_ядра = ПР._відпечаток_коду(пакет)
+        self.assertNotEqual(після_ядра, до)
+        with open(os.path.join(пакет, "перевірки", "y0_factual_data_truth.py"), "w", encoding="utf-8") as ф:
+            ф.write("Y = 2\n")
+        self.assertNotEqual(ПР._відпечаток_коду(пакет), після_ядра)
+
     def test_інший_знімок_теж_застаріває(self):
         ПР.записати(self.корінь, self.farm, "перший", "x", "еталон-а")
         с = ПР.стан(self.корінь, self.farm, "еталон-б")

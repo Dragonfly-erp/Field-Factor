@@ -112,16 +112,34 @@ def відпечатки(корінь, farm):
     return {"prices": _sha_обʼєкта(ціни), "weather_30_years": погода["weather_30_years"],
             "weather_daily": погода["weather_daily"], "weather_source": погода["weather_source"],
             "data_revision": зміни_даних.голова(os.path.join(корінь, farm)),
-            "code_commit": _коміт_коду()}
+            "calculation_code": _відпечаток_коду()}
 
 
-def _коміт_коду():
-    import subprocess
-    try:
-        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=os.path.dirname(os.path.abspath(__file__)),
-                              capture_output=True, text=True, timeout=5).stdout.strip() or None
-    except (OSError, subprocess.SubprocessError):
-        return None
+def _відпечаток_коду(корінь_пакета=None):
+    """Відпечаток саме коду розрахунку, а не номера коміту.
+
+    Коміт документів, тестів чи вигляду не змінює жодного числа, тож не
+    повинен робити розрахунок застарілим. Тут — вміст усіх `.py` ядра
+    (`app/core`) і класифікатора Y0, який рушії читають з `перевірки/`.
+    Кінці рядків зведено до LF, щоб однаковий код давав однаковий відбиток
+    незалежно від налаштувань Git на комп'ютері.
+    """
+    корінь_пакета = корінь_пакета or os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.dirname(os.path.abspath(__file__)))))
+    файли = []
+    ядро = os.path.join(корінь_пакета, "app", "core")
+    for тека, підтеки, імена in os.walk(ядро):
+        підтеки[:] = sorted(п for п in підтеки if п != "__pycache__")
+        файли += [os.path.join(тека, ім) for ім in імена if ім.endswith(".py")]
+    файли.append(os.path.join(корінь_пакета, "перевірки", "y0_factual_data_truth.py"))
+    h = hashlib.sha256()
+    for шлях in sorted(файли, key=lambda ш: os.path.relpath(ш, корінь_пакета).replace(os.sep, "/")):
+        if not os.path.isfile(шлях):
+            continue
+        h.update(os.path.relpath(шлях, корінь_пакета).replace(os.sep, "/").encode("utf-8") + b"\0")
+        with open(шлях, "rb") as ф:
+            h.update(ф.read().replace(b"\r\n", b"\n") + b"\0")
+    return h.hexdigest()
 
 
 def записати(корінь, farm, підпис, хто, знімок, провенанс=None, архів=None, тип=ПЕРЕРАХУНОК,
