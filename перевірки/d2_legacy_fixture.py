@@ -4,8 +4,12 @@ R2.3 admission is exercised separately against the installed signed sources.
 These tests still need a genuinely unsigned registry to verify rejection.
 """
 from pathlib import Path
+import sys
 import tempfile
-from app.core.напрями import профіль_сівби as profiles
+
+# Запуск з кореня або з будь-якої теки: корінь програми — батьківська тека «перевірки».
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from app.core.напрями import профіль_сівби as profiles  # noqa: E402
 
 
 def install():

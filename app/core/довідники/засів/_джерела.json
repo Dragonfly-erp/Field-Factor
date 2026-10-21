@@ -18,6 +18,12 @@
 "посилання": "https://github.com/Dragonfly-erp/agroplace-weather/blob/main/data/atom_kb/01_atom_entities.csv",
 "тип": "каталог"
 },
+"agroplace:atom_kb/03_atom_relations.csv": {
+"автор": "AgroPlace (Власник)",
+"назва": "Бібліотека атомів AgroPlace · зв'язки речовин",
+"посилання": "https://github.com/Dragonfly-erp/agroplace-weather/blob/main/data/atom_kb/03_atom_relations.csv",
+"тип": "каталог"
+},
 "agroplace:atom_kb/04_atom_facts.csv": {
 "автор": "AgroPlace (Власник)",
 "назва": "Бібліотека атомів AgroPlace · факти",

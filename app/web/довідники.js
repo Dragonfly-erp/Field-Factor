@@ -167,7 +167,7 @@ function шухляда_запису() {
     else т = h(показ(п, р.дані[п.ключ], назви));
     return `<dt>${h(п.назва)}</dt><dd>${т}</dd>`;
   }).join('');
-  const джерела = (р.джерела || []).map(д => `<div class="mini-source"><div><b>${h(д.назва)}</b><small>${h(д.коли || '')}</small></div><button class="text-link" onclick="перейти_до('джерела','${h(д.джерело)}')">↗</button></div>`).join('') || '<div class="drawer-alert">Запис без джерела — так не має бути.</div>';
+  const джерела = (р.джерела || []).map(д => `<div class="mini-source"><div><b>${h(д.назва)}</b><small>${h(д.коли || '')}</small></div><span><button class="text-link" onclick="перейти_до('джерела','${h(д.джерело)}')">↗</button>${(р.джерела || []).length > 1 ? ` <button class="text-link" style="color:var(--red)" onclick="прибрати_джерело('${h(р.ід)}','${h(д.джерело)}')">прибрати</button>` : ''}</span></div>`).join('') || '<div class="drawer-alert">Запис без джерела — так не має бути.</div>';
   const використання = (в.використовується || []).slice(0, 12).map(у => `<div class="mini-source"><b>${h(назва_довідника(у.довідник))}</b><button class="text-link" onclick="перейти_до('${h(у.довідник)}','${h(у.ід)}')">відкрити ↗</button></div>`).join('') || '<div class="muted">Не використовується в інших довідниках.</div>';
   const історія = (в.історія || []).slice(-12).reverse().map(і => `<div class="change-item"><b>${h(і.дія)}${і.поле ? ' · ' + h(і.поле) : ''}</b>${і.поле ? `<br><small>${h(і.було ?? '—')} → ${h(і.стало ?? '—')}</small>` : ''}<br><small>${h(String(і.коли || '').slice(0, 16).replace('T', ' '))} · ${h(і.хто)}${і.звідки ? ' · ' + h(і.звідки) : ''}</small></div>`).join('');
   return `<div class="overlay" onclick="закрити(event)"><aside class="drawer"><div class="drawer-head"><div><div class="section-kicker">${h(назва_довідника(Д.обраний))} · запис</div><h2>${h(назва)}</h2>${р.архів ? chip('в архіві', 'gray') : ''}</div><button class="icon-btn" aria-label="Закрити" onclick="Д.шухляда=null;render()">×</button></div>
@@ -177,6 +177,13 @@ function шухляда_запису() {
   <div class="drawer-section"><h3>Де використовується</h3>${використання}</div>
   <div class="drawer-section"><h3>Історія змін</h3>${історія || '<div class="muted">змін не записано</div>'}</div></div>
   <div class="drawer-footer"><button class="btn" onclick="Д.шухляда=null;render()">Закрити</button><button class="btn primary" onclick="відкрити_форму('${h(р.ід)}')">Редагувати запис</button></div></aside></div>`;
+}
+async function прибрати_джерело(ід, джерело) {
+  // Останнє джерело прибрати не можна: запис без джерела не існує (кнопка з'являється лише коли їх кілька).
+  const в = await надіслати('знання-джерело-прибрати', {довідник: Д.обраний, ід, джерело, ...кошик_запиту(Д.обраний)});
+  if (!в.ok) { toast((в.помилки || ['не вдалося']).join('; ')); return; }
+  toast('Джерело прибрано — зміну записано в історію запису.');
+  await відкрити_запис(ід); await завантажити_сторінку(); render();
 }
 function закрити(подія) { if (подія.target.classList.contains('overlay') || подія.target.classList.contains('modal-layer')) { Д.шухляда = null; Д.імпорт = null; render(); } }
 
