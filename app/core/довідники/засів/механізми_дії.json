@@ -1,0 +1,582 @@
+{
+"довідник": "механізми_дії",
+"записів": 64,
+"записи": [
+{
+"дані": {
+"класифікація": "HRAC",
+"код": "4"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "F2"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "22A"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "3A"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "HRAC",
+"код": "5"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "D1"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "M3"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "C4"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "10B"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "HRAC",
+"код": "23"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "4A"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "B1"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "HRAC",
+"код": "27"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "16"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "HRAC",
+"код": "13"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "M9"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "28"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "21A"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "B6"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "H5"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "7B"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "29"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "24A"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "H4"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "G1"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "20D"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "HRAC",
+"код": "12"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "C8"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "5"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "E1"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "M4"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "15"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "HRAC",
+"код": "2"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "HRAC",
+"код": "6"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "C2"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "HRAC",
+"код": "10"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "23"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "HRAC",
+"код": "9"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "HRAC",
+"код": "1"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "2B"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "33"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "HRAC",
+"код": "29"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "C3"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "1A"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "A1"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "HRAC",
+"код": "15"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "HRAC",
+"код": "32"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "4C"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "HRAC",
+"код": "3"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "9B"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "F9"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "25"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "C5"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "6"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "B5"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "1B"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "P07"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "HRAC",
+"код": "14"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "M2"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "4D"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "FRAC",
+"код": "G2"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "12C"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "IRAC",
+"код": "10A"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+},
+{
+"дані": {
+"класифікація": "HRAC",
+"код": "22"
+},
+"джерела": [
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+]
+}
+]
+}

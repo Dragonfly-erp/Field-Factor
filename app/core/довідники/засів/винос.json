@@ -1,0 +1,1744 @@
+{
+"довідник": "винос",
+"записів": 121,
+"записи": [
+{
+"дані": {
+"культура": "культури-2c042c999afc",
+"елемент": "B",
+"база": "насіння",
+"рівень_доказу": "B_lit",
+"примітка": "ВИСОКИЙ попит B (2–3 kg B/ha uptake); дефіцит → порожнистість кошика"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://extension.sdstate.edu/sites/default/files/2021-08/P-00205-07.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-982b45931e4c",
+"елемент": "S",
+"база": "зерно",
+"основна_кг_т": 3.0,
+"з_рештками_кг_т": 2.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-2c042c999afc",
+"елемент": "Zn",
+"база": "насіння",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://extension.sdstate.edu/sites/default/files/2021-08/P-00205-07.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-a9965da822d1",
+"елемент": "N",
+"база": "насіння",
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-fa8b4fcda94a",
+"елемент": "N",
+"база": "зерно",
+"основна_кг_т": 18.0,
+"з_рештками_кг_т": 6.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-055f9879cc69",
+"елемент": "K2O",
+"база": "зерно",
+"основна_кг_т": 6.0,
+"з_рештками_кг_т": 18.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-a6d4203d31b1",
+"елемент": "K2O",
+"база": "зерно",
+"основна_кг_т": 6.0,
+"з_рештками_кг_т": 28.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-055f9879cc69",
+"елемент": "S",
+"база": "зерно",
+"основна_кг_т": 2.0,
+"з_рештками_кг_т": 1.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-a9965da822d1",
+"елемент": "S",
+"база": "насіння",
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-a6d4203d31b1",
+"елемент": "P2O5",
+"база": "зерно",
+"основна_кг_т": 8.0,
+"з_рештками_кг_т": 4.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-3b8f74cc9c42",
+"елемент": "S",
+"база": "зерно",
+"основна_кг_т": 1.8,
+"з_рештками_кг_т": 1.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-a6d4203d31b1",
+"елемент": "MgO",
+"база": "зерно",
+"основна_кг_т": 2.5,
+"з_рештками_кг_т": 3.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-56b9e68623b4",
+"елемент": "P2O5",
+"база": "корінь",
+"основна_кг_т": 0.8,
+"з_рештками_кг_т": 1.9,
+"у_формі": "P 0.35",
+"рівень_доказу": "A_rb209",
+"примітка": "референс 60 т/га з приорюванням гички"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:RB209"
+]
+},
+{
+"дані": {
+"культура": "культури-c8808481f976",
+"елемент": "K2O",
+"база": "насіння",
+"у_формі": "K 17–18",
+"рівень_доказу": "A_ipni",
+"примітка": "1.30–1.35 lb/bu; високий K часто недооцінюють"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://www.agronext.iastate.edu/soilfertility/info/mallarino-2.pdf",
+"текст:IPNI/ISU"
+]
+},
+{
+"дані": {
+"культура": "культури-b401cf8ccdc0",
+"елемент": "K2O",
+"база": "зерно",
+"основна_кг_т": 5.5,
+"з_рештками_кг_т": 12.0,
+"у_формі": "K 4.6",
+"рівень_доказу": "A_rb209",
+"примітка": "солома 12.5 kg K2O/т — великий винос при тюкуванні"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:RB209"
+]
+},
+{
+"дані": {
+"культура": "культури-fa8b4fcda94a",
+"елемент": "P2O5",
+"база": "зерно",
+"основна_кг_т": 8.0,
+"з_рештками_кг_т": 2.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-7729a0a0cc72",
+"елемент": "P2O5",
+"база": "зерно",
+"основна_кг_т": 11.0,
+"з_рештками_кг_т": 2.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-982b45931e4c",
+"елемент": "P2O5",
+"база": "зерно",
+"основна_кг_т": 11.0,
+"з_рештками_кг_т": 4.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-fa8b4fcda94a",
+"елемент": "S",
+"база": "зерно",
+"основна_кг_т": 2.0,
+"з_рештками_кг_т": 1.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-972e3f127cd8",
+"елемент": "B",
+"база": "насіння",
+"рівень_доказу": "B_lit",
+"примітка": "високий попит B; дефіцит → абортація квіток/стручків"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-972e3f127cd8",
+"елемент": "CaO",
+"база": "насіння",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-821bda14611c",
+"елемент": "S",
+"база": "зерно",
+"основна_кг_т": 1.8,
+"з_рештками_кг_т": 1.5,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-0ccc6467e63b",
+"елемент": "N",
+"база": "зерно",
+"рівень_доказу": "B_lit",
+"примітка": "зерно 13–15; +стебло 7–9"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:http://www.ipni.net/article/IPNI-3296",
+"текст:IPNI/lit"
+]
+},
+{
+"дані": {
+"культура": "культури-61128b73eb16",
+"елемент": "K2O",
+"база": "зерно",
+"основна_кг_т": 12.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-a55159a40899",
+"елемент": "K2O",
+"база": "зерно",
+"основна_кг_т": 10.0,
+"у_формі": "K 8.3",
+"рівень_доказу": "A_rb209"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:RB209"
+]
+},
+{
+"дані": {
+"культура": "культури-2c8c0afd4c6f",
+"елемент": "S",
+"база": "зерно",
+"основна_кг_т": 2.5,
+"з_рештками_кг_т": 2.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-a55159a40899",
+"елемент": "MgO",
+"база": "зерно",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-a55159a40899",
+"елемент": "N",
+"база": "зерно",
+"рівень_доказу": "B_lit",
+"примітка": "високий (білок); фіксує 40–60% N"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-7729a0a0cc72",
+"елемент": "MgO",
+"база": "зерно",
+"основна_кг_т": 2.5,
+"з_рештками_кг_т": 1.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-8c1341925a2b",
+"елемент": "K2O",
+"база": "зерно",
+"основна_кг_т": 5.5,
+"з_рештками_кг_т": 10.5,
+"у_формі": "K 4.6",
+"рівень_доказу": "A_rb209",
+"примітка": "солома 9.5 kg K2O/т; K соломи падає до збору — зважувати"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:RB209"
+]
+},
+{
+"дані": {
+"культура": "культури-0ccc6467e63b",
+"елемент": "CaO",
+"база": "зерно",
+"у_формі": "Ca ~0.2",
+"рівень_доказу": "B_lit",
+"примітка": "Ca переважно у стеблі"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://www.agronext.iastate.edu/soilfertility/info/mallarino-2.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-56b9e68623b4",
+"елемент": "B",
+"база": "корінь",
+"рівень_доказу": "B_lit",
+"примітка": "КЛАСИЧНА B-дефіцитна культура (гниль сердечка)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-0ccc6467e63b",
+"елемент": "P2O5",
+"база": "зерно",
+"у_формі": "P 3.0–3.3",
+"рівень_доказу": "A_ipni",
+"примітка": "0.38 lb/bu; P сконцентрований у зерні"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:http://www.ipni.net/article/IPNI-3296",
+"текст:IPNI"
+]
+},
+{
+"дані": {
+"культура": "культури-fecf20a13029",
+"елемент": "MgO",
+"база": "насіння",
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-a55159a40899",
+"елемент": "Zn",
+"база": "зерно",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-c8808481f976",
+"елемент": "N",
+"база": "насіння",
+"рівень_доказу": "B_lit",
+"примітка": "дуже високий (білок); фіксує 150–250 kg N/ha, АЛЕ винос насінням > кредиту"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://www.agronext.iastate.edu/soilfertility/info/mallarino-2.pdf",
+"текст:ISU/IPNI"
+]
+},
+{
+"дані": {
+"культура": "культури-3b8f74cc9c42",
+"елемент": "P2O5",
+"база": "зерно",
+"основна_кг_т": 8.0,
+"з_рештками_кг_т": 2.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-fa8b4fcda94a",
+"елемент": "K2O",
+"база": "зерно",
+"основна_кг_т": 5.5,
+"з_рештками_кг_т": 15.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-61128b73eb16",
+"елемент": "S",
+"база": "зерно",
+"основна_кг_т": 2.5,
+"з_рештками_кг_т": 2.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-61128b73eb16",
+"елемент": "N",
+"база": "зерно",
+"основна_кг_т": 40.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-0ccc6467e63b",
+"елемент": "K2O",
+"база": "зерно",
+"у_формі": "K 4.0–4.6",
+"рівень_доказу": "A_ipni",
+"примітка": "стебло — резервуар K: тюкування ~×3 виносу K"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://www.agvise.com/wp-content/uploads/2022/01/Heard-seminar-2022-crop-nutrient-uptake-and-removal-online.pdf",
+"текст:IPNI/Heard"
+]
+},
+{
+"дані": {
+"культура": "культури-7729a0a0cc72",
+"елемент": "N",
+"база": "зерно",
+"основна_кг_т": 23.0,
+"з_рештками_кг_т": 7.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-6d5cec1d34f8",
+"елемент": "S",
+"база": "насіння",
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-b401cf8ccdc0",
+"елемент": "P2O5",
+"база": "зерно",
+"основна_кг_т": 8.0,
+"з_рештками_кг_т": 8.5,
+"у_формі": "P 3.5",
+"рівень_доказу": "A_rb209",
+"примітка": "RB209 групує spring wheat/barley; grain-only P вище озимої пшениці"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:RB209"
+]
+},
+{
+"дані": {
+"культура": "культури-fa8b4fcda94a",
+"елемент": "MgO",
+"база": "зерно",
+"основна_кг_т": 1.8,
+"з_рештками_кг_т": 1.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-6d5cec1d34f8",
+"елемент": "N",
+"база": "насіння",
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-56b9e68623b4",
+"елемент": "Na",
+"база": "корінь",
+"рівень_доказу": "B_lit",
+"примітка": "реагує на натрій"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:lit (RB209 lists Na)"
+]
+},
+{
+"дані": {
+"культура": "культури-982b45931e4c",
+"елемент": "MgO",
+"база": "зерно",
+"основна_кг_т": 2.5,
+"з_рештками_кг_т": 3.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-a9965da822d1",
+"елемент": "MgO",
+"база": "насіння",
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-8c1341925a2b",
+"елемент": "Mn",
+"база": "зерно",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-b401cf8ccdc0",
+"елемент": "MgO",
+"база": "зерно",
+"у_формі": "Mg ~0.9",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-2c042c999afc",
+"елемент": "P2O5",
+"база": "насіння",
+"у_формі": "P 6–7",
+"рівень_доказу": "B_lit",
+"примітка": "винос P у насінні низький; глибокий корінь скавенджить залишковий P"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://extension.sdstate.edu/sites/default/files/2021-08/P-00205-07.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-2c042c999afc",
+"елемент": "N",
+"база": "насіння",
+"рівень_доказу": "B_lit",
+"примітка": "HI 0.25–0.40; багато N/K/B у стеблі-кошику"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://extension.sdstate.edu/sites/default/files/2021-08/P-00205-07.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-972e3f127cd8",
+"елемент": "S",
+"база": "насіння",
+"рівень_доказу": "B_lit",
+"примітка": "ДУЖЕ високий S — дефіцит частий на ріпаку; RB209 дає SO3-норму"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-2c042c999afc",
+"елемент": "K2O",
+"база": "насіння",
+"у_формі": "K 7–9",
+"рівень_доказу": "B_lit",
+"примітка": "КЛАСИЧНО високий попит K"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://extension.sdstate.edu/sites/default/files/2021-08/P-00205-07.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-055f9879cc69",
+"елемент": "MgO",
+"база": "зерно",
+"основна_кг_т": 1.5,
+"з_рештками_кг_т": 1.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-982b45931e4c",
+"елемент": "N",
+"база": "зерно",
+"основна_кг_т": 38.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-a9965da822d1",
+"елемент": "K2O",
+"база": "насіння",
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-fecf20a13029",
+"елемент": "K2O",
+"база": "насіння",
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-a55159a40899",
+"елемент": "S",
+"база": "зерно",
+"рівень_доказу": "B_lit",
+"примітка": "RB209: 25 kg SO3/ha де ймовірний дефіцит"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:RB209 text"
+]
+},
+{
+"дані": {
+"культура": "культури-0ccc6467e63b",
+"елемент": "Zn",
+"база": "зерно",
+"рівень_доказу": "B_lit",
+"примітка": "зерно ~18 ppm"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://www.agronext.iastate.edu/soilfertility/info/mallarino-2.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-b401cf8ccdc0",
+"елемент": "S",
+"база": "зерно",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-56b9e68623b4",
+"елемент": "S",
+"база": "корінь",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-fecf20a13029",
+"елемент": "P2O5",
+"база": "насіння",
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-fecf20a13029",
+"елемент": "N",
+"база": "насіння",
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-3b8f74cc9c42",
+"елемент": "K2O",
+"база": "зерно",
+"основна_кг_т": 6.0,
+"з_рештками_кг_т": 15.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-972e3f127cd8",
+"елемент": "P2O5",
+"база": "насіння",
+"основна_кг_т": 14.0,
+"з_рештками_кг_т": 15.0,
+"у_формі": "P 6.1",
+"рівень_доказу": "A_rb209"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:RB209"
+]
+},
+{
+"дані": {
+"культура": "культури-2c8c0afd4c6f",
+"елемент": "P2O5",
+"база": "зерно",
+"основна_кг_т": 9.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-0ccc6467e63b",
+"елемент": "S",
+"база": "зерно",
+"рівень_доказу": "A_ipni",
+"примітка": "~0.08 lb/bu"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:http://www.ipni.net/article/IPNI-3296",
+"текст:IPNI"
+]
+},
+{
+"дані": {
+"культура": "культури-0ccc6467e63b",
+"елемент": "MgO",
+"база": "зерно",
+"у_формі": "Mg ~1.2",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://www.agronext.iastate.edu/soilfertility/info/mallarino-2.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-a6d4203d31b1",
+"елемент": "N",
+"база": "зерно",
+"основна_кг_т": 16.0,
+"з_рештками_кг_т": 12.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-982b45931e4c",
+"елемент": "K2O",
+"база": "зерно",
+"основна_кг_т": 18.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-0ccc6467e63b",
+"елемент": "B",
+"база": "зерно",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://www.agronext.iastate.edu/soilfertility/info/mallarino-2.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-022e45da0e41",
+"елемент": "MgO",
+"база": "зерно",
+"основна_кг_т": 4.0,
+"з_рештками_кг_т": 6.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-821bda14611c",
+"елемент": "N",
+"база": "зерно",
+"основна_кг_т": 20.0,
+"з_рештками_кг_т": 12.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-b401cf8ccdc0",
+"елемент": "N",
+"база": "зерно",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-3b8f74cc9c42",
+"елемент": "N",
+"база": "зерно",
+"основна_кг_т": 20.0,
+"з_рештками_кг_т": 6.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-a9965da822d1",
+"елемент": "P2O5",
+"база": "насіння",
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-2c8c0afd4c6f",
+"елемент": "MgO",
+"база": "зерно",
+"основна_кг_т": 2.5,
+"з_рештками_кг_т": 3.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-8c1341925a2b",
+"елемент": "S",
+"база": "зерно",
+"рівень_доказу": "B_lit",
+"примітка": "критичний grain-P 0.32% DM"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-7729a0a0cc72",
+"елемент": "K2O",
+"база": "зерно",
+"основна_кг_т": 5.5,
+"з_рештками_кг_т": 14.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-6d5cec1d34f8",
+"елемент": "MgO",
+"база": "насіння",
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-8c1341925a2b",
+"елемент": "MgO",
+"база": "зерно",
+"у_формі": "Mg ~0.9",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-2c042c999afc",
+"елемент": "S",
+"база": "насіння",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://extension.sdstate.edu/sites/default/files/2021-08/P-00205-07.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-972e3f127cd8",
+"елемент": "N",
+"база": "насіння",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-7729a0a0cc72",
+"елемент": "S",
+"база": "зерно",
+"основна_кг_т": 2.5,
+"з_рештками_кг_т": 1.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-972e3f127cd8",
+"елемент": "K2O",
+"база": "насіння",
+"основна_кг_т": 11.0,
+"з_рештками_кг_т": 17.5,
+"у_формі": "K 9.1",
+"рівень_доказу": "A_rb209",
+"примітка": "солома 13 kg K2O/т"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:RB209"
+]
+},
+{
+"дані": {
+"культура": "культури-022e45da0e41",
+"елемент": "N",
+"база": "зерно",
+"основна_кг_т": 20.0,
+"з_рештками_кг_т": 12.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-0ccc6467e63b",
+"елемент": "Mn",
+"база": "зерно",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://www.agronext.iastate.edu/soilfertility/info/mallarino-2.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-fecf20a13029",
+"елемент": "S",
+"база": "насіння",
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-821bda14611c",
+"елемент": "K2O",
+"база": "зерно",
+"основна_кг_т": 7.0,
+"з_рештками_кг_т": 25.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-c8808481f976",
+"елемент": "MgO",
+"база": "насіння",
+"у_формі": "Mg ~2.4",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://www.agronext.iastate.edu/soilfertility/info/mallarino-2.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-2c8c0afd4c6f",
+"елемент": "K2O",
+"база": "зерно",
+"основна_кг_т": 14.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-055f9879cc69",
+"елемент": "P2O5",
+"база": "зерно",
+"основна_кг_т": 8.0,
+"з_рештками_кг_т": 2.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-022e45da0e41",
+"елемент": "K2O",
+"база": "зерно",
+"основна_кг_т": 12.0,
+"з_рештками_кг_т": 45.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-821bda14611c",
+"елемент": "P2O5",
+"база": "зерно",
+"основна_кг_т": 9.0,
+"з_рештками_кг_т": 5.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-c8808481f976",
+"елемент": "P2O5",
+"база": "насіння",
+"у_формі": "P 5.7–6.1",
+"рівень_доказу": "A_ipni",
+"примітка": "0.79–0.84 lb/bu"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://www.agronext.iastate.edu/soilfertility/info/mallarino-2.pdf",
+"текст:IPNI/ISU"
+]
+},
+{
+"дані": {
+"культура": "культури-8c1341925a2b",
+"елемент": "N",
+"база": "зерно",
+"рівень_доказу": "B_lit",
+"примітка": "RB209 керує N за SNS, не заміщенням"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:lit (RB209 не дає N-offtake)"
+]
+},
+{
+"дані": {
+"культура": "культури-a55159a40899",
+"елемент": "N_credit_next",
+"база": "зерно",
+"рівень_доказу": "B_lit",
+"примітка": "кредит N наступній ~40–45; нетто-баланс ~нейтральний; +структура/рештки; інокуляція важлива"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://extension.sdstate.edu/sites/default/files/2021-08/P-00205-07.pdf",
+"текст:SDSU legume credits"
+]
+},
+{
+"дані": {
+"культура": "культури-022e45da0e41",
+"елемент": "S",
+"база": "зерно",
+"основна_кг_т": 2.5,
+"з_рештками_кг_т": 2.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-821bda14611c",
+"елемент": "MgO",
+"база": "зерно",
+"основна_кг_т": 2.5,
+"з_рештками_кг_т": 3.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-3b8f74cc9c42",
+"елемент": "MgO",
+"база": "зерно",
+"основна_кг_т": 2.0,
+"з_рештками_кг_т": 1.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-2c8c0afd4c6f",
+"елемент": "N",
+"база": "зерно",
+"основна_кг_т": 36.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-8c1341925a2b",
+"елемент": "Zn",
+"база": "зерно",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-8c1341925a2b",
+"елемент": "P2O5",
+"база": "зерно",
+"з_рештками_кг_т": 7.0,
+"у_формі": "P 2.8–4.4",
+"рівень_доказу": "A_rb209",
+"розбіжність": "RB209 6.5 ↔ IPNI 10.0",
+"примітка": "РОЗХОДЖЕННЯ ~50%: RB209(feed,15%вол) 6.5 vs IPNI(US hard) 10; для UA ближче RB209"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:RB209/IPNI"
+]
+},
+{
+"дані": {
+"культура": "культури-61128b73eb16",
+"елемент": "P2O5",
+"база": "зерно",
+"основна_кг_т": 9.0,
+"з_рештками_кг_т": 3.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-022e45da0e41",
+"елемент": "P2O5",
+"база": "зерно",
+"основна_кг_т": 11.0,
+"з_рештками_кг_т": 5.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-61128b73eb16",
+"елемент": "MgO",
+"база": "зерно",
+"основна_кг_т": 2.0,
+"з_рештками_кг_т": 3.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-6d5cec1d34f8",
+"елемент": "P2O5",
+"база": "насіння",
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-a55159a40899",
+"елемент": "P2O5",
+"база": "зерно",
+"основна_кг_т": 9.0,
+"у_формі": "P 3.9",
+"рівень_доказу": "A_rb209",
+"примітка": "\"Peas, dried\""
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:RB209"
+]
+},
+{
+"дані": {
+"культура": "культури-56b9e68623b4",
+"елемент": "K2O",
+"база": "корінь",
+"основна_кг_т": 1.7,
+"з_рештками_кг_т": 7.5,
+"у_формі": "K 1.4",
+"рівень_доказу": "A_rb209",
+"примітка": "гичка надзвичайно K-багата: винос ×4 при вивезенні"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:RB209"
+]
+},
+{
+"дані": {
+"культура": "культури-055f9879cc69",
+"елемент": "N",
+"база": "зерно",
+"основна_кг_т": 18.0,
+"з_рештками_кг_т": 6.0,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-c8808481f976",
+"елемент": "N_credit_next",
+"база": "насіння",
+"рівень_доказу": "B_lit",
+"примітка": "кредит N наступній культурі ~20–40 (SDSU 45); нетто-баланс ґрунту ~нейтральний/трохи мінус"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://extension.sdstate.edu/sites/default/files/2021-08/P-00205-07.pdf",
+"текст:SDSU legume credits"
+]
+},
+{
+"дані": {
+"культура": "культури-a6d4203d31b1",
+"елемент": "S",
+"база": "зерно",
+"основна_кг_т": 1.5,
+"з_рештками_кг_т": 1.5,
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-c8808481f976",
+"елемент": "S",
+"база": "насіння",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://www.agronext.iastate.edu/soilfertility/info/mallarino-2.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-c8808481f976",
+"елемент": "Zn",
+"база": "насіння",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://www.agronext.iastate.edu/soilfertility/info/mallarino-2.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-6d5cec1d34f8",
+"елемент": "K2O",
+"база": "насіння",
+"рівень_доказу": "B_lit",
+"примітка": "СГ-дослідження агентів 2026-07-24 (IPNI/extension/EPPO/FAO)"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"текст:IPNI/extension"
+]
+},
+{
+"дані": {
+"культура": "культури-972e3f127cd8",
+"елемент": "MgO",
+"база": "насіння",
+"у_формі": "Mg ~2.4–3",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-c8808481f976",
+"елемент": "Mn",
+"база": "насіння",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://www.agronext.iastate.edu/soilfertility/info/mallarino-2.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-56b9e68623b4",
+"елемент": "N",
+"база": "корінь",
+"рівень_доказу": "B_lit",
+"примітка": "на т кореня; гичка ДУЖЕ N-багата"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:lit"
+]
+},
+{
+"дані": {
+"культура": "культури-56b9e68623b4",
+"елемент": "MgO",
+"база": "корінь",
+"рівень_доказу": "B_lit"
+},
+"джерела": [
+"agroplace:synthetic/cultures/crop_nutrient_removal.csv",
+"url:https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/RB209/RB209_Section4_2022_220224_WEB.pdf.pdf",
+"текст:lit"
+]
+}
+]
+}
