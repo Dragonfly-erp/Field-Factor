@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="/web/знак.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FieldFactor · таблиця історії</title>
+<link rel="stylesheet" href="/web/стиль.css">
+<link rel="stylesheet" href="/web/сторінка.css">
+<style>
+/* Таблиця-редактор історії (план 21.10.2026, Е12): рядок — поле, колонки —
+   ключі блоку за рік. Правки стають одним пакетом змін «вручну»: спершу
+   «було → стане», лише потім запис; порожня клітинка нічого не стирає. */
+.вибір { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin: 6px 0 14px; }
+.вибір label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--тихий); }
+.вибір select { min-width: 160px; }
+.обгортка { overflow: auto; max-height: 62vh; border: 1px solid var(--лінія); border-radius: var(--радіус); background: var(--картка); }
+table.сітка { border-collapse: collapse; font-size: 12.5px; min-width: 100%; }
+table.сітка th, table.сітка td { border-bottom: 1px solid var(--лінія-тиха); border-right: 1px solid var(--лінія-тиха); padding: 0; }
+table.сітка th { position: sticky; top: 0; background: var(--смуга); padding: 6px 8px; text-align: left; font-weight: 650; z-index: 1; white-space: nowrap; }
+table.сітка td.поле { position: sticky; left: 0; background: var(--картка); padding: 5px 8px; font-weight: 650; white-space: nowrap; }
+table.сітка input { border: 0; background: transparent; width: 100%; min-width: 110px; padding: 6px 8px; font: inherit; }
+table.сітка input:focus { outline: 2px solid var(--акцент); background: #fff; }
+table.сітка td.змінено { background: #fff3d6; }
+.дії { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 14px 0; }
+.чипи { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+.чип { border-radius: 99px; padding: 3px 10px; font-size: 12px; font-weight: 650; }
+.чип.нове { background: #e4f2dd; color: #2f6a36; } .чип.змінюється { background: #fff3d6; color: #8a6a1f; }
+.чип.конфлікт { background: #fde4dd; color: #a2412f; } .чип.без_змін { background: #f0f1ec; color: #6d746a; }
+table.зміни { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+table.зміни th, table.зміни td { padding: 5px 8px; border-bottom: 1px solid var(--лінія-тиха); text-align: left; }
+.було { color: var(--тихий); text-decoration: line-through; }
+.смуга-ок { border-left: 3px solid var(--акцент); padding: 10px 12px; background: var(--картка); margin-top: 12px; }
+</style>
+</head>
+<body>
+<header class="шапка">
+  <div class="шапка-ряд">
+    <img class="знак" src="/web/логотип.png" alt="">
+    <div class="назва"><b>Field</b>Factor</div>
+    <div class="шапка-права" id="меню"></div>
+  </div>
+</header>
+<nav class="функції" id="функції"></nav>
+<main class="сторінка">
+  <h1>Таблиця історії</h1>
+  <p class="тиха">Один блок історії за рік для всіх полів господарства. Змініть клітинки — програма покаже «було → стане» і лише після підтвердження запише одну ревізію, яку можна скасувати. Порожня клітинка значення не стирає.</p>
+  <div class="вибір">
+    <label>Блок <select id="блок"></select></label>
+    <label>Рік <select id="рік"></select></label>
+    <span class="тиха" id="господарство"></span>
+  </div>
+  <div id="таблиця"></div>
+  <div class="дії"><button class="головна" id="показати" disabled>Показати зміни</button><span class="тиха" id="лічильник"></span></div>
+  <div id="наслідок"></div>
+</main>
+<script src="/web/меню.js"></script>
+<script>
+'use strict';
+const $ = с => document.querySelector(с);
+const екран = т => String(т ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const БЛОКИ = [['загальне', 'Загальне'], ['живлення', 'Живлення'], ['обробіток', 'Обробіток'], ['меліорація', 'Меліорація'], ['економіка', 'Економіка'], ['загрози', 'Загрози'], ['план', 'План наступного року']];
+const СТАН = {нове: 'нове', змінюється: 'змінюється', конфлікт: 'конфлікт', без_змін: 'без змін'};
+const Т = {г: null, дані: null, зміни: {}};
+
+function знач(v) { return v === null || v === undefined ? '' : String(v); }
+function прочитане(т) {
+  const ч = т.trim().replace(',', '.');
+  return ч !== '' && !isNaN(Number(ч)) && /^-?\d+([.,]\d+)?$/.test(т.trim()) ? Number(ч) : т.trim();
+}
+async function завантажити() {
+  const р = $('#рік').value || new Date().getFullYear() - 1;
+  const в = await fetch('/api/' + encodeURIComponent('історія-таблиця') + '?' + new URLSearchParams({господарство: Т.г, блок: $('#блок').value, рік: р}));
+  Т.дані = await в.json(); Т.зміни = {};
+  if (Т.дані.помилка) { $('#таблиця').innerHTML = '<div class="смуга тривога">' + екран(Т.дані.помилка) + '</div>'; return; }
+  const роки = Array.from(new Set([...(Т.дані.роки || []), String(р)])).sort().reverse();
+  $('#рік').innerHTML = роки.map(х => `<option ${х === Т.дані.рік ? 'selected' : ''}>${х}</option>`).join('');
+  малювати();
+}
+function малювати() {
+  const к = Т.дані.колонки;
+  $('#таблиця').innerHTML = `<div class="обгортка"><table class="сітка"><thead><tr><th>Поле</th>${к.map(х => `<th>${екран(х)}</th>`).join('')}</tr></thead><tbody>${Т.дані.рядки.map(р => `<tr><td class="поле">${екран(р.назва)}</td>${к.map(х => `<td><input data-поле="${екран(р.поле)}" data-ключ="${екран(х)}" value="${екран(знач(р.значення[х]))}"/></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  document.querySelectorAll('table.сітка input').forEach(вх => вх.oninput = () => {
+    const р = Т.дані.рядки.find(х => х.поле === вх.dataset.поле), було = знач(р.значення[вх.dataset.ключ]);
+    const з = Т.зміни[вх.dataset.поле] = Т.зміни[вх.dataset.поле] || {};
+    if (вх.value.trim() === було.trim() || вх.value.trim() === '') delete з[вх.dataset.ключ]; else з[вх.dataset.ключ] = прочитане(вх.value);
+    вх.parentElement.classList.toggle('змінено', вх.dataset.ключ in з);
+    const n = Object.values(Т.зміни).reduce((с, х) => с + Object.keys(х).length, 0);
+    $('#лічильник').textContent = n ? `змінено клітинок: ${n}` : '';
+    $('#показати').disabled = !n;
+  });
+}
+async function надіслати(лише_показати, конфлікти) {
+  const в = await fetch('/api/' + encodeURIComponent('історія-таблиця-запис'), {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({господарство: Т.г, блок: $('#блок').value, рік: $('#рік').value, зміни: Т.зміни, лише_показати, прийняти_конфлікти: конфлікти || []})});
+  return в.json();
+}
+async function показати() {
+  const д = await надіслати(true);
+  if (!д.пакет) { $('#наслідок').innerHTML = '<div class="смуга тривога">' + екран(д.помилка || 'не вдалося') + '</div>'; return; }
+  const пк = д.пакет, рядки = пк.рядки.filter(р => р.стан !== 'без_змін');
+  $('#наслідок').innerHTML = `<div class="чипи">${Object.keys(СТАН).filter(к => пк.підсумок[к]).map(к => `<span class="чип ${к}">${СТАН[к]} · ${пк.підсумок[к]}</span>`).join('')}</div>
+    <table class="зміни"><thead><tr><th>Поле</th><th>Що</th><th>Було → стане</th><th>Стан</th></tr></thead><tbody>${рядки.map(р => `<tr><td>${екран(р.поле)}</td><td>${екран(р.ключ)}</td><td><span class="${р.стан !== 'нове' ? 'було' : ''}">${екран(знач(р.було))}</span> → <b>${екран(знач(р.стане))}</b></td><td><span class="чип ${р.стан}">${СТАН[р.стан]}</span>${р.стан === 'конфлікт' ? ` <label><input type="checkbox" class="взяти" value="${р.ід}"> взяти нове</label>` : ''}</td></tr>`).join('')}</tbody></table>
+    <div class="дії"><button class="головна" id="підтвердити" ${рядки.length ? '' : 'disabled'}>Підтвердити й записати</button><span class="тиха">Буде одна ревізія; скасувати можна в журналі змін.</span></div>`;
+  const кн = $('#підтвердити');
+  if (кн) кн.onclick = async () => {
+    кн.disabled = true;
+    const р = await надіслати(false, [...document.querySelectorAll('.взяти:checked')].map(х => Number(х.value)));
+    $('#наслідок').innerHTML = р.ревізія ? `<div class="смуга-ок">Записано: ревізія ${р.ревізія.номер}, змін ${р.ревізія.зміни.length}. Щоб екрани показали нові числа — «Перерахувати» в огляді господарства.</div>` : '<div class="смуга тривога">' + екран(р.помилка || 'не записано') + '</div>';
+    await завантажити();
+  };
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const г = typeof обране_господарство === 'function' ? обране_господарство() : null;
+  if (!г) { $('#таблиця').innerHTML = '<div class="смуга тривога">Оберіть господарство у верхньому меню.</div>'; return; }
+  Т.г = г.ключ; $('#господарство').textContent = 'господарство: ' + (г.назва || г.ключ);
+  $('#блок').innerHTML = БЛОКИ.map(([к, н]) => `<option value="${к}">${н}</option>`).join('');
+  $('#рік').innerHTML = `<option>${new Date().getFullYear() - 1}</option>`;
+  $('#блок').onchange = завантажити; $('#рік').onchange = завантажити; $('#показати').onclick = показати;
+  завантажити();
+});
+</script>
+</body>
+</html>

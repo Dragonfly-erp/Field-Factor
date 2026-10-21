@@ -125,5 +125,28 @@ class БазаЗІсторії(unittest.TestCase):
             self.assertEqual(а.read(), б.read())
 
 
+
+class ҐрунтПоля(unittest.TestCase):
+    """soil_field із зон: середнє, зважене на площу зони; min/max ключових; кислотність «блокує»."""
+
+    def test_зважене_середнє_й_кислотність(self):
+        рядки = [{"field_id": "П1", "zone_id": "П1_Z1", "pH_KCl": 5.0, "K": 100.0, "H_percent": 30.0,
+                  "USDA_texture": "LOAM", "протокол": "77"},
+                 {"field_id": "П1", "zone_id": "П1_Z2", "pH_KCl": 6.0, "K": 200.0, "H_percent": 10.0,
+                  "USDA_texture": "SILT LOAM", "протокол": "77"}]
+        зони = [{"zone_id": "П1_Z1", "площа_зони_га": 30.0}, {"zone_id": "П1_Z2", "площа_зони_га": 10.0}]
+        р = Б.ґрунт_поля(рядки, зони, [{"field_id": "П1", "площа_га": 40.1}],
+                         [{"field_id": "П1", "індекс_середній": 1.02, "n_сезонів": 5}])[0]
+        self.assertEqual(р["площа_зон_га"], 40.0)
+        self.assertAlmostEqual(р["pH_KCl"], 5.25)
+        self.assertAlmostEqual(р["K"], 125.0)
+        self.assertEqual((р["K_мін"], р["K_макс"]), (100.0, 200.0))
+        self.assertEqual(р["USDA_texture_переважна"], "LOAM")
+        self.assertEqual(р["кислотність_блокує"], "так")
+        self.assertEqual(р["чому_блокує"], "pH(KCl) 5.25 < 5,5")
+        self.assertEqual((р["індекс_середній"], р["n_сезонів"]), (1.02, 5))
+        self.assertIsNone(р["Mg"], "невідоме — None, не нуль")
+
+
 if __name__ == "__main__":
     unittest.main()
