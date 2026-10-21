@@ -107,6 +107,18 @@ class Картка(unittest.TestCase):
         self.assertEqual(гібрид["drivers"][0]["unknown_text"], "невідомо")
 
 
+class КонтекстПоля(unittest.TestCase):
+    def test_ґрунт_поля_перед_зоною_і_розмах_зон(self):
+        def р(значення, зона=None, походження="MEASURED_HERE", довіра="B"):
+            return {"вид": "ґрунт_ph_kcl", "стан": "KNOWN", "значення": значення, "зона": зона, "одиниця": None,
+                    "походження": походження, "довіра": довіра, "сезон": None, "спостережень": None}
+        кухня = [р(6.5, "1"), р(7.2, "2"), р(6.9, довіра="C")]
+        ґрунт = КП.контекст(кухня)["ґрунт"]
+        self.assertEqual(ґрунт[0]["value"], "6,9")           # значення поля, не однієї зони
+        self.assertEqual(ґрунт[0]["zones_range"], "6,5–7,2")
+        self.assertEqual(ґрунт[1]["unknown_text"], "невідомо")
+
+
 class Пілот(unittest.TestCase):
     def test_тексти_й_гроші_на_полях_пілота(self):
         тека = os.path.join(ПРИВАТНЕ, "Агроінвест", "_атоми")

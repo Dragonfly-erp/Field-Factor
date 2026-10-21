@@ -737,8 +737,9 @@ def _проєкція_атомів(корінь_картотеки, вантаж
             тексти = ТЕ.Тексти(загальна)
         finally:
             загальна.закрити()
-        пр["field_screen"] = КП.екран(пр, зібране, тексти,
-                                      СА.читати(корінь_картотеки, farm_, поле=payload.get("canonical_field_id")))
+        кухня = СА.читати(корінь_картотеки, farm_, поле=payload.get("canonical_field_id"))
+        пр["field_screen"] = КП.екран(пр, зібране, тексти, кухня)
+        пр["field_screen"]["context"] = _контекст_поля(корінь_картотеки, farm_, payload, картки.get(ід), кухня)
     except Exception as помилка:      # noqa: BLE001 — шість полиць лишаються, екран бачить причину
         пр["field_screen"] = {"state": "FIELD_SCREEN_FAILED", "why": "%s: %s" % (type(помилка).__name__, помилка)}
     пр["state"] = "PROJECTED"
@@ -748,6 +749,26 @@ def _проєкція_атомів(корінь_картотеки, вантаж
     пр["atoms_endpoint"] = "/api/екран-03-атоми?поле=…"
     пр["recalculation"] = ПР.стан(корінь_картотеки, вантаж["farm"], вантаж.get("snapshot"))
     return пр
+
+
+def _контекст_поля(корінь_картотеки, farm, payload, картка_компаса, кухня):
+    """Шапка й рівень 1 екрана поля: хто це поле, погода й урожай по роках, ґрунт, стабільність."""
+    from app.core import база_господарства as БГ, зміни_даних, погода_поля
+    from app.core.атоми import картки_поля as КП
+    тотожність = payload.get("field_identity") or {}
+    тип = ((картка_компаса or {}).get("header") or {}).get("group_02") or {}
+    try:
+        станом_на = зміни_даних.дата_останньої_зміни(os.path.join(корінь_картотеки, farm))
+    except Exception:          # noqa: BLE001 — дата не має валити екран
+        станом_на = None
+    return {"header": {"field": payload.get("canonical_field_id"), "area_ha": тотожність.get("area_ha"),
+                       "block": тотожність.get("block"), "unit": тотожність.get("unit"),
+                       "field_type": тип.get("name"), "field_type_code": тип.get("code"),
+                       "weather_point": тотожність.get("weather_point"),
+                       "distance_to_weather_point_km": тотожність.get("distance_to_weather_point_km"),
+                       "data_as_of": станом_на},
+            "weather_and_yield": погода_поля.контекст(БГ.тека_бази(корінь_картотеки, farm), payload.get("canonical_field_id")),
+            **КП.контекст(кухня)}
 
 
 def атоми_поля(корінь_картотеки, поле_ід, ключ=None, дозволити_прогін=True):
