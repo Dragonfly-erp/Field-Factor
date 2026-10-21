@@ -1,17 +1,16 @@
-// Бокове меню — одне на всю програму.
+// Верхнє меню — одне на всю програму (план 21.10.2026, Е8; погоджений
+// візуальний контракт `docs/product/implementation/visual/`, варіант А).
 //
-// До 20.10.2026 тут малювалося верхнє меню-пайплайн, але стилів для нього
-// не було з 25.09: етапи сипались стовпчиком під шапкою, і з другорядних
-// сторінок не можна було повернутися в робочий простір без перезапуску
-// програми (зауваження Власника №4, `docs/product/implementation/atoms/
-// ЗАУВАЖЕННЯ_ВЛАСНИКА_2026-10-20.md`). Тепер кожна сторінка, що підключає
-// цей файл, отримує той самий сайдбар, що й робочий простір (`простір.html`):
-// господарства → робочий простір обраного господарства → інструменти →
-// довідники. Кожен пункт — справжнє посилання.
+// Смуга вгорі: марка → перемикач господарства → розділи господарства
+// (Огляд · Поля · Фактор поля · Прийом даних · Звіт · Планування) → Довідники
+// консультанта окремо → праворуч «Інструменти» і роль. До 21.10.2026 тут
+// був бічний сайдбар (зауваження Власника №4 від 20.10); жоден його пункт
+// не зник: інструменти, джерела, метод, налаштування й решта робочого
+// простору — у списку «Інструменти».
 //
 // Обране господарство памʼятає робочий простір (`ff.господарство` у
-// localStorage); тут лише читаємо. Немає запису — пункти робочого простору
-// ведуть на вибір господарства.
+// localStorage); перемикач тут само його змінює. Немає запису — розділи
+// господарства ведуть на вибір господарства.
 
 const ЕТАПИ_МЕНЮ = [
   { номер: 1, підпис: "Прийом", адреса: "/",
@@ -58,13 +57,30 @@ const ПОЗА_ПАЙПЛАЙНОМ = [
     пояснення: "усе, що програма памʼятає між запусками" },
 ];
 
+// Розділи господарства у смузі (контракт): [підпис, куди веде, які адреси/екрани «свої»].
+const РОЗДІЛИ_ВЕРХУ = [
+  ["Огляд", () => адреса_простору("огляд"), ["огляд"]],
+  ["Поля", () => адреса_простору("поля"), ["поля", "поле"]],
+  ["Фактор поля", () => "/звіт#03", ["/звіт"]],
+  ["Прийом даних", () => адреса_простору("дані"), ["дані", "/прийом-форми", "/онбординг", "/майстер-таблиця",
+                                                     "/прийом-ґрунту", "/аналізи", "/погода"]],
+  ["Звіт", () => "/звіти", ["/звіти", "/аналітика-компас", "/звіти/переглянути"]],
+  ["Планування", () => "/планування", ["/планування"]],
+];
+// Решта робочого простору — у списку «Інструменти», щоб нічого не загубилось.
 const ПУНКТИ_ПРОСТОРУ = [
-  ["огляд", "Огляд"], ["поля", "Поля"], ["роботи", "Роботи"],
-  ["аналітика", "Аналітика"], ["випуск", "Випуск"],
+  ["роботи", "Роботи"], ["черга", "Чого бракує"], ["аналітика", "Аналітика"], ["випуск", "Випуск"],
+  ["кабінет", "Кабінет клієнта · макет"], ["майстер", "Майстер роботи · макет"],
 ];
 
 function _тут() {
   return decodeURIComponent(location.pathname).replace(/\/$/, "") || "/";
+}
+
+function _екран_простору() {
+  if (_тут() !== "/" && _тут() !== "/простір") return null;
+  const ч = decodeURIComponent(location.hash.replace(/^#/, "")).split("/");
+  return ч.length > 1 ? ч[1] : (ч[0] ? "огляд" : "господарства");
 }
 
 function обране_господарство() {
@@ -79,75 +95,178 @@ function адреса_простору(екран) {
   return г ? "/#" + encodeURIComponent(г.ключ) + "/" + екран : "/";
 }
 
-const _СТИЛЬ_БОКУ = `
-body.з-боком{padding-left:236px}
-body.з-боком>header.шапка{display:none}
-.бік-меню{position:fixed;left:0;top:0;bottom:0;width:236px;z-index:50;
- background:var(--смуга);border-right:1px solid var(--лінія);
- display:flex;flex-direction:column;font-family:var(--шрифт)}
-.бік-меню .марка{display:flex;align-items:center;gap:9px;padding:11px 13px;
- border-bottom:1px solid var(--лінія);text-decoration:none;color:var(--текст)}
-.бік-меню .марка img{width:26px;height:26px}
-.бік-меню .марка b{font-size:15px;letter-spacing:-.01em}
-.бік-меню .марка b i{font-style:normal;color:var(--акцент)}
-.бік-меню nav{flex:1;overflow-y:auto;padding:8px 0}
-.бік-меню .гр{padding:11px 13px 5px;font:600 9.5px var(--шрифт);letter-spacing:.13em;
- text-transform:uppercase;color:var(--тихий)}
-.бік-меню .гр.простір{color:var(--акцент)}
-.бік-меню a.п{display:flex;align-items:center;gap:8px;padding:6px 13px;
- font-size:13.5px;color:var(--текст);text-decoration:none;border-left:2px solid transparent}
-.бік-меню a.п:hover{background:var(--картка2)}
-.бік-меню a.п.є{background:var(--акцент-світлий);border-left-color:var(--акцент);
- color:var(--акцент-темний);font-weight:600}
-.бік-меню .господарство{padding:3px 13px 7px;font-size:13.5px;font-weight:600}
-.бік-меню .роздільник{height:1px;background:var(--лінія);margin:8px 13px}
-@media (max-width:760px){body.з-боком{padding-left:0}.бік-меню{position:static;width:auto}}
+const _ек = т => String(т === null || т === undefined ? "" : т)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+
+// Кольори й розміри — з погодженого контракту (`fieldfactor_combined_contract_v0_1.html`, .appbar).
+const _СТИЛЬ_ВЕРХУ = `
+body.з-верхом>header.шапка{display:none}
+body.з-верхом.простір-верх{flex-direction:column}
+body.з-верхом.простір-верх>aside.бік{display:none}
+.ff-верх{height:66px;position:sticky;top:0;z-index:60;flex:none;background:rgba(251,252,246,.97);
+ border-bottom:1px solid #D7E0C6;display:flex;align-items:center;padding:0 28px;gap:24px;
+ backdrop-filter:blur(8px);font-family:Inter,'Segoe UI',Arial,sans-serif;color:#22331A;font-size:13px}
+.ff-верх .ff-марка{font-family:Georgia,serif;font-size:25px;font-weight:800;letter-spacing:-1px;white-space:nowrap;
+ display:flex;align-items:center;gap:11px;color:#22331A;text-decoration:none}
+.ff-верх .ff-знак{display:inline-grid;place-items:center;background:#294C23;color:#fff;width:29px;height:29px;
+ border-radius:9px;font:22px Georgia,serif;transform:rotate(-4deg)}
+.ff-верх .ff-господарство{margin-left:22px;border:1px solid #D7E0C6;background:#fff;border-radius:10px;
+ padding:5px 30px 5px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:170px;
+ position:relative;text-align:left;cursor:pointer;font:inherit}
+.ff-верх .ff-господарство small{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#7E8B75}
+.ff-верх .ff-господарство b{font-size:12.5px;color:#2E5D23}
+.ff-верх .ff-господарство i{position:absolute;right:10px;top:13px;font-style:normal;color:#8A9A80}
+.ff-верх nav{display:flex;gap:5px;height:100%;align-items:center;margin-left:14px}
+.ff-верх nav a{padding:12px 14px;border-radius:9px;color:#5D6B54;font-size:13px;font-weight:650;text-decoration:none;
+ white-space:nowrap}
+.ff-верх nav a:hover{background:#EEF2E4}
+.ff-верх nav a.є{background:#E7EDD9;color:#2E5D23}
+.ff-верх .ff-риска{height:20px;width:1px;background:#D7E0C6;margin:0 6px}
+.ff-верх .ff-право{margin-left:auto;display:flex;gap:16px;align-items:center;color:#65765D;position:relative}
+.ff-верх .ff-інстр{border:0;background:transparent;color:#5D6B54;font-family:inherit;font-size:13px;font-weight:650;padding:10px 12px;white-space:nowrap;
+ border-radius:9px;cursor:pointer}
+.ff-верх .ff-інстр:hover,.ff-верх .ff-інстр.є{background:#EEF2E4}
+.ff-верх .ff-роль{font-size:12px}
+.ff-верх .ff-аватар{display:inline-grid;place-items:center;width:33px;height:33px;border-radius:50%;
+ background:#DDE6D4;border:1px solid #CFD8C7;color:#386333;font-weight:750}
+.ff-список{position:absolute;top:58px;z-index:70;background:#fff;border:1px solid #D7E0C6;border-radius:12px;
+ box-shadow:0 12px 28px rgba(38,65,21,.12);padding:8px;min-width:260px;max-height:70vh;overflow:auto}
+.ff-список[hidden]{display:none}
+.ff-список .ff-гр{padding:9px 10px 4px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;
+ color:#7E8B75}
+.ff-список a,.ff-список button{display:block;width:100%;text-align:left;padding:7px 10px;border:0;background:none;
+ border-radius:8px;color:#22331A;font:13px Inter,'Segoe UI',Arial,sans-serif;text-decoration:none;cursor:pointer}
+.ff-список a:hover,.ff-список button:hover{background:#F4F7EC}
+.ff-список a.є,.ff-список button.є{background:#E7EDD9;color:#2E5D23;font-weight:650}
+.ff-список small{display:block;color:#82907C;font-size:11px}
+.ff-список input{width:100%;box-sizing:border-box;border:1px solid #D7E0C6;border-radius:8px;padding:7px 9px;
+ margin-bottom:6px;font:13px Inter,'Segoe UI',Arial,sans-serif}
+@media (max-width:1100px){.ff-верх nav a{padding:10px 9px}.ff-верх .ff-господарство{margin-left:6px;min-width:140px}}
+@media (max-width:760px){.ff-верх{padding:0 12px;height:auto;flex-wrap:wrap;gap:8px}.ff-верх nav{flex-wrap:wrap;margin-left:0}
+ .ff-верх .ff-роль,.ff-верх .ff-аватар{display:none}}
 `;
+
+function _свій(свої, тут, екран) {
+  return свої.some(с => с.startsWith("/") ? (с === тут || (с === "/звіт" && тут === "/аналітика/звіт"))
+                                          : с === екран);
+}
+
+let _слухачі = false;
 
 function намалювати_меню() {
   const тут = _тут();
-  if (!document.getElementById("стиль-боку")) {
+  const екран = _екран_простору();
+  if (!document.getElementById("стиль-верху")) {
     const с = document.createElement("style");
-    с.id = "стиль-боку";
-    с.textContent = _СТИЛЬ_БОКУ;
+    с.id = "стиль-верху";
+    с.textContent = _СТИЛЬ_ВЕРХУ;
     document.head.appendChild(с);
   }
   const г = обране_господарство();
-  const пункт = (адреса, підпис, є, пояснення) =>
-    `<a class="п${є ? " є" : ""}" href="${адреса}"${є ? ' aria-current="page"' : ""}${
-      пояснення ? ` title="${пояснення}"` : ""}>${підпис}</a>`;
-
-  let h = '<div class="гр">FieldFactor</div>';
-  h += пункт("/", "Господарства", false);
-  h += пункт(адреса_простору("дані"), "Прийом даних", тут === "/прийом-форми");
-  h += '<div class="роздільник"></div>';
-  h += '<div class="гр простір">Робочий простір</div>';
-  if (г) {
-    h += `<div class="господарство">${г.назва || г.ключ}</div>`;
-    ПУНКТИ_ПРОСТОРУ.forEach(([к, п]) => { h += пункт(адреса_простору(к), п, false); });
-  } else {
-    h += пункт("/", "Обрати господарство", false);
-  }
-  h += '<div class="роздільник"></div>';
-  h += '<div class="гр">Інструменти</div>';
-  ЕТАПИ_МЕНЮ.filter(е => е.адреса !== "/").forEach(е => {
-    h += пункт(е.адреса, е.підпис, _належить(е, тут), е.пояснення);
+  let розділи = "";
+  let розділ_тут = тут === "/довідники";
+  РОЗДІЛИ_ВЕРХУ.forEach(([підпис, куди, свої]) => {
+    const є = _свій(свої, тут, екран);
+    розділ_тут = розділ_тут || є;
+    розділи += `<a href="${_ек(куди())}"${є ? ' class="є" aria-current="page"' : ""}>${підпис}</a>`;
   });
-  h += '<div class="роздільник"></div>';
-  h += '<div class="гр">Довідники</div>';
-  ПОЗА_ПАЙПЛАЙНОМ.forEach(п => { h += пункт(п.адреса, п.підпис, п.адреса === тут, п.пояснення); });
+  const довідники = тут === "/довідники";
+  // «Інструменти» підсвічуються, лише коли сторінка не належить жодному розділу смуги.
+  const інструментів_тут = !розділ_тут && ЕТАПИ_МЕНЮ.some(е => е.адреса !== "/" && _належить(е, тут))
+    || !розділ_тут && ПОЗА_ПАЙПЛАЙНОМ.some(п => п.адреса === тут && п.адреса !== "/довідники")
+    || !розділ_тут && ПУНКТИ_ПРОСТОРУ.some(([к]) => к === екран);
 
-  let бік = document.querySelector("aside.бік-меню");
-  if (!бік) {
-    бік = document.createElement("aside");
-    бік.className = "бік-меню";
-    document.body.prepend(бік);
+  let верх = document.querySelector("header.ff-верх");
+  if (!верх) {
+    верх = document.createElement("header");
+    верх.className = "ff-верх";
+    document.body.prepend(верх);
   }
-  бік.innerHTML = `<a class="марка" href="/"><img src="/web/логотип.png" alt=""><b>Field<i>Factor</i></b></a><nav>${h}</nav>`;
-  document.body.classList.add("з-боком");
+  верх.innerHTML =
+    `<a class="ff-марка" href="/"><span class="ff-знак">❧</span>FieldFactor</a>`
+    + `<button class="ff-господарство" type="button" id="ff-господарство" aria-haspopup="true">`
+    + `<small>Господарство</small><b>${_ек(г ? (г.назва || г.ключ) : "обрати")}</b><i>▾</i></button>`
+    + `<nav aria-label="Розділи господарства">${розділи}<span class="ff-риска"></span>`
+    + `<a href="/довідники"${довідники ? ' class="є" aria-current="page"' : ""}>Довідники</a></nav>`
+    + `<div class="ff-право"><button class="ff-інстр${інструментів_тут ? " є" : ""}" type="button" id="ff-інстр"`
+    + ` aria-haspopup="true">Інструменти ▾</button><span class="ff-риска"></span>`
+    + `<span class="ff-роль">Консультант</span><span class="ff-аватар">К</span>`
+    + `<div class="ff-список" id="ff-список-інстр" hidden style="right:0">${_список_інструментів(тут, екран)}</div></div>`
+    + `<div class="ff-список" id="ff-список-господарств" hidden style="left:200px"></div>`;
+  document.body.classList.add("з-верхом");
+  if (тут === "/" || тут === "/простір") document.body.classList.add("простір-верх");
   const старе = document.getElementById("меню");
   if (старе) старе.innerHTML = "";
+  const відкрити = (кнопка, список, наповнити) => {
+    document.getElementById(кнопка).onclick = подія => {
+      подія.stopPropagation();
+      const с = document.getElementById(список);
+      const було = !с.hidden;
+      document.querySelectorAll(".ff-список").forEach(х => { х.hidden = true; });
+      if (!було) { с.hidden = false; if (наповнити) наповнити(с); }
+    };
+  };
+  відкрити("ff-інстр", "ff-список-інстр");
+  відкрити("ff-господарство", "ff-список-господарств", _список_господарств);
+  if (!_слухачі) {
+    // Меню перемальовується при зміні екрана простору; слухачі — один раз.
+    _слухачі = true;
+    const закрити = () => document.querySelectorAll(".ff-список").forEach(х => { х.hidden = true; });
+    document.addEventListener("click", подія => { if (!подія.target.closest(".ff-список")) закрити(); });
+    document.addEventListener("keydown", подія => { if (подія.key === "Escape") закрити(); });
+    window.addEventListener("hashchange", () => намалювати_меню());
+  }
   намалювати_функції_меню();
+}
+
+function _список_інструментів(тут, екран) {
+  const пункт = (адреса, підпис, є, пояснення) =>
+    `<a href="${_ек(адреса)}"${є ? ' class="є"' : ""}>${_ек(підпис)}${пояснення ? `<small>${_ек(пояснення)}</small>` : ""}</a>`;
+  let h = '<div class="ff-гр">Робочий простір</div>';
+  h += пункт("/", "Господарства", екран === "господарства");
+  ПУНКТИ_ПРОСТОРУ.forEach(([к, п]) => { h += пункт(адреса_простору(к), п, екран === к); });
+  h += '<div class="ff-гр">Інструменти</div>';
+  ЕТАПИ_МЕНЮ.filter(е => е.адреса !== "/").forEach(е => { h += пункт(е.адреса, е.підпис, _належить(е, тут), е.пояснення); });
+  h += '<div class="ff-гр">Консультант</div>';
+  ПОЗА_ПАЙПЛАЙНОМ.filter(п => п.адреса !== "/довідники")
+    .forEach(п => { h += пункт(п.адреса, п.підпис, п.адреса === тут, п.пояснення); });
+  return h;
+}
+
+// Перемикач господарства: список із картотеки з пошуком; вибір веде в
+// робочий простір обраного господарства.
+let _господарства = null;
+function _список_господарств(місце) {
+  const малювати = фільтр => {
+    const обране = обране_господарство() || {};
+    const рядки = (_господарства || [])
+      .filter(г => !фільтр || String(г.назва || г.ключ).toLowerCase().includes(фільтр.toLowerCase()))
+      .map(г => `<button type="button" data-ключ="${_ек(г.ключ)}" data-назва="${_ек(г.назва || г.ключ)}"`
+        + `${г.ключ === обране.ключ ? ' class="є"' : ""}>${_ек(г.назва || г.ключ)}`
+        + `<small>${(г.поля || []).length} полів</small></button>`).join("");
+    місце.querySelector(".ff-рядки").innerHTML = рядки || '<small style="padding:7px 10px">нічого не знайдено</small>';
+    місце.querySelectorAll("button[data-ключ]").forEach(к => {
+      к.onclick = () => {
+        try {
+          localStorage.setItem("ff.господарство", JSON.stringify({ключ: к.dataset.ключ, назва: к.dataset.назва}));
+        } catch (_) { /* приватне вікно — перехід усе одно відбудеться */ }
+        location.href = "/#" + encodeURIComponent(к.dataset.ключ) + "/огляд";
+      };
+    });
+  };
+  місце.innerHTML = '<input type="search" placeholder="Знайти господарство…" aria-label="Пошук господарства">'
+    + '<div class="ff-рядки"><small style="padding:7px 10px">читаю картотеку…</small></div>';
+  const поле = місце.querySelector("input");
+  поле.oninput = () => малювати(поле.value);
+  поле.focus();
+  if (_господарства) { малювати(""); return; }
+  fetch("/api/картотека").then(в => в.json()).then(д => {
+    _господарства = (д.господарства || []).slice()
+      .sort((а, б) => String(а.назва || а.ключ).localeCompare(String(б.назва || б.ключ), "uk"));
+    малювати(поле.value);
+  }).catch(() => {
+    місце.querySelector(".ff-рядки").innerHTML = '<small style="padding:7px 10px">картотека не прочиталась</small>';
+  });
 }
 
 // Пункт «свій», якщо поточна сторінка — це він сам або будь-яка з його функцій.

@@ -7,6 +7,7 @@
 <title>FieldFactor · робочий простір</title>
 <link rel="icon" href="/web/знак.png">
 <link rel="stylesheet" href="/web/стиль.css">
+<script src="/web/меню.js"></script>
 <style>
 /* Каркас за рішенням Власника 24.09.2026 (docs/РІШЕННЯ_ЕКРАНИ_2026-09-24.md)
    і прототипом docs/екрани_2026-09-24/прототип.html.
@@ -246,6 +247,7 @@ function в_адресу() {
       localStorage.setItem('ff.господарство',
         JSON.stringify({ключ: Е.обране.ключ, назва: Е.обране.назва}));
     } catch (_) { /* приватне вікно — меню просто веде на вибір */ }
+    if (typeof намалювати_меню === 'function') намалювати_меню();
   }
 }
 window.addEventListener('hashchange', () => { з_адреси(); намалювати(); });
