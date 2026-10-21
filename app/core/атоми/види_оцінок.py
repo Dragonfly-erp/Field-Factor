@@ -170,6 +170,8 @@ def що_бракує(т):
     if чому in БРАКУЄ:
         return БРАКУЄ[чому]
     for шаблон, код in ФРАГМЕНТИ_БРАКУЄ:
+        if код == "бракує_аналіз_ґрунту" and т.get("direction_key") not in ("nutrition", "liming", "precision"):
+            continue          # «бракує обов'язкового входу» означає аналіз ґрунту лише для ґрунтових напрямів
         if re.search(шаблон, чому) or re.search(шаблон, т.get("comparison_base") or ""):
             return код
     return None

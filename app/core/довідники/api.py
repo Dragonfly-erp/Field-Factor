@@ -45,7 +45,10 @@ def загальна(корінь):
     с = С.Сховище(шлях, С.ЗАГАЛЬНА)
     позначка = os.path.join(os.path.dirname(шлях), "засів.sha256")
     відбиток = відбиток_засіву()
-    було = open(позначка, encoding="utf-8").read().strip() if os.path.isfile(позначка) else None
+    було = None
+    if os.path.isfile(позначка):
+        with open(позначка, encoding="utf-8") as ф:
+            було = ф.read().strip()
     if було != відбиток or с.кількість("культури") == 0:
         from . import засів
         засів.завантажити(с)

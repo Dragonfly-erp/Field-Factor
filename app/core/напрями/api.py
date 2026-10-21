@@ -727,6 +727,20 @@ def _проєкція_атомів(корінь_картотеки, вантаж
         пр = ПЛ.проєкція(payload, зібране)
     except Exception as помилка:      # noqa: BLE001 — екран мусить побачити причину
         return {"state": "PROJECTION_FAILED", "why": "%s: %s" % (type(помилка).__name__, помилка)}
+    try:
+        # Екран поля за погодженим контрактом (план 21.10.2026, Е6): шість карток,
+        # складові й причини з шаблонів «Тексти пояснень» і атомів кухні.
+        from app.core.атоми import картки_поля as КП, сховище_атомів as СА
+        from app.core.довідники import api as ДА, тексти as ТЕ
+        загальна = ДА.загальна(корінь_картотеки)
+        try:
+            тексти = ТЕ.Тексти(загальна)
+        finally:
+            загальна.закрити()
+        пр["field_screen"] = КП.екран(пр, зібране, тексти,
+                                      СА.читати(корінь_картотеки, farm_, поле=payload.get("canonical_field_id")))
+    except Exception as помилка:      # noqa: BLE001 — шість полиць лишаються, екран бачить причину
+        пр["field_screen"] = {"state": "FIELD_SCREEN_FAILED", "why": "%s: %s" % (type(помилка).__name__, помилка)}
     пр["state"] = "PROJECTED"
     пр["atom_count"] = len(зібране["atoms"])
     пр["interpretation_count"] = len(зібране["interpretations"])
