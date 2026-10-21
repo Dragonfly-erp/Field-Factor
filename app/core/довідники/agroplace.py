@@ -70,6 +70,8 @@ class Засів:
     def __init__(self):
         self.джерела = {}
         self.довідники = {}
+        self.атом_ід = {}
+        self.види_довідників = []
 
     def джерело(self, ключ, **дані):
         if ключ not in self.джерела:
@@ -115,6 +117,11 @@ class Засів:
             with open(os.path.join(тека, довідник + ".json"), "w", encoding="utf-8") as ф:
                 json.dump(dict(довідник=довідник, записів=len(записи),
                                записи=[записи[к] for к in sorted(записи)]), ф, ensure_ascii=False, indent=0)
+        if self.види_довідників:
+            # Види атомів довідників (властивості речовин і добрив) — їх додає до
+            # довідника «Атоми» `атоми/види.py`, бо там живе весь довідник видів.
+            with open(os.path.join(тека, "_види_довідників.json"), "w", encoding="utf-8") as ф:
+                json.dump(dict(види=self.види_довідників), ф, ensure_ascii=False, indent=0)
         return {д: len(з) for д, з in self.довідники.items()}
 
 
@@ -295,6 +302,7 @@ def речовини(з, дані):
                 назва=_з(р["canonical_name_ua"]), назва_англ=_з(р.get("canonical_name_en")), cas=_з(р.get("cas")),
                 клас=_з(р.get("action_type")), штам=_з(р.get("strain_identifier")), код_agroplace=атом), [дж_kb])
         if наявний:
+            з.атом_ід[атом] = наявний
             for в in варіанти:
                 if _з(в):
                     ід.setdefault(_норм(в), наявний)
@@ -559,6 +567,81 @@ def джерела_бібліографія(з, дані):
                   дата_перевірки=_з(р.get("retrieved_at")))
 
 
+# Властивості з фактів бібліотеки атомів, яких немає в її словнику полів.
+НАЗВИ_ВЛАСТИВОСТЕЙ = {
+    "acute_oral_toxicity_ld50": "Гостра оральна токсичність LD50", "aquatic_fish_toxicity_lc50": "Токсичність для риб LC50",
+    "vapour_pressure": "Тиск насиченої пари", "bird_ld50": "Токсичність для птахів LD50",
+    "aquatic_invertebrate_ec50": "Токсичність для водних безхребетних EC50", "earthworm_ld50": "Токсичність для дощових червів",
+    "temp_max_c": "Максимальна температура дії (етикетка)", "gus_leaching_index": "Індекс вимивання GUS",
+    "protection_duration": "Тривалість захисної дії", "algae_ec50": "Токсичність для водоростей EC50",
+    "content_n_pct": "Вміст азоту", "content_p2o5_pct": "Вміст P₂O₅", "content_k2o_pct": "Вміст K₂O",
+    "content_s_pct": "Вміст сірки", "content_cao_pct": "Вміст CaO", "content_mgo_pct": "Вміст MgO",
+    "soil_activity_type": "Дія в ґрунті", "soil_incorporation_needed": "Потрібне загортання в ґрунт",
+    "acid_base_character": "Кислотно-основний характер", "ph_persistence_direction": "Як pH ґрунту змінює стійкість",
+    "pka": "Константа дисоціації pKa", "solution_ph": "pH розчину", "micronutrient_content": "Вміст мікроелементів",
+    "salt_index": "Сольовий індекс", "acidity_equiv_caco3": "Підкислення (еквівалент CaCO₃)",
+    "solubility_20c_g_l": "Розчинність при 20 °C", "solubility_cold_g_l": "Розчинність у холодній воді",
+    "solubility_warm_g_l": "Розчинність у теплій воді", "n_form_ammonium_pct": "Амонійний азот",
+    "n_form_nitrate_pct": "Нітратний азот", "n_form_amide_pct": "Амідний азот",
+    "nh3_volatilization_risk": "Ризик втрат аміаку", "chloride_present": "Містить хлор",
+    "critical_relative_humidity": "Критична відносна вологість", "p2o5_water_soluble_pct": "Водорозчинний P₂O₅",
+    "storage_hazard": "Небезпека зберігання", "granule_reaction": "Реакція гранул", "cadmium_content": "Вміст кадмію",
+    "p_fixation_behavior": "Закріплення фосфору в ґрунті"}
+ЖИВЛЕННЯ_ВЛАСТИВОСТІ = re.compile(r"^(content_|n_form_|salt_index|solubility|acidity_equiv|chloride|critical_relative|"
+                                  r"p2o5_water|storage_hazard|granule|cadmium|p_fixation|micronutrient|nh3_|solution_ph)")
+ТОТОЖНІСТЬ = {"atom_id", "canonical_name_en", "canonical_name_ua", "iupac_name", "cas", "ec_number", "cipac_number",
+              "strain_identifier", "entity_type"}
+СТАН_ДАНИХ = {"verified": "перевірено", "verified_range": "перевірено діапазоном",
+              "product_label_dependent": "залежить від етикетки",
+              "not_found_authoritative": "не знайдено в авторитетних джерелах", "not_applicable": "не застосовне",
+              "not_retrieved_tool_limit": "не отримано"}
+ДОВІРА = {"high": "висока", "medium": "середня", "low": "низька"}
+ДЖЕРЕЛА_ФАКТІВ = {"PPDB": ("Pesticide Properties DataBase (PPDB)", "University of Hertfordshire",
+                           "https://sitem.herts.ac.uk/aeru/ppdb/")}
+
+
+def атоми_kb(з, дані):
+    """Факти бібліотеки атомів AgroPlace → довідник «Атоми довідників» (одна властивість речовини = один запис)."""
+    відн = "atom_kb/04_atom_facts.csv"
+    дж = з.файл(відн, "Бібліотека атомів AgroPlace · факти")
+    словник = {р["predicate"]: р for р in _csv(дані, "atom_kb/field_dictionary.csv")}
+    види = {}
+    for р in _csv(дані, відн):
+        предикат, сутність = р["predicate"], з.атом_ід.get(р["atom_id"])
+        if предикат in ТОТОЖНІСТЬ or not сутність:
+            continue
+        if предикат not in види:
+            сл = словник.get(предикат) or {}
+            живлення = bool(ЖИВЛЕННЯ_ВЛАСТИВОСТІ.match(предикат))
+            види[предикат] = {"код": "довідник_" + предикат,
+                              "назва": НАЗВИ_ВЛАСТИВОСТЕЙ.get(предикат) or _з(сл.get("definition")) or предикат,
+                              "адреса": "довідник", "напрям": "живлення" if живлення else "захист",
+                              "вид": "з довідника", "одиниця": _з(сл.get("canonical_unit")) or _з(р.get("unit")),
+                              "що_вимірює": _з(сл.get("definition")), "звідки": "бібліотека атомів AgroPlace",
+                              "картка": "Живлення" if живлення else "Захист"}
+        умови = " · ".join(_з(р.get(к)) for к in ("temp", "method", "duration", "test_organism") if _з(р.get(к)))
+        дані_ = dict(сутність=сутність, вид=ідентифікатор("види_атомів", {"код": "довідник_" + предикат}),
+                     значення=_знеособити(_з(р.get("value_raw"))), мін=_число(р.get("value_min")),
+                     макс=_число(р.get("value_max")), одиниця=_з(р.get("unit")), умови=умови or None,
+                     стан_даних=СТАН_ДАНИХ.get(р.get("data_state")), довіра=ДОВІРА.get(р.get("confidence")),
+                     примітка=_знеособити(" · ".join(x for x in (_з(р.get("operator")) and "оператор " + р["operator"],
+                                                                 _з(р.get("locator")), _з(р.get("notes"))) if x)) or None)
+        назва_дж = _з(р.get("source"))
+        джерело_ф = None
+        if назва_дж in ДЖЕРЕЛА_ФАКТІВ:
+            н, а, url = ДЖЕРЕЛА_ФАКТІВ[назва_дж]
+            джерело_ф = з.джерело("url:" + url, назва=н, автор=а, тип="база даних", посилання=url)
+        elif назва_дж and назва_дж != "source_pending":
+            джерело_ф = з.текст(назва_дж)
+        # Той самий предикат за тих самих умов із різних джерел — окремі записи, не затирання.
+        наявні = з.довідники.get("атоми_довідників", {})
+        ід = ідентифікатор("атоми_довідників", дані_)
+        if ід in наявні and наявні[ід]["дані"].get("значення") != дані_.get("значення"):
+            дані_["умови"] = " · ".join(x for x in (умови, "за джерелом " + (назва_дж or "без назви")) if x)
+        з.додати("атоми_довідників", {к: v for к, v in дані_.items() if v is not None}, [дж, джерело_ф])
+    з.види_довідників = [{к: v for к, v in види[п].items() if v is not None} for п in sorted(види)]
+
+
 def побудувати(дані):
     з = Засів()
     культура = культури(з, дані)
@@ -567,6 +650,7 @@ def побудувати(дані):
     винос(з, дані, культура)
     сорти(з, дані, культура)
     речовини_ід, речовини_uuid = речовини(з, дані)
+    атоми_kb(з, дані)
     препарати(з, дані, речовини_ід, {})
     обєкти = шкідливі(з, дані)
     ефективність(з, дані, речовини_uuid, обєкти)

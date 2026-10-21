@@ -18,6 +18,12 @@
 "посилання": "https://github.com/Dragonfly-erp/agroplace-weather/blob/main/data/atom_kb/01_atom_entities.csv",
 "тип": "каталог"
 },
+"agroplace:atom_kb/04_atom_facts.csv": {
+"автор": "AgroPlace (Власник)",
+"назва": "Бібліотека атомів AgroPlace · факти",
+"посилання": "https://github.com/Dragonfly-erp/agroplace-weather/blob/main/data/atom_kb/04_atom_facts.csv",
+"тип": "каталог"
+},
 "agroplace:proposals/atom_research/ua_registry/ua_registered_products.csv": {
 "автор": "AgroPlace (Власник)",
 "назва": "Державний реєстр пестицидів України (AgroPlace)",
@@ -5327,6 +5333,12 @@
 "посилання": "https://seedidguide.idseed.org/fact_sheets/centaurea-cyanus-l/",
 "тип": "веб-джерело"
 },
+"url:https://sitem.herts.ac.uk/aeru/ppdb/": {
+"автор": "University of Hertfordshire",
+"назва": "Pesticide Properties DataBase (PPDB)",
+"посилання": "https://sitem.herts.ac.uk/aeru/ppdb/",
+"тип": "база даних"
+},
 "url:https://sites.psu.edu/38cmeg/2018/07/03/affect-of-temperature-on-soybean-flower-and-pod-abortion/": {
 "назва": "https://sites.psu.edu/38cmeg/2018/07/03/affect-of-temperature-on-soybean-flower-and-pod-abortion/",
 "посилання": "https://sites.psu.edu/38cmeg/2018/07/03/affect-of-temperature-on-soybean-flower-and-pod-abortion/",
@@ -6911,6 +6923,10 @@
 "назва": "AgroPlace culture schema v0.1 / winter_wheat_thermal_v0.3",
 "тип": "посилання з каталогу"
 },
+"текст:Applicability rule": {
+"назва": "Applicability rule",
+"тип": "посилання з каталогу"
+},
 "текст:BASF Zampro data": {
 "назва": "BASF Zampro data",
 "тип": "посилання з каталогу"
@@ -6937,6 +6953,18 @@
 },
 "текст:Corteva label UA; field trials 2021–2024": {
 "назва": "Corteva label UA; field trials 2021–2024",
+"тип": "посилання з каталогу"
+},
+"текст:ECHA": {
+"назва": "ECHA",
+"тип": "посилання з каталогу"
+},
+"текст:ECHA + PPDB": {
+"назва": "ECHA + PPDB",
+"тип": "посилання з каталогу"
+},
+"текст:EFSA": {
+"назва": "EFSA",
 "тип": "посилання з каталогу"
 },
 "текст:EPPO PP1/114; BASF label UA": {
@@ -7655,6 +7683,10 @@
 "назва": "EPPO/IIRB/KWS beet nematode",
 "тип": "посилання з каталогу"
 },
+"текст:EU 2019/1009 (60 mg Cd/kg P2O5)": {
+"назва": "EU 2019/1009 (60 mg Cd/kg P2O5)",
+"тип": "посилання з каталогу"
+},
 "текст:EU label + literature": {
 "назва": "EU label + literature",
 "тип": "посилання з каталогу"
@@ -7665,6 +7697,18 @@
 },
 "текст:EU label registrations; Bayer AG field trials 2020": {
 "назва": "EU label registrations; Bayer AG field trials 2020",
+"тип": "посилання з каталогу"
+},
+"текст:Environment and Climate Change Canada": {
+"назва": "Environment and Climate Change Canada",
+"тип": "посилання з каталогу"
+},
+"текст:Environment and Climate Change Canada + eChemPortal": {
+"назва": "Environment and Climate Change Canada + eChemPortal",
+"тип": "посилання з каталогу"
+},
+"текст:European Commission": {
+"назва": "European Commission",
 "тип": "посилання з каталогу"
 },
 "текст:FAO Land & Water — Soybean crop information; FAO-56 (x0490e); Djanaguiraman et al. 2019 Plant Cell Environ.; MDPI Agronomy 2020, 10(3):414": {
@@ -7699,8 +7743,72 @@
 "назва": "FMC Lucento data 2021–2024; AHDB 2024",
 "тип": "посилання з каталогу"
 },
+"текст:FRAC": {
+"назва": "FRAC",
+"тип": "посилання з каталогу"
+},
 "текст:FRAC B1 Tech Doc 2024": {
 "назва": "FRAC B1 Tech Doc 2024",
+"тип": "посилання з каталогу"
+},
+"текст:FRAC classification 2025": {
+"назва": "FRAC classification 2025",
+"тип": "посилання з каталогу"
+},
+"текст:FRAC2025(28)": {
+"назва": "FRAC2025(28)",
+"тип": "посилання з каталогу"
+},
+"текст:FRAC2025(33)": {
+"назва": "FRAC2025(33)",
+"тип": "посилання з каталогу"
+},
+"текст:FRAC2025(DMI/SBI class I, imidazole)": {
+"назва": "FRAC2025(DMI/SBI class I, imidazole)",
+"тип": "посилання з каталогу"
+},
+"текст:FRAC2025(M01)": {
+"назва": "FRAC2025(M01)",
+"тип": "посилання з каталогу"
+},
+"текст:FRAC2025(M03)": {
+"назва": "FRAC2025(M03)",
+"тип": "посилання з каталогу"
+},
+"текст:FRAC2025(SDHI)": {
+"назва": "FRAC2025(SDHI)",
+"тип": "посилання з каталогу"
+},
+"текст:FRAC2025(SDHI, oxathiin-carboxamide)": {
+"назва": "FRAC2025(SDHI, oxathiin-carboxamide)",
+"тип": "посилання з каталогу"
+},
+"текст:FRAC2025(SDHI, pyrazole-carboxamide)": {
+"назва": "FRAC2025(SDHI, pyrazole-carboxamide)",
+"тип": "посилання з каталогу"
+},
+"текст:FRAC2025(U06)": {
+"назва": "FRAC2025(U06)",
+"тип": "посилання з каталогу"
+},
+"текст:FRAC2025(aza-naphthalene, signal transduction)": {
+"назва": "FRAC2025(aza-naphthalene, signal transduction)",
+"тип": "посилання з каталогу"
+},
+"текст:FRAC2025(dicarboximide)": {
+"назва": "FRAC2025(dicarboximide)",
+"тип": "посилання з каталогу"
+},
+"текст:FRAC2025(hexopyranosyl antibiotic, protein synthesis)": {
+"назва": "FRAC2025(hexopyranosyl antibiotic, protein synthesis)",
+"тип": "посилання з каталогу"
+},
+"текст:FRAC2025(inorganic multi-site M01)": {
+"назва": "FRAC2025(inorganic multi-site M01)",
+"тип": "посилання з каталогу"
+},
+"текст:FRAC2025(phenylamide, acylalanine)": {
+"назва": "FRAC2025(phenylamide, acylalanine)",
 "тип": "посилання з каталогу"
 },
 "текст:Fertilizers Europe/Yara": {
@@ -7723,6 +7831,66 @@
 "назва": "GDD-каркас (вхідний файл); BBCH-шкала буряка (сходи 09, листкоутворення 10-19), https://en.wikipedia.org/wiki/BBCH-scale_(beet)",
 "тип": "посилання з каталогу"
 },
+"текст:HRAC": {
+"назва": "HRAC",
+"тип": "посилання з каталогу"
+},
+"текст:HRAC classification 2025": {
+"назва": "HRAC classification 2025",
+"тип": "посилання з каталогу"
+},
+"текст:HRAC2022": {
+"назва": "HRAC2022",
+"тип": "посилання з каталогу"
+},
+"текст:HRAC2022(ALS)": {
+"назва": "HRAC2022(ALS)",
+"тип": "посилання з каталогу"
+},
+"текст:HRAC2022(ALS/AHAS, sulfonylurea)": {
+"назва": "HRAC2022(ALS/AHAS, sulfonylurea)",
+"тип": "посилання з каталогу"
+},
+"текст:HRAC2022(ALS/sulfonylurea)": {
+"назва": "HRAC2022(ALS/sulfonylurea)",
+"тип": "посилання з каталогу"
+},
+"текст:HRAC2022(ALS/triazolopyrimidine)": {
+"назва": "HRAC2022(ALS/triazolopyrimidine)",
+"тип": "посилання з каталогу"
+},
+"текст:HRAC2022(EPSPS)": {
+"назва": "HRAC2022(EPSPS)",
+"тип": "посилання з каталогу"
+},
+"текст:HRAC2022(EPSPS/glycines)": {
+"назва": "HRAC2022(EPSPS/glycines)",
+"тип": "посилання з каталогу"
+},
+"текст:HRAC2022(VLCFA)": {
+"назва": "HRAC2022(VLCFA)",
+"тип": "посилання з каталогу"
+},
+"текст:HRAC2022(synthetic auxin arylpicolinate)": {
+"назва": "HRAC2022(synthetic auxin arylpicolinate)",
+"тип": "посилання з каталогу"
+},
+"текст:HRAC2022(synthetic auxin)": {
+"назва": "HRAC2022(synthetic auxin)",
+"тип": "посилання з каталогу"
+},
+"текст:HRAC2022(synthetic auxin/arylpicolinate)": {
+"назва": "HRAC2022(synthetic auxin/arylpicolinate)",
+"тип": "посилання з каталогу"
+},
+"текст:HRAC2022(synthetic auxins)": {
+"назва": "HRAC2022(synthetic auxins)",
+"тип": "посилання з каталогу"
+},
+"текст:HRAC2022global(PSI electron diversion, bipyridylium)": {
+"назва": "HRAC2022global(PSI electron diversion, bipyridylium)",
+"тип": "посилання з каталогу"
+},
 "текст:IPNI": {
 "назва": "IPNI",
 "тип": "посилання з каталогу"
@@ -7733,6 +7901,10 @@
 },
 "текст:IPNI/ISU": {
 "назва": "IPNI/ISU",
+"тип": "посилання з каталогу"
+},
+"текст:IPNI/Mosaic granule-pH; PPDB": {
+"назва": "IPNI/Mosaic granule-pH; PPDB",
 "тип": "посилання з каталогу"
 },
 "текст:IPNI/Yara (foreign)": {
@@ -7751,8 +7923,16 @@
 "назва": "IPNI/lit",
 "тип": "посилання з каталогу"
 },
+"текст:IRAC(group6)": {
+"назва": "IRAC(group6)",
+"тип": "посилання з каталогу"
+},
 "текст:ISU/IPNI": {
 "назва": "ISU/IPNI",
+"тип": "посилання з каталогу"
+},
+"текст:Input target list + PPDB identity search": {
+"назва": "Input target list + PPDB identity search",
 "тип": "посилання з каталогу"
 },
 "текст:Isagro Ridomil MZ Pepite label": {
@@ -7827,6 +8007,10 @@
 "назва": "NDSU Soybean Growth and Management Quick Guide; вхідна фенологія GDD (база 10°C)",
 "тип": "посилання з каталогу"
 },
+"текст:PPDB/research (foreign)": {
+"назва": "PPDB/research (foreign)",
+"тип": "посилання з каталогу"
+},
 "текст:RB209": {
 "назва": "RB209",
 "тип": "посилання з каталогу"
@@ -7861,6 +8045,10 @@
 },
 "текст:Schneiter & Miller (1981); BBCH 51 — суцвіття помітне, оточене наймолодшими листками.": {
 "назва": "Schneiter & Miller (1981); BBCH 51 — суцвіття помітне, оточене наймолодшими листками.",
+"тип": "посилання з каталогу"
+},
+"текст:Scope rule": {
+"назва": "Scope rule",
 "тип": "посилання з каталогу"
 },
 "текст:Seed treatment label data": {
@@ -7927,6 +8115,10 @@
 "назва": "Syngenta field data 2020–2024",
 "тип": "посилання з каталогу"
 },
+"текст:Task scope rule": {
+"назва": "Task scope rule",
+"тип": "посилання з каталогу"
+},
 "текст:UA label + literature": {
 "назва": "UA label + literature",
 "тип": "посилання з каталогу"
@@ -7945,6 +8137,18 @@
 },
 "текст:Yara UK, «Understanding Cation Exchange Capacity»": {
 "назва": "Yara UK, «Understanding Cation Exchange Capacity»",
+"тип": "посилання з каталогу"
+},
+"текст:active_ingredient_library": {
+"назва": "active_ingredient_library",
+"тип": "посилання з каталогу"
+},
+"текст:active_ingredient_passport": {
+"назва": "active_ingredient_passport",
+"тип": "посилання з каталогу"
+},
+"текст:active_ingredient_threat_profiles": {
+"назва": "active_ingredient_threat_profiles",
 "тип": "посилання з каталогу"
 },
 "текст:agro-liga 2026": {
@@ -7971,6 +8175,10 @@
 "назва": "comagro_export.zip / supabase__harmful_objects.csv",
 "тип": "посилання з каталогу"
 },
+"текст:derived_from_moa_classification": {
+"назва": "derived_from_moa_classification",
+"тип": "посилання з каталогу"
+},
 "текст:harmful_objects+soilborne+locus (обчислено) | HRAC/label guidance | crop_agrotech (owner)": {
 "назва": "harmful_objects+soilborne+locus (обчислено) | HRAC/label guidance | crop_agrotech (owner)",
 "тип": "посилання з каталогу"
@@ -7985,6 +8193,18 @@
 },
 "текст:harmful_objects+soilborne+locus (обчислено) | label guidance | crop_agrotech (owner)": {
 "назва": "harmful_objects+soilborne+locus (обчислено) | label guidance | crop_agrotech (owner)",
+"тип": "посилання з каталогу"
+},
+"текст:ingredient_regulatory": {
+"назва": "ingredient_regulatory",
+"тип": "посилання з каталогу"
+},
+"текст:label (foreign)": {
+"назва": "label (foreign)",
+"тип": "посилання з каталогу"
+},
+"текст:label/extension research (foreign)": {
+"назва": "label/extension research (foreign)",
 "тип": "посилання з каталогу"
 },
 "текст:lit": {
@@ -8003,12 +8223,24 @@
 "назва": "literature",
 "тип": "посилання з каталогу"
 },
+"текст:name_definitional": {
+"назва": "name_definitional",
+"тип": "посилання з каталогу"
+},
+"текст:research": {
+"назва": "research",
+"тип": "посилання з каталогу"
+},
 "текст:richmineral/aztorg 2026": {
 "назва": "richmineral/aztorg 2026",
 "тип": "посилання з каталогу"
 },
 "текст:seed-3.3": {
 "назва": "seed-3.3",
+"тип": "посилання з каталогу"
+},
+"текст:soil-behavior research (NDSU/Purdue/PPDB, foreign)": {
+"назва": "soil-behavior research (NDSU/Purdue/PPDB, foreign)",
 "тип": "посилання з каталогу"
 },
 "текст:spectr-agro.com (Timac Agro) 2026-07-23": {
@@ -8049,6 +8281,10 @@
 },
 "текст:Вхідний GDD-скелет; FAO L&W Pea (https://www.fao.org/land-water/databases-and-software/crop-information/pea/en/)": {
 "назва": "Вхідний GDD-скелет; FAO L&W Pea (https://www.fao.org/land-water/databases-and-software/crop-information/pea/en/)",
+"тип": "посилання з каталогу"
+},
+"текст:Держреєстр UA (data.gov.ua)": {
+"назва": "Держреєстр UA (data.gov.ua)",
 "тип": "посилання з каталогу"
 },
 "текст:Найчутливіша до спеки фаза (запилення) і вікно зараження фузаріозом колоса. JXB 2020 https://academic.oup.com/jxb/article/71/19/5740/5872015; Crop Protection Network FHB https://cropprotectionnetwork.": {

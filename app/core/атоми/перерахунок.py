@@ -202,8 +202,10 @@ def індекс_атомів(корінь, farm, вантаж, картки_к�
               "fields_with_any_atom": 0, "written_at": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")}
     ґрунт = рядки_ґрунту(корінь, farm)
     погода = рядки_погоди(корінь, farm)
+    усі_атоми = {}
     for ід, payload in sorted((вантаж.get("fields") or {}).items()):
         зібране = З.зібрати(payload, (картки_компаса or {}).get(ід), ґрунт.get(ід), погода.get(ід))
+        усі_атоми[ід] = list(зібране["atoms"])
         with open(os.path.join(тека, ід + ".json"), "w", encoding="utf-8") as ф:
             json.dump(зібране, ф, ensure_ascii=False, indent=1)
         індекс["fields"][ід] = {"atoms": len(зібране["atoms"]), "interpretations": len(зібране["interpretations"]),
@@ -219,6 +221,15 @@ def індекс_атомів(корінь, farm, вантаж, картки_к�
                 р["fields_with_known"] += 1
             elif з["unknown"]:
                 р["fields_with_unknown_only"] += 1
+    # Похідні атоми (тренд, мінливість, чутливість до погоди…) і сховище значень
+    # кухні (план 21.10.2026, Е5): з них читають довідник «Атоми», граф і знеособлення.
+    from app.core import база_господарства as БГ
+    from . import похідні as П, сховище_атомів as СА
+    for ід, атоми in П.зібрати(БГ.тека_бази(корінь, farm), farm).items():
+        усі_атоми.setdefault(ід, []).extend(атоми)
+    індекс["kitchen_store"] = СА.записати(корінь, farm, усі_атоми, вантаж.get("snapshot"))
+    from . import знеособлення as ЗО
+    індекс["depersonalised"] = ЗО.опублікувати(корінь)
     with open(os.path.join(тека, "_індекс.json"), "w", encoding="utf-8") as ф:
         json.dump(індекс, ф, ensure_ascii=False, indent=1)
     return індекс
