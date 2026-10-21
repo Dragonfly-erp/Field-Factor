@@ -62,15 +62,29 @@ class Картка(unittest.TestCase):
         self.assertEqual(к["money"], [None, 1334, None, None])
         self.assertEqual(к["mode"], "parts")                 # дві оцінки одного — не підсумок
 
-    def test_підсумок_лише_для_одного_виду_без_перекриття(self):
+    def test_сценарії_взаємодіють_і_не_складаються(self):
+        # Вапнування змінює доступність фосфору: прибавки сценаріїв перекриваються (розрахунок,
+        # why_scenarios_must_not_be_summed) — клітинка показує найбільшу окрему, не суму.
         к = self._картка(_полиця("живлення", ["nutrition", "liming"]), [
-            _т("1", "nutrition", "можлива зміна: Скоригувати калій", "POSITIVE", 4004, 0.4, К.ПРОСПЕКТИВНА_ВАЛОВА),
-            _т("2", "liming", "можлива зміна: Провести вапнування", "NEGATIVE", -500, -0.05, К.ПРОСПЕКТИВНА_ВАЛОВА,
-               довіра="B")])
-        self.assertEqual(к["money"], [None, 4004, -500, None])
-        self.assertEqual(к["mode"], "total")
-        self.assertEqual(к["total"], 3504)
+            _т("1", "nutrition", "можлива зміна: Скоригувати калій", "POSITIVE", 5581, 0.4, К.ПРОСПЕКТИВНА_ВАЛОВА),
+            _т("2", "nutrition", "можлива зміна: Скоригувати фосфор", "POSITIVE", 4785, 0.3, К.ПРОСПЕКТИВНА_ВАЛОВА),
+            _т("3", "liming", "можлива зміна: Провести вапнування", "POSITIVE", 11656, 0.8, К.ПРОСПЕКТИВНА_ВАЛОВА)])
+        self.assertEqual(к["money"], [None, 11656, None, None])
+        self.assertFalse(к["cells_are_sums"])
+        self.assertEqual(к["mode"], "parts")
+        self.assertIsNone(к["total"])
         self.assertEqual(к["positives"], [])                 # можливість наступного сезону — не причина сезону
+
+    def test_історичні_різних_напрямів_складаються(self):
+        к = self._картка(_полиця("живлення", ["nutrition", "liming"]), [
+            _т("1", "nutrition", "оцінка внеску причини «soil nutrient supply»", "NEGATIVE", -700, -0.1,
+               К.ІСТОРИЧНА_ДІАГНОСТИКА),
+            _т("2", "liming", "оцінка внеску причини «soil acidity constraint»", "NEGATIVE", -300, -0.04,
+               К.ІСТОРИЧНА_ДІАГНОСТИКА)])
+        self.assertTrue(к["cells_are_sums"])
+        self.assertEqual(к["money"], [None, None, None, -1000])
+        self.assertEqual(к["mode"], "total")
+        self.assertEqual(к["total"], -1000)
 
     def test_без_чисел_немає_даних_і_що_принести(self):
         к = self._картка(_полиця("гібрид", ["hybrid"], "partial"), [

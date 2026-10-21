@@ -3775,7 +3775,9 @@ window.Фактор03 = (() => {
     // яку сама діаграма й так показує, а назву сезону тут знято: вона
     // лишається в шапці поля разом із роком сівби. Геометрія діаграми
     // не змінюється, доступ до вибору події лишається.
-    const heading=scope==='new'?'<h3>Інструменти для поля</h3>':'<h3>Гроші й рішення</h3><p>Історичний результат, доказові напрями й майбутня дія показані окремо.</p>';
+    // Повний екран поля за погодженим контрактом (план 21.10.2026, Е9): шість карток, погода по роках, причини.
+    const fullScreen=payload&&payload.canonical_field_id?` <a class="е03-full-screen" href="/фактор-поля?поле=${encodeURIComponent(payload.canonical_field_id)}">Повний екран поля ↗</a>`:'';
+    const heading=scope==='new'?'<h3>Інструменти для поля</h3>':`<h3>Гроші й рішення</h3><p>Історичний результат, доказові напрями й майбутня дія показані окремо.${fullScreen}</p>`;
     const directionDetail=scope==='new'?newDirectionContext(selected):`${['hybrid','sowing'].includes(selected?.direction_key)?petalViewPicker():''}${apiDirectionDetail(selected)}`;
     const eventPicker=scope==='new'&&payload.shared_selection?`<details class="е03-new-season-picker"><summary>Виробнича подія: ${esc(season.season)} · ${esc(season.crop||'')} · змінити</summary>${seasonPickerMarkup(payload,season)}</details>`:'';
     return `<section class="е03-money-api" data-graph-scope="${esc(scope)}"><div class="е03-money-heading"><div>${heading}</div>${scope==='new'?'':`<span>Сезон ${esc(season.season)} · ${esc(season.crop||'')}</span>`}</div>${eventPicker}${scope==='legacy'?signedYieldMarkup()+priceCabinetHoldMarkup(payload):''}<div class="е03-decision-layout"><div class="е03-decision-board"><div class="е03-decision-graph">${svg}<div class="е03-decision-center"><strong>ІНСТРУМЕНТИ<br>ДЛЯ ПОЛЯ</strong><small>9 напрямів<br>для перевірки</small></div>${parents}${satellites}</div></div><div class="е03-decision-detail">${directionDetail}</div></div>${scope==='legacy'?`<div class="е03-money-boundary"><b>Грошова межа</b><span>${esc(moneyText)}</span></div>`:''}</section>`;
