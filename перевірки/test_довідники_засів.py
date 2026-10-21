@@ -33,11 +33,35 @@ class Засів(unittest.TestCase):
 
     def test_кожен_запис_знімка_завантажено(self):
         for довідник in З.ПОРЯДОК:
-            шлях = os.path.join(З.ТЕКА, довідник + ".json")
-            if not os.path.isfile(шлях):
+            ідентифікатори = set()
+            for тека in (З.ТЕКА, os.path.join(З.ТЕКА, З.ДОШУК)):
+                шлях = os.path.join(тека, довідник + ".json")
+                if os.path.isfile(шлях):
+                    with open(шлях, encoding="utf-8") as ф:
+                        ідентифікатори |= {С.ідентифікатор(довідник, р["дані"]) for р in json.load(ф)["записи"]}
+            if not ідентифікатори:
                 continue
             with self.subTest(довідник=довідник):
-                self.assertEqual(self.с.кількість(довідник), _знімок(довідник)["записів"])
+                self.assertEqual(self.с.кількість(довідник), len(ідентифікатори))
+
+    def test_дошук_лише_з_перевіреними_посиланнями(self):
+        """Шар «дошук» (Е11): кожен запис має джерело-посилання з датою перевірки."""
+        тека = os.path.join(З.ТЕКА, З.ДОШУК)
+        for файл in sorted(os.listdir(тека)):
+            with open(os.path.join(тека, файл), encoding="utf-8") as ф:
+                знімок = json.load(ф)
+            for р in знімок["записи"]:
+                with self.subTest(файл=файл, дані=str(р["дані"])[:60]):
+                    self.assertTrue(р["джерела"])
+                    for ключ in р["джерела"]:
+                        д = знімок["джерела"][ключ]
+                        if ключ.startswith("url:"):
+                            self.assertTrue(д["посилання"].startswith("https://") or д["посилання"].startswith("http://"))
+                            self.assertRegex(д.get("дата_перевірки") or "", r"^\d{4}-\d{2}-\d{2}$")
+
+    def test_ціни_з_різними_базисами_не_злипаються(self):
+        пшениця = [р["дані"] for р in self.с.записи("ціни") if р["дані"]["товар"] == "Пшениця 2 клас"]
+        self.assertGreaterEqual(len({д.get("базис") for д in пшениця}), 2)
 
     def test_жодного_запису_без_джерела(self):
         for довідник in З.ПОРЯДОК:
