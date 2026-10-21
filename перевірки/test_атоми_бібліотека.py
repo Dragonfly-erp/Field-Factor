@@ -193,6 +193,21 @@ class Граф(unittest.TestCase):
         with open(позначка, encoding="utf-8") as ф:
             self.assertEqual(ф.read().strip(), A.відбиток_засіву())
 
+    def test_api_розділу_довідників(self):
+        from app.core.довідники import api as A
+        атоми = A.атоми_довідник(self.корінь, {})["види"]
+        self.assertEqual(len(атоми), В.засів()["записів"])
+        урожай = next(а for а in атоми if а["код"] == "урожай_фактичний")
+        self.assertGreater(урожай["звязки"]["впливає"], 0)
+        сорти = A.записи(self.корінь, {"довідник": "сорти", "ліміт": "5"})
+        культури = {р["дані"]["культура"] for р in сорти["записи"] if р["дані"].get("культура")}
+        self.assertTrue(культури)
+        for і in культури:                       # у таблиці — назва культури, не ідентифікатор
+            self.assertIn(і, сорти["назви"])
+            self.assertFalse(сорти["назви"][і].startswith("культури-"))
+        варіанти = A.варіанти(self.корінь, {"довідник": "культури", "ліміт": "50"})["варіанти"]
+        self.assertTrue(all(в["назва"] and not в["назва"].startswith("культури-") for в in варіанти))
+
     def test_мережа_з_активними_ребрами(self):
         тека = tempfile.mkdtemp(dir=self.корінь)
         _база(тека)
