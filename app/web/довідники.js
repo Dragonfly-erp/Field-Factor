@@ -74,7 +74,7 @@ function дерево() {
     return `<div><button class="dir-group-head" onclick="згорнути('${h(г.назва)}')">${h(г.назва)} <span>${згорнута ? '▸' : '▾'}</span></button>${згорнута ? '' : пункти.map(д => `<button class="dir-leaf ${Д.обраний === д.ключ ? 'active' : ''}" onclick="обрати_довідник('${h(д.ключ)}')"><span>${h(д.назва)}</span><span class="dir-count">${д.кошик === 'кухня' && !Д.господарство ? '—' : число(д.записів)}</span></button>`).join('')}</div>`;
   }).join('');
   if (Д.кошик !== 'загальна' && 'робочі записи господарства'.includes(ф)) {
-    html += `<div><div class="dir-group-head" style="cursor:default">Робочі записи господарства</div><a class="dir-leaf" href="/довідники-господарства" title="Люди, техніка, продукти, загрози, операції, досліди"><span>Люди, техніка, операції…</span><span class="dir-count">↗</span></a></div>`;
+    html += `<div><div class="dir-group-head" style="cursor:default">Робочі записи господарства</div><a class="dir-leaf" href="/довідники-господарства" title="Люди, техніка, продукти, загрози, операції, досліди"><span>Люди, техніка, операції, досліди</span><span class="dir-count">↗</span></a></div>`;
   }
   return html || '<div class="muted" style="padding:12px">Нічого не знайдено</div>';
 }
@@ -400,17 +400,28 @@ function render(завантаження) {
   const атоми = Д.обраний === 'види_атомів';
   const вміст = завантаження ? '<div class="info-band">Читаю довідник…</div>' : атоми ? атоми_вид() : таблиця();
   const шухляда = !Д.шухляда ? '' : Д.шухляда.вид === 'запис' ? шухляда_запису() : Д.шухляда.вид === 'форма' ? шухляда_форми() : Д.шухляда.вид === 'видалити' ? шухляда_видалення() : '';
-  root.innerHTML = `<main class="frame" id="directories-screen"><div class="section-heading" style="margin:0 0 18px"><div><div class="crumbs">Робочий простір <span>›</span> Довідники</div><h1 class="title-xl" style="font-size:32px;margin-bottom:1px">Довідники</h1><div class="section-note">Єдина база знань · записи, зв’язки, джерела та історія змін</div></div>${кошики()}</div>
-  <div class="directory-shell"><aside class="directory-nav"><div class="nav-heading"><strong>Структура довідників</strong><div class="search-wrap"><input placeholder="Знайти довідник…" value="${h(Д.фільтр_дерева)}" oninput="фільтр_дерева(this.value)"/></div></div><div class="dir-tree">${дерево()}</div></aside>
+  // Стиль A (К9, макети 11–12): загальна база — «Довідники консультанта», кошик господарства —
+  // «Довідники господарства»; «Разом» — спільний перегляд із походженням, а не третя база.
+  const господарства_вид = Д.кошик === 'господарство';
+  const заголовок = господарства_вид ? 'Довідники господарства' : 'Довідники консультанта';
+  const підзаголовок = господарства_вид ? 'Власні записи клієнта та відповідності загальній базі'
+    : Д.кошик === 'разом' ? 'Загальна база й записи господарства разом — з походженням кожного запису' : 'Загальна база знань та ресурсів';
+  root.innerHTML = `<main class="frame" id="directories-screen"><div class="section-heading" style="margin:0 0 18px"><div><div class="crumbs">${господарства_вид && Д.господарство ? 'Господарства <span>›</span> ' + h(Д.господарство) + ' <span>›</span> Довідники' : 'Робочий простір консультанта'}</div><h1 class="title-xl">${заголовок}</h1><div class="section-note">${підзаголовок}</div></div>${кошики()}</div>
+  <div class="directory-shell"><aside class="directory-nav"><div class="nav-heading"><strong>Категорії</strong><div class="search-wrap"><input placeholder="Знайти довідник…" value="${h(Д.фільтр_дерева)}" oninput="фільтр_дерева(this.value)"/></div></div><div class="dir-tree">${дерево()}</div></aside>
   <section class="dir-workspace"><div class="dir-header"><div><div class="crumbs">${h(група)} <span>›</span> ${h(назва_довідника(Д.обраний))}</div><h1>${h(назва_довідника(Д.обраний))}</h1></div><div class="dir-header-actions">${атоми ? '' : `<button class="btn primary" onclick="відкрити_форму()">＋ Додати</button><button class="btn" onclick="відкрити_імпорт()">⇧ Імпорт</button><button class="btn" onclick="експорт(false)">⇩ Експорт</button>`}</div></div>${вміст}</section></div>
-  <div class="fine-print">Загальна база консультанта засівається з бібліотеки AgroPlace і доповнюється вручну; кожен запис має джерело, історію й стабільний ідентифікатор. Дані господарства в загальну базу не потрапляють — лише знеособлені атоми.</div></main>${шухляда}${модаль_імпорту()}`;
+  <div class="fine-print"><b style="display:block;color:var(--txt);font-size:16px;margin-bottom:4px">${господарства_вид ? 'Господарська база має власного власника' : 'Дві бази збережено'}</b>${господарства_вид ? 'Зміна власного запису не переписує загальну базу та історичні операції.' : '«Разом» — спільний перегляд із походженням, а не третя база. Кожен запис має джерело, історію й сталий ідентифікатор; дані господарства в загальну базу не потрапляють.'}</div></main>${шухляда}${модаль_імпорту()}`;
 }
 
 document.addEventListener('keydown', п => { if (п.key === 'Escape' && (Д.шухляда || Д.імпорт)) { Д.шухляда = null; Д.імпорт = null; render(); } });
 document.addEventListener('DOMContentLoaded', async () => {
   render(true);
   await завантажити_дерево();
+  const кошик = new URLSearchParams(location.search).get('кошик');
+  if (['загальна', 'господарство', 'разом'].includes(кошик)) Д.кошик = кошик;
   const з_адреси = decodeURIComponent(location.hash.replace(/^#/, ''));
   if (з_адреси && Д.схеми[з_адреси]) Д.обраний = з_адреси;
+  // Кошик з адреси: обраний довідник мусить бути видимим у ньому (інакше — перший видимий).
+  const усі = Д.групи.flatMap(г => г.довідники);
+  if (!усі.some(д => д.ключ === Д.обраний && видимий(д))) Д.обраний = (усі.find(видимий) || {}).ключ || Д.обраний;
   await завантажити_сторінку(); render();
 });

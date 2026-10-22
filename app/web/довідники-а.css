@@ -1,0 +1,61 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Довідники в стилі A (план «стиль A», К9; макети 11-1, 11-2, 12-1, 12-2).
+   Сторінка довідників зібрана на класах контракту 21.10 (`фактор-поля.css`);
+   той контракт лишається лише всередині «Фактора поля». Тут ті самі класи
+   отримують кольори, шрифт і розміри стилю A: бірюзовий акцент, без засічок,
+   таблиці з рядком 46 px, вкладки з рискою. Логіка сторінки не змінюється.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root{--bg:#f7f9fa;--white:#fff;--txt:#172d35;--txt2:#4c6169;--muted:#687c83;--border:#dce4e7;
+ --green:#087f7b;--greenlt:#dff3f1;--ink:#172d35;--bronze:#a66c13;--bronzelight:#fbf1df;--yellow:#a66c13;
+ --yellowlt:#fbf1df;--graylt:#eef3f2;--shadow:none;--radius:6px;--radius-sm:5px}
+html,body{font-family:"Segoe UI",Arial,system-ui,sans-serif;font-size:14px;background:var(--bg)}
+.frame{max-width:none;margin:0;padding:14px 24px 40px}
+.title-xl{font:700 32px/1.25 "Segoe UI",Arial,sans-serif;letter-spacing:-.01em;margin:4px 0 6px;color:var(--txt)}
+.crumbs{font-size:13px;color:var(--muted)}
+.section-note{font-size:15px;color:var(--muted)}
+#directories-screen>.section-heading{border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:22px!important}
+/* Кошики — вкладки з рискою, як «Загальна база · Господарство · Разом» на макетах */
+.segs{border:0;border-radius:0;background:none;gap:6px;display:inline-flex}
+.seg{border:0!important;background:none;padding:9px 14px 10px;font-size:15px;font-weight:400;color:var(--muted);
+ border-bottom:2px solid transparent!important;border-radius:4px 4px 0 0}
+.seg:hover{color:var(--txt)}
+.seg.on{background:var(--greenlt);color:var(--green);font-weight:650;border-bottom-color:var(--green)!important}
+/* Категорії ліворуч — список, без важкої картки */
+.directory-shell{grid-template-columns:250px minmax(0,1fr);gap:24px}
+.directory-nav{background:none;border:0;box-shadow:none}
+.nav-heading strong{font:700 23px/1.3 "Segoe UI",Arial,sans-serif;color:var(--txt)}
+.dir-group-head{font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.dir-leaf{font-size:15px;color:var(--txt);border-radius:5px;padding:9px 12px}
+.dir-leaf.active{background:var(--greenlt);color:var(--green);font-weight:650}
+.dir-count{background:none;color:var(--muted);font-weight:400}
+/* Робоча частина */
+.dir-workspace{background:none;border:0;box-shadow:none}
+.dir-header h1{font:700 23px/1.3 "Segoe UI",Arial,sans-serif;color:var(--txt)}
+.btn{border:1px solid var(--border);background:#fff;color:var(--txt);border-radius:5px;font-weight:600;font-size:14px;min-height:38px}
+.btn:hover{border-color:var(--green)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.dir-toolbar{background:none;border:0}
+.dir-table th{background:#eef3f2;color:var(--txt);font-weight:500;font-size:14px}
+.dir-table td{font-size:15px;border-right:0;border-bottom:1px solid var(--border);color:var(--txt)}
+.dir-table tbody tr:hover td{background:#f3f7f6}
+.name-cell{color:var(--txt);font-weight:600}
+.pill.soft{background:#eef3f2;color:var(--muted)}
+.pagebtn.active{background:var(--green);border-color:var(--green);color:#fff}
+.fine-print{border-left:3px solid var(--green);background:#eef3f2;padding:14px 16px;margin-top:22px;font-size:14px;color:var(--muted)}
+.drawer{border-left:1px solid var(--border)}
+.drawer-head h2{font:700 23px/1.3 "Segoe UI",Arial,sans-serif;color:var(--txt)}
+.section-kicker{color:var(--muted)}
+.chip-link,.text-link{color:var(--green)}
+.name-cell{font-weight:600;color:var(--txt)}
+.dir-table th{font-size:14px;font-weight:500;color:var(--txt)}
+.dir-toolbar{background:none;border-bottom:1px solid var(--border)}
+.dir-toolbar .btn{font-size:14px}
+.dir-toolbar .search-wrap{width:320px}
+.search-wrap input{font-size:14px;height:38px}
+.dir-bar-info{font-size:13px;color:var(--muted);border-bottom:1px solid var(--border)}
+.dir-footer{font-size:13px;color:var(--muted);background:none;border-top:1px solid var(--border)}
+.dir-count{font-size:12px}
+.dir-table .name-cell{font-weight:600;color:var(--txt)}
+.dir-table thead th{background:#eef3f2;color:var(--txt);font-size:14px;font-weight:500;border-right:0;border-bottom:0}
+.dir-table th:first-child,.dir-table td:first-child{background:#fff}
+.dir-table thead th:first-child{background:#eef3f2}

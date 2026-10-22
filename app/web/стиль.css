@@ -413,6 +413,8 @@ body.робоче-місце .шапка { padding: 0 12px; }
   flex: none; height: 32px; display: flex; align-items: stretch; padding: 0 10px;
   background: var(--тло); border-bottom: 1px solid var(--лінія);
 }
+/* Порожній ряд функцій (сторінка без своїх підрозділів) не займає місця порожньою смугою (К9). */
+.функції:empty { display: none; }
 .функція {
   display: flex; align-items: center; padding: 0 13px; font-size: 12.5px;
   color: var(--тихий); text-decoration: none; cursor: pointer;

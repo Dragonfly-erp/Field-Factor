@@ -7,53 +7,45 @@
 <title>FieldFactor · довідники</title>
 <link rel="stylesheet" href="/web/стиль.css">
 <link rel="stylesheet" href="/web/сторінка.css">
+<link rel="stylesheet" href="/web/стиль-а.css">
 <style>
-/* Редактор довідників. Розкладка взята з `Management Item Editor` у SMS:
-   ліворуч сутності, посередині елементи з фільтром, праворуч дії. Своєї
-   мови тут не вигадуємо — Власник працює в цій розкладці щодня. */
-.редактор { display: grid; grid-template-columns: 232px 1fr 168px; gap: 0;
-  border: 1px solid var(--лінія); border-radius: var(--радіус); overflow: hidden;
-  background: var(--картка); min-height: 60vh; }
-.сутності { border-right: 1px solid var(--лінія); overflow-y: auto; max-height: 72vh; }
-.сутність { display: flex; align-items: center; gap: 8px; padding: 7px 11px;
-  font-size: 12.5px; cursor: pointer; border-bottom: 1px solid var(--лінія-тиха); }
-.сутність:hover { background: var(--картка2); }
-.сутність.тут { background: var(--акцент-світлий); color: var(--акцент); font-weight: 650; }
-.сутність .значок { width: 18px; text-align: center; }
-.сутність .лічильник { margin-left: auto; font: 11px var(--числа); color: var(--тихий); }
-.сутність .домівка { font-size: 10px; color: var(--тихий); }
-
-.середина { display: flex; flex-direction: column; min-width: 0; }
-.рядок-фільтра { display: flex; gap: 6px; padding: 8px 10px;
-  border-bottom: 1px solid var(--лінія); }
-.рядок-фільтра input { flex: 1; margin: 0; }
-.елементи { flex: 1; overflow-y: auto; max-height: 62vh; }
-.елемент { display: flex; align-items: baseline; gap: 8px; padding: 5px 11px;
-  font-size: 12.5px; cursor: pointer; border-bottom: 1px solid var(--лінія-тиха);
-  white-space: nowrap; }
-.елемент:hover { background: var(--картка2); }
-.елемент.обраний { background: var(--акцент-світлий); color: var(--акцент); }
-.елемент .дрібне { color: var(--тихий); font-size: 11.5px; }
-.елемент .ч { font-family: var(--числа); margin-left: auto; color: var(--тихий); }
-.елемент .зірка { color: var(--увага); }
-.порожньо-довідник { padding: 18px 14px; color: var(--тихий); font-size: 12.5px;
-  line-height: 1.6; }
-
-.дії-довідника { border-left: 1px solid var(--лінія); padding: 8px; display: flex;
-  flex-direction: column; gap: 6px; }
-.дії-довідника button { width: 100%; }
-
-.форма-довідника { border-top: 1px solid var(--лінія); padding: 12px;
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 14px; }
-.форма-довідника label { display: block; font-size: 11.5px; color: var(--тихий);
-  font-weight: 600; }
-.форма-довідника .чому { display: block; font-weight: 400; font-size: 11px;
-  color: var(--тихий); margin-top: 2px; }
-.форма-довідника .широке { grid-column: 1 / -1; }
-.смуга-зауваг { margin: 10px 0 0; padding: 8px 11px; border-radius: var(--радіус-дрібний);
-  font-size: 12px; }
-.смуга-зауваг.помилка { background: rgba(255,122,89,.12); color: var(--тривога); }
-.смуга-зауваг.увага { background: rgba(227,179,65,.12); color: var(--увага); }
+/* Довідники господарства · робочі записи (план «стиль A», К9; макети 12-1, 12-2).
+   Розкладка «категорії → записи → дії» лишається (з неї Власник працює щодня),
+   кольори, шрифти й розміри — стилю A. */
+main.поле-екрана{background:var(--тло)}
+.редактор{display:grid;grid-template-columns:250px minmax(0,1fr) 196px;gap:24px;align-items:start;min-height:60vh}
+.сутності{overflow-y:auto;max-height:74vh}
+.сутності h2{font-size:23px;font-weight:700;margin:0 0 12px;color:var(--текст)}
+.сутність{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:15px;cursor:pointer;border-radius:5px;color:var(--текст)}
+.сутність:hover{background:#eef3f2}
+.сутність.тут{background:var(--акцент-світлий);color:var(--акцент);font-weight:650}
+.сутність .значок{width:20px;text-align:center}
+.сутність .лічильник{margin-left:auto;font-size:13px;color:var(--тихий)}
+.сутність .домівка{font-size:12px;color:var(--тихий)}
+.середина{display:flex;flex-direction:column;min-width:0;background:var(--картка);border:1px solid var(--лінія);border-radius:6px;overflow:hidden}
+.рядок-фільтра{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--лінія);background:#eef3f2}
+.рядок-фільтра input{flex:1;margin:0;height:38px;border:1px solid var(--лінія);border-radius:5px;padding:0 12px;font:15px var(--шрифт);background:#fff}
+.рядок-фільтра .тиха{font-size:13px;color:var(--тихий)}
+.елементи{flex:1;overflow-y:auto;max-height:62vh}
+.елемент{display:flex;align-items:baseline;gap:10px;padding:13px 14px;font-size:15px;cursor:pointer;border-bottom:1px solid var(--лінія);white-space:nowrap}
+.елемент:hover{background:#f3f7f6}
+.елемент.обраний{background:var(--акцент-світлий);color:var(--текст)}
+.елемент .дрібне{color:var(--тихий);font-size:13px}
+.елемент .ч{margin-left:auto;color:var(--тихий)}
+.елемент .зірка{color:var(--увага)}
+.порожньо-довідник{padding:22px;color:var(--тихий);font-size:15px;line-height:1.6}
+.дії-довідника{display:flex;flex-direction:column;gap:10px}
+.дії-довідника button{width:100%;border:1px solid var(--лінія);background:var(--картка);color:var(--текст);border-radius:5px;min-height:40px;font:600 15px var(--шрифт);cursor:pointer}
+.дії-довідника button:hover{border-color:var(--акцент)}
+.дії-довідника button.головна{background:var(--акцент);border-color:var(--акцент);color:#fff}
+.форма-довідника{border-top:1px solid var(--лінія);padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px}
+.форма-довідника label{display:block;font-size:14px;color:var(--тихий);font-weight:600}
+.форма-довідника .чому{display:block;font-weight:400;font-size:12.5px;color:var(--тихий);margin-top:2px}
+.форма-довідника .широке{grid-column:1/-1}
+.смуга-зауваг{margin:10px 0 0;padding:10px 12px;border-radius:5px;font-size:14px}
+.смуга-зауваг.помилка{background:#fde4dd;color:#a2412f}
+.смуга-зауваг.увага{background:#fbf1df;color:var(--увага)}
+@media (max-width:1300px){.редактор{grid-template-columns:220px minmax(0,1fr)}.дії-довідника{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.дії-довідника button{width:auto;padding:0 18px}}
 </style>
 </head>
 <body>
@@ -69,15 +61,21 @@
 <!-- Функції поточного етапу. Малює меню.js за адресою сторінки. -->
 <nav class="функції" id="функції"></nav>
 
-<main class="сторінка">
-  <h1>Довідники</h1>
-  <p class="вступ">Одне місце, де заводиться все, з чого складається робота.
-    Розділ показується з тієї домівки, де він живе насправді: продукти — з довідника
-    продуктів, ціни й техніка — з грошей, поля — з картотеки. Другого місця правди
-    ми не заводимо.</p>
-
+<main class="поле-екрана">
+  <div class="а-верх">
+    <div class="крихти" id="крихти">Господарства › Довідники</div>
+    <div class="рядок"><div><h1>Довідники господарства</h1>
+      <div class="під">Робочі записи клієнта: люди, техніка, продукти, операції, досліди — правка не змінює загальну базу</div></div></div>
+  </div>
+  <div class="а-тіло">
+  <nav class="а-вкладки" role="tablist">
+    <button type="button" role="tab" data-куди="/довідники">Загальна база</button>
+    <button type="button" role="tab" data-куди="/довідники?кошик=господарство" id="вкладка-кухні">Записи господарства</button>
+    <button type="button" role="tab" class="є" aria-selected="true">Робочі записи</button>
+    <button type="button" role="tab" data-куди="/довідники?кошик=разом">Разом</button>
+  </nav>
   <div class="редактор">
-    <div class="сутності" id="сутності"></div>
+    <div><div class="сутності"><h2>Категорії</h2><div id="сутності"></div></div></div>
     <div class="середина">
       <div class="рядок-фільтра">
         <input id="фільтр" placeholder="Почніть писати, щоб відфільтрувати…">
@@ -94,11 +92,20 @@
       <button id="видалити">Видалити</button>
     </div>
   </div>
+  <div class="а-примітка"><b>Господарська база має власного власника</b>Зміна власного запису не переписує загальну базу та історичні операції.</div>
+  </div>
 </main>
 
 <script src="/web/меню.js"></script>
 <script>
 "use strict";
+// Вкладки між трьома поданнями довідників (К9).
+document.querySelectorAll('.а-вкладки [data-куди]').forEach(к => к.onclick = () => { location.href = к.dataset.куди; });
+addEventListener("load", () => {
+  const г = typeof обране_господарство === "function" && обране_господарство();
+  if (г && г.назва) { document.getElementById("крихти").textContent = "Господарства › " + г.назва + " › Довідники";
+    document.getElementById("вкладка-кухні").textContent = "Записи · " + г.назва; }
+});
 const $ = с => document.querySelector(с);
 const екран = т => String(т === null || т === undefined ? "" : т);
 let СТАН = { розділи: [], розділ: null, елементи: [], обраний: null, фільтр: "", форма: null };
