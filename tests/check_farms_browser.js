@@ -63,6 +63,13 @@ const ТЕКА = process.argv[2] || require("os").tmpdir();
     await с.mouse.click(р.x + р.width / 2, р.y + р.height / 2);
     await с.waitForTimeout(400);
     перевірити(/пн\. ш\./.test(await с.textContent("#місце-координати")), `${ш}: 02 клік по карті ставить точку`);
+    if (await с.$eval("#місце-область", е => !е.disabled)) {
+      const код = await с.$eval("#місце-область", е => [...е.options].find(о => о.textContent === "Житомирська область").value);
+      await с.selectOption("#місце-область", код);
+      await с.fill("#місце-пункт", "Бердичів");
+      await с.waitForTimeout(1200);
+      перевірити((await с.textContent("#місце-координати")).startsWith("Бердичів"), `${ш}: 02 область → населений пункт ставить місце`);
+    } else перевірити(false, `${ш}: 02 перелік населених пунктів недоступний`);
     перевірити(await с.$("#ff-список-господарств") !== null && !(await с.$(".ff-госп")), `${ш}: 02 без панелі господарства`);
     перевірити(await ширина() <= ш, `${ш}: 02 без прокрутки вбік`);
     await с.screenshot({ path: `${ТЕКА}/господарства_02_${ш}.png` });
