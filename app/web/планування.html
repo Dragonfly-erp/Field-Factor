@@ -27,10 +27,10 @@
 .ротація th.поле, .ротація td.поле { text-align:left; padding-left:10px; }
 .ротація th.га, .ротація td.га { text-align:right; padding-right:12px; }
 .ротація td.га { font:11px/1 var(--моно); color:var(--тихий); }
-.ротація tbody tr:nth-child(even) { background:#181c21; }
-.ротація tbody tr:hover { background:#1d2229; }
+.ротація tbody tr:nth-child(even) { background:var(--картка2); }
+.ротація tbody tr:hover { background:var(--акцент-світлий); }
 .ротація td { padding:3px 2px; }
-.ротація th.план, .ротація td.план { background:rgba(78,168,255,.09); }
+.ротація th.план, .ротація td.план { background:var(--акцент-світлий); }
 .ротація th.план { color:var(--акцент); }
 
 .культура {
@@ -39,10 +39,10 @@
 }
 /* Історія: приглушена плитка з кольоровою рискою культури ліворуч.
    Колір лишається видним — інакше око не побачить чергування. */
-.культура.було { background:#1e2329; color:var(--тихий); border-left:3px solid; }
+.культура.було { background:var(--картка2); color:var(--тихий); border-left:3px solid; }
 .культура.план { color:#14171b; font-weight:600; cursor:pointer; }
 .культура.немає {
-  background:#171b20; color:var(--лінія); border:1px dashed var(--лінія);
+  background:var(--тло); color:var(--лінія); border:1px dashed var(--лінія);
   cursor:pointer;
 }
 .культура.план:hover, .культура.немає:hover { outline:2px solid var(--акцент); }
@@ -54,7 +54,7 @@
 }
 .палітра button.обрана { outline:2px solid var(--текст); }
 .палітра button.чисто {
-  background:#171b20; color:var(--тихий); border-color:var(--лінія);
+  background:var(--тло); color:var(--тихий); border-color:var(--лінія);
 }
 .підсумок-структури { display:flex; flex-wrap:wrap; gap:18px; margin-top:12px; }
 .підсумок-структури .частка { display:flex; align-items:center; gap:7px; font-size:11px; }
@@ -76,7 +76,7 @@
   flex:1 1 280px; max-width:340px; background:var(--картка);
   border:1px solid var(--лінія); border-radius:var(--радіус); padding:12px 14px;
 }
-.варіант.обраний { background:rgba(78,168,255,.10); border-color:var(--акцент); }
+.варіант.обраний { background:var(--акцент-світлий); border-color:var(--акцент); }
 .варіант.порівн { outline:1px solid var(--акцент); }
 .варіант h3 { margin:0 0 3px; font:600 13px/1.2 var(--шрифт); color:var(--текст); }
 .варіант .суть { font-size:10px; color:var(--тихий); margin-bottom:9px; }
@@ -93,7 +93,7 @@
   text-align:left; padding:0 8px 7px;
 }
 .порівняння td { padding:3px 8px; }
-.порівняння tbody tr:nth-child(even) { background:#181c21; }
+.порівняння tbody tr:nth-child(even) { background:var(--картка2); }
 .порівняння td.га { text-align:right; font:11px/1 var(--моно); color:var(--тихий); }
 .нема-різниці { color:var(--лінія); font-style:italic; }
 </style>
@@ -171,7 +171,11 @@ async function завантажити() {
   // важливіша: людина приходить сюди за посиланням на конкретний план.
   const з_адреси = new URLSearchParams(location.search).get("господарство");
   const с = await (await fetch("/api/стан")).json();
-  стан.господарство = з_адреси || (с.вибір || {}).господарство;
+  // Далі — господарство рамки, і лише потім вибір на сервері (К1): меню й вміст
+  // належать одному господарству.
+  стан.господарство = з_адреси
+    || (typeof обране_господарство === "function" && (обране_господарство() || {}).ключ)
+    || (с.вибір || {}).господарство;
   if (!стан.господарство) {
     // Не женемо на картотеку: план складається для господарства, тож
     // обрати його можна просто тут.
