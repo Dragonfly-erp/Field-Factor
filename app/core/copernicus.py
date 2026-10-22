@@ -36,7 +36,7 @@ import zoneinfo
 НАБІР = "reanalysis-era5-land-timeseries"
 ЗМІННІ = ("2m_temperature", "2m_dewpoint_temperature", "10m_u_component_of_wind", "10m_v_component_of_wind",
           "total_precipitation", "snowfall", "surface_solar_radiation_downwards", "surface_pressure",
-          "soil_temperature_level_1", "volumetric_soil_water_layer_1")
+          "soil_temperature_level_1", "volumetric_soil_water_level_1")
 ПОЯС = zoneinfo.ZoneInfo("Europe/Kyiv")
 КОЛОНКИ = ("time", "temperature_2m_max (°C)", "temperature_2m_min (°C)", "temperature_2m_mean (°C)",
            "precipitation_sum (mm)", "rain_sum (mm)", "snowfall_sum (cm)", "shortwave_radiation_sum (MJ/m²)",
@@ -76,6 +76,9 @@ def записати_ключ(ключ):
     ключ = str(ключ or "").strip()
     if not ключ or any(с.isspace() for с in ключ) or len(ключ) > 200:
         raise ЗбійCopernicus("Ключ має бути одним рядком без пробілів — як на сторінці профілю Copernicus")
+    if "://" in ключ or ключ.startswith("www."):
+        raise ЗбійCopernicus("Це адреса сторінки, а не ключ. Ключ — у профілі Copernicus, розділ «API key»: "
+                             "кнопка з двома квадратиками праворуч від крапок")
     шлях = _файл_ключа()
     with io.open(шлях + ".новий", "w", encoding="utf-8") as ф:
         ф.write("url: %s\nkey: %s\n" % (АДРЕСА, ключ))
@@ -129,14 +132,7 @@ def завантажити_ряд(широта, довгота, з_дати, п�
     if not адреса:
         raise ЗбійCopernicus("Copernicus не дав посилання на файл")
     with urllib.request.urlopen(адреса, timeout=600) as в:
-        дані = в.read()
-    if дані[:2] == b"PK":
-        with zipfile.ZipFile(io.BytesIO(дані)) as з:
-            імена = [і for і in з.namelist() if і.lower().endswith(".csv")]
-            if not імена:
-                raise ЗбійCopernicus("в архіві Copernicus немає CSV")
-            дані = b"".join(з.read(і) if н == 0 else з.read(і).split(b"\n", 1)[1] for н, і in enumerate(sorted(імена)))
-    return дані
+        return в.read()  # ZIP: окремий CSV на групу змінних (температура, вітер, тиск і опади…)
 
 
 # ── погодинне → добове ──────────────────────────────────────────────────────
@@ -185,20 +181,34 @@ def _число(т):
 
 
 def читати_погодинний(байти):
-    """CSV Copernicus → [(час UTC, {змінна: значення})]. Назви колонок — короткі ERA5 (t2m, d2m, u10, …)."""
-    текст = байти.decode("utf-8-sig", "replace").replace("\r\n", "\n")
-    рядки = [р for р in текст.split("\n") if р.strip()]
-    шапка = [к.strip() for к in рядки[0].split(",")]
-    час_к = next(і for і, к in enumerate(шапка) if к.lower() in ("valid_time", "time", "date"))
-    вихід = []
-    for р in рядки[1:]:
-        ч = р.split(",")
-        if len(ч) < len(шапка):
-            continue
-        мітка = ч[час_к].strip().replace("T", " ")[:19]
-        час = datetime.datetime.fromisoformat(мітка).replace(tzinfo=datetime.timezone.utc)
-        вихід.append((час, {шапка[і]: _число(ч[і]) for і in range(len(шапка)) if і != час_к}))
-    return вихід
+    """Відповідь Copernicus → [(час UTC, {змінна: значення})] за зростанням часу.
+
+    Copernicus віддає ZIP з окремим CSV на групу змінних (`valid_time,d2m,t2m,…`);
+    файли зводяться за часом. Один CSV (без архіву) теж читається.
+    Назви колонок — короткі ERA5 (t2m, d2m, u10, …).
+    """
+    if байти[:2] == b"PK":
+        with zipfile.ZipFile(io.BytesIO(байти)) as з:
+            частини = [з.read(і) for і in sorted(з.namelist()) if і.lower().endswith(".csv")]
+        if not частини:
+            raise ЗбійCopernicus("в архіві Copernicus немає CSV")
+    else:
+        частини = [байти]
+    за_часом = {}
+    for частина in частини:
+        текст = частина.decode("utf-8-sig", "replace").replace("\r\n", "\n")
+        рядки = [р for р in текст.split("\n") if р.strip()]
+        шапка = [к.strip() for к in рядки[0].split(",")]
+        час_к = next(і for і, к in enumerate(шапка) if к.lower() in ("valid_time", "time", "date"))
+        for р in рядки[1:]:
+            ч = р.split(",")
+            if len(ч) < len(шапка):
+                continue
+            мітка = ч[час_к].strip().replace("T", " ")[:19]
+            час = datetime.datetime.fromisoformat(мітка).replace(tzinfo=datetime.timezone.utc)
+            за_часом.setdefault(час, {}).update(
+                {шапка[і]: _число(ч[і]) for і in range(len(шапка)) if і != час_к and шапка[і] not in ("latitude", "longitude")})
+    return sorted(за_часом.items())
 
 
 _НАЗВИ = {"t2m": ("t2m", "2m_temperature"), "d2m": ("d2m", "2m_dewpoint_temperature"), "u10": ("u10",),

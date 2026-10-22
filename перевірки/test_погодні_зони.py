@@ -63,6 +63,20 @@ class ПогодинніВДобові(unittest.TestCase):
         self.assertEqual(р["soil_temperature_0_to_7cm_mean (°C)"], "18.0")
         self.assertEqual(len(доби[0]), len(CP.КОЛОНКИ))
 
+    def test_архів_з_окремими_файлами(self):
+        """Copernicus віддає ZIP: окремий CSV на групу змінних; файли зводяться за часом."""
+        import io
+        import zipfile
+        шапка_т = "valid_time,d2m,t2m,latitude,longitude\n"
+        шапка_в = "valid_time,u10,v10,latitude,longitude\n"
+        буфер = io.BytesIO()
+        with zipfile.ZipFile(буфер, "w") as з:
+            з.writestr("a-2m-temperature.csv", шапка_т + "2024-06-09 01:00:00,283.15,293.15,49.5,30.5\n")
+            з.writestr("b-wind.csv", шапка_в + "2024-06-09 01:00:00,3.0,4.0,49.5,30.5\n")
+        ряд = CP.читати_погодинний(буфер.getvalue())
+        self.assertEqual(len(ряд), 1)
+        self.assertEqual(ряд[0][1], {"d2m": 283.15, "t2m": 293.15, "u10": 3.0, "v10": 4.0})
+
     def test_et0_приклад_fao(self):
         # FAO-56, приклад 18: Брюссель, 6 липня, 50°48' пн. ш., 100 м.
         # ea = 1,409 кПа ↔ точка роси ≈ 12,0 °C; тиск — з висоти 100 м (100,1 кПа).
