@@ -236,3 +236,30 @@ ol.а-кроки-стовпчик{list-style:none;margin:30px 0 40px;padding:0}
 .пк-кроки li:not(:last-child):after{content:"";flex:1;height:1px;background:var(--лінія);margin:0 14px 0 4px;max-width:120px}
 .а-спосіб label span{display:block}
 
+/* ── Аналітика (К10; макети 13-1…15-2) ───────────────────────────────── */
+.ан-напрями{display:flex;flex-direction:column;gap:10px}
+.ан-напрям{display:grid;grid-template-columns:44px minmax(0,1fr) 170px;gap:18px;align-items:center;background:var(--картка);border:1px solid var(--лінія);
+ border-radius:6px;padding:20px 22px;text-align:left;font:15px var(--шрифт);color:var(--текст);cursor:pointer}
+.ан-напрям:hover{border-color:var(--акцент)}
+.ан-напрям b{display:block;font-size:19px;font-weight:650}
+.ан-напрям small{display:block;font-size:15px;color:var(--тихий);margin-top:6px}
+.ан-покриття{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.ан-покриття b{font-size:15px;color:var(--акцент);font-weight:600}
+.ан-покриття>i{display:block;width:150px;height:4px;background:#e3ece9;border-radius:2px;overflow:hidden}
+.ан-покриття>i>i{display:block;height:100%;background:var(--акцент)}
+.ан-шлях{font-size:20px;font-weight:650;line-height:1.9;margin:20px 0}
+.ан-питання{display:flex;align-items:center;width:100%;gap:18px;background:var(--картка);border:1px solid var(--лінія);border-radius:6px;
+ padding:26px 24px;margin-bottom:18px;text-align:left;font:15px var(--шрифт);color:var(--текст);cursor:pointer}
+.ан-питання:hover{border-color:var(--акцент)}
+.ан-питання span:first-child{flex:1}
+.ан-питання b{display:block;font-size:21px;font-weight:650}
+.ан-питання small{display:block;font-size:15px;color:var(--тихий);margin-top:12px}
+.ан-стрілка{font-size:24px;color:var(--акцент)}
+.ан-стовпці{height:220px}
+.ек-плитки{grid-template-columns:repeat(4,1fr);margin:6px 0 36px}
+.ек-плитки small{font-size:13px}
+.ек-смуга{margin:22px 0 30px}
+.ек-смуга>div{display:flex;justify-content:space-between;font-size:18px;margin-bottom:12px}
+.ек-смуга>i{display:block;height:16px;background:#eef3f2;border-radius:3px;overflow:hidden}
+.ек-смуга>i>i{display:block;height:100%}
+
