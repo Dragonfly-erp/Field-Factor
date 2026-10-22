@@ -1070,8 +1070,8 @@ function профіль_поля_04(поле) {
 
 function відкрити_поле(поле) {
   const г = (К.дані.господарство || {}).ключ || '';
-  location.href = '/робоче?господарство=' + encodeURIComponent(г) +
-                  '&поле=' + encodeURIComponent(поле);
+  // Єдина картка поля (стиль A, К4), вкладка «Ґрунт».
+  location.href = '/#' + encodeURIComponent(г) + '/поле/' + encodeURIComponent(поле) + '/ґрунт';
 }
 
 

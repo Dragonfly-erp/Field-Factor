@@ -182,3 +182,36 @@ dialog.а-діалог::backdrop{background:rgba(23,45,53,.35)}
 .а-тихо-р{color:var(--тихий);font-size:13px;margin-left:6px;font-weight:400}
 .а-поля.режим-реєстр #реєстр-05{max-height:560px}
 .а-поля.режим-карта-реєстр #реєстр-05{max-height:640px}
+
+/* ── Картка поля (К4; макети 06-1…06-3) ───────────────────────────────── */
+.а-дві.поле{grid-template-columns:minmax(0,1fr) 456px}
+.а-дві.поле-історія{grid-template-columns:minmax(0,1fr) 386px}
+.а-дві.поле .а-ліва>.а-карта{height:565px;margin:0}
+.а-права-поля{position:sticky;top:12px}
+.а-права-поля .а-карта.мала{height:320px;margin:0 0 18px}
+.а-ряд-кнопок{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:22px}
+.а-кн.мала{min-height:30px;padding:4px 12px;font-size:13.5px}
+a.а-кн{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
+.а-файл{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.а-файл input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.а-версії{font-size:14px;color:var(--тихий)}
+.а-версії summary{cursor:pointer;color:var(--акцент);font-weight:600}
+.а-версії ul{margin:8px 0 0;padding-left:18px}
+section.а-блок{background:var(--картка);border:1px solid var(--лінія);border-radius:6px;padding:16px 18px;margin-bottom:14px}
+.а-блок header{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}
+.а-блок header h3{margin:0;font-size:18px;font-weight:650}
+.а-блок header small{color:var(--тихий);font-size:12.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+dl.а-властивості{display:grid;grid-template-columns:max-content 1fr;gap:6px 22px;margin:0;font-size:15px}
+.а-властивості dt{color:var(--тихий)}
+.а-властивості dd{margin:0}
+table.а-таблиця.мала td{padding:8px 12px;font-size:14px}
+table.а-таблиця.мала th{padding:9px 12px;font-size:13px}
+.а-поля-редактора{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 16px}
+.а-редактор textarea{display:block;width:100%;box-sizing:border-box;margin-top:8px;min-height:60px;border:1px solid var(--лінія);
+ border-radius:5px;padding:8px 12px;font:15px var(--шрифт)}
+.а-показники.два{grid-template-columns:repeat(2,1fr)}
+.а-стовпці.великі{height:290px;max-width:820px}
+.а-стовпці.великі i{max-width:132px}
+.а-стовпці.великі b{font-size:14px}
+@media (max-width:1500px){.а-дві.поле{grid-template-columns:minmax(0,1fr) 380px}.а-дві.поле-історія{grid-template-columns:minmax(0,1fr) 330px}}
+@media (max-width:1100px){.а-дві.поле,.а-дві.поле-історія{grid-template-columns:1fr}.а-права-поля{position:static}}
