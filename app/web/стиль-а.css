@@ -126,3 +126,59 @@ ol.а-увага{list-style:none;margin:18px 0 22px;padding:0}
    Числа в таблицях і показниках — шрифтом інтерфейсу, як у макетах. */
 main.поле-екрана{max-width:none;margin:0;padding:0}
 .а-таблиця .ч,.а-таблиця td,.а-показники b{font-family:var(--шрифт)}
+
+/* ── Поля (К3; макети 05-1…05-3) ─────────────────────────────────────── */
+.а-поля{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.а-поля.режим-реєстр{grid-template-columns:minmax(0,1fr) 526px}
+.а-поля .а-права{position:sticky;top:12px;display:flex;flex-direction:column;gap:18px}
+.а-карта.поля{height:595px;margin:0 0 4px}
+.а-поля.режим-карта .а-карта.поля{height:calc(100vh - 230px);min-height:520px}
+.а-карта.поля.мала{height:515px}
+.а-поля #реєстр-05{max-height:calc(100vh - 160px);overflow:auto;border:1px solid var(--лінія)}
+.а-поля #реєстр-05 thead th{position:sticky;top:0;z-index:1}
+.а-інспектор-шапка{display:flex;justify-content:space-between;align-items:flex-start}
+.а-велике{font-size:44px;font-weight:700;color:var(--акцент);line-height:1.1;margin:6px 0 4px}
+.а-велике span{font-size:22px;font-weight:400;margin-left:6px}
+.а-стовпці{display:flex;gap:14px;align-items:flex-end;height:150px;margin:16px 0 4px;padding-bottom:4px}
+.а-стовпці>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%}
+.а-стовпці b{font-size:12px;font-weight:400;color:var(--текст)}
+.а-стовпці i{display:block;width:100%;max-width:34px;background:#b4d6cf;border-radius:2px 2px 0 0}
+.а-стовпці i.є{background:var(--акцент)}
+.а-стовпці span{font-size:12px;color:var(--тихий)}
+.а-дії-інспектора{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.а-посилання{display:inline-block;margin-top:12px;color:var(--акцент);font-weight:600;font-size:15px;text-decoration:none}
+.а-посилання:hover{text-decoration:underline}
+.а-малювання{position:fixed;left:calc(var(--ff-ліва) + 24px);right:24px;bottom:18px;z-index:500;background:#18302b;color:#fff;
+ border-radius:6px;padding:12px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:15px}
+.а-малювання[hidden]{display:none}
+.а-малювання span{flex:1;color:#d0ded8}
+.а-малювання .а-кн{min-height:34px;padding:6px 14px}
+.а-малювання .а-помилка{color:#ffb4a2;margin:0}
+.карта-мітка span{display:inline-block;transform:translate(-50%,-50%);background:#173b33;color:#fff;font:600 12px var(--шрифт);
+ padding:3px 7px;border-radius:3px;white-space:nowrap;opacity:.92}
+dialog.а-діалог{border:1px solid var(--лінія);border-radius:8px;padding:26px;width:min(560px,92vw);color:var(--текст);
+ font-family:var(--шрифт);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog.а-діалог.широкий{width:min(900px,94vw)}
+dialog.а-діалог::backdrop{background:rgba(23,45,53,.35)}
+.а-спосіб{border:0;padding:0;margin:8px 0 0}
+.а-спосіб legend{font-size:15px;color:var(--тихий);margin-bottom:8px}
+.а-спосіб label{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--лінія);border-radius:6px;
+ margin-bottom:8px;cursor:pointer}
+.а-спосіб label:has(input:checked){border-color:var(--акцент);background:var(--акцент-світлий)}
+.а-спосіб input{margin-top:4px;accent-color:var(--акцент)}
+.а-спосіб b{display:block;font-size:16px;font-weight:600}
+.а-спосіб small{display:block;font-size:13px;color:var(--тихий);margin-top:3px}
+.а-поле-форми{display:block;font-size:15px;color:var(--тихий);margin-top:14px}
+.а-поле-форми[hidden]{display:none}
+.а-поле-форми input{display:block;width:100%;box-sizing:border-box;margin-top:8px;height:42px;border:1px solid var(--лінія);
+ border-radius:5px;padding:0 12px;font:16px var(--шрифт)}
+.а-поле-форми input[type=file]{height:auto;padding:10px}
+.а-кнопки{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.а-прокрутка{max-height:50vh;overflow:auto;border:1px solid var(--лінія);margin-top:12px}
+.а-сповіщення{position:fixed;right:24px;bottom:24px;z-index:600;background:#18302b;color:#fff;padding:14px 18px;border-radius:6px;
+ font:15px var(--шрифт);box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:520px}
+@media (max-width:1500px){.а-поля{grid-template-columns:minmax(0,1fr) 320px}.а-поля.режим-реєстр{grid-template-columns:minmax(0,1fr) 400px}}
+@media (max-width:1100px){.а-поля,.а-поля.режим-реєстр{grid-template-columns:1fr}.а-поля .а-права{position:static}}
+.а-тихо-р{color:var(--тихий);font-size:13px;margin-left:6px;font-weight:400}
+.а-поля.режим-реєстр #реєстр-05{max-height:560px}
+.а-поля.режим-карта-реєстр #реєстр-05{max-height:640px}
