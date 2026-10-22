@@ -173,6 +173,29 @@ class Завантаження(unittest.TestCase):
         with open(os.path.join(self.к, self.г, "_АІК_база", "проміжне", "fields_all.json"), encoding="utf-8") as ф:
             self.assertTrue(all(р["метеоточка_id"].startswith("ПЗ_") for р in json.load(ф)))
 
+    def test_готова_база_переходить_на_зони(self):
+        """База зі старими метеоточками (як у пілота): поле бере свою зону, відстань — до центру клітинки."""
+        import json
+        from app.core import погода_прийом as ПП_, перерахунок_ланцюг as Л
+        тека_бази = os.path.join(self.к, self.г, "_АІК_база", "проміжне")
+        os.makedirs(тека_бази)
+        стара = [{"field_id": к, "центроїд_lat": ш, "центроїд_lon": д, "метеоточка_id": "СТАРА-01",
+                  "відстань_до_метеоточки_км": 9.9} for к, ш, д in ((self.п1, Ш0, Д0), (self.п2, Ш0 + 0.01, Д0 + 0.01))]
+        with open(os.path.join(тека_бази, "fields_all.json"), "w", encoding="utf-8") as ф:
+            json.dump(стара, ф)
+        ПЗ.оновити(self.карт, self.г, по_дату="2024-06-05", завантажити=фальшивий_copernicus, початок="2024-06-01")
+        база_ = {"fields_all": стара}
+        self.assertTrue(Л._зони_в_реєстр(self.к, self.г, тека_бази, база_))
+        with open(os.path.join(тека_бази, "fields_all.json"), encoding="utf-8") as ф:
+            нова = json.load(ф)
+        self.assertTrue(all(р["метеоточка_id"].startswith("ПЗ_") for р in нова))
+        self.assertTrue(all(р["відстань_до_метеоточки_км"] < 8 for р in нова))
+        with open(os.path.join(тека_бази, "метеоточки.json"), encoding="utf-8") as ф:
+            точки = json.load(ф)
+        self.assertEqual(set(точки), {нова[0]["метеоточка_id"]})
+        self.assertEqual(ПП_.тека_погоди(self.к, self.г, нова), ПЗ.тека(self.к, self.г))
+        self.assertFalse(Л._зони_в_реєстр(self.к, self.г, тека_бази, {"fields_all": нова}), "вдруге — без змін")
+
     def test_збій_джерела_видно(self):
         def збій(*_):
             raise CP.ЗбійCopernicus("Ліцензію набору ERA5-Land time-series не прийнято на сайті Copernicus")
