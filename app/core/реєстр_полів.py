@@ -63,7 +63,7 @@ def точки_погоди(тека):
     if not тека or not os.path.isdir(тека):
         return вих
     for ім in sorted(os.listdir(тека)):
-        if not (ім.startswith(("AIK_WX-", "МТ_")) and ім.endswith(".csv")):
+        if not (ім.startswith(("AIK_WX-", "МТ_", "ПЗ_")) and ім.endswith(".csv")):
             continue
         with open(os.path.join(тека, ім), encoding="utf-8") as ф:
             шапка, значення = ф.readline().strip().split(","), ф.readline().strip().split(",")

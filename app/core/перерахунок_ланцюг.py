@@ -105,7 +105,7 @@ def погода(корінь, господарство):
     Лише для власної бази господарства. Перераховує `weather_daily`,
     `weather_season`, `weather_season_all` і замінює тільки ті, що змінились.
     """
-    from app.core import погода_прийом as ПП, зміни_даних as ЗД
+    from app.core import погода_прийом as ПП, погода_норма as ПН, зміни_даних as ЗД
     if not БГ.власна_є(корінь, господарство):
         return {"step": "weather", "state": "NO_OWN_BASE"}
     тека_бази = БГ.тека_бази(корінь, господарство)
@@ -126,7 +126,7 @@ def погода(корінь, господарство):
     корінь_продукту = str(pathlib.Path(__file__).resolve().parents[2])
     таблиці = ПП.обчислити(тека, база_, корінь_продукту, параметри)
     тимчасова = tempfile.mkdtemp(prefix="ff_погода_")
-    змінені = []
+    змінені, норма = [], None
     try:
         ПП.записати(тимчасова, таблиці)
         for ім in ПП.ФАЙЛИ:
@@ -134,9 +134,27 @@ def погода(корінь, господарство):
             if not os.path.isfile(старе) or ЗД.sha256_файла(нове) != ЗД.sha256_файла(старе):
                 os.replace(нове, старе)
                 змінені.append(ім)
+        # Погодні зони Copernicus (К5): ряд кожної зони — один файл від 1991 року, тож довгий
+        # ряд і кліматична норма будуються з нього самого (архів = свіже). Ряди пілота, що
+        # прийшли іншим шляхом, тут не чіпаються. Ворота норми не пройдено — погода сезону
+        # однаково оновлена, а норма лишається попередньою, і причина видна.
+        зони = {ім[:-4]: os.path.join(тека, ім) for ім in sorted(os.listdir(тека))
+                if ім.startswith("ПЗ_") and ім.endswith(".csv")}
+        if зони:
+            try:
+                джерело = os.path.join(тека, "джерело.json")
+                ПН.записати(тимчасова, довгий=ПН.довгий_ряд(зони, зони, джерело), норми=ПН.норма(зони, зони, джерело))
+                норма = "UPDATED"
+                for ім in ("weather_daily_long", "weather_norm", "weather_norm_роки", "weather_norm_покриття"):
+                    нове, старе = os.path.join(тимчасова, ім + ".json"), os.path.join(тека_бази, ім + ".json")
+                    if not os.path.isfile(старе) or ЗД.sha256_файла(нове) != ЗД.sha256_файла(старе):
+                        os.replace(нове, старе)
+                        змінені.append(ім)
+            except (ValueError, KeyError, ZeroDivisionError) as п:  # ВоротаПогоди — теж ValueError
+                норма = "NORM_GATE_FAILED: %s" % п
     finally:
         shutil.rmtree(тимчасова, ignore_errors=True)
-    return {"step": "weather", "state": "UPDATED" if змінені else "UNCHANGED", "changed": змінені,
+    return {"step": "weather", "state": "UPDATED" if змінені else "UNCHANGED", "changed": змінені, "norm": норма,
             "season_rows": len(таблиці["weather_season"])}
 
 
