@@ -289,3 +289,25 @@ def повернути(корінь, господарство, мітка):
         elif відн in запис.get("new_files", []) and os.path.isfile(ціль):
             os.remove(ціль)
     return {"ok": True, "restored": мітка, "files": len(запис["files"])}
+
+
+def архів(корінь, господарство):
+    """Прийняття звіту (екран «Звіти · Архів», К11): коли, хто, підпис, скільки файлів, головне число до → після.
+    Найновіше першим. Архів тримає попередні версії змінених файлів, а не повні копії звіту."""
+    тека_конвеєра = конвеєр(корінь, господарство)
+    if not тека_конвеєра:
+        return []
+    тека = os.path.join(os.path.dirname(тека_конвеєра), АРХІВ)
+    вих = []
+    for мітка in sorted(os.listdir(тека) if os.path.isdir(тека) else [], reverse=True):
+        try:
+            with open(os.path.join(тека, мітка, "прийняття.json"), encoding="utf-8") as ф:
+                з = json.load(ф)
+        except (OSError, ValueError):
+            continue
+        вих.append({"мітка": мітка, "коли": з.get("accepted_at") or мітка, "хто": з.get("who"),
+                    "підпис": з.get("signature"), "файлів": len(з.get("files") or []),
+                    "нових": len(з.get("new_files") or []),
+                    "до": (з.get("headline_before") or {}).get("заголовне_число_грн"),
+                    "після": (з.get("headline_after") or {}).get("заголовне_число_грн")})
+    return вих

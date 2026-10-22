@@ -76,6 +76,13 @@ const АДРЕСА = process.env.FF_URL || "http://127.0.0.1:8756";
       const є = await с.waitForSelector(селектор, { timeout: 90000 }).then(() => true).catch(() => false);
       перевірити(є, `${ш}: аналітика — ${вкладка}`);
     }
+    // Звіти господарства (К11, екрани 16): чотири вкладки з адреси.
+    for (const [вкладка, селектор] of [["випуск", ".зв-назва, #звіти-16 .а-порожньо"], ["кандидат", "#зібрати-16, #звіти-16 .а-порожньо"],
+      ["архів", "#випуски-16, #звіти-16 .а-порожньо"], ["матеріали", "#звіти-16 table.а-таблиця, #звіти-16 .а-порожньо"]]) {
+      await с.goto(АДРЕСА + "/#" + encodeURIComponent(г.ключ) + "/" + encodeURIComponent("звіти") + (вкладка === "випуск" ? "" : "/" + encodeURIComponent(вкладка)), { waitUntil: "load" });
+      const є = await с.waitForSelector(селектор, { timeout: 60000 }).then(() => true).catch(() => false);
+      перевірити(є, `${ш}: звіти — ${вкладка}`);
+    }
     // Стара адреса перерахунку.
     await с.goto(АДРЕСА + "/" + encodeURIComponent("налаштування") + "#" + encodeURIComponent("перерахунок"), { waitUntil: "load" });
     await с.waitForFunction(() => decodeURIComponent(location.hash).includes("/дані/розрахунки"), null, { timeout: 15000 }).catch(() => {});
