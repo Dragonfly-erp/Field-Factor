@@ -60,11 +60,13 @@ def _без_стану_перерахунку(поле):
         проєкція = поле["екран_03"]["atoms_projection"]
     except (KeyError, TypeError):
         return поле
-    if "recalculation" not in проєкція:
-        return поле
     копія = dict(поле)
     копія["екран_03"] = dict(поле["екран_03"])
     копія["екран_03"]["atoms_projection"] = {к: v for к, v in проєкція.items() if к != "recalculation"}
+    # Так само «свіжа / застаріла» в ревізії оцінки: позначка стану, не число (К6).
+    ревізія = копія["екран_03"].get("assessment_revision")
+    if isinstance(ревізія, dict) and "freshness" in ревізія:
+        копія["екран_03"]["assessment_revision"] = {к: v for к, v in ревізія.items() if к != "freshness"}
     return копія
 
 
