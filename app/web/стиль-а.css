@@ -215,3 +215,15 @@ table.а-таблиця.мала th{padding:9px 12px;font-size:13px}
 .а-стовпці.великі b{font-size:14px}
 @media (max-width:1500px){.а-дві.поле{grid-template-columns:minmax(0,1fr) 380px}.а-дві.поле-історія{grid-template-columns:minmax(0,1fr) 330px}}
 @media (max-width:1100px){.а-дві.поле,.а-дві.поле-історія{grid-template-columns:1fr}.а-права-поля{position:static}}
+
+/* ── Дані господарства (К7; макети 07-1…07-3) ─────────────────────────── */
+ol.а-кроки-стовпчик{list-style:none;margin:30px 0 40px;padding:0}
+.а-кроки-стовпчик li{display:flex;align-items:center;gap:16px;font-size:17px;color:var(--текст);padding:17px 0}
+.а-кроки-стовпчик li span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#e3ece9;
+ font-size:13px;color:var(--тихий);flex:none}
+.а-кроки-стовпчик li.є{font-weight:650}
+.а-кроки-стовпчик li.є span{background:var(--акцент);color:#fff}
+.а-таблиця tbody tr.тихий{cursor:default}
+.а-таблиця tbody tr.тихий:hover td{background:none}
+.а-спосіб label span{display:block}
+.а-таблиця span.увага{color:var(--увага);font-weight:600}
