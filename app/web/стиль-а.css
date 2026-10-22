@@ -1,0 +1,128 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Стиль A · робоча область (план «стиль A», К2, 22.10.2026).
+   Розміри й кольори — з погоджених макетів 01-1…04-1 (полотно 1920 × 1200):
+   шлях 13 px, заголовок 32 px, підзаголовок 15 px, вкладки з бірюзовою
+   рискою, таблиці з рядком 46 px (реєстр — 66 px), картки з тонкою межею й
+   заокругленням 6 px. Класи з префіксом «а-», щоб не зачепити старі сторінки,
+   доки їх не переведено.
+   ═══════════════════════════════════════════════════════════════════════ */
+.а-верх{padding:14px 24px 0;background:var(--тло)}
+.а-верх .крихти{font-size:13px;color:var(--тихий);margin-bottom:12px}
+.а-верх .рядок{display:flex;align-items:flex-start;gap:16px;border-bottom:1px solid var(--лінія);padding-bottom:8px}
+.а-верх h1{margin:0;font-size:32px;font-weight:700;letter-spacing:-.01em;line-height:1.25;color:var(--текст)}
+.а-верх .під{font-size:15px;color:var(--тихий);margin-top:6px}
+.а-верх .права{margin-left:auto;display:flex;gap:10px;align-items:center}
+.а-тіло{padding:22px 24px 48px}
+
+.а-вкладки{display:flex;gap:6px;margin:0 0 22px;flex-wrap:wrap}
+.а-вкладки button{border:0;background:none;padding:9px 14px 10px;font:15px var(--шрифт);color:var(--тихий);
+ border-bottom:2px solid transparent;border-radius:4px 4px 0 0;cursor:pointer}
+.а-вкладки button:hover{color:var(--текст)}
+.а-вкладки button.є{background:var(--акцент-світлий);color:var(--акцент);font-weight:650;border-bottom-color:var(--акцент)}
+
+.а-кн{border:1px solid var(--лінія);background:var(--картка);color:var(--текст);border-radius:5px;padding:9px 18px;
+ font:600 15px var(--шрифт);cursor:pointer;min-height:38px}
+.а-кн:hover{border-color:var(--акцент)}
+.а-кн.головна{background:var(--акцент);border-color:var(--акцент);color:#fff}
+.а-кн.головна:hover{background:var(--акцент-темний)}
+.а-кн.широка{width:100%}
+.а-кн:disabled{opacity:.55;cursor:default}
+
+.а-ряд-дій{display:flex;align-items:center;gap:24px;margin-bottom:24px}
+.а-ряд-дій .а-вкладки{margin:0}
+.а-ряд-дій .а-кн.головна{margin-left:auto;min-width:184px}
+.а-пошук{display:flex;align-items:center;gap:9px;background:var(--картка);border:1px solid var(--лінія);border-radius:5px;
+ padding:0 12px;width:420px;max-width:40%;height:38px}
+.а-пошук svg{width:18px;height:18px;fill:none;stroke:var(--тихий);stroke-width:1.8;flex:none}
+.а-пошук input{border:0;outline:0;font:15px var(--шрифт);width:100%;background:none;color:var(--текст)}
+
+.а-дві{display:grid;grid-template-columns:minmax(0,1fr) 436px;gap:24px;align-items:start}
+.а-дві.огляд{grid-template-columns:minmax(0,1fr) 420px}
+.а-ліва{min-width:0}
+.а-заг{font-size:23px;font-weight:700;margin:0 0 6px;color:var(--текст)}
+.а-заг3{font-size:19px;font-weight:650;margin:22px 0 6px}
+.а-під{font-size:15px;color:var(--тихий);margin:0 0 16px}
+.а-тихо{color:var(--тихий);font-size:13px;display:block;font-weight:400}
+
+.а-картка{background:var(--картка);border:1px solid var(--лінія);border-radius:6px;padding:22px}
+.а-права{position:sticky;top:12px}
+.а-назва{font-size:23px;font-weight:700;margin:0 0 6px}
+
+table.а-таблиця{width:100%;border-collapse:collapse;font-size:15px;background:var(--картка)}
+.а-таблиця th{background:#eef3f2;text-align:left;font-weight:500;font-size:14px;color:var(--текст);padding:13px 14px}
+.а-таблиця td{padding:12px 14px;border-bottom:1px solid var(--лінія);vertical-align:middle;color:var(--текст)}
+.а-таблиця.а-велика td{padding:21px 14px;font-size:16px}
+.а-таблиця td b{font-weight:600}
+.а-таблиця .ч{text-align:left;font-variant-numeric:tabular-nums}
+.а-таблиця tbody tr{cursor:pointer}
+.а-таблиця tbody tr:hover td{background:#f3f7f6}
+.а-таблиця tr.вибраний td{background:var(--акцент-світлий)}
+.а-таблиця td.увага{color:var(--увага);font-weight:600}
+.а-таблиця tr:focus-visible{outline:2px solid var(--акцент);outline-offset:-2px}
+
+.а-карта{height:310px;border-radius:5px;overflow:hidden;background:#dfe7e4;margin:14px 0 4px;position:relative}
+.а-карта.мала{height:280px}
+.а-карта.велика{height:850px;margin:0}
+.а-показники+.а-карта,.а-ліва>.а-карта{height:520px}
+.а-підпис-карти{font-size:13px;color:var(--тихий);min-height:18px;margin-bottom:6px}
+.карта-підпис{background:#fff;border:0;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.18);font:15px var(--шрифт);
+ color:var(--текст);padding:10px 14px}
+.карта-збій{padding:20px;color:var(--тихий)}
+
+ul.а-пункти{list-style:none;margin:10px 0 0;padding:0}
+.а-пункти li{display:flex;justify-content:space-between;gap:12px;padding:14px 0 14px 22px;border-bottom:1px solid var(--лінія);
+ position:relative;font-size:16px}
+.а-пункти li:before{content:'';position:absolute;left:4px;top:22px;width:7px;height:7px;border-radius:50%;background:var(--акцент)}
+.а-пункти li.увага:before{background:#d9a441}
+.а-пункти li b{font-weight:400;font-size:14px;color:var(--тихий);text-align:right}
+.а-пункти li.увага b{color:var(--увага)}
+.а-дія{margin:30px 0 24px}
+.а-дія small{display:block;font-size:14px;color:var(--тихий);margin-bottom:8px}
+.а-дія b{font-size:19px;font-weight:650}
+.а-дія b a{color:var(--текст);text-decoration:none}
+.а-дія b a:hover{color:var(--акцент)}
+.а-дія b small{font-size:13px;margin-top:4px;font-weight:400}
+
+.а-показники{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:22px}
+.а-показники b{display:block;font-size:36px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.а-показники span{display:block;font-size:16px;color:var(--тихий);margin-top:6px}
+.а-показники small{display:block;font-size:13px;color:var(--тихий);margin-top:6px}
+
+ol.а-увага{list-style:none;margin:18px 0 22px;padding:0}
+.а-увага li{border-bottom:1px solid var(--лінія)}
+.а-увага a{display:flex;gap:18px;padding:18px 0;text-decoration:none;color:var(--текст)}
+.а-увага a:hover b{color:var(--акцент)}
+.а-увага .н{font-size:30px;font-weight:600;color:var(--акцент);min-width:34px;line-height:1}
+.а-увага span b{display:block;font-size:17px;font-weight:650}
+.а-увага span small{display:block;font-size:14px;color:var(--тихий);margin-top:6px}
+
+.а-кроки{display:flex;list-style:none;margin:0 0 28px;padding:0;gap:0}
+.а-кроки li{flex:1;display:flex;align-items:center;gap:10px;font-size:15px;color:var(--тихий)}
+.а-кроки li span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#e3ece9;font-size:13px}
+.а-кроки li.є{color:var(--акцент);font-weight:650}
+.а-кроки li.є span{background:var(--акцент);color:#fff}
+
+.а-форма-карта{display:grid;grid-template-columns:446px minmax(0,1fr);gap:24px;align-items:start}
+.а-форма label{display:block;font-size:15px;color:var(--тихий);margin:18px 0 0}
+.а-форма input,.а-форма select{display:block;width:100%;box-sizing:border-box;margin-top:8px;height:44px;border:1px solid var(--лінія);
+ border-radius:5px;padding:0 13px;font:16px var(--шрифт);color:var(--текст);background:#fff}
+.а-форма input:focus,.а-форма select:focus{outline:2px solid var(--акцент);outline-offset:0}
+.а-форма input:disabled,.а-форма select:disabled{background:#f3f6f6;color:var(--тихий)}
+.а-форма .а-кн.широка{margin-top:26px}
+.а-розділювач{height:1px;background:var(--лінія);margin:30px 0 8px}
+.а-примітка{border-left:3px solid var(--акцент);background:#eef3f2;padding:14px 16px;margin:22px 0 0;font-size:14px;color:var(--тихий)}
+.а-примітка b{display:block;font-size:16px;font-weight:600;color:var(--текст);margin-bottom:5px}
+.а-помилка{color:#a2412f;font-size:14px;min-height:18px;margin:12px 0 0}
+.а-порожньо{color:var(--тихий);font-size:15px;padding:22px;text-align:center;background:var(--картка);
+ border:1px dashed var(--лінія);border-radius:6px}
+
+@media (max-width:1500px){.а-дві,.а-дві.огляд{grid-template-columns:minmax(0,1fr) 360px}
+ .а-форма-карта{grid-template-columns:380px minmax(0,1fr)}.а-пошук{width:300px}}
+@media (max-width:1100px){.а-дві,.а-дві.огляд,.а-форма-карта{grid-template-columns:1fr}.а-права{position:static}
+ .а-ряд-дій{flex-wrap:wrap;gap:12px}.а-пошук{max-width:none;width:100%}.а-карта.велика{height:420px}}
+
+/* Робоча область простору на всю ширину: загальне `main{max-width:900px}` зі
+   стиль.css тут не діє — макети стилю A займають усю ширину поруч із панелями.
+   Числа в таблицях і показниках — шрифтом інтерфейсу, як у макетах. */
+main.поле-екрана{max-width:none;margin:0;padding:0}
+.а-таблиця .ч,.а-таблиця td,.а-показники b{font-family:var(--шрифт)}
