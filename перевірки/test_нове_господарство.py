@@ -77,7 +77,7 @@ class НовеГосподарство(unittest.TestCase):
         self.assertIsNone(рядки[self.п1]["метеоточка_id"], "без ряду метеоточку не вгадуємо")
 
     def test_від_картотеки_до_погоди_сезону(self):
-        центри = [(р["центроїд_lat"], р["центроїд_lon"]) for р in РП.рядки(self.карт, self.г)]
+        центри = [(р["field_id"], р["центроїд_lat"], р["центроїд_lon"]) for р in РП.рядки(self.карт, self.г)]
         заведено = ПП.завести_точки(os.path.join(self.к, self.г, "_прийом_погоди"), центри, "2024-03-01",
                                      "2024-10-31", завантажити=фальшиве_джерело)
         self.assertEqual([т["стан"] for т in заведено], ["заведено"], "два близькі поля — одна точка")
@@ -86,7 +86,13 @@ class НовеГосподарство(unittest.TestCase):
         власна = os.path.join(self.к, self.г, "_АІК_база", "проміжне")
         with open(os.path.join(власна, "fields_all.json"), encoding="utf-8") as ф:
             реєстр = json.load(ф)
-        self.assertTrue(all(р["метеоточка_id"] == "AIK_WX-01" for р in реєстр))
+        # Правило 3 км (К5): обидва поля — в одній точці зі сталим ідентифікатором з координат.
+        точка = заведено[0]["точка"]
+        self.assertTrue(точка.startswith("МТ_"), точка)
+        self.assertTrue(all(р["метеоточка_id"] == точка for р in реєстр))
+        self.assertTrue(all(р["відстань_до_метеоточки_км"] <= 3 for р in реєстр))
+        маніфест = ПП.маніфест(os.path.join(self.к, self.г, "_прийом_погоди"))
+        self.assertEqual(sorted(маніфест["точки"][0]["поля"]), sorted(р["field_id"] for р in реєстр))
         параметри = os.path.join(self.к, "_АІК_звіт", "pipeline", "params")
         os.makedirs(параметри)
         with open(os.path.join(параметри, "культури_погода.json"), "w", encoding="utf-8") as ф:
@@ -107,7 +113,7 @@ class НовеГосподарство(unittest.TestCase):
         """Перевірка D: нове господарство отримує розраховану когорту екрана 03."""
         from app.core import онбординг
         from app.core.напрями import api as A
-        центри = [(р["центроїд_lat"], р["центроїд_lon"]) for р in РП.рядки(self.карт, self.г)]
+        центри = [(р["field_id"], р["центроїд_lat"], р["центроїд_lon"]) for р in РП.рядки(self.карт, self.г)]
         ПП.завести_точки(os.path.join(self.к, self.г, "_прийом_погоди"), центри, "2024-03-01", "2024-10-31",
                          завантажити=фальшиве_джерело)
         self.assertTrue(онбординг.стан(self.карт, self.г)["можна_зібрати"])
