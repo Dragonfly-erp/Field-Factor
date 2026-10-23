@@ -202,6 +202,16 @@ def погода(корінь, господарство):
                         змінені.append(ім)
             except (ValueError, KeyError, ZeroDivisionError) as п:  # ВоротаПогоди — теж ValueError
                 норма = "NORM_GATE_FAILED: %s" % п
+        # Чутливість поля до погоди й важкість років — з щойно порахованої погоди сезону
+        # (перенесено з приватного кроку 13, до байта; рішення Власника 23.10.2026).
+        from app.core import чутливість_погоди as ЧП
+        if all(os.path.isfile(os.path.join(тека_бази, ім + ".json")) for ім in ЧП.ВХОДИ):
+            ЧП.записати(тимчасова, *ЧП.з_бази(тека_бази))
+            for ім in ЧП.ФАЙЛИ:
+                нове, старе = os.path.join(тимчасова, ім + ".json"), os.path.join(тека_бази, ім + ".json")
+                if not os.path.isfile(старе) or ЗД.sha256_файла(нове) != ЗД.sha256_файла(старе):
+                    os.replace(нове, старе)
+                    змінені.append(ім)
     finally:
         shutil.rmtree(тимчасова, ignore_errors=True)
     return {"step": "weather", "state": "UPDATED" if змінені else "UNCHANGED", "changed": змінені, "norm": норма,

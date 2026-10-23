@@ -2,36 +2,36 @@
 "довідник": "метеоточки",
 "записів": 2,
 "джерела": {
-"url:https://archive-api.open-meteo.com/v1/archive": {
-"назва": "Open-Meteo · Historical Weather API (реаналіз)",
-"автор": "Open-Meteo",
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries": {
+"назва": "Copernicus Climate Data Store · ERA5-Land hourly time-series (реаналіз)",
+"автор": "Copernicus Climate Change Service (C3S) · ECMWF",
 "тип": "база даних",
-"посилання": "https://open-meteo.com/en/docs/historical-weather-api",
-"дата_перевірки": "2026-10-22",
-"примітка": "добові значення реаналізу, не вимір на полі; норма — середнє 1991–2020"
+"посилання": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries",
+"дата_перевірки": "2026-10-23",
+"примітка": "добові значення реаналізу ERA5-Land (ліцензія CC BY 4.0, DOI 10.24381/ee82e357), не вимір на полі; норма — середнє 1991–2020"
 }
 },
 "записи": [
 {
 "дані": {
 "назва": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
-"джерело_ряду": "Open-Meteo, історичний реаналіз (добові значення)",
+"джерело_ряду": "Copernicus ERA5-Land, реаналіз (добові значення)",
 "змінні": "опади, температура повітря середня, сонячна радіація, випаровуваність ET₀",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
 "дані": {
 "назва": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
-"джерело_ряду": "Open-Meteo, історичний реаналіз (добові значення)",
+"джерело_ряду": "Copernicus ERA5-Land, реаналіз (добові значення)",
 "змінні": "опади, температура повітря середня, сонячна радіація, випаровуваність ET₀",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 }
 ]

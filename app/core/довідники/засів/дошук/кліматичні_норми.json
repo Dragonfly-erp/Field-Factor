@@ -2,13 +2,13 @@
 "довідник": "кліматичні_норми",
 "записів": 96,
 "джерела": {
-"url:https://archive-api.open-meteo.com/v1/archive": {
-"назва": "Open-Meteo · Historical Weather API (реаналіз)",
-"автор": "Open-Meteo",
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries": {
+"назва": "Copernicus Climate Data Store · ERA5-Land hourly time-series (реаналіз)",
+"автор": "Copernicus Climate Change Service (C3S) · ECMWF",
 "тип": "база даних",
-"посилання": "https://open-meteo.com/en/docs/historical-weather-api",
-"дата_перевірки": "2026-10-22",
-"примітка": "добові значення реаналізу, не вимір на полі; норма — середнє 1991–2020"
+"посилання": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries",
+"дата_перевірки": "2026-10-23",
+"примітка": "добові значення реаналізу ERA5-Land (ліцензія CC BY 4.0, DOI 10.24381/ee82e357), не вимір на полі; норма — середнє 1991–2020"
 }
 },
 "записи": [
@@ -17,12 +17,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 1,
-"норма": 33.8,
+"норма": 41.9,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -30,12 +30,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 2,
-"норма": 35.1,
+"норма": 41.8,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -43,12 +43,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 3,
-"норма": 42.6,
+"норма": 48.7,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -56,12 +56,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 4,
-"норма": 46.9,
+"норма": 52.3,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -69,12 +69,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 5,
-"норма": 68.7,
+"норма": 72.8,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -82,12 +82,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 6,
-"норма": 77.7,
+"норма": 83.8,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -95,12 +95,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 7,
-"норма": 92.0,
+"норма": 97.9,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -108,12 +108,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 8,
-"норма": 61.0,
+"норма": 66.6,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -121,12 +121,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 9,
-"норма": 56.6,
+"норма": 60.0,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -134,12 +134,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 10,
-"норма": 43.2,
+"норма": 47.9,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -147,12 +147,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 11,
-"норма": 42.1,
+"норма": 48.3,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -160,12 +160,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 12,
-"норма": 38.1,
+"норма": 46.2,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -173,12 +173,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "температура повітря середня",
 "місяць": 1,
-"норма": -3.3,
+"норма": -3.4,
 "одиниця": "°C",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -186,12 +186,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "температура повітря середня",
 "місяць": 2,
-"норма": -2.3,
+"норма": -2.4,
 "одиниця": "°C",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -204,7 +204,7 @@
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -217,7 +217,7 @@
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -225,12 +225,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "температура повітря середня",
 "місяць": 5,
-"норма": 14.6,
+"норма": 14.5,
 "одиниця": "°C",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -238,12 +238,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "температура повітря середня",
 "місяць": 6,
-"норма": 18.3,
+"норма": 18.2,
 "одиниця": "°C",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -251,12 +251,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "температура повітря середня",
 "місяць": 7,
-"норма": 20.0,
+"норма": 19.9,
 "одиниця": "°C",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -264,12 +264,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "температура повітря середня",
 "місяць": 8,
-"норма": 19.4,
+"норма": 19.3,
 "одиниця": "°C",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -277,12 +277,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "температура повітря середня",
 "місяць": 9,
-"норма": 14.3,
+"норма": 14.2,
 "одиниця": "°C",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -290,12 +290,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "температура повітря середня",
 "місяць": 10,
-"норма": 8.4,
+"норма": 8.3,
 "одиниця": "°C",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -303,12 +303,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "температура повітря середня",
 "місяць": 11,
-"норма": 2.8,
+"норма": 2.7,
 "одиниця": "°C",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -316,12 +316,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "температура повітря середня",
 "місяць": 12,
-"норма": -1.8,
+"норма": -1.9,
 "одиниця": "°C",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -329,12 +329,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 1,
-"норма": 96.7,
+"норма": 97.5,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -342,12 +342,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 2,
-"норма": 163.5,
+"норма": 165.0,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -355,12 +355,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 3,
-"норма": 322.1,
+"норма": 323.6,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -368,12 +368,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 4,
-"норма": 473.0,
+"норма": 474.1,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -381,12 +381,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 5,
-"норма": 601.3,
+"норма": 601.5,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -394,12 +394,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 6,
-"норма": 618.1,
+"норма": 617.4,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -407,12 +407,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 7,
-"норма": 607.8,
+"норма": 605.1,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -420,12 +420,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 8,
-"норма": 534.4,
+"норма": 532.9,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -433,12 +433,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 9,
-"норма": 351.9,
+"норма": 350.1,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -446,12 +446,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 10,
-"норма": 219.9,
+"норма": 217.6,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -459,12 +459,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 11,
-"норма": 102.9,
+"норма": 102.3,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -472,12 +472,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 12,
-"норма": 72.9,
+"норма": 73.4,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -485,12 +485,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 1,
-"норма": 12.7,
+"норма": 10.8,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -498,12 +498,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 2,
-"норма": 18.3,
+"норма": 16.0,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -511,12 +511,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 3,
-"норма": 40.8,
+"норма": 37.4,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -524,12 +524,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 4,
-"норма": 76.5,
+"норма": 71.8,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -537,12 +537,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 5,
-"норма": 110.7,
+"норма": 107.1,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -550,12 +550,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 6,
-"норма": 121.6,
+"норма": 119.8,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -563,12 +563,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 7,
-"норма": 123.6,
+"норма": 121.9,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -576,12 +576,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 8,
-"норма": 112.1,
+"норма": 107.8,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -589,12 +589,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 9,
-"норма": 71.0,
+"норма": 66.1,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -602,12 +602,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 10,
-"норма": 39.3,
+"норма": 34.6,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -615,12 +615,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 11,
-"норма": 17.2,
+"норма": 15.1,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -628,12 +628,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,0° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 12,
-"норма": 11.1,
+"норма": 9.5,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -641,12 +641,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 1,
-"норма": 33.3,
+"норма": 41.9,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -654,12 +654,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 2,
-"норма": 34.8,
+"норма": 41.5,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -667,12 +667,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 3,
-"норма": 42.0,
+"норма": 48.2,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -680,12 +680,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 4,
-"норма": 47.5,
+"норма": 52.6,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -693,12 +693,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 5,
-"норма": 67.5,
+"норма": 72.6,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -706,12 +706,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 6,
-"норма": 76.8,
+"норма": 83.5,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -719,12 +719,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 7,
-"норма": 88.8,
+"норма": 96.1,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -732,12 +732,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 8,
-"норма": 60.2,
+"норма": 66.9,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -745,12 +745,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 9,
-"норма": 57.6,
+"норма": 60.3,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -758,12 +758,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 10,
-"норма": 42.2,
+"норма": 47.1,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -771,12 +771,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 11,
-"норма": 42.0,
+"норма": 48.4,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -784,12 +784,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "опади",
 "місяць": 12,
-"норма": 38.0,
+"норма": 46.7,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -797,12 +797,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "температура повітря середня",
 "місяць": 1,
-"норма": -3.5,
+"норма": -3.4,
 "одиниця": "°C",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -815,7 +815,7 @@
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -823,12 +823,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "температура повітря середня",
 "місяць": 3,
-"норма": 1.7,
+"норма": 1.8,
 "одиниця": "°C",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -836,12 +836,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "температура повітря середня",
 "місяць": 4,
-"норма": 8.6,
+"норма": 8.7,
 "одиниця": "°C",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -849,12 +849,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "температура повітря середня",
 "місяць": 5,
-"норма": 14.5,
+"норма": 14.6,
 "одиниця": "°C",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -862,12 +862,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "температура повітря середня",
 "місяць": 6,
-"норма": 18.2,
+"норма": 18.3,
 "одиниця": "°C",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -875,12 +875,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "температура повітря середня",
 "місяць": 7,
-"норма": 19.9,
+"норма": 20.0,
 "одиниця": "°C",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -888,12 +888,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "температура повітря середня",
 "місяць": 8,
-"норма": 19.3,
+"норма": 19.4,
 "одиниця": "°C",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -906,7 +906,7 @@
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -919,7 +919,7 @@
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -927,12 +927,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "температура повітря середня",
 "місяць": 11,
-"норма": 2.6,
+"норма": 2.7,
 "одиниця": "°C",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -940,12 +940,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "температура повітря середня",
 "місяць": 12,
-"норма": -2.0,
+"норма": -1.9,
 "одиниця": "°C",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -953,12 +953,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 1,
-"норма": 98.0,
+"норма": 97.0,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -966,12 +966,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 2,
-"норма": 164.6,
+"норма": 164.3,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -979,12 +979,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 3,
-"норма": 323.5,
+"норма": 323.3,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -992,12 +992,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 4,
-"норма": 474.1,
+"норма": 474.5,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -1005,12 +1005,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 5,
-"норма": 603.8,
+"норма": 603.4,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -1018,12 +1018,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 6,
-"норма": 620.4,
+"норма": 618.9,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -1031,12 +1031,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 7,
-"норма": 611.5,
+"норма": 607.8,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -1044,12 +1044,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 8,
-"норма": 536.9,
+"норма": 533.7,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -1057,12 +1057,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 9,
-"норма": 354.6,
+"норма": 351.0,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -1070,12 +1070,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 10,
-"норма": 221.7,
+"норма": 217.8,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -1083,12 +1083,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 11,
-"норма": 103.8,
+"норма": 101.8,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -1096,12 +1096,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "сонячна радіація",
 "місяць": 12,
-"норма": 74.1,
+"норма": 73.2,
 "одиниця": "МДж/м²",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -1109,12 +1109,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 1,
-"норма": 12.7,
+"норма": 10.8,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -1122,12 +1122,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 2,
-"норма": 18.4,
+"норма": 16.0,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -1135,12 +1135,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 3,
-"норма": 41.1,
+"норма": 37.6,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -1148,12 +1148,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 4,
-"норма": 76.7,
+"норма": 72.0,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -1161,12 +1161,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 5,
-"норма": 111.1,
+"норма": 107.6,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -1174,12 +1174,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 6,
-"норма": 122.0,
+"норма": 120.4,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -1187,12 +1187,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 7,
-"норма": 124.4,
+"норма": 122.7,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -1200,12 +1200,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 8,
-"норма": 112.6,
+"норма": 108.2,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -1213,12 +1213,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 9,
-"норма": 71.5,
+"норма": 66.3,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -1226,12 +1226,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 10,
-"норма": 39.5,
+"норма": 34.6,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -1239,12 +1239,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 11,
-"норма": 17.1,
+"норма": 15.0,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 },
 {
@@ -1252,12 +1252,12 @@
 "точка": "Регіон 50,0° пн. ш. · 28,5° сх. д. (клітинка 0,5°)",
 "змінна": "випаровуваність ET₀",
 "місяць": 12,
-"норма": 11.1,
+"норма": 9.4,
 "одиниця": "мм",
 "період": "1991–2020"
 },
 "джерела": [
-"url:https://archive-api.open-meteo.com/v1/archive"
+"url:https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries"
 ]
 }
 ]
