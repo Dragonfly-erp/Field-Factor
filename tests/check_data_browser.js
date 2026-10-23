@@ -90,6 +90,14 @@ const АДРЕСА = process.env.FF_URL || "http://127.0.0.1:8756";
       const є = await с.waitForSelector(селектор, { timeout: 60000 }).then(() => true).catch(() => false);
       перевірити(є, `${ш}: планування — ${вкладка}`);
     }
+    // Професійні інструменти (К12, екран 18): картки, вибір контексту, недоступне не активне.
+    await с.goto(АДРЕСА + "/" + encodeURIComponent("інструменти"), { waitUntil: "load" });
+    await с.waitForSelector(".ін-картка", { timeout: 15000 });
+    перевірити(await с.$$eval(".ін-картка", к => к.length) === 6, `${ш}: інструменти — шість карток`);
+    перевірити(await с.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${ш}: інструменти без прокрутки вбік`);
+    await с.click("[data-інструмент='відбір']");
+    await с.waitForSelector("#інструменти-18 tr.вибраний", { timeout: 10000 });
+    перевірити(await с.$eval("#відкрити-18", к => к.disabled), `${ш}: інструмент без поля не запускається`);
     // Стара адреса перерахунку.
     await с.goto(АДРЕСА + "/" + encodeURIComponent("налаштування") + "#" + encodeURIComponent("перерахунок"), { waitUntil: "load" });
     await с.waitForFunction(() => decodeURIComponent(location.hash).includes("/дані/розрахунки"), null, { timeout: 15000 }).catch(() => {});
