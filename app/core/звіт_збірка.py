@@ -158,6 +158,29 @@ def _заголовок(тека_out):
     return вих
 
 
+def склад_конвеєра(тека_конвеєра, кроки=ПОРЯДОК):
+    """Аудит 22.10 (F07): з якого складу конвеєра зібрано звіт. Коміт власного репозиторію
+    конвеєра (якщо є) і скрипти збірки, що відрізняються від нього або не під Git.
+    Чесно: `commit` без `uncommitted_builders` = звіт відтворюється з названого коміту."""
+    корінь = os.path.dirname(тека_конвеєра)
+
+    def git(*аргументи):
+        р = subprocess.run(["git", "-c", "core.quotepath=false", "-C", корінь, *аргументи],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        return р.stdout if р.returncode == 0 else None
+    коміт = (git("rev-parse", "HEAD") or "").strip() or None
+    if not коміт:
+        return {"commit": None, "uncommitted_builders": None, "why": "конвеєр не під Git"}
+    стан = git("status", "--porcelain", "--untracked-files=all", "--", "pipeline") or ""
+    змінені = set()
+    for рядок in стан.splitlines():
+        шлях = рядок[3:].strip().strip('"')
+        ім = os.path.splitext(os.path.basename(шлях))[0]
+        if шлях.endswith(".py") and ім in кроки:
+            змінені.add(ім)
+    return {"commit": коміт, "uncommitted_builders": sorted(змінені)}
+
+
 def зібрати_кандидата(корінь, господарство, python=None, кроки=ПОРЯДОК, журнал=None):
     """Зібрати кандидата у пісочниці й порівняти з показаним звітом.
 
@@ -207,7 +230,8 @@ def зібрати_кандидата(корінь, господарство, py
                     "base_files_from_farm_history": база_змінена, "workbook": книга,
                     "scripts": скрипти, "failed_scripts": провали,
                     "changed_files": різні, "new_files": нові,
-                    "headline_before": _заголовок(показаний), "headline_after": _заголовок(новий)}
+                    "headline_before": _заголовок(показаний), "headline_after": _заголовок(новий),
+                    "pipeline": склад_конвеєра(тека_конвеєра, кроки)}
         кандидат = os.path.join(os.path.dirname(тека_конвеєра), КАНДИДАТ)
         if not різні and not нові:
             підсумок["state"] = "SAME_AS_PUBLISHED_WITH_FAILURES" if провали else "SAME_AS_PUBLISHED"
@@ -242,6 +266,47 @@ def кандидат(корінь, господарство):
         return None
 
 
+def _опублікувати(тека_конвеєра, тека_кандидата, архів, файли):
+    """Аудит 22.10 (F06): показаний звіт міняється цілим — або повністю новий, або старий.
+
+    1) кожен новий файл готується поруч із чинним (`*.нове`); збій тут чинного не торкається;
+    2) підготовлені файли підміняють чинні; збій на будь-якому — уже підмінені повертаються
+       з архіву цього прийняття (що його не було — прибирається), і помилка йде далі."""
+    підготовлені = []
+    try:
+        for відн in файли:
+            ціль = os.path.join(тека_конвеєра, "out", відн)
+            os.makedirs(os.path.dirname(ціль), exist_ok=True)
+            shutil.copyfile(os.path.join(тека_кандидата, відн), ціль + ".нове")
+            підготовлені.append(відн)
+    except BaseException:
+        for відн in підготовлені:
+            шлях = os.path.join(тека_конвеєра, "out", відн) + ".нове"
+            if os.path.exists(шлях):
+                os.remove(шлях)
+        raise
+    підмінені = []
+    try:
+        for відн in файли:
+            ціль = os.path.join(тека_конвеєра, "out", відн)
+            os.replace(ціль + ".нове", ціль)
+            підмінені.append(відн)
+    except BaseException:
+        for відн in підмінені:
+            ціль = os.path.join(тека_конвеєра, "out", відн)
+            був = os.path.join(архів, "out", відн)
+            if os.path.isfile(був):
+                shutil.copyfile(був, ціль + ".повернення")
+                os.replace(ціль + ".повернення", ціль)
+            elif os.path.exists(ціль):
+                os.remove(ціль)
+        for відн in файли:
+            шлях = os.path.join(тека_конвеєра, "out", відн) + ".нове"
+            if os.path.exists(шлях):
+                os.remove(шлях)
+        raise
+
+
 def прийняти_кандидата(корінь, господарство, хто, підпис):
     """Рішення Власника: кандидат стає показаним, попередній — в архів."""
     тека_конвеєра = конвеєр(корінь, господарство)
@@ -260,14 +325,13 @@ def прийняти_кандидата(корінь, господарство, 
             ціль = os.path.join(архів, "out", відн)
             os.makedirs(os.path.dirname(ціль), exist_ok=True)
             shutil.copy2(був, ціль)
-    for відн in файли:
-        ціль = os.path.join(тека_конвеєра, "out", відн)
-        os.makedirs(os.path.dirname(ціль), exist_ok=True)
-        shutil.copyfile(os.path.join(звіт, КАНДИДАТ, "out", відн), ціль)
+    _опублікувати(тека_конвеєра, os.path.join(звіт, КАНДИДАТ, "out"), архів, файли)
     запис = {"accepted_at": мітка, "who": хто, "signature": підпис, "files": файли,
              "new_files": підсумок["new_files"],
              "headline_before": підсумок.get("headline_before"),
-             "headline_after": підсумок.get("headline_after")}
+             "headline_after": підсумок.get("headline_after"),
+             # Склад конвеєра, з якого зібрано прийнятий звіт (аудит 22.10, F07).
+             "pipeline": підсумок.get("pipeline") or склад_конвеєра(тека_конвеєра)}
     os.makedirs(архів, exist_ok=True)
     with open(os.path.join(архів, "прийняття.json"), "w", encoding="utf-8") as ф:
         json.dump(запис, ф, ensure_ascii=False, indent=1)

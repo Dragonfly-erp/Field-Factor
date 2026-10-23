@@ -428,10 +428,12 @@ class Evaluator:
                     chosen = d
                     break
         cold_risk_day = False
-        if chosen is None and crop == 'SOY' and calendar_rule and self.soy_tech_window:
+        if chosen is None and crop == 'SOY' and calendar_rule and self.soy_tech_window and policy_end >= available:
             # DEC-054: погода не виводить сівбу сої за технологічне вікно.
             # Сприятливого дня до межі немає — політика сіє в останній день
             # вікна, а холодний ризик позначено, не приховано.
+            # Аудит 22.10 (F08): резервний день не раніше доступності ресурсу;
+            # ресурс доступний лише після межі вікна — допустимого дня немає.
             chosen = policy_end
             cold_risk_day = True
         if chosen is None:

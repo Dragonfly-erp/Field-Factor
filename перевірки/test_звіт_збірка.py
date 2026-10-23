@@ -93,5 +93,29 @@ class ЗбіркаЗвіту(unittest.TestCase):
         self.assertEqual(п["state"], "NO_REPORT_PIPELINE_FOR_THIS_FARM")
 
 
+    def test_збій_публікації_не_лишає_суміші(self):
+        # Аудит 22.10 (F06): два файли звіту; збій на заміні другого — обидва лишаються старими.
+        _записати(os.path.join(self.пайп, "build_01.py"), СКРИПТ + (
+            'json.dump({"друге": sum(р["т"] for р in база) * 2}, open(ТЕКА / "out" / "друге.json", "w", encoding="utf-8"))\n'))
+        _записати(os.path.join(self.пайп, "out", "друге.json"), json.dumps({"друге": 10}))
+        _записати(os.path.join(self.корінь, self.г, "_АІК_база", "проміжне", "yields_all.json"), [{"т": 7}])
+        self.assertEqual(sorted(self._зібрати()["changed_files"]), ["друге.json", "число.json"])
+        справжній, виклики = os.replace, []
+
+        def збій(а, б):
+            виклики.append(б)
+            if len(виклики) == 2:
+                raise OSError("диск зайнятий")
+            return справжній(а, б)
+        from unittest import mock
+        with mock.patch.object(ЗЗ.os, "replace", side_effect=збій):
+            with self.assertRaises(OSError):
+                ЗЗ.прийняти_кандидата(self.корінь, self.г, "власник", "нові врожаї")
+        with open(os.path.join(self.пайп, "out", "друге.json"), encoding="utf-8") as ф:
+            self.assertEqual((self._показане(), json.load(ф)), ({"сума": 5}, {"друге": 10}))
+        self.assertFalse([ф for ф in os.listdir(os.path.join(self.пайп, "out")) if ф.endswith((".нове", ".повернення"))])
+        self.assertIsNotNone(ЗЗ.кандидат(self.корінь, self.г), "кандидат лишився — можна повторити")
+
+
 if __name__ == "__main__":
     unittest.main()

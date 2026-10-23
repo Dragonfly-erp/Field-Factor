@@ -99,10 +99,25 @@ class D2BoundaryPenalty(unittest.TestCase):
         self.assertEqual(result['pi0_date'],'2025-05-15')
         self.assertLessEqual(result['pi1_date'],'2025-05-10')
         late_bounds=[e.coord(date(2025,5,d)) for d in (1,18,20,30)]
+        # DEC-054: сприятливого дня до межі вікна немає — політика сіє в останній
+        # день вікна (10.05) з позначеним холодним ризиком, а не відкидається.
+        with patch.object(e,'thermal_run',return_value=True), \
+             patch.object(e,'rain_flag',return_value='CLEAR'), \
+             patch.object(e,'baseline_date',return_value=(date(2025,5,15),'FIELD_MEDIAN')):
+            late=e.policies('SOY',rows,late_bounds,[],calendar_rule=True)
+        self.assertEqual(late['pi1_date'],'2025-05-10')
+        self.assertTrue(late['soy_cold_risk_policy_day'])
+
+    def test_policy_never_before_resource_availability(self):
+        # Аудит 22.10 (F08): жодна політика не обирає день раніше доступності ресурсу.
+        e=Evaluator();rows=[{'date':'2025-04-20'}]
+        late_bounds=[e.coord(date(2025,5,d)) for d in (1,18,20,30)]
         with patch.object(e,'thermal_run',return_value=True), \
              patch.object(e,'rain_flag',return_value='CLEAR'), \
              patch.object(e,'baseline_date',return_value=(date(2025,5,15),'FIELD_MEDIAN')):
             with self.assertRaisesRegex(ValueError,'POLICY_NO_FEASIBLE_DAY_BEFORE_SOY_CEILING'):
-                e.policies('SOY',rows,late_bounds,[],calendar_rule=True)
+                e.policies('SOY',rows,late_bounds,[],available_from='2025-05-20',calendar_rule=True)
+            inside=e.policies('SOY',rows,late_bounds,[],available_from='2025-05-05',calendar_rule=True)
+        self.assertGreaterEqual(inside['pi1_date'],'2025-05-05')
 
 if __name__=='__main__':unittest.main()

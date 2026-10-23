@@ -26,6 +26,16 @@ on:
       - "tests/test_d2_independent_acceptance.py"
       - "перевірки/test_*сівби.py"
       - "app/main.py"
+      # Аудит 22.10 (F12): сховище фактів, ревізії, картотека й публікація звіту теж запускають CI.
+      - "app/core/history.py"
+      - "app/core/catalog.py"
+      - "app/core/зміни_даних.py"
+      - "app/core/звіт_збірка.py"
+      - "перевірки/дані_в_git.py"
+      - "перевірки/test_цілісність_даних.py"
+      - "перевірки/test_дані_в_git_історія.py"
+      - "перевірки/test_звіт_збірка.py"
+      - "tests/test_*.py"
       - "перевірки/test_d1_rate_release.py"
       - "tests/check_screen03_rate_release.js"
       - "tests/check_screen03_rate_release_browser.js"
@@ -168,6 +178,8 @@ jobs:
           python -m py_compile "app/core/напрями/гібрид_d1.py" "app/core/напрями/наука.py" "app/core/напрями/порівняння_норми.py" "app/core/напрями/екран_03.py" "app/core/напрями/api.py" "app/core/напрями/гроші.py" "перевірки/d1_групи_норми.py" "перевірки/d1_контекст_норми.py" "перевірки/d1_гібрид_норма.py" "перевірки/d1_реальні_133.py" "перевірки/напрями_екрана_03.py" "app/core/рушій/напрями_екрана_03.py" "app/core/рушій/атрибуція_p2.py" "app/core/рушій/еталон_03a.py" "app/core/рушій/ґрунт_модельований.py"
       - name: Complete release, recovery and installation identity
         run: python -X utf8 -B setup/run_tests.py
+      - name: Data integrity, Git-history privacy guard and whole report publication (audit 22.10)
+        run: python -X utf8 -B setup/run_tests.py перевірки/test_цілісність_даних.py перевірки/test_дані_в_git_історія.py перевірки/test_звіт_збірка.py tests/test_d2_boundary_penalty.py
       - name: Required browser acceptance cannot silently skip
         run: |
           if FF_BROWSER_REQUIRED=1 node tests/check_screen03_rate_release_browser.js; then

@@ -119,22 +119,54 @@ def _тека(тека_поля):
     return os.path.join(тека_поля, ТЕКА)
 
 
+def _замінити(тимчасовий, шлях):
+    """os.replace з кількома повторами: у Windows файл може на мить тримати інший процес
+    (антивірус, індексатор) — тоді заміна дає PermissionError, хоча за мить проходить."""
+    import time
+    for спроба in range(20):
+        try:
+            os.replace(тимчасовий, шлях)
+            return
+        except PermissionError:
+            if спроба == 19:
+                raise
+            time.sleep(0.1)
+
+
 def _шлях(тека_поля, блок):
     return os.path.join(_тека(тека_поля), "{}.json".format(блок))
 
 
+class ПошкодженаІсторія(ValueError):
+    """Файл історії є, але не читається (аудит 22.10, F04). Це не «порожня історія»:
+    такий файл не перезаписується звичайним збереженням, щоб не стерти останні байти."""
+
+    def __init__(self, шлях, причина):
+        self.шлях = шлях
+        super().__init__("Файл історії поля пошкоджений (%s): %s. Його не перезаписано — "
+                         "відновіть файл з резервної копії." % (os.path.basename(шлях), причина))
+
+
 def _прочитати(шлях, замовчування):
+    # Немає файла — справді новий стан. Є, але не читається — окремий стан з помилкою.
+    if not os.path.exists(шлях):
+        return json.loads(json.dumps(замовчування))
     try:
         with open(шлях, encoding="utf-8") as ф:
             return json.load(ф)
-    except Exception:
-        return json.loads(json.dumps(замовчування))
+    except (OSError, ValueError) as п:
+        raise ПошкодженаІсторія(шлях, type(п).__name__) from п
 
 
 def _записати(шлях, дані):
+    # Атомарно: тимчасовий файл поруч і заміна — обрив запису не лишає обрізаного JSON.
     os.makedirs(os.path.dirname(шлях), exist_ok=True)
-    with open(шлях, "w", encoding="utf-8") as ф:
+    тимчасовий = шлях + ".запис"
+    with open(тимчасовий, "w", encoding="utf-8") as ф:
         json.dump(дані, ф, ensure_ascii=False, indent=2)
+        ф.flush()
+        os.fsync(ф.fileno())
+    _замінити(тимчасовий, шлях)
 
 
 def _рік_ключем(рік):
