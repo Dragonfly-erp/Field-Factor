@@ -40,7 +40,7 @@ function _перейти10(вкладка) { Е.вкладка_аналітик�
 /* ── Огляд (13-1) ── */
 async function огляд13(м, г) {
   const д = await _api10а('аналітика-огляд', {господарство: г.ключ});
-  if (!document.body.contains(м)) return;
+  if (!document.body.contains(м) || Е.обране !== г) return;  // відповідь не для цього господарства
   const куди = {результати: 'результати', погода: '/погода', ґрунт: '/карта-ґрунту', технологія: '#історія/операції', фактор: 'фактор', економіка: 'економіка'};
   м.innerHTML = `<div class="а-дві огляд"><div class="а-ліва"><h2 class="а-заг">Напрями аналізу</h2>
       <p class="а-під">Оберіть питання, потім перейдіть до поля та джерела</p>
@@ -79,7 +79,7 @@ function стан_даних13(п) {
 }
 async function результати13(м, г) {
   const д = await _api10а('аналітика-результати', {господарство: г.ключ, рік: П10А.рік});
-  if (!document.body.contains(м)) return;
+  if (!document.body.contains(м) || Е.обране !== г) return;  // відповідь не для цього господарства
   П10А.рік = д.рік;
   const поля = д.поля.filter(п => п.культура);
   const культури = [...new Set(поля.map(п => п.культура))].sort((а, б) => а.localeCompare(б, 'uk'));
@@ -111,7 +111,7 @@ async function результати13(м, г) {
       <p class="а-тихо">${_т10а(п.культура || '')} · роки культури на полі</p>
       ${своя.length ? _стовпці10(своя, String(д.рік)) : '<p class="а-під">Інших років цієї культури на полі немає.</p>'}
       <ul class="а-пункти"><li><span>Історія</span><b>${п.сезонів} сезонів</b></li><li><span>Площа</span><b>${_ч10а(п.площа_га)} га</b></li></ul>
-      <a class="а-кн головна широка" style="margin-top:22px" href="#${encodeURIComponent(г.ключ)}/поле/${encodeURIComponent(п.поле)}">Відкрити картку поля →</a>`;
+      <a class="а-кн головна широка" style="margin-top:22px" href="#${encodeURIComponent(г.ключ)}/поле/${encodeURIComponent(п.поле)}/результати/${encodeURIComponent(д.рік || '')}">Відкрити картку поля · сезон ${_т10а(д.рік || '')} →</a>`;
   };
   м.querySelectorAll('#результати-13 tr[data-поле]').forEach(р => { р.onclick = () => картка(поля.find(п => п.поле === р.dataset.поле));
     р.onkeydown = е => { if (е.key === 'Enter') картка(поля.find(п => п.поле === р.dataset.поле)); }; });
@@ -123,7 +123,7 @@ async function результати13(м, г) {
 /* ── Фактор поля (14-1) ── */
 async function фактор14(м, г) {
   const д = await _api10а('аналітика-фактор', {господарство: г.ключ});
-  if (!document.body.contains(м)) return;
+  if (!document.body.contains(м) || Е.обране !== г) return;  // відповідь не для цього господарства
   const поля = д.поля || [];
   м.innerHTML = `<div class="а-дві"><div class="а-ліва"><h2 class="а-заг">Оберіть поле для аналізу</h2><p class="а-під">Один інструмент усередині ширшої Аналітики</p>
       <div class="а-прокрутка" style="max-height:600px;margin-top:0"><table class="а-таблиця а-велика" id="фактор-14"><thead><tr><th>Поле</th><th>Культура</th><th>Сезон</th><th>Доступність</th></tr></thead><tbody>
@@ -155,12 +155,17 @@ async function фактор14(м, г) {
 /* ── Економіка (15-1, 15-2) ── */
 async function економіка15(м, г) {
   const д = await _api10а('аналітика-економіка', {господарство: г.ключ, рік: П10А.рік_ек});
-  if (!document.body.contains(м)) return;
+  if (!document.body.contains(м) || Е.обране !== г) return;  // відповідь не для цього господарства
   П10А.рік_ек = д.рік;
   const поля = д.поля || [], з_бюджетом = поля.filter(п => п.є);
   if (!з_бюджетом.length) {
-    м.innerHTML = `<div class="а-порожньо">Бюджетів полів ще немає. Бюджет поля складається на сторінці «Гроші» з цін, норм і робіт господарства.</div>
-      <div class="а-ряд-кнопок"><a class="а-кн головна" href="/гроші?господарство=${encodeURIComponent(г.ключ)}">Скласти бюджет поля →</a></div>`;
+    // «Скласти бюджет поля» веде в бюджет саме обраного поля й року (A06), а не на загальний екран грошей.
+    м.innerHTML = `<div class="а-порожньо">Бюджетів полів ще немає. Бюджет поля складається з цін, норм і робіт господарства.</div>
+      <div class="а-ряд-кнопок"><label class="а-пошук" style="width:320px"><select id="поле-бюджету-15" aria-label="Поле для бюджету" style="border:0;font:15px var(--шрифт);width:100%;background:none">
+        ${поля.map(п => `<option value="${_т10а(п.поле)}">${_т10а(п.назва)}</option>`).join('')}</select></label>
+        <button type="button" class="а-кн головна" id="бюджет-15">Скласти бюджет поля →</button></div>`;
+    document.getElementById('бюджет-15').onclick = () => { location.href = '/гроші?господарство=' + encodeURIComponent(г.ключ)
+      + '&поле=' + encodeURIComponent(document.getElementById('поле-бюджету-15').value) + (д.рік ? '&рік=' + encodeURIComponent(д.рік) : ''); };
     return;
   }
   const вибране = з_бюджетом.find(п => п.поле === П10А.поле_е) || з_бюджетом[0];

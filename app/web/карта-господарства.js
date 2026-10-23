@@ -64,6 +64,13 @@ function карта_господарства(місце, опції) {
     });
   }
   setTimeout(() => карта.invalidateSize(), 60);
+  // Розмір контейнера змінюється й після першого малювання — згорнули чи розгорнули ліві панелі (A07):
+  // карта перераховує свій розмір, центр і вибір лишаються. Без довгих таймерів.
+  if (typeof ResizeObserver === 'function') {
+    const спостерігач = new ResizeObserver(() => { if (document.body.contains(місце)) карта.invalidateSize({pan: false});
+                                                  else спостерігач.disconnect(); });
+    спостерігач.observe(місце);
+  }
   return стан;
 }
 

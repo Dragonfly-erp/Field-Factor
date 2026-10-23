@@ -64,7 +64,8 @@ async function екран_дані() {
   if (П7.опитування) { clearInterval(П7.опитування); П7.опитування = null; }
   const д = await дані_екрана7(вкладка === 'огляд');
   const м = document.getElementById('дані-07');
-  if (!м || Е.екран !== 'дані') return;
+  // Відповідь малюється лише у своєму контексті: те саме господарство й та сама вкладка (R10).
+  if (!м || Е.екран !== 'дані' || Е.обране !== г || (Е.вкладка_даних || 'огляд') !== вкладка) return;
   if (д.помилка) { м.innerHTML = `<div class="а-порожньо">${_т7(д.помилка)}</div>`; return; }
   ({огляд: огляд07, прийом: прийом07, якість: якість07, історія: історія07, розрахунки: розрахунки07}[вкладка] || огляд07)(м, д, г);
 }
@@ -90,9 +91,14 @@ function вибрати_тип07() {
   const д = document.createElement('dialog');
   д.className = 'а-діалог';
   д.innerHTML = `<h2 class="а-заг">Що приймаємо?</h2><p class="а-під">Кожен тип проходить той самий порядок: перевірка й майбутні зміни до підтвердження</p>
-    <div class="а-спосіб">${СПОСОБИ_ВНЕСЕННЯ.map(([н, п, а]) => `<label data-адреса="${_т7(а)}"><span><b>${_т7(н)}</b><small>${_т7(п)}</small></span></label>`).join('')}</div>
+    <div class="а-спосіб" role="group" aria-label="Тип даних">${СПОСОБИ_ВНЕСЕННЯ.map(([н, п, а]) => `<button type="button" class="а-спосіб-кн" data-адреса="${_т7(а)}"><span><b>${_т7(н)}</b><small>${_т7(п)}</small></span></button>`).join('')}</div>
     <div class="а-кнопки"><button type="button" class="а-кн" id="тип-закрити">Скасувати</button></div>`;
+  // Кнопки, а не клікабельні підписи (A13): Tab, Enter і пробіл працюють; Escape закриває;
+  // після закриття фокус повертається на кнопку, що відкрила вікно.
+  const звідки = document.activeElement;
   document.body.appendChild(д); д.showModal();
+  д.querySelector('.а-спосіб-кн').focus();
+  д.addEventListener('close', () => { д.remove(); if (звідки && document.body.contains(звідки)) звідки.focus(); });
   д.querySelector('#тип-закрити').onclick = () => { д.close(); д.remove(); };
   д.querySelectorAll('[data-адреса]').forEach(л => л.onclick = () => {
     const а = л.dataset.адреса; д.close(); д.remove();

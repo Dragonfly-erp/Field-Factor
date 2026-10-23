@@ -301,3 +301,7 @@ ol.а-кроки-стовпчик{list-style:none;margin:30px 0 40px;padding:0}
 /* Графік урожаїв поля з культурою під кожним роком (Р7). */
 .а-стовпці.з-культурою{height:176px}
 .а-стовпці.з-культурою em{display:block;font-style:normal;font-size:11px;color:var(--тихий);line-height:1.2;max-width:64px;margin:2px auto 0;text-align:center;overflow-wrap:anywhere}
+/* Вибір типу даних — кнопками (A13), той самий вигляд, що й картки способу. */
+.а-спосіб-кн{display:flex;width:100%;text-align:left;gap:12px;align-items:flex-start;padding:12px;margin:0 0 8px;border:1px solid var(--лінія);border-radius:6px;background:var(--картка,#fff);color:var(--текст);font:inherit;cursor:pointer}
+.а-спосіб-кн:hover,.а-спосіб-кн:focus-visible{border-color:var(--акцент);background:var(--акцент-світлий);outline:2px solid var(--акцент);outline-offset:1px}
+.а-спосіб-кн span{display:block}

@@ -36,6 +36,8 @@ on:
       - "перевірки/test_дані_в_git_історія.py"
       - "перевірки/test_звіт_збірка.py"
       - "перевірки/test_аудити_23_10.py"
+      - "tests/check_audit_23_10_browser.js"
+      - "tests/check_style_a_acceptance.js"
       - "app/core/погода*.py"
       - "app/core/погодні_зони.py"
       - "app/core/операції_господарства.py"
@@ -193,6 +195,16 @@ jobs:
             echo "Required browser test accepted missing inputs"
             exit 1
           fi
+      - name: Audit 23.10 browser scenarios and style A acceptance cannot silently skip
+        run: |
+          node --check tests/check_audit_23_10_browser.js
+          node --check tests/check_style_a_acceptance.js
+          for t in tests/check_audit_23_10_browser.js tests/check_style_a_acceptance.js; do
+            if FF_BROWSER_REQUIRED=1 node "$t"; then
+              echo "::error::$t accepted a missing browser or program as success"
+              exit 1
+            fi
+          done
       - name: SMOKE ONLY - private Screen03 walk requires explicit runtime and evidence inputs
         run: |
           node --check tests/check_screen03_final_browser.js
