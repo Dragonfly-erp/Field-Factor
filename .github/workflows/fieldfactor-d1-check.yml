@@ -37,6 +37,7 @@ on:
       - "перевірки/test_звіт_збірка.py"
       - "перевірки/test_аудити_23_10.py"
       - "tests/check_audit_23_10_browser.js"
+      - "setup/runtime.lock.txt"
       - "tests/check_style_a_acceptance.js"
       - "app/core/погода*.py"
       - "app/core/погодні_зони.py"
@@ -172,16 +173,16 @@ jobs:
         with:
           node-version: "22"
       - name: Install required numerical runtime
-        run: python -m pip install --disable-pip-version-check numpy
+        run: python -m pip install --disable-pip-version-check -c setup/runtime.lock.txt numpy
       - name: Install required numeric core for existing Y4 P2 integration guards
-        run: python -m pip install numpy scipy pandas
+        run: python -m pip install -c setup/runtime.lock.txt numpy scipy pandas
       # `openpyxl` потрібен САМЕ воротам книги: `--перевірити` звіряє
       # tracked JSON із свіжою компіляцією з `.xlsx` байт у байт, тобто
       # мусить прочитати саму книгу. Без цього пакета ці ворота падали на
       # імпорті, і падали ТИХО для того, хто дивився лише локальний
       # прогін: на машині розробника пакет уже стоїть.
       - name: Install the workbook reader the canonical matrix gate needs
-        run: python -m pip install openpyxl
+        run: python -m pip install -c setup/runtime.lock.txt openpyxl
       - name: Compile bounded modules and test sources
         run: |
           python -m py_compile "app/core/напрями/гібрид_d1.py" "app/core/напрями/наука.py" "app/core/напрями/порівняння_норми.py" "app/core/напрями/екран_03.py" "app/core/напрями/api.py" "app/core/напрями/гроші.py" "перевірки/d1_групи_норми.py" "перевірки/d1_контекст_норми.py" "перевірки/d1_гібрид_норма.py" "перевірки/d1_реальні_133.py" "перевірки/напрями_екрана_03.py" "app/core/рушій/напрями_екрана_03.py" "app/core/рушій/атрибуція_p2.py" "app/core/рушій/еталон_03a.py" "app/core/рушій/ґрунт_модельований.py"
@@ -536,7 +537,7 @@ jobs:
           node-version: "22"
       - name: Install producer and browser runtimes
         run: |
-          python -m pip install numpy scipy pandas openpyxl
+          python -m pip install -c setup/runtime.lock.txt numpy scipy pandas openpyxl
           npm install --prefix "$RUNNER_TEMP/d1-browser" --no-save --ignore-scripts playwright@1.62.1
           node "$RUNNER_TEMP/d1-browser/node_modules/playwright/cli.js" install --with-deps chromium
       - name: Live page and D1 API · NOT RUN is a failure

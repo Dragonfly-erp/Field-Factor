@@ -105,7 +105,9 @@ Ok 'Менеджер пакетів готовий.'
 # --- 4. libraries -------------------------------------------------------
 Say 'Крок 4 з 4. Ставлю бібліотеки обробки (~500 МБ, це найдовше)…'
 Write-Host ''
-& (Join-Path $runtime 'python.exe') -m pip install --no-warn-script-location --disable-pip-version-check @packages
+# Версії — із замка setup/runtime.lock.txt (аудит 22.10, F10): той самий набір, що в CI.
+$lock = Join-Path $PSScriptRoot 'runtime.lock.txt'
+& (Join-Path $runtime 'python.exe') -m pip install --no-warn-script-location --disable-pip-version-check -c $lock @packages
 if ($LASTEXITCODE -ne 0) {
     Write-Host ''
     Bad 'Частина бібліотек не стала. Перевірте інтернет і запустіть ще раз.'
