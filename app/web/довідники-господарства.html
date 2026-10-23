@@ -107,7 +107,9 @@ addEventListener("load", () => {
     document.getElementById("вкладка-кухні").textContent = "Записи · " + г.назва; }
 });
 const $ = с => document.querySelector(с);
-const екран = т => String(т === null || т === undefined ? "" : т);
+// Текст із даних іде в розмітку лише екранованим: назва «<b>» лишається назвою.
+const екран = т => String(т === null || т === undefined ? "" : т)
+  .replace(/[&<>"']/g, з => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[з]));
 let СТАН = { розділи: [], розділ: null, елементи: [], обраний: null, фільтр: "", форма: null };
 
 async function взяти(адреса) {

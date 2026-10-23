@@ -35,6 +35,13 @@ on:
       - "перевірки/test_цілісність_даних.py"
       - "перевірки/test_дані_в_git_історія.py"
       - "перевірки/test_звіт_збірка.py"
+      - "перевірки/test_аудити_23_10.py"
+      - "app/core/погода*.py"
+      - "app/core/погодні_зони.py"
+      - "app/core/операції_господарства.py"
+      - "app/core/directory.py"
+      - "app/core/звіт_дані.py"
+      - "app/web/**"
       - "tests/test_*.py"
       - "перевірки/test_d1_rate_release.py"
       - "tests/check_screen03_rate_release.js"
@@ -179,7 +186,7 @@ jobs:
       - name: Complete release, recovery and installation identity
         run: python -X utf8 -B setup/run_tests.py
       - name: Data integrity, Git-history privacy guard and whole report publication (audit 22.10)
-        run: python -X utf8 -B setup/run_tests.py перевірки/test_цілісність_даних.py перевірки/test_дані_в_git_історія.py перевірки/test_звіт_збірка.py tests/test_d2_boundary_penalty.py
+        run: python -X utf8 -B setup/run_tests.py перевірки/test_цілісність_даних.py перевірки/test_дані_в_git_історія.py перевірки/test_звіт_збірка.py tests/test_d2_boundary_penalty.py перевірки/test_аудити_23_10.py
       - name: Required browser acceptance cannot silently skip
         run: |
           if FF_BROWSER_REQUIRED=1 node tests/check_screen03_rate_release_browser.js; then
