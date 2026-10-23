@@ -512,8 +512,13 @@ function структуру() {
     частини.length ? частини.join("") : "<span style='color:var(--тихий)'>Структура порожня</span>";
 }
 
-if (typeof намалювати_меню === "function") намалювати_меню("#меню");
-завантажити();
+// Стиль A (К12): «Планування» — екран робочого простору; стара адреса веде туди з господарством.
+(function () {
+  const з_адреси = new URLSearchParams(location.search).get("господарство");
+  const г = з_адреси || (typeof обране_господарство === "function" && (обране_господарство() || {}).ключ);
+  if (г) location.replace("/#" + encodeURIComponent(г) + "/" + encodeURIComponent("планування"));
+  else { if (typeof намалювати_меню === "function") намалювати_меню("#меню"); завантажити(); }
+})();
 </script>
 </body>
 </html>

@@ -55,6 +55,15 @@ class Аналітика(unittest.TestCase):
         self.assertIsNone(е["рік"])
         self.assertTrue(all(not п["є"] and п["стан"] == "Немає бюджету" for п in е["поля"]))
 
+    def test_бюджет_саме_на_рік_плану(self):
+        # Планування (К12): рік плану без бюджетів не підміняється найсвіжішим роком із бюджетами.
+        from app.core import money
+        money.зберегти_план(self.карт.тека_поля(self.г, self.поля[0]), "2025", {"культура": "Соя", "врожайність_т_га": 3.0})
+        self.assertEqual(АГ.економіка(self.карт, КОРІНЬ_ПРОДУКТУ, self.г, "2027")["рік"], "2025")
+        е = АГ.економіка(self.карт, КОРІНЬ_ПРОДУКТУ, self.г, "2027", точно=True)
+        self.assertEqual(е["рік"], "2027")
+        self.assertTrue(all(not п["є"] and п["стан"] == "Немає бюджету" for п in е["поля"]))
+
 
 if __name__ == "__main__":
     unittest.main()
