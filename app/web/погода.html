@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="/web/стиль.css">
 <link rel="stylesheet" href="/web/сторінка.css">
 <style>
+.заглушка-діб{margin:14px 0;padding:12px 14px;border:1px dashed var(--лінія);border-radius:6px;display:grid;gap:6px;color:var(--тихий);font-size:13px}
+.заглушка-діб b{color:var(--текст)}.заглушка-діб button{justify-self:start;cursor:not-allowed;background:#eef3f2!important;color:var(--тихий)!important;border:1px solid var(--лінія)!important;box-shadow:none!important}
 .поля-зони summary{cursor:pointer;color:var(--акцент);font-weight:600}
 .поля-зони div{text-align:left;font-size:12.5px;color:var(--тихий);margin-top:6px;max-height:220px;overflow:auto;white-space:nowrap}
 /* Погода в програмі (план робочого фактора, B4): добовий ряд метеоточок
@@ -105,6 +107,9 @@ function малювати_зони(д) {
       ${плитка(дата(остання), "ряд по (найраніша із зон)")}
       ${плитка(днів === null ? "—" : днів + " діб", "відставання від сьогодні", днів > 10 ? "тривога" : "")}
     </div>
+    <div class="заглушка-діб" aria-disabled="true"><b>Останні доби до сьогодні</b>
+      <span>Ряд Copernicus ERA5-Land приходить із запізненням близько 6 діб. Доби від ${екран(дата(остання))} до сьогодні з'являться тут, коли буде підключено платне джерело поточної погоди. Зараз цих діб у розрахунку немає — вони не заповнюються ні нулями, ні оцінкою.</span>
+      <button type="button" disabled>Підключити джерело поточних діб · ще не готово</button></div>
     <table class="точки"><thead><tr><th>Зона</th><th>полів</th><th>з</th><th>по</th><th>діб</th><th>стан</th></tr></thead><tbody>
     ${зони.map(з => {
       const в = відставання(з.по);

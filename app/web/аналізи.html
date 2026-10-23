@@ -532,5 +532,13 @@ document.getElementById("файл").addEventListener("change", подія => {
 });
 </script>
 <script src="/web/меню.js"></script>
+<script>
+// Доробка 9 після плану «стиль A»: протокол одного поля — другий спосіб «Приймання аналізів ґрунту».
+(function () {
+  const г = new URLSearchParams(location.search).get("господарство")
+    || (typeof обране_господарство === "function" && (обране_господарство() || {}).ключ);
+  if (г) location.replace("/#" + encodeURIComponent(г) + "/" + encodeURIComponent("ґрунт") + "/" + encodeURIComponent("одне"));
+})();
+</script>
 </body>
 </html>
