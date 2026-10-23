@@ -346,7 +346,8 @@ function _стан_господарства(г) {
       if (b) b.textContent = з.назва;
     }
     const поля = з.поля || [];
-    const га = поля.reduce((с, п) => с + (Number(п.площа_га) || Number(п.площа_заявлена_га) || 0), 0);
+    // Загальна площа (Р2): заявлена в переліку полів; де заявленої немає — з контуру. Як в огляді.
+    const га = поля.reduce((с, п) => с + (Number(п.площа_заявлена_га) || Number(п.площа_га) || 0), 0);
     const з_контуром = поля.filter(п => Number(п.площа_га) > 0).length;
     const ч = н => Math.round(н).toLocaleString("uk-UA");
     const розмір = document.getElementById("ff-госп-розмір");

@@ -193,7 +193,7 @@ function weatherYield(wy) {
 <div class="wy-label">Урожайність поля відносно господарства, % <span style="color:#7E8B75">· 100 = середнє господарства того року й культури</span></div>
 <svg viewBox="0 0 ${W} 158" class="wy-svg" style="height:158px"><path d="M${L} 60H${W - R}" stroke="#8A6B2C" stroke-dasharray="5 4"/><text x="${L - 8}" y="64" text-anchor="end" font-size="10" fill="#8A6B2C">100</text>${bot}</svg>
 <div class="wy-month"><div class="wy-label" style="margin:0 0 2px">${рік.рік} помісячно проти медіани · <span style="color:#8A6B2C">■ ${рік.рік}</span> <span style="color:#9CB487">■ медіана</span> · урожай поля ${h(урожай_року)} · ${h(String(рік.культура || '—').toLowerCase())}</div><svg viewBox="0 0 ${MW} 136" class="wy-svg" style="height:136px"><path d="M${L} 100H${MW - R}" stroke="#D7E2CA"/>${months}</svg></div>
-<div class="cap" style="margin-top:6px">Метеоточка поля · добовий ряд ${h(wy.джерело)}; медіана за ${wy.років_у_медіані} повних років</div></div>`;
+<div class="cap" style="margin-top:6px">Метеоточка поля · добовий ряд ${h(wy.джерело)}; медіана за ${wy.років_у_медіані} років із повним вікном ${h(wy.вікно || 'квітень–вересень')} (${h(wy.медіана_за_роки || '')})</div></div>`;
 }
 function рядки_контексту(рядки) {
   return рядки.map(р => `<div class="soil-cell"><small>${h(р.label)}</small><span class="val" ${р.value ? '' : 'style="color:#8E9B85;font-size:13px"'}>${h(р.value || р.unknown_text)}</span>${р.zones_range ? `<small style="display:block">по зонах ${h(р.zones_range)}</small>` : ''}</div>`).join('');

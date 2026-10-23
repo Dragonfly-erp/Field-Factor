@@ -18,7 +18,9 @@ import json
 import os
 import statistics
 
-РОКИ = [2021, 2022, 2023, 2024, 2025, 2026]
+# Роки — не жорсткий список, а завершені сезони з урожаями в даних (рішення Власника Р8,
+# 24.10.2026; ревізія К6–К13, R06): для пілота це ті самі 2021–2026, для нового господарства
+# чи наступного сезону — свої. Для поля беруться лише роки його погодної зони.
 ВХОДИ = ("index", "yields_all", "fields_all", "weather_season")
 ФАЙЛИ = ("weather_sensitivity", "важкість_років")
 
@@ -36,6 +38,7 @@ def обчислити(index, yields_all, fields_all, weather_season):
         багаторічна[культура].extend(знач)
     норма_культури = {к: statistics.fmean(v) for к, v in багаторічна.items()}
 
+    РОКИ = sorted({рік for (_, рік) in врожай})
     важкість = {}
     for рік in РОКИ:
         частки, ваги = [], []
@@ -53,6 +56,13 @@ def обчислити(index, yields_all, fields_all, weather_season):
     важкі = set(за_важкістю[:скільки])
     легкі = set(за_важкістю[-скільки:])
 
+    # Роки погодної зони: ті, в які поля цієї зони мають урожай (Р8).
+    зона_поля = {f["field_id"]: f.get("метеоточка_id") for f in fields_all}
+    роки_зони = collections.defaultdict(set)
+    for y in yields_all:
+        if y["врожайність_ц_га"] is not None and y["культура"] != "Чорний пар":
+            роки_зони[зона_поля.get(y["field_id"])].add(y["рік"])
+
     індекс_поля_року = collections.defaultdict(list)
     for р in index:
         індекс_поля_року[(р["field_id"], р["рік"])].append(р["індекс"])
@@ -65,8 +75,9 @@ def обчислити(index, yields_all, fields_all, weather_season):
     чутливість = []
     for f in fields_all:
         fid = f["field_id"]
-        важ = [i for р in важкі for i in індекс_поля_року.get((fid, р), [])]
-        лег = [i for р in легкі for i in індекс_поля_року.get((fid, р), [])]
+        свої = роки_зони.get(f.get("метеоточка_id"), set(РОКИ))
+        важ = [i for р in важкі & свої for i in індекс_поля_року.get((fid, р), [])]
+        лег = [i for р in легкі & свої for i in індекс_поля_року.get((fid, р), [])]
         рядок = {"field_id": fid,
                  "індекс_у_важкі_роки": round(statistics.fmean(важ), 4) if важ else None,
                  "індекс_у_легкі_роки": round(statistics.fmean(лег), 4) if лег else None,

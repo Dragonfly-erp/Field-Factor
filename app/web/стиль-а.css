@@ -58,6 +58,18 @@ table.а-таблиця{width:100%;border-collapse:collapse;font-size:15px;backg
 .а-таблиця tbody tr:hover td{background:#f3f7f6}
 .а-таблиця tr.вибраний td{background:var(--акцент-світлий)}
 .а-таблиця td.увага{color:var(--увага);font-weight:600}
+/* Стан даних поля в сезоні (Р3): перевірки — у підказці, рядок таблиці не росте. */
+.а-стан-даних{position:relative;white-space:nowrap;font-weight:600;cursor:help}
+.а-стан-даних.добре{color:#2f7a3a}
+.а-стан-даних.неповне{color:var(--тихий)}
+.а-стан-даних.суперечність{color:var(--увага)}
+.а-підказка-стану{display:none;position:absolute;right:0;top:100%;z-index:30;margin:4px 0 0;padding:10px 12px;list-style:none;
+  background:var(--картка,#fff);border:1px solid var(--лінія);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.12);
+  font-weight:400;font-size:13px;line-height:1.55;min-width:300px;white-space:normal;color:var(--текст)}
+.а-стан-даних:hover .а-підказка-стану,.а-стан-даних:focus .а-підказка-стану,.а-стан-даних:focus-within .а-підказка-стану{display:block}
+.а-підказка-стану .так{color:#2f7a3a}
+.а-підказка-стану .ні{color:#b4502c}
+.а-підказка-стану .нз{color:var(--тихий)}
 .а-таблиця tr:focus-visible{outline:2px solid var(--акцент);outline-offset:-2px}
 
 .а-карта{height:310px;border-radius:5px;overflow:hidden;background:#dfe7e4;margin:14px 0 4px;position:relative}
@@ -286,4 +298,6 @@ ol.а-кроки-стовпчик{list-style:none;margin:30px 0 40px;padding:0}
 .пл-варіант.обраний{border-color:var(--акцент);background:#f1f8f6}
 .пл-смужка{display:flex;height:12px;border-radius:3px;overflow:hidden;background:#e7eeec;margin:12px 0 4px}
 .пл-смужка i{display:block;height:100%}
-
+/* Графік урожаїв поля з культурою під кожним роком (Р7). */
+.а-стовпці.з-культурою{height:176px}
+.а-стовпці.з-культурою em{display:block;font-style:normal;font-size:11px;color:var(--тихий);line-height:1.2;max-width:64px;margin:2px auto 0;text-align:center;overflow-wrap:anywhere}
