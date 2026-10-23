@@ -152,6 +152,11 @@ function перевірка10(м, г) {
     const стан = карта_господарства(document.getElementById('карта-10'), {господарство: г.ключ});
     if (стан) {
       const точки = зразки.filter(з => з.широта != null && з.довгота != null);
+      // Контури зон із файлу зон (кожна зона — один раз), під точками зразків.
+      const бачені = new Set();
+      точки.forEach(з => { const к = з.поле + '/' + з.зона;
+        if (з.контур && !бачені.has(к)) { бачені.add(к);
+          L.geoJSON(з.контур, {style: {color: '#ffd166', weight: 1.5, fillColor: '#ffd166', fillOpacity: .12}, interactive: false}).addTo(стан.карта); } });
       точки.forEach(з => L.circleMarker([з.широта, з.довгота], {radius: 6, color: '#fff', weight: 2, fillColor: '#087f7b', fillOpacity: 1})
         .bindTooltip(_т10((з.лаб || '') + ' · ' + з.поле + (з.зона ? ' / зона ' + з.зона : '')), {permanent: точки.length <= 30, direction: 'right', className: 'карта-мітка'})
         .addTo(стан.карта));

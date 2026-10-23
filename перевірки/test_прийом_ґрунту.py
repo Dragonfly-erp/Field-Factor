@@ -251,5 +251,22 @@ class Прийом(unittest.TestCase):
         self.assertEqual(поза, [])
 
 
+class КонтуриЗонKML(unittest.TestCase):
+    """Карта перевірки ґрунту (доробка після плану «стиль A»): контур кожної зони з KML для показу."""
+
+    def test_контури_за_номером_зони(self):
+        from app.core import zones_kml
+        кільце = "30.0,50.0 30.01,50.0 30.01,50.01 30.0,50.01 30.0,50.0"
+        текст = "".join('<Placemark><SimpleData name="Obj. Id">%d</SimpleData><Polygon><outerBoundaryIs><LinearRing>'
+                        '<coordinates>%s</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>' % (н, кільце)
+                        for н in (1, 2))
+        к = zones_kml.контури(текст)
+        self.assertEqual(sorted(к), ["1", "2"])
+        self.assertEqual(к["1"]["type"], "MultiPolygon")
+        self.assertEqual(к["1"]["coordinates"][0][0][1], [30.01, 50.0])
+        # Площі й центри рахує `розібрати` — контури їх не змінюють.
+        self.assertEqual(len(zones_kml.розібрати(текст)), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

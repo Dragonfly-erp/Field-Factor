@@ -114,6 +114,24 @@ def розібрати(текст):
     return зони
 
 
+def контури(текст):
+    """Текст KML → {номер зони: GeoJSON MultiPolygon зовнішніх кілець} — лише для показу на карті.
+
+    Номер — як у `розібрати` (`Obj. Id` або порядковий). Площі й центри рахує `розібрати`;
+    тут нічого не рахується, тому сталі виходи бази цим не зачіпаються.
+    """
+    вихід = {}
+    for порядок, мітка in enumerate(re.findall(r"<Placemark>(.*?)</Placemark>", текст, re.S), 1):
+        збіг = re.search(r'<SimpleData name="Obj\. Id">([^<]*)</SimpleData>', мітка)
+        номер = (збіг.group(1).strip() if збіг else None) or str(порядок)
+        кільця = [[[round(x, 6), round(y, 6)] for x, y in _координати(блок)]
+                  for блок in re.findall(r"<outerBoundaryIs>.*?<coordinates>(.*?)</coordinates>.*?</outerBoundaryIs>", мітка, re.S)]
+        кільця = [к for к in кільця if len(к) >= 3]
+        if кільця:
+            вихід[номер] = {"type": "MultiPolygon", "coordinates": [[к] for к in кільця]}
+    return вихід
+
+
 def з_архіву(шлях_zip):
     """ZIP із KML на поле → {поле: {зони[], площа_га, центр, файл}}."""
     поля = {}
