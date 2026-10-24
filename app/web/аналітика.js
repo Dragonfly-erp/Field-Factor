@@ -162,7 +162,7 @@ async function економіка15(м, г) {
     // «Скласти бюджет поля» веде в бюджет саме обраного поля й року (A06), а не на загальний екран грошей.
     м.innerHTML = `<div class="а-порожньо">Бюджетів полів ще немає. Бюджет поля складається з цін, норм і робіт господарства.</div>
       <div class="а-ряд-кнопок"><label class="а-пошук" style="width:320px"><select id="поле-бюджету-15" aria-label="Поле для бюджету" style="border:0;font:15px var(--шрифт);width:100%;background:none">
-        ${поля.map(п => `<option value="${_т10а(п.поле)}">${_т10а(п.назва)}</option>`).join('')}</select></label>
+        ${поля.map(п => `<option value="${_т10а(п.поле)}"${п.без_контуру ? ' disabled' : ''}>${_т10а(п.назва)}${п.без_контуру ? ' · немає контуру' : ''}</option>`).join('')}</select></label>
         <button type="button" class="а-кн головна" id="бюджет-15">Скласти бюджет поля →</button></div>`;
     document.getElementById('бюджет-15').onclick = () => { location.href = '/гроші?господарство=' + encodeURIComponent(г.ключ)
       + '&поле=' + encodeURIComponent(document.getElementById('поле-бюджету-15').value) + (д.рік ? '&рік=' + encodeURIComponent(д.рік) : ''); };
