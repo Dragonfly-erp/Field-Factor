@@ -381,3 +381,35 @@ body.режим-перевірки .лише-перевірка{display:inline-b
  border-radius:3px;padding:1px 6px;font-size:11.5px;font-weight:600}
 .а-контекст-перевірка{margin-left:auto}
 .а-контекст-перевірка[aria-pressed="true"]{background:#fff8e6;border-color:#e7b43a;color:#8a5b07}
+
+/* ── Робоча черга й справа (контракт 25.10, Е1.4; вигляд З1 — new-queue, new-case) ─────────── */
+.а-ряд-фільтрів{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.а-фільтр{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--текст)}
+.а-фільтр select{height:38px;border:1px solid var(--лінія);border-radius:5px;background:var(--картка);padding:0 8px;
+ font:14px var(--шрифт);color:var(--текст);max-width:150px}
+.а-ряд-фільтрів .а-пошук{width:190px}
+.а-ряд-фільтрів .а-пошук input{min-width:0}
+.а-чип{white-space:nowrap}
+#справи-черги td:last-child{white-space:nowrap}
+.а-підсумок-черги{font-size:13.5px;color:var(--текст);margin:4px 0 12px}
+#справи-черги td a,#справи-тижня td a,.а-справи-дня a{color:var(--акцент);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+#справи-черги td .а-тихо-р{display:block;margin:3px 0 0}
+.а-справа{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.а-справа p{font-size:15px;line-height:1.55;margin:10px 0}
+.а-перелік{margin:12px 0}
+.а-перелік summary{cursor:pointer;font-size:15px}
+.а-перелік div{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-height:220px;overflow:auto}
+.а-перелік a{font-size:12.5px;background:var(--картка2);border:1px solid var(--лінія);border-radius:4px;padding:2px 8px;
+ color:var(--текст);text-decoration:none}
+.а-перелік a:hover{border-color:var(--акцент)}
+.а-примітка{background:var(--смуга);border-left:3px solid var(--акцент);padding:10px 14px;font-size:13.5px;margin:14px 0}
+.а-список-кв{list-style:none;margin:8px 0 12px;padding:0}
+.а-список-кв li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--лінія);font-size:14.5px}
+.а-список-кв li span{color:var(--тихий)}
+.а-справи-дня{list-style:none;margin:0;padding:0}
+.а-справи-дня li{padding:6px 0;border-bottom:1px solid var(--лінія-тиха);font-size:14px}
+.а-справи-дня li .а-тихо-р{display:block;margin:2px 0 0}
+.а-позначка{display:flex !important;align-items:center;gap:8px;font-size:14.5px;color:var(--текст) !important}
+.а-позначка input{width:auto !important;height:auto !important;margin:0 !important}
+.а-діалог textarea{display:block;width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--лінія);border-radius:5px;
+ padding:10px;font:15px var(--шрифт)}

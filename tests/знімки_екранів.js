@@ -35,7 +35,9 @@ const ВКЛАДКИ = {
 
 // Перелік того, що видно на екрані. Порядок і тексти — як на екрані, без повторів.
 function перелік() {
-  const видно = х => !!(х.offsetWidth || х.offsetHeight || х.getClientRects().length) && getComputedStyle(х).visibility !== "hidden";
+  // Вміст карти (контури полів як кнопки) домальовується з підкладкою й не є елементом екрана — не рахуємо.
+  const видно = х => !!(х.offsetWidth || х.offsetHeight || х.getClientRects().length) && getComputedStyle(х).visibility !== "hidden"
+    && !х.closest(".leaflet-container");
   const т = х => (х.innerText || х.value || х.getAttribute("aria-label") || х.getAttribute("title") || "").replace(/\s+/g, " ").trim().slice(0, 120);
   const набір = (вибір, межа = 400) => [...new Set([...document.querySelectorAll(вибір)].filter(видно).map(т).filter(Boolean))].slice(0, межа);
   return {
