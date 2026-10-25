@@ -65,9 +65,15 @@ const _значок = (назва, клас) =>
 function _тут() {
   return decodeURIComponent(location.pathname).replace(/\/$/, "") || "/";
 }
+// Сегменти шляху в хеші простору; параметри контексту після «?» сюди не входять (Е1.1).
+// Кожен сегмент розкодовується окремо: зіпсована послідовність «%» не обвалює меню.
+function _сегменти_хеша() {
+  const шлях = location.hash.replace(/^#/, "").split("?")[0];
+  return шлях.split("/").map(с => { try { return decodeURIComponent(с); } catch (_) { return с; } });
+}
 function _екран_простору() {
   if (_тут() !== "/" && _тут() !== "/простір") return null;
-  const ч = decodeURIComponent(location.hash.replace(/^#/, "")).split("/");
+  const ч = _сегменти_хеша();
   return ч.length > 1 ? ч[1] : (ч[0] ? "огляд" : "господарства");
 }
 function _пам_ять() {
@@ -83,7 +89,7 @@ function _запамʼятати(г) {
 function обране_господарство() {
   let ключ = new URLSearchParams(location.search).get("господарство");
   if (!ключ && (_тут() === "/" || _тут() === "/простір") && location.hash.length > 1) {
-    ключ = decodeURIComponent(location.hash.replace(/^#/, "")).split("/")[0] || null;
+    ключ = _сегменти_хеша()[0] || null;
   }
   const памʼять = _пам_ять();
   if (!ключ) return памʼять;
@@ -91,9 +97,15 @@ function обране_господарство() {
   if (!памʼять || памʼять.ключ !== ключ) _запамʼятати(г);
   return г;
 }
+// Перехід між розділами несе контекст роботи — сезони й поле (Е1.1); вкладка, фільтр і прокрутка
+// належать екрану й лишаються на ньому.
 function адреса_простору(екран) {
   const г = обране_господарство();
-  return г ? "/#" + encodeURIComponent(г.ключ) + "/" + екран : "/";
+  if (!г) return "/";
+  const контекст = (_тут() === "/" || _тут() === "/простір") ? new URLSearchParams(location.hash.split("?")[1] || "") : null;
+  const п = контекст ? ["history", "plan", "field"].filter(к => контекст.get(к))
+    .map(к => к + "=" + encodeURIComponent(контекст.get(к))).join("&") : "";
+  return "/#" + encodeURIComponent(г.ключ) + "/" + екран + (п ? "?" + п : "");
 }
 function _з_господарством(адреса) {
   const г = обране_господарство();

@@ -13351,8 +13351,15 @@ async function завантажити() {
   привести_до_блоку();
 }
 
-window.addEventListener('hashchange', () => {
+/* Ключ екрана з адреси. Браузер віддає хеш закодованим, а частина ключів кирилична
+   («погода-деталі», «03-старий»): без розкодування такий екран за посиланням не відкривався (Е0.1 → Е1.1). */
+function екран_з_адреси() {
   const к = location.hash.replace('#', '');
+  try { return decodeURIComponent(к); } catch (_) { return к; }
+}
+
+window.addEventListener('hashchange', () => {
+  const к = екран_з_адреси();
   if (к && к !== С.екран && МАЛЯРІ[к]) { С.екран = к; малювати(); }
 });
 
@@ -13378,7 +13385,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ?показ=1 — щоб відкрити показ одним посиланням, без зайвого кліку
   // перед людьми в залі.
   if (new URLSearchParams(location.search).has('показ')) режим_показу(true);
-  const к = location.hash.replace('#', '');
+  const к = екран_з_адреси();
   if (к && МАЛЯРІ[к]) С.екран = к;
   document.getElementById('кн-показ').onclick = () => режим_показу();
   document.getElementById('затемнення').onclick = закрити_доказ;

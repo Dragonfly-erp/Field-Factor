@@ -14,6 +14,20 @@
 .а-верх .права{margin-left:auto;display:flex;gap:10px;align-items:center}
 .а-тіло{padding:22px 24px 48px}
 
+/* Рядок контексту (З1; контракт 25.10, Е1.1): господарство, два сезони, поле, фільтр, повернення.
+   Замінює рядок шляху над заголовком: господарство тепер у ньому, розділ — у лівій панелі. */
+.а-контекст{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--смуга);
+ border-bottom:1px solid var(--лінія);padding:7px 24px;min-height:38px;font-size:12.5px;color:var(--текст)}
+.а-контекст:empty{display:none}
+.а-контекст label{display:flex;gap:6px;align-items:center;font-weight:600}
+.а-контекст select{max-width:170px;border:1px solid var(--лінія);background:var(--картка);border-radius:4px;padding:3px 4px;
+ font:inherit;font-weight:400;color:var(--текст)}
+.а-контекст .а-кн{min-height:0;padding:5px 12px;font-size:12.5px}
+.а-контекст-поле{border:0;background:none;padding:0;font:inherit;color:var(--текст);cursor:pointer}
+.а-контекст-поле:hover{color:var(--акцент);text-decoration:underline}
+.а-контекст:not(:empty) ~ .а-верх .крихти{display:none}
+.а-контекст-увага{color:var(--увага);flex-basis:100%}
+
 .а-вкладки{display:flex;gap:6px;margin:0 0 22px;flex-wrap:wrap}
 .а-вкладки button{border:0;background:none;padding:9px 14px 10px;font:15px var(--шрифт);color:var(--тихий);
  border-bottom:2px solid transparent;border-radius:4px 4px 0 0;cursor:pointer}
