@@ -27,6 +27,9 @@
 .а-контекст-поле:hover{color:var(--акцент);text-decoration:underline}
 .а-контекст:not(:empty) ~ .а-верх .крихти{display:none}
 .а-контекст-увага{color:var(--увага);flex-basis:100%}
+/* «Мій тиждень» (З1, new-week): п'ять робочих днів поруч. */
+.а-тиждень{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.а-тиждень .а-картка h3{margin:0 0 10px;font-size:16px}
 
 .а-вкладки{display:flex;gap:6px;margin:0 0 22px;flex-wrap:wrap}
 .а-вкладки button{border:0;background:none;padding:9px 14px 10px;font:15px var(--шрифт);color:var(--тихий);
