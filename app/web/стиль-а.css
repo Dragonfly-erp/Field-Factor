@@ -63,6 +63,7 @@
 
 .а-картка{background:var(--картка);border:1px solid var(--лінія);border-radius:6px;padding:22px}
 .а-права{position:sticky;top:12px}
+.а-права-стовпчик{display:flex;flex-direction:column;gap:18px}
 .а-назва{font-size:23px;font-weight:700;margin:0 0 6px}
 
 table.а-таблиця{width:100%;border-collapse:collapse;font-size:15px;background:var(--картка)}
