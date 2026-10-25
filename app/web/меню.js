@@ -214,6 +214,11 @@ body.з-панелями>header.шапка,body.з-панелями>aside.бік
 .ff-список input{width:100%;box-sizing:border-box;border:1px solid #dce4e7;border-radius:5px;padding:8px 10px;
  margin-bottom:6px;font:14px 'Segoe UI',Arial,sans-serif}
 .ff-панелі :focus-visible,.ff-список :focus-visible{outline:2px solid #75c6b5;outline-offset:-2px}
+.ff-повернення{position:sticky;top:0;z-index:55;display:flex;align-items:center;gap:14px;background:#eef3f2;
+ border-bottom:1px solid #dce4e7;padding:7px 24px;min-height:38px;box-sizing:border-box;font:12.5px 'Segoe UI',Arial,sans-serif;color:#172d35}
+.ff-повернення button{border:1px solid #dce4e7;background:#fff;color:#172d35;border-radius:5px;padding:5px 12px;
+ font:600 12.5px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+.ff-повернення button:hover{border-color:#087f7b}
 .ff-розбіжність{margin:0 0 12px;padding:10px 12px;border:1px solid #f0d9a8;background:#fff1d9;color:#7a4f0e;
  border-radius:5px;font-size:13.5px}
 `;
@@ -355,6 +360,33 @@ function намалювати_меню() {
     window.addEventListener("hashchange", () => намалювати_меню());
   }
   намалювати_функції_меню();
+  намалювати_повернення();
+}
+
+// Повернення з окремих сторінок (контракт 25.10, Е1.6): сторінка, відкрита зі справи чи картки поля,
+// несе `returnTo` і показує той самий «← Повернутися», що й рядок контексту простору (З1).
+// Повертає лише всередину програми: хеш простору або шлях цього ж сервера.
+function _внутрішнє_повернення(м) {
+  const с = String(м || "").trim();
+  if (!с || с.length > 600 || /[\\\u0000-\u001f]/.test(с) || /^[a-z][a-z0-9+.-]*:/i.test(с) || с.startsWith("//")) return null;
+  return с.startsWith("#") || с.startsWith("/") ? с : null;
+}
+function намалювати_повернення() {
+  const тут = _тут();
+  if (тут === "/" || тут === "/простір" || document.getElementById("ff-повернення")) return;
+  const куди = _внутрішнє_повернення(new URLSearchParams(location.search).get("returnTo"));
+  if (!куди) return;
+  const г = обране_господарство();
+  const смуга = document.createElement("div");
+  смуга.className = "ff-повернення";
+  смуга.id = "ff-повернення";
+  смуга.setAttribute("role", "group");
+  смуга.setAttribute("aria-label", "Повернення");
+  смуга.innerHTML = (г ? `<span>Господарство <b>${_ек(г.назва || г.ключ)}</b></span>` : "")
+    + `<button type="button">← Повернутися</button>`;
+  смуга.querySelector("button").onclick = () => { location.href = куди.startsWith("#") ? "/" + куди : куди; };
+  const панелі = document.querySelector(".ff-панелі");
+  document.body.insertBefore(смуга, панелі ? панелі.nextSibling : document.body.firstChild);
 }
 
 function _поля_слово(н) {

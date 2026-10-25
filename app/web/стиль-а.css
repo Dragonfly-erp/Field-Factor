@@ -324,7 +324,8 @@ ol.а-кроки-стовпчик{list-style:none;margin:30px 0 40px;padding:0}
 .а-спосіб-кн:hover,.а-спосіб-кн:focus-visible{border-color:var(--акцент);background:var(--акцент-світлий);outline:2px solid var(--акцент);outline-offset:1px}
 .а-спосіб-кн span{display:block}
 /* «Поля» — варіант 2 щільності (Власник 24.10): нижча карта, компактна таблиця, сезон над таблицею. */
-.а-поля.режим-карта-реєстр .а-карта.поля{height:300px;min-height:300px}
+/* 230, а не 300: рядок контексту (Е1.1) забрав висоту — на 1440×900 знову ≥ 9 повних рядків реєстру із запасом (Е1.6). */
+.а-поля.режим-карта-реєстр .а-карта.поля{height:230px;min-height:230px}
 .а-таблиця.щільна th,.а-таблиця.щільна td{padding:5px 10px;font-size:13px;line-height:1.25}
 .а-сезони{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}
 .а-сезони button{border:1px solid var(--лінія);background:var(--картка,#fff);color:var(--текст);border-radius:14px;padding:3px 12px;font-size:13px;cursor:pointer}
