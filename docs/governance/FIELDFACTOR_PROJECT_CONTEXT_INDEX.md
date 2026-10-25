@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Статус** | **OPERATIONAL / LIVING INDEX** |
-| **Версія** | 1.4 |
-| **Дата** | **2026-10-06 · post-merge PR #32** |
-| **Поточний `origin/main`** | `ebb270219071738d07c52d62c8cbb54ec0bc892e` |
+| **Версія** | 1.5 |
+| **Дата** | **2026-10-25 · контракт робіт** |
+| **Поточний `origin/main`** | див. `git log` (покажчик не тримає SHA) |
 | **Останнє злиття** | PR #32 · Preserve unique FieldFactor work before Y0 · MERGED; reviewed head `2eab5b23e6b1dea1c39baf8c9d578f6fec986ee8` |
 | **Авторитет** | **навігація.** Це карта, а не контракт |
 | **Не змінює** | нічого |
@@ -25,6 +25,7 @@ Decision Case, ворота P4, ролі Case і зональні ворота �
 
 | # | документ | нащо |
 |---|---|---|
+| 0 | `product/implementation/контракт_2026-10-25/00_ВХІД.md` | **чинний план робіт** (25.10): етапи, контракти, відкладене |
 | 1 | `product/FIELDFACTOR_DECISION_SYSTEM_STATE.md` | де ми зараз · що відкрито · що далі |
 | 1a | `product/FIELDFACTOR_OWNER_CORE_INTENT_2026-10-06.md` | Owner source: продуктова мета під невизначеністю |
 | 1b | `product/FIELDFACTOR_WORK_EXECUTION_CONTEXT_V1.md` | межа Work до planning layer і правило gross ≠ net |
