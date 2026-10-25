@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/web/стиль.css">
 <script src="/web/меню.js"></script>
 <script src="/web/контекст.js"></script>
+<script src="/web/компоненти.js"></script>
 <link rel="stylesheet" href="/web/leaflet.css">
 <link rel="stylesheet" href="/web/стиль-а.css">
 <script src="/web/leaflet.js"></script>
@@ -242,8 +243,13 @@ async function завантажити() {
   Е.господарства = (дані.господарства || []).map(г => ({...г, поля: г.поля || []}));
   Е.обране = Е.господарства[0] || null;
   з_адреси();
+  застосувати_режим_перевірки();
   намалювати();
   відновити_прокрутку();
+  // Заголовки таблиць закріплюються щоразу, як екран домалював дані (Е1.3).
+  let таймер_таблиць = null;
+  new MutationObserver(() => { clearTimeout(таймер_таблиць); таймер_таблиць = setTimeout(() => закріпити_заголовки(document.getElementById('тіло')), 120); })
+    .observe(document.getElementById('тіло'), {childList: true, subtree: true});
 }
 
 /* Адреса з якорем: #ключ-господарства/екран — і контекст роботи в параметрах хеша (контракт 25.10,
@@ -412,6 +418,8 @@ function малювати_контекст() {
       ${поле ? `<button type="button" class="а-контекст-поле" id="к-поле" title="Показати всі поля">${_к(поле.назва || поле.ключ)}</button>` : '<span>Усі поля</span>'}
       <span>Фільтр: ${Е.фільтр ? '«' + _к(Е.фільтр) + '»' : 'усі'}</span>
       ${Е.повернення ? '<button type="button" class="а-кн" id="к-повернутися">← Повернутися</button>' : ''}
+      <span class="лише-перевірка">екран: ${_к(Е.екран)}${г ? ' · ' + _к(г.ключ) : ''}</span>
+      <button type="button" class="а-кн а-контекст-перевірка" data-режим-перевірки aria-pressed="${режим_перевірки()}">Режим перевірки</button>
       ${Е.повідомлення.length ? `<span class="а-контекст-увага" role="status">${Е.повідомлення.map(_к).join(' ')}</span>` : ''}`;
     document.getElementById('к-господарство').onchange = е => {
       const н = Е.господарства.find(х => х.ключ === е.target.value);
@@ -426,6 +434,8 @@ function малювати_контекст() {
     document.getElementById('к-план').onchange = е => { Е.план = рік_контексту(е.target.value); намалювати(); };
     const кп = document.getElementById('к-поле');
     if (кп) кп.onclick = () => { Е.поле = null; if (Е.екран === 'поле') Е.екран = 'поля'; намалювати(); };
+    // Закріплені елементи області стоять під рядком контексту, а не під ним ховаються.
+    document.documentElement.style.setProperty('--висота-контексту', м.offsetHeight + 'px');
     const кв = document.getElementById('к-повернутися');
     if (кв) кв.onclick = () => { const к = Е.повернення; Е.повернення = null;
       if (к.startsWith('#')) location.hash = к.slice(1); else location.href = к; };

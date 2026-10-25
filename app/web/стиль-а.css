@@ -329,3 +329,55 @@ ol.а-кроки-стовпчик{list-style:none;margin:30px 0 40px;padding:0}
 .а-сезони button{border:1px solid var(--лінія);background:var(--картка,#fff);color:var(--текст);border-radius:14px;padding:3px 12px;font-size:13px;cursor:pointer}
 .а-сезони button.є{background:var(--акцент);border-color:var(--акцент);color:#fff}
 .а-сезони button:focus-visible{outline:2px solid var(--акцент);outline-offset:1px}
+
+/* ── Спільні компоненти (контракт 25.10, Е1.3; вигляд — З1 COMPONENTS) ─────────────────────────
+   Показник, чип впевненості, шухляда походження, правий інспектор, діалог, журнал, «Режим перевірки».
+   Закріплені елементи стоять під рядком контексту: його висоту пише простір у --висота-контексту. */
+.а-права,.а-поля .а-права,.а-права-поля{top:calc(var(--висота-контексту, 0px) + 12px)}
+
+.а-показник{display:flex;flex-direction:column;gap:4px}
+.а-показник-число{font:700 28px/1.15 var(--шрифт);color:var(--текст);background:none;border:0;padding:0;text-align:left}
+button.а-показник-число{cursor:pointer;border-radius:3px}
+button.а-показник-число:hover{color:var(--акцент)}
+button.а-показник-число:focus-visible{outline:2px solid var(--акцент);outline-offset:3px}
+.а-показник-число small{font-size:15px;font-weight:600;color:var(--тихий)}
+.а-показник.немає .а-показник-число{color:var(--тихий)}
+.а-показник-підпис{font-size:14px;color:var(--тихий)}
+.а-показник-обсяг{font-size:12.5px;color:var(--тихий)}
+
+/* Довіра — кольором і словом: висока — темно-зелене, низька — світло-зелене, мінус — червоне. */
+.а-чип{display:inline-block;padding:3px 9px;border-radius:4px;font-size:12.5px;font-weight:600;line-height:1.4}
+.а-чип.висока{background:var(--зелень);color:#fff}
+.а-чип.низька{background:#e7f3df;color:var(--зелень)}
+.а-чип.мінус{background:#fae9e3;color:var(--тривога)}
+
+/* Шар над областю: шухляда походження (до 640 px) і правий інспектор (1440 — 360 px поверх, 1920 — 390 px колонкою). */
+.а-шар-шапка{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;border-bottom:1px solid var(--лінія);flex:none}
+.а-шар-шапка h2{margin:0;font-size:20px;font-weight:650;color:var(--текст)}
+.а-шар-шапка .а-кн{min-height:0;padding:6px 14px;font-size:14px}
+.а-шухляда-тло{position:fixed;inset:0 0 0 var(--ff-ліва,0px);background:rgba(23,45,53,.28);z-index:50;display:flex;justify-content:flex-end}
+.а-шухляда{width:min(640px,100%);height:100%;background:var(--картка);box-shadow:-14px 0 30px rgba(23,45,53,.14);
+ display:flex;flex-direction:column;overflow:auto;outline:none}
+.а-походження{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px 16px;margin:0;padding:20px 22px;font-size:14.5px}
+.а-походження dt{color:var(--тихий)}.а-походження dd{margin:0;color:var(--текст);font-weight:600}
+.а-інспектор{position:fixed;top:0;right:0;bottom:0;width:360px;z-index:40;background:var(--картка);border-left:1px solid var(--лінія);
+ box-shadow:-14px 0 30px rgba(23,45,53,.12);display:flex;flex-direction:column;outline:none}
+.а-інспектор-тіло{padding:18px 22px;overflow:auto;flex:1;font-size:14.5px}
+@media (min-width:1700px){
+ .а-інспектор{width:390px;box-shadow:none}
+ body.з-інспектором .поле-екрана{margin-right:390px}
+}
+
+/* Діалог: нативний модальний, фокус усередині, Esc закриває. */
+.а-діалог{border:1px solid var(--лінія);border-radius:8px;padding:0;width:min(560px,92vw);color:var(--текст)}
+.а-діалог::backdrop{background:rgba(23,45,53,.34)}
+.а-діалог form{padding:22px 24px}
+.а-діалог h2{margin:0 0 6px;font-size:21px}
+.а-діалог .а-ряд-кнопок{display:flex;gap:10px;margin-top:20px}
+
+/* «Режим перевірки»: службові позначки видно лише з увімкненим шаром. */
+.лише-перевірка{display:none}
+body.режим-перевірки .лише-перевірка{display:inline-block;background:#fff8e6;border:1px dashed #e7b43a;color:#8a5b07;
+ border-radius:3px;padding:1px 6px;font-size:11.5px;font-weight:600}
+.а-контекст-перевірка{margin-left:auto}
+.а-контекст-перевірка[aria-pressed="true"]{background:#fff8e6;border-color:#e7b43a;color:#8a5b07}
