@@ -172,3 +172,6 @@ html,body{font-family:"Segoe UI",Arial,system-ui,sans-serif;font-size:14px;backg
 .пасп-бере{margin:4px 0 8px;border:1px solid #eef2f3}
 .пасп-бере td{cursor:default}
 .пасп-бере td.num{white-space:nowrap}
+/* «На валідацію» за Г7 (Е3.8) */
+.пакет-рішення{flex-wrap:wrap}
+.пакет-рішення input{border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12px;width:140px}
