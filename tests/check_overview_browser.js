@@ -33,7 +33,9 @@ const е = encodeURIComponent;
   // Портфель.
   await с.goto(АДРЕСА + "/", { waitUntil: "load" });
   // Стадія, стан даних і справи дочитуються по господарствах — чекаємо, доки жодна клітинка не «…».
-  await с.waitForFunction(() => [...document.querySelectorAll("#реєстр-01 tbody tr td")].every(т => т.textContent.trim() !== "…"), null, { timeout: 180000 }).catch(() => {});
+  // Порожня таблиця (ще не намальована) теж «без …» — тому чекаємо й на самі рядки.
+  await с.waitForFunction(() => { const к = [...document.querySelectorAll("#реєстр-01 tbody tr td")];
+    return к.length > 0 && к.every(т => т.textContent.trim() !== "…"); }, null, { timeout: 180000 }).catch(() => {});
   await с.waitForTimeout(800);
   const стовпці = await с.$$eval("#реєстр-01 thead th", т => т.map(х => х.textContent.trim()));
   перевірити(["Стадія роботи", "Стан даних", "Справи"].every(х => стовпці.includes(х)), "портфель: стадія роботи, стан даних, справи — " + стовпці.join(" · "));
