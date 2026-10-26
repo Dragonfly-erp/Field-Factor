@@ -285,10 +285,29 @@ function шухляда_html(card) {
   const атоми = (д.atoms || []).map(а => `<div class="mini-source">◫ ${h(а.name)} · <b>${h(а.value ?? 'невідомо')}</b> <span class="pill ${а.confidence === 'A' || а.confidence === 'B' ? 'green' : 'yellow'}">${h(а.origin || '')}</span></div>`).join('');
   return `<div class="overlay" onclick="закрити_шухляду(event)"><aside class="drawer"><div class="drawer-head"><div><span class="section-kicker">Пояснення та докази</span><h2>${h(p.title)}</h2></div><button class="icon-btn" onclick="закрити_шухляду()">×</button></div><div class="drawer-body">
   <div class="drawer-section"><h3>Про цей показник</h3><div style="font-size:13px;line-height:1.7;color:#53684B">${h(p.meaning || '')}${p.reason ? '<br>' + h(p.reason) : ''}</div></div>
+  ${чому_так_html(p)}
   ${p.bring ? `<div class="drawer-section"><h3>${h(p.bring_label || 'Що принести')}</h3><div style="font-size:13px;line-height:1.7;color:#53684B">${h(p.bring)}</div></div>` : ''}
   <div class="drawer-section"><h3>З чого складено</h3>${атоми || '<div class="muted">атомів із значенням для цієї оцінки немає</div>'}${д.comparison_base ? `<div class="mini-source">◧ База порівняння: ${h(д.comparison_base)}</div>` : ''}${p.money_type_label ? `<div class="mini-source">◧ Вид грошей: ${h(p.money_type_label)}${д.money_type_meaning ? ' — ' + h(д.money_type_meaning) : ''}</div>` : ''}</div>
   <div class="drawer-alert">Гроші напрямів між собою не складаються; «немає даних» не дорівнює нулю.</div></div>
   <div class="drawer-footer"><button class="btn primary" onclick="закрити_шухляду()">Зрозуміло</button></div></aside></div>`;
+}
+
+/* «Чому так» (вигляд Г5, Е3.6): факти поля → знання, що ввімкнулись → висновок і хто його бере;
+   «Чого бракує найбільше» — записи, що відкрили б найбільше оцінок поля. Без чорної скриньки. */
+function чому_так_html(p) {
+  const ч = p.why;
+  if (!ч) return '';
+  const факти = (ч.facts || []).map(ф => `<span class="чт-мітка">факт поля</span> ${h(ф.name)} · <b>${h(ф.value ?? 'невідомо')}</b>`).join('<br>');
+  const знання = (ч.knowledge || []).map(з => `<span class="чт-мітка знання">механізм</span> ${h(з.name)} <span class="pill ${з.for_decisions === 'так' ? 'green' : 'gray'}">для рішень · ${h(з.for_decisions)}</span> <span class="muted">— бо ${h(з.because)}</span>`).join('<br>')
+    + (ч.knowledge_more ? `<br><span class="muted">ще ${ч.knowledge_more} — у розділі «Агрономічні механізми»</span>` : '');
+  const в = ч.conclusion || {};
+  const крок = (н, назва, тіло) => `<div class="чт-крок"><span class="чт-номер">${н}</span><div class="чт-тіло"><b>${назва}</b><div>${тіло}</div></div></div>`;
+  const бракує = ((С.дані.екран || {}).missing_most || []).map(м => `<li><b>${h(м.what)}</b> — відкриє ${м.opens} ${м.opens === 1 ? 'оцінку' : м.opens < 5 ? 'оцінки' : 'оцінок'} у ${м.seasons} ${м.seasons === 1 ? 'сезоні' : 'сезонах'}: ${h((м.cards || []).join(', '))}</li>`).join('');
+  return `<div class="drawer-section"><h3>Чому так</h3>
+    ${крок(1, 'Факти поля', факти || '<span class="muted">атомів із значенням для цієї оцінки немає</span>')}
+    ${крок(2, 'Знання, що ввімкнулись', знання || '<span class="muted">механізмів, які активують ці атоми, у знаннях ще немає</span>')}
+    ${крок(3, 'Висновок', `${h(в.text || '')}${в.owner ? `<br><span class="muted">власник висновку: ${h(в.owner)}${(в.taken_by || []).length ? ' · бере: ' + h(в.taken_by.join(', ')) : ''}</span>` : ''}`)}</div>
+  ${бракує ? `<div class="drawer-section"><h3>Чого бракує найбільше</h3><ul class="чт-бракує">${бракує}</ul></div>` : ''}`;
 }
 
 /* ── збірка екрана ───────────────────────────────────────────────────── */
