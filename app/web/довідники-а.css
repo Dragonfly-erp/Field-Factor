@@ -131,3 +131,13 @@ html,body{font-family:"Segoe UI",Arial,system-ui,sans-serif;font-size:14px;backg
 #ціни-таблиця td,#основи-таблиця td{background:#fff}
 #ціни-таблиця td.num,#основи-таблиця td.num{text-align:right;white-space:nowrap}
 #ціни-таблиця tr.ціна-активна td{background:#f1f8f4}
+
+/* «Атоми» за Г1 (Е3.1). */
+.атом-позначки{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.атом-позначки .pill{padding:3px 7px;font-size:10px}
+.dir-table td.атом-ланцюг{white-space:normal;font-size:12px;color:var(--txt2);min-width:190px}
+.network .node.mechanism{border-color:#B9AEE0;background:#F4F1FC;color:#4B3F86}
+.network .node.conclusion{border-color:#9FC7BF;background:#EEF7F5;color:#1F6F63}
+.legend i.activate{background:#7B6BB5}
+.atoms-layout{grid-template-columns:minmax(0,1fr) 420px}
+.dir-table td.name-cell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

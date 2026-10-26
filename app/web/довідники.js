@@ -8,10 +8,12 @@
 const Д = {кошик: 'загальна', господарство: null, групи: [], схеми: {}, обраний: 'препарати', сторінка: null,
            пошук: '', зсув: 0, ліміт: 50, сортування: 1, вибрані: new Set(), приховані: new Set(), шухляда: null,
            імпорт: null, фільтр_дерева: '', згорнуті: new Set(), атоми: null, атом: 'урожай_фактичний',
-           атом_адреса: 'усі', атом_напрям: 'усі', мережа: null, тост: null, проблеми: false, додані: new Set(),
+           атом_адреса: 'усі', атом_напрям: 'усі', атом_видимість: 'усі', атом_рішення: 'усі', мережа: null, тост: null, проблеми: false, додані: new Set(),
            журнал: null, журнал_зсув: 0};
 const root = document.getElementById('root');
-const АДРЕСИ = ['усі', 'поле · ядро', "поле · пам'ять", 'погода', 'довідник', 'технологія', 'гроші'];
+const АДРЕСИ = ['усі', 'поле · ядро', "поле · пам'ять", 'погода', 'довідник', 'технологія', 'гроші', 'висновки'];
+const ВИДИМІСТЬ_АТОМА = [['усі', 'усі'], ['спільний', 'спільні'], ['унікальний', 'унікальні']];
+const ДЛЯ_РІШЕНЬ = [['усі', 'усі'], ['так', 'так'], ['на валідації', 'на валідації'], ['ні', 'ні']];
 const НАПРЯМИ = ['усі', 'ротація', 'гібрид і норма', 'сівба', 'живлення', 'захист', 'обробіток', 'погода', 'ґрунт', 'урожайність', 'рельєф'];
 
 function h(s) { return String(s ?? '').replace(/[&<>"']/g, v => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[v])); }
@@ -53,7 +55,9 @@ async function завантажити_сторінку() {
 }
 async function завантажити_атоми() {
   if (!Д.атоми) {
-    Д.атоми = ((await взяти('атоми-довідник', {господарство: Д.господарство})).види || [])
+    const відповідь = await взяти('атоми-довідник', {господарство: Д.господарство});
+    Д.атоми_звязків = відповідь.звязків || 0;
+    Д.атоми = (відповідь.види || [])
       .sort((а, б) => (АДРЕСИ.indexOf(а.адреса) - АДРЕСИ.indexOf(б.адреса)) || String(а.назва).localeCompare(String(б.назва), 'uk'));
   }
   Д.мережа = await взяти('атоми-мережа', {вид: Д.атом});
@@ -441,31 +445,40 @@ function модаль_імпорту() {
 
 /* ── атоми ───────────────────────────────────────────────────────────── */
 async function обрати_атом(код) { Д.атом = код; Д.мережа = await взяти('атоми-мережа', {вид: код}); render(); }
+/* «Атоми» за Г1 (Е3.1): вид атома з видимістю, «породжує → бере», «для рішень» і покриттям пілота;
+   «висновки» розв'язувачів — на «Карті всесвіту»; мережа показує й механізми, які атом активує. */
 function атоми_вид() {
   const усі = Д.атоми || [];
   const ф = Д.пошук.toLowerCase();
   const рядки = усі.filter(а => (Д.атом_адреса === 'усі' || а.адреса === Д.атом_адреса) && (Д.атом_напрям === 'усі' || а.напрям === Д.атом_напрям)
-    && [а.назва, а.що_вимірює, а.звідки, а.картка].join(' ').toLowerCase().includes(ф));
+    && (Д.атом_видимість === 'усі' || а.видимість === Д.атом_видимість) && (Д.атом_рішення === 'усі' || а.для_рішень === Д.атом_рішення)
+    && [а.назва, а.що_вимірює, а.звідки, а.картка, а.породжує, а.бере].join(' ').toLowerCase().includes(ф));
   const обр = усі.find(а => а.код === Д.атом) || усі[0] || {};
   const зв = а => `${а.звязки?.впливає || 0} · ${а.звязки?.залежить || 0} · ${а.звязки?.суперечить || 0}`;
+  const значень = усі.reduce((с, а) => с + ((а.покриття || {}).значень || 0), 0);
   const покр = обр.покриття ? ` · у господарстві: ${число(обр.покриття.відомих)} відомих значень на ${число(обр.покриття.полів)} полях` : '';
-  return `<div class="dir-toolbar"><div class="search-wrap"><input placeholder="Пошук атома…" value="${h(Д.пошук)}" oninput="Д.пошук=this.value;render();const п=document.querySelector('.dir-toolbar input');п.focus();п.setSelectionRange(п.value.length,п.value.length)"/></div>${chip(рядки.length + ' з ' + усі.length + ' атомів', 'green')}<span class="sep"></span><span class="caps-label">Карта всесвіту</span>${АДРЕСИ.map(у => `<button class="btn small ${Д.атом_адреса === у ? 'primary' : ''}" onclick="Д.атом_адреса='${у.replace("'", "\\'")}';render()">${h(у)}</button>`).join('')}</div>
-  <div class="dir-toolbar" style="background:#fff"><span class="caps-label">Напрям</span>${НАПРЯМИ.map(д => `<button class="btn small ${Д.атом_напрям === д ? 'primary' : ''}" onclick="Д.атом_напрям='${д}';render()">${h(д)}</button>`).join('')}</div>
-  <div class="atoms-layout"><div class="atoms-list"><div class="dir-table-wrap"><table class="dir-table" style="min-width:980px"><thead><tr><th></th><th>Назва атома</th><th>Карта всесвіту</th><th>Напрям</th><th>Вид</th><th>Що вимірює</th><th>Одиниця</th><th>Звідки береться</th><th>Яку картку живить</th><th class="num">Впливає · залежить · суперечить</th></tr></thead><tbody>${рядки.map(а => `<tr style="${а.код === Д.атом ? 'background:#EDF4E7' : ''}" onclick="обрати_атом('${h(а.код)}')"><td><input type="radio" ${а.код === Д.атом ? 'checked' : ''}/></td><td class="name-cell" style="white-space:normal;min-width:210px">${h(а.назва)}</td><td>${h(а.адреса)}</td><td>${chip(а.напрям, 'bronze')}</td><td>${h(а.вид)}</td><td>${h(а.що_вимірює || '')}</td><td>${h(а.одиниця || '')}</td><td>${h(а.звідки || '')}</td><td>${h(а.картка || '')}</td><td class="num">${зв(а)}</td></tr>`).join('')}</tbody></table></div></div>
-  <div class="atoms-network"><div class="network-header"><h3>Мережа зв’язків · ${h(обр.назва || '')}</h3>${chip(обр.адреса || '', 'bronze')}</div>${граф()}<div class="legend"><span><i></i>впливає</span><span><i class="depend"></i>залежить</span><span><i class="conflict"></i>суперечить / ризик</span></div>
-  <div class="atom-info"><div><b>${h(обр.назва || '')}</b><span> · ${h(обр.що_вимірює || '')}${обр.одиниця ? ' · ' + h(обр.одиниця) : ''} · ${h(обр.вид || '')}${h(покр)}</span></div><button class="text-link" onclick="відкрити_запис('${h(обр.ід || '')}')">Відкрити атом ↗</button></div></div></div>
-  <div class="dir-footer"><span>Атоми — основа системи: картки, інсайти й рішення читають їх і записують нові</span><span>Знеособлені атоми господарств поповнюють загальну базу</span></div>`;
+  const кнопки = (перелік, поле) => перелік.map(([к, т]) => `<button class="btn small ${Д[поле] === к ? 'primary' : ''}" onclick="Д.${поле}='${к.replace("'", "\\'")}';render()">${h(т)}</button>`).join('');
+  const тон = {'так': 'green', 'ні': 'gray', 'на валідації': 'yellow'};
+  const позначки = а => `<div class="атом-позначки">${chip(а.адреса || '—', 'soft')}${а.видимість ? chip(а.видимість, а.видимість === 'спільний' ? 'bronze' : 'gray') : ''}${а.для_рішень ? chip('для рішень · ' + а.для_рішень, тон[а.для_рішень] || 'gray') : ''}</div>`;
+  const у_пілоті = а => а.покриття ? `${число(а.покриття.значень)} · ${число(а.покриття.полів)} пол.` : '—';
+  return `<div class="dir-toolbar"><div class="search-wrap"><input placeholder="Пошук атома…" value="${h(Д.пошук)}" oninput="Д.пошук=this.value;render();const п=document.querySelector('.dir-toolbar input');п.focus();п.setSelectionRange(п.value.length,п.value.length)"/></div>${chip(число(усі.length) + ' видів · ' + число(Д.атоми_звязків || 0) + ' зв’язків' + (значень ? ' · у господарстві ' + число(значень) + ' значень' : ''), 'green')}${рядки.length !== усі.length ? chip(рядки.length + ' за відбором', 'soft') : ''}<span class="sep"></span><span class="caps-label">Карта всесвіту</span>${АДРЕСИ.map(у => `<button class="btn small ${Д.атом_адреса === у ? 'primary' : ''}" onclick="Д.атом_адреса='${у.replace("'", "\\'")}';render()">${h(у)}</button>`).join('')}</div>
+  <div class="dir-toolbar" style="background:#fff"><span class="caps-label">Видимість</span>${кнопки(ВИДИМІСТЬ_АТОМА, 'атом_видимість')}<span class="caps-label">Для рішень</span>${кнопки(ДЛЯ_РІШЕНЬ, 'атом_рішення')}<span class="caps-label">Напрям</span>${НАПРЯМИ.map(д => `<button class="btn small ${Д.атом_напрям === д ? 'primary' : ''}" onclick="Д.атом_напрям='${д}';render()">${h(д)}</button>`).join('')}</div>
+  <div class="atoms-layout"><div class="atoms-list"><div class="dir-table-wrap"><table class="dir-table" style="min-width:1240px"><thead><tr><th></th><th>Атом</th><th>Породжує → бере</th><th class="num">У господарстві</th><th>Напрям</th><th>Вид</th><th>Що вимірює</th><th>Одиниця</th><th>Звідки береться</th><th>Яку картку живить</th><th class="num">Впливає · залежить · суперечить</th></tr></thead><tbody>${рядки.map(а => `<tr style="${а.код === Д.атом ? 'background:#EDF4E7' : ''}" onclick="обрати_атом('${h(а.код)}')"><td><input type="radio" ${а.код === Д.атом ? 'checked' : ''}/></td><td class="name-cell" style="white-space:normal;min-width:230px"><b>${h(а.назва)}</b>${позначки(а)}</td><td class="атом-ланцюг">${h(а.породжує || '—')} →<br><b>${h(а.бере || '—')}</b></td><td class="num">${у_пілоті(а)}</td><td>${chip(а.напрям, 'bronze')}</td><td>${h(а.вид)}</td><td>${h(а.що_вимірює || '')}</td><td>${h(а.одиниця || '')}</td><td>${h(а.звідки || '')}</td><td>${h(а.картка || '')}</td><td class="num">${зв(а)}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="atoms-network"><div class="network-header"><h3>Мережа зв’язків · ${h(обр.назва || '')}</h3>${chip(обр.адреса || '', 'bronze')}</div>${граф()}<div class="legend"><span><i></i>впливає</span><span><i class="depend"></i>залежить</span><span><i class="conflict"></i>суперечить / ризик</span><span><i class="activate"></i>активує механізм</span></div>
+  <div class="atom-info"><div><b>${h(обр.назва || '')}</b><span> · ${h(обр.що_вимірює || '')}${обр.одиниця ? ' · ' + h(обр.одиниця) : ''} · ${h(обр.вид || '')}${h(покр)}</span><br><span class="muted">${h(обр.породжує || '')} → ${h(обр.бере || '')}</span></div><button class="text-link" onclick="відкрити_запис('${h(обр.ід || '')}')">Відкрити атом ↗</button></div></div></div>
+  <div class="dir-footer"><span>Атоми — спільне джерело системи: розв'язувачі читають їх і кладуть висновки назад спільними атомами</span><span>Механізми — вузли без сил: сили лише після валідації Власника</span></div>`;
 }
 function граф() {
   const м = Д.мережа;
   if (!м || !м.відомий) return '<div class="network"><div class="muted" style="padding:20px">Мережа не прочиталась</div></div>';
   // Не більше восьми сусідів, щоб мережа читалась: спершу ті, що впливають на атом, далі залежності.
   const вага = в => { const р = м.ребра.find(р_ => р_.від === в.вид || р_.до === в.вид) || {};
-    return (р.до === м.вид && р.тип === 'впливає' ? 0 : р.тип === 'суперечить' ? 1 : р.тип === 'залежить' ? 2 : 3); };
+    return (р.до === м.вид && р.тип === 'впливає' ? 0 : р.тип === 'суперечить' ? 1 : р.тип === 'залежить' ? 2 : р.тип === 'активує' ? 4 : 3); };
   const всі_сусіди = м.вузли.filter(в => !в.центр).sort((а, б) => вага(а) - вага(б));
   const сусіди = всі_сусіди.slice(0, 8), ще = всі_сусіди.length - сусіди.length;
   if (!сусіди.length) return `<div class="network"><button class="node root" style="left:50%;top:50%">${h((м.вузли[0] || {}).назва)}</button><div class="muted" style="position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:11px">Зв’язків цього атома в довіднику «Зв’язки атомів» ще немає</div></div>`;
-  const кольори = {впливає: '#6E9A61', залежить: '#BEA464', суперечить: '#C8795F'}, маркер = {впливає: 'ag', залежить: 'ab', суперечить: 'ar'};
+  const кольори = {впливає: '#6E9A61', залежить: '#BEA464', суперечить: '#C8795F', активує: '#7B6BB5', вимагає: '#BEA464', 'спільна причина': '#C8795F'},
+    маркер = {впливає: 'ag', залежить: 'ab', суперечить: 'ar', активує: 'ap', вимагає: 'ab', 'спільна причина': 'ar'};
   const n = сусіди.length, cx = 310, cy = 226, W = 620, H = 435;
   const позиції = сусіди.map((_, і) => { const кут = -Math.PI / 2 + 2 * Math.PI * і / n; return [50 + 36 * Math.cos(кут), 52 + 36 * Math.sin(кут)]; });
   const шляхи = сусіди.map((в, і) => {
@@ -477,10 +490,11 @@ function граф() {
   }).join('');
   const вузли = сусіди.map((в, і) => {
     const р = м.ребра.find(р_ => р_.від === в.вид || р_.до === в.вид) || {};
-    return `<button class="node ${р.тип === 'залежить' ? 'bronze' : р.тип === 'суперечить' ? 'red' : ''}" style="left:${позиції[і][0]}%;top:${позиції[і][1]}%" title="${h(р.пояснення || '')}" onclick="обрати_атом('${h(в.вид)}')">${h(в.назва)}</button>`;
+    if (в.механізм) return `<button class="node mechanism" style="left:${позиції[і][0]}%;top:${позиції[і][1]}%" title="${h(р.пояснення || '')}" onclick="перейти_до('агро_механізми','${h(в.ід || '')}')">${h(в.назва)}</button>`;
+    return `<button class="node ${р.тип === 'залежить' ? 'bronze' : р.тип === 'суперечить' ? 'red' : в.адреса === 'висновки' ? 'conclusion' : ''}" style="left:${позиції[і][0]}%;top:${позиції[і][1]}%" title="${h(р.пояснення || '')}" onclick="обрати_атом('${h(в.вид)}')">${h(в.назва)}</button>`;
   }).join('');
   const центр = м.вузли.find(в => в.центр) || {};
-  return `<div class="network" role="group" aria-label="Схема зв’язків вибраного атома"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><marker id="ag" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#6E9A61"/></marker><marker id="ab" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#BEA464"/></marker><marker id="ar" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#C8795F"/></marker></defs>${шляхи}</svg>${вузли}<button class="node root" style="left:50%;top:52%">${h(центр.назва)}</button>${ще > 0 ? `<div class="muted" style="position:absolute;right:12px;bottom:10px;font-size:11px">ще ${ще} зв’язк. — у картці атома</div>` : ''}</div>`;
+  return `<div class="network" role="group" aria-label="Схема зв’язків вибраного атома"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><marker id="ag" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#6E9A61"/></marker><marker id="ab" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#BEA464"/></marker><marker id="ar" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#C8795F"/></marker><marker id="ap" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#7B6BB5"/></marker></defs>${шляхи}</svg>${вузли}<button class="node root" style="left:50%;top:52%">${h(центр.назва)}</button>${ще > 0 ? `<div class="muted" style="position:absolute;right:12px;bottom:10px;font-size:11px">ще ${ще} зв’язк. — у картці атома</div>` : ''}</div>`;
 }
 
 /* ── збірка ──────────────────────────────────────────────────────────── */

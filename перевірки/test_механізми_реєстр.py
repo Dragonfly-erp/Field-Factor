@@ -47,16 +47,31 @@ class РеєстрМеханізмів(unittest.TestCase):
 
     def test_жоден_модуль_розрахунку_не_читає_реєстр(self):
         власний = os.path.abspath(МР.__file__)
+        # Кошик графа (Е3.1) читає реєстр лише щоб завести механізми вузлами без сил — контракт етапу 3,
+        # §11, погоджений Власником 25.10. Розрахунки, полиці, гроші й збирач реєстру не читають.
+        вузли = os.path.abspath(os.path.join(КОРІНЬ, "app", "core", "атоми", "кошик.py"))
         чіпають = []
         for корінь, _, файли in os.walk(os.path.join(КОРІНЬ, "app")):
             for ім in файли:
                 шлях = os.path.join(корінь, ім)
-                if not ім.endswith(".py") or os.path.abspath(шлях) == власний:
+                if not ім.endswith(".py") or os.path.abspath(шлях) in (власний, вузли):
                     continue
                 with open(шлях, encoding="utf-8") as ф:
                     if "механізми_реєстр" in ф.read():
                         чіпають.append(os.path.relpath(шлях, КОРІНЬ))
         self.assertEqual(чіпають, [], "реєстр вимкнений — його ніхто не імпортує")
+
+    def test_вузли_графа_без_сил(self):
+        """Механізми як вузли загального графа (Е3.1): назва, сигнал, роль — і жодного числа сили."""
+        from app.core.атоми import кошик as К
+        механізми, _ = К.засів_знань()
+        self.assertEqual(механізми["записів"], 90)
+        for з in механізми["записи"]:
+            д = з["дані"]
+            self.assertEqual((д["сили"], д["для_рішень"]), (К.СИЛИ, "ні"), д["код"])
+            for значення in д.values():
+                if isinstance(значення, str):
+                    self.assertNotRegex(значення, r"\d+[.,]\d+", "%s несе число" % д["код"])
 
     def test_без_власних_чисел(self):
         for з in self.р["records"]:
