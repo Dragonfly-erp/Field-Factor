@@ -205,9 +205,13 @@ def індекс_атомів(корінь, farm, вантаж, картки_к�
     ґрунт = рядки_ґрунту(корінь, farm)
     погода = рядки_погоди(корінь, farm)
     усі_атоми = {}
+    from . import висновки_фактора as ВФ, полиці as ПЛ
     for ід, payload in sorted((вантаж.get("fields") or {}).items()):
         зібране = З.зібрати(payload, (картки_компаса or {}).get(ід), ґрунт.get(ід), погода.get(ід))
         усі_атоми[ід] = list(зібране["atoms"])
+        # Висновки «Фактора поля» спільними атомами (Е3.4): те саме, що показують шість полиць.
+        усі_атоми[ід] += ВФ.висновки(payload, ПЛ.проєкція(payload, json.loads(json.dumps(зібране))),
+                                    ВФ.тип_поля((картки_компаса or {}).get(ід)))
         with open(os.path.join(тека, ід + ".json"), "w", encoding="utf-8") as ф:
             json.dump(зібране, ф, ensure_ascii=False, indent=1)
         індекс["fields"][ід] = {"atoms": len(зібране["atoms"]), "interpretations": len(зібране["interpretations"]),
