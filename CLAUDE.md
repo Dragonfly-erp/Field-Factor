@@ -13,7 +13,9 @@
 
 Перед першою дією читати `docs/product/FIELDFACTOR_DECISION_SYSTEM_STATE.md`,
 `FIELDFACTOR_OWNER_DECISION_LOG.md` і **чинний план робіт —
-`docs/product/implementation/контракт_2026-10-25/`** (вхід `00_ВХІД.md`, далі
+`docs/product/implementation/контракт_2026-10-25/`** і **майстер-план 26.10 —
+`docs/product/implementation/майстер-план_2026-10-26/`** (хребет: матриця сил у контексті; «Фактор поля» —
+компас і реостат; порядок фаз Ф0–Ф7 до розбору «Живлення») (вхід `00_ВХІД.md`, далі
 `01_ПЛАН_ЕТАПІВ.md` і документ свого етапу). Виконання цього плану — лише після
 слова Власника. Межу еталона урожайності (Y0–Y4, PAA) і далі задають
 `FIELDFACTOR_REPORT_TO_PLANNING_EXECUTION_AMENDMENT_V1` §§12–14 та
