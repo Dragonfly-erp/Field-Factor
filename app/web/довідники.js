@@ -173,11 +173,33 @@ function шухляда_запису() {
   const історія = (в.історія || []).slice(-12).reverse().map(і => `<div class="change-item"><b>${h(і.дія)}${і.поле ? ' · ' + h(і.поле) : ''}</b>${і.поле ? `<br><small>${h(і.було ?? '—')} → ${h(і.стало ?? '—')}</small>` : ''}<br><small>${h(String(і.коли || '').slice(0, 16).replace('T', ' '))} · ${h(і.хто)}${і.звідки ? ' · ' + h(і.звідки) : ''}</small></div>`).join('');
   return `<div class="overlay" onclick="закрити(event)"><aside class="drawer"><div class="drawer-head"><div><div class="section-kicker">${h(назва_довідника(Д.обраний))} · версія ${h(р.версія || 1)}</div><h2>${h(назва)}</h2>${р.архів ? chip('в архіві', 'gray') : ''}</div><button class="icon-btn" aria-label="Закрити" onclick="Д.шухляда=null;render()">×</button></div>
   <div class="drawer-body"><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><button class="btn small" onclick="відкрити_форму('${h(р.ід)}')">✎ Редагувати</button><button class="btn small" onclick="відкрити_форму('${h(р.ід)}',true)">⧉ Дублювати</button><button class="btn small warn" onclick="Д.вибрані=new Set(['${h(р.ід)}']);Д.шухляда={вид:'видалити'};render()">Видалити</button></div>
+  ${ознаки_html(в.ознаки)}
   <div class="drawer-section"><h3>Основні властивості</h3><dl class="kv-list">${властивості}</dl></div>
   <div class="drawer-section" ${Д.шухляда.розділ === 'джерела' ? 'style="background:#FBF7EA"' : ''}><h3>Джерела <span class="count">${(р.джерела || []).length}</span></h3>${джерела}</div>
   <div class="drawer-section"><h3>Де використовується</h3>${використання}</div>
   <div class="drawer-section"><h3>Історія змін <span class="count">редакцій ${(в.редакції || []).length || 1}</span></h3>${історія || '<div class="muted">змін не записано</div>'}</div></div>
   <div class="drawer-footer"><button class="btn" onclick="Д.шухляда=null;render()">Закрити</button><button class="btn primary" onclick="відкрити_форму('${h(р.ід)}')">Редагувати запис</button></div></aside></div>`;
+}
+/* Три незалежні ознаки запису (контракт 25.10, Е2.2; вигляд З2 «Три незалежні ознаки»): походження,
+   предметні перевірки, придатність — окремо. Загального «перевірено» немає. */
+const ТОН_ПЕРЕВІРКИ = {'пройдено': 'green', 'не пройдено': 'red', 'не перевірялось': 'gray', 'не застосовується': 'gray', 'застаріло': 'yellow'};
+const ТОН_ДОПУСКУ = {'так': 'green', 'частково': 'yellow', 'ні': 'red', 'не застосовується': 'gray'};
+function ознаки_html(о) {
+  if (!о) return '';
+  const п = о.походження, дата = т => String(т || '').slice(0, 16).replace('T', ' ');
+  const дд = т => String(т || '').slice(0, 10).split('-').reverse().join('.');
+  const перевірки = о.перевірки.map(х => `<tr><td><b>${h(х.назва)}</b>${х.обсяг ? `<br><small>обсяг: ${h(х.обсяг)}</small>` : ''}</td><td>${chip(х.стан, ТОН_ПЕРЕВІРКИ[х.стан] || 'gray')}</td><td>${h(х.підстава || '—')}${х.автор !== 'програма' ? `<br><small class="muted">${h(х.автор)}${х.коли ? ' · ' + h(дата(х.коли)) : ''}${х.версія_запису ? ' · версія запису ' + h(х.версія_запису) : ''}</small>` : ''}</td></tr>`).join('');
+  const допуск = о.придатність.map(х => `<tr><td><b>${h(х.назва)}</b></td><td>${chip(х.допуск, ТОН_ДОПУСКУ[х.допуск] || 'gray')}</td><td>${h(х.чому)}</td></tr>`).join('');
+  const звідки = `<dl class="ознаки-список"><dt>Як надійшов</dt><dd>${h(п.вид)}${п.хто ? ' · ' + h(п.хто) : ''}${п.коли ? ' · ' + h(дата(п.коли)) : ''}</dd>
+    <dt>Джерела</dt><dd>${п.джерела.length ? п.джерела.map(h).join('<br>') : '—'}</dd>
+    ${п.реєстри.length ? `<dt>Реєстр серед джерел</dt><dd>${п.реєстри.map(h).join('<br>')}<br><small class="muted">Назва реєстру — ознака джерела, а не перевірка чинності реєстрації.</small></dd>` : ''}</dl>`;
+  return `<div class="drawer-section" id="три-ознаки"><h3>Три незалежні ознаки</h3>
+    <table class="import-table ознаки-зведення"><thead><tr><th>Походження</th><th>Що перевірено</th><th>Для чого придатний</th></tr></thead>
+    <tbody><tr><td>${h(п.коротко)}</td><td>${h(о.коротко.перевірено)}</td><td>${h(о.коротко.придатний)}</td></tr></tbody></table>
+    <p class="muted" style="margin:8px 0 6px">Наявність джерела не є перевіркою його чинності. Придатність визначається для конкретної культури, дати, одиниць і обраної ціни.</p>
+    <details class="ознаки-деталі"><summary>Що перевірено · ${о.перевірки.length}</summary><table class="import-table"><thead><tr><th>Перевірка</th><th>Стан</th><th>Підстава</th></tr></thead><tbody>${перевірки}</tbody></table><p class="muted ознаки-підпис">Програма перевіряє за правилами від ${h(дд(о.версія_правил))}. Ручна перевірка належить версії запису: нова версія робить її застарілою.</p></details>
+    <details class="ознаки-деталі"><summary>Для чого придатний</summary><table class="import-table"><thead><tr><th>Використання</th><th>Допуск</th><th>Чому</th></tr></thead><tbody>${допуск}</tbody></table></details>
+    <details class="ознаки-деталі"><summary>Походження</summary>${звідки}</details></div>`;
 }
 async function прибрати_джерело(ід, джерело) {
   // Останнє джерело прибрати не можна: запис без джерела не існує (кнопка з'являється лише коли їх кілька).

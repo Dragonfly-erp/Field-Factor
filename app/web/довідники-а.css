@@ -59,3 +59,15 @@ html,body{font-family:"Segoe UI",Arial,system-ui,sans-serif;font-size:14px;backg
 .dir-table thead th{background:#eef3f2;color:var(--txt);font-size:14px;font-weight:500;border-right:0;border-bottom:0}
 .dir-table th:first-child,.dir-table td:first-child{background:#fff}
 .dir-table thead th:first-child{background:#eef3f2}
+
+/* Три незалежні ознаки запису (Е2.2, вигляд З2): зведення в три колонки й розгортні подробиці. */
+#три-ознаки .import-table th,#три-ознаки .import-table td{padding:8px 8px;vertical-align:top;line-height:1.4}
+#три-ознаки .import-table td:first-child{width:auto}
+#три-ознаки .ознаки-зведення td{font-weight:600;color:var(--txt)}
+.ознаки-деталі{margin-top:8px;border:1px solid var(--border);border-radius:8px;background:#fff}
+.ознаки-деталі>summary{cursor:pointer;padding:9px 11px;font-size:12px;font-weight:600;color:var(--txt)}
+.ознаки-деталі[open]>summary{border-bottom:1px solid var(--border)}
+.ознаки-список{display:grid;grid-template-columns:135px minmax(0,1fr);gap:11px 13px;font-size:11px;margin:0;padding:10px 11px}
+.ознаки-список dt{margin:0;color:#7B8A73}.ознаки-список dd{margin:0;font-weight:750;line-height:1.4}
+.ознаки-деталі .pill{white-space:nowrap}
+.ознаки-підпис{font-size:11px;margin:0;padding:8px 11px}

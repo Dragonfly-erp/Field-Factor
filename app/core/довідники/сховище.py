@@ -110,6 +110,8 @@ class Сховище:
         os.makedirs(os.path.dirname(os.path.abspath(шлях)), exist_ok=True)
         self.з = sqlite3.connect(шлях)
         self.з.row_factory = sqlite3.Row
+        # Вбудований lower() SQLite знає лише латиницю: «Дестрой» не знаходився за «дестрой».
+        self.з.create_function("малі", 1, lambda т: т.lower() if isinstance(т, str) else т, deterministic=True)
         self.з.executescript("""
             PRAGMA journal_mode=WAL;
             CREATE TABLE IF NOT EXISTS записи(
@@ -132,6 +134,9 @@ class Сховище:
             CREATE TABLE IF NOT EXISTS редакції(
                 довідник TEXT, ід TEXT, версія INTEGER, дані TEXT, коли TEXT, хто TEXT, звідки TEXT,
                 PRIMARY KEY(довідник, ід, версія));
+            CREATE TABLE IF NOT EXISTS перевірки(
+                н INTEGER PRIMARY KEY AUTOINCREMENT, довідник TEXT, ід TEXT, версія INTEGER, вид TEXT,
+                стан TEXT, доказ TEXT, причина TEXT, обсяг TEXT, хто TEXT, коли TEXT);
         """)
         if self.з.execute("PRAGMA user_version").fetchone()[0] < ВЕРСІЯ_СХОВИЩА:
             self._мігрувати()
@@ -267,13 +272,34 @@ class Сховище:
                            (довідник, сталий, int(версія))).fetchone()
         return json.loads(р["дані"]) if р else None
 
+    def ручні_перевірки(self, довідник, ід):
+        """Предметні перевірки, записані людиною (Е2.2), — від першої; кожна належить своїй версії запису."""
+        сталий = self._розв(довідник, ід) or ід
+        return [dict(р) for р in self.з.execute(
+            "SELECT версія, вид, стан, доказ, причина, обсяг, хто, коли FROM перевірки "
+            "WHERE довідник=? AND ід=? ORDER BY н", (довідник, сталий))]
+
+    def записати_перевірку(self, довідник, ід, вид, стан, доказ, причина, обсяг, хто="консультант"):
+        """Ручна перевірка поточної версії запису. Дані запису не змінює й версії не підіймає;
+        попередні перевірки лишаються. Подія йде в історію запису. Підставу перевіряють ознаки."""
+        р = self.запис(довідник, ід)
+        if not р:
+            raise ПомилкаЗапису(["запису %s немає" % ід])
+        зараз = _зараз()
+        with self._транзакція():
+            self.з.execute("INSERT INTO перевірки(довідник, ід, версія, вид, стан, доказ, причина, обсяг, хто, коли) "
+                           "VALUES(?,?,?,?,?,?,?,?,?,?)",
+                           (довідник, р["ід"], р["версія"] or 1, вид, стан, доказ, причина, обсяг, хто, зараз))
+            self._історія(довідник, р["ід"], зараз, хто, "перевірено", вид, None, стан, доказ or причина)
+        return dict(версія=р["версія"] or 1, вид=вид, стан=стан, доказ=доказ, причина=причина, обсяг=обсяг, хто=хто, коли=зараз)
+
     def записи(self, довідник, пошук=None, з_архівом=False, ліміт=None, зсув=0):
         sql = "SELECT ід, дані, архів FROM записи WHERE довідник=?"
         арг = [довідник]
         if not з_архівом:
             sql += " AND архів=0"
         if пошук:
-            sql += " AND lower(дані) LIKE ?"
+            sql += " AND малі(дані) LIKE ?"
             арг.append("%" + str(пошук).lower() + "%")
         sql += " ORDER BY ід"
         if ліміт:
