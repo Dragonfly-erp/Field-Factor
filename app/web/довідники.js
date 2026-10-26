@@ -8,7 +8,8 @@
 const Д = {кошик: 'загальна', господарство: null, групи: [], схеми: {}, обраний: 'препарати', сторінка: null,
            пошук: '', зсув: 0, ліміт: 50, сортування: 1, вибрані: new Set(), приховані: new Set(), шухляда: null,
            імпорт: null, фільтр_дерева: '', згорнуті: new Set(), атоми: null, атом: 'урожай_фактичний',
-           атом_адреса: 'усі', атом_напрям: 'усі', мережа: null, тост: null};
+           атом_адреса: 'усі', атом_напрям: 'усі', мережа: null, тост: null, проблеми: false, додані: new Set(),
+           журнал: null, журнал_зсув: 0};
 const root = document.getElementById('root');
 const АДРЕСИ = ['усі', 'поле · ядро', "поле · пам'ять", 'погода', 'довідник', 'технологія', 'гроші'];
 const НАПРЯМИ = ['усі', 'ротація', 'гібрид і норма', 'сівба', 'живлення', 'захист', 'обробіток', 'погода', 'ґрунт', 'урожайність', 'рельєф'];
@@ -46,7 +47,9 @@ async function завантажити_дерево() {
 async function завантажити_сторінку() {
   if (Д.обраний === 'види_атомів') { await завантажити_атоми(); return; }
   if (Д.схеми[Д.обраний]?.кошик === 'кухня' && !Д.господарство) { Д.сторінка = {записи: [], усього: 0, назви: {}, без_господарства: true}; return; }
-  Д.сторінка = await взяти('знання-записи', {довідник: Д.обраний, пошук: Д.пошук, ліміт: Д.ліміт, зсув: Д.зсув, ...кошик_запиту(Д.обраний)});
+  Д.сторінка = await взяти('знання-записи', {довідник: Д.обраний, пошук: Д.пошук, ліміт: Д.ліміт, зсув: Д.зсув,
+    вкладка: Д.кошик, проблеми: Д.проблеми ? '1' : '', ...(Д.кошик !== 'загальна' && Д.господарство ? {господарство: Д.господарство, господарство_назва: Д.господарство_назва} : {}),
+    ...кошик_запиту(Д.обраний)});
 }
 async function завантажити_атоми() {
   if (!Д.атоми) {
@@ -56,15 +59,21 @@ async function завантажити_атоми() {
   Д.мережа = await взяти('атоми-мережа', {вид: Д.атом});
 }
 async function обрати_довідник(ключ) {
-  Д.обраний = ключ; Д.пошук = ''; Д.зсув = 0; Д.вибрані.clear(); Д.приховані.clear(); Д.шухляда = null;
-  history.replaceState(null, '', location.pathname + '#' + encodeURIComponent(ключ));
+  const інший = Д.обраний !== ключ;
+  Д.обраний = ключ; Д.пошук = ''; Д.зсув = 0; Д.вибрані.clear(); Д.приховані.clear(); Д.додані.clear(); Д.шухляда = null;
+  history[інший ? 'pushState' : 'replaceState'](null, '', location.pathname + адреса_каталогу());
   render(true); await завантажити_сторінку(); render(); window.scrollTo(0, 0);
 }
 
 /* ── дерево ───────────────────────────────────────────────────────────── */
 function видимий(д) {
-  if (Д.кошик === 'разом') return true;
-  return (д.кошик === 'кухня') === (Д.кошик === 'господарство');
+  if (Д.кошик === 'разом' || Д.кошик === 'господарство') return true;
+  return д.кошик !== 'кухня';
+}
+function лічба_пункту(д) {
+  if (д.кошик === 'кухня') return Д.господарство ? число(д.записів) : '—';
+  if (Д.кошик === 'господарство') return число(д.власних || 0);
+  return число(д.записів + (Д.кошик === 'разом' ? д.власних || 0 : 0));
 }
 function дерево() {
   const ф = Д.фільтр_дерева.toLowerCase();
@@ -72,7 +81,7 @@ function дерево() {
     const пункти = г.довідники.filter(видимий).filter(д => (г.назва + ' ' + д.назва).toLowerCase().includes(ф));
     if (!пункти.length) return '';
     const згорнута = Д.згорнуті.has(г.назва);
-    return `<div><button class="dir-group-head" onclick="згорнути('${h(г.назва)}')">${h(г.назва)} <span>${згорнута ? '▸' : '▾'}</span></button>${згорнута ? '' : пункти.map(д => `<button class="dir-leaf ${Д.обраний === д.ключ ? 'active' : ''}" onclick="обрати_довідник('${h(д.ключ)}')"><span>${h(д.назва)}</span><span class="dir-count">${д.кошик === 'кухня' && !Д.господарство ? '—' : число(д.записів)}</span></button>`).join('')}</div>`;
+    return `<div><button class="dir-group-head" onclick="згорнути('${h(г.назва)}')">${h(г.назва)} <span>${згорнута ? '▸' : '▾'}</span></button>${згорнута ? '' : пункти.map(д => `<button class="dir-leaf ${Д.обраний === д.ключ ? 'active' : ''}" onclick="обрати_довідник('${h(д.ключ)}')"><span>${h(д.назва)}</span><span class="dir-count">${лічба_пункту(д)}</span></button>`).join('')}</div>`;
   }).join('');
   if (Д.кошик !== 'загальна' && 'робочі записи господарства'.includes(ф)) {
     html += `<div><div class="dir-group-head" style="cursor:default">Робочі записи господарства</div><a class="dir-leaf" href="/довідники-господарства" title="Люди, техніка, продукти, загрози, операції, досліди"><span>Люди, техніка, операції, досліди</span><span class="dir-count">↗</span></a></div>`;
@@ -81,17 +90,22 @@ function дерево() {
 }
 function згорнути(г) { Д.згорнуті.has(г) ? Д.згорнуті.delete(г) : Д.згорнуті.add(г); render(); }
 function фільтр_дерева(т) { Д.фільтр_дерева = т; const д = document.querySelector('.dir-tree'); if (д) д.innerHTML = дерево(); }
+/* Рядок вкладок довідників (вигляд З2): три подання каталогу, карантин, ціни, робочі записи, журнал.
+   «Разом» — подання, не третя база. Ціни й робочі записи — на сторінці робочих записів господарства. */
 function кошики() {
-  const к = (в, т) => `<button class="seg ${Д.кошик === в ? 'on' : ''}" onclick="змінити_кошик('${в}')">${h(т)}</button>`;
-  return `<div class="segs">${к('загальна', 'Загальна база')}${к('господарство', Д.господарство || 'Господарство')}${к('разом', 'Разом')}${к('карантин', 'Карантин')}</div>`;
+  const в = (ключ, т) => `<button type="button" role="tab" class="${Д.кошик === ключ ? 'є' : ''}" aria-selected="${Д.кошик === ключ}" onclick="змінити_кошик('${ключ}')">${h(т)}</button>`;
+  const п = (адреса, т) => `<button type="button" role="tab" onclick="location.href='${адреса}'">${h(т)}</button>`;
+  return `<nav class="дов-вкладки" role="tablist" aria-label="Розділи довідників">${в('загальна', 'Загальна база')}${в('господарство', 'Записи господарства')}${в('разом', 'Разом')}${в('карантин', 'Карантин')}${п('/довідники-господарства#матеріали', 'Ціни')}${п('/довідники-господарства', 'Люди · техніка · інші')}${в('журнал', 'Журнал')}</nav>`;
 }
 async function змінити_кошик(в) {
   if (в === 'карантин') return відкрити_карантин();
-  if (Д.кошик === 'карантин') { К.розбір = null; history.pushState(null, '', location.pathname + '#' + encodeURIComponent(Д.обраний)); }
-  Д.кошик = в;
+  if (в === 'журнал') return відкрити_журнал();
+  К.розбір = null; Д.кошик = в; Д.зсув = 0;
+  history.pushState(null, '', location.pathname + адреса_каталогу());
   const перший = Д.групи.flatMap(г => г.довідники).find(д => видимий(д) && д.ключ === Д.обраний) ||
                 Д.групи.flatMap(г => г.довідники).find(видимий);
-  if (перший && перший.ключ !== Д.обраний) await обрати_довідник(перший.ключ); else render();
+  if (перший && перший.ключ !== Д.обраний) await обрати_довідник(перший.ключ);
+  else { render(true); await завантажити_сторінку(); render(); }
 }
 function назва_довідника(ключ) { return (Д.схеми[ключ] || {}).назва || ключ; }
 
@@ -120,6 +134,7 @@ function пошук(т) {
   Д.пошук = т; Д.зсув = 0;
   clearTimeout(_затримка);
   _затримка = setTimeout(async () => {
+    history.replaceState(null, '', location.pathname + адреса_каталогу());
     await завантажити_сторінку(); render();
     const п = document.querySelector('.dir-toolbar input'); if (п) { п.focus(); п.setSelectionRange(т.length, т.length); }
   }, 300);
@@ -127,24 +142,49 @@ function пошук(т) {
 function таблиця() {
   const с = Д.сторінка || {записи: [], усього: 0, назви: {}};
   if (с.без_господарства) return `<div class="empty-view"><div class="empty-icon">▤</div><h3>Оберіть господарство</h3><p>Це довідник кухні господарства: власні ціни, норми, препарати й сорти. Оберіть господарство у верхньому меню.</p></div>`;
-  const кол = колонки(Д.обраний);
-  const рядки = (с.записи || []).slice().sort((а, б) => Д.сортування * String(показ(кол[0], а.дані[кол[0].ключ], с.назви)).localeCompare(String(показ(кол[0], б.дані[кол[0].ключ], с.назви)), 'uk'));
+  if (Д.кошик !== 'загальна' && !Д.господарство && Д.схеми[Д.обраний]?.кошик !== 'кухня') {
+    if (Д.кошик === 'господарство') return `<div class="empty-view"><div class="empty-icon">▤</div><h3>Оберіть господарство</h3><p>Тут власні записи господарства — ті, що не пішли в загальну базу. Оберіть господарство у верхньому меню.</p></div>`;
+  }
+  const поля = поля_схеми(Д.обраний), типові = колонки(Д.обраний);
+  const кол = поля.filter(п => (типові.includes(п) && !Д.приховані.has(п.ключ)) || Д.додані.has(п.ключ));
+  const перша = кол[0] || типові[0] || поля[0];
+  const рядки = (с.записи || []).slice().sort((а, б) => Д.сортування * String(показ(перша, а.дані[перша.ключ], с.назви)).localeCompare(String(показ(перша, б.дані[перша.ключ], с.назви)), 'uk'));
   const до = Math.min(Д.зсув + Д.ліміт, с.усього || 0);
-  const панель = `<div class="dir-toolbar"><div class="search-wrap"><input placeholder="Пошук у записах…" value="${h(Д.пошук)}" oninput="пошук(this.value)"/></div><div class="relative"><button class="btn" onclick="показати('колонки-вибір')">▥ Колонки <span style="color:#A1AEA0">▾</span></button><div id="колонки-вибір" style="display:none" class="choice-list">${кол.map(к => `<button onclick="сховати_колонку('${h(к.ключ)}')">${Д.приховані.has(к.ключ) ? '☐' : '☑'} ${h(к.назва)}</button>`).join('')}</div></div><button class="btn" onclick="Д.сортування*=-1;render()">↕ Сортувати</button><span class="sep"></span><span class="muted" style="font-size:11px">Клацніть запис, щоб відкрити картку</span></div>`;
+  const кухонний = Д.схеми[Д.обраний]?.кошик === 'кухня';
+  const панель = `<div class="dir-toolbar"><div class="search-wrap"><input placeholder="Пошук у всіх записах…" value="${h(Д.пошук)}" oninput="пошук(this.value)"/></div><div class="relative"><button class="btn" onclick="показати('колонки-вибір')">▥ Колонки <span style="color:#A1AEA0">▾</span></button><div id="колонки-вибір" style="display:none" class="choice-list колонки-список">${поля.map(п => `<button onclick="${типові.includes(п) ? `сховати_колонку('${h(п.ключ)}')` : `показати_колонку('${h(п.ключ)}')`}">${кол.includes(п) ? '☑' : '☐'} ${h(п.назва)}</button>`).join('')}</div></div><button class="btn" onclick="Д.сортування*=-1;render()">↕ Сортування</button><button class="btn" onclick="експорт(true)">Експорт вибраних</button><button class="btn" onclick="архівувати_перегляд()">Архівувати · перегляд</button>${кухонний ? '' : `<label class="дов-прапорець"><input type="checkbox" ${Д.проблеми ? 'checked' : ''} onchange="лише_проблеми(this.checked)"/> Із проблемами</label>`}</div>`;
   const вибір = Д.вибрані.size ? `<div class="selbar">Вибрано ${Д.вибрані.size} ${множина(Д.вибрані.size, 'запис', 'записи', 'записів')} <button onclick="експорт(true)">Експортувати вибране</button><button onclick="Д.шухляда={вид:'видалити'};render()">Видалити</button><button class="right" onclick="Д.вибрані.clear();render()">Зняти вибір</button></div>` : '';
-  const інфо = `<div class="dir-bar-info"><span class="pill soft">${рядки.length} записів на екрані з ${число(с.усього)}</span><span>•</span><span>Закріплено шапку й назву запису</span><span>•</span><span>Джерела — окремі посилання, не індикатори статусу</span></div>`;
-  const видимі = кол.filter(к => !Д.приховані.has(к.ключ));
-  const тіло = рядки.length ? `<div class="dir-table-wrap"><table class="dir-table"><thead><tr><th><input class="tbl-check" type="checkbox" aria-label="Обрати всі" ${рядки.length && рядки.every(р => Д.вибрані.has(р.ід)) ? 'checked' : ''} onchange="обрати_всі(this.checked)"/></th>${видимі.map((к, і) => `<th onclick="Д.сортування*=-1;render()" ${і === 0 ? 'style="min-width:180px"' : ''}>${h(к.назва)} ↕</th>`).join('')}<th class="num">Джерела</th></tr></thead><tbody>${рядки.map(р => `<tr><td><input type="checkbox" class="tbl-check" ${Д.вибрані.has(р.ід) ? 'checked' : ''} onclick="event.stopPropagation();обрати_рядок('${h(р.ід)}',this.checked)"/></td>${видимі.map((к, і) => { const т = показ(к, р.дані[к.ключ], с.назви); return `<td class="${і === 0 ? 'name-cell' : ''} ${к.тип === 'число' || к.тип === 'ціле' ? 'num' : ''}" onclick="відкрити_запис('${h(р.ід)}')" title="${h(т)}">${h(т.length > 90 ? т.slice(0, 88) + '…' : т)}</td>`; }).join('')}<td class="source-cell num" onclick="відкрити_запис('${h(р.ід)}','джерела')">↗ ${р.джерел} дж.</td></tr>`).join('')}</tbody></table></div>`
-    : `<div class="empty-view"><div class="empty-icon">▤</div><h3>${Д.пошук ? 'Не знайдено записів' : 'Довідник поки порожній'}</h3><p>${Д.пошук ? 'Спробуйте інший запит.' : 'Структуру довідника визначено. Додайте запис вручну або імпортуйте файл — кожен запис зберігається з джерелом.'}</p><button class="btn primary" onclick="${Д.пошук ? "пошук('')" : 'відкрити_форму()'}">${Д.пошук ? 'Очистити пошук' : '＋ Додати запис'}</button></div>`;
+  const подання = кухонний ? 'Власні · ' + (Д.господарство_назва || Д.господарство || 'господарство') : Д.кошик === 'разом' ? 'Разом — подання, не третя база'
+    : Д.кошик === 'господарство' ? 'Власні · ' + (Д.господарство_назва || Д.господарство || 'господарство') : 'Спільні';
+  const інфо = `<div class="dir-bar-info"><span class="pill soft">${число(с.усього)} ${множина(с.усього || 0, 'запис', 'записи', 'записів')}</span>${chip(подання, Д.кошик === 'загальна' ? 'green' : 'bronze')}${Д.проблеми ? chip('лише з проблемами', 'yellow') : ''}<span>Усі вихідні колонки доступні; назва й шапка закріплені</span></div>`;
+  const ознаки_ = !кухонний;
+  const тіло = рядки.length ? `<div class="dir-table-wrap"><table class="dir-table"><thead><tr><th><input class="tbl-check" type="checkbox" aria-label="Обрати всі" ${рядки.length && рядки.every(р => Д.вибрані.has(р.ід)) ? 'checked' : ''} onchange="обрати_всі(this.checked)"/></th>${кол.map((к, і) => `<th onclick="Д.сортування*=-1;render()" ${і === 0 ? 'style="min-width:180px"' : ''}>${h(к.назва)} ↕</th>`).join('')}${ознаки_ ? '<th>Походження</th><th>Що перевірено</th><th>Для чого придатний</th>' : ''}<th class="num">Джерела</th></tr></thead><tbody>${рядки.map(р => {
+    const відкрити = р.кошик === 'кухня' ? `перейти_до('власні_записи','${h(р.ід)}')` : `відкрити_запис('${h(р.ід)}')`;
+    const к = р.коротко || {};
+    return `<tr class="${р.кошик === 'кухня' ? 'власний' : ''}"><td><input type="checkbox" class="tbl-check" ${Д.вибрані.has(р.ід) ? 'checked' : ''} onclick="event.stopPropagation();обрати_рядок('${h(р.ід)}',this.checked)"/></td>${кол.map((к_, і) => { const т = показ(к_, р.дані[к_.ключ], с.назви); return `<td class="${і === 0 ? 'name-cell' : ''} ${к_.тип === 'число' || к_.тип === 'ціле' ? 'num' : ''}" onclick="${відкрити}" title="${h(т)}">${h(т.length > 90 ? т.slice(0, 88) + '…' : т)}</td>`; }).join('')}${ознаки_ ? `<td class="ознака-клітинка" onclick="${відкрити}">${h(к.походження || '—')}</td><td class="ознака-клітинка" onclick="${відкрити}" title="${h(к.придатний || '')}">${к.перевірено === 'Є обмеження' ? chip('Є обмеження', 'yellow') : h(к.перевірено || '—')}</td><td class="ознака-клітинка" onclick="${відкрити}">${h(к.придатний || '—')}</td>` : ''}<td class="source-cell num" onclick="${р.кошик === 'кухня' ? відкрити : `відкрити_запис('${h(р.ід)}','джерела')`}">↗ ${р.джерел} дж.</td></tr>`; }).join('')}</tbody></table></div>`
+    : `<div class="empty-view"><div class="empty-icon">▤</div><h3>${Д.пошук || Д.проблеми ? 'Не знайдено записів' : Д.кошик === 'господарство' ? 'Власних записів немає' : 'Довідник поки порожній'}</h3><p>${Д.пошук || Д.проблеми ? 'Спробуйте інший запит або зніміть «Із проблемами».' : Д.кошик === 'господарство' ? 'Тут з’являються записи, які господарство додало без галочки «Додати в загальний довідник».' : 'Структуру довідника визначено. Додайте запис вручну або імпортуйте файл — кожен запис зберігається з джерелом.'}</p>${Д.пошук ? `<button class="btn primary" onclick="пошук('')">Очистити пошук</button>` : Д.кошик === 'загальна' ? `<button class="btn primary" onclick="відкрити_форму()">＋ Додати запис</button>` : ''}</div>`;
   const сторінок = Math.max(1, Math.ceil((с.усього || 0) / Д.ліміт)), поточна = Math.floor(Д.зсув / Д.ліміт) + 1;
-  const підвал = `<div class="dir-footer"><span>Показано ${с.усього ? число(Д.зсув + 1) + '–' + число(до) : 0} з ${число(с.усього)}${Д.пошук ? ' · за пошуком' : ''}</span><div class="pagination"><button class="pagebtn" ${поточна <= 1 ? 'disabled' : ''} onclick="гортати(-1)">‹</button><button class="pagebtn active">${поточна}</button><span class="muted" style="padding:0 6px">з ${сторінок}</span><button class="pagebtn" ${поточна >= сторінок ? 'disabled' : ''} onclick="гортати(1)">›</button></div><span>На сторінці: ${Д.ліміт}</span></div>`;
+  const підвал = `<div class="dir-footer"><span>Показано ${с.усього ? число(Д.зсув + 1) + '–' + число(до) : '0–0'} із ${число(с.усього)}${Д.пошук ? ' · за пошуком' : ''}</span><div class="pagination"><button class="pagebtn" ${поточна <= 1 ? 'disabled' : ''} onclick="гортати(-1)" aria-label="Попередня сторінка">‹</button><span class="pagecount">${поточна} / ${сторінок}</span><button class="pagebtn" ${поточна >= сторінок ? 'disabled' : ''} onclick="гортати(1)" aria-label="Наступна сторінка">›</button></div><span>${Д.ліміт} на сторінці · жодної обрізки набору</span></div>`;
   return панель + вибір + інфо + тіло + підвал;
 }
 function показати(ід) { const е = document.getElementById(ід); if (е) е.style.display = е.style.display === 'none' ? 'block' : 'none'; }
 function сховати_колонку(к) { Д.приховані.has(к) ? Д.приховані.delete(к) : Д.приховані.add(к); render(); показати('колонки-вибір'); }
 function обрати_рядок(ід, так) { так ? Д.вибрані.add(ід) : Д.вибрані.delete(ід); render(); }
 function обрати_всі(так) { (Д.сторінка.записи || []).forEach(р => так ? Д.вибрані.add(р.ід) : Д.вибрані.delete(р.ід)); render(); }
-async function гортати(к) { Д.зсув = Math.max(0, Д.зсув + к * Д.ліміт); await завантажити_сторінку(); render(); window.scrollTo(0, 0); }
+async function гортати(к) {
+  Д.зсув = Math.max(0, Д.зсув + к * Д.ліміт);
+  history.replaceState(null, '', location.pathname + адреса_каталогу());
+  await завантажити_сторінку(); render(); window.scrollTo(0, 0);
+}
+async function лише_проблеми(так) {
+  Д.проблеми = так; Д.зсув = 0;
+  history.replaceState(null, '', location.pathname + адреса_каталогу());
+  await завантажити_сторінку(); render();
+}
+function показати_колонку(к) { Д.додані.has(к) ? Д.додані.delete(к) : Д.додані.add(к); Д.приховані.delete(к); render(); показати('колонки-вибір'); }
+function архівувати_перегляд() {
+  if (!Д.вибрані.size) { toast('Оберіть записи галочками — тоді «Архівувати · перегляд» покаже, що станеться.'); return; }
+  Д.шухляда = {вид: 'видалити'}; render();
+}
 
 /* ── картка запису ───────────────────────────────────────────────────── */
 async function відкрити_запис(ід, розділ) {
@@ -171,15 +211,17 @@ function шухляда_запису() {
     return `<dt>${h(п.назва)}</dt><dd>${т}</dd>`;
   }).join('');
   const джерела = (р.джерела || []).map(д => `<div class="mini-source"><div><b>${h(д.назва)}</b><small>${h(д.коли || '')}</small></div><span><button class="text-link" onclick="перейти_до('джерела','${h(д.джерело)}')">↗</button>${(р.джерела || []).length > 1 ? ` <button class="text-link" style="color:var(--red)" onclick="прибрати_джерело('${h(р.ід)}','${h(д.джерело)}')">прибрати</button>` : ''}</span></div>`).join('') || '<div class="drawer-alert">Запис без джерела — так не має бути.</div>';
-  const використання = (в.використовується || []).slice(0, 12).map(у => `<div class="mini-source"><b>${h(назва_довідника(у.довідник))}</b><button class="text-link" onclick="перейти_до('${h(у.довідник)}','${h(у.ід)}')">відкрити ↗</button></div>`).join('') || '<div class="muted">Не використовується в інших довідниках.</div>';
-  const історія = (в.історія || []).slice(-12).reverse().map(і => `<div class="change-item"><b>${h(і.дія)}${і.поле ? ' · ' + h(і.поле) : ''}</b>${і.поле ? `<br><small>${h(і.було ?? '—')} → ${h(і.стало ?? '—')}</small>` : ''}<br><small>${h(String(і.коли || '').slice(0, 16).replace('T', ' '))} · ${h(і.хто)}${і.звідки ? ' · ' + h(і.звідки) : ''}</small></div>`).join('');
+  const усі = Д.шухляда.усі, вик = в.використовується || [], іст = (в.історія || []).slice().reverse();
+  const ще = (н, що) => н > 12 && !усі ? `<button class="text-link" onclick="Д.шухляда.усі=true;render()">Показати всі ${число(н)} ${що}</button>` : '';
+  const використання = (усі ? вик : вик.slice(0, 12)).map(у => `<div class="mini-source"><b>${h(назва_довідника(у.довідник))}</b><button class="text-link" onclick="перейти_до('${h(у.довідник)}','${h(у.ід)}')">відкрити ↗</button></div>`).join('') + ще(вик.length, 'посилань') || '<div class="muted">Не використовується в інших довідниках.</div>';
+  const історія = (усі ? іст : іст.slice(0, 12)).map(і => `<div class="change-item"><b>${h(і.дія)}${і.поле ? ' · ' + h(і.поле) : ''}</b>${і.поле ? `<br><small>${h(і.було ?? '—')} → ${h(і.стало ?? '—')}</small>` : ''}<br><small>${h(String(і.коли || '').slice(0, 16).replace('T', ' '))} · ${h(і.хто)}${і.звідки ? ' · ' + h(і.звідки) : ''}</small></div>`).join('');
   return `<div class="overlay" onclick="закрити(event)"><aside class="drawer"><div class="drawer-head"><div><div class="section-kicker">${h(назва_довідника(Д.обраний))} · версія ${h(р.версія || 1)}</div><h2>${h(назва)}</h2>${р.архів ? chip('в архіві', 'gray') : ''}</div><button class="icon-btn" aria-label="Закрити" onclick="Д.шухляда=null;render()">×</button></div>
   <div class="drawer-body"><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">${(в.карантин || []).length ? `<button class="btn small" onclick="відкрити_розбір('${h(Д.обраний)}','${h(р.ід)}','${h(в.карантин[0].ключ)}')">Розібрати запис</button>` : ''}<button class="btn small" onclick="відкрити_форму('${h(р.ід)}')">✎ Редагувати</button><button class="btn small" onclick="відкрити_форму('${h(р.ід)}',true)">⧉ Дублювати</button><button class="btn small warn" onclick="Д.вибрані=new Set(['${h(р.ід)}']);Д.шухляда={вид:'видалити'};render()">Видалити</button></div>
   ${ознаки_html(в.ознаки)}
   <div class="drawer-section"><h3>Основні властивості</h3><dl class="kv-list">${властивості}</dl></div>
   <div class="drawer-section" ${Д.шухляда.розділ === 'джерела' ? 'style="background:#FBF7EA"' : ''}><h3>Джерела <span class="count">${(р.джерела || []).length}</span></h3>${джерела}</div>
-  <div class="drawer-section"><h3>Де використовується</h3>${використання}</div>
-  <div class="drawer-section"><h3>Історія змін <span class="count">редакцій ${(в.редакції || []).length || 1}</span></h3>${історія || '<div class="muted">змін не записано</div>'}</div></div>
+  <div class="drawer-section"><h3>Де використовується <span class="count">${число(вик.length)}</span></h3>${використання}</div>
+  <div class="drawer-section"><h3>Історія змін <span class="count">редакцій ${(в.редакції || []).length || 1}</span></h3>${історія ? історія + ще(іст.length, 'подій') : '<div class="muted">змін не записано</div>'}</div></div>
   <div class="drawer-footer"><button class="btn" onclick="Д.шухляда=null;render()">Закрити</button><button class="btn primary" onclick="відкрити_форму('${h(р.ід)}')">Редагувати запис</button></div></aside></div>`;
 }
 /* Три незалежні ознаки запису (контракт 25.10, Е2.2; вигляд З2 «Три незалежні ознаки»): походження,
@@ -444,17 +486,16 @@ function граф() {
 function render(завантаження) {
   const група = (Д.групи.find(г => г.довідники.some(д => д.ключ === Д.обраний)) || {}).назва || '';
   const атоми = Д.обраний === 'види_атомів';
-  const карантин = Д.кошик === 'карантин';
+  const карантин = Д.кошик === 'карантин' || Д.кошик === 'журнал';
   const вміст = завантаження ? `<div class="info-band">${карантин ? 'Читаю карантин…' : 'Читаю довідник…'}</div>` : атоми ? атоми_вид() : карантин ? '' : таблиця();
   const шухляда = !Д.шухляда ? '' : Д.шухляда.вид === 'запис' ? шухляда_запису() : Д.шухляда.вид === 'форма' ? шухляда_форми() : Д.шухляда.вид === 'видалити' ? шухляда_видалення() : Д.шухляда.вид === 'текст' ? шухляда_тексту() : '';
   // Стиль A (К9, макети 11–12): загальна база — «Довідники консультанта», кошик господарства —
   // «Довідники господарства»; «Разом» — спільний перегляд із походженням, а не третя база.
   const господарства_вид = Д.кошик === 'господарство';
   const заголовок = господарства_вид ? 'Довідники господарства' : 'Довідники консультанта';
-  const підзаголовок = господарства_вид ? 'Власні записи клієнта та відповідності загальній базі'
-    : Д.кошик === 'разом' ? 'Загальна база й записи господарства разом — з походженням кожного запису' : 'Загальна база знань та ресурсів';
-  root.innerHTML = `<main class="frame" id="directories-screen"><div class="section-heading" style="margin:0 0 18px"><div><div class="crumbs">${господарства_вид && Д.господарство ? 'Господарства <span>›</span> ' + h(Д.господарство) + ' <span>›</span> Довідники' : 'Робочий простір консультанта'}</div><h1 class="title-xl">${заголовок}</h1><div class="section-note">${підзаголовок}</div></div>${кошики()}</div>
-  ${карантин ? `<div class="кар-оболонка">${завантаження ? вміст : К.розбір ? розбір_вид() : карантин_вид()}</div>` : `<div class="directory-shell"><aside class="directory-nav"><div class="nav-heading"><strong>Категорії</strong><div class="search-wrap"><input placeholder="Знайти довідник…" value="${h(Д.фільтр_дерева)}" oninput="фільтр_дерева(this.value)"/></div></div><div class="dir-tree">${дерево()}</div></aside>
+  const підзаголовок = 'Походження ≠ предмет перевірки ≠ придатність';
+  root.innerHTML = `<main class="frame" id="directories-screen"><div class="section-heading" style="margin:0 0 18px"><div><div class="crumbs">${господарства_вид && Д.господарство ? 'Господарства <span>›</span> ' + h(Д.господарство) + ' <span>›</span> Довідники' : 'Робочий простір консультанта'}</div><h1 class="title-xl">${заголовок}</h1><div class="section-note">${підзаголовок}</div></div></div>${кошики()}
+  ${карантин ? `<div class="кар-оболонка">${завантаження ? вміст : Д.кошик === 'журнал' ? журнал_вид() : К.розбір ? розбір_вид() : карантин_вид()}</div>` : `<div class="directory-shell"><aside class="directory-nav"><div class="nav-heading"><strong>Категорії</strong><div class="search-wrap"><input placeholder="Знайти довідник…" value="${h(Д.фільтр_дерева)}" oninput="фільтр_дерева(this.value)"/></div></div><div class="dir-tree">${дерево()}</div></aside>
   <section class="dir-workspace"><div class="dir-header"><div><div class="crumbs">${h(група)} <span>›</span> ${h(назва_довідника(Д.обраний))}</div><h1>${h(назва_довідника(Д.обраний))}</h1></div><div class="dir-header-actions">${атоми ? '' : `<button class="btn primary" onclick="відкрити_форму()">＋ Додати</button><button class="btn" onclick="відкрити_імпорт()">⇧ Імпорт</button><button class="btn" onclick="експорт(false)">⇩ Експорт</button>`}</div></div>${вміст}</section></div>`}
   <div class="fine-print"><b style="display:block;color:var(--txt);font-size:16px;margin-bottom:4px">${господарства_вид ? 'Господарська база має власного власника' : 'Дві бази збережено'}</b>${господарства_вид ? 'Зміна власного запису не переписує загальну базу та історичні операції.' : '«Разом» — спільний перегляд із походженням, а не третя база. Кожен запис має джерело, історію й сталий ідентифікатор; дані господарства в загальну базу не потрапляють.'}</div></main>${шухляда}${модаль_імпорту()}`;
 }
@@ -463,25 +504,44 @@ function render(завантаження) {
 async function маршрут_карантину() {
   const ч = location.hash.replace(/^#/, '').split('/').map(х => { try { return decodeURIComponent(х); } catch (_) { return ''; } });
   if (ч[0] === 'карантин') { await відкрити_карантин(ч[1] || К.група, true); return true; }
+  if (ч[0] === 'журнал') { await відкрити_журнал(true); return true; }
   if (ч[0] === 'розбір' && ч[1] && ч[2] && Д.схеми[ч[1]]) { Д.обраний = ч[1]; await відкрити_розбір(ч[1], ч[2], ч[3] || null, true); return true; }
   return false;
 }
 window.addEventListener('popstate', async () => {
   if (await маршрут_карантину()) return;
-  if (Д.кошик === 'карантин') { К.розбір = null; Д.кошик = 'загальна'; }
-  const з = decodeURIComponent(location.hash.replace(/^#/, ''));
-  if (з && Д.схеми[з] && з !== Д.обраний) { await обрати_довідник(з); return; }
-  render();
+  К.розбір = null; Д.шухляда = null;
+  з_адреси_каталогу();
+  render(true); await завантажити_сторінку(); render();
 });
+/* Адреса каталогу (контракт: Back/Forward і пряма адреса відновлюють довідник, подання, пошук і позицію):
+   #<довідник>?вкладка=разом&q=…&зсув=50&проблеми=1 */
+function адреса_каталогу() {
+  const п = new URLSearchParams();
+  if (Д.кошик !== 'загальна') п.set('вкладка', Д.кошик);
+  if (Д.пошук) п.set('q', Д.пошук);
+  if (Д.зсув) п.set('зсув', Д.зсув);
+  if (Д.проблеми) п.set('проблеми', '1');
+  return '#' + encodeURIComponent(Д.обраний) + (п.toString() ? '?' + п.toString() : '');
+}
+function з_адреси_каталогу() {
+  const [шлях, запит] = location.hash.replace(/^#/, '').split('?');
+  let ключ = ''; try { ключ = decodeURIComponent(шлях || ''); } catch (_) { ключ = ''; }
+  const п = new URLSearchParams(запит || '');
+  if (ключ === 'журнал') { Д.кошик = 'журнал'; return; }
+  if (['загальна', 'господарство', 'разом'].includes(п.get('вкладка'))) Д.кошик = п.get('вкладка');
+  else if (Д.кошик === 'карантин' || Д.кошик === 'журнал') Д.кошик = 'загальна';
+  if (ключ && Д.схеми[ключ]) Д.обраний = ключ;
+  Д.пошук = п.get('q') || ''; Д.зсув = Math.max(0, parseInt(п.get('зсув') || '0', 10) || 0); Д.проблеми = п.get('проблеми') === '1';
+}
 document.addEventListener('keydown', п => { if (п.key === 'Escape' && (Д.шухляда || Д.імпорт)) { Д.шухляда = null; Д.імпорт = null; render(); } });
 document.addEventListener('DOMContentLoaded', async () => {
   render(true);
   await завантажити_дерево();
   const кошик = new URLSearchParams(location.search).get('кошик');
   if (['загальна', 'господарство', 'разом'].includes(кошик)) Д.кошик = кошик;
-  const з_адреси = decodeURIComponent(location.hash.replace(/^#/, ''));
-  if (з_адреси && Д.схеми[з_адреси]) Д.обраний = з_адреси;
   if (await маршрут_карантину()) return;
+  з_адреси_каталогу();
   // Кошик з адреси: обраний довідник мусить бути видимим у ньому (інакше — перший видимий).
   const усі = Д.групи.flatMap(г => г.довідники);
   if (!усі.some(д => д.ключ === Д.обраний && видимий(д))) Д.обраний = (усі.find(видимий) || {}).ключ || Д.обраний;
@@ -683,4 +743,27 @@ async function застосувати_механічні() {
   Д.шухляда = null;
   toast(в.ok ? `Механічно виправлено записів: ${в.записів}. Старі версії лишились редакціями.` : (в.помилки || ['не вдалося']).join('; '));
   if (Д.кошик === 'карантин') await відкрити_карантин(К.група, true); else render();
+}
+
+/* ── журнал загальної бази (вкладка З2 «Журнал»): кожна подія записів — хто, коли, що й на якій підставі ── */
+async function відкрити_журнал(без_запису) {
+  Д.кошик = 'журнал'; Д.шухляда = null; К.розбір = null;
+  if (!без_запису) history.pushState(null, '', location.pathname + '#' + encodeURIComponent('журнал'));
+  render(true);
+  Д.журнал = await взяти('знання-журнал', {зсув: Д.журнал_зсув, ліміт: 50});
+  render();
+}
+async function гортати_журнал(к) {
+  Д.журнал_зсув = Math.max(0, Д.журнал_зсув + к * 50);
+  Д.журнал = await взяти('знання-журнал', {зсув: Д.журнал_зсув, ліміт: 50}); render(); window.scrollTo(0, 0);
+}
+function журнал_вид() {
+  const ж = Д.журнал;
+  if (!ж) return '<div class="info-band">Читаю журнал…</div>';
+  const результат = р => р.поле ? `${р.поле}: ${р.було ?? '—'} → ${р.стало ?? '—'}` + (р.звідки && !['вручну', 'засів'].includes(р.звідки) ? ' · ' + р.звідки : '') : (р.звідки || '—');
+  const рядки = ж.рядки.map(р => `<tr><td>${h(String(р.коли || '').slice(0, 16).replace('T', ' '))}</td><td>${h(р.хто || '—')}</td><td>${h(р.дія)}</td><td>${р.запис_є ? `<button class="text-link" onclick="перейти_до('${h(р.довідник)}','${h(р.ід)}')">${h(р.довідник_назва)} · ${h(р.запис)}</button>` : h(р.довідник_назва) + ' · ' + h(р.запис)}</td><td>${h(результат(р))}</td></tr>`).join('');
+  const сторінок = Math.max(1, Math.ceil(ж.усього / 50)), поточна = Math.floor(ж.зсув / 50) + 1;
+  return `<section class="кар"><div class="кар-заг"><h2>Журнал</h2><div class="section-note">Кожна зміна загальної бази — хто, коли, що й на якій підставі. Історія не переписується; найновіше — першим.</div></div>
+    <div class="dir-table-wrap кар-таблиця" style="margin-top:16px"><table class="dir-table" id="журнал-таблиця"><thead><tr><th>Коли</th><th>Хто</th><th>Дія</th><th>Об’єкт</th><th>Результат / підстава</th></tr></thead><tbody>${рядки || '<tr><td colspan="5" class="muted">Подій ще немає.</td></tr>'}</tbody></table></div>
+    <div class="dir-footer"><span>Показано ${ж.усього ? число(ж.зсув + 1) + '–' + число(Math.min(ж.зсув + 50, ж.усього)) : '0–0'} із ${число(ж.усього)}</span><div class="pagination"><button class="pagebtn" ${поточна <= 1 ? 'disabled' : ''} onclick="гортати_журнал(-1)" aria-label="Новіші">‹</button><span class="pagecount">${поточна} / ${сторінок}</span><button class="pagebtn" ${поточна >= сторінок ? 'disabled' : ''} onclick="гортати_журнал(1)" aria-label="Давніші">›</button></div><span>50 на сторінці</span></div></section>`;
 }

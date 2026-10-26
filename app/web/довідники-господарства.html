@@ -82,8 +82,11 @@ main.поле-екрана{background:var(--тло)}
   <nav class="а-вкладки" role="tablist">
     <button type="button" role="tab" data-куди="/довідники">Загальна база</button>
     <button type="button" role="tab" data-куди="/довідники?кошик=господарство" id="вкладка-кухні">Записи господарства</button>
-    <button type="button" role="tab" class="є" aria-selected="true">Робочі записи</button>
     <button type="button" role="tab" data-куди="/довідники?кошик=разом">Разом</button>
+    <button type="button" role="tab" data-куди="/довідники#карантин">Карантин</button>
+    <button type="button" role="tab" id="вкладка-ціни" data-розділ-вкладки="матеріали">Ціни</button>
+    <button type="button" role="tab" class="є" aria-selected="true" id="вкладка-робочі" data-розділ-вкладки="люди">Люди · техніка · інші</button>
+    <button type="button" role="tab" data-куди="/довідники#журнал">Журнал</button>
   </nav>
   <div class="редактор">
     <div><div class="сутності"><h2>Категорії</h2><div id="сутності"></div></div></div>
@@ -145,6 +148,7 @@ async function перечитати(розділ) {
   СТАН.розділи = д["розділи"] || СТАН.розділи;
   if (д["розділ"]) {
     СТАН.розділ = д["розділ"];
+    if (typeof вкладка_розділу === "function") вкладка_розділу();
     СТАН.елементи = д["елементи"] || [];
     СТАН.куди = д["куди"] || null;
   }
@@ -346,7 +350,16 @@ async function переглянути_ціни() {
 }
 $("#ціни-з-господарства").onclick = ціни_з_господарства;
 
-перечитати("люди");
+// Розділ з адреси (#матеріали — вкладка «Ціни»); інакше — «Люди».
+const РОЗДІЛ_АДРЕСИ = (() => { try { return decodeURIComponent(location.hash.slice(1)); } catch (_) { return ""; } })();
+function вкладка_розділу() {
+  const ціни = СТАН.розділ && СТАН.розділ.ключ === "матеріали";
+  document.getElementById("вкладка-ціни").classList.toggle("є", ціни);
+  document.getElementById("вкладка-робочі").classList.toggle("є", !ціни);
+}
+document.querySelectorAll('.а-вкладки [data-розділ-вкладки]').forEach(к => к.onclick = async () => {
+  await перечитати(к.getAttribute("data-розділ-вкладки")); вкладка_розділу(); });
+перечитати(РОЗДІЛ_АДРЕСИ || "люди").then(вкладка_розділу);
 </script>
 </body>
 </html>

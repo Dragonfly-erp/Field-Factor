@@ -368,6 +368,10 @@ class Сховище:
         return [dict(ід=р["ід"], дані=json.loads(р["дані"]), архів=bool(р["архів"]))
                 for р in self.з.execute(sql, арг)]
 
+    def кількість_за_пошуком(self, довідник, пошук, з_архівом=False):
+        return self.з.execute("SELECT count(*) FROM записи WHERE довідник=?" + ("" if з_архівом else " AND архів=0")
+                              + " AND малі(дані) LIKE ?", (довідник, "%" + str(пошук).lower() + "%")).fetchone()[0]
+
     def кількість(self, довідник, з_архівом=False):
         return self.з.execute("SELECT count(*) FROM записи WHERE довідник=?" +
                               ("" if з_архівом else " AND архів=0"), (довідник,)).fetchone()[0]
