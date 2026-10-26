@@ -332,10 +332,13 @@ def засів_зв_язків():
 
 
 def засів_знань():
-    """Засів розділів «Агрономічні механізми» (90, без чисел) і «Розв'язувачі» (9) — з кошика графа."""
+    """Засів розділів «Знань»: «Агрономічні механізми» (90 реєстру + 10 Constellation, без чисел) і
+    «Розв'язувачі» (9) — з кошика графа; твердження, ознаки культур, шкали, калібрування, гармонізації й
+    карта активації — зі знімка Constellation (Е3.2)."""
     from . import кошик as К
+    from . import знання_constellation as ЗК
 
-    return К.засів_знань()
+    return list(К.засів_знань()) + ЗК.засів()
 
 # ── службові записи збирача: не атоми для людини ───────────────────────────
 СЛУЖБОВІ = re.compile(
@@ -390,18 +393,18 @@ if __name__ == "__main__":
     import sys
     if "--засів" in sys.argv:
         шлях = os.path.join(os.path.dirname(os.path.dirname(__file__)), "довідники", "засів", "види_атомів.json")
-        with open(шлях, "w", encoding="utf-8") as ф:
+        with open(шлях, "w", encoding="utf-8", newline="\n") as ф:
             json.dump(засів(), ф, ensure_ascii=False, indent=0)
             ф.write("\n")
         print(шлях, засів()["записів"])
         шлях = os.path.join(os.path.dirname(шлях), "звязки_атомів.json")
-        with open(шлях, "w", encoding="utf-8") as ф:
+        with open(шлях, "w", encoding="utf-8", newline="\n") as ф:
             json.dump(засів_зв_язків(), ф, ensure_ascii=False, indent=0)
             ф.write("\n")
         print(шлях, засів_зв_язків()["записів"])
         for знімок in засів_знань():
             шлях = os.path.join(os.path.dirname(шлях), знімок["довідник"] + ".json")
-            with open(шлях, "w", encoding="utf-8") as ф:
+            with open(шлях, "w", encoding="utf-8", newline="\n") as ф:
                 json.dump(знімок, ф, ensure_ascii=False, indent=0)
                 ф.write("\n")
             print(шлях, знімок["записів"])
