@@ -123,3 +123,11 @@ html,body{font-family:"Segoe UI",Arial,system-ui,sans-serif;font-size:14px;backg
 #журнал-таблиця thead th{position:sticky;top:0;z-index:4;background:#eef3f2;cursor:default}
 #журнал-таблиця td{background:#fff}
 #журнал-таблиця td:first-child{white-space:nowrap}
+
+/* Ціни (Е2.5, вигляд З2 PRICES). */
+.ціни-носії{margin:16px 0 12px}
+#ціни-таблиця th,#ціни-таблиця td,#основи-таблиця th,#основи-таблиця td{position:static;width:auto;min-width:0;max-width:none;text-align:left;padding:9px 12px;box-shadow:none;font-size:13px;white-space:normal}
+#ціни-таблиця thead th,#основи-таблиця thead th{position:sticky;top:0;z-index:4;background:#eef3f2;cursor:default}
+#ціни-таблиця td,#основи-таблиця td{background:#fff}
+#ціни-таблиця td.num,#основи-таблиця td.num{text-align:right;white-space:nowrap}
+#ціни-таблиця tr.ціна-активна td{background:#f1f8f4}
