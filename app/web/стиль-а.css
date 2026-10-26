@@ -431,3 +431,6 @@ body.режим-перевірки .лише-перевірка{display:inline-b
 .а-журнал-г4 td.ч,.а-журнал-г4 th.ч{text-align:right;font-variant-numeric:tabular-nums}
 .а-журнал-г4 tr[data-рядок]{cursor:pointer}
 .а-журнал-г4 tr.а-розгорнуто td{background:#fafbfb;color:var(--тихий);font-size:13.5px}
+/* «Калібрування знань господарства» за Г6 (Е3.7) */
+.а-калібрування td{vertical-align:top;font-size:14px}
+.а-калібрування-дії{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
