@@ -3,7 +3,7 @@
 //   - «Атоми»: «Карта всесвіту» з «висновками», відбір за видимістю й «для рішень», колонки «Атом»,
 //     «Породжує → бере», «У господарстві»; pH сольовий — «Протокол ґрунту → Фактор поля · Ротація · Живлення»;
 //   - мережа атома показує механізми, які він активує; механізм відкривається своїм записом;
-//   - у «Розв'язувачах» немає службових позначок.
+//   - у «Розв'язувачах» (реєстр паспортів) — 9 розв'язувачів без службових позначок.
 // Потрібні: програма на 8756, Playwright і Chrome.
 //   NODE_PATH=<playwright/node_modules> node tests/check_atoms_graph_browser.js
 let chromium;
@@ -51,10 +51,11 @@ const е = encodeURIComponent;
     перевірити(/без чисел/.test(картка), "механізм відкривається своїм записом, сили — без чисел");
     await с.keyboard.press("Escape");
   }
+  // «Розв'язувачі» — реєстр паспортів (Е3.3, вигляд Г3).
   await с.evaluate(() => обрати_довідник("розвʼязувачі"));
-  await с.waitForFunction(() => document.querySelectorAll(".dir-table tbody tr").length === 9, null, { timeout: 30000 }).catch(() => {});
-  const розв = await с.evaluate(() => document.querySelector(".dir-table").innerText);
-  перевірити((await с.$$eval(".dir-table tbody tr", р => р.length)) === 9 && !/етап|\bD1\b|\bD2\b/.test(розв), "розв'язувачі: 9, без службових позначок");
+  await с.waitForFunction(() => document.querySelectorAll(".мех-ліва .мех-т tbody tr").length === 9, null, { timeout: 30000 }).catch(() => {});
+  const розв = await с.evaluate(() => document.querySelector(".мех-ліва .мех-т")?.innerText || "");
+  перевірити((await с.$$eval(".мех-ліва .мех-т tbody tr", р => р.length)) === 9 && !/етап|\bD1\b|\bD2\b/.test(розв), "розв'язувачі: 9, без службових позначок");
   перевірити(!помилки.length, "помилок сторінки немає" + (помилки.length ? ": " + помилки.join(" | ") : ""));
   await б.close();
   console.log("граф атомів: " + (погано ? "ПРОВАЛЕНО " + погано : "усе тримає"));

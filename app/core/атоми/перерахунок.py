@@ -174,7 +174,8 @@ def стан(корінь, farm, знімок_зараз=None):
     """Останній запис + чи змінився хоч один відпечаток після нього."""
     д = _читати(корінь, farm)
     записи = д.get("records") or []
-    останній = записи[-1] if записи else None
+    # Залежний перерахунок (Е3.3) не робить розрахунок свіжим: міряємо від останнього повного.
+    останній = next((р for р in reversed(записи) if р.get("type", ПЕРЕРАХУНОК) in (ПЕРЕРАХУНОК, ЗАКРИТТЯ_СЕЗОНУ)), None)
     зараз = відпечатки(корінь, farm)
     змінилось = []
     if останній:
@@ -184,7 +185,8 @@ def стан(корінь, farm, знімок_зараз=None):
         if знімок_зараз and останній.get("input_snapshot_id") and знімок_зараз != останній["input_snapshot_id"]:
             змінилось.append("input_snapshot")
     return {"schema": "fieldfactor.recalculation-state/v1", "version": К.ВЕРСІЯ,
-            "last": останній, "records": len(записи), "current_fingerprints": зараз,
+            "last": останній, "last_any": записи[-1] if записи else None,
+            "records": len(записи), "current_fingerprints": зараз,
             "current_input_snapshot_id": знімок_зараз,
             "fresh": bool(останній) and not змінилось, "changed_since_last": змінилось,
             "state": ("NEVER_RECALCULATED_BY_THE_JOURNAL" if not останній else

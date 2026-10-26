@@ -166,3 +166,9 @@ html,body{font-family:"Segoe UI",Arial,system-ui,sans-serif;font-size:14px;backg
 .мех-тв.конфлікт{border-left-color:#c8795f}
 .мех-дії{display:flex;gap:12px;align-items:center;margin-top:14px}
 .мех-дії .text-link{border:0;background:none;padding:0;font-weight:600;cursor:pointer}
+/* Реєстр паспортів розв'язувачів за Г3 (Е3.3) */
+.пасп-шапка{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.пасп-шапка h3{margin:0}
+.пасп-бере{margin:4px 0 8px;border:1px solid #eef2f3}
+.пасп-бере td{cursor:default}
+.пасп-бере td.num{white-space:nowrap}
