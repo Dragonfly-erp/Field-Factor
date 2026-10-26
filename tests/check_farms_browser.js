@@ -63,6 +63,9 @@ const ТЕКА = process.argv[2] || require("os").tmpdir();
     await с.mouse.click(р.x + р.width / 2, р.y + р.height / 2);
     await с.waitForTimeout(400);
     перевірити(/пн\. ш\./.test(await с.textContent("#місце-координати")), `${ш}: 02 клік по карті ставить точку`);
+    // Перелік областей приходить запитом: чекати, доки він ляже (або поле вимкнеться), а не читати «читаю перелік…».
+    await с.waitForFunction(() => { const е = document.getElementById("місце-область"); return е.disabled || е.options.length > 1; },
+      null, { timeout: 30000 });
     if (await с.$eval("#місце-область", е => !е.disabled)) {
       const код = await с.$eval("#місце-область", е => [...е.options].find(о => о.textContent === "Житомирська область").value);
       await с.selectOption("#місце-область", код);

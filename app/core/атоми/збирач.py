@@ -67,6 +67,88 @@ from .полиці import НАЗВИ_ДІЙ
     "FIELD_CONTEXT_ATTRIBUTES": ("склад", "ознаки поля для матриці умов"),
 }
 
+# ── доказ за змістом ───────────────────────────────────────────────────────
+# Пункт оцінки, що не несе власного числа, спирається на свої факти — за назвою, а не на «перший факт
+# напряму»: перший залежав від порядку ключів виробника, і після повного перерахунку 26.10.2026 доказом
+# ущільнення стали операції обробітку, а фактом повернення культури — кількість попередників (аудит 26.10).
+# Ключ — початок `what` пункту або елемент живлення; значення — назви атомів спостережень і названих
+# відсутніх входів того самого поле-сезону. Немає таких атомів — пункт стоїть на власному «невідомо».
+ФАКТИ_ПУНКТУ = (
+    ("actual soil compaction", ("bulk_density_measured",)),
+    ("machinery traffic intensity and load", ("запис проходів техніки",)),
+    ("frequent inversion tillage across recorded history",
+     ("operations", "seasons_with_a_tillage_record_up_to_this_season")),
+    ("unbroken run of the same crop", ("predecessors_most_recent_first",)),
+    ("distance back to the previous appearance", ("predecessors_most_recent_first",)),
+    ("soil acidity state", ("ph_kcl", "ph_water", "exchangeable_acidity_percent_of_cec")),
+    ("whether soil reaction limited or helped THIS season", ("ph_kcl", "protocol_date")),
+    ("whether soil nutrition limited or helped THIS season",
+     ("measured · P_Bray", "measured · K", "measured · S", "measured · Mg", "protocol_date")),
+    ("N", ("applied_kg_per_ha · N",)),
+    ("P", ("measured · P_Bray", "applied_kg_per_ha · P2O5")),
+    ("K", ("measured · K", "applied_kg_per_ha · K2O")),
+    ("Mg", ("measured · Mg", "applied_kg_per_ha · Mg")),
+    ("S", ("measured · S", "applied_kg_per_ha · S")),
+    ("within-field heterogeneity", ("measured_soil_zones", "zones_declared_in_the_soil_summary")),
+    ("material measured heterogeneity between soil zones", ("measured_soil_zones",)),
+    ("measured zones are close to each other", ("measured_soil_zones",)),
+    ("whether disease or pest pressure occurred this season", ("спостереження скаутингу",)),
+    ("how much yield the protection programme saved or lost", ("ціль і результат кожної обробки",)),
+    ("a protection programme is documented for this season", ("pesticide_events", "distinct_modes_of_action")),
+    ("field-wide resistance outlook across the recorded years", ("distinct_modes_of_action",)),
+    ("the hybrid or variety actually sown is documented", ("hybrid_recorded",)),
+    ("hybrid or variety suitability", ("hybrid_recorded",)),
+    ("the yield effect of the genotype", ("hybrid_recorded",)),
+    ("the recorded hybrid outperformed", ("hybrid_recorded",)),
+    ("orientative diagnostic contribution of the recorded", ("hybrid_recorded", "записана норма висіву")),
+    ("the yield effect of the recorded seeding rate", ("записана норма висіву",)),
+    ("suitability of the recorded seeding rate", ("записана норма висіву",)),
+    ("observed performance contrast of this crop", ("this_season_c_ha", "median_of_other_seasons_c_ha")),
+    ("whether this crop suits this field", ("seasons_of_this_crop_on_this_field",)),
+    ("excess water penalty", ("critical_phase_eta_etc", "whole_season_eta_etc")),
+    ("modelled water pressure without a local yield gap", ("critical_phase_eta_etc", "whole_season_eta_etc")),
+    ("no critical-phase water deficit", ("critical_phase_eta_etc",)),
+    ("no excess over the reference peers", ("whole_season_eta_etc",)),
+)
+# Власні числа пункту, що мають свій вид атома (решта чисел пункту — службові межі й прапорці).
+ЧИСЛА_ПУНКТУ = ("inversion_seasons",)
+# Грошовий запис напряму — на фактах своєї причини чи дії (ключ — cause_id, action_id або складова D1).
+ФАКТИ_ГРОШЕЙ = {
+    "cause.soil_acidity_constraint": ("ph_kcl", "ph_water", "exchangeable_acidity_percent_of_cec"),
+    "action.liming": ("ph_kcl", "ph_water", "exchangeable_acidity_percent_of_cec"),
+    "state.soil_nutrient_supply": ("measured · P_Bray", "measured · K", "measured · S", "measured · Mg"),
+    "action.adjust_nitrogen_rate": ("applied_kg_per_ha · N",),
+    "action.correct_phosphorus": ("measured · P_Bray", "applied_kg_per_ha · P2O5"),
+    "action.correct_potassium": ("measured · K", "applied_kg_per_ha · K2O"),
+    "action.correct_magnesium": ("measured · Mg", "applied_kg_per_ha · Mg"),
+    "action.correct_sulfur": ("measured · S", "applied_kg_per_ha · S"),
+    "cause.water_stress": ("critical_phase_eta_etc", "whole_season_eta_etc"),
+    "cause.rotation_biological_pressure": ("predecessors_most_recent_first",),
+    "cause.inversion_tillage_structure_degradation": ("operations", "seasons_with_a_tillage_record_up_to_this_season"),
+    "GENOTYPE": ("hybrid_recorded",), "action.select_hybrid": ("hybrid_recorded",),
+    "SEEDING_DENSITY": ("записана норма висіву",), "action.adjust_seeding_rate": ("записана норма висіву",),
+    "effect.d1.hybrid_and_seeding_rate": ("hybrid_recorded", "записана норма висіву"),
+}
+
+
+def _за_назвами(назви, кандидати):
+    """Атоми з тими назвами — у порядку назв, без повторів."""
+    вихід, бачив = [], set()
+    for назва in назви:
+        for а in кандидати:
+            if а["name"] == назва and а["id"] not in бачив:
+                бачив.add(а["id"])
+                вихід.append(а)
+    return вихід
+
+
+def _факти_пункту(д, кандидати):
+    ключ = str(д.get("what") or д.get("element") or "")
+    for початок, назви in ФАКТИ_ПУНКТУ:
+        if ключ == початок or (len(початок) > 3 and ключ.startswith(початок)):
+            return _за_назвами(назви, кандидати)
+    return []
+
 
 class Збірка:
     """Накопичувач атомів і тлумачень одного поля."""
@@ -131,7 +213,7 @@ def _сезонний_результат(зб, payload, с):
                    довіра="B" if зн.get("actual_yield_t_ha") is not None else None,
                    джерело_поняття="MEM_D_YIELD_PERFORMANCE")
     еталон = None
-    for к, v in зн.items():
+    for к, v in sorted(зн.items()):
         if "reference" in к and к.endswith("_t_ha") and _число(v) is not None:
             еталон = зб.атом(адреса_=адр, родина="урожайність", назва="еталон досяжного (%s)" % к,
                              значення=_число(v), одиниця="т/га", origin=К.МОДЕЛЬ,
@@ -169,14 +251,17 @@ def val_state(вал):
 
 # ── напрями ────────────────────────────────────────────────────────────────
 def _факти_спостереження(зб, адр, н, спост, родина, origin_типово, джерело):
-    """Скалярні й вкладені числа спостереження → атоми. Повертає список атомів."""
+    """Скалярні й вкладені числа спостереження → атоми. Повертає список атомів.
+
+    Ключі — за абеткою: виробник у пам'яті й архів оцінок (`sort_keys`) віддають їх у різному порядку,
+    а кошик мусить бути той самий, звідки б його не зібрали."""
     зроблені = []
     origin = _походження(спост.get("origin_type"), origin_типово)
-    for к, v in спост.items():
+    for к, v in sorted(спост.items()):
         if к in СЛУЖБОВІ:
             continue
         if isinstance(v, dict):
-            for к2, v2 in v.items():
+            for к2, v2 in sorted(v.items()):
                 if isinstance(v2, (int, float, str)) and not isinstance(v2, bool):
                     зроблені.append(зб.атом(адреса_=адр, родина=родина,
                                              назва="%s · %s" % (к, к2),
@@ -205,7 +290,9 @@ def _факти_спостереження(зб, адр, н, спост, род�
     return зроблені
 
 
-def _тлумачення_доказів(зб, адр, н, факти):
+def _тлумачення_доказів(зб, адр, н, кандидати):
+    """Пункти оцінки (плюс, мінус, нуль, невідомо) → тлумачення на своїх атомах: власні числа пункту
+    (виміряне, показники, `ЧИСЛА_ПУНКТУ`) і факти, названі для пункту в `ФАКТИ_ПУНКТУ`."""
     ключ = н["direction_key"]
     джерело = _джерело_напряму(н)
     for список, знак in ЗНАК_СПИСКУ.items():
@@ -222,17 +309,33 @@ def _тлумачення_доказів(зб, адр, н, факти):
                                     джерело_поняття=ПОНЯТТЯ_НАПРЯМУ.get(ключ)))
             інд = д.get("indicators")
             if isinstance(інд, dict):
-                for к, v in інд.items():
+                # Головний показник («indicator.…») — першим; невиміряний головний показник — «невідомо», не пропуск.
+                for к, v in sorted(інд.items(), key=lambda кv: (not str(кv[0]).startswith("indicator."), str(кv[0]))):
                     if _число(v) is not None:
                         свої.append(зб.атом(адреса_=адр, родина=РОДИНА_НАПРЯМУ[ключ], назва=str(к),
                                             значення=_число(v), origin=_походження(н.get("evidence_origin"), К.МОДЕЛЬ),
                                             джерело=джерело, довіра=_довіра(н),
                                             джерело_поняття=ПОНЯТТЯ_НАПРЯМУ.get(ключ)))
+                    elif v is None and str(к).startswith("indicator."):
+                        свої.append(зб.атом(адреса_=адр, родина=РОДИНА_НАПРЯМУ[ключ], назва=str(к), значення=None,
+                                            origin=К.ПРИПУЩЕННЯ, джерело=джерело,
+                                            джерело_поняття=ПОНЯТТЯ_НАПРЯМУ.get(ключ)))
+            for к in ЧИСЛА_ПУНКТУ:
+                v = д.get(к)
+                # Виробник дає перелік років («сезони з оранкою: 2022, 2024») — атом несе їх кількість, роки — у примітці.
+                число = float(len(v)) if isinstance(v, list) else _число(v)
+                if число is not None:
+                    свої.append(зб.атом(адреса_=адр, родина=РОДИНА_НАПРЯМУ[ключ], назва=к, значення=число,
+                                        origin=_походження(н.get("evidence_origin"), К.ЗАПИСАНО),
+                                        джерело=джерело, довіра=_довіра(н),
+                                        примітка=", ".join(str(х) for х in v) if isinstance(v, list) else None,
+                                        джерело_поняття=ПОНЯТТЯ_НАПРЯМУ.get(ключ)))
+            свої += [а for а in _факти_пункту(д, кандидати) if а["id"] not in {с["id"] for с in свої}]
             if not свої:
-                свої = факти[:1] or [зб.атом(адреса_=адр, родина=РОДИНА_НАПРЯМУ[ключ],
-                                             назва=str(д.get("what") or д.get("element") or ключ),
-                                             значення=None, origin=К.ПРИПУЩЕННЯ, джерело=джерело,
-                                             джерело_поняття=ПОНЯТТЯ_НАПРЯМУ.get(ключ))]
+                свої = [зб.атом(адреса_=адр, родина=РОДИНА_НАПРЯМУ[ключ],
+                                назва=str(д.get("what") or д.get("element") or ключ),
+                                значення=None, origin=К.ПРИПУЩЕННЯ, джерело=джерело,
+                                джерело_поняття=ПОНЯТТЯ_НАПРЯМУ.get(ключ))]
             поріг = д.get("threshold")
             база = ("поріг %s (%s)" % (поріг, д.get("threshold_authority")) if поріг is not None
                     else М.укр(д.get("violation_step")) or М.укр(d_base(д)) or "правило напряму %s" % ключ)
@@ -257,7 +360,18 @@ def n_or(н):
     return н
 
 
-def _гроші_напряму(зб, адр, н, факти):
+def _опора_грошей(зб, адр, ключ, джерело, кандидати, ключі_причини, назва):
+    """Атоми грошового запису: факти його причини чи дії (`ФАКТИ_ГРОШЕЙ`); немає — власне «невідомо»."""
+    for к in ключі_причини:
+        if к in ФАКТИ_ГРОШЕЙ:
+            атоми = _за_назвами(ФАКТИ_ГРОШЕЙ[к], кандидати)
+            if атоми:
+                return атоми
+    return [зб.атом(адреса_=адр, родина=РОДИНА_НАПРЯМУ[ключ], назва=str(назва), значення=None,
+                    origin=К.ПРИПУЩЕННЯ, джерело=джерело)]
+
+
+def _гроші_напряму(зб, адр, н, кандидати):
     ключ = н["direction_key"]
     джерело = _джерело_напряму(н)
     for е in н.get("effect_estimates") or []:
@@ -279,9 +393,9 @@ def _гроші_напряму(зб, адр, н, факти):
             фіз = -фіз
         суворо = bool(е.get("is_strictly_attributed"))
         зб.тлумачення_(
-            атоми=факти[:1] or [зб.атом(адреса_=адр, родина=РОДИНА_НАПРЯМУ[ключ],
-                                         назва=str(е.get("cause_id") or ключ), значення=None,
-                                         origin=К.ПРИПУЩЕННЯ, джерело=джерело)],
+            атоми=_опора_грошей(зб, адр, ключ, джерело, кандидати,
+                                (е.get("cause_id"), е.get("component"), е.get("effect_claim_id")),
+                                е.get("cause_id") or ключ),
             знак=К.МІНУС if (фіз or 0) < 0 else К.ЗНАК_НЕВІДОМИЙ,
             умова="оцінка внеску причини «%s»" % str(е.get("cause_id") or "—").replace("cause.", "").replace("state.", "").replace("_", " "),
             база="авторитет відгуку %s" % str(е.get("authority") or "").replace("app/core/фактор_поля/params/", "") if е.get("authority") else "авторитет відгуку",
@@ -294,9 +408,10 @@ def _гроші_напряму(зб, адр, н, факти):
     for с in н.get("strict_historical_attributions") or []:
         if not isinstance(с, dict):
             continue
-        грн = next((_число(v) for к, v in с.items() if "uah" in к and _число(v) is not None), None)
-        тон = next((_число(v) for к, v in с.items() if к.endswith("t_ha") and _число(v) is not None), None)
-        зб.тлумачення_(атоми=atoms_or(факти, зб, адр, ключ, джерело, с), знак=К.МІНУС,
+        грн = next((_число(v) for к, v in sorted(с.items()) if "uah" in к and _число(v) is not None), None)
+        тон = next((_число(v) for к, v in sorted(с.items()) if к.endswith("t_ha") and _число(v) is not None), None)
+        зб.тлумачення_(атоми=_опора_грошей(зб, адр, ключ, джерело, кандидати, (с.get("cause_id"),),
+                                           с.get("cause_id") or ключ), знак=К.МІНУС,
                        умова="сувора бронь причини %s" % (с.get("cause_id") or "—"),
                        база="канонічний леджер P2", метод="P2 strict attribution", довіра="B",
                        джерело=джерело, напрям=ключ, тип_грошей=К.СУВОРА_ІСТОРИЧНА,
@@ -315,9 +430,8 @@ def _гроші_напряму(зб, адр, н, факти):
         назва_дії = НАЗВИ_ДІЙ.get(дія) or дія or М.укр(str(
             сц.get("label") or сц.get("component") or сц.get("channel") or "сценарій"))
         зб.тлумачення_(
-            атоми=факти[:1] or [зб.атом(адреса_=адр, родина=РОДИНА_НАПРЯМУ[ключ],
-                                         назва=назва_дії, значення=None,
-                                         origin=К.ПРИПУЩЕННЯ, джерело=джерело)],
+            атоми=_опора_грошей(зб, адр, ключ, джерело, кандидати,
+                                (сц.get("action_id"), сц.get("component"), сц.get("blocking_component")), назва_дії),
             # Умовний сценарій — це МОЖЛИВІСТЬ, не стан поля: знак тут
             # означає напрям можливої зміни, і це видно в сенсі грошей.
             знак=К.ПЛЮС if (фіз or 0) > 0 else (К.МІНУС if (фіз or 0) < 0 else К.ЗНАК_НЕВІДОМИЙ),
@@ -332,19 +446,13 @@ def n_scen(н):
     return [сц for сц in (н.get("conditional_scenarios") or []) if isinstance(сц, dict)]
 
 
-def atoms_or(факти, зб, адр, ключ, джерело, с):
-    return факти[:1] or [зб.атом(адреса_=адр, родина=РОДИНА_НАПРЯМУ[ключ],
-                                  назва=str(с.get("cause_id") or ключ), значення=None,
-                                  origin=К.ПРИПУЩЕННЯ, джерело=джерело)]
-
-
 def _знайти_грн(д, глибина=0):
     if глибина > 2 or not isinstance(д, dict):
         return None
-    for к, v in д.items():
+    for к, v in sorted(д.items()):
         if "uah" in к.lower() and _число(v) is not None and "field" not in к:
             return _число(v)
-    for к, v in д.items():
+    for к, v in sorted(д.items()):
         if isinstance(v, dict) and к in ("valuation", "money", "gross", "central_valuation", "money_valuation"):
             з = _знайти_грн(v, глибина + 1)
             if з is not None:
@@ -377,7 +485,7 @@ def _d1(зб, адр, н):
                                     ("genotype_bipolar_2x2", "гібрид / сорт")):
         м = ka.get(назва_матриці) or {}
         for полюс in ("past", "future"):
-            for походж, кл in (м.get(полюс) or {}).items():
+            for походж, кл in sorted((м.get(полюс) or {}).items()):
                 if not isinstance(кл, dict):
                     continue
                 джерело_мод = кл.get("evidence_registry_version") or кл.get("model_version") or "D1"
@@ -406,10 +514,7 @@ def _d1(зб, адр, н):
     р = (ka.get("rate_expert_response") or {}).get("seed_resource_loss") or {}
     if р:
         грн = _число(р.get("loss_uah_ha"))
-        норма = зб.атом(адреса_=адр, родина="практика", назва="записана норма висіву",
-                        значення=_число(р.get("recorded_rate")), одиниця=р.get("recorded_basis"),
-                        origin=К.ЗАПИСАНО, джерело="журнал операцій · D1", довіра="B",
-                        джерело_поняття="MEM_E_MANAGEMENT_RESPONSE")
+        норма = зб.атом(**_норма_d1(адр, р))
         зб.тлумачення_(атоми=[норма], знак=К.МІНУС if грн is not None else К.ЗНАК_НЕВІДОМИЙ,
                        умова=str(р.get("label") or "перевитрата посівного матеріалу"),
                        база="верхня межа експертного орієнтира норми", метод="D1 seed resource (DEC-049)",
@@ -442,7 +547,7 @@ def _d2(зб, адр, н):
                        джерело=str(j.get("window_profile_id") or "D2"), напрям="sowing",
                        причина_відсутності="; ".join(j.get("why_not_established") or []) or None
                        if кл in (None, "UNKNOWN") else None)
-    for кл_назва, кл in (пр.get("cells") or {}).items():
+    for кл_назва, кл in sorted((пр.get("cells") or {}).items()):
         if not isinstance(кл, dict):
             continue
         грн = _число(кл.get("value_uah_per_ha"))
@@ -461,13 +566,25 @@ def _d2(зб, адр, н):
                        причина_відсутності=(кл.get("reason_text") or кл.get("reason")) if грн is None and тон is None else None)
 
 
-def _невідомі_входи(зб, адр, н):
+def _норма_d1(адр, р):
+    """Параметри атома записаної норми висіву з ресурсного читання D1 (`seed_resource_loss`)."""
+    return dict(адреса_=адр, родина="практика", назва="записана норма висіву",
+                значення=_число(р.get("recorded_rate")), одиниця=р.get("recorded_basis"),
+                origin=К.ЗАПИСАНО, джерело="журнал операцій · D1", довіра="B",
+                джерело_поняття="MEM_E_MANAGEMENT_RESPONSE")
+
+
+def _невідомі_входи(зб, адр, н, лише_побудувати=False):
+    """Атоми названих відсутніх входів; `лише_побудувати` — без запису в збірку (кандидати доказів)."""
     ключ = н["direction_key"]
+    вихід = []
     for код in н.get("missing_inputs") or []:
         родина, назва = НАЗВА_ВХОДУ.get(str(код), (РОДИНА_НАПРЯМУ[ключ], str(код)))
-        зб.атом(адреса_=адр, родина=родина, назва=назва, значення=None, origin=К.ПРИПУЩЕННЯ,
-                джерело="названий відсутній вхід · %s" % ключ, примітка=str(код),
-                джерело_поняття=ПОНЯТТЯ_НАПРЯМУ.get(ключ))
+        п = dict(адреса_=адр, родина=родина, назва=назва, значення=None, origin=К.ПРИПУЩЕННЯ,
+                 джерело="названий відсутній вхід · %s" % ключ, примітка=str(код),
+                 джерело_поняття=ПОНЯТТЯ_НАПРЯМУ.get(ключ))
+        вихід.append(К.атом(**п) if лише_побудувати else зб.атом(**п))
+    return вихід
 
 
 def _напрям(зб, payload, с, н):
@@ -482,8 +599,14 @@ def _напрям(зб, payload, с, н):
         if isinstance(спост, dict):
             факти += _факти_спостереження(зб, адр, н, спост, родина,
                                           _походження(н.get("evidence_origin"), К.ЗАПИСАНО), джерело)
-    _тлумачення_доказів(зб, адр, н, факти)
-    _гроші_напряму(зб, адр, н, факти)
+    # Кандидати доказів: факти спостережень, названі відсутні входи й записана норма D1 — ті самі атоми,
+    # що збірка запише нижче (`_невідомі_входи`, `_d1`), тож тлумачення не посилається на неіснуючий атом.
+    кандидати = факти + _невідомі_входи(зб, адр, н, лише_побудувати=True)
+    ресурс = ((н.get("component_assessments") or {}).get("rate_expert_response") or {}).get("seed_resource_loss")
+    if ключ == "hybrid" and ресурс:
+        кандидати.append(К.атом(**_норма_d1(адр, ресурс)))
+    _тлумачення_доказів(зб, адр, н, кандидати)
+    _гроші_напряму(зб, адр, н, кандидати)
     if ключ == "hybrid":
         _d1(зб, адр, н)
     if ключ == "sowing":
@@ -501,7 +624,7 @@ def з_компаса(зб, payload, картка_поля):
     if not картка_поля:
         return
     адр = _адреса(payload, None)
-    for вісь, в in (картка_поля.get("radar_A") or {}).items():
+    for вісь, в in sorted((картка_поля.get("radar_A") or {}).items()):
         if not isinstance(в, dict) or вісь not in РОДИНА_ОСІ:
             continue
         зб.атом(адреса_=адр, родина=РОДИНА_ОСІ[вісь], назва="радар А · %s" % вісь,
