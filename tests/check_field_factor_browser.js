@@ -64,6 +64,15 @@ const api = д => АДРЕСА + "/api/" + encodeURIComponent(д);
       await с.evaluate(() => закрити_шухляду());
     }
   }
+  // «Як визначено впевненість?» у «Розборі причин» (контракт 21.10, Е4.1).
+  const кнопка = await с.$("button:has-text('Як визначено впевненість?')");
+  if (!кнопка) проблеми.push("немає кнопки «Як визначено впевненість?»");
+  else {
+    await кнопка.click();
+    const заголовок = await с.evaluate(() => document.querySelector(".drawer h2")?.innerText || "");
+    if (!/Як визначено впевненість/.test(заголовок)) проблеми.push("шухляда впевненості не відкрилась");
+    await с.evaluate(() => закрити_шухляду());
+  }
   if (process.argv[2]) await с.screenshot({ path: process.argv[2] + "/фактор_поля.png", fullPage: true });
   await б.close();
   проблеми.push(...помилки.map(е => "помилка сторінки: " + е));

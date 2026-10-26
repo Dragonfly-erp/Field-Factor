@@ -278,6 +278,7 @@ function reasonBox(arr, bad) {
 function відкрити_шухляду(i) { С.шухляда = i; render(); }
 function закрити_шухляду(подія) { if (!подія || подія.target.classList.contains('overlay')) { С.шухляда = null; render(); } }
 function шухляда_html(card) {
+  if (С.шухляда === 'впевненість') return впевненість_html();
   if (С.шухляда === null || !card) return '';
   const p = card.panels[С.шухляда];
   if (!p) return '';
@@ -289,6 +290,17 @@ function шухляда_html(card) {
   ${p.bring ? `<div class="drawer-section"><h3>${h(p.bring_label || 'Що принести')}</h3><div style="font-size:13px;line-height:1.7;color:#53684B">${h(p.bring)}</div></div>` : ''}
   <div class="drawer-section"><h3>З чого складено</h3>${атоми || '<div class="muted">атомів із значенням для цієї оцінки немає</div>'}${д.comparison_base ? `<div class="mini-source">◧ База порівняння: ${h(д.comparison_base)}</div>` : ''}${p.money_type_label ? `<div class="mini-source">◧ Вид грошей: ${h(p.money_type_label)}${д.money_type_meaning ? ' — ' + h(д.money_type_meaning) : ''}</div>` : ''}</div>
   <div class="drawer-alert">Гроші напрямів між собою не складаються; «немає даних» не дорівнює нулю.</div></div>
+  <div class="drawer-footer"><button class="btn primary" onclick="закрити_шухляду()">Зрозуміло</button></div></aside></div>`;
+}
+
+/* «Як визначено впевненість?» (контракт 21.10, Е4.1): звідки висока й низька впевненість у плитках і складових. */
+function впевненість_html() {
+  const ряд = (н, т) => `<div class="mini-source"><b>${h(н)}</b> — ${h(т)}</div>`;
+  return `<div class="overlay" onclick="закрити_шухляду(event)"><aside class="drawer"><div class="drawer-head"><div><span class="section-kicker">Як читати картки</span><h2>Як визначено впевненість</h2></div><button class="icon-btn" onclick="закрити_шухляду()">×</button></div><div class="drawer-body">
+  <div class="drawer-section"><h3>Звідки береться</h3><div style="font-size:13px;line-height:1.7;color:#53684B">Впевненість кожної складової — від сили доказу напряму на цьому полі: скільки сезонів і полів господарства підтримують оцінку, чи є виміри на самому полі, чи лише модель або перенесене з літератури.</div></div>
+  <div class="drawer-section"><h3>Висока й низька</h3>${ряд('Висока', 'сильний або середній доказ: виміряно чи записано на цьому полі й підтверджено сезонами господарства — суцільна плитка')}${ряд('Низька', 'слабкий доказ: модель, реаналіз, перенесене з літератури чи припущення за браком запису — штрихована плитка')}${ряд('Немає даних', 'оцінки немає, і це не нуль: у складовій видно, що принести, щоб вона з’явилась')}</div>
+  <div class="drawer-section"><h3>Плитки 2×2</h3><div style="font-size:13px;line-height:1.7;color:#53684B">Рядки — плюс і мінус, колонки — висока й низька впевненість. Клітинка бере один вид грошей картки: історію сезону, коли вона є, інакше — можливість наступного. Гроші різних карток між собою не складаються.</div></div>
+  <div class="drawer-alert">Впевненість — не рекомендація: вона каже, наскільки оцінці можна вірити, а не що робити.</div></div>
   <div class="drawer-footer"><button class="btn primary" onclick="закрити_шухляду()">Зрозуміло</button></div></aside></div>`;
 }
 
@@ -331,7 +343,7 @@ ${sectionTitle('02', 'Загальне по полю', 'Єдиний конте�
 ${contextCards()}
 <div id="пояснення"></div>${sectionTitle('03', 'Пояснення: ' + (fac ? fac.name : ''), 'Від грошей до фактів', `<span class="section-note">${fac ? fac.panels.length : 0} складових · активний напрям</span>`)}
 ${панелі}
-${sectionTitle('04', 'Розбір причин', 'Що підтримує результат і що його погіршує', '<span class="section-note">Лише про результат цього сезону; можливості наступного — у складових</span>')}
+${sectionTitle('04', 'Розбір причин', 'Що підтримує результат і що його погіршує', '<span class="section-note">Лише про результат цього сезону; можливості наступного — у складових</span> <button class="btn small" onclick="відкрити_шухляду(\'впевненість\')">Як визначено впевненість?</button>')}
 ${причини}
 <div class="fine-print">Тексти пояснень складено за шаблонами довідника «Тексти пояснень» без штучного інтелекту. Гроші — валова оцінка в гривнях на гектар, не чистий прибуток; оцінки напрямів між собою не складаються.</div></main>${шухляда_html(fac)}`;
 }
