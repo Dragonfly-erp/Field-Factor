@@ -71,3 +71,40 @@ html,body{font-family:"Segoe UI",Arial,system-ui,sans-serif;font-size:14px;backg
 .ознаки-список dt{margin:0;color:#7B8A73}.ознаки-список dd{margin:0;font-weight:750;line-height:1.4}
 .ознаки-деталі .pill{white-space:nowrap}
 .ознаки-підпис{font-size:11px;margin:0;padding:8px 11px}
+
+/* Карантин і розбір запису (Е2.3, вигляд З2 «Карантин · розбір за причиною», «Розбір»). */
+.кар-оболонка{margin-top:4px}
+.кар{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px 22px}
+.кар-заг h2,.розбір-заг h2{font:700 24px/1.2 "Segoe UI",Arial,sans-serif;margin:0 0 4px;color:var(--txt)}
+.кар-картки{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px;margin:18px 0 12px}
+.кар-картка{text-align:left;border:1px solid var(--border);border-radius:8px;background:#fff;padding:12px 13px;display:flex;flex-direction:column;gap:3px;cursor:pointer;min-height:84px}
+.кар-картка strong{font-size:22px;color:var(--txt)}
+.кар-картка span{font-size:12px;color:var(--txt)}
+.кар-картка small{font-size:11px;color:var(--muted)}
+.кар-картка.active{border-color:#2f7f73;background:#eef6f4;box-shadow:inset 0 0 0 1px #2f7f73}
+.кар-примітка{border-left:3px solid #2f7f73;background:#f3f7f6;padding:9px 12px;font-size:12px;color:var(--txt2);margin-bottom:14px}
+.кар-панель{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.кар-панель h3{margin:0;font-size:16px;color:var(--txt)}
+.кар-панель .search-wrap{width:260px}
+.кар-панель .sep{flex:1}
+.кар-правило{font-size:12px;color:var(--txt2);margin:8px 0 10px}
+.кар-таблиця{max-height:62vh;overflow:auto}
+.кар-таблиця .text-link{border:0;background:none;padding:0;color:#1f6f63;font-weight:600;cursor:pointer;text-align:left}
+.кар-рядок-обраний td{background:#fff8e1!important}
+.кар-підсумок{font-size:12px;margin:8px 0 0}
+.кар-пара .кар-різне td{background:#fff8e1}
+.кар-було{font-family:Consolas,monospace}
+.розбір-заг{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.розбір-кроки{display:flex;gap:8px;margin:16px 0}
+.розбір-кроки span{font-size:12px;padding:6px 10px;border-radius:6px;background:#eef3f2;color:var(--txt2)}
+.розбір-кроки span.on{background:#1f7a6e;color:#fff}
+.розбір-сітка{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.розбір-картка{border:1px solid var(--border);border-radius:10px;padding:16px 18px;background:#fff;margin-bottom:14px}
+.розбір-картка h3{margin:0 0 12px;font-size:17px;color:var(--txt)}
+.розбір-сире{background:#f3f6f6;border-radius:8px;padding:12px;font-size:12px;max-height:220px;overflow:auto;white-space:pre-wrap}
+.розбір-дії{display:flex;gap:8px;margin-top:14px}
+@media (max-width:1100px){.розбір-сітка{grid-template-columns:1fr}}
+#карантин-таблиця th,#карантин-таблиця td{position:static;width:auto;min-width:0;max-width:none;text-align:left;padding:9px 12px;box-shadow:none;font-size:13px;white-space:normal}
+#карантин-таблиця thead th{position:sticky;top:0;z-index:4;background:#eef3f2;cursor:default}
+#карантин-таблиця td{background:#fff}
+#карантин-таблиця td.num,#карантин-таблиця th.num{text-align:right;width:56px}
