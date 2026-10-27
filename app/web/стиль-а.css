@@ -439,3 +439,7 @@ body.режим-перевірки .лише-перевірка{display:inline-b
 /* «Калібрування знань господарства» за Г6 (Е3.7) */
 .а-калібрування td{vertical-align:top;font-size:14px}
 .а-калібрування-дії{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.погода-06-шапка{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.погода-06-кнопки{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.погода-06-кнопки select.а-кн{height:auto;width:auto;display:inline-block;margin:0}
+.погода-06-svg{display:block;width:100%;height:auto}
