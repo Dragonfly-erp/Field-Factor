@@ -311,13 +311,13 @@ table.з td.ж{font-weight:700}
 .шари{display:grid;grid-template-columns:repeat(5,1fr);gap:1.1mm;margin-top:.8mm}
 .ш{background:#fff;border:.25mm solid #dbe2dc;border-radius:1.8mm;border-top-width:.9mm;padding:1.4mm 1.1mm 1.1mm;height:49.4mm;display:flex;flex-direction:column}
 .ш h4{font-size:9pt;font-weight:700;color:#1e4a36;padding-left:.2mm}
-.ш .мк{height:13mm;display:flex;align-items:center;justify-content:center;margin:.8mm 0}
-.ш .мк img{max-width:94%;max-height:13mm}
+.ш .мк{height:11.4mm;display:flex;align-items:center;justify-content:center;margin:.6mm 0}
+.ш .мк img{max-width:94%;max-height:11.4mm}
 .ш .оп{font-size:6.8pt;color:#4d5a52;line-height:1.3;min-height:6.6mm;padding-bottom:1.1mm;border-bottom:.2mm solid #e3e9e3}
 .ш .дж{font-size:7.7pt;font-weight:600;margin-top:1mm}
 .ш .р2{font-size:7.7pt;margin-top:.5mm}
 .ш .р3{font-size:7pt;color:#5d6a62;margin-top:1mm}
-.ш .вага{margin-top:auto;background:#eef3ee;border-radius:1.4mm;text-align:center;padding:.9mm 0 .8mm}
+.ш .вага{margin-top:auto;flex:none;background:#eef3ee;border-radius:1.4mm;text-align:center;padding:.9mm 0 .8mm}
 .ш .вага b{display:block;font-size:8.5pt;color:#1e4a36}
 .ш .вага span{display:block;font-size:7.9pt;color:#1e4a36;font-weight:600;margin-top:.2mm}
 .прим{font-size:6.9pt;color:#5d6a62;margin-top:.6mm}
