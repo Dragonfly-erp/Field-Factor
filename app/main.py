@@ -24,7 +24,7 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-from app.core.catalog import Картотека, НебезпечнийКлюч
+from app.core.catalog import РЕКВІЗИТИ, Картотека, НебезпечнийКлюч
 from app.core.state import Журнал, Сеанс, безпечна_назва
 
 # Збірка кандидата звіту у фоні (B5): господарства, що збираються, і підсумок.
@@ -1203,7 +1203,8 @@ class Обробник(BaseHTTPRequestHandler):
 
             return self._віддати(norms.знімок())
         if дія == "картотека":
-            return self._віддати({"господарства": КАРТОТЕКА.господарства()})
+            return self._віддати({"господарства": КАРТОТЕКА.господарства(),
+                                  "реквізити_поля": [list(р) for р in РЕКВІЗИТИ]})
         if дія == "поле":
             return self._поле(запит)
         if дія == "шар":
@@ -1565,6 +1566,13 @@ class Обробник(BaseHTTPRequestHandler):
                 return self._збій(str(збій))
             запустити_зони(д.get("господарство"))
             return self._віддати({"гаразд": True, "місце": місце})
+        if дія == "господарство-реквізити":
+            д = дані or {}
+            try:
+                відповідь = КАРТОТЕКА.задати_реквізити(д.get("господарство") or "", д.get("реквізити"))
+            except ValueError as збій:
+                return self._збій(str(збій))
+            return self._віддати(dict(відповідь, гаразд=True))
         if дія == "нове-поле":
             г = (дані or {}).get("господарство")
             ключ = КАРТОТЕКА.завести_поле(г, (дані or {}).get("назва") or "")

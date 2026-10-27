@@ -139,6 +139,11 @@ ol.а-увага{list-style:none;margin:18px 0 22px;padding:0}
 .а-форма input:focus,.а-форма select:focus{outline:2px solid var(--акцент);outline-offset:0}
 .а-форма input:disabled,.а-форма select:disabled{background:#f3f6f6;color:var(--тихий)}
 .а-форма .а-кн.широка{margin-top:26px}
+.а-реквізити{margin-top:24px}
+.а-реквізити-поля{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+.а-реквізити .а-кн{margin-top:22px}
+.а-реквізити-поля label.широке{grid-column:1/-1}
+@media (max-width:760px){.а-реквізити-поля{grid-template-columns:1fr}}
 .а-розділювач{height:1px;background:var(--лінія);margin:30px 0 8px}
 .а-примітка{border-left:3px solid var(--акцент);background:#eef3f2;padding:14px 16px;margin:22px 0 0;font-size:14px;color:var(--тихий)}
 .а-примітка b{display:block;font-size:16px;font-weight:600;color:var(--текст);margin-bottom:5px}
