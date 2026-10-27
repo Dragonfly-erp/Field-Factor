@@ -563,8 +563,20 @@ async function вкладка_шари(г, п) {
         <label class="а-кн а-файл">Додати шар із файлу<input type="file" id="шар-файл-06" multiple></label>
         <a class="а-кн широка" href="/нормалізація?господарство=${encodeURIComponent(г.ключ)}">Нормалізація врожайності →</a>
         <a class="а-кн широка" href="/відбір?господарство=${encodeURIComponent(г.ключ)}">Відбір проб →</a>
-        <a class="а-кн широка" href="/карта?господарство=${encodeURIComponent(г.ключ)}">Карта внесення →</a></div></aside></div>`);
+        <a class="а-кн широка" href="/карта?господарство=${encodeURIComponent(г.ключ)}">Карта внесення →</a></div>
+      <div id="звіт-зонування-06"></div></aside></div>`);
   _карта06(г, п);
+  // Звіт «Зонування поля» найновішого прогону: PDF A4 і перегляд PNG.
+  _api4('зонування-прогони', {господарство: г.ключ, поле: п.ключ}).then(в => {
+    const пр = ((в || {}).прогони || []).find(х => х.для_звіту), м = document.getElementById('звіт-зонування-06');
+    if (!пр || !м) return;
+    const адреса = формат => '/api/' + encodeURIComponent('звіт-зонування') + '?' + new URLSearchParams(
+      {господарство: г.ключ, поле: п.ключ, прогін: пр.прогін, формат}).toString();
+    м.innerHTML = `<h3 class="а-заг3" style="margin-top:22px">Звіт «Зонування поля»</h3>
+      <p class="а-під">${_т4(пр.дата ? пр.дата.split('-').reverse().join('.') : '')} · зон: ${_т4(пр.зон)}</p>
+      <div class="а-дії-інспектора"><a class="а-кн широка" href="${адреса('pdf')}">Звіт PDF ↓</a>
+        <a class="а-кн широка" href="${адреса('png')}" target="_blank" rel="noopener">Перегляд PNG</a></div>`;
+  }).catch(() => {});
   document.getElementById('шар-файл-06').onchange = async е => {
     const ф = new FormData(); ф.append('господарство', г.ключ); ф.append('поле', п.ключ);
     for (const файл of е.target.files) ф.append('файл', файл);

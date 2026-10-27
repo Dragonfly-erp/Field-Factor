@@ -861,6 +861,13 @@ class Обробник(BaseHTTPRequestHandler):
 
             return self._віддати({"зона": ПЗ.зона_поля(КАРТОТЕКА.корінь, запит.get("господарство") or "",
                                                        запит.get("поле") or "")})
+        if дія == "зонування-прогони":
+            from app.core import звіт_зонування
+
+            return self._віддати({"прогони": звіт_зонування.прогони(
+                КАРТОТЕКА, запит.get("господарство") or "", запит.get("поле") or "")})
+        if дія == "звіт-зонування":
+            return self._звіт_зонування(запит)
         if дія == "погода-поля":
             # Погода сезонів поля з ряду його погодної зони (ERA5-Land) — для господарств без бази пілота.
             from app.core import погода_поля
@@ -1237,6 +1244,27 @@ class Обробник(BaseHTTPRequestHandler):
             except ValueError as збій:
                 return self._збій(str(збій), 404)
         return self._збій("Невідомий запит: " + дія, 404)
+
+    def _звіт_зонування(self, запит):
+        """Звіт «Зонування поля» прогону — PDF A4 чи PNG-перегляд (немає — складається)."""
+        from app.core import звіт_зонування
+
+        г, п = запит.get("господарство") or "", запит.get("поле") or ""
+        формат = запит.get("формат") or "pdf"
+        try:
+            шлях = звіт_зонування.файл_звіту(КАРТОТЕКА, г, п, запит.get("прогін") or "", формат)
+        except (ValueError, RuntimeError) as збій:
+            return self._збій(str(збій), 404)
+        with open(шлях, "rb") as ф:
+            тіло = ф.read()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/pdf" if формат == "pdf" else "image/png")
+        self.send_header("Content-Length", str(len(тіло)))
+        self.send_header("Content-Disposition", "{}; filename*=UTF-8''{}".format(
+            "attachment" if формат == "pdf" else "inline", quote(os.path.basename(шлях), safe="")))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(тіло)
 
     def _шаблон_зонування(self, ід):
         """Затверджений шаблон зонування — ZIP з параметрами й описом для завантаження."""
