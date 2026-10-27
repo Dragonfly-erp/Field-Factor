@@ -36,12 +36,85 @@ class ШаблонВаріант1(unittest.TestCase):
         with zipfile.ZipFile(io.BytesIO(тіло)) as zf:
             self.assertEqual(sorted(zf.namelist()), ["ОПИС.md", "шаблон.json"])
             self.assertEqual(json.loads(zf.read("шаблон.json"))["ід"], "ґрунт_варіант_1")
-            self.assertIn("Чого цей шаблон не робить", zf.read("ОПИС.md").decode("utf-8"))
+            self.assertIn("Чого шаблон не робить", zf.read("ОПИС.md").decode("utf-8"))
 
     def test_невідомий_шаблон(self):
         for погане in ("немає", "../ґрунт_варіант_1", ""):
             with self.assertRaises(ValueError):
                 з.шаблон(погане)
+
+    def test_кожен_параметр_пояснено_людською(self):
+        ш = з.шаблон("ґрунт_варіант_1")
+        for ключ in ш["параметри"]:
+            self.assertIn(ключ, ш["пояснення_параметрів"], ключ)
+            self.assertTrue(ш["пояснення_параметрів"][ключ].get("назва"))
+        self.assertEqual({д["шар"] for д in ш["дані"]} >= {"Тепло", "Радар", "Погода по роках"}, True)
+
+    def test_перша_редакція_записана_в_шаблоні(self):
+        перша = з.шаблон("ґрунт_варіант_1")["редакції"][0]
+        self.assertEqual(перша["інакше_ніж_зараз"], з.ПЕРША_РЕДАКЦІЯ)
+
+    def test_опис_для_вікна(self):
+        д = з.опис_шаблону("ґрунт_варіант_1")
+        self.assertIn("## Як рахується", д["опис"])
+        self.assertEqual(д["шаблон"]["редакція"], 2)
+
+
+class НовіСкладники(unittest.TestCase):
+    def setUp(self):
+        import numpy as np
+
+        self.np = np
+        yy, xx = np.mgrid[0:80, 0:160]
+        self.маска = np.ones((80, 160), bool)
+        self.пляма = np.exp(-((xx - 60) ** 2 + (yy - 40) ** 2) / (2 * 18.0 ** 2)).astype("float32")
+        # смуги проходів техніки: крок 4 пікселі (40 м), уздовж поля
+        self.смуги = (0.4 * np.sin(2 * np.pi * yy / 4.0)).astype("float32")
+
+    def test_фільтр_прибирає_смуги_і_лишає_пляму(self):
+        np = self.np
+        карта = self.пляма + self.смуги
+        чиста, сила, _ = з.смуги(карта, self.маска)
+        self.assertGreater(сила, 4.0)
+        ядро = (slice(10, 70), slice(10, 150))
+        до = np.corrcoef(карта[ядро].ravel(), self.пляма[ядро].ravel())[0, 1]
+        після = np.corrcoef(чиста[ядро].ravel(), self.пляма[ядро].ravel())[0, 1]
+        self.assertGreater(після, до)
+        self.assertGreater(після, 0.95)
+
+    def test_без_смуг_карта_не_чіпається(self):
+        карта = self.пляма + 0.01 * self.np.random.default_rng(1).standard_normal(self.пляма.shape).astype("float32")
+        чиста, сила, _ = з.смуги(карта, self.маска)
+        self.assertLess(сила, 4.0)
+        self.assertIs(чиста, карта)
+
+    def test_роки_медіаною_і_типи_порівну(self):
+        np = self.np
+        один = {р: np.full((2, 2), в, "float32") for р, в in (("2019", 0.1), ("2020", 0.1), ("2021", 0.1), ("2022", 0.9))}
+        п = dict(з.ПАРАМЕТРИ_ЗА_ЗАМОВЧУВАННЯМ)
+        self.assertAlmostEqual(float(з.через_роки(один, п)[0, 0]), 0.1, places=5)            # рік-викид не тягне
+        self.assertAlmostEqual(float(з.через_роки(один, dict(п, **з.ПЕРША_РЕДАКЦІЯ))[0, 0]), 0.3, places=5)
+        типи = {"2019": "вологий", "2020": "вологий", "2021": "сухий", "2022": "сухий"}
+        self.assertAlmostEqual(float(з.через_роки(один, п, типи)[0, 0]), 0.3, places=5)      # два сухі важать як два вологі
+        типи = {"2019": "вологий", "2020": "вологий", "2021": "вологий", "2022": "сухий"}
+        self.assertAlmostEqual(float(з.через_роки(один, п, типи)[0, 0]), 0.1, places=5)      # один сухий рік — не тип
+        self.assertAlmostEqual(float(з.через_роки(один, п, None, {"2019", "2022"})[0, 0]), 0.5, places=5)
+
+    def test_тип_сезону_з_погоди(self):
+        import tempfile
+
+        рядки = ["latitude,longitude", "50.9,30.1", "", "time,precipitation_sum (mm),et0_fao_evapotranspiration (mm)"]
+        for рік in range(1991, 2027):
+            опади = 3.0 if рік % 3 == 0 else (1.0 if рік % 3 == 1 else 2.0)   # 2023 — сухий, 2024 — середній, 2025 — вологий
+            for місяць in (4, 5, 6, 7, 8):
+                рядки.append("{}-{:02d}-15,{},2.0".format(рік, місяць, опади))
+        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, encoding="utf-8") as ф:
+            ф.write("\n".join(рядки))
+        try:
+            типи = з.типи_років(ф.name, [2023, 2024, 2025])
+        finally:
+            os.remove(ф.name)
+        self.assertEqual(типи, {"2023": "сухий", "2024": "середній", "2025": "вологий"})
 
 
 class KmlЦифри(unittest.TestCase):
