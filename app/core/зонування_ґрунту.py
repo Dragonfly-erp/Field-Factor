@@ -748,52 +748,146 @@ def _kml_колір(hex_, альфа="99"):
     return альфа + b + g + r
 
 
+# Номер зони в KML — фігура-цифра, а не підпис точки: Google Карти й My Maps підписів точок
+# не показують, тож з телефона номер видно лише так. Семисегментний знак: висота 1, ширина 0,6.
+_ЦИФРИ_KML = {1: "bc+", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd"}
+МІН_ЧАСТИНА_KML_ГА = 0.5   # крихти по краю, менші за це, — до сусідньої частини з найдовшою спільною межею
+
+
+def _знак_цифри(цифра):
+    from shapely.geometry import box
+    from shapely.ops import unary_union
+
+    ш, т = 0.6, 0.17
+    сегменти = {"a": box(0, 1 - т, ш, 1), "d": box(0, 0, ш, т), "g": box(0, 0.5 - т / 2, ш, 0.5 + т / 2),
+                "f": box(0, 0.5, т, 1), "e": box(0, 0, т, 0.5), "b": box(ш - т, 0.5, ш, 1), "c": box(ш - т, 0, ш, 0.5),
+                "+": box(ш - т - 0.2, 1 - т, ш, 1)}
+    return unary_union([сегменти[с] for с in _ЦИФРИ_KML[цифра]])
+
+
+def _цифра_в_частині(цифра, частина_utm, макс_висота):
+    """Цифра в найвіддаленішій від меж точці частини; розмір — щоб уміститись, від 18 м."""
+    from shapely import affinity
+    from shapely.ops import polylabel
+
+    центр = polylabel(частина_utm, tolerance=1.0)
+    r = min([частина_utm.exterior.distance(центр)] + [і.distance(центр) for і in частина_utm.interiors])
+    висота = max(18.0, min(макс_висота, 1.6 * r))
+    г = affinity.scale(_знак_цифри(цифра), висота, висота, origin=(0, 0))
+    м = г.bounds
+    return affinity.translate(г, центр.x - (м[0] + м[2]) / 2, центр.y - (м[1] + м[3]) / 2)
+
+
+def частини_зон_kml(записи):
+    """[(поле, зона, k, геометрія WGS84, атрибути)] → [(поле, зона, k, атрибути, частини WGS84, цифри WGS84)].
+    Кожна зона — окремими частинами (без MultiGeometry: My Maps показує її в легенді значком лінії);
+    крихти по краю < 0,5 га — до сусідньої частини; у кожній частині — цифра з номером зони."""
+    from pyproj import Transformer
+    from shapely.ops import transform, unary_union
+
+    до_utm = Transformer.from_crs(4326, CRS_МЕТРИЧНА, always_xy=True).transform
+    до_wgs = Transformer.from_crs(CRS_МЕТРИЧНА, 4326, always_xy=True).transform
+    вихід = []
+    for поле in dict.fromkeys(з[0] for з in записи):
+        свої = [з for з in записи if з[0] == поле]
+        шматки = [[і, p] for і, з in enumerate(свої) for p in getattr(transform(до_utm, з[3]), "geoms",
+                                                                         [transform(до_utm, з[3])])]
+        великі = [ш for ш in шматки if ш[1].area >= МІН_ЧАСТИНА_KML_ГА * 1e4]
+        for _, п in (ш for ш in шматки if ш[1].area < МІН_ЧАСТИНА_KML_ГА * 1e4):
+            межі = [(в[1].buffer(0.5).intersection(п.boundary).length, н) for н, в in enumerate(великі)]
+            if межі and max(межі)[0] > 0:
+                н = max(межі)[1]
+                великі[н][1] = unary_union([великі[н][1], п]).buffer(0)
+        площа_поля = sum(ш[1].area for ш in шматки)
+        макс_висота = min(110.0, max(40.0, площа_поля ** 0.5 / 10))
+        for і, (_, зона, k, _, атрибути) in enumerate(свої):
+            частини = [м for _, п in (ш for ш in великі if ш[0] == і) for м in getattr(п, "geoms", [п]) if м.area >= 100]
+            частини.sort(key=lambda p: -p.area)
+            цифри = [_цифра_в_частині(зона, ч, макс_висота) for ч in частини]
+            вихід.append((поле, зона, k, атрибути, [transform(до_wgs, ч) for ч in частини],
+                          [transform(до_wgs, ц) for ц in цифри]))
+    return вихід
+
+
+def _полігон_kml(p):
+    def кільце(c):
+        return " ".join("{:.7f},{:.7f},0".format(x, y) for x, y in c)
+    внутрішні = "".join("<innerBoundaryIs><LinearRing><coordinates>{}</coordinates></LinearRing>"
+                        "</innerBoundaryIs>".format(кільце(i.coords)) for i in p.interiors)
+    return ("<Polygon><outerBoundaryIs><LinearRing><coordinates>{}</coordinates></LinearRing>"
+            "</outerBoundaryIs>{}</Polygon>".format(кільце(p.exterior.coords), внутрішні))
+
+
 def kml(записи, назва_документа):
-    """записи: [(поле, зона, k, геометрія WGS84, атрибути)] → текст KML для Google Карт / My Maps."""
+    """записи: [(поле, зона, k, геометрія WGS84, атрибути)] → текст KML для Google Карт / My Maps.
+    Дві теки (у My Maps — два шари): «Зони» — кольорові частини зон; «Номери зон» — білі цифри в кожній частині."""
     from xml.sax.saxutils import escape
 
-    стилі, тіло, підписи = [], [], []
+    стилі = []
     for k, кольори in КОЛЬОРИ.items():
         for і, колір in enumerate(кольори, 1):
             стилі.append(
                 '<Style id="k{k}z{z}"><LineStyle><color>ff000000</color><width>2</width></LineStyle>'
                 '<PolyStyle><color>{c}</color></PolyStyle></Style>'.format(k=k, z=і, c=_kml_колір(колір, "b3")))
-    # підпис зони — точка з номером без значка: видно на карті без натискання
-    стилі.append('<Style id="підпис"><IconStyle><scale>0</scale><Icon></Icon></IconStyle>'
-                 '<LabelStyle><color>ffffffff</color><scale>1.6</scale></LabelStyle></Style>')
-    поточне = None
-    for поле, зона, k, геом, атрибути in записи:
-        if поле != поточне:
-            if поточне is not None:
-                тіло.append("</Folder>")
-            тіло.append("<Folder><name>{}</name>".format(escape(поле)))
-            поточне = поле
-        for частина in getattr(геом, "geoms", [геом]):
-            # площа в градусах лише для відсіву дрібних шматків (~1 га на цій широті)
-            if частина.area < 1.3e-6:
-                continue
-            т = частина.representative_point()
-            підписи.append("<Placemark><name>{з}</name><description>Поле {п}, зона {з}</description>"
-                           "<styleUrl>#підпис</styleUrl><Point><coordinates>{x:.7f},{y:.7f},0</coordinates>"
-                           "</Point></Placemark>".format(з=зона, п=escape(поле), x=т.x, y=т.y))
+    стилі.append('<Style id="цифра"><LineStyle><color>ff000000</color><width>2</width></LineStyle>'
+                 '<PolyStyle><color>ffffffff</color></PolyStyle></Style>')
+    кілька_полів = len({з[0] for з in записи}) > 1
+    зони_kml, цифри_kml = [], []
+    for поле, зона, k, атрибути, частини, цифри in частини_зон_kml(записи):
         опис = "<br/>".join("{}: {}".format(escape(str(к)), escape(str(в))) for к, в in атрибути.items())
-        полігони_kml = []
-        for p in getattr(геом, "geoms", [геом]):
-            def кільце(c):
-                return " ".join("{:.7f},{:.7f},0".format(x, y) for x, y in c)
-            внутрішні = "".join("<innerBoundaryIs><LinearRing><coordinates>{}</coordinates></LinearRing>"
-                                "</innerBoundaryIs>".format(кільце(i.coords)) for i in p.interiors)
-            полігони_kml.append("<Polygon><outerBoundaryIs><LinearRing><coordinates>{}</coordinates>"
-                                "</LinearRing></outerBoundaryIs>{}</Polygon>".format(кільце(p.exterior.coords), внутрішні))
-        геометрія = полігони_kml[0] if len(полігони_kml) == 1 else \
-            "<MultiGeometry>{}</MultiGeometry>".format("".join(полігони_kml))
-        тіло.append("<Placemark><name>{з}</name><description><![CDATA[{о}]]></description>"
-                    "<styleUrl>#k{k}z{з}</styleUrl>{г}</Placemark>".format(з=зона, о=опис, k=k, г=геометрія))
-    if поточне is not None:
-        тіло.append("</Folder>")
-    тіло.append("<Folder><name>Номери зон</name>{}</Folder>".format("".join(підписи)))
+        назва = "{} · зона {}".format(поле, зона) if кілька_полів else "Зона {}".format(зона)
+        for ч in частини:
+            зони_kml.append("<Placemark><name>{}</name><description><![CDATA[{}]]></description>"
+                            "<styleUrl>#k{}z{}</styleUrl>{}</Placemark>".format(escape(назва), опис, k, зона, _полігон_kml(ч)))
+        for ц in цифри:
+            for п in getattr(ц, "geoms", [ц]):
+                цифри_kml.append("<Placemark><name>{}</name><description>Поле {}, зона {}</description>"
+                                 "<styleUrl>#цифра</styleUrl>{}</Placemark>".format(зона, escape(поле), зона, _полігон_kml(п)))
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document>'
-            "<name>{}</name>{}{}</Document></kml>\n".format(escape(назва_документа), "".join(стилі), "".join(тіло)))
+            "<name>{}</name>{}<Folder><name>Зони</name>{}</Folder><Folder><name>Номери зон</name>{}</Folder>"
+            "</Document></kml>\n".format(escape(назва_документа), "".join(стилі), "".join(зони_kml), "".join(цифри_kml)))
+
+
+# ====================================================================== затверджені шаблони
+
+ТЕКА_ШАБЛОНІВ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "шаблони_зонування")
+
+
+def шаблони():
+    """Затверджені шаблони зонування: [{ід, назва, затверджено, статус}]."""
+    вихід = []
+    for ід in sorted(os.listdir(ТЕКА_ШАБЛОНІВ)) if os.path.isdir(ТЕКА_ШАБЛОНІВ) else []:
+        шлях = os.path.join(ТЕКА_ШАБЛОНІВ, ід, "шаблон.json")
+        if os.path.isfile(шлях):
+            with open(шлях, encoding="utf-8") as ф:
+                ш = json.load(ф)
+            вихід.append({к: ш.get(к) for к in ("ід", "назва", "затверджено", "статус")})
+    return вихід
+
+
+def шаблон(ід):
+    """Шаблон за ідентифікатором; невідомий — ValueError (ідентифікатор не стає шляхом наосліп)."""
+    if ід not in {ш["ід"] for ш in шаблони()}:
+        raise ValueError("Шаблону зонування «{}» немає".format(ід))
+    with open(os.path.join(ТЕКА_ШАБЛОНІВ, ід, "шаблон.json"), encoding="utf-8") as ф:
+        return json.load(ф)
+
+
+def параметри_шаблону(ід):
+    return dict(ПАРАМЕТРИ_ЗА_ЗАМОВЧУВАННЯМ, **шаблон(ід)["параметри"])
+
+
+def архів_шаблону(ід):
+    """ZIP для завантаження: шаблон.json і ОПИС.md. → (імʼя файла, байти)."""
+    import io
+    import zipfile
+
+    шаблон(ід)
+    буфер = io.BytesIO()
+    with zipfile.ZipFile(буфер, "w", zipfile.ZIP_DEFLATED) as zf:
+        for імʼя in sorted(os.listdir(os.path.join(ТЕКА_ШАБЛОНІВ, ід))):
+            zf.write(os.path.join(ТЕКА_ШАБЛОНІВ, ід, імʼя), імʼя)
+    return "Шаблон_зонування_{}.zip".format(ід), буфер.getvalue()
 
 
 def зберегти_параметри(шлях, параметри, додатково=None):

@@ -1209,7 +1209,29 @@ class Обробник(BaseHTTPRequestHandler):
             return self._поле(запит)
         if дія == "шар":
             return self._шар(запит)
+        if дія == "шаблони-зонування":
+            from app.core import зонування_ґрунту
+
+            return self._віддати({"шаблони": зонування_ґрунту.шаблони()})
+        if дія == "шаблон-зонування":
+            return self._шаблон_зонування(запит.get("ід") or "")
         return self._збій("Невідомий запит: " + дія, 404)
+
+    def _шаблон_зонування(self, ід):
+        """Затверджений шаблон зонування — ZIP з параметрами й описом для завантаження."""
+        from app.core import зонування_ґрунту
+
+        try:
+            назва, тіло = зонування_ґрунту.архів_шаблону(ід)
+        except ValueError as збій:
+            return self._збій(str(збій), 404)
+        self.send_response(200)
+        self.send_header("Content-Type", "application/zip")
+        self.send_header("Content-Length", str(len(тіло)))
+        self.send_header("Content-Disposition", "attachment; filename*=UTF-8''" + quote(назва, safe=""))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(тіло)
 
     def _поле(self, запит):
         """Усе про поле одним запитом — картка не має збирати себе з пʼяти.
