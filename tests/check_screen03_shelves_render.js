@@ -121,7 +121,7 @@ assert.match(html,/Ріпак озимий<\/span><i>→<\/i><span>Кукуру�
 assert.match(html,/47 кг\/га/,'applied nitrogen is shown in kg/ha');
 assert.match(html,/<span>S<\/span><div><\/div><b>—<\/b>/,'an unrecorded nutrient is a dash, never a zero bar');
 assert.match(html,/зон 3/,'soil chips name the zones');
-assert.match(html,/зони · відбір 2026-08-12/,'zonal soil carries its sampling date, not a season');
+assert.match(html,/зони · протокол від 2026-08-12/,'zonal soil carries its lab protocol date, not a season');
 assert.match(html,/<th>Z1<\/th><td>5,4<\/td><td>28<\/td><td>—<\/td>/,'a zone row shows pH, P and a dash for unmeasured K');
 assert.match(html,/<b>9<\/b><span>обробок у сезоні/,'protection shows the number of applications');
 assert.match(html,/е03-vis-moa">HRAC 2/,'modes of action are listed');

@@ -208,7 +208,7 @@ function contextCards() {
   const вище = роки.filter(р => р.урожай_відносний !== null && р.урожай_відносний !== undefined);
   const нижче = вище.filter(р => р.урожай_відносний < 100).length;
   return `<div class="context-wide">${weatherYield(wy)}</div><div class="context-grid3">
-<div class="context-card"><h3>Ґрунт поля</h3><div class="cap">Аналізи господарства${зон && зон.value ? ' · ' + h(зон.value) : ''}${відбір && відбір.value ? ' · відбір ' + h(відбір.value) : ' · дату відбору не записано'}</div><div class="soil-grid">${рядки_контексту(ґрунт)}</div></div>
+<div class="context-card"><h3>Ґрунт поля</h3><div class="cap">Аналізи господарства${зон && зон.value ? ' · ' + h(зон.value) : ''}${відбір && відбір.value ? ' · протокол від ' + h(відбір.value) : ' · дату протоколу не записано'}</div><div class="soil-grid">${рядки_контексту(ґрунт)}</div></div>
 <div class="context-card"><h3>Тип поля та стабільність</h3><div class="cap">Усі зібрані сезони поля · ${вище.length} ${вище.length === 1 ? 'рік' : 'років'}</div><div style="margin-top:15px">${ш.field_type ? chip(ш.field_type, /нестаб/i.test(ш.field_type) ? 'yellow' : 'green') : chip('тип поля не встановлено', 'gray')}</div>
 <div class="stability-main"><strong>${h((мінл && мінл.value) || '—')}</strong><span>мінливість урожаю</span></div>
 ${стаб.filter(р => р !== мінл).map(р => `<div class="stability-rows"><span>${h(р.label)}</span><strong ${р.value ? '' : 'style="color:#8E9B85"'}>${h(р.value || р.unknown_text)}</strong></div>`).join('')}

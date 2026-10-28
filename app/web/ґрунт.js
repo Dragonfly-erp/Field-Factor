@@ -41,11 +41,11 @@ function файл10(м, г) {
       <label class="а-поле-форми">Зони відбору (не обов'язково)<input type="file" id="зони-10" accept=".zip,.kml,.gpkg,.geojson"></label>
       <div class="пк-пара" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         <label class="а-поле-форми">Номер протоколу<input id="номер-10" placeholder="якщо немає у файлі"></label>
-        <label class="а-поле-форми">Дата відбору<input id="дата-10" type="date"></label></div>
+        <label class="а-поле-форми">Дата протоколу<input id="дата-10" type="date"></label></div>
       <p class="а-помилка" id="помилка-10" role="alert"></p>
       <div class="а-ряд-кнопок"><button type="button" class="а-кн головна" id="далі-10" style="min-width:240px">Розпізнати</button></div></div>
     <aside class="а-картка а-права"><h2 class="а-назва">Що перевіряється</h2>
-      <ul class="а-пункти"><li>Зразок прив'язаний до поля й зони</li><li>Метод кожного показника</li><li>Дата відбору</li><li>Зона без зразка й зразок без зони</li><li>Площа зон проти контуру поля</li></ul>
+      <ul class="а-пункти"><li>Зразок прив'язаний до поля й зони</li><li>Метод кожного показника</li><li>Дата протоколу</li><li>Зона без зразка й зразок без зони</li><li>Площа зон проти контуру поля</li></ul>
       <div class="а-примітка"><b>Методи не підміняються</b>pH за KCl і за H₂O зберігаються окремо; фосфор Olsen зводиться до шкали Bray відкрито.</div></aside></div>`;
   document.getElementById('далі-10').onclick = async () => {
     const п = document.getElementById('протокол-10').files[0], з = document.getElementById('зони-10').files[0];
@@ -131,7 +131,7 @@ function перевірка10(м, г) {
       а.innerHTML = `<h2 class="а-назва">Прив'язка «${_т10(поле)}»</h2><p class="а-під">Поле з протоколу не знайдено в картотеці</p>
         <div class="а-форма"><label>Поле<select id="поле-10"><option value="">Оберіть поле</option>${(г.поля || []).slice().sort((а_, б_) => String(а_.назва).localeCompare(String(б_.назва), 'uk')).map(х =>
           `<option value="${_т10(х.ключ)}">${_т10(х.назва || х.ключ)}</option>`).join('')}</select></label>
-          <label>Дата відбору<input value="${_т10(_д10(пр.дата || П10.дата))}" disabled></label>
+          <label>Дата протоколу<input value="${_т10(_д10(пр.дата || П10.дата))}" disabled></label>
           <label>Метод pH<input value="${_т10(методи_pH.join(' і ') || '—')} · з протоколу" disabled></label></div>
         <div class="а-примітка"><b>Методи не підміняються</b>KCl та H₂O зберігаються окремо.</div>
         <button type="button" class="а-кн головна широка" id="прив'язати-10" style="margin-top:22px">Прив'язати й перевірити ще раз</button>`;
