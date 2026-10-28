@@ -13,6 +13,9 @@
 
 Поточний стан продукту й рішення Власника — `docs/product/FIELDFACTOR_DECISION_SYSTEM_STATE.md`
 і `docs/product/FIELDFACTOR_OWNER_DECISION_LOG.md`; правила роботи — `CLAUDE.md`.
+Порядок робіт — документ 15 майстер-плану
+(`docs/product/implementation/майстер-план_2026-10-26/15_РОБОЧИЙ_ПОРЯДОК_ЯДРО_І_ЗРІЗИ.md`), журнал — документ 16
+(`16_ЖУРНАЛ_ІТЕРАЦІЙ.md` там само).
 
 ---
 

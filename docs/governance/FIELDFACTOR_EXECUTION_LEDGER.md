@@ -1,5 +1,8 @@
 # FieldFactor execution ledger
 
+> **28.10.2026 (документ 17 С-2):** цей файл — лише реєстр воріт Y/PAA (межа еталона в CLAUDE.md), не журнал
+> виконання. Журнал робіт — документ 16 майстер-плану 26.10; порядок — документ 15.
+
 **Status:** OPERATIONAL MEMORY / NO PRODUCT OR METHOD AUTHORITY
 
 This concise tracker does not amend current Owner decisions, locked contracts

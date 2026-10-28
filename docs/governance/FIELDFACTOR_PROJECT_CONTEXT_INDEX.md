@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | **Статус** | **OPERATIONAL / LIVING INDEX** |
-| **Версія** | 1.5 |
-| **Дата** | **2026-10-25 · контракт робіт** |
+| **Версія** | 1.6 |
+| **Дата** | **2026-10-28 · гігієна версій (DEC-074/075): один вхід** |
 | **Поточний `origin/main`** | див. `git log` (покажчик не тримає SHA) |
-| **Останнє злиття** | PR #32 · Preserve unique FieldFactor work before Y0 · MERGED; reviewed head `2eab5b23e6b1dea1c39baf8c9d578f6fec986ee8` |
+| **Гілки** | працюємо лише в `main` (хвіст PR закрито 22–23.10; STATE, «Межі») |
 | **Авторитет** | **навігація.** Це карта, а не контракт |
 | **Не змінює** | нічого |
 
@@ -25,26 +25,37 @@ Decision Case, ворота P4, ролі Case і зональні ворота �
 
 | # | документ | нащо |
 |---|---|---|
-| 0 | `product/implementation/контракт_2026-10-25/00_ВХІД.md` | **чинний план робіт** (25.10): етапи, контракти, відкладене |
-| 1 | `product/FIELDFACTOR_DECISION_SYSTEM_STATE.md` | де ми зараз · що відкрито · що далі |
-| 1a | `product/FIELDFACTOR_OWNER_CORE_INTENT_2026-10-06.md` | Owner source: продуктова мета під невизначеністю |
-| 1b | `product/FIELDFACTOR_WORK_EXECUTION_CONTEXT_V1.md` | межа Work до planning layer і правило gross ≠ net |
-| 1c | `product/FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1.md` | Y0–Y5 та єдине авторитетне визначення PAA |
-| 1c′ | `product/FIELDFACTOR_YIELD_REFERENCE_METHOD_AMENDMENT_1_1.md` | поправка `DEC-032`: первинним верхом стає показаний peer-фронтир, `q` — челенджер |
-| 1d | `product/data/FIELDFACTOR_DATASET_COMPOSITION_MANIFEST_V1.json` | версійований безособовий знімок популяцій; звіряти через `перевірки/склад_набору_даних.py` |
-| 1e | `product/FIELDFACTOR_REPORT_TO_PLANNING_EXECUTION_AMENDMENT_V1.md` §§12–14 | чинна межа legacy/Y0–Y4/PAA і crosswalk `DEC-029` |
-| 1f | `validation/yield-reference/y0/` | Y0 factual snapshot: privacy-safe validation receipt; not a canonical reference method |
-| 2 | `_АРХІВ/product/FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1.md` | порядок робіт і ворота фаз |
-| 3 | `product/FIELDFACTOR_PRODUCT_DECISION_ARCHITECTURE_V1.md` | що будуємо на рівні продукту |
-| 4 | `product/FIELDFACTOR_DECISION_CASE_CONTRACT_V1.md` | як спостереження стає дією |
-| 4в | `_АРХІВ/product/FIELDFACTOR_MASTER_EXECUTION_PLAN_TO_ZONING_V1.md` | **що робимо далі, у якому порядку й за яких воріт** |
-| 4а | `product/FIELDFACTOR_P4_REAL_CASE_AND_DATA_READINESS_PROTOCOL_V1.md` | як обирається реальний Case P4 і його роль |
-| 4б | `product/FIELDFACTOR_P4_ACIDITY_LIMING_VERTICAL_SLICE_CONTRACT_V1.md` | як Case P4 проводиться і судиться |
-| 5 | `product/FIELDFACTOR_REPORT_DECISION_FLOW_V1.md` | роль кожного екрана й закон навігації |
-| 6 | `product/FIELDFACTOR_DECISION_TRACEABILITY_V1.md` | звідки взялося кожне число |
-| 7 | `product/FIELDFACTOR_CONTRACT_RECONCILIATION_V1.md` | що чинне, а що пропонується замінити |
-| 8 | `product/FIELDFACTOR_OWNER_DECISION_LOG.md` | які рішення вже ухвалені — не перевідкривати |
-| 9 | `governance/FIELDFACTOR_WORKING_AGREEMENT.md` | хто що вирішує і в якому порядку |
+| 1 | `product/implementation/майстер-план_2026-10-26/15_РОБОЧИЙ_ПОРЯДОК_ЯДРО_І_ЗРІЗИ.md` | **чинний порядок робіт** (DEC-070, DEC-074 п. 4): вертикальні зрізи, ітерації |
+| 2 | `product/implementation/майстер-план_2026-10-26/16_ЖУРНАЛ_ІТЕРАЦІЙ.md` | **де ми:** журнал ітерацій і чекліст поточного зрізу |
+| 3 | `product/FIELDFACTOR_OWNER_DECISION_LOG.md` | які рішення вже ухвалені — не перевідкривати; рішення живуть лише тут |
+| 4 | `product/FIELDFACTOR_DECISION_SYSTEM_STATE.md` | стан одним абзацом · що працює · що далі |
+
+**Далі — за потребою:**
+
+| документ | нащо |
+|---|---|
+| `product/implementation/майстер-план_2026-10-26/00_ВХІД.md` | **майстер-план 26.10 — карта** (редакція 4, документи 00–17), не порядок |
+| `product/implementation/контракт_2026-10-25/` | контракт 25.10 — **лише чинні таблиці й правила**: `00_ВХІД` (правила), 07, 08 (єдиний перелік відкладеного), 10, 11, 13–17 |
+| `product/implementation/контракт_2026-10-25/11_ВІЗУАЛЬНЕ_ПОКРИТТЯ.md` | **вигляд:** реєстр погодженого вигляду й одна тека чинних макетів |
+| `product/plan/ПЛАН_ЗА_МОДУЛЯМИ.md` | план робіт за модулями, редакція 2 — чекає затвердження Власника (DEC-076) |
+| `product/implementation/d1-method/README.md` | вхід D1 (норма висіву) |
+| `product/FIELDFACTOR_OWNER_CORE_INTENT_2026-10-06.md` | Owner source: продуктова мета під невизначеністю |
+| `product/FIELDFACTOR_WORK_EXECUTION_CONTEXT_V1.md` | межа Work до planning layer і правило gross ≠ net |
+| `product/FIELDFACTOR_YIELD_REFERENCE_VALIDATION_PROGRAM_V1.md` | Y0–Y5 та єдине авторитетне визначення PAA |
+| `product/FIELDFACTOR_YIELD_REFERENCE_METHOD_AMENDMENT_1_1.md` | поправка `DEC-032`: первинним верхом стає показаний peer-фронтир, `q` — челенджер |
+| `product/data/FIELDFACTOR_DATASET_COMPOSITION_MANIFEST_V1.json` | версійований безособовий знімок популяцій; звіряти через `перевірки/склад_набору_даних.py` |
+| `product/FIELDFACTOR_REPORT_TO_PLANNING_EXECUTION_AMENDMENT_V1.md` §§12–14 | чинна межа legacy/Y0–Y4/PAA і crosswalk `DEC-029` (порядок робіт у ньому нечинний) |
+| `validation/yield-reference/y0/` | Y0 factual snapshot: privacy-safe validation receipt; not a canonical reference method |
+| `product/FIELDFACTOR_PRODUCT_DECISION_ARCHITECTURE_V1.md` | що будуємо на рівні продукту |
+| `product/FIELDFACTOR_DECISION_CASE_CONTRACT_V1.md` | як спостереження стає дією |
+| `product/FIELDFACTOR_P4_REAL_CASE_AND_DATA_READINESS_PROTOCOL_V1.md` | як обирається реальний Case P4 і його роль |
+| `product/FIELDFACTOR_P4_ACIDITY_LIMING_VERTICAL_SLICE_CONTRACT_V1.md` | як Case P4 проводиться і судиться |
+| `product/FIELDFACTOR_REPORT_DECISION_FLOW_V1.md` | роль кожного екрана й закон навігації |
+| `governance/FIELDFACTOR_WORKING_AGREEMENT.md` | хто що вирішує і в якому порядку |
+
+Архів (`docs/_АРХІВ/`, `робота/_АРХІВ/`) не читати, хіба на прохання Власника (DEC-074 п. 1, DEC-075 п. 7); туди
+пішли, зокрема, `DECISION_SYSTEM_ROADMAP_V1` і `MASTER_EXECUTION_PLAN_TO_ZONING_V1` (28.10). Зведення
+`CONTRACT_RECONCILIATION_V1` і трасування `DECISION_TRACEABILITY_V1` — `PROPOSED`, **не карта чинності** (розділ 3).
 
 Поруч, у корені репозиторію: **`CLAUDE.md`** — правила роботи
 (приватність полів, межа між приватним джерелом і tracked composition
@@ -97,7 +108,6 @@ manifest, портативний рантайм, current route перед пак
 | `FIELDFACTOR_REPORT_DECISION_FLOW_V1` | OWNER-APPROVED / LOCKED | ролі стадій звіту, закон навігації |
 | `FIELDFACTOR_P4_REAL_CASE_AND_DATA_READINESS_PROTOCOL_V1` | **OWNER-APPROVED / LOCKED** | вибір реального Case P4 і ролі: ОСНОВНИЙ · ДОПОМІЖНИЙ |
 | `FIELDFACTOR_P4_ACIDITY_LIMING_VERTICAL_SLICE_CONTRACT_V1` | **OWNER-APPROVED / LOCKED** | проведення Case P4 і ворота `PASS` / `HOLD` / `FAIL` |
-| `FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1` | OWNER-APPROVED / ACTIVE | один операційний маршрут команди |
 | `FIELDFACTOR_CONTRACT_RECONCILIATION_V1` | **PROPOSED / REVIEW REQUIRED** | аудит чинності; **нічого не скасовує** |
 | `FIELDFACTOR_DECISION_TRACEABILITY_V1` | **PROPOSED / REVIEW REQUIRED** | аудит трасування чисел; **нічого не змінює** |
 
@@ -125,6 +135,9 @@ manifest, портативний рантайм, current route перед пак
 
 ## 5. ВІЗУАЛЬНІ ЧЕКПОЙНТИ
 
+Чинний вигляд усієї програми — реєстр `product/implementation/контракт_2026-10-25/11_ВІЗУАЛЬНЕ_ПОКРИТТЯ.md` (одна тека
+чинних макетів). Нижче — ухвалені екрани звіту 00–02.
+
 | екран | статус | PR | merge |
 |---|---|---|---|
 | **00 · Резюме власника** | OWNER-APPROVED візуальний чекпойнт | #11 | `66e157d3` |
@@ -143,26 +156,17 @@ manifest, портативний рантайм, current route перед пак
 
 ## 6. ПОТОЧНИЙ ФРОНТ
 
-Станом на `3f8a2990` після merge PR #30:
+Поточний фронт покажчик не тримає: порядок — документ 15, де ми — журнал 16, стан — абзац угорі STATE. Знімок
+нижче (до 28.10) — історія.
 
 ```
-ПОТОЧНА РОБОТА:               route reconciliation за DEC-029
-ОСТАННЄ ЗЛИТТЯ:               PR #30 · post-merge stabilization before Y0
-                              reviewed head 9f3f0a2 · merge 3f8a299
-ЩО В MAIN:                    межа PREPLANNING_GROSS ≠ FINAL_NET_ECONOMICS;
-                              Screen 03 з чотирма робочими вкладками
-ЩО НЕ ПОЧИНАЛИ:               Y0 calculation; PREPLANNING_GROSS backend;
-                              планування, prescription, бюджет і зонування
-АКТИВНИЙ ПОРЯДОК:             Y0–Y3 закриті; Y4 ЗАКРИТО 2026-10-07
-                              (DEC-030 метод · DEC-031 калібрування);
-                              далі G · ГОТОВНІСТЬ ДО ПЛАНУВАННЯ → STOP
+ПОТОЧНА РОБОТА:               зріз З-1 «поле як сутність» (документ 15 §5, журнал 16)
+АКТИВНИЙ ПОРЯДОК:             документ 15 (DEC-070, DEC-074 п. 4); майстер-план 26.10 — карта
 LEGACY МЕЖА:                  GO-3/GO-4 не розширюють canonical losses/reserve
                               без окремого GO Y5; 80 % = LEGACY COMPARATOR,
                               не канонічний еталон (DEC-030)
 НЕ РЕАЛІЗОВАНО:               рушій нового еталона, калібрування
-                              господарство × культура, Кабінет консультанта —
-                              потрібен окремий implementation GO
-ПРИБИРАННЯ:                   окремий exact-ref Owner GO; не залежність Y0
+                              господарство × культура — потрібен окремий implementation GO
 ```
 
 Оперативна позиція, деталі поточних меж і фактів — у

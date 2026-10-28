@@ -8,7 +8,7 @@
 ## Чим цей документ НЕ є
 
 Він не підміняє і не повторює
-[`docs/product/FIELDFACTOR_SCREEN03_AUDITED_HANDOFF_2026-10-08.md`](../../product/FIELDFACTOR_SCREEN03_AUDITED_HANDOFF_2026-10-08.md).
+[`docs/_АРХІВ/product/FIELDFACTOR_SCREEN03_AUDITED_HANDOFF_2026-10-08.md`](../../_АРХІВ/product/FIELDFACTOR_SCREEN03_AUDITED_HANDOFF_2026-10-08.md).
 Той документ — оперативна пам'ять і план; цей — **протокол фактичного
 прогону**. Handoff прямо зазначав: `WINDOWS_MAIN_SMOKE_NOT_VERIFIED` і «не
 називати це незалежним запуском розрахункового ядра». Саме цю прогалину тут
