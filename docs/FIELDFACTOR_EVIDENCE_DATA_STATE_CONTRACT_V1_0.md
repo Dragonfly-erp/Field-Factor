@@ -888,6 +888,8 @@ INSUFFICIENT_SAMPLE ≠ NO_SIGNAL_DETECTED
 | Action evidence | досліди реакції на вапнування | окремий запис action evidence | Підтримує дію | Не є історичною втратою | Так |
 | Owner policy | 80 % exploitable gap | `OWNER_POLICY` | Продуктове правило розрахунку | Лише в межах затвердженого методу Block 3 | Не є науковим доказом |
 
+> **Примітка · 28.10.2026.** Рядок «80 % exploitable gap» — тепер legacy-компаратор, не чинний канонічний еталон: див. DEC-030 і DEC-031 у журналі рішень. Зміст LOCKED-контракту не змінено.
+
 ## C1. TEN REQUIRED TEST CASES
 
 ### CASE 1 · pH виміряний, локальний ефект слабкий

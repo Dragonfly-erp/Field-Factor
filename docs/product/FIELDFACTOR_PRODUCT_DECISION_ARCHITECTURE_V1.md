@@ -116,6 +116,10 @@
 > не ухвалив розширення окремо. Присутність ID у реєстрі чи в коді не робить
 > його ухваленим.
 
+> **Примітка · 28.10.2026.** `CANONICAL_CATALOG_EXTENSION_V1_1_DRAFT` (і `MIGRATION_MATRIX_CONTRACT_V1_1_DRAFT`) —
+> **LOCKED 30.09** (OWNER-APPROVED / LOCKED; суфікс `_DRAFT` лишився в назві, шапка файла це пояснює). Позначка
+> «DRAFT» у таблиці вище — помилка запису; зміст документа не змінено.
+
 Чотири приклади реостатів, названі в `DECISION_CASE_CONTRACT_V1` §6 —
 `action.liming`, `action.adjust_seeding_rate`, `action.adjust_sowing_date`,
 `action.adjust_nitrogen_rate` — належать до **залоченого** набору.

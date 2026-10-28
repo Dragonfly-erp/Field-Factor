@@ -46,6 +46,9 @@
 | `CANONICAL_CATALOG_EXTENSION_V1_1_DRAFT` | DRAFT | **KEEP (draft)** | 55 додаткових ID | — | — | лишається чернеткою до окремого ухвалення |
 | `MIGRATION_MATRIX_CONTRACT_V1_1_DRAFT` | DRAFT | **KEEP (draft)** | 127 рядків матриці | — | — | реалізована в `legacy_canonical_adapter.py` |
 
+> **Примітка · 28.10.2026.** Статус «DRAFT» і «лишається чернеткою» в двох рядках вище — помилка запису: обидва
+> файли **LOCKED 30.09** (OWNER-APPROVED / LOCKED; суфікс `_DRAFT` лишився в назві, шапка файлів це пояснює).
+
 ---
 
 ## 2. Історичні продуктові документи
