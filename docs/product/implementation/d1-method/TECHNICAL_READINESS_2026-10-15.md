@@ -7,7 +7,7 @@
 про випуск. Основна програма не оновлена цим пакетом.
 
 PR: [#77](https://github.com/Dragonfly-erp/Field-Factor/pull/77).
-Єдина черга: [план D1](D1_COMPLETION_PLAN_UA.md).
+Єдина черга: [план D1](../../../_АРХІВ/product/implementation/d1-method/D1_COMPLETION_PLAN_UA.md).
 Машинний підсумок: [ACCEPTANCE.json](technical-readiness-20261015/ACCEPTANCE.json).
 Функціональне приймання — `bf36ebfe6189f895c82458b34be4880d9c9446af`;
 остаточний документаційний HEAD і точні байти кандидата закріплені у

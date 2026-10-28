@@ -34,10 +34,10 @@ Decision Case, ворота P4, ролі Case і зональні ворота �
 | 1d | `product/data/FIELDFACTOR_DATASET_COMPOSITION_MANIFEST_V1.json` | версійований безособовий знімок популяцій; звіряти через `перевірки/склад_набору_даних.py` |
 | 1e | `product/FIELDFACTOR_REPORT_TO_PLANNING_EXECUTION_AMENDMENT_V1.md` §§12–14 | чинна межа legacy/Y0–Y4/PAA і crosswalk `DEC-029` |
 | 1f | `validation/yield-reference/y0/` | Y0 factual snapshot: privacy-safe validation receipt; not a canonical reference method |
-| 2 | `product/FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1.md` | порядок робіт і ворота фаз |
+| 2 | `_АРХІВ/product/FIELDFACTOR_DECISION_SYSTEM_ROADMAP_V1.md` | порядок робіт і ворота фаз |
 | 3 | `product/FIELDFACTOR_PRODUCT_DECISION_ARCHITECTURE_V1.md` | що будуємо на рівні продукту |
 | 4 | `product/FIELDFACTOR_DECISION_CASE_CONTRACT_V1.md` | як спостереження стає дією |
-| 4в | `product/FIELDFACTOR_MASTER_EXECUTION_PLAN_TO_ZONING_V1.md` | **що робимо далі, у якому порядку й за яких воріт** |
+| 4в | `_АРХІВ/product/FIELDFACTOR_MASTER_EXECUTION_PLAN_TO_ZONING_V1.md` | **що робимо далі, у якому порядку й за яких воріт** |
 | 4а | `product/FIELDFACTOR_P4_REAL_CASE_AND_DATA_READINESS_PROTOCOL_V1.md` | як обирається реальний Case P4 і його роль |
 | 4б | `product/FIELDFACTOR_P4_ACIDITY_LIMING_VERTICAL_SLICE_CONTRACT_V1.md` | як Case P4 проводиться і судиться |
 | 5 | `product/FIELDFACTOR_REPORT_DECISION_FLOW_V1.md` | роль кожного екрана й закон навігації |
