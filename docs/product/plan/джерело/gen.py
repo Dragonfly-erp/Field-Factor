@@ -189,6 +189,7 @@ def label(k):
 
 # ---------- JSON ----------
 EDITION = 'Редакція 2 · 28.10.2026 · після перевірки ChatGPT Work і звірки виконавця'
+UPDATED = '2026-10-28'  # дата останньої зміни стану в джерелі — міняти разом зі станом
 dcount = defaultdict(int)
 for d in decisions:
     dcount[dkind(d)] += 1
@@ -200,7 +201,7 @@ def jtask(t):
     return o
 
 out = OrderedDict()
-out['оновлено'] = '2026-10-28'
+out['оновлено'] = UPDATED
 out['редакція'] = 2
 out['редакція_підпис'] = EDITION
 out['що_змінила_перевірка'] = [OrderedDict([('група', g), ('текст', txt)]) for g, txt in review]
@@ -410,6 +411,11 @@ A('Нерозміщених пунктів джерел: %s.' % (', '.join(label
 A('')
 with open(os.path.join(OUT_DIR, 'ПЛАН_ЗА_МОДУЛЯМИ.md'), 'w', encoding='utf-8') as f:
     f.write('\n'.join(L))
+
+# ---------- карта (ВЛ-17) ----------
+sys.path.insert(0, HERE)
+import карта
+карта.write(out, os.path.join(OUT_DIR, 'карта.html'))
 
 print('blocks', len(blocks), 'tasks', len(tasks), 'sessions', total_ses, dict(stat), 'decisions', len(decisions),
       dict(dcount))

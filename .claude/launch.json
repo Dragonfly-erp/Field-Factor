@@ -101,6 +101,22 @@
       ],
       "port": 8790,
       "autoPort": true
+    },
+    {
+      "name": "карта плану",
+      "runtimeExecutable": "runtime/python.exe",
+      "runtimeArgs": [
+        "-X",
+        "utf8",
+        "-m",
+        "http.server",
+        "8770",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "docs/product/plan"
+      ],
+      "port": 8770
     }
   ]
 }
