@@ -443,3 +443,26 @@ body.режим-перевірки .лише-перевірка{display:inline-b
 .погода-06-кнопки{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .погода-06-кнопки select.а-кн{height:auto;width:auto;display:inline-block;margin:0}
 .погода-06-svg{display:block;width:100%;height:auto}
+
+/* ── Вкладка «Шари» картки поля (DEC-078, макет «Зовнішні дані поля») ─────────────── */
+.ш06-права{display:flex;flex-direction:column;gap:14px}
+.ш06-блок{padding:18px 20px}
+.ш06-шапка{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
+.ш06-джерела{list-style:none;margin:6px 0 10px;padding:0}
+.ш06-джерело{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px solid var(--лінія)}
+.ш06-джерело small{display:block;color:var(--тихий);font-size:12.5px;margin-top:2px}
+.ш06-стан{font-size:13px;font-weight:600;white-space:nowrap;color:var(--тихий)}
+.ш06-стан.готово{color:var(--зелень)}.ш06-стан.йде{color:#9c7628}.ш06-стан.помилка{color:var(--тривога)}
+.ш06-група{border-bottom:1px solid var(--лінія);padding:6px 0}
+.ш06-група summary{display:flex;justify-content:space-between;cursor:pointer;padding:4px 0}
+.ш06-шар{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:4px;
+  padding:6px 8px 6px 18px;font:inherit;font-size:14px;color:var(--текст);cursor:pointer}
+.ш06-шар small{color:var(--тихий)}
+.ш06-шар:hover{background:var(--акцент-світлий)}.ш06-шар.обрано{background:#e7f3df;font-weight:600}
+.ш06-шар:focus-visible{outline:2px solid var(--акцент);outline-offset:1px}
+.ш06-опис{padding:18px 22px;margin-top:14px}
+.ш06-опис p{margin:6px 0 10px}
+.ш06-легенда{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--тихий)}
+.ш06-легенда span{display:flex;align-items:center;gap:6px}
+.ш06-легенда i{width:14px;height:10px;border-radius:2px;display:inline-block}
+.ш06-номер{background:none;border:0;box-shadow:none;color:#fff;font-weight:700;font-size:15px;text-shadow:0 0 3px #000}
