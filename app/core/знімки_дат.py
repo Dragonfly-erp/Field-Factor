@@ -18,6 +18,7 @@ import datetime as dt
 import io
 import json
 import os
+import time
 
 import numpy as np
 
@@ -197,7 +198,15 @@ def усі_роки(картотека, господарство, поле):
 def _записати(шлях, дані):
     with open(шлях + ".новий", "w", encoding="utf-8") as ф:
         json.dump(дані, ф, ensure_ascii=False, indent=1)
-    os.replace(шлях + ".новий", шлях)
+    # Windows не дає замінити файл, поки його читає програма (вкладка опитує каталог) — кілька спроб.
+    for спроба in range(20):
+        try:
+            os.replace(шлях + ".новий", шлях)
+            return
+        except PermissionError:
+            if спроба == 19:
+                raise
+            time.sleep(0.25)
 
 
 def _смуги(дані):
