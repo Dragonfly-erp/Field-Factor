@@ -52,7 +52,10 @@ async function огляд13(м, г) {
         <p class="ан-шлях">Господарство → Поле → Показник<br>Запис → Файл або протокол</p>
         <ul class="а-пункти">${д.ревізія ? `<li><span>Поточна ревізія даних</span><b>${_т10а(д.ревізія)}</b></li>` : ''}
           <li><span>Період аналізу</span><b>${_т10а(д.період || '—')}</b></li><li><span>Полів</span><b>${_т10а(д.полів)}</b></li></ul>
-        <button type="button" class="а-кн головна широка" id="до-результатів-13" style="margin-top:22px">Перейти до результатів полів →</button></div></aside></div>`;
+        <button type="button" class="а-кн головна широка" id="до-результатів-13" style="margin-top:22px">Перейти до результатів полів →</button></div>
+      <div class="а-картка" style="margin-top:20px"><h2 class="а-назва">Звіт господарства</h2><p class="а-під">Показаний випуск · повний перелік — у «Звітах»</p>
+        <ul class="а-пункти">${[['00', 'Резюме'], ['01', 'Реальна картина'], ['02', 'Типи полів'], ['03', 'Фактор поля'], ['04', 'Фактор поля · старий']]
+          .map(([к, н]) => `<li><span>${к}</span><b><a class="а-посилання" style="margin:0" href="/звіт?господарство=${encodeURIComponent(г.ключ)}#${к}">${н} →</a></b></li>`).join('')}</ul></div></aside></div>`;
   м.querySelectorAll('[data-куди]').forEach(к => к.onclick = () => {
     const а = к.dataset.куди;
     if (а.startsWith('/')) location.href = а + '?господарство=' + encodeURIComponent(г.ключ);
