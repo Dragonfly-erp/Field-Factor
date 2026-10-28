@@ -3380,7 +3380,10 @@ class Обробник(BaseHTTPRequestHandler):
         шлях = os.path.join(тека, sha + розширення)
         with open(шлях, "wb") as вихід:
             вихід.write(ф["дані"])
-        звіт = master_table.розібрати(шлях, (поля or {}).get("аркуш") or None)
+        try:
+            звіт = master_table.розібрати(шлях, (поля or {}).get("аркуш") or None)
+        except ValueError as збій:   # старий .xls — зрозуміла відмова, а не збій сервера
+            return self._збій(str(збій))
         звіт["файл"] = ф["імʼя"]
         звіт["файл_у_прийомі"] = sha + розширення
         звіт["sha256"] = sha
