@@ -72,6 +72,41 @@ def _шари_рельєфу(шлях):
     return _КЕШ_РЕЛЬЄФУ[ключ]
 
 
+ЗАПАС_ВІКНА_М = 1500.0
+
+
+def _вікно_dem(картотека, господарство, поле, шлях, контур):
+    """Модель висот господарства, обрізана до поля з запасом 1,5 км, — у теці поля, раз на зміну моделі.
+    Стік і западини всієї моделі господарства рахуються хвилинами; для показу поля досить околу, з якого
+    до нього може стікати вода."""
+    import geopandas as gpd
+    import rasterio
+    from rasterio.windows import from_bounds
+
+    ціль = os.path.join(картотека.тека_поля(господарство, поле), "шари", "рельєф_вікно.tif")
+    if os.path.isfile(ціль) and os.path.getmtime(ціль) >= os.path.getmtime(шлях):
+        return ціль
+    with rasterio.open(шлях) as джерело:
+        межі = gpd.GeoSeries([контур], crs=4326).to_crs(джерело.crs).total_bounds
+        if джерело.crs.is_geographic:   # градуси: запас у метрах переводимо грубо, з широти поля
+            запас_y = ЗАПАС_ВІКНА_М / 111320.0
+            запас_x = запас_y / max(0.2, np.cos(np.radians((межі[1] + межі[3]) / 2)))
+        else:
+            запас_x = запас_y = ЗАПАС_ВІКНА_М
+        вікно = from_bounds(межі[0] - запас_x, межі[1] - запас_y, межі[2] + запас_x, межі[3] + запас_y,
+                            джерело.transform).round_offsets().round_lengths()
+        вікно = вікно.intersection(rasterio.windows.Window(0, 0, джерело.width, джерело.height))
+        дані = джерело.read(1, window=вікно)
+        профіль = dict(джерело.profile, width=дані.shape[1], height=дані.shape[0],
+                       transform=джерело.window_transform(вікно))
+    профіль.pop("blockxsize", None), профіль.pop("blockysize", None), профіль.update(tiled=False)
+    os.makedirs(os.path.dirname(ціль), exist_ok=True)
+    with rasterio.open(ціль + ".новий.tif", "w", **профіль) as вихід:
+        вихід.write(дані, 1)
+    os.replace(ціль + ".новий.tif", ціль)
+    return ціль
+
+
 def _контур(картотека, господарство, поле):
     import geopandas as gpd
 
@@ -189,7 +224,7 @@ def _растр_рельєфу(картотека, господарство, п�
     контур = _контур(картотека, господарство, поле)
     if not шлях or контур is None:
         raise LookupError("рельєфу для поля ще немає")
-    ш = _шари_рельєфу(шлях)
+    ш = _шари_рельєфу(_вікно_dem(картотека, господарство, поле, шлях, контур))
     профіль = ш["профіль"]
     маска = rasterize([(контур, 1)], out_shape=(профіль["height"], профіль["width"]), transform=профіль["transform"],
                       fill=0, all_touched=True).astype(bool)

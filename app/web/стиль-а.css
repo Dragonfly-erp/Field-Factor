@@ -546,3 +546,44 @@ body.режим-перевірки .лише-перевірка{display:inline-b
 .кп-велике{font-size:28px;font-weight:700}.кп-велике small{font-size:14px;color:var(--тихий);font-weight:400}
 @media (max-width:1250px){.кп-історія{grid-template-columns:120px minmax(0,1fr)}.кп-права{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}}
 @media (max-width:1100px){.кп-зведення{grid-template-columns:1fr 1fr}.кп-ряд{grid-template-columns:110px minmax(0,1fr)}.кп-дж{display:none}}
+/* Знімки за датами (DEC-081, ПОЛ-94) */
+.д06 .кп-шапка-блоку .а-кн{color:var(--текст)}
+.д06-індекси{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.д06-індекси button,.д06-роки button{background:#fff;color:var(--текст);border:1px solid var(--лінія);border-radius:6px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.д06-індекси button.обрано,.д06-роки button.обрано{background:var(--зелень);border-color:var(--зелень);color:#fff}
+.д06-індекси button:focus-visible,.д06-роки button:focus-visible,.д06-точка:focus-visible,.д06-група:focus-visible{outline:2px solid var(--акцент);outline-offset:2px}
+.д06-підпис:not(:empty){background:#f1f3ee;border-radius:6px;padding:8px 12px;margin-bottom:10px;font-size:13.5px}
+.д06-основна{height:500px;position:relative}
+.д06-порівняння{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.д06-карта{height:400px;border-radius:8px;background:#e4e6df;position:relative;overflow:hidden}
+.д06-штамп{position:absolute;top:10px;left:10px;z-index:800;background:rgba(255,255,255,.94);border-radius:6px;padding:7px 11px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.15);pointer-events:none;max-width:70%}
+.д06-штамп b{display:block;font-size:13.5px}.д06-штамп span{color:var(--тихий)}
+.д06-штамп-порожньо{color:var(--текст)}
+.д06-легенда{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--тихий);margin-top:10px}
+.д06-шкала{display:inline-block;width:170px;height:10px;border-radius:5px}
+.д06-одна{margin-left:auto}
+.д06-роки{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}.д06-роки button{flex:1 1 40%}
+.д06-чисто{background:#f4f6f1;border:1px solid var(--лінія);border-radius:8px;padding:12px 14px}
+.д06-чисто div{display:flex;justify-content:space-between;align-items:center;font-size:13.5px}
+.д06-чисто>b{display:block;font-size:28px;margin:4px 0 2px}.д06-чисто small{color:var(--тихий);font-size:12.5px}
+.д06-стрічка{margin:12px 0 10px;display:flex;flex-direction:column;gap:3px}
+.д06-місяць{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:6px}
+.д06-місяць>span{font-size:12px;color:var(--тихий)}
+.д06-місяць>div{display:flex;flex-wrap:wrap;gap:3px}.д06-місяць i{color:#c3c8bf;font-style:normal;font-size:12px}
+.д06-точка{min-width:26px;height:22px;padding:0 4px;border-radius:5px;border:1px solid var(--зелень);background:#e7f3df;color:var(--зелень);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.д06-точка:hover{background:#d3eac5}
+.д06-точка.бліда{background:#f3f4f1;border-color:#dfe2dc;color:#b3b8af;cursor:default}
+.д06-точка.обрано{background:#a8793a;border-color:#a8793a;color:#fff}
+.д06-точка.обрано-б{background:#2f6f9a;border-color:#2f6f9a;color:#fff}
+.д06-поріг{display:block;margin-top:6px}.д06-поріг span{display:flex;justify-content:space-between;font-size:13.5px}
+.д06-поріг small{color:var(--тихий)}.д06-поріг input{width:100%;accent-color:var(--зелень)}
+.д06-хід{font-size:13px;color:#9c7628}.д06-хід.помилка{color:var(--тривога)}
+.д06-порожньо{background:#f4f6f1;border-radius:8px;padding:14px}
+.д06-інші{border-top:1px solid var(--лінія);margin-top:14px;padding-top:10px}
+.д06-інші-роки{display:flex;flex-wrap:wrap;gap:6px}.д06-інші-роки .а-кн{color:var(--текст);padding:5px 10px}
+.д06-джерело{border-top:1px solid var(--лінія);margin-top:14px;padding-top:10px;font-size:12px;color:var(--тихий)}
+.д06-групи{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px}
+.д06-група{background:#fff;color:var(--текст);border:1px solid var(--лінія);border-radius:8px;padding:12px 14px;text-align:left;font:inherit;cursor:pointer}
+.д06-група b{display:block;font-size:14px}.д06-група small{color:var(--тихий);font-size:12.5px}
+.д06-група.обрано{border-color:var(--зелень);background:#f1f6ec}
+@media (max-width:1100px){.д06-групи{grid-template-columns:1fr 1fr}.д06-порівняння{grid-template-columns:1fr}}
