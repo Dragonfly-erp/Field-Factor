@@ -109,7 +109,9 @@ def _мн(n, одна, дві, пять):
 
 # ── атоми, що перераховуються окремо для поля ─────────────────────────────
 def _ґрунтовий(а):
-    return str(а.get("name") or "").startswith("measured · ") and (а.get("address") or {}).get("zone") is not None
+    # «рівень · P» (рівень фосфору за шкалою методу, з 29.10) — теж атом зони ґрунту (аудит 30.10, A7-1).
+    назва = str(а.get("name") or "")
+    return (назва.startswith("measured · ") or назва == "рівень · P") and (а.get("address") or {}).get("zone") is not None
 
 
 def _погодний(а):

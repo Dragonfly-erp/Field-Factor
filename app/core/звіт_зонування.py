@@ -459,7 +459,8 @@ def сформувати(картотека, господарство, поле,
         ф.write(html(д))
     pdf, png = os.path.join(вихід, назва + ".pdf"), os.path.join(вихід, назва + ".png")
     адреса = "file:///" + шлях_html.replace("\\", "/")
-    with tempfile.TemporaryDirectory() as профіль:
+    # Дочірній процес браузера ще тримає lockfile профілю, коли тека прибирається (аудит 30.10, A7-6).
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as профіль:
         спільне = [браузер, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
                    "--user-data-dir=" + профіль, "--hide-scrollbars"]
         subprocess.run(спільне + ["--no-pdf-header-footer", "--print-to-pdf=" + pdf, адреса],

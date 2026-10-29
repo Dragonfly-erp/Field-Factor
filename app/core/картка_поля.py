@@ -22,6 +22,7 @@ import os
     ("засоленість", "Засоленість", "дС/м", False), ("пісок", "Пісок", "%", False), ("мул", "Мул", "%", False),
     ("глина", "Глина", "%", False), ("USDA_texture", "Текстура (USDA)", "", False),
     ("bulk_density", "Щільність", "г/см³", False), ("BS", "Насиченість основами", "%", False),
+    ("H_percent", "Обмінна кислотність H", "% ємності", False),
     ("P_Mehlich3", "Фосфор P (Mehlich-3)", "мг/кг", False), ("K_M3", "Калій K (Mehlich-3)", "мг/кг", False),
     ("Ca_M3", "Кальцій Ca (Mehlich-3)", "мг/кг", False), ("Mg_M3", "Магній Mg (Mehlich-3)", "мг/кг", False),
 ]

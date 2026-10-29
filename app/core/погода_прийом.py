@@ -34,7 +34,12 @@ from app.core import погода_csv as ПС, вікно_вегетації as 
 
 
 def _д(s):
-    return datetime.date.fromisoformat(s)
+    """Дата ISO або None. Дата текстом з імпорту таблиць («15.09», «16-17.04») — невідома, а не збій кроку
+    погоди (аудит 30.10, A9-3): як її читати — рішення Власника, не здогад програми."""
+    try:
+        return datetime.date.fromisoformat(str(s)[:10])
+    except (TypeError, ValueError):
+        return None
 
 
 # Файли рядів метеоточок: пілот — порядкові «AIK_WX-NN», нові господарства —
@@ -95,7 +100,8 @@ def тека_погоди(корінь, господарство, fields_all):
     потрібні = {f.get("метеоточка_id") for f in fields_all} - {None}
     кандидати = [os.path.join(корінь, господарство, "_прийом_погоди")]
     спільна = os.path.join(корінь, "_прийом_погоди")
-    if os.path.isdir(спільна):
+    # Жодне поле не має метеоточки — порожній перелік «покриває» будь-яку чужу теку; тоді лише своя (A9-4).
+    if потрібні and os.path.isdir(спільна):
         кандидати += [os.path.join(спільна, і) for і in sorted(os.listdir(спільна))]
     for тека in кандидати:
         є = точки(тека)
@@ -252,7 +258,10 @@ def обчислити(тека_погоди, база, корінь_проду�
     for a in агро:
         if a["культура"] in (None, "Чорний пар") or not a["дата_посіву"]:
             continue
-        зсуви[a["культура"]].append((_д(a["дата_посіву"]) - datetime.date(a["рік"], 1, 1)).days)
+        дата = _д(a["дата_посіву"])
+        if дата is None:
+            continue
+        зсуви[a["культура"]].append((дата - datetime.date(a["рік"], 1, 1)).days)
     медіана_зсуву = {к: int(statistics.median(v)) for к, v in зсуви.items()}
 
     season_all = []
