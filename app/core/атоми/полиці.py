@@ -408,6 +408,12 @@ def _зони_ґрунту(атоми_ґрунту):
         for ключ, назва in (("pH_KCl", "ph"), ("P_Bray_норм", "p"), ("K", "k")):
             if а.get("name") == "measured · %s" % ключ:
                 р[назва] = а.get("value")
+        # Фосфор за Olsen — число Olsen і свій метод: до Bray не зводиться (слово Власника 29.10.2026).
+        if а.get("name") == "measured · P_Olsen" and а.get("value") is not None:
+            р.setdefault("p", а.get("value"))
+            р["p_method"] = "Olsen"
+        if а.get("name") == "рівень · P":
+            р["p_level"] = а.get("value")
     return [зони[к] for к in sorted(зони, key=str)]
 
 

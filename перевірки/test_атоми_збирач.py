@@ -76,28 +76,25 @@ class ҐрунтНаЗону(unittest.TestCase):
         self.assertEqual(ph["address"]["temporal_view"], "дата відбору 2026-08-12")
         k = next(а for а in зонові if а["name"] == "measured · K")
         self.assertEqual(k["state"], К.НЕВІДОМО, "порожній вимір — невідомо, не нуль")
-        p = next(а for а in зонові if а["name"] == "measured · P_Bray_норм")
-        self.assertEqual(p["method"], "Olsen→Bray")
-        # ДП-96: фосфор, зведений з Olsen до Bray, — перерахунок, не вимір; довіра як у виміру.
-        self.assertEqual((p["origin"], p["confidence"]), (К.ПЕРЕРАХОВАНО, "B"))
-        self.assertEqual(К.ПОХОДЖЕННЯ_ПІДПИС[p["origin"]], "перераховано з виміру іншого методу")
+        # Фосфор — кожен метод своєю шкалою лабораторії (слово Власника 29.10.2026): зона з Olsen не має
+        # атома «на шкалі Bray», лише виміряний Olsen і рівень за шкалою Olsen.
+        self.assertFalse([а for а in зонові if а["name"] == "measured · P_Bray_норм"])
 
-    def test_перерахований_фосфор_посилається_на_вимір_olsen(self):
+    def test_фосфор_кожен_метод_своєю_шкалою(self):
         рядки = [{"zone_id": "П_Z1", "field_id": "П", "протокол": "77/1", "дата_відбору": "2026-08-12",
-                  "P_Olsen": 20.0, "P_Bray_норм": 28.0, "P_method": "Olsen→Bray"}]
+                  "P_Olsen": 9.73, "P_Bray_норм": 15.94, "P_method": "Olsen→Bray"},
+                 {"zone_id": "П_Z2", "field_id": "П", "протокол": "77/1", "дата_відбору": "2026-08-12",
+                  "P_Bray": 12.0, "P_Bray_норм": 12.0, "P_method": "Bray"}]
         атоми = З.зібрати(payload(), рядки_ґрунту=рядки)["atoms"]
-        olsen = next(а for а in атоми if а["name"] == "measured · P_Olsen")
-        p = next(а for а in атоми if а["name"] == "measured · P_Bray_норм")
-        self.assertEqual(olsen["origin"], К.ВИМІРЯНО, "лабораторний Olsen лишається виміром")
-        self.assertIn(olsen["id"], p["note"])
-        self.assertIn("× 1,4", p["note"])
-
-    def test_фосфор_bray_виміряний_лишається_виміром(self):
-        рядки = [{"zone_id": "П_Z1", "field_id": "П", "протокол": "77/1", "дата_відбору": "2026-08-12",
-                  "P_Bray_норм": 41.0, "P_Bray": 41.0, "P_method": "Bray"}]
-        атоми = З.зібрати(payload(), рядки_ґрунту=рядки)["atoms"]
-        p = next(а for а in атоми if а["name"] == "measured · P_Bray_норм")
-        self.assertEqual(p["origin"], К.ВИМІРЯНО)
+        def один(назва, зона):
+            return next(а for а in атоми if а["name"] == назва and а["address"]["zone"] == зона)
+        self.assertEqual(один("measured · P_Olsen", "П_Z1")["origin"], К.ВИМІРЯНО)
+        # 9,73 Olsen — «середній» за шкалою Olsen лабораторії (9,45–16,44); множник 1,4 дав би інше.
+        self.assertEqual(один("рівень · P", "П_Z1")["value"], "середній")
+        self.assertEqual(один("рівень · P", "П_Z1")["method"], "шкала Olsen лабораторії")
+        # 12 Bray — «низький» за шкалою Bray (5,45–15,45); атом Bray лишається виміром.
+        self.assertEqual(один("рівень · P", "П_Z2")["value"], "низький")
+        self.assertEqual(один("measured · P_Bray_норм", "П_Z2")["origin"], К.ВИМІРЯНО)
 
     def test_без_рядків_зонових_атомів_немає(self):
         self.assertFalse([а for а in З.зібрати(payload())["atoms"] if а["address"]["zone"]])

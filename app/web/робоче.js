@@ -1487,13 +1487,13 @@ function тіло_ґрунту(дані) {
     const вид = (зони[0]._зона || {}).вид === 'поле' ? 'по полю' : `по зонах · ${зони.length}`;
     const рядки = зони.map(з => `<tr><td>${екран(String(з.zone_id).split('_Z').pop())}</td>`
       + `<td>${ч2((з._зона || {}).площа_га, 2)}</td><td>${ч2(з.pH_KCl, 2)}</td>`
-      + `<td>${ч2(з.P_Bray_норм, 0)}${з.P_method === 'Olsen→Bray' ? '*' : ''}</td><td>${ч2(з.K, 0)}</td>`
+      + `<td>${з.P_Bray != null ? ч2(з.P_Bray, 0) : з.P_Olsen != null ? ч2(з.P_Olsen, 0) + '*' : '—'}</td><td>${ч2(з.K, 0)}</td>`
       + `<td>${ч2(з.Mg, 0)}</td><td>${ч2(з.S, 1)}</td><td>${ч2(з.орг_речовина, 2)}</td><td>${ч2(з.ЄКО, 1)}</td></tr>`).join('');
     return `<div class="ґрунт-смуга"><b>Протокол ${екран(номер)}</b><span>від ${екран(зони[0].дата_відбору || '—')}</span>`
       + `<span class="ґрунт-вид">${вид}</span></div>`
       + `<table class="ґрунт-таблиця"><thead><tr><th>Зона</th><th>га</th><th>pH KCl</th><th>P</th><th>K</th>`
       + `<th>Mg</th><th>S</th><th>ОР, %</th><th>ЄКО</th></tr></thead><tbody>${рядки}</tbody></table>`
-      + (зони.some(з => з.P_method === 'Olsen→Bray') ? '<small class="ґрунт-примітка">* фосфор за Olsen, зведений до шкали Bray (× 1,4)</small>' : '');
+      + (зони.some(з => з.P_method === 'Olsen→Bray') ? '<small class="ґрунт-примітка">* фосфор за Olsen — число й рівень за шкалою Olsen лабораторії, до Bray не зводиться</small>' : '');
   });
   лише_зони.forEach(([к, з]) => частини.push(`<div class="ґрунт-смуга"><b>${екран(к)}</b>`
     + `<span>${Object.keys(з.зони || {}).length} зон · аналізу ще немає</span></div>`));

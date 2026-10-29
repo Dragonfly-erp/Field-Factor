@@ -48,6 +48,7 @@ def вид(код, назва, адреса, напрям, вид_, одиниц
          ("ph_водний", "pH водний", "од. pH", r"^(measured · pH_H.O|ph_water|water_ph)$"),
          ("ph_буферний", "pH буферний", "од. pH", r"^(measured · pH_буф|buffer_ph)$"),
          ("фосфор", "Фосфор рухомий", "мг/кг", r"^(measured · P_Bray(_норм)?|measured · P_Olsen|indicator\.soil_phosphorus · виміряно)$"),
+         ("фосфор_рівень", "Рівень фосфору за шкалою методу", "рівень", r"^рівень · P$"),
          ("калій", "Калій обмінний", "мг/кг", r"^(measured · K|indicator\.soil_potassium · виміряно)$"),
          ("кальцій", "Кальцій обмінний", "мг/кг", r"^measured · Ca$"),
          ("магній", "Магній обмінний", "мг/кг", r"^(measured · Mg|indicator\.soil_magnesium · виміряно)$"),

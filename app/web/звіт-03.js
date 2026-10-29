@@ -230,7 +230,7 @@ window.Фактор03 = (() => {
     const p_=soil.фосфор;
     const pMethods=Array.isArray(p_?.методи)?p_.методи.filter(Boolean):[];
     const phosphorus=p_
-      ? `<p><b>Метод фосфору:</b> ${pMethods.length?esc(pMethods.join(' · ')):'не передано'}${Number(p_.зон_переведено)>0?` · <b>переведено Olsen→Bray:</b> ${num(p_.зон_переведено)} з ${num(p_.зон_з_вимірами)} зон`:''}</p>${p_.примітка?`<p>${esc(p_.примітка)}</p>`:''}`
+      ? `<p><b>Метод фосфору:</b> ${pMethods.length?esc(pMethods.join(' · ')):'не передано'}${Number(p_.зон_переведено)>0?` · <b>за шкалою Olsen:</b> ${num(p_.зон_переведено)} з ${num(p_.зон_з_вимірами)} зон`:''}</p>${p_.примітка?`<p>${esc(p_.примітка)}</p>`:''}`
       : '<p><b>Метод фосфору:</b> не передано</p>';
     const head=`<div class="е03-soil-facts-head"><div><h4>Фактичний ґрунтовий зріз</h4><p>Лабораторні виміри за зонами: ${num(soil.зон_з_вимірами)} з ${num(soil.зон_усього)} зон</p></div>${tag(shown?'Виміряно':'Показників немає')}</div>`;
     const details=`<details class="е03-soil-facts-details"><summary>Деталі вимірювання</summary>${dates?`<p><b>Дата протоколу:</b> ${esc(dates)}</p>`:'<p><b>Дата протоколу:</b> не передано</p>'}${textures?`<p><b>Текстура:</b> ${esc(textures)}</p>`:'<p><b>Текстура:</b> не передано</p>'}${phosphorus}<p>${esc(soil.обмеження||'')}</p></details>`;
@@ -4017,7 +4017,7 @@ window.Фактор03 = (() => {
       const max=Math.max(1,...(v.applied||[]).map(a=>n(a.kg_ha)||0));
       const bars=(v.applied||[]).map(a=>{const x=n(a.kg_ha);return `<div class="е03-vis-bar"><span>${esc(a.element)}</span><div>${x===null?'':`<i style="width:${(x/max*100).toFixed(1)}%"></i>`}</div><b>${x===null?'—':esc(num(x,0))+' кг/га'}</b></div>`;}).join('');
       const meas=(v.measured||[]).map(m=>`<span class="е03-chip grey">${esc(m.label)} <b>${esc(num(m.value,m.key==='pH_KCl'?1:0))}</b></span>`).join('');
-      const zones=(v.zones||[]).map(z=>`<tr><th>${esc(String(z.zone||'').replace(/^.*_?(Z\d+)$/,'$1'))}</th><td>${n(z.ph)===null?'—':esc(num(z.ph,1))}</td><td>${n(z.p)===null?'—':esc(num(z.p,0))}</td><td>${n(z.k)===null?'—':esc(num(z.k,0))}</td></tr>`).join('');
+      const zones=(v.zones||[]).map(z=>`<tr><th>${esc(String(z.zone||'').replace(/^.*_?(Z\d+)$/,'$1'))}</th><td>${n(z.ph)===null?'—':esc(num(z.ph,1))}</td><td>${n(z.p)===null?'—':esc(num(z.p,0))+(z.p_method==='Olsen'?' Olsen':'')}${z.p_level?' · '+esc(z.p_level):''}</td><td>${n(z.k)===null?'—':esc(num(z.k,0))}</td></tr>`).join('');
       const zoneDate=(v.zones||[]).map(z=>z.sampled).filter(Boolean)[0];
       return `<div class="е03-vis-nutr"><small>внесено в сезоні</small>${bars}${meas?`<small>ґрунт${v.measured_zones?` · зон ${esc(v.measured_zones)}`:''}</small><div class="е03-vis-chips">${meas}</div>`:''}${zones?`<small>зони · протокол від ${esc(zoneDate||'—')}</small><table class="е03-vis-zones"><thead><tr><th></th><th>pH</th><th>P</th><th>K</th></tr></thead><tbody>${zones}</tbody></table>`:''}</div>`;
     }

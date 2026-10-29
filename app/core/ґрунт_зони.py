@@ -24,6 +24,10 @@ def проби_зон(рядки_ґрунту, зони_kml, колонки):
         if not р.get("field_id"):
             continue
         проба = {к: (float(р[к]) if р.get(к) is not None else None) for к in колонки}
+        # Фосфор зони — за своїм методом: Bray як є; Olsen — у тій позиції кривої (відкаліброваної в Bray),
+        # що відповідає рівню й місцю в рівні за шкалою Olsen лабораторії (`P_Bray_норм`, прийом ґрунту).
+        if "P_Bray" in колонки and р.get("P_Bray_норм") is not None:
+            проба["P_Bray"] = float(р["P_Bray_норм"])
         по_полю[р["field_id"]].append((площа.get(р.get("zone_id")), проба))
     вихід = {}
     for поле, зони in по_полю.items():

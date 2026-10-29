@@ -112,7 +112,9 @@ class Прийом(unittest.TestCase):
         self.assertEqual(set(р), {"F_A_Z1", "F_A_Z2", "F_B_Z1", "F_X_Z1"})
         self.assertEqual(р["F_B_Z1"]["sample_id"], "91003", "зразок без «Зразок №» — зона 1")
         self.assertEqual((р["F_A_Z1"]["P_Bray_норм"], р["F_A_Z1"]["P_method"]), (30.0, "Bray"))
-        self.assertEqual((р["F_A_Z2"]["P_Bray_норм"], р["F_A_Z2"]["P_method"]), (28.0, "Olsen→Bray"))
+        # Olsen 20 — «високий» за шкалою Olsen лабораторії; на кривій (у Bray) — та сама позиція в «високому»
+        # (39,27), а не множник × 1,4 = 28, що опускав зону на рівень нижче (слово Власника 29.10.2026).
+        self.assertEqual((р["F_A_Z2"]["P_Bray_норм"], р["F_A_Z2"]["P_method"]), (39.27, "Olsen→Bray"))
         self.assertIsNone(р["F_A_Z1"]["P_Olsen"], "нуль у колонці Olsen — «не міряли»")
         self.assertIsNone(р["F_A_Z2"]["pH_буф"], "нуль у буферному pH — «не міряли»")
         self.assertEqual(р["F_A_Z1"]["Ca_percent"], 50.0, "Ca у % — насиченість, не мг/кг")
@@ -361,7 +363,7 @@ class Прийом(unittest.TestCase):
         протокол = Г.протокол_з_лабораторії(розбір, "F_Y", "77/1", "2026-09-15")
         р1, р2 = протокол["рядки"]
         self.assertEqual((р1["zone_id"], р1["pH_KCl"], р1["K_percent"]), ("F_Y_Z1", 5.4, 3.1))
-        self.assertEqual((р1["P_Bray_норм"], р1["P_method"]), (28.0, "Olsen→Bray"))
+        self.assertEqual((р1["P_Bray_норм"], р1["P_method"]), (39.27, "Olsen→Bray"))
         self.assertNotIn("Mo", р1)
         self.assertNotIn("pH_KCl", р2, "цензуроване значення не стає числом")
         пр, _ = Г.пропозиції(self.к, "Тестове", протокол)
